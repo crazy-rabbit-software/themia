@@ -160,7 +160,10 @@ def insets(card, bands=None):
     strip = min(w, h) < 50  # a glyph's round button fills a box this small from edge to edge (the finals' 20 high boxes)
     judged = [p for p in parts(card) if not p['mark'] and not ('gl' in p and strip) and not any(middle_in(f, p) for f in free)
               and (p['item'] is not None or not any(middle_in(f, p) for f in plots))]
-    drawn = [i for i in shapes(card) if not any(middle_in(f, i) for f in free + plots)] if judged else []
+    # What stands on a scale's line that runs from side to side (hours of rain) is the graph's, as wide as its hour.
+    axes = [i for i in card.get('ink', []) if i['t'] == 'Rectangle' and i['h'] <= 1.1 and i['w'] >= w - 1]
+    drawn = [i for i in shapes(card) if not any(middle_in(f, i) for f in free + plots)
+             and not any(abs(foot(i) - a['y']) <= 1 for a in axes)] if judged else []
     if not judged:
         return []
     # A single item that is not the whole card (a reading over its graph) keeps the inset of its own box.
@@ -240,6 +243,13 @@ def growth(cards):
     return found
 
 
+def phrased(single):
+    """The words under a figure said with it ("charge" under "78%", "EU" under "25"), by the words' text."""
+    figures = [t for t in single if re.fullmatch(r'[\d.,]+\s?\S{0,3}', t['tx'].strip())]
+    under = lambda f, t: abs(t['y'] - foot(f)) <= 4 and (abs(t['x'] - f['x']) <= 2 or abs(right(t) - right(f)) <= 2)
+    return {t['tx']: f"{f['tx']} {t['tx']}" for t in single for f in figures if t is not f and not re.search(r'\d', t['tx']) and under(f, t)}
+
+
 def facts_of(card):
     rows = [i for items in panels(card).values() for i in items]
     single = [t for t in texts(card) if not t['mark'] and not any(middle_in(r, t) for r in rows)]
@@ -247,7 +257,8 @@ def facts_of(card):
     return {
         'texts': single,
         'whole': [t for t in single if whole(t) and t not in scale],
-        'said': wordings.Said([t['tx'] for t in texts(card) if not t['mark']]),
+        'said': wordings.Said([t['tx'] for t in texts(card) if not t['mark']] + list(phrased(single).values())),
+        'phrases': phrased(single),
         'cut': {words(t['tx']) for t in texts(card) if not whole(t)},
         'uncut': {words(t['tx']) for t in texts(card) if whole(t)},
         'glyphs': {g['gl'] for g in glyphs(card) if not g['mark'] and not any(middle_in(r, g) for r in rows)},
@@ -279,7 +290,7 @@ def lost(a, b, natural=None, title=''):
                 yield 'does not say its name', name(t), WARNING
         elif gone:
             own = natural is not None and bool(natural.missing(t['tx']))
-            if b['said'].shorter(t['tx']):
+            if b['said'].shorter(a['phrases'].get(t['tx'], t['tx'])):
                 if not own:
                     yield f'says {name(t)} in fewer words', '', WARNING
                 continue

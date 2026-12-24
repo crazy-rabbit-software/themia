@@ -162,6 +162,16 @@ class Growing(unittest.TestCase):
     def grown(self, *cards):
         return [(cards[n]['tier'], f['what'], f['level']) for n, f in check.growth(list(cards))]
 
+    def test_S20606_the_words_under_a_figure_are_said_with_it(self):
+        small = card(text('78%', y=10, h=28, fs=20), text('charge', y=38, h=16, fs=12, ink={'x': 20.0, 'y': 43.0, 'w': 38.0, 'h': 9.0}), w=60.0)
+        self.assertEqual([('100x60', 'says "charge" in fewer words', check.WARNING)], self.grown(small, card(text('left, 78%', fs=20))))
+        self.assertEqual([('100x60', 'loses "charge"', check.FAULT)], self.grown(small, card(text('41m left'), text('78', y=40)))[:1])
+
+    def test_S20602_a_shape_on_a_scale_s_line_is_the_graph_s(self):
+        rain = lambda **k: card(text('Now'), {'t': 'Rectangle', 'x': 70.0, 'y': 20.0, 'w': 28.0, 'h': 20.0}, **k)
+        self.assertEqual(1, len(check.insets(rain())))
+        self.assertEqual([], check.insets(card(*rain()['ink'], {'t': 'Rectangle', 'x': 0.0, 'y': 40.0, 'w': 100.0, 'h': 1.0})))
+
     def test_S20602_a_larger_card_keeps_what_the_smaller_shows(self):
         small = card(text('CPU'), text('31%', y=40), w=60.0)
         self.assertEqual([], self.grown(small, card(text('CPU 31%'), w=100.0)))
