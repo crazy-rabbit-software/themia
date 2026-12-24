@@ -64,12 +64,14 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
 - **[S-22063]** **List and Table** (`NotificationsConfig.Kinds`): a cell of a Grid says who it is from and not what it says, so there is no
   Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). Tests
   `NotificationsTests.S22063_`.
-- **[S-22064]** **A new card** is 300 by 250: the title bar, five notifications and the half of a sixth. Tests `NotificationsTests.S22064_`.
+- **[S-22064]** **A new card** is the item base's (`ItemLayout.Sizing`): the title bar and five notifications in the item size it holds, 300 by 230 in Dense,
+  180 in Compact, 330 in Regular. Tests `NotificationsTests.S22064_`.
 - **[S-22065]** **The title bar's phrase** (root [S-21603]) is how many there are, "10 new" in every language, whatever a search finds; with none, or while
   Windows does not let them be read, it says nothing. Tests `NotificationsTests.S22065_`.
 - **[S-22066]** **In a card too small for the list** (root [S-22110], `NotificationsSpec.Face`): how many are new, then the list's first
   notification (title, message, age), then the titles after it; "0 new" with none, also in place of the sentence
-  "No new notifications" under 110 wide and under 200 by 54 (`NotificationsSpec.CountsNone`). Tests `NotificationsTests.S22066_`.
+  "No new notifications" under 110 wide and under 200 by 54 (`NotificationsSpec.CountsNone`), and wherever else the sentence has no room
+  (`NotificationsSpec.EmptyShorter`, root [S-22523]). Tests `NotificationsTests.S22066_`.
 - **[S-22067]** **An app's heading** (`NotificationsSpec.Sections`, for Grouped by app): its name with how many it has, its newest three, then
   a control row "1 more" (30 high, root [S-21619]), which opens the rest in place (a click, Enter; open until the widget is loaded again). In a List lower than 70 an app
   (the foot may cut 20 of the last) each app is one item, its icon, its name and how many, and opens the same way. A search folds nothing and its headings count what it found. Under
