@@ -100,15 +100,6 @@ public sealed class ItemKindsHostTests
     }
 
     [Fact]
-    public void S18706_the_focus_session_is_an_item_on_the_bases()
-    {
-        // [S-18706] Its old face's ring is gone: it is one item, which the item layer paints.
-        Assert.True(ItemKinds.Has(new WidgetId("focusSession")));
-        var (state, view, selection) = Selected(new WidgetId("focusSession"));
-        Assert.True(QuickSet.For(state, selection, view.Id).HasItems);
-    }
-
-    [Fact]
     public void S6570_the_stopwatchs_laps_are_items()
         => Assert.True(ItemKinds.Has(new WidgetId("stopwatch")));
 

@@ -2,12 +2,8 @@
   "panels.focus.desc": "বিজ্ঞপ্তি ছাড়া মনোযোগ দেওয়ার সময়",
   "panels.focus.end": "সেশন শেষ করুন",
   "panels.focus.label": "ফোকাস সেশন",
-  "panels.focus.left": "{time} বাকি",
   "panels.focus.lengthLabel": "দৈর্ঘ্য",
   "panels.focus.quietLabel": "বিরক্ত করবেন না চালু করুন",
-  "panels.focus.quietOn": "বিরক্ত করবেন না চালু আছে",
-  "panels.focus.quietUnavailable": "এখানে বিরক্ত করবেন না চালু করা যায় না",
   "panels.focus.start": "শুরু করুন",
-  "panels.focus.willQuiet": "বিরক্ত করবেন না চালু করে",
   "panels.focus.windows": "একটি Windows ফোকাস সেশন চলছে"
 }

@@ -231,4 +231,22 @@ public sealed class SizeFollowsCardTests
         Assert.Single(read.State!.Views[0].Widgets);
         Assert.Contains(read.Repairs, r => r.Contains("unknown config key 'size'", StringComparison.Ordinal) && r.Contains("'w'", StringComparison.Ordinal));
     }
+
+    [Theory]
+    [InlineData("focusSession", "thin")]
+    public void S21585_a_timers_stored_style_is_dropped_loudly_and_the_widget_loads(string kind, string style)
+    {
+        var widget = WidgetInstance.Create(new WidgetId(kind), new FracRect(0.1, 0.1, 0.2, 0.2));
+        widget.Id = "w";
+        var view = ViewState.Create("v");
+        view.Id = "v";
+        view.Add(widget);
+        var root = JsonNode.Parse(JsonSerializer.Serialize(new AppState { Views = [view], ActiveViewId = view.Id }, StateJson.AppState))!;
+        root["views"]![0]!["widgets"]![0]!["config"]!.AsObject()["style"] = style;
+
+        var read = StateDocument.Parse(root.ToJsonString());
+
+        Assert.Equal(kind, Assert.Single(read.State!.Views[0].Widgets).Kind.ToString());
+        Assert.Contains(read.Repairs, r => r.Contains("unknown config key 'style'", StringComparison.Ordinal) && r.Contains("'w'", StringComparison.Ordinal));
+    }
 }

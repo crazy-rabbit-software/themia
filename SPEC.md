@@ -13643,13 +13643,14 @@ strings in `Locales/panels/`; tests `WindowsPanelsTests`, the module host's `Win
   grid while idle, and save it. It runs on with no focus widget shown (a view switch); in memory:
   quitting Themia ends it.
 - **[S-4422]** The time left reads as a clock rounded up to the second (`25:00`, `1:23:45` from an
-  hour; the last second `00:01`); at rest the length. The second tick runs only while a session does.
+  hour; the last second `00:01`); at rest the length. The second tick runs only while a session does; at rest
+  the card ticks by the minute, as the end it would have moves on.
 - **[S-4423]** While a session that wants it runs, Windows' do not disturb is held on, as Windows' Focus
   does (Karpo's `FocusQuiet`, `FocusQuietHold`): turned on at the start and off at the end; on already,
   it is the person's and left on; switched by the person during the session (the toggle widget,
   Windows), theirs from then; an "off" reading before Windows answered the switch is not the person;
-  unknown waits for Windows; refused or not switchable here, the session runs without it and says "Do
-  not disturb can't be turned on here". It goes through the do not disturb toggle's own source
+  unknown waits for Windows; refused or not switchable here, the session runs without it and says so
+  ([S-21572]). It goes through the do not disturb toggle's own source
   ([S-3913]), so the toggle shows what the session did. Quitting mid-session hands it back (a
   bounded two-second wait on the way out).
 - **[S-4424]** Windows' own focus session (Clock, Settings) is followed through
@@ -18090,6 +18091,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   and styles are gone without a migration: an unknown stored style is repaired at load ([S-6004]). The kinds:
   stopwatch [S-18701], [S-18702]; pomodoro [S-18704]; focus session [S-18706].
   Tests `BaseStylesTests.S18700_`.
+- **[S-21585]** **The stopwatch, the pomodoro and the focus session have one design and no Style** (WR-171): they stand on the timers' one frame
+  ([S-21510]), their size decides what the styles did. A style a file still names (row, thin, tile, gauge) is an unknown key: dropped at load and
+  logged, the widget and the rest of its config kept. They paint no items of the item layer. Tests `SizeFollowsCardTests.S21585_`,
+  `TimeStylesHostTests.S21585_`.
 - **[S-19740]** **The slider part** (the session lead's design, told the owner 2026-12-09: "Volume and Brightness are the item
   with a slider where the item's second line is; the Mixer is a list of those items"): an item may carry a track the user drags
   (`Item.Slider`, `ItemSlider`: where it stands 0..100, what a drag sets, whether it acts now, greyed where it cannot (WR-12),

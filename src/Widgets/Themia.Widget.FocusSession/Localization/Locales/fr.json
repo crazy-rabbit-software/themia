@@ -2,12 +2,8 @@
   "panels.focus.desc": "Du temps pour vous concentrer, sans notifications",
   "panels.focus.end": "Terminer la session",
   "panels.focus.label": "Session de concentration",
-  "panels.focus.left": "{time} restantes",
   "panels.focus.lengthLabel": "Durée",
   "panels.focus.quietLabel": "Activer Ne pas déranger",
-  "panels.focus.quietOn": "Ne pas déranger est activé",
-  "panels.focus.quietUnavailable": "Ne pas déranger ne peut pas être activé ici",
   "panels.focus.start": "Démarrer",
-  "panels.focus.willQuiet": "Active Ne pas déranger",
   "panels.focus.windows": "Une session de concentration Windows est en cours"
 }

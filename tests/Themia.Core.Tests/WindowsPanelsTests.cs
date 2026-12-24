@@ -175,13 +175,6 @@ public class WindowsPanelsTests
         => Assert.Equal(expected, FocusSessionRules.Clock(TimeSpan.FromSeconds(seconds)));
 
     [Fact]
-    public void S4422_only_a_running_session_ticks()
-    {
-        Assert.Null(FocusSessionRules.Tick(FocusSessionState.Idle));
-        Assert.Equal(TimeSpan.FromSeconds(1), FocusSessionRules.Tick(FocusSessionRules.Start(T0, 30)));
-    }
-
-    [Fact]
     public void S4423_off_before_the_session_it_is_turned_on_and_handed_back_at_the_end()
     {
         var hold = new FocusQuietHold();

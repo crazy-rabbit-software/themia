@@ -175,7 +175,13 @@
           "scale": 1,
           "config": {
             "kind": "focusSession",
-            "style": "row",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "minutes": 50,
             "doNotDisturb": false
           }

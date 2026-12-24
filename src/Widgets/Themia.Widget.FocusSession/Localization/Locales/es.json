@@ -2,12 +2,8 @@
   "panels.focus.desc": "Tiempo para concentrarte, sin notificaciones",
   "panels.focus.end": "Terminar sesión",
   "panels.focus.label": "Sesión de concentración",
-  "panels.focus.left": "Quedan {time}",
   "panels.focus.lengthLabel": "Duración",
   "panels.focus.quietLabel": "Activar No molestar",
-  "panels.focus.quietOn": "No molestar está activado",
-  "panels.focus.quietUnavailable": "No molestar no se puede activar aquí",
   "panels.focus.start": "Iniciar",
-  "panels.focus.willQuiet": "Activa No molestar",
   "panels.focus.windows": "Hay una sesión de concentración de Windows activa"
 }

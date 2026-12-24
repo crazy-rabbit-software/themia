@@ -3,12 +3,8 @@
   "panels.focus.desc": "Čas na soustředění s pozdrženými oznámeními",
   "panels.focus.end": "Ukončit relaci",
   "panels.focus.label": "Relace soustředění",
-  "panels.focus.left": "Zbývá {time}",
   "panels.focus.lengthLabel": "Délka",
   "panels.focus.quietLabel": "Zapnout Nerušit",
-  "panels.focus.quietOn": "Nerušit je zapnuté",
-  "panels.focus.quietUnavailable": "Nerušit tady nejde zapnout",
   "panels.focus.start": "Spustit",
-  "panels.focus.willQuiet": "Zapne Nerušit",
   "panels.focus.windows": "Běží relace soustředění ve Windows"
 }
