@@ -351,6 +351,17 @@ public sealed class DeskThingsTests
     }
 
     [Fact]
+    public void S21763_a_drive_that_is_away_says_at_the_click_why_it_did_not_open()
+    {
+        Assert.Equal("Holiday did not open: Not connected", DeskThings.NotOpened(Locale.En, DeskThings.Of(Locale.En, Stick()), "Holiday"));
+        var share = new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Ready, Total: Gb, Free: Gb, Share: @"\\nas\media");
+        Assert.Equal("Media did not open: Disconnected", DeskThings.NotOpened(Locale.En, DeskThings.Of(Locale.En, share), "Media"));
+
+        // Windows' devices page opens for one that is away too.
+        Assert.Null(DeskThings.NotOpened(Locale.En, Thing(Device("Headphones")), "Headphones"));
+    }
+
+    [Fact]
     public void S21763_only_a_removable_drive_that_is_there_ejects()
     {
         Assert.True(DeskThings.CanEject(@"E:\", [Stick()]));

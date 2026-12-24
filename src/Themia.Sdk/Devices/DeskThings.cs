@@ -99,6 +99,17 @@ public static class DeskThings
         return !thing.Chosen ? string.Empty : thing.Kind == DeskThingKind.Drive ? thing.Id : DevicesPage;
     }
 
+    /// <summary>
+    /// [S-21763] What a notice says when opening <paramref name="thing"/>, called <paramref name="name"/>, found nothing there: that
+    /// it did not open and why, as its icon says it. Null for a device: its page of Windows opens whether it is there or not.
+    /// </summary>
+    public static string? NotOpened(Locale locale, DeskThing thing, string name)
+    {
+        ArgumentNullException.ThrowIfNull(thing);
+        return thing.Kind != DeskThingKind.Drive ? null
+            : Strings.Format(locale, Str.Desktop_Thing_NotOpened, ("name", name), ("why", Drive(locale, thing, [], read: true).Tip[0]));
+    }
+
     /// <summary>[S-21763] Whether the drive at <paramref name="root"/> can be ejected now: a removable one that is there ([S-4660]).</summary>
     public static bool CanEject(string root, IReadOnlyList<DriveEntry> drives)
     {

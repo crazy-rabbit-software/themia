@@ -601,6 +601,11 @@ internal sealed partial class AppHost : IDesktopDesk
             if (outcome != LaunchOutcome.Opened)
             {
                 Log.Warn(Scope, $"a desktop icon did not open ({outcome})");
+                if (outcome == LaunchOutcome.Missing && DeskPlace(one.Key)?.Widget.Config is IDesktopItemConfig { Thing: { } thing } icon
+                    && DeskThings.NotOpened(Strings.Current, thing, icon.OwnName) is { } said)
+                {
+                    Notices.Show(new Notice(NoticeKind.Info, said));
+                }
             }
         }
 

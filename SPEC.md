@@ -15289,7 +15289,8 @@ module's `FenceTests`.
   of the batteries fails, the last figure and level stay, a text level quieter, and the tip says why; with none before, nothing is
   said but that (`DeskThings.Kept`). A read that only counted other bytes loads no picture. The tip is a fact a line. Tests `DeskThingsTests.S21762_`.
 - **[S-21763]** **What it opens and its menu**: opened as every desktop icon ([S-9505]), a drive at its root through the host's
-  launcher, a device at Windows' Bluetooth & devices page. Menu: Rename (the icon's own name; empty is the thing's), Open, for a
+  launcher, a device at Windows' Bluetooth & devices page; a drive that is away opens
+  nothing, and a notice says why at that click. Menu: Rename (the icon's own name; empty is the thing's), Open, for a
   removable drive that is there Eject, Properties (a drive's are Windows', a device's the icon's page), Remove from desktop. That
   and Delete take the icon away and do nothing to the thing; Undo brings it back. It takes no file drops. Tests
   `DeskThingsTests.S21763_`, `DesktopCommandsTests.S21763_`.

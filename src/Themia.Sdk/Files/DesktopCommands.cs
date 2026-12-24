@@ -185,6 +185,13 @@ public static class DesktopCommands
     /// <summary>The Recycle Bin as the shell's drop target is asked for: its item under the desktop.</summary>
     public const string RecycleBinItem = "::{645FF040-5081-101B-9F08-00AA002F954E}";
 
+    /// <summary>[S-5530] [S-9505] Whether a click opens an icon: a double-click (<paramref name="twice"/>) one of the desktop's always, an own icon by its Open with.</summary>
+    public static bool OpensOn(IDesktopItemConfig config, bool twice)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return config.Item.Length > 0 ? twice : config.ClickMode == (twice ? ItemClickMode.Double : ItemClickMode.Single);
+    }
+
     /// <summary>
     /// [S-5581] Open (a double-click, Enter): every selected icon that opens anything, a desktop item
     /// through the launcher (a shell item by its shell name), an own icon its target or its layout; at
