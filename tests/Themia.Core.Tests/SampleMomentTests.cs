@@ -64,7 +64,6 @@ public sealed partial class SampleMomentTests
     {
         string[] still =
         [
-            "src/Widgets/Themia.Widget.BatteryFacts/BatteryMetric.cs",
             "src/Widgets/Themia.Widget.CpuFacts/CpuMetric.cs",
             "src/Widgets/Themia.Widget.CpuFacts/Preview/CpuMetric.Preview.cs",
         ];
