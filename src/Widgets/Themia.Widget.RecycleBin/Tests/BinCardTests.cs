@@ -60,6 +60,18 @@ public sealed class BinCardTests
     }
 
     [Fact]
+    public void S21694_on_no_card_the_first_row_keeps_off_the_block()
+    {
+        double Off(bool bare)
+        {
+            var card = Lay(400, 400, Full, bare);
+            return card.Single(p => p.Part == BinPart.Largest).Box.Y - card.Single(p => p.Part == BinPart.Line).Box.Y;
+        }
+
+        Assert.Equal(FamilySpace.S2, Off(bare: true) - Off(bare: false));
+    }
+
+    [Fact]
     public void S21694_no_form_changes_with_the_figure()
     {
         var other = new List<string>();
