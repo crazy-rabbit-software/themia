@@ -12,21 +12,18 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-21555]..[S-21557] What the stopwatch hands the timers' frame: the total as its figure, the lap under way and the average beside it, its
-/// laps as a strip and, where the card has the height, as a table. Pure.
+/// laps as a strip and, where the card has the room, the taken ones in a table. Pure.
 /// </summary>
 public static class StopwatchCard
 {
     /// <summary>[S-21555] A new card: the title bar, the total with its facts, the strip.</summary>
     public const double NaturalWidth = 300, NaturalHeight = 130;
 
-    /// <summary>[S-21556] The height of a card from which the lap table takes the strip's place, where its box has the room too: lower, one lap of it would stand for the twelve of the strip.</summary>
-    public const double TableFrom = 200;
+    /// <summary>[S-21557] The table from which each lap has a bar too: the strip over it draws their lengths already.</summary>
+    public const double BarsFrom = 340;
 
-    /// <summary>[S-21557] The table from which the fastest and the slowest lap are named in words.</summary>
-    public const double NotedFrom = 340;
-
-    /// <summary>[S-21557] The columns' least widths: the lap's name, with its note, its number alone; a time.</summary>
-    private const double NameWide = 40, NotedWide = 92, NumberWide = 16, TimeWide = 48;
+    /// <summary>[S-21557] The columns' least widths: the lap's name with its note, a time.</summary>
+    private const double NotedWide = 92, TimeWide = 48;
 
     private static readonly TimeSpan Hour = TimeSpan.FromHours(1);
 
@@ -44,12 +41,8 @@ public static class StopwatchCard
         return Time(locale, elapsed, state.Phase == StopwatchPhase.Paused);
     }
 
-    /// <summary>[S-21555] The widest the figure gets before its next form: "88:88", "8:88:88" from an hour, "88:88:88" from ten, "88:88.8" stopped under an hour.</summary>
-    public static string Widest(StopwatchState state, TimeSpan now)
-    {
-        var elapsed = state.Elapsed(now);
-        return elapsed >= 10 * Hour ? "88:88:88" : elapsed >= Hour ? "8:88:88" : state.Phase == StopwatchPhase.Paused ? "88:88.8" : "88:88";
-    }
+    /// <summary>[S-21559] The width the figure holds: an hour's, as wide as the tenth of a stopped one, so neither Pause nor the first hour moves a part; a digit more from ten hours.</summary>
+    public static string Widest(StopwatchState state, TimeSpan now) => state.Elapsed(now) >= 10 * Hour ? "88:88:88" : "8:88:88";
 
     /// <summary>
     /// What the frame shows at <paramref name="now"/>; the three actions are the view's. <paramref name="titled"/>: the title bar says
@@ -84,8 +77,10 @@ public static class StopwatchCard
             LineContext = lapped ? null : [stand],
             Facts = Facts(locale, state, laps, titled),
             Actions = Actions(locale, state, toggle, lap, reset),
-            Strip = room => !lapped ? TimeStrip.Line(under[^1]) : room.Columns ? null : Strip(locale, state, now, room.Width),
-            Rows = lapped ? room => room.Columns || room.CardHeight >= CardForms.Of(TableFrom) ? TimeRows.Own(laps.Count) with { ForStrip = true } : null : null,
+            Strip = room => lapped ? Strip(locale, state, now, room.Width) : TimeStrip.Line(under[^1]),
+
+            // The lap under way stands beside the figure: the table has the others.
+            Rows = lapped ? _ => TimeRows.Own(laps.Count - 1) : null,
         };
     }
 
@@ -97,42 +92,55 @@ public static class StopwatchCard
         new(Glyphs.Reset, StopwatchStr.Stopwatch_Reset.Text(locale), reset) { Enabled = state.CanReset },
     ];
 
-    /// <summary>[S-21557] The table's columns in a box <paramref name="width"/> wide: the lap, its bar, its time, the total; under a column's narrow width its number, bar and time.</summary>
+    /// <summary>[S-21557] The table's columns in a box <paramref name="width"/> wide: the lap, its bar where there is room, its time, and but for a column's narrow width the total.</summary>
     public static IReadOnlyList<TableColumn> Columns(Locale locale, double width)
     {
-        var narrow = width < CardForms.Of(TimeFrameLayout.NarrowColumn);
-        var time = new TableColumn(ColumnRoom.Longest, TimeWide, End: true, Heading: StopwatchStr.Stopwatch_Time.Text(locale));
-        var name = new TableColumn(ColumnRoom.Longest, narrow ? NumberWide : width >= CardForms.Of(NotedFrom) ? NotedWide : NameWide, Heading: StopwatchStr.Stopwatch_Lap.Text(locale));
-        var bar = new TableColumn(ColumnRoom.Rest, Look: ColumnLook.Bar);
-        return narrow ? [name, bar, time] : [name, bar, time, new TableColumn(ColumnRoom.Longest, TimeWide, ColumnLook.Second, End: true, Heading: StopwatchStr.Stopwatch_Total.Text(locale))];
+        var barred = Barred(width);
+        List<TableColumn> columns = [new(barred ? ColumnRoom.Longest : ColumnRoom.Rest, NotedWide, Heading: StopwatchStr.Stopwatch_Lap.Text(locale))];
+        if (barred)
+        {
+            columns.Add(new TableColumn(ColumnRoom.Rest, Look: ColumnLook.Bar));
+        }
+
+        columns.Add(new TableColumn(ColumnRoom.Longest, TimeWide, End: true, Heading: StopwatchStr.Stopwatch_Time.Text(locale)));
+        if (!Narrow(width))
+        {
+            columns.Add(new TableColumn(ColumnRoom.Longest, TimeWide, ColumnLook.Second, End: true, Heading: StopwatchStr.Stopwatch_Total.Text(locale)));
+        }
+
+        return columns;
     }
 
-    /// <summary>[S-21557] A row a lap, the one under way on top.</summary>
-    public static IReadOnlyList<TableRow> Rows(Locale locale, StopwatchState state, TimeSpan now, double width)
-    {
-        var narrow = width < CardForms.Of(TimeFrameLayout.NarrowColumn);
-        var noted = width >= CardForms.Of(NotedFrom);
-        return
-        [
-            .. StopwatchLaps.Of(state, now).Select(lap =>
+    /// <summary>[S-21557] A row a taken lap, the last one on top: the one under way is what the card says over them.</summary>
+    public static IReadOnlyList<TableRow> Rows(Locale locale, StopwatchState state, TimeSpan now, double width) =>
+    [
+        .. StopwatchLaps.Of(state, now).Where(l => !l.Running).Select(lap =>
+        {
+            var note = lap.Mark switch
             {
-                var name = narrow ? LocaleFormat.Integer(locale, lap.Number) : Lap(locale, lap.Number);
-                var note = !noted ? string.Empty : lap.Mark switch
-                {
-                    LapMark.Fastest => StopwatchStr.Stopwatch_Fastest.Text(locale),
-                    LapMark.Slowest => StopwatchStr.Stopwatch_Slowest.Text(locale),
-                    _ => string.Empty,
-                };
-                var cells = new List<TableCell> { new(name, note), TableCell.Bar(lap.Share, past: !lap.Running), new(Length(locale, lap, state)) };
-                if (!narrow)
-                {
-                    cells.Add(new TableCell(Time(locale, lap.Total, !lap.Running || state.Phase == StopwatchPhase.Paused)));
-                }
+                LapMark.Fastest => StopwatchStr.Stopwatch_Fastest.Text(locale),
+                LapMark.Slowest => StopwatchStr.Stopwatch_Slowest.Text(locale),
+                _ => string.Empty,
+            };
+            List<TableCell> cells = [new(Lap(locale, lap.Number), note)];
+            if (Barred(width))
+            {
+                cells.Add(TableCell.Bar(lap.Share, past: true));
+            }
 
-                return new TableRow(RowTone.Normal, cells);
-            }),
-        ];
-    }
+            cells.Add(new TableCell(Time(locale, lap.Length, tenths: true)));
+            if (!Narrow(width))
+            {
+                cells.Add(new TableCell(Time(locale, lap.Total, tenths: true)));
+            }
+
+            return new TableRow(RowTone.Normal, cells);
+        }),
+    ];
+
+    private static bool Barred(double width) => width >= CardForms.Of(BarsFrom);
+
+    private static bool Narrow(double width) => width < CardForms.Of(TimeFrameLayout.NarrowColumn);
 
     /// <summary>[S-21555] The state in a word: "Running", "Paused", "Ready".</summary>
     public static string Stand(Locale locale, StopwatchState state)

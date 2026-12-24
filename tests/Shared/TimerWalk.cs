@@ -53,6 +53,42 @@ internal static class TimerWalk
         return faults;
     }
 
+    /// <summary>
+    /// [S-21512] Every box in which one of <paramref name="phases"/> stands in another form than the first one does: the box alone decides the form,
+    /// where the figure, the facts, the strip, the rows and the buttons stand, never the phase or the value of the moment.
+    /// </summary>
+    public static IReadOnlyList<string> Moves(bool hidden, params IReadOnlyList<(string Phase, Func<int, int, TimeShown> Shown)> phases)
+    {
+        ArgumentNullException.ThrowIfNull(phases);
+        List<string> moves = [];
+        for (var width = Least; width <= Most; width += Step)
+        {
+            for (var height = Least; height <= Most; height += Step)
+            {
+                var barred = !hidden && width >= TimeFrameLayout.PanelWidth && height >= TimeFrameLayout.PanelHeight;
+                var stands = phases.Select(p => Stands(TimeFrameLayout.Lay(p.Shown(width, height), width, barred ? height - Band : height, new TimeMeasures(Wide, Barred: barred, Band: barred ? Band : 0)))).ToList();
+                moves.AddRange(phases.Skip(1).Select((p, i) => (p.Phase, At: stands[i + 1])).Where(p => p.At != stands[0]).Select(p => $"{width}x{height} {p.Phase}: {p.At} not {stands[0]}"));
+            }
+        }
+
+        return moves;
+    }
+
+    /// <summary>Where a card's parts stand, with nothing of what they say nor how many rows there are; a phase may have no word that fits a narrow row, so its name stands alone there.</summary>
+    private static string Stands(TimePlan plan)
+    {
+        var facts = string.Join(',', plan.Texts.Where(t => t.Part == TimePart.FactLabel).Select(t => $"{t.Box.X}/{t.Box.Y}"));
+        var strip = plan.Bars.Where(b => b.Part == TimePart.Strip).Select(b => (double?)b.Box.Y).FirstOrDefault();
+
+        // In a row the larger figure and the buttons wait until the words stand whole beside them, and those are the phase's own.
+        if (plan.Form is TimeForm.Row or TimeForm.Thin)
+        {
+            return $"{plan.Form}";
+        }
+
+        return $"{plan.Form} {plan.Size} facts {facts} strip {strip} foot {plan.Running.Y > 0 || plan.Bars.Any(b => b.Part == TimePart.Foot)} rows {plan.Rows?.Box.X}/{plan.Rows?.Box.Y} buttons {string.Join(',', plan.Buttons.Select(b => b.Box.X))}";
+    }
+
     private static bool Whole(TimeText text) => text.Glyph || text.Wraps || Math.Ceiling(Wide(text.Text, text.Size, text.Strong)) <= text.Box.Width;
 
     private static Said Of(TimeShown shown, TimePlan plan, bool barred)
