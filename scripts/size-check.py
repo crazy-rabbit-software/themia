@@ -260,6 +260,8 @@ def facts_of(card):
         'said': wordings.Said([t['tx'] for t in texts(card) if not t['mark']] + list(phrased(single).values())),
         'phrases': phrased(single),
         'cut': {words(t['tx']) for t in texts(card) if not whole(t)},
+        # The facts do not say when a text of several lines ends in an ellipsis: only one line proves its words shown.
+        'line': {words(t['tx']) for t in texts(card) if whole(t) and t['h'] < 2 * t['fs']},
         'uncut': {words(t['tx']) for t in texts(card) if whole(t)},
         'glyphs': {g['gl'] for g in glyphs(card) if not g['mark'] and not any(middle_in(r, g) for r in rows)},
         'every glyph': {g['gl'] for g in glyphs(card)},
@@ -298,7 +300,7 @@ def lost(a, b, natural=None, title=''):
                 yield "leaves out a small form's own words", name(t), WARNING
             else:
                 yield f'loses {name(t)}', '', FAULT
-        elif key in b['cut'] and key not in b['uncut'] and len(t['tx'].strip()) <= wordings.HELD:
+        elif key in b['cut'] and key not in b['uncut'] and key in a['line'] and len(t['tx'].strip()) <= wordings.HELD:
             yield f'cuts {name(t)}, whole in a smaller box', '', FAULT
     for thing in ('plot', 'picture'):
         if a[thing] and not b[thing]:
