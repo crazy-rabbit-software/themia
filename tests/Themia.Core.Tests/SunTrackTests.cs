@@ -17,6 +17,9 @@ public sealed class SunTrackTests
 
     private static FactTrack Winter((TimeOnly, string)? own = null) => SunTrack.Of(Locale.En, Now, new SunHours(Rise, Set), new SunHours(Dawn, Dusk), Noon, own);
 
+    /// <summary>A name under the track is always the same words: its room is its own width.</summary>
+    private static double Room(string name) => FactPlans.Measure(name, FamilyType.Caption);
+
     [Fact]
     public void S22440_twilight_lies_under_daylight_and_now_is_the_one_dot()
     {
@@ -28,7 +31,7 @@ public sealed class SunTrackTests
         Assert.Equal(Share(10, 42), track.Now);
         Assert.Equal(new FactStop(Share(16, 38), "Sunset"), track.Own);
 
-        var drawn = FactPictures.Lay(track, 12, 52, 276, ColourRole.Accent, FactPlans.Measure);
+        var drawn = FactPictures.Lay(track, 12, 52, 276, ColourRole.Accent, FactPlans.Measure, Room);
         var dot = Assert.Single(drawn.OfType<FactShape>(), s => s.Role == ColourRole.Accent);
         Assert.Equal(12 + (Share(10, 42) * 276), dot.Box.X + (dot.Box.Width / 2), 1.0);
     }
@@ -116,7 +119,7 @@ public sealed class SunTrackTests
         {
             foreach (var own in new[] { (Set, "Sunset"), (Noon, "Solar noon"), (Dawn, "Dawn"), (new TimeOnly(0, 5), "Dusk"), (new TimeOnly(23, 58), "Dusk") })
             {
-                var words = FactPictures.Lay(Winter(own), 0, 0, width, ColourRole.Accent, FactPlans.Measure).OfType<FactText>().OrderBy(t => t.Box.X).ToList();
+                var words = FactPictures.Lay(Winter(own), 0, 0, width, ColourRole.Accent, FactPlans.Measure, Room).OfType<FactText>().OrderBy(t => t.Box.X).ToList();
                 Assert.Contains(words, t => t.Text == own.Item2 && t.Runs[0].Role == ColourRole.TextPrimary);
                 Assert.All(words, t => Assert.True(t.Box.X >= 0 && t.Box.X + t.Box.Width <= width));
                 for (var i = 1; i < words.Count; i++)
