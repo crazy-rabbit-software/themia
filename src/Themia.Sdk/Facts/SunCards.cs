@@ -33,7 +33,7 @@ public static class SunCards
         return new FactCard(FactClass.Moment, names, [FactHeld.Time(days.Clock(at))])
         {
             Tags = tags ?? names,
-            Dot = FactHeld.Short(until),
+            Dot = FactHeld.Short(until) with { StandIn = true },
             Note = reason,
             Context = means,
             Line = [.. when, reason],

@@ -146,7 +146,7 @@ public static class MoonTimeRules
         return new FactCard(FactClass.Moment, names, [FactHeld.Time(sky.Clock(at))])
         {
             Tags = tags,
-            Dot = FactHeld.Short(until),
+            Dot = FactHeld.Short(until) with { StandIn = true },
             Note = reason,
             Context = means,
             Line = [.. when, reason],
@@ -246,8 +246,10 @@ public static class MoonTimeRules
         {
             Kind = FigureKind.Text,
             Tags = [Name(full), Word(full)],
-            ShortFigures = days == 0 ? [] : [FactFigure.Read(Days(days))],
-            Dot = days < 10 ? FactFigure.Read(Days(days)) : FactFigure.Of(LocaleFormat.Integer(Strings.Current, days)),
+
+            // The days to go stand in for the date: one moment in two notations.
+            ShortFigures = days == 0 ? [] : [FactFigure.Read(Days(days)) with { StandIn = true }],
+            Dot = (days < 10 ? FactFigure.Read(Days(days)) : FactFigure.Of(LocaleFormat.Integer(Strings.Current, days))) with { StandIn = true },
             Note = note.FirstOrDefault(),
             Context = means,
             Line = days == 0 ? means : note,

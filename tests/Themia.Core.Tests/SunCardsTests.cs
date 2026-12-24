@@ -51,6 +51,10 @@ public sealed class SunCardsTests
 
         Assert.StartsWith("tomorrow, in ", Say(card.Line), StringComparison.Ordinal);
         Assert.Equal("21h", card.Dot!.Text);
+
+        // The hours to go stand in for the time; the daylight's own hours are its length, shortened.
+        Assert.True(card.Dot.StandIn);
+        Assert.False(SunCards.Daylight(Days(10, 42), ["Daylight"]).Dot!.StandIn);
         Assert.Contains("Daylight tomorrow", Names(card));
 
         // Before sunrise the same card is today's, and names its partners without their day.

@@ -47,6 +47,7 @@ public sealed class MoonMetricTests
                 if (Card(kind, At(12, 23, hour, 30)) is { Dot: { } dot, Note: not null })
                 {
                     Assert.Matches("^[0-9]+[h′]$", dot.Text);
+                    Assert.True(dot.StandIn);
                 }
             }
         }
@@ -80,6 +81,19 @@ public sealed class MoonMetricTests
         }
 
         Assert.NotEqual("Today", Card(MoonTimeKind.NextFull, At(12, 25, 0, 30)).Figures[0].Text);
+    }
+
+    /// <summary>The days to go and the date are one moment in two notations: both short figures say so, whatever their digits.</summary>
+    [Theory]
+    [InlineData(12, 23)]
+    [InlineData(12, 9)]
+    public void S22451_the_days_to_go_stand_in_for_the_date(int month, int day)
+    {
+        var card = Card(MoonTimeKind.NextFull, At(month, day, 12));
+
+        Assert.True(Assert.Single(card.ShortFigures).StandIn);
+        Assert.True(card.Dot!.StandIn);
+        Assert.All(card.Figures, f => Assert.False(f.StandIn));
     }
 
     [Fact]
