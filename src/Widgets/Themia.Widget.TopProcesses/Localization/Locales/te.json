@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "యాప్ వారీగా సమూహపరచు",
   "details.settings.processes.sort.cpu": "ప్రాసెసర్",
   "details.settings.processes.sort.label": "దీని ప్రకారం ర్యాంక్",
+  "details.processes.colMemory": "మెమరీ",
   "details.settings.processes.sort.memory": "మెమరీ"
 }

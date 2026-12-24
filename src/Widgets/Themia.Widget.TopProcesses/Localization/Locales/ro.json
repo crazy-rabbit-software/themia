@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "Grupează pe aplicații",
   "details.settings.processes.sort.cpu": "Procesor",
   "details.settings.processes.sort.label": "Ordonează după",
+  "details.processes.colMemory": "Memorie",
   "details.settings.processes.sort.memory": "Memorie"
 }

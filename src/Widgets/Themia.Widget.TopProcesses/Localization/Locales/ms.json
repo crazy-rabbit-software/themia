@@ -6,5 +6,6 @@
   "details.settings.processes.group.label": "Kumpulkan mengikut apl",
   "details.settings.processes.sort.cpu": "Pemproses",
   "details.settings.processes.sort.label": "Susun kedudukan mengikut",
+  "details.processes.colMemory": "Memori",
   "details.settings.processes.sort.memory": "Memori"
 }

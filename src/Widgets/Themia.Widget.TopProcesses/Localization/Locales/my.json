@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "အက်ပ်အလိုက် အုပ်စုဖွဲ့ရန်",
   "details.settings.processes.sort.cpu": "ပရိုဆက်ဆာ",
   "details.settings.processes.sort.label": "အဆင့်သတ်မှတ်ပုံ",
+  "details.processes.colMemory": "မမ်မိုရီ",
   "details.settings.processes.sort.memory": "မမ်မိုရီ"
 }

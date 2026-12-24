@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "ಆ್ಯಪ್ ಪ್ರಕಾರ ಗುಂಪು ಮಾಡು",
   "details.settings.processes.sort.cpu": "ಪ್ರೊಸೆಸರ್",
   "details.settings.processes.sort.label": "ಶ್ರೇಣಿಯ ಆಧಾರ",
+  "details.processes.colMemory": "ಮೆಮೊರಿ",
   "details.settings.processes.sort.memory": "ಮೆಮೊರಿ"
 }
