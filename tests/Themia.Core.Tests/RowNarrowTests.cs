@@ -15,15 +15,41 @@ public sealed class RowNarrowTests
     [Theory]
     [InlineData(ItemStyle.Grid)]
     [InlineData(ItemStyle.RowList)]
-    public void S20795_cells_stand_whole(ItemStyle style)
+    public void S20795_the_last_cell_is_cut_at_its_full_size_and_a_sliver_of_one_is_not_drawn(ItemStyle style)
     {
         var shape = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.End], []);
         for (var side = 120.0; side < 420; side += 7)
         {
             var lay = ItemLayout.Lay(style, 40, side, side, WidgetGround.Card, shape, ItemCells.Base with { AcrossWidth = 60 }, Grid);
-            Assert.All(lay.Boxes, b => Assert.True(
-                style == ItemStyle.RowList ? b.X + b.Width <= side + (Grid.Pitch * ItemGrid.Slack) + 1 : b.Y + b.Height <= side + (Grid.Pitch * ItemGrid.Slack) + 1));
+            (double From, double Long) Along(ItemPlace b) => style == ItemStyle.RowList ? (b.X, b.Width) : (b.Y, b.Height);
+            Assert.All(lay.Boxes, b => Assert.Equal(Along(lay.Boxes[0]).Long, Along(b).Long, 1.0));
+            Assert.All(lay.Boxes, b => Assert.False(ItemSize.IsSliver(side - Along(b).From, Along(b).Long)));
+
+            // Nothing the card could show is left out: what is free behind the last line is a third of a line at most.
+            var (from, length) = Along(lay.Boxes[^1]);
+            Assert.InRange(side - from - length, -length, (length / 3) + 1);
         }
+    }
+
+    [Theory]
+    [InlineData(150, 2)]
+    [InlineData(145, 2)]
+    [InlineData(130, 1)]
+    [InlineData(100, 1)]
+    public void S20795_a_grid_one_and_a_half_rows_high_draws_two_rows(double height, int rows)
+    {
+        var shape = ItemShape.Of([ItemPart.Lead, ItemPart.Title], []);
+        var cells = ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below, value: false);
+        foreach (var ground in new[] { WidgetGround.Card, WidgetGround.Transparent })
+        {
+            var lay = ItemLayout.Lay(ItemStyle.Grid, 20, 240, height, ground, shape, cells, Grid);
+            Assert.Equal(rows, lay.Boxes.Select(b => b.Y).Distinct().Count());
+            Assert.All(lay.Boxes, b => Assert.Equal(100, b.Height));
+        }
+
+        // Across, as many of a horizontal list's 80 wide items as its width reaches.
+        Assert.Equal(3, ItemLayout.Lay(ItemStyle.RowList, 20, 200, 100, WidgetGround.Card, shape, cells, Grid).Boxes.Count);
+        Assert.Equal(2, ItemLayout.Lay(ItemStyle.RowList, 20, 185, 100, WidgetGround.Card, shape, cells, Grid).Boxes.Count);
     }
 
     [Theory]

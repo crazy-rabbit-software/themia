@@ -24,8 +24,8 @@ public static class ListFade
     public static double Reach(double hidden) => double.IsFinite(hidden) && hidden > LayoutMath.Tolerance ? Math.Max(Least, hidden) : 0;
 
     /// <summary>
-    /// [S-21608] The opacity of a row that ends at <paramref name="rowBottom"/> and never fades by its place: the first in sight ([S-20794]: in a card of one row it
-    /// is all there is) and one of a list that runs across. Whole it is plain; cut by the edge it fades by the least there is, so no letter looks chopped.
+    /// [S-21608] The opacity of a row that ends at <paramref name="rowBottom"/> and never fades by its place, the first in sight ([S-20794]: in a card of one row it
+    /// is all there is). Whole it is plain; cut by the edge it fades by the least there is, so no letter looks chopped.
     /// </summary>
     public static double Cut(double rowBottom, double viewBottom) => Reach(rowBottom - viewBottom) > 0 ? Dimmed(Least) : 1;
 

@@ -175,8 +175,10 @@ public sealed class ItemBaseTests
         var cells = new ItemCells(CellWidth: 80, CellHeight: 100);
         var lay = Lay(ItemStyle.Grid, 7, 250, 250, cells: cells);
         Assert.Equal((3, 3), (lay.Columns, lay.Lines));
-        Assert.Equal(new[] { 0.0, 80.0, 160.0, 0.0, 80.0, 160.0 }, lay.Boxes.Select(b => b.X));
-        Assert.Equal(new[] { 0.0, 0.0, 0.0, 100.0, 100.0, 100.0 }, lay.Boxes.Select(b => b.Y));
+        Assert.Equal(new[] { 0.0, 80.0, 160.0, 0.0, 80.0, 160.0, 0.0 }, lay.Boxes.Select(b => b.X));
+
+        // [S-20795] The third row stands too, half of it past the foot.
+        Assert.Equal(new[] { 0.0, 0.0, 0.0, 100.0, 100.0, 100.0, 200.0 }, lay.Boxes.Select(b => b.Y));
 
         // Transparent, a block between the cards both ways; fewer columns where it takes their room.
         var gapped = Lay(ItemStyle.Grid, 4, 250, 250, WidgetGround.Transparent, cells: cells);
