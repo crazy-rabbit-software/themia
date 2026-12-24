@@ -33,7 +33,7 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   calls a battery low) the figure and the bar are in the Critical role. A hand-edited threshold off those steps is
   repaired to 20 and logged.
 - **[S-22140]** **What it says of a device** (`DeviceBatteriesItems.Facts`): its type where one is known, its battery, and "Low", in a
-  Regular item "Low, under 20 %" with the user's threshold (at the threshold itself only "Low": it is not under it); not low, "Charging" where
+  Regular item "Low, under 20%" with the user's threshold (at the threshold itself only "Low": it is not under it); not low, "Charging" where
   its source says so. A source that does not tell whether it charges says nothing.
 - **[S-22141]** Its title bar's phrase: "1 low" in the critical colour while one is, else nothing; whole or not at all, and in a narrow bar the title is
   "Batteries" (root [S-22126]). Tests `DeviceBatteriesTests.S2214x_`.
