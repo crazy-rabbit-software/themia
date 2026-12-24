@@ -128,10 +128,8 @@ public sealed record AnswerSheet
     /// <summary>The kind has a graph to draw now.</summary>
     public bool Graph { get; init; }
 
-    /// <summary>[S-21184] The least of the graph rows leave it, and the most it grows to.</summary>
+    /// <summary>[S-21184] The least of the graph rows leave it.</summary>
     public double GraphLeast { get; init; } = AnswerPlan.GraphLeast;
-
-    public double GraphMost { get; init; } = AnswerPlan.GraphMost;
 
     /// <summary>[S-21185] The facts under the answer for one, two or three columns, the shared rows of a fact ([S-21003]).</summary>
     public Func<int, IReadOnlyList<IReadOnlyList<FactRow>>> Facts { get; init; } = _ => [];

@@ -79,8 +79,8 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
     /// <summary>[S-21188] The least card with a title bar (<see cref="AnswerForm.Panel"/>), at the natural text size.</summary>
     public const double PanelWidth = 160, PanelHeight = 130;
 
-    /// <summary>[S-21184] The least and the most of a graph, its axis in it.</summary>
-    public const double GraphLeast = 74, GraphMost = 170;
+    /// <summary>[S-21184] The least of a graph, its axis in it; it has no most.</summary>
+    public const double GraphLeast = 74;
 
     /// <summary>From here a figure stands at the end of a strip, a row and a block; two and three columns of facts.</summary>
     private const double FigureWidth = 260, TwoColumns = 560, ThreeColumns = 760;
@@ -89,8 +89,8 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
     private const double PictureWidth = 200;
 
     private const double DotWidth = 40, TagWidth = 80, RoomyPair = 100, StackWidth = 100, WideFrom = 160;
-    private const double LineHeight = 56, TileHeight = 90, BlockHeight = 100, GraphTile = 170, TopStack = 80, DotBand = 24;
-    private const double TileGraph = 110, PairGap = 3, StaleTop = 8, StaleEnd = 10, TileFootOver = 10, MarkGap = 6;
+    private const double LineHeight = 56, TileHeight = 90, BlockHeight = 100, GraphTile = 170, TopStack = 80;
+    private const double PairGap = 3, StaleTop = 8, StaleEnd = 10, TileFootOver = 10, MarkGap = 6;
 
     /// <summary>[S-21182] The answer block's height: 8, the sentence, its line, 4.</summary>
     public static double BlockBand => FamilySpace.S2 + AnswerType.Title.LineHeight + AnswerType.Caption.LineHeight + FamilySpace.S1;
@@ -200,14 +200,13 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
         public void Dot()
         {
-            var band = Tall < DotWidth ? box.Body : Math.Min(box.Body, DotBand * Scale);
             if (sheet.Dot.Count == 0)
             {
-                Picture((box.Width - FamilyShape.Icon) / 2, (band - FamilyShape.Icon) / 2, FamilyShape.Icon);
+                Picture((box.Width - FamilyShape.Icon) / 2, (box.Body - FamilyShape.Icon) / 2, FamilyShape.Icon);
                 return;
             }
 
-            Alone(sheet.Dot, FamilySpace.LeastInset / 2, band);
+            Alone(sheet.Dot, FamilySpace.LeastInset / 2, box.Body);
         }
 
         /// <summary>One reading in the middle of a band.</summary>
@@ -342,12 +341,8 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var keeps = sheet.KeepsFigure && sheet.TileFoot > 0;
             var foot = Lines(Tall >= PanelHeight ? [.. sheet.Tile, .. sheet.TileMore] : sheet.Tile, _inset, _inset, keeps ? top : box.Body);
             var under = keeps ? foot + FamilySpace.S1 + sheet.TileFoot + FamilySpace.S2 : foot;
-            var graph = sheet.Graph && Tall >= GraphTile
-                ? Math.Floor(Math.Min(Math.Min(TileGraph, sheet.GraphMost) * Scale, box.Body - Math.Max(TileHeight * Scale, under)))
-                : 0;
-            if (graph > 0)
+            if (sheet.Graph && Tall >= GraphTile && Graph(under + FamilySpace.S2))
             {
-                Graph(graph);
                 if (keeps)
                 {
                     Foot(foot + FamilySpace.S1);
@@ -566,7 +561,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             Block((narrow ? sheet.NarrowAnswer : null) ?? sheet.Answer, narrow && sheet.KeepsFigure ? Under(true, sheet.Line) : sheet.Line, sheet.KeepsFigure ? true : null, Unfigured(sheet.Line));
             if (sheet.Graph)
             {
-                Graph(Math.Floor(Math.Min(sheet.GraphMost * Scale, box.Body - BlockBand)));
+                Graph(BlockBand);
             }
         }
 
@@ -676,7 +671,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             }
         }
 
-        /// <summary>[S-21185] The panel: the block, the rows of facts, the graph at the foot; what is left stays empty between the rows and the graph.</summary>
+        /// <summary>[S-21185] The panel: the block, the rows of facts, the graph right under them in all the room to the foot.</summary>
         public void Panel()
         {
             var columns = Reach >= ThreeColumns ? 3 : Reach >= TwoColumns ? 2 : 1;
@@ -724,10 +719,22 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             if (sheet.Graph)
             {
-                Graph(Math.Floor(Math.Min(sheet.GraphMost * Scale, room - (rows * row))));
+                Graph(BlockBand + (rows * row));
             }
         }
 
-        private void Graph(double height) => Pieces.Add(new AnswerPiece(AnswerPart.Graph, 0, Math.Floor(box.Body - height), box.Width, height));
+        /// <summary>[S-21184] The graph from <paramref name="top"/> on: all the room to the foot; false: none.</summary>
+        private bool Graph(double top)
+        {
+            top = Math.Ceiling(top);
+            var height = Math.Floor(box.Body - top);
+            if (height <= 0)
+            {
+                return false;
+            }
+
+            Pieces.Add(new AnswerPiece(AnswerPart.Graph, 0, top, box.Width, height));
+            return true;
+        }
     }
 }
