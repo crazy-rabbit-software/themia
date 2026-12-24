@@ -348,7 +348,13 @@
           "scale": 1,
           "config": {
             "kind": "countdown",
-            "style": "row",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "label": "",
             "format": "Auto",
             "created": "0001-01-01T00:00:00+00:00"

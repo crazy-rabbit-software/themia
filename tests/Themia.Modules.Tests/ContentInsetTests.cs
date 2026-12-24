@@ -22,14 +22,12 @@ public sealed class ContentInsetTests
     }
 
     [Theory]
-    [InlineData("countdown", "gauge")]
     [InlineData("pomodoro", "gauge")]
     [InlineData("stopwatch", "gauge")]
     public void S20055_a_face_a_gauge_and_a_tile_are_padded_all_round(string kind, string style)
         => Assert.Equal(ContentInset.Face, ContentInset.Of(Config(kind, style)));
 
     [Theory]
-    [InlineData("countdown", "row")]
     [InlineData("weatherNow", null)]
     [InlineData("rss", null)]
     public void S20055_a_row_and_a_list_keep_their_sides_alone(string kind, string? style)

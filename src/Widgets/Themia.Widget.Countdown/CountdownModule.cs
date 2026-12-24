@@ -15,7 +15,7 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Countdown;
 
-/// <summary>[S-6036] The countdown: one target, its name and the time to go (or gone), one item on the bases ([S-18703]). SPEC.md beside this file.</summary>
+/// <summary>[S-6036] The countdown: one target, its name and the time to go (or gone), on the timers' frame ([S-21530]). SPEC.md beside this file.</summary>
 public sealed class CountdownModule : IWidgetModule
 {
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
@@ -29,8 +29,8 @@ public sealed class CountdownModule : IWidgetModule
         Label = CountdownStr.Widget_Countdown_Label.Local(),
         Description = CountdownStr.WidgetsA_Catalog_Countdown_Description.Local(),
         Glyph = Glyphs.Countdown,
-        Sizing = c => CountdownLayout.Sizing((CountdownConfig)c, Strings.Current),
-        Traits = WidgetTraits.HasItems,
+        Sizing = static config => CountdownShown.Sizing(((CountdownConfig)config).Head),
+        Traits = WidgetTraits.None,
         Add = new(AddFolderId.Time, 0, 2),
     };
 

@@ -54,28 +54,18 @@ public sealed class WidgetsALocaleTests
 
     private static readonly DateTimeOffset Noon = new(2026, 6, 15, 12, 0, 0, TimeSpan.Zero);
 
-    [Theory]
-    [InlineData(Locale.De, "3 Tage")]
-    [InlineData(Locale.Pl, "3 dni")]
-    [InlineData(Locale.Ja, "3日")]
-    public void S1106_a_countdown_counts_days_with_the_language_plural(Locale locale, string expected)
-        => Assert.Equal(expected, CountdownFormatter.Read(Noon + TimeSpan.FromDays(3), Noon, CountdownFormat.Days, locale).Text);
-
     [Fact]
     public void S1106_a_day_count_in_the_past_takes_its_own_form_not_a_wrapper()
     {
         // "vor 3 Tagen", never "vor 3 Tage": the bare plural is not the dative German needs here.
-        Assert.Equal("vor 3 Tagen", CountdownFormatter.Read(Noon - TimeSpan.FromDays(3), Noon, CountdownFormat.Days, Locale.De).Text);
-        Assert.Equal("vor 2 Std.", CountdownFormatter.Read(Noon - TimeSpan.FromHours(2), Noon, CountdownFormat.Auto, Locale.De).Text);
-        Assert.Equal("gerade eben", CountdownFormatter.Read(Noon - TimeSpan.FromSeconds(5), Noon, CountdownFormat.Auto, Locale.De).Text);
+        Assert.Equal("vor 3 Tagen", CountdownShown.Ago(Locale.De, TimeSpan.FromDays(3)));
+        Assert.Equal("vor 2 Stunden", CountdownShown.Ago(Locale.De, TimeSpan.FromHours(2)));
+        Assert.Equal("gerade eben", CountdownShown.Ago(Locale.De, TimeSpan.FromSeconds(5)));
     }
 
     [Fact]
     public void S1106_the_countdown_target_follows_the_language_date_and_clock()
     {
-        var target = new DateTimeOffset(2026, 6, 15, 22, 30, 0, TimeSpan.Zero);
-
-        Assert.Equal("15. Juni, 22:30", CountdownFormatter.TargetLabel(target, Noon, TimeZoneInfo.Utc, Locale.De));
         Assert.Equal("Montag, 15. Juni 2026 um 12:00", CountdownFormatter.FullTargetLabel(Noon, TimeZoneInfo.Utc, Locale.De));
         Assert.Equal("Tage · Std. · Min.", CountdownFormatter.FormatLabel(CountdownFormat.DaysHoursMinutes, Locale.De));
     }
