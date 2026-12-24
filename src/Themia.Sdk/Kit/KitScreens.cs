@@ -80,6 +80,9 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
     /// <summary>[S-22523] The sentence said shorter, longest first, for a card without the room for it; empty where only the sentence says it.</summary>
     public IReadOnlyList<string> Shorter { get; init; } = [];
 
+    /// <summary>[S-22529] Nothing could be loaded for want of a network: the message has the network's picture.</summary>
+    public bool Offline { get; init; }
+
     /// <summary>[S-22523] <see cref="Shorter"/>, or for a screen whose widget gave none the shared words of its kind ("Nothing", "Failed").</summary>
     public IReadOnlyList<string> ShorterIn(Locale locale) => Shorter.Count > 0 ? Shorter : Kind switch
     {
@@ -132,7 +135,8 @@ public static class KitScreens
         string? noMatchSentence = null,
         Uri? grantPage = null,
         DateTimeOffset? now = null,
-        IReadOnlyCollection<string>? switchedOff = null)
+        IReadOnlyCollection<string>? switchedOff = null,
+        IReadOnlyList<string>? emptyShorter = null)
     {
         ArgumentNullException.ThrowIfNull(chosen);
         ArgumentNullException.ThrowIfNull(outcomes);
@@ -162,7 +166,7 @@ public static class KitScreens
         {
             return noMatchSentence is not null && outcomes.Any(o => o.Status == FetchStatus.Ok)
                 ? new KitScreen(KitScreenKind.NoMatch, noMatchSentence, false, []) { Shorter = FetchState.Shorter(locale, FetchStatus.Empty) }
-                : new KitScreen(KitScreenKind.Empty, emptySentence, false, []) { Shorter = FetchState.Shorter(locale, FetchStatus.Empty) };
+                : new KitScreen(KitScreenKind.Empty, emptySentence, false, []) { Shorter = emptyShorter is { Count: > 0 } ? emptyShorter : FetchState.Shorter(locale, FetchStatus.Empty) };
         }
 
         // [S-9919] Every source refused or missing: the user widens what the account may read there.
@@ -171,6 +175,7 @@ public static class KitScreens
         {
             Grant = refused ? grantPage : null,
             Details = problems,
+            Offline = failed.All(o => o.Status == FetchStatus.Offline),
             Shorter = failed.Select(o => o.Status).Distinct().ToList() is [var one]
                 ? FetchState.Wordings(locale, one)
                 : [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],

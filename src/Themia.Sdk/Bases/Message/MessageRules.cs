@@ -49,6 +49,9 @@ public static class MessageRules
         _ => Themia.App.Shell.Glyphs.Info,
     };
 
+    /// <summary>[S-22529] The picture over a message: the kind's own (<paramref name="kind"/>), or without a network the network's.</summary>
+    public static string Picture(string kind, bool offline) => offline ? Themia.App.Shell.Glyphs.Network : kind;
+
     /// <summary>
     /// The case of a widget whose one source last answered <paramref name="status"/>, holding data from before
     /// (<paramref name="held"/>) or not; <paramref name="list"/>: its face is a list.

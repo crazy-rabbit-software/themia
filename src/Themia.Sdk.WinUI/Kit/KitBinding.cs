@@ -324,9 +324,10 @@ public sealed class KitBinding : IDisposable
             // [S-18805] A search from the head keeps the items it finds; one that hides them all says nothing matches.
             var all = KitItems.Clean(read.Items, read.WebHosts);
             var items = KitSearch.Found(all, Query);
-            var empty = KitSearch.HidesAll(all.Count, items.Count, Query) ? Str.Kit_HeadNoMatch.Text()
+            var hidden = KitSearch.HidesAll(all.Count, items.Count, Query);
+            var empty = hidden ? Str.Kit_HeadNoMatch.Text()
                 : read.EmptySentence is { } own ? own.Text() : _spec.Empty();
-            Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, grantPage: read.GrantPage, now: _clock(), switchedOff: read.SwitchedOff);
+            Screen = KitScreens.Decide(Strings.Current, read.Accounts, read.Chosen ?? [], read.Outcomes, items.Count, empty, grantPage: read.GrantPage, now: _clock(), switchedOff: read.SwitchedOff, emptyShorter: hidden ? null : [.. read.EmptyShorter.Select(w => w.Text())]);
 
             if (Screen.Kind == KitScreenKind.NoAccounts)
             {
