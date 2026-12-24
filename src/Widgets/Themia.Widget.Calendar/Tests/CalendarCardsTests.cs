@@ -149,6 +149,28 @@ public sealed class CalendarCardsTests
             })).Concat(titled);
         });
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21820_among_the_months_and_among_the_columns_a_larger_card_names_no_event_less(bool bar)
+    {
+        // A column too narrow for a month names events a month does not: the month is the card's subject (the owner's WR-9). Within either none is lost.
+        double Rows(double width, double height)
+            => Month(width, height, bar: bar).Parts.Where(p => p.Part == MonthPart.Events).Sum(p => p.Box.Height < 40 ? 1 : p.Box.Height / (width < CalendarBar.LeastWidth ? 60 : 40));
+
+        bool Drawn(double width, double height) => Month(width, height, bar: bar).Days is not null;
+        int Days(double width, double height) => Month(width, height, bar: bar).Parts.Any(p => p.Part is MonthPart.Days or MonthPart.Squares) ? 31 : 1;
+
+        foreach (var (width, height) in Boxes())
+        {
+            foreach (var (w, h) in new[] { (width + Step, height), (width, height + Step) })
+            {
+                Assert.True(Drawn(width, height) != Drawn(w, h) || (width < CalendarBar.LeastWidth && w >= CalendarBar.LeastWidth) || Rows(w, h) >= Rows(width, height), $"{width} x {height}: {Rows(width, height)}, {w} x {h}: {Rows(w, h)}");
+                Assert.True(Days(w, h) >= Days(width, height), $"{width} x {height} shows its month, {w} x {h} does not");
+            }
+        }
+    }
+
     [Fact]
     public void S21821_the_events_beside_a_month_have_the_room_they_had_under_it()
     {

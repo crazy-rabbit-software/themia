@@ -259,7 +259,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
         var coming = beside && !third && card.Whole >= 380;
         var room = beside
             ? Math.Min(FullWeeks, under - (coming ? Gap + Row30 + Row40 + Gap : Gap))
-            : Weeks(under, w < 260 ? Math.Max(LeastWeeks, MostWeeks * 1.1 * column) : FullWeeks);
+            : Weeks(under);
         var box = card.Room(MonthPart.Days, s, Top, inner, Letters + room);
         var foot = Top + Letters + room + Gap;
         if (beside)
@@ -286,9 +286,9 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
 
     /// <summary>
     /// [S-21822] The weeks' room over a list, in <paramref name="under"/> under the letters: all of it while no row fits beside six weeks, then what one
-    /// row leaves, and from a new card's height up three fifths of every more, at most <paramref name="most"/>; the list has the rest.
+    /// row leaves, and from a new card's height up three fifths of every more, whatever the card's width: a wider month names no event less. The list has the rest.
     /// </summary>
-    private static double Weeks(double under, double most)
+    private static double Weeks(double under)
     {
         if (under < LeastWeeks + Gap + Row30)
         {
@@ -298,7 +298,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
         const double New = 130;
         var row = under < LeastWeeks + Gap + Row40 ? Row30 : Row40;
         var beside = under - Gap - row;
-        return Math.Min(most, beside <= New ? Math.Max(beside, LeastWeeks) : New + (0.6 * (beside - New)));
+        return Math.Min(FullWeeks, beside <= New ? Math.Max(beside, LeastWeeks) : New + (0.6 * (beside - New)));
     }
 
     private static double Middle(double room, double size) => Math.Max(0, Math.Floor((room - size) / 2));
