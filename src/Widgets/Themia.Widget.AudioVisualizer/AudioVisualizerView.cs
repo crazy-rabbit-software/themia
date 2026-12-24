@@ -12,6 +12,7 @@ using Themia.Sdk.Parts;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.AudioVisualizer;
@@ -41,12 +42,10 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
     private readonly Canvas _canvas = new();
     private readonly TextBlock _title = Family.Text(FamilyType.BodyStrong);
     private readonly TextBlock _artist = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-    private readonly TextBlock _quiet = Family.Text(FamilyType.Caption, ColourRole.TextTertiary);
-    private readonly Border _line = new() { Background = Family.Brush(ColourRole.TextTertiary), Width = FamilySpace.S3, Height = FamilyShape.Stroke, CornerRadius = Family.Round(FamilySpace.S3, FamilyShape.Stroke) };
-
-    /// <summary>[S-14265] Why there is no spectrum (no output to listen to), in place of the face.</summary>
+    /// <summary>[S-14265] [S-21338] Why there is no spectrum (no output to listen to, nothing playing), in place of the face.</summary>
     private readonly MessageView _why = new() { Margin = default, IsHitTestVisible = false };
 
+    private readonly TextRuler _ruler = new();
     private readonly IAudioCapture _capture;
     private readonly NowPlayingFeed _track;
     private readonly AudioFeed _output;
@@ -88,8 +87,6 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         _canvas.Children.Add(_graph);
         _canvas.Children.Add(_title);
         _canvas.Children.Add(_artist);
-        _canvas.Children.Add(_quiet);
-        _canvas.Children.Add(_line);
         Children.Add(_canvas);
         _why.Hide();
         Children.Add(_why);
@@ -155,17 +152,17 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         }
 
         var quiet = _phase == VisualizerPhase.Quiet;
-        _canvas.Visibility = Shown(_available);
-        _graph.Visibility = Shown(!quiet);
+        _canvas.Visibility = Shown(_available && !quiet);
+        SayWhy(quiet);
         if (quiet)
         {
-            _title.Visibility = _artist.Visibility = Visibility.Collapsed;
-            LayQuiet();
             return;
         }
 
-        _quiet.Visibility = _line.Visibility = Visibility.Collapsed;
-        var face = VisualizerArrangement.For(_config.Style, _area.Width, _area.Height, PartRules.Shows(_config, VisualizerPart.Playing) && _words is not null);
+        var names = _words is { } said
+            ? new VisualizerNames(_ruler.Wide(said.Title, FamilyType.BodyStrong), _ruler.Wide(said.Title, FamilyType.Title), _ruler.Wide(said.Artist, FamilyType.Body))
+            : default;
+        var face = VisualizerArrangement.For(_config.Style, _area.Width, _area.Height, PartRules.Shows(_config, VisualizerPart.Playing) && _words is not null, names);
         SetLeft(_graph, face.Graph);
         _graph.Lay(face, _last?.Bands ?? []);
         LayWords(face);
@@ -203,30 +200,21 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
             face.Artist.Height));
     }
 
-    /// <summary>[S-21338] Silence: a few quiet words, a line where none stand, and nothing at all on the wallpaper.</summary>
-    private void LayQuiet()
+    /// <summary>[S-14265] [S-21338] The message in place of the face: no output to listen to, or silence, which says nothing on the wallpaper.</summary>
+    private void SayWhy(bool quiet)
     {
-        var says = VisualizerArrangement.Quiet(_area.Width);
-        var inset = VisualizerArrangement.Inset(_area.Width, _area.Height);
-        var room = Math.Max(0, _area.Width - (2 * inset));
-        _quiet.Text = says == VisualizerQuiet.Sentence ? Str.WidgetsB_Music_Idle.Text() : AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text();
-        if (says == VisualizerQuiet.Word && WidthOf(_quiet) > room)
+        if (!_available)
         {
-            says = VisualizerQuiet.Line;
+            _why.Show(StatusKind.Problem, Glyphs.Visualizer, AudioVisualizerStr.WidgetsC_Visualizer_Unavailable.Text(), shorter: [AudioVisualizerStr.WidgetsC_Visualizer_UnavailableShort.Text(), AudioVisualizerStr.WidgetsC_Visualizer_UnavailableLeast.Text()]);
         }
-        else if (says == VisualizerQuiet.Sentence && WidthOf(_quiet) > room)
+        else if (quiet && _ground != WidgetGround.Transparent)
         {
-            _quiet.Text = AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text();
+            _why.Show(StatusKind.Empty, Glyphs.Visualizer, Str.WidgetsB_Music_Idle.Text(), shorter: [AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text()]);
         }
-
-        var seen = _ground != WidgetGround.Transparent;
-        _quiet.Visibility = Shown(seen && says != VisualizerQuiet.Line);
-        _line.Visibility = Shown(seen && says == VisualizerQuiet.Line);
-        var top = says == VisualizerQuiet.Sentence ? VisualizerArrangement.QuietTop(_area.Height) : Math.Floor((_area.Height - FamilyType.Caption.LineHeight) / 2);
-        _quiet.TextAlignment = says == VisualizerQuiet.Word ? TextAlignment.Center : TextAlignment.Start;
-        Place(_quiet, new VisualizerBox(inset, top, room, FamilyType.Caption.LineHeight));
-        Canvas.SetLeft(_line, Math.Floor((_area.Width - _line.Width) / 2));
-        Canvas.SetTop(_line, Math.Floor((_area.Height - _line.Height) / 2));
+        else
+        {
+            _why.Hide();
+        }
     }
 
     private static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
@@ -427,14 +415,9 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         _available = available;
         var reason = available ? null : AudioVisualizerStr.WidgetsC_Visualizer_Unavailable.Text();
         UnavailableLook.Say(this, reason);
-        if (reason is null)
-        {
-            _why.Hide();
-        }
-        else
+        if (!available)
         {
             _last = null;
-            _why.Show(StatusKind.Problem, Glyphs.Visualizer, reason, shorter: [AudioVisualizerStr.WidgetsC_Visualizer_UnavailableShort.Text(), AudioVisualizerStr.WidgetsC_Visualizer_UnavailableLeast.Text()]);
         }
 
         Lay();
