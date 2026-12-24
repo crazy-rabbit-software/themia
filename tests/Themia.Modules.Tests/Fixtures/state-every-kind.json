@@ -474,8 +474,7 @@
           "scale": 1,
           "config": {
             "kind": "volume",
-            "allowControl": true,
-            "style": "thin"
+            "allowControl": true
           }
         },
         {
