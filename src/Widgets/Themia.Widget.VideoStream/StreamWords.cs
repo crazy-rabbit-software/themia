@@ -27,13 +27,17 @@ public enum StreamState
 /// <summary>[S-21346] The mark before the state's words.</summary>
 public enum StreamMark
 {
-    None,
-
     /// <summary>The accent's dot: live.</summary>
     Dot,
 
     /// <summary>The caution's glyph: no picture.</summary>
     Warning,
+
+    /// <summary>The user stopped it.</summary>
+    Pause,
+
+    /// <summary>The camera, quiet: no answer yet.</summary>
+    Waiting,
 }
 
 /// <summary>[S-21346] The one button beside the state.</summary>
@@ -62,7 +66,8 @@ public static class StreamWords
     {
         StreamState.Live => StreamMark.Dot,
         StreamState.Dropped or StreamState.Refused => StreamMark.Warning,
-        _ => StreamMark.None,
+        StreamState.Paused => StreamMark.Pause,
+        _ => StreamMark.Waiting,
     };
 
     /// <summary>The button the state asks for; an address that cannot be used has none, only the settings mend it.</summary>
@@ -93,20 +98,25 @@ public static class StreamWords
                     ? [VideoStreamStr.VideoStream_PausedAt.Format(locale, ("time", LocaleFormat.Time(locale, now - old))), paused]
                     : [paused];
             case StreamState.Dropped when age is { } gone:
-                var lasted = Length(gone);
+                var lasted = Formatting.Duration(locale, gone, 1);
                 return
                 [
-                    VideoStreamStr.VideoStream_NoPictureRetrying.Format(locale, ("time", lasted)),
                     VideoStreamStr.VideoStream_NoPicture.Format(locale, ("time", lasted)),
                     Age(locale, gone),
                     lasted,
                 ];
+            case StreamState.Dropped:
+                return [VideoStreamStr.VideoStream_Reconnecting.Text(locale)];
             case StreamState.Connecting:
                 return [VideoStreamStr.VideoStream_Connecting.Text(locale)];
             default:
-                return [];
+                return [VideoStreamStr.VideoStream_Refused.Text(locale), Strings.Get(locale, Str.Message_Refused)];
         }
     }
+
+    /// <summary>[S-21346] The longest of <see cref="Of"/> with an age of two figures in it: the room the state is held, so what stands beside it stays as an age grows.</summary>
+    public static string Held(Locale locale, StreamState state, TimeSpan? age, DateTime now, int every)
+        => Of(locale, state, state != StreamState.Paused && age < TimeSpan.FromHours(1) ? TimeSpan.FromMinutes(59) : age, now, every)[0];
 
     /// <summary>[S-21346] How old a picture is: "now", "4 s ago", "2 min ago", "3 h ago".</summary>
     public static string Age(Locale locale, TimeSpan age)
@@ -125,10 +135,6 @@ public static class StreamWords
             ? VideoStreamStr.WidgetsC_VideoStream_Age_Minutes.Format(locale, ("value", (long)age.TotalMinutes))
             : VideoStreamStr.WidgetsC_VideoStream_Age_Hours.Format(locale, ("value", (long)age.TotalHours));
     }
-
-    private static string Length(TimeSpan length) => length < TimeSpan.FromMinutes(1)
-        ? DurationEntry.Format(Math.Floor(length.TotalSeconds), DurationUnit.Seconds)
-        : DurationEntry.Format(Math.Floor(length.TotalMinutes), DurationUnit.Minutes);
 
     /// <summary>
     /// [S-21346] Why there is no picture. What the connection said stands as it is unless it holds anything like an address (a host with its
@@ -157,9 +163,9 @@ public static class StreamWords
     }
 
     /// <summary>
-    /// [S-21348] Why a stream has no picture, the longest wording first, for the message in the picture's place; empty where the card says its
-    /// state itself: a picture stands, however old, or the user paused it, or no answer came yet. <paramref name="problem"/>: what is wrong with an
-    /// address that cannot be used; <paramref name="detail"/>: what the connection said, never an address (<see cref="Refusal"/>).
+    /// [S-21348] What a card without a picture says in its place, the longest wording first; empty where one stands, however old.
+    /// <paramref name="problem"/>: what is wrong with an address that cannot be used; <paramref name="detail"/>: what the connection said,
+    /// never an address (<see cref="Refusal"/>).
     /// </summary>
     public static IReadOnlyList<string> Why(Locale locale, StreamState state, bool picture, string? problem = null, string? detail = null, string? host = null)
     {
@@ -170,22 +176,16 @@ public static class StreamWords
 
         switch (state)
         {
-            case StreamState.Dropped:
-                return
-                [
-                    VideoStreamStr.WidgetsC_VideoStream_UnavailableRetrying.Text(locale),
-                    VideoStreamStr.VideoStream_Unavailable.Text(locale),
-                    VideoStreamStr.VideoStream_NoStream.Text(locale),
-                ];
             case StreamState.Refused when problem is not null:
                 return [problem, Strings.Get(locale, Str.Message_NotSetUp)];
-            case StreamState.Refused:
-                var said = Refusal(locale, detail, host);
-                return said == VideoStreamStr.VideoStream_Refused.Text(locale)
-                    ? [said, Strings.Get(locale, Str.Message_Refused)]
-                    : [said, Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)];
+            case StreamState.Refused when Refusal(locale, detail, host) is var said && said != VideoStreamStr.VideoStream_Refused.Text(locale):
+                return [said, VideoStreamStr.VideoStream_Unavailable.Text(locale), VideoStreamStr.VideoStream_NoStream.Text(locale)];
+            case StreamState.Dropped:
+                return [VideoStreamStr.VideoStream_Reconnecting.Text(locale), VideoStreamStr.VideoStream_NoStream.Text(locale)];
+            case StreamState.Live:
+                return Of(locale, StreamState.Connecting, null, default, 0);
             default:
-                return [];
+                return Of(locale, state, null, default, 0);
         }
     }
 

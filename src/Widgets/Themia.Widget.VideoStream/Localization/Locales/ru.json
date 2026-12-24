@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Подключение…",
+  "videoStream.connecting": "Подключение",
   "videoStream.fitStretch": "Растянуть",
   "videoStream.pause": "Приостановить поток",
   "videoStream.paused": "Приостановлено",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Изображение целиком",
   "widgetsC.videoStream.settings.note": "Пауза, поворот и переподключение — в меню правой кнопки. Камеры, требующие пароль, не поддерживаются.",
   "widgetsC.videoStream.settings.onlyHttp": "Только адреса http и https",
-  "widgetsC.videoStream.status.live": "Эфир",
-  "widgetsC.videoStream.unavailableRetrying": "Поток недоступен. Переподключение…"
+  "widgetsC.videoStream.status.live": "Эфир"
 }

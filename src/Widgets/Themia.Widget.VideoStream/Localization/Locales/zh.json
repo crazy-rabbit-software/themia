@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "连接中…",
+  "videoStream.connecting": "连接中",
   "videoStream.fitStretch": "拉伸",
   "videoStream.pause": "暂停视频流",
   "videoStream.paused": "已暂停",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "完整画面",
   "widgetsC.videoStream.settings.note": "可从右键菜单暂停、旋转和重连。不支持需要密码的摄像头。",
   "widgetsC.videoStream.settings.onlyHttp": "仅支持 http 和 https 地址",
-  "widgetsC.videoStream.status.live": "直播",
-  "widgetsC.videoStream.unavailableRetrying": "流不可用。正在重新连接…"
+  "widgetsC.videoStream.status.live": "直播"
 }

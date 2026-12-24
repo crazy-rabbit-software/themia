@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Σύνδεση…",
+  "videoStream.connecting": "Σύνδεση",
   "videoStream.fitStretch": "Τέντωμα",
   "videoStream.pause": "Παύση ροής",
   "videoStream.paused": "Σε παύση",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Ολόκληρη η εικόνα",
   "widgetsC.videoStream.settings.note": "Παύση, περιστροφή και επανασύνδεση από το μενού δεξιού κλικ. Οι κάμερες που χρειάζονται κωδικό πρόσβασης δεν υποστηρίζονται.",
   "widgetsC.videoStream.settings.onlyHttp": "Μόνο διευθύνσεις http και https",
-  "widgetsC.videoStream.status.live": "Ζωντανά",
-  "widgetsC.videoStream.unavailableRetrying": "Η ροή δεν είναι διαθέσιμη. Επανασύνδεση…"
+  "widgetsC.videoStream.status.live": "Ζωντανά"
 }

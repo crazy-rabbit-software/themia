@@ -1,6 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "videoStream.connecting": "Menyambung…",
+  "videoStream.connecting": "Menyambung",
   "videoStream.fitStretch": "Regang",
   "videoStream.pause": "Jeda strim",
   "videoStream.paused": "Dijeda",
@@ -25,6 +25,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Seluruh gambar",
   "widgetsC.videoStream.settings.note": "Jeda, putar dan sambung semula daripada menu klik kanan. Kamera yang memerlukan kata laluan tidak disokong.",
   "widgetsC.videoStream.settings.onlyHttp": "Hanya alamat http dan https",
-  "widgetsC.videoStream.status.live": "Langsung",
-  "widgetsC.videoStream.unavailableRetrying": "Strim tidak tersedia. Menyambung semula…"
+  "widgetsC.videoStream.status.live": "Langsung"
 }

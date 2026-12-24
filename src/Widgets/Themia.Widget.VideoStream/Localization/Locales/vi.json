@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Đang kết nối…",
+  "videoStream.connecting": "Đang kết nối",
   "videoStream.fitStretch": "Kéo giãn",
   "videoStream.pause": "Tạm dừng luồng",
   "videoStream.paused": "Đã tạm dừng",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Toàn bộ hình ảnh",
   "widgetsC.videoStream.settings.note": "Tạm dừng, xoay và kết nối lại từ menu chuột phải. Không hỗ trợ camera cần mật khẩu.",
   "widgetsC.videoStream.settings.onlyHttp": "Chỉ hỗ trợ địa chỉ http và https",
-  "widgetsC.videoStream.status.live": "Trực tiếp",
-  "widgetsC.videoStream.unavailableRetrying": "Luồng không khả dụng. Đang kết nối lại…"
+  "widgetsC.videoStream.status.live": "Trực tiếp"
 }

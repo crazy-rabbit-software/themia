@@ -2,6 +2,7 @@ using Themia.App.Services.Web;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
+using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Kit;
@@ -18,9 +19,9 @@ public sealed class StreamWordsTests
 
     [Theory]
     [InlineData(false, false, StreamPhase.Live, StreamState.Refused, StreamMark.Warning, StreamButton.None)]
-    [InlineData(true, true, StreamPhase.Live, StreamState.Paused, StreamMark.None, StreamButton.Play)]
+    [InlineData(true, true, StreamPhase.Live, StreamState.Paused, StreamMark.Pause, StreamButton.Play)]
     [InlineData(true, false, StreamPhase.Live, StreamState.Live, StreamMark.Dot, StreamButton.Pause)]
-    [InlineData(true, false, StreamPhase.Connecting, StreamState.Connecting, StreamMark.None, StreamButton.None)]
+    [InlineData(true, false, StreamPhase.Connecting, StreamState.Connecting, StreamMark.Waiting, StreamButton.None)]
     [InlineData(true, false, StreamPhase.Retrying, StreamState.Dropped, StreamMark.Warning, StreamButton.Refresh)]
     [InlineData(true, false, StreamPhase.Unsupported, StreamState.Refused, StreamMark.Warning, StreamButton.Refresh)]
     public void S21346_each_state_has_its_mark_and_its_button(bool valid, bool paused, StreamPhase phase, StreamState state, StreamMark mark, StreamButton button)
@@ -40,11 +41,9 @@ public sealed class StreamWordsTests
     public void S21346_a_dropped_stream_says_how_long_the_longest_first()
     {
         var words = Say(StreamState.Dropped, TimeSpan.FromSeconds(250));
-        Assert.Equal(4, words.Count);
-        Assert.Equal((words[1] + ", trying again", "4 min ago"), (words[0], words[2]));
-        Assert.StartsWith("No picture for 4", words[1], StringComparison.Ordinal);
-        Assert.Equal(words.OrderByDescending(w => w.Length), words);
-        Assert.Empty(Say(StreamState.Dropped, null));
+        Assert.Equal(["No picture for 4m", "4 min ago", "4m"], words);
+        Assert.Equal(["Reconnecting"], Say(StreamState.Dropped, null));
+        Assert.Contains(Formatting.Duration(Locale.De, TimeSpan.FromSeconds(250), 1), StreamWords.Of(Locale.De, StreamState.Dropped, TimeSpan.FromSeconds(250), Now, 0));
     }
 
     [Fact]
@@ -84,23 +83,30 @@ public sealed class StreamWordsTests
     [Fact]
     public void S21348_a_stream_without_a_picture_says_why_the_longest_first()
     {
-        Assert.Equal(["Stream unavailable. Reconnecting…", "Stream unavailable", "No stream"], StreamWords.Why(Locale.En, StreamState.Dropped, picture: false));
+        Assert.Equal(["Reconnecting", "No stream"], StreamWords.Why(Locale.En, StreamState.Dropped, picture: false));
         Assert.Equal(["Stream refused the connection", "Refused"], StreamWords.Why(Locale.En, StreamState.Refused, picture: false, detail: "cam:8080 is not allowed"));
-        Assert.Equal(["The camera answered 401 Unauthorized.", "Could not load", "Failed"], StreamWords.Why(Locale.En, StreamState.Refused, picture: false, detail: "The camera answered 401 Unauthorized."));
+        Assert.Equal(["The camera answered 401 Unauthorized.", "Stream unavailable", "No stream"], StreamWords.Why(Locale.En, StreamState.Refused, picture: false, detail: "The camera answered 401 Unauthorized."));
         Assert.Equal(["Only http and https streams", "Not set up"], StreamWords.Why(Locale.En, StreamState.Refused, picture: false, problem: "Only http and https streams"));
     }
 
     [Fact]
-    public void S21348_a_picture_a_pause_and_a_first_connection_are_no_failure()
+    public void S21348_a_picture_stands_instead_and_no_message_ends_in_a_stop()
     {
         Assert.All(Enum.GetValues<StreamState>(), s => Assert.Empty(StreamWords.Why(Locale.En, s, picture: true)));
-        Assert.All([StreamState.Live, StreamState.Paused, StreamState.Connecting], s => Assert.Empty(StreamWords.Why(Locale.En, s, picture: false)));
+        Assert.Equal(["Paused"], StreamWords.Why(Locale.En, StreamState.Paused, picture: false));
+        Assert.Equal(["Connecting"], StreamWords.Why(Locale.En, StreamState.Connecting, picture: false));
+        foreach (var state in Enum.GetValues<StreamState>())
+        {
+            Assert.All(StreamWords.Why(Locale.De, state, picture: false), w => Assert.False(w[^1] is '.' or '…', w));
+        }
     }
 
     /// <summary>Under the bar or in the whole card, every box says a reason in words, from 60 wide and 20 high on.</summary>
     [Theory]
     [InlineData(StreamState.Dropped)]
     [InlineData(StreamState.Refused)]
+    [InlineData(StreamState.Paused)]
+    [InlineData(StreamState.Connecting)]
     public void S21348_every_card_says_why_and_a_larger_one_never_less(StreamState state)
     {
         MessageText Text(string text, double size) => new(Math.Ceiling(text.Length * size * 0.5), [.. text.Split(' ').Select(w => Math.Ceiling(w.Length * size * 0.5))], size * 0.3);

@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Verbinde…",
+  "videoStream.connecting": "Verbinde",
   "videoStream.fitStretch": "Strecken",
   "videoStream.pause": "Stream pausieren",
   "videoStream.paused": "Pausiert",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Ganzes Bild",
   "widgetsC.videoStream.settings.note": "Pausieren, Drehen und Neuverbinden über das Kontextmenü. Kameras mit Kennwort werden nicht unterstützt.",
   "widgetsC.videoStream.settings.onlyHttp": "Nur http- und https-Adressen",
-  "widgetsC.videoStream.status.live": "Live",
-  "widgetsC.videoStream.unavailableRetrying": "Stream nicht verfügbar. Neue Verbindung wird hergestellt…"
+  "widgetsC.videoStream.status.live": "Live"
 }

@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Verbinden…",
+  "videoStream.connecting": "Verbinden",
   "videoStream.fitStretch": "Uitrekken",
   "videoStream.pause": "Stream onderbreken",
   "videoStream.paused": "Onderbroken",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Hele beeld",
   "widgetsC.videoStream.settings.note": "Onderbreken, draaien en opnieuw verbinden via het rechtermuisknopmenu. Camera's die een wachtwoord vereisen, worden niet ondersteund.",
   "widgetsC.videoStream.settings.onlyHttp": "Alleen http- en https-adressen",
-  "widgetsC.videoStream.status.live": "Live",
-  "widgetsC.videoStream.unavailableRetrying": "Stream niet beschikbaar. Opnieuw verbinden…"
+  "widgetsC.videoStream.status.live": "Live"
 }

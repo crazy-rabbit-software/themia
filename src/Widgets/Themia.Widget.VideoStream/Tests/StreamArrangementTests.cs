@@ -1,7 +1,12 @@
+using Themia.App.Services.Web;
+using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.VideoStream.Tests;
@@ -9,11 +14,30 @@ namespace Themia.Widget.VideoStream.Tests;
 /// <summary>[S-21345] Where the picture and its words stand, in every box.</summary>
 public sealed class StreamArrangementTests
 {
-    private const double Wide = StreamArrangement.Usual;
+    private static readonly DateTime Now = new(2026, 12, 23, 10, 42, 7);
 
-    private static StreamFace Card(double width, double height) => StreamArrangement.For(width, height, StreamRoom.Card, Wide, StreamFit.Cover);
+    private const string Name = "Video stream";
 
-    private static StreamFace Under(double width, double height, StreamFit fit = StreamFit.Cover) => StreamArrangement.For(width, height, StreamRoom.UnderBar, Wide, fit);
+    /// <summary>About the width of a text as the card measures it.</summary>
+    private static double Wide(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize * 0.5);
+
+    /// <summary>A card with a picture as the view draws it: what its bar says, and its panel's face.</summary>
+    private static (bool Bar, bool Button, bool BarSays, StreamFace Face, IReadOnlyList<string> Words) Card(double width, double height, StreamState state, double minutes, string name, bool hidden = false)
+    {
+        var age = TimeSpan.FromMinutes(minutes);
+        var words = StreamWords.Of(Locale.En, state, age, Now, 0);
+        var held = Wide(StreamWords.Held(Locale.En, state, age, Now, 0), FamilyType.Caption);
+        var mark = state == StreamState.Live ? FamilySpace.S2 : FamilyShape.Icon;
+        var bar = !hidden && width >= StreamArrangement.BarWide && height >= StreamArrangement.BarFrom;
+        var title = Wide(name, FamilyType.BodyStrong);
+        var says = bar && StreamArrangement.BarSays(width, title, mark, held);
+        var face = StreamArrangement.For(width, height - (bar ? HeadLayout.NaturalBand : 0), new StreamSay(
+            bar || hidden ? 0 : Wide(name, FamilyType.Caption),
+            mark,
+            held,
+            says ? [] : [.. words.Select(w => Wide(w, FamilyType.Caption))]));
+        return (bar, bar && StreamArrangement.BarHasButton(width, title), says, face, words);
+    }
 
     [Fact]
     public void S21345_a_new_card_is_300_by_200_with_its_bar_and_the_bar_less_without()
@@ -22,131 +46,114 @@ public sealed class StreamArrangementTests
         Assert.Equal(new SizeDip(300, 200), StreamArrangement.Sizing(config).Natural);
         config.Head.Place = HeadPlace.Hidden;
         Assert.Equal(new SizeDip(300, 170), StreamArrangement.Sizing(config).Natural);
-        Assert.Equal(new GraphBox(0, 0, 300, 170), Under(300, 170).Picture);
+
+        // Its bar says "Live" and has the button; the picture is clean.
+        var card = Card(300, 200, StreamState.Live, 0, Name);
+        Assert.True(card is { BarSays: true, Button: true, Face.Plate.Width: 0 });
+        Assert.Equal(new GraphBox(0, 0, 300, 170), card.Face.Picture);
     }
 
+    /// <summary>The five boxes and the states of the review, and every other: the bar, the plate or the glyph says the state, and a larger card says no less of it.</summary>
     [Theory]
-    [InlineData(20, 20)]
-    [InlineData(40, 20)]
-    [InlineData(60, 60)]
-    [InlineData(160, 60)]
-    public void S21345_a_card_with_no_room_beside_the_picture_is_the_picture(double width, double height)
+    [InlineData(StreamState.Live)]
+    [InlineData(StreamState.Paused)]
+    [InlineData(StreamState.Dropped)]
+    [InlineData(StreamState.Refused)]
+    public void S21345_a_larger_card_never_says_less_of_the_state_nor_loses_the_name(StreamState state)
     {
-        var face = Card(width, height);
-        Assert.Equal(new GraphBox(0, 0, width, height), face.Picture);
-        Assert.Equal((0, 0), (face.Name.Width, face.Said.Width));
-        Assert.Equal(Math.Min(width, height) >= 40, face.Plated);
-    }
-
-    [Fact]
-    public void S21345_a_low_card_has_the_whole_picture_and_the_words_beside_it()
-    {
-        var strip = Card(80, 20);
-        Assert.Equal((36, 44), (strip.Picture.Width, strip.Said.Width));
-
-        var line = Card(300, 30);
-        Assert.Equal((53, 65, 0, 0), (line.Picture.Width, line.Name.X, line.State.Width, line.Button.Width));
-
-        var row = Card(300, 60);
-        Assert.Equal(107, row.Picture.Width);
-        Assert.Equal(row.Name.Y + row.Name.Height, row.State.Y);
-        Assert.Equal(12, StreamArrangement.For(300, 60, StreamRoom.Card, Wide, StreamFit.Cover, picture: false).Name.X);
-        Assert.Equal((24, 292), (row.Button.Width, row.Button.X + row.Button.Width));
-    }
-
-    [Fact]
-    public void S21345_a_larger_card_never_loses_the_name_nor_the_button()
-    {
-        foreach (var aspect in new[] { 0.5, 4.0 / 3, Wide, 2.4 })
+        foreach (var hidden in new[] { false, true })
         {
-            for (var width = 20; width <= 800; width += 10)
+            foreach (var name in new[] { Name, "Front door", "Garden and back entrance camera" })
             {
-                for (var height = 20; height <= 800; height += 10)
+                foreach (var minutes in new[] { 4, 12, 75 })
                 {
-                    if (Named(width, height, aspect))
+                    BoxWalk.Contain($"{state}, {name}, {minutes} min, hidden {hidden}", (width, height) =>
                     {
-                        Assert.True(Named(width + 10, height, aspect) && Named(width, height + 10, aspect), $"{width}x{height}, a picture {aspect}");
-                    }
-
-                    if (Buttoned(width, height, aspect))
-                    {
-                        Assert.True(Buttoned(width + 10, height, aspect) && Buttoned(width, height + 10, aspect), $"{width}x{height}, a picture {aspect}");
-                    }
-                }
-            }
-        }
-
-        static bool Buttoned(double width, double height, double aspect) => (width >= StreamArrangement.ButtonFrom && height >= StreamArrangement.BarFrom)
-            || StreamArrangement.For(width, height, StreamRoom.Card, aspect, StreamFit.Cover).Button.Width > 0;
-
-        // The bar has it from 100 wide and high.
-        static bool Named(double width, double height, double aspect) => (width >= StreamArrangement.BarWide && height >= StreamArrangement.BarFrom)
-            || StreamArrangement.For(width, height, StreamRoom.Card, aspect, StreamFit.Cover).Name.Width > 0;
-    }
-
-    [Fact]
-    public void S21345_a_picture_seen_by_less_than_half_stands_whole_with_its_fact_beside_or_under_it()
-    {
-        var wide = Under(800, 170);
-        Assert.Equal((302, 170, 302, 300), (wide.Picture.Width, wide.Picture.Height, wide.Facts.X, wide.Facts.Width));
-        var tall = Under(200, 370);
-        Assert.Equal((200, 112, 116), (tall.Picture.Width, tall.Picture.Height, tall.Facts.Y));
-
-        Assert.Equal(new GraphBox(0, 0, 120, 68), Under(120, 210).Picture);
-
-        // The user wants it whole: never cropped, and in the middle where no fact fits.
-        var whole = Under(320, 170, StreamFit.Contain);
-        Assert.Equal((9, 302, 0), (whole.Picture.X, whole.Picture.Width, whole.Facts.Width));
-        Assert.Equal(new GraphBox(0, 0, 800, 170), Under(800, 170, StreamFit.Stretch).Picture);
-    }
-
-    [Fact]
-    public void S21345_every_box_stands_in_the_card_in_whole_dips_and_nothing_on_the_picture_but_its_glyph()
-    {
-        foreach (var room in Enum.GetValues<StreamRoom>())
-        {
-            foreach (var fit in Enum.GetValues<StreamFit>())
-            {
-                foreach (var aspect in new[] { Wide, 4.0 / 3, 1, 9.0 / 16 })
-                {
-                    for (var width = 20; width <= 800; width += 13)
-                    {
-                        for (var height = 10; height <= 800; height += height < 110 ? 3 : 23)
+                        var card = Card(width, height, state, minutes, name, hidden);
+                        var said = card.BarSays ? 0 : card.Face.Said;
+                        List<string> facts = [];
+                        if (said >= 0 || card.Face.Glyph.Width > 0)
                         {
-                            var face = StreamArrangement.For(width, height, room, aspect, fit);
-                            var at = $"{room} {fit} {aspect:0.00} {width}x{height}";
-                            GraphBox[] beside = [face.Name, face.State, face.Said, face.Button, face.Facts];
-                            foreach (var box in (GraphBox[])[face.Picture, face.Glyph, .. beside])
-                            {
-                                Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= height, $"{at}: {box}");
-                                Assert.True(box.X == Math.Floor(box.X) && box.Width == Math.Floor(box.Width) && box.Y == Math.Floor(box.Y), $"{at}: {box}");
-                            }
-
-                            Assert.All(beside.Where(b => b.Width > 0), b => Assert.False(Meets(b, face.Picture), $"{at}: {b} on {face.Picture}"));
-                            Assert.False(Meets(face.Name, face.State) || Meets(face.Name, face.Button) || Meets(face.State, face.Button), at);
+                            facts.Add("the state's mark");
                         }
-                    }
+
+                        Assert.True(facts.Count > 0, $"{state} {width}x{height} says nothing");
+                        for (var i = said; i >= 0 && i < card.Words.Count; i++)
+                        {
+                            facts.Add($"wording {i}");
+                        }
+
+                        if (card.Bar || card.Face.Named)
+                        {
+                            facts.Add("the name");
+                        }
+
+                        if (card.Button)
+                        {
+                            facts.Add("the button");
+                        }
+
+                        return facts;
+                    });
                 }
             }
         }
     }
 
     [Fact]
-    public void S21345_a_line_gives_the_state_its_longest_words_that_leave_the_name_whole()
+    public void S21345_the_picture_is_all_the_bar_leaves_and_a_larger_card_never_has_a_smaller_one()
     {
-        var line = new GraphBox(65, 5, 223, 20);
-        Assert.Equal(0, StreamArrangement.Split(line, 60, 16, [120, 50]).Said);
-        Assert.Equal(1, StreamArrangement.Split(line, 100, 16, [120, 50]).Said);
-
-        for (var name = 0; name <= 400; name += 7)
+        for (var width = 20; width <= 800; width += 10)
         {
-            var split = StreamArrangement.Split(line, name, 16, [120, 50]);
-            Assert.Equal(line.X + line.Width, split.Words.X + split.Words.Width);
-            Assert.True(split.Name.X + split.Name.Width < split.Mark.X && split.Mark.X + split.Mark.Width <= split.Words.X);
-            Assert.True(split.Said < 0 || split.Name.Width >= name, $"{name}: cut to {split.Name.Width}");
+            for (var height = 20; height <= 800; height += 10)
+            {
+                var picture = Card(width, height, StreamState.Live, 0, Name).Face.Picture;
+                var bar = width >= 100 && height >= 100 ? HeadLayout.NaturalBand : 0;
+                Assert.Equal(new GraphBox(0, 0, width, height - bar), picture);
+            }
         }
     }
 
-    private static bool Meets(GraphBox a, GraphBox b)
-        => a.Width > 0 && b.Width > 0 && a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
+    [Fact]
+    public void S21345_every_part_stands_in_the_picture_in_whole_dips()
+    {
+        foreach (var state in Enum.GetValues<StreamState>())
+        {
+            for (var width = 1; width <= 800; width += width < 120 ? 1 : 13)
+            {
+                for (var height = 1; height <= 300; height += height < 110 ? 3 : 23)
+                {
+                    var face = Card(width, height, state, 4, Name).Face;
+                    foreach (var box in new[] { face.Plate, face.Glyph }.Where(b => b.Width > 0))
+                    {
+                        Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= face.Picture.Width && box.Y + box.Height <= face.Picture.Height, $"{state} {width}x{height}: {box}");
+                        Assert.True(box.X == Math.Floor(box.X) && box.Width == Math.Floor(box.Width) && box.Y == Math.Floor(box.Y), $"{state} {width}x{height}: {box}");
+                    }
+
+                    Assert.False(face.Plate.Width > 0 && face.Glyph.Width > 0);
+                }
+            }
+        }
+    }
+
+    /// <summary>The bar holds its state and its button only beside the whole name, so neither ever shrinks the name's type or cuts it.</summary>
+    [Fact]
+    public void S21346_nothing_in_the_bar_costs_the_name_and_an_age_does_not_move_the_state()
+    {
+        for (var width = 100; width <= 800; width += 10)
+        {
+            foreach (var name in new[] { Name, "Front door", "Garden and back entrance camera" })
+            {
+                foreach (var state in new[] { StreamState.Live, StreamState.Paused, StreamState.Dropped, StreamState.Refused })
+                {
+                    var card = Card(width, 200, state, 4, name);
+                    var parts = (card.Button ? HeadLayout.PartGap + FamilyShape.LineButton : 0)
+                        + (card.BarSays ? HeadLayout.PartGap + 16 + FamilySpace.S2 + Wide(card.Words[0], FamilyType.Caption) : 0);
+                    Assert.True(parts == 0 || Wide(name, FamilyType.BodyStrong) + parts <= FamilySpace.Within(width), $"{state} {width}: {name}");
+                    Assert.Equal(card.Button, Card(width, 200, StreamState.Live, 0, name).Button);
+                    Assert.Equal(card.BarSays, Card(width, 200, state, 12, name).BarSays);
+                }
+            }
+        }
+    }
 }

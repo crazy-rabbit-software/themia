@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "በማገናኘት ላይ…",
+  "videoStream.connecting": "በማገናኘት ላይ",
   "videoStream.fitStretch": "ዘርጋ",
   "videoStream.pause": "ዥረቱን ለአፍታ አቁም",
   "videoStream.paused": "ለአፍታ ቆሟል",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "ሙሉ ሥዕል",
   "widgetsC.videoStream.settings.note": "ከቀኝ ጠቅታ ምናሌው ለአፍታ ያቁሙ፣ ያሽከርክሩና እንደገና ያገናኙ። የይለፍ ቃል የሚፈልጉ ካሜራዎች አይደገፉም።",
   "widgetsC.videoStream.settings.onlyHttp": "የhttp እና https አድራሻዎች ብቻ",
-  "widgetsC.videoStream.status.live": "ቀጥታ",
-  "widgetsC.videoStream.unavailableRetrying": "ዥረቱ አይገኝም። እንደገና በማገናኘት ላይ…"
+  "widgetsC.videoStream.status.live": "ቀጥታ"
 }

@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Підключення…",
+  "videoStream.connecting": "Підключення",
   "videoStream.fitStretch": "Розтягнути",
   "videoStream.pause": "Призупинити потік",
   "videoStream.paused": "Призупинено",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Усе зображення",
   "widgetsC.videoStream.settings.note": "Призупиняй, повертай і перепідключай через контекстне меню. Камери, що потребують пароля, не підтримуються.",
   "widgetsC.videoStream.settings.onlyHttp": "Лише адреси http і https",
-  "widgetsC.videoStream.status.live": "Наживо",
-  "widgetsC.videoStream.unavailableRetrying": "Потік недоступний. Перепідключення…"
+  "widgetsC.videoStream.status.live": "Наживо"
 }

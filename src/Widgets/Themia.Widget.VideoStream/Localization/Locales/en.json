@@ -1,22 +1,20 @@
 {
   "$englishOnly": [
-    "videoStream.lastPicture",
     "videoStream.noPicture",
-    "videoStream.noPictureRetrying",
     "videoStream.noStream",
     "videoStream.pausedAt",
+    "videoStream.reconnecting",
     "videoStream.refused",
     "videoStream.unavailable"
   ],
-  "videoStream.connecting": "Connecting…",
+  "videoStream.connecting": "Connecting",
   "videoStream.fitStretch": "Stretch",
-  "videoStream.lastPicture": "Last picture",
   "videoStream.noPicture": "No picture for {time}",
-  "videoStream.noPictureRetrying": "No picture for {time}, trying again",
   "videoStream.noStream": "No stream",
   "videoStream.pause": "Pause stream",
   "videoStream.paused": "Paused",
   "videoStream.pausedAt": "Paused at {time}",
+  "videoStream.reconnecting": "Reconnecting",
   "videoStream.refused": "Stream refused the connection",
   "videoStream.resume": "Resume stream",
   "videoStream.rotate": "Rotate",
@@ -40,6 +38,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Whole picture",
   "widgetsC.videoStream.settings.note": "Pause, rotate and reconnect from the right-click menu. Cameras that need a password are not supported.",
   "widgetsC.videoStream.settings.onlyHttp": "Only http and https addresses",
-  "widgetsC.videoStream.status.live": "Live",
-  "widgetsC.videoStream.unavailableRetrying": "Stream unavailable. Reconnecting…"
+  "widgetsC.videoStream.status.live": "Live"
 }

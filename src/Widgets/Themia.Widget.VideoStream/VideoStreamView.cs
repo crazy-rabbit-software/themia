@@ -80,6 +80,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     // What stands at the bar's end.
     private readonly LineParts _trail = new();
     private readonly StreamMarkView _mark = new();
+    private readonly StackPanel _state = new() { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S2, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _words = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly Border _press = new() { Width = FamilyShape.LineButton, Height = FamilyShape.LineButton };
     private readonly TextRuler _ruler = new();
@@ -135,8 +136,9 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _frame.Head.Searchable = false;
         Family.Figures(_words);
         _words.VerticalAlignment = VerticalAlignment.Center;
-        _trail.Add(LinePartKind.Problem, _mark);
-        _trail.Add(LinePartKind.Label, _words);
+        _state.Children.Add(_mark);
+        _state.Children.Add(_words);
+        _trail.Add(LinePartKind.Label, _state);
         _trail.Add(LinePartKind.Button, _press);
         _frame.Head.Trail = _trail;
         Children.Add(_frame);
@@ -658,33 +660,29 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         }
 
         var open = state == StreamState.Live && every == VideoStreamRules.LiveRefreshSeconds;
-        var told = new StreamTold(
-            state,
-            resolved.IsValid,
-            _frame.Head.Title,
-            words,
-            age is { } old ? StreamWords.Age(Strings.Current, open ? TimeSpan.Zero : old) : null,
-            Aspect,
-            _config.EffectiveFit);
-
         var bar = _frame.Head.Visibility == Visibility.Visible;
-        _panel.Controls(Button, Over(state));
-        _panel.Show(told, bar ? StreamRoom.UnderBar : _config.Head.Place == HeadPlace.Hidden ? StreamRoom.Bare : StreamRoom.Card);
         var failed = SayWhy(state, resolved, age is not null);
-        if (bar)
-        {
-            RenderBar(told, failed);
-        }
+        var held = StreamWords.Held(Strings.Current, state, age, DateTime.Now, every);
+        var barred = bar && RenderBar(state, resolved.IsValid, failed ?? words, held, failed is not null);
+        _panel.Show(
+            new StreamTold(
+                state,
+                bar || _config.Head.Place == HeadPlace.Hidden ? string.Empty : _frame.Head.Title,
+                barred ? [] : words,
+                held,
+                Aspect,
+                _config.EffectiveFit),
+            resolved.IsValid ? Over(state) : []);
 
         // A picture under the bar parts itself from it; on an empty card the hairline does.
-        _frame.Ground = told.HasPicture ? WidgetGround.Transparent : _ground;
+        _frame.Ground = failed is null ? WidgetGround.Transparent : _ground;
 
         // The age is said again while it grows; an open stream's never does, and a still (the sample) stands.
         _age.Set(_ticker, age is { } shown && !open && !_still && _shown is { IsShown: true } ? StreamWords.Tick(shown) : TimeSpan.Zero, Render);
     }
 
-    /// <summary>[S-21348] Why there is no picture, as the message in its place; whether it stands.</summary>
-    private bool SayWhy(StreamState state, WebUrlResult resolved, bool picture)
+    /// <summary>[S-21348] What stands in the place of a picture there is none of, as the message; null: a picture stands.</summary>
+    private IReadOnlyList<string>? SayWhy(StreamState state, WebUrlResult resolved, bool picture)
     {
         var host = Uri.TryCreate(resolved.Url, UriKind.Absolute, out var uri) ? uri.Host : null;
         var why = StreamWords.Why(Strings.Current, state, picture, resolved.IsValid ? null : Explain(resolved.Problem), _detail, host);
@@ -692,44 +690,56 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         if (why.Count == 0)
         {
             _message.Hide();
-            return false;
+            return null;
         }
 
+        var problem = state is StreamState.Dropped or StreamState.Refused;
+
         // An address that cannot be used is mended in the settings; anything else may answer when it is asked again.
-        var action = resolved.IsValid
-            ? new ItemStateAction(Str.Common_Retry.Text(), RefreshNow) { Glyph = Glyphs.Refresh }
-            : new ItemStateAction(Str.Shell_Setup_Button.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Settings };
+        var action = !resolved.IsValid ? new ItemStateAction(Str.Shell_Setup_Button.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Settings }
+            : problem ? new ItemStateAction(Str.Common_Retry.Text(), RefreshNow) { Glyph = Glyphs.Refresh }
+            : state == StreamState.Paused ? new ItemStateAction(VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false)) { Glyph = Glyphs.Play }
+            : null;
 
         // The kind's own name says no more than the sentence does; the user's says which camera it is.
-        _message.Show(new ItemListState(StatusKind.Problem, VideoStreamModule.Glyph, why[0], action) { Shorter = [.. why.Skip(1)], Nameless = _config.Head.Title.Length > 0 });
-        return true;
+        _message.Show(new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, VideoStreamModule.Glyph, why[0], action)
+        {
+            Shorter = [.. why.Skip(1)],
+            Nameless = _config.Head.Title.Length > 0,
+            Picture = problem ? null : state == StreamState.Paused ? Glyphs.Pause : VideoStreamModule.Glyph,
+        });
+        return why;
     }
 
     /// <summary>
-    /// [S-21346] The mark, the longest words that leave the name whole, and the button, as the bar's width holds them; over a message
-    /// (<paramref name="failed"/>) the name alone, the message has the rest.
+    /// [S-21346] The bar's end: the mark, the state's longest words and the button where all of it leaves the name whole, else the button or
+    /// nothing, and the picture's plate says the state (false). Rolled up there is no picture: the mark stands always, in one room for every
+    /// state, with the longest words that leave the name whole. Over a message (<paramref name="failed"/>) the name stands alone.
     /// </summary>
-    private void RenderBar(StreamTold told, bool failed)
+    private bool RenderBar(StreamState state, bool usable, IReadOnlyList<string> words, string held, bool failed)
     {
-        var mark = failed ? StreamMark.None : StreamWords.Mark(told.State);
-        var button = !failed && _area.Width >= StreamArrangement.ButtonFrom ? Button(StreamWords.Button(told.State, told.Usable)) : null;
-        var room = FamilySpace.Within(_area.Width)
-            - _ruler.Wide(told.Name, FamilyType.BodyStrong)
-            - (mark == StreamMark.None ? 0 : StreamMarkView.Wide(mark) + FamilySpace.S2)
-            - (button is null ? 0 : FamilyShape.LineButton + FamilySpace.S2)
-            - (2 * HeadLayout.PartGap);
-        var said = _area.Width >= StreamArrangement.WordsFrom
-            ? StreamArrangement.Longest([.. told.Words.Select(w => _ruler.Wide(w, FamilyType.Caption))], room)
-            : -1;
+        var up = RollUps.IsUp(_config.Head);
+        var mark = StreamWords.Mark(state);
+        var name = _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong);
+        var says = up || (!failed && StreamArrangement.BarSays(_area.Width, name, StreamMarkView.Wide(mark), _ruler.Wide(held, FamilyType.Caption)));
+        var button = !up && !failed && StreamArrangement.BarHasButton(_area.Width, name) ? Button(StreamWords.Button(state, usable)) : null;
 
-        _mark.Show(mark);
-        _words.Text = said < 0 ? string.Empty : told.Words[said];
+        // Rolled up the chevron that opens the bar has its room before the words do.
+        var said = !says ? -1 : up
+            ? StreamArrangement.Longest(
+                [.. words.Select(w => _ruler.Wide(w, FamilyType.Caption))],
+                FamilySpace.Within(_area.Width) - name - (2 * HeadLayout.PartGap) - FamilyShape.Icon - FamilySpace.S2 - FamilyShape.LineButton)
+            : 0;
+
+        _mark.Show(mark, held: up);
+        _words.Text = said < 0 ? string.Empty : words[said];
+        _words.Visibility = said < 0 ? Visibility.Collapsed : Visibility.Visible;
         _press.Child = button;
-        _trail.Want(_mark, mark != StreamMark.None);
-        _trail.Want(_words, said >= 0);
+        _trail.Want(_state, says);
         _trail.Want(_press, button is not null);
         _trail.InvalidateMeasure();
         _frame.Head.InvalidateMeasure();
+        return says && !up;
     }
 
     private TimeSpan? Aged() => _cameAt is { } at ? _clock.Elapsed - at is var age && age > TimeSpan.Zero ? age : TimeSpan.Zero : null;

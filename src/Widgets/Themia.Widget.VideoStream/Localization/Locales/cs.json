@@ -1,6 +1,6 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "videoStream.connecting": "Připojuji…",
+  "videoStream.connecting": "Připojuji",
   "videoStream.fitStretch": "Roztáhnout",
   "videoStream.pause": "Pozastavit stream",
   "videoStream.paused": "Pozastaveno",
@@ -25,6 +25,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Celý obraz",
   "widgetsC.videoStream.settings.note": "Pozastavení, otočení a opětovné připojení najdeš v nabídce pravého tlačítka. Kamery, které vyžadují heslo, nejsou podporované.",
   "widgetsC.videoStream.settings.onlyHttp": "Jen adresy http a https",
-  "widgetsC.videoStream.status.live": "Živě",
-  "widgetsC.videoStream.unavailableRetrying": "Stream není k dispozici. Znovu se připojuji…"
+  "widgetsC.videoStream.status.live": "Živě"
 }

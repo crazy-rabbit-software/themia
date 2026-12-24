@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "ਕਨੈਕਟ ਹੋ ਰਿਹਾ ਹੈ…",
+  "videoStream.connecting": "ਕਨੈਕਟ ਹੋ ਰਿਹਾ ਹੈ",
   "videoStream.fitStretch": "ਖਿੱਚੋ",
   "videoStream.pause": "ਸਟ੍ਰੀਮ ਰੋਕੋ",
   "videoStream.paused": "ਰੁਕਿਆ ਹੋਇਆ",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "ਪੂਰੀ ਤਸਵੀਰ",
   "widgetsC.videoStream.settings.note": "ਸੱਜਾ-ਕਲਿੱਕ ਮੀਨੂ ਤੋਂ ਰੋਕੋ, ਘੁਮਾਓ ਅਤੇ ਮੁੜ ਕਨੈਕਟ ਕਰੋ। ਪਾਸਵਰਡ ਮੰਗਣ ਵਾਲੇ ਕੈਮਰੇ ਸਮਰਥਿਤ ਨਹੀਂ ਹਨ।",
   "widgetsC.videoStream.settings.onlyHttp": "ਸਿਰਫ਼ http ਅਤੇ https ਪਤੇ",
-  "widgetsC.videoStream.status.live": "ਲਾਈਵ",
-  "widgetsC.videoStream.unavailableRetrying": "ਸਟ੍ਰੀਮ ਉਪਲਬਧ ਨਹੀਂ। ਮੁੜ ਕਨੈਕਟ ਹੋ ਰਿਹਾ ਹੈ…"
+  "widgetsC.videoStream.status.live": "ਲਾਈਵ"
 }

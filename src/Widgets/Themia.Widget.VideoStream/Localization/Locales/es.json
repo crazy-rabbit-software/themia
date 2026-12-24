@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Conectando…",
+  "videoStream.connecting": "Conectando",
   "videoStream.fitStretch": "Estirar",
   "videoStream.pause": "Pausar transmisión",
   "videoStream.paused": "En pausa",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Imagen completa",
   "widgetsC.videoStream.settings.note": "Pausa, gira y reconecta desde el menú contextual. No se admiten cámaras con contraseña.",
   "widgetsC.videoStream.settings.onlyHttp": "Solo direcciones http y https",
-  "widgetsC.videoStream.status.live": "En directo",
-  "widgetsC.videoStream.unavailableRetrying": "Transmisión no disponible. Reconectando…"
+  "widgetsC.videoStream.status.live": "En directo"
 }

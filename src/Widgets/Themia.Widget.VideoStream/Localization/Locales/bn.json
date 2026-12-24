@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "সংযোগ হচ্ছে…",
+  "videoStream.connecting": "সংযোগ হচ্ছে",
   "videoStream.fitStretch": "প্রসারিত",
   "videoStream.pause": "স্ট্রিম থামান",
   "videoStream.paused": "বিরতি দেওয়া",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "পুরো ছবি",
   "widgetsC.videoStream.settings.note": "রাইট-ক্লিক মেনু থেকে থামান, ঘোরান ও পুনঃসংযোগ করুন। পাসওয়ার্ড লাগে এমন ক্যামেরা সমর্থিত নয়।",
   "widgetsC.videoStream.settings.onlyHttp": "শুধু http ও https ঠিকানা",
-  "widgetsC.videoStream.status.live": "লাইভ",
-  "widgetsC.videoStream.unavailableRetrying": "স্ট্রিম অনুপলব্ধ। পুনঃসংযোগ হচ্ছে…"
+  "widgetsC.videoStream.status.live": "লাইভ"
 }

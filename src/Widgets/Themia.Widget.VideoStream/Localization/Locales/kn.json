@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…",
+  "videoStream.connecting": "ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ",
   "videoStream.fitStretch": "ಹಿಗ್ಗಿಸು",
   "videoStream.pause": "ಸ್ಟ್ರೀಮ್ ವಿರಾಮಗೊಳಿಸು",
   "videoStream.paused": "ವಿರಾಮಗೊಂಡಿದೆ",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "ಪೂರ್ಣ ಚಿತ್ರ",
   "widgetsC.videoStream.settings.note": "ಬಲ-ಕ್ಲಿಕ್ ಮೆನುವಿನಿಂದ ವಿರಾಮಗೊಳಿಸು, ತಿರುಗಿಸು ಮತ್ತು ಮರುಸಂಪರ್ಕಿಸು. ಪಾಸ್‌ವರ್ಡ್ ಬೇಕಾಗುವ ಕ್ಯಾಮೆರಾಗಳಿಗೆ ಬೆಂಬಲವಿಲ್ಲ.",
   "widgetsC.videoStream.settings.onlyHttp": "http ಮತ್ತು https ವಿಳಾಸಗಳು ಮಾತ್ರ",
-  "widgetsC.videoStream.status.live": "ಲೈವ್",
-  "widgetsC.videoStream.unavailableRetrying": "ಸ್ಟ್ರೀಮ್ ಲಭ್ಯವಿಲ್ಲ. ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…"
+  "widgetsC.videoStream.status.live": "ಲೈವ್"
 }

@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "कनेक्ट होत आहे…",
+  "videoStream.connecting": "कनेक्ट होत आहे",
   "videoStream.fitStretch": "ताणा",
   "videoStream.pause": "स्ट्रीम थांबवा",
   "videoStream.paused": "थांबवले",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "पूर्ण चित्र",
   "widgetsC.videoStream.settings.note": "राइट-क्लिक मेनूमधून थांबवा, फिरवा आणि पुन्हा कनेक्ट करा. पासवर्ड लागणारे कॅमेरे समर्थित नाहीत.",
   "widgetsC.videoStream.settings.onlyHttp": "फक्त http आणि https पत्ते",
-  "widgetsC.videoStream.status.live": "थेट",
-  "widgetsC.videoStream.unavailableRetrying": "स्ट्रीम अनुपलब्ध. पुन्हा कनेक्ट होत आहे…"
+  "widgetsC.videoStream.status.live": "थेट"
 }

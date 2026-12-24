@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "연결 중…",
+  "videoStream.connecting": "연결 중",
   "videoStream.fitStretch": "늘이기",
   "videoStream.pause": "스트림 일시 중지",
   "videoStream.paused": "일시 중지됨",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "전체 그림",
   "widgetsC.videoStream.settings.note": "마우스 오른쪽 단추 메뉴에서 일시 중지, 회전 및 다시 연결할 수 있습니다. 암호가 필요한 카메라는 지원되지 않습니다.",
   "widgetsC.videoStream.settings.onlyHttp": "http 및 https 주소만 가능",
-  "widgetsC.videoStream.status.live": "실시간",
-  "widgetsC.videoStream.unavailableRetrying": "스트림을 사용할 수 없습니다. 다시 연결하는 중…"
+  "widgetsC.videoStream.status.live": "실시간"
 }

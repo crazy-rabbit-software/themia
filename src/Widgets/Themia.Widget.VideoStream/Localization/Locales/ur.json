@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "منسلک ہو رہا ہے…",
+  "videoStream.connecting": "منسلک ہو رہا ہے",
   "videoStream.fitStretch": "کھینچیں",
   "videoStream.pause": "اسٹریم موقوف کریں",
   "videoStream.paused": "موقوف",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "پوری تصویر",
   "widgetsC.videoStream.settings.note": "رائٹ کلک مینو سے موقوف کریں، گھمائیں اور دوبارہ منسلک کریں۔ پاس ورڈ والے کیمرے معاون نہیں۔",
   "widgetsC.videoStream.settings.onlyHttp": "صرف http اور https پتے",
-  "widgetsC.videoStream.status.live": "لائیو",
-  "widgetsC.videoStream.unavailableRetrying": "اسٹریم دستیاب نہیں۔ دوبارہ منسلک ہو رہا ہے…"
+  "widgetsC.videoStream.status.live": "لائیو"
 }
