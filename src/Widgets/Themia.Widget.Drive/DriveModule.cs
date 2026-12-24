@@ -10,7 +10,8 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Drive;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Readings;
 
 [assembly: ThemiaWidget("drive", typeof(DriveModule))]
 
@@ -78,8 +79,7 @@ public static class OneDriveKinds
 
 /// <summary>
 /// [S-4670] [S-16646] [S-17420] One drive's card, whatever it shows (any drive, a USB stick, a network drive: its config's
-/// <see cref="DriveConfig.Shows"/>): its picture, the space line and the used share as a bar or a ring (the device family's
-/// face, [S-16637]). Offered as a widget per choice ([S-17421]). SPEC.md beside this file.
+/// <see cref="DriveConfig.Shows"/>): what is free on it, on the meters' card ([S-21454]). Offered as a widget per choice ([S-17421]). SPEC.md beside this file.
 /// </summary>
 public sealed class DriveModule : IWidgetModule
 {
@@ -94,7 +94,7 @@ public sealed class DriveModule : IWidgetModule
         Label = OneDriveKinds.Drive.Label,
         Description = OneDriveKinds.Drive.Description,
         Glyph = OneDriveKinds.Drive.Glyph,
-        Sizing = _ => DriveFace.Sizing(),
+        Sizing = config => HeadLayout.Over(MeterLayout.Natural, ((DriveConfig)config).Head),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDrive], [LinkTopicId.HoveredDrive]),
         Add = new(AddFolderId.Devices, 2, OneDriveKinds.Drive.Rank),

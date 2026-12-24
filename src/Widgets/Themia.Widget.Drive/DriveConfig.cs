@@ -2,8 +2,8 @@ using System.Text.Json.Serialization;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
-using Themia.Sdk.Items;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Widget.Drive;
 
 namespace Themia.Core.Model;
@@ -25,36 +25,29 @@ public enum DriveShows
 
 /// <summary>
 /// [S-4670] [S-16646] [S-17420] One drive's widget, whatever it shows (any drive, a USB stick, a network drive): what it
-/// shows and which drive. One look, the device item ([S-16645]; the ring retired 2026-12-09, [S-6274]): no Style choice.
+/// shows and which drive. One design ([S-21453]), so nothing to choose of its look or its parts.
 /// </summary>
-public sealed class DriveConfig : WidgetConfig, IDriveChoice, Themia.Sdk.Items.IItemParts
+public sealed class DriveConfig : WidgetConfig, IDriveChoice, IHeaded
 {
+    /// <summary>[S-20290] What its title bar remembers.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>[S-17420] What it shows (its preset): any drive, a USB stick, a network drive.</summary>
     public DriveShows Shows { get; set; } = DriveShows.Any;
 
     /// <summary>The drive's root (<c>C:\</c>); empty for the kind's default (the system drive, the first stick or share there).</summary>
     public string Drive { get; set; } = string.Empty;
 
-    /// <summary>[S-16672] The parts its face leaves out.</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<Themia.Sdk.Items.ItemPart> HiddenParts { get; set; } = [];
-
-    /// <summary>[S-16950] The parts' order (a face has no columns).</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<Themia.Sdk.Items.ItemPart> PartOrder { get; set; } = [];
-
     /// <summary>Anything that is not a drive letter (a folder, a typo) is the kind's default again, loudly.</summary>
     public override IReadOnlyList<string> Repair()
     {
-        var notes = new List<string>();
+        List<string> notes = [.. RollUps.Repair(this, Kind.ToString())];
         if (!Enum.IsDefined(Shows))
         {
             notes.Add($"{Kind} widget showed an unknown kind of drive; showing any drive");
             Shows = DriveShows.Any;
         }
 
-        notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<Themia.Sdk.Items.ItemPart, Themia.Sdk.Items.ItemParts>(this, Kind.Value));
-        PartOrder = Themia.Sdk.Items.ItemOrder.Repaired(PartOrder, Kind.Value, notes);
         if (string.IsNullOrEmpty(Drive))
         {
             return notes;
@@ -73,9 +66,8 @@ public sealed class DriveConfig : WidgetConfig, IDriveChoice, Themia.Sdk.Items.I
 
     public override WidgetConfig Clone() => new DriveConfig
     {
+        Head = Head.Clone(),
         Shows = Shows,
         Drive = Drive,
-        HiddenParts = [.. HiddenParts],
-        PartOrder = [.. PartOrder],
     };
 }

@@ -3,7 +3,6 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
-using Themia.Sdk.Items;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Drive;
@@ -21,7 +20,7 @@ internal static class DriveMenu
         ArgumentNullException.ThrowIfNull(drives);
         var kind = OneDriveKinds.Of(config.Shows);
 
-        // [S-4674] The look (Style, Appearance), a divider, then what it shows and which drive.
+        // [S-4674] A divider under the host's own lines, then what it shows and which drive.
         menu.Lines.Add(SettingsLine.Separator);
         // [S-17420] What it shows: any drive, a USB stick, a network drive; another kind starts on its default drive.
         (DriveShows, string)[] shows = [.. OneDriveKinds.All.Select(k => (k.Shows, k.Label.Text()))];
@@ -30,11 +29,9 @@ internal static class DriveMenu
             config.Shows = value;
             config.Drive = string.Empty;
         }));
-        // [S-16672] What the face shows, grouped in one section, after which drive.
         if (kind.Group is not { } group)
         {
             menu.Lines.Add(DriveMenuLines.Drive(menu, config.Drive, value => config.Drive = value, drives));
-            menu.Lines.Add(Themia.Sdk.WinUI.Items.ItemMenuLines.Parts(menu, config, Themia.Sdk.Devices.DeviceItems.Parts, name: Themia.Sdk.WinUI.Items.ItemMenuLines.DevicePartName));
             return;
         }
 
@@ -50,6 +47,5 @@ internal static class DriveMenu
 
         var held = options.First(o => string.Equals(o.Value, current, StringComparison.OrdinalIgnoreCase)).Value;
         menu.Lines.Add(WidgetMenuLines.Shared(SharedSettings.Drive, menu.Choice(kind.Glyph, Str.Details_Disk_Drive.Text(), options, held, value => config.Drive = value)));
-        menu.Lines.Add(Themia.Sdk.WinUI.Items.ItemMenuLines.Parts(menu, config, Themia.Sdk.Devices.DeviceItems.Parts, name: Themia.Sdk.WinUI.Items.ItemMenuLines.DevicePartName));
     }
 }

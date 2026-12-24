@@ -15,8 +15,8 @@ namespace Themia.Core.Tests;
 /// </summary>
 public sealed class HeadedBoxesTests
 {
-    /// <summary>Headed kinds whose body fills any height (a page, a month, a grid of icons, a chart): they have no row to cut.</summary>
-    private static readonly string[] Fluid = ["calendarWeek", "calendar", "calendarYear", "calendarStrip", "calendarDay", "scratchpad", "notes", "fence", "screenTime"];
+    /// <summary>Headed kinds whose body fills any height (a page, a month, a grid of icons, a chart, a drive: its links are its items, its card a meter): they have no row to cut.</summary>
+    private static readonly string[] Fluid = ["calendarWeek", "calendar", "calendarYear", "calendarStrip", "calendarDay", "scratchpad", "notes", "fence", "screenTime", "drive/drive", "drive/usbStick", "drive/networkDrive"];
 
     /// <summary>Kinds with an add row under their rows, a row tall.</summary>
     private static readonly string[] WithAddRow = ["tasks", "habitTracker"];

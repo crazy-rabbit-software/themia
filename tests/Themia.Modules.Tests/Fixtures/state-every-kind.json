@@ -1447,10 +1447,15 @@
           "scale": 1,
           "config": {
             "kind": "drive",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "shows": "any",
-            "drive": "",
-            "hiddenParts": [],
-            "partOrder": []
+            "drive": ""
           }
         },
         {
