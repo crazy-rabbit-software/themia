@@ -18,19 +18,13 @@ public enum FolderForm
     /// <summary>The title bar and the files.</summary>
     Titled,
 
-    /// <summary>The title bar and the files' icons, without their names, of a Grid no named cell fits in ([S-20849]).</summary>
-    TitledMarks,
-
     /// <summary>The files alone, of a list whose title bar the user has hidden.</summary>
     Items,
-
-    /// <summary>The files' icons alone, of a Grid whose title bar the user has hidden.</summary>
-    Marks,
 }
 
 /// <summary>
 /// [S-20842] The forms of every file list (<see cref="FolderForm"/>): rows and cells keep their one size ([S-14810]), so a smaller card gives
-/// up the bands over them one by one, and under the size of a list (<see cref="HeadForms.IsList"/>) the lists' small face stands over it all. Pure.
+/// up the bands over them one by one, and where no list stands (<see cref="IsSmall"/>) the lists' small face stands over it all. Pure.
 /// </summary>
 public static class FolderForms
 {
@@ -39,12 +33,43 @@ public static class FolderForms
 
     /// <summary>
     /// [S-20857] The form, and the size a Grid's items have in it: the folder's own, or in a card without room for a row of those with
-    /// their names the largest smaller one with room, before the names go.
+    /// their names the largest smaller one with room. Where none has any, the smallest under the title bar: what a search shows in a card
+    /// that <see cref="IsSmall"/>.
     /// </summary>
     public static (FolderForm Form, DesktopIconSize Size) Stands(FileListConfig config, double width, double height, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var bare = config.Head.Place == HeadPlace.Hidden;
+        return Fits(config, width, height, grid)
+            ?? (config.Head.Place == HeadPlace.Hidden ? FolderForm.Items : FolderForm.Titled, config.Style == FolderStyle.Grid ? DesktopIconSize.Small : config.IconSize);
+    }
+
+    /// <summary>
+    /// [S-22212] Whether the small face stands in a card <paramref name="width"/> by <paramref name="height"/>: under the size of a list, and for a
+    /// Grid until a whole cell with its name fits. Icons alone, where the user chose them, need no more than a list's size.
+    /// </summary>
+    public static bool IsSmall(FileListConfig config, double width, double height, ItemGrid grid)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return !HeadForms.IsList(width, height) || (config.Style == FolderStyle.Grid && !config.IconsAlone && Fits(config, width, height, grid) is null);
+    }
+
+    /// <summary>
+    /// [S-22212] How tall the small face is laid in a card <paramref name="width"/> by <paramref name="height"/>: the card's height, or where a list
+    /// would stand in that the most whole cells under it, in the card's middle, so it says what the lower card says.
+    /// </summary>
+    public static double FaceTall(double width, double height, ItemGrid grid)
+    {
+        while (double.IsFinite(height) && HeadForms.IsList(width, height))
+        {
+            height = (Math.Ceiling(height / grid.Pitch) - 1) * grid.Pitch;
+        }
+
+        return height;
+    }
+
+    /// <summary>The richest form a whole item fits in, and the size of a Grid's; null where none does.</summary>
+    private static (FolderForm Form, DesktopIconSize Size)? Fits(FileListConfig config, double width, double height, ItemGrid grid)
+    {
         foreach (var size in config.Style == FolderStyle.Grid ? Sizes(config.IconSize) : [config.IconSize])
         {
             foreach (var (form, over, lines) in Forms(config, grid))
@@ -56,7 +81,7 @@ public static class FolderForms
             }
         }
 
-        return (config.Style != FolderStyle.Grid ? bare ? FolderForm.Items : FolderForm.Titled : bare ? FolderForm.Marks : FolderForm.TitledMarks, config.IconSize);
+        return null;
     }
 
     /// <summary>The item sizes from <paramref name="own"/> down.</summary>
@@ -66,12 +91,6 @@ public static class FolderForms
         DesktopIconSize.Medium => [DesktopIconSize.Medium, DesktopIconSize.Small],
         _ => [own],
     };
-
-    /// <summary>Whether the title bar stands in <paramref name="form"/>, where the config has one.</summary>
-    public static bool HasBar(FolderForm form) => form <= FolderForm.TitledMarks;
-
-    /// <summary>Whether the files are drawn as icons without names in <paramref name="form"/>.</summary>
-    public static bool IsMarks(FolderForm form) => form is FolderForm.TitledMarks or FolderForm.Marks;
 
     /// <summary>The list's forms, the richest first: what stands over the files, and how many whole lines of them it needs under it.</summary>
     private static IEnumerable<(FolderForm Form, double Over, int Lines)> Forms(FileListConfig config, ItemGrid grid)
@@ -102,7 +121,4 @@ public static class FolderForms
             ? grid.Whole((FolderLayout.Look(config) with { Size = size }).Cell.Width)
             : (2 * FamilySpace.Inset) + FolderLayout.NameStartOf(config) + Themia.Sdk.Bases.RowForms.NameStart;
     }
-
-    /// <summary>The side of an icon's cell where the files are icons alone: a row's height.</summary>
-    public static double Mark(ItemGrid grid) => grid.Whole(FolderLayout.RowHeight);
 }

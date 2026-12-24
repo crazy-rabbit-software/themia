@@ -28,9 +28,9 @@ public sealed class FolderFormsTests
     public void S20842_a_list_stands_whole_at_every_size_of_a_list(double width, double height)
         => Assert.Equal(FolderForm.Whole, Fit(new FolderConfig(), width, height));
 
-    /// <summary>The boxes a list stands in, every 10.</summary>
-    private static IEnumerable<(double Width, double Height)> Boxes(double tallest)
-        => from w in Enumerable.Range(2, 79) from h in Enumerable.Range(2, (int)(tallest / 10) - 1) where HeadForms.IsList(w * 10, h * 10) select (w * 10.0, h * 10.0);
+    /// <summary>The boxes the list of <paramref name="config"/> stands in, every 10.</summary>
+    private static IEnumerable<(double Width, double Height)> Boxes(FileListConfig config, double tallest)
+        => from w in Enumerable.Range(2, 79) from h in Enumerable.Range(2, (int)(tallest / 10) - 1) where !FolderForms.IsSmall(config, w * 10, h * 10, Grid) select (w * 10.0, h * 10.0);
 
     [Fact]
     public void S11203_a_new_table_is_wide_enough_for_its_names()
@@ -69,14 +69,6 @@ public sealed class FolderFormsTests
         Assert.Equal(HeadPlace.Hidden, Plan(bare, 160, 100).Place);
     }
 
-    [Fact]
-    public void S20842_a_grid_without_room_for_a_named_cell_shows_its_icons_under_the_title()
-    {
-        var config = new FolderConfig { Style = FolderStyle.Grid };
-        Assert.Equal(FolderForm.TitledMarks, Fit(config, 200, 110));
-        Assert.Equal(FolderForm.Whole, Fit(config, 240, 130));
-    }
-
     [Theory]
     [MemberData(nameof(Styles))]
     public void S20842_every_form_holds_one_whole_item_in_the_card_it_is_chosen_for(FolderStyle style)
@@ -84,7 +76,7 @@ public sealed class FolderFormsTests
         foreach (var path in new[] { false, true })
         {
             var config = new FolderConfig { Style = style, HiddenParts = path ? [] : [FolderPart.Path] };
-            foreach (var (width, height) in Boxes(400))
+            foreach (var (width, height) in Boxes(config, 400))
             {
                 var plan = Plan(config, width, height);
                 var area = new WidgetArea(width, height - FamilySpace.Inset);
@@ -101,19 +93,17 @@ public sealed class FolderFormsTests
 
     /// <summary>
     /// What a card shows, as numbers that may only grow: each part (the list's name, its path, its column titles, its columns, its
-    /// files' pictures and names), the whole files with a name, and, while no part changed, the files in all.
+    /// files' date), and, while no part changed, the whole files.
     /// </summary>
-    private static (int[] Parts, int Named, int Files) Shown(FileListConfig config, double width, double height)
+    private static (int[] Parts, int Files) Shown(FileListConfig config, double width, double height)
     {
         var plan = Plan(config, width, height);
-        var marks = FolderForms.IsMarks(plan.Form);
         var area = new WidgetArea(width, height - FamilySpace.Inset);
         var room = FolderLayout.ItemsHeight(area, plan.ColumnHeader, plan.Breadcrumb, rows: true, plan.Place);
         var rows = (int)Math.Floor((room + 0.001) / (plan.Grid?.Height ?? FolderLayout.ItemPitch(config, Grid)));
         var files = rows * (plan.Grid?.Columns ?? 1);
-        var name = plan.Form <= FolderForm.TitledMarks;
-        return ([name ? 1 : 0, plan.Breadcrumb ? 1 : 0, plan.ColumnHeader ? 1 : 0, plan.Columns.Count, plan.Modified && !marks ? 1 : 0, 1, marks ? 0 : 1],
-            marks ? 0 : files, files);
+        var name = plan.Form <= FolderForm.Titled;
+        return ([name ? 1 : 0, plan.Breadcrumb ? 1 : 0, plan.ColumnHeader ? 1 : 0, plan.Columns.Count, plan.Modified ? 1 : 0], files);
     }
 
     [Theory]
@@ -123,7 +113,7 @@ public sealed class FolderFormsTests
         foreach (var hidden in new List<FolderPart>[] { [], [FolderPart.Path] })
         {
             var config = new FolderConfig { Style = style, HiddenParts = hidden };
-            foreach (var (width, height) in Boxes(800))
+            foreach (var (width, height) in Boxes(config, 800))
             {
                 var here = Shown(config, width, height);
                 foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
@@ -134,7 +124,6 @@ public sealed class FolderFormsTests
                         Assert.True(there.Parts[part] >= here.Parts[part], $"{width}x{height} to {w}x{h}: part {part}, {Plan(config, width, height).Form} then {Plan(config, w, h).Form}");
                     }
 
-                    Assert.True(there.Named >= here.Named, $"{width}x{height} to {w}x{h}: {here.Named} then {there.Named} names");
                     Assert.True(there.Files >= here.Files || !there.Parts.SequenceEqual(here.Parts), $"{width}x{height} to {w}x{h}: {here.Files} then {there.Files} files");
                 }
             }

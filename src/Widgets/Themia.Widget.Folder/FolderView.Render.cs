@@ -172,7 +172,7 @@ internal partial class FolderView
         _frame.Add(_columnHeader);
         _frame.Add(_scroll);
         _frame.Message(_status);
-        _frame.SmallFace(_small, size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallFace(_small, size => FolderForms.IsSmall(_config, size.Width, size.Height, _card.Grid()));
         Children.Add(_frame);
 
         _fade = new ScrollFade(_scroll, _items);
@@ -244,10 +244,6 @@ internal partial class FolderView
         }
     }
 
-    /// <summary>[S-20851] Where the icons without names start: under the title bar's name, which a Transparent card has on its edge.</summary>
-    private double StartOf(FolderPlan? plan)
-        => plan is null ? 0 : _bare && plan.Form == FolderForm.TitledMarks ? Math.Max(0, plan.Start - FamilySpace.Inset) : plan.Start;
-
     /// <summary>[S-20842] The plan of the card's size: its form first, the head standing or gone with it.</summary>
     private FolderPlan PlanNow()
     {
@@ -255,11 +251,12 @@ internal partial class FolderView
 
         // [S-20851] On a Transparent card rows run their inset past its edges, so their words line up with it; cells of icons, whose
         // first stands on the edge, and a list drawn as one item stay in it, the head then edge to edge over them.
-        var rows = _bare && IsList && !FolderForms.IsMarks(form) && _config.Style != FolderStyle.Grid;
+        var rows = _bare && IsList && _config.Style != FolderStyle.Grid;
         _area = rows ? _card with { Width = _card.Width + (2 * FamilySpace.Inset) } : _card;
         var side = rows ? -FamilySpace.Inset : 0;
         _frame.Margin = _frame.Margin with { Left = side, Right = side };
         _frame.Apart = _bare && !rows;
+        _small.MaxHeight = FolderForms.FaceTall(_card.Width, _card.Height + FamilySpace.Inset, _card.Grid());
         _frame.Size(_area);
         return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form, _nameWidth, ColumnWidth);
     }
@@ -270,7 +267,7 @@ internal partial class FolderView
 
         // [S-16976] The table's columns are laid across the card's width: a wider card lays its rows again.
         var table = _config.Style == FolderStyle.Details ? Math.Round(_area.Width).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
-        return $"{_config.Style}|{FolderForms.IsMarks(plan.Form)}|{plan.Modified}|{plan.Lanes}|{plan.Paths}|{string.Join(',', plan.Columns)}|{grid}|{table}";
+        return $"{_config.Style}|{plan.Modified}|{plan.Lanes}|{plan.Paths}|{string.Join(',', plan.Columns)}|{grid}|{table}";
     }
 
     private void ApplyChrome(FolderPlan plan)
@@ -286,7 +283,6 @@ internal partial class FolderView
         // [S-6712] [S-6713] [S-14816] The items from their top to the card's foot: rows, or cells from the card's left edge,
         // touching, the last line in sight cut by the foot.
         var height = FolderLayout.ItemsHeight(_area, plan.ColumnHeader, plan.Breadcrumb, rows: true, plan.Place);
-        _items.Margin = new Thickness(StartOf(plan), 0, 0, 0);
         if (plan.Grid is not null)
         {
             _scroll.Padding = new Thickness(0);
@@ -538,7 +534,7 @@ internal partial class FolderView
             // Not hit-testable, not an item (no int Tag): the tile panel lays it under the tiles.
             _tail = new Border { Height = FolderRealize.SpacerHeight(_shown.Count, _visuals.Count, extent, columns), IsHitTestVisible = false };
         }
-        else if (plan is not null && !FolderForms.IsMarks(plan.Form) && _source.More(_total - _shown.Count) is { } more)
+        else if (plan is not null && _source.More(_total - _shown.Count) is { } more)
         {
             _tail = MoreRow(more.Text, more.Tip, more.Open);
         }
@@ -644,7 +640,6 @@ internal partial class FolderView
             ? new TilePanel(grid)
             : new LanePanel { Lanes = _plan?.Lanes ?? 1 };
 
-        _items.Margin = new Thickness(StartOf(_plan), 0, 0, 0);
         _scrollContent.Children.Insert(0, _items);
         _fade = new ScrollFade(_scroll, _items);
     }

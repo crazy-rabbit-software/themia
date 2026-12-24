@@ -28,8 +28,7 @@ public readonly record struct FolderHeaderPlan(bool Back, bool Up, bool Sort, bo
 /// <param name="Grid">The Grid's desktop icon cells ([S-19962]); null for the rows.</param>
 /// <param name="Header">The head's own parts.</param>
 /// <param name="Form">[S-20842] How the list stands in its card.</param>
-/// <param name="Place">Where the head stands in that form: hidden where it gives way.</param>
-/// <param name="Start">How far the icons without names stand from the card's left edge ([S-20849]).</param>
+/// <param name="Place">Where the head stands.</param>
 /// <param name="Look">How a Grid's cells are drawn: the folder's own, at the largest size whose cells the card holds ([S-20857]).</param>
 public sealed record FolderPlan(
     bool Breadcrumb,
@@ -40,7 +39,6 @@ public sealed record FolderPlan(
     FolderHeaderPlan Header,
     FolderForm Form = FolderForm.Whole,
     HeadPlace Place = HeadPlace.Top,
-    double Start = 0,
     DesktopLook Look = default)
 {
     /// <summary>[S-21600] The columns its list's rows stand in: more than one from 600 on; a table and a grid state their own.</summary>
@@ -116,16 +114,13 @@ public static class FolderLayout
         var stands = form ?? fits.Form;
         var look = Look(config) with { Size = fits.Size };
         var whole = stands == FolderForm.Whole;
-        var place = FolderForms.HasBar(stands) ? config.Head.Place : HeadPlace.Hidden;
+        var place = config.Head.Place;
         var header = whole && config.Style == FolderStyle.Details && config.ColumnTitles;
         var path = (whole || stands == FolderForm.Pathed) && config.StandsPath;
-        var marks = FolderForms.IsMarks(stands);
 
         // [S-14816] The cells from the card's left edge and the items' top to the card's foot, the last line cut by it.
         var height = ItemsHeight(area, header, path, rows: true, place);
-        CellGrid? grid = marks ? MarkForms.Cells(stands == FolderForm.TitledMarks ? area.Width - FamilySpace.Inset : area.Width, height, FolderForms.Mark(area.Grid()), area.Grid().Raster)
-            : config.Style == FolderStyle.Grid ? Cells(config, look, area.Width, height, area.Grid())
-            : null;
+        CellGrid? grid = config.Style == FolderStyle.Grid ? Cells(config, look, area.Width, height, area.Grid()) : null;
 
         IReadOnlyList<ItemColumn> table = grid is null && config.Style == FolderStyle.Details
             ? FolderColumns.Lay(config.DetailColumns, area.Width - (2 * FamilySpace.Inset), Math.Max(ItemTable.NameLeast, double.IsFinite(name) ? name : area.Width), width ?? (c => FolderColumns.Width(c, area.Width >= FolderColumns.PathFrom)))
@@ -140,8 +135,7 @@ public static class FolderLayout
             Header(config, navigate, hasGit),
             stands,
             place,
-            marks && grid is { } cells ? MarkForms.Start(cells, area.Width, stands == FolderForm.TitledMarks) : 0,
-            marks ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : look)
+            look)
         {
             Lanes = lanes,
             Table = table,
