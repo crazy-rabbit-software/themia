@@ -81,17 +81,18 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   title). The picture is their initials on a round ground of 32 at every size. The Style choice (Row, Thin row, Tile) and the parts are gone: a stored
   `base`, `hiddenParts` or `partOrder` is dropped on load and said in the log ([S-1050]). Tests `ContactFaceTests.S21664_` walk every box from
   20 to 800 on both axes: all whole, nothing over another, a larger card never says less. Render `--state named`: someone of whom only the name is known.
-- **[S-21665]** **The small forms**: under 54 high the longest of name, first name, initials that is whole, else the first letter; from 200 wide the
+- **[S-21665]** **The small forms**: under 54 high the longest of name, first name, initials that is whole, the initials with 4 at each side down to type 9, else the person glyph of 12, alike at every widget scale; from 200 wide the
   name, from 240 the number, from 300 the buttons; under 110 wide the picture over the name, else the first name; under 100 high name, job and number,
   from 180 wide the picture before them, from 240 the company and the buttons at the end; from 110 x 100 name, job and, from 120 wide, the number over two
   equal buttons; from 200 x 100 picture, name, job and a line with the number and the buttons. What stands beside the name goes by the card's
-  width alone, so a long name is cut and moves nothing. A number is whole or not there: the buttons and the picture give way to it. Tests `ContactFaceTests.S21665_`.
+  width alone, so a long name is cut and moves nothing. A number is whole or not there: the buttons and the picture give way to it. What could not be read again is
+  an amber mark after the name in every box from 60 wide, the words giving way to it; under 60 the name is dimmed. Tests `ContactFaceTests.S21665_`.
 - **[S-21666]** **The card from 280 x 130**: the picture, the name (20; 14 where it is not whole) over job and company (the company leaves whole), then
   rows of 30, label, value and its button: every number, every address, the account while several are connected, the next meeting and the last mail
-  ([S-21667], fuller where there is room). A row that does not stand whole is not drawn; the first number and address come first, then the meeting and the mail, when and where the meeting is, the company where
+  ([S-21667], fuller where there is room). A row that does not stand whole over the inset at the foot is not drawn; the first number and address come first, then the meeting and the mail, when and where the meeting is, the company where
   the head has no room for it, the account and the other numbers and addresses, last the mail's first words.
   From 700 wide, where each half has the room of what it says, meeting and mail take the right half. Under 280 wide from 200 high the same as blocks, a label over its value, under two
-  buttons in words (one under the other where both words are not whole side by side), the company under the meeting and the mail; a number or an address too long for one line there is whole on two. What could not be read again is an amber mark after the name.
+  buttons in words (one under the other where both words are not whole side by side), the company under the meeting and the mail; a number or an address too long for one line there is whole on two.
 - **[S-21667]** **What the desktop holds about them** (`ContactAbout`, pure): the next meeting they organize within seven days, not over, not declined, not
   all day; the newest mail from them. Both are joined by any of the person's addresses, case aside, from what the calendar and mail widgets
   have loaded (root [S-21662]) and looked at again each minute; nothing is asked for, so without those widgets, or without a match, the

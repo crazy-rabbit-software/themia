@@ -92,6 +92,9 @@ public static class ContactFace
     /// <summary>[S-21666] From where the card has two halves: each as wide as what it says needs.</summary>
     private const double Halved = 700;
 
+    /// <summary>[S-21665] From where a card that could not be read again has the room of its mark, and the side of the desktop's least card.</summary>
+    private const double MarkFrom = 60, LeastCard = 20;
+
     /// <summary>The least the rows' label column is wide.</summary>
     private const double LabelLeast = 52;
 
@@ -146,13 +149,17 @@ public static class ContactFace
 
     // ---- small ------------------------------------------------------------------------------------------
 
-    /// <summary>[S-21665] Under 54 high and 200 wide: their name in a word, the longest that is whole; their initials where none is.</summary>
+    /// <summary>
+    /// [S-21665] Under 54 high and 200 wide: their name in a word, the longest that is whole; else their initials with the least inset at each side,
+    /// down to the least type; else the person's glyph. The mark of a card that could not be read again stands after it.
+    /// </summary>
     private static void Word(CardFace face, ContactFacts facts, double width, double height, bool bare)
     {
         var strong = height < CardForms.Row ? CardFace.CaptionStrong : FamilyType.BodyStrong;
         var middle = width < CardForms.Of(80);
         var side = middle || bare ? 0 : width < CardForms.Narrow ? FamilySpace.S2 : FamilySpace.Inset;
-        var room = width - (2 * (middle ? 2 : side));
+        var mark = Marked(facts, width) ? FamilyShape.Icon + FamilySpace.S1 : 0;
+        var room = width - (2 * (middle ? FamilySpace.LeastInset : side)) - mark;
         var step = FamilyType.Caption;
         string? said = null;
         foreach (var name in new[] { facts.Name, facts.First }.Where(_ => width >= CardForms.Of(40)))
@@ -163,10 +170,38 @@ public static class ContactFace
             }
         }
 
-        // Never an ellipsis alone: the first letter where the initials are not whole.
-        var initials = facts.Initials.Length > 0 ? facts.Initials : facts.Name;
-        said ??= face.Fits(initials, step, width - (2 * side)) ? initials : StringInfo.GetNextTextElement(initials);
-        face.Text(side, CardForms.Middle(height, CardFace.Line(step)), width - (2 * side), said, step, align: middle ? CardAlign.Middle : CardAlign.Start);
+        // The least card of the desktop is under 20 here only where a widget's scale draws it larger: its lengths go with it, so it looks alike at every scale.
+        var share = Math.Min(1, Math.Min(width, height) / LeastCard);
+        if (said is null)
+        {
+            var initials = facts.Why is null ? facts.Initials : facts.Name;
+            var least = PressMeasures.StepOf(PressStep.Least);
+            var within = width - (2 * Math.Max(side, FamilySpace.S1 * share)) - mark;
+            foreach (var small in new[] { FamilyType.Caption, least with { FontSize = least.FontSize * share } })
+            {
+                if (said is null && initials.Length > 0 && face.Fits(initials, small, within))
+                {
+                    (said, step) = (initials, small);
+                }
+            }
+        }
+
+        var glyph = ScaleFloor.Glyph * share;
+        var wide = said is null ? glyph : face.Wide(said, step);
+        var x = !middle ? side : share < 1 ? (width - wide - mark) / 2 : CardForms.Middle(width, wide + mark);
+        if (said is null)
+        {
+            face.Add(new CardGlyph(new GraphBox(x, share < 1 ? (height - glyph) / 2 : CardForms.Middle(height, glyph), glyph, glyph), Glyphs.Contact, Said(facts, width)));
+        }
+        else
+        {
+            face.Text(x, CardForms.Middle(height, CardFace.Line(step)), wide, said, step, Said(facts, width));
+        }
+
+        if (mark > 0)
+        {
+            Mark(face, x + wide + FamilySpace.S1, CardForms.Middle(height, FamilyShape.Icon));
+        }
     }
 
     /// <summary>[S-21665] One line from 200 wide: their name, from 240 their number, from 300 the two buttons at the end. A long name is cut, the parts beside it stay.</summary>
@@ -196,9 +231,20 @@ public static class ContactFace
     {
         var y = Math.Min(CardForms.Middle(height, Picture + FamilySpace.S1 + Caption), FamilySpace.S3);
         Disc(face, facts, CardForms.Middle(width, Picture), y);
-        var room = width - (2 * FamilySpace.S1);
+        var mark = Marked(facts, width) ? FamilyShape.Icon + FamilySpace.S1 : 0;
+        var room = width - (2 * FamilySpace.S1) - mark;
         var said = face.Fits(facts.Name, FamilyType.Caption, room) ? facts.Name : facts.First;
-        face.Text(FamilySpace.S1, y + Picture + FamilySpace.S1, room, said, FamilyType.Caption, align: CardAlign.Middle);
+        y += Picture + FamilySpace.S1;
+        if (mark == 0)
+        {
+            face.Text(FamilySpace.S1, y, room, said, FamilyType.Caption, Said(facts, width), CardAlign.Middle);
+            return;
+        }
+
+        var wide = Math.Min(face.Wide(said, FamilyType.Caption), room);
+        var x = CardForms.Middle(width, wide + mark);
+        face.Text(x, y, wide, said, FamilyType.Caption);
+        Mark(face, x + wide + FamilySpace.S1, y + CardForms.Middle(Caption, FamilyShape.Icon));
     }
 
     /// <summary>
@@ -312,8 +358,8 @@ public static class ContactFace
 
     // ---- the card ---------------------------------------------------------------------------------------
 
-    /// <summary>A row of the card: its label, what it draws right of it (with how many of its further lines), the heights those add one after another, and whether they come before the further rows.</summary>
-    private sealed record Row(string Label, Action<double, double, double, int> Draw, IReadOnlyList<double> More, bool Early = false)
+    /// <summary>A row of the card: its label, what it draws right of it (with how many of its further lines), the heights those add one after another, where what it draws ends with so many of them, and whether they come before the further rows.</summary>
+    private sealed record Row(string Label, Action<double, double, double, int> Draw, IReadOnlyList<double> More, Func<int, double> End, bool Early = false)
     {
         public double Height(int lines) => CardForms.Row + More.Take(lines).Sum();
     }
@@ -344,17 +390,18 @@ public static class ContactFace
         string[] labels = [facts.Phones.Count > 0 ? phone : "", facts.Emails.Count > 0 ? email : "", facts.Account.Length > 0 ? from : "", apart ? firm : "", facts.Meeting is null ? "" : said, facts.Mail is null ? "" : wrote];
         var label = Math.Max(CardForms.Of(LabelLeast), labels.Max(l => face.Wide(l, FamilyType.Caption)));
 
+        var line = CardForms.Middle(CardForms.Row, Body) + Body;
         List<Row> about = [];
         if (facts.Meeting is { } meeting)
         {
             var column = width - side - (halves ? half + between : side) - label - FamilySpace.ColumnGap;
             double[] under = Placed(face, meeting, column) ? [CardForms.Of(20), Caption] : [CardForms.Of(20)];
-            about.Add(new(said, (x, y, end, lines) => Meeting(face, meeting, x, y + CardForms.Middle(CardForms.Row, Body), end, lines), under, Early: true));
+            about.Add(new(said, (x, y, end, lines) => Meeting(face, meeting, x, y + CardForms.Middle(CardForms.Row, Body), end, lines), under, lines => line + (lines * Caption), Early: true));
         }
 
         if (facts.Mail is { } mail)
         {
-            about.Add(new(wrote, (x, y, end, lines) => Mail(face, mail, x, y + CardForms.Middle(CardForms.Row, Body), end, lines > 0), mail.Preview.Length > 0 ? [CardForms.Of(30)] : []));
+            about.Add(new(wrote, (x, y, end, lines) => Mail(face, mail, x, y + CardForms.Middle(CardForms.Row, Body), end, lines > 0), mail.Preview.Length > 0 ? [CardForms.Of(30)] : [], lines => line + (2 * lines * Caption)));
         }
 
         Row Way(ContactWay way, string label) => new(label, (x, y, end, _) =>
@@ -367,10 +414,10 @@ public static class ContactFace
             }
 
             Value(face, way.Value, x, y, end - x);
-        }, []);
+        }, [], _ => way.Works ? CardForms.Middle(CardForms.Row, Square) + Square : line);
         List<Row> phones = [.. facts.Phones.Select((w, i) => Way(w, i == 0 ? phone : string.Empty))];
         List<Row> emails = [.. facts.Emails.Select((w, i) => Way(w, i == 0 ? email : string.Empty))];
-        Row Quiet(string label, string value) => new(label, (x, y, end, _) => face.Text(x, y + CardForms.Middle(CardForms.Row, Caption), end - x, value, FamilyType.Caption, ColourRole.TextSecondary), []);
+        Row Quiet(string label, string value) => new(label, (x, y, end, _) => face.Text(x, y + CardForms.Middle(CardForms.Row, Caption), end - x, value, FamilyType.Caption, ColourRole.TextSecondary), [], _ => line);
         List<Row> account = [];
         if (apart)
         {
@@ -405,12 +452,11 @@ public static class ContactFace
     }
 
     /// <summary>
-    /// The rows that stand whole from <paramref name="top"/> on, taken in one order until the next has no room: <paramref name="first"/>, the fullest of
+    /// The rows that stand whole from <paramref name="top"/> to the card's inset at its foot, taken in one order until the next has no room: <paramref name="first"/>, the fullest of
     /// those that need it early, <paramref name="more"/>, then the other fullest; drawn in the order of <paramref name="shown"/>.
     /// </summary>
     private static void Rows(CardFace face, IReadOnlyList<Row> first, IReadOnlyList<Row> more, IReadOnlyList<Row> shown, double x, double end, double top, double height, double label)
     {
-        var left = height - top;
         var taken = new Dictionary<Row, int>(ReferenceEqualityComparer.Instance);
 
         // Each row by itself is 0 further lines; then those it has, one after another.
@@ -422,14 +468,15 @@ public static class ContactFace
         ];
         foreach (var (row, lines) in order)
         {
-            var needs = lines > 0 ? row.More[lines - 1] : row.Height(0);
-            if (needs > left)
+            var kept = new Dictionary<Row, int>(taken, ReferenceEqualityComparer.Instance) { [row] = lines };
+            List<Row> stand = [.. shown.Where(kept.ContainsKey)];
+            var last = stand[^1];
+            if (top + stand.SkipLast(1).Sum(r => r.Height(kept[r])) + last.End(kept[last]) > height - FamilySpace.Inset)
             {
                 break;
             }
 
-            taken[row] = lines;
-            left -= needs;
+            taken = kept;
         }
 
         var y = top;
@@ -520,10 +567,10 @@ public static class ContactFace
             Block(email, way.Value);
         }
 
-        var left = height - y;
+        // The gap after the last one is part of the inset at the card's foot.
+        var left = height - (FamilySpace.Inset - FamilySpace.S2) - y;
         foreach (var (label, age, high, draw) in blocks)
         {
-            // The gap after the last one may reach the card's edge.
             left -= high;
             if (left < 0)
             {
@@ -629,9 +676,17 @@ public static class ContactFace
         face.Text(x, y + CardForms.Middle(line, CardFace.Line(step)), wide, facts.Name, step);
         if (facts.Stale)
         {
-            face.Add(new CardGlyph(new GraphBox(x + wide + FamilySpace.S2, y + CardForms.Middle(line, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon), Glyphs.Warning, ColourRole.Caution));
+            Mark(face, x + wide + FamilySpace.S2, y + CardForms.Middle(line, FamilyShape.Icon));
         }
     }
+
+    /// <summary>[S-21665] Whether the mark of a card that could not be read again stands on it: it does from 60 wide.</summary>
+    private static bool Marked(ContactFacts facts, double width) => facts.Stale && width >= CardForms.Of(MarkFrom);
+
+    /// <summary>What a small card says them in: dimmed where they could not be read again and the mark has no room.</summary>
+    private static ColourRole Said(ContactFacts facts, double width) => facts.Stale && !Marked(facts, width) ? ColourRole.TextSecondary : ColourRole.TextPrimary;
+
+    private static void Mark(CardFace face, double x, double y) => face.Add(new CardGlyph(new GraphBox(x, y, FamilyShape.Icon, FamilyShape.Icon), Glyphs.Warning, ColourRole.Caution));
 
     /// <summary>Their job; without one their company.</summary>
     private static string Job(ContactFacts facts) => facts.Job.Length > 0 ? facts.Job : facts.Company;

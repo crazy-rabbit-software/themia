@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Mail;
@@ -134,9 +135,65 @@ public sealed class ContactFaceTests
         Assert.Contains("Room 4.12 · Microsoft Teams", Said(300));
     }
 
-    [Fact]
-    public void S21665_what_could_not_be_read_again_is_marked_on_one_line_too()
-        => Assert.Contains(Fit("stale", 300, 30).OfType<CardGlyph>(), g => g.Role == ColourRole.Caution);
+    /// <summary>Before, the mark was missing under 200 wide on one line and under 110 wide on every card.</summary>
+    [Theory]
+    [InlineData("Ana Silva")]
+    [InlineData("Alexandra Montgomery-Whitfield")]
+    public void S21665_what_could_not_be_read_again_is_marked_from_60_wide_and_dimmed_under_it(string name)
+    {
+        var facts = Of("stale") with { Name = name };
+        foreach (var width in CardBoxes.Sides)
+        {
+            foreach (var height in CardBoxes.Sides)
+            {
+                var parts = ContactFace.Fit(facts, width, height, bare: false, CardBoxes.Wide);
+                CardBoxes.Sound(parts, width, height, $"{name} {width}x{height}");
+                Assert.Equal(width >= 60 ? 1 : 0, parts.OfType<CardGlyph>().Count(g => g.Role == ColourRole.Caution));
+                if (width < 60)
+                {
+                    Assert.All(parts.OfType<CardText>(), t => Assert.All(t.Runs, r => Assert.Equal(ColourRole.TextSecondary, r.Role)));
+                }
+            }
+        }
+    }
+
+    /// <summary>Before, "AM" filled the least card from edge to edge. A widget's scale divides the box and draws it larger: the card looks alike at each.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.05)]
+    [InlineData(1.25)]
+    public void S21665_initials_keep_the_least_inset_at_the_least_type_else_the_person_glyph_stands(double scale)
+    {
+        var side = 20 / scale;
+        CardPart Least(string name) => Assert.Single(ContactFace.Fit(Of("ana") with { Name = name }, side, side, bare: false, (text, step) => text.Sum(c => c is 'M' or 'W' ? 0.9 : c is 'I' ? 0.27 : 0.6) * step.FontSize));
+
+        var glyph = Assert.IsType<CardGlyph>(Least("Alexandra Montgomery"));
+        Assert.Equal((Glyphs.Contact, 12d, 4d, 4d), (glyph.Glyph, Math.Round(glyph.Box.Width * scale, 6), Math.Round(glyph.Box.X * scale, 6), Math.Round(glyph.Box.Y * scale, 6)));
+
+        var text = Assert.IsType<CardText>(Least("Ina Ivers"));
+        Assert.Equal(("II", false), (text.Text, text.Cut));
+        Assert.True(text.Box.X * scale >= 4 - 1e-6 && (side - text.Box.X - text.Box.Width) * scale >= 4 - 1e-6 && text.Step.FontSize * scale >= 9 - 1e-6, $"{text}");
+    }
+
+    /// <summary>Before, the last mail stood 5 over the card's edge at 300 x 200.</summary>
+    [Theory]
+    [MemberData(nameof(People))]
+    public void S21666_the_last_row_keeps_the_cards_inset_at_its_foot(string person)
+    {
+        foreach (var width in CardBoxes.Sides.Where(w => w >= 200))
+        {
+            foreach (var height in CardBoxes.Sides.Where(h => h >= (width >= 280 ? 130 : 200)))
+            {
+                Assert.All(Fit(person, width, height), p => Assert.True(p.Box.Y + p.Box.Height <= height - 12, $"{person} {width}x{height}: {p}"));
+            }
+        }
+
+        if (person == "about")
+        {
+            Assert.Contains("Design review at 11", Texts(person, 300, 200));
+            Assert.Contains("in 18m", Texts(person, 300, 200));
+        }
+    }
 
     [Fact]
     public void S21666_on_a_narrow_card_an_address_is_whole_on_two_lines_and_what_follows_it_stands()

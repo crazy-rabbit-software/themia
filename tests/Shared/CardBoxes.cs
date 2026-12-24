@@ -9,7 +9,7 @@ namespace Themia.Tests;
 /// <summary>[S-21661] What every card's face keeps in every box: whole DIPs, inside the card, nothing over another, every text on a step of the family's.</summary>
 internal static class CardBoxes
 {
-    private static readonly TypeStep[] Steps = [FamilyType.Caption, CardFace.CaptionStrong, FamilyType.Body, FamilyType.BodyStrong, FamilyType.Title, FamilyType.Big28];
+    private static readonly TypeStep[] Steps = [FamilyType.Caption, CardFace.CaptionStrong, FamilyType.Body, FamilyType.BodyStrong, FamilyType.Title, FamilyType.Big28, PressMeasures.StepOf(PressStep.Least)];
 
     /// <summary>A text's width without a screen: a little over half its size a letter.</summary>
     public static double Wide(string text, TypeStep step) => text.Length * step.FontSize * (step.SemiBold ? 0.56 : 0.52);
@@ -32,7 +32,7 @@ internal static class CardBoxes
                     Hold(text.Runs.All(r => Steps.Contains(r.Step)), () => $"{part} is on no step");
                     break;
                 case CardGlyph glyph:
-                    Hold(glyph.Box is { Width: 16, Height: 16 }, () => $"{part} is no mark of 16");
+                    Hold(glyph.Box is { Width: 16, Height: 16 } or { Width: ScaleFloor.Glyph, Height: ScaleFloor.Glyph }, () => $"{part} is no mark of 16, nor of the least 12");
                     break;
             }
         }
