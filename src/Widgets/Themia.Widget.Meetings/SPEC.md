@@ -31,11 +31,11 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   decides is the box and the widest a figure gets** (`Held`: "In 23h 59m"), never today's minutes, the length of the name (it has its room by the form
   and ends in an ellipsis) or a failed sync. One card says one thing once. Tests `MeetingCardTests.S21900_` walk 20 to 800 both ways in every state on both clocks.
 - **[S-21901]** **The smallest**: under 100 wide how long until it in the middle, the longest way that fits ("in 18m", "18m", the timers' "18′", [S-21550]; a later
-  day by its name or weekday, never a bare number), under way how long is left, in the accent; the meeting's glyph only where none fits; from 40 high its start over
+  day by its name or weekday, never a bare number), under way how long is left, in the accent wherever it stands alone; the meeting's glyph only where none fits; from 40 high its start over
   it. From 100 wide and under 36 high one line: the figure and its time, the name between them from the width where all three stand.
 - **[S-21902]** **One column** (from 100 wide, 36 high): the figure (Body, from the height where every part up to Join stands under it a Title), the time behind it or
   under it, the name, from 180 wide on also the day's track.
-- **[S-21903]** The name has one line, then two; what follows it stands under its last. A narrow column says who with and what comes after in lines of their own.
+- **[S-21903]** The name has one line, then two, as wide as the card leaves it; what follows it stands under its last. A narrow column says who with and what comes after in lines of their own.
 - **[S-21904]** **The wide card** (from 260 wide, where the figure, the time and Join stand on one line; at 300 at the latest, there with a shorter figure where a
   language needs one) from 70 high: Join at the right in the middle of the first two lines; the place in a line, then as the first of the rows of facts (`FactRow`, 30 high: Where, With, After),
   then the day's track with its hours ([S-21866]).
@@ -93,7 +93,7 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   today's next one, "next in 18m", or what is left of the one under way, "Now, 25m left"; nothing where today holds nothing more. A narrow title bar keeps a List's count, a Table's length ("18m"). Test
   `MeetingsTests.S21923_`.
 - **[S-19012]** **Meetings:** `MeetingDetail` Place and Organizer (shown on a new card; Details card) on
-  the Meeting and the Meetings list alike. (SPEC PARTS, [S-19010], [S-19011].)
+  the Meeting (on no item base, so its parts, stored as `hiddenDetails` all the same) and the Meetings list alike. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-16964]** **The old meeting widgets replaced in place** (owner: "Replace them"): a placed Next meeting becomes a Meeting
   showing the next meeting (`MergeFrom` `{ "pick": "Next" }`, its hidden details, accounts and calendars kept);
   a placed After this becomes a Meetings list coming up with the next one left out, a List in the Compact density (`{ "afterNext": true,
@@ -109,8 +109,8 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
 - **[S-20000]** **The kinds of list** (owner, 2026-12-22, WR-117, WR-122: "now go ahead and apply this to all the other list
   widgets as well."): `MeetingsConfig` is an `IItemListLayout` (root [S-19925]); **List type** (root [S-19926]) offers
   **List** (a new one) and **Table**. Tests `MeetingsTests.S20000_`.
-- **[S-21920]** **No Grid**: a meeting is a time and a name, which no icon cell holds (it stood there without its time); a stored Grid or Column
-  list loads as a List, loudly, everything else of it kept ([S-6004]). Test `MeetingsTests.S20000_S21920_`.
+- **[S-21920]** **No Grid**: a meeting is a time and a name, which no icon cell holds (it stood there without its time); a stored Grid
+  draws as a List and stays stored (root [S-21607]), a Column list is repaired to one, loudly ([S-6004]). Test `MeetingsTests.S20000_S21920_`.
 - **[S-20001]** **A List's density** (WR-114): Regular on a new list (60 a meeting), Dense 40, Compact
   30 on one line; an unknown one is repaired to Regular. Tests `MeetingsTests.S20001_`.
 - **[S-20002]** **Its page**: the Layout tab holds, under List type, a List's **Density** and **Each item shows**, a Table's **Columns** and **Column titles** (`ListLayoutLines.Add`, root [S-19927]), then the

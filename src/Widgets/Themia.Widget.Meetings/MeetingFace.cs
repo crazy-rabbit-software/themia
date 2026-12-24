@@ -105,6 +105,7 @@ internal sealed partial class MeetingFace : PlacedPanel
         var plan = MeetingCard.For(width, height, said, _ruler.Wide, _bare);
         Stand(Item, plan.Item);
         Write(_when, plan.When);
+        _when.Foreground = Family.Brush(plan.Left ? ColourRole.Accent : ColourRole.TextPrimary);
         Write(_span, plan.Span);
         Write(_name, plan.Name);
         Write(_place, plan.Place);

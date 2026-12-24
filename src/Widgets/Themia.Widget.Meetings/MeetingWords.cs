@@ -39,9 +39,9 @@ public static class MeetingWords
         ArgumentNullException.ThrowIfNull(scope);
         var (locale, now, zone) = (scope.Locale, scope.Now, scope.Zone);
         var running = NextMeetingRules.Phase(meeting, now) == MeetingPhase.Running;
-        var places = Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Place) ? EventRows.PlacesOf(meeting.Location) : [];
+        var places = config.Says(MeetingDetail.Place) ? EventRows.PlacesOf(meeting.Location) : [];
         ArgumentNullException.ThrowIfNull(then);
-        var who = Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Organizer) && meeting.Organizer?.Trim() is { Length: > 0 } organizer
+        var who = config.Says(MeetingDetail.Organizer) && meeting.Organizer?.Trim() is { Length: > 0 } organizer
             ? new FactRow(MeetingsStr.Meeting_With.Text(locale), FactValue.Plain(organizer))
             : null;
         var (after, free) = After(meeting, events, scope);

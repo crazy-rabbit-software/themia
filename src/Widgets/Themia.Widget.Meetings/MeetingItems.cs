@@ -125,8 +125,8 @@ public static class MeetingItems
     /// <summary>[S-19012] A row without the details the user left out.</summary>
     private static EventRow Told(EventRow row, MeetingsBaseConfig config) => row with
     {
-        Places = Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Place) ? row.Places : [],
-        Organizer = Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Organizer) ? row.Organizer : string.Empty,
+        Places = config.Says(MeetingDetail.Place) ? row.Places : [],
+        Organizer = config.Says(MeetingDetail.Organizer) ? row.Organizer : string.Empty,
     };
 
     /// <summary>

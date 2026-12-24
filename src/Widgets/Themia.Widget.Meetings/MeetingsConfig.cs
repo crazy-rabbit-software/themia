@@ -50,7 +50,7 @@ public enum MeetingOrder
 /// [S-567]; never birthdays: all-day, never a meeting) and the meeting's own details: its
 /// place and its organiser ([S-11407], [S-19012]). Every property is stored; copy each in <see cref="CopyMeetingTo"/>.
 /// </summary>
-public abstract class MeetingsBaseConfig : CalendarConfig, Themia.Sdk.Parts.IHasDetails<MeetingDetail>
+public abstract class MeetingsBaseConfig : CalendarConfig
 {
     protected MeetingsBaseConfig()
     {
@@ -77,11 +77,13 @@ public abstract class MeetingsBaseConfig : CalendarConfig, Themia.Sdk.Parts.IHas
             ShowBirthdays = false;
         }
 
-        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<MeetingDetail, MeetingDetails>(this, Kind.Value));
         RepairMeeting(repairs);
     }
 
-    /// <summary>The kind's own keys repaired.</summary>
+    /// <summary>Whether <paramref name="detail"/> is said.</summary>
+    public bool Says(MeetingDetail detail) => !HiddenDetails.Contains(detail);
+
+    /// <summary>The kind's own keys repaired, <see cref="HiddenDetails"/> with them.</summary>
     protected abstract void RepairMeeting(List<string> repairs);
 
     /// <summary>A copy of the shared keys onto <paramref name="copy"/>.</summary>
@@ -129,8 +131,15 @@ public sealed class MeetingDetails : Themia.Sdk.Parts.IPartTable<MeetingDetail>
 /// "there should also be a single meeting that you can place (you can choose it to show your next meeting for example)").
 /// A placed Next meeting becomes it, showing the next meeting ([S-16964]).
 /// </summary>
-public sealed class MeetingConfig : MeetingsBaseConfig
+public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Parts.IHasParts<MeetingDetail>
 {
+    /// <summary>[S-19011] No item base, so the details are its parts, under the key a stored card has them in.</summary>
+    List<MeetingDetail> Themia.Sdk.Parts.IHasParts<MeetingDetail>.HiddenParts
+    {
+        get => HiddenDetails;
+        set => HiddenDetails = value;
+    }
+
     /// <summary>[S-16960] The next meeting, or the one picked.</summary>
     public MeetingPick Pick { get; set; } = MeetingPick.Next;
 
@@ -139,6 +148,7 @@ public sealed class MeetingConfig : MeetingsBaseConfig
 
     protected override void RepairMeeting(List<string> repairs)
     {
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<MeetingDetail, MeetingDetails>(this, Kind.Value));
         if (Pick == MeetingPick.Chosen && string.IsNullOrWhiteSpace(Chosen))
         {
             repairs.Add("meeting: a picked meeting without its id; the next meeting");
@@ -163,7 +173,7 @@ public sealed class MeetingConfig : MeetingsBaseConfig
 /// layout (<see cref="IItemListLayout"/>, [S-20000]): the kind of list, a List's density, a Grid's item style and item size and the parts. It lists
 /// every meeting of its time; its card decides how many are seen (root [S-19929]), a new one three. A placed After this becomes it, coming up, the next one left out ([S-16964]).
 /// </summary>
-public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLayout, IHeaded
+public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLayout, IHeaded, Themia.Sdk.Parts.IHasDetails<MeetingDetail>
 {
     /// <summary>[S-18649] Its items carry no reading (WR-51): their end is the Join button.</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
@@ -199,7 +209,7 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
     /// <summary>[S-16962] The next meeting left out (it stands in a Meeting over the list): After this's own rule ([S-11408]).</summary>
     public bool AfterNext { get; set; }
 
-    /// <summary>[S-20000] The kind of list: List (a new one) or Table; a stored Grid is a List ([S-21920]). How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
+    /// <summary>[S-20000] The kind of list: List (a new one) or Table; a stored Grid draws as a List ([S-21920]). How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
 
     /// <summary>[S-20001] A List's density: Regular on a new one, the rows a List has always drawn; Compact is what the Column list was.</summary>
@@ -240,6 +250,7 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
 
     protected override void RepairMeeting(List<string> repairs)
     {
+        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<MeetingDetail, MeetingDetails>(this, Kind.Value));
         repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, Kind.Value));
         PartOrder = ItemOrder.Repaired(PartOrder, Kind.Value, repairs);
         repairs.AddRange(ListLayouts.Repair(this, "meetings", ItemDensity.Regular));
