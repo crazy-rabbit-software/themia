@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 
 namespace Themia.Widget.MemoryFacts;
@@ -86,10 +87,10 @@ internal static class MemoryCards
     private static IReadOnlyList<string> Tags(Locale locale, string key) => key switch
     {
         "available" => [MemoryFactsStr.MemoryFacts_Tag_Available.Text(locale)],
-        "committed" => [MemoryFactsStr.MemoryFacts_Tag_Committed.Text(locale)],
+        "committed" => [Strings.Get(locale, Str.Details_Memory_Committed), MemoryFactsStr.MemoryFacts_Tag_Committed.Text(locale)],
         "cached" => [MemoryFactsStr.MemoryFacts_Tag_Cached.Text(locale)],
         "pagedPool" => [MemoryFactsStr.MemoryFacts_Tag_PagedPool.Text(locale)],
-        "nonPagedPool" => [MemoryFactsStr.MemoryFacts_Tag_NonPagedPool.Text(locale), MemoryFactsStr.MemoryFacts_Tag_NonPagedPoolShort.Text(locale)],
+        "nonPagedPool" => [MemoryFactsStr.MemoryFacts_Tag_NonPagedPool.Text(locale)],
         _ => [MemoryFactsStr.MemoryFacts_Tag_PageFile.Text(locale)],
     };
 
@@ -97,19 +98,24 @@ internal static class MemoryCards
 
     /// <summary>A share of a whole: its figure, its limit and its rail.</summary>
     private static FactCard Part(Locale locale, MetricKind kind, double part, double whole, string said)
-        => Card(locale, kind, FactBytes.Figures(locale, part, whole)) with
+    {
+        var figures = FactBytes.Figures(locale, part, whole);
+        return Card(locale, kind, figures) with
         {
+            // Without its unit it is in the whole's, as its neighbours are: "0.31" beside "15".
+            Dot = FactFigure.Of(figures[0].Parts[0].Number) with { StandIn = true },
             Limit = FactBytes.Limit(locale, whole),
             SmallPicture = new FactRail(part / whole),
             Picture = new FactRail(part / whole, said),
         };
+    }
 
     private static FactCard Available(Locale locale, MetricKind kind, PerformanceFigures f)
     {
         var (free, total) = (Free(f), f.PhysicalTotal);
-        return Part(locale, kind, free, total, Share(locale, free, total)) with
+        return Part(locale, kind, free, total, MemoryFactsStr.MemoryFacts_Free.Format(locale, ("amount", Share(locale, free, total)))) with
         {
-            Level = FactLevels.Memory(locale, (double)(total - free) / total),
+            Level = FactLevels.Memory(locale, (double)(total - free) / total) is { Colour: ColourRole.Critical } worst ? worst with { Short = MemoryFactsStr.MemoryFacts_Low.Text(locale) } : FactLevels.Memory(locale, (double)(total - free) / total),
             Context = [MemoryFactsStr.MemoryFacts_InUse.Format(locale, ("amount", FactBytes.Amount(locale, total - free, total)))],
             Rows = Rows(CachedRow(locale, f), CommittedRow(locale, f)),
         };
@@ -140,7 +146,7 @@ internal static class MemoryCards
     private static FactCard Cached(Locale locale, MetricKind kind, PerformanceFigures f)
     {
         var (cached, total) = (Math.Min(f.SystemCache, f.PhysicalTotal), f.PhysicalTotal);
-        return Part(locale, kind, cached, total, Share(locale, cached, total)) with
+        return Part(locale, kind, cached, total, MemoryFactsStr.MemoryFacts_OfMemory.Format(locale, ("percent", Share(locale, cached, total)))) with
         {
             Context = [new FactWords(MemoryFactsStr.MemoryFacts_Freed.Text(locale), MemoryFactsStr.MemoryFacts_FreedShort.Text(locale), MemoryFactsStr.MemoryFacts_Reusable.Text(locale))],
             Rows = Rows(AvailableRow(locale, f), InUseRow(locale, f)),
@@ -161,7 +167,7 @@ internal static class MemoryCards
             {
                 Kind = FigureKind.Text,
                 Glyph = kind.Glyph,
-                Context = [NoPageFile(locale)],
+                Context = [MemoryFactsStr.MemoryFacts_NoPageFile.Text(locale)],
                 Rows = rows,
             };
         }
@@ -171,6 +177,7 @@ internal static class MemoryCards
         return Part(locale, kind, used, file.Total, Used(locale, (double)used / file.Total)) with
         {
             Context = [free, new FactWords(MemoryFactsStr.MemoryFacts_OnDisk.Text(locale), MemoryFactsStr.MemoryFacts_OnDiskShort.Text(locale))],
+            Line = [new FactWords(MemoryFactsStr.MemoryFacts_OnDisk.Text(locale), MemoryFactsStr.MemoryFacts_OnDiskShort.Text(locale)), free],
             Rows = rows,
         };
     }
@@ -193,7 +200,7 @@ internal static class MemoryCards
 
     private static ulong Free(PerformanceFigures f) => Math.Min(f.PhysicalAvailable, f.PhysicalTotal);
 
-    /// <summary>"48%": of what, the figure over it says.</summary>
+    /// <summary>"48%".</summary>
     private static string Share(Locale locale, double part, double total) => Formatting.Percent(locale, part / total);
 
     private static FactLine InUseRow(Locale locale, PerformanceFigures f)

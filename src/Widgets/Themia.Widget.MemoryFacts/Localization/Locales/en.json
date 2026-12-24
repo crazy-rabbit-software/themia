@@ -32,14 +32,15 @@
     "memoryFacts.tag.cached",
     "memoryFacts.tag.pagedPool",
     "memoryFacts.tag.nonPagedPool",
-    "memoryFacts.tag.nonPagedPoolShort",
     "memoryFacts.tag.pageFile",
     "memoryFacts.usingMost",
     "memoryFacts.reusable",
     "memoryFacts.noPageFileShort",
     "memoryFacts.promised",
     "memoryFacts.promisedShort",
-    "memoryFacts.staysInMemoryShort"
+    "memoryFacts.staysInMemoryShort",
+    "memoryFacts.low",
+    "memoryFacts.ofMemory"
   ],
   "memoryFacts.memoryAvailable.label": "Memory available",
   "memoryFacts.memoryAvailable.desc": "How much memory is free to use",
@@ -73,12 +74,13 @@
   "memoryFacts.tag.cached": "Cache",
   "memoryFacts.tag.pagedPool": "Paged",
   "memoryFacts.tag.nonPagedPool": "Non-paged",
-  "memoryFacts.tag.nonPagedPoolShort": "NP",
   "memoryFacts.tag.pageFile": "Page",
   "memoryFacts.usingMost": "Using the most memory",
   "memoryFacts.reusable": "reusable",
   "memoryFacts.noPageFileShort": "no page file",
   "memoryFacts.promised": "promised to programs",
   "memoryFacts.promisedShort": "for programs",
-  "memoryFacts.staysInMemoryShort": "in memory"
+  "memoryFacts.staysInMemoryShort": "in memory",
+  "memoryFacts.low": "Low",
+  "memoryFacts.ofMemory": "{percent} of memory"
 }
