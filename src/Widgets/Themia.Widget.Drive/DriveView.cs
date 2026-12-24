@@ -1,92 +1,78 @@
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
-using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Items;
 using Themia.Sdk;
-using Themia.Sdk.Devices;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Bases;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Drive;
-using Themia.Sdk.WinUI.Items;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-4670]..[S-4672] One drive's share on the family's blocks: a Header widget over it names it ([S-12481]); the drive is on the reading's hover;
-/// the used share is a Readout at 28 with "419 GB free of 931 GB" under it and the Chart block's bar 8
-/// under that (<see cref="DriveFace"/>). A drive without figures (a mapped share Windows cannot reach,
-/// one still answering, an empty reader, a drive that is gone) is one Status row at the top. The drives
-/// come from the host's one walk (<see cref="IDrives"/>), never read here. Its facts are the Drive facts
-/// atom's.
+/// [S-21454] One drive on the meters' card (<see cref="MeterFrame"/>): what is free, its track, and what is free on the PC's other drives,
+/// mapped by <see cref="DriveFacts"/>. The drives come from the host's one walk (<see cref="IDrives"/>), never read here.
 /// </summary>
-internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions
+internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => _drive is { State: not DriveState.Missing } drive ? DriveModule.Opens(drive.Root, null)
         : Kind.Group is null ? DriveModule.Opens(_config.Drive, Path.GetPathRoot(Environment.SystemDirectory)) : null;
 
-    /// <summary>[S-16637] Its face: the device family's one face of one device.</summary>
-    private readonly ItemFace _face;
-
-    private IWidgetSurface? _surface;
-    private IDisposable? _watch;
-    private DriveConfig _config;
-    private DriveEntry? _drive;
-
-    /// <summary>[S-17420] What the config shows: its kind of drive, words and glyph.</summary>
-    private OneDriveKind Kind => OneDriveKinds.Of(_config.Shows);
+    private readonly MeterFrame _frame;
 
     /// <summary>[S-6913] What the view asks of the host: the launcher, the drives.</summary>
     private readonly IWidgetHost _widgetHost;
 
+    private IWidgetSurface? _surface;
+    private IDisposable? _watch;
+    private DriveConfig _config = new();
+    private DriveEntry? _drive;
+    private DriveAnswer _answer;
+
+    /// <summary>[S-11850] A sample's or a render's own drives, in place of the walk: the first is the one shown, none: not read yet.</summary>
+    private IReadOnlyList<DriveEntry>? _held;
+
+    /// <summary>[S-17420] What the config shows: its kind of drive, words and glyph.</summary>
+    private OneDriveKind Kind => OneDriveKinds.Of(_config.Shows);
+
     public DriveView(IWidgetHost host)
     {
         _widgetHost = host;
-        _config = new DriveConfig();
-        _face = new ItemFace(host);
-        Children.Add(_face);
-
-        // [S-15745] A click opens the drive's root: the card lights as that one item under the pointer and pressed.
-        _opensLight = new OpensLight(this, () => _surface?.EditMode != true && Opens is not null);
+        _answer = DriveAnswer.Reading(Strings.Current, Kind, _config.Drive);
+        _frame = new MeterFrame(host, () => [_answer.Title, _answer.ShortTitle], this);
+        Children.Add(_frame);
     }
 
-    /// <summary>[S-15745] The whole card's hover and pressed light.</summary>
-    private readonly OpensLight _opensLight;
+    /// <summary>[S-20056] The body keeps the card's box and stands its words in from it itself.</summary>
+    public ContentInset Inset => ContentInset.None;
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
-        _config = config as DriveConfig ?? new DriveConfig();
-
+        _frame.Attach(_surface);
         _watch?.Dispose();
         _watch = _widgetHost.Drives.Watch(ticker, Show);
         JoinLinks();
-        _opensLight.Attach();
-
-        Show();
+        ApplyConfig(config);
     }
 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as DriveConfig ?? new DriveConfig();
+        _frame.Use(_config.Head);
         Show();
     }
 
-    /// <summary>The box only: what the card shows does not change with it ([S-2438]).</summary>
-    public void ApplySize(WidgetArea area)
-    {
-        _face.Size(area);
-        Lay();
-    }
+    public void ApplySize(WidgetArea area) => _frame.Size(area);
 
     private void OnLanguage(Locale locale) => Show();
 
@@ -94,51 +80,42 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
     private void Show()
     {
         var service = _widgetHost.Drives;
-        if (_previewDrive is null && !service.HasValue)
+        var locale = Strings.Current;
+        if (_held is { Count: 0 } || (_held is null && !service.HasValue))
         {
+            Say(DriveAnswer.Reading(locale, Kind, _config.Drive));
             return;
         }
 
-        _drive = _previewDrive ?? DriveKindRules.Pick(Kind.Group, service.Drives, _config.Drive, SystemDrive.Root);
+        var drives = _held ?? service.Drives;
+        _drive = _held is { } held ? held[0] : DriveKindRules.Pick(Kind.Group, drives, _config.Drive, SystemDrive.Root);
         LinkDrive();
-        Lay();
+        Say(DriveAnswer.Of(locale, Kind, _drive, drives));
     }
 
-    /// <summary>
-    /// [S-4671] [S-4672] [S-16645] The drive as the device family's item ([S-16630], <see cref="DeviceItems.Drive"/>) on its
-    /// one face (<see cref="ItemFace"/>); a drive without figures keeps its icon, name and why, no percentage and no bar (WR-50);
-    /// none of the kind there is the face with its kind's why ("Nothing plugged in").
-    /// </summary>
-    private void Lay()
+    private void Say(DriveAnswer answer)
     {
-        var locale = Strings.Current;
-        var item = _drive is { } drive ? DeviceItems.Drive(locale, drive) : DriveKindRules.Nothing(Kind, locale);
-        ToolTipService.SetToolTip(this, item.Tooltip);
-
-        // [S-12813] [S-16670] Not connected, no media: its icon and name, the reason under it, no percentage and no bar.
-        _face.Show(item, new ItemDraw(_config.HiddenParts, DeviceItems.Shape(_config.HiddenParts), Stock: _previewDrive is not null));
+        _answer = answer;
+        _frame.Relabel();
+        _frame.Show(DriveFacts.Of(Strings.Current, answer));
     }
 
+    /// <summary>[S-20164] The title bar's own commands, then the drive's: Open, Eject where it can be taken out, Refresh.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
     {
         get
         {
-            if (_drive is not { } drive || drive.State == DriveState.Missing)
+            var actions = new List<WidgetAction>(_frame.Actions);
+            if (_drive is { State: not DriveState.Missing } drive)
             {
-                return [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), _widgetHost.Drives.Refresh)];
+                actions.Add(new(Glyphs.Folder, Str.WidgetsB_Disk_OpenInExplorer.Format(("drive", drive.Letter)), () => _widgetHost.Launcher.Open(drive.Root)));
+                if (DriveRules.IsRemovable(drive))
+                {
+                    actions.Add(new(Glyphs.Usb, Str.Drives_Eject.Text(), () => _widgetHost.Launcher.Eject(drive.Root)));
+                }
             }
 
-            var actions = new List<WidgetAction>
-            {
-                new(Glyphs.Folder, Str.WidgetsB_Disk_OpenInExplorer.Format(("drive", drive.Letter)), () => _widgetHost.Launcher.Open(drive.Root)),
-            };
-
-            if (DriveRules.IsRemovable(drive))
-            {
-                actions.Add(new WidgetAction(Glyphs.Usb, Str.Drives_Eject.Text(), () => _widgetHost.Launcher.Eject(drive.Root)));
-            }
-
-            actions.Add(new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), _widgetHost.Drives.Refresh));
+            actions.Add(new(Glyphs.Refresh, Str.Common_Refresh.Text(), _widgetHost.Drives.Refresh));
             return actions;
         }
     }
@@ -149,9 +126,6 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
         _watch?.Dispose();
         _watch = null;
         LeaveLinks();
-        _opensLight.Detach();
+        _frame.Detach();
     }
-
-    /// <summary>[S-11850] A sample's or a render's own drive, in place of the walk.</summary>
-    private DriveEntry? _previewDrive;
 }

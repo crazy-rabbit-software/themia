@@ -89,7 +89,6 @@ public sealed class DriveShowsTests
         Assert.Equal(("u", Kind, DriveShows.UsbStick, "E:\\"), (widgets[0].Id, widgets[0].Kind, stick.Shows, stick.Drive));
         var share = Assert.IsType<DriveConfig>(widgets[1].Config);
         Assert.Equal(("n", Kind, DriveShows.NetworkDrive), (widgets[1].Id, widgets[1].Kind, share.Shows));
-        Assert.Equal([Themia.Sdk.Items.ItemPart.Subtitle], share.HiddenParts);
         Assert.Contains(result.Repairs, r => r.Contains("usbStick 'u'", StringComparison.Ordinal));
         Assert.Contains(result.Repairs, r => r.Contains("networkDrive 'n'", StringComparison.Ordinal));
     }

@@ -1,48 +1,196 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.Core.Tests;
 using Themia.Core.Widgets;
-using Themia.Sdk.Items;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Widget.Drive.Tests;
 
-/// <summary>[S-4671] [S-4672] The drive card on the family's blocks: its Status row, its one face.</summary>
+/// <summary>[S-21454] One drive on the meters' card: its facts, and its card at every size.</summary>
 public sealed class DriveTests
 {
     private const ulong Gb = 1024UL * 1024 * 1024;
 
+    private static readonly DriveEntry System = new("C:\\", VolumeKind.Fixed, DriveState.Ready, "System", "NTFS", 931 * Gb, 419 * Gb);
+
+    private static readonly DriveEntry[] Pc =
+    [
+        System,
+        new("D:\\", VolumeKind.Fixed, DriveState.Ready, "Data", "NTFS", 1863 * Gb, 1024 * Gb),
+        new("G:\\", VolumeKind.Fixed, DriveState.Ready, "Games", "NTFS", 1863 * Gb, 92 * Gb),
+    ];
+
+    private static MeterFacts Facts(DriveEntry? drive, IReadOnlyList<DriveEntry> drives) => DriveFacts.Of(Locale.En, DriveAnswer.Of(Locale.En, OneDriveKinds.Drive, drive, drives));
+
+    private static string Said(IEnumerable<MeterWord>? words) => string.Concat((words ?? []).Select(w => w.Value + w.Unit));
 
     [Fact]
-    public void S4671_a_drive_without_figures_is_one_status_row()
+    public void S21454_what_is_free_leads_and_its_track_is_its_picture()
     {
-
-        var ready = new DriveEntry("C:\\", VolumeKind.Fixed, DriveState.Ready, "System", "NTFS", 931 * Gb, 419 * Gb);
-        Assert.Null(DriveFace.Status(Locale.En, ready));
-
-        var gone = DriveFace.Status(Locale.En, new DriveEntry("Z:\\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media"));
-        Assert.Equal(new DriveStatus(StatusKind.Problem, "Disconnected network drive"), gone);
-        Assert.Equal(new DriveStatus(StatusKind.Empty, "Connecting…"), DriveFace.Status(Locale.En, new DriveEntry("Y:\\", VolumeKind.Network, DriveState.Pending)));
-        Assert.Equal(new DriveStatus(StatusKind.Empty, "Not connected"), DriveFace.Status(Locale.En, new DriveEntry("Q:\\", VolumeKind.Unknown, DriveState.Missing)));
-        Assert.Equal(new DriveStatus(StatusKind.Empty, "No media"), DriveFace.Status(Locale.En, new DriveEntry("F:\\", VolumeKind.Optical, DriveState.NoMedia)));
+        var facts = Facts(System, Pc);
+        Assert.Equal(("System (C:)", "C:"), (facts.Title, facts.ShortTitles[0]));
+        Assert.Equal(("419 GB free", "419 GB", "55%"), (Said(facts.Lead), Said(facts.ShortLead), Said([facts.Figure])));
+        Assert.Equal(("of 931 GB", "512 GB used"), (facts.Contexts[0].Text, facts.Asides[0].Text));
+        Assert.True(facts.TrackInCard);
+        Assert.Null(facts.Plot);
+        Assert.Equal(["Games (G:) 92 GB", "Data (D:) 1.0 TB"], facts.Programs.Select(r => $"{r.Fact.Name} {r.Fact.Values[0].Text}"));
+        Assert.Equal([ColourRole.Critical, ColourRole.Accent], facts.Programs.Select(r => r.Fact.BarRole));
+        Assert.Equal((ColourRole.Critical, false), (facts.Programs[0].Fact.Values[0].Pieces[0].Role, facts.Programs[0].Fact.Values[0].Pieces[0].Quiet));
+        Assert.NotEqual(ColourRole.Critical, facts.Programs[1].Fact.Values[0].Pieces[0].Role);
+        Assert.Equal(ColourRole.TextPrimary, facts.Role);
+        Assert.Equal(ColourRole.Critical, Facts(Pc[2], Pc).Role);
+        Assert.Empty(Facts(System, [System]).Programs);
     }
 
     [Fact]
-    public void S4672_the_drive_is_one_device_item_tall()
+    public void S21454_a_drive_without_figures_says_why_alone()
     {
-        // [S-16637] [S-17730] The device item itself: one item tall (60, its bar lying under its value), 220..520 wide at least.
-        var bar = DriveFace.Sizing();
-        Assert.Equal(60, bar.Natural.Height);
+        var gone = Facts(new DriveEntry("Z:\\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media"), Pc);
+        Assert.True(gone.Bare);
+        Assert.Equal(("--", "Disconnected network drive"), (gone.Figure.Value, gone.Contexts[0].Text));
+        Assert.Null(gone.Share);
+        Assert.Empty(gone.Programs);
     }
 
     [Fact]
-    public void S15750_the_space_line_is_held_to_its_widest_forms()
+    public void S21454_before_the_first_walk_the_card_names_its_drive_and_says_it_is_read()
     {
-        var templates = DriveFace.SpaceTemplates(Locale.En);
-        Assert.Contains("888 GB free of 888 GB", templates);
-        Assert.Equal(6, templates.Count);
-        Assert.All(templates, t => Assert.DoesNotContain(t, c => char.IsDigit(c) && c != '8'));
+        static (string, string, string) Said(string root)
+        {
+            var facts = DriveFacts.Of(Locale.En, DriveAnswer.Reading(Locale.En, OneDriveKinds.Drive, root));
+            return (facts.Title, facts.Figure.Value, facts.Contexts[0].Text);
+        }
+
+        Assert.Equal(("E:", "--", Strings.Get(Locale.En, Str.Common_Loading)), Said("E:\\"));
+        Assert.Equal("Drive", Said(string.Empty).Item1);
+    }
+
+    [Fact]
+    public void S21454_its_form_never_follows_what_is_free()
+    {
+        static MeterFacts At(ulong free) => Facts(System with { Free = free }, [System, .. Pc[1..]]);
+        MeterWalk.KeepsItsForm(static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize, At(419 * Gb), At(6 * Gb), At(Gb / 2), At(930 * Gb));
+    }
+
+    [Fact]
+    public void S21454_its_card_holds_together_at_every_size()
+    {
+        foreach (var facts in new[] { Facts(System, Pc), Facts(System, [System]), Facts(null, Pc) })
+        {
+            // The title bar stands from 100 x 90 on; hidden, or in a smaller box, there is none.
+            foreach (var bar in new[] { 0.0, 32 })
+            {
+                for (var width = bar > 0 ? 100 : 20; width <= 800; width += 6)
+                {
+                    var rows = 0;
+                    for (var height = bar > 0 ? 90 : 20; height <= 800; height += 6)
+                    {
+                        var face = MeterLayout.Fit(facts, new MeterRoom(width, height, bar), static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize);
+                        MeterWalk.Holds(face, width, height - bar);
+                        Assert.True(face.Programs >= rows, $"{width} x {height}: {face.Programs} drives after {rows}");
+                        rows = face.Programs;
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21454_a_larger_card_never_says_less()
+        => MeterWalk.NeverSaysLess(
+            Facts(System, Pc), static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize,
+            ("name", ["C:"]), ("share", ["55", "45"]), ("free", ["419 GB"]), ("whole", ["931"]), ("used", ["512"]), ("first", ["(G:)", "G:"]), ("second", ["(D:)", "D:"]), ("track", ["(picture)"]));
+
+    /// <summary>[S-20959] A share's whole path pushes out neither the amount nor the reason.</summary>
+    [Fact]
+    public void S21454_a_long_name_never_makes_a_larger_card_say_less()
+    {
+        const string Share = @"\\archive-server\photographs and recordings";
+        MeterWalk.NeverSaysLess(
+            Facts(new DriveEntry("P:\\", VolumeKind.Network, DriveState.Ready, string.Empty, "NTFS", 3726 * Gb, 1201 * Gb, Share), Pc), static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize,
+            ("name", ["P:", "photographs"]), ("share", ["68", "32"]), ("free", ["1.2 TB"]), ("track", ["(picture)"]));
+        MeterWalk.NeverSaysLess(
+            Facts(new DriveEntry("P:\\", VolumeKind.Network, DriveState.Disconnected, Share: Share), Pc), static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize,
+            ("name", ["P:", "photographs"]), ("nothing", ["--", "isconnected"]), ("why", ["isconnected"]));
+    }
+
+    [Fact]
+    public void S21454_under_its_free_space_a_share_always_says_whose_it_is()
+        => Assert.Equal(["free, 55% used", "45% free", "free"], Facts(System, Pc).ShortLeadContexts.Select(c => c.Text));
+
+    [Fact]
+    public void S21454_a_new_card_is_the_meters() => Assert.Equal(new SizeDip(300, 130), ModuleCatalog.Of(new WidgetId("drive")).Sizing(new DriveConfig()).Natural);
+}
+
+/// <summary>What must hold of every card the meters' layout lays.</summary>
+file static class MeterWalk
+{
+    public static void Holds(MeterFace face, double width, double height)
+    {
+        Assert.NotEmpty(face.Parts);
+        for (var i = 0; i < face.Parts.Count; i++)
+        {
+            var (part, box) = (face.Parts[i], face.Parts[i].Box);
+            var where = $"{part.GetType().Name} {box} in {width} x {height}";
+            Assert.True(box is { X: >= 0, Y: >= 0 } && box.X + box.Width <= width + 0.5 && box.Y + box.Height <= height + 0.5, $"past the card: {where}");
+            Assert.True(new[] { box.X, box.Y, box.Width, box.Height }.All(v => v == Math.Floor(v)), $"no whole DIPs: {where}");
+            foreach (var other in face.Parts.Skip(i + 1).Select(p => p.Box))
+            {
+                Assert.False(
+                    box.X < other.X + other.Width && other.X < box.X + box.Width && box.Y < other.Y + other.Height && other.Y < box.Y + box.Height,
+                    $"on another part {other}: {where}");
+            }
+        }
+    }
+
+    /// <summary>[S-20956] The same parts on the same steps at the same heights, whatever the live values are.</summary>
+    public static void KeepsItsForm(MeterRuler ruler, params MeterFacts[] states)
+    {
+        static string Form(MeterFace face) => string.Join(" | ", face.Parts.Select(p => $"{p.GetType().Name} {p.Box.Y} {p.Box.Height} {(p is MeterText t ? $"{t.Runs[0].Step} {t.AtEnd}" : p is MeterLines l ? string.Join(", ", l.Rows.Select(r => r.Fact.Name)) : string.Empty)}"));
+        for (var width = 20; width <= 800; width += 10)
+        {
+            for (var height = 20; height <= 800; height += height < 160 ? 10 : 40)
+            {
+                double bar = width >= 100 && height >= 90 ? 32 : 0;
+                string[] forms = [.. states.Select(s => Form(MeterLayout.Fit(s, new MeterRoom(width, height, bar), ruler)))];
+                Assert.All(forms, f => Assert.True(f == forms[0], $"{width}x{height}: {forms[0]} became {f}"));
+            }
+        }
+    }
+
+    /// <summary>What each said thing is known by, over every box from 20 to 800, the title bar standing from 100 x 90: a box that contains another never says less.</summary>
+    public static void NeverSaysLess(MeterFacts facts, MeterRuler ruler, params (string Thing, string[] Any)[] things)
+    {
+        const int Step = 10;
+        var said = new Dictionary<(int, int), bool[]>();
+        var lost = new List<string>();
+        for (var width = 20; width <= 800; width += Step)
+        {
+            for (var height = 20; height <= 800; height += Step)
+            {
+                double bar = width >= 100 && height >= 90 ? 32 : 0;
+                var face = MeterLayout.Fit(facts, new MeterRoom(width, height, bar), ruler);
+                string[] texts =
+                [
+                    bar > 0 ? facts.Title : string.Empty,
+                    .. face.Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text))),
+                    .. face.Parts.OfType<MeterLines>().SelectMany(l => l.Rows).Select(r => r.Fact.Name),
+                    face.Parts.Any(p => p is MeterTrack or MeterGraph) ? "(picture)" : string.Empty,
+                ];
+                bool[] now = [.. things.Select(t => t.Any.Any(a => texts.Any(x => x.Contains(a, StringComparison.Ordinal))))];
+                said[(width, height)] = now;
+                foreach (var smaller in new[] { (width - Step, height), (width, height - Step) })
+                {
+                    if (said.TryGetValue(smaller, out var before))
+                    {
+                        lost.AddRange(things.Where((_, i) => before[i] && !now[i]).Select(t => $"{t.Thing}: {smaller.Item1}x{smaller.Item2} says it, {width}x{height} does not"));
+                    }
+                }
+            }
+        }
+
+        Assert.True(lost.Count == 0, $"{lost.Count} lost: {string.Join("; ", lost.Take(12))}");
     }
 }
