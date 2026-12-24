@@ -383,6 +383,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>What the overview was last drawn for: the same again draws nothing.</summary>
     private string _drawn = string.Empty;
 
+    /// <summary>How many wordings of the same words the overview holds, one of them shown; 0: it is icons or a number.</summary>
+    private int _wordings;
+
     /// <summary>The overview is icons (fitted one by one), not a number.</summary>
     private bool _icons;
 
@@ -454,25 +457,33 @@ public sealed partial class HeadView : Grid, IStatusRoom
         DrawOverview();
     }
 
-    /// <summary>[S-20960] The overview in words of their own steps and colours ("Down 3.4 MB/s"), no glyph: the title before it names it.</summary>
-    public void Overview(IReadOnlyList<MeterRun> words)
+    /// <summary>
+    /// [S-20960] The overview in words of their own steps and colours ("Down 3.4 MB/s"), no glyph: the title before it names it.
+    /// <paramref name="words"/>: its wordings, longest first; the first that is whole beside the title stands.
+    /// </summary>
+    public void Overview(IReadOnlyList<IReadOnlyList<MeterRun>> words)
     {
         ArgumentNullException.ThrowIfNull(words);
         Told = null;
         (_iconOf, _marked) = (null, string.Empty);
         _draw = () =>
         {
-            if (Fresh("words\n" + string.Join('\n', words), icons: false) && words.Count > 0)
+            if (Fresh("words\n" + string.Join('\n', words.Select(w => string.Join('|', w))), icons: false))
             {
-                var text = Family.Text(FamilyType.Caption);
-                Family.Figures(text);
-                text.VerticalAlignment = VerticalAlignment.Center;
-                foreach (var word in words)
+                foreach (var wording in words)
                 {
-                    text.Inlines.Add(Family.Run(MeterSteps.Of(word.Step), word.Role, word.Text));
+                    var text = Family.Text(FamilyType.Caption);
+                    Family.Figures(text);
+                    text.VerticalAlignment = VerticalAlignment.Center;
+                    foreach (var word in wording)
+                    {
+                        text.Inlines.Add(Family.Run(MeterSteps.Of(word.Step), word.Role, word.Text));
+                    }
+
+                    _overview.Children.Add(text);
                 }
 
-                _overview.Children.Add(text);
+                _wordings = words.Count;
             }
         };
         DrawOverview();
@@ -504,7 +515,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return false;
         }
 
-        (_drawn, _icons) = (of, icons);
+        (_drawn, _icons, _wordings) = (of, icons, 0);
         _overview.Children.Clear();
         ToolTipService.SetToolTip(_overview, null);
         InvalidateMeasure();
@@ -530,6 +541,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
             shown = count > 0;
         }
+        else if (_wordings > 0)
+        {
+            for (var i = 0; i < _overview.Children.Count; i++)
+            {
+                var fits = !shown && HeadOverview.Fits(room, TitleWidth(), Wide(_overview.Children[i]));
+                Shown((FrameworkElement)_overview.Children[i], fits);
+                shown |= fits;
+            }
+        }
         else if (_overview.Children.Count > 0)
         {
             shown = HeadOverview.Fits(room, TitleWidth(), NumberWidth());
@@ -546,13 +566,17 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return 0;
         }
 
-        var width = HeadOverview.Gap;
-        foreach (var part in _overview.Children)
-        {
-            part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-            width += part.DesiredSize.Width;
-        }
+        return _wordings > 0 ? Wide(_overview.Children[^1]) : HeadOverview.Gap + _overview.Children.Sum(Wide);
+    }
 
+    /// <summary>A part of the overview at its own width, shown or not.</summary>
+    private static double Wide(UIElement part)
+    {
+        var hidden = part.Visibility != Visibility.Visible;
+        part.Visibility = Visibility.Visible;
+        part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+        var width = part.DesiredSize.Width;
+        part.Visibility = hidden ? Visibility.Collapsed : Visibility.Visible;
         return width;
     }
 

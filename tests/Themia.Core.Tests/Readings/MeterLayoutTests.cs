@@ -27,17 +27,24 @@ public sealed class MeterLayoutTests
     }
 
     /// <summary>A sentence over the span, then without it, as the words of the span come.</summary>
-    private static MeterWording[] Hour(string text) => [MeterWording.FromString(text + " in the last hour") with { Span = true }, text];
+    private static MeterWording[] Hour(string text, string? held = null)
+        => [new MeterWording(text + " in the last hour", (held ?? FigureTemplate.Of(text)) + " in the last hour", Span: true), new MeterWording(text, held ?? FigureTemplate.Of(text))];
 
-    private static readonly MeterFacts Load = new("CPU", MeterWord.Of("31%"))
+    private const string RateHeld = "888 MB/s", AmountHeld = "88.8 GB";
+
+    private static MeterWord Percent(string value) => new(value, "%", Held: "888");
+
+    private static MeterWord Rate(string value, string unit = " MB/s", string? least = null) => new(value, unit, unit[..2], least ?? value, "888", " MB/s");
+
+    private static readonly MeterFacts Load = new("CPU", Percent("31"))
     {
-        Contexts = ["Average 30%, 52 °C", "Average 30%"],
-        RowsContexts = Hour("Average 30%"),
-        Asides = Hour("Peak 74%"),
+        Contexts = [new("Average 30%, 52 °C", "Average 888%, 88 °C"), new("Average 30%", "Average 888%")],
+        RowsContexts = Hour("Average 30%", "Average 888%"),
+        Asides = Hour("Peak 74%", "Peak 888%"),
         Plot = Plot,
         Share = 0.31,
         LegendStart = "Last hour",
-        LegendEnds = ["Peak 74% at 10:10", "Peak 74%"],
+        LegendEnds = [new("Peak 74% at 10:10", "Peak 888% at 88:88"), new("Peak 74%", "Peak 888%")],
         Rows = [MeterRow.Of("Temperature", "52 °C"), MeterRow.Of("Speed now", "3.4 GHz"), MeterRow.Of("Running for", "2 d 5 h")],
         Programs = [.. Enumerable.Range(1, 8).Select(i => MeterRow.Program($"Program {i}", $"{i}%", "x"))],
         ProgramsTitles = ["Using it most"],
@@ -47,34 +54,36 @@ public sealed class MeterLayoutTests
     {
         Title = "Memory",
         ShortTitles = ["RAM"],
-        Figure = MeterWord.Of("52%"),
-        Lead = [new MeterWord("15", " GB free")],
-        ShortLead = [new MeterWord("15", " GB")],
-        ShortLeadContexts = ["free, 52% used", "free, 52%", "free"],
+        Figure = Percent("52"),
+        Lead = [new MeterWord("15", " GB free", Held: "888")],
+        ShortLead = [new MeterWord("15", " GB", Held: "888")],
+        ShortLeadContexts = [new("free, 52% used", "free, 888% used"), new("free, 52%", "free, 888%"), "free"],
         ShareName = "used",
-        SmallContexts = ["15 GB free"],
+        SmallContexts = [new("15 GB free", "888 GB free")],
         FigureAtEnd = true,
         RowsFirst = 1,
         Contexts = ["of 32 GB"],
-        BesideContexts = ["52% used of 32 GB", "of 32 GB"],
+        BesideContexts = [new("52% used of 32 GB", "888% used of 32 GB"), "of 32 GB"],
         RowsContexts = null,
-        Rows = [MeterRow.Of("Committed", "21 of 37 GB", share: 0.57), MeterRow.Of("Cached, freed when needed", "10 GB", "Cached"), MeterRow.Of("Average", "50%")],
+        Rows = [MeterRow.Of("Committed", "21 of 37 GB", share: 0.57), MeterRow.Of("Cached, freed when needed", "10 GB", "Cached"), MeterRow.Of("Average", "50%") with { Held = "888%" }],
     };
 
     private static readonly MeterFacts Download = Load with
     {
         Title = "Download",
         ShortTitles = ["Down"],
-        Figure = new MeterWord("286", " KB/s", " K", "0.3"),
+        Figure = Rate("286", " KB/s", "0.3"),
         Share = null,
-        Contexts = Hour("4.1 GB received"),
+        Asides = Hour("Peak 8.9 MB/s", "Peak " + RateHeld),
+        LegendEnds = [new("Peak 8.9 MB/s at 10:10", $"Peak {RateHeld} at 88:88"), new("Peak 8.9 MB/s", "Peak " + RateHeld)],
+        Contexts = Hour("4.1 GB received", AmountHeld + " received"),
         RowsContexts = null,
-        Rows = [MeterRow.Of("Average", "1.2 MB/s"), MeterRow.Of("Upload now", "286 KB/s"), MeterRow.Of("Since Themia started", "6.9 GB")],
+        Rows = [MeterRow.Of("Average", "1.2 MB/s") with { Held = RateHeld }, MeterRow.Of("Upload now", "286 KB/s", "Up") with { Held = RateHeld }, MeterRow.Of("Since Themia started", "6.9 GB", "Since start") with { Held = AmountHeld }],
         Programs = [],
         TwoRowsEarly = true,
     };
 
-    private static readonly MeterFacts Drive = new("System (C:)", MeterWord.Of("55%"))
+    private static readonly MeterFacts Drive = new("System (C:)", Percent("55"))
     {
         ShortTitles = ["C:"],
         Lead = [new MeterWord("419", " GB free")],
@@ -93,17 +102,17 @@ public sealed class MeterLayoutTests
 
     private static MeterDirection Way(string name, string mark, double now, MeterWord figure) => new(name, mark, now, figure)
     {
-        Contexts = [.. Hour($"{name}, peak 8.9 MB/s"), name],
-        Rows = [MeterRow.Of("Average", "1.2 MB/s"), MeterRow.Of(name + "loaded", "4.1 GB"), MeterRow.Of("Since Themia started", "6.9 GB")],
+        Contexts = [.. Hour($"{name}, peak 8.9 MB/s", $"{name}, peak {RateHeld}"), name],
+        Rows = [MeterRow.Of(name, "4.1 GB") with { Held = AmountHeld }, MeterRow.Of("Average", "1.2 MB/s") with { Held = RateHeld }, MeterRow.Of("Since Themia started", "6.9 GB", "Since start") with { Held = AmountHeld }],
         Others = [MeterRow.Thing("Wi-Fi", "3.4 MB/s"), MeterRow.Thing("Ethernet", "0 MB/s")],
         Plot = Plot,
-        PeakAt = "Peak at 9:47",
+        PeakAt = new("Peak at 9:47", "Peak at 88:88"),
     };
 
     private static readonly MeterFacts Both = new("Network (Wi-Fi)", new MeterWord("--"))
     {
         ShortTitles = ["Network", "Net"],
-        Directions = [Way("Down", "↓", 3.4, new("3.4", " MB/s", " M", "3.4")), Way("Up", "↑", 0.3, new("286", " KB/s", " K", "0.3"))],
+        Directions = [Way("Down", "↓", 3.4, Rate("3.4")), Way("Up", "↑", 0.3, Rate("286", " KB/s", "0.3"))],
         LegendStart = "Last hour",
         OthersTitle = "By connection",
     };
@@ -115,19 +124,61 @@ public sealed class MeterLayoutTests
     {
         Title = "Disk read (C:)",
         ShortTitles = ["Read (C:)", "Read"],
-        Figure = new MeterWord("13", " MB/s", " M", "13"),
+        Figure = Rate("13"),
     };
 
     private static readonly MeterFacts Disk = Both with
     {
         Title = "Disk (C:)",
         ShortTitles = ["Disk"],
-        Directions = [Way("Read", "R", 13, new("13", " MB/s", " M", "13")), Way("Write", "W", 3.1, new("3.1", " MB/s", " M", "3.1"))],
+        Directions = [Way("Read", "R", 13, Rate("13")), Way("Write", "W", 3.1, Rate("3.1"))],
     };
 
-    public static TheoryData<string> Kinds => ["load", "memory", "download", "drive", "both", "none", "read", "disk"];
+    /// <summary>A battery without an estimate: a track in the row, a graph, no peak.</summary>
+    private static readonly MeterFacts Held = new("Battery", Percent("78"))
+    {
+        Share = 0.78,
+        SmallContexts = ["Plugged in"],
+        Contexts = ["Plugged in"],
+        Asides = Hour("22% used"),
+        AsideStays = true,
+        Plot = Plot,
+        LegendStart = "Last hour",
+        TrackInRow = true,
+        Rows = [MeterRow.Of("Power drawn now", "8.4 W", "Power drawn"), MeterRow.Of("Energy left", "41 of 52 Wh", "Energy"), MeterRow.Of("Health", "91% of new"), MeterRow.Of("Charge cycles", "212", "Cycles")],
+    };
 
-    private static MeterFacts Of(string kind) => kind switch { "load" => Load, "memory" => Memory, "download" => Download, "drive" => Drive, "both" => Both, "read" => DiskRead, "disk" => Disk, _ => None };
+    /// <summary>One that says how long it lasts, with its way ahead.</summary>
+    private static readonly MeterFacts Battery = Held with
+    {
+        Lead = [new MeterWord("3", "h ", Held: "88"), new MeterWord("41", "m left", Held: "88")],
+        ShortLead = [new MeterWord("3", "h ", Held: "88"), new MeterWord("41", "m", Held: "88")],
+        ShortLeadContexts = [new("left, 78%", "left, 888%")],
+        SmallContexts = ["3h 41m left"],
+        Contexts = ["Lasts until 14:23", "Until 14:23"],
+        BesideContexts = [new("78%, until 14:23", "888%, until 88:88"), new("78%", "888%")],
+        FigureAtEnd = true,
+        LegendEnds = ["Empty"],
+        Plot = Plot with { Ahead = new(0.5, 0.78, 0) },
+    };
+
+    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held"];
+
+    public static TheoryData<string> Kinds => [.. All];
+
+    private static MeterFacts Of(string kind) => kind switch
+    {
+        "load" => Load,
+        "memory" => Memory,
+        "download" => Download,
+        "drive" => Drive,
+        "both" => Both,
+        "read" => DiskRead,
+        "disk" => Disk,
+        "battery" => Battery,
+        "held" => Held,
+        _ => None,
+    };
 
     private static MeterRoom Room(double w, double h, bool hidden = false, bool edgeless = false)
         => new(w, h, !hidden && w >= MeterLayout.Body.Width && h - HeadLayout.NaturalBand >= MeterLayout.Body.Height ? HeadLayout.NaturalBand : 0, !hidden, edgeless);
@@ -137,6 +188,7 @@ public sealed class MeterLayoutTests
         MeterText t => string.Concat(t.Runs.Select(r => r.Text)),
         MeterLines l => $"[{string.Join(", ", l.Rows.Select(r => r.Fact.Name))}]",
         MeterGraph g => g.Marked ? "graph*" : "graph",
+        MeterDot => "dot",
         MeterTrack => "track",
         _ => "rule",
     }));
@@ -209,6 +261,8 @@ public sealed class MeterLayoutTests
         "memory" => [("what is free", ["15 GB"]), ("the share", ["52"]), ("the whole", ["of 32 GB"]), ("the peak", ["Peak"])],
         "download" => [("the figure", ["286", "0.3"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
         "drive" => [("what is free", ["419 GB"]), ("the share", ["55"]), ("the whole", ["of 931 GB"]), ("what is used", ["512 GB used"])],
+        "battery" => [("the charge", ["78%"]), ("the time", ["3h 41m"]), ("until when", ["ntil 14:23"]), ("what went", ["22% used"])],
+        "held" => [("the charge", ["78%"]), ("what it does", ["Plugged in"]), ("what went", ["22% used"])],
         "both" => [("down", ["3.4"]), ("up", ["286", "0.3"]), ("the peak", ["peak", "Peak"]), ("what was moved", ["4.1 GB"])],
         "read" => [("the figure", ["13"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
         "disk" => [("read", ["13"]), ("write", ["3.1"]), ("the peak", ["peak", "Peak"]), ("what was moved", ["4.1 GB"])],
@@ -227,14 +281,30 @@ public sealed class MeterLayoutTests
             things.Add("the unit");
         }
 
+        // When the peak was, and of what span the card speaks (a legend's or a sentence's words).
+        if (said.Contains("eak", StringComparison.Ordinal) && (said.Contains(" at 10:10", StringComparison.Ordinal) || said.Contains(" at 9:47", StringComparison.Ordinal)))
+        {
+            things.Add("when the peak was");
+        }
+
+        if (said.Contains("ast hour", StringComparison.Ordinal) && kind is not ("battery" or "held"))
+        {
+            things.Add("the span");
+        }
+
+        // Every row by its fact, whichever of its names it wears, and each direction's label.
+        things.UnionWith(face.Parts.OfType<MeterLines>().SelectMany(l => l.Rows).Select(r => $"the row {r.Fact.Values[0].Text}"));
+        things.UnionWith(facts.Directions.Where(d => face.Parts.OfType<MeterText>().Any(t => t.Runs[0].Text == d.Mark || t.Runs[0].Text.StartsWith(d.Name, StringComparison.Ordinal))).Select(d => "the label " + d.Name));
+
         // A name says its shorter wordings too: a longer one is never given up.
         string[] names = [facts.Title, .. facts.ShortTitles];
         var name = hidden ? -1 : room.Bar > 0 ? 0 : Array.FindIndex(names, n => said.Contains(n, StringComparison.Ordinal));
         things.UnionWith(name < 0 ? [] : names[name..].Select(n => $"the name {n}"));
 
-        if (face.Parts.Any(p => p is MeterGraph))
+        // A share's track is its graph's stand-in: where one stood, the other may.
+        if (face.Parts.Any(p => p is MeterGraph) || (facts.Share is not null && face.Parts.Any(p => p is MeterTrack)))
         {
-            things.Add("the graph");
+            things.Add("the graph or the track");
         }
 
         return things;
@@ -265,6 +335,79 @@ public sealed class MeterLayoutTests
         }
 
         Assert.True(less.Count == 0, $"{kind}: {string.Join("; ", less.GroupBy(l => l.Lost).Select(g => $"{g.Key} ({g.Count()}) at {string.Join(" ", g.Select(l => l.At).Take(12))}"))}");
+    }
+
+    /// <summary>The same card at rest, busy and at its widest: every live figure in it another.</summary>
+    private static MeterFacts Now(MeterFacts facts, int state)
+    {
+        var rate = state switch { 1 => Rate("0"), 2 => Rate("999", " KB/s", "1"), _ => Rate("888") };
+        var share = state switch { 1 => "4", 2 => "100", _ => "78" };
+        return facts with
+        {
+            Figure = facts.Figure.Unit == "%" ? facts.Figure with { Value = share } : facts.Figure.Brief is null ? facts.Figure : rate,
+            Directions = [.. facts.Directions.Select((d, i) => d with { Now = i == state % 2 ? 1 : 0, Figure = rate })],
+            Instead = facts.Figure.Brief is null || state != 1 ? [] : ["Quiet for 3m", "Quiet"],
+        };
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20959_the_form_never_follows_the_value(string kind)
+    {
+        // What stands where, but not how wide a figure is now, nor what a context says while there is nothing to say.
+        static string Form(MeterFace face) => string.Join(" | ", face.Parts.Select(p => p switch
+        {
+            MeterText t => $"{t.Box.Y} {t.Runs[0].Step} {t.Runs[0].Role} {(t.Runs[0].Text.StartsWith("Quiet", StringComparison.Ordinal) || t.Runs[0].Text.Contains(" received", StringComparison.Ordinal) ? "a context" : t.Runs[0].Text.All(c => char.IsDigit(c) || c is '.') ? "a figure" : t.Runs[0].Text.Replace("KB/s", "MB/s", StringComparison.Ordinal))}",
+            MeterLines l => $"{l.Box} {string.Join(", ", l.Rows.Select(r => r.Fact.Name))}",
+            _ => $"{p.GetType().Name} {p.Box}",
+        }));
+
+        for (var w = 20.0; w <= 800; w += 10)
+        {
+            for (var h = 20.0; h <= 800; h += h < 300 ? 10 : 50)
+            {
+                // Where one direction alone fits it is the busier: its mark, not the form, is the value's.
+                var forms = Enumerable.Range(1, 3).Select(s => Form(MeterLayout.Fit(Now(Of(kind), s), Room(w, h), Ruler))).Select(f => kind is "both" or "disk" ? f.Replace("↑", "↓", StringComparison.Ordinal).Replace("W", "R", StringComparison.Ordinal).Replace("Write", "Read", StringComparison.Ordinal).Replace("Rrite", "Read", StringComparison.Ordinal).Replace("Up", "Down", StringComparison.Ordinal) : f).Distinct().ToList();
+                Assert.True(forms.Count == 1, $"{kind} {w}x{h}: {string.Join(" <> ", forms)}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S20951_a_peak_is_marked_only_where_one_is_said()
+    {
+        for (var w = 100.0; w <= 800; w += 50)
+        {
+            for (var h = 100.0; h <= 800; h += 50)
+            {
+                Assert.DoesNotContain(MeterLayout.Fit(Held, Room(w, h), Ruler).Parts, p => p is MeterGraph { Marked: true });
+            }
+        }
+
+        Assert.Contains(MeterLayout.Fit(Load, Room(400, 400), Ruler).Parts, p => p is MeterGraph { Marked: true });
+    }
+
+    [Fact]
+    public void S20959_under_60_wide_there_is_the_figure_and_its_name_alone()
+    {
+        foreach (var kind in All)
+        {
+            for (var h = 20.0; h <= 800; h += 20)
+            {
+                Assert.All(MeterLayout.Fit(Of(kind), Room(50, h), Ruler).Parts, p => Assert.IsType<MeterText>(p));
+            }
+        }
+    }
+
+    [Fact]
+    public void S20963_the_second_direction_wears_the_second_shade_graph_and_dot_alike()
+    {
+        foreach (var (w, h) in new[] { (60, 200), (160, 200), (300, 130), (260, 300), (400, 400) })
+        {
+            var parts = MeterLayout.Fit(Disk, Room(w, h), Ruler).Parts;
+            Assert.Equal([false, true], parts.OfType<MeterGraph>().Select(g => g.Second));
+            Assert.Equal(w < 100 ? [] : new[] { false, true }, parts.OfType<MeterDot>().Select(d => d.Second));
+        }
     }
 
     [Theory]
@@ -334,15 +477,21 @@ public sealed class MeterLayoutTests
     [InlineData("load", 20, 20, "31")]
     [InlineData("load", 40, 20, "31%")]
     [InlineData("load", 80, 20, "CPU | 31%")]
-    [InlineData("load", 60, 60, "CPU | 31% | track")]
-    [InlineData("load", 300, 130, "31% | Average 30%, 52 °C | Peak 74% in the last hour | graph")]
+    [InlineData("load", 60, 60, "CPU | 31%")]
+    [InlineData("drive", 60, 160, "C: | 55% | track")]
+    [InlineData("battery", 100, 30, "Battery | 78%")]
+    [InlineData("load", 300, 130, "31% | Average 30%, 52 °C | Peak 74% | graph")]
     [InlineData("memory", 80, 20, "RAM | 52%")]
-    [InlineData("memory", 140, 100, "15 GB | 52% | free | used")]
+    [InlineData("memory", 140, 100, "15 GB | free, 52% used")]
+    [InlineData("memory", 160, 130, "15 GB | 52% | free | used | graph")]
     [InlineData("download", 20, 20, "0.3")]
     [InlineData("download", 40, 20, "286 K")]
     [InlineData("both", 20, 20, "3.4")]
     [InlineData("both", 40, 20, "3.4 M")]
-    [InlineData("both", 60, 60, "Net | ↓ | 3.4 M | ↑ | 286 K")]
+    [InlineData("disk", 160, 20, "Disk | R | 13 MB/s")]
+    [InlineData("disk", 160, 30, "Disk | R | 13 MB/s")]
+    [InlineData("disk", 200, 40, "Disk (C:) | R | 13 MB/s | W | 3.1 MB/s")]
+    [InlineData("both", 60, 60, "Network | ↓ | 3.4 M | ↑ | 286 K")]
     [InlineData("none", 110, 100, "-- | No adapter")]
     public void S20959_the_small_and_the_natural_forms_say_what_the_design_says(string kind, double w, double h, string said)
         => Assert.Equal(said, Said(MeterLayout.Fit(Of(kind), Room(w, h), Ruler)));
@@ -368,6 +517,7 @@ public sealed class MeterLayoutTests
     public void S20964_programs_are_counted_only_where_they_stand()
     {
         Assert.Equal(0, MeterLayout.Fit(Load, Room(300, 130), Ruler).Programs);
+        Assert.Equal(1, MeterLayout.Fit(Load, Room(300, 180), Ruler).Programs);
         Assert.Equal(2, MeterLayout.Fit(Load, Room(300, 200), Ruler).Programs);
         Assert.Equal(5, MeterLayout.Fit(Load, Room(400, 400), Ruler).Programs);
     }
@@ -375,8 +525,9 @@ public sealed class MeterLayoutTests
     [Fact]
     public void S20960_rolled_up_the_bar_says_the_figure()
     {
-        Assert.Equal("31%", string.Concat(MeterLayout.Overview(Load).Select(r => r.Text)));
-        Assert.Equal("15 GB free   52%", string.Concat(MeterLayout.Overview(Memory).Select(r => r.Text)));
-        Assert.Equal("Down 3.4 MB/s   Up 286 KB/s", string.Concat(MeterLayout.Overview(Both).Select(r => r.Text)));
+        static string[] Words(MeterFacts facts) => [.. MeterLayout.Overview(facts).Select(w => string.Concat(w.Select(r => r.Text)))];
+        Assert.Equal(["31%"], Words(Load));
+        Assert.Equal(["15 GB free   52%", "52%"], Words(Memory));
+        Assert.Equal(["Down 3.4 MB/s   Up 286 KB/s", "↓ 3.4 MB/s   ↑ 286 KB/s", "Down 3.4 MB/s", "↓ 3.4 MB/s"], Words(Both));
     }
 }

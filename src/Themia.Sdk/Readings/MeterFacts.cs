@@ -20,9 +20,13 @@ public readonly record struct MeterWording(string Text, string Held, bool Span =
 /// <param name="Unit">Its unit.</param>
 /// <param name="Brief">The unit where the whole one has no room (" M"); null: there is no shorter one.</param>
 /// <param name="Least">The whole figure in 20 DIP, where no unit stands ("0.3" of 286 KB/s); null: <paramref name="Value"/>.</param>
-/// <param name="Held">The widest <paramref name="Value"/>; null: its digits at their widest.</param>
-public sealed record MeterWord(string Value, string Unit = "", string? Brief = null, string? Least = null, string? Held = null)
+/// <param name="Held">The widest <paramref name="Value"/> can become ("888" of a rate or a share): the card is laid by it, so its form never follows the value. Null: its digits at their widest, for a figure that keeps their number.</param>
+/// <param name="HeldUnit">The widest <paramref name="Unit"/> (" MB/s" for " KB/s"); null: the unit itself.</param>
+public sealed record MeterWord(string Value, string Unit = "", string? Brief = null, string? Least = null, string? Held = null, string? HeldUnit = null)
 {
+    /// <summary>With its brief unit; itself where it has none.</summary>
+    public MeterWord Shortened => Brief is { } unit ? this with { Unit = unit, HeldUnit = HeldUnit is { } held && held.Length > unit.Length ? held[..unit.Length] : null } : this;
+
     /// <summary>A reading as it is written, split into its figure and its unit.</summary>
     public static MeterWord Of(string text)
     {
@@ -44,6 +48,11 @@ public sealed record MeterWord(string Value, string Unit = "", string? Brief = n
 /// <param name="App">The executable whose own icon leads it (empty: one not known); null: it is no program.</param>
 public sealed record MeterRow(FactRow Fact, string? App = null)
 {
+    /// <summary>The widest its value can become (a rate's <see cref="MeterWords.RateHeld"/>), which its name is chosen beside; null: its digits at their widest.</summary>
+    public string? Held { get; init; }
+
+    internal string HeldValue => Held ?? (Fact.Values.Count > 0 ? FigureTemplate.Of(Fact.Values[0].Text) : string.Empty);
+
     /// <summary>A fact: its name in the secondary text, its value a figure with its unit; <paramref name="share"/>: its bar.</summary>
     public static MeterRow Of(string name, string value, string? brief = null, double? share = null)
         => new(new FactRow(name, FactValue.Figure(value)) { Share = share, Shorter = Shorter(brief) });
@@ -69,7 +78,10 @@ public sealed record MeterDirection(string Name, string Mark, double Now, MeterW
     /// <summary>"Down, peak 8.9 MB/s in the last hour", as many wordings in each direction.</summary>
     public IReadOnlyList<MeterWording> Contexts { get; init; } = [];
 
-    /// <summary>Its facts, the same ones in the same order in each direction.</summary>
+    /// <summary>
+    /// Its facts, the same ones in the same order in each direction, and the one with the shortest line first: they come one after another as the
+    /// card grows, so the first always stands.
+    /// </summary>
     public IReadOnlyList<MeterRow> Rows { get; init; } = [];
 
     /// <summary>The other things of its kind (the other drives, each connection).</summary>
@@ -77,8 +89,8 @@ public sealed record MeterDirection(string Name, string Mark, double Now, MeterW
 
     public MeterPlot? Plot { get; init; }
 
-    /// <summary>"Peak at 9:47".</summary>
-    public string PeakAt { get; init; } = string.Empty;
+    /// <summary>"Peak at 9:47"; empty: no peak is known, and none is marked.</summary>
+    public MeterWording PeakAt { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -119,6 +131,9 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>What the lead means.</summary>
     public IReadOnlyList<MeterWording> Contexts { get; init; } = [];
 
+    /// <summary>What is said in the place of <see cref="Contexts"/> while there is nothing to say of them ("Quiet for 3m"); the card is laid as if they stood there.</summary>
+    public IReadOnlyList<MeterWording> Instead { get; init; } = [];
+
     /// <summary>The same beside a graph; null: <see cref="Contexts"/>.</summary>
     public IReadOnlyList<MeterWording>? BesideContexts { get; init; }
 
@@ -139,7 +154,7 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>"Last hour".</summary>
     public string LegendStart { get; init; } = string.Empty;
 
-    /// <summary>"Peak 74% at 10:10", then its shorter wordings.</summary>
+    /// <summary>"Peak 74% at 10:10", then its shorter wordings; empty: no peak is known, and none is marked.</summary>
     public IReadOnlyList<MeterWording> LegendEnds { get; init; } = [];
 
     /// <summary>Whether a row of 50 to 89 shows the track, not the graph (a battery).</summary>

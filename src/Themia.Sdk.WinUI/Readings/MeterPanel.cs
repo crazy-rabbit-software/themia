@@ -7,6 +7,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
+using Microsoft.UI.Xaml.Shapes;
 
 namespace Themia.Sdk.WinUI.Readings;
 
@@ -20,6 +21,7 @@ internal sealed partial class MeterPanel : PlacedPanel
     private readonly List<Written> _texts = [];
     private readonly List<MeterPlotView> _plots = [];
     private readonly List<ChartBar> _tracks = [];
+    private readonly List<Ellipse> _dots = [];
     private readonly List<Border> _rules = [];
     private readonly List<Listed> _lists = [];
     private MeterFacts? _facts;
@@ -57,7 +59,7 @@ internal sealed partial class MeterPanel : PlacedPanel
         }
 
         var face = MeterLayout.Fit(facts, _room with { Width = width, Height = height + _room.Bar }, (text, step) => _ruler.Wide(text, MeterSteps.Of(step)));
-        var (texts, plots, tracks, rules, lists) = (0, 0, 0, 0, 0);
+        var (texts, plots, tracks, dots, rules, lists) = (0, 0, 0, 0, 0, 0);
         foreach (var part in face.Parts)
         {
             switch (part)
@@ -71,8 +73,13 @@ internal sealed partial class MeterPanel : PlacedPanel
                     break;
                 case MeterGraph graph:
                     var plot = Next(_plots, ref plots, static () => new MeterPlotView());
-                    plot.Show(graph.Plot, graph.Marked);
+                    plot.Show(graph.Plot, graph.Marked, graph.Second, _room.Edgeless);
                     Put(plot, graph.Box);
+                    break;
+                case MeterDot dot:
+                    var mark = Next(_dots, ref dots, static () => new Ellipse { Fill = Family.Brush(ColourRole.Accent), IsHitTestVisible = false });
+                    mark.Opacity = dot.Second ? FamilyShape.SecondShade : 1;
+                    Put(mark, dot.Box);
                     break;
                 case MeterTrack track:
                     var bar = Next(_tracks, ref tracks, static () => new ChartBar());

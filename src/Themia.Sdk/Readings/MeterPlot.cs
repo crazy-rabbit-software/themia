@@ -39,6 +39,12 @@ public static class MeterPlots
     /// <summary>The narrowest one point of the wash stands.</summary>
     public const double WashStep = 2;
 
+    /// <summary>
+    /// [S-20951] How strong the wash is: stronger than a chart's own (<see cref="FamilyShape.Wash"/>), so the peaks still stand out over a frosted
+    /// card, and stronger again where no card is under it. The second of two directions is fainter, in its line's measure.
+    /// </summary>
+    public static double WashOf(bool bare, bool second) => (bare, second) switch { (false, false) => 0.24, (false, true) => FamilyShape.Wash, (true, false) => 0.34, (true, true) => 0.24 };
+
     /// <summary>The radius of the peak's mark.</summary>
     public const double Mark = 2;
 

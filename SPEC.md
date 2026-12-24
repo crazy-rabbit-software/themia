@@ -6731,10 +6731,12 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   sum over time), how long it has been at rest and how much of the span is filled. A reading is folded once, as it comes in.
 - **[S-20951]** **The graph** (`MeterPlot`, `MeterPlots`, `MeterPlotView`): a line of the means, its last point the live value, over a wash
   up to the peaks, 2 of air at the top and foot; parts are joined until a line point is 4 wide and a wash point 2. A share stands against
-  100 %, a rate against its own peak. Always the accent, no axis; over it, where 72 are free, the span and the peak in words, and a dot on it.
+  100 %, a rate against its own peak. Always the accent, no axis; over it, where 72 are free, the span and the peak in words, and a dot on it (none
+  where no peak is said). The wash is strong enough to stand on a frosted card, stronger without one (`MeterPlots.WashOf`).
 - **[S-20952]** **Facts, not layout** (`MeterFacts`): a kind maps what it read onto a figure, what it means, its peak, its rows, its programs.
   A text has wordings from long to short and is drawn whole in the longest that fits at its widest value (`MeterWording.Held`), so a changing
-  figure never changes the wording; the last one only needs its own digits' room, so the line itself is never lost to a value it does not have. Only a program's, drive's or connection's name may end in an ellipsis.
+  figure never changes the wording. So is a live figure (`MeterWord.Held`, `HeldUnit`: a rate "888 MB/s", a share three digits) and a row's value (`MeterRow.Held`): what a
+  card says, where and on which step never follows the value; what is said while nothing goes on ("Quiet for 3m", `MeterFacts.Instead`) stands in the context's place. Only a program's, drive's or connection's name may end in an ellipsis.
 - **[S-20953]** **Its rows are the cards' rows** ([S-21003]) with a shorter name where the long one does not fit (`FactRow.Shorter`), and a program's own icon.
 - **[S-20954]** **Two directions are never added up** (`MeterDirection`): each has its figure, its meaning, its rows, its graph and its scale.
   A mark keeps 4 from its figure: the figure's unit goes first.
@@ -6749,17 +6751,20 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20958]** **The card** (`MeterFrame`, `MeterPanel`): the lists' title bar ([S-20290]), without search, over the body one rule lays
   (`MeterLayout.Fit`), every part on the family's steps and on whole DIPs. The bar stands from 100 wide and 90 high; under that the name
   stands in the body. Hidden by the user, the name is said nowhere. On a transparent card what is written reaches the edges (WR-127).
-- **[S-20959]** **The ladder.** Natural 300 x 130. A name is never shortened and a unit never dropped by a larger figure or a part that comes later. Under 60 wide the figure alone; under 50 high a line; under 100 wide the name over the
-  figure; under 90 high a row. A larger card never has a smaller figure nor fewer rows,
-  and a box that holds another never says less than it: not the name, the figure, the context, the peak, a row nor the graph.
+- **[S-20959]** **The ladder.** Natural 300 x 130. A name is never shortened and a unit never dropped by a larger figure or a part that
+  comes later. Under 60 wide the figure alone, its name over it, no graph; under 50 high a line; under 100 wide the name over the figure, a
+  share's track only from 120 high; under 90 high a row. A larger card never has a smaller figure nor fewer rows,
+  and a box that holds another never says less than it: not the name, the figure, the context, the peak and its time, the span, a row nor the graph.
+  Rows are added, never one for another.
 - **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
-  under them grows: the graph from 28, its legend from 72, two rows from 100, more rows from 200, the programs last. Rolled up, the bar says
-  the figure.
+  under them grows: the graph from 28, its legend from 72, a row from 92, two from 112, more from 200, the programs last. Rolled up, the bar says
+  the figure in the longest wording that is whole beside the title, of two directions at least the first.
 - **[S-20961]** **Flat cards**: with less than 28 under the headline the graph stands beside it from 190 wide.
 - **[S-20962]** **Wide cards**: from 560 the headline and rows in a column of 276 beside the graph, or from 300 high two columns over it.
 - **[S-20963]** **The ladder of two directions** (`MeterLayout.Pair.cs`): side by side with a hairline between them, one under the other in a
-  tall card too narrow for their rows, both always on the same step, in the same wording and with the same rows; where one alone fits, the busier.
-- **[S-20964]** **A kind writes its source and its config** (`MeterCard` over `MeterFeed`): `MeterSource.Say` maps the reading, the spans
+  card from 300 high whose half has no room for all a direction can say, both always on the same step, in the same wording and with the same rows;
+  where one alone fits, the busier. The second's graph is the accent's second shade ([S-20103]) and from 100 wide a dot before each label wears its graph's shade.
+- **[S-20964]** **A kind writes its source and its config** (`MeterCard` over `MeterFeed`; a kind of another source holds a `MeterFrame`, which lights the card where a click opens something, [S-15745]): `MeterSource.Say` maps the reading, the spans
   (`SpanCount`, `SpanValue`) and the programs (`UsedBy`) onto facts. The process list is read on its own cadence ([S-2503]) and only while a
   row of it stands; Windows' own programs have names that say what they do (`MeterPrograms`).
 - **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): 1, 5, 15, 30 or 60 minutes, an
