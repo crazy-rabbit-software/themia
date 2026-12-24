@@ -48,8 +48,8 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   list and so no sender's icon: a glyph for each of the sample's apps stands in ([S-22062]).
 - **[S-4409]** Keys while the widget holds the lease, the item base's ([S-16955]): the arrows, Page Up/Down and Home/End
   walk the items, Enter opens the app, Delete dismisses, the Menu key opens the item's menu (Open, Clear all from the app,
-  Dismiss), Escape lets go. In edit mode nothing is opened or cleared. Access Windows has not given (Denied: a problem with
-  Open settings; Unspecified: Allow) and an unsupported Windows are the kit's state inside the list's first item ([S-7076], root
+  Dismiss), Escape lets go. In edit mode nothing is opened or cleared. Access Windows has not given (Denied:
+  Open settings; Unspecified: Allow; [S-22068]) and an unsupported Windows are the kit's state inside the list's first item ([S-7076], root
   [S-16959]: Open settings or Allow at its end); before Windows answers, its loading state there.
 - **[S-22060]** **What a notification says on its lines** (the scheme of 2026-12-23, root [S-21591]..[S-21607]; `NotificationsSpec.Item`,
   `ItemLines`). Compact: its title, its message behind it (cut where it must), its age, its app before the age as in Dense. Dense: the title with "Contoso
@@ -59,10 +59,11 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
 - **[S-22061]** **In a card of 760 and more** (root [S-21601]) the title stands in a column of its own over its app, the message beside it, the age
   right. Tests `NotificationsTests.S22061_`.
 - **[S-22062]** **The app's icon leads, or nothing does** (root [S-21591]): an app Windows has no icon for gives no picture, and a list
-  of such apps alone has no column of bells. In the sample a glyph for each app stands in for the icon no preview reads. Tests
+  of such apps alone has no column of bells. It stays, 16 wide, down to a card of 160, where no app is named beside the age, so a mail and a chat are told
+  apart; not under an app's heading, which names it. In the sample a glyph for each app stands in for the icon no preview reads. Tests
   `NotificationsTests.S22062_`.
 - **[S-22063]** **List and Table** (`NotificationsConfig.Kinds`): a cell of a Grid says who it is from and not what it says, so there is no
-  Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). Tests
+  Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). In a table a title longer than 60 is cut before the message leaves (it stands from 96), so at 300 wide title, message and time stand beside any title. Tests
   `NotificationsTests.S22063_`.
 - **[S-22064]** **A new card** is the item base's (`ItemLayout.Sizing`): the title bar and five notifications in the item size it holds, 300 by 230 in Dense,
   180 in Compact, 330 in Regular. Tests `NotificationsTests.S22064_`.
@@ -74,8 +75,12 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   (`NotificationsSpec.EmptyShorter`, root [S-22523]). Tests `NotificationsTests.S22066_`.
 - **[S-22067]** **An app's heading** (`NotificationsSpec.Sections`, for Grouped by app): its name with how many it has, its newest three, then
   a control row "1 more" (30 high, root [S-21619]), which opens the rest in place (a click, Enter; open until the widget is loaded again). In a List lower than 70 an app
-  (the foot may cut 20 of the last) each app is one item, its icon, its name and how many, and opens the same way. A search folds nothing and its headings count what it found. Under
+  (the foot may cut 20 of the last) each app is one item, its icon, its name, how many and its newest's title and message, and opens the same way. A search folds nothing and its headings count what it found. Under
   a heading no notification names its app (`NotificationsSpec.Rows`). Tests `NotificationsTests.S22067_`.
+- **[S-22068]** **Where Windows does not let the list be read** the card says what is missing at every size, never "Nothing" (which reads as no
+  notifications) nor "Failed" (`NotificationsSpec.Stated`, root [S-22523]): access off "No access", "Denied", "Off"; not asked yet "No access",
+  "Allow"; a Windows without the list "Not supported". Access off or not asked yet is set up, not a failure: the quiet set-up message with its button
+  (Open settings, Allow) the main one; an unsupported Windows has nothing to press. Tests `NotificationsTests.S22068_`.
 
 Needs a manual pass: the widget on a live desktop ([S-4409]: real toasts arriving, a sender opened, one,
 an app's and all dismissed, access asked for and denied, the keys through the lease) and in the packaged
