@@ -56,7 +56,7 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   air how long ("Until tonight"). In a card too narrow for one line its end
   stands on two ("Until / Fri", "Through / Sat"), both or neither;
   a taller one adds what comes ("Then / moderate"), then every fact of [S-21234], its name over its value, the days last, each from
-  where a panel as high has the row that says it. The band's word is written down to the legible floor before it goes, and its end with it. Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
+  where a panel as high has the row that says it. The band's word is written down to the legible floor before it goes, and its end and what comes with it. Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
   word (Hazardous on both indexes, Risky, Very bad), the official name in the tooltip alone. The room of a wording is held for the longest
   weekday, part of the day and hour of the language (`AirText.Held`, [S-21182]): the card's form is the same on every day of the week.
 - **[S-21233]** The figure's name is "EU index" or "US index", never "EAQI" nor a range; "EU" or "US" under the figure where the line

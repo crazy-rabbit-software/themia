@@ -36,10 +36,10 @@ public static class AirSheet
         var coming = Texts(AirText.Coming(air, reading));
 
         // A narrow card has a panel's rows one under the other, each a name over its value; a stack says every name short (<c>brief</c>), so its days read alike.
-        IReadOnlyList<AnswerLine> Under(bool brief, double over) => [.. facts.Columns(1)[0].SelectMany((fact, i) => new[]
+        IReadOnlyList<AnswerLine> Under(bool brief, Func<int, int> row) => [.. facts.Columns(1)[0].SelectMany((fact, i) => new[]
         {
-            AnswerLine.Caption(Texts(brief ? [fact.Short ?? fact.Name] : [fact.Name, fact.Short ?? fact.Name])) with { Row = FirstFact + i, Refers = true, Over = over },
-            AnswerLine.Caption(Texts(fact.Values)) with { Row = FirstFact + i, Refers = true, Role = ColourRole.TextPrimary },
+            AnswerLine.Caption(Texts(brief ? [fact.Short ?? fact.Name] : [fact.Name, fact.Short ?? fact.Name])) with { Row = row(i), Refers = true, Over = FamilySpace.S1 },
+            AnswerLine.Caption(Texts(fact.Values)) with { Row = row(i), Refers = true, Role = ColourRole.TextPrimary },
         })];
         var held = AirText.Held(air);
         return new AnswerSheet
@@ -55,8 +55,8 @@ public static class AirSheet
             StackMore =
             [
                 .. AirText.EndsStacked(air).Select(line => AnswerLine.Caption(Texts(line)) with { Refers = true }),
-                .. AirText.ComingStacked(air).Select(line => AnswerLine.Caption(line) with { Refers = true, Row = 1 }),
-                .. Under(brief: true, FamilySpace.S1),
+                .. AirText.ComingStacked(air).Select(line => AnswerLine.Caption(line) with { Refers = true, Row = 1, Continues = true }),
+                .. Under(brief: true, i => FirstFact + i),
             ],
 
             // The word on a line of its own: a long one beside the number would leave the number alone.
@@ -67,7 +67,8 @@ public static class AirSheet
                 AnswerLine.Title(word) with { Else = [index] },
                 .. ends.Count == 0 ? [] : new[] { AnswerLine.Caption(Texts(ends)) },
                 .. air.End is null ? [] : new[] { AnswerLine.Caption(coming) with { Row = 1 } },
-                .. Under(brief: false, 0),
+                // A name over its value takes 36 where a panel's row takes 30: every fifth waits for a row more, so the curve under them keeps its height.
+                .. Under(brief: false, i => FirstFact + i + ((i + 3) / 5)),
             ],
             TileFoot = TileFoot,
             Answer = [AirText.Answer(air, named: true)],
