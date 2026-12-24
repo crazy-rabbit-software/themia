@@ -27,7 +27,8 @@ public sealed class MetricFitTests
         "sunrise", "sunset", "daylight", "solarNoon", "dawn", "dusk", "moonrise", "moonset", "nextFullMoon", "nextNewMoon",
     };
 
-    private static IReadOnlyList<MetricModule> Metrics() => [.. ModuleRegistry.Widgets.OfType<MetricModule>()];
+    /// <summary>The one-fact kinds; the rain of the next hours is the weather's own widget (a sentence, not a figure).</summary>
+    private static IReadOnlyList<MetricModule> Metrics() => [.. ModuleRegistry.Widgets.OfType<MetricModule>().Where(m => m.Kind.Id != "rainNextHour")];
 
     private static WidgetMenuLines Menu() => new(() => { });
 
@@ -120,14 +121,14 @@ public sealed class MetricFitTests
     [Fact]
     public void S21960_every_kind_has_its_class_and_its_class_s_natural_size()
     {
-        Assert.Equal(83, Metrics().Count);
+        Assert.Equal(82, Metrics().Count);
         Assert.Subset(Metrics().Select(m => m.Kind.Id).ToHashSet(StringComparer.Ordinal), Constants.Union(Moments).ToHashSet(StringComparer.Ordinal));
         foreach (var module in Metrics())
         {
             var kind = module.Kind;
             Assert.Equal((kind.Id, Constants.Contains(kind.Id) ? FactClass.Constant : Moments.Contains(kind.Id) ? FactClass.Moment : FactClass.Live), (kind.Id, kind.Class));
             var natural = module.Descriptor.Sizing(module.Descriptor.CreateDefault()).Natural;
-            Assert.Equal((kind.Id, 300d, kind.Id == "rainNextHour" ? 120d : kind.Class == FactClass.Live ? 60d : 30d), (kind.Id, natural.Width, natural.Height));
+            Assert.Equal((kind.Id, 300d, kind.Class == FactClass.Live ? 60d : 30d), (kind.Id, natural.Width, natural.Height));
         }
     }
 
