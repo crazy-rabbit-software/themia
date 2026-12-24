@@ -168,8 +168,14 @@ public static class MusicLayout
     /// <summary>[S-21085] The larger forms' column and player start here; narrower, the cover keeps the room they would take.</summary>
     private static double Large => CardForms.Of(300);
 
-    /// <summary>[S-21082] The title takes 20 from here, and from <see cref="Twice"/> high: its two lines say all of a long title there, as they do at 14 in the card just under it.</summary>
-    private static double Titled => CardForms.Of(TitledColumn + 276);
+    /// <summary>[S-21082] Two lines at 20 hold a title of 32 letters whole in a column this wide ("Somewhere Between Here and There": 190, on one line 335).</summary>
+    private static double TitledColumn => CardForms.Of(192);
+
+    /// <summary>[S-21082] The title takes 20 beside the cover from here, and from <see cref="Twice"/> high: narrower its column would cut a title of 32 letters.</summary>
+    private static double Titled => Math.Max(Large, TitledColumn + CoverHeld + (3 * FamilySpace.Inset));
+
+    /// <summary>[S-21082] From here one line at 20 holds a title of 32 letters whole beside the cover of every card from <see cref="Block"/> high.</summary>
+    private static double TitledLine => CardForms.Of(572);
 
     /// <summary>[S-21085] A card this wide has its cover beside a column with the deck in it.</summary>
     private static double Acrosses => CardForms.Of(352);
@@ -191,11 +197,8 @@ public static class MusicLayout
     /// <summary>[S-21086] A Cover band this wide says what the flat card beside its shape says: the player too.</summary>
     private static double BandWide => CardForms.Of(520);
 
-    /// <summary>[S-21082] A Cover card's title takes 20 from here, over its band and in the card too flat for one: the band's one line says a long title whole.</summary>
-    private static double BandTitled => CardForms.Of(740);
 
-    /// <summary>[S-21082] A Cover card too flat for its band has the title's second line from here: narrower, the higher card's band has one line, no longer than its own.</summary>
-    private static double CoverTwice => CardForms.Of(550);
+
 
     /// <summary>[S-21092] Where a Cover band has its button beside the names; narrower, it stands on the picture.</summary>
     private static double BandKeys => CardForms.Of(170);
@@ -206,8 +209,6 @@ public static class MusicLayout
     /// <summary>[S-21085] What the text column beside a cover keeps, with the insets round it.</summary>
     private const double Column = 182, NarrowColumn = 136;
 
-    /// <summary>The column that says a long title whole on two lines at 14, and at 20.</summary>
-    private const double LongColumn = 240, TitledColumn = 336;
 
     /// <summary>[S-21093] What the slider and the buttons keep to what stands over them.</summary>
     private const double Follow = 2 * FamilySpace.S2;
@@ -297,7 +298,10 @@ public static class MusicLayout
         private bool _single;
 
         /// <summary>[S-21082] Whether the title's second line has its room in this box, whatever the title.</summary>
-        private bool Second => _single ? fw >= CoverTwice : fh >= Twice || (fw >= Skips && fh >= Block);
+        private bool Second => !_single && (fh >= Twice || (fw >= Skips && fh >= Block && !Lined));
+
+        /// <summary>[S-21082] Whether one line at 20 holds a title of 32 letters in this card.</summary>
+        private bool Lined => fw >= TitledLine;
 
         /// <summary>[S-21082] The track's picture: in the least boxes it stands in the title's place. The note for a missing one never does.</summary>
         private bool Drawn => Pictured && says.Covered;
@@ -824,19 +828,32 @@ public static class MusicLayout
             }
 
             var large = fw >= Large;
-            var (first, second) = fw >= (_single ? BandTitled : Titled) && fh >= Twice ? (FamilyType.Title, Body) : (Strong, Caption);
             var played = says.Player.Length > 0 && Named && fh >= (large ? Played : PlayedNarrow);
 
-            // The column says a long title's two lines whole or as much as the one line of a lower card, and grows before the cover does.
-            var least = Math.Max(Math.Max(Column - (3 * Inset), Math.Min(LongColumn, Math.Floor((fw - (3 * Inset)) / 2))), Math.Max(Math.Min(TitledColumn, fw - 276), Math.Floor(fw / 3)));
+            // The column holds a title of 32 letters whole, and a third of the card.
+            var least = Math.Max(Math.Floor(fw / 3), Math.Max(Column - (3 * Inset), Math.Min(TitledColumn, fw - CoverHeld - (3 * Inset))));
 
             const int most = 3;
+
+            // Beside the cover, or under it where that lets the cover be the larger one; a card too narrow for a column has it over them only.
+            // The names' room under a cover is the largest card's at every width, so the cover of a wider one is never the smaller.
+            var names = !Named ? 0 : Inset + ((Second ? 2 : 1) * Tall(FamilyType.Title)) + (Math.Min(Names.Count - 1, 2) * Tall(Body)) + (says.Player.Length > 0 ? FamilySpace.S1 + Tall(Caption) : 0);
+            double Under(double tall) => tall - Inset - deck - Follow;
+            double Beside(double wide, double tall) => !Named ? Math.Clamp(Math.Min(Under(tall) - Inset, wide - NarrowColumn), Small, full ? double.PositiveInfinity : NarrowCover)
+                : large ? Math.Min(Under(tall) - Inset, wide - least - (3 * Inset))
+                : Math.Min(Under(tall) - Inset, CoverHeld + wide - fw);
+            var over = Math.Min(fw - (2 * Inset), Math.Max(Under(fh) - Inset - names, Named && !large && fh >= SeeksNarrow ? Held(deck) : 0));
+            var above = over >= Small && (narrow || over > Beside(fw, fh) || (Named && !large && fh >= SeeksNarrow));
+
+            // The title takes 20 where a title of 32 letters stands whole at it, on its two lines or on one; without
+            // the cover the same, so the cover never sets it smaller.
+            var (first, second) = large && (_single || Lined || (fh >= Twice && (above || fw >= Titled))) ? (FamilyType.Title, Body) : (Strong, Caption);
 
             // A card much wider than high: the cover takes the whole height, the rest stands in the column at its right, until the deck under
             // both leaves the cover as large.
             var tallest = Math.Min(fh - (2 * Inset), fw - least - (3 * Inset));
             var beside = fw - tallest - (3 * Inset);
-            if (Pictured && fw >= Acrosses && tallest > Math.Min(fh - (2 * Inset) - Follow - deck, fw - least - (3 * Inset)) && fh >= (2 * Inset) + (2 * Tall(first)) + Tall(second) + Follow + DeckHeight(beside + _taken) && Both(beside + _taken))
+            if (Pictured && !above && fw >= Acrosses && tallest > Beside(fw, fh) && fh >= (2 * Inset) + ((Second ? 2 : 1) * Tall(first)) + Tall(second) + Follow + DeckHeight(beside + _taken) && Both(beside + _taken))
             {
                 // The cover takes what a transparent card gains; the column is as wide as before.
                 var side = tallest + Math.Min(w - fw, h - fh);
@@ -849,18 +866,9 @@ public static class MusicLayout
                 return;
             }
 
-            // Beside the cover, or under it where that lets the cover be the larger one; a card too narrow for a column has it over them only.
-            // The names' room under a cover is the largest card's at every width, so the cover of a wider one is never the smaller.
-            var names = !Named ? 0 : Inset + ((Second ? 2 : 1) * Tall(FamilyType.Title)) + (Math.Min(Names.Count - 1, 2) * Tall(Body)) + (says.Player.Length > 0 ? FamilySpace.S1 + Tall(Caption) : 0);
-            double Under(double tall) => tall - Inset - deck - Follow;
-            double Beside(double wide, double tall) => !RowCover ? 0
-                : !Named ? Math.Clamp(Math.Min(Under(tall) - Inset, wide - NarrowColumn), Small, full ? double.PositiveInfinity : NarrowCover)
-                : large ? Math.Min(Under(tall) - Inset, wide - least - (3 * Inset))
-                : Math.Min(Under(tall) - Inset, CoverHeld + wide - fw);
-            var over = Math.Min(fw - (2 * Inset), Math.Max(Under(fh) - Inset - names, Named && !large && fh >= SeeksNarrow ? Held(deck) : 0));
             var foot = Under(h);
             var content = 0d;
-            if (Pictured && over >= Small && (narrow || over > Beside(fw, fh) || (Named && !large && fh >= SeeksNarrow)))
+            if (Pictured && above)
             {
                 var side = over + Math.Min(w - fw, h - fh);
                 Spots.Add(new MusicSpot(MusicSlot.Cover, Inset, Inset, side, side));
@@ -868,7 +876,7 @@ public static class MusicLayout
             }
             else
             {
-                var side = Pictured ? Beside(w, h) : 0;
+                var side = RowCover ? Beside(w, h) : 0;
                 var x = Inset;
                 if (side > 0)
                 {
@@ -937,7 +945,7 @@ public static class MusicLayout
         {
             var seeks = fh >= CoverSeeks;
             var large = seeks && fw >= BandWide;
-            var first = fw < Wide ? Caption : fw >= BandTitled ? FamilyType.Title : Strong;
+            var first = fw < Wide ? Caption : large ? FamilyType.Title : Strong;
             var brief = fw < Brief;
             var names = !Named ? 0 : ((brief ? 2 : 1) * Tall(first)) + (Names.Count > 1 || large ? Tall(Caption) : 0);
             var room = w - (2 * Inset);
