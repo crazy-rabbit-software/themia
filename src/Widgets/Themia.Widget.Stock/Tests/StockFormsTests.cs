@@ -334,7 +334,7 @@ public sealed class StockFormsTests
     public void S21122_a_rate_s_rows_split_only_where_each_stands_whole_in_half_the_width()
     {
         int Count(double width) => Plan(Rate(), width, 500).Rows.Sum(r => r.Facts.Count);
-        Assert.Equal(1, Plan(Rate(), 330, 500).Rows.Count);
+        Assert.Single(Plan(Rate(), 330, 500).Rows);
         Assert.True(Count(340) >= Count(330));
         Assert.Equal(2, Plan(Rate(), 500, 500).Rows.Count);
     }
