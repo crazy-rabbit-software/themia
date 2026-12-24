@@ -342,7 +342,7 @@ public sealed class ClockPlanTests
     {
         var boxes = plan.Lines.Select(l => (X: FaceRules.Begin(l.X, l.Width, l.Held, l.Place), l.Y, W: l.Held, H: l.Height)).Concat(plan.Leaves.Select(l => (l.X, l.Y, W: l.Width, H: l.Height))).ToList();
         var across = Math.Max(boxes.Min(b => b.X), width - boxes.Max(b => b.X + b.W));
-        return Math.Min(across, Math.Max(boxes.Min(b => b.Y), height - boxes.Max(b => b.Y + b.H)) - (plan.Leaves.Count > 0 ? 0 : FaceRules.Over(FamilyType.Fitted(plan.Size))));
+        return Math.Min(across, Math.Max(boxes.Min(b => b.Y), height - boxes.Max(b => b.Y + b.H)) - (plan.Leaves.Count > 0 ? 0 : (FaceRules.Round * plan.Size)));
     }
 
     [Theory]
@@ -362,6 +362,44 @@ public sealed class ClockPlanTests
                     if (room > 4)
                     {
                         wrong.Add($"{i} {w}x{h}: {room}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}: " + string.Join("; ", wrong.Take(14)));
+    }
+
+    [Theory]
+    [InlineData(300, 130)]
+    [InlineData(600, 200)]
+    [InlineData(800, 300)]
+    public void S21481_a_leading_1_stands_at_the_boxs_edge_by_its_own_pixels(double width, double height)
+    {
+        // A 1 keeps 0.061 of its size beside itself, more than any other digit.
+        var line = Lay("digital", Says(true, false, false), width, height, true).Lines[0];
+        var ink = FaceRules.Begin(line.X, line.Width, line.Held, line.Place) - line.Reach.Start + (0.061 * line.Step.FontSize);
+        Assert.InRange(ink, 0, 4);
+    }
+
+    [Fact]
+    public void S21481_no_row_of_a_fitted_figures_pixels_is_cut_by_its_box()
+    {
+        List<string> wrong = [];
+        foreach (var says in new[] { Says(true, false, false), Says(false, true, false) })
+        {
+            for (var w = 40; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 400; h += 10)
+                {
+                    foreach (var line in Lay("digital", says, w, h, true).Lines)
+                    {
+                        // Round figures reach 0.012 of their size over the capitals and under the baseline; a drawn edge takes up half a DIP more.
+                        var (size, foot) = (line.Step.FontSize, line.TextTop + (2210 / 2724.0 * line.Step.LineHeight));
+                        if (foot + (0.012 * size) + 0.5 > h || foot - (0.712 * size) < 0)
+                        {
+                            wrong.Add($"{w}x{h}: {line.Part} on {size}, {foot - (0.712 * size):0.0} to {foot + (0.012 * size):0.0}");
+                        }
                     }
                 }
             }

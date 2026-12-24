@@ -242,7 +242,9 @@ public static class ClockFace
             }
 
             var form = Pick("figures" + most.FontSize, laying => laying.Figures().Where(f => f.Step.FontSize <= most.FontSize))!;
-            if (bare && Fitted(FitFigures(), form.Detail, form.Seconds) is { } fit)
+
+            // In the lowest boxes the text's own step may stand where a size with room at the edges does not: the time is not made smaller than it.
+            if (bare && Fitted(FitFigures(), form.Detail, form.Seconds) is { } fit && fit.Size >= Math.Min(FamilyType.BaseOf(form.Step), FamilyType.BodySize))
             {
                 return new(ClockShown.Figures, fit.Size, fit.Lines, null, []) { Seconds = form.Seconds };
             }
@@ -528,19 +530,27 @@ public static class ClockFace
             return (runs, held);
         }
 
+        /// <summary>The room a digit keeps beside itself; none is known of another script's.</summary>
+        private double Spare(TypeStep size) => char.IsAsciiDigit(says.Hour[0]) ? Math.Floor(size.FontSize * FaceRules.Bearing) : 0;
+
         private FaceItem FitLine(TypeStep size, bool seconds, bool meridiem)
         {
             var (runs, held) = Tail(size, FamilyType.Regular(size), seconds, meridiem, led: true);
             // Its last letter may be any script's, which keeps less room beside itself than a digit does.
-            var reach = Math.Floor(size.FontSize * FaceRules.Bearing * (meridiem ? 0.5 : 1));
-            return new FaceItem("time", [new(Time, size), .. runs], held + Across(says.Widest + says.Between + says.Widest, size) - (2 * reach), 0, Figure: true, reach);
+            var end = !meridiem ? Spare(size) : says.Meridiem!.EndsWith('M') && says.WidestMeridiem!.EndsWith('M') ? Math.Floor(FamilyType.FittedUnit(size).FontSize * FaceRules.BearingOfM) : 0;
+
+            // Twelve hours have two digits only behind a 1; an hour of one digit is so much narrower that it is held to the same.
+            var one = Spare(size) > 0 ? Math.Floor(size.FontSize * FaceRules.BearingOfOne) : 0;
+            var start = Twelve && says.Hour[0] == '1' && says.Hour.Length > 1 ? one : Spare(size);
+            var least = Twelve && (says.Hour[0] == '1' || says.Hour.Length == 1) ? one : start;
+            return new FaceItem("time", [new(Time, size), .. runs], held + Across(says.Widest + says.Between + says.Widest, size) - least - end, 0, Figure: true, new(start, end));
         }
 
         private List<FaceItem> FitStack(TypeStep size, bool seconds, bool meridiem)
         {
             var gap = Math.Max(4, Math.Round(size.FontSize * 0.16));
-            var reach = Math.Floor(size.FontSize * FaceRules.Bearing);
-            var held = Across(says.Widest, size) - (2 * reach);
+            var reach = new FaceReach(Spare(size), Spare(size));
+            var held = Across(says.Widest, size) - reach.Start - reach.End;
             List<FaceItem> items = [new("time", [new(says.Hour, size)], held, 0, Figure: true, reach), new("minutes", [new(says.Minute, size)], held, gap, Figure: true, reach)];
             if (seconds || meridiem)
             {
@@ -997,7 +1007,7 @@ public static class ClockFace
         {
             var time = Line(step, false, Twelve);
             var most = Math.Min(DialMost, Room(w));
-            var top = h - Math.Ceiling((h - Room(h)) / 2) - (bare ? FaceRules.Over(step) : FaceRules.FootOf(h, bare)) - DialGap;
+            var top = h - Math.Ceiling((h - Room(h)) / 2) - (bare ? 1 : FaceRules.FootOf(h, bare)) - DialGap;
             var small = step == FamilyType.BodyStrong || BesideIt(step, at < 0 ? -1 : Told.Count - 1) is not null;
             if (time.Held > _inner)
             {

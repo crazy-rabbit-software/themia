@@ -147,7 +147,7 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   background"): with no card drawn, the room a step leaves reads as padding. The steps still decide what is said there, as on a card; the time then stands on the
   largest whole size at which it is whole with its AM or PM and its seconds, on one line, over two, or beside its city, whichever is the largest
   (`FamilyType.Fitted`, the family's one size that is no step), so the figures stand no more than 4 from the nearer pair of the box's edges, a pixel or two kept for
-  what round figures reach over their line, and the room a digit keeps at its own sides let over the box's ends. Flip's leaves are fitted the same way; Words takes the largest size at which every sentence of the day stands whole, so a
+  what round figures reach over their line, and the room its first digit and its last letter keep at their own sides let over the box's ends. Flip's leaves are fitted the same way; Words takes the largest size at which every sentence of the day stands whole, so a
   short sentence, or one that breaks between two sizes, stands further in. A city's line stays on the steps, by the box's height. Where a fact joins, the
   time gives way to it; between boxes that say the same a larger one never draws it smaller. On a card the steps stay. Tests `ClockPlanTests.S21481_`.
 - **[S-21475]** **Cut styles**: a clock saved as Stacked, Minimal, Thin row, Row or Tile is Digital, the default an unknown style is repaired to, logged ([S-6004]):

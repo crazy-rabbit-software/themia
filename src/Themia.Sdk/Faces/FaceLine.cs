@@ -21,8 +21,8 @@ public enum FacePlace
 /// </summary>
 public sealed record FaceLine(string Part, IReadOnlyList<FaceRun> Runs, double X, double Y, double Width, double Height, FacePlace Place, double Held, bool Figure)
 {
-    /// <summary>[S-21481] The room a figure keeps at its own sides, let over the line's ends: a line fitted to its box stands there by what is seen of it.</summary>
-    public double Reach { get; init; }
+    /// <summary>[S-21481] The room its first and its last letter keep at their own sides, let over the line's ends: a line fitted to its box stands there by what is seen of it.</summary>
+    public FaceReach Reach { get; init; }
 
     /// <summary>The step whose line the text is set in: its tallest run's.</summary>
     public TypeStep Step => Runs.MaxBy(r => r.Step.FontSize).Step;
@@ -35,8 +35,11 @@ public sealed record FaceLine(string Part, IReadOnlyList<FaceRun> Runs, double X
         => other is not null && Part == other.Part && (X, Y, Width, Height, Place, Figure) == (other.X, other.Y, other.Width, other.Height, other.Place, other.Figure) && Reach == other.Reach && Runs.SequenceEqual(other.Runs);
 }
 
+/// <summary>[S-21481] What a line's text reaches over its start and its end, whole DIPs.</summary>
+public readonly record struct FaceReach(double Start, double End);
+
 /// <summary>[S-21472] A line before it has its place: its runs, the gap over it and the width it is held to.</summary>
-public sealed record FaceItem(string Part, IReadOnlyList<FaceRun> Runs, double Held, double Gap = 0, bool Figure = false, double Reach = 0)
+public sealed record FaceItem(string Part, IReadOnlyList<FaceRun> Runs, double Held, double Gap = 0, bool Figure = false, FaceReach Reach = default)
 {
     /// <summary>Its box's height: figures their digits, words their line.</summary>
     public double Height => Figure ? FaceRules.Cap(Runs.MaxBy(r => r.Step.FontSize).Step) : Runs.Max(r => r.Step.LineHeight);
@@ -57,14 +60,17 @@ public static class FaceRules
     /// </summary>
     public const double Baseline = 0.811;
 
-    /// <summary>[S-21481] The room every digit keeps at its own sides, in its size: no digit's pixels stand further out.</summary>
-    public const double Bearing = 0.025;
+    /// <summary>[S-21481] The room every digit keeps at its own sides, in its size: no digit's pixels stand further out. A 1 keeps more, and an M ("AM", "PM") more still.</summary>
+    public const double Bearing = 0.025, BearingOfOne = 0.06, BearingOfM = 0.075;
 
     /// <summary>The height of a step's digits.</summary>
     public static double Cap(TypeStep step) => Math.Round(LineInk.FaceCap * step.FontSize);
 
-    /// <summary>[S-21481] What round figures reach over their line and under it: kept free at a box's edge, where a row of their pixels would be cut.</summary>
-    public static double Over(TypeStep step) => Math.Max(1, Math.Ceiling(step.FontSize * 0.015));
+    /// <summary>[S-21481] What round figures reach over their line and under it, and one for the places rounded to whole DIPs: kept free at a box's edge, where a row of their pixels would be cut.</summary>
+    public static double Over(TypeStep step) => Math.Ceiling(1 + (step.FontSize * Round));
+
+    /// <summary>What a round figure reaches over the capitals and under the baseline, in its size.</summary>
+    public const double Round = 0.012;
 
     /// <summary>Where a text on <paramref name="step"/> begins for its digits to stand in the middle of <paramref name="height"/>.</summary>
     public static double FigureTop(TypeStep step, double height) => Math.Round((height / 2) + (Cap(step) / 2) - (Baseline * step.LineHeight));
