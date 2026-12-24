@@ -13,10 +13,27 @@ internal sealed partial class GalleryView : IWidgetPreviewState
     /// <summary>Where the empty, missing and failed states say they looked: a name only, never a folder of this PC.</summary>
     private const string PreviewFolder = @"C:\Users\Robin\Pictures";
 
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "slideshow", "grid", "file", "sticker", "controls", "empty", "missing", "failed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "slideshow", "grid", "file", "sticker", "controls", "nofolder", "empty", "missing", "failed"];
+
+    /// <summary>The state without a folder draws the card's Set up line, as the desktop does.</summary>
+    WidgetConfig? IWidgetPreviewState.DrawnConfig => _drawn;
+
+    private GalleryConfig? _drawn;
 
     public async Task ShowPreviewStateAsync(string state)
     {
+        _drawn = null;
+        if (state == "nofolder")
+        {
+            _watch?.Dispose();
+            _watch = null;
+            _config = _drawn = new GalleryConfig { Source = GallerySource.Folder };
+            _scan = GalleryScan.Of(GalleryStatus.NoFolder);
+            _pictures = [];
+            Lay();
+            return;
+        }
+
         // [S-6714] A scan with nothing to draw, as the Status row says it: plain, a problem, a problem with Retry.
         if (state is "empty" or "missing" or "failed")
         {

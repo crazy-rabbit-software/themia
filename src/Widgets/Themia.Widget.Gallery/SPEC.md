@@ -19,7 +19,7 @@ opening through its launcher),
 `GalleryPlan.cs` (where the pictures stand, pure), `StickerOutline.cs`
 (the outline from a second decode), `GalleryMenu.cs` (its properties-menu lines: the folder through the SDK's
 `PickFolder`, the picture file through `SettingsHost.OwnPicker`), `Preview/` (Debug renders:
-`--state sample|slideshow|grid|file|sticker|controls|empty|missing|failed`, Windows' own wallpapers),
+`--state sample|slideshow|grid|file|sticker|controls|nofolder|empty|missing|failed`, Windows' own wallpapers),
 `Localization/Locales/` (its own `GalleryStr`, 30 languages, its style names included). Tests:
 `Tests/GalleryLayoutTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's rules is
 the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
@@ -32,9 +32,11 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   beside it; one over 1.7 times as high as wide (from 30 wide) has it on top as a square and the next ones under it. They share
   what is left evenly, as many as come nearest a square (in a column 16 : 9); a folder with too few shares the card alike. A turn moves
   all of them on by one. Every cell has a picture, none stands twice, 4 apart, inner corners 4. A new gallery of either style is 300 × 200.
-- **[S-21343]** **Many pictures** (`GalleryStyle.Grid`): even cells about 64 wide, about 100 from a shorter side of 200, near 4 : 3, as
-  many as the card holds up to **Pictures**; a larger card has more of them, not larger ones. With fewer pictures than that the most that
-  fill cells between 1 : 1.4 and 2.4 : 1, the shape nearest 4 : 3 of equals; where none does, one picture.
+- **[S-21343]** **Many pictures** (`GalleryStyle.Grid`): as many as the card holds up to **Pictures**, or all there are. The columns
+  come from the width alone (2 from 98, 3 from 166, then one about every 100) and the rows from the height alone (2 from 86, 3 from
+  146, then one about every 75), so a card larger either way never shows fewer; a cell grows only where the count stays. They
+  stand in even cells between 1 : 1.4 and 2.4 : 1, the shape nearest 4 : 3; where no even grid of the count has that, in rows that
+  differ by one, the shorter first. No cell is empty.
 - **[S-21344]** Mosaic and Scatter went and load as Many pictures, each said once in the log ([S-21330]).
 - **[S-6402]** The gallery's styles ([S-6000]) are `GalleryConfig.Style` (`"style": "slideshow"|"grid"`): **One picture** and **Many
   pictures**, a folder's choice: one picture file and the photo of the day are that one picture in either, whatever the card's shape
@@ -43,7 +45,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   fills its cell is cropped with its kept band's middle at 40 % of its height (root [S-21340]).
 - **[S-769]** The slideshow's buttons, with more than one picture: Previous, Pause or Resume, Next on the plate over the lower end corner
   (root [S-21341]), only while the pointer is over the card or it has the keyboard focus, also while paused; under 160 wide Pause alone,
-  under 30 high none. Pause is not persisted. `--state controls` draws it.
+  and none where the plate would cover more than a third of the picture (a click still pauses). Pause is not persisted. `--state controls` draws it.
 - **[S-20885]** **A sticker's outline is a share of the sticker** (`GalleryPlan.OutlineAt`): the width set is a new card's (200 on its
   shorter side), thinner in a smaller and wider in a larger one, at least 1; a picture smaller than its card is worked out
   at up to four times its pixels, so the outline is no staircase. Tests `GalleryLayoutTests.S20885_`.

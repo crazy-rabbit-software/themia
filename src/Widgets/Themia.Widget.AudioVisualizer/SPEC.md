@@ -9,7 +9,7 @@ Owning files: everything in this folder: `AudioVisualizerModule.cs` (descriptor,
 context), `AudioVisualizerConfig.cs` (its three styles and the names that went), `VisualizerArrangement.cs` (where words and
 graph stand in any box, pure), `VisualizerBands.cs` (bands to bars, curve and spokes, pure), `VisualizerSound.cs` (what is
 playing and when it is silent, pure), `AudioVisualizerView.cs` (the feeds, the words, the silence), `SpectrumCanvas.cs` (the
-drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|notrack|graph|sunk|quiet|unavailable`),
+drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|longname|notrack|graph|sunk|quiet|unavailable`),
 `Localization/Locales/` (its own `AudioVisualizerStr`). Tests: `Tests/AudioVisualizerTests.cs` (run by
 `tests/Themia.Modules.Tests`).
 
@@ -20,25 +20,29 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|notra
   view, one capture. A new Wave or Bars is 300 × 130, a new Ring 200 × 200; any size after that ([S-20600]).
 - **[S-21332]** **The styles that went load as their successor** ([S-21330]): Mirrored and LED as Bars, Radial as Ring, Waveform as
   Wave, each said once in the log at load. Their names still find the widget in search ([S-943]).
-- **[S-21333]** **The arrangement is one pure rule** (`VisualizerArrangement.For`): under 100 wide or 60 high the graph has the
-  whole card; from there the track's name stands over it (Strong; Caption under 140 wide), the artist at its line's end from
-  300 wide in a card under 100 high, where the name keeps the 176 it had alone, under it from 100 high; from 400 × 200 Title and Body. The album follows the artist from
-  300 wide, the two one text that may end in an ellipsis. A larger card never says less nor smaller. Where a large text size leaves the graph
+- **[S-21333]** **The arrangement is one pure rule** (`VisualizerArrangement.For`): from 100 wide and 60 high (a ring: 150 high) the
+  track's name stands over the graph (Strong; Caption under 140 wide), the artist after it on its line from 300 wide in a card under
+  100 high, in the room the name leaves, under it from 100 high; from 400 × 200 (a ring: 400 × 300) Title and Body.
+  A lower card has the name beside the graph from 220 × 30, in every style; any other the graph alone. The album follows the artist
+  from 300 wide, the two one text that may end in an ellipsis. A larger card never says less nor smaller nor in less room. Where a large text size leaves the graph
   under 16 the words go. Words keep 12 from both sides on every ground; the wave runs to the card's edges.
 - **[S-21334]** **Wave and Bars.** The wave: one point every 8 wide, 5 to the analyser's 24, a curve through them clamped into its
-  box, its 2 line over the 16 % wash to the card's foot. Bars: one every 12, 3 to 24, 4 apart (every 6, 2 apart under 50 wide),
-  each the wash with a 2 line at its level. A point or bar is the loudest band of its group; a bad level is silence.
+  box, its 2 line over the 16 % wash to the card's foot. Bars: one every 12, 3 to 24, 4 apart (closer in a small
+  card, never fewer than a smaller one has), each the wash with a 2 line at its level. A point or bar is the loudest band of its group; a bad level is silence.
 - **[S-21335]** **Ring**: spokes from half its radius outwards, the bass at the top, the left half the right's mirror; 12 under 30
-  across, 24 under 80, 48 from there. In the middle under its words; from 200 wide and twice as wide as high it stands at the
-  left and the words beside it (one line under 60 high; Title from 400 × 160, where the ring leaves the words 200).
+  across, 24 under 80, 48 from there. Under its words it stands one gap below them, as large as the card leaves, the bare room at
+  the foot. Beside them (under 150 high) it stands at the left at the card's height, at most 80; the words' room comes from the
+  width alone, one line under 60 high. Alone in the middle: also in a card 100 to 219 wide and under 150 high, which has no name
+  on purpose. Over the ring the name would make it smaller than in a smaller card, beside it there is no room, and the name is the
+  lesser fact here. A larger card never has a smaller ring.
 - **[S-21336]** **What is playing** (the part `VisualizerPart.Playing`, shown on a new card, [S-19000]; the right-click menu's "What is playing"): the title, artist and album of
   Windows' media session (`IWidgetHost.Media`), only while it says something plays. Off, the graph alone, and the session is not
   read.
 - **[S-21337]** **Sound without a track** says "Playing" and the output it is heard on; with no output name nothing, and the graph
   has the card.
 - **[S-21338]** **Silence**: 5 seconds after the last sound (1 after it is first shown) the graph goes and "Nothing playing" stands
-  where the name stood, in Caption, tertiary, or "Quiet" there where the sentence would be cut; under 100 wide "Quiet" in the middle, under 40 (or
-  in a narrow card from 100 high) a short line; on a Transparent ground nothing. Until then the track that stopped keeps its name, so a gap between two tracks
+  where the name stood, in Caption, tertiary, or "Quiet" there where the sentence would be cut; under 100 wide "Quiet" in the
+  middle, under 40 a short line; on a Transparent ground nothing. Until then the track that stopped keeps its name, so a gap between two tracks
   does not flicker. The next sound brings all of it back at once.
 - **[S-14265]** **Unavailable is the message** (owner, 2026-12-10, WR-44): a device the capture cannot reach ([S-3204]) is the
   message in the problem tone in place of the face ([S-18670]: the visualizer's glyph, "Audio output unavailable"), taking no

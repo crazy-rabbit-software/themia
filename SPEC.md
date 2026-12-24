@@ -18311,8 +18311,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   `PictureCropTests.S21340_`.
 - **[S-21341]** **The buttons over a picture stand on one plate** (`PicturePlate`, `PicturePlates`): line buttons on the scrim at the
   picture's lower end corner, 8 from its edges, there only under the pointer or with the keyboard focus. All of them from 160
-  wide, the main one alone in a narrower picture, none under 30 either way. They are the right-click menu's, never one that is
-  only there. Its users: the gallery and the video stream. Tests `PictureCropTests.S21341_`.
+  wide, the main one alone in a narrower picture, none under 30 either way or where the plate
+  would cover more than a third of the picture. They are the right-click menu's, never one that is only there. Its users: the gallery and the video stream. Tests `PictureCropTests.S21341_`.
 - **[S-18720]** **The checks judge a picture card by the base** (Debug's layout dump, `--layout-json`): the base names its
   picture (`pictures`, `PictureMark`) and its parts (`pictureBase`: the picture's box, the foot item's room, over or under,
   the chip's box where it shows; the ink drawn inside the picture marked `pic`). What the widget holds in the picture is the
