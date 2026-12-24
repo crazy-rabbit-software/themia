@@ -388,7 +388,7 @@ internal static class SceneRender
         // its own after the cards drew their states, so every card that follows a topic shows it.
         if (job.Scene.Links is { } pointing)
         {
-            pointing.Apply(links.Join(), DateTimeOffset.Now);
+            pointing.Apply(links.Join(), SampleDay.Now);
             await RenderHarness.SettleAsync(canvas, shot).ConfigureAwait(true);
         }
 

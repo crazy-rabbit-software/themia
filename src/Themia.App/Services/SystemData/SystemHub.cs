@@ -87,6 +87,9 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         return new Feed<T>(key, reader, project);
     }
 
+    /// <inheritdoc />
+    public DateTimeOffset Now => _machine.Now;
+
     /// <summary>[S-14961] The network adapters of the machine it reads (this PC, or the sample PC in a render), for the Adapter line.</summary>
     public IReadOnlyList<Themia.Core.Widgets.NetworkAdapterEntry> Adapters() => _machine.Adapters();
 

@@ -7643,6 +7643,13 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   it sets the hub): Drive and Drive facts show System (C:), the USB sticks list the stick, and a scene or a
   recipe never shows this PC's drives or a drive that is not connected. The disk meter's volumes are the
   same two fixed drives, named alike. Tests `SamplePcTests.S11802_`.
+- **[S-22452]** **A sample picture never shows this PC's clock.** A widget that ticks took the real time when the minute turned
+  while its sample was drawn (moonset said 05:54 for 10:42), and the sample PC's meters said "highest at" the real time. Two
+  shared pieces hold the moment. The render's ticker stands still (`Ticker.Still`: a subscriber is called as it subscribes and
+  never again) while the sample machine is installed (`RenderMachine.Install`) and from the first preview state on. A
+  system reading's moment is the hub's (`ISystemFeeds.Now`: now for this PC, `SampleDay.Now` for the sample PC), and what
+  says a time from a reading asks it, never the clock; a scene points at its moments from `SampleDay.Now` too. A view that
+  reads the clock as it draws holds its own sample's moment ([S-2050]). Tests `SampleMomentTests.S22452_`.
 - **[S-17474]** The sample machine's network has three adapters with an address, busiest first: the Wi-Fi (all of the
   totals), a work VPN (`10.8.0.12`, a small share of the Wi-Fi's traffic as its own) and the WSL virtual switch
   (`172.27.240.1`, none); the dock's Ethernet stays unplugged and unlisted. The throughput's totals, the busiest adapter

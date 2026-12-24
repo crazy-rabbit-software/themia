@@ -33,6 +33,9 @@ internal abstract class SystemMachine
     /// <summary>Whether its readings move: the hub then ticks and listens to Windows' events.</summary>
     public abstract bool Live { get; }
 
+    /// <summary>[S-22452] The moment its newest readings are of.</summary>
+    public abstract DateTimeOffset Now { get; }
+
     /// <summary>A reader of <paramref name="source"/> (<paramref name="target"/>: a ping host, else empty); the hub opens it.</summary>
     public abstract HubSource<T> Open<T>(SourceId<T> source, string target);
 

@@ -13,6 +13,12 @@ namespace Themia.Sdk;
 public interface ISystemFeeds
 {
     /// <summary>
+    /// [S-22452] The moment its newest readings are of: now for this PC, the sample day's moment for the sample PC. What a
+    /// widget says a time from its readings with ("highest at 10:31", "until 14:23"), never the clock itself.
+    /// </summary>
+    DateTimeOffset Now { get; }
+
+    /// <summary>
     /// [S-2506] Watch a source's snapshots (<paramref name="target"/>: a ping host). Never calls back
     /// from inside this call: the current value, when there is one, is <see cref="IFeedWatch{T}.Value"/>;
     /// every read after this is <paramref name="onSample"/>. Dispose to let go.

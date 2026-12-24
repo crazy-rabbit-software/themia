@@ -19,24 +19,32 @@ namespace Themia.App.Shell.Gallery;
 /// </summary>
 internal static class RenderMachine
 {
-    /// <summary>[S-1931] Install the sample machine's hub; dispose to take it away again.</summary>
+    /// <summary>
+    /// [S-1931] Install the sample machine's hub; dispose to take it away again. [S-22452] The sample machine is one moment, so
+    /// the render's <paramref name="ticker"/> stands still with it.
+    /// </summary>
     public static IDisposable Install(Ticker ticker, DispatcherQueue dispatcher)
     {
         ArgumentNullException.ThrowIfNull(ticker);
         ArgumentNullException.ThrowIfNull(dispatcher);
-        return new Installed(SampleMachine.Hub(ticker, dispatcher), SampleMachine.Drives());
+        return new Installed(ticker, SampleMachine.Hub(ticker, dispatcher), SampleMachine.Drives());
     }
 
     private sealed class Installed : IDisposable
     {
+        private readonly Ticker _ticker;
+        private readonly bool _stillBefore;
         private readonly SystemHub _hub;
         private readonly SystemHub? _before;
         private readonly IDrives _drivesBefore;
         private readonly SampleLists _lists = new();
         private bool _disposed;
 
-        public Installed(SystemHub hub, IDrives drives)
+        public Installed(Ticker ticker, SystemHub hub, IDrives drives)
         {
+            _ticker = ticker;
+            _stillBefore = ticker.Still;
+            ticker.Still = true;
             _hub = hub;
             _before = AppServices.System;
             AppServices.System = hub;
@@ -64,6 +72,7 @@ internal static class RenderMachine
             _lists.Dispose();
 
             _hub.Dispose();
+            _ticker.Still = _stillBefore;
         }
     }
 
