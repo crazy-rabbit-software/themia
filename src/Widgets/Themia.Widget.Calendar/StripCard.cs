@@ -99,7 +99,7 @@ public sealed record StripCard(IReadOnlyList<CardPart<StripPart>> Parts, double 
             card.Room(StripPart.Columns, w - s - columns, 6, columns, h - 28);
             card.Words(StripPart.Letters, w - s - columns, h - 20, columns, FamilyType.Caption, PartSide.Middle);
         }
-        else if (w < CardBar.LeastWidth)
+        else if (w < CalendarBar.LeastWidth)
         {
             bar = 8;
             var tall = h >= 200;

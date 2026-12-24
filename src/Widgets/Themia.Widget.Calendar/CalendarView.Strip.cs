@@ -22,7 +22,7 @@ internal sealed partial class CalendarView
     private StripCard StripOf(double width, double height, double band)
     {
         var card = StripCard.Of(width, height, band);
-        return _corner is { } mark && CardBar.Beside(card.Parts, mark) is { } beside ? card with { Parts = beside } : card;
+        return _corner is { } mark && CalendarBar.Beside(card.Parts, mark) is { } beside ? card with { Parts = beside } : card;
     }
 
     private void DrawStrip(CardPanel panel, double width, double height, double band)
@@ -83,7 +83,7 @@ internal sealed partial class CalendarView
 
                 case StripPart.Events:
                     var beside = width >= StripCard.BesideWidth * Unit;
-                    var row = width < CardBar.LeastWidth * Unit ? EventRowLayout.Regular : EventRowLayout.Dense;
+                    var row = width < CalendarBar.LeastWidth * Unit ? EventRowLayout.Regular : EventRowLayout.Dense;
                     List(panel, part.Box, EventLines(room, row, chosen, Asked().Last, gaps: beside && height >= 380 * Unit, heading: beside && height >= 260 * Unit, wholeTo: card.Parts.Any(p => p.Part == StripPart.AllDay) ? last : null));
                     break;
 

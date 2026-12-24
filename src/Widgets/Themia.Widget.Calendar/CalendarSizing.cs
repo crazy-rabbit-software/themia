@@ -74,7 +74,7 @@ public static class CalendarSizing
     /// <summary>[S-21835] A new year whose days are numbers: all twelve, four a line.</summary>
     private static SizeDip NumbersYear
         => new(ItemSize.Optimal(YearBlock.Numbers.RoomOf(4) + (2 * FamilySpace.Inset), ItemGrid.Default()),
-            ItemSize.Optimal(CardBar.Band + 60 + (3 * YearBlock.Numbers.PitchY), ItemGrid.Default()));
+            ItemSize.Optimal(CalendarBar.Band + 60 + (3 * YearBlock.Numbers.PitchY), ItemGrid.Default()));
 
     /// <summary>The kind's own sizing, its head aside.</summary>
     public static WidgetSizing BodySizing(CalendarKindConfig config) => config switch

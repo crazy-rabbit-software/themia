@@ -9,27 +9,27 @@ namespace Themia.Widget.Calendar.Tests;
 /// <summary>[S-21820]..[S-21825] [S-21834] [S-21836] The cards of the month, the year and the week strip in every box from 20 to 1000 by 800.</summary>
 public sealed class CalendarCardsTests
 {
-    private const int Step = 10, MostWidth = 1000, MostHeight = 800;
+    private const int Step = 10, Widest = 1000, Highest = 800;
 
-    private static double Band(double width, double height) => CardBar.Stands(width, height) ? CardBar.Band : 0;
+    private static double Band(double width, double height) => CalendarBar.Stands(width, height) ? CalendarBar.Band : 0;
 
-    private static bool MonthBar(double width, double height) => CardBar.Stands(width, height, CardBar.MonthHeight);
+    private static bool MonthBar(double width, double height) => CalendarBar.Stands(width, height, CalendarBar.MonthHeight);
 
     private static MonthCard Month(double width, double height, int weeks = 5, bool lines = false, bool bar = true)
-        => MonthCard.Of(width, height, bar && MonthBar(width, height) ? CardBar.Band : 0, weeks, lines);
+        => MonthCard.Of(width, height, bar && MonthBar(width, height) ? CalendarBar.Band : 0, weeks, lines);
 
     private static YearCard Year(double width, double height, bool numbers = false, bool bar = true) => YearCard.Of(width, height, bar ? Band(width, height) : 0, numbers);
 
     private static StripCard Strip(double width, double height, bool bar = true) => StripCard.Of(width, height, bar ? Band(width, height) : 0);
 
     private static IEnumerable<(int Width, int Height)> Boxes()
-        => from width in Enumerable.Range(2, (MostWidth / Step) - 1) from height in Enumerable.Range(2, (MostHeight / Step) - 1) select (width * Step, height * Step);
+        => from width in Enumerable.Range(2, (Widest / Step) - 1) from height in Enumerable.Range(2, (Highest / Step) - 1) select (width * Step, height * Step);
 
     /// <summary>Every part whole DIPs, inside the card, on none of the others; words at least the card's inset from its sides where it has one.</summary>
     private static void Stands<T>(string kind, IReadOnlyList<CardPart<T>> parts, double width, double height)
         where T : struct, Enum
     {
-        var body = height - (typeof(T) == typeof(MonthPart) ? MonthBar(width, height) ? CardBar.Band : 0 : Band(width, height));
+        var body = height - (typeof(T) == typeof(MonthPart) ? MonthBar(width, height) ? CalendarBar.Band : 0 : Band(width, height));
         Assert.NotEmpty(parts);
         foreach (var part in parts)
         {
@@ -89,16 +89,16 @@ public sealed class CalendarCardsTests
         {
             var mark = new GraphBox(width - 17, FamilySpace.S1, 16, 16);
             var whole = Year(width, height).Parts;
-            var beside = CardBar.Beside(whole, mark);
+            var beside = CalendarBar.Beside(whole, mark);
             Assert.NotNull(beside);
             Assert.Equal(whole.Select(p => p.Part), beside.Select(p => p.Part));
             Assert.DoesNotContain(beside, p => p.Box.X + p.Box.Width > mark.X && p.Box.Y < mark.Y + mark.Height);
-            Assert.NotNull(CardBar.Beside(Month(width, height).Parts, mark));
-            Assert.NotNull(CardBar.Beside(Strip(width, height).Parts, mark));
+            Assert.NotNull(CalendarBar.Beside(Month(width, height).Parts, mark));
+            Assert.NotNull(CalendarBar.Beside(Strip(width, height).Parts, mark));
         }
 
         // Days across the whole card do not make room: the card is laid beside the mark.
-        Assert.Null(CardBar.Beside(Strip(300, 120).Parts, new GraphBox(283, 4, 16, 16)));
+        Assert.Null(CalendarBar.Beside(Strip(300, 120).Parts, new GraphBox(283, 4, 16, 16)));
     }
 
     [Fact]
@@ -107,7 +107,7 @@ public sealed class CalendarCardsTests
         foreach (var (width, height) in new[] { (180, 200), (300, 230), (560, 400), (900, 700) })
         {
             Assert.Equal(Month(width, height).Parts.Select(p => p.Part), MonthCard.Of(width, height, 0, 5).Parts.Select(p => p.Part).Intersect(Month(width, height).Parts.Select(p => p.Part)));
-            Assert.Equal(CardBar.Lead + 6, MonthCard.Of(width, height, 0, 5).Days!.Value.Box.Y);
+            Assert.Equal(CalendarBar.Lead + 6, MonthCard.Of(width, height, 0, 5).Days!.Value.Box.Y);
         }
     }
 
@@ -226,10 +226,10 @@ public sealed class CalendarCardsTests
     [Fact]
     public void S21834_the_list_beside_the_year_neither_moves_nor_resizes_its_months()
     {
-        for (var height = 330; height <= MostHeight; height += Step)
+        for (var height = 330; height <= Highest; height += Step)
         {
             var alone = Year(YearCard.BesideWidth - Step, height);
-            for (var width = YearCard.BesideWidth; width <= MostWidth; width += (int)Step)
+            for (var width = YearCard.BesideWidth; width <= Widest; width += (int)Step)
             {
                 var beside = Year(width, height);
                 Assert.Contains(beside.Parts, p => p.Part == YearPart.List);
@@ -272,14 +272,14 @@ public sealed class CalendarCardsTests
     public void S20611_the_smallest_forms_reach_the_edges_of_no_card_and_not_past_them(double card)
     {
         var taken = Themia.Sdk.Kit.FamilySpace.TakenAt(card);
-        var (at, width) = CardBar.OnNoCard(card + (2 * taken));
+        var (at, width) = CalendarBar.OnNoCard(card + (2 * taken));
         Assert.True(width < 100);
 
         // A line in the middle has no inset of its own, a wider one its 4: either starts at the card's edge and ends at it.
-        var inset = width < CardBar.Middled ? 0 : Themia.Sdk.Kit.FamilySpace.S1;
+        var inset = width < CalendarBar.Middled ? 0 : Themia.Sdk.Kit.FamilySpace.S1;
         Assert.InRange(at + inset - taken, -2, 2.5);
         Assert.True(width - (2 * inset) <= card + 4, $"{width} over {card}");
-        Assert.Equal((0, 324), CardBar.OnNoCard(324));
+        Assert.Equal((0, 324), CalendarBar.OnNoCard(324));
     }
 
     [Fact]

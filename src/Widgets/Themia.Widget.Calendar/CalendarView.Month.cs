@@ -24,7 +24,7 @@ internal sealed partial class CalendarView
     private MonthCard MonthOf(double width, double height, double band)
     {
         var card = MonthCard.Of(width, height, band, MonthPlan.Shown(_anchor, _config.EffectiveWeekStart).Count, _config is CalendarWidgetConfig { ListsEvents: true });
-        return _corner is { } mark && CardBar.Beside(card.Parts, mark) is { } beside ? card with { Parts = beside } : card;
+        return _corner is { } mark && CalendarBar.Beside(card.Parts, mark) is { } beside ? card with { Parts = beside } : card;
     }
 
     private void DrawMonth(CardPanel panel, double width, double height, double band)
@@ -90,7 +90,7 @@ internal sealed partial class CalendarView
 
                 case MonthPart.Events:
                     // The height of a row is one in a list: one line where a second would be cut, three where it stands narrow under its page.
-                    var narrow = width < CardBar.LeastWidth * Unit;
+                    var narrow = width < CalendarBar.LeastWidth * Unit;
                     var beside = width >= MonthCard.BesideWidth * Unit;
                     var row = narrow ? EventRowLayout.Regular : part.Box.Height < EventRowLayout.Dense ? EventRowLayout.Compact : EventRowLayout.Dense;
                     var tall = height >= 260 * Unit;
