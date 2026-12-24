@@ -1,3 +1,5 @@
+using Themia.App.Services;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
@@ -641,6 +643,41 @@ public sealed class MeterLayoutTests
                 Assert.All(MeterLayout.Fit(Now(Of(kind), 3), Room(w, h), Ruler).Parts, p => Assert.True(p.Box.X >= 1 && p.Box.X + p.Box.Width <= w - 1, $"{kind} {w}x{h}: {p}"));
             }
         }
+    }
+
+    [Fact]
+    public void S20968_an_old_reading_stands_dimmed_where_a_live_one_does()
+    {
+        static List<GraphBox> Boxes(MeterFace face) => [.. face.Parts.Select(p => p.Box)];
+        foreach (var facts in new[] { Load, DiskRead, Disk })
+        {
+            var old = facts with { Role = ColourRole.TextTertiary, Stale = "From 8:12 AM" };
+            foreach (var (w, h) in new[] { (300.0, 130.0), (400, 400), (600, 200), (160, 200) })
+            {
+                var face = MeterLayout.Fit(old, Room(w, h), Ruler);
+                Assert.Equal(Boxes(MeterLayout.Fit(facts, Room(w, h), Ruler)), Boxes(face));
+                Assert.DoesNotContain(face.Parts.OfType<MeterText>().SelectMany(t => t.Runs), r => r.Role == ColourRole.TextPrimary);
+            }
+
+            Assert.DoesNotContain(MeterLayout.Overview(old).SelectMany(r => r), r => r.Role == ColourRole.TextPrimary);
+        }
+
+        // Without a title bar the words say since when.
+        Assert.Contains("From 8:12 AM", Said(MeterLayout.Fit(Load with { Stale = "From 8:12 AM" }, Room(260, 30), Ruler)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S20968_only_a_source_that_answered_and_failed_leaves_an_old_reading()
+    {
+        var last = new MeterReading(0.3, "30%", true);
+        var failed = MeterReading.Unavailable(Str.WidgetsB_Meters_Unavailable.Text());
+        Assert.Equal(last, MeterStale.Of(failed, last, Plot.Span));
+        Assert.Null(MeterStale.Of(last, last, Plot.Span));
+        Assert.Null(MeterStale.Of(failed, null, Plot.Span));
+        Assert.Null(MeterStale.Of(failed, last, MeterSpan.Empty));
+        Assert.Null(MeterStale.Of(MeterReading.Unavailable("No drive E:"), last, Plot.Span));
+        Assert.Null(MeterStale.Of(MeterReading.Missing("No adapter"), last, Plot.Span));
+        Assert.Equal("Unavailable", MeterStale.Sentence("unavailable"));
     }
 
     [Fact]

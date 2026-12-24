@@ -107,7 +107,7 @@ public static partial class MeterLayout
         static MeterRun[] Said(MeterWord figure, ColourRole role) => [new(figure.Value, MeterStep.CaptionStrong, role), Quiet(figure.Unit)];
         if (facts is { Bare: false, Directions: [var one, var other, ..] })
         {
-            static MeterRun[] Way(string name, MeterDirection d) => [Quiet(name + " "), .. Said(d.Figure, ColourRole.TextPrimary)];
+            MeterRun[] Way(string name, MeterDirection d) => [Quiet(name + " "), .. Said(d.Figure, facts.Stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary)];
             return
             [
                 [.. Way(one.Name, one), Quiet("   "), .. Way(other.Name, other)],
@@ -138,6 +138,9 @@ public static partial class MeterLayout
         public List<MeterPart> Parts { get; } = [];
 
         public int Programs { get; private set; }
+
+        /// <summary>What a figure that does not warn is written in: an old reading dimmed.</summary>
+        private ColourRole Ink => f.Stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary;
 
         private MeterPlot? Plot => f.Bare ? null : f.Plot;
 
@@ -271,6 +274,11 @@ public static partial class MeterLayout
         /// <summary>The words of a line, a row and a narrow card: the kind's own for them, else the context, no longer than the next card up has room for.</summary>
         private List<MeterWording> SmallWords()
         {
+            if (f.Stale is { } old)
+            {
+                return [old];
+            }
+
             if (f.SmallContexts.Count > 0)
             {
                 return [.. f.SmallContexts];
@@ -518,7 +526,7 @@ public static partial class MeterLayout
             Text(Figure(lead, step, f.Role), _side, y + Math.Floor((Lead - line) / 2), line);
             if (share)
             {
-                TextAtEnd(Figure([f.Figure], MeterStep.Title, ColourRole.TextPrimary), _side + width, y + Head, MeterSteps.Line(MeterStep.Title));
+                TextAtEnd(Figure([f.Figure], MeterStep.Title, Ink), _side + width, y + Head, MeterSteps.Line(MeterStep.Title));
             }
 
             Contexts(contexts, asides, _side, y + Lead, width);
@@ -620,7 +628,7 @@ public static partial class MeterLayout
                 Words(half, besides, [], share: false, y);
                 if (f.TrackInCard)
                 {
-                    TextAtEnd(Figure([f.Figure], MeterStep.Title, ColourRole.TextPrimary), _w - _side, y + Head, MeterSteps.Line(MeterStep.Title));
+                    TextAtEnd(Figure([f.Figure], MeterStep.Title, Ink), _w - _side, y + Head, MeterSteps.Line(MeterStep.Title));
                     Track(Share ?? 0, f.Role, middle + Side, y + Lead + 6, _w - _side - middle - Side);
                 }
                 else

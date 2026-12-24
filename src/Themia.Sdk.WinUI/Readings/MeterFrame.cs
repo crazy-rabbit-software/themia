@@ -9,6 +9,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Cards;
+using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Sdk.WinUI.Readings;
 
@@ -27,6 +28,7 @@ public sealed partial class MeterFrame : Grid
     private bool _edgeless;
     private readonly OpensLight? _light;
     private IWidgetSurface? _surface;
+    private string? _stale;
 
     /// <param name="host">The widget's host.</param>
     /// <param name="titles">Its name, then its shorter wordings: the title bar says the longest that is whole.</param>
@@ -62,6 +64,11 @@ public sealed partial class MeterFrame : Grid
         ArgumentNullException.ThrowIfNull(facts);
         _panel.Show(facts);
         _frame.Head.Overview(MeterLayout.Overview(facts));
+        if (facts.Stale != _stale)
+        {
+            _stale = facts.Stale;
+            _frame.Head.Trail = _stale is null ? null : AnswerStale.Bar(_stale);
+        }
     }
 
     /// <summary>What the title bar remembers: before the kind shows anything, on every attach and config change.</summary>

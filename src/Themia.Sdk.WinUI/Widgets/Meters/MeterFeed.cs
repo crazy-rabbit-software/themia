@@ -297,31 +297,47 @@ public sealed class MeterFeed : IMeterFeed
     private MeterSpanTrack[]? _tracks;
     private IFeedWatch<IReadOnlyList<ProcessSample>?>? _programs;
     private bool _naming;
+
+    /// <summary>The newest reading the source gave, and when: what an old card shows ([S-20968]).</summary>
+    private MeterReading? _read;
+    private DateTimeOffset _readAt;
     private SeriesPoint _pointed;
 
     /// <summary>[S-20964] A reading as its kind's facts, with the figure's colour ([S-20955]) and what every kind says alike.</summary>
     public MeterFacts Facts(MeterReading reading)
     {
         var spans = Spans();
+
+        // [S-20968] The source stopped answering: what it said last, dimmed, over a graph that ends there.
+        var old = MeterStale.Of(reading, _read, spans[0]);
+        var missing = reading;
+        reading = old ?? reading;
         var told = new MeterTold(reading, spans, Source.UsedBy is { } by && reading.Available ? Programs(by) : [], DateTimeOffset.Now)
         {
             Held = MeterPoints.Of(_watch, _standIn, MeterTiming.Points(MeterTiming.MaxSpanSeconds, (int)Period.TotalSeconds), _tracks is { Length: > 0 } tracks ? tracks[0].Added : 0),
         };
-        var facts = reading.Available ? Source.Say(told) : Source.SayMissing(told);
+        var facts = reading.Available ? Source.Say(told) : Source.SayMissing(told with { Reading = missing with { Reason = MeterStale.Sentence(missing.Reason) } });
         var titles = Source.Titles;
-        return facts with
+        facts = facts with
         {
             ShortTitles = facts.ShortTitles.Count > 0 ? facts.ShortTitles : [.. titles.Skip(1)],
             Role = facts.Role == ColourRole.TextPrimary ? MeterWarning.Figure(Source.PressureOf(reading), reading.Available) : facts.Role,
             LegendStart = facts.LegendStart.Length > 0 ? facts.LegendStart : MeterWords.Legend(told.Locale, told.Span),
             Tooltip = facts.Tooltip.Length > 0 ? facts.Tooltip : Tooltip(facts),
         };
+        if (old is not null)
+        {
+            var since = AnswerSay.From(told.Locale, TimeOnly.FromDateTime(_readAt.LocalDateTime));
+            facts = facts with { Role = ColourRole.TextTertiary, Stale = since, Instead = [], Tooltip = ReadingTexts.Values([facts.Tooltip, since]) };
+        }
+
+        return facts;
     }
 
     /// <summary>[S-11912] The facts at the moment pointed at: each figure as it was then, and <paramref name="caption"/>, when that was, for what it means.</summary>
     public MeterFacts FactsAt(string caption)
     {
-        var facts = Facts(Last);
+        var facts = Facts(Last) with { Stale = null };
         if (facts.Directions.Count > 0)
         {
             return facts with
@@ -545,6 +561,7 @@ public sealed class MeterFeed : IMeterFeed
 
         _watch?.Dispose();
         _watch = null;
+        _read = null;
         _series = series;
         if (_host.System is not { } hub)
         {
@@ -581,6 +598,15 @@ public sealed class MeterFeed : IMeterFeed
         }
 
         _last = reading;
+        if (reading.Available)
+        {
+            (_read, _readAt) = (reading, DateTimeOffset.Now);
+        }
+        else if (reading.Absent)
+        {
+            _read = null;
+        }
+
         UnavailableLook.Say(_view, reading.Absent ? reading.Reason : null);
         _standIn = reading.Absent ? Unavailable.History : null;
 

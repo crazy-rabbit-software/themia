@@ -175,6 +175,12 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>Its facts, the most telling first.</summary>
     public IReadOnlyList<MeterRow> Rows { get; init; } = [];
 
+    /// <summary>
+    /// [S-20968] Since when it is an old reading ("From 8:12 AM"): the source stopped answering, the figures are the last there were, dimmed. The
+    /// title bar says it with the warning mark; without a bar the small words do. Null: a live one.
+    /// </summary>
+    public string? Stale { get; init; }
+
     /// <summary>How many of <see cref="Rows"/> stand before any program.</summary>
     public int RowsFirst { get; init; }
 

@@ -17,7 +17,7 @@ public static partial class MeterLayout
 
         private MeterDirection Busier => f.Directions[0].Now >= f.Directions[1].Now ? f.Directions[0] : f.Directions[1];
 
-        private static List<MeterRun> Rate(MeterDirection d, MeterStep step, bool brief = false) => Figure([brief ? d.Figure.Shortened : d.Figure], step, ColourRole.TextPrimary);
+        private List<MeterRun> Rate(MeterDirection d, MeterStep step, bool brief = false) => Figure([brief ? d.Figure.Shortened : d.Figure], step, Ink);
 
         private double HeldRate(MeterDirection d, MeterStep step, bool brief = false) => Held([brief ? d.Figure.Shortened : d.Figure], step);
 
@@ -58,7 +58,7 @@ public static partial class MeterLayout
             {
                 if (f.Directions.All(d => Wide(d.Mark, MeterStep.Caption) + FamilySpace.S1 + Held([word(d)], MeterStep.CaptionStrong) <= width))
                 {
-                    return [.. f.Directions.Select(d => Figure([word(d)], MeterStep.CaptionStrong, ColourRole.TextPrimary))];
+                    return [.. f.Directions.Select(d => Figure([word(d)], MeterStep.CaptionStrong, Ink))];
                 }
             }
 
@@ -81,7 +81,7 @@ public static partial class MeterLayout
                     var d = f.Directions[i];
                     var y = Math.Floor((_h - (4 * Small) - Gap) / 2) + (i * ((2 * Small) + Gap));
                     InTheMiddle([new(d.Mark, MeterStep.Caption, ColourRole.TextSecondary)], y, Small);
-                    InTheMiddle(units ? Rate(d, MeterStep.CaptionStrong, brief: true) : Figure([Least(d)], MeterStep.CaptionStrong, ColourRole.TextPrimary), y + Small, Small);
+                    InTheMiddle(units ? Rate(d, MeterStep.CaptionStrong, brief: true) : Figure([Least(d)], MeterStep.CaptionStrong, Ink), y + Small, Small);
                 }
 
                 return;
@@ -95,7 +95,7 @@ public static partial class MeterLayout
 
             var busy = Busier;
             var brief = _w >= 30 && HeldRate(busy, MeterStep.CaptionStrong, brief: true) <= _w - 3;
-            InTheMiddle(brief ? Rate(busy, MeterStep.CaptionStrong, brief: true) : Figure([Least(busy)], Fitting(Least(busy)), ColourRole.TextPrimary), Math.Floor((_h - Small) / 2), Small);
+            InTheMiddle(brief ? Rate(busy, MeterStep.CaptionStrong, brief: true) : Figure([Least(busy)], Fitting(Least(busy)), Ink), Math.Floor((_h - Small) / 2), Small);
         }
 
         /// <summary>Both rates over each other at the end, their marks before them, the name beside them where they keep their units.</summary>
@@ -110,7 +110,7 @@ public static partial class MeterLayout
             var rates = Marked(each);
             for (var i = 0; i < 2; i++)
             {
-                MarkAndRate(rates is null ? string.Empty : f.Directions[i].Mark, rates?[i] ?? Figure([Least(f.Directions[i])], MeterStep.CaptionStrong, ColourRole.TextPrimary), _w - side - each, Math.Floor(_h / 2) - Small + (i * Small), each);
+                MarkAndRate(rates is null ? string.Empty : f.Directions[i].Mark, rates?[i] ?? Figure([Least(f.Directions[i])], MeterStep.CaptionStrong, Ink), _w - side - each, Math.Floor(_h / 2) - Small + (i * Small), each);
             }
         }
 
@@ -202,7 +202,7 @@ public static partial class MeterLayout
             {
                 var d = f.Directions[i];
                 var top = y + (i * each);
-                MarkAndRate(rates is null ? string.Empty : d.Mark, rates?[i] ?? Figure([Least(d)], MeterStep.CaptionStrong, ColourRole.TextPrimary), side, top, width);
+                MarkAndRate(rates is null ? string.Empty : d.Mark, rates?[i] ?? Figure([Least(d)], MeterStep.CaptionStrong, Ink), side, top, width);
                 if (each > G(40))
                 {
                     Graph(d.Plot, 0, top + Small + FamilySpace.S1, _w, each - Small - Gap, second: i > 0);
