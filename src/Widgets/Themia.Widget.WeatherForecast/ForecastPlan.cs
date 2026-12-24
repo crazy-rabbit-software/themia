@@ -54,8 +54,8 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
     /// <summary>[S-21214] A grid's cell.</summary>
     public const double CellWidth = 80, CellHeight = 100;
 
-    /// <summary>[S-21213] From here days stand in columns, one for every <see cref="ColumnWidth"/>.</summary>
-    public const double ColumnsFrom = 600, ColumnWidth = 300;
+    /// <summary>[S-21213] The least of a column where the days stand in several.</summary>
+    public const double ColumnWidth = 300;
 
     /// <summary>[S-21210] The sentence stands where this much stays for rows, and for cells, under it.</summary>
     private const double RowsLeast = 120, CellsLeast = 100;
@@ -66,19 +66,48 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
     private const double DayWidth = 160, DayHeight = 100, PanelHeight = 130, NarrowWidth = 100, StackHeight = 110;
     private const double LowRow = 20, RowsOver = 5;
 
+    /// <summary>[S-21186] Whether the days carry the old forecast's mark: at the end of their first line, after its last text.</summary>
+    public bool Marks { get; init; }
+
+    /// <summary>What a day's parts have of its box: a row keeps the mark's room at its end, every row alike, so the columns stay at one place.</summary>
+    public double PartsWidth => ItemWidth - (Marks && Form != ForecastForm.Grid ? FamilyShape.Icon + FamilySpace.S2 - Closer : 0);
+
+    /// <summary>How far the mark of a narrow card stands into its side, so the day's low stays beside the high.</summary>
+    private double Closer { get; init; }
+
+    /// <summary>Where the mark stands in the days' room, <paramref name="days"/> held: in the row's kept room, or in the corner of the line's last cell.</summary>
+    public (double X, double Y) MarkAt(int days, bool bare)
+        => Form == ForecastForm.Grid
+            ? ((Math.Min(days, Across) * (ItemWidth + Gap)) - Gap - FamilySpace.S1 - FamilyShape.Icon, FamilySpace.S1)
+            : ((ItemWidth * Across) - (CardForms.Side(bare) - Closer) - FamilyShape.Icon, CardForms.Middle(ItemHeight, FamilyShape.Icon));
+
     /// <summary>Whether it lists days (a card of today alone does not).</summary>
     public bool Lists => Form != ForecastForm.Today;
 
     /// <summary>Whether the frame's block stands for the face: a list of days, its sentence over them.</summary>
     public bool Blocks => Lists && Form != ForecastForm.Stack;
 
-    /// <summary>[S-21211] The form of <paramref name="box"/>; <paramref name="stacks"/>: a day's name and its high fit beside each other in its width.</summary>
+    /// <summary>[S-21211] The form of <paramref name="box"/>.</summary>
     /// <param name="style">The style.</param>
     /// <param name="box">The card and its bar.</param>
     /// <param name="days">How many days are held.</param>
     /// <param name="apart">The room between two cells (0 on a card).</param>
-    /// <param name="stacks">Whether the low rows of a narrow card fit.</param>
-    public static ForecastPlan Of(ForecastStyle style, AnswerBox box, int days, double apart = 0, bool stacks = true)
+    /// <param name="widths">How wide the days' parts are.</param>
+    /// <param name="old">Whether the forecast is an old one.</param>
+    public static ForecastPlan Of(ForecastStyle style, AnswerBox box, int days, ForecastWidths widths, double apart = 0, bool old = false)
+    {
+        ArgumentNullException.ThrowIfNull(widths);
+
+        // [S-21186] Where neither a title bar nor the sentence's block says it, the days do.
+        var plan = Laid(style, box, days, widths, apart);
+        return plan with
+        {
+            Marks = old && box.Bar <= 0 && plan is { Blocks: true, Says: false },
+            Closer = plan.Form == ForecastForm.Narrow ? Math.Min(FamilySpace.S2, CardForms.Side(box.Bare)) : 0,
+        };
+    }
+
+    private static ForecastPlan Laid(ForecastStyle style, AnswerBox box, int days, ForecastWidths widths, double apart)
     {
         var scale = CardForms.Grown;
         var (w, h) = ((box.Width / scale) + LayoutMath.Tolerance, (box.Height / scale) + LayoutMath.Tolerance);
@@ -87,7 +116,7 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
 
         if (w < NarrowWidth)
         {
-            return h >= StackHeight && stacks && days > 1 ? Rows(ForecastForm.Stack, StackTop, Of(LowRow)) : Rows(ForecastForm.Today, 0, 0);
+            return h >= StackHeight && days > 1 && widths.Stacks(box.Width, box.Bare) ? Rows(ForecastForm.Stack, StackTop, Of(LowRow)) : Rows(ForecastForm.Today, 0, 0);
         }
 
         if (w < DayWidth)
@@ -113,19 +142,31 @@ public sealed record ForecastPlan(ForecastForm Form, bool Says, double Top, doub
             var says = under + LayoutMath.Tolerance >= Of(CellsLeast);
             var (width, height) = (Of(CellWidth), Of(CellHeight));
             var across = Math.Max(1, (int)Math.Floor((box.Width + apart + LayoutMath.Tolerance) / (width + apart)));
+
+            // [S-21214] On no card the cells stand closer where only that keeps the last line of them whole.
+            var stand = says ? under : box.Body;
+            var lines = (int)Math.Floor((stand + FamilySpace.S1 + LayoutMath.Tolerance) / (height + FamilySpace.S1));
+            apart = lines > 1 ? Math.Min(apart, Math.Floor((stand - (lines * height) + LayoutMath.Tolerance) / (lines - 1))) : apart;
             return new ForecastPlan(ForecastForm.Grid, says, says ? block : 0, says ? under : box.Body, width, height, across, 0, apart);
         }
 
         var sentence = h >= PanelHeight && under + LayoutMath.Tolerance >= Of(RowsLeast);
         var over = sentence ? block : h < PanelHeight ? Of(RowsOver) : 0;
         var room = box.Body - over;
-        if (w < ColumnsFrom)
+
+        // [S-21213] As many columns as each still says all that a single one says in this box.
+        var beside = Math.Max(1, (int)Math.Floor(w / ColumnWidth));
+        while (beside > 1 && !widths.SaysAsMuch(Math.Floor(box.Width / beside), box.Width, box.Bare))
+        {
+            beside--;
+        }
+
+        if (beside == 1)
         {
             return Rows(ForecastForm.Table, over, CardForms.Row) with { Says = sentence };
         }
 
-        // [S-21213] The days run down, the first column first, whole ones; as many in each as the held days need.
-        var beside = (int)Math.Floor(w / ColumnWidth);
+        // The days run down, the first column first, whole ones; as many in each as the held days need.
         var down = Math.Max(1, Math.Min((int)Math.Floor((room + LayoutMath.Tolerance) / CardForms.Row), (int)Math.Ceiling(days / (double)beside)));
         return new ForecastPlan(ForecastForm.Table, sentence, over, room, Math.Floor(box.Width / beside), CardForms.Row, beside, down, 0);
     }

@@ -44,7 +44,7 @@ internal sealed partial class ForecastDaysView : Panel
     public IReadOnlyList<DipRect> Boxes => _plan is not { } plan ? [] : [.. _places.Select(p => new DipRect(p.X, p.Y, p.Width, Math.Min(p.Height, plan.Height - p.Y)))];
 
     /// <summary>Show the days of <paramref name="week"/> by <paramref name="plan"/>.</summary>
-    public void Show(ForecastWeek week, ForecastPlan plan, ForecastWidths widths, bool bare, AnswerMeasure measure)
+    public void Show(ForecastWeek week, ForecastPlan plan, ForecastWidths widths, bool bare, AnswerMeasure measure, bool old)
     {
         if (_plan?.Form != plan.Form)
         {
@@ -67,7 +67,7 @@ internal sealed partial class ForecastDaysView : Panel
 
         for (var i = 0; i < _days.Count; i++)
         {
-            _days[i].Show(plan.Form, week, week.Days[i], plan.ItemWidth, plan.ItemHeight, bare, widths, measure);
+            _days[i].Show(plan.Form, week, week.Days[i], plan.PartsWidth, plan.ItemHeight, bare, widths, measure, old);
             Linked?.Invoke(_days[i], week.Days[i].Day);
         }
 

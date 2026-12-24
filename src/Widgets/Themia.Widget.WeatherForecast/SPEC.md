@@ -8,7 +8,7 @@ the glyphs [S-733]; the background web sync [S-2663]; the weather's words [S-211
 Owning files: everything in this folder: `WeatherForecastModule.cs` (descriptor, view factory, JSON context), `WeatherForecastConfig.cs` (with its
 styles), `ForecastSay.cs` (its sentences and its small sheet), `ForecastPlan.cs` (its forms, where the days stand), `ForecastRow.cs` (a day's
 parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `ForecastDayView.cs` and `ForecastCurveView.cs` (the days drawn), `WeatherForecastView.cs`,
-`WeatherForecastMenu.cs`, `Samples/`, `Preview/` (Debug renders: `--state sample|stale|loading|offline|failed`), `Localization/Locales/` (its own
+`WeatherForecastMenu.cs`, `Samples/`, `Preview/` (Debug renders: `--state sample|stale|loading|offline|failed|noPlace`), `Localization/Locales/` (its own
 `WeatherForecastStr`). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-21210]** **Its sentence** (`ForecastSay`) stands over the days in every style: the longest dry run of two days or more that starts by the day
@@ -21,14 +21,18 @@ parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `Foreca
   stack with the next days as rows of 20 under it (from 110 high, where a name and its high fit, on Caption or else all on the legible floor), under 160 wide rows of day, sky, high and low (from
   130 high), under 100 high today alone on the frame's small forms: the same in every style. A grid is one from 130 high, a curve from 160 x 200; below
   that both are the table. Tests `ForecastPlanTests.S21211_`.
+- **[S-21218]** **An old forecast** ([S-21186]) is marked in every box: by its title bar, by the sentence or today's face, and where only the days stand
+  by the warning glyph at the end of their first line, whose room every row keeps, or in the corner of a grid's last cell there. Its figures are secondary. Tests
+  `ForecastPlanTests.S21218_`.
 - **[S-21212]** **Table**: a row of 30 a day, touching, its parts in columns at one place on every row: the day (today strong), the sky, the chance of a
   wet day, the low, the bar from low to high on the scale of all held days, the high. From 380 wide the sky in words, from 450 the rain's amount; under
   260 no bar but "13° 6°". A part steps back sooner where the language's own widths need it. A dry day says neither chance nor amount. The list is
   cut by the card's foot under the lists' fade and scrolls by whole days (the wheel, the touchpad, the keys). Tests `ForecastPlanTests.S21212_`.
-- **[S-21213]** **From 600 wide the days run down columns**, one for every 300, the first column first, each the same whole number of rows; they do not
-  scroll. Tests `ForecastPlanTests.S21213_`.
+- **[S-21213]** **The days run down columns only where each says all that a single one says there** (`ForecastWidths.SaysAsMuch`: the bar, the sky in
+  words, the amount), at least 300 wide, so with the usual widths from 900: the first column first, each the same whole number of rows; they do not
+  scroll. A wider table never loses a part. Tests `ForecastPlanTests.S21213_`.
 - **[S-21214]** **Grid**: cells of 80 x 100 whatever the card (day, sky, high and low, the chance of a wet day), as many whole ones as fit, the room left at
-  the right; on no card a block of the grid apart, each on a card of its own. Tests `ForecastPlanTests.S21214_`.
+  the right; on no card a block of the grid apart, closer (4 at least) where only that keeps the last line whole, each on a card of its own. Tests `ForecastPlanTests.S21214_`.
 - **[S-21215]** **Temperature curve** (`ForecastCurve`): a day for every 60 of width, sharing it, 14 at most, not scrolled: its name, its sky, and across all
   of them the highs and the lows as two quiet lines from edge to edge on one scale (what is predicted is never the accent), each figure clear of its line
   over its whole width. Rain is a bar on the axis in the accent, 10 mm its full height, the chance under it; from 220 under the sentence the amount

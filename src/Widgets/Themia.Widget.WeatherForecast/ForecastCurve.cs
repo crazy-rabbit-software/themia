@@ -52,7 +52,7 @@ public static class ForecastCurve
     }
 
     /// <summary>The plot of the first <paramref name="days"/> of <paramref name="week"/> in a box.</summary>
-    public static ForecastPlot Of(ForecastWeek week, int days, double width, double height, ForecastWidths widths)
+    public static ForecastPlot Of(ForecastWeek week, int days, double width, double height, ForecastWidths widths, bool old = false)
     {
         ArgumentNullException.ThrowIfNull(week);
         ArgumentNullException.ThrowIfNull(widths);
@@ -119,6 +119,12 @@ public static class ForecastCurve
             }
         }
 
+        if (old)
+        {
+            // [S-21186] An old forecast's figures are quiet; the days' names over them stay.
+            words = [.. words.Select(w => w.Top == FamilySpace.S1 ? w : w with { Text = w.Text.Quiet(), Role = w.Role == ColourRole.TextPrimary ? ColourRole.TextSecondary : w.Role })];
+        }
+
         return new ForecastPlot(axis, lined, lined ? over : [], lined ? below : [], rain, words, [.. shown.Select((_, i) => new ForecastSky(i, Math.Round(X(i) - (FamilyShape.Icon / 2)), skies))]);
 
         void Say(int day, double at, string text, ColourRole role)
@@ -142,7 +148,8 @@ public static class ForecastCurve
             var corner = apart && i > 0 && i < points.Length - 1 && new[] { points[i - 1], points[i + 1] }.All(p => p is { } n && (n - y) * away > Corner);
             var above = up != corner;
             var half = (up ? widths.SmallHigh : widths.SmallLow) / 2;
-            var edge = Reach(lines, X(i) - half, X(i) + half, above) ?? y;
+            var reaches = lines.Select(l => AnswerLineReach.Of(l, X(i) - half, X(i) + half, above)).OfType<double>().DefaultIfEmpty(y);
+            var edge = above ? reaches.Min() : reaches.Max();
             var at = above ? edge - FamilySpace.S1 - line : edge + FamilySpace.S1;
             words.Add(new(X(i), Math.Round(at), AnswerText.In(WeatherReport.Degrees(value), up ? ColourRole.TextPrimary : ColourRole.TextSecondary, up), ColourRole.TextPrimary));
         }
@@ -176,31 +183,5 @@ public static class ForecastCurve
         }
 
         return runs;
-    }
-
-    /// <summary>The highest (or lowest) a line runs between <paramref name="from"/> and <paramref name="to"/>; null where none does.</summary>
-    private static double? Reach(IReadOnlyList<IReadOnlyList<ChartPoint>> lines, double from, double to, bool highest)
-    {
-        double? best = null;
-        foreach (var points in lines)
-        {
-            for (var k = 0; k + 1 < points.Count; k++)
-            {
-                var (a, b) = (points[k], points[k + 1]);
-                var (left, right) = (Math.Max(from, a.X), Math.Min(to, b.X));
-                if (left > right || b.X <= a.X)
-                {
-                    continue;
-                }
-
-                foreach (var x in new[] { left, right })
-                {
-                    var y = a.Y + ((b.Y - a.Y) * (x - a.X) / (b.X - a.X));
-                    best = best is not { } held ? y : highest ? Math.Min(held, y) : Math.Max(held, y);
-                }
-            }
-        }
-
-        return best;
     }
 }

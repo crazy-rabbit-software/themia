@@ -209,7 +209,7 @@ public static class ForecastSheet
     public static AnswerSheet Small(ForecastWeek week, string? stale)
     {
         ArgumentNullException.ThrowIfNull(week);
-        var day = week.Days[0];
+        var (day, old) = (week.Days[0], stale is not null);
         var name = WeatherWords.Day(week.Locale, day.Day, week.Today, NameWidth.Short);
         var both = WeatherWords.HighLow(day);
         var now = Texts(week, ForecastSay.Now(week));
@@ -219,10 +219,13 @@ public static class ForecastSheet
             Tag = [both, WeatherReport.Degrees(day.High)],
             PairName = [name],
             PairValue = [both],
-            Stack = [AnswerLine.Pictured, AnswerLine.Caption(name), new AnswerLine([both, WeatherReport.Degrees(day.High)], AnswerType.CaptionStrong)],
-            TwoLines = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Strong(both)],
-            Tile = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Title(both), AnswerLine.Caption(now) with { Role = ColourRole.TextPrimary }, AnswerLine.Caption(next)],
-            Answer = now,
+            Stack = [AnswerLine.Pictured, AnswerLine.Caption(name), new AnswerLine([both, WeatherReport.Degrees(day.High)], AnswerType.CaptionStrong).Aged(old)],
+            TwoLines = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Strong(both).Aged(old)],
+            Tile = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Title(both).Aged(old), AnswerLine.Caption(now) with { Role = ColourRole.TextPrimary }, AnswerLine.Caption(next)],
+
+            // Its chance outranks the line beside it: the bare sky is the last resort.
+            Answer = [.. now.Take(Math.Max(1, now.Count - 1))],
+            AnswerElse = now,
             Line = next,
             Figure = WeatherWords.HeldHighLow(day),
             FigureLine = name,
