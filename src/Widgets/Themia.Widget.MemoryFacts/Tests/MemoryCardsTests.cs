@@ -145,10 +145,10 @@ public sealed class MemoryCardsTests
     }
 
     [Fact]
-    public void S22252_its_users_stand_after_the_rows_of_what_is_available_and_first_on_what_is_committed()
+    public void S22252_what_is_available_and_what_is_committed_name_their_users()
     {
-        Assert.False(Card("available", users: Users()).Causes!.First);
-        Assert.True(Card("committed", users: Users()).Causes!.First);
+        Assert.NotNull(Card("available", users: Users()).Causes);
+        Assert.NotNull(Card("committed", users: Users()).Causes);
         Assert.Null(Card("cached", users: Users()).Causes);
     }
 

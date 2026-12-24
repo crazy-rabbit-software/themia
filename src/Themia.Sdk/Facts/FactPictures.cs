@@ -132,21 +132,31 @@ public static class FactPictures
             case FactScale scale:
                 Scale(parts, scale, x, y, width, role);
 
-                // The first level's label ends at its mark, the second's starts at its own; neither the second nor the start without the first.
-                var first = At(scale, scale.First.At, width) - words.Wide(scale.First.Label);
-                if (words.Free(first, scale.First.Label))
+                // The first level's label ends at its mark, the second's starts at its own, the start stands only with both. With no room for both
+                // the one the value is nearer to stands, the second's then on the left of its mark where the right is too narrow.
+                var warm = At(scale, scale.First.At, width) - words.Wide(scale.First.Label);
+                var hot = At(scale, scale.Second.At, width);
+                void Label(double at, string label)
                 {
-                    words.At(first, scale.First.Label, ColourRole.TextSecondary);
-                    if (words.Free(0, scale.Start))
+                    if (words.Free(at, label))
                     {
-                        words.At(0, scale.Start, ColourRole.TextSecondary);
+                        words.At(at, label, ColourRole.TextSecondary);
                     }
+                }
 
-                    var second = At(scale, scale.Second.At, width);
-                    if (words.Free(second, scale.Second.Label))
-                    {
-                        words.At(second, scale.Second.Label, ColourRole.TextSecondary);
-                    }
+                if (words.Free(warm, scale.First.Label) && words.Free(hot, scale.Second.Label) && At(scale, scale.First.At, width) + Apart <= hot)
+                {
+                    Label(warm, scale.First.Label);
+                    Label(0, scale.Start);
+                    Label(hot, scale.Second.Label);
+                }
+                else if (Math.Abs(scale.At - scale.Second.At) < Math.Abs(scale.At - scale.First.At))
+                {
+                    Label(words.Free(hot, scale.Second.Label) ? hot : hot - words.Wide(scale.Second.Label), scale.Second.Label);
+                }
+                else
+                {
+                    Label(warm, scale.First.Label);
                 }
 
                 break;

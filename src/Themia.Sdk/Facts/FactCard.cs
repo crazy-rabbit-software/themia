@@ -25,7 +25,12 @@ public enum FactAwaits
 {
     None = 0,
     Causes = 1,
+
+    /// <summary>The fact's own graph.</summary>
     Graph = 2,
+
+    /// <summary>A graph of something else (<see cref="FactGraph.Other"/>).</summary>
+    OtherGraph = 4,
 }
 
 /// <summary>[S-21963] What a figure is, for its step.</summary>
@@ -249,8 +254,7 @@ public static class FactSay
 /// <summary>[S-21966] What the fact comes from (the programs on the processor, the other drives): a title and its rows.</summary>
 /// <param name="Title">What the rows are.</param>
 /// <param name="Rows">The rows, the largest first.</param>
-/// <param name="First">Whether they stand before the partner facts.</param>
-public sealed record FactCauses(string Title, IReadOnlyList<FactLine> Rows, bool First = false);
+public sealed record FactCauses(string Title, IReadOnlyList<FactLine> Rows);
 
 /// <summary>
 /// [S-21960] [S-21961] What one of the 82 one-fact kinds gives the one card that draws them all: its class, its names, its figure and
@@ -326,7 +330,7 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
     public ColourRole? Plate => Off is not null ? null
         : Level?.Colour switch { ColourRole.Critical => ColourRole.CriticalGround, ColourRole.Caution => ColourRole.CautionGround, _ => null };
 
-    internal bool HasGraph => Graph is not null || Awaits.HasFlag(FactAwaits.Graph);
+    internal bool HasGraph => Graph is not null || (Awaits & (FactAwaits.Graph | FactAwaits.OtherGraph)) != 0;
 
     internal bool HasCauses => Causes is not null || Awaits.HasFlag(FactAwaits.Causes);
 

@@ -108,6 +108,7 @@ public sealed partial class FactPanel : PlacedPanel
             case FactGlyph glyph:
                 var icon = _glyphs.Next();
                 icon.Glyph = glyph.Glyph;
+                icon.FontSize = box.Width;
                 icon.Foreground = Family.Brush(glyph.Role);
                 Put(icon, box);
                 break;

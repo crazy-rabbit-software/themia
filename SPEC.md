@@ -12448,7 +12448,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   one does. One alignment: under 60 wide everything stands in the middle, from there everything stands left on the inset (a figure whole in
   Caption that is wider than the text's room in the middle). A name is a whole word or it is not there. Test `FactCardPlanTests.S21962_`.
   A number wider than its box is never cut: a degree sign with no room goes, then the kind's glyph stands for
-  the number.
+  the number. That glyph is 16 where it keeps 4 to every side, else 12.
 - **[S-21963]** **The figure** is its numbers strong and their units regular and secondary. Its step grows with the box: Caption, Body strong,
   Title, Big 28 (a number only; a word, a date and an address never over Title), and without a graph up to Hero ([S-21977]). A formatted text is
   split by `FactFigure.Read`. A larger card never has a smaller figure, fewer of its digits, or a number without the unit a smaller one gave it:
@@ -12463,7 +12463,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21965]** **Seven pictures**, one slot of 34 under the head and one of 60 wide under the figure: the rail, the scale with its two levels,
   the steps, the day or week track, the moon's cycle, the ping's ticks and probes (`FactPictures`). A picture answers something the words do
   not; a kind has one, or none.
-  An end says nothing the figure or the lines above it say.
+  An end says nothing the figure or the lines above it say. Where a scale has no room for both levels' labels,
+  the one the value is nearer to stands.
 - **[S-22400]** **The level segments** (`FactSegments`): one a band of an index (five of the UV, six of the air on either scale, four of a pollen),
   4 high, 2 apart, all as wide as each other, only the present one lit, in the accent or past a level in its colour; no pollen in the air is grey.
   One that is not lit has the role of a meter's track (`ColourRole.Track`), as every part not reached has in the family.
@@ -12471,14 +12472,17 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21966]** **The ladder**: the head, then the picture, then the fact's own graph or its partner rows, then its causes; from 560 wide the
   rows stand in a column of their own that ends at the inset. In this order each has its place, and nothing stands before all ahead of it has:
   the fact's own graph, three rows, the other graph, the causes, the rest of the rows. Rows are 30 high (`FactRowsView`); where one needs a
-  shorter name all take theirs.
+  shorter name all take theirs. The causes always stand under the rows or beside them: what is read later, or comes with a larger card, moves no row.
+  A name that may be cut is cut only where its row is full as it stands.
 - **[S-21967]** **One graph a card**: its history (the meters' plot, `MeterPlot`), or what is expected (`FactCourse`: the weather group's hour
   graph on a fixed or stepped scale, now on the inset, a limit across it, the highest and the lowest written). A graph of something else than
-  the fact stands from 200 high only, after everything else. It begins under what is over it and takes the rest to the foot, so no bare room
+  the fact stands from 200 high only, after everything else;
+  on a wide card with nothing beside its rows it has the right half from the top. It begins under what is over it and takes the rest to the foot, so no bare room
   stands between them; the small picture of a narrow card follows its lines the same way. A card too narrow for its label has what the line is
   without how long ("CPU load").
 - **[S-21968]** **One table of levels** (`FactLevels`): every judging word and colour of the one-fact cards, with where it begins and why, in one
-  file, a long one with a shorter one. A colour is only ever past a level. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
+  file, a long one with a shorter one. A colour is only ever past a level, and its word goes before the limit and
+  before a longer name, so no colour stands alone where a line has room. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
 - **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only context, no picture, rows or graph. An old reading
   kept: the figure stays and "From 8:12 AM" with the warning mark takes the note's place; on one line from 260 wide the time, else the mark alone, goes before a longer name. A real error with nothing held is the message base
   ([S-18673]). The pointer's words say everything the card would.
@@ -12490,6 +12494,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21970]** **Two styles**: **Card** and, on a drive's used and free and a battery's health only (a share of a whole that does not change),
   **Gauge** (natural 160 x 130; the arc in the level's colour, a mark at each level, the figure and the name; under 100 x 90 it is the card).
   With a limit the arc begins at 150 x 126, where the limit stands under its figure ("419 GB of 931 GB"): it never drops a fact for its picture.
+  Nor a unit: it begins where a figure stands whole in it, so one too wide for the small arc has the large one alone, or none.
   Only those three configs have a style (`IMetricStyle`); every other card has none, in its config or on its page. Tests `MetricRulesTests.S21970_`, `MetricFitTests.S21970_`.
 - **[S-21971]** **A card reads what its box shows.** `FactReach.Of(class, width, height)` is the most a box may show; the view hands it to the family
   when it changes, which holds the feeds of that and lets go of the rest, never faster than before. A place's hours are asked by the card

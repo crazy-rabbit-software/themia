@@ -55,7 +55,7 @@ internal static class MemoryCards
         return key switch
         {
             "available" => Available(locale, kind, figures) with { Awaits = FactAwaits.Causes | FactAwaits.Graph, Graph = History(locale, available, figures.PhysicalTotal), Causes = users },
-            "committed" => Committed(locale, kind, figures, read.Pagefile) is { Off: null } card ? card with { Awaits = FactAwaits.Causes, Causes = users is null ? null : users with { First = true } } : NotReported(locale, key),
+            "committed" => Committed(locale, kind, figures, read.Pagefile) is { Off: null } card ? card with { Awaits = FactAwaits.Causes, Causes = users } : NotReported(locale, key),
             "cached" => Cached(locale, kind, figures),
             "pagedPool" => Pool(locale, kind, figures.KernelPaged, MemoryFactsStr.MemoryFacts_CanPage.Text(locale), PoolRow(locale, "nonPagedPool", figures.KernelNonpaged), figures),
             "nonPagedPool" => Pool(locale, kind, figures.KernelNonpaged, new FactWords(MemoryFactsStr.MemoryFacts_StaysInMemory.Text(locale), MemoryFactsStr.MemoryFacts_StaysInMemoryShort.Text(locale)), PoolRow(locale, "pagedPool", figures.KernelPaged), figures),
