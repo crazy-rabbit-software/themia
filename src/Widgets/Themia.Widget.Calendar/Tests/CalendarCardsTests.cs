@@ -107,7 +107,25 @@ public sealed class CalendarCardsTests
         foreach (var (width, height) in new[] { (180, 200), (300, 230), (560, 400), (900, 700) })
         {
             Assert.Equal(Month(width, height).Parts.Select(p => p.Part), MonthCard.Of(width, height, 0, 5).Parts.Select(p => p.Part).Intersect(Month(width, height).Parts.Select(p => p.Part)));
-            Assert.Equal(CalendarBar.Lead + 6, MonthCard.Of(width, height, 0, 5).Days!.Value.Box.Y);
+
+            // Its month stands in the bar's place, the days where they stand under a bar.
+            var (bare, barred) = (MonthCard.Of(width, height, 0, 5), Month(width, height));
+            Assert.Equal(barred.Days!.Value.Box, bare.Days!.Value.Box with { Y = bare.Days.Value.Box.Y - CalendarBar.Band });
+            Assert.Equal(barred.Days.Value.Step, bare.Days.Value.Step);
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21820_a_month_without_a_bar_says_which_month_it_is_on_its_first_line(bool lines)
+    {
+        foreach (var (width, height) in Boxes().Where(b => MonthBar(b.Width, b.Height)))
+        {
+            var bare = Month(width, height, lines: lines, bar: false).Parts;
+            var title = Assert.Single(bare, p => p.Part == MonthPart.Title).Box;
+            Assert.True(title.Y < CalendarBar.Band && bare.Where(p => p.Part is MonthPart.Days or MonthPart.Lines).All(p => p.Box.Y >= title.Y + title.Height), $"{width} x {height}");
+            Assert.DoesNotContain(Month(width, height, lines: lines).Parts, p => p.Part == MonthPart.Title);
         }
     }
 
