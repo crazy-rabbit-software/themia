@@ -152,7 +152,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         _frame.Head.Phrase = DriveRows.Phrase(locale, drives);
         _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Fields = DriveRows.Fields(locale, _config.Shows != DrivesShows.NetworkDrives);
-        var shape = DriveRows.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement);
+        var shape = DriveRows.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement, _config.Charts);
         var stock = _held is not null || _host.IsPreview;
         if (drives.Count > 0)
         {

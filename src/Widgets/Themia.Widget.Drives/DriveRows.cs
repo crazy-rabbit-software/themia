@@ -23,9 +23,12 @@ public static class DriveRows
     /// <summary>[S-22160] The least a column of a Compact list is wide: its icon, a name, what is free and how full it is in every language.</summary>
     public const double CompactColumn = 380;
 
-    /// <summary>[S-22160] How the items stand: a Compact list splits into columns only where each still says what is free.</summary>
-    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden, ItemStyle style)
-        => DeviceItems.Shape(hidden) with { ColumnLeast = style == ItemStyle.ColumnList ? CompactColumn : ItemLayout.ColumnLeast };
+    /// <summary>
+    /// [S-22160] How the items stand: a list with its graph (<paramref name="graph"/>) in one column at every width, as the graph stands under one only
+    /// ([S-21605]) and a wider card never loses it; a Compact one without it splits only where each column still says what is free.
+    /// </summary>
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden, ItemStyle style, bool graph)
+        => DeviceItems.Shape(hidden) with { Flow = graph ? ItemFlow.One : ItemFlow.Across, ColumnLeast = style == ItemStyle.ColumnList ? CompactColumn : ItemLayout.ColumnLeast };
 
     /// <summary>
     /// [S-22160] [S-22161] <paramref name="drive"/> as an item of a list in <paramref name="style"/>: its picture, its name, how full it is in the load's

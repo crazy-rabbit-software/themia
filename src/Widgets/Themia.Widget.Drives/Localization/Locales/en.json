@@ -37,7 +37,7 @@
   "drives.row.writing": "Writing {rate}",
   "drives.col.full": "Full",
   "drives.col.size": "Size",
-  "drives.graph.shows": "Read and write, last minute",
+  "drives.graph.shows": "Disk, last minute",
   "drives.graph.span": "last minute",
   "drives.list.label": "Drives",
   "drives.list.desc": "The PC's disks and discs, each with its space",
