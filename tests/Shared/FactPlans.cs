@@ -21,7 +21,10 @@ internal static class FactPlans
     ];
 
     /// <summary>A text's width without a screen, on the wide side.</summary>
-    public static double Measure(string text, TypeStep step) => Math.Ceiling(HeroFit.Ems(text) * step.FontSize);
+    public static double Measure(string text, TypeStep step) => Math.Ceiling(Ems.GetOrAdd(text, HeroFit.Ems) * step.FontSize);
+
+    /// <summary>The walk asks for the same few words thousands of times.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, double> Ems = new(StringComparer.Ordinal);
 
     public static FactPlan Of(FactCard card, double width, double height, bool bare = false, bool gauge = false)
         => FactCardPlan.Of(card, width, height, Measure, bare, gauge);
@@ -32,8 +35,9 @@ internal static class FactPlans
     /// In every box, on a card and on a transparent one: every part inside the box, no two texts over each other, the same inset left and
     /// right, whole DIPs, a constant without a picture or a graph, and nothing in the plan the reach did not ask a feed for.
     /// </summary>
-    public static void Hold(FactCard card, bool gauge = false)
+    public static void Hold(FactCard card, bool gauge = false, bool turns = false)
     {
+        NeverLess(card, gauge, turns);
         foreach (var (width, height) in Sizes)
         {
             foreach (var bare in new[] { false, true })
@@ -70,7 +74,8 @@ internal static class FactPlans
 
         if (width >= CardForms.Of(100) && !gauge)
         {
-            var side = bare ? 0 : FamilySpace.Inset;
+            // One line grows into its inset from 100 to 116 wide.
+            var side = bare ? 0 : height < CardForms.Of(50) ? Math.Min(FamilySpace.Inset, Math.Floor((width - CardForms.Of(92)) / 2)) : FamilySpace.Inset;
             foreach (var text in plan.Parts.OfType<FactText>())
             {
                 Assert.True(text.Box.X >= side && text.Box.X + text.Box.Width <= width - side + 0.5, $"{where}: {text} on the inset");
@@ -86,5 +91,127 @@ internal static class FactPlans
             Assert.False(plan.Shows(FactSpot.Picture) || plan.Shows(FactSpot.Graph), $"{where}: a constant with a picture or a graph");
             Assert.All(plan.Parts.OfType<FactText>().SelectMany(t => t.Runs), r => Assert.True(r.Step.FontSize <= FamilyType.Body.FontSize && !r.Step.SemiBold, $"{where}: {r}"));
         }
+    }
+
+    /// <summary>Where a card turns into another form or gains a part, and one DIP before.</summary>
+    private static readonly double[] Turns = [20, 25, 26, 29, 30, 39, 40, 49, 50, 59, 60, 87, 88, 89, 90, 99, 100, 125, 126, 129, 130, 149, 150, 159, 160, 179, 180, 199, 200, 259, 260, 289, 290, 299, 300, 359, 360, 379, 380, 559, 560, 800];
+
+    /// <summary>Every ten from 20 to 800, and every turn.</summary>
+    private static readonly double[] All = [.. Enumerable.Range(2, 79).Select(i => i * 10.0).Concat(Turns).Distinct().Order()];
+
+    /// <summary>
+    /// A box that contains another never says less than it: walked from 20 to 800 both ways, what a card says (its subject, each piece of its
+    /// sentence, each row, its causes) only ever grows.
+    /// </summary>
+    /// <param name="card">The record.</param>
+    /// <param name="gauge">As the gauge.</param>
+    /// <param name="turns">Only at the forms' turns: for a sweep over many kinds.</param>
+    public static void NeverLess(FactCard card, bool gauge = false, bool turns = false)
+    {
+        var at = turns ? Turns : All;
+        var less = new List<string>();
+        foreach (var bare in turns ? new[] { false } : [false, true])
+        {
+            var said = new HashSet<string>[at.Length, at.Length];
+            for (var x = 0; x < at.Length; x++)
+            {
+                for (var y = 0; y < at.Length; y++)
+                {
+                    said[x, y] = Says(card, Of(card, at[x], at[y], bare, gauge));
+                    foreach (var (px, py) in new[] { (x - 1, y), (x, y - 1) })
+                    {
+                        if (px >= 0 && py >= 0 && said[px, py].Except(said[x, y]).ToList() is { Count: > 0 } lost)
+                        {
+                            less.Add($"{at[px]}x{at[py]} to {at[x]}x{at[y]}{(bare ? " bare" : "")} loses {string.Join("; ", lost)}");
+                        }
+                    }
+                }
+            }
+        }
+
+        if (less.Count > 0)
+        {
+            lock (Listed)
+            {
+                File.AppendAllText(Listed, $"== {card.Names[0]}{(gauge ? " gauge" : "")}, {card.Figures[0].Text}\n{string.Join('\n', less)}\n");
+            }
+        }
+
+        Assert.True(less.Count == 0, $"{card.Names[0]}{(gauge ? " gauge" : "")}: {less.Count} boxes say less than one inside them:\n{string.Join('\n', less.Take(40))}");
+    }
+
+    /// <summary>
+    /// [S-21976] Two states of one card whose values differ only in width: in every box the same parts on the same steps and lines, with the
+    /// same words once <paramref name="plain"/> has made the values alike.
+    /// </summary>
+    public static void Same(FactCard one, FactCard other, Func<string, string> plain)
+    {
+        var apart = new List<string>();
+        foreach (var bare in new[] { false, true })
+        {
+            foreach (var width in All)
+            {
+                foreach (var height in All)
+                {
+                    var (a, b) = (Drawn(one), Drawn(other));
+                    if (a != b)
+                    {
+                        apart.Add($"{width}x{height}{(bare ? " bare" : "")}:\n{a}\n--\n{b}");
+                    }
+
+                    string Drawn(FactCard card) => string.Join('\n', Of(card, width, height, bare).Parts.Select(p => p is FactText t
+                        ? $"{t.Spot} {t.Box.Y} {t.Runs[0].Step.FontSize} {t.Runs[0].Step.SemiBold} {plain(t.Text)}"
+                        : $"{p.GetType().Name} {p.Spot} {p.Box.Y} {p.Box.Height}"));
+                }
+            }
+        }
+
+        Assert.True(apart.Count == 0, $"{one.Names[0]}: {apart.Count} boxes follow the value:\n{string.Join('\n', apart.Take(8))}");
+    }
+
+    /// <summary>One step of the walk: the larger box says everything the smaller says.</summary>
+    public static void Grows(FactCard card, (double Width, double Height) small, (double Width, double Height) large)
+    {
+        var before = Says(card, Of(card, small.Width, small.Height));
+        Assert.NotEmpty(before);
+        Assert.Empty(before.Except(Says(card, Of(card, large.Width, large.Height))));
+    }
+
+    /// <summary>Every box the walk found saying less, beside the tests; the assertion names the first forty of a card.</summary>
+    private static readonly string Listed = Path.Combine(AppContext.BaseDirectory, "fact-walk.txt");
+
+    private static HashSet<string> Says(FactCard card, FactPlan plan)
+    {
+        var texts = Texts(plan).ToList();
+        var rows = plan.Parts.OfType<FactRowsPart>().SelectMany(p => p.Lines).ToList();
+        bool Has(string words) => texts.Any(t => t.Contains(words, StringComparison.CurrentCultureIgnoreCase)) || rows.Exists(l => l.Row.Values.Any(v => v.Text.Equals(words, StringComparison.CurrentCultureIgnoreCase)));
+        var said = new HashSet<string>(StringComparer.Ordinal);
+        if (plan.Shows(FactSpot.Name))
+        {
+            said.Add("the name");
+        }
+
+        // A phrase in one of its wordings is the phrase: what a longer one adds counts as said, so a row it stands for does too.
+        FactWords?[] once = [card.Limit, card.Note, card.Level?.Said];
+        List<FactWords> all = [.. card.Off ?? [.. once.OfType<FactWords>(), .. card.Context, .. card.ContextTall ?? [], .. card.Line ?? [], .. card.Tile ?? [], .. card.Stack ?? []]];
+        var stands = all.Where(p => p.Ways.Any(Has)).ToList();
+        texts.AddRange(stands.SelectMany(p => p.Ways));
+        foreach (var piece in card.Off ?? [.. once.OfType<FactWords>(), .. card.Context])
+        {
+            if (piece.Ways.Any(Has))
+            {
+                said.Add(piece.Ways[0]);
+            }
+        }
+
+        foreach (var line in card.Off is null ? [.. card.Rows, .. card.Causes?.Rows ?? []] : Array.Empty<FactLine>())
+        {
+            if (rows.Exists(l => line.Row.Names.Contains(l.Row.Name)) || texts.Any(t => line.Row.Names.Contains(t)) || line.Row.Values.Any(v => Has(v.Text)))
+            {
+                said.Add(line.Row.Name);
+            }
+        }
+
+        return said;
     }
 }

@@ -1,4 +1,5 @@
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
@@ -88,6 +89,16 @@ public sealed class FactLevelsTests
         Assert.NotEqual(at.Word, over.Word);
         Assert.Contains("15", over.Word, StringComparison.Ordinal);
         Assert.Null(over.Colour);
+    }
+
+    [Fact]
+    public void S21968_the_worst_air_is_one_word_on_both_indexes_and_the_two_longest_bands_have_a_shorter_one()
+    {
+        Assert.Equal("Hazardous", FactLevels.Air(En, AirQualityScale.European, 400).Word);
+        Assert.Equal("Hazardous", FactLevels.Air(En, AirQualityScale.Us, 400).Word);
+        Assert.Equal(["Unhealthy for sensitive groups", "Risky"], FactLevels.Air(En, AirQualityScale.Us, 120).Said!.Ways);
+        Assert.Equal(["Very unhealthy", "Very bad"], FactLevels.Air(En, AirQualityScale.Us, 250).Said!.Ways);
+        Assert.Equal(["Unhealthy"], FactLevels.Air(En, AirQualityScale.Us, 180).Said!.Ways);
     }
 
     [Fact]
