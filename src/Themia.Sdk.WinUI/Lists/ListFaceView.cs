@@ -1,5 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.App.Widgets;
+using Themia.Core.Model;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Lists;
@@ -13,7 +15,7 @@ namespace Themia.Sdk.WinUI.Lists;
 /// [S-22112] A list's small forms drawn: one element for each part <see cref="ListFaces"/> places in the size it gets, its own insets with it.
 /// A kind shows its words (<see cref="Show"/>) and hands it to its title bar's frame; it decides nothing itself.
 /// </summary>
-public sealed partial class ListFaceView : PlacedPanel, IStatusRoom
+public sealed partial class ListFaceView : PlacedPanel, IStatusRoom, IWidgetGroundAware
 {
     private readonly Dictionary<(ListFaceAt At, int Index), TextBlock> _texts = [];
     private readonly Dictionary<TextBlock, ListFacePiece> _written = [];
@@ -26,14 +28,45 @@ public sealed partial class ListFaceView : PlacedPanel, IStatusRoom
     private FontIcon? _glyph;
     private ChartBar? _level;
     private double _status;
+    private bool _bare;
 
-    /// <summary>[S-12813] The mark over the card's top end (a failed refresh) came or went: the first line leaves it its room.</summary>
+    /// <summary>The end of the first line, 8 from which the card's mark stands (<see cref="KitStatus.Before"/>); nothing of it is drawn.</summary>
+    private readonly Border _markEnd = new() { IsHitTestVisible = false };
+
+    /// <summary>[S-22111] On a transparent card, over whose edges this stands, what stands in the middle keeps the whole inset.</summary>
+    public void ApplyGround(WidgetGround ground)
+    {
+        if (ground == WidgetGround.Transparent != _bare)
+        {
+            _bare = !_bare;
+            Again();
+        }
+    }
+
+    /// <summary>[S-12813] The card's mark (a failed refresh) came or went: the first line leaves it its room, and it stands on that line.</summary>
     public void StatusRoom(double width)
     {
-        if (width != _status)
+        if (width == _status)
         {
-            _status = width;
-            Again();
+            return;
+        }
+
+        LayoutUpdated -= OnLayoutUpdated;
+        _status = width;
+        if (width > 0)
+        {
+            LayoutUpdated += OnLayoutUpdated;
+        }
+
+        Again();
+    }
+
+    /// <summary>The title bar takes the mark back whenever its own parts change; while this face stands, the mark is its.</summary>
+    private void OnLayoutUpdated(object? sender, object args)
+    {
+        if (Visibility == Visibility.Visible && Shows(_markEnd))
+        {
+            KitStatus.Before(this, _markEnd);
         }
     }
 
@@ -60,14 +93,20 @@ public sealed partial class ListFaceView : PlacedPanel, IStatusRoom
 
     protected override void Lay(double width, double height)
     {
-        // [S-22111] The mark stands where the words leave it room, else nowhere.
-        KitStatus.Holds(this, ListFaces.Marked(_face, width, height, ItemRuler.Measure, _status));
-        foreach (var piece in ListFaces.Lay(_face, width, height, ItemRuler.Measure, _status))
+        foreach (var piece in ListFaces.Lay(_face, width, height, ItemRuler.Measure, _status, _bare))
         {
             if (Part(piece) is { } part)
             {
                 Put(part, piece.Box);
             }
+        }
+
+        // Where the words leave the mark no room it is not drawn; the card's menu says it.
+        var stands = ListFaces.Mark(_face, width, height, ItemRuler.Measure, _status, _bare);
+        KitStatus.Holds(this, _status <= 0 || stands is not null);
+        if (stands is { } mark)
+        {
+            Put(_markEnd, new GraphBox(mark.X + mark.Width + FamilySpace.S2, mark.Y, 1, mark.Height));
         }
     }
 

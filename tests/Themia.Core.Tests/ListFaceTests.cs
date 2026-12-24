@@ -55,14 +55,14 @@ public sealed class ListFaceTests
         => Assert.Equal(form, ListFaces.Form(width, height));
 
     /// <summary>What a card says by the names of its facts; in the list, all of the first item and the items its height shows whole.</summary>
-    private static IEnumerable<string> Says(ListFace face, double width, double height)
+    private static IEnumerable<string> Says(ListFace face, double width, double height, double status = 0)
     {
         if (ListFaces.Form(width, height) == ListFaceForm.List)
         {
             return ["the answer", "its word", "the first", "its level", "its note", "its end", "its second line", .. Enumerable.Range(0, Math.Max(0, (int)((height - 30 - face.Foot) / face.Row) - 1)).Select(i => $"item {i}")];
         }
 
-        return ListFaces.Lay(face, width, height, Measure).SelectMany(p => p.At switch
+        return ListFaces.Lay(face, width, height, Measure, status).SelectMany(p => p.At switch
         {
             ListFaceAt.Answer => ["the answer", "its word"],
             ListFaceAt.Figure => ["the answer"],
@@ -77,12 +77,14 @@ public sealed class ListFaceTests
         });
     }
 
-    [Fact]
-    public void S22111_a_box_that_contains_another_says_all_of_it_across_the_forms_and_into_the_list()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(24)]
+    public void S22111_a_box_that_contains_another_says_all_of_it_across_the_forms_and_into_the_list(double status)
     {
         foreach (var (kind, face) in Kinds())
         {
-            BoxWalk.Contain(kind, (w, h) => Says(face, w, h));
+            BoxWalk.Contain(kind, (w, h) => Says(face, w, h, status));
         }
     }
 
@@ -139,36 +141,98 @@ public sealed class ListFaceTests
         }
     }
 
-    [Fact]
-    public void S22111_the_first_line_leaves_the_mark_over_the_cards_top_end_its_room()
+    /// <summary>What a piece draws: a text in the middle is narrower than its box.</summary>
+    private static GraphBox Ink(ListFacePiece piece)
     {
-        foreach (var (at, _, width, height, pieces) in Every(24).Where(e => ListFaces.Marked(e.Face, e.Width, e.Height, Measure, 24)))
+        var wide = piece.Words is null || piece.Lines > 1 ? piece.Box.Width : Math.Min(piece.Box.Width, Measure.Of(piece.Words, piece.Step));
+        return piece.Align == InkAlign.Center ? piece.Box with { X = piece.Box.X + ((piece.Box.Width - wide) / 2), Width = wide } : piece.Box;
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S22111_the_mark_of_a_failed_refresh_meets_nothing_that_is_said(bool bare)
+    {
+        foreach (var (kind, face) in Kinds())
         {
-            // The mark stands from 4 to 20. The line under the first may begin a little higher (19 in a strip of 54): its box is empty over its letters
-            // for 3 at least, so none of them meets the mark.
-            var words = pieces.Where(p => p.Words is not null).ToList();
-            var foot = words.Count == 0 ? 0 : words.Min(p => p.Box.Y + p.Box.Height);
-            Assert.All(words.Where(p => p.Box.Y < 20 && p.Box.X + p.Box.Width > width - 24), p => Assert.True(p.Box.Y >= foot && p.Box.Y >= 18, $"{at}: {p.At} {p.Box}"));
+            foreach (var width in Enumerable.Range(10, 71).Select(i => i * 10.0).Concat([96, 109, 159, 199]))
+            {
+                foreach (var height in Enumerable.Range(3, 18).Select(i => i * 10.0).Concat([53, 54, 99]))
+                {
+                    var pieces = ListFaces.Lay(face, width, height, Measure, 24, bare);
+                    if (ListFaces.Mark(face, width, height, Measure, 24, bare) is not { } mark)
+                    {
+                        continue;
+                    }
+
+                    Assert.True(mark.Y >= 0 && mark.Y + mark.Height <= height && mark.X + mark.Width == width - 12, $"{kind} {width}x{height}: the mark at {mark}");
+                    foreach (var piece in pieces)
+                    {
+                        var b = Ink(piece);
+                        Assert.False(b.X < mark.X + mark.Width && mark.X < b.X + b.Width && b.Y < mark.Y + mark.Height && mark.Y < b.Y + b.Height, $"{kind} {width}x{height}: {piece.At} {b} under the mark at {mark}");
+                    }
+                }
+            }
         }
     }
 
     [Fact]
-    public void S22111_the_mark_stands_only_where_no_word_and_no_part_gives_way_to_it()
+    public void S22111_a_transparent_card_cuts_nothing_at_its_edges()
     {
         foreach (var (kind, face) in Kinds())
         {
-            foreach (var (width, height) in from w in Enumerable.Range(2, 40) from h in Enumerable.Range(2, 19) select (w * 10.0, h * 10.0))
+            foreach (var width in Enumerable.Range(2, 30).Select(i => i * 10.0))
             {
-                string Parts(double status) => string.Join(",", ListFaces.Lay(face, width, height, Measure, status).Select(p => (p.At, p.Index, p.Words?.Text, p.Lines, p.Step)));
-                Assert.True(Parts(24) == Parts(0), $"{kind} {width}x{height}");
-                Assert.True(height >= 54 || !ListFaces.Marked(face, width, height, Measure, 24), $"{kind} {width}x{height}");
+                foreach (var height in Enumerable.Range(2, 18).Select(i => i * 10.0))
+                {
+                    var (across, down) = (FamilySpace.TakenAt(width), FamilySpace.TakenAt(height));
+                    foreach (var piece in ListFaces.Lay(face, width + (2 * across), height + (2 * down), Measure, bare: true))
+                    {
+                        var b = Ink(piece);
+                        Assert.True(b.X >= across - 1 && b.X + b.Width <= width + across + 1 && b.Y >= down - 1 && b.Y + b.Height <= height + down + 1, $"{kind} {width}x{height}: {piece.At} {b} out of the card");
+                    }
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S22111_no_figure_no_time_and_no_text_goes_for_the_mark(bool bare)
+    {
+        foreach (var (kind, face) in Kinds())
+        {
+            foreach (var (width, height) in from w in Enumerable.Range(2, 79) from h in Enumerable.Range(2, 19) select (w * 10.0, h * 10.0))
+            {
+                var (without, with) = (ListFaces.Lay(face, width, height, Measure, 0, bare), ListFaces.Lay(face, width, height, Measure, 24, bare));
+                Assert.True(Told(without).SetEquals(Told(with)), $"{kind} {width}x{height}: {string.Join(",", Told(without))} became {string.Join(",", Told(with))}");
+                Assert.All(with.Where(p => p.Words is not null && p.At is not (ListFaceAt.Name or ListFaceAt.Second or ListFaceAt.Other)), p => Assert.True(Measure.Of(p.Words, p.Step) <= p.Box.Width, $"{kind} {width}x{height}: {p.At} cut"));
             }
         }
 
-        var mail = Kinds().First(k => k.Kind == "mail").Face;
-        Assert.True(ListFaces.Marked(mail, 300, 60, Measure, 24));
-        Assert.False(ListFaces.Marked(mail, 100, 30, Measure, 24));
-        Assert.False(ListFaces.Marked(mail, 300, 60, Measure, 0));
+        static HashSet<string> Told(IEnumerable<ListFacePiece> pieces)
+            => [.. pieces.Where(p => p.At != ListFaceAt.Lead)
+                .SelectMany(p => p.At == ListFaceAt.Answer ? new[] { "Figure0", "Word0" } : [$"{p.At}{p.Index}"])];
+    }
+
+    [Fact]
+    public void S22111_the_mark_stands_wherever_a_name_can_give_it_room()
+    {
+        var kinds = Kinds().ToDictionary(k => k.Kind, k => k.Face);
+        bool Stands(string kind, double width, double height) => ListFaces.Mark(kinds[kind], width, height, Measure, 24) is not null;
+        Assert.True(Stands("news", 110, 60));
+        Assert.True(Stands("mail", 300, 60));
+        Assert.True(Stands("mail", 300, 30));
+        Assert.True(Stands("people", 110, 60));
+        Assert.True(Stands("clipboard", 110, 100));
+        Assert.True(Stands("tasks", 100, 60));
+
+        // Under the frame's least for a mark, with nothing in words, and with none to show.
+        Assert.False(Stands("mail", 90, 60));
+        Assert.False(Stands("mail", 300, 20));
+        Assert.False(Stands("nothing", 300, 60));
+        Assert.Null(ListFaces.Mark(kinds["mail"], 300, 60, Measure, 0));
     }
 
     [Fact]

@@ -6187,9 +6187,10 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
 - **[S-22111]** **A box that contains another says all it says**, across the forms and into the list. A part comes at a
   box and stays; no length of a text takes it away: an answer keeps room for two digits, the end of an item stands only from the width its
   list says it too, only a name or a text may end in an ellipsis, a name never under 40; a second line that is never cut (`ItemFact.Uncut`: a phone
-  number, a figure) stands whole or not at all. Words start on the inset of 12; the mark over the card's top end (a failed refresh) stands on a Strip or a Tile
-  whose every part and word stays as it is beside it (`ListFaces.Marked`), else the card's menu alone says it; a lone object
-  stands in the middle. Tests `ListFaceTests.S22111_`.
+  number, a figure) stands whole or not at all. Words start on the inset of 12; the mark of a failed refresh stands at the end of the first line
+  (`ListFaces.Mark`), over nothing: a name or a text ends sooner for it, and where a figure, a time or a text would go for it, it is left out and the
+  card's menu alone says it; a lone object stands in the middle, on a transparent card the whole inset in from its
+  view's edges, so none of it is cut. Tests `ListFaceTests.S22111_`.
 - **[S-22113]** **A list whose answer is a reading** (`ListReading`: devices, drives, adapters, programs) hands over the first item's name, figure, level (a share
   and its colour) and word ("Low"). Under 60 wide the figure, bare where its unit does not fit; under 54 high the name and the figure at the end; a Stamp the
   name over the figure, then the word and the bar as far as the height holds them; a Strip the bar and the word under the line; a Tile the name, the figure
