@@ -52,6 +52,9 @@ public static class ItemTable
     /// <summary>[S-21606] What it keeps beside a reading alone: a table of readings says them before a whole name.</summary>
     public const double NameLeastByReading = 5 * FamilySpace.S3;
 
+    /// <summary>[S-21614] How many times its least a text that may be cut keeps before the name grows on or another column stands beside it.</summary>
+    private const double FairShare = 2;
+
     /// <summary>
     /// [S-21606] The columns of a row <paramref name="inner"/> wide (inside its side insets), in the order of <paramref name="fields"/> as the user has
     /// them, each with its widest value or title.
@@ -88,7 +91,10 @@ public static class ItemTable
         {
             var bare = Math.Ceiling(texts[at].Field.Bare) is > 0 and var figure && figure < texts[at].Widest;
             var least = bare ? Math.Ceiling(texts[at].Field.Bare) : texts[at].Field.Least is > 0 and var from ? Math.Min(from, texts[at].Widest) : texts[at].Widest;
-            var needs = least + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
+
+            // A text beside it keeps more than its least: it grows before another column comes.
+            var grown = kept.Where(i => i != name).Sum(i => Fair(i) - Math.Min(widths[i], Fair(i)));
+            var needs = least + grown + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
             if (name >= 0 && kept.Count == 1 && texts[at].Field.Bare > 0 && used + needs > room && room - needs >= NameLeastByReading)
             {
                 used = widths[name] = room - needs;
@@ -97,6 +103,11 @@ public static class ItemTable
             if (used + needs > room)
             {
                 break;
+            }
+
+            foreach (var i in kept.Where(i => i != name))
+            {
+                widths[i] = Math.Max(widths[i], Fair(i));
             }
 
             kept.Add(at);
@@ -130,8 +141,13 @@ public static class ItemTable
             }
         }
 
-        // The name first grows to its longest, then what else may be cut, as it matters, then every gap by the same.
+        // The texts first grow to twice their least, then the name to its longest, then the texts to theirs, as they matter, then every gap by the same.
         var spare = room - used;
+        foreach (var at in kept.Where(i => i != name && texts[i].Field.Least > 0).OrderBy(i => importance(texts[i].Field)))
+        {
+            Grow(at, Fair(at) - widths[at]);
+        }
+
         if (name >= 0)
         {
             Grow(name, kept.Count == 1 ? spare : texts[name].Widest - widths[name]);
@@ -141,6 +157,9 @@ public static class ItemTable
         {
             Grow(at, texts[at].Widest - widths[at]);
         }
+
+        // What a text that may be cut keeps beside a column after it; 0 for any other, which stands whole.
+        double Fair(int at) => texts[at].Field.Least is > 0 and var least ? Math.Min(FairShare * least, texts[at].Widest) : 0;
 
         void Grow(int at, double by)
         {
