@@ -43,7 +43,7 @@ public sealed partial class ItemGraphView : Grid
 }
 
 /// <summary>
-/// [S-17601] [S-17602] [S-20740] One item with its graph, a reusable face of the item base (the readings', a quote's): the item as
+/// [S-17601] [S-20740] One item with its graph, a reusable face of the item base (the readings', a quote's): the item as
 /// a lone row (<see cref="List"/>, [S-20604]) and its history behind it, or under or beside it, as <see cref="GraphForms"/> shares
 /// the card between the two. At the natural size the item is the very row it is without a graph (WR-18).
 /// </summary>

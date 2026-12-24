@@ -51,7 +51,7 @@ public enum ControlsPlace
 }
 
 /// <summary>
-/// [S-18690]..[S-18694] The controls part of the bases (WR-59, WR-63: the timers' controls; the session lead's design): an ordered
+/// [S-18690]..[S-18693] The controls part of the bases (WR-59, WR-63: the timers' controls; the session lead's design): an ordered
 /// list of controls, the first the primary, standing where its base puts them (<see cref="Place"/>): the row item's button slot
 /// on the value's row (WR-67: never a line of their own under it), inline in the thin row, the tile's top right corner (WR-68),
 /// under the gauge's name; never more than three on a face (WR-69). What a face has no
@@ -111,7 +111,7 @@ public static class ItemControls
     /// </summary>
     public static IReadOnlyList<ItemControl> Shown(IReadOnlyList<ItemControl> controls, ControlsPlace place) => Kept(controls, Most(place));
 
-    /// <summary>[S-18694] The controls a face at <paramref name="place"/> has no room for: they are its menu's lines (as every control is).</summary>
+    /// <summary>[S-18690] The controls a face at <paramref name="place"/> has no room for: they are its menu's lines (as every control is).</summary>
     public static IReadOnlyList<ItemControl> Dropped(IReadOnlyList<ItemControl> controls, ControlsPlace place)
     {
         ArgumentNullException.ThrowIfNull(controls);

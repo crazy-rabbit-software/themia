@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-18690]..[S-18694] The bases' controls part: where a kind's controls stand, how many a face keeps, what each adds.</summary>
+/// <summary>[S-18690]..[S-18693] The bases' controls part: where a kind's controls stand, how many a face keeps, what each adds.</summary>
 public sealed class ItemControlsTests
 {
     private static ItemControl C(string name, int keep = 0, bool? on = null) => new("", name, () => { }, On: on, Keep: keep);
@@ -110,26 +110,6 @@ public sealed class ItemControlsTests
         var step = TileLayout.ValueStep(new ReadoutText("88:88", OneReadout: true), lead: true, control: true);
         Assert.Equal(FamilyType.BodyStrong, step);
         Assert.True(step.LineHeight <= slots.Value.Height);
-    }
-
-    [Fact]
-    public void S18694_the_gauge_keeps_few_controls_in_its_foot_and_more_under_the_ring()
-    {
-        var worst = new ReadoutText("88:88", LineUnder: true, OneReadout: true);
-        var none = new GaugeSpec(worst, Title: true);
-        var one = none with { Controls = 1 };
-        var five = none with { Controls = 5 };
-        var diameter = GaugeLayout.Natural(none);
-        var ring = GaugeLayout.Height(diameter);
-
-        // One square stands between the arc's ends, 4 under the name; the face as tall as it reaches.
-        var top = GaugeLayout.TextTop(none) + GaugeLayout.Stack(none) + FamilySpace.S1;
-        Assert.Equal(top, GaugeLayout.ControlsTop(one));
-        Assert.True(top < ring);
-        Assert.Equal(Math.Max(ring, top + ItemControls.Square), GaugeLayout.Face(one).Height);
-        Assert.Equal(ring, GaugeLayout.Face(none).Height);
-        Assert.Equal(ring + FamilySpace.S1, GaugeLayout.ControlsTop(five));
-        Assert.Equal(ring + FamilySpace.S1 + ItemControls.Square, GaugeLayout.Face(five).Height);
     }
 
     [Fact]

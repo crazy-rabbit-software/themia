@@ -61,10 +61,9 @@ public sealed record ItemGraph(
 }
 
 /// <summary>
-/// [S-17601] [S-17602] The item base's graphs: a new card's size and the chart model each draws (pure); where the item and its plot
-/// stand in a card of any size is <see cref="GraphForms"/>'. <b>Behind</b> the item: the item's own size, the plot the card's box,
-/// drawn faint (<see cref="BehindStrength"/>) so every word and number in front reads. <b>Under</b> it: the item's row and a plot
-/// of <see cref="UnderNatural"/>.
+/// [S-17601] The item base's graphs: the chart model each draws (pure); where the item and its plot
+/// stand in a card of any size is <see cref="GraphForms"/>'. <b>Behind</b> the item: the plot the card's box,
+/// drawn faint (<see cref="BehindStrength"/>) so every word and number in front reads. <b>Under</b> it: the item's row and a plot.
 /// </summary>
 public static class ItemGraphs
 {
@@ -77,24 +76,11 @@ public static class ItemGraphs
     /// <summary>[S-20744] The fewest candles that read as a price's course; a plot with room for fewer draws the line.</summary>
     public const int CandlesLeast = 6;
 
-    /// <summary>[S-17602] A plot under the items at a new card's: one item's height (60), the card two items tall.</summary>
-    public const double UnderNatural = 60;
-
     /// <summary>
     /// [S-17601] How strong a graph behind an item stays (a factor on the chart's own parts: its line and its wash): a faint
     /// history the item's words and numbers read over in both themes.
     /// </summary>
     public const double BehindStrength = 0.3;
-
-    /// <summary>
-    /// [S-17602] A new card of <paramref name="face"/> (the item rows' own) with a graph <paramref name="at"/>: behind, the face's
-    /// own; under, the rows and a plot of <see cref="UnderNatural"/> under them.
-    /// </summary>
-    public static WidgetSizing Sizing(WidgetSizing face, ItemGraphAt at)
-    {
-        ArgumentNullException.ThrowIfNull(face);
-        return at == ItemGraphAt.Behind ? face : WidgetSizing.Of(face.Natural.Width, face.Natural.Height + UnderNatural);
-    }
 
     /// <summary>
     /// [S-17601] <paramref name="graph"/> on the one chart ([S-6750]) <paramref name="width"/> wide: in its type ([S-17720]: the

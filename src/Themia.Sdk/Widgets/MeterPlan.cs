@@ -4,8 +4,7 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-6300] [S-11000] The meters' shared rule on the family's blocks ([S-6717]): the role a pressure paints in. The sizes the
-/// atoms state are <see cref="MeterSizing"/>'s.
+/// [S-1123] [S-11000] The meters' shared rule on the family's blocks ([S-6717]): the role a pressure paints in.
 /// </summary>
 public static class MeterPlan
 {

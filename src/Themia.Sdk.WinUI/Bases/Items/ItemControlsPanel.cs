@@ -149,7 +149,7 @@ public sealed partial class ItemControlsPanel : StackPanel
     }
 
     /// <summary>
-    /// [S-18694] Every control as a line of the card's menu (one list feeds the face and the menu): a switch's line its name,
+    /// [S-18690] Every control as a line of the card's menu (one list feeds the face and the menu): a switch's line its name,
     /// which says what a press does. A control that does nothing now is left out (the menu has no greyed line of a view's).
     /// </summary>
     public static IReadOnlyList<WidgetAction> Actions(IReadOnlyList<ItemControl> controls)

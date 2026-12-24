@@ -10,8 +10,8 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-18640]..[S-18646] The item bases as code of their own: which arrangement repeats which base, each base's size on the
-/// default grid whatever parts a kind draws, and a single item's card in each base.
+/// [S-18640]..[S-18646] The item bases as code of their own: which arrangement repeats which base, and each base's size
+/// on the default grid whatever parts a kind draws.
 /// </summary>
 public sealed class ItemBasesTests
 {
@@ -51,7 +51,6 @@ public sealed class ItemBasesTests
     public void S19405_a_reading_s_arrow_is_an_optional_part_of_the_value_its_room_counted_where_the_widest_states_it()
     {
         var worst = new ReadoutText("100", "%");
-        Assert.Equal(ItemLayout.ValueWidth(worst) + ItemLayout.ArrowRoom, ItemLayout.ValueWidth(worst with { Lead = true }));
         Assert.Equal(
             TileLayout.LineWidth(ItemLayout.ValueType, worst) + ItemLayout.ArrowRoom,
             TileLayout.LineWidth(ItemLayout.ValueType, worst with { Lead = true }));
@@ -300,31 +299,8 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
-    public void S18644_a_single_item_card_is_its_base_size()
+    public void S18685_two_tiles_alone_share_the_cards_width_each_the_whole_height()
     {
-        var shape = DeviceItems.Shape([]);
-        var row = ItemBases.Face(ItemBase.Row, shape, 100, 40);
-        Assert.Equal(ItemLayout.Face(shape, 100, 40), row);
-
-        var thin = ItemBases.Face(ItemBase.Thin, shape, 100, 40);
-        Assert.Equal(30.0, thin.Natural.Height);
-        Assert.Equal(row.Natural.Width, thin.Natural.Width);
-
-        var tile = ItemBases.Face(ItemBase.Tile, shape, 100, 40);
-        Assert.Equal((110.0, 100.0), (tile.Natural.Width, tile.Natural.Height));
-
-        // Two items (a price and its holding) stand side by side in the tile.
-        Assert.Equal(220, ItemBases.Face(ItemBase.Tile, shape, 100, 40, count: 2).Natural.Width);
-    }
-
-    [Fact]
-    public void S18685_a_single_tile_changes_its_size_scaled_as_one()
-    {
-        // WR-60, WR-156: a new card is its one cell, 110 × 100, and any other size is the user's.
-        var sizing = ItemBases.Face(ItemBase.Tile, DeviceItems.Shape([]), 100, 40);
-        Assert.Equal(new SizeDip(110, 100), sizing.Natural);
-        Assert.True(sizing.Resizes);
-
         // Two tiles alone share the card's width alike, each the whole height.
         var two = TileLayout.Alone(2, 440, 180);
         Assert.Equal([(0.0, 220.0), (220.0, 220.0)], two.Select(b => (b.X, b.Width)));

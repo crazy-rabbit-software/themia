@@ -8,7 +8,7 @@ namespace Themia.Sdk.WinUI.Items;
 /// [S-16637] [S-16957] One item's widget face (a Drive, a USB stick, a network drive, a Bluetooth device, a Meeting, a Contact): the
 /// item itself ([S-16631]; owner, 2026-11-23: "from left to right: icon, then title and subtitle, then right aligned
 /// percentage, under all of them the progress bar"), one item of its list's one size from the card's top edge, its card
-/// one item tall (<see cref="ItemLayout.Face"/>), so an item looks the same alone as in its list: the
+/// one item tall, so an item looks the same alone as in its list: the
 /// very item its list draws in that arrangement (<see cref="ItemList.Arrangement"/>). A part it has none of, or the user left out, takes no room and is not drawn ([S-16670]). The card
 /// lights it under the pointer (its view's <c>OpensLight</c>): the list's own light is off. The end's button (Join) is the
 /// list's (<see cref="List"/>).

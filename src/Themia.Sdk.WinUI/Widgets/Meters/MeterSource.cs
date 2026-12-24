@@ -131,10 +131,6 @@ public abstract class MeterSource
     /// <summary>[S-1167] Commands for the card's right-click menu (Refresh, Open in Explorer); read each time it opens.</summary>
     public virtual IReadOnlyList<WidgetAction> ContextActions(IMeterFeed host) => [];
 
-    /// <summary>[S-6300] What this config's style draws besides the reading; a kind on the meters' card has no style ([S-20959]).</summary>
-    public virtual MeterLook Look(WidgetConfig config) => MeterLook.Item;
-
-
     /// <summary>
     /// [S-11910] [S-11906] The view-links topic of a moment pointed at on a history chart, named by the kind
     /// that takes part (<c>LinkTopics.HoveredInstant</c>), or null for none: a history atom publishes the moment under the pointer and marks the moment pointed at elsewhere; a reading

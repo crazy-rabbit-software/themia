@@ -15,7 +15,7 @@ public readonly record struct GaugeSpan(double From, double To, ColourRole? Role
 
 /// <summary>
 /// [S-18660] [S-18661] The gauge's segments, pure: the list a widget gives checked (in order, no overlap, inside 0..1), the
-/// track cut into them with a gap of whole device pixels between two, which segment a share is in, and the value's arc cut
+/// track cut into them with a gap of whole device pixels between two, and the value's arc cut
 /// into the same segments, each stretch in its own segment's colour (owner, 2026-12-10, WR-43: "the gauge should always show
 /// the segments, when the value is over the segment value as well"; "the gauge should only show inside of the segment with
 /// the given color, not all of the segements in the max segment color").
@@ -75,62 +75,7 @@ public static class GaugeSegments
         return whole;
     }
 
-    /// <summary>
-    /// [S-18661] Which of the <see cref="Whole"/> track's segments <paramref name="share"/> is in: a share on a boundary
-    /// belongs to the upper segment, 1 (and past it) to the last, under 0 or not finite to the first.
-    /// </summary>
-    public static int At(IReadOnlyList<GaugeSegment> whole, double share)
-    {
-        ArgumentNullException.ThrowIfNull(whole);
-        var s = double.IsFinite(share) ? Math.Clamp(share, 0, 1) : 0;
-        var at = 0;
-        for (var i = 1; i < whole.Count; i++)
-        {
-            if (whole[i].From <= s)
-            {
-                at = i;
-            }
-        }
-
-        return at;
-    }
-
-    /// <summary>
-    /// [S-18661] The role at the value's tip: the one the fill states where it states one (no reading: the disabled role),
-    /// else the colour of the segment <paramref name="share"/> is in, the accent on a neutral one and without segments.
-    /// </summary>
-    public static ColourRole ArcRole(IReadOnlyList<GaugeSegment>? segments, double share, ColourRole? stated)
-    {
-        if (stated is { } role)
-        {
-            return role;
-        }
-
-        var whole = Whole(segments);
-        return whole[At(whole, share)].Role ?? ColourRole.Accent;
-    }
-
-    /// <summary>
-    /// [S-19681] The value's text role (owner, 2026-12-16, WR-100: "also show the value in the gauge color if it is in a special
-    /// segment like the yellow or red segment. dont show it in primary color when it is in the normal range"): the colour of
-    /// the value arc's tip where that is a warning (<see cref="Warns"/>: Caution, Critical), else the plain text colour, never
-    /// the accent. The tip is the last stretch <see cref="Value"/> draws, so a share on a boundary is the lower segment's, as
-    /// its arc is; no stretch (share 0) the first segment's. <paramref name="stated"/> is the arc's role where the fill states
-    /// one (a kind's own pressure without segments). No reading (null, not finite): the disabled role.
-    /// </summary>
-    public static ColourRole TextRole(IReadOnlyList<GaugeSegment>? segments, double? share, ColourRole? stated)
-    {
-        if (share is not { } s || !double.IsFinite(s))
-        {
-            return ColourRole.TextDisabled;
-        }
-
-        var spans = Value(segments, s, 0, stated);
-        var tip = spans.Count > 0 ? spans[^1].Role ?? ColourRole.Accent : ArcRole(segments, 0, stated);
-        return Warns(tip) ? tip : ColourRole.TextPrimary;
-    }
-
-    /// <summary>[S-19681] Whether <paramref name="role"/> is a warning colour the gauge's value takes: Caution or Critical.</summary>
+    /// <summary>[S-19681] Whether <paramref name="role"/> is a warning colour, the only ones a value's text takes from its bar: Caution or Critical.</summary>
     public static bool Warns(ColourRole role) => role is ColourRole.Caution or ColourRole.Critical;
 
     /// <summary>
