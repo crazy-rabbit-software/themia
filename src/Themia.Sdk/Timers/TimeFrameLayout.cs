@@ -509,7 +509,7 @@ public static class TimeFrameLayout
         var side = m.Edgeless ? 0 : Inset;
         var across = width - (2 * side);
         var at = new TimeRoom(across, width, height, false);
-        if (width < m.Of(150) || height < m.Of(Told(shown) ? 150 : 180) || shown.Strip?.Invoke(at) is not { } strip)
+        if (width < m.Of(150) || height < m.Of(Told(shown) ? 138 : 180) || shown.Strip?.Invoke(at) is not { } strip)
         {
             return null;
         }
