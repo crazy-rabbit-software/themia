@@ -409,16 +409,17 @@ internal sealed partial class CalendarView
 
         if (lines.Count == 0)
         {
-            lines.Add(Nothing());
+            lines.Add(Nothing(from == Today));
         }
 
         return lines;
     }
 
-    private static (FrameworkElement, double) Nothing()
+    /// <summary>A list with nothing in it: "Free today" as every smaller card says it, of another day that nothing is planned.</summary>
+    private static (FrameworkElement, double) Nothing(bool today)
     {
         var none = new CardPanel();
-        none.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(CalendarStr.Calendar_NothingPlanned.Text(), ColourRole.TextSecondary)), FamilySpace.Inset, 7, 400, FamilyType.Caption.LineHeight);
+        none.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(today ? CalendarStr.Calendar_FreeToday.Text() : CalendarStr.Calendar_NothingPlanned.Text(), ColourRole.TextSecondary)), FamilySpace.Inset, 7, 400, FamilyType.Caption.LineHeight);
         return (none, 30 * Unit);
     }
 
