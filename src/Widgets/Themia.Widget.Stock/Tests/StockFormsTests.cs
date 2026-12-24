@@ -228,6 +228,10 @@ public sealed class StockFormsTests
 
                     var bar = large.Form == StockForm.Panel && small.Form != StockForm.Panel ? CardForms.Row : 0;
 
+                    // [S-21129] The company, cut beside the headline of a low card, has a line of its own from 240 high.
+                    bool Beside(StockPlan p) => p.Form == StockForm.Panel && p.Lines.Any(l => l.Text == facts.Name && l.Box.X > 12);
+                    bar += h == 230 && Beside(small) && !Beside(large) ? 16 : 0;
+
                     // From 560 wide it stands beside the words or under them, wherever it is larger.
                     var larger = w >= 560 && large.Trend is { } t && t.Box.Width * t.Box.Height >= a.Box.Width * a.Box.Height;
                     if (large.Trend is not { } b || (b.Box.Height < a.Box.Height - bar && !larger) || (small.Form == StockForm.Row && b.Box.Width < a.Box.Width))
@@ -386,6 +390,45 @@ public sealed class StockFormsTests
         {
             Assert.Contains(Plan(Stock(shares: null, company: "Microsoft Corporation"), w, h).Lines, l => l.Text == "Microsoft Corporation");
             Assert.DoesNotContain(Plan(Stock(company: "Microsoft Corporation"), w, h).Lines, l => l.Text == "Microsoft Corporation");
+        }
+    }
+
+    [Fact]
+    public void S21129_in_a_new_card_the_headline_stays_large_and_a_long_company_is_cut_beside_it()
+    {
+        var facts = Stock(shares: null, company: "Microsoft Corporation");
+        var plan = Plan(facts, 300, 130);
+        var figure = plan.Lines.Single(l => l.Words[0].Text == facts.Figure);
+        var company = plan.Lines.Single(l => l.Text == facts.Name);
+        Assert.Equal(28, figure.Words[0].Step.FontSize);
+        Assert.InRange(company.Box.Width, 72, Measure(facts.Name, FamilyType.Caption) - 1);
+        Assert.True(company.Box.X >= figure.Box.X + figure.Box.Width && company.Box.Y < figure.Box.Y + figure.Box.Height, "the company is not beside the headline");
+
+        // A higher card has a line for it under the same headline.
+        plan = Plan(facts, 300, 240);
+        Assert.Equal(28, plan.Lines.Single(l => l.Words[0].Text == facts.Figure).Words[0].Step.FontSize);
+        Assert.True(plan.Lines.Single(l => l.Text == facts.Name).Box.Width >= Measure(facts.Name, FamilyType.Caption));
+    }
+
+    [Theory]
+    [InlineData(null, "Microsoft Corporation")]
+    [InlineData(null, "Northern Valley Renewable Zero Emission Holdings")]
+    [InlineData(10.0, "Microsoft Corporation")]
+    [InlineData(1234.0, "Microsoft Corporation")]
+    public void S21120_the_headline_never_falls_in_type_as_the_card_grows(double? shares, string company)
+    {
+        var facts = Stock(shares, company: company);
+        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+        {
+            double Size(double w, double h) => Plan(facts, w, h, hidden, bare).Lines.SelectMany(l => l.Words).Where(p => p.Text == facts.Figure || p.Text == facts.Short).Select(p => p.Step.FontSize).DefaultIfEmpty(0).Max();
+            for (var w = 20; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 800; h += 10)
+                {
+                    var size = Size(w, h);
+                    Assert.True(Size(w + 10, h) >= size && Size(w, h + 10) >= size, $"{w}x{h} hidden={hidden} bare={bare}: {size}, wider {Size(w + 10, h)}, higher {Size(w, h + 10)}");
+                }
+            }
         }
     }
 
