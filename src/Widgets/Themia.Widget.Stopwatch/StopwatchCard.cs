@@ -51,8 +51,11 @@ public static class StopwatchCard
         return elapsed >= 10 * Hour ? "88:88:88" : elapsed >= Hour ? "8:88:88" : state.Phase == StopwatchPhase.Paused ? "88:88.8" : "88:88";
     }
 
-    /// <summary>What the frame shows at <paramref name="now"/>; the three actions are the view's.</summary>
-    public static TimeShown Shown(Locale locale, StopwatchConfig config, StopwatchState state, TimeSpan now, Action toggle, Action lap, Action reset)
+    /// <summary>
+    /// What the frame shows at <paramref name="now"/>; the three actions are the view's. <paramref name="titled"/>: the title bar says
+    /// <see cref="Aside"/>; where it does not (no room, no bar) the lap's line under the figure says that the stopwatch is paused.
+    /// </summary>
+    public static TimeShown Shown(Locale locale, StopwatchConfig config, StopwatchState state, TimeSpan now, Action toggle, Action lap, Action reset, bool titled = false)
     {
         ArgumentNullException.ThrowIfNull(config);
         var elapsed = state.Elapsed(now);
@@ -79,7 +82,7 @@ public static class StopwatchCard
             Context = under,
             RowContext = lapped || state.Running ? null : [stand],
             LineContext = lapped ? null : [stand],
-            Facts = Facts(locale, state, laps),
+            Facts = Facts(locale, state, laps, titled),
             Actions = Actions(locale, state, toggle, lap, reset),
             Strip = room => !lapped ? TimeStrip.Line(under[^1]) : room.Columns ? null : Strip(locale, state, now, room.Width),
             Rows = lapped ? room => room.Columns || room.CardHeight >= CardForms.Of(TableFrom) ? TimeRows.Own(laps.Count) with { ForStrip = true } : null : null,
@@ -150,12 +153,12 @@ public static class StopwatchCard
         var time = Length(locale, laps[0], state);
         return state.Running
             ? [StopwatchStr.Stopwatch_LapTime.Format(locale, ("n", n), ("time", time)), Lap(locale, laps[0].Number)]
-            : [StopwatchStr.Stopwatch_PausedLapTime.Format(locale, ("n", n), ("time", time)), StopwatchStr.Stopwatch_PausedLap.Format(locale, ("n", n)), StopwatchStr.Stopwatch_Paused.Text(locale)];
+            : [StopwatchStr.Stopwatch_PausedLapTime.Format(locale, ("n", n), ("time", time)), PausedLap(locale, laps[0].Number), StopwatchStr.Stopwatch_Paused.Text(locale)];
     }
 
-    private static IReadOnlyList<TimeFact> Facts(Locale locale, StopwatchState state, IReadOnlyList<StopwatchLap> laps)
+    private static IReadOnlyList<TimeFact> Facts(Locale locale, StopwatchState state, IReadOnlyList<StopwatchLap> laps, bool titled)
         => StopwatchLaps.Average(state) is { } average && laps.Count > 0
-            ? [new(Lap(locale, laps[0].Number), Length(locale, laps[0], state)), new(StopwatchStr.Stopwatch_Average.Text(locale), Time(locale, average, tenths: true))]
+            ? [new(state.Phase == StopwatchPhase.Paused && !titled ? PausedLap(locale, laps[0].Number) : Lap(locale, laps[0].Number), Length(locale, laps[0], state)), new(StopwatchStr.Stopwatch_Average.Text(locale), Time(locale, average, tenths: true))]
             : [];
 
     private static TimeStrip Strip(Locale locale, StopwatchState state, TimeSpan now, double width)
@@ -171,6 +174,8 @@ public static class StopwatchCard
         => Time(locale, lap.Length, !lap.Running || state.Phase == StopwatchPhase.Paused);
 
     private static string Lap(Locale locale, int number) => StopwatchStr.Stopwatch_LapNumber.Format(locale, ("n", LocaleFormat.Integer(locale, number)));
+
+    private static string PausedLap(Locale locale, int number) => StopwatchStr.Stopwatch_PausedLap.Format(locale, ("n", LocaleFormat.Integer(locale, number)));
 
     /// <summary>[S-4603] From an hour never a tenth.</summary>
     private static string Time(Locale locale, TimeSpan time, bool tenths)

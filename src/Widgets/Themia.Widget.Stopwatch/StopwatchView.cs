@@ -76,7 +76,14 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
         Render();
     }
 
-    public void ApplySize(WidgetArea area) => _frame.Size(area);
+    public void ApplySize(WidgetArea area)
+    {
+        _frame.Size(area);
+        if (_ticker is not null)
+        {
+            Render();
+        }
+    }
 
     private void OnLanguage(Locale locale)
     {
@@ -183,8 +190,21 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
     {
         var locale = Strings.Current;
         _now = Now();
-        _frame.Show(StopwatchCard.Shown(locale, _config, _state, _now, Toggle, Lap, Reset), StopwatchCard.Aside(locale, _state));
+        var aside = StopwatchCard.Aside(locale, _state);
+        var titled = Titled;
+        Show(titled);
+
+        // Whether the title bar has room for "paused" is known once it was told: the lap's line says it where it has none.
+        if (aside.Length > 0 && titled != Titled)
+        {
+            Show(!titled);
+        }
+
+        void Show(bool said) => _frame.Show(StopwatchCard.Shown(locale, _config, _state, _now, Toggle, Lap, Reset, said), aside);
     }
+
+    /// <summary>[S-21555] The title bar stands and says the aside.</summary>
+    private bool Titled => _config.Head.Place != HeadPlace.Hidden && _frame.Head.Head.Aside.Length > 0;
 
     /// <summary>The moment the card shows: the table is laid out later in the pass, and reads the same one.</summary>
     private TimeSpan _now;
