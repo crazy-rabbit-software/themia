@@ -21,8 +21,8 @@ internal partial class FolderView
     private FolderForm FormNow()
         => _hold.Holds(_config.Head, room: IsList) ? FolderForm.Whole : FolderLayout.FormOf(_card, _config);
 
-    /// <summary>Whether the card has a list's size; its area begins one inset under the card's top edge.</summary>
-    private bool IsList => HeadForms.IsList(_card.Width, _card.Height + FamilySpace.Inset);
+    /// <summary>Whether the card has the room of this list; its area begins one inset under the card's top edge.</summary>
+    private bool IsList => !FolderForms.IsSmall(_config, _card.Width, _card.Height + FamilySpace.Inset, _card.Grid());
 
     /// <summary>Whether the small face stands in the list's place now.</summary>
     private bool IsAlone => _small.Visibility == Visibility.Visible;

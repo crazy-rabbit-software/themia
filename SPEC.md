@@ -6199,11 +6199,11 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   `ListFaceTests.S22113_`.
 - **[S-22112]** Its view (`ListFaceView`, a `PlacedPanel`) draws those parts and decides nothing; a text is written on new words only, a lead is made
   once for its item. The title bar's frame shows it in place of its headline.
-- **[S-20849]** **A list of files with no room for a named one shows their icons** (`MarkForms`, `MarksView`; a folder and a fence alike), 16 in
+- **[S-20849]** **A fence with no room for a named icon shows its icons alone** (`MarkForms`, `MarksView`), 16 in
   cells of a row's side: a line or more of them under the title bar; alone, at least four, in a narrow tall card (and, where the user
   has hidden the title bar, in a low or a small one); from 200 across in a card too low for a title bar, in one line between the list's name and its
   count. In a fence the last cell says how many more there are ("+4"). An icon's tooltip is its name, a double click opens it.
-  Tests `FolderFormsTests`, `FenceFormsTests`.
+  Tests `FenceFormsTests`.
 - **[S-20852]** **A sliver of a row is not drawn** (`ListFade.Opacity`, every list that fades at its foot, by the one rule of [S-20795], `ItemSize.IsSliver`): where a third or less of the last row
   shows, its few DIPs stay free. More of it stays, faded as before (WR-4). Tests `MailDriveLayoutTests.S20852_`.
 - **[S-2438]** A kind states its size as a pure function of its config (`WidgetDescriptor.Sizing`, a `WidgetSizing`): `Natural`

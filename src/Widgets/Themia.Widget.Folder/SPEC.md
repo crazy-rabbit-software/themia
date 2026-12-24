@@ -84,20 +84,23 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   from 180 are gone (`FolderColumns.Fit` with them).
 - **[S-20842]** **A small folder, recent files or file query** (`FolderForms`, root [S-20840]), the richest first: everything the config
   stands over the files, and the files; without the column titles; without the path too. A band comes in only where two whole rows (two
-  cells) stand under it, one band at a time, so a card made taller never shows fewer files. Then the title bar and the files' icons without
-  names (root [S-20849]: a Grid without room for a named cell). Under the size a list stands in: [S-22210]. Rows and cells keep their size at
-  every one. Where files are icons without names a rename opens its box beside the icon. Tests `FolderFormsTests.S20842_`.
+  cells) stand under it, one band at a time, so a card made taller never shows fewer files. Under the size a list stands in: [S-22210]; a
+  Grid without room for a named cell: [S-22212]. Rows and cells keep their size at every one. Tests `FolderFormsTests.S20842_`.
 - **[S-22210]** **Under a list's size** the lists' one small face stands (`ListFaces`), over this list's words (`FileFaces`), through the frame (`HeadFrame.SmallFace`): the
   first file and the names after it, no count over them. Its first file is the list's first in the list's own order, with its picture and
   what the list says of it in its item size, a folder's without the size, for which the narrowest list has no room. Tests `FileFacesTests.S22210_`.
+- **[S-22212]** **A Grid begins where a whole cell with its name fits** (`FolderForms.IsSmall`): the title bar and one Small cell, 120 high with the
+  name under the icon. In a smaller card the small face stands ([S-22210]), laid as high as the most a list's size leaves it and in the card's
+  middle (`FolderForms.FaceTall`), so 300 × 100 names the first file as 240 × 80 does. Item style "Icon only" is the exception: its icons stand
+  from a list's size on, and a rename opens its box beside the icon. Tests `FileFacesTests.S22212_`.
 - **[S-20843]** **Columns leave a narrow table** in one order, the least first (`FolderColumns.Matters`): cloud, git, type (the
   icon says it), size, folder, date modified; the name stays. The user's own choice of columns is untouched. A List's own parts leave by the
   one list item's rules. Tests `FolderFormsTests.S20843_`.
 - **[S-20857]** **Items too large for a small card are drawn smaller** (`FolderForms.Stands`; a Grid): where no two whole cells of the folder's
-  own item size stand under the title bar, they are Medium ones, else Small ones, before the names go ([S-20842]). The setting
+  own item size stand under the title bar, they are Medium ones, else Small ones, before the small face stands ([S-22212]). The setting
   is untouched. Tests `FolderFormsTests.S20857_`.
 - **[S-20851]** **A Transparent file list keeps its cells in the card**: only rows run their inset past its edges, so their words line up with the
-  card's; a Grid's cells and icons without names have no such inset and stay inside, the first on the edge.
+  card's; a Grid's cells have no such inset and stay inside, the first on the edge.
 - **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path and
   the titles are bands of whole cells under the head (`FolderLayout.CrumbBand`, `HeaderBand`,
   `Over`), the rows run from right under them to the card's foot edge, as many as the room holds at their optimal,

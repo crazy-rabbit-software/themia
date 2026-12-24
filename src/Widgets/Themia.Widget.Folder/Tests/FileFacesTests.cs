@@ -59,7 +59,15 @@ public sealed class FileFacesTests
         const string name = "Onboarding flow v3";
         IEnumerable<string> texts;
         int more;
-        if (HeadForms.IsList(width, height))
+        if (!FolderForms.IsSmall(config, width, height, ItemGrid.Default()) && config.Style == FolderStyle.Grid)
+        {
+            // Every cell its file's name, or in the Icon only style none.
+            var cells = FolderLayout.Plan(new WidgetArea(width, height - FamilySpace.Inset), config, 20, true, false, false);
+            var tall = height - FolderLayout.Over(ItemGrid.Default(), cells.ColumnHeader, cells.Breadcrumb, cells.Place);
+            texts = cells.Grid!.Value.Named ? [name] : [];
+            more = cells.Grid.Value.Named ? (cells.Grid.Value.Columns * (int)((tall + 0.001) / cells.Grid.Value.Height)) - 1 : 0;
+        }
+        else if (!FolderForms.IsSmall(config, width, height, ItemGrid.Default()))
         {
             var density = config.Drawn();
             var grid = ItemGrid.Default();
@@ -72,13 +80,67 @@ public sealed class FileFacesTests
         }
         else
         {
-            var pieces = ListFaces.Lay(FileFaces.Of(config, name, facts, scattered, strong: false, [.. Enumerable.Range(0, 12).Select(i => $"Budget 20{i}")]), width, height, Measure);
+            var pieces = ListFaces.Lay(FileFaces.Of(config, name, facts, scattered, strong: false, [.. Enumerable.Range(0, 12).Select(i => $"Budget 20{i}")]), width, FolderForms.FaceTall(width, height, ItemGrid.Default()), Measure);
             texts = pieces.Where(p => p.At != ListFaceAt.Other).Select(p => p.Words?.Text).OfType<string>();
             more = pieces.Count(p => p.At == ListFaceAt.Other);
         }
 
         return texts.SelectMany(t => t.Split(" · ")).Select(t => t == name ? "its name" : t == facts.Time ? "its time" : t == facts.Folder || t == facts.Path ? "its folder"
             : t == facts.Size ? "its size" : t == facts.Clock ? "its clock" : t).Concat(Enumerable.Range(0, Math.Max(0, more)).Select(i => $"file {i}"));
+    }
+
+    [Theory]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, HeadPlace.Top)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below, HeadPlace.Top)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below, HeadPlace.Hidden)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Beside, HeadPlace.Top)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Beside, HeadPlace.Hidden)]
+    public void S22212_a_grid_names_its_first_file_at_every_height(DesktopIconSize size, DesktopIconLayout layout, HeadPlace place)
+    {
+        var config = new FolderConfig { Style = FolderStyle.Grid, IconSize = size, IconLayout = layout };
+        config.Head.Place = place;
+        var lost = new List<string>();
+        for (var width = 80.0; width <= 800; width += 10)
+        {
+            for (var height = 60.0; height <= 160; height += 10)
+            {
+                var here = Says(config, false, new FileFacts("Dec 22", "24 KB"), width, height).ToHashSet();
+                if (!here.Contains("its name"))
+                {
+                    lost.Add($"{width}x{height} names no file");
+                }
+
+                foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
+                {
+                    // Between two cards with cells the cells may grow to the user's own size, so fewer stand ([S-20857]).
+                    var grown = size != DesktopIconSize.Small && !FolderForms.IsSmall(config, width, height, ItemGrid.Default());
+                    var gone = here.Except(Says(config, false, new FileFacts("Dec 22", "24 KB"), w, h)).Where(f => !grown || f == "its name").ToList();
+                    if (gone.Count > 0)
+                    {
+                        lost.Add($"{width}x{height} to {w}x{h} loses {string.Join(", ", gone)}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(lost.Count == 0, $"{lost.Count}: {string.Join("; ", lost.Take(12))}");
+    }
+
+    [Fact]
+    public void S22212_a_cell_with_its_name_or_the_small_face_never_icons_alone_but_where_they_are_asked_for()
+    {
+        var grid = ItemGrid.Default();
+        var config = new FolderConfig { Style = FolderStyle.Grid };
+        Assert.True(FolderForms.IsSmall(config, 300, 110, grid));
+        Assert.False(FolderForms.IsSmall(config, 300, 120, grid));
+        Assert.Equal(90, FolderForms.FaceTall(300, 110, grid));
+        Assert.Equal(80, FolderForms.FaceTall(300, 80, grid));
+
+        config.IconLayout = DesktopIconLayout.IconOnly;
+        Assert.False(FolderForms.IsSmall(config, 300, 100, grid));
+        var plan = FolderLayout.Plan(new WidgetArea(300, 100 - FamilySpace.Inset), config, 20, true, false, false);
+        Assert.False(plan.Grid!.Value.Named);
+        Assert.True(plan.Grid.Value.Height <= 70);
     }
 
     [Theory]

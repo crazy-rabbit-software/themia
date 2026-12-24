@@ -232,7 +232,7 @@ internal partial class FolderView
         CancelRename();
 
         var shown = FileNames.Display(visual.Entry.Name, visual.Entry.IsDirectory, _config.Extensions);
-        if (_plan is { } plan && FolderForms.IsMarks(plan.Form))
+        if (_plan?.Grid is { Named: false })
         {
             if (takeKeys)
             {
@@ -292,7 +292,7 @@ internal partial class FolderView
         Rename(session.Visual, typed);
     }
 
-    /// <summary>[S-20842] Where the files are icons without names there is no name to stand a box in: it opens beside the icon, with the same keys.</summary>
+    /// <summary>[S-22212] Where the files are icons without names there is no name to stand a box in: it opens beside the icon, with the same keys.</summary>
     private void RenameBeside(ItemVisual visual, string shown)
     {
         var words = Family.Text(FamilyType.Body, text: shown);
