@@ -12465,7 +12465,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21968]** **One table of levels** (`FactLevels`): every judging word and colour of the one-fact cards, with where it begins and why, in one
   file, a long one with a shorter one. A colour is only ever past a level. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
 - **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only context, no picture, rows or graph. An old reading
-  kept: the figure stays and "From 8:12 AM" with the warning mark takes the note's place. A real error with nothing held is the message base
+  kept: the figure stays and "From 8:12 AM" with the warning mark takes the note's place; on one line from 260 wide the time, else the mark alone, goes before a longer name. A real error with nothing held is the message base
   ([S-18673]). The pointer's words say everything the card would.
 - **[S-21976]** **A card is laid by its widest value, never by the present one**, so its form, its lines and its wordings stay while the
   value moves. A figure, a phrase and a row say how wide they can get (`Held`, and `HeldNames`
@@ -12497,7 +12497,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   not announce. **A box that contains another never says less than it** (`FactPlans.NeverLess`: every ten from 20 to 800 both ways, and one DIP
   either side of every turn): a form says only what the next larger one says too, and the first piece of a context that has no room ends it.
   Lines of words begin at the top inset and bare room stays at the foot; a time and a figure stand whole, only a name may end in an ellipsis.
-  The days of a week have one scale and one set of columns, and say their sky and their chance of rain all or none.
+  The days of a week have one scale and one set of columns, and say their sky and their chance of rain all or none, and stand together
+  by the widest value they have, not by the widest there can be: a forecast comes whole and does not move while it is read.
   A program's name may be cut with an ellipsis (`FactLine.Cuts`), so the first of a ranked list is never the one left out.
   A row too wide for the left half of a wide card stands in the right one; a phrase the narrowest head has no room for is on no head under 560.
   A row too wide for its card, a second line of context and a larger figure keep their place free, so none pushes a row out when it comes.

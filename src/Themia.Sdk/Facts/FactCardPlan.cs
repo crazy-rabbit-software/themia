@@ -438,6 +438,9 @@ public static class FactCardPlan
 
         private double NameBody(string name) => NameWide(name, FamilyType.Body);
 
+        /// <summary>Of the figures that read as <paramref name="figure"/> does the one that keeps the least room for its other values: a wider card never turns to one that keeps more.</summary>
+        private FactFigure Slimmest(FactFigure figure, IEnumerable<FactFigure> figures, Written step) => figures.Where(f => f.Text == figure.Text).Append(figure).MinBy(f => Wide(f, step))!;
+
         private FactFigure? Fit(IEnumerable<FactFigure> figures, Written step, double room) => figures.FirstOrDefault(f => Wide(f, step) <= room);
 
         private static string? Fit(IEnumerable<string> texts, double room, Func<string, double> wide) => texts.FirstOrDefault(t => wide(t) <= room);
@@ -667,22 +670,26 @@ public static class FactCardPlan
         /// <summary>[S-21969] "From 8:12 AM" and its mark; nothing where it has no room.</summary>
         private double Old(double x, double y, double room, bool end = false)
         {
-            const double Sign = FamilySpace.S1 + FamilyShape.Icon;
             string[] ways = [card.From!, card.FromShort!];
-            if (Fit(ways, room - Sign, Wide) is not { } text || !Kept(ways))
+            if (Fit(ways, room - AgeSign, Wide) is not { } text || !Kept(ways))
             {
                 return 0;
             }
 
             var words = Wide(text);
-            var wide = words + Sign;
+            var wide = words + AgeSign;
 
             Told.UnionWith(ways);
             var left = end ? x - wide : x;
             Write(FactSpot.Note, left, y, [new FactRun(text, FamilyType.Caption, ColourRole.TextSecondary)]);
-            Glyph(FactSpot.Note, left + words + FamilySpace.S1, y + CardForms.Middle(Math.Ceiling(FamilyType.Caption.LineHeight), FamilyShape.Icon), Glyphs.Warning, ColourRole.Caution);
+            Aged(left + words + FamilySpace.S1, y);
             return wide;
         }
+
+        /// <summary>The sign of an old reading and what it takes behind the time.</summary>
+        private const double AgeSign = FamilySpace.S1 + FamilyShape.Icon;
+
+        private void Aged(double x, double y) => Glyph(FactSpot.Note, x, y + CardForms.Middle(Math.Ceiling(FamilyType.Caption.LineHeight), FamilyShape.Icon), Glyphs.Warning, ColourRole.Caution);
 
         // ---- the forms ------------------------------------------------------------------------------------
 
@@ -698,7 +705,7 @@ public static class FactCardPlan
             // A limit moves under the figure where that lets the figure stand larger. A shorter wording takes the least step alone: a longer one
             // that has room in a wider card then never stands smaller than it.
             var least = Of(Large[^1].Number, Large[^1].Unit);
-            var first = Fit(card.Figures, least, w - (2 * _s)) ?? card.Figures[^1];
+            var first = Slimmest(Fit(card.Figures, least, w - (2 * _s)) ?? card.Figures[^1], card.Figures, least);
             var alone = first.Limited ? Fit(card.Figures.Where(f => !f.Limited && FactFigure.Alike(f, first)), least, w - (2 * _s)) : null;
             FactFigure[] ways = alone is not null ? [first, alone] : [first];
             var brief = first != card.Figures[0] && !card.Figures[0].Limited;
@@ -964,7 +971,7 @@ public static class FactCardPlan
                     }
                 }
 
-                foreach (var figure in Lined)
+                foreach (var figure in Lined.Select(f => Slimmest(f, Lined, Cap)).Distinct())
                 {
                     foreach (var set in sets)
                     {
@@ -998,6 +1005,14 @@ public static class FactCardPlan
                 return;
             }
 
+            if (Stale && w >= G(260))
+            {
+                // How old it is goes before a longer name: its time, else the sign alone.
+                var free = w - (2 * side) - (2 * Apart) - Wide(said.Figure, step);
+                IReadOnlyList<string> names = [.. card.Names, .. card.Tags];
+                said.Name = Fit(names, free - AgeSign - Wide(card.FromShort!), WideName) ?? Fit(names, free - FamilyShape.Icon, WideName) ?? said.Name;
+            }
+
             Name(side, y, said.Name, nameStep, gap < Apart);
             Figure(w - side, y, said.Figure, step, end: true);
             if (w < G(260))
@@ -1010,7 +1025,13 @@ public static class FactCardPlan
             var top = (h / 2) - (Line / 2);
             if (Stale)
             {
-                Old(x, top, room);
+                // Beside its name where the column's start leaves it no room.
+                var beside = _s + WideName(said.Name) + Apart;
+                if (Old(x, top, room) == 0 && Old(beside, top, room + x - beside) == 0 && room + x - beside >= FamilyShape.Icon)
+                {
+                    Aged(beside, top);
+                }
+
                 return;
             }
 
@@ -1397,7 +1418,7 @@ public static class FactCardPlan
                         if (Fit(names, room - Wide(figure, step) - Apart, NameBody) is { } name)
                         {
                             // Of two that read the same the one that keeps less room for its other values leaves the name longer.
-                            var least = figures.Where(f => f.Text == figure.Text).MinBy(f => Wide(f, step))!;
+                            var least = Slimmest(figure, figures, step);
                             return (Fit(names, room - Wide(least, step) - Apart, NameBody) ?? name, least, step);
                         }
                     }
@@ -1763,8 +1784,12 @@ public static class FactCardPlan
         private bool New(FactLine line) => line.Range is not null || line.Keeps || !line.Row.Values.Any(v => Repeats(v.Text));
 
         /// <summary>Whether a row stands whole in its shortest form.</summary>
-        private bool Stands(FactLine line, double room) => line.Range is not null ? room >= G(100) || Needs(line, line.Row.Names[^1], room) <= room
+        private bool Stands(FactLine line, double room)
+            => line.Range is not null ? room >= G(100) || Stretches.All(r => Needs(r, r.Row.Names[^1], room) <= room)
             : Needs(line, line.Row.Names[^1], room) <= room || (line.Cuts && room - Needs(line, string.Empty, room) >= CutName);
+
+        /// <summary>The rows of a week: they stand together, laid by the widest value among them; a week comes whole and does not move while it is read.</summary>
+        private IEnumerable<FactLine> Stretches => card.Rows.Where(r => r.Range is not null);
 
         /// <summary>The least room a name is cut in: less leaves a stub.</summary>
         private static double CutName => G(70);
@@ -1777,7 +1802,7 @@ public static class FactCardPlan
             var values = line.Row.Values;
             var before = (line.Lead is not null ? FamilyShape.Icon + FamilySpace.GlyphGap : 0)
                 + (line.Row.Share is not null && room + (2 * _s) >= FactRows.Room ? FactRows.Bar + Apart : 0);
-            return NameBody(name) + before + (values.Count > 0 ? Apart + Math.Max(values.Min(v => WideBody(v.Text)), line.Held is { } widest ? WideBody(widest) : 0) : 0);
+            return NameBody(name) + before + (values.Count > 0 ? Apart + Math.Max(values.Min(v => WideBody(v.Text)), line.Range is null && line.Held is { } widest ? WideBody(widest) : 0) : 0);
         }
 
         private static string Named(FactLine line, int way) => line.Row.Names[Math.Min(way, line.Row.Names.Count - 1)];
@@ -1814,7 +1839,7 @@ public static class FactCardPlan
 
             shown = [.. shown.Select(r => r with { Row = r.Row with { Name = Fitted(r), Shorter = [], Led = r.Lead is not null } })];
             // The stretches of one list have one scale and one set of columns, whichever of them a card has room for.
-            List<FactLine> ranges = [.. card.Rows.Where(r => r.Range is not null).Select(r => r with { Row = r.Row with { Name = Named(r, way) } })];
+            List<FactLine> ranges = [.. Stretches.Select(r => r with { Row = r.Row with { Name = Named(r, way) } })];
             var from = 0;
             while (from < count)
             {

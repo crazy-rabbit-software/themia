@@ -149,7 +149,7 @@ internal static class FactPlans
                         var before = figures[px, py];
                         var own = card.Figures.Any(f => f.Text == figure.Text);
                         var notation = own && card.ShortFigures.Append(card.Dot).Any(f => f is { StandIn: true } && f.Text == before.Text);
-                        var worded = own && FactFigure.Says(figure.Text, before.Text) && card.Level?.Said is { } level && level.Ways.Any(way => FactFigure.Says(figure.Text, way));
+                        var worded = own && FactFigure.Says(figure.Text, before.Text) && card.Level?.Said is { } level && level.Ways.Any(way => FactFigure.Says(figure.Text, way) && !FactFigure.Says(before.Text, way));
                         if (!notation && ((figure.Digits < before.Digits && figure.Limited == before.Limited) || (before.Unit && !figure.Unit)) && !Texts(plan).Any(t => FactFigure.Says(t, before.Text)))
                         {
                             less.Add($"{at[px]}x{at[py]} to {at[x]}x{at[y]}{(bare ? " bare" : "")} turns {before.Text} into {figure.Text}");

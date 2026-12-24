@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
@@ -260,6 +261,27 @@ public sealed class FactCardPlanTests
         Assert.Equal([0, 3], spoken.Order());
     }
 
+    /// <summary>[S-21966] A narrow high card has a week's rows where the values it has fit, all of them or none, whatever a colder week would need.</summary>
+    [Fact]
+    public void S21966_a_week_stands_on_a_narrow_card_by_the_values_it_has()
+    {
+        FactCard Week(string low, string high) => new(FactClass.Live, ["High and low"], [FactFigure.Of("13°", " 5°")])
+        {
+            Kind = FigureKind.Pair,
+            Rows =
+            [
+                .. new[] { ("Friday", "Fri", "5°", "13°"), ("Wednesday", "Wed", low, high) }.Select(d => FactLine.Of(d.Item1, d.Item4 + " " + d.Item3, d.Item2) with
+                {
+                    Held = "-88° -88°", Range = new FactRange(d.Item3, d.Item4, 0.2, 0.7),
+                }),
+            ],
+        };
+        int Days(FactCard card) => FactPlans.Of(card, 120, 240).Parts.OfType<FactText>().Count(t => t.Spot == FactSpot.Rows && t.Text is "Fri" or "Wed");
+        Assert.Equal(2, Days(Week("4°", "11°")));
+        Assert.Equal(0, Days(Week("-88.5°", "-88.5°")));
+        FactPlans.Hold(Week("4°", "11°"));
+    }
+
     /// <summary>[S-21962] The least card says a number whole; a degree sign with no room for it goes.</summary>
     [Fact]
     public void S21962_the_least_card_never_cuts_a_degree_sign()
@@ -282,6 +304,20 @@ public sealed class FactCardPlanTests
         Assert.Empty(Named(110));
         Assert.Contains("Sunset over the sea", Named(180));
         FactPlans.Hold(card);
+    }
+
+    /// <summary>[S-21969] A strip of 300 by 30 with an old reading says so: the time, else the sign alone, before a longer name.</summary>
+    [Fact]
+    public void S21969_a_strip_shows_how_old_its_reading_is()
+    {
+        static FactCard Old(string[] names, string word, string number, string unit) => Worded(word, number, unit) with { Names = names, Tags = [names[^1]], Stale = new TimeOnly(11, 45), Graph = null };
+        var uv = Old(["UV index"], "Low", "1", string.Empty);
+        var pollen = Old(["Grass pollen", "Grass"], "Moderate", "12", "/m³");
+        var index = Old(["Air quality, EU index", "EU index"], "Fair", "25", string.Empty);
+        Assert.Contains(FactPlans.Texts(FactPlans.Of(uv, 300, 30)), t => t.Contains("11:45", StringComparison.Ordinal));
+        Assert.Contains(FactPlans.Texts(FactPlans.Of(index, 300, 30)), t => t.Contains("11:45", StringComparison.Ordinal));
+        Assert.All(new[] { uv, pollen, index }, card => Assert.Contains(FactPlans.Of(card, 300, 30).Parts, p => p is FactGlyph g && g.Glyph == Glyphs.Warning));
+        Assert.All(new[] { uv, pollen, index }, card => FactPlans.Hold(card));
     }
 
     /// <summary>[S-21979] Two wordings are one quantity by their digits, a share never an amount.</summary>
@@ -342,6 +378,7 @@ public sealed class FactCardPlanTests
         FactPlans.Hold(Worded("Hazardous", "310", string.Empty) with
         {
             Figures = [one with { Held = [FactFigure.Of("Unhealthy for sensitive groups", " 200")] }, one with { Held = [FactFigure.Of("Hazardous", " 200")] }],
+            Graph = null,
         });
         FactPlans.Hold(Worded("Hazardous", "310", string.Empty) with { Stale = new TimeOnly(11, 45) });
         FactPlans.Hold(Worded("Moderate", "12", "/m³") with { Stale = new TimeOnly(11, 45), Graph = null });
