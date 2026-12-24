@@ -88,6 +88,7 @@ public sealed partial class MeterFrame : Grid
     {
         _head = head ?? throw new ArgumentNullException(nameof(head));
         _frame.Show(head);
+        Sign();
         if (_area.IsMeasured)
         {
             Stand(_frame.Size(_area));
@@ -172,7 +173,7 @@ public sealed partial class MeterFrame : Grid
         }
     }
 
-    private (string Title, bool Words) Signed(string from) => MeterStale.Bar(_titles(), from, Room, Wide);
+    private (string Title, bool Words) Signed(string from) => MeterStale.Bar(_head.Title.Length > 0 ? [_head.Title] : _titles(), from, Room, Wide);
 
     /// <summary>The bar's line without the chevron.</summary>
     private double Room => _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - (_head.RollUp ? FamilyShape.LineButton : 0);
