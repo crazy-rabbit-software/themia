@@ -7,7 +7,7 @@ namespace Themia.Widget.TopProcesses;
 /// Debug renders only: <c>sample</c> is the host's sample PC's processes (<c>--machine sample</c>, [S-1931]: the view has no
 /// sample of its own); <c>unavailable</c> Windows not listing the processes, the problem message ([S-9703]); <c>focus</c> the
 /// keyboard cursor on the second item; <c>many</c> a PC's worth of processes, 300, far more than a card holds, every call
-/// another read ranked the other way round and named after its read ("read2-017": <c>--check list-draw</c>, [S-16639]).
+/// another read ranked the other way round and named after its read ("read2-017": <c>--check list-draw</c>, [S-16639]), none with a live process id (<see cref="SampleRows"/>, [S-22186]).
 /// </summary>
 internal sealed partial class TopProcessesView : IWidgetPreviewState
 {
@@ -32,11 +32,7 @@ internal sealed partial class TopProcessesView : IWidgetPreviewState
 
             case "many":
                 _reads++;
-                Hold([.. Enumerable.Range(0, 300).Select(i => new ProcessSample(
-                    $"read{_reads}-{i:000}",
-                    Cpu: (_reads % 2 == 0 ? i + 1 : 300 - i) / 1200.0,
-                    Memory: (1 + i) * 4L * 1024 * 1024,
-                    Process: new ProcessIdentity(4000 + i, 1)))]);
+                Hold(SampleRows.Many(_reads));
                 break;
 
             default:

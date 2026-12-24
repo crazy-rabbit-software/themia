@@ -83,6 +83,28 @@ public sealed class ProcessItemsTests
     }
 
     [Fact]
+    public void S22186_no_made_up_process_has_an_id_or_a_program_windows_would_be_asked_for()
+    {
+        foreach (var read in new[] { SampleRows.Many(1), SampleRows.Many(2) })
+        {
+            var asked = new List<int>();
+            var paths = new ProcessPathCache(pid =>
+            {
+                asked.Add(pid);
+                return null;
+            });
+            Assert.All(read, s => Assert.Null(paths.PathOf(s.Process)));
+            Assert.Empty(asked);
+
+            // An executable that is said, though empty, is not looked for by the process's name either.
+            Assert.All(read, s => Assert.Equal(string.Empty, s.Image));
+            Assert.Equal(300, read.Select(s => ProcessTable.RowKey(s, grouped: false)).Distinct().Count());
+        }
+
+        Assert.NotEqual(SampleRows.Many(1).MaxBy(s => s.Cpu).Name[^3..], SampleRows.Many(2).MaxBy(s => s.Cpu).Name[^3..]);
+    }
+
+    [Fact]
     public void S22181_a_tables_columns_follow_the_ranking()
     {
         var ranked = ProcessTable.Rank(Read, ProcessSort.Cpu, group: true);
