@@ -72,7 +72,7 @@ public enum TextSide
 /// <param name="Rail">The slider's or the bar's box.</param>
 /// <param name="Drags">Whether the rail is a slider with a thumb.</param>
 /// <param name="Button">The mute button.</param>
-/// <param name="Glyph">The crossed speaker that stands for the word "Muted" where that has no room.</param>
+/// <param name="Glyph">The crossed speaker that stands for the word "Muted" where that has no room; with nothing to set the kind's own, quiet, where the reason has none.</param>
 public sealed record LevelPart(LevelSaid Of, IReadOnlyList<LevelText> Texts, GraphBox Rail, bool Drags, GraphBox Button, GraphBox Glyph)
 {
     /// <summary>The rail's colour: a silenced level is quiet.</summary>
@@ -104,6 +104,9 @@ public static class LevelCard
 
     /// <summary>The least room a cut context is worth.</summary>
     private const double LeastContext = 48;
+
+    /// <summary>What a figure alone leaves free at the card's two edges together: one with less is written in the least type.</summary>
+    private const double Clear = FamilySpace.S1;
 
     /// <summary>A figure not known yet.</summary>
     public const string Unknown = "--";
@@ -311,8 +314,8 @@ public static class LevelCard
             }
         }
 
-        var whole = width >= CardForms.Of(LeastRail) && wide(Says(said).Text, strong) <= width ? Says(said) : FactValue.Plain(Bare(said));
-        var step = wide(whole.Text, strong) <= width ? strong : caption;
+        var whole = width >= CardForms.Of(LeastRail) && wide(Says(said).Text, strong) <= width - Clear ? Says(said) : FactValue.Plain(Bare(said));
+        var step = wide(whole.Text, strong) <= width - Clear ? strong : AnswerType.Least;
         return (Of(default, default, new LevelText(Across(0, width), whole, step, FigureRole(said), TextSide.Centre)), false);
     }
 
@@ -328,12 +331,12 @@ public static class LevelCard
         if (wide(said.Short, body) + FamilySpace.ColumnGap + held > room)
         {
             var strip = Strip(width, height, said, wide, bare);
-            if (strip.Named || said.State == LevelState.Muted)
+            if (strip.Named || said.State == LevelState.Muted || wide(Bare(said), strong) > width - Clear)
             {
                 return strip.Part;
             }
 
-            var says = wide(Says(said).Text, strong) <= width ? Says(said) : FactValue.Plain(Bare(said));
+            var says = wide(Says(said).Text, strong) <= width - Clear ? Says(said) : FactValue.Plain(Bare(said));
             return new LevelPart(said, [new LevelText(new GraphBox(0, top, width, line), says, strong, FigureRole(said), TextSide.Centre)], default, false, default, default);
         }
 
@@ -428,6 +431,7 @@ public static class LevelCard
         var side = CardForms.Side(bare);
         var room = width - (2 * side);
         LevelPart Of(params IReadOnlyList<LevelText> texts) => new(said, texts, default, false, default, default);
+        LevelPart Alone() => new(said, [], default, false, default, new GraphBox(CardForms.Middle(width, FamilyShape.Icon), CardForms.Middle(height, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon));
         LevelText Quiet(GraphBox box, string text, TextSide across = TextSide.Start) => new(box, FactValue.Plain(text), caption, ColourRole.TextSecondary, across);
         LevelText Name(GraphBox box) => new(box, FactValue.Plain(said.Name), body, ColourRole.TextTertiary);
 
@@ -442,10 +446,11 @@ public static class LevelCard
                 var level = CardForms.Middle(height, under);
                 return Of(Name(new GraphBox(edge, level, wide(said.Name, caption), under)) with { Step = caption }, Quiet(new GraphBox(width - edge - reason, level, reason, under), said.Reason.Why, TextSide.End));
             case CardForm.Strip or CardForm.Line:
-                var says = wide(said.Reason.Line, caption) <= width - (bare ? 0 : FamilyShape.PillPadding) ? said.Reason.Line : Unknown;
-                return Of(Quiet(new GraphBox(0, CardForms.Middle(height, under), width, under), says, TextSide.Centre));
+                return wide(said.Reason.Line, caption) <= width - (bare ? 0 : FamilyShape.PillPadding)
+                    ? Of(Quiet(new GraphBox(0, CardForms.Middle(height, under), width, under), said.Reason.Line, TextSide.Centre))
+                    : Alone();
             case CardForm.Stack when wide(said.Short, caption) > width || wide(said.Reason.Word, body) > width:
-                return Of(Quiet(new GraphBox(0, CardForms.Middle(height, under), width, under), Unknown, TextSide.Centre));
+                return Alone();
             case CardForm.Stack:
                 var from = CardForms.Middle(height, under + line);
                 return Of(

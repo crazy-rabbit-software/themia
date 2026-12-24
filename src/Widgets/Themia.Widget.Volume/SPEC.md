@@ -27,7 +27,7 @@ its card shows at a size, pure), `VolumeView.cs` (that card drawn by the SDK's `
   app with its icon (no lead column where no app's icon is known) and its level as a bar that is only read, under the caption "Playing now" ("7 apps playing" where not all have a row); from 600 wide in the right half. With one
   output the line says how many play. The apps are read only by a card that has room to say them. Tests `VolumeCardTests.S21015_`.
 - **[S-21016]** **No level** (none connected, the chosen one gone, Core Audio not answering): the reason in the context's place, the
-  shortest way that fits, and no slider, button or row. Until Core Audio first answers the figure is "--". Tests
+  shortest way that fits, where none does the speakers' glyph, quiet, and no slider, button or row. Until Core Audio first answers the figure is "--". Tests
   `VolumeCardTests.S21016_`.
 - [S-19750], [S-19751] (one item of the bases, its Style Thin row, Row or Tile) retired by [S-21013].
 - [S-17225] (one row, Brightness's, the SDK's `LevelRow`) retired by [S-19750], that by [S-21013].
