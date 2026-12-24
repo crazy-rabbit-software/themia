@@ -144,6 +144,29 @@ public static partial class MeterLayout
         return facts.Figure.Brief is null ? ([figure], 0) : ([figure, Said(facts.Figure.Shortened, facts.Role)], 1);
     }
 
+    /// <summary>
+    /// [S-20960] The name a rolled-up title bar says in <paramref name="room"/>: the longest that is whole beside the shortest whole wording of the
+    /// <see cref="Overview"/>, which is held at its widest, so the name never follows the value. Where the figure stands beside none, the longest
+    /// that is whole alone.
+    /// </summary>
+    /// <param name="gap">What the bar keeps between the two and after the figure.</param>
+    public static string RolledTitle(IReadOnlyList<string> titles, MeterFacts facts, double room, double gap, MeterRuler ruler)
+    {
+        ArgumentNullException.ThrowIfNull(titles);
+        ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(ruler);
+        static MeterWord Widest(MeterWord word) => word with { Value = word.Held ?? FigureTemplate.Of(word.Value), Unit = word.HeldUnit ?? word.Unit };
+        var held = facts with { Figure = Widest(facts.Figure), Directions = [.. facts.Directions.Select(d => d with { Figure = Widest(d.Figure) })] };
+        var (words, brief) = Overview(held);
+        double Figure(int fromEnd) => gap + words[^fromEnd].Sum(r => ruler(r.Text, r.Step));
+
+        // Beside the figure cut short only the shortest name: a wider bar never says a shorter one than that.
+        return titles.FirstOrDefault(t => ruler(t, MeterStep.BodyStrong) + Figure(brief + 1) <= room)
+            ?? (ruler(titles[^1], MeterStep.BodyStrong) + Figure(1) <= room ? titles[^1] : null)
+            ?? titles.FirstOrDefault(t => ruler(t, MeterStep.BodyStrong) <= room)
+            ?? titles[^1];
+    }
+
     /// <summary>One card being laid: the facts, the body, and the parts so far.</summary>
     private sealed partial class Pen(MeterFacts f, MeterRoom room, MeterRuler ruler)
     {

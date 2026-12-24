@@ -834,6 +834,28 @@ public sealed class MeterLayoutTests
     }
 
     [Fact]
+    public void S20960_rolled_up_the_name_leaves_the_figure_its_room()
+    {
+        string[] names = ["Disk read (C:)", "Read (C:)", "Read"];
+        var read = new MeterFacts(names[0], Rate("13"));
+        string Said(string value, double room) => MeterLayout.RolledTitle(names, read with { Figure = Rate(value) }, room, 10, Ruler);
+        double Wide(string name) => Ruler(name, MeterStep.BodyStrong);
+        var figure = 10 + Ruler("888", MeterStep.CaptionStrong) + Ruler(" MB/s", MeterStep.Caption);
+        foreach (var name in names)
+        {
+            Assert.Equal(name, Said("13", Wide(name) + figure));
+        }
+
+        // No room for the figure beside any of them: the longest that is whole.
+        Assert.Equal(names[1], Said("13", Wide(names[1])));
+        Assert.Equal(names[2], Said("13", 1));
+        for (var room = 1.0; room <= 300; room++)
+        {
+            Assert.Equal(Said("1", room), Said("888", room));
+        }
+    }
+
+    [Fact]
     public void S21388_a_figure_that_says_nothing_has_its_state_under_it_in_the_narrow_form()
     {
         var silent = new MeterFacts("Ping", new MeterWord("--")) { State = "Offline", Role = ColourRole.Critical, Lead = [new MeterWord("Offline")], Contexts = ["No answer for 3m", "For 3m"], Plot = Plot };
