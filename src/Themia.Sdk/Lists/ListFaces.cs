@@ -80,7 +80,21 @@ public static class ListFaces
         }
 
         var pieces = Laid(face, width, height, measure, status, bare);
-        return pieces.Any(p => p.Words is not null) && Facts(pieces, face.Reading is not null).SetEquals(Facts(Laid(face, width, height, measure, 0, bare), face.Reading is not null)) ? pieces : null;
+        if (!pieces.Any(p => p.Words is not null))
+        {
+            return null;
+        }
+
+        var (beside, alone) = (Facts(pieces, face.Reading is not null), Facts(Laid(face, width, height, measure, 0, bare), face.Reading is not null));
+
+        // A count without its word over an item is still the count; nothing else is given up for the mark.
+        if (pieces.Any(p => p.At == ListFaceAt.Figure) && pieces.Any(p => p.At == ListFaceAt.Name) && Form(width, height, face.Across) is ListFaceForm.Strip or ListFaceForm.Tile)
+        {
+            alone.Remove((ListFaceAt.Word, 0, null));
+            beside.Remove((ListFaceAt.Word, 0, null));
+        }
+
+        return beside.SetEquals(alone) ? pieces : null;
     }
 
     /// <summary>
@@ -535,8 +549,15 @@ public static class ListFaces
         {
             // The room is counted in Body at any height, so a taller line never has less.
             var wide = Reserved(answer, FamilyType.BodyStrong, measure);
+            var (says, at) = (body, y);
+            if (status > 0 && wide > right - left && Reserved(answer, Strong(small), measure) is var less && less <= right - left)
+            {
+                // Beside the mark a step smaller, as in a strip.
+                (wide, says, at) = (less, small, y + drop);
+            }
+
             var stands = wide <= right - left;
-            pieces.Add(new ListFacePiece(stands ? ListFaceAt.Answer : ListFaceAt.Figure, new GraphBox(left, y, Math.Min(wide, right - left), Tall(body)), Fact(stands ? answer.Said : answer.Figure, answer.Role, true), Strong(body)));
+            pieces.Add(new ListFacePiece(stands ? ListFaceAt.Answer : ListFaceAt.Figure, new GraphBox(left, at, Math.Min(wide, right - left), Tall(says)), Fact(stands ? answer.Said : answer.Figure, answer.Role, true), Strong(says)));
             left += wide + FamilySpace.ColumnGap;
         }
 
@@ -606,11 +627,16 @@ public static class ListFaces
 
         if (face.Answer is { } answer)
         {
-            var wide = Reserved(answer, strong, measure);
+            // Beside the mark it is a step smaller where that keeps it on one line: the mark never gives way to a type size.
+            var beside = status > 0 && Reserved(answer, strong, measure) <= right - left;
+            var step = beside && Reserved(answer, strong, measure) > ends - left ? Strong(small) : strong;
+            var wide = Reserved(answer, step, measure);
             var stands = wide <= ends - left;
-            pieces.Add(new ListFacePiece(stands ? ListFaceAt.Answer : ListFaceAt.Figure, new GraphBox(left, y, Math.Min(wide, ends - left), Tall(strong)), Fact(stands ? answer.Said : answer.Figure, answer.Role, true), strong));
-            y += Tall(strong);
-            if (!stands && answer.Word.Length > 0 && measure.Wide(answer.Word, Strong(small)) <= right - left)
+            pieces.Add(new ListFacePiece(stands ? ListFaceAt.Answer : ListFaceAt.Figure, new GraphBox(left, y, Math.Min(wide, ends - left), Tall(step)), Fact(stands ? answer.Said : answer.Figure, answer.Role, true), step));
+            y += Tall(step);
+
+            // With the mark away its word stands beside it: then it takes a line of its own only where no item would.
+            if (!stands && (!beside || first is null || y + Tall(type) > room) && answer.Word.Length > 0 && measure.Wide(answer.Word, Strong(small)) <= right - left)
             {
                 pieces.Add(new ListFacePiece(ListFaceAt.Word, new GraphBox(left, y, right - left, Tall(small)), Fact(answer.Word, answer.Role == ColourRole.TextPrimary ? ColourRole.TextSecondary : answer.Role), small));
                 y += Tall(small);
