@@ -195,7 +195,8 @@ public sealed class QuickToggleFactsTests
     public void S21047_a_short_name_is_a_languages_own_or_none()
     {
         Assert.Equal("Quiet", QuickToggleFacts.ShortName(Locale.En, QuickToggle.DoNotDisturb));
-        Assert.Null(QuickToggleFacts.ShortName(Locale.De, QuickToggle.DoNotDisturb));
+        Assert.Equal("Ruhe", QuickToggleFacts.ShortName(Locale.De, QuickToggle.DoNotDisturb));
+        Assert.Null(QuickToggleFacts.ShortName(Locale.Fr, QuickToggle.DoNotDisturb));
         Assert.Null(QuickToggleFacts.ShortName(Locale.En, QuickToggle.Wifi));
     }
 

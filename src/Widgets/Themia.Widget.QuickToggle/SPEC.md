@@ -61,7 +61,8 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   alarms only. Sound: "At 62%", "Speakers muted". Microphone: whether apps hear you. Spatial sound: its format. Airplane mode, rotation lock, mono audio, color
   filters, game mode: what it does while on. One that cannot be switched says why, short on a tile, and never in words that read as the off state:
   one Windows holds says who does ("Blocked by Windows", "Set by Windows").
-- **[S-21047]** A name too long for its box is a short one of the language's own ("Quiet", "Airplane"); which size, and whether there is a label at all, the box says for every toggle alike ([S-21068]).
+- **[S-21047]** A name too long for its box is a short one of the language's own ("Quiet", "Airplane"); which size, and whether there is a label at all, the box says for every toggle alike ([S-21068]). A language's short names are no longer
+  than "Bluetooth", which every language has; English and German have them, one without falls back to its long names. Test `PressLayoutTests.S21047_`.
 - **[S-21048]** **Tile is gone** (owner, 2026-12-23, WR-173): the accent fills the round button, never the whole card.
   A name that is no style is the first one, and that is logged ([S-6004]).
 - **[S-21049]** A refused click is said until the next press, the next reading, or for 10 seconds, whichever comes first (`ToggleGate`).

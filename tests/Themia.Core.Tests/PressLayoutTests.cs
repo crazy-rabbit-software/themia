@@ -424,6 +424,27 @@ public sealed class PressLayoutTests
         }
     }
 
+    /// <summary>[S-21047] German's short names are no longer than English's longest: a label wherever English has one, in the same size.</summary>
+    [Fact]
+    public void S21047_german_has_a_label_wherever_english_has_one()
+    {
+        PressCard Card(Locale locale) => QuickToggleFacts.Card(locale, QuickToggle.EnergySaver, ToggleReading.Of(true), ToggleLook.On, false, ToggleFeeds.None, Now);
+        var (english, german) = (Card(Locale.En), Card(Locale.De));
+        for (var w = 20; w < 160; w += 10)
+        {
+            for (var h = 20; h <= 200; h += 10)
+            {
+                foreach (var of in new Func<PressCard, PressPlan>[] { c => PressLayout.Of(c, w, h, Ruler), c => SwitchLayout.Of(c, true, false, w, h, Ruler) })
+                {
+                    Assert.Equal((w, h, of(english).Name?.Step), (w, h, of(german).Name?.Step));
+                }
+            }
+        }
+
+        Assert.Equal("Sparen", PressLayout.Of(german, 60, 60, Ruler).Name!.Text);
+        Assert.Equal("Energiesparmodus", PressLayout.Of(german, 300, 60, Ruler).Name!.Text);
+    }
+
     [Fact]
     public void S21067_a_glyph_is_the_icons_size_and_smaller_only_in_a_mark_under_its_own()
     {
