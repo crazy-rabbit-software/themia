@@ -125,22 +125,15 @@ public static class FaceRules
     }
 
     /// <summary>
-    /// One row: what stands at its start (its lines laid from <paramref name="x"/>) and what follows it a gap on, the two one block in the room, so a wide card's
-    /// bare room is round the row and never in its middle.
+    /// A row of two parts, as every row of the family: what stands at its start (its lines laid from <paramref name="x"/>) at the left inset, its last
+    /// part ending on the right one.
     /// </summary>
-    public static List<FaceLine> Row(IReadOnlyList<FaceLine> start, FaceItem end, double x, double room, double height, FacePlace place)
+    public static List<FaceLine> Row(IReadOnlyList<FaceLine> start, FaceItem end, double x, double room, double height)
     {
         ArgumentNullException.ThrowIfNull(start);
         ArgumentNullException.ThrowIfNull(end);
-        var first = start.Max(l => l.X + Math.Ceiling(l.Held)) - x;
         var last = Math.Ceiling(end.Held);
-        var gap = Math.Clamp(Math.Floor(room - first - last), 0, FamilySpace.S4);
-        var begin = Begin(x, room, first + gap + last, place);
-        return
-        [
-            .. start.Select(l => l with { X = l.X - x + begin, Width = Math.Ceiling(l.Held), Place = FacePlace.Start }),
-            .. Column([end], begin + first + gap, last, height, FacePlace.Start),
-        ];
+        return [.. start.Select(l => l with { Width = Math.Ceiling(l.Held), Place = FacePlace.Start }), .. Column([end], x + room - last, last, height, FacePlace.End)];
     }
 
     /// <summary>Where a block <paramref name="wide"/> across begins in <paramref name="room"/> from <paramref name="x"/>.</summary>

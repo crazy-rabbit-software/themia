@@ -19,6 +19,9 @@ public static class FaceGrowth
     /// <summary>The largest box looked at, and how far apart the boxes are: a cell of the grid.</summary>
     private const double Most = 800, Cell = 10;
 
+    /// <summary>The least box there is.</summary>
+    private const double Least = 20;
+
     /// <summary>The faces remembered: a desktop has a few clocks and dates, each laid again and again in the same boxes.</summary>
     private const int Remembered = 16;
 
@@ -30,6 +33,10 @@ public static class FaceGrowth
         public ConcurrentDictionary<(double Width, double Height), (int Detail, int Look, double Size)> Boxes { get; } = new();
 
         public ConcurrentDictionary<(double Width, double Height), double> Held { get; } = new();
+
+        public ConcurrentDictionary<(double Width, double Height), double> Lengths { get; } = new();
+
+        public ConcurrentDictionary<(double Width, double Height), bool> Joined { get; } = new();
     }
 
     /// <summary>The form of a box; null: none fits. <paramref name="face"/> names what <paramref name="forms"/> depends on besides the box; <paramref name="most"/>: the detail of a face that says all.</summary>
@@ -42,12 +49,7 @@ public static class FaceGrowth
             return Best(here);
         }
 
-        if (Faces.Count >= Remembered && !Faces.ContainsKey(face))
-        {
-            Faces.Clear();
-        }
-
-        var known = Faces.GetOrAdd(face, _ => new Face());
+        var known = Known(face);
         if (!known.Held.TryGetValue((width, height), out var held))
         {
             held = Later(best, most, width, height, (x, y) => known.Boxes.GetOrAdd((x, y), box => Best(forms(box.Width, box.Height)) is { } form ? (form.Detail, form.Look, form.Step.FontSize) : (-1, 0, 0)));
@@ -56,6 +58,71 @@ public static class FaceGrowth
 
         var same = here.Where(f => f.Detail == best.Detail && f.Look == best.Look).ToList();
         return Best(same.Where(f => f.Step.FontSize <= held)) ?? same.MinBy(f => f.Step.FontSize);
+    }
+
+    /// <summary>
+    /// Whether a fact stands in a box because it <paramref name="joins"/> in it or in one it contains: a fact that once stands stays, and one that would
+    /// cost the text its size waits for a box where it does not.
+    /// </summary>
+    public static bool Since(object face, double width, double height, Func<double, double, bool> joins)
+    {
+        ArgumentNullException.ThrowIfNull(joins);
+        var known = Known(face).Joined;
+        return Stands(width, height);
+
+        bool Stands(double x, double y)
+        {
+            if (x < Least || y < Least)
+            {
+                return false;
+            }
+
+            if (known.TryGetValue((x, y), out var stands))
+            {
+                return stands;
+            }
+
+            stands = joins(x, y) || Stands((Math.Ceiling(x / Cell) - 1) * Cell, y) || Stands(x, (Math.Ceiling(y / Cell) - 1) * Cell);
+            known[(x, y)] = stands;
+            return stands;
+        }
+    }
+
+    /// <summary>
+    /// A length no larger than the one any larger box has, worked out once: <paramref name="length"/> says a box's own, and <paramref name="least"/> what it can
+    /// be at the least in a box, so the boxes that cannot be smaller are not looked at.
+    /// </summary>
+    public static double Hold(object face, double width, double height, Func<double, double, double> length, Func<double, double, double> least)
+    {
+        ArgumentNullException.ThrowIfNull(length);
+        ArgumentNullException.ThrowIfNull(least);
+        var known = Known(face);
+        if (known.Held.TryGetValue((width, height), out var held))
+        {
+            return held;
+        }
+
+        held = length(width, height);
+        for (var y = Math.Ceiling(height / Cell) * Cell; y <= Most; y += Cell)
+        {
+            for (var x = Math.Ceiling(width / Cell) * Cell; x <= Most; x += Cell)
+            {
+                held = least(x, y) < held ? Math.Min(held, known.Lengths.GetOrAdd((x, y), box => length(box.Width, box.Height))) : held;
+            }
+        }
+
+        known.Held[(width, height)] = held;
+        return held;
+    }
+
+    private static Face Known(object face)
+    {
+        if (Faces.Count >= Remembered && !Faces.ContainsKey(face))
+        {
+            Faces.Clear();
+        }
+
+        return Faces.GetOrAdd(face, _ => new Face());
     }
 
     private static FaceForm? Best(IEnumerable<FaceForm> forms)

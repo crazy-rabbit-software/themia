@@ -288,8 +288,7 @@ public static class DateFace
                         end,
                         _side,
                         _inner,
-                        h,
-                        place));
+                        h));
                 }
             }
         }
@@ -418,7 +417,7 @@ public static class DateFace
         /// <summary>A line with another beside it; null: the two do not fit.</summary>
         private List<FaceLine>? Ended(FaceItem line, FaceItem end)
             => line.Held + FamilySpace.S2 + end.Held > _inner ? null
-                : FaceRules.Row(FaceRules.Column([line], _side, _inner - FamilySpace.S2 - end.Held, h, FacePlace.Start), end, _side, _inner, h, place);
+                : FaceRules.Row(FaceRules.Column([line], _side, _inner - FamilySpace.S2 - end.Held, h, FacePlace.Start), end, _side, _inner, h);
 
         private IEnumerable<FaceForm> NumberForms()
         {
