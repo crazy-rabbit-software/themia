@@ -278,6 +278,9 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
     /// <summary>What stands for a word that fits no small card (a battery's type, a drive's kind).</summary>
     public string? Glyph { get; init; }
 
+    /// <summary>[S-21962] The kind's own glyph, its view's to give: it stands alone where the box is too narrow for the least figure (20 wide at a scale over 1).</summary>
+    public string? Sign { get; init; }
+
     /// <summary>"of 931 GB": the first piece of the context where the figure stands without it.</summary>
     public FactWords? Limit { get; init; }
 

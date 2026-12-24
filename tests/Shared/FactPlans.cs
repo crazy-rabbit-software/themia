@@ -63,6 +63,10 @@ internal static class FactPlans
             Assert.True(box.X == Math.Round(box.X) && box.Y == Math.Round(box.Y), $"{where}: {part} stands between DIPs");
         }
 
+        // A picture's end says nothing the lines above it say [S-21965].
+        var lines = plan.Parts.OfType<FactText>().Where(t => t.Spot is FactSpot.Context or FactSpot.Note).Select(t => t.Text).ToList();
+        Assert.All(plan.Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Picture), end => Assert.False(lines.Exists(l => l.Split(", ").Contains(end.Text)), $"{where}: {end.Text} twice"));
+
         // Rows end 6 above the card's edge, whatever stands over them.
         Assert.All(plan.Parts.OfType<FactRowsPart>(), r => Assert.True(r.Box.Y + r.Box.Height <= height - 6 + 0.5, $"{where}: {r} below the foot"));
 

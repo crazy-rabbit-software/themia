@@ -57,7 +57,8 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   Open, not proven for a place on another clock: its zone is not known, so its rows weeks and months ahead can be an hour off. Where its hour is
   the PC's now they follow the PC's summer time, else they keep its present hour. The card is written again every minute. A day ahead is
   that day's time, its rows the days after it. Tests `WeatherFactCardsTests.S22372_`.
-- **[S-22373]** **A fact's form follows no live value**: every figure, phrase and row keeps the room of its widest values (`WeatherFactHeld`): the same
+- **[S-22373]** **A fact's form follows no live value**: every figure, phrase and row keeps the room of its widest values (`WeatherFactHeld`),
+  but the days of a week, which stand by the values they have ([S-21966]): the same
   record written again with the widest hour, the widest weekday and "midnight", its numbers at "-88°", "100%", "88.8 mm", "888" ("88" for the UV
   index, "8888" for a pressure), its direction the longest of the eight, its UV word the widest of the five. The days of cloud cover
   and of rain keep the room of the widest sky or amount, so a week stands together or not at all. A name

@@ -229,7 +229,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
             _plate.Background = Family.Brush(role);
         }
 
-        _panel.Show(card, bare && plate is null, MetricRules.IsGauge(_config));
+        _panel.Show(card with { Sign = _kind.Glyph }, bare && plate is null, MetricRules.IsGauge(_config));
         var tip = card.Tooltip;
         if (!string.Equals(ToolTipService.GetToolTip(_item) as string, tip, StringComparison.Ordinal))
         {
