@@ -23,7 +23,6 @@ public sealed class ContentInsetTests
 
     [Theory]
     [InlineData("pomodoro", "gauge")]
-    [InlineData("stopwatch", "gauge")]
     public void S20055_a_face_a_gauge_and_a_tile_are_padded_all_round(string kind, string style)
         => Assert.Equal(ContentInset.Face, ContentInset.Of(Config(kind, style)));
 

@@ -14,7 +14,6 @@ public sealed class TimeStylesHostTests
     [Theory]
     [InlineData("countdown", "")]
     [InlineData("pomodoro", "row,thin,tile,gauge")]
-    [InlineData("stopwatch", "row,thin,tile,gauge")]
     [InlineData("alarm", "")]
     [InlineData("clock", "digital,analog,flip,word")]
     [InlineData("date", "written,page,numbers")]
@@ -25,6 +24,7 @@ public sealed class TimeStylesHostTests
     }
 
     [Theory]
+    [InlineData("stopwatch")]
     [InlineData("focusSession")]
     public void S21585_a_timer_has_no_style_and_its_items_are_no_items_of_the_item_layer(string kindId)
     {

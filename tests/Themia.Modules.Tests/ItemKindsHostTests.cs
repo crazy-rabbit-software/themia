@@ -100,10 +100,6 @@ public sealed class ItemKindsHostTests
     }
 
     [Fact]
-    public void S6570_the_stopwatchs_laps_are_items()
-        => Assert.True(ItemKinds.Has(new WidgetId("stopwatch")));
-
-    [Fact]
     public void S6570_S16509_now_playings_one_item_is_its_face_light_with_no_text_of_the_items()
     {
         // [S-16509] The face is one item that lights where a click opens the player: the item background reaches it, the
