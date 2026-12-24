@@ -311,6 +311,22 @@ public sealed class AirSheetTests
     }
 
     [Fact]
+    public void S21186_an_old_index_is_secondary_in_every_box()
+    {
+        foreach (var old in new[] { false, true })
+        {
+            var role = old ? ColourRole.TextSecondary : ColourRole.TextPrimary;
+            Assert.Equal(role, AirSheet.IndexRole(old));
+            foreach (var (width, height) in from w in Enumerable.Range(2, 60) from h in Enumerable.Range(2, 40) select (w * 10, h * 10))
+            {
+                var plan = Plan(Air(25), width, height, old ? "From 8:12 AM" : null);
+                Assert.All(plan.Pieces.Where(p => p.Text?.Words.Split(' ').Contains("25") == true && p.Step.SemiBold), p => Assert.True(p.Role == role, $"{width} x {height}: {p.Text!.Words}"));
+                Assert.All(plan.Pieces.SelectMany(p => p.Facts).Where(f => f.Name == AirText.IndexName(AirQualityScale.European)), f => Assert.All(f.Values[0].Pieces, p => Assert.Equal(role, p.Role ?? ColourRole.TextPrimary)));
+            }
+        }
+    }
+
+    [Fact]
     public void S21238_a_narrow_card_never_says_until_when_or_what_then_without_its_level()
     {
         foreach (var air in Days)

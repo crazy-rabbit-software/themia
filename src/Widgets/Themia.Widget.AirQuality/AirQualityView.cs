@@ -29,6 +29,7 @@ internal sealed partial class AirQualityView : AnswerView
     private readonly SkyFeed<AirHoursInterest, AirHours> _hours;
     private AirQualityConfig _config = new();
     private AirOutlook? _air;
+    private bool _old;
 
     /// <summary>The moment the coming hours are counted from: now, or the sample moment in a picture.</summary>
     private Func<DateTimeOffset> _clock = () => DateTimeOffset.Now;
@@ -98,6 +99,7 @@ internal sealed partial class AirQualityView : AnswerView
         _air = AirOutlook.Of(scale, index, _hours.Held?.Value, _clock(), TimeZoneInfo.Local);
         var problems = OnlineParts.Problems(held);
         var stale = problems.Count > 0 ? AnswerSay.From(Strings.Current, TimeOnly.FromDateTime(held.At.ToLocalTime().DateTime)) : null;
+        _old = stale is not null;
         var name = AirQualityStr.Online_Air_Label.Text();
         var said = AirText.Reading(AirText.Band(scale, _air.Band), AirText.Index(index));
         Show(AirSheet.Of(_air, reading, stale), string.Join('\n', [name, said, AirText.IndexName(scale), .. problems]));
@@ -168,7 +170,7 @@ internal sealed partial class AirQualityView : AnswerView
         var foot = new Grid { Width = width, Height = height };
         if (_air is { } air)
         {
-            foot.Children.Add(AnswerWords.Of(AirText.Index(air.Index), AnswerType.CaptionStrong, ColourRole.TextPrimary));
+            foot.Children.Add(AnswerWords.Of(AirText.Index(air.Index), AnswerType.CaptionStrong, AirSheet.IndexRole(_old)));
             var marks = Marks(AirSheet.TileMarks, height);
             marks.HorizontalAlignment = HorizontalAlignment.Right;
             foot.Children.Add(marks);

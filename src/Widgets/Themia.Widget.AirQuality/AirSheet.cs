@@ -33,6 +33,7 @@ public static class AirSheet
         var indexName = AirText.IndexName(air.Scale);
         var ends = AirText.Ends(air);
         var facts = AirFacts.Of(air, reading);
+        var figure = AnswerLine.Strong(index) with { Role = IndexRole(stale is not null) };
         var coming = Texts(AirText.Coming(air, reading));
 
         // A narrow card has a panel's rows one under the other, each a name over its value; a stack says every name short (<c>brief</c>), so its days read alike.
@@ -49,7 +50,7 @@ public static class AirSheet
             PairName = [name],
             PairValue = both,
             PairValueFirst = true,
-            Stack = [AnswerLine.Caption(name), AnswerLine.Strong(index), AnswerLine.Caption(word) with { Refers = true }],
+            Stack = [AnswerLine.Caption(name), figure, AnswerLine.Caption(word) with { Refers = true }],
 
             // How long the word holds, never without the word; then what comes, and the facts.
             StackMore =
@@ -60,7 +61,7 @@ public static class AirSheet
             ],
 
             // The word on a line of its own: a long one beside the number would leave the number alone.
-            TwoLines = [AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])), AnswerLine.Strong(index), AnswerLine.Caption(word)],
+            TwoLines = [AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])), figure, AnswerLine.Caption(word)],
             Tile =
             [
                 AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])),
@@ -87,12 +88,15 @@ public static class AirSheet
             KeepsFigure = true,
             RowFigure = new AnswerText(new AnswerRun(index), new AnswerRun(" " + indexName, ColourRole.TextSecondary, false, AnswerType.Caption)),
             MarkLine = MarkLine,
-            FigureFacts = [new FactRow(indexName, FactValue.Plain(index)) { Shorter = [AirQualityStr.Online_Air_Settings_Index_Label.Text()] }],
+            FigureFacts = [new FactRow(indexName, FactValue.Plain(index).In(IndexRole(stale is not null))) { Shorter = [AirQualityStr.Online_Air_Settings_Index_Label.Text()] }],
             Facts = columns => [.. facts.Columns(columns).Select(c => (IReadOnlyList<FactRow>)[.. c.Select(Fact)])],
             Graph = air.Hours.Count > 1,
             Stale = stale,
         }.Holding(text => held.FirstOrDefault(h => text.Words.Contains(h.Part, StringComparison.Ordinal)) is { Part: { } part, Widest: { } widest } ? text.HoldingFor(part, widest) : text);
     }
+
+    /// <summary>[S-21186] The index's colour, wherever the card writes it: an old one is secondary.</summary>
+    public static ColourRole IndexRole(bool old) => old ? ColourRole.TextSecondary : ColourRole.TextPrimary;
 
     private static FactRow Fact(AirFact fact) => new(fact.Name, [.. fact.Values.Distinct(StringComparer.Ordinal).Select(FactValue.Plain)]) { Shorter = fact.Short is { } name ? [name] : [] };
 
