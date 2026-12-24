@@ -51,7 +51,7 @@ public class BluetoothLadderTests
         Assert.Equal(DesktopIconLayout.Below, alone.IconLayout);
     }
 
-    private static BatteryFacts Facts(BluetoothDeviceEntry device, BluetoothConfig? config = null, Locale? locale = null)
+    private static Themia.Sdk.Devices.BatteryFacts Facts(BluetoothDeviceEntry device, BluetoothConfig? config = null, Locale? locale = null)
         => BluetoothItems.Facts(device, (config ?? new BluetoothConfig()).Shows, locale ?? Locale.En);
 
     [Fact]
@@ -93,7 +93,7 @@ public class BluetoothLadderTests
     [Fact]
     public void S22132_the_title_bar_says_how_many_are_low_else_how_many_are_connected()
     {
-        static BatteryFacts Entry(bool connected, int? battery) => Facts(new BluetoothDeviceEntry("x", "x", connected, BluetoothDeviceKind.Mouse, battery));
+        static Themia.Sdk.Devices.BatteryFacts Entry(bool connected, int? battery) => Facts(new BluetoothDeviceEntry("x", "x", connected, BluetoothDeviceKind.Mouse, battery));
         Assert.Equal(new ItemFact("1 low", ColourRole.Critical), BluetoothItems.Phrase([Entry(true, 20), Entry(true, 21), Entry(false, 5)], Locale.En));
         Assert.Equal("2 of 3 connected", BluetoothItems.Phrase([Entry(true, 50), Entry(true, null), Entry(false, 5)], Locale.En)?.Text);
         Assert.Equal("2 connected", BluetoothItems.Phrase([Entry(true, 50), Entry(true, null)], Locale.En)?.Text);
@@ -104,7 +104,7 @@ public class BluetoothLadderTests
     [Fact]
     public void S22124_a_small_card_counts_the_connected_only_where_its_first_device_tells_no_battery()
     {
-        static BatteryFacts Entry(bool connected, int? battery) => Facts(new BluetoothDeviceEntry("x", "x", connected, BluetoothDeviceKind.Mouse, battery));
+        static Themia.Sdk.Devices.BatteryFacts Entry(bool connected, int? battery) => Facts(new BluetoothDeviceEntry("x", "x", connected, BluetoothDeviceKind.Mouse, battery));
         Assert.Equal("18", BluetoothItems.Face([Entry(true, 18), Entry(true, null)], ItemStyle.DenseList, [], Locale.En).Reading!.Bare);
         Assert.Equal(("2 connected", "2", "connected"), BluetoothItems.Face([Entry(true, null), Entry(true, null), Entry(false, 5)], ItemStyle.DenseList, [], Locale.En).Answer is { } said ? (said.Said, said.Figure, said.Word) : default);
 
