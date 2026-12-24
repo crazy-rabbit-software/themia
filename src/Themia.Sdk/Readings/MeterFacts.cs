@@ -134,6 +134,12 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>What the figure means in the forms without a headline; tried before <see cref="Contexts"/>.</summary>
     public IReadOnlyList<MeterWording> SmallContexts { get; init; } = [];
 
+    /// <summary>[S-20959] Whether <see cref="SmallContexts"/> hold a figure of their own (a time left, the room free): it stays where the name and the share's name give way.</summary>
+    public bool SmallKeeps { get; init; }
+
+    /// <summary>Whether in one line too short for all three the name goes before <see cref="SmallContexts"/>: the kind has no shorter name, and its two figures say what it is.</summary>
+    public bool NameGives { get; init; }
+
     /// <summary>[S-21388] What it is in one word where the figure says nothing ("Offline" under "--"): the narrow form's, in the context's place; null: the figure speaks.</summary>
     public string? State { get; init; }
 

@@ -116,6 +116,28 @@ public sealed class DriveTests
             ("name", ["P:", "photographs"]), ("nothing", ["--", "isconnected"]), ("why", ["isconnected"]));
     }
 
+    /// <summary>The name is cut, the figures are held: what is free and its share in every box with room for both, the track in every wide row, the letter in every name.</summary>
+    [Theory]
+    [InlineData(@"\\archive-server\photographs and recordings")]
+    [InlineData(@"\\nas\media")]
+    public void S21454_a_long_name_is_cut_and_the_figures_are_held(string share)
+    {
+        var facts = Facts(new DriveEntry("P:\\", VolumeKind.Network, DriveState.Ready, string.Empty, "NTFS", 3726 * Gb, 1201 * Gb, share), Pc);
+        for (var width = 80; width <= 800; width += 10)
+        {
+            for (var height = 20; height < 90; height += 10)
+            {
+                var face = MeterLayout.Fit(facts, new MeterRoom(width, height, 0), Segoe);
+                string[] said = [.. face.Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text)))];
+                var where = $"{width}x{height}: {string.Join(" | ", said)}";
+                Assert.True(said.Any(t => t.StartsWith("32", StringComparison.Ordinal)), where);
+                Assert.True((width < 140 && height < 40) || said.Contains("1.2 TB free"), where);
+                Assert.True(width < 110 || height < 40 || said.Any(t => t.StartsWith(share[(share.LastIndexOf('\\') + 1)..][..3], StringComparison.Ordinal) && t.EndsWith("(P:)", StringComparison.Ordinal)), where);
+                Assert.True(width < 330 || height < 50 || face.Parts.Any(p => p is MeterTrack), where);
+            }
+        }
+    }
+
     /// <summary>The title bar of the natural card: 300 less its insets.</summary>
     [Fact]
     public void S21454_the_title_bar_cuts_the_name_and_keeps_the_letter()

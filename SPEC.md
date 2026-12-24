@@ -6769,7 +6769,9 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   Rows are added, never one for another. In a line a level without a graph has its bar where another has its graph. A long name pushes out neither the
   reason nor, from 70 high, the amount: it is said smaller, over them, or shorter. A bar under words keeps 8 from them.
   A name that ends in its own short one ("photographs (P:)", "P:") is cut before that end, down to three letters, before the short one stands
-  alone; so in the title bar and rolled up (`MeterNames`).
+  alone; so in the title bar and rolled up (`MeterNames`). Where the small forms' second words hold a figure of their own (`MeterFacts.SmallKeeps`: a
+  time left, the room free) that figure stays in every form with room for both figures: the share's name goes first, then letters of the
+  name, and where the kind says so the name (`MeterFacts.NameGives`).
 - **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
   under them grows: the graph from 28, its legend from 72, a row from 92, two from 112, more from 200, the programs last. Rolled up, the bar says
   the figure in the longest wording that is whole beside the title, of two directions at least the first; its brief unit ("3.4 M")

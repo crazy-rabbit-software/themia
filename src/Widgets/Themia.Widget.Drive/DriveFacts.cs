@@ -41,6 +41,7 @@ public static class DriveFacts
             // The figures all say what is free; a track fills with what is used, as every track does.
             Share = used,
             SmallContexts = [new MeterWording(answer.Lead, DriveStr.Drive_Lead_Free.Format(locale, ("space", most))), answer.Under[^1]],
+            SmallKeeps = true,
             Contexts = [answer.Whole],
             Asides = [new MeterWording(answer.Taken, DriveStr.Drive_Context_Used.Format(locale, ("space", most)))],
             AsideStays = true,
