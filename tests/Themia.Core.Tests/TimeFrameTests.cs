@@ -278,7 +278,15 @@ public sealed class TimeFrameTests
         var card = Card(Ringing(), 180, 150);
         var words = Assert.Single(card.Texts, t => t.Part == TimePart.Context).Box;
         Assert.All(card.Buttons, b => Assert.True(b.Box.Y - (words.Y + words.Height) >= FamilySpace.S2, $"{b.Box} under {words}"));
-        Assert.All(card.Buttons, b => Assert.True(b.Box.Y + b.Box.Height <= 150 - FamilySpace.LeastInset, $"{b.Box}"));
+        for (var height = 90; height <= 300; height++)
+        {
+            var tile = Card(Ringing(), 180, height);
+            if (tile.Texts.SingleOrDefault(t => t.Part == TimePart.Context) is { Box.Height: > 0 } said)
+            {
+                var foot = tile.Buttons.Max(b => b.Box.Y + b.Box.Height);
+                Assert.True(height - foot >= tile.Buttons.Where(b => b.Box.Y + b.Box.Height == foot).Min(b => b.Box.Y) - (said.Box.Y + said.Box.Height), $"{height}: {foot}");
+            }
+        }
     }
 
     [Theory]
