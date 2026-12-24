@@ -16147,7 +16147,7 @@ gallery ([S-1863]).
 - **[S-1861]** An account widget needs setting up while no signed-in account offers its feature: Mail,
   Calendar, Contacts, Tasks (account source only). The features are the union of the signed-in providers' (`WidgetSetup.Offered`); an
   account that needs signing in again still counts (the widget says so itself, with the Accounts link).
-- **[S-1862]** Such a widget's Set up is the message base in the set-up tone ([S-18670]): its glyph, its sentence, Set
+- **[S-1862]** Such a widget's Set up is the message base in the set-up tone ([S-18670]): its sentence, Set
   up as the accent action, laid in the whole card (the stack, the centred row or the line by the card's size, WR-52), the view
   hidden under it (owner, 2026-12-10, WR-44: "it should show a separate base design of the error message or of the setup
   prompt"). A kind waiting for setup is never under the message's least ([S-18674]). Before 2026-12-10 it was one compact line
@@ -18082,7 +18082,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   audit's, 2026-12-10). Tests `ItemBasesTests.S18649_`, `TileValueTests.S18649_`.
 - **[S-18670]** **The message base** (owner, 2026-12-10, WR-44: "it should show a separate base design of the error message
   or of the setup prompt"): what a widget says in place of its face when it has an error, is not set up, or is a list with
-  nothing to show: the state's glyph ([S-22529]), one sentence, an optional detail line, one optional action (`ItemListState`,
+  nothing to show: a trouble's glyph ([S-22529]), one sentence, an optional detail line, one optional action (`ItemListState`,
   `ItemStateAction`; `Themia.Sdk/Bases/Message`, its view `MessageView`). Its tone: a problem's glyph in the caution role, a
   set-up's action the accent main action, a quiet one (empty, off, loading) neither and its sentence secondary. It is laid in
   the card's whole box and never stands beside a face; the crash card is one too (its error the tooltip, Details on a
@@ -18123,9 +18123,11 @@ item base's machinery above draws them; what each base is stands in one place, t
   widget it is that failed. Under it the message says the wording the body holds; where the face stands without a bar, or as the
   headline, the message has the whole card. A message handed to the frame (`HeadFrame.Message`) begins at the bar's foot, without
   one at the card's edge. Tests `MessageBaseTests.S22528_`.
-- **[S-22529]** **The picture is the state's, never the kind's** (design rule D3), in every kind's message: the network's without one
-  (`KitScreen.Offline`), Windows' location glyph while that is awaited, the pause of a paused card (`ItemListState.Picture`), else its
-  tone's (`MessageRules.Mark`: warning, add, info). Retry stands beside a failed load wherever the kind can load again
+- **[S-22529]** **A picture says which trouble it is; a message that is no trouble has none** (design rule D3; owner, 2026-12-23: "icons
+  should not just be used as fillers", which outranks the glyph of the stacked design he chose before, WR-52): a failure's warning, the
+  network's without one (`KitScreen.Offline`), Windows' location glyph while that is awaited, the pause of a paused card
+  (`ItemListState.Picture`), never the kind's. Loading, an empty list and a set-up say it in words and have the button beside them. Alone, where no word
+  fits, the mark stands for every message ([S-22521]). Retry stands beside a failed load wherever the kind can load again
   (`KitStatePanel.Retry`). `MessageRules.Picture`; tests `MessageBaseTests.S22529_`.
 - **[S-22530]** **A card without a title bar says what failed**: a failed load's shared sentence names nothing
   (`ItemListState.Nameless`), so the widget's title, or a single metric's name, stands before it where it fits at Body on three lines

@@ -16,7 +16,7 @@ namespace Themia.Sdk.WinUI.Bases.Message;
 
 /// <summary>
 /// [S-18670] [S-22520] The message base's view (owner, 2026-12-10, WR-44: "it should show a separate base design of the error
-/// message or of the setup prompt"; WR-52: "V3 Stacked centred"). In place of a widget's face, never beside it: the state's glyph,
+/// message or of the setup prompt"; WR-52: "V3 Stacked centred"). In place of a widget's face, never beside it: the glyph of a trouble,
 /// the reason in the longest wording the card holds, its detail line, its one action, each where <see cref="MessageLayout"/> puts
 /// it, the sentence and its lines whole in the tooltip. Its tone is the record's kind: a problem's glyph in the caution role, a
 /// set-up's action the accent main action, a quiet one (empty, turned off, loading) neither. It stands on the card's top edge
@@ -223,7 +223,7 @@ public sealed partial class MessageView : Panel
         Laid = lay;
 
         // [S-22521] [S-22529] The glyph says how it stands, never which kind it is.
-        _glyph.Glyph = lay.Form == MessageForm.Icon ? MessageRules.Mark(_state.Kind) : MessageRules.Picture(_state);
+        _glyph.Glyph = lay.Form == MessageForm.Icon ? MessageRules.Mark(_state.Kind) : MessageRules.Picture(_state) ?? string.Empty;
         _grown.ScaleX = _grown.ScaleY = lay.Scale;
         if (lay.GlyphSize > 0)
         {
@@ -309,6 +309,7 @@ public sealed partial class MessageView : Panel
             _state?.Action?.Glyph is { Length: > 0 })
         {
             Named = Said.Count > (_state?.Wordings.Count ?? 0),
+            Pictured = _state is { } state && MessageRules.Picture(state) is not null,
         };
     }
 

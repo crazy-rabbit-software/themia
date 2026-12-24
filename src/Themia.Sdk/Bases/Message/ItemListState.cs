@@ -24,7 +24,7 @@ public sealed record ItemStateAction(string Label, Action Run)
 /// </summary>
 public sealed record ItemListState(StatusKind Kind, string Glyph, string Sentence, ItemStateAction? Action = null, IReadOnlyList<string>? Details = null)
 {
-    /// <summary>[S-22529] The state's own picture (no network, waiting for the location, paused); null: its tone's (<c>MessageRules.Mark</c>).</summary>
+    /// <summary>[S-22529] The state's own picture (no network, waiting for the location, paused); null: a failure's warning, else none (<c>MessageRules.Picture</c>).</summary>
     public string? Picture { get; init; }
 
     /// <summary>[S-22530] The sentence says what went wrong and not with what ("Can't reach the service"): a card without a title bar says its name too.</summary>

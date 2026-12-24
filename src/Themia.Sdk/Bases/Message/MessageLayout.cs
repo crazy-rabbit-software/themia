@@ -41,6 +41,9 @@ public sealed record MessageMeasure(IReadOnlyList<MessageWords> Wordings, double
     /// <summary>[S-22530] The first wording is the sentence with the widget's name before it, the sentence the second.</summary>
     public bool Named { get; init; }
 
+    /// <summary>[S-22529] It has a picture beside its words; the mark alone stands without one too.</summary>
+    public bool Pictured { get; init; } = true;
+
     /// <summary>The place of the sentence among the wordings.</summary>
     public int Whole => Named ? 1 : 0;
 
@@ -95,7 +98,7 @@ public sealed record MessageLay(MessageForm Form, double GlyphSize, DipRect Glyp
 /// wording up to the whole sentence, the action's glyph, its words, the widget's name, the picture, the detail line. Every level holds all of the one
 /// before, so a larger card never says less. A level has a few arrangements in one order (the stack, a line, a tighter stack), all
 /// at the family's own sizes; the richest level with one that fits is drawn (<see cref="FormFit"/>), centred, with bare room round it
-/// in a large card. Only under the least of them do the shortest words, or the mark, shrink with the card.
+/// in a large card. Only under the least of them are the shortest words set at 9, and under that the mark stands.
 /// </summary>
 public static class MessageLayout
 {
@@ -188,7 +191,11 @@ public static class MessageLayout
             levels.Add(levels[^1] with { Wording = 0 });
         }
 
-        levels.Add(levels[^1] with { Picture = true });
+        if (m.Pictured)
+        {
+            levels.Add(levels[^1] with { Picture = true });
+        }
+
         if (m.Detail > 0)
         {
             levels.Add(levels[^1] with { Detail = true });
