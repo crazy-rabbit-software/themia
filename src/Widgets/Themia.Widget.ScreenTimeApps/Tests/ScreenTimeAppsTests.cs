@@ -243,7 +243,7 @@ public sealed class ScreenTimeAppsTests
         var shown = Shown();
         var fields = ScreenTimeAppsItems.Fields(shown).ToList();
         double Widest(ItemField field) => field.Part == ItemPart.Title ? shown.Apps.Max(a => FaceChecks.Measure(a.Name, FamilyType.Body))
-            : Math.Max(FaceChecks.Measure(field.Title, FamilyType.Caption), FaceChecks.Measure(field.Hold, field.Part == ItemPart.End ? FamilyType.BodyStrong : FamilyType.Caption));
+            : Math.Max(FaceChecks.Measure(field.Title ?? "", FamilyType.Caption), FaceChecks.Measure(field.Hold, field.Part == ItemPart.End ? FamilyType.BodyStrong : FamilyType.Caption));
         var lost = new List<string>();
         var facts = 0;
         for (var width = 240; width <= 1600; width += 10)
