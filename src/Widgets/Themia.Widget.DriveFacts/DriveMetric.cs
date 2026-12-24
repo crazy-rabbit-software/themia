@@ -11,7 +11,6 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.DriveFacts;
@@ -49,7 +48,6 @@ public abstract class DriveMetricConfig(string key) : MetricConfig, IDriveChoice
 
     /// <summary>The drive's root (<c>C:\</c>); empty for the system drive.</summary>
     public string Drive { get; set; } = string.Empty;
-
 
     public override WidgetConfig Clone()
     {
@@ -115,8 +113,8 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
     private IDisposable? _watch;
     private DriveMetricConfig _config;
 
-    /// <summary>[S-11850] A sample's or a render's own drive, in place of the walk.</summary>
-    private DriveEntry? _previewDrive;
+    /// <summary>[S-11850] A sample's or a render's own drives in place of the walk, the card's first.</summary>
+    private IReadOnlyList<DriveEntry>? _previewDrives;
 
     public DriveMetricView(IWidgetHost host, MetricKind kind)
         : base(host, kind)
@@ -155,19 +153,17 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
 
     private void Show()
     {
-        if (_previewDrive is null && !_host.Drives.HasValue)
+        var locale = Strings.Current;
+        if (_previewDrives is null && !_host.Drives.HasValue)
         {
+            Present(DriveFactRules.Waiting(locale, Kind, DiskRules.Instance(_config.Drive.Length > 0 ? _config.Drive : SystemDrive.Root)));
             return;
         }
 
-        var locale = Strings.Current;
-        var drive = _previewDrive ?? DriveRules.Pick(_host.Drives.Drives, _config.Drive, SystemDrive.Root);
+        var drives = _previewDrives ?? _host.Drives.Drives;
+        var drive = _previewDrives is null ? DriveRules.Pick(drives, _config.Drive, SystemDrive.Root) : drives[0];
         Card.Key = LinkKeys.DriveLink(drive.Root);
-        var card = MetricRules.Plain(Kind, DriveRules.Sheet(locale, drive));
-
-        // The used or the free share of the drive's size: its rail, and its gauge's arc.
-        var share = drive.UsedFraction is { } used ? Kind.Key == "free" ? 1 - used : used : (double?)null;
-        Present(Kind.Gauge && card.Off is null && share is { } to ? card with { SmallPicture = new FactRail(to), Picture = new FactRail(to) } : card);
+        Present(DriveFactRules.Of(locale, Kind, drive, drives));
     }
 }
 
