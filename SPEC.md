@@ -13568,7 +13568,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-21052]** **Rows of facts** ([S-21003]) stand under the line from 60 on, or in the right half of a card from 600 wide, whole ones only, with 4
   kept over the foot. A row the long fact says already is left out where that one stands.
 - **[S-21061]** A power button too low for glyph and name says its name in the middle where it fits, else shows the glyph: a glyph alone does not
-  tell hibernate from sleep.
+  tell hibernate from sleep. Beside its name on a low card the glyph keeps 6, and 2 only where the name has no room otherwise.
 - **[S-21065]** Armed, the line at the foot ([S-21002]) runs out over the time left, moved by the compositor and started once an arming; a card too low for a
   word and a line has the word alone.
 - Needs a live pass on real hardware: every switch is untested against this PC's state by design

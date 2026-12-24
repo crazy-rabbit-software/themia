@@ -371,6 +371,13 @@ public sealed class PressLayoutTests
         Assert.Equal((null, "Lock"), (Of(PowerAction.Lock, 40, 20).Mark, Of(PowerAction.Lock, 40, 20).Name!.Text));
         Assert.Equal((new GraphBox(0, 0, 40, 20), null), (Of(PowerAction.Hibernate, 40, 20).Mark!.Value, Of(PowerAction.Hibernate, 40, 20).Name));
 
+        // Beside its name on a low card a bare glyph keeps 6, and 2 only where the name needs the room.
+        foreach (var (w, h, gap) in new[] { (100.0, 30.0, 6.0), (100, 20, 6), (80, 20, 2) })
+        {
+            var low = PressLayout.Of(Button(PowerAction.Shutdown, PowerLook.Failed), w, h, new PressMeasures((text, step) => text.Length * (step == PressStep.Body ? 7.4 : 6.3)));
+            Assert.Equal(("Shut down", gap), (low.Name!.Text, low.Name.Box.X - low.Mark!.Value.X - low.Mark.Value.Width));
+        }
+
         // The glyph's middle where a round button's is.
         Assert.Equal(new GraphBox(12, 20, 16, 16), Of(PowerAction.Lock, 110, 100).Mark!.Value);
         Assert.Equal((new GraphBox(12, 22, 16, 16), 36.0), (Of(PowerAction.Lock, 300, 60).Mark!.Value, Of(PowerAction.Lock, 300, 60).Name!.Box.X));

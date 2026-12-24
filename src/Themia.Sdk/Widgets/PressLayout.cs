@@ -19,6 +19,9 @@ public static class PressLayout
     /// <summary>The tile's name, from its inset: under the button's 32, 8 between; a name of two lines under a bare glyph 8 under the glyph itself.</summary>
     private const double TileName = 40, TileNameUnderGlyph = 32;
 
+    /// <summary>Between a bare glyph and its name on a low card; 2 where the name has no room otherwise.</summary>
+    private const double LowGap = 6;
+
     /// <summary>The room under a line for its first row: the row and 4 over the foot.</summary>
     private const double RowRoom = FamilySpace.S1;
 
@@ -65,9 +68,9 @@ public static class PressLayout
 
         // In a card of a line's height the button keeps as much room at the side as over it; at the edge where the name does not fit otherwise.
         var side = Math.Floor((height - LowDisc) / 2);
-        PressPlan? Beside(PressName way, double inset)
+        PressPlan? Beside(PressName way, double inset, double glyphGap)
         {
-            var (at, mark, gap, end) = card.Disc ? (inset, LowDisc, 3.0, 2.0) : (Math.Max(2, inset), FamilyShape.Icon, 2.0, 1.0);
+            var (at, mark, gap, end) = card.Disc ? (inset, LowDisc, 3.0, 2.0) : (Math.Max(2, inset), FamilyShape.Icon, glyphGap, 1.0);
             var x = at + mark + gap;
             var room = width - x - Math.Max(end, inset);
             return width < CardForms.Head || way.Tail is not null || !m.Fits(way.Text, PressStep.Caption, room) ? null : new PressPlan
@@ -82,7 +85,7 @@ public static class PressLayout
             => !card.WordFirst || width < 40 || way.Tail is not null || !m.Fits(way.Text, PressStep.Caption, width - 6) ? null
                 : new PressPlan { Rank = way.Rank, Name = new PressText(way.Text, PressStep.Caption, new GraphBox(0, y, width, PressMeasures.Caption), Centred: true) };
 
-        var beside = card.Names.BriefFirst.SelectMany(w => new[] { Beside(w, side), Beside(w, 0) });
+        var beside = card.Names.BriefFirst.SelectMany(w => new[] { Beside(w, side, LowGap), Beside(w, 0, LowGap), Beside(w, side, 2), Beside(w, 0, 2) });
         var words = card.Names.BriefFirst.Select(Word);
 
         // The round button stays round at every size, in the middle; [S-21065] armed, a bare glyph leaves the running line under it free.
