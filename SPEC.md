@@ -1689,8 +1689,8 @@ One frame for the cards that answer a question from data over time (the weather,
   its line of marks counted.
   A line that says something of the one over it (`AnswerLine.Refers`: "Until tonight" of "Hazardous") never stands without it: that one is written down
   to the legible floor first, then both go; lines that refer go down as far, and those of one row stand together. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
-  for that word has the kind's picture before the reading, where it has one, and a reading in two halves (`KeepsFigure`: the band and its index) is whole
-  before it has its name. What stands under a small form's reading goes down to the legible floor before it goes.
+  for that word has the kind's picture before the reading, where it has one, and a value that outranks the card's name (`PairValueFirst`: the band
+  and its index) is whole before that name stands, down to the legible floor. What stands under a small form's reading goes down to the legible floor before it goes.
   A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). In a Dot, a Tag, a Pair or a Strip too low
   for its line (larger text in a box 20 high) every text is written smaller by what the box lacks, so nothing is cut at the foot. A figure alone stands in the middle of its box.
   A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
@@ -1725,7 +1725,8 @@ One frame for the cards that answer a question from data over time (the weather,
   the glyph and the figure a fresh reading shows there, secondary, over the age. Too narrow for all of it the figure stays before the age, where there is
   none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands,
   which is secondary in every form: it takes its room from the sentence and never moves the figure; in a pair and a strip at the right end, in a stack and two lines at the end of
-  the first line that leaves it room, else in a band under them. A Dot and a Tag, the bare figure, say it in their tooltip.
+  the first line that leaves it room, else in a band under them. A Dot and a Tag, the bare figure, and a pair whose value
+  leaves the glyph no room say it by the secondary colour, and in their tooltip.
 - **[S-21187]** With nothing held a card says what it is about over why ("Air quality / Loading"; the short name and the shortest reason in a small
   form, "--" only where no reason fits); under its title bar "--", secondary, over why. No figure, fact or graph. A real error is
   the message base in place of the face ([S-18672]).

@@ -260,6 +260,19 @@ public sealed class AnswerPlanTests
     }
 
     [Fact]
+    public void S21186_an_old_reading_with_no_room_for_its_glyph_is_quiet()
+    {
+        foreach (var (width, says) in new[] { (20, "25"), (40, "25"), (80, "Hazardous 25") })
+        {
+            AnswerPiece Only(string? stale) => Assert.Single(Lay(width, 20, Air("Friday", "Hazardous") with { Stale = stale }).Pieces);
+            Assert.Equal((says, ColourRole.TextPrimary), (Only(null).Text!.Words, Only(null).Role));
+            Assert.Equal((says, ColourRole.TextSecondary), (Only("From 8:12 AM").Text!.Words, Only("From 8:12 AM").Role));
+        }
+
+        Assert.Contains(Lay(140, 20, Air("Friday", "Hazardous") with { Stale = "From 8:12 AM" }).Pieces, p => p.Part == AnswerPart.Stale);
+    }
+
+    [Fact]
     public void S21182_a_sentence_never_steps_down_in_a_box_that_contains_one_where_it_stood_larger()
     {
         var sheets = Walked.ToDictionary(w => w.Key, w => w.Value.Sheet);
@@ -326,6 +339,7 @@ public sealed class AnswerPlanTests
             Tag = [Say((_, b) => b + " 25"), "25"],
             PairName = ["Air"],
             PairValue = [Say((_, b) => b + " 25"), "25"],
+            PairValueFirst = true,
             Stack = [AnswerLine.Caption("Air"), AnswerLine.Strong("25"), AnswerLine.Caption(Say((_, b) => b))],
             StackMore = [AnswerLine.Caption("Until"), AnswerLine.Caption(Say((d, _) => d), Say((d, _) => d[..3]))],
             TwoLines = [AnswerLine.Caption("Air quality", "Air"), AnswerLine.Strong("25"), AnswerLine.Caption(Say((_, b) => b))],
