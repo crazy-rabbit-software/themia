@@ -362,6 +362,35 @@ public sealed class TimeFrameTests
     }
 
     [Fact]
+    public void S21513_on_the_cards_edge_the_last_buttons_padding_is_the_bars_own()
+    {
+        // The title from the inset, a gap, three buttons: on a card the last one's padding stands in the inset, at the card's edge there is none.
+        foreach (var (apart, chevron, most) in new[] { (false, false, 200 - 24 + 4), (true, false, 200), (false, true, 200 - 24 - 24 + 4), (true, true, 200 - 24 + 4) })
+        {
+            var title = most - 8 - (3 * 24);
+            Assert.Equal(3, TimeFrameLayout.BarButtons(TimeFrameLayout.BarRoom(200, apart, chevron), title, 3));
+            Assert.Equal(1, TimeFrameLayout.BarButtons(TimeFrameLayout.BarRoom(200, apart, chevron), title + 1, 3));
+        }
+    }
+
+    [Fact]
+    public void S21510_a_sentence_is_named_in_the_kinds_shorter_wording_before_its_name_is_cut()
+    {
+        var shown = Unset() with { Says = "On", Name = "Focus session until 11", ShortName = "Focus until 11", Actions = [], Line = new TimePair(new TimeWord("Focus"), new TimeWord("On")), Mini = new TimePair(new TimeWord("Do not disturb"), new TimeWord("On")) };
+        var stood = new HashSet<string>();
+        for (var width = 100; width <= 200; width += 2)
+        {
+            foreach (var name in Card(shown, width, 100, hidden: true).Texts.Where(t => t.Part == TimePart.Name))
+            {
+                Assert.True(name.Box.Width >= Math.Floor(Measures().Wide(name.Text, name.Size, name.Strong)), $"{width}: {name.Text} cut");
+                stood.Add(name.Text);
+            }
+        }
+
+        Assert.Superset(new HashSet<string> { "Focus", "Focus until 11", "Focus session until 11" }, stood);
+    }
+
+    [Fact]
     public void S21515_the_aside_goes_before_a_button_and_no_state_moves_one()
     {
         // "Stopwatch" beside three glyph buttons: running, "paused", "done".

@@ -6658,6 +6658,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   strip, never over it. In a panel a fact that leaves the running line no 8 clear goes; a row too low for text and line has no line.
 - **[S-21515]** **A title bar's aside** (`HeadView.Aside`): regular secondary words after the title ("2 of 4", "paused"), no part of the name.
   It is the first to leave the bar, before any button (`TimeFrameLayout.BarAside`): no button comes or goes with a state's word.
+  On a card's edge the last glyph stands as the title bar's own does ([S-22487]).
 - **[S-21516]** **Rows under the strip** are facts ([S-21003]) or the kind's own table: whole ones, facts never a single one and with a caption over
   them once three fit, a table from its heading and one row, in the place of the strip it says again where it has the room; from 560 wide
   in a column of their own.

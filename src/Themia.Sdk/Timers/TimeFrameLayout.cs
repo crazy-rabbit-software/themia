@@ -47,6 +47,14 @@ public static class TimeFrameLayout
         return count == 0 || With(count, title) <= width ? count : With(1, Math.Min(title, TitleLeast)) <= width ? 1 : 0;
     }
 
+    /// <summary>
+    /// The room <see cref="BarButtons"/> and <see cref="BarAside"/> share out on a card <paramref name="card"/> wide: between the bar's insets, less a
+    /// chevron. <see cref="GlyphsWide"/> counts the last button's padding past the inset; where the bar runs edge to edge
+    /// (<paramref name="apart"/>) nothing stands past the card, so that padding is the bar's own ([S-22487]).
+    /// </summary>
+    public static double BarRoom(double card, bool apart, bool chevron)
+        => card - (2 * HeadLayout.SideInset(apart)) - (chevron ? FamilyShape.LineButton : apart ? HeadLayout.ButtonOverhang : 0);
+
     /// <summary>What <paramref name="buttons"/> glyph buttons take of a title bar's line, the gap before them with them.</summary>
     public static double GlyphsWide(int buttons) => buttons == 0 ? 0 : HeadLayout.PartGap + (buttons * FamilyShape.LineButton) - HeadLayout.ButtonOverhang;
 
@@ -159,7 +167,7 @@ public static class TimeFrameLayout
     /// user's own, the one text that is cut.
     /// </summary>
     private static string Called(string name, TimeShown shown, double room, TimeMeasures m, double size = FamilyType.BodySize)
-        => shown.ShortName is not { } brief ? name : Array.Find([name, brief, shown.Mini.Subject.Text], w => w.Length > 0 && m.Wide(w, size, false) <= room) ?? name;
+        => shown.ShortName is not { } brief ? name : Array.Find([name, brief, shown.Mini.Subject.Text, shown.Line.Subject.Text], w => w.Length > 0 && m.Wide(w, size, false) <= room) ?? name;
 
     /// <summary>The least of a name worth its place: five letters of it, a shorter one whole.</summary>
     private static double Least(string name, double size, TimeMeasures m)
@@ -496,7 +504,8 @@ public static class TimeFrameLayout
         List<TimeText> texts = [];
         if (named && (fits || !low))
         {
-            texts.Add(new TimeText(shown.Name, FamilyType.BodySize, false, ColourRole.TextPrimary, new GraphBox(side, top, Math.Min(room, m.Wide(shown.Name, FamilyType.BodySize, false)), first), TimeAlign.Start, TimePart.Name) { Cuts = true });
+            var called = Called(shown.Name, shown, room, m);
+            texts.Add(new TimeText(called, FamilyType.BodySize, false, ColourRole.TextPrimary, new GraphBox(side, top, Math.Min(room, m.Wide(called, FamilyType.BodySize, false)), first), TimeAlign.Start, TimePart.Name) { Cuts = true });
         }
 
         if (fits)

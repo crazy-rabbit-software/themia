@@ -168,8 +168,8 @@ public sealed partial class TimeFrameView : Grid
             return;
         }
 
-        var chevron = Head.Head.Rolled is null ? 0 : FamilyShape.LineButton;
-        var room = _area.Width - (2 * HeadLayout.SideInset(Head.Head.EdgeToEdge)) - chevron;
+        var chevron = Head.Head.Rolled is not null;
+        var room = TimeFrameLayout.BarRoom(_area.Width, Head.Head.EdgeToEdge, chevron);
         var (name, aside) = Head.Head.Rooms(_aside);
         var stand = TimeFrameLayout.BarButtons(room, name, _glyphs.Children.Count);
         var trail = TimeFrameLayout.GlyphsWide(stand);
@@ -188,12 +188,18 @@ public sealed partial class TimeFrameView : Grid
         for (var i = 0; i < _glyphs.Children.Count; i++)
         {
             _glyphs.Children[i].Visibility = i < stand ? Visibility.Visible : Visibility.Collapsed;
+
+            // [S-22487] On a card's edge the last button's box ends there, its glyph at the box's end.
+            if (_glyphs.Children[i] is Border tool)
+            {
+                ToolLine.Flush(tool, Head.Head.EdgeToEdge && !chevron && i == stand - 1);
+            }
         }
 
         _glyphs.Visibility = stand > 0 ? Visibility.Visible : Visibility.Collapsed;
 
         // The last glyph stands on the inset, its button's padding past it; before the chevron it is a button beside a button.
-        _glyphs.Margin = new Thickness(HeadLayout.PartGap, 0, chevron > 0 ? 0 : -HeadLayout.Overhang(Head.Head.EdgeToEdge), 0);
+        _glyphs.Margin = new Thickness(HeadLayout.PartGap, 0, chevron ? 0 : -HeadLayout.Overhang(Head.Head.EdgeToEdge), 0);
     }
 
     private static TimeButtonLook Look(TimeAction action) => action.On is not null ? TimeButtonLook.Switch : action.Word is null ? TimeButtonLook.Glyph : TimeButtonLook.Word;
