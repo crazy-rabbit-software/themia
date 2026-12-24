@@ -70,8 +70,8 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   alone; refused the warning sign before it; not available none.
 - **[S-21054]** Every target lands at 110×100 (Round button) or 300×30 (Switch).
 - **[S-21055]** **The Switch style** has no glyph: on a line the name, the short fact and the switch at the right inset; on a tile the name, the fact and the
-  switch at the foot; from 60 on the line of [S-21051] with the switch at its end and the rows of [S-21052]; under 100 wide the switch over the name. A card with no
-  room for switch and name is the round button's.
+  switch 12 under them, what is left empty at the foot; from 60 on the line of [S-21051] with the switch at its end and the rows of [S-21052]; under 100 wide the switch over the name. A card with no
+  room for switch and name is the round button's, and so is a refused one with no room for "Not switched" beside the switch.
 
 The thirteen kinds it replaced, each its own module and config until 2026-11-23 (owner, that day: *"they should actually be
 merged into one widget and not be multiple ones … but in the backend it is the same one"*):

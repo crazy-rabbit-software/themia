@@ -7,38 +7,49 @@ namespace Themia.Core.Widgets;
 /// <summary>
 /// [S-21051] The one arrangement of a quick toggle's Round style and of a power button: the glyph (in its round button, or bare),
 /// the name, one fact, rows of facts. This file alone says what stands where at which size. The glyph is 16 and the steps are
-/// the family's at every size; a larger card adds facts and never makes one larger, and what is left stays empty at the foot. Pure.
+/// the family's at every size; a larger card adds facts and never makes one larger, and what is left stays empty at the foot. Of the forms a
+/// box can hold the one that says the most is taken (<see cref="PressPlan.Most"/>), a form's own box before the others; a fact stands only
+/// with a name that says all of it. Pure.
 /// </summary>
 public static class PressLayout
 {
     /// <summary>The round button on a line and in a tile, in the middle of a small card, and in a low one.</summary>
     public const double Disc = 32, StackDisc = 28, LowDisc = 20;
 
-    /// <summary>The tile's name, from its top edge: under the button's 32 and its inset, 8 between.</summary>
-    private const double TileName = 40;
+    /// <summary>The tile's name, from its inset: under the button's 32, 8 between; a name of two lines under a bare glyph 8 under the glyph itself.</summary>
+    private const double TileName = 40, TileNameUnderGlyph = 32;
 
     /// <summary>The room under a line for its first row: the row and 4 over the foot.</summary>
     private const double RowRoom = FamilySpace.S1;
+
+    /// <summary>The width a tile ends at, and the height it begins at.</summary>
+    internal static double TileEnd => CardForms.Of(BlockReach.Tile.Under);
+
+    internal static double TileFrom => CardForms.Of(BlockReach.Tile.From);
 
     public static PressPlan Of(PressCard card, double width, double height, PressMeasures m)
     {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(m);
-        var plan = CardForms.For(width, height, BlockReach.Tile) switch
+        var form = CardForms.For(width, height, BlockReach.Tile);
+        var plan = PressPlan.Most(form switch
         {
-            CardForm.Strip => Low(card, width, height, m),
-            CardForm.Line => OneLine(card, width, height, m) ?? Small(card, width, height, m) ?? Low(card, width, height, m),
-            CardForm.Stack => Stack(card, width, height, m),
-            CardForm.Block => Tile(card, width, height, m),
-            _ => Wide(card, width, height, m) ?? Stack(card, width, height, m),
-        };
+            CardForm.Strip => [Low(card, width, height, m)],
+            CardForm.Line => [OneLine(card, width, height, m), Small(card, width, height, m), Low(card, width, height, m)],
+            CardForm.Stack => [Stack(card, width, height, m)],
+            CardForm.Block => [Tile(card, width, height, m), Stack(card, width, height, m)],
+            _ => [Wide(card, width, height, m), IsTall(height) ? Tile(card, width, height, m) : null, Stack(card, width, height, m)],
+        })!;
 
         // [S-21065] A low card has no room for a word and a line under it.
         return card.Runs && (height >= CardForms.Row || plan.Name is null) ? plan with { Run = RunningLine.Box(width, height, m.Bare) } : plan;
     }
 
+    /// <summary>Whether a card is high enough for a tile's form, however wide it is.</summary>
+    internal static bool IsTall(double height) => CardForms.For(CardForms.Narrow, height, BlockReach.Tile) == CardForm.Block;
+
     /// <summary>[S-21044] Whether a card this large has a place for a fact at all: what a fact says is read only then.</summary>
-    public static bool HasFacts(double width, double height) => CardForms.For(width, height, BlockReach.Tile) is not (CardForm.Strip or CardForm.Stack);
+    public static bool HasFacts(double width, double height) => CardForms.For(width, height, BlockReach.Tile) != CardForm.Strip && width >= CardForms.Head;
 
     /// <summary>[S-21052] Whether a card this large has room for a row: what a row says is read only then.</summary>
     public static bool HasRows(double width, double height)
@@ -50,190 +61,264 @@ public static class PressLayout
     /// </summary>
     private static PressPlan Low(PressCard card, double width, double height, PressMeasures m)
     {
-        var names = card.Names;
         var y = Math.Floor((height - PressMeasures.Caption) / 2);
-        if (card.WordFirst && width >= 40 && m.First(PressStep.Caption, width - 6, names.Tile ?? names.Name, names.Small) is { } word)
-        {
-            return new PressPlan { Name = new PressText(word, PressStep.Caption, new GraphBox(0, y, width, PressMeasures.Caption), Centred: true) };
-        }
 
-        // In a card of a line's height the button keeps as much room at the side as over it.
+        // In a card of a line's height the button keeps as much room at the side as over it; at the edge where the name does not fit otherwise.
         var side = Math.Floor((height - LowDisc) / 2);
-        foreach (var inset in new[] { side, 0 })
+        PressPlan? Beside(PressName way, double inset)
         {
-            // At the edge where the name does not fit otherwise, as in the lowest card.
-            var x = inset + LowDisc + (card.Disc ? 3 : 1);
-            var room = width - x - Math.Max(2, inset);
-            if (width < CardForms.Head || m.First(PressStep.Caption, room, names.Name, names.Tile, names.Small) is not { } beside)
+            var (at, mark, gap, end) = card.Disc ? (inset, LowDisc, 3.0, 2.0) : (Math.Max(2, inset), FamilyShape.Icon, 2.0, 1.0);
+            var x = at + mark + gap;
+            var room = width - x - Math.Max(end, inset);
+            return width < CardForms.Head || way.Tail is not null || !m.Fits(way.Text, PressStep.Caption, room) ? null : new PressPlan
             {
-                continue;
-            }
-
-            return new PressPlan
-            {
-                Mark = new GraphBox(inset, side, LowDisc, LowDisc),
-                Name = new PressText(beside, PressStep.Caption, new GraphBox(x, y, room, PressMeasures.Caption)),
+                Rank = way.Rank,
+                Mark = new GraphBox(at, side, mark, LowDisc),
+                Name = new PressText(way.Text, PressStep.Caption, new GraphBox(x, y, room, PressMeasures.Caption)),
             };
         }
 
+        PressPlan? Word(PressName way)
+            => !card.WordFirst || width < 40 || way.Tail is not null || !m.Fits(way.Text, PressStep.Caption, width - 6) ? null
+                : new PressPlan { Rank = way.Rank, Name = new PressText(way.Text, PressStep.Caption, new GraphBox(0, y, width, PressMeasures.Caption), Centred: true) };
+
+        var beside = card.Names.BriefFirst.SelectMany(w => new[] { Beside(w, side), Beside(w, 0) });
+        var words = card.Names.BriefFirst.Select(Word);
+
         // The round button stays round at every size, in the middle; [S-21065] armed, a bare glyph leaves the running line under it free.
-        return new PressPlan
-        {
-            Mark = card.Disc
-                ? new GraphBox(Math.Floor((width - LowDisc) / 2), side, LowDisc, LowDisc)
-                : new GraphBox(0, 0, width, card.Runs && height < CardForms.Row ? height - 3 : height),
-        };
+        return PressPlan.Most([
+            .. height < CardForms.Row ? words.Concat(beside) : beside.Concat(words),
+            new PressPlan
+            {
+                Mark = card.Disc
+                    ? new GraphBox(Math.Floor((width - LowDisc) / 2), side, LowDisc, LowDisc)
+                    : new GraphBox(0, 0, width, card.Runs && height < CardForms.Row ? height - 3 : height),
+            },
+        ])!;
     }
 
     /// <summary>Lower than a small card's form, the name too long for a line beside the button: under it where both have the room.</summary>
     private static PressPlan? Small(PressCard card, double width, double height, PressMeasures m)
-        => width < CardForms.Narrow && !card.Runs && height >= LowDisc + FamilySpace.S1 + PressMeasures.Caption
-            && Stack(card, width, height, m, low: true) is { Name: not null } plan ? plan : null;
+        => !card.Runs && height >= LowDisc + FamilySpace.S1 + PressMeasures.Caption ? Stack(card, width, height, m, low: true) : null;
 
     /// <summary>One Body line in the middle of the height; null where no name fits it whole.</summary>
     private static PressPlan? OneLine(PressCard card, double width, double height, PressMeasures m)
     {
         var mark = card.Disc ? LowDisc : FamilyShape.Icon;
         var x = m.Inset + mark + FamilySpace.S2;
-        var room = width - x - m.Inset;
-        var fact = card.Facts.Short;
-        var wide = fact.Length > 0 ? m.Width(fact, PressStep.Caption) : 0;
-        if (Named(card.Names, card.Names.Tile, wide, FamilySpace.S4, room, m) is not { } name)
+        return PressPlan.Most(card.Names.Ways.Select(way => InLine(way, card.Facts, x, width - x - m.Inset, FamilySpace.S4, height, m) is { } line
+            ? line with { Mark = new GraphBox(m.Inset, Math.Floor((height - mark) / 2), mark, mark) }
+            : null));
+    }
+
+    /// <summary>A name in Body from <paramref name="x"/> and, where the room holds both with <paramref name="gap"/> between, the fact at its end; null where the name does not fit it.</summary>
+    internal static PressPlan? InLine(PressName way, CardFacts facts, double x, double room, double gap, double height, PressMeasures m)
+    {
+        ArgumentNullException.ThrowIfNull(way);
+        ArgumentNullException.ThrowIfNull(facts);
+        var said = m.Width(way.Text, PressStep.Body);
+        if (way.Tail is not null || said > room)
         {
             return null;
         }
 
-        var said = m.Width(name, PressStep.Body);
-
-        return new PressPlan
+        var plan = new PressPlan
         {
-            Mark = new GraphBox(m.Inset, Math.Floor((height - mark) / 2), mark, mark),
-            Name = new PressText(name, PressStep.Body, new GraphBox(x, Math.Floor((height - PressMeasures.Body) / 2), Math.Min(room, said), PressMeasures.Body)),
-            Fact = wide > 0 && said + FamilySpace.S4 + wide <= room
-                ? new PressText(fact, PressStep.Caption, new GraphBox(width - m.Inset - wide, Math.Floor((height - PressMeasures.Caption) / 2), wide, PressMeasures.Caption))
-                : null,
+            Rank = way.Rank,
+            Name = new PressText(way.Text, PressStep.Body, new GraphBox(x, Math.Floor((height - PressMeasures.Body) / 2), said, PressMeasures.Body)),
+        };
+        if (way.Rank > 0 || m.Say(facts, facts.Brief, room - said - gap) is not { } fact)
+        {
+            return plan;
+        }
+
+        var wide = m.Width(fact.Text, PressStep.Caption);
+        return plan with
+        {
+            Rung = fact.Rung,
+            Fact = new PressText(fact.Text, PressStep.Caption, new GraphBox(x + room - wide, Math.Floor((height - PressMeasures.Caption) / 2), wide, PressMeasures.Caption)),
         };
     }
 
-    /// <summary>
-    /// The name of a card of one line: the longest that fits <paramref name="room"/>. One so much longer than the next that it takes the
-    /// place of the fact (<paramref name="fact"/> wide, <paramref name="gap"/> after the name) waits until both stand: the narrower card says the next one and the fact.
-    /// </summary>
-    internal static string? Named(PressNames names, string? tile, double fact, double gap, double room, PressMeasures m)
-    {
-        if (m.First(PressStep.Body, room, names.Name, tile, names.Small) is not { } name)
-        {
-            return null;
-        }
-
-        var said = m.Width(name, PressStep.Body);
-        return fact > 0 && said + gap + fact > room ? m.First(PressStep.Body, said - gap - fact, tile, names.Small) ?? name : name;
-    }
-
-    /// <summary>A small card: the glyph over the name in the middle, the only centred form; the name on two lines where it fits no other way, or none.</summary>
+    /// <summary>A small card: the glyph over the name in the middle, the only centred form; the name on two lines where it fits no other way, or none; the brief fact under it.</summary>
     private static PressPlan Stack(PressCard card, double width, double height, PressMeasures m, bool low = false)
     {
         var mark = !card.Disc ? FamilyShape.Icon : low || width < StackDisc + FamilySpace.S3 ? LowDisc : StackDisc;
-        var room = width - 6;
-        var name = m.First(PressStep.Caption, room, card.Names.Name, card.Names.Tile, card.Names.Small);
-        var lines = 1;
-        if (name is null && mark + 2 + (2 * PressMeasures.Caption) <= height - 6 && Broken(card.Names.Name, room, m) is { } broken)
-        {
-            (name, lines) = (broken, 2);
-        }
-
-        var gap = name is null ? 0 : lines == 2 ? 2 : FamilySpace.S1;
-        var words = name is null ? 0 : lines * PressMeasures.Caption;
-        var y = Math.Max(0, Math.Floor((height - mark - gap - words) / 2));
-        return new PressPlan
-        {
-            Mark = new GraphBox(Math.Floor((width - mark) / 2), y, mark, mark),
-            Name = name is null ? null : new PressText(name, PressStep.Caption, new GraphBox(0, y + mark + gap, width, words), Centred: true, Lines: lines),
-        };
+        return Centred(card, mark, FamilySpace.S1, width, height, m, Tile(card, Math.Max(width, CardForms.Narrow), Math.Max(height, TileFrom), m)) is var (plan, y)
+            ? plan with { Mark = new GraphBox(Math.Floor((width - mark) / 2), y, mark, mark) }
+            : new PressPlan { Mark = new GraphBox(Math.Floor((width - mark) / 2), Math.Max(0, Math.Floor((height - mark) / 2)), mark, mark) };
     }
 
-    /// <summary><paramref name="name"/> on two lines, broken at the space that leaves the wider one least; null where one of them is wider than the room.</summary>
-    private static string? Broken(string name, double room, PressMeasures m)
+    /// <summary>The words of a small card under a part <paramref name="tall"/> high, <paramref name="gap"/> between, all centred, and where that part's top is; null where no name fits.</summary>
+    /// <param name="tile">The narrowest tile that contains the card: a name or a fact it has no room for is not said here either, so the wider card stays a tile.</param>
+    internal static (PressPlan Words, double Top)? Centred(PressCard card, double tall, double gap, double width, double height, PressMeasures m, PressPlan? tile)
     {
-        string? best = null;
-        var least = double.PositiveInfinity;
-        for (var at = name.IndexOf(' ', StringComparison.Ordinal); at > 0; at = name.IndexOf(' ', at + 1))
+        ArgumentNullException.ThrowIfNull(card);
+        ArgumentNullException.ThrowIfNull(m);
+        var room = width - 6;
+
+        // [S-21065] What more than one line of words leaves over and under it: armed, the running line stands there.
+        var spare = card.Runs ? 20 : 6;
+        IEnumerable<(PressPlan Plan, double Top)?> All()
         {
-            var wide = Math.Max(m.Width(name[..at], PressStep.Caption), m.Width(name[(at + 1)..], PressStep.Caption));
-            if (wide <= room && wide < least)
+            foreach (var way in card.Names.Ways.Where(w => w.Rank >= (tile?.Rank ?? 0)))
             {
-                (best, least) = (name[..at] + "\n" + name[(at + 1)..], wide);
+                foreach (var lines in new[] { 1, 2 })
+                {
+                    var text = lines == 1 ? m.Fits(way.Text, PressStep.Caption, room) ? way.Text : null : way.Tail is null ? m.Broken(way.Text, room) : null;
+                    if (text is null)
+                    {
+                        continue;
+                    }
+
+                    foreach (var with in new[] { true, false })
+                    {
+                        var under = !with ? null : way.Tail is { } tail ? m.Fits(tail, PressStep.Caption, room) ? (tail, 1, -1) : null
+                            : way.Rank == 0 && tile?.Rung is { } from ? m.Say(card.Facts, from, room) : ((string Text, int Lines, int Rung)?)null;
+                        if (with ? under is null : way.Tail is not null)
+                        {
+                            continue;
+                        }
+
+                        var between = lines == 2 ? Math.Min(gap, 2) : gap;
+                        var count = lines + (with ? 1 : 0);
+                        var all = tall + between + (count * PressMeasures.Caption);
+                        if (all > height - (count > 1 ? spare : 0))
+                        {
+                            continue;
+                        }
+
+                        var top = Math.Floor((height - all) / 2);
+                        var y = top + tall + between;
+                        yield return (new PressPlan
+                        {
+                            Rank = way.Rank,
+                            Rung = under is { Rung: >= 0 } said ? said.Rung : null,
+                            Name = new PressText(text, PressStep.Caption, new GraphBox(0, y, width, lines * PressMeasures.Caption), Centred: true, Lines: lines),
+                            Fact = under is { } fact ? new PressText(fact.Text, PressStep.Caption, new GraphBox(0, y + (lines * PressMeasures.Caption), width, PressMeasures.Caption), Centred: true) : null,
+                        }, top);
+                    }
+                }
             }
         }
 
-        return best;
+        var found = All().ToList();
+        var best = PressPlan.Most(found.Select(f => f?.Plan));
+        return found.FirstOrDefault(f => ReferenceEquals(f?.Plan, best));
     }
 
-    /// <summary>A tile, everything on its left inset: the glyph, the name, the short fact under it. The name keeps its place without one.</summary>
-    private static PressPlan Tile(PressCard card, double width, double height, PressMeasures m)
+    /// <summary>A tile, everything on its left inset: the glyph, the name, the brief fact under it, each on two lines where the height holds them. The name keeps its place without a fact.</summary>
+    private static PressPlan? Tile(PressCard card, double width, double height, PressMeasures m)
     {
-        var (inset, room) = (m.Inset, width - (2 * m.Inset));
-        var names = card.Names;
-        var whole = names.Tile ?? names.Name;
-        var name = m.First(PressStep.Caption, room, whole, names.Small);
-        var fact = names.TileFact ?? card.Facts.Short;
-        var y = inset + TileName;
-        return new PressPlan
-        {
-            Mark = Head(card, inset, inset),
-            Name = new PressText(name ?? whole, PressStep.Caption, new GraphBox(inset, y, room, PressMeasures.Caption), Whole: name is not null),
-            Fact = Under(fact, inset, y + PressMeasures.Caption, room, height - FamilySpace.S1, m),
-        };
+        var foot = height - (card.Runs ? FamilySpace.S3 : FamilySpace.S1);
+        return Words(card, m.Inset, lines => m.Inset + (lines == 2 && !card.Disc ? TileNameUnderGlyph : TileName), width - (2 * m.Inset), foot, m) is { } words
+            ? words with { Mark = Head(card, m.Inset, m.Inset) }
+            : null;
     }
 
-    /// <summary>The short fact on its own line, cut where it is too long; none where the line would pass <paramref name="foot"/>.</summary>
-    private static PressText? Under(string fact, double x, double y, double room, double foot, PressMeasures m)
-        => fact.Length == 0 || y + PressMeasures.Caption > foot ? null
-            : new PressText(fact, PressStep.Caption, new GraphBox(x, y, room, PressMeasures.Caption), Whole: m.Width(fact, PressStep.Caption) <= room);
+    /// <summary>A tile's words from <paramref name="top"/> (by how many lines the name takes) down to <paramref name="foot"/>; null where no name fits.</summary>
+    internal static PressPlan? Words(PressCard card, double x, Func<int, double> top, double room, double foot, PressMeasures m)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        ArgumentNullException.ThrowIfNull(top);
+        ArgumentNullException.ThrowIfNull(m);
+        IEnumerable<PressPlan> All()
+        {
+            foreach (var way in card.Names.BriefFirst)
+            {
+                foreach (var lines in new[] { 1, 2 })
+                {
+                    var text = lines == 1 ? m.Fits(way.Text, PressStep.Caption, room) ? way.Text : null : way.Tail is null ? m.Broken(way.Text, room) : null;
+                    var y = top(lines);
+                    var under = y + (lines * PressMeasures.Caption);
+                    if (text is null || under > foot)
+                    {
+                        continue;
+                    }
+
+                    var plan = new PressPlan { Rank = way.Rank, Name = new PressText(text, PressStep.Caption, new GraphBox(x, y, room, lines * PressMeasures.Caption), Lines: lines) };
+                    var left = (int)Math.Floor((foot - under) / PressMeasures.Caption);
+                    if (way.Tail is { } tail)
+                    {
+                        if (left > 0 && m.Fits(tail, PressStep.Caption, room))
+                        {
+                            yield return plan with { Fact = new PressText(tail, PressStep.Caption, new GraphBox(x, under, room, PressMeasures.Caption)) };
+                        }
+                    }
+                    else if (way.Rank == 0 && left > 0 && m.Say(card.Facts, card.Facts.Brief, room, left) is { } fact)
+                    {
+                        yield return plan with { Rung = fact.Rung, Fact = new PressText(fact.Text, PressStep.Caption, new GraphBox(x, under, room, fact.Lines * PressMeasures.Caption), Lines: fact.Lines) };
+                    }
+                    else
+                    {
+                        yield return plan;
+                    }
+                }
+            }
+        }
+
+        return PressPlan.Most(All());
+    }
 
     /// <summary>The glyph at the head of a tile or a line: the button's 32, or a bare glyph centred on the height a button has.</summary>
     private static GraphBox Head(PressCard card, double x, double y)
         => card.Disc ? new GraphBox(x, y, Disc, Disc) : new GraphBox(x, y + ((Disc - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon);
 
-    /// <summary>The 60 high line and its rows, under it or in the right half; null where no name fits it whole and the card is still narrow.</summary>
+    /// <summary>The 60 high line and its rows, under it or in the right half; null where no name fits it whole.</summary>
     private static PressPlan? Wide(PressCard card, double width, double height, PressMeasures m)
+        => Lined(card, Half(card, width, height, m), width, m, card.Disc ? Disc : FamilyShape.Icon) is { } line ? Rows(line, card.Facts, width, height, m) : null;
+
+    /// <summary>The width the 60 high line has: the card's, or its left half's where the rows stand beside it.</summary>
+    internal static double Half(PressCard card, double width, double height, PressMeasures m)
     {
-        var half = width >= CardForms.Wide && card.Facts.Rows.Count > 0 ? CardForms.Halves(width, height, m.Bare).Left.Width : width;
-        return Lined(card.Names, card.Names.Tile, card.Facts, half, width, m, card.Disc ? Disc : FamilyShape.Icon) is { } line
-            ? Rows(new PressPlan { Mark = line.Frame.Mark, Name = line.Name, Fact = line.Fact }, card.Facts, width, height, m)
-            : null;
+        ArgumentNullException.ThrowIfNull(card);
+        ArgumentNullException.ThrowIfNull(m);
+        return width >= CardForms.Wide && card.Facts.Rows.Count > 0 ? CardForms.Halves(width, height, m.Bare).Left.Width : width;
     }
 
     /// <summary>
-    /// The 60 high line's frame and texts in the <paramref name="half"/> of a card: the name, and under it the long fact where it fits, else
-    /// the short one, else nothing. Null where no name fits it whole and the card is narrow enough to say it another way.
+    /// The 60 high line in the <paramref name="half"/> of a card: the name, and under it the longest wording of the fact that has a place, or none.
+    /// Null where no name fits it whole.
     /// </summary>
-    internal static (TopLine Frame, PressText Name, PressText? Fact)? Lined(
-        PressNames names, string? tile, CardFacts facts, double half, double width, PressMeasures m, double mark = 0, double end = 0, double endHeight = 0)
+    internal static PressPlan? Lined(PressCard card, double half, double width, PressMeasures m, double mark = 0, double end = 0, double endHeight = 0)
     {
+        ArgumentNullException.ThrowIfNull(card);
+        ArgumentNullException.ThrowIfNull(m);
         var room = TopLine.Room(half, m.Inset + (mark > 0 ? mark + FamilySpace.S2 : 0), end, m.Bare);
-        var name = m.First(PressStep.Body, room, names.Name, tile, names.Small);
-        if (name is null && width < CardForms.Of(BlockReach.Tile.Under))
+        PressPlan? Of(PressName way)
         {
-            return null;
+            if (!m.Fits(way.Text, PressStep.Body, room) || (way.Tail is { } tail && !m.Fits(tail, PressStep.Caption, room)))
+            {
+                return null;
+            }
+
+            // Under a tile's width the brief wordings alone, as the tile says those: a higher card would say less.
+            var fact = way.Rank == 0 && way.Tail is null ? m.Say(card.Facts, width < TileEnd ? card.Facts.Brief : 0, room) : null;
+            var under = way.Tail ?? fact?.Text;
+            var frame = TopLine.Of(half, mark, FamilySpace.S2, under is not null, end, endHeight, m.Bare);
+            return new PressPlan
+            {
+                Rank = way.Rank,
+                Rung = fact?.Rung,
+                Mark = mark > 0 ? frame.Mark : null,
+                Name = new PressText(way.Text, PressStep.Body, frame.Name),
+                Fact = under is null ? null : new PressText(under, PressStep.Caption, frame.Context),
+            };
         }
 
-        // Under a tile's width the short one alone, as the tile says that one: a higher card would say less.
-        var fact = m.First(PressStep.Caption, room, width < CardForms.Of(BlockReach.Tile.Under) ? null : facts.Long, facts.Short);
-        var frame = TopLine.Of(half, mark, FamilySpace.S2, fact is not null, end, endHeight, m.Bare);
-        return (
-            frame,
-            new PressText(name ?? names.Name, PressStep.Body, frame.Name, Whole: name is not null),
-            fact is null ? null : new PressText(fact, PressStep.Caption, frame.Context));
+        return PressPlan.Most(card.Names.Ways.Select(Of));
     }
 
     private static int Fit(int rows, double width, double height)
         => FactRows.Count(rows, width >= CardForms.Wide ? height - (2 * CardForms.HalfTop) : height - CardForms.Head - RowRoom);
 
-    /// <summary>[S-21052] The rows a card has room for, whole ones only: under the line, or beside it from 600 on. A row the long fact says already is left out where that one stands, or the line says the short one.</summary>
+    /// <summary>[S-21052] The rows a card has room for, whole ones only: under the line, or beside it from 600 on. A row the longest wording says already is left out where that one stands, or the line says the brief one.</summary>
     internal static PressPlan Rows(PressPlan plan, CardFacts facts, double width, double height, PressMeasures m)
     {
-        var said = plan.Fact is { } fact && fact.Text == facts.Long && facts.Long != facts.Short;
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(facts);
+        ArgumentNullException.ThrowIfNull(m);
+        var said = plan.Rung == 0 && facts.Brief > 0;
         IReadOnlyList<FactRow> rows = said ? [.. facts.Rows.Skip(facts.Said)] : facts.Rows;
         var fit = Fit(rows.Count, width, height);
         if (fit <= 0)

@@ -43,7 +43,12 @@
     "toggles.block.notOnWindows",
     "toggles.block.notNow",
     "toggles.block.notSupported",
-    "toggles.block.turnedOff"
+    "toggles.block.turnedOff",
+    "toggles.fact.noDevice",
+    "toggles.fact.noNetwork",
+    "toggles.block.noHardware.short",
+    "toggles.block.notOnWindows.short",
+    "toggles.block.notSupported.short"
   ],
   "toggles.category": "Quick settings",
   "toggles.wifi.name": "Wi-Fi",
@@ -84,6 +89,8 @@
   "toggles.fact.refused": "Not switched",
   "toggles.fact.connected": "Connected",
   "toggles.fact.notConnected": "Not connected",
+  "toggles.fact.noDevice": "No device",
+  "toggles.fact.noNetwork": "No network",
   "toggles.fact.connectedAt": "Connected, {speed}",
   "toggles.fact.devices": {
     "one": "{count} connected",
@@ -111,9 +118,12 @@
   "toggles.fact.filters": "Screen colors are changed",
   "toggles.fact.game": "Games come first",
   "toggles.block.noHardware": "Not on this PC",
+  "toggles.block.noHardware.short": "Not built in",
   "toggles.block.noDevice": "No device",
   "toggles.block.notOnWindows": "Not in this Windows",
+  "toggles.block.notOnWindows.short": "Not available",
   "toggles.block.notNow": "Docked",
   "toggles.block.notSupported": "Not supported",
+  "toggles.block.notSupported.short": "No support",
   "toggles.block.turnedOff": "Turned off"
 }

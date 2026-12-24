@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Cards;
@@ -71,6 +72,11 @@ public static class QuickToggleFacts
     /// <summary>[S-21045] Under this charge a connected device's bar is in the caution role.</summary>
     private const int LowBattery = 20;
 
+    /// <summary>[S-21056] What the live figures are held at: a link of the most digits, as many devices as two digits count, an output's name of usual length.</summary>
+    private const long WidestLink = 888_800_000;
+    private const int WidestCount = 88;
+    private const string HeldDevice = "Speakers (USB)";
+
     /// <summary>[S-21044] The host's feed a toggle's facts need while it shows <paramref name="look"/>; none: its own source has them, or they follow from the state.</summary>
     public static ToggleFeed Feed(QuickToggle toggle, ToggleLook look) => (toggle, look) switch
     {
@@ -98,7 +104,7 @@ public static class QuickToggleFacts
 
     /// <summary>[S-21051] The toggle's card: its names and what it says now.</summary>
     public static PressCard Card(Locale locale, QuickToggle toggle, ToggleReading reading, ToggleLook look, bool refused, ToggleFeeds feeds, DateTimeOffset now)
-        => new(new PressNames(QuickToggleRules.Name(locale, toggle), Small: ShortName(locale, toggle)), Of(locale, toggle, reading, look, refused, feeds, now), Disc: true);
+        => new(new PressNames(QuickToggleRules.Name(locale, toggle), ShortName(locale, toggle)), Of(locale, toggle, reading, look, refused, feeds, now), Disc: true);
 
     /// <summary>
     /// What the card says: why it cannot be switched or that it is not read yet or was refused, before anything else; else the
@@ -110,17 +116,17 @@ public static class QuickToggleFacts
         string S(Str id) => Strings.Get(locale, id);
         if (look == ToggleLook.Unavailable)
         {
-            return CardFacts.Of(Blocked(locale, reading.Block), QuickToggleRules.Reason(locale, reading.Block) ?? string.Empty);
+            return CardFacts.Of(QuickToggleRules.Reason(locale, reading.Block) ?? Blocked(locale, reading.Block), Blocked(locale, reading.Block), BlockedShort(locale, reading.Block));
         }
 
         if (look == ToggleLook.Unknown)
         {
-            return CardFacts.Of(S(Str.Toggles_Fact_Checking), S(Str.Toggles_Fact_CheckingLong));
+            return CardFacts.Of(S(Str.Toggles_Fact_CheckingLong), S(Str.Toggles_Fact_Checking));
         }
 
         if (refused)
         {
-            return CardFacts.Of(S(Str.Toggles_Fact_Refused), S(Str.Toggles_Reason_Refused));
+            return CardFacts.Of(S(Str.Toggles_Reason_Refused), S(Str.Toggles_Fact_Refused));
         }
 
         var on = look == ToggleLook.On;
@@ -129,23 +135,21 @@ public static class QuickToggleFacts
         {
             (QuickToggle.Wifi, true) => Wifi(locale, feeds.Network),
             (QuickToggle.Bluetooth, true) => Bluetooth(locale, feeds.Bluetooth),
-            (QuickToggle.AirplaneMode, true) => CardFacts.Of(S(Str.Toggles_Fact_NoWireless), S(Str.Toggles_Fact_NoRadio)),
+            (QuickToggle.AirplaneMode, true) => CardFacts.Of(S(Str.Toggles_Fact_NoRadio), S(Str.Toggles_Fact_NoWireless)),
             (QuickToggle.EnergySaver, _) => Saver(locale, on && detail is { HighSavings: true }, feeds.Battery),
             (QuickToggle.NightLight, true) => Night(locale, detail?.Since, now),
             (QuickToggle.RotationLock, true) => CardFacts.Only(S(Str.Toggles_Fact_Rotation)),
             (QuickToggle.DoNotDisturb, true) => detail?.Quiet switch
             {
-                QuietKind.Priority => CardFacts.Of(S(Str.Toggles_Fact_Priority), S(Str.Toggles_Fact_PriorityLong)),
-                QuietKind.Alarms => CardFacts.Of(S(Str.Toggles_Fact_Alarms)),
+                QuietKind.Priority => CardFacts.Of(S(Str.Toggles_Fact_PriorityLong), S(Str.Toggles_Fact_Priority)),
+                QuietKind.Alarms => CardFacts.Of(S(Str.Toggles_Fact_Alarms), S(Str.Toggles_Fact_Alarms)),
                 _ => CardFacts.None,
             },
             (QuickToggle.Sound, true) => Level(locale, detail),
-            (QuickToggle.Sound, false) => CardFacts.Of(S(Str.Toggles_Fact_Muted), detail?.Device is { Length: > 0 } device
-                ? Strings.Format(locale, Str.Toggles_Fact_DeviceMuted, ("device", device))
-                : S(Str.Toggles_Fact_Muted)),
+            (QuickToggle.Sound, false) => Sound(locale, detail?.Device, S(Str.Toggles_Fact_Muted), name => Strings.Format(locale, Str.Toggles_Fact_DeviceMuted, ("device", name))),
             (QuickToggle.Microphone, true) => CardFacts.Only(S(Str.Toggles_Fact_Heard)),
-            (QuickToggle.Microphone, false) => CardFacts.Of(S(Str.Toggles_Fact_NotHeard), S(Str.Toggles_Fact_NotHeardLong)),
-            (QuickToggle.SpatialSound, true) => detail?.Format is { Length: > 0 } format ? CardFacts.Of(format) : CardFacts.None,
+            (QuickToggle.Microphone, false) => CardFacts.Of(S(Str.Toggles_Fact_NotHeardLong), S(Str.Toggles_Fact_NotHeard)),
+            (QuickToggle.SpatialSound, true) => detail?.Format is { Length: > 0 } format ? CardFacts.Of(format, format, Maker(format)) : CardFacts.None,
             (QuickToggle.MonoAudio, true) => CardFacts.Only(S(Str.Toggles_Fact_Mono)),
             (QuickToggle.ColorFilters, true) => CardFacts.Only(S(Str.Toggles_Fact_Filters)),
             (QuickToggle.GameMode, true) => CardFacts.Only(S(Str.Toggles_Fact_Game)),
@@ -165,6 +169,15 @@ public static class QuickToggleFacts
         _ => string.Empty,
     };
 
+    /// <summary>[S-21046] <see cref="Blocked"/> in the fewest words; null where the language has none, or it is that short already.</summary>
+    private static string? BlockedShort(Locale locale, ToggleBlock block) => block switch
+    {
+        ToggleBlock.NoHardware => StringCatalog.Raw(locale, Str.Toggles_Block_NoHardware_Short),
+        ToggleBlock.NotOnWindows => StringCatalog.Raw(locale, Str.Toggles_Block_NotOnWindows_Short),
+        ToggleBlock.NoSwitch or ToggleBlock.NotSupported => StringCatalog.Raw(locale, Str.Toggles_Block_NotSupported_Short),
+        _ => null,
+    };
+
     /// <summary>
     /// [S-21044] The Wi-Fi adapter's own link and traffic, never the PC's sum: the wireless adapter that is up, the one that moved
     /// the most since Themia started where there are several (Wi-Fi Direct's idle one beside the real one).
@@ -179,24 +192,25 @@ public static class QuickToggleFacts
         var wireless = network.Interfaces.Where(i => i.Medium == AdapterMedium.Wireless).OrderByDescending(i => i.SessionDown + i.SessionUp).ToList();
         if (wireless.Count == 0)
         {
-            return CardFacts.Of(Strings.Get(locale, Str.Toggles_Fact_NotConnected));
+            return Unconnected(locale, Str.Toggles_Fact_NoNetwork);
         }
 
         var wifi = wireless[0];
-        var connected = Strings.Get(locale, Str.Toggles_Fact_Connected);
+        var connected = Links(locale, Str.Toggles_Fact_Connected, Str.Toggles_Fact_NoNetwork);
         var rows = new List<FactRow>(3);
-        var (said, first) = (connected, 0);
+        FactWording? said = null;
         if (wifi.LinkBitsPerSecond > 0)
         {
             var link = NetworkDetailRules.LinkSpeed(locale, wifi.LinkBitsPerSecond);
-            said = Strings.Format(locale, Str.Toggles_Fact_ConnectedAt, ("speed", link));
+            said = new(
+                Strings.Format(locale, Str.Toggles_Fact_ConnectedAt, ("speed", link)),
+                Strings.Format(locale, Str.Toggles_Fact_ConnectedAt, ("speed", NetworkDetailRules.LinkSpeed(locale, WidestLink))));
             rows.Add(new FactRow(Strings.Get(locale, Str.Details_Network_LinkSpeed), FactValue.Figure(link)));
-            first = 1;
         }
 
         rows.Add(new FactRow(Strings.Get(locale, Str.Details_Network_Download), FactValue.Figure(Formatting.Rate(locale, wifi.Down))));
         rows.Add(new FactRow(Strings.Get(locale, Str.Details_Network_Upload), FactValue.Figure(Formatting.Rate(locale, wifi.Up))));
-        return new CardFacts(connected, said, rows, first);
+        return said is null ? new CardFacts(connected, 0, rows) : new CardFacts([said, .. connected], 1, rows, Said: 1);
     }
 
     /// <summary>[S-21045] How many devices are connected and the lowest battery among them; each one that reports a battery a row, the lowest first.</summary>
@@ -210,20 +224,20 @@ public static class QuickToggleFacts
         var devices = BluetoothReadings.Connected(all);
         if (devices.Count == 0)
         {
-            return CardFacts.Of(Strings.Get(locale, Str.Toggles_Fact_NotConnected));
+            return Unconnected(locale, Str.Toggles_Fact_NoDevice);
         }
 
-        var count = Strings.Plural(locale, Str.Toggles_Fact_Devices, devices.Count);
+        var count = new FactWording(Strings.Plural(locale, Str.Toggles_Fact_Devices, devices.Count), Strings.Plural(locale, Str.Toggles_Fact_Devices, WidestCount));
         var batteries = devices.Where(d => d is { BatteryPercent: >= 0 and <= 100, Name.Length: > 0 }).OrderBy(d => d.BatteryPercent).ThenBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ToList();
         if (batteries.Count == 0)
         {
-            return CardFacts.Of(count);
+            return CardFacts.Of(count, count);
         }
 
-        var lowest = LocaleFormat.Percent(locale, batteries[0].BatteryPercent!.Value);
+        string Lowest(string devices, int percent) => Strings.Format(locale, Str.Toggles_Fact_DevicesLowest, ("devices", devices), ("percent", LocaleFormat.Percent(locale, percent)));
         return new CardFacts(
-            count,
-            Strings.Format(locale, Str.Toggles_Fact_DevicesLowest, ("devices", count), ("percent", lowest)),
+            [new(Lowest(count.Text, batteries[0].BatteryPercent!.Value), Lowest(count.Held, 100)), count],
+            1,
             [.. batteries.Select(d => new FactRow(d.Name, FactValue.Figure(LocaleFormat.Percent(locale, d.BatteryPercent!.Value)))
             {
                 Share = d.BatteryPercent.Value / 100.0,
@@ -240,11 +254,11 @@ public static class QuickToggleFacts
             return CardFacts.None;
         }
 
-        var share = LocaleFormat.Percent(locale, percent);
-        var left = Strings.Format(locale, Str.Toggles_Fact_Left, ("percent", share));
+        FactWording Left(Str words) => new(Strings.Format(locale, words, ("percent", LocaleFormat.Percent(locale, percent))), Strings.Format(locale, words, ("percent", LocaleFormat.Percent(locale, 100))));
+        var left = Left(Str.Toggles_Fact_Left);
         return new CardFacts(
-            left,
-            high ? Strings.Format(locale, Str.Toggles_Fact_HighLeft, ("percent", share)) : left,
+            high ? [Left(Str.Toggles_Fact_HighLeft), left] : [left],
+            high ? 1 : 0,
             power.Remaining is { } remaining ? [new FactRow(Strings.Get(locale, Str.Details_Battery_TimeLeft), FactValue.Plain(Formatting.Duration(locale, remaining)))] : []);
     }
 
@@ -258,7 +272,11 @@ public static class QuickToggleFacts
 
         var local = at.ToOffset(now.Offset).DateTime;
         var when = now - at < TimeSpan.FromHours(24) ? LocaleFormat.Time(locale, local) : LocaleFormat.Date(locale, local, DateStyle.MonthDayShort);
-        return CardFacts.Of(Strings.Format(locale, Str.Toggles_Fact_Since, ("time", when)), Strings.Format(locale, Str.Toggles_Fact_WarmSince, ("time", when)));
+
+        // Held by the widest time and the widest date, so neither the minute nor the day after changes the card.
+        var widest = HeldTime.Widest([HeldTime.Clock(locale), HeldTime.Date(locale, DateStyle.MonthDayShort)]);
+        FactWording Since(Str words) => new(Strings.Format(locale, words, ("time", when)), Strings.Format(locale, words, ("time", widest)));
+        return CardFacts.Of(Since(Str.Toggles_Fact_WarmSince), Since(Str.Toggles_Fact_Since));
     }
 
     private static CardFacts Level(Locale locale, ToggleDetail? detail)
@@ -268,8 +286,28 @@ public static class QuickToggleFacts
             return CardFacts.None;
         }
 
-        var percent = Formatting.Percent(locale, level);
-        var at = Strings.Format(locale, Str.Toggles_Fact_At, ("percent", percent));
-        return CardFacts.Of(at, detail.Device is { Length: > 0 } device ? Strings.Format(locale, Str.Toggles_Fact_DeviceAt, ("device", device), ("percent", percent)) : at);
+        var (percent, full) = (Formatting.Percent(locale, level), Formatting.Percent(locale, 1));
+        string At(string share) => Strings.Format(locale, Str.Toggles_Fact_At, ("percent", share));
+        string With(string name, string share) => Strings.Format(locale, Str.Toggles_Fact_DeviceAt, ("device", name), ("percent", share));
+        var at = new FactWording(At(percent), At(full));
+        return detail.Device is { Length: > 0 } device ? CardFacts.Of(new FactWording(With(device, percent), With(HeldDevice, full)) { Given = device }, at) : CardFacts.Of(at, at);
     }
+
+    /// <summary>Muted, with the output's name where the card has the room its name is held at.</summary>
+    private static CardFacts Sound(Locale locale, string? device, string muted, Func<string, string> named)
+        => device is { Length: > 0 } ? CardFacts.Of(new FactWording(named(device), named(HeldDevice)) { Given = device }, new FactWording(muted)) : CardFacts.Of(muted, muted);
+
+    /// <summary>[S-21056] Connected or not, each wording held by the wider of the two: a connection that goes changes the words and no form.</summary>
+    private static IReadOnlyList<FactWording> Links(Locale locale, Str state, Str least)
+    {
+        var (on, off) = (Strings.Get(locale, Str.Toggles_Fact_Connected), Strings.Get(locale, Str.Toggles_Fact_NotConnected));
+        var connected = state == Str.Toggles_Fact_Connected;
+        var words = new FactWording(connected ? on : off, HeldTime.Widest([on, off]));
+        return StringCatalog.Raw(locale, least) is { } none ? [words, new(connected ? on : none, HeldTime.Widest([on, none]))] : [words];
+    }
+
+    private static CardFacts Unconnected(Locale locale, Str least) => new(Links(locale, Str.Toggles_Fact_NotConnected, least), 0, []);
+
+    /// <summary>A spatial format without its maker: "Sonic", "Atmos"; null where the name is one word.</summary>
+    private static string? Maker(string format) => format.IndexOf(' ', StringComparison.Ordinal) is > 0 and var at ? format[(at + 1)..] : null;
 }

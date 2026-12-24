@@ -45,21 +45,22 @@ public sealed class PressLayoutTests
 
         foreach (var action in PowerActionRules.All)
         {
-            foreach (var look in Enum.GetValues<PowerLook>())
+            // The states the action has: display off never arms, and only hibernate can be missing.
+            foreach (var look in Enum.GetValues<PowerLook>().Where(l => (l != PowerLook.Armed || PowerActionRules.NeedsArming(action)) && (l != PowerLook.Unavailable || !PowerActionRules.Available(action, canHibernate: false))))
             {
                 yield return ($"{action} {look}", PowerButtonFacts.Card(Locale.En, action, look, PowerOutcome.Error(5), Power));
             }
         }
     }
 
-    private static IEnumerable<(string Name, Func<double, double, PressPlan> Plan)> Plans()
+    private static IEnumerable<(string Name, PressCard Card, Func<double, double, PressPlan> Plan)> Plans()
     {
         foreach (var (name, card, m) in Cards().SelectMany(c => new[] { (c.Name, c.Card, Ruler), ("transparent " + c.Name, c.Card, Ruler with { Bare = true }) }))
         {
-            yield return (name, (w, h) => PressLayout.Of(card, w, h, m));
+            yield return (name, card, (w, h) => PressLayout.Of(card, w, h, m));
             if (card.Disc)
             {
-                yield return ($"switch {name}", (w, h) => SwitchLayout.Of(card, able: !name.Contains("Unavailable", StringComparison.Ordinal), refused: name.EndsWith("True", StringComparison.Ordinal), w, h, m));
+                yield return ($"switch {name}", card, (w, h) => SwitchLayout.Of(card, able: !name.Contains("Unavailable", StringComparison.Ordinal), refused: name.EndsWith("True", StringComparison.Ordinal), w, h, m));
             }
         }
     }
@@ -101,7 +102,7 @@ public sealed class PressLayoutTests
     public void S21050_everything_stands_on_a_whole_dip_inside_the_card_and_off_each_other()
     {
         var wrong = new List<string>();
-        foreach (var (name, of) in Plans())
+        foreach (var (name, _, of) in Plans())
         {
             foreach (var w in Sides)
             {
@@ -134,34 +135,115 @@ public sealed class PressLayoutTests
         Assert.True(wrong.Count == 0, $"{wrong.Count}\n" + string.Join('\n', wrong.Take(25)));
     }
 
+    /// <summary>What a plan's drawn words say of its card: a name or a wording says all the shorter ones do, a row the line says already counts.</summary>
+    private static IEnumerable<string> Drawn(PressCard card, PressPlan plan)
+    {
+        var fact = plan.Fact?.Text.Replace('\n', ' ');
+        if (plan.Name?.Text.Replace('\n', ' ') is { } name)
+        {
+            for (var rank = card.Names.Ways.Where(w => w.Text == name && (w.Tail is null || w.Tail == fact)).Min(w => w.Rank); rank <= 5; rank++)
+            {
+                yield return $"the name ({rank})";
+            }
+        }
+
+        if (fact is not null && card.Names.Ways.All(w => w.Tail != fact))
+        {
+            var wording = card.Facts.Words.TakeWhile(w => w.Text != fact).Count();
+            Assert.True(wording < card.Facts.Words.Count, $"\"{fact}\" is no wording of the card's");
+            yield return "a fact";
+            for (var i = card.Facts.RowsSay && plan.RowsShown.Count > 0 ? 0 : wording; i < card.Facts.Words.Count; i++)
+            {
+                yield return $"wording {i}";
+            }
+
+            foreach (var row in wording == 0 && card.Facts.Brief > 0 ? card.Facts.Rows.Take(card.Facts.Said) : [])
+            {
+                yield return row.Name;
+            }
+        }
+
+        foreach (var row in plan.RowsShown)
+        {
+            yield return row.Name;
+        }
+
+        if (plan.Switch is not null)
+        {
+            yield return "the switch";
+        }
+    }
+
     [Fact]
     public void S21051_a_larger_card_never_says_less()
     {
-        // The name whole, a fact, how many rows: none of them goes as a card grows on either axis.
-        // A row the long fact says already counts where that one stands.
-        static (int Name, int Fact, int Rows) Says(PressPlan p) => (p.Name is { Whole: true } ? 1 : 0, p.Fact is null ? 0 : 1, p.RowsShown.Count + (p.Fact is { } f && f.Text.StartsWith("Connected, ", StringComparison.Ordinal) ? 1 : 0));
+        foreach (var (name, card, of) in Plans())
+        {
+            BoxWalk.Contain(name, (w, h) => Drawn(card, of(w, h)));
+        }
+    }
 
-        var wrong = new List<string>();
-        foreach (var (name, of) in Plans())
+    [Fact]
+    public void S21056_every_word_drawn_has_its_room()
+    {
+        foreach (var (name, card, of) in Plans())
         {
             foreach (var w in Sides)
             {
                 foreach (var h in Sides)
                 {
-                    var here = Says(of(w, h));
-                    foreach (var (w2, h2) in new[] { (w + 10, h), (w, h + 10) })
+                    var plan = of(w, h);
+                    foreach (var text in new[] { plan.Name, plan.Fact }.OfType<PressText>())
                     {
-                        var there = Says(of(w2, h2));
-                        if (there.Name < here.Name || there.Fact < here.Fact || there.Rows < here.Rows)
-                        {
-                            wrong.Add($"{name} {w}x{h} {here} -> {w2}x{h2} {there}");
-                        }
+                        var lines = text.Text.Split('\n');
+                        Assert.Equal(text.Lines, lines.Length);
+                        Assert.All(lines, l => Assert.True(Ruler.Width(l, text.Step) <= text.Box.Width, $"{name} {w}x{h}: {l}"));
                     }
                 }
             }
         }
+    }
 
-        Assert.True(wrong.Count == 0, $"{wrong.Count}\n" + string.Join('\n', wrong.Where((_, i) => i % Math.Max(1, wrong.Count / 60) == 0)));
+    /// <summary>[S-21056] The same card as its live values run: from the shortest to the widest, every box keeps its parts.</summary>
+    [Fact]
+    public void S21056_no_live_value_changes_a_cards_form()
+    {
+        static ToggleFeeds Link(long bits) => new(new ThroughputSample(1, 1, [new InterfaceRate("w", "Wi-Fi", 1, 1, 1, 1, AdapterMedium.Wireless, LinkBitsPerSecond: bits)], 1, 1));
+        static ToggleFeeds Charge(int percent) => new(Battery: new BatteryPower(true, percent, false, false, TimeSpan.FromMinutes(221)));
+        static PressCard On(QuickToggle toggle, ToggleDetail? detail = null, ToggleFeeds? feeds = null)
+            => QuickToggleFacts.Card(Locale.En, toggle, ToggleReading.Of(true, detail), ToggleLook.On, false, feeds ?? ToggleFeeds.None, Now);
+
+        foreach (var (a, b) in new[]
+        {
+            (On(QuickToggle.Wifi, feeds: Link(1_000_000_000)), On(QuickToggle.Wifi, feeds: Link(866_700_000))),
+            (On(QuickToggle.EnergySaver, new() { HighSavings = true }, Charge(7)), On(QuickToggle.EnergySaver, new() { HighSavings = true }, Charge(100))),
+            (On(QuickToggle.NightLight, new() { Since = Now.AddHours(-1) }), On(QuickToggle.NightLight, new() { Since = Now.AddHours(-10) })),
+            (On(QuickToggle.NightLight, new() { Since = Now.AddHours(-1) }), On(QuickToggle.NightLight, new() { Since = Now.AddDays(-9) })),
+            (On(QuickToggle.Sound, new() { Level = 0.05, Device = "TV" }), On(QuickToggle.Sound, new() { Level = 1, Device = "Headphones of a very long name" })),
+        })
+        {
+            foreach (var layout in new Func<PressCard, double, double, PressPlan>[] { (c, w, h) => PressLayout.Of(c, w, h, Ruler), (c, w, h) => SwitchLayout.Of(c, true, false, w, h, Ruler) })
+            {
+                foreach (var w in Sides)
+                {
+                    foreach (var h in Sides)
+                    {
+                        var (one, other) = (layout(a, w, h), layout(b, w, h));
+                        Assert.Equal((a.Names.Ways[0].Text, w, h, one.Name?.Text, one.Rung, one.RowsShown.Count, one.Switch), (b.Names.Ways[0].Text, w, h, other.Name?.Text, other.Rung, other.RowsShown.Count, other.Switch));
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21056_only_the_name_the_pc_gave_is_cut_and_the_rest_of_the_sentence_stands()
+    {
+        var card = QuickToggleFacts.Card(Locale.En, QuickToggle.Sound, ToggleReading.Of(true, new() { Level = 0.62, Device = "Realtek High Definition Audio" }), ToggleLook.On, false, ToggleFeeds.None, Now);
+        var fact = PressLayout.Of(card, 230, 60, Ruler).Fact!.Text;
+        Assert.StartsWith("Realtek", fact, StringComparison.Ordinal);
+        Assert.EndsWith("\u2026 at 62%", fact, StringComparison.Ordinal);
+        Assert.Equal("At 62%", PressLayout.Of(card, 160, 60, Ruler).Fact!.Text);
     }
 
     [Fact]
@@ -269,7 +351,8 @@ public sealed class PressLayoutTests
 
         Assert.Equal((new GraphBox(10, 9, 40, 20), new GraphBox(0, 35, 60, 16)), (Of(60, 60).Switch!.Value, Of(60, 60).Name!.Box));
         Assert.Equal((new GraphBox(248, 5, 40, 20), 12.0, 236.0), (Of(300, 30).Switch!.Value, Of(300, 30).Name!.Box.X, Of(300, 30).Fact!.Box.X + Of(300, 30).Fact!.Box.Width));
-        Assert.Equal((new GraphBox(12, 68, 40, 20), 12.0, 28.0), (Of(110, 100).Switch!.Value, Of(110, 100).Name!.Box.Y, Of(110, 100).Fact!.Box.Y));
+        // The tile: the switch follows its words at the gap, and the bare room is at the foot.
+        Assert.Equal((new GraphBox(12, 56, 40, 20), 12.0, 28.0), (Of(110, 100).Switch!.Value, Of(110, 100).Name!.Box.Y, Of(110, 100).Fact!.Box.Y));
         Assert.Equal(new GraphBox(248, 20, 40, 20), Of(300, 200).Switch!.Value);
 
         // Refused, the warning sign 12 before the switch; not available, no switch at all.
@@ -294,7 +377,8 @@ public sealed class PressLayoutTests
 
         // A name too long for a small card on two lines, or its short one.
         Assert.Equal(("Shut\ndown", 2), (Of(PowerAction.Shutdown, 50, 60).Name!.Text, Of(PowerAction.Shutdown, 50, 60).Name!.Lines));
-        Assert.Equal("Display", Of(PowerAction.ScreenOff, 60, 60).Name!.Text);
+        Assert.Equal("Turn off\ndisplay", Of(PowerAction.ScreenOff, 60, 60).Name!.Text);
+        Assert.Equal("Display", Of(PowerAction.ScreenOff, 50, 50).Name!.Text);
         Assert.Equal("Display off", Of(PowerAction.ScreenOff, 110, 100).Name!.Text);
     }
 
@@ -305,7 +389,7 @@ public sealed class PressLayoutTests
 
         Assert.Equal(("Click again to shut down", "Closes all apps"), (Of(300, 60).Name!.Text, Of(300, 60).Fact!.Text));
         Assert.Equal(("Click again", "to shut down"), (Of(110, 100).Name!.Text, Of(110, 100).Fact!.Text));
-        Assert.Equal("Click again", Of(160, 30).Name!.Text);
+        Assert.Equal(("Click again", "Click again to shut down"), (Of(130, 30).Name!.Text, Of(160, 30).Name!.Text));
         Assert.Equal("Again?", Of(60, 60).Name!.Text);
 
         Assert.Equal(new GraphBox(12, 52, 276, 2), Of(300, 60).Run!.Value);

@@ -11,18 +11,26 @@ public enum PressStep
     Body,
 }
 
-/// <summary>[S-21050] A text of a pressed card: its words, step and place. <paramref name="Lines"/> 2: broken between two words.</summary>
-/// <param name="Whole">Whether its words fit the box; else they end in an ellipsis.</param>
-public sealed record PressText(string Text, PressStep Step, GraphBox Box, bool Centred = false, bool Whole = true, int Lines = 1);
+/// <summary>[S-21050] A text of a pressed card: its words, step and place; always whole. <paramref name="Lines"/> 2: broken between two words.</summary>
+public sealed record PressText(string Text, PressStep Step, GraphBox Box, bool Centred = false, int Lines = 1);
 
-/// <summary>[S-21050] The names a pressed card has, longest first: which one is drawn is measured.</summary>
-/// <param name="Name">On a line.</param>
-/// <param name="Tile">In a tile, where it is another ("Display off"); null: <paramref name="Name"/>.</param>
-/// <param name="Small">Where neither fits ("Quiet"); null: none, the glyph then stands alone.</param>
-public sealed record PressNames(string Name, string? Tile = null, string? Small = null)
+/// <summary>[S-21057] One way to say what a pressed card is.</summary>
+/// <param name="Rank">How much it says: 0 all of it, more the less it does. A larger card never says one of a higher rank.</param>
+/// <param name="Tail">The rest of it on a line of its own under it (armed: "Click again", "to shut down"); such a way stands only with it.</param>
+/// <param name="Brief">The first of its rank where a tile or a low card says it ("Display off").</param>
+public sealed record PressName(string Text, int Rank = 0, string? Tail = null, bool Brief = false);
+
+/// <summary>[S-21057] The ways to say what a pressed card is, the one that says most first: which one is drawn is measured.</summary>
+public sealed record PressNames(IReadOnlyList<PressName> Ways)
 {
-    /// <summary>[S-21064] What a tile says under its name in place of the short fact (armed: "to shut down").</summary>
-    public string? TileFact { get; init; }
+    /// <summary>A name, and the shorter one a box takes that the whole one does not fit ("Quiet"); null: none.</summary>
+    public PressNames(string name, string? small = null)
+        : this(small is null ? [new PressName(name)] : [new PressName(name), new PressName(small, 1)])
+    {
+    }
+
+    /// <summary>The ways in the order a tile and a low card take them.</summary>
+    public IEnumerable<PressName> BriefFirst => Ways.OrderBy(w => w.Rank).ThenBy(w => w.Brief ? 0 : 1);
 }
 
 /// <summary>[S-21050] What a pressed card holds, for its layout.</summary>
@@ -43,19 +51,49 @@ public sealed record PressMeasures(Func<string, PressStep, double> Width, bool B
     /// <summary>The Body line's height at the user's text size.</summary>
     public static double Body => Math.Ceiling(FamilyType.Body.LineHeight);
 
-    /// <summary>The first of <paramref name="names"/> that fits <paramref name="room"/> whole on <paramref name="step"/>.</summary>
-    public string? First(PressStep step, double room, params ReadOnlySpan<string?> names)
+    /// <summary>
+    /// The first of <paramref name="facts"/>' wordings from <paramref name="from"/> on that has a place in <paramref name="room"/>, as it is
+    /// drawn, on up to <paramref name="lines"/> lines.
+    /// </summary>
+    public (string Text, int Lines, int Rung)? Say(CardFacts facts, int from, double room, int lines = 1)
     {
-        foreach (var name in names)
+        ArgumentNullException.ThrowIfNull(facts);
+        for (var i = from; i < facts.Words.Count; i++)
         {
-            if (name is { Length: > 0 } && Width(name, step) <= room)
+            var words = facts.Words[i];
+            if (words.In(room, t => Width(t, PressStep.Caption)) is { } whole)
             {
-                return name;
+                return (whole, 1, i);
+            }
+
+            if (lines > 1 && Broken(words.Held, room) is not null && Broken(words.Text, room) is { } broken)
+            {
+                return (broken, 2, i);
             }
         }
 
         return null;
     }
+
+    /// <summary><paramref name="text"/> in Caption on two lines, broken at the space that leaves the wider one least; null where one of them is wider than the room.</summary>
+    public string? Broken(string text, double room)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        string? best = null;
+        var least = double.PositiveInfinity;
+        for (var at = text.IndexOf(' ', StringComparison.Ordinal); at > 0; at = text.IndexOf(' ', at + 1))
+        {
+            var wide = Math.Max(Width(text[..at], PressStep.Caption), Width(text[(at + 1)..], PressStep.Caption));
+            if (wide <= room && wide < least)
+            {
+                (best, least) = (text[..at] + "\n" + text[(at + 1)..], wide);
+            }
+        }
+
+        return best;
+    }
+
+    public bool Fits(string text, PressStep step, double room) => Width(text, step) <= room;
 }
 
 /// <summary>[S-21050] Where everything on a pressed card stands. A part that is null is not drawn.</summary>
@@ -81,4 +119,30 @@ public sealed record PressPlan
 
     /// <summary>[S-21065] The line that runs out.</summary>
     public GraphBox? Run { get; init; }
+
+    /// <summary>[S-21057] How much the name says (<see cref="PressName.Rank"/>).</summary>
+    public int Rank { get; init; } = int.MaxValue;
+
+    /// <summary>[S-21056] Which wording of the card's fact stands (<see cref="CardFacts.Words"/>); null: none, or a name's tail in its place.</summary>
+    public int? Rung { get; init; }
+
+    /// <summary>
+    /// [S-21051] The one of <paramref name="plans"/> that says the most, the first of equals: the name before all, then the switch, a fact, the
+    /// rows, the longer wording; a name's tail counts as a fact. Every form is asked in every box it can stand in, so a larger card is never the lesser one.
+    /// </summary>
+    internal static PressPlan? Most(IEnumerable<PressPlan?> plans)
+    {
+        PressPlan? best = null;
+        foreach (var plan in plans)
+        {
+            if (plan is not null && (best is null || plan.Says.CompareTo(best.Says) > 0))
+            {
+                best = plan;
+            }
+        }
+
+        return best;
+    }
+
+    private (int Name, bool Switch, bool Fact, int Rows, int Wording) Says => (-Rank, Switch is not null, Fact is not null, RowsShown.Count, -(Rung ?? 0));
 }
