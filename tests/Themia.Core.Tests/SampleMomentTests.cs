@@ -66,7 +66,7 @@ public sealed partial class SampleMomentTests
             .Where(files => files.Any(f => SystemReading().IsMatch(File.ReadAllText(f))))
             .ToList();
         Assert.True(modules.Count >= 12, "the meters and the system facts are not found any more");
-        Assert.Empty(modules.SelectMany(files => files).Where(f => Clock().IsMatch(File.ReadAllText(f))));
+        Assert.DoesNotContain(modules.SelectMany(files => files), f => Clock().IsMatch(File.ReadAllText(f)));
 
         // The meters' shared feed: the clock only where there is no hub yet.
         var feed = Code("MeterFeed.cs").Replace("_host.System?.Now ?? DateTimeOffset.Now", string.Empty, StringComparison.Ordinal);
