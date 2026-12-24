@@ -12,9 +12,6 @@ namespace Themia.Sdk.Facts;
 /// </summary>
 public static class SunCards
 {
-    /// <summary>From here on the hours to a moment tomorrow have no room in the least box, which then says the day.</summary>
-    private static readonly TimeSpan Long = TimeSpan.FromHours(10);
-
     /// <summary>
     /// The card of <paramref name="moment"/>: always the next one, so tomorrow's once today's is over. Where the sun does not do it, why.
     /// </summary>
@@ -36,9 +33,7 @@ public static class SunCards
         return new FactCard(FactClass.Moment, names, [FactHeld.Time(days.Clock(at))])
         {
             Tags = tags ?? names,
-            Dot = FactFigure.Of(tomorrow && until >= Long
-                ? Formatting.Duration(Strings.Current, TimeSpan.FromDays(1), 1)
-                : ShortSpan.One(Strings.Current, until)) with { Held = FactHeld.Short(until).Held },
+            Dot = FactHeld.Short(until),
             Note = reason,
             Context = means,
             Line = [.. when, reason],

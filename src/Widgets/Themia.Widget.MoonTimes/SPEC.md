@@ -16,7 +16,7 @@ Owning files: everything in this folder: `MoonKinds.cs`, `MoonMetric.cs` (module
   options: Appearance and the sky's shared Location ([S-3101]). With the reading (`moon`) its rise, set and next full moon
   make the ready-made group "Moon" ([S-11172]). A moon time opens
   nothing on a click and lights nothing under the pointer: the Moon widget opens nothing either ([S-14706]).
-- **[S-22450]** **Moonrise and moonset** (`MoonTimeRules`): the time, "in 4h 56m" (whole minutes, rounded down, the last one 1m), "tomorrow" or the
+- **[S-22450]** **Moonrise and moonset** (`MoonTimeRules`): the time, "in 4h 56m" (whole minutes, rounded down, the last one 1m; the least box its hours, cut), "tomorrow" or the
   weekday before it on the one line where it is not today; until when it is up, or since when, and the lit share (100% only on the day it is
   full). The picture is the next 24 hours, now at the left end: when it is up in the third text's grey, the own event's mark, Now, the
   other event and Midnight. The rows: how long it is up, then the next full and new moon, the sooner first, each led by its moon (mirrored

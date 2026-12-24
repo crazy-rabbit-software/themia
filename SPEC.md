@@ -12592,7 +12592,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-22441]** **What a card about a moment of the sun's day says** (`SunCards.Of` over `SunDays`, `Themia.Sdk/Facts/`): one pure rule for the
   sun times and the weather's sunrise and sunset; a family gives the kind's names, its clock's zone and its days (the sky's, or the service's
   own times). The figure is the next time it comes, tomorrow's once today's is over, "tomorrow" said before the time to go on the one line.
-  The reason is "in 5h 56m": whole minutes, rounded down, the last one 1m; the least box says "1d" for a tomorrow ten hours off or more. The
+  The reason is "in 5h 56m": whole minutes, rounded down, the last one 1m; the least box says its hours, cut ("21h"), never a day. The
   context is what it means: first or last light, how long that is from sunrise or sunset, how high the sun stands at noon. The rows are the
   day's other end, the daylight, then the same moment in two weeks and a month with what differs, in three and six months the time alone; no
   difference is said across a clock change. The picture is [S-22440]'s of the moment's own day. Where the sun does not do it the figure is
