@@ -6718,7 +6718,7 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   In a row of 60 Join stands beside the name and the facts have both lines under it. In a row of 40, and of 30 with it, it comes where the place and who
   stand whole beside it as well: a button never takes the room of a fact. **A wider or a higher row says all that a smaller one says.** Test `EventRowTests.S21872_a_wider_or_a_higher_row_never_says_less`.
   In a list's item, which has the insets itself, a row says what it says in the card (`Bare`). **A name is one line**, of a timed event and of an
-  entry of whole days alike, and the only text that may end in an ellipsis, never right after a space or a hyphen ("Budget…", not "Budget check-…"); a
+  entry of whole days alike, and the only text that may end in an ellipsis, never right after a space or a hyphen ("Budget check…", not "Budget check-…"); a
   line of facts leaves its last part out until the rest fits ("in 18m · Room 4.12"). Only the one event a card is about, or a narrow card's rows (`Folds`,
   never a list's), take a second line for the name in a row of 60, with Join from its arrival on, and under 260 with the time over the name; in a row of 30 they say how long until from 260; under 180 the time stands over the name: its range where it fits, else its start, never cut. An entry of whole days says "all day" in the time
   column or over its name; a trip's "until Sun" stands whole behind the name, on the second line or behind "all day", or goes.

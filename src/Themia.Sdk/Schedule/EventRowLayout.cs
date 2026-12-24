@@ -391,7 +391,7 @@ public static class EventRowLayout
 
     /// <summary>
     /// [S-21872] A name on one line of <paramref name="room"/>: whole, or as many of its letters as fit and an ellipsis; never cut right after a
-    /// space or a hyphen ("Budget check-…"): then before that word ("Budget…").
+    /// space or a hyphen, which goes then ("Budget check…", not "Budget check-…"), so more room never says less.
     /// </summary>
     public static string Cut(string name, TypeStep step, double room, Func<string, TypeStep, double> wide)
     {
@@ -412,8 +412,7 @@ public static class EventRowLayout
         var kept = name[..least];
         while (kept.Length > 0 && (char.IsWhiteSpace(kept[^1]) || char.IsHighSurrogate(kept[^1]) || Hyphens.Contains(kept[^1])))
         {
-            var word = Hyphens.Contains(kept[^1]) ? kept.LastIndexOf(' ') : -1;
-            kept = word > 0 ? kept[..word] : kept[..^1];
+            kept = kept[..^1];
         }
 
         return kept + Ellipsis;

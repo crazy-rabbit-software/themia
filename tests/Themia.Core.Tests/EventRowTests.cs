@@ -268,7 +268,8 @@ public sealed class EventRowTests
 
     [Theory]
     [InlineData("Budget check-in", 15, "Budget check-in")]
-    [InlineData("Budget check-in", 14, "Budget…")]
+    [InlineData("Budget check-in", 14, "Budget check…")]
+    [InlineData("Budget check-in", 13, "Budget check…")]
     [InlineData("Budget check-in", 12, "Budget chec…")]
     [InlineData("Budget check-in", 8, "Budget…")]
     [InlineData("Budget check-in", 7, "Budget…")]
@@ -277,6 +278,16 @@ public sealed class EventRowTests
     [InlineData("Party 🎉🎉", 8, "Party…")]
     public void S21872_a_name_is_never_cut_after_a_hyphen_or_a_space(string name, int letters, string said)
         => Assert.Equal(said, EventRowLayout.Cut(name, FamilyType.Body, (letters * 10) + 1, (text, _) => text.Length * 10));
+
+    [Theory]
+    [InlineData("Budget check-in with Northwind")]
+    [InlineData("A – B: follow-up, part 2")]
+    public void S21872_more_room_never_says_fewer_letters_of_a_name(string name)
+    {
+        var said = Enumerable.Range(2, name.Length).Select(letters => EventRowLayout.Cut(name, FamilyType.Body, (letters * 10) + 1, (text, _) => text.Length * 10).Length).ToList();
+
+        Assert.Equal(said.Order(), said);
+    }
 
     [Fact]
     public void S21872_a_line_of_facts_leaves_its_last_part_out_whole()
