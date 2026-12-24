@@ -41,7 +41,8 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-21290]** **One design** (`QuoteArrangement`; Plain and Large quotation marks are gone: a saved one naming either loads as this, one
   line in the log): the quote in its language's marks on the step its box holds, at most 40, down to 12, then who said it under it, quieter,
-  without a dash. The least boxes show the opening mark alone.
+  without a dash. The least boxes show the opening mark alone. With no quote at all the face is the message base's
+  "No quote" (`QuoteView.Bar`), never blank; on a desktop the card's own Set up stands in its place ([S-1862]).
 - **[S-21291]** **A quote steps down before it is cut**: it stands whole on the largest step that holds it and its author. Where 12 does
   not hold it, its opening words stand, as many whole lines as there is room for over the author, an ellipsis after the last word, never
   inside one; a larger box says more of it, and the tooltip all. The opening mark, with who said it, stands only where not one line

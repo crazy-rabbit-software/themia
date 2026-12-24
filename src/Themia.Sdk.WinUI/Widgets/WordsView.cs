@@ -59,7 +59,7 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
     /// <summary>[S-21281] Everything the widget says, for the tooltip of a box that leaves some of it out.</summary>
     protected abstract string Whole { get; }
 
-    /// <summary>[S-21300] The lists' title bar for a plan that is one (the header's); null: the plan's own parts are drawn.</summary>
+    /// <summary>[S-21300] What stands over the whole face in place of the plan's parts: the lists' title bar (the header's), a message (a quote's, with none to say); null: the parts are drawn.</summary>
     protected virtual FrameworkElement? Bar(WordPlan plan) => null;
 
     /// <summary>The kind's config, on every attach and change, and again in another language.</summary>
