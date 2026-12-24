@@ -291,7 +291,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     /// <summary>
     /// [S-22485] The phrase's figure where its first number alone is not the answer ("23h 8m" of "7 days, 23h 8m", "42.8 GB" of "42.8 GB free"):
-    /// what still stands in a narrow bar. Null: the first number.
+    /// what still stands in a narrow bar. Null: the first number. [S-22488] <see cref="HeadPhrase.NoFigure"/>: the phrase has none and leaves before the
+    /// title gives anything up.
     /// </summary>
     public ItemFact? PhraseFigure
     {

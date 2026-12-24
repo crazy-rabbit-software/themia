@@ -861,6 +861,42 @@ public sealed class ListItemTests
         Assert.All(Enumerable.Range(20, 400), room => Assert.Equal(-1, At(room).Phrase));
     }
 
+    [Theory]
+    [InlineData("December 2026", "Week 52")]
+    [InlineData("December 2026", "4 left · 2h 45m")]
+    [InlineData("Thursday, 24 December 2026", "Week 52 · 3 free")]
+    public void S22488_a_phrase_without_a_figure_leaves_before_a_date_gives_a_letter(string title, string phrase)
+    {
+        var (words, figured) = HeadPhrase.Wordings(ItemFact.Of(phrase), HeadPhrase.NoFigure);
+        Assert.False(figured);
+        Assert.Equal(phrase, words[0].Text);
+        Assert.All(words, w => Assert.StartsWith(w.Text, phrase, StringComparison.Ordinal));
+
+        // Unsaid, its first number is the figure.
+        Assert.True(HeadPhrase.Wordings(ItemFact.Of(phrase)).Figured);
+
+        double[] wide = [.. words.Select(w => Measure.Of(w, FamilyType.Caption))];
+        var name = Measure.Wide(title, FamilyType.BodyStrong);
+        foreach (var parts in new[] { 0.0, 56 })
+        {
+            var stood = -1;
+            for (var width = 110; width <= 700; width++)
+            {
+                var room = width - (2 * HeadLayout.Side);
+                var said = HeadForms.Say(room, name, 0, parts, 24, 24, wide, figured);
+                if (said.Phrase >= 0)
+                {
+                    Assert.True(said.Line.Type >= 14 && !said.Short && name + parts + HeadForms.PhraseGap + wide[said.Phrase] <= room, $"{width}: the title is cut beside \"{words[said.Phrase].Text}\"");
+                }
+
+                Assert.True(stood < 0 || (said.Phrase >= 0 && said.Phrase <= stood), $"{width} says less than {width - 1}");
+                stood = said.Phrase;
+            }
+
+            Assert.Equal(0, stood);
+        }
+    }
+
     [Fact]
     public void S22485_only_where_two_letters_of_the_title_do_not_fit_beside_it_the_figure_goes()
     {
