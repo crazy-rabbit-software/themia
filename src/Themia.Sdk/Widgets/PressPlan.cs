@@ -4,20 +4,14 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
-/// <summary>[S-21050] The two steps a pressed card writes in, and [S-21068] the sizes under them a name takes where no way to say it fits in Caption.</summary>
+/// <summary>[S-21050] The two steps a pressed card writes in, and [S-21068] the least form of the smaller one.</summary>
 public enum PressStep
 {
     Caption,
     Body,
 
-    /// <summary>11, on the Caption's line.</summary>
-    Eleven,
-
-    /// <summary>10, on the Caption's line.</summary>
-    Ten,
-
     /// <summary>9, the least a text is drawn (<see cref="ScaleFloor.Text"/>), on the Caption's line.</summary>
-    Nine,
+    Least,
 }
 
 /// <summary>[S-21050] A text of a pressed card: its words, step and place; always whole. <paramref name="Lines"/> 2: broken between two words.</summary>
@@ -46,7 +40,14 @@ public sealed record PressNames(IReadOnlyList<PressName> Ways)
 /// <param name="Disc">The glyph stands in a round button (a toggle), not bare (a power button).</param>
 /// <param name="WordFirst">[S-21061] A box too low for glyph and name says the name (a power button at rest) rather than the glyph.</param>
 /// <param name="Runs">[S-21065] A line runs out at its foot (an armed power button).</param>
-public sealed record PressCard(PressNames Names, CardFacts Facts, bool Disc, bool WordFirst = false, bool Runs = false);
+public sealed record PressCard(PressNames Names, CardFacts Facts, bool Disc, bool WordFirst = false, bool Runs = false)
+{
+    /// <summary>
+    /// [S-21068] The names every card of the kind can have in this language: the held sample that says whether a box has a label and in which size, so
+    /// cards of one size look alike. Its own alone where nothing says so.
+    /// </summary>
+    public IReadOnlyList<PressNames> Peers { get; init; } = [Names];
+}
 
 /// <summary>[S-21050] What a pressed card's layout asks of the text: how wide a text is on a step, and its line's height.</summary>
 /// <param name="Bare">The card is Transparent: nothing keeps an inset ([S-20055]).</param>
@@ -54,20 +55,14 @@ public sealed record PressMeasures(Func<string, PressStep, double> Width, bool B
 {
     public double Inset => CardForms.Side(Bare);
 
-    /// <summary>[S-21068] The sizes under Caption, the largest first.</summary>
-    public static IReadOnlyList<PressStep> Smaller { get; } = [PressStep.Eleven, PressStep.Ten, PressStep.Nine];
-
     /// <summary>The family's step a text is drawn in.</summary>
     public static TypeStep StepOf(PressStep step)
     {
         var caption = FamilyType.Caption;
-        TypeStep At(double size) => caption with { FontSize = caption.FontSize * size / FamilyType.CaptionSize };
         return step switch
         {
             PressStep.Body => FamilyType.Body,
-            PressStep.Eleven => At(11),
-            PressStep.Ten => At(10),
-            PressStep.Nine => At(ScaleFloor.Text),
+            PressStep.Least => caption with { FontSize = caption.FontSize * ScaleFloor.Text / FamilyType.CaptionSize },
             _ => caption,
         };
     }
@@ -121,7 +116,27 @@ public sealed record PressMeasures(Func<string, PressStep, double> Width, bool B
     }
 
     public bool Fits(string text, PressStep step, double room) => Width(text, step) <= room;
+
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<IReadOnlyList<PressNames>, HeldLabels> _held = new();
+
+    /// <summary>[S-21068] The room the labels of <paramref name="peers"/> need, measured once.</summary>
+    internal HeldLabels Held(IReadOnlyList<PressNames> peers) => _held.GetOrAdd(peers, all =>
+    {
+        double Line(PressName way) => way.Tail is null ? Width(way.Text, PressStep.Caption) : double.PositiveInfinity;
+        double Two(PressName way) => way.Tail is { } tail ? Math.Max(Width(way.Text, PressStep.Caption), Width(tail, PressStep.Caption))
+            : Broken(way.Text, double.PositiveInfinity) is { } broken ? broken.Split('\n').Max(l => Width(l, PressStep.Caption)) : double.PositiveInfinity;
+        double Most(Func<PressName, double> room) => all.Max(p => p.Ways.Min(room));
+        return new HeldLabels(
+            Most(Line),
+            Most(w => Math.Min(Line(w), Two(w))),
+            Most(w => w.Tail is null ? Width(w.Text, PressStep.Least) : double.PositiveInfinity),
+            all.Max(p => Width(p.Ways[0].Text, PressStep.Caption)),
+            all.Max(p => Width(p.Ways[0].Text, PressStep.Body)));
+    });
 }
+
+/// <summary>[S-21068] The least room in which every label of a kind stands: some way to say it on one line of Caption, or on up to two; on one of the least form; whole in Caption and in Body.</summary>
+internal readonly record struct HeldLabels(double Line, double TwoLines, double Least, double Whole, double Body);
 
 /// <summary>[S-21050] Where everything on a pressed card stands. A part that is null is not drawn.</summary>
 public sealed record PressPlan

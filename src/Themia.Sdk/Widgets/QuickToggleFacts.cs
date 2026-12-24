@@ -104,7 +104,12 @@ public static class QuickToggleFacts
 
     /// <summary>[S-21051] The toggle's card: its names and what it says now.</summary>
     public static PressCard Card(Locale locale, QuickToggle toggle, ToggleReading reading, ToggleLook look, bool refused, ToggleFeeds feeds, DateTimeOffset now)
-        => new(new PressNames(QuickToggleRules.Name(locale, toggle), ShortName(locale, toggle)), Of(locale, toggle, reading, look, refused, feeds, now), Disc: true);
+        => new(Names(locale, toggle), Of(locale, toggle, reading, look, refused, feeds, now), Disc: true) { Peers = AllNames.GetOrAdd(locale, l => [.. QuickToggleRules.All.Select(t => Names(l, t))]) };
+
+    /// <summary>[S-21068] Every toggle's names by language.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<Locale, IReadOnlyList<PressNames>> AllNames = new();
+
+    private static PressNames Names(Locale locale, QuickToggle toggle) => new(QuickToggleRules.Name(locale, toggle), ShortName(locale, toggle));
 
     /// <summary>
     /// What the card says: why it cannot be switched or that it is not read yet or was refused, before anything else; else the

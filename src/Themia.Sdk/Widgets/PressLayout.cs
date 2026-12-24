@@ -53,11 +53,11 @@ public static class PressLayout
 
     /// <summary>[S-21052] Whether a card this large has room for a row: what a row says is read only then.</summary>
     public static bool HasRows(double width, double height)
-        => CardForms.For(width, height, BlockReach.Tile) is CardForm.Head or CardForm.Halves && Fit(1, width, height) > 0;
+        => CardForms.For(width, height, BlockReach.Tile) is CardForm.Head or CardForm.Halves && Fit(1, width >= CardForms.Wide, height) > 0;
 
     /// <summary>
-    /// [S-21067] A mark and the name on one line: a card too low to have them one over the other, from a tile's width on under 60. From 100 wide at the left inset; under it a round button stands at the
-    /// left edge from 60 on and alone in the middle below that, whatever the name, and a bare glyph with its name is one object in the middle.
+    /// [S-21067] A mark and the name on one line: a card too low to have them one over the other, from a tile's width on under 60. From 100 wide at the left inset, under it one object in the middle
+    /// (a round button's as wide as the longest toggle's label makes it), and a button that no size of label fits beside alone in the middle.
     /// </summary>
     private static PressPlan Low(PressCard card, double width, double height, PressMeasures m)
     {
@@ -66,6 +66,11 @@ public static class PressLayout
         var y = Math.Floor((height - PressMeasures.Caption) / 2);
         var end = line ? m.Inset : Edge;
         GraphBox Mark(double x) => new(x, Math.Floor((height - mark) / 2), mark, mark);
+
+        if (card.Disc)
+        {
+            return Button();
+        }
 
         PressPlan? Beside(PressName way, double gap, PressStep step)
         {
@@ -77,12 +82,39 @@ public static class PressLayout
                 return null;
             }
 
-            var move = left || card.Disc ? 0 : Math.Floor((room - said) / 2);
+            var move = left ? 0 : Math.Floor((room - said) / 2);
             return new PressPlan
             {
                 Rank = way.Rank,
                 Mark = Mark(from + move),
                 Name = new PressText(way.Text, step, new GraphBox(x + move, y, move > 0 ? Math.Ceiling(said) : room, PressMeasures.Caption)),
+            };
+        }
+
+        // [S-21068] A round button: the box and every toggle's label say whether there is one, how large, and where the two stand.
+        PressPlan Button()
+        {
+            var gap = line ? FamilySpace.S2 : left ? LowGap : FamilySpace.S1;
+            var room = width - (left ? m.Inset : Edge) - mark - gap - end;
+            if (StepIn(card, room, 1, m) is not { } step)
+            {
+                return new PressPlan { Mark = Mark(Math.Floor((width - mark) / 2)) };
+            }
+
+            if (line && height >= CardForms.Row && WholeIn(card, PressStep.Body, room, m)
+                && PressPlan.Most(card.Names.Ways.Select(w => InLine(w, card.Facts, m.Inset + mark + gap, room, FamilySpace.S4, height, m))) is { } body)
+            {
+                return body with { Mark = Mark(m.Inset) };
+            }
+
+            var way = Label(card.Names, room, step, m);
+            var held = Math.Ceiling(card.Peers.Max(p => m.Width(Label(p, room, step, m).Text, step)));
+            var from = left ? m.Inset : Math.Floor((width - mark - gap - held) / 2);
+            return new PressPlan
+            {
+                Rank = way.Rank,
+                Mark = Mark(from),
+                Name = new PressText(way.Text, step, new GraphBox(from + mark + gap, y, left ? room : held, PressMeasures.Caption)),
             };
         }
 
@@ -94,24 +126,18 @@ public static class PressLayout
         }
 
         var ways = card.Names.BriefFirst.ToList();
-        if (card.Disc && width < CardForms.Head)
-        {
-            return new PressPlan { Mark = Mark(Math.Floor((width - mark) / 2)) };
-        }
-
-        var gaps = card.Disc ? [line ? FamilySpace.S2 : left ? LowGap : FamilySpace.S1] : new[] { line ? FamilySpace.S2 : LowGap, LeastGap };
+        double[] gaps = [line ? FamilySpace.S2 : LowGap, LeastGap];
         var beside = ways.SelectMany(w => gaps.Select(g => Beside(w, g, PressStep.Caption)));
         var words = ways.Select(Word);
         var body = line && height >= CardForms.Row
             ? card.Names.Ways.Select(w => InLine(w, card.Facts, m.Inset + mark + FamilySpace.S2, width - (2 * m.Inset) - mark - FamilySpace.S2, FamilySpace.S4, height, m) is { } said ? said with { Mark = Mark(m.Inset) } : null)
             : [];
         return PressPlan.Most([.. body, .. !left && height < CardForms.Row ? words.Concat(beside) : beside.Concat(words)])
-            ?? (width < CardForms.Head ? null : PressMeasures.Smaller.SelectMany(step => ways.Select(w => Beside(w, gaps[^1], step))).FirstOrDefault(p => p is not null))
+            ?? (width < CardForms.Head ? null : ways.Select(w => Beside(w, LeastGap, PressStep.Least)).FirstOrDefault(p => p is not null))
             ?? new PressPlan
             {
                 // [S-21065] Armed, a bare glyph leaves the running line under it free.
-                Mark = card.Disc ? Mark(left ? m.Inset : Edge)
-                    : left ? Mark(m.Inset)
+                Mark = left ? Mark(m.Inset)
                     : new GraphBox(0, 0, width, card.Runs && height < CardForms.Row ? height - 3 : height),
             };
     }
@@ -191,7 +217,7 @@ public static class PressLayout
             : (int)Math.Floor((height - Edge - stands - tall - gap) / PressMeasures.Caption);
         if (Said(card, room, most, 1, m) is not { } said)
         {
-            return (new PressPlan(), steady ? stands : none);
+            return (new PressPlan(), none);
         }
 
         var between = said.Name.Lines == 2 && !steady ? Math.Min(gap, LeastGap) : gap;
@@ -207,10 +233,15 @@ public static class PressLayout
 
     /// <summary>
     /// The words that say the most in <paramref name="room"/> on up to <paramref name="lines"/> lines, a fact on up to <paramref name="factLines"/> of them:
-    /// each way to say the name in Caption, whole or on two lines; where none fits, one line in the largest smaller size that does ([S-21068]). Null: no name fits.
+    /// each way to say the name in Caption, whole or on two lines; in a box where a label stands in the least form ([S-21068]) the same words in it, and what does not fit in Caption at all on one line. Null: a box without a label.
     /// </summary>
     private static PressWords? Said(PressCard card, double room, int lines, int factLines, PressMeasures m)
     {
+        if (StepIn(card, room, lines, m) is not { } step)
+        {
+            return null;
+        }
+
         IEnumerable<PressWords> All()
         {
             foreach (var way in card.Names.BriefFirst)
@@ -249,18 +280,46 @@ public static class PressLayout
             }
         }
 
-        if (best is null && lines > 0)
+        if (step == PressStep.Caption)
         {
-            foreach (var step in PressMeasures.Smaller)
-            {
-                if (card.Names.BriefFirst.FirstOrDefault(w => w.Tail is null && m.Fits(w.Text, step, room)) is { } way)
-                {
-                    return new PressWords(way, (way.Text, step, 1), null);
-                }
-            }
+            return best;
         }
 
-        return best;
+        if (best is { } whole)
+        {
+            return whole with { Name = whole.Name with { Step = step } };
+        }
+
+        var label = Label(card.Names, room, step, m);
+        return new PressWords(label, (label.Text, step, 1), null);
+    }
+
+    /// <summary>
+    /// [S-21068] The step a label is written in where it has <paramref name="room"/> and up to <paramref name="lines"/> lines: the held sample is every
+    /// label the kind can have (<see cref="PressCard.Peers"/>), so all of them are in Caption, or all in the least form, or there is none.
+    /// </summary>
+    internal static PressStep? StepIn(PressCard card, double room, int lines, PressMeasures m)
+    {
+        var held = m.Held(card.Peers);
+        return lines <= 0 ? null
+            : room >= (lines > 1 ? held.TwoLines : held.Line) ? PressStep.Caption
+            : room >= held.Least ? PressStep.Least
+            : null;
+    }
+
+    /// <summary>[S-21068] Whether every label the kind can have stands whole on one line of <paramref name="step"/> in <paramref name="room"/>.</summary>
+    internal static bool WholeIn(PressCard card, PressStep step, double room, PressMeasures m)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        ArgumentNullException.ThrowIfNull(m);
+        return room >= (step == PressStep.Body ? m.Held(card.Peers).Body : m.Held(card.Peers).Whole);
+    }
+
+    /// <summary>What a label says on one line: the first way that fits in Caption, in the least form too (so a larger box says no less), else the first that fits <paramref name="step"/>.</summary>
+    private static PressName Label(PressNames names, double room, PressStep step, PressMeasures m)
+    {
+        var ways = names.BriefFirst.Where(w => w.Tail is null).ToList();
+        return ways.FirstOrDefault(w => m.Fits(w.Text, PressStep.Caption, room)) ?? ways.First(w => m.Fits(w.Text, step, room));
     }
 
     private static (int Name, bool Fact, int Wording) Says(PressWords said) => (-said.Way.Rank, said.Under is not null, -(said.Under?.Rung ?? 0));
@@ -273,7 +332,7 @@ public static class PressLayout
             Rank = said.Way.Rank,
             Rung = said.Under?.Rung,
             Name = new PressText(said.Name.Text, said.Name.Step, name, centred, said.Name.Lines),
-            Fact = said.Under is { } under ? new PressText(under.Text, PressStep.Caption, new GraphBox(x, name.Y + name.Height, room, under.Lines * PressMeasures.Caption), centred, under.Lines) : null,
+            Fact = said.Under is { } under ? new PressText(under.Text, said.Name.Step, new GraphBox(x, name.Y + name.Height, room, under.Lines * PressMeasures.Caption), centred, under.Lines) : null,
         };
     }
 
@@ -285,14 +344,15 @@ public static class PressLayout
         {
             var mark = Mark(card, width, height);
             var (words, top) = Over(card, mark, FamilySpace.S1, width, height, m);
-            return words with { Mark = new GraphBox(m.Inset, top, mark, mark) };
+            return words with { Mark = new GraphBox(words.Name is null ? Math.Floor((width - mark) / 2) : m.Inset, top, mark, mark) };
         }
 
         var foot = height - (card.Runs ? FamilySpace.S3 : FamilySpace.S1);
         var room = foot - m.Inset - TileName;
         var close = !card.Disc && room < 2 * PressMeasures.Caption;
         var said = Under(card, m.Inset, lines => m.Inset + ((lines == 2 || close) && !card.Disc ? TileNameUnderGlyph : TileName), width - (2 * m.Inset), foot, m);
-        return (said ?? new PressPlan()) with { Mark = Head(card, m.Inset, m.Inset) };
+        return said is not null ? said with { Mark = Head(card, m.Inset, m.Inset) }
+            : new PressPlan { Mark = Head(card, Math.Floor((width - Disc) / 2), Math.Floor((height - Disc) / 2)) };
     }
 
     /// <summary>A tile's words from <paramref name="top"/> (by how many lines the name takes) down to <paramref name="foot"/>; null where no name fits.</summary>
@@ -319,7 +379,7 @@ public static class PressLayout
     {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(m);
-        return width >= CardForms.Wide && card.Facts.Rows.Count > 0 ? CardForms.Halves(width, height, m.Bare).Left.Width : width;
+        return card.Facts.Rows.Count > 0 && InHalves(card.Facts, width, m) ? CardForms.Halves(width, height, m.Bare).Left.Width : width;
     }
 
     /// <summary>
@@ -331,6 +391,15 @@ public static class PressLayout
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(m);
         var room = TopLine.Room(half, m.Inset + (mark > 0 ? mark + FamilySpace.S2 : 0), end, m.Bare);
+
+        // One step for every label the kind can have; a card that is its only one says as much as it can in either.
+        PressStep? one = card.Peers.Count == 1 ? null : WholeIn(card, PressStep.Body, room, m) ? PressStep.Body : StepIn(card, room, 2, m);
+        if (card.Peers.Count > 1 && one is null)
+        {
+            return null;
+        }
+
+        var least = one == PressStep.Least;
         IEnumerable<PressPlan> Of(PressName way)
         {
             if (way.Tail is { } tail && !m.Fits(tail, PressStep.Caption, room))
@@ -340,7 +409,7 @@ public static class PressLayout
 
             foreach (var (text, step, lines) in new[] { (way.Text, PressStep.Body, 1), (way.Text, PressStep.Caption, 1), (way.Tail is null ? m.Broken(way.Text, room) : null, PressStep.Caption, 2) })
             {
-                if (text is null || (lines == 1 && !m.Fits(text, step, room)))
+                if (text is null || (lines == 1 && !m.Fits(text, step, room)) || (one is not null && (step == PressStep.Body) != (one == PressStep.Body)))
                 {
                     continue;
                 }
@@ -355,17 +424,46 @@ public static class PressLayout
                     Rank = way.Rank,
                     Rung = fact?.Rung,
                     Mark = mark > 0 ? frame.Mark : null,
-                    Name = new PressText(text, step, frame.Name with { Y = top, Height = tall }, Lines: lines),
-                    Fact = under is null ? null : new PressText(under, PressStep.Caption, frame.Name with { Y = top + tall, Height = PressMeasures.Caption }),
+                    Name = new PressText(text, least ? PressStep.Least : step, frame.Name with { Y = top, Height = tall }, Lines: lines),
+                    Fact = under is null ? null : new PressText(under, least ? PressStep.Least : PressStep.Caption, frame.Name with { Y = top + tall, Height = PressMeasures.Caption }),
                 };
             }
         }
 
-        return PressPlan.Most(card.Names.Ways.SelectMany(Of));
+        if (PressPlan.Most(card.Names.Ways.SelectMany(Of)) is { } plan)
+        {
+            return plan;
+        }
+
+        if (!least)
+        {
+            return null;
+        }
+
+        var label = Label(card.Names, room, PressStep.Least, m);
+        var alone = TopLine.Of(half, mark, FamilySpace.S2, false, end, endHeight, m.Bare);
+        return new PressPlan
+        {
+            Rank = label.Rank,
+            Mark = mark > 0 ? alone.Mark : null,
+            Name = new PressText(label.Text, PressStep.Least, alone.Name with { Y = CardForms.Middle(CardForms.Head, PressMeasures.Caption), Height = PressMeasures.Caption }),
+        };
     }
 
-    private static int Fit(int rows, double width, double height)
-        => FactRows.Count(rows, width >= CardForms.Wide ? height - (2 * CardForms.HalfTop) : height - CardForms.Head - RowRoom);
+    /// <summary>[S-21069] Whether the rows stand in the right half: from 600 wide on, where every row says there what it would in the whole width.</summary>
+    private static bool InHalves(CardFacts facts, double width, PressMeasures m)
+    {
+        if (width < CardForms.Wide)
+        {
+            return false;
+        }
+
+        var half = CardForms.Halves(width, 0, m.Bare).Right.Width;
+        return facts.Rows.All(r => Stands(r, half, m) == Stands(r, width, m));
+    }
+
+    private static int Fit(int rows, bool halves, double height)
+        => FactRows.Count(rows, halves ? height - (2 * CardForms.HalfTop) : height - CardForms.Head - RowRoom);
 
     /// <summary>[S-21052] The rows a card has room for, whole ones only: under the line, or beside it from 600 on. A row the longest wording says already is left out where that one stands, or the line says the brief one.</summary>
     internal static PressPlan Rows(PressPlan plan, CardFacts facts, double width, double height, PressMeasures m)
@@ -375,7 +473,8 @@ public static class PressLayout
         ArgumentNullException.ThrowIfNull(m);
         var said = plan.Rung == 0 && facts.Brief > 0;
         IReadOnlyList<FactRow> rows = said ? [.. facts.Rows.Skip(facts.Said)] : facts.Rows;
-        var fit = Fit(rows.Count, width, height);
+        var halves = InHalves(facts, width, m);
+        var fit = Fit(rows.Count, halves, height);
         if (fit <= 0)
         {
             return plan;
@@ -386,8 +485,8 @@ public static class PressLayout
         return plan with
         {
             Fact = said && facts.RowsSay ? plan.Fact! with { Text = facts.Short } : plan.Fact,
-            RowsShown = [.. rows.Take(fit).Select(r => Settled(r, width >= CardForms.Wide ? right.Width : width, m))],
-            Rows = width >= CardForms.Wide ? new GraphBox(right.X, CardForms.HalfTop, right.Width, tall) : new GraphBox(0, CardForms.Head, width, tall),
+            RowsShown = [.. rows.Take(fit).Select(r => Settled(r, halves ? right.Width : width, m))],
+            Rows = halves ? new GraphBox(right.X, CardForms.HalfTop, right.Width, tall) : new GraphBox(0, CardForms.Head, width, tall),
         };
     }
 
@@ -396,20 +495,22 @@ public static class PressLayout
     /// never says a shorter one of either.
     /// </summary>
     private static FactRow Settled(FactRow row, double width, PressMeasures m)
+        => row.Shorter.Count == 0 || row.Values.Count == 0 ? row
+            : Stands(row, width, m) is var (name, value) ? row with { Name = row.Names[name], Values = [row.Values[value]], Shorter = [] } : row;
+
+    /// <summary>Which of a row's labels and values stand in <paramref name="width"/>, 0 the whole one.</summary>
+    private static (int Name, int Value) Stands(FactRow row, double width, PressMeasures m)
     {
+        double Wide(string text) => m.Width(text, PressStep.Body);
         if (row.Shorter.Count == 0 || row.Values.Count == 0)
         {
-            return row;
+            var drawn = FactRows.Of(row, width, [.. row.Names.Select(Wide)], [.. row.Values.Select(v => Wide(v.Text))], bare: m.Bare);
+            return (drawn.Named, drawn.Said);
         }
 
-        FactRow With(string name, FactValue value) => row with { Name = name, Values = [value], Shorter = [] };
-        bool Stands(FactRow said)
-        {
-            var name = m.Width(said.Name, PressStep.Body);
-            return FactRows.Of(said, width, name, [m.Width(said.Values[0].Text, PressStep.Body)], bare: m.Bare).Name.Width >= name;
-        }
-
-        var last = row.Values[^1];
-        return row.Values.Select(v => With(row.Name, v)).Concat(row.Shorter.Select(n => With(n, last))).FirstOrDefault(Stands) ?? With(row.Names[^1], last);
+        bool Fits(int name, int value) => FactRows.Of(row, width, Wide(row.Names[name]), [Wide(row.Values[value].Text)], bare: m.Bare).Name.Width >= Wide(row.Names[name]);
+        var (names, last) = (row.Names.Count, row.Values.Count - 1);
+        return Enumerable.Range(0, last + 1).Select(v => (Name: 0, Value: v)).Concat(Enumerable.Range(1, names - 1).Select(n => (Name: n, Value: last)))
+            .Cast<(int Name, int Value)?>().FirstOrDefault(w => Fits(w!.Value.Name, w.Value.Value)) ?? (names - 1, last);
     }
 }
