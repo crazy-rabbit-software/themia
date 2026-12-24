@@ -191,6 +191,47 @@ public sealed class StopwatchCardTests
         Assert.Equal("Rowing", ((StopwatchConfig)new StopwatchConfig { Head = new HeadConfig { Title = "Rowing" } }.Clone()).Head.Title);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21555_paused_every_card_with_a_line_under_its_figure_says_so(bool hidden)
+    {
+        var faults = new List<string>();
+        var state = Lapped(Laps).Pause(Now);
+        var title = TimerWalk.Wide("Stopwatch", 14, true);
+        foreach (var paused in new[] { state, StopwatchState.Start(T0).Pause(Now) })
+        {
+            var aside = StopwatchCard.Aside(Locale.En, paused);
+            for (var width = 20; width <= 800; width += 10)
+            {
+                var titled = !hidden && TimeFrameLayout.BarAside(TimeFrameLayout.BarRoom(width, apart: false, chevron: false), title, TimerWalk.Wide(aside, 14, false), TimeFrameLayout.GlyphsWide(3));
+                var shown = StopwatchCard.Shown(Locale.En, new StopwatchConfig(), paused, Now, () => { }, () => { }, () => { }, titled);
+                for (var height = 20; height <= 800; height += 10)
+                {
+                    var barred = !hidden && width >= TimeFrameLayout.PanelWidth && height >= TimeFrameLayout.PanelHeight;
+                    var plan = TimeFrameLayout.Lay(shown, width, barred ? height - 30 : height, new TimeMeasures(TimerWalk.Wide, Barred: barred, Band: barred ? 30 : 0));
+                    var under = plan.Texts.Any(t => t.Part is TimePart.Context or TimePart.FactValue or TimePart.Sentence or TimePart.StripLabel);
+                    if (under && !(barred && titled) && !plan.Texts.Any(t => t.Text.StartsWith("Paused", StringComparison.Ordinal)))
+                    {
+                        faults.Add($"{width}x{height}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(faults.Count == 0, $"{faults.Count}: {string.Join(" ", faults.Take(20))}");
+    }
+
+    [Fact]
+    public void S21555_paused_the_laps_line_says_so_only_where_the_title_bar_does_not()
+    {
+        var state = Lapped(Laps).Pause(Now);
+        TimeShown At(bool titled) => StopwatchCard.Shown(Locale.En, new StopwatchConfig(), state, Now, () => { }, () => { }, () => { }, titled);
+        Assert.Equal([("Paused, lap 6", "0:31.0"), ("Average lap", "1:03.2")], At(false).Facts.Select(f => (f.Label, f.Value)));
+        Assert.Equal("Lap 6", At(true).Facts[0].Label);
+        Assert.Equal("Lap 6", Shown(Lapped(Laps), Now).Facts[0].Label);
+    }
+
     public static TheoryData<string> States => ["idle", "no laps", "no laps, paused", "laps", "laps, paused", "an hour", "ten hours, paused"];
 
     [Theory]
