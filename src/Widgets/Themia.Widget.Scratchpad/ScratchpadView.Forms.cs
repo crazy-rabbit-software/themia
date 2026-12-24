@@ -43,6 +43,10 @@ internal sealed partial class ScratchpadView
                 {
                     Put(view._pencil, plan.Pad);
                 }
+                else
+                {
+                    Put(view._hint, plan.Hint);
+                }
             }
 
             Put(view._name, plan.Name);
@@ -66,9 +70,9 @@ internal sealed partial class ScratchpadView
             var ask = new PadAsk(
                 area.Width, area.Height, _bare, tools,
                 HeadLayout.Height(area.Grid(), _config.Head.Place), HeadStays: false,
-                PadFrame.Ink(_config.Strokes, PadFrame.Made(_config)) is { IsUsable: true } ink ? ink.Width / ink.Height : 0,
+                PadFrame.Needs(_config.Strokes, PadFrame.Made(_config)),
                 InkPalette.Inks.Count, InkPalette.Widths.Count,
-                (_ruler.Wide(name, FamilyType.BodyStrong), _ruler.Wide(name, FamilyType.Caption with { SemiBold = true })));
+                new PadWords(Wide(name, strong: true), Wide(ScratchpadStr.WidgetsC_Scratchpad_Draw.Text(), strong: true), Wide(_hint.Text, strong: false)));
             var plan = PadLayout.Lay(ask);
             _plan = _hold.Holds(_config.Head, room: plan.Titled) && !plan.Titled ? PadLayout.Lay(ask with { HeadStays = true }) : plan;
         }
@@ -91,6 +95,7 @@ internal sealed partial class ScratchpadView
         }
 
         Family.Step(_name, _plan.Strip ? FamilyType.Caption with { SemiBold = true } : FamilyType.BodyStrong);
+        Family.Step(_hint, _plan is { Line: true, Strip: true } ? FamilyType.Caption : FamilyType.Body);
         _name.Text = _plan.SaysDraw ? ScratchpadStr.WidgetsC_Scratchpad_Draw.Text() : name;
 
         // A hidden eraser must not leave the pad in erase mode with no way out of it.
@@ -104,6 +109,10 @@ internal sealed partial class ScratchpadView
         RenderAll();
     }
 
+    /// <summary>A line's word in Body and in Caption, to the whole DIP.</summary>
+    private (double Body, double Small) Wide(string words, bool strong)
+        => (Math.Ceiling(_ruler.Wide(words, FamilyType.Body with { SemiBold = strong })), Math.Ceiling(_ruler.Wide(words, FamilyType.Caption with { SemiBold = strong })));
+
     /// <summary>What a stroke can be drawn in now.</summary>
     private PadBox Room => new(0, 0, _pad.ActualWidth, _pad.ActualHeight);
 
@@ -115,34 +124,38 @@ internal sealed partial class ScratchpadView
     {
         var made = PadFrame.Made(_config);
         var room = Room;
-        return _paper is { } paper ? PadFrame.Zoomed(made, room.Width / paper.Width)
-            : _plan.Draws ? PadFrame.Drawn(_config.Strokes, made, room.Width, room.Height)
-            : PadFrame.Cropped(_config.Strokes, made, room.Width, room.Height);
+        return _paper is { } paper ? PadFrame.Zoomed(paper.At, room.Width > 0 ? room.Width / paper.Size.Width : 1)
+            : _plan.Draws ? PadFrame.Drawn(_config.Strokes, made, room.Width, room.Height, _plan.Scale)
+            : PadFrame.Cropped(_config.Strokes, made, room.Width, room.Height, _plan.Scale);
     }
 
     /// <summary>
-    /// [S-21714] A stroke was drawn, its points in the pad's unit square: keep them in the drawing's, which grows to the pad where the stroke
-    /// reaches past it, every point where it was, those of the strokes an undo can bring back too.
+    /// [S-21714] A stroke was drawn, its points in the pad's unit square: keep them in the drawing's, whose paper becomes the pad where
+    /// the stroke reaches past it or it past the pad, every point where it was, those of the strokes an undo can bring back too.
     /// </summary>
     private List<double> Kept(IReadOnlyList<InkPoint> points)
     {
         var (room, frame) = (Room, _shown.Frame);
         var kept = _config.Strokes.Concat(_undo.SelectMany(change => change.Removed).Select(r => r.Stroke)).Distinct().ToList();
-        if (room.IsUsable && (kept.Count == 0 || !points.All(p => frame.Holds(room.At(p)))))
+        if (room.IsUsable && (kept.Count == 0 || !points.All(p => frame.Holds(room.At(p))) || !Inside(frame, room)))
         {
-            var grown = PadFrame.Grown(frame, room, kept.Count == 0);
+            var paper = PadFrame.Repapered(frame, room, kept);
             foreach (var stroke in kept)
             {
-                stroke.Points = PadFrame.Moved(stroke.Points, frame, grown);
+                stroke.Points = PadFrame.Moved(stroke.Points, frame, paper);
             }
 
-            _config.Shape = grown.Width / grown.Height;
-            _config.Across = grown.Width / _shown.Scale;
-            _shown = _shown with { Frame = grown };
+            _config.Shape = paper.Width / paper.Height;
+            _config.Across = paper.Width / _shown.Scale;
+            _shown = _shown with { Frame = paper };
+            _paper = _paper is { } sheet ? (sheet.Size, PadFrame.Unscaled(_shown)) : null;
         }
 
         return PadFrame.Moved(InkGeometry.Pack(points), room, _shown.Frame);
     }
+
+    private static bool Inside(PadBox box, PadBox room)
+        => room.Holds(new InkPoint(box.X, box.Y)) && room.Holds(new InkPoint(box.X + box.Width, box.Y + box.Height));
 
     /// <summary>[S-21713] A line of <paramref name="width"/> as the drawing's scale draws it: never thicker than its pen, never too thin to see.</summary>
     private double Drawn(double width)

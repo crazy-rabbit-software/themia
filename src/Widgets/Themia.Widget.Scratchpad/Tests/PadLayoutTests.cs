@@ -7,8 +7,12 @@ namespace Themia.Widget.Scratchpad.Tests;
 /// <summary>[S-21711] [S-21712] What stands round the drawing in every box.</summary>
 public sealed class PadLayoutTests
 {
-    private static PadAsk Ask(double w, double h, bool bare = false, bool tools = true, double head = 30, double aspect = 1.7, bool stays = false, double name = 74)
-        => new(w, h, bare, tools, head, stays, aspect, 6, 3, (name, Math.Ceiling(name * 6 / 7)));
+    private static PadAsk Ask(double w, double h, bool bare = false, bool tools = true, double head = 30, double aspect = 1.7, bool stays = false, double name = 74, double draw = 34)
+        => new(w, h, bare, tools, head, stays, Ink(170, aspect), 6, 3, new(Both(name), Both(draw), Both(65)));
+
+    private static (double Body, double Small) Both(double wide) => (wide, Math.Ceiling(wide * 6 / 7));
+
+    private static PadInk Ink(double wide, double aspect) => aspect > 0 ? new(wide, wide / aspect, new(wide + 24, (wide / aspect) + 24)) : default;
 
     private static string Tools(PadPlan plan)
         => string.Join(' ', plan.Tools.Select(t => t.Index == PadToolBox.Chosen ? $"{t.Tool}*" : t.Tool is PadTool.Ink or PadTool.Nib ? $"{t.Tool}{t.Index}" : $"{t.Tool}"));
@@ -52,7 +56,7 @@ public sealed class PadLayoutTests
             foreach (var aspect in new[] { 0, 0.4, 1.7, 9 })
             {
                 var plan = PadLayout.Lay(Ask(w, h, bare, aspect: aspect));
-                GraphBox[] parts = [plan.Pad, plan.Name, .. plan.Tools.Select(t => t.Box)];
+                GraphBox[] parts = [plan.Pad, plan.Name, plan.Hint, .. plan.Tools.Select(t => t.Box)];
                 parts = [.. parts.Where(p => p.Width > 0 && p.Height > 0)];
                 var body = h - (plan.Titled ? 30 : 0);
                 var slack = bare ? PadLayout.Overhang : 0;
@@ -115,11 +119,11 @@ public sealed class PadLayoutTests
 
     [Theory]
     [InlineData(300, 60, 74, true, false)]
-    // 200 wide leaves 65 beside a drawing 75 wide, and 96 where that gives way to the name.
+    // 200 wide leaves a drawing the room its name does not take; the name's step is the one it has in the highest line.
     [InlineData(200, 60, 120, false, true)]
     [InlineData(200, 60, 84, true, true)]
     [InlineData(200, 60, 74, true, true)]
-    [InlineData(200, 60, 60, true, false)]
+    [InlineData(200, 60, 60, true, true)]
     [InlineData(200, 20, 74, true, true)]
     public void S21711_the_name_in_a_line_stands_whole_smaller_where_it_must_or_not_at_all(double w, double h, double name, bool stands, bool small)
     {
@@ -134,6 +138,56 @@ public sealed class PadLayoutTests
         Assert.False(PadLayout.Lay(Ask(20, 20)).Pencil);
         Assert.True(PadLayout.Lay(Ask(80, 20, aspect: 0)).SaysDraw);
         Assert.False(PadLayout.Lay(Ask(300, 30, aspect: 0)).SaysDraw);
+    }
+
+    [Fact]
+    public void S21715_a_word_that_does_not_stand_whole_is_the_pencil()
+    {
+        var german = PadLayout.Lay(Ask(80, 20, aspect: 0, draw: 60));
+        Assert.Equal((true, false), (german.Pencil, german.SaysDraw));
+        Assert.True(german.Pad.Width > 0 && german.Name.Width <= 0);
+    }
+
+    [Fact]
+    public void S21715_an_empty_line_says_where_to_draw_beside_its_name()
+    {
+        var wide = PadLayout.Lay(Ask(300, 30, aspect: 0));
+        Assert.True(wide.Name.Width >= 74 && wide.Hint.Width >= 65 && wide.Hint.X >= wide.Name.X + wide.Name.Width);
+        Assert.True(PadLayout.Lay(Ask(200, 30, aspect: 0, name: 300)).SaysDraw);
+    }
+
+    [Fact]
+    public void S21713_a_larger_card_never_shows_the_drawing_smaller()
+    {
+        foreach (var bare in new[] { false, true })
+        {
+            foreach (var (wide, aspect) in new[] { (170.0, 1.7), (40, 0.3), (280, 1.5), (600, 2), (90, 9), (700, 0.8) })
+            {
+                double At(double w, double h) => PadLayout.Lay(Ask(w, h, bare) with { Ink = Ink(wide, aspect) }).Scale;
+                foreach (var (w, h) in Boxes())
+                {
+                    var here = At(w, h);
+                    Assert.True(here is > 0 and <= 1, $"{w}x{h}");
+                    Assert.True(At(w + 10, h) >= here - 1e-9, $"{wide}/{aspect} {w}x{h} wider");
+                    Assert.True(At(w, h + 10) >= here - 1e-9, $"{wide}/{aspect} {w}x{h} higher");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21711_a_higher_line_never_says_the_name_smaller()
+    {
+        foreach (var name in new[] { 60.0, 74, 84, 120 })
+        {
+            for (var w = 200; w <= 800; w += 10)
+            {
+                for (var h = 30; h < 80; h += 10)
+                {
+                    Assert.True(PadLayout.Lay(Ask(w, h, name: name)).Strip || !PadLayout.Lay(Ask(w, h + 10, name: name)).Strip, $"{name} {w}x{h}");
+                }
+            }
+        }
     }
 
     [Fact]

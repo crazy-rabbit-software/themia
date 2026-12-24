@@ -31,8 +31,8 @@ internal sealed partial class ScratchpadView
     private Border? _sheet;
     private readonly ToolSet _fullSet = new();
 
-    /// <summary>[S-21713] While full screen: the paper it shows, in the drawing's own DIPs.</summary>
-    private SizeDip? _paper;
+    /// <summary>[S-21713] While full screen: the paper it shows and where the drawing stands on it, in the drawing's own DIPs.</summary>
+    private (SizeDip Size, PadBox At)? _paper;
 
     private bool IsFullScreen => _full is not null;
 
@@ -49,8 +49,9 @@ internal sealed partial class ScratchpadView
 
         _paper = PadFrame.Paper(
             _plan.Draws ? new SizeDip(_pad.ActualWidth, _pad.ActualHeight) : null,
-            _shown.Scale,
-            PadFrame.Reach(_config.Strokes, PadFrame.Made(_config)));
+            _shown,
+            _config.Strokes,
+            PadFrame.Made(_config));
         _padHost.Children.Remove(_pad);
 
         // Always all of them, whatever Show tools says: they hold the way back.
@@ -182,7 +183,7 @@ internal sealed partial class ScratchpadView
     /// <summary>The paper, as large as the room under the toolbar holds.</summary>
     private void FitSheet(Size room)
     {
-        if (_sheet is null || _paper is not { } paper || !(room.Width > 0) || !(room.Height > 0))
+        if (_sheet is null || _paper?.Size is not { } paper || !(room.Width > 0) || !(room.Height > 0))
         {
             return;
         }
