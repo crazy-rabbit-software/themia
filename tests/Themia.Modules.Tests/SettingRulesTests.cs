@@ -101,16 +101,6 @@ public class SettingRulesTests
     }
 
     [Fact]
-    public void S6074_the_screen_time_list_offers_its_figures_on_its_own_face_and_the_average_over_a_window_alone()
-    {
-        // [S-7401] The figures are the app list's own kind's (WR-85); Screen time's reading has none.
-        Assert.DoesNotContain(typeof(ScreenTimeConfig).GetInterfaces(), i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(Themia.Sdk.Parts.IHasParts<>));
-        Assert.True(((Themia.Sdk.Parts.IHasParts<Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart>)new Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day }).Offers(Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Percent));
-        Assert.False(((Themia.Sdk.Parts.IHasParts<Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart>)new Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day }).Offers(Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Average));
-        Assert.True(((Themia.Sdk.Parts.IHasParts<Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart>)new Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week }).Offers(Themia.Widget.ScreenTimeApps.ScreenTimeAppsPart.Average));
-    }
-
-    [Fact]
     public void S6070_the_rule_is_never_written_to_the_file()
     {
         foreach (var kind in ModuleCatalog.Widgets.Select(w => w.Id).ToArray())

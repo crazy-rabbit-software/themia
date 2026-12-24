@@ -86,7 +86,7 @@ public sealed class RowDividersTests
     public void S20495_every_list_kind_of_the_registry_draws_its_rows_with_what_draws_the_divider()
     {
         // The drawers of rows: each asks the one rule. An ItemView of a view's own has to say which row follows another.
-        string[] drawers = ["new ItemList(", "new ItemKit(", "new KitBinding(", "new KitList(", "KitList New", "ItemList New"];
+        string[] drawers = ["new ItemList(", "new ItemKit(", "new KitBinding(", "new KitList(", "KitList New", "ItemList New", "new ScreenTimeItemRow("];
         var lists = RowLists().ToList();
         Assert.True(lists.Select(l => l.Kind.Id).Distinct().Count() >= 15, string.Join(", ", lists.Select(l => l.Kind.Id).Distinct()));
         foreach (var (kind, widget) in lists)
