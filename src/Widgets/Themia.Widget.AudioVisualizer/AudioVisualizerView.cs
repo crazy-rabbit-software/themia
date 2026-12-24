@@ -184,24 +184,29 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         Family.Step(_artist, face.ArtistStep);
         _title.Text = words.Title;
         _artist.Text = face.Album ? words.ArtistAndAlbum : words.Artist;
-        var room = face.Artist.Width;
-        var title = face.Title;
-        if (face.OneLine)
+        if (!face.OneLine)
         {
-            // One line: the artist at its right end, no wider than it is, the name the rest.
-            room = Math.Min(WidthOf(_artist), room);
-            _artist.Visibility = Shown(room > 0);
-            title = title with { Width = title.Width - (room > 0 ? room + FamilySpace.ColumnGap : 0) };
+            Place(_title, face.Title);
+            Place(_artist, face.Artist);
+            return;
         }
 
-        Place(_title, title);
-        Place(_artist, face.Artist with { X = face.Artist.Right - room, Width = room, Y = face.OneLine ? Math.Floor(title.Y + ((title.Height - face.ArtistStep.LineHeight) / 2)) : face.Artist.Y });
+        // One line: the name as wide as it is, the artist after it in what is left. The name never gives way.
+        var (name, by) = (Math.Min(WidthOf(_title), face.Title.Width), WidthOf(_artist));
+        var left = face.Title.Width - name - FamilySpace.ColumnGap;
+        _artist.Visibility = Shown(by > 0 && left >= Math.Min(by, VisualizerArrangement.LeastArtist));
+        Place(_title, face.Title with { Width = name });
+        Place(_artist, new VisualizerBox(
+            face.Title.X + name + FamilySpace.ColumnGap,
+            Math.Floor(face.Title.Y + ((face.Title.Height - face.ArtistStep.LineHeight) / 2)),
+            Math.Min(by, left),
+            face.Artist.Height));
     }
 
     /// <summary>[S-21338] Silence: a few quiet words, a line where none stand, and nothing at all on the wallpaper.</summary>
     private void LayQuiet()
     {
-        var says = VisualizerArrangement.Quiet(_area.Width, _area.Height);
+        var says = VisualizerArrangement.Quiet(_area.Width);
         var inset = VisualizerArrangement.Inset(_area.Width, _area.Height);
         var room = Math.Max(0, _area.Width - (2 * inset));
         _quiet.Text = says == VisualizerQuiet.Sentence ? Str.WidgetsB_Music_Idle.Text() : AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text();

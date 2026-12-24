@@ -35,13 +35,7 @@ public sealed record GalleryPlan(IReadOnlyList<GalleryRect> Cells, bool Turns)
     /// <summary>The shape a picture is counted on in a strip.</summary>
     private const double Wide = 16.0 / 9;
 
-    /// <summary>[S-21343] The width a cell is near, and in a card with room for it on both sides.</summary>
-    public const double Cell = 64, LargeCell = 100;
-
-    /// <summary>[S-21343] From this shorter side the cells are large.</summary>
-    public const double LargeFrom = 200;
-
-    /// <summary>[S-21343] The flattest and the tallest cell a folder with few pictures gets, as width over height.</summary>
+    /// <summary>[S-21343] The flattest and the tallest even cell a folder with few pictures gets, as width over height.</summary>
     public const double Flattest = 2.4, Tallest = 1 / 1.4;
 
     /// <summary>A new gallery's size.</summary>
@@ -96,14 +90,20 @@ public sealed record GalleryPlan(IReadOnlyList<GalleryRect> Cells, bool Turns)
         return cells;
     }
 
-    /// <summary>[S-21343] Even cells near one width, as many as the card holds; with fewer pictures than that, the most that fill cells of a picture's shape.</summary>
+    /// <summary>
+    /// [S-21343] As many pictures as the card holds, or all there are: rows of one height that fill the card. Pictures that make no even grid
+    /// of a picture's shape stand in rows that differ by one, the shorter rows first, so the first picture is never the smaller.
+    /// </summary>
     private static List<GalleryRect> Many(double width, double height, int available)
     {
-        var (columns, rows) = Shape(width, height, available);
-        var cells = new List<GalleryRect>(columns * rows);
+        var count = Math.Min(Columns(width) * Rows(height), available);
+        var rows = RowsFor(width, height, count);
+        var (least, more) = Math.DivRem(count, rows);
+        var cells = new List<GalleryRect>(count);
         for (var row = 0; row < rows; row++)
         {
             var (y, down) = Share(height, rows, row);
+            var columns = least + (row >= rows - more ? 1 : 0);
             for (var column = 0; column < columns; column++)
             {
                 var (x, across) = Share(width, columns, column);
@@ -114,34 +114,34 @@ public sealed record GalleryPlan(IReadOnlyList<GalleryRect> Cells, bool Turns)
         return cells;
     }
 
-    /// <summary>[S-21343] The columns and rows of <see cref="Many"/>.</summary>
-    public static (int Columns, int Rows) Shape(double width, double height, int available)
+    /// <summary>
+    /// [S-21343] The columns a card has room for, by its width alone, and the rows by its height alone: so a card larger either way never
+    /// shows fewer pictures. Up to three in small cells, from there as many as stand in larger ones.
+    /// </summary>
+    private static int Columns(double width) => Math.Max(Math.Min(3, Fit(width, 64)), Fit(width, 100));
+
+    /// <inheritdoc cref="Columns"/>
+    private static int Rows(double height) => Math.Max(Math.Min(3, Fit(height, 56)), Fit(height, 75));
+
+    /// <summary>[S-21343] In how many rows <paramref name="count"/> pictures stand: even cells of a picture's shape before uneven rows, then the nearest 4 : 3.</summary>
+    private static int RowsFor(double width, double height, int count)
     {
-        var columns = Fit(width, Math.Min(width, height) >= LargeFrom ? LargeCell : Cell);
-        var rows = Fit(height, Side(width, columns) * 3 / 4);
-        if (columns * rows <= available)
+        var (best, uneven, off) = (1, true, double.PositiveInfinity);
+        for (var rows = 1; rows <= count && Side(height, rows) > 0; rows++)
         {
-            return (columns, rows);
-        }
-
-        var best = (Columns: 1, Rows: 1);
-        var most = 0;
-        var off = double.MaxValue;
-        for (columns = 1; columns <= available; columns++)
-        {
-            for (rows = 1; columns * rows <= available; rows++)
+            var (least, more) = Math.DivRem(count, rows);
+            var flat = Side(width, least) / Side(height, rows);
+            var narrow = more == 0 ? flat : Side(width, least + 1) / Side(height, rows);
+            if (!(narrow > 0))
             {
-                var shape = Side(width, columns) / Side(height, rows);
-                if (!(shape >= Tallest) || shape > Flattest)
-                {
-                    continue;
-                }
+                continue;
+            }
 
-                var from = Math.Abs(Math.Log(shape * 3 / 4));
-                if (columns * rows > most || (columns * rows == most && from < off))
-                {
-                    (best, most, off) = ((columns, rows), columns * rows, from);
-                }
+            var odd = more > 0 || flat is < Tallest or > Flattest;
+            var from = Math.Max(Math.Abs(Math.Log(flat * 3 / 4)), Math.Abs(Math.Log(narrow * 3 / 4)));
+            if ((!odd && uneven) || (odd == uneven && from < off))
+            {
+                (best, uneven, off) = (rows, odd, from);
             }
         }
 

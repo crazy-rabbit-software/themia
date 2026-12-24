@@ -73,7 +73,7 @@ public class AudioVisualizerTests
     [InlineData(20, 20)]
     [InlineData(80, 20)]
     [InlineData(60, 60)]
-    [InlineData(300, 30)]
+    [InlineData(210, 50)]
     [InlineData(99, 400)]
     public void S21333_a_small_card_is_the_graph_alone(double width, double height)
     {
@@ -84,10 +84,11 @@ public class AudioVisualizerTests
 
     [Theory]
     [InlineData(300, 30, 22)]
-    [InlineData(200, 100, 60)]
-    [InlineData(300, 130, 106)]
-    [InlineData(800, 200, 176)]
-    public void S21335_a_wide_ring_stands_at_the_left_with_its_words_beside_it(double width, double height, double side)
+    [InlineData(300, 60, 48)]
+    [InlineData(220, 100, 76)]
+    [InlineData(300, 130, 80)]
+    [InlineData(800, 140, 80)]
+    public void S21335_a_low_ring_stands_at_the_left_with_its_words_beside_it(double width, double height, double side)
     {
         var face = Face(AudioVisualizerStyle.Ring, width, height);
         Assert.Equal(12, face.Graph.X);
@@ -101,7 +102,10 @@ public class AudioVisualizerTests
     [InlineData(20, 20, 16, 12)]
     [InlineData(80, 20, 16, 12)]
     [InlineData(60, 60, 48, 24)]
+    [InlineData(110, 100, 76, 24)]
     [InlineData(200, 200, 132, 48)]
+    [InlineData(400, 400, 320, 48)]
+    [InlineData(200, 800, 176, 48)]
     public void S21335_a_ring_stands_in_the_middle_with_as_many_spokes_as_read(double width, double height, double side, int spokes)
     {
         var face = Face(AudioVisualizerStyle.Ring, width, height);
@@ -130,7 +134,7 @@ public class AudioVisualizerTests
                     Assert.True(face.Graph.Shown && face.Marks >= 3, at);
                     Assert.False(Overlap(face.Title, face.Graph) || Overlap(face.Artist, face.Graph), at);
                     Assert.False(!face.OneLine && Overlap(face.Title, face.Artist), at);
-                    if (style != AudioVisualizerStyle.Ring || !face.Title.Shown || face.Title.X == FamilySpace.Inset)
+                    if (!face.Title.Shown || face.Title.X == FamilySpace.Inset)
                     {
                         // The same room at the left as at the right (a pixel where a ring's room is odd).
                         Assert.InRange(width - face.Graph.Right - face.Graph.X, 0, 1);
@@ -138,7 +142,8 @@ public class AudioVisualizerTests
 
                     if (face.Title.Shown)
                     {
-                        Assert.Equal(FamilySpace.Inset, width - face.Title.Right);
+                        // A low ring's words end where they end beside its largest.
+                        Assert.True(width - face.Title.Right >= FamilySpace.Inset, at);
                     }
                 }
             }
@@ -161,23 +166,69 @@ public class AudioVisualizerTests
     }
 
     [Fact]
-    public void S21333_the_artist_at_the_lines_end_never_costs_the_name_its_room()
+    public void S21333_the_artist_on_the_names_line_never_costs_the_name_its_room()
     {
-        var alone = Face(AudioVisualizerStyle.Wave, 190, 60).Title.Width;
-        for (var width = 200; width <= 800; width += 10)
+        for (var width = 100; width <= 800; width += 10)
         {
             var face = Face(AudioVisualizerStyle.Wave, width, 60);
-            Assert.True(face.Title.Width - (face.OneLine ? face.Artist.Width + 12 : 0) >= alone, $"{width}");
+            Assert.Equal((width - 24, width >= 300), (face.Title.Width, face.OneLine));
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21335_a_larger_card_never_has_a_smaller_ring(bool words)
+    {
+        for (var width = 20; width <= 800; width += 2)
+        {
+            for (var height = 20; height <= 800; height += 2)
+            {
+                var face = Face(AudioVisualizerStyle.Ring, width, height, words);
+                var at = $"{width}x{height} words {words}: {face.Graph.Width}";
+                Assert.True(Face(AudioVisualizerStyle.Ring, width + 2, height, words).Graph.Width >= face.Graph.Width, at);
+                Assert.True(Face(AudioVisualizerStyle.Ring, width, height + 2, words).Graph.Width >= face.Graph.Width, at);
+                Assert.True(!face.Title.Shown || height < 40 || face.Graph.Width >= 32, at);
+            }
         }
     }
 
     [Fact]
-    public void S21335_large_words_beside_a_ring_keep_200()
+    public void S21335_a_ring_under_its_words_stands_one_gap_below_them()
     {
-        for (var height = 160; height <= 400; height += 10)
+        for (var width = 100; width <= 800; width += 10)
         {
-            var width = Math.Max(400, 2 * height);
-            Assert.True(Face(AudioVisualizerStyle.Ring, width, height).Title.Width >= 200, $"{width}x{height}");
+            for (var height = 150; height <= 800; height += 10)
+            {
+                var face = Face(AudioVisualizerStyle.Ring, width, height);
+                Assert.Equal(FamilySpace.S2, face.Graph.Y - face.Artist.Bottom);
+            }
+        }
+    }
+
+    [Fact]
+    public void S21333_a_low_card_says_the_name_from_one_width_in_every_style()
+    {
+        foreach (var style in Enum.GetValues<AudioVisualizerStyle>())
+        {
+            Assert.False(Face(style, 219, 30).Title.Shown);
+            Assert.True(Face(style, 220, 30).Title.Width >= VisualizerArrangement.BesideWords);
+        }
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21334_a_larger_card_never_has_fewer_bars(bool words)
+    {
+        for (var height = 20; height <= 800; height += 10)
+        {
+            for (var width = 20; width <= 800; width++)
+            {
+                var face = Face(AudioVisualizerStyle.Bars, width, height, words);
+                Assert.True(Face(AudioVisualizerStyle.Bars, width + 1, height, words).Marks >= face.Marks, $"{width}x{height}");
+                Assert.True((face.Graph.Width - (face.Gap * (face.Marks - 1))) / face.Marks >= 2, $"{width}x{height}: {face.Marks} in {face.Graph.Width}");
+            }
         }
     }
 
@@ -187,7 +238,10 @@ public class AudioVisualizerTests
         Assert.True(!from.Artist.Shown || (to.Artist.Shown && to.ArtistStep.FontSize >= from.ArtistStep.FontSize), at);
         Assert.True(!from.Album || to.Album, at);
         Assert.True(to.Graph.Shown, at);
+        Assert.True(!from.Title.Shown || to.Title.Width >= from.Title.Width, $"{at}: the name {from.Title.Width} to {to.Title.Width}");
+        Assert.True(!from.Artist.Shown || to.Artist.Width >= from.Artist.Width, $"{at}: the artist");
     }
+
 
     private static bool Overlap(VisualizerBox a, VisualizerBox b)
         => a.Shown && b.Shown && a.X < b.Right && b.X < a.Right && a.Y < b.Bottom && b.Y < a.Bottom;
@@ -197,7 +251,9 @@ public class AudioVisualizerTests
     [Theory]
     [InlineData(300, 23)]
     [InlineData(800, 24)]
-    [InlineData(60, 4)]
+    [InlineData(60, 6)]
+    [InlineData(50, 6)]
+    [InlineData(40, 6)]
     [InlineData(20, 3)]
     public void S21334_bars_are_as_many_as_stand_never_more_than_the_bands(double width, int bars)
         => Assert.Equal(bars, Face(AudioVisualizerStyle.Bars, width, 60, words: false).Marks);
@@ -284,11 +340,16 @@ public class AudioVisualizerTests
     [InlineData(20, 20, VisualizerQuiet.Line)]
     [InlineData(80, 20, VisualizerQuiet.Word)]
     [InlineData(60, 60, VisualizerQuiet.Word)]
-    [InlineData(60, 200, VisualizerQuiet.Line)]
+    [InlineData(60, 200, VisualizerQuiet.Word)]
+    [InlineData(90, 100, VisualizerQuiet.Word)]
+    [InlineData(30, 200, VisualizerQuiet.Line)]
     [InlineData(110, 100, VisualizerQuiet.Sentence)]
     [InlineData(300, 30, VisualizerQuiet.Sentence)]
     public void S21338_silence_says_what_its_card_holds(double width, double height, VisualizerQuiet says)
-        => Assert.Equal(says, VisualizerArrangement.Quiet(width, height));
+            {
+        Assert.Equal(says, VisualizerArrangement.Quiet(width));
+        Assert.True(VisualizerArrangement.QuietTop(height) + 16 <= height);
+    }
 
     [Theory]
     [InlineData("Aurora Quartet", "Long Winter", "Aurora Quartet · Long Winter")]

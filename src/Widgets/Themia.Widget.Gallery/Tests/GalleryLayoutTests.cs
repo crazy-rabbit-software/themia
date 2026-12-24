@@ -92,12 +92,12 @@ public class GalleryLayoutTests
     [InlineData(60, 60, 1)]
     [InlineData(110, 100, 4)]
     [InlineData(200, 100, 6)]
-    [InlineData(300, 30, 4)]
-    [InlineData(300, 60, 4)]
-    [InlineData(300, 130, 8)]
+    [InlineData(300, 30, 3)]
+    [InlineData(300, 60, 3)]
+    [InlineData(300, 130, 6)]
     [InlineData(300, 200, 9)]
     [InlineData(400, 300, 16)]
-    [InlineData(200, 400, 10)]
+    [InlineData(200, 400, 15)]
     [InlineData(600, 400, 24)]
     [InlineData(800, 200, 24)]
     public void S21343_many_pictures_are_as_many_as_the_card_holds(double width, double height, int pictures)
@@ -108,18 +108,34 @@ public class GalleryLayoutTests
     }
 
     [Fact]
-    public void S21343_few_pictures_fill_every_cell_and_keep_a_pictures_shape()
+    public void S21343_few_pictures_all_stand_and_keep_a_pictures_shape()
     {
         for (var available = 2; available <= 24; available++)
         {
             foreach (var (width, height) in new[] { (300.0, 200.0), (800.0, 200.0), (200.0, 400.0), (800.0, 800.0) })
             {
                 var cells = Plan(GalleryStyle.Grid, width, height, available).Cells;
-                Assert.InRange(cells.Count, 1, available);
-                if (cells.Count > 1 && cells.Count < available)
-                {
-                    Assert.All(cells, c => Assert.InRange(c.Width / c.Height, GalleryPlan.Tallest - 0.05, 2.6));
-                }
+                Assert.Equal(Math.Min(available, Plan(GalleryStyle.Grid, width, height, 60).Cells.Count), cells.Count);
+                Assert.All(cells, c => Assert.InRange(c.Width / c.Height, 0.6, 3.2));
+                Assert.True(cells[0].Width >= cells[^1].Width - 1, $"{width}x{height} of {available}");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(3)]
+    [InlineData(10)]
+    [InlineData(24)]
+    [InlineData(60)]
+    public void S21343_a_larger_card_never_shows_fewer_pictures(int available)
+    {
+        for (var width = 20; width <= 800; width += 10)
+        {
+            for (var height = 20; height <= 800; height += 10)
+            {
+                var from = Plan(GalleryStyle.Grid, width, height, available).Cells.Count;
+                Assert.True(Plan(GalleryStyle.Grid, width + 10, height, available).Cells.Count >= from, $"{width}x{height} of {available} wider");
+                Assert.True(Plan(GalleryStyle.Grid, width, height + 10, available).Cells.Count >= from, $"{width}x{height} of {available} higher");
             }
         }
     }
@@ -128,7 +144,7 @@ public class GalleryLayoutTests
 
     public static TheoryData<GalleryStyle, int> Folders => new()
     {
-        { GalleryStyle.Slideshow, 2 }, { GalleryStyle.Slideshow, 24 }, { GalleryStyle.Grid, 3 }, { GalleryStyle.Grid, 24 }, { GalleryStyle.Grid, 60 },
+        { GalleryStyle.Slideshow, 2 }, { GalleryStyle.Slideshow, 24 }, { GalleryStyle.Grid, 3 }, { GalleryStyle.Grid, 10 }, { GalleryStyle.Grid, 24 }, { GalleryStyle.Grid, 60 },
     };
 
     [Theory]
@@ -167,9 +183,11 @@ public class GalleryLayoutTests
     }
 
     [Theory]
-    [MemberData(nameof(Folders))]
-    public void S21342_S21343_a_larger_card_never_shows_fewer_pictures_and_smaller_ones(GalleryStyle style, int available)
+    [InlineData(2)]
+    [InlineData(24)]
+    public void S21342_a_larger_card_never_shows_fewer_pictures_and_a_smaller_one_on_show(int available)
     {
+        const GalleryStyle style = GalleryStyle.Slideshow;
         for (var width = 20; width <= 800; width += 10)
         {
             for (var height = 20; height <= 800; height += 10)
@@ -177,7 +195,7 @@ public class GalleryLayoutTests
                 var from = Plan(style, width, height, available).Cells;
                 foreach (var to in new[] { Plan(style, width + 10, height, available).Cells, Plan(style, width, height + 10, available).Cells })
                 {
-                    // One size step gives larger cells and fewer of them; both at once would be a loss.
+                    // The ones that follow go where the card is no strip any more: the one on show has their room.
                     Assert.True(to.Count >= from.Count || to[0].Width * to[0].Height > from[0].Width * from[0].Height, $"{style} {width}x{height} of {available}");
                 }
             }

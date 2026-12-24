@@ -41,7 +41,11 @@ public class PictureCropTests
 
     [Theory]
     [InlineData(300, 200, 3)]
-    [InlineData(160, 30, 3)]
+    [InlineData(160, 60, 3)]
+    [InlineData(160, 40, 1)]
+    [InlineData(40, 40, 0)]
+    [InlineData(50, 50, 1)]
+    [InlineData(100, 30, 0)]
     [InlineData(159, 200, 1)]
     [InlineData(300, 29, 0)]
     [InlineData(20, 200, 0)]
