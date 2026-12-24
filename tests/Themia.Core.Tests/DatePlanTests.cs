@@ -18,7 +18,7 @@ public sealed class DatePlanTests
         static DateText T(string now, string widest) => new(now, widest);
         return language switch
         {
-            "de" => new(T("23", "28"), T("Mittwoch", "Donnerstag"), T("Mi.", "Mo."), T("M", "M"), T("Mittwoch, 23. Dezember", "Donnerstag, 28. November"), T("Mi., 23. Dez.", "Mo., 28. Nov."),
+            "de" => new(T("23", "28"), T("Mittwoch", "Donnerstag"), T("Mi.", "Mo."), T("Mi", "Mi"), T("Mittwoch, 23. Dezember", "Donnerstag, 28. November"), T("Mi., 23. Dez.", "Mo., 28. Nov."),
                 T("23. Dezember", "28. November"), T("23. Dez.", "28. Nov."), T("23. Dezember 2026", "28. November 2028"), T("Dezember", "November"), T("Dez.", "Nov."), T("Dezember 2026", "November 2028"),
                 T("2026", "2028"), T("Woche 52", "Woche 52"), T("2026, Woche 52", "2028, Woche 52"), T("Woche 52, noch 8 Tage in diesem Jahr", "Woche 28, noch 288 Tage in diesem Jahr"), T("noch 8 Tage in diesem Jahr", "noch 288 Tage in diesem Jahr"),
                 T("Mittwoch, Woche 52", "Donnerstag, Woche 52"), T("2026, Mi.", "2028, Mo."), T("2026, Mittwoch", "2028, Donnerstag"), T("23.12.2026", "28.08.2028"), T("23.12.", "28.08."), T("2026", "2028"), false),
@@ -26,7 +26,7 @@ public sealed class DatePlanTests
                 T("12月23日", "12月28日"), T("12月23日", "12月28日"), T("2026年12月23日", "2028年12月28日"), T("12月", "12月"), T("12月", "12月"), T("2026年12月", "2028年12月"),
                 T("2026", "2028"), T("第52週", "第52週"), T("2026年 第52週", "2028年 第52週"), T("第52週、今年はあと8日", "第52週、今年はあと288日"), T("今年はあと8日", "今年はあと288日"),
                 T("水曜日、第52週", "水曜日、第52週"), T("2026、水", "2028、水"), T("2026、水曜日", "2028、水曜日"), T("2026/12/23", "2028/12/28"), T("12/23", "12/28"), T("2026/", "2028/"), true),
-            _ => new(T("23", "28"), T("Wednesday", "Wednesday"), T("Wed", "Wed"), T("W", "W"), T("Wednesday, December 23", "Wednesday, December 28"), T("Wed, Dec 23", "Wed, Nov 28"),
+            _ => new(T("23", "28"), T("Wednesday", "Wednesday"), T("Wed", "Wed"), T("We", "We"), T("Wednesday, December 23", "Wednesday, December 28"), T("Wed, Dec 23", "Wed, Nov 28"),
                 T("December 23", "December 28"), T("Dec 23", "Nov 28"), T("December 23, 2026", "December 28, 2028"), T("December", "December"), T("Dec", "Nov"), T("December 2026", "December 2028"),
                 T("2026", "2028"), T("Week 52", "Week 52"), T("2026, week 52", "2028, week 52"), T("Week 52, 8 days left this year", "Week 28, 288 days left this year"), T("8 days left this year", "288 days left this year"),
                 T("Wednesday, week 52", "Wednesday, week 52"), T("2026, Wed", "2028, Wed"), T("2026, Wednesday", "2028, Wednesday"), T("12/23/2026", "12/28/2028"), T("12/23", "12/28"), T("/2026", "/2028"), false),
@@ -129,6 +129,29 @@ public sealed class DatePlanTests
     [InlineData("numbers", 200, 400, 40)]
     public void S21476_the_designs_own_boxes_have_their_step(string look, double width, double height, double step)
         => Assert.Equal(step, Lay(look, Says("en"), width, height, false).Size);
+
+    [Theory]
+    [InlineData("written")]
+    [InlineData("page")]
+    public void S21476_a_small_tile_keeps_two_lines_where_the_month_is_long(string look)
+    {
+        var says = Says("de");
+        Assert.Equal([("Mi.", 12.0), ("23. Dez.", 14.0)], Lay(look, says, 60, 60, false).Lines.Select(l => (l.Runs[0].Text, l.Step.FontSize)));
+        Assert.Equal([("Mi.", 12.0), ("23. Dez.", 20.0)], Lay(look, says, 80, 60, false).Lines.Select(l => (l.Runs[0].Text, l.Step.FontSize)));
+    }
+
+    [Fact]
+    public void S21476_a_page_is_a_row_only_in_a_card_too_low_for_two_lines()
+    {
+        for (var width = 100; width < 160; width += 10)
+        {
+            for (var height = 60; height <= 100; height += 10)
+            {
+                var lines = Lay("page", Says("en"), width, height, false).Lines;
+                Assert.True(lines[0].Y + lines[0].Height <= lines[1].Y, $"{width}x{height}");
+            }
+        }
+    }
 
     [Fact]
     public void S21476_written_lines_stand_from_the_top_inset_and_an_object_in_the_middle()
