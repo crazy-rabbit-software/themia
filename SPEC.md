@@ -17358,13 +17358,19 @@ every list, one height a size: a larger size buys lines, never size. What stands
   lines keeps them there: a larger card never says less.
 - **[S-21602]** **The forecast's days run down** each column (`ItemFlow.Down`), the same whole number in each, and nothing scrolls.
 - **[S-21603]** **A phrase in the title bar** (`Head.Phrase`): one Caption line at its right ("3 of 8 done"), 8 before the first button (the parts' own gap counted in it) and 12 after the
-  title, whole or not at all, gone before the title is cut and while the bar searches, waits or is rolled up. **A block over the list**
+  title, saying less in a narrower bar ([S-22485]), gone while the bar searches, waits or is rolled up. **A block over the list**
   (`HeadFrame.Block`): an answer that is none of its items (the bin's size), under the title bar, never scrolled, while one item stands whole
   under it (`HeadLayout.Block`). It stands beside the frame's body: the body's rows are the kind's own (the file lists' path, titles and items).
   Check `--check list-draw` (a folder's rows end on the card's foot).
 - **[S-22480]** **A phrase of several parts** (`HeadPhrase.Of`, an `ItemFact`): "1 late · 1 today", each part in its own role, so only the part that is
-  wrong is coloured; the separator is always quiet, a part that is nothing is left out with it, and all parts stand or none ([S-21603]). A plain
+  wrong is coloured; the separator is always quiet, a part that is nothing is left out with it. A plain
   text is one quiet run (`ItemFact.Of`). Test `ListItemTests.S22480_`.
+- **[S-22485]** **The phrase's figure is the answer, the title a name** (`HeadForms.Say`, `HeadPhrase.Wordings`): as the bar gets narrower the
+  search leaves, then the chevron, then the phrase says less (the whole of it, its first part, its figure alone: "1 late · 1 today", "1 late",
+  "1"), then the title's shorter word stands ([S-22484]), then the title's type goes down and it is cut. The figure goes only where two letters
+  of the title do not fit beside it. The kind's parts give way before the phrase does. The figure is the phrase's first number with its percent
+  sign, or what the kind says (`HeadView.PhraseFigure`); a phrase without one leaves before the title gives anything up. A wider bar never says
+  less, so a button stands only where the whole phrase does. Tests `ListItemTests.S22485_`.
 - **[S-22483]** **One baseline in the title bar** (`HeadForms.OntoBaseline`): the phrase and a text among the bar's parts (the calendar's "2h 45m to
   come") are of a smaller step than the title and stand on its baseline, as the fonts measure both, by whole device pixels. The title's aside is
   a run of the title's own text and shares its baseline. Test `ListItemTests.S22483_`.

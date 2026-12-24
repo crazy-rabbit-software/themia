@@ -706,12 +706,13 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S21603_a_title_bars_phrase_stands_whole_or_not_at_all_and_leaves_before_the_title_is_cut()
+    public void S21603_a_phrase_without_a_figure_stands_whole_or_not_at_all_and_leaves_before_the_title_is_cut()
     {
-        Assert.True(HeadForms.Phrase(200, 100, 0, 80, follows: true));
-        Assert.False(HeadForms.Phrase(199, 100, 0, 80, follows: true));
-        Assert.True(HeadForms.Phrase(192, 100, 0, 80, follows: false));
-        Assert.False(HeadForms.Phrase(200, 100, 0, 0, follows: false));
+        // Without a figure: whole, or gone before the title gives anything up; 12 before it, 8 after it only where something follows.
+        HeadSaid At(double room, double parts = 0) => HeadForms.Say(room, 100, 0, parts, 0, 0, [80], figure: false);
+        Assert.Equal((0, 14.0), (At(192).Phrase, At(192).Line.Type));
+        Assert.Equal((-1, 14.0), (At(191).Phrase, At(191).Line.Type));
+        Assert.Equal((0, -1), (At(220, 20).Phrase, At(219, 20).Phrase));
 
         // A block over the list: only where an item still stands whole under it.
         Assert.Equal(56, HeadLayout.Block(116, 56, 60));
@@ -719,7 +720,7 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S22480_a_phrase_is_its_parts_in_their_own_roles_and_stands_whole_or_not_at_all()
+    public void S22480_a_phrase_is_its_parts_in_their_own_roles()
     {
         var phrase = HeadPhrase.Of(ItemFact.Of("1 late", ColourRole.Critical), ItemFact.Of("1 today"))!;
         Assert.Equal([new ItemRun("1 late", ColourRole.Critical), new ItemRun(" · "), new ItemRun("1 today")], phrase.Runs);
@@ -736,14 +737,93 @@ public sealed class ListItemTests
         Assert.Equal(ItemFact.Of("1 late", ColourRole.Critical), HeadPhrase.Of(ItemFact.Of("1 late", ColourRole.Critical), ItemFact.Of(" "), new ItemFact(string.Empty)));
         Assert.Null(HeadPhrase.Of(null, ItemFact.Of(string.Empty)));
         Assert.Null(HeadPhrase.Of());
+    }
 
-        // Its width is all its runs': one DIP short of the whole of it and none of it stands.
-        var wide = Measure.Of(phrase, FamilyType.Caption);
-        Assert.Equal(phrase.Runs.Sum(r => Measure.Wide(r.Text, FamilyType.Caption)), wide);
-        var room = 100 + HeadForms.PhraseGap + wide + HeadForms.PhraseEnd;
-        Assert.True(HeadForms.Phrase(room, 100, 0, wide, follows: true));
-        Assert.False(HeadForms.Phrase(room - 1, 100, 0, wide, follows: true));
-        Assert.True(HeadForms.Phrase(room - 1, 100, 0, Measure.Of(ItemFact.Of("1 late"), FamilyType.Caption), follows: true));
+    [Fact]
+    public void S22485_a_phrase_says_less_down_to_its_figure_in_its_own_role()
+    {
+        string[] Words(ItemFact? phrase, ItemFact? figure = null) => [.. HeadPhrase.Wordings(phrase, figure).Words.Select(w => w.Text)];
+
+        var late = HeadPhrase.Of(ItemFact.Of("1 late", ColourRole.Critical), ItemFact.Of("1 today"));
+        Assert.Equal(["1 late · 1 today", "1 late", "1"], Words(late));
+        Assert.Equal(ColourRole.Critical, HeadPhrase.Wordings(late).Words[^1].Runs.Single().Role);
+
+        // A separator inside a run is one too.
+        Assert.Equal(["2 late · 1 today", "2 late", "2"], Words(new ItemFact([new ItemRun("2 late", ColourRole.Critical), new ItemRun(" · 1 today")])));
+        Assert.Equal(["5 today", "5"], Words(ItemFact.Of("5 today")));
+        Assert.Equal(["heute 5", "5"], Words(ItemFact.Of("heute 5")));
+        Assert.Equal(["31 % CPU", "31 %"], Words(ItemFact.Of("31 % CPU")));
+        Assert.Equal(["1,204 unread", "1,204"], Words(ItemFact.Of("1,204 unread")));
+        Assert.Equal(["7 days, 23h 8m", "23h 8m"], Words(ItemFact.Of("7 days, 23h 8m"), ItemFact.Of("23h 8m")));
+        Assert.Equal(["5"], Words(ItemFact.Of("5")));
+
+        // No number, no figure.
+        Assert.Equal((1, false), (HeadPhrase.Wordings(ItemFact.Of("main")).Words.Count, HeadPhrase.Wordings(ItemFact.Of("main")).Figured));
+        Assert.Empty(HeadPhrase.Wordings(null).Words);
+    }
+
+    [Theory]
+    [InlineData("Email", null, "3 unread")]
+    [InlineData("News", null, "5 today")]
+    [InlineData("Tasks", null, "1 late · 1 today")]
+    [InlineData("Notifications", null, "10 new")]
+    [InlineData("Top processes", "Processes", "31 % CPU")]
+    [InlineData("Device batteries", "Batteries", "1 low")]
+    [InlineData("A list its owner gave a very long name", null, "1,204 unread")]
+    public void S22485_the_figure_stands_in_every_title_bar_and_a_wider_one_never_says_less(string title, string? shorter, string phrase)
+    {
+        double Strong(string? text) => text is null ? 0 : Measure.Wide(text, FamilyType.BodyStrong);
+        var (words, figured) = HeadPhrase.Wordings(ItemFact.Of(phrase));
+        double[] wide = [.. words.Select(w => Measure.Of(w, FamilyType.Caption))];
+        foreach (var chevron in new[] { 0.0, 24 })
+        {
+            HeadSaid? before = null;
+            for (var width = 110; width <= 400; width++)
+            {
+                var room = width - (2 * HeadLayout.Side);
+                var said = HeadForms.Say(room, Strong(title), Strong(shorter), 0, 28, chevron, wide, figured);
+                Assert.True(said.Phrase >= 0, $"{width}: no figure");
+
+                // What stands fits; the title at least its least letters.
+                var button = said.Line.Search || said.Line.Chevron;
+                var left = room - HeadForms.PhraseGap - wide[said.Phrase] - (button ? HeadForms.PhraseEnd : 0) - (said.Line.Search ? 28 : 0) - (said.Line.Chevron ? chevron : 0);
+                var name = Strong(said.Short ? shorter : title);
+                Assert.True(left >= Math.Min(name, HeadForms.LeastLetters), $"{width}: {left} left for the title");
+
+                // The order: search, chevron, the phrase's words, the shorter word, the type.
+                if (said.Line.Search)
+                {
+                    Assert.Equal(chevron > 0, said.Line.Chevron);
+                }
+
+                if (button)
+                {
+                    Assert.Equal(0, said.Phrase);
+                }
+
+                if (said.Short || said.Line.Type < 14)
+                {
+                    Assert.Equal(words.Count - 1, said.Phrase);
+                }
+
+                if (before is { } less)
+                {
+                    Assert.True(said.Phrase <= less.Phrase && (less.Short || !said.Short) && said.Line.Type >= less.Line.Type
+                        && (said.Line.Search || !less.Line.Search) && (said.Line.Chevron || !less.Line.Chevron), $"{width} says less than {width - 1}");
+                }
+
+                before = said;
+            }
+        }
+    }
+
+    [Fact]
+    public void S22485_only_where_two_letters_of_the_title_do_not_fit_beside_it_the_figure_goes()
+    {
+        HeadSaid At(double room) => HeadForms.Say(room, 100, 0, 0, 28, 0, [40, 10], figure: true);
+        Assert.Equal((1, 9.0), (At(12 + 10 + 24).Phrase, At(12 + 10 + 24).Line.Type));
+        Assert.Equal(-1, At(12 + 10 + 23).Phrase);
+        Assert.True(At(12 + 10 + 23).Line.Title);
     }
 
     [Fact]

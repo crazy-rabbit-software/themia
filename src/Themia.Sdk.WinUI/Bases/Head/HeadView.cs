@@ -214,7 +214,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     /// <summary>
     /// [S-21603] One phrase in Caption at the line's end, before its buttons ("3 of 8 done", "42.8 GB free"): the kind's answer over its items, at most
-    /// one; whole or not at all, it leaves before the title is cut. None while the search is open, the widget rolled up or a message in the body's
+    /// one; [S-22485] in a narrower bar it says less, down to its figure, which stands before the title's letters. None while the search is open, the widget rolled up or a message in the body's
     /// place; null for none. [S-22480] A plain text is <see cref="ItemFact.Of"/>'s one quiet run; several parts, one of them wrong ("1 late · 1 today"),
     /// are <see cref="HeadPhrase.Of"/>'s, each in its own role.
     /// </summary>
@@ -226,14 +226,54 @@ public sealed partial class HeadView : Grid, IStatusRoom
             if (!Equals(_phraseSaid, value))
             {
                 _phraseSaid = value;
-                _phrase.Inlines.Clear();
-                foreach (var run in value?.Runs ?? [])
-                {
-                    _phrase.Inlines.Add(Family.Run(FamilyType.Caption with { SemiBold = run.Strong }, run.Role, run.Text));
-                }
-
-                InvalidateMeasure();
+                Reword();
             }
+        }
+    }
+
+    private ItemFact? _phraseFigure;
+
+    /// <summary>
+    /// [S-22485] The phrase's figure where its first number alone is not the answer ("23h 8m" of "7 days, 23h 8m", "42.8 GB" of "42.8 GB free"):
+    /// what still stands in a narrow bar. Null: the first number.
+    /// </summary>
+    public ItemFact? PhraseFigure
+    {
+        get => _phraseFigure;
+        set
+        {
+            if (!Equals(_phraseFigure, value))
+            {
+                _phraseFigure = value;
+                Reword();
+            }
+        }
+    }
+
+    /// <summary>The phrase's wordings, fullest first, whether the last is a figure, and which stands now (-1: none).</summary>
+    private IReadOnlyList<ItemFact> _wording = [];
+    private bool _figured;
+    private int _worded = -1;
+    private ItemFact? _phraseDrawn;
+
+    private void Reword()
+    {
+        (_wording, _figured) = HeadPhrase.Wordings(_phraseSaid, _phraseFigure);
+        InvalidateMeasure();
+    }
+
+    private void DrawPhrase(ItemFact words)
+    {
+        if (Equals(_phraseDrawn, words))
+        {
+            return;
+        }
+
+        _phraseDrawn = words;
+        _phrase.Inlines.Clear();
+        foreach (var run in words.Runs)
+        {
+            _phrase.Inlines.Add(Family.Run(FamilyType.Caption with { SemiBold = run.Strong }, run.Role, run.Text));
         }
     }
 
@@ -987,7 +1027,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var endsInButton = _rolled is not null || Trail is LineParts { EndsInButton: true };
 
         // [S-20295] Without the search icon the last part ends the row, a button's glyph on the inset as the icon's would be.
-        var tail = new Thickness(0, 0, _statusRoom > 0 || search > 0 || !endsInButton ? _statusRoom : -overhang, 0);
+        // A status that is not drawn (a bar that gave something up) takes no room.
+        var status = _held ? _statusRoom : 0;
+        var tail = new Thickness(0, 0, status > 0 || search > 0 || !endsInButton ? status : -overhang, 0);
         if (_tail.Margin != tail)
         {
             _tail.Margin = tail;
@@ -1012,19 +1054,20 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             // The parts end before the search icon, not on the inset: a last button keeps the padding a tool line lets run past
             // it, a last label the gap before the icon, both the overhang; uncounted, the title was cut beside a part that stayed.
-            parts.Fold(Math.Max(0, free - HeadLayout.ButtonOverhang), TitleWidth());
+            parts.Fold(Math.Max(0, free - HeadLayout.ButtonOverhang - _phraseLeast), TitleWidth() + _phraseMore);
         }
 
-        // [S-21603] The phrase stands whole beside the whole title, or leaves.
-        var parted = _trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } some && (some is not LineParts told || told.Any);
-        var follows = parted || chevron > 0 || search > 0 || _statusRoom > 0;
+        // [S-22485] The wording the line has room for (Line). The parts bring a gap of their own to what stands before them: it counts towards the
+        // phrase's 8, never on top of it.
+        var phrased = _worded >= 0 && line.Title;
+        if (phrased)
+        {
+            DrawPhrase(_wording[_worded]);
+        }
 
-        // The parts bring a gap of their own to what stands before them: it counts towards the phrase's 8, never on top of it.
-        var own = parted ? Math.Clamp(Trail!.Margin.Left, 0, HeadForms.PhraseEnd) : 0;
-        var phrased = _phraseSaid is not null && !_mute && _box is null && _rolled != true && line.Title
-            && HeadForms.Phrase(free, TitleWidth(), _trailWide - own, ItemRuler.Measure.Of(_phraseSaid, FamilyType.Caption), follows);
         Shown(_phrase, phrased);
-        var phraseAt = new Thickness(HeadForms.PhraseGap, 0, follows ? HeadForms.PhraseEnd - own : 0, 0);
+        var follows = PartsStand || chevron > 0 || search > 0 || status > 0;
+        var phraseAt = new Thickness(HeadForms.PhraseGap, 0, follows ? HeadForms.PhraseEnd - PartsGap : 0, 0);
         if (_phrase.Margin != phraseAt)
         {
             _phrase.Margin = phraseAt;
@@ -1093,6 +1136,10 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// </summary>
     private HeadLine Line(double width, double overhang)
     {
+        // [S-22485] The figure's room and the title's least letters are never the parts'; they leave too before the phrase says less.
+        double[] phrase = !_mute && _box is null && _rolled != true ? [.. _wording.Select(w => ItemRuler.Measure.Of(w, FamilyType.Caption))] : [];
+        _phraseLeast = phrase.Length > 0 && _figured ? HeadForms.PhraseGap + phrase[^1] + HeadForms.PhraseEnd + HeadForms.LeastLetters : 0;
+        _phraseMore = phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] + HeadForms.PhraseEnd - _phraseLeast : 0;
         var room = double.IsFinite(width) ? Math.Max(0, width - Padding.Left - Padding.Right) : double.PositiveInfinity;
         var trail = 0.0;
         if (_trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } part)
@@ -1100,28 +1147,39 @@ public sealed partial class HeadView : Grid, IStatusRoom
             var button = FamilyShape.LineButton - overhang;
             if (part is LineParts parts && double.IsFinite(room))
             {
-                parts.Fold(Math.Max(0, room - button - HeadLayout.ButtonOverhang), NaturalTitle());
+                parts.Fold(Math.Max(0, room - button - HeadLayout.ButtonOverhang - _phraseLeast), NaturalTitle() + _phraseMore);
             }
 
             part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             trail = part.DesiredSize.Width;
         }
 
-        _trailWide = trail;
-        var line = HeadForms.Bar(
-            room,
-            NaturalTitle(),
-            trail,
-            _searchable ? FamilyShape.LineButton - overhang + HeadLayout.PartGap - HeadLayout.ButtonOverhang : 0,
-            _rolled is null ? 0 : FamilyShape.LineButton,
-            OverviewLeast(),
-            _rolled == true && _box is null);
-
-        // [S-22484] The kind's shorter word before the type goes down: what already left stays gone, so a narrower bar never says more.
-        var shorter = _shorter?.Invoke(_name) is { Length: > 0 } word && HeadForms.Shortens(room, NaturalTitle(), trail, Natural(word)) ? word : null;
-        if (shorter is not null)
+        var search = _searchable ? FamilyShape.LineButton - overhang + HeadLayout.PartGap - HeadLayout.ButtonOverhang : 0;
+        var chevron = _rolled is null ? 0 : FamilyShape.LineButton;
+        var word = _shorter?.Invoke(_name) is { Length: > 0 } given ? given : null;
+        var little = word is null ? 0 : Natural(word);
+        HeadLine line;
+        string? shorter;
+        var roomy = true;
+        if (phrase.Length > 0)
         {
-            line = HeadForms.Bar(room, Natural(shorter), trail, 0, 0, 0, _rolled == true && _box is null);
+            var said = HeadForms.Say(room, NaturalTitle(), little, PartsStand ? trail - PartsGap : 0, search, chevron, phrase, _figured);
+            (line, _worded, shorter) = (said.Line, said.Phrase, said.Short ? word : null);
+
+            // The status comes and goes: it is drawn only where the whole phrase stands with its room to spare.
+            roomy = said.Phrase == 0 && said.Spare >= FamilyShape.LineButton;
+        }
+        else
+        {
+            _worded = -1;
+            line = HeadForms.Bar(room, NaturalTitle(), trail, search, chevron, OverviewLeast(), _rolled == true && _box is null);
+
+            // [S-22484] The kind's shorter word before the type goes down: what already left stays gone, so a narrower bar never says more.
+            shorter = HeadForms.Shortens(room, NaturalTitle(), trail, little) ? word : null;
+            if (shorter is not null)
+            {
+                line = HeadForms.Bar(room, little, trail, 0, 0, 0, _rolled == true && _box is null);
+            }
         }
 
         if (_shortened != shorter)
@@ -1144,13 +1202,24 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _title.FontSize = line.Type;
         }
 
-        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || !_searchable) && shorter is null;
-        KitStatus.Holds(this, whole || _box is not null);
+        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || !_searchable) && shorter is null && roomy;
+        _held = whole || _box is not null;
+        KitStatus.Holds(this, _held);
         return line;
     }
 
-    /// <summary>The kind's parts' width as last folded.</summary>
-    private double _trailWide;
+    /// <summary>Whether the status is drawn over this width.</summary>
+    private bool _held = true;
+
+    /// <summary>[S-22485] What the parts leave the phrase whatever they are, and how much more the whole of it takes.</summary>
+    private double _phraseLeast, _phraseMore;
+
+    /// <summary>Whether any of the kind's parts stands on the line now.</summary>
+    private bool PartsStand => _trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } some
+        && (some is not LineParts told || told.Children.Any(p => p.Visibility == Visibility.Visible));
+
+    /// <summary>The gap the parts bring to what stands before them, as far as it is the phrase's.</summary>
+    private double PartsGap => PartsStand ? Math.Clamp(Trail!.Margin.Left, 0, HeadForms.PhraseEnd) : 0;
 
     private double NaturalTitle() => Natural(_name);
 
