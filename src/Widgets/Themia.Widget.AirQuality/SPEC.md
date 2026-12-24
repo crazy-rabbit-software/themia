@@ -49,7 +49,8 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   22:00. The small hours belong to the night before them. Shorter, a moment is its day alone ("tomorrow", "Friday").
 - **[S-21232]** **The sentence** (`AirText`) names the day: "Fair until Friday" under a title bar, "Air is fair until Friday" where none
   names the subject. **Its line, one wording in every form**, says what comes and when: "Moderate on Friday evening"; "Then moderate" where the
-  sentence has said the whole moment ("until tonight") or no more fits. Air that stays as it is says how high its index goes ("Up to 30").
+  sentence has said the whole moment ("until tonight") or no more fits. Air that stays as it is says how high its index goes ("Up to 30"),
+  and nothing where it goes no higher than the reading.
   With no hours the line is the worst pollen, else the UV, and nothing over rows that say it. A sentence too narrow for its end
   ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri" or "Fair, 11 AM", with bad
   air how long ("Until tonight"). Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
