@@ -116,8 +116,8 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-1361]** Only the lines an edit touched, plus lines whose parse changed (a fence opened or
   closed), are redrawn (`NoteText.LinesToRedraw`); replacements never split a surrogate pair.
 - **[S-1362]** No word or character count, and no "Saved" (user requirement). The note's last write
-  failing (the pool's save events) is the problem glyph in the head before its search icon (`KitStatus`), its tooltip
-  "Not saved, trying again" and the same words beside the name from 280 wide ([S-21723]); a small card has the glyph in the count's place ([S-21721]).
+  failing (the pool's save events) is said once: "Not saved, trying again" in the warning's colour as the bar's phrase, from 280 wide where it stands
+  whole beside the name (the search button gives it its room, [S-21723]), else the problem glyph in the head (`KitStatus`) with those words as its tooltip; a small card has the glyph in the count's place ([S-21721]).
 - **[S-1363]** The body is the text alone under the head ([S-20235]), in the card's inset (12, [S-6703]; 4 under a title bar). The text to write in
   is Body, 14 on 20, headings BodyStrong; two weights (a bold span 600); the markdown marks tertiary, a done
   task, code and a quote secondary, everything else primary, given to the RichEdit as the roles' opaque

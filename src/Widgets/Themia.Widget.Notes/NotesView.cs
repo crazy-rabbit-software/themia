@@ -581,7 +581,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     }
 
     /// <summary>
-    /// [S-1362] "Not saved" while the note's last write failed, as the head's problem glyph (its tooltip says it), and nothing
+    /// [S-1362] "Not saved, trying again" while the note's last write failed, in the head's words or its problem glyph (<see cref="UpdatePhrase"/>), and nothing
     /// at all otherwise: no word or character count, no "Saved" (user requirement).
     /// </summary>
     private void UpdateStatus() => ShowUnsaved(_state == NoteState.Ready && _pool?.WriteFailed == true);
@@ -591,9 +591,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         var words = unsaved ? NotesStr.Notes_NotSavedTrying.Text() : string.Empty;
         var changed = words != _unsaved;
         _unsaved = words;
-
-        // [S-21721] A small card has the mark in the count's place.
-        _status.Show(unsaved && !Small ? [words] : [], busy: false, false);
         if (changed)
         {
             PadText();

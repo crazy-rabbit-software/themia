@@ -21,6 +21,10 @@ public sealed class NotePhraseTests
         => Assert.Equal(words, NotePhrase.Bar(width, open, Now.AddDays(-1), Now, unsaved, _ => true));
 
     [Fact]
+    public void S1362_the_words_of_a_note_not_saved_stand_whole_or_give_their_place_to_the_glyph()
+        => Assert.Equal(string.Empty, NotePhrase.Bar(400, 3, Now, Now, unsaved: true, _ => false));
+
+    [Fact]
     public void S21723_beside_a_long_name_how_long_ago_goes_before_what_is_left()
         => Assert.Equal("3 left", NotePhrase.Bar(400, 3, Now.AddDays(-1), Now, unsaved: false, words => words.Length < 10));
 
