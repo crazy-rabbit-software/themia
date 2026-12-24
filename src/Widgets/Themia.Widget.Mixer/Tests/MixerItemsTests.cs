@@ -200,6 +200,7 @@ public sealed class MixerItemsTests
     [InlineData(20, 20, "")]
     [InlineData(80, 20, "No sound")]
     [InlineData(60, 60, "No sound")]
+    [InlineData(130, 30, "Mixer|No sound")]
     [InlineData(300, 30, "Mixer|No app is playing")]
     public void S21020_and_that_none_does(double width, double height, string words)
     {
@@ -247,6 +248,12 @@ public sealed class MixerItemsTests
         Assert.Equal("Microsoft Edge", MixerItems.Title("Microsoft Edge", 400, false, Wide));
         Assert.Equal(["Edge", "Teams"], new[] { "Microsoft Edge", "Microsoft Teams" }.Select(n => MixerItems.Title(n, 150, true, Wide)));
         Assert.Equal("Discord", MixerItems.Title("Discord", 110, true, Wide));
+
+        // A Regular item: the line over the slider, which the word at its end shares.
+        Assert.Equal("Edge", MixerItems.Title("Microsoft Edge", 150, false, Wide, regular: true));
+        Assert.Equal("Microsoft Edge", MixerItems.Title("Microsoft Edge", 180, false, Wide, regular: true));
+        Assert.Equal("Edge", MixerItems.Title("Microsoft Edge", 180, false, Wide, regular: true, says: "Muted"));
+        Assert.Equal("Edge", MixerItems.Title("Microsoft Edge", 180, true, Wide, regular: true));
     }
 
     [Fact]

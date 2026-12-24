@@ -322,7 +322,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         Item Row(MixerRow row, bool dimmed)
         {
             var item = MixerItems.Item(row, dimmed, pictures, MixerItems.Says(row, density == ItemDensity.Regular, wide), () => OnMute(row.Key), v => OnLevel(row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(row.Key, h));
-            return density == ItemDensity.Compact ? item with { Title = MixerItems.Title(item.Title, wide, pictures, _ruler.Wide) } : item;
+            return item with { Title = MixerItems.Title(item.Title, wide, pictures, _ruler.Wide, density == ItemDensity.Regular, item.End?.Value) };
         }
 
         _list.Show([.. shown.Values.Select(s => Row(s.Row, s.Dimmed))], pictures ? MixerItems.Draw : MixerItems.Unled);

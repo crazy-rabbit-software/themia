@@ -26,7 +26,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   300 x 180 with its title bar. Tests `MixerItemsTests.S21022_`.
 - **[S-21021]** **What an app is doing**: Playing, Silent or Muted, in the list item's own column ([S-21618]): on a Compact row from 380 wide, on a
   Regular one at the slider's end from 260 wide always, narrower only when it is not simply playing. A second column comes where each still says
-  it (two from 760, three from 1140), so a wider card never says less. A name that does not fit goes without "Microsoft " first. Where no app shown has an icon (App
+  it (two from 760, three from 1140), so a wider card never says less. A name that does not fit, in either form, goes without "Microsoft " first. Where no app shown has an icon (App
   icons off too) there is no lead column. An app that is heard (playing and not muted) has its name in the primary text, any other in
   the secondary; muted, its slider stands quiet at the level it goes back to. The title bar says how many are heard, "3 playing", the number alone where the words do not fit.
   A card under 100 high keeps to the apps that are heard (to all when none is), as Compact lines, as many as stand whole; one under 150 wide
@@ -36,7 +36,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   new comes after them: an app muted or dragged free never leaves from under the hand ([S-443]'s reason). Tests `MixerItemsTests.S21023_`.
 - **[S-21020]** **A card too small for the title bar and an app** (under 60 high or 100 wide) says how many apps are heard: in 20 x 20 the
   first one's icon, in 40 x 20 two (their number where none has an icon to show), then "3 playing", as a small square "3" over "playing", as a line "Mixer" with "3 playing" at its end and
-  from 260 wide up to three icons before it. It is the frame's small face ([S-21610]), so from there on the title bar always stands over the list and its count is never lost; none: a silent speaker, "No sound", "No app is playing", or why (no output device) where that stands whole. Tests `MixerItemsTests.S21020_`.
+  from 260 wide up to three icons before it. It is the frame's small face ([S-21610]), so from there on the title bar always stands over the list and its count is never lost; none: the speaker, "No sound" (beside the name from where both stand), "No app is playing", or why (no output device) where that stands whole. Tests `MixerItemsTests.S21020_`.
 - **[S-19761]** **An app's item** (`MixerItems.Item`): the lead its own icon (App icons on, [S-19003]) or the glyph (an app's,
   the system sounds' bell), never replaced and never a button; the mute's glyph the level's band, crossed out while muted, the
   slider then at the level it goes back to ([S-21021]); a quiet app's name in the secondary role, "(not playing)" in its tooltip ([S-1228]). Dragged

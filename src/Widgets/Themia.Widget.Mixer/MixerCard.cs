@@ -79,8 +79,11 @@ public static class MixerCard
         {
             var side = CardForms.Side(bare);
             var line = Math.Ceiling(strong.LineHeight);
-            var says = problem is null ? Says(heard) : words;
-            var (name, count) = (wide(title, strong), wide(says, caption));
+            var name = wide(title, strong);
+
+            // None: "No app is playing" where it stands beside the name, else the shorter words, so the name is not lost to it.
+            var says = problem is not null || (heard == 0 && (2 * side) + name + FamilySpace.GlyphGap + wide(Says(0), caption) > width) ? words : Says(heard);
+            var count = wide(says, caption);
             var middle = CardForms.Middle(height, line);
             if (width >= CardForms.Of(120) && (2 * side) + name + FamilySpace.GlyphGap + count <= width)
             {
@@ -115,7 +118,7 @@ public static class MixerCard
             return new MixerSmallPlan([Middle(CardForms.Middle(height, under), LocaleFormat.Integer(heard), caption with { SemiBold = true }, ColourRole.TextPrimary)], [], default);
         }
 
-        // Too small for words: the icons of the apps that are heard, or a silent speaker.
+        // Too small for words: the icons of the apps that are heard, or the speaker.
         var fit = Math.Min(heard, width >= (2 * icon) + IconGap ? 2 : 1);
         var from = CardForms.Middle(width, (Math.Max(1, fit) * (icon + IconGap)) - IconGap);
         var boxes = Enumerable.Range(0, Math.Max(1, fit)).Select(i => new GraphBox(from + (i * (icon + IconGap)), CardForms.Middle(height, icon), icon, icon)).ToList();

@@ -13,7 +13,7 @@ internal sealed partial class MixerSmallView : PlacedPanel
 {
     private readonly TextRuler _ruler = new();
     private readonly CardTexts _texts = new();
-    private readonly FrameworkElement _silent = Family.Glyph(Glyphs.Volume0, role: ColourRole.TextTertiary);
+    private readonly FrameworkElement _silent = Family.Glyph(Glyphs.Speakers, role: ColourRole.TextTertiary);
     private readonly Func<MixerRow, FrameworkElement> _icon;
     private List<(string Key, FrameworkElement Icon)> _icons = [];
     private IReadOnlyList<MixerRow> _heard = [];
