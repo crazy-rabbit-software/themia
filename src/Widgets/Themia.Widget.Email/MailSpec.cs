@@ -5,6 +5,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
 
 namespace Themia.Widget.Email;
 
@@ -39,27 +40,102 @@ public static class MailSpec
     }
 
     /// <summary>
-    /// [S-16971] [S-2270] [S-17333] A message as the item base's item at <paramref name="now"/>: the sender's monogram its lead (the
-    /// mail glyph where the row's 16 lead holds no initials), the sender the title (unread strong and primary, read plain and
-    /// secondary), the subject under it (the preview after it where
-    /// <paramref name="preview"/>), when it came at the end (the kit's compact age), the account's name the note.
+    /// [S-22042] What the table can say of a message, in the order it matters: from whom, when, the subject, its first words, and the
+    /// account where several are read. The subject stands cut from 120, the first words from 160.
     /// </summary>
-    public static Themia.Sdk.Items.Item Base(KitItem message, bool preview, DateTimeOffset now, Locale locale)
+    public static IReadOnlyList<ItemField> Fields() =>
+    [
+        new(ItemPart.Title),
+        new(ItemPart.End, Right: true),
+        new(ItemPart.Subtitle) { Least = 120 },
+        new(ItemPart.Subtitle, Cell: 0, Title: Str.Email_Col_Preview.Text()) { Least = 160 },
+        new(ItemPart.Note),
+    ];
+
+    /// <summary>
+    /// [S-22040] [S-22041] [S-2270] A message as the shared list item at <paramref name="now"/>, in the item size <paramref name="config"/>
+    /// draws: who wrote, about what, how it begins and how long ago. The sender's monogram leads; unread is the sender strong and
+    /// primary over a primary subject, read plain and secondary; no size, height or mark tells it.
+    /// </summary>
+    /// <param name="address">The sender's address, under the name in a wide card where one account is read; null or the name again: nothing there.</param>
+    /// <param name="merged">Several accounts are read: the account's name stands before the age, and under the sender in a wide card.</param>
+    public static Themia.Sdk.Items.Item Base(KitItem message, EmailConfig config, DateTimeOffset now, Locale locale, string? address = null, bool merged = false)
     {
         ArgumentNullException.ThrowIfNull(message);
-        var subject = message.Subtitle ?? string.Empty;
-        var line = preview && message.Preview is { Length: > 0 } text ? subject.Length > 0 ? $"{subject} – {text}" : text : subject;
-        var when = KitText.When(locale, message.When, KitTime.Compact, now);
+        ArgumentNullException.ThrowIfNull(config);
+        var unread = message.Emphasis;
+        bool Shown(ItemPart part) => !config.HiddenParts.Contains(part);
+
+        var subject = Shown(ItemPart.Subtitle) ? ItemFact.Of(message.Subtitle, unread ? ColourRole.TextPrimary : ColourRole.TextSecondary) : null;
+        var preview = Themia.Sdk.Parts.PartRules.Shows(config, EmailDetail.Preview) ? message.Preview : null;
+        var account = merged && Shown(ItemPart.Note) && message.Badges is [{ Text: { Length: > 0 } label }, ..] ? label : string.Empty;
+        var age = message.When?.At is { } at ? ItemEnd.Age(locale, at, now) : null;
+        var table = ((IItemList)config).Arrangement == ItemStyle.Table;
+
+        // A message without a date has its account alone at the end, never a dot with nothing after it.
+        var end = age ?? (table || account.Length == 0 ? null : ItemEnd.Text(account));
+
         return new Themia.Sdk.Items.Item(
             message.Id,
             message.Title,
             new ItemLead(Glyphs.Mail, Monogram: Formatting.Monogram(message.Title)),
-            line,
-            when.Length > 0 ? ItemEnd.Text(when) : null,
-            Note: message.Badges is [{ Text: { Length: > 0 } account }, ..] ? account : string.Empty,
+            message.Subtitle ?? string.Empty,
+            end,
+            Note: account,
             Tooltip: message.Tooltip ?? string.Empty,
-            Strong: message.Emphasis,
-            Muted: !message.Emphasis);
+            Strong: unread,
+            Muted: !unread,
+            SubtitleRole: unread ? ColourRole.TextPrimary : ColourRole.TextSecondary)
+        {
+            Lines = Lines(config.Drawn(), subject, preview, unread, account.Length > 0 ? account : string.Equals(address, message.Title, StringComparison.OrdinalIgnoreCase) ? null : address)
+                with { Before = age is null ? null : ItemLines.Context(account) },
+            Cells = [new ItemCell(preview ?? string.Empty, Role: ColourRole.TextTertiary)],
+        };
+    }
+
+    /// <summary>[S-22040] The lines of a message in <paramref name="density"/>: a larger size says more of the message, never the same larger.</summary>
+    private static ItemLines Lines(ItemDensity density, ItemFact? subject, string? preview, bool unread, string? under)
+    {
+        // The first words stand under what they follow: tertiary on the subject's own line and in a read message.
+        var quiet = ItemFact.Of(preview, ColourRole.TextTertiary);
+        var words = ItemFact.Of(preview, unread ? ColourRole.TextSecondary : ColourRole.TextTertiary);
+        var wide = subject is null ? null : new ItemWide(subject, ItemFact.Of(under), words);
+        var lines = new ItemLines { Lead = ItemLeadKind.Person, Wide = wide };
+        return density switch
+        {
+            ItemDensity.Compact => lines with { Also = subject, AlsoCuts = true },
+            ItemDensity.Dense => lines with { Second = subject is null ? null : new ItemLine(subject) { After = quiet } },
+            _ => lines with { Second = subject is null ? null : new ItemLine(subject), Third = words is null ? null : new ItemLine(words) },
+        };
+    }
+
+    /// <summary>[S-22047] What the title bar says of the list: "3 unread", as many as are listed; nothing where none is.</summary>
+    public static string Phrase(int? unread) => unread is > 0 and var n ? EmailStr.Email_Head_Unread.Format(("count", LocaleFormat.Integer(n))) : string.Empty;
+
+    /// <summary>
+    /// [S-22048] What the widget says in a card too small for its list (root [S-22110]): how many are unread, then the list's first message as
+    /// the list says it, then who wrote the ones after it.
+    /// </summary>
+    /// <param name="messages">The messages as the list draws them (<see cref="Base"/>), in its order.</param>
+    public static ListFace Face(IReadOnlyList<Themia.Sdk.Items.Item> messages, int unread, EmailConfig config, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(messages);
+        ArgumentNullException.ThrowIfNull(config);
+        var density = config.Drawn();
+        return new ListFace
+        {
+            Answer = ListAnswer.Of(LocaleFormat.Integer(locale, unread), n => EmailStr.Email_Head_Unread.Format(locale, ("count", n))),
+            First = messages.Count == 0 ? null : new ListFaceItem(messages[0].Title)
+            {
+                End = messages[0].End is { } end ? ItemFact.Of(end.Value) : null,
+                EndFrom = density == ItemDensity.Compact ? ItemRows.Narrow : ItemRows.Slim,
+                Second = config.HiddenParts.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(messages[0].Subtitle, messages[0].SubtitleRole),
+                Lead = ItemLeadKind.Person,
+            },
+            Others = [.. messages.Skip(1).Select(m => m.Title)],
+            Row = ItemLayout.RowNatural(density),
+            Glyph = Glyphs.Mail,
+        };
     }
 
     /// <summary>[S-16971] A message's words for its parts: From, Subject, Account, Date.</summary>
