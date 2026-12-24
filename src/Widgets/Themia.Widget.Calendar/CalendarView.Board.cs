@@ -36,9 +36,6 @@ internal sealed partial class CalendarView
 
     private readonly TextRuler _ruler = new();
 
-    /// <summary>[S-21888] The figure beside the title: "2h 45m to come".</summary>
-    private readonly TextBlock _figure = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
-
     private bool _bareGround;
 
     /// <summary>Whether the kind is drawn from a board.</summary>
@@ -58,23 +55,21 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>[S-21888] The title bar's figure, there from a bar <see cref="FigureFrom"/> wide; the first to give way in it.</summary>
-    private void ShowFigure(bool ready)
+    private IReadOnlyList<EventPiece> BoardFigure()
     {
-        var facts = ready && Boarded && _card.Width >= BoardSheet.Of(FigureFrom) ? Facts() : null;
-        IReadOnlyList<EventPiece> said = facts is null ? [] : _config switch
+        if (_card.Width < BoardSheet.Of(FigureFrom))
+        {
+            return [];
+        }
+
+        var facts = Facts();
+        return _config switch
         {
             CalendarDayConfig => DayBoard.Figure(facts, _anchor),
             CalendarWeekConfig => WeekBoard.Figure(facts, Range().First, _card.Width >= BoardSheet.Of(OverlapFrom)),
             CalendarAgendaConfig => AgendaBoard.Figure(facts),
             _ => [],
         };
-        _figure.Inlines.Clear();
-        foreach (var piece in said)
-        {
-            _figure.Inlines.Add(Family.Run(FamilyType.Caption with { SemiBold = piece.Strong }, piece.Role, piece.Text));
-        }
-
-        _paging.Want(_figure, said.Count > 0);
     }
 
     /// <summary>Draw the kind's board into the body; while its first events are read, that.</summary>

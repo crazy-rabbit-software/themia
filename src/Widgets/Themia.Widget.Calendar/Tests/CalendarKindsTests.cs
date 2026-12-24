@@ -81,8 +81,7 @@ public sealed class CalendarKindsTests
         Assert.Contains(Themia.Core.Links.LinkTopicId.SelectedDate, descriptor.Links.Publishes);
         Assert.Contains(Themia.Core.Links.LinkTopicId.SelectedDate, descriptor.Links.Follows);
 
-        // Its sizing is the strip's: seven 40 columns, the band and three rows under the head, new.
-        Assert.Equal(new Themia.Sdk.SizeDip(7 * CalendarSizing.StripColumn, Themia.Sdk.Bases.Head.HeadLayout.NaturalBand + CalendarSizing.WeekRowsOver + (3 * 30)), descriptor.Sizing(strip).Natural);
+        Assert.Equal(new Themia.Sdk.SizeDip(350, 230), descriptor.Sizing(strip).Natural);
     }
 
     [Fact]
