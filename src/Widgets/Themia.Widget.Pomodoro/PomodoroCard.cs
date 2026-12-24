@@ -39,8 +39,9 @@ public static class PomodoroCard
         return FigureTemplateOf(PomodoroCycle.Clock(longest));
     }
 
-    /// <summary>[S-21569] Whether the phase and its round stand over the figure: in the title bar, or as the name of a card too small for one. Else the facts say them.</summary>
-    public static bool Titled(bool bar, double width, double height) => bar || width < TimeFrameLayout.PanelWidth || height < TimeFrameLayout.PanelHeight;
+    /// <summary>[S-21569] Whether the phase and its round stand over the figure: in the title bar, or as the name of a card too small for one. Else the facts say them.
+    /// The lengths are the whole card's, compared to the nearest whole one: an arranged length is rounded to the display's pixels.</summary>
+    public static bool Titled(bool bar, double width, double height) => bar || Math.Round(width) < TimeFrameLayout.PanelWidth || Math.Round(height) < TimeFrameLayout.PanelHeight;
 
     /// <summary>What the frame shows. <paramref name="titled"/>: <see cref="Titled"/>.</summary>
     public static TimeShown Shown(Locale locale, PomodoroPlan plan, TimeZoneInfo zone, PomodoroActs acts, bool titled = true)
