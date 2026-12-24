@@ -281,7 +281,8 @@ public sealed partial class MessageView : Panel
     private MessageMeasure? _parts;
     private (double Scale, string? Font, int Spacing) _partsOf;
 
-    private double ButtonWide(string label, TypeStep step, double padding) => Math.Ceiling(Wide(label, step) + (2 * (padding + FamilyShape.Hairline)));
+    /// <summary>With a spare one: a button on half a DIP is rounded to the screen's pixels, which would shave its last letter.</summary>
+    private double ButtonWide(string label, TypeStep step, double padding) => Math.Ceiling(Wide(label, step) + (2 * (padding + FamilyShape.Hairline))) + 1;
 
     /// <summary>The widths the text may break between: its words, or in a script that breaks without spaces its letters.</summary>
     private MessageText Text(string text, TypeStep step)
