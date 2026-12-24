@@ -438,6 +438,109 @@ public sealed class BoardTests
         Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Distinct().Take(60)));
     }
 
+    [Theory]
+    [InlineData("day")]
+    [InlineData("hours")]
+    public void S21886_the_line_of_now_runs_through_no_letters(string kind)
+    {
+        var failures = new List<string>();
+        var lines = 0;
+        foreach (var minute in Enumerable.Range(0, 24).Select(i => i * 5))
+        {
+            var facts = Real(now: At(23, 10 + (minute / 60), minute % 60));
+            foreach (var width in Wides.Where(w => w >= 260))
+            {
+                foreach (var height in Highs.Where(h => h >= 260))
+                {
+                    var parts = kind == "day"
+                        ? DayBoard.Of(facts, Today, width, height, double.PositiveInfinity)
+                        : WeekBoard.Of(facts, Sunday, hours: true, width, height, figured: true);
+                    foreach (var now in parts.OfType<BoardFill>().Where(f => f is { Paint: BoardPaint.Role, Role: ColourRole.TextPrimary, Box.Height: 2 }))
+                    {
+                        lines++;
+                        failures.AddRange(parts.OfType<BoardText>().Where(t =>
+                        {
+                            var air = Math.Floor((t.Step.LineHeight - t.Step.FontSize) / 2);
+                            var said = t.Lines > 1 ? t.Box.Width : Math.Min(t.Box.Width, t.Pieces.Sum(p => Near(p.Text, t.Step with { SemiBold = p.Strong })));
+                            var from = t.Align == BoardAlign.End ? t.Box.X + t.Box.Width - said : t.Box.X;
+                            return now.Box.X < from + said && now.Box.X + now.Box.Width > from && now.Box.Y < t.Box.Y + t.Box.Height - air && now.Box.Y + 2 > t.Box.Y + air;
+                        }).Select(t => $"{width}x{height} {minute}: {t.Pieces[0].Text}"));
+                    }
+                }
+            }
+        }
+
+        Assert.True(lines > 0);
+        Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Take(40)));
+    }
+
+    [Fact]
+    public void S21892_the_mark_of_now_never_meets_todays_pill()
+    {
+        var failures = new List<string>();
+        foreach (var width in Wides.Where(w => w >= 100))
+        {
+            foreach (var height in Highs.Where(h => h >= 100))
+            {
+                var parts = WeekBoard.Of(Real(), Sunday, hours: false, width, height, figured: false);
+                foreach (var pill in parts.OfType<BoardFill>().Where(f => f.Role == ColourRole.Accent && f.Paint == BoardPaint.Role))
+                {
+                    failures.AddRange(parts.OfType<BoardTrack>().Where(t => t.Track.Now is not null && t.Box.X < pill.Box.X + pill.Box.Width
+                        && t.Box.Y < pill.Box.Y + pill.Box.Height && t.Box.Y + t.Box.Height > pill.Box.Y).Select(t => $"{width}x{height}: {t.Box} on {pill.Box}"));
+                }
+            }
+        }
+
+        Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Take(40)));
+    }
+
+    [Theory]
+    [InlineData(400)]
+    [InlineData(800)]
+    [InlineData(1000)]
+    public void S21882_a_day_with_nothing_to_come_has_its_track_over_the_whole_width(double width)
+    {
+        var track = DayBoard.Of(Real([], born: false), Today, width, 460, double.PositiveInfinity).OfType<BoardTrack>().First();
+
+        Assert.Equal(width - (2 * BoardSheet.Side), track.Box.Width);
+    }
+
+    [Theory]
+    [InlineData("day")]
+    [InlineData("tracks")]
+    [InlineData("agenda")]
+    public void S20055_a_low_transparent_board_draws_nothing_past_its_card(string kind)
+    {
+        var failures = new List<string>();
+        foreach (var facts in new[] { Real(), Real([], born: false), Real(locale: Locale.De) })
+        {
+            foreach (var width in Wides.Where(w => w >= 100))
+            {
+                for (var height = 30.0; height <= 140; height += 2)
+                {
+                    var (over, foot) = BoardSheet.Over(height);
+                    var tall = height + over + foot;
+                    if (kind == "agenda" && AgendaBoard.Lists(width, height))
+                    {
+                        continue;
+                    }
+
+                    var parts = kind switch
+                    {
+                        "day" => DayBoard.Of(facts, Today, width, tall, double.PositiveInfinity),
+                        "agenda" => AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), width, tall),
+                        _ => WeekBoard.Of(facts, Sunday, hours: false, width, tall, figured: false),
+                    };
+                    
+                    // The letters, not the empty part of their line.
+                    failures.AddRange(parts.OfType<BoardText>().Where(p => ((p.Step.LineHeight - p.Step.FontSize) / 2) is var air && (p.Box.Y + air < over || p.Box.Y + p.Box.Height - air - over > height)).Select(p => $"{width}x{height}: {p.Box}"));
+                }
+            }
+        }
+
+        Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Take(60)));
+    }
+
     [Fact]
     public void S21883_a_title_bar_never_cuts_its_date_nor_costs_the_search_for_its_figure()
     {

@@ -94,6 +94,12 @@ public sealed class BoardSheet
     /// <summary>[S-20827] Where the mark of a failed sync stands on a board <paramref name="width"/> wide without a title bar: at the right end of its headline's line.</summary>
     public static GraphBox Mark(double width) => new(width - Side - FamilyShape.Icon, Of(6), FamilyShape.Icon, FamilyShape.Icon);
 
+    /// <summary>
+    /// [S-20055] How far a transparent board without a title bar stands over its card, at the top and at the foot: the room a board keeps there
+    /// at the least. A low one is centred and keeps none, so it takes the form of its real height.
+    /// </summary>
+    public static (double Top, double Foot) Over(double height) => height < Of(100) ? default : (Of(6), Of(2));
+
     private readonly List<BoardPart> _parts = [];
 
     public IReadOnlyList<BoardPart> Parts => _parts;
@@ -126,6 +132,40 @@ public sealed class BoardSheet
 
     public void Text(double x, double y, double width, TypeStep step, string text, ColourRole role = ColourRole.TextPrimary, BoardAlign align = BoardAlign.Start, int lines = 1)
         => Text(x, y, width, step, [new EventPiece(text, role)], align, lines);
+
+    /// <summary>
+    /// The line of now over a field, from <paramref name="x"/>, <paramref name="y"/> its middle: it leaves out the texts it would run through,
+    /// for a name with a line through it reads as called off. Drawn after them.
+    /// </summary>
+    public void NowLine(double x, double y, double width, Func<string, TypeStep, double> wide)
+    {
+        ArgumentNullException.ThrowIfNull(wide);
+        var (top, end) = (Math.Round(y) - 1, x + width);
+        foreach (var text in _parts.OfType<BoardText>().Where(t => t.Box.X >= x && t.Box.X < end && Crossed(t, top)).OrderBy(t => t.Box.X).ToList())
+        {
+            var said = text.Lines > 1 ? text.Box.Width : Math.Min(text.Box.Width, text.Pieces.Sum(p => wide(p.Text, text.Step with { SemiBold = p.Strong })));
+            var from = text.Align == BoardAlign.End ? text.Box.X + text.Box.Width - said : text.Box.X;
+            Segment(x, from - FamilySpace.S1);
+            x = Math.Max(x, from + said + FamilySpace.S1);
+        }
+
+        Segment(x, end);
+
+        void Segment(double from, double to)
+        {
+            if (to - from >= 2)
+            {
+                Add(new BoardFill(new GraphBox(from, top, to - from, 2), BoardPaint.Role, ColourRole.TextPrimary, Radius: 1));
+            }
+        }
+    }
+
+    /// <summary>Whether a line 2 high at <paramref name="top"/> runs through the letters of <paramref name="text"/>, not the empty part of their line.</summary>
+    private static bool Crossed(BoardText text, double top)
+    {
+        var air = Math.Floor((text.Step.LineHeight - text.Step.FontSize) / 2);
+        return top + 2 > text.Box.Y + air && top < text.Box.Y + text.Box.Height - air;
+    }
 
     /// <summary>A track whose events stand at <paramref name="y"/> (its box starts over them, for the mark of now).</summary>
     public void Track(double x, double y, double width, DayTrack track, double mark = DayTrack.Mark, bool axis = false)
