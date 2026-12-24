@@ -18,6 +18,9 @@ public static class AdapterRows
     /// <summary>[S-22171] From here on a link's share in use is said (one percent).</summary>
     public const double InUseFrom = 0.01;
 
+    /// <summary>[S-22177] From here on a Compact item has room for a rate's whole unit beside a name; under it the unit is its first letter ("42 K").</summary>
+    public const double UnitFrom = 140;
+
     /// <summary>[S-22173] An adapter's parts: no lead (a column of one glyph is filler), no bar (a rate has no whole); the rate before the facts, as the table's columns stand.</summary>
     public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Title, ItemPart.End, ItemPart.Subtitle];
 
@@ -33,7 +36,7 @@ public static class AdapterRows
     /// session has moved.
     /// </summary>
     /// <param name="address">Its local address; null for none.</param>
-    /// <param name="width">The item's width: from <see cref="ItemRows.Roomy"/> the session has its long wording, under <see cref="ItemRows.Slim"/> a Compact item's rate stands without its unit.</param>
+    /// <param name="width">The item's width: from <see cref="ItemRows.Roomy"/> the session has its long wording, under <see cref="UnitFrom"/> a Compact item's unit is its first letter.</param>
     public static Item Of(Locale locale, InterfaceRate adapter, string? address, ItemStyle style, double width = ItemLayout.ColumnLeast, IReadOnlyCollection<ItemPart>? hidden = null)
     {
         var idle = Idle(adapter);
@@ -43,10 +46,10 @@ public static class AdapterRows
         var lines = style switch
         {
             ItemStyle.ColumnList => new ItemLines(),
-            ItemStyle.DenseList => new ItemLines { Second = new ItemLine(Wordings(ItemFact.Join(address, link), ItemFact.Of(address)), up) },
+            ItemStyle.DenseList => new ItemLines { Second = new ItemLine([.. link is null ? [] : Whole(ItemFact.Join(address, link)), .. Addresses(address)], up) },
             _ => new ItemLines
             {
-                Second = new ItemLine(ItemFact.Of(address), up),
+                Second = new ItemLine(Addresses(address), up),
                 Third = new ItemLine(Wordings(ItemFact.Join(link, InUse(locale, adapter)), ItemFact.Of(link)), ItemFact.Of(Session(locale, adapter, width >= ItemRows.Roomy))),
             },
         };
@@ -61,21 +64,33 @@ public static class AdapterRows
             hidden);
     }
 
-    /// <summary>"192.168.1.42 · 1.2 Gbps link", and the address alone where that does not fit; one wording where they are the same.</summary>
+    /// <summary>
+    /// [S-22176] An address, whole or not at all: the start of one names a network and no PC. A long one (IPv6) stands by its two ends where it does not fit
+    /// ("fe80:…:3c4d").
+    /// </summary>
+    public static IReadOnlyList<ItemFact> Addresses(string? address)
+        => address is { Length: > 0 } && address.Split('%')[0].Split(':', StringSplitOptions.RemoveEmptyEntries) is { Length: > 2 } parts
+            ? [.. Whole(ItemFact.Of(address)), .. Whole(ItemFact.Of($"{parts[0]}:\u2026:{parts[^1]}"))]
+            : Whole(ItemFact.Of(address));
+
+    private static ItemFact[] Whole(ItemFact? fact) => fact is null ? [] : [fact with { Uncut = true }];
+
+    /// <summary>"1.2 Gbps link · 2% in use", and the link alone where that does not fit; one wording where they are the same.</summary>
     private static ItemFact[] Wordings(ItemFact? full, ItemFact? brief)
         => full is null ? [] : brief is null || brief.Equals(full) ? [full] : [full, brief];
 
     /// <summary>
     /// The download as a reading behind its quiet arrow, none in a table, whose column says what it is; "Idle" at rest, in a narrow item in a
-    /// reading's place, so it is said at every width a rate is. A Compact item under <see cref="ItemRows.Slim"/> has the figure alone.
+    /// reading's place, so it is said at every width a rate is. [S-22177] A Compact item under <see cref="ItemRows.Slim"/> has no arrow, and under
+    /// <see cref="UnitFrom"/> the unit's first letter: never a figure without one.
     /// </summary>
     private static ItemEnd End(Locale locale, InterfaceRate adapter, ItemStyle style, double width)
     {
         var held = MeterWords.RateHeld(locale);
-        if (style == ItemStyle.ColumnList && width < ItemRows.Slim)
+        var small = style == ItemStyle.ColumnList && width < ItemRows.Slim;
+        if (small && width < UnitFrom)
         {
-            var figure = MeterWords.RateFigure(locale, adapter.Down);
-            return ItemEnd.Reading(Idle(adapter) ? LocaleFormat.Integer(locale, 0) : figure.Least ?? figure.Value, string.Empty) with { Hold = MeterWord.Of(held).Value };
+            held = Brief(MeterWords.RateFigure(locale, HeldRate));
         }
 
         if (Idle(adapter))
@@ -84,8 +99,40 @@ public static class AdapterRows
             return width >= ItemRows.Narrow ? ItemEnd.Text(idle) with { Large = true, Hold = held } : ItemEnd.Reading(idle, string.Empty) with { Role = ColourRole.TextSecondary, Hold = held };
         }
 
-        var word = MeterWord.Of(MeterWords.Rate(locale, adapter.Down));
-        return ItemEnd.Reading(word.Value, word.Unit) with { Arrow = style == ItemStyle.Table ? null : Glyphs.TrendDown, Hold = held };
+        var word = MeterWords.RateFigure(locale, adapter.Down);
+        return ItemEnd.Reading(word.Value, small && width < UnitFrom ? word.Brief ?? word.Unit : word.Unit) with { Arrow = small || style == ItemStyle.Table ? null : Glyphs.TrendDown, Hold = held };
+    }
+
+    /// <summary>The rate <see cref="MeterWords.RateHeld"/> writes.</summary>
+    private const double HeldRate = 888.0 * (1 << 20);
+
+    private static string Brief(MeterWord word) => word.Value + (word.Brief ?? word.Unit);
+
+    /// <summary>
+    /// [S-22178] What the rolled-up bar says beside its title, longest first, and the same at the widest it can become: the adapter that is connected and its download
+    /// ("Wi-Fi 3.4 MB/s", "3.4 MB/s"; "Idle" at rest), the first of the list that has an address, else the first. Nothing for no adapter.
+    /// </summary>
+    /// <param name="shown">The adapters shown, in the list's order.</param>
+    public static (IReadOnlyList<IReadOnlyList<MeterRun>> Words, IReadOnlyList<IReadOnlyList<MeterRun>> Held) Rolled(Locale locale, IReadOnlyList<InterfaceRate> shown, IReadOnlyDictionary<string, string> addresses)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        ArgumentNullException.ThrowIfNull(addresses);
+        if (shown.Count == 0)
+        {
+            return ([], []);
+        }
+
+        var adapter = shown.FirstOrDefault(a => addresses.ContainsKey(a.Id));
+        adapter = adapter.Id is null ? shown[0] : adapter;
+        var idle = Idle(adapter);
+        var figure = idle ? NetworkAdaptersStr.NetworkAdapters_Row_Idle.Text(locale) : MeterWords.Rate(locale, adapter.Down);
+        MeterRun[][] Said(string rate)
+        {
+            var strong = new MeterRun(rate, MeterStep.CaptionStrong, idle ? ColourRole.TextSecondary : ColourRole.TextPrimary);
+            return [[new MeterRun(adapter.Name + " ", MeterStep.Caption, ColourRole.TextSecondary), strong], [strong]];
+        }
+
+        return (Said(figure), Said(MeterWords.RateHeld(locale)));
     }
 
     /// <summary>"↑ 286 KB/s".</summary>

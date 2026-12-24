@@ -28,13 +28,12 @@ Tests: `Tests/AdapterRowsTests.cs`, `Tests/NetworkAdaptersTests.cs`.
 
 Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; a Transparent list with a frosted design.
 - **[S-20412]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Network adapters" its
-  title until renamed. Rolled up, its overview is how many of the adapters shown are connected (they have an address,
-  `NetworkAdaptersRules.Connected`). The head's band is counted in every size. Tests `NetworkAdaptersTests.S20412_`.
+  title until renamed ([S-22179]). Rolled up it says what the connected one downloads ([S-22178]). The head's band is counted in every size. Tests `AdapterRowsTests.S22178_`.
 - **[S-22170]** **An adapter as an item of the shared list** (owner, 2026-12-23, WR-170..174; root [S-21591]..[S-21608]; `AdapterRows.Of`), no
   lead: a column of one glyph is filler. Compact: name | "↓ 3.4 MB/s". Dense: name | "↓ 3.4 MB/s" / "192.168.1.42 · 1.2 Gbps link" |
   "↑ 286 KB/s". Regular: name | download / address | upload / link with its share in use | what the session moved. Both directions under
   half a kilobyte a second: "Idle" in the secondary role, no upload. What an adapter has not (an address, a link speed) leaves no trace.
-  Under 160 wide a Compact item says the rate's figure alone, in MB/s ("3.4"). Tests `AdapterRowsTests.S22170_`, `AdapterFaceTests.S22170_`.
+  Under 160 wide a Compact item has no arrow ([S-22177]). Tests `AdapterRowsTests.S22170_`, `AdapterFaceTests.S22170_`.
 - **[S-22171]** "2% in use" is the busier direction over the link's speed, from 1 % on. The session is "↓ 2.8 GB ↑ 318 MB", in an item 400 wide
   and more with "this session" after it: the width's rule, never a text's. Tests `AdapterRowsTests.S22171_`.
 - **[S-22172]** **The order**: the user's first, then by what moves over them, the busiest first, the idle ones last by name. Another adapter
@@ -49,3 +48,10 @@ Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; a Transpa
   `AdapterRowsTests.S22174_`, `NetworkAdaptersTests.S22173_`.
 - **[S-22175]** **In a card too small for its title bar and items** (`AdapterFace`; the shared small forms, [S-22110]): the first adapter's name and
   download; "Idle" at rest; a larger card never says less of it ([S-22111]). Tests `AdapterFaceTests.S22175_`.
+- **[S-22176]** **An address stands whole or not at all**: the start of one names a network and no PC. A long one (IPv6) stands by its two ends
+  where it does not fit ("fe80:…:3c4d"). Tests `AdapterRowsTests.S22176_`.
+- **[S-22177]** **A rate always has its unit**, in the unit that fits it ("42 KB/s"): in a Compact item under 140 wide, which has no room for both a name and the whole
+  unit, its first letter ("42 K"). Tests `AdapterRowsTests.S22177_`.
+- **[S-22178]** **Rolled up the bar says what the connected adapter downloads**: "Wi-Fi 3.4 MB/s", narrower "3.4 MB/s", "Idle" at rest. It is the first of the
+  list that has an address (one listed for its traffic alone has none now), else the first. Tests `AdapterRowsTests.S22178_`.
+- **[S-22179]** A narrow title bar says "Network" whole before the title goes down in type; a name of the user's stays.

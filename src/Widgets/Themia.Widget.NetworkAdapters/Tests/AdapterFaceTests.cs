@@ -48,7 +48,7 @@ public sealed class AdapterFaceTests
                 var word = MeterWord.Of(MeterWords.Rate(locale, adapter.Down));
                 var session = NetworkAdaptersStr.NetworkAdapters_Row_Session.Format(locale, ("moved", string.Empty)).Trim();
                 ListWalk.Contain($"{adapter} {locale} {style}", AdapterFace.Of(locale, [adapter, wifi], style), Item, style, AdapterRows.Shape([]), [adapter.Name],
-                    new("its download", AdapterRows.Idle(adapter) ? [NetworkAdaptersStr.NetworkAdapters_Row_Idle.Text(locale), "0"] : [word.Value, MeterWords.RateFigure(locale, adapter.Down).Least!]),
+                    new("its download", AdapterRows.Idle(adapter) ? [NetworkAdaptersStr.NetworkAdapters_Row_Idle.Text(locale), "0"] : [word.Value]),
                     new("its upload", MeterWords.Rate(locale, adapter.Up)),
                     new("its address", Address),
                     new("its link", NetworkDetailRules.LinkSpeed(locale, wifi.LinkBitsPerSecond)),
