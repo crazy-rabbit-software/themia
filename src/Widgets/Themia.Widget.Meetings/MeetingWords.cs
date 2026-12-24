@@ -126,7 +126,7 @@ public static class MeetingWords
             kept.RemoveAt(kept.Count - 1);
         }
 
-        return kept;
+        return EventRows.Led(kept);
     }
 
     /// <summary>"3 more today", beside the heading of the meetings after it; empty where the ones today are none, or the meeting is another day's.</summary>
