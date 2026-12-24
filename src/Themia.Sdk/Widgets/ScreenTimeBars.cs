@@ -42,10 +42,10 @@ public static class ScreenTimeBars
     private const double TimedLeast = 32;
 
     /// <summary>
-    /// [S-21154] The tallest a chart gets in a card this wide, its day names counted: past this a higher bar says nothing more. The room left
-    /// stays empty at the card's foot.
+    /// [S-21154] The tallest a chart <paramref name="wide"/> gets: it takes the room that is left to the card's foot, up to three times its own
+    /// width, past which a strip of bars reads as a stripe.
     /// </summary>
-    public static double Tallest(double card) => Math.Floor(Math.Max(170 * FamilyType.TextScale, 0.36 * card));
+    public static double Tallest(double wide) => Math.Floor(3 * wide);
 
     /// <summary>The width from which a chart of seven has every day's whole time over its bar ("23h 59m" held).</summary>
     public static double WholeTimesFrom(FaceDraw draw)
@@ -93,8 +93,10 @@ public static class ScreenTimeBars
         times = whole || (times && new[] { ScreenTimeRules.FullDay, 59 * 60 }.All(s => TimesFrom(draw.Wide(ScreenTimeRules.ShortLength(s), caption), count) <= box.Width));
         string Time(int i) => whole ? bars[i].Time : bars[i].ShortTime;
         var top = times ? over : 0;
-        var pad = times ? FamilySpace.S2 : 0;
         var wide = Math.Max(1, Math.Floor(Math.Min(Widest, box.Width / count * (count > 7 ? ShareOfMany : Share))));
+
+        // What a whole time is wider than its bar stands inside the chart; a short one is no wider.
+        var pad = whole ? FamilySpace.S2 : 0;
         var step = count > 1 ? (box.Width - wide - (2 * pad)) / (count - 1) : 0;
         var level = chart.Level ?? 0;
         var most = Math.Max(bars.Max(b => b.Seconds), level);
@@ -164,30 +166,31 @@ public static class ScreenTimeBars
         void Name()
         {
             var y = box.Y + box.Height - line;
+            var by = Math.Min(box.Width, namesBy);
             void Put(int i, string words)
                 => draw.Centre(FaceSay.Label, words, i == chart.Hot ? caption with { SemiBold = true } : caption, i == chart.Hot ? ColourRole.TextPrimary : ColourRole.TextTertiary, Middle(i), y, box.X, box.X + box.Width);
 
-            // Every name whole and none against the next: the outer ones are kept inside the chart, so they stand nearer.
+            // Every name whole and none against the next, whichever day comes first and whichever is the bright one: any two that follow each other
+            // in the week, either of them bold, fit the least step there is, and the outer ones, kept inside the chart, stand nearer.
             bool Fits(Func<ScreenTimeBar, string> of)
             {
-                var end = double.NegativeInfinity;
-                for (var i = 0; i < count; i++)
+                if (count < 2)
                 {
-                    var width = draw.Wide(of(bars[i]), i == chart.Hot ? caption with { SemiBold = true } : caption);
-                    var start = Math.Round(Math.Max(box.X, Math.Min(box.X + box.Width - width, Middle(i) - (width / 2))));
-                    if (start < end + 1)
-                    {
-                        return false;
-                    }
-
-                    end = start + width;
+                    return true;
                 }
 
-                return true;
+                // Judged for a narrower chart, the names stand as they would there.
+                var narrow = by < box.Width;
+                var bar = narrow ? Math.Max(1, Math.Floor(Math.Min(Widest, by / count * Share))) : wide;
+                var least = Math.Floor(narrow ? (by - bar) / (count - 1) : step);
+                var plain = bars.Select(b => draw.Wide(of(b), caption)).ToList();
+                var bold = bars.Select(b => draw.Wide(of(b), caption with { SemiBold = true })).ToList();
+                var pair = Enumerable.Range(0, count).Max(i => Math.Max(bold[i] + plain[(i + 1) % count], plain[i] + bold[(i + 1) % count])) / 2;
+                var inward = Math.Max(0, ((bold.Max() - bar) / 2) - (narrow ? 0 : pad));
+                return pair + inward + 1 <= least;
             }
 
             // The room without what the times keep at the sides: a higher card with times names its days as fully.
-            var by = Math.Min(box.Width, namesBy);
             var room = count > 1 ? (by - Math.Min(wide, Math.Floor(by / count * Share))) / (count - 1) : by;
             if (count > 7)
             {
@@ -218,7 +221,7 @@ public static class ScreenTimeBars
             {
                 var last = count - 1;
                 var strong = caption with { SemiBold = true };
-                if (last > 0 && draw.Wide(of(bars[0]), strong) + draw.Wide(of(bars[last]), strong) + FamilySpace.S1 <= box.Width)
+                if (last > 0 && draw.Wide(of(bars[0]), strong) + draw.Wide(of(bars[last]), strong) + FamilySpace.S1 <= by)
                 {
                     Put(0, of(bars[0]));
                 }
