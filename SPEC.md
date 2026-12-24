@@ -2006,12 +2006,8 @@ The shared parts a list widget is built from, and the rules they keep (design an
 - **[S-2280]** An item in no group (`KitItem.Group` null) has no heading over it, on a page's first
   row or a column's: its rows are the column's whole height (the week's chosen day, under its
   strip, which names the day already).
-- **[S-7036]** The `Schedule` look (the agenda's): a Row block per item, its calendar's colour as a
-  2 px bar at the lead's start (a data colour, [S-6705]; the item's lead glyph when it has no
-  calendar), the title as the name, the start as the value ("All day"; "Now" BodyStrong while under
-  way), the span, where and who (or the item's note) on the second line where the plan gives two.
-  Two columns from 720px; rows of two lines from regular both ways, one on a compact tile; headings
-  one row of 28. A view may hook its rows (`KitList.Decorate`: the calendar's links across widgets).
+- **[S-7036]** *(Retired 2026-12-24 by [S-21616]: the `Schedule` look is gone; the agenda and the meetings draw the one event row, [S-21872], in the
+  shared list.)*
 - **[S-7037]** The `Check` look (Tasks' ladder, [S-780]..[S-784], as the kit's, `KitChecks`): a Row
   block per item, its lead the item's check (`KitLead.Check`: a 16 ring of stroke 2, secondary or
   the item's tone on a late one; the accent's filled circle with the tick when done; a click on it
@@ -2144,7 +2140,7 @@ The shared parts a list widget is built from, and the rules they keep (design an
   knows no look: it lays the rows (a scroll of whole rows at their one fixed size, pages, or the check layout), wraps
   each in the item that takes the pointer, the menu, the keys and the focus ring, and says what is on screen. A look
   (`IKitLook`) draws one item as the family's Row block: the kit's own are `KitRichLook` (rich, two-line, one-line),
-  `KitTableLook`, `KitScheduleLook` and `KitCheckLook`, one per `KitRowLook` (`KitLooks.For`); a widget whose rows
+  `KitTableLook` and `KitCheckLook`, one per `KitRowLook` (`KitLooks.For`); a widget whose rows
   carry something of their own hands its list a look: the rich look with its own lead (a file's, an app's icon, a
   colour's swatch, a drive's picture), a part in the meter's place (a drive's used bar) or a touch of the row's roles;
   the check look with a part at the row's end (a habit's history dots); or a look of its own (the mixer's slider and
@@ -5649,8 +5645,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
 Owner's decision 2026-11-12 (Widget sizing (SIZE), [S-2438]): the last of the lists' and the office's
 kinds state their sizes and show what their config says at every size. Screen time is its day and its apps (`screenTime`, [S-11500]; `screenTimeApps`, [S-7400]; each in its
 module's `SPEC.md`), the habit tracker one ([S-20015], [S-11531]; its grid of weeks the habit history's, [S-21941]), the calendar one
-with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]; the kit's schedule states its
-rows for it, [S-11541]). Tests: each module's, `OfficeRecipesTests` (the groups).
+with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]). Tests: each module's, `OfficeRecipesTests` (the groups).
 
 - **[S-11520]** **Screen time**, a ready-made group (`ReadyMadeGroups.ScreenTime`, home System): `screenTime` (300 × 130) over
   `screenTimeApps` for the week (`{ "period": "Week" }`, 300 × 330), one column, one panel. Each box is its widget's natural.
@@ -6016,8 +6011,7 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
   entries within its date range ([S-3636]); an event spanning several days is listed under each day it covers (classic #155), one
   still running from before from today on; timed events already over are left out. A timed event's
   row shows that day's part of it (18:00–00:00, "All day" for a day it covers whole, 00:00–10:00).
-  Rows are the kit's schedule look ([S-7036]): the title, the start as the value ("All day", "Now"
-  strong while under way), the span, place and organizer on the second line where the tile gives two.
+  Rows are the shared list's event rows ([S-21616], [S-21872]).
 - **[S-572]** Month cells (the family's tokens, [S-6703]): chips (Caption on the item layer's chip fill,
   the item's mark as a 2 px bar at the start, the one radius, lanes 4 apart) as many as fit, the
   overflow as "+N" beside the day number; on smaller cells up to three dots (4, 4 apart; two in narrow
@@ -6252,10 +6246,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   preview no longer joins a wide row by itself). A look whose new card is wider than the kit's
   states that width (`KitSizing.Sizing`'s `width`). Tests `KitRowsTests.S11401_`,
   `KitLinedTests.S11401_`, `MailLayoutTests.S11402_`.
-- **[S-11541]** **A schedule that states its rows** (`KitRowLook.Schedule` with `KitChoices.Rows`, the
-  calendar's agenda, [S-11540]): one column at every width, its lines (the span and where on the
-  second) as chosen; its pages hold the rows its height was made for, a day's
-  heading taking a row. Tests `KitRowsTests.S11541_`.
+- **[S-11541]** *(Retired 2026-12-24 by [S-21616]: an event is an item of the shared list; the kit's schedule look, its plan and `KitSchedule` are gone.)*
 - **[S-2441]** Every kind's sizing holds, for its defaults and every style: its natural positive, finite and a size it takes
   (`WidgetSizing.Problems`, checked over the registry).
 - **[S-2442]** *(Retired 2026-11-20 by [S-14502]: no kind's size follows a count. `WidgetDescriptor.SizeSets`, the
@@ -6842,7 +6833,7 @@ its content. What is left of this section is how a view measures the fixed parts
   row's own padding, so text stays off the border) and from the content's top to the foot's inset line ([S-12807]);
   charts and tiles run edge to edge; the header keeps its inset. A fill at a card corner takes the card's corners
   (the card's clip; a tile's own round fill through `IWidgetCorners`, [S-11883]). docs/WIDGET-KIT.md 17.4. Tests
-  `ItemSizeTests.S12807_`, `KitTests.S12807_S14810_`, `KitRowsTests.S11541_`, `BlockFillTests.S12808_`.
+  `ItemSizeTests.S12807_`, `KitTests.S12807_S14810_`, `BlockFillTests.S12808_`.
 - **[S-12411]** *(Retired 2026-12-23, WR-156, by [S-20600]: no kind states a range to relax; the ceiling is [S-20601]'s.)* A relaxed range, no practical maximum
   (owner, 2026-11-15: "relax the size limitations on all the widgets").
 - **[S-664]** *(Retired by [S-11000] and [S-11800]: a meter is its reading and its history, two atoms,
@@ -7897,7 +7888,7 @@ partial per layout), `CalendarData.cs` (the data seam), `ContactsView.cs`.
 - **[S-2717]** Long titles wrap in a timeline block: it takes a second line where a title runs past its
   one (word wrap, an ellipsis after the second), spending its whole caption lines on the title, its
   time, the title's second line, then where and who (`CalendarFit.BlockParts`). Week, month and band
-  chips and the agenda's rows stay one line ([S-7036]); the week chips' share of a column's leftover
+  chips stay one line; the week chips' share of a column's leftover
   room (`Disclosure.SecondLines`) had no caller left and went with [S-11800].
 - **[S-2718]** *(One band line since [S-11543]: its item's bar, or chips shared among several; the bar's look stands.)* The day's all-day band (`CalendarFit.DayBand`): each all-day or multi-day item and
   birthday is a full-width span bar a body line tall (with room around it), up to three, as long as
@@ -10804,7 +10795,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   inset under the rows. Under a search box or a table's column titles the rows' room starts under them. The folder's
   and the contacts' grids keep their foot inside the inset for their cells' marks ([S-12800]). Replaces the rows'
   1.5 x cap, their spacing and the reach by ink (`ListReach`, `RowReach.Over`/`Gap`/`Under` are gone). Tests
-  `ItemSizeTests.S12807_`, `KitTests.S12807_S14810_`, `KitRowsTests.S11541_`, the modules' `S12450_`, `S12451_`,
+  `ItemSizeTests.S12807_`, `KitTests.S12807_S14810_`, the modules' `S12450_`, `S12451_`,
   `S12452_`; renders `--render widget weatherHumidity|weatherForecast|rss|topProcesses|habitTracker --state sample --sizes
   range`.
 - **[S-12808]** **A one-readout block fills its card as one** (owner, 2026-11-19, asked whether the one-reading
@@ -11384,7 +11375,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   from where the end was laid), the title and detail cut that much sooner; the end's right edge is the same in every state
   and the even end column a list holds is measured without the room. An item with no end, a face of another shape (a table's
   row, a stack) and any other top end row keep the mark in the corner and end that much sooner, as before. Tests
-  `FamilyBlockRulesTests.S12834_`, `KitRowsTests.S11541_`, the folder's `S11203_`; renders
+  `FamilyBlockRulesTests.S12834_`, the folder's `S11203_`; renders
   `--render widget folder|tasks|habitTracker|weekPlanner|contacts|screenTime|email --state sample|done|search|stale
   --sizes range` judged by `scripts/item-check.py`.
 - **[S-12835]** **A widget's states go by one rule** ([S-18672], owner, 2026-12-10): data from before stays on the face with

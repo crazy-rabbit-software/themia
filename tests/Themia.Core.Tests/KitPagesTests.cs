@@ -51,8 +51,6 @@ public sealed class KitPagesTests
         Assert.Equal([0, 3], KitPages.Pages(keys, 1, 140, 32, 44, firstHeading: true));
     }
 
-    private static readonly KitSpec Schedule = new(KitRowLook.Schedule, KitShow.None, () => string.Empty, () => string.Empty, Overflow: KitOverflow.Page);
-
     [Fact]
     public void S2716_other_days_are_their_date_and_today_its_word()
     {
