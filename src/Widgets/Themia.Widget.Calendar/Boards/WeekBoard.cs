@@ -504,7 +504,7 @@ public static class WeekBoard
                 var today = day == facts.Today;
                 var high = list.Days.Contains(day) ? least : pitch;
                 sheet.Add(new BoardDay(new GraphBox(0, y, width, high), day));
-                // Tight, the mark of now would run into the pill: today is strong alone there.
+                // Tight, the mark of now would run into the pill and the numbers: today is strong alone there, and the mark keeps to its track.
                 DayName(sheet, facts, day, Side, Side + Of(34), y, pill: high >= least);
 
                 // Beside the day's number, on every day in the same unit; a word too long for the smallest cards is not cut.
@@ -513,7 +513,7 @@ public static class WeekBoard
                 sheet.Text(width - Side - wide, y, wide, FamilyType.Caption, hours, day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextSecondary, BoardAlign.End);
 
                 // Nearer to its own day's name than to the next one's.
-                sheet.Track(Side, y + line + (high < least ? -1 : DayTrack.NowOver), width - (2 * Side), Track(day), Of(6));
+                sheet.Track(Side, y + line + (high < least ? -1 : DayTrack.NowOver), width - (2 * Side), Track(day), Of(6), over: high < least ? 1 : DayTrack.NowOver);
                 if (names && high >= named)
                 {
                     WeekNames.Lay(sheet, facts, day, new GraphBox(Side, y + line + Of(11), width - (2 * Side), (today && second > 0 ? 2 : 1) * line));

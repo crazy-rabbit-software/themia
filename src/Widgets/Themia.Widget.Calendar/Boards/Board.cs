@@ -41,7 +41,7 @@ public sealed record BoardFill(GraphBox Box, BoardPaint Paint, ColourRole Role =
     : BoardPart(Box);
 
 /// <summary>A day's track (<see cref="DayTrack"/>).</summary>
-public sealed record BoardTrack(GraphBox Box, DayTrack Track, double Mark, bool Axis) : BoardPart(Box);
+public sealed record BoardTrack(GraphBox Box, DayTrack Track, double Mark, bool Axis, double Over) : BoardPart(Box);
 
 /// <summary>An event's row (<see cref="EventRowLayout"/>); <paramref name="Joins"/>: with its Join; <paramref name="Folds"/>: a long name takes a second line.</summary>
 public sealed record BoardRow(GraphBox Box, EventRow Row, bool Joins, bool Folds = false) : BoardPart(Box);
@@ -171,8 +171,8 @@ public sealed class BoardSheet
     }
 
     /// <summary>A track whose events stand at <paramref name="y"/> (its box starts over them, for the mark of now).</summary>
-    public void Track(double x, double y, double width, DayTrack track, double mark = DayTrack.Mark, bool axis = false)
-        => Add(new BoardTrack(new GraphBox(x, y - DayTrack.NowOver, width, mark + (2 * DayTrack.NowOver) + (axis ? AxisHeight - DayTrack.NowOver : 0)), track, mark, axis));
+    public void Track(double x, double y, double width, DayTrack track, double mark = DayTrack.Mark, bool axis = false, double over = DayTrack.NowOver)
+        => Add(new BoardTrack(new GraphBox(x, y - over, width, mark + (2 * over) + (axis ? AxisHeight - over : 0)), track, mark, axis, over));
 
     /// <summary>From the events' foot to the hours' foot under a track.</summary>
     public static double AxisHeight => FamilySpace.S1 + Caption;
@@ -257,7 +257,10 @@ public static class BoardWords
             (said, side) = (wordings[^1], 0);
         }
 
-        sheet.Text(side, (height - BoardSheet.Caption) / 2, width - (2 * side), FamilyType.Caption, Around(said.Sentence, said.Figure), BoardAlign.Centre);
+        // The least word still too wide (20 wide at a larger widget scale) is written smaller: cut, "18′" is no time at all.
+        var wide = facts.Wide(said.Sentence, Strong);
+        var step = side > 0 || wide <= width ? FamilyType.Caption : FamilyType.Caption with { FontSize = Math.Floor(FamilyType.Caption.FontSize * width / wide * 2) / 2 };
+        sheet.Text(side, (height - BoardSheet.Caption) / 2, width - (2 * side), step, Around(said.Sentence, said.Figure), BoardAlign.Centre);
     }
 }
 

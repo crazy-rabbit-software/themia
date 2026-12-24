@@ -173,7 +173,7 @@ internal sealed partial class CalendarView
 
             case BoardTrack track:
                 var rail = new DayTrackView();
-                rail.Show(track.Track, track.Mark, track.Axis);
+                rail.Show(track.Track, track.Mark, track.Axis, track.Over);
                 return rail;
 
             case BoardRow row:
