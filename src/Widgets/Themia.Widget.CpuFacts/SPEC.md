@@ -13,8 +13,10 @@ bases, the part over the hub's feeds, the JSON context), `CpuCards.cs` (what eac
   order, one tick's figures, [S-2501]; the processor's read is a new reading) and is one card ([S-21975]).
 - **[S-21975]** **What each card says** (`CpuCards`, on the one card's record, [S-21961]). Temperature: its level, the load, which sensor; the scale
   from 20 to 110 °C with the two levels; the load's last hour. Speed: against the base, the base, the load. Up time: since when (a weekday
-  within the week, a date before it) on a week's rail. Base speed, cores, logical processors, processes, threads and handles are constants:
-  a count and what it belongs to. Processes names the busiest program. From the heights the card has for them, what uses the processor most
+  within the week, a date before it, never without "since" or "last restart"), in two units from an hour and in minutes under it, on a week's rail
+  from three hours until the week is full. Base speed, cores, logical processors, processes, threads and handles are constants:
+  a count and what it belongs to (on a small card one phrase of it; six digits at 160 x 60 leave it none); processes and threads have the room of
+  1,000 and 10,000. Processes names the busiest program. From the heights the card has for them, what uses the processor most
   is listed with its icons (temperature, speed, processes). What Windows does not say is "--", "Not reported", and on the temperature that
   the PC has no sensor for it. The load's hour and the list of programs are read only while the card's box shows them ([S-21971]). Tests
   `CpuCardsTests.S21975_`.
