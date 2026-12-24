@@ -190,7 +190,7 @@ internal static class DriveFactRules
                 .ThenBy(d => d.Root, StringComparer.OrdinalIgnoreCase)
                 .Select(d => Other(d, free))
                 .ToList();
-            return rows.Count > 0 ? new FactCauses(T(free ? DriveFactsStr.DriveFacts_Others_Free : DriveFactsStr.DriveFacts_Others_Used), rows, First: true) : null;
+            return rows.Count > 0 ? new FactCauses(T(free ? DriveFactsStr.DriveFacts_Others_Free : DriveFactsStr.DriveFacts_Others_Used), rows) : null;
         }
 
         private FactLine Other(DriveEntry other, bool free)

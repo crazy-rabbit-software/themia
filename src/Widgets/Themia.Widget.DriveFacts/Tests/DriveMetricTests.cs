@@ -105,7 +105,7 @@ public sealed class DriveMetricTests
     public void S22303_the_other_disks_come_fullest_first_without_sticks()
     {
         var others = Card(C, "free").Causes!;
-        Assert.Equal(("Free on other drives", true), (others.Title, others.First));
+        Assert.Equal("Free on other drives", others.Title);
         Assert.Equal(["Local Disk (G:)", "Data (D:)"], others.Rows.Select(r => r.Row.Name));
         Assert.Equal("1.1 of 1.8 TB", string.Concat(others.Rows[1].Row.Values.Select(v => v.Text)));
         Assert.Null(DriveFactRules.Of(Locale.En, DriveKinds.Of("free"), C, [C, E]).Causes);

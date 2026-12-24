@@ -76,7 +76,7 @@ internal static class GpuCards
         {
             Context = With(card.Context),
             ContextTall = card.ContextTall is { } tall ? With(tall) : null,
-            Awaits = Loads(key) ? FactAwaits.Graph : FactAwaits.None,
+            Awaits = Loads(key) ? FactAwaits.OtherGraph : FactAwaits.None,
             Graph = Loads(key) && FactHistories.Of(load, GpuFactsStr.GpuFacts_Row_Load.Text(locale), 1, value => Formatting.Percent(locale, value)) is { } hour
                 ? hour with { Other = true, Peak = new FactWords(hour.Peak!.Ways) { Held = [Strings.Format(locale, Str.Facts_Peak, ("value", Formatting.Percent(locale, 1)))] } }
                 : null,

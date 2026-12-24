@@ -168,7 +168,7 @@ public sealed class GpuCardsTests
     public void S22244_the_head_and_the_picture_stay_when_the_load_s_hour_comes(string key)
     {
         var (waiting, read) = (Card(key), Card(key, load: Hour()));
-        Assert.Equal(GpuCards.Loads(key) ? FactAwaits.Graph : FactAwaits.None, waiting.Awaits);
+        Assert.Equal(GpuCards.Loads(key) ? FactAwaits.OtherGraph : FactAwaits.None, waiting.Awaits);
         foreach (var (width, height) in new[] { (300.0, 200.0), (400.0, 300.0), (600.0, 300.0), (160.0, 260.0) })
         {
             var rest = FactPlans.Of(read, width, height).Parts.Where(p => p.Spot is not (FactSpot.Graph or FactSpot.Rows)).Select(p => (p.Spot, p.Box));
@@ -189,7 +189,8 @@ public sealed class GpuCardsTests
     [MemberData(nameof(Keys))]
     public void S22247_no_card_follows_the_width_of_its_values(string key)
     {
-        static string Plain(string text) => Regex.Replace(Regex.Replace(text, @"\d[\d.,]*k?( [KMGT]B)?|^[KMGT]B$", "#"), "Normal|Warm|Hot", "W");
+        // A narrow scale names the level the value is nearer to [S-21965]: which of the two is not compared, that one stands is.
+        static string Plain(string text) => Regex.Replace(Regex.Replace(Regex.Replace(text, @"\d[\d.,]*k?( [KMGT]B)?|^[KMGT]B$", "#"), "Normal|Warm|Hot", "W"), "^(warm #|# hot)$", "level");
         var (quiet, busy) = (Detail(load: 2, usedGb: 1.5, celsius: 45, rpm: 850, core: 300, memory: 800, shared: 9UL << 20), Detail(load: 100, usedGb: 5.4, celsius: 100, rpm: 4850, core: 2850, memory: 12001));
         FactPlans.Same(Card(key, quiet, load: Hour()), Card(key, busy, load: Hour()), Plain);
         if (key == "dedicated")

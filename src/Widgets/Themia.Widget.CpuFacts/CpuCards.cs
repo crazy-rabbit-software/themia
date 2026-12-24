@@ -52,7 +52,7 @@ internal static class CpuCards
                 Awaits = FactAwaits.Causes,
                 Context = Known(says.Busiest, says.Threads),
                 Rows = Known(says.ThreadsRow, says.LoadRow),
-                Causes = says.Causes(first: true),
+                Causes = says.Causes(),
             },
             "threads" => Constant(CpuKinds.Of(key), [CpuFactsStr.CpuFacts_CpuThreads_Label.Text()], CpuFactsStr.CpuFacts_Card_TagThreads, Count(read.Figures.Threads, room: 10_000)) with
             {
@@ -91,7 +91,7 @@ internal static class CpuCards
             Tags = tags,
             ShortFigures = [Degrees(heat.Celsius) with { Held = [Degrees(100)] }],
             Dot = FactFigure.Of(LocaleFormat.Integer(locale, (long)Math.Round(heat.Celsius))) with { Held = [FactFigure.Of("100")] },
-            Awaits = FactAwaits.Causes | FactAwaits.Graph,
+            Awaits = FactAwaits.Causes | FactAwaits.OtherGraph,
             Level = FactLevels.CpuTemperature(locale, heat.Celsius),
             Context = Known(says.Load, new FactWords((heat.Source switch
             {
@@ -123,7 +123,7 @@ internal static class CpuCards
             Tags = tags,
             ShortFigures = Short(speed),
             Dot = Tenths(speed),
-            Awaits = FactAwaits.Causes | FactAwaits.Graph,
+            Awaits = FactAwaits.Causes | FactAwaits.OtherGraph,
             Level = read.Figures.BaseMhz is { } rated ? FactLevels.Speed(Strings.Current, speed, rated) : null,
             Context = Known(says.Base, says.Load),
             Rows = Known(says.LoadRow, says.HeatRow, says.BaseRow),
@@ -295,8 +295,8 @@ internal static class CpuCards
 
         public FactLine? ChipRow => _figures.Name is { Length: > 0 } name ? FactLine.Of(CpuFactsStr.CpuFacts_Card_Processor.Text(), name) : null;
 
-        public FactCauses? Causes(bool first = false)
-            => FactPrograms.Causes(CpuFactsStr.CpuFacts_Card_Using.Text(), read.Programs, s => Formatting.Percent(_locale, s.Cpu), first);
+        public FactCauses? Causes()
+            => FactPrograms.Causes(CpuFactsStr.CpuFacts_Card_Using.Text(), read.Programs, s => Formatting.Percent(_locale, s.Cpu));
 
         public FactGraph? LoadGraph()
             => FactHistories.Of(read.Load, CpuFactsStr.CpuFacts_Card_Load.Text(), 1, share => Formatting.Percent(_locale, share)) is { } graph ? graph with { Other = true } : null;

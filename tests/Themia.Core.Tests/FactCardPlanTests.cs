@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Facts;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Tests;
@@ -301,6 +302,24 @@ public sealed class FactCardPlanTests
         Assert.Equal("142", Assert.IsType<FactText>(Assert.Single(FactPlans.Of(card, 30, 20).Parts)).Text);
     }
 
+    /// <summary>[S-21962] The glyph that stands for a figure keeps 4 to every side at every widget scale, or is as small as a glyph gets.</summary>
+    [Theory]
+    [InlineData(1, 20, 12)]
+    [InlineData(1.05, 20, 12)]
+    [InlineData(1.25, 20, 12)]
+    [InlineData(1, 40, 16)]
+    [InlineData(1.05, 40, 16)]
+    [InlineData(1.25, 40, 16)]
+    public void S21962_a_glyph_for_a_figure_keeps_off_the_edge(double scale, double box, double size)
+    {
+        var card = new FactCard(FactClass.Constant, ["File system"], [FactFigure.Of("Unformatted")]) { Kind = FigureKind.Text, Glyph = "S" };
+        var inner = box / scale;
+        var glyph = Assert.IsType<FactGlyph>(Assert.Single(FactPlans.Of(card, inner, inner).Parts)).Box;
+        Assert.Equal((size, size), (glyph.Width, glyph.Height));
+        var least = size > 12 ? FamilySpace.S1 : Math.Floor((Math.Floor(inner) - size) / 2);
+        Assert.All(new[] { glyph.X, glyph.Y, inner - glyph.X - size, inner - glyph.Y - size }, inset => Assert.True(inset >= least, $"{inset} of {least}"));
+    }
+
     /// <summary>[S-21963] Of a figure in words the longest that fits stands: a larger card takes no shorter word to set it larger.</summary>
     [Fact]
     public void S21963_a_larger_card_keeps_the_longer_word()
@@ -312,6 +331,23 @@ public sealed class FactCardPlanTests
         string At(double width, double height) => FactPlans.Of(card, width, height).Parts.OfType<FactText>().Single(t => t.Spot == FactSpot.Figure).Text;
         Assert.All(new[] { 60.0, 100, 130, 200, 400 }, height => Assert.Equal("Disconnected network drive", At(300, height)));
         Assert.Equal("Network", At(110, 100));
+        FactPlans.Hold(card);
+    }
+
+    /// <summary>[S-21965] Where a scale has no room for both levels' labels, the one the value is nearer to stands.</summary>
+    [Theory]
+    [InlineData(52, "warm 85")]
+    [InlineData(97, "95 hot")]
+    public void S21965_a_narrow_scale_names_the_nearer_level(double celsius, string label)
+    {
+        var card = Full() with
+        {
+            Rows = [], Causes = null, Graph = null,
+            Picture = new FactScale(20, 110, celsius, "20 °C", new FactStop(85, "warm 85"), new FactStop(95, "95 hot")),
+        };
+        IReadOnlyList<string> Labels(double width) => [.. FactPlans.Of(card, width, 240).Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Picture).Select(t => t.Text)];
+        Assert.Equal([label], Labels(120));
+        Assert.Equal(3, Labels(300).Count);
         FactPlans.Hold(card);
     }
 
@@ -442,11 +478,67 @@ public sealed class FactCardPlanTests
     public void S21977_what_is_still_to_be_read_has_its_place()
     {
         var read = Full(other: true);
-        var waiting = read with { Causes = null, Graph = null, Awaits = FactAwaits.Causes | FactAwaits.Graph };
+        var waiting = read with { Causes = null, Graph = null, Awaits = FactAwaits.Causes | FactAwaits.OtherGraph };
         foreach (var (width, height) in FactPlans.Sizes)
         {
             Assert.Equal(Size(FactPlans.Of(read, width, height)), Size(FactPlans.Of(waiting, width, height)));
         }
+    }
+
+    /// <summary>[S-21966] What is read later comes under the rows or beside them: no row moves for it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21966_what_comes_later_moves_no_row(bool other)
+    {
+        var read = Full(other);
+        var waiting = read with { Causes = null, Graph = null, Awaits = FactAwaits.Causes | (other ? FactAwaits.OtherGraph : FactAwaits.Graph) };
+        static List<GraphBox> Rows(FactPlan plan) => [.. plan.Parts.Where(p => p.Spot == FactSpot.Rows).Select(p => p.Box)];
+        Assert.All(FactPlans.Sizes, box => Assert.Equal(Rows(FactPlans.Of(waiting, box.Width, box.Height)), Rows(FactPlans.Of(read, box.Width, box.Height))));
+    }
+
+    /// <summary>[S-21966] The rows stand where they stood when a larger card gets the causes.</summary>
+    [Fact]
+    public void S21966_the_causes_stand_under_the_rows()
+    {
+        var plan = FactPlans.Of(Full() with { Graph = null }, 400, 400);
+        Assert.True(plan.Parts.First(p => p.Spot == FactSpot.Rows).Box.Y < plan.Parts.First(p => p.Spot == FactSpot.Causes).Box.Y);
+    }
+
+    /// <summary>[S-21967] On a wide card with nothing beside its rows the graph has the right half, from the top to the foot.</summary>
+    [Fact]
+    public void S21967_a_graph_takes_the_half_nothing_else_has()
+    {
+        var card = Full(other: true) with { Causes = null, Rows = [Row("GPU clock", "1,605 MHz")] };
+        var graph = FactPlans.Of(card, 600, 200).Parts.OfType<FactCurve>().Single().Box;
+        Assert.True(graph is { X: >= 280, Height: >= 180 } && graph.X + graph.Width == 600);
+        FactPlans.Hold(card);
+    }
+
+    /// <summary>[S-21968] A colour never stands without its word where a line has room for it: it goes before the limit and before a longer name.</summary>
+    [Fact]
+    public void S21968_past_a_level_its_word_comes_first()
+    {
+        var card = new FactCard(FactClass.Live, ["Memory committed", "Committed"], [FactFigure.Of("35", " of 37 GB") with { Limited = true }, FactFigure.Of("35", " GB")])
+        {
+            Tags = ["Commit"], Limit = "of 37 GB", Level = new FactLevel("Nearly full", ColourRole.Critical), SmallPicture = new FactRail(0.9), Picture = new FactRail(0.9),
+        };
+        Assert.All(new[] { (110.0, 100.0), (300, 30), (300, 60) }, box
+            => Assert.Contains(FactPlans.Of(card, box.Item1, box.Item2).Parts.OfType<FactText>(), t => t.Text.StartsWith("Nearly full", StringComparison.Ordinal)));
+        FactPlans.Hold(card);
+    }
+
+    /// <summary>[S-21966] A program's name is cut only where its row is full, whatever room a wider value would take.</summary>
+    [Fact]
+    public void S21966_a_name_with_room_is_whole()
+    {
+        const string name = "Desktop Window Manager";
+        var value = "212 MB";
+        var room = Math.Ceiling(FactPlans.Measure(name, FamilyType.Body) + FactPlans.Measure(value, FamilyType.Body)) + FamilySpace.Inset;
+        var line = FactLine.Of(name, value) with { Cuts = true, Keeps = true, Held = "888.8 GB" };
+        var card = new FactCard(FactClass.Live, ["Memory"], [FactFigure.Of("21", " GB")]) { Causes = new FactCauses("Using", [line, line with { Row = new FactRow("Search", FactValue.Figure("1 MB")) }]) };
+        var rows = FactPlans.Of(card, room + (2 * FamilySpace.Inset) + 1, 300).Parts.OfType<FactRowsPart>().Single(p => p.Spot == FactSpot.Causes);
+        Assert.Equal(name, rows.Lines[0].Row.Name);
     }
 
     /// <summary>[S-21978] A level's colour brings its own ground where the card has none; no reading, no colour, no plate.</summary>
@@ -637,6 +729,28 @@ public sealed class FactCardPlanTests
         Assert.DoesNotContain(FactPlans.Of(Full(), 99, 130, gauge: true).Parts, p => p is FactArc);
         Assert.DoesNotContain(FactPlans.Of(Full(), 300, 89, gauge: true).Parts, p => p is FactArc);
     }
+
+    /// <summary>[S-21970] The arc arrives only where the figure stands whole in it: "512.5 MB/s" fits the large one alone, "1,024.5 MB/s" none.</summary>
+    [Theory]
+    [InlineData("80%", true, true)]
+    [InlineData("512.5 MB/s", false, true)]
+    [InlineData("1,024.5 MB/s", false, false)]
+    public void S21970_an_arc_never_costs_the_figure_its_unit(string figure, bool small, bool large)
+    {
+        var card = new FactCard(FactClass.Live, ["Battery health"], [FactFigure.Read(figure)]) { GaugeNames = ["Health"] };
+        bool Arc(double width, double height) => FactPlans.Of(card, width, height, gauge: true).Parts.Any(p => p is FactArc);
+        Assert.Equal((small, large, large), (Arc(100, 90), Arc(150, 126), Arc(600, 400)));
+        FactPlans.Hold(card, gauge: true, turns: true);
+    }
+
+    /// <summary>[S-21968] A line whose word stands beside the name says no more there than the column of a wider one.</summary>
+    [Fact]
+    public void S21968_a_word_beside_its_name_stands_alone()
+        => FactPlans.Hold(new FactCard(FactClass.Live, ["Wind"], [FactFigure.Read("14 km/h")])
+        {
+            Level = new FactLevel("Light", ColourRole.TextPrimary),
+            Context = [new FactWords("from the southwest", "southwest", "SW"), "gusts 29"],
+        });
 
     [Theory]
     [InlineData("4:38 PM", "4:38| PM")]
