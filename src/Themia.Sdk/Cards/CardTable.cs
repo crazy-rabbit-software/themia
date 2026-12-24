@@ -10,7 +10,7 @@ public enum ColumnRoom
     /// <summary>Its stated width.</summary>
     Fixed = 0,
 
-    /// <summary>Its longest text, its heading included, and never under its stated width.</summary>
+    /// <summary>Its longest text, its note and its heading included, and never under its stated width.</summary>
     Longest = 1,
 
     /// <summary>What the other columns leave; several share it alike.</summary>
@@ -81,6 +81,28 @@ public static class CardTable
     /// <summary>How many of <paramref name="rows"/> stand whole in <paramref name="height"/>, under the heading where there is one.</summary>
     public static int Count(int rows, double height, bool heading)
         => FactRows.Count(rows, height - (heading ? Heading : 0));
+
+    /// <summary>
+    /// A column's longest text, its heading and the note after a text counted: a note is said in every row or in none. Every figure is as
+    /// wide as an 8, so texts that differ in their figures alone are measured once, however many rows there are.
+    /// </summary>
+    public static double Longest(TableColumn column, int index, IReadOnlyList<TableRow> rows, Func<string, TypeStep, double> wide)
+    {
+        ArgumentNullException.ThrowIfNull(rows);
+        ArgumentNullException.ThrowIfNull(wide);
+        if (column.Room != ColumnRoom.Longest)
+        {
+            return 0;
+        }
+
+        return rows
+            .Where(r => index < r.Cells.Count)
+            .Select(r => (Shape: new string([.. r.Cells[index].Text.Select(c => char.IsDigit(c) ? '8' : c)]), Note: column.End ? string.Empty : r.Cells[index].Note, r.Tone))
+            .Distinct()
+            .Select(r => wide(r.Shape, Type(column.Look, r.Tone).Step) + (r.Note.Length > 0 ? NoteGap + wide(r.Note, FamilyType.Caption) : 0))
+            .Append(wide(column.Heading, FamilyType.Caption))
+            .Max();
+    }
 
     /// <summary>
     /// Where each column stands in <paramref name="width"/>: its X and width in whole DIPs. <paramref name="longest"/> is each column's

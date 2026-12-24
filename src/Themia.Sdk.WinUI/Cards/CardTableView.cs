@@ -69,7 +69,7 @@ public sealed partial class CardTableView : PlacedPanel
             return;
         }
 
-        var boxes = CardTable.Columns(_columns, [.. _columns.Select(Longest)], width, _bare);
+        var boxes = CardTable.Columns(_columns, [.. _columns.Select((c, i) => CardTable.Longest(c, i, _shown, _ruler.Wide))], width, _bare);
         if (headed)
         {
             _heading.Show([.. _columns.Select(c => c with { Look = ColumnLook.Small })], boxes, new TableRow(RowTone.Normal, [.. _columns.Select(c => new TableCell(c.Heading))]), CardTable.Heading, _ruler);
@@ -79,24 +79,5 @@ public sealed partial class CardTableView : PlacedPanel
         _rows.Show(_columns, boxes, _shown, Scrolls ? _shown.Count : fit, fit, _ruler);
         _scroll.VerticalScrollMode = Scrolls && fit < _shown.Count ? ScrollMode.Enabled : ScrollMode.Disabled;
         Put(_scroll, new GraphBox(0, top, width, fit * CardForms.Row));
-    }
-
-    /// <summary>
-    /// A column's longest text. Every figure is as wide as an 8, so texts that differ in their figures alone are measured once, however
-    /// many rows there are.
-    /// </summary>
-    private double Longest(TableColumn column, int index)
-    {
-        if (column.Room != ColumnRoom.Longest)
-        {
-            return 0;
-        }
-
-        var rows = _shown
-            .Where(r => index < r.Cells.Count)
-            .Select(r => (Shape: new string([.. r.Cells[index].Text.Select(c => char.IsDigit(c) ? '8' : c)]), r.Tone))
-            .Distinct()
-            .Select(r => _ruler.Wide(r.Shape, CardTable.Type(column.Look, r.Tone).Step));
-        return rows.Append(_ruler.Wide(column.Heading, FamilyType.Caption)).Max();
     }
 }
