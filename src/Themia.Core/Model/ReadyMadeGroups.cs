@@ -170,24 +170,12 @@ public static class ReadyMadeGroups
 
     // ---- [S-11090] The system readings' groups: each old card's look, made of its atoms ----------------
 
-    /// <summary>[S-11090] [S-14713] CPU: the reading with its history under its item (WR-58).</summary>
-    public static ReadyMadeGroup Cpu { get; } = new("cpu", Str.Groups_Recipe_Cpu, Str.Groups_Recipe_CpuAbout, Glyphs.Cpu, AddFolderId.System,
-    [
-        new("cpu", new(0, 0, 240, 120)),
-    ]);
-
     /// <summary>[S-11090] [S-14607] CPU details: the reading over the processor's facts, a single metric each (the old card's four).</summary>
     public static ReadyMadeGroup CpuDetails { get; } = new("cpuDetails", Str.Groups_Recipe_CpuDetails, Str.Groups_Recipe_CpuDetailsAbout, Glyphs.Cpu, AddFolderId.System,
     [
         new("cpu", new(0, 0, 310, 60)),
         .. Metrics(60, 310, "cpuSpeed", "cpuBaseSpeed", "cpuCoreCount", "cpuLogical"),
     ]) { Title = Str.Groups_Recipe_Cpu };
-
-    /// <summary>[S-11090] [S-14713] Memory: the reading with its history under its item (WR-58).</summary>
-    public static ReadyMadeGroup Memory { get; } = new("memory", Str.Groups_Recipe_Memory, Str.Groups_Recipe_MemoryAbout, Glyphs.Memory, AddFolderId.System,
-    [
-        new("memory", new(0, 0, 240, 120)),
-    ]);
 
     /// <summary>[S-11090] [S-14607] Memory details: the reading over its facts, a single metric each.</summary>
     public static ReadyMadeGroup MemoryDetails { get; } = new("memoryDetails", Str.Groups_Recipe_MemoryDetails, Str.Groups_Recipe_MemoryDetailsAbout, Glyphs.Memory, AddFolderId.System,
@@ -196,24 +184,12 @@ public static class ReadyMadeGroups
         .. Metrics(60, 310, "memoryAvailable", "memoryCommitted", "memoryCached"),
     ]) { Title = Str.Groups_Recipe_Memory };
 
-    /// <summary>[S-11090] [S-14713] GPU: the reading with its history under its item (WR-58).</summary>
-    public static ReadyMadeGroup Gpu { get; } = new("gpu", Str.Groups_Recipe_Gpu, Str.Groups_Recipe_GpuAbout, Glyphs.Gpu, AddFolderId.System,
-    [
-        new("gpu", new(0, 0, 240, 120)),
-    ]);
-
     /// <summary>[S-11090] [S-14607] GPU details: the reading over its facts, a single metric each.</summary>
     public static ReadyMadeGroup GpuDetails { get; } = new("gpuDetails", Str.Groups_Recipe_GpuDetails, Str.Groups_Recipe_GpuDetailsAbout, Glyphs.Gpu, AddFolderId.System,
     [
         new("gpu", new(0, 0, 370, 60)),
         .. Metrics(60, 370, "gpuDedicatedMemory", "gpuSharedMemory", "gpuTemperature", "gpuFan"),
     ]) { Title = Str.Groups_Recipe_Gpu };
-
-    /// <summary>[S-11090] Disk: the reads and the writes, each over its history.</summary>
-    public static ReadyMadeGroup Disk { get; } = new("disk", Str.Groups_Recipe_Disk, Str.Groups_Recipe_DiskAbout, Glyphs.Disk, AddFolderId.System,
-    [
-        new("disk", new(0, 0, 300, 120)),
-    ]);
 
     /// <summary>[S-11090] Network: download and upload together (one item, [S-1193]), over the download's own graph ([S-1194]).</summary>
     public static ReadyMadeGroup Network { get; } = new("network", Str.Groups_Recipe_Network, Str.Groups_Recipe_NetworkAbout, Glyphs.Network, AddFolderId.System,
@@ -243,14 +219,6 @@ public static class ReadyMadeGroups
         new("ping", new(0, 0, 260, 60)),
         .. Metrics(60, 260, "pingAverage", "pingMinimum", "pingMaximum", "pingJitter"),
     ]) { Title = Str.Groups_Recipe_Ping };
-
-    /// <summary>
-    /// [S-11090] Battery: how long it lasts, in the card's one row ([S-21446]).
-    /// </summary>
-    public static ReadyMadeGroup Battery { get; } = new("battery", Str.Groups_Recipe_Battery, Str.Groups_Recipe_BatteryAbout, Glyphs.Battery, AddFolderId.Devices,
-    [
-        new("battery", new(0, 0, 280, 60)),
-    ]);
 
     /// <summary>[S-11090] [S-14607] Battery details: the charge over the battery's facts, a single metric each.</summary>
     public static ReadyMadeGroup BatteryDetails { get; } = new("batteryDetails", Str.Groups_Recipe_BatteryDetails, Str.Groups_Recipe_BatteryDetailsAbout, Glyphs.Battery, AddFolderId.Devices,
@@ -324,12 +292,6 @@ public static class ReadyMadeGroups
         new("stock/exchangeRate", new(0, 0, 300, 130)),
     ]);
 
-    /// <summary>[S-11172] [S-17705] Stocks: a stock's or a coin's price and its period.</summary>
-    public static ReadyMadeGroup Stocks { get; } = new("stocks", Str.Groups_Recipe_Stocks, Str.Groups_Recipe_StocksAbout, Glyphs.Stocks, AddFolderId.Markets,
-    [
-        new("stock/stock", new(0, 0, 300, 130)),
-    ]);
-
     /// <summary>[S-11340] [S-16512] Now playing: the one widget in Side, every element shown, under its header.</summary>
     public static ReadyMadeGroup NowPlaying { get; } = new("nowPlaying", Str.Groups_Recipe_NowPlaying, Str.Groups_Recipe_NowPlayingAbout, Glyphs.Music, AddFolderId.Media,
     [
@@ -399,7 +361,7 @@ public static class ReadyMadeGroups
         => kinds.Select((kind, i) => new ReadyMadeWidget(kind, new(0, top + (i * Row), width, Row)));
 
     /// <summary>[S-2470] Every ready-made group, in the add menu's order.</summary>
-    public static IReadOnlyList<ReadyMadeGroup> All { get; } = [ThisPc, MyDay, WeatherStation, MyFiles, Cpu, CpuDetails, Memory, MemoryDetails, Gpu, GpuDetails, Disk, Network, NetworkDetails, Ping, PingDetails, Battery, BatteryDetails, Drive, Weather, WeatherFacts, Sun, Moon, AirQuality, WeatherGraphs, ExchangeRates, Stocks, NextMeetings, InboxAndTasks, NowPlaying, NowPlayingLarge, Sound, QuickSettings, Power, ScreenTime];
+    public static IReadOnlyList<ReadyMadeGroup> All { get; } = [ThisPc, MyDay, WeatherStation, MyFiles, CpuDetails, MemoryDetails, GpuDetails, Network, NetworkDetails, Ping, PingDetails, BatteryDetails, Drive, Weather, WeatherFacts, Sun, Moon, AirQuality, WeatherGraphs, ExchangeRates, NextMeetings, InboxAndTasks, NowPlaying, NowPlayingLarge, Sound, QuickSettings, Power, ScreenTime];
 
     /// <summary>The ready-made group named <paramref name="id"/>, or null.</summary>
     public static ReadyMadeGroup? Find(string? id) => All.FirstOrDefault(r => string.Equals(r.Id, id, StringComparison.Ordinal));
