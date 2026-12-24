@@ -607,6 +607,29 @@ public sealed class MeterLayoutTests
         }
     }
 
+    [Theory]
+    [InlineData("both")]
+    [InlineData("disk")]
+    public void S20963_an_amount_stands_only_where_a_legend_says_its_span(string kind)
+    {
+        var (amounts, alone) = (0, 0);
+        for (var w = 100.0; w <= 800; w += 10)
+        {
+            for (var h = 90.0; h <= 800; h += 10)
+            {
+                var face = MeterLayout.Fit(Of(kind), Room(w, h), Ruler);
+                var legends = face.Parts.OfType<MeterText>().Count(t => t.Runs[0].Text == "Last hour");
+                var rows = face.Parts.OfType<MeterLines>().Any();
+                Assert.True(!rows || legends == 2, $"{kind} {w}x{h}: {Said(face)}");
+                amounts += rows ? 1 : 0;
+                alone += legends == 2 && !Said(face).Contains("Peak at", StringComparison.Ordinal) ? 1 : 0;
+            }
+        }
+
+        // The span alone where the peak's time has no room beside it, and rows somewhere.
+        Assert.True(amounts > 0 && alone > 0);
+    }
+
     [Fact]
     public void S20959_in_one_line_a_levels_bar_stands_where_a_graph_does()
     {
