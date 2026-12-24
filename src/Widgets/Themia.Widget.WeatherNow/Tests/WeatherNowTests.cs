@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Cards;
@@ -328,6 +329,16 @@ public sealed class WeatherNowTests
         }
 
         Assert.True(feels && both);
+    }
+
+    [Theory]
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    public void S21192_the_two_sides_of_a_line_are_one_size(Locale locale)
+    {
+        ForecastDay[] week = [.. Enumerable.Range(0, 7).Select(i => Day(i))];
+        CardWalk.Level(WeatherNowSheet.Of(Sky([13, 14], locale: locale, days: week), null));
+        CardWalk.Level(WeatherNowSheet.Of(Sky(hour: 22, code: 0, locale: locale, days: week), null));
     }
 
     [Fact]

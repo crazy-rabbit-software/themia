@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -182,6 +183,13 @@ public sealed class ForecastPlanTests
                 Assert.True(texts[1].Box.X - (texts[0].Box.X + texts[0].Box.Width) >= FamilySpace.S1, $"{width}: {texts[0]} {texts[1]}");
             }
         }
+    }
+
+    [Fact]
+    public void S21210_the_two_sides_of_a_line_are_one_size()
+    {
+        CardWalk.Level(ForecastSheet.Small(Week, null));
+        CardWalk.Level(ForecastSheet.Block(Week, null));
     }
 
     [Fact]

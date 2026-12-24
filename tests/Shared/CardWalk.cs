@@ -18,6 +18,7 @@ internal static class CardWalk
     /// <summary>Every piece on whole DIPs, inside the card and over no other; a higher or wider card of the same form has no fewer.</summary>
     public static void Check(AnswerSheet sheet)
     {
+        Level(sheet);
         for (var width = 20; width <= 800; width += 10)
         {
             for (var height = 20; height <= 800; height += 10)
@@ -44,6 +45,38 @@ internal static class CardWalk
                 NoLess(plan, Lay(sheet, width + 10, height), $"{width}x{height} and 10 wider");
             }
         }
+    }
+
+    /// <summary>
+    /// [S-21182] The two sides of a line are one size: in every box of 100 to 600 by 60 to 300 the texts on one baseline, with a title bar and without
+    /// one, fresh and old. A strip's line follows its sentence on Caption, and a quiet figure is the first of two lines on Caption.
+    /// </summary>
+    public static void Level(AnswerSheet fresh)
+    {
+        var uneven = new List<string>();
+        foreach (var sheet in new[] { fresh, fresh with { Stale = "From 8:12 AM" } })
+        {
+            for (var width = 100; width <= 600; width += 10)
+            {
+                for (var height = 60; height <= 300; height += 10)
+                {
+                    foreach (var bar in AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? new[] { Bar, 0 } : [0])
+                    {
+                        var plan = AnswerPlan.Lay(sheet, new AnswerBox(width, height, bar), Measure);
+                        var texts = plan.Pieces.Where(p => p.Text is not null && plan.Form != AnswerForm.Strip && !(sheet.QuietFigure && p.Step.SemiBold)).ToList();
+                        uneven.AddRange(
+                            from one in texts
+                            from other in texts
+                            where one.X < other.X && one.Step.FontSize != other.Step.FontSize && Math.Abs(Baseline(one) - Baseline(other)) <= 2
+                            select $"{width}x{height} bar {bar}{(sheet.Stale is null ? "" : " old")}: '{one.Text}' {one.Step.FontSize}, '{other.Text}' {other.Step.FontSize}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(uneven.Count == 0, $"{uneven.Count}: {string.Join("; ", uneven.Take(12))}");
+
+        static double Baseline(AnswerPiece text) => text.Y + (text.Step.LineHeight * 0.8);
     }
 
     /// <summary>A thing a card says, by any of <paramref name="Words"/>.</summary>

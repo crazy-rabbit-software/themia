@@ -405,6 +405,22 @@ public sealed class AnswerPlanTests
     }
 
     [Fact]
+    public void S21182_the_two_sides_of_a_line_are_one_size()
+    {
+        foreach (var sheet in Walked.Values.Select(w => w.Sheet).Append(Full).Append(Full with { QuietFigure = true }).Append(Air("Friday", "Hazardous")))
+        {
+            CardWalk.Level(sheet);
+        }
+
+        // A sentence with no room on Title beside its figure takes that with it to Strong.
+        var night = Full with { Picture = false, Answer = ["Sunrise in 9h 12m"], AnswerElse = [], Line = ["8h 27m of daylight"], Figure = "8:11 AM", FigureLine = "Set 4:38 PM" };
+        var day = Lay(300, 160, night with { Answer = ["Set in 5h"] }).Pieces;
+        Assert.Equal((20, 20), (day[0].Step.FontSize, day.Single(p => p.Text?.Words == "8:11 AM").Step.FontSize));
+        var narrow = Lay(300, 160, night).Pieces;
+        Assert.Equal((14, 14), (narrow[0].Step.FontSize, narrow.Single(p => p.Text?.Words == "8:11 AM").Step.FontSize));
+    }
+
+    [Fact]
     public void S21182_a_sentence_steps_down_in_a_larger_box_only_for_the_figure_that_comes_beside_its_whole_words()
     {
         var sheets = Walked.ToDictionary(w => w.Key, w => w.Value.Sheet);
@@ -1112,7 +1128,11 @@ public sealed class AnswerPlanTests
                 if (Figure(fresh) is { } was)
                 {
                     seen++;
-                    Assert.Equal(was with { Role = ColourRole.TextSecondary, Text = was.Text!.Quiet() }, Figure(old));
+                    // At the same end of the same line, as large as the sentence that gave its room to the mark.
+                    var now = Figure(old)!;
+                    Assert.Equal((ColourRole.TextSecondary, was.Text!.Quiet(), was.Right), (now.Role, now.Text!, now.Right));
+                    Assert.Equal(was.Y + (was.Step.LineHeight * 0.8), now.Y + (now.Step.LineHeight * 0.8), 1.0);
+                    Assert.True(now.Step == was.Step || now.Step == AnswerPlan.Lay(old, box, Measure).Pieces.First(p => p.Part == AnswerPart.Text).Step);
                 }
             }
         }
