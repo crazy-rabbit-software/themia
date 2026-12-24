@@ -3143,7 +3143,7 @@ whole cells), `Lay` for a stack, `Rows` / `Reach` / `Count` for like rows, `RowR
 | Block | Its size | Beyond it |
 |---|---|---|
 | Row (`RowBlock`), kit list, item list | its optimal, touching, from the content's top ([S-12807], [S-14810]) | the last cut by the card's foot or the add row; empty room under a shorter list |
-| Calendar month | a grid of the card: its cells fill it ([S-14101], WR-9) | none |
+| Calendar month | a grid of the card: its cells fill it up to its largest numbers ([S-21822], WR-9) | none |
 | Readout, single item, tile, gauge, clock | its form at its form's scale | shared evenly round it |
 | Chart, picture | the box | none |
 

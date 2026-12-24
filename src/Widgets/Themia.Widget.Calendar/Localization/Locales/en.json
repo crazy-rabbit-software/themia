@@ -1,7 +1,6 @@
 {
-  "$englishOnly": ["calendar.head.today", "calendar.moreCount", "calendar.yearNumbers", "styles.calendar.dots", "styles.calendar.events", "styles.calendar.strip", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda", "calendar.board.todayTitle", "calendar.board.leftToday", "calendar.board.done", "calendar.board.doneShort", "calendar.board.nothing", "calendar.board.free", "calendar.board.tomorrow", "calendar.board.fromTo", "calendar.board.freeUntil", "calendar.board.freeTo", "calendar.board.freeDone", "calendar.board.doneAt", "calendar.board.booked", "calendar.board.weekEmpty", "calendar.board.weekDone", "calendar.board.thisWeek", "calendar.board.overlap", "calendar.board.later", "calendar.board.nothingComing", "calendar.board.moreToday", "styles.calendar.tracks", "styles.calendar.hours"],
+  "$englishOnly": ["calendar.head.today", "calendar.yearNumbers", "styles.calendar.events", "styles.calendar.strip", "calendar.desc.month", "calendar.desc.week", "calendar.desc.strip", "calendar.desc.day", "calendar.desc.year", "calendar.desc.agenda", "calendar.board.todayTitle", "calendar.board.leftToday", "calendar.board.done", "calendar.board.doneShort", "calendar.board.nothing", "calendar.board.free", "calendar.board.tomorrow", "calendar.board.fromTo", "calendar.board.freeUntil", "calendar.board.freeTo", "calendar.board.freeDone", "calendar.board.doneAt", "calendar.board.booked", "calendar.board.weekEmpty", "calendar.board.weekDone", "calendar.board.thisWeek", "calendar.board.overlap", "calendar.board.later", "calendar.board.nothingComing", "calendar.board.moreToday", "styles.calendar.tracks", "styles.calendar.hours", "calendar.week", "calendar.weekAndLeft", "calendar.daysLeft", "calendar.nextAt", "calendar.nextShort", "calendar.nextUntil", "calendar.nothingUntil", "calendar.freeToday", "calendar.free", "calendar.nothingPlanned", "calendar.leftIn", "calendar.daysShort", "calendar.bookedToday", "calendar.booked", "calendar.comingAllDay", "calendar.allDayWeek", "calendar.afterThat", "calendar.earlier", "calendar.birthdayWhen"],
   "calendar.agendaEvents.label": "Agenda events",
-  "calendar.noEventsToday": "No events today",
   "calendar.noUpcoming": "No upcoming events.",
   "calendar.today": "Today",
   "common.next": "Next",
@@ -27,11 +26,6 @@
   "widgetsA.clock.date": "{weekday}, {date}",
   "calendar.setup.sentence": "Add an account to show your calendar",
   "calendar.yearNumbers": "Day numbers",
-  "calendar.moreCount": {
-    "one": "+{count} more",
-    "other": "+{count} more"
-  },
-  "styles.calendar.dots": "Dots",
   "styles.calendar.events": "Events",
   "styles.calendar.strip": "Week strip",
   "styles.calendar.tracks": "Tracks",
@@ -68,5 +62,27 @@
   "calendar.head.today": {
     "one": "{count} event today",
     "other": "{count} events today"
-  }
+  },
+  "calendar.week": "Week {number}",
+  "calendar.weekAndLeft": "{week} · {left}",
+  "calendar.daysLeft": {
+    "one": "{count} day left",
+    "other": "{count} days left"
+  },
+  "calendar.nextAt": "Next at {time}",
+  "calendar.nextShort": "Next {time}",
+  "calendar.nextUntil": "next {when}",
+  "calendar.nothingUntil": "Nothing until {day}",
+  "calendar.freeToday": "Free today",
+  "calendar.free": "free",
+  "calendar.nothingPlanned": "Nothing planned",
+  "calendar.leftIn": "{left} in {year}",
+  "calendar.daysShort": "{count}d",
+  "calendar.bookedToday": "{time} today",
+  "calendar.booked": "{time} booked",
+  "calendar.comingAllDay": "Coming, all day",
+  "calendar.allDayWeek": "All day, this week",
+  "calendar.afterThat": "After that",
+  "calendar.earlier": "Earlier",
+  "calendar.birthdayWhen": "birthday · {when}"
 }
