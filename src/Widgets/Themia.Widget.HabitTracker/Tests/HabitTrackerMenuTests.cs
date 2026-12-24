@@ -32,21 +32,16 @@ public sealed class HabitTrackerMenuTests
     private static SettingsLine Line(WidgetMenuLines lines, string text) => lines.Lines.Single(l => l.Text == text);
 
     [Fact]
-    public void S11531_S14410_the_parts_words_and_lines_under_style_never_a_history_count()
+    public void S11531_S14410_the_density_and_the_parts_under_style_never_a_history_count_nor_lines()
     {
-        Assert.Equal(
-            [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), HabitTrackerStr.HabitTracker_RunWords.Text(), Str.Kit_Lines.Text()],
-            Build(new HabitTrackerConfig(), Two()).StyleLines.Select(l => l.Text));
+        string[] expected = [Str.Kit_Density.Text(), Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details)];
+        Assert.Equal(expected, Build(new HabitTrackerConfig(), Two()).StyleLines.Select(l => l.Text));
+        Assert.Equal(expected, Build(new HabitTrackerConfig { HiddenParts = [HabitTrackerPart.Streak] }, Two()).StyleLines.Select(l => l.Text));
 
         // [S-19003] The run and the history dots are its parts, in the Details card.
         Assert.Equal(
             [HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text(), HabitTrackerStr.HabitTracker_Parts_History.Text()],
-            Build(new HabitTrackerConfig(), Two()).StyleLines[0].Children!.Select(l => l.Text));
-
-        // The run hidden: its words go with it; the lines stay.
-        Assert.Equal(
-            [Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Str.Kit_Lines.Text()],
-            Build(new HabitTrackerConfig { HiddenParts = [HabitTrackerPart.Streak] }, Two()).StyleLines.Select(l => l.Text));
+            Build(new HabitTrackerConfig(), Two()).StyleLines[1].Children!.Select(l => l.Text));
     }
 
     [Fact]

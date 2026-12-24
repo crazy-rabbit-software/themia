@@ -39,7 +39,7 @@ public sealed class SharedSettingsTests
         ["stockTimeframe"] = ["stock"],
         ["screenTimePeriod"] = ["screenTime", "screenTimeApps"],
         // [S-17330] The lists on the item base's one row.
-        ["listDensity"] = ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
+        ["listDensity"] = ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
         // [S-18645] The single items on the item bases; [S-18686] the stock's is a choice of its Style picker, never this line.
         // [S-20293] Every kind with a head; how it rolls up is the fence's by default, the others hold it once it is on.
         ["headPlace"] = ["airQuality", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "recentFiles", "rss", "scratchpad", "screenTimeApps", "tasks", "topProcesses", "weatherForecast"],

@@ -11,13 +11,37 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class HabitTrackerView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "habits", "few", "empty", "adding", "typing", "renaming"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "habits", "few", "done", "empty", "adding", "typing", "renaming", "fixedDay", "many"];
 
     /// <summary>Words wider than any row, typed into a box: they scroll in it, never wrap it taller.</summary>
     private const string LongWords = "Practise the piano for half an hour before dinner every day";
 
+    /// <summary>A Thursday in the middle of a month, the day <c>fixedDay</c> and <c>many</c> are drawn on whatever day it is.</summary>
+    private static readonly DateOnly Thursday = new(2026, 10, 15);
+
+    /// <summary>Draw habits as they stand on <see cref="Thursday"/>: the five of the sample, or twelve of them, the first with a name longer than most cards and a run of a year.</summary>
+    private void ShowThursday(bool many)
+    {
+        var moment = SampleDay.On(Thursday, TimeZoneInfo.Local);
+        _clock = () => moment;
+        string[] names =
+        [
+            "Practise the piano for half an hour before dinner", "Read 20 pages", "Stretch", "Walk 8000 steps", "No phone after 22:00", "Practise Spanish",
+            "Journal", "Meditate", "Floss", "Tidy the desk", "Water the plants", "Go to bed before eleven",
+        ];
+        ShowHabits(many
+            ? [.. names.Select((name, i) => new Habit($"h{i}", name, SampleHabits.History(_config.Cadence, TimeZoneInfo.Local, moment, i, i == 0 ? 10 : (i * 3) % 9, 10)))]
+            : SampleHabits.Of(_config.Cadence, TimeZoneInfo.Local, moment));
+    }
+
     public Task ShowPreviewStateAsync(string state)
     {
+        if (state is "fixedDay" or "many")
+        {
+            ShowThursday(state == "many");
+            return Task.CompletedTask;
+        }
+
         if (state == "sample")
         {
             return ShowSampleAsync();
@@ -57,6 +81,7 @@ internal sealed partial class HabitTrackerView : IWidgetPreviewState
                 new("h10", "Tidy the desk", []),
             ],
             "few" => [new("h1", "Drink water", [today]), new("h2", "Read 20 pages", [])],
+            "done" => [new("h1", "Drink water", [today]), new("h2", "Read 20 pages", [today]), new("h3", "Stretch", [today])],
             "empty" => [],
             _ => null,
         };

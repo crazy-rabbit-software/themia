@@ -4,16 +4,16 @@ The module `habitTracker` ([S-6911]): one of the habit lists kept on this PC. It
 alone; the root `SPEC.md` holds the host's sections and what the lists share, with their root tags:
 the device-wide lists and `habits.json` ([S-1420], the host's `HabitPool` behind `IWidgetHost.Habits`
 and, for the properties menu, `SettingsHost.Habits`), ticking ([S-1421]), the reset periods and their
-keys ([S-1422]), the streak and best run ([S-1423], [S-1424]) and the history dots ([S-1426]); the
-rules are the SDK's `HabitLists`, `HabitRules` and `HabitPeriods`, the file's store Core's
+keys ([S-1422]), the streak and best run ([S-1423], [S-1424]) and the log read once ([S-21930]..[S-21932]); the
+rules are the SDK's `HabitLists`, `HabitRules`, `HabitPeriods` and `HabitRecord`, the file's store Core's
 `HabitListStore`. The add footer is the SDK's `AddFooterRow` ([S-3850]), shared with the task list.
 
 Owning files: everything in this folder: `HabitTrackerModule.cs` (descriptor, glyph, view factory,
 menu lines, JSON context), `HabitTrackerConfig.cs` (the list shown, its parts and
-period), `HabitSpec.cs` (a habit as a kit item of the check look, its actions), `HabitTrackerView.cs` (the list through its
-host on the kit's check look, [S-7074], [S-7037], as Tasks: the rows, the editors, the drag and the keys are the
-kit's, the history dots the look's end part), `HabitLayout.cs` (the rows'
-plan), `HabitSizing.cs` (its sizes), `HabitTrackerMenu.cs` (its properties-menu lines: its parts, the
+period), `HabitForms.cs` (pure: the forms by the box, the columns, the list's plan and sizes, the order and what a drag writes),
+`HabitSpec.cs` (a habit as a kit item, its actions, the words), `HabitTrackerView.cs` (the title bar and the list through its
+host on the kit's check list, [S-7037], as Tasks: the editors, the drag and the keys are the kit's), `HabitLook.cs` (a row
+and the columns' titles), `HabitCard.cs` (the forms of a small card), `HabitTrackerMenu.cs` (its properties-menu lines: its parts, the
 lists and the period through the habit widgets' one `HabitMenuLines` (Sdk.WinUI, shared with the habit history), the data
 folder through `SettingsHost.Launcher`), `Samples/` (the SDK's `SampleHabits` in the SDK's `MemoryHabitLists`), `Preview/`
 (Debug renders: `--state sample|habits|few|empty`, over lists held in memory),
@@ -31,23 +31,12 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   no dialog). A habit is moved by dragging ([S-1621]) or with Alt+Shift+Up / Down on the focused row
   ([S-3802]); no menu has Move up / Move down.
   The properties menu holds no habit editor (original S-23).
-- **[S-20439]** **The head** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc. should
-  get the header"; root [S-18800], [S-20290]): "Habits" its title until the user renames it, without a search
-  ("not all of the headers have to implement search"): a handful of habits needs none. At the foot it stands under the add
-  row. A new card is 30 taller with it, 90 at least; a stored one keeps its box and shows a row less. Tests `HabitSizingTests.S20439_`, `S11530_`.
-- **[S-20440]** **Rolled up, the head says how many habits are still to do** in the period the boxes show (`HabitSpec.Open`; "3 to do
-  today"), as the task list says what is due and by its glyph (a tick before the number would read as done); all done says nothing, and so does a list that is gone. Tests
-  `HabitSizingTests.S20440_`.
-- **[S-1427]** A habit is the family's Row block ([S-6711], G6 2026-10-29): its check the lead
-  ([S-1421]), the name primary, the history dots its inline meter ([S-1426]), the current run its
-  value (Body, secondary), the rate ("Done 5 of the last 7 days", Caption secondary) and, with Show
-  streaks, the best run ("Best run: 16 days") its second line where its Lines are two ([S-11531]; the
-  size ladder that gave them by tier, and the third line, are retired). The rate
-  and the best run are lines, never columns. No summary strip or line ("3 of 5 done today · 71%",
-  bar) and no completion chart (user decision, concise widgets [S-666]; both retired; the "3/5" count went with the card header, [S-12481]); with no
-  habit to draw the Status row at the top says why ([S-6714]): "Habits are not available." (no
-  pool) and "No habits yet." (over the add footer) plainly, a deleted list or lists that could not
-  be read as a problem. A focused row wears the Row block's ring ([S-1288]).
+- **[S-20439]** **The title bar** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc. should
+  get the header"; root [S-18800], [S-20290]): "Habits" until the user renames it, no search and no buttons, and at its right the figure
+  "3/5 today" ([S-21950]), whole beside the whole title, with less room "3/5", rolled up too. It stands from 180x90 on. While the user hides it the figure
+  has the first line over the list, with the subject ("Habits 3/5 today", [S-21933]). At the foot it stands under the add row. Tests `HabitFormsTests.S20439_`.
+- **[S-1427]** With no habit to draw the state row says why ([S-6714]): "Habits are not available." (no pool) and "No habits yet."
+  (over the add row) plainly, a deleted list or lists that could not be read as a problem. A focused row wears the Row block's ring ([S-1288]).
 - **[S-1428]** Keyboard (original S-17): a click in the widget takes the shell's keyboard lease
   ([S-809]) and a clicked row takes the focus; the keys are the kit's one key map ([S-7020], as Tasks'):
   Up/Down/Left/Right, Home/End, Page Up/Down move, Space ticks, Enter and F2 rename, Delete deletes, the Menu
@@ -75,34 +64,13 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   The tracker has no style: one look, the rows. What was the Checklist is the rows with both parts hidden ([S-11531]); what
   was the Heatmap is the habit history ([S-19220]..[S-19227] in its module). A stored `style` key is dropped as any unknown
   key; a stored heatmap tracker is the rows.
-- **[S-11530]** **The tracker states its sizes** (owner decision 2026-11-12, [S-2438]): a new one
-  stands four habits ([S-20015]; more scroll inside them); its natural height is their rows (28, or 40 with two lines) and the add footer (28,
-  always there where a habit can be added, [S-3850]) at their optimal, under its head ([S-20439]); the card shows the rows it holds at their one size, and a resize stores none ([S-14500], [S-14502]);
-  fewer habits leave their rows empty. 300 wide new, at most 520.
-  No ladder, no tiers: what a row shows is the config's at every size (`HabitLayout.Plan`).
 - **[S-20015]** **No Rows** (owner, 2026-12-22, WR-124: "the amount visible is always just dictated by the size of the
   container/widget."): a list of one kind (`IListLayout`) that stores no rows (`IKitRows`, root [S-19929]). Every habit is in
-  the list, the card's size decides how many are seen, and the add footer stays under them. Its **Lines** are every
-  list's one line, shared with the others of a selection (`KitMenuLines.Lines`, [S-2440]). A stored `rows` is an unknown key and is ignored. Tests `HabitSizingTests.S11530_S20015_`,
-  `HabitTrackerMenuTests`.
-- **[S-11531]** **Its parts and their settings**, on the Layout tab (WR-85): the Details card's **Show streaks** (the run, a number,
-  the part `streak`) and **History** (the history dots, the part `history`), each shown by default and hidden alone; both
-  hidden, a row is its box and its name (the current period only, what the checklist was), its least width the narrowest a
-  row reads at (220), the add footer and the keys as ever. **Run in
-  words** (off by default: "12 days" rather than "12", while the run is shown) and **Lines** (1 or 2: the second
-  the rate, with the streaks "· Best run: 16 days" after it, [S-6712]). The history is the card's (owner,
-  2026-11-20: "Anything that's just 'how many of the same item' (days, hours, weeks, processes) follows the card's
-  size", [S-14410]; the History count line is gone): past the check, the name's 120 and the run, the row's width
-  holds as many dots as fit, 0..31, fewer than three none (`HabitSizing.HistoryFor`; the view counts its box,
-  `ApplySize`). The card's least width holds the check, the name's room and the run (`HabitSizing.DotsChrome`, at
-  least 220); the name ends in an ellipsis; with the part `history` hidden the row has no dots at any width. Tests
-  `HabitSizingTests.S11531_`, `HabitLayoutTests.S11531_`, `HabitTrackerMenuTests.S11531_`.
-- **[S-11532]**, **[S-15770]**: moved with the heatmap to the habit history ([S-19222], [S-19223]).
-- **[S-15771]** **A row without a run keeps the run's column** (WR-11: "Rows look like rows everywhere"): while the run
-  shows, every row's value column is the run's room (`HabitLayoutPlan.ValueWidth`: 28, or 72 in words; the kit's
-  `KitCheckLook.ValueWidth` over `RowBlock.ValueColumn`), so a habit with no run yet has its history dots in the same
-  columns as one with a run; with no run shown the value takes no room. Tests `HabitLayoutTests.S15771_`.
-- **[S-15787]**: moved with the heatmap to the habit history ([S-19224]).
+  the list, the card's size decides how many are seen, the last cut by its foot, the rest a scroll away. A new card stands five: 300x230. Test `HabitFormsTests.S21952_`.
+- **[S-11531]** **Its parts**, on the Layout tab (WR-85), in the Details card: **Show streaks** (the run and the best run, the part `streak`) and
+  **History** (the dots, the month and the year, the part `history`), each shown by default and hidden alone; both hidden, a row is its check and its
+  name. How many dots stand is the card's ([S-21951], [S-14410]). The settings Run in words and Lines are gone (2026-12-23): the run is always in
+  words ([S-21954]), the second line is the density's ([S-21953]). Tests `HabitFormsTests.S21951_`, `HabitTrackerMenuTests.S11531_`.
 - **[S-1430]** The menu ends with "Data folder" (issue #154), a submenu of a note (where the lists
   are kept) and **Open in Explorer**, which opens the folder
   holding `habits.json` (`IHabitLists.FilePath`, through `SettingsHost.Launcher.OpenContainingFolder`, so it is
@@ -114,24 +82,29 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   (`HabitLists.ReorderHabits`: the same order writes nothing).
   In edit mode the card takes the press and the widget moves instead.
 
-- **[S-20830]** **The headline** (`HabitHeadline`, the SDK's, the habit history's too): how many of the list's habits are done in
-  the current period of how many ("3/5"), one item alone on the row base with the widget's glyph, its name and the period; its
-  room is that of all of them done, so it never moves as habits are ticked. Test `HabitFormsTests.S20830_`.
-- **[S-20831]** **The tracker's forms** (WR-156, WR-157; `HabitForms`): the head, the rows and Add a habit, where that stands under every
-  habit or, from a new card's width, under the four of a new card; the head and every habit as a cell; the cells alone (60); the strip and the
-  column ([S-20837]); the headline. Add a habit gives way before a habit does. Tests `HabitFormsTests.S20831_`.
-- **[S-20837]** **The habits as cells** (`HabitForms.Cells`): a check that ticks the habit, its name, its run from 150 wide; whole ones,
-  under each other, then beside each other. Where not all stand, the open ones do, each in its place in the list, and from 196 wide the count ("3/5") before them. A
-  strip has the habits beside each other, the count before them where not all stand; a column the count over every habit's check, with names from 76 wide.
-  Tests `HabitFormsTests.S20837_`.
-- **[S-20936]** **Growing a card never takes a habit or its run away**: the head stands only where every habit does under it. Test
-  `HabitFormsTests.S20936_`.
-- **[S-20937]** **Habits on a line each have their last periods** as the list's rows have, where the width holds them. Needs a manual
-  pass.
-- **[S-20938]** **A habit's cell does what its row does** but be dragged: a click on its check ticks it, a click on the rest takes the
+- **[S-20938]** **A habit's row in a small card does what its row in the list does** but be dragged: a click on its check ticks it, a click on the rest takes the
   keys to it (the list's cursor, ringed); Space and Enter tick, F2, Delete, the arrows and the Menu key as in the list; its menu
-  is the row's, lent by the list ([S-20939]). Rename opens the list in the cells' place with the row's own box, at
-  every size, and the cells come back with the name. Needs a manual pass (the view's input).
+  is the row's, lent by the list ([S-20939]). Rename opens the list in the small card's place with the row's own box, at
+  every size, and the card comes back with the name; its add row ([S-21952]) does the same with a new habit's box. Needs a manual pass (the view's input).
+- **[S-21950]** **"3/5 today" is the one answer at every size** (`HabitForms`, `HabitCard`): done of all, the current period in its word. Without a title bar it stands by the habit
+  widgets' one ladder ([S-21933]), as large as "5/5" stands whole and the kind's glyph where that is under the least type ([S-21930]). From 30 to 60 high, where the whole line and all the open habits' names
+  stand whole, "Left: Stretch, Walk 8000 steps" at its right, else no name at all. From 60 high the habits with their checks under the figure: to 180 wide under each other, 32 high, a name on up to two lines;
+  wider, to 90 high, beside each other, as many as stand whole, what room is left bare at the right; from 180x90 on the title bar over the list.
+  Where not every habit stands the open ones do first, each part in its order in the list. By the box alone, lengths that hold text
+  growing with the text size. Walked over every box from what is drawn: nothing leaves the card, a box that holds another never says less, on a transparent card too. Tests `HabitWalkTests`, `HabitFormsTests.S21950_`.
+- **[S-21951]** **A row's columns** (`HabitColumns`, `HabitLook`): the check, the name (secondary once done, not struck through), and at the right, on the same lines
+  in every row: the last periods as dots, the run, the best run, the last thirty periods ("28/30"), the year's share. By the width: the run from 240, seven dots from 300, ten and the
+  best run from 380, fourteen from 440, 21 and the thirty periods from 570, 30 and the year from 760. A dot is 6, one every 12, the current one ringed; done the accent, open
+  the track, a missed one never a colour of its own, a period before the first tick no dot. The run is never cut and keeps the width of 888; fewer dots stand, at least four, where a name would have less than 96, whatever
+  the runs are today. A list no older than thirty periods says no year. Tests `HabitFormsTests.S21951_`.
+- **[S-21952]** **The list** (`HabitListPlan`, `HabitOrder`): from 170 high the columns have titles, the days' letters with today's strong (another period: "Last 10
+  weeks"), Run, Best, "30 days", Year; "Add a habit" stands at the card's foot, from 100 wide on, wherever its 30 are free under the rows. Neither takes a habit's place: they stand where every habit does with them, in a longer list where
+  five do, and the titles only where the add row does too, so a wider card never loses it. Where every habit stands whole they are in the user's order, else the open ones first; a drag there moves the one habit alone, to right after the one it was dropped under. The room under
+  a short list stays empty. Tests `HabitFormsTests.S21952_`, `HabitWalkTests.S21952_`.
+- **[S-21953]** **The rows' height** is every list's one Density, of which a habit has two (root [S-21607]): Compact, 30, the name (a new card's); Dense, 40, under it the one fact
+  that has no column in this card, "Best 16 days", then "28 of 30 days", else nothing: a row says a fact once. Tests `HabitFormsTests.S21953_`, `S21954_a_rows_second_line_`.
+- **[S-21954]** **The run in its period's words**: "7 days", "1 day", "3 weeks", the figure Body and the word Caption. A run as long as the best there was says so: the best stands
+  out beside it, the tooltip and a higher row say "the best run so far". Tests `HabitFormsTests.S21954_`.
 
 Needs a manual pass: the widget on a live desktop ([S-1425], [S-1428], [S-1429], [S-1430], [S-1621]:
 a tick seen in a second widget of the same list, adding, renaming and deleting a habit in place, a

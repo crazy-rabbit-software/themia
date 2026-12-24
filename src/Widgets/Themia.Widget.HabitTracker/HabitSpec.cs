@@ -1,14 +1,14 @@
 using Themia.Core.Habits;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 
 namespace Themia.Widget.HabitTracker;
 
 /// <summary>
 /// [S-1420] [S-7074] The habits on the kit's check look ([S-7037]), as Tasks: a habit's check as the lead (the one
-/// pointer target that ticks it, [S-1421]), its name, its current run as the value, its rate and best run on the second
-/// line where the row has two ([S-11531]), the history dots at the row's end ([S-1426]); renamed in place, dragged to a
+/// pointer target that ticks it, [S-1421]), its name, and what its row says beside it (<c>HabitLook</c>: the dots, the run, the best run, [S-21951]); renamed in place, dragged to a
 /// new place, the add row under the list ([S-1425], [S-3850]).
 /// </summary>
 public static class HabitSpec
@@ -20,52 +20,93 @@ public static class HabitSpec
 
     public const string DeleteId = "delete";
 
-    public static KitSpec Spec { get; } = new(KitRowLook.Check, KitShow.Subtitle | KitShow.When, static () => HabitTrackerStr.WidgetsB_Habits_Untitled.Text(), static () => Str.WidgetsB_Habits_Empty.Text(), KitTime.None)
+    public static KitSpec Spec { get; } = new(KitRowLook.Check, KitShow.None, static () => HabitTrackerStr.WidgetsB_Habits_Untitled.Text(), static () => Str.WidgetsB_Habits_Empty.Text(), KitTime.None)
     {
         AddLabel = static () => HabitTrackerStr.WidgetsB_Habits_AddHabit.Text(),
     };
 
-    /// <summary>
-    /// [S-1421] [S-1426] [S-11531] A habit as a row in <paramref name="current"/>: done this period or not, its run as the
-    /// value as the plan writes it (a number, or in words), its rate (with the best run where streaks show) the subtitle,
-    /// its state in words as the tooltip.
-    /// </summary>
-    public static KitItem Item(Habit habit, IReadOnlySet<string> log, HabitBucket current, HabitCadence cadence, HabitLayoutPlan plan, Locale locale)
+    /// <summary>[S-1421] Habit <paramref name="index"/> of <paramref name="record"/> as a row: done this period or not, its state in words and its run as the tooltip.</summary>
+    public static KitItem Item(HabitRecord record, int index, HabitCadence cadence, Locale locale)
     {
-        ArgumentNullException.ThrowIfNull(habit);
-        ArgumentNullException.ThrowIfNull(log);
-        ArgumentNullException.ThrowIfNull(plan);
-
-        var zone = TimeZoneInfo.Local;
-        var name = string.IsNullOrWhiteSpace(habit.Name) ? HabitTrackerStr.WidgetsB_Habits_Untitled.Text(locale) : habit.Name;
-        var done = HabitRules.IsDone(log, current);
-        var noun = HabitPeriods.CurrentNoun(cadence.Period);
-        var streak = HabitRules.Streak(log, current, cadence, zone);
-        var value = plan.Streak && streak > 0
-            ? plan.StreakWords ? HabitPeriods.Units(cadence.Period, streak) : LocaleFormat.Integer(locale, streak)
-            : null;
-
-        var rate = HabitTrackerStr.WidgetsB_Habits_DoneOfLast.Format(locale, ("done", HabitRules.DoneIn(log, current, cadence, zone, HabitRules.RateWindow)), ("units", HabitPeriods.Units(cadence.Period, HabitRules.RateWindow)));
-        if (plan.Streak)
-        {
-            var best = HabitRules.BestStreak(log, current, cadence, zone);
-            rate = $"{rate} · {(best == 0 ? HabitTrackerStr.WidgetsB_Habits_NoBest.Text(locale) : HabitTrackerStr.WidgetsB_Habits_BestRun.Format(locale, ("units", HabitPeriods.Units(cadence.Period, best))))}";
-        }
-
-        return new KitItem(
-            habit.Id,
-            habit.Name,
-            Subtitle: rate,
-            Lead: KitLead.Check(done),
-            Tooltip: (done ? HabitTrackerStr.WidgetsB_Habits_StateDone : HabitTrackerStr.WidgetsB_Habits_StateNotDone).Format(locale, ("name", name), ("when", noun)),
-            Value: value);
+        ArgumentNullException.ThrowIfNull(record);
+        var habit = record.Habits[index];
+        var done = record.Done(index, 0);
+        var state = (done ? HabitTrackerStr.WidgetsB_Habits_StateDone : HabitTrackerStr.WidgetsB_Habits_StateNotDone)
+            .Format(locale, ("name", Name(habit, locale)), ("when", HabitPeriods.CurrentNoun(locale, cadence.Period)));
+        return new KitItem(habit.Id, habit.Name, Lead: KitLead.Check(done), Tooltip: record.Runs[index] > 0 ? $"{state}\n{Run(record, index, cadence, locale)}" : state);
     }
 
-    /// <summary>[S-20440] How many of <paramref name="habits"/> are not done yet in <paramref name="current"/>.</summary>
-    public static int Open(IEnumerable<Habit> habits, HabitBucket current)
+    /// <summary>A habit's name, or "Untitled habit".</summary>
+    public static string Name(Habit habit, Locale locale)
     {
-        ArgumentNullException.ThrowIfNull(habits);
-        return habits.Count(habit => !HabitRules.IsDone(HabitRules.Log(habit.Log), current));
+        ArgumentNullException.ThrowIfNull(habit);
+        return string.IsNullOrWhiteSpace(habit.Name) ? HabitTrackerStr.WidgetsB_Habits_Untitled.Text(locale) : habit.Name;
+    }
+
+    /// <summary>[S-21954] "7 days, best 16 days", or, of a run as long as the best there was, "16 days, the best run so far".</summary>
+    public static string Run(HabitRecord record, int index, HabitCadence cadence, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var units = HabitPeriods.Units(locale, cadence.Period, record.Runs[index]);
+        return record.Runs[index] >= record.Bests[index]
+            ? HabitTrackerStr.HabitTracker_RunBest.Format(locale, ("units", units))
+            : $"{units}, {Best(record, index, cadence, locale)}";
+    }
+
+    /// <summary>"Best 16 days".</summary>
+    public static string Best(HabitRecord record, int index, HabitCadence cadence, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        return record.Bests[index] == 0
+            ? HabitTrackerStr.WidgetsB_Habits_NoBest.Text(locale)
+            : HabitTrackerStr.WidgetsB_Habits_BestRun.Format(locale, ("units", HabitPeriods.Units(locale, cadence.Period, record.Bests[index])));
+    }
+
+    /// <summary>[S-21954] The second line of a higher row: the best run, or that the run is it.</summary>
+    public static string BestLine(HabitRecord record, int index, HabitCadence cadence, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        return record.Runs[index] > 0 && record.Runs[index] >= record.Bests[index] ? HabitTrackerStr.HabitTracker_BestNow.Text(locale) : Best(record, index, cadence, locale);
+    }
+
+    /// <summary>[S-21951] "28 of 30 days", of the periods there is data for.</summary>
+    public static string Month(HabitRecord record, int index, HabitCadence cadence, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var held = record.Held(HabitRecord.Window);
+        return HabitTrackerStr.WidgetsB_Habits_DoneOfLast.Format(locale, ("done", LocaleFormat.Integer(locale, record.DoneIn(index, held))), ("units", HabitPeriods.Units(locale, cadence.Period, held)));
+    }
+
+    /// <summary>[S-21950] "3/5 today": the one answer, the same at every size.</summary>
+    public static FactValue Figure(HabitRecord record, HabitCadence cadence, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var count = HabitWords.Count(locale, record.DoneAt(0), record.Habits.Count);
+        return FactValue.Of(Counted(count, cadence, locale), count);
+    }
+
+    /// <summary>[S-21933] The figure as a card without a title bar says it: "3/5", "Habits 3/5", "Habits 3/5 today"; <paramref name="most"/>: with every habit done, as wide as it can become.</summary>
+    public static FactValue Say(HabitSays says, HabitRecord record, HabitCadence cadence, Locale locale, bool most = false)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var count = HabitWords.Count(locale, most ? record.Habits.Count : record.DoneAt(0), record.Habits.Count);
+        return says switch
+        {
+            HabitSays.Figure => FactValue.Of(count, count),
+            HabitSays.Named => FactValue.Of(HabitTrackerStr.HabitTracker_Word.Format(locale, ("count", count)), count),
+            HabitSays.Phrase => FactValue.Of(HabitTrackerStr.HabitTracker_Word.Format(locale, ("count", Counted(count, cadence, locale))), count),
+        };
+    }
+
+    private static string Counted(string count, HabitCadence cadence, Locale locale)
+        => HabitTrackerStr.HabitTracker_Figure.Format(locale, ("count", count), ("when", HabitPeriods.CurrentNoun(locale, cadence.Period)));
+
+    /// <summary>[S-21950] "Left: Stretch, Walk 8000 steps"; empty with none left.</summary>
+    public static string Left(HabitRecord record, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var names = Enumerable.Range(0, record.Habits.Count).Where(h => !record.Done(h, 0)).Select(h => Name(record.Habits[h], locale)).ToList();
+        return names.Count == 0 ? string.Empty : HabitTrackerStr.HabitTracker_Left.Format(locale, ("names", string.Join(", ", names)));
     }
 
     /// <summary>[S-1425] A habit's menu: tick or untick it this period, Rename (F2), Delete (Delete); none where the list cannot be written.</summary>

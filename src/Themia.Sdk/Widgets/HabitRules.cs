@@ -1,34 +1,22 @@
 namespace Themia.Core.Widgets;
 
-/// <summary>One dot of a habit's history strip: a period, and whether the habit was done in it.</summary>
-public readonly record struct HabitDot(HabitBucket Bucket, bool Done);
-
 /// <summary>
 /// [S-1421]..[S-1426] What a habit's log means under a cadence: whether the current period is done,
-/// how long the run is, the best run, and what the last few periods looked like.
+/// how long the run is and the best run (what the last periods looked like: <see cref="Themia.Core.Habits.HabitRecord"/>).
 /// <para>
 /// Every function takes the period to reckon from (or the moment and zone that give it) as an
 /// argument; none reads the clock, so each is testable at any date and across a DST change.
 /// </para>
 /// <para>
 /// The log is a set of period keys (see <see cref="HabitPeriods"/>), untrusted on every read: it
-/// comes from a file anybody can edit. Nothing here trusts a key it did not derive. The streak and
-/// the dots walk <i>back</i> from the current period and only ask "is this key in the log", so a key
+/// comes from a file anybody can edit. Nothing here trusts a key it did not derive. The streak
+/// walks <i>back</i> from the current period and only asks "is this key in the log", so a key
 /// in the future, a malformed key or a key of another cadence is never counted — it simply never
 /// comes up. Duplicates collapse in the set.
 /// </para>
 /// </summary>
 public static class HabitRules
 {
-    /// <summary>
-    /// The most dots a row asks for, and the ceiling the config clamps to: a month of days. Past that
-    /// the number is only the bound of a render loop a hand-edited file would get to choose.
-    /// </summary>
-    public const int MaxHistory = 31;
-
-    /// <summary>The window the summary's completion rate looks back over, in periods.</summary>
-    public const int RateWindow = 7;
-
     /// <summary>
     /// The log as a set. Built once per render and handed to the functions below, rather than each
     /// re-reading the same list per row per tick.
@@ -85,26 +73,6 @@ public static class HabitRules
     }
 
     /// <summary>
-    /// [S-1426] The last <paramref name="count"/> periods, oldest first, with <paramref name="current"/>
-    /// last. Walks the same ladder as the streak, so the dots and the number beside them can never
-    /// disagree about which period is which.
-    /// </summary>
-    public static IReadOnlyList<HabitDot> Recent(IReadOnlySet<string> log, HabitBucket current, HabitCadence cadence, TimeZoneInfo zone, int count)
-    {
-        var wanted = Math.Clamp(count, 0, MaxHistory);
-        var dots = new HabitDot[wanted];
-        var cursor = current;
-
-        for (var i = wanted - 1; i >= 0; i--)
-        {
-            dots[i] = new HabitDot(cursor, log.Contains(cursor.Key));
-            cursor = HabitPeriods.Previous(cursor, cadence, zone);
-        }
-
-        return dots;
-    }
-
-    /// <summary>
     /// [S-1424] The longest run in the whole log under this cadence. Only keys of this cadence that
     /// are not in the future count; two are consecutive when one is the other's
     /// <see cref="HabitPeriods.Previous"/>, the same step the streak takes.
@@ -139,10 +107,6 @@ public static class HabitRules
 
         return best;
     }
-
-    /// <summary>[S-1427] How many of the last <paramref name="window"/> periods, the current one included, are done.</summary>
-    public static int DoneIn(IReadOnlySet<string> log, HabitBucket current, HabitCadence cadence, TimeZoneInfo zone, int window)
-        => Recent(log, current, cadence, zone, window).Count(d => d.Done);
 
     /// <summary>
     /// [S-1421] Flip <paramref name="key"/> in a log and return the new log. Un-ticking removes

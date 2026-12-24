@@ -58,9 +58,9 @@ public sealed class ListDensityKindsTests
 
         var rows = Assert.IsAssignableFrom<IKitRows>(config);
 
-        // [S-19929] No rows to set: a new card stands its items.
+        // [S-19929] No rows to set: a new card stands its items, tasks and habits over an add row, habits under their columns' titles.
         var sizing = kind.Sizing(config);
-        return (sizing.Natural.Height - HeadLayout.NaturalBand - (kind.Id.Value == "tasks" ? 30 : 0)) / rows.Rows;
+        return (sizing.Natural.Height - HeadLayout.NaturalBand - kind.Id.Value switch { "tasks" => 30, "habitTracker" => 50, _ => 0 }) / rows.Rows;
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public sealed class ListDensityKindsTests
     {
         var kinds = Kinds();
         Assert.Equal(
-            ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses", "weatherForecast"],
+            ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses", "weatherForecast"],
             kinds.Select(k => k.Id.Value));
 
         foreach (var density in Enum.GetValues<ItemDensity>())
@@ -95,6 +95,7 @@ public sealed class ListDensityKindsTests
     [InlineData("meetings", ItemDensity.Regular)]
     [InlineData("clipboard", ItemDensity.Compact)]
     [InlineData("tasks", ItemDensity.Compact)]
+    [InlineData("habitTracker", ItemDensity.Compact)]
     [InlineData("folder", ItemDensity.Compact)]
     [InlineData("bluetooth", ItemDensity.Dense)]
     [InlineData("deviceBatteries", ItemDensity.Regular)]
