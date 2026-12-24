@@ -113,6 +113,7 @@ GRAPHS = set()
 # squares of one fixed size ([S-21941]), never a plot.
 NOT_GRAPHS = {'habitHistory'}
 EDGE = 0.5  # DIP: layout rounding
+PROBLEM = 'E7BA'  # the warning triangle
 LINE = 60  # DIP: the one-line card, whose content a larger one keeps in its top as it stands there
 SMALL_FACE = 100  # DIP: under this wide a lone button stands in the middle
 
@@ -321,7 +322,9 @@ def judge(kind, card, layout, style='', natural=None):
         # fewer items than room leave it empty), judged by the item check.
         if items and side_by_side(items, layout['h']):
             right = 0.0
-        if left > limit or right > limit:
+        # Rows that leave the problem mark its room at the end run up to it.
+        end = min((m['x'] for m in (layout or {}).get('marks') or []), default=width)
+        if left > limit or right - (width - end) > limit:
             found.append(f'WR-3 sides {left:.1f}/{right:.1f}')
     return found
 
@@ -371,9 +374,21 @@ def placed(kind, layout, measured, w, h, plot):
     align = layout.get('align', 'center') if layout else 'center'
     if align != 'center':  # [S-6583] the alignment its person set
         found += across(last[0] if align == 'left' else left, last[1] if align == 'right' else right, align, sizing.inset_at(w) + TOLERANCE, w)
-    elif last[0] > sizing.inset_at(w) + TOLERANCE and not alike(left, right, w) and not alike(*last, w):
+    elif last[0] > sizing.inset_at(w) + TOLERANCE and not alike(left, right, w) and not alike(*last, w) and not beside_mark(layout, w):
         found.append(f'content neither from the left nor in the middle {left:.1f}/{right:.1f}')
     return found
+
+
+def beside_mark(layout, w):
+    """Whether the words stand in the middle of the room the problem mark at the end leaves them."""
+    inks = [i for k in ('ink', 'texts') for i in (layout or {}).get(k) or []]
+    signs = [i for i in inks if i.get('gl') == PROBLEM] + ((layout or {}).get('marks') or [])
+    words = [i for i in inks if i['t'] == 'TextBlock' and i.get('gl') is None]
+    if not signs or not words:
+        return False
+    first, last = min(i['x'] for i in words), max(i['x'] + i['w'] for i in words)
+    end = min(i['x'] for i in signs)
+    return last <= end and alike(first, end - last, w)
 
 
 def transport_alone(kind, layout):
@@ -663,6 +678,8 @@ def self_test():
         ('a glyph in its faint disc', card(240, 120, 20, 76, 20, 130, ink=[{'t': 'FontIcon', 'x': 20, 'y': 20, 'w': 16, 'h': 16}]), [], False),
         ('one line in the middle of the top 60', card(240, 120, 24.7, 80.7, 12, 90,
                                                       ink=[{'t': 'TextBlock', 'x': 12, 'y': 20, 'w': 90, 'h': 20}]), [], False),
+        ('words in the middle of what the problem mark leaves', card(80, 20, 4, 4, 24.7, 6.7, ink=[
+            {'t': 'TextBlock', 'x': 24.7, 'y': 2, 'w': 12, 'h': 16, 'tx': '9'}, {'t': 'TextBlock', 'x': 58, 'y': 2, 'w': 16, 'h': 16, 'gl': 'E7BA'}]), [], False),
         ('content low in its card', card(300, 100, 40, 12, 12, 40), [], True),
         ('content off its left', card(300, 100, 12, 12, 80, 12), [], True),
         ('a graph a gap under its item', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
