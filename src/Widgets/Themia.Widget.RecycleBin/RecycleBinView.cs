@@ -66,12 +66,16 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         _frame.Least(static () => new HeadItem(BinCard.Barred.Width, BinCard.Barred.Height - HeadLayout.NaturalBand, Own: true));
         (_largest, _last) = (List(), List());
         _panel = new BinPanel(_largest, _last);
-        _panel.ListsMoved += () => GroundsChanged?.Invoke();
+        _panel.ListsMoved += () =>
+        {
+            GroundsChanged?.Invoke();
+            Light(_light);
+        };
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Add(_panel);
         Children.Add(_frame);
 
-        // The whole card is the way into the bin, as its icon on the desktop is; over a row the row lights alone.
+        // [S-21698] The whole card is the way into the bin, as its icon on the desktop is; with rows on it each row lights for itself.
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true, Light);
     }
 
@@ -235,8 +239,6 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         };
         list.GroundsChanged += () => GroundsChanged?.Invoke();
         list.CursorMoved = item => _walked = item is null ? _walked : list;
-        list.PointerMoved += (_, args) => OnRows(args.GetCurrentPoint(list).Position.Y < (list.Lay.Foot ?? 0));
-        list.PointerExited += (_, _) => OnRows(false);
         return list;
     }
 
@@ -263,23 +265,14 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
         return slot;
     }
 
-    /// <summary>What the card shows under the pointer, and whether that is on a row, which lights itself.</summary>
+    /// <summary>What the pointer asks of the whole card.</summary>
     private ItemState _light = ItemState.Rest;
-    private bool _onRows;
 
+    /// <summary>[S-21698] Light the whole card while it is one item: never behind rows, and rolled up to its bar it has none.</summary>
     private void Light(ItemState state)
     {
         _light = state;
-        LinkLook.Opens(this, _onRows ? ItemState.Rest : state);
-    }
-
-    private void OnRows(bool on)
-    {
-        if (_onRows != on)
-        {
-            _onRows = on;
-            Light(_light);
-        }
+        LinkLook.Opens(this, _frame.TakesNoKeys || _panel.LightsWhole ? state : ItemState.Rest);
     }
 
     /// <summary>The list the keys last walked.</summary>

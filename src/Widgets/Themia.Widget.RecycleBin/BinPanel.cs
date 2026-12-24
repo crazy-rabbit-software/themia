@@ -46,6 +46,9 @@ internal sealed partial class BinPanel(ItemList largest, ItemList last) : Placed
     /// <summary>A list came, went or moved: the grounds of its rows did too.</summary>
     public event Action? ListsMoved;
 
+    /// <summary>[S-21698] Whether the card, as last laid, lights as one item.</summary>
+    public bool LightsWhole { get; private set; } = true;
+
     /// <summary>The lists shown now, from left to right.</summary>
     public IReadOnlyList<ItemList> Lists => [.. new[] { largest, last }.Where(_lists.ContainsKey)];
 
@@ -92,7 +95,9 @@ internal sealed partial class BinPanel(ItemList largest, ItemList last) : Placed
         _lists.Clear();
         if (_words is { } words)
         {
-            foreach (var place in BinCard.Lay(width, Math.Max(height, Card), height, words, _ruler.Wide, _bare))
+            var places = BinCard.Lay(width, Math.Max(height, Card), height, words, _ruler.Wide, _bare);
+            LightsWhole = BinCard.LightsWhole(places);
+            foreach (var place in places)
             {
                 if (place.Part is BinPart.Largest or BinPart.Last)
                 {

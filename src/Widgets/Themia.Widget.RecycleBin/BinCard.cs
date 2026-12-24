@@ -112,6 +112,9 @@ public static class BinCard
             : Line(card);
     }
 
+    /// <summary>[S-21698] Whether the card is one item, which lights whole: not where rows stand on it, which open and light one by one.</summary>
+    public static bool LightsWhole(IEnumerable<BinPlace> places) => !places.Any(p => p.Part is BinPart.Largest or BinPart.Last);
+
     /// <summary>The words and the room, with the figure measured whole.</summary>
     private readonly record struct Card(double Width, double Height, BinWords Words, BinRuler Ruler, bool Bare)
     {

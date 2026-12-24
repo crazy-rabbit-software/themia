@@ -88,6 +88,18 @@ public sealed class BinCardTests
     }
 
     [Fact]
+    public void S21698_the_whole_card_lights_only_where_no_rows_stand_on_it()
+    {
+        bool Whole(double width, double height, BinWords words, bool bare = false) => BinCard.LightsWhole(Lay(width, height, words, bare));
+        foreach (var bare in new[] { false, true })
+        {
+            Assert.All(new[] { (20, 20), (110, 100), (300, 60), (240, 120) }, s => Assert.True(Whole(s.Item1, s.Item2, Full, bare)));
+            Assert.All(new[] { (300, 240), (610, 300), (800, 200) }, s => Assert.False(Whole(s.Item1, s.Item2, Full, bare)));
+            Assert.True(Whole(300, 240, Empty, bare));
+        }
+    }
+
+    [Fact]
     public void S21694_no_form_changes_with_the_figure()
     {
         var other = new List<string>();
