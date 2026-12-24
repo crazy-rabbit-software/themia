@@ -14,10 +14,13 @@ using Themia.Sdk.Bases.Head;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
+using Themia.Sdk.Schedule;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Lists;
 
 namespace Themia.Widget.Meetings;
 
@@ -44,6 +47,9 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-20433] The head (its title, the search over the meetings' subjects) and the list beside it.</summary>
     private readonly HeadFrame _frame = new();
 
+    /// <summary>[S-21924] What the widget says where its card is too small for a list.</summary>
+    private readonly ListFaceView _small = new();
+
     private readonly MeetingSource _source;
     private readonly MeetingFeed _feed;
     private IWidgetSurface? _surface;
@@ -63,7 +69,11 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         {
             Acted = item => Join(item),
             CanOpen = () => _surface is not { EditMode: true } && !_host.IsPreview,
+
+            // Meetings are read in time order: one column at every width.
+            Flow = ItemFlow.One,
         };
+        kit.List.Fields = MeetingItems.Fields(Strings.Current);
         kit.List.PartTitle = part => MeetingItems.PartName(part, Strings.Current);
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
         _binding = new KitBinding(host, Spec(), Glyphs.Calendar, Actions, Run)
@@ -79,18 +89,18 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.BodySized = _binding.Size;
         _frame.Over(kit.List);
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
         _frame.Message(_binding.State);
         Children.Add(_frame);
 
-        // [S-20434] Rolled up, the head says how many of its meetings are left today.
-        // [S-20793] Too small for a meeting's row: the next one and when it starts.
-        _frame.Headline = () => _source.Next is { } next
-            ? HeadlineItem.Of(
-                string.IsNullOrWhiteSpace(next.Subject) ? Str.Calendar_NoTitle.Text() : next.Subject,
-                new ItemLead(Glyphs.Calendar),
-                ItemEnd.Reading(LocaleFormat.Time(Strings.Current, TimeZoneInfo.ConvertTime(next.Start, TimeZoneInfo.Local).DateTime), string.Empty))
-            : null;
-        _binding.Drawn += () => _frame.Head.Overview(Glyphs.Calendar, _source.LeftToday, static n => MeetingsStr.Meetings_Head_Today.Format(("count", LocaleFormat.Integer(n))));
+        // [S-20434] Rolled up, the head says how many of its meetings are left today; open, the phrase at its end says for how long ([S-21923]).
+        _binding.Drawn += () =>
+        {
+            _frame.Head.Overview(Glyphs.Calendar, _source.LeftToday, static n => MeetingsStr.Meetings_Head_Today.Format(("count", LocaleFormat.Integer(n))));
+            _frame.Head.Phrase = ItemFact.Of(_source.Phrase);
+            _frame.Head.PhraseFigure = ItemFact.Of(_source.PhraseFigure);
+            _small.Show(_source.Face);
+        };
         _binding.Status.Place(this);
     }
 
@@ -146,7 +156,11 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     public void ApplySize(WidgetArea area) => _binding.Size(_frame.Size(area));
 
-    private void OnLanguage(Locale locale) => _frame.Relabel();
+    private void OnLanguage(Locale locale)
+    {
+        _binding.Arranged!.List.Fields = MeetingItems.Fields(locale);
+        _frame.Relabel();
+    }
 
     public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _binding.HandleKey(key);
 
@@ -184,9 +198,7 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     /// <summary>A kit item as its meeting's item.</summary>
     private Themia.Sdk.Items.Item Map(KitItem item, DateTimeOffset now)
-        => _source.MeetingOf(item.Id) is { } meeting
-            ? MeetingItems.Item(meeting, _config, now, TimeZoneInfo.Local, Strings.Current)
-            : MeetingItems.Nothing(string.Empty);
+        => MeetingItems.Item(_source.RowOf(item.Id), MeetingScope.Of(_feed, _config, now), _source.HeadingOf(item.Id));
 
     /// <summary>[S-1268] A meeting's menu: Open in its calendar, Join where it has a link.</summary>
     private IReadOnlyList<KitAction> Actions(KitItem item)
@@ -236,7 +248,13 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
     private sealed class MeetingSource : IKitSource
     {
         private readonly MeetingsView _view;
-        private IReadOnlyList<CalendarEvent> _shown = [];
+
+        /// <summary>The meetings listed, in the list's order, each with its row and its day's heading (null: the day has none).</summary>
+        private IReadOnlyList<(CalendarEvent Meeting, EventRow Row, DateOnly Day, ItemHeading? Heading)> _shown = [];
+
+        /// <summary>The first of each day among what a search leaves, and what that was made for.</summary>
+        private Dictionary<string, ItemHeading> _headings = [];
+        private (IReadOnlyList<KitItem> Items, string Query)? _headed;
 
         public MeetingSource(MeetingsView view)
         {
@@ -282,19 +300,53 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
             }
 
             var now = _view._clock();
-            _shown = MeetingItems.Select(feed.Events, _view._config, now, TimeZoneInfo.Local);
+            var scope = MeetingScope.Of(feed, _view._config, now);
+            var lines = MeetingItems.Lines(feed.Events, _view._config, scope);
+            var days = lines.Where(l => l.Kind == EventLineKind.Heading).ToDictionary(l => l.Day, l => MeetingItems.Heading(l, scope.Today));
+            _shown = [.. lines.Where(l => l.Row?.Event is not null).Select(l => (l.Row!.Event!, l.Row!, l.Day, days.GetValueOrDefault(l.Day)))];
+            _headed = null;
 
             // Nothing in this time is the spec's sentence, whatever an account's last sync said.
             KitOutcome[] outcomes = _shown.Count > 0 ? [.. feed.Outcomes, new KitOutcome(null, FetchStatus.Ok)] : [new KitOutcome(null, FetchStatus.Ok)];
-            return new KitRead([.. _shown.Select(m => new KitItem(MeetingItems.Id(m), m.Subject))], outcomes);
+            return new KitRead([.. _shown.Select(m => new KitItem(MeetingItems.Id(m.Meeting), m.Meeting.Subject))], outcomes);
         }
 
+        private IReadOnlyList<CalendarEvent> Meetings => [.. _shown.Select(m => m.Meeting)];
+
+        private EventScope Scope => MeetingScope.Of(_view._feed, _view._config, _view._clock());
+
+        private bool Listed => _view._binding.Last.Items.Count > 0;
+
         /// <summary>[S-20434] How many of the meetings listed are left today; null while the list is not what is shown.</summary>
-        public int? LeftToday => _view._binding.Last.Items.Count == 0 ? null : MeetingItems.LeftToday(_shown, _view._clock(), TimeZoneInfo.Local);
+        public int? LeftToday => Listed ? MeetingItems.LeftToday(Meetings, Scope).Count : null;
 
-        /// <summary>[S-20793] The first listed that is not over; null with none.</summary>
-        public CalendarEvent? Next => _shown.FirstOrDefault(m => m.End > _view._clock());
+        /// <summary>[S-21923] The title bar's phrase; empty while the list is not what is shown.</summary>
+        public string Phrase => Listed ? MeetingItems.Phrase(Meetings, _view._config, Scope) : string.Empty;
 
-        public CalendarEvent? MeetingOf(string id) => _shown.FirstOrDefault(m => MeetingItems.Id(m) == id);
+        /// <summary>[S-21923] The length in the phrase that a narrow title bar keeps.</summary>
+        public string? PhraseFigure => Listed ? MeetingItems.PhraseFigure(Meetings, _view._config, Scope) : null;
+
+        /// <summary>[S-21924] What the small forms say: before the calendars have answered nothing is counted.</summary>
+        public ListFace Face => Listed ? MeetingItems.Face([.. _shown.Select(m => m.Row)], _view._config, Scope) : new ListFace { Glyph = Glyphs.Calendar };
+
+        /// <summary>[S-21922] The heading over a meeting: its day's, where it is the first of it a search leaves; the count goes with a search.</summary>
+        public ItemHeading? HeadingOf(string id)
+        {
+            var (items, query) = (_view._binding.Last.Items, _view._binding.Query);
+            if (_headed is not { } made || !ReferenceEquals(made.Items, items) || made.Query != query)
+            {
+                var found = KitSearch.Found(items, query).Select(i => i.Id).ToHashSet(StringComparer.Ordinal);
+                var whole = string.IsNullOrWhiteSpace(query);
+                _headings = _shown.Where(m => found.Contains(MeetingItems.Id(m.Meeting))).DistinctBy(m => m.Day).Where(m => m.Heading is not null)
+                    .ToDictionary(m => MeetingItems.Id(m.Meeting), m => whole ? m.Heading! : m.Heading! with { End = string.Empty }, StringComparer.Ordinal);
+                _headed = (items, query);
+            }
+
+            return _headings.GetValueOrDefault(id);
+        }
+
+        public CalendarEvent? MeetingOf(string id) => Meetings.FirstOrDefault(m => MeetingItems.Id(m) == id);
+
+        public EventRow RowOf(string id) => _shown.First(m => MeetingItems.Id(m.Meeting) == id).Row;
     }
 }

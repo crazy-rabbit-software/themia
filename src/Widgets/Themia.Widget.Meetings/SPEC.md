@@ -63,7 +63,7 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
 - **[S-16961]** **Meetings** (`meetings`): the meetings of the chosen accounts and calendars as an item list on the kit
   ([S-16958]): the office feed's screens (no account, loading, a problem) and the stale rule are the kit's, the items the
   item base's in the config's arrangement, its layout every item list's ([S-20000]..[S-20002]); every meeting of its time is
-  listed and the card decides how many are seen, a new one three (root [S-19929], WR-124: the Rows setting is gone); a click opens a
+  listed and the card decides how many are seen (root [S-19929], WR-124: the Rows setting is gone); a click opens a
   meeting in its calendar, its menu Open and Join, Join on its end joins it. Nothing in its time says which: "Nothing coming
   up", "Nothing after this" with the next one left out, "No meetings in this time" for the past.
 - **[S-20433]** **The Meetings' head** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc.
@@ -81,13 +81,17 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   `MeetingsTests.S16962_`.
 - **[S-20383]** **Time span** is an amount: the slider with the steps (root [S-20122]). Test `MeetingsTests.S20383_`. With no calendar
   account chosen none of the lines that pick meetings is there (root [S-20373]).
-- **[S-16963]** **A meeting as an item** (`MeetingItems.Item`): its title the subject ("No title"), its
-  subtitle when (the time range, "Tomorrow · 9:30 – 10:00" on another day, "in 18m · 11:00 – 11:45" soon or under way,
-  with a join link or without: WR-21, "An item's value stands at one place"), its end **Join** where it has a join link and
-  is not over, else nothing, its note the place and the organiser as its details **Place** and
-  **Organiser** show them (`MeetingDetail`, the Details card under its looks, [S-19012]); one under way strong, one over secondary; its short word when it starts (its minutes within the hour, else its start), all a card too
-  small for its subject draws (`Item.Brief`, [S-20607]). Its parts: Meeting, When, Where, Join; it has no icon and no
-  bar (a new list never showed them). Tests `MeetingsTests.S16963_`.
+- **[S-16963]** **A meeting as an item** (`MeetingItems.Item`, from its `EventRow`, root [S-21870]): a List draws that row (`Item.Event`, root [S-21616]); its title
+  the subject ("No title"), its subtitle when ("11:00–11:45"; its day stands over it and in its tooltip), its end **Join** where it can be joined, else nothing, its note the
+  place and the organiser as its details **Place** and **Organiser** show them (`MeetingDetail`, [S-19012]); the next one strong, one over
+  quiet. Its parts: When, Meeting, Where, Join; it has no icon and no bar. Test `MeetingsTests.S16963_`.
+- **[S-21922]** **The lines of a list** (`MeetingItems.Lines`): the meetings of [S-16962] under their days (root [S-21871]), latest first the days
+  and the meetings of each; today has a heading only where the list is not simply what is coming up; no entries of whole days, no birthdays;
+  one still under way since yesterday stands under today. A day's heading stands over the first of its meetings that a search leaves
+  (root [S-21615]), without its count then. One column at every width. Test `MeetingsTests.S21922_`.
+- **[S-21923]** **The title bar's phrase** (`MeetingItems.Phrase`): a List says what is left today, "4 left · 2h 45m"; a Table how long until
+  today's next one, "next in 18m", or what is left of the one under way, "Now, 25m left"; nothing where today holds nothing more. A narrow title bar keeps a List's count, a Table's length ("18m"). Test
+  `MeetingsTests.S21923_`.
 - **[S-19012]** **Meetings:** `MeetingDetail` Place and Organizer (shown on a new card; Details card) on
   the Meeting and the Meetings list alike. (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-16964]** **The old meeting widgets replaced in place** (owner: "Replace them"): a placed Next meeting becomes a Meeting
@@ -95,16 +99,19 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   a placed After this becomes a Meetings list coming up with the next one left out, a List in the Compact density (`{ "afterNext": true,
   "style": "list", "density": "Compact" }`, its accounts and calendars kept). The ready-made groups My day and Next meeting stand a
   Meeting over such a list. Tests `MeetingsTests.S16964_`.
-- **[S-16965]** **The Table's least** (`MeetingItems.Sizing`, `TableLeast`; WR-14): the Meetings as a Table is never
-  narrower than its row's insets and every column shown (in the user's order) as wide as its head, where the titles are on,
-  and a sample cell ("Design review", "11:00 AM – 11:45 AM", "Room 4.12", Join's button), with the gaps between (the shared 260 had read "M…", "W…" over one letter each). Its natural and
-  most never under it; the List (in every density) keeps the item base's. Tests `MeetingsTests.S16965_`.
+- **[S-16965]** **A new one's size** (`MeetingItems.Sizing`): a List 300 x 290, a Table 500 x 250, its title bar counted. Test `MeetingsTests.S16961_S16965_`.
+- **[S-21921]** **The Table's columns** (`MeetingItems.Fields`; root [S-21606]), in the order they matter: Meeting, When, Join (its button says it, no title), Where,
+  Length (at its right), With; each stands only where its longest value fits whole. One that runs into another says "Overlaps" where its place
+  stands. With leaves with Where, Length with When. Test `MeetingsTests.S21921_`.
+- **[S-21924]** **Too small for a list** (`MeetingItems.Face`, `ListFaceView`; roots [S-21610], [S-22110]): how many are left today ("2 left", "0 left" too; a list of
+  the past says none), the next one with its start, under it its day where that is not today, else how long until it, else where; then the ones after it.
+  Before the calendars have answered it shows only the calendar's glyph. Test `MeetingsTests.S21924_`.
 - **[S-20000]** **The kinds of list** (owner, 2026-12-22, WR-117, WR-122: "now go ahead and apply this to all the other list
   widgets as well."): `MeetingsConfig` is an `IItemListLayout` (root [S-19925]); **List type** (root [S-19926]) offers
   **List** (a new one) and **Table**. Tests `MeetingsTests.S20000_`.
 - **[S-21920]** **No Grid**: a meeting is a time and a name, which no icon cell holds (it stood there without its time); a stored Grid or Column
   list loads as a List, loudly, everything else of it kept ([S-6004]). Test `MeetingsTests.S20000_S21920_`.
-- **[S-20001]** **A List's density** (WR-114): Regular on a new list (60 a meeting, the rows it always drew), Dense 40, Compact
+- **[S-20001]** **A List's density** (WR-114): Regular on a new list (60 a meeting), Dense 40, Compact
   30 on one line; an unknown one is repaired to Regular. Tests `MeetingsTests.S20001_`.
 - **[S-20002]** **Its page**: the Layout tab holds, under List type, a List's **Density** and **Each item shows**, a Table's **Columns** and **Column titles** (`ListLayoutLines.Add`, root [S-19927]), then the
   **Details** card ([S-19012]); the other tab **Show**, **Order**, **Time span**, **Leave out the next meeting** (not for the
@@ -129,8 +136,7 @@ What Next meeting and After this said that still holds, and what went:
 - **[S-4820]**, **[S-11407]**, **[S-2591]**, **[S-2592]**, **[S-14793]**, **[S-14792]**, **[S-5710]**, **[S-2160]**, **[S-2161]**:
   *(Retired by [S-16960]..[S-16964]: the meeting block, its lines giving way, its countdown over Join and its sizes went.)*
 
-- **[S-20800]** **Its headline** (root [S-20793]) is the next meeting that is not over: its subject and when it starts, at the least the
-  calendar's glyph.
+- **[S-20800]** *(Retired by [S-21924]: its small forms say the next meeting.)*
 
 Needs a live pass: a signed-in Microsoft and Google account with a Teams, Zoom and Meet meeting (Join opening the app), a
 declined invitation, past meetings, and the hover link with a calendar on the view.

@@ -11,6 +11,8 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Schedule;
 using Themia.Sdk.WinUI;
 using Xunit;
 
@@ -25,6 +27,17 @@ public sealed class MeetingsTests
     private static readonly DateTimeOffset Today = new(2026, 11, 12, 0, 0, 0, TimeSpan.Zero);
     private static readonly DateTimeOffset Now = Today.AddHours(10).AddMinutes(18);
     private static readonly TimeZoneInfo Utc = TimeZoneInfo.Utc;
+
+    private static EventScope Scope(DateTimeOffset now) => new(now, Utc, Locale.En, _ => null, _ => null);
+
+    /// <summary>A meeting as the list of all of them shows it.</summary>
+    private static Item ItemOf(CalendarEvent meeting, DateTimeOffset now, MeetingsConfig? config = null)
+    {
+        config ??= new MeetingsConfig();
+        config.When = MeetingWhen.Both;
+        var row = MeetingItems.Lines([.. Day.Where(e => e.Id != meeting.Id), meeting], config, Scope(now)).Single(l => l.Row?.Event?.Id == meeting.Id).Row!;
+        return MeetingItems.Item(row, Scope(now));
+    }
 
     private static CalendarEvent At(string subject, double hour, double minutes = 30, string? join = null) => new()
     {
@@ -62,7 +75,7 @@ public sealed class MeetingsTests
     [Fact]
     public void S20434_left_today_are_the_lists_meetings_not_over_that_begin_by_the_end_of_the_day()
     {
-        int Left(MeetingsConfig config, DateTimeOffset now) => MeetingItems.LeftToday(MeetingItems.Select(Day, config, now, Utc), now, Utc);
+        int Left(MeetingsConfig config, DateTimeOffset now) => MeetingItems.LeftToday(MeetingItems.Select(Day, config, now, Utc), Scope(now)).Count;
 
         // The design review and the 1:1; not the declined one, the holiday, tomorrow's planning or next week's.
         Assert.Equal(2, Left(new MeetingsConfig(), Now));
@@ -107,39 +120,116 @@ public sealed class MeetingsTests
     }
 
     [Fact]
-    public void S16963_a_meeting_with_a_join_link_ends_with_join_and_says_how_long_until_it()
+    public void S16963_a_meeting_is_its_subject_when_where_and_who_and_ends_with_join()
     {
-        var item = MeetingItems.Item(Day[1] with { Location = "Room 4.12", Organizer = "Ana" }, new MeetingConfig(), Now, Utc, Locale.En);
+        var review = Day[1] with { Location = "Room 4.12", Organizer = "Ana" };
+        var item = ItemOf(review, Now);
 
         Assert.Equal("Design review", item.Title);
         Assert.Equal((ItemEndKind.Action, "Join"), (item.End!.Kind, item.End.Value));
-        Assert.StartsWith("in 12m", item.Subtitle, StringComparison.Ordinal);
+        Assert.Equal(ScheduleWords.Range(Locale.En, review, Utc), item.Subtitle);
         Assert.Equal("Room 4.12 · Ana", item.Note);
+        Assert.Same(item.Event!.Event, review);
+        Assert.Equal(["Design review", item.Subtitle!, "Room 4.12 · Ana"], item.Tooltip!.Split(Environment.NewLine));
 
         // [S-19012] No place nor organiser where those details are left out.
-        Assert.Equal(string.Empty, MeetingItems.Item(Day[1] with { Location = "x", Organizer = "y" }, new MeetingConfig { HiddenDetails = [MeetingDetail.Place, MeetingDetail.Organizer] }, Now, Utc, Locale.En).Note);
+        var bare = ItemOf(review, Now, new MeetingsConfig { HiddenDetails = [MeetingDetail.Place, MeetingDetail.Organizer] });
+        Assert.Equal((string.Empty, string.Empty, string.Empty), (bare.Note, bare.Cells[0].Text, bare.Cells[1].Text));
     }
 
     [Fact]
-    public void S16963_without_a_link_its_end_is_empty_and_how_long_until_leads_its_line()
+    public void S16963_the_next_one_is_strong_one_over_quiet_and_none_without_a_link_ends_with_anything()
     {
-        // WR-21: "An item's value stands at one place": how long until it leads the line, link or none; no end without a link.
-        var oneOnOne = MeetingItems.Item(Day[3], new MeetingConfig(), Now, Utc, Locale.En);
-        Assert.Null(oneOnOne.End);
-        var soon = MeetingItems.Item(Day[3], new MeetingConfig(), Today.AddHours(14).AddMinutes(-18), Utc, Locale.En);
-        Assert.Null(soon.End);
-        Assert.StartsWith("in 18m", soon.Subtitle, StringComparison.Ordinal);
+        Assert.True(ItemOf(Day[1], Now).Strong);
+        Assert.False(ItemOf(Day[3], Now).Strong);
+        Assert.Null(ItemOf(Day[3], Now).End);
 
-        // [S-20607] What the least cards draw: the minutes until it within the hour, else its start.
-        Assert.StartsWith("18", soon.Brief!.Value.Value, StringComparison.Ordinal);
-        Assert.StartsWith("2:00", oneOnOne.Brief!.Value.Value, StringComparison.Ordinal);
-
-        var running = MeetingItems.Item(Day[1], new MeetingConfig(), Today.AddHours(11), Utc, Locale.En);
-        Assert.True(running.Strong);
-
-        var over = MeetingItems.Item(Day[0], new MeetingConfig(), Now, Utc, Locale.En);
+        var over = ItemOf(Day[1], Today.AddHours(12));
         Assert.Null(over.End);
         Assert.True(over.Muted);
+
+        // Another day's stands under its heading; its tooltip says which.
+        Assert.StartsWith("9:30", ItemOf(Day[4], Now).Subtitle, StringComparison.Ordinal);
+        Assert.Contains("Tomorrow · 9:30", ItemOf(Day[4], Now).Tooltip, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S21924_a_card_too_small_for_the_list_says_how_many_are_left_and_the_next_one()
+    {
+        static Themia.Sdk.Lists.ListFace Said(MeetingsConfig config, DateTimeOffset now)
+            => MeetingItems.Face([.. MeetingItems.Lines(Day, config, Scope(now)).Where(l => l.IsItem).Select(l => l.Row!)], config, Scope(now));
+
+        var now = Said(new MeetingsConfig(), Now);
+        Assert.Equal(("2 left", "Design review", "in 12m", true), (now.Answer!.Said, now.First!.Name, now.First.Second!.Text, now.First.Strong));
+        Assert.StartsWith("10:30", now.First.End!.Text, StringComparison.Ordinal);
+        Assert.Equal(["1:1", "Planning", "Next week"], now.Others);
+        Assert.Null(Said(new MeetingsConfig { Density = ItemDensity.Compact }, Now).First!.Second);
+
+        // Nothing more today is an answer, and the next one's day is said in every item size.
+        var evening = Said(new MeetingsConfig { Density = ItemDensity.Compact }, Today.AddHours(15));
+        Assert.Equal(("0 left", "Planning", "Tomorrow"), (evening.Answer!.Said, evening.First!.Name, evening.First.Second!.Text));
+
+        // Both ways the next one still leads; a list of the past has nothing left to count.
+        Assert.Equal("Design review", Said(new MeetingsConfig { When = MeetingWhen.Both }, Now).First!.Name);
+        Assert.Equal((null, "Standup"), (Said(new MeetingsConfig { When = MeetingWhen.Past }, Now).Answer, Said(new MeetingsConfig { When = MeetingWhen.Past }, Now).First!.Name));
+    }
+
+    [Fact]
+    public void S21922_the_list_is_its_meetings_under_their_days_in_its_order()
+    {
+        static string[] Said(IReadOnlyList<EventLine> lines) => [.. lines.Select(l => l.Kind == EventLineKind.Heading ? "# " + l.Text : l.Row!.Name)];
+
+        // Coming up: today needs no heading, it is what the list begins with; no entry of a whole day, none declined.
+        var coming = MeetingItems.Lines(Day, new MeetingsConfig { Days = 7 }, Scope(Now));
+        Assert.Equal(["Design review", "1:1", "# Tomorrow", "Planning"], Said(coming));
+        Assert.Equal("1 event · 30m", coming[2].End);
+
+        // Latest first: the days and the meetings of each, a heading over its own.
+        Assert.Equal(["# Tomorrow", "Planning", "# Today", "1:1", "Design review", "Standup"],
+            Said(MeetingItems.Lines(Day, new MeetingsConfig { When = MeetingWhen.Both, Order = MeetingOrder.Latest, Days = 2 }, Scope(Now))));
+
+        // Every meeting picked is listed, one under way since yesterday too.
+        CalendarEvent[] late = [At("Overnight", -1, 120), .. Day];
+        Assert.Equal("Overnight", MeetingItems.Lines(late, new MeetingsConfig(), Scope(Today.AddMinutes(30)))[0].Row!.Name);
+        foreach (var when in Enum.GetValues<MeetingWhen>())
+        {
+            foreach (var order in Enum.GetValues<MeetingOrder>())
+            {
+                var config = new MeetingsConfig { When = when, Order = order };
+                Assert.Equal(Subjects(MeetingItems.Select(Day, config, Now, Utc)), MeetingItems.Lines(Day, config, Scope(Now)).Where(l => l.IsItem).Select(l => l.Row!.Name));
+            }
+        }
+
+        Assert.Empty(MeetingItems.Lines([], new MeetingsConfig(), Scope(Now)));
+    }
+
+    [Fact]
+    public void S21923_the_title_bar_says_what_is_left_today_and_over_a_table_how_long_until_the_next()
+    {
+        static string Said(MeetingsConfig config, DateTimeOffset now) => MeetingItems.Phrase(MeetingItems.Select(Day, config, now, Utc), config, Scope(now));
+        Assert.Equal("2 left · 1h 30m", Said(new MeetingsConfig(), Now));
+        Assert.Equal("next in 12m", Said(new MeetingsConfig { Style = ItemStyle.Table }, Now));
+        Assert.Equal("12m", MeetingItems.PhraseFigure(MeetingItems.Select(Day, new MeetingsConfig(), Now, Utc), new MeetingsConfig { Style = ItemStyle.Table }, Scope(Now)));
+        Assert.Equal("Now, 30m left", Said(new MeetingsConfig { Style = ItemStyle.Table }, Today.AddHours(11)));
+
+        // Nothing more today: no phrase, though tomorrow has one; nor over what is past.
+        Assert.Equal(string.Empty, Said(new MeetingsConfig(), Today.AddHours(15)));
+        Assert.Equal(string.Empty, Said(new MeetingsConfig { When = MeetingWhen.Past }, Now));
+    }
+
+    [Fact]
+    public void S21921_a_table_says_the_meeting_when_join_and_where_before_how_long_and_who_with()
+    {
+        var fields = MeetingItems.Fields(Locale.En);
+        Assert.Equal([ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Note, ItemPart.Subtitle, ItemPart.Note], fields.Select(f => f.Part));
+        Assert.Equal(["Length"], fields.Where(f => f.Right).Select(f => f.Title));
+
+        var item = ItemOf(Day[1] with { Location = "Room 4.12", Organizer = "Ana" }, Now);
+        Assert.Equal(["Room 4.12", "1h", "Ana"], fields.Where(f => f.Cell >= 0).Select(f => item.Cells[f.Cell].Text));
+
+        // One that runs into another says so where its place stands, in the caution colour.
+        var clash = ItemOf(At("Call", 11, 30) with { Location = "Room 1" }, Now);
+        Assert.Equal((Str.Schedule_OverlapsShort.Text(), ColourRole.Caution), (clash.Cells[0].Text, clash.Cells[0].Role));
     }
 
     [Fact]
@@ -171,16 +261,19 @@ public sealed class MeetingsTests
     }
 
     [Fact]
-    public void S16961_a_list_is_its_rows_of_one_item_with_join()
+    public void S16961_S16965_a_new_list_and_a_new_table_have_their_own_size_with_the_title_bar_over_it()
     {
-        var sizing = new MeetingsModule().Descriptor.Sizing(new MeetingsConfig());
+        static (double, double) New(MeetingsConfig config)
+        {
+            var natural = new MeetingsModule().Descriptor.Sizing(config).Natural;
+            return (natural.Width, natural.Height);
+        }
 
-        // No lead nor bar: the title over its subtitle beside the 28 button, the insets: 60 a meeting.
-        Assert.Equal(HeadLayout.NaturalBand + (3 * 60), sizing.Natural.Height);
+        Assert.Equal((300, 290), New(new MeetingsConfig()));
+        Assert.Equal((500, 250), New(new MeetingsConfig { Style = ItemStyle.Table }));
 
         // [S-20433] The one meeting's widget is no list: no head.
-        var face = new MeetingModule().Descriptor.Sizing(new MeetingConfig());
-        Assert.Equal(60.0, face.Natural.Height);
+        Assert.Equal(60.0, new MeetingModule().Descriptor.Sizing(new MeetingConfig()).Natural.Height);
     }
 
     private static WidgetMenuLines Page(MeetingsConfig config, IOfficeSource? office = null)
@@ -261,7 +354,6 @@ public sealed class MeetingsTests
         Assert.Equal((ItemDensity.Regular, ItemStyle.List), (config.Density, ((IItemList)config).Arrangement));
         config.Density = ItemDensity.Compact;
         Assert.Equal(ItemStyle.ColumnList, ((IItemList)config).Arrangement);
-        Assert.Equal(3 * 30, MeetingItems.Sizing(config, Locale.En).Natural.Height);
 
         var broken = new MeetingsConfig { Density = (ItemDensity)9 };
         Assert.Contains(broken.Repair(), r => r.Contains("density", StringComparison.Ordinal));
@@ -281,21 +373,5 @@ public sealed class MeetingsTests
         config.Style = ItemStyle.Table;
         var table = Page(config);
         Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text(), details], table.StyleLines.Select(l => l.Text));
-    }
-
-    [Fact]
-    public void S16965_a_new_table_holds_every_column_head_and_a_cell()
-    {
-        // WR-14: the table at the shared least (260) read "M…", "W…", "W…" over one letter each.
-        var table = new MeetingsConfig { Style = ItemStyle.Table };
-        var least = MeetingItems.TableLeast(table, Locale.En);
-        var sizing = MeetingItems.Sizing(table, Locale.En);
-
-        // Each column shown takes room: hiding the place makes it narrower; the titles off never make it wider.
-        Assert.True(MeetingItems.TableLeast(new MeetingsConfig { Style = ItemStyle.Table, HiddenParts = [ItemPart.Note] }, Locale.En) < least);
-        Assert.True(MeetingItems.TableLeast(new MeetingsConfig { Style = ItemStyle.Table, ColumnTitles = false }, Locale.En) <= least);
-
-        // The list, thin and grid keep the item base's own.
-        var list = new MeetingsConfig();
     }
 }
