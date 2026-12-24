@@ -544,6 +544,9 @@ public static class ContactFace
     private static bool Placed(CardFace face, ContactMeeting meeting, double room)
         => meeting.Place.Length > 0 && !face.Fits(meeting.When + ScheduleWords.Dot + meeting.Place, FamilyType.Caption, room);
 
+    /// <summary>The first thing a place names ("Room 4.12" of "Room 4.12 · Microsoft Teams"): what a line without the room for all of it says.</summary>
+    private static string First(string place) => place.Split(['·', ',', ';'], 2, StringSplitOptions.TrimEntries)[0];
+
     /// <summary>A meeting on a line and <paramref name="lines"/> under it: its name with how long until it at the end, which stays whole; then its name over when and where, where on the last of three where both are not whole on one.</summary>
     private static void Meeting(CardFace face, ContactMeeting meeting, double x, double y, double end, int lines)
     {
@@ -556,7 +559,7 @@ public static class ContactFace
         face.Text(x, y, end - x, meeting.Subject, FamilyType.Body);
         var where = meeting.Place.Length > 0 ? meeting.When + ScheduleWords.Dot + meeting.Place : meeting.When;
         var apart = lines > 1;
-        var says = new[] { where, meeting.When }.Skip(apart ? 1 : 0).FirstOrDefault(w => face.Fits(w, FamilyType.Caption, end - x)) ?? meeting.Clock;
+        var says = new[] { where, meeting.When + ScheduleWords.Dot + First(meeting.Place), meeting.When }.Skip(apart ? 2 : 0).FirstOrDefault(w => face.Fits(w, FamilyType.Caption, end - x)) ?? meeting.Clock;
         face.Text(x, y + Body, end - x, says, FamilyType.Caption, ColourRole.TextSecondary);
         if (apart)
         {
