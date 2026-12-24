@@ -18282,7 +18282,7 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   (`HeadLayout.Over`; a relaxed most stays the ceiling), the body standing right under it. A kind's message (its state
   panel, the message base in place of its list) stands in the body too, beginning at the head's foot: the message base
   lifts itself onto a card's top edge, which under a head is the head's band, so the panel is placed by `HeadFrame.Message`
-  (WR-20: nothing of it over the head's line; the task list's "Nothing open. All done." stood 12 DIP up in its head, the
+  (WR-20: nothing of it over the head's line; the task list's "Nothing open" stood 12 DIP up in its head, the
   widget audit of 2026-12-17). Tests `HeadBaseTests.S18801_`, `HeadGuardTests.S18801_` (every kind with a head and a
   message places it so).
 - **[S-18802]** **The title** is the kind's own (a fence's name, a folder's, a list's chosen title) or its default; renamed in

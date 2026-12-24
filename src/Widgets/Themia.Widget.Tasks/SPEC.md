@@ -46,6 +46,8 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
 - **[S-22087]** **Rolled up** (root [S-20166]) the bar says the open card's phrase ([S-22082]) in its words and colours, shorter where the title
   leaves less: "1 late · 1 today", "1 late", "1"; a bar too narrow for a title's letters its glyph and one number, the due ones where there is
   one, else the open ones; an empty list nothing. Test `TaskSpecTests.S22087_`.
+- **[S-22088]** **No list to show** (none picked on this PC, an account without any) is "No list" where its sentence has no room, never "Nothing"
+  (`TaskFreshness.NoList`, root [S-22523]). A message of one sentence has no full stop. Tests `TaskFreshnessTests.S22088_`.
 - **[S-6400]** Retired (2026-12-08): Tasks has no styles; its List and Compact are the list's Density ([S-602]).
 - **[S-605]** Retired (the app is unreleased: no hearth-era config is read). Nulls a hand edit leaves in
   a Tasks config's strings, an unknown source, layout or due filter, a text filter over 100
@@ -70,7 +72,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   yet shows Rename disabled.
 - **[S-617]** Every state that is not a list is the kit's state panel ([S-7060], `KitStatePanel`), over
   the list's own slot above the add row: the glyph over the sentence, the Accounts link where only
-  the user can mend it, and Tasks' own way out ([S-7039]: "Try again" for lists or a list that could
+  the user can mend it, and Tasks' own way out ([S-7039]: "Retry", its glyph where the word has no room, for lists or a list that could
   not be read, "Start a list" for a list on this PC that is gone). Without a network it has the network's picture (root [S-22529]),
   and a card without a title bar says its name with it, "Errands: No network" (root [S-22530]). Tests `TaskFreshnessTests.S617_`. The panel keeps its link at every
   size and sheds the glyph, then lines, first ([S-642]); Tasks' own host dropped the link under 140px.

@@ -58,9 +58,9 @@ public sealed class TaskFreshnessTests
     public void S617_without_a_network_a_card_with_no_title_bar_names_itself_and_has_the_networks_picture()
     {
         var sentence = FetchState.Message(Locale.En, FetchStatus.Offline);
-        var screen = TaskFreshness.Unread(Locale.En, new AccountException(AccountError.Offline, "no network"), sentence, new KitFix("Try again", () => { }));
+        var screen = TaskFreshness.Unread(Locale.En, new AccountException(AccountError.Offline, "no network"), sentence, TaskFreshness.Retry(Locale.En, () => { }));
         Assert.True(screen.Offline);
-        Assert.Equal("Try again", screen.Fix?.Label);
+        Assert.Equal(("Retry", Themia.App.Shell.Glyphs.Refresh), (screen.Fix?.Label, screen.Fix?.Glyph));
 
         var state = new ItemListState(StatusKind.Problem, "x", screen.Sentence) { Nameless = screen.Nameless, Shorter = screen.ShorterIn(Locale.En) };
         Assert.Equal([$"Errands: {sentence}", .. state.Wordings], state.Said(Locale.En, "Errands"));
@@ -75,7 +75,7 @@ public sealed class TaskFreshnessTests
     [InlineData(AccountError.TimedOut, true)]
     public void S617_only_a_sentence_every_widget_shares_needs_the_name(AccountError? error, bool nameless)
     {
-        var screen = TaskFreshness.Unread(Locale.En, error is { } e ? new AccountException(e, "x") : null, "a sentence", new KitFix("Try again", () => { }));
+        var screen = TaskFreshness.Unread(Locale.En, error is { } e ? new AccountException(e, "x") : null, "a sentence", TaskFreshness.Retry(Locale.En, () => { }));
         Assert.Equal((nameless, false), (screen.Nameless, screen.Offline));
     }
 
@@ -95,5 +95,29 @@ public sealed class TaskFreshnessTests
         Assert.StartsWith("Work", problem.Sentence, StringComparison.Ordinal);
 
         Assert.Equal(KitScreenKind.Empty, Kind(new TaskAccountRead("Work", NoLists: true)));
+    }
+
+    [Fact]
+    public void S22088_a_missing_list_is_said_as_one_in_every_language_never_as_nothing()
+    {
+        var screen = TaskFreshness.NoList(Locale.En, "Pick or start a list kept on this PC");
+        Assert.Equal((KitScreenKind.Empty, "No list"), (screen.Kind, Assert.Single(screen.ShorterIn(Locale.En))));
+        Assert.All(LanguageResolver.All, l => Assert.NotEqual(Strings.Get(l, Str.Message_Nothing), Assert.Single(TaskFreshness.NoList(l, "a sentence").ShorterIn(l))));
+    }
+
+    [Fact]
+    public void S22088_a_message_of_one_sentence_has_no_full_stop_in_any_language()
+    {
+        foreach (var l in LanguageResolver.All)
+        {
+            string[] said =
+            [
+                TasksStr.WidgetsC_Tasks_AllDone.Text(l), TasksStr.WidgetsC_Tasks_ListEmpty.Text(l), TasksStr.WidgetsC_Tasks_NoListsThisAccount.Text(l),
+                TasksStr.WidgetsC_Tasks_NoMatch.Text(l), TasksStr.WidgetsC_Tasks_NothingDueToday.Text(l), TasksStr.WidgetsC_Tasks_PickLocal.Text(l),
+                TasksStr.WidgetsC_Tasks_ReadFailed.Text(l), TasksStr.WidgetsC_Tasks_ThisAccountNeedsSignIn.Text(l), TasksStr.WidgetsC_OneDrive_AccountGone.Text(l),
+                TasksStr.WidgetsC_OneDrive_Starting.Text(l), TasksStr.WidgetsC_Tasks_NoLists.Format(l, ("account", "Ada")), TasksStr.WidgetsC_OneDrive_AccountNeedsSignIn.Format(l, ("account", "Ada")),
+            ];
+            Assert.All(said, s => Assert.DoesNotMatch("[.\u3002\u0964\u06D4\u1362\u104B]", s));
+        }
     }
 }

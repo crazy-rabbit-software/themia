@@ -1,5 +1,4 @@
 {
-  "connect.tryAgain": "ลองอีกครั้ง",
   "todo.loadingLists": "กำลังโหลดรายการ…",
   "todo.localLists.defaultName": "งานของฉัน",
   "todo.localLists.namePlaceholder": "ชื่อรายการ",
@@ -11,9 +10,10 @@
   "widgetsC.oneDrive.accountNeedsSignIn": "{account} ต้องให้คุณลงชื่อเข้าใช้อีกครั้ง",
   "widgetsC.oneDrive.starting": "Themia ยังคงเริ่มทำงานอยู่",
   "widgetsC.tasks.addTask": "เพิ่มงาน",
-  "widgetsC.tasks.allDone": "ไม่มีงานค้าง เสร็จทั้งหมดแล้ว",
+  "widgetsC.tasks.allDone": "ไม่มีงานค้าง",
   "widgetsC.tasks.completedHeading": "เสร็จสมบูรณ์ · {count}",
   "tasks.heading.done": "เสร็จ · {count}",
+  "tasks.noList": "ไม่มีรายการ",
   "widgetsC.tasks.dueOn": "ครบกำหนด {date}",
   "widgetsC.tasks.dueOnOverdue": "ครบกำหนด {date} (เลยกำหนด)",
   "widgetsC.tasks.error.forbidden": "บัญชีนี้ไม่อนุญาตให้ Themia อ่านงาน ลงชื่อเข้าใช้อีกครั้งเพื่อให้สิทธิ์",
