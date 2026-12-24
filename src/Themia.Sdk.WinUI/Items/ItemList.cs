@@ -486,7 +486,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// </summary>
     private void Draw()
     {
-        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), NameWidth = LineName(), Led = Leads() };
+        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), NameWidth = LineName(), Led = Leads(), KeepsLead = _items.Any(i => i.Lines?.KeepsLead == true), EventText = _items.Any(i => i.Event is not null) ? Themia.Sdk.Schedule.EventRowLayout.TextStart(Themia.Sdk.Schedule.EventRowLayout.TimeColumn(Themia.Core.Localization.Strings.Current, ItemRuler.Measure.Wide)) : 0 };
         _due.Reset(Math.Min(_items.Count, _views.Count));
         ShowTitles(_draw);
 
@@ -595,9 +595,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-21591] The list's one class of lead (<see cref="ItemLeads.OfList"/>).</summary>
     private ItemLeadKind? Leads() => _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
 
-    /// <summary>[S-21593] The widest end where the items' one line has a bar or a slider before it; 0 for any other list.</summary>
+    /// <summary>[S-21593] The widest end of items on one line: a bar or a slider stands before it, and every item's parts come and go by it; 0 for any other list.</summary>
     private double LineEnd()
-        => _style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null || i.Lines?.LineBar > 0)
+        => _style == ItemStyle.ColumnList && _items.Count > 0
             ? _items.Max(i => ItemRows.EndWide(ItemRows.EndOf(i, _draw.Hidden), ItemRuler.Measure)) : 0;
 
     /// <summary>[S-21618] The widest name where the items' one line has a slider after it; 0 for any other list.</summary>

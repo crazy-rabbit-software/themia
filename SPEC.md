@@ -17285,13 +17285,15 @@ every list, one height a size: a larger size buys lines, never size. What stands
   icon, a drive's) 16, and 32 in Regular; a **person** (a photo, initials) 32, absent in Compact. 32 stands centred in the item. The text starts
   at 12, 36 or 52. A picture missing beside others is its glyph, in Regular in a disc of 32; **where no item of a list has a picture there is no
   lead**: "icons should not just be used as fillers". Marks and people always lead. The lead's box is never rounded but as a disc, so nothing in it is clipped.
-- **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, whole or not at all (a text, as a mail's
-  subject, may be cut where 96 of it shows); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
+- **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, where the list's widest end leaves 96 for each: a long name
+  gives way to it down to half their room (a text, as a mail's subject, gives way first, down to 96); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
   its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle; a line nobody has something to say on
-  leaves none behind. An item that states none is mapped the plainest way: its subtitle and its note.
+  leaves none behind. **An item's parts follow its width, never how long its name is** (a headline's second line for its own words excepted): a long name ends in
+  an ellipsis, and items with the same facts show the same parts. An item that states none is mapped the plainest way: its subtitle and its note.
 - **[S-21593]** **Every line has two ends.** The end stands on line 1 at the right inset, never cut, 12 after the name: a reading's figure Body Strong
   (in its warning's colour) with its unit secondary, an age or a time in Caption on the name's base line. A line of facts shows the longest of its
-  left part's wordings that stands whole beside its right part, which is never cut. 12 left and 12 right at every size and width. An age, a
+  left part's wordings that stands whole beside its right part, which is never cut; a running figure is laid by the widest it can become
+  (`ItemFact.Hold`), so nothing beside it flips. 12 left and 12 right at every size and width. An age, a
   length of time and a share are worded by the app's one formatter (`ItemEnd.Age`, `.Length`, `.Percent`).
 - **[S-21594]** **Whole DIPs, and the display's own pixels** (`ItemRows.Lay`, `ItemRowPanel`): nothing overlaps from 20 to 800 wide; what stands at the right
   holds its right edge on a pixel at or before the inset (`CardPixels.On`, [S-21005]), so no text ends past it at 125 or 150 %.
@@ -17299,7 +17301,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   kind asks. Dense: at the right of line 2, 60 long, from 400 wide 120. Regular: from the text's start to the right inset.
 - **[S-21596]** **A narrow card.** Under 240 wide the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and every other right part
   leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Under 160: the name and the left of
-  its second line. The heights stay. A kind may say other facts there (`ItemLines.Slim`).
+  its second line; a reading stays, as on the card's tile: in Compact where 32 are left for the name (so "100 %" from 110), else on the last line, before what
+  stands there if that does not fit whole beside it. The heights stay. A kind may say other facts there (`ItemLines.Slim`).
   A kind whose narrow lines say the end themselves states it (`ItemLines.SaysEnd`: a phone number under the name, at the left).
 - **[S-21597]** **A button** (a meeting's Join) stands at the right inset in the item's middle; the lines end 12 before it.
 - **[S-21600]** **Columns** (`ItemLayout.Columns`, `ItemFlow`): a List of short items stands in as many equal columns as the card holds of the kind's least
@@ -17341,10 +17344,12 @@ every list, one height a size: a larger size buys lines, never size. What stands
   a rename win over it.
 - **[S-21615]** **Groups** (`Item.Heading`, `Item.After`, `ItemStack`): a List or a Table draws a heading (30, across the card, its words strong, behind them a
   quieter unit, at its right what is under it: "Tomorrow", "Thu, Dec 24", "3 events") over the item that starts a group and a quiet line (20, Caption,
-  tertiary, from the items' text start: "45m free", "1 more") under an item. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel
+  tertiary, from the items' text start: "45m free") under an item. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel
   is one line, the last turn stands the last item whole at the foot, an item walked to from below comes with its heading, no heading stands alone at the
   foot, and no divider stands right under one. A heading's unit and its end stand whole or not at all, the end leaving first (`ItemHeading.Says`): a date is
   never cut, only the words are. A Grid and a Horizontal list draw neither.
+- **[S-21619]** **A control row** (`Item.ControlRow`: "1 more"): an item to the pointer, the keys and the light, opened as its kind opens any, but 30 tall in every
+  item size, one line, across the card, its words secondary from the items' text start.
 - **[S-21616]** **An event's row** (`Item.Event`): in a List the calendar's and the meetings' one event row ([S-21872]) stands in the item's box; the list keeps the
   click, the hover, the keys, the fade and the heights.
 - **[S-21617]** **Stepping through a list** (`ItemList.Top`, `CanGoBack`, `CanGoOn`, `GoTo`, `Scrolled`): a kind with a page control scrolls the list to an item, its heading

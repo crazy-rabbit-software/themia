@@ -90,9 +90,9 @@ public sealed partial class ItemView
             return;
         }
 
-        var density = ItemDensities.Of(_style);
+        var density = Density(item);
         var lines = _style == ItemStyle.Table || _icon is not null ? new ItemLines() : item.Lines ?? ItemLines.Of(item, density, draw.Hidden);
-        _lines = draw.Led is { } led ? lines with { Lead = led } : lines;
+        _lines = draw.Led is { } led && !item.Control ? lines with { Lead = led } : lines;
         _listDraw = draw;
 
         var hidden = draw.Hidden.Contains(ItemPart.Lead);
@@ -203,6 +203,9 @@ public sealed partial class ItemView
             : lay.Button is not null ? _action : null;
     }
 
+    /// <summary>[S-21619] The list's item size; a control row's one line in every size.</summary>
+    private ItemDensity Density(Item item) => item.Control ? ItemDensity.Compact : ItemDensities.Of(_style);
+
     /// <summary>What stands where in a box of <paramref name="size"/>.</summary>
     internal ItemRowLay LayIn(Size size)
     {
@@ -236,7 +239,7 @@ public sealed partial class ItemView
                 controls = Math.Ceiling(shown.DesiredSize.Width);
             }
 
-            lay = ItemRows.Lay(item, _lines, ItemDensities.Of(_style), size.Width, size.Height, measure, hidden, _markRoom, controls, _listDraw.EndWidth, _listDraw.NameWidth);
+            lay = ItemRows.Lay(item, _lines, Density(item), size.Width, size.Height, measure, hidden, _markRoom, controls, item.Control ? 0 : _listDraw.EndWidth, _listDraw.NameWidth, item.Control ? _listDraw.TextStart(ItemDensities.Of(_style), size.Width) : 0);
         }
 
         _rowLay = (size, FamilyLook.Type, lay);

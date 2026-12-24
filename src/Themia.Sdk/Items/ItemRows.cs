@@ -8,7 +8,7 @@ namespace Themia.Sdk.Items;
 /// <summary>[S-21594] How wide a text is on a step (rounded up to whole DIPs), and how far under its line's top a step's letters stand.</summary>
 public readonly record struct ItemMeasure(Func<string, TypeStep, double> Wide, Func<TypeStep, double> Baseline)
 {
-    /// <summary>A fact's width on <paramref name="step"/>, each run at its own weight.</summary>
+    /// <summary>A fact's width on <paramref name="step"/>, each run at its own weight; at least its <see cref="ItemFact.Hold"/>'s.</summary>
     public double Of(ItemFact? fact, TypeStep step)
     {
         if (fact is null)
@@ -16,14 +16,14 @@ public readonly record struct ItemMeasure(Func<string, TypeStep, double> Wide, F
             return 0;
         }
 
-        var width = 0.0;
+        var (held, width) = (fact.Hold.Length == 0 ? 0 : Wide(fact.Hold, step), 0.0);
         foreach (var run in fact.Runs)
         {
             // [S-21613] A glyph of the icon font is as wide as it is tall.
             width += run.Text.Length == 0 ? 0 : run.Icon ? Math.Ceiling(step.FontSize) : Wide(run.Text, step with { SemiBold = run.Strong });
         }
 
-        return width;
+        return Math.Max(held, width);
     }
 }
 
@@ -112,6 +112,9 @@ public static class ItemRows
     /// <summary>The least of a cut text worth drawing behind another, and what a name keeps before its end leaves.</summary>
     public const double TextLeast = 96;
 
+    /// <summary>[S-21596] What a name keeps before a reading in a narrow card: "100 %" stands from 110 wide, as on the card's tile.</summary>
+    public const double ReadingLeast = 32;
+
     /// <summary>[S-21595] The bar on line 2: 60, from <see cref="Roomy"/> 120.</summary>
     public static double DenseBar(double width) => width >= Roomy ? 120 : 60;
 
@@ -186,8 +189,9 @@ public static class ItemRows
     /// <param name="mark">[S-12834] The room the status mark takes at the right of line 1, before the end.</param>
     /// <param name="controls">The width of the item's controls; 0 for none.</param>
     /// <param name="names">[S-21618] The widest name of the list, which a slider on line 1 stands after, so they line up; 0: the item's own.</param>
-    /// <param name="held">The widest end of the list, which a bar or a slider on line 1 stands before, so they line up; 0: the item's own.</param>
-    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double names = 0)
+    /// <param name="held">The widest end of the list, which a bar or a slider on line 1 stands before, so they line up, and by which every item's parts come and go alike; 0: the item's own.</param>
+    /// <param name="from">[S-21619] Where a control row's words start: the items' text start; 0: its own.</param>
+    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double names = 0, double from = 0)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(lines);
@@ -211,7 +215,7 @@ public static class ItemRows
             lines = slim;
         }
 
-        var start = inset + (side > 0 ? side + FamilySpace.GlyphGap : 0);
+        var start = Math.Max(inset + (side > 0 ? side + FamilySpace.GlyphGap : 0), Math.Min(from, Math.Max(0, width - RowNarrow.NameLeast - inset)));
         var right = Math.Max(start, width - inset);
         var end = lines.SaysEnd ? null : EndOf(item, hidden);
         var bar = hidden.Contains(ItemPart.Bar) || item.Slider is not null ? null : item.Bar;
@@ -237,9 +241,14 @@ public static class ItemRows
         // ---- the end: on line 1, on the last line, or gone.
         var words = EndFact(end);
         var wideWords = words is null ? 0 : EndWide(end, measure);
+        var hold = Math.Max(held, wideWords);
         var slid = item.Slider is not null;
-        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? width >= Slim : lines.EndLast);
-        var onFirst = words is not null && !onLast && width >= Slim && (slid ? density != ItemDensity.Compact : !narrow || (density == ItemDensity.Compact && right - start - wideWords - Gap >= TextLeast));
+        var reads = end is { Kind: ItemEndKind.Reading };
+
+        // [S-21596] A card's tile says its reading from 110 wide, so an item says it at every width that holds it.
+        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? width >= Slim || (reads && right - start >= hold) : lines.EndLast);
+        var onFirst = words is not null && !onLast && (slid ? width >= Slim && density != ItemDensity.Compact
+            : !narrow || (density == ItemDensity.Compact && right - start - hold - Gap >= (reads ? ReadingLeast : TextLeast)));
 
         // The first line's right edge for the name: before the end, before the mark.
         var body = FamilyType.Body;
@@ -251,7 +260,7 @@ public static class ItemRows
 
         // [S-21612] A context before the end, whole or not at all; a wide item that says it under its name does not say it twice.
         if (onFirst && lines.Before is { IsEmpty: false } before && width >= lines.BeforeFrom && (wide_?.Under is null || density == ItemDensity.Compact)
-            && measure.Of(before, caption) is var needed && first - needed - FamilySpace.S1 - (wide_ is null ? start : AsideText()) >= TextLeast)
+            && measure.Of(before, caption) is var needed && first - (hold - wideWords) - needed - FamilySpace.S1 - (wide_ is null ? start : AsideText()) >= TextLeast)
         {
             context = (before, needed);
             first -= needed + FamilySpace.S1;
@@ -295,10 +304,9 @@ public static class ItemRows
         void Compact()
         {
             var y = Whole((height - body.LineHeight) / 2);
-            var hold = Math.Max(held, wideWords);
             if (slid)
             {
-                Slides(y, hold);
+                Slides(y);
                 return;
             }
 
@@ -315,19 +323,23 @@ public static class ItemRows
                 return;
             }
 
-            var behind = start + measure.Of(name, nameStep) + FamilySpace.S2;
-            var (left, needs) = (first - behind, measure.Of(also, caption));
-            if (needs <= left || (lines.AlsoCuts && left >= TextLeast))
+            // A row's parts follow its width, never its name ([S-21592]): the room both share, by the list's widest end.
+            var room = Math.Min(first, right - (hold > 0 ? hold + Gap : 0) - Math.Max(0, mark)) - start - FamilySpace.S2;
+            var needs = measure.Of(also, caption);
+            if (room + Math.Max(0, mark) < 2 * TextLeast || (also.Uncut && room - needs < TextLeast))
             {
-                // The name's box ends where its words do: the fact stands in the room after it.
-                pieces[0] = pieces[0] with { Box = pieces[0].Box with { Width = behind - FamilySpace.S2 - start } };
-                pieces.Add(new ItemPiece(ItemPieceAt.Also, new GraphBox(behind, y + Drop(), Math.Min(left, needs), caption.LineHeight), also, caption));
+                return;
             }
+
+            var most = also.Uncut ? room - needs : lines.AlsoCuts ? room - Math.Min(TextLeast, needs) : Math.Max(room - needs, Math.Floor(room / 2));
+            var named = Math.Min(measure.Of(name, nameStep), most);
+            pieces[0] = pieces[0] with { Box = pieces[0].Box with { Width = named } };
+            pieces.Add(new ItemPiece(ItemPieceAt.Also, new GraphBox(start + named + FamilySpace.S2, y + Drop(), Math.Min(room - named, needs), caption.LineHeight), also, caption));
         }
 
         // [S-21618] One line with a slider: the name, what it is doing in a column of its own, the slider to the right; every row's at one place.
         // Under 260 the name over a bar that says the level, for the slider would have no travel worth it.
-        void Slides(double y, double hold)
+        void Slides(double y)
         {
             if (width < SliderFrom)
             {
@@ -476,6 +488,12 @@ public static class ItemRows
             var left = line.Left.FirstOrDefault(f => measure.Of(f, caption) <= room);
             if (left is null && line.Left.Count > 0)
             {
+                if (moved && width < Slim)
+                {
+                    // Under 160 a figure's room is not shared with the start of a word.
+                    return new LaidFact(null, 0, tail, tailWide, false, null, 0, caption.LineHeight, true);
+                }
+
                 if (line.Whole && tail is not null && !moved)
                 {
                     // None of them stands whole beside the right part: that alone, at the left.
@@ -695,10 +713,13 @@ public static class ItemRows
         var barTall = FamilyShape.Track + (2 * FamilySpace.S1);
         var top = beside ? 0 : CellOver + side + CellUnder;
         var used = (nameStep.LineHeight * nameLines) + (figure is null ? 0 : figureStep.LineHeight) + (bar ? barTall : 0);
+        // [S-21604] How many facts there are follows the cell, never the name: beside a name on one line there is the room of its second.
+        var taken = used + (beside ? 0 : nameStep.LineHeight * (2 - nameLines));
+
         // A fact that stands whole goes before one that would be cut; where none does, the first that may be, cut.
         var said = facts.Where(f => !f.IsEmpty).ToList();
         var whole = said.Where(f => measure.Of(f, caption) <= room).ToList();
-        var shown = (whole.Count > 0 ? whole : said.Where(f => !f.Uncut).Take(1)).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - used + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
+        var shown = (whole.Count > 0 ? whole : said.Where(f => !f.Uncut).Take(1)).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - taken + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
         used += shown.Count * caption.LineHeight;
 
         var y = beside ? Whole(Math.Max(0, (height - used) / 2)) : top;

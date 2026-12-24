@@ -43,7 +43,7 @@ internal static class ListColumnsCheck
             harness.UseServices(sampleMachine: true);
             var host = harness.CardHost();
             var chosen = run.Option("--kinds")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            foreach (var kind in ModuleCatalog.Widgets.Where(d => typeof(IListLayout).IsAssignableFrom(d.ConfigType)))
+            foreach (var kind in ModuleCatalog.Widgets.Where(d => typeof(IListLayout).IsAssignableFrom(d.ConfigType) || typeof(Themia.Sdk.Kit.IKitRows).IsAssignableFrom(d.ConfigType)))
             {
                 if (chosen is not null && !chosen.Contains(kind.Id.ToString(), StringComparer.OrdinalIgnoreCase))
                 {

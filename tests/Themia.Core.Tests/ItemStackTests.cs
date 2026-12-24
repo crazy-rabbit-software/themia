@@ -131,6 +131,28 @@ public class ItemStackTests
     }
 
     [Fact]
+    public void S21619_a_control_row_is_an_item_30_tall_alone_on_its_line_in_every_size()
+    {
+        Item[] items = [new("a", "a"), new("b", "b"), new("c", "c"), Item.ControlRow("more", "1 more"), new("d", "d")];
+        Assert.True(ItemStack.Needed(items));
+        foreach (var (style, tall) in new[] { (ItemStyle.ColumnList, 30.0), (ItemStyle.DenseList, 40), (ItemStyle.List, 60) })
+        {
+            var lay = ItemLayout.Grouped(style, items, 600, 1000, WidgetGround.Card, ItemShape.Device, Grid);
+            Assert.Equal([tall, tall, tall, 30, tall], lay.Boxes.Select(b => b.Height));
+            Assert.Equal((0.0, 600.0, 2 * tall), (lay.Boxes[3].X, lay.Boxes[3].Width, lay.Boxes[3].Y));
+
+            // The arrows reach it as any item, and go past it.
+            Assert.Equal(3, lay.Stack!.Beside(2, 1));
+            Assert.Equal(4, lay.Stack.Beside(3, 1));
+            Assert.Equal(3, lay.Stack.Beside(4, -1));
+        }
+
+        // Its words start where the items' texts do, one line whatever the size.
+        var more = ItemRows.Lay(items[3], items[3].Lines!, ItemDensity.Compact, 300, 30, new ItemMeasure((t, s) => Math.Ceiling(t.Length * s.FontSize * 0.5), s => s.LineHeight * 0.75), from: 52);
+        Assert.Equal((52.0, 5.0), (Assert.Single(more.Pieces).Box.X, more.Pieces[0].Box.Y));
+    }
+
+    [Fact]
     public void S21615_no_divider_stands_right_under_a_heading()
     {
         var lay = Lay(300, 1000);

@@ -101,6 +101,12 @@ public sealed record ItemFact(IReadOnlyList<ItemRun> Runs)
     /// <summary>[S-21593] A figure, a number to call, a date: it stands whole or not at all.</summary>
     public bool Uncut { get; init; }
 
+    /// <summary>
+    /// [S-21593] The widest it can become ("↑ 999.9 MB/s"): a line is laid by it in place of today's words, so no part beside a running figure comes or
+    /// goes with its digits; empty: the words themselves.
+    /// </summary>
+    public string Hold { get; init; } = string.Empty;
+
     /// <summary>Its words, without a glyph among them.</summary>
     public string Text => Runs.Count == 1 ? Runs[0].Text : string.Concat(Runs.SkipWhile(r => r.Icon || r.Text == " ").Where(r => !r.Icon).Select(r => r.Text));
 
@@ -116,7 +122,7 @@ public sealed record ItemFact(IReadOnlyList<ItemRun> Runs)
     public static ItemFact? Join(params string?[] texts)
         => Of(string.Join(" · ", (texts ?? []).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t!.Trim())));
 
-    public bool Equals(ItemFact? other) => other is not null && Uncut == other.Uncut && Runs.SequenceEqual(other.Runs);
+    public bool Equals(ItemFact? other) => other is not null && Uncut == other.Uncut && Hold == other.Hold && Runs.SequenceEqual(other.Runs);
 
     public override int GetHashCode() => Runs.Aggregate(0, (hash, run) => HashCode.Combine(hash, run));
 }
@@ -169,10 +175,13 @@ public sealed record ItemLines
     /// <summary>Its lead stays at 16 between 160 and 239 wide: a task's ring, a file's icon, a program's icon.</summary>
     public bool KeepsLead { get; init; }
 
-    /// <summary>Compact: one fact 8 behind the name, whole or not at all.</summary>
+    /// <summary>
+    /// Compact: one fact 8 behind the name, from <see cref="AlsoFrom"/> and where the list's widest end leaves 96 for the name and 96 for it, however long this
+    /// item's name is: a long name gives way down to half the room between them, then the fact is cut.
+    /// </summary>
     public ItemFact? Also { get; init; }
 
-    /// <summary><see cref="Also"/> is a text (a subject, a message): it may be cut where at least 96 of it shows.</summary>
+    /// <summary><see cref="Also"/> is a text (a subject, a message): it gives way before the name does, down to 96.</summary>
     public bool AlsoCuts { get; init; }
 
     /// <summary>The least width <see cref="Also"/> stands in.</summary>
