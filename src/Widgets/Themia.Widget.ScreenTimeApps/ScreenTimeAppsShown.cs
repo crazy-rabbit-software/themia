@@ -12,9 +12,21 @@ namespace Themia.Widget.ScreenTimeApps;
 /// <param name="Share">The same in words: "33%".</param>
 /// <param name="Beside">Its time today in a window ("47m"), or what is usual for it on such a day; null: nothing to compare with yet.</param>
 /// <param name="BesideWords">The same as a phrase: "47m today", "usually 1h 46m".</param>
+/// <param name="Seconds">The same as a length, for the shared list's item.</param>
 /// <param name="Before">Its time in the week before a week; null for any other period and where there was none.</param>
 public sealed record ScreenTimeAppShown(
-    string Key, string Name, string? Path, IReadOnlyList<string> Times, double Part, string Share, string? Beside, string? BesideWords, string? Before);
+    string Key, string Name, string? Path, IReadOnlyList<string> Times, double Part, string Share, string? Beside, string? BesideWords, string? Before, long Seconds);
+
+/// <summary>
+/// [S-21162] The widest the running words of a period get, which every form is chosen by: no card changes its form with the time that passes.
+/// </summary>
+/// <param name="Whole">An app's time: "167h 59m".</param>
+/// <param name="Short">Its short forms: "167h", "59m".</param>
+/// <param name="Beside">Its time today or its usual time: "23h 59m".</param>
+/// <param name="BesideWords">"23h 59m today".</param>
+/// <param name="Share">"100%".</param>
+/// <param name="Phrases">The title bar's: "7 days, 167h 59m", "7 days".</param>
+public sealed record ScreenTimeAppsLongest(string Whole, IReadOnlyList<string> Short, string Beside, string BesideWords, string Share, IReadOnlyList<string> Phrases);
 
 /// <summary>
 /// [S-3350] [S-21160] Everything the app list can say, in words, busiest app first and every app there is; what of it stands in a
@@ -45,6 +57,9 @@ public sealed record ScreenTimeAppsShown(
 {
     /// <summary>[S-21153] Whether any app has a picture: a list where none has starts with the names, not with a column of one glyph.</summary>
     public bool Pictured => Apps.Any(a => a.Path is not null);
+
+    /// <summary>The widest its running words get; null where there are none.</summary>
+    public ScreenTimeAppsLongest? Longest { get; init; }
 
     /// <summary>[S-21161] Nothing records: no apps, and why.</summary>
     public static ScreenTimeAppsShown Off(ScreenTimePeriod period)
@@ -94,7 +109,23 @@ public sealed record ScreenTimeAppsShown(
             chart is null ? string.Empty : Str.WidgetsC_ScreenTime_DayByDay.Format(("app", chart.Name)),
             days is null ? string.Empty : Str.WidgetsC_ScreenTime_Peak.Format(("value", ScreenTimeRules.Length(days.Bars.Max(b => b.Seconds)))),
             !data.Window,
-            null);
+            null)
+        {
+            Longest = Widest(),
+        };
+
+        ScreenTimeAppsLongest Widest()
+        {
+            var most = data.Days * ScreenTimeRules.FullDay;
+            var (whole, one) = (ScreenTimeRules.Length(most), ScreenTimeRules.Length(ScreenTimeRules.FullDay));
+            return new ScreenTimeAppsLongest(
+                whole, [Hours(most), ScreenTimeRules.Length(59 * 60)], one, BesideOf(one), ScreenTimeLook.Percent(1, 1),
+                [Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", words), ("value", whole)), words]);
+        }
+
+        string BesideOf(string time) => (data.Window ? Str.WidgetsC_ScreenTime_ValueToday : Str.WidgetsC_ScreenTime_UsuallyAfter).Format(("value", time));
+
+        static string Hours(long seconds) => Str.WidgetsB_Time_HoursCompact.Format(("count", seconds / 3600));
 
         ScreenTimeAppShown App(ScreenTimeApp app)
         {
@@ -106,12 +137,13 @@ public sealed record ScreenTimeAppsShown(
                 app.App,
                 app.Name,
                 app.Path,
-                app.Seconds >= 3600 ? [whole, Str.WidgetsB_Time_HoursCompact.Format(("count", app.Seconds / 3600))] : [whole],
+                app.Seconds >= 3600 ? [whole, Hours(app.Seconds)] : [whole],
                 ScreenTimeRules.Share(app.Seconds, data.Total),
                 ScreenTimeLook.Percent(app.Seconds, data.Total),
                 time,
-                time is null ? null : (data.Window ? Str.WidgetsC_ScreenTime_ValueToday : Str.WidgetsC_ScreenTime_UsuallyAfter).Format(("value", time)),
-                before is { } earlier ? ScreenTimeRules.Length(earlier) : null);
+                time is null ? null : BesideOf(time),
+                before is { } earlier ? ScreenTimeRules.Length(earlier) : null,
+                app.Seconds);
         }
     }
 
