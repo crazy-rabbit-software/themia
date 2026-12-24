@@ -256,8 +256,8 @@ public static class WeekBoard
                 return;
             }
 
-            // A card too narrow for "12h" says "12": a figure is never cut.
-            var bare = new string([.. figure.TakeWhile(char.IsDigit)]);
+            // A card too narrow for "12h" on the least step says "12": a figure is never cut, and keeps its unit as long as it can.
+            var bare = facts.Wide(figure, BoardWords.Least) <= width ? figure : new string([.. figure.TakeWhile(char.IsDigit)]);
             BoardWords.Centre(sheet, width, height, facts, (said, figure), (figure, figure), (bare, bare));
         }
 

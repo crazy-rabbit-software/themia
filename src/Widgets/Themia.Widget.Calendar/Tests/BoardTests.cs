@@ -522,6 +522,19 @@ public sealed class BoardTests
     }
 
     [Theory]
+    [InlineData(0.8)]
+    [InlineData(1.05)]
+    [InlineData(1.25)]
+    public void S21890_the_weeks_figure_keeps_its_unit_in_20_by_20_at_every_widget_scale(double scale)
+    {
+        var size = 20 / scale;
+        var said = Assert.Single(WeekBoard.Of(Real([Timed("Workshop", 24, 8, 0, 720, "Room 4.12")]), Sunday, hours: false, size, size, figured: false).OfType<BoardText>());
+
+        Assert.Equal("12h", said.Text);
+        Assert.True(Near(said.Text, said.Step with { SemiBold = true }) <= size);
+    }
+
+    [Theory]
     [InlineData(770, 398)]
     [InlineData(770, 430)]
     [InlineData(900, 568)]
