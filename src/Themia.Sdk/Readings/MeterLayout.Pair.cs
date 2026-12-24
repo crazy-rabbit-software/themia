@@ -327,7 +327,8 @@ public static partial class MeterLayout
 
             var beside = wide < _w;
             var (rows, others) = Under(shared, tall, beside);
-            var legend = Legended(shared, tall, rows, others, beside);
+            var legend = Legended(shared, tall, rows, others);
+            var peak = f.Directions.All(o => Wide(f.LegendStart, MeterStep.Caption) + Between + Held(o.PeakAt) <= shared);
             var said = Told(shared, legend);
             var context = top + Head + Lead;
             if (said >= 0)
@@ -364,7 +365,7 @@ public static partial class MeterLayout
 
             if (legend)
             {
-                Legends(f.LegendStart, [d.PeakAt], x + left, y + Gap, width);
+                Legends(f.LegendStart, peak ? [d.PeakAt] : [], x + left, y + Gap, width);
                 y += Gap + Legend;
             }
             else
@@ -374,7 +375,7 @@ public static partial class MeterLayout
 
             // The line between the two is the first of the second's DIPs.
             var seam = x > 0 ? FamilyShape.Hairline : 0;
-            Graph(d.Plot, x + seam, y, wide - seam, foot - y, legend && d.PeakAt.Text.Length > 0, second: index > 0);
+            Graph(d.Plot, x + seam, y, wide - seam, foot - y, legend && peak && d.PeakAt.Text.Length > 0, second: index > 0);
         }
 
         /// <summary>How many of a direction's facts, from the first on, are whole in <paramref name="width"/> in both: one is added, never one for another.</summary>
@@ -382,27 +383,31 @@ public static partial class MeterLayout
 
         /// <summary>
         /// How many facts a direction has room for under its headline and over its graph, and under all of them how many of the others.
-        /// In a column too narrow for all of them the first alone: it has more height there than one under the other, where the card
-        /// changes over to that, and may not say more than that form will.
+        /// The first, an amount, stands only where the legend says of what span it is. A column too narrow for all of them has none: the card
+        /// changes over to one under the other at a height where neither half has room for one yet, and a larger card never says less.
         /// </summary>
         private (int Rows, int Others) Under(double width, double tall, bool beside)
         {
-            var kept = Kept(width);
-            var rows = Math.Clamp((int)Math.Floor((tall - G(116)) / Row), !Full && !beside && tall >= G(135) ? 1 : 0, 99);
             if (!Full && beside)
             {
-                return (Math.Min(Math.Min(rows, 1), kept), 0);
+                return (0, 0);
             }
 
-            rows = Math.Min(rows, kept);
+            var kept = Kept(width);
+            var rows = Math.Min(Math.Max(0, (int)Math.Floor((tall - G(116)) / Row)), kept);
+            if (f.Directions.Any(d => d.Plot is not null) && !Legended(width, tall, rows, 0))
+            {
+                rows = 0;
+            }
+
             var left = tall - Head - Headline - (rows > 0 ? Head + (rows * Row) : 0);
             var others = rows == kept && width >= G(140) ? Math.Clamp((int)Math.Floor((left - G(104)) / Row), 0, f.Directions.Min(d => d.Others.Count)) : 0;
             return (rows, others);
         }
 
-        /// <summary>Whether the graph under so many facts has its legend: whole, in both directions or in neither, and in no column too narrow for all (<see cref="Full"/>).</summary>
-        private bool Legended(double width, double tall, int rows, int others, bool beside)
-            => (Full || !beside) && f.Directions.All(d => d.Plot is not null && Wide(f.LegendStart, MeterStep.Caption) + Between + Held(d.PeakAt) <= width)
+        /// <summary>Whether the graph under so many facts has its legend: whole, in both directions or in neither; when the peak was joins it where both have room for that too.</summary>
+        private bool Legended(double width, double tall, int rows, int others)
+            => f.Directions.All(d => d.Plot is not null && Wide(f.LegendStart, MeterStep.Caption) <= width)
                 && tall - Head - Headline - (rows > 0 ? Head + (rows * Row) : 0) - (others > 0 ? Gap + Small + (others * Row) : 0) >= (rows > 0 ? G(52) : G(72));
 
         /// <summary>The longest wording of the context: under it a legend says the span, so the context does not.</summary>

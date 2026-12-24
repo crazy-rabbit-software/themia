@@ -6768,6 +6768,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20962]** **Wide cards**: from 560 the headline and rows in a column of 276 beside the graph, or from 300 high two columns over it.
 - **[S-20963]** **The ladder of two directions** (`MeterLayout.Pair.cs`): side by side with a hairline between them, one under the other in a
   card from 300 high whose half has no room for all a direction can say, both always on the same step, in the same wording and with the same rows;
+  an amount stands only where the legend says its span, and the peak's time joins the legend where both have room;
   where one alone fits, the busier. The second's graph is the accent's other step ([S-20954]) and from 100 wide a dot before each label wears its graph's shade.
 - **[S-20964]** **A kind writes its source and its config** (`MeterCard` over `MeterFeed`; a kind of another source holds a `MeterFrame`, which lights the card where a click opens something, [S-15745]): `MeterSource.Say` maps the reading, the spans
   (`SpanCount`, `SpanValue`) and the programs (`UsedBy`) onto facts. The process list is read on its own cadence ([S-2503]) and only while a
