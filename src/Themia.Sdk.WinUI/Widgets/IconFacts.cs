@@ -22,9 +22,7 @@ public sealed partial class IconFacts : Canvas
     private readonly Grid _line = new();
     private readonly StackPanel _words = new() { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
     private readonly WallpaperLabel _answer = new(FamilyType.Caption) { Wraps = false };
-    private readonly FontIcon _boltShadow = Family.Glyph(Glyphs.ChargingBolt, FamilyType.CaptionSize, ColourRole.OnWallpaperShadow);
-    private readonly FontIcon _boltInk = Family.Glyph(Glyphs.ChargingBolt, FamilyType.CaptionSize, ColourRole.OnWallpaper);
-    private readonly Grid _bolt = new() { Visibility = Visibility.Collapsed };
+    private readonly WallpaperGlyph _bolt = new(Glyphs.ChargingBolt, FamilyType.CaptionSize) { Visibility = Visibility.Collapsed };
 
     // [S-21772] The level's own ground on the wallpaper: a dark bed one wider all round, in a hairline of light.
     private readonly Border _bed = new()
@@ -41,9 +39,6 @@ public sealed partial class IconFacts : Canvas
     public IconFacts()
     {
         IsHitTestVisible = false;
-        _boltShadow.RenderTransform = new TranslateTransform { X = FamilyShape.TextShadowOffset, Y = FamilyShape.TextShadowOffset };
-        _bolt.Children.Add(_boltShadow);
-        _bolt.Children.Add(_boltInk);
         _words.Children.Add(_answer);
         _words.Children.Add(_bolt);
         _line.Children.Add(_words);
@@ -88,8 +83,7 @@ public sealed partial class IconFacts : Canvas
     public void Ink(bool onGround, Brush? ink, ColourRole role, bool row)
     {
         _answer.Ground(ink);
-        _boltInk.Foreground = ink ?? Family.Brush(ColourRole.OnWallpaper);
-        _boltShadow.Visibility = ink is null ? Visibility.Visible : Visibility.Collapsed;
+        _bolt.Ground(ink);
         _line.Opacity = onGround && !_alarm ? Quiet : 1;
         _bed.Visibility = !onGround && _bar.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
         _bar.Bare(!onGround);
