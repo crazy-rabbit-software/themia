@@ -704,6 +704,30 @@ public sealed class MeterLayoutTests
     }
 
     [Fact]
+    public void S20953_a_row_keeps_room_for_a_bar_only_where_it_draws_one()
+    {
+        var bars = new HashSet<bool>();
+        for (var w = 100.0; w <= 800; w++)
+        {
+            foreach (var h in new[] { 200.0, 300, 400 })
+            {
+                foreach (var (rows, box) in new[] { Drive, Shared }.SelectMany(f => MeterLayout.Fit(f, Room(w, h), Ruler).Parts.OfType<MeterLines>()).Select(l => (l.Rows, l.Box)))
+                {
+                    foreach (var row in rows)
+                    {
+                        var most = box.Width - FamilySpace.ColumnGap - Ruler(row.Fact.Values[0].Text, MeterStep.Body) - (row.Fact.Led ? FamilyShape.Icon + FamilySpace.GlyphGap : 0);
+                        var whole = Drive.Programs.Concat(Shared.Programs).First(p => p.Fact.Names.Contains(row.Fact.Name)).Fact.Name;
+                        Assert.True(row.Fact.Name == whole || Ruler(whole, MeterStep.Body) > most, $"{w}x{h}: {row.Fact.Name} for {whole} in {most}");
+                        bars.Add(row.Fact.Share is not null);
+                    }
+                }
+            }
+        }
+
+        Assert.Equal(2, bars.Count);
+    }
+
+    [Fact]
     public void S20959_in_one_line_a_levels_bar_stands_where_a_graph_does()
     {
         var (graphed, level) = (Load with { Share = null }, Load with { Plot = null });

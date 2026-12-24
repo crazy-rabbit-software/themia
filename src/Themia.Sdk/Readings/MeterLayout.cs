@@ -252,7 +252,7 @@ public static partial class MeterLayout
 
         private void Lines(IEnumerable<MeterRow> rows, double x, double y, double width, bool own = false)
         {
-            MeterRow[] shown = [.. rows.Select(r => Named(r, width))];
+            MeterRow[] shown = [.. Named([.. rows], width)];
             if (shown.Length > 0)
             {
                 Parts.Add(new MeterLines(new(x, y, width, shown.Length * Row), shown));
@@ -260,10 +260,21 @@ public static partial class MeterLayout
             }
         }
 
-        /// <summary>The row in the longest name that is whole beside its widest value, so the name never follows the value either.</summary>
-        private MeterRow Named(MeterRow row, double width)
+        /// <summary>
+        /// The rows with their names. Room is kept for a bar only where the rows draw one (<see cref="FactRows.Room"/>), and none is drawn in any
+        /// of them where it would cost one its longer name: a wider card keeps the name.
+        /// </summary>
+        private IEnumerable<MeterRow> Named(IReadOnlyList<MeterRow> rows, double width)
         {
-            var room = width - FamilySpace.ColumnGap - Wide(row.HeldValue, MeterStep.Body) - (row.Fact.Led ? FamilyShape.Icon + FamilySpace.GlyphGap : 0) - (row.Fact.Share is null ? 0 : FactRows.Bar + FamilySpace.ColumnGap);
+            var alone = rows.Select(r => Named(r, width)).ToList();
+            var barred = rows.Select(r => Named(r, width, r.Fact.Share is null ? 0 : FactRows.Bar)).ToList();
+            return width >= FactRows.Room && alone.Zip(barred).All(p => p.First.Fact.Name == p.Second.Fact.Name) ? barred : alone.Select(r => r with { Fact = r.Fact with { Share = null } });
+        }
+
+        /// <summary>The row in the longest name that is whole beside its widest value, so the name never follows the value either.</summary>
+        private MeterRow Named(MeterRow row, double width, double bar = 0)
+        {
+            var room = width - FamilySpace.ColumnGap - Wide(row.HeldValue, MeterStep.Body) - (row.Fact.Led ? FamilyShape.Icon + FamilySpace.GlyphGap : 0) - (bar > 0 ? bar + FamilySpace.ColumnGap : 0);
             return row.Fact.Shorter.Count == 0 ? row : row with { Fact = row.Fact with { Name = First(row.Fact.Names, room, MeterStep.Body) ?? row.Fact.Names[^1], Shorter = [] } };
         }
 
