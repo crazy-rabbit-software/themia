@@ -6664,7 +6664,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   way go and never the last. A sentence may stand in its place. In rows, tiles and a panel with no room for it the span is the running
   line ([S-21002]). Either stands 12 under the last line over it at every size, less only where the card ends: bare room is under the
   strip, never over it. In a panel a fact that leaves the running line no 8 clear goes; a row too low for text and line has no line.
-  A tile draws it too from 150 by 150 where one line says every fact (else from 180 high), its last line from 230: the heights at which a
+  A tile draws it too from 150 by 138 where one line says every fact (else from 180 high), its last line from 230: the heights at which a
   panel has them, whose facts give way to that one line first.
 - **[S-21515]** **A title bar's aside** (`HeadView.Aside`): regular secondary words after the title ("2 of 4", "paused"), no part of the name.
   It is the first to leave the bar, before any button (`TimeFrameLayout.BarAside`): no button comes or goes with a state's word.

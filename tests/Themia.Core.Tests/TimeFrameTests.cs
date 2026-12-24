@@ -289,7 +289,14 @@ public sealed class TimeFrameTests
         var shown = Of(kind);
         Assert.True(Card(shown, 180, 150).Stripped);
         Assert.Equal(0, Card(shown, 180, 150).Running.Width);
+        Assert.True(Card(shown, 171, 143).Stripped); // 180 by 150 at a scale of 1.05
         var faults = new List<string>();
+        for (var height = 130; height <= 160; height++)
+        {
+            var from = Enumerable.Range(140, 121).FirstOrDefault(w => Card(shown, w, height).Stripped);
+            faults.AddRange(Enumerable.Range(from, from > 0 ? 261 - from : 0).Where(w => !Card(shown, w, height).Stripped).Select(w => $"{w}x{height}"));
+        }
+
         foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
         {
             for (var width = 100; width <= 800; width += 10)
