@@ -13,7 +13,7 @@ namespace Themia.Sdk.WinUI.Schedule;
 
 /// <summary>
 /// [S-21872] An event's row drawn (<see cref="EventRowLayout"/>) in the box it is given: 30, 40 or 60 high (20 for the quiet line of an entry of
-/// whole days). It keeps its own sides, so its box is the card's (or a column's) whole width. Its owner takes the click and the hover.
+/// whole days). It keeps its own sides, so its box is the card's (or a column's) whole width, unless it is <see cref="Bare"/>. Its owner takes the click and the hover.
 /// </summary>
 public sealed partial class EventRowView : SchedulePanel
 {
@@ -23,9 +23,10 @@ public sealed partial class EventRowView : SchedulePanel
     private readonly Dictionary<bool, Button> _joins = [];
     private EventRow? _row;
     private bool _bare;
+    private bool _folds;
     private Action<EventRow>? _joined;
 
-    /// <summary>On a transparent card: no inset at the sides.</summary>
+    /// <summary>In a box without the insets: a list's item, which keeps its own, or a transparent card.</summary>
     public bool Bare
     {
         get => _bare;
@@ -34,6 +35,20 @@ public sealed partial class EventRowView : SchedulePanel
             if (value != _bare)
             {
                 _bare = value;
+                Changed();
+            }
+        }
+    }
+
+    /// <summary>The one event its card is about, or a row of a narrow card with the room for it, and no list's: a long name takes a second line where the box has three.</summary>
+    public bool Folds
+    {
+        get => _folds;
+        set
+        {
+            if (value != _folds)
+            {
+                _folds = value;
                 Changed();
             }
         }
@@ -58,7 +73,7 @@ public sealed partial class EventRowView : SchedulePanel
             return;
         }
 
-        var fit = EventRowLayout.Of(row, width, height, EventRowLayout.TimeColumn(Strings.Current, _ruler.Wide), _ruler.Wide, _joined is not null, _bare);
+        var fit = EventRowLayout.Of(row, width, height, EventRowLayout.TimeColumn(Strings.Current, _ruler.Wide), _ruler.Wide, _joined is not null, _bare, _folds);
         _bar.Background = EventColours.Of(row);
         _bar.Opacity = row.Quiet ? DayTrack.OverShade : 1;
         Stand(_bar, fit.Bar);

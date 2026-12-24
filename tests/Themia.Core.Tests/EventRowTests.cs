@@ -81,8 +81,8 @@ public sealed class EventRowTests
     [Fact]
     public void S21872_one_line_says_how_long_until_and_places_stand_in_one_column()
     {
-        Assert.Equal("in 18m", EventRowLayout.Of(Row(1), 400, 30, 40, Wide).Of(EventPart.Length)!.Text);
-        Assert.Equal("1h", EventRowLayout.Of(Row(2), 400, 30, 40, Wide).Of(EventPart.Length)!.Text);
+        Assert.Equal("in 18m", EventRowLayout.Of(Row(1), 600, 30, 40, Wide).Of(EventPart.Length)!.Text);
+        Assert.Equal("1h", EventRowLayout.Of(Row(2), 600, 30, 40, Wide).Of(EventPart.Length)!.Text);
         Assert.Single(new[] { Row(1), Row(2) }.Select(row => EventRowLayout.Of(row, 800, 40, 40, Wide, row.Joins).Of(EventPart.Place)!.Box.X).Distinct());
     }
 
@@ -108,7 +108,7 @@ public sealed class EventRowTests
     }
 
     [Fact]
-    public void S21872_an_entry_of_whole_days_says_so_and_takes_a_second_line_before_it_is_cut()
+    public void S21872_an_entry_of_whole_days_says_so()
     {
         var row = EventRows.Of(new Birthday("Jonas Weber", 12, 26, null), Today.AddDays(3), Scope);
         foreach (var height in new[] { 30.0, 40, 60 })
@@ -116,9 +116,6 @@ public sealed class EventRowTests
             Assert.Equal("all day", EventRowLayout.Of(row, 200, height, 60, Wide).Of(EventPart.Start)!.Text);
         }
 
-        Assert.Equal(2, EventRowLayout.Of(row, 200, 40, 60, (text, _) => text.Length * 7).Of(EventPart.Name)!.Lines);
-        Assert.Equal(1, EventRowLayout.Of(row, 200, 30, 60, (text, _) => text.Length * 7).Of(EventPart.Name)!.Lines);
-        Assert.Equal(1, EventRowLayout.Of(row, 400, 40, 60, (text, _) => text.Length * 7).Of(EventPart.Name)!.Lines);
         Assert.Null(EventRowLayout.Of(row, 200, 20, 60, Wide).Of(EventPart.Start));
     }
 
@@ -128,11 +125,181 @@ public sealed class EventRowTests
         var row = EventRows.Of(Sample[8] with { Subject = "Weekend in the mountains" }, Scope);
         double Real(string text, TypeStep step) => text.Length * step.FontSize * 0.45;
         string[] Said(double width, double height) => [.. EventRowLayout.Of(row, width, height, 60, Real).Texts.Where(t => t.Part != EventPart.Start).Select(t => t.Text).Order(StringComparer.Ordinal)];
-        Assert.Equal(["Weekend in the mountains"], Said(200, 30));
-        Assert.Equal(["Weekend in the mountains"], Said(200, 40));
+        Assert.Equal(["Weekend in the…"], Said(200, 30));
+        Assert.Equal(["Weekend in the…", "until Sun"], Said(200, 40));
         Assert.Equal(["Weekend in the mountains", "until Sun"], Said(280, 40));
         Assert.Equal(["Weekend in the mountains"], Said(280, 30));
         Assert.Equal(["Weekend in the mountains · until Sun"], Said(400, 30));
+    }
+
+    [Fact]
+    public void S21872_the_one_event_of_a_card_folds_its_name_before_it_cuts_it_at_every_width()
+    {
+        // 200 wide in its own step: whole on two lines in every card.
+        var row = Row(1) with { Name = "Design review: new onboarding" };
+        double Real(string text, TypeStep step) => text.Length * step.FontSize * 0.49;
+        for (var width = 180.0; width <= 800; width += 10)
+        {
+            var name = EventRowLayout.Of(row, width, 60, 60, Real, folds: true).Of(EventPart.Name)!;
+            Assert.True(Real(name.Text, name.Step) <= name.Box.Width * (name.Lines == 2 ? 1.6 : 1), $"{width}: {name.Box.Width} on {name.Lines}");
+        }
+
+        // Under 260 the time stands over it, and what the event runs into is said there.
+        Assert.Equal("in 18m · " + row.Range, EventRowLayout.Of(row with { Places = [] }, 200, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
+        Assert.Equal($"in 18m · {row.Range} · Room 4.12", EventRowLayout.Of(row, 259, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
+        Assert.Equal("in 18m · Room 4.12 · Ana Silva", EventRowLayout.Of(row with { Organizer = "Ana Silva" }, 330, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
+        Assert.EndsWith(" · overlaps", EventRowLayout.Of(Row(7), 200, 60, 60, Real, folds: true).Of(EventPart.Start)!.Text, StringComparison.Ordinal);
+
+        // Join comes where a name of the held measure stands beside it, whatever this one's length; its one line in a low box says how long until.
+        var from = EventRowLayout.Arrivals(60, Real).Join;
+        foreach (var named in new[] { row, row with { Name = "Standup" } })
+        {
+            Assert.Equal(default, EventRowLayout.Of(named, from - 1, 60, 60, Real, folds: true).Join);
+            Assert.NotEqual(default, EventRowLayout.Of(named, from, 60, 60, Real, folds: true).Join);
+            Assert.Equal("in 18m", EventRowLayout.Of(named, 260, 30, 60, Real, folds: true).Of(EventPart.Length)!.Text);
+        }
+    }
+
+    [Fact]
+    public void S21872_in_a_list_a_name_is_one_line_and_the_only_text_that_is_cut()
+    {
+        // The drawn width is up to a DIP more than the measured one.
+        double Drawn(string text, TypeStep step) => text.Length * step.FontSize * 0.53;
+        double Real(string text, TypeStep step) => Math.Floor(Drawn(text, step));
+        var trip = EventRows.Of(Sample[8] with { Subject = "Weekend in the mountains" }, Scope);
+        var rows = new[]
+        {
+            Row(0), Row(1), Row(2) with { Name = "Budget check-in with Northwind", Length = "11h 45m" }, Row(7), trip,
+            Row(1) with { Places = ["Seminar room on the second floor"], Soon = "Now, 1h 25m left", Clash = "Northwind status call", ClashStart = "2:00 PM" },
+            EventRows.Of(new Birthday("Mia Chen", 12, 23, 1994), Today, Scope),
+        };
+        foreach (var row in rows)
+        {
+            foreach (var height in new[] { 30.0, 40, 60 })
+            {
+                for (var width = 180.0; width <= 800; width += 5)
+                {
+                    var fit = EventRowLayout.Of(row, width, height, 60, Real);
+                    foreach (var text in fit.Texts)
+                    {
+                        var where = $"{width}x{height}: {text.Text} in {text.Box.Width}";
+                        Assert.Equal(1, text.Lines);
+                        Assert.True(text.Pieces.Sum(p => Drawn(p.Text, text.Step)) <= text.Box.Width + (text.AtEnd ? 1 : 0), where);
+                        Assert.True(text.Part == EventPart.Name || !text.Text.Contains('…'), where);
+                        Assert.False(text.Text.EndsWith("-…", StringComparison.Ordinal) || text.Text.EndsWith(" …", StringComparison.Ordinal), where);
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21872_join_stands_in_a_row_as_wide_as_a_new_list()
+    {
+        // The held name is 167 wide in the app's type.
+        double Drawn(string text, TypeStep step) => text == EventRowLayout.HeldName ? 167 : Math.Ceiling(text.Length * step.FontSize * 0.475);
+        Assert.InRange(EventRowLayout.HeldName.Length, 20, 32);
+        var from = EventRowLayout.Arrivals(40, Drawn);
+        Assert.InRange(from.Join, EventRowLayout.JoinFrom, 300);
+        Assert.True(from.Join < from.Length && from.Length <= from.Said && from.Soon <= from.Said && from.Said <= from.Place, $"{from}");
+        Assert.All(new[] { 30.0, 40, 60 }, height => Assert.True(EventRowLayout.Of(Row(1), 300, height, 40, Drawn).Join.Width > 0));
+    }
+
+    [Theory]
+    [InlineData(40, "16:00")]
+    [InlineData(60, "4:00 PM")]
+    public void S21872_what_a_row_shows_is_decided_by_its_width_and_height_alone(double times, string start)
+    {
+        double Real(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize * (step.SemiBold ? 0.495 : 0.475));
+        var rows = new[] { Row(1), Row(1) with { Next = false, Soon = string.Empty }, Row(2), Row(7), Row(1) with { Clash = "Northwind status call", ClashStart = start } };
+        foreach (var row in rows.Select(r => r with { Start = start, End = start }))
+        {
+            foreach (var (height, folds) in new[] { (30.0, false), (40, false), (60, false), (30, true) })
+            {
+                HashSet<string> before = [];
+                var whole = new HashSet<string>();
+                for (var width = 160.0; width <= 760; width += 10)
+                {
+                    HashSet<string>? parts = null;
+                    foreach (var name in new[] { "Standup", "Budget check-in with Northwind", EventRowLayout.HeldName, "Quarterly planning with everybody from the Lisbon and Zurich offices" })
+                    {
+                        var fit = EventRowLayout.Of(row with { Name = name }, width, height, times, Real, folds: folds);
+                        var where = $"{name} {width}x{height}: ";
+                        foreach (var text in fit.Texts.Where(t => t.Part != EventPart.Name))
+                        {
+                            Assert.False(text.Text.Contains('…') || text.Pieces.Sum(p => Real(p.Text, text.Step with { SemiBold = p.Strong })) > text.Box.Width, where + text.Text);
+                        }
+
+                        HashSet<string> has = [.. fit.Texts.Select(t => t.Part.ToString()), .. fit.Join.Width > 0 ? new[] { "Join" } : []];
+                        Assert.True(parts is null || parts.SetEquals(has), where + string.Join(' ', has));
+                        parts = has;
+
+                        // At 180 the time takes a column before the name; the one line about a card's next event says how long until from 260, whatever the name.
+                        if (width == 180 || (folds && width == 260))
+                        {
+                            whole.Remove(name);
+                        }
+
+                        var stands = fit.Of(EventPart.Name)!;
+                        var shown = stands.Text == name && Real(name, stands.Step) * (stands.Lines == 1 ? 1 : 1.3) <= stands.Box.Width * stands.Lines;
+                        Assert.True(shown || !whole.Contains(name) || name.Length > EventRowLayout.HeldName.Length, where + stands.Text);
+                        if (shown)
+                        {
+                            whole.Add(name);
+                        }
+                    }
+
+                    // Where the place takes its column, what the third line said of a row without an organiser moves up to the second.
+                    parts!.Remove(nameof(EventPart.Who));
+                    Assert.True(width <= 180 || before.IsSubsetOf(parts), $"{width}x{height}: {string.Join(' ', before.Except(parts))} left");
+                    before = parts;
+                }
+
+                Assert.Equal(row.Joins, before.Contains("Join"));
+                Assert.Contains(EventRowLayout.HeldName, whole);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("Budget check-in", 15, "Budget check-in")]
+    [InlineData("Budget check-in", 14, "Budget…")]
+    [InlineData("Budget check-in", 12, "Budget chec…")]
+    [InlineData("Budget check-in", 8, "Budget…")]
+    [InlineData("Budget check-in", 7, "Budget…")]
+    [InlineData("Budget check-in", 4, "Bud…")]
+    [InlineData("Check-in now", 7, "Check…")]
+    [InlineData("Party 🎉🎉", 8, "Party…")]
+    public void S21872_a_name_is_never_cut_after_a_hyphen_or_a_space(string name, int letters, string said)
+        => Assert.Equal(said, EventRowLayout.Cut(name, FamilyType.Body, (letters * 10) + 1, (text, _) => text.Length * 10));
+
+    [Fact]
+    public void S21872_a_line_of_facts_leaves_its_last_part_out_whole()
+    {
+        string? Facts(double width, double height) => EventRowLayout.Of(Row(1), width, height, 60, Wide).Of(EventPart.Facts)?.Text;
+        foreach (var height in new[] { 40.0, 60 })
+        {
+            Assert.Equal(
+                ["in 18m", "in 18m · Room 4.12", "in 18m · Room 4.12 · Microsoft Teams"],
+                Enumerable.Range(180, 400).Select(w => Facts(w, height)).Distinct().Where(t => t?.Contains("Ana", StringComparison.Ordinal) != true));
+        }
+    }
+
+    [Fact]
+    public void S21872_in_a_box_without_the_insets_a_row_says_what_a_card_as_wide_as_both_does()
+    {
+        foreach (var row in new[] { Row(1), Row(2), Row(7), EventRows.Of(Sample[8], Scope) })
+        {
+            foreach (var height in new[] { 30.0, 40, 60 })
+            {
+                for (var width = 100.0; width <= 800; width += 10)
+                {
+                    var (card, box) = (EventRowLayout.Of(row, width, height, 60, Wide), EventRowLayout.Of(row, width - 24, height, 60, Wide, bare: true));
+                    Assert.Equal(card.Texts.Select(t => (t.Part, t.Text, t.Lines, t.Box with { X = t.Box.X - 12 })), box.Texts.Select(t => (t.Part, t.Text, t.Lines, t.Box)));
+                    Assert.Equal(card.Join.Width, box.Join.Width);
+                }
+            }
+        }
     }
 
     [Fact]
@@ -140,7 +307,7 @@ public sealed class EventRowTests
     {
         Assert.Equal("Overlaps Northwind", EventRowLayout.Of(Row(7), 300, 40, 40, Wide).Of(EventPart.Facts)!.Text);
         Assert.Equal("Overlaps 14:00", EventRowLayout.Of(Row(7) with { Clash = new string('x', 90), ClashStart = "14:00" }, 300, 40, 40, Wide).Of(EventPart.Facts)!.Text);
-        Assert.Equal("overlaps", EventRowLayout.Of(Row(7), 400, 30, 40, Wide).Of(EventPart.Length)!.Text);
+        Assert.Equal("overlaps", EventRowLayout.Of(Row(7), 600, 30, 40, Wide).Of(EventPart.Length)!.Text);
     }
 
     [Fact]
