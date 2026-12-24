@@ -206,8 +206,8 @@ public sealed class AddPage
             var mine = groups.Where(g => AddTree.SubjectOf(g.Home) == subject.Id).ToList();
             placedGroups.UnionWith(mine.Select(g => g.Id));
 
-            // [S-5523] The view's unplaced desktop items where the item kind is at home.
-            IReadOnlyList<DesktopItem> items = itemKind is { } item && Holds(subject, item) && unplaced is { Count: > 0 } ? unplaced : [];
+            // [S-5523] The view's unplaced desktop items where the item kind itself is at home: not where a preset of it is (a drive's icon, [S-21766]).
+            IReadOnlyList<DesktopItem> items = itemKind is { } item && subject.Id == SubjectOfKind(item) && unplaced is { Count: > 0 } ? unplaced : [];
             var count = own.Count + families.Sum(f => f.Kinds.Count);
             if (count == 0 && mine.Count == 0 && items.Count == 0)
             {
@@ -267,9 +267,9 @@ public sealed class AddPage
         }
     }
 
-    /// <summary>Whether <paramref name="kind"/> is at home in <paramref name="shelf"/> or a family of it.</summary>
-    private static bool Holds(AddShelf shelf, WidgetId kind)
-        => shelf.Rows.Any(row => row is AddLeaf { Again: false } leaf && leaf.Kind == kind || row is AddShelf inner && Holds(inner, kind));
+    /// <summary>The subject <paramref name="kind"/>'s own placement is in; null for a kind with none.</summary>
+    private static AddFolderId? SubjectOfKind(WidgetId kind)
+        => ModuleCatalog.TryGet(kind, out var widget) && widget.Add is { } add ? AddTree.SubjectOf(add.Shelf) : null;
 
     // ---- [S-13615] the search -----------------------------------------------------------------
 
