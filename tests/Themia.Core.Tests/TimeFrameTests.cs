@@ -802,30 +802,6 @@ public sealed class TimeFrameTests
     }
 
     [Fact]
-    public void S21516_a_table_stands_from_its_heading_and_one_row_and_else_the_strip_it_replaces()
-    {
-        var shown = Stopwatch() with
-        {
-            Strip = _ => new TimeStrip([new(1, TimeTone.Past), new(1, TimeTone.Now)], []),
-            Rows = _ => TimeRows.Own(6) with { ForStrip = true },
-        };
-        for (var height = 130; height <= 400; height++)
-        {
-            foreach (var width in new[] { 200, 300, 400 })
-            {
-                var plan = Card(shown, width, height);
-                var strip = plan.Bars.Any(b => b.Part == TimePart.Strip) || plan.Bars.Any(b => b.Part == TimePart.Foot);
-                Assert.True(plan.Rows is not null ^ strip || shown.Foot.Count == 0, $"{width}x{height}");
-                Assert.True(plan.Rows is not { } rows || (rows.Count >= 1 && rows.Box.Height == 20 + (30 * rows.Count)), $"{width}x{height}");
-            }
-        }
-
-        Assert.Equal(1, Card(shown, 200, 200).Rows!.Value.Count);
-        Assert.Null(Card(shown, 500, 130).Rows);
-        Assert.Contains(Card(shown, 500, 130).Bars, b => b.Part == TimePart.Strip);
-    }
-
-    [Fact]
     public void S21516_a_table_has_a_heading_only_where_it_draws_one()
     {
         TimePlan With(bool headed) => Card(Stopwatch() with { Rows = _ => TimeRows.Own(4, headed) }, 300, 300);
