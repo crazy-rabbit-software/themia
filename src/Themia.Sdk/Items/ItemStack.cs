@@ -10,7 +10,21 @@ namespace Themia.Sdk.Items;
 /// <param name="Unit">What stands behind them, quieter ("Thu, Dec 24"); empty for none.</param>
 /// <param name="End">What stands at its right ("3 events · 1h 15m", "4"); empty for none.</param>
 /// <param name="Current">The group the widget has chosen (today): in the primary colour.</param>
-public sealed record ItemHeading(string Text, string Unit = "", string End = "", bool Current = false);
+public sealed record ItemHeading(string Text, string Unit = "", string End = "", bool Current = false)
+{
+    /// <summary>The unit as it is drawn behind the words, its gap before it.</summary>
+    public string Behind => Unit.Length == 0 ? string.Empty : "  " + Unit;
+
+    /// <summary>
+    /// [S-21615] What of it stands in <paramref name="room"/> beside its words, whole or not at all: first the end goes, then the unit (a date is never cut);
+    /// the words alone may end in an ellipsis.
+    /// </summary>
+    public (bool Unit, bool End) Says(double room, ItemMeasure measure)
+    {
+        var words = measure.Wide(Text, FamilyType.BodyStrong) + (Unit.Length == 0 ? 0 : measure.Wide(Behind, FamilyType.Caption));
+        return (Unit.Length > 0 && words <= room, End.Length > 0 && words + FamilySpace.ColumnGap + measure.Wide(End, FamilyType.Caption) <= room);
+    }
+}
 
 /// <summary>[S-21615] What a line of a list is.</summary>
 public enum ItemStackKind

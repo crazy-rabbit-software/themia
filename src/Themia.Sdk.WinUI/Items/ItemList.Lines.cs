@@ -16,11 +16,11 @@ namespace Themia.Sdk.WinUI.Items;
 /// </summary>
 public sealed partial class ItemList
 {
-    private readonly Dictionary<(ItemStackKind Kind, int Index), (FrameworkElement Element, double Height)> _lines = [];
+    private readonly Dictionary<(ItemStackKind Kind, int Index), (FrameworkElement Element, double Height, (bool, bool) Says)> _lines = [];
 
     private void ClearLines()
     {
-        foreach (var (element, _) in _lines.Values)
+        foreach (var (element, _, _) in _lines.Values)
         {
             Children.Remove(element);
         }
@@ -29,12 +29,15 @@ public sealed partial class ItemList
     }
 
     /// <summary>The element of <paramref name="line"/>, made for its height, on the items' own insets.</summary>
-    private FrameworkElement Line(ItemLinePlace line)
+    private FrameworkElement Line(ItemLinePlace line, double width)
     {
         var key = (line.Kind, line.Index);
+        var item = _items[line.Index];
+        var heading = line.Kind == ItemStackKind.Heading ? item.Heading : null;
+        var says = heading?.Says(width - (2 * FamilySpace.Inset), ItemRuler.Measure) ?? default;
         if (_lines.TryGetValue(key, out var made))
         {
-            if (made.Height == line.Height)
+            if (made.Height == line.Height && made.Says == says)
             {
                 return made.Element;
             }
@@ -42,12 +45,11 @@ public sealed partial class ItemList
             Children.Remove(made.Element);
         }
 
-        var item = _items[line.Index];
-        FrameworkElement element = line.Kind == ItemStackKind.Heading && item.Heading is { } heading
-            ? SectionHeading.Make(heading.Text, line.Height, heading.Current, heading.Unit, heading.End)
+        FrameworkElement element = heading is not null
+            ? SectionHeading.Make(heading.Text, line.Height, heading.Current, says.Unit ? heading.Behind : string.Empty, says.End ? heading.End : string.Empty)
             : Quiet(item, line.Height);
         element.IsHitTestVisible = false;
-        _lines[key] = (element, line.Height);
+        _lines[key] = (element, line.Height, says);
         Children.Add(element);
         return element;
     }
@@ -72,14 +74,14 @@ public sealed partial class ItemList
     {
         foreach (var line in _lay.Between)
         {
-            var element = Line(line);
+            var element = Line(line, width);
             element.Visibility = Visibility.Visible;
             element.Measure(new Size(width, line.Height));
             element.Arrange(new Rect(0, line.Y, width, line.Height));
             element.Opacity = line.Y > _lay.Header + LayoutMath.Tolerance ? ListFade.Opacity(line.Y, line.Y + line.Height, foot, more) : 1;
         }
 
-        foreach (var (key, (element, _)) in _lines)
+        foreach (var (key, (element, _, _)) in _lines)
         {
             if (!_lay.Between.Any(l => (l.Kind, l.Index) == key))
             {
