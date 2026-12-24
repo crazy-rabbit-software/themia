@@ -174,6 +174,15 @@ public sealed class MeterLayoutTests
         Plot = Plot with { Ahead = new(0.5, 0.78, 0) },
     };
 
+    /// <summary>The same as the battery's card gives it: the time outlasts the name and the share's name.</summary>
+    private static readonly MeterFacts Lasting = Battery with
+    {
+        ShareName = "charge",
+        SmallContexts = [new("3h 41m left", "88h 88m left"), new("3h 41m", "88h 88m")],
+        SmallKeeps = true,
+        NameGives = true,
+    };
+
     /// <summary>A graphics card: its memory in two figures and, as the last resort, in one.</summary>
     private static readonly MeterFacts Adapter = Load with
     {
@@ -187,7 +196,7 @@ public sealed class MeterLayoutTests
     /// <summary>The same with the card named in its title: longer than a card of 100 has room for, as its last resort is at its widest.</summary>
     private static readonly MeterFacts Named = Adapter with { Title = "GPU (RTX 4070)", ShortTitles = ["GPU"] };
 
-    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share", "gone", "adapter", "named"];
+    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share", "gone", "adapter", "named", "lasting"];
 
     public static TheoryData<string> Kinds => [.. All];
 
@@ -206,6 +215,7 @@ public sealed class MeterLayoutTests
         "gone" => Gone,
         "adapter" => Adapter,
         "named" => Named,
+        "lasting" => Lasting,
         _ => None,
     };
 
@@ -300,7 +310,7 @@ public sealed class MeterLayoutTests
         "memory" => [("what is free", ["15 GB"]), ("the share", ["52"]), ("the whole", ["of 32 GB"]), ("the peak", ["Peak"])],
         "download" => [("the figure", ["286", "0.3"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
         "drive" or "share" => [("what is free", ["419 GB"]), ("the share", ["55"]), ("the whole", ["of 931 GB"]), ("what is used", ["512 GB used"])],
-        "battery" => [("the charge", ["78%"]), ("the time", ["3h 41m"]), ("until when", ["ntil 14:23"]), ("what went", ["22% used"])],
+        "battery" or "lasting" => [("the charge", ["78%"]), ("the time", ["3h 41m"]), ("until when", ["ntil 14:23"]), ("what went", ["22% used"])],
         "held" => [("the charge", ["78%"]), ("what it does", ["Plugged in"]), ("what went", ["22% used"])],
         "both" => [("down", ["3.4"]), ("up", ["286", "0.3"]), ("the peak", ["peak", "Peak"]), ("what was moved", ["4.1 GB"])],
         "read" => [("the figure", ["13"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
@@ -326,7 +336,7 @@ public sealed class MeterLayoutTests
             things.Add("when the peak was");
         }
 
-        if ((said.Contains("ast hour", StringComparison.Ordinal) || said.Contains(" in 1h", StringComparison.Ordinal)) && kind is not ("battery" or "held"))
+        if ((said.Contains("ast hour", StringComparison.Ordinal) || said.Contains(" in 1h", StringComparison.Ordinal)) && kind is not ("battery" or "lasting" or "held"))
         {
             things.Add("the span");
         }
@@ -445,6 +455,35 @@ public sealed class MeterLayoutTests
             {
                 Assert.All(MeterLayout.Fit(Of(kind), Room(50, h), Ruler).Parts, p => Assert.IsType<MeterText>(p));
             }
+        }
+    }
+
+    [Fact]
+    public void S20963_both_directions_say_their_names_or_neither()
+    {
+        foreach (var facts in new[] { Both, Disk })
+        {
+            for (var w = 60.0; w <= 800; w += 10)
+            {
+                for (var h = 50.0; h <= 300; h += 10)
+                {
+                    var said = MeterLayout.Fit(facts, Room(w, h), Ruler).Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text))).ToList();
+                    bool Names(MeterDirection d) => said.Any(t => t == d.Name || t.StartsWith(d.Name + ",", StringComparison.Ordinal) || t.StartsWith(d.Name + " ", StringComparison.Ordinal));
+                    Assert.True(Names(facts.Directions[0]) == Names(facts.Directions[1]), $"{w}x{h}: {string.Join(" | ", said)}");
+                }
+            }
+        }
+    }
+
+    /// <summary>The first column of a row takes what its longest words need, never more: the graph has the rest.</summary>
+    [Fact]
+    public void S20959_a_wide_rows_graph_begins_where_its_words_end()
+    {
+        foreach (var facts in new[] { Load, Download, DiskRead })
+        {
+            var from = new[] { 600.0, 700, 800 }.Select(w => Assert.Single(MeterLayout.Fit(facts, Room(w, 60), Ruler).Parts.OfType<MeterGraph>()).Box.X).Distinct().ToList();
+            var words = Math.Max(108, Math.Max(Ruler(facts.Title, MeterStep.BodyStrong), Ruler(facts.Contexts[0].Held, MeterStep.Caption)));
+            Assert.True(from is [var x] && x <= words + 24, $"{facts.Title}: {string.Join(" ", from)} after {words}");
         }
     }
 

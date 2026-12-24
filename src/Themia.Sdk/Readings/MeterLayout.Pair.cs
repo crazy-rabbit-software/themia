@@ -313,9 +313,13 @@ public static partial class MeterLayout
             if (_w < G(190) || (low && !OwnGraph(Math.Floor(_w / 2) - (2 * Side), MeterStep.Title)))
             {
                 var width = _w - (2 * _side);
+                var words = _w >= G(140);
                 if (low)
                 {
-                    var free = width - Side - (f.Directions.Max(d => Wide(d.Name, MeterStep.Caption)) + Side + f.Directions.Max(d => HeldRate(d, MeterStep.Title)));
+                    // The names give way to the graph, both or neither.
+                    double Left(bool named) => width - Side - (f.Directions.Max(d => Wide(named ? d.Name : d.Mark, MeterStep.Caption)) + Side + f.Directions.Max(d => HeldRate(d, MeterStep.Title)));
+                    words = Left(true) >= GraphLeast;
+                    var free = Left(words);
                     if (free >= GraphLeast)
                     {
                         Shared(_side, free);
@@ -328,7 +332,6 @@ public static partial class MeterLayout
                 var each = Math.Min(MeterSteps.Line(MeterStep.Title), Math.Floor(_h / 2));
                 var y = Math.Floor(Math.Min(Gap, (_h - (2 * each)) / 2));
                 var band = _h >= G(100) ? Math.Floor(_h / 2) : each;
-                var words = _w >= G(140);
                 var step = f.Directions.All(d => HeldRate(d, MeterStep.Title) + Side + Wide(words ? d.Name : d.Mark, MeterStep.Caption) <= width) ? MeterStep.Title
                     : f.Directions.All(d => HeldRate(d, MeterStep.BodyStrong) + FamilySpace.S1 + Wide(words ? d.Name : d.Mark, MeterStep.Caption) <= width) ? MeterStep.BodyStrong : MeterStep.CaptionStrong;
                 var dots = band > each && f.Directions.All(d => HeldRate(d, step) + FamilySpace.S1 + Wide(words ? d.Name : d.Mark, MeterStep.Caption) + DotRoom <= width);

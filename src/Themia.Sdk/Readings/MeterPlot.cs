@@ -135,9 +135,9 @@ public static class MeterPlots
         {
             if (run.Count == 1)
             {
-                // One part between two gaps is as wide as a part.
-                var x = Math.Max(0, run[0].X - each);
-                run = [new ChartPoint(x, run[0].Y), new ChartPoint(x + each, run[0].Y)];
+                // One part between two gaps is as wide as a point of the line, the wash under it no narrower: else the line is a cap on a thin column.
+                var x = Math.Max(0, run[0].X - LineStep);
+                run = [new ChartPoint(x, run[0].Y), new ChartPoint(Math.Min(width, x + LineStep), run[0].Y)];
             }
 
             if (run.Count > 1)

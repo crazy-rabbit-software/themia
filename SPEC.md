@@ -6749,7 +6749,8 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   its peak, by absolute position, a part without a reading a gap; with it the average, highest (and when), lowest, what was moved (a rate's
   sum over time), how long it has been at rest and how much of the span is filled. A reading is folded once, as it comes in.
 - **[S-20951]** **The graph** (`MeterPlot`, `MeterPlots`, `MeterPlotView`): a line of the means, its last point the live value, over a wash
-  up to the peaks, 2 of air at the top and foot; parts are joined until a line point is 4 wide and a wash point 2. A share stands against
+  up to the peaks, 2 of air at the top and foot; parts are joined until a line point is 4 wide and a wash point 2; a single reading
+  is 4 wide in both, so the first one is a column and no cap on a thin one. A share stands against
   100 %, a rate against its own peak. Always the accent, no axis; over it, where 72 are free, the span and the peak in words, and a dot on it (none
   where no peak is said). The wash is strong enough to stand on a frosted card, stronger without one (`MeterPlots.WashOf`).
 - **[S-20952]** **Facts, not layout** (`MeterFacts`): a kind maps what it read onto a figure, what it means, its peak, its rows, its programs.
@@ -6768,7 +6769,8 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20956]** **The words of the span** (`MeterWords`): said once in a card (`MeterWording.Span`): by the legend over the graph where one stands, else by the
   headline's line, "in the last hour", in less room "in 1h" (`MeterWords.In`), never by a row; another span or one still filling says its length
   ("Last 12m", "in 12m"). What is counted over the span never stands without it (`MeterWording.Timeless`): an amount only with those words or under the
-  legend, in the least room without its verb ("11.3 GB in 1h"); a peak also beside its graph (`MeterWording.OfGraph`); a peak says when it was, or "now". A length of time, a clock time, a percent and a size are the app's own formatter's
+  legend, in the least room without its verb ("11.3 GB in 1h"), and a larger card never says it in fewer words: beside a peak it is
+  said in short until both are whole with the long wording, and the peak waits until the verb is whole beside it; a peak also beside its graph (`MeterWording.OfGraph`); a peak says when it was, or "now". A length of time, a clock time, a percent and a size are the app's own formatter's
   (`Formatting`, `LocaleFormat`), never worded here.
 - **[S-20957]** **Numbers**: a rate has three digits at most (under 10 with one decimal, 1000 KB/s is "1.0 MB/s"); an amount moved keeps one
   decimal from a gigabyte on. Under half a kilobyte a second is nothing: written "0 MB/s" and at rest (`MeterWords.AtRest`).

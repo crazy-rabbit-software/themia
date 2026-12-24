@@ -614,8 +614,10 @@ public static partial class MeterLayout
                     return false;
                 }
 
-                var top = Math.Floor((_h - (2 * Small)) / 2);
-                var share = MeterLayout.Pen.Figure([f.Figure], MeterStep.CaptionStrong, f.Role);
+                // Where the lower card has the share at 14 in its one line, it keeps that here.
+                var strong = over is not null && whole.Any(t => t.Step == MeterStep.BodyStrong) ? MeterStep.BodyStrong : MeterStep.CaptionStrong;
+                var top = Math.Floor((_h - MeterSteps.Line(strong) - Small) / 2) + MeterSteps.Line(strong) - Small;
+                var share = MeterLayout.Pen.Figure([f.Figure], strong, f.Role);
                 if (over is null)
                 {
                     Text(share, side, top, Small);
@@ -623,7 +625,7 @@ public static partial class MeterLayout
                 else
                 {
                     Text(over, MeterStep.Caption, ColourRole.TextPrimary, side, top);
-                    TextAtEnd(share, _w - side, top, Small);
+                    TextAtEnd(share, _w - side, top + Small - MeterSteps.Line(strong), MeterSteps.Line(strong));
                 }
 
                 Text(Now(under), MeterStep.Caption, ColourRole.TextSecondary, side, top + Small);
@@ -856,8 +858,9 @@ public static partial class MeterLayout
                 room = Math.Floor(Math.Max(Math.Max(G(108), (_w * 0.4) - 24), contexts.Select((_, i) => Held(contexts, i)).FirstOrDefault(c => c <= most)));
             }
 
-            // The whole name has room in every row (RowHolds): the bar and the graph take what it leaves.
-            room = Math.Max(room, Wide(Longest, MeterStep.BodyStrong));
+            // The whole name has room in every row (RowHolds): the bar and the graph take what it leaves, and what the longest words do not need.
+            var words = Wide(Longest, MeterStep.BodyStrong);
+            room = Math.Max(middle ? Math.Min(room, Math.Max(G(108), contexts.Count > 0 ? Held(contexts, 0) : 0)) : room, words);
             var name = Longest;
             var context = First(contexts, Whose.Length > 0 && !Keeps ? Math.Min(room, width - Between - Wide(Whose, MeterStep.Caption)) : room);
             var whose = context.Length > 0 && (!Keeps || Held(contexts.First(c => c.Text == context)) + Between + Wide(Whose, MeterStep.Caption) <= width) ? Whose : string.Empty;
@@ -942,11 +945,28 @@ public static partial class MeterLayout
 
         /// <summary>
         /// The context and what stands at its end, each in the longest wording that is whole. A shorter context makes room for the end only
-        /// where the two together came before the longer one alone, so a wider card never gives either up.
+        /// where the two together came before the longer one alone, so a wider card never gives either up. An amount or a peak over the span
+        /// (<see cref="MeterWords.During"/>) keeps its words when the end comes: it says its span in short until both are whole with the long one,
+        /// and beside nothing shorter than that does the end stand.
         /// </summary>
         private (string Context, string Aside) Said(IReadOnlyList<MeterWording> contexts, IReadOnlyList<MeterWording> asides, double width)
         {
             var alone = contexts.TakeWhile((_, i) => Held(contexts, i) > width).Count();
+            if (asides.Count > 0 && contexts is [{ Span: true }, { Span: true }, ..])
+            {
+                var ends = Spanless(asides);
+                for (var i = alone; i < 2; i++)
+                {
+                    if (First(ends, width - Held(contexts, i) - Between) is { Length: > 0 } beside)
+                    {
+                        return (contexts[i].Text, beside);
+                    }
+                }
+
+                alone = Math.Max(alone, 1);
+                return (alone < contexts.Count ? contexts[alone].Text : string.Empty, string.Empty);
+            }
+
             for (var i = alone; i < contexts.Count && !contexts[i].LastResort; i++)
             {
                 var room = width - Held(contexts, i) - Between;
