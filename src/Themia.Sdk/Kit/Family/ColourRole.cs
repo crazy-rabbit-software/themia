@@ -27,6 +27,12 @@ public enum ColourRole
     /// </summary>
     Accent,
 
+    /// <summary>
+    /// [S-20954] The second of two series beside the accent's (upload, write): another step of the accent, opaque, so it is told from
+    /// the first on a card and over a picture alike. Only a graph's line, wash and the dot that names it.
+    /// </summary>
+    AccentSecond,
+
     /// <summary>Text and glyphs on the accent.</summary>
     TextOnAccent,
 
@@ -97,6 +103,7 @@ public static class ColourRoles
         [ColourRole.TextTertiary] = "TextFillColorTertiaryBrush",
         [ColourRole.TextDisabled] = "TextFillColorDisabledBrush",
         [ColourRole.Accent] = "AccentFillColorDefaultBrush",
+        [ColourRole.AccentSecond] = "ThemiaAccentSecondBrush",
         [ColourRole.TextOnAccent] = "TextOnAccentFillColorPrimaryBrush",
         [ColourRole.TextOnAccentSecondary] = "TextOnAccentFillColorSecondaryBrush",
         [ColourRole.Caution] = "SystemFillColorCautionBrush",
@@ -141,7 +148,7 @@ public static class ColourRoles
 
     /// <summary>[S-2134] The roles whose widget brushes the look tokens recolour (<see cref="FamilyPrefix"/>).</summary>
     public static bool IsTokened(ColourRole role) => role is ColourRole.TextPrimary or ColourRole.TextSecondary or ColourRole.TextTertiary
-        or ColourRole.TextDisabled or ColourRole.Track or ColourRole.Accent or ColourRole.TextOnAccent or ColourRole.TextOnAccentSecondary;
+        or ColourRole.TextDisabled or ColourRole.Track or ColourRole.Accent or ColourRole.AccentSecond or ColourRole.TextOnAccent or ColourRole.TextOnAccentSecondary;
 
     /// <summary>[S-2134] The key a widget's brush of <paramref name="role"/> is asked by: <see cref="FamilyPrefix"/> and the role's resource for a tokened role, the resource alone for the rest.</summary>
     public static string WidgetKey(ColourRole role) => IsTokened(role) ? FamilyPrefix + Key(role) : Key(role);

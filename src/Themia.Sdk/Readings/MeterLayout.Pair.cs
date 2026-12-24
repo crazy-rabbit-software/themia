@@ -6,7 +6,7 @@ namespace Themia.Sdk.Readings;
 /// <summary>
 /// [S-20963] The same ladder for a kind of two directions: never their sum, each direction a headline with a graph of its own scale, both
 /// always on the same step, in the same wording and with the same rows. Where one alone has room it is the busier, with its mark. The second's
-/// graph and dot are the accent's second shade ([S-20103]), whichever kind it is.
+/// graph and dot are the accent's other step ([S-20954]), whichever kind it is.
 /// </summary>
 public static partial class MeterLayout
 {
