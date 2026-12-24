@@ -82,6 +82,13 @@ public static class NoteForms
     /// <summary>The narrowest the title bar keeps its picker and "…" in however long the name is; in a narrower one they go before the name is cut.</summary>
     public const double ButtonsLeast = 200;
 
+    /// <summary>
+    /// Whether the name is cut before the buttons go in a title bar <paramref name="width"/> wide: from <see cref="ButtonsLeast"/> on, for a name
+    /// that does not stand whole there beside the picker and the search. A shorter one is whole in every bar, and what stands beside it only grows.
+    /// </summary>
+    public static bool NameCut(double width, bool bare, double name)
+        => width >= ButtonsLeast && name + FamilySpace.S2 + (2 * FamilyShape.LineButton) + (2 * HeadLayout.SideInset(bare)) + (bare ? 2 * HeadLayout.ButtonOverhang : 0) > ButtonsLeast;
+
     private const double Gap = FamilySpace.S3;
 
     /// <summary>The form of a card <paramref name="width"/> by <paramref name="height"/>; rolled up it is its title bar.</summary>
@@ -156,8 +163,10 @@ public static class NoteForms
 
         public GraphBox Warning { get; private set; }
 
-        /// <summary>What is left as a number, or the first letter of the name.</summary>
-        private string Mark => said.Left > 0 ? Figure(said.Left) : StringInfo.GetNextTextElement(said.Name.Trim() is { Length: > 0 } name ? name : "·");
+        /// <summary>What is left as a number, or the name where it stands whole, else its first letter.</summary>
+        private string Mark => said.Left > 0 ? Figure(said.Left)
+            : said.Name.Trim() is { Length: > 0 } whole && wide(whole, SmallStrong) + (2 * FamilySpace.LeastInset) <= width ? whole
+            : StringInfo.GetNextTextElement(said.Name.Trim() is { Length: > 0 } name ? name : "·");
 
         public void Count()
         {
@@ -195,10 +204,10 @@ public static class NoteForms
                 return;
             }
 
-            // The name takes its larger step where it stands whole on it and the open tasks still begin beside it: both are worth more than its size.
+            // The name takes its larger step where it stands whole on it and the first open task still does beside it: both are worth more than its size.
             var strong = SmallStrong;
             var large = Room(CardForms.Side(bare)) - Math.Ceiling(wide(said.Name, FamilyType.BodyStrong));
-            if (full && height >= CardForms.Row && large >= (said.Words.Count > 0 ? Gap + CardForms.Of(LineLeast) : 0))
+            if (full && height >= CardForms.Row && large >= (said.Words.Count > 0 ? Gap + Math.Max(CardForms.Of(LineLeast), wide(said.Words[0], Small)) : 0))
             {
                 (strong, side) = (FamilyType.BodyStrong, CardForms.Side(bare));
             }
@@ -207,9 +216,9 @@ public static class NoteForms
             var name = Math.Ceiling(wide(said.Name, strong));
             var rest = room - name - Gap;
             Put(said.Name, new GraphBox(side, 0, Math.Min(name, room), height), strong, ColourRole.TextPrimary);
-            if (full && rest >= CardForms.Of(LineLeast) && said.Words.Count > 0)
+            if (full && rest >= CardForms.Of(LineLeast) && (said.Quiet is null || wide(said.Quiet, Small) <= rest) && Begun(rest) is { Length: > 0 } words)
             {
-                Put(string.Join(Comma, said.Words), new GraphBox(side + name + Gap, 0, rest, height), Small, said.Quiet is null ? _quiet : Ink);
+                Put(words, new GraphBox(side + name + Gap, 0, rest, height), Small, said.Quiet is null ? _quiet : Ink);
             }
 
             End(left, new GraphBox(width - side - end, 0, end, height), Small, full ? ColourRole.TextPrimary : _quiet);
@@ -222,11 +231,15 @@ public static class NoteForms
             var body = FamilyType.Body;
             var left = said.Unsaved || said.Left == 0 ? string.Empty : said.LeftWords;
             var end = said.Unsaved ? FamilyShape.Icon : left.Length > 0 ? wide(left, body) : 0;
-            var beside = end > 0 && (said.Unsaved || wide(said.Name, FamilyType.BodyStrong) + Gap + end <= room);
-            var under = string.Join(Comma, said.Words);
-            if (!beside && left.Length > 0)
+            var name = Math.Ceiling(wide(said.Name, FamilyType.BodyStrong));
+            var beside = end > 0 && (said.Unsaved ? width >= CardForms.Of(BarWide)
+                : Math.Max(name, said.Words.Count > 0 ? wide(said.Words[0], Small) : 0) + Gap + end <= room);
+
+            // Too narrow for "3 left" beside the name and the whole first task: the number alone there, as in a narrower card, so the tasks keep the line under it.
+            var number = beside || end <= 0 ? 0 : said.Unsaved ? FamilyShape.Icon : Math.Ceiling(wide(Figure(said.Left), Small));
+            if (number > 0)
             {
-                under = under.Length > 0 ? left + NotePhrase.Between + under : left;
+                name = Math.Min(name, room - FamilySpace.S1 - number);
             }
 
             if (beside)
@@ -235,10 +248,38 @@ public static class NoteForms
                 room -= end + Gap;
             }
 
-            var (strong, small) = (FamilyType.BodyStrong.LineHeight, under.Length > 0 ? Small.LineHeight : 0);
+            var under = Begun(room);
+
+            // A hint is whole on as many lines as the card has, or not there.
+            var strong = FamilyType.BodyStrong.LineHeight;
+            var rows = said.Quiet is null ? 1 : HintLines(room);
+            if (strong + (rows * Small.LineHeight) > height)
+            {
+                under = string.Empty;
+            }
+
+            var small = under.Length > 0 ? rows * Small.LineHeight : 0;
             var top = CardForms.Middle(height, strong + small);
-            Put(said.Name, new GraphBox(side, top, room, strong), FamilyType.BodyStrong, ColourRole.TextPrimary);
-            Put(under, new GraphBox(side, top + strong, room, small), Small, said.Quiet is null ? _quiet : Ink);
+            Put(said.Name, new GraphBox(side, top, number > 0 ? name : room, strong), FamilyType.BodyStrong, ColourRole.TextPrimary);
+            if (number > 0)
+            {
+                End(Figure(said.Left), new GraphBox(width - side - number, top, number, strong), Small, _quiet);
+            }
+
+            Put(under, new GraphBox(side, top + strong, room, small), Small, said.Quiet is null ? _quiet : Ink, rows);
+        }
+
+        /// <summary>The words on one line of <paramref name="room"/>, cut where it ends; the first alone where it stands whole and the next would only cut it.</summary>
+        private string Begun(double room)
+        {
+            if (said.Words.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            var all = string.Join(Comma, said.Words);
+            var first = said.Words[0];
+            return wide(all, Small) > room && wide(first, Small) <= room && wide(first + Comma + "…", Small) > room ? first : all;
         }
 
         public void Pile()
@@ -285,10 +326,12 @@ public static class NoteForms
             var before = 0;
             foreach (var words in said.Words)
             {
-                var needs = Lines(words, room);
+                var needs = said.Quiet is null ? Lines(words, room) : HintLines(room);
                 top += before == 0 ? 0 : before > 1 || needs > 1 ? FamilySpace.S1 : gap;
                 var rows = Math.Min(needs, (int)Math.Floor((height - FamilySpace.S1 - top + LayoutMath.Tolerance) / Small.LineHeight));
-                if (rows < 1)
+
+                // The hint is a fixed sentence: whole, or the name says enough.
+                if (rows < (said.Quiet is null ? 1 : needs))
                 {
                     return;
                 }
@@ -298,6 +341,12 @@ public static class NoteForms
                 before = needs;
             }
         }
+
+        /// <summary>How many lines the hint takes in <paramref name="room"/>; more than any card has where one of its words does not stand whole.</summary>
+        private int HintLines(double room) => said.Quiet!.Split(' ').Any(word => wide(word, Small) > room && !word.Any(BreaksInside)) ? short.MaxValue : Lines(said.Quiet, room);
+
+        /// <summary>A letter of a script written without spaces, which breaks between any two.</summary>
+        private static bool BreaksInside(char letter) => letter is >= '\u2E80' or (>= '\u0E00' and <= '\u0EFF');
 
         /// <summary>How many lines <paramref name="words"/> wrap to in <paramref name="room"/>.</summary>
         private int Lines(string words, double room)

@@ -70,7 +70,7 @@ internal sealed partial class NotesView
         if (_area is { } area)
         {
             var form = NoteForms.Fit(_config.Head, area.Width, area.Height);
-            _tools.NameGivesWayFirst = area.Width >= NoteForms.ButtonsLeast;
+            _tools.NameGivesWayFirst = NoteForms.NameCut(area.Width, _bare, _ruler.Wide(Head.Title, FamilyType.BodyStrong));
             _form = _hold.Holds(_config.Head, room: form == NoteForm.Page) ? NoteForm.Page : form != NoteForm.Page && _writing ? NoteForm.Writing : form;
         }
 
@@ -126,7 +126,7 @@ internal sealed partial class NotesView
         var open = low ? NoteReading.Open(lines) : [];
 
         // A low card has room for what is still to do; a note with nothing to do shows its lines there too.
-        _reader.Show(open.Count > 0 ? open : lines, _editor.Text.Length, open.Count > 0, hint, TextInset);
+        _reader.Show(open.Count > 0 ? open : lines, _editor.Text.Length, open.Count > 0, hint, TextInset, (_area?.Width ?? 0, _area?.Height ?? 0));
     }
 
     /// <summary>[S-21723] What the bar says beside the name; the head shows it where the name, it and the buttons all stand whole.</summary>

@@ -34,11 +34,15 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   Tests `NoteReadingTests`.
 - **[S-21721]** **A small note** (`NoteForms`, `NoteSmallView`): under 60 wide "3 left" or its number alone; under 30 high, and under 60 high, one line: the name, the
   open tasks after it, "3 left" at its end (under 160 wide the name and the number); 60 to 89 high from 100 wide two lines, "3 left" beside
-  them, or first on the second where the name needs the room; 60 to 99 wide "3 left", or the name and the number where both stand, over the open tasks; from 90 high
-  under 160 wide the name, "3 left" and the open tasks. The lines stand 8 from the edge, 4 under 70 wide. A task there stands whole on as many lines as it needs, the last on those left; a
+  them where the first task still stands whole, else the number at the name's end, a long name cut before it; 60 to 99 wide "3 left", or the name and the number where both stand, over the open tasks; from 90 high
+  under 160 wide the name, "3 left" and the open tasks. The lines stand 8 from the edge, 4 under 70 wide. A task there stands whole on as many lines as it needs, the last on those left; on
+  one line a first task that stands whole is not cut for the start of a second, nor for the name's larger step. A
   name of which not five letters stand gives its place to what is left. From 160 × 90 the title bar stands: with less than 100 under it
-  only the open tasks, 20 each, still ticked by their rings; else the whole note, scrolled. A note with no open task shows its first lines
-  there (a done task never, it would read as one to do) and no count; without a name's room its first letter. A click opens the text
+  only the open tasks, 20 each, still ticked by their rings; else the whole note, scrolled. Where one of its first four open tasks would stand past
+  the room, those stand first and the rest of the note under them, so a larger card never says less of what is left
+  (`NoteReading.Ahead`); a tick moves no line until the card's size or the text changes. A note with no open task shows its first lines
+  there (a done task never, it would read as one to do) and no count; without room for the name its first letter. The hint of an empty note is whole or not
+  there: the name says enough. A click opens the text
   to write in where the card holds a line of it (96 × 52). Tests `NoteFormsTests`.
 - **[S-21722]** **Read and written in one place.** The text to write in is the editor of [S-1366], its marks shown, in the reading view's inset,
   on its type (Body, a heading BodyStrong: no larger title) and its pitch (20 a line, 2 over and under a paragraph). It opens with the caret at the
