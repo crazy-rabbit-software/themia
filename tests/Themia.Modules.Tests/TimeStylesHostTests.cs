@@ -12,7 +12,7 @@ namespace Themia.Modules.Tests;
 public sealed class TimeStylesHostTests
 {
     [Theory]
-    [InlineData("countdown", "row,thin,tile,gauge")]
+    [InlineData("countdown", "")]
     [InlineData("pomodoro", "row,thin,tile,gauge")]
     [InlineData("stopwatch", "row,thin,tile,gauge")]
     [InlineData("focusSession", "row,thin,tile,gauge")]

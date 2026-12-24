@@ -18144,14 +18144,14 @@ item base's machinery above draws them; what each base is stands in one place, t
   chord at that depth, else 4 under the ring; the face then as tall as they reach (`GaugeLayout.ControlsTop`, `GaugeSpec.Controls`,
   the sizing follows). In a wide, tall or flat card they stand with its form and leave where their glyph would be under 12
   ([S-20720]). Tests `ItemControlsTests.S18694_`.
-- **[S-18700]** **The timers on the bases** (WR-59, WR-63: the owner let the lead design them): stopwatch, countdown,
-  pomodoro, alarm and focus session are each one item on the bases, their Style picking it: Row (the default), Thin row,
-  Tile, and Gauge where an arc means something (not the alarm). The four style options are one set (`BaseStyles.Row`,
+- **[S-18700]** **The timers on the bases** (WR-59, WR-63: the owner let the lead design them; the alarm and the countdown left them for
+  the timers' frame 2026-12-23, [S-21510]): stopwatch, pomodoro and focus session are each one item on the bases, their Style picking it: Row (the default), Thin row,
+  Tile, and Gauge. The four style options are one set (`BaseStyles.Row`,
   `Thin`, `Tile`, `Gauge`: one label and glyph each), the card is the base's (`BaseStyles.Sizing`: the item's widest line,
   its value width and the room its controls take beside it on the Row's slot and the thin row; the gauge's own sizing),
   and the view is one `ItemFace` that shows the item or the gauge (`ItemFace.In`, `InGauge`, `ShowGauge`). Their old faces
   and styles are gone without a migration: an unknown stored style is repaired at load ([S-6004]). The kinds:
-  stopwatch [S-18701], [S-18702]; countdown [S-18703]; pomodoro [S-18704]; alarm [S-18705]; focus session [S-18706].
+  stopwatch [S-18701], [S-18702]; pomodoro [S-18704]; focus session [S-18706].
   Tests `BaseStylesTests.S18700_`.
 - **[S-19740]** **The slider part** (the session lead's design, told the owner 2026-12-09: "Volume and Brightness are the item
   with a slider where the item's second line is; the Mixer is a list of those items"): an item may carry a track the user drags

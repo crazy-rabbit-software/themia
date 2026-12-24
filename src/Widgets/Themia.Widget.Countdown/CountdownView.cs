@@ -1,31 +1,37 @@
-using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
-using Themia.Sdk.Items;
+using Themia.Sdk.Timers;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Timers;
 using Themia.Sdk;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
 /// Time left until one date the user cares about ([S-6036]): one widget, one target. [C-01]
-/// [S-18703] Its one item on the base its Style picks (<see cref="CountdownLayout.Item"/>), or the gauge; no controls.
+/// [S-21530] On the timers' frame (<see cref="TimeFrameView"/>, <see cref="CountdownShown"/>), its name in the title bar; no controls.
 /// Without a target the card asks to be set up ([S-1862]) and the face is not drawn.
 /// </summary>
-internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
+internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IWidgetInset, IWidgetGroundAware
 {
-    /// <summary>[S-20055] The item keeps its base's inset; [S-20720] the gauge its form's, in the card's whole box.</summary>
-    public ContentInset Inset => _config.OnBase is null ? ContentInset.None : ContentInset.Of(_config);
+    /// <summary>[S-20056] The frame keeps the card's box and stands its words in from it itself.</summary>
+    public ContentInset Inset => ContentInset.None;
 
     /// <summary>[S-20056] On its card, or transparent without padding.</summary>
-    public void ApplyGround(WidgetGround ground) => _face.ApplyGround(ground);
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
-    private readonly ItemFace _face;
+    /// <summary>[S-20164] The title bar's own commands.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => _frame.Head.Actions;
+
+    public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    private readonly TimeFrameView _frame;
+    private IWidgetSurface? _surface;
 
     private Ticker? _ticker;
     private CountdownConfig _config = new();
@@ -40,19 +46,28 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAwar
 
     public CountdownView(IWidgetHost host)
     {
-        _face = new ItemFace(host);
-        Children.Add(_face);
+        _frame = new TimeFrameView(host);
+        _frame.Head.Titled(static () => CountdownFormatter.Untitled(Strings.Current), () => _config.Label, Rename);
+        Children.Add(_frame);
     }
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _ticker = ticker;
         Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
         ApplyConfig(config);
     }
 
     /// <summary>[S-1109] The reading and the date are worded again in the new language.</summary>
-    private void OnLanguage(Locale locale) => Rebuild();
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Head.Relabel();
+        Rebuild();
+    }
+
+    /// <summary>[S-6037] A title typed in the bar is the countdown's name, as long as one may be.</summary>
+    private void Rename(string title) => _config.Label = title.Length <= CountdownConfig.MostLabel ? title : title[..CountdownConfig.MostLabel].TrimEnd();
 
     public void ApplyConfig(WidgetConfig config)
     {
@@ -60,9 +75,9 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAwar
         Rebuild();
     }
 
-    public void ApplySize(WidgetArea area) => _face.Size(area);
+    public void ApplySize(WidgetArea area) => _frame.Size(area);
 
-    /// <summary>The target, its format or the style changed: cadence, base and letters.</summary>
+    /// <summary>The target, its format or the title bar changed.</summary>
     private void Rebuild()
     {
         if (_detached)
@@ -70,17 +85,7 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAwar
             return;
         }
 
-        // [S-142] Nothing to re-letter means nothing to wake for.
-        _ = _tick.Set(_ticker, _config.Target is null ? TimeSpan.Zero : _config.TickInterval, OnTick);
-        if (_config.OnBase is null)
-        {
-            _face.InGauge(CountdownLayout.Gauge(_config, Strings.Current));
-        }
-        else
-        {
-            _face.In(_config);
-        }
-
+        _frame.Use(_config.Head);
         Refresh();
     }
 
@@ -92,23 +97,19 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAwar
         }
     }
 
-    /// <summary>[S-6330] Re-letter the item on every tick.</summary>
+    /// <summary>[S-6330] Word it again on every tick, and tick as often as what it says then changes.</summary>
     private void Refresh()
     {
-        // [S-1862] No target: the card shows its Set up row over this, so draw nothing.
-        _face.Visibility = _config.Target is null ? Visibility.Collapsed : Visibility.Visible;
         var now = _clock();
-        var locale = Strings.Current;
-        if (_config.OnBase is null)
+
+        // [S-142] Nothing to re-letter means nothing to wake for.
+        _ = _tick.Set(_ticker, CountdownShown.Tick(_config, now), OnTick);
+
+        // [S-1862] No target: the card shows its Set up message in this view's place.
+        if (CountdownShown.Of(_config, now, TimeZoneInfo.Local, Strings.Current) is { } shown)
         {
-            if (CountdownLayout.Fill(_config, now, locale) is { } fill)
-            {
-                _face.ShowGauge(fill, []);
-            }
-        }
-        else if (CountdownLayout.Item(_config, now, TimeZoneInfo.Local, locale) is { } item)
-        {
-            _face.Show(item, new ItemDraw([], CountdownLayout.ItemShape) { Held = CountdownLayout.Held(item) });
+            _frame.Show(shown);
+            AutomationProperties.SetName(this, shown.Tooltip);
         }
     }
 
@@ -120,6 +121,7 @@ internal sealed partial class CountdownView : Grid, IWidgetView, IWidgetSizeAwar
         }
 
         _detached = true;
+        _frame.Detach();
         Strings.Changed -= OnLanguage;
         _tick.Dispose();
     }

@@ -186,6 +186,7 @@ public sealed class SizeFollowsCardTests
 
     [Theory]
     [InlineData("alarm", "tile")]
+    [InlineData("countdown", "gauge")]
     public void S21510_a_stored_style_of_a_kind_with_one_design_is_dropped_loudly_and_the_widget_loads(string kind, string style)
     {
         var widget = WidgetInstance.Create(new WidgetId(kind), new FracRect(0.1, 0.1, 0.2, 0.2));

@@ -3,34 +3,13 @@
   "widget.countdown.label": "倒计时",
   "widgetsA.catalog.countdown.description": "距离重要日期的剩余时间",
   "widgetsA.countdown.ago": "{duration}前",
-  "widgetsA.countdown.compact.dh": "{days}天 {hours}小时",
-  "widgetsA.countdown.compact.dhm": "{days}天 {hours}小时 {minutes}分",
-  "widgetsA.countdown.compact.dhms": "{days}天 {hours}小时 {minutes}分 {seconds}秒",
-  "widgetsA.countdown.compact.hm": "{hours}小时 {minutes}分",
   "widgetsA.countdown.dateTime": "{date} {time}",
-  "widgetsA.countdown.days": {
-    "other": "{count}天"
-  },
-  "widgetsA.countdown.daysAgo": {
-    "other": "{count}天前"
-  },
-  "widgetsA.countdown.daysIn": {
-    "other": "{count}天后"
-  },
   "widgetsA.countdown.format.auto": "自动",
   "widgetsA.countdown.format.days": "仅天数",
   "widgetsA.countdown.format.dhm": "天 · 小时 · 分",
   "widgetsA.countdown.format.dhms": "天 · 小时 · 分 · 秒",
   "widgetsA.countdown.fullDateTime": "{date} {time}",
-  "widgetsA.countdown.hours": {
-    "other": "{count}小时"
-  },
-  "widgetsA.countdown.in": "{duration}后",
-  "widgetsA.countdown.inAMoment": "马上",
   "widgetsA.countdown.justNow": "刚刚",
-  "widgetsA.countdown.minutes": {
-    "other": "{count}分钟"
-  },
   "widgetsA.countdown.settings.format.label": "格式",
   "widgetsA.countdown.settings.name.label": "名称",
   "widgetsA.countdown.untitled": "未命名"

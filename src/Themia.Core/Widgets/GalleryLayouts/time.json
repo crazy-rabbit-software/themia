@@ -52,7 +52,6 @@
           "widgets": [
             {
               "pick": "countdown",
-              "style": "thin",
               "x": 0,
               "y": 0,
               "w": 37,
@@ -91,7 +90,6 @@
             },
             {
               "pick": "countdown",
-              "style": "tile",
               "x": 0,
               "y": 35,
               "w": 11,
@@ -171,7 +169,6 @@
             },
             {
               "pick": "countdown",
-              "style": "gauge",
               "x": 0,
               "y": 39,
               "w": 18,

@@ -3,6 +3,7 @@ using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Widget.Countdown;
 
 namespace Themia.Core.Model;
@@ -24,28 +25,11 @@ public enum CountdownFormat
     DaysHoursMinutesSeconds = 3,
 }
 
-/// <summary>[S-18703] The countdown's look: its one item on a base (WR-59, WR-63).</summary>
-[JsonConverter(typeof(StyleJsonConverter<CountdownStyle>))]
-public enum CountdownStyle
-{
-    /// <summary>The row item.</summary>
-    Row = 0,
-
-    /// <summary>The thin row item.</summary>
-    Thin = 1,
-
-    /// <summary>The tile.</summary>
-    Tile = 2,
-
-    /// <summary>The gauge: the share of the span gone.</summary>
-    Gauge = 3,
-}
-
 /// <summary>
 /// [S-6036] One countdown: a target, its name and how it reads. A widget counts to one target;
 /// several countdowns are several widgets. A new widget has no target and asks to be set up.
 /// </summary>
-public sealed class CountdownConfig : WidgetConfig, IStyled, ISetupRule, Themia.Sdk.Bases.IItemBase
+public sealed class CountdownConfig : WidgetConfig, IHeaded, ISetupRule
 {
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
     public bool NeedsSetup(FeatureSet signedIn) => Target is null;
@@ -56,50 +40,8 @@ public sealed class CountdownConfig : WidgetConfig, IStyled, ISetupRule, Themia.
     /// <summary>The most a name says, in characters.</summary>
     public const int MostLabel = 60;
 
-    private static readonly StyleOption[] CountdownStyles =
-    [
-        Themia.Sdk.Bases.BaseStyles.Row(CountdownStyle.Row),
-        Themia.Sdk.Bases.BaseStyles.Thin(CountdownStyle.Thin),
-        Themia.Sdk.Bases.BaseStyles.Tile(CountdownStyle.Tile),
-        Themia.Sdk.Bases.BaseStyles.Gauge(CountdownStyle.Gauge),
-    ];
-
-    /// <summary>[S-18703] Its look: Row (the default), Thin row, Tile, Gauge.</summary>
-    public CountdownStyle Style { get; set; } = CountdownStyle.Row;
-
-    /// <summary>[S-18700] The base its item stands on; null on the gauge.</summary>
-    [JsonIgnore]
-    public Themia.Sdk.Bases.ItemBase? OnBase => Style switch
-    {
-        CountdownStyle.Thin => Themia.Sdk.Bases.ItemBase.Thin,
-        CountdownStyle.Tile => Themia.Sdk.Bases.ItemBase.Tile,
-        CountdownStyle.Gauge => null,
-        _ => Themia.Sdk.Bases.ItemBase.Row,
-    };
-
-    Themia.Sdk.Bases.ItemBase Themia.Sdk.Bases.IItemBase.Base
-    {
-        get => OnBase ?? Themia.Sdk.Bases.ItemBase.Row;
-        set => Style = value switch
-        {
-            Themia.Sdk.Bases.ItemBase.Thin => CountdownStyle.Thin,
-            Themia.Sdk.Bases.ItemBase.Tile => CountdownStyle.Tile,
-            _ => CountdownStyle.Row,
-        };
-    }
-
-    // [S-18686] Its base is its Style picker: no base line beside it.
-    bool Themia.Sdk.Bases.IItemBase.OffersBase => false;
-
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Locale locale) => CountdownLayout.Worst(this, locale);
-
-    IReadOnlyList<StyleOption> IStyled.Styles => CountdownStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (CountdownStyle)value;
-    }
+    /// <summary>[S-21530] What its title bar remembers (WR-172). Its title is the countdown's own name.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>Its name ("Holiday"); empty reads "Untitled".</summary>
     public string Label { get; set; } = string.Empty;
@@ -116,15 +58,6 @@ public sealed class CountdownConfig : WidgetConfig, IStyled, ISetupRule, Themia.
     /// </summary>
     public DateTimeOffset Created { get; set; }
 
-    /// <summary>
-    /// [S-142] [C-20] One second only when the format shows seconds; otherwise half a minute, which is
-    /// enough for minute granularity and costs the process 120 fewer wakes a minute.
-    /// </summary>
-    [JsonIgnore]
-    public TimeSpan TickInterval => Format == CountdownFormat.DaysHoursMinutesSeconds
-        ? TimeSpan.FromSeconds(1)
-        : TimeSpan.FromSeconds(30);
-
     /// <summary>[S-6036] Point the countdown at <paramref name="target"/>, set <paramref name="now"/>: its progress starts again.</summary>
     public void Retarget(DateTimeOffset target, DateTimeOffset now)
     {
@@ -134,7 +67,7 @@ public sealed class CountdownConfig : WidgetConfig, IStyled, ISetupRule, Themia.
 
     public override WidgetConfig Clone() => new CountdownConfig
     {
-        Style = Style,
+        Head = Head.Clone(),
         Label = Label,
         Target = Target,
         Format = Format,
@@ -160,6 +93,7 @@ public sealed class CountdownConfig : WidgetConfig, IStyled, ISetupRule, Themia.
             Label = name;
         }
 
+        repairs.AddRange(RollUps.Repair(this, "countdown"));
         return repairs;
     }
 }
