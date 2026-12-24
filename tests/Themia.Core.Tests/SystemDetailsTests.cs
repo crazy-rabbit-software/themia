@@ -340,21 +340,6 @@ public sealed class SystemDetailsTests
         Assert.Null(BatteryDetailRules.TimeToEmpty(pack with { Relative = true }));
     }
 
-    [Fact]
-    public void S2425_a_desktop_draws_the_sheet_absent_and_a_laptop_leads_with_its_charge()
-    {
-        Assert.True(BatteryDetailRules.Sheet(Locale.En, new BatteryPower(false, null, true, false, null), null).Absent);
-
-        var sheet = BatteryDetailRules.Sheet(Locale.En, new BatteryPower(true, 64, false, false, TimeSpan.FromMinutes(90)),
-            new BatteryPack(false, 50_000, 40_000, 20_000, -10_000, 12_000, 300, null, null, null, 1));
-
-        Assert.Equal("64%", sheet.Hero);
-        Assert.Equal("On battery", sheet.Caption);
-        // [S-11025] The status leads the facts.
-        Assert.Equal(("Time left", "1h 30m"), (sheet.Facts[1].Label, sheet.Facts[1].Value));
-        Assert.Contains(sheet.Facts, f => f.Label == "Discharge rate" && f.Value == "10.0 W");
-    }
-
     // ---- [S-2426]..[S-2429] ping ---------------------------------------------------------------
 
     // ---- [S-2430]..[S-2432] GPU ----------------------------------------------------------------

@@ -52,7 +52,7 @@ public static class AppearanceBento
     /// <summary>
     /// [S-2311] The tiles, in reading order: the clock and the month on top, a power button and a toggle under the clock, the
     /// tasks and a network graph and the music under them; down the right the weather station joined (the reading, a
-    /// fact, the days ahead), and under it the battery across both its columns (a device item, wider than a cell, [S-17182]).
+    /// fact, the days ahead), and under it the battery across both its columns ([S-21446]).
     /// </summary>
     public static IReadOnlyList<BentoTile> Tiles { get; } =
     [

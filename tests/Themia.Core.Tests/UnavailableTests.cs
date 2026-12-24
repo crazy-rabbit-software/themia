@@ -54,20 +54,6 @@ public sealed class UnavailableTests
     }
 
     [Fact]
-    public void S1942_a_desktop_draws_a_batterys_facts_each_dimmed()
-    {
-        var sheet = BatteryDetailRules.Sheet(Locale.En, new BatteryPower(false, null, true, false, null), null);
-
-        Assert.True(sheet.Absent);
-        Assert.Equal("--", sheet.Hero);
-        Assert.False(sheet.HeroAvailable);
-        Assert.Equal("No battery", sheet.Note);
-        Assert.Equal(["Time left", "Health", "Full charge capacity", "Design capacity", "Cycle count", "Voltage"], sheet.Facts.Select(f => f.Label));
-        Assert.All(sheet.Facts, f => Assert.Equal(("--", false), (f.Value, f.Available)));
-        Assert.Empty(sheet.Rows);
-    }
-
-    [Fact]
     public void S1942_no_adapter_draws_the_gpu_facts_each_dimmed()
     {
         var sheet = GpuDetailRules.Absent(Locale.En, "No graphics adapter");

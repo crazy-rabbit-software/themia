@@ -71,9 +71,6 @@ public static class BatteryDetailRules
     /// <summary>Bytes of <c>BATTERY_STATUS</c>.</summary>
     public const int StatusSize = 16;
 
-    /// <summary>"100%".</summary>
-    public const string HeroWorst = "100%";
-
     private const uint CapacityRelative = 0x40000000;
     private const uint UnknownValue = 0xFFFFFFFF;
     private const int UnknownRate = int.MinValue;
@@ -255,106 +252,6 @@ public static class BatteryDetailRules
     /// <summary>"12.38 V".</summary>
     public static string Volts(Locale locale, uint millivolts)
         => Strings.Format(locale, Str.Details_Units_Volts, ("value", LocaleFormat.Number(locale, millivolts / 1000.0, 2)));
-
-    /// <summary>[S-2425] The state in words: charging, fully charged, on battery, or plugged in and holding.</summary>
-    public static string Status(Locale locale, BatteryPower power)
-    {
-        if (power.Charging)
-        {
-            return Strings.Get(locale, Str.Details_Battery_Charging);
-        }
-
-        if (power.OnMains)
-        {
-            return Strings.Get(locale, power.Percent >= 99 ? Str.Details_Battery_Full : Str.Details_Battery_PluggedIn);
-        }
-
-        return Strings.Get(locale, Str.Details_Battery_OnBattery);
-    }
-
-    /// <summary>
-    /// [S-2425] The sheet: the charge as the hero and the status under it; then the time left (or to
-    /// full), health, full-charge and design capacity, cycles, the charge or discharge rate, voltage,
-    /// temperature, chemistry and maker — each only when the battery reports it. A machine without a
-    /// battery draws the facts a battery has, each "--", dimmed ([S-1942]); one whose details the firmware hides still shows the
-    /// charge, the status and Windows' own time estimate.
-    /// </summary>
-    public static DetailSheet Sheet(Locale locale, BatteryPower power, BatteryPack? pack)
-    {
-        if (!power.HasBattery)
-        {
-            return Unavailable.Sheet(Strings.Get(locale, Str.WidgetsB_Battery_None), AbsentFacts.Select(label => Strings.Get(locale, label)));
-        }
-
-        var facts = new List<DetailFact>(11);
-
-        void Add(string key, Str label, string? value, double? number = null)
-        {
-            if (value is not null)
-            {
-                facts.Add(new DetailFact(Strings.Get(locale, label), value, Key: key, Number: number));
-            }
-        }
-
-        // [S-11025] The status is a fact too: the facts atom has no hero (the charge is the Battery reading's).
-        Add("status", Str.Details_Battery_Status, Status(locale, power));
-
-        if (power.Charging && pack is { } charging && TimeToFull(charging) is { } toFull)
-        {
-            Add("time", Str.Details_Battery_FullIn, Hours(locale, toFull), Math.Round(toFull.TotalMinutes));
-        }
-        else if (!power.OnMains && (power.Remaining ?? (pack is { } draining ? TimeToEmpty(draining) : null)) is { } left)
-        {
-            Add("time", Str.Details_Battery_TimeLeft, Hours(locale, left), Math.Round(left.TotalMinutes));
-        }
-
-        if (pack is { } p)
-        {
-            Add("health", Str.Details_Battery_Health, Health(p) is { } health ? LocaleFormat.Percent(locale, Math.Round(Math.Min(health, 1.5) * 100)) : null, Health(p));
-
-            if (!p.Relative)
-            {
-                Add("fullCapacity", Str.Details_Battery_FullCapacity, p.FullCapacity is { } full ? WattHours(locale, full) : null, p.FullCapacity);
-                Add("designCapacity", Str.Details_Battery_DesignCapacity, p.DesignCapacity is { } design ? WattHours(locale, design) : null, p.DesignCapacity);
-            }
-
-            Add("cycles", Str.Details_Battery_Cycles, p.Cycles is { } cycles ? LocaleFormat.Integer(locale, cycles) : null, p.Cycles);
-
-            if (!p.Relative && p.Rate is { } rate and not 0)
-            {
-                Add("rate", rate > 0 ? Str.Details_Battery_ChargeRate : Str.Details_Battery_DischargeRate, Watts(locale, rate), rate);
-            }
-
-            Add("voltage", Str.Details_Battery_Voltage, p.VoltageMillivolts is { } mv ? Volts(locale, mv) : null, p.VoltageMillivolts);
-            Add("temperature", Str.Details_Battery_Temperature, p.TemperatureCelsius is { } t ? CpuDetailRules.Celsius(locale, t) : null, p.TemperatureCelsius);
-            Add("chemistry", Str.Details_Battery_Chemistry, p.Chemistry);
-            Add("manufacturer", Str.Details_Battery_Manufacturer, p.Manufacturer);
-        }
-
-        var status = Status(locale, power);
-
-        return power.Percent is { } percent
-            ? new DetailSheet(LocaleFormat.Percent(locale, percent), status, facts, [])
-            : new DetailSheet("--", status, facts, [], HeroAvailable: false);
-    }
-
-    /// <summary>[S-1942] What a battery's sheet shows where one is there, in its order: the stand-in a desktop dims.</summary>
-    private static readonly Str[] AbsentFacts =
-    [
-        Str.Details_Battery_TimeLeft,
-        Str.Details_Battery_Health,
-        Str.Details_Battery_FullCapacity,
-        Str.Details_Battery_DesignCapacity,
-        Str.Details_Battery_Cycles,
-        Str.Details_Battery_Voltage,
-    ];
-
-    /// <summary>"2h 10m": a time to full or left, the facts' and the Battery item's line ([S-17182]).</summary>
-    public static string Hours(Locale locale, TimeSpan span)
-    {
-        var total = (long)Math.Max(0, span.TotalSeconds);
-        return Strings.Format(locale, Str.WidgetsB_Units_HoursMinutes, ("hours", total / 3600), ("minutes", total % 3600 / 60));
-    }
 
     private static uint? Capacity(uint value) => value is 0 or UnknownValue ? null : value;
 

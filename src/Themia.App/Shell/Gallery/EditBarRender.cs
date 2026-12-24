@@ -445,9 +445,8 @@ internal static partial class EditBarRender
         // [S-16662] WR-73 A Bluetooth device's Device line open: the first connected and every device this PC has paired.
         PropsCard[] bluetoothDevice = [new(new WidgetId("bluetoothDevice"), 140, 160, 300, 60, true)];
 
-        // [S-2378] A timer whose look is its base, and a single item on the bases.
+        // [S-2378] A timer whose look is its base.
         PropsCard[] stopwatch = [new(new WidgetId("stopwatch"), 140, 160, 300, 60, true)];
-        PropsCard[] battery = [new(new WidgetId("battery"), 140, 160, 300, 60, true)];
 
         // [S-19003] The parts' cards open: Now playing's controls and content on its Layout tab, the clock's details.
         PropsCard[] music = [new(new WidgetId("music"), 140, 160, 360, 120, true)];
@@ -512,7 +511,7 @@ internal static partial class EditBarRender
             (clock, "style-end", "tab:style", null, null),
             (stopwatch, "styletab-stopwatch", "tab:style", null, null),
             (drives, "styletab-list", "tab:style", null, null),
-            (battery, "styletab-base", "tab:style", null, null),
+            (bluetoothDevice, "styletab-base", "tab:style", null, null),
             (two, "styletab-several", "tab:style", null, null),
             (header, "styletab-none", "tab:style", null, null),
             (clock, "background", "background", null, null),
