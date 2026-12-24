@@ -122,7 +122,7 @@ public sealed class CalendarCardsTests
 
         var page = Month(120, 240).Parts;
         var date = Assert.Single(page, p => p.Part == MonthPart.Day).Box;
-        Assert.True(Assert.Single(page, p => p.Part == MonthPart.Events).Box.Y >= date.Y + date.Height + 8);
+        Assert.Equal(date.Y + date.Height + 4, Assert.Single(page, p => p.Part == MonthPart.Events).Box.Y);
     }
 
     [Theory]
