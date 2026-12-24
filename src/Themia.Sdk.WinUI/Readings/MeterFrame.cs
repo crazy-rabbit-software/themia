@@ -28,7 +28,7 @@ public sealed partial class MeterFrame : Grid
     private bool _edgeless;
     private readonly OpensLight? _light;
     private IWidgetSurface? _surface;
-    private string? _stale;
+    private (string From, bool Words)? _sign;
     private MeterFacts? _facts;
     private WidgetGround _ground;
     private ColourRole? _plated;
@@ -72,16 +72,12 @@ public sealed partial class MeterFrame : Grid
         var (words, brief) = MeterLayout.Overview(facts);
         _frame.Head.Overview(words, brief);
         _facts = facts;
-        if (RollUps.IsUp(_head))
+        if (RollUps.IsUp(_head) || facts.Stale != _sign?.From)
         {
             _frame.Retitle();
         }
 
-        if (facts.Stale != _stale)
-        {
-            _stale = facts.Stale;
-            _frame.Head.Trail = _stale is null ? null : AnswerStale.Bar(_stale);
-        }
+        Sign();
     }
 
     /// <summary>What the title bar remembers: before the kind shows anything, on every attach and config change.</summary>
@@ -99,6 +95,7 @@ public sealed partial class MeterFrame : Grid
     {
         _area = area;
         _frame.Retitle();
+        Sign();
         Stand(_frame.Size(area));
     }
 
@@ -137,6 +134,7 @@ public sealed partial class MeterFrame : Grid
         if (_area.IsMeasured)
         {
             _frame.Retitle();
+            Sign();
             Stand(_frame.Size(_area));
         }
     }
@@ -160,6 +158,24 @@ public sealed partial class MeterFrame : Grid
     private void Stand(WidgetArea slot)
         => _panel.Stand(_area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0, _head.Place != HeadPlace.Hidden, _edgeless);
 
+    /// <summary>[S-20968] An old reading's sign at the bar's end, as much of it as the name leaves room for.</summary>
+    private void Sign()
+    {
+        (string From, bool Words)? sign = _facts?.Stale is { } from ? (from, !_area.IsMeasured || Signed(from).Words) : null;
+        if (sign != _sign)
+        {
+            _sign = sign;
+            _frame.Head.Trail = sign is { } said ? AnswerStale.Bar(said.From, said.Words) : null;
+        }
+    }
+
+    private (string Title, bool Words) Signed(string from) => MeterStale.Bar(_titles(), from, Room, Wide);
+
+    /// <summary>The bar's line without the chevron.</summary>
+    private double Room => _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - (_head.RollUp ? FamilyShape.LineButton : 0);
+
+    private double Wide(string text, MeterStep step) => _ruler.Wide(text, MeterSteps.Of(step));
+
     private string Title()
     {
         var titles = _titles();
@@ -167,10 +183,15 @@ public sealed partial class MeterFrame : Grid
         if (_facts is { } facts && RollUps.IsUp(_head))
         {
             // [S-20960] The chevron leaves before the figure does.
-            return MeterLayout.RolledTitle(titles, facts, line, (2 * HeadLayout.PartGap) - HeadLayout.ButtonOverhang, (text, step) => _ruler.Wide(text, MeterSteps.Of(step)));
+            return MeterLayout.RolledTitle(titles, facts, line, (2 * HeadLayout.PartGap) - HeadLayout.ButtonOverhang, Wide);
         }
 
-        var room = line - (_head.RollUp ? FamilyShape.LineButton : 0);
+        if (_area.IsMeasured && _facts?.Stale is { } from)
+        {
+            return Signed(from).Title;
+        }
+
+        var room = _area.IsMeasured ? Room : double.PositiveInfinity;
         return titles.FirstOrDefault(t => _ruler.Wide(t, FamilyType.BodyStrong) <= room) ?? titles[0];
     }
 }

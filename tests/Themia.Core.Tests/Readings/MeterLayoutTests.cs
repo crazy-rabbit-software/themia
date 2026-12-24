@@ -698,6 +698,25 @@ public sealed class MeterLayoutTests
     }
 
     [Fact]
+    public void S20968_in_the_title_bar_the_name_outlasts_the_words()
+    {
+        string[] names = ["Disk read (C:)", "Read (C:)", "Read"];
+        const string From = "From 8:12 AM";
+        var (longest, worded) = (names.Length, false);
+        for (var room = 60.0; room <= 400; room++)
+        {
+            var (title, words) = MeterStale.Bar(names, From, room, Ruler);
+            var at = Array.IndexOf(names, title);
+            Assert.True(at <= longest && (words || !worded) && (!words || at == 0), $"{room}: {title}, {words}");
+            Assert.True(Ruler(title, MeterStep.BodyStrong) + (words ? Ruler(From, MeterStep.Caption) + FamilySpace.S1 : 0) + FamilyShape.Icon + HeadLayout.PartGap <= room, $"{room}: {title}, {words}");
+            (longest, worded) = (at, words);
+        }
+
+        Assert.True(worded);
+        Assert.False(MeterStale.Bar(names, From, 86, Ruler).Words);
+    }
+
+    [Fact]
     public void S20968_only_a_source_that_answered_and_failed_leaves_an_old_reading()
     {
         var last = new MeterReading(0.3, "30%", true);
