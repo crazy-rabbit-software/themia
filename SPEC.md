@@ -6787,6 +6787,9 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20966]** **The way ahead** (`MeterPlot.Ahead`): where a graph knows what comes (a battery's way to empty or full), the past ends at
   now's place, a dot of radius 3 stands there, and a dashed line (4 on, 4 off, the accent at .45) runs to the plot's end. Without a past
   the dot and the line stand alone.
+- **[S-21460]** **A battery's charge as a graph** (`ChargeCourse`): Windows says it in whole percents, so what is held of the span is drawn as straight lines
+  between eight means of it, never as stairs, a gap staying a gap; from now on a straight way to empty (charging: to full) at the estimated
+  moment, none without an estimate. The Battery widget and the battery's single facts draw the same one. Tests `ChargeCourseTests.S21460_`.
 
 ## Responsive layout (shared foundation)
 
