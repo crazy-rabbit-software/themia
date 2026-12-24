@@ -43,6 +43,12 @@ public static class ItemLeads
         => width >= ItemRows.Narrow ? Side(kind, density)
             : keeps && (kind == ItemLeadKind.Mark || (width >= ItemRows.Slim && kind != ItemLeadKind.None)) ? FamilyShape.Icon : 0;
 
+    /// <summary>
+    /// [S-21591] Whether a picture made at <paramref name="was"/> is made again for <paramref name="side"/>: what stands in for one is another drawing on
+    /// each side of 16 (a glyph alone, a glyph or initials in a disc), so it cannot be scaled over it.
+    /// </summary>
+    public static bool MadeAgain(double was, double side) => was > FamilyShape.Icon != side > FamilyShape.Icon;
+
     /// <summary>Where the text starts, from the item's left edge, after a lead of <paramref name="side"/>: 12, 36 or 52.</summary>
     public static double TextStart(double side) => FamilySpace.Inset + (side > 0 ? side + FamilySpace.GlyphGap : 0);
 
