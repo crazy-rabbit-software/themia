@@ -316,7 +316,8 @@ public static class LevelCard
 
         var whole = width >= CardForms.Of(LeastRail) && wide(Says(said).Text, strong) <= width - Clear ? Says(said) : FactValue.Plain(Bare(said));
         var step = wide(whole.Text, strong) <= width - Clear ? strong : AnswerType.Least;
-        return (Of(default, default, new LevelText(Across(0, width), whole, step, FigureRole(said), TextSide.Centre)), false);
+        var tall = Math.Ceiling(step.LineHeight);
+        return (Of(default, default, new LevelText(new GraphBox(0, CardForms.Middle(height, tall), width, tall), whole, step, FigureRole(said), TextSide.Centre)), false);
     }
 
     /// <summary>One Body line, centred on the height; where a name does not fit it, the Caption line that still says one, else the figure alone.</summary>
