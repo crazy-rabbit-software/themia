@@ -98,7 +98,7 @@ public static class OnlineParts
         }
 
         var retries = @case == MessageCase.Problem && (FetchState.Look(status).OffersRetry || status == FetchStatus.Offline);
-        return new ItemListState(MessageRules.Tone(@case), FetchState.Message(status), retries ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh } : null)
+        return new ItemListState(MessageRules.Tone(@case), FetchState.Message(status), retries ? ItemStateAction.Retry(retry) : null)
         {
             Shorter = FetchState.Shorter(status),
             Picture = MessageRules.Picture(status == FetchStatus.Offline),

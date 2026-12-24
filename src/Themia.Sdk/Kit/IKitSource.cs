@@ -1,3 +1,5 @@
+using Themia.Core.Localization;
+
 namespace Themia.Sdk.Kit;
 
 /// <summary>
@@ -81,6 +83,9 @@ public sealed record KitStated(string Sentence, bool Problem = true)
 /// <summary>[S-7040] A state row's one way out: its words and what it does.</summary>
 public sealed record KitFix(string Label, Action Run)
 {
+    /// <summary>[S-22532] The one way to load again after a load that failed: "Retry".</summary>
+    public static KitFix Retry(Action run) => new(Strings.Get(Strings.Current, Str.Common_Retry), run) { Glyph = Themia.App.Shell.Glyphs.Refresh };
+
     /// <summary>[S-22526] What its button shows where its words have no room; null: it waits for the room of its words.</summary>
     public string? Glyph { get; init; }
 }

@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Kit;
 
 // The message base's record keeps the namespace its users read it from (files moved keep theirs).
@@ -13,6 +14,9 @@ public sealed record ItemStateAction(string Label, Action Run)
 
     /// <summary>[S-22526] What a button with no room for words shows; null: the action waits for the room of its words.</summary>
     public string? Glyph { get; init; }
+
+    /// <summary>[S-22532] The one way to load again after a load that failed, in every widget: "Retry".</summary>
+    public static ItemStateAction Retry(Action run) => new(Strings.Get(Strings.Current, Str.Common_Retry), run) { Glyph = Themia.App.Shell.Glyphs.Refresh };
 }
 
 /// <summary>
@@ -30,18 +34,24 @@ public sealed record ItemListState(StatusKind Kind, string Sentence, ItemStateAc
     /// <summary>[S-22530] The sentence says what went wrong and not with what ("Can't reach the service"): a card without a title bar says its name too.</summary>
     public bool Nameless { get; init; }
 
-    /// <summary>[S-22530] Every wording on a card that says <paramref name="subject"/> nowhere else (null: its title bar does): the sentence with it first, where it is <see cref="Nameless"/>.</summary>
+    /// <summary>[S-22530] What stands over the sentence on a card that says <paramref name="subject"/> nowhere else (null: its title bar does); null: nothing, the sentence names it.</summary>
+    public string? Name(string? subject) => Nameless && !string.IsNullOrWhiteSpace(subject) ? subject.Trim() : null;
+
+    /// <summary>[S-22530] What is read out, every wording on a card that says <paramref name="subject"/> nowhere else (null: its title bar does): the sentence with it first, where it is <see cref="Nameless"/>.</summary>
     public IReadOnlyList<string> Said(Locale locale, string? subject)
-        => Nameless && !string.IsNullOrWhiteSpace(subject) && Wordings is [var sentence, ..] all
-            ? [Strings.Format(locale, Str.Kit_OwnerProblem, ("name", subject.Trim()), ("reason", sentence)), .. all]
+        => Name(subject) is { } name && Wordings is [var sentence, ..] all
+            ? [Strings.Format(locale, Str.Kit_OwnerProblem, ("name", name), ("reason", sentence)), .. all]
             : Wordings;
 
     /// <summary>[S-22523] The sentence said shorter, longest first ("No answer", "Failed"), for a card without the room for it.</summary>
     public IReadOnlyList<string> Shorter { get; init; } = [];
 
-    /// <summary>[S-22523] Every wording, the sentence first, each on one line of its own (a sentence's line break is a space).</summary>
+    /// <summary>[S-22523] Every wording as a card writes it (<see cref="MessageWriting.OnCard"/>), the sentence first; the tooltip has the sentence as it was given.</summary>
     public IReadOnlyList<string> Wordings
-        => [.. new[] { Sentence }.Concat(Shorter).Select(w => string.Join(' ', w.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))).Where(w => w.Length > 0).Distinct(StringComparer.Ordinal)];
+        => [.. new[] { Sentence }.Concat(Shorter).Select(w => MessageWriting.OnCard(w, Strings.Current)).Where(w => w.Length > 0).Distinct(StringComparer.Ordinal)];
+
+    /// <summary>[S-22532] The one message of a widget that reads and holds nothing yet, whatever it reads: "Loading".</summary>
+    public static ItemListState Loading() => new(StatusKind.Empty, FetchState.Message(FetchStatus.Loading));
 
     /// <summary>The secondary line under the sentence: the lines behind it where there are several; else none.</summary>
     public string? Detail => Details is { Count: > 1 } lines ? string.Join(" · ", lines) : null;
