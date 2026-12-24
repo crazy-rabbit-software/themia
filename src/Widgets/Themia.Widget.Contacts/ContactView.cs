@@ -12,6 +12,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Message;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Message;
@@ -25,7 +26,7 @@ namespace Themia.App.Widgets;
 /// [S-16973] [S-21664] One person the config picks (owner, 2026-11-23: "contact should get a single too"): who they are and the ways to reach them,
 /// each with its button, drawn as <see cref="ContactFace"/> says for the card's box and read through the contacts' one feed. What the calendar and mail
 /// widgets hold about them stands under it ([S-21667]). A click on the card writes to them (else calls them), a right-click shows their menu; no one picked
-/// is the card's Set up message ([S-20521]); the one picked no longer there is "--" and why (WR-10), and a click on it opens nothing ([S-2045], WR-113).
+/// is the card's Set up message ([S-20521]); the one picked no longer there is a message saying so, with the same way to pick another ([S-16973]), and a click on it opens nothing ([S-2045], WR-113).
 /// </summary>
 internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
 {
@@ -162,11 +163,25 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
             _message.Hide();
         }
 
-        _face.Visibility = shown ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+        Faced(!shown);
         return shown;
     }
 
-    /// <summary>[S-16973] The person picked; none: "--" with why.</summary>
+    /// <summary>The face, or the message in its place.</summary>
+    private void Faced(bool face) => _face.Visibility = !face ? Microsoft.UI.Xaml.Visibility.Collapsed : Microsoft.UI.Xaml.Visibility.Visible;
+
+    /// <summary>[S-16973] The one picked is in no address book any more: that, and the way to pick another ([S-22211]), as the card with no one picked.</summary>
+    private void Gone()
+    {
+        _message.Subject = null;
+        _message.Show(new ItemListState(StatusKind.Setup, Glyphs.Contact, ContactsStr.Contacts_Gone.Text(), new ItemStateAction(Str.Shell_Setup_Button.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Add })
+        {
+            Shorter = [ContactsStr.Contacts_Gone_Short.Text(), ContactsStr.Contacts_Gone_Brief.Text(), ContactsStr.Contacts_Setup_Person.Text()],
+        });
+        Faced(false);
+    }
+
+    /// <summary>[S-16973] The person picked; not known yet: "--" with why; gone: the message that says so.</summary>
     private void Render()
     {
         if (!_attached)
@@ -192,6 +207,14 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         _shown = !ready ? null
             : _config.Person.Length > 0 ? _feed.People.FirstOrDefault(c => c.Id == _config.Person)
             : _sample is not null ? _feed.People.FirstOrDefault(IsSampled) ?? _feed.People.FirstOrDefault() : null;
+        if (ContactFacts.Gone(screen.Kind, _feed.Outcomes.Count > 0, _config.Person, _shown is not null))
+        {
+            Card.Key = null;
+            ToolTipService.SetToolTip(this, null);
+            Gone();
+            return;
+        }
+
         if (_shown is { } person)
         {
             _facts = ContactFacts.Of(person, Account(person)) with { Stale = _feed.Outcomes.Count > 0 };
@@ -203,7 +226,8 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         }
         else
         {
-            _facts = ContactFacts.Nobody(ready ? ContactsStr.WidgetsA_Contacts_None.Text(locale) : screen.Sentence);
+            // An address book that did not answer may be the one they are in: that is why, not that they are gone.
+            _facts = ContactFacts.Nobody(!ready ? screen.Sentence : KitFreshness.Lines(locale, _feed.Outcomes, DateTimeOffset.Now).FirstOrDefault() ?? ContactsStr.Contacts_Pick.Text(locale));
             Card.Key = null;
             ToolTipService.SetToolTip(this, _facts.Why);
         }

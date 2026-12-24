@@ -14,7 +14,9 @@
     "contacts.row.meeting",
     "contacts.row.nextMeeting",
     "contacts.row.mail",
-    "contacts.row.mailAgo"
+    "contacts.gone",
+    "contacts.gone.short",
+    "contacts.gone.brief"
   ],
   "contacts.noContacts": "No contacts found.",
   "ctxMenu.call": "Call",
@@ -41,7 +43,9 @@
   "contacts.row.meeting": "Meeting",
   "contacts.row.nextMeeting": "Next meeting",
   "contacts.row.mail": "Last mail",
-  "contacts.row.mailAgo": "Last mail, {age}",
+  "contacts.gone": "This person is no longer in your contacts",
+  "contacts.gone.short": "No longer in your contacts",
+  "contacts.gone.brief": "Not in contacts",
   "contacts.head.people": {
     "one": "{count} person",
     "other": "{count} people"

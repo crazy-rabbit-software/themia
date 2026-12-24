@@ -71,10 +71,10 @@ internal sealed partial class ContactsView : IWidgetPreviewState
 }
 
 /// <summary>Debug renders only: <c>sample</c> (Ana), <c>alone</c> (nothing held about her), <c>many</c> (more numbers and addresses,
-/// a long name), <c>stale</c> (the last read failed), <c>offline</c> (it failed with nothing held), <c>gone</c> (the one picked is no longer there), <c>nobody</c> (none picked yet: the card's Set up, [S-20521]).</summary>
+/// a long name), <c>named</c> (only a name), <c>stale</c> (the last read failed), <c>offline</c> (it failed with nothing held), <c>gone</c> (the one picked is no longer there), <c>nobody</c> (none picked yet: the card's Set up, [S-20521]).</summary>
 internal sealed partial class ContactView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "alone", "many", "stale", "offline", "gone", "nobody"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "alone", "many", "named", "stale", "offline", "gone", "nobody"];
 
     public Themia.Core.Model.WidgetConfig? DrawnConfig { get; private set; }
 
@@ -104,6 +104,10 @@ internal sealed partial class ContactView : IWidgetPreviewState
                     OtherEmails = ["ana@mail.example"],
                 })];
                 _sample = about;
+                break;
+            case "named":
+                _feed.Held = [.. people.Where(IsSampled).Select(p => new Contact { Id = p.Id, Name = p.Name })];
+                _sample = (about.Item1, [], []);
                 break;
             case "stale":
                 _feed.Held = null;
