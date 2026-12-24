@@ -107,7 +107,7 @@ public static class ItemRows
     public const double Roomy = 400;
 
     /// <summary>[S-21601] From it a sentence item has a column for its name, from <see cref="WiderFrom"/> a wider one.</summary>
-    public const double WideFrom = ItemLayout.ColumnsFrom, WiderFrom = 720, WideColumn = 160, WiderColumn = 200;
+    public const double WideFrom = 600, WiderFrom = 720, WideColumn = 160, WiderColumn = 200;
 
     /// <summary>The least of a cut text worth drawing behind another, and what a name keeps before its end leaves.</summary>
     public const double TextLeast = 96;
@@ -121,8 +121,8 @@ public static class ItemRows
     /// <summary>[S-21618] From where an item's one line has its slider, and from where also the word for its state, in a column at least this wide.</summary>
     public const double SliderFrom = 260, StateFrom = 380, StateColumn = 48;
 
-    /// <summary>[S-21618] The most of the row a name takes before a slider.</summary>
-    private const double NameShare = 0.4;
+    /// <summary>[S-21618] The most of the row a name takes before a slider: a kind that has a shorter wording for a name measures it against this.</summary>
+    public const double NameShare = 0.4;
 
     /// <summary>The room over and under a bar between two lines.</summary>
     private const double BarBand = 6;
@@ -482,7 +482,7 @@ public static class ItemRows
                     return new LaidFact(null, 0, tail, Math.Min(tailWide, right - start), true, null, 0, caption.LineHeight, false);
                 }
 
-                left = room >= RowNarrow.NameLeast ? line.Left[^1] : null;
+                left = room >= RowNarrow.NameLeast && !line.Left[^1].Uncut ? line.Left[^1] : null;
             }
 
             if (left is null && tail is not null && line.Left.Count == 0 && !moved && !withBar)
@@ -695,10 +695,10 @@ public static class ItemRows
         var barTall = FamilyShape.Track + (2 * FamilySpace.S1);
         var top = beside ? 0 : CellOver + side + CellUnder;
         var used = (nameStep.LineHeight * nameLines) + (figure is null ? 0 : figureStep.LineHeight) + (bar ? barTall : 0);
-        // A fact that stands whole goes before one that would be cut; where none does, the first, cut.
+        // A fact that stands whole goes before one that would be cut; where none does, the first that may be, cut.
         var said = facts.Where(f => !f.IsEmpty).ToList();
         var whole = said.Where(f => measure.Of(f, caption) <= room).ToList();
-        var shown = (whole.Count > 0 ? whole : said.Take(1)).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - used + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
+        var shown = (whole.Count > 0 ? whole : said.Where(f => !f.Uncut).Take(1)).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - used + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
         used += shown.Count * caption.LineHeight;
 
         var y = beside ? Whole(Math.Max(0, (height - used) / 2)) : top;

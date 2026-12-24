@@ -52,6 +52,9 @@ public sealed class ItemKit
     /// <summary>[S-21600] How its items stand in a wide card: a sentence (a mail, a notification) keeps one column, so its wide form is drawn ([S-21601]).</summary>
     public ItemFlow Flow { get; init; }
 
+    /// <summary>[S-21600] The least width of a column of its items (<see cref="ItemShape.ColumnLeast"/>).</summary>
+    public double ColumnLeast { get; init; } = ItemLayout.ColumnLeast;
+
     /// <summary>[S-16948] The end's button of an item was pressed (Join); not in edit mode.</summary>
     public Action<KitItem>? Acted { get; set; }
 
@@ -115,7 +118,7 @@ public sealed class ItemKit
     private void Draw(IReadOnlyList<Item> items)
     {
         var config = _config();
-        List.Show(items, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action) with { Flow = Flow });
+        List.Show(items, config, Offered, ItemShape.Of(Offered, config.HiddenParts, action: Action) with { Flow = Flow, ColumnLeast = ColumnLeast });
     }
 
     /// <summary>Nothing drawn (the message stands in place of the list).</summary>

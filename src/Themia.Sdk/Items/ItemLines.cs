@@ -98,6 +98,9 @@ public sealed record ItemFact(IReadOnlyList<ItemRun> Runs)
     {
     }
 
+    /// <summary>[S-21593] A figure, a number to call, a date: it stands whole or not at all.</summary>
+    public bool Uncut { get; init; }
+
     /// <summary>Its words, without a glyph among them.</summary>
     public string Text => Runs.Count == 1 ? Runs[0].Text : string.Concat(Runs.SkipWhile(r => r.Icon || r.Text == " ").Where(r => !r.Icon).Select(r => r.Text));
 
@@ -113,7 +116,7 @@ public sealed record ItemFact(IReadOnlyList<ItemRun> Runs)
     public static ItemFact? Join(params string?[] texts)
         => Of(string.Join(" · ", (texts ?? []).Where(t => !string.IsNullOrWhiteSpace(t)).Select(t => t!.Trim())));
 
-    public bool Equals(ItemFact? other) => other is not null && Runs.SequenceEqual(other.Runs);
+    public bool Equals(ItemFact? other) => other is not null && Uncut == other.Uncut && Runs.SequenceEqual(other.Runs);
 
     public override int GetHashCode() => Runs.Aggregate(0, (hash, run) => HashCode.Combine(hash, run));
 }

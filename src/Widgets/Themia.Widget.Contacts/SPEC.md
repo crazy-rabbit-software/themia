@@ -26,7 +26,9 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   else the company, else the job, the first that stands whole beside their whole address at its right, none: the address alone; **Regular** job and
   company, then the address on a line of its own. Under 240 wide there is no picture and what is called stands under the name (the address
   where there is no number), in Regular the company, else the job, between them. Their initials are 32 (absent in Compact), every text and
-  every number 12 from its edge. A cell says the company, else the job; the large one job, company and number. A **Table** has the columns
+  every number 12 from its edge. A cell says the company, else the job; the large one job, company and number. A number to call is never cut: where
+  it does not fit whole the company stands, else nothing. A wide card has a second column from where each still says all of it: Regular from 600, Compact from
+  760, Dense from 840 (`ContactItems.ColumnLeast`, root [S-21600]). A **Table** has the columns
   Name, Phone, Email, Company, Role, given room in that order ([S-21606]), no initials. Every part shows on a new list; the user leaves out Role
   (company and job), Email or Phone. The kinds of list [S-19910] names, its
   items under the head ([S-18830]) (`ContactsModule.Sizing`: the base's sizing and the head's band of 30). Every person is
