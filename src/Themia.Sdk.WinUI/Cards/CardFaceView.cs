@@ -21,6 +21,7 @@ public sealed partial class CardFaceView : PlacedPanel
     private readonly List<ChartBar> _bars = [];
     private readonly List<(Border Track, Border Fill)> _quiet = [];
     private readonly List<Border> _rules = [];
+    private readonly List<Border> _plates = [];
     private readonly List<Disc> _discs = [];
     private readonly Dictionary<(string Key, bool Worded, bool Small), Button> _buttons = [];
     private Func<double, double, Func<string, TypeStep, double>, IReadOnlyList<CardPart>>? _plan;
@@ -42,7 +43,7 @@ public sealed partial class CardFaceView : PlacedPanel
             return;
         }
 
-        var (texts, glyphs, bars, quiet, rules, discs) = (0, 0, 0, 0, 0, 0);
+        var (texts, glyphs, bars, quiet, rules, plates, discs) = (0, 0, 0, 0, 0, 0, 0);
         foreach (var part in plan(width, height, _ruler.Wide))
         {
             switch (part)
@@ -78,6 +79,11 @@ public sealed partial class CardFaceView : PlacedPanel
                     line.Background = Family.Brush(ColourRole.Track);
                     Put(line, rule.Box);
                     break;
+                case CardPlate plate:
+                    var under = Next(_plates, ref plates, Plate);
+                    under.Background = Family.Brush(plate.Role);
+                    Put(under, plate.Box);
+                    break;
                 case CardDisc disc:
                     var ground = Next(_discs, ref discs, static () => new Disc());
                     ground.Show(disc);
@@ -105,6 +111,14 @@ public sealed partial class CardFaceView : PlacedPanel
     }
 
     private static Border Track() => new() { CornerRadius = Family.Round(FamilyShape.Track, FamilyShape.Track), IsHitTestVisible = false };
+
+    /// <summary>Under every other part, whichever was made first.</summary>
+    private static Border Plate()
+    {
+        var plate = new Border { CornerRadius = Family.Round(2 * FamilyShape.Radius, 2 * FamilyShape.Radius), IsHitTestVisible = false };
+        Canvas.SetZIndex(plate, -1);
+        return plate;
+    }
 
     private static T Next<T>(List<T> parts, ref int at, Func<T> make)
     {
