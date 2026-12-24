@@ -24,7 +24,12 @@ internal static class ListWalk
     /// </summary>
     /// <param name="item">The first item at an item's width.</param>
     public static void Contain(string state, ListFace face, Func<double, Item> item, ItemStyle style, ItemShape shape, string[] names, params Said[] things)
-        => BoxWalk.Contain(state, (w, h) => Says(face, item, style, shape, names, things, w, h));
+        => Contain(state, (_, _) => face, item, style, shape, names, things);
+
+    /// <summary>The same for a kind whose small forms are worded by the card's box.</summary>
+    /// <param name="face">The small form of a card this wide and high.</param>
+    public static void Contain(string state, Func<double, double, ListFace> face, Func<double, Item> item, ItemStyle style, ItemShape shape, string[] names, params Said[] things)
+        => BoxWalk.Contain(state, (w, h) => Says(face(w, h), item, style, shape, names, things, w, h));
 
     private static IEnumerable<string> Says(ListFace face, Func<double, Item> item, ItemStyle style, ItemShape shape, string[] names, Said[] things, double width, double height)
     {

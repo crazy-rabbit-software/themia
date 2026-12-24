@@ -38,7 +38,7 @@ public sealed class ProcessItemsTests
         Assert.Equal(["chrome", "code", "svchost"], items.Select(i => i.Item.Id));
         var chrome = items[0].Item;
         var (memory, count) = (Formatting.Bytes(locale, 400 * Mb), TopProcessesStr.Details_Processes_Count.Plural(locale, 2));
-        Assert.Equal(("chrome", LocaleFormat.Percent(locale, 30, 1)), (chrome.Title, chrome.End!.Value + chrome.End.Unit));
+        Assert.Equal(("chrome", LocaleFormat.Percent(locale, 30, 0)), (chrome.Title, chrome.End!.Value + chrome.End.Unit));
         Assert.Equal([$"{memory} · {count}", memory], Texts(chrome.Lines!.Second));
         Assert.Null(chrome.Bar);
         Assert.Equal((Glyphs.Program, null), (chrome.Lead!.Glyph, chrome.Lead.Key));
@@ -58,9 +58,9 @@ public sealed class ProcessItemsTests
         var items = TopProcessesRules.Items(Locale.En, ranked, ProcessSort.Memory, grouped: true, ItemStyle.DenseList);
 
         Assert.Equal(["code", "chrome", "svchost"], items.Select(i => i.Item.Id));
-        Assert.Equal(["25.0% CPU", "25.0%"], Texts(items[0].Item.Lines!.Second));
+        Assert.Equal(["25% CPU", "25%"], Texts(items[0].Item.Lines!.Second));
         Assert.Equal(("600", " MB"), (items[0].Item.End!.Value, items[0].Item.End!.Unit));
-        Assert.Equal(["30.0% CPU · 2 processes", "30.0% CPU", "30.0%"], Texts(items[1].Item.Lines!.Second));
+        Assert.Equal(["30% CPU · 2 processes", "30% CPU", "30%"], Texts(items[1].Item.Lines!.Second));
     }
 
     [Fact]
@@ -80,6 +80,39 @@ public sealed class ProcessItemsTests
         Assert.Equal(MeterWords.Of(Locale.En, 16.0 * Gb, 32.0 * Gb), TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, 0.31, new MemorySnapshot(32 * Gb, 16 * Gb))!.Text);
         Assert.Null(TopProcessesRules.Phrase(Locale.En, ProcessSort.Cpu, null, new MemorySnapshot(32 * Gb, 16 * Gb)));
         Assert.Null(TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, 0.31, null));
+    }
+
+    [Theory]
+    [InlineData(0.0, "0.0%")]
+    [InlineData(0.0994, "9.9%")]
+    [InlineData(0.0996, "10%")]
+    [InlineData(0.234, "23%")]
+    [InlineData(1.0, "100%")]
+    public void S22180_a_share_has_a_decimal_under_ten_percent_alone(double cpu, string said) => Assert.Equal(said, TopProcessesRules.Cpu(Locale.En, cpu));
+
+    [Fact]
+    public void S22181_a_table_as_narrow_as_170_says_the_ranked_figure_beside_the_longest_name()
+    {
+        foreach (var sort in new[] { ProcessSort.Cpu, ProcessSort.Memory })
+        {
+            var fields = TopProcessesRules.Fields(Locale.En, sort);
+            for (var width = 170; width <= 300; width += 10)
+            {
+                var columns = ItemTable.Choose([.. fields.Select(f => (f, f.Part == ItemPart.Title ? 300 : Math.Max(f.Hold.Length, f.Title!.Length) * 6.0))], f => fields.ToList().IndexOf(f), width - 24, lead: true);
+                Assert.Contains(columns, c => c.Part == ItemPart.End);
+                Assert.True(columns.Single(c => c.Part == ItemPart.Title).Width >= ItemTable.NameLeastByReading, $"{sort} {width}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S22185_rolled_up_the_bar_says_the_heaviest_program_then_the_whole_then_its_figure()
+    {
+        static string[] Said(IReadOnlyList<IReadOnlyList<MeterRun>> words) => [.. words.Select(w => string.Concat(w.Select(r => r.Text)))];
+        ProcessSample[] ranked = [new("dwm", 0.061, 212 * Mb), new("code", 0.02, Mb)];
+        Assert.Equal(["dwm 6.1% CPU", "dwm 6.1%", "31% CPU", "6.1%"], Said(TopProcessesRules.Rolled(Locale.En, ranked, ProcessSort.Cpu, new ItemFact("31% CPU"))));
+        Assert.Equal(["dwm 212 MB", "212 MB"], Said(TopProcessesRules.Rolled(Locale.En, ranked, ProcessSort.Memory, null)));
+        Assert.Empty(TopProcessesRules.Rolled(Locale.En, [], ProcessSort.Cpu, null));
     }
 
     [Fact]

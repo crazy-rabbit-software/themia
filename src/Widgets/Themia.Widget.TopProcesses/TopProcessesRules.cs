@@ -36,11 +36,11 @@ public static class TopProcessesRules
         return sort == ProcessSort.Memory ? ranked : [.. ranked.Where((s, i) => i == 0 || s.Cpu >= ListedFrom)];
     }
 
-    /// <summary>[S-22180] A program's share of the processor with a decimal ("6.1%"): most stand under ten percent, where whole ones are all alike.</summary>
+    /// <summary>[S-22180] A program's share of the processor: under ten percent, where most stand and whole ones are all alike, with a decimal ("6.1%"); from ten on whole ("23%").</summary>
     public static string Cpu(Locale locale, double share)
     {
         var percent = double.IsFinite(share) ? Math.Clamp(share, 0, 1) * 100 : 0;
-        return LocaleFormat.Percent(locale, percent, percent >= 99.95 ? 0 : 1);
+        return LocaleFormat.Percent(locale, percent, percent >= 9.95 ? 0 : 1);
     }
 
     /// <summary>
@@ -101,7 +101,7 @@ public static class TopProcessesRules
 
     /// <summary>The widest a program's share or its memory is written, whatever it is now: what its place is measured by.</summary>
     public static string Held(Locale locale, ProcessSort figure)
-        => figure == ProcessSort.Memory ? Formatting.Bytes(locale, 888L << 20) : Cpu(locale, 0.888);
+        => figure == ProcessSort.Memory ? Formatting.Bytes(locale, 888L << 20) : Cpu(locale, 1);
 
     /// <summary>[S-22180] The same as an end draws it: the figure, a space, the unit.</summary>
     public static string HeldEnd(Locale locale, ProcessSort figure)
@@ -110,7 +110,8 @@ public static class TopProcessesRules
         return split.Unit.Trim() is { Length: > 0 } unit ? $"{split.Value} {unit}" : split.Value;
     }
 
-    /// <summary>[S-22181] A table's columns in the order they matter: Program, the ranked figure, the other one, and grouped how many processes it is.</summary>
+    /// <summary>[S-22181] A table's columns in the order they matter: Program, the ranked figure, the other one, and grouped how many processes it is. The ranked
+    /// figure has no bar to leave (<see cref="ItemField.Bare"/>), so a name gives way to it.</summary>
     public static IReadOnlyList<ItemField> Fields(Locale locale, ProcessSort sort)
     {
         var cpu = TopProcessesStr.Details_Processes_ColCpu.Text(locale);
@@ -119,7 +120,7 @@ public static class TopProcessesRules
         return
         [
             new(ItemPart.Title, Title: TopProcessesStr.Details_Processes_ColProgram.Text(locale)),
-            new(ItemPart.End, Title: byMemory ? memory : cpu, Right: true) { Hold = HeldEnd(locale, sort) },
+            new(ItemPart.End, Title: byMemory ? memory : cpu, Right: true) { Hold = HeldEnd(locale, sort), Bare = double.PositiveInfinity },
             new(ItemPart.Subtitle, 0, byMemory ? cpu : memory, Right: true) { Hold = Held(locale, byMemory ? ProcessSort.Cpu : ProcessSort.Memory) },
             new(ItemPart.Subtitle, 1, TopProcessesStr.Details_Processes_ColCount.Text(locale), Right: true),
         ];
@@ -134,6 +135,33 @@ public static class TopProcessesRules
         => sort == ProcessSort.Memory
             ? memory is { Total: > 0 } read ? new ItemFact(MeterWords.Of(locale, MemoryFigures.Used(read), read.Total)) { Hold = MeterWords.Of(locale, 88.8 * (1L << 30), read.Total) } : null
             : cpu is { } load ? new ItemFact(TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, load)))) { Hold = TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, 1))) } : null;
+
+    /// <summary>
+    /// [S-22185] What the rolled-up bar says beside its title, longest first: the heaviest program and its figure ("dwm 6.1% CPU", "dwm 6.1%"), the
+    /// <paramref name="phrase"/>, the figure alone; nothing until the processes are read.
+    /// </summary>
+    /// <param name="ranked">The programs listed, heaviest first.</param>
+    public static IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(Locale locale, IReadOnlyList<ProcessSample> ranked, ProcessSort sort, ItemFact? phrase)
+    {
+        ArgumentNullException.ThrowIfNull(ranked);
+        if (ranked.Count == 0)
+        {
+            return [];
+        }
+
+        static MeterRun Quiet(string text) => new(text, MeterStep.Caption, ColourRole.TextSecondary);
+        static MeterRun Strong(string text) => new(text, MeterStep.CaptionStrong, ColourRole.TextPrimary);
+        var first = ranked[0];
+        var figure = sort == ProcessSort.Memory ? Formatting.Bytes(locale, first.Memory) : Cpu(locale, first.Cpu);
+        MeterRun[] name = [Quiet(first.Name + " ")];
+        return
+        [
+            .. sort == ProcessSort.Memory ? Array.Empty<MeterRun[]>() : [[.. name, Strong(TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", figure)))]],
+            [.. name, Strong(figure)],
+            .. phrase is null ? Array.Empty<MeterRun[]>() : [[Quiet(phrase.Text)]],
+            [Strong(figure)],
+        ];
+    }
 
     /// <summary>
     /// [S-9703] WR-44, WR-54 through the one rule (<see cref="MessageRules"/>): the hub could not list the processes. With items

@@ -50,6 +50,11 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
     /// <summary>[S-2437] The read the items on screen came from: what an item's End task ends.</summary>
     private IReadOnlyList<ProcessSample> _shown = [];
 
+    /// <summary>The same as listed: ranked, grouped, heaviest first.</summary>
+    private IReadOnlyList<ProcessSample> _ranked = [];
+
+    private WidgetArea _area;
+
     /// <summary>[S-9703] A render's state in place of the hub's read: held, and the processes (null: Windows would not list them).</summary>
     private (bool Held, IReadOnlyList<ProcessSample>? Samples) _held;
 
@@ -74,6 +79,9 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Head.Searchable = false;
         _frame.Titled(static () => TopProcessesStr.Details_Catalog_Processes_Label.Text());
+
+        // [S-22185] A narrow bar says "Processes" whole rather than the title in small letters.
+        _frame.Head.ShortTitle = static said => said == TopProcessesStr.Details_Catalog_Processes_Label.Text() ? TopProcessesStr.Details_Processes_ColCount.Text() : null;
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
 
         _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
@@ -150,12 +158,27 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         }
     }
 
-    /// <summary>[S-22183] The phrase as it is now.</summary>
+    /// <summary>[S-22183] [S-22185] The phrase as it is now, and what the bar says rolled up.</summary>
     private void Say()
-        => _frame.Head.Phrase = _shown.Count == 0 ? null
+    {
+        var phrase = _shown.Count == 0 ? null
             : TopProcessesRules.Phrase(Strings.Current, _config.SortBy, _load.HasValue ? _load.Value.Fraction : null, _memory.HasValue ? _memory.Value : null);
+        _frame.Head.Phrase = phrase;
+        _frame.Head.Overview(TopProcessesRules.Rolled(Strings.Current, _ranked, _config.SortBy, phrase));
+    }
 
-    public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
+    public void ApplySize(WidgetArea area)
+    {
+        _area = area;
+        _list.Size(_frame.Size(area));
+        SayRead();
+    }
+
+    /// <summary>[S-22184] What the card says too small for its items, by its box: the area begins one inset under the card's top edge, which the frame takes back.</summary>
+    private void SayRead()
+        => _small.Show(_ranked.Count > 0
+            ? ProcessFace.Of(Strings.Current, _ranked, _config.SortBy, ((IItemList)_config).Arrangement, _area.Width, _area.Height - _frame.Margin.Top, _area.Bare)
+            : new ListFace { Glyph = Glyphs.Program });
 
     public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _list.HandleKey(key);
 
@@ -165,6 +188,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         Strings.Changed -= OnLanguage;
         _attached = false;
         _shown = [];
+        _ranked = [];
         _processes.Release();
         _load.Release();
         _memory.Release();
@@ -194,7 +218,11 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         {
             if (TopProcessesRules.Unavailable(locale, held: _shown.Count > 0, () => _processes.Current?.Refresh()) is { } state)
             {
+                // No titles over a message: there is no table.
+                _ranked = [];
+                _list.Fields = [];
                 _list.ShowState(state);
+                Say();
             }
 
             return;
@@ -204,13 +232,14 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         ProcessApps.Retain(samples);
         _shown = samples;
         var ranked = TopProcessesRules.Listed(ProcessTable.Rank(samples, _config.SortBy, _config.GroupByName), _config.SortBy);
+        _ranked = ranked;
         var items = TopProcessesRules.Items(locale, ranked, _config.SortBy, _config.GroupByName, ((IItemList)_config).Arrangement, _config.HiddenParts, ProcessApps.PathOf);
         _apps = items.ToDictionary(i => i.Item.Id, i => i.App, StringComparer.Ordinal);
         _list.Fields = TopProcessesRules.Fields(locale, _config.SortBy);
         _list.Cells = _config.Cells();
         _list.Show([.. items.Select(i => i.Item)], _config, TopProcessesRules.Parts, TopProcessesRules.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement), stock: _host.IsPreview);
         Say();
-        _small.Show(ranked.Count > 0 ? ProcessFace.Of(locale, ranked, _config.SortBy, ((IItemList)_config).Arrangement) : new ListFace { Glyph = Glyphs.Program });
+        SayRead();
     }
 
     /// <summary>[S-2017] Task Manager, through the host's launcher.</summary>

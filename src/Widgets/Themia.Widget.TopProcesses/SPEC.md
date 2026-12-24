@@ -60,23 +60,26 @@ Needs a manual pass: the widget on a live desktop (a busy program rising, sort b
 off, a list of 50 scrolled; End task on a program of one and of several processes, grouped and not,
 and on a system process for the notice).
 - **[S-20413]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Top processes" its
-  title until renamed. Rolled up it says nothing beside its title: how many processes run is no news, and the busiest one's icon
-  would change with every read. The head's band is counted in every size. Tests `TopProcessesTests.S9701_`.
+  title until renamed, "Processes" where that does not fit whole. Rolled up it says the busiest program ([S-22185]). The head's band is counted in every size. Tests `TopProcessesTests.S9701_`.
 - **[S-20797]** **Its small forms name the busiest process** ([S-22184]): how many run is no news there either.
 - **[S-22180]** **What an item says** (owner, 2026-12-23, WR-170..174; root [S-21591]..[S-21608]). Compact: name, "212 MB" | "6.1%". Dense:
   name | "6.1%" / "410 MB · 74 processes" (the count of a group of several, the first thing left out where there is no room). By memory the
-  figures swap: name | "410 MB" / "3.2% CPU · 74 processes". The processor's share has a decimal: most programs stand under ten percent. No
+  figures swap: name | "410 MB" / "3.2% CPU · 74 processes". The processor's share has a decimal under ten percent, where most programs stand; "23%" from there. No
   bar (four percent of a bar says nothing) and no Regular, which has nothing more to say: a stored Regular draws Dense and stays in the
   file. Every figure keeps the room of its widest; beside the memory a narrow item says the share alone ("3.2%"). A Compact list splits
   into columns from 760, where each still says both figures (`TopProcessesRules.Shape`). Tests `ProcessItemsTests.S9702_`, `ProcessFaceTests.S22180_`, `TopProcessesTests.S9701_`.
-- **[S-22181]** **A table's columns**: Program, CPU, Memory, Processes; by memory Memory before CPU. One item per process has no count. Tests
+- **[S-22181]** **A table's columns**: Program, CPU, Memory, Processes; by memory Memory before CPU. One item per process has no count. A name gives way
+  to the ranked figure, which a table never leaves out. No column title stands over the message that Windows would not list them. Tests
   `ProcessItemsTests.S22181_`.
 - **[S-22182]** Ranked by processor only programs from 0.1 % on are listed, the busiest always; by memory every one. Tests
   `ProcessItemsTests.S22182_`.
 - **[S-22183]** **The title bar's phrase** is the whole: "31% CPU", ranked by memory "16.6 of 32 GB" (`SystemSource.Cpu`,
   `SystemSource.Memory`, the one it needs); nothing until it is read. Tests `ProcessItemsTests.S22183_`.
 - **[S-22184]** **In a card too small for its title bar and items** (`ProcessFace`; the shared small forms, [S-22110]): the heaviest program and the figure
-  it is ranked by, in Dense the other figure under them; a larger card never says less of it ([S-22111]); from ten percent on the least box says the share without its decimal. Tests
+  it is ranked by, in Dense the other figure under them; a larger card never says less of it ([S-22111]). No title bar says what the percentage is of, so the
+  card does wherever there is room: "6.1% CPU" from 160 wide and in Dense's tile, else "CPU" under the figure (by memory "Memory" there in Compact and Table). The least card at a widget scale over 1 says the share in two digits or the glyph. Tests
   `ProcessFaceTests.S22184_`.
+- **[S-22185]** **Rolled up the bar says the busiest program**: "dwm 6.1% CPU", without the room "dwm 6.1%", then the phrase ([S-22183]), then the figure
+  alone. Tests `ProcessItemsTests.S22185_`.
 - **[S-22186]** **A render's processes are made up and nobody is asked about them**: a sample has no process id and says that it has no executable
   (`SampleRows`), for `ProcessApps` asks Windows for the program behind an id and would draw this PC's. Tests `ProcessItemsTests.S22186_`.
