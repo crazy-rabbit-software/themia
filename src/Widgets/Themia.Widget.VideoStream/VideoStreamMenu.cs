@@ -4,16 +4,13 @@ using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Parts;
 using Themia.Widget.VideoStream;
 
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-473] The camera stream's options, all on its page ([S-3719]): its parts' cards first ([S-19003]: the hover
-/// controls, the status chip), Appearance ([S-3723]), the address and how often it is read; after a divider how the
-/// picture fills and turns; then a note on what the right-click menu does. It has
-/// no settings page.
+/// [S-473] The camera stream's options, all on its page ([S-3719]): the address and how often it is read; after a divider how the
+/// picture fills and turns; then a note on what the right-click menu does. The title bar's lines are the host's ([S-20293]).
 /// </summary>
 internal static class VideoStreamMenu
 {
@@ -27,9 +24,6 @@ internal static class VideoStreamMenu
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
-
-        // [S-1312] [S-19003] Its parts: the hover controls and the status chip, each at every size.
-        PartLines.Add<VideoStreamPart, VideoStreamParts>(menu, config);
 
         var lines = menu.Lines;
         lines.Add(WidgetMenuLines.SetsUp(AddressLine(menu, config)));
@@ -48,11 +42,6 @@ internal static class VideoStreamMenu
         lines.Add(menu.Steps(Glyphs.Rotate, VideoStreamStr.VideoStream_RotationLabel.Text(),
             [(StreamRotation.None, "0°"), (StreamRotation.Quarter, "90°"), (StreamRotation.Half, "180°"), (StreamRotation.ThreeQuarter, "270°")],
             config.EffectiveRotation, value => config.Rotation = value));
-
-        // [S-11208] The shape the card keeps; its height follows its width.
-        lines.Add(menu.Choice(Glyphs.FullScreen, VideoStreamStr.VideoStream_Aspect.Text(),
-            [(StreamAspect.Wide, "16:9"), (StreamAspect.Standard, "4:3"), (StreamAspect.Square, "1:1"), (StreamAspect.Free, VideoStreamStr.VideoStream_AspectFree.Text())],
-            config.EffectiveAspect, value => config.Aspect = value));
 
         lines.Add(SettingsLine.Separator);
         lines.Add(WidgetMenuLines.Note(VideoStreamStr.WidgetsC_VideoStream_Settings_Note.Text()));
@@ -92,5 +81,5 @@ internal static class VideoStreamMenu
 
     /// <summary>"Live" for zero, else the interval with its unit ("10 s", "5 min").</summary>
     private static string Interval(int seconds)
-        => seconds == VideoStreamRules.LiveRefreshSeconds ? VideoStreamStr.VideoStream_Menu_Live.Text() : DurationEntry.Format(seconds, DurationUnit.Seconds);
+        => seconds == VideoStreamRules.LiveRefreshSeconds ? VideoStreamStr.WidgetsC_VideoStream_Status_Live.Text() : DurationEntry.Format(seconds, DurationUnit.Seconds);
 }

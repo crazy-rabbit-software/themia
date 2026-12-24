@@ -26,6 +26,6 @@ public readonly record struct DecodeTarget(int Width, int Height, StreamFit Fit,
 
 /// <summary>
 /// [S-1313] What came with a decoded frame: the camera's own size (before the decode scaled it to
-/// the tile) and how it arrived, for the camera's status chip and hover strip.
+/// the tile) and how it arrived.
 /// </summary>
 public readonly record struct FrameFacts(int SourceWidth, int SourceHeight, StreamTransport Transport);

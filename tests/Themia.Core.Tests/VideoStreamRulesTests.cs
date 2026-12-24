@@ -7,27 +7,12 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// The video stream's shared rules (the SDK's): the title, the reconnect backoff, rotation, and what a
+/// The video stream's shared rules (the SDK's): the reconnect backoff, rotation, and what a
 /// reply's content type makes of it. The config's own are its module's (VideoStreamConfigTests) and the
 /// module host's (VideoStreamHostTests).
 /// </summary>
 public class VideoStreamRulesTests
 {
-    [Fact]
-    public void S460_the_title_is_the_cameras_host_and_port()
-        => Assert.Equal("192.168.1.50:8080", VideoStreamRules.Title("http://192.168.1.50:8080/?action=stream"));
-
-    [Fact]
-    public void S460_a_default_port_is_left_out_of_the_title()
-        => Assert.Equal("cam.example.com", VideoStreamRules.Title("https://cam.example.com/s"));
-
-    [Theory]
-    [InlineData("")]
-    [InlineData("nonsense")]
-    [InlineData("rtsp://cam/live")]
-    public void S460_no_usable_address_means_no_title_so_the_card_uses_the_widget_name(string url)
-        => Assert.Equal(string.Empty, VideoStreamRules.Title(url));
-
     [Fact]
     public void S464_the_backoff_doubles_from_two_seconds()
     {

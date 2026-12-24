@@ -1915,8 +1915,8 @@ registration path: when a table becomes a descriptor member, the table is delete
   *M4 part B, group 7 as built (2026-10-18): files and launchers.* Four widget projects, one per commit:
   `Themia.Widget.RecentFiles`, `.VideoStream`, `.Shortcuts` and `.Folder`, each its config (styles and
   enums with it), descriptor (on its module), view, preview, settings page (`<Name>Settings.Rows`; none
-  for Recent files, as before, [S-1750]), its own rules (`RecentFilesLayout`; `StreamChromeRules` with
-  `FrameRateMeter`, and `ShownWatch`; `ShortcutRules`, `ShortcutDrop`, `ShortcutLayout`,
+  for Recent files, as before, [S-1750]), its own rules (`RecentFilesLayout`; `StreamArrangement`,
+  `StreamWords` and `ShownWatch`; `ShortcutRules`, `ShortcutDrop`, `ShortcutLayout`,
   `ShortcutSelection`; `FolderColumns`, `FolderFilter`, `FolderGesture`, `FolderHistory`, `FolderLasso`,
   `FolderLayout`, `FolderMenu`, `FolderRules`, `FolderSelection`), its strings as `<Name>Str`, its glyph
   where only it drew it (Recent files, the camera, Shortcuts), its SPEC section and its tests. The
@@ -1933,7 +1933,7 @@ registration path: when a table becomes a descriptor member, the table is delete
   `SurfaceDrops`, `ItemClickMode`, `InstalledApp`, `RecentFile` with `RecentFileRules`, `VideoStreamRules`
   with `StreamTransport`, `StreamFit`, `HlsVariants`, the app layouts `AppLayoutModel`, `LayoutTree` and
   `LayoutPlan`, `SiteIcons.FaviconOf`; the shared files split per widget first: `RecentFilesLayout`,
-  `StreamChromeRules`, `LayoutWindows` and Core's `DropUrls` stayed apart), and the contracts, each an
+  the stream's own rules, `LayoutWindows` and Core's `DropUrls` stayed apart), and the contracts, each an
   `IWidgetHost` member over the host's one service, the Win32, COM, OLE and sockets staying host code:
   `FileIcons` (`IFileIcons`), `FileClipboard` (`IFileClipboard`), `Folders` (`IFolders`: the listing, the
   watch, the repository's status, Explorer's New file types, a ZIP; `FolderWatch` is the `IFolderWatch`),

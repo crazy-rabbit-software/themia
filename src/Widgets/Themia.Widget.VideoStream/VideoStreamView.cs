@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
@@ -10,9 +11,14 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Bases.Picture;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.VideoStream;
 using Windows.Graphics.Imaging;
@@ -23,9 +29,9 @@ using Windows.Media.Streaming.Adaptive;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// A camera on the desktop: the widget is the picture, on the picture base ([S-18710], <see cref="PictureView"/>): its
-/// optional chrome is the base's chip and its hover item ([S-1312], <c>VideoStreamView.Overlay.cs</c>), its states the base's
-/// message ([S-1314]).
+/// A camera on the desktop: the widget is the picture, edge to edge under the title bar every list has ([S-21345],
+/// <see cref="HeadFrame"/>, <see cref="StreamPanel"/>), and the bar says whether that picture is live ([S-21346]). A stream that is
+/// paused or gave up keeps its last picture, dimmed, with its age ([S-21347]).
 /// <para>
 /// The cost is a socket that stays open and a JPEG decoded per frame, for as long as the picture
 /// can be seen. So the session runs only while it can: it is torn down when the widget is paused,
@@ -38,24 +44,25 @@ namespace Themia.App.Widgets;
 /// stream — a desktop of MJPEG cameras never loads the media pipeline at all.
 /// </para>
 /// </summary>
-internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IStreamSink, IWidgetKeys, IWidgetTopEdge, IWidgetCorners
+internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IStreamSink, IWidgetKeys, IWidgetTopEdge, IWidgetInset, IWidgetCorners, IWidgetGroundAware
 {
     /// <summary>[S-5700] It owns its top edge: the stream runs edge to edge.</summary>
     public bool OwnsTopEdge => true;
 
+    /// <summary>[S-21345] The picture ends on the card's edges on every ground; the words keep their own distances.</summary>
+    public ContentInset Inset => ContentInset.None;
+
     private const string Scope = "video-stream";
 
-    private readonly RotatedBox _frame = new();
+    /// <summary>The title bar over the picture.</summary>
+    private readonly HeadFrame _frame = new(ownsTopEdge: true);
+    private readonly StreamPanel _panel = new();
 
-    /// <summary>[S-18710] The picture base the stream is drawn on: the frame its picture, the chrome its chip and item.</summary>
-    private readonly PictureView _view;
+    /// <summary>[S-468] The picture as it is turned: the decoded frames, or Windows' player for a video.</summary>
+    private readonly RotatedBox _turned = new();
     private readonly Image _picture = new() { Stretch = Stretch.Uniform };
     private SoftwareBitmapSource? _pictureSource;
 
-    /// <summary>
-    /// A Debug render's still (`Preview/`): the frame is handed in and no session is ever opened, so a
-    /// render never reaches a camera. Always false outside a render.
-    /// </summary>
     /// <summary>[S-11850] A sample's still (<see cref="ShowSampleAsync"/>): no session is started over it.</summary>
     private bool _still;
     private ShownWatch? _shown;
@@ -65,6 +72,28 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     private IDisposable? _session;
     private StreamPhase _phase = StreamPhase.Connecting;
     private string? _detail;
+
+    // What stands at the bar's end.
+    private readonly LineParts _trail = new();
+    private readonly StreamMarkView _mark = new();
+    private readonly TextBlock _words = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+    private readonly Border _press = new() { Width = FamilyShape.LineButton, Height = FamilyShape.LineButton };
+    private readonly TextRuler _ruler = new();
+
+    private readonly Stopwatch _clock = Stopwatch.StartNew();
+    private readonly Ticker.Slot _age = new();
+    private Ticker? _ticker;
+    private WidgetArea _area;
+    private WidgetGround _ground;
+
+    /// <summary>[S-21347] When the picture on the card came, by the running clock; null: none is kept.</summary>
+    private TimeSpan? _cameAt;
+
+    /// <summary>The address that picture came from: another one's is never shown for it.</summary>
+    private string _cameFrom = string.Empty;
+
+    /// <summary>The camera's own picture size.</summary>
+    private (int Width, int Height) _size;
 
     /// <summary>The address and cadence the running session was started for, so a cosmetic change does not reconnect.</summary>
     private (string Url, int Refresh) _sessionKey;
@@ -89,18 +118,23 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _picture.HorizontalAlignment = HorizontalAlignment.Center;
         _picture.VerticalAlignment = VerticalAlignment.Center;
         _picture.Visibility = Visibility.Collapsed;
-        _frame.Children.Add(_picture);
+        _turned.Children.Add(_picture);
+        _panel.Hold(_turned);
+        _panel.PictureSized += UpdateTarget;
 
-        // [S-18711] The turned frame (the decoded picture, or Windows' player for a video) is the base's picture.
-        _view = new PictureView(host);
-        _view.Picture.Hold(_frame);
-        Children.Add(_view);
-
-        // The base reveals its hover item itself; the chrome is drawn again as the pointer comes and goes (the age's tick).
-        PointerEntered += OnPointerEntered;
-        PointerExited += OnPointerGone;
-        PointerCanceled += OnPointerGone;
-        PointerCaptureLost += OnPointerGone;
+        // [S-21345] From 100 high the bar stands over the picture; a lower card has its own row.
+        _frame.Add(_panel);
+        _frame.Least(static () => new HeadItem(StreamArrangement.BarWide, StreamArrangement.BarFrom - HeadLayout.NaturalBand, Own: true));
+        _frame.BodySized = _ => Render();
+        _frame.Titled(static () => VideoStreamStr.WidgetsA_Catalog_VideoStream_Label.Text());
+        _frame.Head.Searchable = false;
+        Family.Figures(_words);
+        _words.VerticalAlignment = VerticalAlignment.Center;
+        _trail.Add(LinePartKind.Problem, _mark);
+        _trail.Add(LinePartKind.Label, _words);
+        _trail.Add(LinePartKind.Button, _press);
+        _frame.Head.Trail = _trail;
+        Children.Add(_frame);
     }
 
     // ---- IWidgetView ---------------------------------------------------------------------------
@@ -111,22 +145,41 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _ticker = ticker;
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
         _pictureSource ??= new SoftwareBitmapSource();
         _picture.Source = _pictureSource;
         _shown ??= new ShownWatch(this, _ => Reconcile());
         ApplyConfig(config);
     }
 
-    public void Bind(IWidgetSurface surface) => _surface = surface;
+    public void Bind(IWidgetSurface surface)
+    {
+        _surface = surface;
+        _frame.Attach(surface);
+    }
 
     /// <summary>[S-11883] The picture runs into the card's corners.</summary>
-    public void ApplyCorners(CornerRadius corners) => _view.Corners(corners);
+    public void ApplyCorners(CornerRadius corners) => CornerRadius = corners;
+
+    public void ApplyGround(WidgetGround ground)
+    {
+        _ground = ground;
+        Render();
+    }
+
+    public void ApplySize(WidgetArea area)
+    {
+        _area = area;
+        _frame.Size(area);
+        Render();
+    }
 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as VideoStreamConfig ?? new VideoStreamConfig();
+        _frame.Show(_config.Head);
 
-        _frame.Turn = _config.EffectiveRotation;
+        _turned.Turn = _config.EffectiveRotation;
         var stretch = StretchFor(_config.EffectiveFit);
         _picture.Stretch = stretch;
 
@@ -135,7 +188,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
             _videoElement.Stretch = stretch;
         }
 
-        UpdateTarget();
+        UpdateTarget(_box);
         Reconcile();
     }
 
@@ -151,8 +204,10 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _shown?.Dispose();
         _shown = null;
         StopSession();
-        StopChrome();
+        _age.Dispose();
+        _frame.Detach();
         _ticker = null;
+        _cameAt = null;
 
         // Release the last frame's surface too; a detached widget holds nothing.
         _picture.Source = null;
@@ -164,13 +219,15 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
 
     /// <summary>
     /// [S-469] Pause is a state flipped while looking at the camera, so it lives on the widget, not in settings.
-    /// [S-1746] Rotation is how the picture looks: it is in the settings (and the overlay), not on the menu.
+    /// [S-21345] Rotate stands beside it, with the title bar's own lines first.
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
     [
+        .. _frame.Actions,
         _config.Paused
             ? new WidgetAction(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false))
             : new WidgetAction(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true)),
+        new WidgetAction(Glyphs.Rotate, VideoStreamStr.VideoStream_Rotate.Text(), Rotate),
         new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
     ];
 
@@ -200,9 +257,9 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     {
         _config.Rotation = VideoStreamRules.NextRotation(_config.EffectiveRotation);
         _surface?.RequestSave();
-        _frame.Turn = _config.Rotation;
-        UpdateTarget();
-        RenderChrome();
+        _turned.Turn = _config.Rotation;
+        UpdateTarget(_box);
+        Render();
     }
 
     /// <summary>[S-465] Reconnect now, with the backoff reset.</summary>
@@ -227,6 +284,15 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
 
         var resolved = _config.ResolvedUrl;
         var key = (resolved.Url, _config.EffectiveRefreshSeconds);
+        if (!_still && !string.Equals(_cameFrom, resolved.Url, StringComparison.Ordinal))
+        {
+            // Another camera: the old one's picture is not its last.
+            _cameFrom = resolved.Url;
+            _cameAt = null;
+            _size = default;
+            _phase = StreamPhase.Connecting;
+            _detail = null;
+        }
 
         if (!resolved.IsValid || _config.Paused || _still || _shown is not { IsShown: true })
         {
@@ -252,7 +318,6 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _sessionKey = key;
         _phase = StreamPhase.Connecting;
         _detail = null;
-        ForgetFrames();
         _session = _widgetHost.Streams.Open(uri, key.Item2, DecodeTargetNow, this);
         Render();
     }
@@ -271,16 +336,20 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     /// </summary>
     private DecodeTarget DecodeTargetNow() => _target;
 
-    private void UpdateTarget()
+    private void UpdateTarget(GraphBox box)
     {
+        _box = box;
         var scale = XamlRoot?.RasterizationScale ?? 1;
         _target = new DecodeTarget(
-            (int)Math.Ceiling(_area.Width * scale),
-            (int)Math.Ceiling(_area.Height * scale),
+            (int)Math.Ceiling(box.Width * scale),
+            (int)Math.Ceiling(box.Height * scale),
             _config.EffectiveFit,
             VideoStreamRules.IsSideways(_config.EffectiveRotation));
         CapBitrate();
     }
+
+    /// <summary>The picture's box in the card.</summary>
+    private GraphBox _box;
 
     /// <summary>
     /// [S-6602] Cap the HLS player at the smallest rendition that fills the tile at its physical size
@@ -314,7 +383,6 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
 
         _phase = phase;
         _detail = detail;
-        NotePhase(phase);
         Render();
     }
 
@@ -326,8 +394,20 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
             return;
         }
 
-        NoteFrame(facts);
+        Came(facts.SourceWidth, facts.SourceHeight);
         _ = ShowFrameAsync(source, frame);
+    }
+
+    /// <summary>[S-21347] A picture came. An open stream says "Live" whatever its rate, so only a new shape, a first picture or an interval's draws the words again.</summary>
+    private void Came(int width, int height)
+    {
+        var first = _cameAt is null || _size != (width, height);
+        _cameAt = _clock.Elapsed;
+        _size = (width, height);
+        if (first || _config.EffectiveRefreshSeconds > VideoStreamRules.LiveRefreshSeconds)
+        {
+            Render();
+        }
     }
 
     private async Task ShowFrameAsync(SoftwareBitmapSource source, SoftwareBitmap frame)
@@ -354,7 +434,6 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
             return;
         }
 
-        _transport = transport;
         _variants = variants;
         _ = PlayVideoAsync(uri, transport);
     }
@@ -455,7 +534,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         };
 
         _videoElement.SetMediaPlayer(_player);
-        _frame.Children.Add(_videoElement);
+        _turned.Children.Add(_videoElement);
     }
 
     private void OnMediaOpened(MediaPlayer sender, object args)
@@ -464,12 +543,11 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
             if (!_detached && _showingVideo)
             {
                 _phase = StreamPhase.Live;
-                _reconnects = 0;
 
-                // [S-1313] The player knows the video's own size; there is no per-frame rate to measure.
+                // The player knows the video's own size.
                 if (_player?.PlaybackSession is { } playback)
                 {
-                    _facts = new FrameFacts((int)playback.NaturalVideoWidth, (int)playback.NaturalVideoHeight, _transport);
+                    Came((int)playback.NaturalVideoWidth, (int)playback.NaturalVideoHeight);
                 }
 
                 Render();
@@ -497,7 +575,6 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         StopSession();
         _phase = StreamPhase.Retrying;
         _detail = detail;
-        NotePhase(StreamPhase.Retrying);
         Render();
 
         var retry = DispatcherQueue.CreateTimer();
@@ -514,7 +591,12 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     /// <summary>Release the player entirely: a paused or hidden camera keeps no media pipeline alive.</summary>
     private void StopVideo()
     {
-        _showingVideo = false;
+        if (_showingVideo)
+        {
+            // Windows' player takes its picture with it: a stopped video keeps none.
+            _showingVideo = false;
+            _cameAt = null;
+        }
 
         if (_player is null)
         {
@@ -537,7 +619,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         if (_videoElement is not null)
         {
             _videoElement.SetMediaPlayer(null);
-            _frame.Children.Remove(_videoElement);
+            _turned.Children.Remove(_videoElement);
             _videoElement = null;
         }
     }
@@ -551,6 +633,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _ => Stretch.Uniform,
     };
 
+    /// <summary>[S-21346] The whole card as it is now: the bar's end, the picture's room and what stands beside it.</summary>
     private void Render()
     {
         if (_detached)
@@ -559,73 +642,106 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         }
 
         var resolved = _config.ResolvedUrl;
-        var hasAddress = resolved.Problem != WebUrlProblem.Empty;
-        var look = StreamChromeRules.Look(hasAddress, resolved.IsValid, _config.Paused, _phase);
-
-        // The picture shows only for a valid address with nothing to say; no address at all is the
-        // card's Set up row ([S-1862]).
-        var live = resolved.IsValid && look is null;
-        _picture.Visibility = live && !_showingVideo ? Visibility.Visible : Visibility.Collapsed;
-
+        var state = StreamWords.State(resolved.IsValid, _config.Paused, _phase);
+        var age = Aged();
+        var every = _config.EffectiveRefreshSeconds;
+        var words = StreamWords.Of(Strings.Current, state, age, DateTime.Now, every);
+        _picture.Visibility = _showingVideo ? Visibility.Collapsed : Visibility.Visible;
         if (_videoElement is not null)
         {
-            _videoElement.Visibility = live && _showingVideo ? Visibility.Visible : Visibility.Collapsed;
+            _videoElement.Visibility = _showingVideo ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        if (look is not { } state)
+        var open = state == StreamState.Live && every == VideoStreamRules.LiveRefreshSeconds;
+        var told = new StreamTold(
+            state,
+            resolved.IsValid,
+            _frame.Head.Title,
+            words,
+            age is { } old ? StreamWords.Age(Strings.Current, open ? TimeSpan.Zero : old) : null,
+            Aspect,
+            _config.EffectiveFit,
+            Sentence(state, resolved));
+
+        var bar = _frame.Head.Visibility == Visibility.Visible;
+        _panel.Controls(Button, Over(state));
+        _panel.Show(told, bar ? StreamRoom.UnderBar : _config.Head.Place == HeadPlace.Hidden ? StreamRoom.Bare : StreamRoom.Card);
+        if (bar)
         {
-            _view.Unsay();
-            RenderChrome();
-            return;
+            RenderBar(told);
         }
 
-        // [S-1314] [S-18714] The base's message in place of the picture: the sentence (the stream's own words for what went
-        // wrong), and its one action.
-        string sentence;
-        var glyph = VideoStreamModule.Glyph;
-        if (!resolved.IsValid)
-        {
-            sentence = Explain(resolved.Problem);
-        }
-        else if (_config.Paused)
-        {
-            sentence = VideoStreamStr.VideoStream_Paused.Text();
-            glyph = Glyphs.Pause;
-        }
-        else
-        {
-            sentence = _phase switch
-            {
-                StreamPhase.Connecting => VideoStreamStr.VideoStream_Connecting.Text(),
-                StreamPhase.Unsupported => _detail ?? VideoStreamStr.WidgetsC_VideoStream_NotCamera.Text(),
-                _ => VideoStreamStr.WidgetsC_VideoStream_UnavailableRetrying.Text(),
-            };
-        }
+        // A picture under the bar parts itself from it; on an empty card the hairline does.
+        _frame.Ground = told.HasPicture ? WidgetGround.Transparent : _ground;
 
-        switch (state.Action)
-        {
-            case StreamAction.Retry:
-                _view.Say(state.Kind, glyph, sentence, Str.Common_Retry.Text(), RefreshNow);
-                break;
-            case StreamAction.Resume:
-                _view.Say(state.Kind, glyph, sentence, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false));
-                break;
-            default:
-                _view.Say(state.Kind, glyph, sentence);
-                break;
-        }
-
-        // Why the last attempt failed, beside the sentence, for whoever wants to know.
-        if (_phase == StreamPhase.Retrying && !string.IsNullOrEmpty(_detail) && resolved.IsValid && !_config.Paused)
-        {
-            ToolTipService.SetToolTip(_view.Message, $"{sentence}\n{_detail}");
-        }
-
-        RenderChrome();
+        // The age is said again while it grows; an open stream's never does, and a still (the sample) stands.
+        _age.Set(_ticker, age is { } shown && !open && !_still && _shown is { IsShown: true } ? StreamWords.Tick(shown) : TimeSpan.Zero, Render);
     }
 
-    /// <summary>[S-1110] The message and the chrome again; the picture is untouched.</summary>
-    private void OnLanguage(Locale locale) => Render();
+    /// <summary>[S-21346] The mark, the longest words that leave the name whole, and the button, as the bar's width holds them.</summary>
+    private void RenderBar(StreamTold told)
+    {
+        var mark = StreamWords.Mark(told.State);
+        var button = _area.Width >= StreamArrangement.ButtonFrom ? Button(StreamWords.Button(told.State, told.Usable)) : null;
+        var room = FamilySpace.Within(_area.Width)
+            - _ruler.Wide(told.Name, FamilyType.BodyStrong)
+            - (mark == StreamMark.None ? 0 : StreamMarkView.Wide(mark) + FamilySpace.S2)
+            - (button is null ? 0 : FamilyShape.LineButton + FamilySpace.S2)
+            - (2 * HeadLayout.PartGap);
+        var said = _area.Width >= StreamArrangement.WordsFrom
+            ? StreamArrangement.Longest([.. told.Words.Select(w => _ruler.Wide(w, FamilyType.Caption))], room)
+            : -1;
+
+        _mark.Show(mark);
+        _words.Text = said < 0 ? string.Empty : told.Words[said];
+        _press.Child = button;
+        _trail.Want(_mark, mark != StreamMark.None);
+        _trail.Want(_words, said >= 0);
+        _trail.Want(_press, button is not null);
+        _trail.InvalidateMeasure();
+        _frame.Head.InvalidateMeasure();
+    }
+
+    private TimeSpan? Aged() => _cameAt is { } at ? _clock.Elapsed - at is var age && age > TimeSpan.Zero ? age : TimeSpan.Zero : null;
+
+    /// <summary>The picture's shape as it is turned.</summary>
+    private double? Aspect => _size is { Width: > 0, Height: > 0 } size
+        ? VideoStreamRules.IsSideways(_config.EffectiveRotation) ? (double)size.Height / size.Width : (double)size.Width / size.Height
+        : null;
+
+    /// <summary>[S-21346] Why there is no picture, for the states that will not mend themselves in a moment.</summary>
+    private string? Sentence(StreamState state, WebUrlResult resolved) => state switch
+    {
+        StreamState.Refused when !resolved.IsValid => Explain(resolved.Problem),
+        StreamState.Refused => StreamWords.Refusal(Strings.Current, _detail, Uri.TryCreate(resolved.Url, UriKind.Absolute, out var uri) ? uri.Host : null),
+        StreamState.Dropped => VideoStreamStr.WidgetsC_VideoStream_UnavailableRetrying.Text(),
+        _ => null,
+    };
+
+    private FrameworkElement? Button(StreamButton button) => button switch
+    {
+        StreamButton.Pause => ToolLine.Button(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true)),
+        StreamButton.Play => ToolLine.Button(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false)),
+        StreamButton.Refresh => ToolLine.Button(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
+        _ => null,
+    };
+
+    /// <summary>[S-21345] The buttons over the picture, the context menu's: Pause or Resume, Rotate, Refresh.</summary>
+    private IReadOnlyList<PlateButton> Over(StreamState state) =>
+    [
+        state == StreamState.Paused
+            ? new PlateButton(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false), Main: true)
+            : new PlateButton(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true), Main: true),
+        new PlateButton(Glyphs.Rotate, VideoStreamStr.VideoStream_Rotate.Text(), Rotate),
+        new PlateButton(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
+    ];
+
+    /// <summary>[S-1110] The words again; the picture is untouched.</summary>
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Render();
+    }
 
     private static string Explain(WebUrlProblem problem) => problem switch
     {

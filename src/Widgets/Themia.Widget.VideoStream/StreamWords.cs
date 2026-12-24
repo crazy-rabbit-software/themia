@@ -1,0 +1,161 @@
+using Themia.App.Services.Web;
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
+using Themia.Core.Settings;
+
+namespace Themia.Widget.VideoStream;
+
+/// <summary>[S-21346] What the stream is doing, as its card says it.</summary>
+public enum StreamState
+{
+    /// <summary>No answer yet.</summary>
+    Connecting,
+
+    /// <summary>Its pictures come.</summary>
+    Live,
+
+    /// <summary>The user stopped it.</summary>
+    Paused,
+
+    /// <summary>It gave no picture and is tried again.</summary>
+    Dropped,
+
+    /// <summary>The address cannot be used, or answered with something that is no picture.</summary>
+    Refused,
+}
+
+/// <summary>[S-21346] The mark before the state's words.</summary>
+public enum StreamMark
+{
+    None,
+
+    /// <summary>The accent's dot: live.</summary>
+    Dot,
+
+    /// <summary>The caution's glyph: no picture.</summary>
+    Warning,
+}
+
+/// <summary>[S-21346] The one button beside the state.</summary>
+public enum StreamButton
+{
+    None,
+    Pause,
+    Play,
+    Refresh,
+}
+
+/// <summary>[S-21346] The stream's state, its mark, its button and its words. Pure.</summary>
+public static class StreamWords
+{
+    public static StreamState State(bool addressValid, bool paused, StreamPhase phase) => !addressValid ? StreamState.Refused
+        : paused ? StreamState.Paused
+        : phase switch
+        {
+            StreamPhase.Live => StreamState.Live,
+            StreamPhase.Connecting => StreamState.Connecting,
+            StreamPhase.Unsupported => StreamState.Refused,
+            _ => StreamState.Dropped,
+        };
+
+    public static StreamMark Mark(StreamState state) => state switch
+    {
+        StreamState.Live => StreamMark.Dot,
+        StreamState.Dropped or StreamState.Refused => StreamMark.Warning,
+        _ => StreamMark.None,
+    };
+
+    /// <summary>The button the state asks for; an address that cannot be used has none, only the settings mend it.</summary>
+    public static StreamButton Button(StreamState state, bool addressValid) => state switch
+    {
+        _ when !addressValid => StreamButton.None,
+        StreamState.Paused => StreamButton.Play,
+        StreamState.Dropped or StreamState.Refused => StreamButton.Refresh,
+        StreamState.Live => StreamButton.Pause,
+        _ => StreamButton.None,
+    };
+
+    /// <summary>
+    /// [S-21346] The ways to say the state, the longest first. <paramref name="age"/>: how old the picture on the card is (null: none came);
+    /// <paramref name="now"/>: the clock; <paramref name="every"/>: the seconds between two pictures (0: a stream held open).
+    /// </summary>
+    public static IReadOnlyList<string> Of(Locale locale, StreamState state, TimeSpan? age, DateTime now, int every)
+    {
+        switch (state)
+        {
+            case StreamState.Live:
+                return [every > VideoStreamRules.LiveRefreshSeconds && age is { } since ? Age(locale, since) : VideoStreamStr.WidgetsC_VideoStream_Status_Live.Text(locale)];
+            case StreamState.Paused:
+                var paused = VideoStreamStr.VideoStream_Paused.Text(locale);
+
+                // A clock time says the day it is read on: an older picture's would mislead.
+                return age is { } old && old < TimeSpan.FromDays(1)
+                    ? [VideoStreamStr.VideoStream_PausedAt.Format(locale, ("time", LocaleFormat.Time(locale, now - old))), paused]
+                    : [paused];
+            case StreamState.Dropped when age is { } gone:
+                var lasted = Length(gone);
+                return
+                [
+                    VideoStreamStr.VideoStream_NoPictureRetrying.Format(locale, ("time", lasted)),
+                    VideoStreamStr.VideoStream_NoPicture.Format(locale, ("time", lasted)),
+                    Age(locale, gone),
+                    lasted,
+                ];
+            case StreamState.Connecting:
+                return [VideoStreamStr.VideoStream_Connecting.Text(locale)];
+            default:
+                return [];
+        }
+    }
+
+    /// <summary>[S-21346] How old a picture is: "now", "4 s ago", "2 min ago", "3 h ago".</summary>
+    public static string Age(Locale locale, TimeSpan age)
+    {
+        if (age < TimeSpan.FromSeconds(1))
+        {
+            return VideoStreamStr.WidgetsC_VideoStream_Age_Now.Text(locale);
+        }
+
+        if (age < TimeSpan.FromMinutes(1))
+        {
+            return VideoStreamStr.WidgetsC_VideoStream_Age_Seconds.Format(locale, ("value", (long)age.TotalSeconds));
+        }
+
+        return age < TimeSpan.FromHours(1)
+            ? VideoStreamStr.WidgetsC_VideoStream_Age_Minutes.Format(locale, ("value", (long)age.TotalMinutes))
+            : VideoStreamStr.WidgetsC_VideoStream_Age_Hours.Format(locale, ("value", (long)age.TotalHours));
+    }
+
+    private static string Length(TimeSpan length) => length < TimeSpan.FromMinutes(1)
+        ? DurationEntry.Format(Math.Floor(length.TotalSeconds), DurationUnit.Seconds)
+        : DurationEntry.Format(Math.Floor(length.TotalMinutes), DurationUnit.Minutes);
+
+    /// <summary>
+    /// [S-21346] Why there is no picture. What the connection said stands as it is unless it holds anything like an address (a host with its
+    /// dots or its port, <paramref name="host"/> itself, any
+    /// host the guard refused): that is never drawn, the plain sentence stands for it.
+    /// </summary>
+    public static string Refusal(Locale locale, string? detail, string? host = null)
+    {
+        var said = (detail ?? string.Empty).Trim();
+        var refused = Str.Shell_Net_HostRefused.Format(("host", "\n")).Split('\n');
+        if ((!string.IsNullOrEmpty(host) && said.Contains(host, StringComparison.OrdinalIgnoreCase))
+            || (said.StartsWith(refused[0], StringComparison.Ordinal) && said.EndsWith(refused[^1], StringComparison.Ordinal)))
+        {
+            said = string.Empty;
+        }
+
+        for (var i = 1; i < said.Length - 1; i++)
+        {
+            if (said[i] is '.' or ':' && !char.IsWhiteSpace(said[i - 1]) && !char.IsWhiteSpace(said[i + 1]))
+            {
+                said = string.Empty;
+            }
+        }
+
+        return said.Length > 0 ? said : VideoStreamStr.VideoStream_Refused.Text(locale);
+    }
+
+    /// <summary>[S-1313] How often a picture <paramref name="age"/> old is said again: each second in its first minute, then four times a minute.</summary>
+    public static TimeSpan Tick(TimeSpan age) => age < TimeSpan.FromMinutes(1) ? TimeSpan.FromSeconds(1) : TimeSpan.FromSeconds(15);
+}
