@@ -84,7 +84,7 @@ internal sealed partial class CalendarView
                 case StripPart.Events:
                     var beside = width >= StripCard.BesideWidth * Unit;
                     var row = width < CalendarBar.LeastWidth * Unit ? EventRowLayout.Regular : EventRowLayout.Dense;
-                    List(panel, part.Box, EventLines(room, row, chosen, Asked().Last, gaps: beside && height >= 380 * Unit, heading: beside && height >= 260 * Unit, wholeTo: card.Parts.Any(p => p.Part == StripPart.AllDay) ? last : null));
+                    List(panel, part.Box, EventLines(room, row, chosen, Asked().Last, gaps: beside && height >= 380 * Unit, heading: beside && height >= 260 * Unit, wholeTo: card.Parts.Any(p => p.Part == StripPart.AllDay) ? last : null, told: true));
                     break;
 
                 case StripPart.AllDay:

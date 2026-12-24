@@ -452,7 +452,8 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   numbers where one such month stands whole. Tests `CalendarCardsTests.S21835_`.
 - **[S-21836]** **The week strip is seven columns as high as their days are booked**, the busiest filling its column, parted by the calendars in their colours, under their
   weekdays, numbers and hours ("3h", "free", "all day"; only today's where the seven do not stand). A day an event lasts whole is tinted in its colour. Under or, from 720 wide,
-  beside them the chosen day's events ([S-21828]); a click on a day chooses it. A smaller card says today's booked hours, with the columns as soon as
+  beside them the chosen day's events ([S-21828]); a click on a day chooses it. Today's hours
+  or "free" stand once: with nothing to list for today no line says so again. A smaller card says today's booked hours, with the columns as soon as
   they stand. Tests `CalendarCardsTests.S21836_`.
 - **[S-21837]** **Every time and length in their sentences is the app's one wording** (`CardWords` over [S-21864]): "3h today", "12h booked", "Next at 11:00 AM".
   A date or a range is said whole or not at all: a range that does not stand falls back to its first day. A name alone may be cut,
