@@ -116,6 +116,11 @@ internal sealed partial class MusicView : PlacedPanel, IWidgetView, IWidgetOpens
         _previous = Bare(ControlsBlock.IconButton(Glyphs.Previous, MusicStr.WidgetsB_Music_Previous.Text(), () => _feed.Press(MediaTransport.Previous)));
         _next = Bare(ControlsBlock.IconButton(Glyphs.Next, MusicStr.WidgetsB_Music_Next.Text(), () => _feed.Press(MediaTransport.Next)));
         _play = ControlsBlock.IconButton(Glyphs.Play, MusicStr.WidgetsB_Music_Play.Text(), () => _feed.Press(MediaTransport.PlayPause), main: true);
+        foreach (var (button, kind) in new[] { (_previous, "Button"), (_next, "Button"), (_play, "AccentButton") })
+        {
+            Reaching(button, kind);
+        }
+
         _playBare = Bare(ControlsBlock.IconButton(Glyphs.Play, MusicStr.WidgetsB_Music_Play.Text(), () => _feed.Press(MediaTransport.PlayPause)));
         _opensLight = new OpensLight(this, () => Opens is not null && _surface?.EditMode != true);
     }
@@ -130,6 +135,17 @@ internal sealed partial class MusicView : PlacedPanel, IWidgetView, IWidgetOpens
         }
 
         return button;
+    }
+
+    /// <summary>[S-21083] A button whose clear border is pressed too: its ground and its fill stay inside the border in every state.</summary>
+    private static void Reaching(Button button, string kind)
+    {
+        button.BackgroundSizing = BackgroundSizing.InnerBorderEdge;
+        button.BorderBrush = Family.Brush(ColourRole.Clear);
+        foreach (var state in new[] { "PointerOver", "Pressed", "Disabled" })
+        {
+            button.Resources[$"{kind}BorderBrush{state}"] = Family.Brush(ColourRole.Clear);
+        }
     }
 
     public void Bind(IWidgetSurface surface)
@@ -197,13 +213,20 @@ internal sealed partial class MusicView : PlacedPanel, IWidgetView, IWidgetOpens
         foreach (var spot in lay.Spots)
         {
             var part = Part(spot, now, width, height);
+            if (part is Button button)
+            {
+                var (left, top, right, bottom) = MusicLayout.Reach(lay, spot, width, height);
+                Reach(button, spot, new Thickness(left, top, right, bottom));
+                Put(button, new GraphBox(spot.X - left, spot.Y - top, button.Width, button.Height));
+                continue;
+            }
 
             // The slider's thumb is a hair taller than its band: it stands on the band's middle.
             var tall = part is LevelSlider ? Math.Max(spot.Height, LevelSlider.Band) : spot.Height;
             Put(part, new GraphBox(spot.X, spot.Y + ((spot.Height - tall) / 2), spot.Width, tall));
         }
 
-        var tip = now.HasTrack ? $"{now.Title}\n{now.Subtitle}".Trim() : MusicRules.StatusMessage(now.State);
+        var tip = now.HasTrack ? $"{now.Title}\n{now.Subtitle}".Trim() : now.State == MusicState.Loading ? MusicWords.Nothing(now.State, Strings.Current) : MusicRules.StatusMessage(now.State);
         ToolTipService.SetToolTip(this, tip.Length > 0 ? tip : null);
     }
 
@@ -235,6 +258,16 @@ internal sealed partial class MusicView : PlacedPanel, IWidgetView, IWidgetOpens
         }
     }
 
+    /// <summary>[S-21083] The button's ground in its spot, and round it the clear border that is pressed too.</summary>
+    private static void Reach(Button button, MusicSpot spot, Thickness border)
+    {
+        button.BorderThickness = border;
+        (button.Width, button.Height) = (border.Left + spot.Width + border.Right, border.Top + spot.Height + border.Bottom);
+
+        // The outer corner: the ground inside the border keeps the family's.
+        button.CornerRadius = new CornerRadius(FamilyShape.Radius + Math.Max(Math.Max(border.Left, border.Right), Math.Max(border.Top, border.Bottom)));
+    }
+
     private static Button Dressed(Button button, MusicSpot spot, string glyph, string name, bool enabled)
     {
         ControlsBlock.Reglyph(button, glyph, name);
@@ -245,7 +278,6 @@ internal sealed partial class MusicView : PlacedPanel, IWidgetView, IWidgetOpens
             AutomationProperties.SetName(button, name);
         }
 
-        (button.Width, button.Height) = (spot.Width, spot.Height);
         button.IsEnabled = enabled;
         return button;
     }

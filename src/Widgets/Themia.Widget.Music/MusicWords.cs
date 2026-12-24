@@ -37,7 +37,7 @@ public static class MusicWords
             MusicRules.Clock(position), Left(position, length, locale), Widest, MusicStr.Music_TimeLeft.Format(locale, ("time", Widest)))
         {
             Nothing = Nothing(now.State, locale),
-            Nobody = MusicStr.Music_NoMusic.Text(locale),
+            Nobody = now.State == MusicState.Loading ? Nothing(now.State, locale) : MusicStr.Music_NoMusic.Text(locale),
             Hint = now.State == MusicState.Loading ? string.Empty : MusicStr.Music_StartSong.Text(locale),
         };
     }
@@ -49,8 +49,8 @@ public static class MusicWords
     /// <summary>[S-21088] The widest time the clock writes, in hours, every figure an 8: what stands on a card never follows a track's length.</summary>
     public const string Widest = "88:88:88";
 
-    /// <summary>[S-21089] Nothing playing, with a player or without one; before the first reading, that it reads.</summary>
-    public static string Nothing(MusicState state, Locale locale) => MusicRules.StatusMessage(state == MusicState.Loading ? state : MusicState.Idle, locale);
+    /// <summary>[S-21089] Nothing playing, with a player or without one; before the first reading "Loading…" at every size, short enough for a small box and never that there is no music.</summary>
+    public static string Nothing(MusicState state, Locale locale) => state == MusicState.Loading ? Strings.Get(locale, Str.Common_Loading) : MusicRules.StatusMessage(MusicState.Idle, locale);
 
     /// <summary>
     /// [S-11321] What the cover's picture was read for: the track and the reading of the session's media properties
