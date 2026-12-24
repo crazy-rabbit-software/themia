@@ -36,7 +36,7 @@ public static class ScreenTimeBars
     /// <summary>How faint a day that is not the chosen one is.</summary>
     public const double Faint = 0.45;
 
-    private const double Share = 0.68, ShareOfMany = 0.7, Radius = 2, DayFrom = 32, InitialFrom = 15;
+    private const double Share = 0.68, ShareOfMany = 0.7, Radius = 2, DayFrom = 32, InitialFrom = 19;
 
     /// <summary>The least height of the bars under the times over them.</summary>
     private const double TimedLeast = 32;
@@ -69,9 +69,10 @@ public static class ScreenTimeBars
     /// <summary>
     /// Draw <paramref name="chart"/> in <paramref name="box"/>. <paramref name="names"/>: the days named under the bars.
     /// <paramref name="times"/>: each day's time over its bar, whole or short, where a chart of seven has the room for
-    /// that form's widest over every one: all of them alike or none, by the box alone.
+    /// that form's widest over every one: all of them alike or none, by the box alone. <paramref name="namesBy"/>: the width the days' names
+    /// are chosen by where the same chart is narrower in a higher card.
     /// </summary>
-    public static void Draw(FaceDraw draw, ScreenTimeChart chart, DipRect box, FaceSay says = FaceSay.Days, bool names = true, bool times = false)
+    public static void Draw(FaceDraw draw, ScreenTimeChart chart, DipRect box, FaceSay says = FaceSay.Days, bool names = true, bool times = false, double namesBy = double.PositiveInfinity)
     {
         ArgumentNullException.ThrowIfNull(draw);
         ArgumentNullException.ThrowIfNull(chart);
@@ -185,15 +186,18 @@ public static class ScreenTimeBars
                 return true;
             }
 
+            // The room without what the times keep at the sides: a higher card with times names its days as fully.
+            var by = Math.Min(box.Width, namesBy);
+            var room = count > 1 ? (by - Math.Min(wide, Math.Floor(by / count * Share))) / (count - 1) : by;
             if (count > 7)
             {
                 Ends(b => b.Date);
             }
-            else if (step >= DayFrom && Fits(b => b.Day))
+            else if (room >= DayFrom && Fits(b => b.Day))
             {
                 Each(b => b.Day);
             }
-            else if (step >= InitialFrom && Fits(b => b.Initial))
+            else if (room >= InitialFrom && Fits(b => b.Initial))
             {
                 Each(b => b.Initial);
             }
