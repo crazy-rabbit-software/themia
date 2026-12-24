@@ -44,9 +44,9 @@
     "sun.tomorrowShort"
   ],
   "sun.answer.sunrise": "Sunrise in {span}",
-  "sun.answer.sunriseShort": "Sunrise {span}",
+  "sun.answer.sunriseShort": "Rise {span}",
   "sun.answer.sunset": "Sunset in {span}",
-  "sun.answer.sunsetShort": "Sunset {span}",
+  "sun.answer.sunsetShort": "Set {span}",
   "sun.at.sunrise": "Sunrise {time}",
   "sun.at.sunset": "Sunset {time}",
   "sun.axis.noon": "Noon {time}",

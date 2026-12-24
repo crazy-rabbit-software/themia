@@ -43,6 +43,12 @@ public sealed record SunWords
 
     public required IReadOnlyList<string> Answer { get; init; }
 
+    /// <summary>
+    /// [S-21251] What each wording of <see cref="Answer"/> holds its room for: either event a day away. So by day and by night, in every season, the box
+    /// alone gives the sentence its wording and its size.
+    /// </summary>
+    public IReadOnlyList<IReadOnlyList<string>> AnswerHeld { get; init; } = [];
+
     public required IReadOnlyList<string> Line { get; init; }
 
     /// <summary>The line of a card with no room for the figure: the event's time leads it.</summary>
@@ -120,6 +126,7 @@ public sealed record SunWords
                 (sunset ? SunStr.Sun_Answer_Sunset : SunStr.Sun_Answer_Sunrise).Format(locale, ("span", span)),
                 (sunset ? SunStr.Sun_Answer_SunsetShort : SunStr.Sun_Answer_SunriseShort).Format(locale, ("span", span)),
             ],
+            AnswerHeld = [Either(SunStr.Sun_Answer_Sunset, SunStr.Sun_Answer_Sunrise), Either(SunStr.Sun_Answer_SunsetShort, SunStr.Sun_Answer_SunriseShort)],
             Line = length is null ? [] : Lines(locale, sky, next, length, zone, widest),
             LineWithTime = length is null ? [time] : [SunStr.Sun_LightShortAt.Format(locale, ("time", time), ("span", length)), time],
             Figure = (time, other is null ? string.Empty : (sunset ? SunStr.Sun_Rose : SunStr.Sun_Set).Format(locale, ("time", otherTime))),
@@ -127,6 +134,8 @@ public sealed record SunWords
             Facts = facts,
             Noon = noon,
         };
+
+        string[] Either(params SunStr[] sentences) => [.. sentences.Select(sentence => sentence.Format(locale, ("span", HeldTime.Length(locale, TimeSpan.FromDays(1)))))];
     }
 
     /// <summary>[S-21251] The day's length, on the day it is, and against yesterday's where that is a minute or more.</summary>
@@ -203,7 +212,7 @@ public sealed record SunWords
         SunFact? Ahead(int month) => month < sky.Ahead.Count ? AheadOf(locale, sky.Ahead[month], zone) : null;
         return columns => columns switch
         {
-            1 => [Held(sky.Light ? [last, Ahead(0), first, noon] : [first, Ahead(0), noon])],
+            1 => [Held(sky.Light ? [last, Ahead(0), first, noon, Ahead(1), Ahead(2)] : [first, Ahead(0), noon, Ahead(1), Ahead(2)])],
             _ => Filled(Held(last, first, noon), Held(Ahead(0), Ahead(1), Ahead(2))),
         };
 

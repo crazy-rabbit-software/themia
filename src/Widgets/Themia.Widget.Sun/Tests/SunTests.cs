@@ -107,6 +107,27 @@ public sealed class SunTests
         CardWalk.Same(At(10, 42), At(16, 18));
     }
 
+    /// <summary>The box alone gives the sentence its size: by day and by night, in every season, it has the same.</summary>
+    [Fact]
+    public void S21251_the_sentence_has_one_size_by_day_and_by_night_in_every_season()
+    {
+        AnswerSheet[] sheets =
+        [
+            .. from month in new[] { 3, 6, 9, 12 }
+               from hour in new[] { 1, 12, 22 }
+               let sky = SunSky.Of(new DateTimeOffset(2026, month, 21, hour, 42, 0, TimeSpan.FromHours(1)), 47.37, 8.54, Zurich)
+               select SunCard.Sheet(SunWords.Of(Locale.En, sky, Zurich), path: true),
+        ];
+        for (var width = 160; width <= 800; width += 10)
+        {
+            for (var height = 100; height <= 300; height += 10)
+            {
+                var steps = sheets.Select(sheet => CardWalk.Lay(sheet, width, height).Pieces.First(p => p.Part == AnswerPart.Text).Step.FontSize).Distinct().ToList();
+                Assert.True(steps.Count == 1 && (width < 320 || steps[0] == FamilyType.TitleSize), $"{width}x{height}: {string.Join(", ", steps)}");
+            }
+        }
+    }
+
     [Fact]
     public void S21254_a_day_nothing_rises_or_sets_on_has_no_path()
     {

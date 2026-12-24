@@ -34,7 +34,7 @@ public static class SunCard
             Tile = Said(AnswerLine.Caption(Texts(w => w.Tile.Over)), AnswerLine.Title(Text(w => Span(w.Tile.Figure))), AnswerLine.Caption(Text(w => w.Tile.Under))),
             TileFoot = path ? TileFoot : 0,
             TileFootEdge = true,
-            Answer = Texts(w => w.Answer),
+            Answer = [.. Texts(w => w.Answer).Select((text, i) => i < words.AnswerHeld.Count ? text.Holding([.. words.AnswerHeld[i].Select(held => (AnswerText)held)]) : text)],
             Line = Texts(w => w.Line),
             NarrowLine = Texts(w => w.LineWithTime),
             StripLine = Texts(w => w.LineWithTime),

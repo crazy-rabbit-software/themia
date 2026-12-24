@@ -25,13 +25,15 @@ words the frame gets), `SunView.cs` (the path), `SunMenu.cs` (the shared place l
   (`SunTests.S21251_`). A row too narrow for a time drops its AM or PM, never cuts it. Spans, times and dates are the app's one
   formatter's (`Formatting.Duration`, `LocaleFormat`). The line over a small box's reading has wordings down to one word ("Sunrise 8:11 AM",
   "Sunrise 8:11", "Rise 8:11", "Rise"; "Sunrise in", "Sunrise", "Rise"; "Light all day", "Light"), as the frame draws it whole or not at
-  all. Tests `SunWordsTests.S21251_`, `SunTests.S21251_`.
+  all. The sentence stands at one size by day and by night, in every season (M5 of the review of 2026-12-24): "Sunrise in 9h 12m" has "Rise 9h 12m"
+  as its shorter wording, so that it has one the figure leaves room at that size, and every wording holds its room for either event a day away. Tests
+  `SunWordsTests.S21251_`, `SunTests.S21251_`.
 - **[S-21252]** **The path** is the sun's real one between its rise at the card's left edge and its set at the right
   (`SkyTrack.Points`), its top the day's own noon: what has passed the accent over its wash, a dot at now, the rest quiet. After
   sunset it is the coming day's, quiet and with no dot. Its axis says Sunrise, Sunset, and from 260 wide the noon with its time. A
-  tile has the path alone, 26 high on its foot.
+  tile has the path alone, 26 high on its foot. It is never higher than half the card's width ([S-21270]).
 - **[S-21253]** **The facts**: last light and first light (the civil dusk and dawn), the sunset in one month, how high the sun
-  stands at noon; at night the coming first light stands first. Beside each other today's facts are the first column and the coming
+  stands at noon, and in a higher card the sunsets in two and three months; at night the coming first light stands first. Beside each other today's facts are the first column and the coming
   sunsets (one, two and three months on) the second, never mixed. A date a
   month on that the month does not have is its last day. Tests `SunWordsTests.S21253_`.
 - **[S-21254]** **Where nothing rises or sets** the answer is "Light all day" or "Dark all day", its line the date of the next sunset
