@@ -552,6 +552,36 @@ public sealed class BoardTests
     }
 
     [Fact]
+    public void S21895_a_card_that_says_when_or_who_says_it_in_every_larger_one()
+    {
+        var failures = new List<string>();
+        foreach (var now in new[] { At(23, 10, 42), At(23, 11, 10), At(23, 8, 5) })
+        {
+            var facts = Real(now: now);
+            var until = ScheduleWords.When(facts.Locale, facts.Next!, facts.Scope.Now, facts.Scope.Zone);
+            var said = new Dictionary<(double, double), (bool Until, bool Name)>();
+            foreach (var width in Enumerable.Range(4, 14).Select(i => i * 10.0))
+            {
+                foreach (var height in Enumerable.Range(2, 23).Select(i => i * 10.0))
+                {
+                    var texts = AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), width, height).OfType<BoardText>().ToList();
+                    said[(width, height)] = (texts.Any(t => t.Text.Contains(until, StringComparison.Ordinal)), texts.Any(t => t.Opens == facts.Next));
+                    failures.AddRange(texts.Where(t => t.Box.Y < 0 || t.Box.Y + t.Box.Height > height).Select(t => $"{width}x{height}: {t.Text} outside"));
+                    foreach (var before in new[] { (width - 10, height), (width, height - 10) })
+                    {
+                        if (said.TryGetValue(before, out var less) && ((less.Until && !said[(width, height)].Until) || (less.Name && !said[(width, height)].Name)))
+                        {
+                            failures.Add($"{width}x{height} says less than {before}: {string.Join(" | ", texts.Select(t => t.Text))}");
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(failures.Count == 0, $"{failures.Count}:\n" + string.Join("\n", failures.Take(40)));
+    }
+
+    [Fact]
     public void S21895_the_agendas_own_row_takes_a_second_line_for_the_name()
         => Assert.All(new[] { 180.0, 200, 240 }, width => Assert.True(Assert.Single(AgendaBoard.Of(Real(), Real().Lines(Today, Today.AddDays(7), new EventListing()), width, 60).OfType<BoardRow>()).Folds));
 
