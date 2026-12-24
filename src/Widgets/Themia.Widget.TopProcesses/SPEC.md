@@ -38,7 +38,7 @@ languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   one under the name ([S-22180]). Grouped, an item is its app ([S-11932]); one item per process is none ([S-11965]).
 - **[S-9703]** **Its states through the one rule** (`MessageRules`, WR-44, WR-54): Windows not listing the
   processes with no read shown is the problem message in place of the items ("Windows would not list the
-  processes", `TopProcessesRules.Unavailable`); with a read shown its items stay. Before the hub's first read the
+  processes", in a small card "Could not load", then "Failed" ([S-22523]), with Retry, `TopProcessesRules.Unavailable`); with a read shown its items stay. Before the hub's first read the
   list stands empty, as the other system lists do. No "--" items of its own.
 - **[S-2017]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
   folder's `Taskmgr.exe`), a click on an item too; the module decides it (`TopProcessesModule.Opens`, the view's
