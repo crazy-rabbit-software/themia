@@ -618,7 +618,13 @@ public sealed partial class Chart : Grid
 
         void Column(ChartSample sample, double height, bool second)
         {
-            var (role, strength) = second ? ColourRoles.Second(sample.Role ?? _role) : (sample.Role, 1);
+            ColourRole? role = sample.Role;
+            var strength = 1d;
+            if (second)
+            {
+                (role, strength) = ColourRoles.Second(sample.Role ?? _role);
+            }
+
             var bar = new Border { Width = width, Height = height, CornerRadius = Family.Round(width, height), Opacity = strength };
             Paint(bar, role);
             Add(bar, Inside(sample.X), plot.Foot - height);
