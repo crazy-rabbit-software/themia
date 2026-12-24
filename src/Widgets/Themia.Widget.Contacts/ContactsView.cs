@@ -12,10 +12,12 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Widget.Contacts;
 using Windows.ApplicationModel.DataTransfer;
 
@@ -43,6 +45,9 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-18830] The head on the card's top edge (root [S-18800]): the list's title, its search icon.</summary>
     private readonly HeadFrame _frame = new();
     private readonly ItemList _list;
+
+    /// <summary>[S-16972] The first person in a card too small for the list.</summary>
+    private readonly ListFaceView _small = new();
     private readonly KitStatePanel _state;
     private readonly KitStatus _status;
     private readonly ContactsFeed _feed;
@@ -51,6 +56,9 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     private IDisposable? _poll;
     private ContactsConfig _config = new();
     private WidgetArea _area;
+
+    /// <summary>The whole card, by which its small face is worded.</summary>
+    private WidgetArea _card;
     private string _query = string.Empty;
     private IReadOnlyList<Contact> _visible = [];
     private bool _detached;
@@ -101,6 +109,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.BodySized = Sized;
         _frame.Over(_list);
         _frame.Message(_state);
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
         Children.Add(_frame);
 
         // [S-12481] The problem glyph and the ring, in the head before its search icon (root [S-18800]).
@@ -160,6 +169,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     public void ApplySize(WidgetArea area)
     {
+        _card = area;
         Sized(_frame.Size(area));
     }
 
@@ -329,6 +339,8 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
         _state.Hide();
         _list.Visibility = Visibility.Visible;
+        var first = _visible[0];
+        _small.Show(ContactItems.Face(_visible, _config, _card.Width, ItemRuler.Measure), side => PersonLead(first, side), first.Id);
         _list.Show(
             [.. _visible.Select(person => ContactItems.Item(person, _config))],
             _config,
@@ -336,8 +348,17 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
             ItemShape.Of(ContactItems.Parts, _config.HiddenParts) with { ColumnLeast = ContactItems.ColumnLeast(ItemDensities.Of(((IItemListLayout)_config).Arrangement)) });
     }
 
+    /// <summary>The first person's initials for the small face, <paramref name="side"/> square.</summary>
+    private ItemLeadSlot PersonLead(Contact person, double side)
+    {
+        var slot = new ItemLeadSlot(_widgetHost, side, FamilyShape.Icon, listed: true);
+        slot.Show(ContactItems.Item(person).Lead!, stock: false);
+        return slot;
+    }
+
     private void Empty()
     {
+        _small.Show(new ListFace { Glyph = Glyphs.Contact });
         _list.Show([], _config, ContactItems.Parts);
         _list.Visibility = Visibility.Collapsed;
     }

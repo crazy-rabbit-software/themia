@@ -5,6 +5,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
 
 namespace Themia.Widget.Contacts;
 
@@ -85,6 +86,43 @@ public static class ContactItems
 
         static ItemFact[] One(ItemFact? fact) => fact is null ? [] : [fact];
         static ItemLine? Line(ItemLine line) => line.IsEmpty ? null : line;
+    }
+
+    /// <summary>
+    /// [S-16972] What a card too small for the list says (root [S-22110]): there is no count worth one, so the first person, whom they are with and their
+    /// number, by what the list's items say, then the names after them; the monogram where no name fits.
+    /// It says of them what the item of a list <paramref name="width"/> wide says, so a higher card never says less.
+    /// </summary>
+    public static ListFace Face(IReadOnlyList<Contact> people, IItemListLayout config, double width, ItemMeasure measure)
+    {
+        ArgumentNullException.ThrowIfNull(people);
+        ArgumentNullException.ThrowIfNull(config);
+        var density = ItemDensities.Of(config.Arrangement);
+        return new ListFace
+        {
+            First = people.Count == 0 ? null : First(people[0]),
+            Others = [.. people.Skip(1).Select(p => p.Name)],
+            Row = ItemLayout.RowNatural(density),
+            Glyph = Glyphs.Contact,
+        };
+
+        ListFaceItem First(Contact person)
+        {
+            var narrow = width < ItemRows.Narrow;
+            var phone = config.HiddenParts.Contains(ItemPart.End) ? null : ItemFact.Of(person.Phone);
+            var work = config.HiddenParts.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(person.Company) ?? ItemFact.Of(person.JobTitle);
+
+            // A narrow Dense item says the number under the name where it stands whole.
+            var number = narrow && density == ItemDensity.Dense && phone is not null && measure.Of(phone, FamilyType.Caption) <= FamilySpace.Within(width);
+            return new ListFaceItem(person.Name)
+            {
+                Short = [person.Name.Split(' ')[0], Formatting.Monogram(person.Name)],
+                End = phone,
+                EndFrom = ItemRows.Narrow,
+                Second = density == ItemDensity.Compact ? null : number ? phone : work,
+                Lead = narrow || density == ItemDensity.Compact || config.HiddenParts.Contains(ItemPart.Lead) ? ItemLeadKind.None : ItemLeadKind.Person,
+            };
+        }
     }
 
     /// <summary>The width a Compact item says the company from, beside a name and a number.</summary>
