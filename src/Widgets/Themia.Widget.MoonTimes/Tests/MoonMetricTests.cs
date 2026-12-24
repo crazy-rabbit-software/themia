@@ -83,6 +83,22 @@ public sealed class MoonMetricTests
     }
 
     [Fact]
+    public void S22451_on_its_day_the_least_box_says_no_days_and_a_narrow_card_how_much_is_lit()
+    {
+        var card = Card(MoonTimeKind.NextFull, At(12, 24, 12));
+
+        Assert.Equal("Today", Assert.Single(card.Figures).Text);
+        Assert.Equal("0d", card.Dot!.Text);
+        Assert.Contains("100% lit now", FactPlans.Texts(FactPlans.Of(card, 110, 100)));
+    }
+
+    [Theory]
+    [InlineData(MoonTimeKind.Rise)]
+    [InlineData(MoonTimeKind.Set)]
+    public void S22450_a_time_never_stands_without_a_name_from_40_by_40(MoonTimeKind kind)
+        => Assert.All(new[] { (40.0, 40.0), (50, 40), (60, 60), (100, 30) }, box => Assert.True(FactPlans.Of(Card(kind, Eve), box.Item1, box.Item2).Shows(FactSpot.Name), $"{box}"));
+
+    [Fact]
     public void S22451_each_phase_card_has_a_row_of_the_other_one()
     {
         Assert.Contains(Card(MoonTimeKind.NextNew, Eve).Rows, r => r.Row.Name == "Full moon" && r.Row.Values[0].Text == "Tomorrow, Dec 24");

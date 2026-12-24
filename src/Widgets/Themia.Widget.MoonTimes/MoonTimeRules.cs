@@ -116,7 +116,7 @@ public static class MoonTimeRules
     private static FactCard Event(Sky sky, bool rises)
     {
         IReadOnlyList<string> names = [(rises ? MoonTimesStr.WidgetsC_Moon_Rise : MoonTimesStr.WidgetsC_Moon_Set).Text()];
-        IReadOnlyList<string> tags = [names[0], (rises ? MoonTimesStr.MoonTimes_Tag_Rise : MoonTimesStr.MoonTimes_Tag_Set).Text()];
+        IReadOnlyList<string> tags = [names[0], (rises ? MoonTimesStr.MoonTimes_Tag_Rise : MoonTimesStr.MoonTimes_Tag_Set).Text(), (rises ? MoonTimesStr.WidgetsC_Moon_Short_Rise : MoonTimesStr.WidgetsC_Moon_Short_Set).Text()];
         if ((rises ? sky.Coming.Rise : sky.Coming.Set) is not { } at)
         {
             var stays = sky.Coming.Next is null && sky.Up;
@@ -239,6 +239,9 @@ public static class MoonTimeRules
 
         FactWords[] tonight = Tonight(sky) is { } up ? [up] : [];
         FactWords[] means = days <= 1 ? [.. tonight, lit] : [lit, .. tonight];
+
+        // On a narrow card the first piece without room ends the lines, and the share always has it.
+        FactWords[] narrow = [lit, .. tonight];
         return new FactCard(FactClass.Moment, [Name(full)], figures)
         {
             Kind = FigureKind.Text,
@@ -248,8 +251,8 @@ public static class MoonTimeRules
             Note = note.FirstOrDefault(),
             Context = means,
             Line = days == 0 ? means : note,
-            Tile = [.. note, .. means],
-            Stack = days == 0 ? means : [FactHeld.Of(Close(days), Counts.Select(Close)), .. means],
+            Tile = [.. note, .. narrow],
+            Stack = days == 0 ? narrow : [FactHeld.Of(Close(days), Counts.Select(Close)), .. narrow],
             Picture = Cycle(sky, full),
             Rows = Now(sky, full, days == 0),
         };
@@ -358,8 +361,8 @@ public static class MoonTimeRules
     /// <summary>"tomorrow", "in 15 days": the cycle is good to under a day, so never hours.</summary>
     private static string In(int days) => days == 1 ? Str.FactsSky_Tomorrow.Text() : LocaleFormat.Relative(Strings.Current, RelativeUnit.Day, days);
 
-    /// <summary>"15d".</summary>
-    private static string Days(int days) => Formatting.Duration(Strings.Current, TimeSpan.FromDays(days), 1);
+    /// <summary>"15d", "0d" on the day itself: the formatter says no time at all as "0s".</summary>
+    private static string Days(int days) => days == 0 ? Str.WidgetsB_Units_Days.Format(("days", days)) : Formatting.Duration(Strings.Current, TimeSpan.FromDays(days), 1);
 
     /// <summary>A time to go in whole minutes, rounded down; the last minute is one, never none.</summary>
     private static TimeSpan Whole(TimeSpan span) => TimeSpan.FromMinutes(Math.Max(1, Math.Floor(span.TotalMinutes)));
