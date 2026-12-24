@@ -41,8 +41,11 @@ public abstract class SystemMetricPart
     public virtual Action? Refresh => null;
 
 #if DEBUG
-    /// <summary>[S-1942] Debug renders: the read <c>--state unavailable</c> shows, a thing not on this machine; null where the kind cannot be absent.</summary>
-    public virtual FactCard? Absent() => null;
+    /// <summary>
+    /// [S-14605] Debug renders: the kind's own states and the read each shows, in the order <c>--render states</c> lists them; a family writes
+    /// them in its own <c>Preview/</c> file. "unavailable" is a thing not on this machine ([S-1942]).
+    /// </summary>
+    public virtual IReadOnlyList<PreviewRead> PreviewReads => [];
 #endif
 }
 

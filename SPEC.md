@@ -12677,7 +12677,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   The multi-row facts kinds (`airFacts`, `cpuFacts`, `gpuFacts`, `memoryFacts`, `networkFacts`, `pingFacts`,
   `batteryFacts`, `driveFacts`, `sunTimes`, `moonTimes`) are gone, with their pick, its sizing (`FactsRules`, `SkyFacts`)
   and its menu line.
-- **[S-14605]** Debug renders: every family's own states (sample, stale, failed, unavailable, ...). `--style gauge` draws the gauge, `--span h` the hours.
+- **[S-14605]** Debug renders: every family's own states (sample, stale, failed, unavailable, ...); a system family names its own with the read each
+  shows beside its part (`SystemMetricPart.PreviewReads`), the shared view lists and shows them. `--style gauge` draws the gauge, `--span h` the hours.
 - **[S-14606]** *(Retired 2026-11-20: a one-time load conversion; the owner's state has loaded through it (owner, asked
   whether to delete the load-time conversions now: yes). A stored facts card is an unknown kind now: dropped loudly,
   [S-6908].)* **A placed facts card is replaced in place** (owner, 2026-11-20, asked what becomes of one: "Each placed

@@ -14,10 +14,12 @@ using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.BatteryFacts;
 
-/// <summary>Debug renders only (Preview/, [S-11850]): what <c>--state unavailable</c> draws.</summary>
+/// <summary>Debug renders only (Preview/, [S-11850]): the states of a battery's fact.</summary>
 internal sealed partial class BatteryMetricPart
 {
     /// <summary>[S-1942] A desktop's read on any machine.</summary>
-    public override FactCard? Absent()
-        => MetricRules.Plain(BatteryKinds.Of(key), BatteryDetailRules.Sheet(Strings.Current, new BatteryPower(false, null, true, false, null), null));
+    public override IReadOnlyList<PreviewRead> PreviewReads =>
+    [
+        new("unavailable", () => MetricRules.Plain(BatteryKinds.Of(key), BatteryDetailRules.Sheet(Strings.Current, new BatteryPower(false, null, true, false, null), null))),
+    ];
 }

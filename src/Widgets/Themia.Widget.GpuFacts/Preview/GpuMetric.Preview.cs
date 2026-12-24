@@ -16,9 +16,12 @@ using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.GpuFacts;
 
-/// <summary>Debug renders only (Preview/, [S-11850]): what <c>--state unavailable</c> draws.</summary>
+/// <summary>Debug renders only (Preview/, [S-11850]): the states of a graphics card's fact.</summary>
 internal sealed partial class GpuMetricPart
 {
     /// <summary>[S-1942] No adapter, on any machine.</summary>
-    public override FactCard? Absent() => MetricRules.Plain(GpuKinds.Of(key), GpuDetailRules.Absent(Strings.Current, GpuFactsStr.Details_Gpu_None.Text()));
+    public override IReadOnlyList<PreviewRead> PreviewReads =>
+    [
+        new("unavailable", () => MetricRules.Plain(GpuKinds.Of(key), GpuDetailRules.Absent(Strings.Current, GpuFactsStr.Details_Gpu_None.Text()))),
+    ];
 }
