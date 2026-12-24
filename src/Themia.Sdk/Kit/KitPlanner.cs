@@ -33,13 +33,6 @@ public enum KitRowLook
     Table,
 
     /// <summary>
-    /// [S-7036] A scheduled item: its calendar's colour as a 2 px bar in the lead, the title, the
-    /// start as its value, the span and where on the second line. Rows of one height in pages with
-    /// day headings ([S-7035]). The agenda.
-    /// </summary>
-    Schedule,
-
-    /// <summary>
     /// [S-7037] An item with a check: the lead is the check (a ring, the accent's filled tick when done,
     /// the ring in the item's tone when it is late), the title struck through when done, the due as its
     /// value in the item's tone, the subtitle (a list's name) on the second line. Rows in one or two
@@ -267,7 +260,6 @@ public static class KitPlanner
 
         return spec.Look switch
         {
-            KitRowLook.Schedule => Scheduled(area, choices),
             KitRowLook.Check => KitChecks.Plan(area, spec, choices),
             _ => Rows(area, spec, choices),
         };
@@ -401,20 +393,5 @@ public static class KitPlanner
                 _ => new KitColumnFit(c, MinWidth(c), 0),
             }),
         ];
-    }
-
-    // ---- the schedule look ([S-7035], [S-7036]) -------------------------------------------------
-
-    /// <summary>
-    /// [S-7036] The schedule's plan: one column, rows of the lines its config states (the title and its
-    /// start, the span and where under them), headings one row of 28.
-    /// </summary>
-    private static KitPlan Scheduled(WidgetArea area, KitChoices choices)
-    {
-        // [S-11541] A schedule that states its rows: one column, its lines (the span and where on the
-        // second) at every size; the pages hold the rows its height was made for.
-        var chosen = KitSizing.ClampLines(choices.Rows.Lines);
-        var reach = Reach(area, chosen);
-        return new KitPlan(KitRowLook.Schedule, 1, Math.Max(0, area.Width), chosen, true, chosen >= 2, false, true, HeadingHeight: Heading(area)).With(reach);
     }
 }

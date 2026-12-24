@@ -191,7 +191,7 @@ public sealed class ItemKit
             item.Id,
             item.Title.Length > 0 ? item.Title : spec.Untitled(),
             lead,
-            item.Subtitle ?? item.Schedule?.Span ?? string.Empty,
+            item.Subtitle ?? string.Empty,
             when.Length > 0 ? ItemEnd.Text(when) : null,
             Note: item.Badges is [{ Text: { Length: > 0 } badge }, ..] ? badge : string.Empty,
             Tooltip: item.Tooltip ?? item.Link?.OriginalString ?? string.Empty,

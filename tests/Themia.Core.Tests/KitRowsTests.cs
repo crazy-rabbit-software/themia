@@ -118,32 +118,6 @@ public sealed class KitRowsTests
         Assert.Equal(new Themia.Sdk.SizeDip(420, 30 + (5 * 30)), KitSizing.Sizing(choices.Rows, false, 420).Natural);
     }
 
-    [Fact]
-    public void S11541_a_schedule_with_rows_is_one_column_of_its_lines_at_every_size()
-    {
-        var schedule = new KitSpec(KitRowLook.Schedule, KitShow.None, () => "Untitled", () => "Empty");
-        foreach (var lines in new[] { 1, 2 })
-        {
-            var choices = new KitChoices(KitShow.None) { Rows = new KitRowsChoice(6, lines) };
-            foreach (var area in new[] { new WidgetArea(260, 100), new WidgetArea(900, 700) })
-            {
-                var plan = KitPlanner.Plan(area, schedule, choices);
-                Assert.Equal((1, lines, lines >= 2), (plan.Columns, plan.Lines, plan.Subtitle));
-
-                // [S-12807] [S-14500] Its rows stand as many as the box holds at their optimal and share it to its foot, a
-                // heading with them.
-                var reach = ItemSize.Rows(area.Height, lines, area.Grid());
-                Assert.Equal(reach.Pitch, plan.RowHeight, 6);
-                Assert.True(plan.RowHeight >= area.Grid().Whole(FamilyShape.RowHeight(lines)) - 1e-6);
-                // [S-21609] A heading is 30 whatever its rows are.
-                Assert.Equal(30, plan.HeadingHeight, 6);
-            }
-        }
-
-        // A schedule that names no rows of its own is the kit's default rows: one column too ([S-11580]).
-        Assert.Equal(1, KitPlanner.Plan(new WidgetArea(900, 700), schedule, KitShow.None).Columns);
-    }
-
     [Theory]
     [InlineData(ItemDensity.Compact, 30)]
     [InlineData(ItemDensity.Dense, 40)]

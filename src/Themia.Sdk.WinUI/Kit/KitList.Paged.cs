@@ -42,7 +42,7 @@ public sealed partial class KitList
     /// <summary>A widget's own touch on a drawn row, in every look (an event's links, [S-3623]; a task's day, [S-11925]).</summary>
     public Action<KitItem, FrameworkElement>? Decorate { get; init; }
 
-    /// <summary>A widget's own touch on a drawn day heading of the schedule look (its day's links, [S-11923]).</summary>
+    /// <summary>A widget's own touch on a drawn day heading (its day's links, [S-11923]).</summary>
     public Action<KitGroup, FrameworkElement>? DecorateHeading { get; init; }
 
     /// <summary>Called before the rows are drawn again, so a widget forgets what it touched on the old ones.</summary>

@@ -17,7 +17,6 @@ namespace Themia.Sdk.Kit;
 /// <param name="Link">The primary open target: a web address the item rules accepted.</param>
 /// <param name="Group">The group the row is in; its heading is drawn by the kit.</param>
 /// <param name="Tooltip">The row's hover text, when the spec writes one (whom a message is from, its date); else its link.</param>
-/// <param name="Schedule">[S-7036] A scheduled item's time column and details (the agenda's look).</param>
 /// <param name="Due">[S-7037] The day an item of the check look is due, in its words.</param>
 /// <param name="Value">[S-7072] A reading drawn as the row's value in place of its time (a battery's level), in the item's tone.</param>
 /// <param name="Search">[S-20452] What the head's search reads instead of the title and the subtitle, for an item that draws less (or
@@ -36,34 +35,10 @@ public sealed record KitItem(
     Uri? Link = null,
     KitGroup? Group = null,
     string? Tooltip = null,
-    KitSchedule? Schedule = null,
     KitDue? Due = null,
     string? Value = null,
     string? Search = null,
     bool SmallSubtitle = false);
-
-/// <summary>
-/// [S-7036] What a scheduled item's row shows beside its title, written by the source's rules: the
-/// time column (the start over the end, or a word such as "All day" or "Now" in the strong step, or
-/// the item's lead glyph when it has no time), the span the narrow row writes under the title, where
-/// and who, a note that always takes the second line (a birthday), and the calendar's own colour.
-/// </summary>
-/// <param name="Start">The time column's first line; null for the lead glyph instead.</param>
-/// <param name="End">Its second line (the end), shown where rows have two lines.</param>
-/// <param name="Strong">The start in the strong step (an event under way).</param>
-/// <param name="Word">The start is a word, which trims, not a clock, which is never cut.</param>
-/// <param name="Span">The time as one phrase ("10:30–11:30"), for the line under the title on a narrow row.</param>
-/// <param name="Mark">The stripe's colour, "#RRGGBB", the user's for its calendar; null for the item's tone or none.</param>
-public sealed record KitSchedule(
-    string? Start,
-    string? End = null,
-    bool Strong = false,
-    bool Word = false,
-    string? Span = null,
-    string? Where = null,
-    string? Who = null,
-    string? Note = null,
-    string? Mark = null);
 
 /// <summary>What leads a row. <see cref="KitLeadKind.Icon"/> names a <see cref="KitIcon"/>; <see cref="KitLeadKind.SiteIcon"/> a web address whose site's own icon it is.</summary>
 public readonly record struct KitLead(KitLeadKind Kind, string? Value = null, KitTone Tone = KitTone.Neutral)
