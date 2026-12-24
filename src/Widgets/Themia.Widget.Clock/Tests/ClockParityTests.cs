@@ -116,24 +116,13 @@ public sealed class ClockParityTests
     }
 
     [Theory]
-    [InlineData(0, 0, ClockOffsetMode.Utc, "UTC")]
-    [InlineData(120, 0, ClockOffsetMode.Utc, "UTC+2")]
-    [InlineData(-180, 0, ClockOffsetMode.Utc, "UTC−3")]
-    [InlineData(330, 0, ClockOffsetMode.Utc, "UTC+5:30")]
-    [InlineData(-570, 0, ClockOffsetMode.Utc, "UTC−9:30")]
-    [InlineData(540, 60, ClockOffsetMode.Local, "+8h local")]
-    [InlineData(-300, 0, ClockOffsetMode.Local, "−5h local")]
-    [InlineData(330, 120, ClockOffsetMode.Local, "+3:30h local")]
-    [InlineData(120, 120, ClockOffsetMode.Local, "same as local")]
-    public void S1485_the_offset_line_is_written_as_the_original_wrote_it(int zoneMinutes, int localMinutes, ClockOffsetMode mode, string expected)
-        => Assert.Equal(expected, ClockFormatter.OffsetText(TimeSpan.FromMinutes(zoneMinutes), TimeSpan.FromMinutes(localMinutes), mode, Locale.En));
-
-    [Fact]
-    public void S1485_no_offset_line_when_the_mode_is_none()
-    {
-        Assert.Null(ClockFormatter.OffsetText(TimeSpan.FromHours(2), TimeSpan.Zero, ClockOffsetMode.None, Locale.En));
-        Assert.Null(ClockFormatter.OffsetLine(DateTimeOffset.UtcNow, new ClockConfig(), Locale.En));
-    }
+    [InlineData(0, "UTC")]
+    [InlineData(120, "UTC+2")]
+    [InlineData(-180, "UTC−3")]
+    [InlineData(330, "UTC+5:30")]
+    [InlineData(-570, "UTC−9:30")]
+    public void S1485_an_offset_from_utc_is_written_as_the_original_wrote_it(int minutes, string expected)
+        => Assert.Equal(expected, ClockFormatter.UtcText(TimeSpan.FromMinutes(minutes)));
 
     [Fact]
     public void S1486_repair_brings_a_hand_edited_clock_back_to_its_invariants()
@@ -153,19 +142,19 @@ public sealed class ClockParityTests
 
     [Fact]
     public void S1486_a_sound_clock_needs_no_repair()
-        => Assert.Empty(new ClockConfig { TimeZoneId = "Asia/Tokyo", Style = ClockStyle.Stacked }.Repair());
+        => Assert.Empty(new ClockConfig { TimeZoneId = "Asia/Tokyo", Style = ClockStyle.Flip }.Repair());
 
     [Fact]
     public void S1483_the_new_options_survive_a_clone()
     {
         var clone = (ClockConfig)new ClockConfig
         {
-            Style = ClockStyle.Stacked,
+            Style = ClockStyle.Flip,
             OffsetMode = ClockOffsetMode.Local,
             TimeZoneId = "Asia/Tokyo",
         }.Clone();
 
-        Assert.Equal(ClockStyle.Stacked, clone.Style);
+        Assert.Equal(ClockStyle.Flip, clone.Style);
         Assert.Equal(ClockOffsetMode.Local, clone.OffsetMode);
         Assert.Equal("Asia/Tokyo", clone.TimeZoneId);
     }

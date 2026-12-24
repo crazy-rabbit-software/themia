@@ -49,7 +49,6 @@ public class ClockFormatterTests
 
         Assert.Equal($"{expectedHour}:30", reading.Time);
         Assert.Equal(expectedMeridiem, reading.Meridiem);
-        Assert.Equal(expectedHour, ClockFormatter.ToTwelveHour(hour24));
     }
 
     [Fact]
@@ -109,10 +108,8 @@ public class ClockFormatterTests
     [Theory]
     [InlineData(ClockStyle.Digital)]
     [InlineData(ClockStyle.Analog)]
-    [InlineData(ClockStyle.Stacked)]
     [InlineData(ClockStyle.Flip)]
     [InlineData(ClockStyle.Word)]
-    [InlineData(ClockStyle.Minimal)]
     public void S52_every_style_without_seconds_wakes_once_a_minute(ClockStyle style)
     {
         // Was every second for the analog face whatever the seconds switch said: no second hand
@@ -135,11 +132,9 @@ public class ClockFormatterTests
 
     [Theory]
     [InlineData(ClockStyle.Digital, true)]
-    [InlineData(ClockStyle.Stacked, true)]
     [InlineData(ClockStyle.Flip, true)]
     [InlineData(ClockStyle.Word, false)]
-    [InlineData(ClockStyle.Minimal, false)]
-    public void S6015_words_and_the_minimal_clock_never_draw_seconds_nor_wake_for_them(ClockStyle style, bool seconds)
+    public void S6015_words_never_draw_seconds_nor_wake_for_them(ClockStyle style, bool seconds)
     {
         var config = new ClockConfig { HiddenParts = [], Style = style };
 
@@ -154,10 +149,5 @@ public class ClockFormatterTests
         // Regression: the ladder counted every marker as "PM", so Tamil's "பிற்பகல்" clipped a tall clock.
         Assert.Equal("AM", ClockFormatter.WidestMeridiem(Locale.En));
         Assert.True(HeroFit.Ems(ClockFormatter.WidestMeridiem(Locale.Ta)) > 2 * HeroFit.Ems("PM"));
-
-        // [S-2449] The card is as wide as its widest time: Tamil's clock is wider than English's.
-        var english = ClockFace.Sizing(new ClockConfig(), ClockFormatter.WidestMeridiem(Locale.En));
-        var tamil = ClockFace.Sizing(new ClockConfig(), ClockFormatter.WidestMeridiem(Locale.Ta));
-        Assert.True(tamil.Natural.Width > english.Natural.Width);
     }
 }

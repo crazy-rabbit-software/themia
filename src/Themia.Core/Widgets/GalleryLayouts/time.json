@@ -165,7 +165,7 @@
             },
             {
               "pick": "date",
-              "style": "short",
+              "style": "numbers",
               "x": 18,
               "y": 20,
               "w": 16,
@@ -213,7 +213,7 @@
             },
             {
               "pick": "clock",
-              "style": "stacked",
+              "style": "word",
               "x": 19,
               "y": 12,
               "w": 16,

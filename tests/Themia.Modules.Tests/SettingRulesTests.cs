@@ -17,15 +17,15 @@ namespace Themia.Core.Tests;
 /// </summary>
 public class SettingRulesTests
 {
-    [Theory]
-    [InlineData(ClockStyle.Digital, new[] { ClockSetting.Offset })]
-    [InlineData(ClockStyle.Analog, new[] { ClockSetting.Offset })]
-    [InlineData(ClockStyle.Stacked, new[] { ClockSetting.Offset })]
-    [InlineData(ClockStyle.Flip, new[] { ClockSetting.Offset })]
-    [InlineData(ClockStyle.Word, new[] { ClockSetting.Offset })]
-    [InlineData(ClockStyle.Minimal, new ClockSetting[0])]
-    public void S6074_the_clock_offers_the_lines_its_style_draws(ClockStyle style, ClockSetting[] rows)
-        => Assert.Equal(rows, new ClockConfig { Style = style }.ShownSettings);
+    [Fact]
+    public void S6074_the_clock_offers_the_offset_beside_a_city_alone()
+    {
+        foreach (var style in Enum.GetValues<ClockStyle>())
+        {
+            Assert.Empty(new ClockConfig { Style = style }.ShownSettings);
+            Assert.Equal([ClockSetting.Offset], new ClockConfig { Style = style, TimeZoneId = "Asia/Tokyo" }.ShownSettings);
+        }
+    }
 
     [Fact]
     public void S6074_a_clock_offers_seconds_exactly_where_it_can_draw_them()

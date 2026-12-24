@@ -14,7 +14,7 @@ using Themia.Widget.Clock;
 
 namespace Themia.Widget.Clock;
 
-/// <summary>[S-6011] The clock: the time in seven styles, a zone of its own, a label and the date. SPEC.md beside this file.</summary>
+/// <summary>[S-6011] The clock: the time in four styles, in a zone of its own with its city. SPEC.md beside this file.</summary>
 public sealed class ClockModule : IWidgetModule
 {
     /// <summary>[S-2028] What a click on the card opens ([S-2000]).</summary>
@@ -29,8 +29,7 @@ public sealed class ClockModule : IWidgetModule
         Json = ClockJsonContext.Default,
         Keywords =
         [
-            "time", "timezone", "watch", "world clock", "date", "analog", "digital", "day", "today", "weekday",
-            "month", "calendar", "wallpaper",
+            "time", "timezone", "watch", "world clock", "analog", "digital", "flip", "words",
         ],
         Label = ClockStr.Widget_Clock_Label.Local(),
         Description = ClockStr.WidgetsA_Catalog_Clock_Description.Local(),
@@ -44,15 +43,21 @@ public sealed class ClockModule : IWidgetModule
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => ClockMenu.Lines(menu, (ClockConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new ClockView(host);
+    public FrameworkElement CreateView(IWidgetHost host) => new ClockView();
 
-    /// <summary>[S-2438] Its own face's sizing ([S-6011]); [S-6027] a base style's the base's own.</summary>
+    /// <summary>[S-2438] A new card of each style; every other size is its plan's (<c>ClockFace</c>).</summary>
+    internal static SizeDip Natural(ClockStyle style) => style switch
+    {
+        ClockStyle.Analog => new(170, 170),
+        ClockStyle.Word => new(300, 130),
+        ClockStyle.Flip => new(300, 120),
+        _ => new(260, 80),
+    };
+
     private static WidgetSizing Sizing(ClockConfig config)
     {
-        var use24Hour = RegionFormat.Current.Use24Hour;
-        return config.OnBase is { } on
-            ? ClockItem.Sizing(config, on, Strings.Current, use24Hour)
-            : ClockFace.Sizing(config, use24Hour ? string.Empty : ClockFormatter.WidestMeridiem(Strings.Current));
+        var natural = Natural(config.Style);
+        return WidgetSizing.Of(natural.Width, natural.Height);
     }
 }
 

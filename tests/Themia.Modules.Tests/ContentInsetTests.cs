@@ -22,16 +22,6 @@ public sealed class ContentInsetTests
     }
 
     [Theory]
-    [InlineData("clock", "digital")]
-    [InlineData("clock", "analog")]
-    [InlineData("clock", "stacked")]
-    [InlineData("clock", "flip")]
-    [InlineData("clock", "word")]
-    [InlineData("clock", "minimal")]
-    [InlineData("clock", "tile")]
-    [InlineData("date", "long")]
-    [InlineData("date", "page")]
-    [InlineData("date", "tile")]
     [InlineData("countdown", "gauge")]
     [InlineData("pomodoro", "gauge")]
     [InlineData("stopwatch", "gauge")]
@@ -40,9 +30,6 @@ public sealed class ContentInsetTests
         => Assert.Equal(ContentInset.Face, ContentInset.Of(Config(kind, style)));
 
     [Theory]
-    [InlineData("clock", "row")]
-    [InlineData("clock", "thin")]
-    [InlineData("date", "row")]
     [InlineData("countdown", "row")]
     [InlineData("weatherNow", null)]
     [InlineData("volume", "thin")]

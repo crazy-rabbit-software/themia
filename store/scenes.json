@@ -1038,7 +1038,7 @@
             140
           ],
           "bare": true,
-          "style": "minimal"
+          "style": "digital"
         },
         {
           "id": "pomodoro",
@@ -1236,20 +1236,24 @@
           ]
         },
         {
-          "id": "clock-stacked",
+          "id": "clock-tall",
           "kind": "clock",
-          "style": "stacked",
+          "style": "digital",
           "at": [
-            608,
+            678,
             300,
-            320,
-            230
+            180,
+            250
           ]
         },
         {
-          "id": "clock-minimal",
+          "id": "clock-city",
           "kind": "clock",
-          "style": "minimal",
+          "config": {
+            "timeZoneId": "Asia/Tokyo",
+            "offsetMode": "local"
+          },
+          "style": "digital",
           "at": [
             1116,
             300,

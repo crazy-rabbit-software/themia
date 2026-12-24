@@ -1,6 +1,7 @@
 using System.Globalization;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Sdk.Faces;
 using Themia.Sdk.Kit;
 using Themia.Widget.Clock;
 
@@ -11,11 +12,6 @@ public readonly record struct ClockReading(string Time, string? Meridiem, double
 
 /// <summary>
 /// Turns an instant plus a <see cref="ClockConfig"/> into display strings and hand angles.
-/// <para>
-/// Formatting is done explicitly rather than with culture patterns: the app builds with
-/// <c>InvariantGlobalization</c> (no ICU, a large part of why the AOT binary stays small), so
-/// "h:mm tt" would render with invariant-culture quirks instead of following the config.
-/// </para>
 /// <para>
 /// [S-1106] Names, dates and the meridiem come from the locale the caller passes (<see cref="LocaleFormat"/>),
 /// not from <see cref="Strings.Current"/>, so a test pins the language. [S-3773] The 12/24-hour
@@ -32,15 +28,12 @@ public static class ClockFormatter
         var local = TimeZoneInfo.ConvertTime(utcNow, zone);
 
         var hour24 = local.Hour;
-        var hour = use24Hour ? hour24 : ToTwelveHour(hour24);
 
-        // [S-1115] In the language's own digits (Arabic ٠٩:٤١), one for one, so the readout keeps
-        // the character count the clock's type ladder sizes it by.
-        var time = LocaleFormat.Digits(locale, config.DrawsSeconds
-            ? $"{Pad(hour, use24Hour)}:{local.Minute:D2}:{local.Second:D2}"
-            : $"{Pad(hour, use24Hour)}:{local.Minute:D2}");
-
-        var meridiem = use24Hour ? null : (hour24 < 12 ? LocaleFormat.Am(locale) : LocaleFormat.Pm(locale));
+        // The app's one wording of a time ([S-21473]), in the language's own digits and with its own separator; its AM or PM apart, for
+        // the face stands it beside the figures.
+        var whole = LocaleFormat.Time(locale, local.DateTime, use24Hour ? HourCycle.H24 : HourCycle.H12, config.DrawsSeconds);
+        var meridiem = use24Hour ? null : hour24 < 12 ? LocaleFormat.Am(locale) : LocaleFormat.Pm(locale);
+        var time = meridiem is null ? whole : whole.Replace(meridiem, string.Empty, StringComparison.Ordinal).Trim();
 
         // [S-51] Hands sweep rather than step, so an analog face reads correctly between ticks. A
         // face without its second hand is drawn once a minute ([S-52]): its minute hand stands on the
@@ -86,79 +79,85 @@ public static class ClockFormatter
     }
 
     /// <summary>
-    /// [S-15802] The first part of the line under the face: the city of a world clock (<see cref="Label"/>), or, for a zone
-    /// chosen that this Windows does not resolve, why the face tells local time (WR-10: the face stays and says why in a
-    /// compact line). Null for a clock on the machine's own zone.
+    /// [S-15802] [S-21474] The city of a world clock (<see cref="Label"/>) with what its line says of it (<see cref="Relations"/>); for a
+    /// zone chosen that this Windows does not resolve, why the face tells local time, in the city's place (WR-10: the face stays and
+    /// says why). Null for a clock on this PC's own zone: it has no such line.
     /// </summary>
-    public static string? Lead(ClockConfig config, Locale locale)
+    public static ClockCity? City(DateTimeOffset utcNow, ClockConfig config, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return Label(config) ?? (config.ZoneMissing ? ClockStr.Clock_ZoneMissing.Text(locale) : null);
-    }
-
-    /// <summary>[S-1485] The offset line for this instant, or null when the mode is None.</summary>
-    public static string? OffsetLine(DateTimeOffset utcNow, ClockConfig config, Locale locale)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-
-        return config.OffsetMode == ClockOffsetMode.None
-            ? null
-            : OffsetText(config.ResolveTimeZone().GetUtcOffset(utcNow), TimeZoneInfo.Local.GetUtcOffset(utcNow), config.OffsetMode, locale);
+        return Label(config) is { } city ? new ClockCity(city, Relations(utcNow, config.ResolveTimeZone(), TimeZoneInfo.Local, config.OffsetMode, locale))
+            : config.ZoneMissing ? new ClockCity(ClockStr.Clock_ZoneMissing.Text(locale), []) : null;
     }
 
     /// <summary>
-    /// [S-1485] "UTC+2", "UTC+5:30", "UTC−3" from UTC; "+8h local", "−5:30h local", "same as local"
-    /// from the machine's zone. Minus is U+2212, the typographic sign, as the original wrote it.
-    /// The UTC form stays Latin beside "UTC"; the local one takes the language's digits ([S-1115]).
+    /// [S-21474] What a city's line says after its name, the longest wording first: "tomorrow, 8h ahead", "tomorrow"; "8h ahead"
+    /// alone while the date there is this PC's. The day is one comparison of the two dates at this instant.
     /// </summary>
-    public static string? OffsetText(TimeSpan zoneOffset, TimeSpan localOffset, ClockOffsetMode mode, Locale locale)
+    public static IReadOnlyList<string> Relations(DateTimeOffset utcNow, TimeZoneInfo there, TimeZoneInfo here, ClockOffsetMode mode, Locale locale)
     {
-        switch (mode)
+        var (far, near) = (TimeZoneInfo.ConvertTime(utcNow, there), TimeZoneInfo.ConvertTime(utcNow, here));
+        var day = far.Date.CompareTo(near.Date) switch
         {
-            case ClockOffsetMode.Utc:
-                return zoneOffset == TimeSpan.Zero ? "UTC" : $"UTC{Signed(zoneOffset)}";
+            > 0 => ClockStr.Clock_Tomorrow.Text(locale),
+            < 0 => ClockStr.Clock_Yesterday.Text(locale),
+            _ => null,
+        };
+        var offset = mode switch
+        {
+            ClockOffsetMode.Utc => UtcText(far.Offset),
+            ClockOffsetMode.Local => LocalText(far.Offset - near.Offset, locale),
+            _ => null,
+        };
+        return (day, offset) switch
+        {
+            (null, null) => [],
+            (null, { } alone) => [alone],
+            ({ } alone, null) => [alone],
+            ({ } first, { } second) => [ClockStr.Clock_DayAndOffset.Format(locale, ("day", first), ("offset", second)), first],
+        };
+    }
 
-            case ClockOffsetMode.Local:
-                var difference = zoneOffset - localOffset;
-                return difference == TimeSpan.Zero
-                    ? ClockStr.WidgetsA_Clock_Offset_SameAsLocal.Text(locale)
-                    : ClockStr.WidgetsA_Clock_Offset_FromLocal.Format(locale, ("offset", LocaleFormat.Digits(locale, Signed(difference))));
-
-            default:
-                return null;
+    /// <summary>[S-21474] "8h ahead", "3h 30m behind", "45m ahead", "same time as here": a zone from this PC's, the time between in the app's one wording of a length of time (<see cref="Formatting.Duration(Locale, TimeSpan)"/>).</summary>
+    public static string LocalText(TimeSpan difference, Locale locale)
+    {
+        if (difference == TimeSpan.Zero)
+        {
+            return ClockStr.WidgetsA_Clock_Offset_SameAsLocal.Text(locale);
         }
+
+        var time = Formatting.Duration(locale, difference.Duration());
+        return (difference > TimeSpan.Zero ? ClockStr.Clock_Ahead : ClockStr.Clock_Behind).Format(locale, ("time", time));
     }
 
-    /// <summary>"+2", "−3", "+5:30": whole hours bare, minutes only when there are some.</summary>
-    private static string Signed(TimeSpan offset)
+    /// <summary>[S-1485] "UTC+2", "UTC+5:30", "UTC−3", "UTC": a zone from UTC, Latin in every language beside "UTC" ([S-1115]). Minus is U+2212, the typographic sign.</summary>
+    public static string UtcText(TimeSpan offset)
     {
-        var sign = offset < TimeSpan.Zero ? "−" : "+";
-        var magnitude = offset.Duration();
-        var hours = (int)magnitude.TotalHours;
+        if (offset == TimeSpan.Zero)
+        {
+            return "UTC";
+        }
 
-        return magnitude.Minutes == 0
-            ? $"{sign}{hours}"
-            : $"{sign}{hours}:{magnitude.Minutes:D2}";
+        var (sign, magnitude) = (offset < TimeSpan.Zero ? "−" : "+", offset.Duration());
+        return magnitude.Minutes == 0 ? $"UTC{sign}{(int)magnitude.TotalHours}" : $"UTC{sign}{(int)magnitude.TotalHours}:{magnitude.Minutes:D2}";
     }
 
-    /// <summary>12-hour clocks show 12, not 0, for both midnight and noon.</summary>
-    public static int ToTwelveHour(int hour24)
-    {
-        var hour = hour24 % 12;
-        return hour == 0 ? 12 : hour;
-    }
-
-    /// <summary>24-hour time is zero-padded; 12-hour time is not, which is what both conventions expect.</summary>
-    /// <summary>
-    /// [S-14319] The figures' widest form in <paramref name="locale"/>'s digits: the time at a two-digit hour with every figure
-    /// its script's 8 ("88:88:88", "88:88" without seconds), which the face is held to whatever time it shows.
-    /// </summary>
-    public static string Template(ClockConfig config, Locale locale)
+    /// <summary>[S-21473] Everything the clock's faces say at this instant (<see cref="ClockFace"/>).</summary>
+    public static ClockSays Says(DateTimeOffset utcNow, ClockConfig config, Locale locale, bool use24Hour)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return FigureTemplate.OfTime(LocaleFormat.Digits(locale, config.DrawsSeconds ? "10:58:58" : "10:58"));
+        var reading = Read(utcNow, config, locale, use24Hour);
+        var between = reading.Time.First(c => !char.IsDigit(c)).ToString();
+        var parts = reading.Time.Split(between);
+        var words = config.Style == ClockStyle.Word ? new ClockWords(Words(utcNow, config, locale), WordClock.Day(locale), WordClock.Lead(locale)) : null;
+        return new ClockSays(
+            parts[0],
+            parts[1],
+            parts.Length > 2 ? parts[2] : null,
+            reading.Meridiem,
+            use24Hour ? null : WidestMeridiem(locale),
+            FigureTemplate.OfTime(LocaleFormat.Digits(locale, "10")),
+            City(utcNow, config, locale),
+            words) { Between = between };
     }
-
-    private static string Pad(int hour, bool use24Hour)
-        => use24Hour ? hour.ToString("D2", CultureInfo.InvariantCulture) : hour.ToString(CultureInfo.InvariantCulture);
 }

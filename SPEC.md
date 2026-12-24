@@ -709,7 +709,7 @@ busy desktop ([S-6601]), Debug, private bytes.
   ids, duplicate ids, a config's own out-of-range values, out-of-range design values and
   off-screen geometry are all fixed, and every repair is reported. A config cannot disagree with its
   widget's kind any more: the config's discriminator is the kind ([S-6908]).
-- **[S-45]** Closed sets are enums, not strings (`FillKind`, `AppTheme`, `ClockFace`), except the
+- **[S-45]** Closed sets are enums, not strings (`FillKind`, `AppTheme`, `ClockStyle`), except the
   sets other assemblies extend: widget, provider, feature and cadence ids are validated ids, closed by
   the registry compiled in ([S-6900], [S-6902]). Widget config is a discriminated union with the discriminator written into the JSON,
   so a config can never be silently read as the wrong widget's shape. An unknown widget kind is
@@ -1422,12 +1422,9 @@ module author's guide is docs/WIDGET-KIT.md 16.
   are set again only when they change ([S-6330]).
 - **[S-6739]** *(Retired: a timer's face, `TimerFace`; the timers are items on the bases, [S-18700].)*
 - **[S-11300]** *(Retired with [S-6739]: the timers' sized face, `TimerFace.Sized`, `.Sizing`, `.Face`; [S-18700].)*
-- **[S-6740]** **Split-flap cards** (the clock's Flip style, the Countdown's; `FlipCard`, `FlipRules`):
-  one card per part of the time, 8 apart, each its figures' widest case on a family step with 12
-  either side and the step's line tall, an item of the card's item layer in the one radius with a
-  hairline split in the Track role across its middle. The step is chosen as a Readout's: the largest
-  the widget may take on which the cards, their gaps and what stands beside the row fit the width and
-  the line and its line under fit the height, never below 28.
+- **[S-6740]** **Split-flap cards** (the clock's Flip style; `FlipCard`): one card per part of the time, an item of the card's
+  item layer in the one radius with a hairline split in the Track role across its middle, its digits in its middle. How
+  large it is, and on which step its figures are, is its widget's plan's (the clock's, `ClockFace.Flip`, [S-21473]).
 - **[S-6750]** **One chart** (owner, 2026-11-19: "generally i feel like the widgets have to much variance in themselves.
   they should reuse more of the same components"): every graph widget draws through the SDK's one `Chart`
   (`Themia.Sdk.WinUI/Kit/Family/Chart.cs`) over a `ChartModel` (pure, `Themia.Sdk/Kit/Family`): the histories
@@ -5718,7 +5715,7 @@ removed, [S-1863]). Sizing rules live in Core with tests in
   row leads (they all lead or none do, [S-6711]); the sky's glyph and the low come back from 120 ([S-725]).
 - **[S-659]** *(Retired, group G5, 2026-10-29: a readout no longer fills its tile. The clock's time
   was its last user (`HeroFit.Row`, `Stacked`, `Figures`, `BaselineDrop`, the solid leading, the 0.45
-  meridiem): it is on the Hero steps now ([S-6702], [S-6737], the clock's [S-6741]..[S-6744]), so a
+  meridiem): it is on the Hero steps now ([S-6702], [S-6737], the clock's [S-21473]), so a
   larger card sets it on a larger fixed step and the room past the step is left empty ([S-666]).)*
   What stays is the measure: `HeroFit.Ems` takes Segoe UI Variable's advances by class (digit 0.58,
   colon or stop 0.25, space 0.28, "-" 0.41, "°" 0.39, capital 0.72, "M"/"W" 0.95, small letter 0.56,
@@ -10754,20 +10751,15 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   ([S-11500]), the bars draw no day line. The window is the page's choice and the Header's to name. The ready-made Screen
   time group's boxes follow (60, 116, 300). Test
   `ScreenTimeRulesTests.S12803_`.
-- **[S-12804]** **A one-readout face fills its card** (owner, 2026-11-17: "the clock widget does not stretch out to
-  fill the space properly, there is way too much spacing in it"; 2026-11-19: "the clock widget has too big of a
-  space at the top and bottom"). The clock and the Date widget plan their face on the family's step (no Size,
-  [S-2449] retired) in their natural box and scale it up as one to the card (`ReadingFit` with one part, the rule `BlockLayout` of [S-12808]: uniform) until
-  its ink, the digits' capitals and baseline rather than their line's leading, fills the card's height or the width
-  stops it, as a display clock is: a larger card is a larger face, never a band round a small one; what is left is
-  only what the card's other axis leaves, the face centred on its ink there, placed across by the alignment. The clock's dial is planned in
-  the whole box instead (its hairlines stay hairlines). The one-step climb (`ReadoutSizes.Climb`, [S-12410]) is
-  gone. Renders: `--render widget clock --style <each> --sizes range`, odd boxes.
+- **[S-12804]** **A clock's and a date's face takes the largest step its card holds** (owner, 2026-11-17: "the clock widget does not stretch
+  out to fill the space properly, there is way too much spacing in it"; 2026-11-19: "the clock widget has too big of a space at the top and
+  bottom"): each style's plan ([S-21473], [S-21476]) chooses the largest of the family's steps, 136 at most, whose block fits, placed by its digits rather
+  than their line's leading; it is never scaled to a size between two steps.
 - **[S-12805]** **The date is a widget of its own** (owner, 2026-11-17: "the clock widget should not have a date
   style as this should be moved into its own widget"): the clock has no Date style, no date line and no Show date
-  (`ClockStyle.Date`, `ClockSetting.Date`, `showDate` gone; its line under says a world clock's city and the
-  offset); the **Date** widget (`src/Widgets/Themia.Widget.Date`, [S-10800]..[S-10804]) shows today, Long, Short,
-  Numbers or a calendar Page. The ready-made group My day places a Date (Small, Long) joined under its clock.
+  (`ClockStyle.Date`, `ClockSetting.Date`, `showDate` gone; its line says a city and how
+  far it is); the **Date** widget (`src/Widgets/Themia.Widget.Date`, [S-10800]..[S-10804]) shows today, Written, as a
+  calendar Page or in Numbers. The ready-made group My day places a Date joined under its clock.
   Tests the clock's `S6011_the_clock_has_no_date_style_and_no_date_line`, the Date module's.
 - **[S-12806]** *(Amended 2026-11-23 by [S-16705]: the least is now the 12 glyph in the 4 inset, 20, not the 32. The faces are
   [S-20705]'s since 2026-12-23.)*
@@ -11168,10 +11160,9 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   side bearing ("a FontIcon at 302,16 stands over an item's text"). A glyph over the letters is still a finding.
 - **[S-14318]** **What is left of a face fills its card** (WR-1, WR-3, WR-4; the one-line exemption: "Centred is fine",
   on the axis the face does not fill). When a part of a face gives way ([S-12833]), the parts left are planned without it
-  and scale up until one axis stops them (`FaceFit.Scale`), a one-line face (the clock, the date) as any block. Was: the
+  and scale up until one axis stops them (`FaceFit.Scale`), a one-line face as any block. Was: the
   clock and the date kept the scale the part went at (`Most`), so the world clock at 350x70, its city line gone, stood
-  83 from either side and short of its top and foot: it filled neither axis. Tests `FaceFloorTests.S12833_S14318_`,
-  `ClockFaceTests.S6741_S12833_a_world_clock_whose_city_line_gave_way_fills_its_card`.
+  83 from either side and short of its top and foot: it filled neither axis. Tests `FaceFloorTests.S12833_S14318_`.
 - **[S-14319]** **A running reading never moves as it runs** (owner, 2026-11-20: "the clock right now changes its layout
   depending on the time that it shows because not all of the chars have the same width"). A readout's figures are tabular
   (`ReadoutBlock`: OpenType `tnum`, every digit one width, measured so too: `InkText.Tabular`), and a face that shows a
@@ -11242,8 +11233,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   one-line faces the owner lets stand centred on the axis they do not fill. Its least
   box is the main reading alone at 9 in the card's inset, which does not scale (what holds a reading,
   no longer a card's least: [S-20601]): the clock 48 × 32 (Digital, Minimal; 60 with seconds), Stacked 35 × 43
-  (55 with seconds), Flip 51..58 × 36..37 (its cards' room), Words 87 × 66, whatever its meridiem and line under; what the clock and the
-  date draw in a smaller card, or one of another shape, is their forms (the clock's [S-20763], the date's [S-20770]). Tests `BlockFillTests.S12833_` (the floor, scaling
+  (55 with seconds), Flip 51..58 × 36..37 (its cards' room), Words 87 × 66, whatever its meridiem and line under; the clock and the
+  date are no longer scaled at all: each takes a step by its own plan ([S-21473], [S-21476]). Tests `BlockFillTests.S12833_` (the floor, scaling
   down, monotonic), `FaceFloorTests.S12833_` (the main reading's floor, parts giving way smallest first, never drawn
   under 9, the scale only falling). **Every one-reading face states its parts** (owner, 2026-11-19:
   "do this for the other widgets too"): its kind's `FaceParts` (rows of pieces, each with the text size it gives way
@@ -12963,15 +12954,15 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   would stand upright under 9, or at least twice as large along the card's length, is written from the top down, as on a book's spine; there too a text no word of which stands across is
   cut on one turned line. A wider card never turns its text: it stays upright, wraps and is cut at a word. The card's own box is turned, so its insets,
   its alignment and its fit are the same rule on the other axis.
-- **[S-20767]** **Growing takes nothing away** (WR-157; `FormGrowth`, `GrowForm`, pure): the forms of a clock, a date and the moon are levels of what
+- **[S-20767]** **Growing takes nothing away** (WR-157; `FormGrowth`, `GrowForm`, pure): the forms of the moon are levels of what
   they say, each saying all the one before it does; a level opens at the room its new part is legible in and is open in every larger one. The highest
   open level is drawn, in the form that draws the main value largest. Under a room a level opens at, the main value is held to the size it has
   there, so it never gets smaller as the card grows and a part once shown stays. One inset for every form (`FormGrowth.InsetAt`: a tenth of a small axis, 12 from 74),
   so no edge moves as another form takes over. The texts and the sun keep the same rule in their own forms ([S-20761], the sun's [S-20775]); a line turned
-  in a column under 48 stands apart ([S-20762]). Tests `FormGrowthTests.S20767_`, and `GrowthWalk` over every clock, date, sun, moon and text: boxes
+  in a column under 48 stands apart ([S-20762]). Tests `FormGrowthTests.S20767_`, and `GrowthWalk` over every sun, moon and text: boxes
   from 20 to 800 on both axes and the diagonals.
 - **[S-20768]** **A Transparent face fills its box** (WR-127): the clock, the date, the texts, the sun and the moon keep no inset of their own on a
-  Transparent ground (`FormGrowth.NoInset`, `IWidgetInset`, `IWidgetGroundAware`): their form is fitted to the whole box, nothing overhangs it and
+  Transparent ground (`FormGrowth.NoInset`, the clock's and the date's `FaceRules.SideOf`, `IWidgetInset`, `IWidgetGroundAware`): their form is fitted to the whole box, nothing overhangs it and
   nothing is cut by it.
 - **[S-15715]** *(Retired by [S-15720]: a long text cut at the height's scale read "O." at 240 × 170.)*
 - **[S-15720]** *(Retired by [S-20761], 2026-12-23, WR-156..WR-158: a one-line text shrunk to the floor to stand whole on one line; it wraps
@@ -16918,11 +16909,6 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
 - **[S-3771]** Each format offers "Windows (…)" first, naming the value Windows has, then the
   fixed choices: 12-hour / 24-hour; Monday / Sunday / Saturday; Celsius (°C) / Fahrenheit (°F).
 - **[S-3772]** "Windows (…)" reads the user's regional format through `GetLocaleInfoEx`
-- **[S-21472]** **A face's lines** (`Themia.Sdk.Faces`; the clock's and the date's): a pure plan states every line of a face with its runs on the family's steps
-  and its box in whole DIPs from the card's top left; `FacePanel` draws them there and decides nothing. Figures are placed by their digits, from
-  cap to baseline, not by their line's leading. Which form a box takes is one rule (`FaceGrowth`): a face states its facts in one order and its
-  forms; the form that says most of that order is drawn, on the largest step that fits, and a card too small for a fact is held to the step the
-  face has where that fact joins. So a card that grows never says less and never draws its text smaller, in every language.
   (`LOCALE_SSHORTTIME`: an `H` is the 24-hour clock; `LOCALE_IFIRSTDAYOFWEEK`: 6 is Sunday, 5 Saturday, any
   other day Monday; `LOCALE_IMEASURE`: 1 is Fahrenheit), never `CultureInfo` (`InvariantGlobalization`). It
   is read again on every state change. An unreadable value falls back to the app language's habit
@@ -16932,6 +16918,11 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   Windows' first week of a year (`LOCALE_IFIRSTWEEKOFYEAR`: the one with 1 January, the first whole one, the first of four days;
   `RegionValues.FirstWeek`, no setting of its own). Where Windows does not say, a week from Monday counts by ISO 8601 and any
   other by 1 January. `WeekOfYear.DaysLeft` is the whole days after today until the year ends. Tests `WeekOfYearTests.S21471_`.
+- **[S-21472]** **A face's lines** (`Themia.Sdk.Faces`; the clock's and the date's): a pure plan states every line of a face with its runs on the family's steps
+  and its box in whole DIPs from the card's top left; `FacePanel` draws them there and decides nothing. Figures are placed by their digits, from
+  cap to baseline, not by their line's leading. Which form a box takes is one rule (`FaceGrowth`): a face states its facts in one order and its
+  forms; the form that says most of that order is drawn, on the largest step that fits, and a card too small for a fact is held to the step the
+  face has where that fact joins. So a card that grows never says less and never draws its text smaller, in every language.
 - **[S-3773]** `HourCycle.Locale` in `LocaleFormat.Time` is the clock setting once the app has read it,
   so every time a widget prints (clock, agenda, mail, countdown, sun, freshness lines) follows one
   switch. Before that (and in the tests) it is the language's habit.
@@ -18226,7 +18217,7 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-19847]** **A tile's lead gives way to the mark** (the rain's stale tile at 110 x 100: the problem glyph stood on the
   cloud; two parts on each other is a fault in any widget): where the head band cannot hold the lead, the mark and the end,
   the lead is not drawn and its room is the end's, the mark in the tile's corner, the end in what is left (cut with its
-  ellipsis where it is still wider), as the clock's tile lets its lead go for its time ([S-6026]). A tile without a lead
+  ellipsis where it is still wider). A tile without a lead
   keeps [S-18676]'s mark before its end; a tile without a mark is laid as before (`TileLayout.MarkPlace`, `TilePanel`).
   Test `ItemBasesTests.S19847_`.
 

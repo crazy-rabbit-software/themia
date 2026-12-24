@@ -165,19 +165,16 @@ public sealed class WidgetSizingTests
     }
 
     [Fact]
-    public void S2449_retired_the_clocks_size_is_its_cards_its_natural_the_one_readout_step()
+    public void S2449_retired_the_clocks_size_is_its_cards_each_style_with_a_natural_of_its_own()
     {
         // Owner, 2026-11-20: "the size should not be settable, it is set by the size of the widget".
         var kind = ModuleCatalog.Of(new WidgetId("clock"));
-        WidgetSizing At(ClockStyle style) => kind.Sizing(new ClockConfig { Style = style });
+        SizeDip At(ClockStyle style) => kind.Sizing(new ClockConfig { Style = style }).Natural;
 
-        var digital = At(ClockStyle.Digital);
-        // [S-15801] Its natural card is the step's figures' ink in the inset, not the step's line (WR-8).
-        var ink = Themia.Sdk.Kit.LineInk.Of(ClockFace.Step);
-        Assert.Equal(Math.Ceiling(ClockFace.Step.LineHeight - ink.Over - ink.Under) + (2 * Themia.Sdk.Kit.FamilySpace.Inset) + LayoutMath.Slack, digital.Natural.Height);
-        var dial = At(ClockStyle.Analog);
-        Assert.Equal(ClockFace.DialSide + (2 * Themia.Sdk.Kit.FamilySpace.Inset) + LayoutMath.Slack, dial.Natural.Height);
-        Assert.Equal(ClockFace.DialSide + 24 + LayoutMath.Slack, dial.Natural.Width);
+        Assert.Equal(new SizeDip(260, 80), At(ClockStyle.Digital));
+        Assert.Equal(new SizeDip(170, 170), At(ClockStyle.Analog));
+        Assert.Equal(new SizeDip(300, 130), At(ClockStyle.Word));
+        Assert.Equal(new SizeDip(300, 120), At(ClockStyle.Flip));
         Assert.Null(typeof(ClockConfig).GetProperty("Size"));
     }
 

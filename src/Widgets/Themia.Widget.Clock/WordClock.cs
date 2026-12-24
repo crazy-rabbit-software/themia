@@ -63,88 +63,30 @@ public static class WordClock
             : Compose(Locale.En, hour, minute);
     }
 
-    private static readonly ConcurrentDictionary<Locale, string> LongestByLocale = new();
-
-    /// <summary>[S-6024] The share of the width the fit counts on: the estimate's margin for semibold and long words.</summary>
-    public const double WidthMargin = 0.86;
+    private static readonly ConcurrentDictionary<Locale, IReadOnlyList<string>> DayByLocale = new();
 
     /// <summary>
-    /// [S-6024] The language's longest sentence over the whole day, by drawn width: what the word
-    /// style sizes its type by, so the text does not change size every five minutes.
+    /// [S-6024] Every sentence the language says in a day, each once: what the face chooses its step and its lines by, so the
+    /// text does not change size every five minutes.
     /// </summary>
-    public static string Longest(Locale locale) => LongestByLocale.GetOrAdd(locale, static l =>
-    {
-        var longest = string.Empty;
-        var widest = 0.0;
-        for (var hour = 0; hour < 24; hour++)
-        {
-            for (var minute = 0; minute < 60; minute += 5)
-            {
-                var text = Compose(l, hour, minute);
-                var cells = Cells(text);
-                if (cells > widest)
-                {
-                    widest = cells;
-                    longest = text;
-                }
-            }
-        }
-
-        return longest;
-    });
-
-    /// <summary>[S-6024] How many lines <paramref name="text"/> wraps to at <paramref name="step"/> in <paramref name="width"/>.</summary>
-    public static int Lines(string text, double width, TypeStep step)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-
-        var space = FamilyType.EstimateWidth(step, 1);
-        var lines = 1;
-        var used = 0.0;
-
-        foreach (var word in text.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var wide = FamilyType.EstimateWidth(step, Cells(word));
-            if (wide > width)
-            {
-                // Longer than a line: the text block breaks it wherever it must.
-                var start = used > 0 ? used + space : 0;
-                var total = start + wide;
-                lines += (int)Math.Ceiling(total / width) - 1;
-                used = total % width;
-                continue;
-            }
-
-            var next = used > 0 ? used + space + wide : wide;
-            if (next > width)
-            {
-                lines++;
-                used = wide;
-            }
-            else
-            {
-                used = next;
-            }
-        }
-
-        return lines;
-    }
+    public static IReadOnlyList<string> Day(Locale locale) => DayByLocale.GetOrAdd(locale, static l =>
+        [.. Enumerable.Range(0, 24 * 12).Select(step => Compose(l, step / 12, step % 12 * 5)).Distinct(StringComparer.Ordinal)]);
 
     /// <summary>
-    /// A text's width in average Latin characters: a Han, kana or Hangul character is drawn about
-    /// a full em wide, nearly twice the average advance the ramp estimates with.
+    /// [S-6024] How many words every sentence of the language begins with ("It's", "Es ist"), which the face draws quieter than what
+    /// they lead to; 0 where the sentences begin with the hour. Read off the whole sentences: no pattern is cut in two for it.
     /// </summary>
-    internal static double Cells(string text)
+    public static int Lead(Locale locale)
     {
-        var cells = 0.0;
-        foreach (var c in text)
+        var sentences = Day(locale).Select(s => s.Split(' ', StringSplitOptions.RemoveEmptyEntries)).ToList();
+        var most = sentences.Min(s => s.Length) - 1;
+        var lead = 0;
+        while (lead < most && sentences.All(s => s[lead] == sentences[0][lead]))
         {
-            cells += c is >= '\u1100' and <= '\u11FF' or >= '\u2E80' and <= '\uA4CF' or >= '\uAC00' and <= '\uD7AF' or >= '\uF900' and <= '\uFAFF' or >= '\uFF00' and <= '\uFF60'
-                ? 1.75
-                : 1;
+            lead++;
         }
 
-        return cells;
+        return lead;
     }
 
     /// <summary>

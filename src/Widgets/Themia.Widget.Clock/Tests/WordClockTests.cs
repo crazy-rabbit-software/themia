@@ -113,12 +113,12 @@ public sealed class WordClockTests
     }
 
     [Fact]
-    public void S6024_text_without_spaces_wraps_by_its_characters()
+    public void S6024_the_words_every_sentence_begins_with_are_read_off_the_sentences()
     {
-        var step = FamilyType.Body;
-        var text = new string('時', 20);
-
-        Assert.True(WordClock.Lines(text, FamilyType.EstimateWidth(step, 1.75 * 5), step) >= 4);
+        Assert.Equal(1, WordClock.Lead(Locale.En));
+        Assert.Equal(2, WordClock.Lead(Locale.De));
+        Assert.Equal(144, WordClock.Day(Locale.En).Count);
+        Assert.Contains("It's quarter to eleven", WordClock.Day(Locale.En));
     }
 
     [Fact]

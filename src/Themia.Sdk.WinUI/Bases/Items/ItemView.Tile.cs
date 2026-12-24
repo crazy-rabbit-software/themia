@@ -111,7 +111,7 @@ public sealed partial class ItemView
     /// <summary>Whether its tile holds its control's place (the value then stands under the name).</summary>
     private bool TileControlled => _drawn?.Shape.Controls > 0;
 
-    /// <summary>[S-6026] Whether the tile's own shape draws its lead: a kind whose value needs the whole band states none there.</summary>
+    /// <summary>Whether the tile's own shape draws its lead: a kind whose value needs the whole band states none there.</summary>
     private bool TileLeads => _drawnLead && _drawn is { Shape.Lead: true };
 
     private TypeStep TileStep => TileLayout.ValueStep(_drawn?.Widest, TileLeads, TileControlled);
