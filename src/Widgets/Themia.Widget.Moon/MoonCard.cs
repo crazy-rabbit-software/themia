@@ -28,7 +28,7 @@ public static class MoonCard
             TwoLines = [over, reading],
             Tile = [over, reading, AnswerLine.Caption(Texts(w => w.TileUp)) with { Over = FamilySpace.S1 }],
             Answer = Texts(w => w.Answer),
-            BarAnswer = Texts(w => w.AnswerUnderBar),
+            BarAnswer = [.. Texts(w => w.AnswerUnderBar).Select((text, i) => i == 0 ? text.Holding([.. words.UnderBarHeld.Select(held => (AnswerText)held)]) : text)],
 
             // 200 x 100 has no bar, yet the disc beside the words says whose full they mean.
             NarrowAnswer = Texts(w => w.AnswerUnderBar),

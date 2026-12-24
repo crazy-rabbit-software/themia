@@ -32,7 +32,7 @@ public sealed class MoonWordsTests
         Assert.Equal("Full moon tomorrow", words.Answer[0]);
         Assert.Equal(["Full tomorrow", "Full Thu"], words.AnswerUnderBar);
         Assert.Equal("Full", words.Tag);
-        Assert.Equal(["Full Thu", "Full"], words.Pair);
+        Assert.Equal(["Full tomorrow", "Full Thu", "Full"], words.Pair);
         Assert.Equal("Tomorrow", words.TwoLines.Reading);
         Assert.Null(words.Share);
         Assert.Equal(("15", " days"), (words.Figure.Value, words.Figure.Unit));
@@ -53,6 +53,18 @@ public sealed class MoonWordsTests
         // Two days on, the app's phase is still "full" for some hours; the words are not.
         Assert.Equal("Waning gibbous", Say(At(12, 26, 0, 5)).Words.Answer[0]);
         Assert.Equal("Waxing gibbous", Say(At(12, 21, 23)).Words.Answer[0]);
+    }
+
+    [Fact]
+    public void S21262_a_day_with_a_name_of_its_own_is_never_said_by_its_weekday_alone()
+    {
+        var today = Say(At(12, 24, 10)).Words;
+        string[] said = [.. today.Pair, .. today.Stack.Under, .. today.AnswerUnderBar, .. today.Answer, today.TwoLines.Reading];
+        Assert.All(said, text => Assert.DoesNotContain("Thu", text, StringComparison.Ordinal));
+        Assert.Equal((IReadOnlyList<string>)["Full today", "Full"], today.Pair);
+        Assert.Equal(["Today"], today.Stack.Under);
+        Assert.Equal("Yesterday", Say(At(12, 25, 12)).Words.Stack.Under[0]);
+        Assert.Equal(["on Thu", "Thu"], Say(At(12, 22, 12)).Words.Stack.Under);
     }
 
     [Fact]
@@ -78,7 +90,7 @@ public sealed class MoonWordsTests
     {
         var words = Say(At(12, 23, 10, 42)).Words;
 
-        Assert.Equal(["New moon", "Full moon", "Lit now", "Dark sky"], words.Facts(1)[0].Select(f => f.Name));
+        Assert.Equal(["New moon", "Full moon", "Lit now", "Dark sky", "Sets", "New moon"], words.Facts(1)[0].Select(f => f.Name));
         Assert.Equal("Thu, Jan 7", words.Facts(1)[0][0].Values[0]);
         Assert.EndsWith(", in 30 days", words.Facts(1)[0][1].Values[0], StringComparison.Ordinal);
         // The day before the full moon it is not all lit yet, whatever the rounding says.
@@ -101,7 +113,7 @@ public sealed class MoonWordsTests
         Assert.Equal(MoonTonight.Up, evening.Tonight);
         Assert.True(evening.Pass!.Value.Holds(evening.Now));
         Assert.StartsWith("Up until ", crescent.Line[0], StringComparison.Ordinal);
-        Assert.StartsWith("Until ", crescent.TileUp[0], StringComparison.Ordinal);
+        Assert.StartsWith("Up until ", crescent.TileUp[0], StringComparison.Ordinal);
         Assert.Equal("Waxing crescent", crescent.Answer[0]);
         Assert.Equal("growing", crescent.Stack.Under[0]);
 

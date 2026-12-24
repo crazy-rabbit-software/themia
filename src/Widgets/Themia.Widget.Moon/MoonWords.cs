@@ -40,6 +40,9 @@ public sealed record MoonWords
     /// <summary>The sentence under a title bar that says "Moon", and the one that names its subject itself.</summary>
     public required IReadOnlyList<string> AnswerUnderBar { get; init; }
 
+    /// <summary>[S-21261] What the longest of them holds its room for: every sentence of the year, so the box alone gives it its size.</summary>
+    public required IReadOnlyList<string> UnderBarHeld { get; init; }
+
     public required IReadOnlyList<string> Answer { get; init; }
 
     /// <summary>When it is up.</summary>
@@ -98,6 +101,7 @@ public sealed record MoonWords
             TwoLines = ([], string.Empty),
             TileUp = tileUp,
             AnswerUnderBar = [],
+            UnderBarHeld = Sentences(locale),
             Answer = [],
             Line = line,
             Figure = (figure.Value, figure.Unit, [(full ? MoonStr.Moon_ToFull : MoonStr.Moon_ToNew).Text(locale), (full ? MoonStr.Moon_ToFullShort : MoonStr.Moon_ToNewShort).Text(locale)]),
@@ -133,12 +137,20 @@ public sealed record MoonWords
         };
         var word = (full ? MoonStr.Moon_Word_Full : MoonStr.Moon_Word_New).Text(locale);
         var ofDay = (full ? MoonStr.Moon_FullShort : MoonStr.Moon_NewShort).Format(locale, ("day", shortDay));
-        string[] underBar = [bare.Format(locale, ("day", weekday)), ofDay];
+
+        // [S-21262] A day with a name of its own is said by that name in every box, never by its weekday alone while the name has room; today has no shorter wording and stands twice, once with the room of the year, once with its own.
+        var said = bare.Format(locale, ("day", weekday));
+        string[] underBar = near.Days switch { 0 => [said, said], -1 or 1 => [said, ofDay], _ => [bare.Format(locale, ("day", shortDay)), ofDay] };
         return words with
         {
             Tag = word,
-            Pair = [ofDay, word],
-            Stack = (word, [MoonStr.Moon_OnDay.Format(locale, ("day", shortDay)), shortDay]),
+            Pair = near.Days switch { 0 => [said, word], -1 or 1 => [said, ofDay, word], _ => [ofDay, word] },
+            Stack = (word, near.Days switch
+            {
+                0 => [day],
+                -1 or 1 => [day, MoonStr.Moon_OnDay.Format(locale, ("day", shortDay)), shortDay],
+                _ => [MoonStr.Moon_OnDay.Format(locale, ("day", shortDay)), shortDay],
+            }),
             TwoLines = ([Major(locale, near.Event.Name), word], day),
             AnswerUnderBar = underBar,
             Answer = [moon.Format(locale, ("day", weekday)), .. underBar],
@@ -190,20 +202,20 @@ public sealed record MoonWords
                 var until = At(set);
                 return (
                     [MoonStr.Moon_UpUntil.Format(locale, ("time", until)), MoonStr.Moon_Until.Format(locale, ("time", until))],
-                    [MoonStr.Moon_Until.Format(locale, ("time", until)), MoonStr.Moon_Until.Format(locale, ("time", Figures(until)))],
-                    [[MoonStr.Moon_UpUntilWord.Text(locale), MoonStr.Moon_Short_Until.Text(locale)], [Figures(until)]]);
+                    [.. new[] { MoonStr.Moon_UpUntil, MoonStr.Moon_Until }.SelectMany(up => new[] { until, Figures(until) }.Select(time => up.Format(locale, ("time", time))))],
+                    [[MoonStr.Moon_UpUntilWord.Text(locale), MoonStr.Moon_Short_Until.Text(locale)], [until, Figures(until)]]);
             case MoonTonight.Up:
                 return ([MoonStr.Moon_UpAlways.Text(locale)], [MoonStr.Moon_UpAlways.Text(locale)], []);
             case MoonTonight.Rises when rise is not null:
                 return (
                     [MoonStr.Moon_UpTonight.Format(locale, ("time", rise)), MoonStr.Moon_UpFrom.Format(locale, ("time", rise)), MoonStr.Moon_Up.Format(locale, ("time", rise))],
                     [MoonStr.Moon_Up.Format(locale, ("time", rise)), MoonStr.Moon_Up.Format(locale, ("time", Figures(rise)))],
-                    [[MoonStr.Moon_UpFromWord.Text(locale), MoonStr.Moon_Short_Up.Text(locale)], [Figures(rise)]]);
+                    [[MoonStr.Moon_UpFromWord.Text(locale), MoonStr.Moon_Short_Up.Text(locale)], [rise, Figures(rise)]]);
             default:
                 var away = MoonStr.Moon_Away.Text(locale);
                 return rise is null
                     ? ([away], [away], [])
-                    : ([MoonStr.Moon_AwayRises.Format(locale, ("time", rise)), MoonStr.Moon_RisesAt.Format(locale, ("time", rise))], [MoonStr.Moon_RisesAt.Format(locale, ("time", rise)), MoonStr.Moon_RisesAt.Format(locale, ("time", Figures(rise)))], [[MoonStr.Moon_Rises.Text(locale)], [Figures(rise)]]);
+                    : ([MoonStr.Moon_AwayRises.Format(locale, ("time", rise)), MoonStr.Moon_RisesAt.Format(locale, ("time", rise))], [MoonStr.Moon_RisesAt.Format(locale, ("time", rise)), MoonStr.Moon_RisesAt.Format(locale, ("time", Figures(rise)))], [[MoonStr.Moon_Rises.Text(locale)], [rise, Figures(rise)]]);
         }
     }
 
@@ -253,7 +265,7 @@ public sealed record MoonWords
         MoonFact? sets = sky.Pass is { } pass ? new MoonFact(MoonStr.Moon_Sets.Text(locale), At(pass.To)) : null;
         return columns => columns switch
         {
-            1 => [Held(Coming(0), Coming(1), lit, dark)],
+            1 => [Held(Coming(0), Coming(1), lit, dark, sets, Coming(2))],
             _ => [Held(dark, sets, lit), Held(Coming(0), Coming(1), Coming(2))],
         };
 
@@ -265,6 +277,19 @@ public sealed record MoonWords
 
         static IReadOnlyList<MoonFact> Held(params MoonFact?[] facts) => [.. facts.OfType<MoonFact>()];
     }
+
+    /// <summary>Every sentence a title bar can stand over: the phases, and a full or new moon at hand by its day.</summary>
+    private static string[] Sentences(Locale locale) =>
+    [
+        .. new[]
+        {
+            MoonStr.Moon_Phase_WaxingCrescent, MoonStr.Moon_Phase_FirstQuarter, MoonStr.Moon_Phase_WaxingGibbous,
+            MoonStr.Moon_Phase_WaningGibbous, MoonStr.Moon_Phase_LastQuarter, MoonStr.Moon_Phase_WaningCrescent,
+            MoonStr.Moon_Full_Yesterday, MoonStr.Moon_Full_Today, MoonStr.Moon_Full_Tomorrow,
+            MoonStr.Moon_New_Yesterday, MoonStr.Moon_New_Today, MoonStr.Moon_New_Tomorrow,
+        }.Select(sentence => sentence.Text(locale)),
+        .. new[] { MoonStr.Moon_Full_Weekday, MoonStr.Moon_New_Weekday }.Select(sentence => sentence.Format(locale, ("day", HeldTime.Weekday(locale, NameWidth.Short)))),
+    ];
 
     private static string Major(Locale locale, MoonPhaseName name)
         => (name == MoonPhaseName.FullMoon ? MoonStr.Moon_FullName : MoonStr.Moon_NewName).Text(locale);
