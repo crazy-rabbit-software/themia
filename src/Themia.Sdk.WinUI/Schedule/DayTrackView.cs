@@ -12,7 +12,7 @@ namespace Themia.Sdk.WinUI.Schedule;
 
 /// <summary>
 /// [S-21866] [S-21867] A day's track drawn (<see cref="DayTrack"/>): the rail, the events on it, now, and the hours under it where asked. Its box
-/// starts <see cref="DayTrack.NowOver"/> over the events, for the now mark; <see cref="HeightOf"/> says how high it is.
+/// starts <see cref="DayTrack.NowOver"/> over the events, for the now mark, or less where lines stand close to it; <see cref="HeightOf"/> says how high it is.
 /// </summary>
 public sealed partial class DayTrackView : SchedulePanel
 {
@@ -24,6 +24,7 @@ public sealed partial class DayTrackView : SchedulePanel
     private readonly List<TextBlock> _hours = [];
     private DayTrack? _track;
     private double _thick = DayTrack.Mark;
+    private double _over = DayTrack.NowOver;
     private bool _axis;
 
     public DayTrackView() => IsHitTestVisible = false;
@@ -35,13 +36,14 @@ public sealed partial class DayTrackView : SchedulePanel
     /// <summary>From the now mark's foot to the hours: they stand 4 under the events.</summary>
     private const double AxisGap = FamilySpace.S1 - DayTrack.NowOver;
 
-    /// <summary>Show <paramref name="track"/>, its events <paramref name="mark"/> high, the hours under it with <paramref name="axis"/>.</summary>
-    public void Show(DayTrack track, double mark = DayTrack.Mark, bool axis = false)
+    /// <summary>Show <paramref name="track"/>, its events <paramref name="mark"/> high, the hours under it with <paramref name="axis"/>; the mark of now stands <paramref name="over"/> over and under the events.</summary>
+    public void Show(DayTrack track, double mark = DayTrack.Mark, bool axis = false, double over = DayTrack.NowOver)
     {
         ArgumentNullException.ThrowIfNull(track);
         _track = track;
         _thick = mark;
         _axis = axis;
+        _over = over;
         Changed();
     }
 
@@ -52,7 +54,7 @@ public sealed partial class DayTrackView : SchedulePanel
             return;
         }
 
-        var top = DayTrack.NowOver;
+        var top = _over;
         var rail = Math.Min(DayTrack.Rail, _thick);
         var line = new GraphBox(0, top + ((_thick - rail) / 2), width, rail);
         _rail.CornerRadius = _whole.CornerRadius = Family.Round(rail, rail);
@@ -84,7 +86,7 @@ public sealed partial class DayTrackView : SchedulePanel
             _now.CornerRadius = Family.Round(DayTrack.NowWide, _thick);
             var at = Math.Clamp(Math.Round(now * width) - (DayTrack.NowWide / 2), 0, Math.Max(0, width - DayTrack.NowWide));
             Canvas.SetZIndex(_now, 1);
-            Stand(_now, new GraphBox(at, 0, DayTrack.NowWide, _thick + (2 * DayTrack.NowOver)));
+            Stand(_now, new GraphBox(at, 0, DayTrack.NowWide, _thick + (2 * _over)));
         }
 
         if (_axis)
