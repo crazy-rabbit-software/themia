@@ -262,7 +262,7 @@ internal static class ListDrawCheck
         }
     }
 
-    private static IEnumerable<T> All<T>(DependencyObject node)
+    internal static IEnumerable<T> All<T>(DependencyObject node)
         where T : DependencyObject
     {
         if (node is T found)
@@ -281,7 +281,7 @@ internal static class ListDrawCheck
     }
 
     /// <summary>The texts an element shows: its visible text blocks' that have a size.</summary>
-    private static IEnumerable<string> Texts(DependencyObject node)
+    internal static IEnumerable<string> Texts(DependencyObject node)
     {
         if (node is UIElement { Visibility: Visibility.Collapsed })
         {

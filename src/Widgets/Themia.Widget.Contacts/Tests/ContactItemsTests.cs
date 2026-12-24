@@ -69,6 +69,18 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
+    public void S16972_a_number_to_call_is_never_cut_and_two_columns_say_what_one_said()
+    {
+        Assert.Equal(["Ana Silva", "Lumen Labs"], Says(Ana, ItemDensity.Dense, 90).Values);
+        Assert.Equal(["Ana Silva"], Says(Ana with { Company = null, JobTitle = null }, ItemDensity.Dense, 90).Values);
+        foreach (var density in ItemDensities.All)
+        {
+            var least = ContactItems.ColumnLeast(density);
+            Assert.Equal(Says(Ana, density, (2 * least) - 1).Values, Says(Ana, density, least).Values);
+        }
+    }
+
+    [Fact]
     public void S16972_a_part_left_out_stands_nowhere_and_a_person_with_a_name_alone_has_no_empty_line()
     {
         foreach (var density in ItemDensities.All)
@@ -83,7 +95,7 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
-    public void S21606_a_table_says_the_company_and_the_role_in_columns_of_their_own_after_the_number_and_the_address()
+    public void S16972_a_table_says_the_company_and_the_role_in_columns_of_their_own_after_the_number_and_the_address()
     {
         var item = ContactItems.Item(Ana, new ContactsConfig { Style = ItemStyle.Table });
         Assert.Equal(["Lumen Labs", "Design lead"], item.Cells.Select(c => c.Text));

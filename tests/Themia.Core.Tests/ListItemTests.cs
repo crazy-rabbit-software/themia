@@ -285,6 +285,26 @@ public sealed class ListItemTests
     }
 
     [Theory]
+    [InlineData(590, 1)]
+    [InlineData(600, 1)]
+    [InlineData(750, 1)]
+    [InlineData(760, 2)]
+    [InlineData(1140, 3)]
+    public void S21600_a_kind_whose_item_needs_more_states_its_columns_least(double width, int columns)
+    {
+        Assert.Equal(columns, ItemLayout.Columns(width, least: ItemRows.StateFrom));
+        Assert.Equal(columns, ItemLayout.Lay(ItemStyle.DenseList, 20, width, 100, WidgetGround.Card, ItemShape.Device with { ColumnLeast = ItemRows.StateFrom }, ItemCells.Base, Grid).Columns);
+        Assert.Equal(300, ItemShape.Device.ColumnLeast);
+        Assert.Equal(300, default(ItemShape).ColumnLeast);
+
+        // The word for a slider's state never leaves as the card grows.
+        for (var card = ItemRows.StateFrom; card <= 1600; card += 10)
+        {
+            Assert.True(card / ItemLayout.Columns(card, least: ItemRows.StateFrom) >= ItemRows.StateFrom);
+        }
+    }
+
+    [Theory]
     [InlineData(300, 1)]
     [InlineData(599, 1)]
     [InlineData(600, 2)]

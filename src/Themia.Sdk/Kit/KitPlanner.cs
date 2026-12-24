@@ -136,6 +136,9 @@ public sealed record KitSpec(
     /// <summary>[S-21600] How its items stand in a card of 600 and more: a sentence (a headline) in one column, a short item in equal columns (<see cref="Items.ItemFlow.Across"/>).</summary>
     public Items.ItemFlow Flow { get; init; } = Items.ItemFlow.One;
 
+    /// <summary>[S-21600] The least width of a column of its items (<see cref="Items.ItemShape.ColumnLeast"/>).</summary>
+    public double ColumnLeast { get; init; } = Items.ItemLayout.ColumnLeast;
+
     /// <summary>[S-7034] A table column's title, in the current language.</summary>
     public Func<KitColumn, string>? ColumnHeading { get; init; }
 
@@ -305,7 +308,7 @@ public static class KitPlanner
 
     /// <summary>[S-21600] The columns of a list's rows in <paramref name="area"/>: the list item's rule (<see cref="Items.ItemLayout.Columns"/>), by the width alone; a family row has one.</summary>
     internal static int ColumnsOf(WidgetArea area, KitSpec spec, KitRowsChoice rows)
-        => rows.Density is null || !area.IsMeasured ? 1 : Items.ItemLayout.Columns(area.Width, spec.Flow);
+        => rows.Density is null || !area.IsMeasured ? 1 : Items.ItemLayout.Columns(area.Width, spec.Flow, spec.ColumnLeast);
 
     private static KitPlan Rows(WidgetArea area, KitSpec spec, KitChoices choices)
     {

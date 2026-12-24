@@ -473,6 +473,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
         Show(items, new ItemDraw(config.HiddenParts, shape, stock), ItemOrder.Shown(offered, config));
     }
 
+    /// <summary>[S-21600] The least width of a column of its items, as its kind states it.</summary>
+    public double ColumnLeast => _draw.Shape.ColumnLeast;
+
     /// <summary>[S-16640] <see cref="Grounds"/> in the view's DIPs: the list stands its margin over the view's top.</summary>
     public IReadOnlyList<DipRect>? ViewGrounds => Grounds?.Select(r => new DipRect(r.X + Margin.Left, r.Y + Margin.Top, r.Width, r.Height)).ToList();
 

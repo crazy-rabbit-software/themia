@@ -329,7 +329,11 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
         _state.Hide();
         _list.Visibility = Visibility.Visible;
-        _list.Show([.. _visible.Select(person => ContactItems.Item(person, _config))], _config, ContactItems.Parts);
+        _list.Show(
+            [.. _visible.Select(person => ContactItems.Item(person, _config))],
+            _config,
+            ContactItems.Parts,
+            ItemShape.Of(ContactItems.Parts, _config.HiddenParts) with { ColumnLeast = ContactItems.ColumnLeast(ItemDensities.Of(((IItemListLayout)_config).Arrangement)) });
     }
 
     private void Empty()

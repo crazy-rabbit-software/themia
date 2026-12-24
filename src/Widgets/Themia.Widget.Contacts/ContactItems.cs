@@ -52,7 +52,7 @@ public static class ContactItems
         var job = hidden.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(contact.JobTitle);
         var company = hidden.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(contact.Company);
         var mail = hidden.Contains(ItemPart.Note) ? null : ItemFact.Of(contact.Email);
-        var phone = hidden.Contains(ItemPart.End) ? null : ItemFact.Of(contact.Phone);
+        var phone = hidden.Contains(ItemPart.End) || ItemFact.Of(contact.Phone) is not { } number ? null : number with { Uncut = true };
         var both = job is null || company is null ? null : ItemFact.Join(job.Text, company.Text);
         ItemFact[] work = [.. new[] { both, company, job }.OfType<ItemFact>()];
 
@@ -72,7 +72,7 @@ public static class ContactItems
             {
                 Lead = ItemLeadKind.Person,
                 Second = Line(new ItemLine(work, mail) { Whole = true }),
-                Slim = new ItemLines { SaysEnd = true, Second = Line(new ItemLine(phone ?? mail ?? company ?? job)) },
+                Slim = new ItemLines { SaysEnd = true, Second = Line(new ItemLine(phone is null ? One(mail ?? company ?? job) : [phone, .. One(company ?? job)])) },
             },
             _ => new ItemLines
             {
@@ -83,11 +83,23 @@ public static class ContactItems
             },
         };
 
+        static ItemFact[] One(ItemFact? fact) => fact is null ? [] : [fact];
         static ItemLine? Line(ItemLine line) => line.IsEmpty ? null : line;
     }
 
     /// <summary>The width a Compact item says the company from, beside a name and a number.</summary>
     private const double CompanyFrom = 380;
+
+    /// <summary>[S-16972] From where a Dense item says the job and the company beside the address.</summary>
+    private const double WorkFrom = 420;
+
+    /// <summary>[S-16972] The least width of a column of people: where an item of <paramref name="density"/> says all it can (root [S-21600]).</summary>
+    public static double ColumnLeast(ItemDensity density) => density switch
+    {
+        ItemDensity.Compact => CompanyFrom,
+        ItemDensity.Dense => WorkFrom,
+        _ => ItemLayout.ColumnLeast,
+    };
 
     /// <summary>
     /// [S-21606] What a table can say of a person, in the order it matters: the name, how to reach them, whom they are with, what they do. The company and

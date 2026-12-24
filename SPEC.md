@@ -17302,7 +17302,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   its second line. The heights stay. A kind may say other facts there (`ItemLines.Slim`).
   A kind whose narrow lines say the end themselves states it (`ItemLines.SaysEnd`: a phone number under the name, at the left).
 - **[S-21597]** **A button** (a meeting's Join) stands at the right inset in the item's middle; the lines end 12 before it.
-- **[S-21600]** **Columns from 600** (`ItemLayout.Columns`, `ItemFlow`): a List of short items stands in `floor(width / 300)` equal columns, across and then
+- **[S-21600]** **Columns** (`ItemLayout.Columns`, `ItemFlow`): a List of short items stands in as many equal columns as the card holds of the kind's least
+  (`ItemShape.ColumnLeast`, `KitSpec.ColumnLeast`: 300, so from 600; more where an item says more in a wider row, so no column says less than one
+  column did just before; `--check list-columns` compares every list kind's first item on both sides), across and then
   down, no gap and no line between them; one line of items is one step of the wheel and of the fade; a heading spans them. How many items there
   are never counts. The kit's lists (`KitSpec.Flow`) and the file lists the same. A sentence (a mail, a notification, a headline) keeps one
   column.
@@ -17322,7 +17324,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   a run of the title's own text and shares its baseline. Test `ListItemTests.S22483_`.
 - **[S-21604]** **A cell of a Grid or a Horizontal list** (`ItemRows.Cell`): the desktop icon's cell, its picture 32, 32 and 48, never more. Below: the
   name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
-  A fact that stands whole goes before one that would be cut.
+  A fact that stands whole goes before one that would be cut; a figure or a number to call (`ItemFact.Uncut`) is never cut, in a line either.
   Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
 - **[S-21605]** **A graph under a list** (`ItemList.Graph`, `ItemLayout.GraphRoom`): a List in one column whose items all stand whole, with 80 or more
   left under the last; at most 170, at the card's foot, edge to edge.

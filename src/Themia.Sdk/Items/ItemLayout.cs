@@ -5,7 +5,7 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Items;
 
-/// <summary>[S-21600] How the items of a List and a Table stand in a card of <see cref="ItemLayout.ColumnsFrom"/> and more.</summary>
+/// <summary>[S-21600] How the items of a List and a Table stand in a card that holds two columns (<see cref="ItemShape.ColumnLeast"/>) and more.</summary>
 public enum ItemFlow
 {
     /// <summary>In equal columns, across and then down: every short item.</summary>
@@ -29,6 +29,12 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
 {
     /// <summary>[S-21600] How its items stand in a wide card.</summary>
     public ItemFlow Flow { get; init; }
+
+    /// <summary>
+    /// [S-21600] The least width of a column of its items: where one says all it says in a wide card, so that two columns never say less than
+    /// one did just before (300 unless the kind's item needs more).
+    /// </summary>
+    public double ColumnLeast { get => field > 0 ? field : ItemLayout.ColumnLeast; init; }
 
     /// <summary>
     /// The parts of <paramref name="offered"/> not in <paramref name="hidden"/>; a reading or an action at the end where the kind
@@ -110,8 +116,8 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 /// </summary>
 public static class ItemLayout
 {
-    /// <summary>[S-21600] From this width a List's items stand in columns, each at least this wide.</summary>
-    public const double ColumnsFrom = 600, ColumnLeast = 300;
+    /// <summary>[S-21600] The least a List's column is wide, where the kind states no more (<see cref="ItemShape.ColumnLeast"/>).</summary>
+    public const double ColumnLeast = 300;
 
     /// <summary>[S-19940] The widest a new Horizontal list stands; the user drags it wider.</summary>
     public const double HorizontalNatural = 480;
@@ -420,7 +426,7 @@ public static class ItemLayout
                 (across, columns, pitch) = (false, 1, h);
                 break;
             default:
-                (across, columns, pitch) = (false, Columns(width, shape.Flow), h);
+                (across, columns, pitch) = (false, Columns(width, shape.Flow, shape.ColumnLeast), h);
                 if (columns > 1 && shape.Flow == ItemFlow.Down)
                 {
                     return Down(style, count, width, height, columns, h, g, raster);
@@ -496,7 +502,7 @@ public static class ItemLayout
         var g = GapOf(style, ground, grid);
         var (_, h) = Size(style, shape, ItemCells.Base, grid);
         var header = style == ItemStyle.Table && titles && height + LayoutMath.Tolerance >= 2 * h ? h : 0;
-        var columns = style == ItemStyle.Table ? 1 : Columns(width, shape.Flow == ItemFlow.Down ? ItemFlow.Across : shape.Flow);
+        var columns = style == ItemStyle.Table ? 1 : Columns(width, shape.Flow == ItemFlow.Down ? ItemFlow.Across : shape.Flow, shape.ColumnLeast);
         var stack = new ItemStack(items, columns, h, ItemSize.Optimal(ItemStack.HeadingTall, grid), ItemSize.Optimal(ItemStack.QuietTall, grid), g, grid.Raster);
         var viewport = Math.Max(0, height - header);
         first = Math.Clamp(first, 0, stack.LastFirst(viewport));
@@ -537,11 +543,11 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-21600] A List's columns in a card <paramref name="width"/> wide: one under <see cref="ColumnsFrom"/> and where its items stand in
-    /// <see cref="ItemFlow.One"/>, else as many of <see cref="ColumnLeast"/> as it holds. How many items there are never counts.
+    /// [S-21600] A List's columns in a card <paramref name="width"/> wide: as many of <paramref name="least"/> (<see cref="ItemShape.ColumnLeast"/>) as it holds, one
+    /// where its items stand in <see cref="ItemFlow.One"/>. How many items there are never counts.
     /// </summary>
-    public static int Columns(double width, ItemFlow flow = ItemFlow.Across)
-        => flow == ItemFlow.One || !(width + LayoutMath.Tolerance >= ColumnsFrom) || !double.IsFinite(width) ? 1 : (int)Math.Floor((width + LayoutMath.Tolerance) / ColumnLeast);
+    public static int Columns(double width, ItemFlow flow = ItemFlow.Across, double least = ColumnLeast)
+        => flow == ItemFlow.One || !double.IsFinite(width) ? 1 : Math.Max(1, (int)Math.Floor((width + LayoutMath.Tolerance) / least));
 
     /// <summary>[S-21605] The least and the most room a graph under a list takes.</summary>
     public const double GraphLeast = 80, GraphMost = 170;
