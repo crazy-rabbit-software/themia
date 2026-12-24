@@ -138,14 +138,16 @@ public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Colum
         else if (w < CardBar.LeastWidth)
         {
             var tall = h >= 200;
+            // A narrow one keeps the third line a lower one gives its name.
+            var over = tall && w < 110 ? 16 : 0;
             card.Words(YearPart.When, s, 8, inner, FamilyType.BodyStrong);
-            card.Words(YearPart.Name, s, 30, inner, FamilyType.Caption, lines: tall || h < 98 ? 2 : 3);
-            card.Words(YearPart.Dates, s, tall ? 64 : h < 98 ? 66 : 78, inner, FamilyType.Caption);
+            card.Words(YearPart.Name, s, 30, inner, FamilyType.Caption, lines: h < 98 || (tall && over == 0) ? 2 : 3);
+            card.Words(YearPart.Dates, s, tall ? 64 + over : h < 98 ? 66 : 78, inner, FamilyType.Caption);
             if (tall && block.Width <= inner)
             {
                 // As many as under a bar, so a wider card shows no fewer.
-                var lines = Math.Clamp(block.Down(h - 106), 1, 12);
-                Months(card, block, s, 90, 1, lines);
+                var lines = Math.Clamp(block.Down(h - 106 - over), 1, 12);
+                Months(card, block, s, 90 + over, 1, lines);
                 return new YearCard(card.Parts, 1, lines, block);
             }
         }

@@ -136,6 +136,14 @@ public sealed class CalendarCardsTests
         });
 
     [Fact]
+    public void S21821_the_events_beside_a_month_have_the_room_they_had_under_it()
+    {
+        static double Events(double width) => Month(width, 300).Parts.Single(p => p.Part == MonthPart.Events).Box.Width;
+        Assert.True(Events(MonthCard.BesideWidth) >= 300);
+        Assert.True(Events(MonthCard.ThirdWidth) >= 400);
+    }
+
+    [Fact]
     public void S21822_a_larger_month_never_draws_smaller_numbers_and_paging_keeps_their_size()
     {
         foreach (var (width, height) in Boxes().Where(b => MonthBar(b.Width, b.Height)))
@@ -266,7 +274,11 @@ public sealed class CalendarCardsTests
         var taken = Themia.Sdk.Kit.FamilySpace.TakenAt(card);
         var (at, width) = CardBar.OnNoCard(card + (2 * taken));
         Assert.True(width < 100);
-        Assert.InRange(at + Themia.Sdk.Kit.FamilySpace.S1 - taken, -2, 2.5);
+
+        // A line in the middle has no inset of its own, a wider one its 4: either starts at the card's edge and ends at it.
+        var inset = width < CardBar.Middled ? 0 : Themia.Sdk.Kit.FamilySpace.S1;
+        Assert.InRange(at + inset - taken, -2, 2.5);
+        Assert.True(width - (2 * inset) <= card + 4, $"{width} over {card}");
         Assert.Equal((0, 324), CardBar.OnNoCard(324));
     }
 
@@ -336,6 +348,26 @@ public sealed class CalendarCardsTests
         Assert.Equal([0], MonthLines.Kept([(2, false)], 1));
         Assert.Empty(MonthLines.Kept([(1, false)], 0));
         Assert.Empty(MonthLines.Kept([], 3));
+    }
+
+    [Fact]
+    public void S21825_the_starts_wait_until_every_name_stands_whole_with_its_own()
+    {
+        Assert.True(MonthLines.StandWhole([], 0));
+        Assert.True(MonthLines.StandWhole([3, 2, 1], 6));
+        Assert.False(MonthLines.StandWhole([3, 2, 1], 5));
+    }
+
+    [Theory]
+    [InlineData(20)]
+    [InlineData(40)]
+    [InlineData(60)]
+    [InlineData(80)]
+    public void S21836_a_low_strip_keeps_the_line_of_a_narrower_one_beside_its_columns(double height)
+    {
+        double Room(double width) => Strip(width, height).Parts.Single(p => p.Part == StripPart.Today).Box.Width;
+        var least = Room(80);
+        Assert.All(Enumerable.Range(5, 36), i => Assert.True(Room(i * 20) >= least, $"{i * 20} x {height}: {Room(i * 20)}"));
     }
 
     [Fact]

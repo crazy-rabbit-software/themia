@@ -69,8 +69,17 @@ public readonly record struct MonthDays(GraphBox Box, double Letters, int Weeks,
 /// <param name="Days">The month's days, where they stand.</param>
 public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDays? Days)
 {
-    /// <summary>[S-21821] From here the events stand beside the month, and from here what comes stands beside those.</summary>
-    public const double BesideWidth = 560, ThirdWidth = 760;
+    /// <summary>
+    /// [S-21821] From here the events stand beside the month, in the room a new card gives them under it, and from here what comes stands beside
+    /// those, which keep the room they have in a card of 700.
+    /// </summary>
+    public const double BesideWidth = 620, ThirdWidth = 980;
+
+    /// <summary>What comes, where it stands beside the events: a name of some length whole.</summary>
+    private const double ThirdRoom = 270;
+
+    /// <summary>From here the date page has the month's squares beside it, a start whole before them.</summary>
+    private const double SquaresFrom = 200;
 
     /// <summary>[S-21825] The least card whose cells hold their events by name; a smaller one draws the month's days.</summary>
     public const double LinesWidth = 800, LinesHeight = 530;
@@ -141,7 +150,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
                 card.Words(MonthPart.Until, s + 108, Middle(h, 16), w - (2 * s) - 108, FamilyType.Caption, PartSide.End);
             }
         }
-        else if (h < 90)
+        else if (h < 100)
         {
             var end = w >= WeekWidth ? 64 : 0;
             var room = w - (2 * s) - end - (end > 0 ? Gap : 0);
@@ -197,7 +206,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
     private static MonthCard Page(CardDraft<MonthPart> card, int weeks, double s)
     {
         var (w, h) = (card.Width, card.Height);
-        var beside = w >= CardBar.LeastWidth;
+        var beside = w >= SquaresFrom;
         // Too low for a sixth week of numbers, or too narrow for them, the month is its squares, every week of it.
         var said = w >= WeekWidth;
         var squares = beside && (!said || h < 8 + Letters + LeastWeeks + Gap);
@@ -216,10 +225,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
         }
 
         card.Words(MonthPart.Next, s, 64, page, FamilyType.Caption);
-        if (h >= 100)
-        {
-            card.Words(MonthPart.Until, s, 80, page, FamilyType.Caption);
-        }
+        card.Words(MonthPart.Until, s, 80, page, FamilyType.Caption);
 
         if (!beside)
         {
@@ -258,7 +264,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
         if (beside)
         {
             var from = month + 8;
-            var list = third ? Math.Max(260, Math.Floor((w - from) * 0.56)) : w - from;
+            var list = third ? w - from - ThirdRoom : w - from;
             card.Room(MonthPart.Events, from, 2, list, h - 2);
             if (third)
             {

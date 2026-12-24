@@ -47,8 +47,10 @@ internal sealed partial class CalendarView
                     break;
 
                 case MonthPart.Weekday:
-                    var weekday = part.Side == PartSide.End ? CalendarText.WeekdayInitial(today.DayOfWeek)
-                        : Fitting(FamilyType.Caption, part.Side == PartSide.Middle ? 0 : room, CalendarText.WeekdayName(today.DayOfWeek), CalendarText.WeekdayShort(today.DayOfWeek));
+                    // Over the day's number the weekday has the month beside it where it stands: a line of one says both.
+                    var (name, brief) = (CalendarText.WeekdayName(today.DayOfWeek), CalendarText.WeekdayShort(today.DayOfWeek));
+                    var month = ScheduleWords.Dot + LocaleFormat.MonthName(locale, today.Month, NameWidth.Short);
+                    var weekday = part.Side == PartSide.End ? CalendarText.WeekdayInitial(today.DayOfWeek) : Fitting(FamilyType.Caption, room, name + month, brief + month, brief);
                     Say(panel, part, new Said(weekday, ColourRole.TextSecondary));
                     break;
 
@@ -92,7 +94,7 @@ internal sealed partial class CalendarView
                     var beside = width >= MonthCard.BesideWidth * Unit;
                     var row = narrow ? EventRowLayout.Regular : part.Box.Height < EventRowLayout.Dense ? EventRowLayout.Compact : EventRowLayout.Dense;
                     var tall = height >= 260 * Unit;
-                    List(panel, part.Box, EventLines(room, row, chosen, until, gaps: beside && height >= 380 * Unit, heading: beside && tall, allDayAfter: !thirds, days: part.Box.Height >= HeadingHeight + row));
+                    List(panel, part.Box, EventLines(room, row, chosen, until, gaps: beside && height >= 380 * Unit, heading: beside && tall, wholeTo: thirds ? until : null, days: part.Box.Height >= HeadingHeight + row));
                     break;
 
                 case MonthPart.Coming:
@@ -129,7 +131,8 @@ internal sealed partial class CalendarView
 
         var at = CardWords.NextAt(locale, next.Start, zone);
         var brief = CardWords.NextAt(locale, next.Start, zone, brief: true);
-        return alone ? Fitting(FamilyType.Caption, room, $"{at}, {ScheduleWords.When(locale, next, now, zone)}", at, brief) : Fitting(FamilyType.Caption, room, at, brief);
+        var clock = ScheduleWords.Clock(locale, next.Start, zone);
+        return alone ? Fitting(FamilyType.Caption, room, $"{at}, {ScheduleWords.When(locale, next, now, zone)}", at, brief, clock) : Fitting(FamilyType.Caption, room, at, brief, clock);
     }
 
     /// <summary>[S-21822] [S-21823] The month's days in their box: the letters, the weeks' numbers, each day's number over the mark of its booked time.</summary>
@@ -233,7 +236,6 @@ internal sealed partial class CalendarView
         var row = Math.Floor((box.Height - head) / weeks.Count);
         var over = 3 + lineHeight + 2;
         var room = (int)Math.Floor((row - over - 1) / lineHeight);
-        var timed = column >= MonthLines.TimesFrom * Unit;
         var showColors = ShowColors;
         double X(int c) => Math.Round(box.X + (c * column));
         var order = CalendarRules.WeekdayOrder(_config.EffectiveWeekStart);
@@ -241,6 +243,15 @@ internal sealed partial class CalendarView
         {
             panel.Stand(Line(caption, PartSide.Start, 1, new Said(CalendarText.WeekdayShort(order[c]), ColourRole.TextTertiary)), X(c), box.Y + 2, column - 8, lineHeight);
         }
+
+        // The spans first: a day's own events have the lines they leave.
+        var spans = weeks.Select(Spans).ToList();
+        var said = weeks.Select(week => Enumerable.Range(0, 7).Select(c => DaySaid(week.AddDays(c))).ToList()).ToList();
+
+        // Every start of the month or none: a start never costs a name its room.
+        var wide = column - FamilySpace.S2 - 6;
+        var timed = column >= MonthLines.TimesFrom * Unit
+            && said.Select((days, r) => days.Select((day, c) => MonthLines.StandWhole([.. day.Select(s => LinesOf(s.Time + s.Name))], room - spans[r].Under[c])).All(whole => whole)).All(whole => whole);
 
         for (var r = 0; r < weeks.Count; r++)
         {
@@ -250,9 +261,8 @@ internal sealed partial class CalendarView
                 panel.Stand(Bar(Family.Brush(ColourRole.Track), 1, 0), box.X, y - 1, box.Width, FamilyShape.Hairline);
             }
 
-            var bars = CalendarFit.Bars(Events.Where(e => e.AllDay && !e.Declined), [], weeks[r], 7, zone, singleTimed: false);
             var daily = MonthLines.Repeated(Events, weeks[r], zone);
-            var under = new int[7];
+            var under = spans[r].Under;
             for (var c = 0; c < 7; c++)
             {
                 var day = weeks[r].AddDays(c);
@@ -261,28 +271,17 @@ internal sealed partial class CalendarView
                 panel.Stand(target, X(c) - 4, y, X(c + 1) - X(c) - 1, row - 1);
             }
 
-            foreach (var bar in bars.OrderBy(b => b.Lane))
+            foreach (var (bar, at, lines) in spans[r].Bars)
             {
                 var entry = bar.Item.Event!;
-                var wide = X(bar.Last + 1) - X(bar.First) - (bar.ContinuesAfter ? 0 : FamilySpace.S2);
-                var at = Enumerable.Range(bar.First, bar.Last - bar.First + 1).Max(c => under[c]);
-                var lines = _ruler.Wide(Title(entry), caption) > wide - 10 && room - at > 1 ? 2 : 1;
-                if (at + lines > room)
-                {
-                    continue;
-                }
-
+                var length = Length(bar);
                 var past = entry.EndDay <= today;
                 var face = new CardPanel();
                 face.Stand(Bar(MarkOf(bar.Item, showColors), past ? PastShade : 1), 0, 0, FamilyShape.Stroke, (lines * lineHeight) - 1);
-                face.Stand(Line(caption, PartSide.Start, lines, new Said(Title(entry), past ? ColourRole.TextTertiary : ColourRole.TextPrimary)), 6, 0, wide - 8, lines * lineHeight);
+                face.Stand(Line(caption, PartSide.Start, lines, new Said(Title(entry), past ? ColourRole.TextTertiary : ColourRole.TextPrimary)), 6, 0, length - 8, lines * lineHeight);
                 var chip = new Border { Child = face, Background = Family.Brush(ColourRole.Subtle) };
                 MakeOpenable(chip, entry);
-                panel.Stand(chip, X(bar.First), y + over + (at * lineHeight), wide, (lines * lineHeight) - 1);
-                for (var c = bar.First; c <= bar.Last; c++)
-                {
-                    under[c] = at + lines;
-                }
+                panel.Stand(chip, X(bar.First), y + over + (at * lineHeight), length, (lines * lineHeight) - 1);
             }
 
             for (var c = 0; c < 7; c++)
@@ -291,7 +290,6 @@ internal sealed partial class CalendarView
                 var other = day.Month != _anchor.Month;
                 var past = day < today;
                 var quiet = other || past;
-                var wide = column - FamilySpace.S2 - 6;
                 if (day == today)
                 {
                     var half = Math.Max(caption.LineHeight, _ruler.Wide(Number(day.Day), StrongCaption) + FamilySpace.S2) / 2;
@@ -302,27 +300,21 @@ internal sealed partial class CalendarView
                     panel.Stand(Line(caption, PartSide.Start, 1, new Said(Number(day.Day), other ? ColourRole.TextTertiary : past ? ColourRole.TextSecondary : ColourRole.TextPrimary, !quiet)), X(c), y + 3, 28 * Unit, lineHeight);
                 }
 
-                // What is over today is left out; a declined event stands struck.
-                var items = CalendarRules.DayItems(Events, Birthdays, day, zone)
-                    .Where(i => i.Event is not { AllDay: true, Declined: false } && !(day == today && i.Event is { } e && BusyTime.Over(e, now, zone)))
-                    .OrderBy(i => i.IsBirthday)
-                    .ToList();
-                var words = items.Select(i => (Time: timed && i.Event is { AllDay: false } e ? ScheduleWords.Clock(locale, e.Start, zone) + " " : string.Empty,
-                    Name: i.Birthday is { } b ? ScheduleWords.Birthday(locale, b, day) : Title(i.Event!))).ToList();
-                var needs = words.Select((s, i) => (_ruler.Wide(s.Time + s.Name, caption) > wide ? 2 : 1, items[i].Event is { } e && daily.Contains(e.Subject))).ToList();
+                var items = said[r][c];
+                var needs = items.Select(s => (timed ? LinesOf(s.Time + s.Name) : Math.Min(2, LinesOf(s.Name)), s.Item.Event is { } e && daily.Contains(e.Subject))).ToList();
                 var kept = MonthLines.Kept(needs, room - under[c]);
                 var top = y + over + (under[c] * lineHeight);
                 foreach (var i in kept)
                 {
                     var lines = Math.Min(needs[i].Item1, room - under[c]);
                     var face = new CardPanel();
-                    face.Stand(Bar(MarkOf(items[i], showColors), quiet ? PastShade : 1), 0, 2, FamilyShape.Stroke, (lines * lineHeight) - 4);
-                    var struck = items[i].Event is { Declined: true };
-                    var text = Line(caption, PartSide.Start, lines, new Said(words[i].Time, quiet || struck ? ColourRole.TextTertiary : ColourRole.TextSecondary), new Said(words[i].Name, quiet || struck ? ColourRole.TextTertiary : ColourRole.TextPrimary));
+                    face.Stand(Bar(MarkOf(items[i].Item, showColors), quiet ? PastShade : 1), 0, 2, FamilyShape.Stroke, (lines * lineHeight) - 4);
+                    var struck = items[i].Item.Event is { Declined: true };
+                    var text = Line(caption, PartSide.Start, lines, new Said(timed ? items[i].Time : string.Empty, quiet || struck ? ColourRole.TextTertiary : ColourRole.TextSecondary), new Said(items[i].Name, quiet || struck ? ColourRole.TextTertiary : ColourRole.TextPrimary));
                     text.TextDecorations = struck ? Windows.UI.Text.TextDecorations.Strikethrough : Windows.UI.Text.TextDecorations.None;
                     face.Stand(text, 6, 0, wide, lines * lineHeight);
                     var element = new Border { Child = face, Background = Family.Brush(ColourRole.Clear) };
-                    if (items[i].Event is { } e)
+                    if (items[i].Item.Event is { } e)
                     {
                         MakeOpenable(element, e);
                     }
@@ -341,5 +333,41 @@ internal sealed partial class CalendarView
                 }
             }
         }
+
+        double Length(LaneItem bar) => X(bar.Last + 1) - X(bar.First) - (bar.ContinuesAfter ? 0 : FamilySpace.S2);
+
+        int LinesOf(string words) => CardWords.Lines(words, wide, t => _ruler.Wide(t, caption));
+
+        // A week's spans with the line each starts on and the lines it takes, and the lines they take of each day.
+        (List<(LaneItem Bar, int At, int Lines)> Bars, int[] Under) Spans(DateOnly week)
+        {
+            var under = new int[7];
+            var placed = new List<(LaneItem, int, int)>();
+            foreach (var bar in CalendarFit.Bars(Events.Where(e => e.AllDay && !e.Declined), [], week, 7, zone, singleTimed: false).OrderBy(b => b.Lane))
+            {
+                var at = Enumerable.Range(bar.First, bar.Last - bar.First + 1).Max(c => under[c]);
+                var lines = _ruler.Wide(Title(bar.Item.Event!), caption) > Length(bar) - 10 && room - at > 1 ? 2 : 1;
+                if (at + lines > room)
+                {
+                    continue;
+                }
+
+                placed.Add((bar, at, lines));
+                for (var c = bar.First; c <= bar.Last; c++)
+                {
+                    under[c] = at + lines;
+                }
+            }
+
+            return (placed, under);
+        }
+
+        // What a day says under its spans. What is over today is left out; a declined event stands struck.
+        List<(DayItem Item, string Time, string Name)> DaySaid(DateOnly day)
+            => [.. CalendarRules.DayItems(Events, Birthdays, day, zone)
+                .Where(i => i.Event is not { AllDay: true, Declined: false } && !(day == today && i.Event is { } e && BusyTime.Over(e, now, zone)))
+                .OrderBy(i => i.IsBirthday)
+                .Select(i => (i, i.Event is { AllDay: false } e ? ScheduleWords.Clock(locale, e.Start, zone) + " " : string.Empty,
+                    i.Birthday is { } b ? ScheduleWords.Birthday(locale, b, day) : Title(i.Event!)))];
     }
 }

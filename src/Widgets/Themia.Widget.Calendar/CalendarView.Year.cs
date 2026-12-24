@@ -47,11 +47,13 @@ internal sealed partial class CalendarView
                     break;
 
                 case YearPart.Name:
-                    var dated = !parts.Contains(YearPart.Dates) && !parts.Contains(YearPart.Bar) && height >= 30 * Unit;
+                    // One line says the days before the name: a smaller card says them too.
+                    var oneLine = height < 48 * Unit;
+                    var dated = !parts.Contains(YearPart.Dates) && !oneLine;
                     var name = lead is not { } item ? LeftInYear()
                         : dated ? DatedName(item, room, part.Lines)
                         : parts.Contains(YearPart.Dates) ? NameOf(item)
-                        : Fitting(part.Step!.Value, room, NameOf(item), LocaleFormat.Date(locale, item.First, DateStyle.MonthDayShort));
+                        : Fitting(part.Step!.Value, room, NamedWith(item, ComingRules.Dates(locale, item)), NamedWith(item, FirstDay(item)), FirstDay(item));
                     name = part.Lines > 1 ? name : CardWords.Name(name, room, t => _ruler.Wide(t, part.Step!.Value));
                     Say(panel, part, new Said(name, part.Step == FamilyType.Body ? ColourRole.TextPrimary : ColourRole.TextSecondary));
                     break;
@@ -135,9 +137,9 @@ internal sealed partial class CalendarView
     private string DatedName(ComingItem item, double room, int lines)
     {
         var name = NameOf(item);
-        foreach (var days in new[] { ComingRules.Dates(Strings.Current, item), LocaleFormat.Date(Strings.Current, item.First, DateStyle.MonthDayShort) })
+        foreach (var days in new[] { ComingRules.Dates(Strings.Current, item), FirstDay(item) })
         {
-            var said = $"{name}, {days.Replace(' ', '\u00A0')}";
+            var said = NamedWith(item, days);
             if (_ruler.Wide(name, FamilyType.Caption) <= room * lines && CardWords.Lines(said, room, t => _ruler.Wide(t, FamilyType.Caption)) <= lines && (lines > 1 || _ruler.Wide(said, FamilyType.Caption) <= room))
             {
                 return said;
@@ -146,6 +148,10 @@ internal sealed partial class CalendarView
 
         return name;
     }
+
+    private static string NamedWith(ComingItem item, string days) => $"{NameOf(item)}, {days.Replace(' ', '\u00A0')}";
+
+    private static string FirstDay(ComingItem item) => LocaleFormat.Date(Strings.Current, item.First, DateStyle.MonthDayShort);
 
     private string LeftInYear()
         => _anchor.Year == Today.Year
