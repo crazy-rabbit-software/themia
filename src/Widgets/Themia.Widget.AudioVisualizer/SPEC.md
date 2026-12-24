@@ -37,8 +37,8 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|notra
 - **[S-21337]** **Sound without a track** says "Playing" and the output it is heard on; with no output name nothing, and the graph
   has the card.
 - **[S-21338]** **Silence**: 5 seconds after the last sound (1 after it is first shown) the graph goes and "Nothing playing" stands
-  where the name stood, in Caption, tertiary; under 100 wide "Quiet" in the middle (and in place of a sentence that would be cut), under 40 (or a narrow card from 100 high) a
-  short line; on a Transparent ground nothing. Until then the track that stopped keeps its name, so a gap between two tracks
+  where the name stood, in Caption, tertiary, or "Quiet" there where the sentence would be cut; under 100 wide "Quiet" in the middle, under 40 (or
+  in a narrow card from 100 high) a short line; on a Transparent ground nothing. Until then the track that stopped keeps its name, so a gap between two tracks
   does not flicker. The next sound brings all of it back at once.
 - **[S-14265]** **Unavailable is the message** (owner, 2026-12-10, WR-44): a device the capture cannot reach ([S-3204]) is the
   message in the problem tone in place of the face ([S-18670]: the visualizer's glyph, "Audio output unavailable"), taking no
