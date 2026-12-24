@@ -60,6 +60,9 @@ public sealed record FaceText(FaceSay Says, string Words, TypeStep Step, ColourR
 /// <summary>An app's own icon.</summary>
 public sealed record FaceIcon(string App, string? Path, DipRect Box);
 
+/// <summary>A glyph in its box, where no words have the room.</summary>
+public sealed record FaceGlyph(string Glyph, DipRect Box);
+
 /// <summary>A filled box: a day's bar, a track and what is filled of it.</summary>
 public sealed record FaceFill(FaceSay Says, DipRect Box, ColourRole Role, double Opacity, double Radius);
 
@@ -74,10 +77,13 @@ public sealed record ScreenTimeFace(IReadOnlyList<FaceText> Texts, IReadOnlyList
 {
     public static ScreenTimeFace Empty { get; } = new([], [], [], [], []);
 
+    /// <summary>What the widget is, where its figure has no room.</summary>
+    public IReadOnlyList<FaceGlyph> Glyphs { get; init; } = [];
+
     /// <summary>Whether <paramref name="other"/> draws the same.</summary>
     public bool Same(ScreenTimeFace? other)
         => other is not null && Texts.SequenceEqual(other.Texts) && Icons.SequenceEqual(other.Icons) && Fills.SequenceEqual(other.Fills)
-            && Lines.SequenceEqual(other.Lines) && Charts.SequenceEqual(other.Charts);
+            && Lines.SequenceEqual(other.Lines) && Charts.SequenceEqual(other.Charts) && Glyphs.SequenceEqual(other.Glyphs);
 }
 
 /// <summary>Lays a face part by part: every box in whole DIP, every width as measured.</summary>
@@ -88,8 +94,9 @@ public sealed class FaceDraw(FaceMeasure measure)
     private readonly List<FaceFill> _fills = [];
     private readonly List<FaceStroke> _lines = [];
     private readonly List<DipRect> _charts = [];
+    private readonly List<FaceGlyph> _glyphs = [];
 
-    public ScreenTimeFace Done() => new(_texts, _icons, _fills, _lines, _charts);
+    public ScreenTimeFace Done() => new(_texts, _icons, _fills, _lines, _charts) { Glyphs = _glyphs };
 
     /// <summary>The width <paramref name="words"/> take, in whole DIP.</summary>
     public double Wide(string words, TypeStep step) => words.Length == 0 ? 0 : Math.Ceiling(measure(words, step));
@@ -120,6 +127,12 @@ public sealed class FaceDraw(FaceMeasure measure)
         var wide = Math.Min(Wide(words, step), Math.Floor(to - from));
         return Put(says, words, step, role, Math.Max(from, Math.Min(to - wide, middle - (wide / 2))), y, wide, FaceTextAlign.Centre);
     }
+
+    /// <summary>Words centred in a box <paramref name="width"/> wide, all of it theirs: the drawn width may round up without cutting them.</summary>
+    public void Whole(FaceSay says, string words, TypeStep step, ColourRole role, double y, double width)
+        => _texts.Add(new FaceText(says, words, step, role, new DipRect(0, Math.Round(y), width, Math.Round(step.LineHeight)), FaceTextAlign.Centre));
+
+    public void Glyph(string glyph, double x, double y, double side) => _glyphs.Add(new FaceGlyph(glyph, new DipRect(x, y, side, side)));
 
     /// <summary>Words on up to <paramref name="lines"/> lines in <paramref name="width"/>.</summary>
     public void Block(FaceSay says, string words, TypeStep step, ColourRole role, double x, double y, double width, int lines)

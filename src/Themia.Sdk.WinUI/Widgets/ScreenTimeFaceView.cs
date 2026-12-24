@@ -51,6 +51,11 @@ public sealed partial class ScreenTimeFaceView : Canvas
             Children.Add(At(Icon(icon.Path, icon.Box.Width), icon.Box));
         }
 
+        foreach (var glyph in face.Glyphs)
+        {
+            Children.Add(At(Family.Glyph(glyph.Glyph, glyph.Box.Width, ColourRole.TextSecondary), glyph.Box));
+        }
+
         foreach (var text in face.Texts)
         {
             Children.Add(At(Words(text), text.Box));

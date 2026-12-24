@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
@@ -36,13 +37,6 @@ public static class ScreenTimeArrangement
 
     /// <summary>From here a square card has the room of "Usually 23h 59m" on one line.</summary>
     private const double CompactWidth = 120;
-
-    /// <summary>An enlarged least card's letters against their own size: a hair smaller where the enlarged card's rounding leaves them no room.</summary>
-    private static readonly double[] Shrunk = [1, 0.95, 0.9, 0.85];
-
-    /// <summary>The least width of any card, at the widget scale 100 %.</summary>
-    private const double LeastWidth = 20;
-
     /// <summary>The columns of an app's line: its share, its time.</summary>
     private const double ShareColumn = 30, TimeColumn = 46;
 
@@ -113,18 +107,26 @@ public static class ScreenTimeArrangement
 
     /// <summary>
     /// [S-21144] The time in the least cards, where no form has the room of its widest: the first of <paramref name="forms"/> that fits whole now, its
-    /// unit before a bare number, then nearer the edges, then in plain letters. Letters enlarged (<paramref name="scale"/> over 1) go back to their
-    /// own size before a time under ten loses its unit or a number is cut: "109" cut short reads as another time.
+    /// unit before a bare number, then nearer the edges, then in plain letters, then in the family's least (9), and none where a number would be cut
+    /// ("109" cut short reads as another time): the kind's glyph stands there. Letters the app enlarged (<paramref name="scale"/> over 1) go back to
+    /// their own size before that. A widget's own scale leaves the least card a body of 19 or 16, judged as a card of that size.
     /// </summary>
-    internal static (string Words, TypeStep Step) Smallest(IReadOnlyList<string> forms, double width, TypeStep caption, double scale, Func<string, TypeStep, double> wide)
+    internal static (string? Words, TypeStep Step) Smallest(IReadOnlyList<string> forms, double width, TypeStep caption, double scale, Func<string, TypeStep, double> wide)
     {
         var strong = caption with { SemiBold = true };
         var own = scale > 1 ? caption with { FontSize = caption.FontSize / scale, LineHeight = caption.LineHeight / scale } : caption;
-        var fits = new (TypeStep Step, double Room)[] { (strong, width - FamilySpace.S1), (strong, width), (caption, width) }
-            .Concat(scale > 1 ? Shrunk.Select(s => (Step: own with { FontSize = own.FontSize * s }, Room: width - 0.5)) : [])
-            .SelectMany(t => forms.Where(f => wide(f, t.Step) <= t.Room).Select(f => (Words: f, t.Step)))
-            .Append((Words: forms[^1], Step: scale > 1 ? own with { FontSize = own.FontSize * Shrunk[^1] } : own)).ToList();
-        return scale > 1 && fits[0].Words == forms[^1] && forms[^1].Length == 1 && fits.FindIndex(f => f.Words != forms[^1]) is var unit and >= 0 ? fits[unit] : fits[0];
+        var least = new TypeStep(ScaleFloor.Text, 12, false);
+
+        // Whole DIP, as the drawing rounds them.
+        var fits = new (TypeStep Step, double Room)[] { (strong, width - FamilySpace.S1), (strong, width), (caption, width), (own, width), (least, width) }
+            .SelectMany(t => forms.Where(f => Math.Ceiling(wide(f, t.Step)) <= t.Room).Select(f => (Words: f, t.Step)))
+            .ToList();
+        if (fits.Count == 0)
+        {
+            return (null, least);
+        }
+
+        return fits[0].Words == forms[^1] && forms[^1].Length == 1 && fits.FindIndex(f => f.Words != forms[^1] && f.Step != least) is var unit and >= 0 ? fits[unit] : fits[0];
     }
 
     /// <summary>[S-21145] The title bar's end in a card <paramref name="width"/> wide beside a title <paramref name="title"/> wide.</summary>
@@ -244,14 +246,23 @@ public static class ScreenTimeArrangement
         public void Alone()
         {
             var form = FormAt(CaptionStrong, w - FamilySpace.S1);
-            var (words, step) = (Form(form), CaptionStrong);
-            if (form > 0 && form == _most.Figures.Count - 1)
+            if (form == 0 || form < _most.Figures.Count - 1)
             {
-                // A body under the least width is a card enlarged by its own scale: its letters count as enlarged by as much.
-                (words, step) = Smallest(shown.Figures, w, _caption, FamilyType.TextScale * Math.Max(1, LeastWidth / w), draw.Wide);
+                draw.Centre(FaceSay.Figure, Form(form), CaptionStrong, FigureRole, w / 2, (h - CaptionStrong.LineHeight) / 2, 0, w);
+                return;
             }
 
-            draw.Centre(FaceSay.Figure, words, step, FigureRole, w / 2, (h - step.LineHeight) / 2, 0, w);
+            var (words, step) = Smallest(shown.Figures, w, _caption, FamilyType.TextScale, draw.Wide);
+            if (words is null)
+            {
+                // Inside the least inset, and no smaller than a glyph is legible.
+                var side = Math.Min(Math.Min(w, h), Math.Clamp(Math.Min(w, h) - (2 * (FamilySpace.S1 / 2)), ScaleFloor.Glyph, FamilyShape.Icon));
+                draw.Glyph(Glyphs.Hours, (w - side) / 2, (h - side) / 2, side);
+                return;
+            }
+
+            // The whole card is its box, so no rounding of the drawn width cuts it.
+            draw.Whole(FaceSay.Figure, words, step, FigureRole, (h - step.LineHeight) / 2, w);
         }
 
         /// <summary>One line: the period or the name, the time at the end.</summary>
@@ -352,7 +363,7 @@ public static class ScreenTimeArrangement
             {
                 // As the lowest card says it: with its unit while the time has the room, nearer the edges.
                 var (words, least) = Smallest(shown.Figures, w, _caption, FamilyType.TextScale, draw.Wide);
-                draw.Left(FaceSay.Figure, words, least, FigureRole, Math.Max(0, Math.Min(side, Math.Floor((w - draw.Wide(words, least)) / 2))), y + line);
+                draw.Left(FaceSay.Figure, words, least, FigureRole, Math.Max(0, Math.Min(side, Math.Floor((w - draw.Wide(words ?? string.Empty, least)) / 2))), y + line);
             }
             else
             {
