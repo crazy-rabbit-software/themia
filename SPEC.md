@@ -13544,7 +13544,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-21068]** **Whether a toggle has a label, and in which size, is the box's too** (2026-12-24): measured with one held sample, every toggle's name in the
   language as it would be said there (`PressCard.Peers`: the whole one, else the short one, [S-21047]). Where all of them fit in Caption all are in Caption, else all in
   the least form (9) where that holds them, nothing between; else no toggle of that size has a label and the button stands in the middle. By the same sample a line is in
-  Body or in Caption, and the Switch style's low card has its switch only where every whole name fits beside it. Tests `PressLayoutTests.S21068_`.
+  Body or in Caption, and the Switch style's low card has its switch only where every whole name fits beside it. From 160 wide and
+  60 high the line follows the tile where every whole name fits beside the button or the switch, for all of them at one width. Tests `PressLayoutTests.S21068_`.
 - **[S-21052]** **Rows of facts** ([S-21003]) stand under the line from 60 on, or in the right half of a card from 600 wide, whole ones only, with 4
   kept over the foot. A row the long fact says already is left out where that one stands.
 - **[S-21069]** In a pressed card's row the value is said shorter before the label is ("Edge and 2 more", "3 apps", then "Stops playing"): a wider card never says a shorter
