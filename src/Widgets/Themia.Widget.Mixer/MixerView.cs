@@ -304,7 +304,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         _shown = shown;
         _order = [.. shown.Keys];
         var pictures = PartRules.Shows(_config, MixerPart.Icons) && shown.Values.Any(s => s.Row.Path is { Length: > 0 });
-        _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, _ground == WidgetGround.Transparent, pictures);
+        _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, _ground == WidgetGround.Transparent, pictures, _unavailable);
         var none = shown.Count == 0;
         _none.Visibility = none ? Visibility.Visible : Visibility.Collapsed;
         _list.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
