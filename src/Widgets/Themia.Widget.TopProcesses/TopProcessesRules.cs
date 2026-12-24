@@ -6,6 +6,7 @@ using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 namespace Themia.Widget.TopProcesses;
 
@@ -15,49 +16,124 @@ public sealed record ProcessItem(Item Item, string? App);
 /// <summary>[S-9702] [S-9703] [S-2437] The ranked processes as the item base's items, the list's state, and which items End task. Pure.</summary>
 public static class TopProcessesRules
 {
-    /// <summary>[S-9702] The parts a process item has: the device item's (lead, name, the other figure, the ranked one, its bar).</summary>
-    public static IReadOnlyList<ItemPart> Parts => DeviceItems.Parts;
+    /// <summary>[S-22182] A program under a tenth of a percent of the processor is not listed: it does nothing worth a line.</summary>
+    public const double ListedFrom = 0.001;
 
-    /// <summary>[S-9702] What the list draws with <paramref name="hidden"/> left out: the device item's shape (the reading at the end, its bar beside it).</summary>
-    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => DeviceItems.Shape(hidden);
+    /// <summary>[S-9702] [S-22180] The parts a process item has: its icon, its name, the ranked figure, the facts under the name; no bar (four percent of a bar says nothing).</summary>
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.End, ItemPart.Subtitle];
 
-    /// <summary>
-    /// [S-9702] [S-2412] [S-2413] [S-2414] [S-2433] Each ranked process (or program, grouped) as an item: its key
-    /// (<see cref="ProcessTable.RowKey"/>) the id; its program's icon the lead (<see cref="ItemLead.Key"/> the executable's path,
-    /// the program glyph without one); its name the title (a group of several with its count, "brave (26)"); the other figure the
-    /// subtitle (memory when ranked by processor, processor when ranked by memory); the ranked figure the reading at the end with
-    /// its bar: the processor share, or the share of the memory every process listed uses. Grouped, an item is its app
-    /// ([S-11932]); one item per process is none ([S-11965]).
-    /// </summary>
-    /// <param name="ranked">The read ranked (<see cref="ProcessTable.Rank"/>), heaviest first.</param>
-    /// <param name="iconPath">The executable whose icon leads a process; null for none known.</param>
-    public static IReadOnlyList<ProcessItem> Items(Locale locale, IReadOnlyList<ProcessSample> ranked, ProcessSort sort, bool grouped, Func<ProcessSample, string?>? iconPath = null)
+    /// <summary>[S-22180] The least a column of a Compact list is wide: its icon, a name and both figures.</summary>
+    public const double CompactColumn = 380;
+
+    /// <summary>[S-9702] [S-22180] What the list draws with <paramref name="hidden"/> left out; a Compact list splits into columns only where each still says the other figure.</summary>
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden, ItemStyle style = ItemStyle.DenseList)
+        => ItemShape.Of(Parts, hidden, reading: true) with { ColumnLeast = style == ItemStyle.ColumnList ? CompactColumn : ItemLayout.ColumnLeast };
+
+    /// <summary>[S-22182] What the list holds of a read: ranked by processor the programs that use some of it, the busiest always; by memory every one.</summary>
+    public static IReadOnlyList<ProcessSample> Listed(IReadOnlyList<ProcessSample> ranked, ProcessSort sort)
     {
         ArgumentNullException.ThrowIfNull(ranked);
-        var memoryTotal = ranked.Sum(s => (double)s.Memory);
+        return sort == ProcessSort.Memory ? ranked : [.. ranked.Where((s, i) => i == 0 || s.Cpu >= ListedFrom)];
+    }
+
+    /// <summary>[S-22180] A program's share of the processor with a decimal ("6.1%"): most stand under ten percent, where whole ones are all alike.</summary>
+    public static string Cpu(Locale locale, double share)
+    {
+        var percent = double.IsFinite(share) ? Math.Clamp(share, 0, 1) * 100 : 0;
+        return LocaleFormat.Percent(locale, percent, percent >= 99.95 ? 0 : 1);
+    }
+
+    /// <summary>
+    /// [S-9702] [S-22180] Each ranked process (or program, grouped) as an item: its key (<see cref="ProcessTable.RowKey"/>) the id; its program's icon
+    /// the lead (<see cref="ItemLead.Key"/> the executable's path, the program glyph without one); its name; the figure it is ranked by
+    /// at the end; the other figure and how many processes it is under the name. Grouped, an item is its app ([S-11932]); one item per
+    /// process is none ([S-11965]).
+    /// </summary>
+    /// <param name="ranked">The read ranked (<see cref="ProcessTable.Rank"/>), heaviest first.</param>
+    /// <param name="style">The arrangement they stand in.</param>
+    /// <param name="iconPath">The executable whose icon leads a process; null for none known.</param>
+    public static IReadOnlyList<ProcessItem> Items(Locale locale, IReadOnlyList<ProcessSample> ranked, ProcessSort sort, bool grouped, ItemStyle style, IReadOnlyCollection<ItemPart>? hidden = null, Func<ProcessSample, string?>? iconPath = null)
+    {
+        ArgumentNullException.ThrowIfNull(ranked);
+        var byMemory = sort == ProcessSort.Memory;
         var items = new List<ProcessItem>(ranked.Count);
         foreach (var s in ranked)
         {
-            var cpu = Formatting.Percent(locale, s.Cpu);
-            var memory = Formatting.Bytes(locale, s.Memory);
-            var name = s.Count > 1 ? $"{s.Name} ({LocaleFormat.Integer(locale, s.Count)})" : s.Name;
+            var (cpu, memory) = (Cpu(locale, s.Cpu), Formatting.Bytes(locale, s.Memory));
+            var said = TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", cpu));
+            var other = byMemory ? said : memory;
+            var count = s.Count > 1 ? TopProcessesStr.Details_Processes_Count.Plural(locale, s.Count) : null;
             var icon = iconPath?.Invoke(s);
-            var byMemory = sort == ProcessSort.Memory;
             var split = ReadoutRules.Split(byMemory ? memory : cpu);
-            var share = byMemory ? (memoryTotal > 0 ? s.Memory / memoryTotal : 0) : s.Cpu;
+            var held = byMemory ? TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Held(locale, ProcessSort.Cpu))) : Held(locale, ProcessSort.Memory);
+            var fact = new ItemFact(other) { Uncut = true, Hold = held };
+            ItemFact[] facts =
+            [
+                .. count is null ? Array.Empty<ItemFact>() : [ItemFact.Join(other, count)! with { Hold = ItemFact.Join(held, count)!.Text }],
+                fact,
+
+                // Beside the memory a percent alone is the processor's.
+                .. byMemory ? [new ItemFact(cpu) { Uncut = true, Hold = Held(locale, ProcessSort.Cpu) }] : Array.Empty<ItemFact>(),
+            ];
             var item = new Item(
                 ProcessTable.RowKey(s, grouped),
-                name,
+                s.Name,
                 new ItemLead(Glyphs.Program, Key: icon),
-                byMemory ? cpu : memory,
-                ItemEnd.Reading(split.Value, split.Unit),
-                new ItemBar(Math.Clamp(share, 0, 1)),
-                Tooltip: $"{name} · {cpu} · {memory}");
-            items.Add(new ProcessItem(item, grouped ? ProcessTable.AppKey(s.Name, icon) : null));
+                other,
+                ItemEnd.Reading(split.Value, split.Unit) with { Hold = HeldEnd(locale, sort) },
+                Tooltip: string.Join(" · ", new[] { s.Name, said, memory, count }.OfType<string>()))
+            {
+                Lines = new ItemLines
+                {
+                    Lead = ItemLeadKind.Picture,
+                    KeepsLead = true,
+                    Also = style == ItemStyle.ColumnList ? fact : null,
+                    Second = style == ItemStyle.ColumnList ? null : new ItemLine(facts),
+                },
+                Facts = [.. new[] { fact, ItemFact.Of(count) }.OfType<ItemFact>()],
+                Cells = [new(byMemory ? cpu : memory, End: true), new(grouped ? LocaleFormat.Integer(locale, Math.Max(1, s.Count)) : string.Empty, End: true)],
+            };
+            items.Add(new ProcessItem(DeviceItems.Without(item, hidden), grouped ? ProcessTable.AppKey(s.Name, icon) : null));
         }
 
         return items;
     }
+
+    /// <summary>The widest a program's share or its memory is written, whatever it is now: what its place is measured by.</summary>
+    public static string Held(Locale locale, ProcessSort figure)
+        => figure == ProcessSort.Memory ? Formatting.Bytes(locale, 888L << 20) : Cpu(locale, 0.888);
+
+    /// <summary>[S-22180] The same as an end draws it: the figure, a space, the unit.</summary>
+    public static string HeldEnd(Locale locale, ProcessSort figure)
+    {
+        var split = ReadoutRules.Split(Held(locale, figure));
+        return split.Unit.Trim() is { Length: > 0 } unit ? $"{split.Value} {unit}" : split.Value;
+    }
+
+    /// <summary>[S-22181] A table's columns in the order they matter: Program, the ranked figure, the other one, and grouped how many processes it is.</summary>
+    public static IReadOnlyList<ItemField> Fields(Locale locale, ProcessSort sort)
+    {
+        var cpu = TopProcessesStr.Details_Processes_ColCpu.Text(locale);
+        var memory = TopProcessesStr.Details_Settings_Processes_Sort_Memory.Text(locale);
+        var byMemory = sort == ProcessSort.Memory;
+        return
+        [
+            new(ItemPart.Title, Title: TopProcessesStr.Details_Processes_ColProgram.Text(locale)),
+            new(ItemPart.End, Title: byMemory ? memory : cpu, Right: true) { Hold = HeldEnd(locale, sort) },
+            new(ItemPart.Subtitle, 0, byMemory ? cpu : memory, Right: true) { Hold = Held(locale, byMemory ? ProcessSort.Cpu : ProcessSort.Memory) },
+            new(ItemPart.Subtitle, 1, TopProcessesStr.Details_Processes_ColCount.Text(locale), Right: true),
+        ];
+    }
+
+    /// <summary>
+    /// [S-22183] The title bar's phrase, all programs together: "31% CPU", or by memory "16.6 of 32 GB"; none until it is read. It keeps the room of its widest.
+    /// </summary>
+    /// <param name="cpu">The processor's load, 0..1; null while not read.</param>
+    /// <param name="memory">The PC's memory; null while not read.</param>
+    public static ItemFact? Phrase(Locale locale, ProcessSort sort, double? cpu, MemorySnapshot? memory)
+        => sort == ProcessSort.Memory
+            ? memory is { Total: > 0 } read ? new ItemFact(MeterWords.Of(locale, MemoryFigures.Used(read), read.Total)) { Hold = MeterWords.Of(locale, 88.8 * (1L << 30), read.Total) } : null
+            : cpu is { } load ? new ItemFact(TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, load)))) { Hold = TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, 1))) } : null;
 
     /// <summary>
     /// [S-9703] WR-44, WR-54 through the one rule (<see cref="MessageRules"/>): the hub could not list the processes. With items

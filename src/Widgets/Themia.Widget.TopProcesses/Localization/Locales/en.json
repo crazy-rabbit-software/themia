@@ -2,7 +2,12 @@
   "$englishOnly": [
     "details.processes.endDenied",
     "details.processes.endDeniedWhy",
-    "details.processes.endTask"
+    "details.processes.endTask",
+    "details.processes.cpu",
+    "details.processes.count",
+    "details.processes.colProgram",
+    "details.processes.colCpu",
+    "details.processes.colCount"
   ],
   "details.catalog.processes.desc": "The busiest apps, by processor or memory",
   "details.processes.unavailable": "Windows would not list the processes",
@@ -12,6 +17,14 @@
   "details.settings.processes.sort.label": "Rank by",
   "details.settings.processes.sort.memory": "Memory",
   "details.processes.endTask": "End task",
+  "details.processes.cpu": "{percent} CPU",
+  "details.processes.count": {
+    "one": "{count} process",
+    "other": "{count} processes"
+  },
+  "details.processes.colProgram": "Program",
+  "details.processes.colCpu": "CPU",
+  "details.processes.colCount": "Processes",
   "details.processes.endDenied": "Windows would not let {name} be ended",
   "details.processes.endDeniedWhy": "It is a system, protected or administrator process, which only Task Manager run as administrator can end."
 }

@@ -15,7 +15,7 @@ properties menu), `Preview/` (its render states, Debug), `Localization/Locales/`
 languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-9700]** Top processes as a module: it reads the hub's process snapshot
-  (`SystemSource.Processes`) and charts nothing; it ranks by processor, shows five items on a new card and groups a
+  (`SystemSource.Processes`) with the whole its phrase says ([S-22183]) and charts nothing; it ranks by processor, shows seven items on a new card and groups a
   program's processes into one item by default, and a clone keeps every setting. Its options are on the
   properties menu ([S-3719]), no settings page: Rank by and Group by app, then
   the Layout tab's ([S-19974]).
@@ -23,23 +23,19 @@ languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   standardized looks yet. they just have a density selector which does not do anything. they should also have the
   different styles as well. possibly not even a density selector"): its config is an item list as the other system
   lists' (`networkAdapters`, `drives`), its layout every list's ([S-19974]), the parts hidden and ordered.
-  Its sizing is the device list's (`DeviceItems.Sizing`), every process in the list and the ones past the card scrolling inside it ([S-14810]). Its tiles'
+  Its sizing is the item list's (`ItemLayout.Sizing`), every process in the list and the ones past the card scrolling inside it ([S-14810]). Its tiles'
   value is one size per kind (WR-51): the widest whole percentage by processor, the widest size by memory.
 - **[S-19974]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):
   `TopProcessesConfig` is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a
-  List's Density (Regular, the item of [S-9702], on a new one) and Each item shows, a Horizontal list's and a Grid's Item
+  List's Density (Compact or Dense, Dense on a new one: [S-22180]) and Each item shows, a Horizontal list's and a Grid's Item
   style and Item size, a table's Columns and Column titles. The Density is WR-122's, the later word than WR-57's "possibly
   not even a density selector", and it stands under a List, where it changes the row, alone. In the icon cells the ranked
-  figure stands under the name (`IListIcons.ShowsValue`, root [S-19941]). No Rows: the list holds every process, heaviest
-  first, and its card decides how many are seen, a new one five. Tests `TopProcessesTests.S9701_`, `.S19974_`, `TopProcessesMenuTests.S9701_`.
+  figure stands under the name (`IListIcons.ShowsValue`, root [S-19941]). No Rows: the list holds every process that does something ([S-22182]), heaviest
+  first, and its card decides how many are seen, a new one seven in a List, five else. Tests `TopProcessesTests.S9701_`, `.S19974_`, `TopProcessesMenuTests.S9701_`.
 - **[S-9702]** **A process as an item** (`TopProcessesRules.Items`): its id the row key
   (`ProcessTable.RowKey`); its lead its program's own icon (`ItemLead.Key` the executable's path, the view drawing it
-  through `AppIconLead`, [S-2433]), the program glyph without one; its title its name (a group of several with its
-  count, "brave (26)"); its subtitle the other figure (memory when ranked by processor, processor when ranked by
-  memory); its end the ranked figure as a reading and its bar beside it where the style draws one (the thin row has
-  none, WR-42): the processor share ([S-2414]) or the item's share of the memory every listed process uses. The
-  parts are the device item's (`DeviceItems.Parts`, its words: "Reading" for the end). Grouped, an item is its app
-  ([S-11932]); one item per process is none ([S-11965]).
+  through `AppIconLead`, [S-2433]), the program glyph without one; its title its name; its end the figure it is ranked by, the other
+  one under the name ([S-22180]). Grouped, an item is its app ([S-11932]); one item per process is none ([S-11965]).
 - **[S-9703]** **Its states through the one rule** (`MessageRules`, WR-44, WR-54): Windows not listing the
   processes with no read shown is the problem message in place of the items ("Windows would not list the
   processes", `TopProcessesRules.Unavailable`); with a read shown its items stay. Before the hub's first read the
@@ -66,5 +62,19 @@ and on a system process for the notice).
 - **[S-20413]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Top processes" its
   title until renamed. Rolled up it says nothing beside its title: how many processes run is no news, and the busiest one's icon
   would change with every read. The head's band is counted in every size. Tests `TopProcessesTests.S9701_`.
-- **[S-20797]** **Its headline** (root [S-20793]) is the busiest process, its icon, name and load: how many run is no news there either,
-  and a card of that size has nothing beside it to flicker against.
+- **[S-20797]** **Its small forms name the busiest process** ([S-22184]): how many run is no news there either.
+- **[S-22180]** **What an item says** (owner, 2026-12-23, WR-170..174; root [S-21591]..[S-21608]). Compact: name, "212 MB" | "6.1%". Dense:
+  name | "6.1%" / "410 MB · 74 processes" (the count of a group of several, the first thing left out where there is no room). By memory the
+  figures swap: name | "410 MB" / "3.2% CPU · 74 processes". The processor's share has a decimal: most programs stand under ten percent. No
+  bar (four percent of a bar says nothing) and no Regular, which has nothing more to say: a stored Regular draws Dense and stays in the
+  file. Every figure keeps the room of its widest; beside the memory a narrow item says the share alone ("3.2%"). A Compact list splits
+  into columns from 760, where each still says both figures (`TopProcessesRules.Shape`). Tests `ProcessItemsTests.S9702_`, `ProcessFaceTests.S22180_`, `TopProcessesTests.S9701_`.
+- **[S-22181]** **A table's columns**: Program, CPU, Memory, Processes; by memory Memory before CPU. One item per process has no count. Tests
+  `ProcessItemsTests.S22181_`.
+- **[S-22182]** Ranked by processor only programs from 0.1 % on are listed, the busiest always; by memory every one. Tests
+  `ProcessItemsTests.S22182_`.
+- **[S-22183]** **The title bar's phrase** is the whole: "31% CPU", ranked by memory "16.6 of 32 GB" (`SystemSource.Cpu`,
+  `SystemSource.Memory`, the one it needs); nothing until it is read. Tests `ProcessItemsTests.S22183_`.
+- **[S-22184]** **In a card too small for its title bar and items** (`ProcessFace`; the shared small forms, [S-22110]): the heaviest program and the figure
+  it is ranked by, in Dense the other figure under them; a larger card never says less of it ([S-22111]); from ten percent on the least box says the share without its decimal. Tests
+  `ProcessFaceTests.S22184_`.

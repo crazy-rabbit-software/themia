@@ -223,7 +223,7 @@ public sealed class ViewLinksOneItemTests
     [Fact]
     public void S11965_one_audio_session_is_no_app()
     {
-        // One item per process is no app either: the module's TopProcessesTests.S9702_S11965_.
+        // One item per process is no app either: the module's ProcessItemsTests.S9702_S11965_.
         var session = new MixerRow("{0.0.0}|chrome.exe%b{1}", "Chrome", @"C:\chrome.exe", 1, false, true, false, 1);
         Assert.Null(MixerRules.AppKey(session, grouped: false));
         Assert.Equal("chrome", MixerRules.AppKey(session, grouped: true));

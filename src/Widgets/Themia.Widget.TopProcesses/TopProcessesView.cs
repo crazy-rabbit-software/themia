@@ -12,9 +12,11 @@ using Themia.Sdk.Bases.Head;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Widget.TopProcesses;
@@ -36,7 +38,14 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
 
     /// <summary>[S-20413] The head and the items beside it; a list that ranks itself anew every read searches nothing.</summary>
     private readonly HeadFrame _frame = new();
+
+    /// <summary>[S-22110] What the card says too small for its title bar and items.</summary>
+    private readonly ListFaceView _small = new();
     private readonly WatchSlot<IReadOnlyList<ProcessSample>?> _processes = new();
+
+    /// <summary>[S-22183] The whole the phrase says: the processor's load, or by memory the PC's memory; the other is not held.</summary>
+    private readonly WatchSlot<MeterReading> _load = new();
+    private readonly WatchSlot<MemorySnapshot?> _memory = new();
 
     /// <summary>[S-2437] The read the items on screen came from: what an item's End task ends.</summary>
     private IReadOnlyList<ProcessSample> _shown = [];
@@ -67,9 +76,8 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         _frame.Titled(static () => TopProcessesStr.Details_Catalog_Processes_Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
 
-        // [S-20793] The process that takes the most: a count of a list that always shows as many says nothing.
-        _frame.Headline = () => _list.Items.Count > 0 ? HeadlineItem.Of(_list.Items[0]) : null;
-        _frame.HeadlineLead = (lead, side) => _list.Lead?.Invoke(lead, side);
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _small.Show(new ListFace { Glyph = Glyphs.Program });
         _frame.Over(_list);
         Children.Add(_frame);
     }
@@ -110,6 +118,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
 
         // A new sort, grouping or style is the same snapshot ranked again: shown at once.
         _processes.Hold(hub, Sources.Processes, _ => Show());
+        ReadWhole();
         Show();
     }
 
@@ -117,8 +126,34 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
     {
         _config = config as TopProcessesConfig ?? new TopProcessesConfig();
         _frame.Show(_config.Head);
+        ReadWhole();
         Show();
     }
+
+    /// <summary>[S-22183] Hold the whole the config ranks by a share of, and let go of the other.</summary>
+    private void ReadWhole()
+    {
+        if (!_attached || _host.System is not { } hub)
+        {
+            return;
+        }
+
+        if (_config.SortBy == ProcessSort.Memory)
+        {
+            _load.Release();
+            _memory.Hold(hub, Sources.Memory, _ => Say());
+        }
+        else
+        {
+            _memory.Release();
+            _load.Hold(hub, Sources.Cpu, _ => Say());
+        }
+    }
+
+    /// <summary>[S-22183] The phrase as it is now.</summary>
+    private void Say()
+        => _frame.Head.Phrase = _shown.Count == 0 ? null
+            : TopProcessesRules.Phrase(Strings.Current, _config.SortBy, _load.HasValue ? _load.Value.Fraction : null, _memory.HasValue ? _memory.Value : null);
 
     public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
 
@@ -131,6 +166,8 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         _attached = false;
         _shown = [];
         _processes.Release();
+        _load.Release();
+        _memory.Release();
         _links.Leave();
     }
 
@@ -166,12 +203,14 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         // Forget the processes that exited before asking about new ones: a pid is soon someone else's.
         ProcessApps.Retain(samples);
         _shown = samples;
-        var ranked = ProcessTable.Rank(samples, _config.SortBy, _config.GroupByName);
-        var items = TopProcessesRules.Items(locale, ranked, _config.SortBy, _config.GroupByName, ProcessApps.PathOf);
+        var ranked = TopProcessesRules.Listed(ProcessTable.Rank(samples, _config.SortBy, _config.GroupByName), _config.SortBy);
+        var items = TopProcessesRules.Items(locale, ranked, _config.SortBy, _config.GroupByName, ((IItemList)_config).Arrangement, _config.HiddenParts, ProcessApps.PathOf);
         _apps = items.ToDictionary(i => i.Item.Id, i => i.App, StringComparer.Ordinal);
+        _list.Fields = TopProcessesRules.Fields(locale, _config.SortBy);
         _list.Cells = _config.Cells();
-        _list.Show([.. items.Select(i => i.Item)], _config, TopProcessesRules.Parts, TopProcessesRules.Shape(_config.HiddenParts), stock: _host.IsPreview);
-        _frame.HeadlineChanged();
+        _list.Show([.. items.Select(i => i.Item)], _config, TopProcessesRules.Parts, TopProcessesRules.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement), stock: _host.IsPreview);
+        Say();
+        _small.Show(ranked.Count > 0 ? ProcessFace.Of(locale, ranked, _config.SortBy, ((IItemList)_config).Arrangement) : new ListFace { Glyph = Glyphs.Program });
     }
 
     /// <summary>[S-2017] Task Manager, through the host's launcher.</summary>

@@ -7,7 +7,6 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
-using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Widget.TopProcesses;
@@ -45,7 +44,7 @@ public sealed class TopProcessesModule : IWidgetModule
 
     /// <summary>[S-20413] The processes under the head.</summary>
     private static WidgetSizing Sizing(TopProcessesConfig config, WidgetGround ground = WidgetGround.Card)
-        => HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head);
+        => HeadLayout.Over(ItemLayout.Sizing(config, TopProcessesRules.Parts, reading: true, cells: config.Cells(), ground: ground), config.Head);
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
