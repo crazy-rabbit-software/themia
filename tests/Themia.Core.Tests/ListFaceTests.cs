@@ -120,6 +120,40 @@ public sealed class ListFaceTests
     }
 
     [Fact]
+    public void S22111_in_a_narrow_strip_the_first_ones_end_costs_its_name_nothing()
+    {
+        var face = new ListFace { First = new("Onboarding flow v3") { End = Fact("18m"), EndFrom = 160, Second = Fact("Documents"), Lead = ItemLeadKind.Picture, Strong = true }, Others = Names, Row = 40 };
+        for (var width = 160; width < 240; width += 5)
+        {
+            foreach (var height in new[] { 60, 70, 80, 90 })
+            {
+                var pieces = ListFaces.Lay(face, width, height, Measure);
+                GraphBox At(ListFaceAt at) => pieces.Single(p => p.At == at).Box;
+                Assert.Equal(width - 12, At(ListFaceAt.Name).X + At(ListFaceAt.Name).Width);
+                Assert.Equal(At(ListFaceAt.Second).Y, At(ListFaceAt.End).Y);
+                Assert.True(At(ListFaceAt.Second).X + At(ListFaceAt.Second).Width < At(ListFaceAt.End).X);
+
+                var (top, foot) = (pieces.Min(p => p.Box.Y), pieces.Max(p => p.Box.Y + p.Box.Height));
+                Assert.True(Math.Abs(top - (height - foot)) <= 1, $"{width}x{height}: {top} over it, {height - foot} under it");
+            }
+        }
+    }
+
+    [Fact]
+    public void S22111_a_strip_without_an_answer_stands_in_the_middle_of_its_card()
+    {
+        foreach (var (kind, face) in Kinds().Where(k => k.Face is { Answer: null, Reading: null, First: not null }))
+        {
+            foreach (var (width, height) in from w in new[] { 160, 200, 300, 400 } from h in new[] { 60, 70, 80, 90 } select (w, h))
+            {
+                var pieces = ListFaces.Lay(face, width, height, Measure);
+                var (top, foot) = (pieces.Min(p => p.Box.Y), pieces.Max(p => p.Box.Y + p.Box.Height));
+                Assert.True(Math.Abs(top - (height - foot)) <= 1, $"{kind} {width}x{height}: {top} over it, {height - foot} under it");
+            }
+        }
+    }
+
+    [Fact]
     public void S22111_from_100_wide_a_stamps_words_keep_the_cards_inset_and_its_room_never_shrinks()
     {
         foreach (var (kind, face) in Kinds())

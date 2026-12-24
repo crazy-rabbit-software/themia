@@ -658,7 +658,11 @@ public static class ListFaces
             var bold = first.Strong && face.Answer is null;
             var step = type with { SemiBold = bold };
             var nameRight = face.Answer is null ? ends : right;
-            if (end > 0 && nameRight - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
+
+            // Under 240 wide it stands at the end of the second line, as in the list there: beside the name it would cut a name that a smaller card says whole.
+            var under = end > 0 && width < ItemRows.Narrow && first is { EndWaits: false, Second.Uncut: false } && y + Tall(step) + Tall(small) <= room
+                && right - text - end - FamilySpace.S2 >= RowNarrow.NameLeast;
+            if (!under && end > 0 && nameRight - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
             {
                 End(nameRight);
                 nameRight -= end + FamilySpace.ColumnGap;
@@ -689,7 +693,12 @@ public static class ListFaces
             y += tall;
             if (second > 0)
             {
-                pieces.Add(new ListFacePiece(ListFaceAt.Second, new GraphBox(text, y, right - text, second), first.Second, small));
+                pieces.Add(new ListFacePiece(ListFaceAt.Second, new GraphBox(text, y, right - text - (under ? end + FamilySpace.S2 : 0), second), first.Second, small));
+                if (under)
+                {
+                    pieces.Add(new ListFacePiece(ListFaceAt.End, new GraphBox(right - end, y, end, Tall(small)), first.End, small, Align: InkAlign.End));
+                }
+
                 y += second;
             }
 
@@ -705,7 +714,10 @@ public static class ListFaces
 
         // A person's picture may be taller than the words beside it.
         var (head, foot) = pieces.Count == 0 ? (0, 0) : (pieces.Min(p => p.Box.Y), pieces.Max(p => p.Box.Y + p.Box.Height));
-        var top = Math.Min(from, Middle(height, foot - head)) - head;
+
+        // A strip that says its items alone (files, people, a copied text) stands in its middle, as the narrower card's picture and name do.
+        var middle = Middle(height, foot - head);
+        var top = (!tile && face.Answer is null ? middle : Math.Min(from, middle)) - head;
         return [.. pieces.Select(p => p with { Box = p.Box with { Y = p.Box.Y + top } })];
     }
 
