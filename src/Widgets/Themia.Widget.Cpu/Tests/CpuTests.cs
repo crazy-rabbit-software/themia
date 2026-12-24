@@ -32,7 +32,7 @@ public sealed class CpuTests
         Assert.Equal(("CPU", "31", "%", 0.31), (facts.Title, facts.Figure.Value, facts.Figure.Unit, facts.Share));
         Assert.Equal(["Average 30%, 52 °C", "Average 30%"], facts.Contexts.Select(c => c.Text));
         Assert.Equal("Average 30% in the last hour", facts.Rows[0].Line![0].Text);
-        Assert.Equal(["Peak 40% in the last hour", "Peak 40%"], facts.Asides.Select(c => c.Text));
+        Assert.Equal(["Peak 40% in the last hour", "Peak 40% in 1h", "Peak 40%"], facts.Asides.Select(c => c.Text));
         Assert.Equal(
             [("Temperature", "52 °C"), ("Speed now", "3.41 GHz, base 2.2"), ("Running for", "2d 5h")],
             facts.Rows.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));

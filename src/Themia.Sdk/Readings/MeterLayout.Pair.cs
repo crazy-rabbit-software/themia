@@ -335,7 +335,7 @@ public static partial class MeterLayout
             var (rows, others) = Under(shared, tall, beside);
             var legend = Legended(shared, tall, rows, others);
             var peak = f.Directions.All(o => Wide(f.LegendStart, MeterStep.Caption) + Between + Held(o.PeakAt) <= shared);
-            var said = Told(shared, legend);
+            var said = Told(shared, legend, d.Plot is not null && tall - Head - Headline >= GraphRoom);
             var context = top + Head + Lead;
             if (said >= 0)
             {
@@ -424,10 +424,10 @@ public static partial class MeterLayout
         }
 
         /// <summary>Which wording of the context both directions have room for; -1: a direction has none.</summary>
-        private int Told(double width, bool legend)
+        private int Told(double width, bool legend, bool graph)
         {
             var last = f.Directions.Min(o => o.Contexts.Count) - 1;
-            return last < 0 ? last : Enumerable.Range(FirstTold(legend), last + 1 - FirstTold(legend)).FirstOrDefault(i => f.Directions.All(o => Held(o.Contexts[i]) + DotRoom <= width), last);
+            return last < 0 ? last : Enumerable.Range(FirstTold(legend), last + 1 - FirstTold(legend)).FirstOrDefault(i => f.Directions.All(o => (legend || Timed(o.Contexts[i], graph)) && Held(o.Contexts[i]) + DotRoom <= width), last);
         }
     }
 }

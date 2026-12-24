@@ -10,6 +10,18 @@ namespace Themia.Sdk.Readings;
 /// </summary>
 public readonly record struct MeterWording(string Text, string Held, bool Span = false)
 {
+    /// <summary>[S-20956] It is over the span and does not say so ("11.3 GB read"): it stands only where a legend says it.</summary>
+    public bool Timeless { get; init; }
+
+    /// <summary>[S-20956] It is a peak of the graph (<see cref="MeterFacts.Plot"/>): where that stands with it, it stands without the span too.</summary>
+    public bool OfGraph { get; init; }
+
+    /// <summary>
+    /// [S-20952] It stands only where no longer wording is whole, and with nothing beside it ("Memory 28%" for "2.3 of 8 GB memory"): it never makes
+    /// room for another fact, so a larger card does not fall back to it.
+    /// </summary>
+    public bool LastResort { get; init; }
+
     public static implicit operator MeterWording(string text) => FromString(text);
 
     public static MeterWording FromString(string text) => new(text, FigureTemplate.Of(text));

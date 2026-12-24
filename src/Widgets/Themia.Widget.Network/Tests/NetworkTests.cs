@@ -60,7 +60,7 @@ public sealed class NetworkTests
     {
         var facts = Say(NetworkRole.Upload, Reading(3.4 * Mb, 286 * 1024), Hour(100 * 1024));
         Assert.Equal(("286", " KB/s"), (facts.Figure.Value, facts.Figure.Unit));
-        Assert.Equal(["352 MB sent in the last hour", "352 MB sent"], facts.Contexts.Select(c => c.Text));
+        Assert.Equal(["352 MB sent in the last hour", "352 MB sent in 1h", "352 MB in 1h", "352 MB sent"], facts.Contexts.Select(c => c.Text));
         Assert.Equal(
             [("Average", "100 KB/s"), ("Download now", "3.4 MB/s"), ("Since Themia started", "638 MB"), ("Connection", "Wi-Fi, 1.2 Gbps")],
             facts.Rows.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
