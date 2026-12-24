@@ -86,4 +86,15 @@ public sealed class CalendarFormsTests
         Assert.Equal((0.0, 0.0), CalendarForms.MarkAt(20, 20));
         Assert.Equal((0.0, 0.0), CalendarForms.MarkAt(40, 20));
     }
+
+    [Fact]
+    public void S20827_a_narrow_months_buttons_leave_before_the_mark_of_a_failed_sync_does()
+    {
+        var month = CalendarForms.WidestTitle(CalendarStyle.Month, 2026, 7, Locale.En);
+        CalendarShape At(double width, bool marked) => CalendarForms.Of(new CalendarWidgetConfig(), width, 400, month, marked);
+
+        Assert.Equal((true, true), (At(200, marked: false).Arrows, At(200, marked: false).Search));
+        Assert.Equal((false, false), (At(200, marked: true).Arrows, At(200, marked: true).Search));
+        Assert.Equal((true, true), (At(240, marked: true).Arrows, At(240, marked: true).Search));
+    }
 }

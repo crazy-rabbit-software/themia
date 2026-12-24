@@ -111,7 +111,7 @@ public static class CalendarForms
         }
 
         var face = config switch { CalendarYearConfig => CalendarFaceKind.Year, CalendarStripConfig => CalendarFaceKind.Strip, _ => CalendarFaceKind.Month };
-        var (back, find) = HeadButtons(width, title);
+        var (back, find) = HeadButtons(width - (marked ? HeadMark : 0), title);
         return new CalendarShape(CalendarBar.Shows(config.Head.Place, width, height, BarHeight(config)) ? CalendarForm.Headed : CalendarForm.Bare, face, back, find);
     }
 
