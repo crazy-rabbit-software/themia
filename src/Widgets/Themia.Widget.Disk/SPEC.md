@@ -30,7 +30,7 @@ host's `DiskHostTests`.
   says "Read (C:)", then "Read"; the drive's label ("System") is the tooltip's. Tests `DiskCardTests`.
 - **[S-21414]** **One card, what of the drive it shows as data** (`DiskSource` with its `DiskRole`, `DiskCard`). `disk` shows
   the two directions ([S-20954]), never their sum: each its rate, its peak, its average, what it moved in the span and its own
-  graph on its own scale. `diskRead` and `diskWrite` lead with their rate and what was moved in the span, at rest with how long it has been
+  graph on its own scale, the writes in the second series' shade; a graph that fits a box stands in every larger one. `diskRead` and `diskWrite` lead with their rate and what was moved in the span, at rest with how long it has been
   quiet, the peak at the end; then their average, the other direction now, and each other drive. Tests `DiskCardTests.S21414_`.
 - **[S-21415]** **The other drives** with a direction's rate now, as Explorer names them, in Windows' order: they never change
   places by the second. Every drive together lists each drive, under "By drive". One the counters do not read is left out.
@@ -38,7 +38,9 @@ host's `DiskHostTests`.
 - **[S-21416]** **A graph's top is its span's peak, never under 1 MB/s** (`DiskCard.Floor`, [S-1821]): Windows' own murmur
   stays a line at the foot. Tests `DiskCardTests.S21416_`.
 - **[S-21417]** **Without a rate** the card keeps its name over "--" and says why: the reading's own reason (a drive the counters
-  do not list), or that the first reading is still out; where the reason has no room, "Not connected". Tests `DiskCardTests.S21417_`.
+  do not list), or that the first reading is still out. Tests `DiskCardTests.S21417_`.
+- **[S-21418]** Debug renders ([S-1917]) can show what the sample machine never comes to (`MeterSource.Made`): the first, second
+  and third sample after a start, both rates at three digits, both at rest, and counters that stopped answering.
 - **[S-1164]** **The disk series carries the writes**: a point of the hub's disk series is the drive's total (its first
   value, what `disk` reads) and its writes (its second, `MeterReading.Second`;
   `DiskRules.Reading`), so the reads are the one less the other and one series serves all three widgets. A reading
