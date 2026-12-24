@@ -139,7 +139,7 @@ public static class ListFaces
             {
                 ListFaceForm.Word => Word(face, centred, height, measure, edge),
                 ListFaceForm.Line => Line(face, width, height, measure, status),
-                ListFaceForm.Stamp => Stamp(face, centred, height, measure, edge),
+                ListFaceForm.Stamp => Stamp(face, width, centred, height, measure, edge),
                 ListFaceForm.List => [],
                 _ => Block(face, width, height, measure, status, form == ListFaceForm.Tile, top),
             };
@@ -346,7 +346,7 @@ public static class ListFaces
         return [.. pieces.Select(p => p with { Box = p.Box with { Y = p.Box.Y + top } })];
     }
 
-    private static List<ListFacePiece> Stamp(ListFace face, double width, double height, ItemMeasure measure, double edge)
+    private static List<ListFacePiece> Stamp(ListFace face, double card, double width, double height, ItemMeasure measure, double edge)
     {
         var (small, room) = (FamilyType.Caption, width - (2 * edge));
         if (face.Answer is { } answer)
@@ -358,7 +358,10 @@ public static class ListFaces
             // No wider than a strip holds it on a line of its own, or the word would go as the card grows.
             var worded = answer.Word.Length > 0 && measure.Wide(answer.Word, Strong(small)) <= Math.Min(room, StripFrom - (2 * FamilySpace.Inset));
             var (over, under) = (Tall(step), worded ? Tall(small) : 0);
-            var y = Middle(height, over + under);
+
+            // Who or what it counts.
+            var named = Under(face, card, height, Tall(FamilyType.Title) + (answer.Word.Length > 0 ? Tall(small) : 0), 0, measure);
+            var y = Middle(height, over + under + NamesTall(named));
             var pieces = new List<ListFacePiece> { Figure(answer.Figure, answer.Role, step, width, y, measure, edge) };
             if (worded)
             {
@@ -366,6 +369,7 @@ public static class ListFaces
                 pieces.Add(Centred(ListFaceAt.Word, Fact(answer.Word, role), small, width, y + over, side: edge));
             }
 
+            pieces.AddRange(Names(face, named, 0, width, y + over + under, edge));
             return pieces;
         }
 
@@ -378,18 +382,44 @@ public static class ListFaces
         {
             const double Side = FamilyShape.IconLarge;
             var name = Whole(first, room, small, measure) ?? first.Name;
-            var y = Middle(height, Side + FamilySpace.S1 + Tall(small));
+            var tall = Side + FamilySpace.S1 + Tall(small);
+            var more = Under(face, card, height, tall, 1, measure);
+            var y = Middle(height, tall + NamesTall(more));
             return
             [
                 new ListFacePiece(ListFaceAt.Lead, new GraphBox(Middle(width, Side), y, Side, Side)),
                 Centred(ListFaceAt.Name, Fact(name), small, width, y + Side + FamilySpace.S1, side: edge),
+                .. Names(face, more, 1, width, y + tall, edge),
             ];
         }
 
         var sides = Math.Max(edge, FamilySpace.S2);
         var lines = measure.Wide(first.Name, Strong(small)) > width - (2 * sides) ? 2 : 1;
-        return [Centred(ListFaceAt.Name, Fact(first.Name, strong: true), Strong(small), width, Middle(height, lines * Tall(small)), lines, sides)];
+        var others = Under(face, card, height, 2 * Tall(small), 1, measure);
+        var top = Middle(height, (lines * Tall(small)) + NamesTall(others));
+        return [Centred(ListFaceAt.Name, Fact(first.Name, strong: true), Strong(small), width, top, lines, sides), .. Names(face, others, 1, width, top + (lines * Tall(small)), edge)];
     }
+
+    /// <summary>
+    /// How many items a narrow tall card names under what leads it, from item <paramref name="from"/> on: as many as there is room for, and no more than the
+    /// tile and the list of that height name. <paramref name="above"/> is how tall what leads it may become, so a wider card names no fewer.
+    /// </summary>
+    private static int Under(ListFace face, double card, double height, double above, int from, ItemMeasure measure)
+    {
+        if (face.First is null || card < CutFrom || height < TileTall)
+        {
+            return 0;
+        }
+
+        var free = (int)Math.Floor((height - (2 * Least) - above - FamilySpace.S1) / Tall(FamilyType.Caption));
+        return Math.Clamp(Math.Min(free, Math.Min(Named(face, height, measure), 1 + face.Others.Count) - from), 0, 1 + face.Others.Count);
+    }
+
+    private static double NamesTall(int count) => count == 0 ? 0 : FamilySpace.S1 + (count * Tall(FamilyType.Caption));
+
+    private static IEnumerable<ListFacePiece> Names(ListFace face, int count, int from, double width, double y, double edge)
+        => Enumerable.Range(from, count).Select(i => Centred(i == 0 ? ListFaceAt.Name : ListFaceAt.Other, Fact(i == 0 ? face.First!.Name : face.Others[i - 1], ColourRole.TextSecondary),
+            FamilyType.Caption, width, y + FamilySpace.S1 + ((i - from) * Tall(FamilyType.Caption)), side: Math.Max(edge, FamilySpace.S2)) with { Index = Math.Max(0, i - 1) });
 
     /// <summary>
     /// The width from which the list says the first item's end (<see cref="ListFaceItem.EndFrom"/>, <see cref="ListFaceItem.EndWaits"/>).
@@ -488,23 +518,18 @@ public static class ListFaces
         var pieces = new List<ListFacePiece>();
         var first = face.First;
 
-        // The end stands on the first line, whatever leads the card there.
+        // The end stands on its item's line: beside a count it would read as the count's age.
         var end = first?.End is { } said && width >= EndFrom(first, measure.Of(said, small)) ? measure.Of(said, small) : 0;
-        var drop = face.Answer is null && first?.Sentence == true ? 0 : Math.Round(measure.Baseline(strong) - measure.Baseline(small));
+        var drop = first?.Sentence == true ? 0 : Math.Round(measure.Baseline(strong) - measure.Baseline(small));
         var y = 0.0;
-        void End()
-            => pieces.Add(new ListFacePiece(ListFaceAt.End, new GraphBox(ends - end, y + drop, end, Tall(small)), first!.End, small, Align: InkAlign.End));
+        void End(double edge)
+            => pieces.Add(new ListFacePiece(ListFaceAt.End, new GraphBox(edge - end, y + drop, end, Tall(small)), first!.End, small, Align: InkAlign.End));
 
         if (face.Answer is { } answer)
         {
             var wide = Reserved(answer, strong, measure);
             var stands = wide <= ends - left;
             pieces.Add(new ListFacePiece(stands ? ListFaceAt.Answer : ListFaceAt.Figure, new GraphBox(left, y, Math.Min(wide, ends - left), Tall(strong)), Fact(stands ? answer.Said : answer.Figure, answer.Role, true), strong));
-            if (end > 0 && left + wide + FamilySpace.ColumnGap <= ends - end)
-            {
-                End();
-            }
-
             y += Tall(strong);
             if (!stands && answer.Word.Length > 0 && measure.Wide(answer.Word, Strong(small)) <= right - left)
             {
@@ -528,10 +553,10 @@ public static class ListFaces
             var bold = first.Strong && face.Answer is null;
             var step = (first.Sentence ? small : FamilyType.Body) with { SemiBold = bold };
             var nameRight = face.Answer is null ? ends : right;
-            if (face.Answer is null && end > 0 && ends - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
+            if (end > 0 && nameRight - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
             {
-                End();
-                nameRight = ends - end - FamilySpace.ColumnGap;
+                End(nameRight);
+                nameRight -= end + FamilySpace.ColumnGap;
             }
 
             // The second line keeps its place, also where a figure or a number in it does not fit and is not said, so that a wider tile names no
@@ -563,8 +588,8 @@ public static class ListFaces
                 y += second;
             }
 
-            // The names after it stand as far apart as the list's rows where the tile has the room, so its foot is not left empty.
-            var apart = others == 0 ? 0 : Math.Clamp(Math.Floor((room - y - (others * Tall(step))) / others), 0, Math.Max(0, face.Row - Tall(step)));
+            // The names after it stand as far apart as rows of one line where the tile has the room, so its foot is not left empty.
+            var apart = others == 0 ? 0 : Math.Clamp(Math.Floor((room - y - (others * Tall(step))) / others), 0, Math.Max(0, HeadRoom - Tall(step)));
             for (var i = 0; i < others; i++)
             {
                 y += apart;
@@ -587,6 +612,11 @@ public static class ListFaces
         return Math.Clamp(Math.Min(rows - 1, free), 0, face.Others.Count);
     }
 
-    /// <summary>The title bar over the list.</summary>
+    /// <summary>How many items the next wider form of that height names: the narrowest tile, or the list.</summary>
+    private static int Named(ListFace face, double height, ItemMeasure measure)
+        => HeadForms.IsList(StripFrom, height) ? Math.Max(0, (int)Math.Floor((height - HeadRoom - face.Foot) / Math.Max(1, face.Row)))
+            : Laid(face, StripFrom, height, measure, 0, false).Count(p => p.At is ListFaceAt.Name or ListFaceAt.Other);
+
+    /// <summary>The title bar over the list, and a row of one line.</summary>
     private const double HeadRoom = 30;
 }

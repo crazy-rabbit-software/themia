@@ -6169,7 +6169,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   items; under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
   figure alone, in the middle. Line (under 54 high): the answer, the first item, its end. Stamp (under 110 wide): the figure over its word,
   or a picture over a name. Strip (under 100 high) and Tile (110 to 159 wide): the answer, the first item, its second line, in a tile the
-  items after it, no more than the list of that height shows, as the equals of the first: its step and its colour, as far apart as the list's rows where the tile has the room. In a card of one line the first item's
+  items after it, no more than the list of that height shows, as the equals of the first: its step and its colour, as far apart as rows of one line where the tile has the room. The first item's end stands on its own line, never beside the
+  count. A Stamp from 80 wide and 100 high names what it counts under its word, or the items after the first, no more of them than the tile or the list of that height. In a card of one line the first item's
   second line stands behind its name, from where 120 of a name and 96 of the words fit (a sentence keeps the line). A list with no answer (people, copied texts) says its first item. Tests `ListFaceTests.S22110_`.
 - **[S-22111]** **A box that contains another says all it says**, across the forms and into the list. A part comes at a
   box and stays; no length of a text takes it away: an answer keeps room for two digits, the end of an item stands only from the width its
@@ -17238,7 +17239,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21601]** **A sentence in a wide card** (`ItemWide`): from 760 its name stands in a column of its own, 200 wide, its text 16 after it: only
   where 480 are left for the text (`ItemRows.WideText`), so what a line under the name said whole at 750 is whole beside it. A text on two
   lines keeps them there: a larger card never says less.
-- **[S-21602]** **The forecast's days run down** each column (`ItemFlow.Down`), the same whole number in each, and nothing scrolls.
+- **[S-21602]** **A list may run down its columns** (`ItemFlow.Down`, per kind): down the first, then on in the next, as many in each but for one more in the
+  first ones; it scrolls by lines as any list, no item left out. Left and Right go to the item beside. Under headings it runs across.
 - **[S-21603]** **A phrase in the title bar** (`Head.Phrase`): one Caption line at its right ("3 of 8 done"), 8 before the first button (the parts' own gap counted in it) and 12 after the
   title, saying less in a narrower bar ([S-22485]), gone while the bar searches, waits or is rolled up. **A block over the list**
   (`HeadFrame.Block`): an answer that is none of its items (the bin's size), under the title bar, never scrolled, while one item stands whole
@@ -17292,7 +17294,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   [S-21614] names, down to its title at the narrowest: a title is a fixed word and is whole. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
   the last on the right inset. Its last row is cut by the foot as a list's is. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
   its base line, a reading Body with its bar 40 before it. Where both have no room the figure stands alone (`ItemField.Bare`); the bar comes back before the next
-  column does.
+  column does. Beside a reading alone the name keeps 60, not 120, so a narrow table says its readings.
 - **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitPlanner.Heading`, `KitHeights`), whole cells, the items after it touching it.
 - **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
   small face over the whole card (`HeadFrame.SmallFace`) in place of the title bar and the items; a message, a rolled-up widget, an open search and
@@ -17315,7 +17317,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   260 the name in Caption over a bar with the level, no slider. In Regular the state stands at the slider's right end on the name's line. Its button is 22
   square. A slider's colour is a role (`ItemSlider.Role`): a muted app's is quiet.
 - **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1 from 240 wide, whole or not at all, gone where the
-  name would keep less than 96, and in a card of 600 and more where the item says it under its name. The end is never cut for it.
+  name would keep less than 96, and in a card of 600 and more where the item says it under its name. The end is never cut for it. On a Compact line it waits
+  until the subject has its 96 too: whose account it is comes after what it says.
 - **[S-21613]** **A reading's arrow** (`ItemEnd.Arrow`) stands before its figure, secondary; one whose way is not known yet takes no room.
 - **[S-21614]** **A table's column that may be cut** (`ItemField.Least`: a mail's subject from 120, words from 160) stands from that width and takes the
   spare room before the gaps share it. **A held column** (`ItemField.Hold`) is as wide as its wording whether or not a value stands in it, so none
@@ -17355,7 +17358,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   (their initials on the subtle fill, round, [S-586]) or a picture only its widget draws (an app's icon); 36 in a List item,
   16 in a compact row and a table, 32 in a column and a card.
 - **[S-16948]** **The end** (`ItemEnd`): a reading (its figure and unit; in a List item its number over its unit, [S-17600]), a text in its role with an
-  optional second value (a day's low after its high), or an action's button (the accent's, "Join"): the button acts, never in
+  optional second value (a day's low after its high), or an action's button ("Join": plain in every item of a list, a table and a grid, the accent's for one item alone): the button acts, never in
   edit mode or a render, and a click elsewhere on the item opens it.
 - **[S-16949]** **The bar** (`ItemBar`): the share from..to of its track in its role (a drive's load, a battery, a day's
   range); an item with a bar and nothing read keeps its empty track (WR-10). Where it stands is the kind's ([S-17180]).

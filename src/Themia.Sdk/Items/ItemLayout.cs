@@ -11,7 +11,7 @@ public enum ItemFlow
     /// <summary>In equal columns, across and then down: every short item.</summary>
     Across = 0,
 
-    /// <summary>In equal columns, down and then across, the same whole number in each and no more: the forecast's days.</summary>
+    /// <summary>In equal columns, down and then across, as many in each but for one: a list read in its order (the mixer's programs).</summary>
     Down,
 
     /// <summary>In one column at every width: a mail, a notification, a headline, a meeting.</summary>
@@ -85,6 +85,33 @@ public sealed record ItemLay(ItemStyle Style, bool Across, int Columns, double P
 
     /// <summary>[S-21602] The items run down a column and then on in the next (<see cref="ItemFlow.Down"/>).</summary>
     public bool Down { get; init; }
+
+    /// <summary>[S-21602] How many items there are, where they run down their columns.</summary>
+    public int Count { get; init; }
+
+    /// <summary>[S-21602] The line an item stands on.</summary>
+    public int LineOf(int index) => Down ? index - StartOf(ColumnOf(index)) : index / Math.Max(1, Columns);
+
+    /// <summary>[S-21602] The item <paramref name="step"/> columns from <paramref name="index"/> on its line, or the last of that column; itself past the first and the last column.</summary>
+    public int Beside(int index, int step)
+    {
+        if (!Down)
+        {
+            return index + step;
+        }
+
+        var column = ColumnOf(index) + step;
+        return column < 0 || column >= Math.Min(Columns, Count) ? index : Math.Min(StartOf(column) + LineOf(index), StartOf(column + 1) - 1);
+    }
+
+    /// <summary>[S-21602] The first item of a column running down: the first columns have one more where the items do not share out.</summary>
+    internal int StartOf(int column) => (column * (Count / Columns)) + Math.Min(column, Count % Columns);
+
+    private int ColumnOf(int index)
+    {
+        var (each, more) = (Count / Columns, Count % Columns);
+        return index < more * (each + 1) ? index / (each + 1) : more + ((index - (more * (each + 1))) / Math.Max(1, each));
+    }
 
     /// <summary>A line's step: its pitch and the gap after it.</summary>
     public double Step => Pitch + Gap;
@@ -422,17 +449,12 @@ public static class ItemLayout
                 break;
             default:
                 (across, columns, pitch) = (false, Columns(width, shape.Flow, shape.ColumnLeast), h);
-                if (columns > 1 && shape.Flow == ItemFlow.Down)
-                {
-                    return Down(style, count, width, height, columns, h, g, raster);
-                }
-
                 break;
         }
 
         var lines = columns > 1 ? (count + columns - 1) / columns : count;
         var viewport = Math.Max(0, (across ? width : height) - header);
-        var lay = new ItemLay(style, across, columns, pitch, g, lines, 0, header, []) { Viewport = viewport };
+        var lay = new ItemLay(style, across, columns, pitch, g, lines, 0, header, []) { Viewport = viewport, Down = columns > 1 && style != ItemStyle.Grid && shape.Flow == ItemFlow.Down, Count = count };
         first = Math.Clamp(first, 0, lay.LastFirst);
 
         var boxes = new List<ItemPlace>();
@@ -458,8 +480,8 @@ public static class ItemLayout
 
             for (var c = 0; c < columns; c++)
             {
-                var index = (line * columns) + c;
-                if (index >= count)
+                var index = lay.Down ? lay.StartOf(c) + line : (line * columns) + c;
+                if (index >= (lay.Down ? lay.StartOf(c + 1) : count))
                 {
                     break;
                 }
@@ -577,25 +599,6 @@ public static class ItemLayout
         var each = (width - ((columns - 1) * gap)) / columns;
         var x = ItemSize.OnPixels(at * (each + gap), raster);
         return (x, (at == columns - 1 ? width : ItemSize.OnPixels((at * (each + gap)) + each, raster)) - x);
-    }
-
-    /// <summary>
-    /// [S-21602] Items running down each column and then on in the next, the same whole number in every column: as many as the card holds
-    /// and the items fill; what they do not is not drawn, and nothing scrolls.
-    /// </summary>
-    private static ItemLay Down(ItemStyle style, int count, double width, double height, int columns, double h, double gap, double raster)
-    {
-        var each = Math.Max(1, Math.Min((int)Math.Floor((height + gap + LayoutMath.Tolerance) / (h + gap)), count / columns));
-        var boxes = new List<ItemPlace>();
-        for (var index = 0; index < Math.Min(count, each * columns); index++)
-        {
-            var (x, wide) = Column(index / each, columns, width, gap, raster);
-            var line = index % each;
-            var y = ItemSize.OnPixels(line * (h + gap), raster);
-            boxes.Add(new ItemPlace(index, x, y, wide, ItemSize.OnPixels((line * (h + gap)) + h, raster) - y));
-        }
-
-        return new ItemLay(style, false, columns, h, gap, count == 0 ? 0 : each, 0, 0, boxes) { Viewport = Math.Max(height, each * (h + gap)), Down = true };
     }
 
     /// <summary>

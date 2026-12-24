@@ -466,14 +466,26 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S21602_days_run_down_each_column_the_same_whole_number_in_each()
+    public void S21602_items_run_down_each_column_none_left_out_and_the_rest_a_scroll_away()
     {
         var shape = ItemShape.Device with { Flow = ItemFlow.Down };
-        var lay = ItemLayout.Lay(ItemStyle.List, 9, 600, 250, WidgetGround.Card, shape, ItemCells.Base, Grid);
-        Assert.Equal(8, lay.Boxes.Count);
-        Assert.Equal(new[] { 0.0, 0, 0, 0, 300, 300, 300, 300 }, lay.Boxes.Select(b => b.X));
-        Assert.Equal(new[] { 0.0, 60, 120, 180, 0, 60, 120, 180 }, lay.Boxes.Select(b => b.Y));
-        Assert.Equal(0, lay.LastFirst);
+        var lay = ItemLayout.Lay(ItemStyle.List, 9, 600, 280, WidgetGround.Card, shape, ItemCells.Base, Grid);
+        Assert.Equal([(0, 0.0, 0.0), (1, 0, 60), (2, 0, 120), (3, 0, 180), (4, 0, 240), (5, 300, 0), (6, 300, 60), (7, 300, 120), (8, 300, 180)],
+            lay.Boxes.OrderBy(b => b.Index).Select(b => (b.Index, b.X, b.Y)));
+        Assert.Equal((5, 1), (lay.Lines, lay.LastFirst));
+
+        // One step on: the first of each column gone.
+        var on = ItemLayout.Lay(ItemStyle.List, 9, 600, 280, WidgetGround.Card, shape, ItemCells.Base, Grid, first: 1);
+        Assert.Equal([1, 2, 3, 4, 6, 7, 8], on.Boxes.Select(b => b.Index).Order());
+
+        // Across is the next column's on that line, or its last; past the last column it stays.
+        Assert.Equal((7, 8, 7, 2), (lay.Beside(2, 1), lay.Beside(4, 1), lay.Beside(7, 1), lay.Beside(7, -1)));
+        Assert.Equal((4, 3), (lay.LineOf(4), lay.LineOf(8)));
+
+        // Fewer than fill the columns alike: one more in the first ones, none empty before another has two.
+        var few = ItemLayout.Lay(ItemStyle.List, 4, 900, 250, WidgetGround.Card, shape, ItemCells.Base, Grid);
+        Assert.Equal([(0, 0.0, 0.0), (1, 0, 60), (2, 300, 0), (3, 600, 0)], few.Boxes.OrderBy(b => b.Index).Select(b => (b.Index, b.X, b.Y)));
+        Assert.Single(ItemLayout.Lay(ItemStyle.List, 1, 900, 250, WidgetGround.Card, shape, ItemCells.Base, Grid).Boxes);
     }
 
     [Fact]
@@ -791,13 +803,29 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S21606_a_reading_stands_before_the_whole_of_a_name()
+    {
+        (ItemField, double)[] fields = [(new ItemField(ItemPart.Title), 140), (new ItemField(ItemPart.End) { Bare = 40 }, 90), (new ItemField(ItemPart.Subtitle, 0), 40)];
+        IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, f => Array.FindIndex(fields, x => x.Item1 == f), inner, lead: false);
+
+        Assert.Equal([ItemPart.Title, ItemPart.End], At(140).Select(c => c.Part));
+        Assert.True(At(140)[0].Width >= ItemTable.NameLeastByReading);
+        Assert.Single(At(ItemTable.NameLeastByReading + 40));
+
+        // What does not read waits for the name.
+        (ItemField, double)[] said = [(new ItemField(ItemPart.Title), 140), (new ItemField(ItemPart.Subtitle, 0), 40)];
+        Assert.Single(ItemTable.Choose(said, f => Array.FindIndex(said, x => x.Item1 == f), 140, lead: false));
+    }
+
+    [Fact]
     public void S21606_a_narrow_tables_reading_loses_its_bar_before_its_figure_and_before_another_column_comes()
     {
         (ItemField Field, double Widest)[] fields = [(new(ItemPart.Title), 110), (new(ItemPart.End, Right: true) { Bare = 40 }, 88), (new(ItemPart.Subtitle), 60)];
         IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, f => Array.FindIndex(fields, x => x.Field.Part == f.Part), inner, lead: false);
 
-        // The name's 110, 12 and the figure's 40; then the bar's 48; then 12 and the state's 60.
-        Assert.Single(At(161));
+        // The name's 60, 12 and the figure's 40; the name whole at 110; then the bar's 48; then 12 and the state's 60.
+        Assert.Single(At(111));
+        Assert.Equal((60.0, 40.0, true), (At(112)[0].Width, At(112)[1].Width, At(112)[1].Barless));
         Assert.Equal((40.0, true), (At(162)[1].Width, At(162)[1].Barless));
         Assert.Equal((40.0, true), (At(209)[1].Width, At(209)[1].Barless));
         Assert.Equal((88.0, false), (At(210)[1].Width, At(210)[1].Barless));

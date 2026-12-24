@@ -318,9 +318,11 @@ public static class ItemRows
             nameStep = nameStep with { LineHeight = HeadlinePitch };
         }
 
-        // [S-21612] A context before the end, whole or not at all; a wide item that says it under its name does not say it twice.
+        // [S-21612] A context before the end, whole or not at all; a wide item that says it under its name does not say it twice. On one line what the
+        // item is about comes before it: the context waits until the name and the words after it both have their room.
         if (onFirst && lines.Before is { IsEmpty: false } before && width >= lines.BeforeFrom && (wide_?.Under is null || density == ItemDensity.Compact)
-            && measure.Of(before, caption) is var needed && first - (hold - wideWords) - needed - FamilySpace.S1 - (wide_ is null ? start : AsideText()) >= TextLeast)
+            && measure.Of(before, caption) is var needed && first - (hold - wideWords) - needed - FamilySpace.S1 - (wide_ is null ? start : AsideText())
+                >= (wide_ is null && density == ItemDensity.Compact && lines.Also is not null ? (2 * TextLeast) + FamilySpace.S2 : TextLeast))
         {
             context = (before, needed);
             first -= needed + FamilySpace.S1;

@@ -616,6 +616,10 @@ public sealed partial class ItemList : Panel, IStatusRoom
         => _style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null)
             ? _items.Max(i => ItemRuler.Measure.Of(ItemRows.Name(i), FamilyType.Body with { SemiBold = i.Strong })) : 0;
 
+    /// <summary>[S-21606] Where a title stands over its column: a little into the gap beside it, or the rounding to the screen's pixels would cut a word as wide as its column.</summary>
+    private static Thickness TitleRoom(ItemColumn column, double inner, bool end)
+        => new(Math.Max(0, column.X - (end ? FamilySpace.S1 : 0)), 0, Math.Max(0, inner - column.Right - (end ? 0 : FamilySpace.S1)), 0);
+
     /// <summary>[S-16952] A table's column titles: each its part's words over its column, Caption secondary, the band one row tall.</summary>
     private void ShowTitles(ItemDraw draw)
     {
@@ -645,7 +649,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             title.TextTrimming = TextTrimming.CharacterEllipsis;
             title.MaxLines = 1;
             title.VerticalAlignment = VerticalAlignment.Center;
-            title.Margin = new Thickness(column.X, 0, Math.Max(0, draw.Inner - column.Right), 0);
+            title.Margin = TitleRoom(column, draw.Inner, end);
             title.Tag = (column.Part, column.Cell);
             title.HorizontalAlignment = end ? HorizontalAlignment.Right : HorizontalAlignment.Left;
             title.TextAlignment = end ? TextAlignment.Right : TextAlignment.Left;
@@ -854,7 +858,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
         {
             if (title.Tag is (ItemPart part, int cell) && laid.FirstOrDefault(c => c.Part == part && c.Cell == cell) is { Width: > 0 } column)
             {
-                title.Margin = new Thickness(column.X, 0, Math.Max(0, _titleInner - column.Right), 0);
+                title.Margin = TitleRoom(column, _titleInner, title.HorizontalAlignment == HorizontalAlignment.Right);
                 end = title;
             }
         }
@@ -928,7 +932,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
             return;
         }
 
-        var line = index / Math.Max(1, _lay.Columns);
+        var line = _lay.LineOf(index);
         var page = ItemScroll.Page(_lay.Step, _lay.Viewport + _lay.Gap);
         var first = _lay.Stack is { } stack ? stack.Reveal(index, _first, _lay.Viewport)
             : line < _first ? line : line >= _first + page ? line - page + 1 : _first;
@@ -951,16 +955,15 @@ public sealed partial class ItemList : Panel, IStatusRoom
             return false;
         }
 
-        // [S-21602] Items running down their columns: Down is the next, a step across is a whole column.
+        // [S-21602] Items running down their columns: Down is the next, a step across is the next column's on that line.
         var columns = _lay.Down ? 1 : Math.Max(1, _lay.Columns);
-        var aside = _lay.Down ? Math.Max(1, _lay.Lines) : 1;
         var page = Math.Max(1, ItemScroll.Page(_lay.Step, _lay.Viewport + _lay.Gap)) * columns;
         int? next = key switch
         {
             WidgetKey.Down when columns > 1 => _cursor < 0 ? 0 : _lay.Stack?.Beside(_cursor, 1) ?? _cursor + columns,
             WidgetKey.Up when columns > 1 => _cursor < 0 ? 0 : _lay.Stack?.Beside(_cursor, -1) ?? _cursor - columns,
-            WidgetKey.Right => _cursor < 0 ? 0 : _cursor + aside,
-            WidgetKey.Left => _cursor < 0 ? 0 : _cursor - aside,
+            WidgetKey.Right => _cursor < 0 ? 0 : _lay.Beside(_cursor, 1),
+            WidgetKey.Left => _cursor < 0 ? 0 : _lay.Beside(_cursor, -1),
             WidgetKey.Down => _cursor < 0 ? 0 : _cursor + 1,
             WidgetKey.Up => _cursor < 0 ? 0 : _cursor - 1,
             WidgetKey.PageDown => _cursor < 0 ? 0 : _cursor + page,

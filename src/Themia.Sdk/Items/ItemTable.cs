@@ -49,6 +49,9 @@ public static class ItemTable
     /// <summary>[S-21606] What a name longer than it keeps before another column stands beside it.</summary>
     public const double NameLeast = 10 * FamilySpace.S3;
 
+    /// <summary>[S-21606] What it keeps beside a reading alone: a table of readings says them before a whole name.</summary>
+    public const double NameLeastByReading = 5 * FamilySpace.S3;
+
     /// <summary>
     /// [S-21606] The columns of a row <paramref name="inner"/> wide (inside its side insets), in the order of <paramref name="fields"/> as the user has
     /// them, each with its widest value or title.
@@ -86,6 +89,11 @@ public static class ItemTable
             var bare = Math.Ceiling(texts[at].Field.Bare) is > 0 and var figure && figure < texts[at].Widest;
             var least = bare ? Math.Ceiling(texts[at].Field.Bare) : texts[at].Field.Least is > 0 and var from ? Math.Min(from, texts[at].Widest) : texts[at].Widest;
             var needs = least + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
+            if (name >= 0 && kept.Count == 1 && texts[at].Field.Bare > 0 && used + needs > room && room - needs >= NameLeastByReading)
+            {
+                used = widths[name] = room - needs;
+            }
+
             if (used + needs > room)
             {
                 break;

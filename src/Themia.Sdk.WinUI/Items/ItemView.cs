@@ -160,7 +160,8 @@ public sealed partial class ItemView : Grid, IRuledRow
         Family.Figures(_end);
         Family.Figures(_second);
         _ends = new ItemEndsPanel { Children = { _end, _second } };
-        _action = ControlsBlock.TextButton(string.Empty, main: true, () => Acted?.Invoke(this));
+        // [S-16948] Plain in a list and a table, where every row may have one: a card fills one button at most.
+        _action = ControlsBlock.TextButton(string.Empty, main: !listed, () => Acted?.Invoke(this));
         // [S-18648] The thin row's button has its own size (WR-45): smaller type and height, centred on its one line.
         var button = ItemLayout.ActionButton(listed ? ItemStyle.ColumnList : style);
         _action.Height = button.Height;

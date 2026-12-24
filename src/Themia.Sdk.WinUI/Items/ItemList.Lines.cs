@@ -110,7 +110,7 @@ public sealed partial class ItemList
             return;
         }
 
-        _first = Math.Clamp(_lay.Stack?.TopOf(index) ?? index / Math.Max(1, _lay.Columns), 0, _lay.LastFirst);
+        _first = Math.Clamp(_lay.Stack?.TopOf(index) ?? _lay.LineOf(index), 0, _lay.LastFirst);
         _carry = 0;
         InvalidateArrange();
     }

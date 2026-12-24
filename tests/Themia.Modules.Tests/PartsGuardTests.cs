@@ -137,7 +137,7 @@ public sealed class PartsGuardTests
             }
         }
 
-        // Fewer kinds hold details since most cards are drawn by their size alone; the walk above still has some to judge.
-        Assert.Contains(ConfigTypes, t => Implementing(t, typeof(IHasDetails<>)).Any());
+        // Most cards are drawn by their size alone: these four kinds hold details, and a fifth is a choice to be made here.
+        Assert.Equal(["BluetoothConfig", "BluetoothDeviceConfig", "EmailConfig", "MeetingsConfig"], ConfigTypes.Where(t => Implementing(t, typeof(IHasDetails<>)).Any()).Select(t => t.Name).Order(StringComparer.Ordinal));
     }
 }
