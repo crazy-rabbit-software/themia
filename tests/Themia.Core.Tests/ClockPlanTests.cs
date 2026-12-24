@@ -64,6 +64,11 @@ public sealed class ClockPlanTests
             foreach (var run in line.Runs)
             {
                 var size = FamilyType.BaseOf(run.Step);
+                if (bare && size == Math.Floor(size) && size >= 12)
+                {
+                    continue;
+                }
+
                 if (!FamilyType.Sizes.Contains(size) || size > 136)
                 {
                     return $"{line.Part} on {size}";
@@ -133,7 +138,7 @@ public sealed class ClockPlanTests
             Has(says.Meridiem is not null && text.Contains("AM", StringComparison.Ordinal), 1);
         }
 
-        if (plan.Look == ClockShown.Figures)
+        if (plan.Look is ClockShown.Figures or ClockShown.Leaves)
         {
             Has(says.Meridiem is not null && text.Contains("AM", StringComparison.Ordinal), 1);
             Has(plan.Seconds, 2);
@@ -167,12 +172,12 @@ public sealed class ClockPlanTests
 
         void Compare(int x, int y, ClockPlan was, ClockPlan now)
         {
-            // A dial's side, a sentence's step and a figure's are no one measure: a size is held against its own kind's.
-            var smaller = was.Look == now.Look && now.Size < was.Size;
+            // A dial's side, a sentence's step and a figure's are no one measure: a size is held against its own kind's. A time fitted to its box gives way to a fact that joins.
+            var smaller = was.Look == now.Look && now.Size < was.Size && !(bare && Parts(was, says) != Parts(now, says));
             var less = Parts(was, says) & ~Parts(now, says);
 
-            // A dial tells what the figures of a card too small for it told.
-            less &= was.Look == now.Look ? ~0 : ~3;
+            // A dial and a sentence tell what the figures of a card too small for them told; leaves are figures.
+            less &= was.Look == now.Look || now.Look == ClockShown.Leaves ? ~0 : ~3;
             if (smaller || less != 0)
             {
                 wrong.Add($"{20 + (10 * x)}x{20 + (10 * y)}: {(smaller ? $"{now.Size} after {was.Size}" : $"less by {less}")}");
@@ -324,6 +329,72 @@ public sealed class ClockPlanTests
         }
     }
 
+    [Fact]
+    public void S21481_a_large_figure_stands_on_its_own_baseline()
+    {
+        // The face's own metrics (Segoe UI Variable: ascent 2210 and descent 514 of 2048) put a line of 267's baseline at 216.6.
+        var line = new FaceLine("time", [new("10:42", FamilyType.Fitted(200))], 0, 0, 600, 140, FacePlace.Middle, 500, Figure: true);
+        Assert.Equal(-77, line.TextTop);
+    }
+
+    /// <summary>[S-21481] The room a face leaves in its box at the nearer pair of edges, by the widest text it is held to and by what is seen of figures.</summary>
+    private static double Bare(ClockPlan plan, double width, double height)
+    {
+        var boxes = plan.Lines.Select(l => (X: FaceRules.Begin(l.X, l.Width, l.Held, l.Place), l.Y, W: l.Held, H: l.Height)).Concat(plan.Leaves.Select(l => (l.X, l.Y, W: l.Width, H: l.Height))).ToList();
+        var across = Math.Max(boxes.Min(b => b.X), width - boxes.Max(b => b.X + b.W));
+        return Math.Min(across, Math.Max(boxes.Min(b => b.Y), height - boxes.Max(b => b.Y + b.H)) - (plan.Leaves.Count > 0 ? 0 : FaceRules.Over(FamilyType.Fitted(plan.Size))));
+    }
+
+    [Theory]
+    [InlineData("digital")]
+    [InlineData("flip")]
+    public void S21481_a_transparent_clock_stands_within_4_of_the_nearer_edges_of_its_box(string look)
+    {
+        List<string> wrong = [];
+        for (var i = 0; i < 8; i++)
+        {
+            var says = Says((i & 1) > 0, (i & 2) > 0, (i & 4) > 0);
+            for (var w = 40; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 800; h += 10)
+                {
+                    var room = Bare(Lay(look, says, w, h, true), w, h);
+                    if (room > 4)
+                    {
+                        wrong.Add($"{i} {w}x{h}: {room}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}: " + string.Join("; ", wrong.Take(14)));
+    }
+
+    [Fact]
+    public void S21473_flips_seconds_never_leave_as_it_grows()
+    {
+        foreach (var (twelve, city, bare) in new[] { (true, false, false), (true, true, false), (false, false, false), (false, true, false), (true, true, true) })
+        {
+            BoxWalk.Contain($"{twelve} {city} {bare}", (w, h) => Lay("flip", Says(twelve, true, city), w, h, bare).Seconds ? ["the seconds"] : []);
+        }
+    }
+
+    [Theory]
+    [InlineData(170, 170, 100)]
+    [InlineData(200, 200, 120)]
+    [InlineData(300, 300, 190)]
+    public void S21474_a_city_stands_under_the_dial_in_a_card_about_as_high_as_wide(double width, double height, double least)
+    {
+        var says = Says(true, false, true) with { City = new ClockCity("Tokyo", ["8h ahead"]) };
+        var plan = Lay("analog", says, width, height, false);
+        Assert.True(plan.Dial!.Value.Side >= least, $"{plan.Dial.Value.Side}");
+        Assert.Equal(["time", "city"], plan.Lines.Select(l => l.Part));
+        Assert.Contains("8h ahead", string.Concat(plan.Lines[1].Runs.Select(r => r.Text)), StringComparison.Ordinal);
+        Assert.All(plan.Lines, l => Assert.True(l.Y >= plan.Dial.Value.Y + plan.Dial.Value.Side));
+        var wide = Lay("analog", says, 300, 120, false);
+        Assert.True(wide.Lines[0].X >= wide.Dial!.Value.X + wide.Dial.Value.Side);
+    }
+
     [Theory]
     [InlineData("digital")]
     [InlineData("flip")]
@@ -375,20 +446,26 @@ public sealed class ClockPlanTests
     {
         string[] wordings = ["Zone not found, local time", "Zone not found", "No zone"];
         var says = Says(true, false, false) with { City = new ClockCity(wordings[0], []) { Shorter = wordings[1..] } };
-        bool Said(double w, double h)
+        foreach (var bare in new[] { false, true })
         {
-            if (Lay(look, says, w, h, false).Lines.FirstOrDefault(l => l.Part == "city") is not { } line)
+            // Each wording says what the shorter ones do, and a larger card never has a shorter one.
+            IEnumerable<string> Said(double w, double h)
             {
-                return false;
+                var lines = Lay(look, says, w, h, bare).Lines.Where(l => l.Part is "city" or "relation").Where(l => l.Runs[0].Text is not ("AM" or "PM")).ToList();
+                if (lines.Count == 0)
+                {
+                    return [];
+                }
+
+                var text = string.Join(' ', lines.Select(l => l.Runs[0].Text));
+                Assert.Contains(text, wordings);
+                Assert.All(lines, l => Assert.True(Wide(l.Runs[0].Text, l.Runs[0].Step) <= l.Width, $"{w}x{h}: {text} cut"));
+                return wordings.Skip(Array.IndexOf(wordings, text));
             }
 
-            Assert.Contains(line.Runs[0].Text, wordings);
-            Assert.True(Wide(line.Runs[0].Text, line.Runs[0].Step) <= line.Width, $"{w}x{h}: {line.Runs[0].Text} cut");
-            return true;
+            BoxWalk.Contain($"{look} {bare}", Said);
+            Assert.True(Said(60, 60).Any() && Said(110, 100).Any() && Said(260, 80).Any());
         }
-
-        BoxWalk.Contain(look, (w, h) => Said(w, h) ? ["why it tells local time"] : []);
-        Assert.True(Said(60, 60) && Said(110, 100) && Said(260, 80));
     }
 
     [Fact]
@@ -448,6 +525,17 @@ public sealed class ClockPlanTests
         Assert.Equal(ColourRole.TextSecondary, plan.Lines[0].Runs[0].Role);
         Assert.StartsWith("It's", plan.Lines[0].Runs[0].Text, StringComparison.Ordinal);
         Assert.Equal("It's twenty to eleven", string.Join(' ', plan.Lines.Select(l => string.Concat(l.Runs.Select(r => r.Text)))));
+    }
+
+    [Fact]
+    public void S21474_a_long_name_is_cut_in_the_least_row_before_it_is_left_out()
+    {
+        foreach (var look in new[] { "digital", "analog", "words", "flip" })
+        {
+            var lines = Lay(look, Says(true, false, true) with { City = new ClockCity("Kiritimati", ["tomorrow, 13h ahead", "tomorrow"]) }, 80, 20, false).Lines;
+            Assert.Equal(["Kiritimati", "10:42"], lines.Select(l => l.Runs[0].Text));
+            Assert.InRange(lines[0].Width, 28, Wide("Kiritimati", lines[0].Step));
+        }
     }
 
     [Fact]
