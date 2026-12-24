@@ -72,12 +72,12 @@ internal sealed partial class CalendarView
     /// <summary>Draw the kind's board into the body; while its first events are read, that.</summary>
     private void DrawBoard(KitScreen screen, double width, double height)
     {
-        MarkBoard(width, height);
         if (screen.Kind == KitScreenKind.Loading)
         {
             var reading = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, screen.Sentence);
             reading.HorizontalAlignment = HorizontalAlignment.Center;
             reading.VerticalAlignment = VerticalAlignment.Center;
+            MarkBoard(width, height);
             _content.Children.Add(reading);
             return;
         }
@@ -90,14 +90,22 @@ internal sealed partial class CalendarView
         var small = width - (2 * taken) < BoardSheet.Of(100) || height < BoardSheet.Of(30) || (_config is CalendarWeekConfig && WeekBoard.Small(width, height));
         var side = small ? taken : 0;
         var over = _bareGround && !small && Head.Visibility != Visibility.Visible ? BoardSheet.Over(height) : default;
-        var (laid, tall) = (width - (2 * side), height + over.Top + over.Foot);
+        var room = MarkBoard(width - (2 * side), height, side);
+        var (laid, tall) = (width - (2 * side) - room.End, height + over.Top + over.Foot - room.Top);
+        facts = facts with { Marked = facts.Marked && room == default };
+        if (_config is CalendarAgendaConfig && !ComingLines(facts).Any(l => l.IsItem))
+        {
+            ShowNothing(CalendarStr.Calendar_NoUpcoming.Text(), new Thickness(side, room.Top, side + room.End, 0));
+            return;
+        }
+
         var parts = _config switch
         {
             CalendarDayConfig => DayBoard.Of(facts, _anchor, laid, tall, Head.Visibility == Visibility.Visible ? double.PositiveInfinity : CalendarForms.Reach(_config, WidestTitle, _problems.Count > 0, _card.Width)),
             CalendarWeekConfig week => WeekBoard.Of(facts, Range().First, week.Style == WeekStyle.Hours, laid, tall, figured: Head.Phrase is not null),
             _ => AgendaBoard.Of(facts, ComingLines(facts), laid, tall),
         };
-        var panel = new BoardPanel(side, over.Top);
+        var panel = new BoardPanel(side, over.Top - room.Top);
         var blocks = new HashSet<object>(parts.OfType<BoardFill>().Select(f => f.Opens).OfType<object>(), ReferenceEqualityComparer.Instance);
         foreach (var part in parts)
         {
@@ -107,23 +115,29 @@ internal sealed partial class CalendarView
         _content.Children.Add(panel);
     }
 
-    /// <summary>[S-20827] The mark of a failed sync where no title bar holds it: at the headline's end (<see cref="BoardSheet.Mark"/>), from 100 by 100.</summary>
-    private void MarkBoard(double width, double height)
+    /// <summary>
+    /// [S-20827] The mark of a failed sync where no title bar holds it (<see cref="BoardSheet.MarkIn"/>), in a board <paramref name="side"/> in from the
+    /// view's sides; the room it takes from the board.
+    /// </summary>
+    private (double End, double Top) MarkBoard(double width, double height, double side = 0)
     {
         if (!Marked)
         {
-            return;
+            return default;
         }
 
-        if (width >= BoardSheet.Of(100) && height >= BoardSheet.Of(100))
+        var (mark, end, top) = BoardSheet.MarkIn(width, height);
+        if (mark.Width > 0)
         {
-            var mark = BoardSheet.Mark(width);
-            MarkAt(mark.X, _bareGround ? 0 : mark.Y, width);
+            var corner = end <= 0 && top <= 0;
+            MarkAt(side + mark.X, _bareGround && corner ? 0 : mark.Y, width + (2 * side));
         }
         else
         {
             _status.Show([], busy: false, offersAccounts: false);
         }
+
+        return (end, top);
     }
 
     /// <summary>The agenda's lines as its settings have them.</summary>

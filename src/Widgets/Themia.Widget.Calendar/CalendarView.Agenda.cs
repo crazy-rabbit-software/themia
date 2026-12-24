@@ -65,7 +65,8 @@ internal sealed partial class CalendarView
         // [S-16458] Nothing in its whole range is the message in place of the list (WR-46); the first load says it loads.
         if (lines.Items.Count == 0)
         {
-            ShowNothing(Ready ? CalendarStr.Calendar_NoUpcoming.Text() : Screen.Sentence);
+            var room = MarkBoard(_area.Width, height);
+            ShowNothing(Ready ? CalendarStr.Calendar_NoUpcoming.Text() : Screen.Sentence, new Thickness(0, room.Top, room.End, 0));
             return;
         }
 
@@ -210,12 +211,12 @@ internal sealed partial class CalendarView
         }
     }
 
-    /// <summary>[S-18670] A list with nothing to show: the quiet message saying <paramref name="sentence"/> in its rows' place, under the head.</summary>
-    private void ShowNothing(string sentence)
+    /// <summary>[S-18670] A list with nothing to show: the quiet message saying <paramref name="sentence"/> in its rows' place, under the head, in every size; <paramref name="room"/>: what it keeps free for the mark of a failed sync.</summary>
+    private void ShowNothing(string sentence, Thickness room = default)
     {
         HideList();
-        var none = new MessageView { Margin = default };
-        none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, sentence);
+        var none = new MessageView { Margin = room };
+        none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, sentence, shorter: Ready ? [Str.Message_Nothing.Text()] : null);
         _content.Children.Add(none);
     }
 

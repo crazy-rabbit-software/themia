@@ -223,13 +223,19 @@ public sealed class BoardTests
         var figure = Near(ScheduleWords.ToCome(facts.Locale, new TimeSpan(23, 45, 0)), FamilyType.Caption);
         var figured = headed && CalendarForms.Figured(width, title, figure, marked);
         var body = height - (headed ? 30 : 0);
-        facts = facts with { Marked = marked && !headed };
+        var (mark, end, top) = marked && !headed ? BoardSheet.MarkIn(width, body) : default;
+        facts = facts with { Marked = marked && !headed && end <= 0 && top <= 0 };
         var parts = config is CalendarDayConfig
-            ? DayBoard.Of(facts, day, width, body, headed ? double.PositiveInfinity : CalendarForms.Reach(config, title, marked, width))
-            : WeekBoard.Of(facts, Sunday, hours: config is CalendarWeekConfig { Style: WeekStyle.Hours }, width, body, figured);
+            ? DayBoard.Of(facts, day, width - end, body - top, headed ? double.PositiveInfinity : CalendarForms.Reach(config, title, marked, width))
+            : WeekBoard.Of(facts, Sunday, hours: config is CalendarWeekConfig { Style: WeekStyle.Hours }, width - end, body - top, figured);
 
         HashSet<string> said = [];
         List<string> cut = [];
+        if (marked && (headed || mark.Width > 0))
+        {
+            said.Add("mark");
+        }
+
         if (figured && config is CalendarWeekConfig)
         {
             said.Add("figure");
@@ -385,19 +391,27 @@ public sealed class BoardTests
         var failures = new List<string>();
         foreach (var facts in new[] { Real(), Real(now: At(23, 11, 20)), Real([], born: false), Real(now: At(23, 19)), Real(locale: Locale.De) }.Select(f => f with { Marked = true }))
         {
-            foreach (var width in Wides.Where(w => w >= 100))
+            foreach (var width in Wides)
             {
-                // A card without its title bar, by its setting or its size.
-                foreach (var height in Highs.Where(h => h >= 100 && !(kind == "agenda" && AgendaBoard.Lists(width, h))))
+                // A card without its title bar, by its setting or its size; every one but the two smallest has the mark.
+                foreach (var height in Highs.Where(h => !(kind == "agenda" && AgendaBoard.Lists(width, h))))
                 {
-                    var mark = BoardSheet.Mark(width);
+                    var (mark, end, top) = BoardSheet.MarkIn(width, height);
+                    if (mark.Width <= 0)
+                    {
+                        Assert.True(width <= 50 && height < 40, $"{width}x{height} has no mark");
+                        continue;
+                    }
+
+                    Assert.True(mark.X >= 0 && mark.X + mark.Width <= width && mark.Y >= 0 && mark.Y + mark.Height <= height, $"{width}x{height}: {mark}");
+                    var laid = facts with { Marked = end <= 0 && top <= 0 };
                     var parts = kind switch
                     {
-                        "day" => DayBoard.Of(facts, Today, width, height, double.PositiveInfinity),
-                        "agenda" => AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), width, height),
-                        _ => WeekBoard.Of(facts, Sunday, hours: kind == "hours", width, height, figured: false),
+                        "day" => DayBoard.Of(laid, Today, width - end, height - top, double.PositiveInfinity),
+                        "agenda" => AgendaBoard.Of(laid, laid.Lines(Today, Today.AddDays(7), new EventListing()), width - end, height - top),
+                        _ => WeekBoard.Of(laid, Sunday, hours: kind == "hours", width - end, height - top, figured: false),
                     };
-                    bool Meets(double x, double y, double wide, double high) => x < mark.X + mark.Width && x + wide > mark.X && y < mark.Y + mark.Height && y + high > mark.Y;
+                    bool Meets(double x, double y, double wide, double high) => x < mark.X + mark.Width && x + wide > mark.X && y + top < mark.Y + mark.Height && y + top + high > mark.Y;
                     void Drawn(IReadOnlyList<EventPiece> pieces, TypeStep step, GraphBox box, int lines, double align, double x, double y)
                     {
                         var wide = lines > 1 ? box.Width : Math.Min(box.Width, pieces.Sum(p => Near(p.Text, step with { SemiBold = p.Strong })));
@@ -584,7 +598,7 @@ public sealed class BoardTests
     public void S21895_a_card_that_says_when_or_who_says_it_in_every_larger_one()
     {
         var failures = new List<string>();
-        foreach (var now in new[] { At(23, 10, 42), At(23, 11, 10), At(23, 8, 5) })
+        foreach (var (now, marked) in new[] { (At(23, 10, 42), false), (At(23, 11, 10), false), (At(23, 8, 5), false), (At(23, 10, 42), true), (At(23, 11, 10), true) })
         {
             var facts = Real(now: now);
             var until = ScheduleWords.When(facts.Locale, facts.Next!, facts.Scope.Now, facts.Scope.Zone);
@@ -593,14 +607,15 @@ public sealed class BoardTests
             {
                 foreach (var height in Enumerable.Range(2, 23).Select(i => i * 10.0))
                 {
-                    var texts = AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), width, height).OfType<BoardText>().ToList();
+                    var (_, end, top) = marked ? BoardSheet.MarkIn(width, height) : default;
+                    var texts = AgendaBoard.Of(facts with { Marked = marked && end <= 0 && top <= 0 }, facts.Lines(Today, Today.AddDays(7), new EventListing()), width - end, height - top).OfType<BoardText>().ToList();
                     said[(width, height)] = (texts.Any(t => t.Text.Contains(until, StringComparison.Ordinal)), texts.Any(t => t.Opens == facts.Next));
-                    failures.AddRange(texts.Where(t => t.Box.Y < 0 || t.Box.Y + t.Box.Height > height).Select(t => $"{width}x{height}: {t.Text} outside"));
+                    failures.AddRange(texts.Where(t => t.Box.Y < 0 || t.Box.Y + t.Box.Height > height - top).Select(t => $"{width}x{height}: {t.Text} outside"));
                     foreach (var before in new[] { (width - 10, height), (width, height - 10) })
                     {
                         if (said.TryGetValue(before, out var less) && ((less.Until && !said[(width, height)].Until) || (less.Name && !said[(width, height)].Name)))
                         {
-                            failures.Add($"{width}x{height} says less than {before}: {string.Join(" | ", texts.Select(t => t.Text))}");
+                            failures.Add($"{(marked ? "stale " : "")}{width}x{height} says less than {before}: {string.Join(" | ", texts.Select(t => t.Text))}");
                         }
                     }
                 }
