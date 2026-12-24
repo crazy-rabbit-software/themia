@@ -87,7 +87,7 @@ internal sealed partial class MoonView : AnswerView
             return;
         }
 
-        var room = graph.Foot - FamilySpace.S2;
+        var room = SkyTrack.Rise(graph.Width, graph.Foot - FamilySpace.S2);
         var path = SkyTrack.Points(pass, at => MoonSky.Altitude(at, _config.EffectiveLatitude, _config.EffectiveLongitude), MoonPhase.RiseAltitudeDegrees)
             .Select(p => new ChartPoint(p.X * graph.Width, graph.Foot - (p.Y * room))).ToArray();
         graph.Line(path, ColourRole.TextTertiary);
