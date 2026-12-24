@@ -48,6 +48,16 @@ public sealed class ElementsTests
     }
 
     [Fact]
+    public void S21288_escape_in_an_unchanged_box_of_several_lines_is_left_to_the_page()
+    {
+        // The box hands its breaks back as carriage returns.
+        Assert.False(TypedText.Changed("Back at 14:00\rLunch", "Back at 14:00\nLunch", lines: true));
+        Assert.True(TypedText.Changed("Back at 14:00\rLunch\r", "Back at 14:00\nLunch", lines: true));
+        Assert.Equal("Back at 14:00\nLunch", TypedText.Of("Back at 14:00\rLunch", lines: true));
+        Assert.True(TypedText.Changed("b", "a", lines: false));
+    }
+
+    [Fact]
     public void S16430_own_text_stands_at_the_left_until_an_alignment_is_chosen()
     {
         Assert.Equal(ContentAlign.Left, ContentAlignment.Shown(new WidgetInstance { Id = "a", Config = new TextElementConfig { Text = "Zurich" } }));

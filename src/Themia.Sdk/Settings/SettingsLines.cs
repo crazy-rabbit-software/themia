@@ -317,6 +317,19 @@ public sealed record SettingsAsk(string Key, string Text, string? Glyph, string 
     public bool Lines { get; init; }
 }
 
+/// <summary>[S-2302] [S-21288] What a text box holds, read as it is kept: a box of several lines breaks them with carriage returns, a kept text with line feeds.</summary>
+public static class TypedText
+{
+    public static string Of(string box, bool lines)
+    {
+        ArgumentNullException.ThrowIfNull(box);
+        return lines ? box.ReplaceLineEndings("\n") : box;
+    }
+
+    /// <summary>Whether <paramref name="box"/> holds something else than <paramref name="initial"/>: Escape takes it back; where not, the key is the page's.</summary>
+    public static bool Changed(string box, string initial, bool lines) => Of(box, lines) != initial;
+}
+
 /// <summary>
 /// [S-3542] An icon (one glyph, or none for the default): its submenu is the icon picker over every
 /// Segoe Fluent glyph, its default cell <see cref="DefaultText"/> (a view's initials) named
