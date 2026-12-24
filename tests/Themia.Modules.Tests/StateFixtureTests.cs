@@ -57,8 +57,63 @@ public sealed class StateFixtureTests
 
         Assert.NotNull(parsed.State);
         var written = JsonSerializer.Serialize(parsed.State, StateJson.AppState);
+        var differences = new List<string>();
+        Differences(WithoutWidgetKinds(json), System.Text.Json.Nodes.JsonNode.Parse(written), "$", differences);
         Assert.True(
-            System.Text.Json.Nodes.JsonNode.DeepEquals(WithoutWidgetKinds(json), System.Text.Json.Nodes.JsonNode.Parse(written)),
-            "the every-kind state does not write back as it was read");
+            differences.Count == 0,
+            "the every-kind state does not write back as it was read:\n" + string.Join("\n", differences.Take(40)));
+    }
+
+    /// <summary>
+    /// Where two documents differ, each as its path with what is read and what is written: a failure names the
+    /// widget and the key, so whoever changed a kind's config sees which line of the fixture to change.
+    /// </summary>
+    private static void Differences(
+        System.Text.Json.Nodes.JsonNode? read, System.Text.Json.Nodes.JsonNode? written, string path, List<string> found)
+    {
+        if (System.Text.Json.Nodes.JsonNode.DeepEquals(read, written))
+        {
+            return;
+        }
+
+        if (read is System.Text.Json.Nodes.JsonObject readObject && written is System.Text.Json.Nodes.JsonObject writtenObject)
+        {
+            var kind = readObject["config"] is System.Text.Json.Nodes.JsonObject config ? config["kind"]?.ToJsonString() : null;
+            var here = kind is null ? path : $"{path} ({kind})";
+            foreach (var (key, value) in readObject)
+            {
+                if (!writtenObject.ContainsKey(key))
+                {
+                    found.Add($"{here}.{key} is read and not written");
+                }
+                else
+                {
+                    Differences(value, writtenObject[key], $"{here}.{key}", found);
+                }
+            }
+
+            foreach (var (key, value) in writtenObject)
+            {
+                if (!readObject.ContainsKey(key))
+                {
+                    found.Add($"{here}.{key} is written and not read: {value?.ToJsonString() ?? "null"}");
+                }
+            }
+
+            return;
+        }
+
+        if (read is System.Text.Json.Nodes.JsonArray readArray && written is System.Text.Json.Nodes.JsonArray writtenArray
+            && readArray.Count == writtenArray.Count)
+        {
+            for (var i = 0; i < readArray.Count; i++)
+            {
+                Differences(readArray[i], writtenArray[i], $"{path}[{i}]", found);
+            }
+
+            return;
+        }
+
+        found.Add($"{path}: read {read?.ToJsonString() ?? "null"}, written {written?.ToJsonString() ?? "null"}");
     }
 }
