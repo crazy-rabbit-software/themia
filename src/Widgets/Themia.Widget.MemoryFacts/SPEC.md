@@ -22,7 +22,7 @@ Tests: `Tests/MemoryCardsTests.cs`, `Tests/MemoryMetricTests.cs`.
 
   Available and committed are Tight from 70 % used, Nearly full from 90; the others have no level. Tests `MemoryCardsTests.S22250_`.
 - **[S-22251]** **States**: "Reading…" before the first read; "Not reported" for a limit or page files Windows did not say; without a page file its figure is
-  "None", "Windows keeps no page file", no rail. Tests `MemoryCardsTests.S22251_`.
+  "None" (its glyph in the least box), "Windows keeps no page file", no rail. Tests `MemoryCardsTests.S22251_`.
 - **[S-22252]** **The available memory's last hour**, to all there is, names its lowest ("Lowest 14 GB"). The programs that use the most memory stand after the
   rows of what is available, before those of what is committed, each with its icon. Both are read only while the box may show them (`FactReach`); the head and the picture keep their place
   until they come (`FactCard.Awaits`). Tests `MemoryCardsTests.S22252_`.

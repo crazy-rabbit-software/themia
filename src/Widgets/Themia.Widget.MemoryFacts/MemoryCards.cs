@@ -160,6 +160,7 @@ internal static class MemoryCards
             return Card(locale, kind, [FactFigure.Of(Strings.Get(locale, Str.Details_None))]) with
             {
                 Kind = FigureKind.Text,
+                Glyph = kind.Glyph,
                 Context = [NoPageFile(locale)],
                 Rows = rows,
             };

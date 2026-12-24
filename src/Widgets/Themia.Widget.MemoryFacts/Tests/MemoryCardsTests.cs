@@ -103,6 +103,7 @@ public sealed class MemoryCardsTests
         var none = Read(file: new PagefileUsage(0, 0));
         var card = Card("pageFile", none);
         Assert.Equal(("None", FigureKind.Text), (card.Figures[0].Text, card.Kind));
+        Assert.Equal(MemoryKinds.Of("pageFile").Glyph, card.Glyph);
         Assert.Equal(["Windows keeps no page file|no page file"], Said(card.Context));
         Assert.Null(card.Picture);
         FactPlans.Hold(card);
