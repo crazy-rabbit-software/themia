@@ -405,6 +405,12 @@ public static class ItemLayout
         // The gap across between columns and down between lines.
         var g = GapOf(style, ground, grid);
         var (w, h) = Size(style, shape, cells, grid);
+        if (style is ItemStyle.RowList or ItemStyle.Grid && width > 0)
+        {
+            // [S-21604] A cell is never wider than its card, so its words end in the card, not at its edge.
+            w = Math.Min(w, width);
+        }
+
         var raster = grid.Raster;
 
         bool across;
@@ -441,7 +447,7 @@ public static class ItemLayout
         first = Math.Clamp(first, 0, lay.LastFirst);
 
         var boxes = new List<ItemPlace>();
-        var whole = style is ItemStyle.RowList or ItemStyle.Grid or ItemStyle.Table;
+        var whole = style is ItemStyle.RowList or ItemStyle.Grid;
         for (var line = first; line < lines; line++)
         {
             var at = line - first;
@@ -453,7 +459,7 @@ public static class ItemLayout
 
             var length = header + ItemSize.OnPixels((at * (pitch + g)) + pitch, raster) - start;
 
-            // [S-20795] A cell, a column and a table's row stand whole or not at all, but for the only one; a list's last row is cut
+            // [S-20795] A cell and a column stand whole or not at all, but for the only one; a list's and a table's last row is cut
             // ([S-14810]) unless only a sliver of it would show.
             var shows = header + viewport - start;
             if (line > first && (whole ? shows + LayoutMath.Tolerance < length - (grid.Pitch * ItemGrid.Slack) : ItemSize.IsSliver(shows, length)))
@@ -471,12 +477,12 @@ public static class ItemLayout
 
                 if (across)
                 {
-                    boxes.Add(new ItemPlace(index, start, 0, length, h));
+                    boxes.Add(new ItemPlace(index, start, 0, length, Reach(h, height)));
                 }
                 else if (style == ItemStyle.Grid)
                 {
                     var x = ItemSize.OnPixels(c * (w + g), raster);
-                    boxes.Add(new ItemPlace(index, x, start, ItemSize.OnPixels((c * (w + g)) + w, raster) - x, length));
+                    boxes.Add(new ItemPlace(index, x, start, ItemSize.OnPixels((c * (w + g)) + w, raster) - x, Reach(length, shows)));
                 }
                 else
                 {
@@ -487,12 +493,15 @@ public static class ItemLayout
         }
 
         return lay with { First = first, Boxes = boxes };
+
+        // [S-21604] A card too low for the one line of cells it shows has lower cells, which say what they hold whole, never a line of words sliced by its foot.
+        double Reach(double cell, double shows) => cells.Icon is not null && shows > 0 ? Math.Min(cell, shows) : cell;
     }
 
     /// <summary>
     /// [S-21615] <see cref="Lay"/> for a List or a Table whose items stand under headings or have quiet lines between them (<see cref="ItemStack"/>): from line
     /// <paramref name="first"/> as many lines as the card reaches, a heading or a quiet line across the card, the last item cut by the foot (a table's
-    /// row stands whole or not at all).
+    /// row as a list's).
     /// </summary>
     public static ItemLay Grouped(ItemStyle style, IReadOnlyList<Item> items, double width, double height, WidgetGround ground, ItemShape shape, ItemGrid grid, int first = 0, bool titles = false)
     {
@@ -513,8 +522,7 @@ public static class ItemLayout
         {
             var (top, foot) = (stack.Top(line, first), stack.Foot(line, first));
             var shows = viewport - top;
-            if (line > first && (shows <= LayoutMath.Tolerance
-                || (style == ItemStyle.Table ? shows + LayoutMath.Tolerance < foot - top - (grid.Pitch * ItemGrid.Slack) : ItemSize.IsSliver(shows, foot - top))))
+            if (line > first && (shows <= LayoutMath.Tolerance || ItemSize.IsSliver(shows, foot - top)))
             {
                 break;
             }

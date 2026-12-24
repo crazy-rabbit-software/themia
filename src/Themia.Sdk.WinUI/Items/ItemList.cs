@@ -518,7 +518,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>The card's box: the items are laid in it from its top edge (the list stands the inset over the view).</summary>
     public void Size(WidgetArea area)
     {
-        var table = _style == ItemStyle.Table && (!area.Width.Equals(_area.Width) || UnderTitles(area) != UnderTitles(_area));
+        var table = _style == ItemStyle.Table && !area.Width.Equals(_area.Width);
         _area = area;
         if (table)
         {
@@ -530,15 +530,14 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
     // ---- a table's columns -----------------------------------------------------------------------
 
-    /// <summary>[S-20795] Whether a table in <paramref name="area"/> has a whole row under its column titles.</summary>
-    private bool UnderTitles(WidgetArea area) => !area.IsMeasured || area.Height + FamilySpace.Inset + LayoutMath.Tolerance >= 2 * Need.Height;
-
     /// <summary>[S-16956] The table's columns over the row's width: each part shown at its widest text on any row.</summary>
     private IReadOnlyList<ItemColumn> TableColumns(out double inner)
     {
         inner = FamilySpace.Within(_area.IsMeasured ? _area.Width : ItemLayout.NaturalWidth);
         var measure = ItemRuler.Measure;
-        var over = Titles && UnderTitles(_area);
+        
+        // Whether or not this card is high enough to draw them: a higher table never loses a column to its titles.
+        var over = Titles;
         var all = TableFields();
 
         double Widest(ItemField field)
@@ -546,9 +545,14 @@ public sealed partial class ItemList : Panel, IStatusRoom
             var held = field.Hold.Length == 0 ? 0 : measure.Wide(field.Hold, field is { Part: ItemPart.End, Cell: < 0 } ? FamilyType.BodyStrong : FamilyType.Caption);
             var widest = Math.Max(held, _items.Select(item => Cell(item, field)).DefaultIfEmpty(0).Max());
 
-            // The column titles are part of their column's widest, where the card has room for them over a row.
-            return widest > 0 && over && PartTitle is { } title ? Math.Max(widest, ItemRuler.Measure.Wide(field.Title ?? title(field.Part), FamilyType.Caption)) : widest;
+            // The column titles are part of their column's widest.
+            return widest > 0 && over ? Math.Max(widest, Title(field)) : widest;
         }
+
+        double Title(ItemField field) => PartTitle is { } title ? measure.Wide(field.Title ?? title(field.Part), FamilyType.Caption) : 0;
+
+        // [S-21606] A column that may be cut is never narrower than its title: a fixed word is whole.
+        ItemField Named(ItemField field) => over && field.Least > 0 ? field with { Least = Math.Max(field.Least, Title(field)) } : field;
 
         double Cell(Item item, ItemField field)
         {
@@ -573,9 +577,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
         ItemPart[] order = [.. _parts];
 
         // In the user's order of the parts; what one part has several of, in the kind's.
-        var shown = all.Where(f => _parts.Contains(f.Part)).OrderBy(f => Array.IndexOf(order, f.Part)).Select(f => (f, Widest(f))).ToList();
+        var shown = all.Where(f => _parts.Contains(f.Part)).OrderBy(f => Array.IndexOf(order, f.Part)).Select(f => (Field: Named(f), Widest: Widest(f))).ToList();
         var lead = _parts.Contains(ItemPart.Lead) && !_draw.Hidden.Contains(ItemPart.Lead) && ItemLeads.InTable(_items);
-        return ItemTable.Choose(shown, f => all.IndexOf(f), inner, lead);
+        return ItemTable.Choose(shown, f => all.FindIndex(a => a.Part == f.Part && a.Cell == f.Cell), inner, lead);
     }
 
     /// <summary>[S-21606] What the table can say now: the kind's fields less the parts the user left out; a bar without its reading has a column of its own.</summary>

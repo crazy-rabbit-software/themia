@@ -146,8 +146,17 @@ public sealed record ItemLine(IReadOnlyList<ItemFact> Left, ItemFact? Right = nu
     /// <summary>The most lines the left part takes: 2 for a message on two lines.</summary>
     public int Rows { get; init; } = 1;
 
-    /// <summary>Whether it has nothing to say.</summary>
-    public bool IsEmpty => Left.Count == 0 && Right is null;
+    /// <summary>
+    /// [S-21592] The width from which the left part stands beside the right one, for every item of the list alike, whatever this one's words are: under it the
+    /// right part stands alone, at the left; from it the right part keeps the right edge, also beside a left part this item does not have. 0: by the words.
+    /// </summary>
+    public double LeftFrom { get; init; }
+
+    /// <summary>[S-21592] It holds its place where this item has nothing to say on it, for others of its list have: every row's lines stand at one height.</summary>
+    public bool Keeps { get; init; }
+
+    /// <summary>Whether it has nothing to say and no place to hold.</summary>
+    public bool IsEmpty => Left.Count == 0 && Right is null && !Keeps;
 }
 
 /// <summary>

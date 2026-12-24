@@ -129,6 +129,7 @@ public static class MailSpec
             {
                 End = messages[0].End is { } end ? ItemFact.Of(end.Value) : null,
                 EndFrom = density == ItemDensity.Compact ? ItemRows.Narrow : ItemRows.Slim,
+                EndWaits = density != ItemDensity.Compact,
                 Second = config.HiddenParts.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(messages[0].Subtitle, messages[0].SubtitleRole),
                 Lead = ItemLeadKind.Person,
             },

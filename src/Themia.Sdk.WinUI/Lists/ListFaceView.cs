@@ -60,6 +60,8 @@ public sealed partial class ListFaceView : PlacedPanel, IStatusRoom
 
     protected override void Lay(double width, double height)
     {
+        // [S-22111] The mark stands where the words leave it room, else nowhere.
+        KitStatus.Holds(this, ListFaces.Marked(_face, width, height, ItemRuler.Measure, _status));
         foreach (var piece in ListFaces.Lay(_face, width, height, ItemRuler.Measure, _status))
         {
             if (Part(piece) is { } part)

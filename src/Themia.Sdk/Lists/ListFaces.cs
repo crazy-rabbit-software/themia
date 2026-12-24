@@ -44,10 +44,29 @@ public static class ListFaces
 
     /// <summary>
     /// [S-22111] What <paramref name="face"/> says in a card <paramref name="width"/> by <paramref name="height"/>, and where; none where the list
-    /// stands. <paramref name="status"/>: the room a mark over the card's top end takes (a failed refresh), which the first line leaves it. A
+    /// stands. <paramref name="status"/>: the room a mark over the card's top end takes (a failed refresh), which the first line leaves it where the mark stands (<see cref="Marked"/>). A
     /// transparent card is no other case: its view stands over its edges by the inset kept here ([S-20611]).
     /// </summary>
     public static IReadOnlyList<ListFacePiece> Lay(ListFace face, double width, double height, ItemMeasure measure, double status = 0)
+        => Laid(face, width, height, measure, Marked(face, width, height, measure, status) ? status : 0);
+
+    /// <summary>
+    /// [S-22111] Whether the mark over the card's top end (a failed refresh), <paramref name="status"/> wide, stands on this face: on a strip or a tile whose
+    /// every part and word stays as it is beside it. A smaller card says it in its menu alone.
+    /// </summary>
+    public static bool Marked(ListFace face, double width, double height, ItemMeasure measure, double status)
+    {
+        if (!(status > 0) || Form(width, height) is not (ListFaceForm.Strip or ListFaceForm.Tile))
+        {
+            return false;
+        }
+
+        IEnumerable<(ListFaceAt, int, string?, TypeStep, int, bool)> Parts(double room)
+            => Laid(face, width, height, measure, room).Select(p => (p.At, p.Index, p.Words?.Text, p.Step, p.Lines, measure.Of(p.Words, p.Step) <= p.Box.Width * p.Lines));
+        return Parts(status).SequenceEqual(Parts(0));
+    }
+
+    private static IReadOnlyList<ListFacePiece> Laid(ListFace face, double width, double height, ItemMeasure measure, double status)
     {
         ArgumentNullException.ThrowIfNull(face);
         if (!(width > 0) || !(height > 0))
@@ -55,13 +74,11 @@ public static class ListFaces
             return [];
         }
 
-        // Where the frame draws no mark (its own numbers), none is left room.
-        status = width >= 8 * FamilySpace.Inset && height >= HeadLayout.NaturalBand ? status : 0;
         if (face.Reading is { } reading)
         {
             return Form(width, height) switch
             {
-                ListFaceForm.Word => ReadingWord(reading, width - status, height, measure),
+                ListFaceForm.Word => ReadingWord(reading, width, height, measure),
                 ListFaceForm.Line => ReadingBlock(face, reading, width, height, measure, status, ListFaceForm.Line),
                 ListFaceForm.Stamp => ReadingStamp(reading, width, height, measure),
                 ListFaceForm.Strip => ReadingBlock(face, reading, width, height, measure, status, ListFaceForm.Strip),
@@ -78,8 +95,8 @@ public static class ListFaces
 
         return Form(width, height) switch
         {
-            ListFaceForm.Word => Word(face, width - status, height, measure),
-            ListFaceForm.Line => Line(face, width, height, measure, status),
+            ListFaceForm.Word => Word(face, width, height, measure),
+            ListFaceForm.Line => Line(face, width, height, measure),
             ListFaceForm.Stamp => Stamp(face, width, height, measure),
             ListFaceForm.Strip => Block(face, width, height, measure, status, tile: false),
             ListFaceForm.Tile => Block(face, width, height, measure, status, tile: true),
@@ -275,7 +292,7 @@ public static class ListFaces
             }
         }
 
-        for (int i = 0, others = tile ? Others(face, height, y + spare, height - (2 * inset)) : 0; i < others; i++)
+        for (int i = 0, others = tile ? Others(face, height, y + spare, height - (2 * inset), small) : 0; i < others; i++)
         {
             pieces.Add(new ListFacePiece(ListFaceAt.Other, new GraphBox(inset, y, inner, Tall(small)), Fact(face.Others[i], ColourRole.TextSecondary), small, Index: i));
             y += Tall(small);
@@ -329,12 +346,39 @@ public static class ListFaces
         return [Centred(ListFaceAt.Name, Fact(first.Name, strong: true), Strong(small), width, Middle(height, lines * Tall(small)), lines, FamilySpace.S2)];
     }
 
-    private static List<ListFacePiece> Line(ListFace face, double width, double height, ItemMeasure measure, double status)
+    /// <summary>
+    /// The width from which the list says the first item's end (<see cref="ListFaceItem.EndFrom"/>, <see cref="ListFaceItem.EndWaits"/>).
+    /// </summary>
+    private static double EndFrom(ListFaceItem first, double end)
+        => first is { EndWaits: true, Second: not null } ? Math.Max(first.EndFrom, ItemRows.EndFrom(end)) : first.EndFrom;
+
+    /// <summary>
+    /// The second line's words on the first line, 8 behind the name, where the card is too low for a line of their own: from where a name's 120 and 96 of the
+    /// words stand, whatever the name's length, a longer name cut. The room of the end is left free at every width, so nothing leaves as the card widens. A
+    /// sentence (a headline, a copied text) has the line for itself. Returns how wide the name is beside them; null: they do not stand.
+    /// </summary>
+    private static double? Beside(ListFaceItem first, double named, double room, ItemMeasure measure)
+    {
+        if (first.Second is not { } second || first.Sentence)
+        {
+            return null;
+        }
+
+        var needs = measure.Of(second, FamilyType.Caption);
+        var words = FamilySpace.S2 + (second.Uncut ? needs : Math.Min(needs, ItemRows.TextLeast));
+        return room >= ItemTable.NameLeast + words ? Math.Min(named, room - words) : null;
+    }
+
+    /// <summary>The second line's words from <paramref name="x"/> to <paramref name="right"/> at most (<see cref="Beside"/>).</summary>
+    private static ListFacePiece Behind(ItemFact second, double x, double right, double y, ItemMeasure measure)
+        => new(ListFaceAt.Second, new GraphBox(x + FamilySpace.S2, y, Math.Min(measure.Of(second, FamilyType.Caption), right - x - FamilySpace.S2), Tall(FamilyType.Caption)), second, FamilyType.Caption);
+
+    private static List<ListFacePiece> Line(ListFace face, double width, double height, ItemMeasure measure)
     {
         var low = height < FamilyShape.Row1;
         var (body, small) = (low ? FamilyType.Caption : FamilyType.Body, FamilyType.Caption);
         const double inset = FamilySpace.Inset;
-        var (left, right) = (inset, width - inset - status);
+        var (left, right) = (inset, width - inset);
         var y = Middle(height, Tall(body));
         var drop = Math.Round(measure.Baseline(body) - measure.Baseline(small));
         var pieces = new List<ListFacePiece>();
@@ -365,14 +409,23 @@ public static class ListFaces
         }
 
         var end = measure.Of(first.End, small);
-        if (end > 0 && width >= first.EndFrom && right - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
+        var ending = end > 0 ? right - end - FamilySpace.ColumnGap : right;
+        if (end > 0 && width >= EndFrom(first, end) && right - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
         {
             pieces.Add(new ListFacePiece(ListFaceAt.End, new GraphBox(right - end, y + drop, end, Tall(small)), first.End, small, Align: InkAlign.End));
             right -= end + FamilySpace.ColumnGap;
         }
 
         var strong = first.Strong && face.Answer is null;
-        pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(text, y, right - text, Tall(body)), Fact(first.Name, strong: strong), body with { SemiBold = strong }));
+        var step = body with { SemiBold = strong };
+        var named = Math.Ceiling(measure.Wide(first.Name, step));
+        var beside = Beside(first, named, ending - text, measure);
+        pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(text, y, beside ?? right - text, Tall(body)), Fact(first.Name, strong: strong), step));
+        if (beside is { } name)
+        {
+            pieces.Add(Behind(first.Second!, text + name, ending, y + drop, measure));
+        }
+
         return pieces;
     }
 
@@ -391,7 +444,7 @@ public static class ListFaces
         var first = face.First;
 
         // The end stands on the first line, whatever leads the card there.
-        var end = first?.End is { } said && width >= first.EndFrom ? measure.Of(said, small) : 0;
+        var end = first?.End is { } said && width >= EndFrom(first, measure.Of(said, small)) ? measure.Of(said, small) : 0;
         var drop = face.Answer is null && first?.Sentence == true ? 0 : Math.Round(measure.Baseline(strong) - measure.Baseline(small));
         var y = 0.0;
         void End()
@@ -441,8 +494,8 @@ public static class ListFaces
             var kept = first.Second is not null && y + Tall(step) + Tall(small) <= room ? Tall(small) : 0;
             var second = Holds(right - text) ? kept : 0;
             var needs = measure.Wide(first.Name, step) / Math.Max(1, nameRight - text);
-            var others = tile ? Others(face, height, y + Tall(step) + kept, room) : 0;
-            var free = Math.Floor((room - y - kept - (others * Tall(small))) / Tall(step));
+            var others = tile ? Others(face, height, y + Tall(step) + kept, room, step) : 0;
+            var free = Math.Floor((room - y - kept - (others * Tall(step))) / Tall(step));
             var lines = (int)Math.Clamp(needs <= 1 ? 1 : needs <= 1.7 ? 2 : 3, 1, Math.Clamp(free, 1, first.Sentence ? 3 : 2));
             var tall = lines * Tall(step);
             if (lead > 0)
@@ -450,7 +503,14 @@ public static class ListFaces
                 pieces.Add(new ListFacePiece(ListFaceAt.Lead, new GraphBox(left, person ? y + Middle(tall + second, lead) : y + Math.Round((Tall(step) - lead) / 2), lead, lead)));
             }
 
-            pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(text, y, nameRight - text, tall), Fact(first.Name, strong: bold), step, lines));
+            var named = Math.Ceiling(measure.Wide(first.Name, step));
+            var beside = kept == 0 ? Beside(first, named, nameRight - text, measure) : null;
+            pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(text, y, beside ?? nameRight - text, tall), Fact(first.Name, strong: bold), step, lines));
+            if (beside is { } name)
+            {
+                pieces.Add(Behind(first.Second!, text + name, nameRight, y + Math.Round(measure.Baseline(step) - measure.Baseline(small)), measure));
+            }
+
             y += tall;
             if (second > 0)
             {
@@ -460,8 +520,8 @@ public static class ListFaces
 
             for (var i = 0; i < others; i++)
             {
-                pieces.Add(new ListFacePiece(ListFaceAt.Other, new GraphBox(text, y, right - text, Tall(small)), Fact(face.Others[i], ColourRole.TextSecondary), small, Index: i));
-                y += Tall(small);
+                pieces.Add(new ListFacePiece(ListFaceAt.Other, new GraphBox(text, y, right - text, Tall(step)), Fact(face.Others[i]), step with { SemiBold = false }, Index: i));
+                y += Tall(step);
             }
         }
 
@@ -471,11 +531,11 @@ public static class ListFaces
         return [.. pieces.Select(p => p with { Box = p.Box with { Y = p.Box.Y + top } })];
     }
 
-    /// <summary>How many items after the first a tile names: those the list of the same height would show whole, as many as there is room for.</summary>
-    private static int Others(ListFace face, double height, double used, double room)
+    /// <summary>How many items after the first a tile names, as the equals of the first: those the list of the same height would show whole, as many as there is room for.</summary>
+    private static int Others(ListFace face, double height, double used, double room, TypeStep step)
     {
         var rows = (int)Math.Floor((height - HeadRoom - face.Foot) / Math.Max(1, face.Row));
-        var free = (int)Math.Floor((room - used) / Tall(FamilyType.Caption));
+        var free = (int)Math.Floor((room - used) / Tall(step));
         return Math.Clamp(Math.Min(rows - 1, free), 0, face.Others.Count);
     }
 

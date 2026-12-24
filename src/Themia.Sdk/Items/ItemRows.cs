@@ -216,6 +216,12 @@ public static class ItemRows
             && width - ItemLeads.TextStart(ItemLeads.Side(lines.Lead, density)) - ends - Gap - FamilySpace.Inset < TextLeast);
     }
 
+    /// <summary>
+    /// [S-21596] The width from which a narrow item says an end <paramref name="ends"/> wide at the right of its last line: where the words beside it keep the room
+    /// they have at <see cref="Slim"/>, so a wider card cuts no subject to say an age.
+    /// </summary>
+    public static double EndFrom(double ends) => Slim + ends + FamilySpace.S2;
+
     /// <summary>[S-21597] A button's width for its words.</summary>
     public static double ButtonWide(string words, ItemMeasure measure)
     {
@@ -288,8 +294,12 @@ public static class ItemRows
         var reads = end is { Kind: ItemEndKind.Reading };
         var alike = Math.Max(like, wideWords);
 
+        // Beside a sentence item's own words (a subject, a message) the moved end waits until they keep their room; a state or a feed's age does not.
+        var beside = density == ItemDensity.Dense ? lines.Second : lines.Third ?? lines.Second;
+        var shares = lines.Wide is not null && beside is { IsEmpty: false };
+
         // [S-21596] A card's tile says its reading from 110 wide, so an item says it at every width that holds it.
-        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? width >= Slim || (reads && right - start >= alike) : lines.EndLast);
+        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? width >= (shares ? EndFrom(alike) : Slim) || (reads && right - start >= alike) : lines.EndLast);
         var onFirst = words is not null && !onLast && (slid ? width >= Slim && density != ItemDensity.Compact
             : !narrow || (density == ItemDensity.Compact && right - start - alike - Gap >= (reads ? ReadingLeast : TextLeast)));
 
@@ -347,6 +357,13 @@ public static class ItemRows
         {
             // 16 stands centred on line 1, 32 in the item.
             var line = pieces.FirstOrDefault(p => p.At == ItemPieceAt.Name)?.Box;
+            if (wide_ is not null && side > FamilyShape.Icon && line is { } named)
+            {
+                // Beside the name and the fact under it: the text beside them may be a line longer.
+                var tall = named.Height + (density != ItemDensity.Compact && wide_.Under is not null ? caption.LineHeight : 0);
+                return new GraphBox(inset, Whole(Math.Clamp(named.Y + ((tall - side) / 2), 0, Math.Max(0, height - side))), side, side);
+            }
+
             var y = side > FamilyShape.Icon || line is null ? (height - side) / 2 : line.Value.Y + ((nameStep.LineHeight - side) / 2);
             return new GraphBox(inset, Whole(y), side, side);
         }
@@ -468,7 +485,11 @@ public static class ItemRows
             var spare = laid.Select((f, i) => Math.Max(0, (facts[i].Line.Rows * caption.LineHeight) - f.Fact.Tall)).Sum();
             var tall = nameTall + spare + laid.Sum(f => f.Fact.Tall) + (slides ? ItemSliders.Band : 0)
                 + (under ? BarBand + FamilyShape.Track + (laid.Count > 0 ? BarBand : 0) : 0);
-            var y = Whole(Math.Max(0, (height - tall) / 2));
+
+            // [S-21594] The letters stand in the middle, not their lines: a first line has more over its capitals than a last one has under its base line.
+            var over = measure.Baseline(nameStep) - (nameStep.FontSize * LineInk.FaceCap);
+            var lift = laid.Count > 0 || headline ? over - (caption.LineHeight - measure.Baseline(caption)) : 0;
+            var y = Whole(Math.Max(0, (height - tall - lift) / 2));
             FirstLine(y, sentence ? 2 : 1);
             y += nameTall;
             if (slides)
@@ -537,6 +558,8 @@ public static class ItemRows
         // One line of facts: which wording stands, how wide, how tall.
         LaidFact Fact(ItemLine line, bool withBar, bool moved)
         {
+            var apart = line.LeftFrom > 0 && width >= line.LeftFrom;
+            line = line.LeftFrom > 0 && !apart ? line with { Left = [], After = null } : line;
             var tail = narrow && !moved ? null : line.Right;
             if (tail is null && line.Left.Count == 0)
             {
@@ -558,7 +581,7 @@ public static class ItemRows
                 left = room >= RowNarrow.NameLeast ? line.Left.Where(f => !f.Uncut).MinBy(f => measure.Of(f, caption)) : null;
             }
 
-            if (left is null && tail is not null && line.Left.Count == 0 && !moved && !withBar)
+            if (left is null && tail is not null && line.Left.Count == 0 && !moved && !withBar && !apart)
             {
                 return new LaidFact(null, 0, tail, Math.Min(tailWide, right - start), !ReferenceEquals(tail, words), null, 0, caption.LineHeight, false);
             }
@@ -723,6 +746,9 @@ public static class ItemRows
     /// <summary>[S-21604] A cell's own insets: 6 over the picture, 2 under it, 4 at the sides (below); 12 at the sides (beside).</summary>
     private const double CellOver = 6, CellUnder = 2, CellSide = FamilySpace.S1;
 
+    /// <summary>A text's first word with the ellipsis after it.</summary>
+    private static string FirstWord(ItemFact fact) => fact.Text.Split(' ')[0] + "\u2026";
+
     /// <summary>
     /// [S-21604] An item in the desktop icon's cell: its picture (never over 48), its name, then what its item size has room for: a figure
     /// (with its bar in a Large cell) or facts, as many as stand whole down the cell.
@@ -771,10 +797,10 @@ public static class ItemRows
         // [S-21604] How many facts there are follows the cell, never the name: beside a name on one line there is the room of its second.
         var taken = used + (beside ? 0 : nameStep.LineHeight * (2 - nameLines));
 
-        // A fact that stands whole goes before one that would be cut; where none does, the first that may be, cut.
+        // A fact that stands whole goes before one that would be cut; where none does, the first that may be and still says its first word, cut.
         var said = facts.Where(f => !f.IsEmpty).ToList();
         var whole = said.Where(f => measure.Of(f, caption) <= room).ToList();
-        var shown = (whole.Count > 0 ? whole : said.Where(f => !f.Uncut).Take(1)).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - taken + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
+        var shown = (whole.Count > 0 ? whole : said.Where(f => !f.Uncut && measure.Wide(FirstWord(f), caption) <= room).Take(1)).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - taken + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
         used += shown.Count * caption.LineHeight;
 
         var y = beside ? Whole(Math.Max(0, (height - used) / 2)) : top;

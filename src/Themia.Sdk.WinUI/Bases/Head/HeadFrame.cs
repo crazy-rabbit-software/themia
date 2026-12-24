@@ -357,7 +357,8 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
             face.List.TakesStatus = _alone;
         }
 
-        if (hidden)
+        // A list's small face says itself whether the mark stands on it ([S-22111]).
+        if (hidden && !(_alone && _small is Lists.ListFaceView))
         {
             KitStatus.Holds(this, !(_alone ? CardHeight < HeadLayout.NaturalBand || _card.Width < 8 * FamilySpace.Inset : _least is { } least && _card.IsMeasured && _card.Width < least().Width));
         }

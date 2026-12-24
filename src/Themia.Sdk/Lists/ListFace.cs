@@ -55,6 +55,12 @@ public sealed record ListFaceItem(string Name)
     /// <summary>The width from which the list's own items always say <see cref="End"/>: 240 in Compact, <see cref="ItemRows.Slim"/> in Dense and Regular.</summary>
     public double EndFrom { get; init; } = ItemRows.Narrow;
 
+    /// <summary>
+    /// The list's narrow item says <see cref="End"/> beside words of its own on the last line (a mail's subject, a notification's message: an item with
+    /// <see cref="ItemLines.Wide"/>), so it comes only where they keep their room (<see cref="ItemRows.EndFrom"/>).
+    /// </summary>
+    public bool EndWaits { get; init; }
+
     /// <summary>Its second line (a feed, a company); null where the item size drawn has none.</summary>
     public ItemFact? Second { get; init; }
 

@@ -35,7 +35,7 @@ public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = nul
 /// <summary>
 /// [S-16945] [S-21606] A table's columns (owner, 2026-11-23: "there should also be a base style where this data is shown as a
 /// table and not the list"), the same for every row. The name leads, after the lead's 16; every other column stands only where its longest
-/// value fits whole beside the ones that matter more, one too wide is skipped and never cut (unless it states an <see cref="ItemField.Least"/>); the room left is shared evenly between the
+/// value fits whole beside the ones that matter more; one too wide ends them, for one after it would have to leave again in a wider table; none is cut (unless it states an <see cref="ItemField.Least"/>); the room left is shared evenly between the
 /// columns, the last ending on the row's end. Pure.
 /// </summary>
 public static class ItemTable
@@ -78,12 +78,14 @@ public static class ItemTable
         {
             var least = texts[at].Field.Least is > 0 and var from ? Math.Min(from, texts[at].Widest) : texts[at].Widest;
             var needs = least + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
-            if (used + needs <= room)
+            if (used + needs > room)
             {
-                kept.Add(at);
-                widths[at] = least;
-                used += needs;
+                break;
             }
+
+            kept.Add(at);
+            widths[at] = least;
+            used += needs;
         }
 
         if (kept.Count == 0 && texts.Count > 0)

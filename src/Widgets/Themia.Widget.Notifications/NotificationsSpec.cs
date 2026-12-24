@@ -209,6 +209,7 @@ public static class NotificationsSpec
             {
                 End = items[0].End is { } end ? ItemFact.Of(end.Value) : null,
                 EndFrom = density == ItemDensity.Compact ? ItemRows.Narrow : ItemRows.Slim,
+                EndWaits = density != ItemDensity.Compact,
                 Second = config.HiddenParts.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(items[0].Subtitle),
                 Lead = items[0].Lead?.Key is null ? ItemLeadKind.None : ItemLeadKind.Picture,
             },

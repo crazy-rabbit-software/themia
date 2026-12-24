@@ -46,7 +46,7 @@ public sealed class ListItemTests
         });
         yield return ("mail", d => new Item("m", "Ada Lovelace", new ItemLead("", Monogram: "AL"), End: ItemEnd.Text("4m"), Strong: true)
         {
-            Lines = new ItemLines { Lead = ItemLeadKind.Person, Also = new ItemFact("The engine is ready to be looked at this week"), AlsoCuts = true, Second = new ItemLine(new ItemFact("The engine is ready")) { After = new ItemFact("Hello Charles, I have finished the notes you asked for") }, Third = new ItemLine(new ItemFact("Hello Charles, I have finished the notes")), EndLast = true },
+            Lines = new ItemLines { Lead = ItemLeadKind.Person, Also = new ItemFact("The engine is ready to be looked at this week"), AlsoCuts = true, Second = new ItemLine(new ItemFact("The engine is ready")) { After = new ItemFact("Hello Charles, I have finished the notes you asked for") }, Third = new ItemLine(new ItemFact("Hello Charles, I have finished the notes")), Wide = new ItemWide(new ItemFact("The engine is ready")) },
         });
         yield return ("meeting", d => new Item("e", "Design review", null, "10:00 to 10:45 · Room 4", ItemEnd.Action("Join")));
         yield return ("news", d => new Item("n", "A headline that is a good deal longer than one line of a card of this width can ever hold", null, "The Paper", ItemEnd.Text("3h"))
@@ -194,17 +194,17 @@ public sealed class ListItemTests
     [Fact]
     public void S21592_the_lines_are_one_stack_in_the_middle()
     {
-        // A name alone stands in the middle, two lines 2 from the top of 40, three lines 4 from the top of 60.
+        // A name alone stands in the middle, two lines 1 from the top of 40, three lines 3 from the top of 60: the letters are in the middle, not the lines.
         var name = new Item("a", "Name") { Lines = new ItemLines() };
         Assert.Equal(new[] { 5.0, 10, 20 }, Sizes.Select(d => Lay(name, d, 300)[ItemPieceAt.Name]!.Box.Y));
         var two = Lay(name with { Lines = new ItemLines { Second = Two("a", "b") } }, ItemDensity.Dense, 300);
-        Assert.Equal((2.0, 22.0), (two[ItemPieceAt.Name]!.Box.Y, two[ItemPieceAt.Second]!.Box.Y));
+        Assert.Equal((1.0, 21.0), (two[ItemPieceAt.Name]!.Box.Y, two[ItemPieceAt.Second]!.Box.Y));
         var three = Lay(name with { Lines = new ItemLines { Second = Two("a", "b"), Third = Two("c", "d") } }, ItemDensity.Regular, 300);
-        Assert.Equal((4.0, 24.0, 40.0), (three[ItemPieceAt.Name]!.Box.Y, three[ItemPieceAt.Second]!.Box.Y, three[ItemPieceAt.Third]!.Box.Y));
+        Assert.Equal((3.0, 23.0, 39.0), (three[ItemPieceAt.Name]!.Box.Y, three[ItemPieceAt.Second]!.Box.Y, three[ItemPieceAt.Third]!.Box.Y));
 
         // A bar between the name and its fact, 4 high.
         var bar = Lay(Kinds().First(k => k.Name == "drive").Item(ItemDensity.Regular), ItemDensity.Regular, 300);
-        Assert.Equal((4.0, 30.0, 4.0, 40.0), (bar[ItemPieceAt.Name]!.Box.Y, bar.Bar!.Value.Y, bar.Bar.Value.Height, bar[ItemPieceAt.Third]!.Box.Y));
+        Assert.Equal((3.0, 29.0, 4.0, 39.0), (bar[ItemPieceAt.Name]!.Box.Y, bar.Bar!.Value.Y, bar.Bar.Value.Height, bar[ItemPieceAt.Third]!.Box.Y));
         Assert.Equal((52.0, 288.0), (bar.Bar.Value.X, bar.Bar.Value.X + bar.Bar.Value.Width));
     }
 
@@ -257,7 +257,7 @@ public sealed class ListItemTests
         var narrow = Lay(program, ItemDensity.Dense, 230);
         Assert.Null(narrow.Lead);
         Assert.Null(narrow.Bar);
-        Assert.Equal((12.0, 22.0), (narrow.TextStart, narrow[ItemPieceAt.End]!.Box.Y));
+        Assert.Equal((12.0, 21.0), (narrow.TextStart, narrow[ItemPieceAt.End]!.Box.Y));
         Assert.Equal(FamilyType.Caption, narrow[ItemPieceAt.End]!.Step);
 
         // [S-21596] A reading stands at every width its card's tile says it at; a context leaves under 160.
@@ -401,7 +401,7 @@ public sealed class ListItemTests
     {
         var drive = Kinds().First(k => k.Name == "drive").Item(ItemDensity.Dense);
         var bar = Lay(drive, ItemDensity.Dense, 399).Bar!.Value;
-        Assert.Equal((60.0, 4.0, 28.0, 387.0), (bar.Width, bar.Height, bar.Y, bar.X + bar.Width));
+        Assert.Equal((60.0, 4.0, 27.0, 387.0), (bar.Width, bar.Height, bar.Y, bar.X + bar.Width));
         Assert.Equal(120, Lay(drive, ItemDensity.Dense, 400).Bar!.Value.Width);
         Assert.Equal(48, Lay(drive, ItemDensity.Compact, 300).Bar!.Value.Width);
     }
@@ -611,9 +611,9 @@ public sealed class ListItemTests
         int Rank(ItemField f) => Array.FindIndex(fields, x => x.Field == f);
         IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, Rank, inner, lead: false);
 
-        // 300: the name, the phone, and the company, whose turn comes after the mail that is too wide.
+        // The mail is too wide at 330: the company after it waits, or it would stand there and leave again for the mail.
         Assert.Equal(new[] { ItemPart.Title, ItemPart.End }, At(230).Select(c => c.Part));
-        Assert.Equal(new[] { ItemPart.Title, ItemPart.End, ItemPart.Subtitle }, At(330).Select(c => c.Part));
+        Assert.Equal(new[] { ItemPart.Title, ItemPart.End }, At(330).Select(c => c.Part));
         Assert.Equal(new[] { ItemPart.Title, ItemPart.End, ItemPart.Note, ItemPart.Subtitle }, At(520).Select(c => c.Part));
 
         foreach (var inner in Enumerable.Range(60, 700))
@@ -630,8 +630,57 @@ public sealed class ListItemTests
             Assert.All(columns.Skip(1), c => Assert.Equal(fields.First(f => f.Field.Part == c.Part).Widest, c.Width));
         }
 
+        // [S-21606] A column that stands never leaves in a wider table.
+        foreach (var inner in Enumerable.Range(60, 700))
+        {
+            Assert.Subset(At(inner + 1).Select(c => c.Part).ToHashSet(), At(inner).Select(c => c.Part).ToHashSet());
+        }
+
         // What nobody has something to say in is no column.
         Assert.DoesNotContain(ItemTable.Choose([.. fields.Take(3), (new(ItemPart.Subtitle), 0)], Rank, 700, false), c => c.Part == ItemPart.Subtitle);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21606_a_mail_tables_columns_come_in_the_order_of_importance_and_stay(bool accounts)
+    {
+        // A mail's: the sender, the age, the subject, the first words, the account.
+        List<(ItemField Field, double Widest)> fields = [(new(ItemPart.Title), 110), (new(ItemPart.End, Right: true), 40), (new(ItemPart.Subtitle) { Least = 120 }, 400), (new(ItemPart.Note, 0) { Least = 160 }, 600)];
+        if (accounts)
+        {
+            fields.Add((new(ItemPart.Note), 48));
+        }
+
+        IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, f => fields.FindIndex(x => x.Field == f), inner, lead: false);
+        foreach (var inner in Enumerable.Range(60, 700))
+        {
+            var stands = At(inner).Select(c => (c.Part, c.Cell)).ToHashSet();
+            Assert.Subset(At(inner + 1).Select(c => (c.Part, c.Cell)).ToHashSet(), stands);
+            var missing = fields.FindIndex(f => !stands.Contains((f.Field.Part, f.Field.Cell)));
+            Assert.True(missing < 0 || stands.Count == missing, $"at {inner}: {stands.Count} columns, the first missing is {missing}");
+        }
+    }
+
+    [Fact]
+    public void S21596_an_age_comes_to_the_last_line_where_it_costs_the_words_nothing()
+    {
+        var mail = Kinds().First(k => k.Name == "mail");
+        foreach (var density in new[] { ItemDensity.Dense, ItemDensity.Regular })
+        {
+            var at = density == ItemDensity.Dense ? ItemPieceAt.Second : ItemPieceAt.Third;
+            var before = 0.0;
+            foreach (var width in Enumerable.Range(110, 129))
+            {
+                var lay = Lay(mail.Item(density), density, width);
+                var words = lay[at]!;
+                var shown = Math.Min(words.Box.Width, Measure.Of(words.Words, words.Step));
+                Assert.True(shown >= Math.Min(before, 136), $"{density} at {width}: {shown} after {before}");
+                before = shown;
+            }
+
+            Assert.NotNull(Lay(mail.Item(density), density, 200)[ItemPieceAt.End]);
+        }
     }
 
     [Fact]
@@ -645,7 +694,8 @@ public sealed class ListItemTests
         IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, Rank, inner, lead: false);
         double Wide(double inner, ItemPart part) => At(inner).Where(c => c.Part == part).Select(c => c.Width).FirstOrDefault();
 
-        Assert.Equal((0.0, 40.0), (Wide(241, ItemPart.Subtitle), Wide(241, ItemPart.End)));
+        // The age, which would fit, waits for the subject before it.
+        Assert.Equal((0.0, 0.0), (Wide(241, ItemPart.Subtitle), Wide(241, ItemPart.End)));
         Assert.Equal(120, Wide(242 + 52, ItemPart.Subtitle));
         Assert.Equal((220.0, 0.0), (Wide(394, ItemPart.Subtitle), Wide(394, ItemPart.Note)));
         Assert.Equal((120.0, 160.0), (Wide(294 + 172, ItemPart.Subtitle), Wide(294 + 172, ItemPart.Note)));
