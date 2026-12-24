@@ -105,6 +105,21 @@ public static class ScreenTimeArrangement
         return draw.Done();
     }
 
+    /// <summary>
+    /// [S-21144] The time in the least cards, where no form has the room of its widest: the first of <paramref name="forms"/> that fits whole now, its
+    /// unit before a bare number, then nearer the edges, then in plain letters. Letters enlarged (<paramref name="scale"/> over 1) go back to their
+    /// own size before a time under ten loses its unit or a number is cut: "109" cut short reads as another time.
+    /// </summary>
+    internal static (string Words, TypeStep Step) Smallest(IReadOnlyList<string> forms, double width, TypeStep caption, double scale, Func<string, TypeStep, double> wide)
+    {
+        var strong = caption with { SemiBold = true };
+        var own = scale > 1 ? caption with { FontSize = caption.FontSize / scale, LineHeight = caption.LineHeight / scale } : caption;
+        var fits = new (TypeStep Step, double Room)[] { (strong, width - FamilySpace.S1), (strong, width), (caption, width), (own, width) }
+            .SelectMany(t => forms.Where(f => wide(f, t.Step) <= t.Room).Select(f => (Words: f, t.Step)))
+            .Append((Words: forms[^1], Step: own)).ToList();
+        return scale > 1 && fits[0].Words == forms[^1] && forms[^1].Length == 1 && fits.FindIndex(f => f.Words != forms[^1]) is var unit and >= 0 ? fits[unit] : fits[0];
+    }
+
     /// <summary>[S-21145] The title bar's end in a card <paramref name="width"/> wide beside a title <paramref name="title"/> wide.</summary>
     public static ScreenTimeBarEnd Bar(ScreenTimeShown shown, double width, double title, FaceMeasure measure)
     {
@@ -222,14 +237,10 @@ public static class ScreenTimeArrangement
             var (words, step) = (Form(form), CaptionStrong);
             if (form > 0 && form == _most.Figures.Count - 1)
             {
-                // The least cards, where no form has the room of its widest: the first that fits whole now, its unit before a bare number, and
-                // at last nearer the edges and in plain letters. Nothing is ever cut.
-                (words, step) = new (TypeStep Step, double Room)[] { (CaptionStrong, w - FamilySpace.S1), (CaptionStrong, w), (_caption, w) }
-                    .SelectMany(t => shown.Figures.Where(f => draw.Wide(f, t.Step) <= t.Room).Select(f => (f, t.Step)))
-                    .Append((words, _caption)).First();
+                (words, step) = Smallest(shown.Figures, w, _caption, FamilyType.TextScale, draw.Wide);
             }
 
-            draw.Centre(FaceSay.Figure, words, step, FigureRole, w / 2, (h - _caption.LineHeight) / 2, 0, w);
+            draw.Centre(FaceSay.Figure, words, step, FigureRole, w / 2, (h - step.LineHeight) / 2, 0, w);
         }
 
         /// <summary>One line: the period or the name, the time at the end.</summary>

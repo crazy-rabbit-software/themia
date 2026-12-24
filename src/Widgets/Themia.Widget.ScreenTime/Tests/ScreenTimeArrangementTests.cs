@@ -311,6 +311,24 @@ public sealed class ScreenTimeArrangementTests
     public void S21144_the_smallest_cards_say_the_time(int width, int height, string words)
         => Assert.Equal(words, Card(Shown(), width, height).Face.Texts.Single(t => t.Says == FaceSay.Figure).Words);
 
+    /// <summary>Never "1..." for 109 hours: the smallest card with its letters enlarged draws them at their own size before it cuts one.</summary>
+    [Theory]
+    [InlineData(1, 109, "109")]
+    [InlineData(1.05, 109, "109")]
+    [InlineData(1.25, 109, "109")]
+    [InlineData(2, 109, "109")]
+    [InlineData(1.25, 11, "11")]
+    [InlineData(1, 2, "2h")]
+    [InlineData(1.25, 2, "2h")]
+    public void S21144_the_smallest_card_cuts_no_time_when_its_letters_are_enlarged(double scale, int hours, string words)
+    {
+        var caption = FamilyType.StepsAt(scale).First(s => !s.SemiBold && Math.Abs(s.FontSize - (12 * scale)) < 0.01);
+        var (said, step) = ScreenTimeArrangement.Smallest(ScreenTimeShown.Forms((hours * 3600) + 60), 20, caption, scale, (w, s) => FaceChecks.Measure(w, s));
+        Assert.Equal(words, said);
+        Assert.True(FaceChecks.Measure(said, step) <= 20.5, $"{said} at {step.FontSize}");
+        Assert.True(step.FontSize >= 11.99);
+    }
+
     [Fact]
     public void S21144_a_time_steps_down_to_its_rounded_hours_then_their_number()
     {
