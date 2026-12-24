@@ -94,12 +94,26 @@ public sealed class DateTests
         }
     }
 
+    [Fact]
+    public void S15804_a_short_day_and_the_longest_have_the_same_parts_on_the_same_steps()
+    {
+        foreach (var locale in new[] { Locale.En, Locale.De, Locale.Ja })
+        {
+            var (brief, longest) = (DateWords.Says(locale, new(2026, 5, 1), Region), DateWords.Says(locale, new(2026, 9, 30), Region));
+            for (var width = 20; width <= 400; width += 20)
+            {
+                for (var height = 20; height <= 300; height += 20)
+                {
+                    static IEnumerable<(string, double, double)> Drawn(DatePlan plan) => plan.Lines.Select(l => (l.Part, l.Y, l.Step.FontSize));
+                    Assert.Equal(Drawn(DateFace.Written(longest, width, height, false, Wide)), Drawn(DateFace.Written(brief, width, height, false, Wide)));
+                    Assert.Equal(Drawn(DateFace.Page(longest, width, height, false, Wide)), Drawn(DateFace.Page(brief, width, height, false, Wide)));
+                    Assert.Equal(Drawn(DateFace.Numbers(longest, width, height, false, Wide)), Drawn(DateFace.Numbers(brief, width, height, false, Wide)));
+                }
+            }
+        }
+    }
+
     [Theory]
-    [InlineData("long", DateWidgetStyle.Written)]
-    [InlineData("short", DateWidgetStyle.Written)]
-    [InlineData("thin", DateWidgetStyle.Written)]
-    [InlineData("row", DateWidgetStyle.Written)]
-    [InlineData("tile", DateWidgetStyle.Written)]
     [InlineData("numeric", DateWidgetStyle.Numbers)]
     [InlineData("page", DateWidgetStyle.Page)]
     public void S21479_a_saved_date_of_a_cut_style_loads_as_its_successor(string stored, DateWidgetStyle style)

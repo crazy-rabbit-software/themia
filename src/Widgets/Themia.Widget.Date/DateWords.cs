@@ -14,15 +14,10 @@ namespace Themia.Core.Widgets;
 /// </summary>
 public static class DateWords
 {
-    /// <summary>The days measured for the widest texts: two whole years, so every weekday meets every month and day.</summary>
-    private static readonly DateOnly First = new(2024, 1, 1);
-
-    private const int Days = 731;
-
     private static readonly ConcurrentDictionary<Locale, string[]> WidestByLocale = new();
 
     /// <summary>Every text of a day, in the order <see cref="Says"/> takes them.</summary>
-    private static string[] Of(Locale locale, DateOnly day, int week)
+    private static string[] Of(Locale locale, DateOnly day, int week, int left)
     {
         var weekday = LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Wide);
         var weekdayShort = LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Short);
@@ -30,8 +25,7 @@ public static class DateWords
         var year = Digits(locale, day.Year);
         var weekNumber = LocaleFormat.Integer(locale, week);
         var weekText = DateStr.Date_Week.Format(locale, ("week", weekNumber));
-        var left = WeekOfYear.DaysLeft(day);
-        var leftText = DateStr.Date_Left.Format(locale, ("days", Strings.Plural(locale, Str.WidgetsB_Habits_Units_Days, left)));
+        var leftText = Left(locale, left);
         var (numericDay, numericYear, _) = Split(locale, day);
         return
         [
@@ -64,7 +58,7 @@ public static class DateWords
     /// <summary>[S-21476] Everything the date's faces say of <paramref name="day"/>, its week by <paramref name="region"/>'s rule.</summary>
     public static DateSays Says(Locale locale, DateOnly day, RegionValues region)
     {
-        var now = Of(locale, day, WeekOfYear.Of(day, region));
+        var now = Of(locale, day, WeekOfYear.Of(day, region), WeekOfYear.DaysLeft(day));
         var widest = WidestByLocale.GetOrAdd(locale, Widest);
         DateText At(int i) => new(now[i], widest[i]);
         return new DateSays(
@@ -75,30 +69,23 @@ public static class DateWords
     /// <summary>[S-10801] The whole date, the tooltip in every style: "Monday, November 17, 2026".</summary>
     public static string Full(Locale locale, DateOnly day) => LocaleFormat.Date(locale, day, DateStyle.Full);
 
+    private static string Left(Locale locale, int days) => DateStr.Date_Left.Format(locale, ("days", Strings.Plural(locale, Str.WidgetsB_Habits_Units_Days, days)));
+
+    /// <summary>
+    /// The widest of each text: what the days say that are written widest in one of the styles, or have the widest weekday in the widest month
+    /// (<see cref="HeldTime"/>). Every week is as wide as another of two figures.
+    /// </summary>
     private static string[] Widest(Locale locale)
     {
-        var (texts, ems) = (Array.Empty<string>(), Array.Empty<double>());
-        for (var i = 0; i < Days; i++)
-        {
-            // Every week is as wide as another of two figures: which rule counts them is no matter here.
-            var day = First.AddDays(i);
-            var said = Of(locale, day, 52);
-            if (i == 0)
-            {
-                (texts, ems) = (said, new double[said.Length]);
-            }
+        var left = Enumerable.Range(0, 366).MaxBy(count => HeroFit.Ems(Left(locale, count)));
+        var widths = Enum.GetValues<NameWidth>();
+        var days = Enum.GetValues<DateStyle>().Select(style => HeldTime.DateOf(locale, style))
+            .Concat(widths.SelectMany(month => widths.Select(weekday => Twenties(HeldTime.MonthOf(locale, month)).First(d => d.DayOfWeek == HeldTime.WeekdayOf(locale, weekday)))));
+        var said = days.Distinct().Select(day => Of(locale, day, 52, left)).ToList();
+        return [.. Enumerable.Range(0, said[0].Length).Select(part => HeldTime.Widest(said.Select(texts => texts[part])))];
 
-            for (var part = 0; part < said.Length; part++)
-            {
-                var wide = HeroFit.Ems(said[part]);
-                if (wide > ems[part])
-                {
-                    (texts[part], ems[part]) = (said[part], wide);
-                }
-            }
-        }
-
-        return texts;
+        // The 20th to the 28th have every weekday.
+        static IEnumerable<DateOnly> Twenties(int month) => Enumerable.Range(20, 9).Select(d => new DateOnly(2026, month, d));
     }
 
     /// <summary>
