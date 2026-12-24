@@ -65,9 +65,16 @@ public sealed partial class HeadView : Grid, IStatusRoom
         Orientation = Orientation.Horizontal,
         Spacing = HeadOverview.Gap,
         VerticalAlignment = VerticalAlignment.Center,
-        Margin = new Thickness(HeadLayout.PartGap, 0, HeadLayout.PartGap - HeadLayout.ButtonOverhang, 0),
+        Margin = new Thickness(HeadLayout.PartGap, 0, OverviewEnd, 0),
+        CornerRadius = new CornerRadius(FamilyShape.Radius),
         Visibility = Visibility.Collapsed,
     };
+
+    /// <summary>What the overview keeps before the chevron.</summary>
+    private const double OverviewEnd = HeadLayout.PartGap - HeadLayout.ButtonOverhang;
+
+    /// <summary>[S-22495] The roles each of the overview's texts stands in; empty: icons, or a glyph and a number, which warn of nothing.</summary>
+    private readonly List<ColourRole[]> _overviewRoles = [];
 
     /// <summary>[S-20792] What a rolled-up head too narrow for its title says in its place, in the row's middle.</summary>
     private readonly StackPanel _mark = new()
@@ -587,6 +594,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
                 var text = Family.Text(FamilyType.BodyStrong, role, words);
                 text.VerticalAlignment = VerticalAlignment.Center;
                 _overview.Children.Add(text);
+                _overviewRoles.Add([role]);
             }
         };
         DrawOverview();
@@ -618,6 +626,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
                     }
 
                     _overview.Children.Add(text);
+                    _overviewRoles.Add([.. wording.Select(r => r.Role)]);
                 }
 
                 (_wordings, _brief) = (words.Count, brief);
@@ -655,6 +664,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         (_drawn, _icons, _wordings) = (of, icons, 0);
         _overview.Children.Clear();
+        _overviewRoles.Clear();
         ToolTipService.SetToolTip(_overview, null);
         InvalidateMeasure();
         return true;
@@ -718,6 +728,24 @@ public sealed partial class HeadView : Grid, IStatusRoom
         Shown(_overview, shown);
     }
 
+    /// <summary>
+    /// [S-22495] An overview that warns lies on its colour's own ground where the card has none, in the gaps it keeps, so its words stand where they stood.
+    /// Beside a title that is gone it keeps no gap: the figure ends on the inset.
+    /// </summary>
+    private void PlateOverview(bool titled)
+    {
+        var said = _overviewRoles.Where((_, i) => i < _overview.Children.Count && _overview.Children[i].Visibility == Visibility.Visible).SelectMany(r => r);
+        var plate = HeadPhrase.PlateOf(said, _ground);
+        var side = plate is null ? 0 : HeadForms.PlateSide;
+        _overview.Background = plate is { } under ? Family.Brush(under) : null;
+        _overview.Padding = new Thickness(side, 0, side, 0);
+        var at = new Thickness(titled ? HeadLayout.PartGap - side : 0, 0, OverviewEnd - side, 0);
+        if (_overview.Margin != at)
+        {
+            _overview.Margin = at;
+        }
+    }
+
     /// <summary>The overview's glyph and number, its gap between them; 0 for icons or none.</summary>
     private double NumberWidth()
     {
@@ -754,7 +782,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return 0;
         }
 
-        var gaps = HeadLayout.PartGap + _overview.Margin.Right;
+        var gaps = HeadLayout.PartGap + OverviewEnd;
         var least = gaps + (_icons ? HeadOverview.Icon : NumberWidth());
         return _brief > 0 && _wordings > _brief ? HeadForms.Overview(left - NaturalTitle(), gaps + HeldWide(_wordings - _brief - 1), least) : least;
     }
@@ -1178,14 +1206,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
             }
             else
             {
-                // The gap to a title that is gone is no gap: the figure ends on the inset.
-                var before = new Thickness(line.Title ? HeadLayout.PartGap : 0, 0, _overview.Margin.Right, 0);
-                if (_overview.Margin != before)
-                {
-                    _overview.Margin = before;
-                }
-
-                FitOverview(Math.Max(0, free - _overview.Margin.Right), line.Overview, whole: line.Title && _shortened is null && line.Type >= FamilyType.BodyStrong.FontSize);
+                FitOverview(Math.Max(0, free - OverviewEnd), line.Overview, whole: line.Title && _shortened is null && line.Type >= FamilyType.BodyStrong.FontSize);
+                PlateOverview(line.Title);
             }
         }
 
@@ -1264,6 +1286,22 @@ public sealed partial class HeadView : Grid, IStatusRoom
                         OntoBaseline(text, text);
                     }
                 }
+            }
+            else if (Trail is TextBlock { Visibility: Visibility.Visible } said && _trail.Visibility == Visibility.Visible)
+            {
+                // [S-22496] A kind's figure handed over as one text is a phrase like any other.
+                OntoBaseline(said, said);
+            }
+
+            // [S-22496] Rolled up the overview's words too, their plate with them; a title that is gone has no baseline to share.
+            var worded = _overviewRoles.Count > 0 && _title.Opacity > 0 ? _overview.Children.FirstOrDefault(c => c.Visibility == Visibility.Visible) as TextBlock : null;
+            if (worded is not null)
+            {
+                OntoBaseline(worded, _overview);
+            }
+            else if (_overview.RenderTransform is TranslateTransform { Y: not 0 } moved)
+            {
+                moved.Y = 0;
             }
         }
 

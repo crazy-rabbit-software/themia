@@ -105,10 +105,19 @@ public static partial class HeadPhrase
     /// Transparent), as a coloured figure does ([S-20969]); null: they stand as they are, as quiet words always do.
     /// </summary>
     public static ColourRole? Plate(ItemFact? words, WidgetGround ground)
-        => ground != WidgetGround.Transparent || words is null ? null
-            : words.Runs.Any(r => r.Role == ColourRole.Critical) ? ColourRole.CriticalGround
-            : words.Runs.Any(r => r.Role == ColourRole.Caution) ? ColourRole.CautionGround
-            : null;
+        => PlateOf(words?.Runs.Select(r => r.Role) ?? [], ground);
+
+    /// <summary>[S-22495] The same of a rolled-up bar's overview, by the roles its words stand in.</summary>
+    public static ColourRole? PlateOf(IEnumerable<ColourRole> roles, WidgetGround ground)
+    {
+        if (ground != WidgetGround.Transparent)
+        {
+            return null;
+        }
+
+        var said = roles.ToHashSet();
+        return said.Contains(ColourRole.Critical) ? ColourRole.CriticalGround : said.Contains(ColourRole.Caution) ? ColourRole.CautionGround : null;
+    }
 
     /// <summary>
     /// The <paramref name="parts"/> that say something, the family's separator between them in the quiet role whatever stands beside it; null
