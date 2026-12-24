@@ -55,11 +55,11 @@ public sealed class DriveFaceTests
         {
             foreach (var drive in states)
             {
-                foreach (var rates in new DiskRates?[] { null, new DiskRates(3.4 * Mb, 0) })
+                foreach (var (rates, graph) in new (DiskRates?, bool)[] { (null, false), (new DiskRates(3.4 * Mb, 0), true) })
                 {
                     var item = DriveRows.Of(locale, drive, style, rates);
                     var percent = drive.UsedFraction is { } share ? ReadoutRules.Split(Formatting.Percent(locale, share)).Value : item.End!.Value;
-                    ListWalk.Contain($"{drive.Root} {locale} {style} {rates?.Read}", DriveFace.Of(locale, [drive, System], style), _ => item, style, DriveRows.Shape([], style), [item.Title, drive.Letter],
+                    ListWalk.Contain($"{drive.Root} {locale} {style} {rates?.Read}", DriveFace.Of(locale, [drive, System], style), _ => item, style, DriveRows.Shape([], style, graph), [item.Title, drive.Letter],
                         new("how full", percent),
                         new("the word full", DrivesStr.Drives_Row_Full.Format(locale, ("percent", string.Empty)).Trim()),
                         new("what is free", Formatting.Bytes(locale, drive.Kind == VolumeKind.Optical ? drive.Total : drive.Free)),
@@ -67,6 +67,13 @@ public sealed class DriveFaceTests
                 }
             }
         }
+    }
+
+    [Fact]
+    public void S22160_a_list_with_its_graph_stays_one_column_so_a_wider_card_never_loses_it()
+    {
+        static int Columns(bool graph, ItemStyle style) => DriveRows.Shape([], style, graph) is var shape ? ItemLayout.Columns(800, shape.Flow, shape.ColumnLeast) : 0;
+        Assert.Equal((1, 2, 2), (Columns(true, ItemStyle.List), Columns(false, ItemStyle.List), Columns(false, ItemStyle.ColumnList)));
     }
 
     [Theory]

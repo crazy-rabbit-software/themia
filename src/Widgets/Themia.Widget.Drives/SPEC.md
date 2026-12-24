@@ -64,7 +64,8 @@ mapped share disconnected, a Transparent list with a frosted design and Liquid g
   picture, its name, how full it is in the load's colour. Compact: name, "92 GB free" | "95%". Dense: name | "95%" / "92 GB free of
   1.8 TB" | bar. Regular: name | "95% full" / bar / "92 GB free of 1.8 TB" | what it does now ([S-22161]); the word "full" stands at
   Regular alone. A space line too long for its room is the free space alone. Every figure keeps the room of its widest, so no part comes or
-  goes as the drive fills. A Compact list splits into columns from 760, where each still says what is free (`DriveRows.Shape`). A disc says "Disc, 4.4 GB" (narrow "4.4 GB") and never warns. A drive
+  goes as the drive fills. A list with its graph is one column at every width, so a wider card never loses
+  the graph; without one (network drives) a Compact list splits into columns from 760, where each still says what is free (`DriveRows.Shape`). A disc says "Disc, 4.4 GB" (narrow "4.4 GB") and never warns. A drive
   without figures says what it is ("Network Drive") and why at the end ("Not connected", "Connecting…"), no bar and no figure; one that is
   away has its name in the secondary role. Tests `DriveRowsTests.S22160_`, `DriveFaceTests.S22160_`.
 - **[S-22161]** **What it does now**: "Reading 3.4 MB/s" or "Writing 3.1 MB/s", the larger of the two, from 0.1 MB/s on, at Regular and in
@@ -77,7 +78,7 @@ mapped share disconnected, a Transparent list with a frosted design and Liquid g
 - **[S-22164]** **The title bar's phrase**: how many of the drives shown are 90 % full or more ("1 almost full", in the critical colour), nothing for none. Tests
   `DriveRowsTests.S22164_`.
 - **[S-22165]** **The graph** under a List of this PC's drives or the USB sticks (root [S-21605]): the last minute of all drives shown
-  together, their reads and their writes on them in the second shade, the key "Read, Write, last minute" (else those words without it) and the peak of both together. A drive's
+  together, their reads and their writes on them in the second shade, the key "Read, Write, last minute" (narrower "Disk, last minute") and the peak of both together. A drive's
   history starts when a list first shows it. A new card is 300 x 240: two drives and the least graph. Tests `DriveRowsTests.S22165_`,
   `DrivesTests.S19972_`.
 - **[S-22166]** **In a card too small for its title bar and items** (`DriveFace`; the shared small forms, [S-22110]): the first drive's reading, its name
