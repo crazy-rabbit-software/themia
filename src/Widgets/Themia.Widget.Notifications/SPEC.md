@@ -56,7 +56,7 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   Chat · 3m" at the end (the app from 240 wide, whole or not at all, root [S-21612]), the message under it. Regular: the same, the message on two lines. The app is named once: not beside a
   title that is its name; its box in Each item shows leaves it out (shown on a new list). A table has a column for each. Tests
   `NotificationsTests.S22060_`.
-- **[S-22061]** **In a card of 600 and more** (root [S-21601]) the title stands in a column of its own over its app, the message beside it, the age
+- **[S-22061]** **In a card of 760 and more** (root [S-21601]) the title stands in a column of its own over its app, the message beside it, the age
   right. Tests `NotificationsTests.S22061_`.
 - **[S-22062]** **The app's icon leads, or nothing does** (root [S-21591]): an app Windows has no icon for gives no picture, and a list
   of such apps alone has no column of bells. In the sample a glyph for each app stands in for the icon no preview reads. Tests

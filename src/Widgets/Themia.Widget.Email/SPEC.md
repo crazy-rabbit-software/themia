@@ -118,7 +118,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   behind it. Regular: the sender and the age, the subject, the first words. Unread is the sender strong and primary over a
   primary subject, read plain and secondary; the first words are secondary (unread, on a line of their own) or tertiary. No
   size, height, dot or accent tells it. Tests `EmailItemTests.S22040_`.
-- **[S-22041]** **In a card of 600 and more** (root [S-21601]) the sender stands in a column of its own over its address, the subject beside
+- **[S-22041]** **In a card of 760 and more** (root [S-21601]) the sender stands in a column of its own over its address, the subject beside
   it over the first words, the age right; a sender without a name is its address, said once. Where several accounts are read the account stands in the
   address's place, so a wider card never loses it. Tests `EmailItemTests.S22041_`.
 - **[S-22042]** **A table's columns** (root [S-21606]; `MailSpec.Fields`), in the order the room is given out: From, Date, Subject, the first
