@@ -6968,6 +6968,8 @@ Pictures from a folder, one picture file, or Bing's photo of the day (S-760..S-7
 [S-300]..[S-303] still hold for folders). Ported from the original's `widgets/others/gallery` SPEC.
 
 - [S-760], [S-764], [S-765], [S-6402], [S-766], [S-767], [S-768], [S-769], [S-770], [S-771], [S-773], [S-2760], [S-776], [S-777]: moved with the Gallery widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Gallery/`).
+  [S-2760], no words on a picture, has one exception outside the gallery: the video stream's card says the camera's state, and its name where no title bar does, on a
+  plate at the picture's foot ([S-21345], the coordinator's ruling, 2026-12-24), for a stopped camera's last picture must not pass for a live one.
 - **[S-761]** File: one picture full-bleed. An empty box is the Set up button ([S-1862]), as is a folder source with no folder; a name that is not
   a picture is refused in settings and reported by the widget, and a missing file says so. The
   picker offers only the extensions the widget can draw.

@@ -118,23 +118,11 @@ public static class StreamWords
     public static string Held(Locale locale, StreamState state, TimeSpan? age, DateTime now, int every)
         => Of(locale, state, state != StreamState.Paused && age < TimeSpan.FromHours(1) ? TimeSpan.FromMinutes(59) : age, now, every)[0];
 
-    /// <summary>[S-21346] How old a picture is: "now", "4 s ago", "2 min ago", "3 h ago".</summary>
+    /// <summary>[S-21346] How old a picture is: "now", "4 s ago", from a minute on as the app says any age ("2 min. ago").</summary>
     public static string Age(Locale locale, TimeSpan age)
-    {
-        if (age < TimeSpan.FromSeconds(1))
-        {
-            return VideoStreamStr.WidgetsC_VideoStream_Age_Now.Text(locale);
-        }
-
-        if (age < TimeSpan.FromMinutes(1))
-        {
-            return VideoStreamStr.WidgetsC_VideoStream_Age_Seconds.Format(locale, ("value", (long)age.TotalSeconds));
-        }
-
-        return age < TimeSpan.FromHours(1)
-            ? VideoStreamStr.WidgetsC_VideoStream_Age_Minutes.Format(locale, ("value", (long)age.TotalMinutes))
-            : VideoStreamStr.WidgetsC_VideoStream_Age_Hours.Format(locale, ("value", (long)age.TotalHours));
-    }
+        => age >= TimeSpan.FromSeconds(1) && age < TimeSpan.FromMinutes(1)
+            ? VideoStreamStr.WidgetsC_VideoStream_Age_Seconds.Format(locale, ("value", (long)age.TotalSeconds))
+            : LocaleFormat.Relative(locale, -age, RelativeStyle.Short);
 
     /// <summary>
     /// [S-21346] Why there is no picture. What the connection said stands as it is unless it holds anything like an address (a host with its

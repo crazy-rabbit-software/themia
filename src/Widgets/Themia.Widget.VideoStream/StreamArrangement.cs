@@ -12,15 +12,18 @@ namespace Themia.Widget.VideoStream;
 /// <param name="Mark">The state's mark.</param>
 /// <param name="Held">The room the state's longest words are held (<see cref="StreamWords.Held"/>), so the name does not come and go with an age.</param>
 /// <param name="Words">The state's words, the longest first; none: the title bar says them.</param>
-public readonly record struct StreamSay(double Name, double Mark, double Held, IReadOnlyList<double> Words);
+/// <param name="Line">The name on a card low enough to be a line (Strong; <paramref name="Name"/> is the plate's Caption).</param>
+/// <param name="Barred">A title bar stands over the room.</param>
+public readonly record struct StreamSay(double Name, double Mark, double Held, IReadOnlyList<double> Words, double Line = 0, bool Barred = false);
 
 /// <summary>[S-21345] Where everything stands in whole DIPs; an empty box is not drawn.</summary>
-/// <param name="Picture">The stream's picture: all of the room.</param>
-/// <param name="Plate">The plate at the picture's foot.</param>
+/// <param name="Picture">The stream's picture: all of the room, or none in a line.</param>
+/// <param name="Plate">The plate at the picture's foot; in a line the words themselves, on no plate.</param>
 /// <param name="Named">Whether the camera's name stands on the plate before the state.</param>
 /// <param name="Said">Which of the state's words stand on the plate; -1: none.</param>
-/// <param name="Glyph">The state's glyph in the picture's middle, where no words fit.</param>
-public readonly record struct StreamFace(GraphBox Picture, GraphBox Plate, bool Named, int Said, GraphBox Glyph)
+/// <param name="Glyph">The state's glyph in the middle, where no words fit.</param>
+/// <param name="Button">The end of a line, where the state's button leaves its words whole.</param>
+public readonly record struct StreamFace(GraphBox Picture, GraphBox Plate, bool Named, int Said, GraphBox Glyph, GraphBox Button = default)
 {
     /// <summary>Whether the glyph has a plate behind it: on a picture too small for one it stands alone, the picture almost gone.</summary>
     public bool Plated => Glyph.Width >= FamilyShape.LineButton;
@@ -41,6 +44,9 @@ public static class StreamArrangement
     /// <summary>The least width of a card whose bar has its button.</summary>
     public const double ButtonFrom = 200;
 
+    /// <summary>[S-21345] Under this height a card without a bar is a line of words: a slit of a picture shows nothing.</summary>
+    public const double PictureFrom = 60;
+
     /// <summary>The least short side of a picture whose glyph has a plate.</summary>
     private const double PlatedFrom = 40;
 
@@ -58,7 +64,8 @@ public static class StreamArrangement
     public static StreamFace For(double width, double height, StreamSay say)
     {
         (width, height) = (Math.Max(0, Math.Floor(width)), Math.Max(0, Math.Floor(height)));
-        var picture = new GraphBox(0, 0, width, height);
+        var line = !say.Barred && height < PictureFrom;
+        var picture = line ? default : new GraphBox(0, 0, width, height);
         if (say.Words is not { Count: > 0 } words || width <= 0 || height <= 0)
         {
             return new StreamFace(picture, default, false, -1, default);
@@ -70,14 +77,26 @@ public static class StreamArrangement
         if (said < 0)
         {
             var least = Math.Min(width, height);
-            var side = Math.Min(least < PlatedFrom ? FamilyShape.Icon : FamilyShape.LineButton, least);
+            var side = Math.Min(line || least < PlatedFrom ? FamilyShape.Icon : FamilyShape.LineButton, least);
             return new StreamFace(picture, default, false, -1, new GraphBox(Math.Floor((width - side) / 2), Math.Floor((height - side) / 2), side, side));
         }
 
-        var named = said == 0 && say.Name > 0 && say.Name + FamilySpace.ColumnGap + mark + Math.Max(say.Held, words[0]) <= room;
+        // The line's words keep to the plate's room, so the picture that comes with the height costs none of them.
+        var name = line ? say.Line : say.Name;
+        var before = name > 0 ? name + FamilySpace.ColumnGap : 0;
+        var held = before + mark + Math.Max(say.Held, words[0]);
+        var named = said == 0 && name > 0 && held <= room;
         var high = Math.Min(FamilyShape.LineButton, height);
         var off = Math.Clamp(Math.Floor((height - high) / 2), 0, FamilySpace.S2);
-        var wide = Math.Min(width - (2 * FamilySpace.S2), Math.Ceiling(mark + words[said] + (named ? say.Name + FamilySpace.ColumnGap : 0)) + (2 * FamilySpace.S2));
+        var wide = Math.Min(width - (2 * FamilySpace.S2), Math.Ceiling(mark + words[said] + (named ? before : 0)) + (2 * FamilySpace.S2));
+        if (line)
+        {
+            var button = said == 0 && height >= FamilyShape.LineButton && held + FamilySpace.S2 + FamilyShape.LineButton <= room
+                ? new GraphBox(width - FamilySpace.S2 - FamilyShape.LineButton, Math.Floor((height - FamilyShape.LineButton) / 2), FamilyShape.LineButton, FamilyShape.LineButton)
+                : default;
+            return new StreamFace(picture, new GraphBox(Math.Min(FamilySpace.S1, width - wide), Math.Floor((height - high) / 2), wide, high), named, said, default, button);
+        }
+
         return new StreamFace(picture, new GraphBox(FamilySpace.S2, height - off - high, wide, high), named, said, default);
     }
 

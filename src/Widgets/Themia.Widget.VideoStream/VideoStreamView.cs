@@ -671,8 +671,10 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
                 barred ? [] : words,
                 held,
                 Aspect,
-                _config.EffectiveFit),
-            resolved.IsValid ? Over(state) : []);
+                _config.EffectiveFit,
+                bar),
+            resolved.IsValid ? Over(state) : [],
+            bar || state is StreamState.Live or StreamState.Connecting ? null : Button(StreamWords.Button(state, resolved.IsValid)));
 
         // A picture under the bar parts itself from it; on an empty card the hairline does.
         _frame.Ground = failed is null ? WidgetGround.Transparent : _ground;
