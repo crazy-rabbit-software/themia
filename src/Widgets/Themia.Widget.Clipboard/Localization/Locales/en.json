@@ -1,6 +1,7 @@
 {
-  "$englishOnly": ["clipboard.head.entries"],
+  "$englishOnly": ["clipboard.head.entries", "clipboard.readyToPaste"],
   "clipboard.clearHistory": "Clear history",
+  "clipboard.readyToPaste": "Ready to paste",
   "clipboard.head.entries": {
     "one": "{count} entry",
     "other": "{count} entries"
