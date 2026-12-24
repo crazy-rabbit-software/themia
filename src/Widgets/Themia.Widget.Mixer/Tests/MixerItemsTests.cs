@@ -1,4 +1,6 @@
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Bases.Message;
+using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
@@ -210,12 +212,34 @@ public sealed class MixerItemsTests
     }
 
     [Theory]
-    [InlineData(80, 20, "No sound")]
-    [InlineData(130, 30, "Mixer|No sound")]
-    [InlineData(300, 20, "No output device")]
-    [InlineData(300, 30, "Mixer|No output device")]
-    public void S21020_and_why_there_is_nothing_to_list(double width, double height, string words)
-        => Assert.Equal(words, Words(MixerCard.Small(width, height, PlacedParts.Wide, false, "Mixer", 0, false, "No output device")));
+    [InlineData(AudioStatus.NoDevice, "No output device", "No output")]
+    [InlineData(AudioStatus.DeviceMissing, "Speakers is not connected", "Not connected")]
+    [InlineData(AudioStatus.Unavailable, "Sound is not available", "Not available")]
+    public void S19762_no_device_is_the_message_base_with_its_own_words_never_cut_and_never_fewer_in_a_larger_card(AudioStatus status, string whole, string shorter)
+    {
+        var state = MixerItems.State(status, "Speakers")!;
+        Assert.Equal([whole, shorter], state.Wordings);
+        Assert.Equal("Mixer: " + whole, state.Said(Locale.En, "Mixer")[0]);
+
+        static MessageText Text(string words, TypeStep step) => new(PlacedParts.Wide(words, step), [.. words.Split(' ').Select(w => PlacedParts.Wide(w, step))], PlacedParts.Wide(" ", step));
+        foreach (var subject in new[] { null, "Mixer" })
+        {
+            var said = state.Said(Locale.En, subject);
+            var measure = new MessageMeasure([.. said.Select(w => new MessageWords(Text(w, FamilyType.Body), Text(w, FamilyType.Caption)))]) { Named = subject is not null };
+            BoxWalk.Contain($"{status}, {subject}", (w, h) =>
+            {
+                var lay = MessageLayout.Lay(w, h, measure);
+                Assert.True(lay.Block.X >= 0 && lay.Block.Y >= 0 && lay.Block.Right <= w && lay.Block.Bottom <= h, $"{w} x {h}: {lay}");
+                return Enumerable.Range(0, lay.Says + 1).Select(n => "level " + n);
+            });
+
+            // The body under the title bar of a card 110 wide, and the low cards that said an empty mixer's words.
+            Assert.All(new[] { (110.0, 70.0), (100, 30), (300, 30) }, box => Assert.True(MessageLayout.Lay(box.Item1, box.Item2, measure).Wording >= 0));
+        }
+    }
+
+    [Fact]
+    public void S19762_with_a_device_there_is_no_message() => Assert.Null(MixerItems.State(AudioStatus.Ready, "Speakers"));
 
     [Theory]
     [InlineData(20, 20, "3")]
@@ -325,32 +349,23 @@ public sealed class MixerItemsTests
                 foreach (var heard in new[] { 0, 1, 3, 12 })
                 {
                     BoxWalk.Contain($"{heard} heard, bare {bare}, pictures {pictures}", (w, h) => Facts(w, h, bare, heard, pictures));
-                    if (heard == 0)
-                    {
-                        BoxWalk.Contain($"no device, bare {bare}, pictures {pictures}", (w, h) => Facts(w, h, bare, heard, pictures, "No output device"));
-                    }
                 }
             }
         }
     }
 
     /// <summary>What the mixer says in a box, read from what it draws: apps are heard or none is, how many, that they play, whose card it is. An icon alone says that an app is heard; the list says the rest.</summary>
-    private static IEnumerable<string> Facts(double width, double height, bool bare, int heard, bool pictures, string? problem = null)
+    private static IEnumerable<string> Facts(double width, double height, bool bare, int heard, bool pictures)
     {
         if (!MixerCard.IsSmall(width, height))
         {
             var trail = MixerCard.Trail(width, "Mixer", heard, PlacedParts.Wide);
-            return heard == 0 ? ["heard or none", "name", .. problem is null ? Array.Empty<string>() : ["why"]] : ["heard or none", "name", .. trail.Contains(heard.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal) ? new[] { "how many", "playing" } : []];
+            return heard == 0 ? ["heard or none", "name"] : ["heard or none", "name", .. trail.Contains(heard.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal) ? new[] { "how many", "playing" } : []];
         }
 
-        var plan = MixerCard.Small(width, height, PlacedParts.Wide, bare, "Mixer", heard, pictures, problem);
+        var plan = MixerCard.Small(width, height, PlacedParts.Wide, bare, "Mixer", heard, pictures);
         var words = Words(plan);
         List<string> facts = [];
-        if (problem is not null && words.Contains(problem, StringComparison.Ordinal))
-        {
-            facts.Add("why");
-        }
-
         if (words.Contains("Mixer", StringComparison.Ordinal))
         {
             facts.Add("name");

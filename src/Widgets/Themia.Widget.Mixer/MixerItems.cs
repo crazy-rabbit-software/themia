@@ -1,3 +1,4 @@
+using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
@@ -67,6 +68,24 @@ public static class MixerItems
             Slider = new ItemSlider(MixerRules.DisplayPercent(row with { Muted = false }), set, Name: name) { Held = held, Role = row.Muted ? ColourRole.TextTertiary : ColourRole.Accent },
             Lines = new ItemLines { Lead = led ? ItemLeadKind.Picture : ItemLeadKind.None, KeepsLead = true },
             Controls = [new ItemControl(AudioLook.OutputGlyph(row.Level, row.Muted), (row.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text(), mute) { Quiet = true }],
+        };
+    }
+
+    /// <summary>
+    /// [S-19762] What the mixer says where there is no device to list the apps of (null: there is one): the message base's, its reason a ladder of
+    /// wordings; <paramref name="missing"/> the name of the chosen device, for one that is not connected.
+    /// </summary>
+    public static ItemListState? State(AudioStatus status, string missing)
+    {
+        static ItemListState Says(StatusKind kind, string sentence, MixerStr shorter)
+            => new(kind, Glyphs.Mixer, sentence) { Shorter = [shorter.Text()], Nameless = true };
+
+        return status switch
+        {
+            AudioStatus.Ready => null,
+            AudioStatus.NoDevice => Says(StatusKind.Empty, MixerStr.WidgetsB_Mixer_NoDevice.Text(), MixerStr.Mixer_NoOutput),
+            AudioStatus.DeviceMissing => Says(StatusKind.Empty, MixerStr.WidgetsB_Mixer_DeviceMissing.Format(("device", missing)), MixerStr.Mixer_NotConnected),
+            _ => Says(StatusKind.Problem, MixerStr.WidgetsB_Mixer_Unavailable.Text(), MixerStr.Mixer_NotAvailable),
         };
     }
 
