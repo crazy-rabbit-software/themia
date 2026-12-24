@@ -156,7 +156,7 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         IReadOnlyList<FactWords> all = note is null ? [against] : [against, note];
         var card = Plain(FigureKind.Number, FactFigure.Of(Number(value), AirFactRules.Dust) with { Held = [FactFigure.Of(Widest, AirFactRules.Dust)] }) with
         {
-            Dot = FactFigure.Of(LocaleFormat.Integer((long)Math.Round(value, MidpointRounding.AwayFromZero))) with { Held = [FactFigure.Of(Widest)] },
+            Dot = FactFigure.Of(Number(value)) with { Held = [FactFigure.Of(Widest)] },
             Note = note,
 
             // From 130 high the guide stands first and what comes after it.
