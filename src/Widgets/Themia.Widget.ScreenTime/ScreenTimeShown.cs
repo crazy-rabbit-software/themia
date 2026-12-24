@@ -2,6 +2,7 @@ using Themia.App.Services;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Core.Widgets;
 
 namespace Themia.Widget.ScreenTime;
@@ -9,9 +10,11 @@ namespace Themia.Widget.ScreenTime;
 /// <summary>One app of the period on the face: its time and its share of all of it.</summary>
 public sealed record ScreenTimeShownApp(string Key, string Name, string? Path, string Time, string Share);
 
-/// <summary>The words of a face that change with the time used.</summary>
+/// <summary>The words of a face that change with the time used and with the day shown.</summary>
+/// <param name="Periods">What the day can be called, each to be given room; empty where the period's words never change.</param>
+/// <param name="ShortPeriods">The same for <see cref="ScreenTimeShown.ShortPeriod"/>.</param>
 public sealed record ScreenTimeSaid(
-    IReadOnlyList<string> Figures, string? Compare, string Phrase, IReadOnlyList<string> CompareLines, IReadOnlyList<(FaceSay Says, string Words)> Facts);
+    IReadOnlyList<string> Periods, IReadOnlyList<string> ShortPeriods, IReadOnlyList<string> Figures, string? Compare, string Phrase, IReadOnlyList<string> CompareLines, IReadOnlyList<(FaceSay Says, string Words)> Facts);
 
 /// <summary>
 /// [S-21144] Everything the face can say, in words, worked out before anything is laid out: the widest card says all of it, a
@@ -43,7 +46,6 @@ public sealed record ScreenTimeShown(
     ScreenTimeChart? Month,
     string MonthTitle,
     string MonthAverage,
-    string AppsTitle,
     IReadOnlyList<ScreenTimeShownApp> Apps,
     Func<int, string> RestTime,
     bool Steps,
@@ -54,6 +56,9 @@ public sealed record ScreenTimeShown(
     /// these, so they never change while the time counts up. Null: nothing here changes.
     /// </summary>
     public ScreenTimeSaid? Longest { get; init; }
+
+    /// <summary>[S-21152] <paramref name="Reason"/> said shorter, longest first, for a card without its room.</summary>
+    public IReadOnlyList<string> ShortReasons { get; init; } = [];
 
     /// <summary>[S-21153] Whether any app has a picture: a list where none has starts with the names, not with a column of one glyph.</summary>
     public bool Pictured => Apps.Any(a => a.Path is not null);
@@ -66,8 +71,11 @@ public sealed record ScreenTimeShown(
     {
         var days = ScreenTimeRules.RangeLength(period);
         var words = days == 1 ? Str.Common_Today.Text() : Str.Kit_UnitDays.Plural(days);
-        return new ScreenTimeShown(Title, null, ["--"], words, words, null, words, [], [], null, null, string.Empty, string.Empty, string.Empty, [], _ => string.Empty, false,
-            Str.WidgetsC_ScreenTime_Recorded.Text());
+        return new ScreenTimeShown(Title, null, ["--"], words, words, null, words, [], [], null, null, string.Empty, string.Empty, [], _ => string.Empty, false,
+            Str.WidgetsC_ScreenTime_Recorded.Text())
+        {
+            ShortReasons = [Str.WidgetsC_ScreenTime_NotRecorded.Text(), Str.Message_Off.Text()],
+        };
     }
 
     /// <summary>
@@ -92,16 +100,34 @@ public sealed record ScreenTimeShown(
         double? level = data.Window ? ScreenTimeRules.DailyAverage(seconds, data.Days) : ScreenTimeRules.Usual(range, day, hidden, app);
         var label = data.Window ? Str.Kit_UnitDays.Plural(data.Days) : ScreenTimeRules.DayLabel(pinned, today);
         var window = ScreenTimeRules.Window(range, length, data.Window ? 0 : back);
+        if (window.Days.All(d => ScreenTimeRules.Seconds(d, hidden) == 0))
+        {
+            // [S-21152] Nothing in all the days shown: one sentence says it, no row of empty bars.
+            return Off(period) with
+            {
+                Figures = [ScreenTimeRules.Length(0)],
+                Period = label,
+                ShortPeriod = ShortLabel(),
+                Phrase = label,
+                Steps = !data.Window,
+                Reason = (data.Window || back > 0 ? Str.WidgetsC_ScreenTime_NoActivityPeriod : Str.Screentime_NoActivity).Text(),
+                ShortReasons = [Str.Screentime_NoActivity.Text()],
+                Longest = data.Window ? null : new ScreenTimeSaid(ScreenTimeRules.HeldDays(), ScreenTimeRules.HeldWeekdays(), [ScreenTimeRules.Length(0)], null, string.Empty, [], []),
+            };
+        }
+
         var apps = data.Apps.Select(a => Row(a, data.Total)).ToList();
-        var said = Say(seconds, level, Sums(range, window, data, hidden, app, seconds, back));
-        var longest = Say(data.Window ? Full(length) : ScreenTimeRules.FullDay, level is null ? null : ScreenTimeRules.FullDay, FullFacts(said.Facts, length, back));
+        IReadOnlyList<string> held = data.Window ? [] : ScreenTimeRules.HeldDays();
+        var said = Say(label, seconds, level, Sums(range, window, data, hidden, app, seconds, back));
+        var longest = Say(
+            data.Window ? label : HeldTime.Widest(held), data.Window ? Full(length) : ScreenTimeRules.FullDay, level is null ? null : ScreenTimeRules.FullDay, FullFacts(said.Facts, length, back));
 
         return new ScreenTimeShown(
             followed?.Name ?? Title,
             followed is null ? null : Row(followed, data.Total),
             said.Figures,
             label,
-            !data.Window && back > 0 ? CalendarText.WeekdayShort(day.DayOfWeek) : label,
+            ShortLabel(),
             said.Compare,
             said.Phrase,
             said.CompareLines,
@@ -110,7 +136,6 @@ public sealed record ScreenTimeShown(
             data.Window && data.Days > 7 || app is not null ? null : Chart([.. range.TakeLast(30)], hidden, null, back < 30 ? 29 - back : -1, null, false),
             ScreenTimeRules.PeriodLabel(ScreenTimePeriod.Month),
             Str.Screentime_PerDay.Format(("value", ScreenTimeRules.Length(ScreenTimeRules.DailyAverage(range.TakeLast(30).Sum(d => ScreenTimeRules.Seconds(d, hidden)), 30)))),
-            data.Window ? Str.WidgetsC_ScreenTime_DaysByApp.Format(("count", data.Days)) : (back == 0 ? Str.WidgetsC_ScreenTime_TodayByApp : Str.WidgetsC_ScreenTime_ByApp).Text(),
             apps,
             named => ScreenTimeRules.Length(data.Apps.Skip(named).Sum(a => a.Seconds)),
             !data.Window,
@@ -119,18 +144,21 @@ public sealed record ScreenTimeShown(
             Longest = longest,
         };
 
-        ScreenTimeSaid Say(long total, double? against, IReadOnlyList<(FaceSay Says, string Words)> facts)
+        string ShortLabel() => !data.Window && back > 0 ? CalendarText.WeekdayShort(day.DayOfWeek) : label;
+
+        ScreenTimeSaid Say(string named, long total, double? against, IReadOnlyList<(FaceSay Says, string Words)> facts)
         {
+            IReadOnlyList<string> shorts = data.Window ? [] : ScreenTimeRules.HeldWeekdays();
             if (against is not { } value)
             {
-                return new ScreenTimeSaid(Forms(total), null, label, [], facts);
+                return new ScreenTimeSaid(held, shorts, Forms(total), null, named, [], facts);
             }
 
             var words = ScreenTimeRules.Length(value);
             var compare = (data.Window ? Str.Screentime_PerDay : Str.WidgetsC_ScreenTime_Usually).Format(("value", words));
             return data.Window
-                ? new ScreenTimeSaid(Forms(total), compare, Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", label), ("value", compare)), [compare], facts)
-                : new ScreenTimeSaid(Forms(total), compare, Str.WidgetsC_ScreenTime_DayUsually.Format(("day", label), ("value", words)), [Str.WidgetsC_ScreenTime_UsuallyWord.Text(), words], facts);
+                ? new ScreenTimeSaid(held, shorts, Forms(total), compare, Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", named), ("value", compare)), [compare], facts)
+                : new ScreenTimeSaid(held, shorts, Forms(total), compare, Str.WidgetsC_ScreenTime_DayUsually.Format(("day", named), ("value", words)), [Str.WidgetsC_ScreenTime_UsuallyWord.Text(), words], facts);
         }
     }
 
@@ -155,12 +183,12 @@ public sealed record ScreenTimeShown(
     private static ScreenTimeShownApp Row(ScreenTimeApp app, long total)
         => new(app.App, app.Name, app.Path, ScreenTimeRules.Length(app.Seconds), ScreenTimeLook.Percent(app.Seconds, total));
 
-    /// <summary>[S-21144] A time from its whole form to the one that fits the smallest card.</summary>
+    /// <summary>[S-21144] A time from its whole form to the one that fits the smallest card, its hours rounded as over the bars ([S-21143]).</summary>
     internal static IReadOnlyList<string> Forms(long seconds)
     {
-        var (hours, minutes) = (seconds / 3600, seconds / 60);
-        return hours > 0
-            ? [ScreenTimeRules.Length(seconds), Str.WidgetsB_Time_HoursCompact.Format(("count", hours)), LocaleFormat.Integer(hours)]
+        var (hours, minutes) = ((long)Math.Round(seconds / 3600.0, MidpointRounding.AwayFromZero), seconds / 60);
+        return seconds >= 3600
+            ? [ScreenTimeRules.Length(seconds), ScreenTimeRules.ShortLength(seconds), LocaleFormat.Integer(hours)]
             : [ScreenTimeRules.Length(seconds), LocaleFormat.Integer(minutes)];
     }
 

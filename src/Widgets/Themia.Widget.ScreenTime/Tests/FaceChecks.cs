@@ -46,7 +46,17 @@ internal static class FaceChecks
         foreach (var text in face.Texts)
         {
             var what = $"{at}: \"{text.Words}\" at {text.Box}";
-            Assert.True(steps.Contains((text.Step.FontSize, text.Step.LineHeight)), $"{what} is on no step");
+            if (!steps.Contains((text.Step.FontSize, text.Step.LineHeight)))
+            {
+                Assert.Fail($"{what} is on no step");
+            }
+
+            // Fixed words are whole; an app's name alone may be cut.
+            if (text.Lines == 1 && text.Says is not (FaceSay.Subject or FaceSay.App) && Math.Ceiling(Measure(text.Words, text.Step)) > text.Box.Width + Hair)
+            {
+                Assert.Fail($"{what} is cut");
+            }
+
             Inside(text.Box, width, height, what);
         }
 
@@ -66,12 +76,18 @@ internal static class FaceChecks
         {
             for (var j = i + 1; j < parts.Count; j++)
             {
-                Assert.False(Over(parts[i].Box, parts[j].Box), $"{at}: \"{parts[i].What}\" {parts[i].Box} over \"{parts[j].What}\" {parts[j].Box}");
+                if (Over(parts[i].Box, parts[j].Box))
+                {
+                    Assert.Fail($"{at}: \"{parts[i].What}\" {parts[i].Box} over \"{parts[j].What}\" {parts[j].Box}");
+                }
             }
 
             foreach (var fill in face.Fills)
             {
-                Assert.False(Over(parts[i].Box, fill.Box), $"{at}: \"{parts[i].What}\" {parts[i].Box} over a bar {fill.Box}");
+                if (Over(parts[i].Box, fill.Box))
+                {
+                    Assert.Fail($"{at}: \"{parts[i].What}\" {parts[i].Box} over a bar {fill.Box}");
+                }
             }
         }
     }
@@ -85,8 +101,15 @@ internal static class FaceChecks
 
     private static void Inside(DipRect box, double width, double height, string what)
     {
-        Assert.True(new[] { box.X, box.Y, box.Width, box.Height }.All(v => Math.Abs(v - Math.Round(v)) < Hair), $"{what} is off the whole DIP");
-        Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width + Hair && box.Y + box.Height <= height + Hair, $"{what} leaves the {width} x {height} body");
+        if (!new[] { box.X, box.Y, box.Width, box.Height }.All(v => Math.Abs(v - Math.Round(v)) < Hair))
+        {
+            Assert.Fail($"{what} is off the whole DIP");
+        }
+
+        if (!(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width + Hair && box.Y + box.Height <= height + Hair))
+        {
+            Assert.Fail($"{what} leaves the {width} x {height} body");
+        }
     }
 
     private static bool Over(DipRect a, DipRect b)
@@ -113,5 +136,5 @@ internal sealed class EvenDays(long seconds) : IScreenTimeSource
     public void SetPreferences(ScreenTimePreferences preferences) => throw new NotSupportedException();
 
     private ScreenTimeDay Of(LocalDay day)
-        => new(day.Key, seconds, [new ScreenTimeApp("code", "Visual Studio Code", seconds - 60, null), new ScreenTimeApp("edge", "Microsoft Edge", 60, null)], 0);
+        => seconds == 0 ? new(day.Key, 0, [], 0) : new(day.Key, seconds, [new ScreenTimeApp("code", "Visual Studio Code", seconds - 60, null), new ScreenTimeApp("edge", "Microsoft Edge", 60, null)], 0);
 }

@@ -216,7 +216,6 @@
   "screentime.prevDay": "Предыдущий день",
   "screentime.nextDay": "Следующий день",
   "screentime.backToToday": "Вернуться к сегодня",
-  "screentime.other": "Другое",
   "screentime.hideApp": "Скрыть из списка",
   "screentime.last7Days": "Последние {count} дней",
   "screentime.last30Days": "Последние {count} дней",

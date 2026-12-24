@@ -218,7 +218,6 @@
   "screentime.prevDay": "اليوم السابق",
   "screentime.nextDay": "اليوم التالي",
   "screentime.backToToday": "العودة إلى اليوم",
-  "screentime.other": "أخرى",
   "screentime.hideApp": "إخفاء من القائمة",
   "screentime.last7Days": "آخر {count} أيام",
   "screentime.last30Days": "آخر {count} يومًا",

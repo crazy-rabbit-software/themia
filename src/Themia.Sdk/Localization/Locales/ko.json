@@ -213,7 +213,6 @@
   "screentime.prevDay": "이전 날",
   "screentime.nextDay": "다음 날",
   "screentime.backToToday": "오늘로 돌아가기",
-  "screentime.other": "기타",
   "screentime.hideApp": "목록에서 숨기기",
   "screentime.last7Days": "최근 {count}일",
   "screentime.last30Days": "최근 {count}일",

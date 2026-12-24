@@ -40,19 +40,20 @@ public sealed class ScreenTimeArrangementTests
     [Theory]
     [InlineData(ScreenTimePeriod.Day)]
     [InlineData(ScreenTimePeriod.Month)]
-    public void S21154_no_chart_grows_past_what_it_says_and_what_follows_moves_up(ScreenTimePeriod period)
+    public void S21154_a_chart_takes_the_room_left_to_the_foot_up_to_three_times_its_width(ScreenTimePeriod period)
     {
         var shown = Shown(period);
-        FaceChecks.Every((width, height) => Assert.All(
-            Card(shown, width, height).Face.Charts,
-            c => Assert.True(c.Height <= Math.Max(170, Math.Floor(0.36 * width)), $"{period} {width}x{height}: {c.Height}")));
+        FaceChecks.Every((width, height) => Assert.All(Card(shown, width, height).Face.Charts, c => Assert.True(c.Height <= 3 * c.Width, $"{period} {width}x{height}: {c}")));
 
-        // 200 x 800: the apps right under the days; 800 x 800: the month right under the week.
-        var tall = Card(Shown(), 200, 800).Face;
-        Assert.Equal(tall.Charts[0].Y + tall.Charts[0].Height + 8 + 7, tall.Icons[0].Box.Y);
-        var large = Card(Shown(), 800, 800).Face;
-        Assert.Equal((2, 288d), (large.Charts.Count, large.Charts.Max(c => c.Height)));
-        Assert.True(large.Charts.Max(c => c.Y + c.Height) < 520);
+        // The days end at the inset over the foot; with apps under them the last app does.
+        foreach (var (width, height) in new[] { (300, 200), (400, 260), (640, 300), (800, 800) })
+        {
+            var (face, body, _) = Card(shown, width, height);
+            Assert.Equal(body - 12, face.Charts.Max(c => c.Y + c.Height));
+        }
+
+        var apps = Card(Shown(), 200, 800);
+        Assert.InRange(apps.Height - apps.Face.Texts.Max(t => t.Box.Y + t.Box.Height), 4, 12);
     }
 
     [Fact]
@@ -270,11 +271,16 @@ public sealed class ScreenTimeArrangementTests
     public void S21144_the_left_padding_is_the_right_ones()
     {
         var shown = Shown();
-        foreach (var (width, height, side) in new[] { (300, 60, 12d), (300, 130, 12), (300, 200, 12), (400, 300, 12), (600, 400, 12), (800, 200, 12), (200, 30, 12), (100, 20, 4) })
+        foreach (var (width, height, side) in new[] { (300, 60, 12d), (300, 130, 12), (300, 200, 12), (400, 300, 12), (600, 400, 12), (200, 30, 12), (100, 20, 4) })
         {
             var (face, _, _) = Card(shown, width, height);
             Assert.Equal((side, side), FaceChecks.Sides(face, width));
         }
+
+        // Whole times that end a card keep the widest one inside it, so a shorter one ends up to 8 before.
+        var (left, right) = FaceChecks.Sides(Card(shown, 800, 200).Face, 800);
+        Assert.Equal(12, left);
+        Assert.InRange(right, 12, 20);
 
         // On a transparent card there is none.
         Assert.Equal((0d, 0d), FaceChecks.Sides(Card(shown, 300, 200, bare: true).Face, 300));
@@ -287,7 +293,7 @@ public sealed class ScreenTimeArrangementTests
         var figure = face.Texts.Single(t => t.Says == FaceSay.Figure);
         Assert.Equal(("2h 7m", FamilyType.Big28, 12d, 4d), (figure.Words, figure.Step, figure.Box.X, figure.Box.Y));
         var usual = face.Texts.Single(t => t.Says == FaceSay.Compare);
-        Assert.Equal(("Usually 4h 44m", FamilyType.Body, 40d), (usual.Words, usual.Step, usual.Box.Y));
+        Assert.Equal(("Usually 4h 44m", FamilyType.Body, 30d, 40d), (usual.Words, usual.Step, usual.Box.X, usual.Box.Y));
         var sum = face.Texts.Single(t => t.Says == FaceSay.Sum);
         Assert.Equal(("23h 8m in 7 days", 68d), (sum.Words, sum.Box.Y));
         Assert.Equal((148d, 12d, 140d, 76d), (face.Charts[0].X, face.Charts[0].Y, face.Charts[0].Width, face.Charts[0].Height));
@@ -295,7 +301,7 @@ public sealed class ScreenTimeArrangementTests
     }
 
     [Theory]
-    [InlineData(20, 20, "2")]
+    [InlineData(20, 20, "2h")]
     [InlineData(30, 20, "2h")]
     [InlineData(40, 20, "2h")]
     [InlineData(60, 20, "2h 7m")]
@@ -305,9 +311,9 @@ public sealed class ScreenTimeArrangementTests
         => Assert.Equal(words, Card(Shown(), width, height).Face.Texts.Single(t => t.Says == FaceSay.Figure).Words);
 
     [Fact]
-    public void S21144_a_time_steps_down_to_its_hours_then_their_number()
+    public void S21144_a_time_steps_down_to_its_rounded_hours_then_their_number()
     {
-        Assert.Equal(["10h 47m", "10h", "10"], ScreenTimeShown.Forms((10 * 3600) + (47 * 60)));
+        Assert.Equal(["10h 47m", "11h", "11"], ScreenTimeShown.Forms((10 * 3600) + (47 * 60)));
         Assert.Equal(["47m", "47"], ScreenTimeShown.Forms(47 * 60));
         Assert.Equal(["0m", "0"], ScreenTimeShown.Forms(0));
     }
@@ -316,9 +322,9 @@ public sealed class ScreenTimeArrangementTests
     public void S21148_the_app_column_adds_up_to_the_total_its_last_line_the_rest()
     {
         var short_ = Card(Shown(), 640, 300).Face.Texts.Where(t => t.Says == FaceSay.App).ToList();
-        Assert.Contains(short_, t => t.Words == "Other");
+        Assert.Contains(short_, t => t.Words.EndsWith("more apps", StringComparison.Ordinal));
         var all = Card(Shown(), 640, 400).Face.Texts.Where(t => t.Says == FaceSay.App).ToList();
-        Assert.DoesNotContain(all, t => t.Words == "Other");
+        Assert.DoesNotContain(all, t => t.Words.EndsWith("more apps", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -339,6 +345,101 @@ public sealed class ScreenTimeArrangementTests
     }
 
     [Fact]
+    public void S21145_a_step_back_never_takes_the_steps_away_nor_moves_a_part()
+    {
+        var days = new[] { null, "2026-12-22", "2026-12-21", "2026-11-25" }.Select(pinned => ScreenTimeShown.Of(new EvenDays(7620), ScreenTimePeriod.Day, pinned, null)).ToList();
+        foreach (var width in Enumerable.Range(18, 63).Select(i => i * 10))
+        {
+            Assert.Single(days.Select(d => ScreenTimeArrangement.Bar(d, width, 80, FaceChecks.Measure).Steps).Distinct());
+        }
+
+        // A period with the usual beside it in the title bar's place, or not, by the box alone.
+        FaceChecks.Every((width, height) =>
+        {
+            var forms = days.Select(d => Form(Card(d, width, height).Face)).Distinct().ToList();
+            Assert.True(forms.Count == 1, $"{width}x{height}: {string.Join(" / ", forms)}");
+        });
+    }
+
+    [Theory]
+    [InlineData("12m", ScreenTimePeriod.Day, "12m")]
+    [InlineData("23h59m", ScreenTimePeriod.Day, "23h 59m")]
+    [InlineData("168h", ScreenTimePeriod.Week, "168h")]
+    public void S21144_the_preview_states_stand_as_the_sample_does(string state, ScreenTimePeriod period, string time)
+    {
+        var shown = ScreenTimeShown.Of(new SampleScreenTime(state, new LocalDay(new DateOnly(2026, 12, 23))), period, null, null);
+        var sample = ScreenTimeShown.Of(FaceChecks.Sample(), period, null, null);
+        Assert.StartsWith(time, shown.Figures[0], StringComparison.Ordinal);
+        foreach (var (width, height) in new[] { (110, 100), (200, 100), (300, 130), (300, 200), (400, 300), (600, 400), (800, 200) })
+        {
+            Assert.Equal(Card(sample, width, height).Face.Charts, Card(shown, width, height).Face.Charts);
+        }
+    }
+
+    /// <summary>How fully a card says each of its parts, the richer the higher.</summary>
+    private static Dictionary<string, double> Parts(ScreenTimeShown shown, ScreenTimeFace face, HashSet<FaceSay> says)
+    {
+        var labels = face.Texts.Where(t => t.Says == FaceSay.Label).Select(t => t.Words).ToHashSet();
+        var bars = shown.Days!.Bars;
+        var figure = face.Texts.First(t => t.Says == FaceSay.Figure);
+        bool Labelled(Func<ScreenTimeBar, string> of) => bars.Count <= 7 && bars.All(b => labels.Contains(of(b)));
+        return new Dictionary<string, double>
+        {
+            ["times"] = Labelled(b => b.Time) ? 2 : Labelled(b => b.ShortTime) ? 1 : 0,
+            ["names"] = bars.Count > 7 ? labels.Count(l => bars.Any(b => b.Date == l)) : Named(shown, face),
+            ["time"] = shown.Figures.Count - shown.Figures.ToList().IndexOf(figure.Words),
+            ["letters"] = figure.Step.FontSize,
+            ["usual"] = says.Contains(FaceSay.Compare) ? 1 : 0,
+            ["period"] = says.Contains(FaceSay.Period) ? 1 : 0,
+            ["before"] = says.Contains(FaceSay.Before) ? 1 : 0,
+            ["bars"] = says.Contains(FaceSay.Days) ? 1 : 0,
+            ["month"] = says.Contains(FaceSay.Month) ? 1 : 0,
+            ["name"] = says.Contains(FaceSay.Subject) ? 1 : 0,
+            ["apps"] = shown.Apps.Count(a => face.Texts.Any(t => t.Says == FaceSay.App && t.Words == a.Name)),
+        };
+    }
+
+    /// <summary>The one walk: every card of 20 to 800 each way against those a step smaller. The sum of the days alone may leave: a narrower card has it where the days are not.</summary>
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day, false)]
+    [InlineData(ScreenTimePeriod.Day, true)]
+    [InlineData(ScreenTimePeriod.Week, false)]
+    [InlineData(ScreenTimePeriod.Week, true)]
+    [InlineData(ScreenTimePeriod.Month, false)]
+    [InlineData(ScreenTimePeriod.Month, true)]
+    public void S21144_a_larger_card_says_every_part_at_least_as_fully(ScreenTimePeriod period, bool hidden)
+    {
+        var shown = Shown(period);
+        var cards = Enumerable.Range(2, 79).Select(w => Enumerable.Range(2, 79).Select(h =>
+        {
+            var (face, _, says) = Card(shown, w * 10, h * 10, hidden);
+            if (hidden)
+            {
+                // Its title is what the user hid.
+                says.Add(FaceSay.Subject);
+            }
+
+            return Parts(shown, face, says);
+        }).ToList()).ToList();
+        var lost = new Dictionary<string, List<string>>();
+        for (var w = 0; w < 79; w++)
+        {
+            for (var h = 0; h < 79; h++)
+            {
+                foreach (var (w0, h0) in new[] { (w - 1, h), (w, h - 1) }.Where(p => p.Item1 >= 0 && p.Item2 >= 0))
+                {
+                    foreach (var (part, value) in cards[w][h].Where(p => p.Value < cards[w0][h0][p.Key]))
+                    {
+                        (lost.TryGetValue(part, out var at) ? at : lost[part] = []).Add($"{(w0 + 2) * 10}x{(h0 + 2) * 10}->{(w + 2) * 10}x{(h + 2) * 10}: {cards[w0][h0][part]}->{value}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(lost.Count == 0, string.Join(" || ", lost.Select(l => $"{l.Key} {l.Value.Count}: {string.Join(", ", l.Value.Take(8))}")));
+    }
+
+    [Fact]
     public void S21152_with_nothing_recorded_the_card_says_why_without_steps_or_bars()
     {
         var off = ScreenTimeShown.Off(ScreenTimePeriod.Day);
@@ -356,5 +457,31 @@ public sealed class ScreenTimeArrangementTests
         Assert.Equal(["--", "Recorded while Themia runs"], natural.Texts.Select(t => t.Words));
         Assert.Equal(ColourRole.TextTertiary, natural.Texts[0].Role);
         Assert.False(ScreenTimeArrangement.Bar(off, 300, 80, FaceChecks.Measure).Steps);
+    }
+
+    [Theory]
+    [InlineData(60, 60, "Off")]
+    [InlineData(100, 100, "Recorded while Themia runs")]
+    [InlineData(110, 100, "Recorded while Themia runs")]
+    [InlineData(200, 30, "Not recorded")]
+    [InlineData(300, 60, "Recorded while Themia runs")]
+    [InlineData(400, 60, "Recorded while Themia runs")]
+    public void S21152_a_small_card_says_why_too_as_far_as_it_has_the_room(int width, int height, string why)
+        => Assert.Contains(why, Card(ScreenTimeShown.Off(ScreenTimePeriod.Day), width, height).Face.Texts.Select(t => t.Words));
+
+    [Fact]
+    public void S21152_days_without_any_use_say_so_once_and_draw_no_bars()
+    {
+        var none = ScreenTimeShown.Of(new EvenDays(0), ScreenTimePeriod.Day, null, null);
+        Assert.Equal((true, "Today"), (none.Steps, none.Period));
+        FaceChecks.Every((width, height) =>
+        {
+            var (face, body, _) = Card(none, width, height);
+            FaceChecks.Whole(face, width, body, $"empty {width}x{height}");
+            Assert.Empty(face.Fills);
+            Assert.True(face.Texts.Count(t => t.Says is FaceSay.Reason || t.Words == none.Reason) <= 1);
+        });
+        Assert.Equal(["0m", "No activity yet"], Card(none, 600, 260).Face.Texts.Select(t => t.Words));
+        Assert.Equal("No activity in this period", ScreenTimeShown.Of(new EvenDays(0), ScreenTimePeriod.Week, null, null).Reason);
     }
 }
