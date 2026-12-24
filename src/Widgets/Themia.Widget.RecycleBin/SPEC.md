@@ -45,6 +45,8 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
 - **[S-21696]** **One design**: the item bases Row, Thin and Tile are gone. A placed bin that still names one (`base`) loads as the one design, the key
   dropped with one repair line ([S-1050]).
 - **[S-21697]** The sample is the sample day's: 37 invented items, 1.2 GB. A preview reads neither the bin's answer nor its items.
+- **[S-21698]** **What lights under the pointer** (`BinCard.LightsWhole`): the whole card while it is one item, so without rows; with rows on it
+  each row lights for itself and the card never lights behind them, though a click beside them opens the bin too.
 - **[S-2034]** A click on the card ([S-2000]) opens the Recycle Bin in File Explorer
   (`shell:RecycleBinFolder`); the module decides it (`RecycleBinModule.Opens`).
 
