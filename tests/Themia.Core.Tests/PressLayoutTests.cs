@@ -363,6 +363,11 @@ public sealed class PressLayoutTests
         Assert.Equal(new GraphBox(220, 22, 16, 16), Of(300, 60, refused: true).Warning!.Value);
         Assert.Null(Of(300, 60, able: false).Switch);
         Assert.Null(Of(300, 60).Mark);
+
+        // Without a switch and with no room for the reason, its glyph stands over the name.
+        var none = SwitchLayout.Of(QuickToggleFacts.Card(Locale.En, QuickToggle.RotationLock, ToggleReading.Of(false), ToggleLook.Unavailable, false, ToggleFeeds.None, Now), false, false, 100, 60, Ruler);
+        Assert.Equal((null, "Rotation", 12.0, 12.0), (none.Fact, none.Name!.Text, none.Name.Box.X, none.Mark!.Value.X));
+        Assert.True(none.Mark!.Value.Y + none.Mark.Value.Height <= none.Name.Box.Y);
     }
 
     private static PressCard Button(PowerAction action, PowerLook look = PowerLook.Rest) => PowerButtonFacts.Card(Locale.En, action, look, PowerOutcome.Error(5), Power);
@@ -417,6 +422,13 @@ public sealed class PressLayoutTests
                 }
             }
         }
+    }
+
+    [Fact]
+    public void S21067_a_glyph_is_the_icons_size_and_smaller_only_in_a_mark_under_its_own()
+    {
+        Assert.Equal((16, 16, 8), (PressLayout.Glyph(new(0, 0, 32, 32), true), PressLayout.Glyph(new(0, 0, 20, 20), true), PressLayout.Glyph(new(0, 0, 10, 10), true)));
+        Assert.Equal((16, 16, 8), (PressLayout.Glyph(new(0, 0, 20, 16), false), PressLayout.Glyph(new(0, 0, 16, 16), false), PressLayout.Glyph(new(0, 0, 20, 8), false)));
     }
 
     [Fact]

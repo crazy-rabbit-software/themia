@@ -74,6 +74,7 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   switch 12 under them, what is left empty at the foot; from 60 on the line of [S-21051] with the switch at its end and the rows of [S-21052]; under 100 wide the switch over the name. A strip under 30 high keeps the switch
   where every toggle's whole name and it both fit ([S-21068]), and says no fact. A card with no
   room for switch and name is the round button's, and so is a refused one with no room for "Not switched" beside the switch.
+  One that has no switch says why, and where that has no room its glyph stands over the name.
 
 The thirteen kinds it replaced, each its own module and config until 2026-11-23 (owner, that day: *"they should actually be
 merged into one widget and not be multiple ones … but in the backend it is the same one"*):
