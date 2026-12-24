@@ -248,6 +248,9 @@ public sealed partial class ToolLine : Grid, IInked
         element.PointerExited += (_, _) => Rest(element, ColourRole.Clear);
         element.PointerCanceled += (_, _) => Rest(element, ColourRole.Clear);
         element.PointerPressed += (_, _) => Rest(element, Acts(element) ? ColourRole.SubtlePressed : ColourRole.Clear);
+
+        // [S-12831] The same looks for a render's --hover and --pressed: without them a button's fill was in no picture.
+        PointerPreview.Register(element, pressed => Rest(element, !Acts(element) ? ColourRole.Clear : pressed ? ColourRole.SubtlePressed : ColourRole.Subtle));
         element.Tapped += (_, args) =>
         {
             args.Handled = true;
