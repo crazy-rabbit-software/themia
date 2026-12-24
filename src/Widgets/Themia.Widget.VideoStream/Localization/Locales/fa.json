@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "در حال اتصال…",
+  "videoStream.connecting": "در حال اتصال",
   "videoStream.fitStretch": "کشیده",
   "videoStream.pause": "توقف پخش",
   "videoStream.paused": "متوقف",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "کل تصویر",
   "widgetsC.videoStream.settings.note": "توقف، چرخاندن و اتصال دوباره از منوی راست‌کلیک. دوربین‌هایی که گذرواژه می‌خواهند پشتیبانی نمی‌شوند.",
   "widgetsC.videoStream.settings.onlyHttp": "فقط نشانی‌های http و https",
-  "widgetsC.videoStream.status.live": "زنده",
-  "widgetsC.videoStream.unavailableRetrying": "جریان در دسترس نیست. در حال اتصال دوباره…"
+  "widgetsC.videoStream.status.live": "زنده"
 }

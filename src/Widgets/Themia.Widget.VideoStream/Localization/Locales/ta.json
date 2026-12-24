@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "இணைக்கிறது…",
+  "videoStream.connecting": "இணைக்கிறது",
   "videoStream.fitStretch": "நீட்டு",
   "videoStream.pause": "ஸ்ட்ரீமை இடைநிறுத்து",
   "videoStream.paused": "இடைநிறுத்தப்பட்டது",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "முழுப் படம்",
   "widgetsC.videoStream.settings.note": "வலது கிளிக் மெனுவிலிருந்து இடைநிறுத்தவும், சுழற்றவும், மீண்டும் இணைக்கவும். கடவுச்சொல் தேவைப்படும் கேமராக்கள் ஆதரிக்கப்படுவதில்லை.",
   "widgetsC.videoStream.settings.onlyHttp": "http மற்றும் https முகவரிகள் மட்டும்",
-  "widgetsC.videoStream.status.live": "நேரலை",
-  "widgetsC.videoStream.unavailableRetrying": "ஸ்ட்ரீம் கிடைக்கவில்லை. மீண்டும் இணைக்கிறது…"
+  "widgetsC.videoStream.status.live": "நேரலை"
 }

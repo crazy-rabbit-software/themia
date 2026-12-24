@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Ó ń sopọ̀…",
+  "videoStream.connecting": "Ó ń sopọ̀",
   "videoStream.fitStretch": "Nà án",
   "videoStream.pause": "Dá ìṣàn dúró",
   "videoStream.paused": "Ó ti dánudúró",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Gbogbo àwòrán",
   "widgetsC.videoStream.settings.note": "Dánudúró, yí i, kí o sì tún sopọ̀ láti inú àkójọ àṣàyàn títẹ̀ ọ̀tún. A kò ṣàtìlẹ́yìn fún àwọn kámẹ́rà tó nílò ọ̀rọ̀ aṣínà.",
   "widgetsC.videoStream.settings.onlyHttp": "Àdírẹ́sì http àti https nìkan",
-  "widgetsC.videoStream.status.live": "Láàyè",
-  "widgetsC.videoStream.unavailableRetrying": "Ìṣàn kò sí. Ó ń tún sopọ̀…"
+  "widgetsC.videoStream.status.live": "Láàyè"
 }

@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Bağlanıyor…",
+  "videoStream.connecting": "Bağlanıyor",
   "videoStream.fitStretch": "Uzat",
   "videoStream.pause": "Akışı duraklat",
   "videoStream.paused": "Duraklatıldı",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Tüm görüntü",
   "widgetsC.videoStream.settings.note": "Sağ tıklama menüsünden duraklatın, döndürün ve yeniden bağlanın. Parola gerektiren kameralar desteklenmez.",
   "widgetsC.videoStream.settings.onlyHttp": "Yalnızca http ve https adresleri",
-  "widgetsC.videoStream.status.live": "Canlı",
-  "widgetsC.videoStream.unavailableRetrying": "Akış kullanılamıyor. Yeniden bağlanıyor…"
+  "widgetsC.videoStream.status.live": "Canlı"
 }

@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "കണക്റ്റ് ചെയ്യുന്നു…",
+  "videoStream.connecting": "കണക്റ്റ് ചെയ്യുന്നു",
   "videoStream.fitStretch": "വലിച്ചുനീട്ടുക",
   "videoStream.pause": "സ്ട്രീം താൽക്കാലികമായി നിർത്തുക",
   "videoStream.paused": "താൽക്കാലികമായി നിർത്തി",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "മുഴുവൻ ചിത്രം",
   "widgetsC.videoStream.settings.note": "വലത്-ക്ലിക്ക് മെനുവിൽ നിന്ന് താൽക്കാലികമായി നിർത്തുക, തിരിക്കുക, വീണ്ടും കണക്റ്റ് ചെയ്യുക. പാസ്‌വേഡ് ആവശ്യമുള്ള ക്യാമറകൾ പിന്തുണയ്ക്കുന്നില്ല.",
   "widgetsC.videoStream.settings.onlyHttp": "http, https വിലാസങ്ങൾ മാത്രം",
-  "widgetsC.videoStream.status.live": "തത്സമയം",
-  "widgetsC.videoStream.unavailableRetrying": "സ്ട്രീം ലഭ്യമല്ല. വീണ്ടും കണക്റ്റ് ചെയ്യുന്നു…"
+  "widgetsC.videoStream.status.live": "തത്സമയം"
 }

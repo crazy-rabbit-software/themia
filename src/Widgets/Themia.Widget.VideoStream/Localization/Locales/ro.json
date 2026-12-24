@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Se conectează…",
+  "videoStream.connecting": "Se conectează",
   "videoStream.fitStretch": "Întindere",
   "videoStream.pause": "Pune fluxul pe pauză",
   "videoStream.paused": "În pauză",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Toată imaginea",
   "widgetsC.videoStream.settings.note": "Pauză, rotire și reconectare din meniul clicului dreapta. Camerele care cer parolă nu sunt acceptate.",
   "widgetsC.videoStream.settings.onlyHttp": "Doar adrese http și https",
-  "widgetsC.videoStream.status.live": "Live",
-  "widgetsC.videoStream.unavailableRetrying": "Flux indisponibil. Se reconectează…"
+  "widgetsC.videoStream.status.live": "Live"
 }

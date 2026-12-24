@@ -25,32 +25,29 @@ releases everything.
 
 - **[S-465]** The camera's right-click menu has the title bar's lines, **Pause/Resume**, **Rotate** and **Refresh**. Refresh
   reconnects at once with the backoff reset. The list is read fresh each time the menu opens ([S-1743]).
-- **[S-21345]** **The picture under the title bar every list has** (`StreamArrangement`, `HeadFrame`, root [S-20290]): a new card is
-  300 × 200, its picture 16:9 under the bar and edge to edge; any size after that. From 100 wide and high the bar stands, with the
-  name, the mark and, from 150 wide, the state in words; from 200 wide one button. In a lower card the picture stands at
-  the start and the name and state beside it, on one line from 200 wide under 60 high, on two from 170 wide from there, with the
-  button from 240; the picture is whole, or cropped to leave them 80 (128 with the button). Under 60 high and 200 wide the state alone stands beside
-  it, where 40 are left; else the picture has the card. The name, once it stands, stands in every larger card. The picture fills the room
-  under the bar while at least half of it is seen; else, or with Fit on Whole picture, it stands whole at the start and
-  "Last picture" with its age stands beside it (at most 300 wide) or 4 under it. With the bar hidden the card is the picture
-  alone. Over it, under the pointer, Pause, Rotate and Refresh (root [S-21341]). A picture under the bar parts itself from it; an
-  empty card has the bar's hairline. Tests `StreamArrangementTests.S21345_`.
-- **[S-21346]** **The card says whether the picture is live** (`StreamWords`), in the longest words that leave the name whole:
-  "Live" with the accent's dot, or with a refresh interval the picture's age; "Paused at 10:38", "Paused"; "No picture for 4
-  min, trying again", "No picture for 4 min", "4 min ago", "4 min" with the caution's glyph; "Connecting…". Without a
-  picture a stream that dropped or refused is the message ([S-21348]), the bar its name alone. The button is Pause, Play
-  while paused, Refresh over a last picture, none while connecting or for an address only the settings mend.
-  Where no line of words stands, a glyph on the picture says it. **The stream's address is never drawn**: a stream without a
-  name is "Video stream", and a reason that holds anything like an address gives way to a plain sentence. Tests
-  `StreamWordsTests.S21346_`.
-- **[S-21347]** **The last picture stays when the stream is paused or drops**, dimmed to 45 % (20 % under the glyph of a card under 40),
-  with its age; another address drops it, and so does a restart. A video Windows plays (MP4, HLS) keeps none: its player takes
+- **[S-21345]** **The picture fills the card under the title bar every list has** (`StreamArrangement`, `HeadFrame`, root [S-20290]): a
+  new card is 300 × 200, its picture 16:9 under the bar and edge to edge; any size after that. From 100 wide and high the bar stands. The
+  picture has all of the rest, cropped to fill it (or whole or stretched, by Fit), and nothing beside it: a larger card never has a smaller
+  picture, but for the bar's own height where it arrives. What the bar does not say stands on a plate at the picture's foot, 8 from its left corner: the state's mark and the
+  longest of its words that fit the width, and in a card too low for a bar the name before them where all of it fits. Too narrow for
+  any word, the mark alone in the picture's middle; a live one has none there. With the bar hidden the plate says the state alone. The plate gives way
+  while the buttons stand on it. Under the pointer Pause, Rotate and Refresh (root [S-21341]). A picture under the bar
+  parts itself from it; a message under it has the bar's hairline. Tests `StreamArrangementTests.S21345_`.
+- **[S-21346]** **Every card says what the stream is doing** (`StreamWords`), in the longest words that fit:
+  "Live" with the accent's dot, or with a refresh interval the picture's age; "Paused at 10:38", "Paused" with the pause; "No picture for
+  4m", "4 min ago", "4m" with the caution's glyph. The bar says it only where the mark, the longest words (an age held at two figures) and the button all
+  leave the name whole, else the plate does; so the name's type follows the card and never the state. The bar's button is Pause, Play while paused,
+  Refresh over a last picture, from 200 wide beside the whole name. Rolled up the bar has the mark at every width, in one room for every state, and the words where they fit. **The stream's
+  address is never drawn**: a stream without a name is "Video stream", and a reason that holds anything like an address gives way to a
+  plain sentence. Tests `StreamWordsTests.S21346_`, `StreamArrangementTests.S21346_`.
+- **[S-21347]** **The last picture stays when the stream is paused or drops**, dimmed to 45 % (20 % under the glyph of a card under 40)
+  against a ground of its own, so no wallpaper shows through, with its age; another address drops it, and so does a restart. A video Windows plays (MP4, HLS) keeps none: its player takes
   its picture with it.
-- **[S-21348]** **A stream that failed without a picture says why in the message base** (root [S-18670], `StreamWords.Why`), in the
-  picture's place from the smallest card up: "Stream unavailable. Reconnecting…", "Stream unavailable", "No stream"; "Stream
-  refused the connection", "Refused", or what the connection said and "Could not load", "Failed". With Retry; an address that
-  cannot be used says what is wrong with it, "Not set up", with Set up. A stream the user named says its name first in a card
-  without a title bar (root [S-22530]). Tests `StreamWordsTests.S21348_`.
+- **[S-21348]** **Without a picture the message base says why** (root [S-18670], `StreamWords.Why`), in its place from the smallest card
+  up. A stream that is tried again: "Reconnecting", "No stream", with Retry. One that gave up: "Stream refused the connection", "Refused", or what the connection said, "Stream
+  unavailable", "No stream", with Retry. An address that cannot be used: what is wrong with it, "Not set up", with Set up. Paused: "Paused",
+  with Resume. "Connecting", without an action. A stream the user named says its name first in a card without a title bar (root [S-22530]). Tests
+  `StreamWordsTests.S21348_`.
 - [S-20878], [S-20887], [S-11208], [S-1312]: retired 2026-12-23 by [S-21345]: the chrome over the picture (the strip with frame rate and
   picture size, the status chip, their two switches) and the card's **Shape** are gone; a new stream's Fit stays fill and crop.
 - **[S-466]** Fit: whole picture (letterbox), fill and crop (the default), stretch (was [S-16]). One

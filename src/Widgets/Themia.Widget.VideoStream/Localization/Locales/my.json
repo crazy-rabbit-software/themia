@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "ချိတ်ဆက်နေသည်…",
+  "videoStream.connecting": "ချိတ်ဆက်နေသည်",
   "videoStream.fitStretch": "ဆွဲဆန့်ရန်",
   "videoStream.pause": "stream ခဏရပ်ရန်",
   "videoStream.paused": "ခဏရပ်ထား",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "ပုံ အပြည့်",
   "widgetsC.videoStream.settings.note": "right-click မီနူးမှ ခဏရပ်၊ လှည့်ပြီး ပြန်ချိတ်ပါ။ စကားဝှက်လိုသော ကင်မရာများကို မပံ့ပိုးပါ။",
   "widgetsC.videoStream.settings.onlyHttp": "http နှင့် https လိပ်စာများသာ",
-  "widgetsC.videoStream.status.live": "တိုက်ရိုက်",
-  "widgetsC.videoStream.unavailableRetrying": "stream မရနိုင်ပါ။ ပြန်ချိတ်ဆက်နေသည်…"
+  "widgetsC.videoStream.status.live": "တိုက်ရိုက်"
 }

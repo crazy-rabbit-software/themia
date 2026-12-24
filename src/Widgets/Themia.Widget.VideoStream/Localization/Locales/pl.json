@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Łączenie…",
+  "videoStream.connecting": "Łączenie",
   "videoStream.fitStretch": "Rozciągnij",
   "videoStream.pause": "Wstrzymaj strumień",
   "videoStream.paused": "Wstrzymany",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Cały obraz",
   "widgetsC.videoStream.settings.note": "Pauza, obrót i ponowne połączenie z menu kontekstowego. Kamery wymagające hasła nie są obsługiwane.",
   "widgetsC.videoStream.settings.onlyHttp": "Tylko adresy http i https",
-  "widgetsC.videoStream.status.live": "Na żywo",
-  "widgetsC.videoStream.unavailableRetrying": "Strumień niedostępny. Ponowne łączenie…"
+  "widgetsC.videoStream.status.live": "Na żywo"
 }

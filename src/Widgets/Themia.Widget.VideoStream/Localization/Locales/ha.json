@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Ana haɗawa…",
+  "videoStream.connecting": "Ana haɗawa",
   "videoStream.fitStretch": "Miƙa",
   "videoStream.pause": "Dakatar da rafi",
   "videoStream.paused": "An dakata",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Cikakken hoto",
   "widgetsC.videoStream.settings.note": "Dakata, juya da sake haɗawa daga menu na danna-dama. Ba a goyi bayan kyamarorin da ke buƙatar kalmar sirri ba.",
   "widgetsC.videoStream.settings.onlyHttp": "Adireshin http da https kawai",
-  "widgetsC.videoStream.status.live": "Kai tsaye",
-  "widgetsC.videoStream.unavailableRetrying": "Babu rafi. Ana sake haɗawa…"
+  "widgetsC.videoStream.status.live": "Kai tsaye"
 }

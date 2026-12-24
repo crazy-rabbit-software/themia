@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Kumokonekta…",
+  "videoStream.connecting": "Kumokonekta",
   "videoStream.fitStretch": "I-stretch",
   "videoStream.pause": "I-pause ang stream",
   "videoStream.paused": "Naka-pause",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Buong larawan",
   "widgetsC.videoStream.settings.note": "I-pause, i-rotate at kumonekta ulit mula sa right-click menu. Hindi sinusuportahan ang mga camera na nangangailangan ng password.",
   "widgetsC.videoStream.settings.onlyHttp": "Mga http at https address lang",
-  "widgetsC.videoStream.status.live": "Live",
-  "widgetsC.videoStream.unavailableRetrying": "Hindi available ang stream. Kumokonekta ulit…"
+  "widgetsC.videoStream.status.live": "Live"
 }

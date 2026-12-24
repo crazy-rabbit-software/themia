@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "કનેક્ટ થઈ રહ્યું છે…",
+  "videoStream.connecting": "કનેક્ટ થઈ રહ્યું છે",
   "videoStream.fitStretch": "ખેંચો",
   "videoStream.pause": "સ્ટ્રીમ થોભાવો",
   "videoStream.paused": "થોભાવેલું",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "આખું ચિત્ર",
   "widgetsC.videoStream.settings.note": "રાઇટ-ક્લિક મેનૂમાંથી થોભાવો, ફેરવો અને ફરી કનેક્ટ કરો. પાસવર્ડની જરૂર હોય તેવા કૅમેરા સપોર્ટેડ નથી.",
   "widgetsC.videoStream.settings.onlyHttp": "ફક્ત http અને https સરનામાં",
-  "widgetsC.videoStream.status.live": "લાઇવ",
-  "widgetsC.videoStream.unavailableRetrying": "સ્ટ્રીમ અનુપલબ્ધ. ફરી કનેક્ટ થઈ રહ્યું છે…"
+  "widgetsC.videoStream.status.live": "લાઇવ"
 }

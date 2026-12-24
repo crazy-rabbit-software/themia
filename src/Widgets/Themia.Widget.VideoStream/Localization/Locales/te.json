@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "కనెక్ట్ అవుతోంది…",
+  "videoStream.connecting": "కనెక్ట్ అవుతోంది",
   "videoStream.fitStretch": "సాగదీయి",
   "videoStream.pause": "స్ట్రీమ్‌ను పాజ్ చేయి",
   "videoStream.paused": "పాజ్ చేయబడింది",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "మొత్తం చిత్రం",
   "widgetsC.videoStream.settings.note": "కుడి-క్లిక్ మెనూ నుండి పాజ్ చేయండి, తిప్పండి మరియు మళ్లీ కనెక్ట్ చేయండి. పాస్‌వర్డ్ అవసరమైన కెమెరాలకు మద్దతు లేదు.",
   "widgetsC.videoStream.settings.onlyHttp": "http మరియు https చిరునామాలు మాత్రమే",
-  "widgetsC.videoStream.status.live": "ప్రత్యక్షం",
-  "widgetsC.videoStream.unavailableRetrying": "స్ట్రీమ్ అందుబాటులో లేదు. మళ్లీ కనెక్ట్ అవుతోంది…"
+  "widgetsC.videoStream.status.live": "ప్రత్యక్షం"
 }

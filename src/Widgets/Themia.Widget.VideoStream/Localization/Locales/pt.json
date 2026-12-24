@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "A ligar…",
+  "videoStream.connecting": "A ligar",
   "videoStream.fitStretch": "Esticar",
   "videoStream.pause": "Pausar transmissão",
   "videoStream.paused": "Em pausa",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Imagem inteira",
   "widgetsC.videoStream.settings.note": "Pausa, rodar e religar pelo menu de contexto. Câmaras com palavra-passe não são suportadas.",
   "widgetsC.videoStream.settings.onlyHttp": "Somente endereços http e https",
-  "widgetsC.videoStream.status.live": "Ao vivo",
-  "widgetsC.videoStream.unavailableRetrying": "Transmissão indisponível. Reconectando…"
+  "widgetsC.videoStream.status.live": "Ao vivo"
 }

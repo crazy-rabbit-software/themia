@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "جارٍ الاتصال…",
+  "videoStream.connecting": "جارٍ الاتصال",
   "videoStream.fitStretch": "تمديد",
   "videoStream.pause": "إيقاف البث مؤقتًا",
   "videoStream.paused": "متوقف مؤقتًا",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "الصورة كاملة",
   "widgetsC.videoStream.settings.note": "الإيقاف المؤقت والتدوير وإعادة الاتصال من قائمة النقر بزر الماوس الأيمن. الكاميرات التي تتطلب كلمة مرور غير مدعومة.",
   "widgetsC.videoStream.settings.onlyHttp": "عناوين http وhttps فقط",
-  "widgetsC.videoStream.status.live": "مباشر",
-  "widgetsC.videoStream.unavailableRetrying": "البث غير متاح. جارٍ إعادة الاتصال…"
+  "widgetsC.videoStream.status.live": "مباشر"
 }

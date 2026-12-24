@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "กำลังเชื่อมต่อ…",
+  "videoStream.connecting": "กำลังเชื่อมต่อ",
   "videoStream.fitStretch": "ยืด",
   "videoStream.pause": "หยุดสตรีมชั่วคราว",
   "videoStream.paused": "หยุดชั่วคราว",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "ทั้งภาพ",
   "widgetsC.videoStream.settings.note": "หยุดชั่วคราว หมุน และเชื่อมต่อใหม่ได้จากเมนูคลิกขวา ไม่รองรับกล้องที่ต้องใช้รหัสผ่าน",
   "widgetsC.videoStream.settings.onlyHttp": "เฉพาะที่อยู่ http และ https เท่านั้น",
-  "widgetsC.videoStream.status.live": "สด",
-  "widgetsC.videoStream.unavailableRetrying": "สตรีมไม่พร้อมใช้งาน กำลังเชื่อมต่อใหม่…"
+  "widgetsC.videoStream.status.live": "สด"
 }

@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "正在連線…",
+  "videoStream.connecting": "正在連線",
   "videoStream.fitStretch": "延展",
   "videoStream.pause": "暫停串流",
   "videoStream.paused": "已暫停",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "完整畫面",
   "widgetsC.videoStream.settings.note": "可從右鍵功能表暫停、旋轉和重新連線。不支援需要密碼的攝影機。",
   "widgetsC.videoStream.settings.onlyHttp": "僅支援 http 和 https 位址",
-  "widgetsC.videoStream.status.live": "直播",
-  "widgetsC.videoStream.unavailableRetrying": "無法使用串流。正在重新連線…"
+  "widgetsC.videoStream.status.live": "直播"
 }

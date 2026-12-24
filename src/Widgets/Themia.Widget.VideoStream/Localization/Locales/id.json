@@ -1,5 +1,5 @@
 {
-  "videoStream.connecting": "Menghubungkan…",
+  "videoStream.connecting": "Menghubungkan",
   "videoStream.fitStretch": "Regangkan",
   "videoStream.pause": "Jeda streaming",
   "videoStream.paused": "Dijeda",
@@ -24,6 +24,5 @@
   "widgetsC.videoStream.settings.fit.whole": "Seluruh gambar",
   "widgetsC.videoStream.settings.note": "Jeda, putar, dan hubungkan ulang dari menu klik kanan. Kamera yang memerlukan kata sandi tidak didukung.",
   "widgetsC.videoStream.settings.onlyHttp": "Hanya alamat http dan https",
-  "widgetsC.videoStream.status.live": "Langsung",
-  "widgetsC.videoStream.unavailableRetrying": "Streaming tidak tersedia. Menghubungkan ulang…"
+  "widgetsC.videoStream.status.live": "Langsung"
 }
