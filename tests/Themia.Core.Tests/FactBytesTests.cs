@@ -59,5 +59,11 @@ public sealed class FactBytesTests
         Assert.Equal(Formatting.Bytes(locale, 38 * Gb), small[1].Text);
     }
 
+    [Theory]
+    [InlineData(8, "888 MB")]
+    [InlineData(1843.2, "888 GB")]
+    public void S22246_the_widest_part_alone_has_three_digits_in_the_unit_under_the_whole_s(double whole, string alone)
+        => Assert.Equal(alone, FactBytes.Amount(Locale.En, FactBytes.WidestAlone(whole * Gb), whole * Gb));
+
     public static TheoryData<Locale> Locales() => [.. LanguageResolver.All];
 }
