@@ -11,7 +11,7 @@ public enum CalendarKeyCommand
 {
     None,
 
-    /// <summary>One unit back: a month, a week, a day, a year, or a page of the agenda.</summary>
+    /// <summary>One unit back: a month, a week, a day, a year, or a day of the agenda.</summary>
     Back,
 
     Forward,
@@ -21,10 +21,10 @@ public enum CalendarKeyCommand
 
     WeekForward,
 
-    /// <summary>Back to today (the agenda's first page).</summary>
+    /// <summary>Back to today (the agenda's start).</summary>
     Today,
 
-    /// <summary>Open the first event of the cursor day, or the agenda page's first event.</summary>
+    /// <summary>Open the first event of the cursor day, none in the agenda.</summary>
     OpenFirst,
 }
 
@@ -45,42 +45,10 @@ public enum WeekdayLabel
 }
 
 /// <summary>
-/// [S-2702] What a month grid of a given box draws: the week rows it shows (<c>Rows</c> of them from
-/// <c>FirstRow</c>: every week of the month, or on a box too short for them the weeks around the
-/// focused one), the weekday header, the cell height, how the cells show their days ([S-572]), how
-/// many chip lines a cell holds, and whether a chip leads with its start time. A cell too short for
-/// dots under its number but wide enough for them beside it (a wide, short tile) puts them there
-/// (<c>InlineDots</c>).
-/// </summary>
-public sealed record MonthFit(int Rows, WeekdayLabel Weekdays, double HeaderHeight, double CellHeight, MonthDensity Density, int ChipLines, double ChipLine, bool Times, bool InlineDots)
-{
-    /// <summary>The first week row shown (0 unless the box holds fewer rows than the month has).</summary>
-    public int FirstRow { get; init; }
-}
-
-/// <summary>
 /// [S-2703] One item of a week row as a bar: the columns it covers (clipped to the row), the line
 /// it sits on, and whether it runs on past either end of the row.
 /// </summary>
 public sealed record LaneItem(DayItem Item, int First, int Last, int Lane, bool ContinuesBefore, bool ContinuesAfter);
-
-/// <summary>[S-2705] The hours a timeline draws: the first, how many, and each one's height.</summary>
-public readonly record struct HourWindow(int First, int Count, double HourHeight)
-{
-    public int End => First + Count;
-}
-
-/// <summary>
-/// [S-2718] The day's all-day band: how many lines, each one's height, and whether the last line is
-/// shared among the items left over (chips, then "+N") rather than one item's own bar.
-/// </summary>
-public sealed record DayBandFit(int Lines, double LineHeight, bool SharedLast);
-
-/// <summary>
-/// [S-2707] What a year of a given box draws: how many months, in how many columns and rows, the
-/// side of a day cell, and whether the cells carry day numbers and a weekday row.
-/// </summary>
-public sealed record YearFit(int Months, int Columns, int Rows, double DayCell, bool Numbers, bool Weekdays);
 
 /// <summary>
 /// [S-2700] The calendar's layout math: each configured layout fitted to the box it has. The widget
@@ -92,23 +60,6 @@ public sealed record YearFit(int Months, int Columns, int Rows, double DayCell, 
 public static class CalendarFit
 {
     // ---- month ([S-2702]) ------------------------------------------------------------------------
-
-    /// <summary>[S-1264] A month chip leads with its start time once a cell is this wide (the classic S-44).</summary>
-    public const double ChipTimeFrom = 100;
-
-    /// <summary>
-    /// [S-16448] A month's cell shows its events as chips only from this column on (WR-9, owner 2026-11-20: "the calendar
-    /// shows the individual events too early, the items should stay small for a little longer"; "A day cell keeps its small
-    /// marks until it clearly holds a readable chip line"): its start and about ten letters of its title beside it in
-    /// Caption (at 100 a chip read "09:00 Stand…"); narrower, its dots.
-    /// </summary>
-    public const double ChipReadsFrom = 130;
-
-    /// <summary>[S-1264] A chip's line: the chip (a Caption line) and the family's 4 under it.</summary>
-    public static double ChipLine => FamilyType.Caption.LineHeight + FamilySpace.S1;
-
-    /// <summary>A month cell's padding over its number (the family's 4), which chips cannot use.</summary>
-    public const double MonthCellChrome = FamilySpace.S1;
 
     /// <summary>[S-572] A day's dot: the track's thickness, 4 from its neighbour and from the number.</summary>
     public const double Dot = FamilyShape.Track;
@@ -217,13 +168,6 @@ public static class CalendarFit
         int Column(DateOnly day) => Math.Clamp(day.DayNumber - first.DayNumber, 0, days - 1);
     }
 
-    /// <summary>[S-2703] How many of a column's bars sit on a line past <paramref name="lines"/>: its "+N".</summary>
-    public static int Hidden(IReadOnlyList<LaneItem> bars, int column, int lines)
-        => bars.Count(b => b.First <= column && column <= b.Last && b.Lane >= lines);
-
-    /// <summary>How many lines a set of bars needs (0 for none).</summary>
-    public static int LaneCount(IReadOnlyList<LaneItem> bars) => bars.Count == 0 ? 0 : bars.Max(b => b.Lane) + 1;
-
     // ---- week ([S-2704]) ---------------------------------------------------------------------------
 
     /// <summary>
@@ -236,60 +180,7 @@ public static class CalendarFit
         return selected is { } s && InWeek(s) ? s : InWeek(today) ? today : first;
     }
 
-    // ---- hours ([S-2705]) --------------------------------------------------------------------------
-
-    /// <summary>[S-2705] An hour is never drawn shorter than an event's one line.</summary>
-    public static double MinHour => FamilyType.Caption.LineHeight + 4;
-
-    /// <summary>[S-2705] Nor taller than a roomy list row: past it the timeline shows more of the day instead.</summary>
-    public const double MaxHour = 48;
-
-    /// <summary>
-    /// [S-11543] [S-14810] The window of <paramref name="count"/> hours a timeline draws, each <paramref name="hour"/> tall
-    /// (an hour's one fixed size, its optimal; the last hour the card's foot reaches cut by it): the wanted day (07–22 widened to every timed event)
-    /// when it is no longer, grown evenly toward midnight where the count is longer; else the count's
-    /// hours from just before <paramref name="focusHour"/> (the next event, or now) without leaving it.
-    /// </summary>
-    public static HourWindow HoursOf(int count, double hour, int earliestHour, int latestHour, int focusHour)
-    {
-        var hours = Math.Clamp(count, 1, 24);
-        var first = Math.Clamp(Math.Min(CalendarRules.TimelineFirstHour, earliestHour), 0, 23);
-        var end = Math.Clamp(Math.Max(CalendarRules.TimelineEndHour, latestHour), first + 1, 24);
-        var height = hour > 0 && double.IsFinite(hour) ? hour : MinHour;
-
-        if (hours >= end - first)
-        {
-            while (end - first < hours)
-            {
-                if (end < 24 && (24 - end >= first || first == 0))
-                {
-                    end++;
-                }
-                else
-                {
-                    first--;
-                }
-            }
-
-            return new HourWindow(first, hours, height);
-        }
-
-        return new HourWindow(Math.Clamp(focusHour - 1, first, end - hours), hours, height);
-    }
-
     // ---- year ([S-2707]) ---------------------------------------------------------------------------
-
-    /// <summary>
-    /// [S-2707] The first of the months a year shows: January for all twelve, else the window of
-    /// <paramref name="months"/> around the anchor's month (one before it when there is room), kept
-    /// inside the anchor's year so the title stays true.
-    /// </summary>
-    public static int FirstMonth(DateOnly anchor, int months)
-    {
-        months = Math.Clamp(months, 1, 12);
-        var before = months <= 2 ? 0 : (months - 1) / 2;
-        return Math.Clamp(anchor.Month - before, 1, 13 - months);
-    }
 
     /// <summary>
     /// [S-2707] Every day from <paramref name="first"/> to <paramref name="last"/> that has something on
@@ -359,115 +250,13 @@ public static class CalendarFit
         return cells;
     }
 
-    // ---- day ([S-1266]) ----------------------------------------------------------------------------
-
-    /// <summary>[S-2705] The hour a timeline opens at: the next event still to end today, else the first; else now or the morning.</summary>
-    public static int FocusHour(IEnumerable<CalendarEvent> timed, DateOnly day, DateOnly today, DateTimeOffset now, TimeZoneInfo zone)
-    {
-        ArgumentNullException.ThrowIfNull(timed);
-        var list = timed.Where(e => !e.AllDay).OrderBy(e => e.Start).ToList();
-        // Today: the next event still to end, else the time now (the day's events are behind it).
-        var pick = day == today ? list.FirstOrDefault(e => e.End > now) : list.FirstOrDefault();
-
-        if (pick is not null)
-        {
-            var start = TimeZoneInfo.ConvertTime(pick.Start, zone);
-            return DateOnly.FromDateTime(start.DateTime) < day ? 0 : start.Hour;
-        }
-
-        return day == today ? TimeZoneInfo.ConvertTime(now, zone).Hour : CalendarRules.TimelineFirstHour + 1;
-    }
-
-    /// <summary>[S-2705] The earliest and latest hour a day's timed events need on its timeline.</summary>
-    public static (int Earliest, int Latest) EventHours(IEnumerable<CalendarEvent> timed, DateOnly day, TimeZoneInfo zone)
-    {
-        ArgumentNullException.ThrowIfNull(timed);
-        var earliest = 24;
-        var latest = 0;
-        var dayStart = CalendarDays.LocalMidnight(day, zone);
-        var dayEnd = CalendarDays.LocalMidnight(day.AddDays(1), zone);
-
-        foreach (var e in timed.Where(e => !e.AllDay))
-        {
-            var from = e.Start < dayStart ? 0 : TimeZoneInfo.ConvertTime(e.Start, zone).Hour;
-
-            // The hour the event ends in counts whole; one with no length needs its starting hour.
-            int to;
-            if (e.End >= dayEnd)
-            {
-                to = 24;
-            }
-            else if (e.End <= e.Start)
-            {
-                to = from + 1;
-            }
-            else
-            {
-                var end = TimeZoneInfo.ConvertTime(e.End, zone);
-                to = end.Hour + (end.Minute > 0 || end.Second > 0 ? 1 : 0);
-            }
-
-            earliest = Math.Min(earliest, from);
-            latest = Math.Max(latest, Math.Min(24, to));
-        }
-
-        return (earliest, latest);
-    }
-
-    /// <summary>
-    /// [S-2705] Where a timed event sits in an hour window, as fractions of its height: the top and the
-    /// height, at least a quarter of an hour's line, clipped to the window. Null when it is wholly outside.
-    /// </summary>
-    public static (double Top, double Height)? Place(DateTimeOffset start, DateTimeOffset end, DateOnly day, TimeZoneInfo zone, HourWindow window)
-    {
-        var origin = CalendarDays.LocalMidnight(day, zone).AddHours(window.First);
-        var span = window.Count * 60.0;
-        var from = (start - origin).TotalMinutes;
-
-        // At least half an hour tall, so a short meeting still holds its title.
-        var to = Math.Max(end > start ? (end - origin).TotalMinutes : from, from + 30);
-
-        if (to <= 0 || from >= span)
-        {
-            return null;
-        }
-
-        var top = Math.Clamp(from, 0, span) / span;
-        var bottom = Math.Clamp(to, 0, span) / span;
-
-        // An event clipped to a sliver at the window's edge keeps a quarter hour's height.
-        var height = Math.Max(bottom - top, 0.25 / window.Count);
-        return (Math.Min(top, 1 - height), height);
-    }
-
-    // ---- wrapped titles ([S-2717]) -----------------------------------------------------------------
-
-    /// <summary>
-    /// [S-2717] What a timed block of <paramref name="lines"/> whole caption lines shows, in priority
-    /// order: the title; its time; the title's second line when it wraps; then where and who ([S-1266]).
-    /// </summary>
-    public static (int TitleLines, bool Time, bool Meta) BlockParts(int lines, bool titleWraps, bool hasMeta)
-    {
-        var room = Math.Max(1, lines) - 1;
-        var time = room > 0;
-        room -= time ? 1 : 0;
-        var title = titleWraps && room > 0 ? Themia.Sdk.Kit.KitPages.MaxTitleLines : 1;
-        room -= title - 1;
-        return (title, time, hasMeta && room > 0);
-    }
-
-    // ---- the day's all-day band ([S-2718]) ---------------------------------------------------------
-
-    /// <summary>[S-2718] A span bar: a body line with room around it, so it reads as a bar, not a chip.</summary>
-    public static double DayBar => FamilyType.Body.LineHeight + 8;
-
     // ---- keys ([S-2710]) ---------------------------------------------------------------------------
 
     /// <summary>
     /// [S-2710] One key map for every layout: Left / Right and Page Up / Page Down step the layout's
-    /// own unit (a month, a week, a day, a year, an agenda page); Up / Down move the cursor day a week
+    /// own unit (a month, a week, a day, a year, the agenda's day); Up / Down move the cursor day a week
     /// in the month and week; Home goes to today; Enter opens the cursor day's first event. A year has
-    /// no events to open; the agenda's cursor keys are its kit list's ([S-3652]).
+    /// no events to open; the agenda's cursor keys are its list's ([S-3652]).
     /// </summary>
     public static CalendarKeyCommand Key(WidgetKey key, CalendarStyle layout)
     {
@@ -480,7 +269,7 @@ public static class CalendarFit
             WidgetKey.Up when weeks => CalendarKeyCommand.WeekBack,
             WidgetKey.Down when weeks => CalendarKeyCommand.WeekForward,
             WidgetKey.Home => CalendarKeyCommand.Today,
-            // [S-3652] The agenda's Enter is its kit list's: the row the cursor is on.
+            // [S-3652] The agenda's Enter is its list's: the row the cursor is on.
             WidgetKey.Enter when layout is not (CalendarStyle.Year or CalendarStyle.Agenda) => CalendarKeyCommand.OpenFirst,
             _ => CalendarKeyCommand.None,
         };

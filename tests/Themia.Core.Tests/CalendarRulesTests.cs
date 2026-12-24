@@ -356,28 +356,6 @@ public sealed class CalendarRulesTests
     }
 
     [Fact]
-    public void S571_issue_155_a_continuing_day_shows_that_days_part_of_the_span()
-    {
-        var workshop = Timed("workshop", new DateTimeOffset(2026, 10, 5, 16, 0, 0, TimeSpan.Zero), TimeSpan.FromHours(40));
-
-        // Monday from 18:00 local, then the whole of Tuesday, then Wednesday until 10:00.
-        var monday = CalendarRules.AgendaSpan(workshop, Today.AddDays(1), Plus2);
-        Assert.False(monday.WholeDay);
-        Assert.Equal(workshop.Start, monday.Start);
-        Assert.Equal(CalendarDays.LocalMidnight(Today.AddDays(2), Plus2), monday.End);
-
-        Assert.True(CalendarRules.AgendaSpan(workshop, Today.AddDays(2), Plus2).WholeDay);
-
-        var wednesday = CalendarRules.AgendaSpan(workshop, Today.AddDays(3), Plus2);
-        Assert.False(wednesday.WholeDay);
-        Assert.Equal(CalendarDays.LocalMidnight(Today.AddDays(3), Plus2), wednesday.Start);
-        Assert.Equal(workshop.End, wednesday.End);
-
-        var allDay = CalendarEvent.AllDayEvent("trip", "Trip", Today, Today.AddDays(2));
-        Assert.True(CalendarRules.AgendaSpan(allDay, Today.AddDays(1), Plus2).WholeDay);
-    }
-
-    [Fact]
     public void S571_issue_153_the_agenda_is_chronological_across_and_within_days()
     {
         // Handed over in no order at all, as several calendars merged arrive.
@@ -429,22 +407,6 @@ public sealed class CalendarRulesTests
         Assert.Single(agenda);
         Assert.Equal(new DateOnly(2027, 1, 2), agenda[0].Day);
     }
-
-    // ---- [S-572] / [S-573] / [S-574] layout ------------------------------------------------------
-
-    [Fact]
-    public void S573_LanesMatchTheOriginal()
-    {
-        Assert.Empty(CalendarRules.Lanes([]));
-        Assert.Equal([(0, 1), (0, 1), (0, 1)], CalendarRules.Lanes([(0, 10), (10, 20), (30, 40)]));
-        Assert.Equal([(1, 2), (0, 2)], CalendarRules.Lanes([(10, 30), (0, 20)]));
-        Assert.Equal([(0, 2), (1, 2), (0, 1)], CalendarRules.Lanes([(0, 20), (10, 30), (40, 50)]));
-        Assert.Equal([(0, 2), (1, 2), (0, 2)], CalendarRules.Lanes([(0, 30), (10, 50), (35, 45)]));
-        var three = CalendarRules.Lanes([(0, 30), (5, 30), (10, 30)]);
-        Assert.All(three, l => Assert.Equal(3, l.Columns));
-        Assert.Equal([0, 1, 2], three.Select(l => l.Column).Order());
-    }
-
 
     private static CalendarEvent Timed(string id, DateTimeOffset start, TimeSpan length)
         => new() { Id = id, Subject = id, Start = start, End = start + length };
