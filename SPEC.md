@@ -1688,8 +1688,10 @@ One frame for the cards that answer a question from data over time (the weather,
   lines (`StackMore`) from 130 high, and what a wider card has in its rows (`Rowed`, `AnswerLine.Row`: which) from where a panel as high has that row,
   its line of marks counted.
   A line that says something of the one over it (`AnswerLine.Refers`: "Until tonight" of "Hazardous") never stands without it: that one is written down
-  to the legible floor first, then both go; lines that refer go down as far, and those of one row stand together. A small form's reading is said whatever its room, a word over it only where it stands whole.
-  A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). A figure alone stands in the middle of its box.
+  to the legible floor first, then both go; lines that refer go down as far, and those of one row stand together. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
+  for that word has the kind's picture before the reading, where it has one.
+  A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). In a Dot, a Tag, a Pair or a Strip too low
+  for its line (larger text in a box 20 high) every text is written smaller by what the box lacks, so nothing is cut at the foot. A figure alone stands in the middle of its box.
   A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
   that contains another never loses it. A tile's foot that holds it stays over the graph; a panel without room for a row has it in the block.
   A strip writes the figure bare only where nothing else fits: with room left beside all else it is the row's figure ("25 EU index"), one card, one wording.
