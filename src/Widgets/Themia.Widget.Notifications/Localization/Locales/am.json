@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app}ን ክፈት",
   "panels.notifications.openSettings": "ቅንብሮችን ክፈት",
   "panels.notifications.unspecified": "Themia ማሳወቂያዎችዎን እንዲያነብ ይፍቀዱ",
-  "panels.notifications.unsupported": "ይህ የWindows ስሪት የሚነበብ የማሳወቂያ ዝርዝር የለውም"
+  "panels.notifications.unsupported": "ይህ የWindows ስሪት የሚነበብ የማሳወቂያ ዝርዝር የለውም",
+  "notifications.head.new": {
+    "one": "{count} አዲስ",
+    "other": "{count} አዲስ"
+  },
+  "notifications.group.more": "{count} ተጨማሪ"
 }

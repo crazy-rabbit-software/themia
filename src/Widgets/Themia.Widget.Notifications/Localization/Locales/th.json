@@ -10,5 +10,9 @@
   "panels.notifications.open": "เปิด {app}",
   "panels.notifications.openSettings": "เปิดการตั้งค่า",
   "panels.notifications.unspecified": "อนุญาตให้ Themia อ่านการแจ้งเตือนของคุณ",
-  "panels.notifications.unsupported": "Windows เวอร์ชันนี้ไม่มีรายการการแจ้งเตือนให้อ่าน"
+  "panels.notifications.unsupported": "Windows เวอร์ชันนี้ไม่มีรายการการแจ้งเตือนให้อ่าน",
+  "notifications.head.new": {
+    "other": "{count} ใหม่"
+  },
+  "notifications.group.more": "อีก {count} รายการ"
 }

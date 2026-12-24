@@ -10,5 +10,10 @@
   "panels.notifications.open": "Apri {app}",
   "panels.notifications.openSettings": "Apri impostazioni",
   "panels.notifications.unspecified": "Consenti a Themia di leggere le notifiche",
-  "panels.notifications.unsupported": "Questa versione di Windows non ha un elenco di notifiche da leggere"
+  "panels.notifications.unsupported": "Questa versione di Windows non ha un elenco di notifiche da leggere",
+  "notifications.head.new": {
+    "one": "{count} nuova",
+    "other": "{count} nuove"
+  },
+  "notifications.group.more": "altre {count}"
 }

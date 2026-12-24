@@ -10,5 +10,9 @@
   "panels.notifications.open": "{app} ဖွင့်ရန်",
   "panels.notifications.openSettings": "ဆက်တင်များ ဖွင့်ရန်",
   "panels.notifications.unspecified": "Themia ကို သင့်အသိပေးချက်များ ဖတ်ခွင့်ပြုပါ",
-  "panels.notifications.unsupported": "ဤ Windows ဗားရှင်းတွင် ဖတ်ရန် အသိပေးချက်စာရင်း မရှိပါ"
+  "panels.notifications.unsupported": "ဤ Windows ဗားရှင်းတွင် ဖတ်ရန် အသိပေးချက်စာရင်း မရှိပါ",
+  "notifications.head.new": {
+    "other": "{count} အသစ်"
+  },
+  "notifications.group.more": "နောက်ထပ် {count} ခု"
 }

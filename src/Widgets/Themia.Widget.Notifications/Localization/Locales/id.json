@@ -10,5 +10,9 @@
   "panels.notifications.open": "Buka {app}",
   "panels.notifications.openSettings": "Buka pengaturan",
   "panels.notifications.unspecified": "Izinkan Themia membaca notifikasi Anda",
-  "panels.notifications.unsupported": "Versi Windows ini tidak memiliki daftar notifikasi untuk dibaca"
+  "panels.notifications.unsupported": "Versi Windows ini tidak memiliki daftar notifikasi untuk dibaca",
+  "notifications.head.new": {
+    "other": "{count} baru"
+  },
+  "notifications.group.more": "{count} lagi"
 }

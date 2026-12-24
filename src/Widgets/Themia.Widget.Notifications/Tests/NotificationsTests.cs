@@ -143,6 +143,48 @@ public sealed class NotificationsTests
     }
 
     [Fact]
+    public void S22065_the_count_is_said_in_every_language_and_its_word_stands_alone()
+    {
+        foreach (var locale in LanguageResolver.All)
+        {
+            // None and one.
+            foreach (var items in new Item[][] { [], [new Item("a", "Sam")] })
+            {
+                var answer = NotificationsSpec.Face(items, new NotificationsConfig(), locale).Answer!;
+                Assert.True(answer.Said.Contains(answer.Figure, StringComparison.Ordinal) && answer.Word.Length > 0 && !answer.Word.Any(char.IsDigit) && !answer.Word.Contains('{'), $"{locale}: {answer.Said} / {answer.Word}");
+                Assert.True(locale == Locale.En || answer.Word != "new", $"{locale} says it in English");
+            }
+        }
+    }
+
+    [Fact]
+    public void S22060_a_compact_line_gives_its_room_to_the_message_before_the_app()
+    {
+        var measure = new ItemMeasure((text, step) => Math.Ceiling(text.Length * step.FontSize * 0.5), step => step.LineHeight * 0.75);
+        var config = new NotificationsConfig { Density = ItemDensity.Compact };
+        var item = NotificationsSpec.Item(new NotificationItem(1, "chat", "Contoso Chat", "Ana Silva", "See you at 11.", Now.AddMinutes(-3)), config, Now, Locale.En);
+        ItemPieceAt[] Parts(double width) => [.. ItemRows.Lay(item, item.Lines!, ItemDensity.Compact, width, ItemLayout.RowNatural(ItemDensity.Compact), measure).Pieces.Select(p => p.At)];
+        for (var width = 110d; width < ItemRows.WideFrom; width += 10)
+        {
+            Assert.True(!Parts(width).Contains(ItemPieceAt.Before) || Parts(width).Contains(ItemPieceAt.Also), $"the app alone at {width}");
+        }
+
+        Assert.DoesNotContain(ItemPieceAt.Before, Parts(390));
+        Assert.Contains(ItemPieceAt.Before, Parts(400));
+
+        // Nothing to give way to: the app from 240, as on two lines.
+        config.HiddenParts = [ItemPart.Subtitle];
+        Assert.Equal(ItemRows.Narrow, NotificationsSpec.Item(new NotificationItem(1, "chat", "Contoso Chat", "Ana Silva", "See you at 11.", Now.AddMinutes(-3)), config, Now, Locale.En).Lines!.BeforeFrom);
+    }
+
+    [Fact]
+    public void S22066_no_notification_is_a_count_where_its_sentence_has_no_room()
+    {
+        Assert.All(new[] { (20d, 20d), (80, 20), (40, 60), (60, 60), (100, 300) }, box => Assert.True(NotificationsSpec.CountsNone(box.Item1, box.Item2)));
+        Assert.All(new[] { (110d, 60d), (200, 30), (300, 250) }, box => Assert.False(NotificationsSpec.CountsNone(box.Item1, box.Item2)));
+    }
+
+    [Fact]
     public void S22067_an_apps_heading_counts_its_notifications_and_the_rest_opens_in_place()
     {
         NotificationItem[] items = [.. Enumerable.Range(1, 5).Select(i => At((uint)i, "chat", "Chat", $"Chat {i}", i)), At(9, "mail", "Outlook", "Dana", 21)];

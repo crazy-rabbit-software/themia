@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app}ను తెరువు",
   "panels.notifications.openSettings": "సెట్టింగ్‌లను తెరువు",
   "panels.notifications.unspecified": "మీ నోటిఫికేషన్‌లను చదవడానికి Themiaను అనుమతించండి",
-  "panels.notifications.unsupported": "Windows యొక్క ఈ వెర్షన్‌లో చదవడానికి నోటిఫికేషన్ జాబితా లేదు"
+  "panels.notifications.unsupported": "Windows యొక్క ఈ వెర్షన్‌లో చదవడానికి నోటిఫికేషన్ జాబితా లేదు",
+  "notifications.head.new": {
+    "one": "{count} కొత్తది",
+    "other": "{count} కొత్తవి"
+  },
+  "notifications.group.more": "మరో {count}"
 }

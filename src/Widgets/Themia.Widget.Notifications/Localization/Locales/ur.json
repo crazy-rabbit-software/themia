@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app} کھولیں",
   "panels.notifications.openSettings": "ترتیبات کھولیں",
   "panels.notifications.unspecified": "Themia کو اپنی اطلاعات پڑھنے دیں",
-  "panels.notifications.unsupported": "Windows کے اس ورژن میں پڑھنے کے لیے کوئی اطلاعات کی فہرست نہیں"
+  "panels.notifications.unsupported": "Windows کے اس ورژن میں پڑھنے کے لیے کوئی اطلاعات کی فہرست نہیں",
+  "notifications.head.new": {
+    "one": "{count} نئی",
+    "other": "{count} نئی"
+  },
+  "notifications.group.more": "{count} مزید"
 }

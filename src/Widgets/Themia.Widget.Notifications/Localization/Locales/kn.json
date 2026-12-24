@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app} ತೆರೆ",
   "panels.notifications.openSettings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ತೆರೆ",
   "panels.notifications.unspecified": "ನಿನ್ನ ಅಧಿಸೂಚನೆಗಳನ್ನು ಓದಲು Themia ಗೆ ಅನುಮತಿಸು",
-  "panels.notifications.unsupported": "Windows ನ ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ಓದಲು ಅಧಿಸೂಚನೆ ಪಟ್ಟಿ ಇಲ್ಲ"
+  "panels.notifications.unsupported": "Windows ನ ಈ ಆವೃತ್ತಿಯಲ್ಲಿ ಓದಲು ಅಧಿಸೂಚನೆ ಪಟ್ಟಿ ಇಲ್ಲ",
+  "notifications.head.new": {
+    "one": "{count} ಹೊಸದು",
+    "other": "{count} ಹೊಸವು"
+  },
+  "notifications.group.more": "ಇನ್ನೂ {count}"
 }

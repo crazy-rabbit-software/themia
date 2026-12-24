@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app} openen",
   "panels.notifications.openSettings": "Instellingen openen",
   "panels.notifications.unspecified": "Themia je meldingen laten lezen",
-  "panels.notifications.unsupported": "Deze versie van Windows heeft geen meldingenlijst om te lezen"
+  "panels.notifications.unsupported": "Deze versie van Windows heeft geen meldingenlijst om te lezen",
+  "notifications.head.new": {
+    "one": "{count} nieuw",
+    "other": "{count} nieuw"
+  },
+  "notifications.group.more": "nog {count}"
 }

@@ -10,5 +10,9 @@
   "panels.notifications.open": "開啟 {app}",
   "panels.notifications.openSettings": "開啟設定",
   "panels.notifications.unspecified": "允許 Themia 讀取你的通知",
-  "panels.notifications.unsupported": "此版本的 Windows 沒有可讀取的通知清單"
+  "panels.notifications.unsupported": "此版本的 Windows 沒有可讀取的通知清單",
+  "notifications.head.new": {
+    "other": "新通知 {count}"
+  },
+  "notifications.group.more": "還有 {count} 則"
 }

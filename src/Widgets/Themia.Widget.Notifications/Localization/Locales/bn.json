@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app} খুলুন",
   "panels.notifications.openSettings": "সেটিংস খুলুন",
   "panels.notifications.unspecified": "Themia-কে আপনার বিজ্ঞপ্তি পড়তে দিন",
-  "panels.notifications.unsupported": "Windows-এর এই সংস্করণে পড়ার মতো কোনো বিজ্ঞপ্তি তালিকা নেই"
+  "panels.notifications.unsupported": "Windows-এর এই সংস্করণে পড়ার মতো কোনো বিজ্ঞপ্তি তালিকা নেই",
+  "notifications.head.new": {
+    "one": "{count} নতুন",
+    "other": "{count} নতুন"
+  },
+  "notifications.group.more": "আরও {count}"
 }

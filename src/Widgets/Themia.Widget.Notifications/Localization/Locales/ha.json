@@ -10,5 +10,10 @@
   "panels.notifications.open": "Buɗe {app}",
   "panels.notifications.openSettings": "Buɗe saituna",
   "panels.notifications.unspecified": "Bari Themia ta karanta sanarwarka",
-  "panels.notifications.unsupported": "Wannan sigar Windows ba ta da jerin sanarwa da za a karanta"
+  "panels.notifications.unsupported": "Wannan sigar Windows ba ta da jerin sanarwa da za a karanta",
+  "notifications.head.new": {
+    "one": "{count} sabuwa",
+    "other": "{count} sababbi"
+  },
+  "notifications.group.more": "ƙarin {count}"
 }

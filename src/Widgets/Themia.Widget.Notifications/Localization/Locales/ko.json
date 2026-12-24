@@ -10,5 +10,9 @@
   "panels.notifications.open": "{app} 열기",
   "panels.notifications.openSettings": "설정 열기",
   "panels.notifications.unspecified": "Themia가 알림을 읽도록 허용",
-  "panels.notifications.unsupported": "이 Windows 버전에는 읽을 알림 목록이 없습니다"
+  "panels.notifications.unsupported": "이 Windows 버전에는 읽을 알림 목록이 없습니다",
+  "notifications.head.new": {
+    "other": "새 알림 {count}"
+  },
+  "notifications.group.more": "{count}개 더"
 }

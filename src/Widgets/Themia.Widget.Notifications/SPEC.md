@@ -52,7 +52,7 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   Open settings; Unspecified: Allow) and an unsupported Windows are the kit's state inside the list's first item ([S-7076], root
   [S-16959]: Open settings or Allow at its end); before Windows answers, its loading state there.
 - **[S-22060]** **What a notification says on its lines** (the scheme of 2026-12-23, root [S-21591]..[S-21607]; `NotificationsSpec.Item`,
-  `ItemLines`). Compact: its title, its message behind it (cut where it must), its app and age. Dense: the title with "Contoso
+  `ItemLines`). Compact: its title, its message behind it (cut where it must), its age, from 400 wide its app before the age, for the message comes first. Dense: the title with "Contoso
   Chat · 3m" at the end (the app from 240 wide, whole or not at all, root [S-21612]), the message under it. Regular: the same, the message on two lines. The app is named once: not beside a
   title that is its name; its box in Each item shows leaves it out (shown on a new list). A table has a column for each. Tests
   `NotificationsTests.S22060_`.
@@ -65,10 +65,11 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). Tests
   `NotificationsTests.S22063_`.
 - **[S-22064]** **A new card** is 300 by 250: the title bar, five notifications and the half of a sixth. Tests `NotificationsTests.S22064_`.
-- **[S-22065]** **The title bar's phrase** (root [S-21603]) is how many there are, "10 new", whatever a search finds; with none, or while
+- **[S-22065]** **The title bar's phrase** (root [S-21603]) is how many there are, "10 new" in every language, whatever a search finds; with none, or while
   Windows does not let them be read, it says nothing. Tests `NotificationsTests.S22065_`.
 - **[S-22066]** **In a card too small for the list** (root [S-22110], `NotificationsSpec.Face`): how many are new, then the list's first
-  notification (title, message, age), then the titles after it; "0 new" with none. Tests `NotificationsTests.S22066_`.
+  notification (title, message, age), then the titles after it; "0 new" with none, also in place of the sentence
+  "No new notifications" under 110 wide and under 200 by 54 (`NotificationsSpec.CountsNone`). Tests `NotificationsTests.S22066_`.
 - **[S-22067]** **An app's heading** (`NotificationsSpec.Sections`, for Grouped by app): its name with how many it has, its newest three, then
   a control row "1 more" (30 high, root [S-21619]), which opens the rest in place (a click, Enter; open until the widget is loaded again). In a List lower than 70 an app
   (the foot may cut 20 of the last) each app is one item, its icon, its name and how many, and opens the same way. A search folds nothing and its headings count what it found. Under

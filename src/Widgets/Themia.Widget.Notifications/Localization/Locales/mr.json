@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app} उघडा",
   "panels.notifications.openSettings": "सेटिंग्ज उघडा",
   "panels.notifications.unspecified": "Themia ला तुमच्या सूचना वाचू द्या",
-  "panels.notifications.unsupported": "Windows च्या या आवृत्तीत वाचण्यासाठी सूचना यादी नाही"
+  "panels.notifications.unsupported": "Windows च्या या आवृत्तीत वाचण्यासाठी सूचना यादी नाही",
+  "notifications.head.new": {
+    "one": "{count} नवीन",
+    "other": "{count} नवीन"
+  },
+  "notifications.group.more": "आणखी {count}"
 }
