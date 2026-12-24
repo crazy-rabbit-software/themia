@@ -7,6 +7,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Drive;
@@ -117,6 +118,8 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
                 {
                     actions.Add(new(Glyphs.Usb, Str.Drives_Eject.Text(), () => _widgetHost.Launcher.Eject(drive.Root)));
                 }
+
+                actions.Add(DeskThingLines.Action(_widgetHost, DeskThings.Of(Strings.Current, drive)));
             }
 
             actions.Add(new(Glyphs.Refresh, Str.Common_Refresh.Text(), _widgetHost.Drives.Refresh));
