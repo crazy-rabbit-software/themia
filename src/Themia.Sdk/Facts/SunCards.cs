@@ -61,6 +61,11 @@ public static class SunCards
         FactWords[] near = close is null ? [] : [close];
         FactWords[] end = until is { } set ? [FactHeld.Time(set, FactSay.Until)] : [];
         FactWords[] change = Change(length, days) is { } words ? [words] : [];
+
+        // The first piece without room ends a narrow card's lines, so one with a wording for every width comes first: what is left of the
+        // day, else whether the days grow. When it ends is the last, on the narrow cards as in the context of the wide ones.
+        var up = day.Sun.Sunrise <= days.Now && until is not null;
+        FactWords[] Told(FactWords[] now) => up ? [.. now, .. change, .. end] : [.. change, .. now, .. end];
         var least = FactHeld.Short(length);
         return new FactCard(FactClass.Moment, names, [FactHeld.Length(length)])
         {
@@ -70,8 +75,8 @@ public static class SunCards
             Note = note,
             Context = [.. change, .. end],
             Line = note is null ? change : reason,
-            Tile = [.. reason, .. end, .. change],
-            Stack = [.. near, .. end, .. change],
+            Tile = Told(reason),
+            Stack = Told(near),
             Picture = Track(day, days, null),
             Rows = [.. RiseAndSet(day, days), .. Lengths(length, days)],
             Graph = year ? Year(days) : null,

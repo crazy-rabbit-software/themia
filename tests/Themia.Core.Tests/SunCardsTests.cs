@@ -138,6 +138,17 @@ public sealed class SunCardsTests
         Assert.Equal(At(6).Figures[0].Text, At(20).Figures[0].Text);
     }
 
+    /// <summary>"Until 12:58 PM" has no room at 110 wide: it comes last, so it takes no line that has.</summary>
+    [Theory]
+    [InlineData(6)]
+    [InlineData(10)]
+    [InlineData(20)]
+    public void S22442_a_narrow_card_never_holds_the_length_alone(int hour)
+    {
+        var card = SunCards.Daylight(Days(hour, 42), ["Daylight"], year: true);
+        Assert.All(new[] { 100.0, 125, 149, 150, 160 }, high => Assert.Contains(FactPlans.Texts(FactPlans.Of(card, 110, high)), t => t is "Growing" or "Shrinking"));
+    }
+
     [Fact]
     public void S22442_the_length_grows_or_shrinks_and_a_polar_day_is_whole()
     {
