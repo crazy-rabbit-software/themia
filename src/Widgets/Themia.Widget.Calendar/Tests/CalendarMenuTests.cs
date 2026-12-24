@@ -68,7 +68,7 @@ public sealed class CalendarMenuTests
     [Fact]
     public void S17684_a_month_offers_no_line_of_its_own_its_looks_are_styles_and_a_year_its_day_numbers()
     {
-        // [S-17684] Dots or Events is the Style picker's, [S-14410] how many events a day lists the card's: no line.
+        // [S-17684] Month or Events is the Style picker's, [S-14410] how many events a day lists the card's: no line.
         Assert.Empty(Build(new CalendarWidgetConfig()).StyleLines);
         Assert.Empty(Build(new CalendarWidgetConfig { Style = MonthStyle.Events }).StyleLines);
         var config = new CalendarYearConfig();
@@ -82,7 +82,7 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S11545_S19200_S20045_the_weeks_offer_their_first_day_the_agenda_its_range_count_and_lines_and_none_its_rows()
+    public void S19200_S20045_the_weeks_offer_their_first_day_the_agenda_its_range_count_and_lines_and_none_its_rows()
     {
         Assert.Equal(
             [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text()],

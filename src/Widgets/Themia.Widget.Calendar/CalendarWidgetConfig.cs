@@ -51,11 +51,11 @@ public abstract class CalendarKindConfig : CalendarConfig, IHeaded, IShownSettin
     public virtual IReadOnlyList<CalendarSetting> ShownSettings => [];
 }
 
-/// <summary>[S-17684] The month's two looks: a day's events as dots, or as lines of their titles.</summary>
+/// <summary>[S-17684] The month's two looks: how booked a day is as a mark, or a day's events as lines of their names.</summary>
 [JsonConverter(typeof(StyleJsonConverter<MonthStyle>))]
 public enum MonthStyle
 {
-    /// <summary>"Dots": a dot an event under the day's number. Named <c>month</c> on the wire, the calendar's month style it was.</summary>
+    /// <summary>"Month": the booked time as a mark under the day's number.</summary>
     Month = 0,
 
     /// <summary>"Events": the day's events as lines under its number.</summary>
@@ -74,18 +74,18 @@ public enum WeekStyle
 }
 
 /// <summary>
-/// [S-17684] The month calendar (kind <c>calendar</c>): the month's six weeks, its days' events as dots (a new one's) or as
-/// lines of their titles (Events). Its week start is the regional setting's; it has no line of its own.
+/// [S-17684] The month calendar (kind <c>calendar</c>): the month's weeks, its days' booked time as marks (a new one's) or their
+/// events as lines of their names (Events). Its week start is the regional setting's; it has no line of its own.
 /// </summary>
 public sealed class CalendarWidgetConfig : CalendarKindConfig, IStyled
 {
     private static readonly StyleOption[] MonthStyles =
     [
-        StyleOption.Of(MonthStyle.Month, CalendarStr.Styles_Calendar_Dots.Local(), 0xE787),
+        StyleOption.Of(MonthStyle.Month, CalendarStr.Styles_Calendar_Month.Local(), 0xE787),
         StyleOption.Of(MonthStyle.Events, CalendarStr.Styles_Calendar_Events.Local(), 0xE8FD),
     ];
 
-    /// <summary>[S-17684] Dots or Events.</summary>
+    /// <summary>[S-17684] Month or Events.</summary>
     public MonthStyle Style { get; set; } = MonthStyle.Month;
 
     IReadOnlyList<StyleOption> IStyled.Styles => MonthStyles;
@@ -184,7 +184,7 @@ public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
 
 /// <summary>
 /// [S-19200] The week strip (kind <c>calendarStrip</c>): the week's seven days' heads and marks, the chosen day's events as
-/// rows under them ([S-11545]). The week's Strip style it was (WR-85: a style says how, never what).
+/// rows beside or under them ([S-21836]). The week's Strip style it was (WR-85: a style says how, never what).
 /// </summary>
 public sealed class CalendarStripConfig : CalendarWeekDaysConfig
 {

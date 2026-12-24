@@ -69,6 +69,9 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
     /// <summary>[S-20231] Back and forward in the head, giving way together and after the title is cut ([S-16232]).</summary>
     private readonly LineParts _paging = new() { ButtonsPaired = true, NameGivesWayFirst = true };
+
+    /// <summary>[S-21827] [S-21888] What the bar says of its period before the buttons: "Week 52", "12 h booked", "2h 45m to come".</summary>
+    private readonly TextBlock _figure = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly Border _back;
     private readonly Border _forward;
     private readonly List<IDisposable> _hovers = [];
@@ -90,6 +93,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-20820] The card's whole slot, and the form the calendar stands in there.</summary>
     private WidgetArea _card;
     private CalendarShape _shape = new(CalendarForm.Headed, CalendarFaceKind.Month, true, true);
+
     /// <summary>
     /// [S-7077] The office widgets' one feed: the loads one at a time, the screen they call for, the data of the last that
     /// had any, and the stale rule's outcomes ([S-3651], [S-12481]).
@@ -109,13 +113,15 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _state = new(Glyphs.Calendar, host) { Visibility = Visibility.Collapsed };
         _status = new KitStatus(host);
 
-        // [S-20231] Back and forward, the head's own parts.
+        // [S-20231] Back and forward, the head's own parts, after the period's figure.
+        Family.Figures(_figure);
+        _figure.VerticalAlignment = VerticalAlignment.Center;
+        _paging.Add(LinePartKind.Label, _figure);
+        _paging.Want(_figure, false);
         _back = _paging.Add(LinePartKind.Button, ToolLine.Button(ChevronLeft, CalendarStr.WidgetsA_Calendar_Previous.Text(), () => Navigate(-1)));
         _forward = _paging.Add(LinePartKind.Button, ToolLine.Button(ChevronRight, CalendarStr.Common_Next.Text(), () => Navigate(1)));
         _paging.Want(_back, false);
         _paging.Want(_forward, false);
-        _paging.Add(LinePartKind.Label, _figure);
-        _paging.Want(_figure, false);
 
         _days = FollowLinks();
         _agenda = NewAgenda(host);
@@ -404,7 +410,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             Stand();
         }
 
-
         // [S-20827] Without the head the face gives the mark a place of its own as it is drawn; the ring stands in a head only.
         var room = !Bare;
         _status.StandAt(_shape.Form == CalendarForm.Bare ? ((ItemSize.Optimal(FamilyShape.Row1, ItemGrid.Default()) - KitStatus.Side) / 2) - FamilySpace.ContentTop : null);
@@ -424,11 +429,15 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-568] The days the layout covers, which is what is drawn.</summary>
     private (DateOnly First, DateOnly Last) Range() => CalendarRules.ViewRange(Layout, _anchor, Today, Shown);
 
-    /// <summary>[S-21887] The days asked for: those on screen, and after a day those its card lists beside it.</summary>
+    /// <summary>
+    /// The days asked for: those on screen; [S-21887] after a day those its card lists beside it; [S-21832] for a card that says what comes,
+    /// the ones ahead of today.
+    /// </summary>
     private (DateOnly First, DateOnly Last) Asked()
     {
         var (first, last) = Range();
-        return (first, Layout == CalendarStyle.Day ? last.AddDays(DayBoard.DaysAhead(_card.Width, _card.Height)) : last);
+        return CalendarForms.IsCard(_config) ? ComingRules.Loads(first, last, Today, _config is CalendarStripConfig ? NextMeetingRules.DaysAhead : ComingRules.Ahead)
+            : (first, Layout == CalendarStyle.Day ? last.AddDays(DayBoard.DaysAhead(_card.Width, _card.Height)) : last);
     }
 
     /// <summary>Whether a day is in the period on screen, so the today button can hide when it would do nothing.</summary>
@@ -625,7 +634,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     private double WidestTitle => CalendarForms.WidestTitle(Layout, _anchor.Year, _config.Period.Days, Strings.Current);
 
     /// <summary>The face stands without a head and draws the mark of a failed sync itself; rows have their list's.</summary>
-    private bool Bare => _shape.Form != CalendarForm.Headed && _shape is not { Form: CalendarForm.Bare, Face: CalendarFaceKind.Rows };
+    private bool Bare => _shape is { Form: CalendarForm.Bare, Face: not CalendarFaceKind.Rows };
 
     // -----------------------------------------------------------------------------------------
     // Drawing
@@ -659,8 +668,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
-        // The agenda, the week strip ([S-2285]), a day's list and what a search found draw their rows themselves; no other style has any.
-        if (!ready || !(Finding || Layout is CalendarStyle.Agenda or CalendarStyle.Week))
+        // The agenda and what a search found draw their rows themselves; no other style has any.
+        if (!ready || !(Finding || Layout == CalendarStyle.Agenda))
         {
             HideAgenda();
         }
@@ -669,6 +678,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         // period; the agenda, which always starts today, its name.
         Head.Title = Layout == CalendarStyle.Agenda
             ? CalendarStr.Calendar_Board_TodayTitle.Format(("date", LocaleFormat.Date(Strings.Current, Today, DateStyle.MonthDayShort)))
+            : _config is CalendarStripConfig ? ComingRules.Span(Strings.Current, Range().First, Range().Last)
             : _config is CalendarWeekConfig ? BoardWords.Span(Range().First, Range().Last, Strings.Current)
             : CalendarRules.Title(Layout, _anchor, Today, Shown, Strings.Current);
         UpdateState();
@@ -718,6 +728,13 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
+        if (CalendarForms.IsCard(_config))
+        {
+            DrawCard(width, height);
+            ShowNavigation(ready);
+            return;
+        }
+
         // [S-21880] The day, the week and the small agenda are boards.
         if (Boarded && !(Layout == CalendarStyle.Agenda && AgendaBoard.Lists(width, height)))
         {
@@ -727,47 +744,15 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
-        // [S-20930] The mark of a failed sync has its own room beside a face without a head, or the face gives way to a smaller one.
-        if (Marked && _shape is { Form: CalendarForm.Bare, Face: not CalendarFaceKind.Year })
+        // [S-20930] The mark of a failed sync has its own room beside a list without a head.
+        if (Marked && _shape.Form == CalendarForm.Bare)
         {
-            if (CalendarForms.MarkBeside(_shape.Face, width, height) is not { } room)
-            {
-                HideAgenda();
-                DrawSmall(CalendarForm.WeekRow, width, height);
-                return;
-            }
-
-            MarkAt(width - KitStatus.Side - 1, room.End > 0 ? FamilySpace.S1 : 1, width);
-            (width, height) = (width - room.End, height - room.Top);
-            _content.Margin = new Thickness(0, room.Top, room.End, 0);
+            MarkAt(width - KitStatus.Side - 1, FamilySpace.S1, width);
+            width -= CalendarForms.MarkRoom;
+            _content.Margin = new Thickness(0, 0, CalendarForms.MarkRoom, 0);
         }
 
-        // [S-20820] A card too small for its face; a message has its own small forms.
-        if (_shape.Form > CalendarForm.Bare)
-        {
-            HideAgenda();
-            DrawSmall(_shape.Form, width, height);
-            return;
-        }
-
-        switch (Layout)
-        {
-            case CalendarStyle.Week:
-                DrawWeek(width, height);
-                break;
-
-            case CalendarStyle.Year:
-                DrawYear(width, height);
-                break;
-
-            case CalendarStyle.Agenda:
-                DrawAgenda(width, height);
-                break;
-
-            default:
-                DrawMonth(width, height);
-                break;
-        }
+        DrawAgenda(width, height);
 
         // After drawing: the agenda only knows its pages once it has fitted them.
         ShowNavigation(ready);
