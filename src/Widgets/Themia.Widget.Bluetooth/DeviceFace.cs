@@ -25,6 +25,15 @@ public sealed record DeviceFacts(string Name, string Type, string Glyph, int? Pe
     /// <summary>[S-21676] Its connection where its signal is weak, "Weak signal"; empty else, or where the signal is not asked for.</summary>
     public string Weak { get; init; } = string.Empty;
 
+    /// <summary>[S-21670] <see cref="Why"/> said shorter and still true, the longest first ("Bluetooth is off", "Off"): a reason is never cut.</summary>
+    public IReadOnlyList<string> Shorter { get; init; } = [];
+
+    /// <summary>Every wording of why there is nothing to read, the longest first; none while it is connected.</summary>
+    public IReadOnlyList<string> Whys => Why is { } why ? [why, .. Shorter] : [];
+
+    /// <summary>[S-21675] The plate the whole card lies on where it has no ground of its own (root [S-20969]): a low figure never stands on a bare wallpaper. Null: none.</summary>
+    public ColourRole? Plate => Low ? ColourRole.CriticalGround : null;
+
     /// <summary>The percentage as the app writes one ("46 %").</summary>
     public string Battery { get; init; } = string.Empty;
 
@@ -51,6 +60,7 @@ public sealed record DeviceFacts(string Name, string Type, string Glyph, int? Pe
             device.Connected && connection ? connected : string.Empty,
             bars is null ? string.Empty : BluetoothRules.SignalLabel(device.SignalDbm)!)
         {
+            Shorter = device.Connected ? [] : Away(locale),
             Weak = bars <= 1 ? BluetoothStr.Bluetooth_Device_Weak.Text(locale) : string.Empty,
             Battery = device is { Connected: true, BatteryPercent: >= 0 and <= 100 and var percent } ? Formatting.Percent(locale, percent / 100.0) : string.Empty,
             Full = Formatting.Percent(locale, 1),
@@ -65,26 +75,29 @@ public sealed record DeviceFacts(string Name, string Type, string Glyph, int? Pe
     {
         ArgumentNullException.ThrowIfNull(config);
         var own = BluetoothStr.Bluetooth_Device_Label.Text(locale);
-        DeviceFacts None(string name, string why)
+        DeviceFacts None(string name, string why, IReadOnlyList<string> shorter)
         {
             var known = name.Length > 0;
             var kind = (BluetoothDeviceKind)DeviceKinds.FromName(name);
-            return new DeviceFacts(known ? name : own, known ? BluetoothRules.TypeLabel(kind, locale) : string.Empty, known ? DeviceItems.Glyph((DeviceKind)kind) : Glyphs.Bluetooth, null, why, string.Empty);
+            return new DeviceFacts(known ? name : own, known ? BluetoothRules.TypeLabel(kind, locale) : string.Empty, known ? DeviceItems.Glyph((DeviceKind)kind) : Glyphs.Bluetooth, null, why, string.Empty) { Shorter = shorter };
         }
 
         if (snapshot.Status != BluetoothStatus.Ok)
         {
-            return None(config.DeviceName, BluetoothRules.StatusMessage(snapshot.Status, locale));
+            return None(config.DeviceName, BluetoothRules.StatusMessage(snapshot.Status, locale), BluetoothRules.StatusShorter(snapshot.Status, locale));
         }
 
         var shows = config.Shows;
         var paired = BluetoothRules.Arrange(snapshot.Devices, connectedOnly: false, locale);
         var device = BluetoothItems.Pick(paired, config.Device);
         var facts = device is { } found ? Of(found, shows.Connection, shows.Signal, locale)
-            : config.Device.Length > 0 ? None(config.DeviceName, Strings.Get(locale, Str.Details_Disk_NotConnected))
-            : None(string.Empty, BluetoothRules.StatusMessage(BluetoothStatus.Ok, locale));
+            : config.Device.Length > 0 ? None(config.DeviceName, Strings.Get(locale, Str.Details_Disk_NotConnected), Away(locale))
+            : None(string.Empty, BluetoothRules.StatusMessage(BluetoothStatus.Ok, locale), BluetoothRules.StatusShorter(BluetoothStatus.Ok, locale));
         return config.OtherDevices ? facts with { Others = Rest(paired, device?.Id, shows.Connection, locale) } : facts;
     }
+
+    /// <summary>"Not connected" in a word.</summary>
+    private static IReadOnlyList<string> Away(Locale locale) => [Strings.Get(locale, Str.Toggle_Off)];
 
     /// <summary>[S-21670] Every other device: the low ones first, then the connected by their battery, the emptiest first, then those that report none, last those not connected.</summary>
     private static IReadOnlyList<DeviceFacts> Rest(IReadOnlyList<BluetoothDeviceEntry> paired, string? shown, bool connection, Locale locale)
@@ -130,7 +143,7 @@ public static class DeviceFace
         }
         else if (room.Bar <= 0 && width < CardForms.Narrow)
         {
-            Stack(face, facts, width, side);
+            Stack(face, facts, width, height, side);
         }
         else if (room.Bar <= 0 && (height < CardForms.Of(80) || (height < CardForms.Of(100) && width >= CardForms.Of(160) && Beside(face, facts, width, side))))
         {
@@ -158,11 +171,10 @@ public static class DeviceFace
 
         // What stands at the end: the figure, or the state in a word.
         var figure = Figure(facts, strong, FamilyType.Regular(strong));
-        var off = Str.Toggle_Off.Text();
         if (width < CardForms.Of(80))
         {
             IReadOnlyList<CardRun> middle = figure.Count > 0 ? face.Wide(figure) <= width ? figure : face.Wide([Digits(figure)]) <= width ? [Digits(figure)] : []
-                : facts.Why is not null && face.Fits(off, FamilyType.Caption, width) && width >= CardForms.Of(40) ? [new CardRun(off, FamilyType.Caption, ColourRole.TextSecondary)] : [];
+                : width >= CardForms.Of(40) && Reason(face, facts, FamilyType.Caption, width - (2 * FamilySpace.S1)) is { } why ? [new CardRun(why, FamilyType.Caption, ColourRole.TextSecondary)] : [];
             if (middle.Count > 0)
             {
                 face.Text(0, figure.Count > 0 ? y : caption, width, middle, CardAlign.Middle);
@@ -188,7 +200,7 @@ public static class DeviceFace
         var end = figure;
         if (figure.Count == 0)
         {
-            string[] says = facts.Why is { } why ? [why, off] : [facts.Weak, facts.Status];
+            IReadOnlyList<string> says = facts.Why is not null ? facts.Whys : [facts.Weak, facts.Status];
             foreach (var said in says.Where(s => s.Length > 0))
             {
                 end = [new CardRun(said, FamilyType.Caption, ColourRole.TextSecondary)];
@@ -198,7 +210,13 @@ public static class DeviceFace
                 }
             }
 
-            // A word that would push the glyph out is none.
+            // Why there is nothing to read is worth more than the glyph; its connection is not.
+            if (facts.Why is not null && face.Wide(end) is var alone && alone > room - FamilyShape.Icon - FamilySpace.GlyphGap && alone <= room)
+            {
+                face.Text(side, caption, room, end);
+                return;
+            }
+
             end = end.Count > 0 && face.Wide(end) <= room - FamilyShape.Icon - FamilySpace.GlyphGap ? end : [];
         }
 
@@ -231,19 +249,24 @@ public static class DeviceFace
         {
             var next = after + given + FamilySpace.GlyphGap;
             string[] says = facts.Low ? [Low()] : [facts.Weak, facts.Status];
-            if (says.FirstOrDefault(s => s.Length > 0 && next + face.Wide(s, FamilyType.Caption) <= left) is { } said)
+
+            // Beside a name in small type only what a card has the room for whose name is larger: that one says it too.
+            var held = named != FamilyType.BodyStrong ? face.Wide(facts.Name, FamilyType.BodyStrong) + face.Wide(Figure(facts, FamilyType.BodyStrong, FamilyType.Body)) - given - at + FamilySpace.S1 : 0;
+            if (says.FirstOrDefault(s => s.Length > 0 && next + face.Wide(s, FamilyType.Caption) + held <= left) is { } said)
             {
                 face.Text(next, caption, face.Wide(said, FamilyType.Caption), said, FamilyType.Caption, ColourRole.TextSecondary);
             }
         }
     }
 
-    /// <summary>[S-21673] Under 100 wide: what it is, its percentage and its bar, one under the other from 4.</summary>
-    private static void Stack(CardFace face, DeviceFacts facts, double width, double side)
+    /// <summary>[S-21673] Under 100 wide: what it is, its percentage and its bar, one under the other from 4; under the bar its state in a word where that is whole.</summary>
+    private static void Stack(CardFace face, DeviceFacts facts, double width, double height, double side)
     {
         var figure = Figure(facts, FamilyType.BodyStrong, FamilyType.Body);
         var least = Math.Min(side, width < CardForms.Row ? FamilySpace.S1 / 2 : FamilySpace.S1);
-        var x = figure.Count > 0 && face.Wide(figure) > width - (2 * side) && face.Wide([Digits(figure)]) > width - (2 * side) ? least
+        var must = facts.Why is not null ? facts.Whys[^1] : facts.Low ? Low() : string.Empty;
+        var x = !face.Fits(must, FamilyType.Caption, width - (2 * side)) && face.Fits(must, FamilyType.Caption, width - (2 * least)) ? least
+            : figure.Count > 0 && face.Wide(figure) > width - (2 * side) && face.Wide([Digits(figure)]) > width - (2 * side) ? least
             : FamilyShape.Icon > width - (2 * side) ? least : side;
         var room = width - (2 * x);
         if (figure.Count > 0 && face.Wide(figure) > room)
@@ -268,8 +291,8 @@ public static class DeviceFace
 
         if (figure.Count == 0)
         {
-            var word = facts.Why is null ? facts.Status : Str.Toggle_Off.Text();
-            word = face.Fits(word, FamilyType.Caption, room) ? word : facts.Why is null && face.Fits(facts.Type, FamilyType.Caption, room) ? facts.Type : string.Empty;
+            var word = facts.Why is not null ? Reason(face, facts, FamilyType.Caption, room) ?? string.Empty
+                : new[] { facts.Status, facts.Type }.FirstOrDefault(w => face.Fits(w, FamilyType.Caption, room)) ?? string.Empty;
             face.Text(x, y + FamilyShape.Icon, room, word, FamilyType.Caption, ColourRole.TextSecondary);
             return;
         }
@@ -277,11 +300,16 @@ public static class DeviceFace
         y += Caption;
         face.Text(x, y, room, figure);
         face.Add(new CardBar(new GraphBox(x, y + Body + FamilySpace.S1, room, FamilyShape.Track), Share(facts), Fill(facts)));
+        y += Body + FamilySpace.S1 + FamilyShape.Track + FamilySpace.S1;
+        if (y + Caption + FamilySpace.S1 <= height)
+        {
+            face.Text(x, y, room, State(face, facts, room), FamilyType.Caption, ColourRole.TextSecondary);
+        }
     }
 
     /// <summary>Whether its name stays whole beside any percentage at 28; else it stands over it.</summary>
     private static bool Beside(CardFace face, DeviceFacts facts, double width, double side)
-        => face.Fits(facts.Name, FamilyType.Caption, width - (2 * side) - (width >= CardForms.Of(240) ? FamilyShape.Icon + FamilySpace.GlyphGap : 0)
+        => face.Fits(facts.Name, FamilyType.Caption, width - (2 * side)
             - (facts.Percent is null ? 0 : face.Wide(Figure(facts with { Battery = facts.Full }, FamilyType.Big28, FamilyType.Unit(FamilyType.Big28))) + FamilySpace.ColumnGap));
 
     /// <summary>
@@ -311,15 +339,16 @@ public static class DeviceFace
         {
             var top = CardForms.Middle(height, Body + Caption);
             var said = facts.Why is null ? facts.Status : string.Empty;
-            var taken = said.Length > 0 && face.Fits(facts.Name, FamilyType.Caption, room - face.Wide(said, FamilyType.Body) - FamilySpace.ColumnGap) ? face.Wide(said, FamilyType.Body) : 0;
+            var end = face.Wide(said, FamilyType.Caption);
+            var taken = end > 0 && face.Fits(facts.Name, FamilyType.Caption, room - end - FamilySpace.ColumnGap) ? end : 0;
             Mark(top);
             Name(face, facts, x, top, taken > 0 ? room - taken - FamilySpace.ColumnGap : room, FamilyType.BodyStrong);
             if (taken > 0)
             {
-                face.Text(width - side - taken, top, taken, said, FamilyType.Body, align: CardAlign.End);
+                face.Text(width - side - taken, top + CardForms.Middle(Body, Caption), taken, said, FamilyType.Caption, ColourRole.TextSecondary, CardAlign.End);
             }
 
-            var under = facts.Why ?? (taken > 0 || said.Length == 0 ? facts.Type : said);
+            var under = Reason(face, facts, FamilyType.Caption, room) ?? (taken > 0 || said.Length == 0 ? facts.Type : said);
             face.Text(x, top + Body, room, under, FamilyType.Caption, ColourRole.TextSecondary);
             return;
         }
@@ -334,7 +363,7 @@ public static class DeviceFace
         face.Text(width - side - wide, y, wide, figure, CardAlign.End);
         y += line;
         face.Add(new CardBar(new GraphBox(x, y, room, FamilyShape.Track), Share(facts), Fill(facts)));
-        Foot(face, facts, x, y + FamilyShape.Track + FamilySpace.S1, room);
+        Foot(face, facts, x, y + FamilyShape.Track + FamilySpace.S1, room, typed: false);
     }
 
     /// <summary>
@@ -344,22 +373,24 @@ public static class DeviceFace
     private static void Card(CardFace face, DeviceFacts facts, DeviceRoom room, double side)
     {
         var (width, height) = (room.Width, room.Height);
-        var reading = Room(facts, room);
+
+        // A device without a figure is a state, no reading that comes and goes: what stands under it follows its words.
+        var reading = facts.Percent is null ? Read(new CardFace(face.Wide), facts, room, side, width - side) : Room(facts, room);
         var stacked = Rows.Fit(facts.Others.Count, width - (2 * side), height - reading - RuleGap - Label, FamilySpace.S3);
         var pane = CardForms.Of(Pane);
         var beside = Rows.Fit(facts.Others.Count, width - pane - FamilySpace.S3 - side, height - FamilySpace.S1 - Label, FamilySpace.S3);
         var panes = width >= CardForms.Wide && beside.Count > 0 && height + room.Bar >= CardForms.Of(130)
-            && (height + room.Bar < CardForms.Of(300) || (stacked.Count < facts.Others.Count && beside.Count > stacked.Count));
+            && beside.Count >= stacked.Count && (height + room.Bar < CardForms.Of(300) || beside.Count > stacked.Count);
         Read(face, facts, room, side, panes ? pane - FamilySpace.S3 : width - side);
         if (panes)
         {
             face.Add(new CardRule(new GraphBox(pane, 0, FamilyShape.Hairline, height)));
-            Others(face, facts.Others, beside, pane + FamilySpace.S3, FamilySpace.S1, width);
+            Others(face, facts.Others, beside, pane + FamilySpace.S3, FamilySpace.S1, room);
         }
         else if (stacked.Count > 0 && width >= CardForms.Of(160))
         {
             face.Add(new CardRule(new GraphBox(side, reading + RuleGap - FamilyShape.Hairline, width - (2 * side), FamilyShape.Hairline)));
-            Others(face, facts.Others, stacked, side, reading + RuleGap, width);
+            Others(face, facts.Others, stacked, side, reading + RuleGap, room);
         }
     }
 
@@ -377,35 +408,56 @@ public static class DeviceFace
     private static double Room(DeviceFacts facts, DeviceRoom room)
         => Top(room) + (room.Bar <= 0 || Slim(room.Width) ? Body : 0) + CardFace.Line(FamilyType.Big28) + (2 * FamilySpace.S1) + FamilyShape.Track + Caption + (facts.Signal.Length > 0 ? CardForms.Row : 0);
 
-    private static void Read(CardFace face, DeviceFacts facts, DeviceRoom room, double side, double end)
+    /// <summary>The device itself from the body's top; returns where its last line ends.</summary>
+    private static double Read(CardFace face, DeviceFacts facts, DeviceRoom room, double side, double end)
     {
         var y = Top(room);
         var wide = end - side;
         var slim = Slim(room.Width);
+
+        // Under 100 high its state is worth more than the largest step: the figure at 20, all of it in the middle of the height.
+        var tight = facts.Percent is not null && room.Bar <= 0 && room.Height < CardForms.Of(100);
+        var step = tight ? FamilyType.Title : FamilyType.Big28;
+        var gap = tight ? 0 : FamilySpace.S1;
+        var typed = false;
+        if (tight)
+        {
+            y = CardForms.Middle(room.Height, Body + CardFace.Line(step) + FamilyShape.Track + FamilySpace.S1 + Caption);
+        }
+
         if (room.Bar <= 0)
         {
-            Name(face, facts, side, y, wide, slim ? FamilyType.Body : FamilyType.BodyStrong);
+            // [S-21673] The tile of 110 x 100 says what it is in the place of a name it has no room for.
+            typed = slim && !tight && facts.Percent is not null && !Named(face, facts, wide) && wide < CardForms.Of(96) && face.Fits(facts.Type, FamilyType.BodyStrong, wide) && facts.Type.Length > 0;
+            Name(face, typed ? facts with { Name = facts.Type } : facts, side, y, wide, FamilyType.BodyStrong);
             y += Body;
         }
         else if (slim && facts.Percent is not null && facts.Type.Length > 0)
         {
             face.Text(side, y, wide, facts.Type, FamilyType.Body);
             y += Body;
+            typed = true;
         }
 
         if (facts.Percent is null)
         {
             // Under its name in Caption; under the title bar in the figure's place, what it is under it.
             var titled = room.Bar > 0;
-            var step = titled ? FamilyType.Body : FamilyType.Caption;
+            step = titled ? FamilyType.Body : FamilyType.Caption;
             var says = facts.Why ?? facts.Status;
             y += FamilySpace.S1;
             if (says.Length > 0)
             {
                 var line = CardFace.Line(step);
                 var most = (int)Math.Clamp(Math.Floor((room.Height - y - (titled ? Caption : 0)) / line), 1, 3);
-                var lines = Math.Min(most, (int)Math.Ceiling(face.Wide(says, step) / (wide * 0.8)));
-                if (face.Fits(says, step, wide) || lines <= 1)
+                var lines = face.Fits(says, step, wide) ? 1 : (int)Math.Ceiling(face.Wide(says, step) / (wide * 0.8));
+                if (lines > most)
+                {
+                    step = Reason(face, facts, step, wide) is null ? FamilyType.Caption : step;
+                    (says, lines, line) = (Reason(face, facts, step, wide) ?? says, 1, CardFace.Line(step));
+                }
+
+                if (lines <= 1)
                 {
                     face.Text(side, y, wide, says, step, facts.Why is null && titled ? ColourRole.TextPrimary : ColourRole.TextSecondary);
                     y += line;
@@ -420,28 +472,17 @@ public static class DeviceFace
             if (facts.Type.Length > 0 && y + Caption <= room.Height)
             {
                 face.Text(side, y, wide, facts.Type, FamilyType.Caption, ColourRole.TextSecondary);
+                y += Caption;
             }
 
-            return;
+            return y;
         }
 
-        face.Text(side, y, wide, Figure(facts, FamilyType.Big28, FamilyType.Unit(FamilyType.Big28)));
-        y += CardFace.Line(FamilyType.Big28) + FamilySpace.S1;
+        face.Text(side, y, wide, Figure(facts, step, FamilyType.Unit(step)));
+        y += CardFace.Line(step) + gap;
         face.Add(new CardBar(new GraphBox(side, y, wide, FamilyShape.Track), Share(facts), Fill(facts)));
         y += FamilyShape.Track + FamilySpace.S1;
-        if (y + Caption > room.Height)
-        {
-            return;
-        }
-
-        if (slim)
-        {
-            face.Text(side, y, wide, facts.Low ? Low() : face.Fits(facts.Weak, FamilyType.Caption, wide) && facts.Weak.Length > 0 ? facts.Weak : facts.Status, FamilyType.Caption, ColourRole.TextSecondary);
-        }
-        else
-        {
-            Foot(face, facts, side, y, wide);
-        }
+        Foot(face, facts, side, y, wide, typed);
 
         // [S-21676] The signal's strength is a fact for who asks for it: a row of its own under the reading.
         y += Caption;
@@ -456,14 +497,28 @@ public static class DeviceFace
             }
 
             face.Text(side + wide - strength, at, strength, facts.Signal, FamilyType.Caption, align: CardAlign.End);
+            y += CardForms.Row;
         }
+
+        return y;
     }
 
-    /// <summary>The line under the bar: what it is ("Pen · Low"), its connection at the end where both are whole (first where nobody knows what it is), a weak signal in its place.</summary>
-    private static void Foot(CardFace face, DeviceFacts facts, double x, double y, double room)
+    /// <summary>
+    /// The line under the bar: what it is ("Pen · Low"), its connection at the end where both are whole (first where nobody knows what it is), a weak
+    /// signal in its place. Where they are not, how it is comes before what it is. <paramref name="typed"/>: the card says what it is over the figure.
+    /// </summary>
+    private static void Foot(CardFace face, DeviceFacts facts, double x, double y, double room, bool typed)
     {
-        var type = Type(facts);
-        var own = Math.Min(room, face.Wide(type, FamilyType.Caption));
+        var type = typed ? facts.Low ? Low() : string.Empty : Type(facts);
+        var state = State(face, facts, room);
+        var both = face.Wide(type, FamilyType.Caption) + FamilySpace.ColumnGap + face.Wide(state, FamilyType.Caption) <= room;
+        if (!face.Fits(type, FamilyType.Caption, room) || (!facts.Low && !both && state.Length > 0))
+        {
+            face.Text(x, y, room, state, FamilyType.Caption, ColourRole.TextSecondary);
+            return;
+        }
+
+        var own = face.Wide(type, FamilyType.Caption);
         face.Text(x, y, own, type, FamilyType.Caption, ColourRole.TextSecondary);
         var left = room - own - FamilySpace.ColumnGap;
         string[] says = [facts.Weak, facts.Status];
@@ -475,7 +530,17 @@ public static class DeviceFace
         }
     }
 
-    /// <summary>Its name, on a smaller step where it is not whole; where it is on none in a small card, what it is in a word, else the name cut.</summary>
+    /// <summary>How it is in one word: low, else a weak signal, else its connection; the first that is whole in <paramref name="room"/>, else empty.</summary>
+    private static string State(CardFace face, DeviceFacts facts, double room)
+        => new[] { facts.Low ? Low() : string.Empty, facts.Weak, facts.Status }.FirstOrDefault(s => s.Length > 0 && face.Fits(s, FamilyType.Caption, room)) ?? string.Empty;
+
+    /// <summary>The longest true wording of why there is nothing to read that is whole in <paramref name="room"/>; null for none.</summary>
+    private static string? Reason(CardFace face, DeviceFacts facts, TypeStep step, double room) => facts.Whys.FirstOrDefault(w => face.Fits(w, step, room));
+
+    /// <summary>Whether its name is whole on any step it may stand on.</summary>
+    private static bool Named(CardFace face, DeviceFacts facts, double room) => face.Fits(facts.Name, FamilyType.Caption, room);
+
+    /// <summary>Its name, on a smaller step where it is not whole, cut where it is on none.</summary>
     private static void Name(CardFace face, DeviceFacts facts, double x, double y, double room, TypeStep step)
     {
         foreach (var smaller in new[] { step, CardFace.CaptionStrong, FamilyType.Caption })
@@ -487,8 +552,7 @@ public static class DeviceFace
             }
         }
 
-        var says = !face.Fits(facts.Name, step, room) && room < CardForms.Of(100) && facts.Type.Length > 0 && face.Fits(facts.Type, step, room) ? facts.Type : facts.Name;
-        face.Text(x, y, room, says, step, Named(facts));
+        face.Text(x, y, room, facts.Name, step, Named(facts));
     }
 
     // ---- the others -------------------------------------------------------------------------------------
@@ -511,33 +575,36 @@ public static class DeviceFace
     }
 
     /// <summary>[S-21674] "Other devices" and as many of them as stand whole; in columns they run down first.</summary>
-    private static void Others(CardFace face, IReadOnlyList<DeviceFacts> others, Rows rows, double x, double y, double card)
+    private static void Others(CardFace face, IReadOnlyList<DeviceFacts> others, Rows rows, double x, double y, DeviceRoom room)
     {
+        var card = room.Width;
         var end = card - (x < CardForms.Of(Pane) ? x : Math.Min(FamilySpace.S3, x));
         face.Text(x, y + CardForms.Middle(Label, Caption), end - x, BluetoothStr.Bluetooth_Device_Others.Text(), FamilyType.Caption, ColourRole.TextSecondary);
         y += Label;
         const double gap = 2 * FamilySpace.S3;
         var down = (int)Math.Ceiling(rows.Count / (double)rows.Columns);
-        var wide = Math.Floor((end - x + gap) / rows.Columns) - gap;
+
+        // On no card every figure keeps the room of a plate at its end, so none moves when it turns low.
+        var wide = Math.Floor((end - x + gap) / rows.Columns) - gap - (room.Bare ? FamilySpace.S1 : 0);
         for (var i = 0; i < rows.Count; i++)
         {
-            var box = new GraphBox(x + ((i / down) * (wide + gap)), y + ((i % down) * rows.Height), wide, rows.Height);
+            var box = new GraphBox(x + ((i / down) * (wide + gap + (room.Bare ? FamilySpace.S1 : 0))), y + ((i % down) * rows.Height), wide, rows.Height);
             if (rows.Dense)
             {
-                Dense(face, others[i], box, card);
+                Dense(face, others[i], box, card, room.Bare);
             }
             else
             {
-                Compact(face, others[i], box, card);
+                Compact(face, others[i], box, card, room.Bare);
             }
         }
     }
 
-    private static void Compact(CardFace face, DeviceFacts facts, GraphBox box, double card)
+    private static void Compact(CardFace face, DeviceFacts facts, GraphBox box, double card, bool bare)
     {
         var y = box.Y + CardForms.Middle(box.Height, Body);
         var x = Mark(face, facts, box, y, card);
-        var end = Value(face, facts, box, y);
+        var end = Value(face, facts, box, y, bare);
         var name = Math.Min(face.Wide(facts.Name, FamilyType.Body), end - x);
         face.Text(x, y, name, facts.Name, FamilyType.Body, Named(facts));
         var next = x + name + FamilySpace.GlyphGap;
@@ -548,7 +615,7 @@ public static class DeviceFace
         }
     }
 
-    private static void Dense(CardFace face, DeviceFacts facts, GraphBox box, double card)
+    private static void Dense(CardFace face, DeviceFacts facts, GraphBox box, double card, bool bare)
     {
         var y = box.Y + CardForms.Middle(box.Height, Body + Caption);
         var under = y + Body;
@@ -557,12 +624,12 @@ public static class DeviceFace
         {
             // Too narrow for both beside the name: what is read stands on the line under it.
             face.Text(x, y, box.X + box.Width - x, facts.Name, FamilyType.Body, Named(facts));
-            var left = Value(face, facts, box, under, small: true);
+            var left = Value(face, facts, box, under, bare, small: true);
             face.Text(x, under, left - x, Type(facts), FamilyType.Caption, ColourRole.TextSecondary);
             return;
         }
 
-        var end = Value(face, facts, box, y);
+        var end = Value(face, facts, box, y, bare);
         var bar = card >= CardForms.Of(400) && box.Width >= CardForms.Of(300) ? 2 * FactRows.Bar : FactRows.Bar;
         var stop = facts.Percent is null ? end : Math.Min(end, box.X + box.Width - bar - FamilySpace.ColumnGap);
         face.Text(x, y, Math.Max(0, stop - x), facts.Name, FamilyType.Body, Named(facts));
@@ -585,8 +652,8 @@ public static class DeviceFace
         return box.X + FamilyShape.Icon + FamilySpace.GlyphGap;
     }
 
-    /// <summary>What is read of a device at its line's end, its state in a word where nothing is; returns where the words before it end.</summary>
-    private static double Value(CardFace face, DeviceFacts facts, GraphBox box, double y, bool small = false)
+    /// <summary>What is read of a device at its line's end, its state in a word where nothing is; returns where the words before it end. On no card a low figure brings its plate ([S-21675]).</summary>
+    private static double Value(CardFace face, DeviceFacts facts, GraphBox box, double y, bool bare, bool small = false)
     {
         var end = box.X + box.Width;
         var figure = small ? Figure(facts, CardFace.CaptionStrong, FamilyType.Caption) : Figure(facts, FamilyType.BodyStrong, FamilyType.Body);
@@ -595,6 +662,11 @@ public static class DeviceFace
         if (wide <= 0)
         {
             return end;
+        }
+
+        if (bare && facts.Plate is { } plate)
+        {
+            face.Add(new CardPlate(new GraphBox(end - wide - FamilySpace.S1, y, wide + (2 * FamilySpace.S1), small ? Caption : Body), plate));
         }
 
         face.Text(end - wide, y + (small || figure.Count > 0 ? 0 : CardForms.Middle(Body, Caption)), wide, says, CardAlign.End);

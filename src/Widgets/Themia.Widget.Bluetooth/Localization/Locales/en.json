@@ -11,7 +11,10 @@
     "bluetooth.device.low",
     "bluetooth.device.weak",
     "bluetooth.device.others",
-    "bluetooth.device.signal"
+    "bluetooth.device.signal",
+    "bluetooth.device.radioOff",
+    "bluetooth.device.noRadio",
+    "bluetooth.device.none"
   ],
   "widgetsA.bluetooth.connected": "Connected",
   "widgetsA.bluetooth.kind.audio": "Audio",
@@ -44,6 +47,9 @@
   "bluetooth.device.weak": "Weak signal",
   "bluetooth.device.others": "Other devices",
   "bluetooth.device.signal": "Signal",
+  "bluetooth.device.radioOff": "Bluetooth is off",
+  "bluetooth.device.noRadio": "No Bluetooth",
+  "bluetooth.device.none": "No devices",
   "bluetooth.head.connected": "{count} connected",
   "bluetooth.head.connectedOf": "{count} of {total} connected",
   "bluetooth.head.low": "{count} low"

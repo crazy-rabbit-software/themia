@@ -113,7 +113,8 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   was chosen on its page (the config's `deviceName`, kept while the device is paired no more; `BluetoothMenu.Choose`); with no
   device chosen it is the widget's own name. Tests `DeviceFaceTests.S16663_`.
 - **[S-21670]** **What it says of a device** (`DeviceFacts`): its name, what it is, its battery, its connection; a kind that is not known is not said. A device that is not connected says "Not connected" whatever the Connection switch says, and no battery:
-  Windows keeps the last level it saw. Tests `DeviceFaceTests.S21670_`.
+  Windows keeps the last level it saw. Why there is nothing to read is never cut: a card too small for the sentence says a shorter one that is as true
+  (`BluetoothRules.StatusShorter`: "Bluetooth is off", "Off"; while the devices are read "Reading…", never "Off"). Tests `DeviceFaceTests.S21670_`.
 - **[S-21671]** **One design; the box picks its form** (owner, 2026-12-23, WR-171; `DeviceFace`, pure; natural 300 x 60). Tests walk
   every box from 20 to 800 on both axes: all whole, nothing over another, a larger card never says less nor smaller.
 - **[S-21672]** **A title bar with the device's name from 130 high and 100 wide** ([S-20290]'s, without a search), below that the face names it
@@ -121,17 +122,21 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   dropped on load and said in the log ([S-1050]).
 - **[S-21673]** **The forms**, each with the mark of what it is at 16 beside the name, never larger:
   under 60 high one line (the percentage alone under 80 wide; then the mark; then the name and the connection), in Caption under 30 high;
-  under 100 wide the type, the percentage and the bar under one another;
-  to 100 high the name and the percentage (20, from 80 high 28) on one line over the bar, under it the type and at the end the connection;
+  under 100 wide the type, the percentage and the bar under one another, from 72 high its state in a word under them;
+  to 100 high the name and the percentage (20, from 80 high 28) on one line over the bar, under it the type and at the end the connection; from 80 high
+  a name that is not whole beside the percentage stands over it, at 20;
   larger the percentage at 28 under the name, the bar, that line, then the other devices.
-  A device without a battery says its connection in the figure's place; no bar. The room a percentage takes is always that of 100 %, so no form
+  Under the bar how it is comes before what it is where both are not whole. A name is cut, never what the device is in its place, but on the tile of
+  110 x 100, which has no room for one: that says the type once.
+  A device without a battery says its connection in the figure's place, in Caption, and the other devices follow its last line; no bar. The room a percentage takes is always that of 100 %, so no form
   changes with a reading; a name that is whole only without the glyph stands without it.
 - **[S-21674]** **Other devices** (a switch, on on a new card): from 200 high the other paired devices stand under the device, a rule and a label of 24
   over them, from 600 wide on a low card beside it, in columns of 220 at least; 40 high with their connection where all stand so, else 30.
   Order: a low battery first, then the connected by their battery, then those that report none, then those not connected. No list: none is
   clicked, whole or not there, no scrolling.
 - **[S-21675]** **Low** (20 % and under, [S-3254]) colours the figure and the bar's filled part and says "Low" after the type; nothing else takes a
-  colour, and a device that is not connected is a state, never a warning.
+  colour, and a device that is not connected is a state, never a warning. On a Transparent card the device's own low battery brings the plate of
+  root [S-20969] under the whole card, another device's one under its figure, 4 wider at each side, whose room every figure there keeps. Tests `DeviceFaceTests.S21675_`.
 - **[S-21676]** **The signal** (its switch, off on a new card): in words only where it matters, "Weak signal" in the connection's place from one bar
   down ([S-1256]); its strength ("−52 dBm") is a row of its own under the reading of a larger card, never in the line. Tests `DeviceFaceTests.S21670_`.
 - **[S-16664]** **Every paired device can be chosen** (WR-73, owner, 2026-12-11: "in the bluetooth device widget i am not able

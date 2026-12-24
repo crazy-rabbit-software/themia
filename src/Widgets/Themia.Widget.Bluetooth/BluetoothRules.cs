@@ -97,6 +97,17 @@ public static class BluetoothRules
         _ => BluetoothStr.WidgetsA_Bluetooth_Status_None,
     }).Text(locale);
 
+    /// <summary>[S-21670] <see cref="StatusMessage"/> said shorter, the longest first, each as true as the sentence: what is not read yet is never "Off".</summary>
+    public static IReadOnlyList<string> StatusShorter(BluetoothStatus status, Locale locale) => status switch
+    {
+        BluetoothStatus.Loading => [Strings.Get(locale, Str.Facts_Reading)],
+        BluetoothStatus.NoRadio => [BluetoothStr.Bluetooth_Device_NoRadio.Text(locale)],
+        BluetoothStatus.RadioOff => [BluetoothStr.Bluetooth_Device_RadioOff.Text(locale), Strings.Get(locale, Str.Toggle_Off)],
+        BluetoothStatus.PermissionDenied => [Strings.Get(locale, Str.Message_NotAllowed), Strings.Get(locale, Str.Message_Denied)],
+        BluetoothStatus.Failed => [Strings.Get(locale, Str.Message_Failed)],
+        _ => [BluetoothStr.Bluetooth_Device_None.Text(locale)],
+    };
+
     /// <summary>The devices merged, filtered and ordered (<see cref="DeviceRules.Arrange"/>), a nameless one called "Unknown device".</summary>
     public static List<BluetoothDeviceEntry> Arrange(IEnumerable<BluetoothDeviceEntry> devices, bool connectedOnly, Locale locale)
         => DeviceRules.Arrange(devices, connectedOnly, BluetoothStr.WidgetsA_Bluetooth_UnknownDevice.Text(locale));

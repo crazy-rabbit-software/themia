@@ -26,16 +26,22 @@ public sealed class DeviceFaceTests
         return DeviceFacts.From(new BluetoothSnapshot(BluetoothStatus.Ok, [Keyboard, Pen, Phone, Mouse, Headphones]), config, Locale.En);
     }
 
-    public static TheoryData<string> Devices => ["keyboard", "pen", "phone", "mouse", "gone", "long", "signal", "alone"];
+    public static TheoryData<string> Devices => ["keyboard", "pen", "phone", "mouse", "gone", "long", "signal", "alone", "off", "loading", "weak"];
 
     private static DeviceFacts Of(string name) => name switch
     {
         "gone" => Facts("gone", new BluetoothDeviceConfig { DeviceName = "Sony WH-1000XM4" }),
         "long" => Facts("pen") with { Name = "Microsoft Surface Precision Keyboard of the meeting room" },
         "signal" => Facts("keyboard", new BluetoothDeviceConfig { HiddenDetails = [] }),
+        "off" => State(BluetoothStatus.RadioOff),
+        "loading" => State(BluetoothStatus.Loading),
+        "weak" => Facts("keyboard") with { Weak = "Weak signal" },
         "alone" => Facts("keyboard", new BluetoothDeviceConfig { OtherDevices = false }),
         _ => Facts(name),
     };
+
+    private static DeviceFacts State(BluetoothStatus status)
+        => DeviceFacts.From(BluetoothSnapshot.Of(status), new BluetoothDeviceConfig { Device = "keyboard", DeviceName = "Keychron K3" }, Locale.En);
 
     /// <summary>The room under the title bar the host leaves: the bar from 130 high and 100 wide.</summary>
     private static DeviceRoom Room(double width, double height, bool bare = false)
@@ -181,14 +187,89 @@ public sealed class DeviceFaceTests
                 said["bar"] = 1;
             }
 
-            if (facts.Why is { } why && texts.Any(t => t.Text == why && !t.Cut))
+            if (texts.Any(t => !t.Cut && facts.Whys.Contains(t.Text)))
             {
                 said["why"] = 1;
+            }
+
+            // How it is: low, a weak signal or connected, each whole wherever it stands ("Pen · Low").
+            if (texts.Any(t => !t.Cut && (t.Text == "Low" || t.Text.EndsWith("· Low", StringComparison.Ordinal) || (facts.Why is null && (t.Text == facts.Status || t.Text == facts.Weak)))))
+            {
+                said["state"] = 1;
+            }
+
+            // Beside "Low" its connection too, once a card has said both.
+            if (facts.Low && facts.Status.Length > 0 && texts.Any(t => !t.Cut && t.Text == facts.Status && t.Box.X < room.Width && t.Box.Y > 0))
+            {
+                said["connection"] = 1;
             }
 
             said["others"] = facts.Others.Count(o => texts.Any(t => t.Text == o.Name && !t.Cut));
             return said;
         }
+    }
+
+    /// <summary>Before, a radio that was off was cut at 130 x 70 and one not read yet said "Off".</summary>
+    [Theory]
+    [InlineData(BluetoothStatus.Loading)]
+    [InlineData(BluetoothStatus.RadioOff)]
+    [InlineData(BluetoothStatus.NoRadio)]
+    [InlineData(BluetoothStatus.PermissionDenied)]
+    [InlineData(BluetoothStatus.Failed)]
+    public void S21670_a_reason_is_said_whole_in_a_wording_that_is_true(BluetoothStatus status)
+    {
+        var facts = State(status);
+        Assert.Equal(status == BluetoothStatus.RadioOff, facts.Whys.Contains("Off"));
+        foreach (var width in CardBoxes.Sides)
+        {
+            foreach (var height in CardBoxes.Sides)
+            {
+                // Beside its name and what it is, every word on the card is one of the reason's; a sentence on several lines is whole.
+                foreach (var text in DeviceFace.Fit(facts, Room(width, height), CardBoxes.Wide).OfType<CardText>().Where(t => t.Text != facts.Name && t.Text != facts.Type))
+                {
+                    Assert.True(!text.Cut && facts.Whys.Contains(text.Text), $"{status} {width}x{height}: {text}");
+                }
+            }
+        }
+
+        Assert.Contains(DeviceFace.Fit(facts, Room(130, 70), CardBoxes.Wide).OfType<CardText>(), t => facts.Whys.Contains(t.Text));
+    }
+
+    /// <summary>Before, a low figure was red text on the bare wallpaper, the device's own and the others'.</summary>
+    [Fact]
+    public void S21675_a_low_figure_on_no_card_lies_on_a_plate()
+    {
+        // The device's own: the whole card's, as the battery card's.
+        Assert.Equal(ColourRole.CriticalGround, Of("pen").Plate);
+        Assert.All(new[] { "keyboard", "mouse", "phone", "off" }, d => Assert.Null(Of(d).Plate));
+
+        // Another device's: its figure's own, and none on a card. Every other figure ends where that one does.
+        foreach (var (width, height) in new[] { (200d, 300d), (300, 300), (420, 420), (700, 200) })
+        {
+            var bare = DeviceFace.Fit(Of("keyboard"), Room(width, height, bare: true), CardBoxes.Wide);
+            var plate = Assert.Single(bare.OfType<CardPlate>());
+            var low = Assert.Single(bare.OfType<CardText>(), t => t.Text.StartsWith("18", StringComparison.Ordinal));
+            Assert.Equal((low.Box.X - 4, low.Box.Width + 8), (plate.Box.X, plate.Box.Width));
+            Assert.Empty(DeviceFace.Fit(Of("keyboard"), Room(width, height), CardBoxes.Wide).OfType<CardPlate>());
+        }
+    }
+
+    /// <summary>A name is cut, never what the device is in its place; only the tile of 110 x 100 says that, and then once.</summary>
+    [Fact]
+    public void S21673_what_it_is_never_stands_twice()
+    {
+        var facts = Of("long") with { Others = [] };
+        foreach (var width in CardBoxes.Sides)
+        {
+            foreach (var height in CardBoxes.Sides.Where(h => h <= 120))
+            {
+                var texts = DeviceFace.Fit(facts, Room(width, height), CardBoxes.Wide).OfType<CardText>().ToList();
+                Assert.True(texts.Count(t => t.Text.StartsWith(facts.Type, StringComparison.Ordinal)) <= 1, $"{width}x{height}");
+            }
+        }
+
+        Assert.Equal(["Pen", "Low"], DeviceFace.Fit(facts, Room(110, 100), CardBoxes.Wide).OfType<CardText>().Where(t => !t.Text.StartsWith("18", StringComparison.Ordinal)).Select(t => t.Text));
+        Assert.Contains(DeviceFace.Fit(facts, Room(130, 70), CardBoxes.Wide).OfType<CardText>(), t => t.Text == facts.Name && t.Cut);
     }
 
     [Fact]

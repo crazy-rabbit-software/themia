@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
@@ -39,6 +40,12 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     private WidgetArea _area;
     private double _bar;
     private bool _bare;
+
+    /// <summary>Whether it stands on no ground at all: none of the card's, none of its own.</summary>
+    private bool _edgeless;
+
+    /// <summary>[S-21675] What a low battery lies on where the card has no ground: the whole card's, its title bar's too.</summary>
+    private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private IDisposable? _watch;
     private Ticker? _ticker;
     private bool _signal;
@@ -54,8 +61,9 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         _frame.Least(static () => new HeadItem(DeviceFace.BarWidth, DeviceFace.BarBody, Own: true), host);
         _frame.BodySized = Stand;
         _frame.Add(_face);
+        Children.Add(_plate);
         Children.Add(_frame);
-        _face.Show((width, height, wide) => DeviceFace.Fit(_facts, new DeviceRoom(width, height, _bar, _bare), wide));
+        Draw();
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
     }
 
@@ -75,8 +83,6 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     public void ApplyGround(WidgetGround ground)
     {
         _bare = ground == WidgetGround.Transparent;
-        _frame.Ground = ground;
-        _frame.Apart = _bare;
         Draw();
     }
 
@@ -172,7 +178,31 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         Draw();
     }
 
-    private void Draw() => _face.Show((width, height, wide) => DeviceFace.Fit(_facts, new DeviceRoom(width, height, _bar, _bare), wide));
+    /// <summary>The face; on its plate everything stands as on a card.</summary>
+    private void Draw()
+    {
+        var plate = _bare ? _facts.Plate : null;
+        _plate.Visibility = plate is null ? Visibility.Collapsed : Visibility.Visible;
+        if (plate is { } role)
+        {
+            _plate.Background = Family.Brush(role);
+        }
+
+        var edgeless = _bare && plate is null;
+        if (edgeless != _edgeless)
+        {
+            _edgeless = edgeless;
+            _frame.Apart = edgeless;
+            _frame.Ground = edgeless ? WidgetGround.Transparent : WidgetGround.Card;
+            if (_area.IsMeasured)
+            {
+                Stand(_frame.Size(_area));
+                return;
+            }
+        }
+
+        _face.Show((width, height, wide) => DeviceFace.Fit(_facts, new DeviceRoom(width, height, _bar, _edgeless), wide));
+    }
 
     /// <summary>Hold <paramref name="snapshot"/> in place of the radio's.</summary>
     internal void HoldSample(BluetoothSnapshot snapshot)
