@@ -1296,6 +1296,26 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-20791] The title's whole width at its natural type.</summary>
     internal double TitleRoom => NaturalTitle();
 
+    /// <summary>[S-21515] The whole width of the title's own name, and of <paramref name="aside"/> after it with its space, whether it stands or not.</summary>
+    internal (double Name, double Aside) Rooms(string aside)
+    {
+        var name = Width(new TextBlock { Text = _name, FontSize = FamilyType.BodyStrong.FontSize, FontWeight = _title.FontWeight, FontFamily = _title.FontFamily });
+        if (string.IsNullOrEmpty(aside))
+        {
+            return (name, 0);
+        }
+
+        var words = new TextBlock { FontFamily = _title.FontFamily };
+        words.Inlines.Add(Family.Run(FamilyType.Body, ColourRole.TextSecondary, "\u00A0" + aside + "\u200B"));
+        return (name, Width(words));
+
+        static double Width(TextBlock text)
+        {
+            text.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            return Math.Ceiling(text.DesiredSize.Width);
+        }
+    }
+
     /// <summary>The title's whole width, as it would stand with room to spare.</summary>
     private double TitleWidth() => WidthOf(_name);
 

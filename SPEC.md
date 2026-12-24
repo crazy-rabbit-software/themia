@@ -6651,16 +6651,18 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   under 100 wide two centred lines, under 50 high one row, under 90 a row of two lines, else a tile; from 200 by 130 a panel under the
   lists' title bar. A kind hands it words, figures and buttons (`TimeShown`) and places nothing itself. In a panel the figure stands at the
   top left, two facts beside it (one group, 24 after it, at most 240 wide) or, in a card under 260 or where they do not fit, under it. What
-  does not fit whole is left out, the longest wording first; only a name may end in an ellipsis. What is left over stays empty at the foot.
+  does not fit whole is left out, the longest wording first; only a name the user typed may end in an ellipsis, one the kind words takes its shorter wording. What is left over stays empty at the foot.
 - **[S-21511]** **The figure is one translated sentence** (`TimeFigure`): what holds a digit is the figure, the words round it its unit,
   smaller and secondary, a narrow space after the digits. A card with nothing to count says one sentence whole instead
   (`TimeShown.Says`), its buttons beside it in a row and under it in a higher card.
 - **[S-21512]** **One table of steps** (`TimeSteps`): 14 in a thin row, 20 in a row, 28 in a tile, 40 in a panel, 68 from 400 by 300 or from
   800 wide; picked from the widest text the figure can have, the next smaller where that does not fit. A larger panel never draws the
-  figure smaller and never loses its facts or its strip to a larger one.
-- **[S-21513]** **Its buttons** (`TimeAction`): in the title bar at the bar's size; in a row at the end from 260 wide, in a tile on the first
-  line (one under 160 wide), 22 square, with the bar hidden at the end of the figure's line. A switch keeps its one size. What must be
-  answered (`Answers`) takes the strip's place in a panel, the end of a row, the foot of a tile, as words. In the title bar all glyph
+  figure smaller and never loses its facts or its strip to a larger one; a card of any form says all that a smaller one it holds says:
+  the name, the figure, when that is, a button (a ring's answers come before its words).
+- **[S-21513]** **Its buttons** (`TimeAction`): in the title bar at the bar's size; in a row at the end from 260 wide, where they cost
+  the name no letter and the words beside it nothing (the figure takes its smaller step first), in a tile on the first
+  line (one under 160 wide, and until the whole name stands beside them all), 22 square, with the bar hidden at the end of the figure's line. A switch keeps its one size. What must be
+  answered (`Answers`) takes the strip's place in a panel, the end of a row, the foot of a tile, as words, there under what the card says of the moment once it is high enough for both. In the title bar all glyph
   buttons stand (three too), or the first alone, or none (`TimeFrameLayout.BarButtons`): more than one never costs the title a letter.
 - **[S-21514]** **The strip shows the whole span** (`TimeStrip`): segments 4 high, 4 apart, past ones the accent at 45 %, the present one the
   accent, what is to come the track, what is set but off grey; its labels take the longest wording that stays 6 apart, else those in the
@@ -6668,6 +6670,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   line ([S-21002]). Either stands 12 under the last line over it at every size, less only where the card ends: bare room is under the
   strip, never over it. In a panel a fact that leaves the running line no 8 clear goes; a row too low for text and line has no line.
 - **[S-21515]** **A title bar's aside** (`HeadView.Aside`): regular secondary words after the title ("2 of 4", "paused"), no part of the name.
+  It is the first to leave the bar, before any button (`TimeFrameLayout.BarAside`): no button comes or goes with a state's word.
 - **[S-21516]** **Rows under the strip** are facts ([S-21003]) or the kind's own table: whole ones, facts never a single one and with a caption over
   them once three fit, a table from its heading and one row, in the place of the strip it says again where it has the room; from 560 wide
   in a column of their own.
