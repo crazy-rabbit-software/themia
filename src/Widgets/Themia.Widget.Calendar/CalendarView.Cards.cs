@@ -185,41 +185,36 @@ internal sealed partial class CalendarView
 
     // ---- the title bar's figure --------------------------------------------------------------------------
 
-    /// <summary>[S-21827] [S-21888] The figure before the bar's buttons, where the bar has room for it: a board's or a card's.</summary>
+    /// <summary>
+    /// [S-21827] [S-21888] What the bar says of its period, its phrase: a board's or a card's, the fullest wording that has room beside the title and every
+    /// button. The title is a date, never cut for it: the phrase has no figure that would outlast its letters ([S-22488]).
+    /// </summary>
     private void ShowFigure(bool ready)
     {
-        IReadOnlyList<Said> pieces = !ready ? []
-            : Boarded ? [.. BoardFigure().Select(p => new Said(p.Text, p.Role, p.Strong))]
-            : Finding || _shape.Form != CalendarForm.Headed ? []
-            : _card.Width >= (_config is Themia.Core.Model.CalendarWidgetConfig ? CardBar.YearFigureWidth : CardBar.FigureWidth) * Unit ? Figure() : [];
-        _figure.Inlines.Clear();
-        foreach (var piece in pieces.Where(p => p.Text.Length > 0))
-        {
-            _figure.Inlines.Add(Family.Run(FamilyType.Caption with { SemiBold = piece.Strong }, piece.Role, piece.Text));
-        }
-
-        _paging.Want(_figure, pieces.Count > 0);
+        Head.PhraseFigure = HeadPhrase.NoFigure;
+        Head.Phrase = !ready || _shape.Form != CalendarForm.Headed ? null
+            : Boarded ? HeadPhrase.Of(new ItemFact([.. BoardFigure().Select(p => new ItemRun(p.Text, p.Role, p.Strong))]))
+            : HeadPhrase.Wordings(Figure(), HeadPhrase.NoFigure).Words.FirstOrDefault(w =>
+                CalendarForms.Figured(_card.Width, WidestTitle, _ruler.Wide(w.Text, FamilyType.Caption), _problems.Count > 0));
     }
 
-    private Said[] Figure()
+    /// <summary>[S-21827] What a card's bar says: the week of its day, of a year the days left too, of a strip its booked hours.</summary>
+    private ItemFact? Figure()
     {
         var today = Today;
         switch (_config)
         {
             case Themia.Core.Model.CalendarYearConfig:
-                return _anchor.Year != today.Year
-                    ? []
-                    : [new Said(CalendarStr.Calendar_WeekAndLeft.Format(("week", WeekText(today)), ("left", CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(today)))), ColourRole.TextSecondary)];
+                return _anchor.Year != today.Year ? null
+                    : ItemFact.Of(CalendarStr.Calendar_WeekAndLeft.Format(("week", WeekText(today)), ("left", CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(today)))));
 
             case Themia.Core.Model.CalendarStripConfig:
                 var (first, last) = Range();
                 var booked = Booked(first, last);
-                return booked <= TimeSpan.Zero
-                    ? []
-                    : [new Said(CardWords.Booked(Strings.Current, booked), ColourRole.TextSecondary)];
+                return booked <= TimeSpan.Zero ? null : ItemFact.Of(CardWords.Booked(Strings.Current, booked));
 
             default:
-                return (SelectedInView ? _selected : InView(today) ? today : null) is { } day ? [new Said(WeekText(day), ColourRole.TextSecondary)] : [];
+                return (SelectedInView ? _selected : InView(today) ? today : null) is { } day ? ItemFact.Of(WeekText(day)) : null;
         }
     }
 
