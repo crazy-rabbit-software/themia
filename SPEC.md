@@ -6681,7 +6681,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   It is the first to leave the bar, before any button (`TimeFrameLayout.BarAside`): no button comes or goes with a state's word.
   On a card's edge the last glyph stands as the title bar's own does ([S-22487]).
 - **[S-21516]** **Rows under the strip** are facts ([S-21003]) or the kind's own table: whole ones, facts never a single one and with a caption over
-  them once three fit, a table from its heading and one row, in the place of the strip it says again where it has the room; from 560 wide
+  them once three fit, a table from its heading and one row; from 560 wide
   in a column of their own.
 - **[S-21517]** **The frame's words** (`TimeWords`): the time until a moment is `Formatting.Duration`'s in two units ([S-22030]), a begun minute counted whole; "in 20h 3m";
   "Today", "Tomorrow", else the weekday; "Friday, Dec 25"; two letters of a weekday. Tests `TimeWordsTests`.

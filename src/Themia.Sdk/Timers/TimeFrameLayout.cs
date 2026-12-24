@@ -906,13 +906,6 @@ public static class TimeFrameLayout
             }
         }
 
-        // A table that says what the strip draws takes its place, wherever it has the room.
-        TimeRowsPlan? inPlace = null;
-        if (!columns && answers.Count == 0 && shown.Rows?.Invoke(at) is { ForStrip: true } table)
-        {
-            inPlace = Rows(table, side, y + Inset, column, room - y - Inset, m);
-        }
-
         if (answers.Count > 0)
         {
             if (y + StripGap + FamilyShape.Button <= room + FamilySpace.S1)
@@ -921,10 +914,6 @@ public static class TimeFrameLayout
                 y += StripGap + FamilyShape.Button;
                 stripped = true;
             }
-        }
-        else if (inPlace is not null)
-        {
-            (stripped, aside) = (true, null);
         }
         else if (aside is not null)
         {
@@ -969,10 +958,10 @@ public static class TimeFrameLayout
         if (shown.Rows is { } listed && answers.Count == 0 && !footed)
         {
             var x = columns ? side + column + FamilySpace.S6 : side;
-            var start = columns ? Inset : y + (strips is null || inPlace is not null ? Inset : FamilySpace.S2);
+            var start = columns ? Inset : y + (strips is null ? Inset : FamilySpace.S2);
             var wide = width - side - x;
             said = listed(at with { Width = wide });
-            rows = inPlace ?? (said is { ForStrip: true } && !columns ? null : Rows(said, x, start, wide, room - start, m));
+            rows = Rows(said, x, start, wide, room - start, m);
         }
 
         if (shown.Tail is { } tail && stripped && aside is null && tail(at) is { } ends)

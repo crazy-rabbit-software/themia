@@ -61,12 +61,6 @@ public sealed record TimeRows(IReadOnlyList<FactRow> Facts)
     /// <summary>The same facts under the heading, which then says the word they share ("Then"); null: as they are.</summary>
     public IReadOnlyList<FactRow>? Under { get; init; }
 
-    /// <summary>
-    /// The rows stand in the strip's place where they have the room, and the strip where they do not (a lap table says what the strip of laps
-    /// draws); false: under it. In a column of their own they stand beside it either way.
-    /// </summary>
-    public bool ForStrip { get; init; }
-
     /// <summary>The rows of the kind's own table, which it draws in the box it is told.</summary>
     public int Table { get; init; }
 
