@@ -72,6 +72,22 @@ public sealed class BinCardTests
     }
 
     [Fact]
+    public void S21694_the_lines_of_a_stack_begin_where_the_tiles_do_from_80_wide()
+    {
+        foreach (var words in new[] { Full, Wide, Empty })
+        {
+            foreach (var (width, height) in new[] { (80, 60), (80, 80), (90, 90), (80, 100), (110, 80), (110, 100), (130, 100) })
+            {
+                var card = Lay(width, height, words).Where(p => p.Part is BinPart.Name or BinPart.Figure or BinPart.Count && p.Side != BinSide.Right).ToList();
+                Assert.All(card, p => Assert.Equal((BinSide.Left, card[0].Box.X), (p.Side, p.Box.X)));
+                Assert.InRange(card[0].Box.X, FamilySpace.S1, FamilySpace.Inset);
+            }
+
+            Assert.All(Lay(60, 160, words), p => Assert.Equal(BinSide.Middle, p.Side));
+        }
+    }
+
+    [Fact]
     public void S21694_no_form_changes_with_the_figure()
     {
         var other = new List<string>();
@@ -211,13 +227,16 @@ public sealed class BinCardTests
     }
 
     [Fact]
-    public void S21692_an_empty_bin_is_a_word_in_the_small_forms_and_a_sentence_under_the_title_bar()
+    public void S21692_an_empty_bin_is_a_word_and_a_sentence_where_nothing_names_it()
     {
         Assert.Equal([BinPart.Number], Parts(20, 20, Empty));
         Assert.Equal(["Recycle Bin", "Empty"], Lay(300, 60, Empty).Select(p => p.Text));
         Assert.Equal(FamilyType.Body, Lay(300, 60, Empty)[1].Step);
         Assert.Equal(FamilyType.BodyStrong, Lay(110, 100, Empty)[1].Step);
-        Assert.Equal([BinPart.Message], Parts(300, 200, Empty));
+        Assert.Equal((BinPart.Message, "Empty"), (Lay(300, 200, Empty).Single().Part, Lay(300, 200, Empty).Single().Text));
+
+        // Without a title bar nothing names the bin: the panel says the whole sentence.
+        Assert.Equal((BinPart.Message, string.Empty), (BinCard.Lay(300, 200, 200, Empty, Ruler).Single().Part, BinCard.Lay(300, 200, 200, Empty, Ruler).Single().Text));
         Assert.Equal("Counting…", Lay(300, 200, Counting).Single().Text);
     }
 

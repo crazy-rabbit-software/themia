@@ -186,7 +186,7 @@ internal sealed partial class BinPanel(ItemList largest, ItemList last) : Placed
 
     private static string Words(BinPlace place) => place.Part switch
     {
-        BinPart.Message => RecycleBinStr.RecycleBin_EmptySentence.Text(),
+        BinPart.Message when place.Text.Length == 0 => RecycleBinStr.RecycleBin_EmptySentence.Text(),
         BinPart.LargestHead => RecycleBinStr.RecycleBin_Largest.Text(),
         BinPart.LastHead => RecycleBinStr.RecycleBin_DeletedLast.Text(),
         _ => place.Text,
