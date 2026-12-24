@@ -1701,11 +1701,12 @@ One frame for the cards that answer a question from data over time (the weather,
   A strip writes the figure bare until its name ("25 EU index") stands beside the sentence and one of the line's two longest wordings; the longest never
   stands without that name, so a wider strip loses neither.
 - **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
-  its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
-  then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). In a row and a block a line's `LineWhole` goes down to the legible floor before a wording that says less; a
-  strip's sentence gives a word for its line unless the kind keeps it (`StripKeepsAnswer`). Nothing ends in an ellipsis. A sentence never stands on a lower step
-  in a box that contains one where it stood on a higher: a short form stands on Title only where the line under it says all it leaves out, else on Strong, and a
-  sentence that has no room on Title beside its figure where that first comes has Strong before it, too. Whether a wording fits is asked of the
+  its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width, and words and units outrank the step: the longest one Strong has room for, on Title only where
+  that holds it whole, so no wider box says less; the same with the figure gone, then the whole one a step under Strong,
+  then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). A line's `LineWhole` goes down to the legible floor before a wording that says less; a
+  strip's sentence gives a word for its line unless the kind keeps it (`StripKeepsAnswer`), and its figure waits for that whole line: no fact goes for it. Nothing ends in an ellipsis. A sentence steps down
+  in a box that contains one where it stood on a higher step only for its whole words beside the figure that comes there: a short form stands on Title only where the line under it says all it leaves out, else on Strong, and a
+  sentence that has no wording on Title beside its figure where that first comes has Strong before it, too. Whether a wording fits is asked of the
   widest that could stand in its place (`AnswerText.Holding`: the seven weekdays, every band, the coldest reading), so a card never changes its form
   with today's value; the wording is drawn as it is. The end of the sentence never goes while the
   figure stays: where it gives way to its short form beside a kept figure (with no bar `NarrowAnswer`, then `AnswerElse`), the line under it is `NarrowLine`
@@ -1720,7 +1721,8 @@ One frame for the cards that answer a question from data over time (the weather,
 - **[S-21183]** Every graph ends in the axis of `AnswerAxis`: a hairline over one Caption line, 21 high at the natural text size, "Now" secondary, the
   others tertiary; a word keeps 12 from the card's sides and one nearer than 8 to its neighbour is left out. Time runs from the left in every language.
 - **[S-21184]** The graph follows what stands over it (the block, its rows, a tile's lines) at once and takes all the room to the card's foot, however
-  high: no hole between its parts, no bare foot under it. A tile's small graph follows the words too, its bare room under it, unless it has the tile's edge. It reaches from edge to edge, on a card (clipped by its corners) and
+  high: no hole between its parts, no bare foot under it. One with no height to show (`GraphMost`, a dry hour's dashes) stays right under the words, one block with them. A figure in it
+  stands clear of its line over its whole width (`AnswerLineReach`). A tile's small graph follows the words too, its bare room under it, unless it has the tile's edge. It reaches from edge to edge, on a card (clipped by its corners) and
   Transparent alike, while the words keep the inset on a card and stand at the edge Transparent. Test `AnswerPlanTests.S21184_`.
 - **[S-21185]** Between the block and the graph stand rows of facts of 30, as many as leave the graph its least (74); one column, two from 560 wide,
   three from 760, 24 between them, and fewer groups of facts share the whole width; a row is the shared one ([S-21003]). Under 260 wide the figure is the first row. The line
@@ -1728,7 +1730,7 @@ One frame for the cards that answer a question from data over time (the weather,
 - **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row at its end
   the glyph and the figure a fresh reading shows there, secondary, over the age. Too narrow for all of it the figure stays before the age, where there is
   none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands,
-  which is secondary in every form: it takes its room from the sentence and never moves the figure; in a pair and a strip at the right end, in a stack and two lines at the end of
+  which is secondary in every form, its number and its unit (`AnswerText.Quiet`), and so is a kind's reading in a stack, two lines and a tile (`AnswerLine.Aged`): it takes its room from the sentence and never moves the figure; in a pair and a strip at the right end, in a stack and two lines at the end of
   the first line that leaves it room, else in a band under them. A Dot and a Tag, the bare figure, and a pair whose value
   leaves the glyph no room say it by the secondary colour, and in their tooltip.
 - **[S-21187]** With nothing held a card says what it is about over why ("Air quality / Loading"; the short name and the shortest reason in a small

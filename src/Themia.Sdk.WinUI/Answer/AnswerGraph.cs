@@ -81,8 +81,11 @@ public sealed partial class AnswerGraph : Canvas
     public void Words(AnswerText text, double at, double top, ColourRole role = ColourRole.TextTertiary, AnswerAnchor anchor = AnswerAnchor.Middle)
         => Put(
             AnswerWords.Of(text, AnswerType.Caption, role),
-            AnswerAxis.Within(at, Math.Ceiling(_measure(text, AnswerType.Caption)), anchor, Width, Inset),
+            AnswerAxis.Within(at, Wide(text), anchor, Width, Inset),
             Math.Round(top));
+
+    /// <summary>How wide a Caption word of the graph is.</summary>
+    public double Wide(AnswerText text) => Math.Ceiling(_measure(text, AnswerType.Caption));
 
     /// <summary>The graph's foot: the hairline from edge to edge and the labels that have their room.</summary>
     public void Axis(IReadOnlyList<AnswerLabel> labels)
