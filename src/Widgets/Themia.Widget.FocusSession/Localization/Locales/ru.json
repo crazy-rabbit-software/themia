@@ -2,12 +2,8 @@
   "panels.focus.desc": "Время сосредоточиться без уведомлений",
   "panels.focus.end": "Завершить сеанс",
   "panels.focus.label": "Сеанс фокусировки",
-  "panels.focus.left": "Осталось {time}",
   "panels.focus.lengthLabel": "Длительность",
   "panels.focus.quietLabel": "Включать «Не беспокоить»",
-  "panels.focus.quietOn": "Режим «Не беспокоить» включён",
-  "panels.focus.quietUnavailable": "Здесь нельзя включить «Не беспокоить»",
   "panels.focus.start": "Начать",
-  "panels.focus.willQuiet": "Включает «Не беспокоить»",
   "panels.focus.windows": "Идёт сеанс фокусировки Windows"
 }

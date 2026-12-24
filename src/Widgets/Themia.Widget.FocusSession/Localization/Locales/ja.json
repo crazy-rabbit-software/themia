@@ -2,12 +2,8 @@
   "panels.focus.desc": "通知を止めて集中する時間",
   "panels.focus.end": "セッションを終了",
   "panels.focus.label": "集中セッション",
-  "panels.focus.left": "残り {time}",
   "panels.focus.lengthLabel": "長さ",
   "panels.focus.quietLabel": "応答不可をオンにする",
-  "panels.focus.quietOn": "応答不可がオンです",
-  "panels.focus.quietUnavailable": "ここでは応答不可をオンにできません",
   "panels.focus.start": "開始",
-  "panels.focus.willQuiet": "応答不可をオンにします",
   "panels.focus.windows": "Windows の集中セッションが実行中です"
 }

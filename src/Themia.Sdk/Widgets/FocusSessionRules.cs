@@ -148,7 +148,7 @@ public sealed class FocusQuietHold
     }
 }
 
-/// <summary>[S-4420] The focus session's rules: its length, its time and its words (its ladder is the focus widget's own, <c>FocusSessionLayout</c>).</summary>
+/// <summary>[S-4420] The focus session's rules: its length, its time and its words (what its card says is the focus widget's own, <c>FocusSessionCard</c>).</summary>
 public static class FocusSessionRules
 {
     public const int MinMinutes = 5;
@@ -196,15 +196,4 @@ public static class FocusSessionRules
             ? $"{hours}:{minutes:00}:{rest:00}"
             : $"{seconds / 60:00}:{rest:00}";
     }
-
-    /// <summary>The widest the clock reads for a length: what the time's room is measured for.</summary>
-    public static string WidestClock(int minutes) => ClampMinutes(minutes) >= 60 ? "0:00:00" : "00:00";
-
-    /// <summary>
-    /// [S-4422] The second tick only while a session runs, on the second it changes; nothing at rest.
-    /// </summary>
-    public static TimeSpan? Tick(FocusSessionState state) => state.Running ? TimeSpan.FromSeconds(1) : null;
-
-    /// <summary>A length in words for a tooltip and screen readers ("30 min").</summary>
-    public static string Length(int minutes) => Str.Panels_Focus_Minutes.Format(("minutes", LocaleFormat.Integer(ClampMinutes(minutes))));
 }

@@ -75,7 +75,6 @@
             },
             {
               "pick": "focusSession",
-              "style": "thin",
               "x": 0,
               "y": 21,
               "w": 37,
@@ -113,7 +112,6 @@
             },
             {
               "pick": "focusSession",
-              "style": "tile",
               "x": 0,
               "y": 49,
               "w": 11,
@@ -153,7 +151,6 @@
             },
             {
               "pick": "focusSession",
-              "style": "gauge",
               "x": 0,
               "y": 20,
               "w": 16,

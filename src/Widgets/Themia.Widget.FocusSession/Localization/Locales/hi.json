@@ -2,12 +2,8 @@
   "panels.focus.desc": "सूचनाओं के बिना ध्यान लगाने का समय",
   "panels.focus.end": "सत्र समाप्त करें",
   "panels.focus.label": "फ़ोकस सत्र",
-  "panels.focus.left": "{time} शेष",
   "panels.focus.lengthLabel": "अवधि",
   "panels.focus.quietLabel": "परेशान न करें चालू करें",
-  "panels.focus.quietOn": "परेशान न करें चालू है",
-  "panels.focus.quietUnavailable": "यहाँ परेशान न करें चालू नहीं हो सकता",
   "panels.focus.start": "शुरू करें",
-  "panels.focus.willQuiet": "परेशान न करें चालू करता है",
   "panels.focus.windows": "Windows का फ़ोकस सत्र चालू है"
 }

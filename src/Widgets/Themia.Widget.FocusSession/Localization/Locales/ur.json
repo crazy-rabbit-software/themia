@@ -2,12 +2,8 @@
   "panels.focus.desc": "اطلاعات کے بغیر توجہ کا وقت",
   "panels.focus.end": "سیشن ختم کریں",
   "panels.focus.label": "فوکس سیشن",
-  "panels.focus.left": "{time} باقی",
   "panels.focus.lengthLabel": "دورانیہ",
   "panels.focus.quietLabel": "پریشان نہ کریں آن کریں",
-  "panels.focus.quietOn": "پریشان نہ کریں آن ہے",
-  "panels.focus.quietUnavailable": "یہاں پریشان نہ کریں آن نہیں ہو سکتا",
   "panels.focus.start": "شروع کریں",
-  "panels.focus.willQuiet": "پریشان نہ کریں آن کرتا ہے",
   "panels.focus.windows": "Windows کا فوکس سیشن جاری ہے"
 }

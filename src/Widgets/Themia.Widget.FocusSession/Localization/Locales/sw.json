@@ -2,12 +2,8 @@
   "panels.focus.desc": "Muda wa kuzingatia, arifa zikizuiwa",
   "panels.focus.end": "Maliza kipindi",
   "panels.focus.label": "Kipindi cha umakini",
-  "panels.focus.left": "Zimebaki {time}",
   "panels.focus.lengthLabel": "Urefu",
   "panels.focus.quietLabel": "Washa usinisumbue",
-  "panels.focus.quietOn": "Usinisumbue imewashwa",
-  "panels.focus.quietUnavailable": "Usinisumbue haiwezi kuwashwa hapa",
   "panels.focus.start": "Anza",
-  "panels.focus.willQuiet": "Huwasha usinisumbue",
   "panels.focus.windows": "Kipindi cha umakini cha Windows kinaendelea"
 }
