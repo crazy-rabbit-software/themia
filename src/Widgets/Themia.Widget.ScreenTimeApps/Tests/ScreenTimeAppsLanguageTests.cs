@@ -44,6 +44,12 @@ public sealed class ScreenTimeAppsLanguageTests
     public void S21165_in_german_a_wider_list_never_says_less_of_an_item(ItemDensity density, double height)
         => InGerman(() => new ScreenTimeAppsTests().S21165_a_wider_list_never_says_less_of_an_item(density, height));
 
+    [Theory]
+    [InlineData(Locale.De)]
+    [InlineData(Locale.Fa)]
+    public void S21166_in_a_long_language_a_wider_card_never_cuts_a_name_a_narrower_one_has_whole(Locale locale)
+        => In(locale, () => new ScreenTimeAppsTests().S21166_a_wider_card_never_cuts_a_name_a_narrower_one_has_whole());
+
     private static void InGerman(Action check) => In(Locale.De, check);
 
     private static void In(Locale locale, Action check)

@@ -45,6 +45,9 @@ public static class ScreenTimeAppsArrangement
     /// <summary>What a cut name keeps on a strip, and what it keeps where the period stands behind it.</summary>
     private const double NameLeast = 80, NameKeeps = 112;
 
+    /// <summary>The room the Regular item's name has where that item takes over from two lines, which have more: "Visual Studio Code" stays whole.</summary>
+    private const double NameWhole = 120;
+
     /// <summary>[S-21167] The room the days under the list need, and the most they take ([S-21605]).</summary>
     private const double DaysLeast = 80, DaysMost = 170, DaysFrom = 280;
 
@@ -220,7 +223,7 @@ public static class ScreenTimeAppsArrangement
         /// <summary>Two lines, or from 240 x 60 the Regular item, which says what all the time was too.</summary>
         public void Lone(FaceDraw draw, double wide)
         {
-            if (wide >= 240 && h >= Scaled(60) && w - (2 * Inset) - Held(draw, FamilyType.BodyStrong) - Lead(FamilyShape.IconLarge) >= NameLeast)
+            if (wide >= 240 && h >= Scaled(60) && w - (2 * Inset) - Held(draw, FamilyType.BodyStrong) - Lead(FamilyShape.IconLarge) >= NameWhole)
             {
                 Regular(draw, (h - Scaled(60)) / 2);
                 return;
@@ -313,15 +316,14 @@ public static class ScreenTimeAppsArrangement
                 : wide >= TitledFrom && high >= TitledHigh ? ItemStyle.Table
                 : ItemStyle.ColumnList;
             var shape = ScreenTimeAppsItems.Shape(style);
-            var columns = ItemLayout.Columns(w, shape.Flow, shape.ColumnLeast);
             var ground = apart && cards.Count == 0 ? WidgetGround.Transparent : WidgetGround.Card;
             var lay = ItemLayout.Lay(style, shown.Apps.Count, w, h - top, ground, shape, ItemCells.Base, grid, titles: style == ItemStyle.Table);
-            var used = lay.Header + (shown.Apps.Count * lay.Step);
+            var used = lay.Header + (lay.Lines * lay.Step);
             var box = new DipRect(0, top, w, h - top);
             List<DipRect> stand = [.. cards];
 
-            // [S-21167] Under a list of one column that is whole, the days of the app picked, else of the first.
-            if (shown.Days is not null && columns == 1 && wide >= DaysFrom && box.Height - used >= Scaled(DaysLeast))
+            // [S-21167] Under a list that is whole, the days of the app picked, else of the first.
+            if (shown.Days is not null && wide >= DaysFrom && box.Height - used >= Scaled(DaysLeast))
             {
                 var tall = Math.Min(box.Height - used, Scaled(DaysMost));
                 var days = new DipRect(0, h - tall, w, tall);
@@ -336,7 +338,7 @@ public static class ScreenTimeAppsArrangement
                 stand.Add(box);
             }
 
-            var line = style == ItemStyle.ColumnList && w / columns >= Scaled(BarFrom) ? LineBar : 0;
+            var line = style == ItemStyle.ColumnList && w / lay.Columns >= Scaled(BarFrom) ? LineBar : 0;
             return new ScreenTimeAppsFace(still.Done(), [], new ScreenTimeAppsList(box, style, line, w >= Scaled(LedFrom) && Held(still, CaptionStrong) <= w - (2 * Inset) - Icon - FamilySpace.S2, Held(still, FamilyType.BodyStrong) <= w - (2 * Inset), Held(still, Caption) <= w - (2 * Inset)), stand);
         }
 
