@@ -18154,7 +18154,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   most. `HeadlineItem`; tests `HeadFormsTests.S20793_`, `RowNarrowTests.S20793_`.
 - **[S-20794]** **A narrow list's rows** (WR-157; a row keeps its height, [S-14810]): what leaves first is [S-21596]'s; under the
   room of some five letters the lead stands alone in the middle, at most the card's width. The first row in sight is never faded. An add
-  row leaves where no row stands whole over it or its words have no room. `RowNarrow`, `ItemRows`; tests `ListItemTests.S21594_`, `S21596_`.
+  row leaves where no row stands whole over it; its words are never cut: a narrow one says "Add", one too narrow for that is its + alone
+  (`KitChecks.AddWords`). `RowNarrow`, `ItemRows`; tests `ListItemTests.S21594_`, `S21596_`, `RowNarrowTests.S20794_`.
 - **[S-20795]** **Whole cells and a table's columns** (WR-157): a Grid's, a Horizontal list's and a Table's items stand whole or not at
   all (one at least); a list's last row is still cut, but one of which a third or less shows is not drawn (`ItemSize.IsSliver`). A table's columns stand by [S-21606], and its titles leave where no row stands whole under them.
   `ItemLayout.Lay`, `KitChecks.ViewEnd`; tests `RowNarrowTests.S20795_`.

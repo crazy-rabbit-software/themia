@@ -41,6 +41,13 @@ public sealed class RowNarrowTests
         Assert.Equal(height is 100 or 92 or 68 ? Math.Floor(height / 30) * 30 : height, KitChecks.ViewEnd(bottoms, height));
     }
 
+    [Theory]
+    [InlineData(10, "Add a task")]
+    [InlineData(9, "Add")]
+    [InlineData(2, "")]
+    public void S20794_the_add_rows_words_are_never_cut(int letters, string said)
+        => Assert.Equal(said, KitChecks.AddWords("Add a task", "Add", text => text.Length <= letters));
+
     [Fact]
     public void S20795_a_tables_titles_leave_to_its_row()
     {

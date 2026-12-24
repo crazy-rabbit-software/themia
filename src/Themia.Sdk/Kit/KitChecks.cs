@@ -168,6 +168,13 @@ public static class KitChecks
 
         return null;
     }
+
+    /// <summary>[S-20794] What the add row says: its words, <paramref name="shorter"/> ones, or none (its + alone), the first that <paramref name="fits"/> whole.</summary>
+    public static string AddWords(string words, string shorter, Func<string, bool> fits)
+    {
+        ArgumentNullException.ThrowIfNull(fits);
+        return fits(words) ? words : fits(shorter) ? shorter : string.Empty;
+    }
 }
 
 /// <summary>A row's box in the list, for hit-testing a drag. Plain numbers so the rule is testable.</summary>

@@ -3,8 +3,10 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Shell;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -57,6 +59,7 @@ public sealed class AddFooterRow
         };
         Element.Tapped += OnTapped;
         _hover = Fluent.Hover(Element);
+        _row.SizeChanged += (_, _) => Word();
         Label = label;
     }
 
@@ -66,12 +69,39 @@ public sealed class AddFooterRow
     /// <summary>The line it shows ("Add a task"); set again when the language changes.</summary>
     public string Label
     {
-        get => _row.NameText.Text;
+        get => _label;
         set
         {
-            _row.Show(value);
-            _row.NameText.Foreground = Family.Brush(ColourRole.TextSecondary);
+            _label = value;
+            Say(value);
             AutomationProperties.SetName(Element, value);
+            Word();
+        }
+    }
+
+    private string _label = string.Empty;
+
+    private void Say(string words)
+    {
+        _row.Show(words);
+        _row.NameText.Foreground = Family.Brush(ColourRole.TextSecondary);
+    }
+
+    /// <summary>[S-20794] A control's words are never cut: a narrow row says "Add", one too narrow for that is its + alone.</summary>
+    private void Word()
+    {
+        if (_row.ActualWidth <= 0 || _row.LeadElement is not FrameworkElement { ActualWidth: > 0 } lead)
+        {
+            return;
+        }
+
+        // As far from the row's end as its + is from its start.
+        var from = lead.TransformToVisual(_row).TransformPoint(default).X;
+        var room = _row.ActualWidth - (2 * from) - lead.ActualWidth - FamilySpace.GlyphGap;
+        var words = KitChecks.AddWords(_label, Str.Common_Add.Text(), text => ItemRuler.Measure.Wide(text, FamilyType.Body) <= room);
+        if (_row.NameText.Text != words)
+        {
+            Say(words);
         }
     }
 
