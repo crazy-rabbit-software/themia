@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "Grupuj według aplikacji",
   "details.settings.processes.sort.cpu": "Procesor",
   "details.settings.processes.sort.label": "Sortuj według",
+  "details.processes.colMemory": "Pamięć",
   "details.settings.processes.sort.memory": "Pamięć"
 }

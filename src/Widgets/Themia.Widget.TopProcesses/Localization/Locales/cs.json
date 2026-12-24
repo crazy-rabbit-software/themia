@@ -6,5 +6,6 @@
   "details.settings.processes.group.label": "Seskupit podle aplikace",
   "details.settings.processes.sort.cpu": "Procesor",
   "details.settings.processes.sort.label": "Řadit podle",
+  "details.processes.colMemory": "Paměť",
   "details.settings.processes.sort.memory": "Paměť"
 }

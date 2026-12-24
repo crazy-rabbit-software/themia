@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "ઍપ પ્રમાણે જૂથ",
   "details.settings.processes.sort.cpu": "પ્રોસેસર",
   "details.settings.processes.sort.label": "આ પ્રમાણે ક્રમ",
+  "details.processes.colMemory": "મેમરી",
   "details.settings.processes.sort.memory": "મેમરી"
 }

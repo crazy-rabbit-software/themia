@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "ایپ کے لحاظ سے گروپ کریں",
   "details.settings.processes.sort.cpu": "پروسیسر",
   "details.settings.processes.sort.label": "ترتیب بلحاظ",
+  "details.processes.colMemory": "میموری",
   "details.settings.processes.sort.memory": "میموری"
 }

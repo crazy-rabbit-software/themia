@@ -80,11 +80,6 @@ public sealed class ProcessItemsTests
         Assert.Equal(MeterWords.Of(Locale.En, 16.0 * Gb, 32.0 * Gb), TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, 0.31, new MemorySnapshot(32 * Gb, 16 * Gb))!.Text);
         Assert.Null(TopProcessesRules.Phrase(Locale.En, ProcessSort.Cpu, null, new MemorySnapshot(32 * Gb, 16 * Gb)));
         Assert.Null(TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, 0.31, null));
-
-        // A narrow bar keeps the figure with its unit: "17" alone is no amount.
-        var memory = new MemorySnapshot(32 * Gb, 32 * Gb - (166 * Gb / 10));
-        Assert.Equal("31%", TopProcessesRules.PhraseFigure(Locale.En, ProcessSort.Cpu, ItemFact.Of("31% CPU"), memory)!.Text);
-        Assert.Equal(("17 of 32 GB", "17 GB"), (TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, null, memory)!.Text, TopProcessesRules.PhraseFigure(Locale.En, ProcessSort.Memory, null, memory)!.Text));
     }
 
     [Theory]
@@ -111,13 +106,30 @@ public sealed class ProcessItemsTests
     }
 
     [Fact]
-    public void S22185_rolled_up_the_bar_says_the_heaviest_program_then_the_whole_then_its_figure()
+    public void S22185_rolled_up_the_bar_says_all_programs_together_at_every_width()
     {
+        const ulong Gb = 1024UL * 1024 * 1024;
         static string[] Said(IReadOnlyList<IReadOnlyList<MeterRun>> words) => [.. words.Select(w => string.Concat(w.Select(r => r.Text)))];
-        ProcessSample[] ranked = [new("dwm", 0.061, 212 * Mb), new("code", 0.02, Mb)];
-        Assert.Equal(["dwm 6.1% CPU", "dwm 6.1%", "31% CPU", "6.1%"], Said(TopProcessesRules.Rolled(Locale.En, ranked, ProcessSort.Cpu, new ItemFact("31% CPU"))));
-        Assert.Equal(["dwm 212 MB", "212 MB"], Said(TopProcessesRules.Rolled(Locale.En, ranked, ProcessSort.Memory, null)));
-        Assert.Empty(TopProcessesRules.Rolled(Locale.En, [], ProcessSort.Cpu, null));
+        var cpu = TopProcessesRules.Rolled(Locale.En, ProcessSort.Cpu, 0.31, null);
+        Assert.Equal(["31% CPU", "31%"], Said(cpu.Words));
+        Assert.Equal(cpu.Words.Count, cpu.Held.Count);
+        Assert.Equal(["17 of 32 GB", "17 GB"], Said(TopProcessesRules.Rolled(Locale.En, ProcessSort.Memory, null, new MemorySnapshot(32 * Gb, 15 * Gb)).Words));
+        Assert.Empty(TopProcessesRules.Rolled(Locale.En, ProcessSort.Cpu, null, null).Words);
+    }
+
+    [Fact]
+    public void S22183_a_narrow_title_bar_keeps_the_phrases_word()
+    {
+        const ulong Gb = 1024UL * 1024 * 1024;
+        foreach (var locale in new[] { Locale.En, Locale.De })
+        {
+            var said = Themia.Sdk.Bases.Head.HeadPhrase.Wordings(TopProcessesRules.Phrase(locale, ProcessSort.Cpu, 0.31, null), TopProcessesRules.PhraseBrief(locale, ProcessSort.Cpu, 0.31, null));
+            Assert.True(said.Figured);
+            Assert.Contains("CPU", Assert.Single(said.Words).Text);
+        }
+
+        var memory = new MemorySnapshot(32 * Gb, 15 * Gb);
+        Assert.Equal(["17 of 32 GB", "17 GB"], Themia.Sdk.Bases.Head.HeadPhrase.Wordings(TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, null, memory), TopProcessesRules.PhraseBrief(Locale.En, ProcessSort.Memory, null, memory)).Words.Select(w => w.Text));
     }
 
     [Fact]

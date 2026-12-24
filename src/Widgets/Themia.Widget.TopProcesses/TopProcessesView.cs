@@ -161,11 +161,13 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
     /// <summary>[S-22183] [S-22185] The phrase as it is now, and what the bar says rolled up.</summary>
     private void Say()
     {
-        MemorySnapshot? memory = _memory.HasValue ? _memory.Value : null;
-        var phrase = _shown.Count == 0 ? null : TopProcessesRules.Phrase(Strings.Current, _config.SortBy, _load.HasValue ? _load.Value.Fraction : null, memory);
-        _frame.Head.PhraseFigure = TopProcessesRules.PhraseFigure(Strings.Current, _config.SortBy, phrase, memory);
-        _frame.Head.Phrase = phrase;
-        _frame.Head.Overview(TopProcessesRules.Rolled(Strings.Current, _ranked, _config.SortBy, phrase));
+        var (locale, sort) = (Strings.Current, _config.SortBy);
+        double? cpu = _shown.Count > 0 && _load.HasValue ? _load.Value.Fraction : null;
+        var memory = _shown.Count > 0 && _memory.HasValue ? _memory.Value : null;
+        _frame.Head.Phrase = TopProcessesRules.Phrase(locale, sort, cpu, memory);
+        _frame.Head.PhraseFigure = TopProcessesRules.PhraseBrief(locale, sort, cpu, memory);
+        var rolled = TopProcessesRules.Rolled(locale, sort, cpu, memory);
+        _frame.Head.Overview(rolled.Words, held: rolled.Held);
     }
 
     public void ApplySize(WidgetArea area)

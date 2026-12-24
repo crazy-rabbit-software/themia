@@ -60,7 +60,7 @@ public static class ProcessFace
             {
                 Hold = worded ? Worded(held) : held,
                 Note = byMemory
-                    ? slim ? TopProcessesStr.Details_Settings_Processes_Sort_Memory.Text(locale) : Worded(cpu)
+                    ? slim ? TopProcessesStr.Details_Processes_ColMemory.Text(locale) : Worded(cpu)
                     : worded && !slim ? memory : TopProcessesStr.Details_Processes_ColCpu.Text(locale),
             },
         };

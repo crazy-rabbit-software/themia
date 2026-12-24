@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "گروه‌بندی بر اساس برنامه",
   "details.settings.processes.sort.cpu": "پردازنده",
   "details.settings.processes.sort.label": "رتبه‌بندی بر اساس",
+  "details.processes.colMemory": "حافظه",
   "details.settings.processes.sort.memory": "حافظه"
 }

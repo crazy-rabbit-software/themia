@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "ऐप के अनुसार समूह",
   "details.settings.processes.sort.cpu": "प्रोसेसर",
   "details.settings.processes.sort.label": "क्रम का आधार",
+  "details.processes.colMemory": "मेमोरी",
   "details.settings.processes.sort.memory": "मेमोरी"
 }

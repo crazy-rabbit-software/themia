@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "பயன்பாட்டின்படி குழுவாக்கு",
   "details.settings.processes.sort.cpu": "செயலி",
   "details.settings.processes.sort.label": "வரிசைப்படுத்து",
+  "details.processes.colMemory": "நினைவகம்",
   "details.settings.processes.sort.memory": "நினைவகம்"
 }

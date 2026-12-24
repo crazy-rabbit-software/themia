@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "التجميع حسب التطبيق",
   "details.settings.processes.sort.cpu": "المعالج",
   "details.settings.processes.sort.label": "الترتيب حسب",
+  "details.processes.colMemory": "الذاكرة",
   "details.settings.processes.sort.memory": "الذاكرة"
 }

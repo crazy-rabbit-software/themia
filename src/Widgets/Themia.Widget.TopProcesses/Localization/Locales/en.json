@@ -15,6 +15,7 @@
   "details.settings.processes.group.label": "Group by app",
   "details.settings.processes.sort.cpu": "Processor",
   "details.settings.processes.sort.label": "Rank by",
+  "details.processes.colMemory": "Memory",
   "details.settings.processes.sort.memory": "Memory",
   "details.processes.endTask": "End task",
   "details.processes.cpu": "{percent} CPU",

@@ -116,7 +116,7 @@ public static class TopProcessesRules
     public static IReadOnlyList<ItemField> Fields(Locale locale, ProcessSort sort)
     {
         var cpu = TopProcessesStr.Details_Processes_ColCpu.Text(locale);
-        var memory = TopProcessesStr.Details_Settings_Processes_Sort_Memory.Text(locale);
+        var memory = TopProcessesStr.Details_Processes_ColMemory.Text(locale);
         var byMemory = sort == ProcessSort.Memory;
         return
         [
@@ -128,44 +128,37 @@ public static class TopProcessesRules
     }
 
     /// <summary>
-    /// [S-22183] The title bar's phrase, all programs together: "31% CPU", or by memory "16.6 of 32 GB"; none until it is read. It keeps the room of its widest.
+    /// [S-22183] The title bar's phrase, all programs together: "31% CPU", or by memory "17 of 32 GB"; none until it is read. It keeps the room of two digits:
+    /// a third, for the moments the processor is full, would take the phrase from the least bar for good.
     /// </summary>
     /// <param name="cpu">The processor's load, 0..1; null while not read.</param>
     /// <param name="memory">The PC's memory; null while not read.</param>
     public static ItemFact? Phrase(Locale locale, ProcessSort sort, double? cpu, MemorySnapshot? memory)
         => sort == ProcessSort.Memory
             ? memory is { Total: > 0 } read ? new ItemFact(MeterWords.Of(locale, MemoryFigures.Used(read), read.Total)) { Hold = MeterWords.Of(locale, 88.8 * (1L << 30), read.Total) } : null
-            : cpu is { } load ? new ItemFact(TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, load)))) { Hold = TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, 1))) } : null;
+            : cpu is { } load ? new ItemFact(TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, load)))) { Hold = TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, 0.88))) } : null;
 
-    /// <summary>[S-22183] What a narrow bar keeps of it: "31%", or by memory what is used with its unit, "17 GB".</summary>
-    public static ItemFact? PhraseFigure(Locale locale, ProcessSort sort, ItemFact? phrase, MemorySnapshot? memory)
-        => sort != ProcessSort.Memory ? HeadPhrase.Count(phrase) : memory is { Total: > 0 } read ? ItemFact.Of(Formatting.Bytes(locale, MemoryFigures.Used(read))) : null;
+    /// <summary>[S-22183] What is left of the phrase in a narrow title bar: "31% CPU" as it is, for a percentage alone does not say of what; by memory "17 GB".</summary>
+    public static ItemFact? PhraseBrief(Locale locale, ProcessSort sort, double? cpu, MemorySnapshot? memory)
+        => sort != ProcessSort.Memory ? Phrase(locale, sort, cpu, memory)
+            : memory is { Total: > 0 } read ? new ItemFact(Used(locale, MemoryFigures.Used(read))) { Hold = Used(locale, 88.8 * (1L << 30)) } : null;
+
+    private static string Used(Locale locale, double bytes) => Formatting.BytesOf(locale, 0, bytes).Whole;
 
     /// <summary>
-    /// [S-22185] What the rolled-up bar says beside its title, longest first: the heaviest program and its figure ("dwm 6.1% CPU", "dwm 6.1%"), the
-    /// <paramref name="phrase"/>, the figure alone; nothing until the processes are read.
+    /// [S-22185] What the rolled-up bar says beside its title, longest first, and the same at the widest it can become: all programs together, as the phrase does, at
+    /// every width ("31% CPU", "31%"; by memory "17 of 32 GB", "17 GB"). Nothing until it is read.
     /// </summary>
-    /// <param name="ranked">The programs listed, heaviest first.</param>
-    public static IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(Locale locale, IReadOnlyList<ProcessSample> ranked, ProcessSort sort, ItemFact? phrase)
+    public static (IReadOnlyList<IReadOnlyList<MeterRun>> Words, IReadOnlyList<IReadOnlyList<MeterRun>> Held) Rolled(Locale locale, ProcessSort sort, double? cpu, MemorySnapshot? memory)
     {
-        ArgumentNullException.ThrowIfNull(ranked);
-        if (ranked.Count == 0)
+        if (Phrase(locale, sort, cpu, memory) is not { } phrase)
         {
-            return [];
+            return ([], []);
         }
 
-        static MeterRun Quiet(string text) => new(text, MeterStep.Caption, ColourRole.TextSecondary);
-        static MeterRun Strong(string text) => new(text, MeterStep.CaptionStrong, ColourRole.TextPrimary);
-        var first = ranked[0];
-        var figure = sort == ProcessSort.Memory ? Formatting.Bytes(locale, first.Memory) : Cpu(locale, first.Cpu);
-        MeterRun[] name = [Quiet(first.Name + " ")];
-        return
-        [
-            .. sort == ProcessSort.Memory ? Array.Empty<MeterRun[]>() : [[.. name, Strong(TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", figure)))]],
-            [.. name, Strong(figure)],
-            .. phrase is null ? Array.Empty<MeterRun[]>() : [[Quiet(phrase.Text)]],
-            [Strong(figure)],
-        ];
+        var figure = sort == ProcessSort.Memory ? PhraseBrief(locale, sort, cpu, memory)! : new ItemFact(Formatting.Percent(locale, cpu!.Value)) { Hold = Formatting.Percent(locale, 1) };
+        static MeterRun[] Strong(string text) => [new(text, MeterStep.CaptionStrong, ColourRole.TextPrimary)];
+        return ([Strong(phrase.Text), Strong(figure.Text)], [Strong(phrase.Hold), Strong(figure.Hold)]);
     }
 
     /// <summary>

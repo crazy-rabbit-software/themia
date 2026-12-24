@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "Групувати за програмами",
   "details.settings.processes.sort.cpu": "Процесор",
   "details.settings.processes.sort.label": "Упорядкувати за",
+  "details.processes.colMemory": "Пам’ять",
   "details.settings.processes.sort.memory": "Пам’ять"
 }

@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "ആപ്പ് അനുസരിച്ച് ഗ്രൂപ്പ് ചെയ്യുക",
   "details.settings.processes.sort.cpu": "പ്രോസസർ",
   "details.settings.processes.sort.label": "റാങ്ക് ചെയ്യുന്നത്",
+  "details.processes.colMemory": "മെമ്മറി",
   "details.settings.processes.sort.memory": "മെമ്മറി"
 }

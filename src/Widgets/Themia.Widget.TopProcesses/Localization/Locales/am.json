@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "በመተግበሪያ ቧድን",
   "details.settings.processes.sort.cpu": "ፕሮሰሰር",
   "details.settings.processes.sort.label": "ደረጃ በ",
+  "details.processes.colMemory": "ማህደረ ትውስታ",
   "details.settings.processes.sort.memory": "ማህደረ ትውስታ"
 }

@@ -5,5 +5,6 @@
   "details.settings.processes.group.label": "অ্যাপ অনুযায়ী গ্রুপ করুন",
   "details.settings.processes.sort.cpu": "প্রসেসর",
   "details.settings.processes.sort.label": "ক্রম অনুযায়ী",
+  "details.processes.colMemory": "মেমরি",
   "details.settings.processes.sort.memory": "মেমরি"
 }
