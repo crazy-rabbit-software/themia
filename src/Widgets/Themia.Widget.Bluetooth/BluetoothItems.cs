@@ -89,12 +89,27 @@ public static class BluetoothItems
 
     /// <summary>
     /// [S-16660] [S-16959] [S-244] WR-10: the list with no device to show is in a state: which empty
-    /// list it is (a problem where the radio could not be read or access is refused), inside the first of the list's placeholders ([S-16959]).
+    /// list it is (a problem where the radio could not be read or access is refused). [S-22136] Said shorter where the card has no room for the
+    /// sentence; a failed read has <paramref name="retry"/>.
     /// </summary>
-    public static ItemListState State(BluetoothStatus status, Locale locale)
+    public static ItemListState State(BluetoothStatus status, Locale locale, Action retry)
     {
         var problem = status is BluetoothStatus.Failed or BluetoothStatus.PermissionDenied;
-        return new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, BluetoothRules.StatusMessage(status, locale));
+        return new ItemListState(
+            problem ? StatusKind.Problem : StatusKind.Empty,
+            BluetoothRules.StatusMessage(status, locale),
+            status == BluetoothStatus.Failed ? new ItemStateAction(Strings.Get(locale, Str.Common_Retry), retry) { Glyph = Glyphs.Refresh } : null)
+        {
+            Shorter = status switch
+            {
+                BluetoothStatus.Loading => [Strings.Get(locale, Str.Shell_Fetch_Loading)],
+                BluetoothStatus.NoRadio => [BluetoothStr.Bluetooth_List_NoBluetooth.Text(locale)],
+                BluetoothStatus.RadioOff => [BluetoothStr.Bluetooth_List_Off.Text(locale), Strings.Get(locale, Str.Message_Off)],
+                BluetoothStatus.PermissionDenied => [Strings.Get(locale, Str.Message_NotAllowed), Strings.Get(locale, Str.Message_Denied)],
+                BluetoothStatus.Failed => [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],
+                _ => [BluetoothStr.Bluetooth_List_NoDevices.Text(locale)],
+            },
+        };
     }
 
     /// <summary>[S-1259] A device's menu: [S-21767] Show as desktop icon (a device's, never the empty list's), then Refresh, the radios read again now (read-only: nothing connects or unpairs).</summary>
