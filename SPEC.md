@@ -1023,6 +1023,10 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   rising on the left — because a body sets on one side, passes underneath and comes back up the
   other. Its depth is compressed against the daylight scale on purpose: a true-to-scale winter
   midnight would be deeper than the whole widget, and nobody reads a number off it.
+- **[S-21270]** **A body's track** (`SkyTrack.Points`, `SkySpan`, pure): the real altitude over the horizon it rises at, sampled from its rise
+  to its set as shares of the pass's time and of its own highest point, so it starts and ends on the axis in every season; a part of
+  the pass (what of the day is over) is the same curve stopped there. The Sun's and the Moon's paths draw it. Tests
+  `SkyTrackTests.S21270_`.
 - **[S-169]** One lit-limb outline (`SkyMoonDisc`) draws both the Moon widget's disc and its row
   glyphs, so they cannot disagree. It is mirrored for a southern observer, keeps a hairline rim on
   the unlit part so a thin crescent still reads as a moon, and dims below the horizon. (It once sat
