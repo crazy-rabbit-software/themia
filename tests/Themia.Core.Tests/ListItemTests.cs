@@ -1011,6 +1011,13 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S21591_a_leads_stand_in_is_made_again_over_16_and_a_picture_only_scaled_elsewhere()
+    {
+        Assert.True(ItemLeads.MadeAgain(32, 16) && ItemLeads.MadeAgain(16, 32) && ItemLeads.MadeAgain(48, 16));
+        Assert.False(ItemLeads.MadeAgain(32, 48) || ItemLeads.MadeAgain(16, 16) || ItemLeads.MadeAgain(48, 32));
+    }
+
+    [Fact]
     public void S21606_a_table_of_people_has_no_column_of_leads_and_one_of_files_has()
     {
         var person = new Item("p", "Ana", new ItemLead("", Monogram: "A"));

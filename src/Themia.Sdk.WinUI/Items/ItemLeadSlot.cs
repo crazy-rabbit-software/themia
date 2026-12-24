@@ -24,7 +24,7 @@ public sealed partial class ItemLeadSlot : Grid
     private readonly bool _listed;
     private readonly TranslateTransform _ink = new();
     private double _side;
-    private bool _cell;
+    private bool _cell, _stock;
     private ItemLead? _lead;
     private Border? _monogram;
     private FrameworkElement? _own;
@@ -54,7 +54,7 @@ public sealed partial class ItemLeadSlot : Grid
     /// <summary>
     /// [S-21591] A list item's lead at <paramref name="side"/>: a picture and a disc fill it, a glyph is 16 (at 32 in a disc, as the
     /// initials' is), in a <paramref name="cell"/> of a Grid as large as the picture it stands for and without a disc. A picture made at
-    /// another side is drawn at this one, not asked for again.
+    /// another side is drawn at this one, and asked for again only over 16 (<see cref="ItemLeads.MadeAgain"/>).
     /// </summary>
     public void Fit(double side, bool cell)
     {
@@ -63,6 +63,7 @@ public sealed partial class ItemLeadSlot : Grid
             return;
         }
 
+        var again = ItemLeads.MadeAgain(_side, side);
         _side = side;
         _cell = cell;
         Width = side;
@@ -76,7 +77,12 @@ public sealed partial class ItemLeadSlot : Grid
             Family.Step((TextBlock)_monogram.Child, Initials());
         }
 
-        if (_own is not null)
+        if (again && _lead is { } made)
+        {
+            DropOwn();
+            Draw(made, _stock);
+        }
+        else if (_own is not null)
         {
             ScaleOf(_own);
         }
@@ -158,7 +164,7 @@ public sealed partial class ItemLeadSlot : Grid
     {
         ArgumentNullException.ThrowIfNull(lead);
         Draw(lead, stock);
-        _lead = lead;
+        (_lead, _stock) = (lead, stock);
         Glyph(lead);
     }
 

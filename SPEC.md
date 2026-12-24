@@ -17284,6 +17284,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   icon, a drive's) 16, and 32 in Regular; a **person** (a photo, initials) 32, absent in Compact. 32 stands centred in the item. The text starts
   at 12, 36 or 52. A picture missing beside others is its glyph, in Regular in a disc of 32; **where no item of a list has a picture there is no
   lead**: "icons should not just be used as fillers". Marks and people always lead. The lead's box is never rounded but as a disc, so nothing in it is clipped.
+  A picture is scaled when its lead's side changes, and made again when that goes over 16 (`ItemLeads.MadeAgain`): what stands in for one has a disc above it and none at it.
 - **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, where the list's widest end leaves two times 96: **the name
   stands whole first**, the text behind it takes what the name leaves and ends in an ellipsis (under 40 it is not drawn; a figure stands whole by the width alone, where the name keeps 96, and the name is cut before it); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
   its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle by their letters, not by their line boxes (in Dense a name
