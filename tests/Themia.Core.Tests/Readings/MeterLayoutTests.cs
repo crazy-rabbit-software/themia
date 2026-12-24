@@ -318,7 +318,9 @@ public sealed class MeterLayoutTests
         things.UnionWith(facts.Directions.Where(d => face.Parts.OfType<MeterText>().Any(t => t.Runs[0].Text == d.Mark || t.Runs[0].Text.StartsWith(d.Name, StringComparison.Ordinal))).Select(d => "the label " + d.Name));
 
         // A name says its shorter wordings too: a longer one is never given up.
+        // In two lines, "Ping" over "1.1.1.1", it is said whole.
         string[] names = [facts.Title, .. facts.ShortTitles];
+        said = face.Parts is [MeterText { Runs: [var first] }, MeterText { Runs: [var second] }, ..] && facts.Title == $"{first.Text} ({second.Text})" ? facts.Title : said;
         var name = hidden ? -1 : room.Bar > 0 ? 0 : Array.FindIndex(names, n => said.Contains(n, StringComparison.Ordinal));
         things.UnionWith(name < 0 ? [] : names[name..].Select(n => $"the name {n}"));
 
@@ -406,6 +408,14 @@ public sealed class MeterLayoutTests
         }
 
         Assert.Contains(MeterLayout.Fit(Load, Room(400, 400), Ruler).Parts, p => p is MeterGraph { Marked: true });
+    }
+
+    [Fact]
+    public void S20959_a_low_row_puts_what_is_in_the_names_brackets_under_the_rest_of_it()
+    {
+        var ping = new MeterFacts("Ping (1.1.1.1)", new MeterWord("14", " ms") { Held = "888" }) { ShortTitles = ["Ping"], Contexts = ["Average 14 ms"] };
+        Assert.Equal("Ping | 1.1.1.1 | 14 ms", Said(MeterLayout.Fit(ping, Room(160, 60), Ruler)));
+        Assert.StartsWith("Ping (1.1.1.1) | ", Said(MeterLayout.Fit(ping, Room(220, 60), Ruler)), StringComparison.Ordinal);
     }
 
     [Fact]
