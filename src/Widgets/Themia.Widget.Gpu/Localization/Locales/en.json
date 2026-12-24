@@ -3,6 +3,7 @@
     "gpu.facts.memory",
     "gpu.facts.sharedShort",
     "gpu.context.memory",
+    "gpu.context.memoryShare",
     "gpu.context.heat",
     "gpu.missing"
   ],
@@ -11,6 +12,7 @@
   "gpu.facts.memory": "Memory",
   "gpu.facts.sharedShort": "Shared",
   "gpu.context.memory": "{memory} memory",
+  "gpu.context.memoryShare": "Memory {share}",
   "gpu.context.heat": "{temperature}, average {average}",
   "gpu.missing": "No adapter"
 }

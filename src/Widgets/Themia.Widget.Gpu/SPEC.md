@@ -20,7 +20,7 @@ and the line under the load, pure), `GpuMenu.cs` (its properties menu: the adapt
   Memory and is not said twice. The adapter's name is never a fact. Every live figure is held at its widest (a load at 100%, a
   temperature at three digits, memory at the whole of it, a fan at four digits), so a card's form never follows the load. Tests `GpuFactsTests.S21390_`.
 - **[S-21391]** **The line under the load** (`GpuFacts.Context`): "2.2 of 8 GB memory, 53 °C", else without the temperature,
-  each a part of the one before, so a wider card only adds; the amount never stands without its word, a card too narrow for both has the load alone; with no memory read the average over the span. A row that says a part takes it out of the line: under the memory's row it is "53 °C, average 25%", else "53 °C"; under the temperature's too it is "Average 25% in the last hour". Tests `GpuFactsTests.S21391_`.
+  each a part of the one before, so a wider card only adds; the amount never stands without its word, a card too narrow for both says "Memory 28%", a last resort ([S-20952]); with no memory read the average over the span. A row that says a part takes it out of the line: under the memory's row it is "53 °C, average 25%", else "53 °C"; under the temperature's too it is "Average 25% in the last hour". Tests `GpuFactsTests.S21391_`.
 - **[S-21392]** **What the card says** (`GpuMeter.Say`): the load and its track, the line above, its peak over the span, its graph always
   on the scale of 0 to 100%, never on its own peak, so a low load leaves room over it and that room is the reading; two of its rows stand from 300 x 200 on, the others as the card grows. Without an adapter "--" and why, "No adapter" where the
   sentence has no room. Tests `GpuFactsTests.S21392_`.
