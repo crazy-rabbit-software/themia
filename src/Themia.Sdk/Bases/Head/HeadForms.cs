@@ -187,6 +187,9 @@ public static class HeadForms
     public static double OntoBaseline(double titleTop, double titleBaseline, double top, double baseline, double scale)
         => titleBaseline > 0 && baseline > 0 ? ItemSize.OnPixels(titleTop + titleBaseline, scale) - ItemSize.OnPixels(top + baseline, scale) : 0;
 
+    /// <summary>[S-20960] The room an overview in words asks for beside the title: its shortest whole wording's where that fits, else the one cut short.</summary>
+    public static double Overview(double left, double whole, double brief) => whole <= left + LayoutMath.Tolerance ? whole : brief;
+
     /// <summary>
     /// [S-20792] What stands on the bar's line in <paramref name="room"/>, the title <paramref name="title"/> wide at its natural type
     /// and the kind's parts <paramref name="parts"/>: the search leaves first, then the chevron, then a rolled-up bar's overview

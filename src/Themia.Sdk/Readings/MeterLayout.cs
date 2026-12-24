@@ -112,27 +112,36 @@ public static partial class MeterLayout
     /// [S-20960] Rolled up, longest first, the title bar says the first that is whole beside the title: the figure, a lead that is another fact
     /// before it ("3h 41m left  78%"); both directions with their names, with their marks, then the first alone: never nothing while one fits.
     /// </summary>
-    public static IReadOnlyList<IReadOnlyList<MeterRun>> Overview(MeterFacts facts)
+    /// <returns>The wordings, and how many of the last ones are cut short ("3.4 M").</returns>
+    public static (IReadOnlyList<IReadOnlyList<MeterRun>> Words, int Brief) Overview(MeterFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
         static MeterRun Quiet(string text) => new(text, MeterStep.Caption, ColourRole.TextSecondary);
         static MeterRun[] Said(MeterWord figure, ColourRole role) => [new(figure.Value, MeterStep.CaptionStrong, role), Quiet(figure.Unit)];
         if (facts is { Bare: false, Directions: [var one, var other, ..] })
         {
-            MeterRun[] Way(string name, MeterDirection d) => [Quiet(name + " "), .. Said(d.Figure, facts.Stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary)];
-            return
+            var small = one with { Figure = one.Figure.Shortened };
+            MeterRun[] Way(string name, MeterDirection d) => [.. name.Length > 0 ? new[] { Quiet(name + " ") } : [], .. Said(d.Figure, facts.Stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary)];
+            IReadOnlyList<MeterRun>[] ways =
             [
                 [.. Way(one.Name, one), Quiet("   "), .. Way(other.Name, other)],
                 [.. Way(one.Mark, one), Quiet("   "), .. Way(other.Mark, other)],
                 Way(one.Name, one),
                 Way(one.Mark, one),
+                Way(one.Mark, small),
+                Way(string.Empty, small),
             ];
+            return (ways, 2);
         }
 
         var figure = Said(facts.Figure, facts.Role);
-        return facts is { Bare: false, FigureAtEnd: true, Lead: { } lead }
-            ? [[Quiet(string.Concat(lead.Select(w => w.Value + w.Unit)) + "   "), .. figure, .. facts.ShareName.Length > 0 ? new[] { Quiet(" " + facts.ShareName) } : []], figure]
-            : [figure];
+        if (facts is { Bare: false, FigureAtEnd: true, Lead: { } lead })
+        {
+            MeterRun[] both = [Quiet(string.Concat(lead.Select(w => w.Value + w.Unit)) + "   "), .. figure, .. facts.ShareName.Length > 0 ? new[] { Quiet(" " + facts.ShareName) } : []];
+            return ([both, figure], 0);
+        }
+
+        return facts.Figure.Brief is null ? ([figure], 0) : ([figure, Said(facts.Figure.Shortened, facts.Role)], 1);
     }
 
     /// <summary>One card being laid: the facts, the body, and the parts so far.</summary>

@@ -68,7 +68,8 @@ public sealed partial class MeterFrame : Grid
         ArgumentNullException.ThrowIfNull(facts);
         Lay(facts.Plate);
         _panel.Show(facts);
-        _frame.Head.Overview(MeterLayout.Overview(facts));
+        var (words, brief) = MeterLayout.Overview(facts);
+        _frame.Head.Overview(words, brief);
         if (facts.Stale != _stale)
         {
             _stale = facts.Stale;

@@ -6757,7 +6757,8 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   reason nor, from 70 high, the amount: it is said smaller, over them, or shorter. A bar under words keeps 8 from them.
 - **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
   under them grows: the graph from 28, its legend from 72, a row from 92, two from 112, more from 200, the programs last. Rolled up, the bar says
-  the figure in the longest wording that is whole beside the title, of two directions at least the first. A part of the line leaves it only for a row that stands and says it: each row states the line that
+  the figure in the longest wording that is whole beside the title, of two directions at least the first; its brief unit ("3.4 M")
+  stands only where the whole one has no room even without the chevron. A part of the line leaves it only for a row that stands and says it: each row states the line that
   goes with it and those before it (`MeterRow.Line`). A share beside what is free says whose it is in every box and in the rolled-up bar ("52% used",
   `MeterFacts.ShareName`): after it, or under it; where that has no room one of the two is not said. Alone it needs no name ("RAM 52%").
 - **[S-20961]** **Flat cards**: with less than 28 under the headline the graph stands beside it from 190 wide.
