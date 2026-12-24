@@ -386,6 +386,33 @@ public sealed class EventRowTests
     }
 
     [Fact]
+    public void S21872_the_half_of_the_day_leaves_before_a_name_beside_how_long_until_is_cut()
+    {
+        var row = Row(1) with { Name = EventRowLayout.HeldAlone, Start = "11:00 AM", Brief = "11:00" };
+        var letters = 0;
+        for (var width = 260.0; width <= 500; width++)
+        {
+            var fit = EventRowLayout.Of(row, width, 30, 60, Typed, folds: true);
+            var name = fit.Of(EventPart.Name)!.Text;
+            Assert.True(fit.Of(EventPart.Start)!.Text == "11:00" || name == row.Name, $"{width}: {name}");
+            Assert.True(name.Length >= letters, $"{width}: {name}");
+            letters = name.Length;
+            Assert.Equal("in 18m", fit.Of(EventPart.Length)!.Text);
+        }
+
+        Assert.Equal("11:00 AM", EventRowLayout.Of(row, 500, 30, 60, Typed, folds: true).Of(EventPart.Start)!.Text);
+    }
+
+    [Fact]
+    public void S21872_a_quiet_line_among_rows_with_their_time_over_the_name_stands_where_they_do()
+    {
+        var birthday = EventRows.Of(new Birthday("Mia Chen", 12, 23, 1994), Today, Scope);
+        var fit = EventRowLayout.Of(birthday, 270, 20, 60, Typed, folds: true);
+        Assert.Equal((12, "Mia Chen turns 32 · all day"), (fit.Bar.X, Assert.Single(fit.Texts).Text));
+        Assert.Equal(EventRowLayout.Of(Row(1), 270, 40, 60, Typed).Bar.X, fit.Bar.X);
+    }
+
+    [Fact]
     public void S21872_in_a_narrow_row_the_bar_is_as_long_as_its_text()
     {
         var one = EventRowLayout.Of(Row(2), 130, 60, 40, Typed);
