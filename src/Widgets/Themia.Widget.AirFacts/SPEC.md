@@ -15,7 +15,8 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`.
 - **[S-22401]** **Each kind is one record** (`AirRecord`), pure: the answers, the clock and the scale in, the card's record ([S-21961]) out. The
   index, the UV, the pollutants and all pollen are live (300 x 60), a single pollen a moment (300 x 30).
 - **[S-22402]** **A step says its word and its number** ("Fair 25", "Low 1", "Moderate 12/m³"), its segments ([S-22400]) under it; past a level the
-  word and the segment take the colour, the number never. A box too narrow for both keeps the number, so no larger box loses what a smaller one says.
+  figure and the segment take the colour together. On the US index the table's short word comes before the number alone ("Very bad 210"). A box too
+  narrow for both keeps the number large and says the word under it, so no larger box loses what a smaller one says.
 - **[S-22403]** The index's first context is how long its band holds and what follows, by the air card's own rule ([S-21230], `AirOutlook`)
   and in its words: "until Friday evening", "then moderate"; with no change "through Saturday" as far as the hours reach, "all week" only over seven
   days of them. Its name says which scale its number is on in every box with a name ("Air quality, EU index", "EU index").
@@ -31,7 +32,7 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`.
 - **[S-22407]** **The UV says what to do** by the WHO's steps: under 3 no protection needed, from 3 sun cream and shade, from 8 stay in the shade; its
   row where the next advice begins. The service sends no hours of it, so it has the scale with its words and no graph.
 - **[S-22408]** **A pollen** has the scale None, Low, Moderate, High, where high begins, the worst other one and its steps; all pollen names the worst
-  and the next. Under one grain is None, its segment grey. Every edge is read off the one rule ([S-5106]).
+  and the next. Under one grain is None and says its number like every step ("None 0/m³"), its segment grey. Every edge is read off the one rule ([S-5106]).
 - **[S-22410]** **Each live figure and dated phrase holds the room of its widest value** ([S-21976]): three digits, every step's word, the widest
   weekday of the language. A card's parts never come or go with the day or with a digit.
 - **[S-22409]** **No reading**: "--" and why: loading, offline, "Europe only" for a pollen the service does not forecast, "No value for this place".

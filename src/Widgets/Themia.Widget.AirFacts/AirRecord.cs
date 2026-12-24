@@ -67,19 +67,20 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
     /// </summary>
     private FactCard Stepped(FactLevel level, FactSteps steps, string number, string unit)
     {
-        // [S-22410] Its room is every step's word with a number of three digits; the table's short word comes before the number alone.
-        FactFigure Whole(string word, string count) => new(new FigurePart(word, " "), new FigurePart(count, unit));
+        // [S-22410] Its room is every step's word with a number of three digits; where the table has short words, the same with those.
+        FactFigure Whole(string word, string count) => FactFigure.Of(word + " " + count, unit);
         FactFigure Room(string word, Func<FactWords, string> pick) => Whole(word, number) with { Held = [.. level.Held.Select(h => Whole(pick(h), Widest))] };
-        List<FactFigure> brief = [FactFigure.Of(number, unit) with { Held = [FactFigure.Of(Widest, unit)] }];
-        if (level.Short is { } word && word != level.Word)
+        List<FactFigure> figures = [Room(level.Word!, h => h.Ways[0])];
+        if (level.Held.Any(h => h.Ways.Count > 1))
         {
-            brief.Insert(0, Room(word, h => h.Ways[^1]));
+            figures.Add(Room(level.Short ?? level.Word!, h => h.Ways[^1]));
         }
 
-        return Plain(FigureKind.Text, Room(level.Word!, h => h.Ways[0])) with
+        return Plain(FigureKind.Text, figures) with
         {
-            ShortFigures = brief,
-            Dot = FactFigure.Of(number) with { Held = [FactFigure.Of(Widest)] },
+            ShortFigures = [FactFigure.Of(number, unit) with { Held = [FactFigure.Of(Widest, unit)] }],
+            // Without a unit the short figure is the least one already: said twice, the plan keeps it for the dot alone.
+            Dot = unit.Length > 0 ? FactFigure.Of(number) with { Held = [FactFigure.Of(Widest)] } : null,
             Level = level,
             SmallPicture = steps,
         };
@@ -122,7 +123,8 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         [
             AirFactsStr.AirFacts_Say_DayWorst.Format(("band", Band(day.High.Value)), ("index", Number(day.High.Value))),
             AirFactsStr.AirFacts_Say_DayWorstShort.Format(("band", Band(day.High.Value)), ("index", Number(day.High.Value))),
-        ])) with { Held = HeldTime.Widest(FactLevels.AirWords(Said, Scale).Select(band => AirFactsStr.AirFacts_Say_DayWorstShort.Format(("band", band), ("index", Widest)))) }));
+            AirFactsStr.AirFacts_Say_DayWorstShort.Format(("band", BandShort(day.High.Value)), ("index", Number(day.High.Value))),
+        ])) with { Held = HeldTime.Widest(card.Level!.Held.Select(word => word.Ways[^1]).Select(band => AirFactsStr.AirFacts_Say_DayWorstShort.Format(("band", band), ("index", Widest)))) }));
 
         // The line in the colour of what is not fine: from where the third band begins.
         var fine = AirQualityRules.Breakpoints(Scale)[1];
@@ -134,6 +136,8 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
     }
 
     private string Band(double index) => FactLevels.Air(Said, Scale, index).Word!;
+
+    private string BandShort(double index) => FactLevels.Air(Said, Scale, index).Short ?? Band(index);
 
     // ---- a pollutant -------------------------------------------------------------------------------------
 
@@ -276,7 +280,7 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         var next = steps.Now == (int)PollenLevel.High ? most : Row([AirFactsStr.AirFacts_Row_Moderate.Text(), FactLevels.PollenWords(Said)[(int)PollenLevel.Moderate]], [Begins(moderate)]);
         if (steps.Quiet)
         {
-            return None(steps, grains) with
+            return None(steps, type) with
             {
                 Context = [new(AirFactsStr.AirFacts_Say_Trace.Text(), AirFactsStr.AirFacts_Say_TraceShort.Text())],
                 Rows = [other, next, most],
@@ -299,7 +303,7 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         var ranked = AirQualityRules.Pollen(Air);
         if (ranked.Count == 0)
         {
-            return None(FactSegments.Pollen(Said, PollenType.Grass, 0), grains) with { Context = [new(AirFactsStr.AirFacts_Say_NoPollen.Text(), AirFactsStr.Online_Air_PollenNone.Text())] };
+            return None(FactSegments.Pollen(Said, PollenType.Grass, 0), PollenType.Grass) with { Context = [new(AirFactsStr.AirFacts_Say_NoPollen.Text(), AirFactsStr.Online_Air_PollenNone.Text())] };
         }
 
         var worst = ranked[0].Type;
@@ -329,13 +333,8 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         return card with { Picture = steps, Context = [who], Rows = rows };
     }
 
-    /// <summary>No pollen: the word alone, its step grey, a 0 where the word has no room.</summary>
-    private FactCard None(FactSteps steps, double grains) => Plain(FigureKind.Text, FactFigure.Of(steps.Words[0])) with
-    {
-        Dot = FactFigure.Of(LocaleFormat.Integer((long)Math.Floor(grains))),
-        SmallPicture = steps,
-        Picture = steps,
-    };
+    /// <summary>No pollen: a step like the others, its word and its number, the segment grey.</summary>
+    private FactCard None(FactSteps steps, PollenType type) => Stepped(FactLevels.Pollen(Said, type, 0), steps, Number(0), AirFactRules.Grains) with { Picture = steps };
 
     private static string LevelWithin(PollenLevel level) => (level switch
     {
