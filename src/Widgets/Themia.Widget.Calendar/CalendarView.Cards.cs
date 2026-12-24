@@ -370,8 +370,8 @@ internal sealed partial class CalendarView
         return (head, HeadingHeight);
     }
 
-    /// <summary>[S-21828] The events of <paramref name="from"/> and the days after it, each <paramref name="row"/> high, in a list <paramref name="width"/> wide; what lasts whole days after it up to <paramref name="wholeTo"/> stands in a list of its own. Where the card itself has <paramref name="told"/> how today stands, an empty list of today says nothing.</summary>
-    private List<(FrameworkElement Line, double Height)> EventLines(double width, double row, DateOnly from, DateOnly until, bool gaps, bool heading, DateOnly? wholeTo = null, bool days = true, bool told = false)
+    /// <summary>[S-21828] The events of <paramref name="from"/> and the days after it, each <paramref name="row"/> high, in a list <paramref name="width"/> wide and <paramref name="high"/> high; what lasts whole days after it up to <paramref name="wholeTo"/> stands in a list of its own. Where the card itself has <paramref name="told"/> how today stands, an empty list of today says nothing.</summary>
+    private List<(FrameworkElement Line, double Height)> EventLines(double width, double row, double high, DateOnly from, DateOnly until, bool gaps, bool heading, DateOnly? wholeTo = null, bool days = true, bool told = false)
     {
         var scope = CardScope();
         var said = EventRows.Lines(Events, Birthdays, from, until, scope, new EventListing(TodayHeading: heading, Gaps: gaps), most: 40)
@@ -394,13 +394,14 @@ internal sealed partial class CalendarView
 
                 case { Kind: EventLineKind.Free }:
                     var free = new CardPanel();
-                    var start = EventRowLayout.TextStart(EventRowLayout.TimeColumn(Strings.Current, _ruler.Wide));
+                    var start = EventRowView.TextStart(width, row);
                     free.Stand(Line(FamilyType.Caption, PartSide.Start, 1, new Said(line.Text, ColourRole.TextTertiary)), start, 2, Math.Max(0, width - start - FamilySpace.Inset), FamilyType.Caption.LineHeight);
                     lines.Add((free, EventRowLayout.QuietLine));
                     break;
 
                 case { Row: { } shown }:
-                    lines.Add((EventElement(shown), row));
+                    var folds = FoldsNext(shown, width, high);
+                    lines.Add((EventElement(shown, folds), folds ? EventRowLayout.Regular : row));
                     break;
             }
         }
@@ -421,9 +422,14 @@ internal sealed partial class CalendarView
         return (none, 30 * Unit);
     }
 
-    private Border EventElement(EventRow shown)
+    /// <summary>[S-21828] Whether the next event's name takes a second line, in a row of 60: in a list of 180 to 259 wide with the room for it, where one line would cut it.</summary>
+    private bool FoldsNext(EventRow shown, double width, double high)
+        => shown.Next && width >= EventRowLayout.TimesFrom && width < EventRowLayout.JoinFrom && high >= EventRowLayout.Regular
+            && _ruler.Wide(shown.Name, FamilyType.BodyStrong) + 1 > width - EventRowView.TextStart(width, EventRowLayout.Dense) - FamilySpace.Inset;
+
+    private Border EventElement(EventRow shown, bool folds)
     {
-        var view = new EventRowView();
+        var view = new EventRowView { Folds = folds };
         view.Show(shown, r =>
         {
             if (!_widgetHost.IsPreview && r.Event?.JoinUrl is { } link)

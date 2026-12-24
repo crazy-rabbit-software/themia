@@ -100,7 +100,7 @@ internal sealed partial class CalendarView
                     var beside = width >= MonthCard.BesideWidth * Unit;
                     var row = narrow ? EventRowLayout.Regular : part.Box.Height < EventRowLayout.Dense ? EventRowLayout.Compact : EventRowLayout.Dense;
                     var tall = height >= 260 * Unit;
-                    List(panel, part.Box, EventLines(room, row, chosen, until, gaps: beside && height >= 380 * Unit, heading: beside && tall, wholeTo: thirds ? until : null, days: part.Box.Height >= HeadingHeight + row));
+                    List(panel, part.Box, EventLines(room, row, part.Box.Height, chosen, until, gaps: beside && height >= 380 * Unit, heading: beside && tall, wholeTo: thirds ? until : null, days: part.Box.Height >= HeadingHeight + row));
                     break;
 
                 case MonthPart.Coming:
