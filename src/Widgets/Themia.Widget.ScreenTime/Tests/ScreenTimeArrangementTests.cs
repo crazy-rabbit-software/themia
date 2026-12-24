@@ -192,7 +192,8 @@ public sealed class ScreenTimeArrangementTests
 
     /// <summary>The bars' labels as a rung: whole times 2, short ones 1, none 0.</summary>
     private static int Rung(ScreenTimeFace face)
-        => face.Texts.Any(t => t is { Says: FaceSay.Label, Words: "3h 12m" }) ? 2 : face.Texts.Any(t => t is { Says: FaceSay.Label, Words: "3h" }) ? 1 : 0;
+        => face.Texts.Any(t => t.Says == FaceSay.Label && t.Words == ScreenTimeRules.Length((3 * 3600) + (12 * 60))) ? 2
+            : face.Texts.Any(t => t.Says == FaceSay.Label && t.Words == ScreenTimeRules.ShortLength((3 * 3600) + (12 * 60))) ? 1 : 0;
 
     [Theory]
     [InlineData(ScreenTimePeriod.Day, false)]
@@ -551,10 +552,8 @@ public sealed class ScreenTimeLanguageTests
     [InlineData(ScreenTimePeriod.Week)]
     [InlineData(ScreenTimePeriod.Month)]
     public void S21144_in_german_no_word_is_cut_and_nothing_stands_over_another(ScreenTimePeriod period)
-    {
-        try
+        => InGerman(() =>
         {
-            Strings.SetLocale(Locale.De);
             var shown = ScreenTimeShown.Of(FaceChecks.Sample(), period, null, null);
             FaceChecks.Every((width, height) =>
             {
@@ -562,6 +561,52 @@ public sealed class ScreenTimeLanguageTests
                 var body = height - (bar ? HeadLayout.NaturalBand : 0);
                 FaceChecks.Whole(ScreenTimeArrangement.Arrange(shown, width, body, bar, false, FaceChecks.Measure), width, body, $"{period} {width}x{height}");
             });
+        });
+
+    /// <summary>The walks of the English cards: a larger one says every part at least as fully and sets its time no smaller.</summary>
+    [Theory]
+    [InlineData(Locale.De, ScreenTimePeriod.Day)]
+    [InlineData(Locale.De, ScreenTimePeriod.Week)]
+    [InlineData(Locale.De, ScreenTimePeriod.Month)]
+    [InlineData(Locale.Pl, ScreenTimePeriod.Month)]
+    [InlineData(Locale.Ru, ScreenTimePeriod.Day)]
+    public void S21144_in_a_long_language_a_larger_card_never_says_less_nor_smaller(Locale locale, ScreenTimePeriod period)
+        => In(locale, () =>
+        {
+            var walks = new ScreenTimeArrangementTests();
+            foreach (var hidden in new[] { false, true })
+            {
+                walks.S21144_a_larger_card_says_every_part_at_least_as_fully(period, hidden);
+                walks.S21152_without_any_use_a_larger_card_still_says_the_day_and_why(period, null, hidden);
+            }
+
+            walks.S21144_a_card_that_says_the_whole_time_says_it_in_every_larger_one(period);
+        });
+
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day)]
+    [InlineData(ScreenTimePeriod.Week)]
+    [InlineData(ScreenTimePeriod.Month)]
+    public void S21144_in_german_a_cards_form_never_follows_the_time_it_shows(ScreenTimePeriod period)
+        => InGerman(() =>
+        {
+            var some = ScreenTimeShown.Of(new EvenDays(4 * 60), period, null, null);
+            var most = ScreenTimeShown.Of(new EvenDays(ScreenTimeRules.FullDay), period, null, null);
+            FaceChecks.Every((width, height) => Assert.Equal(
+                Sizes(ScreenTimeArrangement.Arrange(some, width, height, false, false, FaceChecks.Measure)),
+                Sizes(ScreenTimeArrangement.Arrange(most, width, height, false, false, FaceChecks.Measure))));
+
+            static string Sizes(ScreenTimeFace face) => string.Join(", ", face.Texts.Where(t => t.Says != FaceSay.Label).Select(t => $"{t.Says} {t.Step.FontSize}"));
+        });
+
+    private static void InGerman(Action check) => In(Locale.De, check);
+
+    private static void In(Locale locale, Action check)
+    {
+        try
+        {
+            Strings.SetLocale(locale);
+            check();
         }
         finally
         {

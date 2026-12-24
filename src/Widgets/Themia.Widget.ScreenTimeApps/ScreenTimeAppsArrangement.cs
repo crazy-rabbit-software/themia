@@ -33,7 +33,7 @@ public static class ScreenTimeAppsArrangement
     /// <summary>[S-21162] The least card with the title bar and the list, as every list's.</summary>
     public const double ListWidth = 160, ListHeight = 100;
 
-    /// <summary>The wide form with its columns, and the height it asks for; from 600 the list's own columns stand.</summary>
+    /// <summary>The wide form with its columns, and the height it asks for; at any width from there one column, which says every fact.</summary>
     private const double TitledFrom = 390, TitledHigh = 200;
 
     /// <summary>From here an item's one line has its bar, this wide.</summary>
@@ -90,13 +90,17 @@ public static class ScreenTimeAppsArrangement
     {
         ArgumentNullException.ThrowIfNull(shown);
         var draw = new FaceDraw(measure);
-        var room = width - (2 * Inset) - title - Inset;
+        var free = width - (2 * Inset) - title;
+        var room = free - Inset;
         var steps = shown.Steps && width >= Scaled(240) && Math.Max(draw.Wide(shown.Period, Caption), draw.Wide(shown.Longest?.Period ?? HeldTime.Widest(ScreenTimeRules.HeldDays()), Caption)) + FamilySpace.S2 + (2 * FamilyShape.LineButton) <= room;
         room -= steps ? FamilySpace.S2 + (2 * FamilyShape.LineButton) : 0;
 
         // By the longest the total and the day get, so the phrase never comes and goes with the minutes or a step.
         var held = shown.Longest?.Phrases ?? shown.Phrases;
-        return (shown.Phrases.Where((_, i) => draw.Wide(held[i], Caption) <= room).FirstOrDefault(), steps);
+        var words = shown.Phrases.Where((_, i) => draw.Wide(held[i], Caption) <= room).FirstOrDefault();
+
+        // [S-21162] A window's length in short, a step nearer the title: the least card still says which days it lists.
+        return (words ?? (shown.Brief is { } brief && draw.Wide(brief, Caption) <= free - FamilySpace.S2 ? brief : null), steps);
     }
 
     /// <summary>One card being laid out.</summary>
@@ -188,7 +192,8 @@ public static class ScreenTimeAppsArrangement
 
             // Every part by the card's width and the longest time, never by today's words.
             const double text = Inset + Icon + FamilySpace.S2;
-            var (name, value) = high >= 30 && wide >= 240 ? (FamilyType.Body, FamilyType.BodyStrong) : (Caption, CaptionStrong);
+            var large = high >= 30 && wide >= 240 && w - Inset - Held(draw, FamilyType.BodyStrong) - FamilySpace.S2 - text >= NameLeast;
+            var (name, value) = large ? (FamilyType.Body, FamilyType.BodyStrong) : (Caption, CaptionStrong);
             var top = (h - name.LineHeight) / 2;
             var taken = Held(draw, value);
 
@@ -221,13 +226,15 @@ public static class ScreenTimeAppsArrangement
                 return;
             }
 
+            // In the letters a narrower card has it in, where its longest stands clear of the edge.
+            var value = Held(draw, FamilyType.BodyStrong) <= w - Inset - FamilySpace.S1 ? FamilyType.BodyStrong : Held(draw, CaptionStrong) <= w - (2 * Inset) ? CaptionStrong : Caption;
             var line = Caption.LineHeight + (FamilySpace.S1 / 2);
-            var y = (h - line - Caption.LineHeight) / 2;
+            var y = (h - line - value.LineHeight) / 2;
             var text = Inset + Icon + FamilySpace.S2;
             draw.Icon(Top.Key, Top.Path, Inset, y);
             draw.Left(FaceSay.Subject, Top.Name, Caption, ColourRole.TextPrimary, text, y, w - Inset - text);
-            draw.Right(FaceSay.Figure, Top.Times[0], CaptionStrong, ColourRole.TextPrimary, w - Inset, y + line);
-            draw.Left(FaceSay.Period, Said(draw, [Within, Period], w - Inset - Held(draw, CaptionStrong) - FamilySpace.S2 - text), Caption, ColourRole.TextSecondary, text, y + line);
+            draw.Right(FaceSay.Figure, Time(draw, Top, value, value == FamilyType.BodyStrong ? w - Inset - FamilySpace.S1 : w - (2 * Inset)) ?? Top.Times[^1], value, ColourRole.TextPrimary, w - Inset, y + line);
+            draw.Left(FaceSay.Period, Said(draw, [Within, Period], w - Inset - Held(draw, value) - FamilySpace.S2 - text), Caption, ColourRole.TextSecondary, text, y + line + (value.LineHeight > Caption.LineHeight ? 3 : 0));
         }
 
         /// <summary>A small square: the icon and the period over the time, the name under it.</summary>
@@ -237,10 +244,12 @@ public static class ScreenTimeAppsArrangement
             draw.Icon(Top.Key, Top.Path, Inset, Inset);
             draw.Right(FaceSay.Period, Said(draw, [Period], room - Icon - FamilySpace.S1), Caption, ColourRole.TextSecondary, w - Inset, Inset);
             var y = Inset + Caption.LineHeight;
-            
-            // The whole time in smaller letters rather than its hours alone: a lower card has it whole.
-            var step = Held(draw, FamilyType.Title) <= room ? FamilyType.Title : FamilyType.BodyStrong;
-            draw.Left(FaceSay.Figure, Time(draw, Top, step, room) ?? Top.Times[^1], step, ColourRole.TextPrimary, Inset, y + ((FamilyType.Title.LineHeight - step.LineHeight) / 2));
+
+            // The whole time in smaller letters rather than its hours alone: a lower card has it whole, in every language.
+            // It may come nearer the edge, as a lower card's does.
+            var most = w - Inset - FamilySpace.S1;
+            var step = Held(draw, FamilyType.Title) <= room ? FamilyType.Title : Held(draw, FamilyType.BodyStrong) <= most ? FamilyType.BodyStrong : Held(draw, CaptionStrong) <= room ? CaptionStrong : Caption;
+            draw.Left(FaceSay.Figure, Time(draw, Top, step, step == FamilyType.BodyStrong ? most : room) ?? Top.Times[^1], step, ColourRole.TextPrimary, Inset, y + ((FamilyType.Title.LineHeight - step.LineHeight) / 2));
             draw.Block(FaceSay.Subject, Top.Name, Caption, ColourRole.TextPrimary, Inset, y + FamilyType.Title.LineHeight, room, 2);
         }
 
@@ -268,7 +277,8 @@ public static class ScreenTimeAppsArrangement
 
             void Pair(FaceDraw draw, ScreenTimeAppShown app, double y, TypeStep step)
             {
-                var room = w - (2 * side);
+                // Never more than an item of the least list has: a wider card says no less.
+                var room = Math.Min(w - (2 * side), 100 - (2 * Inset));
                 if (shown.Pictured)
                 {
                     draw.Icon(app.Key, app.Path, side, y);
@@ -298,13 +308,14 @@ public static class ScreenTimeAppsArrangement
         /// </summary>
         public ScreenTimeAppsFace List(FaceDraw still, double top, double wide, double high, ItemDensity density, IReadOnlyList<DipRect> cards)
         {
-            var columns = ItemLayout.Columns(w);
             var style = w < ItemRows.Narrow ? ItemStyle.DenseList
                 : density == ItemDensity.Regular ? ItemStyle.List
-                : columns == 1 && wide >= TitledFrom && high >= TitledHigh ? ItemStyle.Table
+                : wide >= TitledFrom && high >= TitledHigh ? ItemStyle.Table
                 : ItemStyle.ColumnList;
+            var shape = ScreenTimeAppsItems.Shape(style);
+            var columns = ItemLayout.Columns(w, shape.Flow, shape.ColumnLeast);
             var ground = apart && cards.Count == 0 ? WidgetGround.Transparent : WidgetGround.Card;
-            var lay = ItemLayout.Lay(style, shown.Apps.Count, w, h - top, ground, ScreenTimeAppsItems.Shape, ItemCells.Base, grid, titles: style == ItemStyle.Table);
+            var lay = ItemLayout.Lay(style, shown.Apps.Count, w, h - top, ground, shape, ItemCells.Base, grid, titles: style == ItemStyle.Table);
             var used = lay.Header + (shown.Apps.Count * lay.Step);
             var box = new DipRect(0, top, w, h - top);
             List<DipRect> stand = [.. cards];
@@ -326,14 +337,18 @@ public static class ScreenTimeAppsArrangement
             }
 
             var line = style == ItemStyle.ColumnList && w / columns >= Scaled(BarFrom) ? LineBar : 0;
-            return new ScreenTimeAppsFace(still.Done(), [], new ScreenTimeAppsList(box, style, line, w >= Scaled(LedFrom)), stand);
+            return new ScreenTimeAppsFace(still.Done(), [], new ScreenTimeAppsList(box, style, line, w >= Scaled(LedFrom) && Held(still, CaptionStrong) <= w - (2 * Inset) - Icon - FamilySpace.S2, Held(still, FamilyType.BodyStrong) <= w - (2 * Inset), Held(still, Caption) <= w - (2 * Inset)), stand);
         }
 
         private void Days(FaceDraw draw, DipRect box)
         {
             var y = box.Y + FamilySpace.S1;
-            var peak = draw.Right(FaceSay.Label, shown.DaysPeak, Caption, ColourRole.TextSecondary, w - Inset, y);
-            draw.Left(FaceSay.Label, shown.DaysTitle, Caption, ColourRole.TextSecondary, Inset, y, w - (3 * Inset) - peak);
+            draw.Right(FaceSay.Label, shown.DaysPeak, Caption, ColourRole.TextSecondary, w - Inset, y);
+
+            // The title is never cut: whole beside the longest peak, else the app's name, which alone may be.
+            var room = w - (3 * Inset) - Math.Max(draw.Wide(shown.DaysPeak, Caption), draw.Wide(Most.Peak, Caption));
+            var (says, title) = draw.Wide(shown.DaysTitle, Caption) <= room ? (FaceSay.Label, shown.DaysTitle) : (FaceSay.Subject, shown.DaysApp);
+            draw.Left(says, title, Caption, ColourRole.TextSecondary, Inset, y, room);
             var from = Math.Round(y + Caption.LineHeight + FamilySpace.S1);
             ScreenTimeBars.Draw(draw, shown.Days!, new DipRect(Inset, from, w - (2 * Inset), box.Y + box.Height - (Inset / 2) - from));
         }
