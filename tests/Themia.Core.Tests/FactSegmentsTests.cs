@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -77,5 +78,24 @@ public sealed class FactSegmentsTests
 
         // None in the air lights nothing.
         Assert.DoesNotContain(FactPictures.LaySmall(FactSegments.Pollen(En, PollenType.Grass, 0.2), 0, 0, 60, FactPictures.Small(FactSegments.Pollen(En, PollenType.Grass, 0.2), 60), ColourRole.Accent).OfType<FactShape>(), s => s.Role == ColourRole.Accent);
+    }
+
+    /// <summary>The part not reached is one role in the whole family: a segment that is not lit, a rail, a meter's bar and the air card's marks.</summary>
+    [Fact]
+    public void S22400_a_segment_not_lit_has_the_role_of_a_meter_s_track()
+    {
+        var rail = Assert.IsType<FactShape>(FactPictures.LaySmall(new FactRail(0.5), 0, 0, 60, FactPictures.Small(new FactRail(0.5), 60), ColourRole.Accent)[0]).Role;
+        foreach (var steps in new[] { FactSegments.Uv(En, 7), FactSegments.Air(En, AirQualityScale.Us, 130), FactSegments.Pollen(En, PollenType.Grass, 12) })
+        {
+            var bars = FactPictures.LaySmall(steps, 0, 0, 60, FactPictures.Small(steps, 60), ColourRole.Caution).OfType<FactShape>().ToList();
+            Assert.All(bars.Where((_, i) => i != steps.Now), b => Assert.Equal(rail, b.Role));
+        }
+
+        // The views' own: the meter's bar (alone and in parts) and the air card's marks.
+        var role = $"{nameof(ColourRole)}.{rail}";
+        var tracks = Regex.Matches(File.ReadAllText(RepoFiles.At("src", "Themia.Sdk.WinUI", "Kit", "Family", "ChartBlock.cs")), @"(?:_track|var part) = \(?new Border \{ Background = Family\.Brush\(([\w.]+)\)");
+        Assert.Equal([role, role], tracks.Select(m => m.Groups[1].Value));
+        var marks = Regex.Match(File.ReadAllText(RepoFiles.At("src", "Widgets", "Themia.Widget.AirQuality", "AirQualityView.cs")), @"Family\.Brush\(lit \?\? ([\w.]+)\)");
+        Assert.Equal(role, marks.Groups[1].Value);
     }
 }
