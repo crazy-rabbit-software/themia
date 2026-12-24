@@ -13,13 +13,13 @@ internal sealed partial class BatteryMetricPart
     private static readonly DateTimeOffset Moment = new(2026, 12, 23, 10, 42, 0, TimeSpan.Zero);
     private static readonly BatteryPack Pack = new(false, 57_000, 52_000, 33_280, -9_400, 12_400, 210, 31, "Li-ion", "Sample", 1);
 
-    /// <summary>[S-22290] What a battery can be: running the PC, the same a minute after the app began, charging, full, held at a charge, nearly empty, without an estimate, worn, warm, hot, and one that says little of itself, none at all ([S-1942]: a desktop).</summary>
+    /// <summary>[S-22290] What a battery can be: running the PC, the same a minute after the app began, charging with a whole hour to go, full, held at a charge, nearly empty, without an estimate, worn, warm, hot, and one that says little of itself, none at all ([S-1942]: a desktop).</summary>
     public override IReadOnlyList<PreviewRead> PreviewReads =>
     [
         new("sample", () => Of(new BatteryPower(true, 78, false, false, new TimeSpan(3, 41, 0)), new BatteryPack(false, 70_000, 66_500, 51_870, -14_080, 15_620, 142, 33.5, "Li-ion", "SMP", 1), rises: -0.17)),
         new("started", () => Of(new BatteryPower(true, 78, false, false, new TimeSpan(3, 41, 0)), Pack, rises: -0.01, minutes: 1)),
         new("unavailable", () => Of(new BatteryPower(false, null, true, false, null), null)),
-        new("charging", () => Of(new BatteryPower(true, 64, true, true, null), Pack with { Rate = 18_000 }, rises: 0.22)),
+        new("charging", () => Of(new BatteryPower(true, 64, true, true, null), Pack with { Rate = 18_720 }, rises: 0.22)),
         new("full", () => Of(new BatteryPower(true, 100, true, false, null), Pack with { RemainingCapacity = 52_000, Rate = 0 })),
         new("held", () => Of(new BatteryPower(true, 80, true, false, null), Pack with { RemainingCapacity = 41_600, Rate = 0 })),
         new("low", () => Of(new BatteryPower(true, 9, false, false, TimeSpan.FromMinutes(24)), Pack with { RemainingCapacity = 4_680, Rate = -11_700 }, rises: -0.2)),
