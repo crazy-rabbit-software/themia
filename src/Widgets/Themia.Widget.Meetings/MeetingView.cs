@@ -205,22 +205,18 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
             return;
         }
 
-        var colours = CalendarRules.ShowColors(_feed.Targets, _config.CalendarColors);
-        string? Colour(CalendarEvent item) => colours
-            ? CalendarRules.ResolveColor(CalendarRules.ColorKey(item.AccountId, item.CalendarId), item.SourceIndex, _config.CalendarColors)
-            : null;
-        var scope = new EventScope(now, TimeZoneInfo.Local, locale, Colour, item => _feed.Labels.GetValueOrDefault(item.AccountId));
+        var scope = MeetingScope.Of(_feed, _config, now);
         var events = _feed.Events;
         var day = CalendarRules.StartDay(meeting, scope.Zone);
-        _track.Show(DayTrack.Of(events, day, DaySpan.Of(events, [day], scope.Zone), now, scope.Zone, Colour), axis: true);
+        _track.Show(DayTrack.Of(events, day, DaySpan.Of(events, [day], scope.Zone), now, scope.Zone, scope.Colour), axis: true);
 
         var then = MeetingWords.Then(meeting, events, scope);
         _then.Show(then, MeetingsStr.Meeting_Then.Text(locale), MeetingWords.MoreToday(then, scope), _face.Bare);
         var problems = KitFreshness.Lines(locale, _feed.Outcomes, now);
         _face.Join = MeetingWords.Joins(meeting, now) ? JoinButton(MeetingWords.Near(meeting, now)) : null;
-        ToolTipService.SetToolTip(_face.Item, string.Join(Environment.NewLine, [MeetingItems.Item(meeting, _config, now, scope.Zone, locale).Tooltip, .. problems]));
+        ToolTipService.SetToolTip(_face.Item, string.Join(Environment.NewLine, [MeetingItems.Tooltip(meeting, _config, scope), .. problems]));
         _lights.Row(_face.Item, CalendarShare.Key(meeting));
-        _face.Show(MeetingWords.Of(meeting, events, _config, scope, JoinSize(), DayTrackView.HeightOf(axis: true), then.Count > 0, problems.Count > 0));
+        _face.Show(MeetingWords.Of(meeting, events, _config, scope, JoinSize(), DayTrackView.HeightOf(axis: true), then, problems.Count > 0));
     }
 
     private (double Width, double Height) JoinSize()
@@ -240,7 +236,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         }
 
         _rows[item] = meeting;
-        ToolTipService.SetToolTip(item, MeetingItems.Item(meeting, _config, _clock(), TimeZoneInfo.Local, Strings.Current).Tooltip);
+        ToolTipService.SetToolTip(item, MeetingItems.Tooltip(meeting, _config, MeetingScope.Of(_feed, _config, _clock())));
         _lights.Row(item, CalendarShare.Key(meeting));
     }
 

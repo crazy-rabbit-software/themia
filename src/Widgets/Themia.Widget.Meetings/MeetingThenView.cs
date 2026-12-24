@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Widgets;
+using Themia.Core.Localization;
 using Themia.Core.Office;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
@@ -24,7 +25,7 @@ internal sealed partial class MeetingThenView : PlacedPanel
     private readonly List<(UIElement Part, GraphBox Box)> _stood = [];
     private (double Width, double Height)? _laid;
     private IReadOnlyList<EventLine> _lines = [];
-    private double _row = EventRowLayout.Compact;
+    private int _shown;
     private bool _headed;
     private bool _bare;
 
@@ -40,17 +41,17 @@ internal sealed partial class MeetingThenView : PlacedPanel
     {
         _lines = lines;
         _bare = bare;
-        _head.Show(head, string.Empty, more, bare);
+        _head.Show([head], string.Empty, more, bare);
         _laid = null;
         Again();
     }
 
-    /// <summary>Its rows' height, and whether its heading stands over them: said before it is laid.</summary>
-    public void As(double row, bool headed)
+    /// <summary>How many of its lines stand, and whether its heading stands over them: said before it is laid.</summary>
+    public void As(int lines, bool headed)
     {
-        if (row != _row || headed != _headed)
+        if (lines != _shown || headed != _headed)
         {
-            (_row, _headed) = (row, headed);
+            (_shown, _headed) = (lines, headed);
             _laid = null;
             Again();
         }
@@ -79,9 +80,9 @@ internal sealed partial class MeetingThenView : PlacedPanel
         }
 
         int rows = 0, days = 0;
-        foreach (var line in _lines.Take(MeetingWords.Whole(_lines, height - y, _row)))
+        foreach (var line in _lines.Take(_shown))
         {
-            var high = line.IsItem ? _row : CardForms.Row;
+            var high = line.IsItem ? EventRowLayout.Regular : CardForms.Row;
             var box = new GraphBox(0, y, width, high);
             if (line.Row is { Event: { } meeting } row)
             {
@@ -99,7 +100,7 @@ internal sealed partial class MeetingThenView : PlacedPanel
                 }
 
                 var day = _days[days++];
-                day.Show(line.Text, line.Unit, line.End, _bare);
+                day.Show([line.Text, LocaleFormat.WeekdayName(Strings.Current, line.Day.DayOfWeek, NameWidth.Short)], line.Unit, line.End, _bare);
                 Stand(day, box);
             }
 
@@ -126,13 +127,14 @@ internal sealed partial class MeetingThenView : PlacedPanel
         return _rows[at];
     }
 
-    /// <summary>A heading 30 high: its name strong with what tells it apart behind it, its count at the end where both stand whole.</summary>
+    /// <summary>A heading 30 high: its name strong, the longest way that stands whole, never a date cut, with what tells it apart behind it, its count at the end where both stand whole.</summary>
     private sealed partial class Heading : PlacedPanel
     {
         private readonly TextRuler _ruler = new();
         private readonly TextBlock _name = Family.Text(FamilyType.BodyStrong);
         private readonly TextBlock _unit = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
         private readonly TextBlock _end = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+        private IReadOnlyList<string> _names = [];
         private bool _bare;
 
         public Heading()
@@ -142,10 +144,10 @@ internal sealed partial class MeetingThenView : PlacedPanel
             Family.Figures(_end);
         }
 
-        public void Show(string name, string unit, string end, bool bare)
+        public void Show(IReadOnlyList<string> names, string unit, string end, bool bare)
         {
             _bare = bare;
-            _name.Text = name;
+            _names = names;
             _unit.Text = unit;
             _end.Text = end;
             Again();
@@ -156,7 +158,13 @@ internal sealed partial class MeetingThenView : PlacedPanel
             var side = CardForms.Side(_bare);
             double body = CardForms.Of(FamilyType.BodyLine), caption = CardForms.Of(FamilyType.CaptionLine);
             var room = width - (2 * side);
-            var name = Math.Min(room, _ruler.Wide(_name.Text, FamilyType.BodyStrong));
+            if (_names.FirstOrDefault(n => _ruler.Wide(n, FamilyType.BodyStrong) <= room) is not { } said)
+            {
+                return;
+            }
+
+            _name.Text = said;
+            var name = _ruler.Wide(said, FamilyType.BodyStrong);
             var top = CardForms.Middle(height, body);
             Put(_name, new GraphBox(side, top, name, body));
             var x = name;

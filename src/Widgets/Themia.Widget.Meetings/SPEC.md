@@ -16,7 +16,7 @@ page offers, the JSON context), `MeetingsConfig.cs` (`MeetingConfig`, `MeetingsC
 `MeetingsBaseConfig`, a `CalendarConfig`), `MeetingItems.cs` (pure: which meetings, which one, a meeting as an item),
 `MeetingCard.cs` and `MeetingWords.cs` (pure: the Meeting's arrangement in a box, and what it says), `MeetingFace.cs`,
 `MeetingThenView.cs` and `MeetingView.cs` (their drawing), `MeetingsView.cs` and `.Links.cs` (the list, a kit view on `ItemKit`),
-`Samples/`, `Preview/` (Debug renders: Meeting `--state sample|running|none|nolink`, Meetings `--state
+`Samples/`, `Preview/` (Debug renders: Meeting `--state sample|soon|running|far|tomorrow|later|long|untitled|overlap|none|nolink|bare|stale|loading|failed`, Meetings `--state
 sample|search|searching|searchClosed|running|none`), `Localization/Locales/` (its own `MeetingsStr`; Next meeting's and After this's strings moved here).
 Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (run by `tests/Themia.Modules.Tests`).
 
@@ -25,33 +25,41 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   one again). Its page: the calendar accounts and calendars without colours ([S-4826]), **Meeting shown** (the next one, or one of the
   meetings coming up the meeting widgets read last, `MeetingsSeen`; a picked one no longer read is offered as "A meeting that is
   over") and the **Details** card (Place, Organiser, [S-19012]); it has no style. A new one is 300 x 60. Tests `MeetingsTests.S16960_`.
-- **[S-21900]** **What the card says, and where** (`MeetingCard.For`): how long until the meeting is the figure ("In 18m", a Title at most),
-  its name and time beside or under it; with the room its place, who with, what comes after it, the day's track and the meetings
-  that follow. A larger card never says less nor smaller; every part stands whole on whole DIPs, nothing is scaled, faded or
-  scrolled. Tests `MeetingCardTests.S21900_` walk 20 to 800 both ways.
-- **[S-21901]** **The smallest**: under 100 wide one line in the middle, the longest way that fits ("in 18m", the timers' "18′", [S-21550]; a later day by its
-  weekday, never a bare number), the meeting's glyph where none does (accent under way), from 40 high the start over it. From 100 wide and under 48 high one line: the figure, the
-  name, at the end the time (with the place) where all stand whole. No Join.
-- **[S-21902]** **A tile** (100 to 179 wide): the figure and the name; from 90 high the time between them and the name on up to three lines, from 128 Join
-  under them, then the meetings after it.
-- **[S-21903]** **A block** (180 to 259 wide): the figure with the time on its base line, the name, from 80 high the place under it beside Join (a long name on
-  two lines from 100; what follows a name stands under its last line, bare room at the card's foot); tall enough (166) the time has its own line, Join stands under the name and the facts under that.
-- **[S-21904]** **From 260 wide**: Join at the right in the middle of the first two lines; from 96 high the rows of facts (`FactRow`, 30 high: Where, With,
-  After), then the day's track with its hours ([S-21866]). With one row the time still names the place and the row says who with.
-  From 560 wide and 126 high two halves: this at the left (340 at most) with the days round it ([S-21915]), the meetings after it at the right.
-- **[S-21905]** **The meetings after it** stand under the rest from 30 high, their heading ("Then", "3 more today") from 90; rows of 30, from a card 360 high 40.
+- **[S-21900]** **What the card says, and where** (`MeetingCard.For`): how long until the meeting is the figure ("In 18m", a Title at most), then in one order in
+  every form its time, its name, its place, Join, who with, what comes after it, the day's track and the meetings that follow. **A larger card says all a
+  smaller one did**, by the texts as drawn; nothing but a name is ever cut, every part stands whole on whole DIPs, nothing is scaled, faded or scrolled. **What
+  decides is the box and the widest a figure gets** (`Held`: "In 23h 59m"), never today's minutes, the length of the name (it has its room by the form
+  and ends in an ellipsis) or a failed sync. One card says one thing once. Tests `MeetingCardTests.S21900_` walk 20 to 800 both ways in every state on both clocks.
+- **[S-21901]** **The smallest**: under 100 wide how long until it in the middle, the longest way that fits ("in 18m", "18m", the timers' "18′", [S-21550]; a later
+  day by its name or weekday, never a bare number), under way how long is left, in the accent; the meeting's glyph only where none fits; from 40 high its start over
+  it. From 100 wide and under 36 high one line: the figure and its time, the name between them from the width where all three stand.
+- **[S-21902]** **One column** (from 100 wide, 36 high): the figure (Body, from the height where every part up to Join stands under it a Title), the time behind it or
+  under it, the name, from 180 wide on also the day's track.
+- **[S-21903]** The name has one line, then two; what follows it stands under its last. A narrow column says who with and what comes after in lines of their own.
+- **[S-21904]** **The wide card** (from 260 wide, where the figure, the time and Join stand on one line; at 300 at the latest, there with a shorter figure where a
+  language needs one) from 70 high: Join at the right in the middle of the first two lines; the place in a line, then as the first of the rows of facts (`FactRow`, 30 high: Where, With, After),
+  then the day's track with its hours ([S-21866]).
+- **[S-21905]** **The meetings after it** stand under the rest in rows of 60 (they say the same in every width), from the second part of their room under their heading ("Then", "3 more
+  today"). The card splits into two halves only where the left one is still the wide card and the right one holds a row with all its parts, the place in a
+  column of its own (`EventRowLayout.Arrivals`): from about 900 wide.
+- **[S-21906]** **The heights** (`MeetingCard.Needs`): each part has the height it comes at, counted with every part before it and two lines of name; a narrower form
+  never has one, nor more meetings after it, before the wider one of its height does. So the card only gains with its size.
+- **[S-21907]** **Two lines** (`MeetingCard.Card.Two`): a card as wide and under 70 high (under way 78), so the natural one, reads as a list's item: the name with
+  how long until it at the line's end, under it the time and the place, which stands whole or not at all, and from 60 high Join at that line's end. The figure is
+  the longest way whose widest leaves the name the event rows' held measure (26 letters). Test `MeetingCardTests.S21907_`.
 - **[S-21910]** **Its words** (`MeetingWords.Of`): root [S-21864]'s one form; from the day after tomorrow on the time names its day. **Under way**: "Now", "25m left ·
-  ends 11:45", a bar 4 high under the name (from 260 wide and 60 high) and Join in the accent, which it takes five minutes before the
+  ends 11:45", a bar under the name (from 260 wide and 60 high) and Join in the accent, which it takes five minutes before the
   start ([S-21874]). Without a link there is no Join and the texts take its room; a place or an organiser the event does not
-  hold, or the user left out, is not said and what is under it moves up. After a failed sync the caution glyph stands before the time, the reasons
+  hold, or the user left out, is not said and what is under it moves up. After a failed sync the caution glyph stands in the top corner and takes no word its room, the reasons
   in the tooltip. Tests `MeetingWordsTests.S21910_`.
 - **[S-21911]** **Then** (`MeetingWords.Then`): the meetings after the one shown ([S-2160]) as the calendar widgets' one event row ([S-21872]), a later day under its heading.
 - **[S-21912]** Only rows that stand whole are drawn, and no day's heading over nothing.
-- **[S-21913]** **Nothing coming**: "Nothing coming up" over "in the next 14 days", in the smallest cards "free", then "0"; while the first answer is out its word. An
-  account to mend or a failed load with nothing held is the message base's ([S-18673]).
+- **[S-21913]** **Nothing coming**: "Nothing coming up" ("Nothing coming", "Free" where that does not fit) and "in the next 14 days" under or behind it; the
+  meeting's glyph only where no word fits. While the first answer is out its word quietly in the middle. An account to mend or a failed load with nothing held is
+  the message base's ([S-18673]). Test `MeetingCardTests.S21913_`.
 - **[S-21914]** **After**: free time of half an hour or more, then the next meeting of that day by its name, else its start ("45m free, then Lunch with
-  Lena"); a meeting still running over the end takes the free time with it; none left today says so.
-- **[S-21915]** **The days**: "Today: 3 more, done at 16:30", "Tomorrow: 3 events, from 09:00"; a day with none is not said.
+  Lena"); a meeting still running over the end takes the free time with it; none left today says so. Beside the meetings after it only the free time.
+- **[S-21915]** **Today**: "done at 16:30", in the left of two halves; how many are left the other half's heading says.
 - **[S-16961]** **Meetings** (`meetings`): the meetings of the chosen accounts and calendars as an item list on the kit
   ([S-16958]): the office feed's screens (no account, loading, a problem) and the stale rule are the kit's, the items the
   item base's in the config's arrangement, its layout every item list's ([S-20000]..[S-20002]); every meeting of its time is

@@ -32,13 +32,12 @@
     "meeting.after",
     "meeting.left",
     "meeting.ends",
-    "meeting.from",
     "meeting.then",
     "meeting.thenWhat",
     "meeting.afterNone",
-    "meeting.more",
     "meeting.moreToday",
     "meeting.noneReach",
+    "meeting.noneShort",
     "meeting.free"
   ],
   "meeting.join": "Join",
@@ -75,12 +74,11 @@
   "meeting.after": "After",
   "meeting.left": "{time} left",
   "meeting.ends": "ends {time}",
-  "meeting.from": "from {time}",
   "meeting.then": "Then",
   "meeting.thenWhat": "then {what}",
   "meeting.afterNone": "nothing more today",
-  "meeting.more": "{count} more",
   "meeting.moreToday": "{count} more today",
   "meeting.noneReach": "in the next {count} days",
-  "meeting.free": "free"
+  "meeting.noneShort": "Nothing coming",
+  "meeting.free": "Free"
 }

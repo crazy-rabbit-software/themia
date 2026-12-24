@@ -23,7 +23,9 @@ internal sealed partial class MeetingFace : PlacedPanel
     private readonly TextBlock _short = Figures(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly TextBlock _span = Figures(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly TextBlock _name = Family.Text(FamilyType.Body);
-    private readonly TextBlock _foot = Figures(FamilyType.Caption, ColourRole.TextSecondary);
+    private readonly TextBlock _place = Figures(FamilyType.Caption, ColourRole.TextSecondary);
+    private readonly TextBlock _who = Figures(FamilyType.Caption, ColourRole.TextSecondary);
+    private readonly TextBlock _after = Figures(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly FontIcon _stale = Family.Glyph(Glyphs.Warning, FamilyShape.Icon, ColourRole.Caution);
     private readonly FontIcon _icon = Family.Glyph(Glyphs.Meeting, FamilyShape.Icon, ColourRole.TextPrimary);
     private readonly ChartBar _run = new();
@@ -40,7 +42,7 @@ internal sealed partial class MeetingFace : PlacedPanel
         Item.CornerRadius = Family.Radius;
 
         // The parts stand over the item, not in it: the pointer goes through them to it.
-        foreach (var part in new UIElement[] { _when, _short, _span, _name, _foot, _stale, _icon, _run, _facts, _days })
+        foreach (var part in new UIElement[] { _when, _short, _span, _name, _place, _who, _after, _stale, _icon, _run, _facts, _days })
         {
             part.IsHitTestVisible = false;
         }
@@ -55,11 +57,11 @@ internal sealed partial class MeetingFace : PlacedPanel
     /// <summary>The day's track with its axis.</summary>
     public FrameworkElement? Track { get; set; }
 
-    /// <summary>The meetings after it: laid in a box with its rows' height, and whether their heading stands over them.</summary>
+    /// <summary>The meetings after it: laid in a box, so many of their lines, with their heading or without.</summary>
     public FrameworkElement? Then { get; set; }
 
-    /// <summary>Tells <see cref="Then"/> its rows' height and whether it has its heading, before it is laid.</summary>
-    public Action<double, bool>? ThenAs { get; set; }
+    /// <summary>Tells <see cref="Then"/> how many of its lines stand and whether it has its heading, before it is laid.</summary>
+    public Action<int, bool>? ThenAs { get; set; }
 
     /// <summary>On a transparent card: nothing kept at the sides.</summary>
     public bool Bare
@@ -102,19 +104,20 @@ internal sealed partial class MeetingFace : PlacedPanel
         _stood.Clear();
         var plan = MeetingCard.For(width, height, said, _ruler.Wide, _bare);
         Stand(Item, plan.Item);
-        var middle = plan.Short >= 0;
-        Write(_when, plan.When, middle);
+        Write(_when, plan.When);
         Write(_span, plan.Span);
         Write(_name, plan.Name);
-        Write(_foot, plan.Foot);
-        if (middle)
+        Write(_place, plan.Place);
+        Write(_who, plan.Who);
+        Write(_after, plan.After);
+        if (plan.Short >= 0)
         {
-            Pieces(said.Short[plan.Short], plan.When.Shown);
+            Pieces(said.Short[plan.Short], plan.When.Shown, said.Run is not null);
             Stand(_short, plan.ShortBox);
         }
 
         Stand(_stale, plan.Stale);
-        _icon.Foreground = Family.Brush(said.Run is null ? ColourRole.TextPrimary : ColourRole.Accent);
+        _icon.Foreground = Family.Brush(said.Nothing.Count > 0 ? ColourRole.TextTertiary : said.Run is null ? ColourRole.TextPrimary : ColourRole.Accent);
         Stand(_icon, plan.Icon);
         if (said.Run is { } run)
         {
@@ -138,7 +141,7 @@ internal sealed partial class MeetingFace : PlacedPanel
 
         if (Then is { } then)
         {
-            ThenAs?.Invoke(plan.ThenRow, plan.ThenHead);
+            ThenAs?.Invoke(plan.ThenLines, plan.ThenHead);
             Stand(then, plan.Then);
         }
     }
@@ -156,7 +159,7 @@ internal sealed partial class MeetingFace : PlacedPanel
         return text;
     }
 
-    private void Write(TextBlock block, MeetingText text, bool middle = false)
+    private void Write(TextBlock block, MeetingText text)
     {
         if (!text.Shown)
         {
@@ -165,22 +168,22 @@ internal sealed partial class MeetingFace : PlacedPanel
 
         Family.Step(block, text.Step);
         block.Text = text.Text;
-        block.TextAlignment = middle ? TextAlignment.Center : TextAlignment.Left;
+        block.TextAlignment = text.Middle ? TextAlignment.Center : TextAlignment.Left;
         block.TextWrapping = text.Lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
         block.MaxLines = text.Lines;
         block.TextTrimming = TextTrimming.CharacterEllipsis;
         Stand(block, text.Box);
     }
 
-    /// <summary>The small line: its figure strong and primary, the words round it secondary; under the start, which is the figure there, all of it quiet.</summary>
-    private void Pieces(FactValue value, bool under)
+    /// <summary>The small line: its figure strong and primary, the words round it secondary; under the start, which is the figure there, all of it quiet; alone under way, how long is left, in the accent.</summary>
+    private void Pieces(FactValue value, bool under, bool running)
     {
         _short.TextAlignment = TextAlignment.Center;
         _short.Inlines.Clear();
         foreach (var piece in value.Pieces)
         {
             var quiet = under || piece.Quiet;
-            _short.Inlines.Add(Family.Run(quiet ? FamilyType.Caption : MeetingCard.CaptionStrong, quiet ? ColourRole.TextSecondary : ColourRole.TextPrimary, piece.Text));
+            _short.Inlines.Add(Family.Run(quiet ? FamilyType.Caption : MeetingCard.CaptionStrong, quiet ? ColourRole.TextSecondary : running ? ColourRole.Accent : ColourRole.TextPrimary, piece.Text));
         }
     }
 }
