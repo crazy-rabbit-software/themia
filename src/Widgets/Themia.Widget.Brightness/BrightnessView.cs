@@ -73,7 +73,7 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
     {
         _brightness = host.Brightness;
         _host = host;
-        _card = new LevelCardView((width, height, wide, bare) => BrightnessCard.Of(width, height, wide, bare, Shown()));
+        _card = new LevelCardView((width, height, wide, bare) => BrightnessCard.Of(width, height, wide, bare, Shown()), Glyphs.Brightness);
         _card.Moved += OnSliderChanged;
         _card.HeldChanged += OnHeld;
         Children.Add(_card);

@@ -10,7 +10,7 @@ using Themia.Sdk.Kit;
 namespace Themia.Widget.Brightness;
 
 /// <summary>[S-21011] A screen on the card: its device, its own name ("Built-in", "Monitor") and its level.</summary>
-public sealed record ShownScreen(string Device, string Name, int Level);
+public sealed record ShownScreen(string Device, string Name, string Short, int Level);
 
 /// <summary>[S-21012] What goes with a screen's light: the battery while the PC runs on it, night light while it is on; null: no row.</summary>
 /// <param name="Battery">Its charge and the time it lasts, as far as Windows says them.</param>
@@ -43,8 +43,18 @@ public static class BrightnessCard
         }
 
         var monitors = 0;
-        var named = displays.Select(d => new ShownScreen(d.Device, d.Path == BrightnessPath.BuiltIn ? BrightnessStr.Brightness_BuiltIn.Text()
-            : ++monitors == 1 ? BrightnessStr.Brightness_Monitor.Text() : BrightnessStr.Brightness_MonitorNumber.Format(("number", monitors)), level(d))).ToList();
+        (string Name, string Short) Named(BrightnessDisplay display)
+        {
+            if (display.Path == BrightnessPath.BuiltIn)
+            {
+                return (BrightnessStr.Brightness_BuiltIn.Text(), BrightnessStr.Brightness_BuiltInShort.Text());
+            }
+
+            monitors++;
+            return (monitors == 1 ? BrightnessStr.Brightness_Monitor.Text() : BrightnessStr.Brightness_MonitorNumber.Format(("number", monitors)), LocaleFormat.Integer(monitors));
+        }
+
+        List<ShownScreen> named = [.. displays.Select(d => (d.Device, Named: Named(d), Level: level(d))).Select(d => new ShownScreen(d.Device, d.Named.Name, d.Named.Short, d.Level))];
         return screens == BrightnessScreens.ThisDisplay
             ? [.. named.Where(s => s.Device == first.Device)]
             : [.. named.Where(s => s.Device == first.Device), .. named.Where(s => s.Device != first.Device)];
@@ -78,7 +88,7 @@ public static class BrightnessCard
     public static LevelPlan Of(double width, double height, TextWidth wide, bool bare, ShownBrightness shown)
     {
         ArgumentNullException.ThrowIfNull(shown);
-        var said = Said(shown.Screens.FirstOrDefault(), BrightnessStr.Panels_Brightness_Label.Text(), shown);
+        var said = Said(shown.Screens.FirstOrDefault(), BrightnessStr.Panels_Brightness_Label.Text(), BrightnessStr.Brightness_Screen.Text(), shown);
         var form = LevelCard.Form(width, height, said, wide, bare);
         if (shown.Screens.Count == 0 || form is CardForm.Strip or CardForm.Line or CardForm.Stack)
         {
@@ -96,7 +106,7 @@ public static class BrightnessCard
         var levels = new List<LevelPart> { LevelCard.First(form, width, height, At(said, shown.Screens, lines), wide, bare) };
         for (var i = 0; i < lines; i++)
         {
-            levels.Add(LevelCard.Line(0, Start(block) + (i * CardForms.Head), width, Said(others[i], others[i].Name, shown), wide, bare));
+            levels.Add(LevelCard.Line(0, Start(block) + (i * CardForms.Head), width, Said(others[i], others[i].Name, others[i].Short, shown), wide, bare));
         }
 
         var facts = Facts(shown.Facts, width).ToList();
@@ -123,7 +133,7 @@ public static class BrightnessCard
         }
 
         var levels = new List<LevelPart> { first };
-        levels.AddRange(others.Take(lines).Select((s, i) => LevelCard.Line(right.X, i * CardForms.Head, right.Width, Said(s, s.Name, shown), wide, bare)));
+        levels.AddRange(others.Take(lines).Select((s, i) => LevelCard.Line(right.X, i * CardForms.Head, right.Width, Said(s, s.Name, s.Short, shown), wide, bare)));
         var rows = new List<LevelRows>();
         if (facts.Count > 0 && FactRows.Count(1, height - CardForms.Head - LevelCard.Foot) > 0)
         {
@@ -148,11 +158,11 @@ public static class BrightnessCard
         return (lines, lines > 0 ? Start(block) + (lines * CardForms.Head) : block ? LevelCard.BlockFoot : CardForms.Head);
     }
 
-    private static LevelSaid Said(ShownScreen? screen, string name, ShownBrightness shown)
+    private static LevelSaid Said(ShownScreen? screen, string name, string brief, ShownBrightness shown)
     {
         var state = shown.Pending ? LevelState.Pending : screen is null ? LevelState.None : LevelState.Set;
         var level = Math.Clamp(screen?.Level ?? 0, 0, 100);
-        return new LevelSaid(name, name == BrightnessStr.Panels_Brightness_Label.Text() ? BrightnessStr.Brightness_Screen.Text() : name, state, level, Percent(level), Percent(100))
+        return new LevelSaid(name, brief, state, level, Percent(level), Percent(100))
         {
             Reason = (
                 BrightnessStr.Brightness_NoScreen.Text(),

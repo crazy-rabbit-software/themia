@@ -252,6 +252,12 @@ public sealed class VolumeCardTests
         Assert.Equal(["Volume", whole], Texts(plan));
         Assert.Equal((0.0, 0.0), (plan.Levels[0].Rail.Width, plan.Levels[0].Button.Width));
         Assert.Equal([line], Texts(Plan(100, 20, Shown(status: status))));
-        Assert.Equal(["--"], Texts(Plan(20, 20, Shown(status: status))));
+
+        // Where no reason fits, the glyph says that something is missing; "--" is only for a level still to come.
+        foreach (var width in status == AudioStatus.DeviceMissing ? new[] { 20.0, 80 } : [20.0])
+        {
+            var least = Plan(width, 20, Shown(status: status)).Levels[0];
+            Assert.Equal((0, 16.0), (least.Texts.Count, least.Glyph.Width));
+        }
     }
 }

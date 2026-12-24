@@ -6616,7 +6616,8 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
   context over the slider), the block in a card about as high as wide (the name, the figure large, the slider), a centred stack, one line, or the
   figure alone; more levels and rows of facts ([S-21003]) stand under the first, whole or not at all, from 600 wide in the right half. A
   card that contains another says all of it, its slider and its button too, and whether a part stands never follows the level of the moment.
-  No icon stands for the kind: its name does. Tests `BrightnessCardTests`, `VolumeCardTests`.
+  A figure alone is never at the card's edge: "100" in a 20 wide one is written in the least type (9).
+  No icon stands for the kind, its name does; only a level with nothing to set, in a card with no room for the reason, is its glyph, quiet. Tests `BrightnessCardTests`, `VolumeCardTests`.
 - **[S-21008]** **It is drawn as planned** (`LevelCardView`, `CardTexts`): the view stands texts, sliders, bars and rows in the plan's boxes and
   says what was moved, held or pressed; it reads nothing. A reading never moves a held thumb.
 - **[S-21580]** **A card's small table** (`CardTable`, `CardTableView`; tests `CardTableTests`): rows 30 high with their texts in columns, 12 in at both

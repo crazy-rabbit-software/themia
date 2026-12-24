@@ -236,6 +236,41 @@ public sealed class BrightnessCardTests
     }
 
     [Fact]
+    public void S21011_a_screens_word_stands_whole_or_is_said_shorter_and_keeps_its_slider()
+    {
+        foreach (var own in new[] { true, false })
+        {
+            // Its own screen first: the built-in one, then a monitor.
+            BrightnessDisplay[] displays = [new("in", BrightnessPath.BuiltIn, 70), new("one", BrightnessPath.Ddc, 45), new("two", BrightnessPath.Ddc, 100)];
+            var shown = Shown() with { Screens = BrightnessCard.Screens(displays, own ? "in" : "one", BrightnessScreens.All, d => d.Level) };
+            foreach (var (width, height) in PlacedParts.Boxes())
+            {
+                foreach (var level in Plan(width, height, shown).Levels.Skip(1))
+                {
+                    Assert.True(PlacedParts.Wide(level.Texts[0].Says.Text, level.Texts[0].Step) <= level.Texts[0].Box.Width, $"{width}x{height}: {level.Texts[0].Says.Text} is cut");
+                    Assert.True(level.Drags && level.Rail.Width > 0);
+                }
+            }
+
+            Assert.Equal(own ? ["1", "2"] : ["PC", "2"], Plan(100, 240, shown).Levels.Skip(1).Select(l => l.Texts[0].Says.Text));
+            Assert.Equal(own ? ["Monitor", "Monitor 2"] : ["Built-in", "Monitor 2"], Plan(300, 240, shown).Levels.Skip(1).Select(l => l.Texts[0].Says.Text));
+        }
+    }
+
+    [Fact]
+    public void S21010_a_small_cards_figure_is_never_at_its_edge()
+    {
+        foreach (var (width, height) in PlacedParts.Boxes().Where(b => b.Width < CardForms.Head))
+        {
+            foreach (var level in new[] { 7, 70, 100 })
+            {
+                var text = Plan(width, height, Shown(Both, BrightnessScreens.All, level)).Levels[0].Texts[^1];
+                Assert.True(PlacedParts.Wide(text.Says.Text, text.Step) <= width - 4, $"{width}x{height}: {text.Says.Text}");
+            }
+        }
+    }
+
+    [Fact]
     public void S4445_with_nothing_to_dim_the_card_says_why_and_has_no_slider()
     {
         foreach (var (width, height) in PlacedParts.Boxes())
@@ -246,6 +281,8 @@ public sealed class BrightnessCardTests
         Assert.Equal(["Brightness", "No screen here can be dimmed"], Texts(Plan(300, 60, Shown())));
         Assert.Equal(["Brightness", "This screen cannot be dimmed"], Texts(Plan(300, 60, Shown(null, BrightnessScreens.ThisDisplay))));
         Assert.Equal(["Screen", "None"], Texts(Plan(60, 60, Shown())));
+        var least = Plan(20, 20, Shown()).Levels[0];
+        Assert.Equal((0, 16.0), (least.Texts.Count, least.Glyph.Width));
 
         var pending = Assert.Single(Plan(300, 60, Shown() with { Pending = true }).Levels);
         Assert.Equal(["Brightness", "--"], pending.Texts.Select(t => t.Says.Text));

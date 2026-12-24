@@ -71,7 +71,7 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
     public VolumeView(IWidgetHost host)
     {
         _feed = new AudioFeed(host.Audio, OnSnapshot);
-        _card = new LevelCardView((width, height, wide, bare) => VolumeCard.Of(width, height, wide, bare, Shown()))
+        _card = new LevelCardView((width, height, wide, bare) => VolumeCard.Of(width, height, wide, bare, Shown()), Glyphs.Speakers)
         {
             MuteLook = () => Current() is { } now
                 ? (AudioLook.OutputGlyph(now.Level, now.Muted), (now.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text())

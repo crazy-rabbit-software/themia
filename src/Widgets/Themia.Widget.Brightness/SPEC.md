@@ -21,7 +21,7 @@ card shows at a size, pure), `BrightnessView.cs` (that card drawn by the SDK's `
   others stand at: "Monitor 45 %", "2 screens" where they are alike, "2 others" ("1 other" once one of them has a line). A saved `style` is no property any more and is passed
   over. Tests `BrightnessCardTests.S21010_`.
 - **[S-21011]** **A slider a screen** once a second line fits (260 x 120, a block's from 200 x 150, side by side from 600 wide): each says
-  which screen it is ("Built-in", "Monitor", "Monitor 2") and sets that one alone, through the same service ([S-4441]). With "Only the
+  which screen it is ("Built-in", "Monitor", "Monitor 2"; where that does not stand whole "PC", "1", "2", never cut) and sets that one alone, through the same service ([S-4441]). With "Only the
   screen it's on" there is ever one. Tests `BrightnessCardTests.S21011_`.
 - **[S-21012]** **What goes with it**: under the screens, while each means something, the battery ("62% · 3h 41m left", in a
   narrower card "62% · 3h 41m", then "62%": the charge always, the time where it fits and Windows has an estimate; nothing on mains) and that
