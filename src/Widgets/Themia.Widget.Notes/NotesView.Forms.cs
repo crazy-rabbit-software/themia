@@ -141,7 +141,7 @@ internal sealed partial class NotesView
         var unsaved = _unsaved.Length > 0;
         var phrase = _state is NoteState.Ready or NoteState.Unbound && _area is { } area && Barred && !Finding
             ? NotePhrase.Bar(area.Width, NoteReading.Open(NoteReading.Of(_editor.Text)).Count, WrittenAt, Now, unsaved,
-                words => NoteForms.Holds(area.Width, _bare, _ruler.Wide(Head.Title, FamilyType.BodyStrong), _ruler.Wide(words, FamilyType.Caption), buttons: unsaved ? 2 : 3))
+                words => NoteForms.Holds(area.Width, _bare, _ruler.Wide(Head.Title, FamilyType.BodyStrong), _ruler.Wide(words, FamilyType.Caption), Head.Buttons))
             : string.Empty;
         Head.Phrase = ItemFact.Of(phrase, unsaved ? ColourRole.Caution : ColourRole.TextSecondary);
 

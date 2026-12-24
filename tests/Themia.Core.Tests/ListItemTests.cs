@@ -6,6 +6,7 @@ using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Core.Tests;
@@ -1150,7 +1151,7 @@ public sealed class ListItemTests
     [InlineData("Top processes", "Processes", "31 % CPU")]
     [InlineData("Device batteries", "Batteries", "1 low")]
     [InlineData("A list its owner gave a very long name", null, "1,204 unread")]
-    public void S22485_the_figure_stands_in_every_title_bar_and_a_wider_one_never_says_less(string title, string? shorter, string phrase)
+    public void S22485_the_phrase_leaves_before_a_button_and_a_wider_bar_never_says_less(string title, string? shorter, string phrase)
     {
         double Strong(string? text) => text is null ? 0 : Measure.Wide(text, FamilyType.BodyStrong);
         var (words, figured) = HeadPhrase.Wordings(ItemFact.Of(phrase), HeadPhrase.Count(ItemFact.Of(phrase)));
@@ -1162,27 +1163,27 @@ public sealed class ListItemTests
             {
                 var room = width - (2 * HeadLayout.Side);
                 var said = HeadForms.Say(room, Strong(title), Strong(shorter), 0, 28, chevron, wide, figured, lead, more);
-                Assert.True(said.Phrase >= 0, $"{width}: no figure");
+                var all = said.Line.Search && said.Line.Chevron == chevron > 0;
+                Assert.True(all || said.Phrase < 0, $"{width}: a button left before the phrase");
 
-                // What stands fits; the title at least its least letters.
-                var button = said.Line.Search || said.Line.Chevron;
-                var left = room - HeadForms.PhraseGap - wide[said.Phrase] - (button ? HeadForms.PhraseEnd : 0) - (said.Line.Search ? 28 : 0) - (said.Line.Chevron ? chevron : 0)
+                // What stands fits; the title is whole beside a phrase.
+                var left = room - (said.Phrase < 0 ? 0 : HeadForms.PhraseGap + wide[said.Phrase] + HeadForms.PhraseEnd) - (said.Line.Search ? 28 : 0) - (said.Line.Chevron ? chevron : 0)
                     - (said.Lead ? HeadForms.LeadRoom : 0) - (said.More ? more + FamilySpace.GlyphGap : 0);
                 var name = Strong(said.Short ? shorter : title);
-                Assert.True(left >= Math.Min(name, HeadForms.LeastLetters), $"{width}: {left} left for the title");
+                Assert.True(left >= (said.Phrase < 0 && said.Line.Type < 14 ? HeadForms.LeastLetters : Math.Min(name, room)), $"{width}: {left} left for the title");
 
-                // The one order: the words after the title, the search, the chevron, the phrase's words, the mark, the shorter word, the type. Each
-                // that is still there has every one after it whole.
+                // The one order: the words after the title, the phrase's words, the phrase, the search, the chevron, the mark, the shorter word, the type.
+                // Each that is still there has every one after it whole.
                 bool?[] order =
                 [
-                    more > 0 ? said.More : null, said.Line.Search, chevron > 0 ? said.Line.Chevron : null, said.Phrase == 0,
+                    more > 0 ? said.More : null, said.Phrase == 0, said.Phrase >= 0, said.Line.Search, chevron > 0 ? said.Line.Chevron : null,
                     lead ? said.Lead : null, shorter is null ? null : !said.Short, said.Line.Type >= 14,
                 ];
                 Assert.True(order.OfType<bool>().SkipWhile(stands => !stands).All(stands => stands), $"{width}: {string.Join(' ', order)}");
 
                 if (before is { } less)
                 {
-                    Assert.True(said.Phrase <= less.Phrase && (less.Short || !said.Short) && said.Line.Type >= less.Line.Type
+                    Assert.True((less.Phrase < 0 || (said.Phrase >= 0 && said.Phrase <= less.Phrase)) && (less.Short || !said.Short) && said.Line.Type >= less.Line.Type
                         && (said.Line.Search || !less.Line.Search) && (said.Line.Chevron || !less.Line.Chevron)
                         && (said.Lead || !less.Lead) && (said.More || !less.More), $"{width} says less than {width - 1}");
                 }
@@ -1250,10 +1251,147 @@ public sealed class ListItemTests
     [Fact]
     public void S22485_only_where_two_letters_of_the_title_do_not_fit_beside_it_the_figure_goes()
     {
-        HeadSaid At(double room) => HeadForms.Say(room, 100, 0, 0, 28, 0, [40, 10], figure: true);
+        // Only in a bar with no button at all: with one the phrase has left before the title gives anything up.
+        HeadSaid At(double room, double search = 0) => HeadForms.Say(room, 100, 0, 0, search, 0, [40, 10], figure: true);
         Assert.Equal((1, 9.0), (At(12 + 10 + 24).Phrase, At(12 + 10 + 24).Line.Type));
         Assert.Equal(-1, At(12 + 10 + 23).Phrase);
         Assert.True(At(12 + 10 + 23).Line.Title);
+        Assert.Equal((1, true), (At(100 + 12 + 10 + 8 + 28, 28).Phrase, At(100 + 12 + 10 + 8 + 28, 28).Line.Search));
+        Assert.Equal((-1, true), (At(100 + 12 + 10 + 8 + 27, 28).Phrase, At(100 + 12 + 10 + 8 + 27, 28).Line.Search));
+        Assert.All(Enumerable.Range(20, 100), room => Assert.Equal(-1, At(room, 28).Phrase));
+    }
+
+    [Theory]
+    [InlineData("Groceries", "3 left", 2, true)]
+    [InlineData("Groceries", "3 left · Edited yesterday", 2, true)]
+    [InlineData("Groceries", "Not saved, trying again", 2, true)]
+    [InlineData("Groceries", "3 left", 2, false)]
+    [InlineData("A note with a very long name of its own", "3 left", 2, true)]
+    [InlineData("Tasks", "10 open", 0, false)]
+    [InlineData("Tasks", "1 late · 1 today", 0, false)]
+    [InlineData("Contacts", "124 people", 0, false)]
+    [InlineData("Contacts", "", 0, false)]
+    public void S22485_no_button_leaves_a_narrowing_bar_while_a_phrase_stands(string title, string words, int own, bool nameFirst)
+    {
+        // Notes with its picker and "…", tasks and contacts: with and without the roll button, on the inset (24 of the search) and on the card's edge (28).
+        var name = Measure.Wide(title, FamilyType.BodyStrong);
+        var (said, figured) = HeadPhrase.Wordings(ItemFact.Of(words), HeadPhrase.Count(ItemFact.Of(words)));
+        double[] phrase = [.. said.Select(w => Measure.Of(w, FamilyType.Caption))];
+        LinePart[] parts = [.. Enumerable.Repeat(new LinePart(LinePartKind.Button, 24), own)];
+        foreach (var (search, chevron) in new[] { (24.0, 0.0), (28, 0), (24, 24), (28, 24) })
+        {
+            var before = 0;
+            var stood = false;
+            for (var width = 100; width <= 420; width += 2)
+            {
+                var (bar, shown) = Bar(width - (2 * HeadLayout.Side), name, parts, nameFirst, phrase, figured, search, chevron, search - 4, lead: false);
+                var buttons = shown.Count(s => s) + (bar.Line.Search ? 1 : 0) + (bar.Line.Chevron ? 1 : 0);
+                Assert.True(buttons >= before, $"{width}: {buttons} buttons, {before} at {width - 2}");
+                Assert.True(bar.Phrase < 0 || buttons == own + 1 + (chevron > 0 ? 1 : 0), $"{width}: wording {bar.Phrase} stands and only {buttons} buttons do");
+                Assert.True(!stood || bar.Phrase >= 0, $"{width}: the phrase of {width - 2} is gone");
+                (before, stood) = (buttons, bar.Phrase >= 0);
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("December 2026", "Dec 2026", "Week 52", 2, true)]
+    [InlineData("September 2026", "Sep 2026", "", 2, true)]
+    [InlineData("Groceries", null, "3 left", 2, true)]
+    [InlineData("Tasks", null, "10 open", 0, false)]
+    [InlineData("Contacts", null, "124 people", 0, false)]
+    public void S22489_a_problems_mark_stands_at_every_width_and_the_title_is_shortened_before_it_is_cut(string title, string? shorter, string words, int own, bool nameFirst)
+    {
+        const double Mark = FamilyShape.Icon + FamilySpace.S2;
+        var (name, little) = (Measure.Wide(title, FamilyType.BodyStrong), shorter is null ? 0 : Measure.Wide(shorter, FamilyType.BodyStrong));
+        double[] phrase = words.Length == 0 ? [] : [Measure.Of(ItemFact.Of(words)!, FamilyType.Caption)];
+        LinePart[] parts = [.. Enumerable.Repeat(new LinePart(LinePartKind.Button, 24, Paired: true), own)];
+        foreach (var chevron in new[] { 0.0, 24 })
+        {
+            var before = 0;
+            for (var width = 100; width <= 420; width++)
+            {
+                var room = width - (2 * HeadLayout.Side);
+                var (bar, shown) = Bar(HeadForms.Beside(room, Mark), name, parts, nameFirst, phrase, false, 24, chevron, 20, lead: false, little);
+                var buttons = shown.Count(s => s) + (bar.Line.Search ? 1 : 0) + (bar.Line.Chevron ? 1 : 0);
+                Assert.True(buttons >= before, $"{width}: {buttons} buttons, {before} at {width - 1}");
+                before = buttons;
+
+                // What the title has beside the mark and all else that stands.
+                var trail = shown.Contains(true) ? FamilySpace.S2 + (24 * shown.Count(s => s)) : 0;
+                var left = room - Mark - trail - (bar.Line.Search ? 24 : 0) - (bar.Line.Chevron ? chevron : 0) - (bar.Phrase < 0 ? 0 : HeadForms.PhraseGap + phrase[bar.Phrase]);
+                Assert.True(bar.Line.Type < 14 || left >= (bar.Short ? little : name), $"{width}: the title is cut in {left}");
+                Assert.True(bar.Line.Type >= 14 || shorter is null || bar.Short, $"{width}: smaller before it is shorter");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("Forecast", "From 10:38 AM")]
+    [InlineData("Wettervorhersage", "Von 10:38")]
+    public void S22489_an_old_forecasts_age_leaves_before_its_title_is_cut_and_the_mark_never_does(string title, string from)
+    {
+        double Wide(string text, MeterStep step) => Measure.Wide(text, step == MeterStep.BodyStrong ? FamilyType.BodyStrong : FamilyType.Caption);
+        var name = Wide(title, MeterStep.BodyStrong);
+        foreach (var chevron in new[] { 0.0, 24 })
+        {
+            for (var width = 100; width <= 420; width++)
+            {
+                // The age and the mark are the bar's own part, 8 after the title: the age only where the title is whole beside both.
+                var room = width - (2 * HeadLayout.Side);
+                var words = MeterStale.Bar([title], from, room - chevron, Wide).Words;
+                var part = HeadLayout.PartGap + (words ? Wide(from, MeterStep.Caption) + FamilySpace.S1 : 0) + FamilyShape.Icon;
+                var said = HeadForms.Say(room, name, 0, part, 0, chevron, [], figure: false);
+                Assert.True(!words || said.Line is { Type: 14, Chevron: var stands } && stands == chevron > 0, $"{width}: the age stands beside a title that gave way");
+                Assert.True(said.Line.Type < 14 || name + part <= room, $"{width}: the title touches the mark");
+            }
+        }
+    }
+
+    [Fact]
+    public void S22491_a_phrase_that_warns_brings_its_ground_where_the_card_has_none()
+    {
+        ColourRole? On(WidgetGround ground, params ItemFact?[] parts) => HeadPhrase.Plate(HeadPhrase.Of(parts), ground);
+        var (low, late, quiet) = (ItemFact.Of("1 low", ColourRole.Critical), ItemFact.Of("Not saved, trying again", ColourRole.Caution), ItemFact.Of("3 unread"));
+        Assert.Equal(ColourRole.CriticalGround, On(WidgetGround.Transparent, low));
+        Assert.Equal(ColourRole.CriticalGround, On(WidgetGround.Transparent, low, quiet));
+        Assert.Equal(ColourRole.CautionGround, On(WidgetGround.Transparent, late));
+        Assert.Null(On(WidgetGround.Transparent, quiet));
+        Assert.Null(On(WidgetGround.Card, low));
+        Assert.Null(HeadPhrase.Plate(null, WidgetGround.Transparent));
+
+        // Each wording by what it says itself: the quiet rest of a phrase that warns has none.
+        Assert.All(HeadPhrase.Wordings(HeadPhrase.Of(low, quiet), HeadPhrase.Count(low)).Words, w => Assert.Equal(ColourRole.CriticalGround, HeadPhrase.Plate(w, WidgetGround.Transparent)));
+
+        // It lies in the gaps the phrase keeps: 8 are left before it, 4 before a button.
+        Assert.True(HeadForms.PlateSide < HeadForms.PhraseEnd && HeadForms.PlateSide < HeadForms.PhraseGap);
+    }
+
+    [Fact]
+    public void S22485_a_count_among_the_parts_leaves_before_the_phrase_and_never_brings_a_button_back()
+    {
+        // Name 40, phrase 20, a button of 48 and a count of 20: beside the count alone the button would leave and come again.
+        LinePart[] parts = [new(LinePartKind.Button, 48), new(LinePartKind.Count, 20)];
+        bool[] before = [false, false];
+        for (var width = 1; width <= 300; width++)
+        {
+            var shown = LineRules.Shown(width, 40, parts, [true, true], nameFirst: false, double.PositiveInfinity, phrase: 20);
+            Assert.True((shown[0] || !before[0]) && (shown[1] || !before[1]) && (shown[0] || !shown[1]), $"{width}: {shown[0]} {shown[1]}");
+            before = shown;
+        }
+
+        Assert.Equal([true, true], before);
+    }
+
+    /// <summary>What a bar shows as the head puts it together: the kind's parts folded, then the line.</summary>
+    private static (HeadSaid Bar, bool[] Shown) Bar(double room, double name, LinePart[] parts, bool nameFirst, double[] phrase, bool figured, double search, double chevron, double button, bool lead, double shorter = 0)
+    {
+        var folds = HeadForms.Folds(room, search, chevron, button, lead, nameFirst);
+        var shown = LineRules.Shown(folds.Width, name, parts, [.. parts.Select(_ => true)], nameFirst, folds.Labels, phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] : 0);
+        var trail = shown.Contains(true) ? LineRules.Needs(0, parts, shown) + (parts[Array.LastIndexOf(shown, true)].Kind == LinePartKind.Button ? LineRules.ButtonOverhang : 0) : 0;
+        var left = parts.Where((p, i) => p.Kind == LinePartKind.Button && !shown[i]).Any();
+        var own = parts.Any(p => p.Kind == LinePartKind.Button);
+        return (HeadForms.Say(room, name, shorter, trail - (trail > 0 && phrase.Length > 0 ? HeadForms.PhraseEnd : 0), search, chevron, phrase, figured && !own, lead, left: left, let: nameFirst && left), shown);
     }
 
     [Fact]
@@ -1305,17 +1443,11 @@ public sealed class ListItemTests
             var (said, figured) = HeadPhrase.Wordings(ItemFact.Of(words), HeadPhrase.Count(ItemFact.Of(words)));
             double[] phrase = [.. said.Select(w => Measure.Of(w, FamilyType.Caption))];
             var (search, chevron) = (searches ? 24.0 : 0, rolls ? 24.0 : 0);
-            var least = phrase.Length > 0 && figured ? HeadForms.PhraseGap + phrase[^1] + HeadForms.PhraseEnd + HeadForms.LeastLetters : 0;
-            var more = phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] + HeadForms.PhraseEnd - least : 0;
-            var all = parts.Select(_ => true).ToArray();
             bool[]? before = null;
             for (var width = 110; width <= 700; width++)
             {
                 var room = width - (2 * HeadLayout.Side);
-                var folds = HeadForms.Folds(room, least, search, chevron, searches ? 20 : 0, lead, nameFirst);
-                var shown = LineRules.Shown(folds.Width, name + more, parts, all, nameFirst, folds.Labels);
-                var trail = shown.Contains(true) ? LineRules.Needs(0, parts, shown) + (parts[Array.LastIndexOf(shown, true)].Kind == LinePartKind.Button ? LineRules.ButtonOverhang : 0) : 0;
-                var bar = HeadForms.Say(room, name, 0, trail - (trail > 0 && phrase.Length > 0 ? HeadForms.PhraseEnd : 0), search, chevron, phrase, figured, lead, let: nameFirst && parts.Where((p, i) => p.Kind == LinePartKind.Button && !shown[i]).Any());
+                var (bar, shown) = Bar(room, name, parts, nameFirst, phrase, figured, search, chevron, searches ? 20 : 0, lead);
                 bool[] stands = [.. shown, bar.Line.Search, bar.Line.Chevron, bar.Lead, .. phrase.Select((_, i) => bar.Phrase >= 0 && bar.Phrase <= i), bar.Line.Type >= 14];
 
                 // [S-16232] Where the name gives way first, a button that comes takes the title's letters.
@@ -1335,6 +1467,48 @@ public sealed class ListItemTests
             Assert.All(before!.Take(parts.Length), Assert.True);
             Assert.Equal((searches, rolls, lead), (before![parts.Length], before[parts.Length + 1], before[parts.Length + 2]));
         }
+    }
+
+    [Theory]
+    [InlineData("Top processes", "Processes", "31%")]
+    [InlineData("Processes", null, "31%")]
+    [InlineData("Ping", null, "24 ms")]
+    [InlineData("Ping example.com", "Ping", "24 ms")]
+    [InlineData("A name its owner gave it", null, "17 GB")]
+    public void S22490_a_rolled_up_bar_keeps_its_figure_and_the_name_gives_way(string title, string? shorter, string figure)
+    {
+        double Strong(string? text) => text is null ? 0 : Measure.Wide(text, FamilyType.BodyStrong);
+        var overview = HeadLayout.PartGap + Strong(figure);
+        foreach (var (search, chevron, lead, mark) in new[] { (0.0, 24.0, false, 0.0), (24, 24, false, 0), (24, 24, true, 0), (24, 24, false, 24) })
+        {
+            HeadSaid? before = null;
+            for (var width = 100; width <= 420; width++)
+            {
+                var room = HeadForms.Beside(width - (2 * HeadLayout.Side), mark);
+                var said = HeadForms.Up(room, Strong(title), Strong(shorter), 0, search, chevron, overview, mark: true, lead);
+                Assert.True(said.Line.Overview, $"{width}: no figure");
+
+                // Its shorter word before a smaller type, and a button only beside the whole of it.
+                var name = said.Line.Title ? said.Line.Type < 14 ? Math.Min(HeadForms.LeastLetters, Strong(title)) : Strong(said.Short ? shorter : title) : 0;
+                Assert.True(name + overview + (said.Line.Search ? search : 0) + (said.Line.Chevron ? chevron : 0) + (said.Lead ? HeadForms.LeadRoom : 0) <= room, $"{width}: more than there is room for");
+                Assert.True(said.Line.Type >= 14 || shorter is null || said.Short, $"{width}: smaller before it is shorter");
+                Assert.True(!(said.Line.Search || said.Line.Chevron || said.Lead) || (said.Line.Title && !said.Short && said.Line.Type >= 14), $"{width}: a button beside a cut name");
+                if (before is { } less)
+                {
+                    Assert.True((said.Line.Title || !less.Line.Title) && (!less.Line.Title || said.Line.Type >= less.Line.Type) && (less.Short || !said.Short || !less.Line.Title)
+                        && (said.Line.Chevron || !less.Line.Chevron) && (said.Line.Search || !less.Line.Search), $"{width} says less than {width - 1}");
+                }
+
+                before = said;
+            }
+
+            Assert.Equal((true, search > 0, true, false, lead), (before!.Value.Line.Title, before.Value.Line.Search, before.Value.Line.Chevron, before.Value.Short, before.Value.Lead));
+        }
+
+        // Two letters do not fit beside it: the figure alone. Without a figure the title has the bar, as ever.
+        var alone = HeadForms.Up(overview + 10, 100, 0, 0, 0, 24, overview, mark: true, lead: false);
+        Assert.Equal((false, true), (alone.Line.Title, alone.Line.Overview));
+        Assert.True(HeadForms.Up(80, 100, 0, 0, 0, 24, 0, mark: true, lead: false).Line.Title);
     }
 
     [Fact]

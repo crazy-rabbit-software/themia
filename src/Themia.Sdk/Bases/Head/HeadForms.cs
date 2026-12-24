@@ -92,6 +92,9 @@ public static class HeadForms
     /// <summary>[S-21603] The least gap between the title and the phrase, and what the phrase keeps before a button's box or the status mark.</summary>
     public const double PhraseGap = FamilySpace.ColumnGap, PhraseEnd = FamilySpace.S2;
 
+    /// <summary>[S-22491] How far a warning phrase's plate reaches past its words on either side: into the gaps it keeps, past the last of a row into the row.</summary>
+    public const double PlateSide = FamilySpace.S1;
+
     /// <summary>[S-22485] The least of a title beside a figure: two letters of the smallest type and the ellipsis.</summary>
     public const double LeastLetters = FamilySpace.S6;
 
@@ -99,72 +102,76 @@ public static class HeadForms
     public const double LeadRoom = FamilyShape.Icon + FamilySpace.GlyphGap;
 
     /// <summary>
-    /// [S-22485] What stands on the line of a bar that is let down, in <paramref name="room"/> (between its insets). The phrase's figure is the
-    /// answer, the title a name, all else an aid to them. The one order, first to leave first: the words after the title
-    /// (<paramref name="more"/>, whole or not at all), the search, the chevron, the phrase's words down to its figure (<paramref name="phrase"/>, the
-    /// widths of its wordings, fullest first; empty: no phrase), the mark before the title (<paramref name="lead"/>), the title for the kind's
-    /// shorter word (<paramref name="shorter"/>; 0: none), the title's type, its letters; the figure leaves only where
-    /// <see cref="LeastLetters"/> do not fit beside it. A phrase without a <paramref name="figure"/> leaves before the title gives anything up. What
-    /// left stays gone in every narrower bar, so a wider one never says less.
+    /// [S-22485] What stands on the line of a bar that is let down, in <paramref name="room"/> (between its insets). The one order, first to leave first:
+    /// the words after the title (<paramref name="more"/>, whole or not at all), the phrase's words down to its last wording (<paramref name="phrase"/>,
+    /// the widths of its wordings, fullest first; empty: no phrase), the phrase, the search, the chevron, the mark before the title
+    /// (<paramref name="lead"/>), the title for the kind's shorter word (<paramref name="shorter"/>; 0: none), the title's type, its letters. So no button
+    /// leaves while a phrase stands, and what left stays gone in every narrower bar. Only in a bar with no button at all does a
+    /// <paramref name="figure"/> outlast the mark and the title's letters, down to <see cref="LeastLetters"/> beside it.
     /// </summary>
     /// <param name="parts">The kind's parts, without the gap they bring to a phrase before them; 0: none.</param>
-    /// <param name="let">[S-22486] A button of the kind's own has left: all that leaves before it stays gone, its room is the title's.</param>
-    public static HeadSaid Say(double room, double title, double shorter, double parts, double search, double chevron, IReadOnlyList<double> phrase, bool figure, bool lead = false, double more = 0, bool let = false)
+    /// <param name="figure">Whether the last wording is the phrase's figure and the kind has no button of its own.</param>
+    /// <param name="left">[S-22485] A button of the kind's own has left: the phrase, which leaves before it, stays gone.</param>
+    /// <param name="let">[S-22486] It left a line whose name gives way first: the search, the chevron and the mark, which leave before it, stay gone too.</param>
+    public static HeadSaid Say(double room, double title, double shorter, double parts, double search, double chevron, IReadOnlyList<double> phrase, bool figure, bool lead = false, double more = 0, bool left = false, bool let = false)
     {
         ArgumentNullException.ThrowIfNull(phrase);
         if (let)
         {
-            (search, chevron, lead, more) = (0, 0, false, 0);
+            (search, chevron, lead, more, left) = (0, 0, false, 0, true);
         }
 
         var natural = FamilyType.BodyStrong.FontSize;
         var plain = new HeadLine(false, false, false, true, natural);
         var mark = lead ? LeadRoom : 0;
-        var last = phrase.Count - 1;
+        var last = left ? -1 : phrase.Count - 1;
+        var buttons = search + chevron;
         bool Holds(double needed) => needed <= room + LayoutMath.Tolerance;
-        double Needs(int wording, bool button) => parts + (wording < 0 ? 0 : PhraseGap + phrase[wording] + (button || parts > 0 ? PhraseEnd : 0));
-        var full = let ? last : Math.Min(0, last);
+        // The parts' own gap: the phrase's 8 after it, or the title's.
+        var held = parts + (parts > 0 && phrase.Count > 0 ? PhraseEnd : 0);
+        double Needs(int wording) => held + buttons + (wording < 0 ? 0 : PhraseGap + phrase[wording] + (buttons > 0 && parts <= 0 ? PhraseEnd : 0));
 
-        var whole = mark + title + Needs(full, search + chevron > 0) + search + chevron;
-        if (Holds(whole))
+        // Every button, beside the fullest wording that has the room, or beside none.
+        var outlasts = figure && last >= 0 && buttons <= 0;
+        foreach (var wording in Enumerable.Range(0, last + 1).Concat(outlasts ? [] : [-1]))
         {
-            // The status comes and goes in a button's room and moves nothing: the words leave it that.
-            var said = more > 0 && Holds(whole + FamilySpace.GlyphGap + more + FamilyShape.LineButton);
-            return new HeadSaid(plain with { Search = search > 0, Chevron = chevron > 0 }, full, false, lead, said, room - whole);
-        }
-
-        if (Holds(mark + title + Needs(full, chevron > 0) + chevron))
-        {
-            return new HeadSaid(plain with { Chevron = chevron > 0 }, full, false, lead, false, 0);
-        }
-
-        for (var i = full; i <= last; i++)
-        {
-            if (Holds(mark + title + Needs(i, false)))
+            var whole = mark + title + Needs(wording);
+            if (Holds(whole))
             {
-                return new HeadSaid(plain, i, false, lead, false, 0);
+                // The status comes and goes in a button's room and moves nothing: the words leave it that.
+                var full = wording == Math.Min(0, phrase.Count - 1);
+                var said = full && more > 0 && Holds(whole + FamilySpace.GlyphGap + more + FamilyShape.LineButton);
+                return new HeadSaid(plain with { Search = search > 0, Chevron = chevron > 0 }, wording, false, lead, said, full ? room - whole : 0);
             }
         }
 
-        if (Holds(title + Needs(last, false)))
+        if (outlasts)
         {
-            return new HeadSaid(plain, last, false, false, false, 0);
-        }
-
-        if (figure && last >= 0)
-        {
-            var left = room - Needs(last, false);
-            var named = shorter > 0 && shorter < title;
+            var beside = room - Needs(last);
+            var named = title > beside + LayoutMath.Tolerance && shorter > 0 && shorter < title;
             var name = named ? shorter : title;
-            if (left + LayoutMath.Tolerance >= Math.Min(name, LeastLetters))
+            if (beside + LayoutMath.Tolerance >= Math.Min(name, LeastLetters))
             {
-                return new HeadSaid(plain with { Type = name <= left + LayoutMath.Tolerance ? natural : TypeIn(left, name) }, last, named, false, false, 0);
+                return new HeadSaid(plain with { Type = name <= beside + LayoutMath.Tolerance ? natural : TypeIn(beside, name) }, last, named, false, false, 0);
             }
         }
 
-        var cut = Shortens(room, title, parts, shorter);
-        return new HeadSaid(Bar(room, cut ? shorter : title, parts, 0, 0) with { Overview = false }, -1, cut, false, false, 0);
+        if (Holds(mark + title + held + chevron))
+        {
+            return new HeadSaid(plain with { Chevron = chevron > 0 }, -1, false, lead, false, 0);
+        }
+
+        if (Holds(mark + title + held))
+        {
+            return new HeadSaid(plain, -1, false, lead, false, 0);
+        }
+
+        var cut = Shortens(room, title, held, shorter);
+        return new HeadSaid(Bar(room, cut ? shorter : title, held, 0, 0) with { Overview = false }, -1, cut, false, false, 0);
     }
+
+    /// <summary>[S-22489] What a problem's mark (<paramref name="mark"/> with its gap; 0: none) leaves the line of a bar <paramref name="room"/> wide: it stands at every width, so all else is laid beside it.</summary>
+    public static double Beside(double room, double mark) => Math.Max(0, room - mark);
 
     /// <summary>[S-20792] The type a name <paramref name="title"/> wide stands at in <paramref name="left"/>: by half points, never under the smallest.</summary>
     private static double TypeIn(double left, double title)
@@ -226,33 +233,43 @@ public static class HeadForms
     }
 
     /// <summary>
-    /// [S-22486] The room the kind's parts fold to beside the title and the phrase. A part stands only where the search and the chevron stand beside it
+    /// [S-22486] The room the kind's parts fold to beside the title. A part stands only where the search and the chevron stand beside it
     /// too: else it would take their place in a wider bar and give it back in a narrower one. In a line whose name gives way first
     /// (<paramref name="nameFirst"/>, the calendar's) the buttons stand before the title's letters and only its labels (<c>Labels</c>) wait for that room.
     /// </summary>
-    /// <param name="least">What is the phrase's whatever the parts are.</param>
     /// <param name="search">The search with its gap, <paramref name="button"/> without it; 0: none.</param>
-    public static (double Width, double Labels) Folds(double room, double least, double search, double chevron, double button, bool lead, bool nameFirst)
+    public static (double Width, double Labels) Folds(double room, double search, double chevron, double button, bool lead, bool nameFirst)
     {
         // Never 0: that is a line not measured, whose parts all stand.
-        var all = Math.Max(1, room - (lead ? LeadRoom : 0) - search - chevron - HeadLayout.ButtonOverhang - least);
-        return (nameFirst ? Math.Max(1, room - (least > 0 ? 0 : button) - HeadLayout.ButtonOverhang - least) : all, all);
+        var all = Math.Max(1, room - (lead ? LeadRoom : 0) - search - chevron - HeadLayout.ButtonOverhang);
+        return (nameFirst ? Math.Max(1, room - button - HeadLayout.ButtonOverhang) : all, all);
     }
 
     /// <summary>
-    /// [S-22484] [S-21130] The line of a rolled-up bar: <see cref="Bar"/>'s own order, then the mark before the title (<paramref name="lead"/>), then the
-    /// title for the kind's shorter word, both before its type goes down. What left stays gone: neither the mark's room nor the shorter word brings the
-    /// overview or a button back.
+    /// [S-22484] [S-21130] The line of a rolled-up bar: the search leaves first, then the chevron, then the mark before the title
+    /// (<paramref name="lead"/>), then the title takes the kind's shorter word, goes down in type and is cut. What left stays gone: neither the mark's room
+    /// nor the shorter word brings a button back. [S-22490] The <paramref name="overview"/> (the least of it, its figure or one icon) is what the bar is
+    /// there for: it stands to the least width, and where <see cref="LeastLetters"/> of the title do not fit beside it the title is gone.
     /// </summary>
     public static HeadSaid Up(double room, double title, double shorter, double parts, double search, double chevron, double overview, bool mark, bool lead)
     {
         var beside = room - (lead ? LeadRoom : 0);
-        if (title + parts <= beside + LayoutMath.Tolerance)
+        if (title + parts + overview <= beside + LayoutMath.Tolerance)
         {
             // The title is whole: what does not fit beside it leaves, its type stays.
             var full = Bar(beside, title, parts, search, chevron, overview, mark);
             var whole = full.Title && full.Type >= FamilyType.BodyStrong.FontSize;
             return new HeadSaid(whole ? full : new HeadLine(false, false, false, true, FamilyType.BodyStrong.FontSize), -1, false, lead, false, 0);
+        }
+
+        var left = room - parts - overview;
+        if (overview > 0)
+        {
+            var named = Shortens(left, title, 0, shorter);
+            var name = named ? shorter : title;
+            var type = name <= left + LayoutMath.Tolerance ? FamilyType.BodyStrong.FontSize : TypeIn(left, name);
+            var stands = left + LayoutMath.Tolerance >= Math.Min(name, LeastLetters);
+            return new HeadSaid(new HeadLine(false, false, true, stands, stands ? type : FamilyType.BodyStrong.FontSize), -1, named, false, false, 0);
         }
 
         var cut = Shortens(room, title, parts, shorter);
