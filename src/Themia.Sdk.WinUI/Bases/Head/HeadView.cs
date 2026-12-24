@@ -155,11 +155,31 @@ public sealed partial class HeadView : Grid, IStatusRoom
         set
         {
             _name = value ?? string.Empty;
+            _shortened = null;
             Write();
         }
     }
 
     private string _name = string.Empty;
+
+    /// <summary>
+    /// [S-22484] The kind's shorter word for a title ("Air" for "Air quality"), asked with the title that stands: null for one it has none for, a name
+    /// the user gave above all. It stands where the title does not fit whole; null: the title's type goes down and it is cut.
+    /// </summary>
+    public Func<string, string?>? ShortTitle
+    {
+        get => _shorter;
+        set
+        {
+            _shorter = value;
+            InvalidateMeasure();
+        }
+    }
+
+    private Func<string, string?>? _shorter;
+
+    /// <summary>The shorter word standing now, or null: the title itself.</summary>
+    private string? _shortened;
 
     /// <summary>[S-21515] What stands after the title in the same line, regular and secondary ("2 of 4", "paused"): a state or a place, no part of the name; empty: none.</summary>
     public string Aside
@@ -180,14 +200,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     private void Write()
     {
+        var name = _shortened ?? _name;
         if (_aside.Length == 0)
         {
-            _title.Text = _name;
+            _title.Text = name;
             return;
         }
 
         _title.Inlines.Clear();
-        _title.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = _name });
+        _title.Inlines.Add(new Microsoft.UI.Xaml.Documents.Run { Text = name });
         _title.Inlines.Add(Family.Run(FamilyType.Body, ColourRole.TextSecondary, " " + _aside));
     }
 
@@ -1093,6 +1114,19 @@ public sealed partial class HeadView : Grid, IStatusRoom
             OverviewLeast(),
             _rolled == true && _box is null);
 
+        // [S-22484] The kind's shorter word before the type goes down: what already left stays gone, so a narrower bar never says more.
+        var shorter = _shorter?.Invoke(_name) is { Length: > 0 } word && HeadForms.Shortens(room, NaturalTitle(), trail, Natural(word)) ? word : null;
+        if (shorter is not null)
+        {
+            line = HeadForms.Bar(room, Natural(shorter), trail, 0, 0, 0, _rolled == true && _box is null);
+        }
+
+        if (_shortened != shorter)
+        {
+            _shortened = shorter;
+            Write();
+        }
+
         // An open box keeps its button, the way out of it.
         Shown(_search, _searchable && (line.Search || _box is not null));
         Shown(_edge, _search.Visibility != Visibility.Visible);
@@ -1107,7 +1141,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _title.FontSize = line.Type;
         }
 
-        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || !_searchable);
+        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || !_searchable) && shorter is null;
         KitStatus.Holds(this, whole || _box is not null);
         return line;
     }
@@ -1115,20 +1149,26 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>The kind's parts' width as last folded.</summary>
     private double _trailWide;
 
-    private double NaturalTitle() => TitleWidth() * FamilyType.BodyStrong.FontSize / Math.Max(1, _title.FontSize);
+    private double NaturalTitle() => Natural(_name);
+
+    /// <summary>A name's whole width at the title's natural type, its aside with it.</summary>
+    private double Natural(string name) => WidthOf(name) * FamilyType.BodyStrong.FontSize / Math.Max(1, _title.FontSize);
 
     /// <summary>[S-20791] The title's whole width at its natural type.</summary>
     internal double TitleRoom => NaturalTitle();
 
     /// <summary>The title's whole width, as it would stand with room to spare.</summary>
-    private double TitleWidth()
+    private double TitleWidth() => WidthOf(_name);
+
+    private double WidthOf(string name)
     {
-        if (_title.Text.Length == 0)
+        var words = _aside.Length == 0 ? name : name + " " + _aside;
+        if (words.Length == 0)
         {
             return 0;
         }
 
-        var copy = new TextBlock { Text = _title.Text, FontSize = _title.FontSize, FontWeight = _title.FontWeight, FontFamily = _title.FontFamily };
+        var copy = new TextBlock { Text = words, FontSize = _title.FontSize, FontWeight = _title.FontWeight, FontFamily = _title.FontFamily };
         copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
         return copy.DesiredSize.Width;
     }

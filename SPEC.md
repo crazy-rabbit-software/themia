@@ -17368,6 +17368,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22483]** **One baseline in the title bar** (`HeadForms.OntoBaseline`): the phrase and a text among the bar's parts (the calendar's "2h 45m to
   come") are of a smaller step than the title and stand on its baseline, as the fonts measure both, by whole device pixels. The title's aside is
   a run of the title's own text and shares its baseline. Test `ListItemTests.S22483_`.
+- **[S-22484]** **A title's shorter word** (`HeadView.ShortTitle`, `HeadForms.Shortens`): a kind may say one for its own title ("Air" for "Air
+  quality"); it stands where the title does not fit whole, after the search and the chevron have left and before the type goes down
+  ([S-20792]). A name the user gave has none. Test `ListItemTests.S22484_`.
 - **[S-21604]** **A cell of a Grid or a Horizontal list** (`ItemRows.Cell`): the desktop icon's cell, its picture 32, 32 and 48, never more. Below: the
   name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
   A fact that stands whole goes before one that would be cut; a figure or a number to call (`ItemFact.Uncut`) is never cut, in a line either.
