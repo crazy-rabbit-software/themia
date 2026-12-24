@@ -12595,6 +12595,31 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   either side of every turn): a form says only what the next larger one says too, and the first piece of a context that has no room ends it.
   Lines of words begin at the top inset and bare room stays at the foot; a time and a figure stand whole, only a name may end in an ellipsis.
   A row too wide for its card, a second line of context and a larger figure keep their place free, so none pushes a row out when it comes.
+  not announce.
+- **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`, its words in
+  `Localization/Locales/facts-sky/`): the day from midnight to midnight, on the clock the card writes, as one line. First to last light is the
+  faintest text's grey, sunrise to sunset the third text's over it; now is the one accent dot, the card's own moment an upright mark in the
+  primary text. A day whose light ends past midnight, or whose rise is after its set on that clock, is light at both ends of the line; a day
+  without a rise and a set is light from end to end or not at all; one end alone reaches midnight. Under it the own moment's name, then
+  Sunrise, Sunset, Midnight at both ends and Noon, each only where it touches none before it. No time stands on it. Tests
+  `SunTrackTests.S22440_`.
+- **[S-22441]** **What a card about a moment of the sun's day says** (`SunCards.Of` over `SunDays`, `Themia.Sdk/Facts/`): one pure rule for the
+  sun times and the weather's sunrise and sunset; a family gives the kind's names, its clock's zone and its days (the sky's, or the service's
+  own times). The figure is the next time it comes, tomorrow's once today's is over, "tomorrow" said before the time to go on the one line.
+  The reason is "in 5h 56m": whole minutes, rounded down, the last one 1m; the least box says "1d" for a tomorrow ten hours off or more. The
+  context is what it means: first or last light, how long that is from sunrise or sunset, how high the sun stands at noon. The rows are the
+  day's other end, the daylight, then the same moment in two weeks and a month with what differs, in three and six months the time alone; no
+  difference is said across a clock change. The picture is [S-22440]'s of the moment's own day. Where the sun does not do it the figure is
+  "--" and the reason "Light all day", "Dark all day" or, for a dusk that never gets dark, "Light all night". Tests `SunCardsTests.S22441_`.
+- **[S-22442]** **What the daylight's card says** (`SunCards.Daylight`): the day's length; "5h 56m left" while the sun is up, before sunrise
+  from when, after sunset tomorrow's length; whether the days grow, against yesterday from a whole minute on, else over two weeks; until
+  when. The rows are sunrise with sunset and the length in one, three and six months against today's. Where the box has the room of another
+  graph it is the year's lengths, the next longest or shortest day written at its point. A polar day is 24h, a polar night "--" with
+  "Dark all day". Tests `SunCardsTests.S22442_`.
+- **[S-22360]** **What hours ahead say in one phrase** is one rule (`Themia.Core.Widgets.HourCourse`): the first highest and the first lowest hour, the
+  first hour a level is reached or left, and where the course goes next: the end of its first stretch that moves by at least the caller's step,
+  a wobble under it turning nothing, and whether it turns there or the hours held end first (then nobody may say how far it goes). A gap is
+  passed over. Tests `HourCourseTests`.
 - **[S-19400]** *(Retired 2026-12-23, the one card of [S-21960]: a metric is no item of the item bases; its styles are Card and, for three kinds, Gauge, [S-21970].)* **A single metric is one item of the item bases, in a style** (WR-89, owner, 2026-12-14, asked "Single metrics
   (82 widgets such as Humidity, CPU temperature, Battery health). Today: a one-line row at 30 tall that turns into a big centred
   readout when you make it taller. Move them all onto the bases: the thin row by default (it looks like today's 30-tall row), row,
