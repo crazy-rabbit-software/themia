@@ -77,7 +77,7 @@ public static class ScreenTimeArrangement
             return ScreenTimeFace.Empty;
         }
 
-        if (w >= PanelWidth && h >= PanelHeight)
+        if (w >= PanelWidth && h >= PanelHeight && card.Paneled())
         {
             card.Panel(bar);
         }
@@ -254,12 +254,12 @@ public static class ScreenTimeArrangement
             var tight = wide < 100 || lead + FamilySpace.S1 + FormWide(0, CaptionStrong) > w - (2 * Inset);
             var side = bare ? 0 : tight ? FamilySpace.S1 : Inset;
             var y = (h - _caption.LineHeight) / 2;
-            if (wide >= PanelWidth)
+            if (wide >= PanelWidth && FormWide(0, CaptionStrong) <= w / 2)
             {
                 // The larger letters only where they leave the period its room, at either height: a higher card says no less.
                 var body = Room(_body, _strong);
                 var small = Named(_caption, Room(_caption, CaptionStrong)).Words;
-                var large = Named(_caption, body).Words is { } said && (shown.Reason is null || said == small);
+                var large = FormWide(0, _strong) <= w / 2 && Named(_caption, body).Words is { } said && (shown.Reason is null || said == small);
                 if (large || shown.App is not null || small is not null)
                 {
                     var (name, value) = large && high >= 30 ? (_body, _strong) : (_caption, CaptionStrong);
@@ -323,7 +323,9 @@ public static class ScreenTimeArrangement
             var room = w - (2 * side);
             var tall = high >= 100;
             var line = _caption.LineHeight;
-            var titled = tall && w >= 100;
+
+            // Under a title bar, which names the card, the line goes to the days.
+            var titled = tall && w >= 100 && (shown.Reason is not null || high <= Math.Ceiling(h / FamilyType.TextScale));
 
             // Titled it has five lines, which the least such card holds nearer its edges.
             var y = titled ? Math.Clamp(Math.Floor((h - (4 * line) - _strong.LineHeight) / 2), 0, bare ? 0 : Inset) : tall ? (bare ? 0 : Inset) : (h - line - _strong.LineHeight) / 2;
@@ -439,7 +441,7 @@ public static class ScreenTimeArrangement
             var top = bare ? 0 : Inset;
             var foot = h - top;
             var line = _caption.LineHeight;
-            var beside = wide >= PanelWidth;
+            var beside = wide >= PanelWidth && high < PanelHeight;
             var room = w - (2 * _side);
             var least = Scaled(84);
             var y = top + line;
@@ -482,11 +484,18 @@ public static class ScreenTimeArrangement
                 var text = Math.Max(FormWide(0, FamilyType.Title), _most.Compare is { } usually ? draw.Wide(usually, _body) : 0);
                 Days(End - width, top, width, foot - top, names: room - text - FamilySpace.S2 >= LeastDays, namesBy: Math.Max(LeastDays, room - LowFrom(panel, room)));
             }
-            else if (h >= Scaled(DaysUnder))
+            else if (high >= DaysUnder)
             {
-                var from = y + (2 * line) + Inset;
+                var from = Math.Max(y + (2 * line) + FamilySpace.S1, Math.Min(y + (2 * line) + Inset, foot - 24));
                 Days(_side, from, room, foot - from, names: h >= Scaled(NamedUnder));
             }
+        }
+
+        /// <summary>Whether the panel's lines hold the whole time and the usual: a long language's narrowest stays as the lower card says it.</summary>
+        public bool Paneled()
+        {
+            var room = w - (2 * _side);
+            return shown.Reason is not null || (FormWide(0, _strong) <= room && (shown.Compare is null || Say([(shown.Compare, _most.Compare)], _caption, room).Words is not null));
         }
 
         /// <summary>[S-21146] The panel under its title bar: the time, what it means, the days, then the apps and the month.</summary>
@@ -518,8 +527,9 @@ public static class ScreenTimeArrangement
 
             // What stands beside the days takes its room only where they keep every whole time over their bars: a narrower card has those.
             var appColumn = Scaled(Column);
-            var sideways = specW >= 560 && specH < 260 && Whole(End - Scaled(196) - Inset) && FormWide(0, big) <= Scaled(196) - _side;
-            var columns = specW >= 560 && specH >= 260 && Whole(room - ColumnGap - appColumn) && FormWide(0, big) <= room - ColumnGap - appColumn;
+            var sideways = specW >= 560 && specH < 260 && Whole(End - Scaled(196) - Inset) && Facts().Take(1).All(f => f.Wide <= Scaled(196) - _side) && FormWide(0, big) <= Scaled(196) - _side;
+            var columns = specW >= 560 && specH >= 260 && Whole(room - ColumnGap - appColumn) && FormWide(0, big) <= room - ColumnGap - appColumn
+                && appColumn - FamilyShape.Icon - (2 * FamilySpace.S2) - FormWide(0, _body) >= 96;
             var headRoom = sideways ? Scaled(196) - _side : columns ? room - ColumnGap - appColumn : room;
 
             // Low: the days beside the text, not under it; in the narrowest the time leaves them their room in smaller letters.
@@ -582,8 +592,9 @@ public static class ScreenTimeArrangement
                 return;
             }
 
-            // The facts at the right end of the figure's lines, or the first on a line of its own.
-            var all = Facts().Take(specH >= 280 || specW >= 560 ? 2 : 1).ToList();
+            // The facts at the right end of the figure's lines, or the first on a line of its own: a second line would take a low card's times over its bars.
+            var all = Facts().Take(2).ToList();
+            all = specH >= 280 || (specW >= 560 && Fit(all, Math.Max(figure, said), said, _side + room)) ? all : [.. all.Take(1)];
             var from = Said(all, named, Math.Max(figure, said), said, underAt, room);
 
             var most = specH < 280 ? 0 : Math.Max(3, (int)((specH - (specW >= 280 ? 210 : 250)) / Row));
