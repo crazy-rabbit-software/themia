@@ -138,7 +138,7 @@ public class WordArrangementTests
         {
             Walk(lines[0], (w, h) => TextArrangement.Arrange(Words(lines), w, h, Measure), (at, small, large) =>
             {
-                Assert.True(large.Of("lead")!.Step.FontSize >= small.Of("lead")!.Step.FontSize || large.Of("lead")!.Text.Length > small.Of("lead")!.Text.Length || !large.LeftOut, $"{at}: leads at {large.Of("lead")!.Step.FontSize}, was {small.Of("lead")!.Step.FontSize}");
+                Assert.True(large.Of("lead")!.Step.FontSize >= small.Of("lead")!.Step.FontSize || large.Of("lead")!.Text.Length > small.Of("lead")!.Text.Length || !large.LeftOut || large.All("rest").Count() > small.All("rest").Count(), $"{at}: leads at {large.Of("lead")!.Step.FontSize}, was {small.Of("lead")!.Step.FontSize}");
                 Assert.True(large.All("rest").Count() >= small.All("rest").Count(), $"{at}: {large.All("rest").Count()} lines after it, was {small.All("rest").Count()}");
             });
         }
@@ -190,7 +190,7 @@ public class WordArrangementTests
         Assert.Equal("12 B", Said(At(20, 20)));
         Assert.Equal("12 Back", Said(At(40, 20)));
         Assert.Equal("14 Back at 14:00 | 12 Lunch, then the dentist. | 12 1 more", Said(At(340, 30)));
-        Assert.Equal("20 Back at 14:00 | 14 Lunch, then the dentist. | 12 1 more", Said(At(300, 60)));
+        Assert.Equal("14 Back at 14:00 | 12 Lunch, then the dentist. | 12 Ask Sam for anything urgent.", Said(At(300, 60)));
         Assert.Equal("28 Back at 14:00 | 14 Lunch, then the dentist. | 14 Ask Sam for anything urgent.", Said(At(300, 130)));
         Assert.Equal("40 Back at 14:00 | 20 Lunch, then the dentist. | 20 Ask Sam for anything urgent.", Said(At(400, 200)));
         Assert.Equal("68 Back at 14:00 | 28 Lunch, then the dentist. | 28 Ask Sam for anything urgent.", Said(At(600, 400)));
@@ -284,8 +284,45 @@ public class WordArrangementTests
         }
 
         // A tall narrow card says what it leaves out: no line's room stays bare for a count it does not draw.
-        Assert.Equal("2 more", TextArrangement.Arrange(Words(Texts[2]), 80, 100, Measure).Of("count")!.Text);
+        Assert.Equal("1 more", TextArrangement.Arrange(Words(Texts[2]), 80, 100, Measure).Of("count")!.Text);
         Assert.Equal("2 more", TextArrangement.Arrange(Words(Texts[2]), 100, 60, Measure).Of("count")!.Text);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S21285_a_box_shows_every_whole_line_it_has_room_for(bool strong)
+    {
+        foreach (var lines in Texts)
+        {
+            foreach (var w in new[] { 200.0, 300, 400 })
+            {
+                var shown = 0;
+                for (var h = 30.0; h <= 300; h += 10)
+                {
+                    var plan = TextArrangement.Arrange(Words(lines) with { Strong = strong }, w, h, Measure);
+                    var rest = plan.All("rest").ToList();
+                    Assert.True(rest.Count >= shown, $"{lines[0]} {w}x{h}: {rest.Count} lines, was {shown} in a lower box");
+                    shown = rest.Count;
+                    var lead = plan.Of("lead")!;
+                    if (rest.Count == lines.Length - 1 || lead.Text != lines[0] || rest.Any(r => r.Y < lead.Bottom))
+                    {
+                        continue;
+                    }
+
+                    // The next line as it would stand under the ones shown, with the count of those after it beside it or under it.
+                    var step = rest.Count > 0 ? rest[0].Step : WordRules.Step(12, false);
+                    var top = h < 70 ? 4 : h < 100 ? 6 : h < 120 ? 8 : 12;
+                    var foot = h - top;
+                    var words = rest.Append(lead).Max(p => p.Bottom) - lead.Y;
+                    var next = Measure(lines[rest.Count + 1], step, w - 24);
+                    var left = lines.Length - 2 - rest.Count;
+                    var beside = next.Lines == 1 && next.Width + 12 + Measure($"{left} more", WordRules.Step(12, false), double.PositiveInfinity).Width <= w - 26;
+                    var tall = words + (rest.Count == 0 ? TextArrangement.Gap(lead.Step.FontSize) : 0) + (next.Lines * step.LineHeight) + (left > 0 && !beside ? 16 : 0);
+                    Assert.True(top + tall > foot, $"{lines[0]} {w}x{h}: \"{lines[rest.Count + 1]}\" has its room and is left out");
+                }
+            }
+        }
     }
 
     [Fact]
