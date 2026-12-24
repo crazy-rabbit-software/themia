@@ -1686,14 +1686,18 @@ One frame for the cards that answer a question from data over time (the weather,
   it had: the sentence, its end, the figure, the line, the picture, the old reading's mark, a row of facts (`AnswerPlanTests`' walk over every box).
   So a strip gives its room to the sentence, its line, then the figure (one the card keeps before the line), judged by their shortest wordings
   (each wording of a line says the same thing), and has the sentence at its shortest (`AnswerElse`) before the line goes. A stack and a tile add their last
-  lines (`StackMore`, `TileMore`) from 130 high, where a wider card begins to have rows.
+  lines (`StackMore`) from 130 high, and what a wider card has in its first row (`Rowed`) from where a panel as high has that row.
+  A line that says something of the one over it (`AnswerLine.Refers`: "Until tonight" of "Hazardous") never stands without it: that one is written down
+  to the legible floor first, then both go. A small form's reading is said whatever its room, a word over it only where it stands whole.
   A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). A figure alone stands in the middle of its box.
   A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
   that contains another never loses it. A tile's foot that holds it stays over the graph; a panel without room for a row has it in the block.
 - **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
   its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
   A strip writes the figure bare only where nothing else fits: with room left beside all else it is the row's figure ("25 EU index"), one card, one wording.
-  then the kind's last resort (`AnswerElse`, a line's `Else`) on the same steps. Nothing ends in an ellipsis. Whether a wording fits is asked of the
+  then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). Nothing ends in an ellipsis. A sentence never stands on a lower step
+  in a box that contains one where it stood on a higher: a short form stands on Title only where the line under it says all it leaves out, else on Strong, and a
+  sentence that has no room on Title beside its figure where that first comes has Strong before it, too. Whether a wording fits is asked of the
   widest that could stand in its place (`AnswerText.Holding`: the seven weekdays, every band, the coldest reading), so a card never changes its form
   with today's value; the wording is drawn as it is. The end of the sentence never goes while the
   figure stays: where it gives way to its short form beside a kept figure (with no bar `NarrowAnswer`, then `AnswerElse`), the line under it is `NarrowLine`
@@ -1702,7 +1706,7 @@ One frame for the cards that answer a question from data over time (the weather,
   panel with no room for a row) the line is `NarrowLine` first, which may say it, then the usual one. The figure's own line (`FigureLines`) is said shorter
   before the line beside it is; it goes only for another line, never for none.
   A kind may draw a line of marks (`MarkLine`, 12 high in the air card) right under the answer: in a block and a panel, and in a row whose end has no
-  room for its `RowMark`. It stands before the graph, which comes from a body as high as a panel's least (130) on. So no box loses the marks a smaller one shows.
+  room for its `RowMark`, which never costs the line beside it a figure. It stands before the graph, which comes from a body as high as a panel's least (130) on. So no box loses the marks a smaller one shows.
 - **[S-21183]** Every graph ends in the axis of `AnswerAxis`: a hairline over one Caption line, 21 high at the natural text size, "Now" secondary, the
   others tertiary; a word keeps 12 from the card's sides and one nearer than 8 to its neighbour is left out. Time runs from the left in every language.
 - **[S-21184]** The graph follows what stands over it (the block, its rows, a tile's lines) at once and takes all the room to the card's foot, however
@@ -1714,7 +1718,8 @@ One frame for the cards that answer a question from data over time (the weather,
 - **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row at its end
   the glyph and the figure a fresh reading shows there, secondary, over the age. Too narrow for all of it the figure stays before the age, where there is
   none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands
-  there: it takes its room from the sentence and never moves the figure; a smaller card says it in its tooltip.
+  there: it takes its room from the sentence and never moves the figure; in a pair and a strip at the right end, in a stack and two lines at the end of
+  the first line that leaves it room, else in a band under them. A Dot and a Tag, the bare figure, say it in their tooltip.
 - **[S-21187]** With nothing held a card says what it is about over why ("Air quality / Loading"; the short name and the shortest reason in a small
   form, "--" only where no reason fits); under its title bar "--", secondary, over why. No figure, fact or graph. A real error is
   the message base in place of the face ([S-18672]).

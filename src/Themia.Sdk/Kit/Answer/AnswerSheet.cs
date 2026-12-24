@@ -9,6 +9,12 @@ public sealed record AnswerLine(IReadOnlyList<AnswerText> Wordings, TypeStep Ste
     /// <summary>[S-21182] Tried only when no wording fits on any step.</summary>
     public IReadOnlyList<AnswerText> Else { get; init; } = [];
 
+    /// <summary>
+    /// [S-21181] The line says something of the one over it ("Until tonight" of "Poor"): it never stands without it, and lines that follow one
+    /// another so stand together or not at all. The one over it is written down to the legible floor before both go.
+    /// </summary>
+    public bool Refers { get; init; }
+
     public static AnswerLine Caption(params IReadOnlyList<AnswerText> wordings) => new(wordings, AnswerType.Caption, ColourRole.TextSecondary);
 
     public static AnswerLine Strong(params IReadOnlyList<AnswerText> wordings) => new(wordings, AnswerType.Strong);
@@ -54,8 +60,11 @@ public sealed record AnswerSheet
     /// <summary>110 x 100.</summary>
     public IReadOnlyList<AnswerLine> Tile { get; init; } = [];
 
-    /// <summary>[S-21181] What a tile adds from a panel's height up: whatever of <see cref="StackMore"/> its lines do not say.</summary>
-    public IReadOnlyList<AnswerLine> TileMore { get; init; } = [];
+    /// <summary>
+    /// [S-21181] What a stack and a tile add from where a panel has its first row (<see cref="FigureFacts"/>): a wider card says it there, and none
+    /// lower would.
+    /// </summary>
+    public IReadOnlyList<AnswerLine> Rowed { get; init; } = [];
 
     /// <summary>A small graph at a tile's foot, this high (0: none), <see cref="TileFootEdge"/>: edge to edge on the foot, else inset 12 and 10 over it.</summary>
     public double TileFoot { get; init; }
@@ -167,7 +176,7 @@ public sealed record AnswerSheet
             StackMore = Lines(StackMore),
             TwoLines = TwoLines is null ? null : Lines(TwoLines),
             Tile = Lines(Tile),
-            TileMore = Lines(TileMore),
+            Rowed = Lines(Rowed),
             Answer = Texts(Answer),
             AnswerElse = Texts(AnswerElse),
             BarAnswer = Maybe(BarAnswer),
