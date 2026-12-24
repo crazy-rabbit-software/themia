@@ -160,7 +160,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         var shown = screen.Kind != KitScreenKind.NoAccounts && @case is MessageCase.Problem or MessageCase.Setup;
         if (shown)
         {
-            _ways ??= new KitStatePanel(Glyphs.Meeting, _host) { Retry = () => _ = _feed.RefreshAsync(force: true) };
+            _ways ??= new KitStatePanel(_host) { Retry = () => _ = _feed.RefreshAsync(force: true) };
             _message.Subject = MeetingsStr.Meetings_Single_Label.Text();
             _message.Show(_ways.Stated(screen));
         }
@@ -205,7 +205,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
             if (screen.Kind is KitScreenKind.Items or KitScreenKind.Empty)
             {
                 // [S-21913] Nothing coming is the message base's, as every empty list's.
-                _message.Show(StatusKind.Empty, Glyphs.Meeting, MeetingsStr.Meeting_None.Text(locale), shorter: [Strings.Get(locale, Str.Message_Nothing)]);
+                _message.Show(StatusKind.Empty, MeetingsStr.Meeting_None.Text(locale), shorter: [Strings.Get(locale, Str.Message_Nothing)]);
                 _face.Visibility = Visibility.Collapsed;
             }
             else

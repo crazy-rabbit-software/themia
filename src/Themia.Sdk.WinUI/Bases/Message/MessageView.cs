@@ -88,11 +88,11 @@ public sealed partial class MessageView : Panel
     }
 
     /// <summary>
-    /// Say <paramref name="sentence"/> as a <paramref name="kind"/> message led by <paramref name="glyph"/>, with its one action when it
+    /// Say <paramref name="sentence"/> as a <paramref name="kind"/> message, with its one action when it
     /// has one; <paramref name="shorter"/>: the sentence said shorter, longest first.
     /// </summary>
-    public void Show(StatusKind kind, string glyph, string sentence, string? action = null, Action? run = null, IReadOnlyList<string>? details = null, IReadOnlyList<string>? shorter = null)
-        => Show(new ItemListState(kind, glyph, sentence, action is not null && run is not null ? new ItemStateAction(action, run) : null, details) { Shorter = shorter ?? [] });
+    public void Show(StatusKind kind, string sentence, ItemStateAction? action = null, IReadOnlyList<string>? details = null, IReadOnlyList<string>? shorter = null)
+        => Show(new ItemListState(kind, sentence, action, details) { Shorter = shorter ?? [] });
 
     /// <summary>
     /// [S-22530] What the widget is called where nothing else on the card says it (no title bar): a sentence that names nothing says it

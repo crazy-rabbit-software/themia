@@ -189,7 +189,7 @@ public sealed class DeviceBatteriesTests
     public void S10000_no_battery_to_show_is_a_state_of_the_list_with_why_and_a_failed_read_a_problem()
     {
         var none = DeviceBatteriesItems.State(DeviceBatteryStatus.Ok, Locale.En);
-        Assert.Equal((StatusKind.Empty, Glyphs.Devices, DeviceBatteriesStr.DeviceBatteries_Empty.Text(Locale.En)), (none.Kind, none.Glyph, none.Sentence));
+        Assert.Equal((StatusKind.Empty, DeviceBatteriesStr.DeviceBatteries_Empty.Text(Locale.En)), (none.Kind, none.Sentence));
         Assert.Equal(StatusKind.Problem, DeviceBatteriesItems.State(DeviceBatteryStatus.Failed, Locale.En).Kind);
         Assert.Equal(StatusKind.Empty, DeviceBatteriesItems.State(DeviceBatteryStatus.Loading, Locale.En).Kind);
     }

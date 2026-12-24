@@ -76,7 +76,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         kit.List.Lead = (lead, side) => lead.Key is { Length: > 0 } app ? AppIcon(app, side) : null;
         kit.List.PartTitle = part => NotificationsSpec.PartName(part, Strings.Current);
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
-        _binding = new KitBinding(host, NotificationsSpec.Spec, NotificationsModule.Glyph, item => NotificationsSpec.Actions(item, _source.Of(item.Id)), Run)
+        _binding = new KitBinding(host, NotificationsSpec.Spec, item => NotificationsSpec.Actions(item, _source.Of(item.Id)), Run)
         {
             Arranged = kit,
         };

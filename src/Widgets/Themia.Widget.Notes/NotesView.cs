@@ -438,10 +438,8 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
             var gone = _state == NoteState.Deleted;
             _message.Show(
                 gone ? StatusKind.Setup : _state == NoteState.Unreadable ? StatusKind.Problem : StatusKind.Empty,
-                Glyphs.Note,
                 sentence!,
-                gone ? NotesStr.WidgetsC_Notes_ChooseNote.Text() : null,
-                gone ? OnPickerClick : null,
+                gone ? new ItemStateAction(NotesStr.WidgetsC_Notes_ChooseNote.Text(), OnPickerClick) : null,
                 shorter: gone ? [NotesStr.Notes_DeletedShort.Text()] : null);
         }
 

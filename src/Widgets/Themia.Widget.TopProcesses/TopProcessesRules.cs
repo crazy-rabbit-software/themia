@@ -172,7 +172,7 @@ public static class TopProcessesRules
     {
         var @case = MessageRules.Of(FetchStatus.BadResponse, held, list: true);
         return MessageRules.ShowsMessage(@case)
-            ? new ItemListState(MessageRules.Tone(@case), Glyphs.ListLayout, TopProcessesStr.Details_Processes_Unavailable.Text(locale),
+            ? new ItemListState(MessageRules.Tone(@case), TopProcessesStr.Details_Processes_Unavailable.Text(locale),
                 new ItemStateAction(Strings.Get(locale, Str.Common_Retry), retry) { Glyph = Glyphs.Refresh })
             {
                 Shorter = [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],

@@ -107,7 +107,7 @@ internal sealed partial class HabitTrackerView : Grid, IWidgetView, IWidgetSurfa
         _small = new HabitCard { Toggle = Toggle, Pick = Focus, Add = BeginAdd, Lend = _list.Lend, Visibility = Visibility.Collapsed };
 
         // [S-6714] No list, no pool or no habits: the kit's state row where the first habit would be, over the list's slot.
-        _state = new KitStatePanel(HabitTrackerModule.Glyph, host) { Visibility = Visibility.Collapsed };
+        _state = new KitStatePanel(host) { Visibility = Visibility.Collapsed };
         _frame.Head.Searchable = false;
         _frame.Head.Keys = on =>
         {

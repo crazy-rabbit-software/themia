@@ -77,7 +77,7 @@ public static class DeviceBatteriesItems
             DeviceBatteryStatus.Loading => Strings.Get(locale, Str.Common_Loading),
             _ => DeviceBatteriesStr.DeviceBatteries_Empty.Text(locale),
         };
-        return new ItemListState(status == DeviceBatteryStatus.Failed ? StatusKind.Problem : StatusKind.Empty, Glyphs.Devices, why);
+        return new ItemListState(status == DeviceBatteryStatus.Failed ? StatusKind.Problem : StatusKind.Empty, why);
     }
 
     /// <summary>[S-10005] A device's menu: Windows' Bluetooth &amp; devices page, [S-21767] Show as desktop icon (a device's), and Refresh.</summary>

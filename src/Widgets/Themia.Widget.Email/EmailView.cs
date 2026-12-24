@@ -65,7 +65,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         kit.List.PartTitle = MailSpec.PartName;
         kit.List.Fields = MailSpec.Fields();
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
-        _binding = new KitBinding(host, MailSpec.Spec(() => _config.Folder), Glyphs.Mail, ActionsOf, Handle)
+        _binding = new KitBinding(host, MailSpec.Spec(() => _config.Folder), ActionsOf, Handle)
         {
             Arranged = kit,
             Decorate = LinkRow,

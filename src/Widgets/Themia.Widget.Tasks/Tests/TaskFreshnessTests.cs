@@ -62,7 +62,7 @@ public sealed class TaskFreshnessTests
         Assert.True(screen.Offline);
         Assert.Equal(("Retry", Themia.App.Shell.Glyphs.Refresh), (screen.Fix?.Label, screen.Fix?.Glyph));
 
-        var state = new ItemListState(StatusKind.Problem, "x", screen.Sentence) { Nameless = screen.Nameless, Shorter = screen.ShorterIn(Locale.En) };
+        var state = new ItemListState(StatusKind.Problem, screen.Sentence) { Nameless = screen.Nameless, Shorter = screen.ShorterIn(Locale.En) };
         Assert.Equal([$"Errands: {sentence}", .. state.Wordings], state.Said(Locale.En, "Errands"));
         Assert.Equal(state.Wordings, state.Said(Locale.En, null));
     }

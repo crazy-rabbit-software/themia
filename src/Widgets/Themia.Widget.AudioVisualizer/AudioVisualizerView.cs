@@ -205,11 +205,11 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
     {
         if (!_available)
         {
-            _why.Show(StatusKind.Problem, Glyphs.Visualizer, AudioVisualizerStr.WidgetsC_Visualizer_Unavailable.Text(), shorter: [AudioVisualizerStr.WidgetsC_Visualizer_UnavailableShort.Text(), AudioVisualizerStr.WidgetsC_Visualizer_UnavailableLeast.Text()]);
+            _why.Show(StatusKind.Problem, AudioVisualizerStr.WidgetsC_Visualizer_Unavailable.Text(), shorter: [AudioVisualizerStr.WidgetsC_Visualizer_UnavailableShort.Text(), AudioVisualizerStr.WidgetsC_Visualizer_UnavailableLeast.Text()]);
         }
         else if (quiet && _ground != WidgetGround.Transparent)
         {
-            _why.Show(StatusKind.Empty, Glyphs.Visualizer, Str.WidgetsB_Music_Idle.Text(), shorter: [AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text()]);
+            _why.Show(StatusKind.Empty, Str.WidgetsB_Music_Idle.Text(), shorter: [AudioVisualizerStr.Styles_AudioVisualizer_Quiet.Text()]);
         }
         else
         {

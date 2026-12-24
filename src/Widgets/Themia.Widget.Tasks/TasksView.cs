@@ -115,7 +115,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         // [S-617] Every state that is not a list is the kit's state panel, over the list's own slot
         // (above the add row): the sentence, the Accounts link where only the user can mend it, and
         // Tasks' own way out (try again, start a list on this PC).
-        _state = new KitStatePanel(Glyphs.Task, host) { Visibility = Visibility.Collapsed };
+        _state = new KitStatePanel(host) { Visibility = Visibility.Collapsed };
         _list = NewList();
 
         // [S-18850] The head on the card's top edge, the rows right under it; its search finds tasks by their title as typed

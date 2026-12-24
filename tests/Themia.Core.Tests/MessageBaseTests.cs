@@ -305,7 +305,7 @@ public sealed class MessageBaseTests
         }
 
         Assert.Equal(["Can't reach the service", "No answer", "Failed"], FetchState.Wordings(Locale.En, FetchStatus.Unreachable));
-        var state = new ItemListState(StatusKind.Empty, "g", "No pictures here.\nPick another.") { Shorter = ["No pictures", ""] };
+        var state = new ItemListState(StatusKind.Empty, "No pictures here.\nPick another.") { Shorter = ["No pictures", ""] };
         Assert.Equal(["No pictures here. Pick another.", "No pictures"], state.Wordings);
     }
 
@@ -352,10 +352,10 @@ public sealed class MessageBaseTests
     [Fact]
     public void S22529_a_trouble_has_its_picture_and_never_the_kinds()
     {
-        Assert.Equal(MessageRules.Mark(StatusKind.Problem), MessageRules.Picture(new ItemListState(StatusKind.Problem, "kind", "Why.")));
+        Assert.Equal(MessageRules.Mark(StatusKind.Problem), MessageRules.Picture(new ItemListState(StatusKind.Problem, "Why.")));
         foreach (var tone in Enum.GetValues<StatusKind>())
         {
-            Assert.Equal("own", MessageRules.Picture(new ItemListState(tone, "kind", "Why.") { Picture = "own" }));
+            Assert.Equal("own", MessageRules.Picture(new ItemListState(tone, "Why.") { Picture = "own" }));
         }
     }
 
@@ -363,7 +363,7 @@ public sealed class MessageBaseTests
     [InlineData(StatusKind.Empty)]
     [InlineData(StatusKind.Setup)]
     public void S22529_loading_an_empty_list_and_a_set_up_have_no_picture(StatusKind tone)
-        => Assert.Null(MessageRules.Picture(new ItemListState(tone, "kind", "Why.")));
+        => Assert.Null(MessageRules.Picture(new ItemListState(tone, "Why.")));
 
     [Fact]
     public void S22529_without_a_picture_only_the_least_form_has_a_glyph()
@@ -391,7 +391,7 @@ public sealed class MessageBaseTests
     [Fact]
     public void S22530_a_sentence_that_names_nothing_has_the_widgets_name_before_it()
     {
-        var state = new ItemListState(StatusKind.Problem, "g", Reach) { Shorter = ["Failed"], Nameless = true };
+        var state = new ItemListState(StatusKind.Problem, Reach) { Shorter = ["Failed"], Nameless = true };
         Assert.Equal(["Air quality: Can't reach the service", Reach, "Failed"], state.Said(Locale.En, "Air quality"));
         Assert.Equal(state.Wordings, state.Said(Locale.En, null));
         Assert.Equal(state.Wordings, state.Said(Locale.En, " "));

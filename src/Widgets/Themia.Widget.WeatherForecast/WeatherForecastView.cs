@@ -113,7 +113,7 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         {
             (_week, _plan, _old) = (null, null, null);
             Place();
-            ShowNothing(_feed.Status, Glyphs.Weather, _feed.Refresh);
+            ShowNothing(_feed.Status, _feed.Refresh);
             return;
         }
 

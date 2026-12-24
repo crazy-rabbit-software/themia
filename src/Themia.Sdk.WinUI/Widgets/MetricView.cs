@@ -192,7 +192,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     {
         // [S-22530] The card has no title bar.
         _fault.Subject = _kind.Label.Text();
-        var shown = OnlineParts.ShowFault(_fault, status, _kind.Glyph, retry);
+        var shown = OnlineParts.ShowFault(_fault, status, retry);
         var item = shown ? Visibility.Collapsed : Visibility.Visible;
         if (item != _item.Visibility)
         {

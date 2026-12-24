@@ -92,7 +92,7 @@ internal sealed partial class AirQualityView : AnswerView
         {
             // [S-6734] An answer without this index is one with nothing in it.
             _air = null;
-            ShowNothing(_feed.Held is null ? _feed.Status : FetchStatus.Empty, AirQualityModule.Glyph, Refresh);
+            ShowNothing(_feed.Held is null ? _feed.Status : FetchStatus.Empty, Refresh);
             return;
         }
 

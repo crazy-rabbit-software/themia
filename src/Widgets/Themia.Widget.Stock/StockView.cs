@@ -160,7 +160,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
     /// </summary>
     private bool Fault(FetchStatus status, Action retry)
     {
-        var shown = OnlineParts.ShowFault(_fault, status, Glyphs.Stocks, retry);
+        var shown = OnlineParts.ShowFault(_fault, status, retry);
         _face.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
         if (shown)
         {

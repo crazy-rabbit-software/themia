@@ -157,7 +157,7 @@ internal sealed partial class NotesView
         var found = NoteSearch.Find(pool?.Notes ?? PictureNotes, id => pool is null ? PictureText(id) : TextOf(pool.Read(id)), Head.Query, NotesStr.Notes_NamePlaceholder.Text());
         if (found.Count == 0)
         {
-            _found.ShowState(new ItemListState(StatusKind.Empty, Glyphs.Note, Str.Kit_HeadNoMatch.Text()));
+            _found.ShowState(new ItemListState(StatusKind.Empty, Str.Kit_HeadNoMatch.Text()));
             return;
         }
 

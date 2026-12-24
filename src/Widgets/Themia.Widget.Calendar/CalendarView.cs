@@ -104,7 +104,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _widgetHost = host;
         _feed = new OfficeFeed<CalendarSlice>(LoadAsync, SyncSubject.Calendar, static locale => Strings.Get(locale, Str.WidgetsA_Calendar_ReadFailed));
         _feed.Changed += OnFeed;
-        _state = new(Glyphs.Calendar, host) { Visibility = Visibility.Collapsed };
+        _state = new(host) { Visibility = Visibility.Collapsed };
         _status = new KitStatus(host);
 
         // [S-20231] Back and forward, the head's own parts, after its phrase.

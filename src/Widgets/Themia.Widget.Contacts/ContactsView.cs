@@ -80,7 +80,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
                 Render();
             }
         };
-        _state = new(Glyphs.Contact, host) { Visibility = Visibility.Collapsed, Retry = () => _ = _feed.RefreshAsync(force: true) };
+        _state = new(host) { Visibility = Visibility.Collapsed, Retry = () => _ = _feed.RefreshAsync(force: true) };
         _status = new KitStatus(host);
         _list = new ItemList(host)
         {

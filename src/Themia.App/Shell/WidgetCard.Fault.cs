@@ -381,7 +381,6 @@ internal sealed partial class WidgetCard
             Paused = paused;
             _message.Show(new ItemListState(
                 paused ? StatusKind.Empty : StatusKind.Problem,
-                paused ? Glyphs.Pause : Glyphs.Warning,
                 (paused ? Str.Shell_Card_Paused : Str.Shell_Card_Failed).Text(),
                 new ItemStateAction((paused ? Str.Shell_Card_Start : Str.Common_Retry).Text(), owner.Retry) { Glyph = paused ? Glyphs.Play : Glyphs.Refresh })
             {

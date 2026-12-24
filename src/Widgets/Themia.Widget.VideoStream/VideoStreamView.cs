@@ -704,7 +704,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
             : null;
 
         // The kind's own name says no more than the sentence does; the user's says which camera it is.
-        _message.Show(new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, VideoStreamModule.Glyph, why[0], action)
+        _message.Show(new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, why[0], action)
         {
             Shorter = [.. why.Skip(1)],
             Nameless = _config.Head.Title.Length > 0,
