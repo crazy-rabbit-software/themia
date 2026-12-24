@@ -110,11 +110,12 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   repaired as they are): what one share cost, in the price's own currency. It adds two named facts, first of all: **Total gain**, the
   sum and the percentage since, in the gain's or the loss's own colour whatever the day did, and **Bought at**, uncoloured. Without
   it neither stands. (Tests `S21111_`.)
-- **[S-21106]** **No price or rate**: "--" in tertiary and why in the change's place, no graph, no fact ([S-1311]). (Test `S21106_`.)
+- **[S-21106]** **No price or rate**: "--" in tertiary and why in the change's place, no graph, no fact ([S-1311]); the figure keeps a price's room, so the card has the form it has with one. (Test `S21106_`.)
 - **[S-21107]** **An old answer** while its refresh fails: the caution glyph and its age ("38 min ago") at the title bar's end in the
-  state's place, the glyph last, why on its hover; without a bar the glyph alone stands in the body, in every card wide enough for it beside the
-  figure (it goes before the name does, and no larger card loses it); with the bar hidden it ends the headline's line. Only a card too narrow for
-  that dims the change to tertiary instead. (Tests `S21107_`.)
+  state's place, the glyph last, why on its hover. In the body, at every size, the price is secondary and the change one level dimmer in its own hue (0.7);
+  without a bar the glyph stands there too, in the card's first line right after the symbol (with the bar hidden, after the headline), on a card and on none alike.
+  It takes only room the card has left: the form, the words and their types are the fresh card's at every size, the symbol never goes for it, and where that line
+  has no room the dimming alone says it. (Tests `S21107_`.)
 - **[S-21108]** **The title bar** is the lists' own ([S-18800]; `IHeaded`, `HeadFrame`): the logo ([S-17708]), the symbol, a coin's
   name or the pair ("CHF to EUR"), under a worth the company after it in secondary where it fits whole (without shares the body says it,
   [S-21129]), the state at the end. In a narrow bar the state is said whole or leaves, a rate's day goes down to its date ("Dec 23"); never a
@@ -131,7 +132,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-21100]** **A new card is 300 x 130**, a stock's and a rate's alike, whatever it holds; 100 tall with the title bar hidden.
   (Test `S21100_`.)
 - **[S-21120]** **One arrangement** (`StockForms.Plan`: a box and the facts in, every part with its place and type out; WR-171). By the
-  box alone: **one figure** (under 50 wide), **one line** (under 50 high), **three short lines** (under 100 wide; the graph at the foot
+  box alone, whatever the state and on a card and on none alike: **one figure** (under 50 wide), **one line** (under 50 high), **three short lines** (under 100 wide; the graph at the foot
   from 100 high), **a row** (under 100 high: the name and the detail, at every width the headline and the change under it at the end, a small
   line between them), **a small card** (under 130 high or 180 wide: name, headline, change, graph) and, under the title bar from 180 x 130, **the
   panel**: the headline at 28 with one more fact at its end on its baseline (what is held at which price, a rate the other way round, else the company), the
@@ -150,7 +151,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   340 high (a rate's currencies from 280, in two columns from 340 wide once every one stands whole in half the width), beside the graph of a wide, low one. No row takes the
   graph's last 96. In a narrow card a row takes its shorter words ("Hours", "Traded", "USD"); one with no room for those is left out whole. (Test `S21122_`.)
 - **[S-21123]** **What a line and a row say is one ladder**, least first, each step all of the one before and one thing more: the name
-  and the change to one decimal, the glyph of an old answer with them; the headline rounded; the headline whole; the change with its span, with its
+  and the change to one decimal; the headline rounded; the headline whole; the change with its span, with its
   money; the currency. A card takes the highest step it holds, so growing never costs it anything; a line too low for the body's type
   says what the higher one says. In a row what is held and then the small line join only under the whole ladder, the company only where the line keeps its whole 120. The
   larger cards let the change go the same way back: its span's length, its money, its span, the type before the money. A long name
@@ -164,10 +165,10 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   "−88.88%" (a rate's "−8.88%"), the money moved as a tenth of the headline, the day as the language's longest
   weekday, a time as the widest on the user's clock (`HeldTime`). A rarer, wider value counts as itself. (Tests `S21125_`.)
 - **[S-21127]** **A rate names both its currencies wherever it says its figure beside a word** ("1 CHF", "1.0739 EUR"), and a currency's code is never
-  cut. A line too short for the caption's type says both with the words at 9 and the figure as large, or on two lines where it has the height; a card with room for neither is
-  the figure alone, as the least card is. (Test `S21127_`.)
+  cut. A line too short for the caption's type says both with the words at 9 and the figure as large, or on two lines where it has the height, else by the codes with everything at 9 ("CHF/EUR 1.074"); a card with room for none of
+  them is the figure alone, as the least card is. (Test `S21127_`.)
 - **[S-21128]** **On no card a coloured change lies on a plate** of its colour's own ground (`ColourRole.GainGround`, [S-21126], `CriticalGround`), 4 wider at
-  each side: green or red is never on a bare wallpaper. The room for it is kept whatever the change's colour is. A named gain is primary there, its
+  each side: green or red is never on a bare wallpaper. It is there in every state, an old answer's change lies on it dimmed. The room for it is kept whatever the change's colour is. A named gain is primary there, its
   sign says which. (Test `S21128_`.)
 - **[S-21129]** **Without shares the company stands in the body** at every size that has it, with the title bar over it too: cut before it is left out or a new card's
   headline gets smaller for it, and never given up for the bar's state. (Tests `S21129_`.)

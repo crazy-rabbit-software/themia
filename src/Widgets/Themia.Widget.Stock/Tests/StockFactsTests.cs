@@ -239,7 +239,7 @@ public sealed class StockFactsTests
     [Fact]
     public void S21106_without_a_price_the_name_and_why_stand_and_no_graph()
     {
-        var facts = StockFactRules.Nothing("MSFT", "MSFT", "MSFT", "Microsoft", "No network");
+        var facts = StockFactRules.Nothing(Locale.En, "MSFT", "MSFT", "MSFT", "Microsoft", "No network");
         Assert.Equal(("--", ColourRole.TextTertiary, "No network"), (facts.Figure, facts.FigureRole, facts.Change.Instead));
         Assert.False(facts.History.Draws);
         Assert.Equal("MSFT · No network", facts.Tooltip);

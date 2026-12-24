@@ -224,12 +224,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
             _history = [];
             Show(
-                StockFactRules.Nothing(
-                    StockStr.Stocks_Rate_One.Format(("code", basis)),
-                    StockStr.Stocks_Rate_OneIn.Format(("code", basis), ("quote", quote)),
-                    StockFactRules.Pair(locale, basis, quote),
-                    string.Empty,
-                    held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text()) with { Pair = true },
+                StockFactRules.NoRate(locale, basis, quote, held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text()),
                 []);
             return;
         }
@@ -259,7 +254,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             _history = [];
             _ = ShowLogoAsync(null);
             var company = _config.DisplayName.Trim();
-            Show(StockFactRules.Nothing(name, name, name, string.Equals(company, name, StringComparison.OrdinalIgnoreCase) ? string.Empty : company, StockQuoteLines.Caption(status, _config.Symbol)), []);
+            Show(StockFactRules.Nothing(locale, name, name, name, string.Equals(company, name, StringComparison.OrdinalIgnoreCase) ? string.Empty : company, StockQuoteLines.Caption(status, _config.Symbol)), []);
             return;
         }
 
