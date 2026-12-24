@@ -335,13 +335,17 @@ public sealed class NotificationsTests
         var measured = new MessageMeasure([.. ladder.Select(w => new MessageWords(Wide(w, FamilyType.BodySize), Wide(w, FamilyType.CaptionSize)))], 0, asks ? [new MessageLabel(100, 85)] : []);
         foreach (var height in new[] { 20.0, 30, 60, 100, 130, 300 })
         {
-            var last = int.MaxValue;
+            var (last, acted) = (int.MaxValue, false);
             for (var width = 20.0; width <= 800; width += 10)
             {
-                var wording = MessageLayout.Lay(width, height, measured).Wording;
+                var lay = MessageLayout.Lay(width, height, measured);
+                var (wording, acts) = (lay.Wording, lay.Action.Width > 0);
                 Assert.True(wording >= 0 || last == int.MaxValue, $"{access} {width}x{height} says less than the narrower card");
-                Assert.True(wording < 0 || wording <= last, $"{access} {width}x{height} says it shorter than the narrower card");
-                last = wording < 0 ? last : wording;
+
+                // The sentence shortens once, for the button where that first fits (root [S-22522], [S-22526]).
+                Assert.True(acts || !acted, $"{access} {width}x{height} loses the narrower card's button");
+                Assert.True(wording < 0 || wording <= last || (acts && !acted), $"{access} {width}x{height} says it shorter than the narrower card");
+                (last, acted) = (wording < 0 ? last : wording, acts);
             }
 
             Assert.True(last < ladder.Length, $"{access}: no words at any width {height} high");
