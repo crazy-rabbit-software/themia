@@ -36,6 +36,9 @@ public sealed partial class IconFacts : Canvas
     private readonly ChartBar _bar = new();
     private bool _alarm;
 
+    /// <summary>The thing has a level and the cell a place for it.</summary>
+    private bool _leveled;
+
     public IconFacts()
     {
         IsHitTestVisible = false;
@@ -63,8 +66,7 @@ public sealed partial class IconFacts : Canvas
             Put(_line, line);
         }
 
-        var shows = places.Level is not null && face.Level is not null;
-        _bar.Visibility = shows ? Visibility.Visible : Visibility.Collapsed;
+        _leveled = places.Level is not null && face.Level is not null;
         if (places.Level is { } level && face.Level is { } share)
         {
             Put(_bar, level);
@@ -80,8 +82,11 @@ public sealed partial class IconFacts : Canvas
     /// </summary>
     /// <param name="onGround">Whether a surface of Themia's is under the icon.</param>
     /// <param name="ink">The ground's words' brush the name is drawn in, or null: the wallpaper label's own.</param>
-    public void Ink(bool onGround, Brush? ink, ColourRole role, bool row)
+    /// <param name="renaming">[S-21770] The rename box stands over the facts: none of them is drawn.</param>
+    public void Ink(bool onGround, Brush? ink, ColourRole role, bool row, bool renaming)
     {
+        _words.Visibility = renaming ? Visibility.Collapsed : Visibility.Visible;
+        _bar.Visibility = _leveled && !renaming ? Visibility.Visible : Visibility.Collapsed;
         _answer.Ground(ink);
         _bolt.Ground(ink);
         _line.Opacity = onGround && !_alarm ? Quiet : 1;
@@ -95,9 +100,6 @@ public sealed partial class IconFacts : Canvas
         });
         _bar.Strength(row && onGround && role == ColourRole.Accent ? FamilyShape.SecondShade : 1);
     }
-
-    /// <summary>[S-21770] While the icon is renamed the box stands over the answer; the level stays.</summary>
-    public void Hide(bool answer) => _words.Visibility = answer ? Visibility.Collapsed : Visibility.Visible;
 
     /// <summary>[S-21765] [S-21771] The type of a wording: the cell's own, the least size for a small one, semibold where it warns.</summary>
     public static TypeStep Step(DeskThingWord word, bool alarm)
