@@ -269,8 +269,17 @@ public sealed class MeetingsTests
             return (natural.Width, natural.Height);
         }
 
-        Assert.Equal((300, 290), New(new MeetingsConfig()));
+        Assert.Equal((300, 270), New(new MeetingsConfig()));
+
+        // Whole rows of its density under the bar.
+        Assert.Equal((300, 190), New(new MeetingsConfig { Density = ItemDensity.Dense }));
+        Assert.Equal((300, 150), New(new MeetingsConfig { Density = ItemDensity.Compact }));
         Assert.Equal((500, 250), New(new MeetingsConfig { Style = ItemStyle.Table }));
+
+        // On a transparent card a list's items stand apart, a table's rows do not.
+        var kind = new MeetingsModule().Descriptor;
+        Assert.True(kind.TransparentSizing!(new MeetingsConfig()).Natural.Height > kind.Sizing(new MeetingsConfig()).Natural.Height);
+        Assert.Equal(kind.Sizing(new MeetingsConfig { Style = ItemStyle.Table }), kind.TransparentSizing(new MeetingsConfig { Style = ItemStyle.Table }));
 
         // [S-20433] The one meeting's widget is no list: no head.
         Assert.Equal(60.0, new MeetingModule().Descriptor.Sizing(new MeetingConfig()).Natural.Height);
