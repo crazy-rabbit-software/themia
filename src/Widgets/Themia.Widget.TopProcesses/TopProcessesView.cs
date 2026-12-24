@@ -192,7 +192,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         var samples = _held.Held ? _held.Samples : _processes.Value;
         if (samples is null)
         {
-            if (TopProcessesRules.Unavailable(locale, held: _shown.Count > 0) is { } state)
+            if (TopProcessesRules.Unavailable(locale, held: _shown.Count > 0, () => _processes.Current?.Refresh()) is { } state)
             {
                 _list.ShowState(state);
             }

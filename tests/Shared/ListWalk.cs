@@ -1,5 +1,6 @@
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Lists;
@@ -36,6 +37,34 @@ internal static class ListWalk
         foreach (var thing in things.Where(t => t.Words.Any(word => texts.Any(text => text.Contains(word, StringComparison.Ordinal)))))
         {
             yield return thing.Name;
+        }
+    }
+
+    /// <summary>
+    /// [S-22523] What <paramref name="state"/> says in place of the items: words from <paramref name="least"/> on (a small list row), and a card that
+    /// contains another never says it shorter nor loses its action.
+    /// </summary>
+    public static void Message(ItemListState state, double least = 60)
+    {
+        static MessageText Text(string text, double size) => new(Math.Ceiling(text.Length * size * 0.44), [.. text.Split(' ').Select(w => Math.Ceiling(w.Length * size * 0.44))], size * 0.3);
+        var said = new MessageMeasure(
+            [.. state.Wordings.Select(w => new MessageWords(Text(w, FamilyType.BodySize), Text(w, FamilyType.CaptionSize)))],
+            Labels: state.Action is { } action ? [new MessageLabel(Text(action.Label, FamilyType.BodySize).Width + 24, Text(action.Label, FamilyType.CaptionSize).Width + 16)] : [],
+            ActionGlyph: state.Action?.Glyph is not null);
+        BoxWalk.Contain(state.Sentence, (w, h) => Says(MessageLayout.Lay(w, h, said), said.Wordings.Count));
+        Assert.True(MessageLayout.Lay(least, 30, said).Wording >= 0, $"{state.Sentence}: no words at {least} x 30");
+
+        static IEnumerable<string> Says(MessageLay lay, int wordings)
+        {
+            for (var n = lay.Wording; n >= 0 && n < wordings; n++)
+            {
+                yield return $"wording {n}";
+            }
+
+            if (lay.Action.Width > 0)
+            {
+                yield return "the action";
+            }
         }
     }
 

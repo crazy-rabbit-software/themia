@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
@@ -107,12 +108,18 @@ public sealed class ProcessItemsTests
     [Fact]
     public void S9703_windows_not_listing_the_processes_is_the_problem_message_unless_a_read_is_shown()
     {
-        var state = TopProcessesRules.Unavailable(Locale.En, held: false);
+        var retried = 0;
+        var state = TopProcessesRules.Unavailable(Locale.En, held: false, () => retried++);
 
         Assert.NotNull(state);
         Assert.Equal(StatusKind.Problem, state.Kind);
         Assert.Equal(TopProcessesStr.Details_Processes_Unavailable.Text(Locale.En), state.Sentence);
-        Assert.Null(TopProcessesRules.Unavailable(Locale.En, held: true));
+        Assert.Null(TopProcessesRules.Unavailable(Locale.En, held: true, () => { }));
+
+        Assert.Equal("Failed", state.Shorter[^1]);
+        state.Action!.Run();
+        Assert.Equal((Strings.Get(Locale.En, Str.Common_Retry), 1), (state.Action.Label, retried));
+        ListWalk.Message(state);
     }
 
     [Fact]

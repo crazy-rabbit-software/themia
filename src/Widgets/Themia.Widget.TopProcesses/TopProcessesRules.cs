@@ -137,13 +137,18 @@ public static class TopProcessesRules
 
     /// <summary>
     /// [S-9703] WR-44, WR-54 through the one rule (<see cref="MessageRules"/>): the hub could not list the processes. With items
-    /// shown from an earlier read the face stays (null); with none, the problem message says so in place of the items.
+    /// shown from an earlier read the face stays (null); with none, the problem message says so in place of the items, shorter where the card is
+    /// small, with <paramref name="retry"/> as its way out.
     /// </summary>
-    public static ItemListState? Unavailable(Locale locale, bool held)
+    public static ItemListState? Unavailable(Locale locale, bool held, Action retry)
     {
         var @case = MessageRules.Of(FetchStatus.BadResponse, held, list: true);
         return MessageRules.ShowsMessage(@case)
-            ? new ItemListState(MessageRules.Tone(@case), Glyphs.ListLayout, TopProcessesStr.Details_Processes_Unavailable.Text(locale))
+            ? new ItemListState(MessageRules.Tone(@case), Glyphs.ListLayout, TopProcessesStr.Details_Processes_Unavailable.Text(locale),
+                new ItemStateAction(Strings.Get(locale, Str.Common_Retry), retry) { Glyph = Glyphs.Refresh })
+            {
+                Shorter = [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],
+            }
             : null;
     }
 
