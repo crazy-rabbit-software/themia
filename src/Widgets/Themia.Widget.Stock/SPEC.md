@@ -151,7 +151,8 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   money; the currency. A card takes the highest step it holds, so growing never costs it anything; a line too low for the body's type
   says what the higher one says. In a row what is held and then the small line join only under the whole ladder, the company only where the line keeps its whole 120. The
   larger cards let the change go the same way back: its span's length, its money, its span, the type before the money. A long name
-  is cut before anything beside it goes. (Tests `S21123_`, `S21120_`.)
+  is cut before anything beside it goes, never to two or three letters; in a small card the company or the price held stands beside it
+  only once it is whole. (Tests `S21123_`, `S21120_`.)
 - **[S-21124]** **The dashed line's words** stand where nothing else is, at its end or its start, over or under it; with no free place
   they are the first named fact where the card has a row more for it, else they are left out.
 - **[S-21125]** **No part comes or goes with a digit.** What a card has room for is measured at the widest each live text can become:

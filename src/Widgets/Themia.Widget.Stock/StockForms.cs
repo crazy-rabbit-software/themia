@@ -502,8 +502,8 @@ public static class StockForms
         /// <summary>Between the name and the change on one line.</summary>
         private static double Gap(TypeStep step) => step.FontSize < FamilyType.Body.FontSize ? FamilySpace.S2 : FamilySpace.S3;
 
-        /// <summary>A name cut to a letter or two says nothing: then it is left out.</summary>
-        private static double Named(double whole, double room) => whole <= room || room >= FamilySpace.S6 ? room : 0;
+        /// <summary>A name cut to two or three letters says nothing: then it is left out.</summary>
+        private static double Named(double whole, double room) => whole <= room || room >= FamilySpace.S6 + FamilySpace.S3 ? room : 0;
 
         /// <summary>Three lines at a small inset: the middle of a low card, the top of a tall one with the graph at its foot.</summary>
         public StockPlan Narrow()
@@ -621,10 +621,10 @@ public static class StockForms
             // [S-21127] A pair with no room for both names over the headline has its other currency after it.
             var heading = facts.Pair && Wide(facts.Heading, FamilyType.Caption) > first ? facts.Title : facts.Heading;
 
-            // The price beside a worth stands before the end of a long name; without shares the company stands there, cut before it is left out.
-            var beside = wide ? first - FamilySpace.S3 - Known(heading, FamilyType.Caption) : 0;
+            // The price beside a worth stands after the whole name; without shares the company stands there, cut before it is left out.
+            var beside = wide ? first - FamilySpace.S3 - Wide(heading, FamilyType.Caption) : 0;
             var taken = 0.0;
-            if (facts.Detail.Length > 0 && Room(Detail) <= first - FamilySpace.S3 - NameNeeds(heading, FamilyType.Caption) && wide)
+            if (facts.Detail.Length > 0 && wide && Room(Detail) <= beside)
             {
                 taken = Room(Detail) + FamilySpace.S3;
                 Put(Detail, side + first - Wide(Detail), y);
