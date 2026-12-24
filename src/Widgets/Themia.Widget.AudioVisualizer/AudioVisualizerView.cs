@@ -434,7 +434,7 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         else
         {
             _last = null;
-            _why.Show(StatusKind.Problem, Glyphs.Visualizer, reason);
+            _why.Show(StatusKind.Problem, Glyphs.Visualizer, reason, shorter: [AudioVisualizerStr.WidgetsC_Visualizer_UnavailableShort.Text(), AudioVisualizerStr.WidgetsC_Visualizer_UnavailableLeast.Text()]);
         }
 
         Lay();
