@@ -417,7 +417,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
     /// <summary>[S-9505] A single click opens an own icon whose Open with says so; never a modified click, which only selects.</summary>
     private void OnTapped(object sender, TappedRoutedEventArgs e)
     {
-        if (!Acts || !Own || _config.ClickMode != ItemClickMode.Single || _pressModified || _box is not null)
+        if (!Acts || !DesktopCommands.OpensOn(_config, twice: false) || _pressModified || _box is not null)
         {
             return;
         }
@@ -435,7 +435,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         }
 
         e.Handled = true;
-        if (Acts && _box is null && (!Own || _config.ClickMode == ItemClickMode.Double))
+        if (Acts && _box is null && DesktopCommands.OpensOn(_config, twice: true))
         {
             _host.DesktopItems.Open(Key);
         }

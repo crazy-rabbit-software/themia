@@ -774,4 +774,33 @@ public sealed class DesktopCommandsTests
         Assert.Contains(FileCommand.RemoveFromDesktop, several);
         Assert.DoesNotContain(FileCommand.Delete, several);
     }
+
+    [Fact]
+    public void S21763_a_double_click_opens_a_drives_root_and_a_devices_page()
+    {
+        foreach (var (kind, id, opens) in new[] { (DeskThingKind.Drive, @"E:\", @"E:\"), (DeskThingKind.Bluetooth, "endpoint", "ms-settings:bluetooth"), (DeskThingKind.Battery, "container", "ms-settings:bluetooth") })
+        {
+            var config = new DeskIconFake { Thing = new DeskThing { Kind = kind, Id = id } };
+
+            Assert.True(DesktopCommands.OpensOn(config, twice: true));
+            Assert.False(DesktopCommands.OpensOn(config, twice: false));
+            Assert.Equal(opens, Assert.Single(DesktopCommands.Open([DeskIcon.Of(config, _ => false)]).Open).Launch);
+
+            config.ClickMode = ItemClickMode.Single;
+            Assert.Equal((false, true), (DesktopCommands.OpensOn(config, twice: true), DesktopCommands.OpensOn(config, twice: false)));
+        }
+
+        // A file of the desktop opens on a double-click whatever an own icon would do.
+        var file = new DeskIconFake { Item = Desk + "a.txt", ClickMode = ItemClickMode.Single };
+        Assert.Equal((true, false), (DesktopCommands.OpensOn(file, twice: true), DesktopCommands.OpensOn(file, twice: false)));
+    }
+
+    [Fact]
+    public void S21763_deleting_a_drives_and_a_devices_icon_touches_no_file()
+    {
+        var delete = DesktopCommands.Delete([Thing(DeskThingKind.Drive, @"E:\"), Thing(DeskThingKind.Bluetooth, "endpoint")]);
+
+        Assert.Empty(delete.Files);
+        Assert.Equal(2, delete.OwnKeys.Count);
+    }
 }
