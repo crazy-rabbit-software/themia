@@ -12,7 +12,7 @@ public sealed record AirFact(string Name, IReadOnlyList<string> Values)
 
 /// <summary>
 /// [S-21234] The card's facts, the most useful first: about now (the worst pollen, the UV, the second pollen), the highest index
-/// ahead, each coming day's worst. What the answer does not hold (no pollen outside Europe, no hours) is left out.
+/// ahead, each coming day's worst. What the answer does not hold (no pollen outside Europe, no hours) is left out, and so is what says that nothing changes.
 /// </summary>
 public sealed record AirFacts(IReadOnlyList<AirFact> Today, AirFact? Peak, IReadOnlyList<AirFact> Days)
 {
@@ -42,10 +42,13 @@ public sealed record AirFacts(IReadOnlyList<AirFact> Today, AirFact? Peak, IRead
             today.Add(new AirFact(AirQualityStr.Online_Air_Fact_Pollen.Text(), [AirText.Level(PollenLevel.None)]));
         }
 
+        // Air that stays as it is says how high it goes in its line, and days that all say one thing say nothing.
+        IReadOnlyList<AirFact> days = [.. air.Days.Select(d => new AirFact(AirText.Day(d.Day, air.Now), AirText.Worst(air.Scale, d.Worst)) { Short = AirText.DayShort(d.Day, air.Now) })];
+        var alike = AirText.Stays(air) is not null && days.Select(d => d.Values[0]).Distinct(StringComparer.Ordinal).Count() == 1;
         return new AirFacts(
             today,
-            air.Highest is { } top ? new AirFact(AirQualityStr.Online_Air_Fact_Highest.Text(), AirText.Highest(air, top)) { Short = AirQualityStr.Online_Air_Fact_HighestName.Text() } : null,
-            [.. air.Days.Select(d => new AirFact(AirText.Day(d.Day, air.Now), AirText.Worst(air.Scale, d.Worst)) { Short = AirText.DayShort(d.Day, air.Now) })])
+            AirText.Stays(air) is null && air.Highest is { } top ? new AirFact(AirQualityStr.Online_Air_Fact_Highest.Text(), AirText.Highest(air, top)) { Short = AirQualityStr.Online_Air_Fact_HighestName.Text() } : null,
+            alike ? [] : days)
         {
             BeforePeak = before,
         };

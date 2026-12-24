@@ -33,10 +33,10 @@ public sealed class AirOutlookTests
 
         Assert.Equal(new DateTime(2026, 12, 25, 18, 0, 0), air.Until);
         Assert.Equal((AirBand.Third, true, false), (air.Next, air.Brief, air.Week));
-        Assert.Equal("Fair until Friday evening | Fair until Friday", Said(AirText.Answer(air, named: false)));
-        Assert.Equal("Air is fair until Friday evening | Air is fair until Friday", Said(AirText.Answer(air, named: true)));
-        Assert.Equal("Then moderate for a few hours | Then moderate", Said(AirText.Follows(air, Clean)));
-        Assert.Equal("Moderate on Friday evening | Moderate on Friday", Said(AirText.Coming(air, Clean)));
+        Assert.Equal("Fair until Friday", AirText.Answer(air, named: false));
+        Assert.Equal("Air is fair until Friday", AirText.Answer(air, named: true));
+        Assert.Equal("Moderate on Friday evening | Then moderate", Said(AirText.Coming(air, Clean)));
+        Assert.Equal("Moderate on Friday evening | Moderate on Friday | Moderate on Fri", Said(AirText.Narrow(air, Clean)));
         Assert.Equal("Until Friday evening | Until Friday | Until Fri", Said(AirText.Ends(air)));
         Assert.Equal((new DateTime(2026, 12, 25, 18, 0, 0), 46), (air.Highest!.Value.At, air.Highest.Value.Index));
     }
@@ -47,8 +47,8 @@ public sealed class AirOutlookTests
         var air = Look(72, Hours((72, 4), (90, 4), (50, 30), (72, 20)));
 
         Assert.Equal(new DateTime(2026, 12, 23, 17, 0, 0), air.Until);
-        Assert.Equal("Poor until tonight", Said(AirText.Answer(air, named: false)));
-        Assert.Equal("Then moderate", Said(AirText.Follows(air, Clean)));
+        Assert.Equal("Poor until tonight", AirText.Answer(air, named: false));
+        Assert.Equal("Until tonight", Said(AirText.Narrow(air, Clean)));
         Assert.Equal("Then moderate", Said(AirText.Coming(air, Clean with { Pollen = new Dictionary<PollenType, double> { [PollenType.Birch] = 140 } })));
     }
 
@@ -66,9 +66,32 @@ public sealed class AirOutlookTests
         var air = Look(25, Hours((25, count)));
         Assert.Null(air.Until);
         var how = day is null ? "" : day == "all week" ? " all week" : " through " + day;
-        Assert.Equal("Fair" + how, Said(AirText.Answer(air, named: false)));
-        Assert.Equal("Air is fair" + how, Said(AirText.Answer(air, named: true)));
+        Assert.Equal("Fair" + how, AirText.Answer(air, named: false));
+        Assert.Equal("Air is fair" + how, AirText.Answer(air, named: true));
         Assert.Equal(day is null ? "" : day == "all week" ? "All week" : "Through " + day, AirText.Ends(air).FirstOrDefault() ?? "");
+        Assert.Equal(day is null ? "" : "Up to 25", Said(AirText.Coming(air, Clean)));
+    }
+
+    [Fact]
+    public void S21232_a_moment_the_sentence_has_said_whole_is_not_said_again()
+    {
+        // Until tonight, until 3 PM: the line says only what follows; tomorrow morning is more than the sentence's tomorrow.
+        Assert.Equal("Then moderate", Said(AirText.Coming(Look(25, Hours((25, 9), (46, 60))), Clean)));
+        Assert.Equal("Then moderate", Said(AirText.Coming(Look(25, Hours((25, 6), (46, 60))), Clean)));
+        Assert.Equal("Moderate tomorrow morning | Then moderate", Said(AirText.Coming(Look(25, Hours((25, 22), (46, 60))), Clean)));
+        Assert.Equal("Moderate on Friday evening | Then moderate", Said(AirText.Coming(Look(72, Hours((72, 57), (46, 40))), Clean)));
+    }
+
+    [Fact]
+    public void S21234_days_that_all_say_one_thing_and_a_peak_the_line_says_are_no_facts()
+    {
+        var flat = AirFacts.Of(Look(25, Hours((25, 98))), Clean with { Uv = 1 });
+        Assert.Null(flat.Peak);
+        Assert.Empty(flat.Days);
+
+        var moving = AirFacts.Of(Look(25, Hours((25, 40), (32, 58))), Clean);
+        Assert.Null(moving.Peak);
+        Assert.Equal(4, moving.Days.Count);
     }
 
     [Fact]
@@ -84,9 +107,9 @@ public sealed class AirOutlookTests
         }
 
         var birch = Clean with { Uv = 1.1, Pollen = new Dictionary<PollenType, double> { [PollenType.Birch] = 140 } };
-        Assert.Equal("Birch pollen high", Said(AirText.Follows(Look(25, null), birch)));
-        Assert.Equal("UV Low, 1", Said(AirText.Follows(Look(25, null), Clean with { Uv = 1.1 })));
-        Assert.Empty(AirText.Follows(Look(25, null), Clean));
+        Assert.Equal("Birch pollen high", Said(AirText.Coming(Look(25, null), birch)));
+        Assert.Equal("UV Low, 1", Said(AirText.Coming(Look(25, null), Clean with { Uv = 1.1 })));
+        Assert.Empty(AirText.Coming(Look(25, null), Clean));
     }
 
     [Fact]
@@ -95,8 +118,8 @@ public sealed class AirOutlookTests
         // 46 x 2.5 = 115: over the US index's 100.
         var air = Look(62, Hours((25, 57), (46, 4), (30, 40)), scale: AirQualityScale.Us);
         Assert.Equal((AirBand.Second, AirBand.Third), (air.Band, air.Next));
-        Assert.Equal("Moderate until Friday evening | Moderate until Friday", Said(AirText.Answer(air, named: false)));
-        Assert.Equal("Then risky for a few hours | Then risky", Said(AirText.Follows(air, Clean)));
+        Assert.Equal("Moderate until Friday", AirText.Answer(air, named: false));
+        Assert.Equal("Risky on Friday evening | Then risky", Said(AirText.Coming(air, Clean)));
     }
 
     [Theory]
@@ -138,8 +161,9 @@ public sealed class AirOutlookTests
                 var word = AirText.Short(scale, band);
                 Assert.InRange(word.Length, 1, "Very poor".Length);
                 var air = new AirOutlook(scale, 0, band, Now.DateTime);
-                Assert.Equal(word, Assert.Single(AirText.Bare(air, named: false)));
-                Assert.Equal("Air is " + word.ToLowerInvariant(), Assert.Single(AirText.Bare(air, named: true)));
+                Assert.Equal(word, AirText.Bare(air, named: false));
+                Assert.Equal("Air is " + word.ToLowerInvariant(), AirText.Bare(air, named: true));
+                Assert.Equal(word + " air", AirText.Least(air));
             }
         }
 

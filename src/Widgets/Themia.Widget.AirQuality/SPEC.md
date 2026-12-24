@@ -39,25 +39,25 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   a plain choice), and last the credit of its data (root [S-20393]): the Copernicus service (CAMS) and Open-Meteo.
 - **[S-21230]** **What the coming hours say** (`AirOutlook` in the SDK, pure: one rule for every widget that says it; tests `AirOutlookTests` in Core). Fine air (the first two bands) holds until the first hour in a
   worse band, a dip to a better one ends nothing; any other air holds until the first hour in a better one, a worse one ends
-  nothing. What follows is "for a few hours" only where it is over within six, the hours show its end, and nothing worse comes
-  straight after it. With no change in the hours held the card says no more than they do: "through Saturday", the last day whose night
+  nothing. What follows is brief only where it is over within six, the hours show its end, and nothing worse comes
+  straight after it (the card does not say it). With no change in the hours held the card says no more than they do: "through Saturday", the last day whose night
   they reach, "all week" only with seven days of them, the band alone where they end today. The hour
   under way is the reading's, not its forecast's. Without the hours (or with one alone) only the reading speaks: no until, no peak,
   no days, no curve. The hours are the place's air hours ([S-14603]), asked for at the reading's own cadence ([S-5101]).
 - **[S-21231]** **A moment is named by its part of the day** (`AirMoment`): later today its hour ("3 PM"); from 17:00, or in the night
   after, "tonight"; then "tomorrow morning", "Friday evening". Morning from 5:00, afternoon from 12:00, evening from 17:00, night from
   22:00. The small hours belong to the night before them. Shorter, a moment is its day alone ("tomorrow", "Friday").
-- **[S-21232]** **The sentence** (`AirText`): "Fair until Friday evening" under a title bar, "Air is fair until Friday" where none names
-  the subject; its line what follows: "Then moderate for a few hours", or with its time where the sentence names the day alone:
-  "Moderate on Friday evening". While the air is bad the sentence already ends with the better hours, so the line is "Then moderate".
-  A sentence too narrow for its end ("Air is fair") leaves it to the line: with fine air what comes and when ("Moderate on Friday
-  evening", down to "Moderate on Fri"), with bad air how long ("Until tonight").
-  Without a change the line is the worst pollen, else the UV, and nothing over rows that say it. Every sentence is a whole translatable
-  pattern. **A band has one name on the card**: three long ones their short word (Hazardous on both indexes, Risky, Very bad), the official name in the
-  tooltip alone.
+- **[S-21232]** **The sentence** (`AirText`) names the day: "Fair until Friday" under a title bar, "Air is fair until Friday" where none
+  names the subject. **Its line, one wording in every form**, says what comes and when: "Moderate on Friday evening"; "Then moderate" where the
+  sentence has said the whole moment ("until tonight") or no more fits. Air that stays as it is says how high its index goes ("Up to 30").
+  With no hours the line is the worst pollen, else the UV, and nothing over rows that say it. A sentence too narrow for its end
+  ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri", with bad
+  air how long ("Until tonight"). Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
+  word (Hazardous on both indexes, Risky, Very bad), the official name in the tooltip alone. The room of a wording is held for the longest
+  weekday, part of the day and hour of the language (`AirText.Held`, [S-21182]): the card's form is the same on every day of the week.
 - **[S-21233]** The figure's name is "EU index" or "US index", never "EAQI" nor a range.
 - **[S-21234]** **The facts** (`AirFacts`), the most useful first: the worst pollen, the UV, the highest index ahead with its word and its
-  time, the second pollen; then each of four days' worst ("Moderate, up to 46"). What the answer does not hold is left out and the
+  time, the second pollen; then each of four days' worst ("Moderate, up to 46"). Days that all say one thing are not listed, nor a peak its line says. What the answer does not hold is left out and the
   rest move up: outside Europe there is no pollen. A name of two words has one of one word for a narrow row ("Highest", "Grass"), so no
   name is cut. A forecast that names none says "None in the air", last.
 - **[S-21235]** In two or three columns what holds now is the first (its order as above), the days the second; without days what is
@@ -70,7 +70,7 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   Caution, past the fourth band Critical, cut exactly where it crosses. The course begins at the dot. On the axis
   "Now", and each midnight whose day's name has its room, with a tick; a tick without a name is not drawn.
 - **[S-21237]** **The band marks** (`AirMarks`): six, 4 high, 2 apart, only the current one lit, in its band's colour. They stand at a
-  row's end and at a tile's foot.
+  row's end, at a tile's foot and in a line of their own under the answer of every larger card, before the curve.
 - **[S-21238]** **The card** is the weather group's one card ([S-21180]); `AirSheet` fills it: from the number alone at 20 x 20 to the
   sentence, the facts and the curve. What a box says every box that contains it says too: the number
   from the least on, how long the air holds, and what comes after fine air, from the first that has room for it. Its title bar is the lists' and can be hidden. A reading kept
