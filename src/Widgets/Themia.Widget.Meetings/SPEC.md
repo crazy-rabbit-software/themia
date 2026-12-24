@@ -29,7 +29,7 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   every form its time, its name, its place, Join, who with, what comes after it, the day's track and the meetings that follow. **A larger card says all a
   smaller one did**, by the texts as drawn; nothing but a name is ever cut, every part stands whole on whole DIPs, nothing is scaled, faded or scrolled. **What
   decides is the box and the widest a figure gets** (`Held`: "In 23h 59m"), never today's minutes, the length of the name (it has its room by the form
-  and ends in an ellipsis) or a failed sync. One card says one thing once. Tests `MeetingCardTests.S21900_` walk 20 to 800 both ways in every state on both clocks.
+  and ends in an ellipsis) or, from 300 wide, a failed sync (its mark takes room of a narrower card's words, [S-21910]). One card says one thing once. Tests `MeetingCardTests.S21900_` walk 20 to 800 both ways in every state on both clocks.
 - **[S-21901]** **The smallest**: under 100 wide how long until it in the middle, the longest way that fits ("in 18m", "18m", the timers' "18′", [S-21550]; a later
   day by its name or weekday, never a bare number), under way how long is left, in the accent wherever it stands alone; the meeting's glyph only where none fits; from 40 high its start over
   it. From 100 wide and under 36 high one line: the figure and its time, the name between them from the width where all three stand.
@@ -50,9 +50,10 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
 - **[S-21910]** **Its words** (`MeetingWords.Of`): root [S-21864]'s one form; from the day after tomorrow on the time names its day. **Under way**: "Now", "25m left ·
   ends 11:45", a bar under the name (from 260 wide and 60 high) and Join in the accent, which it takes five minutes before the
   start ([S-21874]). Without a link there is no Join and the texts take its room; a place or an organiser the event does not
-  hold, or the user left out, is not said and what is under it moves up. After a failed sync the caution glyph has one place, as in every
-  kind: 4 behind the text that leads the card's first line (the figure, in the card of two lines the name, which gives it its room), never over Join or on a
-  later line; a card with no room there has none, the reasons are in the tooltip. Tests `MeetingWordsTests.S21910_`, `MeetingCardTests.S21910_`.
+  hold, or the user left out, is not said and what is under it moves up. After a failed sync the caution glyph stands on the card's first line, as in
+  every kind: 4 behind the name where that leads the line (the card of two lines), else 4 behind the line's last text (the time, or the figure alone), before
+  Join by 4 at least, never over it or on a later line. **Every card from 60 x 20 up has it**, the words giving it their room (a shorter way to say how long,
+  the end of the time, the name); a narrower one only where the shortest way stands whole beside it. The reasons are in the tooltip. Tests `MeetingWordsTests.S21910_`, `MeetingCardTests.S21910_`.
 - **[S-21911]** **Then** (`MeetingWords.Then`): the meetings after the one shown ([S-2160]) as the calendar widgets' one event row ([S-21872]), a later day under its heading.
 - **[S-21912]** Only rows that stand whole are drawn, and no day's heading over nothing.
 - **[S-21913]** **Nothing coming** is the message base's quiet message, as every empty list's ([S-22520]): "Nothing coming up", shorter "Nothing"; so is an account to

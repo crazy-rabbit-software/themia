@@ -376,7 +376,8 @@ public sealed class MeetingCardTests
         foreach (var code in new[] { "en", "de" })
         {
             var (a, b) = (Of(one, code).Said, Of(other, code).Said);
-            foreach (var w in Steps)
+            // [S-21910] Under the natural width the words give way to the mark of a failed sync.
+            foreach (var w in Steps.Where(w => other != "stale" || w >= 300))
             {
                 foreach (var h in Steps)
                 {
@@ -431,27 +432,40 @@ public sealed class MeetingCardTests
 
     [Theory]
     [MemberData(nameof(Codes))]
-    public void S21910_after_a_failed_sync_the_mark_follows_the_first_lines_leading_text_and_stands_nowhere_else(string code)
+    public void S21910_after_a_failed_sync_every_card_from_60_by_30_has_the_mark_on_its_first_line_behind_the_name_or_the_last_text(string code)
     {
-        foreach (var state in new[] { "next", "far", "running", "tomorrow", "short name", "long name" })
+        foreach (var state in new[] { "next", "soon", "far", "running", "ending", "tomorrow", "later", "no link", "short name", "long name" })
         {
             var said = Of(state, code).Said with { Stale = true };
-            foreach (var w in Steps.Where(w => w >= 100).Append(1200))
+            foreach (var w in Enumerable.Range(20, 780).Select(i => (double)i).Append(1200))
             {
                 foreach (var h in Steps)
                 {
                     var plan = MeetingCard.For(w, h, said, Wide);
-                    Whole(w, h, plan);
+                    if (w % 10 == 0)
+                    {
+                        Whole(w, h, plan);
+                    }
+
                     if (plan.Stale.Width == 0)
                     {
-                        // Only a card with no room on its first line has none.
-                        Assert.True(w < 300, $"{code} {state} {w}x{h}: no mark");
+                        Assert.True(w < 60, $"{code} {state} {w}x{h}: no mark");
                         continue;
                     }
 
-                    var lead = plan.Name.Shown && plan.Name.Box.X < plan.When.Box.X ? plan.Name.Box : plan.When.Box;
-                    Assert.Equal(lead.X + lead.Width + FamilySpace.S1, plan.Stale.X);
-                    Assert.True(plan.Stale.Y >= lead.Y && plan.Stale.Y + plan.Stale.Height <= lead.Y + lead.Height, $"{code} {state} {w}x{h}: {plan.Stale} beside {lead}");
+                    var at = $"{code} {state} {w}x{h}: {plan.Stale}";
+                    Assert.True(plan.Stale.Width == FamilyShape.Icon && plan.Stale.Height == FamilyShape.Icon && plan.Stale.X >= 0 && plan.Stale.X + plan.Stale.Width <= w, at);
+                    GraphBox[] texts = [plan.When.Box, plan.Span.Box, plan.Name.Box, plan.Short >= 0 ? plan.ShortBox : default];
+                    var top = texts.Where(b => b.Width > 0).Min(b => b.Y);
+                    var line = texts.Where(b => b.Width > 0 && b.Y < plan.Stale.Y + plan.Stale.Height && plan.Stale.Y < b.Y + b.Height).ToList();
+                    Assert.True(line.Any(b => b.Y == top), $"{at} is not on the first line");
+
+                    // Behind the name where that leads the line, else behind the last text of it.
+                    var first = line.MinBy(b => b.X);
+                    var lead = plan.Name.Shown && first == plan.Name.Box ? first : line.MaxBy(b => b.X + b.Width);
+                    Assert.True(plan.Stale.X == lead.X + lead.Width + FamilySpace.S1, $"{at} behind {lead}");
+                    Assert.True(line.Where(b => b.X > plan.Stale.X).Append(plan.Join.Y < plan.Stale.Y + plan.Stale.Height ? plan.Join : default)
+                        .All(b => b.Width == 0 || b.X >= plan.Stale.X + plan.Stale.Width + FamilySpace.S1), $"{at} touches what follows, Join {plan.Join}");
                 }
             }
         }
