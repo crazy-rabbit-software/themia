@@ -36,7 +36,8 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
 - **[S-22365]** **Gusts** say their strongest hour and how they stand to the wind: twice it from 1.8 times, three times from 2.7, else the wind.
   Test `WeatherFactCardsTests.S22365_`.
 - **[S-22366]** **Pressure** falls or rises by what changes in three hours (1 hPa as written), says until when and to where, and where it stands as
-  tomorrow ends; its graph marks the normal 1013 hPa. Test `WeatherFactCardsTests.S22366_`.
+  tomorrow ends; its graph marks the normal 1013 hPa. The least box says the arrow alone, for which the hours are read in every box; without
+  them it is the glyph, never four digits cut to three. Test `WeatherFactCardsTests.S22366_`.
 - **[S-22367]** **Precipitation** is named by what it says: "Rain today" with the chance, "Rain, last hour" with the amount while it falls, "Snow"
   where the sky's code is snow. It says from when to when (the first run of wet hours, `WeatherWords.IsWet`), how much, and until when it is dry
   after; "dry" never beside a likely day. Hours that end in the rain do not say when it ends. Its graph is the chance an hour, a bar at the hour

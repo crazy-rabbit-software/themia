@@ -1,4 +1,5 @@
 using System.Globalization;
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Time;
@@ -386,6 +387,9 @@ public static class WeatherFactCards
         {
             ShortFigures = arrow is null ? [] : [FactFigure.Of(whole, " " + arrow)],
             Dot = arrow is null ? null : FactFigure.Of(arrow),
+
+            // Four digits stand in no box of 20: cut they are another pressure.
+            Glyph = arrow is null ? Glyphs.Gauge : null,
             Note = next is { Turns: true } end
                 ? (FactWords)Say(end.Rises ? WeatherFacts_Say_High : WeatherFacts_Say_Low, sky, ("value", Number(end.To.Value)))
                 : level is null ? null : new FactWords(Capital(level)),

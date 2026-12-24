@@ -46,8 +46,11 @@ internal sealed partial class WeatherFactView : MetricView
     /// <summary>How often the card is written again: a time to go counts by the minute ([S-22372]); nothing is asked for by it.</summary>
     private TimeSpan Beat => _fact is WeatherFactKind.Sunrise or WeatherFactKind.Sunset && _config.TickInterval > TimeSpan.FromMinutes(1) ? TimeSpan.FromMinutes(1) : _config.TickInterval;
 
-    /// <summary>[S-21971] Whether the card has room for a sentence and stands on today: the hours are the present's.</summary>
-    private bool ReadsHours => Reach.Context && (_config.Day == 0 || !_config.TakesDay) && Kind.Hours is not null;
+    /// <summary>
+    /// [S-21971] Whether the card has room for a sentence and stands on today: the hours are the present's. The pressure's least box is
+    /// which way it goes ([S-22366]), so it reads them in every box.
+    /// </summary>
+    private bool ReadsHours => (Reach.Context || _fact == WeatherFactKind.Pressure) && (_config.Day == 0 || !_config.TakesDay) && Kind.Hours is not null;
 
     /// <summary>[S-730] "Refresh": the network now.</summary>
     protected override IReadOnlyList<WidgetAction> OwnActions =>
