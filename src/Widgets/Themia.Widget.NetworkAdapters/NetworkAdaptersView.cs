@@ -234,4 +234,11 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
             _host.Launcher.OpenCard(open);
         }
     }
+
+    /// <summary>Hold <paramref name="sample"/> and <paramref name="addresses"/> in place of the hub's reads, as a render's state does; nothing held: the hub's again.</summary>
+    internal void Hold((ThroughputSample Sample, IReadOnlyDictionary<string, string> Addresses)? held)
+    {
+        _held = held is { } state ? (true, state.Sample, state.Addresses) : default;
+        Show();
+    }
 }
