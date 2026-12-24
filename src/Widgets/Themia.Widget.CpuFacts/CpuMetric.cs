@@ -58,10 +58,12 @@ internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
     private readonly WatchSlot<CpuFigures> _processor = new();
     private readonly FactSeries _load = new();
     private readonly FactPrograms _programs = new(ProcessSort.Cpu);
+    private ISystemFeeds? _hub;
     private ISystemMetricHost? _host;
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {
+        _hub = hub;
         _host = host;
         var reach = host.Reach;
         _counts.Hold(hub, Sources.Performance, static _ => { });
@@ -73,7 +75,7 @@ internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
 
     private void Show()
     {
-        if (_host is not { } host || !_processor.HasValue)
+        if (_hub is not { } hub || _host is not { } host || !_processor.HasValue)
         {
             return;
         }
@@ -86,7 +88,7 @@ internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
             Handles = counts?.Handles,
         };
 
-        host.Present(CpuCards.Of(key, new CpuRead(figures, DateTimeOffset.Now, _load.Span, _programs.Read())));
+        host.Present(CpuCards.Of(key, new CpuRead(figures, hub.Now, _load.Span, _programs.Read())));
     }
 
     public override void Detach()
@@ -95,6 +97,7 @@ internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
         _counts.Release();
         _load.Release();
         _programs.Release();
+        _hub = null;
         _host = null;
     }
 }

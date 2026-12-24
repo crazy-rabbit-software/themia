@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Readings;
+using Themia.Sdk.Samples;
 using Themia.Sdk.WinUI.Facts;
 
 namespace Themia.Widget.CpuFacts;
@@ -16,7 +17,7 @@ internal sealed partial class CpuMetricPart
         Uptime = new TimeSpan(3, 4, 12, 0), Temperature = new CpuTemperature(62, CpuTemperatureSource.CoreTemp),
     };
 
-    private static FactCard At(string key, CpuFigures figures) => CpuCards.Of(key, new CpuRead(figures, DateTimeOffset.Now, null, []));
+    private static FactCard At(string key, CpuFigures figures) => CpuCards.Of(key, new CpuRead(figures, SampleDay.Now, null, []));
 
     private static readonly IReadOnlyList<FactProgram> SamplePrograms =
     [
@@ -40,7 +41,7 @@ internal sealed partial class CpuMetricPart
             {
                 new("warm", () => At(key, Sample with { Load = 0.86, Temperature = new CpuTemperature(88, CpuTemperatureSource.CoreTemp) })),
                 new("otherSensor", () => At(key, Sample with { Temperature = new CpuTemperature(62, CpuTemperatureSource.HwInfo) })),
-                new("hotBusy", () => CpuCards.Of(key, new CpuRead(Sample with { Load = 1, Temperature = new CpuTemperature(97, CpuTemperatureSource.CoreTemp) }, DateTimeOffset.Now, SampleLoad(), SamplePrograms))),
+                new("hotBusy", () => CpuCards.Of(key, new CpuRead(Sample with { Load = 1, Temperature = new CpuTemperature(97, CpuTemperatureSource.CoreTemp) }, SampleDay.Now, SampleLoad(), SamplePrograms))),
                 new("hot", () => At(key, Sample with { Load = 1, Temperature = new CpuTemperature(97, CpuTemperatureSource.CoreTemp) })),
             },
             "speed" => [new("belowBase", () => At(key, Sample with { Load = 0.02, Mhz = 1200 })), new("noBase", () => At(key, Sample with { BaseMhz = null }))],
