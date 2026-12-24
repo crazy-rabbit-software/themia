@@ -76,9 +76,8 @@ public sealed class SystemStateFixtureTests
         Assert.Equal(25, configs.Count);
 
         var cpu = Assert.IsType<CpuConfig>(configs[0]);
-        Assert.Equal(CpuStyle.Gauge, cpu.Style);
-        var memory = Assert.IsType<MemoryConfig>(configs[1]);
-        Assert.Equal(MemoryStyle.Gauge, memory.Style);
+        Assert.Equal((HeadPlace.Top, 3600), (cpu.Head.Place, cpu.SpanSeconds));
+        Assert.IsType<MemoryConfig>(configs[1]);
         // [S-17182] The battery is a device item now: its parts, no style.
         Assert.Empty(Assert.IsType<BatteryConfig>(configs[2]).HiddenParts);
         var disk = Assert.IsType<DiskConfig>(configs[3]);

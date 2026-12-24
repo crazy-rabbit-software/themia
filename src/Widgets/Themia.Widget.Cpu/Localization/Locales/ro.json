@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Indicator",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "Încărcarea procesorului pe toate nucleele"
 }

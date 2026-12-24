@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Μετρητής",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "Φορτίο επεξεργαστή σε όλους τους πυρήνες"
 }

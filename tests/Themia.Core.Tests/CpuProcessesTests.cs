@@ -11,23 +11,6 @@ public sealed class CpuProcessesTests
 
     // ---- S-1141 clock -------------------------------------------------------------------------
 
-    // ---- S-1143 uptime ------------------------------------------------------------------------
-
-    [Theory]
-    [InlineData(0, 0, 0, "0m")]
-    [InlineData(0, 0, 59, "59m")]
-    [InlineData(0, 1, 0, "1h 0m")]
-    [InlineData(0, 23, 59, "23h 59m")]
-    [InlineData(1, 0, 0, "1d 0h")]
-    [InlineData(3, 4, 59, "3d 4h")]
-    [InlineData(400, 2, 0, "400d 2h")]
-    public void S1143_uptime_in_its_two_largest_units(int days, int hours, int minutes, string expected)
-        => Assert.Equal(expected, CpuRules.Uptime(new TimeSpan(days, hours, minutes, 30)));
-
-    [Fact]
-    public void S1143_a_negative_span_reads_zero()
-        => Assert.Equal("0m", CpuRules.Uptime(TimeSpan.FromMinutes(-5)));
-
     // ---- S-1146 / S-1147 sensors --------------------------------------------------------------
 
     private const string MonitorTree = """

@@ -182,7 +182,7 @@ public static class CpuDetailRules
         Add("processes", Str.Details_Cpu_Processes, f.Processes is >= 0 and var p ? LocaleFormat.Integer(locale, p) : null, f.Processes);
         Add("threads", Str.Details_Cpu_Threads, f.Threads is >= 0 and var t ? LocaleFormat.Integer(locale, t) : null, f.Threads);
         Add("handles", Str.Details_Cpu_Handles, f.Handles is >= 0 and var h ? LocaleFormat.Integer(locale, h) : null, f.Handles);
-        Add("uptime", Str.Details_Cpu_Uptime, f.Uptime is { } up ? CpuRules.Uptime(locale, up) : null, f.Uptime?.TotalSeconds);
+        Add("uptime", Str.Details_Cpu_Uptime, f.Uptime is { } up ? Formatting.Duration(locale, up, 2) : null, f.Uptime?.TotalSeconds);
         // [S-2434] The label says what was measured: the package (a tool's sensor) or the board's zone.
         if (f.Temperature is { } temperature)
         {

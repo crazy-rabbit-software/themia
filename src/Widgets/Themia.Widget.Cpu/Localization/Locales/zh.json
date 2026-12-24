@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "仪表",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "所有核心的处理器负载"
 }

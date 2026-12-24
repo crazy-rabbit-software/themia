@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Indicatore",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "Carico del processore su tutti i core"
 }

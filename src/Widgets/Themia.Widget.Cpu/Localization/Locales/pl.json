@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Wskaźnik",
   "widgetsA.catalog.cpu.label": "Procesor",
   "widgetsA.catalog.cpu.description": "Obciążenie procesora na wszystkich rdzeniach"
 }

@@ -287,10 +287,7 @@
             362,
             350,
             70
-          ],
-          "config": {
-            "style": "graphBehind"
-          }
+          ]
         },
         {
           "id": "networkLocalAddress",
@@ -350,10 +347,7 @@
             24,
             262,
             148
-          ],
-          "config": {
-            "style": "graphBelow"
-          }
+          ]
         },
         {
           "id": "cpuSpeed",
@@ -403,10 +397,7 @@
             324,
             262,
             148
-          ],
-          "config": {
-            "style": "graphBelow"
-          }
+          ]
         },
         {
           "id": "memoryAvailable",

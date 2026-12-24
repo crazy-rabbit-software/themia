@@ -1,71 +1,83 @@
-using System.Text.Json;
 using Themia.App.Services;
 using Themia.App.Widgets.Meters;
 using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.Sdk.Kit;
-using Themia.Core.SystemData;
 using Themia.Core.Storage;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Widget.Cpu.Tests;
 
-/// <summary>[S-1140] [S-6311] [S-11001] The CPU reading atom: its drawings and their sizes.</summary>
+/// <summary>[S-1140] The CPU reading's facts, its size and what it reads.</summary>
 public sealed class CpuTests
 {
-    private static WidgetDescriptor Kind => ModuleCatalog.Of(new WidgetId("cpu"));
+    private static readonly DateTimeOffset Now = new(2026, 12, 23, 10, 40, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 23)));
+
+    private static MeterSpan Hour(params double[] values)
+    {
+        var track = new MeterSpanTrack(3600, 1);
+        double[] all = [.. Enumerable.Repeat(values, 3600 / values.Length).SelectMany(v => v)];
+        track.Take(all, all.Length);
+        return track.Read();
+    }
+
+    private static readonly CpuFigures Figures = new(Mhz: 3410, BaseMhz: 2200, Uptime: new TimeSpan(2, 5, 0, 0), Temperature: new CpuTemperature(52, CpuTemperatureSource.ThermalZone));
 
     [Fact]
-    public void S6311_the_cpu_reading_offers_the_number_and_a_gauge()
+    public void S1140_the_facts_are_the_load_how_busy_the_hour_was_and_how_warm_it_runs()
     {
-        Assert.Equal(["number", "graphBehind", "graphBelow", "gauge", "gaugeGraphBehind"], WidgetStyles.For(new WidgetId("cpu")).Select(s => s.Name));
-        Assert.Equal(CpuStyle.Number, new CpuConfig().Style);
+        var facts = CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), Hour(0.2, 0.4), Figures, [], Now);
+        Assert.Equal(("CPU", "31", "%", 0.31), (facts.Title, facts.Figure.Value, facts.Figure.Unit, facts.Share));
+        Assert.Equal(["Average 30%, 52 °C", "Average 30%"], facts.Contexts.Select(c => c.Text));
+        Assert.Equal("Average 30% in the last hour", facts.Rows[0].Line![0].Text);
+        Assert.Equal(["Peak 40% in the last hour", "Peak 40%"], facts.Asides.Select(c => c.Text));
+        Assert.Equal(
+            [("Temperature", "52 °C"), ("Speed now", "3.41 GHz, base 2.2"), ("Running for", "2d 5h")],
+            facts.Rows.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
     }
 
     [Fact]
-    public void S6311_a_style_survives_a_save_and_a_clone()
+    public void S1140_what_is_not_read_is_not_said()
     {
-        var json = JsonSerializer.Serialize<WidgetConfig>(new CpuConfig { Style = CpuStyle.Gauge }, StateJson.WidgetConfig);
-        Assert.Contains("\"style\": \"gauge\"", json, StringComparison.Ordinal);
-
-        var back = Assert.IsType<CpuConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
-        Assert.Equal(CpuStyle.Gauge, ((CpuConfig)back.Clone()).Style);
+        var facts = CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), MeterSpan.Empty, new CpuFigures(), [], Now);
+        Assert.Empty(facts.Contexts);
+        Assert.Empty(facts.Rows);
+        Assert.Null(facts.Plot);
+        Assert.Equal(["Average 30%"], CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), Hour(0.3), null, [], Now).Contexts.Select(c => c.Text));
     }
 
     [Fact]
-    public void S1140_the_number_is_one_device_item_tall()
+    public void S1140_it_is_one_design_under_a_title_bar_and_reads_the_processors_figures()
     {
-        var sizing = Kind.Sizing(new CpuConfig());
+        var sizing = ModuleCatalog.Of(new WidgetId("cpu")).Sizing(new CpuConfig());
         Assert.Empty(sizing.Problems());
-        Assert.Equal(60d, sizing.Natural.Height);
-    }
-
-    [Fact]
-    public void S1140_the_item_is_the_load_its_bar_under_the_glyph_and_the_speed_and_temperature_under_its_name()
-    {
-        var item = Assert.Single(new CpuMeter().Items(new MeterReading(0.31, "31%", true), ColourRole.Accent));
-        Assert.Equal(("CPU", "31", "%", 0.31), (item.Title, item.End!.Value, item.End.Unit, item.Bar!.To));
-
-        Assert.Equal("3.41 GHz · 52 °C", CpuMeter.Detail(Locale.En, new CpuFigures(Mhz: 3410, Temperature: new CpuTemperature(52, CpuTemperatureSource.ThermalZone))));
-        Assert.Equal("3.41 GHz", CpuMeter.Detail(Locale.En, new CpuFigures(Mhz: 3410)));
-        Assert.Equal(string.Empty, CpuMeter.Detail(Locale.En, new CpuFigures()));
-
-        // The figures are read only where the item draws them.
+        Assert.Equal((300d, 130d), (sizing.Natural.Width, sizing.Natural.Height));
+        Assert.False(WidgetStyles.Offers(new WidgetId("cpu")));
         Assert.Contains(FeedKey.Create(SystemSource.Processor), SystemInterests.For(new CpuConfig(), @"C:\").Feeds);
-        Assert.DoesNotContain(FeedKey.Create(SystemSource.Processor), SystemInterests.For(new CpuConfig { Style = CpuStyle.Gauge }, @"C:\").Feeds);
+        Assert.DoesNotContain(FeedKey.Create(SystemSource.Processes), SystemInterests.For(new CpuConfig(), @"C:\").Feeds);
     }
 
-    [Fact]
-    public void S6311_the_gauge_holds_the_reading_in_its_ring_in_whole_cells()
+    [Theory]
+    [InlineData("cpu", "gauge")]
+    [InlineData("cpu", "graphBelow")]
+    [InlineData("memory", "gaugeGraphBehind")]
+    [InlineData("network", "graphBehind")]
+    [InlineData("networkDownload", "number")]
+    public void S6311_a_saved_widget_in_a_style_that_is_gone_loads_as_it_is_now_and_the_log_says_so(string kind, string style)
     {
-        var sizing = Kind.Sizing(new CpuConfig { Style = CpuStyle.Gauge });
-        Assert.Empty(sizing.Problems());
-
-        // Its natural face holds "100 %", the unit at the value's size, and "CPU" under it, one block centred in its ring ([S-17860]).
-        var spec = MeterSizing.Gauge(Themia.Sdk.Kit.ReadoutRules.Split(Formatting.Percent(1)));
-        Assert.True(Themia.Sdk.Bases.Gauge.GaugeLayout.Natural(spec) - 48 >= MeterSizing.ReadingWidth(spec.Drawn));
-        Assert.Equal((160d, 130d), (sizing.Natural.Width, sizing.Natural.Height));
+        var json = $$"""
+            { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
+              { "id": "a", "config": { "kind": "{{kind}}", "style": "{{style}}", "chart": "Bars", "spanSeconds": 77 } } ],
+              "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "a", "column": 100, "row": 200, "columns": 100, "rows": 50 } ] } } ] }
+            """;
+        var result = StateDocument.Parse(json);
+        var widget = Assert.Single(result.State!.Views[0].Design.Widgets);
+        Assert.Equal((new WidgetId(kind), 0.1, 0.05), (widget.Kind, widget.W, widget.H));
+        Assert.Equal(60, Assert.IsAssignableFrom<MeterConfig>(widget.Config).SpanSeconds);
+        Assert.Contains(result.Repairs, r => r.Contains("style", StringComparison.Ordinal));
+        Assert.Contains(result.Repairs, r => r.Contains("77", StringComparison.Ordinal));
     }
 }

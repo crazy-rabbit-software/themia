@@ -8077,8 +8077,7 @@ Countdown C-61 keep-open (above).
 ## CPU
 
 - [S-1140], [S-6311], [S-6312], [S-6313], [S-6317]: moved with the CPU widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Cpu/`).
-- **[S-1143]** Uptime wording (`CpuRules.Uptime`, used by the power tile), two largest units:
-  `3d 4h`, `2h 5m`, `7m`.
+- **[S-1143]** *(Retired 2026-12-23 by [S-22030]: the uptime is `Formatting.Duration` in two units, "3d 4h", "3d".)*
 - **[S-6310]** *(Retired with the CPU cores widget, [S-17479]: the hub reads no per-processor counter, no `CpuCores`
   source, no `CpuCoreRules`.)*
 - **[S-6314]** **Gauge** (CPU, memory, GPU): the reading inside the shared gauge ([S-6302]).
@@ -17630,7 +17629,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   a history that rose to it. Tests `UnavailableTests.S20747_`, `ScreenTimeDaysTests.S15774_`.
 - **[S-20749]** **A short sentence for a narrow card** (`MetricView`, `MetricShown.TileName`): a read with a short title ([S-19846]) draws it in every
   card narrower than its natural width too, where the whole one would be cut.
-- **[S-17603]** **The readings' graph styles**: CPU, GPU, Memory, Disk, Ping and Network offer Value (the item alone, the
+- **[S-17603]** **The readings' graph styles** (CPU, Memory and Network have none since 2026-12-23: the meters' card, [S-20959]): GPU, Disk and Ping offer Value (the item alone, the
   default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles
   (`MeterLook.GraphBehind`, `MeterLook.GraphUnder`, `MeterSizing.Item(look)`), the labels shared (`styles.reading.*`). The
   graph is the history the hub already keeps for the meter's series over its span (60 points), on the meter's own scale
@@ -17643,7 +17642,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   the item base's `ItemGraphView` at `ItemGraphAt.Behind`): the card's whole box edge to edge, faint (`ItemGraphs.BehindStrength`),
   under the ring and its text, or the upright bar; not in a flat strip or behind a value alone ([S-20725]), where its line would lie on the
   bar's track or on the figure; nothing of the gauge moves or scales for it (WR-18) and its sizing is the gauge's
-  (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (CPU, GPU, Memory) offer it as the style
+  (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (GPU; CPU and Memory until 2026-12-23) offer it as the style
   **Gauge, graph behind** (`gaugeGraphBehind`, after Gauge; `styles.reading.gaugeGraphBehind`), their graph's type its setting
   as for the row's graph styles ([S-17720]); the graph is the same history ([S-17603]). No gauge with its graph under it: a
   plot under the ring would change the gauge's sizing. Its strength is one rule (`GaugeForms.Behind`). Tests `GaugeGraphBehindTests.S18910_`, `GaugeFormsTests.S18910_`,
@@ -18320,7 +18319,8 @@ fences do, then there should be the search icon on the right which turns the hea
 for fences and folder portals. implement the same for the email and task as well."; 2026-12-22: "notes and calendar should get
 the same header as the list widgets."; "scratchpad should also get the header"; "all the lists like bluetooth devices, device
 batteries, drives, etc. should get the header." The head is every list kind's, and the notes', the calendar's and the
-scratchpad's: his exception to "no card header" ([S-12480]); every other kind keeps none. The rules are the SDK's
+scratchpad's: his exception to "no card header" ([S-12480]). 2026-12-23: "cpu gpu and these similar widgets can also get a header again, the same as the list widgets and similar ones have": the
+meters' card ([S-20958]). Every other kind keeps none. The rules are the SDK's
 `Themia.Sdk/Bases/Head` (`HeadLayout`, `HeadSearch`, `RollUps`, `HeadPeek`, `HeadOverview`, pure), the views
 `Themia.Sdk.WinUI/Bases/Head` (`HeadFrame`, the one container a kind holds; `HeadView`; `HeadRoll`). The kinds that have it now:
 the fence, the folder, recent files, the file query, contacts, email, tasks, the Bluetooth devices, the feed, notes, the

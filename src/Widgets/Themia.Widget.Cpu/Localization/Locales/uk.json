@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Шкала",
   "widgetsA.catalog.cpu.label": "ЦП",
   "widgetsA.catalog.cpu.description": "Навантаження процесора на всіх ядрах"
 }

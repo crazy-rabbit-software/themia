@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "ഗേജ്",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "എല്ലാ കോറുകളിലുമായുള്ള പ്രോസസർ ലോഡ്"
 }

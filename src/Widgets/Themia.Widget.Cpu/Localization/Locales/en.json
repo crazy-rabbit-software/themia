@@ -1,5 +1,18 @@
 {
-  "styles.cpu.gauge": "Gauge",
+  "$englishOnly": [
+    "styles.cpu.running",
+    "styles.cpu.runningFor",
+    "styles.cpu.speed",
+    "styles.cpu.speedNow",
+    "styles.cpu.speedOfBase",
+    "styles.cpu.temperature"
+  ],
   "widgetsA.catalog.cpu.label": "CPU",
-  "widgetsA.catalog.cpu.description": "Processor load across all cores"
+  "widgetsA.catalog.cpu.description": "Processor load across all cores",
+  "styles.cpu.running": "Running",
+  "styles.cpu.runningFor": "Running for",
+  "styles.cpu.speed": "Speed",
+  "styles.cpu.speedNow": "Speed now",
+  "styles.cpu.speedOfBase": "{speed}, base {base}",
+  "styles.cpu.temperature": "Temperature"
 }

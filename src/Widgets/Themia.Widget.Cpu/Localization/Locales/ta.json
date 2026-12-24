@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "அளவீடு",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "எல்லா கோர்களிலும் செயலிச் சுமை"
 }

@@ -118,7 +118,6 @@
             },
             {
               "pick": "cpu",
-              "style": "graphBelow",
               "x": 0,
               "y": 12,
               "w": 42,
@@ -126,7 +125,6 @@
             },
             {
               "pick": "network",
-              "style": "graphBelow",
               "x": 0,
               "y": 28,
               "w": 42,
@@ -170,14 +168,6 @@
               "y": 43,
               "w": 27,
               "h": 12
-            },
-            {
-              "pick": "cpu",
-              "style": "gaugeGraphBehind",
-              "x": 0,
-              "y": 59,
-              "w": 14,
-              "h": 12
             }
           ]
         }
@@ -190,7 +180,6 @@
           "widgets": [
             {
               "pick": "memory",
-              "style": "graphBelow",
               "x": 0,
               "y": 0,
               "w": 27,

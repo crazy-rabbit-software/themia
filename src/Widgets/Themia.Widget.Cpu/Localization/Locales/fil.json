@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Gauge",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "Load ng processor sa lahat ng core"
 }

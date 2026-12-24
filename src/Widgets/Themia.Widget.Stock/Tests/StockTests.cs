@@ -131,13 +131,13 @@ public sealed class StockTests
     }
 
     [Fact]
-    public void S17701_a_stock_and_a_rate_stand_at_one_size_the_memory_reading_s()
+    public void S17701_a_stock_and_a_rate_stand_at_one_size_the_disk_reading_s()
     {
         // WR-19: widgets of one base, one size; the item base's one item (60) at the readings' width.
-        var memory = ModuleCatalog.Of(new WidgetId("memory")).SizingOf();
+        var disk = ModuleCatalog.Of(new WidgetId("disk")).SizingOf();
         var stock = StockLayout.Sizing(new StockConfig());
         var rate = StockLayout.Sizing(new StockConfig { Shows = StockShows.ExchangeRate });
-        Assert.Equal(memory.Natural, stock.Natural);
+        Assert.Equal(disk.Natural, stock.Natural);
         Assert.Equal(stock.Natural, rate.Natural);
         Assert.Equal(stock.Min, rate.Min);
     }

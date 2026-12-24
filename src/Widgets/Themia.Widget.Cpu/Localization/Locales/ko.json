@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "게이지",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "모든 코어의 프로세서 부하"
 }

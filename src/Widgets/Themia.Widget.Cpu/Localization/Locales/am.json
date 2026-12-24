@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "መለኪያ",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "በሁሉም ኮሮች ላይ ያለ የፕሮሰሰር ጭነት"
 }

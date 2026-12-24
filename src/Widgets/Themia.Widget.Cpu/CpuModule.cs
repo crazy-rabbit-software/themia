@@ -8,15 +8,18 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Cpu;
 
 [assembly: ThemiaWidget("cpu", typeof(CpuModule))]
 
 namespace Themia.Widget.Cpu;
 
-/// <summary>[S-1140] Processor load across all cores: the reading alone, the number or a gauge ([S-6311]). SPEC.md beside this file.</summary>
+/// <summary>[S-1140] Processor load across all cores, on the meters' card ([S-20950]). SPEC.md beside this file.</summary>
 public sealed class CpuModule : IWidgetModule
 {
     /// <summary>[S-2010] A click on the card opens Task Manager.</summary>
@@ -34,21 +37,20 @@ public sealed class CpuModule : IWidgetModule
         Description = CpuStr.WidgetsA_Catalog_Cpu_Description.Local(),
         Glyph = Glyphs.Cpu,
         Sizing = c => Sizing((CpuConfig)c),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.None,
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 0, Popular: 8),
         Merges = CpuMerges.All,
     };
 
-    /// <summary>[S-1140] [S-11001] The reading's sizing in its drawing: the number one height, 120..320 wide; the gauge as its dial.</summary>
-    internal static WidgetSizing Sizing(CpuConfig config)
-        => MeterSizing.Reading(CpuMeter.Look(config.Style), ReadoutRules.Split(Formatting.Percent(1)));
+    /// <summary>[S-20959] The meters' one design at every size, under its title bar.</summary>
+    internal static WidgetSizing Sizing(CpuConfig config) => HeadLayout.Over(MeterLayout.Natural, config.Head);
 
-    /// <summary>[S-3719] Nothing to set but the style and the card's look.</summary>
+    /// <summary>[S-20965] The span its graph, its peak and its average are of.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => MeterMenuLines.Graph(menu, (CpuConfig)config);
+        => MeterMenuLines.Span(menu, (CpuConfig)config);
 
-    public FrameworkElement CreateView(IWidgetHost host) => new CpuView(host);
+    public FrameworkElement CreateView(IWidgetHost host) => new MeterCard(host, new CpuMeter());
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

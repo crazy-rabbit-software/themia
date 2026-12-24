@@ -13,10 +13,9 @@ public sealed class ItemKindsHostTests
 {
 
     [Fact]
-    public void S6570_lists_and_meters_have_items_and_a_plain_readout_does_not()
+    public void S6570_lists_have_items_and_a_plain_readout_and_a_meter_do_not()
     {
         Assert.True(ItemKinds.Has(new WidgetId("tasks")));
-        Assert.True(ItemKinds.Has(new WidgetId("cpu")));
         Assert.True(ItemKinds.Has(new WidgetId("clipboard")));
         Assert.True(ItemKinds.Has(new WidgetId("alarm")));
         Assert.False(ItemKinds.Has(new WidgetId("gallery")));
@@ -24,6 +23,7 @@ public sealed class ItemKindsHostTests
         // [S-21050] One press over the whole card: nothing on it is an item.
         Assert.False(ItemKinds.Has(new WidgetId("quickToggle")));
         Assert.False(ItemKinds.Has(new WidgetId("power")));
+        Assert.False(ItemKinds.Has(new WidgetId("cpu")));
     }
 
     private static (AppState State, ViewState View, WidgetSelection Selection) Selected(params WidgetId[] kinds)
@@ -84,10 +84,6 @@ public sealed class ItemKindsHostTests
     [InlineData("clock", "analog", false)]
     [InlineData("clock", "word", false)]
     [InlineData("clock", "flip", true)]
-    [InlineData("cpu", "number", false)]
-    [InlineData("cpu", "gauge", true)]
-    [InlineData("memory", "number", false)]
-    [InlineData("memory", "gauge", true)]
     [InlineData("gpu", "number", false)]
     [InlineData("gpu", "gauge", true)]
     [InlineData("ping", "number", false)]
@@ -132,10 +128,9 @@ public sealed class ItemKindsHostTests
     }
 
     [Fact]
-    public void S6574_items_that_are_only_tracks_take_a_background_but_no_text_colour()
+    public void S6574_items_with_no_text_of_their_own_take_a_background_but_no_text_colour()
     {
-        var (state, view, selection) = Selected(new WidgetId("cpu"));
-        WidgetStyles.Set(view.Widgets[0].Config, WidgetStyles.Find(new WidgetId("cpu"), "gauge")!.Value.Value);
+        var (state, view, selection) = Selected(new WidgetId("music"));
 
         var offer = QuickSet.For(state, selection, view.Id);
         Assert.True(offer.HasItems);
@@ -147,8 +142,7 @@ public sealed class ItemKindsHostTests
     [Fact]
     public void S6574_a_mixed_selection_offers_the_text_colour_for_the_widgets_whose_items_carry_text()
     {
-        var (state, view, selection) = Selected(new WidgetId("cpu"), new WidgetId("tasks"));
-        WidgetStyles.Set(view.Widgets[0].Config, WidgetStyles.Find(new WidgetId("cpu"), "gauge")!.Value.Value);
+        var (state, view, selection) = Selected(new WidgetId("music"), new WidgetId("tasks"));
         view.Widgets[1].ItemTextColor = "#123456";
 
         var offer = QuickSet.For(state, selection, view.Id);

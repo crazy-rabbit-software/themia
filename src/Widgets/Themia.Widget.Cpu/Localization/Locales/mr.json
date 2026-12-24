@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "गेज",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "सर्व कोरवरील प्रोसेसर लोड"
 }
