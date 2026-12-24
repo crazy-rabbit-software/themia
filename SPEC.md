@@ -17658,6 +17658,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   place. "Not connected" stands in the Battery column, which stands before Status leaves for want of room.
 - **[S-22124]** Its small forms (`BatteryFaces`, root [S-22110]): the first device's battery with its bar and "Low", named by its type where the name has
   no room; the width is that of "100 %", never today's. A first device that shows no battery: the kind's count over its name, never a count of none.
+  Of a Grid and a Horizontal list they say the name and the battery alone, as a cell does: neither "Low" nor the next device.
 - **[S-22125]** A Grid and a Horizontal list offer the name below the glyph or beside it, never the glyph alone; a stored Icon only is the name below
   ([S-22482]). Tests `BatteryItemsTests`, `BatteryFacesTests`.
 - **[S-16633]** **One size, the last cut** (WR-4, WR-6): an item is 60 (the inset, 36, the inset; its bar between its lines, [S-21592]), at every size of its card. A list lays them down (each the card's whole width from its top edge,

@@ -48,6 +48,18 @@ public sealed class BatteryFacesTests
         Assert.Equal((null, Answer), (bare.Reading, bare.Answer));
     }
 
+    /// <summary>[S-22124] An icon's cell says neither "Low" nor "Not connected" at every size, and a low card shows one line of them: no small form says it, or it would go as the card grows.</summary>
+    [Theory]
+    [InlineData(ItemStyle.Grid)]
+    [InlineData(ItemStyle.RowList)]
+    public void S22124_the_small_forms_of_icon_cells_say_the_name_and_the_battery_alone(ItemStyle style)
+    {
+        var face = Of([Pen, Mouse], style);
+        Assert.Equal((null, "18", ColourRole.Critical), (face.Reading!.Note, face.Reading.Bare, face.Reading.Role));
+        Assert.Empty(face.Others);
+        Assert.Equal(("Pixel 8", null), (Of([Phone, Pen], style).First!.Name, Of([Phone, Pen], style).First!.End));
+    }
+
     [Fact]
     public void S22124_a_first_device_without_a_battery_leaves_the_lists_answer_over_its_name_and_why()
     {

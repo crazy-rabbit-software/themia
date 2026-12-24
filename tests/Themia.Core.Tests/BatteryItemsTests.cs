@@ -201,6 +201,13 @@ public sealed class BatteryItemsTests
             return ListFaces.Lay(face, width, height, Measure).Where(p => p.Words is not null).Select(p => Drawn(p.Words!, p.Box.Width, p.Step));
         }
 
+        if (style is ItemStyle.Grid or ItemStyle.RowList)
+        {
+            // The first cell, as low as the card leaves it under the title bar.
+            var icon = ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below, value: true).Icon!;
+            return ItemRows.Cell(Of(facts, style), icon, Math.Min(icon.Cell.Width, width), Math.Min(icon.Cell.Height, height - HeadLayout.NaturalBand), Measure).Pieces.Select(p => Drawn(p.Words, p.Box.Width * p.Lines, p.Step));
+        }
+
         var column = width / ItemLayout.Columns(width, ItemFlow.Across, BatteryItems.Shape([], style).ColumnLeast);
         var density = ItemDensities.Of(style);
         var item = Of(facts, style);
@@ -216,6 +223,8 @@ public sealed class BatteryItemsTests
     [InlineData(ItemStyle.ColumnList)]
     [InlineData(ItemStyle.DenseList)]
     [InlineData(ItemStyle.List)]
+    [InlineData(ItemStyle.Grid)]
+    [InlineData(ItemStyle.RowList)]
     public void S22121_a_larger_card_never_says_less_of_a_device(ItemStyle style)
     {
         foreach (var facts in States)
