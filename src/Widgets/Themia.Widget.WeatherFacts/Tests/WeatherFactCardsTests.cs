@@ -375,7 +375,7 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
-    public void S21977_a_card_keeps_its_graph_s_place_until_the_hours_are_here()
+    public void S22361_a_card_keeps_its_graph_s_place_until_the_hours_are_here()
     {
         foreach (var fact in Kinds)
         {
