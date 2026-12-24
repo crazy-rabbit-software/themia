@@ -116,10 +116,11 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   tertiary instead. (Test `S21107_`.)
 - **[S-21108]** **The title bar** is the lists' own ([S-18800]; `IHeaded`, `HeadFrame`): the logo ([S-17708]), the symbol, a coin's
   name or the pair ("CHF to EUR"), under a worth the company after it in secondary where it fits whole (without shares the body says it,
-  [S-21129]), the state at the end. Rolled up it shows
+  [S-21129]), the state at the end. In a narrow bar the state is said whole or leaves, a rate's day goes down to its date ("Dec 23"); never a
+  number out of it. Rolled up it shows
   the headline. The body never repeats the name, with the bar hidden neither.
 - **[S-21109]** **A rate's facts**: the change is over the table's days (90), never the day's alone, which a reference rate barely
-  moves; under 0.1 % it is said to be about the same, uncoloured. **Since** the working day before is a named fact, and what one of
+  moves; under 0.1 % it is said to be about the same ("Same as 90 days ago", in a small card "Unchanged"), uncoloured. **Since** the working day before is a named fact, and what one of
   the base is in four other currencies (USD, EUR, GBP, JPY, CHF, SEK, the pair's own left out). (Tests `S21109_`.)
 - **[S-21110]** **A moment pointed at** ([S-17707]): the headline as it was then, the moment in the change's place, the price then
   beside it where the headline is a worth; the graph keeps its colour. (Test `S21110_`.)

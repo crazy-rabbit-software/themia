@@ -75,6 +75,9 @@ public sealed class StockRateTests
         Assert.Equal(("1 CHF", "1 CHF in EUR", "CHF to EUR"), (facts.Title, facts.Heading, facts.Bar));
         Assert.Equal((ExchangeRules.Format(1.0675), "EUR"), (facts.Figure, facts.Unit));
         Assert.StartsWith("Rate of ", facts.State);
+
+        // [S-21108] A narrow bar says the day whole ("Dec 22"), never its number alone.
+        Assert.Equal(facts.State["Rate of ".Length..], facts.StateBrief);
         Assert.Equal(("+1.67%", ColourRole.Gain), (facts.Change.Percent, facts.Change.Role));
 
         // The day's own move is a named fact, never the change.
@@ -89,7 +92,10 @@ public sealed class StockRateTests
     {
         var still = Facts([1.0675, 1.0680, 1.0676]);
         Assert.Equal((ColourRole.TextSecondary, string.Empty), (still.Change.Role, still.Change.Percent));
-        Assert.NotEmpty(still.Change.Instead);
+        Assert.StartsWith("Same as ", still.Change.Instead);
+
+        // Its short words stand by themselves too, wherever a card puts them.
+        Assert.Equal("Unchanged", still.Change.InsteadBrief);
 
         var one = Facts([1.0675]);
         Assert.Equal(StockChange.None, one.Change);

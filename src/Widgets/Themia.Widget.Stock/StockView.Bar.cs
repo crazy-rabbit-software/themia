@@ -9,6 +9,7 @@ using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Kit;
@@ -47,6 +48,7 @@ internal sealed partial class StockView
         // [S-21129] Without shares the body says the company, at every size.
         _frame.Head.More = own || facts.Detail.Length == 0 ? string.Empty : facts.Name;
         var stale = facts.Stale.Length > 0;
+        _frame.Head.PhraseFigure = !stale && facts.StateBrief.Length > 0 ? ItemFact.Of(facts.StateBrief) : HeadPhrase.NoFigure;
         _frame.Head.Phrase = ItemFact.Of(stale ? facts.Stale : facts.State);
         _old.Visibility = stale ? Visibility.Visible : Visibility.Collapsed;
         _frame.Head.Overview($"{facts.Figure} {facts.Unit}".TrimEnd(), ColourRole.TextSecondary);

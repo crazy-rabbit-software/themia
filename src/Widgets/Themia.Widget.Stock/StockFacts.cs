@@ -97,6 +97,9 @@ public sealed record StockFacts
     /// <summary>The bar's right end: "Opens 15:30", "Rate of 22 Dec"; empty where the source says nothing.</summary>
     public string State { get; init; } = string.Empty;
 
+    /// <summary>[S-21108] The least a narrow bar says of it, the rate's day ("Dec 23"); empty where it says all or nothing (an hour alone names nothing).</summary>
+    public string StateBrief { get; init; } = string.Empty;
+
     /// <summary>[S-21107] How old the answer is while a refresh fails: "38 min ago"; empty while it is fresh.</summary>
     public string Stale { get; init; } = string.Empty;
 
@@ -582,7 +585,7 @@ public static class StockFactRules
         var ago = LocaleFormat.Relative(locale, RelativeUnit.Day, -DayCount(rate));
         var still = whole is { } moved && Math.Abs(Math.Round(moved, 2, MidpointRounding.AwayFromZero)) < RateMoves;
         var change = whole is null ? StockChange.None
-            : still ? StockChange.Says(StockStr.Stocks_Rate_Same.Format(locale, ("ago", ago)), StockStr.Stocks_Rate_SameBrief.Format(locale, ("ago", ago)))
+            : still ? StockChange.Says(StockStr.Stocks_Rate_Same.Format(locale, ("ago", ago)), StockStr.Stocks_Rate_SameBrief.Text(locale))
             : new StockChange(string.Empty, Percent(locale, whole, 2), StockStr.Stocks_Span_In.Format(locale, ("period", span)), span, RoleOf(whole, 2)) { Held = new StockChange(string.Empty, Percent(locale, -8.88, 2), string.Empty, string.Empty, ColourRole.TextSecondary) };
         var facts = new List<StockFact>();
         if (rate.ChangePercent is { } since && rate.Days is { Count: > 1 } days)
@@ -600,6 +603,7 @@ public static class StockFactRules
             Bar = Pair(locale, basis, quote),
             Pair = true,
             State = StockStr.Stocks_Rate_Of.Format(locale, ("date", day)),
+            StateBrief = day,
             Stale = stale,
             Figure = figure,
             FigureHeld = FigureTemplate.Of(figure),

@@ -75,7 +75,7 @@
   "stocks.rate.oneIn": "1 {code} in {quote}",
   "stocks.rate.pair": "{code} to {quote}",
   "stocks.rate.same": "Same as {ago}",
-  "stocks.rate.sameBrief": "as {ago}",
+  "stocks.rate.sameBrief": "Unchanged",
   "stocks.rate.since": "Since {date}",
   "stocks.shows": "Shows",
   "stocks.shows.exchangeRate": "Exchange rate",
