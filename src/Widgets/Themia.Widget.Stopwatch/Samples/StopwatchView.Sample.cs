@@ -28,9 +28,11 @@ internal sealed partial class StopwatchView : IWidgetSample
         return state;
     }
 
-    /// <summary>Show <paramref name="state"/> as it is; the ticker is not asked to move it.</summary>
+    /// <summary>[S-22452] Show <paramref name="state"/> as it is at this moment, however long the picture takes and however often it is laid out.</summary>
     private void ShowState(StopwatchState state)
     {
+        var at = Now();
+        _clock = () => at;
         _state = state;
         Render();
     }

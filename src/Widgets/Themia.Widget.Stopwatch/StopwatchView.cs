@@ -45,6 +45,9 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
         Children.Add(_frame);
     }
 
+    /// <summary>What the card shows the time at; a sample's stands still at the moment it was made.</summary>
+    private Func<TimeSpan> _clock = Now;
+
     private static TimeSpan Now() => System.Diagnostics.Stopwatch.GetElapsedTime(0);
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
@@ -189,7 +192,7 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
     private void Render()
     {
         var locale = Strings.Current;
-        _now = Now();
+        _now = _clock();
         var aside = StopwatchCard.Aside(locale, _state);
         var titled = Titled;
         Show(titled);
