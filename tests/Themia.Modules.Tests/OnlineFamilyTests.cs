@@ -7,14 +7,14 @@ using static Themia.Core.Tests.OnlineReplies;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-5100] [S-5101] [S-5102] The air, rain and exchange-rate widgets side by side: each asks its own source and
-/// never the weather, and their configs round-trip; the air reply's figures as the air widget's rules read them. Moved from Core's OnlineWidgetsTests into the module
+/// [S-5100] [S-5101] [S-5102] The air, rain and exchange-rate widgets side by side: each asks its own source, the
+/// rain the weather's days too, and their configs round-trip; the air reply's figures as the air widget's rules read them. Moved from Core's OnlineWidgetsTests into the module
 /// test host, which has all three once they are projects; unchanged in what they assert.
 /// </summary>
 public sealed class OnlineFamilyTests
 {
     [Fact]
-    public void S5101_each_kind_asks_its_own_source_and_never_the_weather()
+    public void S5101_each_kind_asks_its_own_source_and_the_rain_alone_the_weather_too()
     {
         var view = ViewState.Create("Online");
         view.Add(WidgetInstance.Create(new Sdk.WidgetId("airQuality"), new Geometry.FracRect(0, 0, 0.2, 0.2)));
@@ -37,7 +37,10 @@ public sealed class OnlineFamilyTests
         state.Views.Add(view);
         var interests = SyncInterests.From(state);
 
-        Assert.Empty(interests.Weather);
+        // [S-21202] What follows the rain and the next wet days are the weather's days, at the rain's own place.
+        Assert.Equal((47.37, 8.54), (Assert.Single(interests.Weather).Latitude, Assert.Single(interests.Weather).Longitude));
+        view.Remove(view.Widgets[1].Id);
+        Assert.Empty(SyncInterests.From(state).Weather);
         Assert.Single(interests.Air);
         Assert.Single(interests.Rain);
         Assert.Equal(new RatesInterest(OnlineCadence.Rates), interests.Rates);

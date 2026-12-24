@@ -177,14 +177,13 @@ public static class RainSay
             Dot = [number],
             Tag = [Quiet(whole, number), number],
             PairName = [RainNextHourStr.Rain_Word.Text(locale)],
-            PairValue = [whole, number],
+            PairValue = [whole],
             Stack = [AnswerLine.Caption(RainNextHourStr.Rain_In.Text(locale)), AnswerLine.Strong(whole)],
             StackMore = run.Ends
                 ? [AnswerLine.Caption(word), AnswerLine.Caption(RainNextHourStr.Rain_UntilWord.Text(locale)) with { Refers = true }, AnswerLine.Caption(end) with { Refers = true }]
                 : [AnswerLine.Caption(word)],
             Tile = [AnswerLine.Caption(RainNextHourStr.Rain_In.Text(locale)), AnswerLine.Title(Quiet(whole, number)), run.Ends ? AnswerLine.Caption(until, RainNextHourStr.Rain_To.Format(locale, ("time", end))) : AnswerLine.Caption(word)],
             Answer = [RainNextHourStr.Rain_InSpan.Format(locale, ("span", whole))],
-            AnswerElse = [whole],
             Line = run.Ends
                 ?
                 [
@@ -220,12 +219,11 @@ public static class RainSay
             Dot = [number],
             Tag = [Quiet(whole, number), number],
             PairName = [RainNextHourStr.Rain_Stops.Text(locale)],
-            PairValue = [whole, number],
+            PairValue = [whole],
             Stack = [AnswerLine.Caption(dry), AnswerLine.Strong(whole)],
             StackMore = [AnswerLine.Caption(word)],
             Tile = [AnswerLine.Caption(dry), AnswerLine.Title(Quiet(whole, number)), AnswerLine.Caption(again is null ? [now, word] : [again, now, word])],
             Answer = [RainNextHourStr.Rain_StopsInSpan.Format(locale, ("span", whole)), RainNextHourStr.Rain_DryInSpan.Format(locale, ("span", whole))],
-            AnswerElse = [whole],
 
             // Rain that comes back in the window is worth more than how hard it falls now.
             Line = again is null ? ends : [again],

@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Model;
 
@@ -42,6 +43,9 @@ public sealed class RainNextHourConfig : WeatherConfig, IInterests, IHeaded
     /// <summary>[S-5121] <see cref="Interest()"/> at a given cadence.</summary>
     public RainInterest? Interest(TimeSpan interval)
         => WebInput.AreCoordinates(Latitude, Longitude) ? new RainInterest(Latitude!.Value, Longitude!.Value, interval) : null;
+
+    /// <summary>[S-21200] A title bar that is missing or rolled up against its own setting is put right.</summary>
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. RollUps.Repair(this, "rainNextHour")];
 
     public override WidgetConfig Clone()
     {
