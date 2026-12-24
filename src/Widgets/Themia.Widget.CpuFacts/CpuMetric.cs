@@ -9,7 +9,9 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Facts;
 
 namespace Themia.Widget.CpuFacts;
 
@@ -47,18 +49,24 @@ public abstract class CpuMetricConfig(string key) : MetricConfig, IReadsSystem
 
 /// <summary>
 /// [S-2405] [S-14610] The processor's figures for one fact: the counts are the memory's feed; the hub reads it before the
-/// processor on a tick ([S-2501]), so the processor's read is one tick's figures and a new reading.
+/// processor on a tick ([S-2501]), so the processor's read is one tick's figures and a new reading. [S-21971] The load's hour and the
+/// programs are asked for only while the card's box may show them.
 /// </summary>
-internal sealed class CpuMetricPart(string key) : SystemMetricPart
+internal sealed partial class CpuMetricPart(string key) : SystemMetricPart
 {
     private readonly WatchSlot<PerformanceSnapshot> _counts = new();
     private readonly WatchSlot<CpuFigures> _processor = new();
+    private readonly FactSeries _load = new();
+    private readonly FactPrograms _programs = new(ProcessSort.Cpu);
     private ISystemMetricHost? _host;
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {
         _host = host;
+        var reach = host.Reach;
         _counts.Hold(hub, Sources.Performance, static _ => { });
+        _load.Hold(hub, SystemInterests.Chart(SystemSource.Cpu).Series[0], key is "temperature" or "speed" && reach.Other, static () => { });
+        _programs.Hold(hub, key == "processes" ? reach.Context || reach.Causes : key is "temperature" or "speed" && reach.Causes, Show);
         _processor.Hold(hub, Sources.Processor, _ => Show());
         Show();
     }
@@ -78,13 +86,15 @@ internal sealed class CpuMetricPart(string key) : SystemMetricPart
             Handles = counts?.Handles,
         };
 
-        host.Present(MetricRules.Plain(CpuKinds.Of(key), CpuDetailRules.Sheet(Strings.Current, figures)));
+        host.Present(CpuCards.Of(key, new CpuRead(figures, DateTimeOffset.Now, _load.Span, _programs.Read())));
     }
 
     public override void Detach()
     {
         _processor.Release();
         _counts.Release();
+        _load.Release();
+        _programs.Release();
         _host = null;
     }
 }

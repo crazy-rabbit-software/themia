@@ -1010,17 +1010,6 @@ public sealed class LocalizationTests
     }
 }
 
-/// <summary>
-/// The only tests that switch the process-wide language. Everything else passes a <see cref="Locale"/>
-/// explicitly; these run in a collection of their own, never beside another test class, because a
-/// test reading <see cref="Strings.Current"/> while one of these has it on German would fail at random.
-/// </summary>
-[CollectionDefinition(Name, DisableParallelization = true)]
-public sealed class GlobalLocaleCollection
-{
-    public const string Name = "Global locale";
-}
-
 /// <summary>[S-1110] Live switching of <see cref="Strings.Current"/>.</summary>
 [Collection(GlobalLocaleCollection.Name)]
 public class LiveLanguageSwitchTests

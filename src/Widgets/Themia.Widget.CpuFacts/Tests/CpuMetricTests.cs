@@ -21,16 +21,6 @@ public sealed class CpuMetricTests
     }
 
     [Fact]
-    public void S14610_a_kind_reads_its_fact_of_the_sheet_and_one_not_read_is_a_dash()
-    {
-        var sheet = CpuDetailRules.Sheet(Locale.En, new CpuFigures(Mhz: 3400, Cores: 8));
-
-        Assert.Equal("3.40 GHz", MetricRules.Plain(CpuKinds.Of("speed"), sheet).Figures[0].Text);
-        Assert.Equal("8", MetricRules.Plain(CpuKinds.Of("cores"), sheet).Figures[0].Text);
-        Assert.NotNull(MetricRules.Plain(CpuKinds.Of("threads"), sheet).Off);
-    }
-
-    [Fact]
     public void S2011_a_click_opens_task_manager()
         => Assert.Equal(System.IO.Path.Combine(System.Environment.SystemDirectory, "Taskmgr.exe"), CpuKinds.All.Select(kind => kind.Opens!.Target(kind.Create())!.Value).Distinct().Single());
 
