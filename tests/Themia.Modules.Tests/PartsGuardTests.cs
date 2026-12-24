@@ -130,8 +130,9 @@ public sealed class PartsGuardTests
             Assert.True(parts.Count <= 1, $"{config.Name} holds {parts.Count} part sets");
             if (details.Count == 1)
             {
-                // A kind with its own parts makes a new piece one of them: a second set is only for the item base's kinds.
-                Assert.True(typeof(Themia.Sdk.Items.IItemParts).IsAssignableFrom(config), $"{config.Name} holds details but is not on the item base: make them its parts ([S-19011])");
+                // A kind with its own parts makes a new piece one of them: a second set is only for the item base's kinds. A card its size
+                // alone draws ([S-21671]) has no parts, its details are its one set.
+                Assert.True(parts.Count == 0 || typeof(Themia.Sdk.Items.IItemParts).IsAssignableFrom(config), $"{config.Name} holds details but is not on the item base: make them its parts ([S-19011])");
                 Assert.NotNull(config.GetProperty("HiddenDetails")!.GetCustomAttributes(typeof(System.Text.Json.Serialization.JsonConverterAttribute), false).SingleOrDefault());
             }
         }

@@ -42,10 +42,10 @@ public sealed class SharedSettingsTests
         ["listDensity"] = ["bluetooth", "calendarAgenda", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
         // [S-18645] The single items on the item bases.
         // [S-20293] Every kind with a head; how it rolls up is the fence's by default, the others hold it once it is on.
-        ["headPlace"] = ["airQuality", "alarm", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast", "weatherNow"],
-        ["headRollUp"] = ["airQuality", "alarm", "bluetooth", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast", "weatherNow"],
+        ["headPlace"] = ["airQuality", "alarm", "bluetooth", "bluetoothDevice", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast", "weatherNow"],
+        ["headRollUp"] = ["airQuality", "alarm", "bluetooth", "bluetoothDevice", "calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "clipboard", "contacts", "countdown", "cpu", "deviceBatteries", "disk", "diskRead", "diskWrite", "drives", "email", "fence", "fileQuery", "folder", "gpu", "habitHistory", "habitTracker", "meetings", "memory", "mixer", "network", "networkAdapters", "networkDownload", "networkUpload", "notes", "notifications", "ping", "rainNextHour", "recentFiles", "recycleBin", "rss", "scratchpad", "screenTime", "screenTimeApps", "stock", "tasks", "topProcesses", "weatherForecast", "weatherNow"],
         ["headPeek"] = ["fence"],
-        ["itemBase"] = ["battery", "bluetoothDevice", "contact"],
+        ["itemBase"] = ["battery"],
         ["hideWhenIdle"] = ["music"],
         // [S-20660] What each cadence feeds; contacts and exchange rates are asked at fixed intervals.
         ["refresh/weather"] = ["airAlder", "airBirch", "airGrass", "airIndex", "airMugwort", "airOlive", "airOzone", "airPm10", "airPm25", "airPollen", "airQuality", "airRagweed", "airUv", "rainNextHour", "weatherCloudCover", "weatherFeelsLike", "weatherForecast", "weatherGusts", "weatherHighLow", "weatherHumidity", "weatherNow", "weatherPrecipitation", "weatherPressure", "weatherSunrise", "weatherSunset", "weatherTemperature", "weatherUv", "weatherWind"],
@@ -287,7 +287,7 @@ public sealed class SharedSettingsTests
     public void S2379_the_item_base_is_the_style_tabs_for_one_kind_and_shared_for_several_kinds()
     {
         var view = ViewState.Create("v");
-        view.AddRange([Widget("battery", "b1"), Widget("battery", "b2"), Widget("contact", "bin"), Widget("clock", "c1"), Widget("clock", "c2")]);
+        view.AddRange([Widget("battery", "b1"), Widget("battery", "b2"), Widget("weatherNow", "other"), Widget("clock", "c1"), Widget("clock", "c2")]);
         ((Themia.Sdk.Bases.IItemBase)view.Find("b2")!.Config).Base = Themia.Sdk.Bases.ItemBase.Tile;
         var state = new AppState { Views = [view] };
 
@@ -306,7 +306,7 @@ public sealed class SharedSettingsTests
         Assert.Contains(SelectionSection.Style, SelectionPage.Sections(two, ownLines: true));
 
         // Several kinds that share it: the base one of what they share, never a look on the Layout tab.
-        var kinds = SelectionPage.Of(state, Selecting(view, "b1", "bin"), view.Design)!;
+        var kinds = SelectionPage.Of(state, Selecting(view, "b1", "other"), view.Design)!;
         Assert.Null(kinds.Offer.BaseKind);
         Assert.Null(kinds.BaseRow);
         Assert.Contains(kinds.Shared, r => r.Setting == SharedSettings.ItemBase);

@@ -106,11 +106,32 @@ public sealed record Contact
 
     public string? Phone { get; init; }
 
+    /// <summary>[S-21660] Every other address the provider gave, in its order; never <see cref="Email"/> again.</summary>
+    public IReadOnlyList<string> OtherEmails { get; init; } = [];
+
+    /// <summary>[S-21660] Every other number the provider gave, in its order; never <see cref="Phone"/> again.</summary>
+    public IReadOnlyList<string> OtherPhones { get; init; } = [];
+
     public string? JobTitle { get; init; }
 
     public string? Company { get; init; }
 
     public string AccountId { get; init; } = string.Empty;
+
+    /// <summary>[S-21660] The most other addresses, and the most other numbers, kept of one person.</summary>
+    public const int MostOthers = 8;
+
+    /// <summary>[S-21660] What of <paramref name="given"/> is another than <paramref name="first"/>: blanks and repeats left out, <see cref="MostOthers"/> at most.</summary>
+    public static IReadOnlyList<string> Others(IEnumerable<string?>? given, string? first)
+    {
+        string[] others = [.. (given ?? [])
+            .Where(g => !string.IsNullOrWhiteSpace(g))
+            .Select(g => g!.Trim())
+            .Where(g => !string.Equals(g, first?.Trim(), StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(MostOthers)];
+        return others.Length == 0 ? [] : others;
+    }
 }
 
 /// <summary>An event or a birthday on one day, in the order a day lists them.</summary>

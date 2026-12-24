@@ -127,6 +127,11 @@ public sealed class StoredContact
 
     public string? Phone { get; set; }
 
+    /// <summary>[S-21660] Their other addresses and numbers; null for none.</summary>
+    public List<string>? OtherEmails { get; set; }
+
+    public List<string>? OtherPhones { get; set; }
+
     public string? JobTitle { get; set; }
 
     public string? Company { get; set; }
@@ -198,6 +203,8 @@ public static class OfficeShelves
         Name = Cut(contact.Name),
         Email = CutOrNull(contact.Email),
         Phone = CutOrNull(contact.Phone),
+        OtherEmails = Others(contact.OtherEmails, contact.Email),
+        OtherPhones = Others(contact.OtherPhones, contact.Phone),
         JobTitle = CutOrNull(contact.JobTitle),
         Company = CutOrNull(contact.Company),
     };
@@ -208,6 +215,8 @@ public static class OfficeShelves
         Name = contact.Name,
         Email = contact.Email,
         Phone = contact.Phone,
+        OtherEmails = contact.OtherEmails ?? [],
+        OtherPhones = contact.OtherPhones ?? [],
         JobTitle = contact.JobTitle,
         Company = contact.Company,
         AccountId = accountId,
@@ -345,6 +354,8 @@ public static class OfficeShelves
                 Name = Cut(contact.Name),
                 Email = CutOrNull(contact.Email),
                 Phone = CutOrNull(contact.Phone),
+                OtherEmails = Others(contact.OtherEmails, contact.Email),
+                OtherPhones = Others(contact.OtherPhones, contact.Phone),
                 JobTitle = CutOrNull(contact.JobTitle),
                 Company = CutOrNull(contact.Company),
             });
@@ -358,6 +369,9 @@ public static class OfficeShelves
             Cursor = SyncCursors.Validate(shelf.Cursor, ref dropped),
         };
     }
+
+    private static List<string>? Others(IEnumerable<string?>? values, string? first)
+        => Contact.Others(values, first) is { Count: > 0 } others ? [.. others.Select(Cut)] : null;
 
     private static string Cut(string? text) => text is null ? string.Empty : text.Length <= MaxText ? text : text[..MaxText];
 

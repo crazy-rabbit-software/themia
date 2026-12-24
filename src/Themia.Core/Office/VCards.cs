@@ -29,12 +29,15 @@ public static class VCards
 
             var company = vcard.First("ORG") is { } org ? Ical.SplitStructured(org.Value)[0] : null;
 
+            var (email, phone) = (Preferred(vcard, "EMAIL"), Preferred(vcard, "TEL"));
             var contact = new Contact
             {
                 Id = vcard.First("UID")?.Value.Trim() is { Length: > 0 } uid ? uid : $"carddav:{cards.Count}",
                 Name = name,
-                Email = Preferred(vcard, "EMAIL"),
-                Phone = Preferred(vcard, "TEL"),
+                Email = email,
+                Phone = phone,
+                OtherEmails = Contact.Others(vcard.All("EMAIL").Select(Plain), email),
+                OtherPhones = Contact.Others(vcard.All("TEL").Select(Plain), phone),
                 JobTitle = vcard.Text("TITLE"),
                 Company = string.IsNullOrWhiteSpace(company) ? null : company,
             };
@@ -88,12 +91,13 @@ public static class VCards
             }
         }
 
-        if (chosen is null)
-        {
-            return null;
-        }
+        return chosen is null ? null : Plain(chosen);
+    }
 
-        var value = Ical.UnescapeText(chosen.Value).Trim();
+    /// <summary>A property's value as it is said: unescaped, without the <c>mailto:</c> or <c>tel:</c> of a URI; null for none.</summary>
+    private static string? Plain(IcalProperty property)
+    {
+        var value = Ical.UnescapeText(property.Value).Trim();
         foreach (var scheme in new[] { "mailto:", "tel:" })
         {
             if (value.StartsWith(scheme, StringComparison.OrdinalIgnoreCase))

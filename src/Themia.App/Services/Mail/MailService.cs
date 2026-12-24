@@ -193,6 +193,9 @@ internal sealed class MailService : IMailSource, IDisposable
         PublishAll();
     }
 
+    /// <inheritdoc />
+    public IReadOnlyList<MailMessage> HeldInbox => [.. _boxes.Values.SelectMany(b => b.Messages(MailFolder.Inbox))];
+
     private void OnNetworkAvailable()
     {
         foreach (var box in _boxes.Values)

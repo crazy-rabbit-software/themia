@@ -6664,6 +6664,10 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   "Today", "Tomorrow", else the weekday; "Friday, Dec 25"; two letters of a weekday. Tests `TimeWordsTests`.
 - **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
   minute; in one 40 wide "5:47", from an hour "1:02h", the seconds gone. Tests `ShortSpanTests`.
+- **[S-21661]** **A card drawn whole from one pure rule** (`CardFace`, `CardPart`; `CardFaceView`): for a box the rule gives a list of parts, a
+  text (its pieces on one baseline, each on a step in a role), a mark of 16, a bar, a hairline, a disc with initials, a button, each in whole
+  DIPs from the card's top left; the view draws them and says which button was pressed by its key. The rule holds no WinUI type, so its tests
+  walk every box: nothing leaves the card or stands over another part, and a larger box never says less (`tests/Shared/CardBoxes.cs`).
 
 ### What the calendar and meeting cards share (SCHEDULE)
 
@@ -12388,8 +12392,8 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   (`IScreenTimePeriod`: Screen time and Screen time apps); the history span (`ISpansHistory`: the
   eight history atoms and the cores); a list's
   lines per row where they are the user's (`IKitRows.OffersLines`), shared only
-  among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); the item base a single item is drawn in (`IItemBase`, while its look draws the item: Bluetooth device,
-  Battery, Contact, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
+  among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); the item base a single item is drawn in (`IItemBase`, while its look draws the item:
+  Battery, Weather summary's Standard, [S-18645]; the stock holds it but offers it in its
   Style picker, [S-18686]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); how often a source is asked is shared by every widget
   it feeds (`IInterests.Cadence`, one entry a cadence, [S-20660]); a list's own source (a feed, a folder, a task list).
@@ -16829,9 +16833,16 @@ queue, schedules, merges, interests), `Themia.App/Services/Sync/SyncHost.cs` (ke
   appear once, and an end before the start becomes the start; birthdays need a name and a real month
   and day.
 - **[S-2640]** Contacts: a shelf per address book with up to 1000 people (the most the widget asks
-  for, [S-583]): id, name, email, phone, job title, company. No photos: the widget draws initials
+  for, [S-583]): id, name, email, phone, job title, company, and ([S-21660]) their other addresses and
+  numbers. No photos: the widget draws initials
   ([S-586]). Refreshed every 15 minutes, by its changes where the provider reports them ([S-2685]).
 - **[S-2641]** A contacts shelf on load: people need an id and a name, appear once, stop at 1000.
+- **[S-21660]** **Every way to reach a person is kept** (`Contact.OtherEmails`, `OtherPhones`): what the address book gives beside the
+  first address and the first number, in its order, none twice, eight of each at most. Before, all of them were asked for
+  and one of each was kept. Tests `ContactsAndBirthdaysTests.S21660_`.
+- **[S-21662]** **What is held can be looked at without asking for it** (`IOfficeSource.HeldEvents`, `IMailSource.HeldInbox`): the events
+  and the inbox the calendar and mail widgets on the desktop have loaded, as they are now. It is no wish: it adds no
+  account, no window and no poll to any sync, and without such a widget it is empty.
 - **[S-2650]** Tasks: a shelf per account with its lists, the tasks of every list a widget reads (at
   most 400 a list, 50 lists) and the queue. One sync per account reads the lists, then each wanted
   list in turn, at the fastest refresh any of its widgets asks for (30–600 s); a list that fails
@@ -17843,8 +17854,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   lead its 16 and its glyph gap, every cell its fixed width (its worst-case text) a column's gap apart, the last on the row's
   end, the title what the row leaves (nothing in a row narrower than its cells). The row is the item base's table row
   (`ItemView`, Table): no row of the kind's own. Tests `ItemBaseTests.S16976_`.
-- **[S-16957]** **One item's face** (`ItemFace`): a kind that shows one item (Drive, a Bluetooth device, the
-  Contact) draws one List item from the card's top edge, its card one item tall (`ItemLayout.Face`), so an item looks the
+- **[S-16957]** **One item's face** (`ItemFace`): a kind that shows one item (Drive)
+  draws one List item from the card's top edge, its card one item tall (`ItemLayout.Face`), so an item looks the
   same alone as in its list ([S-16637]).
 
 - **[S-16958]** **A kit widget on the item base** (`ItemKit`, `KitBinding.Arranged`): a kit list (the Meetings, Notifications,
@@ -17885,8 +17896,8 @@ should also be the list version of it that basically shows the list of them. thi
 originally said it. they should still try to share the same structure in the backen." (A day earlier he had kept every
 widget's individuality, WR-16 retired; this shared design is the device family's alone, asked for in words.)
 
-- **[S-16630]** **One device design.** The device widgets are one family on one item: Drive, USB stick, Network drive and
-  Bluetooth device (one device each), the lists of drives, USB sticks, network drives and Bluetooth devices, and Device
+- **[S-16630]** **One device design.** The device widgets are one family on one item: Drive, USB stick and Network drive
+  (one device each; the Bluetooth device's card is its own, its module's [S-21671]), the lists of drives, USB sticks, network drives and Bluetooth devices, and Device
   batteries. The item is the item base's ([S-16940]; `DeviceItems` maps a drive, its parts and glyphs); a widget maps its
   own data onto it and keeps its own actions. Network adapters are no device here (an adapter, not a drive).
 - **[S-16631]** **The item** (owner, 2026-11-23: "the subtext like x free of y space should be directly under the name of
@@ -17953,7 +17964,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   **Shown and order** ([S-16671]), **Each item shows** ([S-16672]), a table's **Column
   titles**. Hidden devices are left out, the ordered ones first, the rest in the kind's own order (`ItemOrder`).
   Tests `ItemBaseTests.S16636_`.
-- **[S-16637]** **One device's face** (`ItemFace`): Drive (its Bar style), USB stick, Network drive and Bluetooth device
+- **[S-16637]** **One device's face** (`ItemFace`): Drive (its Bar style), USB stick and Network drive
   show one device item ([S-16631]) of the list's one size from the card's top edge, the card one item tall (60), 220..520
   wide and never narrower than its icon, widest details and percentage (`ItemLayout.Face`), so a
   device looks the same alone as in its list (owner, 2026-11-23: "from left to right: icon, then title and subtitle, then
@@ -18080,7 +18091,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   item down, the Grid the tile in whole cells (`ItemBases.Style`, `ItemBases.Of`); the Dense list's two-line row is a
   density, the Row list a kind's own columns (the forecast's days, [S-16942]) and the Table the special case (each part a
   column across every row). An item of a list and the same item alone are one size and one look (WR-19).
-- **[S-18645]** **A single item picks its base.** Every single-item kind (Bluetooth device, Battery, Contact,
+- **[S-18645]** **A single item picks its base.** Every single-item kind (Battery,
   Weather summary, the stock and the exchange rate; the single metrics in their own Style picker, [S-19400]) holds one shared setting, **Style** ([S-18686]; `IItemBase`, `itemBase`,
   `ItemMenuLines.Base`, the same line on every kind but the stock, whose one Style picker holds it): Row (the default), Thin row, Tile (a stored base that is none of them,
   the removed Column and Narrow column, is repaired to the default on load). Its face is
@@ -18131,7 +18142,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   gone.)* **A single item's tile changes its size** (owner, 2026-12-11, WR-60: "the base tile should be able to change its
   size. for example the weather summary is now not able to change its size, this should not be."; the session lead's call
   on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
-  single item drawn in the tile (Battery, Bluetooth device, Contact, the stock's Number, Weather
+  single item drawn in the tile (Battery, the stock's Number, Weather
   summary; `ItemFace.InBase`, `ItemList.Alone`) is no fixed card. Its natural box is its tiles at 110 × 100 (the
   stock's two side by side 220 × 100); in a larger card its tiles share the width alike and each takes the
   whole height (`TileLayout.Alone`); a tile's parts inside the inset scale as one, glyph, value, name and bar together, by
