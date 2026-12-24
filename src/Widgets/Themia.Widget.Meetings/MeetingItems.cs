@@ -118,11 +118,11 @@ public static class MeetingItems
         var first = config.When == MeetingWhen.Future ? scope.Today : days.Min();
         var latest = config.Order == MeetingOrder.Latest;
         var listing = new EventListing(TodayHeading: latest || config.When != MeetingWhen.Future, AllDay: false, Over: true);
-        var lines = EventRows.Lines(shown, [], first, days.Max(), scope, listing)
-            .Select(l => l.Row is { } row ? l with { Row = Told(row, config) } : l);
+        var lines = EventRows.Led([.. EventRows.Lines(shown, [], first, days.Max(), scope, listing)
+            .Select(l => l.Row is { } row ? l with { Row = Told(row, config) } : l)]);
         return latest
             ? [.. lines.GroupBy(l => l.Day).Reverse().SelectMany(d => d.Where(l => !l.IsItem).Concat(d.Where(l => l.IsItem).Reverse()))]
-            : [.. lines];
+            : lines;
     }
 
     /// <summary>[S-19012] A row without the details the user left out.</summary>

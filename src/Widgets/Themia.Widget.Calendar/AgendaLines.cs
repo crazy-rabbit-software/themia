@@ -53,7 +53,7 @@ public sealed record AgendaLines(IReadOnlyList<Item> Items, IReadOnlyList<DateOn
                 : new EventLine(EventLineKind.AllDay, day, Row: EventRows.Of(item.Birthday!, day, facts.Scope)));
         }
 
-        return From(lines, facts.Today);
+        return From(EventRows.Led(lines), facts.Today);
     }
 
     private static AgendaLines From(IReadOnlyList<EventLine> lines, DateOnly today)
