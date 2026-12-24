@@ -324,6 +324,16 @@ public sealed class MessageBaseTests
     }
 
     [Fact]
+    public void S22523_only_an_empty_list_says_nothing()
+    {
+        // "Nothing" stood for a missing permission, a Windows too old and a list to pick.
+        Assert.Empty(KitScreen.Of(new KitStated("Windows has not been asked yet.", Problem: false)).ShorterIn(Locale.En));
+        Assert.Empty((new KitScreen(KitScreenKind.Empty, "Pick or start a list.", false, []) { Fix = new KitFix("Start a list", () => { }) }).ShorterIn(Locale.En));
+        Assert.Equal(["Not allowed"], KitScreen.Of(new KitStated("Windows has not been asked yet.", Problem: false) { Shorter = ["Not allowed"] }).ShorterIn(Locale.En));
+        Assert.Equal(["Failed"], KitScreen.Of(new KitStated("The address is refused.")).ShorterIn(Locale.En));
+    }
+
+    [Fact]
     public void S22523_a_kind_hands_down_its_own_words_for_an_empty_list()
     {
         KitScreen Empty(IReadOnlyList<string>? shorter) => KitScreens.Decide(Locale.En, null, [], [new KitOutcome(null, FetchStatus.Empty)], 0, "No messages in Inbox.", emptyShorter: shorter);
