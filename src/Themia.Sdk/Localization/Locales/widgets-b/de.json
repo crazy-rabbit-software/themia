@@ -24,7 +24,6 @@
   "widgetsB.gallery.status.loadingPhoto": "Foto des Tages wird geladen…",
   "widgetsB.gallery.status.loading": "Bilder werden geladen…",
   "widgetsB.gallery.status.pictureGone": "Dieses Bild ist nicht mehr vorhanden.",
-  "widgetsB.gallery.status.folderGone": "Dieser Ordner ist nicht mehr vorhanden",
   "widgetsB.gallery.status.notAPicture": "Diese Datei ist kein Bild, das diese App anzeigen kann.",
   "widgetsB.gallery.status.offline": "Offline. Das Foto des Tages wird geladen, sobald das Netzwerk zurück ist.",
   "widgetsB.gallery.status.unavailable": "Das Foto des Tages konnte nicht geladen werden.",

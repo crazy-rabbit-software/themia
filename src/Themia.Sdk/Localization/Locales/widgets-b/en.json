@@ -1,4 +1,7 @@
 {
+  "$englishOnly": [
+    "widgetsB.gallery.status.folderGone"
+  ],
   "widgetsB.time.daysCompact": "{count}d",
   "widgetsB.email.folderArchive": "Archive",
   "widgetsB.email.noMessagesIn": "No messages in {folder}",
@@ -23,7 +26,7 @@
   "widgetsB.gallery.status.loadingPhoto": "Loading today's photo…",
   "widgetsB.gallery.status.loading": "Loading pictures…",
   "widgetsB.gallery.status.pictureGone": "That picture is not there any more.",
-  "widgetsB.gallery.status.folderGone": "That folder is not there any more",
+  "widgetsB.gallery.status.folderGone": "The folder {folder} was not found",
   "widgetsB.gallery.status.notAPicture": "That file is not a picture this app can show.",
   "widgetsB.gallery.status.offline": "Offline. Today's photo loads when the network is back.",
   "widgetsB.gallery.status.unavailable": "Could not load today's photo.",

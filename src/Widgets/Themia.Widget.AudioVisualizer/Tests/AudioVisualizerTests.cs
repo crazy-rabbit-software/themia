@@ -88,7 +88,10 @@ public class AudioVisualizerTests
     [InlineData(300, 60, 48)]
     [InlineData(220, 100, 76)]
     [InlineData(300, 130, 80)]
-    [InlineData(800, 140, 80)]
+    [InlineData(300, 140, 80)]
+    [InlineData(800, 140, 116)]
+    [InlineData(800, 200, 176)]
+    [InlineData(800, 390, 320)]
     public void S21335_a_low_ring_stands_at_the_left_with_its_words_beside_it(double width, double height, double side)
     {
         var face = Face(AudioVisualizerStyle.Ring, width, height);
@@ -202,10 +205,47 @@ public class AudioVisualizerTests
             for (var height = 150; height <= 800; height += 10)
             {
                 var face = Face(AudioVisualizerStyle.Ring, width, height);
+                if (face.Title.X > FamilySpace.Inset)
+                {
+                    Assert.True(width > 2 * height, $"{width}x{height}: beside");
+                    continue;
+                }
+
                 Assert.Equal(FamilySpace.S2, face.Graph.Y - face.Artist.Bottom);
             }
         }
     }
+
+    /// <summary>From the width a name of the held length stands whole beside it no wide card has its ring in the middle of bare room, from 300 high from the width it does at 20.</summary>
+    [Fact]
+    public void S21335_a_ring_in_a_card_more_than_twice_as_wide_as_high_has_its_words_beside_it()
+    {
+        for (var width = 480; width <= 800; width += 10)
+        {
+            for (var height = 100; height * 2 < width && (height < 300 || width >= 680); height += 10)
+            {
+                var face = Face(AudioVisualizerStyle.Ring, width, height);
+                Assert.True(face.Graph.X == 12 && face.Title.X == face.Graph.Right + 24 && face.Artist.Shown, $"{width}x{height}: {face}");
+                Assert.InRange(face.Title.Y + face.Artist.Bottom - height, -1, 1);
+            }
+        }
+
+        var wide = Face(AudioVisualizerStyle.Ring, 800, 200);
+        Assert.Equal((20, 14, true), (wide.TitleStep.FontSize, wide.ArtistStep.FontSize, wide.Album));
+
+        // A name that would be cut beside it keeps its line over it.
+        VisualizerNames names = new(560, 800, 100);
+        Assert.Equal(12, VisualizerArrangement.For(AudioVisualizerStyle.Ring, 800, 200, words: true, names).Title.X);
+    }
+
+    [Theory]
+    [InlineData(50, 82, 60, false)]
+    [InlineData(60, 82, 60, true)]
+    [InlineData(30, 30, 30, true)]
+    [InlineData(29, 30, 30, false)]
+    [InlineData(100, 0, 0, false)]
+    public void S21333_the_artist_joins_the_name_whole_or_with_eight_letters(double left, double whole, double letters, bool joins)
+        => Assert.Equal(joins, VisualizerArrangement.Joins(left, whole, letters));
 
     [Fact]
     public void S21333_a_low_card_says_the_name_from_one_width_in_every_style()
@@ -240,8 +280,11 @@ public class AudioVisualizerTests
         Assert.True(!from.Artist.Shown || (to.Artist.Shown && to.ArtistStep.FontSize >= from.ArtistStep.FontSize), at);
         Assert.True(!from.Album || to.Album, at);
         Assert.True(to.Graph.Shown, at);
-        Assert.True(!from.Title.Shown || to.Title.Width >= from.Title.Width, $"{at}: the name {from.Title.Width} to {to.Title.Width}");
-        Assert.True(!from.Artist.Shown || to.Artist.Width >= from.Artist.Width, $"{at}: the artist");
+
+        // Words beside a larger ring have less room, never less than a name of 32 letters needs.
+        var beside = to.Title.X > FamilySpace.Inset && to.Title.Width >= FamilyType.EstimateWidth(to.TitleStep, 32);
+        Assert.True(!from.Title.Shown || beside || to.Title.Width >= from.Title.Width, $"{at}: the name {from.Title.Width} to {to.Title.Width}");
+        Assert.True(!from.Artist.Shown || beside || to.Artist.Width >= from.Artist.Width, $"{at}: the artist");
     }
 
 

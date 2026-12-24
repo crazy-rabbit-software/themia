@@ -82,14 +82,14 @@ public static class GalleryFormatting
         _ => StatusKind.Problem,
     };
 
-    /// <summary>[S-22523] What <see cref="StatusMessage(GalleryStatus, FolderPathProblem, GallerySource)"/> says, shorter, longest first.</summary>
+    /// <summary>[S-22523] What <see cref="StatusMessage(GalleryStatus, FolderPathProblem, GallerySource, string)"/> says, shorter, longest first.</summary>
     public static IReadOnlyList<string> Shorter(Locale locale, GalleryStatus status) => status switch
     {
         GalleryStatus.NoFolder or GalleryStatus.NoFile => [],
         GalleryStatus.Loading => [FetchState.Message(locale, FetchStatus.Loading)],
         GalleryStatus.Ok or GalleryStatus.NoImages => [Strings.Get(locale, Str.Message_NoPictures), Strings.Get(locale, Str.Message_Nothing)],
         GalleryStatus.Offline => FetchState.Wordings(locale, FetchStatus.Offline),
-        GalleryStatus.NotFound => FetchState.Wordings(locale, FetchStatus.NotFound),
+        GalleryStatus.NotFound => [Strings.Get(locale, Str.Message_Missing)],
         GalleryStatus.AccessDenied => FetchState.Shorter(locale, FetchStatus.Forbidden),
         _ => [Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)],
     };
@@ -109,21 +109,23 @@ public static class GalleryFormatting
     /// the thing to do about it — a message that only says something went wrong leaves the reader
     /// with the same blank card they started with.
     /// </summary>
-    public static string StatusMessage(GalleryStatus status, FolderPathProblem problem, GallerySource source = GallerySource.Folder)
-        => StatusMessage(Strings.Current, status, problem, source);
+    /// <param name="path">The folder that was chosen: one that is gone is named, as a folder's own widget names it.</param>
+    public static string StatusMessage(GalleryStatus status, FolderPathProblem problem, GallerySource source = GallerySource.Folder, string path = "")
+        => StatusMessage(Strings.Current, status, problem, source, path);
 
-    /// <summary><see cref="StatusMessage(GalleryStatus, FolderPathProblem, GallerySource)"/> in <paramref name="locale"/>.</summary>
+    /// <summary><see cref="StatusMessage(GalleryStatus, FolderPathProblem, GallerySource, string)"/> in <paramref name="locale"/>.</summary>
     /// <remarks>Nothing chosen yet says nothing: the card shows its Set up button there ([S-1862]).</remarks>
-    public static string StatusMessage(Locale locale, GalleryStatus status, FolderPathProblem problem, GallerySource source = GallerySource.Folder)
+    public static string StatusMessage(Locale locale, GalleryStatus status, FolderPathProblem problem, GallerySource source = GallerySource.Folder, string path = "")
         => status is GalleryStatus.NoFolder or GalleryStatus.NoFile ? string.Empty
             : status == GalleryStatus.InvalidPath
             ? FolderFormatting.PathMessage(locale, problem)
+            : status == GalleryStatus.NotFound && source != GallerySource.File
+            ? Strings.Format(locale, Str.WidgetsB_Gallery_Status_FolderGone, ("folder", FolderPath.DisplayName(path)))
             : Strings.Get(locale, status switch
             {
                 GalleryStatus.Loading when source == GallerySource.Bing => Str.WidgetsB_Gallery_Status_LoadingPhoto,
                 GalleryStatus.Loading => Str.WidgetsB_Gallery_Status_Loading,
-                GalleryStatus.NotFound when source == GallerySource.File => Str.WidgetsB_Gallery_Status_PictureGone,
-                GalleryStatus.NotFound => Str.WidgetsB_Gallery_Status_FolderGone,
+                GalleryStatus.NotFound => Str.WidgetsB_Gallery_Status_PictureGone,
                 GalleryStatus.NotAPicture => Str.WidgetsB_Gallery_Status_NotAPicture,
                 GalleryStatus.Offline => Str.WidgetsB_Gallery_Status_Offline,
                 GalleryStatus.Unavailable => Str.WidgetsB_Gallery_Status_Unavailable,

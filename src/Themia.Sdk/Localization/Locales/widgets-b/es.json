@@ -24,7 +24,6 @@
   "widgetsB.gallery.status.loadingPhoto": "Cargando la foto de hoy…",
   "widgetsB.gallery.status.loading": "Cargando imágenes…",
   "widgetsB.gallery.status.pictureGone": "Esa imagen ya no está.",
-  "widgetsB.gallery.status.folderGone": "Esa carpeta ya no está",
   "widgetsB.gallery.status.notAPicture": "Ese archivo no es una imagen que esta aplicación pueda mostrar.",
   "widgetsB.gallery.status.offline": "Sin conexión. La foto de hoy se cargará cuando vuelva la red.",
   "widgetsB.gallery.status.unavailable": "No se pudo cargar la foto de hoy.",

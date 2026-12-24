@@ -24,7 +24,6 @@
   "widgetsB.gallery.status.loadingPhoto": "正在加载今日图片…",
   "widgetsB.gallery.status.loading": "正在加载图片…",
   "widgetsB.gallery.status.pictureGone": "该图片已不存在。",
-  "widgetsB.gallery.status.folderGone": "该文件夹已不存在",
   "widgetsB.gallery.status.notAPicture": "该文件不是此应用可以显示的图片。",
   "widgetsB.gallery.status.offline": "离线。网络恢复后会加载今日图片。",
   "widgetsB.gallery.status.unavailable": "无法加载今日图片。",

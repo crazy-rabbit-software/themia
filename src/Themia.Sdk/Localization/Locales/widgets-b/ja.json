@@ -24,7 +24,6 @@
   "widgetsB.gallery.status.loadingPhoto": "今日の写真を読み込んでいます…",
   "widgetsB.gallery.status.loading": "画像を読み込んでいます…",
   "widgetsB.gallery.status.pictureGone": "その画像はもうありません。",
-  "widgetsB.gallery.status.folderGone": "そのフォルダーはもうありません",
   "widgetsB.gallery.status.notAPicture": "そのファイルはこのアプリで表示できる画像ではありません。",
   "widgetsB.gallery.status.offline": "オフラインです。ネットワークが戻ると今日の写真を読み込みます。",
   "widgetsB.gallery.status.unavailable": "今日の写真を読み込めませんでした。",

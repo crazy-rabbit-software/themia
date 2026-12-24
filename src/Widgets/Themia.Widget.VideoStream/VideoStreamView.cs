@@ -664,6 +664,8 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         var failed = SayWhy(state, resolved, age is not null);
         var held = StreamWords.Held(Strings.Current, state, age, DateTime.Now, every);
         var barred = bar && RenderBar(state, resolved.IsValid, failed ?? words, held, failed is not null);
+        var asked = StreamWords.Button(state, resolved.IsValid);
+        var ended = bar && failed is null && _press.Child is not null;
         _panel.Show(
             new StreamTold(
                 state,
@@ -672,9 +674,11 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
                 held,
                 Aspect,
                 _config.EffectiveFit,
+                asked,
+                ended,
                 bar),
-            resolved.IsValid ? Over(state) : [],
-            bar || state is StreamState.Live or StreamState.Connecting ? null : Button(StreamWords.Button(state, resolved.IsValid)));
+            resolved.IsValid ? Over(state, asked) : new Dictionary<StreamButton, PlateButton>(),
+            ended || state is StreamState.Live or StreamState.Connecting ? null : Button(asked));
 
         // A picture under the bar parts itself from it; on an empty card the hairline does.
         _frame.Ground = failed is null ? WidgetGround.Transparent : _ground;
@@ -759,15 +763,23 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _ => null,
     };
 
-    /// <summary>[S-21345] The buttons over the picture, the context menu's: Pause or Resume, Rotate, Refresh.</summary>
-    private IReadOnlyList<PlateButton> Over(StreamState state) =>
-    [
-        state == StreamState.Paused
-            ? new PlateButton(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false), Main: true)
-            : new PlateButton(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true), Main: true),
-        new PlateButton(Glyphs.Rotate, VideoStreamStr.VideoStream_Rotate.Text(), Rotate),
-        new PlateButton(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
-    ];
+    /// <summary>[S-21345] The buttons over the picture; a narrow card keeps the state's own.</summary>
+    private Dictionary<StreamButton, PlateButton> Over(StreamState state, StreamButton asked)
+    {
+        var over = new Dictionary<StreamButton, PlateButton>();
+        foreach (var button in StreamWords.Over(state))
+        {
+            over[button] = button switch
+            {
+                StreamButton.Play => new PlateButton(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false)),
+                StreamButton.Pause => new PlateButton(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true)),
+                StreamButton.Rotate => new PlateButton(Glyphs.Rotate, VideoStreamStr.VideoStream_Rotate.Text(), Rotate),
+                _ => new PlateButton(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
+            } with { Main = button == asked };
+        }
+
+        return over;
+    }
 
     /// <summary>[S-1110] The words again; the picture is untouched.</summary>
     private void OnLanguage(Locale locale)

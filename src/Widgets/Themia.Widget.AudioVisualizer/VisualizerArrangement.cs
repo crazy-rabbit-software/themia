@@ -69,8 +69,11 @@ public static class VisualizerArrangement
     /// <summary>[S-21333] The title a step is held for, as Music's: a name up to this long never changes the step a card has.</summary>
     private const double HeldLetters = 32;
 
-    /// <summary>From this width a low box has the artist after the name, in the room the name leaves; under <see cref="LeastArtist"/> of it none.</summary>
-    public const double LineWidth = 300, LeastArtist = 40;
+    /// <summary>From this width a low box has the artist after the name, in the room the name leaves (<see cref="Joins"/>).</summary>
+    public const double LineWidth = 300;
+
+    /// <summary>[S-21333] The letters of an artist worth a place after the name: fewer say nobody.</summary>
+    public const int ArtistLetters = 8;
 
     /// <summary>From this width the album follows the artist.</summary>
     public const double AlbumWidth = 300;
@@ -106,6 +109,11 @@ public static class VisualizerArrangement
     {
         width = Whole(width);
         height = Whole(height);
+        if (words && style == AudioVisualizerStyle.Ring && Wide(width, height, names) is { } wide)
+        {
+            return wide;
+        }
+
         var over = style == AudioVisualizerStyle.Ring ? RingWordsHeight : WordsHeight;
         if (words && width >= WordsWidth && height >= over && Under(style, width, height, names) is { } under)
         {
@@ -193,6 +201,48 @@ public static class VisualizerArrangement
         };
     }
 
+    /// <summary>
+    /// [S-21335] A ring in a card more than twice as wide as high: at the start, as large as the height leaves, its words beside it, so the width is
+    /// not bare on both sides of it. Never larger than the ring of the height where the words go over it, and the words' room comes from the
+    /// width alone. Null where a name of the held length, or this one, does not stand whole beside it, or would stand smaller than over it.
+    /// </summary>
+    private static VisualizerFace? Wide(double width, double height, VisualizerNames names)
+    {
+        if (width <= 2 * height || height < WordsHeight)
+        {
+            return null;
+        }
+
+        // Where the large words do not stand beside it, the words go over it from the height they are large on: its last ring is that one's.
+        var largest = RingUnder(width, Math.Ceiling(width / 2));
+        double Room() => width - (2 * FamilySpace.Inset) - largest - FamilySpace.S6;
+        bool Holds(TypeStep step, double name) => Math.Max(name, FamilyType.EstimateWidth(step, HeldLetters)) <= Room();
+        var large = width >= 2 * LargeRingHeight && Holds(FamilyType.Title, names.Title) && names.Artist <= Room();
+        largest = large ? largest : Math.Min(largest, RingUnder(width, LargeRingHeight - 1));
+        large &= height >= LargeHeight;
+        var (side, room) = (Math.Min(height - (2 * FamilySpace.Inset), largest), Room());
+        if (side < Alone(height, capped: true) || !(large || Holds(FamilyType.BodyStrong, names.Strong)) || (height >= LargeRingHeight && !large))
+        {
+            return null;
+        }
+
+        var (title, artist) = large ? (FamilyType.Title, FamilyType.Body) : (FamilyType.BodyStrong, FamilyType.Caption);
+        var x = FamilySpace.Inset + side + FamilySpace.S6;
+        var y = Math.Floor((height - Line(title) - Line(artist)) / 2);
+        return new VisualizerFace(
+            new VisualizerBox(x, y, room, Line(title)),
+            title,
+            new VisualizerBox(x, y + Line(title), room, Line(artist)),
+            artist,
+            Album: height >= BlockHeight && width >= AlbumWidth,
+            new VisualizerBox(FamilySpace.Inset, Math.Floor((height - side) / 2), side, side),
+            Spokes(side),
+            0);
+    }
+
+    /// <summary>[S-21333] Whether the artist joins the name on its line, in the <paramref name="left"/> it leaves: whole, or at least its first letters and the ellipsis.</summary>
+    public static bool Joins(double left, double whole, double letters) => whole > 0 && left >= Math.Min(whole, letters);
+
     /// <summary>[S-21334] The graph from <paramref name="top"/> (0: no words over it) to the foot its style keeps.</summary>
     private static VisualizerFace Graph(AudioVisualizerStyle style, double width, double height, double top, VisualizerFace words)
         => style == AudioVisualizerStyle.Ring
@@ -236,13 +286,8 @@ public static class VisualizerArrangement
         double y;
         if (top > 0)
         {
-            // [S-21335] One gap under its words, the bare room at the foot. A height on which the wider card's words are large gives the ring
-            // the same in every card, so it never shrinks where they grow.
-            var over = FamilySpace.Inset + FamilySpace.S2 + FamilySpace.Inset;
-            var strong = over + Line(FamilyType.BodyStrong) + Line(FamilyType.Caption);
-            var large = over + Line(FamilyType.Title) + Line(FamilyType.Body);
-            var room = height >= LargeRingHeight ? height - large : Math.Min(height - strong, LargeRingHeight - large);
-            side = Math.Max(0, Math.Min(width - (2 * FamilySpace.Inset), room));
+            // [S-21335] One gap under its words, the bare room at the foot.
+            side = RingUnder(width, height);
             y = top;
         }
         else
@@ -252,6 +297,19 @@ public static class VisualizerArrangement
         }
 
         return words with { Graph = new VisualizerBox(Math.Floor((width - side) / 2), y, side, side), Marks = Spokes(side), Gap = 0 };
+    }
+
+    /// <summary>
+    /// [S-21335] The ring under its words. A height on which the wider card's words are large gives it the same in every card, so it never
+    /// shrinks where they grow.
+    /// </summary>
+    private static double RingUnder(double width, double height)
+    {
+        var over = FamilySpace.Inset + FamilySpace.S2 + FamilySpace.Inset;
+        var strong = over + Line(FamilyType.BodyStrong) + Line(FamilyType.Caption);
+        var large = over + Line(FamilyType.Title) + Line(FamilyType.Body);
+        var room = height >= LargeRingHeight ? height - large : Math.Min(height - strong, LargeRingHeight - large);
+        return Math.Max(0, Math.Min(width - (2 * FamilySpace.Inset), room));
     }
 
     /// <summary>

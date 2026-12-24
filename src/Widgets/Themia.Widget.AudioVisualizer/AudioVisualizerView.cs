@@ -191,7 +191,8 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
         // One line: the name as wide as it is, the artist after it in what is left. The name never gives way.
         var (name, by) = (Math.Min(WidthOf(_title), face.Title.Width), WidthOf(_artist));
         var left = face.Title.Width - name - FamilySpace.ColumnGap;
-        _artist.Visibility = Shown(by > 0 && left >= Math.Min(by, VisualizerArrangement.LeastArtist));
+        var letters = words.Artist.Length > VisualizerArrangement.ArtistLetters ? _ruler.Wide(words.Artist[..VisualizerArrangement.ArtistLetters] + "…", face.ArtistStep) : by;
+        _artist.Visibility = Shown(VisualizerArrangement.Joins(left, by, letters));
         Place(_title, face.Title with { Width = name });
         Place(_artist, new VisualizerBox(
             face.Title.X + name + FamilySpace.ColumnGap,
