@@ -182,7 +182,7 @@ public sealed class GpuCardsTests
     {
         FactPlans.Hold(Card(key, load: Hour()));
         FactPlans.Hold(Card(key, Detail(load: 100, usedGb: 23.6, totalGb: 24, celsius: 101, rpm: 0, core: 300, name: "NVIDIA RTX PRO 6000 Blackwell Max-Q Workstation Edition"), several: true, load: Hour(60)));
-        FactPlans.Hold(GpuCards.Unread(Locale.En, key, "No graphics adapter"));
+        FactPlans.Hold(GpuCards.NoAdapter(Locale.En, key));
     }
 
     [Theory]

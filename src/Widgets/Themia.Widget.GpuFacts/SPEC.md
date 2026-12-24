@@ -25,7 +25,7 @@ over the hub's GPU feed, the menu's adapter line, the JSON context), `Localizati
   - `gpuMemoryClock`, a constant: "8,001 MHz"; "2.2 of 8 GB used", load; clock, GPU memory, load.
 
   With several adapters every card's context ends with the adapter's short name. Tests `GpuCardsTests.S22242_`.
-- **[S-22243]** **Without a reading** it is "--" and why: "Reading…" before the first, "No graphics adapter", "Not reported" and the adapter's name. An
+- **[S-22243]** **Without a reading** it is "--" and why: "Reading…" before the first, "No graphics adapter" ("No adapter" on a tile), "Not reported" and the adapter's name. An
   integrated adapter's GPU memory is "None of its own, it uses the PC's memory"; its shared memory is "GPU memory, shared", "this GPU has none of its
   own". Tests `GpuCardsTests.S22243_`, `GpuMetricTests.S22243_`.
 - **[S-22244]** **The load's last hour** stands under the temperature, the fan and the clock on a card from 200 high: "GPU load, last hour" (after a start

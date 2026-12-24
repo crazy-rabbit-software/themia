@@ -41,7 +41,8 @@
     "gpuFacts.tag.shared",
     "gpuFacts.tag.fan",
     "gpuFacts.tag.memoryClock",
-    "gpuFacts.integrated"
+    "gpuFacts.integrated",
+    "gpuFacts.noAdapterShort"
   ],
   "details.gpu.none": "No graphics adapter",
   "gpuFacts.gpuDedicatedMemory.label": "GPU memory",
@@ -85,5 +86,6 @@
   "gpuFacts.tag.shared": "Shared",
   "gpuFacts.tag.fan": "Fan",
   "gpuFacts.tag.memoryClock": "VRAM",
-  "gpuFacts.integrated": "integrated"
+  "gpuFacts.integrated": "integrated",
+  "gpuFacts.noAdapterShort": "no adapter"
 }

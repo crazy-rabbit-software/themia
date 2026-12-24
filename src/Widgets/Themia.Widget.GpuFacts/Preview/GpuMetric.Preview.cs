@@ -16,7 +16,7 @@ internal sealed partial class GpuMetricPart
 
     public override IReadOnlyList<PreviewRead> PreviewReads =>
     [
-        new("unavailable", () => GpuCards.Unread(Strings.Current, key, GpuFactsStr.Details_Gpu_None.Text())),
+        new("unavailable", () => GpuCards.NoAdapter(Strings.Current, key)),
         new("reading", () => GpuCards.Unread(Strings.Current, key, Strings.Get(Strings.Current, Str.Facts_Reading))),
         new("notReported", () => Read(Sample with { Load = null, DedicatedUsed = null, SharedUsed = null, Sensors = default })),
         new("integrated", () => Read(Sample with { Name = "Intel(R) Iris(R) Xe Graphics", DedicatedUsed = null, DedicatedTotal = 0, SharedUsed = 3 * Gb, Sensors = default })),

@@ -57,7 +57,8 @@ public sealed class GpuMetricTests
     [Fact]
     public void S22243_no_adapter_is_a_dash_and_why()
     {
-        var card = GpuCards.Unread(Locale.En, "temperature", "No graphics adapter");
-        Assert.Equal(("--", "No graphics adapter"), (card.Figures[0].Text, card.Off!.Single().Ways[0]));
+        var card = GpuCards.NoAdapter(Locale.En, "temperature");
+        Assert.Equal("--", card.Figures[0].Text);
+        Assert.Equal(["No graphics adapter", "no adapter"], card.Off!.Single().Ways);
     }
 }
