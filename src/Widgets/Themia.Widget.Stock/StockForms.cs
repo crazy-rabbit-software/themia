@@ -181,6 +181,26 @@ public static class StockForms
             return width;
         }
 
+        /// <summary>
+        /// [S-21123] The largest type down to the least legible one in which the subject stands whole in <paramref name="room"/>; one too long for
+        /// that is cut in the largest that keeps enough of it to tell it apart. The line stays as high, so its baseline stays.
+        /// </summary>
+        private TypeStep Fit(string text, TypeStep step, double room)
+        {
+            TypeStep[] sizes = [.. Enumerable.Range(0, (int)(step.FontSize - ScaleFloor.Text) + 1).Select(i => step with { FontSize = step.FontSize - i })];
+            var at = Array.FindIndex(sizes, s => Wide(text, s) <= room);
+            at = at >= 0 ? at : Array.FindIndex(sizes, s => Wide(Enough(text), s) <= room);
+            return at >= 0 ? sizes[at] : sizes[^1];
+        }
+
+        /// <summary>The least of a name that tells it apart, as it reads cut: five letters.</summary>
+        private static string Enough(string text) => text.Length > 6 ? $"{text[..5]}\u2026" : text;
+
+        private bool Tells(string text, TypeStep step, double room) => Wide(Enough(text), Fit(text, step, room)) <= room;
+
+        /// <summary>The subject, by <see cref="Fit"/>.</summary>
+        private double Subject(string text, TypeStep step, ColourRole role, double x, double y, double room) => Name(text, Fit(text, step, room), role, x, y, room);
+
         private void Put(IReadOnlyList<StockWords>? words, double x, double y)
         {
             if (words is { Count: > 0 })
@@ -447,8 +467,29 @@ public static class StockForms
             {
                 var tight = Say(facts.Tight, CaptionStrong, Dim(facts.TightRole), facts.TightHeld);
                 tight = RoomOf(tight) <= Inner(W) ? tight : Smallest(tight, Inner(W) - (2 * Pad));
+                var rest = Inner(W) - RoomOf(tight) - FamilySpace.S1;
+                var whole = Wide(facts.Title, Fit(facts.Title, FamilyType.Caption, rest)) <= rest;
+                if (!whole && H >= 2 * Caption && Tells(facts.Title, FamilyType.Caption, Inner(W)))
+                {
+                    Subject(facts.Title, FamilyType.Caption, Second, inset, Middle(2 * Caption), Inner(W));
+                    PutChange(tight, inset, Middle(2 * Caption) + Caption);
+                    return Done(StockForm.Strip);
+                }
+
+                // The change goes down in type too before the name is left out.
+                while (!Tells(facts.Title, FamilyType.Caption, rest) && tight[0].Step.FontSize - 1 >= ScaleFloor.Text)
+                {
+                    tight = [tight[0] with { Step = tight[0].Step with { FontSize = tight[0].Step.FontSize - 1 } }];
+                    rest = Inner(W) - RoomOf(tight) - FamilySpace.S1;
+                }
+
+                if (!Tells(facts.Title, FamilyType.Caption, rest))
+                {
+                    return Figure();
+                }
+
                 EndChange(tight, inset, Middle(Caption));
-                Name(facts.Title, FamilyType.Caption, ColourRole.TextPrimary, inset, Middle(Caption), Named(Wide(facts.Title, FamilyType.Caption), Inner(W) - RoomOf(tight) - FamilySpace.S1));
+                Subject(facts.Title, FamilyType.Caption, ColourRole.TextPrimary, inset, Middle(Caption), rest);
                 return Done(StockForm.Strip);
             }
 
@@ -456,7 +497,7 @@ public static class StockForms
             var (figure, change) = (FigureOf(level, step), ChangeOf(level, step));
             End(figure, inset, Middle(Tall(figure)));
             var beside = change.Length > 0 ? Gap(step) + RoomOf(change) : 0;
-            var name = Name(facts.Title, step, ColourRole.TextPrimary, inset, Middle(Line(step)), Inner(W) - Room(figure) - FamilySpace.S3 - beside - MarkOf(level));
+            var name = Subject(facts.Title, step, ColourRole.TextPrimary, inset, Middle(Line(step)), Inner(W) - Room(figure) - FamilySpace.S3 - beside - MarkOf(level));
             var left = inset + name;
             if (level.Mark)
             {
@@ -502,9 +543,6 @@ public static class StockForms
         /// <summary>Between the name and the change on one line.</summary>
         private static double Gap(TypeStep step) => step.FontSize < FamilyType.Body.FontSize ? FamilySpace.S2 : FamilySpace.S3;
 
-        /// <summary>A name cut to two or three letters says nothing: then it is left out.</summary>
-        private static double Named(double whole, double room) => whole <= room || room >= FamilySpace.S6 + FamilySpace.S3 ? room : 0;
-
         /// <summary>Three lines at a small inset: the middle of a low card, the top of a tall one with the graph at its foot.</summary>
         public StockPlan Narrow()
         {
@@ -519,7 +557,7 @@ public static class StockForms
             third = third.Length > 0 ? First(room - (2 * pad), [third]) ?? Smallest(third, room - (2 * pad)) : null;
             var block = Caption + Body + Tall(third);
             var y = tall ? FamilySpace.Inset : Middle(block);
-            Name(facts.Title, FamilyType.Caption, Second, side, y, room);
+            Subject(facts.Title, FamilyType.Caption, Second, side, y, room);
             Put(worth, side, y + Caption);
             if (pad > 0)
             {
@@ -570,7 +608,8 @@ public static class StockForms
             var top = Middle(Body + Caption);
             var whole = index == _levels.Count - 1;
             var end = Math.Max(Room(figure), RoomOf(change));
-            var title = Math.Min(Wide(facts.Title, FamilyType.Body), room - MarkOf(level) - FamilySpace.S3 - Room(figure));
+            var most = room - MarkOf(level) - FamilySpace.S3 - Room(figure);
+            var title = Math.Min(Wide(facts.Title, Fit(facts.Title, FamilyType.Body, most)), most);
 
             // The graph's room between what stands at both ends, with words this wide under the name.
             double Free(double words) => room - end - FamilySpace.S3 - FamilySpace.S3 - Math.Max(title + MarkOf(level), words);
@@ -587,7 +626,7 @@ public static class StockForms
 
             // Alone, the name stands on the middle, or beside the headline where the change is too long to stand next to it.
             var y = left.Length > 0 || title + MarkOf(level) + FamilySpace.S3 + end > room ? top : Middle(Body);
-            Name(facts.Title, FamilyType.Body, ColourRole.TextPrimary, side, y, title);
+            Subject(facts.Title, FamilyType.Body, ColourRole.TextPrimary, side, y, most);
             _stale = level.Mark ? new GraphBox(side + title + FamilySpace.S2, y + CardForms.Middle(Body, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon) : null;
             Put(left, side, top + Body);
             End(figure, side, change.Length == 0 ? Middle(Tall(figure)) : top + Body - Tall(figure));
@@ -636,7 +675,7 @@ public static class StockForms
                 Name(facts.Name, FamilyType.Caption, Second, side + first - company, y, company);
             }
 
-            Name(heading, FamilyType.Caption, Second, side, y, first - taken);
+            Subject(heading, FamilyType.Caption, Second, side, y, first - taken);
             y += Caption;
             StockWords[][] figures = [.. Figures(FamilyType.Title)];
             var figure = heading == facts.Heading ? First(room, figures) ?? Rounded(CaptionStrong)
