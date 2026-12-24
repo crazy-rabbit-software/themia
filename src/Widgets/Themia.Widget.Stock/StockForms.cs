@@ -85,8 +85,11 @@ public static class StockForms
 
     private static double Of(double length) => CardForms.Of(length);
 
-    /// <summary>[S-21120] The body's least size that wants a title bar over it.</summary>
-    public static (double Width, double Height) Least => (Of(180), Of(NaturalHeight));
+    /// <summary>
+    /// [S-21120] The body's least size that wants a title bar over it: a little under a new card's, so one drawn at a widget scale of 1.05
+    /// (its box is then that much smaller) keeps its bar.
+    /// </summary>
+    public static (double Width, double Height) Least => (Of(180), Of(93));
 
     /// <summary>[S-21120] The plan of <paramref name="facts"/> in <paramref name="box"/>; <paramref name="measure"/>: how wide a text is in a type.</summary>
     public static StockPlan Plan(StockFacts facts, StockBox box, Func<string, TypeStep, double> measure)
@@ -505,7 +508,8 @@ public static class StockForms
         /// <summary>Three lines at a small inset: the middle of a low card, the top of a tall one with the graph at its foot.</summary>
         public StockPlan Narrow()
         {
-            var tall = H >= Of(100);
+            // A little under 100: a card 100 high keeps its graph at a widget scale of 1.05.
+            var tall = H >= Of(95);
             var side = Side(W < Of(100) ? FamilySpace.S2 : FamilySpace.Inset);
             var room = W - (2 * side);
             StockWords[][] worths = [Headline(FamilyType.BodyStrong, null), Rounded(FamilyType.BodyStrong), Rounded(CaptionStrong)];
@@ -528,7 +532,7 @@ public static class StockForms
 
             if (tall)
             {
-                Foot(FamilySpace.Inset + Caption + Body + Caption + FamilySpace.S4, 60);
+                Foot(FamilySpace.Inset + Caption + Body + Caption + FamilySpace.S3, 60);
             }
 
             return Done(StockForm.Narrow);

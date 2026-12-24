@@ -307,6 +307,42 @@ public sealed class StockFormsTests
     }
 
     [Fact]
+    public void S21120_a_widget_scale_of_1_05_takes_no_part_from_a_card()
+    {
+        // The card's box is the smaller by the scale.
+        foreach (var facts in new[] { Stock(), Stock(shares: null), Rate() })
+        {
+            foreach (var (w, h) in new[] { (300, 130), (110, 100) })
+            {
+                var (whole, scaled) = (Plan(facts, w, h), Plan(facts, w / 1.05, h / 1.05));
+                Assert.Equal(whole.Trend is null, scaled.Trend is null);
+                Assert.Equal(whole.Form == StockForm.Panel, scaled.Form == StockForm.Panel);
+                Assert.Equal(Said(facts, whole)["change"], Said(facts, scaled)["change"]);
+                if (whole.Form == StockForm.Panel)
+                {
+                    Assert.Equal(Said(facts, whole)["detail"], Said(facts, scaled)["detail"]);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void S21120_between_the_grid_s_steps_too_a_higher_card_never_says_less(string of)
+    {
+        var facts = Facts(of);
+        foreach (var w in new[] { 50, 80, 104, 110, 140, 180, 250, 300, 340, 560 })
+        {
+            for (var h = 40; h < 200; h++)
+            {
+                var (small, large) = (Said(facts, Plan(facts, w, h)), Said(facts, Plan(facts, w, h + 1)));
+                var gone = small.Where(p => large.GetValueOrDefault(p.Key) < p.Value).Select(p => p.Key).ToList();
+                Assert.True(gone.Count == 0, $"{of} {w}x{h} to {h + 1}: {string.Join(", ", gone)}");
+            }
+        }
+    }
+
+    [Fact]
     public void S21129_without_shares_the_company_stands_in_the_body_under_the_title_bar_too()
     {
         foreach (var (w, h) in new[] { (190, 120), (180, 130), (190, 130), (200, 130), (300, 130), (300, 300), (560, 130), (800, 800) })
