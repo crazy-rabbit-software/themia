@@ -347,9 +347,10 @@ public sealed class AddPageTests
 
         // The tile (it makes an own icon): among the subject's widgets, once, and at home there.
         var widgets = files.Single(s => s.Kind == AddSectionKind.Widgets);
-        Assert.Single(widgets.Tiles, t => t.Equals(new AddWidgetTile(itemKind)));
-        Assert.Single(AllTiles(page, withStart: false), t => t.Equals(new AddWidgetTile(itemKind)));
-        Assert.Equal([AddFolderId.Files], page.Homes.Single(h => h.Kind == itemKind).Path.Select(s => s.Id));
+        var shortcut = new AddWidgetTile(itemKind, "shortcut");
+        Assert.Single(widgets.Tiles, t => t.Equals(shortcut));
+        Assert.Single(AllTiles(page, withStart: false), t => t.Equals(shortcut));
+        Assert.Equal([AddFolderId.Files], page.Homes.Single(h => h.Kind == itemKind && h.Pick.Preset == "shortcut").Path.Select(s => s.Id));
         Assert.Equal("Shortcut", ModuleCatalog.Of(itemKind).AddLabel!.Value.Text(Locale.En));
         Assert.Equal("Desktop icon", ModuleCatalog.Of(itemKind).Label.Text(Locale.En));
 
@@ -363,7 +364,7 @@ public sealed class AddPageTests
         foreach (var bare in new[] { AddPage.Of(Every, ReadyMadeGroups.Offered(), itemKind, []), AddPage.Of(Every, ReadyMadeGroups.Offered(), itemKind), AddPage.Of(Every, ReadyMadeGroups.Offered(), null, unplaced), Page })
         {
             Assert.DoesNotContain(bare.Sections(AddFolderId.Files), s => s.Kind == AddSectionKind.Desktop);
-            Assert.Contains(new AddWidgetTile(itemKind), bare.Sections(AddFolderId.Files).Single(s => s.Kind == AddSectionKind.Widgets).Tiles);
+            Assert.Contains(shortcut, bare.Sections(AddFolderId.Files).Single(s => s.Kind == AddSectionKind.Widgets).Tiles);
         }
     }
 
@@ -373,7 +374,19 @@ public sealed class AddPageTests
         var itemKind = new WidgetId("desktopItem");
         var popular = Page.Sections(AddFolderId.Start).Single(s => s.Kind == AddSectionKind.Popular);
 
-        Assert.Contains(new AddWidgetTile(itemKind), popular.Tiles);
+        Assert.Contains(new AddWidgetTile(itemKind, "shortcut"), popular.Tiles);
         Assert.Equal(10, ModuleCatalog.Of(itemKind).Add!.Popular);
+    }
+
+    [Fact]
+    public void S21766_a_drives_and_a_devices_icon_are_at_home_in_devices_and_not_among_popular()
+    {
+        var itemKind = new WidgetId("desktopItem");
+        var popular = Page.Sections(AddFolderId.Start).Single(s => s.Kind == AddSectionKind.Popular);
+        foreach (var preset in new[] { "drive", "device" })
+        {
+            Assert.Equal([AddFolderId.Devices], Page.Homes.Single(h => h.Kind == itemKind && h.Pick.Preset == preset).Path.Select(s => s.Id));
+            Assert.DoesNotContain(new AddWidgetTile(itemKind, preset), popular.Tiles);
+        }
     }
 }

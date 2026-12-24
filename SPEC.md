@@ -3325,7 +3325,8 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   and the bar closes it, as do a placement and leaving edit mode.
 - **[S-11708]** *(Retired by [S-13617]: the keys walk the rail too, and a family's head.)*
 - **[S-11709]** [S-5523] The desktop icon kind (`desktopItem`) has its tile like any kind, **Shortcut**, at
-  home in Files & apps and among Popular: it places an own icon that waits for its target ([S-9511]). The
+  home in Files & apps and among Popular: it places an own icon that waits for its target ([S-9511]; its preset `shortcut`,
+  beside a drive's and a device's in Devices, [S-21766]). The
   tile's name is the tile's alone (`WidgetDescriptor.AddLabel`, `TileName`: a kind of two sources whose
   tile makes one of them; null for every other kind, whose tile is called what the kind is); the kind is a
   **Desktop icon** everywhere else ([S-5611], its module's `SPEC.md`), and the search finds the tile under
