@@ -62,7 +62,7 @@ public static class AirSheet
             // [S-21238] Where the hours say nothing the line is the first of the facts: with a row that says it, it is not said twice.
             LineOver = air.End is null && AirText.Stays(air) is null ? shown => shown.Any(row => row.Name != indexName) ? [] : coming : null,
             Figure = index,
-            FigureLine = indexName,
+            FigureLines = [indexName, AirText.IndexShort(air.Scale)],
             KeepsFigure = true,
             RowFigure = new AnswerText(new AnswerRun(index), new AnswerRun(" " + indexName, ColourRole.TextSecondary, false, AnswerType.Caption)),
             RowMark = (RowMarks, AirMarks.Height),

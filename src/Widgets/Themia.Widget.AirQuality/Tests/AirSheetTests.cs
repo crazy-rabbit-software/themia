@@ -54,8 +54,8 @@ public sealed class AirSheetTests
         ("the index", (plan, air, _) => SaysIndex(plan, air)),
         ("how long", (plan, air, _) => SaysHowLong(plan, air)),
         ("what comes", (plan, air, _) => SaysWhatComes(plan, air)),
-        ("the subject", (plan, _, bar) => bar || Words(plan).Any(w => w.Split(' ').Contains("air", StringComparer.OrdinalIgnoreCase))),
-        ("the index's name", (plan, air, _) => Words(plan).Any(w => w.Contains(AirText.IndexName(air.Scale), StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == AirText.IndexName(air.Scale)))),
+        ("the subject", (plan, _, bar) => bar || Words(plan).Any(w => w == AirQualityStr.Online_Air_Label.Text() || w.Split(' ').Contains("air", StringComparer.OrdinalIgnoreCase))),
+        ("the index's name", (plan, air, _) => Words(plan).Any(w => w == AirText.IndexShort(air.Scale) || w.Contains(AirText.IndexName(air.Scale), StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == AirText.IndexName(air.Scale)))),
         ("the band marks", (plan, _, _) => plan.Pieces.Any(p => p.Part is AnswerPart.RowMark or AnswerPart.MarkLine or AnswerPart.TileFoot)),
         ("that it is old", (plan, _, bar) => bar || plan.Pieces.Any(p => p.Part == AnswerPart.Stale)),
     ];
@@ -71,46 +71,66 @@ public sealed class AirSheetTests
     /// <summary>The end is said by its word or by its moment: "Until Fri", "Moderate on Friday".</summary>
     private static bool SaysHowLong(AnswerPlan plan, AirOutlook air)
         => Words(plan).Any(w => w.Contains("ntil", StringComparison.Ordinal) || w.Contains("hrough", StringComparison.Ordinal)
-            || (air.End is { } end && w.Contains(AirText.WhenShort(end, NameWidth.Short), StringComparison.Ordinal)));
+            || (air.End is { } end && w.Contains(AirText.WhenShort(end, NameWidth.Short).TrimEnd('.'), StringComparison.Ordinal)));
 
     /// <summary>What comes after fine air; bad air's shortened sentence keeps its end alone.</summary>
     private static bool SaysWhatComes(AnswerPlan plan, AirOutlook air)
         => air.End is not null && AirQualityRules.Tone(air.Band) == AirTone.Good
-            && Words(plan).Any(w => w.Contains(AirText.Short(air.Scale, air.Next), StringComparison.OrdinalIgnoreCase));
+            && Words(plan).Any(w => w.Contains(AirText.Short(air.Scale, air.Next), StringComparison.Ordinal) || w.Contains(AirText.Within(air.Scale, air.Next), StringComparison.Ordinal));
 
-    /// <summary>One look walked by tens over both sides, with and without the title bar: every step to a wider or a taller box that loses something.</summary>
+    /// <summary>The sides walked: by tens where the forms change, then by eighties.</summary>
+    private static readonly int[] Sides = [.. Enumerable.Range(2, 39).Select(i => i * 10), 480, 560, 640, 720, 800];
+
+    /// <summary>One look walked over both sides, with and without the title bar: every step to a wider or a taller box that loses something.</summary>
     private static IEnumerable<(string What, string Lost)> Walk(AirOutlook air, string? stale)
     {
-        foreach (var bar in new[] { true, false })
+        Dictionary<(AnswerText, TypeStep), double> widths = [];
+        double Measured(AnswerText text, TypeStep step)
         {
-            var said = new int[81, 81];
-            for (var i = 0; i < 81 * 81; i++)
+            if (!widths.TryGetValue((text, step), out var width))
             {
-                var (w, h) = (i / 81 * 10, i % 81 * 10);
-                if (w >= 20 && h >= 20)
-                {
-                    var plan = Plan(air, w, h, stale, bar);
-                    var barred = bar && w >= 160 && h >= 130;
-                    said[i / 81, i % 81] = Enumerable.Range(0, Kept.Count).Where(k => Kept[k].Says(plan, air, barred)).Sum(k => 1 << k);
-                }
+                widths[(text, step)] = width = Wide(text, step);
             }
 
-            for (var i = 0; i < 81 * 81; i++)
-            {
-                var (w, h) = (i / 81, i % 81);
-                foreach (var (wide, tall) in new[] { (w + 1, h), (w, h + 1) })
-                {
-                    if (wide > 80 || tall > 80)
-                    {
-                        continue;
-                    }
+            return width;
+        }
 
-                    var gone = said[w, h] & ~said[wide, tall];
-                    for (var k = 0; k < Kept.Count; k++)
+        var sheet = AirSheet.Of(air, Reading, stale);
+        int Says(AnswerPlan plan, bool bar) => Enumerable.Range(0, Kept.Count).Where(k => Kept[k].Says(plan, air, bar)).Sum(k => 1 << k);
+        AnswerPlan Lay(int w, int h, bool bar) => AnswerPlan.Lay(sheet, new AnswerBox(Sides[w], Sides[h], bar ? 30 : 0), Measured);
+        bool Barred(int w, int h) => Sides[w] >= 160 && Sides[h] >= 130;
+
+        var bare = new int[Sides.Length, Sides.Length];
+        var under = new int[Sides.Length, Sides.Length];
+        for (var w = 0; w < Sides.Length; w++)
+        {
+            for (var h = 0; h < Sides.Length; h++)
+            {
+                bare[w, h] = Says(Lay(w, h, false), false);
+                under[w, h] = Barred(w, h) ? Says(Lay(w, h, true), true) : bare[w, h];
+            }
+        }
+
+        foreach (var (said, bar) in new[] { (bare, false), (under, true) })
+        {
+            for (var w = 0; w < Sides.Length; w++)
+            {
+                for (var h = 0; h < Sides.Length; h++)
+                {
+                    foreach (var (wide, tall) in new[] { (w + 1, h), (w, h + 1) })
                     {
-                        if ((gone & (1 << k)) != 0)
+                        // Where no box under the bar takes part the step is the bare card's, told once.
+                        if (wide >= Sides.Length || tall >= Sides.Length || (bar && !Barred(wide, tall)))
                         {
-                            yield return (Kept[k].What, $"{air.Scale} {air.Index}{(stale is null ? "" : " old")}, bar {bar}, {w * 10} x {h * 10} says it, {wide * 10} x {tall * 10} does not: {Said(Plan(air, wide * 10, tall * 10, stale, bar))}");
+                            continue;
+                        }
+
+                        for (var k = 0; k < Kept.Count; k++)
+                        {
+                            if ((said[w, h] & ~said[wide, tall] & (1 << k)) != 0)
+                            {
+                                yield return (Kept[k].What, $"{air.Scale} {air.Index}{(stale is null ? "" : " old")}, bar {bar}, {Sides[w]} x {Sides[h]} says it, {Sides[wide]} x {Sides[tall]} does not: {Said(Lay(wide, tall, bar && Barred(wide, tall)))}, before: {Said(Lay(w, h, bar && Barred(w, h)))}");
+                            }
                         }
                     }
                 }
@@ -130,13 +150,13 @@ public sealed class AirSheetTests
     [InlineData(40, 20, "25")]
     [InlineData(80, 20, "Air / Fair 25")]
     [InlineData(60, 60, "Air / Fair / 25")]
-    [InlineData(60, 130, "Air / Fair / 25 / Until / Friday")]
+    [InlineData(60, 130, "Air / Fair / 25 / Until / Fri")]
     [InlineData(100, 60, "Air quality / Fair / 25")]
     [InlineData(110, 100, "Air quality / Fair / Until Friday")]
-    [InlineData(300, 30, "Air is fair until Friday / Then moderate / 25")]
+    [InlineData(300, 30, "Air is fair / Moderate on Friday / 25 EU index")]
     [InlineData(600, 20, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
     [InlineData(300, 60, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
-    [InlineData(200, 100, "Air is fair / Moderate on Friday / 25 / EU index")]
+    [InlineData(200, 100, "Air is fair / Moderate on Friday / 25 / EU")]
     [InlineData(300, 160, "Fair until Friday / Moderate on Friday evening / 25 / EU index")]
     public void S21238_each_form_says_its_words(double width, double height, string said)
         => Assert.Equal(said.Split(" / ").Order(), Said(Plan(Air(25), width, height)).Split(" / ").Order());
@@ -147,7 +167,7 @@ public sealed class AirSheetTests
         static IEnumerable<string> Facts(AnswerPlan plan) => plan.Pieces.SelectMany(p => p.Facts).Select(f => f.Name);
 
         Assert.Empty(Facts(Plan(Air(25), 300, 160)));
-        Assert.Equal(["Grass pollen"], Facts(Plan(Air(25), 300, 200)));
+        Assert.Equal(["Grass pollen"], Facts(Plan(Air(25), 300, 220)));
         Assert.Equal("EU index", Facts(Plan(Air(25), 200, 260)).First());
         Assert.Equal(["Grass pollen", "UV", "Highest index", "Mugwort pollen", "Today", "Tomorrow", "Friday", "Saturday"], Facts(Plan(Air(25), 600, 400)));
     }

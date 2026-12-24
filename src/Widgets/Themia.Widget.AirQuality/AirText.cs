@@ -45,7 +45,7 @@ public static class AirText
     };
 
     /// <summary>[S-21232] The same word (<see cref="Short"/>) as it stands inside a sentence.</summary>
-    private static string Within(AirQualityScale scale, AirBand band) => (scale == AirQualityScale.Us
+    public static string Within(AirQualityScale scale, AirBand band) => (scale == AirQualityScale.Us
         ? band switch
         {
             AirBand.Best => AirQualityStr.Online_Air_Us_In0,
@@ -68,6 +68,10 @@ public static class AirText
     /// <summary>[S-21233] What the number is: "EU index", "US index".</summary>
     public static string IndexName(AirQualityScale scale)
         => (scale == AirQualityScale.Us ? AirQualityStr.Online_Air_Index_Us : AirQualityStr.Online_Air_Index_Eu).Text();
+
+    /// <summary>[S-21233] The same under its figure where the line beside it needs the room: "EU", "US".</summary>
+    public static string IndexShort(AirQualityScale scale)
+        => (scale == AirQualityScale.Us ? AirQualityStr.Online_Air_Index_UsShort : AirQualityStr.Online_Air_Index_EuShort).Text();
 
     /// <summary>An index as a whole number, as both agencies publish it.</summary>
     public static string Index(double value) => LocaleFormat.Integer((long)Math.Round(value, MidpointRounding.AwayFromZero));
@@ -204,13 +208,13 @@ public static class AirText
 
     /// <summary>
     /// [S-21232] The line under a sentence too narrow for its end, which it says instead: with fine air what comes and when ("Moderate on
-    /// Friday evening", "Moderate on Fri"), so that no larger card drops what a strip says; with bad air how long ("Until tonight").
+    /// Friday evening", "Moderate on Fri"; "Fair at 11 AM", "Fair, 11 AM"), so that no larger card drops what a strip says; with bad air how long ("Until tonight").
     /// </summary>
     public static IReadOnlyList<string> Narrow(AirOutlook air, AirReading reading)
     {
         ArgumentNullException.ThrowIfNull(air);
         return air.End is { } end && AirQualityRules.Tone(air.Band) == AirTone.Good
-                ? Distinct(new[] { When(end), WhenShort(end), WhenShort(end, NameWidth.Short) }.Select(when => Turns(air, end, when)))
+                ? Distinct([.. new[] { When(end), WhenShort(end), WhenShort(end, NameWidth.Short) }.Select(when => Turns(air, end, when)), .. end.Part == AirDayPart.Time ? [AirQualityStr.Online_Air_Say_AtTimeShort.Format(("band", Short(air.Scale, air.Next)), ("time", When(end)))] : Array.Empty<string>()])
             : Ends(air) is { Count: > 0 } ends ? ends
             : Coming(air, reading);
     }
@@ -239,12 +243,13 @@ public static class AirText
     {
         if (AirQualityRules.Pollen(reading) is [var worst, ..])
         {
-            return [(worst.Level switch
+            var says = worst.Level switch
             {
                 PollenLevel.High => AirQualityStr.Online_Air_PollenSay_High,
                 PollenLevel.Moderate => AirQualityStr.Online_Air_PollenSay_Moderate,
                 _ => AirQualityStr.Online_Air_PollenSay_Low,
-            }).Format(("pollen", Pollen(worst.Type)))];
+            };
+            return [says.Format(("pollen", Pollen(worst.Type))), says.Format(("pollen", PollenShort(worst.Type)))];
         }
 
         return reading.Uv is { } uv ? [AirQualityStr.Online_Air_Say_Uv.Format(("level", Uv(uv)))] : [];

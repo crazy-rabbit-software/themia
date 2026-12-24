@@ -51,11 +51,12 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   names the subject. **Its line, one wording in every form**, says what comes and when: "Moderate on Friday evening"; "Then moderate" where the
   sentence has said the whole moment ("until tonight") or no more fits. Air that stays as it is says how high its index goes ("Up to 30").
   With no hours the line is the worst pollen, else the UV, and nothing over rows that say it. A sentence too narrow for its end
-  ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri", with bad
+  ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri" or "Fair, 11 AM", with bad
   air how long ("Until tonight"). Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
   word (Hazardous on both indexes, Risky, Very bad), the official name in the tooltip alone. The room of a wording is held for the longest
   weekday, part of the day and hour of the language (`AirText.Held`, [S-21182]): the card's form is the same on every day of the week.
-- **[S-21233]** The figure's name is "EU index" or "US index", never "EAQI" nor a range.
+- **[S-21233]** The figure's name is "EU index" or "US index", never "EAQI" nor a range; "EU" or "US" under the figure where the line
+  beside it needs the room.
 - **[S-21234]** **The facts** (`AirFacts`), the most useful first: the worst pollen, the UV, the highest index ahead with its word and its
   time, the second pollen; then each of four days' worst ("Moderate, up to 46"). Days that all say one thing are not listed, nor a peak its line says. What the answer does not hold is left out and the
   rest move up: outside Europe there is no pollen. A name of two words has one of one word for a narrow row ("Highest", "Grass"), so no
