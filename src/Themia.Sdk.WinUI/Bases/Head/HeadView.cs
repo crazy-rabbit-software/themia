@@ -1018,10 +1018,13 @@ public sealed partial class HeadView : Grid, IStatusRoom
         // [S-21603] The phrase stands whole beside the whole title, or leaves.
         var parted = _trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } some && (some is not LineParts told || told.Any);
         var follows = parted || chevron > 0 || search > 0 || _statusRoom > 0;
+
+        // The parts bring a gap of their own to what stands before them: it counts towards the phrase's 8, never on top of it.
+        var own = parted ? Math.Clamp(Trail!.Margin.Left, 0, HeadForms.PhraseEnd) : 0;
         var phrased = _phraseSaid is not null && !_mute && _box is null && _rolled != true && line.Title
-            && HeadForms.Phrase(free, TitleWidth(), _trailWide, ItemRuler.Measure.Of(_phraseSaid, FamilyType.Caption), follows);
+            && HeadForms.Phrase(free, TitleWidth(), _trailWide - own, ItemRuler.Measure.Of(_phraseSaid, FamilyType.Caption), follows);
         Shown(_phrase, phrased);
-        var phraseAt = new Thickness(HeadForms.PhraseGap, 0, follows ? HeadForms.PhraseEnd : 0, 0);
+        var phraseAt = new Thickness(HeadForms.PhraseGap, 0, follows ? HeadForms.PhraseEnd - own : 0, 0);
         if (_phrase.Margin != phraseAt)
         {
             _phrase.Margin = phraseAt;
