@@ -314,6 +314,16 @@ public sealed class ClockPlanTests
         }
     }
 
+    [Fact]
+    public void S21474_the_day_in_a_city_has_a_line_of_its_own_beside_a_low_dial()
+    {
+        var says = Says(true, false, true) with { City = new ClockCity("Kiritimati", ["tomorrow, 13h ahead", "tomorrow"]) };
+        for (var height = 100; height <= 160; height += 10)
+        {
+            Assert.Contains(Lay("analog", says, 300, height, false).Lines, l => l.Part == "relation");
+        }
+    }
+
     [Theory]
     [InlineData("digital")]
     [InlineData("flip")]

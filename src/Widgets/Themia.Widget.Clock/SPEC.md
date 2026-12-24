@@ -146,7 +146,7 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
 - **[S-21475]** **Cut styles**: a clock saved as Stacked, Minimal, Thin row, Row or Tile is Digital, the default an unknown style is repaired to, logged ([S-6004]):
   it stacks by itself in a tall card and names its city in a low one.
 - **[S-21478]** **The dial** (`DialPlan`, pure; `DialView`): the quarters from a side of 28, the hours from 60, the minutes from 120 and the numerals from 170, its
-  hands thicker in steps, the second hand in the accent; at most 300. A dial alone stands in the card's middle.
+  hands thicker in steps, the minute hand short of the numerals, the second hand in the accent; at most 300. A dial alone stands in the card's middle.
 
 Needs a manual pass: every style at every tier on the live desktop (showcase views, [S-1810]); a
 flip turning over on the minute; the zone picker with a live search.

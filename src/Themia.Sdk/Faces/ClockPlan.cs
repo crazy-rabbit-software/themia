@@ -697,7 +697,7 @@ public static class ClockFace
                 // A line of its own for what the city says is asked of the largest figures a card this high may have, so they never take it away.
                 if (at >= 0 && Said(name, at, FamilyType.Caption) > Aside)
                 {
-                    high = (DialFigures * h) + FamilySpace.S2 + (2 * FamilyType.Caption.LineHeight);
+                    high = DialSteps.Max(s => FaceRules.Cap(s) <= DialFigures * h ? FaceRules.Cap(s) : 0) + FamilySpace.S2 + (2 * FamilyType.Caption.LineHeight);
                 }
             }
 
