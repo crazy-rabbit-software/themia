@@ -3,6 +3,7 @@ using Themia.App.Services;
 using Themia.App.Services.SystemData;
 using Themia.Core.Localization;
 using Themia.Core.SystemData;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
@@ -108,6 +109,42 @@ public sealed class DiskCardTests
             Held(Card((DiskRole)role, Busy())),
             Held(Card((DiskRole)role, Busy() with { Now = new DiskRates(888 * Mb, 0), Read = Hour(90 * Mb, 888 * Mb, 5, 888 * Mb), Write = Hour(0, 300_000, 5, 0), Others = [new("Data (D:)", new DiskRates(777 * Mb, 12))] })));
     }
+
+    [Theory]
+    [InlineData(DiskRole.Both)]
+    [InlineData(DiskRole.Read)]
+    [InlineData(DiskRole.Write)]
+    public void S21414_an_amount_never_stands_without_its_span_and_a_larger_card_says_all_a_smaller_one_does(object role)
+    {
+        var card = Card((DiskRole)role, Busy());
+        foreach (var hidden in new[] { false, true })
+        {
+            for (var width = 20.0; width <= 800; width += 10)
+            {
+                for (var height = 20.0; height <= 800; height += 10)
+                {
+                    var parts = MeterWalk.Fit(card, width, height, hidden).Parts;
+                    var said = parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text)))
+                        .Concat(parts.OfType<MeterLines>().SelectMany(l => l.Rows).Select(r => r.Fact.Values[0].Text)).ToList();
+                    var spanned = said.Contains("Last hour");
+                    Assert.All(said.Where(t => t.Contains(" GB", StringComparison.Ordinal)), t => Assert.True(spanned || OfTheHour(t), $"{width}x{height}: {t}"));
+
+                    // A peak is the peak of the graph beside it.
+                    Assert.All(said.Where(t => t.Contains("eak ", StringComparison.Ordinal)), t => Assert.True(spanned || OfTheHour(t) || parts.Any(p => p is MeterGraph), $"{width}x{height}: {t}"));
+                }
+            }
+        }
+
+        MeterWalk.NeverLess(card, ("the rate", ["13", "3.1"]), ("the amount", [" GB"]), ("the peak", ["eak "]), ("the average", ["Average"]), ("the other drive", ["Data (D:)"]), ("the span", ["ast hour", " in 1h"]));
+
+        static bool OfTheHour(string text) => text.Contains("last hour", StringComparison.Ordinal) || text.EndsWith(" in 1h", StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(DiskRole.Read, "10.6 GB read in 1h", "10.6 GB in 1h")]
+    [InlineData(DiskRole.Write, "3.5 GB written in 1h", "3.5 GB in 1h")]
+    public void S21414_in_less_room_the_amount_keeps_its_span_and_loses_its_verb(object role, string brief, string least)
+        => Assert.Equal([brief, least], Card((DiskRole)role, Busy()).Contexts.Skip(1).Take(2).Select(c => c.Text));
 
     [Fact]
     public void S21416_a_murmur_stays_a_line_at_the_foot()

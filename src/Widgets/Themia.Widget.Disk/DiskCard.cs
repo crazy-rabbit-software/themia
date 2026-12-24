@@ -162,13 +162,14 @@ internal static class DiskCard
         }
 
         // At rest what was moved stands back: how long it has been still is what the 0 means.
-        var moved = new MeterWording(Moved(locale, role, MeterWords.Amount(locale, span.Moved)), Moved(locale, role, MeterWords.AmountHeld(locale)));
+        var amount = new MeterWording(MeterWords.Amount(locale, span.Moved), MeterWords.AmountHeld(locale));
+        var moved = new MeterWording(Moved(locale, role, amount.Text), Moved(locale, role, amount.Held));
         var held = MeterWords.RateHeld(locale);
         var peak = MeterWords.Peak(locale, MeterWords.Rate(locale, span.Highest), held);
         var other = role == DiskRole.Read ? DiskRole.Write : DiskRole.Read;
         return facts with
         {
-            Contexts = MeterWords.During(locale, span, moved),
+            Contexts = MeterWords.During(locale, span, moved, amount),
             Instead = MeterWords.Quiet(locale, span),
             Asides = MeterWords.During(locale, span, peak),
             Plot = new MeterPlot(span) { Floor = Floor },
