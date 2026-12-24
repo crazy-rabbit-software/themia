@@ -26,19 +26,22 @@ public class ItemStackTests
     public void S21615_a_headings_date_and_its_end_stand_whole_or_not_at_all_the_end_leaving_first()
     {
         var measure = new ItemMeasure((text, step) => Math.Ceiling(text.Length * step.FontSize * (step.SemiBold ? 0.54 : 0.5)), step => step.LineHeight * 0.75);
-        foreach (var heading in new[] { new ItemHeading("Wednesday", "Wednesday, September 30", "12 events · 11h 15m"), new ItemHeading("Tomorrow", "Thu, Dec 24", "3 events"), new ItemHeading("Outlook", End: "4") })
+        foreach (var heading in new[] { new ItemHeading("Wednesday", "Wednesday, September 30", "12 events · 11h 15m"), new ItemHeading("Tomorrow", "Thu, Dec 24", "3 events"), new ItemHeading("Outlook", End: "4"), new ItemHeading("Outlook", End: "4") { Lead = new ItemLead("", Key: "mail") } })
         {
-            var (unit, end) = (false, false);
+            var (lead, unit, end) = (false, false, false);
             for (var room = 76.0; room <= 376; room++)
             {
                 var says = heading.Says(room, measure);
 
                 // Once there it stays as the card grows; the end never without the date; what stands fits beside the words.
-                Assert.False((unit && !says.Unit) || (end && !says.End));
+                Assert.False((lead && !says.Lead) || (unit && !says.Unit) || (end && !says.End));
                 Assert.True(!says.End || says.Unit || heading.Unit.Length == 0);
-                var needs = measure.Wide(heading.Text, FamilyType.BodyStrong) + (says.Unit ? measure.Wide(heading.Behind, FamilyType.Caption) : 0) + (says.End ? 12 + measure.Wide(heading.End, FamilyType.Caption) : 0);
+                var needs = (says.Lead ? 24 : 0) + measure.Wide(heading.Text, FamilyType.BodyStrong) + (says.Unit ? measure.Wide(heading.Behind, FamilyType.Caption) : 0) + (says.End ? 12 + measure.Wide(heading.End, FamilyType.Caption) : 0);
                 Assert.True((!says.Unit && !says.End) || needs <= room);
-                (unit, end) = says;
+
+                // An icon from 160 wide, 136 inside the insets, as the items' own.
+                Assert.Equal(heading.Lead is not null && room >= 136, says.Lead);
+                (lead, unit, end) = says;
             }
 
             Assert.True(end);

@@ -63,11 +63,15 @@ public static class SectionHeading
     {
         ArgumentNullException.ThrowIfNull(heading);
         ArgumentNullException.ThrowIfNull(lead);
-        heading.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        heading.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        if (heading.ColumnDefinitions.Count == 0)
+        {
+            heading.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        }
+
+        heading.ColumnDefinitions.Insert(0, new ColumnDefinition { Width = GridLength.Auto });
         foreach (var child in heading.Children.OfType<FrameworkElement>())
         {
-            Grid.SetColumn(child, 1);
+            Grid.SetColumn(child, Grid.GetColumn(child) + 1);
         }
 
         lead.VerticalAlignment = VerticalAlignment.Center;

@@ -14,7 +14,7 @@ namespace Themia.Sdk.WinUI.Items;
 /// </summary>
 public sealed partial class ItemList
 {
-    private readonly Dictionary<(ItemStackKind Kind, int Index), (FrameworkElement Element, double Height, (bool, bool) Says)> _lines = [];
+    private readonly Dictionary<(ItemStackKind Kind, int Index), (FrameworkElement Element, double Height, (bool, bool, bool) Says)> _lines = [];
 
     private void ClearLines()
     {
@@ -49,13 +49,25 @@ public sealed partial class ItemList
             Children.Remove(made.Element);
         }
 
-        FrameworkElement element = heading is not null
-            ? SectionHeading.Make(heading.Text, line.Height, heading.Current, says.Unit ? heading.Behind : string.Empty, says.End ? heading.End : string.Empty)
-            : Quiet(item, line.Height, start);
+        FrameworkElement element = heading is not null ? Head(heading, says, line.Height) : Quiet(item, line.Height, start);
         element.IsHitTestVisible = false;
         _lines[key] = (element, line.Height, says);
         Children.Add(element);
         return element;
+    }
+
+    /// <summary>A heading's words with what of it stands beside them, its lead drawn by the items' own slot.</summary>
+    private Grid Head(ItemHeading heading, (bool Lead, bool Unit, bool End) says, double height)
+    {
+        var made = SectionHeading.Make(heading.Text, height, heading.Current, says.Unit ? heading.Behind : string.Empty, says.End ? heading.End : string.Empty);
+        if (says.Lead && heading.Lead is { } lead)
+        {
+            var slot = new ItemLeadSlot(_host, FamilyShape.Icon, FamilyShape.Icon, listed: true) { Own = Lead };
+            slot.Show(lead, _draw.Stock);
+            SectionHeading.Lead(made, slot);
+        }
+
+        return made;
     }
 
     /// <summary>A quiet line's words, Caption in the tertiary role, where its item's text starts.</summary>
