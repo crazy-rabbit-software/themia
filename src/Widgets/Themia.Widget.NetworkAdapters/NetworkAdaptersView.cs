@@ -177,7 +177,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         {
             DropCourse();
             _small.Show(new ListFace { Glyph = Glyphs.Network });
-            _list.ShowState(new ItemListState(StatusKind.Empty, Glyphs.Network, Strings.Get(locale, Str.Details_Network_NoConnection)));
+            _list.ShowState(new ItemListState(StatusKind.Empty, Glyphs.Network, Strings.Get(locale, Str.Details_Network_NoConnection)) { Picture = Glyphs.Network });
             return;
         }
 

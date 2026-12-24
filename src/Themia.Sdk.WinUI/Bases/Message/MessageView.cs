@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Items;
@@ -15,7 +16,7 @@ namespace Themia.Sdk.WinUI.Bases.Message;
 
 /// <summary>
 /// [S-18670] [S-22520] The message base's view (owner, 2026-12-10, WR-44: "it should show a separate base design of the error
-/// message or of the setup prompt"; WR-52: "V3 Stacked centred"). In place of a widget's face, never beside it: the kind's glyph,
+/// message or of the setup prompt"; WR-52: "V3 Stacked centred"). In place of a widget's face, never beside it: the state's glyph,
 /// the reason in the longest wording the card holds, its detail line, its one action, each where <see cref="MessageLayout"/> puts
 /// it, the sentence and its lines whole in the tooltip. Its tone is the record's kind: a problem's glyph in the caution role, a
 /// set-up's action the accent main action, a quiet one (empty, turned off, loading) neither. It stands on the card's top edge
@@ -64,7 +65,7 @@ public sealed partial class MessageView : Panel
     public void Show(ItemListState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        var same = _state is { } was && was.Kind == state.Kind && was.Glyph == state.Glyph && was.Wordings.SequenceEqual(state.Wordings)
+        var same = _state is { } was && was.Kind == state.Kind && was.Picture == state.Picture && was.Nameless == state.Nameless && was.Wordings.SequenceEqual(state.Wordings)
             && was.Detail == state.Detail && was.Action?.Label == state.Action?.Label && was.Action?.Shorter == state.Action?.Shorter
             && was.Action?.Glyph == state.Action?.Glyph;
         _state = state;
@@ -75,8 +76,7 @@ public sealed partial class MessageView : Panel
             _glyph.Foreground = Family.Brush(look.Glyph);
             _sentence.Foreground = Family.Brush(state.Kind == StatusKind.Empty ? ColourRole.TextSecondary : ColourRole.TextPrimary);
 
-            // However short the card says it, it is read out whole.
-            AutomationProperties.SetName(_sentence, state.Sentence);
+            Reword();
             _detail.Text = state.Detail ?? string.Empty;
             Buttons(state, look.MainAction);
         }
@@ -93,6 +93,37 @@ public sealed partial class MessageView : Panel
     /// </summary>
     public void Show(StatusKind kind, string glyph, string sentence, string? action = null, Action? run = null, IReadOnlyList<string>? details = null, IReadOnlyList<string>? shorter = null)
         => Show(new ItemListState(kind, glyph, sentence, action is not null && run is not null ? new ItemStateAction(action, run) : null, details) { Shorter = shorter ?? [] });
+
+    /// <summary>
+    /// [S-22530] What the widget is called where nothing else on the card says it (no title bar): a sentence that names nothing says it
+    /// first, where the card has the room. Null: the title bar says it. <see cref="Themia.Sdk.WinUI.Bases.Head.HeadFrame"/> tells its own messages.
+    /// </summary>
+    public string? Subject
+    {
+        get => _subject;
+        set
+        {
+            if (_subject != value)
+            {
+                _subject = value;
+                _parts = null;
+                Reword();
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private string? _subject;
+
+    /// <summary>Every wording as this card may say it, the longest first.</summary>
+    public IReadOnlyList<string> Said { get; private set; } = [];
+
+    /// <summary>However short the card says it, it is read out whole.</summary>
+    private void Reword()
+    {
+        Said = _state?.Said(Strings.Current, _subject) ?? [];
+        AutomationProperties.SetName(_sentence, Said.Count > 0 ? Said[0] : string.Empty);
+    }
 
     /// <summary>Whether a message stands in place of the face.</summary>
     public bool Shown => _state is not null && Visibility == Visibility.Visible;
@@ -191,8 +222,8 @@ public sealed partial class MessageView : Panel
         var lay = MessageLayout.Lay(width, height, Measured);
         Laid = lay;
 
-        // [S-22521] Alone, the glyph says what the words did, not which kind it is.
-        _glyph.Glyph = lay.Form == MessageForm.Icon ? MessageRules.Mark(_state.Kind) : _state.Glyph;
+        // [S-22521] [S-22529] The glyph says how it stands, never which kind it is.
+        _glyph.Glyph = lay.Form == MessageForm.Icon ? MessageRules.Mark(_state.Kind) : MessageRules.Picture(_state);
         _grown.ScaleX = _grown.ScaleY = lay.Scale;
         if (lay.GlyphSize > 0)
         {
@@ -202,7 +233,7 @@ public sealed partial class MessageView : Panel
         _glyph.Measure(Of(lay.Glyph, lay.Scale));
 
         var middle = lay.Form == MessageForm.Line ? TextAlignment.Left : TextAlignment.Center;
-        _sentence.Text = lay.Wording >= 0 ? _state.Wordings[lay.Wording] : string.Empty;
+        _sentence.Text = lay.Wording >= 0 ? Said[lay.Wording] : string.Empty;
         Family.Step(_sentence, lay.Caption ? FamilyType.Caption : FamilyType.Body);
         _sentence.TextWrapping = lay.SentenceLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
         _sentence.MaxLines = Math.Max(1, lay.SentenceLines);
@@ -271,11 +302,14 @@ public sealed partial class MessageView : Panel
         _partsOf = key;
         var small = ItemLayout.ActionButton(ItemStyle.ColumnList);
         return _parts = new MessageMeasure(
-            [.. (_state?.Wordings ?? []).Select(w => new MessageWords(Text(w, FamilyType.Body), Text(w, FamilyType.Caption)))],
+            [.. Said.Select(w => new MessageWords(Text(w, FamilyType.Body), Text(w, FamilyType.Caption)))],
             _detail.Text.Length > 0 ? Wide(_detail.Text, FamilyType.Caption) : 0,
             [.. Labels(_state?.Action).Select(l => new MessageLabel(
                 ButtonWide(l, FamilyType.Body, FamilyShape.ButtonPadding), ButtonWide(l, small.Type, small.Padding)))],
-            _state?.Action?.Glyph is { Length: > 0 });
+            _state?.Action?.Glyph is { Length: > 0 })
+        {
+            Named = Said.Count > (_state?.Wordings.Count ?? 0),
+        };
     }
 
     private MessageMeasure? _parts;

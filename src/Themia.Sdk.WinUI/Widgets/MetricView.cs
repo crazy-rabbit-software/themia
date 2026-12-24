@@ -190,6 +190,8 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     /// </summary>
     protected bool PresentFault(FetchStatus status, Action retry)
     {
+        // [S-22530] The card has no title bar.
+        _fault.Subject = _kind.Label.Text();
         var shown = OnlineParts.ShowFault(_fault, status, _kind.Glyph, retry);
         var item = shown ? Visibility.Collapsed : Visibility.Visible;
         if (item != _item.Visibility)

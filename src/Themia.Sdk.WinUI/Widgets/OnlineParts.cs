@@ -99,9 +99,11 @@ public static class OnlineParts
         }
 
         var retries = @case == MessageCase.Problem && (FetchState.Look(status).OffersRetry || status == FetchStatus.Offline);
-        return new ItemListState(MessageRules.Tone(@case), MessageRules.Picture(glyph, status == FetchStatus.Offline), FetchState.Message(status), retries ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh } : null)
+        return new ItemListState(MessageRules.Tone(@case), glyph, FetchState.Message(status), retries ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh } : null)
         {
             Shorter = FetchState.Shorter(status),
+            Picture = MessageRules.Picture(status == FetchStatus.Offline),
+            Nameless = @case == MessageCase.Problem,
         };
     }
 

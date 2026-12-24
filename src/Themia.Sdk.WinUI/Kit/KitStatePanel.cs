@@ -16,7 +16,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// [S-7039] [S-588] Every kit widget's empty and problem states (and the contacts', the tasks', the folder's and the habits'):
 /// WR-44, WR-46 (owner, 2026-12-10: "it should not show the individual items anymore. there it should show a separate base
 /// design of the error message or of the setup prompt"; a list with nothing to show "New base design too") the message base
-/// (<see cref="MessageView"/>) in place of the list, no item drawn: the widget's glyph, one sentence (several sources' problems
+/// (<see cref="MessageView"/>) in place of the list, no item drawn: the state's glyph, one sentence (several sources' problems
 /// in one, "World News and 2 more could not be loaded", the lines its detail and its tooltip), and its one way out: settings ›
 /// Accounts when only the user can mend it there ("Account gone", "sign in again", "access not granted"), else the page that
 /// widens what the account may read ([S-9919]), else the widget's own (Try again, start a list on this PC). Loading, offline
@@ -82,7 +82,8 @@ public sealed partial class KitStatePanel : Grid
             : null;
         return Stated(screen.Sentence, screen.OffersAccounts, screen.Grant, fix, MessageRules.Tone(@case), screen.Details) with
         {
-            Glyph = MessageRules.Picture(_glyph, screen.Offline),
+            Picture = MessageRules.Picture(screen.Offline),
+            Nameless = screen.Nameless,
             Shorter = screen.ShorterIn(Strings.Current),
         };
     }

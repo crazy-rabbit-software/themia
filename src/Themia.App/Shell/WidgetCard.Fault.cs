@@ -385,6 +385,7 @@ internal sealed partial class WidgetCard
                 (paused ? Str.Shell_Card_Paused : Str.Shell_Card_Failed).Text(),
                 new ItemStateAction((paused ? Str.Shell_Card_Start : Str.Common_Retry).Text(), owner.Retry) { Glyph = paused ? Glyphs.Play : Glyphs.Refresh })
             {
+                Picture = paused ? Glyphs.Pause : null,
                 Shorter = paused
                     ? [Str.Shell_Card_PausedShort.Text(), Str.Message_Paused.Text()]
                     : [Str.Shell_Card_FailedShort.Text(), Str.Message_Stopped.Text()],

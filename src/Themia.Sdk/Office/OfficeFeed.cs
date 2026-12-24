@@ -72,7 +72,7 @@ public static class OfficeScreens
 
         if (!load.AnyData && Worst(load.Problems) is { } worst)
         {
-            return new KitScreen(KitScreenKind.Problem, OfficeProblems.Message(worst.Status, subject, locale), OfficeProblems.NeedsUser(worst.Status), []) { Shorter = FetchState.Wordings(locale, worst.Status), Offline = worst.Status == FetchStatus.Offline };
+            return new KitScreen(KitScreenKind.Problem, OfficeProblems.Message(worst.Status, subject, locale), OfficeProblems.NeedsUser(worst.Status), []) { Shorter = FetchState.Wordings(locale, worst.Status), Offline = worst.Status == FetchStatus.Offline, Nameless = !OfficeProblems.NeedsUser(worst.Status) };
         }
 
         return new KitScreen(KitScreenKind.Items, string.Empty, load.Problems.Any(p => OfficeProblems.NeedsUser(p.Status)), []);

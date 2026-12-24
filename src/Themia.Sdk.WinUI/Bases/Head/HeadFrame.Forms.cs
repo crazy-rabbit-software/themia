@@ -177,6 +177,12 @@ public sealed partial class HeadFrame
         var bar = _place != HeadPlace.Hidden && _form == HeadForm.Bar;
         _alone = _form == HeadForm.Headline && (_small ?? (object?)_host) is not null && _messages.Count == 0;
         Show(Head, bar);
+        foreach (var message in _messages)
+        {
+            // [S-22530] Without the bar nothing else says which widget it is.
+            message.Subject = bar ? null : Head.Title;
+        }
+
         Show(Body, !_alone && !_roll.BodyHidden);
         if (_block is { } block)
         {

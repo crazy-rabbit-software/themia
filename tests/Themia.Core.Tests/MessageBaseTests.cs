@@ -19,6 +19,9 @@ public sealed class MessageBaseTests
     /// <summary>A failed load: its ladder and Retry.</summary>
     private static readonly MessageMeasure Failed = Said([Reach, "No answer", "Failed"], action: true);
 
+    /// <summary>The same on a card without a title bar: the widget's name first.</summary>
+    private static readonly MessageMeasure Named = Said(["Air quality: " + Reach, Reach, "No answer", "Failed"], action: true) with { Named = true };
+
     /// <summary>A quiet one: a sentence alone, with nothing shorter.</summary>
     private static readonly MessageMeasure Quiet = Said(["Drag desktop icons here"]);
 
@@ -31,6 +34,7 @@ public sealed class MessageBaseTests
     private static readonly Dictionary<string, MessageMeasure> Every = new()
     {
         ["failed"] = Failed,
+        ["failed, named"] = Named,
         ["failed, two sources"] = Failed with { Detail = 220 },
         ["failed, no glyph for its action"] = Failed with { ActionGlyph = false },
         ["quiet"] = Quiet,
@@ -163,8 +167,8 @@ public sealed class MessageBaseTests
                     Assert.True(lay.Form == MessageForm.Icon || (lay.Caption ? 12 : 14) * lay.Scale >= ScaleFloor.Text - LayoutMath.Tolerance, at);
 
                     // The picture beside the sentence alone, at its own step; the button beside it too.
-                    Assert.True(lay.Form == MessageForm.Icon || lay.GlyphSize == 0 || lay is { Wording: 0, Caption: false }, at);
-                    Assert.True(lay.Action.Width <= 0 || lay.Wording == 0, at);
+                    Assert.True(lay.Form == MessageForm.Icon || lay.GlyphSize == 0 || (lay.Wording == 0 && !lay.Caption), at);
+                    Assert.True(lay.Action.Width <= 0 || (lay.Wording >= 0 && lay.Wording <= m.Whole), at);
                     Assert.True(lay.Action.Width <= 0 || Math.Abs(lay.Action.Width - m.Action(lay.Label, lay.Small)) < 0.01, at);
                     for (var i = 0; i < boxes.Count; i++)
                     {
@@ -312,8 +316,59 @@ public sealed class MessageBaseTests
         Assert.True(Screen(FetchStatus.Offline, FetchStatus.Offline).Offline);
         Assert.False(Screen(FetchStatus.Offline, FetchStatus.Unreachable).Offline);
         Assert.False(Screen(FetchStatus.Empty).Offline);
-        Assert.Equal("kind", MessageRules.Picture("kind", offline: false));
-        Assert.NotEqual("kind", MessageRules.Picture("kind", offline: true));
+        Assert.Null(MessageRules.Picture(offline: false));
+        Assert.NotNull(MessageRules.Picture(offline: true));
+    }
+
+    [Fact]
+    public void S22529_the_picture_is_the_states_never_the_kinds()
+    {
+        foreach (var kind in Enum.GetValues<StatusKind>())
+        {
+            var state = new ItemListState(kind, "kind", "Why.");
+            Assert.Equal(MessageRules.Mark(kind), MessageRules.Picture(state));
+            Assert.Equal("own", MessageRules.Picture(state with { Picture = "own" }));
+        }
+    }
+
+    [Fact]
+    public void S22530_a_sentence_that_names_nothing_has_the_widgets_name_before_it()
+    {
+        var state = new ItemListState(StatusKind.Problem, "g", Reach) { Shorter = ["Failed"], Nameless = true };
+        Assert.Equal(["Air quality: Can't reach the service", Reach, "Failed"], state.Said(Locale.En, "Air quality"));
+        Assert.Equal(state.Wordings, state.Said(Locale.En, null));
+        Assert.Equal(state.Wordings, state.Said(Locale.En, " "));
+        Assert.Equal(state.Wordings, (state with { Nameless = false }).Said(Locale.En, "Air quality"));
+
+        // A source's own name is one already, and so are several ("World News and 2 more").
+        KitScreen Screen(params string?[] owners) => KitScreens.Decide(Locale.En, null, [], [.. owners.Select(o => new KitOutcome(o, FetchStatus.Unreachable))], 0, "None");
+        Assert.Equal([true, false, false], new[] { Screen((string?)null).Nameless, Screen("Work").Nameless, Screen("Work", "Home").Nameless });
+    }
+
+    [Theory]
+    [InlineData(110, 100, 1, 2)]
+    [InlineData(160, 100, 0, 2)]
+    [InlineData(400, 60, 0, 1)]
+    [InlineData(20, 20, -1, 0)]
+    public void S22530_the_name_stands_where_it_fits_over_the_action(double width, double height, int wording, int lines)
+    {
+        var lay = MessageLayout.Lay(width, height, Named);
+        Assert.Equal((wording, lines), (lay.Wording, lay.SentenceLines));
+        Assert.True(wording < 0 || (lay.Action.Width > 0 && !lay.Caption), $"{lay}");
+    }
+
+    [Fact]
+    public void S22530_the_name_costs_neither_the_action_nor_the_sentences_step()
+    {
+        for (var width = 20.0; width <= 800; width += 10)
+        {
+            for (var height = 20.0; height <= 400; height += 10)
+            {
+                var (lay, plain) = (MessageLayout.Lay(width, height, Named), MessageLayout.Lay(width, height, Failed));
+                Assert.True(lay.Action.Width > 0 == plain.Action.Width > 0, $"{width}x{height}: {lay}");
+                Assert.True(lay.Wording != 0 || (!lay.Caption && lay.SentenceLines <= MessageLayout.PictureLines), $"{width}x{height}: {lay}");
+            }
+        }
     }
 
     [Fact]
