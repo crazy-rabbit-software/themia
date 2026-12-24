@@ -64,10 +64,12 @@ internal sealed partial class CalendarView
                     break;
 
                 case MonthPart.Until:
-                    if (next is not null)
+                    // Under "Now, 18m left" a second "now" says nothing.
+                    var told = card.Parts.Any(p => p.Part == MonthPart.Next);
+                    if (next is not null && !(told && next.Start <= now))
                     {
                         var when = ScheduleWords.When(locale, next, now, zone);
-                        var said = card.Parts.Any(p => p.Part == MonthPart.Next) || next.Start <= now ? when
+                        var said = told || next.Start <= now ? when
                             : CalendarRules.StartDay(next, zone) > today ? NextWords(next, room, alone: true)
                             : CalendarStr.Calendar_NextUntil.Format(("when", when));
                         Say(panel, part, new Said(Fitting(FamilyType.Caption, room, said, when), ColourRole.TextSecondary));
