@@ -36,15 +36,15 @@ folding back `ResetFoldTests`.
   play button and the thin line on an edge-to-edge cover. Tests `MusicLayoutTests.S21081_` (every box from 20 to 800, every set of parts).
 - **[S-21082]** **A larger card says more, never the same larger.** Under 60 high one line ([S-21092]). A small box as high as wide is its cover
   with the play button on the corner; the names stand under it from 90 wide, never a stub of one ([S-21092]). A box of 60 x 60 without a picture has the title over
-  the play button. From 90 x 60 to 209 wide (without the cover to 159) two lines: a cover of 20 and the title, the artist and the play button under them; from 100 high a tile (the cover 32 and the button on one line, the names under them; from 160 high the
+  the play button. From 90 x 60 to 209 wide (without the cover to 159) two lines: the title, from 140 wide with a cover of 20 before it, the artist and the play button under them; from 100 high a tile (the cover 32 and the button on one line, the names under them; from 160 high the
   cover over the names and the time left beside the button). From 210 x 60 the 60 high line: the cover 36, the title over the artist, play at the end;
   it stays at the top as the card grows. From 100 high the buttons go under it, from 130 the slider with its times
   stands over them ([S-21084]), from 160 the cover takes the room ([S-21085]). A card under 270 wide with a cover is the tile's form from 160 to 293 high
   and seeks from 294. The title's second line has its room on every Side card from 224 high and on none under it, whatever the title: the cover and
-  the player's name give way to it. Under 112 wide a title a card that wide has whole on one line takes two where they fit; else a Cover card has the title on one line
+  the player's name give way to it. Under 114 wide a title a card that wide has whole on one line takes two where they fit; else a Cover card has the title on one line
   at every size. The inset is 12 on both sides from 100 x 60, 6 in a smaller box. A name whole in a
   card is whole in every larger one (but for the step from a line of 20 to one of 30 high under 180 wide, where the button gets its ground). No wider and no higher card loses a fact or says its title
-  smaller, in any state, and none that holds one with the cover is without it. Tests `MusicLayoutTests.S21082_` (every 10 from 20 to 800).
+  smaller, in any state; the cover may leave only for the title it stood in place of ([S-21092]). Tests `MusicLayoutTests.S21082_` (every 10 from 20 to 800).
 - **[S-21083]** **Fixed sizes** (WR-170): type on the family's steps (Caption, Body, Title), the glyphs 16, the play button 28 (24 on a
   picture, 22 in a line) in the accent, previous and next bare glyphs in a 28 box whose ink stands on the inset. The buttons stand at the right
   of the texts, right-aligned, on the 60 high line (owner, 2026-11-23); in a deck they stand in the middle. Alone on a card they stand at its right end too from 100 wide, in the middle of a narrower one. Previous, play and
@@ -77,8 +77,10 @@ folding back `ResetFoldTests`.
 - **[S-21090]** **Transparent** (WR-127): the arrangement takes back the inset its form keeps at every size, so the parts reach the card's edges; form
   and parts are those of the card's own box, and an edge-to-edge cover stands as it does. Tests `MusicLayoutTests.S21090_`.
 - **[S-21092]** **Which parts a card shows is the box's alone, never the song's**: neither the title's length nor the track's. Under 60 high one
-  ladder by the width, the same at 20 and at 30: the cover at every width, the play button beside it, from 120 the title between them (narrower no room for a name; a track without a
-  picture has it from 80, and the note in the cover's place from 210), from 280 the artist, from 420 the time left (from 100 high: from 400), which from there stands at every height. From 60 high the
+  ladder by the width, the same at 20 and at 30: under 90 the cover and the play button, from 90 the title and the play button, from 190 the cover with them (a track without a
+  picture has its title from 80, and the note in the cover's place from 210), from 280 the artist, from 420 the time left (from 100 high: from 400), which from there stands at every height. **The title outranks the cover**: a cover
+  never cuts a title that stands whole without it nor sets it smaller; it joins only where a usual title fits beside it, as small as 20. In the least
+  boxes, where no title fits, it stands in the title's place, and a larger box that says the title instead has lost nothing. From 60 high the
   cover of 36 from 210 and the skip buttons from 270, where a usual title stays whole beside them; a longer one is cut with an ellipsis. In a Cover band the
   button stands on the picture under 170 wide. A name wraps at its words only; a word wider than its line is cut, never broken.
   The preview states `hour`, `short`, `stream`, `noSeek` and `loading` draw what a new song changes. Tests `MusicLayoutTests.S21092_`, `.S21087_`.
