@@ -30,7 +30,8 @@ public sealed record ScreenTimeAppShown(
 /// <param name="Phrases">The title bar's: "7 days, 167h 59m", "7 days"; for a day its weekday alone too.</param>
 /// <param name="Period">A day at its widest, "Wed, Nov 25"; a window's own words.</param>
 /// <param name="Within">The same inside a phrase.</param>
-public sealed record ScreenTimeAppsLongest(string Whole, IReadOnlyList<string> Short, string Beside, string BesideWords, string Share, IReadOnlyList<string> Phrases, string Period, string Within);
+/// <param name="Peak">The days' peak: "Peak 23h 59m".</param>
+public sealed record ScreenTimeAppsLongest(string Whole, IReadOnlyList<string> Short, string Beside, string BesideWords, string Share, IReadOnlyList<string> Phrases, string Period, string Within, string Peak);
 
 /// <summary>
 /// [S-3350] [S-21160] Everything the app list can say, in words, busiest app first and every app there is; what of it stands in a
@@ -61,6 +62,12 @@ public sealed record ScreenTimeAppsShown(
 {
     /// <summary>[S-21153] Whether any app has a picture: a list where none has starts with the names, not with a column of one glyph.</summary>
     public bool Pictured => Apps.Any(a => a.Path is not null);
+
+    /// <summary>[S-21162] A window's length in short for the least title bar: "7d"; null for a day.</summary>
+    public string? Brief { get; init; }
+
+    /// <summary>[S-21167] The app whose days stand under the list, where its title has no room: "Visual Studio Code".</summary>
+    public string DaysApp { get; init; } = string.Empty;
 
     /// <summary>The widest its running words get; null where there are none.</summary>
     public ScreenTimeAppsLongest? Longest { get; init; }
@@ -96,6 +103,7 @@ public sealed record ScreenTimeAppsShown(
             {
                 Period = words,
                 Phrases = [words, .. brief],
+                Brief = Short(),
                 Steps = !data.Window,
                 Reason = (data.Window ? Str.WidgetsC_ScreenTime_NoActivityPeriod : Str.Screentime_NoActivity).Text(),
             };
@@ -120,7 +128,11 @@ public sealed record ScreenTimeAppsShown(
             null)
         {
             Longest = Widest(),
+            Brief = Short(),
+            DaysApp = chart?.Name ?? string.Empty,
         };
+
+        string? Short() => data.Window ? ScreenTimeAppsStr.ScreenTimeApps_DaysShort.Format(("count", LocaleFormat.Integer(data.Days))) : null;
 
         ScreenTimeAppsLongest Widest()
         {
@@ -129,7 +141,8 @@ public sealed record ScreenTimeAppsShown(
             return new ScreenTimeAppsLongest(
                 whole, [ScreenTimeRules.ShortLength(most), ScreenTimeRules.Length(59 * 60)], one, BesideOf(one), ScreenTimeLook.Percent(1, 1),
                 [Str.WidgetsC_ScreenTime_PeriodTotal.Format(("period", held), ("value", whole)), held, .. data.Window ? [] : new[] { HeldTime.Widest(ScreenTimeRules.HeldWeekdays()) }],
-                held, data.Window ? Str.WidgetsC_ScreenTime_WithinDays.Format(("count", data.Days)) : held);
+                held, data.Window ? Str.WidgetsC_ScreenTime_WithinDays.Format(("count", data.Days)) : held,
+                Str.WidgetsC_ScreenTime_Peak.Format(("value", one)));
         }
 
         string BesideOf(string time) => (data.Window ? Str.WidgetsC_ScreenTime_ValueToday : Str.WidgetsC_ScreenTime_UsuallyAfter).Format(("value", time));

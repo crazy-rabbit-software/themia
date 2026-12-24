@@ -1,8 +1,10 @@
 {
   "$englishOnly": [
     "screenTimeApps.label",
-    "screenTimeApps.desc"
+    "screenTimeApps.desc",
+    "screenTimeApps.daysShort"
   ],
   "screenTimeApps.label": "Screen time apps",
-  "screenTimeApps.desc": "The apps your screen time went to, busiest first"
+  "screenTimeApps.desc": "The apps your screen time went to, busiest first",
+  "screenTimeApps.daysShort": "{count}d"
 }

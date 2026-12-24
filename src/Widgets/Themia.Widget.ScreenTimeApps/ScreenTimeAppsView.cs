@@ -212,7 +212,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
             _list.Arrangement = list.Style;
             _list.Fields = ScreenTimeAppsItems.Fields(_shown);
             _list.Size(_card with { Width = list.Box.Width, Height = Math.Max(0, list.Box.Height - FamilySpace.Inset) });
-            _list.Show(ScreenTimeAppsItems.Of(_shown, list), new ItemDraw([], ScreenTimeAppsItems.Shape), ScreenTimeAppsItems.Parts);
+            _list.Show(ScreenTimeAppsItems.Of(_shown, list), new ItemDraw([], ScreenTimeAppsItems.Shape(list.Style)), ScreenTimeAppsItems.Parts);
         }
 
         Light();

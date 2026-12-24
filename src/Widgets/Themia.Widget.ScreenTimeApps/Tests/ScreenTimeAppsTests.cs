@@ -34,7 +34,7 @@ public sealed class ScreenTimeAppsTests
 
     /// <summary>The shared list as it lays itself in the box it was given.</summary>
     private static ItemLay Lay(ScreenTimeAppsShown shown, ScreenTimeAppsList list, WidgetGround ground = WidgetGround.Card)
-        => ItemLayout.Lay(list.Style, shown.Apps.Count, list.Box.Width, list.Box.Height, ground, ScreenTimeAppsItems.Shape, ItemCells.Base, ItemGrid.Default(), titles: list.Style == ItemStyle.Table);
+        => ItemLayout.Lay(list.Style, shown.Apps.Count, list.Box.Width, list.Box.Height, ground, ScreenTimeAppsItems.Shape(list.Style), ItemCells.Base, ItemGrid.Default(), titles: list.Style == ItemStyle.Table);
 
     /// <summary>An item as the shared list draws it there; a table's says name and time in its columns.</summary>
     private static ItemRowLay Row(ScreenTimeAppsShown shown, ScreenTimeAppsList list, int at = 0)
@@ -49,6 +49,11 @@ public sealed class ScreenTimeAppsTests
         => face.List is not { } list ? [.. face.Rows[0].Face.Texts.Select(t => t.Words)]
             : list.Style == ItemStyle.Table ? [shown.Apps[0].Name, shown.Apps[0].Times[0]]
             : [.. Row(shown, list).Pieces.Select(p => p.Words.Text)];
+
+    /// <summary>The size of the time on a card that is the busiest app alone; null where it lists the apps, whose times are the list's.</summary>
+    private static double? Letters(ScreenTimeAppsFace face)
+        => face.Rows.Count == 1 && face.Cards.Count == 1 && face.Rows[0].Box == face.Cards[0]
+            ? face.Rows[0].Face.Texts.Where(t => t.Says == FaceSay.Figure).Select(t => (double?)t.Step.FontSize).FirstOrDefault() : null;
 
     [Theory]
     [InlineData(ScreenTimePeriod.Week, ItemDensity.Compact, false)]
@@ -95,6 +100,7 @@ public sealed class ScreenTimeAppsTests
         var shown = Shown();
         var lengths = FaceChecks.Lengths;
         var cards = lengths.Select(w => lengths.Select(h => Says(shown, Card(shown, w, h, density).Face)).ToList()).ToList();
+        var letters = lengths.Select(w => lengths.Select(h => Letters(Card(shown, w, h, density).Face)).ToList()).ToList();
         var lost = new List<string>();
         for (var w = 0; w < lengths.Count; w++)
         {
@@ -102,6 +108,11 @@ public sealed class ScreenTimeAppsTests
             {
                 foreach (var (w2, h2) in new[] { (w + 1, h), (w, h + 1) }.Where(p => p.Item1 < lengths.Count && p.Item2 < lengths.Count))
                 {
+                    if (letters[w2][h2] < letters[w][h])
+                    {
+                        lost.Add($"{lengths[w]}x{lengths[h]} -> {lengths[w2]}x{lengths[h2]}: {letters[w][h]} -> {letters[w2][h2]}");
+                    }
+
                     foreach (var word in new[] { shown.Apps[0].Name, shown.Apps[0].Times[0] })
                     {
                         if (cards[w][h].Contains(word) && !cards[w2][h2].Contains(word))
@@ -156,7 +167,7 @@ public sealed class ScreenTimeAppsTests
     [InlineData(ItemDensity.Compact, 240, ItemStyle.ColumnList, 30)]
     [InlineData(ItemDensity.Dense, 300, ItemStyle.ColumnList, 30)]
     [InlineData(ItemDensity.Compact, 390, ItemStyle.Table, 30)]
-    [InlineData(ItemDensity.Compact, 600, ItemStyle.ColumnList, 30)]
+    [InlineData(ItemDensity.Compact, 600, ItemStyle.Table, 30)]
     [InlineData(ItemDensity.Regular, 240, ItemStyle.List, 60)]
     [InlineData(ItemDensity.Regular, 800, ItemStyle.List, 60)]
     public void S21163_an_items_height_is_the_densitys_and_a_narrow_cards_item_has_two_lines(ItemDensity density, double width, ItemStyle style, double height)
@@ -211,20 +222,52 @@ public sealed class ScreenTimeAppsTests
     }
 
     [Theory]
-    [InlineData(599, 1)]
-    [InlineData(600, 2)]
-    [InlineData(899, 2)]
-    [InlineData(900, 3)]
-    public void S21165_from_600_wide_the_items_stand_in_columns_across_then_down(double width, int columns)
+    [InlineData(ItemDensity.Compact, 600, 1)]
+    [InlineData(ItemDensity.Compact, 1400, 1)]
+    [InlineData(ItemDensity.Regular, 999, 1)]
+    [InlineData(ItemDensity.Regular, 1000, 2)]
+    [InlineData(ItemDensity.Regular, 1500, 3)]
+    public void S21165_only_regular_items_stand_in_columns_across_then_down(ItemDensity density, double width, int columns)
     {
-        var lay = Lay(Shown(), Card(Shown(), width, 200).Face.List!);
+        var lay = Lay(Shown(), Card(Shown(), width, 200, density).Face.List!);
         Assert.Equal((columns, (10 + columns - 1) / columns), (lay.Columns, lay.Lines));
+    }
+
+    /// <summary>No item says less in a wider list: a column more comes only where each still says all its item said (it came at 600 and took today and the share).</summary>
+    [Theory]
+    [InlineData(ItemDensity.Compact, 190)]
+    [InlineData(ItemDensity.Compact, 400)]
+    [InlineData(ItemDensity.Regular, 400)]
+    public void S21165_a_wider_list_never_says_less_of_an_item(ItemDensity density, double height)
+    {
+        var shown = Shown();
+        var fields = ScreenTimeAppsItems.Fields(shown).ToList();
+        double Widest(ItemField field) => field.Part == ItemPart.Title ? shown.Apps.Max(a => FaceChecks.Measure(a.Name, FamilyType.Body))
+            : Math.Max(FaceChecks.Measure(field.Title, FamilyType.Caption), FaceChecks.Measure(field.Hold, field.Part == ItemPart.End ? FamilyType.BodyStrong : FamilyType.Caption));
+        var lost = new List<string>();
+        var facts = 0;
+        for (var width = 240; width <= 1600; width += 10)
+        {
+            var list = Card(shown, width, height, density).Face.List!;
+            var said = list.Style == ItemStyle.Table
+                ? ItemTable.Choose([.. fields.Select(f => (f, Widest(f)))], f => fields.IndexOf(f), width - 24, lead: true).Count
+                : Row(shown, list).Pieces.Count;
+            if (said < facts)
+            {
+                lost.Add($"{width}: {facts} -> {said}");
+            }
+
+            facts = said;
+        }
+
+        Assert.True(lost.Count == 0, string.Join(" | ", lost));
     }
 
     [Theory]
     [InlineData(300, 409, false)]
     [InlineData(300, 410, true)]
-    [InlineData(800, 800, false)]
+    [InlineData(800, 409, false)]
+    [InlineData(800, 800, true)]
     public void S21167_the_days_stand_under_a_whole_list_of_one_column_with_80_left(double width, double height, bool days)
         => Assert.Equal(days, Card(Shown(), width, height).Face.Still.Charts.Count == 1);
 
@@ -258,6 +301,8 @@ public sealed class ScreenTimeAppsTests
         Assert.Equal(("7 days, 23h 8m", false), ScreenTimeAppsArrangement.Bar(Shown(), 300, 110, FaceChecks.Measure));
         Assert.Equal(("7 days", false), ScreenTimeAppsArrangement.Bar(Shown(), 200, 110, FaceChecks.Measure));
         Assert.Equal((null, false), ScreenTimeAppsArrangement.Bar(Shown(), 160, 130, FaceChecks.Measure));
+        Assert.Equal(("7d", false), ScreenTimeAppsArrangement.Bar(Shown(), 160, 106, FaceChecks.Measure));
+        Assert.Equal(("30d", false), ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Month), 160, 106, FaceChecks.Measure));
         Assert.Equal(("Today", true), ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Day), 280, 110, FaceChecks.Measure));
 
         // Without the room for a date and its steps the day is still said.
@@ -268,6 +313,20 @@ public sealed class ScreenTimeAppsTests
         string?[] days = [null, "2026-12-22", "2026-12-21", "2026-11-25"];
         Assert.All(FaceChecks.Lengths, width => Assert.Single(
             days.Select(d => ScreenTimeAppsArrangement.Bar(Shown(ScreenTimePeriod.Day, d), width, 110, FaceChecks.Measure)).Select(b => (b.Words is null, b.Steps)).Distinct()));
+    }
+
+    /// <summary>The graph's title is never cut: the app's name alone where it has no room, at 280 as at 800.</summary>
+    [Fact]
+    public void S21167_the_days_title_is_whole_or_the_apps_name()
+    {
+        var shown = Shown();
+        string Title(double width) => Card(shown, width, 800).Face.Still.Texts.First(t => t.Words == shown.DaysTitle || t.Words == shown.DaysApp).Words;
+        Assert.Equal(("Visual Studio Code", shown.DaysTitle), (Title(280), Title(400)));
+        Assert.All(Enumerable.Range(280, 320), width =>
+        {
+            var said = Card(shown, width, 800).Face.Still.Texts.First(t => t.Words == shown.DaysTitle || t.Words == shown.DaysApp);
+            Assert.True(Math.Ceiling(FaceChecks.Measure(said.Words, said.Step)) <= said.Box.Width + 0.5, $"{width}: {said.Words}");
+        });
     }
 
     [Fact]

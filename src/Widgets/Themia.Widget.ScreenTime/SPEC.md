@@ -41,13 +41,13 @@ All boxes are the whole card's, in DIP at the text size 100 %; a larger text siz
   the day and the time, from 180 wide the name, the day with its usual, the time; 60 x 50 the day over the time, from 100 high the usual under them, from 100 x 100 the name over
   them all, from 160 high the days under them; from 100 wide and 50 high two lines, the days between them and the time where they have 48; from 120 x 100 the name, the time at 20, the day
   and its usual in four lines, the days beside them from 180 wide or under them from 160 high, named from 200; from 180 x 130 the panel ([S-21146]). The parts, the
-  sizes and the form of the time (whole, its hours, their number) are chosen by the widest the words can get (`ScreenTimeShown.Longest`: "23h 59m", "24h", "167h 59m", "Wed, Nov 25"), never by the time or the day shown. The debug states
+  sizes and the form of the time (whole, its hours, their number) are chosen by the widest the words can get (`ScreenTimeShown.Longest`: "23h 59m", "24h", "167h 59m", "Wed, Nov 25"), never by the time or the day shown, and in every language: where a long one's whole time or usual has no room in the wider form, the card keeps the narrower one, and the whole time stands in smaller letters before only its hours do. The debug states
   `12m`, `23h59m` and `168h` show it. Tests
-  `ScreenTimeArrangementTests.S21144_`.
+  `ScreenTimeArrangementTests.S21144_`, `ScreenTimeLanguageTests.S21144_`.
 - **[S-21145]** **A new card is 300 x 130, its title bar counted**: the lists' title bar (`IHeaded`), kept from 180 x 130; at its end the day and its two
   steps ([S-454]), a window's length alone; narrow, the steps leave before the day, by the widest a day is called, so a step back never takes them from under the pointer; an app's name leaves before its icon. With
   the title bar hidden the panel has its room and its second line says the day ("Today, usually 4h 44m"), or, where the phrase has no room, a line of its own. Tests `ScreenTimeArrangementTests.S21145_`, `ScreenTimeShownTests.S21145_`.
-- **[S-21146]** **The panel**: the time at 28, what is usual in Body under it. Under 200 high the days stand beside them from 148, at least 140 wide where the text leaves that (where a time at its longest leaves them under 40, it stands at 20), and the
+- **[S-21146]** **The panel**: the time at 28, what is usual in Body under it. Under 200 high the days stand beside them from 148, at least 140 wide where the text leaves that (where a time at its longest leaves them under 40, it stands at 20; where it still does, the days stand under the text, unnamed), and the
   seven days' sum under them where it fits beside the days; higher, the sum and the week before stand at the right end of the time's lines and the days under them all, and from 280 high
   the first apps under the days, as many as leave the days the height of their times.
 - **[S-21147]** **From 560 wide and under 260 high it runs sideways**: the text in a column of 196, the days, and from 700 wide the apps in a column of 236,

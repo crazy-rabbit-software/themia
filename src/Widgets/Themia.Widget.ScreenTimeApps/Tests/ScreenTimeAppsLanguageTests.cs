@@ -18,16 +18,40 @@ public sealed class ScreenTimeAppsLanguageTests
     [InlineData(ScreenTimePeriod.Week)]
     [InlineData(ScreenTimePeriod.Month)]
     public void S21166_in_german_the_busiest_apps_time_never_meets_its_icon(ScreenTimePeriod period)
-    {
-        try
+        => InGerman(() =>
         {
-            Strings.SetLocale(Locale.De);
             var shown = ScreenTimeAppsShown.Of(FaceChecks.Sample(), period, null, null);
             FaceChecks.Every((width, height) =>
             {
                 var face = ScreenTimeAppsArrangement.Arrange(shown, width, height, false, false, ItemDensity.Compact, ItemGrid.Default(), FaceChecks.Measure);
                 Assert.All(face.Rows, row => FaceChecks.Whole(row.Face, width, height, $"{period} {width}x{height}", FamilyShape.Icon));
             });
+        });
+
+    /// <summary>The walks of the English cards: a larger one says no less and sets its time no smaller.</summary>
+    [Theory]
+    [InlineData(Locale.De, ItemDensity.Compact)]
+    [InlineData(Locale.De, ItemDensity.Regular)]
+    [InlineData(Locale.Pl, ItemDensity.Compact)]
+    [InlineData(Locale.Ru, ItemDensity.Compact)]
+    public void S21162_in_a_long_language_a_larger_card_never_loses_a_name_or_a_time(Locale locale, ItemDensity density)
+        => In(locale, () => new ScreenTimeAppsTests().S21162_a_larger_card_never_loses_a_name_or_a_time(density));
+
+    [Theory]
+    [InlineData(ItemDensity.Compact, 190)]
+    [InlineData(ItemDensity.Compact, 400)]
+    [InlineData(ItemDensity.Regular, 400)]
+    public void S21165_in_german_a_wider_list_never_says_less_of_an_item(ItemDensity density, double height)
+        => InGerman(() => new ScreenTimeAppsTests().S21165_a_wider_list_never_says_less_of_an_item(density, height));
+
+    private static void InGerman(Action check) => In(Locale.De, check);
+
+    private static void In(Locale locale, Action check)
+    {
+        try
+        {
+            Strings.SetLocale(locale);
+            check();
         }
         finally
         {

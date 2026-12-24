@@ -108,7 +108,7 @@ public sealed record ScreenTimeShown(
             // [S-21152] Nothing in all the days shown: one sentence says it, no row of empty bars.
             return Off(period) with
             {
-                Figures = [ScreenTimeRules.Length(0)],
+                Figures = Forms(0),
                 Period = label,
                 ShortPeriod = ShortLabel(),
                 Phrase = label,
@@ -116,7 +116,7 @@ public sealed record ScreenTimeShown(
                 Idle = true,
                 Reason = (data.Window || back > 0 ? Str.WidgetsC_ScreenTime_NoActivityPeriod : Str.Screentime_NoActivity).Text(),
                 ShortReasons = [Str.Screentime_NoActivity.Text()],
-                Longest = data.Window ? null : new ScreenTimeSaid(ScreenTimeRules.HeldDays(), ScreenTimeRules.HeldWeekdays(), [ScreenTimeRules.Length(0)], null, string.Empty, [], []),
+                Longest = data.Window ? null : new ScreenTimeSaid(ScreenTimeRules.HeldDays(), ScreenTimeRules.HeldWeekdays(), Forms(0), null, string.Empty, [], []),
             };
         }
 
