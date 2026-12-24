@@ -19,8 +19,9 @@ namespace Themia.Widget.VideoStream;
 /// <param name="Name">What the user calls the stream; empty where the plate is not to say it.</param>
 /// <param name="Words">The state's words, the longest first (<see cref="StreamWords.Of"/>); none: the title bar says them.</param>
 /// <param name="Held">The longest they get (<see cref="StreamWords.Held"/>).</param>
+/// <param name="Barred">A title bar stands over the panel.</param>
 /// <param name="Aspect">The picture's shape as it is turned; null: not known.</param>
-internal sealed record StreamTold(StreamState State, string Name, IReadOnlyList<string> Words, string Held, double? Aspect, StreamFit Fit);
+internal sealed record StreamTold(StreamState State, string Name, IReadOnlyList<string> Words, string Held, double? Aspect, StreamFit Fit, bool Barred = true);
 
 /// <summary>[S-21346] The state's mark: the accent's dot, the caution's glyph, the pause or the camera.</summary>
 internal sealed partial class StreamMarkView : Grid
@@ -65,6 +66,7 @@ internal sealed partial class StreamPanel : PlacedPanel
     private readonly StackPanel _line = new() { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S2, VerticalAlignment = VerticalAlignment.Center };
     private readonly Border _foot = new() { CornerRadius = Family.Radius, IsHitTestVisible = false, Padding = new Thickness(FamilySpace.S2, 0, FamilySpace.S2, 0) };
     private readonly Border _glyph = new() { CornerRadius = Family.Radius, IsHitTestVisible = false };
+    private readonly Border _press = new();
     private readonly TextRuler _ruler = new();
     private readonly PicturePlate _plate;
 
@@ -87,7 +89,6 @@ internal sealed partial class StreamPanel : PlacedPanel
         _line.Children.Add(_name);
         _line.Children.Add(_mark);
         _line.Children.Add(_words);
-        _foot.Background = Family.Brush(ColourRole.Scrim);
         _foot.Child = _line;
     }
 
@@ -104,8 +105,10 @@ internal sealed partial class StreamPanel : PlacedPanel
     public void Reveal(bool revealed) => _plate.Reveal(revealed);
 
     /// <param name="over">The buttons over the picture under the pointer.</param>
-    public void Show(StreamTold told, IReadOnlyList<PlateButton> over)
+    /// <param name="button">What a line ends in; null: nothing to do about the state.</param>
+    public void Show(StreamTold told, IReadOnlyList<PlateButton> over, FrameworkElement? button)
     {
+        _press.Child = button;
         (_told, _over) = (told, over);
         Again();
     }
@@ -117,8 +120,11 @@ internal sealed partial class StreamPanel : PlacedPanel
             _ruler.Wide(_told.Name, FamilyType.Caption),
             StreamMarkView.Wide(mark),
             _ruler.Wide(_told.Held, FamilyType.Caption),
-            [.. _told.Words.Select(w => _ruler.Wide(w, FamilyType.Caption))]));
-        if (_picture != face.Picture)
+            [.. _told.Words.Select(w => _ruler.Wide(w, FamilyType.Caption))],
+            _ruler.Wide(_told.Name, FamilyType.BodyStrong),
+            _told.Barred));
+        var line = face.Picture.Width <= 0;
+        if (!line && _picture != face.Picture)
         {
             _picture = face.Picture;
             PictureSized?.Invoke(_picture);
@@ -128,7 +134,7 @@ internal sealed partial class StreamPanel : PlacedPanel
         _crop.Whole = _told.Fit != StreamFit.Cover;
         _crop.Aspect = _told.Aspect;
         var live = _told.State == StreamState.Live;
-        var small = !live && face.Glyph.Width > 0;
+        var small = (line || !live) && face.Glyph.Width > 0;
         _crop.Opacity = live ? 1 : small && !face.Plated ? Faint : Dimmed;
 
         // Dimmed against a ground of its own: a transparent card's wallpaper never shows through a picture.
@@ -139,12 +145,18 @@ internal sealed partial class StreamPanel : PlacedPanel
         _footAt = face.Plate;
         if (face.Said >= 0)
         {
+            Family.Step(_name, line ? FamilyType.BodyStrong : FamilyType.Caption);
             _name.Text = _told.Name;
             _name.Visibility = face.Named ? Visibility.Visible : Visibility.Collapsed;
             _mark.Show(mark);
             _words.Text = _told.Words[face.Said];
+            _foot.Background = Family.Brush(line ? ColourRole.Clear : ColourRole.Scrim);
             GiveWay();
             Put(_foot, face.Plate);
+            if (_press.Child is not null)
+            {
+                Put(_press, face.Button);
+            }
         }
         else if (small)
         {
@@ -160,6 +172,6 @@ internal sealed partial class StreamPanel : PlacedPanel
     {
         var buttons = PicturePlates.Holds(_picture.Width, _picture.Height, _over.Count) * FamilyShape.LineButton;
         var meets = _footAt.X + _footAt.Width + FamilySpace.S1 > _picture.Width - PicturePlates.Off(_picture.Width) - buttons;
-        _foot.Opacity = _plate.Visibility == Visibility.Visible && meets ? 0 : 1;
+        _foot.Opacity = Shows(Host) && _plate.Visibility == Visibility.Visible && meets ? 0 : 1;
     }
 }

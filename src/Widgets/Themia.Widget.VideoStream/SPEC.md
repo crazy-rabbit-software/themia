@@ -29,13 +29,14 @@ releases everything.
   new card is 300 × 200, its picture 16:9 under the bar and edge to edge; any size after that. From 100 wide and high the bar stands. The
   picture has all of the rest, cropped to fill it (or whole or stretched, by Fit), and nothing beside it: a larger card never has a smaller
   picture, but for the bar's own height where it arrives. What the bar does not say stands on a plate at the picture's foot, 8 from its left corner: the state's mark and the
-  longest of its words that fit the width, and in a card too low for a bar the name before them where all of it fits. Too narrow for
-  any word, the mark alone in the picture's middle; a live one has none there. With the bar hidden the plate says the state alone. The plate gives way
+  longest of its words that fit the width, and in a card too low for a bar the name before them where all of it fits. **Under 60 high the card is a line**, without a picture: the
+  name and the state after it, the state alone where both do not fit, and from 24 high Retry or Resume at its end where that leaves them whole; from 60 high the picture has them under the pointer. Too narrow for
+  any word, the mark alone in the middle; a live picture has none. With the bar hidden the plate says the state alone. The plate gives way
   while the buttons stand on it. Under the pointer Pause, Rotate and Refresh (root [S-21341]). A picture under the bar
   parts itself from it; a message under it has the bar's hairline. Tests `StreamArrangementTests.S21345_`.
 - **[S-21346]** **Every card says what the stream is doing** (`StreamWords`), in the longest words that fit:
   "Live" with the accent's dot, or with a refresh interval the picture's age; "Paused at 10:38", "Paused" with the pause; "No picture for
-  4m", "4 min ago", "4m" with the caution's glyph. The bar says it only where the mark, the longest words (an age held at two figures) and the button all
+  4m", "4 min. ago", "4m" with the caution's glyph. The bar says it only where the mark, the longest words (an age held at two figures) and the button all
   leave the name whole, else the plate does; so the name's type follows the card and never the state. The bar's button is Pause, Play while paused,
   Refresh over a last picture, from 200 wide beside the whole name. Rolled up the bar has the mark at every width, in one room for every state, and the words where they fit. **The stream's
   address is never drawn**: a stream without a name is "Video stream", and a reason that holds anything like an address gives way to a

@@ -35,7 +35,9 @@ public sealed class StreamArrangementTests
             bar || hidden ? 0 : Wide(name, FamilyType.Caption),
             mark,
             held,
-            says ? [] : [.. words.Select(w => Wide(w, FamilyType.Caption))]));
+            says ? [] : [.. words.Select(w => Wide(w, FamilyType.Caption))],
+            bar || hidden ? 0 : title,
+            bar));
         return (bar, bar && StreamArrangement.BarHasButton(width, title), says, face, words);
     }
 
@@ -88,6 +90,7 @@ public sealed class StreamArrangementTests
                             facts.Add("the name");
                         }
 
+                        // A line's Retry or Resume is the picture's own from the height it has one.
                         if (card.Button)
                         {
                             facts.Add("the button");
@@ -101,16 +104,39 @@ public sealed class StreamArrangementTests
     }
 
     [Fact]
-    public void S21345_the_picture_is_all_the_bar_leaves_and_a_larger_card_never_has_a_smaller_one()
+    public void S21345_a_card_under_60_high_has_no_picture_and_every_other_is_covered_by_it()
     {
         for (var width = 20; width <= 800; width += 10)
         {
             for (var height = 20; height <= 800; height += 10)
             {
-                var picture = Card(width, height, StreamState.Live, 0, Name).Face.Picture;
-                var bar = width >= 100 && height >= 100 ? HeadLayout.NaturalBand : 0;
-                Assert.Equal(new GraphBox(0, 0, width, height - bar), picture);
+                foreach (var state in new[] { StreamState.Live, StreamState.Paused, StreamState.Dropped, StreamState.Refused })
+                {
+                    foreach (var hidden in new[] { false, true })
+                    {
+                        var picture = Card(width, height, state, 4, Name, hidden).Face.Picture;
+                        var bar = !hidden && width >= 100 && height >= 100 ? HeadLayout.NaturalBand : 0;
+                        Assert.Equal(height < 60 ? default : new GraphBox(0, 0, width, height - bar), picture);
+                    }
+                }
             }
+        }
+    }
+
+    [Fact]
+    public void S21345_a_line_says_the_name_and_the_state_and_ends_in_its_button_where_both_stand_whole()
+    {
+        for (var height = 20; height < 60; height++)
+        {
+            Assert.True(Card(600, height, StreamState.Live, 0, Name).Face is { Named: true, Said: 0 });
+            var dropped = Card(600, height, StreamState.Dropped, 4, Name).Face;
+            Assert.True(dropped is { Named: true, Said: 0 } && dropped.Button.Width > 0 == height >= 24, $"{height}");
+        }
+
+        for (var width = 20; width <= 800; width++)
+        {
+            var face = Card(width, 40, StreamState.Dropped, 4, Name).Face;
+            Assert.True(face.Button.Width <= 0 || (face.Named && face.Plate.X + face.Plate.Width <= face.Button.X), $"{width}");
         }
     }
 
@@ -123,10 +149,11 @@ public sealed class StreamArrangementTests
             {
                 for (var height = 1; height <= 300; height += height < 110 ? 3 : 23)
                 {
-                    var face = Card(width, height, state, 4, Name).Face;
-                    foreach (var box in new[] { face.Plate, face.Glyph }.Where(b => b.Width > 0))
+                    var card = Card(width, height, state, 4, Name);
+                    var (face, down) = (card.Face, height - (card.Bar ? HeadLayout.NaturalBand : 0));
+                    foreach (var box in new[] { face.Plate, face.Glyph, face.Button }.Where(b => b.Width > 0))
                     {
-                        Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= face.Picture.Width && box.Y + box.Height <= face.Picture.Height, $"{state} {width}x{height}: {box}");
+                        Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= down, $"{state} {width}x{height}: {box}");
                         Assert.True(box.X == Math.Floor(box.X) && box.Width == Math.Floor(box.Width) && box.Y == Math.Floor(box.Y), $"{state} {width}x{height}: {box}");
                     }
 

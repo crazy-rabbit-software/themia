@@ -41,7 +41,7 @@ public sealed class StreamWordsTests
     public void S21346_a_dropped_stream_says_how_long_the_longest_first()
     {
         var words = Say(StreamState.Dropped, TimeSpan.FromSeconds(250));
-        Assert.Equal(["No picture for 4m", "4 min ago", "4m"], words);
+        Assert.Equal(["No picture for 4m", "4 min. ago", "4m"], words);
         Assert.Equal(["Reconnecting"], Say(StreamState.Dropped, null));
         Assert.Contains(Formatting.Duration(Locale.De, TimeSpan.FromSeconds(250), 1), StreamWords.Of(Locale.De, StreamState.Dropped, TimeSpan.FromSeconds(250), Now, 0));
     }
@@ -59,8 +59,8 @@ public sealed class StreamWordsTests
     [InlineData(0.4, "now")]
     [InlineData(4.9, "4 s ago")]
     [InlineData(59, "59 s ago")]
-    [InlineData(150, "2 min ago")]
-    [InlineData(7300, "2 h ago")]
+    [InlineData(150, "2 min. ago")]
+    [InlineData(7300, "2 hr. ago")]
     public void S21346_the_age_reads_in_seconds_then_minutes_then_hours(double seconds, string expected)
         => Assert.Equal(expected, StreamWords.Age(Locale.En, TimeSpan.FromSeconds(seconds)));
 
