@@ -16,7 +16,7 @@ namespace Themia.Sdk.WinUI.Readings;
 /// [S-20964] A system meter's view, whole: its source read through the <see cref="MeterFeed"/> and drawn by the <see cref="MeterFrame"/>. A kind
 /// writes its source (<see cref="MeterSource.Say"/>: what it read as facts) and its config (<see cref="MeterConfig"/>), and no view.
 /// </summary>
-public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IMeterFace, IWidgetInset, IWidgetGroundAware
+public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IMeterFace, IWidgetInset, IWidgetCorners, IWidgetGroundAware
 {
     private readonly MeterFeed _feed;
     private readonly MeterFrame _frame;
@@ -46,6 +46,9 @@ public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidget
     }
 
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+
+    /// <summary>[S-20969] The plate under a figure that warns takes the card's corners ([S-11883]).</summary>
+    public void ApplyCorners(CornerRadius corners) => _frame.Corners = corners;
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {

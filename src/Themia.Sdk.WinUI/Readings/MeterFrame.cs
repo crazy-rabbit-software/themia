@@ -32,7 +32,7 @@ public sealed partial class MeterFrame : Grid
     private MeterFacts? _facts;
     private WidgetGround _ground;
     private ColourRole? _plated;
-    private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+    private readonly Border _plate = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
     /// <param name="host">The widget's host.</param>
     /// <param name="titles">Its name, then its shorter wordings: the title bar says the longest that is whole.</param>
@@ -111,6 +111,12 @@ public sealed partial class MeterFrame : Grid
             _ground = value;
             Grounded();
         }
+    }
+
+    /// <summary>[S-20969] The plate fills the card, so it takes the card's corners ([S-11883]): what the view was told, handed on.</summary>
+    public CornerRadius Corners
+    {
+        set => _plate.CornerRadius = value;
     }
 
     /// <summary>[S-20969] A figure that warns on a transparent card brings its own plate; on it everything stands as on a card.</summary>

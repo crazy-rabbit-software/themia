@@ -6815,7 +6815,8 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   or by the time alone ("10:42 AM") where those have no room; where neither has, the dimmed figure and the hover do. A reason (a drive gone, no connection, no answer) is said
   instead of it, with a capital. Tests `MeterLayoutTests.S20968_`.
 - **[S-20969]** **A figure that warns has a ground** (`MeterFacts.Plate`): on a Transparent card a Critical or Caution figure brings a plate of its
-  colour's own ground under the whole card (`ColourRole.CriticalGround`, [S-21058], `CautionGround`), with a card's corners and sides; never
+  colour's own ground under the whole card (`ColourRole.CriticalGround`, [S-21058], `CautionGround`), with the card's own corners
+  (`IWidgetCorners`, [S-11883]) and sides; never
   coloured text on a bare wallpaper. Tests `MeterLayoutTests.S20969_`.
 - **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): 1, 5, 15, 30 or 60 minutes, an
   hour by default: what the graph, the peak, the average and the amount moved are of. A stored span none of these becomes the nearest, said. Tests `MeterConfigTests.S20965_`.

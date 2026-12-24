@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Services.SystemData;
@@ -19,7 +20,7 @@ namespace Themia.Widget.Battery;
 /// [S-21446] This PC's battery on the meters' card (<see cref="MeterFrame"/>): how long it lasts, its hour behind and its way ahead, mapped by
 /// <see cref="BatteryFacts"/> from the hub's battery, its series and its pack. A click opens Windows' Power &amp; battery page ([S-2022]).
 /// </summary>
-internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
+internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetCorners, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => BatteryModule.Opens;
@@ -53,6 +54,9 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+
+    /// <summary>[S-20969] The plate under a figure that warns takes the card's corners ([S-11883]).</summary>
+    public void ApplyCorners(CornerRadius corners) => _frame.Corners = corners;
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
