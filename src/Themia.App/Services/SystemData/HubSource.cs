@@ -36,6 +36,9 @@ internal abstract class SystemMachine
     /// <summary>[S-22452] The moment its newest readings are of.</summary>
     public abstract DateTimeOffset Now { get; }
 
+    /// <summary>[S-22452] Since when its session totals count (<see cref="ISystemFeeds.Started"/>).</summary>
+    public abstract DateTimeOffset Started { get; }
+
     /// <summary>A reader of <paramref name="source"/> (<paramref name="target"/>: a ping host, else empty); the hub opens it.</summary>
     public abstract HubSource<T> Open<T>(SourceId<T> source, string target);
 

@@ -59,6 +59,9 @@ public static class SampleMachine
         /// <summary>[S-22452] Its one moment is the sample day's, as every other sample's.</summary>
         public override DateTimeOffset Now => SampleDay.Now;
 
+        /// <summary>[S-22452] On since the morning: its totals are of seven hours.</summary>
+        public override DateTimeOffset Started => SampleDay.Now.AddHours(-7);
+
         public override HubSource<T> Open<T>(SourceId<T> source, string target) => new Recorded<T>(SamplePc.Readings(source, target));
 
         /// <summary>[S-14961] The sample PC's Wi-Fi and its dock's Ethernet.</summary>

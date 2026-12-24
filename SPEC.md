@@ -7727,7 +7727,8 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   never again) while the sample machine is installed (`RenderMachine.Install`) and from the first preview state on, and so
   does the widget gallery's in the app (`WidgetGalleryView`), whose samples would jump to the real time after a minute. A
   system reading's moment is the hub's (`ISystemFeeds.Now`: now for this PC, `SampleDay.Now` for the sample PC), and what
-  says a time from a reading asks it, never the clock; a scene points at its moments from `SampleDay.Now` too. A view that
+  says a time from a reading asks it, never the clock, as what says since when a session's totals count asks its start
+  (`ISystemFeeds.Started`: Themia's, on the sample PC seven hours before its moment); a scene points at its moments from `SampleDay.Now` too. A view that
   reads the clock as it draws holds its own sample's moment ([S-2050]). Tests `SampleMomentTests.S22452_`.
 - **[S-17474]** The sample machine's network has three adapters with an address, busiest first: the Wi-Fi (all of the
   totals), a work VPN (`10.8.0.12`, a small share of the Wi-Fi's traffic as its own) and the WSL virtual switch

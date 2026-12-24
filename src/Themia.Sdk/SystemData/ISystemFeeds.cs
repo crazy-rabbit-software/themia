@@ -18,6 +18,9 @@ public interface ISystemFeeds
     /// </summary>
     DateTimeOffset Now { get; }
 
+    /// <summary>[S-22452] Since when it counts what a session moved: Themia's start on this PC, a moment of the sample day for the sample PC.</summary>
+    DateTimeOffset Started { get; }
+
     /// <summary>
     /// [S-2506] Watch a source's snapshots (<paramref name="target"/>: a ping host). Never calls back
     /// from inside this call: the current value, when there is one, is <see cref="IFeedWatch{T}.Value"/>;

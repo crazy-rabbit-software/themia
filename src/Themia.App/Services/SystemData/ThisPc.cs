@@ -21,6 +21,17 @@ internal sealed partial class ThisPc(Ticker ticker) : SystemMachine
 
     public override DateTimeOffset Now => DateTimeOffset.Now;
 
+    public override DateTimeOffset Started => ThemiasStart;
+
+    /// <summary>When this process began, read once: it never changes.</summary>
+    private static readonly DateTimeOffset ThemiasStart = ReadStart();
+
+    private static DateTimeOffset ReadStart()
+    {
+        using var self = System.Diagnostics.Process.GetCurrentProcess();
+        return self.StartTime;
+    }
+
     /// <inheritdoc />
     public override HubSource<T> Open<T>(SourceId<T> source, string target) => (HubSource<T>)(source.Source switch
     {
