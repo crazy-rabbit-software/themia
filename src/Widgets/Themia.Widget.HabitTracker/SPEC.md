@@ -35,8 +35,8 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   get the header"; root [S-18800], [S-20290]): "Habits" until the user renames it, no search and no buttons, and at its right the figure
   "3/5 today" ([S-21950]), whole beside the whole title, with less room "3/5", rolled up too. It stands from 180x90 on. While the user hides it the figure
   has the first line over the list, with the subject ("Habits 3/5 today", [S-21933]). At the foot it stands under the add row. Tests `HabitFormsTests.S20439_`.
-- **[S-1427]** With no habit to draw the state row says why ([S-6714]): "Habits are not available." (no pool) and "No habits yet."
-  (over the add row) plainly, a deleted list or lists that could not be read as a problem. A focused row wears the Row block's ring ([S-1288]).
+- **[S-1427]** With no habit to draw the state row says why ([S-6714]): "Habits are not available" (no pool) and "No habits yet"
+  (over the add row; on a small card "No habits") plainly, a deleted list or lists that could not be read as a problem. A focused row wears the Row block's ring ([S-1288]).
 - **[S-1428]** Keyboard (original S-17): a click in the widget takes the shell's keyboard lease
   ([S-809]) and a clicked row takes the focus; the keys are the kit's one key map ([S-7020], as Tasks'):
   Up/Down/Left/Right, Home/End, Page Up/Down move, Space ticks, Enter and F2 rename, Delete deletes, the Menu

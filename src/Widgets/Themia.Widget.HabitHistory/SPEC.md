@@ -56,7 +56,7 @@ Tests: `Tests/HabitHistoryTests.cs`, `Tests/HabitHistoryLayoutTests.cs` (run by 
   (`HabitMenuLines`, the tracker's too: the lists on this PC, the shown one's Name, Add a list, Delete this list always asked). Tests
   `HabitHistoryTests.S19226_`.
 - **[S-19227]** **No habit to draw** is the message base in place of the grid ([S-18670]), the habit widgets' one sentence
-  (`HabitStates.Empty`): "Habits are not available." (no pool) plainly, for an empty list "No habits yet.", a deleted list or lists that
-  could not be read as a problem. Tests `HabitHistoryTests.S19227_`.
+  (`HabitStates.Empty`): "Habits are not available" (no pool) plainly, for an empty list "No habits yet", on a small card "No habits" ([S-22523]), a deleted list or lists that
+  could not be read as a problem. A message of one sentence has no closing stop. Tests `HabitHistoryTests.S19227_`.
 Needs a manual pass: its min, natural and max on the live desktop (showcase views, [S-1810]); a tick in the tracker seen
 in the grid at once, and a tap on a habit's current cell seen in the tracker.
