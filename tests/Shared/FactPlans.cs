@@ -52,13 +52,19 @@ internal static class FactPlans
         var plan = Of(card, width, height, bare, gauge);
         var where = $"{card.Names[0]} at {width}x{height}{(bare ? " bare" : "")}{(gauge ? " gauge" : "")}";
         Assert.True(plan.Shows(FactSpot.Figure), $"{where}: no figure");
-        Assert.True(plan.Parts.Count(p => p.Spot == FactSpot.Figure) == 1, $"{where}: the figure twice");
+
+        // An address broken over lines is one figure: its lines together are the address [S-21963].
+        var figure = plan.Parts.Where(p => p.Spot == FactSpot.Figure).ToList();
+        Assert.True(figure.Count == 1 || (card.Address && string.Concat(figure.OfType<FactText>().Select(t => t.Text)) == card.Figures[0].Text), $"{where}: the figure twice");
         foreach (var part in plan.Parts)
         {
             var box = part.Box;
             Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width + 0.5 && box.Y + box.Height <= height + 0.5, $"{where}: {part} leaves the card");
             Assert.True(box.X == Math.Round(box.X) && box.Y == Math.Round(box.Y), $"{where}: {part} stands between DIPs");
         }
+
+        // Rows end 6 above the card's edge, whatever stands over them.
+        Assert.All(plan.Parts.OfType<FactRowsPart>(), r => Assert.True(r.Box.Y + r.Box.Height <= height - 6 + 0.5, $"{where}: {r} below the foot"));
 
         // Rows and plots are one part each here: what stands in them is theirs. A Title's line box reaches one DIP into the line under it.
         var solid = plan.Parts.Where(p => p is FactText or FactRowsPart or FactPlot or FactCurve or FactSpark).ToList();
@@ -101,7 +107,7 @@ internal static class FactPlans
 
     /// <summary>
     /// A box that contains another never says less than it: walked from 20 to 800 both ways, what a card says (its subject, each piece of its
-    /// sentence, each row, its causes) only ever grows.
+    /// sentence, each row, its causes) only ever grows; and in none of these boxes a part stands outside the card.
     /// </summary>
     /// <param name="card">The record.</param>
     /// <param name="gauge">As the gauge.</param>
@@ -117,7 +123,13 @@ internal static class FactPlans
             {
                 for (var y = 0; y < at.Length; y++)
                 {
-                    said[x, y] = Says(card, Of(card, at[x], at[y], bare, gauge));
+                    var plan = Of(card, at[x], at[y], bare, gauge);
+                    if (plan.Parts.FirstOrDefault(p => p.Box.X < 0 || p.Box.Y < 0 || p.Box.X + p.Box.Width > at[x] + 0.5 || p.Box.Y + p.Box.Height > at[y] + 0.5) is { } outside)
+                    {
+                        less.Add($"{at[x]}x{at[y]}{(bare ? " bare" : "")} draws outside the card: {outside}");
+                    }
+
+                    said[x, y] = Says(card, plan);
                     foreach (var (px, py) in new[] { (x - 1, y), (x, y - 1) })
                     {
                         if (px >= 0 && py >= 0 && said[px, py].Except(said[x, y]).ToList() is { Count: > 0 } lost)
@@ -137,7 +149,7 @@ internal static class FactPlans
             }
         }
 
-        Assert.True(less.Count == 0, $"{card.Names[0]}{(gauge ? " gauge" : "")}: {less.Count} boxes say less than one inside them:\n{string.Join('\n', less.Take(40))}");
+        Assert.True(less.Count == 0, $"{card.Names[0]}{(gauge ? " gauge" : "")}: {less.Count} boxes say less than one inside them or draw outside:\n{string.Join('\n', less.Take(40))}");
     }
 
     /// <summary>

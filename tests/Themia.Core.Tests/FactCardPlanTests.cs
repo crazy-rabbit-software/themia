@@ -160,6 +160,65 @@ public sealed class FactCardPlanTests
         => FactPlans.Grows(Full() with { SmallPicture = new FactScale(20, 110, 64, "20 °C", new FactStop(85, "warm 85"), new FactStop(95, "95 hot")) }, (narrow, height), (wide, height));
 
     [Fact]
+    public void S21974_a_lone_long_phrase_under_the_figure_leaves_the_rows_on_the_card()
+        => FactPlans.Hold(new FactCard(FactClass.Live, ["Memory in use"], [FactFigure.Of("15.2", " GB")])
+        {
+            Context = ["Cached and ready for programs"],
+            Rows = [Row("In use", "48 %"), Row("Free", "5.8 GB"), Row("Compressed", "1.2 GB"), Row("Committed", "22.4 GB")],
+        });
+
+    [Fact]
+    public void S21974_the_newest_probes_stay_on_the_card()
+        => FactPlans.Hold(new FactCard(FactClass.Live, ["Average ping", "Average"], [FactFigure.Of("24", " ms")])
+        {
+            Tags = ["Ping"],
+            Context = ["1.1.1.1", "last 60 probes"],
+            SmallPicture = new FactProbes([.. Enumerable.Range(0, 60).Select(i => 20.0 + (i % 7))], 40),
+        });
+
+    [Fact]
+    public void S21963_an_address_over_two_lines_is_one_figure()
+    {
+        var card = new FactCard(FactClass.Constant, ["Local address"], [FactFigure.Of("192.168.178.114")]) { Tags = ["Local"], Kind = FigureKind.Text, Address = true };
+        Assert.True(FactPlans.Of(card, 60, 60).Parts.Count(p => p.Spot == FactSpot.Figure) > 1);
+        FactPlans.Hold(card);
+    }
+
+    [Fact]
+    public void S21976_a_rails_ends_come_and_go_by_their_widest_values()
+    {
+        FactPlans.Same(At("5.8 GB used", "9.1 GB free"), At("15.8 GB used", "19.1 GB free"), text => text.Replace("15.8", "5.8", StringComparison.Ordinal).Replace("19.1", "9.1", StringComparison.Ordinal));
+
+        static FactCard At(string used, string free) => Full() with
+        {
+            Picture = new FactRail(0.5, new FactWords(used) { Held = ["88.8 GB used"] }, new FactWords(free) { Held = ["88.8 GB free"] }),
+        };
+    }
+
+    [Fact]
+    public void S21976_a_phrase_that_opens_a_line_is_held_with_its_capital()
+    {
+        // A capital is a DIP or two wider: only every width shows where a form turns by it.
+        for (var width = 100; width <= 420; width++)
+        {
+            foreach (var height in new[] { 30, 60, 100 })
+            {
+                Assert.Equal(Texts("until 8:40 PM", width, height), Texts("until 11:54 AM", width, height));
+            }
+        }
+
+        static IEnumerable<string> Texts(string until, double width, double height)
+            => [$"{width}x{height}", .. FactPlans.Texts(FactPlans.Of(At(until), width, height)).Select(t => t.Replace("11:54 AM", "8:40 PM", StringComparison.Ordinal))];
+
+        static FactCard At(string until) => new(FactClass.Live, ["Battery"], [FactFigure.Of("80", "%")])
+        {
+            Note = new FactWords(until) { Held = ["until 11:54 AM", "until 10:48 PM"] },
+            NoteInContext = false,
+            Context = [new FactWords("drawing 8.1 W", "8.1 W"), "on battery"],
+        };
+    }
+
+    [Fact]
     public void S21974_every_box_from_20_to_800_holds_and_a_larger_one_never_says_the_figure_smaller()
     {
         foreach (var card in new[] { Full(), Moment(), Constant() })

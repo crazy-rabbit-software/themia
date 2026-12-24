@@ -86,8 +86,8 @@ public static class FactPictures
         _ => 0,
     };
 
-    /// <summary>The small form in a box, bare: no words.</summary>
-    public static IReadOnlyList<FactPart> LaySmall(FactPicture picture, double x, double y, double width, ColourRole role)
+    /// <summary>The small form in a box, bare: no words. <paramref name="height"/>: what <see cref="Small"/> gave its card, whatever the width drawn.</summary>
+    public static IReadOnlyList<FactPart> LaySmall(FactPicture picture, double x, double y, double width, double height, ColourRole role)
     {
         var parts = new List<FactPart>();
         switch (picture)
@@ -105,19 +105,20 @@ public static class FactPictures
                 Strip(parts, ticks.Lost, x, y, width);
                 break;
             case FactProbes probes:
-                parts.Add(new FactSpark(FactSpot.Picture, new GraphBox(x, y, width, Small(picture, width)), probes.Values, probes.Top));
+                parts.Add(new FactSpark(FactSpot.Picture, new GraphBox(x, y, width, height), probes.Values, probes.Top));
                 break;
         }
 
         return parts;
     }
 
-    /// <summary>The picture in its slot with its labels.</summary>
-    public static IReadOnlyList<FactPart> Lay(FactPicture picture, double x, double y, double width, ColourRole role, FactMeasure measure)
+    /// <summary>The picture in its slot with its labels; <paramref name="room"/>: what a wording is given, its widest value's.</summary>
+    public static IReadOnlyList<FactPart> Lay(FactPicture picture, double x, double y, double width, ColourRole role, FactMeasure measure, Func<string, double> room)
     {
         ArgumentNullException.ThrowIfNull(measure);
+        ArgumentNullException.ThrowIfNull(room);
         var parts = new List<FactPart>();
-        var words = new Written(parts, x, y + Labels, width, measure);
+        var words = new Written(parts, x, y + Labels, width, measure, room);
         switch (picture)
         {
             case FactRail rail:
@@ -301,7 +302,7 @@ public static class FactPictures
     }
 
     /// <summary>The labels' line: a label that would touch one written before is left out.</summary>
-    private sealed class Written(List<FactPart> parts, double x, double y, double width, FactMeasure measure)
+    private sealed class Written(List<FactPart> parts, double x, double y, double width, FactMeasure measure, Func<string, double> held)
     {
         private readonly List<(double Left, double Right)> _taken = [];
 
@@ -336,17 +337,17 @@ public static class FactPictures
             }
         }
 
-        /// <summary>Both ends in words, the right one only beside the whole left one.</summary>
+        /// <summary>Both ends in words, the right one only beside the whole left one, each with its widest value's room.</summary>
         public void Ends(FactWords? left, FactWords? right)
         {
             var room = width;
-            if (left?.Ways.FirstOrDefault(w => Wide(w) <= width) is { } start)
+            if (left?.Ways.FirstOrDefault(w => held(w) <= width) is { } start)
             {
                 At(0, start, ColourRole.TextSecondary);
-                room -= Wide(start) + FamilySpace.ColumnGap;
+                room -= held(start) + FamilySpace.ColumnGap;
             }
 
-            if (right?.Ways.FirstOrDefault(w => Wide(w) <= room) is { } end)
+            if (right?.Ways.FirstOrDefault(w => held(w) <= room) is { } end)
             {
                 At(width - Wide(end), end, ColourRole.TextSecondary);
             }
