@@ -47,6 +47,14 @@ internal sealed partial class UnplacedPageView
             }
         }
 
+        public event Action<string>? IconDrawn
+        {
+            add => desk.IconDrawn += value;
+            remove => desk.IconDrawn -= value;
+        }
+
+        public void Drew(string key, GhostIcon picture) => desk.Drew(key, picture);
+
         /// <summary>Every icon paints the page's selection as it is now.</summary>
         public void Paint() => Painted?.Invoke();
 

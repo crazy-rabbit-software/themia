@@ -147,7 +147,7 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   `www.`, a Windows location's or a Settings page's name, a file's name without its extension), else
   "App layout" for a layout nobody named, and its tile's name ("Shortcut", [S-5611]) while it opens nothing
   yet (`OwnIconRules.Name`, `DerivedName`).
-- **[S-9503]** An own icon's icon, best first (`OwnIcons.Choose`): the user's **picture** while its file
+- **[S-9503]** An own icon's icon, best first (`OwnIcons.Choose`, a picture's file rules `PictureFiles`): the user's **picture** while its file
   reads (png, jpg, bmp, gif, ico or svg; a local file of at most 16 MB; an `.ico` through the shell, an
   `.svg` rasterised at the size, an animated GIF held still), the user's **emoji** (exactly one grapheme,
   filling the icon's square), the icon a dropped `.url` **named** (`IconFile=`, [S-9508]), then the

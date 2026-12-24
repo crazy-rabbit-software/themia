@@ -107,7 +107,7 @@ internal sealed partial class AppHost : IDesktopDesk
     private void StartDesk()
     {
         HostDesktopItems.Instance.Desk = this;
-        HostDesktopItems.Instance.OwnPictures = OwnPictureAsync;
+        HostDesktopItems.Instance.OwnIcon = OwnIconOf;
         DressFenced();
         HostDesktopItems.Instance.Changed += OnDeskListingChanged;
         HostFileClipboard.Instance.Changed += RepaintDesk;
@@ -124,7 +124,7 @@ internal sealed partial class AppHost : IDesktopDesk
         StateChanged -= OnDeskStateChanged;
         HostFileClipboard.Instance.Changed -= RepaintDesk;
         HostDesktopItems.Instance.Changed -= OnDeskListingChanged;
-        HostDesktopItems.Instance.OwnPictures = null;
+        HostDesktopItems.Instance.OwnIcon = null;
         HostDesktopItems.Instance.Desk = null;
     }
 
@@ -1277,33 +1277,8 @@ internal sealed partial class AppHost : IDesktopDesk
             : State.Views.SelectMany(v => v.Widgets).Select(w => w.Config).OfType<IDesktopItemConfig>()
                 .FirstOrDefault(c => c.Item.Length == 0 && DesktopItemKeys.Comparer.Equals(DesktopItemKeys.Of(c), key));
 
-    /// <summary>[S-21750] The icon <paramref name="key"/> names as a sort, a fence's search and its layout read it: the listing's item, an own icon with the files under its name as drawn, else what the key says.</summary>
-    public DesktopItem ItemOf(string key)
-        => HostDesktopItems.Instance.Find(key) ?? new DesktopItem(key, OwnIconOf(key)?.OwnName ?? DesktopItemKeys.FallbackName(key), DesktopItemKind.File);
-
-    /// <summary>
-    /// [S-21750] An own icon's picture where its fence draws it small (its marks, the rolled-up title bar): the one its view on
-    /// the desktop keeps ([S-5564]), else a drive's or a device's as
-    /// it is remembered ([S-21777]: a fence rolled up since the start drew none of its icons), else the shell's icon of a local
-    /// target; a network path is never looked at ([S-9504]).
-    /// </summary>
-    private async Task<ImageSource?> OwnPictureAsync(string key, int pixels)
-    {
-        if (Surfaces.Select(s => s.PictureOf(key)).FirstOrDefault(p => p is not null) is { } picture)
-        {
-            return AppIcons.ToBitmap(picture);
-        }
-
-        var icon = OwnIconOf(key);
-        if (icon?.Thing is { } thing)
-        {
-            return await ThingPictures.GetAsync(DeskThings.Remembered(thing), pixels, LogoTheme.Dark, shell: false, HostFileIcons.Instance).ConfigureAwait(true);
-        }
-
-        return icon is { Layout: null } own && LaunchTargets.Classify(own.Target) is { Kind: LaunchKind.LocalPath or LaunchKind.ShellNamespace } target && LaunchTargets.MayProbe(target)
-            ? await AppIconSource.GetAsync(target.Value, pixels, LogoTheme.Dark).ConfigureAwait(true)
-            : null;
-    }
+    /// <inheritdoc cref="HostDesktopItems.ItemOf"/>
+    public DesktopItem ItemOf(string key) => HostDesktopItems.Instance.ItemOf(key);
 
     /// <summary>
     /// [S-5555] What a sort reads of one item: a file's size, extension and last write, a folder's last

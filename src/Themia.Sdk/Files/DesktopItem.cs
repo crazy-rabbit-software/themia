@@ -26,7 +26,17 @@ public enum DesktopItemKind
 /// <param name="Name">Its name as Explorer's desktop shows it (no <c>.lnk</c>; extensions as Explorer's setting says).</param>
 /// <param name="Kind">File, folder, shortcut or shell item.</param>
 /// <param name="Hidden">[S-5547] A hidden item, listed because Explorer's "Hidden items" is on: drawn faded, as Explorer draws it.</param>
-public sealed record DesktopItem(string Key, string Name, DesktopItemKind Kind, bool Hidden = false);
+public sealed record DesktopItem(string Key, string Name, DesktopItemKind Kind, bool Hidden = false)
+{
+    /// <summary>[S-21778] An own icon's chosen emoji, drawn where it has no picture; null for any other item.</summary>
+    public string? Emoji { get; init; }
+
+    /// <summary>[S-21778] What its icon is drawn from beyond its key; another is another icon. Never shown nor logged.</summary>
+    public string Look { get; init; } = string.Empty;
+
+    /// <summary>[S-21778] What a small icon of it was drawn for: the same again is the same icon.</summary>
+    public string Drawn => Look.Length == 0 ? Key : $"{Key}\t{Look}";
+}
 
 /// <summary>[S-5510] [S-5530] Desktop item keys: what one is, how two compare, and what opening one launches.</summary>
 public static class DesktopItemKeys

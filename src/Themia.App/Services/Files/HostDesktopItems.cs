@@ -8,6 +8,7 @@ using Themia.Core.Files;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 
 namespace Themia.App.Services.Files;
@@ -86,6 +87,9 @@ internal sealed class HostDesktopItems : IDesktopItems
     public static HostDesktopItems Instance { get; } = new();
 
     private LoadCache<ImageSource> _icons = new(IconCap, StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>How often the shell said its icons changed.</summary>
+    private int _iconRound;
     private readonly List<(string Old, string New)> _renames = [];
     private IReadOnlyList<DesktopItem> _items = [];
     private Dictionary<string, DesktopItem> _byKey = new(DesktopItemKeys.Comparer);
@@ -117,8 +121,36 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// <summary>The host's side of the gestures, installed at start; null in a debug render.</summary>
     public IDesktopDesk? Desk { get; set; }
 
-    /// <summary>[S-21750] The picture of the own icon under a key at so many pixels, null when it has none: set by the host at start, and by a render of fences.</summary>
-    public Func<string, int, Task<ImageSource?>>? OwnPictures { get; set; }
+    /// <summary>[S-21750] The own icon under a key, null when there is none: set by the host at start, and by a render of fences.</summary>
+    public Func<string, IDesktopItemConfig?>? OwnIcon { get; set; }
+
+    /// <summary>[S-21778] The own icons as their cards last drew them.</summary>
+    private readonly KeptIcons _kept = new();
+
+    /// <inheritdoc />
+    public event Action<string>? IconDrawn;
+
+    /// <inheritdoc />
+    public void Drew(string key, GhostIcon picture)
+    {
+        // A preview's icon is none of the desktop's.
+        if (OwnIcon?.Invoke(key) is not { } own || !_kept.Keep(key, own, picture))
+        {
+            return;
+        }
+
+        try
+        {
+            IconDrawn?.Invoke(key);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, "a listener of the drawn icons threw", ex);
+        }
+    }
+
+    /// <summary>[S-21750] The icon <paramref name="key"/> names as a sort, a fence's search and its layout read it: the listing's item, else an own icon under its name as drawn.</summary>
+    public DesktopItem ItemOf(string key) => Find(key) ?? SmallIcons.Item(key, OwnIcon?.Invoke(key), _kept);
 
     /// <inheritdoc />
     public DesktopItem? Find(string? key) => key is not null && _byKey.TryGetValue(key, out var item) ? item : null;
@@ -281,10 +313,42 @@ internal sealed class HostDesktopItems : IDesktopItems
         ArgumentNullException.ThrowIfNull(item);
         if (DesktopItemKeys.IsOwn(item.Key))
         {
-            return OwnPictures?.Invoke(item.Key, pixels) ?? Task.FromResult<ImageSource?>(null);
+            return OwnPictureAsync(item.Key, pixels);
         }
 
         return LoadWatch.Of(_icons.GetAsync(IconKey(item, pixels), () => AppIcons.LoadOverlaidAsync(item.Key, item.Name, item.Kind, pixels)));
+    }
+
+    /// <summary>
+    /// [S-21750] An own icon's picture where its fence draws it small (its marks, the rolled-up title bar): the one its card last drew,
+    /// else, where none drew it yet ([S-21778]), the user's picture, none for an emoji (the slot draws it), a drive's or
+    /// a device's as it is remembered ([S-21777]), the shell's icon of a local target; a network path is never looked at ([S-9504]).
+    /// </summary>
+    private async Task<ImageSource?> OwnPictureAsync(string key, int pixels)
+    {
+        if (OwnIcon?.Invoke(key) is not { } own)
+        {
+            return null;
+        }
+
+        if (_kept.Of(key, own) is { } kept)
+        {
+            return AppIcons.ToBitmap(kept);
+        }
+
+        if (SmallIcons.Choose(own, pictureReadable: true) == SmallIconSource.Picture
+            && await IconPictures.LoadAsync(own.IconPicture!, pixels, LogoTheme.Dark).ConfigureAwait(true) is { } picture)
+        {
+            return picture;
+        }
+
+        return SmallIcons.Choose(own, pictureReadable: false) switch
+        {
+            SmallIconSource.Thing => await ThingPictures.GetAsync(DeskThings.Remembered(own.Thing!), pixels, LogoTheme.Dark, shell: false, HostFileIcons.Instance).ConfigureAwait(true),
+            SmallIconSource.Target when LaunchTargets.Classify(own.Target) is { Kind: LaunchKind.LocalPath or LaunchKind.ShellNamespace } target && LaunchTargets.MayProbe(target)
+                => await AppIconSource.GetAsync(target.Value, pixels, LogoTheme.Dark).ConfigureAwait(true),
+            _ => null,
+        };
     }
 
     private static string IconKey(DesktopItem item, int pixels)
@@ -339,6 +403,7 @@ internal sealed class HostDesktopItems : IDesktopItems
         if (change.IconsChanged)
         {
             _icons = new(IconCap, StringComparer.OrdinalIgnoreCase);
+            _iconRound++;
         }
 
         Read();
@@ -415,6 +480,12 @@ internal sealed class HostDesktopItems : IDesktopItems
 #endif
     private void Adopt(IReadOnlyList<DesktopItem> items)
     {
+        // [S-21778] The shell's icons changed since the start: a small icon drawn before is of another look.
+        if (_iconRound > 0)
+        {
+            items = [.. items.Select(i => i with { Look = _iconRound.ToString(System.Globalization.CultureInfo.InvariantCulture) })];
+        }
+
         _items = items;
         _byKey = new Dictionary<string, DesktopItem>(DesktopItemKeys.Comparer);
         foreach (var item in items)
@@ -472,7 +543,7 @@ internal sealed class NoFences : IDesktopFences
     public string? DesktopFolder => null;
 
     public DesktopItem ItemOf(string key)
-        => HostDesktopItems.Instance.Find(key) ?? new DesktopItem(key, DesktopItemKeys.FallbackName(key), DesktopItemKind.File);
+        => HostDesktopItems.Instance.ItemOf(key);
 
     public void Scroll(string fenceId, int rows)
     {

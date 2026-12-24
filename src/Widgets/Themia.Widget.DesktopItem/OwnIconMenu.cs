@@ -126,7 +126,7 @@ internal static class OwnIconMenu
         var lines = new List<SettingsLine>
         {
             // The chosen file is checked again by SetPicture: a picker can hand back a network path.
-            new SettingsCommand(DesktopItemStr.WidgetsC_Shortcuts_Icon_Picture.Text(), DesktopItemStr.WidgetsC_Shortcuts_Icon_Picture.Text(), Glyphs.Photo, () => _ = FolderBrowse.PickFileAsync(OwnIcons.PictureExtensions, path =>
+            new SettingsCommand(DesktopItemStr.WidgetsC_Shortcuts_Icon_Picture.Text(), DesktopItemStr.WidgetsC_Shortcuts_Icon_Picture.Text(), Glyphs.Photo, () => _ = FolderBrowse.PickFileAsync(PictureFiles.PictureExtensions, path =>
             {
                 if (OwnIcons.SetPicture(config, path))
                 {

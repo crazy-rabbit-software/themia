@@ -93,12 +93,6 @@ internal sealed partial class DesktopWindow
         image.Height = picture.Height / picture.PixelsPerDip;
     }
 
-    /// <summary>[S-21750] The picture the icon under <paramref name="key"/> keeps on this surface ([S-5564]), or null when none is drawn here.</summary>
-    internal Themia.Core.Files.GhostIcon? PictureOf(string key)
-        => _cards.Where(c => c.Model.Config is IDesktopItemConfig icon && DesktopItemKeys.Comparer.Equals(DesktopItemKeys.Of(icon), key))
-            .Select(c => (c.View as IDesktopIconView)?.DragIcon)
-            .FirstOrDefault(p => p is { Drawable: true });
-
     private Image MakeDragImage()
     {
         // Never hit-testable: the drop is found under it. [S-13713] Over every layer, the bar's flyouts too, as the system's

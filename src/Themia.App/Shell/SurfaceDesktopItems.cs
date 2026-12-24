@@ -48,6 +48,14 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
         remove => inner.Changed -= value;
     }
 
+    public event Action<string>? IconDrawn
+    {
+        add => inner.IconDrawn += value;
+        remove => inner.IconDrawn -= value;
+    }
+
+    public void Drew(string key, GhostIcon picture) => inner.Drew(key, picture);
+
     public DesktopItem? Find(string? key) => inner.Find(key);
 
     public bool IsSelected(string key) => inner.IsSelected(key);

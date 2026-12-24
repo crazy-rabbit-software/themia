@@ -25,6 +25,12 @@ public interface IDesktopItems
     /// <summary>Raised on the UI thread when the items, the selection, its look, a rename box or a drag's target changed.</summary>
     event Action? Changed;
 
+    /// <summary>[S-21778] A card drew the own icon under <paramref name="key"/> as <paramref name="picture"/>: what a fence draws small of it from now on.</summary>
+    void Drew(string key, GhostIcon picture);
+
+    /// <summary>[S-21778] Raised on the UI thread with an own icon's key when a card drew it another picture than before.</summary>
+    event Action<string>? IconDrawn;
+
     /// <summary>[S-5540] Whether <paramref name="key"/> is selected.</summary>
     bool IsSelected(string key);
 
