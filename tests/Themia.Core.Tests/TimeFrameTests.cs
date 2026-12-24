@@ -171,6 +171,67 @@ public sealed class TimeFrameTests
         }
     }
 
+    /// <summary>
+    /// What a card says of its widget, whatever the form words it as: its name (the title bar's from a panel on, there only where the user
+    /// leaves it), its figure, when that is, a button. A card that only says a sentence has it, or the button that sets it up, for all of them.
+    /// </summary>
+    private static (bool Name, bool Figure, bool When, bool Buttons) Said(TimeShown shown, TimePlan plan, bool barred)
+    {
+        var sentence = shown.Says is not null && (plan.Buttons.Count > 0 || plan.Texts.Count > 0);
+        return (sentence || plan.Form == TimeForm.Panel || plan.Texts.Any(t => t.Part == TimePart.Name),
+            sentence || plan.Runs.Count > 0 || plan.Texts.Any(t => t.Part is TimePart.Figure or TimePart.Glyph),
+            plan.Texts.Any(t => t.Part is TimePart.Context or TimePart.FactValue),
+            plan.Buttons.Count > 0 || (barred && shown.Actions.Count > 0));
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S21512_a_card_that_holds_another_says_all_that_one_says_in_every_form(string kind)
+    {
+        var shown = Of(kind);
+        var faults = new List<string>();
+        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+        {
+            (bool Name, bool Figure, bool When, bool Buttons) At(int width, int height)
+                => Said(shown, Card(shown, width, height, hidden, bare), !hidden && width >= TimeFrameLayout.PanelWidth && height >= TimeFrameLayout.PanelHeight);
+
+            for (var width = 20; width <= 800; width += 10)
+            {
+                for (var height = 20; height <= 800; height += 10)
+                {
+                    var small = At(width, height);
+                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
+                    {
+                        // Ringing, the buttons that answer it come before the words of when it stops.
+                        var large = At(w, h);
+                        if ((small.Name && !large.Name) || (small.Figure && !large.Figure) || (small.When && !large.When && (small.Buttons || shown.Answers.Count == 0)) || (small.Buttons && !large.Buttons))
+                        {
+                            faults.Add($"{width}x{height} {small} > {w}x{h} {large} hidden {hidden} bare {bare}");
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(faults.Count == 0, $"{kind}: {faults.Count}: {string.Join(" | ", faults.Take(12))}");
+    }
+
+    [Theory]
+    [InlineData("ringing", 260, 80)]
+    [InlineData("ringing", 260, 90)]
+    [InlineData("ringing", 400, 100)]
+    [InlineData("ringing", 200, 120)]
+    [InlineData("ringing", 200, 130)]
+    [InlineData("countdown", 190, 30)]
+    [InlineData("countdown", 200, 30)]
+    [InlineData("countdown", 200, 40)]
+    public void S21512_a_ring_says_that_it_rings_beside_its_answers_and_a_countdown_its_day_beside_its_name(string kind, int width, int height)
+    {
+        var said = Said(Of(kind), Card(Of(kind), width, height), width >= TimeFrameLayout.PanelWidth && height >= TimeFrameLayout.PanelHeight);
+        Assert.True(said is { Name: true, Figure: true, When: true }, $"{said}");
+        Assert.Equal(kind == "ringing", said.Buttons);
+    }
+
     [Theory]
     [MemberData(nameof(Kinds))]
     public void S21512_every_text_is_on_a_step(string kind)
@@ -264,6 +325,64 @@ public sealed class TimeFrameTests
     [InlineData(60, 0)]
     public void S21513_a_title_bars_three_buttons_give_way_together_before_the_title_is_cut(double card, int stand)
         => Assert.Equal(stand, TimeFrameLayout.BarButtons(card - 24, 72, 3));
+
+    [Fact]
+    public void S21513_a_wider_tile_never_has_a_shorter_name_nor_cuts_one_that_has_a_shorter_wording()
+    {
+        var pomodoro = Stopwatch() with { Name = "Focus 2 of 4", ShortName = "Focus 2", Mini = new TimePair(new TimeWord("Focus 2"), new TimeWord("12:34")) };
+        foreach (var shown in new[] { pomodoro, Stopwatch() with { ShortName = "Lap 6" } })
+        {
+            foreach (var height in new[] { 90, 100, 120 })
+            {
+                var before = (Letters: 0, Buttons: 0);
+                for (var width = 100; width <= 800; width += 2)
+                {
+                    var plan = Card(shown, width, height);
+                    var name = Assert.Single(plan.Texts, t => t.Part == TimePart.Name);
+                    var at = $"{shown.Name} {width}x{height}: {name.Text}, {plan.Buttons.Count} buttons";
+                    Assert.True(name.Box.Width >= Math.Floor(Measures().Wide(name.Text, name.Size, name.Strong)), $"{at}: cut");
+                    Assert.True(name.Text.Length >= before.Letters, $"{at}: shorter than one step narrower");
+                    Assert.True(plan.Buttons.Count >= before.Buttons, $"{at}: a button goes");
+                    before = (name.Text.Length, plan.Buttons.Count);
+                }
+
+                Assert.Equal((shown.Name.Length, 3), before);
+            }
+        }
+    }
+
+    [Fact]
+    public void S21510_a_sentence_with_no_room_falls_to_the_line_and_never_to_the_lone_word()
+    {
+        var shown = Unset() with { Says = "Do not disturb is on until you turn it off", Name = "Focus", Actions = [], Line = new TimePair(new TimeWord("Focus"), new TimeWord("On")), Mini = new TimePair(new TimeWord("Focus"), new TimeWord("On")), Short = new TimeWord("On"), Tiny = new TimeWord("On") };
+        foreach (var (width, height) in new[] { (80, 20), (90, 30), (100, 30), (120, 30), (100, 40) })
+        {
+            Assert.Equal(["Focus", "On"], Card(shown, width, height).Texts.Select(t => t.Text));
+        }
+    }
+
+    [Fact]
+    public void S21515_the_aside_goes_before_a_button_and_no_state_moves_one()
+    {
+        // "Stopwatch" beside three glyph buttons: running, "paused", "done".
+        const double Title = 68;
+        var stood = false;
+        for (var card = 200; card <= 300; card++)
+        {
+            var room = card - 24;
+            var buttons = TimeFrameLayout.BarButtons(room, Title, 3);
+            Assert.Equal(3, buttons);
+            foreach (var aside in new double[] { 0, 48, 36 })
+            {
+                var stands = TimeFrameLayout.BarAside(room, Title, aside, TimeFrameLayout.GlyphsWide(buttons));
+                Assert.Equal(aside > 0 && Title + aside + 76 <= room, stands);
+                stood |= stands;
+            }
+        }
+
+        Assert.True(stood);
+        Assert.False(TimeFrameLayout.BarAside(176, Title, 48, TimeFrameLayout.GlyphsWide(3)));
+    }
 
     [Fact]
     public void S21513_no_title_is_cut_beside_more_than_one_button()

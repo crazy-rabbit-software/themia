@@ -95,6 +95,7 @@ public sealed partial class TimeFrameView : Grid
     }
 
     private WidgetArea _slot;
+    private string _aside = string.Empty;
 
     private void Stand()
     {
@@ -107,7 +108,7 @@ public sealed partial class TimeFrameView : Grid
     public void Show(TimeShown shown, string aside = "")
     {
         _shown = shown ?? throw new ArgumentNullException(nameof(shown));
-        Head.Head.Aside = aside;
+        _aside = aside ?? string.Empty;
         Head.Head.Overview(shown.Short.Glyph ? string.Empty : shown.Short.Text, shown.Short.Role ?? ColourRole.TextSecondary);
         Bar(shown);
         _face.Show(shown);
@@ -158,16 +159,32 @@ public sealed partial class TimeFrameView : Grid
         Fold();
     }
 
-    /// <summary>The bar's glyph buttons that stand at the card's width (<see cref="TimeFrameLayout.BarButtons"/>).</summary>
+    /// <summary>The bar's glyph buttons that stand at the card's width (<see cref="TimeFrameLayout.BarButtons"/>), and the aside where they leave it room.</summary>
     private void Fold()
     {
-        if (_glyphs.Children.Count == 0 || !_area.IsMeasured)
+        if (!_area.IsMeasured)
         {
+            Head.Head.Aside = _aside;
             return;
         }
 
         var chevron = Head.Head.Rolled is null ? 0 : FamilyShape.LineButton;
-        var stand = TimeFrameLayout.BarButtons(_area.Width - (2 * HeadLayout.SideInset(Head.Head.EdgeToEdge)) - chevron, Head.Head.TitleRoom, _glyphs.Children.Count);
+        var room = _area.Width - (2 * HeadLayout.SideInset(Head.Head.EdgeToEdge)) - chevron;
+        var (name, aside) = Head.Head.Rooms(_aside);
+        var stand = TimeFrameLayout.BarButtons(room, name, _glyphs.Children.Count);
+        var trail = TimeFrameLayout.GlyphsWide(stand);
+        if (_words.Children.Count > 0)
+        {
+            _words.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            trail = _words.DesiredSize.Width;
+        }
+
+        Head.Head.Aside = TimeFrameLayout.BarAside(room, name, aside, trail) ? _aside : string.Empty;
+        if (_glyphs.Children.Count == 0)
+        {
+            return;
+        }
+
         for (var i = 0; i < _glyphs.Children.Count; i++)
         {
             _glyphs.Children[i].Visibility = i < stand ? Visibility.Visible : Visibility.Collapsed;
