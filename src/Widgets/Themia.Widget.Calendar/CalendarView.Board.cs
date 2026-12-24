@@ -94,7 +94,7 @@ internal sealed partial class CalendarView
         var parts = _config switch
         {
             CalendarDayConfig => DayBoard.Of(facts, _anchor, laid, tall, Head.Visibility == Visibility.Visible ? double.PositiveInfinity : CalendarForms.Reach(_config, WidestTitle, _problems.Count > 0, _card.Width)),
-            CalendarWeekConfig week => WeekBoard.Of(facts, Range().First, week.Style == WeekStyle.Hours, laid, tall, figured: _figure.Inlines.Count > 0),
+            CalendarWeekConfig week => WeekBoard.Of(facts, Range().First, week.Style == WeekStyle.Hours, laid, tall, figured: Head.Phrase is not null),
             _ => AgendaBoard.Of(facts, ComingLines(facts), laid, tall),
         };
         var panel = new BoardPanel(side, over.Top);

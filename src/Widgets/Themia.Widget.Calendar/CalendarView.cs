@@ -70,8 +70,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>[S-20231] Back and forward in the head, giving way together and after the title is cut ([S-16232]).</summary>
     private readonly LineParts _paging = new() { ButtonsPaired = true, NameGivesWayFirst = true };
 
-    /// <summary>[S-21827] [S-21888] What the bar says of its period before the buttons: "Week 52", "12 h booked", "2h 45m to come".</summary>
-    private readonly TextBlock _figure = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly Border _back;
     private readonly Border _forward;
     private readonly List<IDisposable> _hovers = [];
@@ -109,11 +107,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _state = new(Glyphs.Calendar, host) { Visibility = Visibility.Collapsed };
         _status = new KitStatus(host);
 
-        // [S-20231] Back and forward, the head's own parts, after the period's figure.
-        Family.Figures(_figure);
-        _figure.VerticalAlignment = VerticalAlignment.Center;
-        _paging.Add(LinePartKind.Label, _figure);
-        _paging.Want(_figure, false);
+        // [S-20231] Back and forward, the head's own parts, after its phrase.
         _back = _paging.Add(LinePartKind.Button, ToolLine.Button(ChevronLeft, CalendarStr.WidgetsA_Calendar_Previous.Text(), () => Navigate(-1)));
         _forward = _paging.Add(LinePartKind.Button, ToolLine.Button(ChevronRight, CalendarStr.Common_Next.Text(), () => Navigate(1)));
         _paging.Want(_back, false);

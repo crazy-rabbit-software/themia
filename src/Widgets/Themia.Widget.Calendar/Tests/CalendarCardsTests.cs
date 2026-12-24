@@ -120,7 +120,7 @@ public sealed class CalendarCardsTests
         => BoxWalk.Contain($"month, lines {lines}, bar {bar}", (width, height) =>
         {
             var card = Month(width, height, lines: lines, bar: bar);
-            string[] titled = bar && MonthBar(width, height) && width >= CardBar.YearFigureWidth ? ["week"] : card.Days is { Numbers: > 0 } ? ["week"] : [];
+            string[] titled = bar && MonthBar(width, height) && CalendarForms.Figured(width, 110, 45, marked: false) ? ["week"] : card.Days is { Numbers: > 0 } ? ["week"] : [];
             return card.Parts.SelectMany(p => (string[])(p.Part switch
             {
                 MonthPart.Day or MonthPart.Date => ["today"],

@@ -425,8 +425,10 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   four days of a week or more (a daily standup) is the first to leave; the rest a day has is "+2" beside its number. Today leaves out what is over; a declined event is
   struck. Tests `CalendarCardsTests.S21825_`.
 - **[S-21826]** **Dots went**: what the dots counted the mark says as time. The month's styles are **Month**, a new one's, and **Events**.
-- **[S-21827]** **The bar's figure**, before its buttons, in the quiet text: the week of the chosen day or today ("Week 52", from 280 wide), the year's ("Week 52 · 8
-  days left", in the current year), the strip's booked hours ("12h booked", from 260). It says nothing on a month or a year without today.
+- **[S-21827]** **The bar's phrase** (`Head.Phrase`, root [S-21603]), before its buttons: the week of the chosen day or today ("Week 52"), the year's ("Week 52 · 8 days
+  left", in the current year, "Week 52" where that is all there is room for), the strip's booked hours ("12h booked"). From 280 wide, where title, arrows and search
+  have their room beside it (`CalendarForms.Figured`, as a board's, [S-21883]). The title is a date: the phrase never outlasts its letters (`HeadPhrase.NoFigure`, root
+  [S-22488]). It says nothing on a month or a year without today.
 - **[S-21828]** **The chosen day's events, then the days after it**, are the calendars' one row of an event ([S-21870]) under a heading a day: rows of 40, 30 where one
   line has the room, 60 in a card under 180 wide. Beside the month or the columns the day itself has a heading and its free time stands between its events. An
   event opens where it lives ([S-2040]); Join joins its meeting.

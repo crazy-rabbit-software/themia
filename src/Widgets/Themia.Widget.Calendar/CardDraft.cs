@@ -30,9 +30,6 @@ public static class CardBar
     /// <summary>A narrower card has its one line of words in the middle, up to its sides.</summary>
     public const double Middled = 60;
 
-    /// <summary>From here the bar has its figure ("Week 52") before its buttons.</summary>
-    public const double FigureWidth = 260, YearFigureWidth = 280;
-
     /// <summary>The bar's height at 100 %.</summary>
     public const double Band = 30;
 
