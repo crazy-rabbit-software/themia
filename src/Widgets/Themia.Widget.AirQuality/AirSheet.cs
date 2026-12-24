@@ -40,8 +40,15 @@ public static class AirSheet
             PairName = [name],
             PairValue = both,
             Stack = [AnswerLine.Caption(name), AnswerLine.Strong(index), AnswerLine.Caption(word)],
-            StackMore = air.End is { } end ? [AnswerLine.Caption(AirQualityStr.Online_Air_Say_UntilLabel.Text()), AnswerLine.Caption(Texts([AirText.WhenShort(end), AirText.WhenShort(end, NameWidth.Short)]))]
-                : ends.Count > 0 ? [AnswerLine.Caption(Texts(ends))] : [],
+
+            // How long the word holds: never without the word.
+            StackMore = air.End is { } end
+                ?
+                [
+                    AnswerLine.Caption(AirQualityStr.Online_Air_Say_UntilLabel.Text()) with { Refers = true },
+                    AnswerLine.Caption(Texts([AirText.WhenShort(end), AirText.WhenShort(end, NameWidth.Short)])) with { Refers = true },
+                ]
+                : ends.Count > 0 ? [AnswerLine.Caption(Texts(ends)) with { Refers = true }] : [],
 
             // The word on a line of its own: a long one beside the number would leave the number alone.
             TwoLines = [AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])), AnswerLine.Strong(index), AnswerLine.Caption(word)],
