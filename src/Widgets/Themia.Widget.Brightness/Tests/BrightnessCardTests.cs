@@ -136,6 +136,17 @@ public sealed class BrightnessCardTests
         }
     }
 
+    [Theory]
+    [InlineData(20)]
+    [InlineData(80)]
+    public void S21010_a_full_level_in_the_narrowest_card_stands_smaller_and_in_the_middle(double height)
+    {
+        var figure = Assert.Single(Assert.Single(Plan(20, height, Shown(null, BrightnessScreens.All, 100)).Levels).Texts);
+        Assert.Equal(("100", AnswerType.Least.FontSize), (figure.Says.Text, figure.Step.FontSize));
+        Assert.Equal(Math.Ceiling(figure.Step.LineHeight), figure.Box.Height);
+        Assert.InRange(figure.Box.Y + (figure.Box.Height / 2), (height / 2) - 0.5, (height / 2) + 0.5);
+    }
+
     [Fact]
     public void S21010_the_forms_say_the_figure_and_whose_it_is()
     {
