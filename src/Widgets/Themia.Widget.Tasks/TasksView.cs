@@ -181,16 +181,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         ? Stated(KitScreenKind.Problem, Explain(_feed?.Failure), accounts: true)
         : Unread(_feed?.Failure);
 
-    /// <summary>[S-22529] [S-22523] What could not be read, to try again; for want of a network with its picture and its short words.</summary>
     private KitScreen Unread(AccountException? failure)
-    {
-        var offline = failure?.ToFetchStatus() == FetchStatus.Offline;
-        return Stated(KitScreenKind.Problem, Explain(failure), fix: new KitFix(TasksStr.Connect_TryAgain.Text(), Refresh)) with
-        {
-            Offline = offline,
-            Shorter = offline ? FetchState.Shorter(FetchStatus.Offline) : [],
-        };
-    }
+        => TaskFreshness.Unread(Strings.Current, failure, Explain(failure), new KitFix(TasksStr.Connect_TryAgain.Text(), Refresh));
 
     /// <summary>[S-603] One list on this PC is shown (or none is left to show), with its own order.</summary>
     private bool IsLocal => _config.Source == TaskSource.Local && !Merged;

@@ -1,6 +1,7 @@
 using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -51,6 +52,31 @@ public sealed class TaskFreshnessTests
         Assert.Equal(new KitOutcome("Work", FetchStatus.Offline), TaskFreshness.Outcome(new TaskAccountRead("Work", Held: true, Failure: offline)));
         Assert.Equal(new KitOutcome("Work", FetchStatus.Offline, HeldAt: at), TaskFreshness.Outcome(new TaskAccountRead("Work", Held: true, Loaded: true, Failure: offline, FetchedAt: at)));
         Assert.Equal(new KitOutcome("Work", FetchStatus.Ok, HeldAt: at), TaskFreshness.Outcome(new TaskAccountRead("Work", Held: true, Loaded: true, FetchedAt: at)));
+    }
+
+    [Fact]
+    public void S617_without_a_network_a_card_with_no_title_bar_names_itself_and_has_the_networks_picture()
+    {
+        var sentence = FetchState.Message(Locale.En, FetchStatus.Offline);
+        var screen = TaskFreshness.Unread(Locale.En, new AccountException(AccountError.Offline, "no network"), sentence, new KitFix("Try again", () => { }));
+        Assert.True(screen.Offline);
+        Assert.Equal("Try again", screen.Fix?.Label);
+
+        var state = new ItemListState(StatusKind.Problem, "x", screen.Sentence) { Nameless = screen.Nameless, Shorter = screen.ShorterIn(Locale.En) };
+        Assert.Equal([$"Errands: {sentence}", .. state.Wordings], state.Said(Locale.En, "Errands"));
+        Assert.Equal(state.Wordings, state.Said(Locale.En, null));
+    }
+
+    [Theory]
+    [InlineData(null, false)]
+    [InlineData(AccountError.Forbidden, false)]
+    [InlineData(AccountError.NotFound, false)]
+    [InlineData(AccountError.Unreachable, true)]
+    [InlineData(AccountError.TimedOut, true)]
+    public void S617_only_a_sentence_every_widget_shares_needs_the_name(AccountError? error, bool nameless)
+    {
+        var screen = TaskFreshness.Unread(Locale.En, error is { } e ? new AccountException(e, "x") : null, "a sentence", new KitFix("Try again", () => { }));
+        Assert.Equal((nameless, false), (screen.Nameless, screen.Offline));
     }
 
     [Fact]

@@ -33,6 +33,23 @@ public static class TaskFreshness
     }
 
     /// <summary>
+    /// [S-617] A list, or the lists of an account, that could not be read, with nothing held: <paramref name="sentence"/> and the way to try again.
+    /// Without a network it has the network's picture and short words ([S-22529], [S-22523]). A sentence every widget shares ("No network") names
+    /// nothing, so a card without a title bar says its name before it ([S-22530]); Tasks' own ("Could not read the tasks.") need none.
+    /// </summary>
+    public static KitScreen Unread(Locale locale, AccountException? failure, string sentence, KitFix fix)
+    {
+        var offline = failure?.Error == AccountError.Offline;
+        return new KitScreen(KitScreenKind.Problem, sentence, false, [])
+        {
+            Fix = fix,
+            Offline = offline,
+            Nameless = failure?.Error is not (null or AccountError.SignInRequired or AccountError.Forbidden or AccountError.NotFound or AccountError.UnknownAccount),
+            Shorter = offline ? FetchState.Shorter(locale, FetchStatus.Offline) : [],
+        };
+    }
+
+    /// <summary>
     /// [S-18858] One account's part of the list over every account, as the kit's outcome: signing in again, its lists that
     /// could not be read, no list at all, its feed not held yet (loading), a feed that failed with nothing held, else the
     /// feed's own outcome (<see cref="Outcomes"/>).
