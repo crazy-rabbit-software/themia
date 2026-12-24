@@ -149,7 +149,7 @@ public sealed class EventRowTests
         // Under 260 the time stands over it, and what the event runs into is said there.
         Assert.Equal("in 18m · " + row.Range, EventRowLayout.Of(row with { Places = [] }, 200, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
         Assert.Equal($"in 18m · {row.Range} · Room 4.12", EventRowLayout.Of(row, 259, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
-        Assert.Equal("in 18m · Room 4.12 · Ana Silva", EventRowLayout.Of(row with { Organizer = "Ana Silva" }, 330, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
+        Assert.Equal("in 18m · Room 4.12 · Ana Silva", EventRowLayout.Of(row with { Organizer = "Ana Silva" }, 335, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
         Assert.EndsWith(" · overlaps", EventRowLayout.Of(Row(7), 200, 60, 60, Real, folds: true).Of(EventPart.Start)!.Text, StringComparison.Ordinal);
 
         // Join comes where a name of the held measure stands beside it, whatever this one's length; its one line in a low box says how long until.
@@ -330,7 +330,7 @@ public sealed class EventRowTests
     }
 
     /// <summary>About the app's type: "Design review: new onboarding" 198, "11:00 AM" 58, "11:00" 35.</summary>
-    private static double Typed(string text, TypeStep step) => Math.Ceiling(text.Sum(c => c is ' ' or ':' or 'i' or 'l' ? 0.27 : c is 'A' or 'M' or 'P' ? 0.8 : 0.555) * step.FontSize);
+    private static double Typed(string text, TypeStep step) => Math.Ceiling(text.Sum(c => c is ' ' or ':' or 'i' or 'l' ? 0.27 : c is 'A' or 'M' or 'P' ? 0.7 : 0.555) * step.FontSize);
 
     [Theory]
     [InlineData("11:00")]
@@ -339,7 +339,7 @@ public sealed class EventRowTests
     {
         var name = EventRowLayout.HeldAlone;
         var row = Row(1) with { Name = name, Start = start, End = start, Brief = "11:00", Range = $"{start}–{start}" };
-        var times = start == "11:00" ? 40 : Math.Ceiling(Typed(start, FamilyType.Body)) + 4;
+        var times = start == "11:00" ? 40.0 : 60;
         var least = Typed(name, FamilyType.BodyStrong) + 1;
         foreach (var height in new[] { 30.0, 40 })
         {
@@ -408,10 +408,11 @@ public sealed class EventRowTests
     }
 
     [Fact]
-    public void S21873_the_time_stands_as_far_from_the_bar_as_the_name()
+    public void S21873_the_time_stands_as_far_from_the_bar_as_the_name_where_that_has_the_room()
     {
         var row = Row(1) with { Start = "11:00 AM", End = "11:45 AM", Brief = "11:00" };
-        var times = EventRowLayout.TimeColumn(Locale.En, (text, step) => Typed(text == "10:00" ? "10:00 AM" : text, step));
+        const double times = 60;
+        var whole = EventRowLayout.Arrivals(times, Typed).Times;
         for (var width = 180.0; width <= 800; width++)
         {
             foreach (var height in new[] { 30.0, 40, 60 })
@@ -419,7 +420,7 @@ public sealed class EventRowTests
                 var fit = EventRowLayout.Of(row, width, height, times, Typed);
                 if (fit.Of(EventPart.Start) is { } time && time.Box.X + time.Box.Width <= fit.Bar.X)
                 {
-                    Assert.True(fit.Bar.X - time.Box.X - Typed(time.Text, time.Step) >= 8, $"{width}x{height}: {time.Text}");
+                    Assert.True(fit.Bar.X - time.Box.X - Typed(time.Text, time.Step) >= (width >= whole && width < whole + 3 ? 5 : 8), $"{width}x{height}: {time.Text}");
                 }
 
                 Assert.Equal(8, fit.Of(EventPart.Name)!.Box.X - fit.Bar.X - fit.Bar.Width);

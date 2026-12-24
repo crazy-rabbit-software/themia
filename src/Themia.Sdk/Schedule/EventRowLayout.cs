@@ -112,7 +112,7 @@ public static class EventRowLayout
         var most = ScheduleWords.Length(Strings.Current, new TimeSpan(23, 45, 0));
         var held = Math.Ceiling(wide(HeldName, FamilyType.BodyStrong)) + Slack;
         double Room(string text, TypeStep step) => Math.Ceiling(wide(text, step)) + Slack + FamilySpace.ColumnGap;
-        var start = TextStart(times);
+        var start = TextStart(Loose(times));
         var join = start + held + FamilySpace.ColumnGap + Button(wide) + CardForms.Side(false);
         var soon = join + Room(Strings.Format(Strings.Current, Str.Schedule_NowLeft, ("time", most)), CaptionStrong);
         var length = join + Room(most, FamilyType.Caption);
@@ -137,8 +137,8 @@ public static class EventRowLayout
     /// <summary>Join's least width and its height; a longer word makes it wider.</summary>
     public const double JoinWidth = 40, JoinHeight = FamilyShape.LineButton;
 
-    /// <summary>The time column's least width, and what stands round the colour bar: 4 before it, 8 after. A time wider than the least column has 4 more before the bar, so the bar has 8 on both sides.</summary>
-    private const double LeastTimes = 40, BarBefore = FamilySpace.S1, BarWide = FamilyShape.Stroke, BarAfter = FamilySpace.S2;
+    /// <summary>The time column's least width, and what stands round the colour bar: 4 before it, 8 after. A time that fills its column has 3 more before the bar where the name has the room, so the bar has 8 on both sides.</summary>
+    private const double LeastTimes = 40, BarBefore = FamilySpace.S1, BarWide = FamilyShape.Stroke, BarAfter = FamilySpace.S2, More = 3;
 
     /// <summary>How much of the text's width the name has where the place stands in a column after it.</summary>
     private const double PlaceShare = 0.55;
@@ -151,26 +151,26 @@ public static class EventRowLayout
     /// <summary>The Caption step in the strong weight: "in 18m".</summary>
     public static TypeStep CaptionStrong => FamilyType.Caption with { SemiBold = true };
 
-    /// <summary>[S-21873] The time column's width in this language and on this clock, the same in every row: "11:00" takes 40, "11:00 AM" its own width and 4, so it stands as far from the colour bar as the name does.</summary>
+    /// <summary>[S-21873] The time column's width in this language and on this clock, the same in every row: "11:00" takes 40, "11:00 AM" 60.</summary>
     public static double TimeColumn(Locale locale, Func<string, TypeStep, double> wide)
     {
         ArgumentNullException.ThrowIfNull(wide);
         var widest = Math.Max(
             wide(LocaleFormat.Time(locale, new TimeOnly(10, 0)), FamilyType.Body),
             wide(LocaleFormat.Time(locale, new TimeOnly(20, 0)), FamilyType.Body));
-        return Kept(widest);
+        return Math.Max(CardForms.Of(LeastTimes), Math.Ceiling(widest / 10) * 10);
     }
 
-    /// <summary>A column for a time <paramref name="widest"/> wide.</summary>
-    private static double Kept(double widest) => widest <= CardForms.Of(LeastTimes) ? CardForms.Of(LeastTimes) : Math.Ceiling(widest) + BarBefore;
+    /// <summary>The column of a row with room to spare: a time that fills it, on the 12-hour clock, stands as far from the colour bar as the name does.</summary>
+    private static double Loose(double times) => times > CardForms.Of(LeastTimes) ? times + More : times;
 
     /// <summary>The column of a row of one line too narrow for a held name beside the whole time: "11:00" of "11:00 AM", and "all day".</summary>
     private static double Brief(double times, Func<string, TypeStep, double> wide)
-        => Math.Min(times, Math.Max(Kept(wide("00:00", FamilyType.Body)), Math.Ceiling(wide(Str.Schedule_AllDay.Text(), FamilyType.Caption))));
+        => Math.Min(times, Math.Max(Math.Max(CardForms.Of(LeastTimes), Math.Ceiling(wide("00:00", FamilyType.Body))), Math.Ceiling(wide(Str.Schedule_AllDay.Text(), FamilyType.Caption))));
 
     /// <summary>The time column of a row in a card <paramref name="card"/> wide, by its width and height alone: the rows of a list have their names at one x.</summary>
     private static double Column(double card, double height, double times, Func<string, TypeStep, double> wide)
-        => height < Dense && card < Alone(times, wide) ? Brief(times, wide) : times;
+        => height < Dense && card < Alone(times, wide) ? Brief(times, wide) : card >= Alone(Loose(times), wide) ? Loose(times) : times;
 
     /// <summary>Where a row's text starts after a time column <paramref name="times"/> wide: a list's free time and its other quiet lines stand there too.</summary>
     public static double TextStart(double times, bool bare = false) => CardForms.Side(bare) + times + BarBefore + BarWide + BarAfter;
@@ -209,8 +209,9 @@ public static class EventRowLayout
             return Stacked(row, width, height, side, wide);
         }
 
+        var from = Arrivals(times, wide);
         times = Column(card, height, times, wide);
-        return row.AllDay ? Whole(row, width, card, height, times, side, bare, wide) : Timed(row, width, card, height, times, side, bare, join, folds, wide);
+        return row.AllDay ? Whole(row, width, card, height, times, side, bare, wide) : Timed(row, width, card, height, times, from, side, bare, join, folds, wide);
     }
 
     private static double Body => Math.Ceiling(FamilyType.Body.LineHeight);
@@ -226,7 +227,7 @@ public static class EventRowLayout
     private static EventText Plain(EventPart part, GraphBox box, TypeStep step, string text, ColourRole role, bool atEnd = false, int lines = 1, bool struck = false)
         => new(part, box, step, [new EventPiece(text, role, step.SemiBold)], atEnd, lines, struck);
 
-    private static EventRowFit Timed(EventRow row, double width, double card, double height, double times, double side, bool bare, bool join, bool folds, Func<string, TypeStep, double> wide)
+    private static EventRowFit Timed(EventRow row, double width, double card, double height, double times, EventRowArrivals from, double side, bool bare, bool join, bool folds, Func<string, TypeStep, double> wide)
     {
         var texts = new List<EventText>();
         var x = TextStart(times, bare);
@@ -234,7 +235,6 @@ public static class EventRowLayout
         var three = height >= Regular;
         var two = !three && height >= Dense;
         var one = !three && !two;
-        var from = Arrivals(times, wide);
 
         // [S-21872] By the row's width alone: rows of one list have the same parts, however long their names are.
         var over = join && row.Joins && card >= (three ? from.Join : from.JoinLow);

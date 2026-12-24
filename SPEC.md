@@ -6731,7 +6731,8 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   line of facts leaves its last part out until the rest fits ("in 18m · Room 4.12"). Only the one event a card is about, or a narrow card's rows (`Folds`,
   never a list's), take a second line for the name in a row of 60, with Join from its arrival on, and under 260 with the time over the name; in a row of 30 they say how long until from 260; under 180 the time stands over the name: its range where it fits, else its start, never cut. An entry of whole days says "all day" in the time
   column or over its name; a trip's "until Sun" stands whole behind the name, on the second line or behind "all day", or goes.
-- **[S-21873]** **The time column** is one width in every row: 40; a time that needs more ("11:00 AM") its own width and 4, so it stands 8 clear of the colour bar, as the name does.
+- **[S-21873]** **The time column** is one width in every row: 40, on the 12-hour clock 60, more only where the language's times need it. A time that fills its
+  column has 3 more before the colour bar as soon as a name of the held measure is whole beside it too: 8 on both sides of the bar.
 - **[S-21874]** **Join** is 24 high and plain; it takes the accent from 5 minutes before the start until the end.
 
 ### The system meters' card (METERCARD)
