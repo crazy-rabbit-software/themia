@@ -189,6 +189,23 @@ public sealed class AirSheetTests
     [InlineData("that it is old")]
     public void S21238_a_box_that_contains_another_never_loses_what_it_says(string what) => None(what, Losses.Value[what]);
 
+    [Theory]
+    [InlineData(130)]
+    [InlineData(95)]
+    public void S21238_a_narrow_stack_says_until_when_only_with_what(double index)
+    {
+        // "Air / 130 / Until / tonight" says until when, and not what.
+        var air = Bad(index);
+        var said = Said(Plan(air, 60, 160));
+        Assert.True(!said.Contains("Until", StringComparison.Ordinal) || said.Contains(AirText.Short(air.Scale, air.Band), StringComparison.Ordinal), said);
+    }
+
+    [Theory]
+    [InlineData(60, 160)]
+    [InlineData(200, 20)]
+    public void S21238_an_old_reading_is_marked_in_a_stack_and_in_a_strip(double width, double height)
+        => Assert.Contains(Plan(Air(25), width, height, "From 10:30 AM").Pieces, p => p.Part == AnswerPart.Stale);
+
     [Fact]
     public void S21232_the_form_is_the_same_on_every_day_of_the_week()
     {
