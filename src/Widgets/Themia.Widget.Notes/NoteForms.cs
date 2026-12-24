@@ -117,7 +117,7 @@ public static class NoteForms
 
     /// <summary>Whether <paramref name="phrase"/> stands whole in a title bar <paramref name="width"/> wide beside the whole name and <paramref name="buttons"/> buttons.</summary>
     public static bool Holds(double width, bool bare, double name, double phrase, int buttons)
-        => CardForms.Side(bare) + name + Gap + phrase + FamilySpace.S2 + (buttons * FamilyShape.LineButton) + HeadLayout.SideInset(bare) <= width;
+        => CardForms.Side(bare) + name + Gap + phrase + FamilySpace.S2 + (buttons * FamilyShape.LineButton) + HeadLayout.ButtonOverhang - HeadLayout.Overhang(bare) + HeadLayout.SideInset(bare) <= width;
 
     /// <summary>Lay a small card. <paramref name="wide"/> says how wide a text is on a step.</summary>
     public static NotePlan Lay(NoteForm form, NoteSaid said, double width, double height, bool bare, Func<string, TypeStep, double> wide)

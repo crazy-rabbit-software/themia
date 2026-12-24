@@ -17336,14 +17336,26 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22480]** **A phrase of several parts** (`HeadPhrase.Of`, an `ItemFact`): "1 late · 1 today", each part in its own role, so only the part that is
   wrong is coloured; the separator is always quiet, a part that is nothing is left out with it. A plain
   text is one quiet run (`ItemFact.Of`). Test `ListItemTests.S22480_`.
-- **[S-22485]** **The phrase's figure is the answer, the title a name** (`HeadForms.Say`, `HeadPhrase.Wordings`): as the bar gets narrower the
-  words after the title leave ([S-21130]), then the search, then the chevron, then the phrase says less (the whole of it, its first part, its figure alone: "1 late · 1 today", "1 late",
-  "1"), then the mark before the title, then the title's shorter word stands ([S-22484]), then the title's type goes down and it is cut. The figure goes only where two letters
-  of the title do not fit beside it. The kind's parts give way before the phrase does. The figure is only what the kind says it is: the count
-  its phrase opens with, a percent sign or a "+" with it (`HeadView.CountPhrase`), or another (`HeadView.PhraseFigure`: a length of time, a day). A
-  phrase whose kind says none is said whole, or its first part is, and leaves before the title gives anything up: "23" of "Rate of Dec 23" is no
-  answer. A wider bar never says less, so a button stands only where the whole phrase does. Tests `ListItemTests.S22485_`,
-  `HeadPhraseKindsTests` (every kind with a phrase, and what its least words are).
+- **[S-22485]** **The phrase leaves before any button** (`HeadForms.Say`, `HeadPhrase.Wordings`): as the bar gets narrower the words after the title
+  leave ([S-21130]), then the kind's labels and count, then the phrase says less (the whole of it, its first part, its figure alone: "1 late · 1 today",
+  "1 late", "1"), then it is gone, then the kind's own buttons leave, then the search, then the chevron, then the mark before the title, then the
+  title's shorter word stands ([S-22484]), then the title's type goes down and it is cut. (Where the name gives way first, [S-22486], the kind's own
+  buttons stay beside a cut title.) So while a phrase stands every button does, a wider bar never has fewer buttons and never says less. Only a bar
+  with no button at all keeps the figure while the title gives its letters, as long as two of them fit beside it. The figure is only what the kind
+  says it is: the count its phrase opens with, a percent sign or a "+" with it (`HeadView.CountPhrase`), or another (`HeadView.PhraseFigure`: a length
+  of time, a day). A phrase whose kind says none is said whole, or its first part is: "23" of "Rate of Dec 23" is no answer. Tests
+  `ListItemTests.S22485_`, `HeadPhraseKindsTests` (every kind with a phrase, and what its least words are).
+- **[S-22489]** **A problem's mark in the title bar stands at every width** (`HeadForms.Beside`): its room is taken before the line is laid ([S-22485]), so the
+  phrase, the buttons and then the title give way to it in their order; the title takes its kind's shorter word ([S-22484]) and a smaller type before it is
+  cut. A fetch's ring alone still moves nothing and is not drawn where it has no room. Rolled up, a bar with no letters of its title has no mark.
+  Test `ListItemTests.S22489_`.
+- **[S-22490]** **Rolled up, the title bar is there for its overview's figure** (`HeadForms.Up`): the search leaves first, then the chevron, then the
+  overview's longer wordings, then the mark before the title; then the title gives way, its shorter word ([S-22484]), a smaller type, its letters behind an
+  ellipsis, and where two letters do not fit it is gone. The figure (or one icon, or the glyph and its number) stands to the least width. An open bar keeps
+  the title and lets its phrase leave ([S-22485]). Test `ListItemTests.S22490_`.
+- **[S-22491]** **A phrase that warns has a ground on no card** (`HeadPhrase.Plate`): on Transparent a phrase with a critical or a caution part ("1 low", "1 late",
+  "Not saved, trying again") lies on a plate of its colour's own ground, 4 wider than its words on either side, as a coloured figure does ([S-20969]). A quiet
+  phrase brings none, and on a card none does. The plate takes no room of a button: it lies in the gaps the phrase keeps. Test `ListItemTests.S22491_`.
 - **[S-22488]** **A phrase without a figure** (`HeadPhrase.NoFigure`, given as `HeadView.PhraseFigure`): where a number in the phrase is no answer
   ("Week 52" beside the title "December 2026"), the kind says so, and the phrase leaves before the title gives anything up. Test
   `ListItemTests.S22488_`.
@@ -18177,10 +18189,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   (`HeadItem.Own`) it is drawn under it too, in the whole box, in place of the headline. A message
   changes nothing of it ([S-22528]). Tests `HeadFormsTests.S20791_`.
 - **[S-20792]** **The title bar's line** (WR-157): the search leaves before the title loses anything, then the chevron, then the
-  title's type goes down to 9, and only a title wider than that is cut. Rolled up, the overview leaves after the
-  chevron; under seven letters of the title the row says the overview alone in its middle: the icons that fit, or the count, or its
+  title's type goes down to 9, and only a title wider than that is cut. Rolled up, the overview stays and
+  the title gives way to it ([S-22490]); without one, or where the title is gone, the row says the overview alone in its middle: the icons that fit, or the count, or its
   glyph, with none of them the title's first letter. A click on the bar itself lets it down, so it needs no chevron. `HeadForms.Bar`; tests `HeadFormsTests.S20792_`.
-  The mark of a problem stands before the search; where both have no room beside the whole title the search leaves for it. A fetch's ring moves nothing: it is not drawn there.
+  The mark of a problem stands before the search; it stands at every width, all else gives way to it ([S-22489]). A fetch's ring moves nothing: it is not drawn there.
 - **[S-20793]** **The headline** (WR-157): the one thing a list says in a box under one item, as a lone item through the rows'
   forms ([S-20604]): what its rolled-up title bar says ([S-20166]), or its kind's own (`HeadFrame.Headline`): the next meeting and
   its start, the next task and how many are due (none due: open), today's high under its sky, the process and the app that take the
@@ -18404,8 +18416,8 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   shows at its end, before the chevron and the search icon and in place of its other parts, either icons of what it holds (16
   small, 4 apart, at most 32, no names) or a glyph and a number, the words its tip; nothing at zero or while unknown.
   Tests `RollUpsTests.S20453_`.
-- **[S-20453]** **The title wins**: on every kind the overview only takes the room the whole title leaves. In a narrow head the
-  icons go one by one, always whole, and a number goes as a whole; the title is cut only once the overview is gone.
+- **[S-20453]** **The overview beside a whole title** takes the room the title leaves: in a narrower head the icons go one by one, always
+  whole, down to one, and a figure stays; then the title gives way ([S-22490], a ruling of 2026-12-24; until then the overview left first).
   (Until 2026-12-22 it was cut to 48 to keep three icons: "Screen time ap…".) Tests `RollUpsTests.S20453_`.
 - **[S-20166]** **What each says**: a fence, a folder, the recent files and a file query the icons of what they hold, in their order; notes how many this PC keeps; a calendar how many events today has; the scratchpad nothing; mail the unread messages of its
   list; contacts the people it lists; tasks the late and today's ones, else how many are open, in the words of the open

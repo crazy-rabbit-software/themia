@@ -154,15 +154,22 @@ public static class LineRules
     /// <summary>
     /// [S-22486] <see cref="Shown(double, double, IReadOnlyList{LinePart}, IReadOnlyList{bool})"/> in a line whose name gives way before its buttons
     /// (<paramref name="nameFirst"/>): the name takes no room from them, but a label stands only where the name and every part stand whole in
-    /// <paramref name="labels"/>; an aid never cuts the name.
+    /// <paramref name="labels"/>; an aid never cuts the name. [S-22485] Of a <paramref name="phrase"/> after the name (its room with the gap before it;
+    /// 0: none) the buttons take the room, since it leaves before any of them does; a label or a count stands only beside the whole of it and every button.
     /// </summary>
-    public static bool[] Shown(double width, double nameWidth, IReadOnlyList<LinePart> parts, IReadOnlyList<bool> wanted, bool nameFirst, double labels)
+    public static bool[] Shown(double width, double nameWidth, IReadOnlyList<LinePart> parts, IReadOnlyList<bool> wanted, bool nameFirst, double labels, double phrase = 0)
     {
         ArgumentNullException.ThrowIfNull(parts);
         ArgumentNullException.ThrowIfNull(wanted);
-        if (nameFirst && Needs(nameWidth, parts, wanted) > labels)
+        if (nameFirst && Needs(nameWidth + phrase, parts, wanted) > labels)
         {
             wanted = [.. wanted.Select((w, i) => w && parts[i].Kind != LinePartKind.Label)];
+        }
+        else if (!nameFirst && phrase > 0)
+        {
+            var beside = Shown(width, nameWidth + phrase, parts, wanted);
+            var all = !parts.Where((p, i) => p.Kind == LinePartKind.Button && wanted[i] && !beside[i]).Any();
+            wanted = [.. wanted.Select((w, i) => w && (parts[i].Kind is not (LinePartKind.Label or LinePartKind.Count) || (all && beside[i])))];
         }
 
         return Shown(width, nameFirst ? 0 : nameWidth, parts, wanted);

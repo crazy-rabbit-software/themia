@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -20,7 +21,7 @@ public static partial class HeadPhrase
     /// <summary>
     /// [S-22485] The wordings of <paramref name="phrase"/>, fullest first: the whole of it, its first part ("1 late"), its figure ("1") in its own
     /// role. The figure is only what the kind says it is (<paramref name="figure"/>: its count, <see cref="Count"/>, a length of time, a size with its
-    /// unit): a number out of a date, a time or an age is no answer ("23" of "Rate of Dec 23"). <c>Figured</c>: the last is a figure, the answer that outlasts the title's letters.
+    /// unit): a number out of a date, a time or an age is no answer ("23" of "Rate of Dec 23"). <c>Figured</c>: the last is a figure, the answer that outlasts the title's letters in a bar without buttons.
     /// </summary>
     public static (IReadOnlyList<ItemFact> Words, bool Figured) Wordings(ItemFact? phrase, ItemFact? figure = null)
     {
@@ -98,6 +99,16 @@ public static partial class HeadPhrase
     /// <summary>A number as a language writes it, its groups and decimals in it, a percent sign on either side, or the "+" of a count that stopped at its bound.</summary>
     [GeneratedRegex(@"%?\p{Nd}+(?:[.,'\u2019\u00A0\u202F]\p{Nd}+)*(?:[ \u00A0\u202F]?%|\+)?", RegexOptions.CultureInvariant)]
     private static partial Regex Number();
+
+    /// <summary>
+    /// [S-22491] The ground <paramref name="words"/> bring with them where a part of them warns and the card has none (<paramref name="ground"/>
+    /// Transparent), as a coloured figure does ([S-20969]); null: they stand as they are, as quiet words always do.
+    /// </summary>
+    public static ColourRole? Plate(ItemFact? words, WidgetGround ground)
+        => ground != WidgetGround.Transparent || words is null ? null
+            : words.Runs.Any(r => r.Role == ColourRole.Critical) ? ColourRole.CriticalGround
+            : words.Runs.Any(r => r.Role == ColourRole.Caution) ? ColourRole.CautionGround
+            : null;
 
     /// <summary>
     /// The <paramref name="parts"/> that say something, the family's separator between them in the quiet role whatever stands beside it; null

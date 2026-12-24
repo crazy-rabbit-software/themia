@@ -2,6 +2,7 @@ using Themia.Core.Model;
 using Themia.Core.Notes;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -312,6 +313,46 @@ public sealed class NoteFormsTests
         Assert.True(NoteForms.Holds(300, false, 62, 32, 3));
         Assert.False(NoteForms.Holds(180, false, 62, 32, 3));
         Assert.False(NoteForms.Holds(300, false, 200, 32, 3));
+    }
+
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(true, true)]
+    public void S1362_a_note_not_saved_says_so_in_words_or_by_its_glyph_at_every_width(bool rolls, bool bare)
+    {
+        // The words the note gives its bar are words the bar shows: else neither they nor the glyph, which stands only without them, would.
+        const string Words = "Not saved, trying again";
+        var phrase = Wide(Words, FamilyType.Caption);
+        LinePart[] parts = [new(LinePartKind.Button, FamilyShape.LineButton), new(LinePartKind.Button, FamilyShape.LineButton)];
+        var button = FamilyShape.LineButton - HeadLayout.Overhang(bare);
+        var search = button + HeadLayout.PartGap - HeadLayout.ButtonOverhang;
+        var chevron = rolls ? FamilyShape.LineButton : 0;
+        foreach (var name in new[] { "Hi", "Groceries", "A note with a rather long name" })
+        {
+            var title = Wide(name, FamilyType.BodyStrong);
+            var said = 0;
+            for (var width = 100; width <= 420; width++)
+            {
+                var words = NotePhrase.Bar(width, 3, null, DateTimeOffset.UnixEpoch, unsaved: true, _ => NoteForms.Holds(width, bare, title, phrase, rolls ? 4 : 3));
+                if (words.Length == 0)
+                {
+                    continue;
+                }
+
+                var room = width - CardForms.Side(bare) - HeadLayout.SideInset(bare);
+                var nameFirst = width >= NoteForms.ButtonsLeast;
+                var folds = HeadForms.Folds(room, search, chevron, button, lead: false, nameFirst);
+                var shown = LineRules.Shown(folds.Width, title, parts, [true, true], nameFirst, folds.Labels, HeadForms.PhraseGap + phrase);
+                Assert.All(shown, Assert.True);
+                var bar = HeadForms.Say(room, title, 0, 2 * FamilyShape.LineButton, search, chevron, [phrase], figure: false);
+                Assert.True(bar.Phrase == 0 && bar.Line.Search && bar.Line.Chevron == rolls, $"{name} {width}: neither the words nor the glyph");
+                said++;
+            }
+
+            Assert.True(said > 0 || name.Length > 9, name);
+        }
     }
 
     private static IEnumerable<string> Words(NotePlan plan) => plan.Texts.Select(t => t.Words);

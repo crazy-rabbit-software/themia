@@ -344,6 +344,9 @@ public sealed partial class LineParts : StackPanel
     /// <summary>Whether every part that has something to say stands: none is folded away.</summary>
     public bool Whole => _parts.TrueForAll(p => _unwanted.Contains(p.Element) || p.Element.Visibility == Visibility.Visible);
 
+    /// <summary>How many buttons have something to do now, folded away or not.</summary>
+    public int Buttons => _parts.Count(p => p.Kind == LinePartKind.Button && !_unwanted.Contains(p.Element));
+
     /// <summary>[S-22486] Whether a button that has something to do is folded away.</summary>
     public bool ButtonLeft => _parts.Exists(p => p.Kind == LinePartKind.Button && !_unwanted.Contains(p.Element) && p.Element.Visibility != Visibility.Visible);
 
@@ -432,13 +435,14 @@ public sealed partial class LineParts : StackPanel
 
     /// <summary>
     /// Show the parts that fit a line <paramref name="width"/> wide whose label needs <paramref name="nameWidth"/>; [S-22486] in a line whose name
-    /// gives way first, a label only where all of it stands in <paramref name="labels"/>.
+    /// gives way first, a label only where all of it stands in <paramref name="labels"/>. [S-22485] The buttons take the room of a <paramref name="phrase"/>
+    /// after the label, no other part does.
     /// </summary>
-    public void Fold(double width, double nameWidth, double labels = double.PositiveInfinity)
+    public void Fold(double width, double nameWidth, double labels = double.PositiveInfinity, double phrase = 0)
     {
         // Only the wanted parts are folded: one with nothing to say takes no room and no gap.
         var wanted = _parts.Select(p => !_unwanted.Contains(p.Element)).ToList();
-        var shown = LineRules.Shown(width, nameWidth, [.. _parts.Select((p, i) => new LinePart(p.Kind, wanted[i] ? Measured(p.Element) : 0, ButtonsPaired && p.Kind == LinePartKind.Button))], wanted, NameGivesWayFirst, labels);
+        var shown = LineRules.Shown(width, nameWidth, [.. _parts.Select((p, i) => new LinePart(p.Kind, wanted[i] ? Measured(p.Element) : 0, ButtonsPaired && p.Kind == LinePartKind.Button))], wanted, NameGivesWayFirst, labels, phrase);
         var any = false;
         for (var i = 0; i < _parts.Count; i++)
         {

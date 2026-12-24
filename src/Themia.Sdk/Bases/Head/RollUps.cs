@@ -149,8 +149,8 @@ public sealed class HeadPeek
 /// <summary>
 /// [S-20165] The overview a rolled-up head shows at its end, before the chevron and the search icon (owner, 2026-12-22,
 /// WR-142: "there should also be a little overview in the header that is shown"): a row of small icons, or a number led by
-/// its glyph. [S-20453] The title wins: the overview only takes the room the whole title leaves, the icons
-/// going one by one, always whole, a number as a whole.
+/// its glyph. [S-20453] Beside a whole title it takes the room the title leaves, the icons going one by one, always whole, a
+/// number as a whole; [S-22490] the last icon or the figure stays, and the title gives way to it.
 /// </summary>
 public static class HeadOverview
 {
