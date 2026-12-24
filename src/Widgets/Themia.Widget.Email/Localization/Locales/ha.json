@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "Matsar zuwa Shara",
   "widgetsB.email.noReplyAddress": "Babu adireshin da za a amsa wa.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Ƙara asusu don nuna saƙonninka"
+  "email.setup.sentence": "Ƙara asusu don nuna saƙonninka",
+  "email.head.unread": {
+    "one": "{count} ba a karanta ba",
+    "other": "{count} ba a karanta ba"
+  }
 }

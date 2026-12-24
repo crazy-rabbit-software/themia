@@ -16,5 +16,8 @@
   "widgetsB.email.moveToJunk": "Gbé lọ sí Ìjẹ́kújẹ́",
   "widgetsB.email.noReplyAddress": "Kò sí àdírẹ́sì láti fèsì sí.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Ṣàfikún àkáǹtì láti fi ímeèlì rẹ hàn"
+  "email.setup.sentence": "Ṣàfikún àkáǹtì láti fi ímeèlì rẹ hàn",
+  "email.head.unread": {
+    "other": "{count} àìkà"
+  }
 }

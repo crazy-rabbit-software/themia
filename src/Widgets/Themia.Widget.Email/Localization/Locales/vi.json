@@ -16,5 +16,8 @@
   "widgetsB.email.moveToJunk": "Chuyển vào Thư rác",
   "widgetsB.email.noReplyAddress": "Không có địa chỉ để trả lời.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Thêm tài khoản để hiển thị thư của bạn"
+  "email.setup.sentence": "Thêm tài khoản để hiển thị thư của bạn",
+  "email.head.unread": {
+    "other": "{count} chưa đọc"
+  }
 }

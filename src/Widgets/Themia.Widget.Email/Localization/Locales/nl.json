@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "Verplaatsen naar Ongewenste e-mail",
   "widgetsB.email.noReplyAddress": "Er is geen adres om op te antwoorden.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Voeg een account toe om je e-mail te zien"
+  "email.setup.sentence": "Voeg een account toe om je e-mail te zien",
+  "email.head.unread": {
+    "one": "{count} ongelezen",
+    "other": "{count} ongelezen"
+  }
 }

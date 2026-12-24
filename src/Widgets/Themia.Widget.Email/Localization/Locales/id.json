@@ -16,5 +16,8 @@
   "widgetsB.email.moveToJunk": "Pindahkan ke Sampah",
   "widgetsB.email.noReplyAddress": "Tidak ada alamat untuk dibalas.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Tambahkan akun untuk menampilkan email Anda"
+  "email.setup.sentence": "Tambahkan akun untuk menampilkan email Anda",
+  "email.head.unread": {
+    "other": "{count} belum dibaca"
+  }
 }

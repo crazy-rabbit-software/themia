@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "جنک میں منتقل کریں",
   "widgetsB.email.noReplyAddress": "جواب دینے کے لیے کوئی پتہ نہیں۔",
   "widgetsB.time.dateTime": "{date}، {time}",
-  "email.setup.sentence": "اپنی میل دکھانے کے لیے اکاؤنٹ شامل کریں"
+  "email.setup.sentence": "اپنی میل دکھانے کے لیے اکاؤنٹ شامل کریں",
+  "email.head.unread": {
+    "one": "{count} ناخواندہ",
+    "other": "{count} ناخواندہ"
+  }
 }

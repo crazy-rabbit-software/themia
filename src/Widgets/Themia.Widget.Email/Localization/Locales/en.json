@@ -1,7 +1,4 @@
 {
-  "$englishOnly": [
-    "email.head.unread"
-  ],
   "ctxMenu.archive": "Archive",
   "ctxMenu.copySubject": "Copy subject",
   "ctxMenu.reply": "Reply",
@@ -20,5 +17,8 @@
   "widgetsB.email.noReplyAddress": "There is no address to reply to.",
   "widgetsB.time.dateTime": "{date}, {time}",
   "email.setup.sentence": "Add an account to show your mail",
-  "email.head.unread": "{count} unread"
+  "email.head.unread": {
+    "one": "{count} unread",
+    "other": "{count} unread"
+  }
 }

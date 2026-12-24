@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "जंकमध्ये हलवा",
   "widgetsB.email.noReplyAddress": "उत्तर देण्यासाठी पत्ता नाही.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "तुमचा मेल दाखवण्यासाठी खाते जोडा"
+  "email.setup.sentence": "तुमचा मेल दाखवण्यासाठी खाते जोडा",
+  "email.head.unread": {
+    "one": "{count} न वाचलेला",
+    "other": "{count} न वाचलेले"
+  }
 }

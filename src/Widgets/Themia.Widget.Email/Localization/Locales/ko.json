@@ -16,5 +16,8 @@
   "widgetsB.email.moveToJunk": "정크 메일로 이동",
   "widgetsB.email.noReplyAddress": "회신할 주소가 없습니다.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "메일을 보려면 계정을 추가하세요"
+  "email.setup.sentence": "메일을 보려면 계정을 추가하세요",
+  "email.head.unread": {
+    "other": "읽지 않음 {count}"
+  }
 }

@@ -16,5 +16,10 @@
   "widgetsB.email.moveToJunk": "Mută în Nedorite",
   "widgetsB.email.noReplyAddress": "Nu există o adresă căreia să-i răspunzi.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Adaugă un cont ca să-ți afișezi e-mailurile"
+  "email.setup.sentence": "Adaugă un cont ca să-ți afișezi e-mailurile",
+  "email.head.unread": {
+    "one": "{count} necitit",
+    "few": "{count} necitite",
+    "other": "{count} necitite"
+  }
 }

@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "জাঙ্কে সরান",
   "widgetsB.email.noReplyAddress": "উত্তর দেওয়ার মতো কোনো ঠিকানা নেই।",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "আপনার মেল দেখাতে একটি অ্যাকাউন্ট যোগ করুন"
+  "email.setup.sentence": "আপনার মেল দেখাতে একটি অ্যাকাউন্ট যোগ করুন",
+  "email.head.unread": {
+    "one": "{count} অপঠিত",
+    "other": "{count} অপঠিত"
+  }
 }

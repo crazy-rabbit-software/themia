@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "జంక్‌కు తరలించు",
   "widgetsB.email.noReplyAddress": "ప్రత్యుత్తరం ఇవ్వడానికి చిరునామా లేదు.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "మీ మెయిల్‌ను చూపడానికి ఖాతాను జోడించండి"
+  "email.setup.sentence": "మీ మెయిల్‌ను చూపడానికి ఖాతాను జోడించండి",
+  "email.head.unread": {
+    "one": "{count} చదవనిది",
+    "other": "{count} చదవనివి"
+  }
 }

@@ -16,19 +16,18 @@ internal sealed partial class EmailView : IWidgetSample
 {
     public Task ShowSampleAsync()
     {
-        HoldSample(twoAccounts: false, empty: false, failed: false);
+        HoldSample(SampleDay.Now, twoAccounts: false, empty: false, failed: false);
         return Task.CompletedTask;
     }
 
     /// <summary>
-    /// The sample's mail: the work account's (<paramref name="twoAccounts"/>: and the home one's), none when
+    /// The sample's mail at <paramref name="now"/>: the work account's (<paramref name="twoAccounts"/>: and the home one's), none when
     /// <paramref name="empty"/>; <paramref name="failed"/>: the last refresh failed (no network), what is
     /// held from 20 minutes ago.
     /// </summary>
-    internal void HoldSample(bool twoAccounts, bool empty, bool failed)
+    internal void HoldSample(DateTimeOffset now, bool twoAccounts, bool empty, bool failed)
     {
-        var now = SampleDay.Now;
-        MailAccount work = new("preview-work", HostProviders.Microsoft, "Work", SampleCast.Owner.Email, null);
+        var work = SampleWork;
         MailAccount home = new("preview-home", HostProviders.Imap, "Home", SampleCast.OwnerHomeEmail, null);
 
         MailMessage Sample(MailAccount account, int minutes, string from, string address, string subject, string preview, bool read)
@@ -58,28 +57,32 @@ internal sealed partial class EmailView : IWidgetSample
         MailAccount[] accounts = twoAccounts ? [work, home] : [work];
         _config.AccountIds = twoAccounts ? [] : [work.Id];
 
-        var source = new MailKitSource(
-            new SampleMailSource(accounts, [.. messages.Where(m => accounts.Any(a => a.Id == m.AccountId))], failed ? now.AddMinutes(-20) : now.AddMinutes(-3), failed),
-            () => _config);
+        Hold(now, accounts, [.. messages.Where(m => accounts.Any(a => a.Id == m.AccountId))], account => failed
+            ? new MailAccountOutcome(account.Id, MailAccountState.Failed, FetchStatus.Offline, null, At: messages.Length > 0 ? now.AddMinutes(-20) : null)
+            : new MailAccountOutcome(account.Id, MailAccountState.Ok, FetchStatus.Ok, null, At: now.AddMinutes(-3)));
+    }
+
+    /// <summary>The sample's account at work.</summary>
+    private static MailAccount SampleWork => new("preview-work", HostProviders.Microsoft, "Work", SampleCast.Owner.Email, null);
+
+    /// <summary>What the widget reads, held: <paramref name="messages"/> of <paramref name="accounts"/> at <paramref name="now"/>, each account's last fetch as <paramref name="outcome"/> says.</summary>
+    private void Hold(DateTimeOffset now, IReadOnlyList<MailAccount> accounts, IReadOnlyList<MailMessage> messages, Func<MailAccount, MailAccountOutcome> outcome)
+    {
+        var source = new MailKitSource(new SampleMailSource(accounts, messages, [.. accounts.Select(outcome)]), () => _config);
         UseSource(source);
         _binding.Clock = () => now;
         _binding.Apply(source, _config, Tick, show: true);
     }
 
-    /// <summary>The fixture: fixed accounts and one stored list, fetched a few minutes ago; nothing reaches the shell.</summary>
-    private sealed class SampleMailSource(IReadOnlyList<MailAccount> accounts, IReadOnlyList<MailMessage> messages, DateTimeOffset at, bool failed) : IMailSource
+    /// <summary>The fixture: fixed accounts, one stored list and how each account last went; nothing reaches the shell.</summary>
+    private sealed class SampleMailSource(IReadOnlyList<MailAccount> accounts, IReadOnlyList<MailMessage> messages, IReadOnlyList<MailAccountOutcome> outcomes) : IMailSource
     {
         public event Action? AccountsChanged { add { } remove { } }
 
         public IReadOnlyList<MailAccount> Accounts => accounts;
 
         public IMailFeed Open(MailQuery query)
-            => new Feed(new MailFeedSnapshot(
-                messages,
-                [.. accounts.Select(a => failed
-                    ? new MailAccountOutcome(a.Id, MailAccountState.Failed, FetchStatus.Offline, null, At: messages.Count > 0 ? at : null)
-                    : new MailAccountOutcome(a.Id, MailAccountState.Ok, FetchStatus.Ok, null, At: at))],
-                false));
+            => new Feed(new MailFeedSnapshot(messages, outcomes, false));
 
         public Task<string?> ChangeAsync(MailMessage message, MailChange change) => Task.FromResult<string?>(null);
 

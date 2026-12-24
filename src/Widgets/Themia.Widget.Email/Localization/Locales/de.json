@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "In Spam verschieben",
   "widgetsB.email.noReplyAddress": "Es gibt keine Adresse zum Antworten.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Füge ein Konto hinzu, um deine E-Mails zu sehen"
+  "email.setup.sentence": "Füge ein Konto hinzu, um deine E-Mails zu sehen",
+  "email.head.unread": {
+    "one": "{count} ungelesen",
+    "other": "{count} ungelesen"
+  }
 }

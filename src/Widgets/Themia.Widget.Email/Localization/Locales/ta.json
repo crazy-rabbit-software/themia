@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "குப்பைக்கு நகர்த்து",
   "widgetsB.email.noReplyAddress": "பதிலளிக்க முகவரி இல்லை.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "உங்கள் அஞ்சலைக் காட்ட ஒரு கணக்கைச் சேர்க்கவும்"
+  "email.setup.sentence": "உங்கள் அஞ்சலைக் காட்ட ஒரு கணக்கைச் சேர்க்கவும்",
+  "email.head.unread": {
+    "one": "{count} படிக்காதது",
+    "other": "{count} படிக்காதவை"
+  }
 }

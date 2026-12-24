@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "जंक में ले जाएँ",
   "widgetsB.email.noReplyAddress": "जवाब देने के लिए कोई पता नहीं है।",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "अपना मेल दिखाने के लिए एक खाता जोड़ें"
+  "email.setup.sentence": "अपना मेल दिखाने के लिए एक खाता जोड़ें",
+  "email.head.unread": {
+    "one": "{count} अपठित",
+    "other": "{count} अपठित"
+  }
 }

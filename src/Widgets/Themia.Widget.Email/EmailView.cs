@@ -52,6 +52,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     private Ticker? _ticker;
     private IWidgetSurface? _surface;
     private EmailConfig _config = new();
+    private WidgetArea _card;
 
     public EmailView(IWidgetHost host)
     {
@@ -89,7 +90,7 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         _binding.Drawn += () => _frame.Head.Phrase = ItemFact.Of(MailSpec.Phrase((int?)_binding.Last.Count));
 
         // [S-20166] Rolled up, the head says how many of the messages listed are unread.
-        _binding.Drawn += () => _frame.Head.Overview(Glyphs.Mail, (int?)_binding.Last.Count, static n => EmailStr.Email_Head_Unread.Format(("count", LocaleFormat.Integer(n))));
+        _binding.Drawn += () => _frame.Head.Overview(Glyphs.Mail, (int?)_binding.Last.Count, static n => EmailStr.Email_Head_Unread.Plural(n));
 
         // [S-12481] The sources' state in the head before its search icon; compose is the card menu's ([S-558]).
         _binding.Status.Place(this);
@@ -114,6 +115,12 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         IReadOnlyList<Item> items = [.. _binding.Last.Items.Select(i => Map(i, now))];
         var first = items.Count > 0 ? items[0].Lead : null;
         _small.Show(MailSpec.Face(items, (int?)_binding.Last.Count ?? 0, _config, Strings.Current), first is null ? null : side => Slot(first, side), first);
+
+        // [S-22048] In the least cards an empty folder is the count's to say; the frame shows a message in place of the small card's words, so it goes.
+        if (_binding.Screen.Kind == KitScreenKind.Empty && _card.IsMeasured && MailSpec.CountsNone(_card.Width, _card.Height - _frame.Margin.Top))
+        {
+            _binding.State.Hide();
+        }
     }
 
     private ItemLeadSlot Slot(ItemLead lead, double side)
@@ -171,7 +178,11 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     }
 
     /// <inheritdoc />
-    public void ApplySize(WidgetArea area) => _binding.Size(_frame.Size(area));
+    public void ApplySize(WidgetArea area)
+    {
+        _card = area;
+        _binding.Size(_frame.Size(area));
+    }
 
     /// <summary>[S-1288] [S-7020] A key from the shell's keyboard lease: the kit's list's one key map.</summary>
     public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _binding.HandleKey(key);

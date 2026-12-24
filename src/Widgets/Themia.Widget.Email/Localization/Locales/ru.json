@@ -16,5 +16,11 @@
   "widgetsB.email.moveToJunk": "В нежелательную почту",
   "widgetsB.email.noReplyAddress": "Нет адреса для ответа.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Добавьте учётную запись, чтобы видеть почту"
+  "email.setup.sentence": "Добавьте учётную запись, чтобы видеть почту",
+  "email.head.unread": {
+    "one": "{count} непрочитанное",
+    "few": "{count} непрочитанных",
+    "many": "{count} непрочитанных",
+    "other": "{count} непрочитанных"
+  }
 }

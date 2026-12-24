@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "ಜಂಕ್‌ಗೆ ಸರಿಸು",
   "widgetsB.email.noReplyAddress": "ಉತ್ತರಿಸಲು ಯಾವುದೇ ವಿಳಾಸವಿಲ್ಲ.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "ನಿನ್ನ ಮೇಲ್ ತೋರಿಸಲು ಖಾತೆಯನ್ನು ಸೇರಿಸು"
+  "email.setup.sentence": "ನಿನ್ನ ಮೇಲ್ ತೋರಿಸಲು ಖಾತೆಯನ್ನು ಸೇರಿಸು",
+  "email.head.unread": {
+    "one": "{count} ಓದಿಲ್ಲ",
+    "other": "{count} ಓದಿಲ್ಲ"
+  }
 }

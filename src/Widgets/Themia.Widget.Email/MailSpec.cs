@@ -88,10 +88,13 @@ public static class MailSpec
             SubtitleRole: unread ? ColourRole.TextPrimary : ColourRole.TextSecondary)
         {
             Lines = Lines(config.Drawn(), subject, preview, unread, account.Length > 0 ? account : string.Equals(address, message.Title, StringComparison.OrdinalIgnoreCase) ? null : address)
-                with { Before = age is null ? null : ItemLines.Context(account) },
+                with { Before = age is null ? null : ItemLines.Context(account), BeforeFrom = config.Drawn() == ItemDensity.Compact && subject is not null ? CompactAccountFrom : ItemRows.Narrow },
             Cells = [new ItemCell(preview ?? string.Empty, Role: ColourRole.TextTertiary)],
         };
     }
+
+    /// <summary>[S-22044] A Compact item's one line holds the subject before the account: the account stands from where both have room.</summary>
+    private const double CompactAccountFrom = ItemRows.Roomy;
 
     /// <summary>[S-22040] The lines of a message in <paramref name="density"/>: a larger size says more of the message, never the same larger.</summary>
     private static ItemLines Lines(ItemDensity density, ItemFact? subject, string? preview, bool unread, string? under)
@@ -110,7 +113,13 @@ public static class MailSpec
     }
 
     /// <summary>[S-22047] What the title bar says of the list: "3 unread", as many as are listed; nothing where none is.</summary>
-    public static string Phrase(int? unread) => unread is > 0 and var n ? EmailStr.Email_Head_Unread.Format(("count", LocaleFormat.Integer(n))) : string.Empty;
+    public static string Phrase(int? unread) => unread is > 0 and var n ? EmailStr.Email_Head_Unread.Plural(n) : string.Empty;
+
+    /// <summary>
+    /// [S-22048] Whether an empty folder is said as the small card's count ("0 unread", or its figure alone) in a card <paramref name="width"/> by
+    /// <paramref name="height"/>: the sentence "No messages in Inbox" has no room there and would leave its glyph alone.
+    /// </summary>
+    public static bool CountsNone(double width, double height) => ListFaces.Form(width, height) is ListFaceForm.Word or ListFaceForm.Stamp;
 
     /// <summary>
     /// [S-22048] What the widget says in a card too small for its list (root [S-22110]): how many are unread, then the list's first message as
@@ -124,7 +133,7 @@ public static class MailSpec
         var density = config.Drawn();
         return new ListFace
         {
-            Answer = ListAnswer.Of(LocaleFormat.Integer(locale, unread), n => EmailStr.Email_Head_Unread.Format(locale, ("count", n))),
+            Answer = Answer(LocaleFormat.Integer(locale, unread), EmailStr.Email_Head_Unread.Plural(locale, unread)),
             First = messages.Count == 0 ? null : new ListFaceItem(messages[0].Title)
             {
                 End = messages[0].End is { } end ? ItemFact.Of(end.Value) : null,
@@ -138,6 +147,9 @@ public static class MailSpec
             Glyph = Glyphs.Mail,
         };
     }
+
+    /// <summary>The answer in the count's own plural form; its word is what that leaves without the figure.</summary>
+    private static ListAnswer Answer(string figure, string said) => ListAnswer.Of(figure, n => said.Replace(figure, n, StringComparison.Ordinal));
 
     /// <summary>[S-16971] A message's words for its parts: From, Subject, Account, Date.</summary>
     public static string PartName(ItemPart part) => Strings.Get(Strings.Current, part switch

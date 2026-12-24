@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "Μετακίνηση στα Ανεπιθύμητα",
   "widgetsB.email.noReplyAddress": "Δεν υπάρχει διεύθυνση για απάντηση.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστεί η αλληλογραφία σου"
+  "email.setup.sentence": "Πρόσθεσε έναν λογαριασμό για να εμφανιστεί η αλληλογραφία σου",
+  "email.head.unread": {
+    "one": "{count} μη αναγνωσμένο",
+    "other": "{count} μη αναγνωσμένα"
+  }
 }
