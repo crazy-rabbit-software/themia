@@ -182,6 +182,10 @@ public sealed class NotificationsTests
     {
         Assert.All(new[] { (20d, 20d), (80, 20), (40, 60), (60, 60), (100, 300) }, box => Assert.True(NotificationsSpec.CountsNone(box.Item1, box.Item2)));
         Assert.All(new[] { (110d, 60d), (200, 30), (300, 250) }, box => Assert.False(NotificationsSpec.CountsNone(box.Item1, box.Item2)));
+
+        // [S-22523] Wherever else the sentence has no room, the same count.
+        Assert.Equal(["0 new", "0"], NotificationsSpec.EmptyShorter(Locale.En).Select(w => w.Text()));
+        Assert.All(LanguageResolver.All, locale => Assert.Equal(NotificationsSpec.Face([], new NotificationsConfig(), locale).Answer!.Said, NotificationsSpec.EmptyShorter(locale)[0].Text()));
     }
 
     [Fact]
@@ -236,13 +240,15 @@ public sealed class NotificationsTests
     }
 
     [Fact]
-    public void S22064_a_new_card_is_five_items_and_the_half_of_a_sixth_under_the_title_bar()
+    public void S22064_a_new_card_is_five_items_in_its_item_size_under_the_title_bar()
     {
         var config = new NotificationsConfig();
         Assert.Empty(config.HiddenParts);
         Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
-        Assert.Equal(new SizeDip(300, 250), new NotificationsModule().Descriptor.Sizing(config).Natural);
-        Assert.Equal(new SizeDip(300, 220), new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Head = new() { Place = HeadPlace.Hidden } }).Natural);
+        Assert.Equal(new SizeDip(300, 230), new NotificationsModule().Descriptor.Sizing(config).Natural);
+        Assert.Equal(new SizeDip(300, 200), new NotificationsModule().Descriptor.Sizing(new NotificationsConfig { Head = new() { Place = HeadPlace.Hidden } }).Natural);
+        Assert.Equal(new SizeDip(300, 180), NotificationsModule.Sizing(new NotificationsConfig { Density = ItemDensity.Compact }).Natural);
+        Assert.Equal(new SizeDip(300, 330), NotificationsModule.Sizing(new NotificationsConfig { Density = ItemDensity.Regular }).Natural);
 
         var wild = new NotificationsConfig { Density = (ItemDensity)9 };
         Assert.NotEmpty(wild.Repair());

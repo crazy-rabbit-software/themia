@@ -27,6 +27,10 @@ public sealed class NotificationsModule : IWidgetModule
     /// <summary>Its glyph, the module's own (U+EA8F).</summary>
     internal static readonly string Glyph = Glyphs.Bell;
 
+    /// <summary>[S-22064] A new card on the item base: five notifications in the item size it holds under the title bar, a Dense list 300 by 230 as every list of five.</summary>
+    internal static WidgetSizing Sizing(NotificationsConfig config, WidgetGround ground = WidgetGround.Card)
+        => HeadLayout.Over(ItemLayout.Sizing(config, NotificationsSpec.Parts, ground: ground), config.Head);
+
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
     {
@@ -39,9 +43,8 @@ public sealed class NotificationsModule : IWidgetModule
         Label = NotificationsStr.Panels_Notifications_Label.Local(),
         Description = NotificationsStr.Panels_Notifications_Desc.Local(),
         Glyph = Glyph,
-        // [S-22064] 300 by 250 with the title bar: five and a half in Dense, a new list's size, the half saying that there are more.
-        Sizing = c => HeadLayout.Over(WidgetSizing.Of(ItemLayout.NaturalWidth, 220), ((NotificationsConfig)c).Head),
-        TransparentSizing = c => HeadLayout.Over(ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, ground: WidgetGround.Transparent), ((NotificationsConfig)c).Head),
+        Sizing = c => Sizing((NotificationsConfig)c),
+        TransparentSizing = c => Sizing((NotificationsConfig)c, WidgetGround.Transparent),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.None,
         Add = new(AddFolderId.CalendarMail, 2, 0),

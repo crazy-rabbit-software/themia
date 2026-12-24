@@ -421,7 +421,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
             {
                 // Not answered yet: the loading row, never a wrong "nothing" (§11).
                 NotificationAccess.Pending => new KitRead([], []),
-                NotificationAccess.Allowed => new KitRead(owner.Rows(snapshot.Items, locale), [new KitOutcome(null, FetchStatus.Ok)]),
+                NotificationAccess.Allowed => new KitRead(owner.Rows(snapshot.Items, locale), [new KitOutcome(null, FetchStatus.Ok)]) { EmptyShorter = NotificationsSpec.EmptyShorter(locale) },
                 NotificationAccess.Denied => new KitRead([], [], Stated: new KitStated(NotificationsStr.Panels_Notifications_Denied.Text(locale))
                 {
                     Fix = new KitFix(NotificationsStr.Panels_Notifications_OpenSettings.Text(locale), owner.OpenAccessPage),

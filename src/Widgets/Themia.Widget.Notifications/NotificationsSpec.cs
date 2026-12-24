@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.App.Shell;
+using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Lists;
@@ -200,6 +201,10 @@ public static class NotificationsSpec
     /// the sentence "No new notifications" has no room there and would leave its glyph alone.
     /// </summary>
     public static bool CountsNone(double width, double height) => ListFaces.Form(width, height) is ListFaceForm.Word or ListFaceForm.Stamp;
+
+    /// <summary>[S-22066] [S-22523] The empty list's sentence said shorter, longest first: "0 new", "0".</summary>
+    public static IReadOnlyList<LocalText> EmptyShorter(Locale locale)
+        => [LocalText.Fixed(NotificationsStr.Notifications_Head_New.Plural(locale, 0)), LocalText.Fixed(LocaleFormat.Integer(locale, 0))];
 
     /// <summary>
     /// [S-22066] What the widget says in a card too small for its list (root [S-22110]): how many are new, then the list's first notification
