@@ -3,8 +3,8 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
-/// <summary>[S-21294] A quote still to come: its words and who says it when ("Tomorrow, Nelson Mandela"; by surname where the box is narrow).</summary>
-public sealed record QuoteNext(string Text, string Line, string Short);
+/// <summary>[S-21294] A quote still to come: its words and who says it when ("Tomorrow, Nelson Mandela"; by surname where the box is narrow, the day alone where not even that stands).</summary>
+public sealed record QuoteNext(string Text, string Line, string Short, string When = "");
 
 /// <summary>[S-21290] What the quote's face says: the quote in its language's marks, that opening mark, who said it (whole, and by surname), and the ones to come.</summary>
 public sealed record QuoteWords(string Quote, string Mark, string Author, string Surname)
@@ -23,8 +23,8 @@ public sealed record QuoteWords(string Quote, string Mark, string Author, string
 
 /// <summary>
 /// [S-21290]..[S-21294] The quote in a box: the largest step the box allows (<see cref="Cap"/>) on which the quote and its author
-/// both stand whole, one step down until they do. A quote is drawn whole or not at all: where 12 does not hold it the box says its
-/// opening mark and who said it. From <see cref="Coming"/> high the quotes to come stand under it (beside it in a wide low box),
+/// both stand whole, one step down until they do. Where 12 does not hold it the box says its opening words, as many whole lines as
+/// stand over its author, and its opening mark alone only where not one line does. A name stands whole or not at all. From <see cref="Coming"/> high the quotes to come stand under it (beside it in a wide low box),
 /// each whole too. Pure: the view measures and draws.
 /// </summary>
 public static class QuoteArrangement
@@ -78,14 +78,36 @@ public static class QuoteArrangement
 
         private bool Said => Words.Author.Length > 0;
 
-        private double Side => Words.Bare ? 0 : WordRules.Side(W, H);
+        /// <summary>The insets tried: the box's own, and the smaller one a small box gives the words where they need it.</summary>
+        private IReadOnlyList<double> Sides => Words.Bare ? [0] : W is >= 100 and < 200 ? [FamilySpace.S3, FamilySpace.S2] : WordRules.Sides(W);
 
         private double Middle(double tall) => Math.Round((H - tall) / 2);
 
+        /// <summary>
+        /// [S-21292] Who said it, in the order tried: by the full name, by the surname. Where the box is too narrow for either whole
+        /// the quote stands without a name (empty), as one nobody signed does.
+        /// </summary>
+        private IReadOnlyList<string> Names
+            => !Said || Measure.Wide(Words.Surname, Name(12)) > W - (2 * Sides[^1]) ? [string.Empty]
+                : Words.Surname == Words.Author ? [Words.Author] : [Words.Author, Words.Surname];
+
         public WordPlan Plan()
-            => W <= 40 || (H < 30 && W < 60) ? Mark()
-                : H < 50 ? Line(full: true) ?? Low(full: true) ?? Line(full: false) ?? Low(full: false) ?? (Said ? MarkBeside() : Mark())
-                : (H < 100 ? Low(full: true) ?? Low(full: false) : Tall()) ?? (Said ? MarkOver() : Mark());
+        {
+            if (W <= 40 || (H < 30 && W < 60))
+            {
+                return Mark();
+            }
+
+            foreach (var by in Names)
+            {
+                if (((H < 50 ? Line(by) : null) ?? (H < 100 ? Low(by) : Tall(by))) is { } whole)
+                {
+                    return whole;
+                }
+            }
+
+            return Opening() ?? MarkAnd() ?? Mark();
+        }
 
         /// <summary>[S-21290] The least box: the opening mark.</summary>
         private WordPlan Mark()
@@ -98,76 +120,113 @@ public static class QuoteArrangement
         private WordPart MarkPart(TypeStep step, double x, double y, double wide)
             => new("mark", Words.Mark, step, WordTone.Primary, x, y, wide, FamilySpace.S4) { ByInk = true };
 
-        private WordPlan MarkBeside()
+        /// <summary>[S-21291] The mark with who said it, beside it in a low box and under it in a higher; null where no name stands whole.</summary>
+        private WordPlan? MarkAnd()
         {
-            var (step, name) = (Step(20), WordRules.Step(12, false));
-            var mark = Measure.Wide(Words.Mark, step);
-            var x = Side + mark + FamilySpace.S1;
-            var room = Math.Max(1, W - Side - x);
-            return new WordPlan(
-            [
-                MarkPart(step, Side, Middle(FamilySpace.S4), mark),
-                new WordPart(Author, By(name, room), name, WordTone.Primary, x, Middle(name.LineHeight), room, name.LineHeight),
-            ]) { LeftOut = true };
-        }
-
-        /// <summary>The mark over the author: in the middle of a box under 100 on either side, else at the top.</summary>
-        private WordPlan MarkOver()
-        {
-            var (step, name) = (Step(28), WordRules.Step(12, false));
-            var y = W < 100 || H < 100 ? Middle(FamilySpace.S4 + FamilySpace.S1 + name.LineHeight) : Top;
-            var inner = Math.Max(1, W - (2 * Side));
-            return new WordPlan(
-            [
-                MarkPart(step, Side, y, inner),
-                new WordPart(Author, By(name, inner), name, WordTone.Secondary, Side, y + FamilySpace.S4 + FamilySpace.S1, inner, name.LineHeight),
-            ]) { LeftOut = true };
-        }
-
-        /// <summary>[S-21292] One line: the quote, its author at the right end by the full name or by surname; null where they do not stand whole.</summary>
-        private WordPlan? Line(bool full)
-        {
-            var name = WordRules.Step(12, false);
-            var inner = W - (2 * Side);
-            var by = full ? Words.Author : Words.Surname;
-            var wide = Said ? Measure.Wide(by, name) : 0;
-            var room = inner - (Said ? wide + FamilySpace.ColumnGap : 0);
-            foreach (var size in H < 30 ? new double[] { 12 } : [14, 12])
+            var (step, name) = (Step(H < 50 ? 20 : 28), Name(12));
+            var before = H < 50 ? Measure.Wide(Words.Mark, step) + FamilySpace.S1 : 0;
+            foreach (var by in Names.Where(n => n.Length > 0))
             {
-                var step = Step(size);
-                if (Measure.Wide(Words.Quote, step) > room)
+                foreach (var side in Sides)
                 {
-                    continue;
-                }
+                    var room = W - (2 * side) - before;
+                    if (Measure.Wide(by, name) > room)
+                    {
+                        continue;
+                    }
 
-                List<WordPart> parts = [new(Quote, Words.Quote, step, WordTone.Primary, Side, Middle(step.LineHeight), room, step.LineHeight) { Align = Words.Align }];
-                if (Said)
-                {
-                    parts.Add(new WordPart(Author, by, name, WordTone.Secondary, W - Side - wide, Middle(name.LineHeight), wide, name.LineHeight));
+                    // The mark over the author: in the middle of a box under 100 on either side, else at the top.
+                    var y = W < 100 || H < 100 ? Middle(FamilySpace.S4 + FamilySpace.S1 + name.LineHeight) : Top;
+                    return new WordPlan(H < 50 ?
+                    [
+                        MarkPart(step, side, Middle(FamilySpace.S4), before - FamilySpace.S1),
+                        new WordPart(Author, by, name, WordTone.Primary, side + before, Middle(name.LineHeight), room, name.LineHeight),
+                    ] :
+                    [
+                        MarkPart(step, side, y, room),
+                        new WordPart(Author, by, name, WordTone.Secondary, side, y + FamilySpace.S4 + FamilySpace.S1, room, name.LineHeight),
+                    ]) { LeftOut = true };
                 }
-
-                return new WordPlan(parts) { LeftOut = by != Words.Author };
             }
 
             return null;
         }
 
+        /// <summary>
+        /// [S-21291] A quote 12 does not hold: its opening words in as many whole lines as stand, who said it under them, in the lowest
+        /// boxes at the line's end. The surname is taken there for the fewest words alone, so the full name's coming costs none.
+        /// </summary>
+        private WordPlan? Opening()
+        {
+            var (step, name, x) = (Step(12), Name(12), Sides[^1]);
+            var inner = W - (2 * x);
+            var rows = (int)Math.Floor((H < 100 ? H - (H < 40 ? 0 : 2 * FamilySpace.S1) : Inside) / step.LineHeight);
+            if (Names[0].Length > 0 && rows < 2)
+            {
+                foreach (var by in Names)
+                {
+                    var wide = Measure.Wide(by, name);
+                    if (WordRules.Opening(Words.Quote, step, inner - wide - FamilySpace.ColumnGap, 1, Measure, by == Words.Author ? int.MaxValue : WordRules.Fewest) is { } line)
+                    {
+                        return InLine(line, step, x, by) with { LeftOut = true };
+                    }
+                }
+
+                return null;
+            }
+
+            var said = Names.FirstOrDefault(n => Measure.Wide(n, name) <= inner) ?? string.Empty;
+            if (WordRules.Opening(Words.Quote, step, inner, Said ? rows - 1 : rows, Measure) is not { } words)
+            {
+                return null;
+            }
+
+            var set = new Set(12, x, inner, Measure(words, step, inner).Lines, said, false);
+            return new WordPlan(Draw(set, H < 100 ? Middle(set.Height) : Top, words)) { LeftOut = true };
+        }
+
+        /// <summary>[S-21292] One line: the quote, its author at the right end; null where they do not stand whole.</summary>
+        private WordPlan? Line(string by)
+        {
+            var wide = by.Length > 0 ? Measure.Wide(by, Name(12)) + FamilySpace.ColumnGap : 0;
+            foreach (var size in H < 30 ? new double[] { 12 } : [14, 12])
+            {
+                foreach (var side in Sides)
+                {
+                    if (Measure.Wide(Words.Quote, Step(size)) + wide <= W - (2 * side))
+                    {
+                        return InLine(Words.Quote, Step(size), side, by);
+                    }
+                }
+            }
+
+            return null;
+        }
+
+        private WordPlan InLine(string words, TypeStep step, double side, string by)
+        {
+            var name = Name(12);
+            var wide = by.Length > 0 ? Measure.Wide(by, name) : 0;
+            var room = W - (2 * side) - (by.Length > 0 ? wide + FamilySpace.ColumnGap : 0);
+            List<WordPart> parts = [new(Quote, words, step, WordTone.Primary, side, Middle(step.LineHeight), room, step.LineHeight) { Align = Words.Align }];
+            if (by.Length > 0)
+            {
+                parts.Add(new WordPart(Author, by, name, WordTone.Secondary, W - side - wide, Middle(name.LineHeight), wide, name.LineHeight));
+            }
+
+            return new WordPlan(parts) { LeftOut = by != Words.Author };
+        }
+
         /// <summary>A quote set in a box: its step and lines, its inset, and its author on a line of their own or at the end of its last line.</summary>
         private readonly record struct Set(double Size, double X, double Width, int Lines, string By, bool AtEnd)
         {
-            public double Height(bool said) => (Lines * Step(Size).LineHeight) + (said && !AtEnd ? Gap(Size) + Name(Size).LineHeight : 0);
+            public double Height => (Lines * Step(Size).LineHeight) + (By.Length > 0 && !AtEnd ? Gap(Size) + Name(Size).LineHeight : 0);
         }
 
-        /// <summary>The author as wide as <paramref name="room"/> holds: whole, else by surname.</summary>
-        private string By(TypeStep step, double room) => Measure.Wide(Words.Author, step) <= room ? Words.Author : Words.Surname;
-
         /// <summary>
-        /// [S-21291] [S-21292] The quote at the largest of <paramref name="sizes"/> on which it and its author stand in
-        /// <paramref name="tall"/>: the author on a line of their own, up to 14 also at the end of the last line. The full name on a smaller step before the surname on a larger.
+        /// [S-21291] [S-21292] The quote at the largest of <paramref name="sizes"/> on which it and <paramref name="by"/> stand whole in
+        /// <paramref name="tall"/>: the name on a line of its own, up to 14 also at the end of the last line.
         /// </summary>
-        private Set? Fit(IEnumerable<double> sizes, IReadOnlyList<double> sides, double width, double tall, bool endFirst)
-            => Fit(sizes, sides, width, tall, endFirst, Words.Author) ?? (Words.Surname == Words.Author ? null : Fit(sizes, sides, width, tall, endFirst, Words.Surname));
-
         private Set? Fit(IEnumerable<double> sizes, IReadOnlyList<double> sides, double width, double tall, bool endFirst, string by)
         {
             foreach (var size in sizes)
@@ -182,15 +241,17 @@ public static class QuoteArrangement
                     }
 
                     var own = new Set(size, x, room, box.Lines, by, false);
-                    var ends = Said && Words.Align == ContentAlign.Left && size <= 14 && box.Lines * Step(size).LineHeight <= tall
-                        && box.Last + FamilySpace.ColumnGap + Measure.Wide(by, Name(size)) <= room;
+                    var name = by.Length > 0 ? Measure.Wide(by, Name(size)) : 0;
+                    var ends = name > 0 && Words.Align == ContentAlign.Left && size <= 14 && box.Lines * Step(size).LineHeight <= tall
+                        && box.Last + FamilySpace.ColumnGap + name <= room;
                     if (endFirst && ends)
                     {
                         return own with { AtEnd = true };
                     }
 
-                    // The last name stands however narrow the box is: the quote is whole.
-                    if (own.Height(Said) <= tall && (by == Words.Surname || Measure.Wide(by, Name(size)) <= room))
+                    // A name wider than the box still takes its line: where it stands, a cell wider, the quote says no word less for it.
+                    var missing = Said && by.Length == 0 ? Gap(size) + Name(size).LineHeight : 0;
+                    if (own.Height + missing <= tall && name <= room)
                     {
                         return own;
                     }
@@ -205,26 +266,22 @@ public static class QuoteArrangement
             return null;
         }
 
-        /// <summary>The side insets tried: the box's own, and the smaller one a small box gives the words where they need it.</summary>
-        private IReadOnlyList<double> Sides(bool tightFirst)
-            => Words.Bare ? [0] : W < 100 ? [Side] : W < 200 ? (tightFirst ? [FamilySpace.S2] : [FamilySpace.S3, FamilySpace.S2]) : [FamilySpace.S3];
-
         /// <summary>[S-21292] A low box: the quote over the whole width in the middle, the author at the end of its last line where there is room.</summary>
-        private WordPlan? Low(bool full)
-            => Fit([14, 12], Sides(true), W, H - (2 * FamilySpace.S1), endFirst: true, full ? Words.Author : Words.Surname) is { } set
-                ? new WordPlan(Draw(set, Middle(set.Height(Said)))) { LeftOut = Short(set) }
+        private WordPlan? Low(string by)
+            => Fit([14, 12], Sides, W, H - (2 * FamilySpace.S1), endFirst: true, by) is { } set
+                ? new WordPlan(Draw(set, Middle(set.Height), Words.Quote)) { LeftOut = Short(set) }
                 : null;
 
-        /// <summary>The author stands by surname: the tooltip has the name.</summary>
+        /// <summary>The author stands by surname, or not at all: the tooltip has the name.</summary>
         private bool Short(Set set) => set.By != Words.Author;
 
-        private List<WordPart> Draw(Set set, double y)
+        private List<WordPart> Draw(Set set, double y, string words)
         {
             var step = Step(set.Size);
-            var wide = set.Size >= 20 ? WordRules.Balanced(Words.Quote, step, set.Width, Measure) : set.Width;
+            var wide = set.Size >= 20 ? WordRules.Balanced(words, step, set.Width, Measure) : set.Width;
             var x = set.X + (Words.Align switch { ContentAlign.Center => Math.Floor((set.Width - wide) / 2), ContentAlign.Right => set.Width - wide, _ => 0 });
-            List<WordPart> parts = [new(Quote, Words.Quote, step, WordTone.Primary, x, y, wide, set.Lines * step.LineHeight) { Lines = set.Lines, Align = Words.Align }];
-            if (!Said)
+            List<WordPart> parts = [new(Quote, words, step, WordTone.Primary, x, y, wide, set.Lines * step.LineHeight) { Lines = set.Lines, Align = Words.Align }];
+            if (set.By.Length == 0)
             {
                 return parts;
             }
@@ -244,9 +301,19 @@ public static class QuoteArrangement
             return parts;
         }
 
-        /// <summary>A quote to come: its lines at 14 over the line that says when and whose, and the air round them; null where a word is wider than <paramref name="wide"/>.</summary>
+        /// <summary>A quote to come: its lines at 14 over what says when and whose, and the air round them; null where a word is wider than <paramref name="wide"/>.</summary>
         private double? Row(QuoteNext next, double wide)
-            => Measure(next.Text, WordRules.Step(14, false), wide) is { Broken: false } box ? (box.Lines * WordRules.Line(14)) + WordRules.Line(12) + FamilySpace.S1 : null;
+            => Measure(next.Text, WordRules.Step(14, false), wide) is { Broken: false } box && When(next, wide) is var (_, lines)
+                ? (box.Lines * WordRules.Line(14)) + (lines * WordRules.Line(12)) + FamilySpace.S1 : null;
+
+        /// <summary>[S-21294] When and whose, whole: by the full name in a wide box, by the surname on one line or more, else the day alone; null where not even that stands.</summary>
+        private (string Text, int Lines)? When(QuoteNext next, double wide)
+        {
+            var step = WordRules.Step(12, false);
+            return W >= Surnames && Measure.Wide(next.Line, step) <= wide ? (next.Line, 1)
+                : Measure(next.Short, step, wide) is { Broken: false } box ? (next.Short, box.Lines)
+                : Measure.Wide(next.When, step) <= wide ? (next.When, 1) : null;
+        }
 
         /// <summary>[S-21294] How many of the quotes to come stand whole in <paramref name="tall"/>, in their order.</summary>
         private int Whole(double wide, double tall)
@@ -270,11 +337,14 @@ public static class QuoteArrangement
         /// <summary>The inset over what stands at the top of a box from 100 high.</summary>
         private double Top => Words.Bare ? 0 : W < 160 && H < 120 ? FamilySpace.S2 : FamilySpace.S3;
 
+        /// <summary>The height inside the insets of a box from 100 high.</summary>
+        private double Inside => Words.Bare ? H : H < 120 ? H - (2 * FamilySpace.S2) : H - (2 * FamilySpace.S3);
+
         /// <summary>[S-21291] [S-21294] From 100 high: the quote at the top, the ones to come under it, or beside it in a wide box where that says as much; null where the quote does not stand whole.</summary>
-        private WordPlan? Tall()
+        private WordPlan? Tall(string by)
         {
-            var tall = Words.Bare ? H : H < 120 ? H - (2 * FamilySpace.S2) : H - (2 * FamilySpace.S3);
-            if (Under(Cap(W, H), tall) is not var (under, rows))
+            var tall = Inside;
+            if (Over(Cap(W, H), tall, by) is not var (under, rows))
             {
                 return null;
             }
@@ -285,21 +355,21 @@ public static class QuoteArrangement
                 var half = Math.Floor(W / 2);
                 var apart = Words.Bare ? FamilySpace.S3 : 0;
                 var sizes = WordRules.Sizes.Where(s => s <= (H < Coming ? Cap(W, H) : 28));
-                if (Fit(sizes, Sides(false), half - apart, tall, endFirst: false) is { } left)
+                if (Fit(sizes, Sides, half - apart, tall, endFirst: false, by) is { } left)
                 {
                     var beside = Whole(W - half - apart - (2 * left.X), H - (Words.Bare ? 0 : FamilySpace.S4));
                     if (left.Size >= Math.Max(20, under.Size) && beside >= rows && (left.Size > under.Size || beside > rows || H < 300))
                     {
-                        var parts = Draw(left, Top);
+                        var parts = Draw(left, Top, Words.Quote);
                         Rows(parts, half + apart + left.X, W - left.X, Top - (Words.Bare ? 0 : 2), beside);
                         return new WordPlan(parts) { LeftOut = Short(left) };
                     }
                 }
             }
 
-            var drawn = Draw(under, Top);
+            var drawn = Draw(under, Top, Words.Quote);
             var plan = new WordPlan(drawn) { LeftOut = Short(under) };
-            var foot = Top + under.Height(Said);
+            var foot = Top + under.Height;
             if (rows > 0)
             {
                 var line = foot + FamilySpace.S3;
@@ -307,40 +377,49 @@ public static class QuoteArrangement
                 return plan with { Rule = new WordRule(under.X, line, W - (2 * under.X)) };
             }
 
-            if (Words.Foot is { Length: > 0 } next && H >= Coming && under.Height(Said) + FamilySpace.S2 + WordRules.Line(12) <= tall)
+            if (Turns(tall))
             {
                 var step = WordRules.Step(12, false);
-                drawn.Add(new WordPart("foot", next, step, WordTone.Tertiary, under.X, H - Top - step.LineHeight, W - (2 * under.X), step.LineHeight) { Align = Words.Align });
+                drawn.Add(new WordPart("foot", Words.Foot!, step, WordTone.Tertiary, under.X, foot + FamilySpace.S2, W - (2 * under.X), step.LineHeight) { Align = Words.Align });
             }
 
             return plan;
         }
 
+        /// <summary>The quote and its name as they stand on 20, whichever step they take: what follows them is measured under this.</summary>
+        private Set? Charged(double tall) => Names.Select(by => Fit([20], [Sides[0]], W, tall, endFirst: false, by)).FirstOrDefault(s => s is not null);
+
+        /// <summary>[S-21294] Whether the box says when it turns: whole on one line under the quote, were that on 20.</summary>
+        private bool Turns(double tall)
+            => Words.Foot is { Length: > 0 } foot && Wanted == 0 && H >= Coming && Measure.Wide(foot, WordRules.Step(12, false)) <= W - (2 * Sides[0])
+                && Charged(tall) is { } at && at.Height + FootRoom <= tall;
+
+        private static double FootRoom => FamilySpace.S2 + WordRules.Line(12);
+
         /// <summary>
         /// The quote over the ones to come. It goes past 20 only where all of them still stand under it, and what a smaller step
         /// leaves is measured as if it stood on 20: so a larger card never trades a quote to come for larger words.
         /// </summary>
-        private (Set Quote, int Rows)? Under(double cap, double tall)
+        private (Set Quote, int Rows)? Over(double cap, double tall, string by)
         {
             var wanted = H >= Coming ? Wanted : 0;
-            var inner = W - (2 * Sides(false)[0]);
-            var foot = wanted == 0 && H >= Coming && Words.Foot is { Length: > 0 } ? FamilySpace.S2 + WordRules.Line(12) : 0;
+            var inner = W - (2 * Sides[0]);
+            var foot = Turns(tall) ? FootRoom : 0;
             foreach (var size in WordRules.Sizes.Where(s => s <= cap && s > 20))
             {
-                if (Fit([size], Sides(false), W, tall - foot, endFirst: false) is { } large
-                    && (wanted == 0 || Whole(inner, tall + 2 - large.Height(Said) - Divider) == wanted))
+                if (Fit([size], Sides, W, tall - foot, endFirst: false, by) is { } large
+                    && (wanted == 0 || Whole(inner, tall + 2 - large.Height - Divider) == wanted))
                 {
                     return (large, wanted);
                 }
             }
 
-            if (Fit(WordRules.Sizes.Where(s => s <= Math.Min(cap, 20)), Sides(false), W, tall, endFirst: false) is not { } set)
+            if (Fit(WordRules.Sizes.Where(s => s <= Math.Min(cap, 20)), Sides, W, tall, endFirst: false, by) is not { } set)
             {
                 return null;
             }
 
-            var most = wanted > 0 && Fit([20], [Sides(false)[0]], W, tall, endFirst: false) is { } at ? Whole(inner, tall + 2 - at.Height(Said) - Divider) : 0;
-            return (set, most);
+            return (set, wanted > 0 && Charged(tall) is { } at ? Whole(inner, tall + 2 - at.Height - Divider) : 0);
         }
 
         /// <summary>[S-21294] The quotes to come: each its words, whole, over when and whose.</summary>
@@ -352,10 +431,9 @@ public static class QuoteArrangement
             {
                 var lines = Measure(next.Text, body, wide).Lines;
                 parts.Add(new WordPart("next", next.Text, body, WordTone.Secondary, x, y + 2, wide, lines * body.LineHeight) { Lines = lines, Align = Words.Align });
-                var when = W >= Surnames && Measure.Wide(next.Line, line) <= wide ? next.Line : next.Short;
-                if (when.Length > 0)
+                if (When(next, wide) is var (when, rows) && when.Length > 0)
                 {
-                    parts.Add(new WordPart("when", when, line, WordTone.Tertiary, x, y + 2 + (lines * body.LineHeight), wide, line.LineHeight) { Align = Words.Align });
+                    parts.Add(new WordPart("when", when, line, WordTone.Tertiary, x, y + 2 + (lines * body.LineHeight), wide, rows * line.LineHeight) { Lines = rows, Align = Words.Align });
                 }
 
                 y += Row(next, wide) ?? 0;

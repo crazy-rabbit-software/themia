@@ -28,7 +28,7 @@ public static class HeaderArrangement
     /// <summary>[S-21300] Where the lists' bar starts and ends, and where what goes with the title moves under it and the title may wrap.</summary>
     public const double Bar = 30, Heading = 40, Stacked = 60, Block = 100;
 
-    /// <summary>[S-21302] The narrowest box that draws the glyph beside the title.</summary>
+    /// <summary>[S-21302] The narrowest box that draws the glyph beside the title, and the lists' bar, which shrinks its type in a narrower one.</summary>
     public const double Glyphed = 100;
 
     public static WordPlan Arrange(HeaderWords words, double width, double height, WordMeasure measure)
@@ -41,23 +41,32 @@ public static class HeaderArrangement
         }
 
         var (w, h) = (WordRules.Cells(width), WordRules.Cells(height));
-        var room = new Room(words, w, h, words.Bare ? 0 : WordRules.Side(w, h), measure);
-        return w <= 40 || (h < Bar && w < 60) ? room.Least()
-            : h < Stacked ? room.Line()
-            : h < Block || w < Block ? room.Middled()
-            : room.Topped();
+        return WordRules.Fitted(w, words.Bare, x =>
+            In(x, glyph: true) is var led && (led.Glyph is null || !led.LeftOut || In(x, glyph: false) is var plain && WordRules.Said(plain) <= WordRules.Said(led)) ? led : In(x, glyph: false));
+
+        WordPlan In(double x, bool glyph)
+        {
+            var room = new Room(words, w, h, x, glyph, measure);
+            return w <= 40 || (w < Stacked && room.Splits) ? room.Least()
+                : h < Stacked ? room.Line()
+                : h < Block || w < Block ? room.Middled()
+                : room.Topped();
+        }
     }
 
-    private sealed record Room(HeaderWords Words, double W, double H, double X, WordMeasure Measure)
+    private sealed record Room(HeaderWords Words, double W, double H, double X, bool Led, WordMeasure Measure)
     {
         private double Inner => Math.Max(1, W - (2 * X));
 
         private WordTone Tone => Words.Untitled ? WordTone.Tertiary : WordTone.Primary;
 
-        private double Lead => Words.Glyph.Length > 0 && W >= Glyphed ? FamilyShape.Icon + FamilySpace.GlyphGap : 0;
+        private double Lead => Led && Words.Glyph.Length > 0 && W >= Glyphed ? FamilyShape.Icon + FamilySpace.GlyphGap : 0;
 
-        /// <summary>[S-21302] The room a picked glyph takes of the title's when its step is chosen: at every width, so the glyph's coming never sets the title smaller.</summary>
+        /// <summary>[S-21302] The room a picked glyph takes of the title's when its step is chosen: at every width, so the glyph's coming never sets the title smaller nor costs its fact.</summary>
         private double Kept => Words.Glyph.Length > 0 ? FamilyShape.Icon + FamilySpace.GlyphGap : 0;
+
+        /// <summary>A word of the title is wider than the box at the smallest step.</summary>
+        public bool Splits => Measure(Words.Title, Strong(12), Inner).Broken;
 
         private double Middle(double tall) => Math.Round((H - tall) / 2);
 
@@ -68,7 +77,7 @@ public static class HeaderArrangement
         /// <summary>The title in <paramref name="lines"/> lines of the room after its glyph, the two at the alignment as one.</summary>
         private WordPart Title(string text, TypeStep step, double y, double room, int lines = 1)
         {
-            var wide = Words.Align == ContentAlign.Left ? room : Math.Min(room, lines == 1 ? Measure.Wide(text, step) : Measure(text, step, room).Width);
+            var wide = Words.Align == ContentAlign.Left ? room : Math.Min(room, lines == 1 ? Measure.Wide(text, step) : Math.Ceiling(Measure(text, step, room).Width));
             var shift = Words.Align switch { ContentAlign.Center => Math.Floor((room - wide) / 2), ContentAlign.Right => room - wide, _ => 0 };
             return new WordPart("title", text, step, Tone, X + Lead + shift, y, Math.Max(1, wide), lines * step.LineHeight) { Lines = lines, Align = Words.Align };
         }
@@ -98,17 +107,21 @@ public static class HeaderArrangement
             var side = Quiet(12);
             var fact = Words.Place.Length > 0 ? Words.Place : Words.Caption;
             var wide = fact.Length > 0 ? Measure.Wide(fact, side) : 0;
-            bool Ends(double size) => fact.Length > 0 && wide <= Inner - Lead - Measure.Wide(Words.Title, Strong(size)) - FamilySpace.ColumnGap;
+            bool Ends(double size) => fact.Length > 0 && wide <= Inner - Kept - Measure.Wide(Words.Title, Strong(size)) - FamilySpace.ColumnGap;
 
             // The large step only with the title and its fact whole beside each other; the small one leaves the fact out where the next would.
             var cap = Caps.First(c => H < c.Under).Size;
             var size = cap >= 20 && (Measure.Wide(Words.Title, Strong(20)) + Kept > Inner || (fact.Length > 0 && !Ends(20))) ? 14 : cap;
+
+            // Too long for one line: the small step, from the heading's height in two lines, so a low box never says more than a higher one.
+            var narrow = Measure.Wide(Words.Title, Strong(size)) > Inner - Lead;
+            size = narrow ? 12 : size;
             var step = Strong(size);
-            var title = Measure.Wide(Words.Title, step);
+            var (text, lines) = H >= Heading ? Wrapped(step, 0) : (WordRules.OneLine(Words.Title, step, Math.Max(1, Inner - Lead), Measure), 1);
             var ends = Ends(Math.Max(14, size));
-            var y = Middle(step.LineHeight);
+            var y = Middle(lines * step.LineHeight);
             var room = Inner - Lead - (ends ? wide + FamilySpace.ColumnGap : 0);
-            List<WordPart> parts = [Title(Words.Title, step, y, Math.Max(1, room))];
+            List<WordPart> parts = [Title(text, step, y, Math.Max(1, room), lines)];
             if (ends)
             {
                 parts.Add(new WordPart("fact", fact, side, WordTone.Secondary, W - X - wide, y + WordRules.OnBaseline(size, 12), wide, side.LineHeight));
@@ -117,10 +130,14 @@ public static class HeaderArrangement
             return new WordPlan(parts)
             {
                 Glyph = Glyph(parts[0], step.LineHeight),
-                Bar = H >= Bar && H < Heading,
-                LeftOut = title > Inner - Lead || (fact.Length > 0 && !ends) || (Words.Place.Length > 0 && Words.Caption.Length > 0),
+                // The lists' bar draws no smaller type: a title it would cut, and a narrow box, keep its place and hairline here.
+                Bar = InBar && !narrow && W >= Glyphed,
+                Rule = InBar && !Words.Bare ? new WordRule(X, H - FamilyShape.Hairline, W - (2 * X)) : null,
+                LeftOut = text != Words.Title || (lines == 1 && narrow && Measure.Wide(text, step) > Inner - Lead) || (fact.Length > 0 && !ends) || (Words.Place.Length > 0 && Words.Caption.Length > 0),
             };
         }
+
+        private bool InBar => H >= HeaderArrangement.Bar && H < Heading;
 
         /// <summary>[S-21301] A middling or narrow box: the title and one line under it, in the middle.</summary>
         public WordPlan Middled()
@@ -130,18 +147,34 @@ public static class HeaderArrangement
             var (step, side) = (Strong(size), Quiet(12));
             var both = Words.Place.Length > 0 && Words.Caption.Length > 0 ? $"{Words.Place} · {Words.Caption}" : Words.Place + Words.Caption;
             var under = new[] { both, Words.Place.Length > 0 ? Words.Place : Words.Caption }.FirstOrDefault(s => s.Length > 0 && Measure.Wide(s, side) <= Inner);
-            var y = Middle(step.LineHeight + (under is null ? 0 : side.LineHeight));
-            List<WordPart> parts = [Title(Words.Title, step, y, Inner - Lead)];
+            if (under is not null && Wrapped(step, side.LineHeight).Text != Words.Title)
+            {
+                // The title's own words first.
+                under = null;
+            }
+
+            var (text, lines) = Wrapped(step, under is null ? 0 : side.LineHeight);
+            var tall = lines * step.LineHeight;
+            var y = Middle(tall + (under is null ? 0 : side.LineHeight));
+            List<WordPart> parts = [Title(text, step, y, Inner - Lead, lines)];
             if (under is not null)
             {
-                parts.Add(new WordPart("fact", under, side, WordTone.Secondary, X, y + step.LineHeight, Inner, side.LineHeight) { Align = Words.Align });
+                parts.Add(new WordPart("fact", under, side, WordTone.Secondary, X, y + tall, Inner, side.LineHeight) { Align = Words.Align });
             }
 
             return new WordPlan(parts)
             {
                 Glyph = Glyph(parts[0], step.LineHeight),
-                LeftOut = (under ?? string.Empty) != both || Measure.Wide(Words.Title, step) + Lead > Inner,
+                LeftOut = (under ?? string.Empty) != both || text != Words.Title || (lines == 1 && Measure.Wide(text, step) + Lead > Inner),
             };
+        }
+
+        /// <summary>[S-21300] The title in the lines it takes over a line <paramref name="under"/> it, cut after a word where the height holds fewer.</summary>
+        private (string Text, int Lines) Wrapped(TypeStep step, double under)
+        {
+            var most = Math.Max(1, (int)Math.Floor((H - (2 * (H < Stacked ? FamilySpace.S1 : H < Block ? FamilySpace.S2 : FamilySpace.S3)) - under) / step.LineHeight));
+            var box = Measure(Words.Title, step, Math.Max(1, Inner - Lead));
+            return box.Broken ? (WordRules.OneLine(Words.Title, step, Math.Max(1, Inner - Lead), Measure), 1) : (WordRules.Cut(Words.Title, step, Math.Max(1, Inner - Lead), most, Measure), Math.Min(most, box.Lines));
         }
 
         /// <summary>[S-21300] A large box: the title at the top, in up to two lines, its place and its caption each on a line under it.</summary>
@@ -152,26 +185,43 @@ public static class HeaderArrangement
             var wide = Inner - Lead;
             var facts = new[] { Words.Place, Words.Caption }.Where(f => f.Length > 0).ToList();
             static double Side(double size) => size >= 28 ? 14 : 12;
+            int Rows(string fact, double size) => Measure(fact, Quiet(Side(size)), Inner) is { Broken: false } box ? box.Lines : 1;
+
+            // The largest step on which the title, in up to two lines, and every fact, in the lines it takes, stand whole; else the smallest.
             var cap = Math.Min(Caps[^1].Size, W < 200 ? 20 : 28);
             var size = WordRules.Sizes.Where(s => s <= cap).FirstOrDefault(s =>
-                Measure(Words.Title, Strong(s), wide) is { Broken: false, Lines: <= 2 } box && (box.Lines * WordRules.Line(s)) + (facts.Count * WordRules.Line(Side(s))) <= tall);
+                Measure(Words.Title, Strong(s), wide) is { Broken: false, Lines: <= 2 } box && (box.Lines * WordRules.Line(s)) + (facts.Sum(f => Rows(f, s)) * WordRules.Line(Side(s))) <= tall);
             size = size == 0 ? 12 : size;
             var (step, side) = (Strong(size), Quiet(Side(size)));
-            var lines = Math.Min(Measure(Words.Title, step, wide).Lines, Math.Max(1, (int)Math.Floor((tall - (facts.Count * side.LineHeight)) / step.LineHeight)));
-            var shown = Math.Min(facts.Count, (int)Math.Floor(Math.Max(0, tall - (lines * step.LineHeight)) / side.LineHeight));
-            var text = WordRules.Cut(Words.Title, step, wide, lines, Measure);
+            var title = Measure(Words.Title, step, wide);
+            var most = Math.Max(1, (int)Math.Floor(tall / step.LineHeight));
+            var lines = title.Broken ? 1 : Math.Min(title.Lines, most);
+            var text = title.Broken ? WordRules.OneLine(Words.Title, step, wide, Measure) : WordRules.Cut(Words.Title, step, wide, lines, Measure);
             List<WordPart> parts = [Title(text, step, top, wide, lines)];
             var y = top + (lines * step.LineHeight);
-            for (var i = 0; i < shown; i++)
+            var left = (int)Math.Floor(Math.Max(0, tall - (lines * step.LineHeight)) / side.LineHeight);
+            var (shown, whole) = (0, true);
+            foreach (var fact in facts)
             {
-                parts.Add(new WordPart("fact", facts[i], side, i == 0 ? WordTone.Secondary : WordTone.Tertiary, X, y, Inner, side.LineHeight) { Align = Words.Align });
-                y += side.LineHeight;
+                // The title's words first, then a line for each, the first as many as it takes.
+                var rows = Math.Min(Rows(fact, size), Math.Max(1, left - (facts.Count - shown - 1)));
+                if (left < 1)
+                {
+                    break;
+                }
+
+                var said = rows > 1 ? WordRules.Cut(fact, side, Inner, rows, Measure) : WordRules.OneLine(fact, side, Inner, Measure);
+                whole &= said == fact && Measure(said, side, Inner) is { Broken: false };
+                parts.Add(new WordPart("fact", said, side, shown == 0 ? WordTone.Secondary : WordTone.Tertiary, X, y, Inner, rows * side.LineHeight) { Lines = rows, Align = Words.Align });
+                y += rows * side.LineHeight;
+                left -= rows;
+                shown++;
             }
 
             return new WordPlan(parts)
             {
                 Glyph = Glyph(parts[0], step.LineHeight),
-                LeftOut = text != Words.Title || shown < facts.Count || facts.Any(f => Measure.Wide(f, side) > Inner),
+                LeftOut = text != Words.Title || title.Broken || shown < facts.Count || !whole,
             };
         }
     }

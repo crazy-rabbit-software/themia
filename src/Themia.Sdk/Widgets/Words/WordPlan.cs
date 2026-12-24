@@ -97,12 +97,50 @@ public static class WordRules
     /// <summary>How far under a line's top a smaller text on the same baseline starts: Segoe's baseline stands about four fifths down its line.</summary>
     public static double OnBaseline(double line, double smaller) => Math.Round((Line(line) - Line(smaller)) * 0.8);
 
-    /// <summary>A text's own width on one line.</summary>
-    internal static double Wide(this WordMeasure measure, string text, TypeStep step) => measure(text, step, double.PositiveInfinity).Width;
+    /// <summary>A text's own width on one line, in the whole DIPs it takes.</summary>
+    internal static double Wide(this WordMeasure measure, string text, TypeStep step) => Math.Ceiling(measure(text, step, double.PositiveInfinity).Width);
 
-    /// <summary>[S-21281] The inset left and right, always alike: 2 under 30 wide, 4 under 50 (or up to 100 while under 30 high), 8 under 100, else the family's 12.</summary>
-    public static double Side(double width, double height)
-        => width < 30 ? FamilySpace.LeastInset : width < 50 || (width <= 100 && height < 30) ? FamilySpace.S1 : width < 100 ? FamilySpace.S2 : FamilySpace.S3;
+    /// <summary>
+    /// [S-21281] The insets left and right a width may take, always alike: its own (2 under 30 wide, 4 under 50, 8 under 100, else the
+    /// family's 12), then the smaller one a narrow box gives its words where they need it. Never by the height: a taller box of one
+    /// width has no less room for a word.
+    /// </summary>
+    public static IReadOnlyList<double> Sides(double width) => width switch
+    {
+        < 30 => [FamilySpace.LeastInset],
+        < 50 => [FamilySpace.S1],
+        < 100 => [FamilySpace.S2, FamilySpace.S1],
+        < 110 => [FamilySpace.S3, FamilySpace.S2],
+        _ => [FamilySpace.S3],
+    };
+
+    /// <summary>[S-21281] A width's own inset.</summary>
+    public static double Side(double width) => Sides(width)[0];
+
+    /// <summary>How much of the widget's words <paramref name="plan"/> says.</summary>
+    internal static int Said(WordPlan plan) => plan.Parts.Where(p => p.Role != "count").Sum(p => p.Text.TrimEnd('\u2026').Length);
+
+    /// <summary>[S-21281] The face at the width's own inset, or at the smaller one where that says more words, or as many larger; on no card (<paramref name="bare"/>) at none.</summary>
+    internal static WordPlan Fitted(double width, bool bare, Func<double, WordPlan> at)
+    {
+        if (bare)
+        {
+            return at(0);
+        }
+
+        var plan = at(Side(width));
+        foreach (var side in Sides(width).Skip(1))
+        {
+            if (plan.LeftOut && at(side) is var tight && (!tight.LeftOut || Said(tight) > Said(plan) || (Said(tight) == Said(plan) && Leads(tight) > Leads(plan))))
+            {
+                plan = tight;
+            }
+        }
+
+        return plan;
+
+        static double Leads(WordPlan plan) => plan.Parts.Count > 0 ? plan.Parts[0].Step.FontSize : 0;
+    }
 
     /// <summary>A card's side as its grid cells say it: a cell edge rounded to a pixel is a fraction of a DIP off.</summary>
     public static double Cells(double length) => Math.Round(length);
@@ -135,13 +173,59 @@ public static class WordRules
     {
         ArgumentNullException.ThrowIfNull(text);
         ArgumentNullException.ThrowIfNull(measure);
-        if (measure(text, step, width).Lines <= lines)
+        return measure(text, step, width).Lines <= lines ? text : Longest(text, Ends(text).ToList(), 1, int.MaxValue, step, width, lines, measure);
+    }
+
+    /// <summary>
+    /// [S-21281] The one line <paramref name="text"/> takes in <paramref name="width"/>: whole, else its first whole words with an
+    /// ellipsis, else the first word alone; a first word wider than the line is left to the text engine's own ellipsis.
+    /// </summary>
+    public static string OneLine(string text, TypeStep step, double width, WordMeasure measure)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(measure);
+        if (measure.Wide(text, step) <= width)
         {
             return text;
         }
 
         var ends = Ends(text).ToList();
-        var (low, high) = (1, Math.Max(1, ends.Count - 1));
+        return Longest(text, ends, 1, int.MaxValue, step, width, 1, measure) is var cut && measure.Wide(cut, step) <= width ? cut
+            : ends.Count > 0 && text[..ends[0]] is var first && measure.Wide(first, step) <= width ? first
+            : text;
+    }
+
+    /// <summary>
+    /// [S-21291] The opening words of a text too long for its box: as many as stand in <paramref name="lines"/> whole lines of
+    /// <paramref name="width"/>, an ellipsis after the last, none broken; null where not <see cref="Fewest"/> of them do.
+    /// </summary>
+    public static string? Opening(string text, TypeStep step, double width, int lines, WordMeasure measure, int most = int.MaxValue)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(measure);
+        var ends = Ends(text).ToList();
+        var from = 0;
+        for (var i = 0; i < Math.Min(ends.Count, most); i++)
+        {
+            if (measure.Wide(text[from..ends[i]].Trim() + "\u2026", step) > width)
+            {
+                most = i;
+            }
+
+            from = ends[i];
+        }
+
+        return lines >= 1 && Math.Min(most, ends.Count - 1) >= Fewest && Longest(text, ends, Fewest, most, step, width, lines, measure) is var cut
+            && measure(cut, step, width) is { Broken: false } box && box.Lines <= lines ? cut : null;
+    }
+
+    /// <summary>[S-21291] The fewest words that open a quote: one alone says nothing of it.</summary>
+    public const int Fewest = 2;
+
+    /// <summary>The most words of <paramref name="text"/>, from <paramref name="least"/> to <paramref name="most"/> and never all of them, that stand with their ellipsis in the lines.</summary>
+    private static string Longest(string text, List<int> ends, int least, int most, TypeStep step, double width, int lines, WordMeasure measure)
+    {
+        var (low, high) = (least, Math.Max(least, Math.Min(most, ends.Count - 1)));
         while (low < high)
         {
             var middle = (low + high + 1) / 2;

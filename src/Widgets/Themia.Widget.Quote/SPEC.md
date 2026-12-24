@@ -23,7 +23,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-11306]** **Its card**: 300 x 130 when new, whatever its list; the quote on the left until an alignment is chosen ([S-6583]). Its author is
   the part `QuotePart.Author` (SPEC PARTS, [S-19000]), left out everywhere while hidden. While the list is empty the card shows the
   message base in the face's place, "Add a quote" and Set up ([S-1862], WR-44). Debug renders: `sample` (a Wednesday on which the bundled order shows
-  Newton), `tree` (the longest of the sixteen), `long`, `unsigned`, `off` (What comes next off). Tests `QuoteTextTests`.
+  Newton), `tree` (the longest of the sixteen), `long`, `unsigned`, `off` (What comes next off), `none` (an empty list). Tests `QuoteTextTests`.
 - **[S-20396]** **Refresh is a slider with its steps** (WR-129): Refresh Every hour, Every day, and last On click
   only. Tests `QuoteMenuTests.S20396_`, `S1502_`.
 - **[S-1502]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
@@ -42,14 +42,19 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 - **[S-21290]** **One design** (`QuoteArrangement`; Plain and Large quotation marks are gone: a saved one naming either loads as this, one
   line in the log): the quote in its language's marks on the step its box holds, at most 40, down to 12, then who said it under it, quieter,
   without a dash. The least boxes show the opening mark alone.
-- **[S-21291]** **A quote is drawn whole or not at all**, the coming ones too: it stands on the largest step that holds it and its author.
-  Where 12 does not hold it, the box says its opening mark and who said it, and the tooltip the rest.
+- **[S-21291]** **A quote steps down before it is cut**: it stands whole on the largest step that holds it and its author. Where 12 does
+  not hold it, its opening words stand, as many whole lines as there is room for over the author, an ellipsis after the last word, never
+  inside one; a larger box says more of it, and the tooltip all. The opening mark, with who said it, stands only where not one line
+  does (two words at least). A coming quote is whole or not there.
 - **[S-21292]** **The author never leaves before the quote's last words do**: under the quote; in a low box at the end of its last line; by
-  the surname where the name does not stand (`QuoteText.Surname`: "da Vinci"); left out only where the mark stands alone.
+  the surname where the name does not stand (`QuoteText.Surname`: "da Vinci"), the full name on a smaller step before the surname on a
+  larger. A name is whole or not there: left out where the mark stands alone, or where the box is narrower than the surname.
 - **[S-21293]** **In a wide box the coming quotes stand beside it**, in a column of their own, while the quote keeps the larger step.
 - **[S-21294]** **A larger card says what comes next** (What comes next, on by default, with two quotes or more): up to three under a
-  hairline, as many as stand whole, each the quote in the lines it takes over when it turns up and who said it ("Tomorrow, Nelson Mandela", then the weekday; hourly "At 11:00"; turning on a click
-  only, "Next"). They are the rotation's own coming quotes ([S-21296]). Off, a line says when it turns ("Next one at midnight").
+  hairline, as many as stand whole, each the quote in the lines it takes over when it turns up and who said it ("Tomorrow, Nelson
+  Mandela", then the weekday; hourly "At 11:00"; turning on a click only, "Next"): by the surname in a narrow box, in two lines if it
+  must, the day alone where not even that stands. They are the rotation's own coming quotes ([S-21296]). Off, a line under the author
+  says when it turns ("Next one at midnight"), where it stands whole.
 - **[S-21295]** The quote, its author and the coming ones take the card's alignment. A short quote's lines are balanced, none a word alone where
   another break holds as few lines.
 - **[S-21296]** **A shuffled lap shows every quote once** (`QuoteRotation.Order`): each lap through the list is dealt by its number and the

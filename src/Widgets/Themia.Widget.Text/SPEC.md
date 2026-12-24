@@ -12,11 +12,12 @@ Owning files: everything in this folder.
   Both, the text and the icon, are on the add page under Notes & tools. With one kind left the project is no family (a
   family declares several kinds, [S-6901]): it is `Themia.Widget.Text`, named after its id, so a stored text keeps its id.
 - **[S-10101]** **Text** (`text`): the person's own words, drawn as [S-21282]..[S-21288] says: the first typed line leads, the
-  others stand under it, what does not fit is counted. 300 x 60 when new. Its page: Words (a box of several lines), Size, Weight, First line as
-  headline. A stored size that is no step is dropped, loudly.
+  others stand under it, what does not fit is counted. 300 x 60 when new. Its page: Words (a box of several lines), Weight, First line as
+  headline; its size is the box's ([S-2449]).
 - **[S-16430]** **Own text stands at the left until an alignment is chosen**: its first line begins at the inset, as every other widget's
   title. Test `ElementsTests.S16430_`.
-- **[S-16431]** **Own text without words** shows its name, unavailable, and "Add your words" under it, at most a title (20) in any box. Test `ElementsTests.S16431_`.
+- **[S-16431]** **Own text without words** shows its name, unavailable, and "Add your words" under it, at most a title (20) in any box; where the two do not both
+  stand, the request alone, else the name, and nothing is counted. Test `ElementsTests.S16431_`.
 - **[S-10102]** **The Icon widget** (`icon`, its own module, [S-15010]) is a design element too: there is one icon widget, on the icon base ([S-15003]), never a second here.
 - **[S-10103]** *(Retired 2026-12-17, owner: "remove the spacer widget", docs/WIDGET-RULES.md WR-109, the Divider taken as
   the spacer; root SPEC [S-6278]. There is no divider widget; a stored one drops on load as an unknown kind, [S-1900].)*
@@ -28,17 +29,19 @@ Owning files: everything in this folder.
 ## Its face
 
 - **[S-21282]** **The first typed line leads** (`TextArrangement`): line breaks are kept, and the first line stands on the step the box's height and width
-  allow (`TextArrangement.Caps`, 12 to 192), a step down at a time until it stands whole in its lines: a longer text is set smaller, a larger
+  allow (`TextArrangement.HeightCaps`, `WidthCaps`: 12, 14, 20, 28, 40, 68 or 96), a step down at a time until it stands whole in its lines: a longer text is set smaller, a larger
   card larger. It is cut at a word only where 12 does not hold it.
 - **[S-21283]** **The lines after it stand quieter under it**: 20 under a lead from 40, else 14 or 12; each typed line on lines of its own, a blank
   one a gap. A line is drawn whole or counted ([S-21285]), never cut, never squeezed,
   and under 100 wide never split inside a word.
-- **[S-21284]** **In a low box the lines stand side by side**, the lead first and as many after it as stand whole.
-- **[S-21285]** **What does not fit is counted** ("3 more"), at the end of the last line shown or on a line of its own; under 100 wide the
-  tooltip alone says it.
+- **[S-21284]** **In a low box the lines stand side by side**, the lead first and as many after it as stand whole. A first line too long for the
+  line wraps from 50 high; what is still too long is cut after a word, never inside one.
+- **[S-21285]** **What does not fit is counted** ("3 more"), at the end of the last line shown or on a line of its own; from 100 wide, where
+  the first line leaves it room; else the tooltip alone says it.
 - **[S-21286]** **The least box** says the first word, or its beginning.
 - **[S-21289]** **It begins at the top inset**, the bare room under it; in the middle of a box under 100 on either side.
-- **[S-21287]** **First line as headline** is on by default; off, every line stands on one step in one tone.
+- **[S-21287]** **First line as headline** is on by default; off, every line stands on one step in one tone, one under another, or
+  all on one line where a wide low box says more of them so.
 - **[S-21288]** **Its settings**: Words (a box of several lines: Enter starts a new one, leaving the box keeps what was typed;
   `SettingsAsk.Lines`), Weight (Semibold, Regular), First line as headline.
 

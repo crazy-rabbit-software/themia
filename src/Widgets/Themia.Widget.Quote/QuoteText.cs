@@ -46,7 +46,7 @@ public static class QuoteText
             var quote = quotes[QuoteRotation.Select(quotes.Count, period + ahead, config.Seed, config.Shuffle)];
             var who = named ? quote.Author : string.Empty;
             var when = When(config.Cadence, now, ahead, locale);
-            next.Add(new QuoteNext(quote.Text, Line(locale, when, who), Line(locale, when, Surname(who))));
+            next.Add(new QuoteNext(quote.Text, Line(locale, when, who), Line(locale, when, Surname(who)), when));
         }
 
         return words with { Next = next };
