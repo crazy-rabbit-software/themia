@@ -116,6 +116,22 @@ public sealed class DriveTests
             ("name", ["P:", "photographs"]), ("nothing", ["--", "isconnected"]), ("why", ["isconnected"]));
     }
 
+    /// <summary>The title bar of the natural card: 300 less its insets.</summary>
+    [Fact]
+    public void S21454_the_title_bar_cuts_the_name_and_keeps_the_letter()
+    {
+        var facts = Facts(new DriveEntry("P:\\", VolumeKind.Network, DriveState.Ready, string.Empty, "NTFS", 3726 * Gb, 1201 * Gb, @"\\archive-server\photographs and recordings"), Pc);
+        string? In(double room) => MeterNames.Fit([facts.Title, .. facts.ShortTitles], room, t => Segoe(t, MeterStep.BodyStrong));
+        Assert.StartsWith("photographs and rec", In(276), StringComparison.Ordinal);
+        Assert.EndsWith("… (P:)", In(276), StringComparison.Ordinal);
+        Assert.EndsWith("… (P:)", In(76), StringComparison.Ordinal);
+        Assert.Equal("P:", In(40));
+    }
+
+    /// <summary>A text's width near to Segoe UI Variable's; <see cref="HeroFit"/> reckons every letter wide.</summary>
+    private static double Segoe(string text, MeterStep step)
+        => text.Sum(c => char.IsDigit(c) ? 0.54 : "fijlrt ,.:()\\".Contains(c, StringComparison.Ordinal) ? 0.32 : 0.6) * MeterSteps.Of(step).FontSize;
+
     [Fact]
     public void S21454_under_its_free_space_a_share_always_says_whose_it_is()
         => Assert.Equal(["45% free", "free"], Facts(System, Pc).ShortLeadContexts.Select(c => c.Text));

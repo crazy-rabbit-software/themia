@@ -50,7 +50,8 @@ the module host's `DriveHostTests`.
   track; beyond that the card stays empty. In the forms with one figure (under 90 high, under 100 wide) the free share leads, with "419 GB free" or
   "free" where there is room. Every figure is the free side, never the used share; only the track fills with what is used. Under the short lead stands
   "45% free". Its name stands in the
-  title bar, its letter where the name has no room; neither the drive's picture nor its kind's glyph is on the card. 300 × 130 on a new card. Every live figure is held at its widest
+  title bar, cut before its letter where it has no room ("photogra… (P:)"), the letter alone only where not three of the
+  name's letters fit (`MeterNames`); neither the drive's picture nor its kind's glyph is on the card. 300 × 130 on a new card. Every live figure is held at its widest
   ("888 MB", "100%"), so the card's form never follows it.
 - **[S-2032]** A click on the card ([S-2000]) opens the drive's root in File Explorer: its own
   drive, or the system drive when it shows that (`DriveModule.Opens`).
