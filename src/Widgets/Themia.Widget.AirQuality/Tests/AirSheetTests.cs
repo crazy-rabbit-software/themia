@@ -54,7 +54,8 @@ public sealed class AirSheetTests
         ("the index", (plan, air, _) => SaysIndex(plan, air)),
         ("how long", (plan, air, _) => SaysHowLong(plan, air)),
         ("what comes", (plan, air, _) => SaysWhatComes(plan, air)),
-        ("the subject", (plan, _, bar) => bar || Words(plan).Any(w => w == AirQualityStr.Online_Air_Label.Text() || w.Split(' ').Contains("air", StringComparer.OrdinalIgnoreCase))),
+        // [S-21181] Where a pair has no room for all three the band and its index stand before the name.
+        ("the subject", (plan, air, bar) => bar || (plan.Form == AnswerForm.Pair && Words(plan).Any(w => w.StartsWith(AirText.Short(air.Scale, air.Band), StringComparison.Ordinal))) || Words(plan).Any(w => w == AirQualityStr.Online_Air_Label.Text() || w.Split(' ').Contains("air", StringComparer.OrdinalIgnoreCase))),
         ("the index's name", (plan, air, _) => Words(plan).Any(w => w == AirText.IndexShort(air.Scale) || w.Contains(AirText.IndexName(air.Scale), StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == AirText.IndexName(air.Scale)))),
         ("the pollen", (plan, _, _) => Words(plan).Any(w => w.Contains("Grass", StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name.Contains("Grass", StringComparison.Ordinal)))),
         ("the UV", (plan, _, _) => Words(plan).Any(w => w.StartsWith("UV", StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == "UV"))),
@@ -158,7 +159,7 @@ public sealed class AirSheetTests
     [InlineData(300, 30, "Air is fair / Moderate on Friday / 25 EU index")]
     [InlineData(600, 20, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
     [InlineData(300, 60, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
-    [InlineData(200, 100, "Air is fair / Moderate on Friday / 25 / EU")]
+    [InlineData(200, 100, "Air is fair / Moderate on Friday evening / 25")]
     [InlineData(300, 160, "Fair until Friday / Moderate on Friday evening / 25 / EU index")]
     public void S21238_each_form_says_its_words(double width, double height, string said)
         => Assert.Equal(said.Split(" / ").Order(), Said(Plan(Air(25), width, height)).Split(" / ").Order());
