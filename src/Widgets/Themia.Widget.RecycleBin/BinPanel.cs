@@ -105,10 +105,8 @@ internal sealed partial class BinPanel(ItemList largest, ItemList last) : Placed
                 }
                 else if (place.Part == BinPart.Mark)
                 {
-                    if (_mark.FontSize != place.Box.Height)
-                    {
-                        _mark.FontSize = place.Box.Height;
-                    }
+                    // The icon has a box of its own: letters smaller than it would be cut.
+                    _mark.FontSize = _mark.Width = _mark.Height = place.Box.Height;
 
                     Put(_mark, place.Box);
                 }
