@@ -653,6 +653,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             ? CalendarStr.Calendar_Board_TodayTitle.Format(("date", LocaleFormat.Date(Strings.Current, Today, DateStyle.MonthDayShort)))
             : _config is CalendarStripConfig ? ComingRules.Span(Strings.Current, Range().First, Range().Last)
             : _config is CalendarWeekConfig ? BoardWords.Span(Range().First, Range().Last, Strings.Current)
+            : Layout == CalendarStyle.Month ? CalendarForms.MonthTitle(_anchor, CalendarForms.TitleRoom(_card.Width, _shape, _problems.Count > 0), Strings.Current, t => _ruler.Wide(t, FamilyType.BodyStrong))
             : CalendarRules.Title(Layout, _anchor, Today, Shown, Strings.Current);
         UpdateState();
         UpdateOverview();
