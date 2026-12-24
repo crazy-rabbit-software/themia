@@ -169,7 +169,44 @@ public sealed class DeskThingsTests
         }
 
         Assert.Equal("Bluetooth off", DeskThings.Bluetooth(Locale.En, thing, BluetoothSnapshot.Of(BluetoothStatus.RadioOff)).Fact);
-        Assert.Equal(DeskThingState.Reading, DeskThings.Bluetooth(Locale.En, thing, BluetoothSnapshot.Of(BluetoothStatus.Failed)).State);
+        Assert.Equal(DeskThingState.Unread, DeskThings.Bluetooth(Locale.En, thing, BluetoothSnapshot.Of(BluetoothStatus.Failed)).State);
+    }
+
+    [Fact]
+    public void S21762_a_failed_read_keeps_the_last_figure_dimmed_and_says_why()
+    {
+        var device = Device("Headphones", battery: 12);
+        var thing = Thing(device);
+        var last = DeskThings.Bluetooth(Locale.En, thing, Pass(device));
+        var failed = DeskThings.Bluetooth(Locale.En, thing, BluetoothSnapshot.Of(BluetoothStatus.Failed));
+
+        var kept = DeskThings.Kept(failed, last);
+        Assert.Equal((true, last.Level, true), (kept.Dim, kept.Level, kept.Alarm));
+        Assert.Equal(last.Words, kept.Words);
+        Assert.Equal([.. last.Tip, "Could not be read now"], kept.Tip);
+
+        // Failing on, it stays as it is; read again, or off, it is what the read says.
+        Assert.True(DeskThings.Kept(failed, kept).SameAs(kept));
+        Assert.True(DeskThings.Kept(last, kept).SameAs(last));
+        var off = DeskThings.Bluetooth(Locale.En, thing, BluetoothSnapshot.Of(BluetoothStatus.RadioOff));
+        Assert.Same(off, DeskThings.Kept(off, kept));
+
+        // With no figure before, nothing is said but why, in the tip.
+        Assert.Empty(DeskThings.Kept(failed, null).Words);
+        Assert.Empty(DeskThings.Kept(failed, off).Words);
+        Assert.Equal(["Could not be read now"], failed.Tip);
+        Assert.Equal(["Not allowed"], DeskThings.Bluetooth(Locale.En, thing, BluetoothSnapshot.Of(BluetoothStatus.PermissionDenied)).Tip);
+    }
+
+    [Fact]
+    public void S21762_a_failed_battery_read_keeps_the_last_figure_too()
+    {
+        var reading = new DeviceBatteryReading("hid-1", "Controller", DeviceKind.Gamepad, 55, DeviceBatterySource.GameController);
+        var thing = DeskThings.Of([reading], "hid-1")!;
+        var last = DeskThings.Battery(Locale.En, thing, Read(reading));
+
+        Assert.True(DeskThings.Kept(DeskThings.Battery(Locale.En, thing, new(DeviceBatteryStatus.Failed, [])), last) is { Dim: true, Fact: "Battery 55%" });
+        Assert.False(DeskThings.Kept(DeskThings.Battery(Locale.En, thing, DeviceBatterySnapshot.Loading), last).Dim);
     }
 
     [Fact]
