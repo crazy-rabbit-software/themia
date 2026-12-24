@@ -36,7 +36,7 @@ public static class AgendaBoard
         if (height < BoardSheet.Of(30) || (width < BoardSheet.Of(100) && height < BoardSheet.Of(48)) || width < BoardSheet.Of(40))
         {
             var number = Short(facts, next);
-            BoardWords.Centre(sheet, width, height, facts, (when, number), (number, number), (Bare(facts, next), Bare(facts, next)));
+            BoardWords.Centre(sheet, width, height, facts, (when, number), (number, number), (Bare(facts, next, width), Bare(facts, next, width)));
         }
         else if (width < BoardSheet.Of(100))
         {
@@ -49,7 +49,7 @@ public static class AgendaBoard
                 return sheet.Parts;
             }
 
-            var second = BoardWords.Pick([when, Short(facts, next)], FamilyType.Caption, inner, facts.Wide) ?? Bare(facts, next);
+            var second = BoardWords.Pick([when, Short(facts, next)], FamilyType.Caption, inner, facts.Wide) ?? Bare(facts, next, inner);
             sheet.Text(FamilySpace.S1 / 2, top, inner, FamilyType.BodyStrong, row.Start, align: BoardAlign.Centre);
             sheet.Text(FamilySpace.S1 / 2, top + body, inner, FamilyType.Caption, second, ColourRole.TextSecondary, BoardAlign.Centre);
         }
@@ -67,7 +67,7 @@ public static class AgendaBoard
         else if (width >= BoardSheet.Of(180))
         {
             var high = EventRowLayout.Regular <= height ? EventRowLayout.Regular : EventRowLayout.Dense;
-            sheet.Add(new BoardRow(new GraphBox(0, (height - high) / 2, width, high), row, Joins: true));
+            sheet.Add(new BoardRow(new GraphBox(0, (height - high) / 2, width, high), row, Joins: true, Folds: true));
         }
         else if (height < BoardSheet.Of(90))
         {
@@ -136,11 +136,17 @@ public static class AgendaBoard
         return until <= TimeSpan.Zero ? Strings.Get(facts.Locale, Str.Schedule_Now) : BoardWords.Hours(facts.Locale, until);
     }
 
-    /// <summary>The countdown in 20: "18′", "2h", "3d".</summary>
-    private static string Bare(BoardFacts facts, CalendarEvent next)
+    /// <summary>The countdown in 20: "18′", "2h", "3d"; "now", or "0′" where the word has no room.</summary>
+    private static string Bare(BoardFacts facts, CalendarEvent next, double room)
     {
         var until = ScheduleWords.Until(next.Start, facts.Scope.Now);
-        return until <= TimeSpan.Zero ? Strings.Get(facts.Locale, Str.Schedule_Now) : until < TimeSpan.FromDays(1) ? ShortSpan.One(facts.Locale, until) : BoardWords.Hours(facts.Locale, until);
+        if (until <= TimeSpan.Zero)
+        {
+            var now = Strings.Get(facts.Locale, Str.Schedule_Now);
+            return facts.Wide(now, BoardWords.Strong) <= room ? now : Strings.Format(facts.Locale, Str.Timers_Short_Minutes, ("minutes", LocaleFormat.Integer(facts.Locale, 0)));
+        }
+
+        return until < TimeSpan.FromDays(1) ? ShortSpan.One(facts.Locale, until) : BoardWords.Hours(facts.Locale, until);
     }
 
     /// <summary>[S-21896] What the title bar says beside the agenda's day: "4 left · 2h 45m" of today.</summary>

@@ -111,6 +111,9 @@ public sealed class BoardSheet
 
     public static double Caption => LineOf(FamilyType.Caption);
 
+    /// <summary>The step of a card's one line: Body, and Caption under 24 high, where Body's letters would stand on the card's edge.</summary>
+    public static TypeStep Lone(double height) => height < Of(24) ? FamilyType.Caption : FamilyType.Body;
+
     public void Add(BoardPart part)
     {
         ArgumentNullException.ThrowIfNull(part);

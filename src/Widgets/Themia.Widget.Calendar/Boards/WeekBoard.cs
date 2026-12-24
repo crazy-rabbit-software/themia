@@ -293,7 +293,7 @@ public static class WeekBoard
         /// <summary>One line from 140 wide: the figure, from 212 today's track after it.</summary>
         private void Line()
         {
-            var step = FamilyType.Body;
+            var step = BoardSheet.Lone(height);
             var x = Of(OneLine);
             var beside = Now && width - Side - x >= Of(60);
             var room = (beside ? x : width) - Side - FamilySpace.S2;

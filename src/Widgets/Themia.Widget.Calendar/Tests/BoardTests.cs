@@ -475,6 +475,34 @@ public sealed class BoardTests
     }
 
     [Fact]
+    public void S21895_the_smallest_agenda_says_whole_that_an_event_runs()
+    {
+        foreach (var facts in new[] { Real(now: At(23, 11, 20)), Real(now: At(23, 11, 20), locale: Locale.De) })
+        {
+            foreach (var width in new[] { 20.0, 30, 40 })
+            {
+                var said = Assert.Single(AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), width, 20).OfType<BoardText>());
+
+                Assert.True(said.Pieces.Sum(p => Near(p.Text, said.Step with { SemiBold = p.Strong })) <= width, $"{width}: {said.Pieces[0].Text}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S21895_the_agendas_own_row_takes_a_second_line_for_the_name()
+        => Assert.All(new[] { 180.0, 200, 240 }, width => Assert.True(Assert.Single(AgendaBoard.Of(Real(), Real().Lines(Today, Today.AddDays(7), new EventListing()), width, 60).OfType<BoardRow>()).Folds));
+
+    [Fact]
+    public void S21881_a_line_20_high_is_a_caption_in_every_board()
+    {
+        foreach (var width in new[] { 120.0, 200, 600 })
+        {
+            Assert.All(DayBoard.Of(Real(), Today, width, 20, double.PositiveInfinity).Concat(WeekBoard.Of(Real(), Sunday, hours: false, width, 20, figured: false)).OfType<BoardText>(),
+                t => Assert.Equal(FamilyType.Caption.FontSize, t.Step.FontSize));
+        }
+    }
+
+    [Fact]
     public void S21892_the_mark_of_now_never_meets_todays_pill()
     {
         var failures = new List<string>();

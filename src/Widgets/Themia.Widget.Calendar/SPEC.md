@@ -354,6 +354,7 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
   cuts nothing but names. Text steps are Caption,
   Body and Title, the sides 12. On a transparent card the board stands 12 over its sides, so its words reach the edges. Tests `BoardTests.S21880_`.
 - **[S-21881]** **A wording is whole or a shorter one is said.** `BoardWords.Pick` takes the first that fits; the smallest cards end at the bare figure.
+  A card's one line is Body, Caption under 24 high (`BoardSheet.Lone`), with the same words in both.
 - **[S-21882]** **Rows under a picture are whole rows.** A heading never ends a column; where today does not fit and a line is free, "2 more today".
   A wide day with nothing to come keeps its track over the whole width: there is nothing to stand beside it.
 - **[S-21883]** **The title bar** comes where the body under it still says all the card said without it, and where its date stands whole: over the day
@@ -384,6 +385,7 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
 - **[S-21893]** **The hours**, from 770 wide and 320 high without the title bar (in a smaller card the tracks): from the first event's hour, 32 to 80 high; today and
   a day with an overlap 1.4 wide, a past day 0.75. Each day's head says its booked time, the last line the next event, from 440 high on three lines with Join. What starts below the foot is counted: "+1 later".
 - **[S-21895]** **The agenda** (300 by 230 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′".
+  In 20 by 20 an event that runs is "now", or "0′" where a language's word has no room. The one row from 180 wide takes a second line for its name.
 - **[S-21898]** **The agenda's list** (`AgendaLines` on the item base, `ItemList`) scrolls, one column at every width, and every event is an item of the lists' (focus, menu,
   keys), in Compact, Dense (new) or Regular: 30, 40, 60 high, the next event too. Today has no heading, every later day has one (30 high); from 360 high the free
   time between today's events stands between them ("45m free", 20 high, no item). With nothing left today the first heading is "Nothing until Thu, Dec 24".
