@@ -47,7 +47,7 @@ internal static class ListWalk
 
     /// <summary>
     /// [S-22523] What <paramref name="state"/> says in place of the items: words from <paramref name="least"/> on (a small list row), and a card that
-    /// contains another never says it shorter nor loses its action.
+    /// contains another never says it shorter nor loses its action, but where its button first fits: for that the sentence shortens ([S-22522], [S-22526]).
     /// </summary>
     public static void Message(ItemListState state, double least = 60)
     {
@@ -56,12 +56,27 @@ internal static class ListWalk
             [.. state.Wordings.Select(w => new MessageWords(Text(w, FamilyType.BodySize), Text(w, FamilyType.CaptionSize)))],
             Labels: state.Action is { } action ? [new MessageLabel(Text(action.Label, FamilyType.BodySize).Width + 24, Text(action.Label, FamilyType.CaptionSize).Width + 16)] : [],
             ActionGlyph: state.Action?.Glyph is not null);
-        BoxWalk.Contain(state.Sentence, (w, h) => Says(MessageLayout.Lay(w, h, said), said.Wordings.Count));
+        BoxWalk.Contain(state.Sentence, (w, h) => Says(MessageLayout.Lay(w, h, said), said.Wordings.Count, acts: state.Action is not null));
+
+        // Of two cards without the button the message has, the larger never says it shorter either.
+        for (var w = 20; state.Action is not null && w <= 800; w += 10)
+        {
+            for (var h = 20; h <= 800; h += 10)
+            {
+                var lay = MessageLayout.Lay(w, h, said);
+                foreach (var next in new[] { MessageLayout.Lay(w + 10, h, said), MessageLayout.Lay(w, h + 10, said) }.Where(n => lay is { Wording: >= 0, Action.Width: <= 0 } && n.Action.Width <= 0))
+                {
+                    Assert.True(next.Wording >= 0 && next.Wording <= lay.Wording, $"{state.Sentence} {w}x{h}: {lay} then {next}");
+                }
+            }
+        }
+
         Assert.True(MessageLayout.Lay(least, 30, said).Wording >= 0, $"{state.Sentence}: no words at {least} x 30");
 
-        static IEnumerable<string> Says(MessageLay lay, int wordings)
+        static IEnumerable<string> Says(MessageLay lay, int wordings, bool acts)
         {
-            for (var n = lay.Wording; n >= 0 && n < wordings; n++)
+            // Without its button the longer wordings are not counted: they give way to it.
+            for (var n = lay.Wording >= 0 && acts && lay.Action.Width <= 0 ? wordings - 1 : lay.Wording; n >= 0 && n < wordings; n++)
             {
                 yield return $"wording {n}";
             }
