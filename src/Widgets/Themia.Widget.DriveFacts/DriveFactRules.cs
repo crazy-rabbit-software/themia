@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Core.Time;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
@@ -80,14 +81,11 @@ internal static class DriveFactRules
 
         // ---- pieces and rows, each null where Windows does not say it -----------------------------------------
 
-        /// <summary>[S-22301] An amount of the drive as every other on its card is said (<see cref="FactBytes"/>).</summary>
+        /// <summary>[S-22301] An amount of the drive said alone, in its own unit (<see cref="FactBytes"/>).</summary>
         private string Space(ulong part) => FactBytes.Amount(locale, part, drive.Total);
 
-        /// <summary>
-        /// [S-21976] The room every amount of the drive keeps: the whole's. A part under one of its unit
-        /// ("921 GB of 1.8 TB") is wider and not held for: it would cost the common card its drive's name, and that turn comes once.
-        /// </summary>
-        private string Most => FactBytes.Amount(locale, drive.Total, drive.Total);
+        /// <summary>[S-21976] The room every amount said alone keeps: the whole's or that of a part in the unit under it ("888 GB" on 1.8 TB), whichever is wider.</summary>
+        private string Most => HeldTime.Widest([FactBytes.Amount(locale, drive.Total, drive.Total), FactBytes.Amount(locale, FactBytes.WidestAlone(drive.Total), drive.Total)]);
 
         private string All => Formatting.Percent(locale, 1);
 
@@ -153,9 +151,12 @@ internal static class DriveFactRules
             var share = free ? 1 - used : used;
             var percent = Formatting.Percent(locale, share);
             var rest = free ? UsedSaid : FreeSaid;
-            var (now, full) = (FactBytes.Figures(locale, room, drive.Total), FactBytes.Figures(locale, drive.Total, drive.Total));
+
+            // Beside a whole of few units a part under one has a digit more than the whole: "0.87 of 1.8 TB".
+            FactFigure Pair(double part) => FactBytes.Figures(locale, part, drive.Total)[0];
+            var now = FactBytes.Figures(locale, room, drive.Total);
             var level = FactLevels.Drive(locale, drive);
-            return Of(now[0] with { Held = [full[0]] }, now[1] with { Held = [full[1]] }) with
+            return Of(now[0] with { Held = [Pair(drive.Total), Pair(FactBytes.WidestAlone(drive.Total))] }, now[1] with { Held = [FactFigure.Read(Most)] }) with
             {
                 ShortFigures = [FactFigure.Read(percent) with { Held = [FactFigure.Read(All)] }],
                 Dot = FactFigure.Read(percent) is { Parts: [var only] } ? FactFigure.Of(only.Number) : null,
@@ -203,7 +204,7 @@ internal static class DriveFactRules
             })
             {
                 Keeps = true,
-                Held = FactBytes.Of(locale, other.Total, other.Total),
+                Held = HeldTime.Widest([FactBytes.Of(locale, other.Total, other.Total), FactBytes.Of(locale, FactBytes.WidestAlone(other.Total), other.Total)]),
             };
         }
 

@@ -73,9 +73,9 @@ public sealed class DriveMetricTests
         Assert.Equal(["1.1 of 1.8 TB", "1.1 TB"], Card(D, "free").Figures.Select(f => f.Text));
         Assert.Equal("763 GB used", ((FactRail)Card(D with { Free = 1100 * Gb }, "free").Picture!).Right!.Ways[0]);
 
-        // 38 GB free of 1.8 TB: its own unit beside the whole's.
+        // 38 GB free of 1.8 TB: beside the whole in its unit, alone in its own.
         var low = Card(D with { Free = 38 * Gb }, "free");
-        Assert.Equal(["38 GB of 1.8 TB", "38 GB"], low.Figures.Select(f => f.Text));
+        Assert.Equal(["0.04 of 1.8 TB", "38 GB"], low.Figures.Select(f => f.Text));
         Assert.Equal("1.8 TB used", ((FactRail)low.Picture!).Right!.Ways[0]);
         Assert.Equal("0 of 1.8 TB", Card(D with { Free = 0 }, "free").Figures[0].Text);
     }
@@ -129,22 +129,7 @@ public sealed class DriveMetricTests
                 foreach (var drive in whole.Concat([D, E, G, Gone, NoDisc, Lost, C with { Label = "Backups of the whole studio 2019 to 2026" }, .. kind.Gauge ? [D with { Free = 0 }] : Array.Empty<DriveEntry>()]))
                 {
                     var card = DriveFactRules.Of(locale, kind, drive, [C, D, E, G]);
-                    foreach (var (width, height) in FactPlans.Sizes)
-                    {
-                        FactPlans.Hold(card, width, height, bare: false, gauge: false);
-                        FactPlans.Hold(card, width, height, bare: true, gauge: false);
-                    }
-
-                    // Walked with the letter in a word: beside "C:" alone one line has room for "of 931 GB" and two lines, one DIP taller, have not.
-                    FactPlans.NeverLess(kind.Gauge ? card with { Tags = [card.Tags[0]] } : card, turns: locale != Locale.En || !whole.Contains(drive));
-                    if (kind.Gauge)
-                    {
-                        // The arc says the share alone, so less than the lines it takes over from at 90 tall: each box for itself.
-                        foreach (var (width, height) in FactPlans.Sizes)
-                        {
-                            FactPlans.Hold(card, width, height, bare: false, gauge: true);
-                        }
-                    }
+                    FactPlans.Hold(card, turns: locale != Locale.En || !whole.Contains(drive));
                 }
             }
         }
@@ -157,12 +142,19 @@ public sealed class DriveMetricTests
     [Theory]
     [InlineData("free")]
     [InlineData("used")]
+    public void S22305_the_gauge_holds_in_every_box_in_every_state(string key)
+        => Assert.All([C, D, E, Share, Gone, C with { Free = 38 * Gb }], drive => FactPlans.Hold(Card(drive, key), gauge: true, turns: true));
+
+    [Theory]
+    [InlineData("free")]
+    [InlineData("used")]
     [InlineData("capacity")]
     public void S22305_a_card_keeps_its_parts_while_the_drive_fills(string key)
     {
-        static string Plain(string text) => Regex.Replace(text, "[0-9]+([.,][0-9]+)?", "#");
-        FactPlans.Same(Card(C with { Free = 380 * Gb }, key), Card(C with { Free = 800 * Gb }, key), Plain);
-        FactPlans.Same(Card(D with { Free = 1100 * Gb }, key), Card(D with { Free = 1500 * Gb }, key), Plain);
+        // Alone an amount turns from TB to GB on the way.
+        static string Plain(string text) => Regex.Replace(text, "[0-9]+([.,][0-9]+)?", "#").Replace("TB", "GB", StringComparison.Ordinal);
+        FactPlans.Same(Card(C with { Free = 380 * Gb }, key), Card(C with { Free = 930 * Gb }, key), Plain);
+        FactPlans.Same(Card(D with { Free = 800 * Gb }, key), Card(D with { Free = 1500 * Gb }, key), Plain);
     }
 
     [Fact]

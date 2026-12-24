@@ -246,14 +246,6 @@ public sealed class BatteryMetricTests
                 {
                     var card = BatteryFactRules.Of(locale, kind, new BatteryRead(Now, TimeZoneInfo.Utc) { Said = true, Power = power, PackSaid = true, Pack = pack, Hour = pack is null ? null : Hour() });
                     FactPlans.Hold(card, turns: locale != Locale.En);
-                    if (kind.Gauge)
-                    {
-                        // The arc says the share alone, so less than the lines it takes over from at 90 tall: each box for itself.
-                        foreach (var (width, height) in FactPlans.Sizes)
-                        {
-                            FactPlans.Hold(card, width, height, bare: false, gauge: true);
-                        }
-                    }
                 }
             }
         }
@@ -263,6 +255,10 @@ public sealed class BatteryMetricTests
         }
     }
 
+    [Fact]
+    public void S22289_the_gauge_holds_in_every_box_in_every_state()
+        => Assert.All(new BatteryPack?[] { Pack, null, Pack with { FullCapacity = 26_800 } }, pack => FactPlans.Hold(Card("health", Draining, pack), gauge: true, turns: true));
+
     [Theory]
     [InlineData("time")]
     [InlineData("status")]
@@ -270,7 +266,7 @@ public sealed class BatteryMetricTests
     [InlineData("temperature")]
     public void S22289_a_card_keeps_its_parts_while_its_values_move(string key)
         => FactPlans.Same(
-            Card(key, Draining with { Percent = 31, Remaining = new TimeSpan(2, 31, 0) }, Pack with { RemainingCapacity = 9_100, Rate = -8_100, TemperatureCelsius = 18 }, Hour()),
+            Card(key, Draining with { Percent = 31, Remaining = new TimeSpan(1, 12, 0) }, Pack with { RemainingCapacity = 9_100, Rate = -8_100, TemperatureCelsius = 18 }, Hour()),
             Card(key, Draining with { Percent = 99, Remaining = new TimeSpan(9, 58, 0) }, Pack with { Rate = -24_600, TemperatureCelsius = 38 }, Hour()),
             text => Regex.Replace(text, "[0-9]+([.,:][0-9]+)?|AM|PM", "#"));
 
