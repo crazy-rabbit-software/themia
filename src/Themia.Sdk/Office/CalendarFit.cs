@@ -93,15 +93,6 @@ public static class CalendarFit
 {
     // ---- month ([S-2702]) ------------------------------------------------------------------------
 
-    /// <summary>[S-1264] Weekday names ("Mon") over the month and week columns once a column is this wide.</summary>
-    public const double WeekdayNamesFrom = 64;
-
-    /// <summary>[S-2702] The two-letter initials from this column width; narrower takes one letter.</summary>
-    public const double WeekdayInitialsFrom = 22;
-
-    /// <summary>[S-2702] Below this column width even one letter does not fit beside its neighbours.</summary>
-    public const double WeekdayNarrowFrom = 10;
-
     /// <summary>[S-1264] A month chip leads with its start time once a cell is this wide (the classic S-44).</summary>
     public const double ChipTimeFrom = 100;
 
@@ -121,13 +112,6 @@ public static class CalendarFit
 
     /// <summary>[S-572] A day's dot: the track's thickness, 4 from its neighbour and from the number.</summary>
     public const double Dot = FamilyShape.Track;
-
-    /// <summary>[S-2702] The weekday label a column of this width holds.</summary>
-    public static WeekdayLabel Weekdays(double columnWidth)
-        => columnWidth >= WeekdayNamesFrom ? WeekdayLabel.Short
-            : columnWidth >= WeekdayInitialsFrom ? WeekdayLabel.Initials
-            : columnWidth >= WeekdayNarrowFrom ? WeekdayLabel.Narrow
-            : WeekdayLabel.None;
 
     // ---- bars ([S-2703]) ---------------------------------------------------------------------------
 
@@ -243,45 +227,7 @@ public static class CalendarFit
     // ---- week ([S-2704]) ---------------------------------------------------------------------------
 
     /// <summary>
-    /// [S-2281] A week column this wide holds its events' titles (chips, or the hour grid); a narrower
-    /// one holds marks, and the chosen day's events are rows under the week.
-    /// </summary>
-    public const double WeekTitlesFrom = 96;
-
-    /// <summary>[S-2282] A narrow week's day shows at most this many marks; the rest is "+n".</summary>
-    public const int WeekMarks = 3;
-
-    /// <summary>[S-2282] A day's marks: one per item up to <see cref="WeekMarks"/>, and how many are left for its "+n".</summary>
-    public static (int Shown, int More) Marks(int items)
-        => (Math.Clamp(items, 0, WeekMarks), Math.Max(0, items - WeekMarks));
-
-    /// <summary>
-    /// [S-2282] The height the week's marks take under the day numbers: the most marks a day shows
-    /// (a track each, the family's smallest space apart), and a Caption line for "+n" when a day has more.
-    /// </summary>
-    /// <param name="counts">How many items each day of the week has.</param>
-    public static double MarksHeight(IEnumerable<int> counts)
-    {
-        ArgumentNullException.ThrowIfNull(counts);
-        var shown = 0;
-        var more = false;
-        foreach (var count in counts)
-        {
-            var (s, m) = Marks(count);
-            shown = Math.Max(shown, s);
-            more |= m > 0;
-        }
-
-        if (shown == 0)
-        {
-            return 0;
-        }
-
-        return (shown * FamilyShape.Track) + ((shown - 1) * FamilySpace.S1) + (more ? FamilySpace.S1 + FamilyType.Caption.LineHeight : 0);
-    }
-
-    /// <summary>
-    /// [S-2284] The narrow week's chosen day: the selected day while it is in the week, else today
+    /// [S-2284] A week strip's chosen day: the selected day while it is in the week, else today
     /// while the week holds it, else the week's first day.
     /// </summary>
     public static DateOnly ChosenDay(DateOnly? selected, DateOnly first, int days, DateOnly today)

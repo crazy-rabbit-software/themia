@@ -74,20 +74,6 @@ public sealed class CalendarFitTests
     // ---- [S-2704] week -----------------------------------------------------------------------------
 
     [Fact]
-    public void S2282_a_day_shows_three_marks_at_most_and_the_rest_as_plus_n()
-    {
-        Assert.Equal((0, 0), CalendarFit.Marks(0));
-        Assert.Equal((2, 0), CalendarFit.Marks(2));
-        Assert.Equal((3, 0), CalendarFit.Marks(3));
-        Assert.Equal((3, 5), CalendarFit.Marks(8));
-
-        Assert.Equal(0, CalendarFit.MarksHeight([0, 0, 0]));
-        Assert.Equal(FamilyShape.Track, CalendarFit.MarksHeight([1, 0]));
-        Assert.Equal((3 * FamilyShape.Track) + (2 * FamilySpace.S1), CalendarFit.MarksHeight([3, 1]));
-        Assert.Equal((3 * FamilyShape.Track) + (3 * FamilySpace.S1) + FamilyType.Caption.LineHeight, CalendarFit.MarksHeight([8, 1]));
-    }
-
-    [Fact]
     public void S2284_the_chosen_day_is_the_selection_in_the_week_else_today_else_the_first_day()
     {
         var first = new DateOnly(2026, 11, 8);

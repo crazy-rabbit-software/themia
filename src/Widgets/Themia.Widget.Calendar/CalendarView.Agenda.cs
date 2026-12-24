@@ -20,8 +20,7 @@ namespace Themia.App.Widgets;
 internal sealed partial class CalendarView
 {
     /// <summary>
-    /// The calendar's event rows: the kit's paged list, the agenda style's, and under a narrow week the
-    /// chosen day's ([S-2285]): one row path.
+    /// The calendar's event rows: the kit's paged list, the agenda's and what a search found: one row path.
     /// </summary>
     private readonly KitList _agenda;
 
@@ -30,23 +29,17 @@ internal sealed partial class CalendarView
 
     /// <summary>
     /// The room over the rows: the inset the kit's list lifts itself by (it stands on a card's top edge, here on the head's
-    /// foot), and the strip in the week strip ([S-2283]). A height, not a margin, so the rows stand on the family's spaces.
+    /// foot). A height, not a margin, so the rows stand on the family's spaces.
     /// </summary>
     private readonly Border _rowsTop = new() { Height = 0 };
 
-    /// <summary>[S-20835] The room before the rows: the month's, where they stand beside it.</summary>
-    private readonly ColumnDefinition _rowsBefore = new() { Width = new GridLength(0) };
-
-    /// <summary>The rows under <see cref="_rowsTop"/>; with no background, so a click over the strip reaches it.</summary>
+    /// <summary>The rows under <see cref="_rowsTop"/>.</summary>
     private Grid RowsHost()
     {
         var host = new Grid();
         host.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         host.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        host.ColumnDefinitions.Add(_rowsBefore);
-        host.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         SetRow(_agenda, 1);
-        SetColumn(_agenda, 1);
         host.Children.Add(_rowsTop);
         host.Children.Add(_agenda);
         return host;
@@ -101,7 +94,6 @@ internal sealed partial class CalendarView
         // [S-11540] The config's rows and lines at every size: the height was made for them.
         (area, var plan) = PlanRows(area, new KitChoices(KitShow.None) { Rows = Themia.Widget.Calendar.CalendarSizing.AgendaShown(agenda) }, items.Count + groups.Count);
 
-        _rowsBefore.Width = new GridLength(0);
         _rowsTop.Height = FamilySpace.ContentTop;
         _agenda.Visibility = Visibility.Visible;
         _agenda.Page = _agendaPage;
@@ -129,12 +121,10 @@ internal sealed partial class CalendarView
     /// <summary>The rows' plan in <paramref name="area"/>, [S-20834] without the sliver of a last one: the area less it.</summary>
     private (WidgetArea Area, KitPlan Plan) PlanRows(WidgetArea area, KitChoices choices, int lines)
     {
-        // [S-20933] A wide list in columns, a name never a card's width from its time.
-        var columns = area.IsMeasured ? CalendarShown.Columns(_config, area.Width) : 1;
-        KitPlan Plan(WidgetArea room) => KitPlanner.Plan(room, AgendaSpec.Spec, choices) with { Columns = columns, ColumnWidth = Math.Max(0, area.Width) / columns };
+        KitPlan Plan(WidgetArea room) => KitPlanner.Plan(room, AgendaSpec.Spec, choices);
         var plan = Plan(area);
         var room = KitPlanner.ListHeight(area);
-        var whole = area.IsMeasured ? CalendarSizing.Unslivered(room, plan.RowHeight, (int)Math.Ceiling(lines / (double)columns)) : room;
+        var whole = area.IsMeasured ? CalendarSizing.Unslivered(room, plan.RowHeight, lines) : room;
         if (whole >= room)
         {
             return (area, plan);
@@ -197,7 +187,6 @@ internal sealed partial class CalendarView
         var area = RowsArea(width, height);
         var agenda = _config as CalendarAgendaConfig ?? new CalendarAgendaConfig();
         (area, var plan) = PlanRows(area, new KitChoices(KitShow.None) { Rows = CalendarSizing.AgendaShown(agenda) }, found.Count + found.Select(f => f.Day).Distinct().Count());
-        _rowsBefore.Width = new GridLength(0);
         _rowsTop.Height = FamilySpace.ContentTop;
         _agenda.Visibility = Visibility.Visible;
         _agenda.Page = _foundPage;
@@ -236,13 +225,12 @@ internal sealed partial class CalendarView
     }
 
     /// <summary>[S-18670] A list with nothing to show: the quiet message saying <paramref name="sentence"/> in its rows' place, under the head.</summary>
-    private MessageView ShowNothing(string sentence)
+    private void ShowNothing(string sentence)
     {
         HideAgenda();
         var none = new MessageView { Margin = default };
         none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, sentence);
         _content.Children.Add(none);
-        return none;
     }
 
     /// <summary>Take the agenda's rows down (another style, or a state with no list).</summary>
