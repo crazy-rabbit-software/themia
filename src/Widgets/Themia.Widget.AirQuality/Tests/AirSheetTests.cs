@@ -342,15 +342,8 @@ public sealed class AirSheetTests
     }
 }
 
-/// <summary>The app's language is one for the whole process: a test that sets it runs alone.</summary>
-[CollectionDefinition(Name, DisableParallelization = true)]
-public sealed class AirLanguageCollection
-{
-    public const string Name = "Air language";
-}
-
 /// <summary>[S-21238] The card in a language with longer words and a 24-hour clock.</summary>
-[Collection(AirLanguageCollection.Name)]
+[Collection(GlobalLocaleCollection.Name)]
 public sealed class AirSheetLanguageTests
 {
     [Fact]
