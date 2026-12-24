@@ -1,11 +1,6 @@
-using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Media.Imaging;
-using Themia.Core.Diagnostics;
 using Themia.Core.Widgets;
 using Themia.Sdk.Devices;
-using Windows.Storage.Streams;
 
 namespace Themia.Sdk.WinUI;
 
@@ -16,8 +11,6 @@ namespace Themia.Sdk.WinUI;
 /// </summary>
 public static class ThingPictures
 {
-    private const string Scope = "icon";
-
     private static readonly Dictionary<(DeviceKind, int), ImageSource> Drawn = [];
 
     /// <summary>The kinds of device that have a picture of their own, in the order the icon's page offers them.</summary>
@@ -62,27 +55,7 @@ public static class ThingPictures
         }
 
         var path = Path.Combine(AppContext.BaseDirectory, "Assets", "devices", Name(kind) + ".svg");
-        try
-        {
-            var bytes = await File.ReadAllBytesAsync(path).ConfigureAwait(true);
-            using var stream = new InMemoryRandomAccessStream();
-            await stream.WriteAsync(bytes.AsBuffer());
-            stream.Seek(0);
-            var svg = new SvgImageSource { RasterizePixelWidth = pixels, RasterizePixelHeight = pixels };
-            var status = await svg.SetSourceAsync(stream);
-            if (status != SvgImageSourceLoadStatus.Success)
-            {
-                Log.Warn(Scope, $"a device's picture would not draw ({Name(kind)}: {status}); its glyph is drawn");
-                return null;
-            }
-
-            return Drawn[(kind, pixels)] = svg;
-        }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or COMException or ArgumentException or InvalidOperationException)
-        {
-            Log.Warn(Scope, $"a device's picture would not load ({Name(kind)}); its glyph is drawn", ex);
-            return null;
-        }
+        return await IconPictures.LoadAsync(path, pixels, LogoTheme.Dark).ConfigureAwait(true) is { } drawn ? Drawn[(kind, pixels)] = drawn : null;
     }
 
     /// <summary>The picture's file; one of no known kind has a plain device's, an object among objects.</summary>

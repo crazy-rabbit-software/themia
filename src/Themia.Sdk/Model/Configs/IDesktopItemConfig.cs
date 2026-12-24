@@ -32,6 +32,12 @@ public interface IDesktopItemConfig
     /// <summary>[S-21760] The live thing an own icon stands for, or null: it opens the thing (<see cref="Themia.Sdk.Devices.DeskThings.Target"/>) and has no target nor layout.</summary>
     DeskThing? Thing { get; set; }
 
+    /// <summary>[S-9503] The picture file the user chose for an own icon, or null. Untrusted: checked before it is read (<see cref="Themia.Sdk.PictureFiles"/>).</summary>
+    string? IconPicture { get; }
+
+    /// <summary>[S-9503] The emoji the user chose for an own icon, or null.</summary>
+    string? IconEmoji { get; }
+
     /// <summary>[S-9505] How an own icon opens: a double click as the desktop's, or a single one.</summary>
     ItemClickMode ClickMode { get; }
 

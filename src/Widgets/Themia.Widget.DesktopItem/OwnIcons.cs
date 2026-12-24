@@ -1,5 +1,6 @@
 using System.Globalization;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 
 namespace Themia.Widget.DesktopItem;
 
@@ -30,43 +31,10 @@ public enum OwnIconSource
 public static class OwnIcons
 {
     /// <summary>
-    /// The picture files a cell draws as a picture: the bitmaps XAML decodes, <c>.ico</c> (through the
-    /// shell, which picks the icon's best size) and <c>.svg</c>. Anything else is refused, never guessed at.
-    /// </summary>
-    public static IReadOnlyList<string> PictureExtensions { get; } = [".png", ".jpg", ".jpeg", ".bmp", ".gif", ".ico", ".svg"];
-
-    /// <summary>A picture past this is not read: an icon is drawn at 96 pixels at most.</summary>
-    public const long MaxPictureBytes = 16L * 1024 * 1024;
-
-    /// <summary>
     /// UTF-16 units one emoji may take: the longest standard sequences (a family or a kiss with skin
     /// tones, a subdivision flag) are under 16; anything past this is text, not an icon.
     /// </summary>
     public const int MaxEmojiLength = 32;
-
-    /// <summary>Whether <paramref name="path"/> may be a shortcut's picture: a local, probe-able file of a picture type.</summary>
-    public static bool IsPicture(string? path)
-    {
-        if (string.IsNullOrWhiteSpace(path))
-        {
-            return false;
-        }
-
-        var target = LaunchTargets.Classify(path);
-        if (target.Kind != LaunchKind.LocalPath || !LaunchTargets.MayProbe(target))
-        {
-            return false;
-        }
-
-        var extension = Path.GetExtension(target.Value);
-        return PictureExtensions.Any(allowed => string.Equals(allowed, extension, StringComparison.OrdinalIgnoreCase));
-    }
-
-    /// <summary>Whether the picture is drawn through the shell's icon (an <c>.ico</c>) rather than decoded as a picture.</summary>
-    public static bool IsIconFile(string path) => string.Equals(Path.GetExtension(path), ".ico", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Whether the picture is a vector drawing (<c>.svg</c>).</summary>
-    public static bool IsSvg(string path) => string.Equals(Path.GetExtension(path), ".svg", StringComparison.OrdinalIgnoreCase);
 
     /// <summary>
     /// The typed emoji as it is kept, or null when it is not one: surrounding spaces go, then exactly one
@@ -127,7 +95,7 @@ public static class OwnIcons
     public static bool SetPicture(DesktopItemConfig config, string path)
     {
         ArgumentNullException.ThrowIfNull(config);
-        if (!IsPicture(path) || (config.IconPicture == path && config.IconEmoji is null))
+        if (!PictureFiles.IsPicture(path) || (config.IconPicture == path && config.IconEmoji is null))
         {
             return false;
         }
@@ -171,7 +139,7 @@ public static class OwnIcons
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(repairs);
 
-        if (config.IconPicture is { } picture && !IsPicture(picture))
+        if (config.IconPicture is { } picture && !PictureFiles.IsPicture(picture))
         {
             config.IconPicture = null;
             repairs.Add("desktop icon had a custom icon that is not a local picture file");

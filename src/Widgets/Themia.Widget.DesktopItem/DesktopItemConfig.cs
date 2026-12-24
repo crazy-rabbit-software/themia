@@ -55,7 +55,7 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
     /// <summary>
     /// [S-9503] The user's own picture for an own icon (png, jpg, bmp, gif, ico or svg), drawn instead of
     /// any other icon while the file is there; null for none. A local path, checked by
-    /// <see cref="OwnIcons.IsPicture"/> as it is chosen and on load.
+    /// <see cref="PictureFiles.IsPicture"/> as it is chosen and on load.
     /// </summary>
     public string? IconPicture { get; set; }
 

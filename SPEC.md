@@ -15275,6 +15275,10 @@ module's `FenceTests`.
 - **[S-21777]** **A fence rolled up since Themia started** has not drawn its icons, so nothing watches their things: its title bar draws a
   drive's stock icon and a device's picture by what the icon remembers (`DeskThings.Remembered`), never a file's glyph and never
   crossed or faded, for nothing is known yet. Tests `DeskThingsTests.S21777_`.
+- **[S-21778]** **A small icon is the icon the user chose**: where no card has drawn an own icon yet, its fence's title bar and marks draw
+  the picture the user gave it, else the emoji, else its thing ([S-21777]) or its target's icon (`SmallIcons.Choose`). Once a card draws
+  it, they draw what the card drew (`KeptIcons`), and draw it again when that picture, what it is drawn from, or the shell's icons change;
+  the same picture again redraws nothing. Tests `SmallIconsTests`.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style

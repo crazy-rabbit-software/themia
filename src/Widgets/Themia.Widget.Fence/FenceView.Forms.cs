@@ -141,7 +141,7 @@ internal sealed partial class FenceView
 
         _marks.Visibility = Visibility.Visible;
         _marks.Open = Acts && !Searches ? i => _host.DesktopItems.Open(items[i].Key) : null;
-        _marks.Show([.. items.Select(i => i.Name)], i => OverviewIcon(items[i], FamilyShape.Icon), string.Join('|', items.Select(i => i.Key)));
+        _marks.Show([.. items.Select(i => i.Name)], i => OverviewIcon(items[i], FamilyShape.Icon), string.Join('|', items.Select(i => i.Drawn)));
         var titled = _form == FenceForm.TitledMarks;
         var foot = titled && _config.Head.Place == HeadPlace.Bottom;
         _marks.Margin = titled ? new Thickness(0, foot ? 0 : Bar, 0, foot ? Bar : 0) : default;

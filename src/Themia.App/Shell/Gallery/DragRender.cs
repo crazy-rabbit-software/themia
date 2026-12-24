@@ -565,29 +565,33 @@ internal static class DragRender
                 }
             }
 
-            // [S-21777] The rolled-up fence draws no icon of its own: its title bar has the drives' and devices' pictures as remembered.
+            // [S-21777] [S-21778] The rolled-up fence draws no icon of its own: its title bar has them from their configs alone.
             var rolled = (IHoldsDesktopItems)fences[^1].Config;
-            var things = new Dictionary<string, DeskThing>(DesktopItemKeys.Comparer);
-            foreach (var thing in new[]
+            var picture = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "devices", "watch.svg").Replace(@"\", @"\\", StringComparison.Ordinal);
+            var own = new Dictionary<string, IDesktopItemConfig>(DesktopItemKeys.Comparer);
+            foreach (var (thing, chosen) in new (DeskThing? Thing, string? Chosen)[]
             {
-                new DeskThing { Kind = DeskThingKind.Drive, Id = @"D:\", Name = "Games (D:)", Volume = VolumeKind.Fixed },
-                new DeskThing { Kind = DeskThingKind.Drive, Id = @"E:\", Name = "Photos (E:)", Volume = VolumeKind.Removable },
-                new DeskThing { Kind = DeskThingKind.Bluetooth, Id = "render headphones", Name = "Headphones", Device = DeviceKind.Audio },
-                new DeskThing { Kind = DeskThingKind.Battery, Id = "render mouse", Name = "Travel mouse", Device = DeviceKind.Mouse },
+                (new DeskThing { Kind = DeskThingKind.Drive, Id = @"D:\", Name = "Games (D:)", Volume = VolumeKind.Fixed }, null),
+                (new DeskThing { Kind = DeskThingKind.Bluetooth, Id = "render headphones", Name = "Headphones", Device = DeviceKind.Audio }, null),
+                (new DeskThing { Kind = DeskThingKind.Battery, Id = "render mouse", Name = "Travel mouse", Device = DeviceKind.Mouse }, "\"iconEmoji\": \"\\uD83D\\uDE80\""),
+                (null, "\"target\": \"https://example.com\", \"iconEmoji\": \"\\uD83C\\uDFAE\""),
+                (null, $"\"target\": \"https://example.com\", \"iconPicture\": \"{picture}\""),
             })
             {
                 var icon = WidgetInstance.Create(new WidgetId("desktopItem"), fences[^1].Rect);
+                if (chosen is not null)
+                {
+                    icon.Config = Themia.Core.Storage.StateJson.Merged(icon.Config, $"{{ {chosen} }}");
+                }
+
                 var config = (IDesktopItemConfig)icon.Config;
                 config.Thing = thing;
                 ScratchViews.Place(view, icon);
-                things[DesktopItemKeys.Of(config)] = thing;
+                own[DesktopItemKeys.Of(config)] = config;
                 rolled.Items.Add(DesktopItemKeys.Of(config));
             }
 
-            Services.Files.HostDesktopItems.Instance.OwnPictures = (key, pixels) => things.TryGetValue(key, out var thing)
-                ? ThingPictures.GetAsync(DeskThings.Remembered(thing), pixels, LogoTheme.Dark, shell: false, Services.Files.HostFileIcons.Instance)
-                : Task.FromResult<ImageSource?>(null);
-
+            Services.Files.HostDesktopItems.Instance.OwnIcon = own.GetValueOrDefault;
             DesktopFences.Dress(view);
             DesktopFences.Lay(view.Design, metrics);
             var inks = fences.ToDictionary(f => f.Id, f => ItemLook.OnFence(design, f), StringComparer.Ordinal);
@@ -611,7 +615,7 @@ internal static class DragRender
             await RenderHarness.SaveAsync(screen, System.IO.Path.Combine(outDir, name), "drag").ConfigureAwait(true);
         }
 
-        Services.Files.HostDesktopItems.Instance.OwnPictures = null;
+        Services.Files.HostDesktopItems.Instance.OwnIcon = null;
         Services.Files.HostDesktopItems.Instance.Fenced = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
     }
 

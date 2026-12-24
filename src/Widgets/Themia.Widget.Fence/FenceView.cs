@@ -213,6 +213,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         Detach();
         _attached = true;
         _host.DesktopItems.Changed += OnDeskChanged;
+        _host.DesktopItems.IconDrawn += OnIconDrawn;
         Strings.Changed += OnLanguage;
         _frame.Attach(_surface);
         _body.PointerPressed += OnBodyPressed;
@@ -238,6 +239,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
         _attached = false;
         _host.DesktopItems.Changed -= OnDeskChanged;
+        _host.DesktopItems.IconDrawn -= OnIconDrawn;
         Strings.Changed -= OnLanguage;
         _body.PointerPressed -= OnBodyPressed;
         _body.PointerWheelChanged -= OnBodyWheel;
@@ -255,6 +257,15 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
     /// <summary>The listing or the selection changed: the overview's icons may be others, a search's files their looks.</summary>
     private void OnDeskChanged() => Render();
+
+    /// <summary>[S-21778] An own icon of the fence was drawn another picture: the small ones drawn before are out of date.</summary>
+    private void OnIconDrawn(string key)
+    {
+        if (_config.Items.Contains(key, DesktopItemKeys.Comparer))
+        {
+            Render();
+        }
+    }
 
     // ---- keys ([S-13011]) ---------------------------------------------------------------------------
 
@@ -461,9 +472,9 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
         _frame.Band = Cells.Title;
         Head.Title = HeadLayout.Title(_config.Name, FenceStr.Fence_Label.Text());
 
-        // [S-20166] Rolled up, some of what it holds: the desktop's items by their keys, else what it draws itself.
+        // [S-20166] Rolled up, some of what it holds: the desktop's items by what their icons are drawn from ([S-21778]), else what it draws itself.
         var held = Searches || _fixture.On ? all : [.. _config.Items.Take(HeadOverview.Most).Select(Fences.ItemOf)];
-        Head.Overview([.. held.Take(HeadOverview.Most).Select(i => i.Key)], (i, side) => OverviewIcon(held[i], side));
+        Head.Overview([.. held.Take(HeadOverview.Most).Select(i => i.Drawn)], (i, side) => OverviewIcon(held[i], side));
 
         // The empty sentence, centred, would stand over the title bar in a row of no height: it goes while rolled up.
         _empty.Text = total > 0 && count == 0 ? Str.Kit_HeadNoMatch.Text() : Searches && !_fixture.On ? SearchEmptyText() : FenceStr.Fence_Empty.Text();
