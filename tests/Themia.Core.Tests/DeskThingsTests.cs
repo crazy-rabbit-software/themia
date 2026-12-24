@@ -292,6 +292,10 @@ public sealed class DeskThingsTests
         Assert.Equal(["Photos (E:)", "Photos E:", "E: Photos"], DeskThings.Names(drive, "Photos (E:)"));
         Assert.Equal(["E:"], DeskThings.Names(drive, "E:"));
 
+        var share = new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Ready, Total: Gb, Free: Gb, Share: @"\\nas\media");
+        Assert.Equal([DriveRules.Title(Locale.En, share), "media (Z:)", "Z:"], DeskThings.Names(DeskThings.Of(Locale.En, share), DriveRules.Title(Locale.En, share)));
+        Assert.Equal(["(old) (E:)", "E:"], DeskThings.Names(drive, "(old) (E:)"));
+
         var device = Thing(Device("Surface Slim Pen 2"));
         Assert.Equal(["Surface Slim Pen 2", "Slim Pen 2"], DeskThings.Names(device, "Surface Slim Pen 2"));
         Assert.Equal(["Xbox Wireless Controller"], DeskThings.Names(device, "Xbox Wireless Controller"));

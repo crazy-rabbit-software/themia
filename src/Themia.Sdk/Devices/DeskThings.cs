@@ -390,7 +390,8 @@ public static class DeskThings
 
     /// <summary>
     /// [S-21765] The wordings of a thing's own name, the longest first; the last is cut where even it does not fit. A drive
-    /// loses its brackets, then its letter leads, so the letter is never what is cut; a device loses its maker's name.
+    /// loses its brackets, then its letter leads, so the letter is never what is cut; one with brackets of its own (a share's host) loses
+    /// those, then all but its letter; a device loses its maker's name.
     /// </summary>
     public static IReadOnlyList<string> Names(DeskThing thing, string name)
     {
@@ -402,7 +403,15 @@ public static class DeskThings
             var brackets = $" ({letter})";
             var at = letter.Length > 0 ? name.LastIndexOf(brackets, StringComparison.OrdinalIgnoreCase) : -1;
             var plain = at > 0 ? name.Remove(at, brackets.Length) : string.Empty;
-            return plain.Length > 0 ? [name, $"{plain} {letter}", $"{letter} {plain}"] : [name];
+            if (plain.Length == 0)
+            {
+                return [name];
+            }
+
+            // A share's host stands in brackets of its own: without them, never cut inside them.
+            var bracket = plain.IndexOf('(', StringComparison.Ordinal);
+            return bracket < 0 ? [name, $"{plain} {letter}", $"{letter} {plain}"]
+                : bracket > 0 ? [name, plain[..bracket].TrimEnd() + brackets, letter] : [name, letter];
         }
 
         var maker = Array.Find(Makers, m => name.Length > m.Length + 1 && name.StartsWith(m + " ", StringComparison.OrdinalIgnoreCase));
