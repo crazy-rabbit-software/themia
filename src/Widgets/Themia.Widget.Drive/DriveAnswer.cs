@@ -22,7 +22,7 @@ public sealed record DriveAnswer
     /// <summary>The used share as it reads, 0..1 in whole percents; null without figures.</summary>
     public double? Used { get; init; }
 
-    /// <summary>The used share: "55%"; "--" without figures.</summary>
+    /// <summary>The share that is free: "45%"; "--" without figures.</summary>
     public string Share { get; init; } = "--";
 
     /// <summary>What is free and its unit: "419 GB"; empty without figures.</summary>
@@ -31,7 +31,7 @@ public sealed record DriveAnswer
     /// <summary>"419 GB free".</summary>
     public string Lead { get; init; } = "--";
 
-    /// <summary>Under the short lead "419 GB": "free, 55% used", the same as what is free "45% free" (a share there always says whose it is), "free".</summary>
+    /// <summary>Under the short lead "419 GB": "45% free", then "free" alone.</summary>
     public IReadOnlyList<string> Under { get; init; } = [];
 
     /// <summary>"of 931 GB".</summary>
@@ -86,7 +86,7 @@ public sealed record DriveAnswer
         }
 
         var share = MeterPressures.AsRead(used);
-        var percent = LocaleFormat.Percent(locale, share * 100);
+        var percent = LocaleFormat.Percent(locale, (1 - share) * 100);
         var free = Space(locale, drive.Free);
         return new()
         {
@@ -96,7 +96,7 @@ public sealed record DriveAnswer
             Share = percent,
             Free = free,
             Lead = DriveStr.Drive_Lead_Free.Format(locale, ("space", free)),
-            Under = [DriveStr.Drive_Under_FreeUsed.Format(locale, ("percent", percent)), DriveStr.Drive_Under_Free.Format(locale, ("percent", LocaleFormat.Percent(locale, (1 - share) * 100))), DriveStr.Drive_Under_FreeAlone.Text(locale)],
+            Under = [DriveStr.Drive_Under_Free.Format(locale, ("percent", percent)), DriveStr.Drive_Under_FreeAlone.Text(locale)],
             Whole = DriveStr.Drive_Context_Of.Format(locale, ("space", Space(locale, drive.Total))),
             Taken = DriveStr.Drive_Context_Used.Format(locale, ("space", Space(locale, drive.Used))),
             Warning = WarningOf(drive),

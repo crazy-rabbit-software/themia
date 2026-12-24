@@ -36,7 +36,7 @@ the module host's `DriveHostTests`.
   `DriveShowsTests.S17421_`.
 - **[S-17422]** A placed USB stick or Network drive widget becomes the drive showing it, alone, in its box with its drive
   (`MergeFrom`, `MergeFold.Alone`). Tests `DriveShowsTests.S17422_`.
-- **[S-21450]** **What is free** (`DriveAnswer`): "419 GB free" "of 931 GB", "512 GB used", "55%"; from 1000 of a unit in the next ("1.0 TB"). The
+- **[S-21450]** **What is free** (`DriveAnswer`): "419 GB free" "of 931 GB", "512 GB used", "45%"; from 1000 of a unit in the next ("1.0 TB"). The
   leading figure and the track take Caution from 70 % used and Critical from 90 % (`DriveRules.Pressure`, the one pressure rule); under that neither
   has a colour but the text's and the accent.
 - **[S-21451]** **Free on other drives**: the PC's other fixed drives that can be read, from the host's one walk, the fullest first (alike: by
@@ -45,10 +45,11 @@ the module host's `DriveHostTests`.
   in"), no share, no track and no other drives. Until the host's first walk the same card says "Loading" under the drive's letter.
 - **[S-21453]** **One design**: no choice of its parts. A placed drive that still names them (`hiddenParts`, `partOrder`, an older `style`) loads as the
   one design with its drive, the key dropped with one repair line ([S-1050]).
-- **[S-21454]** **Its card** (`DriveFacts`): what is free leads in Big 28 ("419 GB free"), the used share at its end, "of 931 GB" and "512 GB used" under it, then
+- **[S-21454]** **Its card** (`DriveFacts`): what is free leads in Big 28 ("419 GB free"), the free share at its end ("45%"), "of 931 GB" and "512 GB used" under it, then
   the track across the card: a drive has no history, so no graph and no time span. From 200 high "Free on other drives", a row each with its
-  track; beyond that the card stays empty. In the forms with one figure (under 90 high, under 100 wide) the share leads. Under the short lead the
-  share says whose it is: "free, 55% used", with less room "45% free". Its name stands in the
+  track; beyond that the card stays empty. In the forms with one figure (under 90 high, under 100 wide) the free share leads, with "419 GB free" or
+  "free" where there is room. Every figure is the free side, never the used share; only the track fills with what is used. Under the short lead stands
+  "45% free". Its name stands in the
   title bar, its letter where the name has no room; neither the drive's picture nor its kind's glyph is on the card. 300 × 130 on a new card. Every live figure is held at its widest
   ("888 MB", "100%"), so the card's form never follows it.
 - **[S-2032]** A click on the card ([S-2000]) opens the drive's root in File Explorer: its own
