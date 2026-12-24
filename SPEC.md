@@ -1739,7 +1739,8 @@ One frame for the cards that answer a question from data over time (the weather,
   its bar, and says then that the card is not one (`LightsWhole`). Tests `HeadGuardTests.S21188_`.
 - **[S-21189]** What the weather widgets say in the same way is one rule file (`WeatherWords`): a day is wet from 1 mm or a chance of 50 %, an hour from
   0.2 mm with at least 50 %; a high strong, then its low quiet ("13° 6°"); "Today", "Tomorrow", the weekday, from the seventh day on with its date. A
-  time read from hourly data is the app's full hour (`LocaleFormat.Hour` on an axis, `HourSaid` in a sentence, [S-21878]), any other its clock time. The nowcast keeps its own quarter hour ([S-5123]). Tests `WeatherWordsTests.S21189_`.
+  time read from hourly data is the app's full hour (`LocaleFormat.Hour` on an axis, `HourSaid` in a sentence, [S-21878]), any other its clock time. The nowcast keeps its own quarter hour ([S-5123]).
+  A sentence, a line and a figure keep the room of the longest weekday, the widest hour and "-88°" (`OnAnyDay`, `AtAnyHour`, `Coldest`; [S-21182]). Tests `WeatherWordsTests.S21189_`.
 
 ## Widget modules and the registry (MODULES)
 
