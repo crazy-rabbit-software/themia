@@ -68,6 +68,8 @@ public sealed class StopwatchCardTests
         Assert.Equal("Total", shown.ShortName);
         var fresh = Shown(StopwatchState.Start(T0).Pause(Now), Now);
         Assert.Equal(("Total", "Paused"), (fresh.ShortName, Assert.Single(fresh.Context)));
+        Assert.Equal("Paused", fresh.Strip!(Room(300, 130))!.Says);
+        Assert.Equal(string.Empty, StopwatchCard.Aside(Locale.En, StopwatchState.Start(T0).Pause(Now)));
         Assert.Equal(["Paused"], fresh.RowContext!);
         Assert.Equal(["Paused"], fresh.LineContext!);
     }

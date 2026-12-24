@@ -41,7 +41,7 @@ key map `StopwatchKeys`), `StopwatchLaps.cs` (what the laps say), `StopwatchCard
   arc said the seconds again. [S-21555]. A stored style is dropped at load, said in the log ([S-21585]).)*
 - **[S-21555]** **The card**: the total is the figure; its title "Stopwatch" (the user's own word where they renamed it), "paused" after it;
   Start, Pause or Resume, Lap and Reset in the title bar, in a row or on a tile. Beside the figure the lap under way ("Lap 6", 0:31) and the average
-  lap; before the first lap neither, and "No laps yet" in the strip's place. In a row "Lap 6, 0:31" under the name and in a thin row after it, paused "Paused, lap 6,
+  lap; before the first lap neither, and "No laps yet" in the strip's place, paused "Paused" there and not in the title. In a row "Lap 6, 0:31" under the name and in a thin row after it, paused "Paused, lap 6,
   0:31.0", idle "Ready"; a lap's name never stands before the total alone. Where "Stopwatch" has no room it is "Total", never its state. A new card is 300 by 130 with its title bar. No start time: the record keeps when the current run began, which is
   another moment after a pause. Tests `StopwatchCardTests.S21555_`.
 - **[S-21551]** A lap has its length, its running total and its share of the longest lap; the one under way stands on top, newest first after it.

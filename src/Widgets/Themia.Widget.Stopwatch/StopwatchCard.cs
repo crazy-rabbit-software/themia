@@ -81,7 +81,7 @@ public static class StopwatchCard
             LineContext = lapped ? null : [stand],
             Facts = Facts(locale, state, laps),
             Actions = Actions(locale, state, toggle, lap, reset),
-            Strip = room => !lapped ? TimeStrip.Line(StopwatchStr.Stopwatch_NoLaps.Text(locale)) : room.Columns ? null : Strip(locale, state, now, room.Width),
+            Strip = room => !lapped ? TimeStrip.Line(under[^1]) : room.Columns ? null : Strip(locale, state, now, room.Width),
             Rows = lapped ? room => room.Columns || room.CardHeight >= CardForms.Of(TableFrom) ? TimeRows.Own(laps.Count) with { ForStrip = true } : null : null,
         };
     }
@@ -135,9 +135,9 @@ public static class StopwatchCard
     public static string Stand(Locale locale, StopwatchState state)
         => (state.Running ? StopwatchStr.Stopwatch_Running : state.Idle ? StopwatchStr.Stopwatch_Ready : StopwatchStr.Stopwatch_Paused).Text(locale);
 
-    /// <summary>[S-21555] After the title: "paused", else nothing.</summary>
+    /// <summary>[S-21555] After the title: "paused", else nothing; before the first lap the card says it under the figure.</summary>
     public static string Aside(Locale locale, StopwatchState state)
-        => state.Phase == StopwatchPhase.Paused ? StopwatchStr.Stopwatch_Aside_Paused.Text(locale) : string.Empty;
+        => state.Phase == StopwatchPhase.Paused && state.Splits.Length > 0 ? StopwatchStr.Stopwatch_Aside_Paused.Text(locale) : string.Empty;
 
     private static IReadOnlyList<string> Context(Locale locale, StopwatchState state, IReadOnlyList<StopwatchLap> laps)
     {
