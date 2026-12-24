@@ -75,7 +75,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             () => _config.Shows == StockShows.ExchangeRate ? new RatesInterest(OnlineCadence.Rates) : null,
             Render);
         _frame.Head.Searchable = false;
-        _frame.Head.Trail = _end;
+        _frame.Head.Trail = _old;
         _frame.Titled(BarName);
         _frame.Least(static () => new HeadItem(StockForms.Least.Width, StockForms.Least.Height, Own: true), host);
         _frame.BodySized = Stand;
@@ -163,7 +163,8 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         {
             // The bar keeps the name alone.
             _facts = null;
-            _end.Visibility = Visibility.Collapsed;
+            _old.Visibility = Visibility.Collapsed;
+            _frame.Head.Phrase = null;
             _frame.Head.More = string.Empty;
             _frame.Retitle();
         }
@@ -178,7 +179,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         ToolTipService.SetToolTip(this, facts.Tooltip.Length > 0 ? facts.Tooltip : null);
         _facts = facts;
         _face.Show(facts, problems);
-        ToolTipService.SetToolTip(_end, problems.Count > 0 ? string.Join('\n', problems) : null);
+        ToolTipService.SetToolTip(_old, problems.Count > 0 ? string.Join('\n', problems) : null);
         DrawBar();
     }
 

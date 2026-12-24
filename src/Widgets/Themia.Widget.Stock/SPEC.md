@@ -107,7 +107,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   timeframe over five days has days, not trades; a coin has neither). (Test `S21105_`.)
 - **[S-21106]** **No price or rate**: "--" in tertiary and why in the change's place, no graph, no fact ([S-1311]). (Test `S21106_`.)
 - **[S-21107]** **An old answer** while its refresh fails: the caution glyph and its age ("38 min ago") at the title bar's end in the
-  state's place, why on the glyph's hover; without a bar the glyph ends the first line, and the smallest cards dim the change to
+  state's place, the glyph last, why on its hover; without a bar the glyph ends the first line, and the smallest cards dim the change to
   tertiary instead. (Test `S21107_`.)
 - **[S-21108]** **The title bar** is the lists' own ([S-18800]; `IHeaded`, `HeadFrame`): the logo ([S-17708]), the symbol, a coin's
   name or the pair ("CHF to EUR"), the company after it in secondary where it fits whole, the state at the end. Rolled up it shows
@@ -134,7 +134,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   and beside the words of a wide, low card it is the line without its wash. (Test `S21121_`.)
 - **[S-21122]** **A wide, low card has two columns**: the words' 240 from the inset, the graph's
   from 24 after them to the card's end. **The named facts** are the shared rows: at the end of a card from 560 wide and 260 high, under the headline of one from
-  340 high (a rate's currencies from 280, in two columns from 340 wide), beside the graph of a wide, low one. No row takes the
+  340 high (a rate's currencies from 280, in two columns from 340 wide once every one stands whole in half the width), beside the graph of a wide, low one. No row takes the
   graph's last 96. In a narrow card a row takes its shorter words ("Hours", "Traded", "USD"); one with no room for those is left out whole. (Test `S21122_`.)
 - **[S-21123]** **What a line and a row say is one ladder**, least first, each step all of the one before and one thing more: the name
   and the change to one decimal; the headline rounded; the glyph of an old answer; the headline whole; the change with its span, with its
@@ -144,6 +144,9 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   is cut before anything beside it goes. (Tests `S21123_`, `S21120_`.)
 - **[S-21124]** **The dashed line's words** stand where nothing else is, at its end or its start, over or under it; with no free place
   they are the first named fact instead, else they are left out.
+- **[S-21125]** **No part comes or goes with a digit.** What a card has room for is measured at the widest each live text can become:
+  a percentage as "−88.88%" (a rate's "−8.88%"), the money moved as a tenth of the headline, the day as the language's longest
+  weekday, a time as the widest on the user's clock (`HeldTime`). A rarer, wider value counts as itself. (Test `S21125_`.)
 
 ## A stock
 

@@ -31,9 +31,6 @@ internal sealed partial class StockFace : PlacedPanel
     /// <summary>Where the graph stands now, in the body; null without one: a moment is pointed at on it.</summary>
     public GraphBox? Graph { get; private set; }
 
-    /// <summary>How wide a text is, for what the title bar has room for.</summary>
-    public TextRuler Ruler => _ruler;
-
     /// <summary>Whether the title bar says the name, or the user hid it.</summary>
     public bool Named
     {

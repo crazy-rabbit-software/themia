@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Themia.Widget.Stock;
@@ -17,6 +18,9 @@ public sealed record StockFact(string Name, string Value, ColourRole Role = Colo
 
     /// <summary>The value's shorter wording; empty: it has none.</summary>
     public string BriefValue { get; init; } = string.Empty;
+
+    /// <summary>[S-21125] The widest the shortest value can become: whether the fact stands goes by it, not by today's words; empty: the value itself.</summary>
+    public string Held { get; init; } = string.Empty;
 }
 
 /// <summary>[S-21103] The change over the span shown: the money, the percentage and the span in words, or one sentence in their place.</summary>
@@ -29,6 +33,9 @@ public sealed record StockFact(string Name, string Value, ColourRole Role = Colo
 /// <param name="InsteadBrief">The same, short.</param>
 public sealed record StockChange(string Money, string Percent, string Span, string Brief, ColourRole Role, string Instead = "", string InsteadBrief = "")
 {
+    /// <summary>[S-21125] The widest each of its words can become: what a card has room for goes by them, never by today's digits or weekday; null: the words themselves.</summary>
+    public StockChange? Held { get; init; }
+
     /// <summary>Nothing to say.</summary>
     public static StockChange None { get; } = Says(string.Empty);
 
@@ -111,6 +118,12 @@ public sealed record StockFacts
     /// <summary>[S-21106] The headline's colour: tertiary while there is no price.</summary>
     public ColourRole FigureRole { get; init; } = ColourRole.TextPrimary;
 
+    /// <summary>[S-21125] The widest <see cref="Tight"/> and <see cref="Tiny"/> can become; empty: themselves.</summary>
+    public string TightHeld { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="TightHeld"/>
+    public string TinyHeld { get; init; } = string.Empty;
+
     /// <summary><see cref="Tight"/>'s colour.</summary>
     public ColourRole TightRole { get; init; } = ColourRole.TextPrimary;
 
@@ -189,14 +202,34 @@ public static class StockFactRules
             Tight = tight,
             TightRole = role,
             Tiny = Tiny(locale, quote.ChangePercent),
+            TightHeld = Rounded(locale, -8.8),
+            TinyHeld = Tiny(locale, -8.8),
             Third = tight,
             ThirdRole = role,
-            Change = percent.Length == 0 ? StockChange.None : new StockChange(money, percent, span, brief, role),
+            Change = percent.Length == 0 ? StockChange.None : new StockChange(money, percent, span, brief, role) { Held = Widest(locale, config, coin, worth is null ? MarketQuote.PriceDecimals(quote.Price ?? 0, quote.PriceHint) : StockHolding.MoneyDecimals, shown, money, span, brief) },
             Detail = worth is null ? string.Empty : StockStr.Stocks_Detail_Shares.Format(locale, ("amount", StockHolding.AmountShown(locale, owned!.Value)), ("price", price)),
             History = History(locale, config, quote, coin, zone),
             Facts = Facts(locale, config, quote, coin, now, zone),
             Tooltip = Tooltip(locale, config, name, quote, worth, now, zone),
         };
+    }
+
+    /// <summary>
+    /// [S-21125] The change at its widest: a percentage of two figures and two decimals, a tenth of what is <paramref name="shown"/> in
+    /// money, the longest weekday. A change under it leaves the card as it is; a rarer, wider one counts as itself.
+    /// </summary>
+    private static StockChange Widest(Locale locale, StockConfig config, bool coin, int decimals, double? shown, string money, string span, string brief)
+    {
+        var figures = Math.Max(1, (int)Math.Floor(Math.Log10(Math.Max(1, Math.Abs(shown ?? 0)))));
+        var most = Signed(locale, -Math.Round(8.0 / 9 * Math.Pow(10, figures), decimals, MidpointRounding.ToZero), decimals);
+        var day = config.Range == QuoteRange.Day && !coin && span.Length > 0;
+        var today = StockStr.Stocks_Span_Today.Text(locale);
+        return new StockChange(
+            money.Length > 0 ? most : string.Empty,
+            Percent(locale, -88.88, 2),
+            day ? HeldTime.Widest([today, StockStr.Stocks_Span_Yesterday.Text(locale), HeldTime.Weekday(locale)]) : span,
+            day ? HeldTime.Widest([today, HeldTime.Weekday(locale, NameWidth.Short)]) : brief,
+            ColourRole.TextSecondary);
     }
 
     /// <summary>[S-21103] What the holding, or one share without one, moved over the span: signed, and nothing while the change is unknown.</summary>
@@ -306,12 +339,17 @@ public static class StockFactRules
             {
                 Brief = StockStr.Stocks_Fact_HoursBrief.Text(locale),
                 BriefValue = $"{Time(locale, regular.Start, zone)}–{Time(locale, regular.End, zone)}",
+                Held = $"{HeldTime.Clock(locale)}–{HeldTime.Clock(locale)}",
             });
         }
 
         if (config.Range <= QuoteRange.FiveDays && LastTrade(quote) is { } last)
         {
-            facts.Add(new(StockStr.Stocks_Fact_LastTrade.Text(locale), Moment(locale, last, now, zone)) { Brief = StockStr.Stocks_Fact_LastTradeBrief.Text(locale) });
+            facts.Add(new(StockStr.Stocks_Fact_LastTrade.Text(locale), Moment(locale, last, now, zone)) 
+            {
+                Brief = StockStr.Stocks_Fact_LastTradeBrief.Text(locale),
+                Held = Strings.Format(locale, Str.WidgetsC_Stocks_WeekdayTime, ("weekday", HeldTime.Weekday(locale, NameWidth.Short)), ("time", HeldTime.Clock(locale))),
+            });
         }
 
         return facts;
@@ -507,7 +545,7 @@ public static class StockFactRules
         var still = whole is { } moved && Math.Abs(Math.Round(moved, 2, MidpointRounding.AwayFromZero)) < RateMoves;
         var change = whole is null ? StockChange.None
             : still ? StockChange.Says(StockStr.Stocks_Rate_Same.Format(locale, ("ago", ago)), StockStr.Stocks_Rate_SameBrief.Format(locale, ("ago", ago)))
-            : new StockChange(string.Empty, Percent(locale, whole, 2), StockStr.Stocks_Span_In.Format(locale, ("period", span)), span, RoleOf(whole, 2));
+            : new StockChange(string.Empty, Percent(locale, whole, 2), StockStr.Stocks_Span_In.Format(locale, ("period", span)), span, RoleOf(whole, 2)) { Held = new StockChange(string.Empty, Percent(locale, -8.88, 2), string.Empty, string.Empty, ColourRole.TextSecondary) };
         var facts = new List<StockFact>();
         if (rate.ChangePercent is { } since && rate.Days is { Count: > 1 } days)
         {
@@ -620,8 +658,10 @@ public static class StockFactRules
             Figure = value,
             Short = value,
             Tight = value,
+            TightHeld = string.Empty,
             TightRole = ColourRole.TextPrimary,
             Tiny = string.Empty,
+            TinyHeld = string.Empty,
             Third = string.Empty,
             Change = StockChange.Says(caption) with { Role = facts.Change.Role },
             Detail = price,

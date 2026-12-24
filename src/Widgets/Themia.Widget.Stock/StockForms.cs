@@ -34,8 +34,8 @@ public enum StockForm
 /// <param name="Bare">On no card: what is written reaches the edges.</param>
 public readonly record struct StockBox(double Width, double Height, bool Named, bool Bare = false);
 
-/// <summary>A piece of a line, in its type and its colour.</summary>
-public readonly record struct StockWords(string Text, TypeStep Step, ColourRole Role);
+/// <summary>A piece of a line, in its type and its colour; <paramref name="Held"/>: the widest it can become ([S-21125]), null for its own words.</summary>
+public readonly record struct StockWords(string Text, TypeStep Step, ColourRole Role, string? Held = null);
 
 /// <summary>[S-21120] One line of the card: its pieces and the box they stand in, from the box's start.</summary>
 public sealed record StockLine(GraphBox Box, IReadOnlyList<StockWords> Words)
@@ -151,12 +151,15 @@ public static class StockForms
 
         private double Wide(IReadOnlyList<StockWords>? words) => words?.Sum(w => Wide(w.Text, w.Step)) ?? 0;
 
+        /// <summary>[S-21125] The room words are given: as wide as they can become, so a part never comes or goes with a digit or a weekday.</summary>
+        private double Room(IReadOnlyList<StockWords>? words) => words?.Sum(w => Math.Max(Wide(w.Text, w.Step), Wide(w.Held ?? string.Empty, w.Step))) ?? 0;
+
         private static double Tall(IReadOnlyList<StockWords>? words) => words is { Count: > 0 } ? words.Max(w => Line(w.Step)) : 0;
 
-        private static StockWords[] Say(string text, TypeStep step, ColourRole role = ColourRole.TextPrimary) => text.Length == 0 ? [] : [new(text, step, role)];
+        private static StockWords[] Say(string text, TypeStep step, ColourRole role = ColourRole.TextPrimary, string? held = null) => text.Length == 0 ? [] : [new(text, step, role, held)];
 
         /// <summary>The first of <paramref name="forms"/> that fits <paramref name="room"/>; null when none does.</summary>
-        private StockWords[]? First(double room, IEnumerable<StockWords[]> forms) => forms.FirstOrDefault(f => f.Length > 0 && Wide(f) <= room);
+        private StockWords[]? First(double room, IEnumerable<StockWords[]> forms) => forms.FirstOrDefault(f => f.Length > 0 && Room(f) <= room);
 
         /// <summary>A name: its whole width, or what there is of it, its end cut (a coin's long name).</summary>
         private double Name(string text, TypeStep step, ColourRole role, double x, double y, double room)
@@ -216,15 +219,17 @@ public static class StockForms
                 yield break;
             }
 
-            foreach (var words in c.Money.Length > 0 ? new[] { $"{c.Money} · {c.Percent}", c.Percent } : [c.Percent])
+            var held = c.Held ?? c;
+            (string Text, string Held) percent = (c.Percent, held.Percent);
+            foreach (var words in c.Money.Length > 0 ? new[] { ($"{c.Money} · {c.Percent}", $"{held.Money} · {held.Percent}"), percent } : [percent])
             {
-                foreach (var span in new[] { c.Span, c.Brief }.Where(s => s.Length > 0))
+                foreach (var span in new[] { (Text: c.Span, Held: held.Span), (Text: c.Brief, Held: held.Brief) }.Where(s => s.Text.Length > 0))
                 {
-                    yield return [new(words, step, c.Role), new(" " + span, step, Second)];
+                    yield return [new(words.Item1, step, c.Role, words.Item2), new(" " + span.Text, step, Second, " " + span.Held)];
                 }
             }
 
-            yield return Say(c.Percent, step, c.Role);
+            yield return Say(c.Percent, step, c.Role, held.Percent);
         }
 
         /// <summary>Whether a form of the change keeps the money where there is some.</summary>
@@ -242,7 +247,7 @@ public static class StockForms
         }
 
         /// <summary>[S-21120] What a line or a row says beside the name: the headline, the change (its words and its span) and the glyph of an old answer.</summary>
-        private readonly record struct Level(Amount Figure, string Change, string Span, bool Mark);
+        private readonly record struct Level(Amount Figure, string Change, string Span, bool Mark, string? Held = null, string? HeldSpan = null);
 
         /// <summary>
         /// [S-21120] What a line and a row can say, least first, each everything the one before it says and one thing more: so a wider or a
@@ -253,19 +258,20 @@ public static class StockForms
         private static List<Level> Ladder(StockFacts facts)
         {
             var c = facts.Change;
-            var change = new List<(string Words, string Span)>();
+            var held = c.Held ?? c;
+            var change = new List<(string Words, string Span, string? Held, string? HeldSpan)>();
             if (c.Instead.Length > 0 || c.Percent.Length == 0)
             {
-                change.AddRange(new[] { c.InsteadBrief, c.Instead }.Where(t => t.Length > 0).Distinct().Select(t => (t, string.Empty)));
+                change.AddRange(new[] { c.InsteadBrief, c.Instead }.Where(t => t.Length > 0).Distinct().Select(t => (t, string.Empty, (string?)null, (string?)null)));
             }
             else
             {
-                string[] spans = [.. new[] { c.Brief, c.Span }.Where(t => t.Length > 0).Distinct()];
-                change.Add((c.Percent, string.Empty));
-                change.AddRange(spans.Select(t => (c.Percent, t)));
+                (string Text, string Held)[] spans = [.. new[] { (Text: c.Brief, Held: held.Brief), (Text: c.Span, Held: held.Span) }.Where(t => t.Text.Length > 0)];
+                change.Add((c.Percent, string.Empty, held.Percent, null));
+                change.AddRange(spans.Select(t => (c.Percent, t.Text, (string?)held.Percent, (string?)t.Held)));
                 if (c.Money.Length > 0)
                 {
-                    change.AddRange((spans.Length > 0 ? spans : [string.Empty]).Select(t => ($"{c.Money} · {c.Percent}", t)));
+                    change.AddRange((spans.Length > 0 ? spans : [(string.Empty, string.Empty)]).Select(t => ($"{c.Money} · {c.Percent}", t.Text, (string?)$"{held.Money} · {held.Percent}", (string?)t.Held)));
                 }
             }
 
@@ -274,17 +280,17 @@ public static class StockForms
             var levels = new List<Level>();
             if (tight.Length > 0)
             {
-                levels.Add(new(Amount.None, tight, string.Empty, false));
+                levels.Add(new(Amount.None, tight, string.Empty, false, facts.TightHeld));
             }
 
-            levels.Add(new(Amount.Rounded, tight, string.Empty, false));
+            levels.Add(new(Amount.Rounded, tight, string.Empty, false, facts.TightHeld));
             if (mark)
             {
-                levels.Add(new(Amount.Rounded, tight, string.Empty, true));
+                levels.Add(new(Amount.Rounded, tight, string.Empty, true, facts.TightHeld));
             }
 
-            levels.Add(new(Amount.Exact, tight, string.Empty, mark));
-            levels.AddRange(change.Select(t => new Level(Amount.Exact, t.Words, t.Span, mark)));
+            levels.Add(new(Amount.Exact, tight, string.Empty, mark, facts.TightHeld));
+            levels.AddRange(change.Select(t => new Level(Amount.Exact, t.Words, t.Span, mark, t.Held, t.HeldSpan)));
             if (facts.Unit.Length > 0)
             {
                 levels.Add(levels[^1] with { Figure = Amount.WithUnit });
@@ -319,8 +325,8 @@ public static class StockForms
         private StockWords[] ChangeOf(Level level, TypeStep step)
         {
             var role = facts.Change.Percent.Length > 0 && facts.Change.Instead.Length == 0 ? facts.Change.Role : Second;
-            StockWords[] words = Say(level.Change, step, level.Mark ? role : Dim(role));
-            return level.Span.Length > 0 ? [.. words, new(" " + level.Span, step, Second)] : words;
+            StockWords[] words = Say(level.Change, step, level.Mark ? role : Dim(role), level.Held);
+            return level.Span.Length > 0 ? [.. words, new(" " + level.Span, step, Second, " " + level.HeldSpan)] : words;
         }
 
         private static double MarkOf(Level level) => level.Mark ? FamilySpace.S2 + FamilyShape.Icon : 0;
@@ -335,7 +341,7 @@ public static class StockForms
         {
             var role = Dim(facts.TightRole);
             var room = W - (box.Bare ? 0 : FamilySpace.S1);
-            var (tight, tiny) = (Say(facts.Tight, CaptionStrong, role), Say(facts.Tiny, CaptionStrong, role));
+            var (tight, tiny) = (Say(facts.Tight, CaptionStrong, role, facts.TightHeld), Say(facts.Tiny, CaptionStrong, role, facts.TinyHeld));
             var words = First(room, W < Of(36) ? [tiny, tight] : [tight, tiny]) ?? Smallest(tiny.Length > 0 ? tiny : tight, room);
             Put(words, Math.Floor((W - Wide(words)) / 2), Middle(Tall(words)));
             return Done(StockForm.Figure);
@@ -345,7 +351,7 @@ public static class StockForms
         private StockWords[] Smallest(StockWords[] words, double room)
         {
             var word = words[0];
-            var size = Math.Max(ScaleFloor.Text, Math.Floor(word.Step.FontSize * room / Math.Max(1, Wide(words))));
+            var size = Math.Max(ScaleFloor.Text, Math.Floor(word.Step.FontSize * room / Math.Max(1, Room(words))));
             return [word with { Step = word.Step with { FontSize = size } }];
         }
 
@@ -356,19 +362,19 @@ public static class StockForms
         public StockPlan Strip()
         {
             var inset = Side(W < Of(100) ? FamilySpace.S1 : FamilySpace.Inset);
-            double Room(double width) => width - (2 * inset);
+            double Inner(double width) => width - (2 * inset);
             double Needs(Level level, TypeStep step)
                 => level.Figure == Amount.None
-                    ? NameNeeds(facts.Title, step) + FamilySpace.S1 + Wide(level.Change, step with { SemiBold = true })
+                    ? NameNeeds(facts.Title, step) + FamilySpace.S1 + Room(Say(level.Change, step with { SemiBold = true }, held: level.Held))
                     : NameNeeds(facts.Title, step) + MarkOf(level)
-                        + (level.Change.Length > 0 ? Gap(step) + Wide(ChangeOf(level, step)) : 0)
+                        + (level.Change.Length > 0 ? Gap(step) + Room(ChangeOf(level, step)) : 0)
                         + FamilySpace.S3 + Wide(FigureOf(level, step));
             int At(TypeStep step, double room) => Highest(l => Needs(l, step) <= room);
 
             // The insets grow at 100 wide: a card under it says no more than that one.
             var step = FamilyType.Caption;
-            var index = At(step, W < Of(100) ? Math.Min(Room(W), Of(100) - (2 * Side())) : Room(Math.Min(W, Of(170))));
-            if (W >= Of(180) && At(FamilyType.Body, Room(W)) is var large && large >= index)
+            var index = At(step, W < Of(100) ? Math.Min(Inner(W), Of(100) - (2 * Side())) : Inner(Math.Min(W, Of(170))));
+            if (W >= Of(180) && At(FamilyType.Body, Inner(W)) is var large && large >= index)
             {
                 index = large;
                 step = H >= Of(30) ? FamilyType.Body : FamilyType.Caption;
@@ -376,18 +382,18 @@ public static class StockForms
 
             if (index < 0 || _levels[index].Figure == Amount.None)
             {
-                var tight = Say(facts.Tight, CaptionStrong, Dim(facts.TightRole));
-                tight = Wide(tight) <= Room(W) ? tight : Smallest(tight, Room(W));
+                var tight = Say(facts.Tight, CaptionStrong, Dim(facts.TightRole), facts.TightHeld);
+                tight = Room(tight) <= Inner(W) ? tight : Smallest(tight, Inner(W));
                 End(tight, inset, Middle(Caption));
-                Name(facts.Title, FamilyType.Caption, ColourRole.TextPrimary, inset, Middle(Caption), Named(Wide(facts.Title, FamilyType.Caption), Room(W) - Wide(tight) - FamilySpace.S1));
+                Name(facts.Title, FamilyType.Caption, ColourRole.TextPrimary, inset, Middle(Caption), Named(Wide(facts.Title, FamilyType.Caption), Inner(W) - Room(tight) - FamilySpace.S1));
                 return Done(StockForm.Strip);
             }
 
             var level = _levels[index];
             var (figure, change) = (FigureOf(level, step), ChangeOf(level, step));
             End(figure, inset, Middle(Tall(figure)));
-            var beside = change.Length > 0 ? Gap(step) + Wide(change) : 0;
-            var name = Name(facts.Title, step, ColourRole.TextPrimary, inset, Middle(Line(step)), Room(W) - Wide(figure) - FamilySpace.S3 - beside - MarkOf(level));
+            var beside = change.Length > 0 ? Gap(step) + Room(change) : 0;
+            var name = Name(facts.Title, step, ColourRole.TextPrimary, inset, Middle(Line(step)), Inner(W) - Wide(figure) - FamilySpace.S3 - beside - MarkOf(level));
             var left = inset + name;
             if (level.Mark)
             {
@@ -413,7 +419,7 @@ public static class StockForms
             var room = W - (2 * side);
             StockWords[][] worths = [Headline(FamilyType.BodyStrong, null), Rounded(FamilyType.BodyStrong), Rounded(CaptionStrong)];
             var worth = First(room, worths) ?? Smallest(worths[^1], room);
-            var third = First(room, [Say(facts.Third, FamilyType.Caption, facts.Third == facts.Unit ? facts.ThirdRole : Dim(facts.ThirdRole))]);
+            var third = First(room, [Say(facts.Third, FamilyType.Caption, facts.Third == facts.Unit ? facts.ThirdRole : Dim(facts.ThirdRole), facts.Third == facts.Tight ? facts.TightHeld : null)]);
             var block = Caption + Body + Tall(third);
             var y = tall ? FamilySpace.Inset : Middle(block);
             Name(facts.Title, FamilyType.Caption, Second, side, y, room);
@@ -448,7 +454,7 @@ public static class StockForms
             var wide = W >= Of(260);
             var index = Highest(l => l.Figure >= Amount.Exact
                 && NameNeeds(facts.Title, FamilyType.Body) + MarkOf(l) + FamilySpace.S3 + Wide(FigureOf(l, FamilyType.Body)) <= room
-                && Wide(ChangeOf(l, FamilyType.Caption)) + (wide ? 0 : FamilySpace.S3 + Wide(FigureOf(l, FamilyType.Body))) <= room);
+                && Room(ChangeOf(l, FamilyType.Caption)) + (wide ? 0 : FamilySpace.S3 + Wide(FigureOf(l, FamilyType.Body))) <= room);
             if (index < 0)
             {
                 return null;
@@ -459,7 +465,7 @@ public static class StockForms
             var top = Middle(Body + Caption);
             var whole = wide && index == _levels.Count - 1;
             var under = facts.Verb.Length > 0 ? facts.Verb : facts.Detail;
-            var end = Math.Max(Wide(figure), Wide(change));
+            var end = Math.Max(Wide(figure), Room(change));
             var title = Math.Min(Wide(facts.Title, FamilyType.Body), room - MarkOf(level) - FamilySpace.S3 - Wide(figure));
 
             // The graph's room between what stands at both ends, with these words under the name.
@@ -468,7 +474,7 @@ public static class StockForms
             var left = string.Empty;
             if (whole && under.Length > 0)
             {
-                left = Wide(under, FamilyType.Caption) + FamilySpace.S3 + Wide(change) <= room ? under : string.Empty;
+                left = Wide(under, FamilyType.Caption) + FamilySpace.S3 + Room(change) <= room ? under : string.Empty;
             }
             else if (whole && Wide(facts.Name, FamilyType.Caption) + FamilySpace.S6 + end <= room && (!facts.History.Draws || Graphs(facts.Name)))
             {
@@ -559,7 +565,7 @@ public static class StockForms
             var change = First(text, changes.Where(Whole)) ?? First(text, changes);
             Put(change, side, y + CardForms.Middle(Body, Tall(change)));
             var detail = Say(facts.Detail, FamilyType.Caption, Second);
-            if (!wide && (change is null ? 0 : Wide(change) + FamilySpace.S3) + Wide(detail) <= text)
+            if (!wide && (change is null ? 0 : Room(change) + FamilySpace.S3) + Wide(detail) <= text)
             {
                 End(detail, side, y + CardForms.Middle(Body, Caption));
                 y += Body;
@@ -609,9 +615,11 @@ public static class StockForms
                 return Done(StockForm.Panel);
             }
 
-            // A tall card: a rate's other currencies from 280 high, two beside each other from 340 wide; the rest from 340 high.
-            var columns = facts.Others.Count > 0 && W >= Of(340) ? 2 : 1;
-            var width = Math.Floor((W - (2 * side) - ((columns - 1) * FamilySpace.S6)) / columns);
+            // A tall card: a rate's other currencies from 280 high, two beside each other from 340 wide once every fact stands in half the width; the rest from 340 high.
+            var half = Math.Floor((W - (2 * side) - FamilySpace.S6) / 2);
+            IReadOnlyList<StockFact> every = facts.History.BaseFact is { } counted ? [.. all, counted] : all;
+            var columns = facts.Others.Count > 0 && W >= Of(340) && every.All(f => Needs(f) <= half) ? 2 : 1;
+            var width = columns == 2 ? half : W - (2 * side);
             Ruled(
                 card >= Of(340) ? all : big ? facts.Others : [],
                 (int)Math.Floor((H - y - FamilySpace.S1 - FamilySpace.S2 - LeastGraph) / CardForms.Row) * columns,
@@ -631,7 +639,7 @@ public static class StockForms
         {
             // A row is said whole or not at all: its shortest name beside its shortest value.
             var room = place(0, 1).Width;
-            bool Stands(StockFact f) => Wide(f.Brief.Length > 0 ? f.Brief : f.Name, FamilyType.Body) + FamilySpace.S3 + Wide(f.BriefValue.Length > 0 ? f.BriefValue : f.Value, FamilyType.Body) <= room;
+            bool Stands(StockFact f) => Needs(f) <= room;
             listed = [.. listed.Where(Stands)];
             IReadOnlyList<StockFact> rows = [.. listed.Take(Math.Max(0, most))];
             _trend = Trend(graph(rows.Count), look);
@@ -649,6 +657,11 @@ public static class StockForms
                 _rows.Add(new StockRows(new GraphBox(words.X - Side(), words.Y, words.Width + (2 * Side()), part.Count * CardForms.Row), part));
             }
         }
+
+        /// <summary>The least room a fact has whole: its shortest name and its shortest value at its widest ([S-21125]).</summary>
+        private double Needs(StockFact fact)
+            => Wide(fact.Brief.Length > 0 ? fact.Brief : fact.Name, FamilyType.Body) + FamilySpace.S3
+                + Math.Max(Wide(fact.BriefValue.Length > 0 ? fact.BriefValue : fact.Value, FamilyType.Body), Wide(fact.Held, FamilyType.Body));
 
         // ---- the graph ---------------------------------------------------------------------------------
 

@@ -185,8 +185,8 @@ public sealed class StockFactsTests
     {
         StockFact[] both =
         [
-            new("Trading hours", "3:30 PM to 10:00 PM") { Brief = "Hours", BriefValue = "3:30 PM–10:00 PM" },
-            new("Last trade", "Mon 9:55 PM") { Brief = "Traded" },
+            new("Trading hours", "3:30 PM to 10:00 PM") { Brief = "Hours", BriefValue = "3:30 PM–10:00 PM", Held = "10:48 AM–10:48 AM" },
+            new("Last trade", "Mon 9:55 PM") { Brief = "Traded", Held = "Mon 10:48 AM" },
         ];
         Assert.Equal(both, Of(Quote(sessions: Hours(22))).Facts);
         Assert.Equal(["Last trade"], Of(Quote()).Facts.Select(f => f.Name));
