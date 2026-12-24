@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Widget.Bluetooth;
@@ -51,8 +52,8 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 
-    /// <summary>[S-19929] How many devices a new card stands; its size alone decides how many are seen (WR-124).</summary>
-    int IKitRows.Rows => ItemLayout.DefaultRows;
+    /// <summary>[S-22134] How many devices a new card stands, a desk's worth; its size alone decides how many are seen (WR-124).</summary>
+    int IKitRows.Rows => 5;
 
     /// <summary>
     /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
@@ -60,11 +61,17 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
     /// </summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
 
-    /// <summary>[S-19903] A List's density (WR-114): Regular on a new list, the device item it always drew.</summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Regular;
+    /// <summary>[S-22134] A new list's density, and one's that stored none.</summary>
+    private const ItemDensity StartDensity = ItemDensity.Dense;
+
+    /// <summary>[S-19903] A List's density (WR-114): [S-22134] Dense on a new list.</summary>
+    public ItemDensity Density { get; set; } = StartDensity;
 
     /// <summary>[S-19902] A Grid's and a Horizontal list's item style (WR-117): the name below the icon on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-22125] The name below the icon or beside it: a glyph alone does not say which device it is.</summary>
+    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts => BatteryItems.IconLayouts;
 
     /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
@@ -100,7 +107,7 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
     /// <summary>[S-16661] The devices hidden by their endpoint ids: the checklist's off ones.</summary>
     public List<string> Hidden { get; set; } = [];
 
-    /// <summary>[S-16661] The user's order by endpoint ids: these first, every other after them (connected first, by name).</summary>
+    /// <summary>[S-16661] The user's order by endpoint ids: these first, every other after them ([S-22131]).</summary>
     public List<string> Order { get; set; } = [];
 
     /// <summary>[S-16660] What an item says besides its name.</summary>
@@ -142,7 +149,7 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
     /// <summary>[S-19928] Its layout (density, item style and size, parts) and details repaired; ids empty or twice dropped.</summary>
     public override IReadOnlyList<string> Repair()
     {
-        var notes = new List<string>(ListLayouts.Repair(this, "bluetooth", ItemDensity.Regular));
+        var notes = new List<string>(ListLayouts.Repair(this, "bluetooth", StartDensity));
         notes.AddRange(Themia.Sdk.Parts.PartRules.Repair<BluetoothDetail, BluetoothDetails>(this, "bluetooth"));
         Hidden = ItemOrder.Repaired(Hidden, "bluetooth", "hidden", notes);
         Order = ItemOrder.Repaired(Order, "bluetooth", "order", notes);

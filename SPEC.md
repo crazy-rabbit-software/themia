@@ -17776,6 +17776,25 @@ widget's individuality, WR-16 retired; this shared design is the device family's
 - **[S-16632]** The shared mappings (`DeviceItems`): a drive (its root, its name as This PC names it, the used share, the
   space line or why, the bar in the load's role, Caution from 70 %, Critical from 90 %, [S-4653]); a peripheral's glyph by
   its kind; a battery's bar Critical at or below its low, never Caution for being full. Tests `ItemBaseTests.S16632_`.
+- **[S-22120]** **A device and its battery in a list** (`BatteryItems` over `BatteryFacts`; the Bluetooth list and Device batteries
+  alike): the type's glyph a mark of 16 at every size, the name, the battery the figure and the bar, Critical while low, and one word of
+  its state ("Low", else what the kind has to say). Not connected: the name secondary, the glyph tertiary, "Not connected" in Caption in
+  the figure's place, no figure and no bar; with the percentage left out it stands on the line of facts (in Compact behind the name, [S-22121]).
+  Connected without a battery: "Connected" in the figure's place, no bar. An unknown type and a type that repeats the name are not said.
+- **[S-22121]** Its lines: Compact name, state else type | battery; Dense name | battery, then "Pen · Low" | the bar; Regular name | battery,
+  the bar, then type | state in its longer wording. Compact says its fact from 380 wide, whatever the name's length, and splits into columns only where
+  each has that ([S-21600]). Under 240 wide the battery stands
+  at the right of the last line ([S-21596]) with the facts together at its left: Dense the state, else the type, Regular "Pen · Low". The narrowest list says
+  what the small forms do. A larger card never says less of a device.
+- **[S-22122]** Its order (`BatteryItems.Order`): connected ones by their battery, the emptiest first, then those that tell none, last
+  those not connected.
+- **[S-22123]** Its table: Device, Battery with its bar, Status, Type, given room in that order, a battery by the
+  width of "100 %" ([S-21593]). Nothing to say is an empty
+  place. "Not connected" stands in the Battery column, which stands before Status leaves for want of room.
+- **[S-22124]** Its small forms (`BatteryFaces`, root [S-22110]): the first device's battery with its bar and "Low", named by its type where the name has
+  no room; the width is that of "100 %", never today's. A first device that shows no battery: the kind's count over its name, never a count of none.
+- **[S-22125]** A Grid and a Horizontal list offer the name below the glyph or beside it, never the glyph alone; a stored Icon only is the name below
+  ([S-22482]). Tests `BatteryItemsTests`, `BatteryFacesTests`.
 - **[S-16633]** **One size, the last cut** (WR-4, WR-6): an item is 60 (the inset, 36, the inset; its bar between its lines, [S-21592]), at every size of its card. A list lays them down (each the card's whole width from its top edge,
   touching, WR-1..WR-3, as many as the card reaches, the last cut by its foot; in columns from 600, [S-21600]) (`ItemLayout.Lay`).
   Items past the card are scrolled to ([S-16955]). Tests `ItemBaseTests.S16633_`.

@@ -5,13 +5,12 @@ using Themia.Core.Widgets;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// Debug renders only ([S-2056]): <c>devices</c> is the sample (<see cref="ShowSampleAsync"/>), so the
-/// battery column ([S-3252]..[S-3254]) can be looked at on a machine whose devices report none; <c>off</c>
-/// is the radio switched off (the Status row, [S-244]), never this PC's radio.
+/// Debug renders only ([S-2056]): the sample (<see cref="ShowSampleAsync"/>), a weak signal with a device that tells no battery, none low and
+/// none away, and every empty list ([S-244]). Never this PC's radio.
 /// </summary>
 internal sealed partial class BluetoothView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "off"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "weak", "allConnected", "off", "noRadio", "noAccess", "failed", "loading", "empty"];
 
     public Task ShowPreviewStateAsync(string state)
     {
@@ -19,8 +18,33 @@ internal sealed partial class BluetoothView : IWidgetPreviewState
         {
             case "sample":
                 return ShowSampleAsync();
+            case "weak":
+                // A keyboard far away, the signal asked for; none low, the mouse without a battery.
+                _config.HiddenDetails = [];
+                var far = SampleSnapshot();
+                HoldSample(far with { Devices = [.. far.Devices.Where(d => d.Id != "fixture:pen").Select(d => d.Id switch { "fixture:keyboard" => d with { SignalDbm = -88 }, "fixture:mouse" => d with { SignalDbm = -52, BatteryPercent = null }, _ => d })] });
+                break;
+            case "allConnected":
+                var here = SampleSnapshot();
+                HoldSample(here with { Devices = [.. here.Devices.Where(d => d.Connected && d.Id != "fixture:pen")] });
+                break;
             case "off":
                 HoldSample(BluetoothSnapshot.Of(BluetoothStatus.RadioOff));
+                break;
+            case "noRadio":
+                HoldSample(BluetoothSnapshot.Of(BluetoothStatus.NoRadio));
+                break;
+            case "noAccess":
+                HoldSample(BluetoothSnapshot.Of(BluetoothStatus.PermissionDenied));
+                break;
+            case "failed":
+                HoldSample(BluetoothSnapshot.Of(BluetoothStatus.Failed));
+                break;
+            case "loading":
+                HoldSample(BluetoothSnapshot.Of(BluetoothStatus.Loading));
+                break;
+            case "empty":
+                HoldSample(BluetoothSnapshot.Of(BluetoothStatus.Ok));
                 break;
         }
 

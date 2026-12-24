@@ -4,6 +4,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
 
 namespace Themia.Widget.Bluetooth;
 
@@ -41,6 +42,56 @@ public static class BluetoothItems
             config.Battery && percent is { } p ? ItemEnd.Percent(locale, p / 100.0) : null,
             config.Battery && percent is { } fill ? new ItemBar(fill / 100.0, 0, BluetoothRules.IsLowBattery(percent) ? ColourRole.Critical : ColourRole.Accent) : null,
             Tooltip: $"{device.Name} · {BluetoothRules.DetailLine(device, true, true, true, locale)}");
+    }
+
+    /// <summary>
+    /// [S-22130] What the list says of a device (<see cref="BatteryItems"/> draws it): its type where one is known, its battery where it is read
+    /// and the device is connected (Windows keeps the last one it saw), "Low" before "Weak signal", "Not connected" always, "Connected" and a
+    /// weak signal where the config shows them.
+    /// </summary>
+    public static BatteryFacts Facts(BluetoothDeviceEntry device, BluetoothShows shows, Locale locale)
+    {
+        var name = device.Name.Length > 0 ? device.Name : BluetoothStr.WidgetsA_Bluetooth_UnknownDevice.Text(locale);
+        var type = BluetoothRules.TypeLabel(device.Kind, locale);
+        var percent = shows.Battery && device is { Connected: true, BatteryPercent: >= 0 and <= 100 } ? device.BatteryPercent : null;
+        var low = BluetoothRules.IsLowBattery(percent);
+        var bars = shows.Signal && device.Connected ? BluetoothRules.SignalBars(device.SignalDbm) : null;
+        var weak = bars <= 1 ? BluetoothStr.Bluetooth_Device_Weak.Text(locale) : string.Empty;
+        var connected = BluetoothRules.ConnectionLabel(true, locale);
+        var away = device.Connected ? string.Empty : Strings.Get(locale, Str.Details_Disk_NotConnected);
+        string[] all = [name, type, device.Connected ? connected : away, BluetoothRules.BatteryLabel(percent, locale) ?? string.Empty, weak];
+        return new BatteryFacts(device.Id, name, (DeviceKind)device.Kind, type, percent, low)
+        {
+            State = low ? BluetoothStr.Bluetooth_Device_Low.Text(locale) : weak,
+            Away = away,
+            Connected = device.Connected && shows.Connection ? connected : string.Empty,
+            Tooltip = string.Join(" · ", all.Where(t => t.Length > 0)),
+        };
+    }
+
+    /// <summary>[S-22132] The list's answer in its title bar: how many are low; with none low how many are connected; nothing where none is.</summary>
+    public static ItemFact? Phrase(IReadOnlyList<BatteryFacts> devices, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        var low = devices.Count(d => d.Low);
+        if (low > 0)
+        {
+            return ItemFact.Of(BluetoothStr.Bluetooth_Head_Low.Format(locale, ("count", LocaleFormat.Integer(locale, low))), ColourRole.Critical);
+        }
+
+        var connected = devices.Count(d => d.Away.Length == 0);
+        return connected == 0 ? null
+            : ItemFact.Of(connected == devices.Count ? BluetoothStr.Bluetooth_Head_Connected.Format(locale, ("count", LocaleFormat.Integer(locale, connected)))
+            : BluetoothStr.Bluetooth_Head_ConnectedOf.Format(locale, ("count", LocaleFormat.Integer(locale, connected)), ("total", LocaleFormat.Integer(locale, devices.Count))));
+    }
+
+    /// <summary>[S-22124] What the list says in a small card: its first device's battery, else "4 connected" over that device, its name alone while none is.</summary>
+    public static ListFace Face(IReadOnlyList<BatteryFacts> devices, ItemStyle style, IReadOnlyCollection<ItemPart> hidden, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        var connected = devices.Count(d => d.Away.Length == 0);
+        var answer = connected == 0 ? null : ListAnswer.Of(LocaleFormat.Integer(locale, connected), n => BluetoothStr.Bluetooth_Head_Connected.Format(locale, ("count", n)));
+        return BatteryFaces.Of(devices, style, hidden, answer, Glyph, locale);
     }
 
     /// <summary>

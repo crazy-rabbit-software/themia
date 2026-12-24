@@ -3,7 +3,9 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Widget.Bluetooth;
 using Xunit;
 
@@ -15,15 +17,15 @@ namespace Themia.Widget.Bluetooth.Tests;
 public class BluetoothLadderTests
 {
     [Fact]
-    public void S19970_S16660_a_new_card_stands_three_device_items_and_takes_every_cell_from_one()
+    public void S22134_a_new_card_stands_five_dense_devices_and_takes_every_cell_from_one()
     {
         var kind = Themia.Sdk.ModuleCatalog.Of(new Themia.Sdk.WidgetId("bluetooth"));
         var sizing = kind.Sizing(new BluetoothConfig());
 
-        Assert.Equal(HeadLayout.NaturalBand + (3 * 60), sizing.Natural.Height);
+        Assert.Equal((300d, HeadLayout.NaturalBand + (5 * 40)), (sizing.Natural.Width, sizing.Natural.Height));
 
         // [S-14500] One item at least, every cell taller too; [S-20059] Transparent, a block between two.
-        Assert.Equal(HeadLayout.NaturalBand + (3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig()).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (5 * 40) + (4 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig()).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         Assert.Equal((240d, HeadLayout.NaturalBand + 100), Natural(new BluetoothConfig { Style = ItemStyle.Grid }));
@@ -41,29 +43,77 @@ public class BluetoothLadderTests
 
         var broken = new BluetoothConfig { Density = (ItemDensity)9 };
         Assert.Single(broken.Repair());
-        Assert.Equal(ItemDensity.Regular, broken.Density);
+        Assert.Equal(ItemDensity.Dense, broken.Density);
+
+        // [S-22125] A glyph alone names no device: a stored Icon only is the name below it.
+        var alone = new BluetoothConfig { IconLayout = DesktopIconLayout.IconOnly };
+        Assert.Single(alone.Repair());
+        Assert.Equal(DesktopIconLayout.Below, alone.IconLayout);
+    }
+
+    private static BatteryFacts Facts(BluetoothDeviceEntry device, BluetoothConfig? config = null, Locale? locale = null)
+        => BluetoothItems.Facts(device, (config ?? new BluetoothConfig()).Shows, locale ?? Locale.En);
+
+    [Fact]
+    public void S22130_a_device_in_words_its_type_battery_and_low()
+    {
+        var entry = new BluetoothDeviceEntry("Slim Pen", "pen", true, BluetoothDeviceKind.Pen, 18, -88);
+        var pen = Facts(entry);
+        Assert.Equal(("Slim Pen", "Pen", 18, true, "Low", ""), (pen.Name, pen.Type, pen.Percent, pen.Low, pen.State, pen.Away));
+        Assert.Equal("Slim Pen · Pen · Connected · 18%", pen.Tooltip);
+
+        // An unknown type says nothing; a stale battery of a device not connected is none.
+        Assert.Equal(string.Empty, Facts(entry with { Kind = BluetoothDeviceKind.Unknown }).Type);
+        var phone = Facts(new BluetoothDeviceEntry("Pixel", "phone", false, BluetoothDeviceKind.Phone, 9));
+        Assert.Equal(((int?)null, false, "Not connected", ""), (phone.Percent, phone.Low, phone.Away, phone.Connected));
+        Assert.Equal("Nicht verbunden", Facts(new BluetoothDeviceEntry("Pixel", "phone", false, BluetoothDeviceKind.Phone, 9), locale: Locale.De).Away);
+
+        // Both battery parts left out: none is read, so none is low.
+        Assert.Equal(((int?)null, false), (Facts(entry, new BluetoothConfig { HiddenParts = [ItemPart.End, ItemPart.Bar] }).Percent, Facts(entry, new BluetoothConfig { HiddenParts = [ItemPart.End, ItemPart.Bar] }).Low));
+
+        // The Connection switch takes "Connected" away, never "Not connected".
+        var off = new BluetoothConfig { HiddenDetails = [BluetoothDetail.Connection] };
+        Assert.Equal(string.Empty, Facts(entry, off).Connected);
+        Assert.Equal("Not connected", Facts(entry with { Connected = false }, off).Away);
     }
 
     [Fact]
-    public void S16660_a_device_is_an_item_its_battery_the_reading_and_the_bar()
+    public void S22133_a_weak_signal_is_a_word_never_a_number_and_only_where_asked_for()
     {
-        var config = new BluetoothConfig();
-        var pen = BluetoothItems.Item(new BluetoothDeviceEntry("Slim Pen", "pen", true, BluetoothDeviceKind.Pen, 18), config.Shows, Locale.En);
-        Assert.Equal(("Slim Pen", "18", "Pen · Connected", Themia.Sdk.Kit.ColourRole.Critical), (pen.Title, pen.End!.Value, pen.Subtitle, pen.Bar!.Role));
-        Assert.Equal(0.18, pen.Bar!.To, 6);
+        var mouse = new BluetoothDeviceEntry("Mouse One", "m", true, BluetoothDeviceKind.Mouse, 60, -88);
+        var asked = new BluetoothConfig { HiddenDetails = [] };
+        Assert.Equal(("Weak signal", "Mouse One · Mouse · Connected · 60% · Weak signal"), (Facts(mouse, asked).State, Facts(mouse, asked).Tooltip));
+        Assert.Equal((string.Empty, "Mouse One · Mouse · Connected · 60%"), (Facts(mouse with { SignalDbm = -52 }, asked).State, Facts(mouse with { SignalDbm = -52 }, asked).Tooltip));
+        Assert.Equal(string.Empty, Facts(mouse).State);
 
-        var phone = BluetoothItems.Item(new BluetoothDeviceEntry("Pixel", "phone", false, BluetoothDeviceKind.Phone, null), config.Shows, Locale.En);
-        Assert.True(phone.Absent);
-        // [S-16670] No battery is no percentage and no bar: not drawn, never greyed out.
-        Assert.Equal(("Phone · Paired", (Themia.Sdk.Items.ItemBar?)null, Themia.Sdk.Kit.ColourRole.TextSecondary), (phone.Subtitle, phone.Bar, phone.Lead!.Role));
+        // A low battery comes first.
+        Assert.Equal("Low", Facts(mouse with { BatteryPercent = 5 }, asked).State);
+    }
 
-        var noBattery = BluetoothItems.Item(new BluetoothDeviceEntry("Pixel", "phone", true, BluetoothDeviceKind.Phone, 50), new BluetoothConfig { HiddenParts = [Themia.Sdk.Items.ItemPart.End, Themia.Sdk.Items.ItemPart.Bar] }.Shows, Locale.En);
-        Assert.Null(noBattery.End);
-        Assert.Null(noBattery.Bar);
+    [Fact]
+    public void S22132_the_title_bar_says_how_many_are_low_else_how_many_are_connected()
+    {
+        static BatteryFacts Entry(bool connected, int? battery) => Facts(new BluetoothDeviceEntry("x", "x", connected, BluetoothDeviceKind.Mouse, battery));
+        Assert.Equal(new ItemFact("1 low", ColourRole.Critical), BluetoothItems.Phrase([Entry(true, 20), Entry(true, 21), Entry(false, 5)], Locale.En));
+        Assert.Equal("2 of 3 connected", BluetoothItems.Phrase([Entry(true, 50), Entry(true, null), Entry(false, 5)], Locale.En)?.Text);
+        Assert.Equal("2 connected", BluetoothItems.Phrase([Entry(true, 50), Entry(true, null)], Locale.En)?.Text);
+        Assert.Null(BluetoothItems.Phrase([Entry(false, null)], Locale.En));
+        Assert.Null(BluetoothItems.Phrase([], Locale.En));
+    }
 
-        var off = BluetoothItems.Empty(BluetoothStatus.RadioOff, Locale.En);
-        Assert.True(off.Absent);
-        Assert.Equal(BluetoothRules.StatusMessage(BluetoothStatus.RadioOff, Locale.En), off.Subtitle);
+    [Fact]
+    public void S22124_a_small_card_counts_the_connected_only_where_its_first_device_tells_no_battery()
+    {
+        static BatteryFacts Entry(bool connected, int? battery) => Facts(new BluetoothDeviceEntry("x", "x", connected, BluetoothDeviceKind.Mouse, battery));
+        Assert.Equal("18", BluetoothItems.Face([Entry(true, 18), Entry(true, null)], ItemStyle.DenseList, [], Locale.En).Reading!.Bare);
+        Assert.Equal(("2 connected", "2", "connected"), BluetoothItems.Face([Entry(true, null), Entry(true, null), Entry(false, 5)], ItemStyle.DenseList, [], Locale.En).Answer is { } said ? (said.Said, said.Figure, said.Word) : default);
+
+        // Never a count of none: the first device alone, or the glyph before there is any.
+        Assert.Null(BluetoothItems.Face([Entry(false, 5)], ItemStyle.DenseList, [], Locale.En).Answer);
+        var none = BluetoothItems.Face([], ItemStyle.DenseList, [], Locale.En);
+        Assert.Null(none.Answer);
+        Assert.Null(none.First);
+        Assert.Equal(BluetoothItems.Glyph, none.Glyph);
     }
 
     /// <summary>

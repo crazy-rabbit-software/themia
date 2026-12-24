@@ -96,7 +96,7 @@ public sealed class ListDensityKindsTests
     [InlineData("clipboard", ItemDensity.Compact)]
     [InlineData("tasks", ItemDensity.Compact)]
     [InlineData("folder", ItemDensity.Compact)]
-    [InlineData("bluetooth", ItemDensity.Regular)]
+    [InlineData("bluetooth", ItemDensity.Dense)]
     [InlineData("deviceBatteries", ItemDensity.Regular)]
     [InlineData("drives", ItemDensity.Regular)]
     [InlineData("networkAdapters", ItemDensity.Regular)]

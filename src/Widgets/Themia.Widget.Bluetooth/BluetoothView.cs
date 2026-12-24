@@ -7,9 +7,11 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Widget.Bluetooth;
 using Themia.Core.Geometry;
 
@@ -18,7 +20,7 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// The paired Bluetooth devices as items (<see cref="ItemList"/>, [S-16660]) over the host's one pass over the
 /// radios (<see cref="IWidgetHost.Bluetooth"/>, [S-4474]: every Bluetooth widget shares it, a connected device's battery the
-/// host's one battery inventory's), each mapped by <see cref="BluetoothItems"/>.
+/// host's one battery inventory's), each said by <see cref="BluetoothItems.Facts"/> and drawn as <see cref="BatteryItems"/> has it.
 /// <para>
 /// <b>Read-only.</b> Nothing here connects, disconnects or unpairs. A surface that sits under every other window, with
 /// no confirmation and no undo, is the wrong place to drop a headset mid-call.
@@ -39,6 +41,12 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
     /// <summary>[S-20302] The head and the devices beside it; a short list searches nothing.</summary>
     private readonly HeadFrame _frame = new();
     private BluetoothConfig _config = new();
+
+    /// <summary>[S-22130] The devices shown, in words.</summary>
+    private IReadOnlyList<BatteryFacts> _facts = [];
+
+    /// <summary>[S-22124] What it says in a card too small for the title bar and an item.</summary>
+    private readonly ListFaceView _small = new();
     private IDisposable? _watch;
     private Ticker? _ticker;
     private bool _signal;
@@ -61,6 +69,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Head.Searchable = false;
         _frame.Titled(static () => BluetoothStr.Bluetooth_List_Label.Text());
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Over(_list);
         Children.Add(_frame);
@@ -152,17 +161,21 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         var locale = Strings.Current;
         // [S-16661] The devices not hidden, the user's order first.
         var devices = snapshot.Status == BluetoothStatus.Ok
-            ? BluetoothRules.Shown(snapshot.Devices, _config.ConnectedOnly, _config, locale)
+            ? BluetoothRules.Shown(snapshot.Devices, _config, locale)
             : [];
+        _facts = [.. devices.Select(d => BluetoothItems.Facts(d, _config.Shows, locale))];
 
         // [S-20302] Rolled up, the head says how many of them are connected.
         _frame.Head.Overview(Glyphs.Bluetooth, snapshot.Status == BluetoothStatus.Ok ? devices.Count(d => d.Connected) : null, static n => BluetoothStr.Bluetooth_Head_Connected.Format(("count", LocaleFormat.Integer(n))));
+        _frame.Head.Phrase = BluetoothItems.Phrase(_facts, locale);
+        _small.Show(BluetoothItems.Face(_facts, ((IItemList)_config).Arrangement, _config.HiddenParts, locale));
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        var shape = DeviceItems.Shape(_config.HiddenParts);
+        _list.Fields = BatteryItems.Fields(BluetoothStr.Bluetooth_Device_Which.Text(locale), locale);
+        var shape = BatteryItems.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement);
         if (devices.Count > 0)
         {
             _list.Cells = _config.Cells();
-            _list.Show([.. devices.Select(d => BluetoothItems.Item(d, _config.Shows, locale))], _config, DeviceItems.Parts, shape, stock: true);
+            _list.Show([.. _facts.Select(f => BatteryItems.Of(f, ((IItemList)_config).Arrangement, _config.HiddenParts, locale))], _config, DeviceItems.Parts, shape, stock: true);
         }
         else
         {

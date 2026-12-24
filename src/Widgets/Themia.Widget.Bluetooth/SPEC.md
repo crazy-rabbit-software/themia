@@ -6,7 +6,7 @@ ladder. Its tags are this file's alone; the root `SPEC.md` holds the host's sect
 widget settings [S-3790], the ladder rules [S-660]..[S-666]).
 
 Owning files: everything in this folder: `BluetoothModule.cs` (descriptor, view factory, menu
-lines, JSON context), `BluetoothConfig.cs` (an `IKitLocalConfig`), `BluetoothSpec.cs` (its kit spec, a device as a kit item),
+lines, JSON context), `BluetoothConfig.cs`, `BluetoothItems.cs` (what it says of a device, its phrase),
 `BluetoothRules.cs` (the wording, the fold and the order), `BluetoothLayout.cs`, `BluetoothView.cs` (a kit list,
 [S-7074], over the host's one pass, [S-4474]: the kind's glyph as the rich look's lead, every empty state inside the list's first item, root [S-16959]), `BluetoothMenu.cs` (its properties-menu lines), `Preview/` (Debug
 renders), `Localization/Locales/` (its own `BluetoothStr`, 30 languages). Tests: `Tests/` (run by
@@ -20,34 +20,27 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   is the generic device.
 - **[S-241]** A device that advertises no name still gets a readable row ("Unknown device"); a name
   off the radio is collapsed to one line and capped at 64 characters.
-- **[S-242]** A battery the device will not report (none, 255, out of 0–100) is no column at all;
-  the connection state is carried by words ("Connected", "Paired") as well as by the icon's colour.
+- **[S-242]** A battery the device will not report (none, 255, out of 0–100) is no figure and no bar; a device that is not
+  connected is said in words ("Not connected") as well as by its quieter name and glyph.
 - **[S-243]** The same device seen by both radios (Classic and LE, one name) is one row keeping the
   richer answer of each (the connection of one, the battery of the other); nameless devices are never
-  folded into each other. Connected devices come first, the rest alphabetical, the same order on two
-  identical polls; Connected only drops the rest; every device is listed (more than the card holds scroll inside it, [S-19929]).
+  folded into each other. The same order on two identical polls ([S-22131]); Connected only drops the rest; every device is listed (more than the card holds scroll inside it, [S-19929]).
 - **[S-244]** Every empty list says which it is: no radio, the radio off, no paired devices,
   reading, no access to the radios, or a failed read, as the Status row at the top ([S-6714]): the
   Bluetooth glyph and the sentence; no access and a failed read are problems (the warning), a failed
   read with Retry. Debug renders: `--state off` is the radio switched off.
 
-- **[S-1254]** Bluetooth's rows (`BluetoothLayout`) on the family's rows ([S-6711], [S-6712]): a device
-  is a Row block, [kind glyph 16] 8 [name, primary] 12 [battery %, the value], 28 tall, 40 with its
-  second line; one column of the config's rows ([S-11310]), the rest scrolls. Battery % the value
-  ([S-3253]); a busy ring over the content's top end turns while a pass is out ([S-12481]; the "2 connected"
-  words went with the header). Retired with the move (G5, 2026-10-29): the 40 and 56 rows and the compact rows under a 200
-  list, the status word's column (260) and the signal's (400) with the wide two-line row's fact
-  columns: a row has one value, the battery; the connection and the signal are its second line.
-- **[S-1255]** Where Lines is two ([S-11310]): name, then kind · connection · signal (each only when
-  enabled and reported).
+- **[S-1254]** Bluetooth lists the paired devices on the item it shares with Device batteries (root [S-22120]): 30, 40 or 60 high by
+  what "Each item shows" says, in every list type; more than the card holds scroll. A busy ring over the content's top end turns
+  while a pass is out ([S-12481]).
+- **[S-1255]** The tooltip says all of a device: its name, type, "Connected" or "Not connected", battery and, asked for, "Weak signal".
 - **[S-11310]** *(Retired: Lines with the device items, [S-16660]; Rows on 2026-12-22, WR-124: the card decides how many devices
   are seen, [S-19970].)* No device cap: every device is listed and more than the card holds scroll.
 - **[S-1256]** The signal, its detail `BluetoothDetail.Signal` (left out on a new card, [S-19013]): RSSI from the association endpoint's
   `System.Devices.Aep.SignalStrength`, plus a passive 3 s LE advertisement scan per refresh matched by
-  device address. Shown as "-67 dBm"; no reading or an implausible one (≥ 0, < -127) is no column
-  (orig. [S-16]).
-- **[S-1257]** The lead (the item base's part) and the connection word (its detail `BluetoothDetail.Connection`,
-  shown on a new card, [S-19013]) are the original's `type` and `connection` metrics; the name is always shown (orig. [S-14]/[S-15]).
+  device address. An implausible reading (≥ 0, < -127) is none (orig. [S-16]).
+- **[S-1257]** The connection word (its detail `BluetoothDetail.Connection`, shown on a new card, [S-19013]) is "Connected", in the
+  battery's place of a device that tells none and in a table's Status; off, neither says it. "Not connected" is always said.
 - **[S-1258]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
 - **[S-3255]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Appearance ([S-3723]), then **Connected only** (paired but not connected
@@ -55,14 +48,13 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   connects to each device) and its bar); under its looks the Details card ([S-19013]): **Connection** ([S-1257]; not with
   Connected only, [S-3256]) and **Signal strength** ([S-1256]: a short scan), switches. The devices stay on the Content tab; what an item
   shows is on the Layout tab ([S-19970]). (Tests `BluetoothMenuTests`.)
-- **[S-3256]** With **Connected only** on, every row is a connected device, so the connection word
-  of the second line would say "Connected" on every row: it is not drawn
-  (the detail is not offered, `IHasDetails.Offers`, [S-19002]; the icon's colour still says it, [S-3961]) and the
+- **[S-3256]** With **Connected only** on, every item is a connected device, so "Connected" says nothing: it is not drawn
+  (the detail is not offered, `IHasDetails.Offers`, [S-19002]) and the
   **Connection** switch is not on the page. Its value is kept: with every
   paired device listed again the switch is back as it was (user request 2026-10-19: no option that
   changes nothing).
 - **[S-19013]** **Bluetooth and the Bluetooth device:** `BluetoothDetail` Connection (shown) and Signal (left out on a new
-  card: a short LE scan a refresh), both in the item's line after its kind; the list does not offer Connection while it
+  card: a short LE scan a refresh); the list does not offer Connection while it
   lists connected devices only ([S-3256]). (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-1259]** Context menu "Refresh" enumerates now (orig. [S-09]).
 - **[S-3252]** `ShowBattery` (default on): each **connected** device's battery, refreshed with the
@@ -73,17 +65,12 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   it on a service node). This is what was missing: only a GATT read was tried, which Classic headsets
   never answer. Then, within the 8 s budget, a GATT Battery Service read for a connected LE device the
   property left without one. A disconnected device shows none (the property keeps a stale value);
-  255, out-of-range or a non-integer value is no reading. No reading is no column and nothing in the
-  second line, never "–" or 0%. A failed property query is logged and the list still shows.
-- **[S-3253]** The battery % is every row's value (the list is at least 220 wide): the name
-  ellipsises first.
-- **[S-3254]** 20% and below is low: the battery number is in the Critical role, as the tray draws
-  it (`BluetoothRules.IsLowBattery`).
-  Debug renders: `--render widget Bluetooth <out> --state sample` draws a fixed set of devices.
-- **[S-3961]** No battery bar and no connection dot: the battery is its percentage as text, and the
-  state is the device icon's colour (primary connected, secondary paired), the second line and the
-  tooltip. The connection detail governs the second line's state. No count badge: the icons' colours say
-  which are connected ([S-12481]).
+  255, out-of-range or a non-integer value is no reading. No reading is no figure and no bar, never "–" or 0%. A failed property query is logged and the list still shows.
+- **[S-3253]** *(Retired: where the battery stands is the shared item's, root [S-22121].)*
+- **[S-3254]** 20% and below is low: the battery's figure and its bar are in the Critical role, as the tray draws it, and the item says
+  "Low" (`BluetoothRules.IsLowBattery`).
+- **[S-3961]** No connection dot and no count badge: a device not connected is quieter and says so; every other one is connected, and the
+  title bar counts them ([S-22132]).
 - **[S-1569]** *(Retired: no Bluetooth detail panel. A short list on a large tile stays the list;
   the rows' second line and tooltip carry each device's facts.)*
 - **[S-1988]** *(Retired with the detail panel: the Bluetooth list takes no lease keys.)*
@@ -92,19 +79,27 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
 - **[S-2024]** A click on the card ([S-2000]) opens Windows' Bluetooth & devices page
   (`ms-settings:bluetooth`); the module decides it (`BluetoothModule.Opens`).
 
-- **[S-16660]** **On the device design** ([S-16630], owner, 2026-11-23): the list is every paired device as a device
-  item (`BluetoothItems`): the kind's glyph (primary connected, secondary paired), the name, the battery the reading with
-  its bar (Critical at or below 20 %; a device that reports none has neither, [S-16670]; none read with both left out, [S-16672]), the kind,
-  connection and signal its line. Its rows are device items (three on a new card; [S-1254]'s rows, the Lines choice and the
-  Device icon and Battery switches went with them: the parts are the section's, [S-16672]). Every empty list keeps the face: the devices as "--" placeholders to the card's foot, the first saying which
-  empty list it is inside it at every size ([S-244], WR-10, WR-41, root [S-16959]). Read-only: its menu is Refresh. Tests `BluetoothLadderTests.S16660_`.
+- **[S-16660]** **Every empty list keeps the face**: the first of the list's placeholders says which empty list it is, inside it at every
+  size ([S-244], WR-10, WR-41, root [S-16959]). Read-only: its menu is Refresh.
+- **[S-22130]** **What it says of a device** (`BluetoothItems.Facts`, drawn by `BatteryItems`, root [S-22120]): its type where one is known,
+  its battery only while it is connected (Windows keeps the last level it saw), "Low", else "Weak signal" ([S-22133]), "Not connected"
+  whatever the Connection switch says. A type the pass already knows is kept; only an unknown one is guessed from the name ([S-240]).
+- **[S-22131]** **Its order**: the emptiest battery first, then the connected that tell none, then those not connected, alike by name; the
+  user's own order before all ([S-16661]). With both battery parts left out none is read, and it is connected first, by name. The
+  checklist on its page has the same order.
+- **[S-22132]** **Its title bar's phrase**: "1 low" in the critical colour while one is; with none low "4 of 5 connected", "4 connected" where that is all of
+  them; nothing with none connected or no device. Rolled up it counts the connected.
+- **[S-22133]** **The signal**, where it is asked for: "Weak signal" as the state at one bar or none ([S-1256]). The list never says
+  the number, in no list type and no tooltip.
+- **[S-22134]** **A new list** is Dense and stands five devices: 300 x 230 with its title bar. A stored density stays. Tests
+  `BluetoothLadderTests.S2213x_`, `BluetoothRulesTests.S22131_`, `ListDensityKindsTests.S17470_`.
 - **[S-16661]** Its Content tab after Connected only: Shown and order (one checklist, [S-16671]); the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
 - **[S-19970]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `BluetoothConfig`
-  is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's Density (Regular, the
-  device item, on a new one) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's Columns
+  is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's item size (Dense on a new
+  one, [S-22134]) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's Columns
   and Column titles, and last the Details card ([S-19013]). In the icon cells the battery stands under the name
-  (`IListIcons.ShowsValue`, root [S-19941]). No Rows: every device is in the list, its card decides how many are seen, a new
-  one stands three. Tests `BluetoothLadderTests.S19970_`, `BluetoothMenuTests.S3255_`.
+  (`IListIcons.ShowsValue`, root [S-19941]). No Rows: every device is in the list, its card decides how many are seen.
+  Tests `BluetoothLadderTests.S19970_`, `BluetoothMenuTests.S3255_`.
 - **[S-16662]** **Bluetooth device** (`bluetoothDevice`; owner, 2026-11-23: "there should be individual widgets for the
   drive, bluetooth device, usb stick, network drive"): one paired device on the device family's face ([S-16637]): its glyph
   and its battery over the bar, its kind, connection and signal as the line; the device named, else the first (a connected
