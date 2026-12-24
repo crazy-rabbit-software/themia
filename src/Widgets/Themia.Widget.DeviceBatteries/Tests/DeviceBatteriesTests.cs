@@ -113,7 +113,7 @@ public sealed class DeviceBatteriesTests
         Assert.Equal(string.Empty, DeviceBatteriesRules.DisplayName(null));
     }
 
-    private static BatteryFacts Facts(int percent, int threshold = 20, bool? charging = null, Locale? locale = null, DeviceKind kind = DeviceKind.Mouse)
+    private static Themia.Sdk.Devices.BatteryFacts Facts(int percent, int threshold = 20, bool? charging = null, Locale? locale = null, DeviceKind kind = DeviceKind.Mouse)
         => DeviceBatteriesItems.Facts(new DeviceBatteryRow("a", "MX Master 3S", kind, percent, charging, DeviceBatterySource.DeviceContainer), threshold, locale ?? Locale.En);
 
     [Fact]
