@@ -14,7 +14,7 @@ public sealed class StockFormsTests
     /// <summary>A little wider than Segoe UI writes: what fits by this fits there.</summary>
     private static double Measure(string text, TypeStep step) => text.Length * step.FontSize * 0.56;
 
-    private static StockFacts Stock(double? shares = 10, string stale = "", string name = "MSFT", ChartType chart = ChartType.Line, int hours = 19, double change = 1.51)
+    private static StockFacts Stock(double? shares = 10, string stale = "", string name = "MSFT", ChartType chart = ChartType.Line, int hours = 19, double change = 1.51, double? cost = null, Locale? locale = null)
     {
         var start = new DateTimeOffset(2026, 12, 21, 14, 30, 0, TimeSpan.Zero);
         double[] walk = [412.4, 413, 412.2, 410.5, 411.8, 414, 416.6, 415.2, 417, 419.4, 421.3, 420.1, 418.62];
@@ -24,8 +24,8 @@ public sealed class StockFormsTests
             .. walk.Skip(1).Select((v, i) => new QuoteBar(start.AddMinutes(30 * i).ToUnixTimeSeconds(), v) { Ohlc = new Candle(walk[i], Math.Max(walk[i], v) + 0.4, Math.Min(walk[i], v) - 0.4, v) }),
         ];
         var sessions = new TradingSessions(null, new SessionWindow(start.ToUnixTimeSeconds(), start.AddHours(6.5).ToUnixTimeSeconds()), null);
-        var config = new StockConfig { Symbol = "MSFT", SharesOwned = shares, Chart = chart };
-        return StockFactRules.Stock(Locale.En, config, name, new TickerQuote("MSFT", "Microsoft", 418.62, change, "USD", 2, bars, sessions), start.AddHours(hours), TimeZoneInfo.Utc, stale);
+        var config = new StockConfig { Symbol = "MSFT", SharesOwned = shares, BuyPrice = cost, Chart = chart };
+        return StockFactRules.Stock(locale ?? Locale.En, config, name, new TickerQuote("MSFT", "Microsoft", 418.62, change, "USD", 2, bars, sessions), start.AddHours(hours), TimeZoneInfo.Utc, stale);
     }
 
     private static StockFacts Rate()
@@ -36,7 +36,7 @@ public sealed class StockFormsTests
 
     private static RateTable SampleRates() => Themia.Sdk.Samples.SampleRates.Table().Value!;
 
-    public static TheoryData<string> Cases => ["stock", "price", "stale", "coin", "candles", "rate", "none"];
+    public static TheoryData<string> Cases => ["stock", "price", "stale", "coin", "candles", "rate", "none", "bought", "german"];
 
     private static StockFacts Facts(string of) => of switch
     {
@@ -44,6 +44,8 @@ public sealed class StockFormsTests
         "stale" => Stock(stale: "38 min ago"),
         "coin" => Stock(shares: 0.25, name: "Wrapped staked Ethereum"),
         "candles" => Stock(chart: ChartType.Candles),
+        "german" => Stock(cost: 356, locale: Locale.De),
+        "bought" => Stock(cost: 356),
         "rate" => Rate(),
         "none" => StockFactRules.Nothing("MSFT", "MSFT", "MSFT", "Microsoft", "No network"),
         _ => Stock(),

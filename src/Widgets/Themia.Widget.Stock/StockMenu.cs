@@ -43,6 +43,11 @@ internal static class StockMenu
 
         // [S-2776] How many the user owns: the item then reads what they are worth.
         lines.Add(HoldingLine(menu, config));
+        if (config.SharesOwned is not null)
+        {
+            lines.Add(CostLine(menu, config));
+        }
+
         lines.Add(SettingsLine.Separator);
         lines.AddRange(StockQuoteLines.Period(menu, config));
 
@@ -64,6 +69,19 @@ internal static class StockMenu
         1,
         amount => StockHolding.Amount(Strings.Current, amount),
         amount => config.SharesOwned = StockHolding.Normalise(amount, out _), // ignore: the box holds it inside the range
+        grain: StockHolding.Grain,
+        read: typed => StockHolding.TryParse(Strings.Current, typed, out var amount) ? amount ?? 0 : null);
+
+    /// <summary>[S-21111] "Buy price", what one share cost: the same number box, only while shares are owned. Empty or 0 is not said.</summary>
+    private static SettingsSlider CostLine(WidgetMenuLines menu, StockConfig config) => menu.Number(
+        Glyphs.Calculator,
+        StockStr.Stocks_BuyPrice.Text(),
+        config.BuyPrice ?? 0,
+        0,
+        StockHolding.MaxAmount,
+        1,
+        amount => StockHolding.Amount(Strings.Current, amount),
+        amount => config.BuyPrice = StockHolding.Normalise(amount, out _), // ignore: the box holds it inside the range
         grain: StockHolding.Grain,
         read: typed => StockHolding.TryParse(Strings.Current, typed, out var amount) ? amount ?? 0 : null);
 }

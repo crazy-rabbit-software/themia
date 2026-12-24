@@ -89,6 +89,12 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// </summary>
     public double? SharesOwned { get; set; }
 
+    /// <summary>
+    /// [S-21111] What one share cost, in the price's own currency: with <see cref="SharesOwned"/> the card can say the gain since.
+    /// Null (the default) is not said; an unusable one is repaired to none at load, as the shares are.
+    /// </summary>
+    public double? BuyPrice { get; set; }
+
     /// <summary>[S-20660] The quotes' shared cadence; a rate's table is asked at a fixed interval ([S-5147]).</summary>
     CadenceUse? IInterests.Cadence => Shows == StockShows.ExchangeRate ? null : new(HostCadences.Markets);
 
@@ -132,6 +138,12 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
             problems.Add(problem);
         }
 
+        BuyPrice = StockHolding.Normalise(BuyPrice, out var cost, "a buy price");
+        if (cost is not null)
+        {
+            problems.Add(cost);
+        }
+
         if (!Enum.IsDefined(Shows))
         {
             problems.Add($"stock: shows {(int)Shows} is none; a stock");
@@ -153,6 +165,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         QuoteCurrency = QuoteCurrency,
         HiddenParts = [.. HiddenParts ?? []],
         SharesOwned = SharesOwned,
+        BuyPrice = BuyPrice,
     });
 }
 
