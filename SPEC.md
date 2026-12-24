@@ -6645,7 +6645,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
 - **[S-21512]** **One table of steps** (`TimeSteps`): 14 in a thin row, 20 in a row, 28 in a tile, 40 in a panel, 68 from 400 by 300 or from
   800 wide; picked from the widest text the figure can have, the next smaller where that does not fit. A larger panel never draws the
   figure smaller and never loses its facts or its strip to a larger one; a card of any form says all that a smaller one it holds says:
-  the name, the figure, when that is, a button (a ring's answers come before its words).
+  the name, the figure, when that is (every word of it: where not every fact has a line, one line says them all), a button (a ring's answers come before its words).
 - **[S-21513]** **Its buttons** (`TimeAction`): in the title bar at the bar's size; in a row at the end from 260 wide, where they cost
   the name no letter and the words beside it nothing (the figure takes its smaller step first), in a tile on the first
   line (one under 160 wide, and until the whole name stands beside them all), 22 square, with the bar hidden at the end of the figure's line. A switch keeps its one size. What must be

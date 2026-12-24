@@ -217,6 +217,51 @@ public sealed class TimeFrameTests
     }
 
     [Theory]
+    [InlineData("alarm")]
+    [InlineData("countdown")]
+    public void S21512_every_word_a_card_says_of_when_a_larger_one_says_too(string kind)
+    {
+        var faults = new List<string>();
+        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+        {
+            var seen = new Dictionary<(int, int), string[]>();
+            string[] At(int width, int height)
+            {
+                if (!seen.TryGetValue((width, height), out var said))
+                {
+                    said = [.. Card(Of(kind), width, height, hidden, bare).Texts.Where(t => t.Part is TimePart.Context or TimePart.FactValue).Select(t => t.Text)];
+                    seen[(width, height)] = said;
+                }
+
+                return said;
+            }
+
+            for (var width = 20; width <= 800; width += 10)
+            {
+                for (var height = 20; height <= 800; height += 10)
+                {
+                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
+                    {
+                        var large = string.Join(" | ", At(w, h));
+                        faults.AddRange(At(width, height).SelectMany(t => t.Split(", ")).Select(p => p.StartsWith("in ", StringComparison.Ordinal) ? p[3..] : p)
+                            .Where(p => !large.Contains(p, StringComparison.Ordinal)).Select(p => $"{width}x{height} '{p}' > {w}x{h} [{large}] hidden {hidden} bare {bare}"));
+                    }
+                }
+            }
+        }
+
+        Assert.True(faults.Count == 0, $"{kind}: {faults.Count}: {string.Join(" / ", faults.Take(8))}");
+    }
+
+    [Fact]
+    public void S21512_the_name_over_a_figure_takes_the_lines_word_before_it_is_cut()
+    {
+        var ringing = Ringing() with { Mini = new TimePair(new TimeWord("Ringing"), new TimeWord("6:45")), Line = new TimePair(new TimeWord("Now"), new TimeWord("6:45")) };
+        Assert.Contains(Card(ringing, 60, 60).Texts, t => t.Text == "Ringing");
+        Assert.Contains(Card(ringing, 60, 60, scale: 1.25).Texts, t => t.Text == "Now");
+    }
+
+    [Theory]
     [InlineData("ringing", 260, 80)]
     [InlineData("ringing", 260, 90)]
     [InlineData("ringing", 400, 100)]
@@ -493,7 +538,9 @@ public sealed class TimeFrameTests
         Assert.True(Card(Countdown(), 300, 40).Running.Width > 0);
         var low = Card(Countdown(), 200, 130);
         Assert.True(low.Running.Width > 0);
-        Assert.Single(low.Texts, t => t.Part == TimePart.FactValue);
+
+        // One line for two facts: it says both, as the smaller tile does.
+        Assert.Equal("Sat, Dec 26, 4:00 PM", Assert.Single(low.Texts, t => t.Part is TimePart.FactValue or TimePart.Context).Text);
     }
 
     [Fact]
