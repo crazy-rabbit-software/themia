@@ -91,7 +91,8 @@ public sealed class EventRowTests
     [InlineData("11:00 AM", "11:00–11:45 AM")]
     public void S21872_a_narrow_columns_time_is_never_cut(string start, string range)
     {
-        var row = Row(2) with { Start = start, Range = range };
+        // The half of the day leaves before the time does.
+        var row = Row(2) with { Start = start, Range = range, Brief = "11:00" };
         var said = new List<string>();
         for (var width = 40.0; width < EventRowLayout.TimesFrom; width++)
         {
@@ -104,7 +105,7 @@ public sealed class EventRowTests
             said.Add(fit.Of(EventPart.Start)?.Text ?? string.Empty);
         }
 
-        Assert.Equal([string.Empty, start, range], said.Distinct());
+        Assert.Equal(new[] { string.Empty, "11:00", start, range }.Distinct(), said.Distinct());
     }
 
     [Fact]
@@ -125,10 +126,10 @@ public sealed class EventRowTests
         var row = EventRows.Of(Sample[8] with { Subject = "Weekend in the mountains" }, Scope);
         double Real(string text, TypeStep step) => text.Length * step.FontSize * 0.45;
         string[] Said(double width, double height) => [.. EventRowLayout.Of(row, width, height, 60, Real).Texts.Where(t => t.Part != EventPart.Start).Select(t => t.Text).Order(StringComparer.Ordinal)];
-        Assert.Equal(["Weekend in the…"], Said(200, 30));
+        Assert.Equal(["Weekend in the mou…"], Said(200, 30));
         Assert.Equal(["Weekend in the mountains"], Said(200, 40)); // under "all day · until Sun"
         Assert.Equal("all day · until Sun", EventRowLayout.Of(row, 200, 40, 60, Real).Of(EventPart.Start)!.Text);
-        Assert.Equal(["Weekend in the mountains", "until Sun"], Said(280, 40));
+        Assert.Equal(["Weekend in the mountains", "until Sun"], Said(290, 40));
         Assert.Equal(["Weekend in the mountains"], Said(280, 30));
         Assert.Equal(["Weekend in the mountains · until Sun"], Said(400, 30));
     }
@@ -213,7 +214,7 @@ public sealed class EventRowTests
     [Theory]
     [InlineData(40, "16:00")]
     [InlineData(60, "4:00 PM")]
-    public void S21872_what_a_row_shows_is_decided_by_its_width_and_height_alone(double times, string start)
+    public void S21872_what_a_row_shows_is_decided_by_its_width_and_height_and_only_a_length_or_a_place_leaves_for_the_name(double times, string start)
     {
         double Real(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize * (step.SemiBold ? 0.495 : 0.475));
         var rows = new[] { Row(1), Row(1) with { Next = false, Soon = string.Empty }, Row(2), Row(7), Row(1) with { Clash = "Northwind status call", ClashStart = start } };
@@ -226,7 +227,7 @@ public sealed class EventRowTests
                 for (var width = 160.0; width <= 760; width += 10)
                 {
                     HashSet<string>? parts = null;
-                    foreach (var name in new[] { "Standup", "Budget check-in with Northwind", EventRowLayout.HeldName, "Quarterly planning with everybody from the Lisbon and Zurich offices" })
+                    foreach (var name in new[] { "Standup", EventRowLayout.HeldName, "Budget check-in with Northwind", "Quarterly planning with everybody from the Lisbon and Zurich offices" })
                     {
                         var fit = EventRowLayout.Of(row with { Name = name }, width, height, times, Real, folds: folds);
                         var where = $"{name} {width}x{height}: ";
@@ -235,9 +236,19 @@ public sealed class EventRowTests
                             Assert.False(text.Text.Contains('…') || text.Pieces.Sum(p => Real(p.Text, text.Step with { SemiBold = p.Strong })) > text.Box.Width, where + text.Text);
                         }
 
+                        // A name of the held measure has every part its width gives; before a longer one is cut, the length and the place's column leave.
                         HashSet<string> has = [.. fit.Texts.Select(t => t.Part.ToString()), .. fit.Join.Width > 0 ? new[] { "Join" } : []];
-                        Assert.True(parts is null || parts.SetEquals(has), where + string.Join(' ', has));
-                        parts = has;
+                        if (name.Length <= EventRowLayout.HeldName.Length)
+                        {
+                            Assert.True(parts is null || parts.SetEquals(has), where + string.Join(' ', has));
+                            parts = has;
+                        }
+                        else
+                        {
+                            has.UnionWith([nameof(EventPart.Length), nameof(EventPart.Place), nameof(EventPart.Who)]);
+                            Assert.True(parts!.IsSubsetOf(has), where + string.Join(' ', has));
+                            Assert.True(fit.Of(EventPart.Place) is null || !fit.Of(EventPart.Name)!.Text.Contains('…'), where + "a place beside a cut name");
+                        }
 
                         // At 180 the time takes a column before the name; the one line about a card's next event says how long until from 260, whatever the name.
                         if (width == 180 || (folds && width == 260))
@@ -314,6 +325,61 @@ public sealed class EventRowTests
                     Assert.Equal(card.Texts.Select(t => (t.Part, t.Text, t.Lines, t.Box with { X = t.Box.X - 12 })), box.Texts.Select(t => (t.Part, t.Text, t.Lines, t.Box)));
                     Assert.Equal(card.Join.Width, box.Join.Width);
                 }
+            }
+        }
+    }
+
+    /// <summary>About the app's type: "Design review: new onboarding" 198, "11:00 AM" 58, "11:00" 35.</summary>
+    private static double Typed(string text, TypeStep step) => Math.Ceiling(text.Sum(c => c is ' ' or ':' or 'i' or 'l' ? 0.27 : c is 'A' or 'M' or 'P' ? 0.8 : 0.555) * step.FontSize);
+
+    [Theory]
+    [InlineData("11:00")]
+    [InlineData("11:00 AM")]
+    public void S21872_a_part_at_the_right_or_the_time_leaves_before_the_name_is_cut(string start)
+    {
+        var name = EventRowLayout.HeldAlone;
+        var row = Row(1) with { Name = name, Start = start, End = start, Brief = "11:00", Range = $"{start}–{start}" };
+        var times = start == "11:00" ? 40 : Math.Ceiling(Typed(start, FamilyType.Body)) + 4;
+        var least = Typed(name, FamilyType.BodyStrong) + 1;
+        foreach (var height in new[] { 30.0, 40 })
+        {
+            for (var width = 180.0; width <= 800; width++)
+            {
+                var fit = EventRowLayout.Of(row, width, height, times, Typed, join: false);
+                var (said, x) = (fit.Of(EventPart.Name)!, height == 30 ? 66 : 22);
+                Assert.True(said.Text == name || width - 12 - x < least, $"{start} {width}x{height}: {said.Text}");
+                if (said.Text != name)
+                {
+                    // Cut only where the row has nothing left to give.
+                    Assert.Equal((x, width - 12 - x, null, null), (said.Box.X, said.Box.Width, fit.Of(EventPart.Length), fit.Of(EventPart.Place)));
+                }
+            }
+        }
+
+        // In a column of its own, the place goes under a longer name; nothing is lost.
+        var wide = Math.Ceiling(EventRowLayout.Arrivals(times, Typed).Place);
+        var longer = EventRowLayout.Of(row with { Name = string.Join(" and ", name, name) }, wide, 40, times, Typed);
+        Assert.Null(longer.Of(EventPart.Place));
+        Assert.Contains("Room 4.12 · Microsoft Teams", longer.Of(EventPart.Facts)!.Text, StringComparison.Ordinal);
+        Assert.NotNull(EventRowLayout.Of(row with { Name = "Standup" }, wide, 40, times, Typed).Of(EventPart.Place));
+    }
+
+    [Fact]
+    public void S21873_the_time_stands_as_far_from_the_bar_as_the_name()
+    {
+        var row = Row(1) with { Start = "11:00 AM", End = "11:45 AM", Brief = "11:00" };
+        var times = EventRowLayout.TimeColumn(Locale.En, (text, step) => Typed(text == "10:00" ? "10:00 AM" : text, step));
+        for (var width = 180.0; width <= 800; width++)
+        {
+            foreach (var height in new[] { 30.0, 40, 60 })
+            {
+                var fit = EventRowLayout.Of(row, width, height, times, Typed);
+                if (fit.Of(EventPart.Start) is { } time && time.Box.X + time.Box.Width <= fit.Bar.X)
+                {
+                    Assert.True(fit.Bar.X - time.Box.X - Typed(time.Text, time.Step) >= 8, $"{width}x{height}: {time.Text}");
+                }
+
+                Assert.Equal(8, fit.Of(EventPart.Name)!.Box.X - fit.Bar.X - fit.Bar.Width);
             }
         }
     }

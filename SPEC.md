@@ -6715,11 +6715,14 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   today's free time between them as quiet lines that are no items, then its entries of whole days and birthdays; an event over several days
   stands once, on the first of its days shown; a day with nothing has no heading.
 - **[S-21872]** **Where a row's facts stand** (`EventRowLayout`, `EventRowView`): 12, the time column, the calendar's colour 2 wide, the text, 12. 30
-  high one line, 40 also the end and where, 60 also the length and who. The state never changes the height. **What a row shows is decided by its width and height
-  alone**, never by how long a text of it is, so every row of a list with a link has its Join, at the same place. Each part comes to the right of the name at the
+  high one line, 40 also the end and where, 60 also the length and who. The state never changes the height. **What a row shows is decided by its width and height**,
+  so every row of a list with a link has its Join, at the same place, and every name starts at one x. **Only for its name does a row give something up**: before the name is cut the place leaves its
+  column (the line under the name says it, where there is one), then the length or how long until at the right; what it runs into stays, and "in 18m" on a card's one line. Each part comes to the right of the name at the
   width where a name of the held measure (`EventRowLayout.HeldName`, 26 characters: the longest with which Join stands in a row of 60 that is 300 wide on the 24-hour clock) stands whole beside it (`Arrivals`): the
   time column, Join, "in 18m", what it runs into or the length, then the place in a column of its own, where the held one (`HeldPlace`) stands whole; a longer place stays under the name.
   **Before the time column a row of 40 or 60 has its time over the name** ("in 18m · 11:00–11:45 · Room 4.12"), of 60 where and who under it; a row of 30 has the column from 180, the one step that may cut its name.
+  The time takes its column where a name of 29 characters (`HeldAlone`) is whole beside it; a row of 30 under that says its start without the half of the day ("11:00" of "11:00 AM", `EventRow.Brief`) in a
+  column of 40. A line's time shortens so too: "11:00–11:45 AM", "11:00 AM", "11:00".
   In a row of 60 Join stands beside the name and the facts have both lines under it. In a row of 40, and of 30 with it, it comes where the place and who
   stand whole beside it as well: a button never takes the room of a fact. **A wider or a higher row says all that a smaller one says.** Test `EventRowTests.S21872_a_wider_or_a_higher_row_never_says_less`.
   In a list's item, which has the insets itself, a row says what it says in the card (`Bare`). **A name is one line**, of a timed event and of an
@@ -6727,7 +6730,7 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   line of facts leaves its last part out until the rest fits ("in 18m · Room 4.12"). Only the one event a card is about, or a narrow card's rows (`Folds`,
   never a list's), take a second line for the name in a row of 60, with Join from its arrival on, and under 260 with the time over the name; in a row of 30 they say how long until from 260; under 180 the time stands over the name: its range where it fits, else its start, never cut. An entry of whole days says "all day" in the time
   column or over its name; a trip's "until Sun" stands whole behind the name, on the second line or behind "all day", or goes.
-- **[S-21873]** **The time column** is one width in every row: 40, on the 12-hour clock 60, more only where the language's times need it.
+- **[S-21873]** **The time column** is one width in every row: 40; a time that needs more ("11:00 AM") its own width and 4, so it stands 8 clear of the colour bar, as the name does.
 - **[S-21874]** **Join** is 24 high and plain; it takes the accent from 5 minutes before the start until the end.
 
 ### The system meters' card (METERCARD)
