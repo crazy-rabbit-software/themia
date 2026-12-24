@@ -71,3 +71,10 @@ def bands_of(ink, scale):
         return None
     h, w = ink.shape
     return xs.min() / scale, ys.min() / scale, (w - 1 - xs.max()) / scale, (h - 1 - ys.max()) / scale
+
+
+def edge_of(pixels, scale, least=60):
+    """The ink on a card's edge, as a mask: the ring of pixels right inside its outline, along its sides and round its corners,
+    where it is off the card's colour."""
+    line = int(np.ceil(scale))  # the card's outline
+    return (depth(shape_of(pixels), line + 2) == line + 1) & off_ground(pixels, least)

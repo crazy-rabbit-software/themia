@@ -14,21 +14,24 @@ the picture's pixels where the facts do not say. `--ground transparent` draws th
 card's edges by design: its cuts are judged, not its insets or ink on the edge. The rules, each finding naming kind, style,
 state, theme, box and the value:
 
-- `blank` (a): no ink in the card; or an ellipsis or a button as the only thing; as a warning, no word or figure in a box of
+- `blank` (a): no ink in the card; or an ellipsis or, from 50 x 50 and unless the natural size is so too, a button as the only thing; as a warning, no word or figure in a box of
   80 x 30 or more where the natural size has some.
 - `cut` (b): letters or a glyph hidden at the card's edge, a clip or a slot too small for them; a text wider than its room and
   not cut with an ellipsis (a word broken where the text wraps); an action cut; a problem mark over a text; two texts over one
-  another; a cut item of which less than a third shows, or of what it holds under 4 DIP; ink that runs into the card's
-  edge or its rounded corner. The last item of a list cut by the card is the owner's rule (WR-4), never a finding.
-- `inset` (c): letters or a glyph nearer to an edge than the inset of a side that long (scripts/sizing.py). Not asked of what
-  runs edge to edge by design, known by the facts and never by a kind's name: a text over a picture, a plot's own labels, a
-  free field, a repeated item, a column's head, a problem mark, a message.
+  another; a cut item of which less than a third shows, or of what it holds under 4 DIP; ink the facts name that runs into the
+  card's edge or its rounded corner (ink they have no box for is listed, no finding). The last item of a list cut by the card is the owner's rule (WR-4), never a finding.
+- `inset` (c): letters, a glyph or a shape nearer to an edge than the design lets a box of this size have it
+  (`sizing.least_inset`: 12 across from 100 wide, 4 in a small box or one line, 2 under 50; 4 down, 2 under 50 high). Not asked of
+  what runs edge to edge by design, known by the facts and never by a kind's name: a graph (a marked plot, or the lines drawn over
+  one another on one box) with its own labels, a bar on the foot, a text over a picture, a free field, a repeated item, a column's
+  head, a problem mark, a message.
 - `small` (d): a text under 9 DIP or a glyph under 12, as drawn with every scale round it (a warning within a twentieth of it).
 - `stub` (e): a text cut to fewer than 5 letters.
-- `growth` (f): a box wider and taller than another that lacks a text, a plot or a picture the smaller shows, or cuts a text
-  the smaller shows whole; as warnings, one that lacks a glyph, shows fewer whole items, or draws its largest text more than
-  a fifth smaller, and one that lacks a text of the smaller's own form (not in the natural size, or a headline where the larger
-  shows a list or a month).
+- `growth` (f): a box wider and taller than another that lacks a fact, a plot or a picture the smaller shows, or cuts a text of up to
+  32 letters the smaller shows whole. A fact is what a text says, not how (scripts/wordings.py): a longer wording of the same stem and
+  a figure rounded less are the same fact, another fact in its place or a shorter wording is a loss. As warnings: a glyph lost with no
+  word in its place, fewer whole items, the largest text more than a fifth smaller, a small form's own words (not in the natural
+  size, or a headline where the larger shows a list or a month), a drawing the facts do not describe where a smaller box has words.
 - `empty` (g): a list, never a finding: the share of 10 DIP cells with no ink in the large boxes. A list's fixed rows
   rightly leave room (WR-5).
 - `natural` (h): with `--reference <dir>`, the natural box against `<dir>/<kind>.<look>.<theme>.png`, pixel by pixel
@@ -40,6 +43,7 @@ fault with its boxes) and links the pictures into <out>/png. Exits 1 on a fault 
 import argparse
 import json
 import os
+import re
 import sys
 
 import numpy as np
@@ -49,33 +53,32 @@ import ink as inks
 import pngdiff
 import renders
 import sizing
-from cardfacts import (FAULT, INK, LARGE, WARNING, Look, add_look_arguments, box_of, cell, finding, foot, glyphs, holds, middle_in,
+import wordings
+from cardfacts import (FAULT, INK, LARGE, WARNING, Look, add_look_arguments, box_of, cell, finding, foot, glyphs, graphs, holds, middle_in,
                        name, overlap, panels, parts, plan_of, render, right, shown, table as rows_of, texts, whole, words)
 
 STUB = 5
 SHRINK = 0.8
 NEARLY = 0.95
 CRUMB = 4.0  # DIP
+DOT = 10  # DIP: a dot this small on a curve is the curve's
+BAR = 6  # DIP: a bar this low may lie on the card's foot
 GLYPH_MARGIN = 1 / 8  # of its size
-
-
-def said(card):
-    """Everything the card's texts say, as one string: whether a word of a smaller card is in it still."""
-    return ' '.join(' '.join(words(t['tx'])) for t in texts(card) if not t['mark'])
 
 
 # ---- the rules on one card
 
-def judge(card, natural_says=True, ink=None, bands=None, bare=False):
-    """The findings of one card by its facts, and by what was measured on the picture: `ink`, the share of its pixels with
-    ink, and `bands`, the empty bands round it. `bare`: the Transparent card, which keeps no inset."""
-    found = blank(card, natural_says, ink)
+def judge(card, natural_says=True, ink=None, bands=None, bare=False, natural_button=False):
+    """The findings of one card by its facts, and by what was measured on the picture: `ink`, the share of its pixels
+    with ink, and `bands`, the empty bands round it. `bare`: the Transparent card, which
+    keeps no inset. `natural_button`: the natural size shows buttons alone too, as the user set it."""
+    found = blank(card, natural_says, ink, natural_button)
     if any(f['what'] == 'nothing drawn' for f in found):
         return found
     return found + cuts(card) + ([] if bare else insets(card, bands)) + small(card) + stubs(card)
 
 
-def blank(card, natural_says=True, ink=None):
+def blank(card, natural_says=True, ink=None, natural_button=False):
     drawn = parts(card)
     full = any(card.get(k) for k in ('plots', 'pictures', 'fields'))
     if ink is not None and ink <= 0 or ink is None and not drawn and not full and not card.get('items') and not card.get('ink'):
@@ -85,14 +88,21 @@ def blank(card, natural_says=True, ink=None):
     written = [t for t in texts(card) if not t['mark']]
     legible = [t for t in written if t.get('kept', 1) > 0]
     icons = [g for g in glyphs(card) if not g['mark']]
-    buttons = [b for b in card.get('ink', []) if b['t'] == 'Button']
     if written and not legible and not icons:
         return [finding('blank', 'an ellipsis is the only thing', name(written[0]))]
-    if buttons and not card.get('items') and all(any(holds(b, p) for b in buttons) for p in written + icons):
+    # The least form of what has no figure is its button (D3 d), and a widget set to its buttons alone shows them at every size.
+    if buttons_alone(card) and not natural_button and min(card['w'], card['h']) >= 50:
         return [finding('blank', 'a button is the only thing', ', '.join(name(p) for p in written + icons))]
     if not legible and natural_says and card['w'] >= 80 and card['h'] >= 30:
         return [finding('blank', 'no word or figure', ', '.join(name(g) for g in icons), WARNING)]
     return []
+
+
+def buttons_alone(card):
+    """Whether every word and glyph of a card stands in its buttons."""
+    buttons = [b for b in card.get('ink', []) if b['t'] == 'Button']
+    drawn = [p for p in parts(card) if not p['mark']]
+    return bool(buttons) and not card.get('items') and all(any(holds(b, p) for b in buttons) for p in drawn)
 
 
 SIDES = ('left', 'top', 'right', 'foot')
@@ -136,40 +146,48 @@ def cuts(card):
     return found
 
 
-def centred(low, high):
-    """Whether what stands between two bands is in the middle of the axis."""
-    return abs(low - high) <= max(2.0, 0.1 * (low + high))
-
-
 def insets(card, bands=None):
-    """Letters and glyphs inside the inset, by their boxes; `bands`: the empty bands (left, top, right, foot) round the
-    card's ink on the picture, which also see what the facts have no box for (an arc, a picture in an item)."""
+    """Letters, glyphs and shapes nearer to an edge than the design lets a box of this size have them (sizing.least_inset). What runs
+    edge to edge by design is known by the facts: a graph (its frame's plot or its drawn lines, cardfacts.graphs), what spans the card,
+    a bar on its foot. A shape's box may be wider than what it paints: it is as near as the picture's own ink (`bands`, measured). A
+    drawing the facts have no box for is no finding: the run lists it (`untold`)."""
     w, h = card['w'], card['h']
     free = (card.get('pictures') or []) + (card.get('fields') or []) + (card.get('heads') or []) \
         + (card.get('messages') or []) + sizing.repeated(card)
+    plots = graphs(card)
     # A graph behind its reading leaves the reading its inset: only what stands in no item is the plot's own label.
-    judged = [p for p in parts(card) if not p['mark'] and not any(middle_in(f, p) for f in free)
-              and (p['item'] is not None or not any(middle_in(f, p) for f in card.get('plots') or []))]
+    strip = min(w, h) < 50  # a glyph's round button fills a box this small from edge to edge (the finals' 20 high boxes)
+    judged = [p for p in parts(card) if not p['mark'] and not ('gl' in p and strip) and not any(middle_in(f, p) for f in free)
+              and (p['item'] is not None or not any(middle_in(f, p) for f in plots))]
+    drawn = [i for i in shapes(card) if not any(middle_in(f, i) for f in free + plots)] if judged else []
     if not judged:
         return []
     # A single item that is not the whole card (a reading over its graph) keeps the inset of its own box.
     own = judged[0]['item'] if all(p['item'] is not None and p['item'] is judged[0]['item'] for p in judged) else None
-    long, tall = (own['w'], own['h']) if own is not None else (w, h)
     room = own if own is not None else {'x': 0.0, 'y': 0.0, 'w': w, 'h': h}
-    letters = (min(p['box']['x'] for p in judged) - room['x'], min(p['box']['y'] for p in judged) - room['y'],
-               right(room) - max(right(p['box']) for p in judged), foot(room) - max(foot(p['box']) for p in judged))
-    seen = bands if bands is not None and not free and not card.get('plots') and not card.get('marks') else letters
-    left, top, end, under = (min(a, b) for a, b in zip(letters, seen))
-    # A few parts in the middle of the card take the centred inset (FormNeed.Centred), a tenth of the side.
-    few = len(judged) <= 3
-    across = min(sizing.inset_at(long), sizing.centred_inset_at(long) if few and centred(left, end) else sizing.INSET)
-    down = min(sizing.inset_at(tall), sizing.centred_inset_at(tall) if few and centred(top, under) else sizing.INSET)
+    across, down = sizing.least_inset(room['w'], room['h'])
     found = []
-    for n, (band, inset) in enumerate(((left, across), (top, down), (end, across), (under, down))):
-        what = 'content' if letters[n] < band + 1 else 'a drawing'
-        if band < inset - max(0.75, sizing.slack(inset, 2.0)):
-            found.append(finding('inset', f'{what} inside the inset at the {SIDES[n]}', f'{max(0, band):.1f} of {inset:.1f}'))
+    for what, boxes in (('content', [p['box'] for p in judged]), ('a drawing', drawn)):
+        if not boxes:
+            continue
+        near = (min(b['x'] for b in boxes) - room['x'], min(b['y'] for b in boxes) - room['y'],
+                 right(room) - max(right(b) for b in boxes), foot(room) - max(foot(b) for b in boxes))
+        if what == 'a drawing' and bands:
+            near = [max(a, b) for a, b in zip(near, bands)]
+        for n, (band, inset) in enumerate(zip(near, (across, down, across, down))):
+            if band < inset - max(0.75, inset / 6):
+                found.append(finding('inset', f'{what} inside the inset at the {SIDES[n]}', f'{max(0, band):.1f} of {inset:.0f}'))
     return found
+
+
+def shapes(card):
+    """The filled shapes and images the facts name (a track, a dial, a cover) that keep an inset: not one that spans the card
+    (a ground, a hairline) nor a bar laid on its foot, nor a dot no text stands beside, which marks a place on a curve."""
+    w, h = card['w'], card['h']
+    lines = [p['box'] for p in parts(card) if 'tx' in p]
+    marks = lambda i: i['t'] == 'Ellipse' and i['w'] <= DOT and not any(min(foot(i), foot(t)) - max(i['y'], t['y']) > 1 for t in lines)
+    return [i for i in card.get('ink', []) if i['t'] in ('Rectangle', 'Ellipse', 'Image', 'ProgressRing')
+            and i['w'] < w - 1 and i['h'] < h - 1 and not (foot(i) >= h - 1 and i['h'] <= BAR) and not marks(i)]
 
 
 def small(card):
@@ -199,20 +217,24 @@ def growth(cards):
     smaller box that shows it."""
     found = []
     facts = [facts_of(c) for c in cards]
-    natural = next((said(c) for c in cards if c['tier'] == 'natural'), None)
+    natural = next((f['said'] for c, f in zip(cards, facts) if c['tier'] == 'natural'), None)
+    title = next((c['head']['tx'] for c in cards if (c.get('head') or {}).get('tx')), '')
     order = sorted(range(len(cards)), key=lambda n: -cards[n]['w'] * cards[n]['h'])
     for n, big in enumerate(cards):
         if big.get('messages'):
             continue
-        b, seen = facts[n], set()
+        b, seen, told = facts[n], set(), []
         for m in order:
             little = cards[m]
             if m == n or little['w'] > big['w'] + 0.1 or little['h'] > big['h'] + 0.1 or little.get('messages') \
                     or (little['w'] >= big['w'] - 0.1 and little['h'] >= big['h'] - 0.1):
                 continue
-            for key, value, level in lost(facts[m], b, natural):
-                if key not in seen:
+            for key, value, level in lost(facts[m], b, natural, title):
+                # One fact is lost once, however many ways the smaller boxes write it ("in 18m", "18m").
+                fact = re.fullmatch(r'loses "(.*)"', key, re.DOTALL)
+                if key not in seen and not (fact and told and not wordings.Said(told).missing(fact[1])):
                     seen.add(key)
+                    told += [fact[1]] if fact else []
                     found.append((n, finding('growth', key, f"{value + '; ' if value else ''}at {box_of(little)}", level)))
     return found
 
@@ -220,39 +242,55 @@ def growth(cards):
 def facts_of(card):
     rows = [i for items in panels(card).values() for i in items]
     single = [t for t in texts(card) if not t['mark'] and not any(middle_in(r, t) for r in rows)]
+    scale = wordings.ticks(single)
     return {
         'texts': single,
-        'whole': [t for t in single if whole(t)],
-        'said': said(card),
+        'whole': [t for t in single if whole(t) and t not in scale],
+        'said': wordings.Said([t['tx'] for t in texts(card) if not t['mark']]),
         'cut': {words(t['tx']) for t in texts(card) if not whole(t)},
         'uncut': {words(t['tx']) for t in texts(card) if whole(t)},
         'glyphs': {g['gl'] for g in glyphs(card) if not g['mark'] and not any(middle_in(r, g) for r in rows)},
         'every glyph': {g['gl'] for g in glyphs(card)},
-        'plot': bool(card.get('plots')),
+        'undescribed': not parts(card) and not any(card.get(k) for k in ('ink', 'items', 'pictures', 'plots', 'fields')),
+        'plot': bool(graphs(card)),
         'picture': bool(card.get('pictures')),
         'items': max((sum(not i.get('cut') for i in items) for items in panels(card).values()), default=0),
         'value': max((t.get('fx', t['fs']) for t in single), default=0),
     }
 
 
-def lost(a, b, natural=None):
-    """What the smaller box `a` shows and the larger `b` does not, as (what, value, level). A text the natural size does not
-    say either (`natural`, its words) is a small form's own (a count for a list, figures for a clock's face), and so is a
-    headline a list or a month takes the place of: a warning."""
+def lost(a, b, natural=None, title=''):
+    """What the smaller box `a` shows and the larger `b` does not, as (what, value, level): by what is said, not by how
+    (scripts/wordings.py). A text the natural size does not say either (`natural`) is a small form's own (a count for a list,
+    figures for a clock's face), and so is a headline a list or a month takes the place of: a warning. The widget's name (`title`)
+    is its subject, no fact: a sentence that says a word of it ("Air is fair") has it, one that leaves it out altogether warns."""
+    if b['undescribed'] and a['whole']:
+        # A dial says the time without a word; the facts name no drawing of its own hand, so what it says cannot be read here.
+        yield 'a drawing the facts do not describe where a smaller box has words', name(a['whole'][0]), WARNING
+        return
+    subject = {t[1] for t in wordings.tokens(title) if t[0] == 'word'}
     headline = a['items'] == 0 and b['items'] > 0
     for t in a['whole']:
         key = words(t['tx'])
-        if any(word not in b['said'] for word in key):
-            own = natural is not None and any(word not in natural for word in key)
-            yield f'loses {name(t)}', '', WARNING if own or headline else FAULT
-        elif key in b['cut'] and key not in b['uncut']:
+        gone = b['said'].missing(t['tx'])
+        if gone and subject.issuperset(gone):
+            if not subject & b['said'].words:
+                yield 'does not say its name', name(t), WARNING
+        elif gone:
+            own = natural is not None and bool(natural.missing(t['tx']))
+            if own or headline:
+                yield "leaves out a small form's own words", name(t), WARNING
+            else:
+                yield f'loses {name(t)}', '', FAULT
+        elif key in b['cut'] and key not in b['uncut'] and len(t['tx'].strip()) <= wordings.HELD:
             yield f'cuts {name(t)}, whole in a smaller box', '', FAULT
     for thing in ('plot', 'picture'):
         if a[thing] and not b[thing]:
             yield f'loses the {thing}', '', FAULT
     if headline:
         return
-    for g in sorted(a['glyphs'] - b['every glyph']):
+    # A glyph alone is the least box's (D3 d); where the larger one says it in words nothing is lost.
+    for g in sorted(a['glyphs'] - b['every glyph']) if not b['texts'] else []:
         yield f'loses glyph {g}', '', WARNING
     if b['items'] < a['items']:
         yield 'shows fewer whole items', f"{b['items']}, {a['items']}", WARNING
@@ -291,41 +329,63 @@ def filled(ink, scale, cell=10.0):
     return held / (rows * cols)
 
 
-def edge_ink(pixels, card, scale):
-    """Ink on the card's edge: the ring of pixels right inside its outline, along its sides and round its corners, off the
-    card's colour there. What runs edge to edge by design is left out: plots, pictures, fields, messages and a list's items."""
-    line = int(np.ceil(scale))  # the card's outline
-    rings = inks.depth(inks.shape_of(pixels), line + 2)
-    ring = rings == line + 1
-    mask = ring & inks.off_ground(pixels, INK)
-    for free in (card.get('plots') or []) + (card.get('pictures') or []) + (card.get('fields') or []) \
-            + [i for i in card.get('items') or [] if i is not sizing.lone(card)] + [i for i in card.get('ink', []) if i['t'] == 'Image']:
+def edge_ink(edge, card, scale):
+    """Ink on the card's edge (`edge`: inks.edge_of), and whether the facts name what draws it: (finding, True), or what the run lists
+    (its words, False), or None. What runs edge to edge by design is left out: graphs, pictures, fields, messages, a list's items, what
+    spans the card, a bar on its foot."""
+    mask = edge.copy()
+    spans = [i for i in card.get('ink', []) if i['t'] == 'Image' or i['t'] in ('Rectangle', 'Ellipse')
+             and (i['w'] >= card['w'] - 1 or i['h'] >= card['h'] - 1 or foot(i) >= card['h'] - 1 and i['h'] <= BAR)]
+    for free in graphs(card) + (card.get('pictures') or []) + (card.get('fields') or []) \
+            + [i for i in card.get('items') or [] if i is not sizing.lone(card)] + spans:
         y0, x0 = int(free['y'] * scale) - 1, int(free['x'] * scale) - 1
         mask[max(0, y0):int(np.ceil(foot(free) * scale)) + 1, max(0, x0):int(np.ceil(right(free) * scale)) + 1] = False
-    count = int(mask.sum())
-    if count < 4:
-        return None
+    strip = min(card['w'], card['h']) < 50
     ys, xs = np.nonzero(mask)
-    x, y = xs.mean() / scale, ys.mean() / scale
-    side = min((x, 'left'), (y, 'top'), (card['w'] - x, 'right'), (card['h'] - y, 'foot'))[1]
-    return finding('cut', f'ink on the card\'s edge at the {side}', f'{count / scale:.0f} DIP of it, round {x:.0f},{y:.0f}')
+    xs, ys = xs / scale, ys / scale
+    told, inside = np.zeros(len(xs), bool), np.zeros(len(xs), bool)
+    on = lambda b, by: (xs >= b['x'] - by) & (xs <= right(b) + by) & (ys >= b['y'] - by) & (ys <= foot(b) + by)
+    for p in parts(card):
+        b = p['box']
+        whole = b['x'] >= 0.5 and b['y'] >= 0.5 and right(b) <= card['w'] - 0.5 and foot(b) <= card['h'] - 0.5
+        # Letters that end inside the card are not cut however near its line they stand (their inset is `insets`'), nor is the round
+        # button that fills a one-line box.
+        if 'tx' in p and whole or 'gl' in p and strip:
+            inside |= on(p, 3 if 'gl' in p else 1)
+        else:
+            told |= on(b, 1)
+    for i in shapes(card):
+        told |= on(i, 1)
+    for which, named in ((told & ~inside, True), (~told & ~inside, False)):
+        count = int(which.sum())
+        if count < 4:
+            continue
+        x, y = xs[which].mean(), ys[which].mean()
+        side = min((x, 'left'), (y, 'top'), (card['w'] - x, 'right'), (card['h'] - y, 'foot'))[1]
+        value = f'{count / scale:.0f} DIP of it, round {x:.0f},{y:.0f}'
+        return (finding('cut', f'ink on the card\'s edge at the {side}', value), True) if named else (f'{side}: {value}', False)
+    return None
 
 
 # ---- the run
 
 def check(look, reference, out):
-    """One look's findings and its large boxes' empty share."""
+    """One look's findings, its large boxes' empty share, and the drawings on a card's edge the facts have no box for."""
     row, results, cards = look.row, list(look.failures), look.cards
     natural = next((c for c in cards if c['tier'] == 'natural'), None)
     says = natural is None or bool(texts(natural))
-    empty = []
+    empty, untold = [], []
+    button = natural is not None and buttons_alone(natural)
     ground = look.theme.endswith('-transparent')
     for card, image, ink, scale in zip(cards, look.pixels, look.ink, look.scales):
-        found = judge(card, says, float(ink.mean()), inks.bands_of(ink, scale), bare=ground)
+        found = judge(card, says, float(ink.mean()), inks.bands_of(ink, scale), bare=ground, natural_button=button)
         next_item = slivers(card, ink, scale)
         if next_item is not None:
             found.append(next_item)
-        edge = None if ground else edge_ink(image, card, scale)
+        edge, told = (None if ground else edge_ink(inks.edge_of(image, scale, INK), card, scale)) or (None, True)
+        if not told:
+            untold.append(dict(row, box=box_of(card), at=edge))
+            edge = None
         # What the facts already name as cut, or as inside the inset at that side, is not told twice.
         if edge is not None and not any('cut flat' in f['what'] or f['rule'] == 'inset' and f['what'][-4:] == edge['what'][-4:] for f in found):
             found.append(edge)
@@ -335,7 +395,7 @@ def check(look, reference, out):
         if card['tier'] == 'natural' and natural is not None:
             results.extend(dict(row, box=box_of(card), **f) for f in against(image, f"{row['kind']}.{look.label}.{look.theme}.png", out, reference))
     results.extend(dict(row, box=box_of(cards[n]), **f) for n, f in growth(cards))
-    return results, empty, len(cards)
+    return results, empty, untold, len(cards)
 
 
 def against(image, file, out, reference):
@@ -358,7 +418,7 @@ def against(image, file, out, reference):
     return [finding('natural', 'differs from the reference', f'{int(moved.sum())} px in {pngdiff.bbox(moved)}')]
 
 
-def table(results, empty):
+def table(results, empty, untold=()):
     lines = rows_of(results)
     if empty:
         boxes = [f'{w}x{h}' for w, h in sorted(LARGE)]
@@ -368,6 +428,13 @@ def table(results, empty):
         for e in empty:
             looks.setdefault((e['kind'], e['style'], e['state'], e['theme']), {})[e['box']] = f"{e['empty']:.0%}"
         lines += ['| ' + ' | '.join([*map(cell, look), *(at.get(b, '-') for b in boxes)]) + ' |' for look, at in looks.items()]
+    if untold:
+        looks = {}
+        for u in untold:
+            looks.setdefault((u['kind'], u['style'], u['state'], u['theme']), []).append(f"{u['box']} ({u['at']})")
+        lines += ['', 'Drawings on the card\'s edge the render names no box for (a list, not findings: a graph runs there by design, a',
+                  'cut drawing does not; the frame that draws it marks it a plot):', '', '| kind | style | state | theme | boxes |', '|---|---|---|---|---|']
+        lines += ['| ' + ' | '.join([*map(cell, look), '; '.join(at)]) + ' |' for look, at in looks.items()]
     return '\n'.join(lines) + '\n'
 
 
@@ -383,16 +450,17 @@ def main():
     kinds, _ = renders.pick(a, shared)
     plan = plan_of(a, shared, kinds)
     results_of = render(plan, shared, a.ground)
-    results, empty, cards = [], [], 0
+    results, empty, untold, cards = [], [], [], 0
     for kind, look, sets in plan:
-        found, room, count = check(Look(kind, look, sets, shared, results_of, a.ground, a.out), a.reference, a.out)
+        found, room, unnamed, count = check(Look(kind, look, sets, shared, results_of, a.ground, a.out), a.reference, a.out)
         results += found
         empty += room
+        untold += unnamed
         cards += count
     os.makedirs(a.out, exist_ok=True)
     with open(os.path.join(a.out, 'sizes.json'), 'w', encoding='utf-8') as f:
-        json.dump({'findings': results, 'empty': empty}, f, indent=1, ensure_ascii=False)
-    text = table(results, empty)
+        json.dump({'findings': results, 'empty': empty, 'untold': untold}, f, indent=1, ensure_ascii=False)
+    text = table(results, empty, untold)
     with open(os.path.join(a.out, 'sizes.md'), 'w', encoding='utf-8') as f:
         f.write(text)
     faults = [r for r in results if r['level'] == FAULT]

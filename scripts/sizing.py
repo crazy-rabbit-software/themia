@@ -6,6 +6,7 @@ of their own.
 
 INSET = 12.0  # FamilySpace.Inset: a side of 54 DIP and more
 LEAST_INSET = 2.0  # FamilySpace.LeastInset: a side of 20
+SMALL_INSET = 4.0  # FamilySpace.S1: what a small box keeps
 LEAST_TEXT = 9.0  # ScaleFloor.Text
 LEAST_GLYPH = 12.0  # ScaleFloor.Glyph
 LEAST_SHOWN = 1 / 3  # of a cut item: less than a third of it is not drawn
@@ -21,6 +22,16 @@ def inset_at(length):
 def centred_inset_at(length):
     """The inset of a form whose few parts stand in the middle of the card (FamilySpace.CentredInsetAt): a tenth of the side."""
     return min(INSET, max(LEAST_INSET, length / 10))
+
+
+def least_inset(width, height):
+    """How near to a side, and to the top or foot, a card's letters may come, as (across, down). The design keeps the family's 12
+    left and right, alike, in every box from 100 wide; a small box (narrower, one line of 20 high, or a low one under 160 wide)
+    gives its words the room first, down to 4, and one under 40 to 2 (DESIGN-RULES D6 "less in small boxes" and its amendment
+    "pick the wording first"; the finals' tables: 4 to 8 under 100 wide), and one under 50 to 2. Down, a card's lines start 4 to 8
+    under its top and keep 4 free over its foot; under 50 high 2."""
+    strip = width < 100 or height < 30 or height < 56 and width < 160
+    return LEAST_INSET if width < 50 else SMALL_INSET if strip else INSET, LEAST_INSET if height < 50 else SMALL_INSET
 
 
 def slack(inset, most=4.0):

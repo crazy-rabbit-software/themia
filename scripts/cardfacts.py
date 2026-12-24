@@ -106,6 +106,20 @@ def panels(card):
     return {g: items for g, items in out.items() if len(items) > 1}
 
 
+DRAWN = ('Path', 'Polyline', 'Polygon', 'Line')
+
+
+def graphs(card):
+    """The card's graphs, which run edge to edge by design (D6): the plots its frame marks, and the lines and areas drawn over one
+    another on one box (a meter's curve, its fill, its grid) of 28 wide and 6 high or more."""
+    out = list(card.get('plots') or [])
+    lines = [i for i in card.get('ink', []) if i['t'] in DRAWN and i['w'] >= 28 and i['h'] >= 6]
+    for i in lines:
+        if any(o is not i and holds(o, i) and holds(i, o) for o in lines) and not any(holds(g, i) for g in out):
+            out.append({k: i[k] for k in 'xywh'})
+    return out
+
+
 # ---- the pixels
 
 def drawn(card, pixels, scale):

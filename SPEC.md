@@ -6153,8 +6153,9 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   drawn at with every scale round it, how much of its letters is hidden and by what, the letters left before its ellipsis
   (`CutLetters`) and a width it needs and has not. `scripts/size-check.py` judges a kind on that and on the pixels, at the
   matrix and at boxes between, by [S-20602] and [S-20603]: nothing drawn; letters or glyphs cut, ink on the card's edge, a mark or a text
-  over a text, a sliver of an item; content inside the inset; a text under 9 or a glyph under 12; a text cut to fewer than 5 letters; a card
-  that shows less than a smaller one. It lists the empty share of the large boxes, never as a finding. Tests
+  over a text, a sliver of an item; content inside the design's inset for that box (`sizing.least_inset`; graphs run edge to edge); a text under
+  9 or a glyph under 12; a text cut to fewer than 5 letters; a card that says less than a smaller one, by its facts and not its wording
+  (`scripts/wordings.py`, tests `scripts/tests/test_wordings.py`). It lists the empty share of the large boxes, never as a finding. Tests
   `CutLettersTests.S20606_`, `scripts/tests/test_size_check.py`. `scripts/design-check.py` holds the same pictures and facts
   (`scripts/cardfacts.py`, the one way to read a card) to the design rules that can be measured (WR-170..WR-174, docs/WIDGET-KIT.md 17.6): type and
   glyphs on their steps, no glyph the largest or the part that grows most, a large box that adds instead of inflating, equal
