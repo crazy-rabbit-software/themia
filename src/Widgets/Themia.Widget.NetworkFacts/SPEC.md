@@ -4,8 +4,8 @@ The family project `Themia.Widget.NetworkFacts` ([S-6901], `[assembly: ThemiaWid
 single metric on the one card (the root `SPEC.md`'s METRICS, [S-21960]..[S-21974]). Its tags are this file's; the root holds the sheet's rules, the SDK's `NetworkDetailRules` ([S-2415], [S-2418], [S-2419]) and the throughput's `NetworkRules` ([S-1190], [S-1192]).
 
 Owning files: everything in this folder: `NetworkKinds.cs`, `NetworkMetric.cs` (module and config bases, the part over the
-hub's addresses, public address and throughput, the JSON context), `Localization/Locales/` (its own `NetworkFactsStr`).
-Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkAdapterTests.cs` (the Adapter setting over every kind that holds it).
+hub's addresses, public address and throughput, the JSON context), `NetworkCards.cs` (what each kind says on the card), `Localization/Locales/` (its own `NetworkFactsStr`).
+Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/NetworkAdapterTests.cs` (the Adapter setting over every kind that holds it).
 
 - **[S-11020]** *(Retired by [S-14640]: no card of picked facts.)*
 - **[S-14640]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `networkLocalAddress` "Local address", `networkReceived` "Data received", `networkSent` "Data sent", `networkLinkSpeed` "Link speed", `networkPublicAddress` "Public address", the family **Network facts** under System
@@ -16,6 +16,24 @@ Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkAdapterTests.cs` (the Adapte
   [S-1194]; owner, 2026-12-08: "there should be separate widgets as well for upload, download").)*
 - **[S-2417]** The public address asks `api.ipify.org` through the host's one lookup only for the public address's own card,
   a widget the user adds for it; its page says whom it asks and how often ([S-3719]): the note, then Appearance.
+- **[S-22320]** **What the cards say** (`NetworkCards`, pure, from the hub's one sample): "Reading…" before the first read; a chosen
+  adapter that is gone has no reading and says so ("Ethernet is not connected"), never another adapter's.
+- **[S-22321]** **Data received and sent**: the amount since Themia started, of it what the last hour moved ("4.1 GB last hour"; after a
+  later start the time there is, "last 12m"), and that direction's graph over the same time on its own peak. While both amounts are one, the
+  rate now stands there instead. Every counted adapter adds up, so no adapter is named but a chosen one. The hour is the throughput's
+  own series, held while the box has room for it. Without a connection the amount stays and "No connection" stands beside it.
+- **[S-22322]** **Link speed**: one adapter's link, its name, how much of it the busier direction uses ("2% in use", "idle" while
+  nothing moves), and that adapter's own rates and address as rows.
+- **[S-22323]** **Local address**: the adapter's address, its link and name; the other adapters' addresses as rows.
+- **[S-22324]** **Public address**: the adapter it goes out by, the adapters' local addresses as rows, and an adapter of no known medium
+  that has an address said to be on ("Work VPN is on"): that it is a VPN, or carries the traffic, is not known and not said. "Reading…"
+  while it is asked; no answer from the service has no reading and says that.
+- **[S-22325]** An address is a name: whole or ending in an ellipsis, never a made-up short form ("2M"); a card too small shows the
+  kind's glyph.
+- **[S-22326]** The least card's amount is in gigabytes whatever its size, so 638 MB beside 7 GB reads "0.6", not "638"; a link's from
+  100 Mbps in gigabits.
+- **[S-22327]** Every card holds the one card's rules in every box, state and language; every number is the meters' or the app's
+  formatters'.
 - **[S-2019]** A click on the card ([S-2000]) opens Windows' network status page (`ms-settings:network-status`); every kind declares it (`NetworkKinds`, `MetricKind.Opens`, [S-14706]), as do the card menu's first line and Enter ([S-14707]).
 
 - **[S-14960]** **The Adapter setting** (owner, 2026-11-21: "local address you should be able to select the network adapter, for
@@ -39,8 +57,8 @@ Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkAdapterTests.cs` (the Adapte
   again when the list it showed differs; the host's notice is held only while a page waits on it. Several network widgets
   selected set it once for all of them ([S-11751]). It is the first line of each holder's page (the history's before its span).
 - **[S-14963]** **The hub reads the chosen adapter** from its one throughput feed (one read a tick for every network widget,
-  [S-2501]): its facts are that adapter's own rates, session totals, address and link speed (`NetworkAdapterRules.Sheet` over
-  `Narrow`); a reading's graph is the feed's series of that adapter (`SeriesInterest` instance: the adapter's
+  [S-2501]): its facts are that adapter's own rates, session totals, address and link speed (`NetworkCards` over
+  `NetworkAdapterRules.Narrow`); a reading's graph is the feed's series of that adapter (`SeriesInterest` instance: the adapter's
   id, empty for Automatic; `NetworkAdapterRules.Reading`). A chosen adapter the sample has not (unplugged, disabled, gone)
   never shows another adapter's figures: every fact is "--", dimmed, its reason the tooltip ("Ethernet is not connected";
   the readings and their graphs, which know the id alone: "The chosen adapter is not connected"), no point on the chart.
