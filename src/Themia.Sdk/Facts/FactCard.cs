@@ -71,6 +71,12 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
     /// <summary>Whether it says its limit itself ("of 931 GB"): the card then does not say it again.</summary>
     public bool Limited { get; init; }
 
+    /// <summary>
+    /// [S-21963] On a short figure: the card's own figure in another notation, the days to go for the date they lead to. It gives way to that figure
+    /// from where it fits, whose digits are not weighed against its own. Never on another quantity (a share for an amount).
+    /// </summary>
+    public bool StandIn { get; init; }
+
     /// <summary>[S-21976] The figure with the widest values it can have ("888 MB/s"): the plan gives it their room and writes the present one. None: it is as wide as it is.</summary>
     public IReadOnlyList<FactFigure> Held { get; init; } = [];
 
@@ -84,9 +90,14 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
     /// <summary>Whether it says <paramref name="words"/> itself, as whole words: "Fair 25" says "Fair".</summary>
     internal bool Says(string words) => Says(Text, words);
 
-    /// <summary>Whether <paramref name="text"/> holds <paramref name="words"/> as whole words.</summary>
+    /// <summary>Whether <paramref name="text"/> holds <paramref name="words"/> as whole words; no words are said by none.</summary>
     internal static bool Says(string text, string words)
     {
+        if (words.Length == 0)
+        {
+            return false;
+        }
+
         for (var at = text.IndexOf(words, StringComparison.CurrentCultureIgnoreCase); at >= 0; at = text.IndexOf(words, at + 1, StringComparison.CurrentCultureIgnoreCase))
         {
             var end = at + words.Length;
@@ -98,6 +109,14 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
 
         return false;
     }
+
+    /// <summary>
+    /// [S-21979] Whether two of a card's wordings give one quantity, whatever its value: "200 MB" and "0.2 of 32 GB", "310" and "Hazardous 310", "78%" and
+    /// "On battery". A share is never an amount, also where they have the same digits ("50%" for "50 of 100 GB").
+    /// </summary>
+    internal static bool Alike(FactFigure one, FactFigure other) => Share(one) == Share(other) || !(Share(one) ? other : one).Text.Any(char.IsDigit);
+
+    private static bool Share(FactFigure figure) => figure.Text.AsSpan().IndexOfAny('%', '\u066A') >= 0;
 
     public static FactFigure Of(string number, string unit = "") => new(new FigurePart(number, unit));
 
@@ -192,6 +211,9 @@ public sealed record FactLine(Cards.FactRow Row)
 
     /// <summary>It stands though the card says the same figure already: another fact that reads alike.</summary>
     public bool Keeps { get; init; }
+
+    /// <summary>[S-21966] Its name is a name of its own (a program's) and may end in an ellipsis: the first of a ranked list is never the one left out.</summary>
+    public bool Cuts { get; init; }
 
     /// <summary>[S-21976] The widest its value can be ("100%"): its name leaves that room. None: the value is as wide as it is.</summary>
     public string? Held { get; init; }

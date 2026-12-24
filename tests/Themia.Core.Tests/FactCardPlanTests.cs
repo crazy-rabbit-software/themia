@@ -212,6 +212,110 @@ public sealed class FactCardPlanTests
         FactPlans.Hold(Drive() with { Rows = [] }, gauge: true);
     }
 
+    /// <summary>[S-21963] A figure says a word only whole, and no word at all is said by none.</summary>
+    [Fact]
+    public void S21963_a_figure_says_whole_words_only()
+    {
+        Assert.True(FactFigure.Says("Hazardous 310", "310"));
+        Assert.False(FactFigure.Says("Hazardous 310", "31"));
+        Assert.False(FactFigure.Says("Hazardous 310", string.Empty));
+    }
+
+    /// <summary>[S-21966] The first of a ranked list keeps its row on a narrow card, its name cut; another fact's name is never cut.</summary>
+    [Fact]
+    public void S21966_a_ranked_list_never_leaves_out_its_first()
+    {
+        FactLine[] programs = [Row("Desktop Window Manager Session Host", "6%"), Row("Search", "2%")];
+        IReadOnlyList<string> Names(bool cuts) => [.. FactPlans.Of(Drive() with { Rows = [], Causes = new FactCauses("Programs", [.. programs.Select(p => p with { Cuts = cuts })]) }, 200, 800)
+            .Parts.OfType<FactRowsPart>().Where(p => p.Spot == FactSpot.Causes).SelectMany(p => p.Lines).Select(l => l.Row.Name)];
+
+        var cut = Names(cuts: true);
+        Assert.Equal(2, cut.Count);
+        Assert.StartsWith("Desktop", cut[0], StringComparison.Ordinal);
+        Assert.EndsWith("…", cut[0], StringComparison.Ordinal);
+        Assert.Equal("Search", cut[1]);
+        Assert.DoesNotContain(Names(cuts: false), n => n.StartsWith("Desktop", StringComparison.Ordinal));
+    }
+
+    /// <summary>[S-21979] Two wordings are one quantity by their digits, a share never an amount.</summary>
+    [Fact]
+    public void S21979_a_share_is_never_an_amount()
+    {
+        Assert.True(FactFigure.Alike(FactFigure.Of("419", " GB"), FactFigure.Of("419", " of 931 GB")));
+        Assert.True(FactFigure.Alike(FactFigure.Of("On battery", " 78%"), FactFigure.Of("78", "%")));
+        Assert.True(FactFigure.Alike(FactFigure.Of("Network drive"), FactFigure.Of("Network")));
+        Assert.True(FactFigure.Alike(FactFigure.Of("200", " MB"), FactFigure.Of("0.2", " of 32 GB")));
+        Assert.True(FactFigure.Alike(FactFigure.Of("On battery"), FactFigure.Of("78", "%")));
+        Assert.False(FactFigure.Alike(FactFigure.Of("55", "%"), FactFigure.Of("512", " of 931 GB")));
+        Assert.False(FactFigure.Alike(FactFigure.Of("50", "%"), FactFigure.Of("50", " of 100 GB")));
+    }
+
+    /// <summary>[S-21979] What leads a card is one quantity as it widens, and the rail does not say it again.</summary>
+    [Fact]
+    public void S21979_one_quantity_leads_and_the_rail_does_not_repeat_it()
+    {
+        var used = Drive() with
+        {
+            Figures = [FactFigure.Of("512", " of 931 GB") with { Limited = true }, FactFigure.Of("55", "%")],
+            ShortFigures = [],
+            Dot = FactFigure.Of("55"),
+            Level = null,
+            Picture = new FactRail(0.55, "55% used", "419 GB free"),
+        };
+        FactPlans.Hold(used);
+        string Lead(double width, double height) => FactPlans.Of(used, width, height).Parts.OfType<FactText>().First(t => t.Spot == FactSpot.Figure).Text;
+        Assert.All(new[] { 180.0, 200, 259, 260, 300, 560 }, width => Assert.Equal("512 of 931 GB", Lead(width, 60)));
+        Assert.Equal("512 of 931 GB", Lead(400, 400));
+
+        IEnumerable<string> Ends(FactCard card) => FactPlans.Of(card, 400, 400).Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Picture).Select(t => t.Text);
+        Assert.Equal(["55% used", "419 GB free"], Ends(used));
+        Assert.Equal(["419 GB free"], Ends(used with { Figures = [FactFigure.Of("55", "%")], Limit = null }));
+    }
+
+    private static FactCard Worded(string word, string number, string unit) => new(FactClass.Live, ["Air quality, US index", "US index"], [new FactFigure(new FigurePart(word, " "), new FigurePart(number, unit))])
+    {
+        Tags = ["US air"],
+        Kind = FigureKind.Text,
+        ShortFigures = [FactFigure.Of(number, unit)],
+        Dot = FactFigure.Of(number),
+        Level = new FactLevel(word, ColourRole.Critical),
+        Context = ["until 11 AM", "then very bad"],
+        SmallPicture = new FactRail(1),
+        Graph = Hours(),
+        Rows = [Row("Highest", "300 today, 11 AM"), Row("Friday", "Very unhealthy, up to 292"), Row("Saturday", "Good, up to 20")],
+    };
+
+    /// <summary>[S-21963] A number with its level's word: neither is lost to the other, to a larger type or to an old reading's time.</summary>
+    [Fact]
+    public void S21963_a_figure_with_its_level_s_word_keeps_both()
+    {
+        FactPlans.Hold(Worded("Hazardous", "310", string.Empty));
+        // Two that read the same, the second one with less room kept for its other values: the least cards have that one.
+        var one = Worded("Hazardous", "310", string.Empty).Figures[0];
+        FactPlans.Hold(Worded("Hazardous", "310", string.Empty) with
+        {
+            Figures = [one with { Held = [FactFigure.Of("Unhealthy for sensitive groups", " 200")] }, one with { Held = [FactFigure.Of("Hazardous", " 200")] }],
+        });
+        FactPlans.Hold(Worded("Hazardous", "310", string.Empty) with { Stale = new TimeOnly(11, 45) });
+        FactPlans.Hold(Worded("Moderate", "12", "/m³") with { Stale = new TimeOnly(11, 45), Graph = null });
+        FactPlans.Hold(Worded("None", "0", "/m³") with { Names = ["Mugwort pollen", "Mugwort"], Tags = ["Mugwort"], Context = [], Rows = [], Graph = null });
+    }
+
+    /// <summary>[S-21963] A longer wording that fits a wider card is in no smaller type than the shorter one before it.</summary>
+    [Fact]
+    public void S21963_a_longer_wording_never_makes_the_figure_smaller()
+    {
+        FactPlans.Hold(new FactCard(FactClass.Live, ["Battery state"], [FactFigure.Of("On battery", " 78%")])
+        {
+            Tags = ["Battery"], Kind = FigureKind.Text, ShortFigures = [FactFigure.Of("78", "%")], Dot = FactFigure.Of("78"), Context = ["3h 41m left", "drawing 14.1 W"], Rows = [Row("Health", "95%")],
+        });
+        FactPlans.Hold(new FactCard(FactClass.Constant, ["Kind of drive C:", "Kind of C:"], [FactFigure.Of("Network drive"), FactFigure.Of("Network")])
+        {
+            Tags = ["C:"], Kind = FigureKind.Text, Context = ["Backups of the whole studio 2019 to 2026", "NTFS"], Rows = [Row("File system", "NTFS"), Row("Size", "931 GB"), Row("Free", "419 GB")],
+        });
+        FactPlans.Hold(new FactCard(FactClass.Moment, ["Alder pollen"], [FactFigure.Of("1,024.5", " MB/s")]) { Tags = ["Alder"] });
+    }
+
     /// <summary>[S-21977] The one fact is the largest thing on a card with room to spare; where a graph earns the room it stays 28.</summary>
     [Fact]
     public void S21977_the_figure_of_a_card_without_a_graph_takes_the_spare_room()

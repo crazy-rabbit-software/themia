@@ -12426,7 +12426,11 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 - **[S-21963]** **The figure** is its numbers strong and their units regular and secondary. Its step grows with the box: Caption, Body strong,
   Title, Big 28 (a number only; a word, a date and an address never over Title), and without a graph up to Hero ([S-21977]). A formatted text is
   split by `FactFigure.Read`. A larger card never has a smaller figure, fewer of its digits, or a number without the unit a smaller one gave it:
-  whole in Caption goes before a shorter one in Body, and a name joins it on one line only where it stays as whole as it stands alone.
+  whole in Caption goes before one in Body with fewer digits, and a name joins it on one line only where it stays as whole as it stands alone.
+  No narrower card has it on a larger step than the head of 260 wide, nor that than the head of 560. In Caption for a larger one stands only a
+  figure that adds its level's word ("High 230/m³"); an old reading's time never takes that word's place. Tests `FactCardPlanTests.S21963_`.
+  A short figure that is the card's own in another notation, the days to go for the date, says so (`FactFigure.StandIn`): only then may the
+  figure that takes its place have fewer digits.
 - **[S-21964]** **The context** is a line of pieces joined by commas, each once: a piece the card has said already (its figure, its note,
   the level's word in "Fair 25") is left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike).
 - **[S-21965]** **Seven pictures**, one slot of 34 under the head and one of 60 wide under the figure: the rail, the scale with its two levels,
@@ -12480,6 +12484,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   not announce. **A box that contains another never says less than it** (`FactPlans.NeverLess`: every ten from 20 to 800 both ways, and one DIP
   either side of every turn): a form says only what the next larger one says too, and the first piece of a context that has no room ends it.
   Lines of words begin at the top inset and bare room stays at the foot; a time and a figure stand whole, only a name may end in an ellipsis.
+  A program's name may be cut with an ellipsis (`FactLine.Cuts`), so the first of a ranked list is never the one left out.
+  A row too wide for the left half of a wide card stands in the right one; a phrase the narrowest head has no room for is on no head under 560.
   A row too wide for its card, a second line of context and a larger figure keep their place free, so none pushes a row out when it comes.
   What is compared: the name, the figure's digits, unit and size, every phrase, every row, the causes, the graph, how old a reading is.
 - **[S-21977]** **The figure takes the spare room** (coordinator, 2026-12-24) on a card without a graph, from 88 high and 100 wide: name, figure, its
@@ -12489,6 +12495,9 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   kept while it comes. Tests `FactCardPlanTests.S21977_`.
 - **[S-21978]** **A figure that warns has a ground** on a Transparent one-fact card too (`FactCard.Plate`, `MetricView`): the plate of [S-20969], the
   level's own ground under the whole card, on which everything stands as on a card. Tests `FactCardPlanTests.S21978_`.
+- **[S-21979]** **One quantity leads a card** (coordinator, 2026-12-24) as it widens: a wording of the figure that says another quantity ("55%" for
+  "512 of 931 GB") is not taken to say a piece more beside it, nor for a larger type. An end of the rail that says the shown figure is left
+  off, its place kept: no figure stands twice. Tests `FactCardPlanTests.S21979_`, and `FactPlans.NeverLess` for every record.
 - **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`, its words in
   `Localization/Locales/facts-sky/`): the day from midnight to midnight, on the clock the card writes, as one line. First to last light is the
   faintest text's grey, sunrise to sunset the third text's over it; now is the one accent dot, the card's own moment an upright mark in the

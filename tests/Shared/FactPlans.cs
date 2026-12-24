@@ -142,14 +142,27 @@ internal static class FactPlans
                             continue;
                         }
 
-                        // The figure keeps its digits and its unit (an amount beside its limit is written in the limit's unit), on the card if not in its place, and never stands smaller.
+                        // The figure keeps its digits and its unit (an amount beside its limit is written in the limit's unit), on the card if not in its place,
+                        // and never stands smaller. Only a short figure the record declares the same one in another notation ("15d" for "Jan 7") gives way
+                        // to it whatever its digits, and one that says the smaller card's and the level's word with it ("High 230/m³" for "230/m³") may do
+                        // so in Caption.
                         var before = figures[px, py];
-                        if (((figure.Digits < before.Digits && figure.Limited == before.Limited) || (before.Unit && !figure.Unit)) && !Texts(plan).Any(t => FactFigure.Says(t, before.Text)))
+                        var own = card.Figures.Any(f => f.Text == figure.Text);
+                        var notation = own && card.ShortFigures.Append(card.Dot).Any(f => f is { StandIn: true } && f.Text == before.Text);
+                        var worded = own && FactFigure.Says(figure.Text, before.Text) && card.Level?.Said is { } level && level.Ways.Any(way => FactFigure.Says(figure.Text, way));
+                        if (!notation && ((figure.Digits < before.Digits && figure.Limited == before.Limited) || (before.Unit && !figure.Unit)) && !Texts(plan).Any(t => FactFigure.Says(t, before.Text)))
                         {
                             less.Add($"{at[px]}x{at[py]} to {at[x]}x{at[y]}{(bare ? " bare" : "")} turns {before.Text} into {figure.Text}");
                         }
 
-                        if (!gauge && figure.Size < before.Size)
+                        // What leads never goes back to another quantity: once "512 of 931 GB", then never "55%". In the gauge's arc stands the share.
+                        var (now, then) = (Place(figure.Text), Place(before.Text));
+                        if (!gauge && then >= 0 && now > then && !FactFigure.Alike(card.Figures[now], card.Figures[then]))
+                        {
+                            less.Add($"{at[px]}x{at[py]} to {at[x]}x{at[y]}{(bare ? " bare" : "")} leads with {figure.Text} after {before.Text}");
+                        }
+
+                        if (!gauge && figure.Size < before.Size && !worded)
                         {
                             less.Add($"{at[px]}x{at[py]} to {at[x]}x{at[y]}{(bare ? " bare" : "")} sets the figure in {figure.Size} after {before.Size}");
                         }
@@ -162,6 +175,8 @@ internal static class FactPlans
                 }
             }
         }
+
+        int Place(string text) => card.Figures.ToList().FindIndex(f => f.Text == text);
 
         if (less.Count > 0)
         {
