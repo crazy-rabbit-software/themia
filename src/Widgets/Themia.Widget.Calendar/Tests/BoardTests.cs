@@ -556,4 +556,92 @@ public sealed class BoardTests
         Assert.Equal(["0"], Texts(Agenda(20, 20, Facts([], born: false))));
         Assert.Equal("4 left · 2h 45m", string.Concat(AgendaBoard.Figure(Facts()).Select(p => p.Text)));
     }
+
+    // ---- the agenda's list ([S-21898]) ----------------------------------------------------------------------------
+
+    private static AgendaLines Listed(BoardFacts? facts = null, int most = 40, bool gaps = true) => AgendaLines.Of(facts ?? Facts(), Today.AddDays(13), most, gaps);
+
+    private static ItemLay Laid(AgendaLines list, ItemDensity density, double width, double height, int first = 0)
+        => ItemLayout.Grouped(ItemDensities.Style(density), list.Items, width, height, WidgetGround.Card, new ItemShape(false, true, true, false, false, Action: true) { Flow = ItemFlow.One }, ItemGrid.Default(), first);
+
+    [Fact]
+    public void S21898_the_agenda_lists_today_without_a_heading_and_every_later_day_under_its_own()
+    {
+        var list = Listed();
+        Assert.Null(list.Items[0].Heading);
+        for (var i = 1; i < list.Items.Count; i++)
+        {
+            Assert.Equal(list.Days[i] != list.Days[i - 1], list.Items[i].Heading is not null);
+        }
+
+        Assert.Equal(list.Items.Count, list.Items.Select(i => i.Id).Distinct().Count());
+        Assert.All(list.Items, i => Assert.NotNull(i.Event));
+        Assert.Contains(list.Items, i => i.After == "45m free");
+        Assert.DoesNotContain(Listed(gaps: false).Items, i => i.After.Length > 0);
+    }
+
+    [Theory]
+    [InlineData(ItemDensity.Compact, 30)]
+    [InlineData(ItemDensity.Dense, 40)]
+    [InlineData(ItemDensity.Regular, 60)]
+    public void S21898_every_item_has_its_sizes_height_headings_30_and_free_time_20_in_one_column(ItemDensity density, double row)
+    {
+        var lay = Laid(Listed(), density, 900, 4000);
+        Assert.All(lay.Boxes, b => Assert.Equal((0, 900, row), (b.X, b.Width, b.Height)));
+        Assert.Contains(lay.Between, l => l is { Kind: ItemStackKind.Heading, Height: 30 });
+        Assert.Contains(lay.Between, l => l is { Kind: ItemStackKind.Quiet, Height: 20 });
+    }
+
+    [Fact]
+    public void S21898_with_nothing_left_today_the_list_says_until_when()
+    {
+        Assert.Equal("Nothing until Thu, Dec 24", Listed(Facts(now: At(23, 23), born: false)).Items[0].Heading?.Text);
+        Assert.Empty(Listed(Facts([], born: false)).Items);
+    }
+
+    [Fact]
+    public void S21898_back_and_forward_turn_the_list_by_its_days_and_back_to_its_start()
+    {
+        var list = Listed();
+        var starts = Enumerable.Range(0, list.Days.Count).Where(i => i == 0 || list.Days[i] != list.Days[i - 1]).ToList();
+        Assert.True(starts.Count > 2);
+
+        List<int> on = [0];
+        while (list.Step(on[^1], 1) is >= 0 and var next)
+        {
+            Assert.True(next > on[^1]);
+            on.Add(next);
+        }
+
+        Assert.Equal(starts, on);
+        on.Reverse();
+        Assert.Equal(on[1..], on[..^1].Select(i => list.Step(i, -1)));
+        Assert.Equal(-1, list.Step(0, -1));
+
+        // From the middle of a day back is its own first.
+        Assert.Equal(0, list.Step(1, -1));
+        Assert.Equal(-1, list.Step(-1, 1));
+    }
+
+    [Fact]
+    public void S3622_a_selected_day_is_the_first_item_on_or_after_it()
+    {
+        var list = Listed();
+        Assert.Equal(0, list.First(Today.AddDays(-4)));
+        Assert.Equal(new DateOnly(2026, 12, 24), list.Days[list.First(new DateOnly(2026, 12, 24))]);
+        Assert.Equal(-1, list.First(Today.AddDays(60)));
+    }
+
+    [Fact]
+    public void S20232_finds_stand_under_their_days_in_the_order_found()
+    {
+        (DateOnly, DayItem)[] found = [(Today, new DayItem(Week[3], null)), (new DateOnly(2026, 12, 24), new DayItem(Week[8], null)), (new DateOnly(2026, 12, 21), new DayItem(Week[1], null))];
+        var list = AgendaLines.Found(Facts(), found);
+        Assert.Equal([23, 24, 21], list.Days.Select(d => d.Day));
+        Assert.All(list.Items, i => Assert.NotNull(i.Heading));
+
+        // Back and forward go through them in that order too, the past day after the coming ones.
+        Assert.Equal([1, 2, -1], Enumerable.Range(0, 3).Select(i => list.Step(i, 1)));
+        Assert.Equal([-1, 0, 1], Enumerable.Range(0, 3).Select(i => list.Step(i, -1)));
+    }
 }

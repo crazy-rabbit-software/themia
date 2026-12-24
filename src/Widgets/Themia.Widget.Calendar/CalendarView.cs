@@ -38,7 +38,7 @@ namespace Themia.App.Widgets;
 /// <para>
 /// [S-2701] The view owns no connection and no cache: everything comes through one
 /// <see cref="ICalendarData"/> load for the range its layout draws. What it keeps is the anchor day
-/// being looked at, the agenda page, and the events and birthdays of the range it last asked for.
+/// being looked at and the events and birthdays of the range it last asked for.
 /// Polls every five minutes; a context-menu Refresh asks past every cache.
 /// </para>
 /// </summary>
@@ -83,10 +83,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     private DateOnly _anchor = DateOnly.FromDateTime(DateTime.Now);
     private bool _followToday = true;
 
-    /// <summary>[S-2709] The agenda page on screen, and how many the last draw had.</summary>
-    private int _agendaPage;
-    private int _agendaPages = 1;
-
     /// <summary>The view's slot, from the card ([S-663]); unmeasured until the first layout pass.</summary>
     private WidgetArea _area;
 
@@ -124,7 +120,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _paging.Want(_forward, false);
 
         _days = FollowLinks();
-        _agenda = NewAgenda(host);
+        _list = NewList(host);
         FillHead();
     }
 
@@ -136,7 +132,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         Head.PickFirst = PickFound;
 
         _frame.Add(_content);
-        _frame.Add(RowsHost());
+        _frame.Add(_list);
         _frame.Message(_state);
 
         // [S-20839] The head stands where the body under it shows no less than it did alone.
@@ -210,7 +206,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         UseData(_widgetHost.Office is { } source ? new OfficeCalendarData(source) : null);
 
         Strings.Changed += OnLanguage;
-        _agenda.Attach();
 
         // [S-3620] The view's links: a day selected there already is shown at once.
         JoinLinks(_surface?.Links);
@@ -274,7 +269,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// </summary>
     private void ChangedStyle()
     {
-        _agendaPage = 0;
         _agendaJump = null;
 
         if (_selected is { } day)
@@ -335,7 +329,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _state.Detach();
         _status.Detach();
         ClearDrawing();
-        _agenda.Detach();
     }
 
     // -----------------------------------------------------------------------------------------
@@ -443,23 +436,15 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     /// <summary>Whether a day is in the period on screen, so the today button can hide when it would do nothing.</summary>
     private bool InView(DateOnly day) => CalendarRules.InView(Layout, _anchor, Today, Shown, day);
 
-    /// <summary>Whether the today button would do anything: today is off screen, or the agenda is past its first page.</summary>
-    private bool AwayFromToday => Layout == CalendarStyle.Agenda ? _agendaPage > 0 : !InView(Today);
+    /// <summary>Whether the today button would do anything: today is off screen, or the agenda is scrolled.</summary>
+    private bool AwayFromToday => Layout == CalendarStyle.Agenda ? _list.CanGoBack : !InView(Today);
 
-    /// <summary>[S-569] / [S-2709] One unit back or forward: the layout's period, an agenda page, or a page of what a search found ([S-20232]).</summary>
+    /// <summary>[S-569] / [S-2709] One unit back or forward: the layout's period, or a day of the agenda or of what a search found ([S-20232]).</summary>
     private void Navigate(int direction)
     {
-        if (Finding)
+        if (Finding || Layout == CalendarStyle.Agenda)
         {
-            _foundPage = Math.Clamp(_foundPage + Math.Sign(direction), 0, Math.Max(0, _foundPages - 1));
-            Render();
-            return;
-        }
-
-        if (Layout == CalendarStyle.Agenda)
-        {
-            _agendaPage = Math.Clamp(_agendaPage + Math.Sign(direction), 0, Math.Max(0, _agendaPages - 1));
-            Render();
+            Turn(direction);
             return;
         }
 
@@ -499,14 +484,14 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
                     return true;
 
                 default:
-                    return _agenda.HandleKey(key);
+                    return _list.HandleKey(key);
             }
         }
 
         if (key == WidgetKey.Escape)
         {
             // [S-3652] Escape lets the agenda's cursor go as well as the selected day.
-            var released = Layout == CalendarStyle.Agenda && _agenda.HandleKey(key);
+            var released = Layout == CalendarStyle.Agenda && _list.HandleKey(key);
             if (_selected is null)
             {
                 return released;
@@ -516,10 +501,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return true;
         }
 
-        // [S-3652] The agenda's cursor keys are its kit list's; paging and today stay the calendar's.
+        // [S-3652] The agenda's cursor keys are its list's; paging and today stay the calendar's.
         if (Layout == CalendarStyle.Agenda && CalendarFit.Key(key, Layout) == CalendarKeyCommand.None)
         {
-            return _agenda.HandleKey(key);
+            return _list.HandleKey(key);
         }
 
         var command = CalendarFit.Key(key, Layout);
@@ -574,7 +559,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     {
         _anchor = Today;
         _followToday = true;
-        _agendaPage = 0;
+        _list.GoTo(0);
         PublishRange();
         Render();
         _ = RefreshAsync(force: false);
@@ -622,12 +607,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             _shape = _shape with { Form = headed ? CalendarForm.Headed : CalendarForm.Bare };
         }
 
-        // [S-20294] With the head away the rows' list takes the status.
-        if (_agenda.TakesStatus == headed)
-        {
-            _agenda.TakesStatus = !headed;
-            KitStatus.Ask(_agenda);
-        }
     }
 
     /// <summary>[S-20823] The widest title of the year the head says.</summary>
@@ -671,7 +650,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         // The agenda and what a search found draw their rows themselves; no other style has any.
         if (!ready || !(Finding || Layout == CalendarStyle.Agenda))
         {
-            HideAgenda();
+            HideList();
         }
 
         // [S-20230] The head is part of the face: it stands in every state, the state's message under it. [S-568] It says the
@@ -723,7 +702,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
 
         if (Finding)
         {
-            DrawFound(width, height);
+            DrawFound();
             ShowNavigation(ready);
             return;
         }
@@ -738,45 +717,33 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         // [S-21880] The day, the week and the small agenda are boards.
         if (Boarded && !(Layout == CalendarStyle.Agenda && AgendaBoard.Lists(width, height)))
         {
-            HideAgenda();
+            HideList();
             DrawBoard(screen, width, height);
             ShowNavigation(ready);
             return;
         }
 
-        // [S-20930] The mark of a failed sync has its own room beside a list without a head.
-        if (Marked && _shape.Form == CalendarForm.Bare)
-        {
-            MarkAt(width - KitStatus.Side - 1, FamilySpace.S1, width);
-            width -= CalendarForms.MarkRoom;
-            _content.Margin = new Thickness(0, 0, CalendarForms.MarkRoom, 0);
-        }
-
-        DrawAgenda(width, height);
-
-        // After drawing: the agenda only knows its pages once it has fitted them.
+        DrawAgenda();
         ShowNavigation(ready);
     }
 
     /// <summary>
-    /// [S-569] [S-20231] Back and forward in the head, there whatever its pages (WR-18), each disabled where it has nowhere to
+    /// [S-569] [S-20231] Back and forward in the head, there however far a list goes (WR-18), each disabled where it has nowhere to
     /// step. [S-20823] A head too narrow for its widest title beside them has neither.
     /// </summary>
     private void ShowNavigation(bool ready)
     {
-        // [S-21895] An agenda with no room for its list has no pages.
+        // [S-21895] An agenda with no room for its list has none to turn.
         var turns = _shape.Arrows && !(_config is CalendarAgendaConfig && _shape.Face == CalendarFaceKind.Board && !Finding);
         _paging.Want(_back, ready && turns);
         _paging.Want(_forward, ready && turns);
 
-        var steps = Finding ? CalendarPaging.Pages(_foundPage, _foundPages)
-            : Layout == CalendarStyle.Agenda ? CalendarPaging.Pages(_agendaPage, _agendaPages)
-            : CalendarPaging.Periods;
+        var steps = Finding || Layout == CalendarStyle.Agenda ? new CalendarPaging(_list.CanGoBack, _list.CanGoOn) : CalendarPaging.Periods;
         ToolLine.SetEnabled(_back, steps.Back, ColourRole.TextSecondary);
         ToolLine.SetEnabled(_forward, steps.Forward, ColourRole.TextSecondary);
     }
 
-    /// <summary>The head as the config has it now; [S-20294] with it hidden the rows' list takes the status.</summary>
+    /// <summary>The head as the config has it now.</summary>
     private void ShowHead()
     {
         _frame.Show(_config.Head);
@@ -810,7 +777,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _otherMarks.Clear();
         _links.Set(LinkTopics.HoveredEvent, null);
         _days.Clear();
-        _rowDays.Clear();
         _days.Point(null);
         _content.Children.Clear();
         _content.RowDefinitions.Clear();

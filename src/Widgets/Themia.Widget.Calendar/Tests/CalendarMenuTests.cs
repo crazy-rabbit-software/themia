@@ -82,7 +82,7 @@ public sealed class CalendarMenuTests
     }
 
     [Fact]
-    public void S19200_S20045_the_weeks_offer_their_first_day_the_agenda_its_range_count_and_lines_and_none_its_rows()
+    public void S19200_S20045_the_weeks_offer_their_first_day_the_agenda_its_range_count_and_item_size_and_none_its_rows()
     {
         Assert.Equal(
             [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text()],
@@ -92,7 +92,7 @@ public sealed class CalendarMenuTests
             Build(new CalendarWeekConfig()).StyleLines.Select(l => l.Text));
         Assert.Empty(Build(new CalendarDayConfig()).StyleLines);
         Assert.Equal(
-            [Range, CalendarStr.Calendar_AgendaEvents_Label.Text(), Str.Kit_Lines.Text()],
+            [Range, CalendarStr.Calendar_AgendaEvents_Label.Text(), Str.Kit_Density.Text()],
             Build(new CalendarAgendaConfig()).StyleLines.Select(l => l.Text));
     }
 

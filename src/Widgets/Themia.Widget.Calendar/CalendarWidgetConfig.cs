@@ -7,6 +7,7 @@ using Themia.Core.Office;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
 using Themia.Widget.Calendar;
@@ -258,10 +259,10 @@ public sealed class CalendarYearConfig : CalendarKindConfig, IHasParts<CalendarY
 
 /// <summary>
 /// [S-17688] The agenda (kind <c>calendarAgenda</c>): what is coming up, grouped by day, over its range ([S-3636]), its
-/// count ([S-571]) and its rows' lines ([S-11540]); its card decides how many rows are seen ([S-20045]). The calendar's agenda style it was; not a timespan, so a widget of
+/// count ([S-571]) and its items' size ([S-21898]); its card decides how many rows are seen ([S-20045]). The calendar's agenda style it was; not a timespan, so a widget of
 /// its own beside the four.
 /// </summary>
-public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
+public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows, IListDensity
 {
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Agenda;
@@ -275,8 +276,16 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
     /// <summary>[S-20045] The rows a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     int IKitRows.Rows => CalendarSizing.NaturalAgendaRows;
 
-    /// <summary>[S-11540] One line a row, or two (the span, where and who on the second).</summary>
-    public int Lines { get; set; } = 1;
+    /// <summary>[S-21898] Its items' size: Dense new (the time over its end, the name over where and who).</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Dense;
+
+    int IKitRows.Lines
+    {
+        get => ItemDensities.Lines(Density);
+        set => Density = ItemDensities.WithLines(Density, value);
+    }
+
+    bool IKitRows.OffersLines => false;
 
     [JsonIgnore]
     public int EffectiveAgendaCount => Math.Clamp(AgendaCount, 1, 100);
@@ -288,7 +297,7 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
     public override CalendarPeriod Period => new(EffectiveWeekStart, AgendaDays: EffectiveAgendaDays);
 
     [JsonIgnore]
-    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaLines];
+    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaSize];
 
     protected override void RepairOwn(List<string> repairs)
     {
@@ -305,10 +314,10 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
             AgendaDays = EffectiveAgendaDays;
         }
 
-        if (Lines != KitSizing.ClampLines(Lines))
+        if (!Enum.IsDefined(Density))
         {
-            repairs.Add($"calendar agenda lines {Lines} were out of range");
-            Lines = KitSizing.ClampLines(Lines);
+            repairs.Add($"calendar agenda density {(int)Density} is unknown");
+            Density = ItemDensity.Dense;
         }
     }
 
@@ -317,7 +326,7 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
         var copy = CopyKindTo(new CalendarAgendaConfig());
         copy.AgendaCount = AgendaCount;
         copy.AgendaDays = AgendaDays;
-        copy.Lines = Lines;
+        copy.Density = Density;
         return copy;
     }
 }

@@ -52,22 +52,9 @@ public sealed class CalendarShareTests
     }
 
     [Fact]
-    public void S3622_the_agenda_keeps_its_range_and_turns_to_the_page_holding_the_day()
+    public void S3622_the_agenda_keeps_its_range_when_a_day_is_selected()
     {
         Assert.Equal(Today, CalendarShare.AnchorFor(CalendarStyle.Agenda, Today, Today.AddDays(9)));
-
-        // Rows: two today, two tomorrow, one in three days, three in a week; pages start at rows 0, 3, 6.
-        DateOnly[] days = [Today, Today, Today.AddDays(1), Today.AddDays(1), Today.AddDays(3), Today.AddDays(7), Today.AddDays(7), Today.AddDays(7)];
-        int[] pages = [0, 3, 6];
-
-        Assert.Equal(0, CalendarShare.AgendaPageOf(days, pages, Today));
-        Assert.Equal(0, CalendarShare.AgendaPageOf(days, pages, Today.AddDays(1)));
-        Assert.Equal(1, CalendarShare.AgendaPageOf(days, pages, Today.AddDays(2)));
-        Assert.Equal(1, CalendarShare.AgendaPageOf(days, pages, Today.AddDays(3)));
-        Assert.Equal(1, CalendarShare.AgendaPageOf(days, pages, Today.AddDays(6)));
-        Assert.Equal(0, CalendarShare.AgendaPageOf(days, pages, Today.AddDays(-4)));
-        Assert.Null(CalendarShare.AgendaPageOf(days, pages, Today.AddDays(8)));
-        Assert.Null(CalendarShare.AgendaPageOf([], [0], Today));
     }
 
     [Fact]

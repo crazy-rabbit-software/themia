@@ -40,48 +40,10 @@ public static class CalendarShare
     /// <summary>
     /// [S-3621] The day a widget shows once <paramref name="selected"/> is the selection: the month,
     /// week, day and year bring it into view (their anchor becomes it, so a month pages only when the
-    /// day is in another month); the agenda keeps its own range and moves its page instead ([S-3622]).
+    /// day is in another month); the agenda keeps its own range and scrolls to it instead ([S-3622]).
     /// </summary>
     public static DateOnly AnchorFor(CalendarStyle layout, DateOnly anchor, DateOnly selected)
         => layout == CalendarStyle.Agenda ? anchor : selected;
-
-    /// <summary>
-    /// [S-3622] The agenda page that holds <paramref name="date"/>: the one whose rows include the first
-    /// row on or after it. Null when every row is before it (nothing of that day or later is listed).
-    /// </summary>
-    /// <param name="days">Each row's day, in order.</param>
-    /// <param name="pages">The first row of each page, from <see cref="Themia.Sdk.Kit.KitPages.Pages"/>.</param>
-    public static int? AgendaPageOf(IReadOnlyList<DateOnly> days, IReadOnlyList<int> pages, DateOnly date)
-    {
-        ArgumentNullException.ThrowIfNull(days);
-        ArgumentNullException.ThrowIfNull(pages);
-
-        var row = -1;
-        for (var i = 0; i < days.Count; i++)
-        {
-            if (days[i] >= date)
-            {
-                row = i;
-                break;
-            }
-        }
-
-        if (row < 0 || pages.Count == 0)
-        {
-            return null;
-        }
-
-        var page = 0;
-        for (var p = 0; p < pages.Count; p++)
-        {
-            if (pages[p] <= row)
-            {
-                page = p;
-            }
-        }
-
-        return page;
-    }
 
     /// <summary>
     /// [S-3624] Where an arrow moves the keyboard's day: from the selection when the widget shows it,

@@ -36,10 +36,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   a new card stands six, five and three, and its size decides how many are seen (the agenda an `IKitRows`, root [S-19929]).
   A stored `rows` or `weekRows` is an unknown key, dropped on load; the card keeps its size. Tests `CalendarMenuTests.S19200_S20045_`,
   `CalendarHostTests.S14502_`.
-- **[S-11540]** **Agenda**: six rows new ([S-20045]) and `Lines` (1, a new one, or 2: the span,
-  where and who on the second) on the kit's rows contract ([S-2440], `IKitRows`; the schedule look's
-  rows, [S-11541]): its natural height is its rows at their optimal, 260..520 wide (a new one 300); the card shows the rows it reaches at their one size, and a resize stores none ([S-14500], [S-14502], [S-14810]);
-  one column at every width, the pages holding the rows the card holds (a day's heading takes a row). Its Layout lines add Lines after the range and the count.
+- **[S-11540]** *(Retired 2026-12-24: no Lines setting; the agenda's items have the lists' Item size, [S-21898].)*
 - **[S-11542]** **Year**: a year of small months, each at its one size ([S-21835]): a square a day (a new one's), or with **Day numbers** on (its
   part `dayNumbers`, hidden on a new card, in the Details card, [S-19003]) the day numbers under the weekday letters. 330 × 330 new, 550 × 510 with
   numbers: all twelve, four a line. What else its card says is [S-21834]'s. Tests `CalendarSizingTests.S21820_`.
@@ -122,18 +119,8 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   width holds and the hours what its height holds, stretched to fill it ([S-14410], [S-14502]: no line sets either and
   a resize stores neither). The per-column chip lists the week drew between the two looks are gone.
 
-- **[S-3650]** The agenda is the kit's paged list ([S-7035], [S-7036]): `AgendaSpec` gives its spec
-  (the schedule look on the family's rows, two columns at most) and an agenda row as a kit item: its
-  day group (the selected day's heading primary, [S-3622]), an
-  event's part on the day ("All day" between a long event's first and last day, "Now" in the strong
-  step while it is under way, start over end, the span for a narrow row), where and who, the
-  calendar's colour (a 2 px bar) when colours show; a birthday its gift (neutral: not a state), its
-  name and "Birthday". The view pages it with the head's back and forward ([S-20231]) and the keys and hooks each event's row for its
-  tooltip, its links across widgets and the click that opens it.
-- **[S-16457]** **The agenda's first line is its first day's heading at every height** (WR-4: the items stand from the top
-  in one order, only the last cut; the fourth audit of 2026-11-23: "Today · Mon, Nov 23" headed the agenda at 300 × 140 and
-  was gone at 300 × 130, "Mia Chen" first): the kit's paged list puts every page's first group's heading over its rows
-  however short the card ([S-7035]; [S-1267]'s dropped "Today" retired). Test `CalendarFitTests.S16457_`.
+- **[S-3650]** *(Retired 2026-12-24: the agenda's rows are the item base's, [S-21898].)*
+- **[S-16457]** *(Retired 2026-12-24: today has no heading, [S-21898].)*
 - **[S-16458]** **An agenda with nothing in its whole range shows the message base** (WR-46: "A list with nothing to show shows that
   base design too"): "No upcoming events." stacked and centred under the head (`MessageView`, as an empty day's list and week strip), never
   a heading over a "No events" row (what it drew until 2026-12-23, by WR-10). The first load says "Loading…" there, not that nothing is coming. Render
@@ -143,10 +130,8 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   failure vocabulary, `SyncProblems.ToFetchStatus`, when its events are from); the problem
   glyph and the ring stand in the head before its search icon in every kind (`KitStatus`, [S-20230]); the card menu's Refresh line says the age of the oldest copy.
 - **[S-3652]** The agenda's one open gesture ([S-7065]): a click focuses a row (the ring), a
-  double-click or Enter opens its event where it lives ([S-1268]); a row's menu offers Open; a birthday
-  or an event with nowhere to open offers nothing. Its cursor keys are its kit list's (Up, Down, End,
-  Enter, the Menu key; with nothing focused a key lands on the page on screen, and the cursor turns
-  the page with it); Left, Right, Page Up and Page Down page, Home goes to today, Escape lets the
+  double-click or Enter opens its event where it lives ([S-1268]); a row's menu offers Open, and Join where its meeting has a link; a birthday
+  offers nothing (`AgendaSpec.Actions`). Its cursor keys are its list's; Left, Right, Page Up and Page Down turn it by its days, Home goes to today, Escape lets the
   cursor and the selected day go. The other styles keep their click and Enter ([S-2710]).
 - **[S-3653]** The calendar is drawn from the family's tokens only (G2, 2026-10-29): every grid inside
   the card's 12 inset, Caption and Body texts at their own lines, today's accent pill or disc, the
@@ -158,7 +143,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   settings page is gone). Under Style only what the style uses ([S-3601]): the week's **Starts on**
   (the first day of the week, named, or Today); the agenda's
   **Date range** ([S-20387]) and
-  **Agenda events** (1 to 100, asked for as text, [S-3726]), Lines ([S-11540]); the month's Events as
+  **Agenda events** (1 to 100, asked for as text, [S-3726]), Item size ([S-21898]); the month's Events as
   ([S-11544]); the year's Day numbers ([S-11542]); the week and the week strip
   their **Starts on**. A day's and a week's hours, a week's days and a month day's events are the card's
   ([S-14410]): no line. Then the calendar widgets'
@@ -241,8 +226,8 @@ view), and the showcase views on the live desktop.
   paged to days without today says nothing. Back and forward go with the body. It keeps its period and its drawing while rolled up.
   With the title bar hidden there are no arrows: the keys and the card menu's Today page it.
 - **[S-20231]** **Back and forward are the head's buttons**, before the search icon: a pair ([S-16232]), there in every
-  kind and among a search's finds at every size of the card (WR-18: how many pages there are follows the card's size, so an arrow that came
-  with a second page came and went with it). A period always steps both ways; on the agenda and among finds an arrow with no page
+  kind and among a search's finds at every size of the card (WR-18: how far a list goes follows the card's size, so an arrow that came
+  with it would come and go with that). A period always steps both ways; the agenda and a search's finds turn by their days ([S-21898]), and an arrow with nothing
   that way stays in its place, disabled ([S-20513]; `CalendarPaging`). Only a state's message (no account, a problem with nothing held) and the
   first load have none. Tests `CalendarPagingTests.S20231_`. Today has no button (a
   head holds two at most, [S-6710]): it is the card menu's and the Home key's. On a narrow card the title is cut first, then
@@ -254,7 +239,7 @@ view), and the showcase views on the live desktop.
   days, the day's one, the year's twelve months, the agenda's whole date range (also past the number of events it lists). Nothing is
   fetched for a search and nothing says it looked further: page to another period to search that one. An event over several days is found once,
   on its day nearest today. A find acts as an agenda's row does ([S-3652]: a click chooses it, a double-click or Enter opens it
-  where it lives); its keys and its pages are the agenda's. Nothing found says "Nothing matches."; ending the search brings the
+  where it lives); its keys and its scrolling are the agenda's. Nothing found says "Nothing matches."; ending the search brings the
   kind's own face back. Tests `CalendarFindTests.S20232_`; renders `--state search|searching|searchClosed`.
 
 ## The calendars by timespan (CAL-SPANS)
@@ -297,7 +282,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   `CalendarSizingTests.S17686_`.
 - **[S-17687]** **Year** (`calendarYear`): its small months, the room at the right empty ([S-21835]), under how far off the next trip, holiday or birthday
   is ([S-21834]); **Day numbers** its one line. 330 × 330 new. Test `CalendarKindsTests.S17687_`.
-- **[S-17688]** **Agenda** (`calendarAgenda`): what is coming up by day ([S-3636], [S-3650], [S-11540]), a kind of its own
+- **[S-17688]** **Agenda** (`calendarAgenda`): what is coming up by day ([S-3636], [S-21898]), a kind of its own
   beside the four (no timespan); not on the gallery's Calendar & mail tab. Test `CalendarKindsTests.S17688_`.
 - **[S-20387]** **How far the agenda looks** ([S-3636]) is one slider with the steps (root [S-20122]): Today, Today and tomorrow, 3, 7, 14, 30, 90,
   180 and 365 days (`CalendarPeriod.AgendaDayPresets`); no Custom… question. A stored number between two stops is kept and
@@ -343,11 +328,9 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   day: under a head there ([S-20230]); on bare rows at the first one's end; on a month, a year or a strip in the corner their parts stand clear of, else
   in room those leave it at their end or top (`CalendarForms.MarkAt`); on a board from 100 x 100. Test `CalendarFormsTests.S20827_`.
 - **[S-20828]** *(Retired 2026-12-24 by [S-21836] and [S-21890]: no calendar is a column of seven small days.)*
-- **[S-20829]** *(For the day and the agenda's small forms: their boards, [S-21883], [S-21895].)* **Rows of events need 170**: a narrower row of the agenda's list or of what a
-  search found says its name and leaves its time to its tooltip (`AgendaSpec.In`).
+- **[S-20829]** *(Retired 2026-12-24: what a row shows at its width is the event row's rule, [S-21872].)*
 - **[S-20833]** *(Retired 2026-12-24 by [S-21836].)*
-- **[S-20834]** **No sliver of a row**: a list's last row of which a third or less would show is not drawn; the room stays free at the
-  foot. Test `CalendarFormsTests.S20834_`.
+- **[S-20834]** *(Retired 2026-12-24: the agenda's list scrolls, [S-21898].)*
 - **[S-20835]** *(Retired 2026-12-23 by [S-21821].)*
 - **[S-20836]** **What a small face says is whole**: a list of fewer rows than a new card's leaves out the day's events that are over; a
   timed block narrower than five letters is its colour alone, its time the span, else the start, else none; an empty day's
@@ -358,7 +341,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-20930]** **The mark of a failed sync has a room of its own** beside a list without a head: the list is laid in what is left. Needs a manual pass.
 - **[S-20931]** *(Retired 2026-12-23 by [S-21823].)*
 - **[S-20932]** *(Retired 2026-12-24 with [S-20826]'s cells.)*
-- **[S-20933]** *(Retired 2026-12-24: the agenda's list is one column, [S-11540]; the year's and the strip's lists are [S-21828]'s and [S-21829]'s.)*
+- **[S-20933]** *(Retired 2026-12-24: the agenda's list is one column, [S-21898]; the year's and the strip's lists are [S-21828]'s and [S-21829]'s.)*
 - **[S-20934]** **Overlapping events carry their names** in a week as wide as a new one, longer as its days widen; under that a block
   with no room for three letters at 9 is its colour. Needs a manual pass (the view's measuring).
 - **[S-20935]** **The chosen day's ring** stands inside its cell and the card's inset. Needs a manual pass.
@@ -399,7 +382,12 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
   days stand as rows under the week, the next event among them; a listed day has no names under its track. A today with nothing timed to come is not listed and keeps its names. Test `S21880_a_card_says_…`.
 - **[S-21893]** **The hours**, from 770 wide and 320 high without the title bar (in a smaller card the tracks): from the first event's hour, 32 to 80 high; today and
   a day with an overlap 1.4 wide, a past day 0.75. Each day's head says its booked time, the last line the next event, from 440 high on three lines with Join. What starts below the foot is counted: "+1 later".
-- **[S-21895]** **The agenda** (300 by 240 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′".
+- **[S-21895]** **The agenda** (300 by 230 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′".
+- **[S-21898]** **The agenda's list** (`AgendaLines` on the item base, `ItemList`) scrolls, one column at every width, and every event is an item of the lists' (focus, menu,
+  keys), in Compact, Dense (new) or Regular: 30, 40, 60 high, the next event too. Today has no heading, every later day has one (30 high); from 360 high the free
+  time between today's events stands between them ("45m free", 20 high, no item). With nothing left today the first heading is "Nothing until Thu, Dec 24".
+  Back and forward go to the first item of the day before and after (from the middle of a day back is its own first). A search's finds stand in the same list, today's under its
+  heading too. Join, on the row and in its menu, opens the meeting; a double-click opens the event. A new one stands five items: 300 by 180, 230 or 330.
 - **[S-21896]** Its title bar says the day, "Today, Dec 23", and "**4 left** · 2h 45m".
 
 ## The month, the year and the week strip (CAL-CARDS)

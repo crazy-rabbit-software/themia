@@ -40,9 +40,6 @@ public readonly record struct CalendarShape(CalendarForm Form, CalendarFaceKind 
 /// </summary>
 public static class CalendarForms
 {
-    /// <summary>[S-20829] The narrowest a row says an event's name and its time beside it.</summary>
-    public const double TimedRowWidth = 170;
-
     /// <summary>
     /// [S-20839] What the body of <paramref name="config"/>'s kind needs under a head: as much as it takes to show no less than it
     /// showed without one, in a card <paramref name="width"/> wide. The month, the year and the week strip from their one least card ([S-21820]).

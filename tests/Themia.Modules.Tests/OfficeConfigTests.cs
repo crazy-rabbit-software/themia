@@ -138,7 +138,7 @@ public sealed class OfficeConfigTests
         { "calendarStrip", ["weekFrom"] },
         { "calendarDay", [] },
         { "calendarYear", ["hiddenParts"] },
-        { "calendarAgenda", ["agendaCount", "agendaDays", "lines"] },
+        { "calendarAgenda", ["agendaCount", "agendaDays", "density"] },
     };
 
     [Theory]
@@ -161,7 +161,7 @@ public sealed class OfficeConfigTests
         { new CalendarYearConfig(), [] },
         { new CalendarWeekConfig(), [CalendarSetting.WeekFrom] },
         { new CalendarStripConfig(), [CalendarSetting.WeekFrom] },
-        { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaLines] },
+        { new CalendarAgendaConfig(), [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaSize] },
     };
 
     [Theory]
