@@ -63,12 +63,19 @@ public static class PomodoroWords
         string At(string phase) => PomodoroStr.Pomodoro_PhaseAt.Format(locale, ("phase", phase), ("time", time));
     }
 
-    /// <summary>[S-21561] [S-21563] The two facts: when it ends (or that it stands) and what comes next.</summary>
-    public static IReadOnlyList<(string Label, string Value)> Facts(Locale locale, PomodoroPlan plan, TimeZoneInfo zone) =>
+    /// <summary>
+    /// [S-21561] [S-21563] The two facts: when it ends (or that it stands) and what comes next. [S-21569] <paramref name="titled"/>: the title
+    /// bar says the phase and its round; without one the first fact does ("Focus 2 of 4", "to 10:51 AM").
+    /// </summary>
+    public static IReadOnlyList<(string Label, string Value)> Facts(Locale locale, PomodoroPlan plan, TimeZoneInfo zone, bool titled = true) =>
     [
-        plan.Ends is { } ends
-            ? (PomodoroStr.Pomodoro_Fact_Ends.Text(locale), Clock(locale, ends, zone))
-            : (PomodoroStr.Pomodoro_Fact_Timer.Text(locale), Standing(locale, plan)),
+        (titled, plan.Ends) switch
+        {
+            (true, { } ends) => (PomodoroStr.Pomodoro_Fact_Ends.Text(locale), Clock(locale, ends, zone)),
+            (true, null) => (PomodoroStr.Pomodoro_Fact_Timer.Text(locale), Standing(locale, plan)),
+            (false, { } ends) => (Names(locale, plan)[0], PomodoroStr.Pomodoro_To.Format(locale, ("time", Clock(locale, ends, zone)))),
+            (false, null) => (Names(locale, plan)[0], Standing(locale, plan)),
+        },
         (PomodoroStr.Pomodoro_Fact_Next.Text(locale), plan.Next is { } next ? PomodoroCycle.Label(locale, next) : PomodoroStr.Pomodoro_Done.Text(locale)),
     ];
 
