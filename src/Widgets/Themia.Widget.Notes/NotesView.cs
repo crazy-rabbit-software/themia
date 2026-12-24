@@ -128,7 +128,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     public NotesView(IWidgetHost host)
     {
         _host = host;
-        BuildEditor();
 
         _status = new KitStatus(host);
         _picker = _tools.Add(LinePartKind.Button, ToolLine.Button(Glyphs.ChevronDown, NotesStr.WidgetsC_Notes_ChooseNote.Text(), OnPickerClick));
@@ -139,11 +138,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         _editor.TextEdited += OnTextEdited;
 
-        // [S-14773] Whole lines at the foot: measured once the text or the box is laid out again.
-        _editor.Box.TextChanged += (_, _) => FitLinesSoon();
-        _editor.Box.SizeChanged += (_, _) => FitLinesSoon();
-        _editor.Box.GotFocus += OnEditorGotFocus;
-        _editor.Box.LostFocus += OnEditorLostFocus;
         _editor.MenuLeft += OnMenuLeft;
         _reader.Ticked += OnTicked;
         _reader.Picked += OnPicked;
@@ -182,7 +176,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         _frame.Least(static () => OneSize.FormsDecide);
         _frame.Add(_reader);
-        _frame.Add(_editor.Box);
         _frame.Add(_found);
         _frame.Add(_message);
         Children.Add(_frame);
@@ -208,7 +201,9 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
     /// </summary>
     private void BuildEditor()
     {
-        var box = _editor.Box;
+        // Nothing may wait to be laid out as the control is made (MarkdownEditor.Make).
+        UpdateLayout();
+        var box = _editor.Make();
 
         // [S-14303] The editor is the card's free field: the note's text stands from its top as written.
         FieldMark.Mark(box);
@@ -239,7 +234,13 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         box.Foreground = Family.Brush(ColourRole.TextPrimary);
 
         ScrollViewer.SetVerticalScrollBarVisibility(box, ScrollBarVisibility.Auto);
-        ScrollViewer.SetHorizontalScrollBarVisibility(box, ScrollBarVisibility.Disabled);
+
+        // [S-14773] Whole lines at the foot: measured once the text or the box is laid out again.
+        box.TextChanged += (_, _) => FitLinesSoon();
+        box.SizeChanged += (_, _) => FitLinesSoon();
+        box.GotFocus += OnEditorGotFocus;
+        box.LostFocus += OnEditorLostFocus;
+        _frame.Add(box);
     }
 
     /// <inheritdoc />
@@ -279,7 +280,6 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
         // [S-6700] The note is Body at the text size every widget follows: no size of its own.
         _editor.FontSize = FamilyType.Body.FontSize;
-        _editor.Wrap = true;
 
         Resolve();
     }
@@ -423,7 +423,11 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         _small.Visibility = Seen(small);
         _frame.Visibility = Seen(!small);
         _reader.Visibility = Seen(note && !small && !_writing);
-        _editor.Box.Visibility = Seen(note && !small && _writing);
+        if (_editor.Made)
+        {
+            _editor.Box.Visibility = Seen(note && !small && _writing);
+        }
+
         if (note || Finding)
         {
             _message.Hide();
@@ -488,7 +492,7 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private void FitLinesSoon()
     {
-        if (_fitPosted || _detached)
+        if (_fitPosted || _detached || !_editor.Made)
         {
             return;
         }
@@ -669,8 +673,12 @@ internal sealed partial class NotesView : Grid, IWidgetView, IWidgetSurfaceAware
         }
 
         _editor.TextEdited -= OnTextEdited;
-        _editor.Box.GotFocus -= OnEditorGotFocus;
-        _editor.Box.LostFocus -= OnEditorLostFocus;
+        if (_editor.Made)
+        {
+            _editor.Box.GotFocus -= OnEditorGotFocus;
+            _editor.Box.LostFocus -= OnEditorLostFocus;
+        }
+
         _editor.MenuLeft -= OnMenuLeft;
         _clock?.Dispose();
         _clock = null;

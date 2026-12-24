@@ -95,6 +95,11 @@ internal sealed partial class NotesView
 
     private void PadText()
     {
+        if (!_editor.Made)
+        {
+            return;
+        }
+
         var padding = new Thickness(TextInset.Side, TextTop, TextEnd, _editor.Box.Padding.Bottom);
         if (_editor.Box.Padding != padding)
         {
@@ -202,6 +207,11 @@ internal sealed partial class NotesView
 
     private void OpenText(int at, (int Line, double Baseline)? clicked)
     {
+        if (!_editor.Made)
+        {
+            BuildEditor();
+        }
+
         _writing = true;
         (_lead, _drop) = (0, 0);
         StandHead();
