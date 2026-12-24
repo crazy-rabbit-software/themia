@@ -7650,7 +7650,10 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   `hover`, `pressed`, `armed`, `failed`, `unavailable`. States, not sample data ([S-1863]).
   `--style tile|round` draws either style ([S-6006]). `--sizes 100x100,160x100[,range]` draws several
   in-between sizes on one page (with `range`, the min, natural and max as well). It exits 0 when it wrote its PNG and
-  1 when it did not ([S-14340]).
+  1 when it did not ([S-14340]). A state or a style the kind does not have is a usage error (exit 64) that names the kind, what was
+  asked for and what it has (the list `--render states <Kind>` prints), and so is a value an option cannot read (`--background blue`):
+  a picture never claims a look it does not show. In a batch it fails that job with the same line. Tests
+  `RenderCommandLineTests.S1917_`.
 - **[S-14340]** **Many renders in one process** (owner, 2026-11-20: "right now all the checks take a long time. try to
   optimize the checks and the usage of them as well. you dont have to test everything everytime"). Debug:
   `Themia.exe --render widget-batch <jobs.json> [--theme light|dark] [--timeout s]` draws a list of jobs

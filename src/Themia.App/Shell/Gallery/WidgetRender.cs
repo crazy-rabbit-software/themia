@@ -37,7 +37,7 @@ internal static class WidgetRender
     private const string Scope = "widget-render";
 
     /// <summary>What follows <c>--render widget</c>.</summary>
-    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix|wrap] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
+    internal const string Usage = "<Kind> <out.png> [w h] [--theme light|dark] [--state name] [--style name] [--sizes WxH,..|range|steps|matrix|wrap] [--keys k1,k2|text:abc] [--design k=v,..] [--chart area|line|bars|candles] [--detail simple|detailed] [--span s] [--config json] [--scale f] [--align left|center|right] [--background fill] [--own-items fill] [--own-item-text #RRGGBB] [--background-image path] [--wallpaper path] [--transparent] [--place-cleared] [--device locating|denied|unavailable|located] [--machine sample] [--reference] [--tree] [--layout-json out.json] [--hover fx,fy] [--pressed fx,fy]";
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
@@ -45,7 +45,8 @@ internal static class WidgetRender
         Usage,
         """
         one widget in a real card on a preview host [S-1917]: at its min, natural and max side by side, or at w h, or --sizes (range, steps: cell by cell round its natural, matrix: the review's set of boxes; wrap: the boxes named on a sheet that wraps)
-        --state: a preview state (a wrong one prints the kind's states; --render states <Kind>); --style: a styled kind's look [S-6006]
+        --state: a preview state (--render states <Kind> lists them); --style: a styled kind's look [S-6006]
+        a state or style the kind does not have, or a value an option cannot read, is an error (exit 64) that says what there is: nothing is drawn
         --design border=dashed,radius=4,preset=Midnight,vibrancy=1,...: any look token by its key [S-2142]; --chart/--detail: a graph's chart look [S-6752]
         --span: a meter's chart, or a single metric's hours, over that span [S-21973]; --config <json>: a config fragment over the kind's default [S-14962]
         --transparent: no page behind the cards (the PNG keeps their alpha); --wallpaper: the page is a screen with that wallpaper [S-2119]
@@ -54,6 +55,26 @@ internal static class WidgetRender
         scripts/item-check.py and scripts/gap-check.py judge the kinds against docs/WIDGET-RULES.md (exit 1 on a finding)
         """,
         async run => await Render(run, run.Args).ConfigureAwait(true) ? RenderCommandLine.Passed : RenderCommandLine.Failed);
+
+    /// <summary>The options whose value must be one they read, and what they take.</summary>
+    private static readonly (string Option, Func<string, bool> Reads, string Takes)[] Values =
+    [
+        ("--state", _ => true, "a preview state; --render states <Kind> lists them"),
+        ("--style", _ => true, "one of the kind's styles"),
+        ("--background", v => DesignText.Fill(v) is not null, "default, transparent or #RRGGBB[@percent]"),
+        ("--own-items", v => DesignText.Fill(v) is not null, "default, transparent or #RRGGBB[@percent]"),
+        ("--own-item-text", v => HexColor.TryParse(v, out _, out _, out _), "#RRGGBB"),
+        ("--background-image", BackgroundImage.IsImagePath, "a picture file's full path"),
+        ("--scale", v => double.TryParse(v, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _), "a number"),
+        ("--span", v => int.TryParse(v, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out _), "a whole number"),
+        ("--align", v => Enum.TryParse<ContentAlign>(v, ignoreCase: true, out var a) && Enum.IsDefined(a), "left, center or right"),
+        ("--chart", v => Enum.TryParse<ChartType>(v, ignoreCase: true, out var c) && Enum.IsDefined(c), "area, line, bars or candles"),
+        ("--detail", v => Enum.TryParse<ChartDetail>(v, ignoreCase: true, out var d) && Enum.IsDefined(d), "simple or detailed"),
+        ("--machine", v => v.Equals("sample", StringComparison.OrdinalIgnoreCase), "sample"),
+        ("--device", v => PlaceRender.Device(v) is not null, "locating, denied, unavailable or located"),
+        ("--hover", v => Fraction(v) is not null, "a point as fractions of the card: 0.5,0.3"),
+        ("--pressed", v => Fraction(v) is not null, "a point as fractions of the card: 0.5,0.3"),
+    ];
 
     /// <summary>[S-6569] The cards' own background (<c>--background</c>), Default to follow the design.</summary>
     private static FillChoice _background = new();
@@ -91,8 +112,8 @@ internal static class WidgetRender
 
     /// <summary>
     /// [S-1917] One render, on the UI thread: the widget drawn to its PNG (and what else <paramref name="args"/> ask for),
-    /// then its window closed and its services disposed. Never throws: a failure is logged and printed. True when the
-    /// PNG was written. [S-14340] The batch draws each of its jobs through it, one after another in one process, so a
+    /// then its window closed and its services disposed. A failure is logged and printed, never thrown; a wrong argument (a kind,
+    /// state or style there is none of, a value an option cannot read) throws the usage error, with no PNG. True when the PNG was written. [S-14340] The batch draws each of its jobs through it, one after another in one process, so a
     /// job's picture is the one its own <c>--render widget</c> process draws.
     /// </summary>
     internal static async Task<bool> Render(RenderRun run, IReadOnlyList<string> jobArgs)
@@ -106,6 +127,18 @@ internal static class WidgetRender
         if (!ModuleCatalog.TryFind(args[0], out var picked))
         {
             throw run.Usage($"no kind '{args[0]}' (Themia.exe --render catalog <out.json> lists them)");
+        }
+
+        // A value nobody can read, or a style the kind does not have, never draws the default under its name.
+        if (Values.Select(v => RenderCommandLine.Refusal(args, v.Option, v.Reads, v.Takes)).FirstOrDefault(r => r is not null) is { } refused)
+        {
+            throw run.Usage(refused);
+        }
+
+        if (RenderCommandLine.Option(args, "--style") is { } wanted
+            && RenderCommandLine.Unlisted(picked.Id.ToString(), "style", wanted, [.. WidgetStyles.For(picked.Id).Select(s => s.Name)], StringComparer.OrdinalIgnoreCase) is { } noStyle)
+        {
+            throw run.Usage(noStyle);
         }
 
         // [S-14340] What a render reads per card, and the stand-in device location a job before may have set, are this render's.
@@ -139,19 +172,9 @@ internal static class WidgetRender
         // [S-6590] --background-image <path>: the cards' own background image, a picture file's full path.
         _backgroundImage = RenderCommandLine.Option(args, "--background-image") is { } imagePath && BackgroundImage.IsImagePath(imagePath) ? imagePath : null;
 
-        // [S-6006] Any styled kind in one of its styles; a wrong name prints the kind's styles.
-        int? style = null;
-        if (RenderCommandLine.Option(args, "--style") is { } styleName)
-        {
-            if (WidgetStyles.Find(kind, styleName) is { } found)
-            {
-                style = found.Value;
-            }
-            else
-            {
-                Console.WriteLine($"widget: {kind} has no style '{styleName}' (has: {string.Join(", ", WidgetStyles.For(kind).Select(s => s.Name))})");
-            }
-        }
+        // [S-6006] Any styled kind in one of its styles.
+        var style = WidgetStyles.Find(kind, RenderCommandLine.Option(args, "--style"))?.Value;
+
         // [S-1829] --span seconds: a meter's chart span, to see a folded chart (an hour on a tile).
         _span = RenderCommandLine.Option(args, "--span") is { } spanText && int.TryParse(spanText, System.Globalization.NumberStyles.Integer, System.Globalization.CultureInfo.InvariantCulture, out var spanValue)
             ? spanValue
@@ -252,6 +275,12 @@ internal static class WidgetRender
 
             if (state is not null)
             {
+                // The states a kind has are its card's: known once it is built, before anything is written.
+                if (RenderCommandLine.Unlisted(kind.ToString(), "state", state, cards[0].View is IWidgetPreviewState offered ? offered.PreviewStates : [], StringComparer.Ordinal) is { } noState)
+                {
+                    throw run.Usage(noState);
+                }
+
                 // [S-22452] A state is one moment: no minute that turns while it is drawn puts this PC's clock in its place.
                 harness.Ticker.Still = true;
 
@@ -267,11 +296,6 @@ internal static class WidgetRender
                 {
                     if (card.View is IWidgetPreviewState preview)
                     {
-                        if (!preview.PreviewStates.Contains(state, StringComparer.Ordinal))
-                        {
-                            Console.WriteLine($"widget: {kind} has no state '{state}' (has: {string.Join(", ", preview.PreviewStates)})");
-                        }
-
                         await preview.ShowPreviewStateAsync(state).ConfigureAwait(true);
 
                         // [S-15809] A state drawing a config the card would set up stands under its Set up line (WR-10).
@@ -283,10 +307,6 @@ internal static class WidgetRender
                             // playing's cover alone): the card lays its edges again, as it does on a config change.
                             card.ApplyEdges();
                         }
-                    }
-                    else
-                    {
-                        Console.WriteLine($"widget: {kind} has no preview states");
                     }
                 }
 
@@ -376,7 +396,7 @@ internal static class WidgetRender
 
             return true;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not RenderUsageException)
         {
             Log.Error(Scope, "rendering the widget failed", ex);
             Console.WriteLine($"widget: failed: {ex.GetType().Name} 0x{ex.HResult:X8} {ex.Message}");

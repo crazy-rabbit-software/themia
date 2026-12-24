@@ -142,10 +142,12 @@ class Job:
         return hashlib.sha1(json.dumps(parts).encode('utf-8')).hexdigest()[:20]
 
     def args(self, png):
-        """What follows `--render widget` for this job: always a state and the sample machine, so nothing of this PC is read
-        (a kind that offers no state says so and draws its default)."""
+        """What follows `--render widget` for this job: the sample machine and its state, so nothing of this PC is read (a kind
+        that offers no state is asked for none: one it does not have is an error)."""
         args = [self.kind, png, '--sizes', self.sizes, *self.flags, '--layout-json', png + '.layout.json',
-                '--machine', 'sample', '--state', self.state or 'sample']
+                '--machine', 'sample']
+        if self.state:
+            args += ['--state', self.state]
         if self.style:
             args += ['--style', self.style]
         return args
