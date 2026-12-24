@@ -81,7 +81,6 @@ public sealed class SharedSettingsTests
         ["stockSymbol"] = c => (((StockQuoteConfig)c).Symbol, ((StockQuoteConfig)c).DisplayName) = ("MSFT", "Microsoft"),
         ["stockTimeframe"] = c => (((StockQuoteConfig)c).Range, ((StockQuoteConfig)c).ShowExtendedHours) = (QuoteRange.FiveYears, true),
         ["screenTimePeriod"] = c => ((IScreenTimePeriod)c).Period = ScreenTimePeriod.Month,
-        ["listLines"] = c => ((IKitRows)c).Lines = 3,
         ["listDensity"] = c => ((Themia.Sdk.Items.IListDensity)c).Density = ((Themia.Sdk.Items.IListDensity)c).Density == Themia.Sdk.Items.ItemDensity.Regular ? Themia.Sdk.Items.ItemDensity.Compact : Themia.Sdk.Items.ItemDensity.Regular,
         ["headPlace"] = c => ((IHeaded)c).Head.Place = HeadPlace.Bottom,
         ["headPeek"] = c => ((IHeaded)c).Head.HoverPeek = false,

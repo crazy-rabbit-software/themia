@@ -27,7 +27,7 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// </summary>
 public sealed partial class GaugeArc : Canvas
 {
-    /// <summary>[S-20720] How the gauge's sweep is drawn.</summary>
+    /// <summary>[S-17860] How the gauge's sweep is drawn.</summary>
     internal enum Line
     {
         /// <summary>The arc.</summary>
@@ -75,7 +75,7 @@ public sealed partial class GaugeArc : Canvas
         }
     }
 
-    /// <summary>[S-20725] The stroke in the scale the arc is drawn at: the track's 4 in the gauge's natural proportions.</summary>
+    /// <summary>[S-17861] The stroke in the scale the arc is drawn at: the track's 4 in the gauge's natural proportions.</summary>
     internal double Stroke
     {
         get => _stroke;
@@ -89,7 +89,7 @@ public sealed partial class GaugeArc : Canvas
         }
     }
 
-    /// <summary>[S-20720] The arc, or the same track, segments and value drawn out as a bar the length of its box.</summary>
+    /// <summary>[S-17860] The arc, or the same track, segments and value drawn out as a bar the length of its box.</summary>
     internal Line As
     {
         get => _as;

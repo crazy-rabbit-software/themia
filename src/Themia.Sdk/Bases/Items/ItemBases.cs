@@ -88,7 +88,7 @@ public static class ItemBases
     };
 
     /// <summary>
-    /// [S-18645] A new card of a single item in <paramref name="itemBase"/>: a row item or a thin one is one item tall and 300 wide,
+    /// [S-18644] A new card of a single item in <paramref name="itemBase"/>: a row item or a thin one is one item tall and 300 wide,
     /// wider where its lead, the start of its subtitle (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/> need
     /// it; the tile its one cell. <paramref name="count"/> such items (a price and its holding) stand down in a row base, side by
     /// side in the tile. [S-19403] <paramref name="whole"/>: the line is held whole, its title and subtitle
@@ -104,7 +104,7 @@ public static class ItemBases
     }
 
     /// <summary>
-    /// [S-18645] The width a row item in <paramref name="itemBase"/> draws every part at in its own size: its lead, its texts
+    /// [S-18644] The width a row item in <paramref name="itemBase"/> draws every part at in its own size: its lead, its texts
     /// (<paramref name="widestLine"/>, up to 96 unless <paramref name="whole"/>, a slider's travel), the gap and its
     /// <paramref name="end"/>, in the inset; whole DIPs.
     /// </summary>

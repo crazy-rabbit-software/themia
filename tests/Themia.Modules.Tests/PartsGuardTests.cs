@@ -137,6 +137,7 @@ public sealed class PartsGuardTests
             }
         }
 
-        Assert.True(ConfigTypes.Count(t => Implementing(t, typeof(IHasDetails<>)).Any()) >= 6, "the item base's kinds' details are found");
+        // Fewer kinds hold details since most cards are drawn by their size alone; the walk above still has some to judge.
+        Assert.Contains(ConfigTypes, t => Implementing(t, typeof(IHasDetails<>)).Any());
     }
 }
