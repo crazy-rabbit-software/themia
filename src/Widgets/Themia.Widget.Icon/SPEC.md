@@ -26,7 +26,9 @@ Tests: `Tests/IconTests.cs` (run by `tests/Themia.Modules.Tests`).
 
 - **[S-21310]** **The glyph stands on a step in the middle** (`IconArrangement`): 16, 32 or 48 by the box's short side, 80 square when new.
   It stops at 48: a larger card is room round it.
-- **[S-21311]** **Its name**, where the person gave one, stands under it (12, 14 or 20 by the box), cut with an ellipsis and whole in the tooltip.
-- **[S-21312]** **In a low box the name stands beside the glyph** where both stand whole; under 60 on either side the glyph is alone.
+- **[S-21311]** **Its name**, where the person gave one, stands under it at 12, as the names of the desktop's icons and of a fence's, cut after
+  a word and whole in the tooltip.
+- **[S-21312]** **In a low box the name stands beside the glyph** where both stand whole, from 80 wide and under 70 high; else a low or narrow
+  box has the glyph alone. A named glyph under 60 high is 16 with its name or without, so neither shrinks as the card grows.
 
 Needs a manual pass: its min, natural and max on the live desktop (showcase views, [S-1810]).

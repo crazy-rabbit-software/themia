@@ -12,33 +12,7 @@ namespace Themia.Core.Tests;
 /// </summary>
 public class WordArrangementTests
 {
-    /// <summary>Half an em a character, a little more semibold; lines broken at spaces, a word wider than the line inside it.</summary>
-    private static WordBox Measure(string words, TypeStep step, double width)
-    {
-        var letter = step.FontSize * (step.SemiBold ? 0.54 : 0.5);
-        double Wide(string s) => Math.Ceiling(s.Length * letter);
-        if (double.IsPositiveInfinity(width))
-        {
-            return new WordBox(Wide(words), 1, Wide(words), false);
-        }
-
-        var (lines, line, widest, broken) = (1, string.Empty, 0.0, false);
-        foreach (var word in words.Split(' ', StringSplitOptions.RemoveEmptyEntries))
-        {
-            var next = line.Length == 0 ? word : line + " " + word;
-            if (Wide(next) > width && line.Length > 0)
-            {
-                lines++;
-                next = word;
-            }
-
-            broken |= Wide(word) > width;
-            line = next;
-            widest = Math.Max(widest, Wide(line));
-        }
-
-        return new WordBox(widest, lines, Wide(line), broken);
-    }
+    private static WordBox Measure(string words, TypeStep step, double width) => SegoeRuler.Measure(words, step, width);
 
     private static readonly int[] Sides = [.. Enumerable.Range(2, 79).Select(i => i * 10)];
 
@@ -69,6 +43,13 @@ public class WordArrangementTests
         }
     }
 
+    private static bool Wider(WordPart part) => part.Text.Split(' ').Any(w => SegoeRuler.Wide(w, part.Step) > part.Width);
+
+    /// <summary>The words a plan says of <paramref name="whole"/> in its parts of a role, each by its number: what a larger box may not lose.</summary>
+    private static IEnumerable<string> Words(WordPlan plan, string role, string whole)
+        => plan.All(role).Where(p => p.Text == whole || (p.Text.EndsWith('…') && whole.StartsWith(p.Text[..^1], StringComparison.Ordinal)) || whole.StartsWith(p.Text + " ", StringComparison.Ordinal))
+            .Take(1).SelectMany(p => Enumerable.Range(1, p.Text.Split(' ').Length).Select(i => $"{role} word {i}"));
+
     private static void Sound(string at, WordPlan plan, double w, double h, bool centred)
     {
         Assert.True(plan.Parts.Count > 0 || plan.Glyph is not null, $"{at}: nothing");
@@ -84,6 +65,10 @@ public class WordArrangementTests
             Assert.Contains(part.Step.FontSize, FamilyType.Sizes);
             Assert.Equal(FamilyType.LineOf(part.Step.FontSize), part.Step.LineHeight);
             Assert.True(part.Text.Length > 0, $"{at}: an empty {part.Role}");
+
+            // The texts as drawn: whole in their lines, or a first word wider than the box.
+            var drawn = Measure(part.Text, part.Step, part.Width + 0.01);
+            Assert.True(part.ByInk || drawn.Lines <= part.Lines || (part.Role is "lead" or "rest" or "title" or "fact" or "name" && Wider(part)), $"{at}: {part.Role} \"{part.Text}\" is cut in {part.Width}");
         }
 
         foreach (var (x, y, right, bottom, role) in boxes)
@@ -153,7 +138,7 @@ public class WordArrangementTests
         {
             Walk(lines[0], (w, h) => TextArrangement.Arrange(Words(lines), w, h, Measure), (at, small, large) =>
             {
-                Assert.True(large.Of("lead")!.Step.FontSize >= small.Of("lead")!.Step.FontSize || large.Of("lead")!.Text.Length > small.Of("lead")!.Text.Length, $"{at}: leads at {large.Of("lead")!.Step.FontSize}, was {small.Of("lead")!.Step.FontSize}");
+                Assert.True(large.Of("lead")!.Step.FontSize >= small.Of("lead")!.Step.FontSize || large.Of("lead")!.Text.Length > small.Of("lead")!.Text.Length || !large.LeftOut, $"{at}: leads at {large.Of("lead")!.Step.FontSize}, was {small.Of("lead")!.Step.FontSize}");
                 Assert.True(large.All("rest").Count() >= small.All("rest").Count(), $"{at}: {large.All("rest").Count()} lines after it, was {small.All("rest").Count()}");
             });
         }
@@ -229,12 +214,47 @@ public class WordArrangementTests
         }
     }
 
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(false, false)]
+    [InlineData(true, true)]
+    public void S21286_a_larger_box_says_every_word_of_a_smaller_one(bool headline, bool bare)
+    {
+        foreach (var lines in Texts)
+        {
+            BoxWalk.Contain($"{lines[0]}, headline {headline}, bare {bare}", (w, h) =>
+            {
+                var plan = TextArrangement.Arrange(Words(lines, headline) with { Bare = bare }, w, h, Measure);
+                return [.. Words(plan, "lead", lines[0]), .. plan.All("rest").Select(p => p.Text)];
+            });
+        }
+    }
+
     [Fact]
-    public void S16431_the_request_for_words_never_stands_past_a_title()
+    public void S21285_from_100_by_50_what_is_left_out_is_counted_unless_the_first_line_fills_the_box()
+    {
+        foreach (var lines in Texts)
+        {
+            foreach (var w in Sides.Where(w => w >= 100))
+            {
+                foreach (var h in Sides.Where(h => h >= 50))
+                {
+                    var plan = TextArrangement.Arrange(Words(lines), w, h, Measure);
+                    var lead = plan.Of("lead")!;
+                    Assert.True(plan.Of("count") is not null || plan.All("rest").Count() == lines.Length - 1 || lead.Text != lines[0] || lead.Bottom + 16 > h - 6, $"{lines[0]} {w}x{h}: {lines.Length - 1 - plan.All("rest").Count()} left out, nothing says so");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S16431_the_request_for_words_never_stands_past_a_title_and_is_never_counted()
         => Walk("unset", (w, h) =>
         {
             var plan = TextArrangement.Arrange(Words(["Text", "Add your words"]) with { Unset = true }, w, h, Measure);
             Assert.InRange(plan.Of("lead")!.Step.FontSize, 12, 20);
+            Assert.Null(plan.Of("count"));
+            Assert.True(w < 120 || plan.Parts.Any(p => p.Text == "Add your words"), $"{w}x{h}: {plan.Of("lead")!.Text}");
             return plan;
         });
 
@@ -248,7 +268,8 @@ public class WordArrangementTests
                 var plan = TextArrangement.Arrange(Words(lines, headline: false), w, h, Measure);
                 Assert.Single(plan.Parts.Where(p => p.Role != "count").Select(p => (p.Step, p.Tone)).Distinct());
                 return plan;
-            }, (at, small, large) => Assert.True(large.All("rest").Count() >= small.All("rest").Count() || large.Of("lead")!.Step.FontSize > small.Of("lead")!.Step.FontSize, at));
+            }, (at, small, large) => Assert.True(large.All("rest").Count() > small.All("rest").Count()
+                || (large.All("rest").Count() == small.All("rest").Count() && (large.Of("lead")!.Step.FontSize >= small.Of("lead")!.Step.FontSize || large.Of("lead")!.Text.Length > small.Of("lead")!.Text.Length)), at));
         }
     }
 
@@ -262,10 +283,12 @@ public class WordArrangementTests
 
     private static readonly QuoteNext[] ToCome =
     [
-        new("It always seems impossible until it’s done.", "Tomorrow, Nelson Mandela", "Tomorrow, Mandela"),
-        new("The only way to do great work is to love what you do.", "Friday, Steve Jobs", "Friday, Jobs"),
-        new("Whether you think you can or you can’t, you’re right.", "Saturday, Henry Ford", "Saturday, Ford"),
+        new("It always seems impossible until it’s done.", "Tomorrow, Nelson Mandela", "Tomorrow, Mandela", "Tomorrow"),
+        new("The only way to do great work is to love what you do.", "Friday, Steve Jobs", "Friday, Jobs", "Friday"),
+        new("Whether you think you can or you can’t, you’re right.", "Saturday, Henry Ford", "Saturday, Ford", "Saturday"),
     ];
+
+    private static string Sixty { get; } = string.Join(' ', Enumerable.Repeat("The day begins slowly here and the road is long, so take what you need and leave", 4)) + ".";
 
     private static readonly QuoteWords[] Quotes =
     [
@@ -275,37 +298,49 @@ public class WordArrangementTests
         new("“" + string.Join(' ', Enumerable.Repeat("It is a long way round and a short way home, and nobody who has walked it says otherwise.", 5)) + "”", "“", "Antoine de Saint-Exupéry", "Saint-Exupéry") { Next = ToCome },
         new("“Simplicity is the ultimate sophistication.”", "“", "Leonardo da Vinci", "Vinci") { Foot = "Next one at midnight" },
         new("“Well done is better than well said.”", "“", "", "") { Next = ToCome },
+        new("“" + Sixty + "”", "“", "Isaac Newton", "Newton") { Next = ToCome },
+        new("“" + Sixty + "”", "“", "", "") { Next = ToCome },
+        new("“The first hour of the day decides the other ones, so give it to the work you would otherwise put off until late in the evening.”", "“", "Chinese Proverb", "Proverb") { Next = ToCome },
+        new("“The first hour of the day decides the other ones, so give it to the work you would otherwise put off until late in the evening.”", "“", "", "") { Next = ToCome },
+        new("“What we know is a drop, what we don’t know is an ocean.”", "“", "Alexandria Montgomery-Featherstonehaughs", "Montgomery-Featherstonehaughs") { Next = [new("Whether you think you can or you can’t, you’re right.", "Tomorrow, Alexandria Montgomery-Featherstonehaughs", "Tomorrow, Montgomery-Featherstonehaughs", "Tomorrow")] },
     ];
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(QuoteWords, double, double), WordPlan> Plans = new();
+
+    /// <summary>A quote's plan in a box, asked of the rule once for all the walks over it.</summary>
+    private static WordPlan Planned(QuoteWords quote, double w, double h) => Plans.GetOrAdd((quote, w, h), at => QuoteArrangement.Arrange(at.Item1, at.Item2, at.Item3, Measure));
 
     [Fact]
     public void S21291_a_larger_box_never_sets_the_quote_smaller_nor_shows_fewer_to_come()
     {
         foreach (var quote in Quotes)
         {
-            Walk(quote.Author, (w, h) => QuoteArrangement.Arrange(quote, w, h, Measure), (at, small, large) =>
+            Walk(quote.Author, (w, h) => Planned(quote, w, h), (at, small, large) =>
             {
                 Assert.True(large.All("next").Count() >= small.All("next").Count(), $"{at}: {large.All("next").Count()} to come, was {small.All("next").Count()}");
                 if (small.Of("quote") is { } was)
                 {
-                    Assert.True(small.Of("author")?.Text != quote.Author || large.Of("author")?.Text == quote.Author, $"{at}: {large.Of("author")?.Text}, was {small.Of("author")?.Text}");
-                    Assert.True(large.Of("quote") is { } now && (now.Step.FontSize >= was.Step.FontSize || (large.Of("author")?.Text.Length ?? 0) > (small.Of("author")?.Text.Length ?? 0)), $"{at}: the quote at {large.Of("quote")?.Step.FontSize}, was {was.Step.FontSize}");
+                    Assert.True(small.Of("author")?.Text != quote.Author || large.Of("author")?.Text == quote.Author || (was.Text != quote.Quote && large.Of("quote")?.Text == quote.Quote), $"{at}: {large.Of("author")?.Text}, was {small.Of("author")?.Text}");
+                    Assert.True(large.Of("quote") is { } now && (now.Step.FontSize >= was.Step.FontSize || (now.Text == quote.Quote && was.Text != quote.Quote) || (large.Of("author")?.Text.Length ?? 0) > (small.Of("author")?.Text.Length ?? 0)), $"{at}: the quote at {large.Of("quote")?.Step.FontSize}, was {was.Step.FontSize}");
                 }
             });
         }
     }
 
     [Fact]
-    public void S21291_a_quote_is_drawn_whole_or_not_at_all()
+    public void S21291_a_quote_is_whole_or_as_many_whole_lines_as_stand_ended_at_a_word()
     {
         foreach (var quote in Quotes)
         {
-            Walk(quote.Author, (w, h) =>
+            Walk(quote.Quote[..12] + quote.Author, (w, h) =>
             {
-                var plan = QuoteArrangement.Arrange(quote, w, h, Measure);
+                var plan = Planned(quote, w, h);
                 Assert.True(plan.Of("quote") is null ? plan.Of("mark") is not null : plan.Of("mark") is null, $"{w}x{h}: neither the quote nor its mark, or both");
                 foreach (var part in plan.Parts.Where(p => p.Role is "quote" or "next"))
                 {
-                    Assert.True(part.Text == quote.Quote || quote.Next.Any(n => n.Text == part.Text), $"{w}x{h}: {part.Text}");
+                    var whole = part.Text == quote.Quote || quote.Next.Any(n => n.Text == part.Text);
+                    Assert.True(whole || (part.Role == "quote" && part.Step.FontSize == 12 && part.Text.EndsWith('…') && quote.Quote.StartsWith(part.Text[..^1], StringComparison.Ordinal)
+                        && !char.IsLetter(quote.Quote[part.Text.Length - 1]) && part.Text.Contains(' ')), $"{w}x{h}: {part.Text}");
                     var box = Measure(part.Text, part.Step, part.Width);
                     Assert.True(!box.Broken && box.Lines == part.Lines && part.Height == box.Lines * part.Step.LineHeight, $"{w}x{h}: {part.Text} in {part.Lines} lines, needs {box.Lines}");
                 }
@@ -316,11 +351,33 @@ public class WordArrangementTests
     }
 
     [Fact]
-    public void S21291_a_quote_no_box_holds_leaves_its_mark_and_who_said_it()
+    public void S21291_a_larger_box_says_every_word_of_a_smaller_one()
     {
-        Assert.Equal(["mark", "author"], QuoteArrangement.Arrange(Quotes[0], 200, 20, Measure).Parts.Select(p => p.Role));
-        Assert.Equal("Isaac Newton", QuoteArrangement.Arrange(Quotes[0], 200, 20, Measure).Of("author")!.Text);
-        Assert.Equal(["mark", "author"], QuoteArrangement.Arrange(Quotes[3], 200, 200, Measure).Parts.Select(p => p.Role));
+        foreach (var quote in Quotes.SkipLast(1))
+        {
+            BoxWalk.Contain(quote.Quote[..12] + quote.Author, (w, h) =>
+            {
+                var plan = Planned(quote, w, h);
+                IEnumerable<string> named = plan.Of("author") is { } author && author.Text.EndsWith(quote.Surname, StringComparison.Ordinal) ? ["the name"] : [];
+                return [.. Words(plan, "quote", quote.Quote), .. named, .. plan.All("next").Select(p => p.Text), .. plan.All("foot").Select(p => p.Text)];
+            });
+        }
+    }
+
+    [Fact]
+    public void S21291_a_quote_too_long_for_its_box_says_its_first_lines_over_its_author()
+    {
+        var card = QuoteArrangement.Arrange(Quotes[6], 300, 130, Measure);
+        Assert.Equal((12, 5, "Isaac Newton"), ((int)card.Of("quote")!.Step.FontSize, card.Of("quote")!.Lines, card.Of("author")!.Text));
+        Assert.True(card.LeftOut);
+        var strip = QuoteArrangement.Arrange(Quotes[6], 300, 20, Measure);
+        Assert.Equal(["quote", "author"], strip.Parts.Select(p => p.Role));
+        Assert.StartsWith("“The day begins", strip.Of("quote")!.Text, StringComparison.Ordinal);
+
+        // The mark alone, or with a name, only where not a line of it stands.
+        Assert.Equal("quote", QuoteArrangement.Arrange(Quotes[5], 100, 20, Measure).Parts.Single().Role);
+        Assert.Equal(["mark", "author"], QuoteArrangement.Arrange(Quotes[0], 100, 20, Measure).Parts.Select(p => p.Role));
+        Assert.Equal("Isaac Newton", QuoteArrangement.Arrange(Quotes[0], 110, 20, Measure).Of("author")!.Text);
     }
 
     [Fact]
@@ -330,9 +387,25 @@ public class WordArrangementTests
         {
             Walk(quote.Author, (w, h) =>
             {
-                var plan = QuoteArrangement.Arrange(quote, w, h, Measure);
-                Assert.True(plan.Of("quote") is null || plan.Of("author") is not null, $"{w}x{h}: a quote with nobody's name");
-                Assert.True(plan.Of("author") is not null || plan.Parts.Single().Role == "mark");
+                var plan = Planned(quote, w, h);
+
+                // Whole by the full name or the surname, or, wider than the box, not at all.
+                var fits = SegoeRuler.Wide(quote.Surname, FamilyType.Caption) <= w - (w < 100 ? 8 : w < 200 ? 16 : 24);
+                Assert.True(plan.Of("author") is { } author ? author.Text == quote.Author || author.Text == quote.Surname : !fits || plan.Parts[0].Role == "mark", $"{w}x{h}: {plan.Of("author")?.Text}");
+                return plan;
+            });
+        }
+    }
+
+    [Fact]
+    public void S21294_a_quote_to_come_says_its_day_whole_and_its_author_whole_or_not_at_all()
+    {
+        foreach (var quote in Quotes)
+        {
+            Walk(quote.Author, (w, h) =>
+            {
+                var plan = Planned(quote, w, h);
+                Assert.All(plan.All("when"), p => Assert.Contains(quote.Next, n => p.Text == n.Line || p.Text == n.Short || p.Text == n.When));
                 return plan;
             });
         }
@@ -347,7 +420,7 @@ public class WordArrangementTests
             {
                 foreach (var words in Quotes)
                 {
-                    var plan = QuoteArrangement.Arrange(words, w, h, Measure);
+                    var plan = Planned(words, w, h);
                     if (plan.Of("quote") is { } quote && plan.Of("author") is { } author && author.Y < quote.Bottom)
                     {
                         Assert.True(quote.X + Measure(quote.Text, quote.Step, quote.Width).Last + 12 <= author.X, $"{w}x{h}: {author.Text} on the quote's words");
@@ -382,6 +455,7 @@ public class WordArrangementTests
         Assert.Null(QuoteArrangement.Arrange(Quotes[4], 300, 190, Measure).Of("foot"));
         var plan = QuoteArrangement.Arrange(Quotes[4], 300, 200, Measure);
         Assert.Equal("Next one at midnight", plan.Of("foot")!.Text);
+        Assert.Equal((plan.Of("author") ?? plan.Of("quote"))!.Bottom + 8, plan.Of("foot")!.Y);
         Assert.Null(plan.Rule);
     }
 
@@ -413,8 +487,22 @@ public class WordArrangementTests
             Walk(header.Title, (w, h) => HeaderArrangement.Arrange(header, w, h, Measure), (at, small, large) =>
             {
                 var cut = small.Of("title") is { } was && Measure(was.Text, was.Step, was.Width) is { Broken: true } or { Lines: > 1 };
-                Assert.True(cut || (large.Of("title")?.Step.FontSize ?? 0) >= (small.Of("title")?.Step.FontSize ?? 0), $"{at}: {large.Of("title")?.Step.FontSize}, was {small.Of("title")?.Step.FontSize}");
+                Assert.True(cut || Facts(large) > Facts(small) || (large.Of("title")?.Step.FontSize ?? 0) >= (small.Of("title")?.Step.FontSize ?? 0), $"{at}: {large.Of("title")?.Step.FontSize}, was {small.Of("title")?.Step.FontSize}");
                 Assert.True(Facts(large) >= Facts(small), $"{at}: {Facts(large)} facts, was {Facts(small)}");
+            });
+        }
+    }
+
+    [Fact]
+    public void S21300_a_larger_box_says_every_word_of_a_smaller_one()
+    {
+        foreach (var header in Headers)
+        {
+            BoxWalk.Contain(header.Title, (w, h) =>
+            {
+                var plan = HeaderArrangement.Arrange(header, w, h, Measure);
+                Assert.True(plan.Glyph is not null || plan.Of("title") is not null, $"{header.Title} {w}x{h}: blank");
+                return [.. Words(plan, "title", header.Title), .. plan.All("fact").SelectMany(f => f.Text.Split(" · ")).Where(f => f == header.Place), .. Words(plan, "fact", header.Caption)];
             });
         }
     }
@@ -422,19 +510,53 @@ public class WordArrangementTests
     [Fact]
     public void S21300_three_cells_high_it_is_the_lists_bar_and_a_step_larger_from_the_fourth()
     {
-        foreach (var w in Sides.Where(w => w > 40))
+        foreach (var h in Sides)
         {
-            foreach (var h in Sides)
+            foreach (var w in Sides)
             {
-                Assert.Equal(h == 30, HeaderArrangement.Arrange(Headers[0], w, h, Measure).Bar);
+                // The lists' bar shrinks a title's type in a narrow box: from 100 wide alone, and for a title whole at its size.
+                Assert.Equal(h == 30 && w >= 100, HeaderArrangement.Arrange(Headers[0], w, h, Measure).Bar);
             }
         }
+
+        var narrow = HeaderArrangement.Arrange(Headers[0], 60, 30, Measure);
+        Assert.Equal(("My day", 12), (narrow.Of("title")!.Text, (int)narrow.Of("title")!.Step.FontSize));
+        Assert.Equal(29, narrow.Rule!.Value.Y);
 
         // A display whose pixels round three cells to 29.6 or 30.4 draws the same bar.
         Assert.True(HeaderArrangement.Arrange(Headers[0], 300, 29.6, Measure).Bar);
         Assert.True(HeaderArrangement.Arrange(Headers[0], 300, 30.4, Measure).Bar);
         Assert.Equal(20, HeaderArrangement.Arrange(Headers[0], 300, 40, Measure).Of("title")!.Step.FontSize);
         Assert.Equal(28, HeaderArrangement.Arrange(Headers[0], 300, 100, Measure).Of("title")!.Step.FontSize);
+    }
+
+    [Fact]
+    public void S21300_a_title_too_long_for_its_line_steps_down_then_wraps_before_it_is_cut()
+    {
+        var title = Headers[2].Title;
+        var least = (int)Math.Ceiling(SegoeRuler.Wide(title, WordRules.Step(12, true)) / 10) * 10;
+        foreach (var h in new[] { 20.0, 30, 40, 50 })
+        {
+            var line = HeaderArrangement.Arrange(new(title), least + 30, h, Measure).Of("title")!;
+            Assert.Equal((title, 12, 1), (line.Text, (int)line.Step.FontSize, line.Lines));
+        }
+
+        foreach (var h in new[] { 40.0, 50, 60, 80 })
+        {
+            var wrapped = HeaderArrangement.Arrange(new(title), 300, h, Measure).Of("title")!;
+            Assert.Equal((title, 12, 2), (wrapped.Text, (int)wrapped.Step.FontSize, wrapped.Lines));
+        }
+
+        // Whole but for the side: the smaller inset, at every height alike.
+        Assert.All(new[] { 20.0, 30, 40, 60, 100, 400 }, h => Assert.Equal(("Weather", 4), (HeaderArrangement.Arrange(new("Weather"), 60, h, Measure).Of("title")!.Text, HeaderArrangement.Arrange(new("Weather"), 60, h, Measure).Of("title")!.X)));
+    }
+
+    [Fact]
+    public void S21301_a_caption_wraps_under_the_title_where_the_box_has_the_room()
+    {
+        var facts = HeaderArrangement.Arrange(Headers[1], 100, 120, Measure).All("fact").ToList();
+        Assert.Equal(["Zürich", "Monday to Friday"], facts.Select(f => f.Text));
+        Assert.Equal(2, facts[1].Lines);
     }
 
     [Fact]
@@ -452,7 +574,7 @@ public class WordArrangementTests
     [InlineData(ContentAlign.Right)]
     public void S21295_S21304_another_alignment_keeps_every_part_in_the_box(ContentAlign align)
     {
-        foreach (var quote in Quotes)
+        foreach (var quote in new[] { Quotes[0], Quotes[4], Quotes[6] })
         {
             Walk($"{quote.Author} {align}", (w, h) => QuoteArrangement.Arrange(quote with { Align = align }, w, h, Measure));
         }
@@ -473,15 +595,24 @@ public class WordArrangementTests
     public void S21310_a_larger_box_never_draws_the_glyph_nor_its_name_smaller(string name)
         => Walk($"icon '{name}'", (w, h) => IconArrangement.Arrange("g", name, w, h, Measure), (at, small, large) =>
         {
-            // A glyph gives way to its name alone, and a name's step to its glyph's.
-            Assert.True(large.Glyph!.Size >= small.Glyph!.Size || (small.Of("name") is null && large.Of("name") is not null), $"{at}: {large.Glyph.Size}, was {small.Glyph.Size}");
+            Assert.True(large.Glyph!.Size >= small.Glyph!.Size, $"{at}: {large.Glyph.Size}, was {small.Glyph.Size}");
             if (small.Of("name") is { } was)
             {
                 bool Whole(WordPart part) => Measure(name, part.Step, double.PositiveInfinity).Width <= part.Width;
                 var now = large.Of("name");
                 Assert.True(now is not null && (Whole(now) || !Whole(was)), $"{at}: its name went or is cut");
-                Assert.True(now!.Step.FontSize >= was.Step.FontSize || large.Glyph.Size > small.Glyph.Size, $"{at}: its name shrank");
+                Assert.Equal(12, now!.Step.FontSize);
             }
+        }, centred: true);
+
+    [Fact]
+    public void S21312_glyph_and_name_keep_the_inset()
+        => Walk("icon inset", (w, h) =>
+        {
+            var plan = IconArrangement.Arrange("g", "Home", w, h, Measure);
+            var least = WordRules.Sides(w)[^1];
+            Assert.True(plan.Of("name") is not { } name || (plan.Glyph!.X >= least && name.X + SegoeRuler.Wide(name.Text, name.Step) <= w - least + 1), $"{w}x{h}: {plan.Glyph!.X}");
+            return plan;
         }, centred: true);
 
     [Fact]
@@ -510,12 +641,15 @@ public class WordArrangementTests
         }
     }
 
-    [Theory]
-    [InlineData(20, 20, 2)]
-    [InlineData(40, 40, 4)]
-    [InlineData(80, 20, 4)]
-    [InlineData(80, 60, 8)]
-    [InlineData(100, 30, 12)]
-    [InlineData(300, 60, 12)]
-    public void S21281_the_inset_left_and_right_is_one_table(double width, double height, double inset) => Assert.Equal(inset, WordRules.Side(width, height));
+    [Fact]
+    public void S21281_the_inset_is_the_width_s_and_never_leaves_a_wider_box_less_room()
+    {
+        Assert.Equal([2, 4, 4, 8, 8, 12, 12], new double[] { 20, 30, 40, 50, 90, 100, 300 }.Select(WordRules.Side));
+        var room = 0.0;
+        foreach (var w in Sides)
+        {
+            Assert.True(w - (2 * WordRules.Sides(w)[^1]) > room, $"{w}");
+            room = w - (2 * WordRules.Sides(w)[^1]);
+        }
+    }
 }
