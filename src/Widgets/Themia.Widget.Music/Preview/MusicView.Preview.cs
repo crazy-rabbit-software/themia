@@ -9,8 +9,10 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// Debug renders only: <c>sample</c> is Now playing's sample (<see cref="ShowSampleAsync"/>); <c>playing</c> it playing;
-/// <c>noArt</c> a track with no cover; <c>long</c> a long title and artist on an hour-long track (the times' widest template);
-/// <c>idle</c> a session with no track in it and <c>noSession</c> no player at all, the face kept ([S-16508]). [S-16515] And
+/// <c>noArt</c> a track with no cover; <c>long</c> a long title and artist on an hour-long track;
+/// [S-21092] <c>hour</c> the sample on an hour-long track and <c>short</c> it with a title of two letters (the parts stand as they do in the sample);
+/// [S-21084] <c>stream</c> a track without a length and <c>noSeek</c> one that takes no position;
+/// <c>idle</c> a session with no track in it and <c>noSession</c> no player at all, the face kept ([S-16508]), and <c>loading</c> before the first reading. [S-16515] And
 /// the element sets the folds and the page make, each the sample in that set, the card sized by it (<see cref="DrawnConfig"/>):
 /// <c>coverOnly</c> (a placed cover), <c>progressOnly</c> (a placed progress), <c>textsTransport</c> (the track as it was),
 /// <c>transportOnly</c>, <c>playOnly</c> and <c>titleOnly</c>.
@@ -32,7 +34,7 @@ internal sealed partial class MusicView : IWidgetPreviewState
     private MusicConfig? _drawn;
 
     public IReadOnlyList<string> PreviewStates { get; } =
-        ["sample", "playing", "noArt", "long", "idle", "noSession", .. Sets.Keys];
+        ["sample", "playing", "noArt", "long", "hour", "short", "stream", "noSeek", "idle", "noSession", "loading", .. Sets.Keys];
 
     /// <summary>[S-11603] An element-set state is drawn at the size its set makes.</summary>
     public WidgetConfig? DrawnConfig => _drawn;
@@ -66,6 +68,17 @@ internal sealed partial class MusicView : IWidgetPreviewState
                     Album = "Collected Recordings, Volume Two",
                     Timeline = new TrackTimeline(TimeSpan.FromSeconds(2591), TimeSpan.FromSeconds(3750)),
                 }, art: true);
+            case "hour":
+                return ShowTrackAsync(sample with { Timeline = new TrackTimeline(TimeSpan.FromSeconds(3750), TimeSpan.FromSeconds(8509)) }, art: true);
+            case "short":
+                return ShowTrackAsync(sample with { Title = "Go" }, art: true);
+            case "stream":
+                return ShowTrackAsync(sample with { Timeline = new TrackTimeline(TimeSpan.FromSeconds(74), TimeSpan.Zero) }, art: true);
+            case "noSeek":
+                return ShowTrackAsync(sample with { CanSeek = false }, art: true);
+            case "loading":
+                _feed.Show(NowPlaying.Of(MusicState.Loading));
+                return Task.CompletedTask;
             case "idle":
                 _feed.Show(NowPlaying.Of(MusicState.Idle));
                 return Task.CompletedTask;
