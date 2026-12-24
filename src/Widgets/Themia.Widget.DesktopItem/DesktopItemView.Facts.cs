@@ -85,8 +85,7 @@ internal sealed partial class DesktopItemView
     {
         if (_face is { } face && _cell.Facts is { } facts)
         {
-            facts.Ink(ground is not null, ink, face.LevelRole, _look.IsRow);
-            facts.Hide(answer: _box is not null);
+            facts.Ink(ground is not null, ink, face.LevelRole, _look.IsRow, renaming: _box is not null);
         }
     }
 

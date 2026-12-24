@@ -15305,7 +15305,7 @@ module's `FenceTests`.
 - **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
   the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), and nothing moves when the
   thing goes away or comes back. The fact is drawn as the name is: `WallpaperLabel` on the wallpaper, the fence's inks in one, in
-  a list row right of the name or under it. Being renamed, the box covers the fact and holds the whole name. In a view of icons
+  a list row right of the name or under it. While it is renamed neither the fact nor the level is drawn: the box stands there and holds the whole name. In a view of icons
   alone the fact is on the hover plate. Tests `DeskThingCellTests.S21770_`.
 - **[S-21771]** **A desktop icon warns by weight and level, a list widget's cell by the value's colour** ([S-19941]): coloured text dies
   on a wallpaper, so a nearly full drive's and a low battery's words are semibold in the name's own ink.
