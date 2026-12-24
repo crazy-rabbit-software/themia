@@ -860,7 +860,7 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   waiting for setup ([S-1862]), an online widget's states (the kit's), a list whose items are data that
   is simply not there (Bluetooth devices, notifications, removable drives, a drive not connected:
   their own states stay), and the properties menu (its options stay hidden where they change nothing).
-  As built: Brightness [S-4445], Volume (the face kept with "--", WR-48), Mixer (the message base since [S-19762]), Battery details and GPU
+  As built: Brightness [S-4445], Volume ([S-21016]), Mixer ([S-19762]), Battery details and GPU
   details ([S-1942]), GPU [S-433], Audio visualizer [S-14265], the quick-setting toggles ([S-3904]: their
   own item in its disabled state) and the power buttons (already so). The Battery is a device item: no battery is its
   line saying so, no reading ([S-17182]).
@@ -4059,8 +4059,8 @@ also allow me to create "groups" by connecting the widgets in the editor togethe
   have places it writes it unchanged; over one saved without places it converts it the same way. No load-time reader of the
   old shape exists: a file without places is repaired loudly where read ([S-17222]).
 - **[S-17226]** **Volume in Quick settings** (owner, 2026-11-24: *"volume slider should go into the quick settings too"*): the
-  Volume widget has its own section there, "Volume", under Brightness's, a wide box (24 by 3 blocks: the thin row's 30, its default), drawn
-  as Brightness's item so the two read as a pair ([S-19750], [S-19755]); no longer on Media. The Mixer stays on Media.
+  Volume widget has its own section there, "Volume", under Brightness's, a wide box (its natural 300 × 60), drawn
+  as Brightness's item so the two read as a pair ([S-21007]); no longer on Media. The Mixer stays on Media.
 
 The owner's widget review (owner, 2026-12-06: *"i want to review every widget we have in themia now. i want to do this very
 easily though. somehow i need to be able per widget to add a comment for you, to have a few premade comments ... also have the
@@ -12478,8 +12478,7 @@ placement they will just be a collection of regular widgets like any others").
   split into multiple widgets"; `music`, [S-16500]) under its header: Now playing in Side, every element shown
   (400 × 60), Now playing, large as its Cover (300 × 380, `"style": "cover"`). Tests `ReadyMadeGroupsTests` (the rules of
   [S-2472]).
-- **[S-11341]** **Sound**: the volume (300 × 30, its thin row since [S-19750]) over the mixer (300 × 120, its four
-  thin rows, [S-19760], its header hidden: the first atom carries the header).
+- **[S-11341]** **Sound**: the volume (300 × 30, its one line, [S-21013]) over the mixer (300 × 150, its title bar and four apps).
 - **[S-11342]** **Quick settings**: Wi-Fi, Bluetooth, Do not disturb and Night light, four Medium tiles
   (120) in a row.
 - **[S-11343]** **Power**: Lock, Sleep, Restart and Shut down, four Medium tiles (120) in a row.

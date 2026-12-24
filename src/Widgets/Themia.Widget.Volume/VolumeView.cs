@@ -2,6 +2,7 @@ using Glyphs = Themia.App.Shell.Glyphs;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
@@ -11,17 +12,17 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk;
-using Themia.Sdk.Items;
-using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Cards;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Widget.Volume;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-19750] The master level of an output device as one item of the bases (<see cref="VolumeFace"/>, drawn by an
-/// <see cref="ItemFace"/> in its style's base): the speaker in its state as the lead (a press mutes), the title over the slider
-/// part on the row item ([S-19740]), on one line with it on the thin row, the level as the value; the tile shows the level and its
-/// bar. A click elsewhere on the card opens Windows' Sound page.
+/// [S-21013] The master level of an output device: the level's card (<see cref="VolumeCard"/>, drawn by a <see cref="LevelCardView"/>)
+/// with its mute button, the outputs (a press uses one, [S-21014]) and the apps that are heard ([S-21015]) as the card has room. A click
+/// elsewhere on the card opens Windows' Sound page.
 /// <para>
 /// [S-1220] Kept current by Core Audio's own volume notification (through the shared
 /// <see cref="CoreAudio"/> worker) rather than by a poll, so the slider follows the volume keys,
@@ -29,17 +30,20 @@ namespace Themia.App.Widgets;
 /// the hand on it — while the thumb is held, snapshots leave it alone, and a dragged level is held
 /// on screen until Windows confirms it.
 /// </para>
-/// <para>
-/// [S-2731] Muted, the level is drawn in the disabled role and the speaker crossed out; the slider stands at 0.
-/// </para>
 /// </summary>
-internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetContextActions
+internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetContextActions, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => VolumeModule.Opens;
 
     private readonly AudioFeed _feed;
-    private readonly ItemFace _face;
+    /// <summary>[S-20056] The card's parts keep their own sides.</summary>
+    public ContentInset Inset => ContentInset.None;
+
+    /// <inheritdoc />
+    public bool OwnsTopEdge => true;
+
+    private readonly LevelCardView _card;
     private readonly OpensLight _opensLight;
 
     /// <summary>
@@ -51,6 +55,9 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
     private VolumeConfig _config = new();
     private IWidgetSurface? _surface;
     private AudioSnapshot? _snapshot;
+    private WidgetArea _area;
+    private readonly Dictionary<int, Ellipse> _rings = [];
+    private readonly Dictionary<int, (Grid Lead, AppIconLead Icon)> _icons = [];
     private Dictionary<string, double> _overrides = new(StringComparer.Ordinal);
 
     /// <summary>[S-2732] The part of a wheel notch not spent yet (a touchpad reports a notch in pieces).</summary>
@@ -64,9 +71,19 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
     public VolumeView(IWidgetHost host)
     {
         _feed = new AudioFeed(host.Audio, OnSnapshot);
-        FlowDirection = FlowDirection.LeftToRight;
-        _face = new ItemFace(host);
-        Children.Add(_face);
+        _card = new LevelCardView((width, height, wide, bare) => VolumeCard.Of(width, height, wide, bare, Shown()))
+        {
+            MuteLook = () => Current() is { } now
+                ? (AudioLook.OutputGlyph(now.Level, now.Muted), (now.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text())
+                : (Glyphs.Volume3, Str.Mixer_Mute.Text()),
+            Lead = Lead,
+            Presses = rows => rows == VolumeCard.Outputs && _config.AllowControl,
+        };
+        _card.Moved += (_, value) => OnSliderChanged(value);
+        _card.HeldChanged += (_, held) => OnHeld(held);
+        _card.MutePressed += () => ToggleMute();
+        _card.RowPressed += (_, row) => PickDevice(Outputs().ElementAtOrDefault(row));
+        Children.Add(_card);
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
 
         // [S-2732] The wheel anywhere on the card, not only over the slider's track. A clear background makes the card's empty
@@ -92,8 +109,15 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
         ApplyConfig(config);
     }
 
-    /// <summary>The box only: what the card shows does not change with it ([S-2438]).</summary>
-    public void ApplySize(WidgetArea area) => _face.Size(area);
+    /// <summary>[S-21015] The card lays itself out in its box; whether it needs the apps that are heard follows the size.</summary>
+    public void ApplySize(WidgetArea area)
+    {
+        _area = area;
+        Want();
+    }
+
+    /// <summary>[S-20056] On its card, or transparent without padding.</summary>
+    public void ApplyGround(WidgetGround ground) => _card.Bare = ground == WidgetGround.Transparent;
 
     /// <summary>[S-1110] The next lay-out re-reads every text.</summary>
     private void OnLanguage(Locale locale) => Lay();
@@ -133,7 +157,16 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
             : (output.Level, output.Muted);
     }
 
-    /// <summary>[S-2730] Runs on a new area, a new config and a new snapshot.</summary>
+    /// <summary>What it asks Core Audio for: the device, and its apps while the card can say them.</summary>
+    private void Want()
+    {
+        if (!_detached && !_frozen)
+        {
+            _feed.Want(new AudioWant(_config.DeviceId, Sessions: _area.IsMeasured && VolumeCard.ReadsApps(_area.Width, _area.Height, _snapshot?.Devices.Count ?? 0)));
+        }
+    }
+
+    /// <summary>[S-21013] Runs on a new config and a new snapshot.</summary>
     private void Lay()
     {
         if (_detached)
@@ -141,52 +174,78 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
             return;
         }
 
-        if (!_frozen)
+        Want();
+        if (_snapshot?.Output is { } output)
         {
-            _feed.Want(new AudioWant(_config.DeviceId, Sessions: false));
+            // [S-446] Keep a dragged level until a snapshot confirms it.
+            _overrides = MixerRules.ReconcileOverrides(_overrides, [new MixerRow(MixerRules.MasterKey, string.Empty, null, output.Level, output.Muted, true, false, 0)]);
         }
 
-        if (_snapshot is not { } snapshot)
+        // [S-1940] No device to set (none, the chosen one not connected, Core Audio not answering): why, whole, on hover.
+        ToolTipService.SetToolTip(this, _snapshot?.Status switch
         {
-            // Until Core Audio first answers: the face with "--" beside the disabled slider, no reason ([S-12813]).
-            Show(VolumeFace.Item(null, muted: false, canSet: false, null, () => ToggleMute(), OnSliderChanged, OnHeld));
-            return;
-        }
-
-        if (snapshot.Status != AudioStatus.Ready || snapshot.Output is null)
-        {
-            // [S-1940] No device to set (none, the chosen one not connected, Core Audio not answering): the face stays (WR-48),
-            // the speaker and the slider disabled at the middle ([S-1941]), "--", the reason on hover.
-            var reason = snapshot.Status switch
-            {
-                AudioStatus.DeviceMissing => VolumeStr.WidgetsC_Volume_NotConnected.Format(("device", AudioRules.DeviceName(_config.DeviceId, snapshot.Devices, _config.DeviceName))),
-                AudioStatus.NoDevice => VolumeStr.WidgetsC_Volume_NoDevice.Text(),
-                _ => VolumeStr.WidgetsC_Volume_Unavailable.Text(),
-            };
-            Show(VolumeFace.Item(null, muted: false, canSet: false, reason, () => ToggleMute(), OnSliderChanged, OnHeld));
-            return;
-        }
-
-        // [S-446] Keep a dragged level until a snapshot confirms it.
-        var master = new MixerRow(MixerRules.MasterKey, string.Empty, null, snapshot.Output.Level, snapshot.Output.Muted, true, false, 0);
-        _overrides = MixerRules.ReconcileOverrides(_overrides, [master]);
-
-        if (Current() is not { } level)
-        {
-            return;
-        }
-
-        // Read-only is a state of the controls, not a reason to hide them: a greyed slider still shows the level, and a card
-        // that drops its slider when control is switched off looks like a different widget.
-        Show(VolumeFace.Item(level.Level, level.Muted, _config.AllowControl, null, () => ToggleMute(), OnSliderChanged, OnHeld));
+            AudioStatus.DeviceMissing => Missing(),
+            AudioStatus.NoDevice => VolumeStr.Volume_NoOutputConnected.Text(),
+            AudioStatus.Unavailable => VolumeStr.WidgetsC_Volume_Unavailable.Text(),
+            _ => null,
+        });
+        _card.Changed();
     }
 
-    /// <summary>[S-19750] The item on its style's base; the card's tooltip its words.</summary>
-    private void Show(Item item)
+    private string Missing() => VolumeStr.WidgetsC_Volume_NotConnected.Format(("device", AudioRules.DeviceName(_config.DeviceId, _snapshot?.Devices ?? [], _config.DeviceName)));
+
+    /// <summary>[S-21014] The outputs connected, the one in use first.</summary>
+    private IReadOnlyList<AudioDevice> Outputs() => VolumeCard.Order(_snapshot?.Devices ?? [], _snapshot?.Output?.Id);
+
+    /// <summary>[S-21015] The apps that are heard.</summary>
+    private IReadOnlyList<MixerRow> Heard() => PlayingApps.Heard(_snapshot?.Sessions ?? []);
+
+    /// <summary>What the card shows now, asked for as it is laid out.</summary>
+    private ShownVolume Shown()
     {
-        ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
-        _face.In(_config);
-        _face.Show(item, VolumeFace.Draw(Strings.Current));
+        if (_snapshot is not { } snapshot)
+        {
+            return new ShownVolume(null, 0, false, _config.AllowControl, string.Empty, [], []);
+        }
+
+        var now = Current();
+        var status = snapshot.Status == AudioStatus.Ready && now is null ? AudioStatus.Unavailable : snapshot.Status;
+        return new ShownVolume(status, now?.Level ?? 0, now?.Muted ?? false, _config.AllowControl, snapshot.Output?.Name ?? string.Empty, Outputs(), Heard(), status == AudioStatus.DeviceMissing ? Missing() : string.Empty);
+    }
+
+    /// <summary>The mark before a row: an output's ring, filled in the accent where it is the one in use; an app's icon.</summary>
+    private FrameworkElement? Lead(int rows, int row)
+    {
+        if (rows == VolumeCard.Outputs)
+        {
+            if (!_rings.TryGetValue(row, out var ring))
+            {
+                _rings[row] = ring = new Ellipse();
+            }
+
+            var used = Outputs().ElementAtOrDefault(row)?.Id == _snapshot?.Output?.Id;
+            ring.StrokeThickness = used ? FamilySpace.S1 + FamilyShape.Hairline : FamilyShape.Stroke;
+            ring.Stroke = Family.Brush(used ? ColourRole.Accent : ColourRole.TextSecondary);
+            return ring;
+        }
+
+        if (Heard().ElementAtOrDefault(row) is not { } app)
+        {
+            return null;
+        }
+
+        if (!_icons.TryGetValue(row, out var drawn))
+        {
+            var glyph = Family.Glyph(Glyphs.Apps);
+            var lead = new Grid();
+            drawn = (lead, new AppIconLead(glyph, () => this));
+            lead.Children.Add(glyph);
+            lead.Children.Add(drawn.Icon.Image);
+            _icons[row] = drawn;
+        }
+
+        drawn.Icon.Show(app.Path);
+        return drawn.Lead;
     }
 
     // ---- writes -------------------------------------------------------------------------------
@@ -234,10 +293,10 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
         return true;
     }
 
-    /// <summary>[S-19740] The thumb taken or let go; let go, the card shows what the machine holds now (a held level stays until confirmed).</summary>
+    /// <summary>[S-21008] The thumb taken or let go; let go, the card shows what the machine holds now (a held level stays until confirmed).</summary>
     private void OnHeld(bool held)
     {
-        // A held thumb is the base's to keep still (a snapshot never moves it); let go, the card catches up.
+        // A held thumb is the slider's to keep still (a snapshot never moves it); let go, the card catches up.
         if (!held)
         {
             Lay();
