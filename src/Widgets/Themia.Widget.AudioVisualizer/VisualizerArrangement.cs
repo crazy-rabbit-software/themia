@@ -67,7 +67,13 @@ public static class VisualizerArrangement
     /// <summary>From this width the name is Strong; a narrower card keeps it in Caption, so more of it is read.</summary>
     public const double StrongWidth = 140;
 
-    /// <summary>From this width a low box has room for the artist at its end, and a ring stands beside its words.</summary>
+    /// <summary>From this width a low box has the artist at its line's end: the name keeps what it had without it (<see cref="LineName"/>).</summary>
+    public const double LineWidth = 300;
+
+    /// <summary>The least the name keeps of a line it shares: its room in the widest card that shows it alone.</summary>
+    private const double LineName = 176;
+
+    /// <summary>From this width a ring stands beside its words.</summary>
     public const double PairWidth = 200;
 
     /// <summary>From this width the album follows the artist.</summary>
@@ -80,7 +86,7 @@ public static class VisualizerArrangement
     public const double LargeBesideHeight = 160;
 
     /// <summary>What a ring beside its words leaves them at the least.</summary>
-    public const double BesideWords = 104;
+    public const double BesideWords = 104, LargeBesideWords = 200;
 
     /// <summary>The least height a graph under words is worth; with less the words go.</summary>
     private const double LeastGraph = FamilySpace.S4;
@@ -129,8 +135,9 @@ public static class VisualizerArrangement
         double top;
         if (height < BlockHeight)
         {
+            var by = Math.Floor(Math.Min(room / 2, room - LineName - FamilySpace.ColumnGap));
             var at = new VisualizerBox(FamilySpace.Inset, FamilySpace.S1, room, Math.Max(line, Line(FamilyType.Body)));
-            face = new VisualizerFace(at, title, width >= PairWidth ? at : VisualizerBox.None, artist, false, default, 0, 0);
+            face = new VisualizerFace(at, title, width >= LineWidth ? new VisualizerBox(at.Right - by, at.Y, by, at.Height) : VisualizerBox.None, artist, false, default, 0, 0);
             top = at.Bottom + FamilySpace.S2;
         }
         else
@@ -150,9 +157,9 @@ public static class VisualizerArrangement
     private static VisualizerFace? Beside(double width, double height)
     {
         var gap = height < BlockHeight || width < 260 ? FamilySpace.S3 : FamilySpace.S6;
-        var margin = height < WordsHeight ? FamilySpace.S2 : height < BlockHeight ? FamilySpace.S4 : FamilySpace.S6;
-        var side = Math.Min(height - margin, width - (2 * FamilySpace.Inset) - gap - BesideWords);
         var large = width >= LargeWidth && height >= LargeBesideHeight;
+        var margin = height < WordsHeight ? FamilySpace.S2 : height < BlockHeight ? FamilySpace.S4 : FamilySpace.S6;
+        var side = Math.Min(height - margin, width - (2 * FamilySpace.Inset) - gap - (large ? LargeBesideWords : BesideWords));
         var title = large ? FamilyType.Title : FamilyType.BodyStrong;
         var artist = large ? FamilyType.Body : FamilyType.Caption;
         var both = height >= WordsHeight;

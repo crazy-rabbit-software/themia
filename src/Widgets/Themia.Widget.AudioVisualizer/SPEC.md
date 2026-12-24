@@ -22,7 +22,7 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|notra
   Wave, each said once in the log at load. Their names still find the widget in search ([S-943]).
 - **[S-21333]** **The arrangement is one pure rule** (`VisualizerArrangement.For`): under 100 wide or 60 high the graph has the
   whole card; from there the track's name stands over it (Strong; Caption under 140 wide), the artist at its line's end from
-  200 wide in a card under 100 high, under it from 100 high; from 400 × 200 Title and Body. The album follows the artist from
+  300 wide in a card under 100 high, where the name keeps the 176 it had alone, under it from 100 high; from 400 × 200 Title and Body. The album follows the artist from
   300 wide, the two one text that may end in an ellipsis. A larger card never says less nor smaller. Where a large text size leaves the graph
   under 16 the words go. Words keep 12 from both sides on every ground; the wave runs to the card's edges.
 - **[S-21334]** **Wave and Bars.** The wave: one point every 8 wide, 5 to the analyser's 24, a curve through them clamped into its
@@ -30,7 +30,7 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|notra
   each the wash with a 2 line at its level. A point or bar is the loudest band of its group; a bad level is silence.
 - **[S-21335]** **Ring**: spokes from half its radius outwards, the bass at the top, the left half the right's mirror; 12 under 30
   across, 24 under 80, 48 from there. In the middle under its words; from 200 wide and twice as wide as high it stands at the
-  left and the words beside it (one line under 60 high; Title from 400 × 160).
+  left and the words beside it (one line under 60 high; Title from 400 × 160, where the ring leaves the words 200).
 - **[S-21336]** **What is playing** (the part `VisualizerPart.Playing`, shown on a new card, [S-19000]; the right-click menu's "What is playing"): the title, artist and album of
   Windows' media session (`IWidgetHost.Media`), only while it says something plays. Off, the graph alone, and the session is not
   read.

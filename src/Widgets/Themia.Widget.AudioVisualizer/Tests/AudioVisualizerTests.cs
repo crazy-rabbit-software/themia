@@ -57,6 +57,7 @@ public class AudioVisualizerTests
     [InlineData(800, 200, 20, true, 14)]
     [InlineData(300, 60, 14, true, 12)]
     [InlineData(150, 60, 14, false, 0)]
+    [InlineData(290, 60, 14, false, 0)]
     public void S21333_the_words_steps(double width, double height, double title, bool artist, double under)
     {
         var face = Face(AudioVisualizerStyle.Wave, width, height);
@@ -156,6 +157,27 @@ public class AudioVisualizerTests
                 NeverLess(face, Face(style, width + 10, height), $"{style} {width}x{height} wider");
                 NeverLess(face, Face(style, width, height + 10), $"{style} {width}x{height} higher");
             }
+        }
+    }
+
+    [Fact]
+    public void S21333_the_artist_at_the_lines_end_never_costs_the_name_its_room()
+    {
+        var alone = Face(AudioVisualizerStyle.Wave, 190, 60).Title.Width;
+        for (var width = 200; width <= 800; width += 10)
+        {
+            var face = Face(AudioVisualizerStyle.Wave, width, 60);
+            Assert.True(face.Title.Width - (face.OneLine ? face.Artist.Width + 12 : 0) >= alone, $"{width}");
+        }
+    }
+
+    [Fact]
+    public void S21335_large_words_beside_a_ring_keep_200()
+    {
+        for (var height = 160; height <= 400; height += 10)
+        {
+            var width = Math.Max(400, 2 * height);
+            Assert.True(Face(AudioVisualizerStyle.Ring, width, height).Title.Width >= 200, $"{width}x{height}");
         }
     }
 
