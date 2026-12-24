@@ -1,10 +1,10 @@
 namespace Themia.Core.Model;
 
-/// <summary>
-/// [S-3100] The moon where the observer is: its phase, rise and set. One look, the disc's item ([S-11120]; the phase month
-/// retired 2026-12-09, [S-6050]): no Style choice.
-/// </summary>
-public sealed class MoonConfig : SkyPlaceConfig
+/// <summary>[S-21260] The moon where the observer is: its phase, the next full and new moon, its night. One look: no Style choice.</summary>
+public sealed class MoonConfig : SkyPlaceConfig, IHeaded
 {
-    public override WidgetConfig Clone() => CopyPlaceTo(new MoonConfig());
+    /// <summary>[S-21266] What its title bar remembers.</summary>
+    public HeadConfig Head { get; set; } = new();
+
+    public override WidgetConfig Clone() => CopyPlaceTo(new MoonConfig { Head = Head.Clone() });
 }

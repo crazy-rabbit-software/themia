@@ -9,13 +9,12 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Moon;
-using Themia.Sdk.Kit;
 
 [assembly: ThemiaWidget("moon", typeof(MoonModule))]
 
 namespace Themia.Widget.Moon;
 
-/// <summary>[S-11120] The moon where the observer is: how much of it is lit and its phase, or the month's phases. SPEC.md beside this file.</summary>
+/// <summary>[S-21260] The moon where the observer is: when it is full, whether it is up tonight, and its path. SPEC.md beside this file.</summary>
 public sealed class MoonModule : IWidgetModule
 {
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
@@ -30,7 +29,7 @@ public sealed class MoonModule : IWidgetModule
         Description = MoonStr.WidgetsC_Moon_Desc.Local(),
         Glyph = Glyphs.Moon,
         Sizing = c => MoonLayout.Sizing((MoonConfig)c),
-        Traits = WidgetTraits.HasItems, // [S-11120] the Disc style is one item of the item base
+        Traits = WidgetTraits.None,
         Add = new(AddFolderId.Weather, 1, 2),
     };
 
