@@ -348,9 +348,10 @@ public static class ScreenTimeArrangement
                 return;
             }
 
-            var sideways = specW >= 560 && specH < 260;
-            var columns = specW >= 560 && specH >= 260;
+            // What stands beside the days takes its room only where they keep every whole time over their bars: a narrower card has those.
             var appColumn = Scaled(Column);
+            var sideways = specW >= 560 && specH < 260 && Whole(End - Scaled(196) - Inset);
+            var columns = specW >= 560 && specH >= 260 && Whole(room - ColumnGap - appColumn);
             var headRoom = sideways ? Scaled(196) - _side : columns ? room - ColumnGap - appColumn : room;
 
             // Without the bar nothing else says which day it is.
@@ -384,7 +385,7 @@ public static class ScreenTimeArrangement
             }
 
             // The facts at the right end of the figure's lines, or the first on a line of its own.
-            var all = Facts().Take(specH >= 280 ? 2 : 1).ToList();
+            var all = Facts().Take(specH >= 280 || specW >= 560 ? 2 : 1).ToList();
             var from = underAt - FamilySpace.S1 + FamilySpace.S3;
             if (Beside(all, Math.Max(figure, said), said, meansAt, End))
             {
@@ -403,13 +404,19 @@ public static class ScreenTimeArrangement
             }
 
             var most = specH < 280 ? 0 : Math.Max(3, (int)((specH - (specW >= 280 ? 210 : 250)) / Row));
-            var count = Math.Min(shown.Apps.Count, most);
             var row = Scaled(Row);
+
+            // The apps leave the days the height of their times.
+            var free = Math.Max(0, (int)((h - FamilySpace.S1 - FamilySpace.S2 - from - ScreenTimeBars.TimesHigh) / row));
+            var count = Math.Min(shown.Apps.Count, Math.Min(most, free));
             var days = Math.Min((count > 0 ? h - FamilySpace.S1 - (count * row) - FamilySpace.S2 : foot) - from, ScreenTimeBars.Tallest(w));
             var rows = Math.Round(from + days + FamilySpace.S2);
             Days(_side, from, room, days, times: true);
             Apps(shown.Apps.Take(count), _side, rows, room);
         }
+
+        /// <summary>Whether days <paramref name="width"/> wide have their whole times over them; a month's bars have none to lose.</summary>
+        private bool Whole(double width) => shown.Days is not { Bars.Count: <= 7 } || Math.Floor(width) >= ScreenTimeBars.WholeTimesFrom(draw);
 
         /// <summary>The facts right-aligned beside the figure's two lines, the last one on the line of what it means; false where they do not fit.</summary>
         private bool Beside(List<(FaceSay Says, string Words, double Wide)> facts, double text, double means, double meansAt, double right)
@@ -444,7 +451,7 @@ public static class ScreenTimeArrangement
             }
         }
 
-        /// <summary>[S-21147] Wide and low: the text, the days, and from 700 wide the apps, side by side.</summary>
+        /// <summary>[S-21147] Wide and low: the text, the days, and the apps where the days keep their whole times, side by side.</summary>
         private void Sideways(double specW, double under, double foot, double appColumn, double headRoom)
         {
             var line = Math.Round(_body.LineHeight);
@@ -458,8 +465,8 @@ public static class ScreenTimeArrangement
                 }
             }
 
-            var apps = specW >= 700;
             var from = _side + headRoom + Inset;
+            var apps = specW >= 700 && Whole(End - from - appColumn - ColumnGap);
             Days(from, Inset, End - from - (apps ? appColumn + ColumnGap : 0), foot - Inset, times: true);
             if (apps)
             {

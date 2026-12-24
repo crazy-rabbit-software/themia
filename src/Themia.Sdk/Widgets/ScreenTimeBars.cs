@@ -47,6 +47,22 @@ public static class ScreenTimeBars
     /// </summary>
     public static double Tallest(double card) => Math.Floor(Math.Max(170 * FamilyType.TextScale, 0.36 * card));
 
+    /// <summary>The width from which a chart of seven has every day's whole time over its bar ("23h 59m" held).</summary>
+    public static double WholeTimesFrom(FaceDraw draw)
+    {
+        ArgumentNullException.ThrowIfNull(draw);
+        return TimesFrom(draw.Wide(ScreenTimeRules.Length(ScreenTimeRules.FullDay), FamilyType.Caption), 7);
+    }
+
+    /// <summary>The height from which a chart with its day names has times over its bars, where it is wide enough.</summary>
+    public static double TimesHigh => Names + Over + TimedLeast;
+
+    /// <summary>A line over a bar, and what parts it from the bar.</summary>
+    private static double Over => Math.Round(FamilyType.Caption.LineHeight) + (FamilySpace.S1 / 2);
+
+    /// <summary>The width in which <paramref name="count"/> bars have words <paramref name="held"/> wide over each.</summary>
+    private static double TimesFrom(double held, int count) => ((held + FamilySpace.S1) * Math.Max(1, count - 1)) + Widest + (2 * FamilySpace.S2);
+
     /// <summary>The room a chart's day names take under its bars.</summary>
     public static double Names => Math.Round(FamilyType.Caption.LineHeight) + FamilySpace.S1;
 
@@ -69,12 +85,11 @@ public static class ScreenTimeBars
         draw.Chart(box);
         var caption = FamilyType.Caption;
         var line = Math.Round(caption.LineHeight);
-        var over = line + (FamilySpace.S1 / 2);
+        var over = Over;
         var plot = Math.Floor(box.Height - (names ? Names : 0));
-        var place = ((box.Width - Widest - (2 * FamilySpace.S2)) / Math.Max(1, count - 1)) - FamilySpace.S1;
         times = times && count <= 7 && plot - over >= TimedLeast;
-        var whole = times && draw.Wide(ScreenTimeRules.Length(ScreenTimeRules.FullDay), caption) <= place;
-        times = whole || (times && new[] { ScreenTimeRules.FullDay, 59 * 60 }.All(s => draw.Wide(ScreenTimeRules.ShortLength(s), caption) <= place));
+        var whole = times && TimesFrom(draw.Wide(ScreenTimeRules.Length(ScreenTimeRules.FullDay), caption), count) <= box.Width;
+        times = whole || (times && new[] { ScreenTimeRules.FullDay, 59 * 60 }.All(s => TimesFrom(draw.Wide(ScreenTimeRules.ShortLength(s), caption), count) <= box.Width));
         string Time(int i) => whole ? bars[i].Time : bars[i].ShortTime;
         var top = times ? over : 0;
         var pad = times ? FamilySpace.S2 : 0;
