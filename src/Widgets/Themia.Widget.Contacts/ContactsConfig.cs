@@ -13,10 +13,10 @@ using Themia.Widget.Contacts;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-580] [S-16972] What both contacts widgets share: which accounts they read (empty: every contacts account), their setup
-/// rule and the item base's parts ([S-16950]). Data comes from Themia's own accounts.
+/// [S-580] [S-16972] What both contacts widgets share: which accounts they read (empty: every contacts account) and their setup
+/// rule. Data comes from Themia's own accounts.
 /// </summary>
-public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests, IChoosesAccounts, IItemParts
+public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests, IChoosesAccounts
 {
     /// <summary>[S-1862] What its Set up says it waits for.</summary>
     string? ISetupRule.SetupSentence => SetupLine;
@@ -52,14 +52,6 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
         set => AccountIds = [.. value];
     }
 
-    /// <summary>[S-16946] The parts left out: none on a list, the number (it is on the menu) on a single Contact.</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> HiddenParts { get; set; } = [];
-
-    /// <summary>[S-16950] The parts' order: a table's columns.</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> PartOrder { get; set; } = [];
-
     /// <summary>[S-563] The shared keys brought back inside their range; a note each.</summary>
     protected List<string> RepairShared(string kind)
     {
@@ -71,8 +63,6 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
         }
 
         AccountIds = ids;
-        repairs.AddRange(Themia.Sdk.Parts.PartRules.Repair<ItemPart, ItemParts>(this, kind));
-        PartOrder = ItemOrder.Repaired(PartOrder, kind, repairs);
         return repairs;
     }
 
@@ -81,8 +71,6 @@ public abstract class ContactsBaseConfig : WidgetConfig, ISetupRule, IInterests,
         where T : ContactsBaseConfig
     {
         copy.AccountIds = [.. AccountIds];
-        copy.HiddenParts = [.. HiddenParts];
-        copy.PartOrder = [.. PartOrder];
         return copy;
     }
 }
@@ -125,6 +113,14 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
     /// <summary>[S-19913] Their item size, the desktop's choice (WR-116: "including the size selector"; WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
+    /// <summary>[S-16946] The parts left out: none on a new list.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
+    public List<ItemPart> HiddenParts { get; set; } = [];
+
+    /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
+    public List<ItemPart> PartOrder { get; set; } = [];
+
     /// <summary>[S-16952] A table's column titles.</summary>
     public bool ColumnTitles { get; set; } = true;
 
@@ -147,6 +143,8 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
     public override WidgetConfig Clone()
     {
         var copy = CopySharedTo(new ContactsConfig());
+        copy.HiddenParts = [.. HiddenParts];
+        copy.PartOrder = [.. PartOrder];
         copy.Title = Title;
         copy.Head = Head.Clone();
         copy.Style = Style;
@@ -159,19 +157,11 @@ public sealed class ContactsConfig : ContactsBaseConfig, IItemListLayout, IHeade
 }
 
 /// <summary>
-/// [S-16973] The Contact widget: one person the user picked (owner, 2026-11-23: "contact should get a single too"), on the item
-/// base's face. Empty: none picked yet, so it waits to be set up ([S-20521]).
+/// [S-16973] The Contact widget: one person the user picked (owner, 2026-11-23: "contact should get a single too"). Empty: none
+/// picked yet, so it waits to be set up ([S-20521]). What its card shows of them is the card's size alone ([S-21664]).
 /// </summary>
-public sealed class ContactConfig : ContactsBaseConfig, Themia.Sdk.Bases.IItemBase
+public sealed class ContactConfig : ContactsBaseConfig
 {
-    public ContactConfig() => HiddenParts = [ItemPart.End];
-
-    /// <summary>[S-18649] Its tiles carry no reading (WR-51): a phone number is a text at the end.</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
-
-    /// <summary>[S-18645] The item base its item is drawn in.</summary>
-    public Themia.Sdk.Bases.ItemBase Base { get; set; }
-
     /// <summary>[S-16973] The person's id in their address book; empty for none.</summary>
     public string Person { get; set; } = string.Empty;
 
@@ -187,7 +177,6 @@ public sealed class ContactConfig : ContactsBaseConfig, Themia.Sdk.Bases.IItemBa
     {
         var copy = CopySharedTo(new ContactConfig());
         copy.Person = Person;
-        copy.Base = Base;
         return copy;
     }
 }

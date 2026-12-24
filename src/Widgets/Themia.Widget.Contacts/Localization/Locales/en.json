@@ -7,7 +7,14 @@
     "contacts.single.label",
     "contacts.single.desc",
     "contacts.person",
-    "contacts.setup.person"
+    "contacts.setup.person",
+    "contacts.write",
+    "contacts.row.account",
+    "contacts.row.company",
+    "contacts.row.meeting",
+    "contacts.row.nextMeeting",
+    "contacts.row.mail",
+    "contacts.row.mailAgo"
   ],
   "contacts.noContacts": "No contacts found.",
   "ctxMenu.call": "Call",
@@ -28,6 +35,13 @@
   "contacts.single.label": "Contact",
   "contacts.single.desc": "One person you pick, to write or call",
   "contacts.person": "Person",
+  "contacts.write": "Write",
+  "contacts.row.account": "Account",
+  "contacts.row.company": "Company",
+  "contacts.row.meeting": "Meeting",
+  "contacts.row.nextMeeting": "Next meeting",
+  "contacts.row.mail": "Last mail",
+  "contacts.row.mailAgo": "Last mail, {age}",
   "contacts.head.people": {
     "one": "{count} person",
     "other": "{count} people"

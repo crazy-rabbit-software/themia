@@ -20,7 +20,6 @@ public sealed class ContactItemsTests
 
         Assert.Equal(("1", "Ana Silva", "AS", "Design lead · Lumen Labs", "ana@lumen.example", "+41 44 555 01 14"), (item.Id, item.Title, item.Lead!.Monogram, item.Subtitle, item.Note, item.End!.Value));
         Assert.Null(ContactItems.Item(Ana with { Phone = " " }).End);
-        Assert.True(ContactItems.Nobody("why").Muted);
     }
 
     /// <summary>Half a letter's size each: what matters is the rule, not the font.</summary>
@@ -235,7 +234,6 @@ public sealed class ContactItemsTests
     {
         var config = new ContactsConfig();
         Assert.Empty(config.HiddenParts);
-        Assert.Equal([ItemPart.End], new ContactConfig().HiddenParts);
         var sizing = new ContactsModule().Descriptor.Sizing(config);
 
         // [S-17470] [S-19911] A new List is Dense: the 32 monogram beside two lines, 40 a person, five ([S-19929]), under the head's band
@@ -269,10 +267,8 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
-    public void S16973_a_contact_is_one_item_tall_and_a_copy_keeps_its_person()
+    public void S16973_a_copy_of_a_contact_keeps_its_person()
     {
-        var face = new ContactModule().Descriptor.Sizing(new ContactConfig());
-        Assert.Equal(60.0, face.Natural.Height);
         var copy = Assert.IsType<ContactConfig>(new ContactConfig { Person = "7", AccountIds = ["a"] }.Clone());
         Assert.Equal(("7", "a"), (copy.Person, copy.AccountIds.Single()));
     }

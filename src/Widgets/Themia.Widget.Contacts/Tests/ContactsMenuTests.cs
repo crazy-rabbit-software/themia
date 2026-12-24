@@ -155,14 +155,14 @@ public sealed class ContactsMenuTests
     }
 
     [Fact]
-    public void S16973_a_contacts_page_is_the_person_its_parts_and_the_accounts()
+    public void S16973_a_contacts_page_is_the_accounts_and_the_person()
     {
         var lines = new WidgetMenuLines(() => _saves++);
         var config = new ContactConfig();
         ContactsMenu.Lines(lines, config, Work);
 
         Assert.Equal(
-            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, ContactsStr.Contacts_Person.Text(), Str.Items_Parts.Text(), Str.Styles_Label.Text()],
+            [Str.WidgetUi_AccountsLabel.Text(), string.Empty, ContactsStr.Contacts_Person.Text()],
             lines.Lines.Select(l => l.IsSeparator ? string.Empty : l.Text));
     }
 
@@ -237,7 +237,7 @@ public sealed class ContactsMenuTests
         var lines = new WidgetMenuLines(() => { });
         ContactsMenu.Lines(lines, new ContactConfig(), []);
         Assert.DoesNotContain(lines.Lines, l => l.Text == ContactsStr.Contacts_Person.Text());
-        Assert.Contains(lines.Lines, l => l.Text == Str.Items_Parts.Text());
+        Assert.Equal(Str.WidgetUi_AccountsLabel.Text(), Assert.Single(lines.Lines).Text);
     }
 
     [Fact]

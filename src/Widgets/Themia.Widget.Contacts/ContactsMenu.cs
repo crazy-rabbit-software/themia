@@ -18,7 +18,7 @@ namespace Themia.Widget.Contacts;
 /// <summary>
 /// [S-7511] [S-16972] [S-16973] The contacts widgets' options, all on their page ([S-3719]): the accounts they read first (the
 /// Accounts block, [S-20030]) and, on the Layout tab, the kind of list and what every list sets under it ([S-19914]); the
-/// Contact's person and its parts. How many people are seen is the card's ([S-19929]).
+/// Contact's person. How many people are seen is the card's ([S-19929]).
 /// </summary>
 internal static class ContactsMenu
 {
@@ -36,7 +36,7 @@ internal static class ContactsMenu
         ListLayoutLines.Add(menu, config, ContactItems.Parts, part => ContactItems.PartName(part, locale));
     }
 
-    /// <summary>[S-16973] The Contact's: the accounts ([S-20030]), the person ([S-20385]), the parts.</summary>
+    /// <summary>[S-16973] The Contact's: the accounts ([S-20030]), the person ([S-20385]).</summary>
     public static void Lines(WidgetMenuLines menu, ContactConfig config, IReadOnlyList<AccountInfo> accounts)
     {
         ArgumentNullException.ThrowIfNull(menu);
@@ -47,16 +47,11 @@ internal static class ContactsMenu
         var feeds = AccountMenuLines.Feeds(config.AccountIds, accounts);
         var from = AccountMenuLines.Of(menu, config, accounts);
         menu.Lines.Add(feeds ? from : WidgetMenuLines.SetsUp(from));
-        menu.Lines.Add(SettingsLine.Separator);
-
-        var locale = Strings.Current;
         if (feeds)
         {
+            menu.Lines.Add(SettingsLine.Separator);
             menu.Lines.Add(WidgetMenuLines.SetsUp(Person(menu, config)));
         }
-
-        menu.Lines.Add(ItemMenuLines.Parts(menu, config, ContactItems.Parts, name: part => ContactItems.PartName(part, locale)));
-        menu.Lines.Add(ItemMenuLines.Base(menu, config));
     }
 
     /// <summary>
