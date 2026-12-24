@@ -37,7 +37,7 @@ All boxes are the whole card's, in DIP at the text size 100 %; a larger text siz
 (`ScreenTimeArrangement`) is pure and returns placed parts (`ScreenTimeFace`), whole DIP each; the view only draws them.
 
 - **[S-21144]** **A larger card never says less nor smaller.** Every card from 20 to 800 each way draws every label, name, app and part of the time at least as fully as those it contains; the days'
-  sum alone stands where the days leave it room. From the smallest: under 60 wide the time alone, its rounded hours alone where that is what fits, never cut (20 wide the first form that fits now: "2h", "11", "108"; letters enlarged by the text size or the widget's scale go back to their own size before one is cut); under 50 high one line,
+  sum alone stands where the days leave it room. From the smallest: under 60 wide the time alone, its rounded hours alone where that is what fits, never cut (20 wide the first form that fits now: "2h", "11", "108"; letters the app enlarged go back to their own size first; a body under 20 wide, which a widget scale leaves the least card, says it at 9, and where that has no room either the kind's glyph stands); under 50 high one line,
   the day and the time, from 180 wide the name, the day with its usual, the time; 60 x 50 the day over the time, from 100 high the usual under them, from 100 x 100 the name over
   them all, from 160 high the days under them; from 100 wide and 50 high two lines, the days between them and the time where they have 48; from 120 x 100 the name, the time at 20, the day
   and its usual in four lines, the days beside them from 180 wide or under them from 160 high, named from 200; from 180 x 130 the panel ([S-21146]). The parts, the

@@ -326,29 +326,48 @@ public sealed class ScreenTimeArrangementTests
         var caption = FamilyType.StepsAt(scale).First(s => !s.SemiBold && Math.Abs(s.FontSize - (12 * scale)) < 0.01);
         var (said, step) = ScreenTimeArrangement.Smallest(ScreenTimeShown.Forms((hours * 3600) + 60), 20, caption, scale, (w, s) => FaceChecks.Measure(w, s));
         Assert.Equal(words, said);
-        Assert.True(FaceChecks.Measure(said, step) <= 20.5, $"{said} at {step.FontSize}");
-        Assert.True(step.FontSize >= 11.99);
+        Assert.True(FaceChecks.Measure(words, step) <= 20.5, $"{words} at {step.FontSize}");
+        Assert.True(step.FontSize >= 11.99, $"{step.FontSize}");
     }
 
-    /// <summary>A widget scale leaves the least card a narrower body: 19 at 105 %, 16 at 125 %, 10 at 200 %. "109" stood there as "1...".</summary>
+    /// <summary>A widget scale leaves the least card a narrower body, 19 at 105 % and 16 at 125 %, and "109" stood there as "1...": the figure is whole or the glyph is there.</summary>
     [Theory]
-    [InlineData(1.05)]
-    [InlineData(1.25)]
-    [InlineData(2)]
-    public void S21144_the_least_card_never_cuts_its_time_at_any_widget_scale(double scale)
+    [InlineData(20, 1)]
+    [InlineData(20, 1.05)]
+    [InlineData(20, 1.25)]
+    [InlineData(20, 2)]
+    [InlineData(30, 1)]
+    [InlineData(30, 1.05)]
+    [InlineData(30, 1.25)]
+    public void S21144_the_least_card_says_its_time_whole_or_shows_the_glyph_at_every_widget_scale(double width, double scale)
     {
-        foreach (var minutes in new[] { 3, 9 * 6, 218 })
+        var (w, h) = (width / scale, 20 / scale);
+        foreach (var period in Enum.GetValues<ScreenTimePeriod>())
         {
-            var shown = ScreenTimeShown.Of(new EvenDays(minutes), ScreenTimePeriod.Month, null, null);
-            var body = 20 / scale;
+            foreach (var minutes in new[] { 0, 3, 54, 127, 218, 600, 1440 })
+            {
+                var shown = ScreenTimeShown.Of(new EvenDays(minutes * 60), period, null, null);
+                var face = ScreenTimeArrangement.Arrange(shown, w, h, false, false, FaceChecks.Measure);
+                var what = $"{period} {minutes} at {width} x {scale}";
+                if (face.Glyphs.Count > 0)
+                {
+                    var box = Assert.Single(face.Glyphs).Box;
+                    Assert.Empty(face.Texts);
+                    Assert.True(box.Width >= Math.Min(12, Math.Floor(w)) && box.X >= 0 && box.X + box.Width <= w && box.Y >= 0 && box.Y + box.Height <= h, what);
+                    continue;
+                }
 
-            // As drawn: a width comes back in whole pixels, up to one more than the letters take.
-            double Drawn(string words, TypeStep step) => (Math.Ceiling(FaceChecks.Measure(words, step) * 1.5) + 1) / 1.5;
-            var said = Assert.Single(ScreenTimeArrangement.Arrange(shown, body, body, false, false, Drawn).Texts);
-            Assert.Contains(said.Words, shown.Figures);
-            Assert.True(Drawn(said.Words, said.Step) <= Math.Floor(body), $"{said.Words} at {said.Step.FontSize} in {body}");
-            Assert.True(said.Step.FontSize * scale >= 9.5, $"{said.Words} is drawn at {said.Step.FontSize * scale}");
+                var said = Assert.Single(face.Texts);
+                Assert.Contains(said.Words, shown.Figures);
+                Assert.True(Math.Ceiling(FaceChecks.Measure(said.Words, said.Step)) <= said.Box.Width && said.Box.X >= 0 && said.Box.X + said.Box.Width <= w, $"{what}: {said.Words} at {said.Step.FontSize}");
+                Assert.True(said.Step.FontSize is 9 or >= 12, $"{what}: {said.Step.FontSize}");
+            }
         }
+
+        // 109 hours: at 100 % in the letters of every card, at 125 % in the least there are, at 200 % the glyph; at 105 % it is a hair either way.
+        var month = ScreenTimeArrangement.Arrange(ScreenTimeShown.Of(new EvenDays(218 * 60), ScreenTimePeriod.Month, null, null), w, h, false, false, FaceChecks.Measure);
+        double[] sizes = (width, scale) switch { (20, 1.05) => [9, 12], (20, 1.25) => [9], (20, 2) => [0], _ => [12] };
+        Assert.Contains(month.Texts.Select(t => t.Step.FontSize).SingleOrDefault(), sizes);
     }
 
     [Fact]
@@ -422,14 +441,15 @@ public sealed class ScreenTimeArrangementTests
     {
         var labels = face.Texts.Where(t => t.Says == FaceSay.Label).Select(t => t.Words).ToHashSet();
         var bars = shown.Days!.Bars;
-        var figure = face.Texts.First(t => t.Says == FaceSay.Figure);
+        // None where the glyph stands in its place.
+        var figure = face.Texts.FirstOrDefault(t => t.Says == FaceSay.Figure);
         bool Labelled(Func<ScreenTimeBar, string> of) => bars.Count <= 7 && bars.All(b => labels.Contains(of(b)));
         return new Dictionary<string, double>
         {
             ["times"] = Labelled(b => b.Time) ? 2 : Labelled(b => b.ShortTime) ? 1 : 0,
             ["names"] = bars.Count > 7 ? labels.Count(l => bars.Any(b => b.Date == l)) : Named(shown, face),
-            ["time"] = shown.Figures.Count - shown.Figures.ToList().IndexOf(figure.Words),
-            ["letters"] = figure.Step.FontSize,
+            ["time"] = figure is null ? 0 : shown.Figures.Count - shown.Figures.ToList().IndexOf(figure.Words),
+            ["letters"] = figure?.Step.FontSize ?? 0,
             ["usual"] = says.Contains(FaceSay.Compare) ? 1 : 0,
             ["period"] = says.Contains(FaceSay.Period) ? 1 : 0,
             ["before"] = says.Contains(FaceSay.Before) ? 1 : 0,
