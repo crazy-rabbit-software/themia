@@ -1514,8 +1514,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   280), as tall as its band, 48 at its least and 72 in a new card (200 at its stated most), and what its chart keeps free
   over and under the band (the kind's own: the stock's ends' and markers' lines, the rate's inset), so the chart only gets
   longer or taller and the band is never shorter. The stock's and the rate's history are sized so (the stock's trace was
-  44..220, a new one 76, until 2026-11-21), and the forecast's curve takes the same band under its days, its figures' two
-  Caption lines on top (`ForecastCurve.ChartMin`/`ChartStart`: 80 and 104, until 2026-11-21 72 and 96).
+  44..220, a new one 76, until 2026-11-21).
 - **[S-6756]** **The hovered moment is the chart's** ([S-11910], [S-11911]): one path publishes the moment under the
   pointer and marks the one pointed at, `ChartMoments` (Themia.Sdk.WinUI, beside the Chart block): over a chart's surface
   it maps the pointer to its moment (the kind's own rule), sets `HoveredInstant` with the kind's subject, and hands the
@@ -1695,9 +1694,9 @@ One frame for the cards that answer a question from data over time (the weather,
   A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). A figure alone stands in the middle of its box.
   A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
   that contains another never loses it. A tile's foot that holds it stays over the graph; a panel without room for a row has it in the block.
+  A strip writes the figure bare only where nothing else fits: with room left beside all else it is the row's figure ("25 EU index"), one card, one wording.
 - **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
   its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
-  A strip writes the figure bare only where nothing else fits: with room left beside all else it is the row's figure ("25 EU index"), one card, one wording.
   then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). Nothing ends in an ellipsis. A sentence never stands on a lower step
   in a box that contains one where it stood on a higher: a short form stands on Title only where the line under it says all it leaves out, else on Strong, and a
   sentence that has no room on Title beside its figure where that first comes has Strong before it, too. Whether a wording fits is asked of the
@@ -5114,7 +5113,7 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   after its subject, a day's rain after its sky) or is no slot (a search box) is a detail; a kind not on the item base
   that has its own parts makes the piece one of them, never details.
 - The item base's kinds' own pieces, each in its module's SPEC: Meetings [S-19012], Bluetooth [S-19013], Contacts
-  [S-19014] (retired: its search is the head's, [S-18803]), Mail [S-19015], the forecast [S-19016]; the folder's path and date joined its parts [S-19017].
+  [S-19014] (retired: its search is the head's, [S-18803]), Mail [S-19015]; the folder's path and date joined its parts [S-19017].
 - **[S-19018]** **The details' guards** (`PartsGuardTests`): every enum of a config's `IPartSet<T>` (parts and details) has
   its table naming and grouping every member; a config holds at most one parts set and one details set, details only on a
   kind on the item base (`IItemParts`), `HiddenDetails` with the converter on it. Rules and wire shape in Core's
@@ -6486,9 +6485,9 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   "the calendar cells and numbers fill the card", `ItemSize.Columns`, [S-12832]); a one-readout face, which scales as
   one (WR-7, [S-12808], [S-12804]); a graph's plot (owner, "Plot edge to edge"); a fence's icon
   boxes stay the desktop's ([S-14501]). Tests `ItemSizeTests.S14810_`, `FixedItemTests.S14810_`,
-  `FixedItemKindsTests.S14810_` (the forecast's days, a feed's rows at every cell on several displays),
+  `FixedItemKindsTests.S14810_` (a feed's rows at every cell on several displays),
   `KitTests.S12807_S14810_`, `TaskLayoutTests.S781_S14810_`, the modules' (`ContactsPitchTests`, `FolderPitchTests`,
-  `RemovableDrivesTests`, `ForecastItemsTests`, `ForecastCurveTests`, `CalendarSizingTests`, `WeekPlannerTests`).
+  `RemovableDrivesTests`, `ForecastPlanTests`, `CalendarSizingTests`, `WeekPlannerTests`).
 - **[S-14811]** **An add row keeps its size under rows that keep theirs** ([S-14810], [S-3850]). A list that adds in
   place (Tasks, Habits) stands its rows from the card's top edge and its add row on the card's foot, each at its optimal
   (`ItemSize.RowsAbove`: the rows' room the card less the add row's, `RowReach.Foot` the add row's own): a list longer
@@ -6501,12 +6500,12 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   empty habit list at 520 × 600: 540 DIP of nothing).
 - **[S-14812]** **Counts that follow the card are every item it reaches** ([S-14410], [S-14502], [S-14810]). How many
   days, hours, laps, lines or columns a card shows is every one its box reaches at the item's one size
-  (`ItemSize.Count`), the last cut: the forecast's days (rows from the card's top edge; columns and the curve's columns
-  of 60, its 56 in whole cells, from the card's left edge, `WeatherForecastLayout.DaysIn`), the calendar's hours (each
+  (`ItemSize.Count`), the last cut: the forecast's days (rows down to the card's foot, whole columns of them from 600 wide, [S-21213]; the curve's
+  days share its width, [S-21215]), the calendar's hours (each
   its optimal, `CalendarFit.HoursOf` takes the hour's size, not the room), the week planner's days (200 each, from the
   card's left edge) and lines, the stopwatch's laps, screen time's apps, the contacts grid's lines (its cells their own
   size, every column the width reaches, the last cut, [S-14816]). The month's seven columns share the card's width
-  (`ItemSize.Columns`, [S-12832]). Tests `ForecastItemsTests.S16974_S11146_`, `ForecastCurveTests`,
+  (`ItemSize.Columns`, [S-12832]). Tests `ForecastPlanTests`,
   `WeekPlannerTests.S14410_S14502_S14810_`, `CalendarSizingTests`, `ContactsPitchTests.S12450_S14810_`.
 - **[S-14813]** **The item check judges the fixed size** (docs/WIDGET-RULES.md WR-1..WR-6 as of 2026-11-20).
   `scripts/item-check.py` holds the items of a group alike and at their fixed size (a family row's `o` in the dump, to
@@ -6534,7 +6533,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   their size and the last item will be cutoff to some extent then"): across, every column the width reaches, the last cut
   by the card's right edge (never the room past the last whole column left empty, WR-3), down every line the height
   reaches, the last cut by the card's foot. Every edge on a whole device pixel. On it: the folder's grid
-  (`CellGrid`; its columns wrapped, [S-16438]), the contacts' grid ([S-14817]) and the forecast's grid ([S-14815]). Tests
+  (`CellGrid`; its columns wrapped, [S-16438]), the contacts' grid ([S-14817]) and the forecast's grid ([S-21214]). Tests
   `ItemSizeTests.S14816_`.
 - **[S-16438]** **A list wrapped into lines takes whole columns of fixed cells, a gap at the right** (docs/WIDGET-RULES.md
   WR-4, owner 2026-11-20: "they should just keep their size and the last item will be cutoff to some extent then"; the
@@ -6853,7 +6852,7 @@ its content. What is left of this section is how a view measures the fixed parts
   footer, nothing "because there is room". Room the core content cannot use stays empty. The
   rungs retired under this rule are marked *(Retired …)* in their sections ([S-1222], [S-1229],
   [S-1231], [S-1306], [S-1363], [S-1384], [S-1427], [S-1443], [S-1496], [S-1497], [S-1569],
-  [S-1624], [S-723], [S-725], [S-763], [S-767], [S-768], [S-783], [S-1213], [S-1274], [S-1285],
+  [S-1624], [S-763], [S-767], [S-768], [S-783], [S-1213], [S-1274], [S-1285],
   [S-665], [S-1571], [S-1323], [S-1284], [S-1469], [S-1475]; the stock
   facts and range chips, [S-2770]; the mixer's percent, [S-2771]).
 - **[S-667]** *(Retired 2026-10-29, group G3: `HeroReadout` is gone; every data widget's number is
@@ -6862,7 +6861,7 @@ its content. What is left of this section is how a view measures the fixed parts
 - **[S-668]** *(Retired 2026-10-29, group G3: the stat line and cell (`WidgetParts`, `PartMetrics`) are
   gone; a reading is a fact row of the Row block, the value primary, [S-6711].)*
 - **[S-669]** *(Retired 2026-10-29, group G3: the forecast's days are the family's Row block and tokens at
-  every size ([S-725], [S-726], [S-6171], [S-6711]); the day-row parts, `DayScale` and its ramp steps are gone.)*
+  every size ([S-6711]); the day-row parts, `DayScale` and its ramp steps are gone.)*
 - **[S-3860]** *(Its hero ladder retired: no widget's number grows with its tile; the meters, the GPU,
   the detail widgets, the price and the rate are on the family's Readout, [S-6702].)* A formatted reading is split for a
   readout by `ReadoutRules.Split`: the leading figure (digits of any script, `.` `,` and the Arabic
@@ -17826,7 +17825,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   every edge on a whole device pixel, the boxes the card reaches only (`ItemPlace`); a list's sizing in each arrangement
   is `ItemLayout.Sizing` (its Rows of items, the block between them when Transparent; a row list's side by side at one height, a grid's in lines
   of three, a table's under its titles). Tests `ItemBaseTests.S16634_S16954_`.
-- **[S-16955]** **Scrolled by whole items** (the forecast's [S-16591] for every item list): the items past the card are
+- **[S-16955]** **Scrolled by whole items** (first the forecast's, for every item list): the items past the card are
   scrolled to by whole lines (a row list's columns across, the others' lines down; `ItemScroll`): the wheel and the
   touchpad a line a notch (a touchpad's small turns add up), the keys move the cursor and the list follows it (a grid's Up
   and Down a line, Page Up/Down a page, Home/End); the first line shown is whole at the card's edge, the last turn stands

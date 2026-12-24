@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Curba temperaturii",
   "widgetsA.catalog.forecast.description": "Următoarele zile",
-  "widgetsA.catalog.forecast.label": "Prognoză",
-  "widgetsC.weather.settings.showPrecipitation.label": "Arată precipitațiile"
+  "widgetsA.catalog.forecast.label": "Prognoză"
 }

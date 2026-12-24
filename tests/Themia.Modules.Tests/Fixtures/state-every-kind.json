@@ -561,7 +561,13 @@
           "scale": 1,
           "config": {
             "kind": "weatherNow",
-            "base": "Row",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "locationName": "",
             "useDeviceLocation": false
           }
@@ -583,16 +589,9 @@
           "scale": 1,
           "config": {
             "kind": "weatherForecast",
-            "hiddenDetails": [],
             "style": "table",
-            "density": "Regular",
             "locationName": "",
             "useDeviceLocation": false,
-            "hiddenParts": [
-              "subtitle"
-            ],
-            "partOrder": [],
-            "columnTitles": false,
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -1666,6 +1665,13 @@
           "scale": 1,
           "config": {
             "kind": "rainNextHour",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "locationName": "",
             "useDeviceLocation": false
           }

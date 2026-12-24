@@ -21,7 +21,6 @@
           "scale": 1,
           "config": {
             "kind": "weatherNow",
-            "base": "Row",
             "latitude": 47.3667,
             "longitude": 8.55,
             "locationName": "Z\u00FCrich, Zurich, Switzerland",
@@ -44,20 +43,11 @@
           "scale": 1,
           "config": {
             "kind": "weatherForecast",
-            "hiddenDetails": [
-              "precipitation"
-            ],
             "style": "curve",
-            "density": "Regular",
             "latitude": -33.8688,
             "longitude": 151.2093,
             "locationName": "Sydney, New South Wales, Australia",
             "useDeviceLocation": false,
-            "hiddenParts": [
-              "subtitle"
-            ],
-            "partOrder": [],
-            "columnTitles": false,
             "head": {
               "place": "Top",
               "rollUp": false,

@@ -2,6 +2,7 @@ using Themia.App.Services.Web;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Samples;
+using Themia.Widget.WeatherForecast;
 
 namespace Themia.App.Widgets;
 
@@ -26,6 +27,6 @@ internal sealed partial class WeatherForecastView : IWidgetSample
         sample.LocationName = SamplePlace.LocationName;
         _config = sample;
 
-        _feed.Preview(new Fetched<Forecast>(FetchStatus.Ok, new Forecast(SampleWeather.Days(WeatherForecastConfig.MostDays)), null, SampleDay.MinutesAgo(4)), FetchStatus.Ok);
+        _feed.Preview(new Fetched<Forecast>(FetchStatus.Ok, new Forecast(SampleWeather.Days(ForecastPlan.MostDays)), null, SampleDay.MinutesAgo(4)), FetchStatus.Ok);
     }
 }

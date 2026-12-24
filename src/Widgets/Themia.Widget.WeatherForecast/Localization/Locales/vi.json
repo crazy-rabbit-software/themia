@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Đường cong nhiệt độ",
   "widgetsA.catalog.forecast.description": "Vài ngày tới",
-  "widgetsA.catalog.forecast.label": "Dự báo",
-  "widgetsC.weather.settings.showPrecipitation.label": "Hiện lượng mưa"
+  "widgetsA.catalog.forecast.label": "Dự báo"
 }

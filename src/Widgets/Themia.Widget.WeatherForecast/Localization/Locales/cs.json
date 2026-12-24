@@ -2,6 +2,5 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "styles.forecast.curve": "Křivka teploty",
   "widgetsA.catalog.forecast.description": "Několik příštích dní",
-  "widgetsA.catalog.forecast.label": "Předpověď",
-  "widgetsC.weather.settings.showPrecipitation.label": "Zobrazit srážky"
+  "widgetsA.catalog.forecast.label": "Předpověď"
 }

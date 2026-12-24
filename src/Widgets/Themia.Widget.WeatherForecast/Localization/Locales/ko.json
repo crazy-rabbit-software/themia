@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "기온 곡선",
   "widgetsA.catalog.forecast.description": "앞으로 며칠간의 날씨",
-  "widgetsA.catalog.forecast.label": "일기 예보",
-  "widgetsC.weather.settings.showPrecipitation.label": "강수량 표시"
+  "widgetsA.catalog.forecast.label": "일기 예보"
 }

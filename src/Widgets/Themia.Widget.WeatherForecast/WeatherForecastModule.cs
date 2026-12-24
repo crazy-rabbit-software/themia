@@ -16,7 +16,7 @@ using Themia.Widget.WeatherForecast;
 
 namespace Themia.Widget.WeatherForecast;
 
-/// <summary>[S-724] The next few days at a place, from open-meteo: rows, columns, the temperature curve or the grid. SPEC.md beside this file.</summary>
+/// <summary>[S-724] The next few days at a place, from open-meteo: rows, cells or the temperature curve. SPEC.md beside this file.</summary>
 public sealed class WeatherForecastModule : IWidgetModule
 {
     /// <summary>[S-2036] A click on the card opens MSN Weather's forecast for its place ([S-2006]); nothing with no place.</summary>
@@ -43,9 +43,15 @@ public sealed class WeatherForecastModule : IWidgetModule
         Add = new(AddFolderId.Weather, 0, 2, Popular: 2),
     };
 
-    /// <summary>[S-20416] The days, in every style, under the head.</summary>
+    /// <summary>[S-20054] The room between two cells on no card, where each stands on a card of its own: one block of the grid.</summary>
+    internal static double Apart => ItemGrid.Default().Pitch;
+
+    /// <summary>[S-21211] A new card in each style, its title bar on it.</summary>
     private static WidgetSizing Sizing(WeatherForecastConfig config, WidgetGround ground = WidgetGround.Card)
-        => HeadLayout.Over(WeatherForecastLayout.Sizing(config, ground), config.Head);
+    {
+        var (width, height) = ForecastPlan.Natural(config.Style, ground == WidgetGround.Transparent ? Apart : 0);
+        return HeadLayout.Over(WidgetSizing.Of(width, height), config.Head);
+    }
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)

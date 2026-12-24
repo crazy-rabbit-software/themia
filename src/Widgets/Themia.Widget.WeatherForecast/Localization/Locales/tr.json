@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Sıcaklık eğrisi",
   "widgetsA.catalog.forecast.description": "Önümüzdeki birkaç gün",
-  "widgetsA.catalog.forecast.label": "Tahmin",
-  "widgetsC.weather.settings.showPrecipitation.label": "Yağışı göster"
+  "widgetsA.catalog.forecast.label": "Tahmin"
 }

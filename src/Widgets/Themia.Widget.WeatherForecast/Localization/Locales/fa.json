@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "منحنی دما",
   "widgetsA.catalog.forecast.description": "چند روز آینده",
-  "widgetsA.catalog.forecast.label": "پیش‌بینی",
-  "widgetsC.weather.settings.showPrecipitation.label": "نمایش بارش"
+  "widgetsA.catalog.forecast.label": "پیش‌بینی"
 }

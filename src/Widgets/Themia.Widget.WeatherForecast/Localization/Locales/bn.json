@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "তাপমাত্রার বক্ররেখা",
   "widgetsA.catalog.forecast.description": "আগামী কয়েক দিন",
-  "widgetsA.catalog.forecast.label": "পূর্বাভাস",
-  "widgetsC.weather.settings.showPrecipitation.label": "বৃষ্টিপাত দেখান"
+  "widgetsA.catalog.forecast.label": "পূর্বাভাস"
 }

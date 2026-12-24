@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "เส้นโค้งอุณหภูมิ",
   "widgetsA.catalog.forecast.description": "สองสามวันข้างหน้า",
-  "widgetsA.catalog.forecast.label": "พยากรณ์อากาศ",
-  "widgetsC.weather.settings.showPrecipitation.label": "แสดงปริมาณน้ำฝน"
+  "widgetsA.catalog.forecast.label": "พยากรณ์อากาศ"
 }

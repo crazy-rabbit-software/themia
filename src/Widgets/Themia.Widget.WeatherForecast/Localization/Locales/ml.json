@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "താപനില വക്രരേഖ",
   "widgetsA.catalog.forecast.description": "അടുത്ത ഏതാനും ദിവസങ്ങൾ",
-  "widgetsA.catalog.forecast.label": "പ്രവചനം",
-  "widgetsC.weather.settings.showPrecipitation.label": "മഴ കാണിക്കുക"
+  "widgetsA.catalog.forecast.label": "പ്രവചനം"
 }

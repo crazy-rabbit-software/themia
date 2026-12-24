@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Крива температури",
   "widgetsA.catalog.forecast.description": "Найближчі кілька днів",
-  "widgetsA.catalog.forecast.label": "Прогноз",
-  "widgetsC.weather.settings.showPrecipitation.label": "Показувати опади"
+  "widgetsA.catalog.forecast.label": "Прогноз"
 }

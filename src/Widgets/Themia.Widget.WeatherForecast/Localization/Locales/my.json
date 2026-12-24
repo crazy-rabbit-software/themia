@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "အပူချိန် မျဉ်းကွေး",
   "widgetsA.catalog.forecast.description": "လာမည့် ရက်အနည်းငယ်",
-  "widgetsA.catalog.forecast.label": "ခန့်မှန်းချက်",
-  "widgetsC.weather.settings.showPrecipitation.label": "မိုးရေချိန် ပြရန်"
+  "widgetsA.catalog.forecast.label": "ခန့်မှန်းချက်"
 }

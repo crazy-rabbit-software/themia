@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Кривая температуры",
   "widgetsA.catalog.forecast.description": "Ближайшие несколько дней",
-  "widgetsA.catalog.forecast.label": "Прогноз",
-  "widgetsC.weather.settings.showPrecipitation.label": "Показывать осадки"
+  "widgetsA.catalog.forecast.label": "Прогноз"
 }

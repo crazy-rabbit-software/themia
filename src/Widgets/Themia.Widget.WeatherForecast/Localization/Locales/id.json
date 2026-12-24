@@ -1,6 +1,5 @@
 {
   "styles.forecast.curve": "Kurva suhu",
   "widgetsA.catalog.forecast.description": "Beberapa hari ke depan",
-  "widgetsA.catalog.forecast.label": "Prakiraan",
-  "widgetsC.weather.settings.showPrecipitation.label": "Tampilkan curah hujan"
+  "widgetsA.catalog.forecast.label": "Prakiraan"
 }

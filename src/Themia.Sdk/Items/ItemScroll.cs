@@ -3,7 +3,7 @@ using Themia.Core.Widgets;
 namespace Themia.Sdk.Items;
 
 /// <summary>
-/// [S-16955] [S-16591] An item list's items past what the card shows are scrolled to by whole items (owner, 2026-11-23, of the forecast: "the weather
+/// [S-16955] An item list's items past what the card shows are scrolled to by whole items (owner, 2026-11-23, of the forecast: "the weather
 /// forecast lists are not scrollable although they should be"): rows down, columns across, a grid's lines down. Each item
 /// keeps its one fixed size ([S-14810]); the first one shown is whole at the card's edge, the last one the card
 /// reaches cut by it, and the last turn stands the last at the far edge. Pure, so the steps and the limits are tested

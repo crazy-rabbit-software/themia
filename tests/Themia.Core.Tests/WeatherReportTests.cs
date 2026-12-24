@@ -226,7 +226,7 @@ public class WeatherReportTests
         => Assert.Equal(expected, WeatherReport.Pressure(value));
 
     [Fact]
-    public void S727_a_bare_precipitation_amount_drops_the_unit_and_stays_blank_when_dry()
+    public void S722_a_bare_precipitation_amount_drops_the_unit_and_stays_blank_when_dry()
     {
         Assert.Equal("0.3", WeatherReport.PrecipitationAmount(Locale.En, 0.3));
         Assert.Equal("12", WeatherReport.PrecipitationAmount(Locale.En, 12));
