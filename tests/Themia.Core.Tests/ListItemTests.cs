@@ -286,6 +286,16 @@ public sealed class ListItemTests
             Assert.True(Parts(7) == Parts(60), $"{name} {density} at {width}: {Parts(7)} / {Parts(60)}");
         }
 
+        // A headline's second line takes the place of line 2's facts, whole; its end stands on the same line all the same.
+        var news = Kinds().First(k => k.Name == "news").Item(ItemDensity.Regular);
+        foreach (var width in Enumerable.Range(110, 490))
+        {
+            var (brief, full) = (Lay(news with { Title = new string('n', 7) }, ItemDensity.Regular, width), Lay(news with { Title = new string('n', 64) }, ItemDensity.Regular, width));
+            Assert.Equal((brief[ItemPieceAt.End]?.Words, brief[ItemPieceAt.End]?.Box.X, brief[ItemPieceAt.Third]?.Words), (full[ItemPieceAt.End]?.Words, full[ItemPieceAt.End]?.Box.X, full[ItemPieceAt.Third]?.Words));
+            Assert.Equal((1, true), (brief[ItemPieceAt.Name]!.Lines, brief[ItemPieceAt.Second] is not null));
+            Assert.Equal(full[ItemPieceAt.Name]!.Lines == 1, full[ItemPieceAt.Second] is not null);
+        }
+
         // A cell's facts neither.
         foreach (var layout in new[] { DesktopIconLayout.Below, DesktopIconLayout.Beside })
         {
@@ -306,6 +316,25 @@ public sealed class ListItemTests
             Assert.Equal("↑ 0 B/s", low[ItemPieceAt.SecondEnd]!.Words.Text);
             Assert.Equal(width - 12, low[ItemPieceAt.SecondEnd]!.Box.X + low[ItemPieceAt.SecondEnd]!.Box.Width);
         }
+    }
+
+    [Fact]
+    public void S21596_a_readings_place_follows_neither_its_digits_nor_a_status_word_in_the_list()
+    {
+        Item Pen(double share) => new("p", "Surface Slim Pen", End: ItemEnd.Percent(Locale.En, share)) { Lines = new ItemLines { Second = new ItemLine([new ItemFact("Pen · Low"), new ItemFact("Low")]), Third = new ItemLine([new ItemFact("Pen · Low"), new ItemFact("Low")]) } };
+        foreach (var density in Sizes)
+        {
+            foreach (var width in Enumerable.Range(110, 300))
+            {
+                var (low, full) = (Lay(Pen(0.08), density, width), Lay(Pen(1), density, width));
+                Assert.NotNull(low[ItemPieceAt.End]);
+                Assert.Equal(full.Pieces.Select(p => p.At == ItemPieceAt.End ? "end" : $"{p.At} {p.Words.Text} {p.Box}"), low.Pieces.Select(p => p.At == ItemPieceAt.End ? "end" : $"{p.At} {p.Words.Text} {p.Box}"));
+            }
+        }
+
+        // "Not connected" on another item is wider than the card can hold beside a name; the figure stands all the same.
+        var pen = Pen(0.18);
+        Assert.NotNull(ItemRows.Lay(pen, pen.Lines!, ItemDensity.Compact, 110, 30, Measure, held: 78, like: 37)[ItemPieceAt.End]);
     }
 
     [Fact]

@@ -16,14 +16,21 @@ public readonly record struct ItemMeasure(Func<string, TypeStep, double> Wide, F
             return 0;
         }
 
-        var (held, width) = (fact.Hold.Length == 0 ? 0 : Wide(fact.Hold, step), 0.0);
+        var width = 0.0;
         foreach (var run in fact.Runs)
         {
             // [S-21613] A glyph of the icon font is as wide as it is tall.
             width += run.Text.Length == 0 ? 0 : run.Icon ? Math.Ceiling(step.FontSize) : Wide(run.Text, step with { SemiBold = run.Strong });
         }
 
-        return Math.Max(held, width);
+        if (fact.Hold.Length == 0)
+        {
+            return width;
+        }
+
+        // Held at the weight of its strongest run, beside its arrow.
+        var arrow = fact.Runs.Any(r => r.Icon && r.Text.Length > 0) ? Math.Ceiling(step.FontSize) + Wide(" ", step) : 0;
+        return Math.Max(width, arrow + Wide(fact.Hold, step with { SemiBold = fact.Runs.Any(r => r.Strong) }));
     }
 }
 
@@ -144,13 +151,13 @@ public static class ItemRows
 
         if (end.Kind == ItemEndKind.Text)
         {
-            return end.Second.Length == 0 ? new ItemFact(end.Value, end.Role) : new ItemFact([new ItemRun(end.Value, end.Role), new ItemRun("  " + end.Second)]);
+            return (end.Second.Length == 0 ? new ItemFact(end.Value, end.Role) : new ItemFact([new ItemRun(end.Value, end.Role), new ItemRun("  " + end.Second)])) with { Hold = end.Hold };
         }
 
         var unit = end.Unit.Trim();
         var parts = unit.Length > 0 ? [(end.Value, true), (" " + unit, false)] : ReadoutRules.Parts(end.Value);
         var words = parts.Select(p => p.Item2 ? new ItemRun(p.Item1, end.Role, true) : new ItemRun(p.Item1));
-        return new ItemFact(end.Arrow is { Length: > 0 } arrow ? [new ItemRun(arrow) { Icon = true }, new ItemRun(" "), .. words] : [.. words]);
+        return new ItemFact(end.Arrow is { Length: > 0 } arrow ? [new ItemRun(arrow) { Icon = true }, new ItemRun(" "), .. words] : [.. words]) { Hold = end.Hold };
     }
 
     /// <summary>
@@ -190,8 +197,9 @@ public static class ItemRows
     /// <param name="controls">The width of the item's controls; 0 for none.</param>
     /// <param name="names">[S-21618] The widest name of the list, which a slider on line 1 stands after, so they line up; 0: the item's own.</param>
     /// <param name="held">The widest end of the list, which a bar or a slider on line 1 stands before, so they line up, and by which every item's parts come and go alike; 0: the item's own.</param>
+    /// <param name="like">The widest end of this item's kind of end in the list (a reading's among the readings): whether it stands in a narrow card follows that, so a status word pushes no figure out; 0: the item's own.</param>
     /// <param name="from">[S-21619] Where a control row's words start: the items' text start; 0: its own.</param>
-    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double names = 0, double from = 0)
+    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double names = 0, double from = 0, double like = 0)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(lines);
@@ -244,11 +252,12 @@ public static class ItemRows
         var hold = Math.Max(held, wideWords);
         var slid = item.Slider is not null;
         var reads = end is { Kind: ItemEndKind.Reading };
+        var alike = Math.Max(like, wideWords);
 
         // [S-21596] A card's tile says its reading from 110 wide, so an item says it at every width that holds it.
-        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? width >= Slim || (reads && right - start >= hold) : lines.EndLast);
+        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? width >= Slim || (reads && right - start >= alike) : lines.EndLast);
         var onFirst = words is not null && !onLast && (slid ? width >= Slim && density != ItemDensity.Compact
-            : !narrow || (density == ItemDensity.Compact && right - start - hold - Gap >= (reads ? ReadingLeast : TextLeast)));
+            : !narrow || (density == ItemDensity.Compact && right - start - alike - Gap >= (reads ? ReadingLeast : TextLeast)));
 
         // The first line's right edge for the name: before the end, before the mark.
         var body = FamilyType.Body;
