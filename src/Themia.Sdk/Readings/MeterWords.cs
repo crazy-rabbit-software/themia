@@ -106,12 +106,12 @@ public static class MeterWords
     }
 
     /// <summary>"Last hour", "Last 15m"; filling after a start "Last 12m".</summary>
-    public static string Legend(Locale locale, MeterSpan span) => Said(locale, span, Str.Readings_LegendHour, Str.Readings_LegendMinutes);
+    public static string Legend(Locale locale, MeterSpan span) => Said(locale, span, Str.Readings_LegendHour, Str.Readings_LegendMinute, Str.Readings_LegendMinutes);
 
     /// <summary><paramref name="what"/> over the span, the span left out where it has no room: "Peak 74% in the last hour", "Peak 74%".</summary>
     public static IReadOnlyList<MeterWording> During(Locale locale, MeterSpan span, MeterWording what)
     {
-        string Over(string text) => Said(locale, span, Str.Readings_DuringHour, Str.Readings_DuringMinutes, text);
+        string Over(string text) => Said(locale, span, Str.Readings_DuringHour, Str.Readings_DuringMinute, Str.Readings_DuringMinutes, text);
         return [new(Over(what.Text), Over(what.Held), Span: true), what];
     }
 
@@ -159,11 +159,12 @@ public static class MeterWords
             : [Strings.Format(locale, Str.Readings_QuietFor, ("time", Length(locale, TimeSpan.FromMinutes(minutes)))), quiet];
     }
 
-    private static string Said(Locale locale, MeterSpan span, Str hour, Str minutes, string what = "")
+    /// <summary>A span of one is a word: the last hour, the last minute.</summary>
+    private static string Said(Locale locale, MeterSpan span, Str hour, Str minute, Str minutes, string what = "")
     {
         var count = Minutes(span);
-        return count == 60
-            ? Strings.Format(locale, hour, ("what", what))
+        return count is 1 or 60
+            ? Strings.Format(locale, count == 1 ? minute : hour, ("what", what))
             : Strings.Format(locale, minutes, ("what", what), ("time", Length(locale, TimeSpan.FromMinutes(count))));
     }
 }
