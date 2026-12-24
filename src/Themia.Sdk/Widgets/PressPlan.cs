@@ -4,11 +4,20 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
-/// <summary>[S-21050] The two steps a pressed card writes in.</summary>
+/// <summary>[S-21050] The two steps a pressed card writes in, and [S-21068] the sizes under them a name takes where no way to say it fits in Caption.</summary>
 public enum PressStep
 {
     Caption,
     Body,
+
+    /// <summary>11, on the Caption's line.</summary>
+    Eleven,
+
+    /// <summary>10, on the Caption's line.</summary>
+    Ten,
+
+    /// <summary>9, the least a text is drawn (<see cref="ScaleFloor.Text"/>), on the Caption's line.</summary>
+    Nine,
 }
 
 /// <summary>[S-21050] A text of a pressed card: its words, step and place; always whole. <paramref name="Lines"/> 2: broken between two words.</summary>
@@ -44,6 +53,24 @@ public sealed record PressCard(PressNames Names, CardFacts Facts, bool Disc, boo
 public sealed record PressMeasures(Func<string, PressStep, double> Width, bool Bare = false)
 {
     public double Inset => CardForms.Side(Bare);
+
+    /// <summary>[S-21068] The sizes under Caption, the largest first.</summary>
+    public static IReadOnlyList<PressStep> Smaller { get; } = [PressStep.Eleven, PressStep.Ten, PressStep.Nine];
+
+    /// <summary>The family's step a text is drawn in.</summary>
+    public static TypeStep StepOf(PressStep step)
+    {
+        var caption = FamilyType.Caption;
+        TypeStep At(double size) => caption with { FontSize = caption.FontSize * size / FamilyType.CaptionSize };
+        return step switch
+        {
+            PressStep.Body => FamilyType.Body,
+            PressStep.Eleven => At(11),
+            PressStep.Ten => At(10),
+            PressStep.Nine => At(ScaleFloor.Text),
+            _ => caption,
+        };
+    }
 
     /// <summary>The Caption line's height at the user's text size.</summary>
     public static double Caption => Math.Ceiling(FamilyType.Caption.LineHeight);

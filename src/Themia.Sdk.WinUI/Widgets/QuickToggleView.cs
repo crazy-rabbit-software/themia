@@ -236,7 +236,7 @@ public sealed partial class QuickToggleView : Grid, IWidgetView, IWidgetSurfaceA
         var glyph = refused ? Glyphs.Warning : QuickToggleRules.Glyph(_toggle, on: look != ToggleLook.Off);
         return look switch
         {
-            _ when refused => new PressInk(glyph, ColourRole.Caution, DiscLook.Off, Fact: ColourRole.Caution, SwitchOn: look == ToggleLook.On),
+            _ when refused => new PressInk(glyph, ColourRole.Caution, DiscLook.Off, Fact: ColourRole.Caution, SwitchOn: look == ToggleLook.On, Plate: ColourRole.CautionGround),
             ToggleLook.On => new PressInk(glyph, ColourRole.TextOnAccent, DiscLook.On, SwitchOn: true),
             ToggleLook.Off => new PressInk(glyph, ColourRole.TextPrimary, DiscLook.Off, SwitchOn: false),
             ToggleLook.Unavailable => new PressInk(glyph, ColourRole.TextDisabled, Name: ColourRole.TextTertiary),

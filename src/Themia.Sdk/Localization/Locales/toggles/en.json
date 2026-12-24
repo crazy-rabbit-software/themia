@@ -44,6 +44,8 @@
     "toggles.block.notNow",
     "toggles.block.notSupported",
     "toggles.block.turnedOff",
+    "toggles.block.turnedOff.short",
+    "toggles.block.turnedOff.least",
     "toggles.fact.noDevice",
     "toggles.fact.noNetwork",
     "toggles.block.noHardware.short",
@@ -125,5 +127,7 @@
   "toggles.block.notNow": "Docked",
   "toggles.block.notSupported": "Not supported",
   "toggles.block.notSupported.short": "No support",
-  "toggles.block.turnedOff": "Turned off"
+  "toggles.block.turnedOff": "Blocked by Windows",
+  "toggles.block.turnedOff.short": "Set by Windows",
+  "toggles.block.turnedOff.least": "Blocked"
 }
