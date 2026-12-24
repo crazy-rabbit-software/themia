@@ -221,6 +221,11 @@ public sealed class WeatherFactCardsTests
         Assert.Equal(("=", "Steady"), (steady.Dot!.Text, Longest(steady.Note)));
         Assert.Equal(["Tomorrow: Steady at 1012 hPa"], Rows(steady));
         Assert.Equal(["normal is 1013"], Said(Card(WeatherFactKind.Pressure, Sky())));
+
+        // The least box: the arrow, or without the hours the glyph; "1012" cut to "101" is another pressure.
+        Assert.Equal(["↓"], FactPlans.Texts(FactPlans.Of(card, 20, 20)));
+        Assert.Empty(FactPlans.Texts(FactPlans.Of(Card(WeatherFactKind.Pressure, Sky()), 20, 20)));
+        Assert.Equal(["1012"], FactPlans.Texts(FactPlans.Of(Card(WeatherFactKind.Pressure, Sky()), 40, 20)));
     }
 
     [Fact]
