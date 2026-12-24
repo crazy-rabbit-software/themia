@@ -173,7 +173,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private KitScreen ListsFailed() => Unread(_listsFailure);
 
-    private KitScreen NoLocalList() => TaskFreshness.NoList(Strings.Current, TasksStr.WidgetsC_Tasks_PickLocal.Text(), new KitFix(TasksStr.WidgetsC_Tasks_StartList.Text(), StartLocalList));
+    private KitScreen NoLocalList() => TaskFreshness.NoList(Strings.Current, TasksStr.WidgetsC_Tasks_PickLocal.Text(), TaskFreshness.Start(Strings.Current, StartLocalList));
 
     private KitScreen Fetching() => Stated(KitScreenKind.Loading, TasksStr.WidgetsC_Tasks_Loading.Text());
 

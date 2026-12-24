@@ -452,6 +452,34 @@ public sealed class ListFaceTests
     }
 
     [Fact]
+    public void S22110_no_line_stands_closer_to_the_foot_than_the_inset()
+    {
+        foreach (var (kind, face) in Kinds().Where(k => k.Face is { Reading: null, First: not null }))
+        {
+            for (var width = 110; width <= 400; width += 10)
+            {
+                for (var height = 60; height <= 160; height += 10)
+                {
+                    if (ListFaces.Form(width, height) is not (ListFaceForm.Strip or ListFaceForm.Tile) || (kind == "files" && width < ItemRows.Slim))
+                    {
+                        continue;
+                    }
+
+                    var words = ListFaces.Lay(face, width, height, Measure).Where(p => p.Words is not null).ToList();
+                    var foot = height - words.Max(p => p.Box.Y + p.Box.Height);
+
+                    // An answer and its item are 40: in the middle of a card of 60 they have 10.
+                    Assert.True(foot >= (height == 60 ? 10 : 12), $"{kind} {width}x{height}: {foot}");
+                }
+            }
+        }
+
+        var news = Kinds().First(k => k.Kind == "news").Face;
+        bool Source(double width, double height) => ListFaces.Lay(news, width, height, Measure).Any(p => p.At == ListFaceAt.Second);
+        Assert.All([110, 150, 190, 200, 300, 400], width => Assert.Equal([false, false, true, true], new[] { 60, 70, 80, 90 }.Select(height => Source(width, height))));
+    }
+
+    [Fact]
     public void S22110_a_taller_card_never_sets_a_text_smaller()
     {
         foreach (var (kind, face) in Kinds().Where(k => k.Face.First is { Sentence: true }))
@@ -470,7 +498,11 @@ public sealed class ListFaceTests
         int[] Others(string kind, double width, double height)
             => [.. ListFaces.Lay(Kinds().First(k => k.Kind == kind).Face, width, height, Measure).Where(p => p.At == ListFaceAt.Other).Select(p => p.Index)];
 
-        Assert.Equal([0], Others("clipboard", 280, 90));
+        // Compact, as a new list is: its text and its age alone. With a line under the text the foot has no room for another over the inset.
+        var clip = Kinds().First(k => k.Kind == "clipboard").Face;
+        var compact = clip with { First = clip.First! with { Second = null } };
+        Assert.All([(150, 90), (280, 90), (600, 90)], b => Assert.Single(ListFaces.Lay(compact, b.Item1, b.Item2, Measure), p => p.At == ListFaceAt.Other));
+        Assert.Empty(Others("clipboard", 280, 90));
         Assert.Empty(Others("clipboard", 280, 60)); // the text's own second line has the room
         Assert.Empty(Others("news", 280, 90)); // its list shows one item in a card of 100
         Assert.Empty(Others("people", 280, 90)); // a picture two lines tall beside one person

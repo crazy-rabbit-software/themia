@@ -6194,7 +6194,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   or a picture over a name. Strip (under 100 high) and Tile (110 to 159 wide): the answer, the first item, its second line, in a tile the
   items after it, no more than the list of that height shows, as the equals of the first: its step and its colour, as far apart as rows of one line where the tile has the room; a
   Strip names one of them where a long first name keeps its lines over it. A sentence is Caption in a Stamp, a Tile and a Strip under 200 wide, Body from there as
-  in a Line: a taller card never sets it smaller. The first item's end stands on its own line, never beside the
+  in a Line: a taller card never sets it smaller. The foot of a Strip and a Tile keeps the 12 of its top: a line that does not stand whole over it is not
+  drawn, but the answer and the first item, which stand in the middle of the lowest Strip. The first item's end stands on its own line, never beside the
   count. Under 240 wide the first item's end stands at the end of its
   second line where it has one, as in the list there, so it cuts no name; a Strip without an answer (files, people, a copied text) stands in its card's middle. Beside the mark of a failed refresh the answer of a Strip or a Tile is a Caption where that keeps
   it on one line, else its figure alone: the mark never gives way to a type size. A Stamp's words keep the card's 12 from 100 wide; under that they have the room they have at 100, down to 4 at each side, so a wider card
