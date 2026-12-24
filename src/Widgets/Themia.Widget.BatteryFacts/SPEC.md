@@ -16,10 +16,11 @@ bases, the part over the hub's charge and battery pack feeds, the JSON context),
   ([S-1942]), then for a fact the pack withholds "Not reported" and the charge. A pack that counts in percentages of its own gives no watts and no
   watt-hours. Test `BatteryMetricTests.S22282_`.
 - **[S-22283]** **The time left** says until when ("until 2:23 PM", from a day on with the weekday), the charge and the power drawn; its graph is the charge
-  over the last hour and the straight dashed way to empty, time running evenly over both. Charging it is "Battery full in", the way to full.
+  over the last hour, drawn smooth, and the straight dashed way to empty ([S-21460]), time running evenly over both. Whole hours are "1h" on a small card, never "1:00h". Charging it is "Battery full in", the way to full.
   Plugged in without charging it says "Plugged in 100%", or "Plugged in 80%" and "not charging", never "--"; on battery before Windows has an estimate
   "No estimate yet". An estimate over 48 hours is none. A low charge ([S-21968]) is a level only while the battery runs the PC. The state and the
-  drain have the same graph; no other kind charts anything, and the hour is asked only while the card has room for it ([S-21971]).
+  drain have the same graph; no other kind charts anything, and the hour is asked only while the card has room for it ([S-21971]);
+  the graph keeps its place until it has come ([S-21977]).
   Tests `BatteryMetricTests.S22283_`.
 - **[S-22284]** **The temperature** has its word under the figure and a scale from 10 to 65 °C with the two levels on it; without a sensor it says so. Test `BatteryMetricTests.S22284_`.
 - **[S-22285]** **The state** is a word with the charge beside it ("On battery 78%", "Charging 40%", "Plugged in 100%") and the time left or to full under it; a card too
