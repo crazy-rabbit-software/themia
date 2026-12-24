@@ -45,6 +45,7 @@ namespace Themia.App.Widgets;
 /// [S-3718] With <paramref name="Checked"/>, the entry is one of a set of choices of which one holds
 /// (Windows draws a dot, not a tick): the entries of one group sharing this name.
 /// </param>
+/// <param name="Detail">[S-21724] A few words about the entry at the line's end, where another has its key ("3h"); none on an entry with one.</param>
 public readonly record struct ItemMenuEntry(
     string? Glyph,
     string Text,
@@ -56,7 +57,8 @@ public readonly record struct ItemMenuEntry(
     QuickCommand? Quick = null,
     KeyChord? Shortcut = null,
     string? IconFile = null,
-    string? Group = null)
+    string? Group = null,
+    string? Detail = null)
 {
     /// <summary>A divider between groups. Leading, trailing and doubled separators are dropped.</summary>
     public static ItemMenuEntry Separator => new(null, string.Empty, null);
@@ -212,9 +214,9 @@ public static class ItemMenu
             };
             item.Icon = entry.Checked is not null ? MarkIcon(entry) : IconFor(entry, icon => item.Icon = icon);
 
-            if (entry.Shortcut is { } chord)
+            if (End(entry) is { } end)
             {
-                item.KeyboardAcceleratorTextOverride = KeyChordText.Format(chord);
+                item.KeyboardAcceleratorTextOverride = end;
             }
 
             if (entry.Danger)
@@ -402,11 +404,9 @@ public static class ItemMenu
             button.Icon = icon;
         }
 
-        if (entry.Shortcut is { } chord)
+        if (End(entry) is { } end)
         {
-            // Text only: the accelerators are handled where the menu's owner listens for keys, so
-            // registering real KeyboardAccelerators here would double-fire them.
-            button.KeyboardAcceleratorTextOverride = KeyChordText.Format(chord);
+            button.KeyboardAcceleratorTextOverride = end;
         }
 
         if (entry.Danger)
@@ -433,6 +433,12 @@ public static class ItemMenu
         Wire(menu, button, entry.Action);
         return button;
     }
+
+    /// <summary>
+    /// What a line says at its end: its key, else its few words (<see cref="ItemMenuEntry.Detail"/>). Text only: the accelerators are handled
+    /// where the menu's owner listens for keys, so registering real KeyboardAccelerators here would double-fire them.
+    /// </summary>
+    private static string? End(ItemMenuEntry entry) => entry.Shortcut is { } chord ? KeyChordText.Format(chord) : entry.Detail;
 
     /// <summary>
     /// [S-12952] A toggle line's icon: its mark in the one leading slot (<see cref="MenuMarks.Slot"/>: the check while on,
