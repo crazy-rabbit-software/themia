@@ -1695,16 +1695,22 @@ One frame for the cards that answer a question from data over time (the weather,
   A text is an `AnswerText`: whole translated words whose parts may differ in colour and weight (`Marked`, `Figure`), never words glued together.
 - **[S-21181]** `AnswerPlan.Lay` alone says which parts a box shows, where and on which step: Dot under 40 wide; under 56 high Tag, Pair (from 80),
   Strip (from 160); under 100 wide Stack; under 160 wide Two lines, from 90 high Tile; from 160 wide Row, Block (from 100 high), Panel (from 130).
-  The limits grow with the user's text size. Every length is a whole DIP; no piece stands over another; a taller box of a form never says less.
+  The limits grow with the user's text size. Every length is a whole DIP; no piece stands over another; a box that grows, wider or taller, never loses a part
+  it had: the sentence, its end, the figure, the line, the picture, the old reading's mark, a row of facts (`AnswerPlanTests`' walk over every box).
+  So a strip gives its room to the sentence, its line, then the figure (one the card keeps before the line), judged by their shortest wordings
+  (each wording of a line says the same thing), and has the sentence at its shortest (`AnswerElse`) before the line goes. A stack and a tile add their last
+  lines (`StackMore`, `TileMore`) from 130 high, where a wider card begins to have rows.
   A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9).
   A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
   A strip writes the figure bare only where nothing else fits: with room left beside all else it is the row's figure ("25 EU index"), one card, one wording.
   that contains another never loses it. A tile's foot that holds it stays over the graph; a panel without room for a row has it in the block.
-- **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture of 32 before it from 200 wide, the figure over
-  its line at its right end from 260. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
+- **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
+  its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
   then the kind's last resort (`AnswerElse`, a line's `Else`) on the same steps. Nothing ends in an ellipsis. The end of the sentence never goes while the
   figure stays: where it gives way to its short form beside a kept figure (with no bar `NarrowAnswer`, then `AnswerElse`), the line under it is `NarrowLine`
-  ("Air is poor  72 / Until tonight").
+  ("Air is poor  72 / Until tonight"). Wherever the figure does not stand (a strip, a row or a block under 260 or with no room beside the sentence, a
+  panel with no room for a row) the line is `NarrowLine` first, which may say it, then the usual one. The figure's own line (`FigureLines`) is said shorter
+  before the line beside it is.
 - **[S-21183]** Every graph ends in the axis of `AnswerAxis`: a hairline over one Caption line, 21 high at the natural text size, "Now" secondary, the
   others tertiary; a word keeps 12 from the card's sides and one nearer than 8 to its neighbour is left out. Time runs from the left in every language.
 - **[S-21184]** The graph stands on the card's foot from edge to edge, on a card (clipped by its corners) and Transparent alike, while the words keep
@@ -1712,14 +1718,17 @@ One frame for the cards that answer a question from data over time (the weather,
 - **[S-21185]** Between the block and the graph stand rows of facts of 30, as many as leave the graph its least (74); one column, two from 560 wide,
   three from 760, 24 between them, and fewer groups of facts share the whole width; a row is the shared one ([S-21003]). Under 260 wide the figure is the first row. The line
   over them never says what one of them says: a kind whose line would is asked for it with the rows that stand (`LineOver`). Room left over stays empty over the graph.
-- **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row the same two at its end, in a
-  tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands
+- **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row at its end
+  the glyph and the figure a fresh reading shows there, secondary, over the age. Too narrow for all of it the figure stays before the age, where there is
+  none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands
   there: it takes its room from the sentence and never moves the figure; a smaller card says it in its tooltip.
 - **[S-21187]** With nothing held the sentence is "--", secondary, its line why (loading, no network), with no figure, fact or graph. A real error is
   the message base in place of the face ([S-18672]).
 - **[S-21188]** The title bar is the lists' (`HeadFrame`), from 160 x 130; hidden by its setting the body moves up and the sentence names its subject.
   A message in the face's place has the bar from the same box on (`HeadFrame.Least`, always). It is centred in what the card leaves it, the whole card
-  without a bar: the frame's owner says it owns the card's top edge (`IWidgetTopEdge`), so no inset stands over it. Tests `HeadGuardTests.S21188_`.
+  without a bar: the frame's owner says it owns the card's top edge (`IWidgetTopEdge`), so no inset stands over it, and only a state panel, which lifts itself, stands the
+  inset lower (`HeadLayout.MessageTop`). The frame paints no item:
+  a kind whose card opens something creates its `OpensLight` ([S-15745]) and has items. Tests `HeadGuardTests.S21188_`.
 - **[S-21189]** What the weather widgets say in the same way is one rule file (`WeatherWords`): a day is wet from 1 mm or a chance of 50 %, an hour from
   0.2 mm with at least 50 %; a high strong, then its low quiet ("13° 6°"); "Today", "Tomorrow", the weekday, from the seventh day on with its date. A
   time read from hourly data is the app's full hour (`LocaleFormat.Hour` on an axis, `HourSaid` in a sentence, [S-21878]), any other its clock time. The nowcast keeps its own quarter hour ([S-5123]). Tests `WeatherWordsTests.S21189_`.

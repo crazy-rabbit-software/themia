@@ -1,5 +1,7 @@
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -23,7 +25,7 @@ public sealed class AnswerPlanTests
         Tile = [AnswerLine.Title("9 °C") with { Picture = true }, AnswerLine.Strong("Overcast"), AnswerLine.Caption("Rain 11 AM"), AnswerLine.Caption("Feels 8°")],
         TileFoot = 16,
         Answer = ["9 °C, overcast", "9°, overcast"],
-        Line = ["Rain from 11 AM, feels 8°", "Rain from 11 AM", "Feels 8°"],
+        Line = ["Rain from 11 AM, feels 8°", "Rain from 11 AM", "Rain 11 AM"],
         Figure = AnswerText.Figure("13", " °C"),
         FigureLine = "Low 6°",
         Picture = true,
@@ -159,6 +161,169 @@ public sealed class AnswerPlanTests
         Assert.All(new[] { (160, 160), (240, 160), (200, 100), (120, 90), (120, 240), (160, 60) }, box => Assert.True(Shows(box.Item1, box.Item2), $"{box}"));
     }
 
+    /// <summary>The sheets the walk below draws: each part a kind may have, and what of it is looked for in the words.</summary>
+    private static Dictionary<string, (AnswerSheet Sheet, string? End, string? Figure, string? Line)> Walked => new()
+    {
+        ["weather"] = (Full with { AnswerElse = ["9°"], QuietFigure = true, Figure = "High 13°", FigureLine = "Low 6°", StripFigure = "13° 6°", TileMore = [AnswerLine.Caption("13° 6°")] }, null, "13°", "ain"),
+        ["figure over its line"] = (Full with { AnswerElse = ["9°"], NarrowLine = ["13 °C, rain"], Line = ["Rain from 11 AM", "Rain"] }, null, null, "ain"),
+        ["picture first"] = (Full with { AnswerElse = ["9°"], Dot = [], PairPicture = true, BarAnswer = ["Overcast"], Tile = [AnswerLine.Title("9 °C") with { Picture = true }, AnswerLine.Caption("Rain")], TileFoot = 0 }, null, null, "ain"),
+        ["mark in a row"] = (Full with { AnswerElse = ["9°"], Picture = false, TileMore = [AnswerLine.Caption("High 13°")], Stack = [AnswerLine.Strong("9°"), AnswerLine.Caption("Rain")], Tile = [AnswerLine.Title("9 °C"), AnswerLine.Caption("Rain")], RowMark = (40, 14), RowLine = ["Rain, 13 °C until noon", "Rain, 13 °C"], NarrowLine = ["Rain, 13 °C"] }, null, "13", "ain"),
+        ["kept"] = (Kept with
+        {
+            Dot = ["72"],
+            Tag = ["72"],
+            PairName = ["Air"],
+            PairValue = ["72"],
+            Stack = [AnswerLine.Strong("Poor"), AnswerLine.Caption("72")],
+            Tile = [AnswerLine.Title("Poor"), AnswerLine.Caption("Until tonight", "Until 9 PM")],
+            TileFoot = 16,
+            Facts = Full.Facts,
+            FigureFacts = [new FactRow("EU index", FactValue.Plain("72"))],
+        }, "ntil", "72", null),
+        ["two wordings, no figure"] = (Full with { Figure = null, FigureLine = null, FigureFacts = [], AnswerElse = ["9°"] }, null, null, "ain"),
+    };
+
+    public static TheoryData<string, double, bool, bool> Walks
+    {
+        get
+        {
+            var walks = new TheoryData<string, double, bool, bool>();
+            foreach (var name in Walked.Keys)
+            {
+                foreach (var bar in new[] { 0.0, 30 })
+                {
+                    walks.Add(name, bar, false, false);
+                    walks.Add(name, bar, true, false);
+                    walks.Add(name, bar, false, true);
+                }
+            }
+
+            return walks;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Walks))]
+    public void S21181_a_box_that_grows_in_either_direction_never_loses_a_part(string name, double bar, bool bare, bool stale)
+    {
+        const int Step = 10;
+        var (sheet, end, figure, line) = Walked[name];
+        sheet = stale ? sheet with { Stale = "From 8:12 AM" } : sheet;
+        var lost = new List<string>();
+        var parts = new Dictionary<(int, int), Dictionary<string, int>>();
+        for (var width = 20; width <= 800; width += Step)
+        {
+            for (var height = 20; height <= 800; height += Step)
+            {
+                parts[(width, height)] = Parts(width, height);
+            }
+        }
+
+        foreach (var ((width, height), had) in parts)
+        {
+            foreach (var larger in new[] { (width + Step, height), (width, height + Step) })
+            {
+                if (parts.TryGetValue(larger, out var has))
+                {
+                    lost.AddRange(had.Where(h => has[h.Key] < h.Value).Select(h => $"{width}x{height} to {larger.Item1}x{larger.Item2}: {h.Key} {h.Value} to {has[h.Key]}"));
+                }
+            }
+        }
+
+        Assert.True(lost.Count == 0, $"{lost.Count}: " + string.Join("\n", lost.Take(12)));
+
+        Dictionary<string, int> Parts(int width, int height)
+        {
+            var form = AnswerPlan.FormOf(width, height);
+            var barred = form == AnswerForm.Panel ? bar : 0;
+            var plan = AnswerPlan.Lay(sheet, new AnswerBox(width, height, barred, bare), Measure);
+            var facts = plan.Pieces.Where(p => p.Part == AnswerPart.Facts).SelectMany(p => p.Facts).ToList();
+            bool Says(string? words) => words is not null && (plan.Pieces.Any(p => p.Text?.Words.Contains(words, StringComparison.Ordinal) == true)
+                || facts.Any(f => f.Values.Any(v => v.Text.Contains(words, StringComparison.Ordinal))));
+            int One(bool stands) => stands ? 1 : 0;
+
+            // A box that holds one reading says that; its words are the sentence.
+            return new()
+            {
+                ["sentence"] = One(plan.Pieces.Any(p => p.Text is not null) || sheet.Dot.Count == 0),
+                ["its end"] = One(Says(end)),
+
+                // The day's course says a quiet high and low.
+                ["figure"] = One((Says(figure) || (sheet.QuietFigure && plan.Pieces.Any(p => p.Part == AnswerPart.Graph)) || (sheet.KeepsFigure && plan.Pieces.Any(p => p.Part == AnswerPart.TileFoot)))),
+                ["line"] = One(Says(line)),
+                ["picture"] = One(!stale && form > AnswerForm.Pair && plan.Pieces.Any(p => p.Part == AnswerPart.Picture)),
+                ["mark"] = One(barred > 0 || plan.Pieces.Any(p => p.Part == AnswerPart.Stale)) * One(stale),
+                ["rows"] = facts.Count(f => !sheet.FigureFacts.Contains(f)),
+            };
+        }
+    }
+
+    [Fact]
+    public void S21182_one_width_gives_a_row_and_a_block_their_figure_and_under_it_the_line_says_it()
+    {
+        var sheet = Full with { NarrowLine = ["13 °C, rain"] };
+        bool Figure(double width, double height) => Lay(width, height, sheet).Pieces.Any(p => p.Text == Full.Figure);
+        foreach (var height in new[] { 60, 100 })
+        {
+            Assert.False(Figure(259, height));
+            Assert.True(Figure(400, height));
+        }
+
+        Assert.All(new[] { (240, 60), (160, 60), (240, 100), (240, 130) }, box => Assert.Contains(Lay(box.Item1, box.Item2, sheet with { FigureFacts = [] }).Pieces, p => p.Text?.Words == "13 °C, rain"));
+    }
+
+    [Fact]
+    public void S21186_an_old_reading_keeps_its_figure_in_a_row_with_its_age_under_it()
+    {
+        foreach (var sheet in new[] { Full, Kept })
+        {
+            var figure = sheet.RowFigure ?? sheet.Figure;
+            var plan = Lay(400, 60, sheet with { Stale = "From 8:12 AM" });
+            var shown = plan.Pieces.Single(p => p.Text == figure);
+            Assert.Equal(ColourRole.TextSecondary, shown.Role);
+            Assert.True(plan.Pieces.Single(p => p.Text?.Words == "From 8:12 AM").Y > shown.Y);
+            Assert.True(plan.Pieces.Single(p => p.Part == AnswerPart.Stale).Right < shown.X);
+        }
+    }
+
+    [Fact]
+    public void S21182_the_figures_line_goes_for_a_line_there_is_never_for_none()
+    {
+        var plan = Lay(300, 160, Kept with { Answer = ["Air is poor"], LineOver = _ => [], Graph = false });
+        Assert.Contains(plan.Pieces, p => p.Text?.Words == "EU index");
+    }
+
+    [Fact]
+    public void S21182_the_figures_line_is_said_shorter_before_the_line_beside_it_and_never_again_in_a_wider_card()
+    {
+        AnswerText[] wordings = ["to the new moon", "to new"];
+        foreach (var sheet in new[] { Full with { FigureLines = wordings }, Kept with { RowFigure = null, RowMark = default, FigureLines = wordings } })
+        {
+            foreach (var height in new[] { 60, 90, 100, 120, 130, 200, 400 })
+            {
+                var (longest, seen) = (0, new HashSet<int>());
+                for (var width = 160; width <= 800; width += 10)
+                {
+                    var words = Lay(width, height, sheet).Pieces.Select(p => p.Text?.Words).ToList();
+                    var shown = words.Contains("to the new moon") ? 2 : words.Contains("to new") ? 1 : 0;
+                    Assert.True(shown >= longest, $"{width}x{height}: {shown} after {longest}");
+                    Assert.True(shown < 2 || words.Contains(sheet.Line[0].Words) || words.Contains(sheet.NarrowLine?[0].Words), $"{width}x{height}: {string.Join(" / ", words)}");
+                    longest = shown;
+                    seen.Add(shown);
+                }
+
+                Assert.Equal(2, longest);
+            }
+        }
+    }
+
+    [Fact]
+    public void S21182_the_picture_is_small_in_a_narrow_card()
+    {
+        Assert.All(new[] { 30, 60, 100, 130 }, height => Assert.Equal(16, Lay(160, height).Pieces.Single(p => p.Part == AnswerPart.Picture).Width));
+        Assert.All(new[] { 60, 100, 130 }, height => Assert.Equal(32, Lay(200, height).Pieces.Single(p => p.Part == AnswerPart.Picture).Width));
+    }
+
     [Fact]
     public void S21182_the_longest_wording_at_Title_then_the_longest_at_Strong_then_the_last_resort()
     {
@@ -277,7 +442,7 @@ public sealed class AnswerPlanTests
 
         var row = Lay(300, 60, old).Pieces;
         Assert.Contains(row, p => p.Text?.Words == "From 8:12 AM");
-        Assert.DoesNotContain(row, p => p.Text == Full.Figure);
+        Assert.Contains(row, p => p.Text == Full.Figure && p.Role == ColourRole.TextSecondary);
         Assert.DoesNotContain(Lay(110, 100, old).Pieces, p => p.Part == AnswerPart.Picture);
 
         var hidden = AnswerPlan.Lay(old, new AnswerBox(300, 200), Measure);
@@ -442,5 +607,18 @@ public sealed class AnswerPlanTests
         Assert.Equal(ScaleFloor.Text, small.Step.FontSize);
         Assert.True(small.X >= 1 && small.Right <= 19, $"{small.X} to {small.Right}");
         Assert.Equal(AnswerType.CaptionStrong, Only(30).Step);
+    }
+
+    [Theory]
+    [InlineData(300, 60, HeadPlace.Hidden)]
+    [InlineData(300, 30, HeadPlace.Hidden)]
+    [InlineData(300, 160, HeadPlace.Hidden)]
+    [InlineData(300, 160, HeadPlace.Top)]
+    public void S21188_the_message_stands_in_the_middle_of_its_body(double width, double height, HeadPlace place)
+    {
+        var body = HeadLayout.Body(new WidgetArea(width, height), place: place);
+        var top = HeadLayout.MessageTop(lifted: false);
+        Assert.Equal(body.Height / 2, top + ((body.Height - top) / 2));
+        Assert.Equal(FamilySpace.Inset, HeadLayout.MessageTop(lifted: true));
     }
 }

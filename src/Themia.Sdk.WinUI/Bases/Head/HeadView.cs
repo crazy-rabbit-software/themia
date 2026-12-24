@@ -872,12 +872,13 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>
     /// [S-18801] Stand a kind's message (its state panel, the message base in place of its list) in the body under a head:
     /// the message base lifts itself onto a card's top edge (<see cref="ListEdge"/>), which under a head is the head's band,
-    /// so the panel stands the inset lower and the message begins at the head's foot.
+    /// so the panel stands the inset lower and the message begins at the head's foot. [S-21188] A message handed in itself, in no
+    /// panel, has no lift to take back: it stands in the body's whole box, in its middle.
     /// </summary>
     public static void Under(FrameworkElement state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        state.Margin = new Thickness(0, FamilySpace.Inset, 0, 0);
+        state.Margin = new Thickness(0, HeadLayout.MessageTop(lifted: state is not Message.MessageView), 0, 0);
     }
 
     // ---- the row ------------------------------------------------------------------------------------

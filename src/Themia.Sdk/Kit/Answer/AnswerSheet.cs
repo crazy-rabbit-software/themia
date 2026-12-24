@@ -45,7 +45,7 @@ public sealed record AnswerSheet
     /// <summary>60 x 60: three lines.</summary>
     public IReadOnlyList<AnswerLine> Stack { get; init; } = [];
 
-    /// <summary>What a stack adds from 110 high.</summary>
+    /// <summary>What a stack adds from a panel's height (130) up: from there a wider card has it as rows.</summary>
     public IReadOnlyList<AnswerLine> StackMore { get; init; } = [];
 
     /// <summary>100 x 60: two lines; none given: the stack's first two.</summary>
@@ -53,6 +53,9 @@ public sealed record AnswerSheet
 
     /// <summary>110 x 100.</summary>
     public IReadOnlyList<AnswerLine> Tile { get; init; } = [];
+
+    /// <summary>[S-21181] What a tile adds from a panel's height up: whatever of <see cref="StackMore"/> its lines do not say.</summary>
+    public IReadOnlyList<AnswerLine> TileMore { get; init; } = [];
 
     /// <summary>A small graph at a tile's foot, this high (0: none), <see cref="TileFootEdge"/>: edge to edge on the foot, else inset 12 and 10 over it.</summary>
     public double TileFoot { get; init; }
@@ -62,7 +65,7 @@ public sealed record AnswerSheet
     /// <summary>The sentence, naming its subject.</summary>
     public required IReadOnlyList<AnswerText> Answer { get; init; }
 
-    /// <summary>[S-21182] The sentence's last resort (a bare word), tried only when no wording fits on any step and the figure is gone.</summary>
+    /// <summary>[S-21182] The sentence's last resort (a bare word), tried only when no wording fits on any step and the figure is gone, and in a strip before its line goes.</summary>
     public IReadOnlyList<AnswerText> AnswerElse { get; init; } = [];
 
     /// <summary>The sentence under a title bar that names the subject; none: the same.</summary>
@@ -71,7 +74,7 @@ public sealed record AnswerSheet
     /// <summary>The sentence in a block with no bar narrower than its figure needs, and beside a figure that leaves no room for the longer words; none: the same.</summary>
     public IReadOnlyList<AnswerText>? NarrowAnswer { get; init; }
 
-    /// <summary>The line under the sentence.</summary>
+    /// <summary>The line under the sentence: each wording the same thing said shorter, never another one, for what stands beside it is judged by the shortest.</summary>
     public required IReadOnlyList<AnswerText> Line { get; init; }
 
     public IReadOnlyList<AnswerText>? BarLine { get; init; }
@@ -89,7 +92,15 @@ public sealed record AnswerSheet
     /// <summary>The figure at the block's right end, and its own line under it.</summary>
     public AnswerText? Figure { get; init; }
 
-    public AnswerText? FigureLine { get; init; }
+    /// <summary>The figure's line where it has one wording.</summary>
+    public AnswerText? FigureLine
+    {
+        get => FigureLines.Count > 0 ? FigureLines[0] : null;
+        init => FigureLines = value is null ? [] : [value];
+    }
+
+    /// <summary>[S-21182] The figure's line, longest first: it is said shorter before the sentence or the line beside it is.</summary>
+    public IReadOnlyList<AnswerText> FigureLines { get; init; } = [];
 
     /// <summary>Two quiet captions rather than a figure ("High 13°" over "Low 6°").</summary>
     public bool QuietFigure { get; init; }
@@ -111,7 +122,7 @@ public sealed record AnswerSheet
     /// <summary>A mark the kind draws at a row's end (small bars, a band): under the row's figure where one is given, else in the figure's place.</summary>
     public (double Width, double Height) RowMark { get; init; }
 
-    /// <summary>The kind has a picture (the sky, the moon): 32 in a block and a row, 16 in a strip, from 200 wide.</summary>
+    /// <summary>The kind has a picture (the sky, the moon): from 160 wide, 16 in a strip and in every card under 200, else 32.</summary>
     public bool Picture { get; init; }
 
     /// <summary>The kind has a graph to draw now.</summary>

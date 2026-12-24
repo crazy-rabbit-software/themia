@@ -40,6 +40,9 @@ public partial class HeadGuardTests
         Assert.All(owners, o => Assert.True(
             o.Source.Contains("IWidgetTopEdge", StringComparison.Ordinal) && o.Source.Contains("bool OwnsTopEdge => true;", StringComparison.Ordinal),
             RepoFiles.Relative(o.File)));
+
+        // A message in no panel does not take back a lift it never had: that put it as much too low, with a bar and without.
+        Assert.Contains("lifted: state is not Message.MessageView", File.ReadAllText(RepoFiles.Source("HeadView.cs")), StringComparison.Ordinal);
     }
 
     /// <summary>Whether a source holds a head of its own: its frame.</summary>
