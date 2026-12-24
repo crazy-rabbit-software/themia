@@ -1,6 +1,5 @@
 {
-  "$englishOnly": ["networkAdapters.head.connected", "networkAdapters.row.idle", "networkAdapters.row.link", "networkAdapters.row.inUse", "networkAdapters.row.session", "networkAdapters.col.adapter", "networkAdapters.col.received", "networkAdapters.col.sent", "networkAdapters.graph.shows", "networkAdapters.graph.down", "networkAdapters.graph.up", "networkAdapters.label", "networkAdapters.desc"],
-  "networkAdapters.head.connected": "{count} connected",
+  "$englishOnly": ["networkAdapters.row.idle", "networkAdapters.row.link", "networkAdapters.row.inUse", "networkAdapters.row.session", "networkAdapters.col.adapter", "networkAdapters.col.received", "networkAdapters.col.sent", "networkAdapters.graph.shows", "networkAdapters.graph.down", "networkAdapters.graph.up", "networkAdapters.label", "networkAdapters.desc"],
   "networkAdapters.row.idle": "Idle",
   "networkAdapters.row.link": "{speed} link",
   "networkAdapters.row.inUse": "{percent} in use",

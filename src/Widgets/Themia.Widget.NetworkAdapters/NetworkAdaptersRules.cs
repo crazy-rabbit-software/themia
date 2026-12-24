@@ -19,8 +19,4 @@ public static class NetworkAdaptersRules
         var shown = AdapterRows.BusiestFirst(ItemOrder.Arrange(sample.Interfaces.Where(i => NetworkDetailRules.Listed(i, addresses)), i => i.Id, config.Hidden, []));
         return ItemOrder.Ordered(first?.Invoke(shown) ?? shown, i => i.Id, config.Order);
     }
-
-    /// <summary>[S-20412] How many of the adapters shown are connected: they have an address (one listed for its traffic alone has none now).</summary>
-    public static int Connected(ThroughputSample sample, IReadOnlyDictionary<string, string> addresses, IItemChoice config)
-        => Arrange(sample, addresses, config).Count(a => addresses.ContainsKey(a.Id));
 }

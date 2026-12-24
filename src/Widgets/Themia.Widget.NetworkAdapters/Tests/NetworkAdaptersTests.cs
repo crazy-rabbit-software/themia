@@ -146,18 +146,6 @@ public sealed class NetworkAdaptersTests
     }
 
     [Fact]
-    public void S20412_the_rolled_up_head_counts_the_shown_adapters_with_an_address()
-    {
-        static InterfaceRate Rate(string id, long down = 0) => new(id, id, 0, 0, down, 0);
-        var sample = new ThroughputSample(0, 0, [Rate("{A}"), Rate("{B}"), Rate("{C}", 10), Rate("{D}")], 10, 0);
-        var addresses = new Dictionary<string, string> { ["{A}"] = "10.0.0.2", ["{B}"] = "10.0.0.3" };
-
-        // {C} is listed for its traffic but has no address now; {D} is not listed.
-        Assert.Equal(2, NetworkAdaptersRules.Connected(sample, addresses, new NetworkAdaptersConfig()));
-        Assert.Equal(1, NetworkAdaptersRules.Connected(sample, addresses, new NetworkAdaptersConfig { Hidden = ["{B}"] }));
-    }
-
-    [Fact]
     public void S17472_it_reads_the_addresses_and_the_throughput()
         => Assert.Equal([FeedKey.Create(SystemSource.LocalAddresses), FeedKey.Create(SystemSource.Network)], SystemInterests.For(new NetworkAdaptersConfig(), @"C:\").Feeds);
 }

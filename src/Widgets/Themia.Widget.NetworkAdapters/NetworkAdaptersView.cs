@@ -72,6 +72,9 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Head.Searchable = false;
         _frame.Titled(static () => NetworkAdaptersStr.NetworkAdapters_Label.Text());
+
+        // [S-22179] A narrow bar says "Network" whole rather than the title in small letters.
+        _frame.Head.ShortTitle = static said => said == NetworkAdaptersStr.NetworkAdapters_Label.Text() ? Str.WidgetsC_Location_Network.Text() : null;
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
 
         _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
@@ -129,7 +132,8 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
     {
         var body = _frame.Size(area);
         var width = body.IsMeasured ? body.Width : ItemLayout.ColumnLeast;
-        var changed = (width >= ItemRows.Roomy, width >= ItemRows.Narrow, width >= ItemRows.Slim) != (_width >= ItemRows.Roomy, _width >= ItemRows.Narrow, _width >= ItemRows.Slim);
+        var changed = (width >= ItemRows.Roomy, width >= ItemRows.Narrow, width >= ItemRows.Slim, width >= AdapterRows.UnitFrom)
+            != (_width >= ItemRows.Roomy, _width >= ItemRows.Narrow, _width >= ItemRows.Slim, _width >= AdapterRows.UnitFrom);
         _width = width;
         _list.Size(body);
         if (changed)
@@ -171,12 +175,16 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
             ? NetworkAdaptersRules.Arrange(sample, addresses, _config, ranked => _place.Hold(ranked, TimeSpan.FromMilliseconds(Environment.TickCount64)))
             : [];
 
-        // [S-20412] Rolled up, the head says how many of them are connected.
-        _frame.Head.Overview(Glyphs.Network, read is not null ? NetworkAdaptersRules.Connected(read, addresses, _config) : null, static n => NetworkAdaptersStr.NetworkAdapters_Head_Connected.Format(("count", LocaleFormat.Integer(n))));
+        // [S-20412] [S-22178] Rolled up, the head says what the connected one downloads now.
+        var rolled = AdapterRows.Rolled(locale, adapters, addresses);
+        _frame.Head.Overview(rolled.Words, held: rolled.Held);
         if (adapters.Count == 0)
         {
             DropCourse();
             _small.Show(new ListFace { Glyph = Glyphs.Network });
+
+            // No titles over a message: there is no table.
+            _list.Fields = [];
             _list.ShowState(new ItemListState(StatusKind.Empty, Strings.Get(locale, Str.Details_Network_NoConnection)) { Picture = Glyphs.Network });
             return;
         }
