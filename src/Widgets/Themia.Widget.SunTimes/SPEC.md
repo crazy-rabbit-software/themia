@@ -18,7 +18,8 @@ Owning files: everything in this folder: `SunKinds.cs`, `SunMetric.cs` (module, 
   ([S-11172]). A sun time opens nothing on a
   click and lights nothing under the pointer: the Sun widget opens nothing either ([S-14706]).
 - **[S-22445]** **What a card says** is the SDK's one rule for every card about the sun (`SunCards`, the root's [S-22441], [S-22442]) on
-  this PC's clock; the family gives the names only. Where a small card has no room for the name, sunrise is "Rise", sunset "Set", solar noon
+  this PC's clock; the family gives the names only. Where a small card has no room for the name, sunrise is "Sun ↑", sunset "Sun ↓" so it is told
+  from the moon's beside it ("Rise" and "Set" only where that has no room), solar noon
   "Noon" and daylight "Light" or "Day". Daylight alone has a graph, the year's. Tests `SunMetricTests.S22445_`.
 
 Needs a live pass: the cards on a live desktop at a far northern place.

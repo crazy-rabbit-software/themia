@@ -46,7 +46,12 @@ public sealed class SunTrackTests
         // A length has no moment of its own: no mark, only names.
         var length = Winter();
         Assert.Null(length.Own);
-        Assert.Equal(5, length.Labels.Count);
+        Assert.Equal(["Rise", "Set", "Midnight", "Midnight", "Noon"], length.Labels.Select(l => l.Label));
+
+        // Both ends stand on a tile: one alone would read as the day's only one.
+        var words = FactPictures.Lay(length, 0, 0, 96, ColourRole.Accent, FactPlans.Measure, Room).OfType<FactText>().Select(t => t.Text).ToList();
+        Assert.Contains("Rise", words);
+        Assert.Contains("Set", words);
     }
 
     [Theory]

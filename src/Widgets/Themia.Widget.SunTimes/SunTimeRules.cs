@@ -34,8 +34,8 @@ public static class SunTimeRules
         var days = SunDays.Of(now, zone, latitude, longitude);
         return kind switch
         {
-            SunTimeKind.Sunrise => SunCards.Of(SunMoment.Sunrise, days, [Str.WidgetUi_Sunrise.Text()], [Str.WidgetUi_Sunrise.Text(), SunTimesStr.SunTimes_Tag_Rise.Text()]),
-            SunTimeKind.Sunset => SunCards.Of(SunMoment.Sunset, days, [Str.WidgetUi_Sunset.Text()], [Str.WidgetUi_Sunset.Text(), SunTimesStr.SunTimes_Tag_Set.Text()]),
+            SunTimeKind.Sunrise => SunCards.Of(SunMoment.Sunrise, days, [Str.WidgetUi_Sunrise.Text()], [Str.WidgetUi_Sunrise.Text(), SunTimesStr.SunTimes_Tag_Rise.Text(), Str.FactsSky_Rise.Text()]),
+            SunTimeKind.Sunset => SunCards.Of(SunMoment.Sunset, days, [Str.WidgetUi_Sunset.Text()], [Str.WidgetUi_Sunset.Text(), SunTimesStr.SunTimes_Tag_Set.Text(), Str.FactsSky_Set.Text()]),
             SunTimeKind.Noon => SunCards.Of(SunMoment.Noon, days, [SunTimesStr.WidgetsC_SunMoon_SolarNoon.Text()], [SunTimesStr.WidgetsC_SunMoon_SolarNoon.Text(), Str.FactsSky_Noon.Text()]),
             SunTimeKind.Dawn => SunCards.Of(SunMoment.Dawn, days, [SunTimesStr.WidgetsC_SunMoon_Dawn.Text()]),
             SunTimeKind.Dusk => SunCards.Of(SunMoment.Dusk, days, [SunTimesStr.WidgetsC_SunMoon_Dusk.Text()]),

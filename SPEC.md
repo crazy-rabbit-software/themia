@@ -12585,11 +12585,12 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   faintest text's grey, sunrise to sunset the third text's over it; now is the one accent dot, the card's own moment an upright mark in the
   primary text. A day whose light ends past midnight, or whose rise is after its set on that clock, is light at both ends of the line; a day
   without a rise and a set is light from end to end or not at all; one end alone reaches midnight. Under it the own moment's name, then
-  Sunrise, Sunset, Midnight at both ends and Noon, each only where it touches none before it. No time stands on it. Tests
+  Sunrise, Sunset, Midnight at both ends and Noon, each only where it touches none before it. The track of a length has no own moment: its
+  ends are Rise and Set, which stand both from a tile on. No time stands on it. Tests
   `SunTrackTests.S22440_`.
 - **[S-22441]** **What a card about a moment of the sun's day says** (`SunCards.Of` over `SunDays`, `Themia.Sdk/Facts/`): one pure rule for the
   sun times and the weather's sunrise and sunset; a family gives the kind's names, its clock's zone and its days (the sky's, or the service's
-  own times). The figure is the next time it comes, tomorrow's once today's is over, "tomorrow" said before the time to go on the one line.
+  own times). The figure is the next time it comes, tomorrow's once today's is over, "tomorrow" said in every form that has lines: the time alone would read as today's.
   The reason is "in 5h 56m": whole minutes, rounded down, the last one 1m; the least box says its hours, cut ("21h"), never a day: they
   stand in for the time (`FactFigure.StandIn`), the same moment in another notation. The daylight's own short length ("8h") does not. The
   context is what it means: first or last light, how long that is from sunrise or sunset, how high the sun stands at noon. The rows are the
@@ -12597,8 +12598,10 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   difference is said across a clock change. The picture is [S-22440]'s of the moment's own day. Where the sun does not do it the figure is
   "--" and the reason "Light all day", "Dark all day" or, for a dusk that never gets dark, "Light all night". Tests `SunCardsTests.S22441_`.
 - **[S-22442]** **What the daylight's card says** (`SunCards.Daylight`): the day's length; "5h 56m left" while the sun is up, before sunrise
-  from when, after sunset tomorrow's length; whether the days grow, against yesterday from a whole minute on, else over two weeks; until
-  when. A narrow card's lines have them in that order, whether the days grow first while the sun is down. The rows are sunrise with sunset
+  from when, after sunset when it is light again (not the next day's length, mostly the same to the minute); "light until 4:38 PM"; "getting
+  longer" or "shorter", against yesterday from a whole minute on, else over two weeks. The last two never share a line, for "growing, until
+  4:38 PM" reads as one false statement: the one line and the wide card's context have until when alone, whether the days grow is a row; a tile
+  has it under what is left and until when, and leaves it out while the sun is down. The rows are sunrise with sunset
   and the length in one, three and six months against today's. Where the box has the room of another graph it is the year's lengths, the
   next longest or shortest day written at its point. A polar day is 24h, and no month that is light all day too is said again; a polar night "--" with "Dark all day". Tests `SunCardsTests.S22442_`.
 - **[S-22443]** **A sun's or a moon's card keeps its form while the time runs** ([S-21976]): its times, dates and lengths have

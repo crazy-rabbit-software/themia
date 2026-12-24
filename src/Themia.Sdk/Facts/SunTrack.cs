@@ -58,8 +58,9 @@ public static class SunTrack
             }
         }
 
-        Say(sun.From, Str.WidgetUi_Sunrise);
-        Say(sun.To, Str.WidgetUi_Sunset);
+        // A length's track has no name of its own, and its two ends stand together or not at all: the short words, which have room on a tile.
+        Say(sun.From, own is null ? Str.FactsSky_Rise : Str.WidgetUi_Sunrise);
+        Say(sun.To, own is null ? Str.FactsSky_Set : Str.WidgetUi_Sunset);
         var midnight = Strings.Get(locale, Str.FactsSky_Midnight);
         labels.Add(new FactStop(0, midnight));
         labels.Add(new FactStop(1, midnight));
