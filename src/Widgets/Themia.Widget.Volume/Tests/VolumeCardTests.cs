@@ -179,6 +179,22 @@ public sealed class VolumeCardTests
     }
 
     [Fact]
+    public void S21015_with_one_output_every_wide_card_says_how_many_play_in_the_line_or_in_the_row_under_it()
+    {
+        var shown = Shown(1);
+        Assert.Equal(3, shown.Heard.Count);
+        for (var width = 300.0; width <= 590; width += 10)
+        {
+            for (var height = 60.0; height <= 170; height += 10)
+            {
+                var plan = Plan(width, height, shown);
+                var row = plan.Rows.Where(r => r.Key == VolumeCard.Playing).Select(r => PlacedParts.Drawn(r.Rows[0], r.Box.Width, false).Value).SingleOrDefault();
+                Assert.True(row is null ? Texts(plan).Contains("3 apps playing") : row.EndsWith("and 2 more", StringComparison.Ordinal), $"{width} x {height}: {row ?? string.Join('|', Texts(plan))}");
+            }
+        }
+    }
+
+    [Fact]
     public void S21014_the_outputs_stand_from_two_the_one_in_use_first()
     {
         Assert.Equal(["b", "a", "c"], VolumeCard.Order(Devices[..3], "b").Select(d => d.Id));
