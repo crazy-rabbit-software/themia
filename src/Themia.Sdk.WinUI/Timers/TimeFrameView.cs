@@ -206,7 +206,12 @@ public sealed partial class TimeFrameView : Grid
         var (name, aside) = Head.Head.Rooms(_aside);
         var stand = TimeFrameLayout.BarButtons(room, name, _glyphs.Children.Count);
         var trail = TimeFrameLayout.GlyphsWide(stand);
-        if (_words.Children.Count > 0)
+        if (Head.Head.Rolled == true)
+        {
+            // [S-22494] Rolled up the time stands in the buttons' place.
+            trail = Head.Head.OverviewRoom;
+        }
+        else if (_words.Children.Count > 0)
         {
             _words.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
             trail = _words.DesiredSize.Width;

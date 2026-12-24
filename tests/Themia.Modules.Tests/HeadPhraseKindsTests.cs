@@ -1,8 +1,10 @@
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
+using Themia.Sdk.Timers;
 using Themia.Tests;
 using Themia.Widget.Bluetooth;
 using Themia.Widget.DeviceBatteries;
@@ -83,6 +85,80 @@ public sealed class HeadPhraseKindsTests
             });
         }
     }
+
+    /// <summary>What a headed kind's view hands its rolled-up bar goes through: the bar itself, or the frame of the meters or of the timers.</summary>
+    private static readonly string[] Overviews = [".Overview(", "MeterFrame", "TimeFrameView"];
+
+    [Fact]
+    public void S22493_a_new_kind_with_a_title_bar_says_something_rolled_up()
+    {
+        // These say their name alone rolled up; a new kind does not join them.
+        string[] named = ["AirQuality", "HabitHistory", "HabitTracker", "Moon", "RainNextHour", "Scratchpad", "ScreenTime", "Sun", "VideoStream", "WeatherNow"];
+        var silent = Saying("IHeaded").Except(Overviews.SelectMany(Saying)).ToList();
+        Assert.Empty(silent.Except(named));
+    }
+
+    [Fact]
+    public void S22493_every_kinds_rolled_up_bar_says_its_figure_at_every_width()
+    {
+        const double Chevron = 24;
+        var kinds = ModuleCatalog.Widgets.Where(w => w.CreateDefault() is IHeaded).ToList();
+        Assert.True(kinds.Count > 40, $"{kinds.Count} kinds");
+        foreach (var locale in Languages)
+        {
+            foreach (var kind in kinds)
+            {
+                // An icon or a glyph and a digit, "12 ms", "1h 24m", "3.4 MB/s".
+                var title = kind.Label.Text(locale);
+                var least = Math.Min(Strong(title), Strong(HeadForms.Letters(title)) * 9 / 14);
+                foreach (var overview in new double[] { 28, 40, 52, 64 })
+                {
+                    HeadSaid? before = null;
+                    for (var width = 60; width <= 400; width++)
+                    {
+                        var room = width - (2 * HeadLayout.Side);
+                        var said = HeadForms.Up(room, Strong(title), 0, 0, 0, Chevron, overview, mark: true, lead: false, least, end: 8);
+                        var at = $"{kind.Id.Value} {locale} {width} wide beside {overview}: ";
+                        Assert.True(said.Line.Overview, at + "no figure");
+                        // The layout's own tolerance, as every fit of the bar is judged.
+                        Assert.Equal(room + LayoutMath.Tolerance >= overview - 8 + least, said.Line.Title);
+                        Assert.True(said.Line.Type >= 14 || said.Line.Title, at + "smaller type for no title");
+                        if (before is { } less)
+                        {
+                            Assert.True((said.Line.Title || !less.Line.Title) && (said.Line.Chevron || !less.Line.Chevron) && (said.Line.Type >= less.Line.Type || !less.Line.Title), at + "less than one narrower");
+                        }
+
+                        before = said;
+                    }
+
+                    Assert.True(Strong(title) + overview + Chevron > 400 - (2 * HeadLayout.Side) || before is { Line: { Title: true, Type: >= 14, Chevron: true } }, $"{kind.Id.Value}: not whole at 400");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S22494_rolled_up_a_timer_says_what_follows_its_title_only_beside_all_of_the_rest()
+    {
+        // "Focus", "2 of 4", "24m 30s", as the frame shares them out rolled up.
+        var (name, aside, time) = (Strong("Focus"), 42.0, HeadLayout.PartGap + 8 + Strong("24m 30s"));
+        var stood = false;
+        for (var card = 60; card <= 400; card++)
+        {
+            var stands = TimeFrameLayout.BarAside(TimeFrameLayout.BarRoom(card, apart: false, chevron: true), name, aside, time);
+            Assert.True(stands || !stood, $"{card}: gone again");
+            stood = stands;
+            var said = HeadForms.Up(card - (2 * HeadLayout.Side), name + (stands ? aside : 0), 0, 0, 0, 24, time, mark: true, lead: false, name);
+            Assert.True(said.Line.Overview, $"{card}: no time");
+            Assert.True(!stands || said.Line is { Title: true, Type: >= 14, Chevron: true }, $"{card}: the round beside something cut");
+        }
+
+        Assert.True(stood);
+        Assert.Contains("trail = Head.Head.OverviewRoom;", File.ReadAllText(RepoFiles.Source("TimeFrameView.cs")), StringComparison.Ordinal);
+    }
+
+    /// <summary>A text's width at the title's type, about: an even width a letter.</summary>
+    private static double Strong(string text) => text.Length * 7.6;
 
     /// <summary>The modules whose views write <paramref name="call"/>, by name.</summary>
     private static List<string> Saying(string call)
