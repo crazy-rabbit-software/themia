@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
@@ -236,5 +237,56 @@ public sealed class MeterSpanTests
         Assert.Equal(("Windows Explorer", "Explorer"), MeterPrograms.Names(Locale.En, "explorer", "Windows Explorer", 1));
         Assert.Equal(("spoolsv", null), MeterPrograms.Names(Locale.En, "spoolsv", "Microsoft® Windows® Operating System", 1));
         Assert.Equal(MeterPrograms.Most, MeterPrograms.Rows(Locale.En, null, ProcessSort.Cpu).Count);
+    }
+
+    private static readonly SeriesPoint Lost = new(0, Missed: true), Asleep = new(double.NaN), Answer = new(12);
+
+    private static (MeterSpan Span, IReadOnlyList<bool> Missed) Probed(params SeriesPoint[] points)
+    {
+        var track = new MeterSpanTrack(3600, 5);
+        double[] values = [.. points.Select(p => p.Answer ?? double.NaN)];
+        track.Take(values, points.Length);
+        var span = track.Read();
+        return (span, span.Missed(points, points.Length));
+    }
+
+    private static IEnumerable<SeriesPoint> Of(SeriesPoint point, int count) => Enumerable.Repeat(point, count);
+
+    [Fact]
+    public void S21387_a_part_is_missed_where_it_was_asked_and_nothing_answered()
+    {
+        // Six probes a part: answered, one lost among answers, all lost, asleep, asked in vain once.
+        var (span, missed) = Probed([.. Of(Answer, 6), Lost, .. Of(Answer, 5), .. Of(Lost, 6), .. Of(Asleep, 6), Lost]);
+        Assert.Equal(6, span.PartReadings);
+        Assert.Equal([false, false, true, false, true], missed.TakeLast(5));
+        Assert.DoesNotContain(true, missed.SkipLast(5));
+
+        // The newest points alone, of a series that had more: the same parts.
+        SeriesPoint[] all = [.. Of(Answer, 720), .. Of(Lost, 12)];
+        var held = Probed(all);
+        Assert.Equal(held.Missed, held.Span.Missed([.. all.TakeLast(720)], all.Length));
+        Assert.Equal(2, held.Missed.Count(m => m));
+    }
+
+    [Fact]
+    public void S21387_the_stretch_stands_over_the_gap_it_leaves_in_the_line()
+    {
+        var (span, missed) = Probed([.. Of(Answer, 360), .. Of(Lost, 60), .. Of(Answer, 264), .. Of(Lost, 36)]);
+        var curve = MeterPlots.Curve(new MeterPlot(span) { Missed = missed }, 1190, 60);
+        Assert.Equal([(590.0, 700.0), (1130.0, 1190.0)], curve.Missed.Select(m => (Math.Round(m.From), Math.Round(m.To))));
+        Assert.Empty(MeterPlots.Curve(new MeterPlot(span), 1190, 60).Missed);
+        for (var width = 20; width <= 800; width += 13)
+        {
+            Assert.All(MeterPlots.Curve(new MeterPlot(span) { Missed = missed }, width, 40).Missed, m => Assert.True(m.From >= 0 && m.To <= width && m.To > m.From));
+        }
+    }
+
+    [Fact]
+    public void S21387_a_host_that_never_answered_is_the_line_at_the_foot_alone()
+    {
+        var (span, missed) = Probed([.. Of(Lost, 720)]);
+        var curve = MeterPlots.Curve(new MeterPlot(span) { Missed = missed }, 300, 60);
+        Assert.Empty(curve.Line);
+        Assert.Equal([(0.0, 300.0)], curve.Missed);
     }
 }

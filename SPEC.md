@@ -6771,6 +6771,11 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   row of it stands; Windows' own programs have names that say what they do (`MeterPrograms`).
 - **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): 1, 5, 15, 30 or 60 minutes, an
   hour by default: what the graph, the peak, the average and the amount moved are of. A stored span none of these becomes the nearest, said.
+- **[S-21387]** **No answer stands at the graph's foot** (`MeterPlot.Missed`, `MeterSpan.Missed`): parts of the span asked in vain, with
+  no answer in them, are a Critical line 2 high along the foot over the gap they leave; a part nobody asked in is a gap alone, a lone
+  lost probe among answers draws nothing. With no reading in the span at all the line stands alone. Tests `MeterSpanTests.S21387_`.
+- **[S-21388]** **A state in the narrow form** (`MeterFacts.State`): where the figure says nothing, one word stands under it from 60 x 60
+  on ("--" over "Offline"). Tests `MeterLayoutTests.S21388_`.
 - **[S-20966]** **The way ahead** (`MeterPlot.Ahead`): where a graph knows what comes (a battery's way to empty or full), the past ends at
   now's place, a dot of radius 3 stands there, and a dashed line (4 on, 4 off, the accent at .45) runs to the plot's end. Without a past
   the dot and the line stand alone.

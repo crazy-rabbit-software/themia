@@ -128,6 +128,9 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>What the figure means in the forms without a headline; tried before <see cref="Contexts"/>.</summary>
     public IReadOnlyList<MeterWording> SmallContexts { get; init; } = [];
 
+    /// <summary>[S-21388] What it is in one word where the figure says nothing ("Offline" under "--"): the narrow form's, in the context's place; null: the figure speaks.</summary>
+    public string? State { get; init; }
+
     /// <summary>What the lead means.</summary>
     public IReadOnlyList<MeterWording> Contexts { get; init; } = [];
 

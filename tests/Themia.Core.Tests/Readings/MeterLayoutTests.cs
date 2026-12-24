@@ -550,4 +550,21 @@ public sealed class MeterLayoutTests
         Assert.Equal(["15 GB free   52%", "52%"], Words(Memory));
         Assert.Equal(["Down 3.4 MB/s   Up 286 KB/s", "↓ 3.4 MB/s   ↑ 286 KB/s", "Down 3.4 MB/s", "↓ 3.4 MB/s"], Words(Both));
     }
+
+    [Fact]
+    public void S21388_a_figure_that_says_nothing_has_its_state_under_it_in_the_narrow_form()
+    {
+        var silent = new MeterFacts("Ping", new MeterWord("--")) { State = "Offline", Role = ColourRole.Critical, Lead = [new MeterWord("Offline")], Contexts = ["No answer for 3m", "For 3m"], Plot = Plot };
+        for (var height = 60; height <= 400; height += 10)
+        {
+            var texts = MeterLayout.Fit(silent, new MeterRoom(60, height, 0), Ruler).Parts.OfType<MeterText>().ToList();
+            Assert.Equal(["Ping", "--", "Offline"], texts.Select(t => string.Concat(t.Runs.Select(r => r.Text))));
+            Assert.Equal(ColourRole.Critical, texts[1].Runs[0].Role);
+            Assert.True(texts[1].Box.Y + texts[1].Box.Height <= texts[2].Box.Y);
+            Assert.True(texts[2].Box.Y + texts[2].Box.Height <= height);
+        }
+
+        // Without a state nothing of the form changes.
+        Assert.DoesNotContain(MeterLayout.Fit(Load, new MeterRoom(60, 60, 0), Ruler).Parts.OfType<MeterText>(), t => t.Runs.Any(r => r.Text == "Offline"));
+    }
 }
