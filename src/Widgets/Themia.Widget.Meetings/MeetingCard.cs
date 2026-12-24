@@ -641,14 +641,17 @@ public static class MeetingCard
             var second = height >= needs.Second;
             var named = room - _join;
             var lines = second ? Folds(_said.Name, FamilyType.Body, _wide, named, 2) : 1;
+
+            // The caution glyph over Join keeps off the card's edge, and Join goes down as far, still beside the two lines.
+            var clear = _said.Stale && joinWide > 0 ? CardForms.Of(FamilySpace.S1) : 0;
             var plan = new MeetingPlan
             {
                 When = new(way.Text, step, new GraphBox(_side, y + (tall ? 0 : CardForms.Of(4)), figure, tall ? Title : Body)),
                 Name = new(_said.Name, FamilyType.Body, new GraphBox(_side, y + Title, named, lines * Body), lines),
-                Join = joinWide > 0 ? new GraphBox(column - _side - joinWide, y + CardForms.Middle(Title + Body, joinHigh), joinWide, joinHigh) : default,
+                Join = joinWide > 0 ? new GraphBox(column - _side - joinWide, y + CardForms.Middle(Title + Body, joinHigh) + clear, joinWide, joinHigh) : default,
 
                 // In the corner, over Join: it costs no word its room.
-                Stale = _said.Stale ? new GraphBox(column - _side - FamilyShape.Icon, joinWide > 0 ? 0 : line, FamilyShape.Icon, FamilyShape.Icon) : default,
+                Stale = _said.Stale ? new GraphBox(column - _side - FamilyShape.Icon, joinWide > 0 ? clear : line, FamilyShape.Icon, FamilyShape.Icon) : default,
             };
 
             var top = y + Title + (lines * Body);
