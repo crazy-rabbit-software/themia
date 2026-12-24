@@ -46,7 +46,7 @@ internal static class PingCards
         var window = Newest(read.Points, read.Window);
         var probes = Probed(window);
         var stats = Stats(probes);
-        FactCard Unread(params IReadOnlyList<FactWords> why) => FactCard.Unread(FactClass.Live, Names(locale, key), [Tag(locale, key)], why);
+        FactCard Unread(params IReadOnlyList<FactWords> why) => FactCard.Unread(FactClass.Live, Names(locale, key), Tags(locale, key), why);
         if (stats.Sent == 0)
         {
             return Unread(Str.Facts_Reading.In(locale));
@@ -85,16 +85,19 @@ internal static class PingCards
         };
 
         // The word opens the context by the record's own hand: over a labelled graph the span is the graph's to say.
-        FactWords lead = silent ? PingFactsStr.PingFacts_Card_SilentNow.Text(locale)
+        FactWords lead = silent ? new FactWords(PingFactsStr.PingFacts_Card_SilentNow.Text(locale), PingFactsStr.PingFacts_Card_NoAnswer.Text(locale))
             : level?.Said ?? Averaged(stats.Average!.Value, Averaged(Widest));
         return new FactCard(FactClass.Live, Names(locale, key), [Figure(locale, key, ms)])
         {
-            Tags = [Tag(locale, key)],
-            Dot = Dot(locale, ms),
+            Tags = Tags(locale, key),
+            Dot = key == "jitter" && ms < 9.95 ? FactFigure.Of(LocaleFormat.Number(locale, ms, 1)) with { Held = [FactFigure.Of(LocaleFormat.Integer(locale, (long)Widest))] } : Dot(locale, ms),
             Level = level,
             NoteInContext = false,
             Context = [lead, Span(locale, window.Count), read.Host],
             ContextTall = [lead, read.Host],
+
+            // A fastest or a slowest without its time says nothing: that comes before the average.
+            Tile = key is "minimum" or "maximum" && !silent ? [Span(locale, window.Count), lead, read.Host] : null,
             SmallPicture = new FactProbes([.. probes.TakeLast(Small).Select(p => p.Answer ?? double.NaN)], Math.Max(Floor, probes.TakeLast(Small).Max(p => p.Answer) ?? Floor)),
             Graph = Graph(locale, key, ms, read, window, stats),
             Rows = Rows(locale, key, stats),
@@ -112,19 +115,20 @@ internal static class PingCards
 
         // The most it can count is every probe of a full window.
         var (of, most) = (Of(stats.Answered, stats.Sent), Of(read.Window, read.Window));
-        FactWords all = new(Said(most), PingFactsStr.PingFacts_Card_AllAnswered.Text(locale));
+        FactWords all = new(Said(most), PingFactsStr.PingFacts_Card_AllAnswered.Text(locale), PingFactsStr.PingFacts_Card_NoneLost.Text(locale));
         FactWords answered = new(Said(of), of) { Held = [new FactWords(Said(most), most)] };
         var ticks = lost == 0 ? null : Ticks(locale, window, probes, read);
         return new FactCard(FactClass.Live, Names(locale, key), [FactFigure.Read(loss ? Formatting.Percent(locale, stats.Loss!.Value) : of) with { Held = [FactFigure.Read(loss ? Formatting.Percent(locale, 1) : most)] }])
         {
-            Tags = [Tag(locale, key)],
+            Tags = Tags(locale, key),
             Kind = loss ? FigureKind.Number : FigureKind.Text,
             Dot = loss ? null : FactFigure.Of(LocaleFormat.Integer(locale, stats.Answered)) with { Held = [FactFigure.Of(LocaleFormat.Integer(locale, read.Window))] },
             Level = FactLevels.Loss(locale, lost, stats.Sent),
             Note = lost > 0 ? null
-                : loss ? new FactWords(answered.Ways[0], PingFactsStr.PingFacts_Card_AllAnswered.Text(locale)) { Held = [all] }
+                : loss ? new FactWords(answered.Ways[0], PingFactsStr.PingFacts_Card_AllAnswered.Text(locale), PingFactsStr.PingFacts_Card_NoneLost.Text(locale)) { Held = [all] }
                 : PingFactsStr.PingFacts_Card_NoneLost.Text(locale),
             Context = [.. loss && lost > 0 ? [answered] : Array.Empty<FactWords>(), Span(locale, window.Count), read.Host],
+            Stack = lost == 0 ? [Span(locale, window.Count), read.Host] : null,
             ContextTall = [.. loss && lost > 0 ? [answered] : Array.Empty<FactWords>(), read.Host],
             SmallPicture = ticks,
             Picture = ticks,
@@ -173,7 +177,9 @@ internal static class PingCards
             _ => PingFactsStr.PingFacts_Card_HourJitter,
         };
         var (span, top) = Drawn(window, read.Window, read.Added);
-        var label = Legend(locale, window.Count);
+
+        // Under a jitter the line is the pings themselves, not how much they vary.
+        var label = key == "jitter" ? PingFactsStr.PingFacts_Card_LegendPings.Format(locale, ("length", Length(locale, window.Count))) : Legend(locale, window.Count);
 
         // The slowest is the figure of its own card, so there the graph says when it was.
         FactWords peak = key == "maximum"
@@ -250,7 +256,12 @@ internal static class PingCards
         }
         else
         {
-            Add(PingFactsStr.PingFacts_PingAverage_Label, stats.Average, PingFactsStr.Details_Ping_Average.Text(locale));
+            Add(PingFactsStr.PingFacts_PingAverage_Label, stats.Average, PingFactsStr.Details_Ping_Average.Text(locale), PingFactsStr.PingFacts_Card_RowAverage.Text(locale));
+        }
+
+        if (stats.Sent > stats.Answered && key is not ("loss" or "answered"))
+        {
+            rows.Add(FactLine.Of(PingFactsStr.Details_Ping_Loss.Text(locale), Formatting.Percent(locale, stats.Loss!.Value)) with { Held = Formatting.Percent(locale, 1) });
         }
 
         if (key is not ("minimum" or "maximum") && stats is { Min: { } min, Max: { } max })
@@ -261,11 +272,6 @@ internal static class PingCards
         if (stats.Jitter is { } jitter && key != "jitter")
         {
             rows.Add(FactLine.Of(PingFactsStr.Details_Ping_Jitter.Text(locale), Swing(locale, jitter)) with { Keeps = true, Held = Formatting.Latency(locale, Widest) });
-        }
-
-        if (stats.Sent > stats.Answered && key is not ("loss" or "answered"))
-        {
-            rows.Add(FactLine.Of(PingFactsStr.Details_Ping_Loss.Text(locale), Formatting.Percent(locale, stats.Loss!.Value)) with { Held = Formatting.Percent(locale, 1) });
         }
 
         return rows;
@@ -332,6 +338,15 @@ internal static class PingCards
         "loss" => [PingFactsStr.PingFacts_PingLoss_Label.Text(locale)],
         "answered" => [PingFactsStr.PingFacts_PingAnswered_Label.Text(locale), PingFactsStr.Details_Ping_Answered.Text(locale)],
         _ => throw new ArgumentOutOfRangeException(nameof(key), key, "no such ping fact"),
+    };
+
+    /// <summary>The names of a small card, the shorter one for where the first leaves the figure no room.</summary>
+    private static IReadOnlyList<string> Tags(Locale locale, string key) => key switch
+    {
+        "minimum" => [Tag(locale, key), PingFactsStr.PingFacts_Card_TagLeast.Text(locale)],
+        "maximum" => [Tag(locale, key), PingFactsStr.PingFacts_Card_TagMost.Text(locale)],
+        "answered" => [Tag(locale, key), PingFactsStr.PingFacts_Card_TagOk.Text(locale)],
+        _ => [Tag(locale, key)],
     };
 
     private static string Tag(Locale locale, string key) => (key switch
