@@ -220,6 +220,13 @@ public static class AirText
         return When(end) == WhenShort(end) ? [then] : [Turns(air, end, When(end)), then];
     }
 
+    /// <summary>[S-21232] What comes on two lines, for a card too narrow for one: "Then", "moderate"; none where nothing changes.</summary>
+    public static IReadOnlyList<string> ComingStacked(AirOutlook air)
+    {
+        ArgumentNullException.ThrowIfNull(air);
+        return air.End is null ? [] : [AirQualityStr.Online_Air_Say_ThenLabel.Text(), Within(air.Scale, air.Next)];
+    }
+
     /// <summary>
     /// [S-21232] The line under a sentence too narrow for its end, which it says instead: with fine air what comes and when ("Moderate on
     /// Friday evening", "Moderate on Fri"; "Fair at 11 AM", "Fair, 11 AM"), so that no larger card drops what a strip says; with bad air how long ("Until tonight").
