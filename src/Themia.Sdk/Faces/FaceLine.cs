@@ -21,19 +21,22 @@ public enum FacePlace
 /// </summary>
 public sealed record FaceLine(string Part, IReadOnlyList<FaceRun> Runs, double X, double Y, double Width, double Height, FacePlace Place, double Held, bool Figure)
 {
+    /// <summary>[S-21481] The room a figure keeps at its own sides, let over the line's ends: a line fitted to its box stands there by what is seen of it.</summary>
+    public double Reach { get; init; }
+
     /// <summary>The step whose line the text is set in: its tallest run's.</summary>
     public TypeStep Step => Runs.MaxBy(r => r.Step.FontSize).Step;
 
     /// <summary>The top of the text's own block, for a view to stand it at.</summary>
-    public double TextTop => Figure ? Math.Round(Y + Height - (LineInk.FaceBaseline * Step.LineHeight)) : Y;
+    public double TextTop => Figure ? Math.Round(Y + Height - (FaceRules.Baseline * Step.LineHeight)) : Y;
 
     /// <summary>Whether it reads and stands as <paramref name="other"/> does.</summary>
     public bool Same(FaceLine? other)
-        => other is not null && Part == other.Part && (X, Y, Width, Height, Place, Figure) == (other.X, other.Y, other.Width, other.Height, other.Place, other.Figure) && Runs.SequenceEqual(other.Runs);
+        => other is not null && Part == other.Part && (X, Y, Width, Height, Place, Figure) == (other.X, other.Y, other.Width, other.Height, other.Place, other.Figure) && Reach == other.Reach && Runs.SequenceEqual(other.Runs);
 }
 
 /// <summary>[S-21472] A line before it has its place: its runs, the gap over it and the width it is held to.</summary>
-public sealed record FaceItem(string Part, IReadOnlyList<FaceRun> Runs, double Held, double Gap = 0, bool Figure = false)
+public sealed record FaceItem(string Part, IReadOnlyList<FaceRun> Runs, double Held, double Gap = 0, bool Figure = false, double Reach = 0)
 {
     /// <summary>Its box's height: figures their digits, words their line.</summary>
     public double Height => Figure ? FaceRules.Cap(Runs.MaxBy(r => r.Step.FontSize).Step) : Runs.Max(r => r.Step.LineHeight);
@@ -48,11 +51,23 @@ public static class FaceRules
     /// <summary>A small text in the strong weight: the figures of the least cards.</summary>
     public static TypeStep CaptionStrong => FamilyType.Caption with { SemiBold = true };
 
+    /// <summary>
+    /// Where a line has its baseline, in its height, as the face's own metrics put it: the family's four fifths (<see cref="LineInk.FaceBaseline"/>) are
+    /// right to a pixel for text, but stand large digits three too low.
+    /// </summary>
+    public const double Baseline = 0.811;
+
+    /// <summary>[S-21481] The room every digit keeps at its own sides, in its size: no digit's pixels stand further out.</summary>
+    public const double Bearing = 0.025;
+
     /// <summary>The height of a step's digits.</summary>
     public static double Cap(TypeStep step) => Math.Round(LineInk.FaceCap * step.FontSize);
 
+    /// <summary>[S-21481] What round figures reach over their line and under it: kept free at a box's edge, where a row of their pixels would be cut.</summary>
+    public static double Over(TypeStep step) => Math.Max(1, Math.Ceiling(step.FontSize * 0.015));
+
     /// <summary>Where a text on <paramref name="step"/> begins for its digits to stand in the middle of <paramref name="height"/>.</summary>
-    public static double FigureTop(TypeStep step, double height) => Math.Round((height / 2) + (Cap(step) / 2) - (LineInk.FaceBaseline * step.LineHeight));
+    public static double FigureTop(TypeStep step, double height) => Math.Round((height / 2) + (Cap(step) / 2) - (Baseline * step.LineHeight));
 
     /// <summary>The room a side of a face keeps: none on a Transparent ground, the family's inset from 100 wide, 4 in a small card; between, the sides grow and the room does not shrink.</summary>
     public static double SideOf(double width, bool bare) => bare ? 0 : Grow(width, Narrow, FamilySpace.S1);
@@ -117,7 +132,7 @@ public static class FaceRules
         for (var i = 0; i < items.Count; i++)
         {
             y += i > 0 ? items[i].Gap : 0;
-            lines.Add(new FaceLine(items[i].Part, items[i].Runs, x, y, room, items[i].Height, place, items[i].Held, items[i].Figure));
+            lines.Add(new FaceLine(items[i].Part, items[i].Runs, x, y, room, items[i].Height, place, items[i].Held, items[i].Figure) { Reach = items[i].Reach });
             y += items[i].Height;
         }
 

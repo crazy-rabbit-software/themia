@@ -79,7 +79,7 @@ public sealed partial class FacePanel : PlacedPanel
         for (var i = 0; i < _lines.Count; i++)
         {
             var line = _lines[i];
-            Put(_texts[i], new GraphBox(line.X, line.TextTop, line.Width, line.Step.LineHeight));
+            Put(_texts[i], new GraphBox(line.X - line.Reach, line.TextTop, line.Width + (2 * line.Reach), line.Step.LineHeight));
         }
     }
 }

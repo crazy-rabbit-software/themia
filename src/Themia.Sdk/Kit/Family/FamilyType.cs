@@ -171,6 +171,20 @@ public static class FamilyType
     /// <summary>The same size and line at 400.</summary>
     public static TypeStep Regular(TypeStep step) => step with { SemiBold = false };
 
+    /// <summary>
+    /// [S-21481] The one size that is no step: a clock's time on a Transparent ground, fitted to its box so it stands at the box's edges as an icon
+    /// does. A whole size, its line in the family's proportion; the user's text size is not in it, for the box is the user's own size.
+    /// </summary>
+    public static TypeStep Fitted(double size, bool strong = true)
+        => new(Math.Max(CaptionSize, Math.Floor(size)), Math.Round(Math.Max(CaptionSize, Math.Floor(size)) * FittedLine), strong);
+
+    private const double FittedLine = 4.0 / 3;
+
+    /// <summary>[S-21481] The unit beside a fitted value, in the Hero steps' proportion and never under Caption, regular weight.</summary>
+    public static TypeStep FittedUnit(TypeStep value) => Fitted(Math.Round(value.FontSize * FittedShare), strong: false);
+
+    private const double FittedShare = 0.42;
+
     /// <summary>Whether <paramref name="step"/> is one of the Hero steps (at the live text size).</summary>
     public static bool IsHero(TypeStep step) => BaseOf(step) > BigCap;
 
