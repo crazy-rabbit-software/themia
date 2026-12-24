@@ -13,7 +13,7 @@ public sealed class MeterLayoutTests
     /// <summary>About as wide as Segoe UI writes: narrow letters, wide ones, figures all alike.</summary>
     private static double Ruler(string text, MeterStep step)
     {
-        var size = step switch { MeterStep.Caption or MeterStep.CaptionStrong => 12, MeterStep.Body or MeterStep.BodyStrong => 14, MeterStep.Title => 20, _ => 28 };
+        var size = step switch { MeterStep.Least => 9, MeterStep.Caption or MeterStep.CaptionStrong => 12, MeterStep.Body or MeterStep.BodyStrong => 14, MeterStep.Title => 20, _ => 28 };
         return Math.Ceiling(text.Sum(c => " .,:il()/".Contains(c) ? 0.27 : "MWm%".Contains(c) ? 0.85 : 0.54) * size);
     }
 
@@ -628,6 +628,19 @@ public sealed class MeterLayoutTests
 
         // The span alone where the peak's time has no room beside it, and rows somewhere.
         Assert.True(amounts > 0 && alone > 0);
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20959_three_digits_never_reach_the_edge_of_the_least_card(string kind)
+    {
+        for (var w = 20.0; w < 60; w++)
+        {
+            foreach (var h in new[] { 20.0, 40, 100 })
+            {
+                Assert.All(MeterLayout.Fit(Now(Of(kind), 3), Room(w, h), Ruler).Parts, p => Assert.True(p.Box.X >= 1 && p.Box.X + p.Box.Width <= w - 1, $"{kind} {w}x{h}: {p}"));
+            }
+        }
     }
 
     [Fact]

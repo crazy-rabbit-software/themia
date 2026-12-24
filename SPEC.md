@@ -6756,7 +6756,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   (`MeterLayout.Fit`), every part on the family's steps and on whole DIPs. The bar stands from 100 wide and 90 high; under that the name
   stands in the body. Hidden by the user, the name is said nowhere. On a transparent card what is written reaches the edges (WR-127).
 - **[S-20959]** **The ladder.** Natural 300 x 130. A name is never shortened and a unit never dropped by a larger figure or a part that
-  comes later. Under 60 wide the figure alone, its name over it, no graph; under 50 high a line; under 100 wide the name over the figure, a
+  comes later. Under 60 wide the figure alone (at 9 where three digits at 12 would reach the edge: 20 wide), its name over it, no graph; under 50 high a line; under 100 wide the name over the figure, a
   share's track only from 120 high; under 90 high a row. A larger card never has a smaller figure nor fewer rows,
   and a box that holds another never says less than it: not the name, the figure, the context, the peak and its time, the span, a row nor the graph.
   Rows are added, never one for another. In a line a level without a graph has its bar where another has its graph.
