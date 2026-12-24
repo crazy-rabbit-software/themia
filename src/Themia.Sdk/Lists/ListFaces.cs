@@ -1,0 +1,480 @@
+using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Lists;
+
+/// <summary>
+/// [S-22110] [S-22111] The one table of every list's small forms: which form a box takes, and what of a <see cref="ListFace"/> stands where in it.
+/// A box that contains another says all it says, across the forms and into the list: each part has a box it comes at and stays from there.
+/// Whether a part stands is the box's to say; the length of a text only decides how it is worded and where a name is cut. Pure.
+/// </summary>
+public static class ListFaces
+{
+    private const double WordTall = 54, StampFrom = 60, StripFrom = 110, LineFrom = 200, TileTall = 100;
+
+    /// <summary>What a part in the middle of its box keeps to each edge at least.</summary>
+    private const double Least = FamilySpace.LeastInset;
+
+    /// <summary>The width from which a name alone may be cut in the least forms.</summary>
+    private const double CutFrom = 80;
+
+    /// <summary>The figures an answer keeps room for, so that it does not change its form from 9 to 10.</summary>
+    private const string TwoDigits = "88";
+
+    /// <summary>[S-22110] The form of a card <paramref name="width"/> by <paramref name="height"/>.</summary>
+    public static ListFaceForm Form(double width, double height)
+    {
+        if (HeadForms.IsList(width, height))
+        {
+            return ListFaceForm.List;
+        }
+
+        if (width < StampFrom || (height < WordTall && width < LineFrom))
+        {
+            return ListFaceForm.Word;
+        }
+
+        return height < WordTall ? ListFaceForm.Line
+            : width < StripFrom ? ListFaceForm.Stamp
+            : height < TileTall ? ListFaceForm.Strip
+            : ListFaceForm.Tile;
+    }
+
+    /// <summary>
+    /// [S-22111] What <paramref name="face"/> says in a card <paramref name="width"/> by <paramref name="height"/>, and where; none where the list
+    /// stands. <paramref name="status"/>: the room a mark over the card's top end takes (a failed refresh), which the first line leaves it. A
+    /// transparent card is no other case: its view stands over its edges by the inset kept here ([S-20611]).
+    /// </summary>
+    public static IReadOnlyList<ListFacePiece> Lay(ListFace face, double width, double height, ItemMeasure measure, double status = 0)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        if (!(width > 0) || !(height > 0))
+        {
+            return [];
+        }
+
+        // Where the frame draws no mark (its own numbers), none is left room.
+        status = width >= 8 * FamilySpace.Inset && height >= HeadLayout.NaturalBand ? status : 0;
+        if (face.Reading is { } reading)
+        {
+            return Form(width, height) switch
+            {
+                ListFaceForm.Word => ReadingWord(reading, width - status, height, measure),
+                ListFaceForm.Line => ReadingBlock(face, reading, width, height, measure, status, ListFaceForm.Line),
+                ListFaceForm.Stamp => ReadingStamp(reading, width, height, measure),
+                ListFaceForm.Strip => ReadingBlock(face, reading, width, height, measure, status, ListFaceForm.Strip),
+                ListFaceForm.Tile => ReadingBlock(face, reading, width, height, measure, status, ListFaceForm.Tile),
+                _ => [],
+            };
+        }
+
+        if (face.Answer is null && face.First is null)
+        {
+            // Nothing to say in words: the kind's glyph alone, in the middle.
+            return Form(width, height) == ListFaceForm.List ? [] : Word(face, width, height, measure);
+        }
+
+        return Form(width, height) switch
+        {
+            ListFaceForm.Word => Word(face, width - status, height, measure),
+            ListFaceForm.Line => Line(face, width, height, measure, status),
+            ListFaceForm.Stamp => Stamp(face, width, height, measure),
+            ListFaceForm.Strip => Block(face, width, height, measure, status, tile: false),
+            ListFaceForm.Tile => Block(face, width, height, measure, status, tile: true),
+            _ => [],
+        };
+    }
+
+    private static double Tall(TypeStep step) => Math.Ceiling(step.LineHeight);
+
+    private static double Middle(double room, double size) => Math.Max(0, Math.Round((room - size) / 2));
+
+    private static TypeStep Strong(TypeStep step) => step with { SemiBold = true };
+
+    private static ItemFact Fact(string text, ColourRole role = ColourRole.TextPrimary, bool strong = false) => new(text, role, strong);
+
+    /// <summary>How wide an answer may become with a figure of two digits.</summary>
+    private static double Reserved(ListAnswer answer, TypeStep step, ItemMeasure measure)
+        => Math.Max(measure.Wide(answer.Said, step), answer.Figure.Length == 1 ? measure.Wide(answer.Said.Replace(answer.Figure, TwoDigits, StringComparison.Ordinal), step) : 0);
+
+    /// <summary>One text in the middle of the box; its box is the card's whole width, so nothing rounds it out of the middle.</summary>
+    private static ListFacePiece Centred(ListFaceAt at, ItemFact words, TypeStep step, double width, double y, int lines = 1, double side = Least)
+        => new(at, new GraphBox(side, y, Math.Max(0, width - (2 * side)), Tall(step) * lines), words, step, lines, InkAlign.Center);
+
+    /// <summary>The longest wording of a name that stands whole in <paramref name="room"/>; null where none does.</summary>
+    private static string? Whole(ListFaceItem item, double room, TypeStep step, ItemMeasure measure) => Whole(item.Name, item.Short, room, step, measure);
+
+    private static string? Whole(string name, IReadOnlyList<string> shorter, double room, TypeStep step, ItemMeasure measure)
+        => new[] { name }.Concat(shorter).FirstOrDefault(n => n.Length > 0 && measure.Wide(n, step) <= room);
+
+    private static List<ListFacePiece> Word(ListFace face, double width, double height, ItemMeasure measure)
+    {
+        var step = Strong(FamilyType.Caption);
+        var y = Middle(height, Tall(step));
+        var room = width - (2 * Least);
+        if (face.Answer is { } answer)
+        {
+            return Reserved(answer, step, measure) <= room
+                ? [Centred(ListFaceAt.Answer, Fact(answer.Said, answer.Role, true), step, width, y)]
+                : [Figure(answer.Figure, answer.Role, step, width, y, measure)];
+        }
+
+        if (face.First is { } first && (Whole(first, room, step, measure) ?? (width >= CutFrom ? first.Name : null)) is { } name)
+        {
+            return [Centred(ListFaceAt.Name, Fact(name, strong: true), step, width, y)];
+        }
+
+        var side = Math.Min(FamilyShape.Icon, Math.Min(width, height) - (2 * Least));
+        return face.Glyph is null ? [] : [new ListFacePiece(ListFaceAt.Glyph, new GraphBox(Middle(width, side), Middle(height, side), side, side))];
+    }
+
+    /// <summary>A figure alone in the middle; one as wide as the card takes the inset too rather than being cut.</summary>
+    private static ListFacePiece Figure(string figure, ColourRole role, TypeStep step, double width, double y, ItemMeasure measure)
+        => Centred(ListFaceAt.Figure, Fact(figure, role, true), step, width, y, side: measure.Wide(figure, step) <= width - (2 * Least) ? Least : 0);
+
+    /// <summary>How wide a reading's figure can become.</summary>
+    private static double Held(ListReading reading, TypeStep step, ItemMeasure measure)
+        => Math.Max(measure.Wide(reading.Figure, step), reading.Hold is { } hold ? measure.Wide(hold, step) : 0);
+
+    /// <summary>A figure whole in <paramref name="room"/>, by the widest it can become: with its unit on the largest step that holds it, else bare.</summary>
+    private static IEnumerable<(string Figure, TypeStep Step)> Figures(ListReading reading, double room, ItemMeasure measure, params TypeStep[] steps)
+        => steps.Where(s => Held(reading, s, measure) <= room).Select(s => (reading.Figure, s))
+            .Concat(steps.Where(s => measure.Wide(reading.Bare, s) <= room).Select(s => (reading.Bare, s)))
+            .DefaultIfEmpty((reading.Bare, steps[^1]));
+
+    /// <summary>[S-22113] The name at the start and the figure at the end where some of the name shows; else the figure.</summary>
+    private static List<ListFacePiece> ReadingWord(ListReading reading, double width, double height, ItemMeasure measure)
+    {
+        var step = Strong(FamilyType.Caption);
+        var y = Middle(height, Tall(step));
+        var side = Math.Round(FamilySpace.CentredInsetAt(width));
+        var figure = Held(reading, step, measure);
+        var room = width - (2 * side) - figure - FamilySpace.S2;
+        var name = Whole(reading.Name, reading.Short, room, FamilyType.Caption, measure) ?? (room >= RowNarrow.NameLeast ? reading.Name : null);
+        if (width >= StampFrom && name is not null)
+        {
+            return
+            [
+                new ListFacePiece(ListFaceAt.Name, new GraphBox(side, y, room, Tall(step)), Fact(name, ColourRole.TextSecondary), FamilyType.Caption),
+                new ListFacePiece(ListFaceAt.Figure, new GraphBox(width - side - figure, y, figure, Tall(step)), Fact(reading.Figure, reading.Role, true), step, Align: InkAlign.End),
+            ];
+        }
+
+        return [Figure(figure <= width - (2 * Least) ? reading.Figure : reading.Bare, reading.Role, step, width, y, measure)];
+    }
+
+    /// <summary>[S-22113] The name, the figure and, as far as the height holds them, its word and its bar, in the middle.</summary>
+    private static List<ListFacePiece> ReadingStamp(ListReading reading, double width, double height, ItemMeasure measure)
+    {
+        var (small, room) = (FamilyType.Caption, height - (2 * Least));
+        var noted = reading.Note is { Length: > 0 } note && measure.Wide(note, small) <= width - (2 * Least);
+        foreach (var (word, bar) in new[] { (noted, reading.Level is not null), (noted, false), (false, false) })
+        {
+            foreach (var (figure, step) in Figures(reading, width - (2 * Least), measure, FamilyType.Title, FamilyType.BodyStrong, Strong(small)))
+            {
+                var tall = Tall(small) + Tall(step) + (word ? Tall(small) : 0) + (bar ? BarBand : 0);
+                if (tall > room)
+                {
+                    continue;
+                }
+
+                var y = Middle(height, tall);
+                var pieces = new List<ListFacePiece>
+                {
+                    Centred(ListFaceAt.Name, Fact(Whole(reading.Name, reading.Short, width - (2 * Least), small, measure) ?? reading.Name, ColourRole.TextSecondary), small, width, y),
+                    Centred(ListFaceAt.Figure, Fact(figure, reading.Role, true), step, width, y + Tall(small)),
+                };
+                y += Tall(small) + Tall(step);
+                if (bar)
+                {
+                    var side = Math.Min(FamilySpace.Inset, Math.Round(width / 5));
+                    pieces.Add(new ListFacePiece(ListFaceAt.Level, new GraphBox(side, y + FamilySpace.S1, width - (2 * side), FamilyShape.Track)));
+                    y += BarBand;
+                }
+
+                if (word)
+                {
+                    pieces.Add(Centred(ListFaceAt.Note, Fact(reading.Note!, NoteRole(reading)), small, width, y));
+                }
+
+                return pieces;
+            }
+        }
+
+        return ReadingWord(reading, width, height, measure);
+    }
+
+    /// <summary>The bar and 4 over and under it.</summary>
+    private const double BarBand = (2 * FamilySpace.S1) + FamilyShape.Track;
+
+    /// <summary>A word in the figure's colour where that means something, else quiet.</summary>
+    private static ColourRole NoteRole(ListReading reading) => reading.Role == ColourRole.TextPrimary ? ColourRole.TextSecondary : reading.Role;
+
+    /// <summary>
+    /// [S-22113] A line: the name, the figure at the end. A strip: the bar and the word under it. A tile: the name, the figure large under it, the bar, the
+    /// word, then the items after it.
+    /// </summary>
+    private static List<ListFacePiece> ReadingBlock(ListFace face, ListReading reading, double width, double height, ItemMeasure measure, double status, ListFaceForm form)
+    {
+        var tile = form == ListFaceForm.Tile;
+        var (body, small) = (height < FamilyShape.Row1 ? FamilyType.Caption : FamilyType.Body, FamilyType.Caption);
+        const double inset = FamilySpace.Inset;
+        var inner = width - (2 * inset);
+        var pieces = new List<ListFacePiece>();
+        var y = 0.0;
+
+        // How much taller the figure may still become as the card widens: counted, or an item after it would go.
+        var spare = 0.0;
+        var figure = Held(reading, Strong(body), measure);
+        var beside = inner - status - figure - FamilySpace.ColumnGap;
+        var stacked = !tile && beside < RowNarrow.NameLeast;
+        if (tile)
+        {
+            var (said, step) = Figures(reading, inner, measure, FamilyType.Title, FamilyType.BodyStrong, Strong(small)).First();
+            pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(inset, y, inner - status, Tall(body)), Fact(reading.Name), body));
+            y += Tall(body);
+            pieces.Add(new ListFacePiece(ListFaceAt.Figure, new GraphBox(inset, y, inner, Tall(step)), Fact(said, reading.Role, true), step));
+            y += Tall(step);
+            spare = Tall(FamilyType.Title) - Tall(step);
+        }
+        else if (stacked)
+        {
+            // No room for the name beside the figure: over it, as in a stamp.
+            if (form == ListFaceForm.Strip)
+            {
+                pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(inset, y, inner - status, Tall(small)), Fact(Whole(reading.Name, reading.Short, inner - status, small, measure) ?? reading.Name, ColourRole.TextSecondary), small));
+                y += Tall(small);
+            }
+
+            var (said, step) = Figures(reading, inner - (form == ListFaceForm.Line ? status : 0), measure, Strong(body), Strong(small)).First();
+            pieces.Add(new ListFacePiece(ListFaceAt.Figure, new GraphBox(inset, y, inner - (form == ListFaceForm.Line ? status : 0), Tall(step)), Fact(said, reading.Role, true), step));
+            y += Tall(body);
+        }
+        else
+        {
+            pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(inset, y, beside, Tall(body)), Fact(reading.Name), body));
+            pieces.Add(new ListFacePiece(ListFaceAt.Figure, new GraphBox(width - inset - status - figure, y, figure, Tall(body)), Fact(reading.Figure, reading.Role, true), Strong(body), Align: InkAlign.End));
+            y += Tall(body);
+        }
+
+        if (form != ListFaceForm.Line)
+        {
+            var noted = reading.Note is { Length: > 0 } && measure.Wide(reading.Note, small) <= inner && y + Tall(small) <= height - (2 * Least);
+            if (reading.Level is not null && y + BarBand + (noted ? Tall(small) : 0) <= height - (2 * Least))
+            {
+                pieces.Add(new ListFacePiece(ListFaceAt.Level, new GraphBox(inset, y + FamilySpace.S1, inner, FamilyShape.Track)));
+                y += BarBand;
+            }
+
+            if (noted)
+            {
+                pieces.Add(new ListFacePiece(ListFaceAt.Note, new GraphBox(inset, y, inner, Tall(small)), Fact(reading.Note!, NoteRole(reading)), small));
+                y += Tall(small);
+            }
+        }
+
+        for (int i = 0, others = tile ? Others(face, height, y + spare, height - (2 * inset)) : 0; i < others; i++)
+        {
+            pieces.Add(new ListFacePiece(ListFaceAt.Other, new GraphBox(inset, y, inner, Tall(small)), Fact(face.Others[i], ColourRole.TextSecondary), small, Index: i));
+            y += Tall(small);
+        }
+
+        var top = Math.Min(form == ListFaceForm.Line ? double.MaxValue : inset, Middle(height, y));
+        return [.. pieces.Select(p => p with { Box = p.Box with { Y = p.Box.Y + top } })];
+    }
+
+    private static List<ListFacePiece> Stamp(ListFace face, double width, double height, ItemMeasure measure)
+    {
+        var (small, room) = (FamilyType.Caption, width - (2 * Least));
+        if (face.Answer is { } answer)
+        {
+            // The largest step its figure stands whole on; two digits keep one step.
+            var figure = answer.Figure.Length == 1 ? TwoDigits : answer.Figure;
+            var step = new[] { FamilyType.Title, FamilyType.BodyStrong }.Where(s => measure.Wide(figure, s) <= room).DefaultIfEmpty(Strong(small)).First();
+
+            // No wider than a strip holds it on a line of its own, or the word would go as the card grows.
+            var worded = answer.Word.Length > 0 && measure.Wide(answer.Word, Strong(small)) <= Math.Min(room, StripFrom - (2 * FamilySpace.Inset));
+            var (over, under) = (Tall(step), worded ? Tall(small) : 0);
+            var y = Middle(height, over + under);
+            var pieces = new List<ListFacePiece> { Figure(answer.Figure, answer.Role, step, width, y, measure) };
+            if (worded)
+            {
+                var role = answer.Role == ColourRole.TextPrimary ? ColourRole.TextSecondary : answer.Role;
+                pieces.Add(Centred(ListFaceAt.Word, Fact(answer.Word, role), small, width, y + over));
+            }
+
+            return pieces;
+        }
+
+        if (face.First is not { } first)
+        {
+            return Word(face, width, height, measure);
+        }
+
+        if (first.Lead is ItemLeadKind.Picture or ItemLeadKind.Person)
+        {
+            const double Side = FamilyShape.IconLarge;
+            var name = Whole(first, room, small, measure) ?? first.Name;
+            var y = Middle(height, Side + FamilySpace.S1 + Tall(small));
+            return
+            [
+                new ListFacePiece(ListFaceAt.Lead, new GraphBox(Middle(width, Side), y, Side, Side)),
+                Centred(ListFaceAt.Name, Fact(name), small, width, y + Side + FamilySpace.S1),
+            ];
+        }
+
+        var lines = measure.Wide(first.Name, Strong(small)) > width - (2 * FamilySpace.S2) ? 2 : 1;
+        return [Centred(ListFaceAt.Name, Fact(first.Name, strong: true), Strong(small), width, Middle(height, lines * Tall(small)), lines, FamilySpace.S2)];
+    }
+
+    private static List<ListFacePiece> Line(ListFace face, double width, double height, ItemMeasure measure, double status)
+    {
+        var low = height < FamilyShape.Row1;
+        var (body, small) = (low ? FamilyType.Caption : FamilyType.Body, FamilyType.Caption);
+        const double inset = FamilySpace.Inset;
+        var (left, right) = (inset, width - inset - status);
+        var y = Middle(height, Tall(body));
+        var drop = Math.Round(measure.Baseline(body) - measure.Baseline(small));
+        var pieces = new List<ListFacePiece>();
+        if (face.Answer is { } answer)
+        {
+            // The room is counted in Body at any height, so a taller line never has less.
+            var wide = Reserved(answer, FamilyType.BodyStrong, measure);
+            var stands = wide <= right - left;
+            pieces.Add(new ListFacePiece(stands ? ListFaceAt.Answer : ListFaceAt.Figure, new GraphBox(left, y, Math.Min(wide, right - left), Tall(body)), Fact(stands ? answer.Said : answer.Figure, answer.Role, true), Strong(body)));
+            left += wide + FamilySpace.ColumnGap;
+        }
+
+        if (face.First is not { } first)
+        {
+            return pieces;
+        }
+
+        var lead = first.Lead is ItemLeadKind.Mark or ItemLeadKind.Picture ? FamilyShape.Icon : 0;
+        var text = left + (lead > 0 ? lead + FamilySpace.GlyphGap : 0);
+        if (right - text < RowNarrow.NameLeast)
+        {
+            return pieces;
+        }
+
+        if (lead > 0)
+        {
+            pieces.Add(new ListFacePiece(ListFaceAt.Lead, new GraphBox(left, Middle(height, lead), lead, lead)));
+        }
+
+        var end = measure.Of(first.End, small);
+        if (end > 0 && width >= first.EndFrom && right - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
+        {
+            pieces.Add(new ListFacePiece(ListFaceAt.End, new GraphBox(right - end, y + drop, end, Tall(small)), first.End, small, Align: InkAlign.End));
+            right -= end + FamilySpace.ColumnGap;
+        }
+
+        var strong = first.Strong && face.Answer is null;
+        pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(text, y, right - text, Tall(body)), Fact(first.Name, strong: strong), body with { SemiBold = strong }));
+        return pieces;
+    }
+
+    /// <summary>
+    /// A strip and a tile, one stack from the top inset (in the middle of a card too low for it): the answer, the first item, its second line and,
+    /// in a tile, the items after it.
+    /// </summary>
+    private static List<ListFacePiece> Block(ListFace face, double width, double height, ItemMeasure measure, double status, bool tile)
+    {
+        var (strong, small) = (FamilyType.BodyStrong, FamilyType.Caption);
+        const double inset = FamilySpace.Inset;
+        var (left, right) = (inset, width - inset);
+        var ends = right - status;
+        var room = height - (2 * (tile ? inset : Least));
+        var pieces = new List<ListFacePiece>();
+        var first = face.First;
+
+        // The end stands on the first line, whatever leads the card there.
+        var end = first?.End is { } said && width >= first.EndFrom ? measure.Of(said, small) : 0;
+        var drop = face.Answer is null && first?.Sentence == true ? 0 : Math.Round(measure.Baseline(strong) - measure.Baseline(small));
+        var y = 0.0;
+        void End()
+            => pieces.Add(new ListFacePiece(ListFaceAt.End, new GraphBox(ends - end, y + drop, end, Tall(small)), first!.End, small, Align: InkAlign.End));
+
+        if (face.Answer is { } answer)
+        {
+            var wide = Reserved(answer, strong, measure);
+            var stands = wide <= ends - left;
+            pieces.Add(new ListFacePiece(stands ? ListFaceAt.Answer : ListFaceAt.Figure, new GraphBox(left, y, Math.Min(wide, ends - left), Tall(strong)), Fact(stands ? answer.Said : answer.Figure, answer.Role, true), strong));
+            if (end > 0 && left + wide + FamilySpace.ColumnGap <= ends - end)
+            {
+                End();
+            }
+
+            y += Tall(strong);
+            if (!stands && answer.Word.Length > 0 && measure.Wide(answer.Word, Strong(small)) <= right - left)
+            {
+                pieces.Add(new ListFacePiece(ListFaceAt.Word, new GraphBox(left, y, right - left, Tall(small)), Fact(answer.Word, answer.Role == ColourRole.TextPrimary ? ColourRole.TextSecondary : answer.Role), small));
+                y += Tall(small);
+            }
+
+            y += tile ? FamilySpace.S1 : 0;
+        }
+
+        // An answer over two lines leaves the lowest strip no line for the item.
+        if (first is not null && y + Tall(first.Sentence ? small : FamilyType.Body) <= room)
+        {
+            
+            // A picture leaves where a mark over the corner would take the name's room.
+            var person = first.Lead == ItemLeadKind.Person && face.Answer is null && !tile && ends - left - FamilyShape.IconLarge - FamilySpace.GlyphGap >= RowNarrow.NameLeast;
+            var lead = person ? FamilyShape.IconLarge : first.Lead is ItemLeadKind.Mark or ItemLeadKind.Picture ? FamilyShape.Icon : 0;
+            var text = left + (lead > 0 ? lead + FamilySpace.GlyphGap : 0);
+            var bold = first.Strong && face.Answer is null;
+            var step = (first.Sentence ? small : FamilyType.Body) with { SemiBold = bold };
+            var nameRight = face.Answer is null ? ends : right;
+            if (face.Answer is null && end > 0 && ends - end - FamilySpace.ColumnGap - text >= RowNarrow.NameLeast)
+            {
+                End();
+                nameRight = ends - end - FamilySpace.ColumnGap;
+            }
+
+            // The second line keeps its place; the name takes the lines that are left, as many as it needs.
+            var second = first.Second is not null && y + Tall(step) + Tall(small) <= room ? Tall(small) : 0;
+            var needs = measure.Wide(first.Name, step) / Math.Max(1, nameRight - text);
+            var others = tile ? Others(face, height, y + Tall(step) + second, room) : 0;
+            var free = Math.Floor((room - y - second - (others * Tall(small))) / Tall(step));
+            var lines = (int)Math.Clamp(needs <= 1 ? 1 : needs <= 1.7 ? 2 : 3, 1, Math.Clamp(free, 1, first.Sentence ? 3 : 2));
+            var tall = lines * Tall(step);
+            if (lead > 0)
+            {
+                pieces.Add(new ListFacePiece(ListFaceAt.Lead, new GraphBox(left, person ? y + Middle(tall + second, lead) : y + Math.Round((Tall(step) - lead) / 2), lead, lead)));
+            }
+
+            pieces.Add(new ListFacePiece(ListFaceAt.Name, new GraphBox(text, y, nameRight - text, tall), Fact(first.Name, strong: bold), step, lines));
+            y += tall;
+            if (second > 0)
+            {
+                pieces.Add(new ListFacePiece(ListFaceAt.Second, new GraphBox(text, y, right - text, second), first.Second, small));
+                y += second;
+            }
+
+            for (var i = 0; i < others; i++)
+            {
+                pieces.Add(new ListFacePiece(ListFaceAt.Other, new GraphBox(text, y, right - text, Tall(small)), Fact(face.Others[i], ColourRole.TextSecondary), small, Index: i));
+                y += Tall(small);
+            }
+        }
+
+        // A person's picture may be taller than the words beside it.
+        var (from, to) = pieces.Count == 0 ? (0, 0) : (pieces.Min(p => p.Box.Y), pieces.Max(p => p.Box.Y + p.Box.Height));
+        var top = Math.Min(inset, Middle(height, to - from)) - from;
+        return [.. pieces.Select(p => p with { Box = p.Box with { Y = p.Box.Y + top } })];
+    }
+
+    /// <summary>How many items after the first a tile names: those the list of the same height would show whole, as many as there is room for.</summary>
+    private static int Others(ListFace face, double height, double used, double room)
+    {
+        var rows = (int)Math.Floor((height - HeadRoom - face.Foot) / Math.Max(1, face.Row));
+        var free = (int)Math.Floor((room - used) / Tall(FamilyType.Caption));
+        return Math.Clamp(Math.Min(rows - 1, free), 0, face.Others.Count);
+    }
+
+    /// <summary>The title bar over the list.</summary>
+    private const double HeadRoom = 30;
+}
