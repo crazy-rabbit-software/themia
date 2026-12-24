@@ -14,7 +14,7 @@ internal sealed partial class ForecastCurveView : Canvas
     /// <summary>A day drawn: its place on the view's links.</summary>
     public Action<FrameworkElement, DateOnly>? Linked { get; set; }
 
-    public void Show(ForecastWeek week, ForecastPlan plan, double width, ForecastWidths widths, AnswerMeasure measure)
+    public void Show(ForecastWeek week, ForecastPlan plan, double width, ForecastWidths widths, AnswerMeasure measure, bool old)
     {
         Children.Clear();
         FlowDirection = FlowDirection.LeftToRight;
@@ -29,7 +29,7 @@ internal sealed partial class ForecastCurveView : Canvas
             Children.Add(column);
         }
 
-        var plot = ForecastCurve.Of(week, plan.Across, width, plan.Height, widths);
+        var plot = ForecastCurve.Of(week, plan.Across, width, plan.Height, widths, old);
 
         // The sheet's own foot is the axis; what stands under it are the days' words.
         var graph = new AnswerGraph(width, plot.Axis + AnswerAxis.Band, 0, measure);

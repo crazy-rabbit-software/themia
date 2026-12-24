@@ -21,9 +21,9 @@ internal sealed partial class ForecastDayView : RuledRow
         Children.Add(_parts);
     }
 
-    public void Show(ForecastForm form, ForecastWeek week, ForecastDay day, double width, double height, bool bare, ForecastWidths widths, AnswerMeasure measure)
+    public void Show(ForecastForm form, ForecastWeek week, ForecastDay day, double width, double height, bool bare, ForecastWidths widths, AnswerMeasure measure, bool old)
     {
-        var cells = ForecastRow.Of(form, week, day, width, height, bare, widths, measure);
+        var cells = ForecastRow.Of(form, week, day, width, height, bare, widths, measure, old);
         _text = cells.Count > 0 ? cells[0].Box.X : 0;
 
         // The cells stand in the whole box; the padding tells the lists' own marks (the pill of a selected day, the divider) where the text is.

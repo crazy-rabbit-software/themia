@@ -73,6 +73,22 @@ public sealed record ForecastWidths(double Name, double SmallName, double Both, 
             Widest(d => WeatherReport.Degrees(d.High), high));
     }
 
+    /// <summary>[S-21212] What a row <paramref name="width"/> wide holds: the bar between low and high, the sky in words, the rain's amount.</summary>
+    public (bool Bar, bool Said, bool Amount) Holds(double width, bool bare)
+    {
+        const double gap = FamilySpace.S3;
+        var room = width - (2 * CardForms.Side(bare)) - Name - FamilyShape.Icon - (2 * gap);
+        var parts = Chance + Low + High + (3 * gap);
+        var words = CardForms.Of(ForecastRow.WordsLeast) + gap;
+        bool Stands(double from, double more) => width + LayoutMath.Tolerance >= CardForms.Of(from) && room >= parts + more + ForecastRow.BarLeast;
+        var bar = Stands(ForecastRow.BarFrom, 0);
+        var said = bar && Stands(ForecastRow.WordsFrom, words);
+        return (bar, said, said && Stands(ForecastRow.AmountFrom, words + Amount + gap));
+    }
+
+    /// <summary>[S-21213] Whether a column <paramref name="width"/> wide says all that one <paramref name="whole"/> wide says.</summary>
+    public bool SaysAsMuch(double width, double whole, bool bare) => Holds(width, bare) == Holds(whole, bare);
+
     /// <summary>[S-21211] Whether a narrow card <paramref name="width"/> wide holds a day's name beside its high.</summary>
     public bool Stacks(double width, bool bare) => Holds(Next, width, bare) || Holds(Least, width, bare);
 
@@ -106,8 +122,8 @@ public static class ForecastRow
     /// <summary>What a narrow card's rows keep from its sides, its stack's own.</summary>
     public static double StackSide(bool bare) => bare ? 0 : FamilySpace.S2;
 
-    /// <summary>The parts of <paramref name="day"/> in a box of <paramref name="form"/>.</summary>
-    public static IReadOnlyList<ForecastCell> Of(ForecastForm form, ForecastWeek week, ForecastDay day, double width, double height, bool bare, ForecastWidths widths, AnswerMeasure measure)
+    /// <summary>The parts of <paramref name="day"/> in a box of <paramref name="form"/>; <paramref name="old"/>: its figures are quiet ([S-21186]).</summary>
+    public static IReadOnlyList<ForecastCell> Of(ForecastForm form, ForecastWeek week, ForecastDay day, double width, double height, bool bare, ForecastWidths widths, AnswerMeasure measure, bool old = false)
     {
         ArgumentNullException.ThrowIfNull(week);
         ArgumentNullException.ThrowIfNull(day);
@@ -118,11 +134,12 @@ public static class ForecastRow
         {
             case ForecastForm.Stack: lay.Stack(StackSide(bare), widths.Rows(width, bare)); break;
             case ForecastForm.Narrow: lay.Narrow(CardForms.Side(bare)); break;
-            case ForecastForm.Table: lay.Table(CardForms.Side(bare)); break;
+            case ForecastForm.Table: lay.Table(bare); break;
             case ForecastForm.Grid: lay.Cell(); break;
         }
 
-        return lay.Cells;
+        // The day's name comes first and stays.
+        return !old ? lay.Cells : [.. lay.Cells.Select((c, i) => i == 0 || c.Text is null ? c : c with { Text = c.Text.Quiet(), Role = ColourRole.TextSecondary })];
     }
 
     private sealed class Layer(ForecastWeek week, ForecastDay day, double width, double height, ForecastWidths widths, AnswerMeasure measure)
@@ -163,8 +180,9 @@ public static class ForecastRow
             }
         }
 
-        public void Table(double side)
+        public void Table(bool bare)
         {
+            var side = CardForms.Side(bare);
             const double gap = FamilySpace.S3;
             var x = side;
             Text(Name(week, day), _today ? AnswerType.Strong : FamilyType.Body, ColourRole.TextPrimary, x, widths.Name);
@@ -178,8 +196,8 @@ public static class ForecastRow
 
             var words = CardForms.Of(WordsLeast) + gap;
             var amount = widths.Amount + gap;
-            bool Holds(double from, double parts) => width + LayoutMath.Tolerance >= CardForms.Of(from) && room >= parts + BarLeast;
-            if (!Holds(BarFrom, chance + ends))
+            var (barred, said, measured) = widths.Holds(width, bare);
+            if (!barred)
             {
                 if (room >= chance + widths.Both)
                 {
@@ -190,8 +208,6 @@ public static class ForecastRow
                 return;
             }
 
-            var said = Holds(WordsFrom, words + chance + ends);
-            var measured = said && Holds(AmountFrom, words + chance + amount + ends);
             var bar = room - chance - ends - (said ? words : 0) - (measured ? amount : 0);
             if (said)
             {

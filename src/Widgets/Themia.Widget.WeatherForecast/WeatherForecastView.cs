@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Geometry;
@@ -29,6 +30,7 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
     private readonly LinkLights<DateLink> _lights;
     private readonly ForecastDaysView _days = new() { Visibility = Visibility.Collapsed };
     private readonly ForecastCurveView _curve = new() { Visibility = Visibility.Collapsed };
+    private readonly FrameworkElement _mark = Marked();
     private WeatherForecastConfig _config = new();
     private ForecastWeek? _week;
     private ForecastPlan? _plan;
@@ -54,6 +56,7 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         _curve.Linked = Link;
         Body.Children.Add(_days);
         Body.Children.Add(_curve);
+        Body.Children.Add(_mark);
         Face.Picture = Sky;
         Frame.GroundsChanged += () => GroundsChanged?.Invoke();
     }
@@ -157,17 +160,24 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
 
         var measure = Face.Measured;
         var widths = ForecastWidths.Of(week, measure);
-        var plan = ForecastPlan.Of(_config.Style, _box, week.Days.Count, _box.Bare ? WeatherForecastModule.Apart : 0, widths.Stacks(_box.Width, _box.Bare));
+        var plan = ForecastPlan.Of(_config.Style, _box, week.Days.Count, widths, _box.Bare ? WeatherForecastModule.Apart : 0, _old is not null);
         _plan = plan;
         if (plan.Form == ForecastForm.Curve)
         {
             _curve.Margin = new Thickness(0, plan.Top, 0, 0);
-            _curve.Show(week, plan, _box.Width, widths, measure);
+            _curve.Show(week, plan, _box.Width, widths, measure, _old is not null);
         }
         else if (plan.Lists)
         {
             _days.Margin = new Thickness(0, plan.Top, 0, 0);
-            _days.Show(week, plan, widths, _box.Bare, measure);
+            _days.Show(week, plan, widths, _box.Bare, measure, _old is not null);
+        }
+
+        if (plan.Marks)
+        {
+            var (x, y) = plan.MarkAt(week.Days.Count, _box.Bare);
+            _mark.Margin = new Thickness(x, plan.Top + y, 0, 0);
+            ToolTipService.SetToolTip(_mark, _old);
         }
 
         Stand(plan);
@@ -181,8 +191,17 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         Face.Visibility = Shown(plan is null || plan.Says || !plan.Blocks);
         _days.Visibility = Shown(plan is { Lists: true } and not { Form: ForecastForm.Curve });
         _curve.Visibility = Shown(plan is { Form: ForecastForm.Curve });
+        _mark.Visibility = Shown(plan is { Marks: true });
 
         static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    /// <summary>[S-21186] The old forecast's glyph over the days.</summary>
+    private static FrameworkElement Marked()
+    {
+        var mark = AnswerStale.Mark();
+        (mark.HorizontalAlignment, mark.VerticalAlignment, mark.Visibility) = (HorizontalAlignment.Left, VerticalAlignment.Top, Visibility.Collapsed);
+        return mark;
     }
 
     private void Link(FrameworkElement part, DateOnly day) => _lights.Row(part, new DateLink(day));

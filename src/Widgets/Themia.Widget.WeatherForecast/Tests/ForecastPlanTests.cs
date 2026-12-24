@@ -29,8 +29,8 @@ public sealed class ForecastPlanTests
     private static AnswerBox Box(double width, double height, bool bare = false)
         => new(width, height, AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? 30 : 0, bare);
 
-    private static ForecastPlan At(ForecastStyle style, double width, double height, bool bare = false)
-        => ForecastPlan.Of(style, Box(width, height, bare), Week.Days.Count, bare ? 10 : 0, Widths.Stacks(width, bare));
+    private static ForecastPlan At(ForecastStyle style, double width, double height, bool bare = false, bool old = false)
+        => ForecastPlan.Of(style, Box(width, height, bare), Week.Days.Count, Widths, bare ? 10 : 0, old);
 
     public static TheoryData<ForecastStyle> Styles => [.. Enum.GetValues<ForecastStyle>()];
 
@@ -104,19 +104,98 @@ public sealed class ForecastPlanTests
     [Fact]
     public void S21213_wide_the_days_run_down_whole_columns_that_do_not_scroll()
     {
-        var two = At(ForecastStyle.Table, 640, 270);
+        var two = At(ForecastStyle.Table, 1000, 270);
         Assert.Equal((2, 6), (two.Across, two.Down));
         var places = two.Lay(14);
         Assert.Equal(12, places.Count);
         Assert.Equal((0, 0.0, 150.0), (places[0].Index, places[0].X, places[5].Y));
-        Assert.Equal((6, 320.0, 0.0), (places[6].Index, places[6].X, places[6].Y));
+        Assert.Equal((6, 500.0, 0.0), (places[6].Index, places[6].X, places[6].Y));
         Assert.Equal(0, two.LastFirst(14));
         Assert.False(two.More(14, 0));
 
         // No more in a column than the held days need, so the last one is never empty.
-        Assert.Equal((2, 7), (At(ForecastStyle.Table, 640, 700).Across, At(ForecastStyle.Table, 640, 700).Down));
-        Assert.Equal((3, 5), (At(ForecastStyle.Table, 900, 700).Across, At(ForecastStyle.Table, 900, 700).Down));
-        Assert.Equal((1, 0), (At(ForecastStyle.Table, 590, 270).Across, At(ForecastStyle.Table, 590, 270).Down));
+        Assert.Equal((2, 7), (At(ForecastStyle.Table, 1000, 700).Across, At(ForecastStyle.Table, 1000, 700).Down));
+        Assert.Equal((3, 5), (At(ForecastStyle.Table, 1500, 700).Across, At(ForecastStyle.Table, 1500, 700).Down));
+    }
+
+    /// <summary>Days stand in columns only where each says all that one column says there, so no wider card loses a part.</summary>
+    [Fact]
+    public void S21213_a_wider_table_never_loses_a_part_to_its_columns()
+    {
+        (bool, bool, bool) last = default;
+        for (var width = 160; width <= 1600; width += 10)
+        {
+            var plan = At(ForecastStyle.Table, width, 300);
+            var holds = Widths.Holds(plan.ItemWidth, false);
+            Assert.True((!last.Item1 || holds.Bar) && (!last.Item2 || holds.Said) && (!last.Item3 || holds.Amount), $"{width}: {holds} after {last}");
+            Assert.Equal(width < 900, plan.Across == 1);
+            last = holds;
+        }
+    }
+
+    /// <summary>Whatever the box, an old forecast is marked once: by the bar, by the face, or by the days, clear of their words.</summary>
+    [Theory]
+    [MemberData(nameof(Styles))]
+    public void S21218_an_old_forecast_is_marked_in_every_box(ForecastStyle style)
+    {
+        foreach (var (width, height) in from w in Enumerable.Range(2, 79) from h in Enumerable.Range(2, 60) select (w * 10, h * 10))
+        {
+            foreach (var bar in AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? new[] { 30, 0 } : [0])
+            {
+                var at = $"{style} {width}x{height} bar {bar}";
+                var plan = ForecastPlan.Of(style, new AnswerBox(width, height, bar), Week.Days.Count, Widths, old: true);
+                Assert.False(ForecastPlan.Of(style, new AnswerBox(width, height, bar), Week.Days.Count, Widths).Marks, at);
+                Assert.True(bar > 0 || plan.Marks || plan.Says || !plan.Blocks, at);
+                if (!plan.Marks)
+                {
+                    continue;
+                }
+
+                var mark = plan.MarkAt(Week.Days.Count, bare: false);
+                Assert.True(mark.X >= 0 && mark.X + FamilyShape.Icon <= width, at);
+                foreach (var place in plan.Lay(Week.Days.Count).Where(p => p.Y <= 0))
+                {
+                    foreach (var cell in ForecastRow.Of(plan.Form, Week, Week.Days[place.Index], plan.PartsWidth, plan.ItemHeight, false, Widths, Measure, old: true))
+                    {
+                        // A grid's words stand in the middle of their cell.
+                        var wide = cell.Middle ? Measure(cell.Text!, cell.Step) : cell.Box.Width;
+                        var left = place.X + cell.Box.X + ((cell.Box.Width - wide) / 2);
+                        var apart = left >= mark.X + FamilyShape.Icon || left + wide <= mark.X || cell.Box.Y >= mark.Y + FamilyShape.Icon || cell.Box.Y + cell.Box.Height <= mark.Y;
+                        Assert.True(apart, $"{at}: {cell} under {mark}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>The mark takes its room without pushing a day's high onto its name.</summary>
+    [Fact]
+    public void S21218_a_narrow_row_keeps_its_name_and_its_high_apart_beside_the_mark()
+    {
+        for (var width = 100; width < 160; width += 10)
+        {
+            var plan = ForecastPlan.Of(ForecastStyle.Table, new AnswerBox(width, 130), Week.Days.Count, Widths, old: true);
+            Assert.Equal((ForecastForm.Narrow, true), (plan.Form, plan.Marks));
+            foreach (var day in Week.Days)
+            {
+                var texts = ForecastRow.Of(plan.Form, Week, day, plan.PartsWidth, plan.ItemHeight, false, Widths, Measure, old: true).Where(c => c.Text is not null).ToList();
+                Assert.True(texts[1].Box.X - (texts[0].Box.X + texts[0].Box.Width) >= FamilySpace.S1, $"{width}: {texts[0]} {texts[1]}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S21210_the_sentence_never_says_less_in_a_wider_card()
+    {
+        var sheet = ForecastSheet.Block(Week, null);
+        var last = int.MaxValue;
+        for (var width = 160; width <= 800; width++)
+        {
+            var said = AnswerPlan.Block(sheet, new AnswerBox(width, 300, 30), Measure).Pieces.Where(p => p.Text is not null).MinBy(p => p.Y)!.Text!.Words;
+            var at = sheet.Answer.Select(a => a.Words).ToList().IndexOf(said);
+            Assert.True(at >= 0 && at <= last, $"{width}: {said}");
+            last = at;
+        }
     }
 
     [Fact]
@@ -145,6 +224,12 @@ public sealed class ForecastPlanTests
         // On no card a gap stands between them.
         var bare = At(ForecastStyle.Grid, 350, 300, bare: true);
         Assert.Equal((4, 90, 110), (bare.Across, bare.Lay(14)[1].X, bare.Lay(14)[4].Y));
+
+        // The size a grid has on its card holds its lines whole without one too: the cells stand closer.
+        var (natural, high) = ForecastPlan.Natural(ForecastStyle.Grid, 0);
+        var closer = At(ForecastStyle.Grid, natural, high + 30, bare: true);
+        Assert.Equal(4, closer.Gap);
+        Assert.All(closer.Lay(6), p => Assert.True(p.Bottom <= closer.Height));
     }
 
     private static IReadOnlyList<ForecastCell> Cells(ForecastForm form, double width, double height, int day = 0, bool bare = false)
