@@ -22,7 +22,7 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
 - **[S-22361]** **A record a fact** (`WeatherFactCards.Of`): what each kind says on the one card ([S-21960]), from the reading, the place's hours
   and its days. A time comes from the hours only: a full hour ("3 PM", "noon", "midnight"), from a day away on the weekday; how far a course
   goes is said only where the held hours show it turn ([S-22360]). Without the hours the day speaks ("13° 6° today"). A row does not repeat the
-  sentence. The hours are asked by a card with room for a sentence, one answer with every weather card at the place ([S-21971]). An answer kept
+  sentence, but a day's row stays when the sentence says the same words of another day: a week has no hole. The hours are asked by a card with room for a sentence, one answer with every weather card at the place ([S-21971]). An answer kept
   over midnight starts with today. Tests `WeatherFactCardsTests.S22361_`.
 - **[S-22362]** **Temperature** says how it feels, the sky and the next high or low; **Feels like** the air, the next high or low, the wind, the
   humidity and tomorrow; **Humidity** the dew point (Magnus' formula) and where it goes (from 5 %). Their rows begin with the night's lowest
