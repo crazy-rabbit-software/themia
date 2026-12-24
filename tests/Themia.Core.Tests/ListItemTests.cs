@@ -1508,6 +1508,15 @@ public sealed class ListItemTests
         }
     }
 
+    [Fact]
+    public void S22495_only_an_overview_that_warns_has_a_plate_and_only_on_no_card()
+    {
+        ColourRole[] full = [ColourRole.Critical], mixed = [ColourRole.TextSecondary, ColourRole.Caution, ColourRole.Critical], late = [ColourRole.TextPrimary, ColourRole.Caution], plain = [ColourRole.TextPrimary, ColourRole.TextSecondary];
+        ColourRole? On(ColourRole[] roles) => HeadPhrase.PlateOf(roles, WidgetGround.Transparent);
+        Assert.Equal([ColourRole.CriticalGround, ColourRole.CriticalGround, ColourRole.CautionGround, null, null], new[] { On(full), On(mixed), On(late), On(plain), On([]) });
+        Assert.All(new[] { full, mixed, late, plain }, r => Assert.Null(HeadPhrase.PlateOf(r, WidgetGround.Card)));
+    }
+
     [Theory]
     [InlineData("Top processes", "Processes", "31%")]
     [InlineData("Processes", null, "31%")]

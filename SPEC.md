@@ -17403,6 +17403,11 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22494]** **Rolled up, a timer keeps its time** (`TimeFrameView`): the overview of the pomodoro, the focus session, the stopwatch, the alarm and the countdown
   is the time left, run or due, and stays as every figure does ([S-22490]). What stands after the title ("2 of 4", "paused") stands only where the whole
   title, it, the time and the chevron fit; it is the first to leave. Test `HeadPhraseKindsTests.S22494_`.
+- **[S-22495]** **An overview that warns has a ground on no card** (`HeadPhrase.PlateOf`, `HeadView`): rolled up on Transparent an overview in words with a critical or a
+  caution part ("1 almost full") lies on a plate of its colour's own ground, radius 4, in the gaps it keeps, as a phrase does ([S-22491]). A plain overview,
+  icons, and a glyph with its number bring none, and on a card none does. Test `ListItemTests.S22495_`.
+- **[S-22496]** **One baseline for all that is said in a title bar** ([S-22483]): a phrase, a kind's own figure handed over as one text, and rolled up the overview's
+  words stand on the title's baseline.
 - **[S-22491]** **A phrase that warns has a ground on no card** (`HeadPhrase.Plate`): on Transparent a phrase with a critical or a caution part ("1 low", "1 late",
   "Not saved, trying again") lies on a plate of its colour's own ground, 4 wider than its words on either side, as a coloured figure does ([S-20969]). A quiet
   phrase brings none, and on a card none does. The plate takes no room of a button: it lies in the gaps the phrase keeps. Test `ListItemTests.S22491_`.
