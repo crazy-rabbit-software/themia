@@ -292,6 +292,48 @@ public sealed class ScreenTimeAppsTests
         }
     }
 
+    /// <summary>The list's letters, and an app's icon, each took more from a name than the card had gained (99 to 100 wide, 109 to 110).</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21166_from_60_to_200_wide_a_wider_card_never_shows_less_of_a_name(bool pictured)
+    {
+        var whole = pictured ? Shown() : Bare();
+        var lost = new List<string>();
+        foreach (var name in whole.Apps.Select(a => a.Name).OrderByDescending(n => FaceChecks.Measure(n, FamilyType.Body)).Take(3).ToList())
+        {
+            // That app the busiest, so that every form names it.
+            var shown = whole with { Apps = [.. whole.Apps.OrderByDescending(a => a.Name == name)] };
+            foreach (var height in new[] { 50, 60, 80, 99, 100, 120, 129, 130, 160, 200, 330, 600 })
+            {
+                var (most, at) = (0.0, 0);
+                for (var width = 60; width <= 200; width++)
+                {
+                    var part = Part(shown, Card(shown, width, height).Face, name);
+                    if (part < most - 0.001)
+                    {
+                        lost.Add($"{name}, {height} high, {at} -> {width}: {most:0.00} -> {part:0.00}");
+                    }
+
+                    (most, at) = (part, width);
+                }
+
+                Assert.Equal(1, most);
+            }
+        }
+
+        Assert.True(lost.Count == 0, string.Join(" | ", lost.Take(30)));
+    }
+
+    /// <summary>How much of a name a card shows: its part of the name's width in the letters it is set in; 1 whole, 0 not there.</summary>
+    private static double Part(ScreenTimeAppsShown shown, ScreenTimeAppsFace face, string name)
+    {
+        var (step, room) = face.List is { } list
+            ? Row(shown, list)[ItemPieceAt.Name] is { } piece ? (piece.Step, piece.Box.Width) : (FamilyType.Body, 0)
+            : face.Rows[0].Face.Texts.Where(t => t.Words == name).Select(t => (t.Step, t.Box.Width * t.Lines)).FirstOrDefault((FamilyType.Body, 0));
+        return Math.Min(1, room / FaceChecks.Measure(name, step));
+    }
+
     [Fact]
     public void S21167_the_days_are_the_picked_apps_else_the_busiest_ones_and_a_day_has_none()
     {

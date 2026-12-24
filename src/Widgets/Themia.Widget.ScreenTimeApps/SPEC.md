@@ -28,7 +28,7 @@ sample|hovered|selected|packaged|12m|23h59m|168h|empty|off`), `Localization/Loca
   week before; for a day what is usual for it ("usually 1h 46m", [S-21140]).
 - **[S-21161]** **No apps**: "Recorded while Themia runs" without a tracker, else that the period had no activity, in the first item's place; the day can still be
   stepped. Tests `ScreenTimeAppsTests.S21161_`.
-- **[S-21162]** **The title bar and the list from 160 x 100** (WR-4): from 100 x 130 the apps are the shared list's items (`ItemList`, [S-21591]..[S-21608]);
+- **[S-21162]** **The title bar and the list from 160 x 100** (WR-4): from 100 x 130 (where no app has a picture: once the names fit, [S-21166]) the apps are the shared list's items (`ItemList`, [S-21591]..[S-21608]);
   it scrolls all of them, the card's foot cuts the last one, which fades; no line for the rest, no foot line. At the title bar's end one phrase, "7 days, 23h 8m",
   narrower "7 days", narrower "7d"; a day without room for its date is "Today" or its weekday, "Mon"; for a day its two steps from 240 wide, where the widest day has room beside them ([S-454]). A new card is 300 x 330: ten items. Tests
   `ScreenTimeAppsTests.S21162_`, `S3351_`.
@@ -43,7 +43,7 @@ sample|hovered|selected|packaged|12m|23h59m|168h|empty|off`), `Localization/Loca
   Usually), Share and Week before, which leave from the last while the names keep their room; a column nobody fills is not there. It stays one column: columns of names and times would say less than it.
   Regular items stand in the shared list's columns from 1000 wide, each at least 500, where it still says the week before. Tests `ScreenTimeAppsTests.S21165_`.
 - **[S-21166]** **Smaller cards** are the busiest app: its icon alone, with its hours, with its time, with its name from where that has 80, with the period; from
-  240 x 60, where a name has 120 beside the longest time, the Regular item with the whole time ("33% of 23h 8m in 7 days"). From 50 x 100 as many apps as stand whole, each its icon (its name where no app has one) over its time. Every form is chosen by the longest a time gets
+  240 x 60, where a name has 120 beside the longest time, the Regular item with the whole time ("33% of 23h 8m in 7 days"). From 50 x 100 as many apps as stand whole, each its icon (its name where no app has one) over its time. A wider card never shows less of a name: the list's larger letters, and the icon before them, come only where every name still stands whole in what is left, or has 136 of it (the room of a card 160 wide); until then the small letters stay and the icon waits. Every form is chosen by the longest a time gets
   (`ScreenTimeAppsShown.Longest`: "167h 59m", "23h 59m") and a day's name ("Wed, Nov 25"), never by the time or the day shown; hours alone are rounded. Tests `ScreenTimeAppsTests.S21166_`.
 - **[S-21167]** **The days under the list**: in a week or a month, from 280 wide, when every item stands whole and 80 are left, the days of the app picked, else of the
   busiest, take what is left at the card's foot, 170 at most ("Visual Studio Code, day by day", its peak at the right, the bars of [S-21143]). The title is never cut: narrower it is the app's name alone. Tests
