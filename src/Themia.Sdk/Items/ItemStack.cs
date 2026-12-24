@@ -35,7 +35,7 @@ public enum ItemStackKind
     /// <summary>The heading over the line's item (<see cref="Item.Heading"/>).</summary>
     Heading,
 
-    /// <summary>The quiet line under the line's item (<see cref="Item.After"/>: "45m free", "1 more").</summary>
+    /// <summary>The quiet line under the line's item (<see cref="Item.After"/>: "45m free").</summary>
     Quiet,
 }
 
@@ -61,6 +61,7 @@ public sealed class ItemStack
     /// <param name="items">The list's items: their headings and quiet lines are read of them.</param>
     /// <param name="columns">How many items stand side by side; a heading or a quiet line breaks the line.</param>
     /// <param name="pitch">An item's height.</param>
+    /// <param name="heading">A heading's and a control row's.</param>
     /// <param name="gap">The room between two lines where items stand apart.</param>
     public ItemStack(IReadOnlyList<Item> items, int columns, double pitch, double heading, double quiet, double gap, double raster)
     {
@@ -82,12 +83,12 @@ public sealed class ItemStack
             }
 
             var count = 1;
-            while (count < Math.Max(1, columns) && i + count < items.Count && items[i + count].Heading is null && items[i + count - 1].After.Length == 0)
+            while (!items[i].Control && count < Math.Max(1, columns) && i + count < items.Count && items[i + count] is { Heading: null, Control: false } && items[i + count - 1].After.Length == 0)
             {
                 count++;
             }
 
-            Add(new ItemStackLine(ItemStackKind.Items, i, count), pitch);
+            Add(new ItemStackLine(ItemStackKind.Items, i, count), items[i].Control ? heading : pitch);
             i += count;
             if (items[i - 1].After.Length > 0)
             {
@@ -98,8 +99,8 @@ public sealed class ItemStack
         _starts.Add(at);
     }
 
-    /// <summary>Whether <paramref name="items"/> have a heading or a quiet line at all; without, a list is laid by its one pitch.</summary>
-    public static bool Needed(IReadOnlyList<Item> items) => items.Any(i => i.Heading is not null || i.After.Length > 0);
+    /// <summary>Whether <paramref name="items"/> have a heading, a quiet line or a control row at all; without, a list is laid by its one pitch.</summary>
+    public static bool Needed(IReadOnlyList<Item> items) => items.Any(i => i.Heading is not null || i.After.Length > 0 || i.Control);
 
     public IReadOnlyList<ItemStackLine> Lines => _lines;
 

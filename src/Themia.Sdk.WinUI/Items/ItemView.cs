@@ -39,6 +39,16 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
     /// <summary>[S-21618] The widest name among items with a slider on their one line: their sliders stand in one column after it; 0 its own.</summary>
     public double NameWidth { get; init; }
 
+    /// <summary>[S-21596] The items' lead stays at 16 in a narrow card (<see cref="ItemLines.KeepsLead"/>).</summary>
+    public bool KeepsLead { get; init; }
+
+    /// <summary>[S-21616] Where the texts of a list of events start; 0 for any other list.</summary>
+    public double EventText { get; init; }
+
+    /// <summary>[S-21615] Where the items' texts start in an item <paramref name="width"/> wide in <paramref name="density"/>: a quiet line's and a control row's start too.</summary>
+    public double TextStart(ItemDensity density, double width)
+        => EventText > 0 ? EventText : ItemLeads.TextStart(Led is { } led ? ItemLeads.SideAt(led, density, width, KeepsLead) : 0);
+
     /// <summary>[S-21591] What leads the list's items, one class for all of them, so their texts start alike; null: each item's own.</summary>
     public ItemLeadKind? Led { get; init; }
 

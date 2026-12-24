@@ -209,17 +209,12 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S21592_the_fact_behind_a_name_and_a_lines_left_stand_whole_or_not_at_all()
+    public void S21592_the_fact_behind_a_name_is_never_a_stump()
     {
         foreach (var width in Enumerable.Range(160, 440))
         {
             var person = Lay(Kinds().First().Item(ItemDensity.Compact), ItemDensity.Compact, width);
-            if (person[ItemPieceAt.Also] is { } also)
-            {
-                Assert.True(also.Box.Width >= Measure.Of(also.Words, also.Step), $"cut at {width}");
-            }
-
-            // A text may be cut, but not to a stump.
+            Assert.True(person[ItemPieceAt.Also] is not { } also || also.Box.Width >= Math.Min(ItemRows.TextLeast, Measure.Of(also.Words, also.Step)), $"a stump at {width}");
             var mail = Lay(Kinds().First(k => k.Name == "mail").Item(ItemDensity.Compact), ItemDensity.Compact, width);
             Assert.True(mail[ItemPieceAt.Also] is not { } text || text.Box.Width >= Math.Min(ItemRows.TextLeast, Measure.Of(text.Words, text.Step)), $"a stump at {width}");
         }
@@ -254,12 +249,63 @@ public sealed class ListItemTests
         Assert.Equal((12.0, 22.0), (narrow.TextStart, narrow[ItemPieceAt.End]!.Box.Y));
         Assert.Equal(FamilyType.Caption, narrow[ItemPieceAt.End]!.Step);
 
-        Assert.Null(Lay(program, ItemDensity.Dense, 150)[ItemPieceAt.End]);
+        // [S-21596] A reading stands at every width its card's tile says it at; a context leaves under 160.
+        foreach (var width in Enumerable.Range(110, 130))
+        {
+            foreach (var density in Sizes)
+            {
+                foreach (var figure in new[] { "18", "100" })
+                {
+                    var pen = Lay(new Item("p", "Pen", new ItemLead(""), "2 h left", ItemEnd.Reading(figure, "%")), density, width);
+                    Assert.Equal($"{figure} %", pen[ItemPieceAt.End]?.Words.Text);
+                    Assert.True(pen[ItemPieceAt.Name]!.Box.Width >= ItemRows.ReadingLeast);
+                }
+            }
+        }
+
+        Assert.Null(Lay(new Item("m", "Ada", End: ItemEnd.Text("4m")), ItemDensity.Dense, 150)[ItemPieceAt.End]);
 
         // A ring, a file's and a program's icon stay, at 16.
         var file = Kinds().First(k => k.Name == "program").Item(ItemDensity.Regular);
         Assert.Equal(16, Lay(file, ItemDensity.Regular, 230).Lead!.Value.Width);
         Assert.Null(Lay(file, ItemDensity.Regular, 150).Lead);
+    }
+
+    [Fact]
+    public void S21592_an_items_parts_follow_its_width_never_its_names_length()
+    {
+        // A headline alone takes a second line for its own words.
+        foreach (var (name, density, width, item) in Every().Where(e => e.Name != "news"))
+        {
+            string Parts(int letters)
+            {
+                var lay = Lay(item with { Title = new string('n', letters) }, density, width);
+                return string.Join(' ', lay.Pieces.Select(p => $"{p.At}:{p.Words.Text}").Where(p => !p.StartsWith("Name", StringComparison.Ordinal)).Append($"{lay.Lead is null}{lay.Bar is null}{lay.Button is null}"));
+            }
+
+            Assert.True(Parts(7) == Parts(60), $"{name} {density} at {width}: {Parts(7)} / {Parts(60)}");
+        }
+
+        // A cell's facts neither.
+        foreach (var layout in new[] { DesktopIconLayout.Below, DesktopIconLayout.Beside })
+        {
+            var cell = ItemCells.Icons(DesktopIconSize.Large, layout, value: false);
+            int Facts(int letters) => ItemRows.Cell(new Item("a", new string('n', letters)) { Facts = [new ItemFact("a"), new ItemFact("b"), new ItemFact("c")] }, cell.Icon!, layout == DesktopIconLayout.Below ? 130 : 280, layout == DesktopIconLayout.Below ? 150 : 110, Measure).Pieces.Count(p => p.At == ItemPieceAt.Fact);
+            Assert.Equal((3, 3), (Facts(7), Facts(60)));
+        }
+    }
+
+    [Fact]
+    public void S21593_a_running_figure_holds_its_widest_so_the_words_beside_it_never_flip()
+    {
+        ItemRowLay At(string rate, double width) => Lay(new Item("w", "Wi-Fi") { Lines = new ItemLines { Second = new ItemLine([new ItemFact("192.168.1.42 · 1.2 Gbps link"), new ItemFact("192.168.1.42")], new ItemFact(rate) { Hold = "↑ 999.9 MB/s" }) } }, ItemDensity.Dense, width);
+        foreach (var width in Enumerable.Range(240, 200))
+        {
+            var (low, high) = (At("↑ 0 B/s", width), At("↑ 999.9 MB/s", width));
+            Assert.Equal(high[ItemPieceAt.Second]?.Words.Text, low[ItemPieceAt.Second]?.Words.Text);
+            Assert.Equal("↑ 0 B/s", low[ItemPieceAt.SecondEnd]!.Words.Text);
+            Assert.Equal(width - 12, low[ItemPieceAt.SecondEnd]!.Box.X + low[ItemPieceAt.SecondEnd]!.Box.Width);
+        }
     }
 
     [Fact]
@@ -673,7 +719,7 @@ public sealed class ListItemTests
     {
         Item App(string name, string state) => new(name, name, new ItemLead("x", Key: "x"), End: state.Length > 0 ? ItemEnd.Text(state) : null) { Slider = new ItemSlider(40, _ => { }) };
         Item[] apps = [App("Spotify", "Playing"), App("Microsoft Teams (work)", ""), App("Game", "Muted")];
-        ItemRowLay Of(Item app, double width) => ItemRows.Lay(app, ItemLines.Of(app, ItemDensity.Compact, []), ItemDensity.Compact, width, 30, Measure, controls: 22, held: 42, names: 130);
+        ItemRowLay Of(Item app, double width) => ItemRows.Lay(app, ItemLines.Of(app, ItemDensity.Compact, []), ItemDensity.Compact, width, 30, Measure, controls: 22, held: 42, names: 154);
 
         foreach (var width in Enumerable.Range(0, 60).Select(i => 160.0 + (i * 10)))
         {

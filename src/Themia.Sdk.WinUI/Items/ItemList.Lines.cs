@@ -1,10 +1,8 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
-using Themia.Sdk.Schedule;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
 
@@ -35,10 +33,16 @@ public sealed partial class ItemList
         var item = _items[line.Index];
         var heading = line.Kind == ItemStackKind.Heading ? item.Heading : null;
         var says = heading?.Says(width - (2 * FamilySpace.Inset), ItemRuler.Measure) ?? default;
+        var start = new Thickness(_draw.TextStart(ItemDensities.Of(_style), width), 0, FamilySpace.Inset, 0);
         if (_lines.TryGetValue(key, out var made))
         {
             if (made.Height == line.Height && made.Says == says)
             {
+                if (heading is null)
+                {
+                    made.Element.Margin = start;
+                }
+
                 return made.Element;
             }
 
@@ -47,7 +51,7 @@ public sealed partial class ItemList
 
         FrameworkElement element = heading is not null
             ? SectionHeading.Make(heading.Text, line.Height, heading.Current, says.Unit ? heading.Behind : string.Empty, says.End ? heading.End : string.Empty)
-            : Quiet(item, line.Height);
+            : Quiet(item, line.Height, start);
         element.IsHitTestVisible = false;
         _lines[key] = (element, line.Height, says);
         Children.Add(element);
@@ -55,17 +59,14 @@ public sealed partial class ItemList
     }
 
     /// <summary>A quiet line's words, Caption in the tertiary role, where its item's text starts.</summary>
-    private TextBlock Quiet(Item item, double height)
+    private static TextBlock Quiet(Item item, double height, Thickness start)
     {
         var words = Family.Text(FamilyType.Caption, ColourRole.TextTertiary, item.After);
         words.TextTrimming = TextTrimming.CharacterEllipsis;
         words.MaxLines = 1;
         SectionHeading.Fill(words, height);
         Themia.App.Widgets.ItemMark.Mark(words);
-        var text = item.Event is null
-            ? ItemLeads.TextStart(_draw.Led is { } led ? ItemLeads.Side(led, ItemDensities.Of(_style)) : 0)
-            : EventRowLayout.TextStart(EventRowLayout.TimeColumn(Strings.Current, ItemRuler.Measure.Wide));
-        words.Margin = new Thickness(text, 0, FamilySpace.Inset, 0);
+        words.Margin = start;
         return words;
     }
 

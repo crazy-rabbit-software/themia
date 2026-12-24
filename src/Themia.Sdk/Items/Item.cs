@@ -381,7 +381,16 @@ public sealed record Item(
     /// <summary>[S-21615] The heading over it: it starts a group (a day, an app, "Completed"); null for none. Drawn by a List and a Table alone.</summary>
     public ItemHeading? Heading { get; init; }
 
-    /// <summary>[S-21615] The quiet line under it ("45m free", "1 more"), no item; empty for none. Drawn by a List and a Table alone.</summary>
+    /// <summary>
+    /// [S-21619] A control row of the list ("1 more"): an item for the pointer, the keys and the light, and what it opens is its kind's as any item's, but always 30
+    /// tall and one line, alone on its line, its words where the items' texts start. <see cref="ControlRow"/> makes one.
+    /// </summary>
+    public bool Control { get; init; }
+
+    /// <summary>[S-21619] A control row saying <paramref name="text"/>, quiet.</summary>
+    public static Item ControlRow(string id, string text) => new(id, text) { Control = true, Muted = true, Lines = new ItemLines() };
+
+    /// <summary>[S-21615] The quiet line under it ("45m free"), no item, out of reach of the pointer and the keys; empty for none. Drawn by a List and a Table alone.</summary>
     public string After { get; init; } = string.Empty;
 
     /// <summary>

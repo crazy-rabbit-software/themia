@@ -528,7 +528,7 @@ public static class ItemLayout
 
             for (var c = 0; c < count; c++)
             {
-                var (x, wide) = Column(c, columns, width, g, grid.Raster);
+                var (x, wide) = Column(c, items[index].Control ? 1 : columns, width, g, grid.Raster);
                 boxes.Add(new ItemPlace(index + c, x, header + top, wide, foot - top));
             }
         }
