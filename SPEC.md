@@ -1016,22 +1016,17 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
 - **[S-166]** Sky position gives which side of the horizon a body is on plus a progress running 0 at
   rise, 0.5 at the meridian and 1 at setting, normalised by that body's own semi-diurnal arc so the
   ends land exactly on rise and set.
-- **[S-167]** The drawn curve is the sun's **real** path, not a semicircle: it peaks at the true noon
-  altitude, crosses zero exactly at the ends of the semi-diurnal arc, flattens in winter and towers
-  in summer. The axis tops out at the highest the sun ever reaches at that latitude.
-- **[S-168]** The night stretch continues the same way round the sky — setting on the right, nadir,
-  rising on the left — because a body sets on one side, passes underneath and comes back up the
-  other. Its depth is compressed against the daylight scale on purpose: a true-to-scale winter
-  midnight would be deeper than the whole widget, and nobody reads a number off it.
+- **[S-167]** A body's altitude is its real one (`SkyPath.PositionOf`), never a semicircle's: it peaks at the true noon altitude,
+  crosses zero exactly at the ends of the semi-diurnal arc, flattens in winter and towers in summer. What a widget draws of it is
+  [S-21270].
 - **[S-21270]** **A body's track** (`SkyTrack.Points`, `SkySpan`, pure): the real altitude over the horizon it rises at, sampled from its rise
   to its set as shares of the pass's time and of its own highest point, so it starts and ends on the axis in every season; a part of
   the pass (what of the day is over) is the same curve stopped there. The Sun's and the Moon's paths draw it. Tests
   `SkyTrackTests.S21270_`.
-- **[S-169]** One lit-limb outline (`SkyMoonDisc`) draws both the Moon widget's disc and its row
-  glyphs, so they cannot disagree. It is mirrored for a southern observer, keeps a hairline rim on
-  the unlit part so a thin crescent still reads as a moon, and dims below the horizon. (It once sat
-  beside the sun's graphic; the moon is its own widget now, [S-3100].)
-- [S-170]: moved with the Sun widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Sun/`).
+- **[S-169]** One lit-limb outline (`SkyMoonDisc`) draws the moon wherever a widget shows it, so no two disagree. Its lit side is
+  the light one in both themes: bright over a faint disc on a dark card, white over a shaded one on a light card. It is mirrored for a
+  southern observer and keeps a hairline rim, so a thin crescent still reads as a moon.
+- [S-170]: retired with the sun's rows ([S-21250], `src/Widgets/Themia.Widget.Sun/SPEC.md`).
 - **[S-171]** (Reason superseded by [S-1494]: the place is now picked by city search; the validation
   below still governs the exact-coordinate fields.) There is no geocoding service here and widgets make no network calls, so the settings
   take latitude, longitude and place name directly. Input that is not a number in range is
@@ -1043,13 +1038,13 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
 Sun & moon is split in two (user rule: one widget, one thing). Each is a module of its own
 (`src/Widgets/Themia.Widget.Sun`, `src/Widgets/Themia.Widget.Moon`, their SPEC.md files). The SDK:
 `SkyPlaceConfig`, the astronomy (`MoonPhase.NextRiseSet`, `SkyText.EventTime`), `SkyParts` (the
-shared row and moon drawing) and `SkyPlaceRows` (the shared place line on their properties menus); tests `SkyWidgetsTests`
+moon's drawing) and `SkyPlaceRows` (the shared place line on their properties menus); tests `SkyWidgetsTests`
 (`S310x_`, the astronomy), the pair's in the module host's `SkyWidgetsHostTests`.
 
-- **[S-3100]** The sky is two atoms and two families ([S-14604]): **Sun** (`sun`, the sun's day as a graphic: the
-  path or the day bar, headerless by default, [S-11110]), **Sun times** (a widget a time: sunrise, sunset, daylight,
-  solar noon, dawn, dusk, [S-11115], [S-14690]), **Moon** (`moon`, the lit share and the phase,
-  [S-11120]; the month's phases retired 2026-12-09) and **Moon times** (moonrise, moonset, the next full and new moon, [S-11125], [S-14695]); the ready-made groups "Sun" and "Moon" are the old
+- **[S-3100]** The sky is two atoms and two families ([S-14604]): **Sun** (`sun`, the sun's day: how long
+  it stays light over the sun's path, [S-21250]), **Sun times** (a widget a time: sunrise, sunset, daylight,
+  solar noon, dawn, dusk, [S-11115], [S-14690]), **Moon** (`moon`, its phase, when it is full and whether it is up tonight,
+  [S-21260]; the month's phases retired 2026-12-09) and **Moon times** (moonrise, moonset, the next full and new moon, [S-11125], [S-14695]); the ready-made groups "Sun" and "Moon" are the old
   cards ([S-11172]). All sit in the add menu's Weather & sky subject ([S-3511]), name their place in
   the header's label where they show a header ([S-2260]), start at Zürich ([S-11801]), so they
   need setting up only once their place is cleared ([S-2848]), and have no keys ([S-1996]). There is no combined kind: `SunMoon` (16) is gone and
@@ -1060,30 +1055,21 @@ shared row and moon drawing) and `SkyPlaceRows` (the shared place line on their 
   with, under its answers, Clear location ([S-2848]) and, while there is a place, Latitude and Longitude, each a number
   in its range ([S-20394], [S-171]). The place's name is what the search found (cut at 80): it
   is the header's title unless one is typed, and the Header row's Title is the one way to change it
-  ([S-3590]; the Place name line that set it a second time is gone). Sun and Moon have nothing else ([S-3107], [S-3108]; the times atoms add their pick, [S-11117], [S-11127]; how
-  each draws itself is its style, [S-6045], [S-6050]). `Repair` at load: a latitude or longitude that is not a number
+  ([S-3590]; the Place name line that set it a second time is gone). Sun and Moon have nothing else ([S-3107], [S-3108]; the times atoms add their pick, [S-11117], [S-11127];
+  each has one look, [S-21255], [S-21260]). `Repair` at load: a latitude or longitude that is not a number
   in range sends both, and the name, back to Zurich (a `null` one is a cleared place, [S-2848], and
   is left alone); a place name over 80 characters is cut; each
   repair is logged.
-- [S-3102], [S-6045], [S-6046]: moved with the Sun widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Sun/`).
+- [S-3102], [S-6045], [S-6046]: retired with the sun's rows and its styles ([S-21255], `src/Widgets/Themia.Widget.Sun/SPEC.md`).
 - **[S-3104]** Moonrise and moonset: the next of each strictly after now, from the moon's altitude
   (the [S-165] sublunar point) stepped every 10 minutes over the next 50 hours and each horizon
   crossing bisected; a crossing is the centre at +0.125° geocentric (parallax less refraction and
   semi-diameter). Null when the moon does not cross in the window (it stays up or down near the
   poles) and the row then shows an em dash. Good to a few minutes (truncated lunar series).
-- [S-3105], [S-6050], [S-6051]: moved with the Moon widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.Moon/`).
+- [S-3105], [S-6050], [S-6051]: retired with the moon's rows and its styles ([S-21260], `src/Widgets/Themia.Widget.Moon/SPEC.md`).
 - **[S-3106]** A rise or set reads as the time alone when it falls today in the machine's zone, else
   with the short weekday before it ("Mon 9:55 AM"): the next one is often tomorrow.
-- **[S-6735]** *(Retired by [S-14604] as to the row: a sky time is a single metric, its row the facts' row; the moon's
-  disc stays `SkyParts`' `SkyMoonDisc`.)* The pair's shared parts are on the family's blocks (`SkyParts`, G3 2026-10-29): a row
-  (`SkyEventRow`) is the fact row ([S-6711]): a 16 lead (a glyph, or the moon drawn at 16), the name
-  secondary, the time at the end primary; the next event's name is BodyStrong, never in the accent,
-  and its countdown, or a plain row's note ("civil", "35°", "−3m 20s"), is the row's second line where
-  its widget's rows have two lines ([S-6712]). Its name takes its short form ("Rise" for "Moonrise") where
-  the long one and the value do not fit side by side in its room, the row's width less the insets, the
-  lead and its gap and the gap before the value (`SkyRows`, the ramp's width estimate). The moon's
-  drawing (`SkyMoonDisc`, [S-169]) is a lead: its lit part in the secondary role, the unlit rim a
-  hairline in the tertiary one, a role lower each below the horizon.
+- **[S-6735]** *(Retired: a sky time is a single metric, [S-14604], its row the facts' row; the moon's disc is [S-169].)*
 
 ## Rows and the card edge
 
@@ -11286,11 +11272,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   the reading's fit (`ReadingFit`, [S-12808]): they scale up together until their ink fills the height or the width
   stops them, the download's column still holding its widest so the upload never moves as the figures change. Was:
   both at 28 in the left half of any card, centred in its height (688 × 120: 46 over, 46 under, 403 to the right).
-- **[S-14242]** **The sun's arc reaches the content's top** (owner, 2026-11-19, WR-1). The noon point of the day's arc
-  stands on the content's top and the night's lowest point on its foot ([S-11806]); the marker on the arc reaches its
-  half (6) over either into the card's inset, clipped there and no further. Was: the noon point 6 under the top, a
-  band of 17 over every arc. Tests `SunPathGeometryTests.S11806_`, `.S14242_`. (Since the sun's [S-15806] and [S-15812] the plot
-  is the card's whole box and the path reaches its edges: noon on the card's top, the marker cut there.)
+- **[S-14242]** *(Retired by [S-21252]: the sun's path is the weather group's foot graph, its noon under the graph's top.)*
 - **[S-14243]** **A face's pieces give way by the block as it is drawn** (owner, 2026-11-19, WR-7: "Keep them
   together"; content decides size, size never content). The pieces a face states ([S-12833]: a name, a date under the
   time, a unit, a lead glyph) give way, smallest first, only where the scale the drawn block fills the room at would
@@ -12997,14 +12979,11 @@ widget again, [S-16500]) and Rain (`Themia.Widget.RainNextHour`,
   would stand upright under 9, or at least twice as large along the card's length, is written from the top down, as on a book's spine; there too a text no word of which stands across is
   cut on one turned line. A wider card never turns its text: it stays upright, wraps and is cut at a word. The card's own box is turned, so its insets,
   its alignment and its fit are the same rule on the other axis.
-- **[S-20767]** **Growing takes nothing away** (WR-157; `FormGrowth`, `GrowForm`, pure): the forms of the moon are levels of what
-  they say, each saying all the one before it does; a level opens at the room its new part is legible in and is open in every larger one. The highest
-  open level is drawn, in the form that draws the main value largest. Under a room a level opens at, the main value is held to the size it has
-  there, so it never gets smaller as the card grows and a part once shown stays. One inset for every form (`FormGrowth.InsetAt`: a tenth of a small axis, 12 from 74),
-  so no edge moves as another form takes over. The texts and the sun keep the same rule in their own forms ([S-20761], the sun's [S-20775]); a line turned
-  in a column under 48 stands apart ([S-20762]). Tests `FormGrowthTests.S20767_`, and `GrowthWalk` over every sun, moon and text: boxes
+- **[S-20767]** **Growing takes nothing away** (WR-157): a part joins where it is legible and stays in every larger card, and the main value never
+  gets smaller for it. The texts keep the rule in their own forms ([S-20761]); a line turned in a column under 48 stands apart ([S-20762]). The faces
+  state theirs in [S-21472], the sun and the moon in the weather group's frame ([S-21181]). Test `TextFormsTests.S20767_`: `GrowthWalk` over boxes
   from 20 to 800 on both axes and the diagonals.
-- **[S-20768]** **A Transparent face fills its box** (WR-127): the clock, the date, the texts, the sun and the moon keep no inset of their own on a
+- **[S-20768]** **A Transparent face fills its box** (WR-127): the clock, the date and the texts keep no inset of their own on a
   Transparent ground (`FormGrowth.NoInset`, the clock's and the date's `FaceRules.SideOf`, `IWidgetInset`, `IWidgetGroundAware`): their form is fitted to the whole box, nothing overhangs it and
   nothing is cut by it.
 - **[S-15715]** *(Retired by [S-15720]: a long text cut at the height's scale read "O." at 240 × 170.)*
@@ -13228,20 +13207,13 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   atoms compute from the same astronomy (`Themia.Sdk/Astronomy`) at the same instant.
 - **[S-11172]** **The family's ready-made groups**, each the old card's atoms touching as one panel
   (the first carries the header, the others none; [S-2472]): **Weather** (the reading over its facts),
-  **Sun** (the graphic, given the header, over its times), **Moon** (the reading over its times), **Air quality** (the index over its readings),
+  **Sun** (the answer and its path, given the header, over its times), **Moon** (the answer over its times), **Air quality** (the index over its readings),
   **Weather facts** (every weather fact, [S-14607]), **Exchange rates** (the rate over its 90 days), **Stocks** (the price over its chart), and
   **Weather station** (the reading, its facts, the forecast and the rain, stacked: the seed once
   called Weather). Each atom of a recipe starts at its kind's default place rule ([S-2470]: the
   weather's none, the sky's Zürich); the previews and `--render recipe` draw every atom at the one sample
   place (`SamplePlace`) on the sample day.
-- **[S-11806]** **The sun's arc fits its box in every season** (`SunPathPlot.For`, 2026-11-12): the
-  altitude axis tops out at the day's own noon (`SunPathPlot.NoonAltitude`: 90 less the latitude's
-  difference from the sun's declination, at least 1), not the year's highest, so a November arc rises to
-  the box's top as a June one does instead of standing low under empty sky; the noon point stands on the
-  top, its marker's half over it in the card's inset ([S-14242]), the horizon 16 % over the foot (the night's dip under it). The sun's
-  place along the curve is still the time of day; the curve's height is the day's own shape, not the
-  true elevation against another day's. A polar night has no day arc (the axis 1, the night's dip alone).
-  Tests `SunPathGeometryTests.S11806_`.
+- **[S-11806]** *(Retired by [S-21270]: the path's top is still the day's own noon; the night's stretch is no longer drawn.)*
 - **[S-11801]** **One spelling of the place**: the sky's default place is "Zürich"
   (`SkyPlaceConfig.DefaultPlace`), as the sample place (`SamplePlace.Name`) every weather preview names,
   so a weather atom and a sky atom side by side say the same town (the sky said "Zurich").

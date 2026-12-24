@@ -1,5 +1,5 @@
-using System.Globalization;
 using Themia.Core.Localization;
+using Themia.Core.Widgets;
 
 namespace Themia.Core.Astronomy;
 
@@ -40,16 +40,10 @@ public static class SkyText
         }
 
         var sign = seconds < 0 ? "−" : "+";
-        var magnitude = Math.Abs(seconds);
-
-        var amount = magnitude >= 60
-            ? Strings.Format(locale, Str.WidgetsC_SunMoon_Duration_MinutesSeconds, ("minutes", magnitude / 60), ("seconds", magnitude % 60))
-            : Strings.Format(locale, Str.WidgetsC_SunMoon_Duration_Seconds, ("seconds", magnitude));
-
-        return sign + amount;
+        return sign + Formatting.Duration(locale, TimeSpan.FromSeconds(Math.Abs(seconds)), 2);
     }
 
-    /// <summary>"in 6h 45m", "in 12m"; never negative. [S-163]</summary>
+    /// <summary>"in 6h 45m", "in 12m", "in &lt;1m"; never negative. [S-163]</summary>
     public static string Countdown(TimeSpan remaining) => Countdown(Strings.Current, remaining);
 
     public static string Countdown(Locale locale, TimeSpan remaining)
@@ -85,15 +79,13 @@ public static class SkyText
     }
 
     /// <summary>"34°": whole degrees, which is all a widget can show of a sun position good to a degree.</summary>
-    public static string Degrees(double degrees)
-        => $"{((int)Math.Round(degrees)).ToString(CultureInfo.InvariantCulture)}°"; // int: no "-0°"
+    public static string Degrees(Locale locale, double degrees)
+        => $"{LocaleFormat.Integer(locale, (int)Math.Round(degrees))}°"; // int: no "-0°"
 
-    /// <summary>"6h 45m" from an hour on, "12m" under it.</summary>
+    /// <summary>Whole minutes in the app's one wording ([S-22030]); none left is less than one ("&lt;1m").</summary>
     private static string Duration(Locale locale, int minutes)
-        => minutes >= 60
-            ? Strings.Format(locale, Str.WidgetsC_SunMoon_Duration_HoursMinutes, ("hours", minutes / 60), ("minutes", minutes % 60))
-            : Strings.Format(locale, Str.WidgetsC_SunMoon_Duration_Minutes, ("minutes", minutes));
+        => Formatting.Duration(locale, minutes > 0 ? TimeSpan.FromMinutes(minutes) : TimeSpan.FromSeconds(1));
 
     private static string Hours(Locale locale, int hours)
-        => Strings.Format(locale, Str.WidgetsC_SunMoon_Duration_Hours, ("hours", hours));
+        => Strings.Format(locale, Str.WidgetsB_Units_Hours, ("hours", hours));
 }

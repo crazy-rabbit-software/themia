@@ -1,7 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "styles.sun.arc": "Lengkung",
-  "styles.sun.dayBar": "Bar hari",
   "widgetsC.sun.desc": "Matahari terbit, terbenam dan waktu siang",
   "widgetsC.sun.label": "Matahari"
 }

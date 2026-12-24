@@ -1,6 +1,4 @@
 {
-  "styles.sun.arc": "Arc",
-  "styles.sun.dayBar": "Barre du jour",
   "widgetsC.sun.desc": "Lever et coucher du soleil, durée du jour",
   "widgetsC.sun.label": "Soleil"
 }

@@ -1,6 +1,4 @@
 {
-  "styles.sun.arc": "弧",
-  "styles.sun.dayBar": "1 日のバー",
   "widgetsC.sun.desc": "日の出、日の入り、日照時間",
   "widgetsC.sun.label": "太陽"
 }
