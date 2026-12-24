@@ -31,7 +31,7 @@ host's `DiskHostTests`.
 - **[S-21414]** **One card, what of the drive it shows as data** (`DiskSource` with its `DiskRole`, `DiskCard`). `disk` shows
   the two directions ([S-20954]), never their sum: each its rate, its peak, its average, what it moved in the span and its own
   graph on its own scale, the writes in the second series' shade; a graph that fits a box stands in every larger one. `diskRead` and `diskWrite` lead with their rate and what was moved in the span, at rest with how long it has been
-  quiet, the peak at the end; then their average, the other direction now, and each other drive. Tests `DiskCardTests.S21414_`.
+  quiet, the peak at the end; the amount never without its span ([S-20956]), in the least room "11.3 GB in 1h", the title says which way; then their average, the other direction now, and each other drive. Tests `DiskCardTests.S21414_`.
 - **[S-21415]** **The other drives** with a direction's rate now, as Explorer names them, in Windows' order: they never change
   places by the second. Every drive together lists each drive, under "By drive". One the counters do not read is left out.
   Tests `DiskCardTests.S21415_`.

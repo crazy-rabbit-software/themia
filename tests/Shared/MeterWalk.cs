@@ -14,7 +14,7 @@ internal static class MeterWalk
         return Math.Ceiling(text.Sum(c => " .,:il()/".Contains(c, StringComparison.Ordinal) ? 0.27 : "MWm%".Contains(c, StringComparison.Ordinal) ? 0.85 : 0.54) * size);
     }
 
-    private static MeterFace Fit(MeterFacts facts, double width, double height, bool hidden = false)
+    public static MeterFace Fit(MeterFacts facts, double width, double height, bool hidden = false)
     {
         var bar = !hidden && width >= MeterLayout.Body.Width && height - HeadLayout.NaturalBand >= MeterLayout.Body.Height ? HeadLayout.NaturalBand : 0;
         var face = MeterLayout.Fit(facts, new MeterRoom(width, height, bar, !hidden), Ruler);
