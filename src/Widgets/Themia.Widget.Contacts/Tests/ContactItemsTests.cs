@@ -73,7 +73,7 @@ public sealed class ContactItemsTests
                 var says = Says(Ana, density, width).Values;
                 foreach (var fact in new[] { first.Second, width >= first.EndFrom ? first.End : null }.OfType<ItemFact>())
                 {
-                    Assert.True(says.Any(s => s.Contains(fact.Text, StringComparison.Ordinal)), $"{density} at {width}: {fact.Text}");
+                    Assert.Contains(says, s => s.Contains(fact.Text, StringComparison.Ordinal));
                 }
             }
         }
