@@ -109,7 +109,7 @@ internal sealed partial class WeatherNowView : AnswerView
             return;
         }
 
-        var plot = WeatherNowHours.Of(sky, graph.Width, graph.Foot, graph.Tall);
+        var plot = WeatherNowHours.Of(sky, graph.Width, graph.Foot, graph.Tall, words => graph.Wide(words));
         graph.Wash(plot.Line, ColourRole.TextSecondary, Faint);
         foreach (var bar in plot.Rain)
         {

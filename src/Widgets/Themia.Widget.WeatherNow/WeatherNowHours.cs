@@ -45,8 +45,10 @@ public static class WeatherNowHours
             : [.. held.Select(h => ((int)Math.Round((h.At - now.At).TotalHours), h)).Where(h => h.Item1 >= -1)];
     }
 
-    public static HourPlot Of(NowSky sky, double width, double foot, bool tall)
+    /// <summary>The graph of <paramref name="sky"/>; <paramref name="wide"/>: how wide a figure is written.</summary>
+    public static HourPlot Of(NowSky sky, double width, double foot, bool tall, Func<string, double> wide)
     {
+        ArgumentNullException.ThrowIfNull(wide);
         var hours = Hours(sky);
         if (hours.Count == 0)
         {
@@ -69,6 +71,18 @@ public static class WeatherNowHours
         var rain = shown.Where(h => h.At >= 0 && h.Hour.Precipitation > 0)
             .Select(h => new HourBar(X(h.At - 1) + RainGap, half - (2 * RainGap), tall ? Math.Max(LeastRain, Math.Min(1, h.Hour.Precipitation!.Value / FullRain) * room) : LeastRain));
 
+        // The line runs to both edges, held level past the last hour that is held.
+        List<ChartPoint> points = [.. read.Select(r => new ChartPoint(X(r.At), Y(r.Value)))];
+        if (points.Count > 0 && points[0].X > 0)
+        {
+            points.Insert(0, new ChartPoint(0, points[0].Y));
+        }
+
+        if (points.Count > 0 && points[^1].X < width)
+        {
+            points.Add(new ChartPoint(width, points[^1].Y));
+        }
+
         var figures = new List<HourFigure>();
         var labels = new List<AnswerLabel>();
         for (var slot = 0; slot < slots; slot++)
@@ -86,20 +100,12 @@ public static class WeatherNowHours
                 Now: slot == 0));
             if (said is not null && hour.Temperature is not null)
             {
-                figures.Add(new HourFigure(X(slot * 2), Math.Round(tall ? Y(WeatherWords.In(sky.Unit, hour.Temperature)!.Value) - line - FamilySpace.S1 : foot - line - FamilySpace.S2), WeatherReport.Degrees(said)));
+                // A figure stands clear of the line over its whole width: a steep one climbs beside its middle.
+                var (x, words) = (X(slot * 2), WeatherReport.Degrees(said));
+                var side = wide(words) / 2;
+                var under = tall ? AnswerLineReach.Of(points, x - side, x + side, highest: true) ?? top : foot - FamilySpace.S1;
+                figures.Add(new HourFigure(x, Math.Floor(under - line - FamilySpace.S1), words));
             }
-        }
-
-        // The line runs to both edges, held level past the last hour that is held.
-        List<ChartPoint> points = [.. read.Select(r => new ChartPoint(X(r.At), Y(r.Value)))];
-        if (points.Count > 0 && points[0].X > 0)
-        {
-            points.Insert(0, new ChartPoint(0, points[0].Y));
-        }
-
-        if (points.Count > 0 && points[^1].X < width)
-        {
-            points.Add(new ChartPoint(width, points[^1].Y));
         }
 
         return new(tall ? points : [], [.. rain], figures, labels);

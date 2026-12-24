@@ -8,7 +8,7 @@ share (the request [S-720], the place [S-728], [S-2260], the stored answers [S-7
 Owning files: everything in this folder: `WeatherNowModule.cs` (descriptor, view factory, JSON context), `WeatherNowConfig.cs` (its place and its
 title bar), `WeatherNowSay.cs` (its one line of news), `WeatherNowSheet.cs` (its wordings per form and its facts), `WeatherNowHours.cs` (its graph,
 laid out), `WeatherNowView.cs` (it reads the reading and the hours through `IWidgetHost.Weather` and draws the graph), `WeatherNowMenu.cs` (its
-properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|stale|loading|offline|failed|noHours|night`),
+properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|stale|loading|offline|failed|noHours|night|noPlace`),
 `Localization/Locales/` (its own `WeatherNowStr`). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - [S-722]: with the readings in the weather facts family's `SPEC.md` (`Themia.Widget.WeatherFacts`).
@@ -23,7 +23,7 @@ properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|s
   hours or yet today: from when; gusts of 50 km/h or more today: how strong, at what hour; a high tomorrow that differs by 5° or more: how much; else
   "Dry today", from six in the evening "Dry until morning". Rain already under way or an hour already begun says "soon", never a time that has passed.
   Without hours the day speaks ("Rain today, 75%"). Tests `WeatherNowTests.S21191_`.
-- **[S-21192]** The sentence is the temperature and the sky ("9 °C, overcast"), its line the news, then how it feels; beside it today's high and low,
+- **[S-21192]** The sentence is the temperature and the sky ("9 °C, overcast"), its unit in every wording from a Tag on (the sky is said shorter, then goes; the bare "9°" stands in a Dot, in a Tag or a Stack too narrow for it), its line the news, then how it feels; beside it today's high and low,
   under 260 wide its first fact. In the narrowest boxes high and low stand in one line ("13° 6°"). Where only the news or the
   sky has room, rain and snow go before the sky, which the picture shows, and the sky before any other news; how it feels is written smaller, down to the legible
   floor, before the line leaves it out. Tests `WeatherNowTests.S21192_`.
@@ -31,7 +31,7 @@ properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|s
   words, the next sunset or sunrise, how it feels at its warmest. None says what the news over it says: the wind leaves out a gust that is the news,
   tomorrow its change, today's rain its chance, and how it feels goes from the line where its row stands. From 560 wide what holds today is the first group and the next five days the second. Tests `WeatherNowTests.S21193_`.
 - **[S-21194]** **The hours**: a slot of two hours for every 50 of width, "Now" first, midnight named by its weekday; the temperature a quiet line with
-  its figures, only rain in the accent, a bar a wet hour between its two hour marks, a share of 2.5 mm. In a low graph the figures and the rain, no
+  its figures clear over it, however steep it climbs, only rain in the accent, a bar a wet hour between its two hour marks, a share of 2.5 mm. In a low graph the figures and the rain, no
   line. The hours are the answer the weather graphs read ([S-5100]'s family feed); not held, the graph and what needs them go. Tests
   `WeatherNowTests.S21194_`.
 - **[S-6174]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance ([S-3723]) and the title bar's, then

@@ -128,7 +128,7 @@ public sealed class WeatherNowTests
         foreach (var locale in new[] { Locale.En, Locale.De })
         {
             Assert.EndsWith(" " + LocaleFormat.HourSaid(locale, 11), News(Sky([11], locale: locale)), StringComparison.Ordinal);
-            var plot = WeatherNowHours.Of(Sky([11, 12], locale: locale), 300, 100, tall: true);
+            var plot = WeatherNowHours.Of(Sky([11, 12], locale: locale), 300, 100, tall: true, Wide);
             Assert.Equal(LocaleFormat.Hour(locale, 12), plot.Labels[1].Text);
             Assert.EndsWith(LocaleFormat.Percent(locale, 75), News(Sky(hours: false, locale: locale, days: [Day(0, rain: 2.6, chance: 75)])), StringComparison.Ordinal);
         }
@@ -155,7 +155,7 @@ public sealed class WeatherNowTests
     public void S21192_the_sentence_names_the_temperature_and_the_sky_and_the_line_the_news()
     {
         var sheet = WeatherNowSheet.Of(Sky([11, 12]), null);
-        Assert.Equal(["9 °C, overcast", "9°, overcast"], sheet.Answer.Select(a => a.Words));
+        Assert.Equal(["9 °C, overcast"], sheet.Answer.Select(a => a.Words));
         Assert.Equal(["Rain from 11 AM, feels 8°", "Rain 11 AM, feels 8°", "Rain from 11 AM", "Rain 11 AM"], sheet.Line.Select(a => a.Words));
         Assert.Equal(("High 13°", "Low 6°", "13° 6°"), (sheet.Figure!.Words, sheet.FigureLine!.Words, sheet.StripFigure!.Words));
         Assert.Equal("9 °C, overcast\nRain from 11 AM, feels 8°\nFrom 8:12 AM", WeatherNowSheet.Tooltip(WeatherNowSheet.Of(Sky([11, 12]), "From 8:12 AM")));
@@ -212,7 +212,7 @@ public sealed class WeatherNowTests
     [InlineData(800)]
     public void S21194_a_slot_of_two_hours_for_every_fifty(double width)
     {
-        var plot = WeatherNowHours.Of(Sky([11, 12]), width, 100, tall: true);
+        var plot = WeatherNowHours.Of(Sky([11, 12]), width, 100, tall: true, Wide);
         var slots = (int)(width / 50);
         Assert.Equal(slots, plot.Labels.Count);
         Assert.Equal(("Now", "12 PM"), (plot.Labels[0].Text, plot.Labels[1].Text));
@@ -228,10 +228,47 @@ public sealed class WeatherNowTests
         Assert.All(plot.Rain, r => Assert.True(r.Height >= 5 && r.Height < 100 - plot.Line.Max(p => p.Y)));
     }
 
+    private static double Wide(string words) => AnswerWalk.Measure(words, AnswerType.Caption);
+
+    /// <summary>However steep the line climbs, it never runs through a figure.</summary>
+    [Fact]
+    public void S21194_a_figure_stands_clear_of_the_line_over_its_whole_width()
+    {
+        foreach (var (width, foot) in new[] { (110.0, 150.0), (300.0, 60.0), (400.0, 400.0), (800.0, 260.0) })
+        {
+            var plot = WeatherNowHours.Of(Sky([11, 12]), width, foot, tall: true, Wide);
+            foreach (var figure in plot.Figures)
+            {
+                var side = Wide(figure.Words) / 2;
+                Assert.True(figure.Top >= 0 && figure.Top + AnswerType.Caption.LineHeight < AnswerLineReach.Of(plot.Line, figure.X - side, figure.X + side, highest: true), $"{width}x{foot}: {figure}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S21192_the_reading_keeps_its_unit_from_a_tag_on_and_an_old_one_is_quiet()
+    {
+        foreach (var stale in new[] { null, "From 8:12 AM" })
+        {
+            var sheet = WeatherNowSheet.Of(Sky([11, 12]), stale);
+            foreach (var (width, height) in from w in Enumerable.Range(4, 77) from h in new[] { 20, 30, 60, 100, 130, 200 } select (w * 10, h))
+            {
+                var plan = AnswerPlan.Lay(sheet, new AnswerBox(width, height, AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? 30 : 0), AnswerWalk.Measure);
+                var said = plan.Pieces.First(p => p.Text?.Words.StartsWith('9') == true);
+                Assert.True(plan.Form == AnswerForm.Stack || said.Text!.Words.StartsWith("9 °C", StringComparison.Ordinal), $"{width}x{height}: {said.Text}");
+                if (stale is not null && said.Text!.Words.Length <= 4 && plan.Form != AnswerForm.Panel)
+                {
+                    Assert.True(said.Role != ColourRole.TextPrimary || plan.Form is AnswerForm.Strip or AnswerForm.Row or AnswerForm.Block, $"{width}x{height}: {said.Text}");
+                    Assert.True(plan.Form is AnswerForm.Strip or AnswerForm.Row or AnswerForm.Block || said.Text.Runs.All(r => r.Role != ColourRole.TextPrimary), $"{width}x{height}: {said.Text}");
+                }
+            }
+        }
+    }
+
     [Fact]
     public void S21194_a_low_graph_has_figures_and_rain_but_no_line_and_midnight_names_the_day()
     {
-        var plot = WeatherNowHours.Of(Sky([11]), 800, 23, tall: false);
+        var plot = WeatherNowHours.Of(Sky([11]), 800, 23, tall: false, Wide);
         Assert.Empty(plot.Line);
         Assert.Equal(5, Assert.Single(plot.Rain).Height);
         Assert.Contains("Thu", plot.Labels.Select(l => l.Text));
@@ -243,7 +280,7 @@ public sealed class WeatherNowTests
         Assert.False(WeatherNowHours.Draws(Sky(hours: false)));
         var old = Sky() with { Now = At(10, days: 5) };
         Assert.False(WeatherNowHours.Draws(old));
-        Assert.Empty(WeatherNowHours.Of(old, 300, 100, tall: true).Line);
+        Assert.Empty(WeatherNowHours.Of(old, 300, 100, tall: true, Wide).Line);
     }
 
     [Theory]
@@ -274,6 +311,23 @@ public sealed class WeatherNowTests
             .. AnswerWalk.Losses(WeatherNowSheet.Of(Sky(hours: false, days: rainy), null), "75%", "vercast"),
         ];
         Assert.True(lost.Length == 0, $"{lost.Length}: " + string.Join("\n", lost.Take(40)));
+    }
+
+    /// <summary>The high and the low arrive in a strip beside a line that still says how it feels, never in its place.</summary>
+    [Fact]
+    public void S21192_a_strips_high_and_low_never_cost_how_it_feels()
+    {
+        var sheet = WeatherNowSheet.Of(Sky([13, 14], days: [.. Enumerable.Range(0, 7).Select(i => Day(i))]), null);
+        var (feels, both) = (false, false);
+        for (var width = 160; width <= 800; width += 10)
+        {
+            var said = AnswerPlan.Lay(sheet, new AnswerBox(width, 30), AnswerWalk.Measure).Pieces.Where(p => p.Text is not null).Select(p => p.Text!.Words).ToList();
+            var now = said.Any(t => t.Contains("feels", StringComparison.Ordinal));
+            Assert.True(now || !feels, $"{width}: {string.Join(" | ", said)}");
+            (feels, both) = (now, both || said.Contains("13° 6°"));
+        }
+
+        Assert.True(feels && both);
     }
 
     [Fact]

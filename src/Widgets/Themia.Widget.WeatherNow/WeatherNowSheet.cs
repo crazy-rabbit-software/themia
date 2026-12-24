@@ -30,6 +30,7 @@ public static class WeatherNowSheet
         var brief = WeatherWords.Brief(locale, sky.Reading.Code);
         var (feels, high, low) = (WeatherNowSay.Feels(sky), WeatherNowSay.High(sky), WeatherNowSay.Low(sky));
         var today = sky.Day(0);
+        var old = stale is not null;
         var figure = AnswerText.Figure(number, " " + unit);
 
         // The figure alone, and over a narrow stack, goes down a step where it has to; in every other form it keeps the room of the coldest.
@@ -50,25 +51,27 @@ public static class WeatherNowSheet
         {
             Dot = [degrees],
             Tag = [figure, degrees],
-            PairName = [AnswerText.In(degrees, ColourRole.TextPrimary, true).Holding(AnswerText.In(WeatherWords.Coldest, ColourRole.TextPrimary, true))],
-            PairValue = [.. (news.Wet ? [news.Pair] : Distinct(news.Pair, brief)).Select(w => Room(sky, news, AnswerText.In(w, ColourRole.TextPrimary, false)))],
+            PairName = [heldFigure],
+            PairValue = [.. (news.Wet ? Distinct(news.Pair, news.Short, news.Top) : Distinct(news.Pair, brief)).Select(w => Room(sky, news, AnswerText.In(w, ColourRole.TextPrimary, false)))],
             PairKeepsName = true,
 
-            Stack = [AnswerLine.Strong(degrees) with { Picture = true }, .. Captions(news.Top), .. Kept(Captions(news.Under))],
+            Stack = [(AnswerLine.Strong(heldFigure) with { Picture = true, Else = [degrees] }).Aged(old), .. Captions(news.Top), .. Kept(Captions(news.Under))],
             StackMore = [.. news.Under == feels ? [] : Kept(Captions(feels))],
-            TwoLines = [AnswerLine.Strong(heldFigure) with { Picture = true }, .. Captions(ColourRole.TextPrimary, news.Wet ? news.Short : brief), .. news.Wet ? [] : Kept(Captions(feels))],
+            TwoLines = [(AnswerLine.Strong(heldFigure) with { Picture = true }).Aged(old), .. Captions(ColourRole.TextPrimary, news.Wet ? news.Short : brief), .. news.Wet ? [] : Kept(Captions(feels))],
             Tile =
             [
-                AnswerLine.Title(heldFigure) with { Picture = true },
+                (AnswerLine.Title(heldFigure) with { Picture = true }).Aged(old),
                 AnswerLine.Strong(said) with { Else = [brief] },
                 .. news.Wet ? [.. told, .. Kept(Captions(feels))] : (AnswerLine[])[.. Kept(Captions(feels)), .. told],
             ],
             // The narrowest column holds "Low 6°" but not "High 13°": the two stand in one line, as everywhere.
             Rowed = both,
-            Answer = [Said(whole, coldest, said), Said(degrees, WeatherWords.Coldest, said)],
-            AnswerElse = [Said(degrees, WeatherWords.Coldest, brief), ((AnswerText)whole).Holding(coldest), ((AnswerText)degrees).Holding(WeatherWords.Coldest)],
+
+            // The unit stays in every wording: the sky is said shorter, then goes.
+            Answer = [Said(whole, coldest, said)],
+            AnswerElse = [Said(whole, coldest, brief), ((AnswerText)whole).Holding(coldest), ((AnswerText)degrees).Holding(WeatherWords.Coldest)],
             Line = line,
-            LineWhole = line.Count == 4 ? [line[1]] : [],
+            LineWhole = line.Count == 4 ? [line[1], line[^1]] : [.. line.TakeLast(1)],
             StripKeepsAnswer = !news.Wet,
 
             // How it feels goes from the line where its row stands under it.
