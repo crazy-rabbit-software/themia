@@ -337,11 +337,11 @@ public static partial class MeterLayout
         private void Track(double share, ColourRole role, double x, double y, double width)
             => Parts.Add(new MeterTrack(new(Math.Round(x), Math.Round(y), Math.Floor(width), TrackLine), Math.Clamp(share, 0, 1), role is ColourRole.Caution or ColourRole.Critical ? role : ColourRole.Accent));
 
-        private void Graph(MeterPlot? plot, double x, double y, double width, double height, bool marked = false, bool second = false)
+        private void Graph(MeterPlot? plot, double x, double y, double width, double height, bool marked = false, bool second = false, bool hanging = false)
         {
             if (plot is not null && width >= 1 && height > 2 * MeterPlots.Air)
             {
-                Parts.Add(new MeterGraph(new(Math.Round(x), Math.Round(y), Math.Floor(width), Math.Floor(height)), plot, marked, second));
+                Parts.Add(new MeterGraph(new(Math.Round(x), Math.Round(y), Math.Floor(width), Math.Floor(height)), plot, marked, second, hanging));
             }
         }
 

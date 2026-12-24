@@ -16,8 +16,8 @@ read/write and up/download."
 
 - **[S-1193]** **Network says download and upload each for itself**, never their sum ([S-20954]): its rate, its peak in the span on a graph
   of its own scale, what it moved in the span and since Themia started, and by connection. No card names one
-  connection for the sum of several; the one that carries all of it stands under the name in a low row ("Network", "Wi-Fi"), whose graph shows
-  both directions on one scale ([S-20963]).
+  connection for the sum of several; the one that carries all of it (a tunnel over it does not count) stands under the name in a low row ("Network", "Wi-Fi"), whose graph shows
+  the download over the middle line and the upload under it ([S-20963]).
   Tests `NetworkTests.S1193_`. Was (until 2026-12-23): one item with the two added up.
 - **[S-1194]** **Download and Upload are widgets of their own** (`networkDownload` "Download speed", `networkUpload` "Upload speed"; whole
   widgets under System, `AddFolderId.System`, never a family's part): the rate, what it moved in the span ("4.1 GB received in the last

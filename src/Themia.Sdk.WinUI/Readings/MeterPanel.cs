@@ -73,7 +73,7 @@ internal sealed partial class MeterPanel : PlacedPanel
                     break;
                 case MeterGraph graph:
                     var plot = Next(_plots, ref plots, static () => new MeterPlotView());
-                    plot.Show(graph.Plot, graph.Marked, graph.Second, _room.Edgeless);
+                    plot.Show(graph.Plot, graph.Marked, graph.Second, _room.Edgeless, graph.Hanging);
                     Put(plot, graph.Box);
                     break;
                 case MeterDot dot:

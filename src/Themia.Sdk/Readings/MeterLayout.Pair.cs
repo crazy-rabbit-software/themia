@@ -216,14 +216,15 @@ public static partial class MeterLayout
         /// <summary>The narrowest a row's graph stands.</summary>
         private const double GraphLeast = 40;
 
-        /// <summary>One graph of both directions in the middle of the height, on one scale, each in its shade.</summary>
+        /// <summary>
+        /// One graph of both directions in the middle of the height, each in its shade and up to its own peak: the first stands on the middle
+        /// line, the second hangs from it. On one scale over each other the busier one hides the other, or lies under it.
+        /// </summary>
         private void Shared(double x, double wide)
         {
-            var top = f.Directions.Max(d => Math.Max(d.Plot!.Span.Highest, d.Plot.Floor));
-            for (var i = 0; i < 2; i++)
-            {
-                Graph(f.Directions[i].Plot! with { Top = top }, x, Math.Floor(_h / 2) - 16, wide, 32, second: i > 0);
-            }
+            var (middle, each) = (Math.Floor(_h / 2), Math.Floor(Math.Min(40, _h - 16) / 2));
+            Graph(f.Directions[0].Plot, x, middle - each, wide, each);
+            Graph(f.Directions[1].Plot, x, middle, wide, each, second: true, hanging: true);
         }
 
         /// <summary>Whether a graph stands beside each rate in a half this wide.</summary>

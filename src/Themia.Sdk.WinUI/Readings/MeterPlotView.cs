@@ -35,12 +35,19 @@ public sealed partial class MeterPlotView : Panel
 
     /// <param name="second">Whether it is the second of two directions.</param>
     /// <param name="bare">Whether no card is under it (Transparent).</param>
-    public void Show(MeterPlot plot, bool marked, bool second = false, bool bare = false)
+    /// <param name="hanging">Whether it hangs from its top edge: the same graph the other way up.</param>
+    public void Show(MeterPlot plot, bool marked, bool second = false, bool bare = false, bool hanging = false)
     {
         ArgumentNullException.ThrowIfNull(plot);
         var brush = Family.Brush(second ? ColourRole.AccentSecond : ColourRole.Accent);
         (_line.Stroke, _mark.Fill, _wash.Fill) = (brush, brush, brush);
         _wash.Opacity = MeterPlots.WashOf(bare);
+        if (hanging != RenderTransform is ScaleTransform)
+        {
+            RenderTransformOrigin = new Point(0.5, 0.5);
+            RenderTransform = hanging ? new ScaleTransform { ScaleY = -1 } : null;
+        }
+
         if (!ReferenceEquals(plot, _plot) || marked != _marked)
         {
             (_plot, _marked, _drawn) = (plot, marked, default);
