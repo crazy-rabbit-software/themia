@@ -46,7 +46,9 @@ internal static class WidgetRender
         """
         one widget in a real card on a preview host [S-1917]: at its min, natural and max side by side, or at w h, or --sizes (range, steps: cell by cell round its natural, matrix: the review's set of boxes; wrap: the boxes named on a sheet that wraps)
         --state: a preview state (--render states <Kind> lists them); --style: a styled kind's look [S-6006]
-        a state or style the kind does not have, or a value an option cannot read, is an error (exit 64) that says what there is: nothing is drawn
+        --state sample: every kind's plain face on the sample data, also where it lists no such state; any other state or style the kind does not have, an
+        option there is none of, a value one cannot read, a --sizes item or --design pair that is none: an error (exit 64) that says what there is
+        a render that is refused or fails leaves no picture, not even an older one: a file at <out.png> is this render's
         --design border=dashed,radius=4,preset=Midnight,vibrancy=1,...: any look token by its key [S-2142]; --chart/--detail: a graph's chart look [S-6752]
         --span: a meter's chart, or a single metric's hours, over that span [S-21973]; --config <json>: a config fragment over the kind's default [S-14962]
         --transparent: no page behind the cards (the PNG keeps their alpha); --wallpaper: the page is a screen with that wallpaper [S-2119]
@@ -55,6 +57,9 @@ internal static class WidgetRender
         scripts/item-check.py and scripts/gap-check.py judge the kinds against docs/WIDGET-RULES.md (exit 1 on a finding)
         """,
         async run => await Render(run, run.Args).ConfigureAwait(true) ? RenderCommandLine.Passed : RenderCommandLine.Failed);
+
+    /// <summary>What the start reads of this command line for the whole process (<c>--theme</c> is in the usage; the batch alone has a timeout).</summary>
+    private static readonly string[] WholeProcess = [.. RenderBatchFile.ProcessOptions.Except(["--timeout"], StringComparer.Ordinal)];
 
     /// <summary>The options whose value must be one they read, and what they take.</summary>
     private static readonly (string Option, Func<string, bool> Reads, string Takes)[] Values =
@@ -111,12 +116,55 @@ internal static class WidgetRender
     private const double LabelHeight = 22;
 
     /// <summary>
-    /// [S-1917] One render, on the UI thread: the widget drawn to its PNG (and what else <paramref name="args"/> ask for),
+    /// [S-1917] <see cref="Draw"/>, with what an earlier render left at its paths gone first, and nothing left there by one that is refused, fails, or
+    /// during which the UI thread threw something nobody caught (a half-laid card): a picture that is there is this render's, and whole.
+    /// </summary>
+    internal static async Task<bool> Render(RenderRun run, IReadOnlyList<string> jobArgs)
+    {
+        var drawn = false;
+        var thrown = RenderCommands.UnhandledCount;
+        try
+        {
+            if (Cleared(jobArgs))
+            {
+                drawn = await Draw(run, jobArgs).ConfigureAwait(true);
+                if (drawn && RenderCommands.UnhandledCount > thrown)
+                {
+                    Console.WriteLine("widget: failed: the UI thread threw while it was drawn; its picture is removed");
+                    drawn = false;
+                }
+            }
+        }
+        finally
+        {
+            if (!drawn)
+            {
+                _ = Cleared(jobArgs);
+            }
+        }
+
+        return drawn;
+    }
+
+    /// <summary>Whether nothing stands at a render's paths any more; what could not be removed is said.</summary>
+    internal static bool Cleared(IReadOnlyList<string> jobArgs)
+    {
+        var kept = RenderArguments.Clear(jobArgs);
+        foreach (var file in kept)
+        {
+            Console.WriteLine($"widget: failed: an older file is in the way: {file}");
+        }
+
+        return kept.Count == 0;
+    }
+
+    /// <summary>
+    /// [S-1917] One render, on the UI thread: the widget drawn to its PNG (and what else <paramref name="jobArgs"/> ask for),
     /// then its window closed and its services disposed. A failure is logged and printed, never thrown; a wrong argument (a kind,
     /// state or style there is none of, a value an option cannot read) throws the usage error, with no PNG. True when the PNG was written. [S-14340] The batch draws each of its jobs through it, one after another in one process, so a
     /// job's picture is the one its own <c>--render widget</c> process draws.
     /// </summary>
-    internal static async Task<bool> Render(RenderRun run, IReadOnlyList<string> jobArgs)
+    private static async Task<bool> Draw(RenderRun run, IReadOnlyList<string> jobArgs)
     {
         string[] args = [.. jobArgs];
         if (args.Length < 2 || StartArguments.LooksLikeFlag(args[0]) || StartArguments.LooksLikeFlag(args[1]))
@@ -129,8 +177,11 @@ internal static class WidgetRender
             throw run.Usage($"no kind '{args[0]}' (Themia.exe --render catalog <out.json> lists them)");
         }
 
-        // A value nobody can read, or a style the kind does not have, never draws the default under its name.
-        if (Values.Select(v => RenderCommandLine.Refusal(args, v.Option, v.Reads, v.Takes)).FirstOrDefault(r => r is not null) is { } refused)
+        // An option there is none of, a value nobody can read, or a style the kind does not have, never draws the default under its name.
+        if ((RenderArguments.Refusal(args, Usage, WholeProcess)
+            ?? Values.Select(v => RenderCommandLine.Refusal(args, v.Option, v.Reads, v.Takes)).FirstOrDefault(r => r is not null)
+            ?? RenderArguments.SizesRefusal(RenderCommandLine.Option(args, "--sizes"))
+            ?? RenderArguments.DesignRefusal(RenderCommandLine.Option(args, "--design"))) is { } refused)
         {
             throw run.Usage(refused);
         }
@@ -144,6 +195,7 @@ internal static class WidgetRender
         // [S-14340] What a render reads per card, and the stand-in device location a job before may have set, are this render's.
         _args = args;
         AppServices.DebugDeviceLocation = null;
+        _wrap = double.PositiveInfinity;
 
         var kind = picked.Id;
         var outPath = System.IO.Path.GetFullPath(args[1]);
@@ -252,7 +304,7 @@ internal static class WidgetRender
             // [S-1931] --machine sample: they read the sample machine instead of this PC. [S-15744] So does a system kind's
             // "sample" state (a meter's own: its reading and items are the sample machine's, never this PC's moving ones).
             harness.UseServices(sampleMachine: string.Equals(RenderCommandLine.Option(args, "--machine"), "sample", StringComparison.OrdinalIgnoreCase)
-                || (state == "sample" && WidgetConfig.CreateDefault(kind) is Themia.Core.SystemData.IReadsSystem));
+                || (state == RenderArguments.PlainState && WidgetConfig.CreateDefault(kind) is Themia.Core.SystemData.IReadsSystem));
 
             // [S-9929] A kit service widget's preview states are its provider's recordings.
             var host = harness.CardHost(state);
@@ -273,10 +325,17 @@ internal static class WidgetRender
             await RenderWallpaper.WhenLoaded().ConfigureAwait(true);
             await RenderHarness.SettleAsync(page, shot).ConfigureAwait(true);
 
+            // The states a kind has are its card's: known once it is built, before anything is written. "sample" is every kind's: where
+            // it is none of the card's own it is the card as it stands, on the sample data.
+            var has = cards[0].View is IWidgetPreviewState offered ? offered.PreviewStates : [];
+            if (state == RenderArguments.PlainState && !has.Contains(state, StringComparer.Ordinal))
+            {
+                state = null;
+            }
+
             if (state is not null)
             {
-                // The states a kind has are its card's: known once it is built, before anything is written.
-                if (RenderCommandLine.Unlisted(kind.ToString(), "state", state, cards[0].View is IWidgetPreviewState offered ? offered.PreviewStates : [], StringComparer.Ordinal) is { } noState)
+                if (RenderCommandLine.Unlisted(kind.ToString(), "state", state, has, StringComparer.Ordinal) is { } noState)
                 {
                     throw run.Usage(noState);
                 }
@@ -667,15 +726,7 @@ internal static class WidgetRender
     /// <summary>An optional "w h" pair right after the output path.</summary>
     private static (double Width, double Height)? Size(string[] args, int at)
     {
-        if (at + 1 < args.Length
-            && double.TryParse(args[at], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var w)
-            && double.TryParse(args[at + 1], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var h)
-            && w >= WidgetSizing.Least && h >= WidgetSizing.Least && w <= 2000 && h <= 2000)
-        {
-            return (w, h);
-        }
-
-        return null;
+        return at + 1 < args.Length && RenderArguments.Box(args[at], args[at + 1]) is { } box ? (box.Width, box.Height) : null;
     }
 
     /// <summary>
@@ -721,14 +772,10 @@ internal static class WidgetRender
                 continue;
             }
 
-            var parts = item.Split('x');
-            if (parts.Length == 2 && Size(parts, 0) is { } size)
+            // What is no size is refused before (RenderArguments.SizesRefusal).
+            if (RenderArguments.Box(item) is { } box)
             {
-                tiers.Add(new CheckedSize(item, size.Width, size.Height));
-            }
-            else
-            {
-                Console.WriteLine($"widget: '{item}' is not a size (WxH, {WidgetSizing.Least} to 2000)");
+                tiers.Add(new CheckedSize(item, box.Width, box.Height));
             }
         }
 

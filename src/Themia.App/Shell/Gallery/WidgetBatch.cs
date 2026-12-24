@@ -31,6 +31,7 @@ internal static class WidgetBatch
         many widget renders in one process [S-14340]: {"jobs": [{"id", "args": [<what follows --render widget>]}]}
         the checks' renders go through it (scripts/renders.py); per job "batch: start <id>", its lines, "batch: done <id> ok|failed"
         exit 0 when every job drew; 6 when one failed, after "batch: failed <n> of <m>: <ids>" (the others' pictures are written); 3 when one ran past --timeout
+        every job's older files are removed before the first is drawn, and a failed job leaves none: a picture that is there is this batch's
         the options above go on the command line, never into a job: a key or an option a job cannot have is an error (exit 64) and nothing is drawn
         """,
         RunAsync);
@@ -52,6 +53,7 @@ internal static class WidgetBatch
             {
                 Log.Warn(Scope, $"job {id} still drawing after {timeout.TotalSeconds:0} s; the batch ends");
                 Console.WriteLine($"batch: timeout {id}");
+                _ = WidgetRender.Cleared(jobArgs);
                 Environment.Exit(RenderCommandLine.BatchTimedOut);
                 return RenderCommandLine.BatchTimedOut;
             }
@@ -87,7 +89,14 @@ internal static class WidgetBatch
     {
         try
         {
-            return RenderBatchFile.Parse(File.ReadAllText(path), path, RenderBatchFile.OptionsOf(WidgetRender.Usage), out problem);
+            // Every job's older picture goes first: after a refused file, or a batch that ended early, one that is there was drawn by it.
+            var json = File.ReadAllText(path);
+            foreach (var jobArgs in RenderBatchFile.Readable(json))
+            {
+                _ = WidgetRender.Cleared(jobArgs);
+            }
+
+            return RenderBatchFile.Parse(json, path, RenderBatchFile.OptionsOf(WidgetRender.Usage), out problem);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

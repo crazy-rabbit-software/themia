@@ -41,6 +41,47 @@ public static class DesignText
         return refused;
     }
 
+    /// <summary>[S-1917] What each key outside the look's numbers takes, as a refusal says it.</summary>
+    private static readonly (string Key, string Takes)[] Written =
+    [
+        ("preset", Names<DesignPresetId>()),
+        ("border", Names<WidgetBorderStyle>()),
+        ("borderWidth", "a number"),
+        ("borderOpacity", "0 to 1 or a percentage"),
+        ("borderColor", "#RRGGBB or nothing"),
+        ("radius", "a number"),
+        ("background", "default, transparent or #RRGGBB[@percent]"),
+        ("opacity", "0 to 1 or a percentage"),
+        ("accent", "#RRGGBB or nothing"),
+        ("font", "a font's name"),
+        ("items", "default, transparent or #RRGGBB[@percent]"),
+        ("itemOpacity", "0 to 1 or a percentage"),
+        ("itemText", "#RRGGBB or nothing"),
+        ("blur", "on or off"),
+        ("material", Names<CardMaterial>()),
+        ("rendering", Names<RenderingMode>()),
+        ("headerWeight", Names<Sdk.Kit.TypeWeight>()),
+        ("readoutWeight", Names<Sdk.Kit.TypeWeight>()),
+        ("bodyWeight", Names<Sdk.Kit.TypeWeight>()),
+        ("innerSurface", Names<InnerSurface>()),
+        ("rowDividers", Names<Sdk.Kit.RowDivider>()),
+        ("tabularNumerals", "on or off"),
+    ];
+
+    /// <summary>[S-1917] Every key a pair may have.</summary>
+    public static IReadOnlyList<string> Keys { get; } = [.. Written.Select(w => w.Key), .. LookTokens.Numbers.Select(n => n.Key)];
+
+    /// <summary>[S-1917] What <paramref name="key"/> takes, in words; null for a key there is none of.</summary>
+    public static string? Takes(string key)
+        => Written.FirstOrDefault(w => string.Equals(w.Key, key, StringComparison.OrdinalIgnoreCase)).Takes
+            ?? (LookTokens.Number(key) is { } number
+                ? string.Create(CultureInfo.InvariantCulture, $"a number from {number.Min} to {number.Max}")
+                : null);
+
+    private static string Names<T>()
+        where T : struct, Enum
+        => string.Join(", ", Enum.GetNames<T>());
+
     /// <summary>
     /// [S-6569] A fill choice written as text: <c>default</c>, <c>transparent</c> (or <c>none</c>),
     /// or <c>#RRGGBB</c> with an optional <c>@percent</c> opacity (else <paramref name="opacity"/>).
