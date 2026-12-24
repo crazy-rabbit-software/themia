@@ -16,11 +16,11 @@ internal sealed partial class CalendarView : IWidgetPreviewState
     /// ([S-3620]); <c>linked</c>: another widget's pointer on the design review (the next meeting) ([S-3623]);
     /// <c>days</c>: the style's own range ([S-2719], [S-3636]): the week the next four days from today,
     /// the agenda today and tomorrow; <c>stale</c>: the sample with the Work calendar's last sync failed
-    /// (no network), its events held from 20 minutes ago; <c>empty</c>: no event at all; <c>titles</c>:
+    /// (no network), its events held from 20 minutes ago; <c>empty</c>: no event at all; <c>running</c>: an event under way, a second runs into it; <c>titles</c>:
     /// the sample in the month's Events style ([S-11547], [S-17684]), drawn at that config's sizes; [S-20232] the head's
     /// <c>search</c> open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again; <c>noAccount</c>: no account offers a calendar.
     /// </summary>
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "titles", "search", "searching", "searchClosed", "noAccount"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "selected", "linked", "days", "stale", "empty", "running", "titles", "search", "searching", "searchClosed", "noAccount"];
 
     /// <inheritdoc />
     public WidgetConfig? DrawnConfig { get; private set; }
@@ -65,7 +65,8 @@ internal sealed partial class CalendarView : IWidgetPreviewState
 
         await HoldSampleAsync(
             empty: string.Equals(state, "empty", StringComparison.OrdinalIgnoreCase),
-            stale: string.Equals(state, "stale", StringComparison.OrdinalIgnoreCase)).ConfigureAwait(true);
+            stale: string.Equals(state, "stale", StringComparison.OrdinalIgnoreCase),
+            running: string.Equals(state, "running", StringComparison.OrdinalIgnoreCase)).ConfigureAwait(true);
 
         if (string.Equals(state, "selected", StringComparison.OrdinalIgnoreCase))
         {

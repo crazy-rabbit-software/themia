@@ -369,30 +369,36 @@ Owner, 2026-12-23 (the redesign of what stands in the widgets): a calendar card 
 free? The week: when is there room? The agenda: what comes next? The event row, the track and the words are the shared ones (root SPEC, SCHEDULE).
 
 - **[S-21880]** **A board is data.** `DayBoard`, `WeekBoard` and `AgendaBoard` say every part (text, fill, track, event row, a day's room) and its box in
-  whole DIPs for any card; the view draws them and decides nothing. No text stands over another, no part leaves the card, in any box. Text steps are Caption,
+  whole DIPs for any card; the view draws them and decides nothing. No text stands over another, no part leaves the card, in any box. A card says all that every smaller one inside it says, its title bar counted, and
+  cuts nothing but names. Text steps are Caption,
   Body and Title, the sides 12. On a transparent card the board stands 12 over its sides, so its words reach the edges. Tests `BoardTests.S21880_`.
 - **[S-21881]** **A wording is whole or a shorter one is said.** `BoardWords.Pick` takes the first that fits; the smallest cards end at the bare figure.
 - **[S-21882]** **Rows under a picture are whole rows.** A heading never ends a column; where today does not fit and a line is free, "2 more today".
-- **[S-21883]** **The title bar** stands from 180 by 170; over the week and the agenda also in a column of 100 to 179 from 200 high (its name alone).
+- **[S-21883]** **The title bar** comes where the body under it still says all the card said without it, and where its date stands whole: over the day
+  from 180 wide and 200 high (180 from 260 wide), over the week from 210 high (190 from 260 wide, 170 from 280). Its figure stands from 280 wide where
+  title, arrows and search have their room beside its widest wording.
 - **[S-21884]** **The day has one look** (`calendarDay`, 300 by 340 new): the headline over its field. Its List went: the agenda says the same rows with
-  more facts. From 180 by 90 the headline over the day's track, under it today's rows and the coming days; from 560 wide what comes stands beside the field.
-- **[S-21885]** The headline is "4 left today", "Done for today" or "Nothing today", of another day "3 events"; under it "Free until 11:00, done at 16:30",
-  when the day is done "Tomorrow from 09:15". The title bar says "2h 45m to come".
-- **[S-21886]** **The field**, from 260 by 300: from the full hour of the first event to the full hour after the last, an hour at most 80 high; from 540 high without a column beside it 44, and the coming days
-  under it. A block is at
-  least 16 high; its colour bar has the true length. An event that runs into another steps in by 12, two that start together stand a line apart. Free time of
-  half an hour or more is written where it is. An event from the night before does not pull the field to midnight. A day with more events than lines is its rows.
-- **[S-21887]** The day asks for the day after it too, and for the six after it where its card lists them (560 wide, 540 high, or under 260 wide from 400 high).
+  more facts. In a smaller card the headline over the day's track, under it today's rows and the coming days; from 640 wide what comes stands beside the field.
+- **[S-21885]** The headline is "4 left today", "Done for today" or "Nothing today", of another day "3 events", its entries of whole days counted; under it
+  "Free until 11:00, done at 16:30", on two lines under 260 wide, when the day is done "Tomorrow from 09:15". Another day has no next event. The title bar says
+  "2h 45m to come".
+- **[S-21886]** **The field**, from 300 by 270 without the title bar and at least 200 high: from the full hour of the first event to the full hour after the
+  last, an hour at most 80 high. Over it stands what the next event's block has no room for: "in 18m · Room 4.12 · Ana Silva" and Join. The coming days take
+  their room under it first. A block is at least 16 high; its colour bar has the true length. An event that runs into another steps in by 12, two that start
+  together stand a line apart. Free time of half an hour or more is written where it is. An event from the night before does not pull the field to midnight.
+  A day with more events than lines is its rows.
+- **[S-21887]** The day asks for the day after it too, and for the six after it where its card lists them (640 wide or 300 high).
 - **[S-21890]** **The week has two styles**: **Tracks** (new, 300 by 230: each day a track over the same hours, its booked time at the right) and **Hours**
   (770 by 430). A week saved before is its tracks.
-- **[S-21891]** The title bar says the span with its month once ("Dec 20 – 26") and "5h 15m to come"; from 460 wide before it the first overlap still to come,
-  "Overlap Thu 14:30", in the attention colour.
-- **[S-21889]** **Too narrow for the days' letters** (under 200 wide, or under 90 high) the week draws today's track alone under its name; the seven
-  stand from where their letters do.
-- **[S-21892]** Names under the tracks from 380 by 290 (beside them in a low card from 700 wide): whole names; on a day too full what is there every day at the
-  same time leaves first, then the last, counted "+2".
-- **[S-21893]** **The hours**, from 770 by 300 (in a smaller card the tracks): from the first event's hour, 32 to 80 high; today and a day with an overlap
-  1.4 wide, a past day 0.75. What starts below the foot is counted: "+1 later".
+- **[S-21891]** The title bar says the span with its month once ("Dec 20 – 26") and "5h 15m to come", before it the first overlap still to come,
+  "Overlap Thu 14:30", in the attention colour, where both fit. Where the title bar has no room for the figure the board says it.
+- **[S-21889]** **Too narrow for the days' letters** the week says its figure and draws today's track under its name (100 to 199 wide, under 180 high). From
+  200 by 90 the seven tracks stand beside the figure, a letter before each; from 100 wide and 180 high a day is a line with its hours, its track under it.
+- **[S-21892]** Names under the tracks from 380 wide where a day has 34 (from 180 wide in a card of 406; beside them in a low card from 700 wide), none with its time, which the
+  track tells: whole names; on a day too full what is there every day at the same time leaves first, then the last, counted "+2". In a taller card whole
+  days stand as rows under the week, the next event among them; a listed day has no names under its track. A today with nothing timed to come is not listed and keeps its names. Test `S21880_a_card_says_…`.
+- **[S-21893]** **The hours**, from 770 wide and 320 high without the title bar (in a smaller card the tracks): from the first event's hour, 32 to 80 high; today and
+  a day with an overlap 1.4 wide, a past day 0.75. Each day's head says its booked time, the last line the next event, from 440 high on three lines with Join. What starts below the foot is counted: "+1 later".
 - **[S-21895]** **The agenda** (300 by 240 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′".
 - **[S-21896]** Its title bar says the day, "Today, Dec 23", and "**4 left** · 2h 45m".
 

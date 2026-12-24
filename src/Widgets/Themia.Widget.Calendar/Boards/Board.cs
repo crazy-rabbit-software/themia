@@ -43,8 +43,11 @@ public sealed record BoardFill(GraphBox Box, BoardPaint Paint, ColourRole Role =
 /// <summary>A day's track (<see cref="DayTrack"/>).</summary>
 public sealed record BoardTrack(GraphBox Box, DayTrack Track, double Mark, bool Axis) : BoardPart(Box);
 
-/// <summary>An event's row (<see cref="EventRowLayout"/>); <paramref name="Joins"/>: with its Join.</summary>
-public sealed record BoardRow(GraphBox Box, EventRow Row, bool Joins) : BoardPart(Box);
+/// <summary>An event's row (<see cref="EventRowLayout"/>); <paramref name="Joins"/>: with its Join; <paramref name="Folds"/>: a long name takes a second line.</summary>
+public sealed record BoardRow(GraphBox Box, EventRow Row, bool Joins, bool Folds = false) : BoardPart(Box);
+
+/// <summary>An event's Join alone, where its facts are a line of the board.</summary>
+public sealed record BoardJoin(GraphBox Box, EventRow Row) : BoardPart(Box);
 
 /// <summary>The room of one day: a click chooses it, the pointer on it lights it in the other calendars.</summary>
 public sealed record BoardDay(GraphBox Box, DateOnly Day) : BoardPart(Box);
@@ -56,8 +59,23 @@ public sealed record BoardFacts(IReadOnlyList<CalendarEvent> Events, IReadOnlyLi
 
     public Locale Locale => Scope.Locale;
 
-    /// <summary>The event that comes next, a running one counted.</summary>
-    public CalendarEvent? Next { get; } = NextMeetingRules.Pick(Events, Scope.Now);
+    private readonly CalendarEvent? _next = NextMeetingRules.Pick(Events, Scope.Now);
+
+    /// <summary>The first day shown, before which nothing is known; null: today or before.</summary>
+    public DateOnly? First { get; init; }
+
+    /// <summary>The mark of a failed sync stands at the top right corner of the board.</summary>
+    public bool Marked { get; init; }
+
+    /// <summary>The event that comes next, a running one counted; null where the days shown start after today, whose next event is another one.</summary>
+    public CalendarEvent? Next => First > Today ? null : _next;
+
+    /// <summary>[S-21871] The lines of the days' events; only the one next event is next in them.</summary>
+    public IReadOnlyList<EventLine> Lines(DateOnly first, DateOnly last, EventListing listing)
+    {
+        var lines = EventRows.Lines(Events, Birthdays, first, last, Scope, listing);
+        return Next is not null ? lines : [.. lines.Select(l => l.Row is { Next: true } row ? l with { Row = row with { Next = false, Soon = string.Empty } } : l)];
+    }
 
     public bool IsNext(CalendarEvent item) => Next is { } next && CalendarShare.Key(next).Equals(CalendarShare.Key(item));
 
@@ -122,7 +140,7 @@ public static class BoardWords
 
     /// <summary>The first of <paramref name="wordings"/> that fits <paramref name="room"/>, or null: a wording is whole or not said.</summary>
     public static string? Pick(IEnumerable<string> wordings, TypeStep step, double room, Func<string, TypeStep, double> wide)
-        => wordings.FirstOrDefault(w => w.Length > 0 && wide(w, step) <= room);
+        => wordings.FirstOrDefault(w => w.Length > 0 && wide(w, step) + 1 <= room);
 
     /// <summary>
     /// A sentence with its figure in <paramref name="strong"/>: <paramref name="figure"/> strong in the primary colour, the words round it in the
@@ -167,19 +185,33 @@ public static class BoardWords
         return Strings.Format(locale, Str.WidgetsA_Calendar_Range, ("from", from), ("to", to));
     }
 
-    /// <summary>One line in the middle of a small card: the first of <paramref name="wordings"/> that fits between 2 at either side, else the last.</summary>
+    /// <summary>How wide <paramref name="text"/> is on two lines, parted where that is narrowest; a single word its own width.</summary>
+    public static double OnTwoLines(string text, TypeStep step, Func<string, TypeStep, double> wide)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        var least = wide(text, step);
+        for (var at = text.IndexOf(' ', StringComparison.Ordinal); at > 0; at = text.IndexOf(' ', at + 1))
+        {
+            least = Math.Min(least, Math.Max(wide(text[..at], step), wide(text[(at + 1)..], step)));
+        }
+
+        return least + 1;
+    }
+
+    /// <summary>One line in the middle of a small card: the first of <paramref name="wordings"/> that fits between 2 at either side, else the last, from edge to edge.</summary>
     public static void Centre(BoardSheet sheet, double width, double height, BoardFacts facts, params (string Sentence, string Figure)[] wordings)
     {
         ArgumentNullException.ThrowIfNull(sheet);
         ArgumentNullException.ThrowIfNull(facts);
         var room = width - FamilySpace.S1;
         var said = wordings.FirstOrDefault(w => w.Sentence.Length > 0 && facts.Wide(w.Sentence, Strong) <= room);
+        var side = FamilySpace.S1 / 2;
         if (said.Sentence is null)
         {
-            said = wordings[^1];
+            (said, side) = (wordings[^1], 0);
         }
 
-        sheet.Text(FamilySpace.S1 / 2, (height - BoardSheet.Caption) / 2, room, FamilyType.Caption, Around(said.Sentence, said.Figure), BoardAlign.Centre);
+        sheet.Text(side, (height - BoardSheet.Caption) / 2, width - (2 * side), FamilyType.Caption, Around(said.Sentence, said.Figure), BoardAlign.Centre);
     }
 }
 
@@ -215,8 +247,10 @@ public static class BoardRows
         var rest = lines.Skip(i).Count(l => l.Kind == EventLineKind.Event && l.Day == facts.Today);
         if (counts && rest > 0 && i > from && foot - y >= BoardSheet.Caption)
         {
-            var x = room.Width < EventRowLayout.TimesFrom ? BoardSheet.Side + BoardSheet.Of(10) : EventRowLayout.TextStart(facts.Times);
-            sheet.Text(room.X + x, y, room.Width - x - BoardSheet.Side, FamilyType.Caption, CalendarStr.Calendar_Board_MoreToday.Plural(facts.Locale, rest), ColourRole.TextTertiary);
+            var x = room.Width < EventRowLayout.JoinFrom ? BoardSheet.Side + BoardSheet.Of(10) : EventRowLayout.TextStart(facts.Times);
+            var wide = room.Width - x - BoardSheet.Side;
+            var more = BoardWords.Pick([CalendarStr.Calendar_Board_MoreToday.Plural(facts.Locale, rest), "+" + LocaleFormat.Integer(facts.Locale, rest)], FamilyType.Caption, wide, facts.Wide);
+            sheet.Text(room.X + x, y, wide, FamilyType.Caption, more ?? string.Empty, ColourRole.TextTertiary);
         }
 
         return i;
@@ -233,8 +267,11 @@ public static class BoardRows
                 var step = FamilyType.Body;
                 var y = box.Y + Math.Max(0, box.Height - BoardSheet.LineOf(step) - FamilySpace.S1);
                 var room = box.Width - (2 * side) - (shows ? end + FamilySpace.S2 : 0);
-                List<EventPiece> said = [new(line.Text, ColourRole.TextPrimary, Strong: true)];
-                if (line.Unit.Length > 0 && facts.Wide(line.Text, FamilyType.BodyStrong) + facts.Wide(" " + line.Unit, step) <= room)
+
+                // A date is never cut: in the narrowest column its weekday alone.
+                var day = BoardWords.Pick([line.Text], FamilyType.BodyStrong, room, facts.Wide) ?? LocaleFormat.WeekdayName(facts.Locale, line.Day.DayOfWeek, NameWidth.Short);
+                List<EventPiece> said = [new(day, ColourRole.TextPrimary, Strong: true)];
+                if (line.Unit.Length > 0 && facts.Wide(line.Text, FamilyType.BodyStrong) + facts.Wide(" " + line.Unit, step) + 1 <= room)
                 {
                     said.Add(new EventPiece(" " + line.Unit, ColourRole.TextSecondary));
                 }
@@ -248,12 +285,12 @@ public static class BoardRows
                 break;
 
             case EventLineKind.Free:
-                var x = EventRowLayout.TextStart(facts.Times);
+                var x = box.Width < EventRowLayout.JoinFrom ? side + BoardSheet.Of(10) : EventRowLayout.TextStart(facts.Times);
                 sheet.Text(box.X + x, box.Y + ((box.Height - BoardSheet.Caption) / 2), box.Width - x - side, FamilyType.Caption, line.Text, ColourRole.TextTertiary);
                 break;
 
             default:
-                sheet.Add(new BoardRow(box, line.Row!, joins));
+                sheet.Add(new BoardRow(box, line.Row!, joins, Folds: line.Row!.Next || box.Width < EventRowLayout.JoinFrom));
                 break;
         }
     }

@@ -161,8 +161,8 @@ public sealed class ScheduleTests
     {
         Assert.Equal(new DaySpan(8, 20), DaySpan.Of(Sample, [Today, Today.AddDays(1)], Zone));
         CalendarEvent[] events = [Timed("run", At(6, 30), 30), Timed("dinner", At(19, 30, 1), 110)];
-        Assert.Equal(new DaySpan(6, 20), DaySpan.Of(events, [Today], Zone));
-        Assert.Equal(new DaySpan(6, 22), DaySpan.Of(events, [Today, Today.AddDays(1)], Zone));
+        Assert.Equal(new DaySpan(4, 20), DaySpan.Of(events, [Today], Zone));
+        Assert.Equal(new DaySpan(4, 24), DaySpan.Of(events, [Today, Today.AddDays(1)], Zone));
         Assert.Equal(new DaySpan(0, 24), DaySpan.Of([Timed("train", At(21, 40), 600)], [Today, Today.AddDays(1)], Zone));
         Assert.Equal(new DaySpan(7, 16), DaySpan.Of([], [Today], Zone, new DaySpan(7, 16)));
         Assert.Equal(DaySpan.Usual, DaySpan.Of([Timed("no", At(5), 30) with { Declined = true }], [Today], Zone));
@@ -191,11 +191,11 @@ public sealed class ScheduleTests
     }
 
     [Fact]
-    public void S21867_the_hours_are_the_ends_and_whole_steps_between()
+    public void S21867_the_hours_are_the_ends_and_even_steps_between()
     {
         string[] Of(int first, int end, double width) => [.. DayTrack.Hours(new DaySpan(first, end), width, 24, Locale.De).Select(h => h.Text)];
         Assert.Equal(["08", "12", "16", "20"], Of(8, 20, 200));
-        Assert.Equal(["07", "12", "17", "22"], Of(7, 22, 200));
+        Assert.Equal(["04", "08", "12", "16", "20", "24"], Of(4, 24, 200));
         Assert.Equal(["00", "08", "16", "24"], Of(0, 24, 200));
         Assert.Equal(["08", "20"], Of(8, 20, 70));
         Assert.Empty(Of(8, 20, 40));

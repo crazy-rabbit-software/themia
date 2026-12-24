@@ -51,18 +51,38 @@ public static class CalendarForms
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        // The title and the mark are the day's, the week's and the agenda's bar's to read: its least width comes to hang on both.
-        // [S-21883] The boards draw every size themselves: a bar from 170 high; in a column under 180 wide from 200, never over a day's,
-        // whose own headline it would repeat.
+        // [S-21883] The boards draw every size themselves. A bar comes where the body under it still says all the card said without one, and
+        // where its date stands whole: over a day in a column under 180 it would repeat the headline.
         if (Boarded(config))
         {
-            var column = CardForms.Of(180);
-            return config is CalendarDayConfig ? new HeadItem(column, CardForms.Of(140), Own: true)
-                : new HeadItem(CardForms.Of(100), CardForms.Of(width < column ? 170 : 140), Own: true);
+            var needs = HeadWidth(title, buttons: 0) + (marked ? HeadMark : 0);
+            var body = config switch
+            {
+                CalendarDayConfig => width < CardForms.Of(260) ? 170 : 150,
+                CalendarWeekConfig => width < CardForms.Of(260) ? 180 : width < CardForms.Of(FigureFrom) ? 160 : 140,
+                _ => width < CardForms.Of(180) ? 170 : 140,
+            };
+            return new HeadItem(Math.Max(CardForms.Of(config is CalendarDayConfig ? 180 : 100), needs), CardForms.Of(body), Own: true);
         }
 
         return new HeadItem(CardForms.Of(CardBar.LeastWidth), CardForms.Of(BarHeight(config)) - HeadLayout.NaturalBand, Own: true);
     }
+
+    /// <summary>[S-21883] How high a day's rows may reach in a card whose title bar has no room yet: as high as under the bar when it comes.</summary>
+    public static double Reach(CalendarKindConfig config, double title, bool marked, double width)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        var need = Need(config, title, marked, width);
+        return config.Head.Place == HeadPlace.Hidden || width < need.Width ? double.PositiveInfinity : need.Height;
+    }
+
+    /// <summary>[S-21888] The least card whose title bar has a figure.</summary>
+    private const double FigureFrom = 280;
+
+    /// <summary>[S-21888] Whether a title bar <paramref name="width"/> wide has room for a figure <paramref name="figure"/> wide beside its title, both arrows and the search: it never costs one of them.</summary>
+    public static bool Figured(double width, double title, double figure, bool marked)
+        => width >= CardForms.Of(FigureFrom)
+            && width - (marked ? HeadMark : 0) >= HeadWidth(title * TitleShare, buttons: 3) + HeadForms.PhraseGap + HeadForms.PhraseEnd + figure;
 
     /// <summary>[S-21880] Whether the kind is drawn from boards, its own small forms among them.</summary>
     public static bool Boarded(CalendarKindConfig config) => config is CalendarDayConfig or CalendarWeekConfig or CalendarAgendaConfig;

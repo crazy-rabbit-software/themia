@@ -14,18 +14,29 @@ namespace Themia.Widget.Calendar.Boards;
 public static class WeekBoard
 {
     /// <summary>[S-21893] The least body the hours are drawn in; under it the week is its tracks.</summary>
-    public const double HoursWidth = 770, HoursHeight = 270;
+    public const double HoursWidth = 770, HoursHeight = 320;
 
     /// <summary>[S-21893] An hour of the week's hours is from this to this high.</summary>
     public const double LeastHour = 32, MostHour = 80;
 
     /// <summary>[S-21892] From how wide a day's names stand under its track in rows; narrower, from this height, a day has a line of its own over it.</summary>
-    public const double NamedRows = 380, TallWeek = 324;
+    public const double NamedRows = 380, TallWeek = 406;
+
+    /// <summary>[S-21891] From this width the figure stands on one line with its words whole; narrower in one unit, "5h to come".</summary>
+    private const double OneLine = 140;
+
+    /// <summary>What a line at the top right keeps free for the mark of a failed sync.</summary>
+    internal const double MarkRoom = 24;
+
+    /// <summary>[S-21889] Whether a box holds one line in its middle and nothing else.</summary>
+    public static bool Small(double width, double height) => width < BoardSheet.Of(40) || (width < BoardSheet.Of(OneLine) && height < BoardSheet.Of(48));
 
     /// <summary>[S-21890] The board of the week from <paramref name="first"/> in a body <paramref name="width"/> by <paramref name="height"/>, the title bar not counted.</summary>
-    public static IReadOnlyList<BoardPart> Of(BoardFacts facts, DateOnly first, bool hours, double width, double height)
+    /// <param name="figured">The title bar says the time to come; else the board does, in every box.</param>
+    public static IReadOnlyList<BoardPart> Of(BoardFacts facts, DateOnly first, bool hours, double width, double height, bool figured = false)
     {
         ArgumentNullException.ThrowIfNull(facts);
+        facts = facts with { First = first };
         var sheet = new BoardSheet();
         DateOnly[] days = [.. Enumerable.Range(0, CalendarSizing.WeekDays).Select(first.AddDays)];
         if (hours && width >= BoardSheet.Of(HoursWidth) && height >= BoardSheet.Of(HoursHeight))
@@ -34,7 +45,7 @@ public static class WeekBoard
         }
         else
         {
-            new Tracks(sheet, facts, days, width, height).Draw();
+            new Tracks(sheet, facts, days, width, height, figured).Draw();
         }
 
         return sheet.Parts;
@@ -107,7 +118,7 @@ public static class WeekBoard
 
     // ---- the tracks ([S-21890], [S-21892]) ----------------------------------------------------------------------
 
-    private sealed class Tracks(BoardSheet sheet, BoardFacts facts, DateOnly[] days, double width, double height)
+    private sealed class Tracks(BoardSheet sheet, BoardFacts facts, DateOnly[] days, double width, double height, bool figured)
     {
         private readonly DaySpan _span = DaySpan.Of(facts.Events, days, facts.Scope.Zone);
 
@@ -115,20 +126,19 @@ public static class WeekBoard
 
         private static double Side => BoardSheet.Side;
 
-        private DayTrack Track(DateOnly day) => DayTrack.Of(facts.Events, day, _span, facts.Scope.Now, facts.Scope.Zone, facts.Scope.Colour);
+        private bool Now => days.Contains(facts.Today);
 
-        /// <summary>Whether a track says anything of now in a small picture: its mark would reach into the tracks beside it.</summary>
-        private DayTrack Still(DateOnly day) => Track(day) with { Now = null };
+        private DayTrack Track(DateOnly day) => DayTrack.Of(facts.Events, day, _span, facts.Scope.Now, facts.Scope.Zone, facts.Scope.Colour);
 
         public void Draw()
         {
-            if (height < Of(30) || (width < Of(100) && height < Of(48)) || width < Of(40))
+            if (Small(width, height))
             {
                 Tiny();
             }
             else if (width < Of(100))
             {
-                Small();
+                Column();
             }
             else if (height < Of(48))
             {
@@ -138,11 +148,11 @@ public static class WeekBoard
             {
                 Low();
             }
-            else if (width < Of(200) && height < Of(170))
+            else if (width < Of(200) && height < Of(180) + (width < Of(260) && Headed().Said is null ? BoardSheet.Caption : 0))
             {
                 Tile();
             }
-            else if (width < Of(260) && height < Of(170) || height < Of(120))
+            else if (height < Of(width < Of(260) ? 180 : figured ? 0 : 140))
             {
                 Lettered();
             }
@@ -156,61 +166,145 @@ public static class WeekBoard
             }
         }
 
-        /// <summary>The figure and the words after it: "5h 15m" and "to come".</summary>
-        private (string Figure, string Words) Split(bool whole = true)
+        // ---- the figure ([S-21891]) ---
+
+        /// <summary>"5h 15m to come", its shorter wording "5h to come", and the figure in each.</summary>
+        private (string Said, string Figure)[] Sayings()
         {
             var (time, _) = Booked(facts, days);
-            var said = Said(facts, days);
             if (time <= TimeSpan.Zero)
             {
-                return (LocaleFormat.Integer(facts.Locale, 0), said);
+                return [(Said(facts, days), string.Empty), (CalendarStr.Calendar_Board_FreeDay.Text(facts.Locale), string.Empty)];
             }
 
-            var figure = ScheduleWords.Length(facts.Locale, time);
-            var rest = said.Replace(figure, string.Empty, StringComparison.Ordinal).Trim();
-            return (whole ? figure : BoardWords.Hours(facts.Locale, time), rest);
+            var (whole, hours) = (ScheduleWords.Length(facts.Locale, time), BoardWords.Hours(facts.Locale, time));
+            return [(Said(facts, days), whole), (Said(facts, days, hours), hours)];
         }
+
+        /// <summary>The words round the figure: "to come".</summary>
+        private string Words()
+        {
+            var (said, figure) = Sayings()[0];
+            return figure.Length == 0 ? string.Empty : said.Replace(figure, string.Empty, StringComparison.Ordinal).Trim();
+        }
+
+        /// <summary>The figure over its words in a column <paramref name="room"/> wide and 40 high; an empty week's sentence on one line or two.</summary>
+        private void Figure(double y, double room, string words)
+        {
+            var (said, figure) = Sayings()[0];
+            if (figure.Length > 0)
+            {
+                sheet.Text(Side, y, room, FamilyType.BodyStrong, figure);
+                sheet.Text(Side, y + Of(20), room, FamilyType.Caption, words, ColourRole.TextSecondary);
+            }
+            else if (facts.Wide(said, FamilyType.Body) + 1 <= room)
+            {
+                sheet.Text(Side, y + Of(10), room, FamilyType.Body, said);
+            }
+            else
+            {
+                sheet.Text(Side, y + Of(2), room, FamilyType.Caption, said, lines: 2);
+            }
+        }
+
+        /// <summary>How wide the column of <see cref="Figure"/> is.</summary>
+        private double FigureWidth(string words)
+        {
+            var (said, figure) = Sayings()[0];
+            return figure.Length > 0 ? Math.Max(facts.Wide(figure, FamilyType.BodyStrong), facts.Wide(words, FamilyType.Caption)) + 1
+                : BoardWords.OnTwoLines(said, FamilyType.Caption, facts.Wide);
+        }
+
+        private double HeadRoom => width - (2 * Side) - (facts.Marked ? Of(MarkRoom) : 0);
+
+        /// <summary>The headline's wording that stands whole on one line, or none: then it is two lines.</summary>
+        private (string? Said, string Figure) Headed()
+            => (width < Of(OneLine) ? Sayings()[1..] : Sayings()).FirstOrDefault(s => facts.Wide(s.Said, BoardWords.Strong) + 1 <= HeadRoom);
+
+        /// <summary>The figure on a line of its own where no title bar says it; returns where the days start.</summary>
+        private double Headline()
+        {
+            var top = Of(6);
+            if (figured)
+            {
+                return top;
+            }
+
+            var room = HeadRoom;
+            var (said, figure) = Headed();
+            if (said is null)
+            {
+                // The figure over its words, as in the smaller cards.
+                sheet.Text(Side, top, room, FamilyType.Caption, [new EventPiece(Sayings()[1].Figure, ColourRole.TextPrimary, Strong: true)]);
+                sheet.Text(Side, top + BoardSheet.Caption, width - (2 * Side), FamilyType.Caption, Words(), ColourRole.TextSecondary);
+                return top + (2 * BoardSheet.Caption) + 2;
+            }
+
+            sheet.Text(Side, top, room, FamilyType.Caption, BoardWords.Around(said, figure));
+            return top + BoardSheet.Caption + 2;
+        }
+
+        // ---- the small forms ([S-21889]) ---
 
         private void Tiny()
         {
-            var (time, _) = Booked(facts, days);
-            var hours = BoardWords.Hours(facts.Locale, time);
-            if (time <= TimeSpan.Zero)
+            var (said, figure) = Sayings()[1];
+            if (figure.Length == 0)
             {
                 var none = LocaleFormat.Integer(facts.Locale, 0);
-                BoardWords.Centre(sheet, width, height, facts, (Said(facts, days), string.Empty), (CalendarStr.Calendar_Board_Free.Text(facts.Locale), string.Empty), (none, none));
+                BoardWords.Centre(sheet, width, height, facts, (Sayings()[0].Said, string.Empty), (said, string.Empty), (none, none));
                 return;
             }
 
-            BoardWords.Centre(sheet, width, height, facts, (Said(facts, days, hours), hours), (hours, hours));
+            // A card too narrow for "12h" says "12": a figure is never cut.
+            var bare = new string([.. figure.TakeWhile(char.IsDigit)]);
+            BoardWords.Centre(sheet, width, height, facts, (said, figure), (figure, figure), (bare, bare));
         }
 
-        private void Small()
+        private void Column()
         {
-            var (figure, rest) = Split();
-            var line = BoardSheet.LineOf(FamilyType.BodyStrong);
-            var top = Math.Round((height - line - BoardSheet.Caption) / 2);
             var room = width - FamilySpace.S1;
-            var said = BoardWords.Pick([figure, Split(whole: false).Figure], FamilyType.BodyStrong, room, facts.Wide) ?? figure;
-            sheet.Text(FamilySpace.S1 / 2, top, room, FamilyType.BodyStrong, said, align: BoardAlign.Centre);
-            sheet.Text(FamilySpace.S1 / 2, top + line, room, FamilyType.Caption, rest, ColourRole.TextSecondary, BoardAlign.Centre);
+            var (said, figure) = Sayings()[0];
+            if (figure.Length == 0)
+            {
+                var two = BoardWords.OnTwoLines(said, FamilyType.Caption, facts.Wide) <= room;
+                var high = (two ? 2 : 1) * BoardSheet.Caption;
+                sheet.Text(FamilySpace.S1 / 2, (height - high) / 2, room, FamilyType.Caption, two ? said : Sayings()[1].Said, ColourRole.TextSecondary, BoardAlign.Centre, lines: two ? 2 : 1);
+                return;
+            }
+
+            // "to come" stands whole or not at all.
+            var words = BoardWords.Pick([Words()], FamilyType.Caption, room, facts.Wide) ?? string.Empty;
+            var line = BoardSheet.LineOf(FamilyType.BodyStrong);
+            var top = Math.Round((height - line - (words.Length > 0 ? BoardSheet.Caption : 0)) / 2);
+            if (BoardWords.Pick([figure, Sayings()[1].Figure], FamilyType.BodyStrong, room, facts.Wide) is { } fits)
+            {
+                sheet.Text(FamilySpace.S1 / 2, top, room, FamilyType.BodyStrong, fits, align: BoardAlign.Centre);
+            }
+            else
+            {
+                Tiny();
+                return;
+            }
+
+            sheet.Text(FamilySpace.S1 / 2, top + line, room, FamilyType.Caption, words, ColourRole.TextSecondary, BoardAlign.Centre);
         }
 
+        /// <summary>One line from 140 wide: the figure, from 212 today's track after it.</summary>
         private void Line()
         {
-            var room = width - (2 * Side);
-            var (figure, _) = Split();
-            var said = Said(facts, days);
             var step = FamilyType.Body;
-            var wide = facts.Wide(said, FamilyType.BodyStrong);
-            if (wide > room)
+            var x = Of(OneLine);
+            var beside = Now && width - Side - x >= Of(60);
+            var room = (beside ? x : width) - Side - FamilySpace.S2;
+            var (said, figure) = Sayings().FirstOrDefault(s => facts.Wide(s.Said, FamilyType.BodyStrong) <= room);
+            if (said is null)
             {
-                (said, wide) = (figure, facts.Wide(figure, FamilyType.BodyStrong));
+                (said, figure) = (Sayings()[1].Figure, Sayings()[1].Figure);
             }
 
             sheet.Text(Side, (height - BoardSheet.LineOf(step)) / 2, room, step, BoardWords.Around(said, figure));
-            var x = Math.Max(Of(132), Side + wide + FamilySpace.S3);
-            if (days.Contains(facts.Today) && width - Side - x >= Of(60))
+            if (beside)
             {
                 sheet.Track(x, (height - DayTrack.Mark) / 2, width - Side - x, Track(facts.Today));
             }
@@ -221,76 +315,78 @@ public static class WeekBoard
         {
             var middle = Math.Round(height / 2);
             var narrow = width < Of(180);
-            var (figure, rest) = Split();
-            var longer = CalendarStr.Calendar_Board_ThisWeek.Format(facts.Locale, ("words", rest));
-            double From(string said) => Side + Math.Max(facts.Wide(figure, FamilyType.BodyStrong), facts.Wide(said, FamilyType.Caption)) + (narrow ? FamilySpace.S2 : FamilySpace.S3);
-            var words = !narrow && days.Contains(facts.Today) && Booked(facts, days).Time > TimeSpan.Zero && width - Side - From(longer) >= Of(80) ? longer : rest;
-            var x = Math.Max(Of(narrow ? 66 : words == longer ? 124 : 80), From(words));
-            var beside = days.Contains(facts.Today) && width - Side - x >= Of(40);
-            var room = (beside ? x - FamilySpace.S1 : width - Side) - Side;
-            sheet.Text(Side, middle - Of(20), room, FamilyType.BodyStrong, figure);
-            sheet.Text(Side, middle + Of(2), room, FamilyType.Caption, words, ColourRole.TextSecondary);
+            var words = Words();
+            var longer = CalendarStr.Calendar_Board_ThisWeek.Format(facts.Locale, ("words", words));
+            if (words.Length > 0 && !narrow && Now && width - (2 * Side) - FigureWidth(longer) - FamilySpace.S3 >= Of(80))
+            {
+                words = longer;
+            }
+
+            var x = Math.Max(Of(narrow ? 66 : 80), Side + FigureWidth(words) + (narrow ? FamilySpace.S2 : FamilySpace.S3));
+            var beside = Now && width - Side - x >= Of(40);
+            Figure(middle - Of(20), (beside ? x - FamilySpace.S1 : width - Side) - Side, words);
             if (beside)
             {
-                Now(x, middle - Of(18), width - Side - x, Of(24));
+                Today(x, middle - Of(18), width - Side - x, Of(24));
             }
         }
 
         /// <summary>From 100 by 90, too narrow for the days' letters: the figure over its words, under them today over its track.</summary>
         private void Tile()
         {
-            var (figure, rest) = Split();
-            sheet.Text(Side, Of(6), width - (2 * Side), FamilyType.BodyStrong, figure);
-            sheet.Text(Side, Of(26), width - (2 * Side), FamilyType.Caption, rest, ColourRole.TextSecondary);
-            if (days.Contains(facts.Today))
+            Figure(Of(6), width - (2 * Side), Words());
+            if (Now)
             {
-                Now(Side, Of(48), width - (2 * Side), Of(20));
+                Today(Side, Of(48), width - (2 * Side), Of(20));
             }
         }
 
         /// <summary>"Today" and what is booked on it, its track <paramref name="under"/> below.</summary>
-        private void Now(double x, double y, double wide, double under)
+        private void Today(double x, double y, double wide, double under)
         {
             var name = Strings.Get(facts.Locale, Str.Common_Today);
-            var hours = Hours(facts.Today);
-            var needs = facts.Wide(hours, FamilyType.Caption);
-            var both = facts.Wide(name, BoardWords.Strong) + FamilySpace.S2 + needs <= wide;
-            sheet.Text(x, y, both ? wide - needs - FamilySpace.S2 : wide, FamilyType.Caption, [new EventPiece(name, ColourRole.TextPrimary, true)]);
-            if (both)
-            {
-                sheet.Text(x + wide - needs, y, needs, FamilyType.Caption, hours, ColourRole.TextSecondary, BoardAlign.End);
-            }
-
+            var hours = BoardWords.Pick([Hours(facts.Today), Short(facts.Today)], FamilyType.Caption, wide - facts.Wide(name, BoardWords.Strong) - FamilySpace.S2, facts.Wide) ?? string.Empty;
+            var needs = hours.Length > 0 ? facts.Wide(hours, FamilyType.Caption) + 1 : 0;
+            sheet.Text(x, y, wide - (needs > 0 ? needs + FamilySpace.S2 : 0), FamilyType.Caption, [new EventPiece(name, ColourRole.TextPrimary, true)]);
+            sheet.Text(x + wide - needs, y, needs, FamilyType.Caption, hours, ColourRole.TextSecondary, BoardAlign.End);
             sheet.Track(x, y + under, wide, Track(facts.Today));
         }
 
+        /// <summary>From 200 by 90: the figure and today's hours at the left, the seven tracks beside them, a letter before each.</summary>
         private void Lettered()
         {
-            var (figure, rest) = Split();
-            var letters = Of(16);
-
-            // The tracks have the width the words leave.
-            var said = Math.Max(facts.Wide(figure, FamilyType.BodyStrong), facts.Wide(rest, FamilyType.Caption));
-            var wide = Math.Floor(width - (2 * Side) - Math.Max(Of(60), said) - FamilySpace.S3);
-            var x = width - Side - wide + letters;
-            sheet.Text(Side, Of(8), width - wide - (2 * Side) - FamilySpace.S2, FamilyType.BodyStrong, figure);
-            sheet.Text(Side, Of(28), width - wide - (2 * Side) - FamilySpace.S2, FamilyType.Caption, rest, ColourRole.TextSecondary);
-            var top = Math.Round((height - (6 * 12) - 6) / 2);
-            foreach (var (day, i) in days.Select((day, i) => (day, i)))
+            var words = Words();
+            var name = Strings.Get(facts.Locale, Str.Common_Today);
+            var hours = Hours(facts.Today);
+            var column = Math.Max(Of(60), FigureWidth(words));
+            if (Now)
             {
-                sheet.Track(x, top + (i * 12), width - Side - x, Track(day), 6);
+                column = Math.Max(column, Math.Max(facts.Wide(name, BoardWords.Strong), facts.Wide(hours, FamilyType.Caption)) + 1);
             }
 
+            Figure(Of(8), column, words);
+            if (Now)
+            {
+                sheet.Text(Side, Of(48), column, FamilyType.Caption, [new EventPiece(name, ColourRole.TextPrimary, true)]);
+                sheet.Text(Side, Of(48) + BoardSheet.Caption, column, FamilyType.Caption, hours, ColourRole.TextSecondary);
+            }
+
+            // Every day has its letter: the order tells the two that read alike apart.
+            var letters = Of(18);
+            var pitch = Of(12);
+            var x = Side + column + FamilySpace.S3 + letters;
+            var wide = width - Side - x - (facts.Marked ? Of(MarkRoom) : 0);
+            var top = Math.Round((height - (6 * pitch) - 6) / 2);
             for (var i = 0; i < days.Length; i++)
             {
-                if (days[i].DayOfWeek is DayOfWeek.Monday or DayOfWeek.Wednesday or DayOfWeek.Friday)
-                {
-                    var today = days[i] == facts.Today;
-                    sheet.Text(x - letters, top + (i * 12) + 3 - (BoardSheet.Caption / 2), letters - 2, FamilyType.Caption,
-                        [new EventPiece(LocaleFormat.WeekdayName(facts.Locale, days[i].DayOfWeek, NameWidth.Narrow), today ? ColourRole.TextPrimary : ColourRole.TextTertiary, today)]);
-                }
+                var today = days[i] == facts.Today;
+                sheet.Track(x, top + (i * pitch), wide, Track(days[i]), 6);
+                sheet.Text(x - letters, top + (i * pitch) + 3 - (BoardSheet.Caption / 2), letters - 4, FamilyType.Caption,
+                    [new EventPiece(LocaleFormat.WeekdayName(facts.Locale, days[i].DayOfWeek, NameWidth.Narrow), today ? ColourRole.TextPrimary : ColourRole.TextTertiary, today)]);
             }
         }
+
+        // ---- the week's days ([S-21892]) ---
 
         /// <summary>A day's hours at the right of its name: "3h 15m", "all day", "free".</summary>
         private string Hours(DateOnly day)
@@ -301,109 +397,210 @@ public static class WeekBoard
                 : CalendarStr.Calendar_Board_Free.Text(facts.Locale);
         }
 
-        /// <summary>From 100 to 259 wide: a day's name and hours on one line, its track under it, and where there is room its events' names.</summary>
+        /// <summary>The same in one unit: "3h".</summary>
+        private string Short(DateOnly day)
+            => BusyTime.Booked(facts.Events, day, facts.Scope.Zone) is { Ticks: > 0 } booked ? BoardWords.Hours(facts.Locale, booked) : Hours(day);
+
+        /// <summary>[S-21892] The days whose events stand as rows under the week, whole days only, and how high those rows are.</summary>
+        private readonly record struct Listing(List<EventLine> Lines, HashSet<DateOnly> Days, double Height, double Row)
+        {
+            public static Listing None => new([], [], 0, 0);
+        }
+
+        /// <summary>
+        /// [S-21892] As many of the days to come as stand whole as rows under the week, whose days are then <paramref name="heightOf"/> (named or not) high.
+        /// The next event is among them, or there are none.
+        /// </summary>
+        private Listing Listed(Func<HashSet<DateOnly>, double> heightOf)
+        {
+            if (facts.Today > days[^1])
+            {
+                return Listing.None;
+            }
+
+            var from = facts.Today < days[0] ? days[0] : facts.Today;
+            var all = facts.Lines(from, days[^1], new EventListing(TodayHeading: true));
+            if (!all.Any(l => l.Day == facts.Today && l.Kind == EventLineKind.Event))
+            {
+                // Nothing timed is to come today: it is not listed and keeps its names under its track.
+                all = [.. all.Where(l => l.Day != facts.Today)];
+            }
+
+            var on = all.Select(l => l.Day).Distinct().ToList();
+            for (var count = on.Count; count > 0; count--)
+            {
+                var kept = on.Take(count).ToHashSet();
+                var lines = all.Where(l => kept.Contains(l.Day)).ToList();
+                if (facts.Next is { } next && !lines.Any(l => l.Row is { Next: true }) && CalendarRules.StartDay(next, facts.Scope.Zone) <= days[^1])
+                {
+                    break;
+                }
+
+                foreach (var row in count == on.Count ? new[] { EventRowLayout.Dense, EventRowLayout.Compact } : [EventRowLayout.Compact])
+                {
+                    var high = lines.Sum(l => High(l, row));
+                    if (heightOf(kept) + FamilySpace.S2 + high + FamilySpace.S1 <= height)
+                    {
+                        return new Listing(lines, kept, high, row);
+                    }
+                }
+            }
+
+            return Listing.None;
+        }
+
+        /// <summary>Beside days that are listed today keeps the second line of its names, unless it is listed itself.</summary>
+        private double Second(HashSet<DateOnly> listed) => Now && !listed.Contains(facts.Today) ? BoardSheet.Caption : 0;
+
+        private double High(EventLine line, double row) => BoardRows.HeightOf(line, width, row, EventRowLayout.Regular);
+
+        private void List(Listing list, double top)
+            => BoardRows.Lay(sheet, facts, list.Lines, 0, new GraphBox(0, top, width, list.Height), l => High(l, list.Row), counts: false);
+
+        /// <summary>The next event as the last line.</summary>
+        private void Next(double y)
+        {
+            if (facts.Next is { } next)
+            {
+                sheet.Add(new BoardRow(new GraphBox(0, y, width, EventRowLayout.Compact), EventRows.Of(next, facts.Scope, next), Joins: false, Folds: true));
+            }
+        }
+
+        /// <summary>From 100 to 259 wide, and to 379 in a tall card: a day's name and hours on one line, its track under it, and where there is room its events' names.</summary>
         private void Narrow()
         {
-            var second = height >= Of(350) ? BoardSheet.Caption : 0;
-            var top = Of(6);
-            var pitch = Math.Min(Of(60), Math.Floor((height - top - FamilySpace.S2 - second) / days.Length));
             var line = BoardSheet.Caption;
-            var told = days.All(d => facts.Wide(Hours(d), FamilyType.Caption) <= width - (2 * Side) - Of(52));
+            var top = Headline();
+            var broad = width >= Of(260);
+            var axis = broad ? line + 2 : 0;
+            var last = broad && facts.Next is not null ? Of(34) : 0;
+            var least = Of(28);
+            var named = Of(44);
+            var list = width >= Of(180) && height >= Of(TallWeek) ? Listed(kept => top + axis + days.Sum(d => kept.Contains(d) ? least : named) + Second(kept)) : Listing.None;
+            var free = height - top - axis - FamilySpace.S1;
+            var second = list.Days.Count > 0 ? Second(list.Days) : 0;
+            var names = width >= Of(180) && height >= Of(TallWeek);
+            var pitch = named;
+            if (list.Days.Count == 0)
+            {
+                free -= last;
+                second = Now && names && free >= (7 * named) + line ? line : 0;
+                pitch = Math.Min(Of(60), Math.Floor((free - second) / days.Length));
+                if (!names)
+                {
+                    pitch = Math.Min(pitch, Of(36));
+                }
+            }
+
+            var told = days.All(d => facts.Wide(Hours(d), FamilyType.Caption) + 1 <= width - (2 * Side) - Of(52));
             var y = top;
             foreach (var day in days)
             {
                 var today = day == facts.Today;
-                sheet.Add(new BoardDay(new GraphBox(0, y, width, pitch), day));
+                var high = list.Days.Contains(day) ? least : pitch;
+                sheet.Add(new BoardDay(new GraphBox(0, y, width, high), day));
                 DayName(sheet, facts, day, Side, Side + Of(34), y);
-                var hours = Hours(day);
-                var wide = facts.Wide(hours, FamilyType.Caption);
 
-                // Beside the day's number, or on none of the days.
-                if (told)
-                {
-                    sheet.Text(width - Side - wide, y, wide, FamilyType.Caption, hours, day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextSecondary, BoardAlign.End);
-                }
+                // Beside the day's number, on every day in the same unit; a word too long for the smallest cards is not cut.
+                var hours = BoardWords.Pick([told ? Hours(day) : Short(day)], FamilyType.Caption, width - (2 * Side) - Of(52), facts.Wide) ?? string.Empty;
+                var wide = facts.Wide(hours, FamilyType.Caption) + 1;
+                sheet.Text(width - Side - wide, y, wide, FamilyType.Caption, hours, day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextSecondary, BoardAlign.End);
 
-                if (pitch >= line + Of(6))
-                {
-                    sheet.Track(Side, y + line + 3, width - (2 * Side), pitch >= Of(28) ? Track(day) : Still(day), Of(6));
-                }
-
-                if (pitch >= Of(44))
+                // Nearer to its own day's name than to the next one's.
+                sheet.Track(Side, y + line + (high < least ? -1 : 2), width - (2 * Side), Track(day), Of(6));
+                if (names && high >= named)
                 {
                     WeekNames.Lay(sheet, facts, day, new GraphBox(Side, y + line + Of(11), width - (2 * Side), (today && second > 0 ? 2 : 1) * line));
                 }
 
-                y += pitch + (today ? second : 0);
+                y += high + (today ? second : 0);
             }
 
-            Coming(y + FamilySpace.S2);
-        }
-
-        /// <summary>What comes, as rows, where 110 are left under the week.</summary>
-        private void Coming(double top)
-        {
-            if (height - top + FamilySpace.S2 < Of(110))
-            {
-                return;
-            }
-
-            var from = facts.Today < days[0] || facts.Today > days[^1] ? days[0] : facts.Today;
-            var lines = EventRows.Lines(facts.Events, facts.Birthdays, from, days[^1], facts.Scope, new EventListing(TodayHeading: true));
-            var today = lines.Where(l => l.IsItem && l.Day == facts.Today).Sum(_ => EventRowLayout.Dense);
-            var row = today <= height - top - Of(34) - FamilySpace.S2 ? EventRowLayout.Dense : EventRowLayout.Compact;
-            BoardRows.Lay(sheet, facts, lines, 0, new GraphBox(0, top, width, height - top - FamilySpace.S1), l => BoardRows.HeightOf(l, width, row, EventRowLayout.Regular));
-        }
-
-        /// <summary>From 260 by 120: a row a day, its name, its track and its hours; the events' names under the track or beside it, the hours of the tracks under the last.</summary>
-        private void Rows()
-        {
-            var beside = width >= Of(700) && height < Of(270);
-            var named = !beside && width >= Of(NamedRows) && height >= Of(260);
-            var axis = height >= Of(140) ? BoardSheet.Caption + 2 : 0;
-            var last = !beside && height >= Of(named ? 330 : 190) && facts.Next is not null;
-            var foot = last ? Of(38) : Of(named ? 6 : 8);
-            var top = Of(6);
-            var pitch = Math.Min(Of(named ? 46 : last ? 24 : 22), Math.Floor((height - top - axis - foot) / days.Length));
-            var x = Of(76);
-            var hours = Of(66);
-            var wide = beside ? Of(300) : width - hours - x;
-            for (var i = 0; i < days.Length; i++)
-            {
-                var day = days[i];
-                var y = top + (i * pitch);
-                sheet.Add(new BoardDay(new GraphBox(0, y, width, pitch), day));
-                var line = named ? y : y + Math.Floor((pitch - BoardSheet.Caption) / 2);
-                DayName(sheet, facts, day, Side, Side + Of(34), line);
-                sheet.Track(x, line + ((BoardSheet.Caption - DayTrack.Mark) / 2), wide, pitch >= Of(18) ? Track(day) : Track(day) with { Now = null });
-                var today = day == facts.Today;
-                var end = x + wide + hours - Side;
-                sheet.Text(end - Of(54), line, Of(54), FamilyType.Caption, [new EventPiece(Hours(day), today ? ColourRole.TextPrimary : day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextSecondary, today)], BoardAlign.End);
-                if (beside)
-                {
-                    WeekNames.Lay(sheet, facts, day, new GraphBox(end + Of(20), line, width - Side - end - Of(20), BoardSheet.Caption));
-                }
-                else if (named)
-                {
-                    var under = Math.Floor((pitch - Of(17)) / BoardSheet.Caption);
-                    WeekNames.Lay(sheet, facts, day, new GraphBox(x, line + Of(14), width - Side - x, Math.Max(1, under) * BoardSheet.Caption));
-                }
-            }
-
-            var under7 = top + (days.Length * pitch);
             if (axis > 0)
             {
-                Axis(x, under7 + 1, wide);
+                Axis(Side, y + 1, width - (2 * Side));
+                y += axis;
             }
 
-            var rest = under7 + axis;
-            if (named && height - rest >= Of(110))
+            if (list.Days.Count > 0)
             {
-                Coming(rest + FamilySpace.S2);
+                List(list, y + FamilySpace.S2);
             }
-            else if (last && facts.Next is { } next)
+            else if (last > 0)
             {
-                sheet.Add(new BoardRow(new GraphBox(0, rest + 1, width, EventRowLayout.Compact), EventRows.Of(next, facts.Scope, next), Joins: false));
+                Next(y + 2);
+            }
+        }
+
+        /// <summary>
+        /// From 260 by 140: a row a day, its name, its track and its hours; the events' names under the track, in a low wide card beside it; the hours of
+        /// the tracks under the last, and what comes next.
+        /// </summary>
+        private void Rows()
+        {
+            var line = BoardSheet.Caption;
+            var top = Headline();
+            var axis = height >= top + (7 * line) + line + 2 + FamilySpace.S1 ? line + 2 : 0;
+            var last = facts.Next is not null && height >= top + axis + Of(38) + (7 * Of(18)) ? Of(38) : 0;
+            var room = height - top - axis - (last > 0 ? last : FamilySpace.S1);
+            var named = Of(34);
+            var beside = width >= Of(700) && room < 7 * named;
+            var names = beside || (width >= Of(NamedRows) && room >= 7 * named);
+            var plain = Of(24);
+            var list = names && !beside ? Listed(kept => top + axis + days.Sum(d => kept.Contains(d) ? plain : Of(36)) + Second(kept)) : Listing.None;
+            var second = list.Days.Count > 0 ? Second(list.Days) : 0;
+            var pitch = Math.Min(Of(names && !beside ? 46 : last > 0 ? 24 : 22), Math.Floor(room / days.Length));
+            if (list.Days.Count > 0)
+            {
+                pitch = Of(36);
+            }
+            else if (names && !beside && Now && room >= (7 * Of(36)) + line)
+            {
+                second = line;
+                pitch = Math.Min(Of(46), Math.Floor((room - second) / days.Length));
+            }
+
+            // The hours' column holds the widest that this language says.
+            var x = Of(76);
+            var hours = Math.Max(Of(54), days.Select(Hours).Append(ScheduleWords.Length(facts.Locale, new TimeSpan(11, 45, 0))).Max(h => facts.Wide(h, BoardWords.Strong)) + 1);
+            var end = beside ? x + Of(300) + Side + hours : width - Side;
+            var wide = end - hours - Side - x;
+            var y = top;
+            foreach (var day in days)
+            {
+                var today = day == facts.Today;
+                var high = list.Days.Contains(day) ? plain : pitch;
+                var under = names && !beside && !list.Days.Contains(day);
+                sheet.Add(new BoardDay(new GraphBox(0, y, width, high), day));
+                var at = under ? y : y + Math.Floor((high - line) / 2);
+                DayName(sheet, facts, day, Side, Side + Of(34), at);
+                sheet.Track(x, at + ((line - DayTrack.Mark) / 2), wide, Track(day));
+                sheet.Text(end - hours, at, hours, FamilyType.Caption, [new EventPiece(Hours(day), today ? ColourRole.TextPrimary : day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextSecondary, today)], BoardAlign.End);
+                if (beside)
+                {
+                    WeekNames.Lay(sheet, facts, day, new GraphBox(end + Of(20), at, width - Side - end - Of(20), line));
+                }
+                else if (under)
+                {
+                    WeekNames.Lay(sheet, facts, day, new GraphBox(Side, at + line, width - (2 * Side), (today && second > 0 ? 2 : 1) * line));
+                }
+
+                y += high + (today ? second : 0);
+            }
+
+            if (axis > 0)
+            {
+                Axis(x, y + 1, wide);
+                y += axis;
+            }
+
+            if (list.Days.Count > 0)
+            {
+                List(list, y + FamilySpace.S2);
+            }
+            else if (last > 0)
+            {
+                Next(y + 1);
             }
         }
 
@@ -412,7 +609,7 @@ public static class WeekBoard
             var label = Math.Max(facts.Wide(LocaleFormat.Hour(facts.Locale, 22), FamilyType.Caption), facts.Wide(LocaleFormat.Hour(facts.Locale, 10), FamilyType.Caption));
             foreach (var hour in DayTrack.Hours(_span, wide, label + FamilySpace.S2, facts.Locale))
             {
-                var text = facts.Wide(hour.Text, FamilyType.Caption);
+                var text = facts.Wide(hour.Text, FamilyType.Caption) + 1;
                 var at = hour.At <= 0 ? 0 : hour.At >= 1 ? wide - text : (hour.At * wide) - (text / 2);
                 sheet.Text(x + at, y, text, FamilyType.Caption, hour.Text, ColourRole.TextTertiary);
             }
@@ -420,6 +617,9 @@ public static class WeekBoard
     }
 
     // ---- the hours ([S-21893]) ------------------------------------------------------------------------------------
+
+    /// <summary>The board's height from which the hours have their next event on three lines.</summary>
+    private const double TallHours = 440;
 
     private sealed class WeekHours(BoardSheet sheet, BoardFacts facts, DateOnly[] days, double width, double height)
     {
@@ -432,8 +632,19 @@ public static class WeekBoard
             var zone = facts.Scope.Zone;
             var busy = facts.Events.Where(BusyTime.Counts).ToList();
             var whole = days.Select(Whole).ToList();
-            var top = Of(whole.Any(w => w is not null) ? 50 : 32);
-            var foot = height - Of(10);
+            var head = Of(8) + (2 * BoardSheet.Caption);
+            var top = head + (whole.Any(w => w is not null) ? Of(20) : 0) + Of(6);
+
+            // The next event is the last line, as under the tracks: a block says neither how long until nor where.
+            // A tall card gives it its three lines and Join, as its row in the list under the tracks has them.
+            var tall = height >= Of(TallHours);
+            var last = tall ? EventRowLayout.Regular : EventRowLayout.Compact;
+            var foot = height - (facts.Next is null ? Of(10) : last + Of(6));
+            if (facts.Next is { } comes)
+            {
+                sheet.Add(new BoardRow(new GraphBox(0, height - last - Of(2), width, last), EventRows.Of(comes, facts.Scope, comes), Joins: tall, Folds: true));
+            }
+
             var (first, end) = BoardHours.Of(busy, days, zone);
             if (end - first < 4)
             {
@@ -463,7 +674,7 @@ public static class WeekBoard
             {
                 var column = Weight(days[i]) * share;
                 var box = new GraphBox(Math.Round(x), top, Math.Round(x + column) - Math.Round(x) - (i < days.Length - 1 ? FamilySpace.S1 : 0), foot - top);
-                Day(days[i], whole[i], box, busy, first, hour);
+                Day(days[i], whole[i], box, head, busy, first, hour);
                 x += column;
             }
         }
@@ -472,7 +683,7 @@ public static class WeekBoard
         private EventRow? Whole(DateOnly day)
             => EventRows.Lines(facts.Events.Where(e => !e.Declined), facts.Birthdays, day, day, facts.Scope, new EventListing(Headings: false)).FirstOrDefault(l => l.Kind == EventLineKind.AllDay)?.Row;
 
-        private void Day(DateOnly day, EventRow? whole, GraphBox box, List<CalendarEvent> busy, int first, double hour)
+        private void Day(DateOnly day, EventRow? whole, GraphBox box, double head, List<CalendarEvent> busy, int first, double hour)
         {
             var zone = facts.Scope.Zone;
             var foot = box.Y + box.Height;
@@ -480,12 +691,18 @@ public static class WeekBoard
             sheet.Add(new BoardDay(new GraphBox(box.X, 0, box.Width, box.Y), day));
             var name = facts.Wide(LocaleFormat.WeekdayName(facts.Locale, day.DayOfWeek, NameWidth.Short), BoardWords.Strong);
             DayName(sheet, facts, day, box.X, box.X + name + Of(9), Of(8));
+            var booked = BusyTime.Booked(facts.Events, day, zone);
+            if (booked > TimeSpan.Zero)
+            {
+                sheet.Text(box.X, Of(8) + BoardSheet.Caption, box.Width, FamilyType.Caption, ScheduleWords.Length(facts.Locale, booked), day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextSecondary);
+            }
+
             if (whole is not null)
             {
                 var room = box.Width - Of(8);
                 var said = whole.Event is { } item ? EventRows.NameOf(facts.Locale, item) : whole.Name;
-                sheet.Add(new BoardFill(new GraphBox(box.X, Of(28), 2, Of(14)), whole.Birthday is null ? BoardPaint.Calendar : BoardPaint.Role, ColourRole.TextTertiary, whole.Colour, whole.Over ? DayTrack.OverShade : 1, 1));
-                sheet.Text(box.X + Of(6), Of(27), room, FamilyType.Caption, [new EventPiece(said, whole.Over ? ColourRole.TextTertiary : ColourRole.TextPrimary)], opens: whole.Event);
+                sheet.Add(new BoardFill(new GraphBox(box.X, head + Of(3), 2, Of(14)), whole.Birthday is null ? BoardPaint.Calendar : BoardPaint.Role, ColourRole.TextTertiary, whole.Colour, whole.Over ? DayTrack.OverShade : 1, 1));
+                sheet.Text(box.X + Of(6), head + Of(2), room, FamilyType.Caption, [new EventPiece(said, whole.Over ? ColourRole.TextTertiary : ColourRole.TextPrimary)], opens: whole.Event);
             }
 
             double At(DateTimeOffset moment) => box.Y + (Math.Max(0, DaySpan.Hour(moment, day, zone) - first) * hour);
@@ -537,12 +754,18 @@ public static class WeekBoard
     }
 }
 
-/// <summary>[S-21892] A day's events by name on a line or two under its track: whole names, what does not fit counted ("+2"). Pure.</summary>
+/// <summary>
+/// [S-21892] A day's events by name on a line or two under its track: whole names, what does not fit counted ("+2"). No name has its time, which the
+/// track tells: some with it and some without would be read as two kinds of events, and all with it would be fewer in a wider card. Pure.
+/// </summary>
 public static class WeekNames
 {
-    private sealed record Name(string Start, string Text, CalendarEvent? Event, bool Over, bool Daily);
+    private sealed record Name(string Text, CalendarEvent? Event, bool Over, bool Daily);
 
     private static double Gap => FamilySpace.S3;
+
+    /// <summary>A name cut to fewer letters says nothing.</summary>
+    private const int LeastName = 8;
 
     public static void Lay(BoardSheet sheet, BoardFacts facts, DateOnly day, GraphBox room)
     {
@@ -567,10 +790,17 @@ public static class WeekNames
 
         if (placed is null)
         {
-            // Not one whole name fits: the first, without its time, cut.
+            // Not one whole name fits: the first, cut; where only a stub of it would stand, how many there are.
             var more = More(facts, all, kept.Take(1));
-            var tail = more.Length > 0 ? facts.Wide(more, FamilyType.Caption) + FamilySpace.S1 : 0;
-            Write(sheet, kept[0] with { Start = string.Empty }, new GraphBox(room.X, room.Y, room.Width - tail, 0), day < facts.Today);
+            var tail = more.Length > 0 ? facts.Wide(more, FamilyType.Caption) + 1 + FamilySpace.S1 : 0;
+            var cut = EventRowLayout.Cut(kept[0].Text, FamilyType.Caption, room.Width - tail, facts.Wide);
+            if (cut.Length <= LeastName && cut != kept[0].Text)
+            {
+                sheet.Text(room.X, room.Y, room.Width, FamilyType.Caption, "+" + LocaleFormat.Integer(facts.Locale, all.Count), ColourRole.TextTertiary);
+                return;
+            }
+
+            Write(sheet, kept[0] with { Text = cut }, new GraphBox(room.X, room.Y, room.Width - tail, 0), day < facts.Today);
             sheet.Text(room.X + room.Width - tail + FamilySpace.S1, room.Y, tail - FamilySpace.S1, FamilyType.Caption, more, ColourRole.TextTertiary);
             return;
         }
@@ -583,7 +813,7 @@ public static class WeekNames
         }
 
         var rest = More(facts, all, kept);
-        sheet.Text(room.X + end + FamilySpace.S2, room.Y + (row * BoardSheet.Caption), facts.Wide(rest, FamilyType.Caption), FamilyType.Caption, rest, ColourRole.TextTertiary);
+        sheet.Text(room.X + end + FamilySpace.S2, room.Y + (row * BoardSheet.Caption), facts.Wide(rest, FamilyType.Caption) + 1, FamilyType.Caption, rest, ColourRole.TextTertiary);
     }
 
     /// <summary>How many of the day's names are not said; what is over today is not missed.</summary>
@@ -594,9 +824,8 @@ public static class WeekNames
     {
         var placed = new List<(Name, double, int, double)>();
         var (x, line) = (0.0, 0);
-        foreach (var full in names)
+        foreach (var name in names)
         {
-            var name = Wide(facts, full) <= width ? full : full with { Start = string.Empty };
             var wide = Wide(facts, name);
             if (wide > width)
             {
@@ -618,39 +847,28 @@ public static class WeekNames
         }
 
         var more = More(facts, all, names);
-        return more.Length > 0 && x - Gap + FamilySpace.S2 + facts.Wide(more, FamilyType.Caption) > width ? null : placed;
+        return more.Length > 0 && x - Gap + FamilySpace.S2 + facts.Wide(more, FamilyType.Caption) + 1 > width ? null : placed;
     }
 
-    private static double Wide(BoardFacts facts, Name name)
-        => name.Start.Length > 0 ? facts.Wide(name.Start + " " + name.Text, FamilyType.Caption) + 1 : facts.Wide(name.Text, FamilyType.Caption) + 1;
+    private static double Wide(BoardFacts facts, Name name) => facts.Wide(name.Text, FamilyType.Caption) + 1;
 
     private static void Write(BoardSheet sheet, Name name, GraphBox at, bool past)
-    {
-        var quiet = past || name.Over;
-        List<EventPiece> pieces = [];
-        if (name.Start.Length > 0)
-        {
-            pieces.Add(new EventPiece(name.Start + " ", quiet ? ColourRole.TextTertiary : ColourRole.TextSecondary));
-        }
-
-        pieces.Add(new EventPiece(name.Text, quiet ? ColourRole.TextTertiary : name.Event is null ? ColourRole.TextSecondary : ColourRole.TextPrimary));
-        sheet.Text(at.X, at.Y, at.Width, FamilyType.Caption, pieces, opens: name.Event);
-    }
+        => sheet.Text(at.X, at.Y, at.Width, FamilyType.Caption,
+            [new EventPiece(name.Text, past || name.Over ? ColourRole.TextTertiary : name.Event is null ? ColourRole.TextSecondary : ColourRole.TextPrimary)], opens: name.Event);
 
     /// <summary>The day's names: today those not over first; then its entries of whole days and birthdays.</summary>
     private static List<Name> Names(BoardFacts facts, DateOnly day)
     {
         var zone = facts.Scope.Zone;
         var timed = BusyTime.Timed(facts.Events, day, zone).Where(BusyTime.Counts).Select(e => new Name(
-            ScheduleWords.Clock(facts.Locale, e.Start, zone),
             EventRows.NameOf(facts.Locale, e),
             e,
             facts.Over(e),
             Daily(facts, e))).ToList();
         var whole = facts.Events.Where(e => e.AllDay && !e.Declined && CalendarRules.OccursOn(e, day, zone)).OrderBy(e => e.Start).ThenBy(e => e.Subject, StringComparer.Ordinal)
-            .Select(e => new Name(string.Empty, EventRows.NameOf(facts.Locale, e), e, facts.Over(e), Daily: false));
+            .Select(e => new Name(EventRows.NameOf(facts.Locale, e), e, facts.Over(e), Daily: false));
         var born = facts.Birthdays.Where(b => BirthdayRules.OccursOn(b, day))
-            .Select(b => new Name(string.Empty, ScheduleWords.Birthday(facts.Locale, b, day), null, day < facts.Today, Daily: false));
+            .Select(b => new Name(ScheduleWords.Birthday(facts.Locale, b, day), null, day < facts.Today, Daily: false));
         return [.. timed.Where(n => day != facts.Today || !n.Over), .. timed.Where(n => day == facts.Today && n.Over), .. whole, .. born];
     }
 
