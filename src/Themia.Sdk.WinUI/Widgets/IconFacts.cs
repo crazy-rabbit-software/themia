@@ -19,6 +19,9 @@ public sealed partial class IconFacts : Canvas
     /// <summary>[S-21774] The answer beside the name on a fence's ground: the same ink, as quiet as a secondary text; full where it warns.</summary>
     private const double Quiet = 0.77;
 
+    /// <summary>[S-21762] The answer a text level quieter still: an old one on a fence's ground.</summary>
+    private const double Quieter = 0.55;
+
     /// <summary>[S-21771] The strength of the warning on the level's whole track.</summary>
     private const double Tint = 0.4;
 
@@ -42,6 +45,9 @@ public sealed partial class IconFacts : Canvas
     private readonly ChartBar _bar = new();
     private bool _alarm;
 
+    /// <summary>[S-21762] What stands is the last that could be read.</summary>
+    private bool _dim;
+
     /// <summary>The thing has a level and the cell a place for it.</summary>
     private bool _leveled;
 
@@ -62,7 +68,7 @@ public sealed partial class IconFacts : Canvas
     public void Show(DeskThingFace face, DeskThingPlaces places, DeskThingWord? word, bool fromStart, bool atEnd)
     {
         ArgumentNullException.ThrowIfNull(face);
-        _alarm = face.Alarm;
+        (_alarm, _dim) = (face.Alarm, face.Dim);
         _line.Visibility = word is { Text.Length: > 0 } && places.Answer is not null ? Visibility.Visible : Visibility.Collapsed;
         if (word is { } said && places.Answer is { } line)
         {
@@ -97,7 +103,8 @@ public sealed partial class IconFacts : Canvas
         _bar.Visibility = _leveled && !renaming ? Visibility.Visible : Visibility.Collapsed;
         _answer.Ground(ink);
         _bolt.Ground(ink);
-        _line.Opacity = onGround && !_alarm ? Quiet : 1;
+        _line.Opacity = (onGround && !_alarm, _dim) switch { (true, true) => Quieter, (false, false) => 1, _ => Quiet };
+        _bar.Opacity = _dim ? Quiet : 1;
         _bed.Visibility = !onGround && _bar.Visibility == Visibility.Visible ? Visibility.Visible : Visibility.Collapsed;
         var drawn = onGround ? role : role switch
         {

@@ -12,13 +12,16 @@ public enum DeskThingState
     /// <summary>None is chosen yet: the icon waits.</summary>
     Waiting = 0,
 
-    /// <summary>Its feed has not answered, or could not: nothing is claimed of it.</summary>
+    /// <summary>Its feed has not answered yet: nothing is claimed of it.</summary>
     Reading = 1,
 
     Here = 2,
 
     /// <summary>It is not there: the words say why, and there is no level.</summary>
     Away = 3,
+
+    /// <summary>Its feed could not be read: the tip says so, and what was read before stands (<see cref="DeskThings.Kept"/>).</summary>
+    Unread = 4,
 }
 
 /// <summary>[S-21762] An icon's picture as data: a drive the shell draws (its own icon while it is there, else its kind's stock icon), a device by its kind, else a glyph.</summary>
@@ -56,6 +59,7 @@ public readonly record struct DeskThingWord(string Text, string Measure, bool Bo
 /// <param name="Faded">The picture is drawn faded: the thing is away and its picture does not say so itself.</param>
 /// <param name="Level">Its share, 0..1, where it has one: a drive's used space, what a battery has left.</param>
 /// <param name="LevelRole">The level's colour by the rule its card uses: the accent, Caution, Critical.</param>
+/// <param name="Dim">Its words and level are the last that could be read: drawn a text level quieter.</param>
 public sealed record DeskThingFace(
     DeskThingState State,
     string Name,
@@ -65,7 +69,8 @@ public sealed record DeskThingFace(
     bool Alarm = false,
     bool Faded = false,
     double? Level = null,
-    ColourRole LevelRole = ColourRole.Accent)
+    ColourRole LevelRole = ColourRole.Accent,
+    bool Dim = false)
 {
     /// <summary>The answer in its longest wording, or null.</summary>
     public string? Fact => Words.Count > 0 ? Words[0].Text : null;
@@ -74,7 +79,7 @@ public sealed record DeskThingFace(
     public bool SameAs(DeskThingFace? other)
         => other is not null && State == other.State && Name == other.Name && Picture.Key == other.Picture.Key
             && Words.SequenceEqual(other.Words) && Tip.SequenceEqual(other.Tip, StringComparer.Ordinal)
-            && Alarm == other.Alarm && Faded == other.Faded && Nullable.Equals(Level, other.Level) && LevelRole == other.LevelRole;
+            && Alarm == other.Alarm && Faded == other.Faded && Nullable.Equals(Level, other.Level) && LevelRole == other.LevelRole && Dim == other.Dim;
 }
 
 /// <summary>
@@ -280,8 +285,10 @@ public static class DeskThings
 
         switch (pass.Status)
         {
-            case BluetoothStatus.Loading or BluetoothStatus.Failed or BluetoothStatus.PermissionDenied:
+            case BluetoothStatus.Loading:
                 return new(DeskThingState.Reading, thing.Name, PictureOf(thing, thing.Device), [], []);
+            case BluetoothStatus.Failed or BluetoothStatus.PermissionDenied:
+                return Unread(thing, PictureOf(thing, thing.Device), Strings.Get(locale, pass.Status == BluetoothStatus.Failed ? Str.Desktop_Thing_Tip_Unread : Str.Message_NotAllowed));
             case BluetoothStatus.RadioOff or BluetoothStatus.NoRadio:
                 return Away(locale, Known(locale, thing), PictureOf(thing, thing.Device), Strings.Get(locale, Str.Desktop_Thing_BluetoothOff));
         }
@@ -320,7 +327,8 @@ public static class DeskThings
         var picture = PictureOf(thing, KindOf(thing, read));
         if (read.Status != DeviceBatteryStatus.Ok)
         {
-            return new(DeskThingState.Reading, thing.Name, picture, [], []);
+            return read.Status == DeviceBatteryStatus.Failed ? Unread(thing, picture, Strings.Get(locale, Str.Desktop_Thing_Tip_Unread))
+                : new(DeskThingState.Reading, thing.Name, picture, [], []);
         }
 
         var mine = Mine(thing, read);
@@ -352,6 +360,29 @@ public static class DeskThings
         var tip = Say(locale, charging ? Str.Desktop_Thing_Tip_BatteryCharging : low ? Str.Desktop_Thing_Tip_BatteryLow : Str.Desktop_Thing_Tip_Battery, "percent", figure);
         return new(DeskThingState.Here, name, picture, words, [tip, state],
             Alarm: low && !charging, Level: percent / 100.0, LevelRole: DeviceItems.BatteryRole(percent, DeviceRules.LowBattery));
+    }
+
+    /// <summary>A device whose read failed: nothing of it but why, for the tip.</summary>
+    private static DeskThingFace Unread(DeskThing thing, DeskThingPicture picture, string why) => new(DeskThingState.Unread, thing.Name, picture, [], [why]);
+
+    /// <summary>
+    /// [S-21762] The face to draw after <paramref name="last"/>, the same thing's: a read that failed keeps the last figure and
+    /// level, dimmed, its tip says why; one that has not answered again leaves them as they are. With none before, nothing is said.
+    /// </summary>
+    public static DeskThingFace Kept(DeskThingFace now, DeskThingFace? last)
+    {
+        ArgumentNullException.ThrowIfNull(now);
+        if (last is not { State: DeskThingState.Here } || now.Words.Count > 0)
+        {
+            return now;
+        }
+
+        return now.State switch
+        {
+            DeskThingState.Unread => last with { Dim = true, Picture = now.Picture, Tip = last.Dim ? last.Tip : [.. last.Tip, .. now.Tip] },
+            DeskThingState.Reading when now.Picture.Drive is null => last with { Picture = now.Picture },
+            _ => now,
+        };
     }
 
     /// <summary>A thing that is away: why, then "Away".</summary>

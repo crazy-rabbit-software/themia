@@ -36,7 +36,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         "ownSelected", "ownInactive", "ownFocus", "ownEditing", "ownDropTarget",
         "drive", "driveSystem", "driveFull", "driveShare", "driveAway", "driveSelected", "driveWaiting",
         "device", "deviceLow", "deviceNoReading", "deviceAway", "deviceLongName", "deviceWaiting",
-        "deviceMouse", "deviceKeyboard", "devicePen", "deviceController", "devicePhone", "deviceWatch", "deviceUnknown", "deviceCharging", "driveShareAway", "driveEditing",
+        "deviceMouse", "deviceKeyboard", "devicePen", "deviceController", "devicePhone", "deviceWatch", "deviceUnknown", "deviceCharging", "driveShareAway", "driveEditing", "deviceUnread",
     ];
 
     public async Task ShowPreviewStateAsync(string state)
@@ -181,6 +181,12 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 break;
             case "driveShareAway":
                 ShowDrive(new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media"));
+                break;
+            case "deviceUnread":
+                var low = new BluetoothDeviceEntry("Travel mouse", "sample-device", true, BluetoothDeviceKind.Mouse, 12);
+                ShowThing(DeskThings.Of(low), thing => DeskThings.Kept(
+                    DeskThings.Bluetooth(Strings.Current, thing, BluetoothSnapshot.Of(BluetoothStatus.Failed)),
+                    DeskThings.Bluetooth(Strings.Current, thing, new BluetoothSnapshot(BluetoothStatus.Ok, [low]))));
                 break;
             case "deviceLongName":
                 ShowDevice("Noise cancelling headphones of the meeting room on floor two", BluetoothDeviceKind.Audio, connected: true, 64);

@@ -22,6 +22,9 @@ internal sealed partial class DesktopItemView
     /// <summary>What the icon draws of its thing; null for any other icon.</summary>
     private DeskThingFace? _face;
 
+    /// <summary>Which thing <see cref="_face"/> is of: another's is never kept for this one.</summary>
+    private (DeskThingKind Kind, string Id)? _faceOf;
+
     /// <summary>A preview's face in place of the feed's: a render never shows this PC's drives and devices.</summary>
     private DeskThingFace? _heldFace;
 
@@ -77,13 +80,14 @@ internal sealed partial class DesktopItemView
         }
 
         var locale = Strings.Current;
-        return _heldFace ?? thing.Kind switch
+        var face = _heldFace ?? thing.Kind switch
         {
             DeskThingKind.Drive => DeskThings.Drive(locale, thing, _host.Drives.Drives, _host.Drives.HasValue),
             DeskThingKind.Bluetooth => DeskThings.Bluetooth(locale, thing, _host.Bluetooth.Last),
             DeskThingKind.Battery => DeskThings.Battery(locale, thing, _host.DeviceBatteries.Last),
             _ => throw new InvalidOperationException($"no face for a desktop icon of a {thing.Kind}"),
         };
+        return DeskThings.Kept(face, _faceOf == (thing.Kind, thing.Id) ? _face : null);
     }
 
     /// <summary>The feed read again: the icon is drawn anew only where what it draws changed.</summary>
@@ -115,6 +119,7 @@ internal sealed partial class DesktopItemView
     private void TakeFace()
     {
         _face = FaceNow();
+        _faceOf = _config.Thing is { } of ? (of.Kind, of.Id) : null;
         if (_face is { } face && _config.Thing is { } thing && DeskThings.Remember(thing, face, KindNow(thing)) && !_fixture.On && !_host.IsPreview)
         {
             _surface?.RequestSave();
