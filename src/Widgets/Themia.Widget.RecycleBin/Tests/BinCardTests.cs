@@ -129,6 +129,7 @@ public sealed class BinCardTests
                 Assert.Equal((BinPart.Mark, 4d, 12d), (mark.Part, mark.Box.X, mark.Box.Width));
             }
 
+            Assert.Equal((4d, 8d), (BinCard.Lay(16, 16, 16, words, Larger, false).Single().Box.X, BinCard.Lay(16, 16, 16, words, Larger, false).Single().Box.Width));
             Assert.Equal(BinPart.Number, BinCard.Lay(30, 20, 20, words, Larger, false).Single().Part);
         }
     }
