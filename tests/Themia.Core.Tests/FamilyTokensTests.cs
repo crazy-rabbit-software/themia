@@ -151,6 +151,10 @@ public sealed class FamilyTokensTests
         => Assert.Equal("SystemFillColorCriticalBackgroundBrush", ColourRoles.Key(ColourRole.CriticalGround));
 
     [Fact]
+    public void S21126_the_plate_under_a_gain_is_the_themes_success_ground()
+        => Assert.Equal("SystemFillColorSuccessBackgroundBrush", ColourRoles.Key(ColourRole.GainGround));
+
+    [Fact]
     public void S20954_a_second_series_beside_the_accent_is_opaque()
     {
         Assert.Equal((ColourRole.AccentSecond, 1d), ColourRoles.Second(ColourRole.Accent));
