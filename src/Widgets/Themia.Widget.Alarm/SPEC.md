@@ -8,11 +8,11 @@ days ([S-4621]), the next ring ([S-4622]), the alarm service and its book ([S-46
 the SDK's `AlarmRules`.
 
 Owning files: everything in this folder: `AlarmModule.cs` (descriptor, glyph, view factory, menu
-lines, JSON context), `AlarmConfig.cs` (the alarm, its repair, `IAlarm`), `AlarmFace.cs` (its item: the
-time split for the value, its widest case, its controls, the sizing), `AlarmView.cs` (the item, the switch, Snooze and
+lines, JSON context), `AlarmConfig.cs` (the alarm, its repair, `IAlarm`), `AlarmShown.cs` (what it says on
+the timers' frame, root [S-21510]), `AlarmView.cs` (the frame, the switch, Snooze and
 Dismiss through its host, the keys), `AlarmMenu.cs` (its properties-menu lines),
-`Preview/` (Debug renders: `--state sample|ringing|snoozed|off`), `Localization/Locales/` (its own
-`AlarmStr`, 30 languages). Tests: `Tests/AlarmConfigTests.cs`, `Tests/AlarmFaceTests.cs`, `Tests/AlarmMenuTests.cs` (run by `tests/Themia.Modules.Tests`); the
+`Preview/` (Debug renders: `--state sample|ringing|snoozed|off|once`), `Localization/Locales/` (its own
+`AlarmStr`, 30 languages). Tests: `Tests/AlarmConfigTests.cs`, `Tests/AlarmShownTests.cs`, `Tests/AlarmMenuTests.cs` (run by `tests/Themia.Modules.Tests`); the
 rules and the book under its config are the module host's `AlarmTests`.
 
 - **[S-4620]** An alarm widget (add menu: Time, [S-3511]) is **one** alarm (user decision; several
@@ -20,21 +20,25 @@ rules and the book under its config are the module host's `AlarmTests`.
   (`"mon"` … `"sun"`, Monday first; none means it rings once), on or off, a name, the sound (the
   timer's ringtones, default Bell), its level and the snooze (1–30 min, default 10), all in
   `AlarmConfig`. A new widget is 07:00, ringing once (no days), off, and needs no setting up.
-- **[S-4628]** The time is its value, the meridiem its unit ("6:45" and " AM"; a 24-hour time is all value,
-  `AlarmFace.Split`). Off, the time is secondary (no accent words while it rings). The card menu holds its controls
-  ([S-18690]): the switch, Snooze and Dismiss while it rings, Dismiss while it is snoozed. There is no alarm list
-  *(the list's rows, [S-1281] fade and per-row keys retired with it)*.
+- **[S-4628]** The time is its figure, the meridiem its unit ("6:45" and " AM"; a 24-hour time is all figure, root [S-21511]). Off, the time
+  is secondary. The card menu holds its buttons: the switch, Snooze and Dismiss while it rings, Dismiss while it is snoozed. There is no
+  alarm list *(the list's rows, [S-1281] fade and per-row keys retired with it)*.
 - **[S-4629]** *(Retired: the face by the tile's size and the time alone on XS; the face is the
   timers' one face, [S-11301].)*
-- **[S-11301]** *(Retired: its face on the timers' sized face; [S-18705].)* The value is sized on every figure an 8
-  with the language's wider meridiem where its clock writes one ("88:88 AM", `AlarmFace.Unit`; none on a 24-hour
-  clock). Tests `AlarmFaceTests.S18705_`.
-- **[S-18705]** **One item on the bases** (WR-59, WR-63; [S-18700]). Its Style picks the base: Row (the default),
-  Thin row, Tile; no gauge (an arc would mean nothing). The item: the alarm glyph (the accent while it rings), its
-  name ("Alarm" untitled), what it repeats on or is doing as its second line ("Weekdays", "Tomorrow", "Ringing",
-  "Snoozed until 6:54 AM", `AlarmWords.Hint`), its time as its value, no bar. Its one control is its switch; while it
-  rings Snooze (the primary) and Dismiss stand in its place, while it is snoozed Dismiss: after the time on the
-  row and the thin row (WR-64, WR-67), the primary alone at the tile's top right (WR-68, the time under its name). Tests `AlarmFaceTests.S18705_`.
+- **[S-11301]** *(Retired: its face on the timers' sized face, then a value sized on every figure an 8; [S-21520].)*
+- **[S-18705]** *(Retired 2026-12-23, WR-171: one item on the bases and its styles Row, Thin row, Tile; [S-21520]. A stored style is dropped at
+  load, with one line in the log.)*
+- **[S-21520]** **One design, on the timers' frame** (`AlarmShown`, root [S-21510]; WR-170, WR-172), 300 by 130 before anyone resizes it: its
+  name and its switch in the title bar, its time, beside it when it rings ("Tomorrow") and how long that is ("20h 3m"), its week
+  under it. The length is the time that passes, over midnight and over a change of the clock; a time already past today is tomorrow's.
+  Switched off it says "Off, weekdays when on" and makes up no next ring. While it rings it says so, in the caution colour in the smallest
+  cards, with when it stops by itself, and Snooze (the main one) and Dismiss stand in the week's place and in the switch's; snoozed, its
+  figure is when it rings again and it says when it first rang. Tests `AlarmShownTests.S21520_`.
+- **[S-21521]** **The week as its strip**: seven segments from the region's first day, the next ring's in the accent, the other days it rings on
+  faded, all of them grey while it is off. One that rings once has no week and says that it does not repeat. Tests
+  `AlarmShownTests.S21521_`.
+- **[S-21522]** **The rings after the next one**, at most seven, as rows in a higher card: the day and how far off it is ("Then Fri, Dec 25", "in 2
+  days"), under a heading once three fit. Tests `AlarmShownTests.S21522_`.
 - **[S-4630]** Keys: Space or Enter switch the alarm, or dismiss it while it rings or is snoozed; S
   snoozes it while it rings; Escape lets go. The minute tick turns "Today" into "Tomorrow".
 - **[S-4631]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it

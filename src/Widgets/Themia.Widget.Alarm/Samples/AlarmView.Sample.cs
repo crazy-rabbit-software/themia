@@ -13,12 +13,12 @@ internal sealed partial class AlarmView : IWidgetSample
         return Task.CompletedTask;
     }
 
-    /// <summary>The sample's weekday alarm (switched <paramref name="on"/> or off) at the sample moment, doing what <paramref name="status"/> says.</summary>
-    internal void HoldSample(bool on, Func<DateTime, AlarmStatus> status)
+    /// <summary>The sample's weekday alarm (switched <paramref name="on"/> or off) at the sample moment or <paramref name="at"/> that day, doing what <paramref name="status"/> says.</summary>
+    internal void HoldSample(bool on, Func<DateTime, AlarmStatus> status, bool repeats = true, TimeOnly? at = null)
     {
-        _config = new AlarmConfig { Style = _config.Style, Time = "06:45", Days = ["mon", "tue", "wed", "thu", "fri"], On = on, Label = "Wake up" };
+        _config = new AlarmConfig { Head = _config.Head, Time = "06:45", Days = repeats ? ["mon", "tue", "wed", "thu", "fri"] : null, On = on, Label = "Wake up" };
 
-        var now = SampleDay.Now.UtcDateTime;
+        var now = (at is { } time ? SampleDay.At(SampleDay.Today, time, TimeZoneInfo.Local) : SampleDay.Now).UtcDateTime;
         _clock = () => now;
         _previewStatus = status(now);
         Lay();

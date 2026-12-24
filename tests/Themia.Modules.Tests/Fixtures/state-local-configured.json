@@ -139,7 +139,13 @@
           "scale": 1,
           "config": {
             "kind": "alarm",
-            "style": "row",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "time": "07:30",
             "days": [
               "mon",
