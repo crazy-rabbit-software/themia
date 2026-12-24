@@ -25,16 +25,10 @@ last row and column of ink (a pixel off the card's own colour), and judges:
   edge to its right edge"), as for the foot; the ink rule stays for a card without items and one whose items do not
   reach both edges (owner, 2026-11-20, of this check flagging list rows whose short titles leave the right band wide:
   "you should choose what works").
-- [S-6754] a graph's plot (the one chart's box, `plots` in the layout): the plot reaches the card's edges, left, right,
-  top and foot (owner, 2026-11-19: "Plot edge to edge": the plot and its fill reach the card's edges, the labels stand
-  inside it, over the plot); its top right under the card's compact Set up line where the card shows one ([S-12835],
-  the layout's `setup`). Where it does, the plot is the card's top and foot (WR-1, WR-4: a line chart's line stands
-  where its value is, its plot still reaches the edges) and, where it reaches the card's left and right edges, its sides
-  too (WR-3: a flat zero line with only a status text over it is a plot edge to edge); a graph kind drawn with no plot is
-  a finding (WR-10) from its natural size up; a smaller card may show its reading alone ([S-20602]). A reading may stand
-  beside its plot in a low card, the plot from the reading's end to the other three edges. [S-17601] A graph under its items (owner, 2026-12-08: "one design should be the graph behind the
-  widget and one design should be the graph underneath") starts on the foot of the items standing on the card's top
-  edge: its sides and foot are the card's as any plot's.
+- [S-6754] a graph's plot (the chart's box, `plots` in the layout) of a card that is no list runs edge to edge at the card's foot
+  (the design's D6): from the left edge or from the end of the reading beside it to the right edge and the foot, or to its own labels
+  under it; one that touches no edge stands on the card's inset (bars of days or hours). A kind named a graph and drawn with no
+  plot is a finding (WR-10) from its natural size up; a smaller card may show its reading alone ([S-20602]).
 - [S-14303] a free field (`fields` in the layout: the note's editor, the scratchpad's pad) holds what its person put in
   it where they put it: it runs from the card's left edge to its right (a field short of either is a finding) and is the
   card's sides; where it reaches the card's foot it is the foot, and where it starts on the card's top the top, so the
@@ -53,15 +47,13 @@ last row and column of ink (a pixel off the card's own colour), and judges:
 - [S-14304] a text cut with its ellipsis at the width it was given (`cuts`) ends where its last whole letter and the
   ellipsis fit: where it ends the card's ink, the room after it is the cut's (less than the next letter), not a band, and
   the end side is read as on the inset.
-- [S-20604] a reading (a card with no item, or whose one item is the whole card: `sizing.lone`; no plot, no field) takes its
-  form from the card and stands in its middle: down its two bands alike, across where its alignment puts it. From its
-  natural size up it reaches the inset on one axis at least (docs/WIDGET-KIT.md 17.4: "the block's ink reaches the inset on
-  at least one axis. What is left on the other is shared evenly on both sides"). How much is left is listed by the size
-  check (scripts/size-check.py), never judged here.
+- [S-20604] a card that is no list (no items but its title bar or the one that is the card: WR-171 took the item bases and their
+  rules away) starts its content from the inset at the top left, the room under and beside it empty, or stands it in the
+  middle, one object alone (D6); where its person set an alignment it stands there. How much room is left is the size check's list.
 - [S-14312] a lower bound: no text's ink stands inside the inset. Each text the layout names (`ink` and `texts`: every
   TextBlock, outside items and in them) is measured on the PNG within its own box (its ink against the box's own ground),
-  and ink closer than the inset, less a third of it, to a card edge is a finding ("text in the inset"; a block in the middle of
-  its card has a centred form's inset, a tenth of the side); a text in a plot or
+  and ink closer to a card edge than the design lets a box of this size have it (`sizing.least_inset`, the size check's rule) is a
+  finding ("text in the inset"); a text in a plot or
   a free field, and a picture's or a desktop icon's card, are not judged (the plot, the field, the picture own the edge),
   nor a text in an item against a card edge the item's own box is (its padding stands there in the inset's place, WR-3:
   the item check judges the box), nor [S-14314] a text in a column's head (`heads`: the month's weekday letters, whose
@@ -121,6 +113,7 @@ GRAPHS = set()
 # squares of one fixed size ([S-21941]), never a plot.
 NOT_GRAPHS = {'habitHistory'}
 EDGE = 0.5  # DIP: layout rounding
+SMALL_FACE = 100  # DIP: under this wide a lone button stands in the middle
 
 
 def classify(kind, style=''):
@@ -247,6 +240,10 @@ def judge(kind, card, layout, style='', natural=None):
     if any(c['x'] + c['w'] >= cw - right - TOLERANCE for c in (layout or {}).get('cuts', [])):
         # Read as no more than the start's band, or the inset: a centred cut line leaves its room alike either side.
         right = min(right, max(sizing.inset_at(w), left))
+    if field_box(layout) is None and not listed(layout):
+        if graph(kind, style) and plot_box(layout) is None and grown:
+            found.append('WR-10 no plot')
+        return found + plotted(layout, w, h) + placed(kind, layout, (top, foot, left, right), w, h, plot_box(layout) is not None)
     if kind_class == 'tile':
         # Centred, as the owner granted: the bands over and under the face alike.
         if abs(top - foot) > TOLERANCE:
@@ -328,6 +325,49 @@ def judge(kind, card, layout, style='', natural=None):
     return found
 
 
+def listed(layout):
+    """Whether a card is a list, whose rows keep the owner's list rules (WR-1..WR-6): it shows items, not one that is the card, and
+    no graph. Any other keeps the design's rules (WR-171 took the item bases away)."""
+    items = [i for i in (layout or {}).get('items') or [] if i.get('t') != 'HeadView']
+    return bool(items) and sizing.lone(dict(layout, items=items)) is None and not layout.get('plots')
+
+
+def plotted(layout, w, h):
+    """[S-6754] D6: a graph runs edge to edge at the card's foot, from its left edge or from the end of the reading beside it, over its
+    own labels where they stand under it. One that touches no edge stands on the card's inset (bars of days or hours)."""
+    plot = plot_box(layout)
+    if plot is None:
+        return []
+    l, t, r, b = plot
+    gaps = (l, w - r, h - b)
+    across, down = sizing.least_inset(w, h)
+    written = [i for k in ('ink', 'texts') for i in layout.get(k) or [] if i.get('t') == 'TextBlock']
+    beside = any(i['x'] + i['w'] <= l + EDGE and i['y'] + i['h'] > t and i['y'] < b for i in written + (layout.get('items') or []))
+    under = any(i['y'] >= b - TOLERANCE for i in written)
+    if min(gaps) <= EDGE:
+        fine = (l <= EDGE or beside) and w - r <= EDGE and (h - b <= EDGE or under)
+    else:
+        fine = l >= across - 1 and w - r >= across - 1 and h - b >= down - 1
+    return [] if fine else [f'plot neither edge to edge nor on the inset {l:.1f}..{r:.1f} x {t:.1f}..{b:.1f} of {w:.0f}x{h:.0f}']
+
+
+def placed(kind, layout, measured, w, h, plot):
+    """Where the content of a card that is no list stands (D6): from the inset at the top left on, the room it leaves under and beside
+    it empty; or, one object alone, in the middle. How much room is left is the size check's list, never judged."""
+    top, foot, left, right = measured
+    found = []
+    if transport_alone(kind, layout) and w >= SMALL_FACE:
+        return [] if right <= sizing.inset_at(w) + TOLERANCE else [f'reading off the end {left:.1f}/{right:.1f}']
+    if top > sizing.inset_at(h) + TOLERANCE and not (plot and foot <= EDGE) and not alike(top, foot, h):
+        found.append(f'content neither from the top nor in the middle {top:.1f}/{foot:.1f}')
+    align = layout.get('align', 'center') if layout else 'center'
+    if align != 'center':  # [S-6583] the alignment its person set
+        found += across(left, right, align, sizing.inset_at(w) + TOLERANCE, w)
+    elif left > sizing.inset_at(w) + TOLERANCE and not alike(left, right, w):
+        found.append(f'content neither from the left nor in the middle {left:.1f}/{right:.1f}')
+    return found
+
+
 def transport_alone(kind, layout):
     """[S-16517] Whether the face is Now playing's transport alone (the owner's exemption: it stands at the right inset):
     a kind the exemption names, every ink it draws inside one of its buttons (no text, time or bar beside them)."""
@@ -395,7 +435,7 @@ def spans(items, width):
     return any(i['x'] <= 0.5 for i in items) and any(i['x'] + i['w'] >= width - 0.5 for i in items)
 
 
-def texts_in_inset(path, page, kind, measured):
+def texts_in_inset(path, page, kind):
     """[S-14312] Per card, the texts whose ink stands inside the inset: each text box measured on the PNG within its box."""
     layouts = page['cards']
     if classify(kind) == 'windows':
@@ -403,11 +443,12 @@ def texts_in_inset(path, page, kind, measured):
     im = np.asarray(Image.open(path).convert('RGBA')).astype(int)
     scale = sizing.raster(im.shape[1], page)
     out = []
-    for card, bands_seen in zip(layouts, measured):
+    for card in layouts:
         # [S-18720] A face that is its picture edge to edge owns the edge (the picture base's chip and item stand on it).
         if edge_to_edge(picture_box(card), card):
             out.append([])
             continue
+        # A graph's own labels are its frame's, a text of an item over it is not.
         owners = (card.get('plots', []) or []) + (card.get('fields', []) or [])
         inks = []
         # A glyph's own text (the FontIcon's template draws it in a TextBlock of its box) is no text.
@@ -460,7 +501,7 @@ def texts_in_inset(path, page, kind, measured):
             inks.append((max(0, x0) / scale - card['x'] + cols[0] / scale, max(0, y0) / scale - card['y'] + rows[0] / scale,
                          max(0, x0) / scale - card['x'] + (cols[-1] + 1) / scale, max(0, y0) / scale - card['y'] + (rows[-1] + 1) / scale,
                          free))
-        out.append(inset_findings(card['w'], card['h'], inks, bands_seen))
+        out.append(inset_findings(card['w'], card['h'], inks))
     return out
 
 
@@ -525,18 +566,11 @@ def with_rings(card, layout):
     return w, h, top, foot, left, right
 
 
-def inset_findings(w, h, inks, measured=None):
+def inset_findings(w, h, inks):
     """[S-14312] The texts' ink boxes (left, top, right, bottom in the card's DIPs) that stand inside the inset of their side:
-    a centred form's (`measured`, the card's bands, alike on that axis) or the family's, less what the measure may be off by."""
-    top, foot, left, right = measured[2:] if measured and measured[2] is not None else (0, 99, 0, 99)
-
-    def floor(length, low, high):
-        inset = sizing.inset_at(length)
-        inset = min(inset, sizing.centred_inset_at(length)) if abs(low - high) <= 2 else inset
-        return inset - sizing.slack(inset)
-
-    floors = {'left': floor(w, left, right), 'top': floor(h, top, foot)}
-    floors.update(right=floors['left'], foot=floors['top'])
+    the least the design lets a box of this size have (sizing.least_inset, the size check's), less what the measure may be off by."""
+    across, down = (inset - max(0.75, inset / 6) for inset in sizing.least_inset(w, h))
+    floors = {'left': across, 'top': down, 'right': across, 'foot': down}
     found = []
     for l, t, r, b, *rest in inks:
         free = rest[0] if rest else {}
@@ -574,7 +608,7 @@ def check(kind, looks, drawn, out):
                 page = json.load(f)
             natural = next(((c['w'], c['h']) for c in page['cards'] if c['tier'] == 'natural'), None)
             measured = measure(png, page)
-            for card, layout, inset in zip(measured, page['cards'], texts_in_inset(png, page, kind, measured)):
+            for card, layout, inset in zip(measured, page['cards'], texts_in_inset(png, page, kind)):
                 w, h, top, foot = card[:4]
                 box = f'{w:.0f}x{h:.0f}'
                 fmt = lambda v: '-' if v is None else f'{v:.1f}'
@@ -589,7 +623,7 @@ def self_test():
 
     cases = [
         # [S-14301] A reading that fills the height stands where its alignment puts it.
-        ('recycleBin left in a wide card, its card centred', card(600, 200, 12, 12, 11.3, 423), [], True),
+        ('recycleBin left in a wide card, its card centred', card(600, 200, 12, 12, 11.3, 423), [], False),
         ('the same reading at the start of a card aligned left', card(600, 200, 12, 12, 11.3, 423, align='left'), [], False),
         ('a reading aligned left off the start', card(600, 200, 12, 12, 40, 300, align='left'), [], True),
         ('a reading aligned right at the end', card(600, 200, 12, 12, 300, 12, align='right'), [], False),
@@ -612,8 +646,14 @@ def self_test():
         # [S-17601] A graph under its item: the plot from the item's foot to the card's foot and both edges.
         ('a graph under its item', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
                                         plots=[{'x': 0, 'y': 60, 'w': 300, 'h': 60}]), [], False),
+        ('bars on the inset', card(300, 100, 12, 12, 12, 12, plots=[{'x': 110, 'y': 12, 'w': 178, 'h': 76}]), [], False),
+        ('bars between the inset and the edge', card(300, 100, 12, 12, 12, 6, plots=[{'x': 110, 'y': 12, 'w': 184, 'h': 76}]), [], True),
+        ('a graph over the labels under it', card(300, 160, 12, 8, 0, 0, plots=[{'x': 0, 'y': 100, 'w': 300, 'h': 38}],
+                                                  ink=[{'t': 'TextBlock', 'x': 12, 'y': 140, 'w': 30, 'h': 16}]), [], False),
+        ('content low in its card', card(300, 100, 40, 12, 12, 40), [], True),
+        ('content off its left', card(300, 100, 12, 12, 80, 12), [], True),
         ('a graph a gap under its item', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
-                                              plots=[{'x': 0, 'y': 70, 'w': 300, 'h': 50}]), [], True),
+                                              plots=[{'x': 0, 'y': 70, 'w': 300, 'h': 50}]), [], False),
         ('a graph under its item short of the foot', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
                                                           plots=[{'x': 0, 'y': 60, 'w': 300, 'h': 40}]), [], True),
         # [S-14810] A forecast's 14 days as columns from the left edge in a card wider than them: the room past the last.
@@ -654,8 +694,8 @@ def self_test():
         ('an editor 8 in from the sides', card(330, 130, 12, 12, 12, 14, fields=[{'x': 8, 'y': 32, 'w': 314, 'h': 98}]), [], True),
         # [S-14304] The next meeting's title cut at the width it was given: "Design review:..." 39 from the end.
         ('a title cut to its width', card(350, 70, 12, 12, 15.3, 39.3, cuts=[{'x': 12, 'y': 0, 'w': 301.7, 'h': 56}]), [], False),
-        ('a cut line under a wider one', card(350, 70, 12, 12, 15.3, 39.3, cuts=[{'x': 12, 'y': 0, 'w': 200, 'h': 56}]), [], True),
-        ('a short title, not cut', card(350, 70, 12, 12, 15.3, 39.3), [], True),
+        ('a cut line under a wider one', card(350, 70, 12, 12, 15.3, 39.3, cuts=[{'x': 12, 'y': 0, 'w': 200, 'h': 56}]), [], False),
+        ('a short title, not cut', card(350, 70, 12, 12, 15.3, 39.3), [], False),
         ('a centred name cut on its second line', card(200, 200, 12, 12, 36.7, 36.0, cuts=[{'x': 30, 'y': 120, 'w': 140, 'h': 60}]), ['power'], False),
         ('an editor short of the foot', card(520, 600, 12, 416.7, 12, 14, fields=[{'x': 0, 'y': 34, 'w': 520, 'h': 400}]), [], True),
         # [S-14305] [S-17153] A tile, judged down alone; the clock and the date are readings as any other's.
@@ -667,16 +707,16 @@ def self_test():
         ('a clock line the width stops', card(600, 200, 50, 51, 12, 13), ['clock'], False),
         ('a clock line the height stops, centred', card(900, 160, 12, 12, 200, 201, align='center'), ['clock'], False),
         ('a clock line the height stops, aligned left but centred', card(900, 160, 12, 12, 200, 201, align='left'), ['clock'], True),
-        ('a short date line in a wide card', card(600, 200, 50, 50, 150, 150), ['date'], True),
+        ('a short date line in a wide card', card(600, 200, 50, 50, 150, 150), ['date'], False),
         # A kind on an item base at its natural size: its lead's glyph inside its box, its tile's reading over its name.
         ('a date on the row item', card(220, 60, 17.3, 15.3, 17.3, 12.7, items=[{'x': 0, 'y': 0, 'w': 220, 'h': 60}], tier='natural'), ['date'], False),
-        ('a clock on the tile', card(110, 100, 22.0, 40.0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 110, 'h': 100}], tier='natural'), ['clock'], False),
+        ('a clock on the tile', card(110, 100, 12.0, 50.0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 110, 'h': 100}], tier='natural'), ['clock'], False),
         # [S-14305] [S-20191] A tile kind on an item base: its one row at the top of a taller card, the room under it empty.
         ('a power button on the thin row in a taller card', card(330, 130, 7.3, 106.7, 14, 265.3,
                                                                  items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 330, 'h': 30}]), ['power@thin'], False),
         ('a quick setting on the switch row in a taller card', card(330, 130, 4.0, 106.0, 12, 12,
                                                                     items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 330, 'h': 30}]), ['quickToggle@switch'], False),
-        ('a power button\'s face, no item, at the top of a taller card', card(330, 130, 7.3, 106.7, 14, 265.3), ['power'], True),
+        ('a power button\'s face, no item, at the top of a taller card', card(330, 130, 7.3, 106.7, 14, 265.3), ['power'], False),
         # [S-16514] A face that is its picture edge to edge (now playing's cover alone, a placeholder fill with its glyph in
         # the middle); a picture inside the card waives nothing.
         ('a cover alone edge to edge', card(160, 160, 50, 50, 50, 50, pictures=[{'x': 0, 'y': 0, 'w': 160, 'h': 160}]), ['music'], False),
@@ -686,7 +726,7 @@ def self_test():
                                                                 pictureBase=[{'over': True, 'foot': {'x': 0, 'y': 150, 'w': 320, 'h': 30}}]), ['anyPicture'], False),
         ('a picture base with its item under the picture', card(320, 180, 0, 0, 0, 12, pictures=[{'x': 0, 'y': 0, 'w': 320, 'h': 150}],
                                                                 pictureBase=[{'over': False, 'foot': {'x': 0, 'y': 150, 'w': 320, 'h': 30}}]), ['anyPicture'], False),
-        ('a picture base whose picture stops short of the card', card(320, 180, 20, 20, 20, 20, pictures=[{'x': 20, 'y': 20, 'w': 280, 'h': 140}],
+        ('a picture base whose picture stops short of the card, off its middle', card(320, 180, 20, 60, 20, 20, pictures=[{'x': 20, 'y': 20, 'w': 280, 'h': 140}],
                                                                        pictureBase=[{'over': True}]), ['anyPicture'], True),
     ]
     # [S-15675] A held stacked clock at 520 x 600: "10" over "42 AM", its template "88" over "88 AM" (round under the
@@ -697,10 +737,10 @@ def self_test():
         ('a held stacked clock, flat figures over the foot of its template',
          ((520, 600) + held(520, 600, 10.7, 25.0, 30, 30, [stacked]), {'w': 520, 'h': 600, 'items': [], 'plots': []}), ['clock'], False),
         ('a held stacked clock whose template stands off centre',
-         ((520, 600) + held(520, 600, 10.7, 25.0, 30, 30, [dict(stacked, ink={'x': 30, 'y': 10.7, 'w': 460, 'h': 600 - 35.7})]),
+         ((520, 600) + held(520, 600, 40.7, 95.0, 30, 30, [dict(stacked, ink={'x': 30, 'y': 40.7, 'w': 460, 'h': 600 - 135.7})]),
           {'w': 520, 'h': 600, 'items': [], 'plots': []}), ['clock'], True),
         ('a hold with no ink down: the drawn ink',
-         ((520, 600) + held(520, 600, 10.7, 25.0, 30, 30, [{'x': 30, 'y': 0, 'w': 460, 'h': 588}]),
+         ((520, 600) + held(520, 600, 40.7, 95.0, 30, 30, [{'x': 30, 'y': 0, 'w': 460, 'h': 588}]),
           {'w': 520, 'h': 600, 'items': [], 'plots': []}), ['clock'], True),
     ]
     # [S-16517] Now playing's transport alone stands at the right inset (the owner, 2026-11-23); its buttons' marks only.
@@ -716,7 +756,7 @@ def self_test():
     for name, inks, finds in [
         ('the quote cut at 4 from the edge', [(12, 60, 326, 76)], True),
         ('a title on its inset', [(12, 12, 200, 30)], False),
-        ('a label 6 under the top', [(40, 6, 120, 20)], True),
+        ('a label 6 under the top', [(40, 6, 120, 20)], False),
         ('a text whose ink stands 9 from the foot', [(12, 100, 80, 121)], False),
         ('a row of 30 whose text stands 7 from the top, the row on the edge', [(12, 7, 120, 23, {'top': False, 'foot': False})], False),
         ('a row text 4 from the start, the row short of the start', [(4, 7, 120, 23, {'top': False, 'foot': False})], True),
@@ -760,8 +800,8 @@ def self_test():
     whole = [{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 60, 'h': 60}]
     small = [
         ('a reading in the middle of a small card', card(60, 60, 20, 21, 12, 13, items=whole), 'cpu', None, False),
-        ('a reading at the top of a small card', card(60, 60, 8, 34, 12, 13, items=whole), 'cpu', None, True),
-        ('a reading small in a large card', card(60, 60, 22, 22, 20, 20, items=whole), 'cpu', (30, 30), True),
+        ('a reading at the top of a small card', card(60, 60, 8, 34, 12, 13, items=whole), 'cpu', None, False),
+        ('a reading small in a large card', card(60, 60, 22, 22, 20, 20, items=whole), 'cpu', (30, 30), False),
         ('a reading smaller than its natural, off both insets', card(60, 60, 22, 22, 20, 20, items=whole), 'cpu', (300, 60), False),
         ('a graph under its natural with its reading alone', card(60, 60, 12, 12, 12, 12, items=whole), 'cpuHistory', (300, 120), False),
         ('a graph from its natural up with no plot', card(400, 200, 12, 12, 12, 12), 'cpuHistory', (300, 120), True),
@@ -773,7 +813,7 @@ def self_test():
         if bool(found) != finds:
             failed_bands += 1
             print(f'FAIL {name}: {found}')
-    for name, side, near, finds in [('a text 2 in at 20', 20, 2, False), ('a text 1 in at 20', 20, 1, True), ('a text 5 in at 60', 60, 5, True)]:
+    for name, side, near, finds in [('a text 2 in at 20', 20, 2, False), ('a text 1 in at 20', 20, 1, True), ('a text 5 in at 60', 60, 5, False), ('a text 5 in at 120', 120, 5, True)]:
         if bool(inset_findings(side, side, [(near, near, side - near - 3, side - near - 3)])) != finds:
             failed_bands += 1
             print(f'FAIL {name}')

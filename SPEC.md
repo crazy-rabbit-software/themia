@@ -1505,7 +1505,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   drawn off the chart marked one, `PlotMark`, reaches the card's edges, its top right under the card's Set up line where
   it shows one; where it does it is the card's top and foot, and where it reaches the card's left and right edges its
   sides too: a graph with no data yet, its status text over a flat zero line, is a plot edge to edge, never a WR-3
-  finding of the text's short ink).
+  finding of the text's short ink). *Amended 2026-12-24 (WR-171): in a card that is no list the plot runs edge to edge at the foot, its
+  top free, or stands on the card's inset as bars; its content starts at the top left or stands in the middle.*
 - **[S-6755]** **One band sizing** (owner, 2026-11-20: unify the history charts' sizes, each kind's natural kept close):
   a history band drawn the card's edge to edge is sized by one rule, `ChartSizing.Band(keeps)`: 200..480 wide (a new one
   280), as tall as its band, 48 at its least and 72 in a new card (200 at its stated most), and what its chart keeps free
