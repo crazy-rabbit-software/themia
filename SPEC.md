@@ -17336,6 +17336,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   width from 110 to 700.
 - **[S-22487]** **The last glyph on a card's edge** (`ToolLine.Flush`): where the bar runs edge to edge ([S-19904]) the title's first letter and the last
   glyph stand on the card's edges alike; a button's box ends there, its glyph at the box's end, since a card cuts what is past it.
+  A line button shows its fill under a render's `--hover` and `--pressed` too ([S-12831]).
 - **[S-22484]** **A title's shorter word** (`HeadView.ShortTitle`, `HeadForms.Shortens`): a kind may say one for its own title ("Air" for "Air
   quality"); it stands where the title does not fit whole, after the search and the chevron have left and before the type goes down
   ([S-20792]). A name the user gave has none. In a rolled-up bar (`HeadForms.Up`) what left stays gone: neither the shorter word nor the
