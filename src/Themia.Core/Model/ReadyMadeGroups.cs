@@ -154,8 +154,9 @@ public static class ReadyMadeGroups
     [
         new("weatherNow", new(0, 0, 330, 60)),
         .. Metrics(60, 330, "weatherHighLow", "weatherWind"),
-        new("weatherForecast", new(0, 60 + (2 * Row), 330, HeadLayout.NaturalBand + 150)),
-        new("rainNextHour", new(0, 240 + (2 * Row), 330, 120)),
+        // Its sentence over six whole days.
+        new("weatherForecast", new(0, 60 + (2 * Row), 330, HeadLayout.NaturalBand + 240)),
+        new("rainNextHour", new(0, 330 + (2 * Row), 330, 120)),
     ]) { Starter = 3, Title = Str.Groups_Recipe_Weather };
 
     /// <summary>
