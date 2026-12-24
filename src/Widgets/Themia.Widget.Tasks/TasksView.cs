@@ -171,7 +171,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private KitScreen NoLists() => Stated(KitScreenKind.Empty, _account?.Label is not { } who ? TasksStr.WidgetsC_Tasks_NoListsThisAccount.Text() : TasksStr.WidgetsC_Tasks_NoLists.Format(("account", who)));
 
-    private KitScreen ListsFailed() => Stated(KitScreenKind.Problem, Explain(_listsFailure), fix: new KitFix(TasksStr.Connect_TryAgain.Text(), Refresh));
+    private KitScreen ListsFailed() => Unread(_listsFailure);
 
     private KitScreen NoLocalList() => Stated(KitScreenKind.Empty, TasksStr.WidgetsC_Tasks_PickLocal.Text(), fix: new KitFix(TasksStr.WidgetsC_Tasks_StartList.Text(), StartLocalList));
 
@@ -179,7 +179,18 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private KitScreen Failed() => _feed?.Failure?.Error is AccountError.SignInRequired or AccountError.UnknownAccount
         ? Stated(KitScreenKind.Problem, Explain(_feed?.Failure), accounts: true)
-        : Stated(KitScreenKind.Problem, Explain(_feed?.Failure), fix: new KitFix(TasksStr.Connect_TryAgain.Text(), Refresh));
+        : Unread(_feed?.Failure);
+
+    /// <summary>[S-22529] [S-22523] What could not be read, to try again; for want of a network with its picture and its short words.</summary>
+    private KitScreen Unread(AccountException? failure)
+    {
+        var offline = failure?.ToFetchStatus() == FetchStatus.Offline;
+        return Stated(KitScreenKind.Problem, Explain(failure), fix: new KitFix(TasksStr.Connect_TryAgain.Text(), Refresh)) with
+        {
+            Offline = offline,
+            Shorter = offline ? FetchState.Shorter(FetchStatus.Offline) : [],
+        };
+    }
 
     /// <summary>[S-603] One list on this PC is shown (or none is left to show), with its own order.</summary>
     private bool IsLocal => _config.Source == TaskSource.Local && !Merged;
