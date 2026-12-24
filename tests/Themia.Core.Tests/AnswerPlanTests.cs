@@ -191,6 +191,56 @@ public sealed class AnswerPlanTests
         Assert.Contains(AnswerPlan.Lay(Card(AnswerLine.Caption("Until"), AnswerLine.Caption("tonight")), new AnswerBox(60, 160, 0), Measure).Pieces, p => p.Text?.Words == (stands ? "tonight" : "130"));
     }
 
+    /// <summary>What a wider card has as its rows a narrow one says in lines, each from where a panel as high has that row, its line of marks counted.</summary>
+    [Fact]
+    public void S21181_a_narrow_card_says_a_row_from_where_a_panel_as_high_has_it()
+    {
+        foreach (var marks in new[] { 0, 12 })
+        {
+            var sheet = Air("Friday", "Fair") with
+            {
+                MarkLine = marks,
+                Rowed = [AnswerLine.Caption("Pollen") with { Row = 1 }, AnswerLine.Caption("UV") with { Row = 2 }],
+            };
+            for (var height = 100; height <= 500; height += 2)
+            {
+                var rows = Lay(300, height, sheet).Pieces.SelectMany(p => p.Facts).Count();
+                foreach (var width in new[] { 60, 120 })
+                {
+                    var words = Lay(width, height, sheet).Pieces.Select(p => p.Text?.Words).ToList();
+                    Assert.True(words.Contains("Pollen") == rows >= 1 && words.Contains("UV") == rows >= 2, $"{marks} {width}x{height}, {rows} rows: {string.Join(" / ", words)}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21181_lines_that_refer_go_down_to_the_legible_floor_together()
+    {
+        var sheet = Air("Friday", "Fair") with
+        {
+            Stack = [AnswerLine.Caption("Air"), AnswerLine.Strong("25"), AnswerLine.Caption("Fair")],
+            StackMore = [AnswerLine.Caption("Through") with { Refers = true }, AnswerLine.Caption("Saturday") with { Refers = true }],
+        };
+
+        // Eight letters are 50 on Caption and 37 on the floor.
+        Assert.Equal(ScaleFloor.Text, Lay(60, 160, sheet).Pieces.Single(p => p.Text?.Words == "Saturday").Step.FontSize);
+        Assert.Equal(AnswerType.Caption, Lay(80, 160, sheet).Pieces.Single(p => p.Text?.Words == "Saturday").Step);
+        Assert.DoesNotContain(Lay(50, 160, sheet).Pieces, p => p.Text?.Words is "Through" or "Saturday");
+    }
+
+    [Fact]
+    public void S21182_a_rows_figure_that_names_itself_has_no_second_name_and_leaves_the_line_the_whole_width()
+    {
+        var sheet = Air("Friday", "Fair") with { RowMark = default, MarkLine = 0 };
+        var wide = Enumerable.Range(16, 65).Select(w => w * 10).Where(w => Lay(w, 60, sheet).Pieces.Any(p => p.Text?.Words == "25 EU index")).ToList();
+        Assert.NotEmpty(wide);
+        Assert.All(wide, w => Assert.DoesNotContain(Lay(w, 60, sheet).Pieces, p => p.Text?.Words == "EU index"));
+
+        var least = Lay(wide[0], 60, sheet).Pieces;
+        Assert.True(least.Any(p => p.Text?.Words == "Risky on Friday evening"), string.Join(" / ", least.Select(p => p.Text?.Words)));
+    }
+
     [Fact]
     public void S21186_an_old_reading_says_so_in_every_form_that_says_more_than_its_figure()
     {

@@ -416,14 +416,19 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         {
             IReadOnlyList<AnswerLine> lines = [.. sheet.Stack, .. Tall >= PanelHeight ? sheet.StackMore : [], .. Rowed];
             var side = box.Bare ? 0 : FamilySpace.S2;
-            Lines(lines, side, Tall >= TopStack ? side : null, box.Body);
+            Lines(InRows(lines), side, Tall >= TopStack ? side : null, box.Body);
         }
 
         public void TwoLines() => Lines(sheet.TwoLines ?? [.. sheet.Stack.Take(2)], _inset, null, box.Body);
 
         /// <summary>[S-21181] The lines a narrow card adds once a panel as high, under its title bar, has room for a row over its graph.</summary>
-        private IReadOnlyList<AnswerLine> Rowed
-            => box.Body + LayoutMath.Tolerance >= (HeadLayout.NaturalBand * Scale) + BlockBand + CardForms.Row + (sheet.Graph ? sheet.GraphLeast * Scale : 0) ? sheet.Rowed : [];
+        private IReadOnlyList<AnswerLine> Rowed => PanelRows >= 1 ? sheet.Rowed : [];
+
+        /// <summary>[S-21181] The rows of facts a panel as high as this narrow card has over its graph, under its title bar.</summary>
+        private double PanelRows
+            => (box.Body + LayoutMath.Tolerance - (HeadLayout.NaturalBand * Scale) - BlockBand - (sheet.MarkLine > 0 ? sheet.MarkLine + FamilySpace.S1 : 0) - (sheet.Graph ? sheet.GraphLeast * Scale : 0)) / CardForms.Row;
+
+        private IReadOnlyList<AnswerLine> InRows(IReadOnlyList<AnswerLine> lines) => [.. lines.Where(l => l.Row <= Math.Max(0, PanelRows))];
 
         public void Tile()
         {
@@ -437,7 +442,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var over = sheet.TileFootEdge || box.Bare ? 0 : TileFootOver;
             var top = Math.Floor(box.Body - over - sheet.TileFoot);
             var keeps = sheet.KeepsFigure && sheet.TileFoot > 0;
-            var foot = Lines([.. sheet.Tile, .. Rowed], _inset, _inset, keeps ? top : box.Body);
+            var foot = Lines(InRows([.. sheet.Tile, .. Rowed]), _inset, _inset, keeps ? top : box.Body);
             var under = keeps ? foot + FamilySpace.S1 + sheet.TileFoot + FamilySpace.S2 : foot;
             if (sheet.Graph && Tall >= GraphTile && Graph(under + FamilySpace.S2))
             {
@@ -459,6 +464,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             }
         }
 
+        /// <summary>The steps of a line that refers to the one over it: down to the legible floor, as that one's, before both go.</summary>
+        private static IReadOnlyList<TypeStep> Referring(AnswerLine line) => [.. AnswerType.Down(line.Step), AnswerType.Least with { SemiBold = line.Step.SemiBold }];
+
         /// <summary>Lines under one another from <paramref name="top"/> (null: in the middle), those that fit over <paramref name="foot"/>; where they end.</summary>
         private double Lines(IReadOnlyList<AnswerLine> lines, double side, double? top, double foot)
         {
@@ -472,10 +480,10 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 if (line.Refers && at >= checkedTo)
                 {
                     // Lines that say something of the one over them stand with it and together, or not at all.
-                    var run = lines.Skip(at).TakeWhile(l => l.Refers).ToList();
+                    var run = lines.Skip(at).TakeWhile(l => l.Refers && l.Row == line.Row).ToList();
                     checkedTo = at + run.Count;
                     if (!stood || height + run.Sum(l => l.Over + Math.Ceiling(l.Step.LineHeight)) > foot - (top ?? 0) + LayoutMath.Tolerance
-                        || run.Any(l => AnswerType.Fit([.. l.Wordings, .. l.Else], room, AnswerType.Down(l.Step), measure) is null))
+                        || run.Any(l => AnswerType.Fit([.. l.Wordings, .. l.Else], room, Referring(l), measure) is null))
                     {
                         at = checkedTo - 1;
                         continue;
@@ -484,7 +492,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
                 var pictured = line.Picture && !(Marks && AtCorner);
                 var beside = line.Wordings.Count > 0 && (line.Picture || (placed.Count == 0 && Marks && AtCorner)) ? FamilyShape.Icon + (side < _inset ? FamilySpace.S1 : FamilySpace.S2) : 0;
-                var steps = AnswerType.Down(line.Step);
+                var steps = line.Refers ? Referring(line) : AnswerType.Down(line.Step);
                 var words = AnswerType.Fit(line.Wordings, room - beside, steps, measure) ?? AnswerType.Fit(line.Else, room - beside, steps, measure);
                 if (words is null && pictured && beside > 0)
                 {
@@ -604,7 +612,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var room = right - left;
             var lines = sheet.RowLine ?? sheet.Line;
             AnswerText? line = old ? sheet.Stale!
-                : sheet.RowMark.Width > 0 ? null
+                : sheet.RowMark.Width > 0 || sheet.RowFigure is not null ? null
                 : Named(room, Math.Max(Room(sheet.Answer[0], AnswerType.Strong), Longest(figure is null ? Unfigured(lines) : lines)));
             var end = End();
             var (answer, sub) = Both();
@@ -756,14 +764,16 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             {
                 // Beside its marks a row says what it is told to say there or has none: they never cost the line a figure.
                 var ways = figure is null && mark.Width <= 0 ? Unfigured(lines) : lines;
-                var says = AnswerType.Fit(ways, room - end, [AnswerType.Caption], measure);
+                // An end of one line leaves the whole width to the line under the sentence.
+                var below = line is null && mark.Width <= 0 ? room : room - end;
+                var says = AnswerType.Fit(ways, below, [AnswerType.Caption], measure);
                 if (end > 0 && (says is not null || ways.Count == 0) && AnswerType.Fit(sheet.Answer, room - end, [AnswerType.Strong], measure) is { } answers)
                 {
                     return (answers, says);
                 }
 
                 return end > 0 && sheet.KeepsFigure && figure is not null && sheet.NarrowLine is { } ends
-                    && Subject(room - end, [AnswerType.Strong], sheet.Answer) is { Shortened: true } brief && AnswerType.Fit(ends, room - end, [AnswerType.Caption], measure) is { } until
+                    && Subject(room - end, [AnswerType.Strong], sheet.Answer) is { Shortened: true } brief && AnswerType.Fit(ends, below, [AnswerType.Caption], measure) is { } until
                         ? ((brief.Text, brief.Step, brief.Width), until)
                         : (null, null);
             }
