@@ -125,10 +125,10 @@ public sealed class AddPageTests
         Assert.Equal(AddSectionKind.Widgets, system[1].Kind);
         Assert.All(system.Skip(2), s => Assert.Equal(AddSectionKind.Family, s.Kind));
 
-        // A subject's groups: CPU and This PC both stand in System.
+        // A subject's groups: CPU details and This PC both stand in System.
         var groups = system[0].Tiles.Cast<AddGroupTile>().Select(t => t.Group.Id).ToList();
         Assert.Contains("thisPc", groups);
-        Assert.Contains("cpu", groups);
+        Assert.Contains("cpuDetails", groups);
 
         // [S-17430] The CPU's reading and its lists are the subject's own widgets; the ping's facts a family under its name.
         Assert.Contains(new AddWidgetTile(new WidgetId("cpu")), system[1].Tiles);

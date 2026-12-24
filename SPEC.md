@@ -9775,15 +9775,13 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   as wide as the old card and tighter, each history the reading's own Graph below (one widget, 120 tall, [S-17603];
   owner, 2026-12-11, WR-58: the old single metrics that drew it under the reading are gone, "only remove the ones that
   have a replacement implemented already"; no group shows a reading twice) or the ping's metric drawing Line ([S-14713],
-  64 tall, 200 wide at least: a metric's least width; a reading the item's 60, [S-17190]): **CPU** (`cpu` in Graph below,
-  240 wide), **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
-  **Memory** (`memory` in Graph below, 240 wide), **Memory details** (`memory` over three metrics, 260 wide),
-  **GPU** (`gpu` in Graph below, 240 wide), **GPU details** (`gpu` over its four metrics, 260 wide),
-  **Disk** (`disk` in Graph below, 300 wide), **Network** (`network` over the Download widget in Graph below, `networkDownload`, [S-1194], 344 wide),
+  64 tall, 200 wide at least: a metric's least width; a reading the item's 60, [S-17190]): **CPU details** (`cpu` 240 × 60 over its four metrics, [S-14607]),
+  **Memory details** (`memory` over three metrics, 260 wide),
+  **GPU details** (`gpu` over its four metrics, 260 wide),
+  **Network** (`network` over the Download widget in Graph below, `networkDownload`, [S-1194], 344 wide),
   **Network details** (`network` over its four metrics over `networkAdapters` of two device items, 344 wide),
-  **Ping** (`ping` over `pingAverage`, 260 wide), **Ping details** (`ping` over its four metrics), **Battery**
-  (`battery` alone, the battery widget having no graph, 280 wide), **Battery details** (`battery` over its four metrics), **Drive**
-  (`drive` over its four metrics, 260 wide).
+  **Ping** (`ping` over `pingAverage`, 260 wide), **Ping details** (`ping` over its four metrics), **Battery details** (`battery` over its four metrics), **Drive**
+  (`drive` over its four metrics, 260 wide). A reading alone is no group ([S-2472]): it is its widget.
 
 ## System details (SYS-DETAILS)
 
@@ -12420,7 +12418,8 @@ placement they will just be a collection of regular widgets like any others").
   1080p, a 150 % 1440p and a 1280 × 720 display, the grid on and off, it lands every widget loose, selected,
   clean to load validation, with no group key in the state, its page the page of several.
 - **[S-2472]** **Rules** every recipe keeps (`ReadyMadeGroupsTests`): every kind installed and every
-  config property one its kind has; two widgets or more; no two boxes overlapping; every widget touching
+  config property one its kind has; two widgets or more (one widget is no group: CPU, Memory, GPU, Disk, Battery and Stocks went when their
+  widget's own title bar said the name and their header left, [S-21303]; the widget itself is in the add menu); no two boxes overlapping; every widget touching
   another, so the recipe draws as one panel ([S-2240]); the whole within a 1280 × 720 work area. A build
   lacking one of a recipe's kinds leaves the recipe out whole.
 - **[S-2473]** **The add page** ([S-13610]): the starters first on Start ([S-11703]), every recipe under
@@ -13037,7 +13036,7 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
 - **[S-11172]** **The family's ready-made groups**, each the old card's atoms touching as one panel
   (the first carries the header, the others none; [S-2472]): **Weather** (the reading over its facts),
   **Sun** (the answer and its path, given the header, over its times), **Moon** (the answer over its times), **Air quality** (the index over its readings),
-  **Weather facts** (every weather fact, [S-14607]), **Exchange rates** (the rate over its 90 days), **Stocks** (the price over its chart), and
+  **Weather facts** (every weather fact, [S-14607]), **Exchange rates** (the rate over its 90 days), and
   **Weather station** (the reading, its facts, the forecast and the rain, stacked: the seed once
   called Weather). Each atom of a recipe starts at its kind's default place rule ([S-2470]: the
   weather's none, the sky's Zürich); the previews and `--render recipe` draw every atom at the one sample
