@@ -6190,7 +6190,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   items after it, no more than the list of that height shows, as the equals of the first: its step and its colour, as far apart as rows of one line where the tile has the room; a
   Strip names one of them where a long first name keeps its lines over it. A sentence is Caption in a Stamp, a Tile and a Strip under 200 wide, Body from there as
   in a Line: a taller card never sets it smaller. The first item's end stands on its own line, never beside the
-  count. Beside the mark of a failed refresh the answer of a Strip or a Tile is a Caption where that keeps
+  count. Under 240 wide the first item's end stands at the end of its
+  second line where it has one, as in the list there, so it cuts no name; a Strip without an answer (files, people, a copied text) stands in its card's middle. Beside the mark of a failed refresh the answer of a Strip or a Tile is a Caption where that keeps
   it on one line, else its figure alone: the mark never gives way to a type size. A Stamp's words keep the card's 12 from 100 wide; under that they have the room they have at 100, down to 4 at each side, so a wider card
   cuts no letter more. A list of files alone is, up to 160 wide, its first one's picture over its name in the middle of the card, the name on two lines where one
   is too short (the picture gives way to them in a low card), then its folder and the files after it; no larger card says less of the name. A Stamp from 80 wide and 100 high names what it counts under its word, or the items after the first, no more of them than the tile or the list of that height. In a card of one line the first item's
