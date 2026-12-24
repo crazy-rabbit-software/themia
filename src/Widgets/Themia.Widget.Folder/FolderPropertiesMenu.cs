@@ -26,9 +26,9 @@ internal static class FolderPropertiesMenu
         FileListMenu.StyleLines(menu, config);
 
         // [S-1337] The folder, what of it is listed and in which order ([S-20218], where every list that sorts says it); then,
-        // behind a divider, how its items and its folders open.
+        // behind a divider, how its items and its folders open. [S-22211] The folder is where "Choose a folder" leads.
         var lines = menu.Lines;
-        lines.Add(FolderLine(menu, config));
+        lines.Add(WidgetMenuLines.SetsUp(FolderLine(menu, config)));
         lines.Add(menu.Toggle(Glyphs.Hidden, FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(), config.ShowHidden, on => config.ShowHidden = on));
         lines.AddRange(FileListMenu.Sort(menu, config));
         lines.Add(SettingsLine.Separator);

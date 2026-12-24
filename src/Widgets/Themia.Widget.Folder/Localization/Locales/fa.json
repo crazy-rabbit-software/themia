@@ -10,7 +10,6 @@
   "styles.folder.label": "پوشه",
   "widgetsB.folder.colCloud": "ابر",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "موارد",
   "widgetsB.folder.gitClean": "شاخه {branch}: بدون تغییر",
   "widgetsB.folder.gitCounts": "شاخه {branch}: {staged} آماده‌شده، {modified} تغییریافته، {deleted} حذف‌شده، {untracked} ردیابی‌نشده، {conflicted} دارای تعارض",
   "widgetsB.folder.homeTip": "بازگشت به پوشه ویجت",

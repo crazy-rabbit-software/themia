@@ -10,7 +10,6 @@
   "styles.folder.label": "ဖိုဒါ",
   "widgetsB.folder.colCloud": "မိုးတိမ်",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "အရာများ",
   "widgetsB.folder.gitClean": "Branch {branch}: ပြောင်းလဲမှု မရှိ",
   "widgetsB.folder.gitCounts": "Branch {branch}: staged {staged}၊ ပြင်ဆင်ထား {modified}၊ ဖျက်ထား {deleted}၊ untracked {untracked}၊ conflicted {conflicted}",
   "widgetsB.folder.homeTip": "ဝစ်ဂျက်၏ ဖိုဒါသို့ ပြန်သွားရန်",

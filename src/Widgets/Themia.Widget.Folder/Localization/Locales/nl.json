@@ -10,7 +10,6 @@
   "styles.folder.label": "Map",
   "widgetsB.folder.colCloud": "Cloud",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Items",
   "widgetsB.folder.gitClean": "Branch {branch}: geen wijzigingen",
   "widgetsB.folder.gitCounts": "Branch {branch}: {staged} gestaged, {modified} gewijzigd, {deleted} verwijderd, {untracked} niet gevolgd, {conflicted} met conflict",
   "widgetsB.folder.homeTip": "Terug naar de map van de widget",

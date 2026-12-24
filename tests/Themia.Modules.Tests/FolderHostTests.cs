@@ -19,11 +19,11 @@ public sealed class FolderHostTests
     [Fact]
     public void S1322_toggling_a_column_back_on_restores_its_place()
     {
-        List<FolderColumn> chosen = [FolderColumn.Size, FolderColumn.Type];
+        List<FolderColumn> chosen = [FolderColumn.Type, FolderColumn.Modified];
 
-        Assert.Equal([FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type], FolderColumns.Toggle(chosen, FolderColumn.Modified));
-        Assert.Equal([FolderColumn.Type], FolderColumns.Toggle(chosen, FolderColumn.Size));
-        Assert.Equal([FolderColumn.Size, FolderColumn.Type, FolderColumn.ItemCount], FolderColumns.Toggle(chosen, FolderColumn.ItemCount));
+        Assert.Equal([FolderColumn.Type, FolderColumn.Size, FolderColumn.Modified], FolderColumns.Toggle(chosen, FolderColumn.Size));
+        Assert.Equal([FolderColumn.Modified], FolderColumns.Toggle(chosen, FolderColumn.Type));
+        Assert.Equal([FolderColumn.Git, FolderColumn.Type, FolderColumn.Modified], FolderColumns.Toggle(chosen, FolderColumn.Git));
     }
 
     // ---- filter (fileFilter.test.ts) ------------------------------------------------------------

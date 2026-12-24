@@ -10,7 +10,6 @@
   "styles.folder.label": "Папка",
   "widgetsB.folder.colCloud": "Хмара",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Елементи",
   "widgetsB.folder.gitClean": "Гілка {branch}: без змін",
   "widgetsB.folder.gitCounts": "Гілка {branch}: проіндексовано {staged}, змінено {modified}, видалено {deleted}, невідстежуваних {untracked}, конфліктних {conflicted}",
   "widgetsB.folder.homeTip": "Назад до папки віджета",

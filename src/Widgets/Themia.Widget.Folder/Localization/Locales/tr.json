@@ -10,7 +10,6 @@
   "styles.folder.label": "Klasör",
   "widgetsB.folder.colCloud": "Bulut",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Öğeler",
   "widgetsB.folder.gitClean": "Dal {branch}: değişiklik yok",
   "widgetsB.folder.gitCounts": "Dal {branch}: {staged} hazırlanmış, {modified} değiştirilmiş, {deleted} silinmiş, {untracked} izlenmeyen, {conflicted} çakışmalı",
   "widgetsB.folder.homeTip": "Pencere öğesinin klasörüne dön",

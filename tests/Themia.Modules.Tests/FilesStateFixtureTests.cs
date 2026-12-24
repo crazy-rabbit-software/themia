@@ -51,7 +51,7 @@ public sealed class FilesStateFixtureTests
         var details = Assert.IsType<FolderConfig>(configs[0]);
         Assert.Equal((@"D:\Projects\Themia", FolderStyle.Details, FolderNavigation.Navigate, ItemClickMode.Single, FolderSort.Modified, true, true, true),
             (details.Path, details.Style, details.Navigation, details.ClickMode, details.Sort, details.Descending, details.ShowHidden, details.ShowExtensions));
-        Assert.Equal([FolderColumn.Modified, FolderColumn.Git, FolderColumn.Size, FolderColumn.ItemCount], details.Columns);
+        Assert.Equal([FolderColumn.Modified, FolderColumn.Git, FolderColumn.Size, FolderColumn.Type], details.Columns);
         var grid = Assert.IsType<FolderConfig>(configs[1]);
         Assert.Equal((@"%USERPROFILE%\Pictures", FolderStyle.Grid, FolderSort.Size), (grid.Path, grid.Style, grid.Sort));
         var icons = Assert.IsType<FolderConfig>(configs[2]);

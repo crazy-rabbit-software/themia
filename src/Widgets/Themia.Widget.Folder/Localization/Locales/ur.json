@@ -10,7 +10,6 @@
   "styles.folder.label": "فولڈر",
   "widgetsB.folder.colCloud": "کلاؤڈ",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "آئٹمز",
   "widgetsB.folder.gitClean": "برانچ {branch}: کوئی تبدیلی نہیں",
   "widgetsB.folder.gitCounts": "برانچ {branch}: {staged} اسٹیجڈ، {modified} ترمیم شدہ، {deleted} حذف شدہ، {untracked} غیر ٹریک شدہ، {conflicted} متصادم",
   "widgetsB.folder.homeTip": "ویجیٹ کے فولڈر پر واپس",

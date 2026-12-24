@@ -1,6 +1,7 @@
 using Themia.Core.Files;
 using Themia.Core.Widgets;
 using Themia.Sdk.Samples;
+using Themia.Widget.Folder;
 
 namespace Themia.App.Widgets;
 
@@ -24,7 +25,11 @@ internal sealed partial class FileQuerySource
 
     public override string FolderOf(FolderEntry entry) => _sampleFolders.TryGetValue(entry.FullPath, out var folder) ? folder : base.FolderOf(entry);
 
-    public override void ShowSample() => ShowResult(new FileQueryResult(SampleEntries(), 12, 0, 0, false));
+    /// <summary>Robin's folders stand in the documents.</summary>
+    public override string PathOf(FolderEntry entry)
+        => _sampleFolders.TryGetValue(entry.FullPath, out var folder) ? folder == "Documents" ? folder : FilePaths.Join("Documents", folder) : base.PathOf(entry);
+
+    public override void ShowSample() => ShowResult(new FileQueryResult(SampleEntries(), 12, 0, [], false));
 
     /// <summary>[S-2056] Empty files under the temp folder, so the shell draws the type's stock icon.</summary>
     private List<FolderEntry> SampleEntries()
@@ -38,6 +43,5 @@ internal sealed partial class FileQuerySource
     {
         _held = SampleDay.Now.ToLocalTime();
         Hold(result);
-        RaiseNoted();
     }
 }

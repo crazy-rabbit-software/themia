@@ -6,7 +6,7 @@ namespace Themia.Core.Model;
 
 /// <summary>
 /// [S-20252] Recent files: every file list's settings (<see cref="FileListConfig"/>) over Windows' own Recent Items, with base
-/// settings of its own: the newest opened first, in the Dense row (its name over its folder), the extensions shown. Which files
+/// settings of its own: the newest opened first, in the Dense row (its name over its folder). Which files
 /// is Windows' to say, so it stores nothing of its own.
 /// </summary>
 public sealed class RecentFilesConfig : FileListConfig
@@ -15,7 +15,6 @@ public sealed class RecentFilesConfig : FileListConfig
     {
         Sort = FolderSort.Modified;
         Descending = true;
-        ShowExtensions = true;
     }
 
     /// <summary>[S-20253] A file may be taken off the list; the file itself is never touched from here.</summary>

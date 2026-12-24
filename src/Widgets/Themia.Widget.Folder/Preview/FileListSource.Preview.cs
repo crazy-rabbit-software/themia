@@ -1,4 +1,5 @@
 using Themia.Core.Files;
+using Themia.Core.Widgets;
 using Themia.Sdk.Samples;
 
 namespace Themia.App.Widgets;
@@ -12,12 +13,20 @@ internal abstract partial class FileListSource
     public virtual void ShowPreviewState(string state)
     {
     }
+
+    /// <summary>[S-22208] The state of a list that is being read, or could not be.</summary>
+    protected static FolderListingStatus? PreviewStatus(string state) => state switch
+    {
+        "loading" => FolderListingStatus.Loading,
+        "failed" => FolderListingStatus.Failed,
+        _ => null,
+    };
 }
 
-/// <summary><c>sample</c> is the recent files' sample; <c>empty</c> none.</summary>
+/// <summary><c>sample</c> is the recent files' sample; <c>empty</c> none; <c>loading</c>, <c>failed</c>.</summary>
 internal sealed partial class RecentSource
 {
-    public override IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty"];
+    public override IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "loading", "failed"];
 
     public override void ShowPreviewState(string state)
     {
@@ -27,20 +36,39 @@ internal sealed partial class RecentSource
             return;
         }
 
+        if (PreviewStatus(state) is { } status)
+        {
+            _snapshot = FolderSnapshot.Of(status);
+            RaiseChanged();
+            return;
+        }
+
         ShowFiles(SampleDay.Now, []);
     }
 }
 
-/// <summary><c>sample</c> is the query's sample; <c>empty</c> no match; <c>capped</c> a search that ended at its bound; <c>missing</c> one whose folder is not there.</summary>
+/// <summary><c>sample</c> is the query's sample; <c>empty</c> no match; <c>capped</c> a search that ended at its bound; <c>missing</c> one whose folder is not there, <c>some</c> one of whose folders is not; <c>loading</c>, <c>failed</c>.</summary>
 internal sealed partial class FileQuerySource
 {
-    public override IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "capped", "missing"];
+    public override IReadOnlyList<string> PreviewStates { get; } = ["sample", "empty", "capped", "missing", "some", "loading", "failed"];
 
-    public override void ShowPreviewState(string state) => ShowResult(state switch
+    public override void ShowPreviewState(string state)
     {
-        "empty" => new FileQueryResult([], 12, 0, 0, false),
-        "capped" => new FileQueryResult(SampleEntries(), FileQueryLimits.Default.Folders, 0, 0, true),
-        "missing" => new FileQueryResult([], 0, 0, 1, false),
-        _ => new FileQueryResult(SampleEntries(), 12, 0, 0, false),
-    });
+        if (PreviewStatus(state) is { } status)
+        {
+            _held = SampleDay.Now.ToLocalTime();
+            _snapshot = FolderSnapshot.Of(status);
+            RaiseChanged();
+            return;
+        }
+
+        ShowResult(state switch
+        {
+            "empty" => new FileQueryResult([], 12, 0, [], false),
+            "capped" => new FileQueryResult(SampleEntries(), FileQueryLimits.Default.Folders, 0, [], true),
+            "missing" => new FileQueryResult([], 0, 0, [@"C:\Archive"], false),
+            "some" => new FileQueryResult(SampleEntries(), 12, 0, [@"C:\Archive"], false),
+            _ => new FileQueryResult(SampleEntries(), 12, 0, [], false),
+        });
+    }
 }

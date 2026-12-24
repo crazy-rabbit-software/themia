@@ -10,7 +10,6 @@
   "styles.folder.label": "資料夾",
   "widgetsB.folder.colCloud": "雲端",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "項目",
   "widgetsB.folder.gitClean": "分支 {branch}：沒有變更",
   "widgetsB.folder.gitCounts": "分支 {branch}：已暫存 {staged}，已修改 {modified}，已刪除 {deleted}，未追蹤 {untracked}，衝突 {conflicted}",
   "widgetsB.folder.homeTip": "返回小工具的資料夾",

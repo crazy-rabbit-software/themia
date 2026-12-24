@@ -1,6 +1,5 @@
 using Themia.Core.Model;
 using Themia.Sdk;
-using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Widget.Folder;
@@ -19,26 +18,19 @@ public enum FolderForm
     /// <summary>The title bar and the files.</summary>
     Titled,
 
-    /// <summary>The title bar and the files' icons, without their names ([S-20849]).</summary>
+    /// <summary>The title bar and the files' icons, without their names, of a Grid no named cell fits in ([S-20849]).</summary>
     TitledMarks,
 
     /// <summary>The files alone, of a list whose title bar the user has hidden.</summary>
     Items,
 
-    /// <summary>The files' icons alone.</summary>
+    /// <summary>The files' icons alone, of a Grid whose title bar the user has hidden.</summary>
     Marks,
-
-    /// <summary>The list's name, its files' icons and their count in one line.</summary>
-    Strip,
-
-    /// <summary>The list as one item: its picture, its name and how many files it has.</summary>
-    Alone,
 }
 
 /// <summary>
-/// [S-20842] The forms of every file list (<see cref="FolderForm"/>), over <see cref="FormFit"/>: rows and cells keep their one size
-/// ([S-14810]), so a smaller card gives up the bands over them one by one, then their names, and last the list itself. The files'
-/// names stand only under the list's own: a card that says a file and not whose it is reads as that file's. Pure.
+/// [S-20842] The forms of every file list (<see cref="FolderForm"/>): rows and cells keep their one size ([S-14810]), so a smaller card gives
+/// up the bands over them one by one, and under the size of a list (<see cref="HeadForms.IsList"/>) the lists' small face stands over it all. Pure.
 /// </summary>
 public static class FolderForms
 {
@@ -52,18 +44,19 @@ public static class FolderForms
     public static (FolderForm Form, DesktopIconSize Size) Stands(FileListConfig config, double width, double height, ItemGrid grid)
     {
         ArgumentNullException.ThrowIfNull(config);
-        var form = FolderForm.Alone;
+        var bare = config.Head.Place == HeadPlace.Hidden;
         foreach (var size in config.Style == FolderStyle.Grid ? Sizes(config.IconSize) : [config.IconSize])
         {
-            var forms = Forms(config, size, grid).ToArray();
-            form = forms[Math.Max(0, FormFit.Fit([.. forms.Select(f => f.Need)], width, height).Index)].Form;
-            if (form is FolderForm.Whole or FolderForm.Pathed or FolderForm.Titled or FolderForm.Items)
+            foreach (var (form, over, lines) in Forms(config, grid))
             {
-                return (form, size);
+                if (width >= ItemLeast(config, size, grid) && height >= over + (lines * FolderLayout.ItemPitch(config, grid, size)))
+                {
+                    return (form, size);
+                }
             }
         }
 
-        return (form, config.IconSize);
+        return (config.Style != FolderStyle.Grid ? bare ? FolderForm.Items : FolderForm.Titled : bare ? FolderForm.Marks : FolderForm.TitledMarks, config.IconSize);
     }
 
     /// <summary>The item sizes from <paramref name="own"/> down.</summary>
@@ -80,67 +73,25 @@ public static class FolderForms
     /// <summary>Whether the files are drawn as icons without names in <paramref name="form"/>.</summary>
     public static bool IsMarks(FolderForm form) => form is FolderForm.TitledMarks or FolderForm.Marks;
 
-    /// <summary>What each form needs of its card.</summary>
-    private static IEnumerable<(FolderForm Form, FormNeed Need)> Forms(FileListConfig config, DesktopIconSize size, ItemGrid grid)
+    /// <summary>The list's forms, the richest first: what stands over the files, and how many whole lines of them it needs under it.</summary>
+    private static IEnumerable<(FolderForm Form, double Over, int Lines)> Forms(FileListConfig config, ItemGrid grid)
     {
         var bare = config.Head.Place == HeadPlace.Hidden;
         var titles = config.Style == FolderStyle.Details && config.ColumnTitles;
-        var bar = FolderLayout.Over(grid, header: false, breadcrumb: false, config.Head.Place);
 
         // A band over the files comes in only where two rows stay whole under it, one at a time: it takes the row that has just come in.
         if (titles || config.StandsPath)
         {
-            foreach (var need in Holding(7, FolderLayout.OverOf(config, grid), lines: 2))
-            {
-                yield return (FolderForm.Whole, need);
-            }
+            yield return (FolderForm.Whole, FolderLayout.OverOf(config, grid), 2);
         }
 
         if (titles && config.StandsPath)
         {
-            foreach (var need in Holding(6, FolderLayout.Over(grid, header: false, breadcrumb: true, config.Head.Place), lines: 2))
-            {
-                yield return (FolderForm.Pathed, need);
-            }
+            yield return (FolderForm.Pathed, FolderLayout.Over(grid, header: false, breadcrumb: true, config.Head.Place), 2);
         }
 
         var plain = bare ? FolderForm.Items : titles || config.StandsPath ? FolderForm.Titled : FolderForm.Whole;
-        foreach (var need in Holding(5, bar, lines: 1))
-        {
-            yield return (plain, need);
-        }
-
-        if (!bare)
-        {
-            yield return (FolderForm.TitledMarks, MarkForms.Titled(4, bar, Mark(grid)));
-        }
-
-        foreach (var marks in MarkForms.Alone(3, bare, Mark(grid)))
-        {
-            yield return (FolderForm.Marks, marks);
-        }
-
-        if (!bare)
-        {
-            yield return (FolderForm.Strip, MarkForms.Strip(2));
-        }
-
-        yield return (FolderForm.Alone, new FormNeed(0, 0, 0, 0));
-
-        // The files under what stands over them: so many whole rows, or two cells, beside each other or under each other.
-        IEnumerable<FormNeed> Holding(int detail, double over, int lines)
-        {
-            var pitch = FolderLayout.ItemPitch(config, grid, size);
-            var across = bare ? ItemLeast(config, size, grid) : Math.Max(ItemLeast(config, size, grid), OneSize.BarLeast);
-            if (config.Style != FolderStyle.Grid)
-            {
-                yield return OneSize.Need(detail, across, over + (lines * pitch));
-                yield break;
-            }
-
-            yield return OneSize.Need(detail, Math.Max(across, 2 * ItemLeast(config, size, grid)), over + pitch);
-            yield return OneSize.Need(detail, across, over + (2 * pitch));
-        }
+        yield return (plain, FolderLayout.Over(grid, header: false, breadcrumb: false, config.Head.Place), 1);
     }
 
     /// <summary>The narrowest one item still reads in: a whole cell, or a row's icon and the start of its name.</summary>

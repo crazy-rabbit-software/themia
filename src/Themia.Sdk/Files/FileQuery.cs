@@ -172,9 +172,9 @@ public sealed class FileQuery
 /// <param name="Files">The files, in the order found; the widget sorts them.</param>
 /// <param name="FoldersRead">How many folders were read.</param>
 /// <param name="Unreadable">How many folders Windows refused or that failed.</param>
-/// <param name="MissingRoots">How many of the query's own folders were not there.</param>
+/// <param name="Missing">The query's own folders that were not there.</param>
 /// <param name="Capped">A bound was hit: there are more folders or files than were looked at (<see cref="FileQueryLimits"/>).</param>
-public sealed record FileQueryResult(IReadOnlyList<FolderEntry> Files, int FoldersRead, int Unreadable, int MissingRoots, bool Capped);
+public sealed record FileQueryResult(IReadOnlyList<FolderEntry> Files, int FoldersRead, int Unreadable, IReadOnlyList<string> Missing, bool Capped);
 
 /// <summary>[S-20262] The bounds of one search: a query over a whole drive ends, and says it is not whole.</summary>
 /// <param name="Folders">The most folders read.</param>

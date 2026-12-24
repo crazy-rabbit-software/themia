@@ -10,7 +10,6 @@
   "styles.folder.label": "Folder",
   "widgetsB.folder.colCloud": "Cloud",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Mga item",
   "widgetsB.folder.gitClean": "Branch {branch}: walang pagbabago",
   "widgetsB.folder.gitCounts": "Branch {branch}: {staged} naka-stage, {modified} binago, {deleted} binura, {untracked} untracked, {conflicted} may conflict",
   "widgetsB.folder.homeTip": "Bumalik sa folder ng widget",

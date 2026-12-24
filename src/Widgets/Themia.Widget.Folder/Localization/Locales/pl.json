@@ -10,7 +10,6 @@
   "styles.folder.label": "Folder",
   "widgetsB.folder.colCloud": "Chmura",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Elem.",
   "widgetsB.folder.gitClean": "Gałąź {branch}: brak zmian",
   "widgetsB.folder.gitCounts": "Gałąź {branch}: przygotowane {staged}, zmienione {modified}, usunięte {deleted}, nieśledzone {untracked}, w konflikcie {conflicted}",
   "widgetsB.folder.homeTip": "Wróć do folderu widżetu",

@@ -10,7 +10,6 @@
   "styles.folder.label": "ഫോൾഡർ",
   "widgetsB.folder.colCloud": "ക്ലൗഡ്",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "ഇനങ്ങൾ",
   "widgetsB.folder.gitClean": "ബ്രാഞ്ച് {branch}: മാറ്റങ്ങളില്ല",
   "widgetsB.folder.gitCounts": "ബ്രാഞ്ച് {branch}: {staged} സ്റ്റേജ് ചെയ്തത്, {modified} പരിഷ്‌കരിച്ചത്, {deleted} ഇല്ലാതാക്കിയത്, {untracked} ട്രാക്ക് ചെയ്യാത്തത്, {conflicted} കോൺഫ്ലിക്റ്റ്",
   "widgetsB.folder.homeTip": "വിജറ്റിന്റെ ഫോൾഡറിലേക്ക് മടങ്ങുക",

@@ -10,7 +10,6 @@
   "styles.folder.label": "โฟลเดอร์",
   "widgetsB.folder.colCloud": "คลาวด์",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "รายการ",
   "widgetsB.folder.gitClean": "สาขา {branch}: ไม่มีการเปลี่ยนแปลง",
   "widgetsB.folder.gitCounts": "สาขา {branch}: จัดเตรียม {staged} แก้ไข {modified} ลบ {deleted} ไม่ได้ติดตาม {untracked} ขัดแย้ง {conflicted}",
   "widgetsB.folder.homeTip": "กลับไปยังโฟลเดอร์ของวิดเจ็ต",

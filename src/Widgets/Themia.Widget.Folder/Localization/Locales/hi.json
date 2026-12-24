@@ -10,7 +10,6 @@
   "styles.folder.label": "फ़ोल्डर",
   "widgetsB.folder.colCloud": "क्लाउड",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "आइटम",
   "widgetsB.folder.gitClean": "ब्रांच {branch}: कोई बदलाव नहीं",
   "widgetsB.folder.gitCounts": "ब्रांच {branch}: {staged} स्टेज्ड, {modified} संशोधित, {deleted} हटाए गए, {untracked} अनट्रैक्ड, {conflicted} विरोधी",
   "widgetsB.folder.homeTip": "विजेट के फ़ोल्डर पर लौटें",

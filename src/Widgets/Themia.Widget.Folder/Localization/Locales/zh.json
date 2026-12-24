@@ -10,7 +10,6 @@
   "styles.folder.label": "文件夹",
   "widgetsB.folder.colCloud": "云",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "项目",
   "widgetsB.folder.gitClean": "分支 {branch}：无更改",
   "widgetsB.folder.gitCounts": "分支 {branch}：已暂存 {staged}，已修改 {modified}，已删除 {deleted}，未跟踪 {untracked}，冲突 {conflicted}",
   "widgetsB.folder.homeTip": "返回小组件的文件夹",

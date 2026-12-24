@@ -10,7 +10,6 @@
   "styles.folder.label": "Папка",
   "widgetsB.folder.colCloud": "Облако",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Элементы",
   "widgetsB.folder.gitClean": "Ветка {branch}: изменений нет",
   "widgetsB.folder.gitCounts": "Ветка {branch}: проиндексировано {staged}, изменено {modified}, удалено {deleted}, не отслеживается {untracked}, конфликтов {conflicted}",
   "widgetsB.folder.homeTip": "Назад к папке виджета",

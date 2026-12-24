@@ -3,6 +3,7 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Widget.Folder;
 
 namespace Themia.Core.Widgets;
 
@@ -22,8 +23,8 @@ public readonly record struct FolderHeaderPlan(bool Back, bool Up, bool Sort, bo
 /// <summary>[S-1323] One layout pass of the folder widget: what the body and the tool line show, from the config.</summary>
 /// <param name="Breadcrumb">The path as a row of 28 above the items (the Path setting).</param>
 /// <param name="ColumnHeader">The details table's column titles (the Column titles setting).</param>
-/// <param name="Columns">The details table's columns after Name: the chosen ones the card has room for beside the name ([S-20843]).</param>
-/// <param name="Modified">The list's one value, the date modified (the Date modified setting), where the name keeps its room beside it.</param>
+/// <param name="Columns">The details table's columns after Name that stand: the chosen ones with something to say the card has room for ([S-20843]).</param>
+/// <param name="Modified">The list says each file's date (the Date modified setting); where, and in which width, is the list item's.</param>
 /// <param name="Grid">The Grid's desktop icon cells ([S-19962]); null for the rows.</param>
 /// <param name="Header">The head's own parts.</param>
 /// <param name="Form">[S-20842] How the list stands in its card.</param>
@@ -44,6 +45,12 @@ public sealed record FolderPlan(
 {
     /// <summary>[S-21600] The columns its list's rows stand in: more than one from 600 on; a table and a grid state their own.</summary>
     public int Lanes { get; init; } = 1;
+
+    /// <summary>[S-22206] The table's columns where they stand, the lead and the name with them; empty for no table.</summary>
+    public IReadOnlyList<ItemColumn> Table { get; init; } = [];
+
+    /// <summary>[S-22200] Whether a list's item is wide enough to say a file's folder with those over it.</summary>
+    public bool Paths { get; init; }
 }
 
 /// <summary>
@@ -98,9 +105,10 @@ public static class FolderLayout
     /// <summary>
     /// One layout pass. <paramref name="area"/> is the view's slot (the card less its top inset);
     /// <paramref name="anyFile"/> whether anything shown is a file ([S-6411]). <paramref name="form"/>: the form it stands in
-    /// (none given: the one its size holds, <see cref="FormOf"/>). <paramref name="type"/>: how wide its longest type is ([S-20843]).
+    /// (none given: the one its size holds, <see cref="FormOf"/>). <paramref name="name"/>: how wide its longest name is, and
+    /// <paramref name="width"/> how wide a column needs to be ([S-22206]); none given: what each keeps at least.
     /// </summary>
-    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit, FolderForm? form = null, double type = 0)
+    public static FolderPlan Plan(WidgetArea area, FileListConfig config, int count, bool anyFile, bool navigate, bool hasGit, FolderForm? form = null, double name = double.PositiveInfinity, Func<FolderColumn, double>? width = null)
     {
         ArgumentNullException.ThrowIfNull(config);
 
@@ -119,11 +127,15 @@ public static class FolderLayout
             : config.Style == FolderStyle.Grid ? Cells(config, look, area.Width, height, area.Grid())
             : null;
 
+        IReadOnlyList<ItemColumn> table = grid is null && config.Style == FolderStyle.Details
+            ? FolderColumns.Lay(config.DetailColumns, area.Width - (2 * FamilySpace.Inset), Math.Max(ItemTable.NameLeast, double.IsFinite(name) ? name : area.Width), width ?? (c => FolderColumns.Width(c, area.Width >= FolderColumns.PathFrom)))
+            : [];
+        var lanes = grid is null && config.Style == FolderStyle.List ? FileItems.Columns(area.Width, !config.Use.HasFlag(FileListUse.Place), config.Drawn()) : 1;
         return new FolderPlan(
             path,
             header,
-            grid is null ? ColumnsIn(config.DetailColumns, area.Width, type) : [],
-            grid is null && config.DrawsDate && NameRoom(config, area.Width) - FolderColumns.Gap - FolderColumns.Width(FolderColumn.Modified) >= FolderColumns.NameMinWidth,
+            [.. table.Where(c => c.Cell >= 0).Select(c => config.DetailColumns[c.Cell])],
+            grid is null && config.DrawsDate,
             grid,
             Header(config, navigate, hasGit),
             stands,
@@ -131,7 +143,9 @@ public static class FolderLayout
             marks && grid is { } cells ? MarkForms.Start(cells, area.Width, stands == FolderForm.TitledMarks) : 0,
             marks ? new DesktopLook(DesktopIconSize.Small, DesktopIconLayout.IconOnly) : look)
         {
-            Lanes = grid is null && config.Style == FolderStyle.List ? ItemLayout.Columns(area.Width, ItemFlow.Across) : 1,
+            Lanes = lanes,
+            Table = table,
+            Paths = area.Width / lanes >= FileItems.PathFrom,
         };
     }
 
@@ -139,37 +153,12 @@ public static class FolderLayout
     public static FolderForm FormOf(WidgetArea area, FileListConfig config)
         => FolderForms.Fit(config, area.Width, area.Height + FamilySpace.Inset, area.Grid());
 
-    /// <summary>
-    /// [S-20843] The chosen columns a table <paramref name="width"/> wide shows, in their own order: they leave one after the other
-    /// (<see cref="FolderColumns.Leaves"/>) until the name keeps <see cref="FolderColumns.NameMinWidth"/>.
-    /// </summary>
-    public static IReadOnlyList<FolderColumn> ColumnsIn(IReadOnlyList<FolderColumn> chosen, double width, double type = 0)
-    {
-        ArgumentNullException.ThrowIfNull(chosen);
-        var room = width - (2 * FamilySpace.Inset) - NameStart - FolderColumns.NameMinWidth + LayoutMath.Tolerance;
-        var kept = chosen.ToList();
-        foreach (var column in FolderColumns.Leaves)
-        {
-            if (kept.Sum(c => FolderColumns.Width(c, type) + FolderColumns.Gap) <= room)
-            {
-                break;
-            }
-
-            kept.Remove(column);
-        }
-
-        return kept.Count == chosen.Count ? chosen : kept;
-    }
-
     /// <summary>Where a row's name starts inside its inset, in the config's style and density.</summary>
     public static double NameStartOf(FileListConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
         return config.Style == FolderStyle.List ? ItemLeads.TextStart(ItemLeads.Side(ItemLeadKind.Picture, config.Drawn())) - FamilySpace.Inset : NameStart;
     }
-
-    /// <summary>What a list's row <paramref name="width"/> wide leaves its name with no date beside it.</summary>
-    private static double NameRoom(FileListConfig config, double width) => width - (2 * FamilySpace.Inset) - NameStartOf(config);
 
     /// <summary>[S-19962] How a cell of the Grid is drawn: a desktop icon at the folder's own item size and style.</summary>
     public static DesktopLook Look(FileListConfig config)
@@ -196,7 +185,7 @@ public static class FolderLayout
 
     /// <summary>
     /// [S-11203] The details table's least width: the insets, the lead, a name of 120 and every chosen
-    /// column with its gap: narrower, columns leave ([S-20843]). [S-11203] A new card is this in whole cells and a little more
+    /// column with its gap: narrower, columns leave ([S-20843]). [S-11203] A new card is at least this, in whole cells
     /// (<see cref="Sizing"/>).
     /// </summary>
     public static double DetailsLeast(FileListConfig config)
@@ -237,7 +226,7 @@ public static class FolderLayout
     /// <summary>
     /// [S-11203] A folder keeps a free size, as a file browser's window does: 220..800 wide (the details
     /// table from the width its columns need) and its least..640 high; more room shows more of the folder's entries and the
-    /// rest scrolls. A new one: the list and the grid 300 wide; the details table its least width and 60 more;
+    /// rest scrolls. A new one: 300 wide, the details table as wide as its columns need;
     /// the whole items nearest 280 high ([S-11203]: every size whole cells, WR-6). [S-14500] Every cell between: the items keep
     /// their one size, the last cut by the foot.
     /// </summary>
@@ -253,8 +242,7 @@ public static class FolderLayout
             FolderStyle.Grid => Math.Max(Least.Width, FenceGrid.MinAcross(Look(config).Cell) * grid.Whole(Look(config).Cell.Width)),
             _ => Least.Width,
         };
-        var natural = config.Style == FolderStyle.Details ? leastWidth + 60 : Math.Max(leastWidth, 300);
-        return WidgetSizing.Of(Math.Min(natural, Largest.Width), Math.Max(NaturalHeight(config), LeastHeight(config)));
+        return WidgetSizing.Of(Math.Min(Math.Max(leastWidth, 300), Largest.Width), Math.Max(NaturalHeight(config), LeastHeight(config)));
     }
 
     /// <summary>

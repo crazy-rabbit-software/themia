@@ -49,6 +49,17 @@ public sealed class FileQueryListTests
     }
 
     [Fact]
+    public void S22211_choose_a_folder_leads_to_the_folders_of_a_list_whose_folder_is_gone()
+    {
+        Assert.Equal(FolderStr.FileQuery_LookIn.Text(), Assert.Single(Lines(Set).Lines, l => l.SetsUp).Text);
+        Assert.Equal(FolderStr.FileQuery_Files.Text(), Assert.Single(Lines(new FileQueryConfig { Folders = [@"C:\Work"] }).Lines, l => l.SetsUp).Text);
+
+        var folder = new WidgetMenuLines(() => { });
+        new FolderModule().MenuLines(folder, new FolderConfig());
+        Assert.Equal(FolderStr.Folder_Label_Label.Text(), Assert.Single(folder.Lines, l => l.SetsUp).Text);
+    }
+
+    [Fact]
     public void S20267_its_content_tab_is_where_which_and_how_they_open()
         => Assert.Equal(
             [
@@ -116,8 +127,8 @@ public sealed class FileQueryListTests
     [Fact]
     public void S20268_a_search_without_a_file_says_whether_it_could_look()
     {
-        Assert.Equal(FolderListingStatus.Empty, FileQuerySource.StatusOf(new FileQueryResult([], 3, 1, 1, false)));
-        Assert.Equal(FolderListingStatus.NotFound, FileQuerySource.StatusOf(new FileQueryResult([], 0, 0, 2, false)));
-        Assert.Equal(FolderListingStatus.AccessDenied, FileQuerySource.StatusOf(new FileQueryResult([], 0, 1, 1, false)));
+        Assert.Equal(FolderListingStatus.Empty, FileQuerySource.StatusOf(new FileQueryResult([], 3, 1, [@"C:\Archive"], false)));
+        Assert.Equal(FolderListingStatus.NotFound, FileQuerySource.StatusOf(new FileQueryResult([], 0, 0, [@"C:\Archive", @"C:\Old"], false)));
+        Assert.Equal(FolderListingStatus.AccessDenied, FileQuerySource.StatusOf(new FileQueryResult([], 0, 1, [@"C:\Archive"], false)));
     }
 }

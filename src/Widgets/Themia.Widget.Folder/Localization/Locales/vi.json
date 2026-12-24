@@ -10,7 +10,6 @@
   "styles.folder.label": "Thư mục",
   "widgetsB.folder.colCloud": "Đám mây",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Số mục",
   "widgetsB.folder.gitClean": "Nhánh {branch}: không có thay đổi",
   "widgetsB.folder.gitCounts": "Nhánh {branch}: {staged} đã staged, {modified} đã sửa, {deleted} đã xóa, {untracked} chưa theo dõi, {conflicted} xung đột",
   "widgetsB.folder.homeTip": "Về thư mục của tiện ích",

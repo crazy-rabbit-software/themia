@@ -10,7 +10,6 @@
   "styles.folder.label": "Dossier",
   "widgetsB.folder.colCloud": "Cloud",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Élém.",
   "widgetsB.folder.gitClean": "Branche {branch} : aucune modification",
   "widgetsB.folder.gitCounts": "Branche {branch} : {staged} indexés, {modified} modifiés, {deleted} supprimés, {untracked} non suivis, {conflicted} en conflit",
   "widgetsB.folder.homeTip": "Revenir au dossier du widget",

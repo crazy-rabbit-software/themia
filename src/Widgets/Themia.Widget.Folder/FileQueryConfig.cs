@@ -20,7 +20,6 @@ public sealed class FileQueryConfig : FileListConfig, ISetupRule
     {
         Sort = FolderSort.Modified;
         Descending = true;
-        ShowExtensions = true;
     }
 
     /// <summary>The files are the user's own, to rename and delete as in a folder; but the list is no place to put one.</summary>
