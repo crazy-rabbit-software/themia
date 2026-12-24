@@ -40,6 +40,9 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
         _title = title ?? throw new ArgumentNullException(nameof(title));
         _light = new OpensLight(this, () => Surface?.EditMode != true && Opens is not null && LightsWhole);
         _frame.Titled(title);
+
+        // [S-22484] The subject's shortest name stands in a bar too narrow for the title; asked when the head is measured, never here.
+        _frame.Head.ShortTitle = said => said == _title() && Subject is { Count: > 1 } names ? names[^1] : null;
         _frame.Head.Searchable = false;
         _frame.Least(
             () =>

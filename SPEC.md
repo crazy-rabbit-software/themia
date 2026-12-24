@@ -1736,7 +1736,8 @@ One frame for the cards that answer a question from data over time (the weather,
   without a bar: the frame's owner says it owns the card's top edge (`IWidgetTopEdge`), so no inset stands over it, and only a state panel, which lifts itself, stands the
   inset lower (`HeadLayout.MessageTop`). The frame lights the
   whole card as one while it opens something ([S-15745]); a kind has items (`HasItems`) and lights them itself only where equal rows stand under
-  its bar, and says then that the card is not one (`LightsWhole`). Tests `HeadGuardTests.S21188_`.
+  its bar, and says then that the card is not one (`LightsWhole`). In a bar too narrow for its title
+  the shortest name of its subject stands ([S-22484]); a name the user gave is never replaced. Tests `HeadGuardTests.S21188_`.
 - **[S-21189]** What the weather widgets say in the same way is one rule file (`WeatherWords`): a day is wet from 1 mm or a chance of 50 %, an hour from
   0.2 mm with at least 50 %; a high strong, then its low quiet ("13° 6°"); "Today", "Tomorrow", the weekday, from the seventh day on with its date. A
   time read from hourly data is the app's full hour (`LocaleFormat.Hour` on an axis, `HourSaid` in a sentence, [S-21878]), any other its clock time. The nowcast keeps its own quarter hour ([S-5123]).
