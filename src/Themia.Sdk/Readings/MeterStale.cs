@@ -41,7 +41,7 @@ public static class MeterStale
         double Wide(string title) => Math.Ceiling(ruler(title, MeterStep.BodyStrong));
         return Wide(titles[0]) + Math.Ceiling(ruler(from, MeterStep.Caption)) + FamilySpace.S1 <= left
             ? (titles[0], true)
-            : (titles.FirstOrDefault(t => Wide(t) <= left) ?? titles[^1], false);
+            : (MeterNames.Fit(titles, left, Wide) ?? titles[^1], false);
     }
 
     /// <summary>A reason as a card's own line: it begins with a capital, whatever sentence it was a part of.</summary>

@@ -161,7 +161,7 @@ public static partial class MeterLayout
         double Figure(int fromEnd) => gap + words[^fromEnd].Sum(r => ruler(r.Text, r.Step));
 
         // Beside the figure cut short only the shortest name: a wider bar never says a shorter one than that.
-        return titles.FirstOrDefault(t => ruler(t, MeterStep.BodyStrong) + Figure(brief + 1) <= room)
+        return MeterNames.Fit(titles, room - Figure(brief + 1), t => ruler(t, MeterStep.BodyStrong))
             ?? (ruler(titles[^1], MeterStep.BodyStrong) + Figure(1) <= room ? titles[^1] : null)
             ?? titles.FirstOrDefault(t => ruler(t, MeterStep.BodyStrong) <= room)
             ?? titles[^1];
