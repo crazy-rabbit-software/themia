@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} дн.",
   "widgetsB.email.folderArchive": "Архів",
-  "widgetsB.email.noMessagesIn": "У папці {folder} немає листів.",
+  "widgetsB.email.noMessagesIn": "У папці {folder} немає листів",
   "widgetsB.email.changeFailed": "Не вийшло. Див. themia.log.",
   "widgetsB.folder.status.empty": "Ця папка порожня",
   "widgetsB.folder.status.notFound": "Такої папки не існує",

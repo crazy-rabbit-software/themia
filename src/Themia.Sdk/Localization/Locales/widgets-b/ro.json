@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} z",
   "widgetsB.email.folderArchive": "Arhivă",
-  "widgetsB.email.noMessagesIn": "Niciun mesaj în {folder}.",
+  "widgetsB.email.noMessagesIn": "Niciun mesaj în {folder}",
   "widgetsB.email.changeFailed": "N-a mers. Vezi themia.log.",
   "widgetsB.folder.status.empty": "Folderul e gol",
   "widgetsB.folder.status.notFound": "Folderul nu există",

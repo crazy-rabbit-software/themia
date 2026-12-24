@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} d",
   "widgetsB.email.folderArchive": "Archiv",
-  "widgetsB.email.noMessagesIn": "Ve složce {folder} nejsou žádné zprávy.",
+  "widgetsB.email.noMessagesIn": "Ve složce {folder} nejsou žádné zprávy",
   "widgetsB.email.changeFailed": "Nepovedlo se. Viz themia.log.",
   "widgetsB.folder.status.empty": "Tato složka je prázdná",
   "widgetsB.folder.status.notFound": "Tato složka neexistuje",

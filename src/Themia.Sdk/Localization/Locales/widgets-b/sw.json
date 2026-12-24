@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}si",
   "widgetsB.email.folderArchive": "Kumbukumbu",
-  "widgetsB.email.noMessagesIn": "Hakuna jumbe katika {folder}.",
+  "widgetsB.email.noMessagesIn": "Hakuna jumbe katika {folder}",
   "widgetsB.email.changeFailed": "Hilo halikufanya kazi. Angalia themia.log.",
   "widgetsB.folder.status.empty": "Folda hii iko tupu",
   "widgetsB.folder.status.notFound": "Folda hiyo haipo",

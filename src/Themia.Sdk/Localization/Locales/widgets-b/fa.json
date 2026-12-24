@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} روز",
   "widgetsB.email.folderArchive": "بایگانی",
-  "widgetsB.email.noMessagesIn": "پیامی در {folder} نیست.",
+  "widgetsB.email.noMessagesIn": "پیامی در {folder} نیست",
   "widgetsB.email.changeFailed": "انجام نشد. themia.log را ببینید.",
   "widgetsB.folder.status.empty": "این پوشه خالی است",
   "widgetsB.folder.status.notFound": "آن پوشه وجود ندارد",

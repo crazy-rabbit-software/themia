@@ -5733,7 +5733,7 @@ instead of a separate hub program; [S-90]/[S-91] no longer describe it. Ported f
 - **[S-549]** Screens are the kit's ([S-7040], [S-6421]): no mail account (the Set up button,
   [S-1862]), chosen accounts gone, every account needing a sign-in (naming it), each with the
   Accounts link; loading; with nothing held each failed account's line ("Work: No network");
-  an empty folder ("No messages in Junk."); a list whose failed or signed-out accounts are the
+  an empty folder ("No messages in Junk", no full stop after a single sentence); a list whose failed or signed-out accounts are the
   header's problem lines [S-04, S-05, S-06]. Mail's own failure sentences went with `MailScreens.Decide`.
 - **[S-550]** IMAP headers: folded fields unfold, the blank line ends the block, RFC 2047 words
   decode with their own charset (the word ends at the `?=` after the encoding, so a Q word starting

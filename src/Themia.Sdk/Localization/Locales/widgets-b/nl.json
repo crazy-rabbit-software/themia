@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}d",
   "widgetsB.email.folderArchive": "Archief",
-  "widgetsB.email.noMessagesIn": "Geen berichten in {folder}.",
+  "widgetsB.email.noMessagesIn": "Geen berichten in {folder}",
   "widgetsB.email.changeFailed": "Dat is niet gelukt. Zie themia.log.",
   "widgetsB.folder.status.empty": "Deze map is leeg",
   "widgetsB.folder.status.notFound": "Die map bestaat niet",

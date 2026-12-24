@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} ရက်",
   "widgetsB.email.folderArchive": "မှတ်တမ်းတိုက်",
-  "widgetsB.email.noMessagesIn": "{folder} တွင် စာ မရှိပါ။",
+  "widgetsB.email.noMessagesIn": "{folder} တွင် စာ မရှိပါ",
   "widgetsB.email.changeFailed": "အလုပ်မလုပ်ခဲ့ပါ။ themia.log ကို ကြည့်ပါ။",
   "widgetsB.folder.status.empty": "ဤဖိုဒါ ဗလာဖြစ်နေသည်",
   "widgetsB.folder.status.notFound": "ထိုဖိုဒါ မရှိပါ",

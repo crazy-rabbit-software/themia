@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} ọj",
   "widgetsB.email.folderArchive": "Àpamọ́",
-  "widgetsB.email.noMessagesIn": "Kò sí ìfiránṣẹ́ nínú {folder}.",
+  "widgetsB.email.noMessagesIn": "Kò sí ìfiránṣẹ́ nínú {folder}",
   "widgetsB.email.changeFailed": "Ìyẹn kò ṣiṣẹ́. Wo themia.log.",
   "widgetsB.folder.status.empty": "Fódà yìí ṣófo",
   "widgetsB.folder.status.notFound": "Fódà yẹn kò sí",

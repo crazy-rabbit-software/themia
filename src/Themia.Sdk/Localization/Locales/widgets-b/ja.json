@@ -2,7 +2,7 @@
   "$comment": "New widgets-b strings were machine-written during the localization extraction; they need review by a native speaker (see reports/LOC-widgets-b.md).",
   "widgetsB.time.daysCompact": "{count}日",
   "widgetsB.email.folderArchive": "アーカイブ",
-  "widgetsB.email.noMessagesIn": "{folder} にメッセージはありません。",
+  "widgetsB.email.noMessagesIn": "{folder} にメッセージはありません",
   "widgetsB.email.changeFailed": "操作できませんでした。themia.log を確認してください。",
   "widgetsB.folder.status.empty": "このフォルダーは空です",
   "widgetsB.folder.status.notFound": "そのフォルダーは存在しません",

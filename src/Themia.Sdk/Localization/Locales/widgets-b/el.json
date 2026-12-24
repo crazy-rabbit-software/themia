@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}η",
   "widgetsB.email.folderArchive": "Αρχειοθήκη",
-  "widgetsB.email.noMessagesIn": "Δεν υπάρχουν μηνύματα στο {folder}.",
+  "widgetsB.email.noMessagesIn": "Δεν υπάρχουν μηνύματα στο {folder}",
   "widgetsB.email.changeFailed": "Δεν λειτούργησε. Δες το themia.log.",
   "widgetsB.folder.status.empty": "Αυτός ο φάκελος είναι κενός",
   "widgetsB.folder.status.notFound": "Αυτός ο φάκελος δεν υπάρχει",

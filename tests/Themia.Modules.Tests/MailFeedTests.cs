@@ -187,7 +187,7 @@ public class MailFeedTests
 
         var empty = Screen([Work], [], [Ok("w")], 0, MailFolder.Junk);
         Assert.Equal(KitScreenKind.Empty, empty.Kind);
-        Assert.Equal("No messages in Junk.", empty.Sentence);
+        Assert.Equal("No messages in Junk", empty.Sentence);
 
         // One account still loading while the other is empty: still loading, not "empty".
         Assert.Equal(KitScreenKind.Loading, Screen([Work, Home], [], [Ok("w")], 0, MailFolder.Inbox).Kind);

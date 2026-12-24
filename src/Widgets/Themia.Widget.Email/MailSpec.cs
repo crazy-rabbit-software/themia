@@ -46,9 +46,9 @@ public static class MailSpec
     /// </summary>
     public static IReadOnlyList<ItemField> Fields() =>
     [
-        new(ItemPart.Title),
+        new(ItemPart.Title) { Least = 60 },
         new(ItemPart.End, Right: true),
-        new(ItemPart.Subtitle) { Least = 120 },
+        new(ItemPart.Subtitle) { Least = 96 },
         new(ItemPart.Subtitle, Cell: 0, Title: Str.Email_Col_Preview.Text()) { Least = 160 },
         new(ItemPart.Note),
     ];

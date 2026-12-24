@@ -1,7 +1,9 @@
 using Themia.Core.Accounts;
+using Themia.Core.Localization;
 using Themia.Core.Mail;
 using Themia.Core.Model;
 using Themia.Core.Shell;
+using Themia.Sdk;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -77,6 +79,17 @@ public sealed class MailSpecTests
         Assert.Null(read.Badges);
         Assert.Equal("Dana Ruiz", read.Title);
         Assert.Equal("Quarterly numbers", read.Subtitle);
+    }
+
+    [Fact]
+    public void S549_an_empty_folders_sentence_ends_without_a_full_stop_in_every_language()
+    {
+        foreach (var locale in Enum.GetValues<Locale>())
+        {
+            var said = Strings.Format(locale, Str.WidgetsB_Email_NoMessagesIn, ("folder", "X"));
+            Assert.Contains("X", said, StringComparison.Ordinal);
+            Assert.False(".。।۔።".Contains(said[^1], StringComparison.Ordinal) || said.EndsWith('\u104B'), $"{locale}: {said}");
+        }
     }
 
     [Fact]

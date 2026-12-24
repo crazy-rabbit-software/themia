@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}நா",
   "widgetsB.email.folderArchive": "காப்பகம்",
-  "widgetsB.email.noMessagesIn": "{folder} இல் செய்திகள் இல்லை.",
+  "widgetsB.email.noMessagesIn": "{folder} இல் செய்திகள் இல்லை",
   "widgetsB.email.changeFailed": "அது வேலை செய்யவில்லை. themia.log ஐப் பார்க்கவும்.",
   "widgetsB.folder.status.empty": "இந்தக் கோப்புறை காலியாக உள்ளது",
   "widgetsB.folder.status.notFound": "அந்தக் கோப்புறை இல்லை",

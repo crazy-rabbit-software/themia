@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}h",
   "widgetsB.email.folderArchive": "Arkib",
-  "widgetsB.email.noMessagesIn": "Tiada mesej dalam {folder}.",
+  "widgetsB.email.noMessagesIn": "Tiada mesej dalam {folder}",
   "widgetsB.email.changeFailed": "Itu tidak berjaya. Lihat themia.log.",
   "widgetsB.folder.status.empty": "Folder ini kosong",
   "widgetsB.folder.status.notFound": "Folder itu tidak wujud",

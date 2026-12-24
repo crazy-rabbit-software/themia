@@ -122,7 +122,8 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   it over the first words, the age right; a sender without a name is its address, said once. Where several accounts are read the account stands in the
   address's place, so a wider card never loses it. Tests `EmailItemTests.S22041_`.
 - **[S-22042]** **A table's columns** (root [S-21606]; `MailSpec.Fields`), in the order the room is given out: From, Date, Subject, the first
-  words, Account. The subject stands cut from 120, the first words from 160 (root [S-21614]). Tests `EmailItemTests.S22042_`.
+  words, Account. The subject stands cut from 96, the first words from 160 (root [S-21614]); a sender longer than 60 is cut
+  before the subject leaves, so at 300 wide who, what and when stand in every language and beside any name. Tests `EmailItemTests.S22042_`.
 - **[S-22043]** **List and Table** (`EmailConfig.Kinds`): a cell of a Grid names the sender and not what the mail is about, so there is no
   Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). Tests
   `EmailMenuTests.S22043_`.
