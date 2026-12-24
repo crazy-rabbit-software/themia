@@ -30,8 +30,7 @@ key map `StopwatchKeys`), `StopwatchLaps.cs` (what the laps say), `StopwatchCard
   shared ticker wakes it once a second and only while it runs, [S-155]); paused, with the tenth after
   the language's decimal sign ("12:34.5") under an hour, the time secondary; from an hour no time has a
   tenth ("1:02:03"). A lap taken always carries its tenth, the one under way only while paused. The figure's step is picked from the
-  widest text of its form (`StopwatchCard.Widest`: "88:88", "8:88:88" from an hour, "88:88:88" from ten, "88:88.8" paused), so
-  nothing moves as it counts; it stops at 99:59:59.9.
+  width it holds ([S-21559]), so nothing moves as it counts; it stops at 99:59:59.9.
 - **[S-4604]** Keys (the lease, [S-800]): Space or Enter start and pause, Right takes a lap, Home resets;
   the letters L and R do the same (type-ahead, `StopwatchKeys.Letter`).
 - **[S-4605]** *(Retired: the face by the tile's size, the laps' column from an expanded width; [S-11302].)*
@@ -51,12 +50,14 @@ key map `StopwatchKeys`), `StopwatchLaps.cs` (what the laps say), `StopwatchCard
 - **[S-21554]** **The lap strip** ([S-21514]): a segment a lap, as long as the lap, the last twelve; the finished ones faded, the one under way full; a lap's
   number under its segment, or every second or third lap's where they are too many for the width, counted back from the one under way: which one has its
   number never follows a lap's length. One that would touch the next is left out. Tests `StopwatchLapsTests`.
-- **[S-21556]** **The lap table takes the strip's place** in a card from 200 high whose box has room for its heading and a row, and in a column of its own from
-  560 wide. Never both, never neither. Tests `StopwatchCardTests.S21556_`.
-- **[S-21557]** Its columns ([S-21580]): the lap, a bar as long as its share, its time, the total, under a heading; from 340 wide "fastest" and "slowest" after
-  the lap's name; in a box under 236 the number, the bar and the time. It scrolls. Tests `StopwatchCardTests.S21557_`.
+- **[S-21556]** **The lap table** has the taken laps, under the strip in a card with room for its heading and a row, from 560 wide in a column of its own; the
+  lap under way is the fact over it and no row. The strip stands over or beside it: a larger card never shows fewer laps. Tests `StopwatchCardTests.S21556_`.
+- **[S-21557]** Its columns ([S-21580]): the lap, "fastest" and "slowest" after its name, its time, the total, under a heading; from 340 wide a bar as long as
+  its share too; in a box under 236 no total. It scrolls. Tests `StopwatchCardTests.S21557_`.
 - **[S-21558]** **A larger card never says less**: at every box from 20 to 800, with its title bar, without it and transparent, in every state,
   one step wider or higher it keeps its name, its figure, what that means and its button, and no text is cut. Tests `StopwatchCardTests.S21558_`.
+- **[S-21559]** **The box alone decides the form**: the figure holds an hour's width ("8:88:88", as wide as the tenth of a stopped one), so running, paused and
+  past one hour every part stands where it did; from ten hours it holds a digit more. Tests `StopwatchCardTests.S21559_`.
 
 Not ported: Karpo's 100 ms tick in an open folder; a running time here is whole seconds.
 

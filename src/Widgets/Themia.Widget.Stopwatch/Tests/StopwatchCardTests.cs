@@ -47,7 +47,7 @@ public sealed class StopwatchCardTests
     {
         var shown = Shown(Lapped(Laps), Now);
         Assert.Equal(("Stopwatch", "Total", null), (shown.Name, shown.ShortName, shown.LineName));
-        Assert.Equal(("5:47", "88:88", false), (shown.Figure, shown.Widest, shown.Dim));
+        Assert.Equal(("5:47", "8:88:88", false), (shown.Figure, shown.Widest, shown.Dim));
         Assert.Equal(["Lap 6, 0:31", "Lap 6"], shown.Context);
         Assert.Null(shown.LineContext);
         Assert.Equal([new TimeFact("Lap 6", "0:31"), new TimeFact("Average lap", "1:03.2")], shown.Facts);
@@ -60,7 +60,7 @@ public sealed class StopwatchCardTests
     {
         var state = Lapped(Laps).Pause(Now);
         var shown = Shown(state, Now + TimeSpan.FromHours(3));
-        Assert.Equal(("5:47.4", "88:88.8", true), (shown.Figure, shown.Widest, shown.Dim));
+        Assert.Equal(("5:47.4", "8:88:88", true), (shown.Figure, shown.Widest, shown.Dim));
         Assert.Equal(["Paused, lap 6, 0:31.0", "Paused, lap 6", "Paused"], shown.Context);
         Assert.Equal("paused", StopwatchCard.Aside(Locale.En, state));
 
@@ -90,10 +90,10 @@ public sealed class StopwatchCardTests
     }
 
     [Theory]
-    [InlineData(3599, "59:59", "88:88")]
+    [InlineData(3599, "59:59", "8:88:88")]
     [InlineData(3723, "1:02:03", "8:88:88")]
     [InlineData(37000, "10:16:40", "88:88:88")]
-    public void S4603_the_step_is_picked_from_the_widest_text_of_its_form(int seconds, string figure, string widest)
+    public void S4603_the_step_is_picked_from_an_hours_width_and_from_ten_hours_a_digit_more(int seconds, string figure, string widest)
     {
         var shown = Shown(StopwatchState.Start(T0), T0 + TimeSpan.FromSeconds(seconds));
         Assert.Equal((figure, widest), (shown.Figure, shown.Widest));
@@ -114,69 +114,103 @@ public sealed class StopwatchCardTests
     }
 
     [Theory]
-    [InlineData(300, 130, false)]
-    [InlineData(300, 190, false)]
-    [InlineData(300, 200, true)]
-    [InlineData(200, 240, true)]
-    [InlineData(640, 130, true)]
-    public void S21556_the_table_takes_the_strips_place_where_the_card_has_the_height(double width, double height, bool table)
+    [InlineData(300, 130, 0)]
+    [InlineData(200, 200, 0)]
+    [InlineData(300, 200, 1)]
+    [InlineData(300, 300, 4)]
+    [InlineData(800, 200, 4)]
+    [InlineData(400, 400, 5)]
+    public void S21556_the_strip_stands_in_every_panel_and_the_table_under_it_has_the_rows_it_has_room_for(double width, double height, int rows)
     {
         var plan = Laid(Shown(Lapped(Laps), Now), width, height, barred: true);
-        Assert.Equal((table, !table), (plan.Rows is not null, plan.Bars.Any(b => b.Part == TimePart.Strip)));
+        Assert.Equal((rows, true), (plan.Rows?.Count ?? 0, plan.Bars.Any(b => b.Part == TimePart.Strip)));
     }
 
     private static TimePlan Laid(TimeShown shown, double width, double height, bool barred)
         => TimeFrameLayout.Lay(shown, width, height - (barred ? 30 : 0), new TimeMeasures((text, size, strong) => text.Sum(c => char.IsLetterOrDigit(c) ? strong ? 0.55 : 0.5 : 0.22) * size, Barred: barred, Band: barred ? 30 : 0));
 
-    [Fact]
-    public void S21556_in_a_card_of_any_size_the_laps_stand_as_the_strip_or_the_table_and_never_go_again()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21556_a_larger_card_never_shows_fewer_laps_nor_loses_its_table(bool hidden)
     {
-        foreach (var (state, now) in new[] { (Lapped(Laps), Now), (Lapped(Laps).Pause(Now), Now), (Lapped([1200, 1300, 1400]), T0 + TimeSpan.FromSeconds(4000)) })
+        var faults = new List<string>();
+        foreach (var laps in new[] { 1, 5, 24 })
         {
-            var shown = Shown(state, now);
-            for (var width = 20; width <= 800; width += 10)
+            foreach (var paused in new[] { false, true })
             {
-                for (var height = 20; height <= 800; height += 10)
+                var state = Lapped(Enumerable.Range(0, laps).Select(i => 61.0 + (i % 3)));
+                var now = T0 + TimeSpan.FromSeconds((laps * 63) + 31);
+                var shown = Shown(paused ? state.Pause(now) : state, now);
+                var seen = new Dictionary<(int, int), (int Marks, bool Table)>();
+                for (var width = 200; width <= 800; width += 10)
                 {
-                    var barred = width >= 200 && height >= 130;
-                    var plan = Laid(shown, width, height, barred);
-                    if (width >= 300 && height >= 130)
+                    for (var height = 130; height <= 800; height += 10)
                     {
-                        Assert.True(plan.Rows is not null || plan.Bars.Any(b => b.Part == TimePart.Strip), $"no laps at {width}x{height}");
-                        Assert.Contains(plan.Texts, t => t.Part == TimePart.FactValue);
+                        var plan = TimeFrameLayout.Lay(shown, width, hidden ? height : height - 30, new TimeMeasures(TimerWalk.Wide, Barred: !hidden, Band: hidden ? 0 : 30));
+                        var at = (plan.Bars.Count(b => b.Part == TimePart.Strip && !b.Fill), plan.Rows is not null);
+                        seen[(width, height)] = at;
+                        foreach (var smaller in new[] { (width - 10, height), (width, height - 10) })
+                        {
+                            // The strip is the last twelve laps; the table has the others a scroll away.
+                            if (seen.TryGetValue(smaller, out var before) && (at.Item1 < before.Marks || (before.Table && !at.Item2)))
+                            {
+                                faults.Add($"{laps} laps {width}x{height} {at}, {smaller} {before}");
+                            }
+                        }
                     }
                 }
             }
         }
+
+        Assert.True(faults.Count == 0, $"{faults.Count}: {string.Join("; ", faults.Take(12))}");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21559_running_paused_and_past_an_hour_the_card_stands_alike(bool hidden)
+    {
+        var hour = T0 + TimeSpan.FromHours(1.03);
+        var title = TimerWalk.Wide("Stopwatch", 14, true);
+        foreach (var state in new[] { Lapped(Laps), StopwatchState.Start(T0) })
+        {
+            TimeShown At(StopwatchState at, TimeSpan now, int width)
+                => StopwatchCard.Shown(Locale.En, new StopwatchConfig(), at, now, () => { }, () => { }, () => { }, !hidden && TimeFrameLayout.BarAside(TimeFrameLayout.BarRoom(width, apart: false, chevron: false), title, TimerWalk.Wide(StopwatchCard.Aside(Locale.En, at), 14, false), TimeFrameLayout.GlyphsWide(3)));
+            var moves = TimerWalk.Moves(hidden, ("running", (w, _) => At(state, Now, w)), ("paused", (w, _) => At(state.Pause(Now), Now, w)), ("an hour", (w, _) => At(state, hour, w)), ("an hour, paused", (w, _) => At(state.Pause(hour), hour, w)));
+            Assert.True(moves.Count == 0, $"{moves.Count}: {string.Join("; ", moves.Take(12))}");
+        }
     }
 
     [Fact]
-    public void S21557_the_table_reads_newest_first_with_time_and_total()
+    public void S21557_the_table_has_the_taken_laps_newest_first_with_time_and_total()
     {
         var rows = StopwatchCard.Rows(Locale.En, Lapped(Laps), Now, 276);
-        Assert.Equal(["Lap 6", "Lap 5", "Lap 4", "Lap 3", "Lap 2", "Lap 1"], rows.Select(r => r.Cells[0].Text));
+        Assert.Equal(["Lap 5", "Lap 4", "Lap 3", "Lap 2", "Lap 1"], rows.Select(r => r.Cells[0].Text));
+        Assert.Equal(["1:01.3", "1:04.9"], rows.Take(2).Select(r => r.Cells[1].Text));
+        Assert.Equal(["5:16.4", "4:15.1"], rows.Take(2).Select(r => r.Cells[2].Text));
+        var barred = StopwatchCard.Rows(Locale.En, Lapped(Laps), Now, 340);
+        Assert.Equal((1.0, true), (barred[3].Cells[1].Share, barred[3].Cells[1].Past));
 
-        // The one under way counts in whole seconds, the taken ones keep their tenth.
-        Assert.Equal(["0:31", "1:01.3"], rows.Take(2).Select(r => r.Cells[2].Text));
-        Assert.Equal(["5:47", "5:16.4"], rows.Take(2).Select(r => r.Cells[3].Text));
-        Assert.Equal([false, true], rows.Take(2).Select(r => r.Cells[1].Past));
-        Assert.Equal(1, rows[4].Cells[1].Share);
-        Assert.All(rows, r => Assert.Equal(string.Empty, r.Cells[0].Note));
-        Assert.Equal(["", "", "", "fastest", "slowest", ""], StopwatchCard.Rows(Locale.En, Lapped(Laps), Now, 340).Select(r => r.Cells[0].Note));
+        // In a table of any width the fastest and the slowest are named.
+        foreach (var width in new[] { 176.0, 248, 276, 340, 776 })
+        {
+            Assert.Equal(["", "", "fastest", "slowest", ""], StopwatchCard.Rows(Locale.En, Lapped(Laps), Now, width).Select(r => r.Cells[0].Note));
+        }
     }
 
     [Fact]
-    public void S21557_every_row_has_a_cell_a_column_and_a_narrow_table_the_number_the_bar_and_the_time()
+    public void S21557_every_row_has_a_cell_a_column_a_narrow_table_no_total_and_a_wide_one_its_bars()
     {
         foreach (var width in new[] { 176.0, 235, 236, 339, 340, 776 })
         {
             var columns = StopwatchCard.Columns(Locale.En, width);
-            Assert.Equal(width < 236 ? 3 : 4, columns.Count);
+            Assert.Equal(width < 236 ? 2 : width < 340 ? 3 : 4, columns.Count);
             Assert.All(StopwatchCard.Rows(Locale.En, Lapped(Laps), Now, width), r => Assert.Equal(columns.Count, r.Cells.Count));
         }
 
-        Assert.Equal("6", StopwatchCard.Rows(Locale.En, Lapped(Laps), Now, 176)[0].Cells[0].Text);
-        Assert.Equal(["Lap", "", "Time", "Total"], StopwatchCard.Columns(Locale.En, 276).Select(c => c.Heading));
+        Assert.Equal(["Lap", "Time", "Total"], StopwatchCard.Columns(Locale.En, 276).Select(c => c.Heading));
+        Assert.Equal(["Lap", "", "Time", "Total"], StopwatchCard.Columns(Locale.En, 340).Select(c => c.Heading));
     }
 
     [Fact]
