@@ -633,7 +633,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             // The end: the figure over its line, or the kind's mark (under a figure where it has one). An old reading's is the glyph, then the
             // figure a fresh one shows there, over its time.
             var old = sheet.Stale is not null;
-            var figured = sheet.QuietFigure ? AnswerType.Caption : AnswerType.Value;
+            var figured = sheet.QuietFigure ? AnswerType.Caption : AnswerType.Strong;
             var figure = sheet.RowFigure is { } naming && (!sheet.KeepsFigure || Names(sheet.RowLine ?? sheet.Line, right - left)) ? naming : sheet.RowMark.Width > 0 && !sheet.KeepsFigure ? null : sheet.Figure;
             if (old && figure is not null)
             {
@@ -665,8 +665,10 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 {
                     // A block's figure is a step larger: one width gives both the same sentence.
                     var bare = room - Room(single, AnswerType.Title) - FamilySpace.S3;
-                    if (sheet.RowFigure is { } named && Subject(room - before - Room(named, figured) - FamilySpace.S3, strong, sheet.Answer) is { } both && Names(lines, room))
+                    if (sheet.RowFigure is { } named && Subject(room - before - Room(named, figured) - FamilySpace.S3, strong, sheet.Answer) is { } both && Names(lines, room)
+                        && Subject(bare - before, strong, sheet.Answer) is var plain && (plain is null || plain.Value.Text == both.Text))
                     {
+                        // What the figure is called never costs the sentence a word either.
                         (single, beside) = (named, both);
                     }
 
