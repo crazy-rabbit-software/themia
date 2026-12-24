@@ -1,25 +1,25 @@
 using System.Text.Json.Serialization;
-using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
-using Themia.Sdk.Parts;
 
 namespace Themia.Widget.ScreenTimeApps;
 
 /// <summary>
-/// [S-7400] [S-3350] [S-11510] The screen-time apps widget: the period and what each app's item says; its card decides how
-/// many are seen ([S-20013]). Like every screen-time config it holds no usage and no hidden apps: the history and the preferences every
+/// [S-7400] [S-3350] The screen-time apps widget: its period, how dense its items are and its title bar; its card decides how many are
+/// seen and what each says ([S-21162]). Like every screen-time config it holds no usage and no hidden apps: the history and the preferences every
 /// screen-time widget shares live in their own file on this machine ([S-459], [S-3322]). Every property is stored; copy each
 /// in <see cref="Clone"/>.
 /// </summary>
-public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKitRows, IListLayout, IHeaded, IHasParts<ScreenTimeAppsPart>
+public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKitRows, IListLayout, IHeaded
 {
-    /// <summary>[S-20013] The items a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
-    public const int NaturalItems = 5;
+    /// <summary>[S-21162] The Compact items a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
+    public const int NaturalItems = 10;
+
+    /// <summary>[S-20414] The apps whose icons the rolled-up title bar shows.</summary>
+    public const int OverviewItems = 5;
 
     int IKitRows.Rows => NaturalItems;
 
@@ -29,15 +29,10 @@ public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKit
     /// <summary>[S-3321] Day, Week (a new one's) or Month.</summary>
     public ScreenTimePeriod Period { get; set; } = ScreenTimePeriod.Week;
 
-    /// <summary>[S-19000] [S-7401] The parts left out; a new card leaves out Percent.</summary>
-    [JsonConverter(typeof(PartsJsonConverter<ScreenTimeAppsPart>))]
-    public List<ScreenTimeAppsPart> HiddenParts { get; set; } = PartRules.Initial<ScreenTimeAppsPart, ScreenTimeAppsParts>();
+    /// <summary>[S-21163] Compact (a new one's) or Regular; the list has no Dense, a stored one is drawn Compact.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Compact;
 
-    /// <summary>[S-3356] [S-19002] The daily average only over a window (a day's average is its time).</summary>
-    bool IHasParts<ScreenTimeAppsPart>.Offers(ScreenTimeAppsPart part)
-        => part != ScreenTimeAppsPart.Average || ScreenTimeRules.ClampPeriod(Period) != ScreenTimePeriod.Day;
-
-    /// <summary>[S-3350] An app's item has one face on the row base: no lines to choose.</summary>
+    /// <summary>[S-3350] What an item says follows the card's width: no lines to choose.</summary>
     [JsonIgnore]
     bool IKitRows.OffersLines => false;
 
@@ -47,7 +42,7 @@ public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKit
         get => 1;
         set
         {
-            // ignore: an app's item is the row item; the page offers no lines.
+            // ignore: an item's height is its density's; the page offers no lines.
         }
     }
 
@@ -55,41 +50,13 @@ public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKit
     {
         Head = Head.Clone(),
         Period = Period,
-        HiddenParts = [.. HiddenParts ?? []],
+        Density = Density,
     };
 
     public override IReadOnlyList<string> Repair()
-        => [.. PartRules.Repair<ScreenTimeAppsPart, ScreenTimeAppsParts>(this, "screen-time apps"), .. RollUps.Repair(this, "screen-time apps")];
-}
-
-/// <summary>[S-19000] [S-7401] A figure of an app's item that can be left out.</summary>
-public enum ScreenTimeAppsPart
-{
-    /// <summary>[S-453] In a window, each app's average per day under its name.</summary>
-    Average = 0,
-
-    /// <summary>[S-453] Each app's share of the shown total under its name; left out on a new card.</summary>
-    Percent = 1,
-}
-
-/// <summary>[S-19001] [S-7401] The app list's part table: each app's figures are details.</summary>
-public sealed class ScreenTimeAppsParts : IPartTable<ScreenTimeAppsPart>
-{
-    private ScreenTimeAppsParts()
     {
+        var known = Enum.IsDefined(Density);
+        Density = known ? Density : ItemDensity.Compact;
+        return [.. known ? (string[])[] : ["screen-time apps: unknown density, drawn Compact"], .. RollUps.Repair(this, "screen-time apps")];
     }
-
-    public static PartGroup Group(ScreenTimeAppsPart part) => part switch
-    {
-        ScreenTimeAppsPart.Average => PartGroup.Details,
-        ScreenTimeAppsPart.Percent => PartGroup.Details,
-    };
-
-    public static string Name(ScreenTimeAppsPart part) => part switch
-    {
-        ScreenTimeAppsPart.Average => ScreenTimeAppsStr.Screentime_Metric_Average.Text(),
-        ScreenTimeAppsPart.Percent => ScreenTimeAppsStr.Screentime_Metric_Percent.Text(),
-    };
-
-    public static bool StartsHidden(ScreenTimeAppsPart part) => part is ScreenTimeAppsPart.Percent;
 }
