@@ -274,16 +274,19 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             Alone(sheet.Dot, FamilySpace.LeastInset / 2, box.Body);
         }
 
-        /// <summary>One reading in the middle of a band.</summary>
+        /// <summary>[S-21186] One reading in the middle of a band; an old one, whose glyph may have no room beside it, in the quiet colour.</summary>
         public void Alone(IReadOnlyList<AnswerText> wordings, double inset, double band, double? wide = null)
         {
             if (wordings.Count > 0)
             {
                 var across = wide ?? box.Width;
                 var (text, step, width) = Best(wordings, across - (2 * inset), [Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong), AnswerType.Least]);
-                Put(text, step, (across - width) / 2, (band - step.LineHeight) / 2, width, ColourRole.TextPrimary);
+                Put(text, step, (across - width) / 2, (band - step.LineHeight) / 2, width, Marks ? ColourRole.TextSecondary : ColourRole.TextPrimary);
             }
         }
+
+        /// <summary>Whether a small form's value stands whole in <paramref name="room"/>, on the legible floor at the least.</summary>
+        private bool Whole(AnswerText value, double room) => AnswerType.Fit([value], room, [Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong), AnswerType.Least], measure) is not null;
 
         public void Pair()
         {
@@ -293,6 +296,13 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var top = (box.Body - caption.LineHeight) / 2;
             if (Marks)
             {
+                if (!sheet.PairPicture && sheet.PairValueFirst && sheet.PairValue is [var first, _, ..] && Whole(first, inner) && !Whole(first, inner - FamilyShape.Icon - FamilySpace.S1))
+                {
+                    // The glyph would cost the value its words: it says by its colour that it is old.
+                    Alone([first], side, box.Body);
+                    return;
+                }
+
                 Pieces.Add(new AnswerPiece(AnswerPart.Stale, box.Width - side - FamilyShape.Icon, Math.Floor((box.Body - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon));
                 inner -= FamilyShape.Icon + FamilySpace.S1;
             }
@@ -309,16 +319,6 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 return;
             }
 
-            // [S-21181] A reading in two halves (the band and its index) is whole before it has its name, on the legible floor where it has to be.
-            IReadOnlyList<TypeStep> floor = [strong, AnswerType.Least];
-            var halves = sheet.KeepsFigure && sheet.PairValue.Count > 1;
-            if (halves && AnswerType.Fit(sheet.PairName, inner - Room(sheet.PairValue[0], strong) - PairGap, [caption], measure) is null
-                && AnswerType.Fit([sheet.PairValue[0]], inner, floor, measure) is not null)
-            {
-                Alone([sheet.PairValue[0]], side, box.Body, side + inner + side);
-                return;
-            }
-
             // [S-21003] The name is said shorter before the value is.
             foreach (var value in sheet.PairValue)
             {
@@ -327,6 +327,13 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 {
                     Put(name.Text, name.Step, side, top, name.Width, ColourRole.TextSecondary);
                     PutEnd(value, strong, side + inner, top, ColourRole.TextPrimary);
+                    return;
+                }
+
+                // What a value says outranks what the card is: the whole one goes alone, down to the legible floor, before a shorter one has the name.
+                if (sheet.PairValueFirst && value != sheet.PairValue[^1] && Whole(value, inner))
+                {
+                    Alone([value], side, box.Body, side + inner + side);
                     return;
                 }
             }

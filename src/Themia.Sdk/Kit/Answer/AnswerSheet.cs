@@ -54,6 +54,12 @@ public sealed record AnswerSheet
     /// <summary>The left one is the reading (a temperature) and stays when both do not fit; else the right one does.</summary>
     public bool PairKeepsName { get; init; }
 
+    /// <summary>
+    /// [S-21181] A pair too narrow for its name and its whole value says that value alone, down to the legible floor, before a shorter one with the
+    /// name: what it says outranks what the card is.
+    /// </summary>
+    public bool PairValueFirst { get; init; }
+
     /// <summary>60 x 60: three lines.</summary>
     public IReadOnlyList<AnswerLine> Stack { get; init; } = [];
 
