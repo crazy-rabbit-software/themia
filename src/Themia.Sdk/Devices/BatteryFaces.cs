@@ -17,10 +17,13 @@ public static class BatteryFaces
         ArgumentNullException.ThrowIfNull(devices);
         ArgumentNullException.ThrowIfNull(hidden);
         var compact = style is ItemStyle.ColumnList or ItemStyle.Table;
+
+        // An icon's cell says the name and the battery, and a card as low as a small form's shows one line of them: the small forms say no more.
+        var cell = style is ItemStyle.Grid or ItemStyle.RowList;
         var face = new ListFace
         {
             Glyph = glyph,
-            Others = [.. devices.Skip(1).Select(d => d.Name)],
+            Others = cell ? [] : [.. devices.Skip(1).Select(d => d.Name)],
             Row = compact ? 30 : style == ItemStyle.DenseList ? 40 : 60,
         };
         if (devices.Count == 0)
@@ -34,8 +37,8 @@ public static class BatteryFaces
         {
             var end = ItemEnd.Percent(locale, percent / 100.0);
 
-            // Only a word the narrowest list of this item size still says beside the battery: "Low", in Compact none.
-            var noted = first.State.Length > 0 && !hidden.Contains(ItemPart.Subtitle) && first.Low && !compact;
+            // Only a word the narrowest list of this item size still says beside the battery: "Low", in Compact and in an icon's cell none.
+            var noted = first.State.Length > 0 && !hidden.Contains(ItemPart.Subtitle) && first.Low && !compact && !cell;
             return face with
             {
                 Reading = new ListReading(first.Name, ItemRows.EndFact(end)!.Text, end.Value, first.Low ? ColourRole.Critical : ColourRole.TextPrimary)
@@ -52,7 +55,7 @@ public static class BatteryFaces
         return face with
         {
             Answer = answer,
-            First = new ListFaceItem(first.Name) { Short = type, End = ItemFact.Of(first.Away.Length > 0 ? first.Away : first.Connected), EndFrom = compact ? ItemRows.Narrow : ItemRows.Slim },
+            First = new ListFaceItem(first.Name) { Short = type, End = cell ? null : ItemFact.Of(first.Away.Length > 0 ? first.Away : first.Connected), EndFrom = compact ? ItemRows.Narrow : ItemRows.Slim },
         };
     }
 }
