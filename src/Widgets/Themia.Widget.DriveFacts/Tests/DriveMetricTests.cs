@@ -56,8 +56,8 @@ public sealed class DriveMetricTests
     {
         var free = Card(C, "free");
         Assert.Equal(["Free on System (C:)", "Free on C:"], free.Names);
-        Assert.Equal(["419 of 931 GB", "419 GB"], free.Figures.Select(f => f.Text));
-        Assert.Equal(("of 931 GB", "45%"), (free.Limit!.Ways[0], free.ShortFigures[0].Text));
+        Assert.Equal(["419 of 931 GB", "45%"], free.Figures.Select(f => f.Text));
+        Assert.Equal(("419 of 931 GB", "45"), (free.Limit!.Ways[0], free.Dot!.Text));
         Assert.Equal(("45% free", "512 GB used"), (((FactRail)free.Picture!).Left!.Ways[0], ((FactRail)free.Picture!).Right!.Ways[0]));
 
         var used = Card(C, "used");
@@ -68,15 +68,27 @@ public sealed class DriveMetricTests
         Assert.Equal(@"Free on media (\\nas) (Z:)", Card(Share, "free").Names[0]);
     }
 
+    [Theory]
+    [InlineData(20, 20, "100")]
+    [InlineData(40, 20, "100%")]
+    [InlineData(49, 20, "100%")]
+    [InlineData(60, 60, "100%")]
+    [InlineData(110, 100, "100%")]
+    [InlineData(160, 60, "1.8 of 1.8 TB")]
+    [InlineData(300, 60, "1.8 of 1.8 TB")]
+    public void S22300_a_small_card_says_the_share_until_the_amount_stands_with_its_whole(double width, double height, string figure)
+        => Assert.Equal(figure, FactPlans.Of(Card(D with { Free = 0 }, "used"), width, height, bare: false).Parts.OfType<FactText>().Single(t => t.Spot == FactSpot.Figure).Text);
+
     [Fact]
     public void S22301_every_amount_is_in_the_drives_unit_unless_it_would_read_as_nothing()
     {
-        Assert.Equal(["1.1 of 1.8 TB", "1.1 TB"], Card(D, "free").Figures.Select(f => f.Text));
+        Assert.Equal(["1.1 of 1.8 TB", "59%"], Card(D, "free").Figures.Select(f => f.Text));
         Assert.Equal("763 GB used", ((FactRail)Card(D with { Free = 1100 * Gb }, "free").Picture!).Right!.Ways[0]);
 
         // 38 GB free of 1.8 TB: beside the whole in its unit, alone in its own.
         var low = Card(D with { Free = 38 * Gb }, "free");
-        Assert.Equal(["0.04 of 1.8 TB", "38 GB"], low.Figures.Select(f => f.Text));
+        Assert.Equal(["0.04 of 1.8 TB", "2%"], low.Figures.Select(f => f.Text));
+        Assert.Equal("Free 38 GB", string.Join(' ', Card(D with { Free = 38 * Gb }, "capacity").Rows.Select(r => $"{r.Row.Name} {r.Row.Values[0].Text}").Take(1)));
         Assert.Equal("1.8 TB used", ((FactRail)low.Picture!).Right!.Ways[0]);
         Assert.Equal("0 of 1.8 TB", Card(D with { Free = 0 }, "free").Figures[0].Text);
     }
