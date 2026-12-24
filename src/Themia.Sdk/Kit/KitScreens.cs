@@ -32,6 +32,9 @@ public enum KitScreenKind
 
     /// <summary>Nothing held and the last attempts failed: one line per source and reason.</summary>
     Problem,
+
+    /// <summary>[S-22533] The widget's own step for the user to take (<see cref="KitStated.Setup"/>).</summary>
+    Setup,
 }
 
 /// <summary>How an account a widget reads stands, as the account list (not a reply) says.</summary>
@@ -110,11 +113,11 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
     /// <summary>[S-7040] The widget's own state's way out ("Allow", "Try again"), offered when no account or grant page is.</summary>
     public KitFix? Fix { get; init; }
 
-    /// <summary>[S-7040] A state the widget's own source states (an address refused by its rules, access Windows has not given): a problem, or a plain empty state.</summary>
+    /// <summary>[S-7040] A state the widget's own source states (an address refused by its rules, access Windows has not given): a set-up, a problem, or a plain empty state.</summary>
     public static KitScreen Of(KitStated stated)
     {
         ArgumentNullException.ThrowIfNull(stated);
-        return new(stated.Problem ? KitScreenKind.Problem : KitScreenKind.Empty, stated.Sentence, stated.OffersAccounts, []) { Fix = stated.Fix, Shorter = stated.Shorter, FromSource = true };
+        return new(stated.Setup ? KitScreenKind.Setup : stated.Problem ? KitScreenKind.Problem : KitScreenKind.Empty, stated.Sentence, stated.OffersAccounts, []) { Fix = stated.Fix, Shorter = stated.Shorter, FromSource = true };
     }
 }
 

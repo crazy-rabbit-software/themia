@@ -41,9 +41,11 @@ public sealed partial class KitStatePanel : Grid
     /// Show a sentence, as a problem or a plain state, with its one action: the Accounts button when
     /// <paramref name="offerAccounts"/>, else the grant page's when there is one, else the widget's own
     /// (<paramref name="action"/>: its words and what it does). <paramref name="details"/> are the lines behind the sentence.
+    /// [S-22533] <paramref name="setup"/>: a step for the user to take, no trouble, its action the accent one; <paramref name="shorter"/>: the
+    /// sentence said shorter, longest first ([S-22523]).
     /// </summary>
-    public void Show(string message, bool offerAccounts, Uri? grant = null, (string Label, Action Run)? action = null, bool problem = false, IReadOnlyList<string>? details = null)
-        => Show(Stated(message, offerAccounts, grant, action, problem, details));
+    public void Show(string message, bool offerAccounts, Uri? grant = null, (string Label, Action Run)? action = null, bool problem = false, IReadOnlyList<string>? details = null, bool setup = false, IReadOnlyList<string>? shorter = null)
+        => Show(Stated(message, offerAccounts, grant, action, problem, details, setup, shorter));
 
     /// <summary>Nothing for the panel to say (the card's Set up message stands in place of the face): nothing drawn.</summary>
     public void ShowFace()
@@ -106,11 +108,11 @@ public sealed partial class KitStatePanel : Grid
     /// The state with its one way out: Accounts where only the user mends it there ([S-17940]: one word at every width), else
     /// the grant page, else the widget's own.
     /// </summary>
-    public ItemListState Stated(string message, bool offerAccounts, Uri? grant = null, (string Label, Action Run)? action = null, bool problem = false, IReadOnlyList<string>? details = null)
-        => Stated(message, offerAccounts, grant, action is { } own ? new ItemStateAction(own.Label, own.Run) : null, problem ? StatusKind.Problem : offerAccounts ? StatusKind.Setup : StatusKind.Empty, details) with
+    public ItemListState Stated(string message, bool offerAccounts, Uri? grant = null, (string Label, Action Run)? action = null, bool problem = false, IReadOnlyList<string>? details = null, bool setup = false, IReadOnlyList<string>? shorter = null)
+        => Stated(message, offerAccounts, grant, action is { } own ? new ItemStateAction(own.Label, own.Run) : null, setup ? StatusKind.Setup : problem ? StatusKind.Problem : offerAccounts ? StatusKind.Setup : StatusKind.Empty, details) with
         {
             // [S-22523] A sentence of the kind's own: the shared words of its tone under it, never a second instruction; a quiet one may be anything.
-            Shorter = offerAccounts ? [Str.Message_NoAccount.Text()] : problem ? [Str.Message_Failed.Text()] : [],
+            Shorter = shorter ?? (offerAccounts ? [Str.Message_NoAccount.Text()] : problem && !setup ? [Str.Message_Failed.Text()] : []),
         };
 
     private ItemListState Stated(string message, bool offerAccounts, Uri? grant, ItemStateAction? own, StatusKind tone, IReadOnlyList<string>? details)

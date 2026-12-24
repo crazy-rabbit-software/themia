@@ -574,6 +574,24 @@ public sealed class MessageBaseTests
     }
 
     [Fact]
+    public void S22533_a_stated_set_up_is_quiet_with_the_main_action()
+    {
+        var fix = new KitFix("Allow", () => { });
+
+        // Said alone it is one: the record's default is a problem.
+        foreach (var stated in new[] { new KitStated("Not asked yet") { Setup = true }, new KitStated("Off in Windows", Problem: false) { Setup = true, Fix = fix } })
+        {
+            var screen = KitScreen.Of(stated with { Shorter = ["Off"] });
+            var tone = MessageRules.Tone(MessageRules.Of(screen));
+            Assert.Equal((MessageCase.Setup, StatusKind.Setup, true), (MessageRules.Of(screen), tone, StatusRules.Look(tone).MainAction));
+            Assert.Null(MessageRules.Picture(new ItemListState(tone, screen.Sentence)));
+            Assert.Equal(stated.Fix, screen.Fix);
+            Assert.Equal(["Off"], screen.ShorterIn(Locale.En));
+            Assert.Empty(KitScreen.Of(stated).ShorterIn(Locale.En));
+        }
+    }
+
+    [Fact]
     public void S22532_loading_and_retry_are_one_word_everywhere()
     {
         Assert.Equal(["Loading"], ItemListState.Loading().Wordings);
