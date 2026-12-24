@@ -291,6 +291,48 @@ public sealed class MessageBaseTests
     }
 
     [Fact]
+    public void S22523_a_kind_hands_down_its_own_words_for_an_empty_list()
+    {
+        KitScreen Empty(IReadOnlyList<string>? shorter) => KitScreens.Decide(Locale.En, null, [], [new KitOutcome(null, FetchStatus.Empty)], 0, "No messages in Inbox.", emptyShorter: shorter);
+        Assert.Equal(["0 unread", "0"], Empty(["0 unread", "0"]).ShorterIn(Locale.En));
+        Assert.Equal(["Nothing"], Empty([]).ShorterIn(Locale.En));
+        Assert.Equal(["Nothing"], Empty(null).ShorterIn(Locale.En));
+
+        // The least card has the figure, not the mark.
+        var m = Said(["No messages in Inbox.", "0 unread", "0"]);
+        Assert.Equal((MessageForm.Text, 2), (MessageLayout.Lay(20, 20, m).Form, MessageLayout.Lay(20, 20, m).Wording));
+        Assert.Equal(1, MessageLayout.Lay(80, 20, m).Wording);
+    }
+
+    [Fact]
+    public void S22529_without_a_network_the_message_has_the_networks_picture()
+    {
+        KitScreen Screen(params FetchStatus[] each) => KitScreens.Decide(Locale.En, null, [], [.. each.Select((s, n) => new KitOutcome($"{n}", s))], 0, "None");
+        Assert.True(Screen(FetchStatus.Offline).Offline);
+        Assert.True(Screen(FetchStatus.Offline, FetchStatus.Offline).Offline);
+        Assert.False(Screen(FetchStatus.Offline, FetchStatus.Unreachable).Offline);
+        Assert.False(Screen(FetchStatus.Empty).Offline);
+        Assert.Equal("kind", MessageRules.Picture("kind", offline: false));
+        Assert.NotEqual("kind", MessageRules.Picture("kind", offline: true));
+    }
+
+    [Fact]
+    public void S22525_a_stack_keeps_the_cards_inset_over_and_under_it()
+    {
+        foreach (var (state, m) in Every)
+        {
+            for (var width = 20.0; width <= 800; width += 10)
+            {
+                for (var height = 20.0; height <= 400; height += 10)
+                {
+                    var lay = MessageLayout.Lay(width, height, m);
+                    Assert.True(lay.Form != MessageForm.Stack || height - lay.Block.Bottom >= FamilySpace.InsetAt(height) - 0.01, $"{state} {width}x{height} {lay}");
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S22525_the_sentence_wraps_between_its_words_and_no_line_is_cut()
     {
         var text = new MessageText(230, [52, 38, 24, 48, 48], 5);

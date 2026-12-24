@@ -80,7 +80,11 @@ public sealed partial class KitStatePanel : Grid
         ItemStateAction? fix = screen.Fix is { } own ? new ItemStateAction(own.Label, own.Run) { Glyph = own.Glyph }
             : @case == MessageCase.Problem && Retry is { } retry ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh }
             : null;
-        return Stated(screen.Sentence, screen.OffersAccounts, screen.Grant, fix, MessageRules.Tone(@case), screen.Details) with { Shorter = screen.ShorterIn(Strings.Current) };
+        return Stated(screen.Sentence, screen.OffersAccounts, screen.Grant, fix, MessageRules.Tone(@case), screen.Details) with
+        {
+            Glyph = MessageRules.Picture(_glyph, screen.Offline),
+            Shorter = screen.ShorterIn(Strings.Current),
+        };
     }
 
     public void Hide()

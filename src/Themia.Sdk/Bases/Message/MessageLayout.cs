@@ -136,7 +136,7 @@ public static class MessageLayout
         {
             foreach (var parts in Arrangements(levels[n]))
             {
-                if (FormFit.ScaleOf(Need(parts, m), width, height) >= 1 - Noise)
+                if (FormFit.ScaleOf(Need(parts, m), width, height) >= 1 - Noise && Stands(parts, m, height))
                 {
                     return Place(parts, m, width, height, 1) with { Says = n + 1 };
                 }
@@ -148,6 +148,10 @@ public static class MessageLayout
         var chosen = FormFit.Fit([.. least.Select(p => Need(p, m))], width, height);
         return Place(least[chosen.Index], m, width, height, Math.Min(1, chosen.Scale)) with { Says = least[chosen.Index].Form == MessageForm.Icon ? 0 : 1 };
     }
+
+    /// <summary>[S-22525] A stack keeps the card's own inset over and under it, 12 from 54 high on, not a centred form's smaller one.</summary>
+    private static bool Stands(Parts p, MessageMeasure m, double height)
+        => p.Form != MessageForm.Stack || Need(p, m).Height + (2 * FamilySpace.InsetAt(height)) <= height + Noise;
 
     /// <summary>[S-22522] The ladder, from the shortest wording up; a wording or a label that is no shorter than the one before it is left out.</summary>
     private static List<Level> Levels(MessageMeasure m)

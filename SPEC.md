@@ -18306,14 +18306,16 @@ item base's machinery above draws them; what each base is stands in one place, t
   answer", "Failed"): `ItemListState.Shorter`, `KitScreen.Shorter`, `KitStated.Shorter`; without one the sentence is all of it. The
   shared ones are `FetchState.Shorter` and the area `Locales/message/`; the kit's screens, the Set up, the wait for the device's
   location, the stopped card, the gallery and the visualizer have theirs; a kit screen whose widget gave none has its kind's
-  ("Nothing", "Failed", "Signed out"; `KitScreen.ShorterIn`). A wording no shorter than the one before it (a language's) is left
+  ("Nothing", "Failed", "Signed out"; `KitScreen.ShorterIn`), and a kit list hands down its own for an empty list
+  (`KitRead.EmptyShorter`). A wording no shorter than the one before it (a language's) is left
   out. The tooltip and the screen reader have the whole sentence. Tests `MessageBaseTests.S22523_`.
 - **[S-22524]** **At the family's sizes, whatever the card's**: the sentence Body, or Caption where Body has no room; the detail
   Caption; the picture 32 over the sentence or 16 beside or over it, never without the whole sentence at Body. Only the shortest
   wording goes under Caption, to 9 at the least. A large card leaves bare room round the message; nothing in it grows. Tests
   `MessageBaseTests.S22524_`.
 - **[S-22525]** **Its arrangements**: the stack under the 32 picture, else one line with the 16 one, else the stack with that; the
-  sentence on as few lines as fit, eight at most, broken between its words, never cut. Tests `MessageBaseTests.S22525_`.
+  sentence on as few lines as fit, eight at most, broken between its words, never cut. A stack keeps the card's inset over and
+  under it (12 from 54 high on). Tests `MessageBaseTests.S22525_`.
 - **[S-22526]** **The action's words are never cut**: its button, the thin row item's small one, a shorter label
   (`ItemStateAction.Shorter`), then a square with its glyph (`Glyph`), and it stands only beside the whole sentence. Tests
   `MessageBaseTests.S22526_`.
@@ -18323,6 +18325,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   widget it is that failed. Under it the message says the wording the body holds; where the face stands without a bar, or as the
   headline, the message has the whole card. A message handed to the frame (`HeadFrame.Message`) begins at the bar's foot, without
   one at the card's edge. Tests `MessageBaseTests.S22528_`.
+- **[S-22529]** **Without a network the picture is the network's**, not the kind's (`KitScreen.Offline`, `MessageRules.Picture`),
+  and Retry stands beside it wherever the kind can load again (`KitStatePanel.Retry`). Tests `MessageBaseTests.S22529_`.
 - **[S-20791]** **What a widget with a title bar gives up, in one order** (WR-157): the search button, then the title bar, then
   the body. The title bar stands while an item of the body (`HeadItem`: `ItemList.Need`, `KitList.Need`; two where the row has
   no room for more than its name, three where only a column of leads fits that
