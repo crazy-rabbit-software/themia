@@ -69,10 +69,10 @@ public static class DeviceItems
     }
 
     /// <summary>
-    /// [S-17472] The parts a network adapter's item has: the device item's but the bar (an adapter has no share of a whole to
-    /// show, owner, 2026-12-08: "network adaptors should have the same design as the usb sticks for example.").
+    /// [S-17472] [S-22173] The parts a network adapter's item has: the device item's but the lead (one glyph over and over is filler) and
+    /// the bar (an adapter has no share of a whole to show, owner, 2026-12-08: "network adaptors should have the same design as the usb sticks for example.").
     /// </summary>
-    public static IReadOnlyList<ItemPart> AdapterParts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
+    public static IReadOnlyList<ItemPart> AdapterParts { get; } = [ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
 
     /// <summary>[S-17472] What an adapter list draws with <paramref name="hidden"/> left out: the device item's shape on the adapter's parts.</summary>
     public static ItemShape AdapterShape(IReadOnlyCollection<ItemPart> hidden) => ItemShape.Of(AdapterParts, hidden, reading: true, barAt: ItemBarAt.Value);

@@ -15,7 +15,7 @@ namespace Themia.Widget.NetworkAdapters.Tests;
 
 /// <summary>
 /// [S-17472] [S-17473] The network adapters list as the device item list: an adapter as an item, which adapters it shows and in
-/// what order, its page's choice of them, and its sizing, the USB sticks' list's.
+/// what order, its page's choice of them, and its sizing.
 /// </summary>
 public sealed class NetworkAdaptersTests
 {
@@ -87,22 +87,6 @@ public sealed class NetworkAdaptersTests
     }
 
     [Fact]
-    public void S17472_none_to_show_keeps_the_face_one_item_saying_no_connection()
-    {
-        var items = NetworkAdaptersRules.Items(Locale.En, Sample with { Interfaces = [] }, Addresses, new NetworkAdaptersConfig());
-        var face = Assert.Single(items);
-        Assert.Equal((string.Empty, "No connection", Glyphs.Network), (face.Title, face.Subtitle, face.Lead!.Glyph));
-        Assert.True(face.Absent);
-
-        // [S-19973] An icon cell has no line under the name: why is the name.
-        foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
-        {
-            face = Assert.Single(NetworkAdaptersRules.Items(Locale.En, Sample with { Interfaces = [] }, Addresses, new NetworkAdaptersConfig { Style = style }));
-            Assert.Equal(("No connection", string.Empty), (face.Title, face.Subtitle));
-        }
-    }
-
-    [Fact]
     public void S17473_its_page_lists_the_adapters_windows_has_each_ticked_until_unticked()
     {
         var saves = 0;
@@ -131,12 +115,11 @@ public sealed class NetworkAdaptersTests
         var config = new NetworkAdaptersConfig { Hidden = ["{A}", "", "{a}"], Order = ["{B}"], Density = (ItemDensity)9, IconLayout = DesktopIconLayout.Beside, IconSize = DesktopIconSize.Large, Style = ItemStyle.Grid, ColumnTitles = false, HiddenParts = [ItemPart.Subtitle] };
         Assert.Equal(3, config.Repair().Count);
         Assert.Equal(["{A}"], config.Hidden);
-        Assert.Equal(ItemDensity.Regular, config.Density);
+        Assert.Equal(ItemDensity.Dense, config.Density);
         config.Density = ItemDensity.Compact;
 
         var copy = Assert.IsType<NetworkAdaptersConfig>(config.Clone());
         Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize, config.ColumnTitles), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize, copy.ColumnTitles));
-        Assert.Equal(ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: true), copy.Cells());
         Assert.Equal(config.Hidden, copy.Hidden);
         Assert.Equal(config.Order, copy.Order);
         Assert.Equal(config.HiddenParts, copy.HiddenParts);
@@ -144,17 +127,22 @@ public sealed class NetworkAdaptersTests
     }
 
     [Fact]
-    public void S17472_WR19_its_sizing_is_the_usb_sticks_lists_in_every_kind_of_list()
+    public void S22173_S22174_a_new_card_stands_three_adapters_over_the_graph_and_it_offers_a_list_and_a_table()
     {
-        var drives = ModuleCatalog.Of(new WidgetId("drives"));
-        foreach (var style in ItemStyles.Kinds.Select(k => (ItemStyle)k.Value))
-        {
-            var adapters = Kind.SizingOf(new NetworkAdaptersConfig { Style = style });
-            var sticks = drives.SizingOf(new DrivesConfig { Shows = DrivesShows.UsbSticks, Style = style });
-            Assert.Equal(sticks.Natural, adapters.Natural);
-        }
+        Assert.Equal([(int)ItemStyle.List, (int)ItemStyle.Table], ((IStyled)new NetworkAdaptersConfig()).Styles.Select(s => s.Value));
+        var natural = Kind.SizingOf().Natural;
+        Assert.Equal((300.0, HeadLayout.NaturalBand + 120 + 80), (natural.Width, natural.Height));
+        Assert.Equal(HeadLayout.NaturalBand + 120 + 30 + 80, Kind.SizingOn(WidgetGround.Transparent, new NetworkAdaptersConfig()).Natural.Height);
 
-        Assert.Equal((300.0, HeadLayout.NaturalBand + 180), (Kind.SizingOf().Natural.Width, Kind.SizingOf().Natural.Height));
+        // A stored Grid or Horizontal list stays in the file and draws the List.
+        foreach (var stored in new[] { ItemStyle.Grid, ItemStyle.RowList })
+        {
+            var config = new NetworkAdaptersConfig { Style = stored };
+            Assert.Empty(config.Repair());
+            Assert.Equal(stored, config.Style);
+            Assert.Equal(natural, Kind.SizingOf(config).Natural);
+            Assert.Equal(ItemStyle.DenseList, ((IItemList)config).Arrangement);
+        }
     }
 
     [Fact]

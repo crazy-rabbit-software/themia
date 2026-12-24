@@ -58,10 +58,10 @@ public sealed class ListDensityKindsTests
 
         var rows = Assert.IsAssignableFrom<IKitRows>(config);
 
-        // [S-19929] No rows to set: a new card stands its items, tasks and habits over an add row, habits under their columns' titles, a drive list over its
+        // [S-19929] No rows to set: a new card stands its items, tasks and habits over an add row, habits under their columns' titles, a drive or adapter list over its
         // graph ([S-22168]).
         var sizing = kind.Sizing(config);
-        var beside = kind.Id.Value switch { "tasks" => 30, "habitTracker" => 50, "drives" => ItemLayout.GraphLeast, _ => 0 };
+        var beside = kind.Id.Value switch { "tasks" => 30, "habitTracker" => 50, "drives" or "networkAdapters" => ItemLayout.GraphLeast, _ => 0 };
         return (sizing.Natural.Height - HeadLayout.NaturalBand - beside) / rows.Rows;
     }
 
@@ -102,7 +102,7 @@ public sealed class ListDensityKindsTests
     [InlineData("bluetooth", ItemDensity.Dense)]
     [InlineData("deviceBatteries", ItemDensity.Regular)]
     [InlineData("drives", ItemDensity.Regular)]
-    [InlineData("networkAdapters", ItemDensity.Regular)]
+    [InlineData("networkAdapters", ItemDensity.Dense)]
     [InlineData("topProcesses", ItemDensity.Regular)]
     [InlineData("fence", ItemDensity.Compact)]
     public void S17470_a_list_starts_in_its_kinds_density_and_a_stored_one_stays(string kindId, ItemDensity starts)

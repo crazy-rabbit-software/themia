@@ -8,21 +8,28 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Lists;
 
 namespace Themia.Widget.NetworkAdapters;
 
 /// <summary>
-/// [S-17472] Every counted adapter as a device item (<see cref="ItemList"/>) over the network reading's own hub feeds (the
-/// throughput and the local addresses), the adapters shown and their order its config's (<see cref="NetworkAdaptersRules"/>).
+/// [S-17472] Every counted adapter as an item (<see cref="ItemList"/>, <see cref="AdapterRows"/>) over the network reading's own hub feeds (the
+/// throughput and the local addresses), the adapters shown and their order its config's (<see cref="NetworkAdaptersRules"/>), under a List the
+/// first adapter's last minute ([S-22174]).
 /// A click opens Windows' network status page. Transparent, every adapter stands as a card of its own
-/// (<see cref="IWidgetGrounds"/>). No adapter keeps the face: one item, the network glyph and "No connection" (WR-10).
+/// (<see cref="IWidgetGrounds"/>). No adapter: the message "No connection" (WR-46).
 /// </summary>
 internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetKeys, IWidgetContextActions, IWidgetGrounds, IWidgetOpens
 {
@@ -33,11 +40,26 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
 
     /// <summary>[S-20412] The head and the items beside it; a short list searches nothing.</summary>
     private readonly HeadFrame _frame = new();
+
+    /// <summary>[S-22110] What the card says too small for its title bar and items.</summary>
+    private readonly ListFaceView _small = new();
     private readonly WatchSlot<ThroughputSample?> _throughput = new();
     private readonly WatchSlot<IReadOnlyDictionary<string, string>> _addresses = new();
     private IWidgetSurface? _surface;
     private NetworkAdaptersConfig _config = new();
     private bool _attached;
+
+    /// <summary>A render's state in place of the hub's reads: held, the throughput and the addresses.</summary>
+    private (bool Held, ThroughputSample? Sample, IReadOnlyDictionary<string, string> Addresses) _held;
+
+    /// <summary>[S-22172] Who holds the first place, whose graph stands under the list.</summary>
+    private readonly FirstPlace _place = new();
+    private readonly ItemGraphView _plot = new(ItemGraphAt.Under);
+    private ListGraph? _graph;
+    private ISeriesWatch? _course;
+
+    /// <summary>The list's width, which the items' wordings follow ([S-22170], [S-22171]).</summary>
+    private double _width = ItemLayout.ColumnLeast;
 
     public NetworkAdaptersView(IWidgetHost host)
     {
@@ -51,6 +73,9 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _frame.Head.Searchable = false;
         _frame.Titled(static () => NetworkAdaptersStr.NetworkAdapters_Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _small.Show(new ListFace { Glyph = Glyphs.Network });
         _frame.Over(_list);
         Children.Add(_frame);
     }
@@ -100,7 +125,18 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         Show();
     }
 
-    public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
+    public void ApplySize(WidgetArea area)
+    {
+        var body = _frame.Size(area);
+        var width = body.IsMeasured ? body.Width : ItemLayout.ColumnLeast;
+        var changed = (width >= ItemRows.Roomy, width >= ItemRows.Slim) != (_width >= ItemRows.Roomy, _width >= ItemRows.Slim);
+        _width = width;
+        _list.Size(body);
+        if (changed)
+        {
+            Show();
+        }
+    }
 
     public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _list.HandleKey(key);
 
@@ -111,6 +147,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _attached = false;
         _throughput.Release();
         _addresses.Release();
+        DropCourse();
     }
 
     private void OnLanguage(Locale locale)
@@ -119,24 +156,74 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         Show();
     }
 
-    /// <summary>[S-17472] The adapters the config shows as device items, once the hub has read the throughput.</summary>
+    /// <summary>[S-17472] The adapters the config shows as items, once the hub has read the throughput.</summary>
     private void Show()
     {
-        if (!_attached || !_throughput.HasValue)
+        if (!_attached || (!_held.Held && !_throughput.HasValue))
         {
             return;
         }
 
         var locale = Strings.Current;
-        var addresses = _addresses.HasValue ? _addresses.Value : new Dictionary<string, string>();
-        IReadOnlyList<Item> items = _throughput.Value is { } sample
-            ? NetworkAdaptersRules.Items(locale, sample, addresses, _config)
-            : [NetworkAdaptersRules.Nothing(locale, _config.StandsIcons())];
+        var read = _held.Held ? _held.Sample : _throughput.Value;
+        var addresses = _held.Held ? _held.Addresses : _addresses.HasValue ? _addresses.Value : new Dictionary<string, string>();
+        IReadOnlyList<InterfaceRate> adapters = read is { } sample
+            ? NetworkAdaptersRules.Arrange(sample, addresses, _config, ranked => _place.Hold(ranked, TimeSpan.FromMilliseconds(Environment.TickCount64)))
+            : [];
 
         // [S-20412] Rolled up, the head says how many of them are connected.
-        _frame.Head.Overview(Glyphs.Network, _throughput.Value is { } read ? NetworkAdaptersRules.Connected(read, addresses, _config) : null, static n => NetworkAdaptersStr.NetworkAdapters_Head_Connected.Format(("count", LocaleFormat.Integer(n))));
+        _frame.Head.Overview(Glyphs.Network, read is not null ? NetworkAdaptersRules.Connected(read, addresses, _config) : null, static n => NetworkAdaptersStr.NetworkAdapters_Head_Connected.Format(("count", LocaleFormat.Integer(n))));
+        if (adapters.Count == 0)
+        {
+            DropCourse();
+            _small.Show(new ListFace { Glyph = Glyphs.Network });
+            _list.ShowState(new ItemListState(StatusKind.Empty, Glyphs.Network, Strings.Get(locale, Str.Details_Network_NoConnection)));
+            return;
+        }
+
+        var style = ((IItemList)_config).Arrangement;
+        ShowCourse(locale, adapters[0]);
+        _list.Fields = AdapterRows.Fields(locale);
+        _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Cells = _config.Cells();
-        _list.Show(items, _config, DeviceItems.AdapterParts, DeviceItems.AdapterShape(_config.HiddenParts), stock: _host.IsPreview);
+        _list.Show([.. adapters.Select(a => AdapterRows.Of(locale, a, addresses.GetValueOrDefault(a.Id), style, _width, _config.HiddenParts))],
+            _config, AdapterRows.Parts, AdapterRows.Shape(_config.HiddenParts, style), stock: _host.IsPreview);
+        _small.Show(AdapterFace.Of(locale, adapters, style));
+    }
+
+    /// <summary>[S-22174] The first adapter's last minute under a List: its downloads, its uploads on them in the second shade.</summary>
+    private void ShowCourse(Locale locale, InterfaceRate adapter)
+    {
+        if (!_config.Charts || _host.System is not { } hub)
+        {
+            DropCourse();
+            return;
+        }
+
+        var series = new SeriesInterest(FeedKey.Create(SystemSource.Network), adapter.Id);
+        if (_course is null || _course.Interest != series)
+        {
+            // The snapshot's own watch draws: the series has its point by then.
+            _course?.Dispose();
+            _course = hub.WatchSeries(series, static _ => { });
+        }
+
+        var slots = 60 / SystemCadence.PeriodSeconds(SystemSource.Network);
+        var (total, up) = AdapterCourse.Of(_course.History(slots));
+        _graph ??= new ListGraph(_plot);
+        var shows = NetworkAdaptersStr.NetworkAdapters_Graph_Shows.Format(locale, ("name", adapter.Name));
+        _graph.Say(shows,
+            total.Count == 0 ? string.Empty : MeterWords.Peak(locale, MeterWords.Rate(locale, total.Max()), MeterWords.RateHeld(locale)).Text,
+            new ListGraphKey(NetworkAdaptersStr.NetworkAdapters_Graph_Down.Text(locale), NetworkAdaptersStr.NetworkAdapters_Graph_Up.Text(locale), shows));
+        _plot.Show(new ItemGraph(total, up, High: Sources.NetworkChartFloor, Scale: ItemGraphScale.Peak, Slots: slots, Added: _course.Added));
+        _list.Graph = _graph;
+    }
+
+    private void DropCourse()
+    {
+        _list.Graph = null;
+        _course?.Dispose();
+        _course = null;
     }
 
     /// <summary>[S-11021] Windows' network status page, through the host's launcher.</summary>
