@@ -37,6 +37,7 @@ public sealed class WeatherNowModule : IWidgetModule
         Description = WeatherNowStr.WidgetsA_Catalog_Weather_Description.Local(),
         Glyph = Glyphs.Weather,
         Sizing = c => HeadLayout.Over(WidgetSizing.Of(NaturalWidth, NaturalHeight - HeadLayout.NaturalBand), ((WeatherNowConfig)c).Head),
+        Traits = WidgetTraits.None,
         Add = new(AddFolderId.Weather, 0, 0, Popular: 1),
 
         // [S-16200] The parts it was split into 21-22 Nov fold back into it where they were placed: the sky and the condition

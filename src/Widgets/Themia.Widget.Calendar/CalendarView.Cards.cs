@@ -17,6 +17,7 @@ using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Schedule;
 using Themia.Widget.Calendar;
+using CardBar = Themia.Widget.Calendar.CardBar; // the calendar's own bar rules; the SDK's card faces have a part of that name too
 
 namespace Themia.App.Widgets;
 
