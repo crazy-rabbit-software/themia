@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Faces;
 using Themia.Sdk.Kit;
 using Xunit;
 
@@ -119,6 +120,36 @@ public sealed class WordClockTests
         Assert.Equal(2, WordClock.Lead(Locale.De));
         Assert.Equal(144, WordClock.Day(Locale.En).Count);
         Assert.Contains("It's quarter to eleven", WordClock.Day(Locale.En));
+    }
+
+    [Theory]
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    public void S21473_every_sentence_of_the_day_stands_whole_on_one_form(Locale locale)
+    {
+        // As the screen measures: a space at a text's end counts nothing.
+        static double Wide(string text, TypeStep step) => Math.Ceiling(HeroFit.Ems(text.TrimEnd()) * step.FontSize);
+        var day = WordClock.Day(locale);
+        foreach (var (width, height) in new[] { (170, 60), (300, 60), (110, 100), (200, 100), (300, 130), (320, 130), (200, 200), (400, 300), (800, 800) })
+        {
+            var sizes = new HashSet<double>();
+            foreach (var sentence in day)
+            {
+                var says = new ClockSays("10", "42", null, null, null, "00", null, new ClockWords(sentence, day, WordClock.Lead(locale)));
+                var plan = ClockFace.Words(says, width, height, false, Wide);
+                if (plan.Look != ClockShown.Words)
+                {
+                    continue;
+                }
+
+                sizes.Add(plan.Size);
+                var lines = plan.Lines.Select(l => string.Concat(l.Runs.Select(r => r.Text))).ToList();
+                Assert.Equal(sentence, string.Join(' ', lines));
+                Assert.All(plan.Lines, l => Assert.True(l.Held <= l.Width && l.X >= 0 && l.X + l.Width <= width, $"{locale} {width}x{height}: {sentence}"));
+            }
+
+            Assert.True(sizes.Count <= 1, $"{locale} {width}x{height}: {string.Join(", ", sizes)}");
+        }
     }
 
     [Fact]

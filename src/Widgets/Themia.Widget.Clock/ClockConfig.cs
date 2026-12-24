@@ -10,9 +10,9 @@ namespace Themia.Core.Model;
 
 /// <summary>
 /// [S-6011] The clock's styles ([S-1483]): the same time, four faces. The first is the default; an unknown stored name is repaired
-/// to it ([S-6004]), a retired one to its successor (<see cref="RetiredClockStyles"/>).
+/// to it ([S-6004]), so a clock of a style that went ([S-21475]) is Digital.
 /// </summary>
-[JsonConverter(typeof(StyleJsonConverter<ClockStyle, RetiredClockStyles>))]
+[JsonConverter(typeof(StyleJsonConverter<ClockStyle>))]
 public enum ClockStyle
 {
     /// <summary>The time in figures, on one line or the hours over the minutes, whichever stands larger.</summary>
@@ -25,23 +25,6 @@ public enum ClockStyle
 
     /// <summary>[S-6013] The time in words, in five-minute steps ("It's quarter past ten").</summary>
     Word = 3,
-}
-
-/// <summary>[S-21475] The clock's styles that went: Digital stacks by itself in a tall card and names its city in a row.</summary>
-public sealed class RetiredClockStyles : IRetiredStyles<ClockStyle>
-{
-    private RetiredClockStyles()
-    {
-    }
-
-    public static IReadOnlyDictionary<string, ClockStyle> Retired { get; } = new Dictionary<string, ClockStyle>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["stacked"] = ClockStyle.Digital,
-        ["minimal"] = ClockStyle.Digital,
-        ["thin"] = ClockStyle.Digital,
-        ["row"] = ClockStyle.Digital,
-        ["tile"] = ClockStyle.Digital,
-    };
 }
 
 /// <summary>[S-1485] What a city's line says after its name: nothing, the offset from UTC, or how far it is from this PC's own time.</summary>

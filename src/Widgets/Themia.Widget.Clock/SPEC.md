@@ -132,17 +132,19 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   time stands on the largest step (20, 28, 40, 68, 96, 136) whose block fits, never on a size between and never scaled: on one line, or the
   hours over the minutes where that is a larger step, so Digital stacks by itself in a tall card. AM or PM keeps the step's own unit, the
   seconds the step at the regular weight; where the card does not hold them the seconds go first, then what the city says, then AM and PM, and the time stays whole
-  ([S-21472]). The time is `LocaleFormat.Time`'s own, its separator too. It stands in the card's middle. A larger card never draws the time smaller. Under 40 wide every style is two hands; Analog, Flip and Words are the figures
-  in a card too low or narrow for them. **Analog**: beside the dial in a card 1.8 times as wide as high, and under it in one 1.5 times as high as wide, the
-  time in figures. **Words**: up to four lines. **Flip**: leaves of 1.4 by 1.3 of their figures, side by side or one over the
-  other. Tests `ClockPlanTests.S21473_` walk 20 to 800 on both axes, in 12 and 24 hours, with seconds and a city, on both grounds.
+  ([S-21472]). The seconds join from figures of 28 on (in a strip where the card it grows into has those), in a card that draws the time no smaller for them, and stay in every larger one. The time is `LocaleFormat.Time`'s own, its separator too. It stands in the card's middle. A larger card never draws the time smaller. Under 40 wide every style is two hands; Analog, Flip and Words are the figures
+  in a card too low or narrow for them. **Analog**: the time in figures wherever a dial of 48 or more has the room for it, by the widest time and never by the card's shape: beside the
+  dial or under it, whichever leaves the larger dial; so it stands in every larger card too, and a larger card's dial is never the smaller (`FaceGrowth.Hold`).
+  **Words**: up to four lines, on the largest step that holds every sentence of the day whole; no sentence is cut. **Flip**: leaves of 1.4 by 1.3 of their figures,
+  side by side or one over the other, by the card alone: a city's name has leaves of 20 where it leaves no room for those of 28. Tests `ClockPlanTests.S21473_` walk 20 to 800 on both axes, in 12 and 24 hours, with seconds and a city, on both grounds.
 - **[S-21474]** **A city's line**: the zone's city, then how far it is from this PC's time and, where its date is another, "tomorrow" or "yesterday" first:
   "Tokyo · tomorrow, 8h ahead", half hours and quarters whole ("4h 45m ahead"), the offset left out before the day, the day before the
-  city. The day is one comparison of the two dates (`ClockFormatter.Relations`). In a low card the city stands before the time, the two one row in the middle. A dial says how far
-  only from the width where that fits beside it too, so it stays as the card grows. A name too long for 14 is 12 before it is cut. A clock on
+  city. The day is one comparison of the two dates (`ClockFormatter.Relations`). In a low card the city stands at the left inset and the time ends at the right one.
+  A name too long for 14 is 12 before it is cut. A zone this Windows does not know is said in the longest wording that stands whole ("Zone not found, local time",
+  "Zone not found", "No zone"), or not at all. A clock on
   this PC's own zone has no such line. Tests `ClockCityTests.S21474_`.
-- **[S-21475]** **Cut styles have a successor** (root [S-21330], `RetiredClockStyles`): a clock saved as Stacked, Minimal, Thin row, Row or Tile loads as
-  Digital, logged. Tests `ClockCityTests.S21475_`.
+- **[S-21475]** **Cut styles**: a clock saved as Stacked, Minimal, Thin row, Row or Tile is Digital, the default an unknown style is repaired to, logged ([S-6004]):
+  it stacks by itself in a tall card and names its city in a low one.
 - **[S-21478]** **The dial** (`DialPlan`, pure; `DialView`): the quarters from a side of 28, the hours from 60, the minutes from 120 and the numerals from 170, its
   hands thicker in steps, the second hand in the accent; at most 300. A dial alone stands in the card's middle.
 

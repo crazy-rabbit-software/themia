@@ -13,8 +13,8 @@ public sealed class ClockPlanTests
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, double> Ems = new();
 
-    /// <summary>Segoe UI Variable's own widths, near enough: the table of <see cref="HeroFit"/> is the widest of them over every weight.</summary>
-    private static double Wide(string text, TypeStep step) => Math.Ceiling(0.95 * Ems.GetOrAdd(text, HeroFit.Ems) * step.FontSize);
+    /// <summary>Segoe UI Variable's own widths, near enough: the table of <see cref="HeroFit"/> is the widest of them over every weight. As on the screen, a space at a text's end counts nothing.</summary>
+    internal static double Wide(string text, TypeStep step) => Math.Ceiling(0.95 * Ems.GetOrAdd(text.TrimEnd(), HeroFit.Ems) * step.FontSize);
 
     private static ClockSays Says(bool twelve, bool seconds, bool city) => new(
         "10", "42", seconds ? "18" : null, twelve ? "AM" : null, twelve ? "PM" : null, "88",
@@ -45,26 +45,6 @@ public sealed class ClockPlanTests
         "flip" => ClockFace.Flip(says, width, height, bare, Wide),
         _ => ClockFace.Digital(says, width, height, bare, Wide),
     };
-
-    [Theory]
-    [MemberData(nameof(Every))]
-    public void S21473_every_part_stands_whole_in_the_card_and_none_over_another(string look, bool twelve, bool seconds, bool city, bool bare)
-    {
-        var says = Says(twelve, seconds, city);
-        List<string> wrong = [];
-        for (var width = 20; width <= 800; width += 10)
-        {
-            for (var height = 20; height <= 800; height += 10)
-            {
-                if (Fault(Lay(look, says, width, height, bare), width, height, bare) is { } fault)
-                {
-                    wrong.Add($"{width}x{height}: {fault}");
-                }
-            }
-        }
-
-        Assert.True(wrong.Count == 0, $"{wrong.Count}: " + string.Join("; ", wrong.Take(12)));
-    }
 
     internal static string? Fault(ClockPlan plan, double width, double height, bool bare)
     {
@@ -147,6 +127,12 @@ public sealed class ClockPlanTests
         var text = string.Concat(plan.Lines.SelectMany(l => l.Runs).Select(r => r.Text));
         var parts = 0;
         void Has(bool said, int flag) => parts |= said ? flag : 0;
+        if (plan.Look == ClockShown.Dial)
+        {
+            Has(text.Contains("10:42", StringComparison.Ordinal), 32);
+            Has(says.Meridiem is not null && text.Contains("AM", StringComparison.Ordinal), 1);
+        }
+
         if (plan.Look == ClockShown.Figures)
         {
             Has(says.Meridiem is not null && text.Contains("AM", StringComparison.Ordinal), 1);
@@ -161,19 +147,24 @@ public sealed class ClockPlanTests
 
     [Theory]
     [MemberData(nameof(Every))]
-    public void S21473_a_larger_card_never_draws_the_time_smaller_and_never_says_less(string look, bool twelve, bool seconds, bool city, bool bare)
+    public void S21473_every_part_stands_whole_and_a_larger_card_never_draws_the_time_smaller_nor_says_less(string look, bool twelve, bool seconds, bool city, bool bare)
     {
         var says = Says(twelve, seconds, city);
         var plans = new ClockPlan[79, 79];
+        List<string> wrong = [];
         for (var x = 0; x < 79; x++)
         {
             for (var y = 0; y < 79; y++)
             {
-                plans[x, y] = Lay(look, says, 20 + (10 * x), 20 + (10 * y), bare);
+                var (width, height) = (20 + (10 * x), 20 + (10 * y));
+                plans[x, y] = Lay(look, says, width, height, bare);
+                if (Fault(plans[x, y], width, height, bare) is { } fault)
+                {
+                    wrong.Add($"{width}x{height}: {fault}");
+                }
             }
         }
 
-        List<string> wrong = [];
         void Compare(int x, int y, ClockPlan was, ClockPlan now)
         {
             // A dial's side, a sentence's step and a figure's are no one measure: a size is held against its own kind's.
@@ -264,14 +255,153 @@ public sealed class ClockPlanTests
     }
 
     [Fact]
-    public void S21474_a_citys_row_is_one_block_in_the_middle_never_a_gap_between_its_ends()
+    public void S21474_a_citys_row_has_the_name_at_the_left_inset_and_the_time_at_the_right()
     {
         for (var width = 100; width <= 800; width += 10)
         {
-            var lines = Lay("digital", Says(true, false, true), width, 20, false).Lines;
-            Assert.Equal(2, lines.Count);
-            Assert.InRange(lines[1].X - (lines[0].X + lines[0].Width), 0, 16);
-            Assert.InRange(lines[0].X - (width - (lines[1].X + lines[1].Width)), -1, 1);
+            foreach (var height in new[] { 20.0, 30, 40 })
+            {
+                var lines = Lay("digital", Says(true, false, true), width, height, false).Lines;
+                if (lines.Count == 2 && lines[0].Y < lines[1].Y + lines[1].Height && lines[1].Y < lines[0].Y + lines[0].Height)
+                {
+                    var side = lines[1].Step.FontSize < 14 ? 4 : 12;
+                    Assert.Equal((side, FacePlace.Start), (lines[0].X, lines[0].Place));
+                    Assert.Equal((width - side, FacePlace.End), (lines[1].X + lines[1].Width, lines[1].Place));
+                }
+                else
+                {
+                    Assert.True(height == 40 || lines.Count > 2, $"{width}x{height}: no row");
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public void S21473_a_dial_has_the_time_wherever_there_is_room_and_never_loses_it_again(bool twelve, bool city)
+    {
+        var says = Says(twelve, false, city);
+        ClockPlan At(double w, double h) => Lay("analog", says, w, h, false);
+        static bool Told(ClockPlan plan) => plan.Lines.Any(l => l.Part == "time");
+        BoxWalk.Contain("the dial", (w, h) => At(w, h) is { Look: ClockShown.Dial } plan && Told(plan) ? ["the time in figures"] : []);
+        foreach (var (w, h) in new[] { (180, 60), (180, 80), (200, 120), (240, 160), (300, 200), (400, 400), (800, 800), (120, 240), (150, 300) })
+        {
+            Assert.True(Told(At(w, h)), $"{w}x{h}");
+        }
+
+        foreach (var side in new[] { 400, 800 })
+        {
+            var plan = At(side, side);
+            Assert.True(plan.Lines[0].Y > plan.Dial!.Value.Y + plan.Dial.Value.Side, $"{side}: beside");
+        }
+
+        for (var w = 20; w <= 800; w += 10)
+        {
+            for (var h = 20; h <= 800; h += 10)
+            {
+                if (At(w, h) is { Dial: { } dial } plan && Told(plan))
+                {
+                    Assert.True(dial.Side >= 48, $"{w}x{h}: {dial.Side}");
+                    foreach (var before in new[] { At(Math.Max(20, w - 10), h), At(w, Math.Max(20, h - 10)) }.Where(Told))
+                    {
+                        Assert.True(before.Look != ClockShown.Dial || before.Lines[0].Step.FontSize <= plan.Lines[0].Step.FontSize, $"{w}x{h}: figures smaller");
+                    }
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("digital")]
+    [InlineData("flip")]
+    public void S21473_seconds_that_are_not_drawn_do_not_hold_a_small_time_down(string look)
+    {
+        // Figures of 28 are the least that seconds stand by, so a smaller time is never held down by them.
+        List<string> wrong = [];
+        for (var w = 20; w <= 440; w += 10)
+        {
+            for (var h = 20; h <= 300; h += 10)
+            {
+                foreach (var city in new[] { false, true })
+                {
+                    var (on, off) = (Lay(look, Says(true, true, city), w, h, false), Lay(look, Says(true, false, city), w, h, false));
+                    if (!on.Seconds && (on.Look != off.Look || on.Size < Math.Min(28, off.Size)))
+                    {
+                        wrong.Add($"{w}x{h} {city}: {on.Look} {on.Size} for {off.Look} {off.Size}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}: " + string.Join("; ", wrong.Take(14)));
+    }
+
+    [Fact]
+    public void S21473_the_leaves_come_by_the_card_alone()
+    {
+        foreach (var (twelve, seconds, city, bare) in new[] { (false, true, false, false), (true, false, true, false), (false, true, true, true), (true, true, true, false) })
+        {
+            bool Leaves(ClockSays says, double w, double h) => Lay("flip", says, w, h, bare).Look == ClockShown.Leaves;
+            BoxWalk.Contain($"{twelve} {seconds} {city} {bare}", (w, h) => Leaves(Says(twelve, seconds, city), w, h) ? ["the leaves"] : []);
+            for (var w = 20; w <= 440; w += 10)
+            {
+                for (var h = 20; h <= 300; h += 10)
+                {
+                    Assert.True(!Leaves(Says(twelve, false, false), w, h) || Leaves(Says(twelve, seconds, city), w, h), $"{w}x{h} {twelve} {seconds} {city} {bare}");
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData("digital")]
+    [InlineData("analog")]
+    [InlineData("words")]
+    [InlineData("flip")]
+    public void S21474_a_missing_zone_is_said_whole_in_a_shorter_wording_or_not_at_all(string look)
+    {
+        string[] wordings = ["Zone not found, local time", "Zone not found", "No zone"];
+        var says = Says(true, false, false) with { City = new ClockCity(wordings[0], []) { Shorter = wordings[1..] } };
+        bool Said(double w, double h)
+        {
+            if (Lay(look, says, w, h, false).Lines.FirstOrDefault(l => l.Part == "city") is not { } line)
+            {
+                return false;
+            }
+
+            Assert.Contains(line.Runs[0].Text, wordings);
+            Assert.True(Wide(line.Runs[0].Text, line.Runs[0].Step) <= line.Width, $"{w}x{h}: {line.Runs[0].Text} cut");
+            return true;
+        }
+
+        BoxWalk.Contain(look, (w, h) => Said(w, h) ? ["why it tells local time"] : []);
+        Assert.True(Said(60, 60) && Said(110, 100) && Said(260, 80));
+    }
+
+    [Fact]
+    public void S21473_a_sentence_is_never_cut()
+    {
+        for (var w = 100; w <= 800; w += 10)
+        {
+            for (var h = 50; h <= 800; h += 10)
+            {
+                foreach (var sentence in Day)
+                {
+                    foreach (var city in new[] { false, true })
+                    {
+                        var plan = Lay("words", Says(true, false, city) with { Words = new ClockWords(sentence, Day, 1) }, w, h, false);
+                        if (plan.Look == ClockShown.Words)
+                        {
+                            var lines = plan.Lines.Where(l => l.Part != "city" && l.Part != "relation").ToList();
+                            Assert.Equal(sentence, string.Join(' ', lines.Select(l => string.Concat(l.Runs.Select(r => r.Text)))));
+                            Assert.All(lines, l => Assert.True(Wide(string.Concat(l.Runs.Select(r => r.Text)), l.Step with { SemiBold = true }) <= l.Width + 2, $"{w}x{h}: {string.Concat(l.Runs.Select(r => r.Text))}"));
+                        }
+                    }
+                }
+            }
         }
     }
 
