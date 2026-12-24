@@ -40,6 +40,7 @@
     "memoryFacts.promisedShort",
     "memoryFacts.staysInMemoryShort",
     "memoryFacts.low",
+    "memoryFacts.full",
     "memoryFacts.ofMemory"
   ],
   "memoryFacts.memoryAvailable.label": "Memory available",
@@ -82,5 +83,6 @@
   "memoryFacts.promisedShort": "for programs",
   "memoryFacts.staysInMemoryShort": "in memory",
   "memoryFacts.low": "Low",
+  "memoryFacts.full": "Full",
   "memoryFacts.ofMemory": "{percent} of memory"
 }
