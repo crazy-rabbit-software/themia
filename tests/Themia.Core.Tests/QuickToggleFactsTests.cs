@@ -173,7 +173,12 @@ public sealed class QuickToggleFactsTests
             var facts = Of(ToggleReading.Blocked(block), ToggleLook.Unavailable);
             Assert.NotEqual(string.Empty, facts.Short);
             Assert.Equal(QuickToggleRules.Reason(Locale.En, block), facts.Long);
+
+            // Never a wording that reads as the ordinary off state.
+            Assert.All(facts.Words.Skip(1), w => Assert.False(w.Text.EndsWith(" off", StringComparison.OrdinalIgnoreCase), w.Text));
         }
+
+        Assert.Equal(["Turned off by Windows or your organization", "Blocked by Windows", "Set by Windows", "Blocked"], Of(ToggleReading.Blocked(ToggleBlock.TurnedOff), ToggleLook.Unavailable).Words.Select(w => w.Text));
     }
 
     [Fact]

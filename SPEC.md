@@ -13475,19 +13475,26 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   live value changes a card's form. Under a tile's width (160), on a line and in a tile the short ones alone. Tests `PressLayoutTests.S21056_`.
 - **[S-21057]** **A name is a list of ways** (`PressNames`), ranked by how much each says: a larger card never draws one of a higher rank, and a fact stands
   only with one that says all of it. Every form a box can hold is planned and the one that says the most drawn (`PressPlan.Most`), the box's own form
-  first; a small card says no more than the narrowest tile that contains it, so a tile's size is always a tile.
-- **[S-21059]** On a Transparent card an armed power button lies on a plate of its own ([S-21058]) with a card's corners and inset: its red text is never on a
-  bare wallpaper.
-- **[S-21051]** The forms, by the table the controls share ([S-21000]): **under 30 high** the button and the name in Caption, or the button alone,
-  round in its middle; **under 60** one Body line: the glyph (its button 20), the name, the short fact at the right inset; **under 100 wide**
-  the only centred one: glyph (its button 28) over the name, on two lines where one does not hold it, the short fact under it; a **tile** the glyph (its button 32) at the inset, the
+  first; a small card says no more than the narrowest tile that contains it.
+- **[S-21059]** On a Transparent card a state that says something in a colour of its own lies on a plate with a card's corners and inset, never on a
+  bare wallpaper: an armed power button on the critical ground ([S-21058]), a refused toggle and a failed power button on the caution one.
+- **[S-21051]** The forms: **a low card** one line, the mark (a round button 20) and the name in Caption, from a tile's width (160) on and 30 high the name in Body and the
+  short fact at the right inset; from 50 high the mark over the name; **under 100 wide** the only centred one: glyph (its button 28) over the name, the short fact under it;
+  **under 160 wide** the same at the left inset, from 90 high (a power button 100) the **tile**: the glyph (its button 32) at the inset, the
   name (Caption, of the same weight as on a line) from 52 and the short fact under it; **larger** the 60 high line of glyph, name and long fact, which stays at the top of
-  every larger card. Where no whole name fits a form the card takes the next smaller one. From 600 wide the line and the rows
+  every larger card, a name too long for Body in Caption, on two lines where it needs them. From 600 wide the line and the rows
   stand in two halves with the two insets between them, on a transparent card too.
+- **[S-21067]** **The box alone picks a form and its alignment, never the name** (cards of one size are a row of equals). Under 100 wide one object in the
+  middle, from 100 on everything at the left inset, at every height; nothing nearer to an edge than 4. A round button and a switch over its words stand at one place in every card of
+  a size, with a long name, a short one or none; beside its name on a low card under 100 wide a round button is 4 from the left edge. Tests `PressLayoutTests.S21067_`.
+- **[S-21068]** **A name no way of which fits in Caption** (the whole one, then the short one, [S-21047]) is written in the largest of 11, 10 and 9 that holds one; only where 9 does not is
+  there no label, and the button stays where it is. Test `PressLayoutTests.S21068_`.
 - **[S-21052]** **Rows of facts** ([S-21003]) stand under the line from 60 on, or in the right half of a card from 600 wide, whole ones only, with 4
   kept over the foot. A row the long fact says already is left out where that one stands.
+- **[S-21069]** In a pressed card's row the value is said shorter before the label is ("Edge and 2 more", "3 apps", then "Stops playing"): a wider card never says a shorter
+  label, nor, in one column, a shorter value. Test `PressLayoutTests.S21069_`.
 - **[S-21061]** A power button too low for glyph and name says its name in the middle where it fits, else shows the glyph: a glyph alone does not
-  tell hibernate from sleep. Beside its name on a low card the glyph keeps 6, and 2 only where the name has no room otherwise.
+  tell hibernate from sleep. From 100 wide it is the glyph and the name at the left inset. Beside its name on a low card the glyph keeps 6, and 2 only where the name has no room otherwise.
 - **[S-21065]** Armed, the line at the foot ([S-21002]) runs out over the time left, moved by the compositor and started once an arming; a card too low for a
   word and a line has the word alone.
 - Needs a live pass on real hardware: every switch is untested against this PC's state by design

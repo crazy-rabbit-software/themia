@@ -248,8 +248,8 @@ public sealed partial class PowerButtonView : Grid, IWidgetView, IWidgetSurfaceA
     /// <summary>[S-21062] What each state is drawn with; the glyph always bare.</summary>
     private PressInk Ink(PowerLook look) => look switch
     {
-        PowerLook.Armed => new PressInk(Glyph(_action), ColourRole.Critical, Name: ColourRole.Critical, Plate: true),
-        PowerLook.Failed => new PressInk(Glyphs.Warning, ColourRole.Caution),
+        PowerLook.Armed => new PressInk(Glyph(_action), ColourRole.Critical, Name: ColourRole.Critical, Plate: ColourRole.CriticalGround),
+        PowerLook.Failed => new PressInk(Glyphs.Warning, ColourRole.Caution, Plate: ColourRole.CautionGround),
         PowerLook.Unavailable => new PressInk(Glyph(_action), ColourRole.TextDisabled, Name: ColourRole.TextTertiary),
         _ => new PressInk(Glyph(_action), ColourRole.TextPrimary),
     };

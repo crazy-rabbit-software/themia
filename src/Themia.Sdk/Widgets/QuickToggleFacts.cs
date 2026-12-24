@@ -116,7 +116,7 @@ public static class QuickToggleFacts
         string S(Str id) => Strings.Get(locale, id);
         if (look == ToggleLook.Unavailable)
         {
-            return CardFacts.Of(QuickToggleRules.Reason(locale, reading.Block) ?? Blocked(locale, reading.Block), Blocked(locale, reading.Block), BlockedShort(locale, reading.Block));
+            return CardFacts.Of(QuickToggleRules.Reason(locale, reading.Block) ?? Blocked(locale, reading.Block), [Blocked(locale, reading.Block), .. BlockedShort(locale, reading.Block)]);
         }
 
         if (look == ToggleLook.Unknown)
@@ -169,13 +169,16 @@ public static class QuickToggleFacts
         _ => string.Empty,
     };
 
-    /// <summary>[S-21046] <see cref="Blocked"/> in the fewest words; null where the language has none, or it is that short already.</summary>
-    private static string? BlockedShort(Locale locale, ToggleBlock block) => block switch
+    /// <summary>[S-21046] <see cref="Blocked"/> in fewer words, the longest first; null where the language has none, none where it is short already.</summary>
+    private static IReadOnlyList<string?> BlockedShort(Locale locale, ToggleBlock block) => block switch
     {
-        ToggleBlock.NoHardware => StringCatalog.Raw(locale, Str.Toggles_Block_NoHardware_Short),
-        ToggleBlock.NotOnWindows => StringCatalog.Raw(locale, Str.Toggles_Block_NotOnWindows_Short),
-        ToggleBlock.NoSwitch or ToggleBlock.NotSupported => StringCatalog.Raw(locale, Str.Toggles_Block_NotSupported_Short),
-        _ => null,
+        ToggleBlock.NoHardware => [StringCatalog.Raw(locale, Str.Toggles_Block_NoHardware_Short)],
+        ToggleBlock.NotOnWindows => [StringCatalog.Raw(locale, Str.Toggles_Block_NotOnWindows_Short)],
+        ToggleBlock.NoSwitch or ToggleBlock.NotSupported => [StringCatalog.Raw(locale, Str.Toggles_Block_NotSupported_Short)],
+
+        // Who holds it, for as long as that fits: never a wording that reads as the ordinary off state.
+        ToggleBlock.TurnedOff => [StringCatalog.Raw(locale, Str.Toggles_Block_TurnedOff_Short), StringCatalog.Raw(locale, Str.Toggles_Block_TurnedOff_Least)],
+        _ => [],
     };
 
     /// <summary>

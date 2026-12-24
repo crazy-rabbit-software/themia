@@ -14,6 +14,9 @@ public static class SwitchLayout
     /// <summary>Windows' switch as it stands on a card.</summary>
     public const double Width = ControlsRules.SwitchWidth, Height = 20;
 
+    /// <summary>Between the switch and its words in a card lower or narrower than a whole tile.</summary>
+    private const double SmallGap = 6;
+
     /// <summary>The plan of <paramref name="card"/>.</summary>
     /// <param name="able">Whether it has a switch at all: none where the setting cannot be switched.</param>
     /// <param name="refused">Whether Windows refused the last click: the warning sign stands beside the switch.</param>
@@ -21,23 +24,25 @@ public static class SwitchLayout
     {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(m);
-        var form = CardForms.For(width, height, BlockReach.Tile);
         var round = PressLayout.Of(card, width, height, m);
-        if (form == CardForm.Strip || width < CardForms.Head || (refused && width < CardForms.Narrow))
+        var (low, small) = (height < CardForms.Head, width < CardForms.Narrow);
+
+        // Too small for it; or no switch to show, and no room for the reason beside the name: the round form's glyph says which one it is.
+        if (height < Height || width < CardForms.Head || (small && (low || refused)) || (low && !able && (width < PressLayout.TileEnd || height < CardForms.Row)))
         {
             return round;
         }
 
+        if (small)
+        {
+            return Small(card, able, width, height, m);
+        }
+
         // Refused, the switch stands only with what Windows did beside it: until then the round form says it, its glyph the warning sign.
         PressPlan? Own(PressPlan? plan) => refused && plan is not { Rung: not null } ? null : plan;
-        var stack = refused || form == CardForm.Line ? null : Stack(card, able, width, height, m);
-        return PressPlan.Most(form switch
-        {
-            CardForm.Line => [Own(OneLine(card, able, refused, width, height, m)), round],
-            CardForm.Stack => [stack, round],
-            CardForm.Block => [Own(Tile(card, able, refused, width, height, m)), stack, round],
-            _ => [Own(Wide(card, able, refused, width, height, m)), PressLayout.IsTall(height) ? Own(Tile(card, able, refused, width, height, m)) : null, stack, round],
-        })!;
+        return PressPlan.Most(low
+            ? [Own(OneLine(card, able, refused, width, height, m)), round]
+            : [width < PressLayout.TileEnd ? null : Own(Wide(card, able, refused, width, height, m)), Own(Tile(card, able, refused, width, height, m)), round])!;
     }
 
     private static GraphBox? SwitchAt(bool able, double x, double middle) => able ? new GraphBox(x, middle - (Height / 2), Width, Height) : null;
@@ -49,45 +54,56 @@ public static class SwitchLayout
     /// <summary>What stands at a line's end: the switch, and the warning sign before it.</summary>
     private static double End(bool able, bool refused) => (able ? Width : 0) + (refused ? FamilyShape.Icon + FamilySpace.S3 : 0);
 
+    /// <summary>Lower than 60: the whole name and the switch, from a tile's width on in Body with the fact between them; a strip says no fact.</summary>
     private static PressPlan? OneLine(PressCard card, bool able, bool refused, double width, double height, PressMeasures m)
     {
         var room = TopLine.Room(width, m.Inset, End(able, refused), m.Bare);
         var middle = Math.Floor(height / 2);
-        
+        IEnumerable<PressPlan?> Of(PressName way)
+        {
+            if (width >= PressLayout.TileEnd && height >= CardForms.Row)
+            {
+                yield return PressLayout.InLine(way, card.Facts, m.Inset, room, FamilySpace.S3, height, m);
+            }
+
+            yield return way.Tail is null && m.Fits(way.Text, PressStep.Caption, room)
+                ? new PressPlan { Rank = way.Rank, Name = new PressText(way.Text, PressStep.Caption, new GraphBox(m.Inset, Math.Floor((height - PressMeasures.Caption) / 2), room, PressMeasures.Caption)) }
+                : null;
+        }
+
         // [S-21057] A shorter name with the switch would give way to the whole one without it in a larger card: the whole one or the round form.
-        return PressPlan.Most(card.Names.Ways.Where(way => way.Rank == 0).Select(way => PressLayout.InLine(way, card.Facts, m.Inset, room, FamilySpace.S3, height, m) is { } line
+        return PressPlan.Most(card.Names.Ways.Where(way => way.Rank == 0).SelectMany(Of)) is { } line
             ? line with
             {
                 Switch = SwitchAt(able, SwitchX(width, m), middle),
                 Warning = WarningAt(refused, SwitchX(width, m) - FamilySpace.S3 - FamilyShape.Icon, middle),
             }
-            : null));
+            : null;
     }
 
-    private static PressPlan? Stack(PressCard card, bool able, double width, double height, PressMeasures m)
+    /// <summary>[S-21067] Under 100 wide: the switch over its words in the middle, at one place whatever the name; the glyph of one that has no switch stands where it would.</summary>
+    private static PressPlan Small(PressCard card, bool able, double width, double height, PressMeasures m)
     {
-        const double Gap = 6;
-        var (wide, tall) = able ? (Width, Height) : (FamilyShape.Icon, FamilyShape.Icon);
-        if (PressLayout.Centred(card, tall, Gap, width, height, m, Tile(card, able, false, Math.Max(width, CardForms.Narrow), Math.Max(height, PressLayout.TileFrom), m)) is not var (words, top))
-        {
-            return null;
-        }
-
-        var box = new GraphBox(Math.Floor((width - wide) / 2), top, wide, tall);
+        var (words, top) = PressLayout.Over(card, Height, SmallGap, width, height, m, steady: true);
+        var box = new GraphBox(Math.Floor((width - Width) / 2), top, Width, Height);
         return words with { Mark = able ? null : box, Switch = able ? box : null };
     }
 
-    /// <summary>A tile, everything on its left inset: the name, the brief fact, and the switch under them at the gap; what is left is empty at the foot.</summary>
+    /// <summary>A tile, everything on its left inset: the name, the brief fact, and the switch under them at the gap; what is left is empty at the foot. Under a whole tile's height as many lines as a small card has, closer.</summary>
     private static PressPlan? Tile(PressCard card, bool able, bool refused, double width, double height, PressMeasures m)
     {
-        var under = able ? FamilySpace.S3 + Height : 0;
-        if (PressLayout.Words(card, m.Inset, _ => m.Inset, width - (2 * m.Inset), height - Math.Max(m.Inset, FamilySpace.S1) - under, m) is not { } words)
+        var whole = height >= PressLayout.TileFrom;
+        var (gap, tall) = (whole ? FamilySpace.S3 : SmallGap, able ? Height : 0);
+        var lines = Math.Min(2, Math.Floor((height - (2 * PressLayout.Edge) - SmallGap - Height) / PressMeasures.Caption)) * PressMeasures.Caption;
+        var top = whole ? m.Inset : Math.Min(m.Inset, Math.Floor((height - SmallGap - Height - lines) / 2));
+        var foot = whole ? height - Math.Max(m.Inset, FamilySpace.S1) - (able ? gap + tall : 0) : top + lines;
+        if (PressLayout.Under(card, m.Inset, _ => top, width - (2 * m.Inset), foot, m) is not { } words)
         {
             return null;
         }
 
         var last = words.Fact?.Box ?? words.Name!.Box;
-        var middle = last.Y + last.Height + FamilySpace.S3 + (Height / 2);
+        var middle = last.Y + last.Height + gap + (Height / 2);
         return words with
         {
             Switch = SwitchAt(able, m.Inset, middle),
@@ -98,10 +114,10 @@ public static class SwitchLayout
     private static PressPlan? Wide(PressCard card, bool able, bool refused, double width, double height, PressMeasures m)
     {
         var half = PressLayout.Half(card, width, height, m);
-        var line = PressLayout.Lined(card, half, width, m, end: End(able, refused), endHeight: Height);
+        var line = PressLayout.Lined(card, half, m, end: End(able, refused), endHeight: Height);
 
         // What Windows did is said in words before it is shown by the sign.
-        if (refused && line is not { Rung: not null } && PressLayout.Lined(card, half, width, m, end: Width, endHeight: Height) is { Rung: not null } worded)
+        if (refused && line is not { Rung: not null } && PressLayout.Lined(card, half, m, end: Width, endHeight: Height) is { Rung: not null } worded)
         {
             (line, refused) = (worded, false);
         }

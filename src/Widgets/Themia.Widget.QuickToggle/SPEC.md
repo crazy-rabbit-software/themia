@@ -59,8 +59,9 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   caution role under 20 %. Over a row the line says how many alone: the lowest is the first row's. Tests `QuickToggleFactsTests.S21045_`, `PressLayoutTests.S21045_`.
 - **[S-21046]** Energy saver: the charge left, "High savings", the time left. Night light: "Since 07:30", from a day on the date. Do not disturb: priority or
   alarms only. Sound: "At 62%", "Speakers muted". Microphone: whether apps hear you. Spatial sound: its format. Airplane mode, rotation lock, mono audio, color
-  filters, game mode: what it does while on. One that cannot be switched says why, short on a tile.
-- **[S-21047]** A name too long for its box is a short one of the language's own ("Quiet", "Airplane"); a language without one shows the button alone.
+  filters, game mode: what it does while on. One that cannot be switched says why, short on a tile, and never in words that read as the off state:
+  one Windows holds says who does ("Blocked by Windows", "Set by Windows").
+- **[S-21047]** A name too long for its box is a short one of the language's own ("Quiet", "Airplane"); where none fits, a smaller size ([S-21068]).
 - **[S-21048]** **Tile is gone** (owner, 2026-12-23, WR-173): the accent fills the round button, never the whole card.
   A name that is no style is the first one, and that is logged ([S-6004]).
 - **[S-21049]** A refused click is said until the next press, the next reading, or for 10 seconds, whichever comes first (`ToggleGate`).
@@ -70,7 +71,8 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   alone; refused the warning sign before it; not available none.
 - **[S-21054]** Every target lands at 110×100 (Round button) or 300×30 (Switch).
 - **[S-21055]** **The Switch style** has no glyph: on a line the name, the short fact and the switch at the right inset; on a tile the name, the fact and the
-  switch 12 under them, what is left empty at the foot; from 60 on the line of [S-21051] with the switch at its end and the rows of [S-21052]; under 100 wide the switch over the name. A card with no
+  switch 12 under them, what is left empty at the foot; from 60 on the line of [S-21051] with the switch at its end and the rows of [S-21052]; under 100 wide the switch over the name. A strip under 30 high keeps the switch
+  where the whole name and it both fit, and says no fact. A card with no
   room for switch and name is the round button's, and so is a refused one with no room for "Not switched" beside the switch.
 
 The thirteen kinds it replaced, each its own module and config until 2026-11-23 (owner, that day: *"they should actually be

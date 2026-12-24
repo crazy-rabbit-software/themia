@@ -26,8 +26,8 @@ internal enum DiscLook
 }
 
 /// <summary>[S-21053] What a pressed card's parts are drawn with; where they stand is the plan's.</summary>
-/// <param name="Plate">[S-21059] On a Transparent card this state lies on a plate of its own: its text is in a colour no wallpaper is sure to carry.</param>
-internal sealed record PressInk(string Glyph, ColourRole GlyphRole, DiscLook Disc = DiscLook.None, ColourRole Name = ColourRole.TextPrimary, ColourRole Fact = ColourRole.TextSecondary, bool? SwitchOn = null, bool Plate = false);
+/// <param name="Plate">[S-21059] The ground this state brings on a Transparent card: it says something in a colour no wallpaper is sure to carry; null: none.</param>
+internal sealed record PressInk(string Glyph, ColourRole GlyphRole, DiscLook Disc = DiscLook.None, ColourRole Name = ColourRole.TextPrimary, ColourRole Fact = ColourRole.TextSecondary, bool? SwitchOn = null, ColourRole? Plate = null);
 
 /// <summary>
 /// [S-21050] Draws a pressed card's plan (<see cref="PressPlan"/>): the kind's own layout says where its parts stand, asked with the drawn
@@ -101,7 +101,7 @@ internal sealed partial class PressFace : PlacedPanel
     }
 
     /// <summary>[S-21059] The plate is a ground: on it the parts keep a card's inset.</summary>
-    private bool Plated => _bare && _ink.Plate;
+    private bool Plated => _bare && _ink.Plate is not null;
 
     /// <summary>Draw what <paramref name="layout"/> plans for the box, with <paramref name="ink"/>.</summary>
     public void Show(Func<double, double, PressMeasures, PressPlan> layout, PressInk ink)
@@ -160,9 +160,9 @@ internal sealed partial class PressFace : PlacedPanel
     /// <summary>What the parts say and how they are coloured.</summary>
     private void Write(PressPlan plan)
     {
-        if (Plated)
+        if (Plated && _ink.Plate is { } plate)
         {
-            _plate.Background = Family.Brush(ColourRole.CriticalGround);
+            _plate.Background = Family.Brush(plate);
         }
 
         if (plan.Mark is { } mark)
@@ -170,6 +170,9 @@ internal sealed partial class PressFace : PlacedPanel
             Paint(mark);
             _glyph.Glyph = _ink.Glyph;
             _glyph.Foreground = Family.Brush(_ink.GlyphRole);
+
+            // A round button smaller than its least (a card of 20 at a larger widget scale) takes its glyph with it: neither is cut.
+            _glyph.FontSize = _glyph.Width = _glyph.Height = FamilyShape.Icon * Math.Min(1, Math.Min(mark.Width, mark.Height) / (_ink.Disc == DiscLook.None ? FamilyShape.Icon : PressLayout.LowDisc));
         }
 
         Write(_name, plan.Name, _ink.Name);
@@ -201,7 +204,7 @@ internal sealed partial class PressFace : PlacedPanel
             return;
         }
 
-        Family.Step(block, StepOf(text.Step));
+        Family.Step(block, PressMeasures.StepOf(text.Step));
         block.Text = text.Text;
         block.Foreground = Family.Brush(role);
         block.TextAlignment = text.Centred ? TextAlignment.Center : TextAlignment.Left;
@@ -210,11 +213,5 @@ internal sealed partial class PressFace : PlacedPanel
         block.MaxLines = text.Lines;
     }
 
-    private static TypeStep StepOf(PressStep step) => step switch
-    {
-        PressStep.Body => FamilyType.Body,
-        _ => FamilyType.Caption,
-    };
-
-    private double Wide(string text, PressStep step) => _ruler.Wide(text, StepOf(step));
+    private double Wide(string text, PressStep step) => _ruler.Wide(text, PressMeasures.StepOf(step));
 }
