@@ -110,6 +110,37 @@ public static class TimeStripLayout
         return placed.Select(p => new TimeText(p.Label.Text, FamilyType.CaptionSize, false, p.Label.Role, new GraphBox(x + p.From, y, p.To - p.From, line), TimeAlign.Start, TimePart.StripLabel));
     }
 
+    /// <summary>[S-21519] Whether <paramref name="strip"/> stands whole in <paramref name="width"/>: its sentence, or every segment as wide as it is high with a wording that says all its labels or both ends of the span.</summary>
+    public static bool Stands(TimeStrip strip, double width, TimeMeasures m)
+    {
+        ArgumentNullException.ThrowIfNull(strip);
+        ArgumentNullException.ThrowIfNull(m);
+        if (strip.Says is { } says)
+        {
+            return m.Wide(says, FamilyType.CaptionSize, false) <= width;
+        }
+
+        if (strip.Segments.Count == 0 || width - (Gap * (strip.Segments.Count - 1)) < strip.Segments.Count * FamilyShape.Track)
+        {
+            return false;
+        }
+
+        if (strip.Labels.Count == 0)
+        {
+            return true;
+        }
+
+        var segments = Boxes(strip.Segments, width, Gap);
+        var laid = strip.Labels.Select(l => Lay(l, segments, width, m)).ToList();
+        if (laid.Exists(l => l.Count > 0 && Clear(l, Apart, width)))
+        {
+            return true;
+        }
+
+        var last = laid[^1];
+        return strip.Labels[^1].At != TimeLabelsAt.Middle && last.Count > 1 && Thinned(last, width) is { Count: > 1 } kept && kept[0] == last[0] && kept[^1] == last[^1];
+    }
+
     private readonly record struct Placed(TimeLabel Label, double From, double To);
 
     /// <summary>Each segment's start and end, whole DIPs; one too short for a DIP keeps one.</summary>

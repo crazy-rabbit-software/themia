@@ -75,6 +75,9 @@ public static class TimeFrameLayout
 
     private const double Inset = FamilySpace.Inset;
 
+    /// <summary>The height a tile's figure stands in.</summary>
+    private const double TileBand = 36;
+
     /// <summary>The facts' most width beside the figure, and their one line's height.</summary>
     private const double FactsMost = 240, FactLine = 20;
 
@@ -400,7 +403,7 @@ public static class TimeFrameLayout
 
     private static TimePlan Tile(TimeShown shown, double width, double height, TimeMeasures m)
     {
-        const double FirstLine = FamilyShape.SmallButton, Band = 36;
+        const double FirstLine = FamilyShape.SmallButton, Band = TileBand;
         var side = m.Edgeless ? 0 : Inset;
         var across = width - (2 * side);
         var (body, small) = (m.Line(FamilyType.BodySize), m.Line(FamilyType.CaptionSize));
@@ -451,12 +454,6 @@ public static class TimeFrameLayout
 
         // What it says of the moment stands over the answers once the card is high enough for both.
         var over = answers && free - band >= small + gap;
-        if (answers && !over && Row(shown, width, height, m) is { Buttons.Count: > 0 } row)
-        {
-            // Too low for both under each other, wide enough for both side by side.
-            return row;
-        }
-
         // The answers stand apart from those words by half of what the card has left, never at the foot's cost.
         y += over ? small + Math.Clamp(Math.Floor((free - band - gap - small) / 2), 0, FamilySpace.S2) : 0;
 
@@ -496,9 +493,122 @@ public static class TimeFrameLayout
                 .. Stand(foot, toggle ? width - side - SwitchWidth : side, y + (last / 2)),
             ],
         };
+        if (Broad(shown, texts[0], plan.Buttons.Take(beside.Count), foot, over, size, first, width, height, m) is { } broad)
+        {
+            return broad;
+        }
+
+        if (answers && !over && Row(shown, width, height, m) is { Buttons.Count: > 0 } row)
+        {
+            // Too low for both under each other, wide enough for both side by side.
+            return row;
+        }
+
         var figured = Figured(plan, runs, size, side, Inset + first + (band / 2), m);
         return answers ? figured : Striped(figured, shown, y + last, width, height, m) ?? Footed(figured, shown, width, height, m);
     }
+
+    /// <summary>
+    /// [S-21519] A tile as wide as a panel leaves no half of itself empty: beside the figure stands what the panel of that width says first, the
+    /// facts with the strip under them or after them, else the strip beside the tile's own words, each whole or not there. It says nothing that
+    /// panel would not. Null: it is narrower, or nothing fits there.
+    /// </summary>
+    private static TimePlan? Broad(TimeShown shown, TimeText name, IEnumerable<TimeButton> beside, List<Sized> foot, bool over, double size, double first, double width, double height, TimeMeasures m)
+    {
+        if (width < PanelWidth)
+        {
+            return null;
+        }
+
+        // The panel the card grows into, with its title bar and with it hidden.
+        TimePlan[] panels =
+        [
+            Panel(shown, width, PanelHeight - HeadLayout.NaturalBand, PanelHeight, m with { Barred = true, Band = HeadLayout.NaturalBand }),
+            Panel(shown, width, PanelHeight, PanelHeight, m with { Barred = false, Band = 0 }),
+        ];
+        var side = m.Edgeless ? 0 : Inset;
+        var across = width - (2 * side);
+        var top = Inset + first;
+        var small = m.Line(FamilyType.CaptionSize);
+        var need = m.Wide(Widest(shown, shown.Figure, own: true), size);
+        var start = need + FamilySpace.S6;
+        var band = Math.Max(TileBand, TimeSteps.Height(size, m.TextScale));
+        var plan = new TimePlan(TimeForm.Tile) { Texts = [name], Buttons = [.. beside] };
+        TimePlan Stood(TimePlan with, double high) => Figured(with, TimeFigure.Runs(shown.Figure), size, side, top + (high / 2), m);
+
+        // The buttons that answer, under what stands beside the figure.
+        TimePlan? Answered(TimePlan with, double high)
+        {
+            var last = Math.Max(small, FamilyShape.SmallButton);
+            var free = height - top - high - last - (2 * FamilySpace.LeastInset);
+            var y = top + high + FamilySpace.LeastInset + Math.Clamp(Math.Floor(free / 2), 0, FamilySpace.S2);
+            return free < 0 ? null : Stood(with with { Buttons = [.. with.Buttons, .. Stand(foot, side, y + (last / 2))] }, high);
+        }
+
+        TimeStrip? Strip(double room) => foot.Count == 0 && room > 0 && panels.All(p => p.Stripped) && shown.Strip?.Invoke(new TimeRoom(room, width, PanelHeight, false)) is { } strip && TimeStripLayout.Stands(strip, room, m) ? strip : null;
+
+        // In their shorter wording: the panel may have no room for the longer one beside its larger figure.
+        var facts = shown.Facts;
+        var line = Math.Max(FactLine, m.Line(FamilyType.BodySize));
+        var tall = facts.Count * line;
+        var high = Math.Max(band, tall);
+        TimePlan? told = null;
+        if (facts.Count > 0 && start + facts.Max(f => FactWidth(f, m)) <= across && top + high <= height - FamilySpace.LeastInset && panels.All(p => p.Texts.Any(t => t.Part == TimePart.FactValue || (t.Part == TimePart.Context && Told(shown)))))
+        {
+            var wide = Math.Min(FactsMost, across - start);
+            told = plan with { Texts = [name, .. Facts(facts, side + start, top + Math.Round((high - tall) / 2), wide, line, m)] };
+            if (foot.Count > 0)
+            {
+                if (Answered(told, high) is { } answered)
+                {
+                    return answered;
+                }
+
+                told = null;
+            }
+            else if (Strip(across) is { } under && top + high + Inset + TimeStripLayout.Height(under, m.TextScale) <= height - FamilySpace.S1)
+            {
+                return Stood(Drawn(told, under, side, top + high + Inset, across, m), high);
+            }
+            else if (Strip(across - start - wide - FamilySpace.S6) is { } after)
+            {
+                var from = side + start + wide + FamilySpace.S6;
+                return Stood(Drawn(told, after, from, top + Math.Round((high - TimeStripLayout.Height(after, m.TextScale)) / 2), width - side - from, m), high);
+            }
+        }
+
+        if (foot.Count > 0)
+        {
+            // What it says of the moment stands beside the figure, as in the panel, where that costs it no word.
+            var after = side + need + FamilySpace.S3;
+            var words = Context(shown, shown.Context, after, top + Math.Round((band - small) / 2), width - side - after, m).ToList();
+            return words.Count > 0 && (!over || words[^1].Text == shown.Context[0]) ? Answered(plan with { Texts = [name, .. words] }, band) : null;
+        }
+
+        var says = Context(shown, shown.Context, side, top + band, across, m).ToList();
+        if ((told is null || Told(shown)) && top + band + small <= height - FamilySpace.LeastInset)
+        {
+            var from = Math.Max(start, says.Count > 0 ? says.Max(t => t.Box.X + t.Box.Width) - side + FamilySpace.S6 : 0);
+            if (Strip(across - from) is { } strip)
+            {
+                // Its labels stand on the line of the words, its segments right over them.
+                return Stood(Drawn(plan with { Texts = [name, .. says] }, strip, side + from, top + band + small - TimeStripLayout.Height(strip, m.TextScale), across - from, m), band);
+            }
+        }
+
+        return told is null ? null : Footed(Stood(told, high), shown, width, height, m);
+    }
+
+    /// <summary>The strip with its labels, or the sentence in its place, at a point.</summary>
+    private static TimePlan Drawn(TimePlan plan, TimeStrip strip, double x, double y, double width, TimeMeasures m)
+        => strip.Says is { } says
+            ? plan with { Stripped = true, Texts = [.. plan.Texts, new TimeText(says, FamilyType.CaptionSize, false, ColourRole.TextSecondary, new GraphBox(x, y, m.Wide(says, FamilyType.CaptionSize, false), m.Line(FamilyType.CaptionSize)), TimeAlign.Start, TimePart.StripLabel)] }
+            : plan with
+            {
+                Stripped = true,
+                Texts = [.. plan.Texts, .. TimeStripLayout.Labels(strip, x, y + FamilyShape.Track + FamilySpace.S1, width, m)],
+                Bars = [.. plan.Bars, .. TimeStripLayout.Bars(strip.Segments, x, y, width, FamilyShape.Track, TimeStripLayout.Gap, TimePart.Strip)],
+            };
 
     /// <summary>
     /// A high tile draws the whole span as a panel does, in the place of the running line, and its last line under it: from the height at which
@@ -754,10 +864,19 @@ public static class TimeFrameLayout
         var at = new TimeRoom(column, width, card, columns);
         var stripped = false;
         var footed = false;
+        (TimeStrip Strip, double X, double Width)? aside = null;
         var strips = shown.Strip?.Invoke(at);
 
+        // Too low for the strip under the facts: it stands after the figure, over them ([S-21519]).
+        if (under && answers.Count == 0 && strips is { } third && y + StripGap + TimeStripLayout.Height(third, m.TextScale) > room + FamilySpace.S1
+            && lane - need - FamilySpace.S6 is > 0 and var right && shown.Strip?.Invoke(at with { Width = right }) is { } trailing && TimeStripLayout.Stands(trailing, right, m))
+        {
+            aside = (trailing, side + need + FamilySpace.S6, right);
+            stripped = true;
+        }
+
         // One line that says every fact leaves the strip its room sooner than the facts do.
-        if (under && answers.Count == 0 && strips is { } sooner && y + StripGap + TimeStripLayout.Height(sooner, m.TextScale) > room + FamilySpace.S1
+        else if (under && answers.Count == 0 && strips is { } sooner && y + StripGap + TimeStripLayout.Height(sooner, m.TextScale) > room + FamilySpace.S1
             && Told(shown) && m.Wide(shown.Context[0], FamilyType.CaptionSize, false) <= column
             && top + band + Inset + m.Line(FamilyType.CaptionSize) is var foot && foot + StripGap + TimeStripLayout.Height(sooner, m.TextScale) <= room + FamilySpace.S1)
         {
@@ -805,7 +924,11 @@ public static class TimeFrameLayout
         }
         else if (inPlace is not null)
         {
-            stripped = true;
+            (stripped, aside) = (true, null);
+        }
+        else if (aside is not null)
+        {
+            // It stands already.
         }
         else if (strips is { } strip)
         {
@@ -852,7 +975,7 @@ public static class TimeFrameLayout
             rows = inPlace ?? (said is { ForStrip: true } && !columns ? null : Rows(said, x, start, wide, room - start, m));
         }
 
-        if (shown.Tail is { } tail && stripped && tail(at) is { } ends)
+        if (shown.Tail is { } tail && stripped && aside is null && tail(at) is { } ends)
         {
             texts.AddRange(Tail(ends, side, y + Inset, column, room, m));
         }
@@ -868,6 +991,11 @@ public static class TimeFrameLayout
         }
 
         var plan = new TimePlan(TimeForm.Panel) { Texts = texts, Bars = bars, Buttons = buttons, Rows = rows, Listed = rows is { Heading: true } && said?.Under is { } shorter ? said with { Facts = shorter } : said, Columns = columns, Stripped = stripped };
+        if (aside is var (drawn, left, wideness))
+        {
+            plan = Drawn(plan, drawn, left, top + Math.Round((band - TimeStripLayout.Height(drawn, m.TextScale)) / 2), wideness, m);
+        }
+
         var figured = Figured(plan, TimeFigure.Runs(says), step, side, top + (band / 2), m);
         return footed ? Footed(figured, shown, width, height, m) : figured;
     }
