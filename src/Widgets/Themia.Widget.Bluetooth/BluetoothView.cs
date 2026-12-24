@@ -174,7 +174,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
 
         // [S-20302] Rolled up, the head says how many of them are connected.
         _frame.Head.Overview(Glyphs.Bluetooth, snapshot.Status == BluetoothStatus.Ok ? devices.Count(d => d.Connected) : null, static n => BluetoothStr.Bluetooth_Head_Connected.Format(("count", LocaleFormat.Integer(n))));
-        _frame.Head.Phrase = BluetoothItems.Phrase(_facts, locale);
+        _frame.Head.CountPhrase(BluetoothItems.Phrase(_facts, locale));
         _small.Show(BluetoothItems.Face(_facts, ((IItemList)_config).Arrangement, _config.HiddenParts, locale));
         _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Fields = BatteryItems.Fields(BluetoothStr.Bluetooth_Device_Which.Text(locale), locale);

@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
@@ -135,6 +136,10 @@ public static class TopProcessesRules
         => sort == ProcessSort.Memory
             ? memory is { Total: > 0 } read ? new ItemFact(MeterWords.Of(locale, MemoryFigures.Used(read), read.Total)) { Hold = MeterWords.Of(locale, 88.8 * (1L << 30), read.Total) } : null
             : cpu is { } load ? new ItemFact(TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, load)))) { Hold = TopProcessesStr.Details_Processes_Cpu.Format(locale, ("percent", Formatting.Percent(locale, 1))) } : null;
+
+    /// <summary>[S-22183] What a narrow bar keeps of it: "31%", or by memory what is used with its unit, "17 GB".</summary>
+    public static ItemFact? PhraseFigure(Locale locale, ProcessSort sort, ItemFact? phrase, MemorySnapshot? memory)
+        => sort != ProcessSort.Memory ? HeadPhrase.Count(phrase) : memory is { Total: > 0 } read ? ItemFact.Of(Formatting.Bytes(locale, MemoryFigures.Used(read))) : null;
 
     /// <summary>
     /// [S-22185] What the rolled-up bar says beside its title, longest first: the heaviest program and its figure ("dwm 6.1% CPU", "dwm 6.1%"), the

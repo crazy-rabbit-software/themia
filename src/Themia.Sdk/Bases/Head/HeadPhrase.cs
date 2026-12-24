@@ -12,15 +12,15 @@ namespace Themia.Sdk.Bases.Head;
 public static partial class HeadPhrase
 {
     /// <summary>
-    /// [S-22488] Given as the figure: the phrase has none, whatever numbers are in it ("Week 52" beside a title that is the date itself). It then leaves
-    /// before the title gives anything up.
+    /// [S-22488] Given as the figure: the phrase has none, whatever numbers are in it ("Week 52" beside a title that is the date itself), as where a kind
+    /// says nothing of it. It then leaves before the title gives anything up.
     /// </summary>
     public static ItemFact NoFigure { get; } = new(string.Empty);
 
     /// <summary>
     /// [S-22485] The wordings of <paramref name="phrase"/>, fullest first: the whole of it, its first part ("1 late"), its figure ("1") in its own
-    /// role. The figure is the first number of the first part, a percent sign with it, unless the kind says another (<paramref name="figure"/>: a
-    /// length of time, a size with its unit) or that there is none (<see cref="NoFigure"/>). <c>Figured</c>: the last is a figure, the answer that outlasts the title's letters.
+    /// role. The figure is only what the kind says it is (<paramref name="figure"/>: its count, <see cref="Count"/>, a length of time, a size with its
+    /// unit): a number out of a date, a time or an age is no answer ("23" of "Rate of Dec 23"). <c>Figured</c>: the last is a figure, the answer that outlasts the title's letters.
     /// </summary>
     public static (IReadOnlyList<ItemFact> Words, bool Figured) Wordings(ItemFact? phrase, ItemFact? figure = null)
     {
@@ -36,13 +36,17 @@ public static partial class HeadPhrase
             words.Add(first);
         }
 
-        var least = figure is null ? Figure(first) : figure.IsEmpty ? null : figure;
-        if (least is not null && least.Text != words[^1].Text)
+        if (figure is null or { IsEmpty: true })
         {
-            words.Add(least);
+            return (words, false);
         }
 
-        return (words, least is not null);
+        if (figure.Text != words[^1].Text)
+        {
+            words.Add(figure);
+        }
+
+        return (words, true);
     }
 
     /// <summary>The part before the first separator, whichever run holds it.</summary>
@@ -69,9 +73,18 @@ public static partial class HeadPhrase
         return new ItemFact(runs);
     }
 
-    private static ItemFact? Figure(ItemFact part)
+    /// <summary>
+    /// [S-22485] The figure of a <paramref name="phrase"/> that counts ("3 unread", "1 late · 1 today"): the first number of its first part, in that
+    /// part's role, a percent sign or a "+" with it; null where there is none. Only for a phrase that opens with its count: never a date's, a time's, an age's.
+    /// </summary>
+    public static ItemFact? Count(ItemFact? phrase)
     {
-        foreach (var run in part.Runs)
+        if (phrase is null)
+        {
+            return null;
+        }
+
+        foreach (var run in First(phrase).Runs)
         {
             if (Number().Match(run.Text) is { Success: true } number)
             {
@@ -82,8 +95,8 @@ public static partial class HeadPhrase
         return null;
     }
 
-    /// <summary>A number as a language writes it, its groups and decimals in it, a percent sign on either side.</summary>
-    [GeneratedRegex(@"%?\p{Nd}+(?:[.,'\u2019\u00A0\u202F]\p{Nd}+)*(?:[ \u00A0\u202F]?%)?", RegexOptions.CultureInvariant)]
+    /// <summary>A number as a language writes it, its groups and decimals in it, a percent sign on either side, or the "+" of a count that stopped at its bound.</summary>
+    [GeneratedRegex(@"%?\p{Nd}+(?:[.,'\u2019\u00A0\u202F]\p{Nd}+)*(?:[ \u00A0\u202F]?%|\+)?", RegexOptions.CultureInvariant)]
     private static partial Regex Number();
 
     /// <summary>

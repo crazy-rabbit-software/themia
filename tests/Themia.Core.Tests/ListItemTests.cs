@@ -1104,11 +1104,11 @@ public sealed class ListItemTests
     [Fact]
     public void S22485_a_phrase_says_less_down_to_its_figure_in_its_own_role()
     {
-        string[] Words(ItemFact? phrase, ItemFact? figure = null) => [.. HeadPhrase.Wordings(phrase, figure).Words.Select(w => w.Text)];
+        string[] Words(ItemFact? phrase, ItemFact? figure = null) => [.. HeadPhrase.Wordings(phrase, figure ?? HeadPhrase.Count(phrase)).Words.Select(w => w.Text)];
 
         var late = HeadPhrase.Of(ItemFact.Of("1 late", ColourRole.Critical), ItemFact.Of("1 today"));
         Assert.Equal(["1 late · 1 today", "1 late", "1"], Words(late));
-        Assert.Equal(ColourRole.Critical, HeadPhrase.Wordings(late).Words[^1].Runs.Single().Role);
+        Assert.Equal(ColourRole.Critical, HeadPhrase.Wordings(late, HeadPhrase.Count(late)).Words[^1].Runs.Single().Role);
 
         // A separator inside a run is one too.
         Assert.Equal(["2 late · 1 today", "2 late", "2"], Words(new ItemFact([new ItemRun("2 late", ColourRole.Critical), new ItemRun(" · 1 today")])));
@@ -1116,12 +1116,30 @@ public sealed class ListItemTests
         Assert.Equal(["heute 5", "5"], Words(ItemFact.Of("heute 5")));
         Assert.Equal(["31 % CPU", "31 %"], Words(ItemFact.Of("31 % CPU")));
         Assert.Equal(["1,204 unread", "1,204"], Words(ItemFact.Of("1,204 unread")));
+        Assert.Equal(["8+ in 3 folders", "8+"], Words(ItemFact.Of("8+ in 3 folders")));
         Assert.Equal(["7 days, 23h 8m", "23h 8m"], Words(ItemFact.Of("7 days, 23h 8m"), ItemFact.Of("23h 8m")));
         Assert.Equal(["5"], Words(ItemFact.Of("5")));
 
         // No number, no figure.
-        Assert.Equal((1, false), (HeadPhrase.Wordings(ItemFact.Of("main")).Words.Count, HeadPhrase.Wordings(ItemFact.Of("main")).Figured));
+        Assert.Null(HeadPhrase.Count(ItemFact.Of("main")));
+        Assert.Null(HeadPhrase.Count(null));
         Assert.Empty(HeadPhrase.Wordings(null).Words);
+    }
+
+    [Theory]
+    [InlineData("Rate of Dec 23")]
+    [InlineData("Opens 15:30")]
+    [InlineData("38 min ago")]
+    [InlineData("Edited 3 hours ago")]
+    [InlineData("5 unread")]
+    public void S22485_a_number_is_the_figure_only_where_the_kind_says_so(string phrase)
+    {
+        // Said by nobody, it is whole or gone, before the title gives anything up: "23" of a date is no answer, and the bar cannot tell.
+        var (words, figured) = HeadPhrase.Wordings(ItemFact.Of(phrase));
+        Assert.Equal((phrase, false), (Assert.Single(words).Text, figured));
+
+        // Of several parts the first still stands, whole.
+        Assert.Equal([phrase + " · 2 more", phrase], HeadPhrase.Wordings(ItemFact.Of(phrase + " · 2 more")).Words.Select(w => w.Text));
     }
 
     [Theory]
@@ -1135,7 +1153,7 @@ public sealed class ListItemTests
     public void S22485_the_figure_stands_in_every_title_bar_and_a_wider_one_never_says_less(string title, string? shorter, string phrase)
     {
         double Strong(string? text) => text is null ? 0 : Measure.Wide(text, FamilyType.BodyStrong);
-        var (words, figured) = HeadPhrase.Wordings(ItemFact.Of(phrase));
+        var (words, figured) = HeadPhrase.Wordings(ItemFact.Of(phrase), HeadPhrase.Count(ItemFact.Of(phrase)));
         double[] wide = [.. words.Select(w => Measure.Of(w, FamilyType.Caption))];
         foreach (var (chevron, lead, more) in new[] { (0.0, false, 0.0), (24, false, 0), (0, true, 0), (24, true, 60), (0, false, 6) })
         {
@@ -1203,8 +1221,9 @@ public sealed class ListItemTests
         Assert.Equal(phrase, words[0].Text);
         Assert.All(words, w => Assert.StartsWith(w.Text, phrase, StringComparison.Ordinal));
 
-        // Unsaid, its first number is the figure.
-        Assert.True(HeadPhrase.Wordings(ItemFact.Of(phrase)).Figured);
+        // Unsaid it has none either; only a phrase the kind calls a count has its number.
+        Assert.False(HeadPhrase.Wordings(ItemFact.Of(phrase)).Figured);
+        Assert.True(HeadPhrase.Wordings(ItemFact.Of(phrase), HeadPhrase.Count(ItemFact.Of(phrase))).Figured);
 
         double[] wide = [.. words.Select(w => Measure.Of(w, FamilyType.Caption))];
         var name = Measure.Wide(title, FamilyType.BodyStrong);
@@ -1283,7 +1302,7 @@ public sealed class ListItemTests
         static void Walk(LinePart[] parts, bool nameFirst, string title, string? words, bool searches, bool rolls, bool lead)
         {
             var name = Measure.Wide(title, FamilyType.BodyStrong);
-            var (said, figured) = HeadPhrase.Wordings(words is null ? null : ItemFact.Of(words));
+            var (said, figured) = HeadPhrase.Wordings(ItemFact.Of(words), HeadPhrase.Count(ItemFact.Of(words)));
             double[] phrase = [.. said.Select(w => Measure.Of(w, FamilyType.Caption))];
             var (search, chevron) = (searches ? 24.0 : 0, rolls ? 24.0 : 0);
             var least = phrase.Length > 0 && figured ? HeadForms.PhraseGap + phrase[^1] + HeadForms.PhraseEnd + HeadForms.LeastLetters : 0;

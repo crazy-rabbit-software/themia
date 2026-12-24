@@ -17339,9 +17339,11 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22485]** **The phrase's figure is the answer, the title a name** (`HeadForms.Say`, `HeadPhrase.Wordings`): as the bar gets narrower the
   words after the title leave ([S-21130]), then the search, then the chevron, then the phrase says less (the whole of it, its first part, its figure alone: "1 late · 1 today", "1 late",
   "1"), then the mark before the title, then the title's shorter word stands ([S-22484]), then the title's type goes down and it is cut. The figure goes only where two letters
-  of the title do not fit beside it. The kind's parts give way before the phrase does. The figure is the phrase's first number with its percent
-  sign, or what the kind says (`HeadView.PhraseFigure`); a phrase without one leaves before the title gives anything up. A wider bar never says
-  less, so a button stands only where the whole phrase does. Tests `ListItemTests.S22485_`.
+  of the title do not fit beside it. The kind's parts give way before the phrase does. The figure is only what the kind says it is: the count
+  its phrase opens with, a percent sign or a "+" with it (`HeadView.CountPhrase`), or another (`HeadView.PhraseFigure`: a length of time, a day). A
+  phrase whose kind says none is said whole, or its first part is, and leaves before the title gives anything up: "23" of "Rate of Dec 23" is no
+  answer. A wider bar never says less, so a button stands only where the whole phrase does. Tests `ListItemTests.S22485_`,
+  `HeadPhraseKindsTests` (every kind with a phrase, and what its least words are).
 - **[S-22488]** **A phrase without a figure** (`HeadPhrase.NoFigure`, given as `HeadView.PhraseFigure`): where a number in the phrase is no answer
   ("Week 52" beside the title "December 2026"), the kind says so, and the phrase leaves before the title gives anything up. Test
   `ListItemTests.S22488_`.

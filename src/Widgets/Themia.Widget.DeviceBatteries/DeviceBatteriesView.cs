@@ -143,7 +143,7 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
 
         // [S-20410] Rolled up, the head says how many of them are low.
         _frame.Head.Overview(Glyphs.Battery, snapshot.Status == DeviceBatteryStatus.Ok ? DeviceBatteriesRules.LowCount(rows, _config.EffectiveThreshold) : null, static n => DeviceBatteriesStr.DeviceBatteries_Head_Low.Format(("count", LocaleFormat.Integer(n))));
-        _frame.Head.Phrase = DeviceBatteriesItems.Phrase(_facts, locale);
+        _frame.Head.CountPhrase(DeviceBatteriesItems.Phrase(_facts, locale));
         _small.Show(DeviceBatteriesItems.Face(_facts, ((IItemList)_config).Arrangement, _config.HiddenParts, locale));
         _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Fields = BatteryItems.Fields(DeviceBatteriesStr.DeviceBatteries_Col_Device.Text(locale), locale);

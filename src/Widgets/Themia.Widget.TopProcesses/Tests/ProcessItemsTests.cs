@@ -80,6 +80,11 @@ public sealed class ProcessItemsTests
         Assert.Equal(MeterWords.Of(Locale.En, 16.0 * Gb, 32.0 * Gb), TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, 0.31, new MemorySnapshot(32 * Gb, 16 * Gb))!.Text);
         Assert.Null(TopProcessesRules.Phrase(Locale.En, ProcessSort.Cpu, null, new MemorySnapshot(32 * Gb, 16 * Gb)));
         Assert.Null(TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, 0.31, null));
+
+        // A narrow bar keeps the figure with its unit: "17" alone is no amount.
+        var memory = new MemorySnapshot(32 * Gb, 32 * Gb - (166 * Gb / 10));
+        Assert.Equal("31%", TopProcessesRules.PhraseFigure(Locale.En, ProcessSort.Cpu, ItemFact.Of("31% CPU"), memory)!.Text);
+        Assert.Equal(("17 of 32 GB", "17 GB"), (TopProcessesRules.Phrase(Locale.En, ProcessSort.Memory, null, memory)!.Text, TopProcessesRules.PhraseFigure(Locale.En, ProcessSort.Memory, null, memory)!.Text));
     }
 
     [Theory]

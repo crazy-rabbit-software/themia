@@ -80,7 +80,7 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
         _binding.Drawn += () =>
         {
             var now = _binding.Clock();
-            _frame.Head.Phrase = ItemFact.Of(RssSpec.Phrase(Strings.Current, _binding.Last.Items, now));
+            _frame.Head.CountPhrase(ItemFact.Of(RssSpec.Phrase(Strings.Current, _binding.Last.Items, now)));
             // Before the feeds have answered it counts nothing: "0 today" would be a claim.
             _small.Show(_binding.Last.Items.Count == 0
                 ? new Themia.Sdk.Lists.ListFace { Glyph = Glyphs.Rss }

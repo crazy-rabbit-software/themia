@@ -5,6 +5,8 @@ using Themia.Core.Files;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Folder;
 
@@ -52,6 +54,9 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
 
     /// <summary>[S-22204] How many files in how many folders.</summary>
     public override string Phrase(IReadOnlyList<FolderEntry> listed) => FilePhrases.Found(Count(listed.Count), Folders(listed));
+
+    /// <summary>[S-22485] How many files it found.</summary>
+    public override ItemFact? PhraseFigure(ItemFact? phrase) => HeadPhrase.Count(phrase);
 
     /// <summary>The folders the files are in, by name; two of one name are two.</summary>
     private List<string> Folders(IReadOnlyList<FolderEntry> listed) => [.. listed.Select(e => (Path: PathOf(e), Name: FolderOf(e))).Distinct().Select(f => f.Name)];

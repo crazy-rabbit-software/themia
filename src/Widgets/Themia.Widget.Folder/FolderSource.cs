@@ -94,7 +94,7 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
     public override string Phrase(IReadOnlyList<FolderEntry> listed) => FilePhrases.Changed(FilePhrases.Today(listed, Now));
 
     /// <summary>[S-22488] "7" beside a folder's name would read as how many files it holds, not how many changed today.</summary>
-    public override ItemFact? PhraseFigure => HeadPhrase.NoFigure;
+    public override ItemFact? PhraseFigure(ItemFact? phrase) => HeadPhrase.NoFigure;
 
     /// <summary>The sample's files are of the sample day, and so is its clock.</summary>
     public override DateTimeOffset Now => Preview ? SampleDay.Now.ToLocalTime() : base.Now;
