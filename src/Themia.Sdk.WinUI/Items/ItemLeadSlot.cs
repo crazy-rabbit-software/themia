@@ -107,6 +107,9 @@ public sealed partial class ItemLeadSlot : Grid
 
         var size = _cell ? _side : FamilyShape.Icon;
         _glyph.FontSize = size;
+
+        // Its box is its size's: at 32 in the box of a 16 it would be cut.
+        (_glyph.Width, _glyph.Height) = (size, size);
         _disc = !_cell && _side > FamilyShape.Icon;
         _ink.X = !_cell && !_disc && lead.Glyph.Length > 0
             && InkMeter.Room(new InkText(lead.Glyph, Ink.FontOf(_glyph.FontFamily), size, _glyph.FontWeight.Weight, 0)) is { } room ? -Math.Max(0, room.Left) : 0;

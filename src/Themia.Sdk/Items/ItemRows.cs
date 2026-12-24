@@ -719,7 +719,7 @@ public static class ItemRows
                     button = new GraphBox(x + column.Width - wide, Whole((height - tall) / 2), wide, tall);
                     break;
                 case ItemPart.End:
-                    if (item.Bar is not null && !hidden.Contains(ItemPart.Bar))
+                    if (item.Bar is not null && !column.Barless && !hidden.Contains(ItemPart.Bar))
                     {
                         track = new GraphBox(x, Whole((height - FamilyShape.Track) / 2), Math.Min(column.Width, TableBar), FamilyShape.Track);
                     }
@@ -751,7 +751,8 @@ public static class ItemRows
 
     /// <summary>
     /// [S-21604] An item in the desktop icon's cell: its picture (never over 48), its name, then what its item size has room for: a figure
-    /// (with its bar in a Large cell) or facts, as many as stand whole down the cell.
+    /// (with its bar in a Large cell) or facts, as many as stand whole down the cell. In a cell a low card made lower the name and the figure
+    /// stay: the bar leaves, then a name's second line, then the picture is a mark, then it leaves.
     /// </summary>
     public static ItemRowLay Cell(Item item, ItemIconCell cell, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null)
     {
@@ -784,15 +785,26 @@ public static class ItemRows
             figureStep = caption;
         }
 
-        var bar = figure is not null && large && item.Bar is not null && !hidden.Contains(ItemPart.Bar);
+        var barTall = FamilyShape.Track + (2 * FamilySpace.S1);
+        var least = nameStep.LineHeight + (figure is null ? 0 : figureStep.LineHeight);
+        var figured = !cell.Value || hidden.Contains(ItemPart.End) ? 0 : (small || (beside && !large) ? caption : body).LineHeight;
+        double Over(double picture) => beside || picture <= 0 ? 0 : CellOver + picture + CellUnder;
+        bool Holds(double tall) => tall <= height + LayoutMath.Tolerance;
+        if (!beside)
+        {
+            // By the first line of a name and the room of a figure, whatever this item says: every cell of a list has the same picture.
+            side = new[] { side, Math.Min(side, FamilyShape.Icon), 0 }.First(p => p <= 0 || Holds(Over(p) + nameStep.LineHeight + figured));
+        }
+
+        nameLines = Holds(Over(side) + least + (nameStep.LineHeight * (nameLines - 1))) ? nameLines : 1;
+        var bar = figure is not null && large && item.Bar is not null && !hidden.Contains(ItemPart.Bar) && Holds(Over(side) + least + (nameStep.LineHeight * (nameLines - 1)) + barTall);
         var plain = ItemLines.Of(item, ItemDensity.Regular, hidden);
         var facts = item.Facts ?? [.. new[] { plain.Second, plain.Third }.OfType<ItemLine>().SelectMany(l => l.Left.TakeLast(1))];
         var most = beside ? (small ? 1 : large ? 4 : 2) - (figure is null ? 0 : 1) - (bar ? 1 : 0)
             : large ? (figure is null ? 3 : 1)
             : figure is null && !small ? 1 : 0;
 
-        var barTall = FamilyShape.Track + (2 * FamilySpace.S1);
-        var top = beside ? 0 : CellOver + side + CellUnder;
+        var top = Over(side);
         var used = (nameStep.LineHeight * nameLines) + (figure is null ? 0 : figureStep.LineHeight) + (bar ? barTall : 0);
         // [S-21604] How many facts there are follows the cell, never the name: beside a name on one line there is the room of its second.
         var taken = used + (beside ? 0 : nameStep.LineHeight * (2 - nameLines));
@@ -803,7 +815,7 @@ public static class ItemRows
         var shown = (whole.Count > 0 ? whole : said.Where(f => !f.Uncut && measure.Wide(FirstWord(f), caption) <= room).Take(1)).Take(Math.Max(0, Math.Min(most, (int)Math.Floor((height - top - taken + LayoutMath.Tolerance) / caption.LineHeight)))).ToList();
         used += shown.Count * caption.LineHeight;
 
-        var y = beside ? Whole(Math.Max(0, (height - used) / 2)) : top;
+        var y = beside || side <= 0 ? Whole(Math.Max(0, (height - used) / 2)) : top;
         var pieces = new List<ItemPiece> { new(ItemPieceAt.Name, new GraphBox(x, y, room, nameStep.LineHeight * nameLines), name, nameStep, nameLines, align) };
         y += nameStep.LineHeight * nameLines;
         if (figure is not null)
@@ -827,7 +839,7 @@ public static class ItemRows
 
         return new ItemRowLay(pieces)
         {
-            Lead = beside ? new GraphBox(FamilySpace.Inset, Whole((height - side) / 2), side, side) : new GraphBox(Whole((width - side) / 2), CellOver, side, side),
+            Lead = side <= 0 ? null : beside ? new GraphBox(FamilySpace.Inset, Whole((height - side) / 2), side, side) : new GraphBox(Whole((width - side) / 2), CellOver, side, side),
             Bar = track,
             TextStart = x,
         };

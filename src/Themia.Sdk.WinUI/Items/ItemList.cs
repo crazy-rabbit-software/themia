@@ -540,10 +540,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
         var over = Titles;
         var all = TableFields();
 
-        double Widest(ItemField field)
+        var barred = !_draw.Hidden.Contains(ItemPart.Bar) && _items.Any(i => i.Bar is not null);
+
+        double Widest(ItemField field, bool bar = true)
         {
             var held = field.Hold.Length == 0 ? 0 : measure.Wide(field.Hold, field is { Part: ItemPart.End, Cell: < 0 } ? FamilyType.BodyStrong : FamilyType.Caption);
-            var widest = Math.Max(held, _items.Select(item => Cell(item, field)).DefaultIfEmpty(0).Max());
+            var widest = Math.Max(held, _items.Select(item => Cell(item, field, bar)).DefaultIfEmpty(0).Max());
 
             // The column titles are part of their column's widest.
             return widest > 0 && over ? Math.Max(widest, Title(field)) : widest;
@@ -552,9 +554,11 @@ public sealed partial class ItemList : Panel, IStatusRoom
         double Title(ItemField field) => PartTitle is { } title ? measure.Wide(field.Title ?? title(field.Part), FamilyType.Caption) : 0;
 
         // [S-21606] A column that may be cut is never narrower than its title: a fixed word is whole.
-        ItemField Named(ItemField field) => over && field.Least > 0 ? field with { Least = Math.Max(field.Least, Title(field)) } : field;
+        // A reading stands without its bar where both have no room.
+        ItemField Named(ItemField field) => over && field.Least > 0 ? field with { Least = Math.Max(field.Least, Title(field)) }
+            : barred && field is { Part: ItemPart.End, Cell: < 0 } ? field with { Bare = Widest(field, bar: false) } : field;
 
-        double Cell(Item item, ItemField field)
+        double Cell(Item item, ItemField field, bool bar)
         {
             if (field.Cell >= 0)
             {
@@ -568,7 +572,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 ItemPart.Note => measure.Wide(item.Note, FamilyType.Caption),
                 ItemPart.Bar => item.Bar is null ? 0 : ItemRows.TableBar,
                 ItemPart.End when item.End is { Kind: ItemEndKind.Action } action => ItemRows.ButtonWide(action.Value, measure),
-                ItemPart.End => ItemRows.EndWide(ItemRows.EndOf(item, _draw.Hidden), measure) is var end && item.Bar is not null && !_draw.Hidden.Contains(ItemPart.Bar)
+                ItemPart.End => ItemRows.EndWide(ItemRows.EndOf(item, _draw.Hidden), measure) is var end && bar && item.Bar is not null && !_draw.Hidden.Contains(ItemPart.Bar)
                     ? ItemRows.TableBar + (end > 0 ? FamilySpace.S2 + end : 0) : end,
                 _ => 0,
             };
