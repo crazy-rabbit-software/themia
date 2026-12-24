@@ -220,7 +220,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
 
         if (!beside && h >= 200)
         {
-            const double Under = 26 + 36 + FamilySpace.S2;
+            const double Under = 26 + 36 + FamilySpace.S1;
             card.Room(MonthPart.Events, 0, Under, w, h - Under);
             return new MonthCard(card.Parts, null);
         }
