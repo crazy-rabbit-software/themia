@@ -9940,6 +9940,8 @@ strings in `Locales/widgets-details`.
   adapter and node performance data and caps, one handle per adapter per sampler session): temperature
   1–150 °C, the fan only when the caps name one, clocks only when non-zero; a driver that answers none is
   asked no more.
+- **[S-22241]** The caps' own warning and maximum temperature are read with them (`GpuSensors.Limits`): a pair from 40 to 150 °C, the warning
+  under the maximum, else none. Test `SystemDetailsTests.S22241_`.
 - Not ported / dropped: CPU fan speed and package temperature (no Windows source without a driver or a
   third-party monitor; the original's hardware-monitor bridge stays out); GPU power draw and
   encode/decode (D3DKMT gives power only as an unlabelled share, NVML is NVIDIA-only); the per-core grid;
