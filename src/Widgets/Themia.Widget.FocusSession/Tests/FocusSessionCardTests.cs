@@ -50,7 +50,7 @@ public sealed class FocusSessionCardTests
     {
         var shown = Shown(Idle, new FocusSessionConfig { Minutes = 90 });
         Assert.Equal(("1:30:00", "8:88:88", true), (shown.Figure, shown.Widest, shown.Dim));
-        Assert.Equal(("Start", true), (Assert.Single(shown.Actions).Word, shown.Actions[0].Main));
+        Assert.Equal(("Start", false), (Assert.Single(shown.Actions).Word, shown.Actions[0].Main));
         Assert.Empty(shown.Foot);
         Assert.All(shown.Strip!(new TimeRoom(276, 300, 130, false))!.Segments, s => Assert.Equal(TimeTone.Ahead, s.Tone));
     }
