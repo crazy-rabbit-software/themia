@@ -7,7 +7,7 @@ the glyphs [S-733]; the background web sync [S-2663]; the weather's words [S-211
 
 Owning files: everything in this folder: `WeatherForecastModule.cs` (descriptor, view factory, JSON context), `WeatherForecastConfig.cs` (with its
 styles), `ForecastSay.cs` (its sentences and its small sheet), `ForecastPlan.cs` (its forms, where the days stand), `ForecastRow.cs` (a day's
-parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs` and `ForecastCurveView.cs` (the days drawn), `WeatherForecastView.cs`,
+parts), `ForecastCurve.cs` (the curve, laid out), `ForecastDaysView.cs`, `ForecastDayView.cs` and `ForecastCurveView.cs` (the days drawn), `WeatherForecastView.cs`,
 `WeatherForecastMenu.cs`, `Samples/`, `Preview/` (Debug renders: `--state sample|stale|loading|offline|failed`), `Localization/Locales/` (its own
 `WeatherForecastStr`). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
