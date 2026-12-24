@@ -2,7 +2,6 @@ using Themia.App.Services;
 using Themia.App.Widgets.Meters;
 using Themia.Core.Localization;
 using Themia.Core.Model;
-using Themia.Core.Storage;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -58,26 +57,5 @@ public sealed class CpuTests
         Assert.False(WidgetStyles.Offers(new WidgetId("cpu")));
         Assert.Contains(FeedKey.Create(SystemSource.Processor), SystemInterests.For(new CpuConfig(), @"C:\").Feeds);
         Assert.DoesNotContain(FeedKey.Create(SystemSource.Processes), SystemInterests.For(new CpuConfig(), @"C:\").Feeds);
-    }
-
-    [Theory]
-    [InlineData("cpu", "gauge")]
-    [InlineData("cpu", "graphBelow")]
-    [InlineData("memory", "gaugeGraphBehind")]
-    [InlineData("network", "graphBehind")]
-    [InlineData("networkDownload", "number")]
-    public void S20959_a_saved_widget_in_a_style_that_is_gone_loads_as_it_is_now_and_the_log_says_so(string kind, string style)
-    {
-        var json = $$"""
-            { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
-              { "id": "a", "config": { "kind": "{{kind}}", "style": "{{style}}", "chart": "Bars", "spanSeconds": 77 } } ],
-              "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "a", "column": 100, "row": 200, "columns": 100, "rows": 50 } ] } } ] }
-            """;
-        var result = StateDocument.Parse(json);
-        var widget = Assert.Single(result.State!.Views[0].Design.Widgets);
-        Assert.Equal((new WidgetId(kind), 0.1, 0.05), (widget.Kind, widget.W, widget.H));
-        Assert.Equal(60, Assert.IsAssignableFrom<MeterConfig>(widget.Config).SpanSeconds);
-        Assert.Contains(result.Repairs, r => r.Contains("style", StringComparison.Ordinal));
-        Assert.Contains(result.Repairs, r => r.Contains("77", StringComparison.Ordinal));
     }
 }

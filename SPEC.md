@@ -6772,7 +6772,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   colour's own ground under the whole card (`ColourRole.CriticalGround`, [S-21058], `CautionGround`), with a card's corners and sides; never
   coloured text on a bare wallpaper. Tests `MeterLayoutTests.S20969_`.
 - **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): 1, 5, 15, 30 or 60 minutes, an
-  hour by default: what the graph, the peak, the average and the amount moved are of. A stored span none of these becomes the nearest, said.
+  hour by default: what the graph, the peak, the average and the amount moved are of. A stored span none of these becomes the nearest, said. Tests `MeterConfigTests.S20965_`.
 - **[S-21387]** **No answer stands at the graph's foot** (`MeterPlot.Missed`, `MeterSpan.Missed`): parts of the span asked in vain, with
   no answer in them, are a Critical line 2 high along the foot over the gap they leave; a part nobody asked in is a gap alone, a lone
   lost probe among answers draws nothing. With no reading in the span at all the line stands alone. Tests `MeterSpanTests.S21387_`.
