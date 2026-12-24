@@ -13269,6 +13269,10 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
   that many at most that follow one another, from the largest there is, days down to seconds: two say "3d 5h", "3d", "1h 5m",
   "12m 5s", "42s", "0s" at none; a figure that ticks may keep its zeros ("12m 0s"). What is under the last unit is cut, not rounded.
   Units and the way two are joined are each language's own (`widgetsB.units.*`). Tests `FormattingTests.S22030_`.
+- **[S-22444]** **The widest a time can be is worked out once** (`HeldTime` in `Themia.Sdk/Time/`), for every card that is laid by its widest value:
+  a clock time on the clock in use, a weekday, a month, a date in a style, a length of time under a limit, each in the language given, as the
+  text and as the value to say a sentence with. Widths are the table's (`HeroFit.Ems`), names and patterns `LocaleFormat`'s. No time, date or
+  length the app writes is wider. Tests `HeldTimeTests.S22444_`.
 - **[S-1107]** Relative time (`LocaleFormat.Relative`): under 1 min "now", then whole minutes, hours,
   days, weeks (from 7 d), 30-day months (from 30 d), 365-day years (from 365 d), truncated; past
   "… ago", future "in …"; long and short styles, plural-correct.
