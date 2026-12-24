@@ -138,12 +138,13 @@ public static partial class MeterLayout
             var brief = false;
             List<MeterRun> One(MeterDirection d) => [new(Mark(d), word, ColourRole.TextSecondary), .. Rate(d, step, brief)];
             double WideOf(MeterDirection d) => Wide(Mark(d), word) + gap + HeldRate(d, step, brief);
+            double Drawn(MeterDirection d) => Wide(Mark(d), word) + gap + Wide(Rate(d, step, brief));
             var y = Math.Floor((_h - line) / 2);
             void Put(MeterDirection d, double x)
             {
                 var runs = One(d);
                 Text([runs[0]], x, y, line);
-                Text(runs[1..], x + Wide(runs[0].Text, word) + gap, y, line);
+                TextAtEnd(runs[1..], x + Drawn(d), y, line);
             }
 
             var shown = f.Directions;
@@ -162,10 +163,24 @@ public static partial class MeterLayout
             }
 
             Text(name, nameStep, ColourRole.TextPrimary, side, y);
-            var x = name.Length > 0 ? _w - side - held : Math.Max(0, Math.Floor((_w - held) / 2));
+            if (name.Length == 0)
+            {
+                // Nothing beside them: in the middle as they are now.
+                var middle = Math.Max(0, Math.Floor((_w - shown.Sum(d => Drawn(d)) - ((shown.Count - 1) * Between)) / 2));
+                foreach (var d in shown)
+                {
+                    Put(d, middle);
+                    middle += Drawn(d) + Between;
+                }
+
+                return;
+            }
+
+            // Each at the end of the room it is held, so the last ends at the inset.
+            var x = _w - side - held;
             foreach (var d in shown)
             {
-                Put(d, x);
+                Put(d, x + WideOf(d) - Drawn(d));
                 x += WideOf(d) + Between;
             }
         }
@@ -217,12 +232,12 @@ public static partial class MeterLayout
                     continue;
                 }
 
-                var x = _w - _side - (2 * G(80)) - Between + (i * (G(80) + Between));
+                var end = _w - _side - ((1 - i) * (G(80) + Between));
                 var step = f.Directions.All(o => HeldRate(o, MeterStep.Title) <= G(80)) ? MeterStep.Title : MeterStep.BodyStrong;
                 var tall = MeterSteps.Line(MeterStep.Title);
                 var top = Math.Floor((_h - tall - Small) / 2);
-                Text(Rate(d, step), x, top + tall - MeterSteps.Line(step), MeterSteps.Line(step));
-                Text(d.Name, MeterStep.Caption, ColourRole.TextSecondary, x, top + tall);
+                TextAtEnd(Rate(d, step), end, top + tall - MeterSteps.Line(step), MeterSteps.Line(step));
+                TextAtEnd(d.Name, MeterStep.Caption, ColourRole.TextSecondary, end, top + tall);
             }
         }
 
