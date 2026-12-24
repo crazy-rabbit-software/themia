@@ -366,7 +366,7 @@ public static class BoardRows
                 break;
 
             default:
-                sheet.Add(new BoardRow(box, line.Row!, joins, Folds: line.Row!.Next || box.Width < EventRowLayout.JoinFrom));
+                sheet.Add(new BoardRow(box, line.Row!, joins, Folds: line.Row!.Next || box.Width < EventRowLayout.JoinFrom || (line.Kind == EventLineKind.AllDay && start <= side + BoardSheet.Of(10))));
                 break;
         }
     }
