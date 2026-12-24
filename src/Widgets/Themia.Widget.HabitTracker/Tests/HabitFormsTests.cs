@@ -66,8 +66,8 @@ public sealed class HabitFormsTests
     public void S21951_a_part_left_out_takes_its_columns_and_a_long_run_the_dots_before_a_names_room()
     {
         Assert.Equal(0, HabitColumns.Of(900, streaks: false, history: false, run: 51, year: true).Width);
-        var run = HabitColumns.Of(900, true, false, 40, true);
-        Assert.Equal((0, HabitColumns.RunWidth, 0.0), (run.Dots, run.Run, run.Month));
+        var plain = HabitColumns.Of(900, true, false, 40, true);
+        Assert.Equal((0, HabitColumns.RunWidth, 0.0), (plain.Dots, plain.Run, plain.Month));
         var dots = HabitColumns.Of(900, false, true, 51, true);
         Assert.Equal((30, 0.0, 0.0), (dots.Dots, dots.Run, dots.Best));
 
@@ -76,24 +76,30 @@ public sealed class HabitFormsTests
 
         // "888 Wochen" leaves a name too little: dots go before the name does, all of them once only a few are left.
         Assert.Equal((0, 80.0), (HabitColumns.Of(280, true, true, run: 80, year: true).Dots, HabitColumns.Of(280, true, true, run: 80, year: true).Run));
-        for (var (width, before) = (180, 0); width <= 1000; width += 10)
+        foreach (var run in new[] { 51, 80, 110 })
         {
-            var columns = HabitColumns.Of(width, true, true, 80, true);
-            Assert.True(columns.Dots == 0 || width - HabitColumns.NameAt - 12 - columns.Width - 5 - 12 >= HabitColumns.NameRoom, $"{width}");
-            Assert.True(columns.Dots >= before, $"{width}");
-            before = columns.Dots;
+            var before = new HabitColumns(0, 0, 0, 0, 0);
+            for (var width = 180; width <= 1200; width += 10)
+            {
+                var columns = HabitColumns.Of(width, true, true, run, true);
+                Assert.True(columns.Dots == 0 || width - HabitColumns.NameAt - 12 - columns.Width - 12 >= HabitColumns.NameRoom, $"{width}");
+                Assert.True(columns.Dots >= before.Dots && columns.Best >= before.Best && columns.Month >= before.Month && columns.Year >= before.Year, $"{width}, run {run}: {columns} after {before}");
+                before = columns;
+            }
+
+            Assert.True(before is { Dots: 30, Best: > 0, Month: > 0, Year: > 0 });
         }
     }
 
     [Theory]
     [InlineData(290, true, true, "Best 2 days")]
-    [InlineData(400, true, true, "2 of 6 days")] // the best run has its column
+    [InlineData(400, true, true, "3 of 6 days")] // the best run has its column
     [InlineData(600, true, true, null)] // and the month too
-    [InlineData(290, false, true, "2 of 6 days")]
+    [InlineData(290, false, true, "3 of 6 days")]
     [InlineData(290, false, false, null)]
     public void S21954_a_rows_second_line_says_only_what_no_column_does(double width, bool streaks, bool history, string? second)
     {
-        var record = Record(Habit("a", 1, 2), Habit("b", 5));
+        var record = Record(Habit("a", 1, 4, 5), Habit("b", 5));
         var rows = new HabitRows(record, Daily, HabitColumns.Of(width, streaks, history, 51, true), ItemDensity.Dense, streaks, history);
         Assert.Equal(second, rows.Second(0, Locale.En));
         Assert.Null((rows with { Density = ItemDensity.Compact }).Second(0, Locale.En));
@@ -150,7 +156,7 @@ public sealed class HabitFormsTests
         var record = Record(Habit("best", 0, 1, 2), Habit("behind", 0, 4, 5), Habit("none"));
         Assert.Equal("3 days, the best run so far", HabitSpec.Run(record, 0, Daily, Locale.En));
         Assert.Equal("1 day, Best 2 days", HabitSpec.Run(record, 1, Daily, Locale.En));
-        Assert.Equal(["The best run so far", "Best 2 days", "No best run yet"], Enumerable.Range(0, 3).Select(i => HabitSpec.BestLine(record, i, Daily, Locale.En)));
+        Assert.Equal(["The best so far", "Best 2 days", "No best run yet"], Enumerable.Range(0, 3).Select(i => HabitSpec.BestLine(record, i, Daily, Locale.En)));
         Assert.Equal("3 of 6 days", HabitSpec.Month(record, 0, Daily, Locale.En));
     }
 

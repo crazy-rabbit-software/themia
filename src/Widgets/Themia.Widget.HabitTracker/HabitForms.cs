@@ -147,9 +147,9 @@ public readonly record struct HabitColumns(int Dots, double Run, double Best, do
     public const int LongRun = 888;
 
     /// <summary>[S-21951] From which width on how many dots stand, the most first.</summary>
-    private static readonly (double From, int Dots)[] Tiers = [(760, 30), (MonthFrom, 21), (440, 14), (380, 10), (300, 7)];
+    private static readonly (double From, int Dots)[] Tiers = [(YearFrom, 30), (MonthFrom, 21), (440, 14), (BestFrom, 10), (300, 7)];
 
-    private const double MonthFrom = 570;
+    private const double BestFrom = 380, MonthFrom = 570, YearFrom = 760;
 
     /// <summary>[S-21951] The fewest dots that say anything.</summary>
     private const int LeastDots = 4;
@@ -174,7 +174,7 @@ public readonly record struct HabitColumns(int Dots, double Run, double Best, do
     }
 
     /// <summary>
-    /// [S-21951] The columns of a row <paramref name="width"/> wide. By the width alone: the run from 240, seven dots from 300, ten from 380, fourteen from 440, 21
+    /// [S-21951] The columns of a row <paramref name="width"/> wide. By the width and the language: the run from 240, seven dots from 300, ten from 380, fourteen from 440, 21
     /// from 570 and 30 from 760, fewer where the run's word is so long that a name would have less than <see cref="NameRoom"/>; the best run from 380, the last thirty periods from 570
     /// and the year from 760, where the period has one.
     /// <paramref name="run"/>: a run of <see cref="LongRun"/>, or the widest there is where that is wider.
@@ -182,16 +182,42 @@ public readonly record struct HabitColumns(int Dots, double Run, double Best, do
     public static HabitColumns Of(double width, bool streaks, bool history, double run, bool year)
     {
         double U(double length) => CardForms.Of(length);
-        var columns = new HabitColumns(
-            0,
-            streaks && width >= U(RunFrom) ? Math.Max(U(RunWidth), Math.Ceiling(run)) : 0,
-            streaks && width >= U(380) ? U(BestWidth) : 0,
-            history && width >= U(MonthFrom) ? U(MonthWidth) : 0,
-            history && year && width >= U(760) ? U(YearWidth) : 0);
-        var most = history ? Tiers.Where(t => width >= U(t.From)).Select(t => t.Dots).FirstOrDefault() : 0;
-        var room = width - NameAt - FamilySpace.ColumnGap - columns.Width - DotsGap - FamilySpace.Inset - U(NameRoom);
-        var dots = Math.Min(most, (int)Math.Floor((room + LayoutMath.Tolerance) / Pitch));
+        var columns = new HabitColumns(0, streaks && width >= U(RunFrom) ? Math.Max(U(RunWidth), Math.Ceiling(run)) : 0, 0, 0, 0);
+        int Dots(HabitColumns beside, int most)
+        {
+            var room = width - NameAt - FamilySpace.ColumnGap - beside.Width - DotsGap - FamilySpace.Inset - U(NameRoom);
+            return Math.Min(most, (int)Math.Floor((room + LayoutMath.Tolerance) / Pitch));
+        }
+
+        // One after the other: a column comes once the dots of the narrower rows stand beside it, and more dots only after it, so neither ever costs the other.
+        (double From, HabitColumns Column, bool Wanted)[] steps =
+        [
+            (BestFrom, new(0, 0, U(BestWidth), 0, 0), streaks),
+            (MonthFrom, new(0, 0, 0, U(MonthWidth), 0), history),
+            (YearFrom, new(0, 0, 0, 0, U(YearWidth)), history && year),
+        ];
+        var most = history ? DotsAt(0) : 0;
+        foreach (var (from, column, wanted) in steps)
+        {
+            var with = !wanted ? columns : columns with { Best = columns.Best + column.Best, Month = columns.Month + column.Month, Year = columns.Year + column.Year };
+            if (width < U(from) || (wanted && Dots(with, most) < most))
+            {
+                break;
+            }
+
+            columns = with;
+            most = history ? DotsAt(from) : 0;
+        }
+
+        var dots = Dots(columns, most);
         return dots >= LeastDots ? columns with { Dots = dots } : columns;
+
+        // The most dots at this width before the next column's.
+        int DotsAt(double from)
+        {
+            var next = steps.Select(s => s.From).Where(f => f > from).DefaultIfEmpty(double.PositiveInfinity).First();
+            return Tiers.Where(t => width >= U(t.From) && t.From < next).Select(t => t.Dots).FirstOrDefault();
+        }
     }
 }
 

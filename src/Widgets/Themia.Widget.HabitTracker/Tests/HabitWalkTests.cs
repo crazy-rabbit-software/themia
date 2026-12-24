@@ -34,7 +34,7 @@ public sealed class HabitWalkTests
             var form = HabitForms.Of(width, height);
             if (form == HabitForm.List)
             {
-                var columns = HabitColumns.Of(width, true, true, 51, true);
+                var columns = HabitColumns.Of(width, true, true, longer ? 110 : 51, true);
                 var plan = HabitListPlan.Of(height - 30, height, count, 30, columns.Dots > 0, writable: true);
                 (string Fact, bool Said)[] facts =
                 [
