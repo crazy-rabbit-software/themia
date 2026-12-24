@@ -150,7 +150,7 @@ public sealed class DeviceBatteriesTests
     }
 
     [Fact]
-    public void S22124_a_small_card_says_the_first_battery_and_with_the_percentage_left_out_how_many_are_low()
+    public void S22142_a_small_card_says_the_first_battery_and_with_the_percentage_left_out_how_many_are_low()
     {
         Assert.Equal(("5", "Low"), DeviceBatteriesItems.Face([Facts(5), Facts(64)], ItemStyle.List, [], Locale.En).Reading is { } read ? (read.Bare, read.Note) : default);
         Assert.Equal("1 low", DeviceBatteriesItems.Face([Facts(5), Facts(64)], ItemStyle.List, [ItemPart.End], Locale.En).Answer!.Said);
@@ -158,7 +158,7 @@ public sealed class DeviceBatteriesTests
     }
 
     [Fact]
-    public void S22125_a_stored_icon_only_is_the_name_below_the_glyph()
+    public void S22143_a_stored_icon_only_is_the_name_below_the_glyph()
     {
         var config = new DeviceBatteriesConfig { IconLayout = DesktopIconLayout.IconOnly };
         Assert.Single(config.Repair());

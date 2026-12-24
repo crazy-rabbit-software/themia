@@ -27,9 +27,9 @@ public class BluetoothLadderTests
         // [S-14500] One item at least, every cell taller too; [S-20059] Transparent, a block between two.
         Assert.Equal(HeadLayout.NaturalBand + (5 * 40) + (4 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig()).Natural.Height);
 
-        // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
-        Assert.Equal((240d, HeadLayout.NaturalBand + 100), Natural(new BluetoothConfig { Style = ItemStyle.Grid }));
-        Assert.Equal((240d, HeadLayout.NaturalBand + 100), Natural(new BluetoothConfig { Style = ItemStyle.RowList }));
+        // [S-19900] [S-19940] A Grid and a Horizontal list stand the same five devices in the desktop icon cells the view draws: three over two, and five in a row.
+        Assert.Equal((240d, HeadLayout.NaturalBand + (2 * 100)), Natural(new BluetoothConfig { Style = ItemStyle.Grid }));
+        Assert.Equal((400d, HeadLayout.NaturalBand + 100), Natural(new BluetoothConfig { Style = ItemStyle.RowList }));
         (double, double) Natural(BluetoothConfig config) => (kind.Sizing(config).Natural.Width, kind.Sizing(config).Natural.Height);
     }
 
@@ -102,7 +102,7 @@ public class BluetoothLadderTests
     }
 
     [Fact]
-    public void S22124_a_small_card_counts_the_connected_only_where_its_first_device_tells_no_battery()
+    public void S22135_a_small_card_counts_the_connected_only_where_its_first_device_tells_no_battery()
     {
         static Themia.Sdk.Devices.BatteryFacts Entry(bool connected, int? battery) => Facts(new BluetoothDeviceEntry("x", "x", connected, BluetoothDeviceKind.Mouse, battery));
         Assert.Equal("18", BluetoothItems.Face([Entry(true, 18), Entry(true, null)], ItemStyle.DenseList, [], Locale.En).Reading!.Bare);
