@@ -103,7 +103,7 @@ internal sealed partial class BatteryMetricPart(string key) : SystemMetricPart
             _pack.Release();
         }
 
-        host.Present(BatteryFactRules.Of(Strings.Current, BatteryKinds.Of(key), new BatteryRead(DateTimeOffset.Now, TimeZoneInfo.Local)
+        host.Present(BatteryFactRules.Of(Strings.Current, BatteryKinds.Of(key), new BatteryRead(hub.Now, TimeZoneInfo.Local)
         {
             Said = _power.HasValue,
             Power = _power.Value,
