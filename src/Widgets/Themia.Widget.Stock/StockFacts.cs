@@ -94,6 +94,9 @@ public sealed record StockFacts
     /// <summary>[S-21127] The name is fixed words that name one of two currencies: it is never cut, and the other stands wherever the headline does.</summary>
     public bool Pair { get; init; }
 
+    /// <summary>[S-21127] A pair at its shortest: "CHF/EUR"; empty for a stock.</summary>
+    public string Codes { get; init; } = string.Empty;
+
     /// <summary>The bar's right end: "Opens 15:30", "Rate of 22 Dec"; empty where the source says nothing.</summary>
     public string State { get; init; } = string.Empty;
 
@@ -602,6 +605,7 @@ public static class StockFactRules
             Heading = StockStr.Stocks_Rate_OneIn.Format(locale, ("code", basis), ("quote", quote)),
             Bar = Pair(locale, basis, quote),
             Pair = true,
+            Codes = $"{basis}/{quote}",
             State = StockStr.Stocks_Rate_Of.Format(locale, ("date", day)),
             StateBrief = day,
             Stale = stale,
@@ -677,8 +681,23 @@ public static class StockFactRules
 
     // ---- no answer, and a moment -------------------------------------------------------------------------
 
-    /// <summary>[S-21106] No price and no rate: the name, "--" and why (<paramref name="why"/>); no graph.</summary>
-    public static StockFacts Nothing(string title, string heading, string bar, string name, string why) => new()
+    /// <summary>[S-21106] No rate: as <see cref="Nothing"/>, with the pair's names and the room a rate is given.</summary>
+    public static StockFacts NoRate(Locale locale, string basis, string quote, string why)
+        => Nothing(locale, StockStr.Stocks_Rate_One.Format(locale, ("code", basis)), StockStr.Stocks_Rate_OneIn.Format(locale, ("code", basis), ("quote", quote)), Pair(locale, basis, quote), string.Empty, why) with
+        {
+            Pair = true,
+            Codes = $"{basis}/{quote}",
+            FigureHeld = $"8.8888 {quote}",
+            ShortHeld = "8.888",
+            TightHeld = "8.888",
+            Third = quote,
+        };
+
+    /// <summary>
+    /// [S-21106] No price and no rate: the name, "--" and why (<paramref name="why"/>); no graph. The figure keeps the room a price is given
+    /// ([S-21125]), so the card has the form it has with one.
+    /// </summary>
+    public static StockFacts Nothing(Locale locale, string title, string heading, string bar, string name, string why) => new()
     {
         Title = title,
         Heading = heading,
@@ -688,6 +707,9 @@ public static class StockFactRules
         Short = "--",
         Tight = "--",
         Tiny = "--",
+        FigureHeld = LocaleFormat.Number(locale, HeldSum, 2),
+        ShortHeld = LocaleFormat.Number(locale, Math.Floor(HeldSum), 0),
+        TightHeld = Rounded(locale, -8.8),
         FigureRole = ColourRole.TextTertiary,
         TightRole = ColourRole.TextTertiary,
         Change = StockChange.Says(why),

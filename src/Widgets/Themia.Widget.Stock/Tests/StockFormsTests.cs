@@ -49,7 +49,7 @@ public sealed class StockFormsTests
         "long" => Stock(shares: null, stale: "38 min ago", name: "NVRZE-PA.TO", change: -12.34, company: "Northern Valley Renewable Zero Emission Holdings"),
         "rate" => Rate(),
         "oldRate" => Rate("38 min ago"),
-        "none" => StockFactRules.Nothing("MSFT", "MSFT", "MSFT", "Microsoft", "No network"),
+        "none" => StockFactRules.Nothing(Locale.En, "MSFT", "MSFT", "MSFT", "Microsoft", "No network"),
         _ => Stock(),
     };
 
@@ -170,7 +170,6 @@ public sealed class StockFormsTests
             ["company"] = On(Has(facts.Name)),
             ["unit"] = On(facts.Pair && Has(facts.Unit)),
             ["graph"] = On(plan.Trend is not null),
-            ["old"] = On(plan.Stale is not null || plan.Form == StockForm.Panel),
             ["marks"] = plan.Trend?.Dots.Count ?? 0,
             ["base"] = On(plan.Trend?.Base is not null),
         };
@@ -254,6 +253,11 @@ public sealed class StockFormsTests
     public void S21123_a_small_card_s_change_is_never_smaller_in_a_larger_one(string of)
     {
         var facts = Facts(of);
+        if (facts.Pair)
+        {
+            return; // its small figure is the rate, which goes to 9 for its currencies [S-21127]
+        }
+
         foreach (var bare in new[] { false, true })
         {
             double Size(int w, int h) => Plan(facts, w, h, bare: bare).Lines.SelectMany(l => l.Words).Where(p => p.Text == facts.Tight || p.Text == facts.Tiny || p.Text == facts.Change.Percent).Select(p => p.Step.FontSize).DefaultIfEmpty(0).Max();
@@ -292,7 +296,7 @@ public sealed class StockFormsTests
                         if (plan.Form == StockForm.Figure)
                         {
                             // No room for a name beside the figure, nor for a line of its own.
-                            Assert.True(w < 50 || (h < 40 && w < 80) || (plan.Stale is not null && h < 40 && w < 120), at);
+                            Assert.True(w < 50 || (h < 40 && w < 80) , at);
                             continue;
                         }
 
@@ -301,7 +305,7 @@ public sealed class StockFormsTests
                         Assert.True(step.FontSize >= 9, at);
                         var whole = Measure(facts.Title, step) <= name.Box.Width;
                         Assert.True(whole || Measure("NVRZ\u2026", step) <= name.Box.Width, $"{at}: cut to {name.Box.Width}");
-                        Assert.True(whole || w < 100 || (h < 40 && w < (plan.Stale is null ? 120 : 140)) || (plan.Stale is not null && w < 110), $"{at}: cut");
+                        Assert.True(whole || w < 100 || (h < 40 && w < 120), $"{at}: cut");
                     }
                 }
             }
@@ -324,7 +328,7 @@ public sealed class StockFormsTests
                 if (plan.Form == StockForm.Figure)
                 {
                     alone.Add($"{w}x{h}");
-                    Assert.True(w < 50 || (h < 60 && w < 120), at);
+                    Assert.True(w < 50 || (h < 40 && w < 80), at);
                 }
                 else if (plan.Form != StockForm.Panel)
                 {
@@ -338,6 +342,13 @@ public sealed class StockFormsTests
         }
 
         Assert.NotEmpty(alone);
+
+        // Two low lines hold both at the least type.
+        foreach (var (w, h) in new[] { (80, 20), (100, 30) })
+        {
+            Assert.Equal(["CHF/EUR", facts.Short], Plan(facts, w, h).Lines.Select(l => l.Text));
+            Assert.All(Plan(facts, w, h).Lines, l => Assert.Equal(9, l.Words[0].Step.FontSize));
+        }
     }
 
     [Theory]
@@ -578,43 +589,136 @@ public sealed class StockFormsTests
         }
     }
 
-    [Fact]
-    public void S21107_an_old_answer_has_its_glyph_or_a_dimmed_change()
-    {
-        var stale = Stock(stale: "38 min ago");
-        Assert.NotNull(Plan(stale, 160, 160).Stale);
-        Assert.NotNull(Plan(stale, 300, 60).Stale);
-        Assert.Null(Plan(stale, 300, 130).Stale); // the title bar's
-        Assert.Equal(ColourRole.TextTertiary, Plan(stale, 40, 40).Lines.Single().Words[0].Role);
-    }
+    /// <summary>The same facts now and as an old answer.</summary>
+    public static TheoryData<string> Kinds => ["stock", "price", "coin", "bought", "german", "long", "rate"];
+
+    private static (StockFacts Now, StockFacts Old) Both(string of) => Facts(of) is var facts ? (facts with { Stale = string.Empty }, facts with { Stale = "38 min ago" }) : default;
 
     [Theory]
-    [InlineData("stale")]
-    [InlineData("long")]
-    [InlineData("oldRate")]
-    public void S21107_every_card_with_room_for_it_beside_its_figure_marks_an_old_answer_and_no_larger_one_loses_it(string of)
+    [MemberData(nameof(Kinds))]
+    public void S21107_an_old_answer_changes_no_form_no_word_and_no_type_at_any_size(string of)
     {
-        var facts = Facts(of);
-        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+        var (now, old) = Both(of);
+        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true), (true, true) })
         {
-            // The title bar says the age in words and has the glyph; everywhere else the glyph stands in the body.
-            bool Told(int w, int h) => (Plan(facts, w, h, hidden, bare) is var plan && plan.Stale is not null) || (plan.Form == StockForm.Panel && !hidden);
-            var room = Measure(facts.TightHeld.Length > facts.Tight.Length ? facts.TightHeld : facts.Tight, FamilyType.Caption) + 4 + 16 + 8 + 2;
             for (var w = 20; w <= 800; w += 10)
             {
                 for (var h = 20; h <= 800; h += 10)
                 {
+                    var (fresh, stale) = (Plan(now, w, h, hidden, bare), Plan(old, w, h, hidden, bare));
                     var at = $"{of} {w}x{h} hidden={hidden} bare={bare}";
-                    Assert.True(Told(w, h) || w < room, $"{at}: no mark");
-                    Assert.True(!Told(w, h) || (Told(w + 10, h) && Told(w, h + 10)), $"{at}: a larger card loses it");
+                    Assert.True(fresh.Form == stale.Form, $"{at}: {fresh.Form}, old {stale.Form}");
+                    Assert.Equal(Read(fresh), Read(stale));
+                    Assert.Equal(fresh.Trend?.Box, stale.Trend?.Box);
+                    Assert.Equal(fresh.Plates.Select(p => p.Ground), stale.Plates.Select(p => p.Ground));
+                    Assert.Null(fresh.Stale);
                 }
             }
-
-            Assert.True(room < 70, $"{room}");
         }
 
-        // The two boxes of the review.
-        Assert.NotNull(Plan(facts, 110, 60).Stale);
-        Assert.NotNull(Plan(facts, 150, 60).Stale);
+        static string Read(StockPlan plan) => string.Join(" / ", plan.Lines.SelectMany(l => l.Words).Select(p => $"{p.Text}@{p.Step.FontSize}"));
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S21107_an_old_price_and_its_change_are_dimmed_at_every_size_and_a_fresh_one_never(string of)
+    {
+        var (now, old) = Both(of);
+        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+        {
+            for (var w = 20; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 800; h += 10)
+                {
+                    var (fresh, stale) = (Plan(now, w, h, hidden, bare), Plan(old, w, h, hidden, bare));
+                    var at = $"{of} {w}x{h} hidden={hidden} bare={bare}";
+                    Assert.All(fresh.Lines, l => Assert.False(l.Old, $"{at}: {l.Text}"));
+                    foreach (var line in stale.Lines)
+                    {
+                        // Its own hue, dimmed: never grey instead.
+                        var coloured = line.Words.Any(p => p.Role is ColourRole.Gain or ColourRole.Critical);
+                        Assert.True(line.Old || !coloured, $"{at}: {line.Text} is as bright as a fresh one");
+                        var price = line.Words.Any(p => p.Text == old.Figure || p.Text == old.Short);
+                        Assert.True(line.Old || !price || line.Words.All(p => p.Role == ColourRole.TextSecondary), $"{at}: {line.Text} is as bright as a fresh one");
+                    }
+
+                    Assert.True(stale.Lines.Count(l => l.Words.Any(p => p.Role is ColourRole.Gain or ColourRole.Critical)) == fresh.Lines.Count(l => l.Words.Any(p => p.Role is ColourRole.Gain or ColourRole.Critical)), $"{at}: a hue went");
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S21107_the_glyph_stands_right_after_the_first_words_of_the_first_line_or_not_at_all(string of)
+    {
+        var (_, old) = Both(of);
+        foreach (var hidden in new[] { false, true })
+        {
+            for (var w = 20; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 800; h += 10)
+                {
+                    var (card, clear) = (Plan(old, w, h, hidden), Plan(old, w, h, hidden, bare: true));
+                    var at = $"{of} {w}x{h} hidden={hidden}";
+                    Assert.True(card.Form == StockForm.Panel || card.Stale is null == clear.Stale is null, $"{at}: on one ground only");
+                    foreach (var plan in new[] { card, clear })
+                    {
+                        if (plan.Stale is not { } glyph)
+                        {
+                            continue;
+                        }
+
+                        // After the symbol; in the panel, which never says it, after the headline.
+                        var first = plan.Lines.OrderBy(l => l.Box.X).First(l => l.Box.Y <= glyph.Y + 8 && l.Box.Y + l.Box.Height >= glyph.Y + 8);
+                        Assert.InRange(glyph.X - (first.Box.X + first.Box.Width), 4, 4);
+                        Assert.DoesNotContain(plan.Lines, l => l.Box.Y + l.Box.Height <= glyph.Y);
+                        Assert.True(plan.Form == StockForm.Panel ? hidden && first.Text.StartsWith(old.Figure, StringComparison.Ordinal) : first.Text == old.Title || first.Text == old.Heading || first.Text == old.Codes, $"{at}: after {first.Text}");
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21107_the_glyph_stands_wherever_the_first_line_has_the_room()
+    {
+        foreach (var (w, h) in new[] { (60, 40), (60, 60), (80, 80), (110, 60), (110, 100), (160, 60), (160, 160), (330, 60) })
+        {
+            Assert.True(Plan(Stock(null, "38 min ago"), w, h).Stale is not null, $"{w}x{h}");
+        }
+
+        // The least lines have none: the symbol stays, the dimming alone says it.
+        foreach (var (w, h) in new[] { (20, 20), (40, 40), (60, 20), (70, 20), (80, 20), (100, 30), (300, 130) })
+        {
+            Assert.True(Plan(Stock(null, "38 min ago"), w, h).Stale is null, $"{w}x{h}");
+        }
+
+        Assert.Contains(Plan(Stock(null, "38 min ago"), 80, 20).Lines, l => l.Text == "MSFT");
+        Assert.NotNull(Plan(Stock(null, "38 min ago"), 300, 130, hidden: true).Stale);
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S21120_one_box_has_one_form_whatever_the_state_and_the_ground(string of)
+    {
+        var (now, _) = Both(of);
+        StockFacts[] states = of == "rate"
+            ? [now, StockFactRules.NoRate(Locale.En, "CHF", "EUR", "No network")]
+            : [now, now with { Change = now.Change with { Role = ColourRole.Critical } }, StockFactRules.Nothing(of == "german" ? Locale.De : Locale.En, now.Title, now.Heading, now.Bar, now.Name, "No network")];
+        for (var w = 20; w <= 800; w += 10)
+        {
+            for (var h = 20; h <= 800; h += 10)
+            {
+                var form = Plan(now, w, h).Form;
+
+                // A moment is pointed at on the graph alone.
+                Assert.True(Plan(now, w, h).Trend is null || Plan(StockFactRules.At(now, now.Figure, now.Detail, "14:30"), w, h).Form == form, $"{of} {w}x{h}: {form}, else at a moment");
+                foreach (var (state, bare) in states.SelectMany(s => new[] { (s, false), (s, true) }))
+                {
+                    Assert.True(Plan(state, w, h, bare: bare).Form == form, $"{of} {w}x{h}: {form}, {state.Change.Instead} bare={bare} {Plan(state, w, h, bare: bare).Form}");
+                }
+            }
+        }
     }
 }

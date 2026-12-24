@@ -18,6 +18,9 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class StockFace : PlacedPanel
 {
+    /// <summary>[S-21107] An old change in its own hue: about what the family's second text level is to its first.</summary>
+    private const double Older = 0.7;
+
     private readonly TextRuler _ruler = new();
     private readonly List<TextBlock> _lines = [];
     private readonly List<FactRowsView> _rows = [];
@@ -160,6 +163,7 @@ internal sealed partial class StockFace : PlacedPanel
     /// <summary>A line's pieces, each in its type and its colour.</summary>
     private static void Write(TextBlock text, StockLine line)
     {
+        text.Opacity = line.Old ? Older : 1;
         Family.Step(text, line.Words.MaxBy(w => w.Step.FontSize).Step);
         text.Inlines.Clear();
         foreach (var piece in line.Words)
