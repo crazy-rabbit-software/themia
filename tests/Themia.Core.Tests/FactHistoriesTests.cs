@@ -39,7 +39,7 @@ public sealed class FactHistoriesTests
     {
         Assert.Equal(("Blender", null), MeterPrograms.Names(Locale.En, "blender.exe", "Blender", 1));
         Assert.Equal(("tool", null), MeterPrograms.Names(Locale.En, "tool.exe", "Microsoft® Windows® Operating System", 1));
-        Assert.Equal(("Desktop Window Manager", null), MeterPrograms.Names(Locale.En, "dwm.exe", null, 1));
+        Assert.Equal(("Desktop Window Manager", "Desktop"), MeterPrograms.Names(Locale.En, "dwm.exe", null, 1));
         Assert.Equal(("Windows services (12)", "Services (12)"), MeterPrograms.Names(Locale.En, "svchost.exe", null, 12));
     }
 }

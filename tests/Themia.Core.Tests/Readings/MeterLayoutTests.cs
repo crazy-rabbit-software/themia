@@ -124,6 +124,7 @@ public sealed class MeterLayoutTests
     {
         ShortTitles = ["Network", "Net"],
         Directions = [Way("Down", "↓", 3.4, Rate("3.4")), Way("Up", "↑", 0.3, Rate("286", " KB/s", "0.3"))],
+        Contexts = ["Home Wi-Fi 5 GHz"],
         LegendStart = "Last hour",
         OthersTitle = "By connection",
     };
@@ -246,7 +247,8 @@ public sealed class MeterLayoutTests
                     {
                         for (var j = i + 1; j < face.Parts.Count; j++)
                         {
-                            Assert.False(Meet(face.Parts[i].Box, face.Parts[j].Box), $"{at}: {face.Parts[i]} and {face.Parts[j]} meet");
+                            // [S-20963] A row's one graph is both directions', one drawn over the other.
+                            Assert.False(Meet(face.Parts[i].Box, face.Parts[j].Box) && !(face.Parts[i] is MeterGraph { Second: false } one && face.Parts[j] is MeterGraph { Second: true } two && one.Box == two.Box && one.Plot.Top == two.Plot.Top), $"{at}: {face.Parts[i]} and {face.Parts[j]} meet");
                         }
                     }
                 }
@@ -444,6 +446,30 @@ public sealed class MeterLayoutTests
                 Assert.All(MeterLayout.Fit(Of(kind), Room(50, h), Ruler).Parts, p => Assert.IsType<MeterText>(p));
             }
         }
+    }
+
+    [Fact]
+    public void S20963_a_row_of_two_has_one_graph_of_both_and_never_a_hole()
+    {
+        foreach (var facts in new[] { Both, Disk })
+        {
+            var stood = false;
+            for (var w = 160.0; w <= 800; w += 10)
+            {
+                foreach (var h in new[] { 50.0, 60, 80 })
+                {
+                    var face = MeterLayout.Fit(facts, Room(w, h), Ruler);
+                    var graphs = face.Parts.OfType<MeterGraph>().ToList();
+                    Assert.True(graphs.Count is 0 or 2 && (graphs.Count > 0 || !stood || h != 60), $"{w}x{h}: {Said(face)}");
+                    Assert.Equal(graphs.Count == 0 ? [] : new[] { false, true }, graphs.Select(g => g.Second));
+                    Assert.True(graphs.Count == 0 || graphs.All(g => g.Plot.Top >= facts.Directions.Max(d => d.Plot!.Span.Highest)));
+                    stood |= h == 60 && graphs.Count > 0;
+                    Assert.True(w < 390 || graphs.Count > 0, $"{w}x{h}: {Said(face)}");
+                }
+            }
+        }
+
+        Assert.Contains("Home Wi-Fi 5 GHz", Said(MeterLayout.Fit(Both, Room(390, 60), Ruler)), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -717,6 +743,9 @@ public sealed class MeterLayoutTests
                 Assert.DoesNotContain(face.Parts.OfType<MeterText>().SelectMany(t => t.Runs), r => r.Role == ColourRole.TextPrimary);
             }
 
+            // [S-20968] Its unit is as dim as the figure.
+            Assert.DoesNotContain(MeterLayout.Fit(old, Room(300, 130), Ruler).Parts.OfType<MeterText>().SelectMany(t => t.Runs), r => r.Text.Trim() is "%" or "MB/s" or "KB/s" && r.Role != ColourRole.TextTertiary);
+            Assert.DoesNotContain(MeterLayout.Overview(old).Words.SelectMany(r => r), r => r.Text.Trim() is "%" or "MB/s" or "KB/s" && r.Role != ColourRole.TextTertiary);
             Assert.DoesNotContain(MeterLayout.Overview(old).Words.SelectMany(r => r), r => r.Role == ColourRole.TextPrimary);
         }
 

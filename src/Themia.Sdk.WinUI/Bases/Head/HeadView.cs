@@ -583,7 +583,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <paramref name="words"/>: its wordings, longest first; the first that is whole beside the title stands. The last
     /// <paramref name="brief"/> of them are cut short: they never stand where the chevron leaving makes room for a whole one.
     /// </summary>
-    public void Overview(IReadOnlyList<IReadOnlyList<MeterRun>> words, int brief = 0)
+    /// <param name="held">The same wordings at the widest they can become: what they are chosen by, so the one that stands never follows the value. Null: as they are.</param>
+    public void Overview(IReadOnlyList<IReadOnlyList<MeterRun>> words, int brief = 0, IReadOnlyList<IReadOnlyList<MeterRun>>? held = null)
     {
         ArgumentNullException.ThrowIfNull(words);
         Told = null;
@@ -606,6 +607,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
                 }
 
                 (_wordings, _brief) = (words.Count, brief);
+                _wordingRooms = [.. (held ?? []).Select(w => w.Sum(r => ItemRuler.Measure.Wide(r.Text, MeterSteps.Of(r.Step))))];
             }
         };
         DrawOverview();
@@ -667,7 +669,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             for (var i = 0; i < _overview.Children.Count; i++)
             {
-                var fits = !shown && HeadOverview.Fits(room, TitleWidth(), Wide(_overview.Children[i]));
+                var fits = !shown && HeadOverview.Fits(room, TitleWidth(), HeldWide(i));
                 Shown((FrameworkElement)_overview.Children[i], fits);
                 shown |= fits;
             }
@@ -688,8 +690,14 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return 0;
         }
 
-        return _wordings > 0 ? Wide(_overview.Children[^1]) : HeadOverview.Gap + _overview.Children.Sum(Wide);
+        return _wordings > 0 ? HeldWide(_wordings - 1) : HeadOverview.Gap + _overview.Children.Sum(Wide);
     }
+
+    /// <summary>[S-20960] The held widths of the overview's wordings; empty: each as wide as it is.</summary>
+    private double[] _wordingRooms = [];
+
+    /// <summary>What the wording is given: its own width, at least its held one.</summary>
+    private double HeldWide(int wording) => Math.Max(Wide(_overview.Children[wording]), wording < _wordingRooms.Length ? _wordingRooms[wording] : 0);
 
     /// <summary>A part of the overview at its own width, shown or not.</summary>
     private static double Wide(UIElement part)
@@ -712,7 +720,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         var gaps = HeadLayout.PartGap + _overview.Margin.Right;
         var least = gaps + (_icons ? HeadOverview.Icon : NumberWidth());
-        return _brief > 0 && _wordings > _brief ? HeadForms.Overview(left - NaturalTitle(), gaps + Wide(_overview.Children[_wordings - _brief - 1]), least) : least;
+        return _brief > 0 && _wordings > _brief ? HeadForms.Overview(left - NaturalTitle(), gaps + HeldWide(_wordings - _brief - 1), least) : least;
     }
 
     /// <summary>[S-20792] The mark in <paramref name="room"/>: as many of the icons as fit, or the glyph and its number, the number, the glyph; with nothing told the title's first letter.</summary>

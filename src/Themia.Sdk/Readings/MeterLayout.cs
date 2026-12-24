@@ -67,7 +67,9 @@ public static partial class MeterLayout
     {
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(ruler);
-        var pen = new Pen(facts, room, ruler);
+        var own = ruler;
+        ruler = Paired(facts, ruler);
+        var pen = new Pen(facts, room, ruler, own);
         if (facts.Bare)
         {
             if (pen.Reason())
@@ -77,7 +79,7 @@ public static partial class MeterLayout
 
             // Not one wording is whole here: the figure's "--" alone, so no card is blank.
             facts = facts with { Contexts = [], SmallContexts = [], Directions = [] };
-            pen = new Pen(facts, room, ruler);
+            pen = new Pen(facts, room, ruler, own);
         }
 
         if (facts.Directions.Count > 1)
@@ -109,6 +111,33 @@ public static partial class MeterLayout
     }
 
     /// <summary>
+    /// [S-20959] Two kinds made to stand side by side (<see cref="MeterFacts.Twin"/>) take one form in one box: each name and each held wording is
+    /// as wide as the wider of the two kinds'.
+    /// </summary>
+    private static MeterRuler Paired(MeterFacts facts, MeterRuler ruler)
+    {
+        if (facts.Twin is not { } twin)
+        {
+            return ruler;
+        }
+
+        static IEnumerable<IReadOnlyList<string>> Texts(MeterFacts f) =>
+        [
+            [f.Title, .. f.ShortTitles],
+            [.. f.Contexts.Select(c => c.Held)],
+            [.. f.Asides.Select(c => c.Held)],
+            .. f.Rows.Select(r => r.Fact.Names),
+        ];
+        var others = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (mine, theirs) in Texts(facts).Zip(Texts(twin)).SelectMany(t => t.First.Zip(t.Second)))
+        {
+            others[mine] = theirs;
+        }
+
+        return (text, step) => others.TryGetValue(text, out var other) ? Math.Max(ruler(text, step), ruler(other, step)) : ruler(text, step);
+    }
+
+    /// <summary>
     /// [S-20960] Rolled up, longest first, the title bar says the first that is whole beside the title: the figure, a lead that is another fact
     /// before it ("3h 41m left  78%"); both directions with their names, with their marks, then the first alone: never nothing while one fits.
     /// </summary>
@@ -117,7 +146,8 @@ public static partial class MeterLayout
     {
         ArgumentNullException.ThrowIfNull(facts);
         static MeterRun Quiet(string text) => new(text, MeterStep.Caption, ColourRole.TextSecondary);
-        static MeterRun[] Said(MeterWord figure, ColourRole role) => [new(figure.Value, MeterStep.CaptionStrong, role), Quiet(figure.Unit)];
+        var dim = facts.Stale is null ? ColourRole.TextSecondary : ColourRole.TextTertiary;
+        MeterRun[] Said(MeterWord figure, ColourRole role) => [new(figure.Value, MeterStep.CaptionStrong, role), new(figure.Unit, MeterStep.Caption, dim)];
         if (facts is { Bare: false, Directions: [var one, var other, ..] })
         {
             var small = one with { Figure = one.Figure.Shortened };
@@ -137,7 +167,7 @@ public static partial class MeterLayout
         var figure = Said(facts.Figure, facts.Role);
         if (facts is { Bare: false, FigureAtEnd: true, Lead: { } lead })
         {
-            MeterRun[] both = [Quiet(string.Concat(lead.Select(w => w.Value + w.Unit)) + "   "), .. figure, .. facts.ShareName.Length > 0 ? new[] { Quiet(" " + facts.ShareName) } : []];
+            MeterRun[] both = [new(string.Concat(lead.Select(w => w.Value + w.Unit)) + "   ", MeterStep.Caption, dim), .. figure, .. facts.ShareName.Length > 0 ? new[] { Quiet(" " + facts.ShareName) } : []];
             return ([both, figure], 0);
         }
 
@@ -158,9 +188,8 @@ public static partial class MeterLayout
 
         // A kind whose title bar cuts its one name says the body's shorter one before it says no figure.
         titles = titles.Count == 1 ? [titles[0], .. facts.ShortTitles] : titles;
-        static MeterWord Widest(MeterWord word) => word with { Value = word.Held ?? FigureTemplate.Of(word.Value), Unit = word.HeldUnit ?? word.Unit };
-        var held = facts with { Figure = Widest(facts.Figure), Directions = [.. facts.Directions.Select(d => d with { Figure = Widest(d.Figure) })] };
-        var (words, brief) = Overview(held);
+        ruler = Paired(facts, ruler);
+        var (words, brief) = Overview(Widest(facts));
         double Figure(int fromEnd) => gap + words[^fromEnd].Sum(r => ruler(r.Text, r.Step));
 
         // Beside the figure cut short only the shortest name: a wider bar never says a shorter one than that.
@@ -170,8 +199,18 @@ public static partial class MeterLayout
             ?? titles[^1];
     }
 
+    /// <summary>[S-20960] The facts with every figure at its widest: what the rolled-up bar chooses its wording by, so it never follows the value.</summary>
+    public static MeterFacts Widest(MeterFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        static MeterWord Held(MeterWord word) => word with { Value = word.Held ?? FigureTemplate.Of(word.Value), Unit = word.HeldUnit ?? word.Unit };
+        return facts with { Figure = Held(facts.Figure), Lead = facts.Lead?.Select(Held).ToList(), Directions = [.. facts.Directions.Select(d => d with { Figure = Held(d.Figure) })] };
+    }
+
     /// <summary>One card being laid: the facts, the body, and the parts so far.</summary>
-    private sealed partial class Pen(MeterFacts f, MeterRoom room, MeterRuler ruler)
+    /// <param name="ruler">What a text is given: as wide as its twin's.</param>
+    /// <param name="own">What it takes itself, where it is drawn.</param>
+    private sealed partial class Pen(MeterFacts f, MeterRoom room, MeterRuler ruler, MeterRuler own)
     {
         private readonly double _w = Math.Floor(room.Width);
         private readonly double _h = Math.Floor(Math.Max(0, room.Height - room.Bar));
@@ -209,6 +248,9 @@ public static partial class MeterLayout
 
         private double Wide(IReadOnlyList<MeterRun> runs) => runs.Sum(r => Wide(r.Text, r.Step));
 
+        /// <summary>What the stretches take themselves, whatever the twin's would.</summary>
+        private double Drawn(IReadOnlyList<MeterRun> runs) => runs.Sum(r => r.Text.Length == 0 ? 0 : Math.Ceiling(own(r.Text, r.Step)));
+
         private string? First(IEnumerable<string> wordings, double width, MeterStep step) => wordings.FirstOrDefault(t => Wide(t, step) <= width);
 
         /// <summary>The longest wording that is whole at its widest; empty: none is.</summary>
@@ -222,7 +264,7 @@ public static partial class MeterLayout
 
         private void Text(IReadOnlyList<MeterRun> runs, double x, double y, double line, bool atEnd = false)
         {
-            var wide = Wide(runs);
+            var wide = Drawn(runs);
             if (wide > 0)
             {
                 Parts.Add(new MeterText(new(Math.Round(x), Math.Round(y), wide, line), runs, AtEnd: atEnd));
@@ -231,7 +273,7 @@ public static partial class MeterLayout
 
         private void Text(string text, MeterStep step, ColourRole role, double x, double y) => Text([new(text, step, role)], x, y, MeterSteps.Line(step));
 
-        private void TextAtEnd(IReadOnlyList<MeterRun> runs, double end, double y, double line) => Text(runs, end - Wide(runs), y, line, atEnd: true);
+        private void TextAtEnd(IReadOnlyList<MeterRun> runs, double end, double y, double line) => Text(runs, end - Drawn(runs), y, line, atEnd: true);
 
         private void TextAtEnd(string text, MeterStep step, ColourRole role, double end, double y) => TextAtEnd([new(text, step, role)], end, y, MeterSteps.Line(step));
 
@@ -243,7 +285,7 @@ public static partial class MeterLayout
 
         private static IReadOnlyList<MeterWording> Timed(IReadOnlyList<MeterWording> wordings, bool graph = false) => wordings.All(w => Timed(w, graph)) ? wordings : [.. wordings.Where(w => Timed(w, graph))];
 
-        private void InTheMiddle(IReadOnlyList<MeterRun> runs, double y, double line) => Text(runs, Math.Max(0, Math.Floor((_w - Wide(runs)) / 2)), y, line);
+        private void InTheMiddle(IReadOnlyList<MeterRun> runs, double y, double line) => Text(runs, Math.Max(0, Math.Floor((_w - Drawn(runs)) / 2)), y, line);
 
         /// <summary>A figure with its unit on the step's own smaller one.</summary>
         private static List<MeterRun> Figure(IEnumerable<MeterWord> words, MeterStep step, ColourRole role, MeterStep? unit = null)
@@ -255,7 +297,8 @@ public static partial class MeterLayout
                 runs.Add(new(word.Value, step, role));
                 if (word.Unit.Length > 0)
                 {
-                    runs.Add(new(word.Unit, small, ColourRole.TextSecondary));
+                    // [S-20968] An old figure's unit is as dim as the figure.
+                    runs.Add(new(word.Unit, small, role == ColourRole.TextTertiary ? role : ColourRole.TextSecondary));
                 }
             }
 

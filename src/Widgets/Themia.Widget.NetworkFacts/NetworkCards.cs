@@ -76,7 +76,7 @@ internal static class NetworkCards
         // Since a start of less than an hour the two amounts are one: then how fast it moves now is what is new.
         var partly = recent is not null && recent != figure;
         FactWords note = sample.Interfaces.Count == 0 ? Strings.Get(locale, Str.Details_Network_NoConnection)
-            : partly ? new FactWords(Recent(recent!)) { Held = [.. amounts.Select(a => new FactWords(Recent(a)))] }
+            : partly ? Recent(recent!)
             : new FactWords(At(rate)) { Held = [new FactWords(At(MeterWords.RateHeld(locale)))] };
         var rows = new List<FactLine>();
         if (partly)
@@ -109,7 +109,9 @@ internal static class NetworkCards
             },
         };
 
-        string Recent(string amount) => Over(locale, span!, NetworkFactsStr.NetworkFacts_Card_LastHour, NetworkFactsStr.NetworkFacts_Card_LastLength, ("amount", amount));
+        // [S-20956] In the meters' own words, "4.1 GB in the last hour", "4.1 GB in 1h".
+        FactWords Recent(string amount) => new(Ways(amount)) { Held = [.. amounts.Select(a => new FactWords(Ways(a)))] };
+        string[] Ways(string amount) => [.. MeterWords.During(locale, span!, amount).Where(w => w.Span).Select(w => w.Text)];
         string At(string speed) => NetworkFactsStr.NetworkFacts_Card_Now.Format(locale, ("rate", speed));
     }
 

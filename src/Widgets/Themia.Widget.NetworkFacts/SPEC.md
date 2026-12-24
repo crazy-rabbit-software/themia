@@ -18,8 +18,8 @@ Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/Netwo
   a widget the user adds for it; its page says whom it asks and how often ([S-3719]): the note, then Appearance.
 - **[S-22320]** **What the cards say** (`NetworkCards`, pure, from the hub's one sample): "Reading…" before the first read; a chosen
   adapter that is gone has no reading and says so ("Ethernet is not connected"), never another adapter's.
-- **[S-22321]** **Data received and sent**: the amount since Themia started, of it what the last hour moved ("4.1 GB last hour"; after a
-  later start the time there is, "last 12m"), and that direction's graph over the same time on its own peak. While both amounts are one, the
+- **[S-22321]** **Data received and sent**: the amount since Themia started, of it what the last hour moved ("4.1 GB in the last hour", "4.1 GB in 1h", the
+  meters' words, [S-20956]; after a later start the time there is, "in 12m"), and that direction's graph over the same time on its own peak. While both amounts are one, the
   rate now stands there instead. Every counted adapter adds up, so no adapter is named but a chosen one. The hour is the throughput's
   own series, held while the box has room for it. Without a connection the amount stays and "No connection" stands beside it.
 - **[S-22322]** **Link speed**: one adapter's link, its name, how much of it the busier direction uses ("2% in use", "idle" while
