@@ -1023,7 +1023,8 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   [S-21270].
 - **[S-21270]** **A body's track** (`SkyTrack.Points`, `SkySpan`, pure): the real altitude over the horizon it rises at, sampled from its rise
   to its set as shares of the pass's time and of its own highest point, so it starts and ends on the axis in every season; a part of
-  the pass (what of the day is over) is the same curve stopped there. The Sun's and the Moon's paths draw it. Tests
+  the pass (what of the day is over) is the same curve stopped there. The Sun's and the Moon's paths draw it, never higher than half their width (`SkyTrack.Rise`): what
+  is left over the path is sky. Tests
   `SkyTrackTests.S21270_`.
 - **[S-169]** One lit-limb outline (`SkyMoonDisc`) draws the moon wherever a widget shows it, so no two disagree. Its lit side is
   the light one in both themes: bright over a faint disc on a dark card, white over a shaded one on a light card. It is mirrored for a

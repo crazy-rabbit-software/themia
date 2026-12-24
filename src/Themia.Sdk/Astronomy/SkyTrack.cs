@@ -29,6 +29,12 @@ public static class SkyTrack
     public const int Steps = 60;
 
     /// <summary>
+    /// How high the path's top stands over the horizon in <paramref name="room"/> on a card <paramref name="width"/> wide: all of it, but never more than
+    /// half the width, or a narrow card's day is a spike. What is left over it is sky.
+    /// </summary>
+    public static double Rise(double width, double room) => Math.Max(0, Math.Min(room, Math.Floor(width / 2)));
+
+    /// <summary>
     /// The path of <paramref name="pass"/> between two shares of it: X the share of its time, Y the height over
     /// <paramref name="horizon"/> as a share of the pass's highest (0 on the horizon, 1 the top).
     /// </summary>

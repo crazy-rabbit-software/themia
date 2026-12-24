@@ -113,7 +113,7 @@ internal sealed partial class SunView : AnswerView
 
     private ChartPoint[] Points(AnswerGraph graph, SkySpan pass, double from, double to)
     {
-        var room = graph.Foot - FamilySpace.S2;
+        var room = SkyTrack.Rise(graph.Width, graph.Foot - FamilySpace.S2);
         return [.. SkyTrack.Points(pass, at => SunSky.Altitude(at, _config.EffectiveLatitude, _config.EffectiveLongitude), SunSky.Horizon, from, to)
             .Select(p => new ChartPoint(p.X * graph.Width, graph.Foot - (p.Y * room)))];
     }

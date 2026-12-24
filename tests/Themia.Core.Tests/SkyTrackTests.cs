@@ -43,6 +43,14 @@ public sealed class SkyTrackTests
         Assert.InRange(points[1].Y / points[2].Y, 0.49, 0.51);
     }
 
+    [Theory]
+    [InlineData(300, 60, 60)]
+    [InlineData(200, 600, 100)]
+    [InlineData(800, 560, 400)]
+    [InlineData(100, -4, 0)]
+    public void S21270_a_path_is_never_higher_than_half_its_width(double width, double room, double high)
+        => Assert.Equal(high, SkyTrack.Rise(width, room));
+
     [Fact]
     public void S21270_a_body_that_stays_under_the_horizon_draws_nothing()
         => Assert.Empty(SkyTrack.Points(Pass, _ => -3, 0));
