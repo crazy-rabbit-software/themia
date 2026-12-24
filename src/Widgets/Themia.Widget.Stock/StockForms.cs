@@ -419,7 +419,8 @@ public static class StockForms
             var room = W - (2 * side);
             StockWords[][] worths = [Headline(FamilyType.BodyStrong, null), Rounded(FamilyType.BodyStrong), Rounded(CaptionStrong)];
             var worth = First(room, worths) ?? Smallest(worths[^1], room);
-            var third = First(room, [Say(facts.Third, FamilyType.Caption, facts.Third == facts.Unit ? facts.ThirdRole : Dim(facts.ThirdRole), facts.Third == facts.Tight ? facts.TightHeld : null)]);
+            StockWords[]? third = Say(facts.Third, FamilyType.Caption, facts.Third == facts.Unit ? facts.ThirdRole : Dim(facts.ThirdRole), facts.Third == facts.Tight ? facts.TightHeld : null);
+            third = third.Length > 0 ? First(room, [third]) ?? Smallest(third, room) : null;
             var block = Caption + Body + Tall(third);
             var y = tall ? FamilySpace.Inset : Middle(block);
             Name(facts.Title, FamilyType.Caption, Second, side, y, room);
@@ -633,7 +634,7 @@ public static class StockForms
         /// <summary>
         /// [S-21122] The facts and the graph together: as many of <paramref name="listed"/> as have room, in <paramref name="columns"/>
         /// filled one after the other, their words where <paramref name="place"/> says; what the change counts from comes first
-        /// among them where the graph has no free place for its words.
+        /// among them where the graph has no free place for its words, never in another's place.
         /// </summary>
         private void Ruled(IReadOnlyList<StockFact> listed, int most, int columns, Func<int, int, GraphBox> place, Func<int, GraphBox> graph, Look look)
         {
@@ -643,9 +644,9 @@ public static class StockForms
             listed = [.. listed.Where(Stands)];
             IReadOnlyList<StockFact> rows = [.. listed.Take(Math.Max(0, most))];
             _trend = Trend(graph(rows.Count), look);
-            if (look.Base && rows.Count > 0 && facts.History.BaseFact is { } from && Stands(from) && _trend?.Labels.Any(l => l.Text.StartsWith(from.Name, StringComparison.Ordinal)) == false)
+            if (look.Base && rows.Count > 0 && rows.Count < most && facts.History.BaseFact is { } from && Stands(from) && _trend?.Labels.Any(l => l.Text.StartsWith(from.Name, StringComparison.Ordinal)) == false)
             {
-                rows = [.. listed.Prepend(from).Take(most)];
+                rows = [from, .. rows];
                 _trend = Trend(graph(rows.Count), look);
             }
 
