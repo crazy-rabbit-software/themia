@@ -15,24 +15,27 @@ public static class SampleHabits
     public const string ListName = "Daily";
 
     /// <summary>The five habits, each done on its own share of the last 370 periods of <paramref name="cadence"/>.</summary>
-    public static Habit[] Of(HabitCadence cadence, TimeZoneInfo zone)
+    public static Habit[] Of(HabitCadence cadence, TimeZoneInfo zone) => Of(cadence, zone, SampleDay.Now);
+
+    /// <summary>The five habits as they stand at <paramref name="moment"/>.</summary>
+    public static Habit[] Of(HabitCadence cadence, TimeZoneInfo zone, DateTimeOffset moment)
     {
         ArgumentNullException.ThrowIfNull(zone);
         return
         [
-            new("h1", "Drink water", History(cadence, zone, 0, 9, 10)),
-            new("h2", "Read 20 pages", History(cadence, zone, 1, 6, 10)),
-            new("h3", "Stretch", History(cadence, zone, 2, 4, 10)),
-            new("h4", "Walk 8000 steps", History(cadence, zone, 3, 7, 10)),
-            new("h5", "Journal", History(cadence, zone, 4, 3, 10)),
+            new("h1", "Drink water", History(cadence, zone, moment, 0, 9, 10)),
+            new("h2", "Read 20 pages", History(cadence, zone, moment, 1, 6, 10)),
+            new("h3", "Stretch", History(cadence, zone, moment, 2, 4, 10)),
+            new("h4", "Walk 8000 steps", History(cadence, zone, moment, 3, 7, 10)),
+            new("h5", "Journal", History(cadence, zone, moment, 4, 3, 10)),
         ];
     }
 
-    /// <summary>A year of periods back from the sample moment, done on <paramref name="of"/> of every <paramref name="every"/>, the pattern shifted by <paramref name="seed"/>.</summary>
-    private static string[] History(HabitCadence cadence, TimeZoneInfo zone, int seed, int of, int every)
+    /// <summary>A year of periods back from <paramref name="moment"/>, done on <paramref name="of"/> of every <paramref name="every"/>, the pattern shifted by <paramref name="seed"/>.</summary>
+    public static string[] History(HabitCadence cadence, TimeZoneInfo zone, DateTimeOffset moment, int seed, int of, int every)
     {
         var keys = new List<string>();
-        var cursor = HabitPeriods.At(SampleDay.Now, cadence, zone);
+        var cursor = HabitPeriods.At(moment, cadence, zone);
 
         for (var i = 0; i < 370; i++)
         {
