@@ -13,14 +13,23 @@ internal sealed partial class WeatherNowView : IWidgetSample
 {
     public Task ShowSampleAsync()
     {
-        _feed.Preview(SamplePlaceReading(), FetchStatus.Ok);
+        var reading = SamplePlaceReading();
+        ShowHours();
+        _feed.Preview(reading, FetchStatus.Ok);
         return Task.CompletedTask;
     }
 
-    /// <summary>The card's base at the sample place; the sample day's reading there.</summary>
+    /// <summary>The sample day's hours, read at its moment.</summary>
+    private void ShowHours()
+    {
+        _pinned = SampleDay.Now;
+        _hours.Preview(new Fetched<WeatherHours>(FetchStatus.Ok, SampleHours.Weather(), null, SampleDay.MinutesAgo(4)), FetchStatus.Ok);
+    }
+
+    /// <summary>The sample place; the sample day's reading there.</summary>
     private Fetched<CurrentWeather> SamplePlaceReading()
     {
-        _config = new WeatherNowConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName, Base = _config.Base };
+        _config = new WeatherNowConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName };
         return new Fetched<CurrentWeather>(FetchStatus.Ok, SampleWeather.Reading(), null, SampleDay.MinutesAgo(4));
     }
 }

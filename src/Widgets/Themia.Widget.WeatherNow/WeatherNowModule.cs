@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Widget.WeatherNow;
 using Themia.Sdk.Kit;
@@ -15,9 +16,12 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.WeatherNow;
 
-/// <summary>[S-11100] The weather's reading where the user says they are: the sky, the temperature and the condition. SPEC.md beside this file.</summary>
+/// <summary>[S-11100] The weather where the user says they are: what it is like out, and what is coming. SPEC.md beside this file.</summary>
 public sealed class WeatherNowModule : IWidgetModule
 {
+    /// <summary>[S-21190] A new card, its title bar in it.</summary>
+    private const double NaturalWidth = 300, NaturalHeight = 200;
+
     /// <summary>[S-2035] A click on the card opens MSN Weather's forecast for its place ([S-2006]); nothing with no place.</summary>
     internal static CardOpen? Opens(WeatherConfig config, TemperatureUnit unit, Locale locale) => WeatherPages.Forecast(config, unit, locale);
 
@@ -32,8 +36,7 @@ public sealed class WeatherNowModule : IWidgetModule
         Label = WeatherNowStr.Widget_WeatherCurrent_Label.Local(),
         Description = WeatherNowStr.WidgetsA_Catalog_Weather_Description.Local(),
         Glyph = Glyphs.Weather,
-        Sizing = c => WeatherNowItems.Sizing((WeatherNowConfig)c),
-        Traits = WidgetTraits.HasItems, // [S-16434] lit whole under the pointer: one item (OpensLight)
+        Sizing = c => HeadLayout.Over(WidgetSizing.Of(NaturalWidth, NaturalHeight - HeadLayout.NaturalBand), ((WeatherNowConfig)c).Head),
         Add = new(AddFolderId.Weather, 0, 0, Popular: 1),
 
         // [S-16200] The parts it was split into 21-22 Nov fold back into it where they were placed: the sky and the condition

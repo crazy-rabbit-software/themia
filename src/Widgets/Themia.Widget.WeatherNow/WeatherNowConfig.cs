@@ -5,16 +5,13 @@ using Themia.Sdk;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-11100] The reading right now, from open-meteo's <c>current</c> block: the sky, the temperature, the condition. One look,
-/// the item on its base ([S-723]; Large icon and Minimal retired 2026-12-09, [S-6160]): no Style choice.
+/// [S-11100] The weather now and in the coming hours, from open-meteo: one look for every size ([S-21190]), no Style and no Item choice; what it
+/// remembers beside its place is its title bar.
 /// </summary>
-public sealed class WeatherNowConfig : WeatherConfig, IInterests, Themia.Sdk.Bases.IItemBase
+public sealed class WeatherNowConfig : WeatherConfig, IInterests, IHeaded
 {
-    /// <summary>[S-18649] Its tiles' widest value (WR-51): the temperature, "-129 °F".</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Temperature(locale);
-
-    /// <summary>[S-18645] The item base its item is drawn in.</summary>
-    public Themia.Sdk.Bases.ItemBase Base { get; set; }
+    /// <summary>[S-21190] Its title bar: where it stands, its title once renamed.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     [System.Text.Json.Serialization.JsonIgnore]
     public override bool ReadsWeather => true;
@@ -25,15 +22,26 @@ public sealed class WeatherNowConfig : WeatherConfig, IInterests, Themia.Sdk.Bas
     /// <summary>[S-2608] What the background sync keeps fresh for it.</summary>
     public void AddInterests(InterestsBuilder interests)
     {
-        if (WeatherInterests.For(this, interests.Unit, UpdateCadence.Interval(interests.Refresh, HostCadences.Weather)) is { } wants)
+        ArgumentNullException.ThrowIfNull(interests);
+        var interval = UpdateCadence.Interval(interests.Refresh, HostCadences.Weather);
+        if (WeatherInterests.For(this, interests.Unit, interval) is { } wants)
         {
             interests.Of<WeatherInterest>().Add(wants);
         }
+
+        if (HoursInterest(interval) is { } hours)
+        {
+            interests.Of<HoursInterest>().Add(hours);
+        }
     }
+
+    /// <summary>[S-21194] The place's coming hours, the answer the weather graphs read too; null without a place.</summary>
+    public HoursInterest? HoursInterest(TimeSpan interval)
+        => WebInput.AreCoordinates(Latitude, Longitude) ? new HoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
     public override WidgetConfig Clone()
     {
-        var copy = new WeatherNowConfig { Base = Base };
+        var copy = new WeatherNowConfig { Head = Head.Clone() };
         CopyTo(copy);
         return copy;
     }

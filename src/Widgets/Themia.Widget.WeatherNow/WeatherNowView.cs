@@ -1,133 +1,130 @@
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
-using Themia.App.Services.Web;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Bases.Message;
-using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.WeatherNow;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-11100] The weather's reading where the user says they are, from open-meteo: one item on its base
-/// (<see cref="ItemFace"/>, as the battery's; <see cref="WeatherNowItems"/>): the sky's glyph, the kind's name over the
-/// condition, how it feels and today's high and low, the temperature at its end. The readings are the weather facts card's,
-/// the days the forecast's: never drawn here, at any size.
-/// <para>
-/// [S-7042] A reading kept through a failed refresh stays on screen and the status's problem glyph says so ([S-12481]), the
-/// item's parts ending before it. With no reading the item stays, "--" at its end and why its line ([S-12813]). [S-12483] The
-/// same joined or alone. The card is one item, lit under the pointer while a click opens MSN Weather ([S-16434]).
-/// </para>
+/// [S-21190] What it is like out, and what is coming, on the answer frame (<see cref="AnswerView"/>): the reading and the coming days from one
+/// answer, the coming hours from the weather graphs' (<see cref="WeatherNowSheet"/> says it, <see cref="WeatherNowHours"/> lays the graph). A card
+/// whose hours are not held stands without its graph and names the day instead.
 /// </summary>
-internal sealed partial class WeatherNowView : Grid, IWidgetView, IWidgetOpens,
-    IWidgetContextActions, IWidgetSizeAware, IWidgetSurfaceAware
+internal sealed partial class WeatherNowView : AnswerView
 {
-    /// <inheritdoc />
-    public CardOpen? Opens => WeatherNowModule.Opens(_config, RegionFormat.Current.Temperature, Strings.Current);
-
-    /// <summary>[S-12481] The problem glyph ([S-7042]) over the content's top end.</summary>
-    private readonly KitStatus _status;
-
-    /// <summary>[S-723] Its face: the reading as one item.</summary>
-    private readonly ItemFace _item;
-
-    /// <summary>WR-47: a real error's message base, in place of the item.</summary>
-    private readonly MessageView _message = new();
-
-    /// <summary>[S-16434] The card lit under the pointer while a click opens something (WR-13).</summary>
-    private readonly OpensLight _opensLight;
-    private IWidgetSurface? _surface;
+    /// <summary>How often it reads the clock again: a wet hour begins, "now" moves on.</summary>
+    private static readonly TimeSpan Often = TimeSpan.FromMinutes(5);
 
     private readonly SkyFeed<WeatherInterest, CurrentWeather> _feed;
+    private readonly SkyFeed<HoursInterest, WeatherHours> _hours;
     private WeatherNowConfig _config = new();
+    private NowSky? _sky;
+
+    /// <summary>[S-11850] A sample's fixed moment; null on the desktop.</summary>
+    private DateTimeOffset? _pinned;
 
     public WeatherNowView(IWidgetHost host)
+        : base(host, () => WeatherNowStr.WeatherNow_Title.Text())
     {
-        _status = new KitStatus(host);
         _feed = new(
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Reading, host.Weather.Show),
             () => WeatherInterests.For(_config),
             Render);
-
-        _item = new ItemFace(host);
-        Children.Add(_item);
-        Children.Add(_message);
-        _status.Place(this);
-        _opensLight = new OpensLight(this, () => _surface?.EditMode != true && Opens is not null);
+        _hours = new(
+            () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Hours, host.Weather.Show),
+            () => _config.HoursInterest(_config.TickInterval),
+            Render);
+        Face.Picture = Sky;
+        Face.Graph = Draw;
     }
 
-    public void Bind(IWidgetSurface surface) => _surface = surface;
-
-    /// <summary>The card's box: the item base lays the item in it.</summary>
-    public void ApplySize(WidgetArea area) => _item.Size(area);
+    /// <inheritdoc />
+    public override CardOpen? Opens => WeatherNowModule.Opens(_config, RegionFormat.Current.Temperature, Strings.Current);
 
     /// <summary>[S-730] "Refresh": the network now, past both the back-off and the cache.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions =>
-        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), _feed.Refresh)] : [];
+    protected override IReadOnlyList<WidgetAction> Lines =>
+        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh)] : [];
 
-    public void Attach(Ticker ticker, WidgetConfig config)
+    protected override void Start(Ticker ticker, WidgetConfig config)
     {
-        _config = config as WeatherNowConfig ?? new WeatherNowConfig();
-        _feed.Attach(ticker, _config.TickInterval);
-        _opensLight.Attach();
-        ApplyConfig(config);
+        _config = (WeatherNowConfig)config;
+        _feed.Attach(ticker, Often);
+        _hours.Attach(ticker, _config.TickInterval);
     }
 
-    public void ApplyConfig(WidgetConfig config)
+    protected override void Apply(WidgetConfig config)
     {
-        _config = config as WeatherNowConfig ?? new WeatherNowConfig();
-        _feed.Cadence(_config.TickInterval);
+        _config = (WeatherNowConfig)config;
+        _hours.Reload();
         _feed.Reload();
     }
 
-    public void Detach()
+    protected override void Stop()
     {
-        _opensLight.Detach();
         _feed.Detach();
+        _hours.Detach();
     }
 
-    /// <summary>
-    /// [S-723] The reading as its item; a reading kept through a failed refresh says so by the status's problem glyph (the
-    /// item's parts end before it); with none the item stays, "--" and why its line ([S-12813]).
-    /// </summary>
+    private void Refresh()
+    {
+        _hours.Refresh();
+        _feed.Refresh();
+    }
+
     private void Render()
     {
-        _status.StandAt(null);
-        var unit = _feed.Want?.Unit ?? RegionFormat.Current.Temperature;
         if (_feed.Held is not { Value: { } reading } held)
         {
-            _status.Clear();
-
-            // WR-47: a real error is the message base in place of the item; WR-48: loading or offline keeps the item, "--".
-            var fault = OnlineParts.ShowFault(_message, _feed.Status, Glyphs.Weather, _feed.Refresh);
-            _item.Visibility = fault ? Visibility.Collapsed : Visibility.Visible;
-            if (fault)
-            {
-                ToolTipService.SetToolTip(this, null);
-                return;
-            }
-
-            var nothing = WeatherNowItems.Nothing(Strings.Current, OnlineParts.Caption(_feed.Status), unit);
-            ToolTipService.SetToolTip(this, nothing.Tooltip);
-            _item.In(_config);
-            _item.Show(nothing, new ItemDraw([], WeatherNowItems.Shape));
+            _sky = null;
+            ShowNothing(_feed.Status, Glyphs.Weather, Refresh);
             return;
         }
 
-        _message.Hide();
-        _item.Visibility = Visibility.Visible;
-        _status.Show(OnlineParts.Problems(held), busy: false);
-        var item = WeatherNowItems.Item(Strings.Current, reading, unit);
-        ToolTipService.SetToolTip(this, item.Tooltip);
-        _item.In(_config);
-        _item.Show(item, new ItemDraw([], WeatherNowItems.Shape));
+        var locale = Strings.Current;
+        _sky = new NowSky(reading, _hours.Held?.Value, _feed.Want?.Unit ?? RegionFormat.Current.Temperature, _pinned ?? DateTimeOffset.Now, TimeZoneInfo.Local, locale);
+        var stale = OnlineParts.Problems(held).Count > 0 ? AnswerSay.From(locale, TimeOnly.FromDateTime(held.At.LocalDateTime)) : null;
+        var sheet = WeatherNowSheet.Of(_sky, stale);
+        Show(sheet, WeatherNowSheet.Tooltip(sheet));
     }
+
+    private FrameworkElement Sky(double size)
+    {
+        var night = _sky is { } sky && WeatherGlyph.IsNight(sky.Day(0), TimeOnly.FromDateTime(sky.Local));
+        return Family.Glyph(WeatherGlyph.Of(WeatherReport.Look(_sky?.Reading.Code), night), size, ColourRole.TextPrimary);
+    }
+
+    /// <summary>[S-21194] The hours: the temperature quiet, only water in the accent.</summary>
+    private void Draw(AnswerGraph graph)
+    {
+        if (_sky is not { } sky)
+        {
+            return;
+        }
+
+        var plot = WeatherNowHours.Of(sky, graph.Width, graph.Foot, graph.Tall);
+        graph.Wash(plot.Line, ColourRole.TextSecondary, Faint);
+        foreach (var bar in plot.Rain)
+        {
+            graph.Bar(bar.Left, bar.Width, bar.Height, ColourRole.Accent);
+        }
+
+        graph.Line(plot.Line, ColourRole.TextSecondary);
+        foreach (var figure in plot.Figures)
+        {
+            graph.Words(figure.Words, figure.X, figure.Top, ColourRole.TextPrimary);
+        }
+
+        graph.Axis(plot.Labels);
+    }
+
+    /// <summary>The wash under the temperature, of the family's: it is no amount, only the ground of the line.</summary>
+    private const double Faint = 0.375;
 }
