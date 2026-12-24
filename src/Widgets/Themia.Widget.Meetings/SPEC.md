@@ -50,13 +50,13 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
 - **[S-21910]** **Its words** (`MeetingWords.Of`): root [S-21864]'s one form; from the day after tomorrow on the time names its day. **Under way**: "Now", "25m left ·
   ends 11:45", a bar under the name (from 260 wide and 60 high) and Join in the accent, which it takes five minutes before the
   start ([S-21874]). Without a link there is no Join and the texts take its room; a place or an organiser the event does not
-  hold, or the user left out, is not said and what is under it moves up. After a failed sync the caution glyph stands in the top corner,
-  4 off the edge and clear of Join, which goes down as far, and takes no word its room, the reasons in the tooltip. Tests `MeetingWordsTests.S21910_`, `MeetingCardTests.S21910_`.
+  hold, or the user left out, is not said and what is under it moves up. After a failed sync the caution glyph has one place, as in every
+  kind: 4 behind the text that leads the card's first line (the figure, in the card of two lines the name, which gives it its room), never over Join or on a
+  later line; a card with no room there has none, the reasons are in the tooltip. Tests `MeetingWordsTests.S21910_`, `MeetingCardTests.S21910_`.
 - **[S-21911]** **Then** (`MeetingWords.Then`): the meetings after the one shown ([S-2160]) as the calendar widgets' one event row ([S-21872]), a later day under its heading.
 - **[S-21912]** Only rows that stand whole are drawn, and no day's heading over nothing.
-- **[S-21913]** **Nothing coming**: "Nothing coming up" ("Nothing coming", "Free" where that does not fit) and "in the next 14 days" under or behind it; the
-  meeting's glyph only where no word fits. While the first answer is out its word quietly in the middle. An account to mend or a failed load with nothing held is
-  the message base's ([S-18673]). Test `MeetingCardTests.S21913_`.
+- **[S-21913]** **Nothing coming** is the message base's quiet message, as every empty list's ([S-22520]): "Nothing coming up", shorter "Nothing"; so is an account to
+  mend or a failed load with nothing held ([S-18673]). While the first answer is out the card says its word quietly in the middle, the meeting's glyph where that does not fit. Test `MeetingCardTests.S21913_`.
 - **[S-21914]** **After**: free time of half an hour or more, then the next meeting of that day by its name, else its start ("45m free, then Lunch with
   Lena"); a meeting still running over the end takes the free time with it; none left today says so. Beside the meetings after it only the free time.
 - **[S-21915]** **Today**: "done at 16:30", in the left of two halves; how many are left the other half's heading says.

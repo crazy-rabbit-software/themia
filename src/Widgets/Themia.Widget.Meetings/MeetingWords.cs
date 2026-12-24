@@ -160,15 +160,8 @@ public static class MeetingWords
         return count;
     }
 
-    /// <summary>[S-21913] What a card says with no meeting to show: that nothing comes and how far it looked, or in the smallest that the user is free.</summary>
-    public static MeetingSaid Nothing(Locale locale)
-        => new(default, MeetingsStr.Meeting_NoneReach.Format(locale, ("count", LocaleFormat.Integer(locale, NextMeetingRules.DaysAhead))))
-        {
-            Nothing = [MeetingsStr.Meeting_None.Text(locale), MeetingsStr.Meeting_NoneShort.Text(locale), MeetingsStr.Meeting_Free.Text(locale)],
-        };
-
     /// <summary>[S-21913] The card while the first answer is out: its word, quietly.</summary>
-    public static MeetingSaid Waiting(string sentence) => new(default, string.Empty) { Nothing = [sentence], Waits = true };
+    public static MeetingSaid Waiting(string sentence) => new(default, string.Empty) { Waiting = sentence };
 
     private static string Leading(string text) => text.Length > 0 ? char.ToUpperInvariant(text[0]) + text[1..] : text;
 

@@ -36,9 +36,6 @@
     "meeting.thenWhat",
     "meeting.afterNone",
     "meeting.moreToday",
-    "meeting.noneReach",
-    "meeting.noneShort",
-    "meeting.free",
     "meetings.column.length",
     "meetings.head.next"
   ],
@@ -80,9 +77,6 @@
   "meeting.thenWhat": "then {what}",
   "meeting.afterNone": "nothing more today",
   "meeting.moreToday": "{count} more today",
-  "meeting.noneReach": "in the next {count} days",
-  "meeting.noneShort": "Nothing coming",
-  "meeting.free": "Free",
   "meetings.column.length": "Length",
   "meetings.head.next": "next {when}"
 }
