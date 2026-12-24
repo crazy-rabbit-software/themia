@@ -131,7 +131,12 @@ public sealed class MusicConfigTests
         Assert.True(says is { Track: true, Covered: true, Timed: true });
         Assert.Equal(("Northern Lights", "Aurora Quartet", "Long Winter", "Windows Media Player"), (says.Title, says.Artist, says.Album, says.Player));
         Assert.Equal(("1:14", "2:28 left"), (says.Elapsed, says.Left));
-        Assert.Equal(("8:88", "8:88 left"), (says.ElapsedWidest, says.LeftWidest));
+
+        // The room of a time is the same for every track: an hour-long one moves no part.
+        var hour = MusicWords.Says(Track with { Timeline = new TrackTimeline(TimeSpan.FromSeconds(74), TimeSpan.FromSeconds(3750)) }, TimeSpan.FromSeconds(74), covered: true, Locale.En);
+        Assert.Equal("1:01:16 left", hour.Left);
+        Assert.Equal(("88:88:88", "88:88:88 left"), (says.ElapsedWidest, says.LeftWidest));
+        Assert.Equal((says.ElapsedWidest, says.LeftWidest), (hour.ElapsedWidest, hour.LeftWidest));
 
         // Between two seconds the two times still add up to the length: 1:14 and 2:28 of 3:42.
         Assert.Equal("2:28 left", MusicWords.Left(TimeSpan.FromSeconds(74.6), TimeSpan.FromSeconds(222.3), Locale.En));

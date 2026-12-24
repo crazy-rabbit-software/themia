@@ -9,7 +9,7 @@ namespace Themia.Widget.Music;
 /// <param name="Track">Whether a track is there; else only the idle words are drawn.</param>
 /// <param name="Covered">Whether the track has a cover picture.</param>
 /// <param name="Timed">Whether the track has a length: a stream without one has no line, no slider and no times.</param>
-/// <param name="ElapsedWidest">The elapsed time with every figure an 8: the room it is given, so a second never moves it (WR-15).</param>
+/// <param name="ElapsedWidest">The widest time the clock writes: the room every time is given, so neither a second (WR-15) nor another track moves a part.</param>
 /// <param name="LeftWidest">The same for the time left.</param>
 public sealed record MusicSays(bool Track, bool Covered, bool Timed, string Title, string Artist, string Album, string Player, string Elapsed, string Left, string ElapsedWidest, string LeftWidest)
 {
@@ -31,11 +31,10 @@ public static class MusicWords
     public static MusicSays Says(NowPlaying now, TimeSpan position, bool covered, Locale locale)
     {
         var length = now.Timeline.Duration;
-        var widest = Widest(length);
         return new MusicSays(
             now.HasTrack, covered, now.HasTrack && length > TimeSpan.Zero,
             now.Title, now.Artist, now.Album, now.Player,
-            MusicRules.Clock(position), Left(position, length, locale), widest, MusicStr.Music_TimeLeft.Format(locale, ("time", widest)))
+            MusicRules.Clock(position), Left(position, length, locale), Widest, MusicStr.Music_TimeLeft.Format(locale, ("time", Widest)))
         {
             Nothing = Nothing(now.State, locale),
             Nobody = MusicStr.Music_NoMusic.Text(locale),
@@ -47,8 +46,8 @@ public static class MusicWords
     public static string Left(TimeSpan position, TimeSpan length, Locale locale)
         => MusicStr.Music_TimeLeft.Format(locale, ("time", MusicRules.Clock(TimeSpan.FromSeconds(Math.Max(0, Math.Floor(length.TotalSeconds) - Math.Floor(position.TotalSeconds))))));
 
-    /// <summary>[S-21088] The track's length with every figure an 8 (WR-15): no time of the track is wider.</summary>
-    public static string Widest(TimeSpan length) => new([.. MusicRules.Clock(length).Select(c => char.IsDigit(c) ? '8' : c)]);
+    /// <summary>[S-21088] The widest time the clock writes, in hours, every figure an 8: what stands on a card never follows a track's length.</summary>
+    public const string Widest = "88:88:88";
 
     /// <summary>[S-21089] Nothing playing, with a player or without one; before the first reading, that it reads.</summary>
     public static string Nothing(MusicState state, Locale locale) => MusicRules.StatusMessage(state == MusicState.Loading ? state : MusicState.Idle, locale);

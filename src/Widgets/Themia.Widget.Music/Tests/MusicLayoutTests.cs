@@ -1,5 +1,6 @@
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
 using Xunit;
@@ -11,7 +12,7 @@ public sealed class MusicLayoutTests
 {
     private static readonly MusicPart[] All = [.. PartRules.All<MusicPart>()];
 
-    private static readonly MusicSays Says = new(true, true, true, "Northern Lights", "Aurora Quartet", "Long Winter", "Windows Media Player", "1:14", "2:28 left", "8:88", "8:88 left")
+    private static readonly MusicSays Says = new(true, true, true, "Northern Lights", "Aurora Quartet", "Long Winter", "Windows Media Player", "1:14", "2:28 left", "88:88:88", "88:88:88 left")
     {
         Nothing = "Nothing playing",
         Nobody = "No music",
@@ -23,8 +24,26 @@ public sealed class MusicLayoutTests
         Title = "Variations on a Theme That Keeps Going Long After the Card Ends",
         Artist = "The Northern Lights Chamber Orchestra",
         Album = "Collected Recordings, Volume Two",
-        ElapsedWidest = "88:88",
-        LeftWidest = "88:88 left",
+        Elapsed = "43:11",
+        Left = "1:19:19 left",
+    };
+
+    private static readonly MusicSays Hour = Says with { Elapsed = "1:02:30", Left = "1:19:19 left" };
+
+    private static readonly MusicSays Two = Says with { Title = "Go" };
+
+    /// <summary>Every state a card can be in, by name.</summary>
+    private static readonly Dictionary<string, MusicSays> States = new(StringComparer.Ordinal)
+    {
+        ["sample"] = Says,
+        ["long"] = Long,
+        ["hour"] = Hour,
+        ["short"] = Two,
+        ["noArt"] = Says with { Covered = false },
+        ["stream"] = Says with { Timed = false },
+        ["streamNoArt"] = Says with { Timed = false, Covered = false },
+        ["titleOnly"] = Says with { Artist = "", Album = "", Player = "" },
+        ["idle"] = Says with { Track = false, Covered = false, Timed = false, Title = "", Artist = "", Album = "", Player = "" },
     };
 
     private static readonly MusicSays Idle = Says with { Track = false, Covered = false, Timed = false, Title = "", Artist = "", Album = "", Player = "" };
@@ -63,7 +82,7 @@ public sealed class MusicLayoutTests
         var wrong = new List<string>();
         foreach (var set in Sets())
         {
-            foreach (var says in new[] { Says, Long, Idle, Says with { Covered = false }, Says with { Timed = false } })
+            foreach (var says in States.Values)
             {
                 foreach (var w in Widths)
                 {
@@ -111,56 +130,67 @@ public sealed class MusicLayoutTests
         Assert.True(wrong.Count == 0, $"{wrong.Count}: {string.Join('\n', wrong.Take(25))}");
     }
 
-    /// <summary>What a card says and can do: the facts of its texts, its cover, its progress and its buttons.</summary>
-    private static HashSet<string> Facts(MusicLay lay)
+    /// <summary>What a card says and can do, each with how much of it: the facts of its texts, the title's size, its cover, its progress and its buttons.</summary>
+    private static Dictionary<string, double> Facts(MusicLay lay, MusicSays says)
     {
-        var facts = new HashSet<string>();
+        var facts = new Dictionary<string, double>(StringComparer.Ordinal);
         foreach (var s in lay.Spots)
         {
             if (s.Text.Length == 0)
             {
-                facts.Add(s.Slot is MusicSlot.Line or MusicSlot.Slider ? "progress" : s.Slot.ToString());
+                facts[s.Slot is MusicSlot.Line or MusicSlot.Slider ? "progress" : s.Slot.ToString()] = s.Slot == MusicSlot.Slider ? 2 : 1;
                 continue;
             }
 
-            foreach (var (name, said) in new[] { ("title", Says.Title), ("artist", Says.Artist), ("album", Says.Album), ("player", Says.Player), ("elapsed", Says.Elapsed), ("left", Says.Left) })
+            foreach (var (name, said) in new[] { ("title", says.Title), ("artist", says.Artist), ("album", says.Album), ("player", says.Player), ("elapsed", says.Elapsed), ("left", says.Left), ("idle", says.Nothing), ("no music", says.Nobody), ("hint", says.Hint) })
             {
-                if (s.Text.Contains(said, StringComparison.Ordinal))
+                if (said.Length > 0 && s.Text.Contains(said, StringComparison.Ordinal))
                 {
-                    facts.Add(name);
+                    facts[name] = name == "title" ? s.Step!.Value.FontSize : 1;
                 }
             }
+        }
+
+        // What an idle card says, the note alone the least of it.
+        if (!says.Track)
+        {
+            return new(StringComparer.Ordinal) { ["said"] = facts.ContainsKey("hint") ? 3 : facts.ContainsKey("idle") ? 2 : facts.ContainsKey("no music") ? 1 : 0 };
         }
 
         return facts;
     }
 
-    private static bool Banded(double w, double h) => h >= MusicLayout.CoverFrom && w >= 100 && w <= MusicLayout.CoverWidest * h;
+    /// <summary>The cover alone may leave, and only for a row under 210 wide drawn as Side: there the names need its room ([S-21092]).</summary>
+    private static bool GivesUpCover(MusicStyle style, MusicSays says, double w, double h)
+        => w < CardForms.Of(210) && !(style == MusicStyle.Cover && says.Covered && h >= CardForms.Of(MusicLayout.CoverFrom));
 
     [Theory]
     [InlineData(MusicStyle.Side)]
     [InlineData(MusicStyle.Cover)]
     public void S21082_a_wider_or_a_higher_card_never_says_less(MusicStyle style)
     {
+        // Every 10 from 20 to 800, both ways, every state: no step and no border left out.
         var wrong = new List<string>();
-        for (double w = 60; w <= 800; w += 10)
+        foreach (var (state, says) in States)
         {
-            for (double h = 60; h <= 600; h += 10)
+            var facts = new Dictionary<(double, double), Dictionary<string, double>>();
+            for (double w = 20; w <= 800; w += 10)
             {
-                var facts = Facts(Fit(style, w, h));
-                foreach (var (w2, h2) in new[] { (w + 10, h), (w, h + 10) })
+                for (double h = 20; h <= 800; h += 10)
                 {
-                    // Where the Cover style is still drawn as Side ([S-21086]) the next box is another arrangement, not a larger one.
-                    if (style == MusicStyle.Cover && !Banded(w, h) && Banded(w2, h2))
-                    {
-                        continue;
-                    }
+                    facts[(w, h)] = Facts(Fit(style, w, h, says), says);
+                }
+            }
 
-                    // The cover alone may leave: a tile has one, the row it widens into has it again from 200 ([S-21092]).
-                    var lost = facts.Where(f => f != "Cover").Except(Facts(Fit(style, w2, h2))).ToList();
+            foreach (var ((w, h), said) in facts)
+            {
+                foreach (var (w2, h2) in new[] { (w + 10, h), (w, h + 10) }.Where(facts.ContainsKey))
+                {
+                    var next = facts[(w2, h2)];
+                    var lost = said.Where(f => next.GetValueOrDefault(f.Key, -1) < f.Value && !(f.Key == "Cover" && GivesUpCover(style, says, w2, h2))).Select(f => f.Key).ToList();
                     if (lost.Count > 0)
                     {
-                        wrong.Add($"{style} {w}x{h} -> {w2}x{h2} loses {string.Join(',', lost)}");
+                        wrong.Add($"{style} {state} {w}x{h} -> {w2}x{h2} loses {string.Join(',', lost)}");
                     }
                 }
             }
@@ -196,7 +226,7 @@ public sealed class MusicLayoutTests
     public void S21082_the_new_side_card_is_the_cover_the_two_lines_and_the_three_buttons()
     {
         var lay = Fit(MusicStyle.Side, MusicLayout.SideWidth, MusicLayout.SideHeight);
-        Assert.Superset(new HashSet<string> { "Cover", "title", "artist", "progress", "Previous", "PlayPause", "Next" }, Facts(lay));
+        Assert.Superset(new HashSet<string> { "Cover", "title", "artist", "progress", "Previous", "PlayPause", "Next" }, Facts(lay, Says).Keys.ToHashSet());
         Assert.Equal((12d, 36d), (lay.Of(MusicSlot.Cover)!.X, lay.Of(MusicSlot.Cover)!.Width));
     }
 
@@ -212,7 +242,7 @@ public sealed class MusicLayoutTests
     [Fact]
     public void S21084_a_line_too_low_for_the_thumb_reads_the_progress_beside_its_times()
     {
-        var lay = Fit(MusicStyle.Side, 200, 20, null, MusicPart.Bar, MusicPart.Elapsed, MusicPart.Length);
+        var lay = Fit(MusicStyle.Side, 240, 20, null, MusicPart.Bar, MusicPart.Elapsed, MusicPart.Length);
         Assert.NotNull(lay.Of(MusicSlot.Line));
         Assert.Null(lay.Of(MusicSlot.Slider));
         Assert.NotNull(lay.Of(MusicSlot.Elapsed));
@@ -223,24 +253,42 @@ public sealed class MusicLayoutTests
     public void S21085_the_cover_takes_the_room_a_larger_card_gives()
     {
         var last = 0d;
-        for (double side = 160; side <= 800; side += 10)
+        for (double side = 210; side <= 800; side += 10)
         {
-            // None under 200 wide beside the names ([S-21092]); once there it only grows.
-            var cover = Fit(MusicStyle.Side, side, side).Of(MusicSlot.Cover)?.Width ?? 0;
-            Assert.True(cover >= last, $"{side}: {cover} after {last}");
-            last = cover;
+            var cover = Fit(MusicStyle.Side, side, side).Of(MusicSlot.Cover)!;
+            Assert.True(cover.Width >= last && cover.Width == cover.Height, $"{side}: {cover.Width}x{cover.Height} after {last}");
+            last = cover.Width;
         }
+    }
 
-        Assert.True(last > 0);
+    [Theory]
+    [InlineData(110, 160)]
+    [InlineData(150, 160)]
+    [InlineData(150, 400)]
+    [InlineData(160, 200)]
+    [InlineData(200, 200)]
+    [InlineData(200, 600)]
+    public void S21085_a_narrow_card_high_enough_has_a_square_cover_over_its_names(double w, double h)
+    {
+        var lay = Fit(MusicStyle.Side, w, h);
+        var cover = lay.Of(MusicSlot.Cover)!;
+        Assert.True(cover.Width == cover.Height && cover.Width >= 36);
+        Assert.True(cover.Bottom < lay.Of(MusicSlot.Title)!.Y);
     }
 
     [Fact]
     public void S21086_a_cover_card_too_flat_or_without_a_picture_is_drawn_as_side()
     {
-        foreach (var (w, h, says) in new[] { (300d, 90d, Says), (600d, 200d, Says), (300d, 380d, Says with { Covered = false }) })
+        foreach (var (w, h, says) in new[] { (300d, 90d, Says), (600d, 200d, Says), (800d, 300d, Says), (300d, 380d, Says with { Covered = false }) })
         {
             Assert.Equal(Fit(MusicStyle.Side, w, h, says).Spots, Fit(MusicStyle.Cover, w, h, says).Spots);
         }
+
+        // Too low to seek in, it has the picture as high as it is and what the band of a higher card says.
+        var flat = Fit(MusicStyle.Cover, 400, 130);
+        Assert.True(flat.Of(MusicSlot.Cover) is { Width: 102, Height: 102 });
+        Assert.NotNull(flat.Of(MusicSlot.Left));
+        Assert.Null(flat.Of(MusicSlot.Elapsed));
 
         Assert.True(Fit(MusicStyle.Cover, 300, 380).Of(MusicSlot.Cover) is { X: 0, Y: 0, Width: 300, Edge: true });
     }
@@ -254,77 +302,160 @@ public sealed class MusicLayoutTests
         Assert.Equal(FamilySpace.Inset, noCover.Of(MusicSlot.Title)!.X);
     }
 
-    [Theory]
-    [InlineData(MusicStyle.Side, 20)]
-    [InlineData(MusicStyle.Side, 30)]
-    [InlineData(MusicStyle.Side, 60)]
-    [InlineData(MusicStyle.Side, 100)]
-    [InlineData(MusicStyle.Side, 130)]
-    [InlineData(MusicStyle.Cover, 60)]
-    [InlineData(MusicStyle.Cover, 100)]
-    [InlineData(MusicStyle.Cover, 160)]
-    public void S21092_a_short_and_a_sixty_letter_title_show_the_same_parts_at_every_width(MusicStyle style, double h)
+    [Fact]
+    public void S21087_the_album_follows_the_artist_as_one_text_whether_it_fits_or_not()
     {
-        MusicSlot[] Parts(MusicLay lay) => [.. lay.Spots.Select(s => s.Slot).Distinct().Order()];
-        var sixty = Says with { Title = "Sixty letters of a title that no row of any width would hold" };
-        Assert.Equal(60, sixty.Title.Length);
-        var shorter = Says with { Title = "Go" };
-        for (var w = 100; w <= 400; w++)
+        foreach (var says in new[] { Says, Long })
         {
-            Assert.Equal(Parts(Fit(style, w, h, shorter)), Parts(Fit(style, w, h, sixty)));
+            Assert.Equal($"{says.Artist} · {says.Album}", Fit(MusicStyle.Side, 330, 60, says).Of(MusicSlot.Byline)!.Text);
+            Assert.Equal(says.Artist, Fit(MusicStyle.Side, 320, 60, says).Of(MusicSlot.Byline)!.Text);
         }
     }
 
     [Theory]
-    [InlineData(20, 100)]
-    [InlineData(30, 160)]
-    [InlineData(60, 110)]
-    public void S21092_a_row_has_its_names_alone_until_200_wide_and_the_cover_always_from_there(double h, double names)
+    [InlineData(MusicStyle.Side)]
+    [InlineData(MusicStyle.Cover)]
+    public void S21092_the_parts_are_the_boxs_alone_never_the_titles_or_the_tracks_length(MusicStyle style)
     {
-        for (var w = names; w <= 400; w++)
+        static MusicSlot[] Parts(MusicLay lay) => [.. lay.Spots.Select(s => s.Slot).Order()];
+        for (double w = 20; w <= 800; w += 5)
+        {
+            for (double h = 20; h <= 800; h += 10)
+            {
+                var parts = Parts(Fit(style, w, h));
+                foreach (var says in new[] { Two, Long, Hour })
+                {
+                    Assert.True(parts.SequenceEqual(Parts(Fit(style, w, h, says))), $"{style} {w}x{h}: '{says.Title}' {says.Left}");
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(20)]
+    [InlineData(30)]
+    [InlineData(50)]
+    public void S21092_the_low_lines_are_one_ladder_by_width(double h)
+    {
+        for (var w = 60; w <= 800; w++)
         {
             var lay = Fit(MusicStyle.Side, w, h);
-            Assert.NotNull(lay.Of(MusicSlot.Title));
-            Assert.Equal(w >= 200, lay.Of(MusicSlot.Cover) is not null);
-            Assert.Equal(h >= 60 && w >= 260, lay.Of(MusicSlot.Next) is not null);
+            Assert.NotNull(lay.Of(MusicSlot.PlayPause));
+            Assert.Equal(w >= 90, lay.Of(MusicSlot.Title) is not null);
+            Assert.Equal(w is < 90 or >= 210, lay.Of(MusicSlot.Cover) is not null);
+            Assert.Equal(w >= 280, lay.Of(MusicSlot.Byline) is not null);
+            Assert.Equal(w >= 400, lay.Of(MusicSlot.Left) is not null);
+        }
+    }
+
+    [Theory]
+    [InlineData(20, 120)]
+    [InlineData(30, 160)]
+    [InlineData(60, 100)]
+    [InlineData(90, 100)]
+    [InlineData(100, 160)]
+    [InlineData(130, 160)]
+    [InlineData(200, 160)]
+    [InlineData(300, 160)]
+    public void S21092_a_new_part_never_cuts_the_title(double h, double from)
+    {
+        foreach (var style in new[] { MusicStyle.Side, MusicStyle.Cover })
+        {
+            for (var w = from; w <= 800; w++)
+            {
+                var title = Fit(style, w, h).Of(MusicSlot.Title)!;
+                Assert.True(Measure(title.Text, title.Step!.Value) <= title.Width, $"{style} {w}x{h}: {title.Width}");
+            }
         }
     }
 
     [Fact]
-    public void S21082_a_line_too_short_for_a_name_shows_the_play_glyph_not_a_stub()
+    public void S21082_a_line_too_short_for_a_name_is_the_cover_and_the_play_glyph()
     {
-        var lay = Fit(MusicStyle.Side, 60, 20);
-        Assert.Null(lay.Of(MusicSlot.Title));
-        Assert.NotNull(lay.Of(MusicSlot.PlayPause));
+        var lay = Fit(MusicStyle.Side, 80, 20);
+        Assert.Equal([MusicSlot.Cover, MusicSlot.PlayPause], lay.Spots.Select(s => s.Slot));
     }
 
-    [Theory]
-    [InlineData(200, 400, true)]
-    [InlineData(400, 400, true)]
-    [InlineData(800, 800, true)]
-    [InlineData(200, 800, false)]
-    [InlineData(300, 800, false)]
-    public void S21093_the_deck_stands_at_the_foot_until_the_room_over_it_grows_large_then_follows_the_names(double w, double h, bool foot)
+    [Fact]
+    public void S21092_a_narrow_box_shows_no_stub_of_a_name()
     {
-        var lay = Fit(MusicStyle.Side, w, h);
-        var last = lay.Spots.Max(s => s.Bottom);
-        if (foot)
+        for (var w = 40; w < 90; w += 10)
         {
-            Assert.Equal(h - FamilySpace.Inset, last);
-            return;
+            for (var h = 40; h <= 800; h += 10)
+            {
+                Assert.Equal([MusicSlot.Cover, MusicSlot.PlayPause], Fit(MusicStyle.Side, w, h).Spots.Select(s => s.Slot));
+            }
         }
+    }
 
-        var over = lay.Spots.Where(s => s.Slot is MusicSlot.Cover or MusicSlot.Title or MusicSlot.Byline or MusicSlot.Album or MusicSlot.Player).Max(s => s.Bottom);
-        Assert.Equal(over + 16, lay.Of(MusicSlot.Slider)!.Y);
-        Assert.True(last < h - FamilySpace.Inset);
+    [Fact]
+    public void S21093_the_slider_and_the_buttons_follow_what_stands_over_them_at_every_size()
+    {
+        MusicSlot[] over = [MusicSlot.Cover, MusicSlot.Title, MusicSlot.Byline, MusicSlot.Album, MusicSlot.Player];
+        foreach (var says in States.Values.Where(s => s.Timed))
+        {
+            for (double w = 160; w <= 800; w += 10)
+            {
+                for (double h = 130; h <= 800; h += 10)
+                {
+                    var lay = Fit(MusicStyle.Side, w, h, says);
+                    if (lay.Of(MusicSlot.Slider) is not { } slider)
+                    {
+                        continue;
+                    }
+
+                    // Beside a cover of the whole height the column alone counts.
+                    var foot = lay.Spots.Where(s => over.Contains(s.Slot) && s.X < slider.Right && s.Right > slider.X).Max(s => s.Bottom);
+                    Assert.True(slider.Y == foot + 16, $"{w}x{h}: {slider.Y} under {foot}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21093_the_running_line_is_never_left_alone_at_the_foot()
+    {
+        foreach (var style in new[] { MusicStyle.Side, MusicStyle.Cover })
+        {
+            foreach (var says in States.Values)
+            {
+                for (double w = 100; w <= 800; w += 10)
+                {
+                    for (double h = 60; h <= 800; h += 10)
+                    {
+                        var lay = Fit(style, w, h, says);
+                        if (lay.Of(MusicSlot.Line) is not { } line)
+                        {
+                            continue;
+                        }
+
+                        var foot = lay.Spots.Where(s => s.Slot != MusicSlot.Line && s.Y < line.Y).Max(s => s.Bottom);
+                        Assert.True(line.Y - foot <= 10, $"{style} {w}x{h}: {line.Y} under {foot}");
+                    }
+                }
+            }
+        }
     }
 
     [Fact]
     public void S21087_a_title_wraps_at_its_words_only()
     {
         // One word wider than the card's room: one line, cut, never broken inside the word.
-        Assert.Equal(1, Fit(MusicStyle.Side, 60, 160, Says with { Title = "Northernmost Lights" }).Of(MusicSlot.Title)!.Lines);
-        Assert.Equal(2, Fit(MusicStyle.Side, 80, 160).Of(MusicSlot.Title)!.Lines);
+        Assert.Equal(1, Fit(MusicStyle.Side, 90, 160, Says with { Title = "Extraordinarily Bright" }).Of(MusicSlot.Title)!.Lines);
+        Assert.Equal(2, Fit(MusicStyle.Side, 90, 160).Of(MusicSlot.Title)!.Lines);
+    }
+
+    [Theory]
+    [InlineData(200, false)]
+    [InlineData(300, true)]
+    public void S21091_the_player_has_its_line_whatever_the_title_which_wraps_only_in_the_room_left(double h, bool two)
+    {
+        foreach (var says in new[] { Says, Two, Long })
+        {
+            Assert.NotNull(Fit(MusicStyle.Side, 300, h, says).Of(MusicSlot.Player));
+        }
+
+        Assert.Equal(two ? 2 : 1, Fit(MusicStyle.Side, 300, h, Long).Of(MusicSlot.Title)!.Lines);
     }
 
     [Fact]
@@ -340,6 +471,24 @@ public sealed class MusicLayoutTests
 
         Assert.Equal(["Nothing playing", "Start a song in any player"], Fit(MusicStyle.Side, 300, 60, Idle).Spots.Select(s => s.Text));
         Assert.Equal(MusicSlot.Note, Assert.Single(Fit(MusicStyle.Side, 20, 20, Idle).Spots).Slot);
+    }
+
+    [Fact]
+    public void S21090_a_transparent_card_has_the_cards_own_parts_and_reaches_its_edges_at_every_size()
+    {
+        foreach (var says in States.Values)
+        {
+            for (double w = 20; w <= 800; w += 10)
+            {
+                for (double h = 20; h <= 800; h += 10)
+                {
+                    var bare = MusicLayout.FitBare(MusicStyle.Side, All, says, w, h, Measure).Spots;
+                    Assert.Equal(Facts(Fit(MusicStyle.Side, w, h, says), says).Order(Comparer<KeyValuePair<string, double>>.Create((a, b) => string.CompareOrdinal(a.Key, b.Key))), Facts(new MusicLay(bare, 0, 0, 0), says).Order(Comparer<KeyValuePair<string, double>>.Create((a, b) => string.CompareOrdinal(a.Key, b.Key))));
+                    // A button alone is centred as the one object it is.
+                    Assert.True(!says.Track || bare.Count == 1 || bare.Min(s => s.X) <= 0, $"{w}x{h}: {bare.Min(s => s.X)}");
+                }
+            }
+        }
     }
 
     [Theory]
