@@ -9,42 +9,42 @@ using Windows.Foundation;
 
 namespace Themia.App.Widgets;
 
-// [S-3100] [S-6735] The parts the Sun and Moon widgets share, on the family's blocks: one fact row and
-// one moon drawing, so the two views stay thin and cannot drift apart.
-
 /// <summary>
-/// The moon at its current phase, drawn the same way by the Moon widget's readout and its rows' leads. [S-169]
-/// <para>
-/// The lit limb comes from <see cref="MoonDisc"/>, so the large disc and a row's lead are the same
-/// drawing and cannot disagree about how much of the moon is lit. [S-6735] It is a lead, so it is in
-/// the lead's role (secondary); the unlit part keeps a hairline rim in the tertiary role, so a thin
-/// crescent still reads as a moon rather than as a stray mark; below the horizon both step down a role
-/// (tertiary, disabled) rather than being faded with an opacity.
-/// </para>
+/// [S-169] [S-21265] The moon at a phase, drawn true (<see cref="MoonDisc"/>), the same at every size a card draws it. The lit side is
+/// the light one in both themes: on a dark card it is bright over a faint disc, on a light card white over a shaded one, so a
+/// full moon is never a black disc. A hairline rim keeps a thin crescent a moon. One disc is resized and updated as its card is laid again.
 /// </summary>
 public sealed class SkyMoonDisc
 {
-    private readonly Ellipse _rim = new();
-    private readonly Polygon _lit = new();
+    /// <summary>How strong the lit side is on a dark card, where full white would outshine the card's words, and below the horizon.</summary>
+    private const double LitOnDark = 0.85, LitBelow = 0.5;
+
+    private readonly Ellipse _dark = Disc();
+
+    /// <summary>Over the lit side too, or a full moon on a light card would be white on white.</summary>
+    private readonly Ellipse _rim = Disc();
+
+    private readonly Polygon _lit = new() { Fill = Family.Brush(ColourRole.OnWallpaper) };
 
     private double _size;
     private double _phase;
     private bool _southern;
+    private bool _up = true;
 
     public SkyMoonDisc()
     {
+        Root = new Grid { Children = { _dark, _lit, _rim } };
         _rim.StrokeThickness = FamilyShape.Hairline;
-        _rim.Fill = null;
-        _rim.HorizontalAlignment = HorizontalAlignment.Center;
-        _rim.VerticalAlignment = VerticalAlignment.Center;
-        Paint(up: true);
-
-        Root = new Grid { Children = { _rim, _lit } };
+        _rim.Stroke = Family.Brush(ColourRole.TextTertiary);
+        Root.ActualThemeChanged += (_, _) => Paint();
+        Root.Loaded += (_, _) => Paint();
         Resize(FamilyShape.Icon);
+        Paint();
     }
 
     public Grid Root { get; }
 
+    /// <param name="size">Its box's side.</param>
     public void Resize(double size)
     {
         if (Math.Abs(size - _size) < 0.5)
@@ -53,16 +53,21 @@ public sealed class SkyMoonDisc
         }
 
         _size = size;
-        Root.Width = size;
-        Root.Height = size;
-        _rim.Width = size - FamilyShape.Hairline;
-        _rim.Height = size - FamilyShape.Hairline;
+        Root.Width = Root.Height = size;
+        _dark.Width = _dark.Height = _rim.Width = _rim.Height = size - FamilyShape.Hairline;
         Rebuild();
     }
 
+    /// <param name="phase">0..1 from new to new; 0.5 is full.</param>
+    /// <param name="southern">Seen from the southern half: the other way round ([S-169]).</param>
+    /// <param name="up">Over the horizon; under it the lit side is fainter.</param>
     public void Update(double phase, bool southern, bool up)
     {
-        Paint(up);
+        if (up != _up)
+        {
+            _up = up;
+            Paint();
+        }
 
         if (Math.Abs(phase - _phase) < 0.0005 && southern == _southern)
         {
@@ -74,19 +79,19 @@ public sealed class SkyMoonDisc
         Rebuild();
     }
 
-    private void Paint(bool up)
+    private static Ellipse Disc() => new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+
+    private void Paint()
     {
-        _lit.Fill = Family.Brush(up ? ColourRole.TextSecondary : ColourRole.TextTertiary);
-        _rim.Stroke = Family.Brush(up ? ColourRole.TextTertiary : ColourRole.TextDisabled);
+        var light = Root.ActualTheme == ElementTheme.Light;
+        _dark.Fill = Family.Brush(light ? ColourRole.TextTertiary : ColourRole.Track);
+        _lit.Opacity = !_up ? LitBelow : light ? 1 : LitOnDark;
     }
 
     private void Rebuild()
     {
-        var radius = Math.Max(1, (_size - FamilyShape.Hairline) / 2);
-        var centre = _size / 2;
         var points = new PointCollection();
-
-        foreach (var point in MoonDisc.LitLimb(centre, centre, radius, _phase, _southern))
+        foreach (var point in MoonDisc.LitLimb(_size / 2, _size / 2, Math.Max(1, (_size - FamilyShape.Hairline) / 2), _phase, _southern))
         {
             points.Add(new Point(point.X, point.Y));
         }

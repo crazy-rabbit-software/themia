@@ -249,8 +249,8 @@ public static class ReadyMadeGroups
     /// <summary>[S-11172] [S-14607] Sun: the sun's path across the sky and its times, a single metric each.</summary>
     public static ReadyMadeGroup Sun { get; } = Headed(new("sun", Str.Groups_Recipe_Sun, Str.Groups_Recipe_SunAbout, Glyphs.Sun, AddFolderId.Weather,
     [
-        new("sun", new(0, 0, 280, 152)),
-        .. Metrics(152, 280, "sunrise", "sunset", "daylight"),
+        new("sun", new(0, 0, 280, 120)),
+        .. Metrics(120, 280, "sunrise", "sunset", "daylight"),
     ]));
 
     /// <summary>[S-11172] [S-14607] Moon: how much of the moon is lit, its rise, set and next full moon, a single metric each.</summary>

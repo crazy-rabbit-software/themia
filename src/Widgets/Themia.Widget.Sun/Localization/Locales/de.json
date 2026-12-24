@@ -1,6 +1,4 @@
 {
-  "styles.sun.arc": "Bogen",
-  "styles.sun.dayBar": "Tagesbalken",
   "widgetsC.sun.desc": "Sonnenaufgang, Sonnenuntergang und Tageslänge",
   "widgetsC.sun.label": "Sonne"
 }

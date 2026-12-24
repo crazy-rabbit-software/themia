@@ -92,7 +92,7 @@ public sealed class DeskParityTests
     [InlineData(-0.4, "0°")]
     [InlineData(-12.6, "-13°")]
     public void S1490_degrees_are_whole_and_never_minus_zero(double degrees, string expected)
-        => Assert.Equal(expected, SkyText.Degrees(degrees));
+        => Assert.Equal(expected, SkyText.Degrees(Locale.En, degrees));
 
     [Fact]
     public void S1490_daylight_and_countdown_text()
@@ -104,7 +104,7 @@ public sealed class DeskParityTests
         Assert.Equal("11h 33m", SkyText.Daylight(Locale.En, new SunTimes(rise, rise.AddMinutes(693), PolarState.None)));
 
         Assert.Equal("in 6h 45m", SkyText.Countdown(Locale.En, TimeSpan.FromMinutes(405)));
-        Assert.Equal("in 0m", SkyText.Countdown(Locale.En, TimeSpan.FromMinutes(-3)));
+        Assert.Equal("in <1m", SkyText.Countdown(Locale.En, TimeSpan.FromMinutes(-3)));
         Assert.Equal("Wed, Oct 7", SkyText.ShortDate(Locale.En, new DateTimeOffset(2026, 10, 7, 9, 0, 0, TimeSpan.Zero)));
     }
 

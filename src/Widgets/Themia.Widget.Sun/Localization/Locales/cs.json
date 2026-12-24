@@ -1,7 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "styles.sun.arc": "Oblouk",
-  "styles.sun.dayBar": "Pruh dne",
   "widgetsC.sun.desc": "Východ a západ slunce a denní světlo",
   "widgetsC.sun.label": "Slunce"
 }

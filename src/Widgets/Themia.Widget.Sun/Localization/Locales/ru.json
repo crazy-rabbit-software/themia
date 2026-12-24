@@ -1,6 +1,4 @@
 {
-  "styles.sun.arc": "Дуга",
-  "styles.sun.dayBar": "Полоса дня",
   "widgetsC.sun.desc": "Восход, закат и световой день",
   "widgetsC.sun.label": "Солнце"
 }

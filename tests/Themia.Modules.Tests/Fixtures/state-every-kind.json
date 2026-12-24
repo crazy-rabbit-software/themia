@@ -1185,11 +1185,17 @@
           "scale": 1,
           "config": {
             "kind": "sun",
-            "style": "arc",
             "latitude": 47.37,
             "longitude": 8.54,
             "place": "Zurich",
-            "useDeviceLocation": false
+            "useDeviceLocation": false,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -1212,7 +1218,14 @@
             "latitude": 47.37,
             "longitude": 8.54,
             "place": "Zurich",
-            "useDeviceLocation": false
+            "useDeviceLocation": false,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

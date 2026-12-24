@@ -29,8 +29,7 @@ public sealed class SunMenuTests
     [Fact]
     public void S3107_nothing_stands_under_style()
     {
-        Assert.Empty(Build(new SunConfig { Style = SunStyle.Arc }).StyleLines);
-        Assert.Empty(Build(new SunConfig { Style = SunStyle.DayBar }).StyleLines);
+        Assert.Empty(Build(new SunConfig()).StyleLines);
     }
 
     [Fact]
