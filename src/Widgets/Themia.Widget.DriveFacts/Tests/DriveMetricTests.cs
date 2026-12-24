@@ -14,6 +14,7 @@ using Xunit;
 namespace Themia.Widget.DriveFacts.Tests;
 
 /// <summary>[S-14670] [S-22300]..[S-22305] A drive's facts, a single metric each: the drive, what each says, a drive gone.</summary>
+[Collection(GlobalLocaleCollection.Name)] // it switches the process's language: never beside a class that reads words
 public sealed class DriveMetricTests
 {
     private const ulong Gb = 1024UL * 1024 * 1024;

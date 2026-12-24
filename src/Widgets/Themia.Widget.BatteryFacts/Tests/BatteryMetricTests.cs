@@ -13,6 +13,7 @@ using Xunit;
 namespace Themia.Widget.BatteryFacts.Tests;
 
 /// <summary>[S-2423] [S-14660] [S-22282]..[S-22289] What the battery reports, a single metric each: the feeds, what every kind says, and what it says when the battery does not.</summary>
+[Collection(GlobalLocaleCollection.Name)] // it switches the process's language: never beside a class that reads words
 public sealed class BatteryMetricTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 23, 10, 42, 0, TimeSpan.Zero);
