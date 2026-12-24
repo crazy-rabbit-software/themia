@@ -116,7 +116,7 @@ public sealed class StreamArrangementTests
                             var face = StreamArrangement.For(width, height, room, aspect, fit);
                             var at = $"{room} {fit} {aspect:0.00} {width}x{height}";
                             GraphBox[] beside = [face.Name, face.State, face.Said, face.Button, face.Facts];
-                            foreach (var box in (GraphBox[])[face.Picture, face.Glyph, face.Sentence, .. beside])
+                            foreach (var box in (GraphBox[])[face.Picture, face.Glyph, .. beside])
                             {
                                 Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= height, $"{at}: {box}");
                                 Assert.True(box.X == Math.Floor(box.X) && box.Width == Math.Floor(box.Width) && box.Y == Math.Floor(box.Y), $"{at}: {box}");

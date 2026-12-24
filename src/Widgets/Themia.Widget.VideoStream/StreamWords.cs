@@ -156,6 +156,39 @@ public static class StreamWords
         return said.Length > 0 ? said : VideoStreamStr.VideoStream_Refused.Text(locale);
     }
 
+    /// <summary>
+    /// [S-21348] Why a stream has no picture, the longest wording first, for the message in the picture's place; empty where the card says its
+    /// state itself: a picture stands, however old, or the user paused it, or no answer came yet. <paramref name="problem"/>: what is wrong with an
+    /// address that cannot be used; <paramref name="detail"/>: what the connection said, never an address (<see cref="Refusal"/>).
+    /// </summary>
+    public static IReadOnlyList<string> Why(Locale locale, StreamState state, bool picture, string? problem = null, string? detail = null, string? host = null)
+    {
+        if (picture)
+        {
+            return [];
+        }
+
+        switch (state)
+        {
+            case StreamState.Dropped:
+                return
+                [
+                    VideoStreamStr.WidgetsC_VideoStream_UnavailableRetrying.Text(locale),
+                    VideoStreamStr.VideoStream_Unavailable.Text(locale),
+                    VideoStreamStr.VideoStream_NoStream.Text(locale),
+                ];
+            case StreamState.Refused when problem is not null:
+                return [problem, Strings.Get(locale, Str.Message_NotSetUp)];
+            case StreamState.Refused:
+                var said = Refusal(locale, detail, host);
+                return said == VideoStreamStr.VideoStream_Refused.Text(locale)
+                    ? [said, Strings.Get(locale, Str.Message_Refused)]
+                    : [said, Strings.Get(locale, Str.Message_CouldNotLoad), Strings.Get(locale, Str.Message_Failed)];
+            default:
+                return [];
+        }
+    }
+
     /// <summary>[S-1313] How often a picture <paramref name="age"/> old is said again: each second in its first minute, then four times a minute.</summary>
     public static TimeSpan Tick(TimeSpan age) => age < TimeSpan.FromMinutes(1) ? TimeSpan.FromSeconds(1) : TimeSpan.FromSeconds(15);
 }

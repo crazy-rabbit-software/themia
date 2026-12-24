@@ -19,8 +19,7 @@ namespace Themia.Widget.VideoStream;
 /// <param name="Words">The state's words, the longest first (<see cref="StreamWords.Of"/>).</param>
 /// <param name="Age">How old the picture is; null: none is kept.</param>
 /// <param name="Aspect">The picture's shape as it is turned; null: not known.</param>
-/// <param name="Sentence">Why there is no picture; null: nothing to say in its place.</param>
-internal sealed record StreamTold(StreamState State, bool Usable, string Name, IReadOnlyList<string> Words, string? Age, double? Aspect, StreamFit Fit, string? Sentence)
+internal sealed record StreamTold(StreamState State, bool Usable, string Name, IReadOnlyList<string> Words, string? Age, double? Aspect, StreamFit Fit)
 {
     public bool HasPicture => Age is not null;
 }
@@ -66,7 +65,6 @@ internal sealed partial class StreamPanel : PlacedPanel
     private readonly TextBlock _name = Family.Text(FamilyType.BodyStrong);
     private readonly TextBlock _words = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly TextBlock _said = Family.Text(FamilyType.Caption);
-    private readonly TextBlock _sentence = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
     private readonly StreamMarkView _mark = new();
     private readonly Border _press = new();
     private readonly Border _glyph = new() { CornerRadius = Family.Radius };
@@ -74,7 +72,7 @@ internal sealed partial class StreamPanel : PlacedPanel
     private readonly TextRuler _ruler = new();
     private readonly PicturePlate _plate;
 
-    private StreamTold _told = new(StreamState.Connecting, true, string.Empty, [], null, null, StreamFit.Cover, null);
+    private StreamTold _told = new(StreamState.Connecting, true, string.Empty, [], null, null, StreamFit.Cover);
     private StreamRoom _room;
     private Func<StreamButton, FrameworkElement?> _button = static _ => null;
     private IReadOnlyList<PlateButton> _over = [];
@@ -94,9 +92,6 @@ internal sealed partial class StreamPanel : PlacedPanel
 
         _said.TextAlignment = TextAlignment.Center;
         _said.VerticalAlignment = VerticalAlignment.Center;
-        _sentence.TextAlignment = TextAlignment.Center;
-        _sentence.TextWrapping = TextWrapping.Wrap;
-        _sentence.VerticalAlignment = VerticalAlignment.Center;
         Family.Figures(_words);
     }
 
@@ -210,13 +205,6 @@ internal sealed partial class StreamPanel : PlacedPanel
             _said.Text = least;
             var high = Math.Min(face.Said.Height, Math.Ceiling(FamilyType.Caption.LineHeight));
             Put(_said, face.Said with { Y = Math.Floor((face.Said.Height - high) / 2), Height = high });
-            return;
-        }
-
-        if (!_told.HasPicture && _told.Sentence is { } sentence && face.Sentence.Width > 0)
-        {
-            _sentence.Text = sentence;
-            Put(_sentence, face.Sentence);
             return;
         }
 

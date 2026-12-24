@@ -27,7 +27,6 @@ public enum StreamRoom
 /// <param name="Said">The state alone, in the middle: a card too small for the name.</param>
 /// <param name="Button">The one button of a row.</param>
 /// <param name="Facts">The rows of facts beside or under a picture that stands whole.</param>
-/// <param name="Sentence">Why there is no picture, in its place.</param>
 /// <param name="Glyph">The state's glyph over the picture, where nothing else says the state.</param>
 public readonly record struct StreamFace(
     GraphBox Picture,
@@ -36,7 +35,6 @@ public readonly record struct StreamFace(
     GraphBox Said = default,
     GraphBox Button = default,
     GraphBox Facts = default,
-    GraphBox Sentence = default,
     GraphBox Glyph = default)
 {
     /// <summary>Whether the glyph has a plate behind it: on a picture too small for one it stands alone, the picture almost gone.</summary>
@@ -103,7 +101,6 @@ public static class StreamArrangement
         return new StreamFace(new GraphBox(0, 0, width, height))
         {
             Glyph = Middle(width, height, side, side),
-            Sentence = width >= 200 && height >= 130 ? Inside(width, height) : default,
         };
     }
 
@@ -164,12 +161,11 @@ public static class StreamArrangement
     /// </summary>
     private static StreamFace Under(double width, double height, double aspect, StreamFit fit)
     {
-        var sentence = width >= 200 && height >= 100 ? Inside(width, height) : default;
         var shape = height > 0 ? width / height : aspect;
         var seen = Math.Min(shape / aspect, aspect / shape);
         if (fit == StreamFit.Stretch || (fit == StreamFit.Cover && seen >= 0.5) || width <= 0 || height <= 0)
         {
-            return new StreamFace(new GraphBox(0, 0, width, height)) { Sentence = sentence };
+            return new StreamFace(new GraphBox(0, 0, width, height));
         }
 
         if (shape >= aspect)
@@ -177,15 +173,15 @@ public static class StreamArrangement
             var across = Math.Min(width, Math.Round(height * aspect));
             var beside = width - across;
             return beside >= FactsLeast && height >= CardsRow
-                ? new StreamFace(new GraphBox(0, 0, across, height)) { Facts = new GraphBox(across, 0, Math.Min(FactsMost, beside), height), Sentence = sentence }
-                : new StreamFace(new GraphBox(Math.Floor(beside / 2), 0, across, height)) { Sentence = sentence };
+                ? new StreamFace(new GraphBox(0, 0, across, height)) { Facts = new GraphBox(across, 0, Math.Min(FactsMost, beside), height) }
+                : new StreamFace(new GraphBox(Math.Floor(beside / 2), 0, across, height));
         }
 
         var down = Math.Min(height, Math.Round(width / aspect));
         var under = height - down - FamilySpace.S1;
         return under >= CardsRow && width >= FactsLeast
-            ? new StreamFace(new GraphBox(0, 0, width, down)) { Facts = new GraphBox(0, down + FamilySpace.S1, Math.Min(FactsMost, width), under), Sentence = sentence }
-            : new StreamFace(new GraphBox(0, 0, width, down)) { Sentence = sentence };
+            ? new StreamFace(new GraphBox(0, 0, width, down)) { Facts = new GraphBox(0, down + FamilySpace.S1, Math.Min(FactsMost, width), under) }
+            : new StreamFace(new GraphBox(0, 0, width, down));
     }
 
     /// <summary>
@@ -218,9 +214,6 @@ public static class StreamArrangement
 
         return -1;
     }
-
-    private static GraphBox Inside(double width, double height)
-        => new(FamilySpace.Inset, FamilySpace.Inset, width - (2 * FamilySpace.Inset), height - (2 * FamilySpace.Inset));
 
     private static GraphBox Middle(double width, double height, double across, double down)
         => new(Math.Floor((width - across) / 2), Math.Floor((height - down) / 2), across, down);

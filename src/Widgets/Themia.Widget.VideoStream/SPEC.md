@@ -37,15 +37,20 @@ releases everything.
   empty card has the bar's hairline. Tests `StreamArrangementTests.S21345_`.
 - **[S-21346]** **The card says whether the picture is live** (`StreamWords`), in the longest words that leave the name whole:
   "Live" with the accent's dot, or with a refresh interval the picture's age; "Paused at 10:38", "Paused"; "No picture for 4
-  min, trying again", "No picture for 4 min", "4 min ago", "4 min" with the caution's glyph; "Connecting…". A refused address or
-  answer has the glyph in the bar and one sentence in the picture's place from 200 × 130; so has a stream that never gave a
-  picture. The button is Pause, Play while paused, Refresh without a picture, none while connecting or for an address only the settings mend.
+  min, trying again", "No picture for 4 min", "4 min ago", "4 min" with the caution's glyph; "Connecting…". Without a
+  picture a stream that dropped or refused is the message ([S-21348]), the bar its name alone. The button is Pause, Play
+  while paused, Refresh over a last picture, none while connecting or for an address only the settings mend.
   Where no line of words stands, a glyph on the picture says it. **The stream's address is never drawn**: a stream without a
   name is "Video stream", and a reason that holds anything like an address gives way to a plain sentence. Tests
   `StreamWordsTests.S21346_`.
 - **[S-21347]** **The last picture stays when the stream is paused or drops**, dimmed to 45 % (20 % under the glyph of a card under 40),
   with its age; another address drops it, and so does a restart. A video Windows plays (MP4, HLS) keeps none: its player takes
   its picture with it.
+- **[S-21348]** **A stream that failed without a picture says why in the message base** (root [S-18670], `StreamWords.Why`), in the
+  picture's place from the smallest card up: "Stream unavailable. Reconnecting…", "Stream unavailable", "No stream"; "Stream
+  refused the connection", "Refused", or what the connection said and "Could not load", "Failed". With Retry; an address that
+  cannot be used says what is wrong with it, "Not set up", with Set up. A stream the user named says its name first in a card
+  without a title bar (root [S-22530]). Tests `StreamWordsTests.S21348_`.
 - [S-20878], [S-20887], [S-11208], [S-1312]: retired 2026-12-23 by [S-21345]: the chrome over the picture (the strip with frame rate and
   picture size, the status chip, their two switches) and the card's **Shape** are gone; a new stream's Fit stays fill and crop.
 - **[S-466]** Fit: whole picture (letterbox), fill and crop (the default), stretch (was [S-16]). One
