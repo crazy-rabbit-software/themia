@@ -327,6 +327,99 @@ public sealed class TimeFrameTests
         Assert.True(faults.Count == 0, $"{kind}: {faults.Count}: {string.Join(" / ", faults.Take(8))}");
     }
 
+    /// <summary>The words a card says of when, its facts and its context in pieces, and its strip.</summary>
+    internal static List<string> Broken(string kind, Func<TimeShown> of)
+    {
+        var faults = new List<string>();
+        foreach (var bare in new[] { false, true })
+        {
+            foreach (var hidden in new[] { false, true })
+            {
+                foreach (var scale in new[] { 1, 1.05, 1.25 })
+                {
+                    var seen = new Dictionary<(int, int), TimePlan>();
+                    TimePlan At(int w, int h) => seen.TryGetValue((w, h), out var plan) ? plan : seen[(w, h)] = Card(of(), Math.Floor(w / scale), Math.Floor(h / scale), hidden, bare);
+                    for (var width = 200; width <= 800; width += 10)
+                    {
+                        for (var height = 90; height <= 200; height += 5)
+                        {
+                            var (plan, at) = (At(width, height), $"{kind} {width}x{height} at {scale} hidden {hidden} bare {bare}");
+                            foreach (var (w, h) in new[] { (width + 10, height), (width, height + 5) })
+                            {
+                                var larger = At(w, h);
+                                if (plan.Stripped && !larger.Stripped && larger.Rows is null)
+                                {
+                                    faults.Add($"{at}: the strip goes at {w}x{h}");
+                                }
+
+                                if (plan.Texts.Any(t => t.Part == TimePart.FactValue) && !larger.Texts.Any(t => t.Part == TimePart.FactValue || (t.Part == TimePart.Context && of().Facts.All(f => t.Text.Contains(f.Value, StringComparison.OrdinalIgnoreCase)))))
+                                {
+                                    faults.Add($"{at}: the facts go at {w}x{h}");
+                                }
+                            }
+
+                            if (plan.Form == TimeForm.Tile && Bare(of(), plan, Math.Floor(width / scale), Math.Floor(height / scale), bare) is { } fault)
+                            {
+                                faults.Add($"{at}: {fault}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        return faults;
+    }
+
+    /// <summary>What a tile at least twice as wide as its own block leaves out of the empty room beside it; null: nothing.</summary>
+    private static string? Bare(TimeShown shown, TimePlan plan, double width, double height, bool bare)
+    {
+        var m = Measures(bare: bare);
+        var side = bare ? 0 : FamilySpace.Inset;
+        var said = plan.Texts.Where(t => t.Part is not (TimePart.Name or TimePart.Figure)).Select(t => t.Box).Concat(plan.Bars.Where(b => b.Part == TimePart.Strip).Select(b => b.Box)).Append(plan.Figure).ToList();
+        var foot = plan.Buttons.Where(b => b.Box.Y > plan.Figure.Y).Select(b => b.Box);
+        var end = Math.Max(said.Concat(foot).Max(b => b.X + b.Width), plan.Texts.Where(t => t.Part == TimePart.Name).Max(t => t.Box.X + t.Box.Width));
+        var room = width - side - end - FamilySpace.S6;
+        if (width < 2 * end || width < TimeFrameLayout.PanelWidth)
+        {
+            return null;
+        }
+
+        // What the panel of that width has no room for would go again as the card grows.
+        var panels = new[] { false, true }.Select(hidden => Card(shown, width, TimeFrameLayout.PanelHeight, hidden, bare)).ToList();
+        var strip = shown.Answers.Count > 0 || plan.Stripped || !panels.All(p => p.Stripped) ? null : shown.Strip?.Invoke(new TimeRoom(room, width, TimeFrameLayout.PanelHeight, false));
+
+        // The two facts and the answers under them are 102 high with their insets: under that the answers come first.
+        var facts = shown.Facts.Count > 0 && (shown.Answers.Count == 0 || height >= 102) && panels.All(p => p.Texts.Any(t => t.Part == TimePart.FactValue)) && !plan.Texts.Any(t => t.Part == TimePart.FactValue)
+            && shown.Facts.Max(f => m.Wide(f.Label, FamilyType.CaptionSize, false) + FamilySpace.ColumnGap + m.Wide(f.Value, FamilyType.BodySize, false) + (f.Warning is null ? 0 : FamilyShape.Icon + FamilySpace.S1)) <= room;
+        return strip is not null && TimeStripLayout.Stands(strip, room, m) ? $"the strip fits in the {room} beside" : facts ? $"the facts fit in the {room} beside" : null;
+    }
+
+    [Theory]
+    [InlineData("alarm")]
+    [InlineData("ringing")]
+    [InlineData("countdown")]
+    [InlineData("stopwatch")]
+    public void S21519_no_card_leaves_the_room_beside_its_block_empty_at_any_scale(string kind)
+    {
+        var faults = Broken(kind, () => Of(kind));
+        Assert.True(faults.Count == 0, $"{faults.Count}: {string.Join(" / ", faults.Take(10))}");
+    }
+
+    [Theory]
+    [InlineData("alarm", 1.05)]
+    [InlineData("alarm", 1.25)]
+    [InlineData("countdown", 1.05)]
+    [InlineData("countdown", 1.25)]
+    [InlineData("ringing", 1.05)]
+    public void S21519_a_card_of_300_by_130_is_said_from_side_to_side_at_a_larger_scale(string kind, double scale)
+    {
+        var (width, height) = (Math.Floor(300 / scale), Math.Floor(130 / scale));
+        var card = Card(Of(kind), width, height);
+        Assert.Equal(TimeForm.Tile, card.Form);
+        Assert.Contains(card.Texts, t => t.Part is TimePart.FactValue or TimePart.StripLabel && t.Box.X + t.Box.Width >= width - FamilySpace.Inset - 40);
+    }
+
     [Fact]
     public void S21518_a_ring_brings_its_ground_and_nothing_else_does()
     {
@@ -594,6 +687,12 @@ public sealed class TimeFrameTests
             for (var height = 30; height <= 800; height++)
             {
                 var plan = Card(Of(kind), width, height);
+                if (plan.Bars.Any(b => b.Part == TimePart.Strip) && plan.Bars.Where(b => b.Part == TimePart.Strip).Min(b => b.Box.X) > FamilySpace.Inset)
+                {
+                    // It stands beside the words, on their line ([S-21519]).
+                    continue;
+                }
+
                 var bars = plan.Bars.Where(b => b.Part is TimePart.Strip or TimePart.Foot).Select(b => b.Box.Y).ToList();
                 if (plan.Running.Width > 0)
                 {

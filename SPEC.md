@@ -6687,6 +6687,11 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   "Today", "Tomorrow", else the weekday; "Friday, Dec 25"; two letters of a weekday. Tests `TimeWordsTests`.
 - **[S-21518]** **What warns has a ground** (`TimeShown.Plate`): on a Transparent card an alarm that rings lies on the plate of [S-20969], the
   level's own ground under the whole card at every size, on which everything stands as on a card. Test `TimeFrameTests.S21518_`.
+- **[S-21519]** **No card leaves a half of itself empty** (`TimeFrameLayout.Broad`, `TimeStripLayout.Stands`): a tile from 200 wide (a card of
+  300 by 130 at a scale over 1) says beside its figure what the panel of its width says first: the two facts, with the strip under them,
+  or after them where it is too low; else the strip after its own line of words, on that line; a ring's words beside the figure, its answers
+  under both. Each stands whole or not at all, and none that the panel would not have. A panel too low for the strip under its facts stands
+  it after the figure.
 - **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
   minute; in one 40 wide "5:47", from an hour "1:02h", the seconds gone. Tests `ShortSpanTests`.
 - **[S-21661]** **A card drawn whole from one pure rule** (`CardFace`, `CardPart`; `CardFaceView`): for a box the rule gives a list of parts, a
