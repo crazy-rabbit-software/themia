@@ -17,8 +17,8 @@ Owning files: everything in this folder: `SunKinds.cs`, `SunMetric.cs` (module, 
   the sky's shared Location ([S-3101]). With the graphic (`sun`) its rise, set and daylight make the ready-made group "Sun"
   ([S-11172]). A sun time opens nothing on a
   click and lights nothing under the pointer: the Sun widget opens nothing either ([S-14706]).
-- **[S-22445]** **What a card says** is the SDK's one rule for every card about the sun (`SunCards`, the root's [S-22441], [S-22442]) on this PC's
-  clock; the family gives the names only. Under 100 wide solar noon is "Noon" and daylight "Light" or "Day" where the name has no room.
-  Daylight alone has a graph, the year's. Tests `SunMetricTests.S22445_`.
+- **[S-22445]** **What a card says** is the SDK's one rule for every card about the sun (`SunCards`, the root's [S-22441], [S-22442]) on
+  this PC's clock; the family gives the names only. Where a small card has no room for the name, sunrise is "Rise", sunset "Set", solar noon
+  "Noon" and daylight "Light" or "Day". Daylight alone has a graph, the year's. Tests `SunMetricTests.S22445_`.
 
 Needs a live pass: the cards on a live desktop at a far northern place.

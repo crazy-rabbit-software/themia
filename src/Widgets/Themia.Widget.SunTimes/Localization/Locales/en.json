@@ -13,7 +13,9 @@
     "sunTimes.dusk.label",
     "sunTimes.dusk.desc",
     "sunTimes.tag.light",
-    "sunTimes.tag.day"
+    "sunTimes.tag.day",
+    "sunTimes.tag.rise",
+    "sunTimes.tag.set"
   ],
   "widgetUi.daylight": "Daylight",
   "widgetsC.sunMoon.dawn": "Dawn",
@@ -32,5 +34,7 @@
   "sunTimes.dusk.label": "Dusk",
   "sunTimes.dusk.desc": "When civil twilight ends where you are",
   "sunTimes.tag.light": "Light",
-  "sunTimes.tag.day": "Day"
+  "sunTimes.tag.day": "Day",
+  "sunTimes.tag.rise": "Rise",
+  "sunTimes.tag.set": "Set"
 }

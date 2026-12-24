@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 using Themia.Tests;
 using Xunit;
@@ -42,6 +43,11 @@ public sealed class SunMetricTests
             Assert.Equal(kind == SunTimeKind.Daylight, card.Graph is not null);
         }
     }
+
+    [Fact]
+    public void S22445_a_time_never_stands_without_a_name_from_40_by_40()
+        => Assert.All(Enum.GetValues<SunTimeKind>(), kind => Assert.All(new[] { (40.0, 40.0), (50, 40), (60, 60), (100, 30) }, box
+            => Assert.True(FactPlans.Of(SunTimeRules.Card(kind, Noon, 47.37, 8.54, Zone), box.Item1, box.Item2).Shows(FactSpot.Name), $"{kind} {box}")));
 
     [Fact]
     public void S14690_a_time_card_keeps_its_place()
