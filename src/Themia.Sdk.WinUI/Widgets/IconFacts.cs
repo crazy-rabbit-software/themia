@@ -40,7 +40,7 @@ public sealed partial class IconFacts : Canvas
     };
 
     /// <summary>[S-21771] A level that warns has its whole track in the warning's colour, so a nearly empty one is seen.</summary>
-    private readonly Border _tint = new() { CornerRadius = new CornerRadius(FamilyShape.Track / 2), Opacity = Tint };
+    private readonly Border _tint = new() { CornerRadius = Family.Round(FamilyShape.Track, FamilyShape.Track), Opacity = Tint };
 
     private readonly ChartBar _bar = new();
     private bool _alarm;
