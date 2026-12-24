@@ -17332,7 +17332,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   an ellipsis, and items with the same facts show the same parts. An item that states none is mapped the plainest way: its subtitle and its note.
 - **[S-21593]** **Every line has two ends.** The end stands on line 1 at the right inset, never cut, 12 after the name: a reading's figure Body Strong
   (in its warning's colour) with its unit secondary, an age or a time in Caption on the name's base line. A line of facts shows the longest of its
-  left part's wordings that stands whole beside its right part, which is never cut; a running figure is laid by the widest it can become
+  left part's wordings that stands whole beside its right part, else the shortest, cut; the right part is never cut and keeps the right edge in every row; a running figure is laid by the widest it can become
   (`ItemFact.Hold`, an end's `ItemEnd.Hold`; a share holds
   "100 %", an age every form of it), so nothing beside it flips. The hold decides whether a part stands and the room kept free; what stands beside a text
   (a context, the next fact) is placed by the words drawn. 12 left and 12 right at every size and width. An age, a

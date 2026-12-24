@@ -23,7 +23,8 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   contacts has the search box that should be kept"; 2026-12-23: "there is just not enough information density in them. also the
   paddings on the sides are not equal everywhere"): a person is an item (`ContactItems.Item`, its lines the scheme's, root [S-21592]): the
   number at the right of the name in every size, **Compact** their company behind the name from 380 wide; **Dense** a second line, "job · company",
-  else the company, else the job, the first that stands whole beside their whole address at its right, none: the address alone; **Regular** job and
+  else the company, else the job, the first that stands whole beside their whole address at its right, none: the shorter of the two, cut, so every address
+  stands at the right; **Regular** job and
   company, then the address on a line of its own. Under 240 wide there is no picture and what is called stands under the name (the address
   where there is no number), in Regular the company, else the job, between them. Their initials are 32 (absent in Compact), every text and
   every number 12 from its edge. A cell says the company, else the job; the large one job, company and number. A number to call is never cut: where

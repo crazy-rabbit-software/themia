@@ -48,14 +48,14 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
-    public void S16972_beside_the_whole_address_stands_what_fits_whole_the_company_before_the_job_else_the_address_alone()
+    public void S16972_beside_the_whole_address_stands_what_fits_whole_the_company_before_the_job_else_the_shorter_cut()
     {
         // Text from 52 to the right inset, the address 102 wide, 12 between.
         Assert.Equal("Lumen Labs", Says(Ana, ItemDensity.Dense, 300)[ItemPieceAt.Second]);
         Assert.Equal("Clerk", Says(Ana with { JobTitle = "Clerk", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 300)[ItemPieceAt.Second]);
-        var alone = Says(Ana with { JobTitle = "Principal product designer", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 240);
-        Assert.DoesNotContain(ItemPieceAt.Second, alone.Keys);
-        Assert.Equal("ana@lumen.example", alone[ItemPieceAt.SecondEnd]);
+        var cut = Says(Ana with { JobTitle = "Principal product designer", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 240);
+        Assert.Equal("Principal product designer", cut[ItemPieceAt.Second]);
+        Assert.Equal("ana@lumen.example", cut[ItemPieceAt.SecondEnd]);
     }
 
     [Fact]

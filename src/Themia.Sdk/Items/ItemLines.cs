@@ -140,9 +140,6 @@ public sealed record ItemLine(IReadOnlyList<ItemFact> Left, ItemFact? Right = nu
     {
     }
 
-    /// <summary>The left part stands whole or not at all; where none of its wordings fits, the right part stands alone at the left.</summary>
-    public bool Whole { get; init; }
-
     /// <summary>A second text 8 behind the left one (a mail's first words behind its subject): cut, and only where at least 96 of it shows.</summary>
     public ItemFact? After { get; init; }
 

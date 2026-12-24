@@ -223,7 +223,7 @@ public sealed class ListItemTests
     [Fact]
     public void S21593_the_longest_wording_that_fits_stands_and_the_right_part_is_never_cut()
     {
-        var item = new Item("a", "Ada") { Lines = new ItemLines { Second = new ItemLine([new ItemFact("Head of Design · Northwind"), new ItemFact("Northwind"), new ItemFact("Design")], new ItemFact("ada@example.org")) { Whole = true } } };
+        var item = new Item("a", "Ada") { Lines = new ItemLines { Second = new ItemLine([new ItemFact("Head of Design · Northwind"), new ItemFact("Northwind"), new ItemFact("Design")], new ItemFact("ada@example.org")) } };
         string? Left(double width) => Lay(item, ItemDensity.Dense, width)[ItemPieceAt.Second]?.Words.Text;
         Assert.Equal("Head of Design · Northwind", Left(320));
         Assert.Equal("Northwind", Left(240));
@@ -232,6 +232,17 @@ public sealed class ListItemTests
             var right = Lay(item, ItemDensity.Dense, width)[ItemPieceAt.SecondEnd]!;
             Assert.Equal(Measure.Of(right.Words, right.Step), right.Box.Width);
         }
+
+        // Where none stands whole the shortest is cut: the right part stands at the right in every row, whatever a person's words are.
+        var long_ = item with { Lines = new ItemLines { Second = new ItemLine([new ItemFact("Head of International Development"), new ItemFact("Northwind Traders International")], new ItemFact("ada@example.org")) } };
+        foreach (var width in Enumerable.Range(240, 200))
+        {
+            var lay = Lay(long_, ItemDensity.Dense, width);
+            Assert.Equal(width - 12.0, lay[ItemPieceAt.SecondEnd]!.Box.X + lay[ItemPieceAt.SecondEnd]!.Box.Width);
+            Assert.True(lay[ItemPieceAt.Second] is not { } left || left.Box.X + left.Box.Width + 12 <= lay[ItemPieceAt.SecondEnd]!.Box.X);
+        }
+
+        Assert.Equal("Northwind Traders International", Lay(long_, ItemDensity.Dense, 240)[ItemPieceAt.Second]?.Words.Text);
     }
 
     [Fact]
