@@ -43,7 +43,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   ([S-762]). The slide time shows under Style for One picture only ([S-6074]).
 - **[S-767]** The plan (`GalleryPlan.For`) is one pure rule from the card's size, the config and how many pictures there are. A picture that
   fills its cell is cropped with its kept band's middle at 40 % of its height (root [S-21340]).
-- **[S-769]** The slideshow's buttons, with more than one picture: Previous, Pause or Resume, Next on the plate over the lower end corner
+- **[S-769]** The slideshow's buttons, with more than one picture: Previous, Pause or Resume, Next on the plate over the lower end corner of the picture on show, never on one that follows it in a strip or a column
   (root [S-21341]), only while the pointer is over the card or it has the keyboard focus, also while paused; under 160 wide Pause alone,
   and none where the plate would cover more than a third of the picture (a click still pauses). Pause is not persisted. `--state controls` draws it.
 - **[S-20885]** **A sticker's outline is a share of the sticker** (`GalleryPlan.OutlineAt`): the width set is a new card's (200 on its

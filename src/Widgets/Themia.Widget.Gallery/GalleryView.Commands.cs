@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
@@ -27,9 +28,13 @@ internal sealed partial class GalleryView
     /// <summary>[S-769] [S-21341] The slideshow's buttons, over the pictures while the pointer is.</summary>
     private readonly PicturePlate _plate;
 
+    /// <summary>[S-21342] The box of the picture on show: its buttons stand on it, never on one that follows.</summary>
+    private readonly Grid _onShow = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+
     private void BuildCommands()
     {
-        Children.Add(_plate);
+        _onShow.Children.Add(_plate);
+        Children.Add(_onShow);
         RightTapped += OnRightTapped;
     }
 
@@ -41,7 +46,14 @@ internal sealed partial class GalleryView
     private void HideControls() => _plate.Show([]);
 
     /// <summary>[S-769] Previous, Pause or Resume, Next in a slideshow of more than one picture; none elsewhere.</summary>
-    private void UpdateControls() => _plate.Show(IsSlideshow && _plan is not null
+    private void UpdateControls()
+    {
+        if (_plan is { Cells: [var first, ..] })
+        {
+            (_onShow.Width, _onShow.Height) = (first.Width, first.Height);
+        }
+
+        _plate.Show(IsSlideshow && _plan is not null
         ?
         [
             new PlateButton(Glyphs.ChevronLeft, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous),
@@ -51,6 +63,7 @@ internal sealed partial class GalleryView
             new PlateButton(Glyphs.ChevronRight, GalleryStr.WidgetsB_Gallery_Next.Text(), Next),
         ]
         : []);
+    }
 
     /// <summary>Give a new frame its pointer behaviour: open on double-tap.</summary>
     private void WireFrame(GalleryFrame frame)
