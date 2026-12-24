@@ -421,7 +421,8 @@ public static class PressLayout
                     continue;
                 }
 
-                var fact = way.Rank == 0 && way.Tail is null ? m.Say(card.Facts, 0, room) : null;
+                // [S-21065] Armed, a third line would lie on the running line at the foot.
+                var fact = way.Rank == 0 && way.Tail is null && !(card.Runs && lines == 2) ? m.Say(card.Facts, 0, room) : null;
                 var under = way.Tail ?? fact?.Text;
                 var frame = TopLine.Of(half, mark, FamilySpace.S2, under is not null, end, endHeight, m.Bare);
                 var tall = lines * (step == PressStep.Body ? PressMeasures.Body : PressMeasures.Caption);

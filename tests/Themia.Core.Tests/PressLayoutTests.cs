@@ -577,6 +577,28 @@ public sealed class PressLayoutTests
     }
 
     [Fact]
+    public void S21065_no_word_lies_on_the_running_line()
+    {
+        foreach (var action in PowerActionRules.All.Where(PowerActionRules.NeedsArming))
+        {
+            foreach (var bare in new[] { false, true })
+            {
+                for (var w = 20; w <= 400; w += 10)
+                {
+                    for (var h = 20; h <= 200; h += 10)
+                    {
+                        var plan = PressLayout.Of(Button(action, PowerLook.Armed), w, h, Ruler with { Bare = bare });
+                        if (plan.Run is { } run && (plan.Fact ?? plan.Name) is { } last)
+                        {
+                            Assert.True(last.Box.Y + last.Box.Height <= run.Y, $"{action} {w}x{h} bare {bare}: words to {last.Box.Y + last.Box.Height}, the line at {run.Y}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S21064_armed_it_asks_again_in_the_words_the_card_holds_and_its_line_runs_at_the_foot()
     {
         PressPlan Of(double w, double h) => PressLayout.Of(Button(PowerAction.Shutdown, PowerLook.Armed), w, h, Ruler);

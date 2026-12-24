@@ -13552,7 +13552,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-21061]** A power button too low for glyph and name says its name in the middle where it fits, else shows the glyph: a glyph alone does not
   tell hibernate from sleep. From 100 wide it is the glyph and the name at the left inset. Beside its name on a low card the glyph keeps 6, and 2 only where the name has no room otherwise.
 - **[S-21065]** Armed, the line at the foot ([S-21002]) runs out over the time left, moved by the compositor and started once an arming; a card too low for a
-  word and a line has the word alone.
+  word and a line has the word alone, and no word lies on the line: a question on two lines has no fact under it at 60 high. Test `PressLayoutTests.S21065_`.
 - Needs a live pass on real hardware: every switch is untested against this PC's state by design
   (no test touches the user's radios or settings).
 
