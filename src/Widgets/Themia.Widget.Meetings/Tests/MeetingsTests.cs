@@ -232,6 +232,26 @@ public sealed class MeetingsTests
         Assert.Equal((Str.Schedule_OverlapsShort.Text(), ColourRole.Caution), (clash.Cells[0].Text, clash.Cells[0].Role));
     }
 
+    /// <summary>The longest time and Join's word go by the language: "10:00 AM–12:30 PM" with "Join", "10:00–12:30" with "Teilnehmen".</summary>
+    [Theory]
+    [InlineData(112, 40)]
+    [InlineData(70, 80)]
+    public void S21921_no_column_cuts_a_held_name_and_a_new_table_says_where(double when, double join)
+    {
+        var fields = MeetingItems.Fields(Locale.En);
+
+        // As the pictures have them: a held name, when, Join, "Room 4.12 · Microsoft Teams", "Length", an organiser.
+        double[] widest = [MeetingItems.NameLeast, when, join, 156, 40, 80];
+        IReadOnlyList<ItemColumn> At(double width) => ItemTable.Choose([.. fields.Zip(widest)], f => fields.ToList().IndexOf(f), width - (2 * FamilySpace.Inset), lead: false);
+        for (var width = 200; width <= 900; width += 10)
+        {
+            Assert.True(At(width).Single(c => c.Part == ItemPart.Title).Width >= MeetingItems.NameLeast, $"{width}");
+        }
+
+        var made = At(new MeetingsModule().Descriptor.Sizing(new MeetingsConfig { Style = ItemStyle.Table }).Natural.Width);
+        Assert.Equal([ItemPart.Title, ItemPart.Subtitle, ItemPart.End, ItemPart.Note], made.Select(c => c.Part));
+    }
+
     [Fact]
     public void S16963_S19012_a_new_list_leaves_nothing_out_and_a_copy_keeps_everything_its_details_too()
     {
@@ -274,7 +294,7 @@ public sealed class MeetingsTests
         // Whole rows of its density under the bar.
         Assert.Equal((300, 190), New(new MeetingsConfig { Density = ItemDensity.Dense }));
         Assert.Equal((300, 150), New(new MeetingsConfig { Density = ItemDensity.Compact }));
-        Assert.Equal((500, 250), New(new MeetingsConfig { Style = ItemStyle.Table }));
+        Assert.Equal((540, 250), New(new MeetingsConfig { Style = ItemStyle.Table }));
 
         // On a transparent card a list's items stand apart, a table's rows do not.
         var kind = new MeetingsModule().Descriptor;
