@@ -328,6 +328,11 @@ public static class FactCardPlan
         {
             get
             {
+                if (InWords && Fit(card.Figures, Strong, w - (2 * _s)) is { } longest)
+                {
+                    return [longest];
+                }
+
                 var last = card.Figures[^1];
                 var limited = card.Limit is not { } limit || last.Limited || Kept(limit.Ways);
                 var worded = Word is not { } word || word.Ways.Any(last.Says) || Kept(word.Ways);
@@ -437,6 +442,12 @@ public static class FactCardPlan
         private double NameWide(string name, TypeStep step) => held.TryGetValue(name, out var wider) ? wider.Append(name).Max(n => measure(n, step)) : measure(name, step);
 
         private double NameBody(string name) => NameWide(name, FamilyType.Body);
+
+        /// <summary>
+        /// A figure in words that has shorter wordings ("Disconnected network drive", "Network"). A shorter one says less, so the longest a line
+        /// holds stands, and only the whole one in a larger type: as the card grows neither the words nor the type go back.
+        /// </summary>
+        private bool InWords => card.Kind == FigureKind.Text && !_off && card.Figures.Count > 1 && !card.Figures.Any(f => f.Text.Any(char.IsDigit));
 
         /// <summary>Of the figures that read as <paramref name="figure"/> does the one that keeps the least room for its other values: a wider card never turns to one that keeps more.</summary>
         private FactFigure Slimmest(FactFigure figure, IEnumerable<FactFigure> figures, Written step) => figures.Where(f => f.Text == figure.Text).Append(figure).MinBy(f => Wide(f, step))!;
@@ -709,9 +720,9 @@ public static class FactCardPlan
             var alone = first.Limited ? Fit(card.Figures.Where(f => !f.Limited && FactFigure.Alike(f, first)), least, w - (2 * _s)) : null;
             FactFigure[] ways = alone is not null ? [first, alone] : [first];
             var brief = first != card.Figures[0] && !card.Figures[0].Limited;
-            if (!FactFigure.Alike(first, card.Figures[0]))
+            if (!FactFigure.Alike(first, card.Figures[0]) || (InWords && first != card.Figures[0]))
             {
-                // Another quantity gives way to the first one as soon as that fits: it does not grow before.
+                // Another quantity, or a shorter word, gives way to the first one as soon as that fits: it does not grow before.
                 return false;
             }
 
@@ -900,14 +911,23 @@ public static class FactCardPlan
             }
 
             var figure = least ? card.Dot ?? fit ?? Least : fit ?? Least;
-            if (measure(figure.Text, FamilyType.Caption) > w)
+            if (figure.Held.Append(figure).Any(f => measure(f.Text, FamilyType.Caption) > w))
             {
-                // A degree sign with no room goes: a number is never cut, nor is half a sign shown.
-                figure = FactFigure.Of(figure.Text.TrimEnd('°'));
+                // A degree sign that has no room at the widest value goes at every value.
+                figure = Bare(figure) with { Held = [.. figure.Held.Select(Bare)] };
+            }
+
+            if (!_off && (card.Glyph ?? card.Sign) is { } sign && measure(figure.Text, FamilyType.Caption) > w)
+            {
+                // A number wider than the box is never cut: the kind's glyph stands for it.
+                Glyph(FactSpot.Figure, CardForms.Middle(w, FamilyShape.Icon), y + CardForms.Middle(Line, FamilyShape.Icon), sign, ColourRole.TextSecondary);
+                return;
             }
 
             var runs = Runs(figure, Cap);
             Middle(FactSpot.Figure, y, Wide(figure, Cap) > w - 1 ? [.. runs.Select(r => r with { Step = Regular(r.Step) })] : runs);
+
+            static FactFigure Bare(FactFigure f) => f.Text.EndsWith('°') ? FactFigure.Of(f.Text.TrimEnd('°')) : f;
         }
 
         private void Tag()
@@ -1201,7 +1221,9 @@ public static class FactCardPlan
                     // A wider card says the word there instead: the time alone does not come before it.
                     old = false;
                 }
-                IEnumerable<FactWords> said = [.. Unit(figure), .. Limit(figure), .. about];
+
+                // Beside a shorter word stands nothing: the longer one a wider card has would take its place.
+                IEnumerable<FactWords> said = !under && !Stale && InWords && figure != card.Figures[0] ? [] : [.. Unit(figure), .. Limit(figure), .. about];
 
                 // Beside an old reading's figure stands its time or, where that is under it, its words: words that a wider card gave up for the time are not said.
                 List<List<string>> right = !caption && (Stale ? old && under : !under) ? Pack(said, beside) : [];
@@ -1404,7 +1426,7 @@ public static class FactCardPlan
         }
 
         private IEnumerable<Written> Steps(bool big)
-            => _off || (_quiet && h < G(88)) ? [Strong] : big && card.Kind != FigureKind.Text ? [Big, Title, Strong] : card.Kind == FigureKind.Number && !_quiet ? [Title, TitleSmall, Strong] : [Title, Strong];
+            => _off || (_quiet && h < G(88)) || (InWords && Figures[0] != card.Figures[0]) ? [Strong] : big && card.Kind != FigureKind.Text ? [Big, Title, Strong] : card.Kind == FigureKind.Number && !_quiet ? [Title, TitleSmall, Strong] : [Title, Strong];
 
         /// <summary>The largest step on which a figure leaves a whole name its room; the name null where none does.</summary>
         private (string? Name, FactFigure Figure, Written Step) Pair(double room, bool big, double most = double.MaxValue)
@@ -1669,9 +1691,9 @@ public static class FactCardPlan
         /// <summary>A picture in its slot; the top of what follows it.</summary>
         private double Slot(FactPicture picture, double x, double y, double room)
         {
-            // An end that would say the figure a second time is left off; its place stays, so the other end stands as where the figure is another.
+            // An end that would say the figure or the lines under it a second time is left off; its place stays, so the other end stands as where the figure is another.
             HashSet<string> twice = picture is FactRail rail && _shown is { } figure
-                ? [.. new[] { rail.Left, rail.Right }.OfType<FactWords>().Where(end => end.Ways.Any(way => FactFigure.Says(way, figure.Text))).SelectMany(end => end.Ways)]
+                ? [.. new[] { rail.Left, rail.Right }.OfType<FactWords>().Where(end => end.Ways.Any(way => FactFigure.Says(way, figure.Text) || _said.Contains(way))).SelectMany(end => end.Ways)]
                 : [];
             var laid = FactPictures.Lay(picture, x, y, room, Role, measure, Room).Where(p => p is not FactText label || !twice.Contains(label.Text)).ToList();
             _parts.AddRange(laid);

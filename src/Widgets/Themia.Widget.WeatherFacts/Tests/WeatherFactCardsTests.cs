@@ -525,8 +525,11 @@ public sealed class WeatherFactCardsTests
             Each(h => h with { Temperature = h.Temperature + By, FeelsLike = h.FeelsLike + By }));
         foreach (var fact in new[] { WeatherFactKind.Temperature, WeatherFactKind.Today, WeatherFactKind.FeelsLike })
         {
-            FactPlans.Same(Card(fact, Sky(hours: Hours())), Card(fact, cold), Marked);
+            // The days of a week stand by the values they have [S-21966]: whether they have room is not compared.
+            FactPlans.Same(Weekless(Card(fact, Sky(hours: Hours()))), Weekless(Card(fact, cold)), Marked);
         }
+
+        static FactCard Weekless(FactCard card) => card with { Rows = [.. card.Rows.Where(r => r.Range is null)] };
     }
 
     [Fact]

@@ -292,6 +292,29 @@ public sealed class FactCardPlanTests
         Assert.Equal("-13°", At(30));
     }
 
+    /// <summary>[S-21962] A number wider than its box is never cut: the kind's glyph stands for it until it is whole.</summary>
+    [Fact]
+    public void S21962_a_number_with_no_room_leaves_its_place_to_the_glyph()
+    {
+        var card = new FactCard(FactClass.Constant, ["Processes"], [FactFigure.Of("142")]) { Sign = "S" };
+        Assert.Equal("S", Assert.IsType<FactGlyph>(Assert.Single(FactPlans.Of(card, 16, 16).Parts)).Glyph);
+        Assert.Equal("142", Assert.IsType<FactText>(Assert.Single(FactPlans.Of(card, 30, 20).Parts)).Text);
+    }
+
+    /// <summary>[S-21963] Of a figure in words the longest that fits stands: a larger card takes no shorter word to set it larger.</summary>
+    [Fact]
+    public void S21963_a_larger_card_keeps_the_longer_word()
+    {
+        var card = new FactCard(FactClass.Constant, ["Kind of drive Z:", "Drive Z:"], [FactFigure.Of("Disconnected network drive"), FactFigure.Of("Network")])
+        {
+            Kind = FigureKind.Text, Tags = ["Z:"], Context = ["media"],
+        };
+        string At(double width, double height) => FactPlans.Of(card, width, height).Parts.OfType<FactText>().Single(t => t.Spot == FactSpot.Figure).Text;
+        Assert.All(new[] { 60.0, 100, 130, 200, 400 }, height => Assert.Equal("Disconnected network drive", At(300, height)));
+        Assert.Equal("Network", At(110, 100));
+        FactPlans.Hold(card);
+    }
+
     /// <summary>[S-21965] A track without room for its own moment's name says no other moment's instead.</summary>
     [Fact]
     public void S21965_a_track_names_its_own_moment_or_none()

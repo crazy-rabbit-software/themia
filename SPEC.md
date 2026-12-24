@@ -12436,6 +12436,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   lines, else the stack; from 260 wide the head of 60, and with a graph the larger head from the first height at which it says all the smaller
   one does. One alignment: under 60 wide everything stands in the middle, from there everything stands left on the inset (a figure whole in
   Caption that is wider than the text's room in the middle). A name is a whole word or it is not there. Test `FactCardPlanTests.S21962_`.
+  A number wider than its box is never cut: a degree sign with no room goes, then the kind's glyph stands for
+  the number.
 - **[S-21963]** **The figure** is its numbers strong and their units regular and secondary. Its step grows with the box: Caption, Body strong,
   Title, Big 28 (a number only; a word, a date and an address never over Title), and without a graph up to Hero ([S-21977]). A formatted text is
   split by `FactFigure.Read`. A larger card never has a smaller figure, fewer of its digits, or a number without the unit a smaller one gave it:
@@ -12444,11 +12446,13 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   figure that adds its level's word ("High 230/m³"); an old reading's time never takes that word's place. Tests `FactCardPlanTests.S21963_`.
   A short figure that is the card's own in another notation, the days to go for the date, says so (`FactFigure.StandIn`): only then may the
   figure that takes its place have fewer digits.
+  Of a figure in words the longest that fits stands, and only the whole one in a larger type.
 - **[S-21964]** **The context** is a line of pieces joined by commas, each once: a piece the card has said already (its figure, its note,
   the level's word in "Fair 25") is left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike).
 - **[S-21965]** **Seven pictures**, one slot of 34 under the head and one of 60 wide under the figure: the rail, the scale with its two levels,
   the steps, the day or week track, the moon's cycle, the ping's ticks and probes (`FactPictures`). A picture answers something the words do
   not; a kind has one, or none.
+  An end says nothing the figure or the lines above it say.
 - **[S-22400]** **The level segments** (`FactSegments`): one a band of an index (five of the UV, six of the air on either scale, four of a pollen),
   4 high, 2 apart, all as wide as each other, only the present one lit, in the accent or past a level in its colour; no pollen in the air is grey.
   One that is not lit has the role of a meter's track (`ColourRole.Track`), as every part not reached has in the family.
