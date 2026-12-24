@@ -30,7 +30,7 @@ public sealed class MeterLayoutTests
 
     /// <summary>A sentence over the span, then without it, as the words of the span come.</summary>
     private static MeterWording[] Hour(string text, string? held = null)
-        => [new MeterWording(text + " in the last hour", (held ?? FigureTemplate.Of(text)) + " in the last hour", Span: true), new MeterWording(text, held ?? FigureTemplate.Of(text))];
+        => [new MeterWording(text + " in the last hour", (held ?? FigureTemplate.Of(text)) + " in the last hour", Span: true), new MeterWording(text + " in 1h", (held ?? FigureTemplate.Of(text)) + " in 1h", Span: true), .. text.EndsWith(" received", StringComparison.Ordinal) ? new[] { new MeterWording("4.1 GB in 1h", AmountHeld + " in 1h", Span: true) } : [], new MeterWording(text, held ?? FigureTemplate.Of(text)) { Timeless = true, OfGraph = text.Contains("eak ", StringComparison.Ordinal) }];
 
     private const string RateHeld = "888 MB/s", AmountHeld = "88.8 GB";
 
@@ -173,7 +173,17 @@ public sealed class MeterLayoutTests
         Plot = Plot with { Ahead = new(0.5, 0.78, 0) },
     };
 
-    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share", "gone"];
+    /// <summary>A graphics card: its memory in two figures and, as the last resort, in one.</summary>
+    private static readonly MeterFacts Adapter = Load with
+    {
+        Title = "GPU",
+        Contexts = [new("2.3 of 8 GB memory, 53 °C", "8.8 of 8 GB memory, 88 °C"), new("2.3 of 8 GB memory", "8.8 of 8 GB memory"), new("Memory 28%", "Memory 888%") { LastResort = true }],
+        Rows = [MeterRow.Of("Memory", "2.3 of 8 GB", share: 0.28) with { Line = [new("53 °C, average 25%", "88 °C, average 888%"), "53 °C"] }, MeterRow.Of("Temperature", "53 °C") with { Line = Hour("Average 25%", "Average 888%") }],
+        Programs = [],
+        TwoRowsEarly = true,
+    };
+
+    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share", "gone", "adapter"];
 
     public static TheoryData<string> Kinds => [.. All];
 
@@ -190,6 +200,7 @@ public sealed class MeterLayoutTests
         "held" => Held,
         "share" => Shared,
         "gone" => Gone,
+        "adapter" => Adapter,
         _ => None,
     };
 
@@ -279,6 +290,7 @@ public sealed class MeterLayoutTests
     private static (string Thing, string[] Ways)[] Things(string kind) => kind switch
     {
         "load" => [("the figure", ["31"]), ("the average", ["Average"]), ("the temperature", ["°C"]), ("the peak", ["Peak"])],
+        "adapter" => [("the figure", ["31"]), ("the memory", ["emory"]), ("the memory in two figures", ["2.3 of 8 GB"]), ("the peak", ["Peak"])],
         "memory" => [("what is free", ["15 GB"]), ("the share", ["52"]), ("the whole", ["of 32 GB"]), ("the peak", ["Peak"])],
         "download" => [("the figure", ["286", "0.3"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
         "drive" or "share" => [("what is free", ["419 GB"]), ("the share", ["55"]), ("the whole", ["of 931 GB"]), ("what is used", ["512 GB used"])],
@@ -308,7 +320,7 @@ public sealed class MeterLayoutTests
             things.Add("when the peak was");
         }
 
-        if (said.Contains("ast hour", StringComparison.Ordinal) && kind is not ("battery" or "held"))
+        if ((said.Contains("ast hour", StringComparison.Ordinal) || said.Contains(" in 1h", StringComparison.Ordinal)) && kind is not ("battery" or "held"))
         {
             things.Add("the span");
         }
@@ -380,7 +392,7 @@ public sealed class MeterLayoutTests
         // What stands where, but not how wide a figure is now, nor what a context says while there is nothing to say.
         static string Form(MeterFace face) => string.Join(" | ", face.Parts.Select(p => p switch
         {
-            MeterText t => $"{t.Box.Y} {t.Runs[0].Step} {t.Runs[0].Role} {(t.Runs[0].Text.StartsWith("Quiet", StringComparison.Ordinal) || t.Runs[0].Text.Contains(" received", StringComparison.Ordinal) ? "a context" : t.Runs[0].Text.All(c => char.IsDigit(c) || c is '.') ? "a figure" : t.Runs[0].Text.Replace("KB/s", "MB/s", StringComparison.Ordinal))}",
+            MeterText t => $"{t.Box.Y} {t.Runs[0].Step} {t.Runs[0].Role} {(t.Runs[0].Text.StartsWith("Quiet", StringComparison.Ordinal) || t.Runs[0].Text.Contains(" received", StringComparison.Ordinal) || t.Runs[0].Text == "4.1 GB in 1h" ? "a context" : t.Runs[0].Text.All(c => char.IsDigit(c) || c is '.') ? "a figure" : t.Runs[0].Text.Replace("KB/s", "MB/s", StringComparison.Ordinal))}",
             MeterLines l => $"{l.Box} {string.Join(", ", l.Rows.Select(r => r.Fact.Name))}",
             _ => $"{p.GetType().Name} {p.Box}",
         }));
@@ -511,7 +523,8 @@ public sealed class MeterLayoutTests
     [InlineData("load", 60, 60, "CPU | 31%")]
     [InlineData("drive", 60, 160, "Syst… (C:) | 55% | track")]
     [InlineData("battery", 100, 30, "Battery | 78%")]
-    [InlineData("load", 300, 130, "31% | Average 30%, 52 °C | Peak 74% | graph")]
+    [InlineData("load", 300, 130, "31% | Average 30%, 52 °C | Peak 74% in 1h | graph")]
+    [InlineData("adapter", 110, 100, "31% | Memory 28%")]
     [InlineData("memory", 80, 20, "RAM | 52%")]
     [InlineData("memory", 140, 100, "15 GB | free, 52% used")]
     [InlineData("memory", 160, 130, "15 GB | 52% | free | used | graph")]
@@ -871,6 +884,36 @@ public sealed class MeterLayoutTests
         Assert.Equal(["Down 3.4 MB/s   Up 286 KB/s", "↓ 3.4 MB/s   ↑ 286 KB/s", "Down 3.4 MB/s", "↓ 3.4 MB/s", "↓ 3.4 M", "3.4 M"], Words(Both));
         Assert.Equal(["286 KB/s", "286 K"], Words(Download));
         Assert.Equal([0, 0, 2, 1], new[] { Load, Memory, Both, Download }.Select(f => MeterLayout.Overview(f).Brief));
+    }
+
+    /// <summary>What is counted over the span says of what span, in every size: in its own words or by the legend; a peak also by its graph.</summary>
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S20956_a_peak_and_an_amount_never_stand_without_their_span(string kind)
+    {
+        foreach (var (hidden, edgeless) in new[] { (false, false), (true, false), (false, true) })
+        {
+            for (var w = 20.0; w <= 800; w += 10)
+            {
+                for (var h = 20.0; h <= 800; h += 10)
+                {
+                    var face = MeterLayout.Fit(Of(kind), Room(w, h, hidden, edgeless), Ruler);
+                    string[] said = [.. face.Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text)))];
+                    var graph = face.Parts.OfType<MeterGraph>().Any();
+                    var counted = said.Where(t => (!graph && t.Contains("eak ", StringComparison.Ordinal)) || t.StartsWith("4.1 GB", StringComparison.Ordinal) || t.StartsWith("22% used", StringComparison.Ordinal)).ToList();
+                    Assert.True(said.Contains("Last hour") || counted.All(t => t.Contains(" in 1h", StringComparison.Ordinal) || t.Contains("last hour", StringComparison.Ordinal)), $"{kind} {w}x{h}: {Said(face)}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S20960_a_name_the_title_bar_cuts_is_said_shorter_rolled_up()
+    {
+        var ping = new MeterFacts("Ping (1.1.1.1)", new MeterWord("12", " ms", Held: "888")) { ShortTitles = ["Ping"] };
+        var figure = 10 + Ruler("888", MeterStep.CaptionStrong) + Ruler(" ms", MeterStep.Caption);
+        Assert.Equal("Ping", MeterLayout.RolledTitle([ping.Title], ping, Ruler("Ping", MeterStep.BodyStrong) + figure, 10, Ruler));
+        Assert.Equal(ping.Title, MeterLayout.RolledTitle([ping.Title], ping, Ruler(ping.Title, MeterStep.BodyStrong) + figure, 10, Ruler));
     }
 
     [Fact]

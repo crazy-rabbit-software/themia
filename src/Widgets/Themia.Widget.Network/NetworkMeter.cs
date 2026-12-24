@@ -201,7 +201,7 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
         }
 
         var peak = MeterWords.Peak(locale, MeterWords.Rate(locale, span.Highest), MeterWords.RateHeld(locale));
-        var moved = MeterWords.During(locale, span, way.Moved(span.Moved));
+        var moved = MeterWords.During(locale, span, way.Moved(span.Moved), new MeterWording(MeterWords.Amount(locale, span.Moved), MeterWords.AmountHeld(locale)));
         return facts with
         {
             Contexts = moved,

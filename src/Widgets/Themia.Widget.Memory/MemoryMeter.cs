@@ -98,7 +98,7 @@ internal sealed class MemoryMeter : MeterSource
             : MeterWords.Peak(locale, Formatting.Percent(locale, span.Highest), most);
         return facts with
         {
-            Asides = span.PeakIsNow ? [MeterWords.During(locale, span, peak)[0], new MeterWording(Strings.Format(locale, Str.Readings_Now, ("what", peak.Text)), peak.Held)] : MeterWords.During(locale, span, peak),
+            Asides = span.PeakIsNow ? [.. MeterWords.During(locale, span, peak).Where(w => w.Span), new MeterWording(Strings.Format(locale, Str.Readings_Now, ("what", peak.Text)), peak.Held)] : MeterWords.During(locale, span, peak),
             LegendEnds = MeterWords.LegendEnds(locale, span, peak, now),
             Plot = new MeterPlot(span, 1),
         };

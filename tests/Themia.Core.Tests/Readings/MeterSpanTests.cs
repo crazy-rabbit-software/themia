@@ -151,15 +151,21 @@ public sealed class MeterSpanTests
     {
         var full = Track(Enumerable.Repeat(0.3, 3600)).Read();
         Assert.Equal("Last hour", MeterWords.Legend(Locale.En, full));
-        Assert.Equal(["Peak 74% in the last hour", "Peak 74%"], MeterWords.During(Locale.En, full, MeterWords.Peak(Locale.En, "74%", "100%")).Select(w => w.Text));
+        Assert.Equal(["Peak 74% in the last hour", "Peak 74% in 1h", "Peak 74%"], MeterWords.During(Locale.En, full, MeterWords.Peak(Locale.En, "74%", "100%")).Select(w => w.Text));
+        Assert.Equal([(true, false), (true, false), (true, false), (false, true)], MeterWords.During(Locale.En, full, "11.3 GB read", "11.3 GB").Select(w => (w.Span, w.Timeless)));
+        Assert.True(MeterWords.During(Locale.En, full, MeterWords.Peak(Locale.En, "74%", "100%"))[^1] is { Timeless: true, OfGraph: true });
+        Assert.Equal(("11.3 GB in 1h", "88.8 GB in 1h"), (MeterWords.In(Locale.En, full, new("11.3 GB", "88.8 GB")).Text, MeterWords.In(Locale.En, full, new("11.3 GB", "88.8 GB")).Held));
+        Assert.Equal("11.3 GB in 1h", MeterWords.During(Locale.En, full, "11.3 GB read", "11.3 GB")[2].Text);
         Assert.Equal("Peak 100% in the last hour", MeterWords.During(Locale.En, full, MeterWords.Peak(Locale.En, "74%", "100%"))[0].Held);
 
         var filling = Track(Enumerable.Repeat(0.3, 720)).Read();
         Assert.Equal("Last 12m", MeterWords.Legend(Locale.En, filling));
         var minute = full with { Seconds = 60, Filled = TimeSpan.FromSeconds(60) };
         Assert.Equal("Peak 61% in the last minute", MeterWords.During(Locale.En, minute, "Peak 61%")[0].Text);
+        Assert.Equal("Peak 61% in 1m", MeterWords.During(Locale.En, minute, "Peak 61%")[1].Text);
         Assert.Equal("Last minute", MeterWords.Legend(Locale.En, minute));
         Assert.Equal("Peak 61% in the last 12m", MeterWords.During(Locale.En, filling, "Peak 61%")[0].Text);
+        Assert.Equal("Peak 61% in 12m", MeterWords.During(Locale.En, filling, "Peak 61%")[1].Text);
         Assert.Equal("Last 15m", MeterWords.Legend(Locale.En, Track(Enumerable.Repeat(0.3, 3600), 900).Read()));
 
         var now = new DateTimeOffset(2026, 12, 23, 10, 40, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 23)));
@@ -168,7 +174,7 @@ public sealed class MeterSpanTests
         Assert.Equal(MeterWords.LegendEnds(Locale.En, peaked, "Peak 74%", now)[0].Held, MeterWords.LegendEnds(Locale.En, full with { PeakPart = 119 }, "Peak 74%", now)[0].Held);
         Assert.Equal(("4", "%", "888"), (MeterWords.ShareFigure(Locale.En, 0.04).Value, MeterWords.ShareFigure(Locale.En, 0.04).Unit, MeterWords.ShareFigure(Locale.En, 0.04).Held));
         Assert.Equal("Peak 74% now", MeterWords.LegendEnds(Locale.En, full with { PeakPart = 119 }, "Peak 74%", now)[0].Text);
-        Assert.Equal(["Down, peak 8.9 MB/s in the last hour", "Down, peak 8.9 MB/s", "Down"], MeterWords.Direction(Locale.En, full, "Down", "8.9 MB/s", MeterWords.RateHeld(Locale.En)).Select(w => w.Text));
+        Assert.Equal(["Down, peak 8.9 MB/s in the last hour", "Down, peak 8.9 MB/s in 1h", "Down, peak 8.9 MB/s", "Down"], MeterWords.Direction(Locale.En, full, "Down", "8.9 MB/s", MeterWords.RateHeld(Locale.En)).Select(w => w.Text));
     }
 
     [Fact]

@@ -155,6 +155,9 @@ public static partial class MeterLayout
         ArgumentNullException.ThrowIfNull(titles);
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(ruler);
+
+        // A kind whose title bar cuts its one name says the body's shorter one before it says no figure.
+        titles = titles.Count == 1 ? [titles[0], .. facts.ShortTitles] : titles;
         static MeterWord Widest(MeterWord word) => word with { Value = word.Held ?? FigureTemplate.Of(word.Value), Unit = word.HeldUnit ?? word.Unit };
         var held = facts with { Figure = Widest(facts.Figure), Directions = [.. facts.Directions.Select(d => d with { Figure = Widest(d.Figure) })] };
         var (words, brief) = Overview(held);
@@ -234,6 +237,11 @@ public static partial class MeterLayout
 
         /// <summary>[S-20956] The wordings without the span, where something else on the card says it.</summary>
         private static IReadOnlyList<MeterWording> Spanless(IReadOnlyList<MeterWording> wordings) => wordings.Any(w => w.Span) ? [.. wordings.Where(w => !w.Span)] : wordings;
+
+        /// <summary>[S-20956] Whether a wording may stand where no legend says the span: not one that is over it without saying so, but a peak where its graph stands.</summary>
+        private static bool Timed(MeterWording wording, bool graph) => !wording.Timeless || (graph && wording.OfGraph);
+
+        private static IReadOnlyList<MeterWording> Timed(IReadOnlyList<MeterWording> wordings, bool graph = false) => wordings.All(w => Timed(w, graph)) ? wordings : [.. wordings.Where(w => Timed(w, graph))];
 
         private void InTheMiddle(IReadOnlyList<MeterRun> runs, double y, double line) => Text(runs, Math.Max(0, Math.Floor((_w - Wide(runs)) / 2)), y, line);
 
@@ -359,10 +367,10 @@ public static partial class MeterLayout
 
             if (f.SmallContexts.Count > 0)
             {
-                return [.. f.SmallContexts];
+                return [.. Timed(f.SmallContexts)];
             }
 
-            return _w < CardWidth ? [.. f.Contexts] : Capped([.. f.LegendContexts ?? [], .. f.Contexts]);
+            return _w < CardWidth ? [.. Timed(f.Contexts)] : Capped(Timed([.. f.LegendContexts ?? [], .. f.Contexts]));
         }
 
         private List<MeterWording> Capped(IReadOnlyList<MeterWording> contexts)
@@ -896,7 +904,7 @@ public static partial class MeterLayout
         private (string Context, string Aside) Said(IReadOnlyList<MeterWording> contexts, IReadOnlyList<MeterWording> asides, double width)
         {
             var alone = contexts.TakeWhile((_, i) => Held(contexts, i) > width).Count();
-            for (var i = alone; i < contexts.Count; i++)
+            for (var i = alone; i < contexts.Count && !contexts[i].LastResort; i++)
             {
                 var room = width - Held(contexts, i) - Between;
                 var ends = contexts[i].Span ? Spanless(asides) : asides;
@@ -953,7 +961,8 @@ public static partial class MeterLayout
 
                 // The legend over the graph alone says the span.
                 var legend = rows is not null && f.Plot is not null;
-                Words(wide, legend ? Spanless(contexts) : contexts, legend ? Spanless(asides) : asides, share: true, y);
+                var graph = Plot is not null && room >= GraphRoom;
+                Words(wide, legend ? Spanless(contexts) : Timed(contexts, graph), legend ? Spanless(asides) : Timed(asides, graph), share: true, y);
             }
 
             if (_w >= TwoColumns && _h >= G(300))
@@ -970,7 +979,7 @@ public static partial class MeterLayout
 
             // [S-20961] No room under the headline: the graph, or the track, stands beside it.
             var half = Half;
-            var besides = f.BesideContexts ?? f.Contexts;
+            var besides = Timed(f.BesideContexts ?? f.Contexts);
             if (room < GraphRoom && _w >= G(190) && MayStandBeside && Held(f.Lead ?? [f.Figure], MeterStep.Big) <= half
                 && (besides.Count == 0 || Held(besides, f.BesideContexts is null ? besides.Count - 1 : 0) <= half)
                 && (!f.TrackInCard || Held([f.Figure], MeterStep.Title) + Naming(f.ShareName) <= half - Side))
@@ -993,7 +1002,7 @@ public static partial class MeterLayout
             if (room < GraphRoom && MayStandBeside)
             {
                 // What the graph beside it will have no room for is not said here either.
-                Words(width, f.BesideContexts is null ? Capped(f.Contexts) : f.Contexts, [], share: true, y);
+                Words(width, f.BesideContexts is null ? Capped(Timed(f.Contexts)) : Timed(f.Contexts), [], share: true, y);
                 if (f.TrackInCard && room >= 24)
                 {
                     Track(Share ?? 0, f.Role, _side, foot + Side, width);

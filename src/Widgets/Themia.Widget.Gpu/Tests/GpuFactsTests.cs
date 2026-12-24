@@ -103,7 +103,7 @@ public sealed class GpuFactsTests
         Assert.Equal(["GPU"], facts.ShortTitles);
         Assert.Equal(["53 °C, average 25%", "53 °C"], facts.Rows[0].Line!.Select(w => w.Text));
         Assert.Equal("888 °C, average 100%", facts.Rows[0].Line![0].Held);
-        Assert.Equal(["Average 25% in the last hour", "Average 25%"], facts.Rows[1].Line!.Select(w => w.Text));
+        Assert.Equal(["Average 25% in the last hour", "Average 25% in 1h", "Average 25%"], facts.Rows[1].Line!.Select(w => w.Text));
         Assert.All(facts.Rows.Skip(2), r => Assert.Null(r.Line));
         Assert.Equal(("Peak 40% in the last hour", "Peak 40%"), (facts.Asides[0].Text, facts.Asides[^1].Text));
         Assert.Equal(1, facts.Plot!.Top);

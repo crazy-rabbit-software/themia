@@ -6743,7 +6743,8 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   where no peak is said). The wash is strong enough to stand on a frosted card, stronger without one (`MeterPlots.WashOf`).
 - **[S-20952]** **Facts, not layout** (`MeterFacts`): a kind maps what it read onto a figure, what it means, its peak, its rows, its programs.
   A text has wordings from long to short and is drawn whole in the longest that fits at its widest value (`MeterWording.Held`), so a changing
-  figure never changes the wording. So is a live figure (`MeterWord.Held`, `HeldUnit`: a rate "888 MB/s", a share three digits) and a row's value (`MeterRow.Held`): what a
+  figure never changes the wording. A shorter one that would say less in a larger card is a last resort (`MeterWording.LastResort`: "Memory 28%"): it never
+  makes room for another fact. So is a live figure (`MeterWord.Held`, `HeldUnit`: a rate "888 MB/s", a share three digits) and a row's value (`MeterRow.Held`): what a
   card says, where and on which step never follows the value; what is said while nothing goes on ("Quiet for 3m", `MeterFacts.Instead`) stands in the context's place. Only a program's, drive's or connection's name may end in an ellipsis.
 - **[S-20953]** **Its rows are the cards' rows** ([S-21003]) with a shorter name where the long one does not fit (`FactRow.Shorter`), and a program's own icon.
   A program is said shorter only by a name of its own ("Windows Explorer", "Explorer"); any other is cut.
@@ -6754,8 +6755,9 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20955]** **The figure warns, nothing else** (`MeterWarning`): Caution or Critical at the pressure rule's levels ([S-1123]), at every
   size, and the track that shows the same share. Unit, share, words and graph never.
 - **[S-20956]** **The words of the span** (`MeterWords`): said once in a card (`MeterWording.Span`): by the legend over the graph where one stands, else by the
-  headline's line, "in the last hour", where that is whole, never by a row; another span or one still filling says its length
-  ("Last 12m"); a peak says when it was, or "now". A length of time, a clock time, a percent and a size are the app's own formatter's
+  headline's line, "in the last hour", in less room "in 1h" (`MeterWords.In`), never by a row; another span or one still filling says its length
+  ("Last 12m", "in 12m"). What is counted over the span never stands without it (`MeterWording.Timeless`): an amount only with those words or under the
+  legend, in the least room without its verb ("11.3 GB in 1h"); a peak also beside its graph (`MeterWording.OfGraph`); a peak says when it was, or "now". A length of time, a clock time, a percent and a size are the app's own formatter's
   (`Formatting`, `LocaleFormat`), never worded here.
 - **[S-20957]** **Numbers**: a rate has three digits at most (under 10 with one decimal, 1000 KB/s is "1.0 MB/s"); an amount moved keeps one
   decimal from a gigabyte on. Under half a kilobyte a second is nothing: written "0 MB/s" and at rest (`MeterWords.AtRest`).
@@ -6778,7 +6780,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   under them grows: the graph from 28, its legend from 72, a row from 92, two from 112, more from 200, the programs last. Rolled up, the bar says
   the figure in the longest wording that is whole beside the title, of two directions at least the first; its brief unit ("3.4 M")
   stands only where the whole one has no room even without the chevron, and a shorter name stands where the figure has no room beside the
-  longer one (`MeterLayout.RolledTitle`, held at the figure's widest). A part of the line leaves it only for a row that stands and says it: each row states the line that
+  longer one (`MeterLayout.RolledTitle`, held at the figure's widest; "Ping" for "Ping (1.1.1.1)", which the open bar cuts). A part of the line leaves it only for a row that stands and says it: each row states the line that
   goes with it and those before it (`MeterRow.Line`). A share beside what is free says whose it is in every box and in the rolled-up bar ("52% used",
   `MeterFacts.ShareName`): after it, or under it; where that has no room one of the two is not said. Alone it needs no name ("RAM 52%").
 - **[S-20961]** **Flat cards**: with less than 28 under the headline the graph stands beside it from 190 wide.
