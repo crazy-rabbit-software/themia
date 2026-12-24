@@ -144,6 +144,19 @@ public sealed class PingWordsTests
         Assert.Empty(never.LegendEnds);
     }
 
+    /// <summary>The feed goes on showing the last reading of a source that stopped ([S-20968]); a host that does not answer is no such source.</summary>
+    [Fact]
+    public void S21386_no_answer_is_never_the_last_answer_dimmed()
+    {
+        var last = new MeterReading(0.1, "12 ms", true, Value: 12);
+        foreach (var reason in new[] { Str.Shell_Ping_TimedOut, Str.Shell_Ping_Unreachable, Str.Shell_Ping_UnknownHost, Str.Shell_Ping_NotHost })
+        {
+            var silent = new MeterReading(0, "--", false, Value: 0, Reason: $"1.1.1.1 · {reason.Text()}");
+            Assert.Equal(PingStatus.Offline, PingMeter.StatusOf(silent));
+            Assert.Null(MeterStale.Of(silent, last, Span()));
+        }
+    }
+
     [Fact]
     public void S21386_before_the_first_probe_is_back_it_reads()
     {
