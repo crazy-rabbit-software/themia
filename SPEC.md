@@ -17756,7 +17756,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   ([S-1124]: a share 0..100 %, a rate against the span's peak from its floor, doubled for the disk; the network now states
   its rate scale, `ChartScale.Peak(NetworkChartFloor)`), in the reading's role (Caution, Critical; disabled and the stand-in
   line for a thing not on this PC). The network's graph is download and upload together, the Download and Upload widgets'
-  each its own ([S-1195]). Tests `ReadingGraphStylesTests.S17603_`.
+  each its own ([S-1195]).
 - **[S-18910]** **The gauge with its graph behind** (WR-76, owner 2026-12-11: "gauge base style should also have the option
   to have the graph behind"): the gauge base may draw the reading's history behind it as the row item does (`GaugeView.Behind`,
   the item base's `ItemGraphView` at `ItemGraphAt.Behind`): the card's whole box edge to edge, faint (`ItemGraphs.BehindStrength`),
@@ -17774,7 +17774,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   line under the Style picker while the style draws the graph (`GraphedReadingConfig.DrawsGraph`, `MeterMenuLines.Graph`;
   the config offers it only then, `IOffersShared`); no Detailed (an item's graph writes nothing on itself). It changes no
   size and nothing of the item. A type that is none of them is the Area again, said. Tests `ItemGraphTests.S17720_`,
-  `ReadingGraphStylesTests.S17720_`, `ChartLooksTests.S17720_`.
+  `ChartLooksTests.S17720_`.
 - **[S-20100]** **A graph's bars keep their width from the first sample** (WR-135, owner, 2026-12-22: "the disk graph for
   example when it is empty at the beginning the bars are way to wide and overlap."): the chart's model says how many slots
   its plot stands for (`ChartModel.Slots`, the item graph's span), and a column is as wide as its slot asks
