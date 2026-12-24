@@ -255,7 +255,7 @@ public sealed partial class MessageView : Panel
         Laid = lay;
 
         // [S-22521] [S-22529] The glyph says how it stands, never which kind it is.
-        _glyph.Glyph = lay.Form == MessageForm.Icon ? MessageRules.Mark(_state.Kind) : MessageRules.Picture(_state) ?? string.Empty;
+        _glyph.Glyph = (lay.Form == MessageForm.Icon ? MessageRules.Mark(_state) : MessageRules.Picture(_state)) ?? string.Empty;
         _grown.ScaleX = _grown.ScaleY = lay.Scale;
         if (lay.GlyphSize > 0)
         {
@@ -268,7 +268,7 @@ public sealed partial class MessageView : Panel
         _name.TextWrapping = lay.NameLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
         _name.TextAlignment = middle;
         _name.Measure(Of(lay.Name, lay.Scale));
-        _sentence.Text = lay.Wording >= 0 ? Said[lay.Wording] : string.Empty;
+        _sentence.Text = lay.Form == MessageForm.Dash ? MessageLayout.Unsaid : lay.Wording >= 0 ? Said[lay.Wording] : string.Empty;
         Family.Step(_sentence, lay.Caption ? FamilyType.Caption : FamilyType.Body);
         _sentence.TextWrapping = lay.SentenceLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
         _sentence.MaxLines = Math.Max(1, lay.SentenceLines);
@@ -345,6 +345,7 @@ public sealed partial class MessageView : Panel
             _state?.Action?.Glyph is { Length: > 0 })
         {
             Name = _name.Text.Length > 0 ? Text(_name.Text, FamilyType.Caption) : null,
+            Dash = Wide(MessageLayout.Unsaid, FamilyType.Caption),
             Pictured = _state is { } state && MessageRules.Picture(state) is not null,
         };
     }

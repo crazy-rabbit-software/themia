@@ -18094,10 +18094,13 @@ item base's machinery above draws them; what each base is stands in one place, t
   words alone, the mark alone, each centred on both axes in the room it has: under a title bar the body, without one the whole
   card, in a strip the strip's line. No room draws nothing. `MessageLayout.Lay`, pure; the view lays out what it says. Tests
   `MessageBaseTests.S22520_`.
-- **[S-22521]** **Never an empty card**: from 20 x 20 up something legible stands. The mark (`MessageRules.Mark`: a failure's
-  warning, a set-up's add, a quiet one's info; never the kind's own glyph; 16, down to 12) stands alone only where no wording does.
+- **[S-22521]** **Never an empty card**: from 20 x 20 up something legible stands. Where no wording has room, a trouble's
+  mark stands alone (`MessageRules.Mark`: a failure's warning, or its own picture; never the kind's own glyph; 16, down to 12). **A mark
+  stands on trouble alone** (the coordinator's ruling, 2026-12-24): a failed read, a refused access, an error. A set-up, an empty list, a
+  loading one and a thing that is absent ("No habits yet", "No output device", "No list") have none at any size, on a Card as on
+  Transparent; where not even their shortest words fit, "--" stands (`MessageForm.Dash`), as for a value nobody knows, the words in the tooltip.
   Tests `MessageBaseTests.S22521_`.
-- **[S-22522]** **One ladder**: the mark, the reason in its shortest wording, the action, the widget's name over it ([S-22530]), the
+- **[S-22522]** **One ladder**: the mark (or the dash), the reason in its shortest wording, the action, the widget's name over it ([S-22530]), the
   longer wordings up to the whole sentence, all of it on the Body step, the picture, the detail line. Each level says all the one before said, and the
   richest that fits is drawn, so a card that contains another never says less (but where its button first fits, for which the sentence
   shortens, [S-22526]), and never sets its words smaller: they are Body only where
@@ -18112,9 +18115,9 @@ item base's machinery above draws them; what each base is stands in one place, t
   out. The tooltip and the screen reader have the whole sentence. Tests `MessageBaseTests.S22523_`.
 - **[S-22524]** **At the family's sizes, whatever the card's**: the sentence Body, or Caption where Body has no room; the detail
   Caption; the picture 32 over the sentence or 16 beside or over it, never without the whole sentence at Body. Only the shortest
-  wording goes under Caption, to 9, nothing between and nothing under; where 9 has no room the mark stands ([S-22521]). A large card leaves bare room round the message; nothing in it grows. Tests
+  wording goes under Caption, to 9, nothing between and nothing under; where 9 has no room the mark or the dash stands ([S-22521]). A large card leaves bare room round the message; nothing in it grows. Tests
   `MessageBaseTests.S22524_`.
-- **[S-22525]** **Its arrangements, by the box and by whether a title bar stands, never by the kind**: the stack under the 32 picture, else
+- **[S-22525]** **Its arrangements, by the box and by whether a title bar stands, never by the kind** (the pictures are a trouble's alone, [S-22529]): the stack under the 32 picture, else
   the stack under the 16 one, else, where no stack stands, a line with the 16 one beside at most two lines (a button alone beside at most three) and
   the small button. A stack has the wide button where that has room; words on Caption have the small one. The sentence is on as few lines
   as fit, eight at most, broken between its words, never cut. A stack keeps the card's inset over and
@@ -18123,7 +18126,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   (`ItemStateAction.Shorter`), then a square with its glyph (`Glyph`). **The action outranks every longer wording** (the coordinator's
   ruling, 2026-12-24): from the box where the shortest wording and the button fit, beside each other or stacked, the button stands; the
   sentence shortens first and the picture goes before the button does. Where not even that fits, a click on the card runs the action
-  (`MessageView.CardAction`), on a real desktop outside edit mode, as a click that opens ([S-2000]). Tests
+  (`MessageView.CardAction`), on a real desktop outside edit mode, as a click that opens ([S-2000]). A box that shows the button never
+  loses it in a larger one, but where the title bar comes ([S-22528]) and leaves under it too little, in a card under 120 high. Tests
   `MessageBaseTests.S22526_`.
 - **[S-22527]** **Loading is quiet**: the word at the secondary text level, no strong weight, never an ellipsis alone ([S-18672]).
 - **[S-22528]** **A title bar does not follow the state** (the coordinator's ruling, 2026-12-24): whether a card shows its bar is
@@ -18135,7 +18139,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   should not just be used as fillers", which outranks the glyph of the stacked design he chose before, WR-52): a failure's warning, the
   network's without one (`KitScreen.Offline`), Windows' location glyph while that is awaited, the pause of a paused card
   (`ItemListState.Picture`), never the kind's. Loading, an empty list and a set-up say it in words and have the button beside them. Alone, where no word
-  fits, the mark stands for every message ([S-22521]). Retry stands beside a failed load wherever the kind can load again
+  fits, a trouble's mark stands, and "--" for any other ([S-22521]). Retry stands beside a failed load wherever the kind can load again
   (`KitStatePanel.Retry`). `MessageRules.Picture`; tests `MessageBaseTests.S22529_`.
 - **[S-22530]** **A card without a title bar says what failed**: a failed load's shared sentence names nothing
   (`ItemListState.Nameless`), so the widget's title, or a single metric's name, stands over it in Caption wherever the card is high enough for

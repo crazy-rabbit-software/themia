@@ -40,15 +40,14 @@ public enum MessageCase
 public static class MessageRules
 {
     /// <summary>
-    /// [S-22521] The mark of a message with no room for its words: a failure's warning, a set-up's add, a quiet one's info. Never the
-    /// kind's own glyph, which would read as a face (a habit tracker's tick as "all done").
+    /// [S-22521] The mark of a trouble with no room for its words: a failure's warning, else its own picture. Null for a message that is no
+    /// trouble (loading, an empty list, a set-up): it has none at any size. Never the kind's own glyph, which would read as a face.
     /// </summary>
-    public static string Mark(StatusKind kind) => kind switch
+    public static string? Mark(ItemListState state)
     {
-        StatusKind.Problem => Themia.App.Shell.Glyphs.Warning,
-        StatusKind.Setup => Themia.App.Shell.Glyphs.Add,
-        _ => Themia.App.Shell.Glyphs.Info,
-    };
+        ArgumentNullException.ThrowIfNull(state);
+        return state.Kind == StatusKind.Problem ? Themia.App.Shell.Glyphs.Warning : state.Picture;
+    }
 
     /// <summary>
     /// [S-22529] The picture beside a message's words says which trouble it is: the state's own, or a failure's warning. Null for one
@@ -57,7 +56,7 @@ public static class MessageRules
     public static string? Picture(ItemListState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return state.Picture ?? (state.Kind == StatusKind.Problem ? Mark(state.Kind) : null);
+        return state.Picture ?? Mark(state);
     }
 
     /// <summary>[S-22529] A load's own picture: without a network the network's; null: the state's tone decides.</summary>
