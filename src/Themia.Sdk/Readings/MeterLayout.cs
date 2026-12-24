@@ -690,10 +690,12 @@ public static partial class MeterLayout
                 return;
             }
 
-            var y = top - (two ? 2 : 0);
+            // Three lines in a low card stand in its middle, or the last one reaches its foot.
+            var over = two && low && name.Length > 0 ? Math.Floor((_h - (2 * Small) - MeterSteps.Line(MeterStep.BodyStrong)) / 2) : two ? 4 : Head;
+            var y = two && low && name.Length > 0 ? over + Small - 2 : top - (two ? 2 : 0);
             if (name.Length > 0)
             {
-                Parts.Add(new MeterText(new(side, two ? 4 : Head, Math.Min(width, Wide(name, MeterStep.Caption)), Small), [new(name, MeterStep.Caption, ColourRole.TextSecondary)], Cut: true));
+                Parts.Add(new MeterText(new(side, over, Math.Min(width, Wide(name, MeterStep.Caption)), Small), [new(name, MeterStep.Caption, ColourRole.TextSecondary)], Cut: true));
             }
 
             var foot = y;

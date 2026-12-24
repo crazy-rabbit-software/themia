@@ -169,6 +169,18 @@ public sealed class DriveTests
         }
     }
 
+    /// <summary>Three lines in a low card: as much room over them as under them.</summary>
+    [Fact]
+    public void S21454_three_lines_in_a_low_card_stand_in_its_middle()
+    {
+        for (var height = 60; height < 68; height++)
+        {
+            var lines = MeterLayout.Fit(Facts(System, Pc), new MeterRoom(130, height, 0), Segoe).Parts.OfType<MeterText>().Select(t => t.Box).ToList();
+            Assert.Equal(3, lines.Count);
+            Assert.InRange(height - lines.Max(b => b.Y + b.Height) - lines.Min(b => b.Y), 0, 1);
+        }
+    }
+
     /// <summary>The title bar of the natural card: 300 less its insets.</summary>
     [Fact]
     public void S21454_the_title_bar_cuts_the_name_and_keeps_the_letter()
