@@ -12,7 +12,7 @@ public sealed class BatteryFacesTests
 {
     private static readonly BatteryFacts Pen = new("pen", "Surface Slim Pen 2", DeviceKind.Pen, "Pen", 18, true) { State = "Low" };
     private static readonly BatteryFacts Mouse = new("mouse", "MX Master 3S", DeviceKind.Mouse, "Mouse", 64, false);
-    private static readonly BatteryFacts Phone = new("phone", "Pixel 8", DeviceKind.Phone, "Phone", null, false) { Away = "Not connected" };
+    private static readonly BatteryFacts Phone = new("phone", "Pixel 8", DeviceKind.Phone, "Phone", null, false) { Away = "Not connected", AwayShort = "Offline" };
     private static readonly ListAnswer Answer = ListAnswer.Of("2", n => $"{n} connected");
 
     private static ListFace Of(IReadOnlyList<BatteryFacts> devices, ItemStyle style = ItemStyle.DenseList, params ItemPart[] hidden) => BatteryFaces.Of(devices, style, hidden, Answer, "g", Locale.En);
@@ -44,11 +44,14 @@ public sealed class BatteryFacesTests
         var weak = Mouse with { State = "Weak signal" };
         Assert.Null(Of([weak], ItemStyle.List).Reading!.Note);
         Assert.Null(Of([Pen], ItemStyle.ColumnList).Reading!.Note);
+
+        // Without that word the next device's name would stand in its place.
+        Assert.Empty(Of([Pen, Mouse], ItemStyle.ColumnList).Others);
         var bare = Of([Pen], ItemStyle.List, ItemPart.End);
         Assert.Equal((null, Answer), (bare.Reading, bare.Answer));
     }
 
-    /// <summary>[S-22124] An icon's cell says neither "Low" nor "Not connected" at every size, and a low card shows one line of them: no small form says it, or it would go as the card grows.</summary>
+    /// <summary>[S-22124] An icon's cell says no "Low" at every size, and a low card shows one line of them: no small form says it, or it would go as the card grows.</summary>
     [Theory]
     [InlineData(ItemStyle.Grid)]
     [InlineData(ItemStyle.RowList)]
@@ -57,7 +60,7 @@ public sealed class BatteryFacesTests
         var face = Of([Pen, Mouse], style);
         Assert.Equal((null, "18", ColourRole.Critical), (face.Reading!.Note, face.Reading.Bare, face.Reading.Role));
         Assert.Empty(face.Others);
-        Assert.Equal(("Pixel 8", null), (Of([Phone, Pen], style).First!.Name, Of([Phone, Pen], style).First!.End));
+        Assert.Equal(("Pixel 8", "Offline"), (Of([Phone, Pen], style).First!.Name, Of([Phone, Pen], style).First!.End!.Text));
     }
 
     [Fact]

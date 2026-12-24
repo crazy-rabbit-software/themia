@@ -18,12 +18,13 @@ public static class BatteryFaces
         ArgumentNullException.ThrowIfNull(hidden);
         var compact = style is ItemStyle.ColumnList or ItemStyle.Table;
 
-        // An icon's cell says the name and the battery, and a card as low as a small form's shows one line of them: the small forms say no more.
+        // An icon's cell says the name and the battery, and a card as low as a small form's shows one line of them: the small forms say no more. In
+        // Compact, which has no word under the battery, the next device's name would read as that word.
         var cell = style is ItemStyle.Grid or ItemStyle.RowList;
         var face = new ListFace
         {
             Glyph = glyph,
-            Others = cell ? [] : [.. devices.Skip(1).Select(d => d.Name)],
+            Others = cell || compact ? [] : [.. devices.Skip(1).Select(d => d.Name)],
             Row = compact ? 30 : style == ItemStyle.DenseList ? 40 : 60,
         };
         if (devices.Count == 0)
@@ -55,7 +56,7 @@ public static class BatteryFaces
         return face with
         {
             Answer = answer,
-            First = new ListFaceItem(first.Name) { Short = type, End = cell ? null : ItemFact.Of(first.Away.Length > 0 ? first.Away : first.Connected), EndFrom = compact ? ItemRows.Narrow : ItemRows.Slim },
+            First = new ListFaceItem(first.Name) { Short = type, End = ItemFact.Of(first.Away.Length == 0 ? first.Connected : cell ? first.AwayShort : first.Away), EndFrom = compact ? ItemRows.Narrow : ItemRows.Slim },
         };
     }
 }

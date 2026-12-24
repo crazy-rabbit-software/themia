@@ -1,7 +1,9 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 namespace Themia.Sdk.Devices;
 
@@ -17,8 +19,11 @@ public sealed record BatteryFacts(string Id, string Name, DeviceKind Kind, strin
     /// <summary><see cref="State"/> where a line of its own has room for more ("Low, under 20 %"); empty: the same.</summary>
     public string StateLong { get; init; } = string.Empty;
 
-    /// <summary>"Not connected"; empty while it is connected. It stands in the figure's place, whatever parts are left out.</summary>
+    /// <summary>"Not connected"; empty while it is connected. It stands in the figure's place (a table's, in the state's), whatever parts are left out.</summary>
     public string Away { get; init; } = string.Empty;
+
+    /// <summary><see cref="Away"/> in one word ("Offline"), for an icon's cell, in which the whole has no room.</summary>
+    public string AwayShort { get; init; } = string.Empty;
 
     /// <summary>"Connected", for a device that tells no battery; empty where that is not said.</summary>
     public string Connected { get; init; } = string.Empty;
@@ -52,11 +57,14 @@ public static class BatteryItems
     /// <summary>The table's cells, by their place in <see cref="Item.Cells"/>.</summary>
     private const int StateCell = 0, TypeCell = 1;
 
-    /// <summary>[S-22123] A table's columns in the order they matter: the device, its battery, its state, its type.</summary>
+    /// <summary>
+    /// [S-22123] A table's columns in the order they matter: the device, its battery, its state, its type. A name gives way to the battery alone, whether
+    /// or not that has its bar (<see cref="ItemField.Bare"/>); the others wait until it has the room of <see cref="ItemRows.NameWhole"/>.
+    /// </summary>
     public static IReadOnlyList<ItemField> Fields(string device, Locale locale) =>
     [
-        new(ItemPart.Title, Title: device),
-        new(ItemPart.End, Title: Strings.Get(locale, Str.WidgetsC_Power_Battery), Right: true),
+        new(ItemPart.Title, Title: device) { Least = ItemRows.NameWhole },
+        new(ItemPart.End, Title: Strings.Get(locale, Str.WidgetsC_Power_Battery), Right: true) { Bare = double.PositiveInfinity },
         new(ItemPart.Subtitle, StateCell, Strings.Get(locale, Str.Details_Battery_Status)),
         new(ItemPart.Subtitle, TypeCell, Strings.Get(locale, Str.Details_Drive_Type)),
     ];
@@ -71,15 +79,17 @@ public static class BatteryItems
         var table = style == ItemStyle.Table;
         var connected = percent is null && !away ? facts.Connected : string.Empty;
 
-        // An icon's cell is too narrow for the words in most sizes: they are a fact there, whole or not at all.
+        // An icon's cell is too narrow for the words: it says them in one. A table says them in the state's column, or the battery's would be as wide as
+        // they are and stand in no narrow card.
         var cell = style is ItemStyle.Grid or ItemStyle.RowList;
-        var end = away ? cell ? null : ItemEnd.Text(facts.Away)
-            : percent is { } read ? ItemEnd.Percent(locale, read / 100.0)
-            : connected.Length > 0 && !table ? ItemEnd.Text(connected) : null;
+        var details = !hidden.Contains(ItemPart.Subtitle);
+        var end = percent is { } read ? ItemEnd.Percent(locale, read / 100.0)
+            : table && (details || !away) ? ItemEnd.Text(LevelCard.Unknown)
+            : away ? ItemEnd.Text(cell ? facts.AwayShort : facts.Away)
+            : connected.Length > 0 ? ItemEnd.Text(connected) : null;
 
         // With the figure left out, why there is none still stands: on the line of facts.
-        var why = away && (cell || hidden.Contains(ItemPart.End)) ? facts.Away : string.Empty;
-        var details = !hidden.Contains(ItemPart.Subtitle);
+        var why = away && hidden.Contains(ItemPart.End) ? facts.Away : string.Empty;
         var (type, state) = details ? (facts.Type, away ? string.Empty : facts.State) : (string.Empty, string.Empty);
         var own = string.Equals(type, facts.Name, StringComparison.CurrentCultureIgnoreCase) ? string.Empty : type;
         return new Item(
@@ -94,7 +104,7 @@ public static class BatteryItems
         {
             Lines = Lines(own, away ? facts.Away : string.Empty, state, details && facts.StateLong.Length > 0 && !away ? facts.StateLong : state, why, ItemDensities.Of(style), percent is not null && !hidden.Contains(ItemPart.Bar)),
             Facts = [.. new[] { ItemFact.Of(why) is { } reason ? reason with { Uncut = true } : null, ItemFact.Of(state), ItemFact.Of(own) }.OfType<ItemFact>()],
-            Cells = table ? [new(state.Length > 0 ? state : details ? facts.Connected : string.Empty), new(type)] : [],
+            Cells = table ? [new(state.Length > 0 ? state : !details ? string.Empty : away ? facts.Away : facts.Connected), new(type)] : [],
         };
     }
 
@@ -131,6 +141,10 @@ public static class BatteryItems
         var third = new ItemLine(ItemFact.Of(type), ItemFact.Of(stateLong));
         return lines with { Third = third.IsEmpty ? null : third, Slim = lines with { Third = line } };
     }
+
+    /// <summary>[S-22126] What the title bar says rolled up: the open bar's <paramref name="phrase"/> in its own colour; nothing where that is nothing.</summary>
+    public static IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(ItemFact? phrase)
+        => phrase is null ? [] : [[.. phrase.Runs.Select(r => new MeterRun(r.Text, MeterStep.Caption, r.Role))]];
 
     /// <summary>
     /// [S-22122] The order of a list of devices by what matters: connected ones by their battery, the emptiest first, then those that tell

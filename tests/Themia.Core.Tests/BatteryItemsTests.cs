@@ -18,7 +18,7 @@ public sealed class BatteryItemsTests
     private static readonly BatteryFacts Pen = new("pen", "Surface Slim Pen 2", DeviceKind.Pen, "Pen", 18, true) { State = "Low", StateLong = "Low, under 20%", Connected = "Connected" };
     private static readonly BatteryFacts Mouse = new("mouse", "MX Master 3S", DeviceKind.Mouse, "Mouse", 64, false) { Connected = "Connected" };
     private static readonly BatteryFacts Quiet = new("quiet", "Old Speaker", DeviceKind.Audio, "Audio", null, false) { Connected = "Connected" };
-    private static readonly BatteryFacts Phone = new("phone", "Pixel 8", DeviceKind.Phone, "Phone", 80, false) { Away = "Not connected" };
+    private static readonly BatteryFacts Phone = new("phone", "Pixel 8", DeviceKind.Phone, "Phone", 80, false) { Away = "Not connected", AwayShort = "Offline" };
 
     private static Item Of(BatteryFacts facts, ItemStyle style, params ItemPart[] hidden) => BatteryItems.Of(facts, style, hidden, Locale.En);
 
@@ -93,15 +93,25 @@ public sealed class BatteryItemsTests
         Assert.Equal([Phone.Name, "Not connected"], Lay(Phone, density, 200, ItemPart.Subtitle).Pieces.Select(p => p.Words.Text));
     }
 
-    /// <summary>[S-22120] A cell says "Not connected" whole or says the type: never the start of the words.</summary>
+    /// <summary>[S-22120] A cell of every size says that a device is not connected where the others have their battery, in a word that fits.</summary>
     [Fact]
-    public void S22120_a_cell_never_cuts_not_connected()
+    public void S22120_a_cell_says_not_connected_in_one_word_at_every_size()
     {
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
         {
-            var item = Of(Phone, style);
-            Assert.Null(item.End);
-            Assert.Equal([("Not connected", true), ("Phone", false)], item.Facts!.Select(f => (f.Text, f.Uncut)));
+            foreach (var size in Enum.GetValues<DesktopIconSize>())
+            {
+                foreach (var layout in BatteryItems.IconLayouts)
+                {
+                    var icon = ItemCells.Icons(size, layout, value: true).Icon!;
+                    var lay = ItemRows.Cell(Of(Phone, style), icon, icon.Cell.Width, icon.Cell.Height, Measure);
+                    Assert.Equal("Offline", At(lay, ItemPieceAt.End));
+                    Assert.True(Measure.Of(lay[ItemPieceAt.End]!.Words, lay[ItemPieceAt.End]!.Step) <= lay[ItemPieceAt.End]!.Box.Width);
+                }
+            }
+
+            // With the battery left out the words are a fact, whole or not there.
+            Assert.Equal([("Not connected", true), ("Phone", false)], Of(Phone, style, ItemPart.End).Facts!.Select(f => (f.Text, f.Uncut)));
         }
     }
 
@@ -135,19 +145,48 @@ public sealed class BatteryItemsTests
         => Assert.DoesNotContain(Lay(Pen, ItemDensity.Regular, 300, ItemPart.Subtitle).Pieces, p => p.At is not (ItemPieceAt.Name or ItemPieceAt.End));
 
     [Fact]
-    public void S22123_a_table_says_the_state_in_its_column_and_not_connected_where_the_battery_would_stand()
+    public void S22123_a_table_says_not_connected_in_the_states_column_and_a_battery_nobody_told_as_none()
     {
         string[] Cells(BatteryFacts facts) => [.. Of(facts, ItemStyle.Table).Cells.Select(c => c.Text)];
         Assert.Equal(["Low", "Pen"], Cells(Pen));
         Assert.Equal(["Connected", "Mouse"], Cells(Mouse));
         Assert.Equal(["Connected", "Audio"], Cells(Quiet));
-        Assert.Null(Of(Quiet, ItemStyle.Table).End);
+        Assert.Equal(["Not connected", "Phone"], Cells(Phone));
+        Assert.Equal(("--", "--", true), (Of(Quiet, ItemStyle.Table).End!.Value, Of(Phone, ItemStyle.Table).End!.Value, Of(Phone, ItemStyle.Table).Muted));
 
-        // The battery's column stands before the state's leaves, so the words are never lost to a narrow card.
-        Assert.Equal(["", "Phone"], Cells(Phone));
-        Assert.Equal("Not connected", Of(Phone, ItemStyle.Table).End!.Value);
+        // Without the state's column the words have the battery's.
+        Assert.Equal("Not connected", Of(Phone, ItemStyle.Table, ItemPart.Subtitle).End!.Value);
         Assert.Equal([ItemPart.Title, ItemPart.End, ItemPart.Subtitle, ItemPart.Subtitle], BatteryItems.Fields("Device", Locale.En).Select(f => f.Part));
         Assert.Equal(["Device", "Battery", "Status", "Type"], BatteryItems.Fields("Device", Locale.En).Select(f => f.Title));
+    }
+
+    /// <summary>[S-22123] The battery stands from the narrowest table with the name cut for it; its bar, the state and the type come only beside a whole name.</summary>
+    [Fact]
+    public void S22123_a_name_gives_way_to_the_battery_and_to_nothing_else()
+    {
+        var fields = BatteryItems.Fields("Device", Locale.En);
+        double[] wide = [150, 88, 78, 60];
+        var before = 0;
+        for (var inner = 136; inner <= 800; inner++)
+        {
+            // As the list hands it on: the figure without its bar 36.
+            var columns = ItemTable.Choose([.. fields.Select((f, i) => (f.Part == ItemPart.End ? f with { Bare = 36 } : f, wide[i]))], f => fields.ToList().FindIndex(x => x.Part == f.Part && x.Cell == f.Cell), inner, lead: true);
+            var texts = columns.Where(c => c.Part != ItemPart.Lead).ToList();
+            Assert.Contains(texts, c => c.Part == ItemPart.End);
+            Assert.True(texts[0].Width >= 150 || (texts.Count == 2 && texts[1].Barless), $"{inner}");
+            Assert.True(texts.Count >= before, $"{inner}");
+            before = texts.Count;
+        }
+
+        Assert.Equal(4, before);
+    }
+
+    [Fact]
+    public void S22126_rolled_up_the_bar_says_the_open_ones_phrase_in_its_colour()
+    {
+        var run = Assert.Single(Assert.Single(BatteryItems.Rolled(ItemFact.Of("1 low", ColourRole.Critical))));
+        Assert.Equal(("1 low", ColourRole.Critical), (run.Text, run.Role));
+        Assert.Empty(BatteryItems.Rolled(null));
     }
 
     [Fact]
@@ -187,7 +226,7 @@ public sealed class BatteryItemsTests
             yield return "its type";
         }
 
-        if (Says(facts.Away) || Says(facts.Connected))
+        if (Says(facts.Away) || Says(facts.AwayShort) || Says(facts.Connected))
         {
             yield return "its connection";
         }
