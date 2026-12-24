@@ -256,12 +256,12 @@ public sealed class CalendarCardsTests
     [Fact]
     public void S21834_a_low_wide_year_has_the_rows_of_a_narrower_ones_list()
     {
-        for (var height = 180.0; height < 240; height += Step)
+        for (var height = 170.0; height < 300; height += Step)
         {
-            // The narrower card's list has a heading of 30 first. The two lines of the headline here cost less than half a row more.
+            // The narrower card's list has a heading of 30 first.
             var list = Assert.Single(Year(YearCard.BesideWidth, height).Parts, p => p.Part == YearPart.List).Box.Height - 30;
             var rows = Assert.Single(Year(YearCard.LowWidth, height).Parts, p => p.Part == YearPart.Rows).Box.Height;
-            Assert.True(rows >= list - 12, $"{height}: {rows} for {list}");
+            Assert.True(rows >= list, $"{height}: {rows} for {list}");
         }
     }
 
@@ -347,7 +347,7 @@ public sealed class CalendarCardsTests
                 YearPart.Dates => ["days"],
                 YearPart.Name when dated && (p.Lines > 1 || p.Box.Width >= 236) => ["name", "days"],
                 YearPart.Name => ["name"],
-                YearPart.Line => p.Box.Width >= 296 ? ["when", "name", "days"] : ["when"],
+                YearPart.Line => p.Box.Width >= 268 ? ["when", "name", "days"] : ["when"],
                 YearPart.Months => ["months"],
                 YearPart.Rows or YearPart.List => ["after"],
                 _ => [],
