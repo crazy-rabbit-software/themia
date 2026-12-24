@@ -57,12 +57,24 @@ public static class AgendaBoard
         {
             var wide = facts.Wide(when, BoardWords.Strong);
             var shows = wide + BoardSheet.Of(60) <= room;
-            sheet.Add(new BoardFill(new GraphBox(side, (height - BoardSheet.Of(16)) / 2, 2, BoardSheet.Of(16)), BoardPaint.Calendar, Colour: row.Colour, Radius: 1));
-            sheet.Text(side + FamilySpace.S2, (height - body) / 2, room - FamilySpace.S2 - (shows ? wide + FamilySpace.S2 : 0), FamilyType.Body, [new EventPiece(row.Name, ColourRole.TextPrimary)], opens: next);
-            if (shows)
+            if (!shows)
             {
-                sheet.Text(width - side - wide, (height - caption) / 2, wide, BoardWords.Strong, [new EventPiece(when, ColourRole.TextPrimary, true)], BoardAlign.End);
+                // No room for both on one line: how long until, which every smaller card says, and the name on a line under it.
+                if (height < BoardSheet.Of(40))
+                {
+                    BoardWords.Centre(sheet, width, height, facts, (when, when), (Short(facts, next), Short(facts, next)));
+                    return sheet.Parts;
+                }
+
+                var over = Math.Round((height / 2) - caption);
+                sheet.Text(side, over, room, BoardWords.Strong, [new EventPiece(BoardWords.Pick([when], BoardWords.Strong, room, facts.Wide) ?? Short(facts, next), ColourRole.TextPrimary, true)]);
+                sheet.Text(side, over + caption, room, FamilyType.Caption, [new EventPiece(row.Name, ColourRole.TextSecondary)], opens: next);
+                return sheet.Parts;
             }
+
+            sheet.Add(new BoardFill(new GraphBox(side, (height - BoardSheet.Of(16)) / 2, 2, BoardSheet.Of(16)), BoardPaint.Calendar, Colour: row.Colour, Radius: 1));
+            sheet.Text(side + FamilySpace.S2, (height - body) / 2, room - wide - (2 * FamilySpace.S2), FamilyType.Body, [new EventPiece(row.Name, ColourRole.TextPrimary)], opens: next);
+            sheet.Text(width - side - wide, (height - caption) / 2, wide, BoardWords.Strong, [new EventPiece(when, ColourRole.TextPrimary, true)], BoardAlign.End);
         }
         else if (width >= BoardSheet.Of(180))
         {
@@ -73,15 +85,23 @@ public static class AgendaBoard
         {
             var start = facts.Wide(row.Start, FamilyType.BodyStrong);
             var both = facts.Wide(when, BoardWords.Strong) + start + FamilySpace.S2 <= room;
-            var two = height >= body + (2 * caption);
-            var top = Math.Round((height - body - ((two ? 2 : 1) * caption)) / 2);
-            sheet.Text(side, top, start, FamilyType.BodyStrong, row.Start);
+
+            // Where how long until has no room beside the time it stands under it, as in the tile; in the lowest card all three are small.
+            var first = both || height >= body + (2 * caption) ? body : caption;
+            var heads = both ? first : first + caption;
+            var named = Math.Clamp((int)Math.Floor((height - heads) / caption), 1, 2);
+            var top = Math.Round((height - heads - (named * caption)) / 2);
+            sheet.Text(side, top, both ? start : room, first < body ? BoardWords.Strong : FamilyType.BodyStrong, row.Start);
             if (both)
             {
                 sheet.Text(side + start + FamilySpace.S2, top + ((body - caption) / 2), room - start - FamilySpace.S2, BoardWords.Strong, [new EventPiece(when, ColourRole.TextPrimary, true)]);
             }
+            else
+            {
+                sheet.Text(side, top + first, room, BoardWords.Strong, [new EventPiece(BoardWords.Pick([when], BoardWords.Strong, room, facts.Wide) ?? Short(facts, next), ColourRole.TextPrimary, true)]);
+            }
 
-            sheet.Text(side, top + body, room, FamilyType.Caption, [new EventPiece(row.Name, ColourRole.TextSecondary)], lines: two ? 2 : 1, opens: next);
+            sheet.Text(side, top + heads, room, FamilyType.Caption, [new EventPiece(row.Name, ColourRole.TextSecondary)], lines: named, opens: next);
         }
         else
         {
@@ -107,7 +127,7 @@ public static class AgendaBoard
         }
 
         var after = lines.SkipWhile(l => l.Row is not { Next: true }).Skip(1).ToList();
-        var top = BoardSheet.Of(44) + (named * caption) + FamilySpace.S2;
+        var top = BoardSheet.Of(44) + (named * caption) + FamilySpace.S1;
         BoardRows.Lay(sheet, facts, after, 0, new GraphBox(0, top, width, height - top - FamilySpace.S1), l => BoardRows.HeightOf(l, width, EventRowLayout.Dense, EventRowLayout.Regular));
     }
 
@@ -123,6 +143,14 @@ public static class AgendaBoard
             var y = Math.Round((height - BoardSheet.LineOf(step) - EventRowLayout.QuietLine) / 2);
             sheet.Text(BoardSheet.Side, y, width - (2 * BoardSheet.Side), step, LocaleFormat.Date(facts.Locale, first.Day, DateStyle.WeekdayMonthDayShort), ColourRole.TextSecondary);
             sheet.Add(new BoardRow(new GraphBox(0, y + BoardSheet.LineOf(step), width, EventRowLayout.QuietLine), first.Row!, Joins: false));
+            return;
+        }
+
+        var inside = width - (2 * BoardSheet.Side);
+        if (width >= BoardSheet.Of(100) && height >= BoardSheet.Of(40) && facts.Wide(none, BoardWords.Strong) > inside)
+        {
+            // On two lines between the insets before it comes nearer to the sides than every other word does.
+            sheet.Text(BoardSheet.Side, (height / 2) - BoardSheet.Caption, inside, FamilyType.Caption, [new EventPiece(none, ColourRole.TextSecondary)], BoardAlign.Centre, lines: 2);
             return;
         }
 
