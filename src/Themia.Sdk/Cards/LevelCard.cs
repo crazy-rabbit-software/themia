@@ -34,6 +34,9 @@ public sealed record LevelSaid(string Name, string Short, LevelState State, doub
     /// <summary>The line of context after the name (the output, the other screen); empty: none.</summary>
     public string Context { get; init; } = string.Empty;
 
+    /// <summary>The context at its widest ("Back to 100%"): whether it stands is decided by this, never by the level of the moment.</summary>
+    public string ContextWidest { get; init; } = string.Empty;
+
     /// <summary>Whether the context is a name, which may end in an ellipsis; a sentence stands whole or not at all.</summary>
     public bool ContextCuts { get; init; }
 
@@ -170,7 +173,10 @@ public static class LevelCard
         var (body, strong) = (FamilyType.Body, FamilyType.BodyStrong);
         var (top, line) = (y + CardForms.Of(LineText), Math.Ceiling(body.LineHeight));
         GraphBox button = default;
-        if (Presses(said) && right - left >= Least(said, body, strong, FamilySpace.GlyphGap, wide) + FamilySpace.ColumnGap + FamilyShape.SmallButton)
+        var beside = Held(said, strong, wide) + FamilySpace.GlyphGap;
+
+        // The button never shortens a name that is whole without it.
+        if (Presses(said) && right - left >= wide(Named(said, right - left - beside, body, wide), body) + beside + FamilySpace.ColumnGap + FamilyShape.SmallButton)
         {
             button = Square(right, top, line);
             right = button.X - FamilySpace.ColumnGap;
@@ -251,7 +257,7 @@ public static class LevelCard
             return;
         }
 
-        var whole = wide(said.Context, FamilyType.Caption);
+        var whole = Math.Max(wide(said.Context, FamilyType.Caption), wide(said.ContextWidest, FamilyType.Caption));
         if (whole <= room.Width || (said.ContextCuts && room.Width >= LeastContext))
         {
             texts.Add(new LevelText(room, FactValue.Plain(said.Context), FamilyType.Caption, ColourRole.TextSecondary, across));
@@ -298,7 +304,7 @@ public static class LevelCard
                 var held = Math.Min(Math.Max(value, Held(said, figure, wide)), room - named - FamilySpace.S1);
                 var rail = room - named - held - (2 * FamilySpace.ColumnGap);
                 return (Of(
-                    rail >= LeastRail ? new GraphBox(side + named + FamilySpace.ColumnGap, CardForms.Middle(height, FamilyShape.Track), rail, FamilyShape.Track) : default,
+                    rail >= LeastRail && LowRail(width, said, wide, bare) >= LeastRail ? new GraphBox(side + named + FamilySpace.ColumnGap, CardForms.Middle(height, FamilyShape.Track), rail, FamilyShape.Track) : default,
                     default,
                     new LevelText(Across(side, named), FactValue.Plain(name), caption, ColourRole.TextPrimary),
                     new LevelText(Across(width - side - held, held), says, figure, FigureRole(said), TextSide.End)), true);
@@ -331,9 +337,10 @@ public static class LevelCard
             return new LevelPart(said, [new LevelText(new GraphBox(0, top, width, line), says, strong, FigureRole(said), TextSide.Centre)], default, false, default, default);
         }
 
+        // The rail first, then the button beside it: a wider line only adds.
         var right = width - side;
         GraphBox button = default;
-        if (Presses(said) && width >= CardForms.Of(160))
+        if (Presses(said) && LowRail(width - FamilyShape.SmallButton - FamilySpace.ColumnGap, said, wide, bare) >= LeastRail)
         {
             button = Square(right, top, line);
             right = button.X - FamilySpace.ColumnGap;
@@ -353,6 +360,16 @@ public static class LevelCard
             Drags(said),
             button,
             default);
+    }
+
+    /// <summary>
+    /// What a Body line <paramref name="width"/> wide leaves for its rail between the name and the figure: the Caption line has one only where this
+    /// has, so a higher card never loses it.
+    /// </summary>
+    private static double LowRail(double width, LevelSaid said, TextWidth wide, bool bare)
+    {
+        var room = width - (2 * CardForms.Side(bare)) - Held(said, FamilyType.BodyStrong, wide);
+        return room - wide(Named(said, room - FamilySpace.ColumnGap, FamilyType.Body, wide), FamilyType.Body) - (2 * FamilySpace.ColumnGap);
     }
 
     /// <summary>The one centred form: the name over the figure over a bar; too narrow for a name, the figure alone.</summary>
