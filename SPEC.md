@@ -17746,7 +17746,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   alike): the type's glyph a mark of 16 at every size, the name, the battery the figure and the bar, Critical while low, and one word of
   its state ("Low", else what the kind has to say). Not connected: the name secondary, the glyph tertiary, "Not connected" in Caption in
   the figure's place, no figure and no bar; with the percentage left out it stands on the line of facts (in Compact behind the name, [S-22121]).
-  An icon's cell says the words whole or the type in their place, never their start.
+  An icon's cell of every size says "Offline" there, a table says the words in its Status column; where they have no room the quiet name and glyph say it.
   Connected without a battery: "Connected" in the figure's place, no bar. An unknown type and a type that repeats the name are not said.
 - **[S-22121]** Its lines: Compact name, state else type | battery; Dense name | battery, then "Pen · Low" | the bar; Regular name | battery,
   the bar, then type | state in its longer wording. Compact says its fact from 380 wide, behind a name that stands whole ([S-21592]): beside one of up to 32 letters it is there, and splits into columns only where
@@ -17756,13 +17756,16 @@ widget's individuality, WR-16 retired; this shared design is the device family's
 - **[S-22122]** Its order (`BatteryItems.Order`): connected ones by their battery, the emptiest first, then those that tell none, last
   those not connected.
 - **[S-22123]** Its table: Device, Battery with its bar, Status, Type, given room in that order, a battery by the
-  width of "100 %" ([S-21593]). Nothing to say is an empty
-  place. "Not connected" stands in the Battery column, which stands before Status leaves for want of room.
+  width of "100 %" ([S-21593]); they stand Device, Status, Type, Battery, the figure at the right end as in a list's item. A narrow table keeps the battery and
+  shortens the name; the bar, Status and Type come only beside a name that stands whole (32 letters, `ItemRows.NameWhole`). "Not connected" is a Status; a
+  battery nobody told is "--".
 - **[S-22124]** Its small forms (`BatteryFaces`, root [S-22110]): the first device's battery with its bar and "Low", named by its type where the name has
   no room; the width is that of "100 %", never today's. A first device that shows no battery: the kind's count over its name, never a count of none.
-  Of a Grid and a Horizontal list they say the name and the battery alone, as a cell does: neither "Low" nor the next device.
+  Of a Grid and a Horizontal list they say the name and the battery alone, as a cell does: neither "Low" nor the next device; in Compact and a table not the next device, which would stand where "Low" does.
 - **[S-22125]** A Grid and a Horizontal list offer the name below the glyph or beside it, never the glyph alone; a stored Icon only is the name below
   ([S-22482]). Tests `BatteryItemsTests`, `BatteryFacesTests`.
+- **[S-22126]** Its title bar's phrase stands whole or not at all: "1" without its word says nothing. Rolled up the bar says the same phrase in the same
+  colour (`BatteryItems.Rolled`), and one too narrow for the title has the short one ("Bluetooth", "Batteries"). Test `BatteryItemsTests.S22126_`.
 - **[S-16633]** **One size, the last cut** (WR-4, WR-6): an item is 60 (the inset, 36, the inset; its bar between its lines, [S-21592]), at every size of its card. A list lays them down (each the card's whole width from its top edge,
   touching, WR-1..WR-3, as many as the card reaches, the last cut by its foot; in columns from 600, [S-21600]) (`ItemLayout.Lay`).
   Items past the card are scrolled to ([S-16955]). Tests `ItemBaseTests.S16633_`.
@@ -18432,8 +18435,8 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   (Until 2026-12-22 it was cut to 48 to keep three icons: "Screen time ap…".) Tests `RollUpsTests.S20453_`.
 - **[S-20166]** **What each says**: a fence, a folder, the recent files and a file query the icons of what they hold, in their order; notes how many this PC keeps; a calendar how many events today has; the scratchpad nothing; mail the unread messages of its
   list; contacts the people it lists; tasks the late and today's ones, else how many are open, in the words of the open
-  card's bar (its module's [S-22087]); Bluetooth how many of its devices are connected; the feed how many headlines it holds; Device
-  batteries how many are low ([S-20410]); Drives how many there are ([S-20411]); Network adapters how many have an address ([S-20412]);
+  card's bar (its module's [S-22087]); Bluetooth its open bar's phrase ([S-22126]); the feed how many headlines it holds; Device
+  batteries how many are low, in words ([S-20410]); Drives how many there are ([S-20411]); Network adapters how many have an address ([S-20412]);
   Top processes nothing; Screen time apps the icons of the five busiest, none without time ([S-20414]); the mixer how many
   apps are playing ([S-20415]); the forecast the skies of the next five days it has a reading for, today first ([S-20416]);
   the clipboard how many entries it keeps, never a word of one ([S-20430]); Meetings how many are left today ([S-20434]); Notifications
