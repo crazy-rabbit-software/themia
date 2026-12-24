@@ -109,7 +109,8 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         card = card with { Context = context };
         if (points.Count == 0)
         {
-            return card;
+            // Without its hours a large card has no course to draw: there it draws the bands, as the other steps do.
+            return card with { Picture = card.SmallPicture };
         }
 
         var rows = new List<FactLine>();
