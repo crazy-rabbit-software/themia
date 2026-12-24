@@ -16,5 +16,8 @@
   "widgetsB.email.moveToJunk": "ย้ายไปที่อีเมลขยะ",
   "widgetsB.email.noReplyAddress": "ไม่มีที่อยู่ให้ตอบกลับ",
   "widgetsB.time.dateTime": "{date} {time}",
-  "email.setup.sentence": "เพิ่มบัญชีเพื่อแสดงอีเมลของคุณ"
+  "email.setup.sentence": "เพิ่มบัญชีเพื่อแสดงอีเมลของคุณ",
+  "email.head.unread": {
+    "other": "{count} ยังไม่ได้อ่าน"
+  }
 }

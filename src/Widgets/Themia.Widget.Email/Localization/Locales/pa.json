@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "ਜੰਕ ਵਿੱਚ ਭੇਜੋ",
   "widgetsB.email.noReplyAddress": "ਜਵਾਬ ਦੇਣ ਲਈ ਕੋਈ ਪਤਾ ਨਹੀਂ ਹੈ।",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "ਆਪਣੀ ਮੇਲ ਦਿਖਾਉਣ ਲਈ ਖਾਤਾ ਜੋੜੋ"
+  "email.setup.sentence": "ਆਪਣੀ ਮੇਲ ਦਿਖਾਉਣ ਲਈ ਖਾਤਾ ਜੋੜੋ",
+  "email.head.unread": {
+    "one": "{count} ਨਾ-ਪੜ੍ਹਿਆ",
+    "other": "{count} ਨਾ-ਪੜ੍ਹੇ"
+  }
 }

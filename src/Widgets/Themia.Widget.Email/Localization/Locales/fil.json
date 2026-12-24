@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "Ilipat sa Junk",
   "widgetsB.email.noReplyAddress": "Walang address na masasagot.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Magdagdag ng account para ipakita ang iyong mail"
+  "email.setup.sentence": "Magdagdag ng account para ipakita ang iyong mail",
+  "email.head.unread": {
+    "one": "{count} hindi pa nabasa",
+    "other": "{count} hindi pa nabasa"
+  }
 }

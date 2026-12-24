@@ -17,5 +17,8 @@
   "widgetsB.email.moveToJunk": "Alihkan ke Sarap",
   "widgetsB.email.noReplyAddress": "Tiada alamat untuk dibalas.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Tambah akaun untuk menunjukkan mel kamu"
+  "email.setup.sentence": "Tambah akaun untuk menunjukkan mel kamu",
+  "email.head.unread": {
+    "other": "{count} belum dibaca"
+  }
 }

@@ -16,5 +16,11 @@
   "widgetsB.email.moveToJunk": "Przenieś do wiadomości-śmieci",
   "widgetsB.email.noReplyAddress": "Brak adresu, na który można odpowiedzieć.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Dodaj konto, aby zobaczyć swoją pocztę"
+  "email.setup.sentence": "Dodaj konto, aby zobaczyć swoją pocztę",
+  "email.head.unread": {
+    "one": "{count} nieprzeczytana",
+    "few": "{count} nieprzeczytane",
+    "many": "{count} nieprzeczytanych",
+    "other": "{count} nieprzeczytanych"
+  }
 }

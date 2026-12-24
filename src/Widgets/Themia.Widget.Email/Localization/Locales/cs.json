@@ -17,5 +17,10 @@
   "widgetsB.email.moveToJunk": "Přesunout do nevyžádané pošty",
   "widgetsB.email.noReplyAddress": "Není adresa, na kterou by šlo odpovědět.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Přidej účet, ať se zobrazí tvoje pošta"
+  "email.setup.sentence": "Přidej účet, ať se zobrazí tvoje pošta",
+  "email.head.unread": {
+    "one": "{count} nepřečtená",
+    "few": "{count} nepřečtené",
+    "other": "{count} nepřečtených"
+  }
 }

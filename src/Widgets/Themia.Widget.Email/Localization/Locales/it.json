@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "Sposta in Posta indesiderata",
   "widgetsB.email.noReplyAddress": "Non c’è un indirizzo a cui rispondere.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Aggiungi un account per vedere la tua posta"
+  "email.setup.sentence": "Aggiungi un account per vedere la tua posta",
+  "email.head.unread": {
+    "one": "{count} da leggere",
+    "other": "{count} da leggere"
+  }
 }

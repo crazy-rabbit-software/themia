@@ -136,6 +136,39 @@ public sealed class EmailItemTests
     }
 
     [Fact]
+    public void S22044_a_compact_line_gives_its_room_to_the_subject_before_the_account()
+    {
+        var measure = new ItemMeasure((text, step) => Math.Ceiling(text.Length * step.FontSize * 0.5), step => step.LineHeight * 0.75);
+        var item = Drawn(Message(true), ItemDensity.Compact, merged: true);
+        ItemPieceAt[] Parts(double width) => [.. ItemRows.Lay(item, item.Lines!, ItemDensity.Compact, width, ItemLayout.RowNatural(ItemDensity.Compact), measure).Pieces.Select(p => p.At)];
+
+        // Never the account without the subject; both from 400.
+        for (var width = 110d; width <= 800; width += 10)
+        {
+            Assert.True(!Parts(width).Contains(ItemPieceAt.Before) || Parts(width).Contains(ItemPieceAt.Also) || width >= ItemRows.WideFrom, $"the account alone at {width}");
+        }
+
+        Assert.DoesNotContain(ItemPieceAt.Before, Parts(390));
+        Assert.Contains(ItemPieceAt.Before, Parts(400));
+
+        // On two lines the account has the sender's line to itself.
+        Assert.Equal(ItemRows.Narrow, Drawn(Message(true), merged: true).Lines!.BeforeFrom);
+    }
+
+    [Fact]
+    public void S22050_a_stored_style_no_longer_offered_draws_the_list()
+    {
+        // The kinds of list Mail had, and what no build ever wrote: a load repairs each ([S-6004]) and a List is drawn.
+        foreach (var style in Enum.GetValues<ItemStyle>().Append((ItemStyle)(-1)).Append((ItemStyle)99).Where(s => s != ItemStyle.Table))
+        {
+            var stored = new EmailConfig { Style = style };
+            WidgetStyles.Repair(stored);
+            stored.Repair();
+            Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (((IItemListLayout)stored).Kind, ((IItemList)stored).Arrangement));
+        }
+    }
+
+    [Fact]
     public void S22045_the_first_words_are_shown_on_a_new_list_and_leave_with_their_switch()
     {
         Assert.Empty(new EmailConfig().HiddenDetails);
@@ -180,6 +213,33 @@ public sealed class EmailItemTests
         var none = MailSpec.Face([], 0, new EmailConfig(), Locale.En);
         Assert.Equal(("0 unread", true), (none.Answer!.Said, none.First is null));
     }
+
+    [Fact]
+    public void S22047_the_count_is_said_in_every_language_and_its_word_stands_alone()
+    {
+        foreach (var locale in LanguageResolver.All)
+        {
+            foreach (var count in new[] { 0, 1, 2, 3, 5, 12 })
+            {
+                var answer = MailSpec.Face([], count, new EmailConfig(), locale).Answer!;
+                var (figure, said, word) = (answer.Figure, answer.Said, answer.Word);
+                Assert.True(said.Contains(figure, StringComparison.Ordinal) && word.Length > 0 && !word.Any(char.IsDigit) && !word.Contains('{'), $"{locale} {count}: {said} / {word}");
+                Assert.True(locale == Locale.En || word != "unread", $"{locale} says it in English");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(20, 20, true)]
+    [InlineData(80, 20, true)]
+    [InlineData(40, 60, true)]
+    [InlineData(60, 60, true)]
+    [InlineData(100, 300, true)]
+    [InlineData(110, 60, false)]
+    [InlineData(200, 30, false)]
+    [InlineData(300, 250, false)]
+    public void S22048_an_empty_folder_is_a_count_where_its_sentence_has_no_room(double width, double height, bool counts)
+        => Assert.Equal(counts, MailSpec.CountsNone(width, height));
 
     [Fact]
     public void S22046_a_new_card_is_five_messages_and_the_half_of_a_sixth_under_the_head()

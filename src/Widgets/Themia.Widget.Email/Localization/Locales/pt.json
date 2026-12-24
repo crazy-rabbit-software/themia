@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "Mover para Lixo Eletrônico",
   "widgetsB.email.noReplyAddress": "Não há endereço para responder.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Adicione uma conta para ver seu e-mail"
+  "email.setup.sentence": "Adicione uma conta para ver seu e-mail",
+  "email.head.unread": {
+    "one": "{count} não lida",
+    "other": "{count} não lidas"
+  }
 }

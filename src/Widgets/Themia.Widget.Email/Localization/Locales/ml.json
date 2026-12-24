@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "ജങ്കിലേക്ക് നീക്കുക",
   "widgetsB.email.noReplyAddress": "മറുപടി നൽകാൻ വിലാസമില്ല.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "നിങ്ങളുടെ മെയിൽ കാണിക്കാൻ ഒരു അക്കൗണ്ട് ചേർക്കുക"
+  "email.setup.sentence": "നിങ്ങളുടെ മെയിൽ കാണിക്കാൻ ഒരു അക്കൗണ്ട് ചേർക്കുക",
+  "email.head.unread": {
+    "one": "{count} വായിക്കാത്തത്",
+    "other": "{count} വായിക്കാത്തവ"
+  }
 }

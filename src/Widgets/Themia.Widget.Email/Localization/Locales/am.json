@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "ወደ አላስፈላጊ አንቀሳቅስ",
   "widgetsB.email.noReplyAddress": "የሚመለስለት አድራሻ የለም።",
   "widgetsB.time.dateTime": "{date}፣ {time}",
-  "email.setup.sentence": "ደብዳቤዎን ለማሳየት መለያ ያክሉ"
+  "email.setup.sentence": "ደብዳቤዎን ለማሳየት መለያ ያክሉ",
+  "email.head.unread": {
+    "one": "{count} ያልተነበበ",
+    "other": "{count} ያልተነበቡ"
+  }
 }

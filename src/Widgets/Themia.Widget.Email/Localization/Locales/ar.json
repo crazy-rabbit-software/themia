@@ -16,5 +16,13 @@
   "widgetsB.email.moveToJunk": "نقل إلى البريد العشوائي",
   "widgetsB.email.noReplyAddress": "لا يوجد عنوان للرد عليه.",
   "widgetsB.time.dateTime": "{date}، {time}",
-  "email.setup.sentence": "أضف حسابًا لعرض بريدك"
+  "email.setup.sentence": "أضف حسابًا لعرض بريدك",
+  "email.head.unread": {
+    "zero": "{count} غير مقروءة",
+    "one": "{count} غير مقروءة",
+    "two": "{count} غير مقروءتين",
+    "few": "{count} غير مقروءة",
+    "many": "{count} غير مقروءة",
+    "other": "{count} غير مقروءة"
+  }
 }

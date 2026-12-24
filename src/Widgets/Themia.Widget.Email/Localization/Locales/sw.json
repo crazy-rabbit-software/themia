@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "Hamishia kwenye Taka",
   "widgetsB.email.noReplyAddress": "Hakuna anwani ya kujibu.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Ongeza akaunti ili kuonyesha barua pepe zako"
+  "email.setup.sentence": "Ongeza akaunti ili kuonyesha barua pepe zako",
+  "email.head.unread": {
+    "one": "{count} haijasomwa",
+    "other": "{count} hazijasomwa"
+  }
 }

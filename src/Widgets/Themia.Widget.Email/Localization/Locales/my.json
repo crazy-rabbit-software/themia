@@ -16,5 +16,8 @@
   "widgetsB.email.moveToJunk": "အမှိုက်စာသို့ ရွှေ့ရန်",
   "widgetsB.email.noReplyAddress": "ပြန်စာ ပို့ရန် လိပ်စာ မရှိပါ။",
   "widgetsB.time.dateTime": "{date}၊ {time}",
-  "email.setup.sentence": "သင့်မေးလ်ကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ"
+  "email.setup.sentence": "သင့်မေးလ်ကို ပြရန် အကောင့်တစ်ခု ထည့်ပါ",
+  "email.head.unread": {
+    "other": "{count} မဖတ်ရသေး"
+  }
 }

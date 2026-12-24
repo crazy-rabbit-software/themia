@@ -16,5 +16,8 @@
   "widgetsB.email.moveToJunk": "移到垃圾邮件",
   "widgetsB.email.noReplyAddress": "没有可答复的地址。",
   "widgetsB.time.dateTime": "{date} {time}",
-  "email.setup.sentence": "添加帐户以显示你的邮件"
+  "email.setup.sentence": "添加帐户以显示你的邮件",
+  "email.head.unread": {
+    "other": "未读 {count}"
+  }
 }

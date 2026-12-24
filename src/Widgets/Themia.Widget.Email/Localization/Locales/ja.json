@@ -16,5 +16,8 @@
   "widgetsB.email.moveToJunk": "迷惑メールに移動",
   "widgetsB.email.noReplyAddress": "返信先のアドレスがありません。",
   "widgetsB.time.dateTime": "{date} {time}",
-  "email.setup.sentence": "メールを表示するにはアカウントを追加してください"
+  "email.setup.sentence": "メールを表示するにはアカウントを追加してください",
+  "email.head.unread": {
+    "other": "未読 {count}"
+  }
 }

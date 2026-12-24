@@ -16,5 +16,9 @@
   "widgetsB.email.moveToJunk": "انتقال به هرزنامه",
   "widgetsB.email.noReplyAddress": "نشانی‌ای برای پاسخ نیست.",
   "widgetsB.time.dateTime": "{date}، {time}",
-  "email.setup.sentence": "برای نمایش ایمیل‌هایتان یک حساب اضافه کنید"
+  "email.setup.sentence": "برای نمایش ایمیل‌هایتان یک حساب اضافه کنید",
+  "email.head.unread": {
+    "one": "{count} خوانده‌نشده",
+    "other": "{count} خوانده‌نشده"
+  }
 }

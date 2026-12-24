@@ -16,5 +16,11 @@
   "widgetsB.email.moveToJunk": "Перемістити до спаму",
   "widgetsB.email.noReplyAddress": "Немає адреси для відповіді.",
   "widgetsB.time.dateTime": "{date}, {time}",
-  "email.setup.sentence": "Додай обліковий запис, щоб показати свою пошту"
+  "email.setup.sentence": "Додай обліковий запис, щоб показати свою пошту",
+  "email.head.unread": {
+    "one": "{count} непрочитаний",
+    "few": "{count} непрочитані",
+    "many": "{count} непрочитаних",
+    "other": "{count} непрочитаного"
+  }
 }
