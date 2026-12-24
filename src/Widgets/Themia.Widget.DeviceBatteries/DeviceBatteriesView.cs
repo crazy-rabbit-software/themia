@@ -156,7 +156,7 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         else
         {
             // WR-46: why there is none, the message base in place of the items.
-            _list.ShowState(DeviceBatteriesItems.State(snapshot.Status, locale));
+            _list.ShowState(DeviceBatteriesItems.State(snapshot.Status, locale, Refresh));
         }
     }
 
