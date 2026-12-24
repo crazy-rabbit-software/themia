@@ -136,7 +136,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   clicked, whole or not there, no scrolling.
 - **[S-21675]** **Low** (20 % and under, [S-3254]) colours the figure and the bar's filled part and says "Low" after the type; nothing else takes a
   colour, and a device that is not connected is a state, never a warning. On a Transparent card the device's own low battery brings the plate of
-  root [S-20969] under the whole card, another device's one under its figure, 4 wider at each side, whose room every figure there keeps. Tests `DeviceFaceTests.S21675_`.
+  root [S-20969] under the whole card, with the card's own corners ([S-11883]), another device's one under its figure, 4 wider at each side, whose room every figure there keeps. Tests `DeviceFaceTests.S21675_`.
 - **[S-21676]** **The signal** (its switch, off on a new card): in words only where it matters, "Weak signal" in the connection's place from one bar
   down ([S-1256]); its strength ("−52 dBm") is a row of its own under the reading of a larger card, never in the line. Tests `DeviceFaceTests.S21670_`.
 - **[S-16664]** **Every paired device can be chosen** (WR-73, owner, 2026-12-11: "in the bluetooth device widget i am not able
