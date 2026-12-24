@@ -8,6 +8,9 @@ namespace Themia.Widget.Calendar;
 /// <summary>[S-21821] What a month's card can say, beside its title bar.</summary>
 public enum MonthPart
 {
+    /// <summary>The month on view and its year, where the user hid the title bar that says it.</summary>
+    Title,
+
     /// <summary>"23".</summary>
     Day,
 
@@ -124,7 +127,8 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
         {
             if (lines && w >= LinesWidth && card.Whole >= LinesHeight)
             {
-                card.Room(MonthPart.Lines, s, 6, w - (2 * s), h - 6 - FamilySpace.S2);
+                var top = 6 + Titled(card, w - (2 * s));
+                card.Room(MonthPart.Lines, s, top, w - (2 * s), h - top - FamilySpace.S2);
                 return new MonthCard(card.Parts, null);
             }
 
@@ -245,9 +249,20 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
         return new MonthCard(card.Parts, new MonthDays(days, card.Real(Letters), weeks, 0, FamilyType.Caption));
     }
 
+    /// <summary>[S-21820] Without its title bar the card says its month in the bar's place, which the days leave as they do under one: what this takes, 0 with a bar.</summary>
+    private static double Titled(CardDraft<MonthPart> card, double width)
+    {
+        if (!card.Hidden)
+        {
+            return 0;
+        }
+
+        card.Words(MonthPart.Title, FamilySpace.Inset, 4, width, FamilyType.BodyStrong);
+        return CalendarBar.Band - CalendarBar.Lead;
+    }
+
     private static MonthCard Barred(CardDraft<MonthPart> card, int weeks, double s)
     {
-        const double Top = 6;
         var (w, h) = (card.Width, card.Height);
         var beside = w >= BesideWidth;
         var third = w >= ThirdWidth;
@@ -255,13 +270,14 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
         var numbers = w >= (card.Hidden ? WeekWidth : 380) ? WeekNumbers : 0;
         var inner = month - s - (beside ? 0 : s);
         var column = (inner - numbers) / 7;
-        var under = h - Top - Letters;
+        var top = 6 + Titled(card, inner);
+        var under = h - top - Letters;
         var coming = beside && !third && card.Whole >= 380;
         var room = beside
             ? Math.Min(FullWeeks, under - (coming ? Gap + Row30 + Row40 + Gap : Gap))
             : Weeks(under);
-        var box = card.Room(MonthPart.Days, s, Top, inner, Letters + room);
-        var foot = Top + Letters + room + Gap;
+        var box = card.Room(MonthPart.Days, s, top, inner, Letters + room);
+        var foot = top + Letters + room + Gap;
         if (beside)
         {
             var from = month + 8;

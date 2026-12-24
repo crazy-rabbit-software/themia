@@ -42,6 +42,10 @@ internal sealed partial class CalendarView
             var room = part.Box.Width;
             switch (part.Part)
             {
+                case MonthPart.Title:
+                    Say(panel, part, new Said(CalendarForms.MonthTitle(_anchor, room, locale, t => _ruler.Wide(t, FamilyType.BodyStrong)), Strong: true));
+                    break;
+
                 case MonthPart.Day:
                     Say(panel, part, new Said(Number(today.Day), Strong: true));
                     break;
