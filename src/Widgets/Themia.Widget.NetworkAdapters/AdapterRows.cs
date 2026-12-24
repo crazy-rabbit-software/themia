@@ -111,11 +111,12 @@ public static class AdapterRows
         return roomy ? NetworkAdaptersStr.NetworkAdapters_Row_Session.Format(locale, ("moved", moved)) : moved;
     }
 
-    /// <summary>[S-22173] A table's columns in the order they matter: Adapter, Download, Upload, Local address, Link speed, Received, Sent.</summary>
+    /// <summary>[S-22173] A table's columns in the order they matter: Adapter, Download, Upload, Local address, Link speed, Received, Sent. The download
+    /// has no bar to leave (<see cref="ItemField.Bare"/>), so a name gives way to it.</summary>
     public static IReadOnlyList<ItemField> Fields(Locale locale) =>
     [
         new(ItemPart.Title, Title: NetworkAdaptersStr.NetworkAdapters_Col_Adapter.Text(locale)),
-        new(ItemPart.End, Title: Strings.Get(locale, Str.Details_Network_Download), Right: true) { Hold = MeterWords.RateHeld(locale) },
+        new(ItemPart.End, Title: Strings.Get(locale, Str.Details_Network_Download), Right: true) { Hold = MeterWords.RateHeld(locale), Bare = double.PositiveInfinity },
         new(ItemPart.Subtitle, 0, Strings.Get(locale, Str.Details_Network_Upload), Right: true) { Hold = MeterWords.RateHeld(locale) },
         new(ItemPart.Subtitle, 1, Strings.Get(locale, Str.Details_Network_LocalAddress)),
         new(ItemPart.Subtitle, 2, Strings.Get(locale, Str.Details_Network_LinkSpeed), Right: true),

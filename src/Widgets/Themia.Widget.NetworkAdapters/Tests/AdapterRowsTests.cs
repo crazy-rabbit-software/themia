@@ -113,6 +113,10 @@ public sealed class AdapterRowsTests
         Assert.Equal([MeterWords.Rate(Locale.En, Wifi.Up), Address, "1.2 Gbps", "2.8 GB", "318 MB"], cells.Select(c => c.Text));
         Assert.Null(AdapterRows.Of(Locale.En, Wifi, Address, ItemStyle.Table).End!.Arrow);
         Assert.Equal(2, fields.Count(f => f.Hold == MeterWords.RateHeld(Locale.En)));
+
+        // A name gives way to the download, the one figure a narrow table says.
+        var narrow = ItemTable.Choose([.. fields.Select(f => (f, f.Part == ItemPart.Title ? 300 : 60.0))], f => fields.ToList().IndexOf(f), 160 - 24, lead: false);
+        Assert.Equal([ItemPart.Title, ItemPart.End], narrow.Select(c => c.Part));
         Assert.Equal(["", "", "10 Gbps", "", ""], AdapterRows.Of(Locale.En, Resting, null, ItemStyle.Table).Cells.Select(c => c.Text));
     }
 
