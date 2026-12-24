@@ -287,7 +287,7 @@ public static class ClockFace
                                 lines.AddRange(FaceRules.Column([new("relation", [new(said, FamilyType.Caption, ColourRole.TextSecondary)], measure(said, FamilyType.Caption))], edge + named + FamilySpace.S2, left - named - FamilySpace.S2, h, FacePlace.Start));
                             }
 
-                            return FaceRules.Row(lines, time, edge, room, h, place);
+                            return FaceRules.Row(lines, time, edge, room, h);
                         });
                     }
                 }
@@ -422,7 +422,7 @@ public static class ClockFace
                         if (FaceRules.Height(words) <= _high && words.All(x => x.Held <= left))
                         {
                             yield return (Detail(true, meridiem, city.Relations.Count - i, seconds), step, seconds, ()
-                                => FaceRules.Row(FaceRules.Column(words, _side, left, h, FacePlace.Start), time, _side, _inner, h, place));
+                                => FaceRules.Row(FaceRules.Column(words, _side, left, h, FacePlace.Start), time, _side, _inner, h));
                         }
                     }
                 }

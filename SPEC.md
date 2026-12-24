@@ -16922,7 +16922,8 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   and its box in whole DIPs from the card's top left; `FacePanel` draws them there and decides nothing. Figures are placed by their digits, from
   cap to baseline, not by their line's leading. Which form a box takes is one rule (`FaceGrowth`): a face states its facts in one order and its
   forms; the form that says most of that order is drawn, on the largest step that fits, and a card too small for a fact is held to the step the
-  face has where that fact joins. So a card that grows never says less and never draws its text smaller, in every language.
+  face has where that fact joins. So a card that grows never says less and never draws its text smaller, in every language. A row of two
+  parts has the first at the left inset and the last at the right one (`FaceRules.Row`). A run never ends in a space: a text block leaves it out of its width.
 - **[S-3773]** `HourCycle.Locale` in `LocaleFormat.Time` is the clock setting once the app has read it,
   so every time a widget prints (clock, agenda, mail, countdown, sun, freshness lines) follows one
   switch. Before that (and in the tests) it is the language's habit.
