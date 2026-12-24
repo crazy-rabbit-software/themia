@@ -104,7 +104,7 @@ public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidget
 /// <summary>Debug renders ([S-1917]): the feed's states, and those of its span: nothing read yet, and twelve minutes of it.</summary>
 public sealed partial class MeterCard : Themia.App.Shell.Gallery.IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates => [.. _feed.PreviewStates, "waiting", "filling"];
+    public IReadOnlyList<string> PreviewStates => [.. _feed.PreviewStates, "waiting", "filling", "stale"];
 
     public Task ShowPreviewStateAsync(string state)
     {
