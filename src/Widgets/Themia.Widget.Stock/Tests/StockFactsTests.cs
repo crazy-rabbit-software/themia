@@ -83,7 +83,7 @@ public sealed class StockFactsTests
 
     [Theory]
     [InlineData(21, "today", "today")]
-    [InlineData(22, "yesterday", "Mon")]
+    [InlineData(22, "yesterday", "yesterday")]
     [InlineData(24, "Monday", "Mon")]
     [InlineData(29, "Dec 21", "Dec 21")]
     public void S21103_a_day_is_named_by_its_last_trade(int today, string span, string brief)
@@ -186,7 +186,7 @@ public sealed class StockFactsTests
         StockFact[] both =
         [
             new("Trading hours", "3:30 PM to 10:00 PM") { Brief = "Hours", BriefValue = "3:30 PM–10:00 PM", Held = "10:48 AM–10:48 AM" },
-            new("Last trade", "Mon 9:55 PM") { Brief = "Traded", Held = "Mon 10:48 AM" },
+            new("Last trade", "yesterday 9:55 PM") { Brief = "Traded", Held = "yesterday 10:48 AM" },
         ];
         Assert.Equal(both, Of(Quote(sessions: Hours(22))).Facts);
         Assert.Equal(["Last trade"], Of(Quote()).Facts.Select(f => f.Name));

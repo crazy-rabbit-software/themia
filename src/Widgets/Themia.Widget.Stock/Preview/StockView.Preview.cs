@@ -9,7 +9,7 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// Debug renders only ([S-1917]): <c>sample</c> is the sample of the card's subject (<see cref="ShowSampleAsync"/>);
 /// <c>falling</c> the falling session (a stock); <c>stale</c> the sample through a failed refresh; <c>held</c> the stock's
-/// sample with ten shares held; <c>extended</c> its sample with an after-hours print ([S-20093]); <c>opens</c> and <c>closes</c>
+/// sample with ten shares held and what they cost; <c>extended</c> its sample with an after-hours print ([S-20093]); <c>opens</c> and <c>closes</c>
 /// ten shares held as the service answers with its hours and the previous close, before today's opening and inside the hours;
 /// <c>loading</c> no answer yet; <c>offline</c> none at all.
 /// </summary>
@@ -26,7 +26,7 @@ internal sealed partial class StockView : IWidgetPreviewState
         {
             case "held":
                 var quote = SampleConfig(rising: true);
-                _config.SharesOwned = 10;
+                (_config.SharesOwned, _config.BuyPrice) = (10, 356);
                 DrawnConfig = _config;
                 _quote.Preview(quote, FetchStatus.Ok);
                 break;

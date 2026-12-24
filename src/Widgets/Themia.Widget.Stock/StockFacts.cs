@@ -228,7 +228,7 @@ public static class StockFactRules
             money.Length > 0 ? most : string.Empty,
             Percent(locale, -88.88, 2),
             day ? HeldTime.Widest([today, StockStr.Stocks_Span_Yesterday.Text(locale), HeldTime.Weekday(locale)]) : span,
-            day ? HeldTime.Widest([today, HeldTime.Weekday(locale, NameWidth.Short)]) : brief,
+            day ? HeldTime.Widest([today, StockStr.Stocks_Span_Yesterday.Text(locale), HeldTime.Weekday(locale, NameWidth.Short)]) : brief,
             ColourRole.TextSecondary);
     }
 
@@ -251,7 +251,7 @@ public static class StockFactRules
 
     /// <summary>
     /// [S-21103] The span in words, long and short. A day is named by the last trade's own day in the user's zone: "yesterday"
-    /// and "Tue" on a Wednesday morning, "Friday" on a Sunday. A coin trades all day: its day is 24 hours.
+    /// on a Wednesday morning, in every card alike; "Friday" on a Sunday, short "Fri": one word for a day, whole or shortened. A coin trades all day: its day is 24 hours.
     /// </summary>
     public static (string Long, string Brief) Span(Locale locale, QuoteRange range, bool coin, DateTimeOffset? last, DateTimeOffset now, TimeZoneInfo zone)
     {
@@ -286,7 +286,13 @@ public static class StockFactRules
             return (date, date);
         }
 
-        return (ago == 1 ? StockStr.Stocks_Span_Yesterday.Text(locale) : LocaleFormat.WeekdayName(locale, day.DayOfWeek), LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Short));
+        if (ago == 1)
+        {
+            var word = StockStr.Stocks_Span_Yesterday.Text(locale);
+            return (word, word);
+        }
+
+        return (LocaleFormat.WeekdayName(locale, day.DayOfWeek), LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Short));
     }
 
     /// <summary>
@@ -356,7 +362,7 @@ public static class StockFactRules
             facts.Add(new(StockStr.Stocks_Fact_LastTrade.Text(locale), Moment(locale, last, now, zone))
             {
                 Brief = StockStr.Stocks_Fact_LastTradeBrief.Text(locale),
-                Held = Strings.Format(locale, Str.WidgetsC_Stocks_WeekdayTime, ("weekday", HeldTime.Weekday(locale, NameWidth.Short)), ("time", HeldTime.Clock(locale))),
+                Held = Strings.Format(locale, Str.WidgetsC_Stocks_WeekdayTime, ("weekday", HeldTime.Widest([StockStr.Stocks_Span_Yesterday.Text(locale), HeldTime.Weekday(locale, NameWidth.Short)])), ("time", HeldTime.Clock(locale))),
             });
         }
 
@@ -786,7 +792,7 @@ public static class StockFactRules
         var (local, ago) = (Local(at, zone), Day(now, zone).DayNumber - Day(at, zone).DayNumber);
         return ago <= 0 ? LocaleFormat.Time(locale, local)
             : ago > 6 ? LocaleFormat.Date(locale, local, DateStyle.MonthDayShort)
-            : Strings.Format(locale, Str.WidgetsC_Stocks_WeekdayTime, ("weekday", LocaleFormat.WeekdayName(locale, local.DayOfWeek, NameWidth.Short)), ("time", LocaleFormat.Time(locale, local)));
+            : Strings.Format(locale, Str.WidgetsC_Stocks_WeekdayTime, ("weekday", ago == 1 ? StockStr.Stocks_Span_Yesterday.Text(locale) : LocaleFormat.WeekdayName(locale, local.DayOfWeek, NameWidth.Short)), ("time", LocaleFormat.Time(locale, local)));
     }
 
     private static string Time(Locale locale, long seconds, TimeZoneInfo zone) => LocaleFormat.Time(locale, Local(DateTimeOffset.FromUnixTimeSeconds(seconds), zone));

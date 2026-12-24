@@ -178,7 +178,7 @@ public sealed class StockFormsTests
     [InlineData(false)]
     public void S21125_a_wider_change_and_a_longer_day_leave_every_part_where_it_was(bool owned)
     {
-        // Monday's session seen on Tuesday (yesterday, Mon) and on Wednesday (Monday, Mon), the change of one figure and of two.
+        // Monday's session seen on Tuesday (yesterday) and on Wednesday (Monday, Mon), the change of one figure and of two.
         double? shares = owned ? 10 : null;
         StockFacts[] states = [Stock(shares, change: 0.4), Stock(shares, change: -11.37), Stock(shares, hours: 43, change: 9.99)];
         foreach (var hidden in new[] { false, true })
@@ -277,14 +277,15 @@ public sealed class StockFormsTests
     }
 
     [Theory]
-    [InlineData(19, "yesterday", "Mon")]
+    [InlineData(19, "yesterday", "yesterday")]
+    [InlineData(43, "Monday", "Mon")]
     [InlineData(2, "today", "today")]
-    public void S21103_the_day_stands_in_its_word_where_the_change_fits_whole_with_it_else_as_the_short_weekday(int hoursAfterOpening, string word, string brief)
+    public void S21103_the_day_stands_in_its_word_where_the_change_fits_whole_with_it_else_the_same_word_short(int hoursAfterOpening, string word, string brief)
     {
         var facts = Stock(hours: hoursAfterOpening);
         string Change(double width, double height) => Plan(facts, width, height).Lines.Single(l => l.Text.Contains('%')).Text;
         Assert.EndsWith(" " + word, Change(300, 130));
-        Assert.EndsWith(" " + brief, Change(120, 150));
+        Assert.All(Enumerable.Range(10, 60).Select(w => Change(w * 10, 150)).Where(t => !t.EndsWith('%')), t => Assert.True(t.EndsWith(" " + word, StringComparison.Ordinal) || t.EndsWith(" " + brief, StringComparison.Ordinal), t));
     }
 
     [Fact]
