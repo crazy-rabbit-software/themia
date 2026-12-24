@@ -1700,12 +1700,12 @@ One frame for the cards that answer a question from data over time (the weather,
   So a strip gives its room to the sentence, its line, then the figure (one the card keeps before the line), judged by their shortest wordings
   (each wording of a line says the same thing), and has the sentence at its shortest (`AnswerElse`) before the line goes. A stack and a tile add their last
   lines (`StackMore`, `TileMore`) from 130 high, where a wider card begins to have rows.
-  A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9).
+  A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). A figure alone stands in the middle of its box.
   A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
-  A strip writes the figure bare only where nothing else fits: with room left beside all else it is the row's figure ("25 EU index"), one card, one wording.
   that contains another never loses it. A tile's foot that holds it stays over the graph; a panel without room for a row has it in the block.
 - **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
   its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width: every one on Title, every one on Strong, the same with the figure gone,
+  A strip writes the figure bare only where nothing else fits: with room left beside all else it is the row's figure ("25 EU index"), one card, one wording.
   then the kind's last resort (`AnswerElse`, a line's `Else`) on the same steps. Nothing ends in an ellipsis. The end of the sentence never goes while the
   figure stays: where it gives way to its short form beside a kept figure (with no bar `NarrowAnswer`, then `AnswerElse`), the line under it is `NarrowLine`
   ("Air is poor  72 / Until tonight"). Wherever the figure does not stand (a strip, a row or a block under 260 or with no room beside the sentence, a
@@ -1713,11 +1713,12 @@ One frame for the cards that answer a question from data over time (the weather,
   before the line beside it is.
 - **[S-21183]** Every graph ends in the axis of `AnswerAxis`: a hairline over one Caption line, 21 high at the natural text size, "Now" secondary, the
   others tertiary; a word keeps 12 from the card's sides and one nearer than 8 to its neighbour is left out. Time runs from the left in every language.
-- **[S-21184]** The graph stands on the card's foot from edge to edge, on a card (clipped by its corners) and Transparent alike, while the words keep
-  the inset on a card and stand at the edge Transparent. It is at most 170 high.
+- **[S-21184]** The graph follows what stands over it (the block, its rows, a tile's lines) at once and takes all the room to the card's foot, however
+  high: no hole between its parts, no bare foot under it. It reaches from edge to edge, on a card (clipped by its corners) and
+  Transparent alike, while the words keep the inset on a card and stand at the edge Transparent. Test `AnswerPlanTests.S21184_`.
 - **[S-21185]** Between the block and the graph stand rows of facts of 30, as many as leave the graph its least (74); one column, two from 560 wide,
   three from 760, 24 between them, and fewer groups of facts share the whole width; a row is the shared one ([S-21003]). Under 260 wide the figure is the first row. The line
-  over them never says what one of them says: a kind whose line would is asked for it with the rows that stand (`LineOver`). Room left over stays empty over the graph.
+  over them never says what one of them says: a kind whose line would is asked for it with the rows that stand (`LineOver`). What the rows leave is the graph's.
 - **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row at its end
   the glyph and the figure a fresh reading shows there, secondary, over the age. Too narrow for all of it the figure stays before the age, where there is
   none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands

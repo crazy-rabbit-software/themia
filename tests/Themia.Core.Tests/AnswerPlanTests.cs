@@ -383,10 +383,40 @@ public sealed class AnswerPlanTests
             var graph = Assert.Single(plan.Pieces, p => p.Part == AnswerPart.Graph);
             var rows = plan.Pieces.SingleOrDefault(p => p.Part == AnswerPart.Facts);
             Assert.Equal(Math.Clamp((height - 86 - 74) / 30, 0, 6), rows?.Facts.Count ?? 0);
-            Assert.True(graph.Height is >= 44 and <= AnswerPlan.GraphMost && (rows is null || graph.Height >= AnswerPlan.GraphLeast), $"{height}: {graph.Height}");
+            Assert.True(graph.Height >= 44 && (rows is null || graph.Height >= AnswerPlan.GraphLeast), $"{height}: {graph.Height}");
             Assert.Equal((0, 300, height - 30), (graph.X, graph.Width, graph.Bottom));
             Assert.True(rows is null || (rows.Y == 56 && rows.Bottom <= graph.Y && rows.X == 0 && rows.Right == 300 && rows.Height == rows.Facts.Count * CardForms.Row));
         }
+    }
+
+    [Fact]
+    public void S21184_the_graph_follows_the_rows_and_takes_the_room_to_the_foot()
+    {
+        foreach (var bar in new[] { 30, 0 })
+        {
+            for (var width = 160; width <= 800; width += 10)
+            {
+                for (var height = 100; height <= 800; height += 10)
+                {
+                    var plan = AnswerPlan.Lay(Full, new AnswerBox(width, height, height < 130 ? 0 : bar), Measure);
+                    var graph = Assert.Single(plan.Pieces, p => p.Part == AnswerPart.Graph);
+                    var over = plan.Pieces.Where(p => p.Part == AnswerPart.Facts).Select(p => p.Bottom).Append(AnswerPlan.BlockBand).Max();
+                    Assert.True(graph.Y == over, $"{width}x{height}: the graph at {graph.Y}, the rows end at {over}");
+                    Assert.True(graph.Bottom == height - (height < 130 ? 0 : bar), $"{width}x{height}: {graph.Height} high");
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(20, 80)]
+    [InlineData(30, 400)]
+    [InlineData(30, 30)]
+    public void S21181_a_lone_figure_stands_in_the_middle_of_its_box(double width, double height)
+    {
+        var figure = Assert.Single(Lay(width, height).Pieces);
+        Assert.InRange(figure.Y + (figure.Height / 2), (height / 2) - 1, (height / 2) + 1);
+        Assert.InRange(figure.X + (figure.Width / 2), (width / 2) - 1, (width / 2) + 1);
     }
 
     [Theory]
