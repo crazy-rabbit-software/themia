@@ -68,7 +68,7 @@ public static class WeatherNowSheet
             Answer = [Said(whole, coldest, said), Said(degrees, WeatherWords.Coldest, said)],
             AnswerElse = [Said(degrees, WeatherWords.Coldest, brief), ((AnswerText)whole).Holding(coldest), ((AnswerText)degrees).Holding(WeatherWords.Coldest)],
             Line = line,
-            LineWhole = line.Count == 4 ? line[1] : null,
+            LineWhole = line.Count == 4 ? [line[1]] : [],
             StripKeepsAnswer = !news.Wet,
 
             // How it feels goes from the line where its row stands under it.

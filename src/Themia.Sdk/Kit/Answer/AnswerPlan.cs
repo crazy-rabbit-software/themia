@@ -175,6 +175,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             Put(text, step, right - width, y, width, role);
         }
 
+        /// <summary>[S-21186] The card's figure at a right end, an old reading's in the quiet colour.</summary>
+        private void PutFigure(AnswerText text, TypeStep step, double right, double y) => PutEnd(sheet.Stale is null ? text : text.Quiet(), step, right, y, FigureRole);
+
         /// <summary>The room a text asks for, never less than what else could stand there (<see cref="AnswerType.Room"/>).</summary>
         private double Room(AnswerText text, TypeStep step) => AnswerType.Room(text, step, measure);
 
@@ -191,11 +194,15 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             return step with { FontSize = size, LineHeight = step.LineHeight * (size / step.FontSize) };
         }
 
-        /// <summary>The sentence alone in its room: its wordings on <paramref name="steps"/>, then its last resort on them, then the smallest step.</summary>
+        /// <summary>The sentence alone in its room, a strip's: its wordings on <paramref name="steps"/>, then its last resort on them, then the smallest step.</summary>
         private (AnswerText Text, TypeStep Step, double Width) Sentence(IReadOnlyList<AnswerText> wordings, double room, IReadOnlyList<TypeStep> steps)
             => AnswerType.Fit(wordings, room, steps, measure)
                 ?? AnswerType.Fit(sheet.AnswerElse, room, steps, measure)
                 ?? Best([.. wordings, .. sheet.AnswerElse], room, [Low(AnswerType.CaptionStrong, AnswerType.Strong)]);
+
+        /// <summary>The same where nothing beside it needs the room, as in a row and a block: the whole sentence a step smaller before one that says less.</summary>
+        private (AnswerText Text, TypeStep Step, double Width) Phrase(IReadOnlyList<AnswerText> wordings, double room)
+            => AnswerType.Fit(wordings, room, [AnswerType.Strong, AnswerType.CaptionStrong], measure) ?? Sentence(wordings, room, [AnswerType.Strong]);
 
         /// <summary>[S-21182] A line under the sentence: its wordings in order, the one that says it all (<see cref="AnswerSheet.LineWhole"/>) down to the legible floor before one that says less.</summary>
         private (AnswerText Text, TypeStep Step, double Width)? LineIn(IReadOnlyList<AnswerText> wordings, double room)
@@ -203,7 +210,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var caption = AnswerType.Caption;
             foreach (var text in wordings)
             {
-                var size = text == sheet.LineWhole ? Math.Clamp(Math.Floor(caption.FontSize * room / Room(text, caption)), ScaleFloor.Text, caption.FontSize) : caption.FontSize;
+                var size = sheet.LineWhole.Contains(text) ? Math.Clamp(Math.Floor(caption.FontSize * room / Room(text, caption)), ScaleFloor.Text, caption.FontSize) : caption.FontSize;
                 if (AnswerType.Fit([text], room, [caption with { FontSize = size, LineHeight = caption.LineHeight * (size / caption.FontSize) }], measure) is { } fits)
                 {
                     return fits;
@@ -222,28 +229,21 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             => Narrow(room, steps, only) ?? (only ? null : AnswerType.Fit(sheet.AnswerElse, room, steps, measure));
 
         /// <summary>
-        /// [S-21182] The sentence of a block. Title before Strong for the whole one, and for its short form where the line under that says what it
-        /// leaves out (<paramref name="same"/>); a short form that says less is on Strong, so that the whole one never follows it smaller.
+        /// [S-21182] The sentence of a block: the wording Strong has room for, on Title where that holds it too (<see cref="AnswerType.Worded"/>). Its short
+        /// form stands on Title before that where the line under it says what it leaves out (<paramref name="same"/>); one that says less is on
+        /// Strong, so that the whole one never follows it smaller.
         /// </summary>
         private (AnswerText Text, TypeStep Step, double Width, bool Shortened)? Blocked(IReadOnlyList<AnswerText> wordings, double room, bool keeps, bool same)
         {
-            foreach (var step in BlockSteps)
+            var whole = AnswerType.Worded(wordings, room, Titled(wordings) ? BlockSteps : [BlockSteps[^1]], measure);
+            if (keeps && same && Titled(wordings) && whole?.Step != BlockSteps[0] && Short(room, [BlockSteps[0]], only: true) is { } titled)
             {
-                if (Titled(wordings) || step == BlockSteps[^1])
-                {
-                    if (AnswerType.Fit(wordings, room, [step], measure) is { } whole)
-                    {
-                        return (whole.Text, whole.Step, whole.Width, false);
-                    }
-
-                    if (keeps && (same || step == BlockSteps[^1]) && Short(room, [step], same && step != BlockSteps[^1]) is { } brief)
-                    {
-                        return (brief.Text, brief.Step, brief.Width, true);
-                    }
-                }
+                return (titled.Text, titled.Step, titled.Width, true);
             }
 
-            return null;
+            return whole is { } said ? (said.Text, said.Step, said.Width, false)
+                : keeps && Short(room, [BlockSteps[^1]]) is { } brief ? (brief.Text, brief.Step, brief.Width, true)
+                : null;
         }
 
         /// <summary>
@@ -299,7 +299,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             {
                 var across = wide ?? box.Width;
                 var (text, step, width) = Best(wordings, across - (2 * inset), [Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong), AnswerType.Least]);
-                Put(text, step, (across - width) / 2, (band - step.LineHeight) / 2, width, Marks ? ColourRole.TextSecondary : ColourRole.TextPrimary);
+                Put(Marks ? text.Quiet() : text, step, (across - width) / 2, (band - step.LineHeight) / 2, width, Marks ? ColourRole.TextSecondary : ColourRole.TextPrimary);
             }
         }
 
@@ -343,7 +343,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 Picture(side, (box.Body - FamilyShape.Icon) / 2, FamilyShape.Icon);
                 if (AnswerType.Fit(sheet.PairValue, room, [strong], measure) is { } said)
                 {
-                    PutEnd(said.Text, said.Step, side + inner, top, read);
+                    PutEnd(Read(said.Text), said.Step, side + inner, top, read);
                 }
 
                 return;
@@ -355,8 +355,8 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 var right = Room(value, strong);
                 if (AnswerType.Fit(sheet.PairName, inner - right - PairGap, [caption], measure) is { } name)
                 {
-                    Put(name.Text, name.Step, side, top, name.Width, ColourRole.TextSecondary);
-                    PutEnd(value, strong, side + inner, top, read);
+                    Put(sheet.PairKeepsName ? Read(name.Text) : name.Text, name.Step, side, top, name.Width, ColourRole.TextSecondary);
+                    PutEnd(Read(value), strong, side + inner, top, read);
                     return;
                 }
 
@@ -373,11 +373,13 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             if (sheet.Picture && AnswerType.Fit(alone, inner - FamilyShape.Icon - FamilySpace.S1, [strong], measure) is { } beside)
             {
                 Picture(side, (box.Body - FamilyShape.Icon) / 2, FamilyShape.Icon);
-                PutEnd(beside.Text, beside.Step, side + inner, top, read);
+                PutEnd(Read(beside.Text), beside.Step, side + inner, top, read);
                 return;
             }
 
             Alone(alone, side, box.Body, side + inner + side);
+
+            AnswerText Read(AnswerText text) => Marks ? text.Quiet() : text;
         }
 
         public void Strip()
@@ -402,7 +404,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             var figure = sheet.NoStripFigure || !Figured ? null : sheet.StripFigure ?? sheet.Figure;
             var taken = figure is null ? 0 : Room(figure, strong) + FamilySpace.S3;
-            if (!sheet.KeepsFigure && !Holds(taken + least))
+            // The figure never costs a line that says it all its end.
+            var beforeFigure = lines.FirstOrDefault(sheet.LineWhole.Contains) is { } all ? Room(all, caption) + FamilySpace.S2 : least;
+            if (!sheet.KeepsFigure && !Holds(taken + beforeFigure))
             {
                 (figure, taken) = (null, 0);
             }
@@ -438,7 +442,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 beside = (last.Text, last.Step, last.Width, false);
             }
 
-            var (text, step, width) = beside is { } said ? (said.Text, said.Step, said.Width) : Sentence(sheet.Answer, room, [strong]);
+            var (text, step, width) = beside is { } said ? (said.Text, said.Step, said.Width) : sheet.StripKeepsAnswer ? Phrase(sheet.Answer, room) : Sentence(sheet.Answer, room, [strong]);
             var top = Math.Round((box.Body - strong.LineHeight) / 2);
             Put(text, step, left, top + AnswerType.Drop(strong, step), width, ColourRole.TextPrimary);
             var reach = left + Room(text, step);
@@ -451,7 +455,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             (AnswerText Text, TypeStep Step, double Width)? Line(IReadOnlyList<AnswerText> says, double end) => AnswerType.Fit(says, right - end - reach - FamilySpace.S2, [caption], measure);
             var line = named is null ? null : Line([.. ways.Take(2)], full + grows);
             var names = named is not null && (line is not null || (lines.Count == 0 && reach + grows + full <= right));
-            line ??= Line(named is not null && ways.Count > 1 ? [.. ways.Skip(1)] : ways, taken);
+            line ??= Line(named is not null && ways.Count > 1 ? [.. ways.Skip(1)] : ways, taken) ?? LineIn(ways, right - taken - reach - FamilySpace.S2);
             if (line is { } says)
             {
                 Put(says.Text, says.Step, left + width + FamilySpace.S2, top + AnswerType.Drop(strong, says.Step), says.Width, ColourRole.TextSecondary);
@@ -460,7 +464,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             if (figure is not null)
             {
-                PutEnd(names ? named! : figure, strong, right, top, FigureRole);
+                PutFigure(names ? named! : figure, strong, right, top);
             }
         }
 
@@ -736,7 +740,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 {
                     answer = (stands.Text, stands.Step, stands.Width);
                     sub = AnswerType.Fit(Under(stands.Shortened, lines), room - (low ? before : 0), [AnswerType.Caption], measure);
-                    PutEnd(single, figured, right, top + AnswerType.Drop(AnswerType.Strong, figured), FigureRole);
+                    PutFigure(single, figured, right, top + AnswerType.Drop(AnswerType.Strong, figured));
                     if (low)
                     {
                         Pieces.Add(new AnswerPiece(AnswerPart.Stale, right - FamilyShape.Icon, top + over, FamilyShape.Icon, FamilyShape.Icon));
@@ -768,7 +772,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 sub ??= LineIn(Unfigured(lines), room);
             }
 
-            var said = answer ?? Sentence(sheet.Answer, room - glyph, [AnswerType.Strong]);
+            var said = answer ?? Phrase(sheet.Answer, room - glyph);
             Put(said.Text, said.Step, left, top + AnswerType.Drop(AnswerType.Strong, said.Step), said.Width, ColourRole.TextPrimary);
             if (sub is { } second)
             {
@@ -800,7 +804,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             }
             else if (figure is not null)
             {
-                PutEnd(figure, figured, right, top + AnswerType.Drop(AnswerType.Strong, figured), FigureRole);
+                PutFigure(figure, figured, right, top + AnswerType.Drop(AnswerType.Strong, figured));
             }
 
             if (line is not null)
@@ -991,7 +995,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 lines = without;
             }
 
-            var (text, step, width) = beside is { } said ? (said.Text, said.Step, said.Width) : AnswerType.Fit(answers, room - mark, Titled(answers) ? steps : [BlockSteps[^1]], measure) ?? Sentence(answers, room - mark, [BlockSteps[^1]]);
+            var (text, step, width) = beside is { } said ? (said.Text, said.Step, said.Width) : AnswerType.Worded(answers, room - mark, Titled(answers) ? steps : [BlockSteps[^1]], measure) ?? Phrase(answers, room - mark);
 
             if (low)
             {
@@ -1031,7 +1035,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             if (figure is not null)
             {
-                PutEnd(figure, figured, right, top + AnswerType.Drop(title, figured), FigureRole);
+                PutFigure(figure, figured, right, top + AnswerType.Drop(title, figured));
                 if (named is not null)
                 {
                     PutEnd(named, caption, right, under, ColourRole.TextSecondary);
@@ -1093,11 +1097,11 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             }
         }
 
-        /// <summary>[S-21184] The graph from <paramref name="top"/> on: all the room to the foot; false: none.</summary>
+        /// <summary>[S-21184] The graph from <paramref name="top"/> on: all the room to the foot, or what the kind has to show; false: none.</summary>
         private bool Graph(double top)
         {
             top = Math.Ceiling(top);
-            var height = Math.Floor(box.Body - top);
+            var height = Math.Min(Math.Floor(box.Body - top), Math.Ceiling(sheet.GraphMost * Scale));
             if (height <= 0)
             {
                 return false;

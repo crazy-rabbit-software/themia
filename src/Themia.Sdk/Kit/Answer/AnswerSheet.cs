@@ -30,6 +30,9 @@ public sealed record AnswerLine(IReadOnlyList<AnswerText> Wordings, TypeStep Ste
 
     public static AnswerLine Title(params IReadOnlyList<AnswerText> wordings) => new(wordings, AnswerType.Title);
 
+    /// <summary>[S-21186] This line as an old answer's reading (<paramref name="old"/>): in the quiet colour; else as it is.</summary>
+    public AnswerLine Aged(bool old) => !old ? this : this with { Role = ColourRole.TextSecondary, Wordings = [.. Wordings.Select(w => w.Quiet())], Else = [.. Else.Select(w => w.Quiet())] };
+
     /// <summary>The kind's picture as a line of its own.</summary>
     public static AnswerLine Pictured => new([], AnswerType.Caption, Picture: true);
 }
@@ -101,8 +104,8 @@ public sealed record AnswerSheet
     /// <summary>The line under the sentence: each wording the same thing said shorter, never another one, for what stands beside it is judged by the shortest.</summary>
     public required IReadOnlyList<AnswerText> Line { get; init; }
 
-    /// <summary>[S-21182] The wording of <see cref="Line"/> (or of <see cref="LineOver"/>) that says all of it the shortest: in a row and a block down to the legible floor before one that says less; none: each at Caption.</summary>
-    public AnswerText? LineWhole { get; init; }
+    /// <summary>[S-21182] The wordings of a line (<see cref="Line"/>, <see cref="LineOver"/>, <see cref="NarrowLine"/>) that say all of it the shortest: in a row and a block down to the legible floor before one that says less; none: each at Caption.</summary>
+    public IReadOnlyList<AnswerText> LineWhole { get; init; } = [];
 
     /// <summary>[S-21182] In a strip the sentence stands before its line: it is never said shorter to make that room.</summary>
     public bool StripKeepsAnswer { get; init; }
@@ -166,6 +169,9 @@ public sealed record AnswerSheet
 
     /// <summary>[S-21184] The least of the graph rows leave it.</summary>
     public double GraphLeast { get; init; } = AnswerPlan.GraphLeast;
+
+    /// <summary>[S-21184] The most the graph takes, for one that has no height to show: it stays right under the words. By default all the room to the foot.</summary>
+    public double GraphMost { get; init; } = double.PositiveInfinity;
 
     /// <summary>[S-21185] The facts under the answer for one, two or three columns, the shared rows of a fact ([S-21003]).</summary>
     public Func<int, IReadOnlyList<IReadOnlyList<FactRow>>> Facts { get; init; } = _ => [];

@@ -259,6 +259,46 @@ public sealed class AnswerPlanTests
         }
     }
 
+    /// <summary>No larger step costs a word: a sentence is on Title only where that holds the wording Strong has room for, and it is never said shorter in a wider box.</summary>
+    [Fact]
+    public void S21182_words_and_units_outrank_the_step()
+    {
+        AnswerText[] ladder = ["9 °C, mainly clear", "9 °C, clear", "9°, clear"];
+        var sheet = Full with { Answer = ladder, Figure = null, Facts = _ => [], FigureFacts = [], Graph = false };
+        var last = ladder.Length - 1;
+        var steps = new HashSet<double>();
+        for (var width = 160; width <= 400; width++)
+        {
+            foreach (var plan in new[] { Lay(width, 130, sheet), Lay(width, 110, sheet), AnswerPlan.Block(sheet, new AnswerBox(width, 300), Measure) })
+            {
+                var said = plan.Pieces.Single(p => p.Text is { } text && ladder.Contains(text));
+                var room = width - said.X - CardForms.Side(false);
+                Assert.Equal(AnswerType.Fit(ladder, room, [AnswerType.Strong], Measure)?.Text, said.Text);
+                Assert.Equal(AnswerType.Room(said.Text!, AnswerType.Title, Measure) <= room, said.Step == AnswerType.Title);
+                steps.Add(said.Step.FontSize);
+            }
+
+            var at = Array.IndexOf(ladder, Lay(width, 130, sheet).Pieces.Single(p => p.Text is { } text && ladder.Contains(text)).Text);
+            Assert.True(width == 200 || at <= last, $"{width}: {ladder[at]} after {ladder[last]}");
+            last = at;
+        }
+
+        Assert.Equal(2, steps.Count);
+    }
+
+    [Fact]
+    public void S21184_a_graph_with_no_height_to_show_stays_right_under_the_words()
+    {
+        var sheet = Full with { GraphLeast = 44, GraphMost = 44 };
+        foreach (var (width, height) in new[] { (110, 300), (300, 200), (400, 300), (800, 600) })
+        {
+            var pieces = Lay(width, height, sheet).Pieces;
+            var graph = pieces.Single(p => p.Part == AnswerPart.Graph);
+            Assert.Equal(44, graph.Height);
+            Assert.InRange(graph.Y - pieces.Where(p => p != graph).Max(p => p.Bottom), 0, FamilySpace.S2);
+        }
+    }
+
     [Fact]
     public void S21186_an_old_reading_with_no_room_for_its_glyph_is_quiet()
     {
@@ -365,7 +405,7 @@ public sealed class AnswerPlanTests
     }
 
     [Fact]
-    public void S21182_a_sentence_never_steps_down_in_a_box_that_contains_one_where_it_stood_larger()
+    public void S21182_a_sentence_steps_down_in_a_larger_box_only_for_the_figure_that_comes_beside_its_whole_words()
     {
         var sheets = Walked.ToDictionary(w => w.Key, w => w.Value.Sheet);
         foreach (var good in new[] { true, false })
@@ -381,14 +421,22 @@ public sealed class AnswerPlanTests
                 // Under a title bar the sentence is another one, without its subject.
                 foreach (var (bar, from) in new[] { (0.0, 100), (30.0, 130) })
                 {
-                    double Size(int width, int height) => AnswerPlan.Lay(sheet, new AnswerBox(width, height, bar), Measure).Pieces.First(p => p.Part == AnswerPart.Text).Step.FontSize;
+                    (double Size, bool Figured, int Said) Sentence(int width, int height)
+                    {
+                        var pieces = AnswerPlan.Lay(sheet, new AnswerBox(width, height, bar), Measure).Pieces;
+                        var first = pieces.First(p => p.Part == AnswerPart.Text);
+                        return (first.Step.FontSize, pieces.Any(p => p.Text?.Words == sheet.Figure?.Words), first.Text!.Words.Length);
+                    }
+
+                    bool Down((double Size, bool Figured, int Said) from, (double Size, bool Figured, int Said) to) => to.Size < from.Size && !(to.Figured && !from.Figured && to.Said >= from.Said);
                     for (var height = from; height <= 300; height += 10)
                     {
                         for (var width = 160; width < 800; width += 10)
                         {
-                            if (Size(width + 10, height) < Size(width, height) || Size(width, height + 10) < Size(width, height))
+                            var (here, wider, higher) = (Sentence(width, height), Sentence(width + 10, height), Sentence(width, height + 10));
+                            if (Down(here, wider) || Down(here, higher))
                             {
-                                smaller.Add($"{name} bar {bar}{(sheet.Stale is null ? "" : " stale")} {width}x{height}: {Size(width, height)}, wider {Size(width + 10, height)}, higher {Size(width, height + 10)}");
+                                smaller.Add($"{name} bar {bar}{(sheet.Stale is null ? "" : " stale")} {width}x{height}: {here}, wider {wider}, higher {higher}");
                             }
                         }
                     }
@@ -770,7 +818,7 @@ public sealed class AnswerPlanTests
         {
             var figure = sheet.RowFigure ?? sheet.Figure;
             var plan = Lay(400, 60, sheet with { Stale = "From 8:12 AM" });
-            var shown = plan.Pieces.Single(p => p.Text == figure);
+            var shown = plan.Pieces.Single(p => figure!.Quiet().Equals(p.Text));
             Assert.Equal(ColourRole.TextSecondary, shown.Role);
             Assert.True(plan.Pieces.Single(p => p.Text?.Words == "From 8:12 AM").Y > shown.Y);
             Assert.True(plan.Pieces.Single(p => p.Part == AnswerPart.Stale).Right < shown.X);
@@ -964,7 +1012,7 @@ public sealed class AnswerPlanTests
 
         var row = Lay(300, 60, old).Pieces;
         Assert.Contains(row, p => p.Text?.Words == "From 8:12 AM");
-        Assert.Contains(row, p => p.Text == Full.Figure && p.Role == ColourRole.TextSecondary);
+        Assert.Contains(row, p => Full.Figure!.Quiet().Equals(p.Text) && p.Role == ColourRole.TextSecondary);
         Assert.DoesNotContain(Lay(110, 100, old).Pieces, p => p.Part == AnswerPart.Picture);
 
         var hidden = AnswerPlan.Lay(old, new AnswerBox(300, 200), Measure);
@@ -1060,11 +1108,11 @@ public sealed class AnswerPlanTests
             for (var height = 100; height <= 300; height += 10)
             {
                 var box = new AnswerBox(width, height);
-                AnswerPiece? Figure(AnswerSheet sheet) => AnswerPlan.Lay(sheet, box, Measure).Pieces.SingleOrDefault(p => p.Text == Full.Figure);
+                AnswerPiece? Figure(AnswerSheet sheet) => AnswerPlan.Lay(sheet, box, Measure).Pieces.SingleOrDefault(p => p.Text?.Words == Full.Figure!.Words);
                 if (Figure(fresh) is { } was)
                 {
                     seen++;
-                    Assert.Equal(was with { Role = ColourRole.TextSecondary }, Figure(old));
+                    Assert.Equal(was with { Role = ColourRole.TextSecondary, Text = was.Text!.Quiet() }, Figure(old));
                 }
             }
         }
