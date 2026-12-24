@@ -535,6 +535,17 @@ public sealed class ScreenTimeArrangementTests
         }
 
         Assert.True(lost.Count == 0, string.Join(" | ", lost.Take(30)));
+    }
+
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day, null, false)]
+    [InlineData(ScreenTimePeriod.Day, "2026-12-21", false)]
+    [InlineData(ScreenTimePeriod.Week, null, false)]
+    [InlineData(ScreenTimePeriod.Month, null, true)]
+    [InlineData(ScreenTimePeriod.Day, null, true)]
+    public void S21152_without_any_use_these_cards_say_the_day_and_why(ScreenTimePeriod period, string? pinned, bool hidden)
+    {
+        var none = ScreenTimeShown.Of(new EvenDays(0), period, pinned, null);
         Assert.Contains(FaceSay.Period, Card(none, 160, 60, hidden).Says);
         foreach (var (w, h) in new[] { (600, 20), (110, 100), (240, 120), (300, 100), (120, 240), (300, 130) })
         {
@@ -570,6 +581,8 @@ public sealed class ScreenTimeLanguageTests
     [InlineData(Locale.De, ScreenTimePeriod.Month)]
     [InlineData(Locale.Pl, ScreenTimePeriod.Month)]
     [InlineData(Locale.Ru, ScreenTimePeriod.Day)]
+    [InlineData(Locale.Ar, ScreenTimePeriod.Day)]
+    [InlineData(Locale.Fa, ScreenTimePeriod.Month)]
     public void S21144_in_a_long_language_a_larger_card_never_says_less_nor_smaller(Locale locale, ScreenTimePeriod period)
         => In(locale, () =>
         {

@@ -52,7 +52,7 @@ All boxes are the whole card's, in DIP at the text size 100 %; a larger text siz
   the first apps under the days, as many as leave the days the height of their times.
 - **[S-21147]** **From 560 wide and under 260 high it runs sideways**: the text in a column of 196, the days, and from 700 wide the apps in a column of 236,
   where the days keep the room of every whole time over their bars ([S-21143]); so do both forms: a narrower card has those times.
-- **[S-21148]** **From 560 x 260, where the days keep that room beside the apps (630 wide), it has two columns**: the time and the days at the left, from 380 high the last 30 days under them in a third of the room ("Last 30 days" and their
+- **[S-21148]** **From 560 x 260, where the days keep that room beside the apps (630 wide), it has two columns** (the longest languages, whose times would leave an app's name under 96 there, stay in one with the apps under the days): the time and the days at the left, from 380 high the last 30 days under them in a third of the room ("Last 30 days" and their
   average a day); at the right every app in a column of 236, without a heading, which would cost an app a lower card names; the last line "6 more apps" and their time when they do not all fit ([S-3351]), from the inset, without an icon's place. Tests
   `ScreenTimeArrangementTests.S21148_`.
 - **[S-21149]** **An app's line** is 30 high: its icon at 16, its name, its share from 220 wide, its time.

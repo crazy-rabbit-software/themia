@@ -220,7 +220,7 @@ public static class ScreenTimeAppsArrangement
         /// <summary>Two lines, or from 240 x 60 the Regular item, which says what all the time was too.</summary>
         public void Lone(FaceDraw draw, double wide)
         {
-            if (wide >= 240 && h >= Scaled(60))
+            if (wide >= 240 && h >= Scaled(60) && w - (2 * Inset) - Held(draw, FamilyType.BodyStrong) - Lead(FamilyShape.IconLarge) >= NameLeast)
             {
                 Regular(draw, (h - Scaled(60)) / 2);
                 return;
