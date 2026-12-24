@@ -60,7 +60,7 @@ public sealed class ScreenTimeAppsMenuTests
         => lines.SelectMany(l => l.Children is { } under ? [l, .. All(under)] : (IEnumerable<SettingsLine>)[l]);
 
     [Fact]
-    public void S3356_S20013_content_is_the_period_then_the_shared_lines_layout_the_figures()
+    public void S3356_content_is_the_period_then_the_shared_lines_layout_the_density()
     {
         var lines = Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week }, new Tracker(new ScreenTimePreferences()));
 
@@ -74,17 +74,17 @@ public sealed class ScreenTimeAppsMenuTests
             ],
             lines.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
 
-        // [S-19003] Its figures are its parts, in the Details card, the Layout tab's one line.
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Assert.Single(lines.StyleLines).Text);
-        Assert.Equal([ScreenTimeAppsStr.Screentime_Metric_Average.Text(), ScreenTimeAppsStr.Screentime_Metric_Percent.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
+        // [S-21163] How dense its items are, without the Dense the other lists have.
+        var density = Assert.Single(lines.StyleLines);
+        Assert.Equal(Str.Kit_Density.Text(), density.Text);
+        Assert.Equal([Str.Kit_DensityCompact.Text(), Str.Kit_DensityRegular.Text()], density.Children!.Select(l => l.Text));
     }
 
     [Fact]
-    public void S3356_a_day_has_no_average_and_no_tracker_says_so()
+    public void S3356_no_tracker_says_so()
     {
         var lines = Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day }, null);
 
-        Assert.DoesNotContain(All(lines.Lines.Concat(lines.StyleLines)), l => l.Text == ScreenTimeAppsStr.Screentime_Metric_Average.Text());
         Assert.DoesNotContain(lines.Lines, l => l.Text == Str.Screentime_Cfg_Hidden.Text());
         Assert.True(Line(lines.Lines, Str.WidgetsC_ScreenTime_NotRecording.Text()).Note);
     }
@@ -104,25 +104,19 @@ public sealed class ScreenTimeAppsMenuTests
     }
 
     [Fact]
-    public void S20013_neither_rows_nor_lines_are_offered()
+    public void S3356_neither_rows_nor_lines_are_offered()
     {
-        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day, HiddenParts = [] };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day };
         var lines = Build(config, null);
         Assert.DoesNotContain(All(lines.Lines.Concat(lines.StyleLines)), l => l.Text == Str.Kit_Rows.Text() || l.Text == Str.Kit_Lines.Text());
     }
 
     [Fact]
-    public void S3356_the_figures_switch_and_save_once()
+    public void S21163_the_density_is_set_and_saved_once()
     {
-        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week, HiddenParts = [ScreenTimeAppsPart.Percent] };
-        var lines = All(Build(config, null).StyleLines).ToList();
-
-        Line(lines, ScreenTimeAppsStr.Screentime_Metric_Average.Text()).Action!();
-        Line(lines, ScreenTimeAppsStr.Screentime_Metric_Percent.Text()).Action!();
-
-        Assert.False(Themia.Sdk.Parts.PartRules.Shows(config, ScreenTimeAppsPart.Average));
-        Assert.True(Themia.Sdk.Parts.PartRules.Shows(config, ScreenTimeAppsPart.Percent));
-        Assert.Equal(2, _saves);
+        var config = new ScreenTimeAppsConfig();
+        Line(Assert.Single(Build(config, null).StyleLines).Children!, Str.Kit_DensityRegular.Text()).Action!();
+        Assert.Equal((Themia.Sdk.Items.ItemDensity.Regular, 1), (config.Density, _saves));
     }
 
     /// <summary>The hidden apps' one card: its ticked lines.</summary>

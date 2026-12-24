@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ScreenTimeApps;
@@ -46,17 +47,11 @@ public sealed class ScreenTimeAppsModule : IWidgetModule
         Add = new(AddFolderId.System, 1, 4),
     };
 
-    /// <summary>[S-11510] [S-20414] The items under a day's line, all under the head.</summary>
+    /// <summary>[S-11510] [S-21162] A new one's ten items under the title bar; what they say depends on the card, so its size on nothing chosen.</summary>
     internal static WidgetSizing Sizing(ScreenTimeAppsConfig config)
-        => HeadLayout.Over(ScreenTimeAppItems.Sizing(config, DayLine(config.Period)), config.Head);
+        => HeadLayout.Over(WidgetSizing.Of(300, ScreenTimeAppsConfig.NaturalItems * ScreenTimeAppsArrangement.RowHeight(ItemDensity.Compact)), config.Head);
 
-    /// <summary>
-    /// [S-454] [S-12481] [S-12803] [S-14500] The day line over the rows for a day (the card's inset, its line and the gap under
-    /// it, whole cells from the card's top edge: <see cref="LineRules.BandOver"/>), none for a window.
-    /// </summary>
-    public static double DayLine(ScreenTimePeriod period) => ScreenTimeRules.DayLine(period) > 0 ? LineRules.BandOver : 0;
-
-    /// <summary>[S-3356] The page: the period and the shared hidden apps ([S-3323]) on Content, what each app's item says on Layout.</summary>
+    /// <summary>[S-3356] The page: the period and the shared hidden apps ([S-3323]) on Content, how dense its items are on Layout.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
