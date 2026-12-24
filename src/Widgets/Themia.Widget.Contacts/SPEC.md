@@ -22,16 +22,16 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 - **[S-16972]** **Contacts on the item base** (owner, 2026-11-23: "same should be done for email and contacts too, although
   contacts has the search box that should be kept"; 2026-12-23: "there is just not enough information density in them. also the
   paddings on the sides are not equal everywhere"): a person is an item (`ContactItems.Item`, its lines the scheme's, root [S-21592]): the
-  number at the right of the name in every size, **Compact** their company behind the name from 380 wide; **Dense** a second line, "job · company",
-  else the company, else the job, the first that stands whole beside their whole address at its right, none: neither, and every address
-  stands at the right; **Regular** job and
-  company, then the address on a line of its own. While the list's widest number leaves less than 96 for a name (under 270 or so, root [S-21596]) there is no picture and what is called stands under the name (the address
-  where there is no number), in Regular the company, else the job, between them. Their initials are 32 (absent in Compact), every text and
-  every number 12 from its edge. A cell says the company, else the job; the large one job, company and number. A number to call is never cut: where
-  it does not fit whole the company stands, else nothing. A wide card has a second column from where each still says all of it: Regular from 600, Compact from
+  number at the right of the name in every size, **Compact** their company behind the name from 380 wide; **Dense** the address under the name, from 420
+  wide at the right of "job · company"; **Regular** job and
+  company, then the address on a line of its own. A line says one kind of fact for everybody, by the card's width alone (`ContactItems.Common`): what a person
+  lacks leaves its place empty. While the list's widest number leaves less than 96 for a name (under 270 or so, root [S-21596]) there is no picture and the number stands under the name (the addresses
+  where nobody listed has a number), in Regular the company between them. Their initials are 32 (absent in Compact), every text and
+  every number 12 from its edge. A cell says the company, else the job; the large one job, company and number. A number to call and an address are never cut: where
+  one does not fit whole it is not said. A wide card has a second column from where each still says all of it: Regular from 600, Compact from
   760, Dense from 840 (`ContactItems.ColumnLeast`, root [S-21600]). A card too small for the list (root [S-22110]) says the first person by what a list
-  as wide says of them, then the names after them; never a count (`ContactItems.Face`). A **Table** has the columns
-  Name, Phone, Email, Company, Role, given room in that order ([S-21606]), no initials. Every part shows on a new list; the user leaves out Role
+  as wide says of them, then the names after them as large as the first, the same in every type and item size; never a count (`ContactItems.Face`). A **Table** has the columns
+  Name, Phone, Company, Email, Role, given room in that order ([S-21606]), no initials. Every part shows on a new list; the user leaves out Role
   (company and job), Email or Phone. The kinds of list [S-19910] names, its
   items under the head ([S-18830]) (`ContactsModule.Sizing`: the base's sizing and the head's band of 30). Every person is
   listed and the card decides how many are seen, a new one five; the last is cut by its foot and the rest scroll in (root
@@ -106,7 +106,8 @@ the menu's email, call and message hand-offs), and the head's search under the k
 - **[S-15775]** *(Retired by [S-18830]: the head stands on the card's top edge, the people right under it.)*
 - **[S-15776]** **The empty, no-account and offline faces are rendered** (WR-10): `none` (an account with no people: "No
   contacts" inside the first of the "--" rows, root [S-16959]), `noAccount` (its own setup sentence and Accounts inside the
-  first row) and `offline` (the account's "No network" inside the first row, the other rows "--").
+  first row) and `offline` (the account's "No network" inside the first row, the other rows "--"); `loading` (nothing read yet), `noHit` (a search nobody
+  answers) and `longName` (a long name, company and address) too.
 - **[S-15785]** **The face stays in every state, its rows one size** (WR-6, WR-10, WR-11): the head ([S-18830]) stands in
   every state (loading, no account, a problem, nobody); the state's "--" rows, the first saying why, stand under it at the rows'
   one size (`KitStatePanel.RowPitch`). With no account contacts sets up in place, as the calendar does

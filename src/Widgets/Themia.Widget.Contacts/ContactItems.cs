@@ -39,29 +39,47 @@ public static class ContactItems
     }
 
     /// <summary>
+    /// [S-16972] What the people of a list have between them: an item's lines are laid by it and the width, never by what one person lacks, so a line says one
+    /// thing all the way down.
+    /// </summary>
+    /// <param name="Number">The longest number, whose room every number's place is held to; empty: nobody has one.</param>
+    public sealed record Common(string Number, bool Work, bool Company, bool Mail)
+    {
+        public static Common Of(IReadOnlyCollection<Contact> people)
+        {
+            ArgumentNullException.ThrowIfNull(people);
+            return new Common(
+                people.Select(p => p.Phone?.Trim() ?? string.Empty).MaxBy(n => n.Length) ?? string.Empty,
+                people.Any(p => !string.IsNullOrWhiteSpace(p.JobTitle) || !string.IsNullOrWhiteSpace(p.Company)),
+                people.Any(p => !string.IsNullOrWhiteSpace(p.Company)),
+                people.Any(p => !string.IsNullOrWhiteSpace(p.Email)));
+        }
+    }
+
+    /// <summary>
     /// [S-16972] A person as an item of the list, saying what the config's item size, cell or table has room for (the scheme of 2026-12-23; owner: "for the
     /// contact ones for example there is just not enough information density in them"): their number at the end of line 1 in every size;
-    /// Compact their company behind the name; Dense their job and company, else the one that stands whole, else neither, with their address at the right;
-    /// Regular their address on a line of its own. Where the widest number leaves no room for a name (under 270 or so) what is written or called stands under it.
+    /// Compact their company behind the name; Dense their address under it, from <see cref="WorkFrom"/> at the right of their job and company;
+    /// Regular job and company, then the address. Where the widest number leaves no room for a name (under 270 or so) it stands under it. What a person lacks
+    /// leaves its place empty: no word of another kind stands in for it.
     /// </summary>
-    public static Item Item(Contact contact, IItemListLayout config)
+    /// <param name="list">What the list's people have; null: this person alone.</param>
+    public static Item Item(Contact contact, IItemListLayout config, Common? list = null)
     {
         ArgumentNullException.ThrowIfNull(contact);
         ArgumentNullException.ThrowIfNull(config);
+        var all = Shown(list ?? Common.Of([contact]), config);
         var hidden = config.HiddenParts;
         var item = Item(contact);
-        var job = hidden.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(contact.JobTitle);
-        var company = hidden.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(contact.Company);
-        var mail = hidden.Contains(ItemPart.Note) ? null : ItemFact.Of(contact.Email);
-        var phone = hidden.Contains(ItemPart.End) || ItemFact.Of(contact.Phone) is not { } number ? null : number with { Uncut = true };
-        var both = job is null || company is null ? null : ItemFact.Join(job.Text, company.Text);
-        ItemFact[] work = [.. new[] { both, company, job }.OfType<ItemFact>()];
+        var job = all.Work ? ItemFact.Of(contact.JobTitle) : null;
+        var company = all.Work ? ItemFact.Of(contact.Company) : null;
+        var work = all.Work ? ItemFact.Join(contact.JobTitle, contact.Company) : null;
+        var mail = all.Mail ? ItemFact.Of(contact.Email) : null;
+        var phone = Phone(contact, all);
 
-        // Beside an address a company stands whole or not at all; alone on its line it is cut.
-        ItemFact[] beside = mail is null ? work : [.. work.Select(w => w with { Uncut = true })];
-
-        // [S-21604] A cell: whom they are with, else what they do; the largest says both and how to reach them.
-        ItemFact?[] facts = config.IconSize == DesktopIconSize.Large ? [job, company, phone, mail] : [company, job, phone, mail];
+        // [S-21604] A cell: whom they are with, else what they do; the largest says both and how to reach them, an address whole or not at all.
+        var address = mail is null ? null : mail with { Uncut = true };
+        ItemFact?[] facts = config.IconSize == DesktopIconSize.Large ? [job, company, phone, address] : [company, job, phone, address];
         return item with
         {
             Lines = Lines(ItemDensities.Of(config.Arrangement)),
@@ -75,25 +93,46 @@ public static class ContactItems
             ItemDensity.Dense => new ItemLines
             {
                 Lead = ItemLeadKind.Person,
-                Second = Line(new ItemLine(beside, mail)),
-                Slim = new ItemLines { SaysEnd = true, Second = Line(new ItemLine(phone is null ? One(mail ?? company ?? job) : [phone, .. One(company ?? job)])) },
+                Second = all.Mail
+                    ? new ItemLine(work, mail) { LeftFrom = all.Work ? WorkFrom : double.PositiveInfinity, Keeps = true }
+                    : Place(work, all.Work),
+                Slim = new ItemLines { SaysEnd = true, Second = all.Number.Length > 0 ? Place(phone, true) : all.Mail ? Place(mail, true) : Place(work, all.Work) },
             },
             _ => new ItemLines
             {
                 Lead = ItemLeadKind.Person,
-                Second = Line(new ItemLine(work)),
-                Third = Line(new ItemLine(mail)),
-                Slim = new ItemLines { SaysEnd = true, Second = Line(new ItemLine(company ?? job)), Third = Line(new ItemLine(phone ?? mail)) },
+                Second = Place(work, all.Work),
+                Third = Place(mail, all.Mail),
+                Slim = new ItemLines
+                {
+                    SaysEnd = true,
+                    Second = Place(all.Company ? company : job, all.Work),
+                    Third = all.Number.Length > 0 ? Place(phone, true) : Place(mail, all.Mail),
+                },
             },
         };
 
-        static ItemFact[] One(ItemFact? fact) => fact is null ? [] : [fact];
-        static ItemLine? Line(ItemLine line) => line.IsEmpty ? null : line;
+        static ItemLine? Place(ItemFact? fact, bool said) => said ? new ItemLine(fact) { Keeps = true } : null;
     }
 
+    /// <summary>What of <paramref name="list"/> the user has not left out.</summary>
+    private static Common Shown(Common list, IItemListLayout config)
+    {
+        var work = !config.HiddenParts.Contains(ItemPart.Subtitle);
+        return new Common(
+            config.HiddenParts.Contains(ItemPart.End) ? string.Empty : list.Number,
+            work && list.Work,
+            work && list.Company,
+            list.Mail && !config.HiddenParts.Contains(ItemPart.Note));
+    }
+
+    /// <summary>A number to call: never cut, its place held to the list's longest.</summary>
+    private static ItemFact? Phone(Contact contact, Common list)
+        => list.Number.Length > 0 && ItemFact.Of(contact.Phone) is { } number ? number with { Uncut = true, Hold = list.Number } : null;
+
     /// <summary>
-    /// [S-16972] What a card too small for the list says (root [S-22110]): there is no count worth one, so the first person, whom they are with and their
-    /// number, by what the list's items say, then the names after them; the monogram where no name fits.
+    /// [S-16972] What a card too small for the list says (root [S-22110]): there is no count worth one, so the first person by what the list's
+    /// items say, then the names after them; the monogram where no name fits.
     /// It says of them what the item of a list <paramref name="width"/> wide says, so a higher card never says less.
     /// </summary>
     public static ListFace Face(IReadOnlyList<Contact> people, IItemListLayout config, double width, ItemMeasure measure)
@@ -101,32 +140,43 @@ public static class ContactItems
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(config);
         var density = ItemDensities.Of(config.Arrangement);
-        var ends = config.HiddenParts.Contains(ItemPart.End) ? 0 : people.Select(p => ItemRows.EndWide(Item(p).End, measure)).DefaultIfEmpty().Max();
+        var list = Common.Of(people);
         return new ListFace
         {
-            First = people.Count == 0 ? null : First(people[0]),
+            First = people.Count == 0 ? null : First(people[0], Shown(list, config)),
             Others = [.. people.Skip(1).Select(p => p.Name)],
-            Row = ItemLayout.RowNatural(density),
+
+            // The next people are names, as close as a Compact list's: one stands under the first in every type and item size.
+            Row = ItemLayout.RowNatural(ItemDensity.Compact),
             Glyph = Glyphs.Contact,
         };
 
-        ListFaceItem First(Contact person)
+        ListFaceItem First(Contact person, Common shown)
         {
-            var lines = Item(person, config).Lines!;
+            var item = Item(person, config, list);
+            var lines = item.Lines!;
+            var ends = shown.Number.Length == 0 ? 0 : measure.Wide(shown.Number, FamilyType.Caption);
             var narrow = ItemRows.IsNarrow(config.HiddenParts.Contains(ItemPart.Lead) ? lines with { Lead = ItemLeadKind.None } : lines, density, width, ends);
-            var phone = config.HiddenParts.Contains(ItemPart.End) ? null : ItemFact.Of(person.Phone);
-            var work = config.HiddenParts.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(person.Company) ?? ItemFact.Of(person.JobTitle);
-
-            // A narrow Dense item says the number under the name where it stands whole.
-            var number = narrow && density == ItemDensity.Dense && phone is not null && measure.Of(phone, FamilyType.Caption) <= FamilySpace.Within(width);
-            return new ListFaceItem(person.Name)
+            var words = new ListFaceItem(person.Name)
             {
                 Short = [person.Name.Split(' ')[0], Formatting.Monogram(person.Name)],
-                End = narrow ? null : phone,
-                Second = density == ItemDensity.Compact ? null : number ? phone : work,
-                Lead = narrow || density == ItemDensity.Compact || config.HiddenParts.Contains(ItemPart.Lead) ? ItemLeadKind.None : ItemLeadKind.Person,
+                Lead = narrow || config.HiddenParts.Contains(ItemPart.Lead) ? ItemLeadKind.None : ItemLeadKind.Person,
+            };
+            var phone = Phone(person, shown);
+            return config.Arrangement switch
+            {
+                // A cell says its first fact; a Small one below its picture and a picture alone say none, nor a number.
+                ItemStyle.Grid or ItemStyle.RowList => words with
+                {
+                    Second = config.IconLayout == DesktopIconLayout.IconOnly || (config.IconLayout == DesktopIconLayout.Below && config.IconSize == DesktopIconSize.Small) ? null : item.Facts?.FirstOrDefault(),
+                },
+                ItemStyle.Table or ItemStyle.ColumnList => words with { Lead = ItemLeadKind.None, End = narrow ? null : phone },
+                _ => words with { End = narrow ? null : phone, Second = Under(narrow ? lines.Slim! : lines) },
             };
         }
+
+        // One line of the list's under the name: what every width of it says.
+        static ItemFact? Under(ItemLines lines) => lines.Second is not { } line ? null : line.Right ?? line.Left.FirstOrDefault();
     }
 
     /// <summary>The width a Compact item says the company from, beside a name and a number.</summary>
@@ -144,15 +194,15 @@ public static class ContactItems
     };
 
     /// <summary>
-    /// [S-21606] What a table can say of a person, in the order it matters: the name, how to reach them, whom they are with, what they do. The company and
+    /// [S-21606] What a table can say of a person, in the order it matters: the name, the number, whom they are with, the address, what they do. The company and
     /// the role are the one part the user leaves out.
     /// </summary>
     public static IReadOnlyList<ItemField> Fields(Locale locale) =>
     [
         new(ItemPart.Title),
         new(ItemPart.End, Right: true),
-        new(ItemPart.Note),
         new(ItemPart.Subtitle, 0, ContactsStr.Contacts_Part_Company.Text(locale)),
+        new(ItemPart.Note),
         new(ItemPart.Subtitle, 1, ContactsStr.Contacts_Part_Role.Text(locale)),
     ];
 
