@@ -4,6 +4,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.Schedule;
 
 namespace Themia.Widget.Calendar.Boards;
@@ -244,6 +245,9 @@ public static class BoardWords
         return least + 1;
     }
 
+    /// <summary>The family's least step, 9 and strong: a word alone in a card with no room for Caption.</summary>
+    public static TypeStep Least => MeterSteps.Of(MeterStep.Least);
+
     /// <summary>One line in the middle of a small card: the first of <paramref name="wordings"/> that fits between 2 at either side, else the last, from edge to edge.</summary>
     public static void Centre(BoardSheet sheet, double width, double height, BoardFacts facts, params (string Sentence, string Figure)[] wordings)
     {
@@ -257,9 +261,8 @@ public static class BoardWords
             (said, side) = (wordings[^1], 0);
         }
 
-        // The least word still too wide (20 wide at a larger widget scale) is written smaller: cut, "18′" is no time at all.
-        var wide = facts.Wide(said.Sentence, Strong);
-        var step = side > 0 || wide <= width ? FamilyType.Caption : FamilyType.Caption with { FontSize = Math.Floor(FamilyType.Caption.FontSize * width / wide * 2) / 2 };
+        // The least word still too wide (20 wide at a larger widget scale) takes the least step: cut, "18′" is no time at all.
+        var step = side > 0 || facts.Wide(said.Sentence, Strong) <= width ? FamilyType.Caption : Least;
         sheet.Text(side, (height - BoardSheet.Caption) / 2, width - (2 * side), step, Around(said.Sentence, said.Figure), BoardAlign.Centre);
     }
 }

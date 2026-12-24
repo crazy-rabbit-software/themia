@@ -386,7 +386,7 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
   a day with an overlap 1.4 wide, a past day 0.75. Each day's head says its booked time, the last line the next event, from 440 high on three lines with Join. What starts below the foot is counted: "+1 later".
   A whole day's name too long for its line takes a second one where the day has nothing booked.
 - **[S-21895]** **The agenda** (300 by 230 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′",
-  written smaller where a larger widget scale leaves it no room, never cut and never without its unit.
+  on the least step (9) where a larger widget scale leaves it no room, never cut and never without its unit: where not even that fits, the event's colour stands alone.
   What a small card says of how long until and of the name, every larger one says: where one line has no room for both, they stand on two, from 40 high.
   In 20 by 20 an event that runs is "now", or "0′" where a language's word has no room. The one row from 180 wide takes a second line for its name.
 - **[S-21898]** **The agenda's list** (`AgendaLines` on the item base, `ItemList`) scrolls, one column at every width, and every event is an item of the lists' (focus, menu,

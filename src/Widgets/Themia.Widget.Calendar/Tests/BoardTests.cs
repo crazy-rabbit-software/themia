@@ -488,18 +488,34 @@ public sealed class BoardTests
         }
     }
 
-    [Fact]
-    public void S21895_a_countdown_is_whole_in_20_by_20_at_every_widget_scale()
+    [Theory]
+    [InlineData(0.8)]
+    [InlineData(1.05)]
+    [InlineData(1.25)]
+    public void S21895_a_countdown_is_whole_in_20_by_20_at_every_widget_scale(double scale)
     {
-        foreach (var size in new[] { 16.0, 19, 20, 25 })
+        var size = 20 / scale;
+        foreach (var locale in new[] { Locale.En, Locale.De, Locale.Hi })
         {
-            foreach (var (hour, minute) in new[] { (0, 5), (8, 30), (10, 0), (10, 25), (10, 42), (10, 55) })
+            foreach (var minute in Enumerable.Range(0, 24 * 12).Select(i => i * 5))
             {
-                var facts = Real(now: At(23, hour, minute));
-                var said = Assert.Single(AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), size, size).OfType<BoardText>());
+                var facts = Real(now: At(23, minute / 60, minute % 60), locale: locale);
+                if (facts.Next is null)
+                {
+                    continue;
+                }
 
-                Assert.True(said.Pieces.Sum(p => Near(p.Text, said.Step with { SemiBold = p.Strong })) <= size, $"{size}: {said.Text}");
-                Assert.True(said.Step.FontSize >= 8, $"{size}: {said.Text} in {said.Step.FontSize}");
+                var parts = AgendaBoard.Of(facts, facts.Lines(Today, Today.AddDays(7), new EventListing()), size, size);
+                if (parts.OfType<BoardText>().SingleOrDefault() is not { } said)
+                {
+                    // Not even the least step holds it: the event's colour, in the middle.
+                    Assert.Equal(size / 2, Assert.Single(parts.OfType<BoardFill>()).Box.X + 1);
+                    Assert.NotEqual(Locale.En, locale);
+                    continue;
+                }
+
+                Assert.True(said.Step == FamilyType.Caption || said.Step == BoardWords.Least, $"{size}: {said.Text} in {said.Step.FontSize}");
+                Assert.True(said.Pieces.Sum(p => Near(p.Text, said.Step with { SemiBold = p.Strong || said.Step.SemiBold })) <= size, $"{size}: {said.Text}");
                 Assert.Contains(said.Text, c => !char.IsDigit(c));
             }
         }

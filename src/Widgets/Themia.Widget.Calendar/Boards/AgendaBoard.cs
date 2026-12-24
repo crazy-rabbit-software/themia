@@ -36,6 +36,13 @@ public static class AgendaBoard
         if (height < BoardSheet.Of(30) || (width < BoardSheet.Of(100) && height < BoardSheet.Of(48)) || width < BoardSheet.Of(40))
         {
             var number = Short(facts, next);
+            if (facts.Wide(Bare(facts, next, width), BoardWords.Least) > width)
+            {
+                // No countdown stands whole there, and without its unit it would be another one: the event's colour says that something comes.
+                sheet.Add(new BoardFill(new GraphBox((width / 2) - 1, (height - BoardSheet.Of(16)) / 2, 2, BoardSheet.Of(16)), BoardPaint.Calendar, Colour: row.Colour, Radius: 1));
+                return sheet.Parts;
+            }
+
             BoardWords.Centre(sheet, width, height, facts, (when, number), (number, number), (Bare(facts, next, width), Bare(facts, next, width)));
         }
         else if (width < BoardSheet.Of(100))
