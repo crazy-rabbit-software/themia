@@ -125,10 +125,72 @@ public sealed class CpuCardsTests
     [Fact]
     public void S21975_the_restart_is_a_weekday_within_the_week_and_a_date_before_it()
     {
-        string Note(TimeSpan up) => CpuCards.Of("uptime", Read(Figures with { Uptime = up })).Note!.Ways[0];
+        string Note(TimeSpan up) => CpuCards.Of("uptime", Read(Figures with { Uptime = up })).Context[0].Ways[2];
         var recent = (Now - TimeSpan.FromDays(3)).ToLocalTime().DateTime;
         var old = (Now - TimeSpan.FromDays(23)).ToLocalTime().DateTime;
         Assert.Contains(LocaleFormat.WeekdayName(Locale.En, recent.DayOfWeek, NameWidth.Short), Note(TimeSpan.FromDays(3)), StringComparison.Ordinal);
-        Assert.Equal(LocaleFormat.Date(Locale.En, old, DateStyle.MonthDayShort), Note(TimeSpan.FromDays(23)));
+        Assert.Equal("since " + LocaleFormat.Date(Locale.En, old, DateStyle.MonthDayShort), Note(TimeSpan.FromDays(23)));
+    }
+
+    /// <summary>[S-21975] A moment on the card always says what it is of, and a rail that would be empty or full is none.</summary>
+    [Fact]
+    public void S21975_a_restart_is_never_a_bare_moment_and_its_rail_only_within_the_week()
+    {
+        foreach (var up in new[] { new TimeSpan(3, 4, 12, 0), TimeSpan.FromDays(23) })
+        {
+            var card = CpuCards.Of("uptime", Read(Figures with { Uptime = up }));
+            var bare = card.Context[0].Ways[2]["since ".Length..];
+            Assert.All(FactPlans.Sizes, box => Assert.DoesNotContain(bare, FactPlans.Texts(FactPlans.Of(card, box.Width, box.Height))));
+        }
+
+        FactPicture? Rail(TimeSpan up) => CpuCards.Of("uptime", Read(Figures with { Uptime = up })).Picture;
+        Assert.Null(Rail(TimeSpan.FromMinutes(4)));
+        Assert.NotNull(Rail(TimeSpan.FromDays(3)));
+        Assert.Null(Rail(TimeSpan.FromDays(7)));
+    }
+
+    [Fact]
+    public void S21975_the_up_time_has_two_units_from_an_hour_and_no_seconds_under_it()
+    {
+        string Figure(TimeSpan up) => CpuCards.Of("uptime", Read(Figures with { Uptime = up })).Figures[0].Text;
+        Assert.Equal("3d 0h", Figure(new TimeSpan(3, 0, 12, 0)));
+        Assert.Equal("2h 5m", Figure(new TimeSpan(2, 5, 0)));
+        Assert.Equal("12m", Figure(new TimeSpan(0, 12, 5)));
+    }
+
+    /// <summary>[S-21975] A count without its reason is only a number: from 160x60 on, and on the small tile, each says one more thing.</summary>
+    [Theory]
+    [InlineData("baseSpeed")]
+    [InlineData("processes")]
+    [InlineData("threads")]
+    [InlineData("handles")]
+    public void S21975_a_count_says_what_it_belongs_to_on_a_small_card(string key)
+    {
+        var card = CpuCards.Of(key, Read(Figures));
+        if (key != "handles")
+        {
+            // Six digits leave no phrase its room beside them.
+            Assert.Contains(FactPlans.Of(card, 160, 60).Parts, p => p.Spot == FactSpot.Context);
+        }
+
+        Assert.Contains(FactPlans.Of(card, 110, 100).Parts, p => p.Spot == FactSpot.Context);
+    }
+
+    [Fact]
+    public void S21975_a_thousandth_process_does_not_turn_the_card()
+        => FactPlans.Same(
+            CpuCards.Of("processes", Read(Figures with { Processes = 999 })),
+            CpuCards.Of("processes", Read(Figures with { Processes = 1000 })),
+            text => System.Text.RegularExpressions.Regex.Replace(text, "[0-9,]+", "#"));
+
+    /// <summary>[S-21975] Every name is a whole word: a card too narrow for it has the figure alone.</summary>
+    [Fact]
+    public void S21975_no_name_is_a_stub()
+    {
+        foreach (var key in Keys())
+        {
+            var card = CpuCards.Of(key, Read(Figures));
+            Assert.All(card.Names.Concat(card.Tags), n => Assert.False(n.EndsWith('.'), n));
+        }
     }
 }
