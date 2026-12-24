@@ -22,12 +22,13 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   where they fit beside them, else the chosen nib (from 200, beside the tools at the end, so it is not read as one more ink) and the chosen ink, each opening its choices in a popup of its own ([S-1500]); the eraser, undo and full
   screen at the end, undo and full screen in the title bar where that stands. The first and the last glyph stand on the inset, on a Transparent card at its edges.
 - **[S-21713]** **The drawing keeps its scale** (`PadFrame`): its paper stands centred in the pad as it was drawn, never larger, moved only as far as the ink
-  must to stay whole with its air (12 as made, less where the paper ends). Only where that does not fit is it drawn smaller, whole, its lines thinner with it and
-  never under 1.25; and never smaller in a larger card: where a title bar, a row or a button comes in, the cards before it already show it at that scale. For that the width it was made at is kept
+  must to stay whole with its air (12 as made, less where the paper ends). Only where that does not fit is it drawn smaller, whole inside the card's own inset,
+  the one the tools stand on (12, at every edge of the card; none on a Transparent card, as the bar), its lines thinner with it and never under 1.25; and never smaller in a larger card: where a title bar, a row or a button comes in, the cards before it already show it at that scale. For that the width it was made at is kept
   beside its shape (`ScratchpadConfig.Across`, in DIPs; the strokes are stored as before, in the unit square). A drawing with none is taken
   to be a new card's 300 across. The picture in a small card is the ink alone, in the middle. Tests `PadFrameTests`.
 - **[S-21714]** A stroke may go anywhere on the pad: a stroke past the drawing's paper, or one on paper that reaches past the pad, makes the pad the
-  paper, every point staying where it is seen, those an undo can bring back too. So nothing moves as the pen is lifted.
+  paper, every point staying where it is seen, those an undo can bring back too. So nothing moves as the pen is lifted; only
+  where the drawing is shown smaller than made does a stroke into the card's inset make it smaller again, to stand inside it.
 - **[S-21715]** An empty pad says "Draw here" in its middle, never taking the pointer; a line says it after the name where both stand whole, else "Draw", else the
   pencil: no word is cut.
 - **[S-21716]** On a Transparent card the title bar, the pad and the tools reach the card's edges (`IWidgetInset` None, `HeadFrame.Apart`).
