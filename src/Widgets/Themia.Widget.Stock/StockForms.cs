@@ -641,7 +641,7 @@ public static class StockForms
             StockWords[][] figures = [.. Figures(FamilyType.Title)];
             var figure = heading == facts.Heading ? First(room, figures) ?? Rounded(CaptionStrong)
                 : First(room, [.. figures.Where(f => f.Length > 1), Headline(FamilyType.BodyStrong, FamilyType.Caption), Rounded(CaptionStrong, FamilyType.Caption)]) ?? Smallest(Rounded(CaptionStrong), room);
-            Put(figure, side, y + Line(FamilyType.Title) - Tall(figure));
+            Put(figure, side, y + CardForms.Middle(Line(FamilyType.Title), Tall(figure)));
             y += Line(FamilyType.Title);
             PutChange(First(room - (2 * Pad), Changes(FamilyType.Caption)), side, y);
             Foot(y + Caption, 120);
@@ -676,7 +676,9 @@ public static class StockForms
             // smaller with that, so the graph keeps the height it had before the title bar came.
             StockWords[] more = facts.Detail.Length > 0 ? Detail : Say(facts.Name, FamilyType.Caption, Second);
             StockWords[] Large(TypeStep step) => First(text, Figures(step)) ?? Rounded(CaptionStrong);
-            bool Beside(StockWords[] headline) => more.Length > 0 && Room(headline) + FamilySpace.S3 + Room(more) <= text;
+
+            // Rows at the card's end leave no end of the headline's own: the fact beside theirs would read as one of them.
+            bool Beside(StockWords[] headline) => more.Length > 0 && (!wide || beside || all.Count == 0) && Room(headline) + FamilySpace.S3 + Room(more) <= text;
             var (type, figure) = (FamilyType.Big28, Large(FamilyType.Big28));
             var aside = Beside(figure);
             if (!wide && card < Of(240) && more.Length > 0 && !aside)

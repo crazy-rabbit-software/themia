@@ -133,7 +133,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   from 100 high), **a row** (under 100 high: the name and the detail, at every width the headline and the change under it at the end, a small
   line between them), **a small card** (under 130 high or 180 wide: name, headline, change, graph) and, under the title bar from 180 x 130, **the
   panel**: the headline at 28 with one more fact at its end on its baseline (what is held at which price, a rate the other way round, else the company), the
-  change, the graph from edge to edge to the foot. Where that fact does not stand whole beside the headline it has a line of its own under the
+  change, the graph from edge to edge to the foot. Where that fact does not stand whole beside the headline, or named facts stand at the card's end, it has a line of its own under the
   change, and in a card under 240 high the headline is then at 20. Nothing is scaled: a part steps down to the
   next type, and what does not fit whole is left out. Every place is a whole DIP, no part stands over another, and a larger card
   never says less; walked over every size to 800 (tests `S21120_`). Lengths that hold text grow with Windows' text size. The title bar
