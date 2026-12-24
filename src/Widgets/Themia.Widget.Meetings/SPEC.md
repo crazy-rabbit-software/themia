@@ -99,7 +99,8 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   a placed After this becomes a Meetings list coming up with the next one left out, a List in the Compact density (`{ "afterNext": true,
   "style": "list", "density": "Compact" }`, its accounts and calendars kept). The ready-made groups My day and Next meeting stand a
   Meeting over such a list. Tests `MeetingsTests.S16964_`.
-- **[S-16965]** **A new one's size** (`MeetingItems.Sizing`): a List 300 x 290, a Table 500 x 250, its title bar counted. Test `MeetingsTests.S16961_S16965_`.
+- **[S-16965]** **A new one's size** (`MeetingItems.Sizing`): a List four meetings in its density (root [S-17470]), 300 x 270 in Regular, on a transparent
+  card with the blocks between them (root [S-20059]); a Table 500 x 250; the title bar counted. Test `MeetingsTests.S16961_S16965_`.
 - **[S-21921]** **The Table's columns** (`MeetingItems.Fields`; root [S-21606]), in the order they matter: Meeting, When, Join (its button says it, no title), Where,
   Length (at its right), With; each stands only where its longest value fits whole. One that runs into another says "Overlaps" where its place
   stands. With leaves with Where, Length with When. Test `MeetingsTests.S21921_`.

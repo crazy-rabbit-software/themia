@@ -171,7 +171,7 @@ public sealed class MeetingConfig : MeetingsBaseConfig, Themia.Sdk.Parts.IHasPar
 /// etc. same component as the bluetooth one as well. also with spacing capability"): those coming up, past or both, how far
 /// (today to two weeks), soonest or latest first, the next one left out where it stands under a Meeting; every item list's
 /// layout (<see cref="IItemListLayout"/>, [S-20000]): the kind of list, a List's density, a Grid's item style and item size and the parts. It lists
-/// every meeting of its time; its card decides how many are seen (root [S-19929]), a new one three. A placed After this becomes it, coming up, the next one left out ([S-16964]).
+/// every meeting of its time; its card decides how many are seen (root [S-19929]), a new one four. A placed After this becomes it, coming up, the next one left out ([S-16964]).
 /// </summary>
 public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLayout, IHeaded, Themia.Sdk.Parts.IHasDetails<MeetingDetail>
 {
@@ -227,8 +227,8 @@ public sealed class MeetingsConfig : MeetingsBaseConfig, IKitConfig, IItemListLa
     /// <summary>[S-20000] List and Table: a meeting is a time and a name, which no cell holds.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => ListKinds;
 
-    /// <summary>[S-19929] A new card stands three meetings.</summary>
-    int IKitRows.Rows => ItemLayout.DefaultRows;
+    /// <summary>[S-19929] A new card stands four meetings.</summary>
+    int IKitRows.Rows => MeetingItems.NewRows;
 
     /// <summary>[S-7050] It reads the calendar accounts; the calendar's own setup rule stands ([S-1862]).</summary>
     [JsonIgnore]

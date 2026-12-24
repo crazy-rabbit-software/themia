@@ -299,13 +299,17 @@ public static class MeetingItems
     };
 
     /// <summary>
-    /// [S-16965] A new list, its title bar aside: a List 300 x 260, a Table 500 x 220, wide enough for every column's longest value on either clock.
+    /// [S-16965] A new list, its title bar aside: a List of four meetings in its density, with the blocks between them on a transparent card; a
+    /// Table 500 x 220, wide enough for every column's longest value on either clock.
     /// </summary>
-    public static WidgetSizing Sizing(MeetingsConfig config)
+    public static WidgetSizing Sizing(MeetingsConfig config, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.Style == ItemStyle.Table ? WidgetSizing.Of(500, 220) : WidgetSizing.Of(300, 260);
+        return config.Style == ItemStyle.Table ? WidgetSizing.Of(500, 220) : ItemLayout.Sizing(config, Parts, action: true, ground: ground);
     }
+
+    /// <summary>[S-16965] How many meetings a new list stands: a day's.</summary>
+    public const int NewRows = 4;
 
     private static DateTimeOffset Midnight(DateOnly day, TimeZoneInfo zone)
     {

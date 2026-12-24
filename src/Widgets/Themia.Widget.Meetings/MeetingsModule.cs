@@ -75,7 +75,7 @@ public sealed class MeetingsModule : IWidgetModule
         Description = MeetingsStr.Meetings_List_Desc.Local(),
         Glyph = Glyphs.Calendar,
         Sizing = c => HeadLayout.Over(MeetingItems.Sizing((MeetingsConfig)c), ((MeetingsConfig)c).Head),
-        TransparentSizing = c => HeadLayout.Over(MeetingItems.Sizing((MeetingsConfig)c), ((MeetingsConfig)c).Head),
+        TransparentSizing = c => HeadLayout.Over(MeetingItems.Sizing((MeetingsConfig)c, WidgetGround.Transparent), ((MeetingsConfig)c).Head),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Both(LinkTopicId.HoveredEvent),
         Add = new(AddFolderId.CalendarMail, 0, 2),
