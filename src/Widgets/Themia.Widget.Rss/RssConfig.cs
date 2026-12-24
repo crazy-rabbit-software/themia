@@ -36,7 +36,7 @@ public sealed class RssFeed
 public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<RssPart>, IHeaded
 {
     /// <summary>[S-20012] The headlines a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
-    public const int NaturalItems = 5;
+    public const int NaturalItems = 4;
 
     int IKitRows.Rows => NaturalItems;
 
@@ -44,11 +44,10 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     public HeadConfig Head { get; set; } = new();
 
     /// <summary>
-    /// [S-11403] [S-17330] [S-17470] The headlines' density: Dense by default or Regular (the site's icon, the headline over its
-    /// site or its summary, the age at its end), or Compact (one line, the site after the headline). It took the Lines per
-    /// headline's place.
+    /// [S-22095] The headlines' density: Regular by default (the headline whole on two lines, or one with its summary, over the
+    /// feed and the age), Dense (the headline over the feed and the age) or Compact (the headline and the age).
     /// </summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Dense;
+    public ItemDensity Density { get; set; } = ItemDensity.Regular;
 
     /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
     int IKitRows.Lines
@@ -64,7 +63,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     /// (WR-18: no item moves to another place when the card is resized).
     /// </summary>
     [JsonIgnore]
-    public KitRowsChoice RowsShown => KitRowsChoice.Of(NaturalItems, Density);
+    public KitRowsChoice RowsShown => KitRowsChoice.Of(NaturalItems, this.Drawn());
 
     KitChoices IKitConfig.Choices => new(Shows) { Rows = RowsShown };
 
@@ -104,9 +103,9 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
     /// <summary>The feeds, in the order the user listed them.</summary>
     public List<RssFeed> Feeds { get; set; } = [];
 
-    /// <summary>[S-19000] The parts left out; a new card leaves out Preview.</summary>
+    /// <summary>[S-19000] The parts left out; a new card shows every one ([S-22095]).</summary>
     [JsonConverter(typeof(PartsJsonConverter<RssPart>))]
-    public List<RssPart> HiddenParts { get; set; } = PartRules.Initial<RssPart, RssParts>();
+    public List<RssPart> HiddenParts { get; set; } = [];
 
     /// <summary>
     /// Every listed address with its verdict, in order, blanks dropped and repeats folded. Read on
@@ -174,7 +173,7 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
             feed.Url ??= string.Empty;
         }
 
-        repairs.AddRange(ListLayouts.Repair(this, "rss"));
+        repairs.AddRange(ListLayouts.Repair(this, "rss", ItemDensity.Regular));
         return repairs;
     }
 
@@ -190,15 +189,15 @@ public sealed class RssConfig : WidgetConfig, IKitConfig, IInterests, IKitRows, 
 /// <summary>[S-19000] A part of a headline that can be left out; the kit's fields (KitShow) follow from them.</summary>
 public enum RssPart
 {
-    /// <summary>The site the item came from: its favicon, and its name where there is room.</summary>
+    /// <summary>[S-22096] The name of the feed the item came from, in Dense and Regular.</summary>
     Source = 0,
-    /// <summary>[S-11403] [S-17330] The summary: in Regular on the second line, after the site's name; a Compact row has no room for it. Left out on a new card.</summary>
+    /// <summary>[S-22095] The summary: in Regular under a headline that needs one line only.</summary>
     Preview = 1,
     /// <summary>How long ago the item was published.</summary>
     Date = 2,
 }
 
-/// <summary>[S-19001] The feed's part table: the site, the summary and the age are each headline's details.</summary>
+/// <summary>[S-19001] The feed's part table: the feed's name, the summary and the age are each headline's details.</summary>
 public sealed class RssParts : IPartTable<RssPart>
 {
     private RssParts()
@@ -218,6 +217,4 @@ public sealed class RssParts : IPartTable<RssPart>
         RssPart.Preview => RssStr.WidgetsC_Rss_Settings_Preview_Label.Text(),
         RssPart.Date => RssStr.WidgetsC_Rss_Settings_Date_Label.Text(),
     };
-
-    public static bool StartsHidden(RssPart part) => part is RssPart.Preview;
 }

@@ -22,10 +22,8 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   ([S-20014]). Repeated and blank addresses fold; refused ones are not fetched. A
   feed that fails while others answer is a partial refresh: the status's problem glyph ([S-12481]), one tooltip
   line per failed feed ("Tech Daily: Couldn't connect · updated 10:42", [S-7042]; classic S-34/S-35); all failing shows every reason; every feed answering with
-  no items is "This feed has no articles" once, not that reason per feed ([S-7040]). Header title (S-04): the
-  user's, else the single feed's `<title>`, else the feeds' names (title or host) joined with ", ",
-  else the catalogue name. Item age (S-06): "Just now"/"5m ago"/"3h ago"/"6d ago", then "Mar 4"
-  ("Aug 30, 2025" in another year). `FeedUrl` is gone (no compatibility).
+  no items is "This feed has no articles" once, not that reason per feed ([S-7040]). Its title and its ages: [S-22097], [S-22095].
+  `FeedUrl` is gone (no compatibility).
 - **[S-1303]** Rss **Refresh** (card menu and item menu, classic S-15): the network now, past the
   cache's freshness and the back-off, through the feed sync ([S-2661]). While a fetch for one of its
   feeds is out, the kit status's ring turns ([S-12481]) (classic S-33), so Refresh is never a button with no
@@ -34,7 +32,7 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
 - **[S-20012]** **One layout with every list, and no Rows** (owner, 2026-12-22, WR-122: "now go ahead and apply this to all the
   other list widgets as well."; WR-124: "the amount visible is always just dictated by the size of the container/widget."): an
   `IListLayout` of one kind, its rows, so its Layout tab has no "List type" (root [S-19926]) but **Density** and its Details
-  card (`ListLayoutLines`, `PartLines`). It stores no rows (`IKitRows`, root [S-19929]): a new card stands five headlines and
+  card (`ListLayoutLines`, `PartLines`). It stores no rows (`IKitRows`, root [S-19929]): a new card stands four headlines and
   its size decides how many are seen; the last it reaches is cut by its foot and the rest scroll in. Tests
   `RssTests.S20012_`, `RssMenuTests`.
 - **[S-20014]** **No Articles setting: the list holds all its feeds hold** (owner, 2026-12-22: "could we also remove the article
@@ -44,15 +42,19 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   100 a feed (parsed and saved alike), for a site that serves its whole archive. A feed is asked for and cached by its address
   alone, so every widget on it shares one answer. A stored `maxItems` is an unknown key and is ignored. Tests
   `RssTests.S20014_`, `RssMenuTests`, `FeedParserTests.S20014_`.
-- **[S-11403]** **Its rows** ([S-2440]): headlines in its
-  **Density** ([S-17330], the shared line; it took the Lines per headline's place): **Dense** by default (40), or **Regular**, the item row (60):
-  the site's icon at 28 (a feed glyph for a headline without a link), the headline over its site, with its summary after it on
-  the same line where Show preview is on (" · "; the summary alone where Source is off; what Lines 3 drew as a third line,
-  never a third height again; Show preview off by default, as a new feed's two lines never drew it), its age at the end; **Compact** one line (30): the site's 16 icon, the headline, the site after it, the age. One
-  **column** at every width ([S-17943], WR-18; until 2026-12-09 a card from 440 wide flowed its headlines into two columns,
-  so they moved on a resize), 220 wide at least, a new one 300 × 230, its head's 30 with it ([S-20012], root [S-20303]). Each headline keeps its one size and a resize stores
-  none ([S-14500], [S-14502], [S-14810]). Nothing appears or disappears with the size:
-  [S-1305]'s ladder is gone. Tests `RssTests.S11403_`, `RssMenuTests`.
+- **[S-11403]** **Its rows** ([S-2440]): headlines in its **Density** ([S-17330], the shared line; it took the Lines per headline's
+  place), one **column** at every width ([S-17943], WR-18), a new one 300 x 270, its head's 30 with it ([S-20012], root [S-20303]). Each headline
+  keeps its one size and a resize stores none ([S-14500], [S-14502], [S-14810]). Tests `RssTests.S11403_`, `RssMenuTests`.
+- **[S-22095]** **What a headline says** (`RssSpec.Lines`, on the list item of root [S-21592]). Regular, 60, a new widget's: a headline that needs two
+  lines takes them, one that needs one has its summary under it; the last line the feed and the age. Dense, 40: the headline over the feed and
+  the age. Compact, 30: the headline and the age. Nothing leads it: a column of site icons said nothing the feed's name does not. The age is the
+  lists' short one ("4m", "3h", "2d", from a week the date). A stored density and stored parts stay. Tests `RssTests.S22095_`.
+- **[S-22096]** **Its feed** is the one it came from by that feed's own name, else its host (`FeedAggregate.Name`), not the site its link leads to: a feed
+  of links to many sites is still one feed. Test `RssTests.S22096_`.
+- **[S-22097]** **Its title bar** says "News" until the user names it (it was every feed's name in a row, which no bar holds), and "5 today", how
+  many headlines are of today; nothing with none (root [S-21603]). Tests `RssTests.S22097_`.
+- **[S-22098]** **Its small forms** (root [S-22110], `RssSpec.Face`) say "5 today" ("0 today" too), the newest headline with its age and, from Dense, its feed, and the ones
+  after it. Test `RssTests.S22098_`.
 - **[S-1305]** *(Retired by [S-11403]: the lines, the columns and the fields are the config's.)* Rss ladder (the kit's rich look, `KitLadder.Plan` over `RssSpec.Spec` ([S-7031]) on the
   family's rows, [S-6711]): one row per headline, its title the name (one line, ending in an
   ellipsis), its age the value, the site's name on the second line and the summary on the third,
@@ -79,7 +81,7 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   feed's line is its address without the scheme, dragged to reorder ([S-3732]), its submenu its Address and
   Remove; the box Add a feed under them takes another's ([S-20398]); both are checked by `WebInput` as they are typed (the trust
   boundary: refused with the reason, never repaired, trimmed when given), and Add a feed is greyed at 12, saying the list is full.
-  Its parts `source`, `preview` (hidden on a new card) and `date` stand in the Layout tab's Details card under its Density ([S-19003], [S-20012]: Show
+  Its parts `source`, `preview` and `date` stand in the Layout tab's Details card under its Density ([S-19003], [S-20012]: Show
   source, Show preview, Show date; `RssConfig.Shows`, the kit's fields, follows from them). Nothing
   else stands under the feeds ([S-20014]). How often the
   feeds are asked is their Refresh line, one value for every news feed widget (root [S-20660]).

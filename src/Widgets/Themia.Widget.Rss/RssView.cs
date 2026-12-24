@@ -10,10 +10,13 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Widget.Rss;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Lists;
 
 namespace Themia.App.Widgets;
 
@@ -37,8 +40,11 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
 {
     private readonly KitBinding _binding;
 
-    /// <summary>[S-20303] The head (the feeds' own names, the search over the headlines) and the list beside it.</summary>
+    /// <summary>[S-20303] The head (its title, the search over the headlines) and the list beside it.</summary>
     private readonly HeadFrame _frame = new();
+
+    /// <summary>[S-22110] What the widget says where its card is too small for a list.</summary>
+    private readonly ListFaceView _small = new();
     private IWidgetSurface? _surface;
     private readonly FeedSource _source;
 
@@ -55,21 +61,30 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
     public RssView(IWidgetHost host)
     {
         _source = new FeedSource(host.Feeds);
-        _binding = new KitBinding(host, RssSpec.Spec, Glyphs.Rss, RssSpec.Actions);
+        _binding = new KitBinding(host, RssSpec.Spec, Glyphs.Rss, RssSpec.Actions)
+        {
+            Look = new KitRichLook { Leads = Themia.Sdk.Items.ItemLeadKind.None, Lines = (item, density) => RssSpec.Lines(item, density, _config.Shows) },
+        };
 
-        // [S-20303] The title is what the feeds call themselves until the user gives the widget another; "Feed" before any has answered.
+        // [S-22097] "News" until the user gives it another title: each headline says its feed, and several names are no title.
         _frame.Head.Searched += query => _binding.Query = query;
         _frame.Head.PickFirst = () => _binding.List.Focus(0);
-        _frame.Titled(() => _binding.Last.Title is { Length: > 0 } own ? own : RssStr.WidgetsA_Catalog_Feed_Label.Text());
+        _frame.Titled(static () => RssStr.Rss_Head_Title.Text());
         _frame.BodySized = _binding.Size;
         _frame.Over(_binding.List);
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
         _frame.Message(_binding.State);
         Children.Add(_frame);
 
-        // Rolled up, the head says how many headlines the feeds hold.
+        // Rolled up, the head says how many headlines the feeds hold; open, how many are from today.
         _binding.Drawn += () =>
         {
-            _frame.Retitle();
+            var now = _binding.Clock();
+            _frame.Head.Phrase = ItemFact.Of(RssSpec.Phrase(Strings.Current, _binding.Last.Items, now));
+            // Before the feeds have answered it counts nothing: "0 today" would be a claim.
+            _small.Show(_binding.Last.Items.Count == 0
+                ? new Themia.Sdk.Lists.ListFace { Glyph = Glyphs.Rss }
+                : RssSpec.Face(Strings.Current, _binding.Last.Items, now, Themia.Sdk.Items.ItemDensities.Drawn(_config), _config.Shows));
             _frame.Head.Overview(Glyphs.Rss, _binding.Last.Items.Count, static n => RssStr.Rss_Head_Headlines.Plural(n));
         };
 
@@ -252,8 +267,7 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
             var merged = FeedAggregate.Merge(parts);
             return new KitRead(
                 [.. merged.Entries.Select(RssSpec.Item)],
-                FeedAggregate.Outcomes(parts),
-                FeedAggregate.Title(parts));
+                FeedAggregate.Outcomes(parts));
         }
 
         /// <summary>[S-11850] A sample only: hold these answers as if the sync had brought them.</summary>
