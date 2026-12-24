@@ -94,6 +94,9 @@ public enum ColourRole
 
     /// <summary>[S-20969] The same under a caution state.</summary>
     CautionGround,
+
+    /// <summary>[S-21126] The same under a price that is up: <see cref="Gain"/> reads on it, on any wallpaper.</summary>
+    GainGround,
 }
 
 /// <summary>[S-6705] The theme resource each role is drawn with: the one table, for the parts and the guards.</summary>
@@ -125,6 +128,7 @@ public static class ColourRoles
         [ColourRole.Gain] = "SystemFillColorSuccessBrush",
         [ColourRole.CriticalGround] = "SystemFillColorCriticalBackgroundBrush",
         [ColourRole.CautionGround] = "SystemFillColorCautionBackgroundBrush",
+        [ColourRole.GainGround] = "SystemFillColorSuccessBackgroundBrush",
     };
 
     /// <summary>[S-6738] The card's own surface under its fill: the opaque base the card is laid on.</summary>
