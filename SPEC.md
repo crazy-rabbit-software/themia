@@ -6625,6 +6625,8 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
   secondary, Caption secondary or a bar 4 high as wide as the column (what is over at .45 on the fill alone). A row is normal, strong (its main
   text semibold) or quiet (all tertiary). A heading line, Caption secondary, 20 high, stands over them where one is given. Whole rows only.
 - **[S-21581]** A table that scrolls holds every row, draws those in sight and fades the last one while there is more below, as the lists do.
+- **[S-21838]** **A list that is a part of a card** (`CardLinesView`): lines of the kind's own, each as high as it says, from the top of its box; it scrolls and fades its
+  last line in sight as the lists do. No view builds a scrolled list itself ([S-7069]). A widget whose whole face is a list has the item list.
 
 ### The frame of the alarm and the timers (TIME)
 
