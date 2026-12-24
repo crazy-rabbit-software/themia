@@ -5,7 +5,7 @@ using Themia.Sdk.Kit;
 namespace Themia.Sdk.Bases;
 
 /// <summary>
-/// [S-19740]..[S-19744] The slider part of the item bases (the session lead's design, 2026-12-09: "Volume and Brightness are the
+/// [S-19740]..[S-19743] The slider part of the item bases (the session lead's design, 2026-12-09: "Volume and Brightness are the
 /// item with a slider where the item's second line is; the Mixer is a list of those items"): an item may carry a track the user
 /// drags (<see cref="ItemSlider"/>), the family's slider. Where it stands is its base's: on the row item in the place of the
 /// subtitle, under the title (the lead before them, the value block after); on the thin row between the name and the value,
@@ -87,24 +87,4 @@ public static class ItemSliders
     /// (<see cref="NameFirst"/>).
     /// </summary>
     public static double NameFirstMiddle(double name) => (double.IsFinite(name) ? Math.Max(0, name) : 0) + Gap + Least;
-
-    /// <summary>
-    /// [S-19744] The room an item's middle takes at its card's least, on <paramref name="itemBase"/>: without a slider its texts'
-    /// (<paramref name="line"/>); with one on the row item the wider of the texts and the slider's least travel (the title stands
-    /// over it), on the thin row the start of the name, the gap and the slider's least.
-    /// </summary>
-    public static double Middle(ItemBase itemBase, bool slider, double line)
-    {
-        line = double.IsFinite(line) ? Math.Max(0, line) : 0;
-        return !slider ? line
-            : itemBase switch
-            {
-                ItemBase.Thin => Math.Min(line, NameLeast) + Gap + Least,
-                ItemBase.Row => Math.Max(line, Least),
-                _ => line,
-            };
-    }
-
-    /// <summary>[S-19744] A share's value block on the thin row: "100 %" in its words' type (BodyStrong), 40.</summary>
-    public static double ThinValue => Math.Ceiling(HeroFit.Ems("100 %") * FamilyType.BodyStrong.FontSize);
 }

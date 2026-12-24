@@ -24,7 +24,7 @@ public enum ItemFlow
 /// </summary>
 /// <param name="BarAt">[S-17180] [S-17730] Where the bar stands: under the row, or under the item's value (the devices').</param>
 /// <param name="Controls">[S-18690] The most controls its items show (their controls part, <see cref="ItemControls"/>): where they stand and what they add.</param>
-/// <param name="Slider">[S-19744] Its items carry the slider part (<see cref="ItemSliders"/>): the least width keeps its travel.</param>
+/// <param name="Slider">[S-19740] Its items carry the slider part (<see cref="ItemSliders"/>).</param>
 public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool Bar, bool Note, bool Reading = false, bool Action = false, ItemBarAt BarAt = ItemBarAt.Under, int Controls = 0, bool Slider = false)
 {
     /// <summary>[S-21600] How its items stand in a wide card.</summary>
@@ -204,17 +204,6 @@ public static class ItemLayout
     /// </summary>
     public static double BlockWide(ItemDensity density)
         => FamilySpace.Inset * density switch { ItemDensity.Regular => 5, ItemDensity.Compact => 4, _ => 3 };
-
-    /// <summary>
-    /// [S-17730] The value's line of <paramref name="worst"/> (the widest a kind writes): its number at <see cref="ValueType"/>,
-    /// a space and its unit at <see cref="UnitType"/> on the one line, estimated in DIPs.
-    /// </summary>
-    public static double ValueWidth(ReadoutText worst)
-    {
-        var unit = (worst.Unit ?? string.Empty).Trim();
-        return Math.Ceiling((HeroFit.Ems(worst.Value) * ValueType.FontSize) + (unit.Length > 0 ? HeroFit.Ems(" " + unit) * UnitType.FontSize : 0))
-            + (worst.Lead ? ArrowRoom : 0);
-    }
 
     /// <summary>
     /// [S-19405] The room a reading's trend arrow takes before its figure (<see cref="ItemEnd.Arrow"/>): the 16 glyph and the gap
@@ -655,28 +644,4 @@ public static class ItemLayout
         ArgumentNullException.ThrowIfNull(config);
         return Sizing(config.Arrangement, config.Rows, ItemShape.Of(offered, config.HiddenParts, reading, action), cells, config.ColumnTitles, ground);
     }
-
-    /// <summary>
-    /// [S-16637] A new card of one item (a Drive, a Bluetooth device, a Meeting, a Contact): the row base's
-    /// (<see cref="ItemBases.Face"/>), <paramref name="count"/> such items (the network's download and upload, [S-17190]) as tall as
-    /// they are together.
-    /// </summary>
-    public static WidgetSizing Face(ItemShape shape, double widestLine, double end, int count = 1, bool whole = false)
-        => ItemBases.Face(ItemBase.Row, shape, widestLine, end, count, whole);
-
-    /// <summary>[S-16631] [S-17730] A share's widest value line ("100 %"), estimated.</summary>
-    public static double ReadingWidth => ValueWidth(new ReadoutText("100", "%"));
-
-    /// <summary>
-    /// [S-16637] The room an item's texts take at its least: the start of its subtitle, <paramref name="widestLine"/> up to 96 (past
-    /// it the subtitle is cut with its ellipsis); [S-19403] all of it where the line is held <paramref name="whole"/>.
-    /// </summary>
-    public static double LineRoom(double widestLine, bool whole = false)
-    {
-        var line = double.IsFinite(widestLine) ? Math.Max(0, widestLine) : 0;
-        return whole ? line : Math.Min(line, FamilySpace.ColumnGap * 8);
-    }
-
-    /// <summary>[S-16637] The widest of <paramref name="lines"/> on the item's subtitle (Caption), estimated in DIPs.</summary>
-    public static double WidestLine(IEnumerable<string> lines) => (lines ?? []).Select(HeroFit.Ems).DefaultIfEmpty(0).Max() * FamilyType.Caption.FontSize;
 }

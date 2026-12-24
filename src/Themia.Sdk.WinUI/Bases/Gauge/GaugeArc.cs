@@ -13,7 +13,7 @@ namespace Themia.Sdk.WinUI.Bases.Gauge;
 /// [S-6302] [S-17861] The gauge base's arc: 240 degrees of the track's stroke (<see cref="GaugeLayout.Stroke"/>) from lower
 /// left over the top to lower right, open 120 at its foot (<see cref="GaugeLayout.Start"/>, <see cref="GaugeLayout.Sweep"/>),
 /// the reading's arc over the track from the arc's start by its share, round at its two ends. As wide as its box,
-/// <see cref="GaugeLayout.Height"/> of that tall.
+/// and from its top to the arc's two ends' feet tall: three quarters of its width, the stroke's halves inside.
 /// <para>
 /// [S-18661] The track is drawn in its segments (<see cref="GaugeSegments.Track"/>): a neutral one in the Track role, a
 /// coloured one in its role at <see cref="GaugeLayout.SegmentTone"/>, a gap of whole device pixels between two

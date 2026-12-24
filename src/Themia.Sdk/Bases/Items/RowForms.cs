@@ -209,7 +209,7 @@ public readonly record struct RowFit(RowForm Form, double Scale)
 /// </summary>
 public static class RowForms
 {
-    /// <summary>A name is cut to no less than this before its form gives way: the start a reader knows it by (<see cref="ItemLayout.LineRoom"/>'s).</summary>
+    /// <summary>A name is cut to no less than this before its form gives way: the start a reader knows it by.</summary>
     public const double NameLeast = 96;
 
     /// <summary>The most of a name that shares a line with a slider.</summary>

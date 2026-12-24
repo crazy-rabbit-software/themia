@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-19740]..[S-19744] The bases' slider part: where it stands, its room on the thin row, the bar beside it, the least widths.</summary>
+/// <summary>[S-19740]..[S-19743] The bases' slider part: where it stands, its room on the thin row, the bar beside it.</summary>
 public sealed class ItemSlidersTests
 {
     private static readonly ItemShape Level = new(Lead: true, Subtitle: false, End: true, Bar: true, Note: false, Reading: true, BarAt: ItemBarAt.Value, Slider: true);
@@ -30,8 +30,6 @@ public sealed class ItemSlidersTests
         var row = ItemSize.Optimal(ItemLayout.ListNatural(Level), ItemGrid.Default());
         Assert.Equal(60, row);
         Assert.True((row - ItemSliders.RowStack) / 2 >= FamilySpace.S2);
-        Assert.Equal(60, ItemBases.Face(ItemBase.Row, Level, 40, ItemLayout.ReadingWidth).Natural.Height);
-        Assert.Equal(30, ItemBases.Face(ItemBase.Thin, Level, 40, ItemLayout.ReadingWidth).Natural.Height);
     }
 
     [Fact]
@@ -58,27 +56,6 @@ public sealed class ItemSlidersTests
 
         // WR-42: the thin row draws no bar either way.
         Assert.False(ItemSliders.DrawsBar(ItemStyle.ColumnList, slider: false));
-    }
-
-    [Fact]
-    public void S19744_a_shares_value_block_on_the_thin_row_is_100_percent_in_its_type()
-    {
-        // "100 %" in BodyStrong 14, as the fit estimates it (39.3 drawn): 41, never under what is drawn.
-        Assert.Equal(Math.Ceiling(HeroFit.Ems("100 %") * FamilyType.BodyStrong.FontSize), ItemSliders.ThinValue);
-        Assert.Equal(41, ItemSliders.ThinValue);
-    }
-
-    [Fact]
-    public void S19744_a_new_card_counts_a_sliders_least_travel()
-    {
-        Assert.Equal(40, ItemSliders.Middle(ItemBase.Row, slider: false, 40));
-        Assert.Equal(80, ItemSliders.Middle(ItemBase.Row, slider: true, 40));
-        Assert.Equal(40 + 8 + 80, ItemSliders.Middle(ItemBase.Thin, slider: true, 40));
-        Assert.Equal(48 + 8 + 80, ItemSliders.Middle(ItemBase.Thin, slider: true, 200));
-
-        // The thin row's least: the insets, the 16 lead and its gap, the start of the name, the slider's 80, 12 and "100 %".
-        var thin = ItemBases.Face(ItemBase.Thin, Level, 200, 40);
-
     }
 
     [Fact]

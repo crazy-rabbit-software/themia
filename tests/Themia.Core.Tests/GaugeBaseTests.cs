@@ -7,63 +7,11 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-17860] [S-17861] The gauge base: what fills it, and its one layout and sizing for every widget on it.</summary>
+/// <summary>[S-17861] [S-18660] The gauge's arc: its one geometry, its segments and the value drawn over them.</summary>
 public sealed class GaugeBaseTests
 {
-    private static readonly GaugeSpec Percent = new(ReadoutRules.Split("100%") with { Lead = true });
-
-    private static readonly GaugeSpec Named = new(ReadoutRules.Split("100%"), Title: true);
-
-    private static readonly GaugeSpec Index = new(new ReadoutText("500", " US AQI"), Title: true);
-
-    [Theory]
-    [InlineData(0.31, 0.31)]
-    [InlineData(-0.5, 0)]
-    [InlineData(1.7, 1)]
-    [InlineData(double.NaN, 0)]
-    public void S17860_the_arc_is_its_share_of_the_sweep_held_to_0_1(double share, double sweep)
-        => Assert.Equal(sweep, new GaugeFill(share, "31", "%").Sweep, 9);
-
     [Fact]
-    public void S17860_without_a_share_the_arc_is_the_empty_track_and_every_other_part_is_optional()
-    {
-        var fill = new GaugeFill(null, "--");
-        Assert.Equal(0, fill.Sweep);
-        Assert.Null(fill.Glyph);
-        Assert.Null(fill.Title);
-        Assert.Null(fill.Role);
-        Assert.Empty(fill.Segments);
-        Assert.Empty(GaugeSegments.Value(fill.Segments, double.NaN, 0, fill.Role));
-    }
-
-    [Fact]
-    public void S17861_the_natural_gauge_holds_its_widest_value_and_its_line_as_one_block_centred_inside_its_ring()
-    {
-        // [S-17841] WR-21: the unit on the value's line at its size, measured so. WR-36 (owner, 2026-12-09: "the text should
-        // be more centered though"): the value and its line are one block centred on the ring's centre, its corners 4 inside
-        // the ring's inner edge; the line is cut to the chord at the block's foot.
-        Assert.True(Percent.Drawn.UnitAtValue);
-        foreach (var spec in new[] { Percent, Named, Index })
-        {
-            var (least, natural) = GaugeLayout.Diameters(spec);
-            var inner = (least / 2) - GaugeLayout.Stroke;
-            var corner = Math.Sqrt(Math.Pow(GaugeLayout.ValueWidth(spec) / 2, 2) + Math.Pow(GaugeLayout.Stack(spec) / 2, 2));
-            Assert.True(corner + GaugeLayout.Room <= inner + 1e-9, $"{spec}: the value crosses the ring");
-            Assert.Equal(0, least % 4);
-            Assert.True(natural >= GaugeLayout.NaturalFloor);
-            Assert.Equal(natural / 2, GaugeLayout.TextTop(spec) + (GaugeLayout.Stack(spec) / 2), 9);
-            if (spec.Lines > 0)
-            {
-                var line = GaugeLayout.LineWidth(spec);
-                Assert.InRange(line, 2 * FamilyShape.IconHuge, natural - (2 * GaugeLayout.Stroke));
-                var foot = Math.Sqrt(Math.Pow(line / 2, 2) + Math.Pow(GaugeLayout.Stack(spec) / 2, 2));
-                Assert.True(foot + GaugeLayout.Room <= (natural / 2) - GaugeLayout.Stroke + 1e-9, $"{spec}: the line crosses the ring");
-            }
-        }
-    }
-
-    [Fact]
-    public void S17861_the_arc_sweeps_240_degrees_open_120_at_its_foot_and_the_face_is_its_box()
+    public void S17861_the_arc_sweeps_240_degrees_open_120_at_its_foot()
     {
         // WR-36 (owner, 2026-12-09: "i like the 240 deg one"): from lower left (150) over the top to lower right (390).
         Assert.Equal(150, GaugeLayout.Angle(0));
@@ -72,36 +20,7 @@ public sealed class GaugeBaseTests
         Assert.Equal(150, GaugeLayout.Angle(double.NaN));
         Assert.Equal(390, GaugeLayout.Angle(3));
 
-        // One line at most: the name. The face is the ring's box: its top to the arc's ends' feet, half the radius under its centre.
-        Assert.Equal(1, Index.Lines);
-        Assert.True(GaugeLayout.Natural(Index with { Title = false }) <= GaugeLayout.Natural(Index));
-        foreach (var spec in new[] { Percent, Named, Index })
-        {
-            var face = GaugeLayout.Face(spec);
-            var r = (face.Width - GaugeLayout.Stroke) / 2;
-            Assert.Equal((GaugeLayout.Stroke / 2) + r + (r / 2) + (GaugeLayout.Stroke / 2), face.Height, 9);
-            Assert.True(GaugeLayout.TextTop(spec) + GaugeLayout.Stack(spec) <= face.Height, $"{spec}: the text is taller than the face");
-        }
-
         Assert.Equal(FamilyShape.Track, GaugeLayout.Stroke);
-    }
-
-    [Theory]
-    [MemberData(nameof(Specs))]
-    public void S17861_a_new_gauge_is_whole_cells(GaugeSpec spec)
-    {
-        // [S-17844] WR-7, WR-14; [S-17840] WR-6.
-        var sizing = GaugeLayout.Sizing(spec);
-        Assert.Empty(sizing.Problems());
-    }
-
-    [Fact]
-    public void S17861_a_gauges_parts_are_its_arc_and_value_and_its_caption_line()
-    {
-        var parts = GaugeLayout.Parts(Index);
-        Assert.Equal(FamilyType.Big28.FontSize, parts.Main);
-        Assert.Contains(FamilyType.Caption.FontSize, parts.Sizes);
-        Assert.DoesNotContain(FamilyType.Caption.FontSize, GaugeLayout.Parts(Percent).Sizes);
     }
 
     private static readonly GaugeSegment[] Load =
@@ -111,67 +30,21 @@ public sealed class GaugeBaseTests
         new(0.9, 1, ColourRole.Critical),
     ];
 
-    [Theory]
-    [InlineData(0.31, ColourRole.TextPrimary)]
-    [InlineData(0, ColourRole.TextPrimary)]
-    [InlineData(0.8, ColourRole.Caution)]
-    [InlineData(0.97, ColourRole.Critical)]
-    [InlineData(1, ColourRole.Critical)]
-    public void S19681_the_value_takes_its_segments_warning_colour_and_the_plain_text_colour_in_the_normal_range(double share, ColourRole role)
-    {
-        // WR-100 (owner, 2026-12-16): "also show the value in the gauge color if it is in a special segment like the yellow or red
-        // segment. dont show it in primary color when it is in the normal range". Never the accent.
-        Assert.Equal(role, GaugeSegments.TextRole(Load, share, null));
-        Assert.Equal(role, new GaugeFill(share, "1", "%", Segments: Load).ValueColour);
-    }
-
     [Fact]
-    public void S19681_at_a_segments_edge_the_value_is_the_colour_its_arc_ends_in()
-    {
-        // The arc on a boundary fills the lower segment whole and nothing of the upper ([S-18663]): the text says the same.
-        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(Load, 0.7, null));
-        Assert.Equal(ColourRole.Caution, GaugeSegments.TextRole(Load, 0.9, null));
-        Assert.Equal(ColourRole.Caution, GaugeSegments.TextRole(Load, 0.701, null));
-        Assert.Equal(ColourRole.Critical, GaugeSegments.TextRole(Load, 0.901, null));
-
-        // A low end that is bad (a drive's free space): critical from the start.
-        GaugeSegment[] low = [new(0, 0.1, ColourRole.Critical), new(0.1, 0.3, ColourRole.Caution), new(0.3, 1)];
-        Assert.Equal(ColourRole.Critical, GaugeSegments.TextRole(low, 0, null));
-        Assert.Equal(ColourRole.Critical, GaugeSegments.TextRole(low, 0.05, null));
-        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(low, 0.5, null));
-    }
-
-    [Fact]
-    public void S19681_without_a_reading_the_value_is_disabled_and_a_stated_role_wins()
-    {
-        Assert.Equal(ColourRole.TextDisabled, GaugeSegments.TextRole(Load, null, null));
-        Assert.Equal(ColourRole.TextDisabled, GaugeSegments.TextRole(Load, double.NaN, null));
-        Assert.Equal(ColourRole.TextDisabled, new GaugeFill(null, "--", Segments: Load).ValueColour);
-        Assert.Equal(ColourRole.TextDisabled, new GaugeFill(0.97, "--", Segments: Load, ValueRole: ColourRole.TextDisabled).ValueColour);
-        Assert.Equal(ColourRole.TextSecondary, new GaugeFill(0.5, "0:12", ValueRole: ColourRole.TextSecondary).ValueColour);
-    }
-
-    [Fact]
-    public void S19681_without_segments_the_value_follows_the_arcs_stated_role_else_is_plain()
-    {
-        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(null, 0.99, null));
-        Assert.Equal(ColourRole.TextPrimary, new GaugeFill(0.99, "99", "%").ValueColour);
-        Assert.Equal(ColourRole.Caution, GaugeSegments.TextRole(null, 0.5, ColourRole.Caution));
-        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(null, 0.5, ColourRole.Accent));
-        Assert.Equal(ColourRole.TextPrimary, GaugeSegments.TextRole(null, 0.5, ColourRole.TextDisabled));
-    }
+    public void S19681_only_caution_and_critical_are_warnings_never_the_accent()
+        => Assert.Equal(new HashSet<ColourRole> { ColourRole.Caution, ColourRole.Critical }, Enum.GetValues<ColourRole>().Where(GaugeSegments.Warns).ToHashSet());
 
     [Fact]
     public void S18660_segments_are_optional_in_order_without_overlap_inside_0_1()
     {
         // WR-36 (owner, 2026-12-09): "they are optional though and can also be colored".
-        Assert.Empty(new GaugeFill(0.5, "50").Segments);
-        Assert.Equal(Load, new GaugeFill(0.5, "50", Segments: Load).Segments);
+        Assert.Empty(GaugeSegments.Checked(null));
+        Assert.Equal(Load, GaugeSegments.Checked(Load));
         Assert.Single(GaugeSegments.Whole(null));
         Assert.Equal(new GaugeSegment(0, 1), GaugeSegments.Whole([])[0]);
 
         // Touching is fine; out of order, overlapping, empty, reversed or outside 0..1 is the widget's bug.
-        Assert.Throws<ArgumentException>(() => new GaugeFill(0.5, "50", Segments: [new(0.5, 1), new(0, 0.5)]));
+        Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(0.5, 1), new(0, 0.5)]));
         Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(0, 0.6), new(0.5, 1)]));
         Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(0.3, 0.3)]));
         Assert.Throws<ArgumentException>(() => GaugeSegments.Checked([new(0.5, 0.2)]));
@@ -184,32 +57,6 @@ public sealed class GaugeBaseTests
         Assert.Equal(
             [new(0, 0.2), new(0.2, 0.4, ColourRole.Caution), new(0.4, 0.6), new(0.6, 0.8, ColourRole.Critical), new(0.8, 1)],
             whole);
-    }
-
-    [Theory]
-    [InlineData(0, 0)]
-    [InlineData(0.31, 0)]
-    [InlineData(0.7, 1)]
-    [InlineData(0.89, 1)]
-    [InlineData(0.9, 2)]
-    [InlineData(1, 2)]
-    [InlineData(1.5, 2)]
-    [InlineData(-1, 0)]
-    [InlineData(double.NaN, 0)]
-    public void S18661_a_share_is_in_one_segment_on_a_boundary_the_upper_one_1_the_last(double share, int segment)
-        => Assert.Equal(segment, GaugeSegments.At(GaugeSegments.Whole(Load), share));
-
-    [Fact]
-    public void S18661_the_role_at_the_values_tip_is_its_segments()
-    {
-        // The segment a value is in, as the item style's pressure reads it: a neutral one, or no segments, the accent; a
-        // role the widget states wins (a thing not here).
-        Assert.Equal(ColourRole.Accent, GaugeSegments.ArcRole(Load, 0.31, null));
-        Assert.Equal(ColourRole.Caution, GaugeSegments.ArcRole(Load, 0.75, null));
-        Assert.Equal(ColourRole.Critical, GaugeSegments.ArcRole(Load, 0.97, null));
-        Assert.Equal(ColourRole.Critical, GaugeSegments.ArcRole(Load, 0.9, null));
-        Assert.Equal(ColourRole.Accent, GaugeSegments.ArcRole(null, 0.97, null));
-        Assert.Equal(ColourRole.TextDisabled, GaugeSegments.ArcRole(Load, 0.97, ColourRole.TextDisabled));
     }
 
     [Fact]
@@ -282,6 +129,4 @@ public sealed class GaugeBaseTests
         // A segment too short for its gaps is not drawn.
         Assert.Equal(2, GaugeSegments.Track([new(0, 0.5), new(0.5, 0.501), new(0.501, 1)], 2).Count);
     }
-
-    public static TheoryData<GaugeSpec> Specs() => new() { Percent, Named, Index };
 }

@@ -4,7 +4,7 @@ using Themia.Sdk.Kit;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-11001] What every reading atom of a system subject shares (CPU, memory, GPU, disk, network, ping,
+/// [S-20959] What every reading atom of a system subject shares (CPU, memory, GPU, disk, network, ping,
 /// battery): the reading alone in one of its drawings. It draws no history (that is the history atom's,
 /// [S-11002]), so it has no span. It reads on the hub's one cadence ([S-2503]).
 /// </summary>

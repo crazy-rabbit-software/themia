@@ -7,25 +7,9 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-17601] [S-17602] The item base's graphs: their sizes, their boxes and the chart each draws.</summary>
+/// <summary>[S-17601] The item base's graphs: their boxes and the chart each draws.</summary>
 public sealed class ItemGraphTests
 {
-    private static readonly WidgetSizing Face = ItemLayout.Face(ItemShape.Device, 100, ItemLayout.ReadingWidth);
-
-    [Fact]
-    public void S17602_a_graph_behind_keeps_the_items_sizing_and_one_under_adds_a_plot()
-    {
-        Assert.Equal(Face, ItemGraphs.Sizing(Face, ItemGraphAt.Behind));
-
-        var under = ItemGraphs.Sizing(Face, ItemGraphAt.Under);
-        Assert.Equal(Face.Natural.Width, under.Natural.Width);
-        Assert.Equal(120.0, under.Natural.Height);
-
-        // Two items (the network's): the plot under both.
-        var two = ItemGraphs.Sizing(ItemLayout.Face(ItemShape.Device, 100, ItemLayout.ReadingWidth, count: 2), ItemGraphAt.Under);
-        Assert.Equal(180.0, two.Natural.Height);
-    }
-
     [Fact]
     public void S17601_a_graph_is_its_series_on_the_chart_newest_at_the_right_edge()
     {

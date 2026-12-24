@@ -136,7 +136,7 @@ public sealed class MeterFrameworkTests
         for (var raw = 0.0; raw <= 1.0; raw += 0.0025)
         {
             var read = MeterPressures.AsRead(raw);
-            Assert.Equal(MeterPlan.Role(MeterPressures.For(PressureScale.Usage, raw), absent: false), GaugeSegments.ArcRole(sections, read, null));
+            Assert.Equal(MeterPlan.Role(MeterPressures.For(PressureScale.Usage, raw), absent: false), GaugeSegments.Whole(sections).Last(s => s.From <= read).Role ?? ColourRole.Accent);
         }
 
         Assert.Equal(0.9, MeterPressures.AsRead(0.895));

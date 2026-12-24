@@ -27,7 +27,7 @@ public enum ItemBase
 
 /// <summary>
 /// [S-18640]..[S-18644] What each item base is, in one place: the arrangement of the item base's machinery that draws it
-/// (the WinUI <c>ItemView</c>'s face), its size on a grid and a single item's sizing. Pure.
+/// (the WinUI <c>ItemView</c>'s face) and its size on a grid. Pure.
 /// </summary>
 public static class ItemBases
 {
@@ -77,40 +77,5 @@ public static class ItemBases
     {
         var (w, h) = Natural(itemBase, shape);
         return (ItemSize.Optimal(w, grid), ItemSize.Optimal(h, grid));
-    }
-
-    /// <summary>[S-18642] A base's lead slot: the row item's 36, the thin row item's 16, the tile's 28.</summary>
-    public static double LeadSide(ItemBase itemBase) => itemBase switch
-    {
-        ItemBase.Thin => ItemLayout.LeadSide(ItemDensity.Compact),
-        ItemBase.Tile => TileLayout.LeadSide,
-        _ => ItemLayout.LeadSide(ItemDensity.Regular),
-    };
-
-    /// <summary>
-    /// [S-18644] A new card of a single item in <paramref name="itemBase"/>: a row item or a thin one is one item tall and 300 wide,
-    /// wider where its lead, the start of its subtitle (<paramref name="widestLine"/> up to 96) and its <paramref name="end"/> need
-    /// it; the tile its one cell. <paramref name="count"/> such items (a price and its holding) stand down in a row base, side by
-    /// side in the tile. [S-19403] <paramref name="whole"/>: the line is held whole, its title and subtitle
-    /// (<paramref name="widestLine"/> their room, uncut).
-    /// </summary>
-    public static WidgetSizing Face(ItemBase itemBase, ItemShape shape, double widestLine, double end, int count = 1, bool whole = false)
-    {
-        count = Math.Max(1, count);
-        var (w, h) = Size(itemBase, shape, ItemGrid.Default());
-        return itemBase == ItemBase.Tile
-            ? WidgetSizing.Of(w * count, h)
-            : WidgetSizing.Of(Math.Max(ItemLayout.NaturalWidth, Needs(itemBase, shape, widestLine, end, whole)), h * count);
-    }
-
-    /// <summary>
-    /// [S-18644] The width a row item in <paramref name="itemBase"/> draws every part at in its own size: its lead, its texts
-    /// (<paramref name="widestLine"/>, up to 96 unless <paramref name="whole"/>, a slider's travel), the gap and its
-    /// <paramref name="end"/>, in the inset; whole DIPs.
-    /// </summary>
-    public static double Needs(ItemBase itemBase, ItemShape shape, double widestLine, double end, bool whole = false)
-    {
-        var lead = !shape.Lead ? 0 : (itemBase == ItemBase.Thin ? LeadSide(itemBase) : FamilyType.Big28.LineHeight) + FamilySpace.GlyphGap;
-        return Math.Ceiling(ItemSliders.Middle(itemBase, shape.Slider, ItemLayout.LineRoom(widestLine, whole)) + lead + FamilySpace.S3 + end + (2 * FamilySpace.Inset));
     }
 }

@@ -7491,10 +7491,7 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
   it holds, so Top processes at Fit (every process a row) fills its rows in place when a process
   starts or exits instead of laying the whole tile out, and the rows reused by position that show
   the same process are not touched ([S-6332]).
-- **[S-6300]** **Meter styles** ([S-6000]): a meter's style says what stands under its reading
-  (`MeterLook`: the item, the item with its graph behind it or under it, or the gauge; the bar rows, the
-  battery, the ring and the signal bars retired 2026-12-09, WR-28); a CPU gauge and a memory gauge of one size are one
-  gauge. Debug: `--machine sample` draws the sample machine's reading ([S-1931]) in every style.
+- **[S-6300]** *(Retired 2026-12-24: a meter has no style, its card follows its size, [S-20959]; `MeterLook` is gone.)*
 - **[S-15161]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no meter draws items any more (the disk's bars and the memory's bar were the last); `MeterPart.WaitingItems` and `--state waiting` are gone.)*
 - **[S-15744]** **A meter's sample state** (WR-10, WR-15: the audit judges a running reading by its pictures): every
   meter (`MeterView`) offers the render state `sample` first, drawn on the sample machine ([S-1931]: the render installs
@@ -9394,7 +9391,7 @@ Package SYS-P3. Both meters are modules (`src/Widgets/Themia.Widget.Battery`, `.
   the memory's, the disk's, the GPU's, the ping's) and the battery's with the Segoe Fluent battery glyph filled
   to the nearest tenth, with a bolt while charging, at the reading's step in the secondary role, Caution or
   Critical while the reading is ([S-1123]); the Battery and Ring looks draw the charge themselves and have no
-  glyph before it, the Numbers look its arrows (`MeterSizing.Leads`, counted in every sizing, `Identified`).
+  glyph before it, the Numbers look its arrows.
 - **[S-1190]** Network throughput is per adapter (`ThroughputTracker`): a counter that falls is that
   adapter's reset (reads 0 once, re-baselines) and no longer zeroes every other adapter's traffic;
   a new adapter starts from a baseline. Read by the hub once per tick for every tile ([S-2501]).
@@ -9410,7 +9407,7 @@ Package SYS-P3. Both meters are modules (`src/Widgets/Themia.Widget.Battery`, `.
 
 ### The network, disk, battery and ping styles
 
-Styles ([S-6000]) of the I/O meters (`MeterLook`, [S-6300]). The picture styles (the battery, the signal bars, the
+Styles ([S-6000]) of the I/O meters. The picture styles (the battery, the signal bars, the
 ring, the disk's bars) retired 2026-12-09 (WR-28). The hub, the series and their history are the same in every style.
 
 - **[S-6261]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no picture style is left (the battery became a device item, [S-17182]; the signal bars went).)*
@@ -9539,10 +9536,8 @@ Owner's decision 2026-11-12 (Widget sizing (SIZE), [S-2438]): the system reading
 small widgets (atoms) that each show one part at a fixed content, composed side by side or in a group;
 the old big cards come back only as ready-made groups ([S-2470]). Shared code (one path, so atoms of
 one subject read the same source and agree to the digit): `MeterFeed` and `MeterSource` (non-visual; each widget's own
-view fills the bases, [S-17862]), `MeterLook`, `MeterSizing` and `MeterPlan` (the sizes and where the parts
-stand), `DetailView` (the list face), `AtomMenuLines`; configs `ReadingConfig`, `HistoryConfig`. A fact is a
-single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
-(Core), each atom's module tests.
+view is a card of its size, [S-20959]) and `MeterPlan` (a pressure's role), `DetailView` (the list face), `AtomMenuLines`; configs `ReadingConfig`, `HistoryConfig`. A fact is a
+single metric of its own (METRICS, [S-14604]). Tests: each atom's module tests.
 
 - **[S-11000]** **A subject's atoms.** Each of CPU, memory, GPU, disk, network, ping and battery is
   its **reading** (the kind id stays: `cpu`, `memory`, ...), its **history** (the reading's own Graph below and Graph
@@ -9550,17 +9545,14 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   `gpuLoad`, `driveActivity` and `batteryCharge` retired 2026-12-11, WR-58), and where it had details its **facts**, a single metric each (`cpuSpeed`, ..., [S-14604]); extra atom: network
   adapters (the CPU cores and GPU engines atoms are gone, [S-17479], [S-17471]). Every atom of a subject reads the subject's one series or feed from the hub ([S-2504]).
   Inside its range an atom shows the same parts, nothing appearing with size ([S-11800]).
-- **[S-11001]** **A reading** in its default (Number) style is the item base's item ([S-17190]): one item tall (60),
-  its width from its least to no practical most. Its other drawings are styles of the same atom, each its own sizing.
-  (Before 2026-12-08 the reading was the number at 28 alone, scaled as one with its card, the network's two on one line,
-  [S-6264].)
+- **[S-11001]** *(Retired 2026-12-24: a reading is a card of its size, [S-20959]; the item of 60 and its other drawings are gone, `MeterSizing` with them.)*
 - **[S-17190]** **A system reading is the device item** (owner, 2026-12-08: "there are just too many different component
   styles ... it is important that the components have the same look and feel ... use the same base components to create
   the component compositions"; "the device and bluetooth widgets etc should be left alone more or less. i like them how
   they are, you can orient yourself on those"; asked which look the single readings should share, his pick "A: device
   item": "Same anatomy as the device widgets: icon, name + detail line, big value right, bar under icon where there is a
   share. Fixed sizes, no giant icons."). The Number style of CPU, GPU, Memory, Disk, Ping and Network draws its reading as
-  List items of the item base (`MeterLook.Item`, `MeterView`'s item look over an `ItemList`, `MeterPart.Items`): the
+  List items of the item base: the
   kind's glyph as the lead (36; Caution or Critical under pressure), its name as the title (the kind's own label, "Memory":
   the owner's sample "Memory / 16.6 of 32 GB", so [S-12801] does not hold here), one detail under it from what the kind
   reads already (`MeterPart.Detail`; since 2026-12-11 its live values and its thing in the title's brackets, [S-18900],
@@ -9573,9 +9565,9 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   its value; download and upload are widgets of their own (the Network widget's SPEC, [S-1193], [S-1194]; until 2026-12-08 it
   drew two items, Download over Upload). The
   face has the item's fixed sizes and never scales: a new one one item tall (60) and 300 wide, or as wide as
-  its glyph, the start of its texts and its widest value block take in the insets (`MeterSizing.Item`, over `ItemLayout.Face`); more width is room between the texts and the value. The card lights
+  its glyph, the start of its texts and its widest value block take in the insets; more width is room between the texts and the value. The card lights
   as the one item and a click opens what the kind opens ([S-15745]); a moment pointed at on a chart of its subject stands
-  in the first item's value, its time in the detail's place ([S-11912]). Tests `SystemAtomsTests.S17190_`, the kinds'
+  in the first item's value, its time in the detail's place ([S-11912]). Tests: the kinds'
   tests.
 - **[S-18900]** **A reading's title names the thing it reads** (WR-77, owner 2026-12-11: "the disk widget should show the disk
   name (C:) after the Disk title in brackets"; "generally speaking apply the pattern: Disk (C:/) / Metric1 12B/s - Metric2
@@ -9595,41 +9587,26 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   `ReadingTextsTests.S18901_`.
 - **[S-11002]** *(Retired by [S-14713] as a kind: a history is its metric's graph; what follows is `cpuCores`' Graphs
   style's band.)* **A history** starts headerless and draws the band alone, edge to edge, no number:
-  160..640 wide, 48..200 tall, a new one 160 × 64 (`MeterSizing.History`); a wider card is a longer
+  160..640 wide, 48..200 tall, a new one 160 × 64; a wider card is a longer
   chart of its span (`HistoryConfig.GraphSpanSeconds`, [S-1121], on its menu's first level,
   `AtomMenuLines.Span`), and its chart look under Style ([S-6752]: Area or Line, Simple or Detailed; Detailed
-  76 taller, `MeterSizing.HistoryOf`, its values as the reading writes them and its times on the clock, [S-6751]).
+  76 taller, its values as the reading writes them and its times on the clock, [S-6751]).
   No samples yet is the band at its baseline with "No data yet" ([S-6753]). The band is the whole card, its top edge
   too (`MeterView` owns it, [S-5700]; the plot edge to edge, [S-6754]): Simple, its line runs from the card's top to
   its foot; the kind's mark (Ping's problem glyph) keeps the inset over it.
-- **[S-11003]** **The gauge**: its face's natural diameter holds the widest reading at 28 and the line under it as one
-  block centred on the ring's centre (the block's corners 4 inside the ring's inner edge; never under 136), up to 296; the
-  face is scaled as one in its card ([S-17844]). The rule is the gauge base's (`GaugeLayout.Diameters`, [S-17861]). (The ring retired
-  2026-12-09, WR-28.)
-- **[S-17840]** **Whole cells, the face fitted inside** (WR-6, owner 2026-11-20: "the widgets should not have the size
-  increments anymore but should be incrementable in steps of one"): a gauge's natural is
-  whole desktop grid cells (10): every step of one cell is a whole cell, and the face is fitted inside
-  the card (the block rule, centred on the axis it does not fill, under one cell of room), never the card to the face. The
-  meters' dials and the air index's gauge are whole. Tests
-  `SystemAtomsTests.S17844_`.
+- **[S-11003]** *(Retired 2026-12-24 with the gauge base's sizing, [S-17861]: no kind is a gauge alone. The ring retired 2026-12-09, WR-28.)*
+- **[S-17840]** *(Retired 2026-12-24 with the gauge base's sizing, [S-17861]; WR-6 stands in [S-20601].)*
 - **[S-17841]** **A reading's unit at the value's size** (WR-21, owner 2026-12-09: "the unit should be shown in the same
-  font size as the value itself"): a meter's reading in every look that draws it (the gauge; the item's value block draws it so too) draws its unit on the value's line at the value's size, regular and secondary, as the
+  font size as the value itself"): a meter's reading in every look that draws it (the item's value block draws it so too) draws its unit on the value's line at the value's size, regular and secondary, as the
   item's value block does ([S-17730]): `ReadoutBlock.UnitAtValue`, measured so (`ReadoutText.UnitAtValue`,
-  `ReadoutRules.UnitSize`, `MeterSizing.Identified`). Such a unit is the value's line and never gives way before it.
-  Tests `SystemAtomsTests.S17844_`.
+  `ReadoutRules.UnitSize`). Such a unit is the value's line and never gives way before it.
 - **[S-17842]** **A face that keeps its parts at every size** (WR-18, owner 2026-12-08: "generally speaking a widget should
   not change its layout with its size"; WR-7): a face whose kind states its parts and keeps them has its least box with every part drawn, the whole face at the scale its smallest
   text reaches the legibility floor (`FaceParts.WholeLeastBox`, [S-12833]'s 9 DIP), so no unit, glyph or caption gives way
-  inside its range; the range starts there, raised over the stated least where that one would cut a part. The gauge base
-  takes its forms instead ([S-20720], WR-157). Tests
+  inside its range; the range starts there, raised over the stated least where that one would cut a part. Tests
   the kinds' tests.
 - **[S-17843]** *(Retired 2026-12-09, owner: "disk bars and memoery bars should not be a thing either. additionally drive ring should be removed, ping signal as well, moon phase month should be removed" (WR-28): no bar rows are left; `MeterSizing.RowsHead` and `RowHeight` are gone.)*
-- **[S-17844]** **A dial and its reading scale as one** (WR-7, WR-14, owner 2026-11-19: "All together, scaled"; "you should
-  be able to make the clock even smaller"): the gauge and its reading (glyph, number, unit) are one face, the
-  dial at its natural diameter (`GaugeLayout.Natural`) with the reading at 28 in it, drawn in the one block panel
-  (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its natural is
-  in whole cells ([S-17840]): the CPU's gauge 160 × 130. What it is in a card of another shape or a smaller one is its form
-  ([S-20720]). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S20959_`.
+- **[S-17844]** *(Retired 2026-12-24 with the gauge base's sizing, [S-17861]: a gauge look is its card's part and stands in the card's size.)*
 - **[S-17862]** **No shared meter view** (owner, 2026-12-09: "the metric view should be removed as it does not fit into
   our concept. (the features of it should be moved into the individual widgets)"): `MeterView` and `MeterPart` are gone.
   Each meter widget (CPU, memory, GPU, the disks, the networks, ping) has its own view in its project that fills the bases
@@ -9637,31 +9614,14 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   kind's non-visual rules); the shared plumbing is non-visual (`MeterFeed`: the hub series watched, absent and waiting,
   the stand-in history, the view links, the hover light, the gauge's and the items' fills) and lays nothing out. What each
   draws is unchanged.
-- **[S-17860]** **The gauge base** (owner, 2026-12-09: "gauge style should be its own base"; "either they are their own
-  base or they get removed", WR-29): one item's layout with optional parts, in the SDK (`Themia.Sdk.Bases.Gauge`, its
-  arc `GaugeArc` in `Themia.Sdk.WinUI.Bases.Gauge`; its own view went 2026-12-24, [S-20720]): the 240-degree arc ([S-6302]) with its value arc at a share of the
-  sweep (0..1; none: the empty track, WR-10), the value with its unit at its size ([S-17841]) at 28 (a glyph before it
-  where the fill has one) and at most one line under it (Caption, the title), the two one block centred in the ring, each
-  part optional (`GaugeFill`). **One line under the value at most** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): the
-  base has no detail line; the air index's band is said by its segments and the value's colour over them ([S-18660], [S-18663]), never by a
-  word in the gauge. A widget maps its reading to that record and lays nothing out: the CPU's, the memory's and the
-  GPU's gauge are drawn on it; a change to the base changes them all. **The kind's name
-  under the arc** (owner, 2026-12-09, WR-33: "for gauge i like name under arc, but the arc should actually go over the name as well if the space allows it"): the
-  meters' gauge and the air index's carry no glyph and name their kind on the title line ("CPU", "Memory", "GPU", "Air
-  quality"; `MeterSource.ReadingName`, `MeterSizing.Gauge`); this is his exception to [S-12801] (no kind's own name;
-  the glyph leads a reading) for the gauge alone, and the arc goes round the name: the ring is as wide as its text takes
-  ([S-17861]), so the name never stands under it. Tests
-  `GaugeBaseTests.S17860_`, `SystemAtomsTests.S17860_`.
-- **[S-17861]** **The gauge base's layout and sizing** (`GaugeLayout`, pure): a widget states its widest value, whether a
-  glyph leads it and whether its line stands under it (`GaugeSpec`: `Title`, one line at most); the value and its line are
-  one block centred on the ring's centre (owner, 2026-12-09, WR-36: "the text should be more centered though";
-  `GaugeLayout.TextTop`) and the face's natural diameter holds it, every corner of the block 4 inside the ring's inner
-  edge ([S-11003]; the line cut with an ellipsis past the chord at the block's foot, `GaugeLayout.LineWidth`). The face is
-  the ring's box: its width, and from its top to the arc's two ends' feet, half the radius under the centre (three
-  quarters of the diameter, the stroke's halves inside, `GaugeLayout.Height`). It is scaled as one ([S-17844]) in whole
-  cells ([S-17840]), at every size, in the form its card takes ([S-20720]);
-  its parts (`GaugeLayout.Parts`) are the ring's box with the value and its Caption line in it, the line giving way. Tests
-  `GaugeBaseTests.S17861_`.
+- **[S-17860]** **The gauge is an arc a card draws, not a card** (owner, 2026-12-09: "gauge style should be its own base"; WR-171, 2026-12-23: the
+  bases go but for the lists): `GaugeArc` in `Themia.Sdk.WinUI.Bases.Gauge`, the 240-degree arc ([S-6302]) with its value arc at a share of
+  the sweep (0..1; none: the empty track, WR-10) and its optional segments ([S-18660]). The one-fact cards' gauge look and the Chart block draw
+  it; the value, its unit and its name are theirs. `GaugeFill` and `GaugeSpec`, a gauge's own value and name line, went 2026-12-24 with
+  the last kind that filled them.
+- **[S-17861]** **The arc's geometry** (`GaugeLayout`, pure): from lower left (150 degrees clockwise from three o'clock) over the top to
+  lower right, open 120 at its foot, the stroke the family's track; as tall as from its top to its two ends' feet. Its own
+  sizing, its text block and its parts went 2026-12-24 ([S-17860]). Tests `GaugeBaseTests.S17861_`.
 - **[S-19680]** *(Retired 2026-12-23 by [S-20720]. Owner, 2026-12-16, WR-99: "also allow the gauge base widgets to be made
   smaller (like cpu gauge)"; the name line first, "Yes, drop the name". Every size is allowed now ([S-20601]) and the name goes
   with its form: `GaugeLayout.Least`, `Titled` and `Draws` are gone.)*
@@ -9676,8 +9636,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-20727]** *(Retired 2026-12-24 with [S-20720].)*
 - **[S-20728]** *(Retired 2026-12-24 with [S-20720].)*
 - **[S-20729]** *(Retired 2026-12-24 with [S-20720].)*
-- **[S-18660]** **The gauge's segments, an optional part** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): a fill may
-  give the arc a list of segments (`GaugeFill.Segments`, `GaugeSegment`: a range of the share, from..to inside 0..1, and
+- **[S-18660]** **The gauge's segments, an optional part** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): a card may
+  give the arc a list of segments (`GaugeSegment`: a range of the share, from..to inside 0..1, and
   an optional colour role, none the neutral track), in order and none overlapping the next (touching is fine;
   `GaugeSegments.Checked`, anything else throws: the widget's bug). A stretch they leave open is the neutral track
   (`GaugeSegments.Whole`): the track is always the whole arc. None given: the plain track. Optional for the widget that
@@ -9687,9 +9647,8 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   (`GaugeLayout.SegmentTone`: the scale reads without shouting, the value arc is the loud part), a gap of 2 between two
   (`GaugeLayout.Gap`) rounded to whole device pixels at the scale the face is drawn at, never under one
   (`GaugeSegments.GapDegrees`, the block's scale times the display's), the segments' ends flat there and round at the
-  arc's own two ends. A share is in one segment (`GaugeSegments.At`: on a boundary the upper one, 1 the last, under 0 or
-  not finite the first; its role `GaugeSegments.ArcRole`, the accent on a neutral one and without segments). Until
-  2026-12-10 the whole value arc took that one colour; [S-18663] changed it. Tests `GaugeBaseTests.S18661_`.
+  arc's own two ends. Until 2026-12-10 the whole value arc took the colour of the segment the value is in; [S-18663]
+  changed it. Tests `GaugeBaseTests.S18661_`.
 - **[S-18663]** **The segments always show, the value in each segment's own colour** (owner, 2026-12-10, WR-43: "the gauge
   should always show the segments, when the value is over the segment value as well."; "the gauge should only show inside
   of the segment with the given color, not all of the segements in the max segment color."): the value's arc is drawn in
@@ -9699,17 +9658,12 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   at the gaps; a value on a boundary or in a gap fills the lower segment whole and nothing of the upper. A role the fill
   states colours every stretch (a thing not here: disabled; a kind's own pressure without segments). The air index states
   none: its value is drawn over each band in that band's colour. Tests `GaugeBaseTests.S18663_`.
-- **[S-19681]** **The value's text in a warning segment's colour** (owner, 2026-12-16, WR-100: "also show the value in the
+- **[S-19681]** **A value takes its warning's colour** (owner, 2026-12-16, WR-100: "also show the value in the
   gauge color if it is in a special segment like the yellow or red segment. dont show it in primary color when it is in the
-  normal range"): one rule for every gauge (`GaugeSegments.TextRole`, `GaugeFill.ValueColour`): the value's number and its
-  unit are drawn in the colour the value's arc ends in where that is a warning colour (Caution, Critical: a usage gauge's
-  sections, a UV or air index's bands, a meter's own pressure stated without segments), else the number in the plain
-  text colour and its unit secondary as before; never the accent. A share on a segment's edge is the lower segment's, as
-  its arc is ([S-18663]); a share of 0 the first segment's (a drive nearly full of free space at 0 % stands in its
-  critical end). No reading: the disabled role. A widget states a value role only for a reason of its own (the disabled
-  role for a thing not here, a paused stopwatch's secondary, an elapsed countdown's Critical); the air index's band tone
-  goes through the rule (`AirQualityRules.ValueRole` is gone). The arc stays as WR-43 has it. Debug renders: `--state
-  caution` puts a usage meter at 80 %. Tests `GaugeBaseTests.S19681_`, `AirQualityTests.S5104_`.
+  normal range"): Caution and Critical are the warnings (`GaugeSegments.Warns`), never the accent. An item's reading takes its bar's
+  (`ItemRows`), a meter's figure its pressure's ([S-20955]), the air index's its band's. The arc stays as WR-43 has it. The gauge base's own rule
+  (`GaugeSegments.TextRole`, `GaugeFill.ValueColour`) went with its value, [S-17860]. Debug renders: `--state caution` puts a usage meter at
+  80 %. Tests `GaugeBaseTests.S19681_`, `AirQualityTests.S5104_`.
 - **[S-18662]** **A meter's critical section is its pressure** (WR-37): the CPU's, the memory's and the GPU's gauges have
   the segments of their pressure (`MeterSource.Sections`, `MeterPressures.Sections`): neutral to 70 %, Caution from 70 %
   to 90 %, Critical from 90 % to the end, the thresholds the item style's bar already turns at ([S-1123],
@@ -10696,7 +10650,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   city, a stock's symbol, a countdown's or an alarm's own name, the names in a list of several (adapters, drives,
   apps), the calendar's period with its arrows, the folder's tool line (where its tools act), the volume's output
   (it follows the default device), the moon's month over its grid. Tests `WeatherGraphsTests.S12708_S12801_`,
-  `SystemAtomsTests.S12801_`, the air graph's `S10402_`, `MailFeedTests.S6403_S12801_`, `PingFactsTests`.
+  the air graph's `S10402_`, `MailFeedTests.S6403_S12801_`, `PingFactsTests`.
 - **[S-12802]** **The Header widget names the place** ([S-9604]): it holds the shared place and shows its city after
   its title while it holds one (no Show the place switch since 2026-11-19); a ready-made group's header is placed with
   no place, so setting the group's place once ([S-11753]) names it there and nowhere else. Test
@@ -17447,7 +17401,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   alone, centred. The unit never stands after the number. The block's right edge stands one inset (12) from the item's right
   edge in every item, with a side bar or without, so the numbers of items stacked in a column right-align to the pixel and an
   item without a bar has its inset at the right as at the left (`ItemLayout.EndPlace`). A kind's least width counts the
-  wider of the number and the unit (`ItemLayout.ValueWidth`). A Column list row keeps its end in Body on its one line (number
+  wider of the number and the unit. A Column list row keeps its end in Body on its one line (number
   and unit together: no room for a line under it), a grid's card and a row list's column their Body end, and a table its
   end column as it is.
 - **[S-17730]** **The value block: one line, its bar under it, square** (owner, 2026-12-09, of the item and the item with
@@ -17465,7 +17419,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   block as wide as itself, the bar centred under it: the line never leaves the item). An item that shows no bar (a rate, a price, a ping, a device without a level) ends its line on that same inset,
   right-aligned. A Dense or Compact row's end is the same block at its own size ([S-17740]): a Compact line of 20 (Body), 4,
   the track, the bar 28 wide; a Dense line of 16 (Caption), 4, the track, 24 wide. The bar adds no height and no width of its
-  own; a kind's least width counts the number and its unit on the one line (`ItemLayout.ValueWidth`). Where a list's columns
+  own; a kind's least width counts the number and its unit on the one line. Where a list's columns
   are even ([S-17181]) its end column is the widest block of its items and every block fills it, the bar centred in it, so
   every bar stands at one place ("100 %" no longer pushes its bar 4 off the others'). A grid's card and a row list's column
   draw the same block ([S-17740]); a table's bar stays its column, and the meetings' running meeting and the forecast's ranges
@@ -17524,8 +17478,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   against WR-20); **Under** the item, a plot from its foot to the card's foot and both edges (owner, 2026-11-19:
   "Plot edge to edge"). The face is `ItemGraphFace` (the one `ItemList` with its lone item and an `ItemGraphView`); in a new card
   nothing of the item moves, grows or goes for the graph (WR-18), at other sizes the two share the card by [S-20740]. Tests `ItemGraphTests.S17601_`.
-- **[S-17602]** **A graph's sizes**: behind, the items' own sizing (`ItemGraphs.Sizing`); under, the item rows and a plot of
-  60 in a new card (one item: a reading's card 120), the width the items' own. Tests `ItemGraphTests.S17602_`.
+- **[S-17602]** *(Retired 2026-12-24: a card is any size, [S-20601], and an item and its graph share it by [S-20740]; `ItemGraphs.Sizing` is gone.)*
 - **[S-20740]** **An item and its graph at every size** (owner, 2026-12-23, WR-157; `GraphForms`): a graph has no scale, so a larger card
   shows a larger plot and, where the data has them, more points; the item is a lone row in its box and takes the forms of
   [S-20604] there.
@@ -17562,8 +17515,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-20749]** **A short sentence for a narrow card** (`MetricView`, `MetricShown.TileName`): a read with a short title ([S-19846]) draws it in every
   card narrower than its natural width too, where the whole one would be cut.
 - **[S-17603]** **The readings' graph styles** (the meters have none since 2026-12-23: their one card, [S-20959]): a kind that has them (none now that Screen time is one design, [S-21150]) offers Value (the item alone, the
-  default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles
-  (`MeterLook.GraphBehind`, `MeterLook.GraphUnder`, `MeterSizing.Item(look)`), the labels shared (`styles.reading.*`). The
+  default, stored `number`), Graph behind (`graphBehind`) and Graph below (`graphBelow`) before their other styles,
+  the labels shared (`styles.reading.*`). The
   graph is the history the hub already keeps for the meter's series over its span (60 points), on the meter's own scale
   ([S-1124]: a share 0..100 %, a rate against the span's peak from its floor, doubled for the disk; the network now states
   its rate scale, `ChartScale.Peak(NetworkChartFloor)`), in the reading's role (Caution, Critical; disabled and the stand-in
@@ -17636,7 +17589,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   end, the title what the row leaves (nothing in a row narrower than its cells). The row is the item base's table row
   (`ItemView`, Table): no row of the kind's own. Tests `ItemBaseTests.S16976_`.
 - **[S-16957]** **One item's face** (`ItemFace`): a kind that shows one item (Drive)
-  draws one List item from the card's top edge, its card one item tall (`ItemLayout.Face`), so an item looks the
+  draws one List item from the card's top edge, its card one item tall, so an item looks the
   same alone as in its list ([S-16637]).
 
 - **[S-16958]** **A kit widget on the item base** (`ItemKit`, `KitBinding.Arranged`): a kit list (the Meetings, Notifications,
@@ -17746,11 +17699,10 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   titles**. Hidden devices are left out, the ordered ones first, the rest in the kind's own order (`ItemOrder`).
   Tests `ItemBaseTests.S16636_`.
 - **[S-16637]** **One device's face** (`ItemFace`): Drive (its Bar style), USB stick and Network drive
-  show one device item ([S-16631]) of the list's one size from the card's top edge, the card one item tall (60), 220..520
-  wide and never narrower than its icon, widest details and percentage (`ItemLayout.Face`), so a
+  show one device item ([S-16631]) of the list's one size from the card's top edge, a new card one item tall (60) and 300 wide, so a
   device looks the same alone as in its list (owner, 2026-11-23: "from left to right: icon, then title and subtitle, then
   right aligned percentage, under all of them the progress bar"). The card lights as the one item (its `OpensLight`).
-  Tests `ItemBaseTests.S16637_`, `DriveTests.S4672_`.
+  Tests `DriveTests.S4672_`.
 - **[S-16638]** A removed kind replaced in place takes the keys its merge sets (`MergeFrom.Sets`, a JSON object; a single
   metric's `{"trend":"Line"}`, its graph shown, [S-14713]); none for one that sets none (Removable drives as the USB sticks'
   list). Test `KindMergesTests.S16638_`.
@@ -17841,7 +17793,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   is gone the 12 before a row's controls gives way with it (`BaseStyles.BeforeControls`, drawn by `ItemView`: the 12 while
   the name has room, what is left of it, then none), the control standing the glyph gap (8) after the lead: a switch row's
   least is 12 + 16 + 8 + 40 + 12 = 88. A slider keeps its least travel (80) and the 12 before the value block: Volume's and
-  Brightness's thin row is down to 12 + 16 + 8 + 80 + 12 + 41 ("100 %" as the fit holds it, `ItemSliders.ThinValue`)
+  Brightness's thin row is down to 12 + 16 + 8 + 80 + 12 + 41 ("100 %" as the fit holds it)
   + 12 = 181 ([S-19750], [S-19755]). Tests `ItemBasesTests.S18656_`.
 - **[S-18657]** *(Amended 2026-12-23 by [S-21050]: no quick toggle or power button is drawn with it any more; it is the icon base's face.)* **The button** is a base of its own (owner, 2026-12-16, WR-101: "you can also create a new base / new base
   designs if they are too different"): the Tile block's face (`TileBlock`, `TileRules`), its glyph in its shape with the name
@@ -17882,7 +17834,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   trend arrow (`ItemEnd.Arrow`: up, down or flat, the 16 glyph in the secondary role before the figure on its line, its gap
   after it); an empty arrow keeps its room blank so the figure never moves when one arrives (WR-15), none takes no room. A
   kind that draws one states its widest value with its lead (`ReadoutText.Lead`), and the value's room counts it
-  (`ItemLayout.ValueWidth`, `TileLayout.LineWidth`, `ItemLayout.ArrowRoom`). The single metrics' Arrow ([S-14603]) is it.
+  (`TileLayout.LineWidth`, `ItemLayout.ArrowRoom`). The single metrics' Arrow ([S-14603]) is it.
   Tests `ItemBasesTests.S19405_`.
 - **[S-19406]** **A reading of two figures sets its units as one figure's** (WR-11, one typography): a used of a whole
   ("3.4 GB / 7.8 GB") is each figure in the value's type and each unit with the slash regular and secondary, as a single
@@ -17891,8 +17843,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   room is held to it in a row and a thin row while there is a reading (`ItemDraw.Held`, measured in the figure's type; "--"
   with its reason takes its own), the figure on the block's end; a text end holds so too, measured in its own type
   (`ItemEnd.Holds`: a quiet running value, now playing's times), an action never
-  and the arrow before the held room, so neither moves as the digits change; the gauge's glyph and value are held to its
-  widest's box, a shorter figure padded at its start (`GaugeSpec.Held`, `ReadoutBlock.Hold`). The single metrics hold both.
+  and the arrow before the held room, so neither moves as the digits change.
   Tests `MetricRulesTests.S19407_`, `ItemSlidersTests.S19407_`.
 - **[S-18647]** *(Retired 2026-12-09, owner: "remove the column design as they dont look good. both narrow and normal"
   (WR-40): the narrow column item (40 × 240) is gone with `NarrowLayout`, `ItemCells.NarrowColumn` and
@@ -18007,10 +17958,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   inset's start, at the Body's step at most (`TileSlots.Value`, `TileLayout.ValueStep(control: true)`), the subtitle giving
   it its place; the tile keeps every tile's one size, 110 x 100 ([S-18646]), and a single item's scales as one ([S-18685]).
   Tests `ItemControlsTests.S18693_`.
-- **[S-18694]** **On the gauge**: icon squares 4 under the name line, between the arc's ends where they fit the ring's inner
-  chord at that depth, else 4 under the ring; the face then as tall as they reach (`GaugeLayout.ControlsTop`, `GaugeSpec.Controls`,
-  the sizing follows). In a wide, tall or flat card they stand with its form and leave where their glyph would be under 12
-  ([S-20720]). Tests `ItemControlsTests.S18694_`.
+- **[S-18694]** *(Retired 2026-12-24 with the gauge base's sizing, [S-17861]: no gauge has controls of its own.)*
 - **[S-18700]** *(Retired 2026-12-24: no kind's Style picks its base; the timers have a frame of their own, [S-21510]. `BaseStyles` keeps the Gauge look's words, [S-19402].)*
 - **[S-21585]** **The stopwatch, the pomodoro and the focus session have one design and no Style** (WR-171): they stand on the timers' one frame
   ([S-21510]), their size decides what the styles did. A style a file still names (row, thin, tile, gauge) is an unknown key: dropped at load and
@@ -18033,12 +17981,9 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-19743]** **A slider shown is the share**: the item's bar is not drawn beside it on the row or the thin row; the tile,
   which has no slider, draws the bar along its foot as every tile ([S-18646]), so a level's tile shows the level as its bar.
   Tests `ItemSlidersTests.S19743_`.
-- **[S-19744]** **A card with a slider keeps its least travel**: a single item's least width counts the slider's 80 under the
-  title on the row item and the start of the name (48), 8 and the 80 on the thin row (`ItemSliders.Middle`, in
-  `ItemBases.Face` and `ItemLayout.Face`); a list of such items its lead, that middle, a share's value block where its items
-  have a value (on the thin row "100 %" in BodyStrong, 41, `ItemSliders.ThinValue`) and the controls beside it where they
-  have some (the mixer's mute, which has no value, [S-2771])
-  (`ItemSliders.ListLeast`, `ItemShape.Slider`, `ItemShape.Controls`). Tests `ItemSlidersTests.S19744_`.
+- **[S-19744]** **A list of sliders keeps its least travel**: its least width holds a lead, the start of the name (48), 8, the slider's 80 and
+  the controls beside it where its items have some (the mixer's mute, which has no value, [S-2771]; `MixerLayout`). A single item has
+  no least of its own ([S-20601]). Tests `MixerItemsTests`.
 - **[S-19745]** **A lead may be a control** (`ItemLead.Press`, `PressName`): a press on it runs it (on the release, never the
   item's or the card's click, [S-2004]), it lights under the pointer and pressed as a button does (the subtle fills, the one
   radius) and its name is its tooltip; the volume's speaker mutes (a mixer app's icon is no button: its mute is its own, [S-2771]). A reading's value takes its end's

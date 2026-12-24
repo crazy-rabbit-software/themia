@@ -354,14 +354,6 @@ public sealed class ItemBaseTests
     }
 
     [Fact]
-    public void S16637_a_single_items_face_is_one_item_and_never_narrower_than_its_line()
-    {
-        var face = ItemLayout.Face(BarUnder, ItemLayout.WidestLine(["419 GB free of 931 GB"]), ItemLayout.ReadingWidth);
-        Assert.Equal(80.0, face.Natural.Height);
-        Assert.Equal(300, face.Natural.Width);
-    }
-
-    [Fact]
     public void S17730_a_devices_bar_lies_under_its_value_and_the_item_keeps_its_height()
     {
         // Owner, 2026-12-09: "this text should be centered above the progress bar"; "the progress bar should basically have the
@@ -384,9 +376,8 @@ public sealed class ItemBaseTests
         Assert.Equal(36, ItemLayout.EndSlot(device));
         Assert.Equal(24, ItemLayout.EndSlot(DeviceItems.Shape([ItemPart.Bar])));
 
-        // The list and the face are rows of 60; the bar takes no width of its own (it lies in the value's block).
+        // The list's rows are 60; the bar takes no width of its own (it lies in the value's block).
         Assert.Equal(new[] { 0.0, 60.0, 120.0, 180.0 }, Lay(ItemStyle.List, 5, 300, 210, shape: device).Boxes.Select(b => b.Y));
-        var face = ItemLayout.Face(device, 400, ItemLayout.ReadingWidth);
 
         // A bar left out leaves the same row; the meetings and the forecast keep theirs under.
         Assert.False(DeviceItems.Shape([ItemPart.Bar]).AtValue);
@@ -423,13 +414,9 @@ public sealed class ItemBaseTests
             Assert.Equal(ItemLayout.ValueTypeOf(density).LineHeight + ItemLayout.BarGap(density) + FamilyShape.Track, ItemLayout.BlockSide(density));
         }
 
-        // The unit stands after its number at the number's size: it widens the line.
+        // The unit stands after its number at the number's size.
         Assert.Equal(ItemLayout.ValueType.FontSize, ItemLayout.UnitType.FontSize);
         Assert.Equal(ItemLayout.ValueType.LineHeight, ItemLayout.UnitType.LineHeight);
-        var alone = ItemLayout.ValueWidth(new ReadoutText("31", string.Empty));
-        var percent = ItemLayout.ValueWidth(new ReadoutText("31", "%"));
-        var rate = ItemLayout.ValueWidth(new ReadoutText("31", "MB/s"));
-        Assert.True(alone < percent && percent < rate, $"{alone} < {percent} < {rate}");
     }
 
     [Fact]
