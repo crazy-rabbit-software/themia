@@ -373,10 +373,10 @@ public static class RainSay
         }
 
         var locale = sky.Locale;
-        var name = RainNextHourStr.Rain_After.Text(locale);
+        FactRow Row(params IReadOnlyList<FactValue> says) => new(RainNextHourStr.Rain_After.Text(locale), says) { Shorter = [RainNextHourStr.Rain_AfterShort.Text(locale)] };
         if (Again(sky.Outlook, run) is var again and >= 0)
         {
-            return new FactRow(name, FactValue.Plain(RainNextHourStr.Rain_Again.Format(locale, ("time", LocaleFormat.Time(locale, sky.At(sky.Outlook.Steps[again].Start))))));
+            return Row(FactValue.Plain(RainNextHourStr.Rain_Again.Format(locale, ("time", LocaleFormat.Time(locale, sky.At(sky.Outlook.Steps[again].Start))))));
         }
 
         // Rain of today's that the window does not hold is still to come, or fell already: nothing is promised.
@@ -385,7 +385,7 @@ public static class RainSay
             return null;
         }
 
-        return new FactRow(name, sky.WetDays.Count == 0
+        return Row(sky.WetDays.Count == 0
             ? [FactValue.Plain(RainNextHourStr.Rain_NoneInSight.Text(locale))]
             : [.. new[] { NameWidth.Wide, NameWidth.Short }.Select(w => FactValue.Plain(RainNextHourStr.Rain_DryUntil.Format(locale, ("day", DayIn(sky, sky.WetDays[0].Day, w)))))]);
     }

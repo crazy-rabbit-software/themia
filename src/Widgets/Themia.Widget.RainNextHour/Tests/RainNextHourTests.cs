@@ -112,6 +112,7 @@ public sealed class RainNextHourTests
         // The quarter after the window is dry: the rain ends with the window.
         Assert.Equal("Moderate, until 12:30 PM", Sheet(Sky([.. On, 0])).Line[0].Words);
         Assert.Contains("After that", RainSay.Facts(Sky([.. On, 0]), 1)[0].Select(f => f.Name));
+        Assert.Equal(["After that", "After"], RainSay.Facts(Sky([.. On, 0]), 1)[0].Single(f => f.Name == "After that").Names);
         Assert.Equal("Moderate, no end in sight yet", Sheet(Sky([.. On, 0.3])).Line[0].Words);
 
         // Rain on its way that reaches the window's end names no time either.
