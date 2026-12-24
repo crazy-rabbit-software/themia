@@ -167,6 +167,7 @@ public sealed class AirSheetTests
     [InlineData(60, 130, "Air / Fair / 25 / Until / Fri")]
     [InlineData(100, 60, "Air quality / Fair / 25")]
     [InlineData(110, 100, "Air quality / Fair / Until Fri")]
+    [InlineData(200, 20, "Air is fair / Until Fri / 25")]
     [InlineData(300, 30, "Air is fair / Moderate on Friday / 25 EU index")]
     [InlineData(600, 20, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
     [InlineData(300, 60, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
