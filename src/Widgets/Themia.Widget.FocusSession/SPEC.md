@@ -34,7 +34,7 @@ menu lines, JSON context), `FocusSessionConfig.cs` (length, do not disturb), `Fo
   stays in the menu); in the least card its glyph. There is no state "not available on this PC": Themia's session is its own countdown and runs on every PC; only do not disturb can
   be refused ([S-21572]).
 - **[S-21575]** **The card** on the timers' one frame: the time left is the figure (its length in the secondary text before it runs), beside it when it ends and do not
-  disturb; one button, Start or End. It ticks by the second only while a session runs. A new card is 300 by 130 with its title bar. Tests `FocusSessionCardTests.S21575_`.
+  disturb; one button, Start or End, a plain word: nothing on it is on, so neither has the accent's fill. It ticks by the second only while a session runs. A new card is 300 by 130 with its title bar. Tests `FocusSessionCardTests.S21575_`.
 - **[S-21576]** **A larger card never says less**: at every box from 20 to 800, with its title bar, without it and transparent, in every state,
   one step wider or higher it keeps its name, its figure, what that means and its button, and no text is cut. Tests `FocusSessionCardTests.S21576_`.
 - **[S-4427]** Keys: Space/Enter start or end; Up/Right/+ and Down/Left/− change the length while idle.

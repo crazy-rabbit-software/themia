@@ -25,10 +25,10 @@ public static class FocusSessionCard
         return HeadLayout.Over(WidgetSizing.Of(NaturalWidth, NaturalHeight - HeadLayout.NaturalBand), config.Head);
     }
 
-    /// <summary>[S-21575] Its one button: Start, the main one, or End.</summary>
+    /// <summary>[S-21575] Its one button: Start or End, a plain word both.</summary>
     public static TimeAction Button(Locale locale, FocusSessionPlan plan, Action toggle) => plan.Running
         ? new TimeAction(Glyphs.Stop, FocusSessionStr.Panels_Focus_End.Text(locale), toggle) { Word = FocusSessionStr.FocusSession_End.Text(locale) }
-        : new TimeAction(Glyphs.Play, FocusSessionStr.Panels_Focus_Start.Text(locale), toggle) { Word = FocusSessionStr.Panels_Focus_Start.Text(locale), Main = true };
+        : new TimeAction(Glyphs.Play, FocusSessionStr.Panels_Focus_Start.Text(locale), toggle) { Word = FocusSessionStr.Panels_Focus_Start.Text(locale) };
 
     /// <summary>What the frame shows.</summary>
     public static TimeShown Shown(Locale locale, FocusSessionConfig config, FocusSessionPlan plan, TimeZoneInfo zone, Action toggle)
