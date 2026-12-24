@@ -160,6 +160,13 @@ public sealed class MusicConfigTests
     }
 
     [Fact]
+    public void S21089_before_the_first_reading_no_box_says_that_there_is_no_music()
+    {
+        var says = MusicWords.Says(NowPlaying.Of(MusicState.Loading), TimeSpan.Zero, false, Locale.En);
+        Assert.Equal(("Loading…", "Loading…", string.Empty), (says.Nothing, says.Nobody, says.Hint));
+    }
+
+    [Fact]
     public void S11321_the_picture_is_read_per_track_and_per_reading_of_the_media_properties()
     {
         static NowPlaying At(string key, int media, MusicState state = MusicState.Playing)

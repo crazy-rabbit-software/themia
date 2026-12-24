@@ -38,21 +38,28 @@ folding back `ResetFoldTests`.
   with the play button on the corner; the names stand under it from 90 wide, never a stub of one ([S-21092]). From 90 x 60 to 160 wide two lines: the title over the whole width, the
   artist and the play button under it; from 100 high a tile (the cover 32 and the button on one line, the names under them; from 160 high the
   cover over the names and the time left beside the button). From 160 x 60 the 60 high line: the cover 36, the title over the artist, play at the end;
-  it stays at the top as the card grows. From 100 high the buttons go under it, from 130 (narrower cards from 150) the slider with its times
-  stands over them ([S-21084]), from 160 the cover takes the room ([S-21085]). No wider and no higher card loses a fact or says its title
+  it stays at the top as the card grows. From 100 high the buttons go under it, from 130 the slider with its times
+  stands over them ([S-21084]), from 160 the cover takes the room ([S-21085]). A card under 270 wide with a cover is the tile's form from 160 to 293 high
+  and seeks from 294. The title's second line has its room on every Side card from 224 high and on none under it, whatever the title: the cover and
+  the player's name give way to it. Under 100 wide a title a tile has whole on one line may take two lower too. A Cover card has the title on one line
+  at every size. The inset of a tile and of a Cover band goes from 6 at 100 wide to 12 at 112, so no name is cut in the wider card. A name whole in a
+  card is whole in every larger one (but for the step from a line of 20 to one of 30 high, where the button gets its ground). No wider and no higher card loses a fact or says its title
   smaller, in any state, but a row under 210 wide drawn as Side, which gives up its cover. Tests `MusicLayoutTests.S21082_` (every 10 from 20 to 800).
 - **[S-21083]** **Fixed sizes** (WR-170): type on the family's steps (Caption, Body, Title), the glyphs 16, the play button 28 (24 on a
   picture, 22 in a line) in the accent, previous and next bare glyphs in a 28 box whose ink stands on the inset. The buttons stand at the right
   of the texts, right-aligned, on the 60 high line (owner, 2026-11-23); in a deck they stand in the middle. Previous, play and
-  next run left to right in every language. Tests `MusicLayoutTests.S21083_`.
+  next run left to right in every language. A button is pressed in 32 by 32 round its ground wherever the card is 32 high
+  (`MusicLayout.Reach`: a clear border, never into the next button's nor out of the card). Between 160 and about 190 wide a head, a tile
+  and a Cover band have play alone beside the time left. Tests `MusicLayoutTests.S21083_`.
 - **[S-21084]** **The progress is read on a small card and dragged on a larger one**: the running line at the foot (root [S-21002]), then the
-  seek slider with the elapsed time and the time left ([S-16519]): Side from 130 high, Cover from 200. A deck under 240 wide, or too
+  seek slider with the elapsed time and the time left ([S-16519]): Side from 130 high (under 270 wide with a cover: 294), Cover from 200. Without a length the buttons stand at the left. A deck under 240 wide, or too
   narrow for the widest time beside its buttons, stands the times over them. A session that takes no position has the 4 high bar in the slider's place, no thumb (nothing greyed). A stream
   without a length has no line, no slider and no times. Tests `MusicLayoutTests.S21084_`.
 - **[S-21085]** **The cover takes the room**: square, as large as the card lets it while the names keep their column beside it, or over
   the names where that lets it be larger; a card 192 wider than high gives it its whole height. The picture is cropped to fill, in the one
   radius. A track without one has the music note on the subtle fill, 16, and 32 from a cover of 96. A card under 210 wide has it over its names
-  from the height that holds both. Beside a large cover the album has its own line, then the player's name ([S-21091]). Tests `MusicLayoutTests.S21085_`.
+  from the height that holds both. No wider Side card from 100 wide has a smaller cover, and no higher one up to 300 wide: it is held at 118, what a
+  300 wide card has beside its names, until the larger form has more. The large title starts at 300 wide. Beside a large cover the album has its own line, then the player's name ([S-21091]). Tests `MusicLayoutTests.S21085_`.
 - **[S-21086]** **Cover**: the picture from edge to edge down to a band on the card's own ground, nothing over it but the least card's
   play button; the band 44, 56 from 170 wide with a line along its seam, and from 200 high the slider, the times and the
   buttons; from 520 wide it has the large title and the player's name. Under 100 high, past 2.6 times as wide as high from 200 high, without a
@@ -61,17 +68,17 @@ folding back `ResetFoldTests`.
   `MusicLayoutTests.S21086_`.
 - **[S-21087]** **A part switched off closes up**: a hidden title leaves its place to the artist, that to the album; without the cover the
   texts stand on the inset; buttons alone or the progress alone stand in the card's middle. Where the form has the album on the artist's line
-  (the 60 high line from 330 wide) the two are one text, which may end in an ellipsis. Tests `MusicLayoutTests.S21087_`.
+  (the 60 high line from 330 wide, a head with a cover from 240, a low Cover card from 290) the two are one text, which may end in an ellipsis. Tests `MusicLayoutTests.S21087_`.
 - **[S-21088]** **The words**: "1:14" and "2:28 left" (the length less the position, never under zero). Each time has the room of the
   widest the clock writes ("88:88:88"), so neither a second (WR-15) nor another track moves a part. Tests `MusicConfigTests.S21088_`.
 - **[S-21089]** **Nothing playing is one quiet line**: "Nothing playing" over "Start a song in any player", "No music" where that does not fit,
   the note in the least box; no buttons, no bar, no grey square. A player without a track and no player say the same; before the first
-  reading it says that it reads. The reason is the tooltip. Tests `MusicLayoutTests.S21089_`, `MusicConfigTests.S21089_`.
+  reading a card says "Loading…" at every size, never that there is no music. Fixed words are never cut: a box they do not fit has the shorter ones. The reason is the tooltip. Tests `MusicLayoutTests.S21089_`, `MusicConfigTests.S21089_`.
 - **[S-21090]** **Transparent** (WR-127): the arrangement takes back the inset its form keeps at every size, so the parts reach the card's edges; form
   and parts are those of the card's own box, and an edge-to-edge cover stands as it does. Tests `MusicLayoutTests.S21090_`.
 - **[S-21092]** **Which parts a card shows is the box's alone, never the song's**: neither the title's length nor the track's. Under 60 high one
   ladder by the width, the same at 20 and at 30: under 90 the cover and the play button (no room for eight letters of a title), from 90 the title and the
-  play button, from 210 the cover, from 280 the artist, from 400 the time left, which from there stands at every height. From 60 high the
+  play button, from 210 the cover, from 280 the artist, from 420 the time left (from 100 high: from 400), which from there stands at every height. From 60 high the
   cover from 210 and the skip buttons from 270, where a usual title stays whole beside them; a longer one is cut with an ellipsis. In a Cover band the
   button stands on the picture under 170 wide. A name wraps at its words only; a word wider than its line is cut, never broken.
   The preview states `hour`, `short`, `stream`, `noSeek` and `loading` draw what a new song changes. Tests `MusicLayoutTests.S21092_`, `.S21087_`.
@@ -79,8 +86,7 @@ folding back `ResetFoldTests`.
   running line 8 under what it belongs to and at the foot only where the content reaches it. The bare room is at the card's foot, as under a short
   list. A Cover card has none: its picture takes the room. Tests `MusicLayoutTests.S21093_`.
 - **[S-21091]** **The player's name** (`NowPlaying.Player`): what the shell calls the session's app in its Apps folder, asked once
-  an app by the host; an app it does not know has no name and its line is left out. It has its line from 200 high (narrower than 270: 240), and the title's second
-  line only the room that leaves. The name is never logged. Tests `MusicLayoutTests.S21091_`.
+  an app by the host; an app it does not know has no name and its line is left out. It has its line from 200 high (narrower than 300: 314), after the title's second line has its room. The name is never logged. Tests `MusicLayoutTests.S21091_`.
 - **[S-16501]** **Every part hidden on its own**, on the parts' one contract (SPEC PARTS, [S-19000]..[S-19006]): `MusicPart`
   (the cover, the title, the artist, the album, the elapsed time, the progress bar, the length, previous, play/pause and
   next) and its table `MusicParts`; the config holds the parts left out, `"hiddenParts": ["album", "next"]`; a new card shows
