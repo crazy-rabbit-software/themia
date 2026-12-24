@@ -74,6 +74,37 @@ public sealed class DiskCardTests
         Assert.Equal("Data (D:)", Assert.Single(card.Rows[^1].Fact.Shorter));
     }
 
+    /// <summary>[S-20956] What was moved is never said in fewer words in a larger card: the peak waits until both are whole.</summary>
+    [Fact]
+    public void S21414_the_amount_never_loses_its_words_to_the_peak()
+    {
+        foreach (var role in new[] { DiskRole.Read, DiskRole.Write })
+        {
+            foreach (var seconds in new[] { 60, 3600 })
+            {
+                var track = new MeterSpanTrack(seconds, 1);
+                track.Take([.. Enumerable.Range(0, seconds).Select(i => i == seconds / 2 ? 24 * Mb : 3 * Mb)], seconds);
+                var card = Card(role, Busy() with { Read = track.Read(), Write = track.Read() });
+                var amount = card.Contexts.Select(c => c.Text).ToList();
+                int Rung(double width, double height)
+                {
+                    var said = MeterWalk.Fit(card, width, height).Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text))).ToList();
+                    var rung = amount.FindIndex(said.Contains);
+                    return rung < 0 ? amount.Count : rung;
+                }
+
+                for (var width = 110.0; width <= 420; width += 2)
+                {
+                    foreach (var (height, taller) in new[] { (100.0, 110.0), (110, 130), (130, 130) })
+                    {
+                        var here = Rung(width, height);
+                        Assert.True(Rung(width, taller) <= here && Rung(width + 2, height) <= here, $"{role} {seconds} s {width}x{height}: {here}, taller {Rung(width, taller)}, wider {Rung(width + 2, height)}");
+                    }
+                }
+            }
+        }
+    }
+
     [Fact]
     public void S21415_every_drive_together_is_disk_and_lists_each_drive()
     {

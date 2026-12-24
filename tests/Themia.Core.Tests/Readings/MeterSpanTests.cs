@@ -198,6 +198,20 @@ public sealed class MeterSpanTests
     }
 
     [Fact]
+    public void S20951_the_first_reading_is_a_column_of_one_width_with_its_line()
+    {
+        var track = new MeterSpanTrack(3600, 1);
+        track.Take([5.0], 1);
+        foreach (var width in new[] { 60.0, 150, 300, 800 })
+        {
+            var curve = MeterPlots.Curve(new MeterPlot(track.Read()), width, 40);
+            var (line, wash) = (Assert.Single(curve.Line), Assert.Single(curve.Wash));
+            Assert.Equal((wash[0].X, wash[^1].X), (line[0].X, line[^1].X));
+            Assert.Equal((width - MeterPlots.LineStep, width), (Math.Round(line[0].X, 6), Math.Round(line[^1].X, 6)));
+        }
+    }
+
+    [Fact]
     public void S20951_a_rates_graph_reaches_its_own_peak_and_a_gap_splits_it()
     {
         var plot = new MeterPlot(Track([.. Enumerable.Repeat(5.0, 1200), .. Enumerable.Repeat(double.NaN, 1200), .. Enumerable.Repeat(50.0, 1200)]).Read());
