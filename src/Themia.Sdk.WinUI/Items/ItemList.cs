@@ -535,7 +535,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         inner = FamilySpace.Within(_area.IsMeasured ? _area.Width : ItemLayout.NaturalWidth);
         var measure = ItemRuler.Measure;
-        
+
         // Whether or not this card is high enough to draw them: a higher table never loses a column to its titles.
         var over = Titles;
         var all = TableFields();
