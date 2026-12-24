@@ -34,6 +34,9 @@ public sealed record EventRow
     /// <summary>Its start, its end and its length: "11:00", "11:45", "45m". Empty for an entry of whole days.</summary>
     public string Start { get; init; } = string.Empty;
 
+    /// <summary>Its start without the half of the day, "11:00" of "11:00 AM", for a row too narrow for both; the start itself on the 24-hour clock.</summary>
+    public string Brief { get; init; } = string.Empty;
+
     public string End { get; init; } = string.Empty;
 
     public string Length { get; init; } = string.Empty;
@@ -159,6 +162,7 @@ public static class EventRows
         return plain with
         {
             Start = ScheduleWords.Clock(locale, item.Start, zone),
+            Brief = ScheduleWords.Brief(locale, item.Start, zone),
             End = item.End > item.Start ? ScheduleWords.Clock(locale, item.End, zone) : string.Empty,
             Length = item.End > item.Start ? ScheduleWords.Length(locale, item.End - item.Start) : string.Empty,
             Range = ScheduleWords.Range(locale, item, zone),

@@ -19,6 +19,20 @@ public static class ScheduleWords
     /// <summary>A moment's time of day, on the regional clock.</summary>
     public static string Clock(Locale locale, DateTimeOffset moment, TimeZoneInfo zone) => LocaleFormat.Time(locale, TimeZoneInfo.ConvertTime(moment, zone).DateTime);
 
+    /// <summary>A moment's time of day without the half of the day: "11:00" of "11:00 AM".</summary>
+    public static string Brief(Locale locale, DateTimeOffset moment, TimeZoneInfo zone)
+    {
+        var clock = Clock(locale, moment, zone);
+        foreach (var half in new[] { LocaleFormat.Am(locale), LocaleFormat.Pm(locale) }.Where(h => h.Length > 0))
+        {
+            clock = clock.EndsWith(half, StringComparison.Ordinal) ? clock[..^half.Length].TrimEnd()
+                : clock.StartsWith(half, StringComparison.Ordinal) ? clock[half.Length..].TrimStart()
+                : clock;
+        }
+
+        return clock;
+    }
+
     /// <summary>"11:00–11:45"; on the 12-hour clock inside one half of a day its name once, "11:00–11:45 AM".</summary>
     public static string Range(Locale locale, CalendarEvent item, TimeZoneInfo zone)
     {
