@@ -388,6 +388,20 @@ public sealed class SystemDetailsTests
         Assert.Equal(new GpuSensors(null, null, null, 9001), GpuDetailRules.ParseSensors(adapter, [], []));
     }
 
+    [Theory]
+    [InlineData(870, 950, 87, 95)]
+    [InlineData(870, 0, null, null)]
+    [InlineData(0, 950, null, null)]
+    [InlineData(950, 870, null, null)]
+    [InlineData(870, 9999, null, null)]
+    public void S22241_the_driver_s_own_warning_and_maximum_are_kept_only_as_a_usable_pair(uint warning, uint maximum, int? warm, int? hot)
+    {
+        var caps = new byte[GpuDetailRules.AdapterCapsSize];
+        BinaryPrimitives.WriteUInt32LittleEndian(caps.AsSpan(28), maximum);
+        BinaryPrimitives.WriteUInt32LittleEndian(caps.AsSpan(32), warning);
+        Assert.Equal(warm is { } w && hot is { } h ? (w, h) : ((double, double)?)null, GpuDetailRules.ParseSensors([], [], caps).Limits);
+    }
+
     [Fact]
     public void S2430_an_integrated_adapter_leads_with_shared_memory()
     {

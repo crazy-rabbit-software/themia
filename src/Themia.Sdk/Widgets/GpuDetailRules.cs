@@ -12,7 +12,11 @@ namespace Themia.Core.Widgets;
 /// <param name="FanRpm">Fan speed; only when the driver says it has a fan sensor.</param>
 /// <param name="CoreMhz">The 3D engine's clock now.</param>
 /// <param name="MemoryMhz">The memory clock now.</param>
-public readonly record struct GpuSensors(double? Celsius, double? FanRpm, double? CoreMhz, double? MemoryMhz);
+public readonly record struct GpuSensors(double? Celsius, double? FanRpm, double? CoreMhz, double? MemoryMhz)
+{
+    /// <summary>[S-22241] The temperature the driver warns at, and the most it allows, in °C; null together where it names no usable pair.</summary>
+    public (double Warm, double Hot)? Limits { get; init; }
+}
 
 /// <summary>[S-2430] One read of one adapter, for the details widget.</summary>
 /// <param name="Name">The adapter's name, as DXGI gives it.</param>
@@ -75,6 +79,14 @@ public static class GpuDetailRules
     public static GpuSensors ParseSensors(ReadOnlySpan<byte> adapterPerf, ReadOnlySpan<byte> nodePerf, ReadOnlySpan<byte> caps)
     {
         double? celsius = null, fan = null, core = null, memory = null;
+        (double, double)? limits = null;
+
+        if (caps.Length >= AdapterCapsSize)
+        {
+            // [S-22241] Tenths of a degree, the most before the warning; a driver that fills in only one, or nonsense, names none.
+            var (hot, warm) = (BinaryPrimitives.ReadUInt32LittleEndian(caps[28..]), BinaryPrimitives.ReadUInt32LittleEndian(caps[32..]));
+            limits = warm >= 400 && hot > warm && hot <= 1500 ? (warm / 10.0, hot / 10.0) : null;
+        }
 
         if (adapterPerf.Length >= AdapterPerfSize)
         {
@@ -95,7 +107,7 @@ public static class GpuDetailRules
             core = hz > 0 ? hz / 1e6 : null;
         }
 
-        return new GpuSensors(celsius, fan, core, memory);
+        return new GpuSensors(celsius, fan, core, memory) { Limits = limits };
     }
 
     /// <summary>"1,950 MHz".</summary>
