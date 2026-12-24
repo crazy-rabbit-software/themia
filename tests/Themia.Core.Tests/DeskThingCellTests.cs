@@ -120,7 +120,9 @@ public sealed class DeskThingCellTests
     [Fact]
     public void S21774_a_long_name_keeps_the_answer_the_narrower_row_had()
     {
-        foreach (var width in new[] { 350, 360 })
+        // Name, 12 and answer are 302.3 by these letters: 350 wide has 302 for them, 351 the first that holds them, 360 the first with a level.
+        Assert.Equal("84 GB free", Drawn(ItemDensity.Compact, 350, "Seagate Expansion Drive (G:)", Full).Answer!.Value.Text);
+        foreach (var width in new[] { 351, 360 })
         {
             var (places, name, answer) = Drawn(ItemDensity.Compact, width, "Seagate Expansion Drive (G:)", Full);
             Assert.Equal(("Seagate Expansion Drive (G:)", "Only 84 GB free"), (name, answer!.Value.Text));
