@@ -183,7 +183,7 @@ public sealed class ScreenTimeArrangementTests
     [InlineData(600, 400, "3h 12m")]
     [InlineData(700, 200, "3h 12m")]
     [InlineData(800, 400, "3h 12m")]
-    public void S21143_every_bar_has_its_time_whole_or_short_or_none_has(int width, int height, string? words)
+    public void S21144_every_bar_has_its_time_whole_or_short_or_none_has(int width, int height, string? words)
     {
         var face = Card(ScreenTimeShown.Of(new EvenDays((3 * 3600) + (12 * 60)), ScreenTimePeriod.Day, null, null), width, height).Face;
         var over = face.Texts.Where(t => t.Says == FaceSay.Label && t.Words is "3h" or "3h 12m").Select(t => t.Words).ToList();
@@ -198,7 +198,7 @@ public sealed class ScreenTimeArrangementTests
     [InlineData(ScreenTimePeriod.Day, false)]
     [InlineData(ScreenTimePeriod.Day, true)]
     [InlineData(ScreenTimePeriod.Week, false)]
-    public void S21143_a_larger_card_never_has_shorter_times_over_its_bars(ScreenTimePeriod period, bool hidden)
+    public void S21144_a_larger_card_never_has_shorter_times_over_its_bars(ScreenTimePeriod period, bool hidden)
     {
         var shown = ScreenTimeShown.Of(new EvenDays((3 * 3600) + (12 * 60)), period, null, null);
         var lengths = Enumerable.Range(20, 61).Select(i => i * 10).Concat(FaceChecks.Lengths.Where(l => l > 200)).Distinct().Order().ToList();
@@ -232,7 +232,7 @@ public sealed class ScreenTimeArrangementTests
     [InlineData(ScreenTimePeriod.Day, true)]
     [InlineData(ScreenTimePeriod.Week, false)]
     [InlineData(ScreenTimePeriod.Week, true)]
-    public void S21143_a_larger_card_never_names_fewer_days_nor_shorter(ScreenTimePeriod period, bool hidden)
+    public void S21144_a_larger_card_never_names_fewer_days_nor_shorter(ScreenTimePeriod period, bool hidden)
     {
         var shown = ScreenTimeShown.Of(new EvenDays((3 * 3600) + (12 * 60)), period, null, null);
         var lengths = Enumerable.Range(10, 71).Select(i => i * 10).Concat(FaceChecks.Lengths.Where(l => l > 100)).Distinct().Order().ToList();
