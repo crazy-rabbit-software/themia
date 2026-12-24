@@ -48,6 +48,9 @@ public sealed record CardDisc(GraphBox Box, string Initials, string Glyph) : Car
 /// <summary>[S-21661] A button: <paramref name="Label"/>, or <paramref name="Glyph"/> with the label as its name. <paramref name="Key"/>: what it does, the view's to run.</summary>
 public sealed record CardButton(GraphBox Box, string Key, string Glyph, string Name, bool Worded = false) : CardPart(Box);
 
+/// <summary>[S-21661] The ground a coloured figure brings where the card has none (<see cref="ColourRole.CriticalGround"/>): it lies under a text that stands whole in it.</summary>
+public sealed record CardPlate(GraphBox Box, ColourRole Role) : CardPart(Box);
+
 /// <summary>[S-21661] What a card's pure rule draws with: how wide a text is on a step, and the parts it has placed. Pure.</summary>
 public sealed class CardFace(Func<string, TypeStep, double> wide)
 {

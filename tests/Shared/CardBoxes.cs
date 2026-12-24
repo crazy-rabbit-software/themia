@@ -42,12 +42,21 @@ internal static class CardBoxes
             for (var j = i + 1; j < parts.Count; j++)
             {
                 var (a, b) = (parts[i].Box, parts[j].Box);
+                if ((parts[i] is CardPlate && parts[j] is CardText && Holds(a, b)) || (parts[j] is CardPlate && parts[i] is CardText && Holds(b, a)))
+                {
+                    continue;
+                }
+
                 if (a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height)
                 {
                     Assert.Fail($"{at}: {parts[i]} over {parts[j]}");
                 }
             }
         }
+
+        // A plate lies under the text that stands whole on it, and under nothing else.
+        static bool Holds(GraphBox plate, GraphBox text)
+            => text.X >= plate.X && text.Y >= plate.Y && text.X + text.Width <= plate.X + plate.Width && text.Y + text.Height <= plate.Y + plate.Height;
 
         static bool Whole(double value) => value == Math.Floor(value);
 

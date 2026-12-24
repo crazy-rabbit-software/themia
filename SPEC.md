@@ -6678,8 +6678,8 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
 - **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
   minute; in one 40 wide "5:47", from an hour "1:02h", the seconds gone. Tests `ShortSpanTests`.
 - **[S-21661]** **A card drawn whole from one pure rule** (`CardFace`, `CardPart`; `CardFaceView`): for a box the rule gives a list of parts, a
-  text (its pieces on one baseline, each on a step in a role), a mark of 16, a bar, a hairline, a disc with initials, a button, each in whole
-  DIPs from the card's top left; the view draws them and says which button was pressed by its key. The rule holds no WinUI type, so its tests
+  text (its pieces on one baseline, each on a step in a role), a mark of 16, a bar, a hairline, a disc with initials, a button, the
+  plate under a coloured text on no card, each in whole DIPs from the card's top left; the view draws them and says which button was pressed by its key. The rule holds no WinUI type, so its tests
   walk every box: nothing leaves the card or stands over another part, and a larger box never says less (`tests/Shared/CardBoxes.cs`).
 
 ### What the calendar and meeting cards share (SCHEDULE)
