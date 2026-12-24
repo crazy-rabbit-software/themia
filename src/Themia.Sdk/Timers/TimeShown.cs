@@ -112,6 +112,9 @@ public sealed record TimeShown
     /// <summary>The figure is not running: in the secondary role.</summary>
     public bool Dim { get; init; }
 
+    /// <summary>[S-21518] The plate it lies on where the card has no ground of its own: what warns (an alarm that rings) never stands on a bare wallpaper. Null: none.</summary>
+    public ColourRole? Plate => Line.Figure.Role switch { ColourRole.Critical => ColourRole.CriticalGround, ColourRole.Caution => ColourRole.CautionGround, _ => null };
+
     /// <summary>In the least card.</summary>
     public required TimeWord Tiny { get; init; }
 

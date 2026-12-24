@@ -29,6 +29,10 @@ public sealed partial class TimeFrameView : Grid
     private readonly StackPanel _glyphs = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
     private readonly List<FrameworkElement> _bar = [];
 
+    private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+
+    private WidgetGround _ground;
+    private ColourRole? _plated;
     private WidgetArea _area;
     private TimeShown? _shown;
     private string _shape = string.Empty;
@@ -39,6 +43,10 @@ public sealed partial class TimeFrameView : Grid
         Head.Least(static () => TimeFrameLayout.Body, host);
         Head.BodySized = Stand;
         Head.Add(_face);
+
+        // The plate is the card's ground: up to its top edge, where the bar stands too.
+        ListEdge.Apply(_plate);
+        Children.Add(_plate);
         Children.Add(Head);
     }
 
@@ -64,9 +72,28 @@ public sealed partial class TimeFrameView : Grid
     {
         set
         {
-            Head.Ground = value;
-            Head.Apart = value == WidgetGround.Transparent;
-            _face.Bare = value == WidgetGround.Transparent;
+            _ground = value;
+            Grounded();
+        }
+    }
+
+    /// <summary>[S-21518] What warns on a transparent card brings its own plate; on it everything stands as on a card.</summary>
+    private void Grounded()
+    {
+        var transparent = _ground == WidgetGround.Transparent;
+        var bare = transparent && _plated is null;
+        _plate.Visibility = transparent && _plated is not null ? Visibility.Visible : Visibility.Collapsed;
+        if (_plated is { } role)
+        {
+            _plate.Background = Family.Brush(role);
+        }
+
+        Head.Ground = bare ? WidgetGround.Transparent : _ground == WidgetGround.Transparent ? WidgetGround.Card : _ground;
+        Head.Apart = bare;
+        _face.Bare = bare;
+        if (_area.IsMeasured)
+        {
+            Stand(Head.Size(_area));
         }
     }
 
@@ -109,6 +136,12 @@ public sealed partial class TimeFrameView : Grid
     {
         _shown = shown ?? throw new ArgumentNullException(nameof(shown));
         _aside = aside ?? string.Empty;
+        if (shown.Plate != _plated)
+        {
+            _plated = shown.Plate;
+            Grounded();
+        }
+
         Head.Head.Overview(shown.Short.Glyph ? string.Empty : shown.Short.Text, shown.Short.Role ?? ColourRole.TextSecondary);
         Bar(shown);
         _face.Show(shown);

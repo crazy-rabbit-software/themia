@@ -6632,9 +6632,10 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   smaller and secondary, a narrow space after the digits. A card with nothing to count says one sentence whole instead
   (`TimeShown.Says`), its buttons beside it in a row and under it in a higher card.
 - **[S-21512]** **One table of steps** (`TimeSteps`): 14 in a thin row, 20 in a row, 28 in a tile, 40 in a panel, 68 from 400 by 300 or from
-  800 wide; picked from the widest text the figure can have, the next smaller where that does not fit. A larger panel never draws the
+  800 by 180; picked from the widest text the figure can have, the next smaller where that does not fit. A larger panel never draws the
   figure smaller and never loses its facts or its strip to a larger one; a card of any form says all that a smaller one it holds says:
   the name, the figure, when that is (every word of it: where not every fact has a line, one line says them all), a button (a ring's answers come before its words).
+  A line and a figure's name take the longer of the kind's two short words where it is whole, the shorter one before none.
 - **[S-21513]** **Its buttons** (`TimeAction`): in the title bar at the bar's size; in a row at the end from 260 wide, where they cost
   the name no letter and the words beside it nothing (the figure takes its smaller step first), in a tile on the first
   line (one under 160 wide, and until the whole name stands beside them all), 22 square, with the bar hidden at the end of the figure's line. A switch keeps its one size. What must be
@@ -6645,6 +6646,8 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   way go and never the last. A sentence may stand in its place. In rows, tiles and a panel with no room for it the span is the running
   line ([S-21002]). Either stands 12 under the last line over it at every size, less only where the card ends: bare room is under the
   strip, never over it. In a panel a fact that leaves the running line no 8 clear goes; a row too low for text and line has no line.
+  A tile draws it too from 150 by 150 where one line says every fact (else from 180 high), its last line from 230: the heights at which a
+  panel has them, whose facts give way to that one line first.
 - **[S-21515]** **A title bar's aside** (`HeadView.Aside`): regular secondary words after the title ("2 of 4", "paused"), no part of the name.
   It is the first to leave the bar, before any button (`TimeFrameLayout.BarAside`): no button comes or goes with a state's word.
   On a card's edge the last glyph stands as the title bar's own does ([S-22487]).
@@ -6653,6 +6656,8 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   in a column of their own.
 - **[S-21517]** **The frame's words** (`TimeWords`): the time until a moment is `Formatting.Duration`'s in two units ([S-22030]), a begun minute counted whole; "in 20h 3m";
   "Today", "Tomorrow", else the weekday; "Friday, Dec 25"; two letters of a weekday. Tests `TimeWordsTests`.
+- **[S-21518]** **What warns has a ground** (`TimeShown.Plate`): on a Transparent card an alarm that rings lies on the plate of [S-20969], the
+  level's own ground under the whole card at every size, on which everything stands as on a card. Test `TimeFrameTests.S21518_`.
 - **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
   minute; in one 40 wide "5:47", from an hour "1:02h", the seconds gone. Tests `ShortSpanTests`.
 - **[S-21661]** **A card drawn whole from one pure rule** (`CardFace`, `CardPart`; `CardFaceView`): for a box the rule gives a list of parts, a
