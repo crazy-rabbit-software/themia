@@ -16918,6 +16918,11 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
 - **[S-3771]** Each format offers "Windows (…)" first, naming the value Windows has, then the
   fixed choices: 12-hour / 24-hour; Monday / Sunday / Saturday; Celsius (°C) / Fahrenheit (°F).
 - **[S-3772]** "Windows (…)" reads the user's regional format through `GetLocaleInfoEx`
+- **[S-21472]** **A face's lines** (`Themia.Sdk.Faces`; the clock's and the date's): a pure plan states every line of a face with its runs on the family's steps
+  and its box in whole DIPs from the card's top left; `FacePanel` draws them there and decides nothing. Figures are placed by their digits, from
+  cap to baseline, not by their line's leading. Which form a box takes is one rule (`FaceGrowth`): a face states its facts in one order and its
+  forms; the form that says most of that order is drawn, on the largest step that fits, and a card too small for a fact is held to the step the
+  face has where that fact joins. So a card that grows never says less and never draws its text smaller, in every language.
   (`LOCALE_SSHORTTIME`: an `H` is the 24-hour clock; `LOCALE_IFIRSTDAYOFWEEK`: 6 is Sunday, 5 Saturday, any
   other day Monday; `LOCALE_IMEASURE`: 1 is Fahrenheit), never `CultureInfo` (`InvariantGlobalization`). It
   is read again on every state change. An unreadable value falls back to the app language's habit
