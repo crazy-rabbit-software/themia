@@ -11,14 +11,13 @@
     "sunTimes.dawn.label",
     "sunTimes.dawn.desc",
     "sunTimes.dusk.label",
-    "sunTimes.dusk.desc"
+    "sunTimes.dusk.desc",
+    "sunTimes.tag.light",
+    "sunTimes.tag.day"
   ],
   "widgetUi.daylight": "Daylight",
   "widgetsC.sunMoon.dawn": "Dawn",
   "widgetsC.sunMoon.dusk": "Dusk",
-  "widgetsC.sunMoon.short.daylight": "Daylight",
-  "widgetsC.sunMoon.short.sunrise": "Sunrise",
-  "widgetsC.sunMoon.short.sunset": "Sunset",
   "widgetsC.sunMoon.solarNoon": "Solar noon",
   "sunTimes.sunrise.label": "Sunrise",
   "sunTimes.sunrise.desc": "When the sun rises where you are, worked out from the sky",
@@ -31,5 +30,7 @@
   "sunTimes.dawn.label": "Dawn",
   "sunTimes.dawn.desc": "When civil twilight begins where you are",
   "sunTimes.dusk.label": "Dusk",
-  "sunTimes.dusk.desc": "When civil twilight ends where you are"
+  "sunTimes.dusk.desc": "When civil twilight ends where you are",
+  "sunTimes.tag.light": "Light",
+  "sunTimes.tag.day": "Day"
 }

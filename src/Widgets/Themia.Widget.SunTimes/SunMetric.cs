@@ -7,6 +7,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.SunTimes;
@@ -42,9 +43,8 @@ public abstract class SunMetricConfig(string key) : SkyPlaceConfig, IMetric
 }
 
 /// <summary>
-/// [S-14690] One of the sun's times on the one card, from the SDK's astronomy (the sun graphic's own, so the
-/// two agree to the minute), worked out again each minute: a rise or set that does not happen (inside the polar circles)
-/// is "--" ([S-161]).
+/// [S-14690] [S-22445] One of the sun's times on the one card, from the SDK's astronomy (the sun graphic's own, so the
+/// two agree to the minute), worked out again each minute on this PC's clock. What it says is <see cref="SunCards"/>'s.
 /// </summary>
 internal sealed partial class SunMetricView : MetricView
 {
@@ -89,8 +89,7 @@ internal sealed partial class SunMetricView : MetricView
 
     private void Render()
     {
-        var time = SunTimeRules.For([_time], _now, _config.EffectiveLatitude, _config.EffectiveLongitude)[0];
-        Present(MetricRules.Plain(Kind, time.Value));
+        Present(SunTimeRules.Card(_time, _now, _config.EffectiveLatitude, _config.EffectiveLongitude, TimeZoneInfo.Local, Reach.Other) with { Where = _config.Place });
     }
 }
 
