@@ -61,9 +61,8 @@ internal static class PingPaces
 /// <param name="Status">[S-1170] What the newest probe said; Checking before any.</param>
 /// <param name="Pace">The word of the last minute's average; null with no answer in it.</param>
 /// <param name="Stats">The figures over the span.</param>
-/// <param name="SlowestAgo">How long ago the span's slowest answer was (the newest of equals); null without an answer.</param>
 /// <param name="SilentFor">How long the host has not answered: the unanswered probes at the end, counted back over all that is held, past the span; zero while it answers.</param>
-internal sealed record PingHour(PingStatus Status, PingPace? Pace, PingWindowStats Stats, TimeSpan? SlowestAgo, TimeSpan SilentFor)
+internal sealed record PingHour(PingStatus Status, PingPace? Pace, PingWindowStats Stats, TimeSpan SilentFor)
 {
     /// <summary>The probes that went unanswered in the span.</summary>
     public int Lost => Stats.Sent - Stats.Answered;
@@ -81,8 +80,6 @@ internal sealed record PingHour(PingStatus Status, PingPace? Pace, PingWindowSta
         var shown = new PingWindow(span);
         var from = points.Count - span;
         var recent = new PingWindow(minute);
-        double? slowest = null;
-        var slowestAt = 0;
         var silent = 0;
         bool? answered = null;
 
@@ -108,18 +105,12 @@ internal sealed record PingHour(PingStatus Status, PingPace? Pace, PingWindowSta
 
             answered = point.Answer is not null;
             silent = answered == true ? 0 : silent + 1;
-            if (i >= from && point.Answer is { } ms && !(ms < slowest))
-            {
-                slowest = ms;
-                slowestAt = i;
-            }
         }
 
         return new PingHour(
             PingStats.Status(answered is not null, answered == true),
             PingPaces.Of(recent.Stats().Average),
             shown.Stats(),
-            slowest is null ? null : (points.Count - 1 - slowestAt) * period,
             silent * period);
     }
 

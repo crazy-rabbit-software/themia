@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
-using Themia.Sdk.Cards;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 namespace Themia.Widget.Ping;
 
@@ -11,125 +12,99 @@ namespace Themia.Widget.Ping;
 internal static class PingWords
 {
     /// <summary>
-    /// [S-21382] The line under the latency. Answering: the word, then what was lost ("Quick, none lost"); with losses the loss
-    /// comes first ("3 lost, quick"), a quick line that loses answers being no quick line. Silent: for how long. Before the
-    /// first probe is back: that it is asked.
+    /// [S-21382] The line under the latency of a host that answers: the word, then what was lost ("Quick, none lost"); with losses the
+    /// loss comes first ("3 lost, quick"), a quick line that loses answers being no quick line.
     /// </summary>
-    /// <param name="spans">The span in words, longest first ("in the last hour", "in 1 h"), where the line says it itself; none where another part of the card does.</param>
-    public static IReadOnlyList<string> Context(Locale locale, PingHour hour, params IReadOnlyList<string> spans)
+    public static IReadOnlyList<MeterWording> Context(Locale locale, PingHour hour)
     {
         ArgumentNullException.ThrowIfNull(hour);
-        ArgumentNullException.ThrowIfNull(spans);
-        switch (hour.Status)
+        if (hour.Lost > 0)
         {
-            case PingStatus.Checking:
-                return [PingStats.StatusText(locale, PingStatus.Checking)];
-            case PingStatus.Offline:
-                return Time(locale, hour.SilentFor) is { } time
-                    ? [PingStr.Ping_NoAnswerFor.Format(locale, ("time", time)), PingStr.Ping_SilentFor.Format(locale, ("time", time))]
-                    : [PingStr.Ping_NoAnswer.Text(locale)];
-            default:
-                return hour.Lost > 0 ? Lost(locale, hour, spans) : NoneLost(locale, hour, spans);
+            string Said(int count) => PingStr.Ping_Lost.Format(locale, ("count", LocaleFormat.Integer(locale, count)));
+            MeterWording lost = new(Said(hour.Lost), Said(888));
+            if (hour.Pace is not { } slow)
+            {
+                return [lost];
+            }
+
+            var after = Held(locale, slow, After);
+            return [MeterWords.And(locale, lost, after), lost];
         }
+
+        if (hour.Pace is not { } pace)
+        {
+            return [PingStr.Ping_NoneLost.Text(locale)];
+        }
+
+        var word = Held(locale, pace, Word);
+        string With(string text) => PingStr.Ping_PaceNoneLost.Format(locale, ("pace", text));
+        MeterWording both = new(With(word.Text), With(word.Held));
+        return [both, word];
     }
 
-    /// <summary>[S-21383] The span's slowest answer: "Slowest 38 ms in the last hour", then without the span; none without an answer.</summary>
-    public static IReadOnlyList<string> Slowest(Locale locale, PingHour hour, params IReadOnlyList<string> spans)
+    /// <summary>[S-21382] How long a silent host has not answered: "No answer for 3m", "For 3m"; under a minute "No answer".</summary>
+    public static IReadOnlyList<MeterWording> Silent(Locale locale, PingHour hour)
     {
         ArgumentNullException.ThrowIfNull(hour);
-        ArgumentNullException.ThrowIfNull(spans);
-        if (hour.Stats.Max is not { } slowest)
+        if (hour.SilentFor < TimeSpan.FromMinutes(1))
         {
-            return [];
+            return [PingStr.Ping_NoAnswer.Text(locale)];
         }
 
-        var time = Formatting.Latency(locale, slowest);
-        return [.. spans.Select(span => PingStr.Ping_SlowestIn.Format(locale, ("time", time), ("span", span))), PingStr.Ping_Slowest.Format(locale, ("time", time))];
+        MeterWording Said(PingStr words)
+        {
+            string At(TimeSpan time) => words.Format(locale, ("time", Formatting.Duration(locale, time)));
+            return new(At(hour.SilentFor), FigureTemplate.Of(At(LongSilence)));
+        }
+
+        return [Said(PingStr.Ping_NoAnswerFor), Said(PingStr.Ping_SilentFor)];
     }
 
-    /// <summary>[S-21383] The slowest answer over the graph, with when it was: "Slowest 38 ms at 10:33", then without it.</summary>
-    /// <param name="now">The newest point's moment.</param>
-    public static IReadOnlyList<string> SlowestAt(Locale locale, PingHour hour, DateTimeOffset now)
-    {
-        ArgumentNullException.ThrowIfNull(hour);
-        if (hour.Stats.Max is not { } slowest || hour.SlowestAgo is not { } ago)
-        {
-            return [];
-        }
+    /// <summary>What a silence is held at: it grows by the minute and the card keeps its form.</summary>
+    private static readonly TimeSpan LongSilence = new(23, 58, 0);
 
-        var time = Formatting.Latency(locale, slowest);
-        var clock = LocaleFormat.Time(locale, (now - ago).ToLocalTime().DateTime, HourCycle.Locale);
-        return [PingStr.Ping_SlowestAt.Format(locale, ("time", time), ("clock", clock)), PingStr.Ping_Slowest.Format(locale, ("time", time))];
+    /// <summary>[S-21383] The span's slowest answer: "Slowest 38 ms".</summary>
+    public static MeterWording Slowest(Locale locale, double ms)
+    {
+        string Said(double latency) => PingStr.Ping_Slowest.Format(locale, ("time", Formatting.Latency(locale, latency)));
+        return new(Said(ms), Said(888));
     }
 
     /// <summary>
     /// [S-21384] The rows in the order a larger card adds them: the average over the span, the fastest answer, how much it varies
     /// (the jitter), how many were answered. What there is no answer for has no row.
     /// </summary>
-    /// <param name="over">The span alone in words: "last hour".</param>
-    /// <param name="narrow">Whether the rows are too narrow for the whole names: "Average" for "Average, last hour".</param>
-    public static IReadOnlyList<FactRow> Facts(Locale locale, PingHour hour, string over, bool narrow = false)
+    public static IReadOnlyList<MeterRow> Rows(Locale locale, PingHour hour)
     {
         ArgumentNullException.ThrowIfNull(hour);
-        var facts = new List<FactRow>(4);
+        var rows = new List<MeterRow>(4);
         if (hour.Stats.Average is { } average)
         {
-            facts.Add(new FactRow(narrow ? PingStr.Ping_Facts_AverageShort.Text(locale) : PingStr.Ping_Facts_AverageOver.Format(locale, ("span", over)), FactValue.Figure(Formatting.Latency(locale, average))));
+            rows.Add(MeterWords.AverageRow(locale, Formatting.Latency(locale, average), Formatting.Latency(locale, 888)));
         }
 
         if (hour.Stats.Min is { } fastest)
         {
-            facts.Add(new FactRow(PingStr.Ping_Facts_Fastest.Text(locale), FactValue.Figure(Formatting.Latency(locale, fastest))));
+            rows.Add(MeterRow.Of(PingStr.Ping_Facts_Fastest.Text(locale), Formatting.Latency(locale, fastest)) with { Held = Formatting.Latency(locale, 888) });
         }
 
         if (hour.Stats.Jitter is { } jitter)
         {
-            facts.Add(new FactRow(PingStr.Ping_Facts_VariesBy.Text(locale), FactValue.Figure(Swing(locale, jitter))));
+            rows.Add(MeterRow.Of(PingStr.Ping_Facts_VariesBy.Text(locale), Swing(locale, jitter)) with { Held = Formatting.Latency(locale, 888) });
         }
 
         if (hour.Stats.Sent > 0)
         {
-            var answered = LocaleFormat.Integer(locale, hour.Stats.Answered);
-            var text = PingStr.Ping_Facts_AnsweredOf.Format(locale, ("answered", answered), ("sent", LocaleFormat.Integer(locale, hour.Stats.Sent)));
-            facts.Add(new FactRow(PingStr.Ping_Facts_Answered.Text(locale), FactValue.Of(text, answered)));
+            string Of(int answered) => Strings.Format(locale, Str.Readings_Of, ("used", LocaleFormat.Integer(locale, answered)), ("total", LocaleFormat.Integer(locale, hour.Stats.Sent)));
+            rows.Add(MeterRow.Of(PingStr.Ping_Facts_Answered.Text(locale), Of(hour.Stats.Answered)) with { Held = FigureTemplate.Of(Of(hour.Stats.Sent)) });
         }
 
-        return facts;
+        return rows;
     }
 
-    private static IReadOnlyList<string> NoneLost(Locale locale, PingHour hour, IReadOnlyList<string> spans)
-    {
-        if (hour.Pace is not { } pace)
-        {
-            return [.. spans.Select(span => PingStr.Ping_NoneLostIn.Format(locale, ("span", span))), PingStr.Ping_NoneLost.Text(locale)];
-        }
-
-        var word = Word(pace).Text(locale);
-        return
-        [
-            .. spans.Select(span => PingStr.Ping_PaceNoneLostIn.Format(locale, ("pace", word), ("span", span))),
-            PingStr.Ping_PaceNoneLost.Format(locale, ("pace", word)),
-            word,
-        ];
-    }
-
-    private static IReadOnlyList<string> Lost(Locale locale, PingHour hour, IReadOnlyList<string> spans)
-    {
-        var count = LocaleFormat.Integer(locale, hour.Lost);
-        var bare = PingStr.Ping_Lost.Format(locale, ("count", count));
-        if (hour.Pace is not { } pace)
-        {
-            return [.. spans.Select(span => PingStr.Ping_LostIn.Format(locale, ("count", count), ("span", span))), bare];
-        }
-
-        var word = After(pace).Text(locale);
-        return
-        [
-            .. spans.Select(span => PingStr.Ping_LostInPace.Format(locale, ("count", count), ("span", span), ("pace", word))),
-            PingStr.Ping_LostPace.Format(locale, ("count", count), ("pace", word)),
-            bare,
-        ];
-    }
+    /// <summary>A pace's word, held at the longest of the four: a line gone slow does not change what the card says.</summary>
+    private static MeterWording Held(Locale locale, PingPace pace, Func<PingPace, PingStr> word)
+        => new(word(pace).Text(locale), Enum.GetValues<PingPace>().Select(p => word(p).Text(locale)).MaxBy(text => text.Length)!);
 
     /// <summary>The word at a line's start.</summary>
     private static PingStr Word(PingPace pace) => pace switch
@@ -149,14 +124,6 @@ internal static class PingWords
         PingPace.Slow => PingStr.Ping_Pace_SlowAfter,
         PingPace.VerySlow => PingStr.Ping_Pace_VerySlowAfter,
         _ => throw new ArgumentOutOfRangeException(nameof(pace), pace, "no such pace"),
-    };
-
-    /// <summary>A silence in whole minutes, an hour the most that is held; null under one minute.</summary>
-    private static string? Time(Locale locale, TimeSpan silence) => (int)silence.TotalMinutes switch
-    {
-        < 1 => null,
-        >= 60 => PingStr.Ping_Hour.Text(locale),
-        var minutes => PingStr.Ping_Minutes.Format(locale, ("count", LocaleFormat.Integer(locale, minutes))),
     };
 
     /// <summary>A jitter: with a decimal under 10 ms, where the whole number would be most of it.</summary>

@@ -219,7 +219,15 @@
           "scale": 1,
           "config": {
             "kind": "ping",
-            "host": "1.1.1.1"
+            "host": "1.1.1.1",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600
           }
         },
         {

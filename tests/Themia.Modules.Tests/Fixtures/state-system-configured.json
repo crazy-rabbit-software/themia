@@ -148,7 +148,15 @@
           "scale": 1,
           "config": {
             "kind": "ping",
-            "host": "example.com"
+            "host": "example.com",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600
           }
         },
         {

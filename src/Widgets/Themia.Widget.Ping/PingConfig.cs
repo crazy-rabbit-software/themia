@@ -6,7 +6,7 @@ using Themia.Sdk;
 namespace Themia.Core.Model;
 
 /// <summary>[S-1170] Round-trip time to a host, its last hour and its facts, in the one design it has ([S-21400]).</summary>
-public sealed class PingConfig : ReadingConfig, IReadsSystem, IPingHost
+public sealed class PingConfig : MeterConfig, IReadsSystem, IPingHost
 {
     /// <summary>A public resolver: reachable without configuration, and not a service this app talks to.</summary>
     public const string DefaultHost = HostAddress.DefaultPingHost;
@@ -21,7 +21,7 @@ public sealed class PingConfig : ReadingConfig, IReadsSystem, IPingHost
     /// <summary>[S-2513] Probes of its host and their history (the history atom's and the facts' too).</summary>
     public SystemInterests SystemWants(string systemRoot) => PingHosts.Wants(this);
 
-    public override WidgetConfig Clone() => new PingConfig { Host = Host };
+    public override WidgetConfig Clone() => With(new PingConfig { Host = Host });
 
     /// <summary>A hand-edited null host is the default one. [S-1173] The header names the host; a name for it is the card's own title.</summary>
     public override IReadOnlyList<string> Repair()
