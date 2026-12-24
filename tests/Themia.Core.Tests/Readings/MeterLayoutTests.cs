@@ -690,7 +690,7 @@ public sealed class MeterLayoutTests
                 Assert.DoesNotContain(face.Parts.OfType<MeterText>().SelectMany(t => t.Runs), r => r.Role == ColourRole.TextPrimary);
             }
 
-            Assert.DoesNotContain(MeterLayout.Overview(old).SelectMany(r => r), r => r.Role == ColourRole.TextPrimary);
+            Assert.DoesNotContain(MeterLayout.Overview(old).Words.SelectMany(r => r), r => r.Role == ColourRole.TextPrimary);
         }
 
         // Without a title bar the words say since when.
@@ -825,10 +825,12 @@ public sealed class MeterLayoutTests
     [Fact]
     public void S20960_rolled_up_the_bar_says_the_figure()
     {
-        static string[] Words(MeterFacts facts) => [.. MeterLayout.Overview(facts).Select(w => string.Concat(w.Select(r => r.Text)))];
+        static string[] Words(MeterFacts facts) => [.. MeterLayout.Overview(facts).Words.Select(w => string.Concat(w.Select(r => r.Text)))];
         Assert.Equal(["31%"], Words(Load));
         Assert.Equal(["15 GB free   52% used", "52%"], Words(Memory));
-        Assert.Equal(["Down 3.4 MB/s   Up 286 KB/s", "↓ 3.4 MB/s   ↑ 286 KB/s", "Down 3.4 MB/s", "↓ 3.4 MB/s"], Words(Both));
+        Assert.Equal(["Down 3.4 MB/s   Up 286 KB/s", "↓ 3.4 MB/s   ↑ 286 KB/s", "Down 3.4 MB/s", "↓ 3.4 MB/s", "↓ 3.4 M", "3.4 M"], Words(Both));
+        Assert.Equal(["286 KB/s", "286 K"], Words(Download));
+        Assert.Equal([0, 0, 2, 1], new[] { Load, Memory, Both, Download }.Select(f => MeterLayout.Overview(f).Brief));
     }
 
     [Fact]

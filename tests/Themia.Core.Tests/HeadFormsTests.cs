@@ -95,6 +95,17 @@ public sealed class HeadFormsTests
         Assert.Equal(9, HeadForms.Bar(20, 60, 0, 28, 24).Type);
     }
 
+    [Fact]
+    public void S20960_a_whole_unit_stands_before_the_chevron_does()
+    {
+        // A title of 60: the whole figure (70) asks for its room and the chevron (28) leaves; where it has none, the brief one (45).
+        HeadLine At(double room) => HeadForms.Bar(room, 60, 0, 0, 28, HeadForms.Overview(room - 60, 70, 45));
+        Assert.Equal((true, false), (At(134).Overview, At(134).Chevron));
+        Assert.Equal((true, true), (At(160).Overview, At(160).Chevron));
+        Assert.Equal((true, false), (At(110).Overview, At(110).Chevron));
+        Assert.Equal(45, HeadForms.Overview(69, 70, 45));
+    }
+
     /// <summary>[S-20792] Rolled up: the count, then the name, then the overview, then the buttons; a wider bar never shows less.</summary>
     [Fact]
     public void S20792_a_rolled_up_bar_says_what_it_is_before_it_shows_a_button()

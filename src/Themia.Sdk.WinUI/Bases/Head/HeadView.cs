@@ -503,6 +503,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>How many wordings of the same words the overview holds, one of them shown; 0: it is icons or a number.</summary>
     private int _wordings;
 
+    /// <summary>How many of the last wordings are cut short.</summary>
+    private int _brief;
+
     /// <summary>The overview is icons (fitted one by one), not a number.</summary>
     private bool _icons;
 
@@ -576,9 +579,10 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
     /// <summary>
     /// [S-20960] The overview in words of their own steps and colours ("Down 3.4 MB/s"), no glyph: the title before it names it.
-    /// <paramref name="words"/>: its wordings, longest first; the first that is whole beside the title stands.
+    /// <paramref name="words"/>: its wordings, longest first; the first that is whole beside the title stands. The last
+    /// <paramref name="brief"/> of them are cut short: they never stand where the chevron leaving makes room for a whole one.
     /// </summary>
-    public void Overview(IReadOnlyList<IReadOnlyList<MeterRun>> words)
+    public void Overview(IReadOnlyList<IReadOnlyList<MeterRun>> words, int brief = 0)
     {
         ArgumentNullException.ThrowIfNull(words);
         Told = null;
@@ -600,7 +604,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
                     _overview.Children.Add(text);
                 }
 
-                _wordings = words.Count;
+                (_wordings, _brief) = (words.Count, brief);
             }
         };
         DrawOverview();
@@ -698,14 +702,16 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     /// <summary>[S-20792] The least of the overview worth its room beside the title, its gaps with it: its number, or one icon.</summary>
-    private double OverviewLeast()
+    private double OverviewLeast(double left)
     {
         if (_rolled != true || _overview.Children.Count == 0)
         {
             return 0;
         }
 
-        return HeadLayout.PartGap + _overview.Margin.Right + (_icons ? HeadOverview.Icon : NumberWidth());
+        var gaps = HeadLayout.PartGap + _overview.Margin.Right;
+        var least = gaps + (_icons ? HeadOverview.Icon : NumberWidth());
+        return _brief > 0 && _wordings > _brief ? HeadForms.Overview(left - NaturalTitle(), gaps + Wide(_overview.Children[_wordings - _brief - 1]), least) : least;
     }
 
     /// <summary>[S-20792] The mark in <paramref name="room"/>: as many of the icons as fit, or the glyph and its number, the number, the glyph; with nothing told the title's first letter.</summary>
@@ -1251,7 +1257,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
         else
         {
-            var said = HeadForms.Up(room, NaturalTitle(), little, trail, search, chevron, OverviewLeast(), _box is null, marked);
+            var said = HeadForms.Up(room, NaturalTitle(), little, trail, search, chevron, OverviewLeast(room - trail - (marked ? HeadForms.LeadRoom : 0)), _box is null, marked);
             (line, _worded, shorter, _leads, _mores) = (said.Line, said.Phrase, said.Short ? word : null, said.Lead, said.More);
         }
 
