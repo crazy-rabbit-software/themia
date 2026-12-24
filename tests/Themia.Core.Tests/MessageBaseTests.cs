@@ -23,7 +23,7 @@ public sealed class MessageBaseTests
     private static readonly MessageMeasure Named = Said(["Air quality: " + Reach, Reach, "No answer", "Failed"], action: true) with { Named = true };
 
     /// <summary>A quiet one: a sentence alone, with nothing shorter.</summary>
-    private static readonly MessageMeasure Quiet = Said(["Drag desktop icons here"]);
+    private static readonly MessageMeasure Quiet = Said(["Drag desktop icons here"]) with { Pictured = false };
 
     /// <summary>A long sentence, a shorter one and two labels.</summary>
     private static readonly MessageMeasure Long = Said(["These accounts did not allow this widget to read this.", "Not allowed", "Denied"]) with
@@ -39,7 +39,9 @@ public sealed class MessageBaseTests
         ["failed, no glyph for its action"] = Failed with { ActionGlyph = false },
         ["quiet"] = Quiet,
         ["quiet with a detail"] = Quiet with { Detail = 90 },
-        ["loading"] = Said(["Loading"]),
+        ["quiet with a picture of its own"] = Quiet with { Pictured = true },
+        ["set up"] = Said(["Add an account to show your contacts", "No account"], action: true) with { Pictured = false },
+        ["loading"] = Said(["Loading"]) with { Pictured = false },
         ["long"] = Long,
         ["long with a detail"] = Long with { Detail = 420 },
         ["words nobody measured"] = new([new(new(230), new(197))], 120, [Retry]),
@@ -201,6 +203,33 @@ public sealed class MessageBaseTests
     }
 
     [Fact]
+    public void S22524_every_word_stands_on_a_type_step_in_the_least_boxes()
+    {
+        // "Nothing" and "Loading" stood at 8.5 and 8.7 in 40x20: the mark stands there, and the word from the first box that holds it at 9.
+        // "No contacts" stood at 11.6 in 80x20: 9 until 12 fits.
+        double[] steps = [9, 12, 14, 20];
+        foreach (var (state, m) in Every)
+        {
+            for (var width = 20.0; width <= 130; width++)
+            {
+                for (var height = 20.0; height <= 60; height++)
+                {
+                    var lay = MessageLayout.Lay(width, height, m);
+                    var size = (lay.Caption ? 12 : 14) * lay.Scale;
+                    Assert.True(lay.Form == MessageForm.Icon || steps.Any(s => Math.Abs(size - s) < 0.001), $"{state} {width}x{height}: {size}");
+                }
+            }
+        }
+
+        foreach (var word in (double[])[30, 42, 43.5, 45, 60])
+        {
+            var m = new MessageMeasure([new(new(word * 14 / 12), new(word))]);
+            var inset = 2 * FamilySpace.CentredInsetAt(40);
+            Assert.Equal(word * 9 / 12 <= 40 - inset, MessageLayout.Lay(40, 20, m).Form != MessageForm.Icon);
+        }
+    }
+
+    [Fact]
     public void S22521_the_mark_stands_alone_only_where_no_wording_does()
     {
         Assert.Equal(16, MessageLayout.Lay(20, 20, Failed).GlyphSize);
@@ -321,13 +350,41 @@ public sealed class MessageBaseTests
     }
 
     [Fact]
-    public void S22529_the_picture_is_the_states_never_the_kinds()
+    public void S22529_a_trouble_has_its_picture_and_never_the_kinds()
     {
-        foreach (var kind in Enum.GetValues<StatusKind>())
+        Assert.Equal(MessageRules.Mark(StatusKind.Problem), MessageRules.Picture(new ItemListState(StatusKind.Problem, "kind", "Why.")));
+        foreach (var tone in Enum.GetValues<StatusKind>())
         {
-            var state = new ItemListState(kind, "kind", "Why.");
-            Assert.Equal(MessageRules.Mark(kind), MessageRules.Picture(state));
-            Assert.Equal("own", MessageRules.Picture(state with { Picture = "own" }));
+            Assert.Equal("own", MessageRules.Picture(new ItemListState(tone, "kind", "Why.") { Picture = "own" }));
+        }
+    }
+
+    [Theory]
+    [InlineData(StatusKind.Empty)]
+    [InlineData(StatusKind.Setup)]
+    public void S22529_loading_an_empty_list_and_a_set_up_have_no_picture(StatusKind tone)
+        => Assert.Null(MessageRules.Picture(new ItemListState(tone, "kind", "Why.")));
+
+    [Fact]
+    public void S22529_without_a_picture_only_the_least_form_has_a_glyph()
+    {
+        foreach (var (state, m) in Every)
+        {
+            var (glyphs, marks) = (0, 0);
+            for (var width = 20.0; width <= 800; width += 10)
+            {
+                for (var height = 20.0; height <= 400; height += 10)
+                {
+                    var lay = MessageLayout.Lay(width, height, m);
+                    var plain = lay.Form != MessageForm.Icon;
+                    glyphs += plain && lay.Glyph.Width > 0 ? 1 : 0;
+                    marks += plain ? 0 : 1;
+                    Assert.True(plain || lay.Glyph.Width > 0, $"{state} {width}x{height}");
+                }
+            }
+
+            Assert.True(glyphs > 0 == m.Pictured, $"{state}: {glyphs}");
+            Assert.True(marks > 0, state);
         }
     }
 

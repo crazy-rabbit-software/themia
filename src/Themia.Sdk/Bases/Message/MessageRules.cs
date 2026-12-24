@@ -50,14 +50,17 @@ public static class MessageRules
         _ => Themia.App.Shell.Glyphs.Info,
     };
 
-    /// <summary>[S-22529] The picture beside a message's words: the state's own, or its tone's; never the kind's (D3).</summary>
-    public static string Picture(ItemListState state)
+    /// <summary>
+    /// [S-22529] The picture beside a message's words says which trouble it is: the state's own, or a failure's warning. Null for one
+    /// that is no trouble (loading, an empty list, a set-up): its words say it, a picture would only repeat them (D3).
+    /// </summary>
+    public static string? Picture(ItemListState state)
     {
         ArgumentNullException.ThrowIfNull(state);
-        return state.Picture ?? Mark(state.Kind);
+        return state.Picture ?? (state.Kind == StatusKind.Problem ? Mark(state.Kind) : null);
     }
 
-    /// <summary>[S-22529] A load's own picture: without a network the network's; null: its tone's.</summary>
+    /// <summary>[S-22529] A load's own picture: without a network the network's; null: the state's tone decides.</summary>
     public static string? Picture(bool offline) => offline ? Themia.App.Shell.Glyphs.Network : null;
 
     /// <summary>
