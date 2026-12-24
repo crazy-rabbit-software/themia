@@ -132,11 +132,16 @@ internal sealed partial class NotesView
             return;
         }
 
+        // [S-1362] Not saved: the words in the warning's colour where they stand (the search button gives them its room), else its glyph; never both.
+        var unsaved = _unsaved.Length > 0;
         var phrase = _state is NoteState.Ready or NoteState.Unbound && _area is { } area && Barred && !Finding
-            ? NotePhrase.Bar(area.Width, NoteReading.Open(NoteReading.Of(_editor.Text)).Count, WrittenAt, Now, _unsaved.Length > 0,
-                words => NoteForms.Holds(area.Width, _bare, _ruler.Wide(Head.Title, FamilyType.BodyStrong), _ruler.Wide(words, FamilyType.Caption), buttons: 3))
+            ? NotePhrase.Bar(area.Width, NoteReading.Open(NoteReading.Of(_editor.Text)).Count, WrittenAt, Now, unsaved,
+                words => NoteForms.Holds(area.Width, _bare, _ruler.Wide(Head.Title, FamilyType.BodyStrong), _ruler.Wide(words, FamilyType.Caption), buttons: unsaved ? 2 : 3))
             : string.Empty;
-        Head.Phrase = phrase.Length > 0 ? ItemFact.Of(phrase) : null;
+        Head.Phrase = ItemFact.Of(phrase, unsaved ? ColourRole.Caution : ColourRole.TextSecondary);
+
+        // [S-21721] A small card has the mark in the count's place.
+        _status.Show(unsaved && phrase.Length == 0 && !Small ? [_unsaved] : [], busy: false, false);
     }
 
     private DateTimeOffset Now => _state == NoteState.Unbound ? SampleDay.Now : DateTimeOffset.Now;

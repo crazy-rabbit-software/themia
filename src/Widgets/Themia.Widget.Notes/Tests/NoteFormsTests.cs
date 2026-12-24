@@ -68,6 +68,24 @@ public sealed class NoteFormsTests
     }
 
     [Fact]
+    public void S21721_a_task_whole_in_a_narrow_card_is_whole_in_the_next_form()
+    {
+        foreach (var (w, h) in new[] { (90.0, 90.0), (90, 100), (100, 100) })
+        {
+            Assert.Equal(2, Lay(w, h).Texts.Single(t => t.Words == "Flowers for Mia").Rows);
+        }
+    }
+
+    [Fact]
+    public void S21721_a_note_with_nothing_left_keeps_its_name_in_the_narrowest_card_with_lines()
+    {
+        // As wide as Segoe draws it: 46 in Caption, more than 60 less two insets of 8.
+        static double Real(string text, TypeStep step) => text == "Plumber" ? 46 : Wide(text, step);
+        Assert.Contains("Plumber", Words(Lay(60, 50, Said("The plumber comes", "Plumber"), wide: Real)));
+        Assert.Contains("Plumber", Words(Lay(60, 60, Said("The plumber comes", "Plumber"), wide: Real)));
+    }
+
+    [Fact]
     public void S21721_a_task_is_whole_on_as_many_lines_as_it_needs_while_the_card_reaches()
     {
         var plan = Lay(110, 200, Said("- [ ] Mend the gate by the compost heap\n- [ ] Bread"));

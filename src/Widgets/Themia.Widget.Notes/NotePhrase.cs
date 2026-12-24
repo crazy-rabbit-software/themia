@@ -24,7 +24,8 @@ public static class NotePhrase
         ArgumentNullException.ThrowIfNull(stands);
         if (unsaved)
         {
-            return width >= UnsavedFrom ? NotesStr.Notes_NotSavedTrying.Text() : string.Empty;
+            var words = NotesStr.Notes_NotSavedTrying.Text();
+            return width >= UnsavedFrom && stands(words) ? words : string.Empty;
         }
 
         var left = Left(open);

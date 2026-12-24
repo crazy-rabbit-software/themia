@@ -243,7 +243,8 @@ public static class NoteForms
 
         public void Pile()
         {
-            var side = bare ? 0 : FamilySpace.S2;
+            // In the narrowest a name or a word needs the room more than the air beside it, as in a line this wide.
+            var side = bare ? 0 : width < CardForms.Of(PileAir) ? FamilySpace.LeastInset : FamilySpace.S2;
             var room = width - (2 * side);
             var strong = FamilyType.BodyStrong;
             var head = new GraphBox(side, FamilySpace.S1, room, strong.LineHeight);
@@ -328,7 +329,9 @@ public static class NoteForms
         {
             var side = CardForms.Side(bare);
             var room = width - (2 * side);
-            var top = side;
+
+            // The name's line has air of its own over it: with it the ink stands about as far from the top as from the side.
+            var top = bare ? 0 : FamilySpace.S2;
             Put(said.Name, new GraphBox(side, top, room, FamilyType.BodyStrong.LineHeight), FamilyType.BodyStrong, ColourRole.TextPrimary);
             top += FamilyType.BodyStrong.LineHeight;
             if (said.Unsaved || said.Left > 0)
@@ -379,6 +382,9 @@ public static class NoteForms
 
     /// <summary>The least room the open tasks are begun in beside the name, and what stands between two of them on one line.</summary>
     private const double LineLeast = 40;
+
+    /// <summary>The narrowest card whose lines stand in more than the least inset.</summary>
+    private const double PileAir = 70;
 
     private const string Comma = ", ";
 }
