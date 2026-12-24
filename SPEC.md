@@ -15312,22 +15312,15 @@ module's `FenceTests`.
   removable drive that is there Eject, Properties (a drive's are Windows', a device's the icon's page), Remove from desktop. That
   and Delete take the icon away and do nothing to the thing; Undo brings it back. It takes no file drops. Tests
   `DeskThingsTests.S21763_`, `DesktopCommandsTests.S21763_`.
-- **[S-21764]** **Its settings are the thing, the name and, for a device, a picture** (seven, or Automatic: by what its list says it
-  is), the way out where Windows does not know the type. It has no name lines of its own: its second line is the fact's. Tests
-  `DeskThingsTests.S21764_`.
 - **[S-21765]** **The words that fit**: a face gives its fact in several wordings, the longest first, and the cell draws the longest
   that fits whole (`DeskThings.Fit`), measured, so it holds in every language; a battery is measured as if it were full, so its
   wording never changes while it runs down. A name too long loses a drive's brackets, then its letter leads and is never cut; a
   device's loses its maker. A name the user gave is only ever cut. The short words, where the reason does not fit (80 wide, below the
   picture): **Away** for a drive or a device that is not there, **Offline** for a share out of reach; the tip keeps the whole reason.
   Tests `DeskThingsTests.S21765_`.
-- **[S-21766]** **Drive icon and Device icon in the gallery**: two tiles of the one kind `desktopItem` (its presets, beside the
-  shortcut's), each made waiting for its thing, whose page (`ThingMenu`) asks which: the drives Windows lists, or every paired
-  Bluetooth device and those whose battery Windows reports that are not among them. A chosen one that is not there stays offered.
-  Tests `ThingMenuTests.S21766_`.
 - **[S-21767]** **"Show as desktop icon"** (`DeskThingLines`) in the item menu of the lists of drives, Bluetooth devices and device
   batteries: the thing's icon at the next free cell of the icon grid of the view that list is on, placed by the one placement
-  path and undone as one step (`IDesktopItems.ShowThing`). Tests `DeviceBatteriesTests.S21767_`.
+  path and undone as one step (`IDesktopItems.ShowThing`). Tests `DesktopIconKindTests.S21767_`.
 - **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
   the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), and nothing moves when the
   thing goes away or comes back. The fact is drawn as the name is: `WallpaperLabel` on the wallpaper, the fence's inks in one, in
