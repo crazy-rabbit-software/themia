@@ -69,10 +69,30 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   `--background transparent`.
 - **[S-19014]** *(Retired by [S-18830]: the search box detail is gone; the head's search icon is the one search.)*
 - **[S-16973]** **Contact** (`contact`, owner: "contact should get a single too"): one person the user picks (**Person**: one of
-  the people the contacts widgets read last, `ContactsSeen`), on the item base's face ([S-16957]); no one picked is the
-  Set up message ([S-20521]); the one picked no longer there keeps the face: "--" and why (WR-10). A click writes to them, a right-click their menu; the card
-  lights as the person ([S-11940]). Its page: Person, its parts, the accounts. Tests `ContactItemsTests.S16973_`,
-  `ContactsMenuTests.S16973_`.
+  the people the contacts widgets read last, `ContactsSeen`); no one picked is the Set up message ([S-20521]); the one picked no
+  longer there keeps the card: "--" and why (WR-10). A click writes to them, else calls them, a right-click their menu; the card lights as the
+  person ([S-11940]). Its page: the accounts, Person. Tests `ContactFaceTests.S16973_`, `ContactsMenuTests.S16973_`.
+- **[S-21663]** **Its buttons** (`ContactWay`): call, then write, always in this order, 22 x 22 with a mark of 16; one whose number or address is not
+  there, or cannot be opened, is not drawn. A press opens the phone link or a new mail through the host's launcher
+  (`OpenContactLink`), never while the desktop is arranged. Tests `ContactFaceTests.S21663_`.
+- **[S-21664]** **One design; the box picks its form** (owner, 2026-12-23, WR-171; `ContactFace`, pure; natural 300 x 60, no title bar: the person is the
+  title). The picture is their initials on a round ground of 32 at every size. The Style choice (Row, Thin row, Tile) and the parts are gone: a stored
+  `base`, `hiddenParts` or `partOrder` is dropped on load and said in the log ([S-1050]). Tests `ContactFaceTests.S21664_` walk every box from
+  20 to 800 on both axes.
+- **[S-21665]** **The small forms**: under 54 high the longest of name, first name, initials that is whole, from 200 wide the name, the number and
+  the buttons; under 110 wide the picture over the first name; under 100 high picture, name, job and company, number, the buttons at the
+  end from 200 wide; from 110 x 100 name and job over two equal buttons; from 200 x 100 picture, name, job and a line with the number and the buttons.
+- **[S-21666]** **The card from 280 x 130**: the picture, the name (20; 14 where it is not whole) over job and company (the company leaves whole), then
+  rows of 30, label, value and its button: every number, every address, the account while several are connected, the next meeting and the last mail
+  ([S-21667], fuller where there is room). A row that does not stand whole is not drawn; the first number and address come first, then the meeting and the mail, when and where the meeting is, the account and
+  the other numbers and addresses, last the mail's first words.
+  From 560 wide meeting and mail take the right half. Under 280 wide from 200 high the same as blocks, a label over its value, under two
+  buttons in words (one under the other where both words are not whole side by side), the company under the meeting and the mail. What could not be read again is an amber mark after the name.
+- **[S-21667]** **What the desktop holds about them** (`ContactAbout`, pure): the next meeting they organize within seven days, not over, not declined, not
+  all day; the newest mail from them. Both are joined by any of the person's addresses, case aside, from what the calendar and mail widgets
+  have loaded (root [S-21662]) and looked at again each minute; nothing is asked for, so without those widgets, or without a match, the
+  rows are not there. The meeting is its name, on one line with how long until it at the end, on two over "in 18m · 11:00 AM · Room 4.12" in the
+  schedule's words (`ScheduleWords`); only its name is ever cut. Tests `ContactFaceTests.S21667_`.
 - **[S-20521]** **A Contact with no one picked is not set up** (WR-44: "when there is an error or the widget is not properly setup
   it should not show the individual items anymore"; WR-47: single items too): the card's Set up message (root [S-1862]) stands
   in place of the face, "Choose a person" and Set up, which opens its page at Person; while no account brings people there is
@@ -92,8 +112,8 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   People lines are gone ([S-16972], [S-583]).
 - **[S-2045]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]):
   neither the Contacts nor the Contact view is an `IWidgetOpens`. A person's own click writes to them, else calls them
-  ([S-1277]); a click on the head, on the room under the last person or on the Contact's face whose person is gone does
-  nothing, and that face lights under the pointer only while it shows a person (WR-92). Before, such a click opened the
+  ([S-1277]); a click on the head, on the room under the last person or on the Contact whose person is gone does
+  nothing, and that card lights under the pointer only while it shows a person (WR-92). Before, such a click opened the
   account's contacts on the web. Tests `ContactsOpenTests.S2045_`.
 
 Needs a live pass: a Microsoft, Google and CardDAV address book with a few hundred people (search,

@@ -165,7 +165,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         var locale = Strings.Current;
         _facts = DeviceFacts.From(snapshot, _config, locale);
         var device = snapshot.Status == BluetoothStatus.Ok ? BluetoothItems.Pick(BluetoothRules.Arrange(snapshot.Devices, connectedOnly: false, locale), _config.Device) : null;
-        ToolTipService.SetToolTip(this, device is { } known ? $"{known.Name} · {BluetoothRules.DetailLine(known, true, true, true, locale)}" : $"{_facts.Name} · {_facts.Why}");
+        ToolTipService.SetToolTip(this, _facts.Tooltip);
         Card.Key = device is { Id.Length: > 0 } read ? LinkKeys.DeviceOfEndpoint(read.Id) : null;
         _frame.Retitle();
         _frame.Head.Overview(_facts.Glyph, _facts.Percent, static percent => Formatting.Percent(Strings.Current, percent / 100.0));

@@ -56,7 +56,7 @@ public sealed class ContactsModule : IWidgetModule
     public FrameworkElement CreateView(IWidgetHost host) => new ContactsView(host);
 }
 
-/// <summary>[S-16973] The Contact: one person picked, on the item base's face. SPEC.md beside this file.</summary>
+/// <summary>[S-16973] The Contact: one person picked, and the ways to reach them. SPEC.md beside this file.</summary>
 public sealed class ContactModule : IWidgetModule
 {
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
@@ -71,13 +71,13 @@ public sealed class ContactModule : IWidgetModule
         Label = ContactsStr.Contacts_Single_Label.Local(),
         Description = ContactsStr.Contacts_Single_Desc.Local(),
         Glyph = Glyphs.Contact,
-        Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((ContactConfig)c).Base, ItemShape.Of(ContactItems.Parts, ((ContactConfig)c).HiddenParts), ItemLayout.WidestLine(["Engineer · Contoso", "ana.silva@contoso.example"]), 0),
+        Sizing = static _ => WidgetSizing.Of(300, 60),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredPerson], [LinkTopicId.HoveredPerson]),
         Add = new(AddFolderId.CalendarMail, 1, 3),
     };
 
-    /// <summary>[S-16973] Which person, what the face shows, then the accounts.</summary>
+    /// <summary>[S-16973] The accounts, then which person.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
         => ContactsMenu.Lines(menu, (ContactConfig)config, SettingsHost.Office?.Accounts(HostFeatures.Contacts) ?? []);
 

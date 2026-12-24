@@ -34,6 +34,9 @@ public sealed record DeviceFacts(string Name, string Type, string Glyph, int? Pe
     /// <summary>[S-3254] Its battery is low.</summary>
     public bool Low => DeviceRules.IsLowBattery(Percent);
 
+    /// <summary>All of it in words, for a card that cuts its name and a reader who cannot see the glyph.</summary>
+    public string Tooltip => string.Join(" · ", new[] { Name, Type, Why ?? Status, Battery, Weak }.Where(t => t.Length > 0));
+
     /// <summary>[S-21670] <paramref name="device"/> in words: a device that is not connected has no battery (Windows keeps the last one it saw).</summary>
     public static DeviceFacts Of(BluetoothDeviceEntry device, bool connection, bool signal, Locale locale)
     {
