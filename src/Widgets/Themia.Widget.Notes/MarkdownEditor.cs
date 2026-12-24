@@ -51,9 +51,6 @@ internal sealed class MarkdownEditor
 {
     private const string Scope = "notes-editor";
 
-    /// <summary>A monospace face every Windows install has.</summary>
-    internal const string MonoFont = "Consolas";
-
     /// <summary>RichEdit's lengths are points, the note's DIPs: 72 and 96 to the inch.</summary>
     private const double Points = 72.0 / 96;
 
@@ -552,7 +549,7 @@ internal sealed class MarkdownEditor
 
             // The face is set on the range itself as well: a whole-format assignment carries the
             // weight, slant and colour, but the control keeps the run's face.
-            range.CharacterFormat.Name = key.Mono ? MonoFont : _baseFont ?? "Segoe UI";
+            range.CharacterFormat.Name = key.Mono ? FamilyType.CodeFont : _baseFont ?? "Segoe UI";
             at += span.Text.Length;
         }
     }
@@ -566,7 +563,7 @@ internal sealed class MarkdownEditor
 
         // [S-1358] The marks (and a task's box) are tertiary, never the accent; a done task, code and a quote are secondary.
         var ink = span.Has(NoteSpanStyle.Box) || span.Has(NoteSpanStyle.Marker) ? Ink.Tertiary
-            : line.Kind is NoteLineKind.Code or NoteLineKind.Quote || (line.Kind == NoteLineKind.Task && line.Checked) ? Ink.Secondary
+            : mono || line.Kind == NoteLineKind.Quote || (line.Kind == NoteLineKind.Task && line.Checked) ? Ink.Secondary
             : Ink.Primary;
 
         return new FormatKey((float)(_fontSize * Points), weight, span.Has(NoteSpanStyle.Italic), span.Has(NoteSpanStyle.Strike), mono, ink);
@@ -582,7 +579,7 @@ internal sealed class MarkdownEditor
         var format = Box.Document.GetDefaultCharacterFormat().GetClone();
         _baseFont ??= string.IsNullOrWhiteSpace(format.Name) ? "Segoe UI" : format.Name;
 
-        format.Name = key.Mono ? MonoFont : _baseFont;
+        format.Name = key.Mono ? FamilyType.CodeFont : _baseFont;
         format.Size = key.Points;
         format.Weight = key.Weight;
         format.Italic = key.Italic ? FormatEffect.On : FormatEffect.Off;
