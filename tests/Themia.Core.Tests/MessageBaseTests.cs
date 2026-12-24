@@ -326,10 +326,21 @@ public sealed class MessageBaseTests
                 for (var height = 20.0; height <= 400; height += 10)
                 {
                     var lay = MessageLayout.Lay(width, height, m);
+                    Assert.True(lay.Form != MessageForm.Line || lay.GlyphSize == 0 || lay.SentenceLines <= MessageLayout.BesideLines, $"{state} {width}x{height} {lay}");
+                    Assert.True(lay.Form != MessageForm.Line || lay.SentenceLines <= MessageLayout.PictureLines, $"{state} {width}x{height} {lay}");
                     Assert.True(lay.Form != MessageForm.Stack || height - lay.Block.Bottom >= FamilySpace.InsetAt(height) - 0.01, $"{state} {width}x{height} {lay}");
                 }
             }
         }
+    }
+
+    [Theory]
+    [InlineData("That folder could not be read.", 100)]
+    [InlineData("Add an account to show your contacts", 110)]
+    public void S22526_a_small_square_keeps_the_action_under_a_sentence_of_three_lines(string sentence, double width)
+    {
+        var lay = MessageLayout.Lay(width, 100, Said([sentence, "Failed"], action: true));
+        Assert.Equal((MessageForm.Stack, 0, true), (lay.Form, lay.Wording, lay.Action.Width > 0));
     }
 
     [Fact]

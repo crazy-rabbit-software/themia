@@ -18170,7 +18170,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   Caption; the picture 32 over the sentence or 16 beside or over it, never without the whole sentence at Body. Only the shortest
   wording goes under Caption, to 9 at the least. A large card leaves bare room round the message; nothing in it grows. Tests
   `MessageBaseTests.S22524_`.
-- **[S-22525]** **Its arrangements**: the stack under the 32 picture, else one line with the 16 one, else the stack with that; the
+- **[S-22525]** **Its arrangements**: the stack under the 32 picture, else the 16 one beside at most two lines, else the stack with that; a button alone beside at most three; the
   sentence on as few lines as fit, eight at most, broken between its words, never cut. A stack keeps the card's inset over and
   under it (12 from 54 high on). Tests `MessageBaseTests.S22525_`.
 - **[S-22526]** **The action's words are never cut**: its button, the thin row item's small one, a shorter label

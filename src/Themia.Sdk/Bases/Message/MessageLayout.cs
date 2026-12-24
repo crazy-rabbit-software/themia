@@ -102,8 +102,8 @@ public static class MessageLayout
     /// <summary>The small action, the thin row item's button ([S-18648], owner, 2026-12-10, WR-45): 22 tall, Caption type; the glyph button is as wide.</summary>
     public const double SmallActionHeight = FamilyShape.SmallButton;
 
-    /// <summary>The sentence's lines at most under the large picture, and anywhere.</summary>
-    public const int PictureLines = 3, MostLines = 8;
+    /// <summary>The sentence's lines at most beside a picture, under the large one or beside a button alone, and anywhere.</summary>
+    public const int BesideLines = 2, PictureLines = 3, MostLines = 8;
 
     private const double Noise = 1e-6;
 
@@ -115,7 +115,7 @@ public static class MessageLayout
     {
         public double Gap => Glyph >= MessageLayout.Glyph ? FamilySpace.S2 : FamilySpace.S1;
 
-        public double ActionGap => Glyph >= MessageLayout.Glyph ? FamilySpace.S3 : FamilySpace.S2;
+        public double ActionGap => Glyph >= MessageLayout.Glyph ? FamilySpace.S3 : Caption && Small ? FamilySpace.S1 : FamilySpace.S2;
 
         public TypeStep Step => Caption ? FamilyType.Caption : FamilyType.Body;
     }
@@ -201,7 +201,8 @@ public static class MessageLayout
 
             for (var lines = 1; lines <= MostLines; lines++)
             {
-                foreach (var form in new[] { MessageForm.Line, MessageForm.Stack })
+                // Beside a picture three lines are a column of words out of the card's middle.
+                foreach (var form in lines <= BesideLines ? new[] { MessageForm.Line, MessageForm.Stack } : [MessageForm.Stack])
                 {
                     foreach (var small in buttons)
                     {
@@ -223,7 +224,7 @@ public static class MessageLayout
                     continue;
                 }
 
-                foreach (var form in new[] { MessageForm.Stack, MessageForm.Line })
+                foreach (var form in lines <= PictureLines ? new[] { MessageForm.Stack, MessageForm.Line } : [MessageForm.Stack])
                 {
                     foreach (var small in buttons)
                     {
