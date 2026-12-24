@@ -112,8 +112,9 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   it neither stands. (Tests `S21111_`.)
 - **[S-21106]** **No price or rate**: "--" in tertiary and why in the change's place, no graph, no fact ([S-1311]). (Test `S21106_`.)
 - **[S-21107]** **An old answer** while its refresh fails: the caution glyph and its age ("38 min ago") at the title bar's end in the
-  state's place, the glyph last, why on its hover; without a bar the glyph ends the first line, and the smallest cards dim the change to
-  tertiary instead. (Test `S21107_`.)
+  state's place, the glyph last, why on its hover; without a bar the glyph alone stands in the body, in every card wide enough for it beside the
+  figure (it goes before the name does, and no larger card loses it); with the bar hidden it ends the headline's line. Only a card too narrow for
+  that dims the change to tertiary instead. (Tests `S21107_`.)
 - **[S-21108]** **The title bar** is the lists' own ([S-18800]; `IHeaded`, `HeadFrame`): the logo ([S-17708]), the symbol, a coin's
   name or the pair ("CHF to EUR"), under a worth the company after it in secondary where it fits whole (without shares the body says it,
   [S-21129]), the state at the end. In a narrow bar the state is said whole or leaves, a rate's day goes down to its date ("Dec 23"); never a
@@ -149,11 +150,11 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   340 high (a rate's currencies from 280, in two columns from 340 wide once every one stands whole in half the width), beside the graph of a wide, low one. No row takes the
   graph's last 96. In a narrow card a row takes its shorter words ("Hours", "Traded", "USD"); one with no room for those is left out whole. (Test `S21122_`.)
 - **[S-21123]** **What a line and a row say is one ladder**, least first, each step all of the one before and one thing more: the name
-  and the change to one decimal; the headline rounded; the glyph of an old answer; the headline whole; the change with its span, with its
+  and the change to one decimal, the glyph of an old answer with them; the headline rounded; the headline whole; the change with its span, with its
   money; the currency. A card takes the highest step it holds, so growing never costs it anything; a line too low for the body's type
   says what the higher one says. In a row what is held and then the small line join only under the whole ladder, the company only where the line keeps its whole 120. The
   larger cards let the change go the same way back: its span's length, its money, its span, the type before the money. A long name
-  goes down in type to 9 before it is cut, is cut before anything beside it goes, and keeps five letters or more, on a line of its own
+  goes down in type (the caption's, then 9, nothing between) before it is cut, is cut before anything beside it goes, and keeps five letters or more, on a line of its own
   over the change where one line has no room for both; only the least cards, under 50 wide or one low line under 80, are the figure alone; in a small card the company or the price held stands beside it
   only once it is whole. (Tests `S21123_`, `S21120_`.)
 - **[S-21124]** **The dashed line's words** stand where nothing else is, at its end or its start, over or under it; with no free place

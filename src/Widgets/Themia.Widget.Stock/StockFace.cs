@@ -28,6 +28,7 @@ internal sealed partial class StockFace : PlacedPanel
     private StockFacts? _facts;
     private bool _named;
     private bool _bare;
+    private bool _hidden;
 
     /// <summary>Where the graph stands now, in the body; null without one: a moment is pointed at on it.</summary>
     public GraphBox? Graph { get; private set; }
@@ -40,6 +41,19 @@ internal sealed partial class StockFace : PlacedPanel
             if (value != _named)
             {
                 _named = value;
+                Again();
+            }
+        }
+    }
+
+    /// <summary>[S-21107] Whether the user hid the title bar: an old answer has its glyph in the body then.</summary>
+    public bool Hidden
+    {
+        set
+        {
+            if (value != _hidden)
+            {
+                _hidden = value;
                 Again();
             }
         }
@@ -76,7 +90,7 @@ internal sealed partial class StockFace : PlacedPanel
             return;
         }
 
-        var plan = StockForms.Plan(facts, new StockBox(width, height, _named, _bare), _ruler.Wide);
+        var plan = StockForms.Plan(facts, new StockBox(width, height, _named, _bare, _hidden), _ruler.Wide);
         for (var i = 0; i < plan.Lines.Count; i++)
         {
             while (_lines.Count <= i)

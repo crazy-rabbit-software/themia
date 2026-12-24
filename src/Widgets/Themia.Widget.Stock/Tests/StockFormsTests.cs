@@ -28,15 +28,15 @@ public sealed class StockFormsTests
         return StockFactRules.Stock(locale ?? Locale.En, config, name, new TickerQuote("MSFT", company, price, change, "USD", 2, bars, sessions), start.AddHours(hours), TimeZoneInfo.Utc, stale);
     }
 
-    private static StockFacts Rate()
+    private static StockFacts Rate(string stale = "")
     {
         var table = SampleRates();
-        return StockFactRules.Rate(Locale.En, ExchangeRules.Cross(table, "CHF", "EUR")!, table);
+        return StockFactRules.Rate(Locale.En, ExchangeRules.Cross(table, "CHF", "EUR")!, table, stale);
     }
 
     private static RateTable SampleRates() => Themia.Sdk.Samples.SampleRates.Table().Value!;
 
-    public static TheoryData<string> Cases => ["stock", "price", "stale", "coin", "candles", "rate", "none", "bought", "german", "long"];
+    public static TheoryData<string> Cases => ["stock", "price", "stale", "coin", "candles", "rate", "none", "bought", "german", "long", "oldRate"];
 
     private static StockFacts Facts(string of) => of switch
     {
@@ -48,6 +48,7 @@ public sealed class StockFormsTests
         "bought" => Stock(cost: 356),
         "long" => Stock(shares: null, stale: "38 min ago", name: "NVRZE-PA.TO", change: -12.34, company: "Northern Valley Renewable Zero Emission Holdings"),
         "rate" => Rate(),
+        "oldRate" => Rate("38 min ago"),
         "none" => StockFactRules.Nothing("MSFT", "MSFT", "MSFT", "Microsoft", "No network"),
         _ => Stock(),
     };
@@ -56,7 +57,7 @@ public sealed class StockFormsTests
     private static StockPlan Plan(StockFacts facts, double width, double height, bool hidden = false, bool bare = false)
     {
         var bar = width >= StockForms.Least.Width && height >= StockForms.Least.Height + CardForms.Row && !hidden;
-        return StockForms.Plan(facts, new StockBox(width, bar ? height - CardForms.Row : height, bar || hidden, bare), Measure);
+        return StockForms.Plan(facts, new StockBox(width, bar ? height - CardForms.Row : height, bar || hidden, bare, hidden), Measure);
     }
 
     [Theory]
@@ -266,7 +267,7 @@ public sealed class StockFormsTests
                         if (plan.Form == StockForm.Figure)
                         {
                             // No room for a name beside the figure, nor for a line of its own.
-                            Assert.True(w < 50 || (h < 40 && w < 80), at);
+                            Assert.True(w < 50 || (h < 40 && w < 80) || (plan.Stale is not null && h < 40 && w < 120), at);
                             continue;
                         }
 
@@ -275,7 +276,7 @@ public sealed class StockFormsTests
                         Assert.True(step.FontSize >= 9, at);
                         var whole = Measure(facts.Title, step) <= name.Box.Width;
                         Assert.True(whole || Measure("NVRZE\u2026", step) <= name.Box.Width, $"{at}: cut to {name.Box.Width}");
-                        Assert.True(whole || w < 100 || (h < 40 && w < 120) || (plan.Stale is not null && w < 110), $"{at}: cut");
+                        Assert.True(whole || w < 100 || (h < 40 && w < (plan.Stale is null ? 120 : 140)) || (plan.Stale is not null && w < 110), $"{at}: cut");
                     }
                 }
             }
@@ -560,5 +561,35 @@ public sealed class StockFormsTests
         Assert.NotNull(Plan(stale, 300, 60).Stale);
         Assert.Null(Plan(stale, 300, 130).Stale); // the title bar's
         Assert.Equal(ColourRole.TextTertiary, Plan(stale, 40, 40).Lines.Single().Words[0].Role);
+    }
+
+    [Theory]
+    [InlineData("stale")]
+    [InlineData("long")]
+    [InlineData("oldRate")]
+    public void S21107_every_card_with_room_for_it_beside_its_figure_marks_an_old_answer_and_no_larger_one_loses_it(string of)
+    {
+        var facts = Facts(of);
+        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+        {
+            // The title bar says the age in words and has the glyph; everywhere else the glyph stands in the body.
+            bool Told(int w, int h) => (Plan(facts, w, h, hidden, bare) is var plan && plan.Stale is not null) || (plan.Form == StockForm.Panel && !hidden);
+            var room = Measure(facts.TightHeld.Length > facts.Tight.Length ? facts.TightHeld : facts.Tight, FamilyType.Caption) + 4 + 16 + 8 + 2;
+            for (var w = 20; w <= 800; w += 10)
+            {
+                for (var h = 20; h <= 800; h += 10)
+                {
+                    var at = $"{of} {w}x{h} hidden={hidden} bare={bare}";
+                    Assert.True(Told(w, h) || w < room, $"{at}: no mark");
+                    Assert.True(!Told(w, h) || (Told(w + 10, h) && Told(w, h + 10)), $"{at}: a larger card loses it");
+                }
+            }
+
+            Assert.True(room < 70, $"{room}");
+        }
+
+        // The two boxes of the review.
+        Assert.NotNull(Plan(facts, 110, 60).Stale);
+        Assert.NotNull(Plan(facts, 150, 60).Stale);
     }
 }
