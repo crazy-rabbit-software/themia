@@ -214,7 +214,7 @@ public sealed class EventRowTests
     [Theory]
     [InlineData(40, "16:00")]
     [InlineData(60, "4:00 PM")]
-    public void S21872_what_a_row_shows_is_decided_by_its_width_and_height_and_only_a_length_or_a_place_leaves_for_the_name(double times, string start)
+    public void S21872_what_a_row_shows_is_decided_by_its_width_and_height_and_only_what_stands_beside_it_leaves_for_the_name(double times, string start)
     {
         double Real(string text, TypeStep step) => Math.Ceiling(text.Length * step.FontSize * (step.SemiBold ? 0.495 : 0.475));
         var rows = new[] { Row(1), Row(1) with { Next = false, Soon = string.Empty }, Row(2), Row(7), Row(1) with { Clash = "Northwind status call", ClashStart = start } };
@@ -236,7 +236,7 @@ public sealed class EventRowTests
                             Assert.False(text.Text.Contains('…') || text.Pieces.Sum(p => Real(p.Text, text.Step with { SemiBold = p.Strong })) > text.Box.Width, where + text.Text);
                         }
 
-                        // A name of the held measure has every part its width gives; before a longer one is cut, the length and the place's column leave.
+                        // A name of the held measure has every part its width gives; before a longer one is cut, the length, the place's column and Join leave.
                         HashSet<string> has = [.. fit.Texts.Select(t => t.Part.ToString()), .. fit.Join.Width > 0 ? new[] { "Join" } : []];
                         if (name.Length <= EventRowLayout.HeldName.Length)
                         {
@@ -245,7 +245,7 @@ public sealed class EventRowTests
                         }
                         else
                         {
-                            has.UnionWith([nameof(EventPart.Length), nameof(EventPart.Place), nameof(EventPart.Who)]);
+                            has.UnionWith([nameof(EventPart.Length), nameof(EventPart.Place), nameof(EventPart.Who), "Join"]);
                             Assert.True(parts!.IsSubsetOf(has), where + string.Join(' ', has));
                             Assert.True(fit.Of(EventPart.Place) is null || !fit.Of(EventPart.Name)!.Text.Contains('…'), where + "a place beside a cut name");
                         }
@@ -362,6 +362,49 @@ public sealed class EventRowTests
         Assert.Null(longer.Of(EventPart.Place));
         Assert.Contains("Room 4.12 · Microsoft Teams", longer.Of(EventPart.Facts)!.Text, StringComparison.Ordinal);
         Assert.NotNull(EventRowLayout.Of(row with { Name = "Standup" }, wide, 40, times, Typed).Of(EventPart.Place));
+    }
+
+    [Fact]
+    public void S21872_join_goes_under_the_name_or_leaves_before_it_cuts_the_name()
+    {
+        var row = Row(1) with { Name = EventRowLayout.HeldAlone, Places = ["Room 4.12"], Organizer = string.Empty };
+        var (beside, under, gone) = (0, 0, 0);
+        for (var width = Math.Ceiling(EventRowLayout.Arrivals(40, Typed).Join); width < EventRowLayout.PlaceFrom; width++)
+        {
+            var fit = EventRowLayout.Of(row, width, 60, 40, Typed);
+            var name = fit.Of(EventPart.Name)!;
+            Assert.Equal(row.Name, name.Text);
+            _ = fit.Join.Width <= 0 ? gone++ : fit.Join.Y < name.Box.Y + name.Box.Height ? beside++ : under++;
+            Assert.Equal("in 18m · Room 4.12", fit.Of(EventPart.Facts)!.Text);
+        }
+
+        // Its facts stand whole beside it, so it never leaves; a place too long for that takes it away until the name has room.
+        Assert.True(beside > 0 && under > 0 && gone == 0, $"{beside} {under} {gone}");
+        var full = Row(1) with { Name = row.Name, Places = ["Room 4.12 · Microsoft Teams and by telephone", "Room 4.12"] };
+        Assert.Equal(default, EventRowLayout.Of(full, 310, 60, 40, Typed).Join);
+        Assert.NotEqual(default, EventRowLayout.Of(full, 340, 60, 40, Typed).Join);
+    }
+
+    [Fact]
+    public void S21872_in_a_narrow_row_the_bar_is_as_long_as_its_text()
+    {
+        var one = EventRowLayout.Of(Row(2), 130, 60, 40, Typed);
+        var two = EventRowLayout.Of(Row(2) with { Name = EventRowLayout.HeldAlone }, 130, 60, 40, Typed);
+        Assert.Equal((1, 2), (one.Of(EventPart.Name)!.Lines, two.Of(EventPart.Name)!.Lines));
+        foreach (var fit in new[] { one, two })
+        {
+            var (top, foot) = (fit.Texts.Min(t => t.Box.Y), fit.Texts.Max(t => t.Box.Y + t.Box.Height));
+            Assert.InRange(foot - top - fit.Bar.Height, 0, 4);
+            Assert.InRange(fit.Bar.Y - top, 0, 3);
+        }
+    }
+
+    [Fact]
+    public void S21872_the_place_goes_before_the_end_of_the_time_does()
+    {
+        var row = Row(2) with { Places = ["Microsoft Teams"], Range = "4:00–4:30 PM", Start = "4:00 PM", Brief = "4:00" };
+        var said = Enumerable.Range(60, 199).Select(w => EventRowLayout.Of(row, w, 60, 40, Typed, folds: true).Of(EventPart.Start)?.Text ?? string.Empty).Distinct();
+        Assert.Equal(["4:00", "4:00 PM", "4:00–4:30 PM", "4:00–4:30 PM · Microsoft Teams"], said);
     }
 
     [Fact]
