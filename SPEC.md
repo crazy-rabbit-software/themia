@@ -1710,7 +1710,7 @@ One frame for the cards that answer a question from data over time (the weather,
   line high leaves the line under the sentence the whole width. An old reading's glyph never costs the short form its subject: it goes to the end of the line under it. Wherever the figure does not stand (a strip, a row or a block under 260 or with no room beside the sentence, a
   panel with no room for a row) the line is `NarrowLine` first, which may say it, then the usual one. The figure's own line (`FigureLines`) is said shorter
   before the line beside it is; it goes only for another line, never for none. The name of a kept figure is
-  never said shorter and never costs that line a word: a row and a block have it from where the longest line stands beside it.
+  never said shorter and never costs that line or the sentence a word: a row and a block have it from where the longest line stands beside it.
   A kind may draw a line of marks (`MarkLine`, 12 high in the air card) right under the answer: in a block and a panel, and in a row whose end has no
   room for its `RowMark`, which never costs the line beside it a figure. It stands before the graph, which comes from a body as high as a panel's least (130) on. So no box loses the marks a smaller one shows.
 - **[S-21183]** Every graph ends in the axis of `AnswerAxis`: a hairline over one Caption line, 21 high at the natural text size, "Now" secondary, the

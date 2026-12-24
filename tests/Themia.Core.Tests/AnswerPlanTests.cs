@@ -273,6 +273,27 @@ public sealed class AnswerPlanTests
     }
 
     [Fact]
+    public void S21180_every_text_stands_on_a_step_of_the_family_or_between_its_least_and_the_floor()
+    {
+        double[] steps = [AnswerType.Title.FontSize, AnswerType.Strong.FontSize, AnswerType.Caption.FontSize];
+        foreach (var sheet in Walked.Values.Select(w => w.Sheet).Append(Full).Append(Air("Friday", "Fair")))
+        {
+            foreach (var stale in new[] { null, "From 8:12 AM" })
+            {
+                for (var width = 20; width <= 800; width += 10)
+                {
+                    foreach (var height in new[] { 20, 30, 40, 60, 80, 100, 160, 300 })
+                    {
+                        Assert.All(Lay(width, height, sheet with { Stale = stale }).Pieces.Where(p => p.Text is not null), p => Assert.True(
+                            steps.Contains(p.Step.FontSize) || (p.Step.FontSize >= ScaleFloor.Text && p.Step.FontSize < AnswerType.Caption.FontSize),
+                            $"{width}x{height}: '{p.Text}' at {p.Step.FontSize}"));
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S21182_a_sentence_never_steps_down_in_a_box_that_contains_one_where_it_stood_larger()
     {
         var sheets = Walked.ToDictionary(w => w.Key, w => w.Value.Sheet);

@@ -107,9 +107,6 @@ public static class AnswerType
 
     public static TypeStep Title => FamilyType.Title;
 
-    /// <summary>A row's reading, the item rows' own (16 at 600).</summary>
-    public static TypeStep Value => Items.ItemLayout.ValueType;
-
     /// <summary>The steps a wording is tried on, the largest first: a line that fits at none keeps its shortest wording on the last.</summary>
     public static IReadOnlyList<TypeStep> Down(TypeStep step)
         => step.FontSize > Strong.FontSize ? [step, Strong with { SemiBold = step.SemiBold }, Caption with { SemiBold = step.SemiBold }]
