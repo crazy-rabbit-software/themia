@@ -9,9 +9,11 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Facts;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Facts;
+using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
 
@@ -34,6 +36,9 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     private readonly ItemLight _light;
     private readonly FactPanel _panel = new();
 
+    /// <summary>[S-21978] The ground a figure that warns brings on a transparent card, under everything.</summary>
+    private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+
     /// <summary>[S-18673] The message in place of the face, for an online reading that failed with nothing held.</summary>
     private readonly MessageView _fault = new() { Margin = default };
 
@@ -53,6 +58,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         _kind = kind ?? throw new ArgumentNullException(nameof(kind));
         _item.Child = _panel;
         _light = new ItemLight(_item);
+        Children.Add(_plate);
         Children.Add(_item);
         Children.Add(_fault);
     }
@@ -185,7 +191,14 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     protected bool PresentFault(FetchStatus status, Action retry)
     {
         var shown = OnlineParts.ShowFault(_fault, status, _kind.Glyph, retry);
-        _item.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
+        var item = shown ? Visibility.Collapsed : Visibility.Visible;
+        if (item != _item.Visibility)
+        {
+            // The plate goes and comes with the face.
+            _item.Visibility = item;
+            Draw();
+        }
+
         return shown;
     }
 
@@ -204,7 +217,17 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     {
         // [S-21969] Before the first read of a source that is always there: "--", and nothing is said yet.
         var card = _card ?? MetricRules.Unread(_kind, null);
-        _panel.Show(card, _ground == WidgetGround.Transparent, MetricRules.IsGauge(_config));
+
+        // On its plate everything stands as on a card.
+        var bare = _ground == WidgetGround.Transparent;
+        var plate = bare && _item.Visibility == Visibility.Visible ? card.Plate : null;
+        _plate.Visibility = plate is null ? Visibility.Collapsed : Visibility.Visible;
+        if (plate is { } role)
+        {
+            _plate.Background = Family.Brush(role);
+        }
+
+        _panel.Show(card, bare && plate is null, MetricRules.IsGauge(_config));
         var tip = card.Tooltip;
         if (!string.Equals(ToolTipService.GetToolTip(_item) as string, tip, StringComparison.Ordinal))
         {
