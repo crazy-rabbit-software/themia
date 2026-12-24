@@ -1595,8 +1595,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   marks on the family's tokens, Shortcuts' Recycle Bin count the neutral pill; drive has the Header,
   the used share as a Readout over its `ChartBar` with fact rows, or a `ChartRing`; removable drives
   are Row blocks with an inline `ChartBar`; the Recycle Bin's size is a Readout with Empty the
-  Controls row's one main action; a habit is a Row block with its days as the inline meter, the
-  heatmap's cells filled from their foot; the scratchpad's tools are two header buttons and a bar of
+  Controls row's one main action; a habit is a Row block with its days as the inline meter; the scratchpad's tools are two header buttons and a bar of
   32 tools, its inks data colours; the screen-time widgets' day is the header's label and buttons,
   their apps the accent's ramp by rank ([S-2272], once data colours), the chart's total a Readout, the donut's wedges
   stroke 4; the gallery and the video stream say a missing picture in the Status row and draw their
@@ -5036,8 +5035,7 @@ widget on the properties panel ([S-6007], its one place, [S-6536]). Owning files
   accounts with tasks or more. Tasks: Show due date, Due and Important only for an account's tasks,
   Important only for one whose tasks can be important (Microsoft To Do, not Google). Calendar and
   week planner: Show contact birthdays while a chosen account has contacts (not CalDAV alone). Next
-  meeting: no calendar colours (it draws none), so Calendars only for an account with two or more. Habits: Interval under the custom period, the run
-  in words while the run shows. Pomodoro and Alarm: Volume while a sound is chosen. Contacts: the columns in
+  meeting: no calendar colours (it draws none), so Calendars only for an account with two or more. Habits: Interval under the custom period. Pomodoro and Alarm: Volume while a sound is chosen. Contacts: the columns in
   Details. Screen time: the app list's Daily average over a week or a
   month. Debug: `--render editbar` opens a kind's menu (and a
   style's lines under Style) to look at them.
@@ -5660,7 +5658,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
 Owner's decision 2026-11-12 (Widget sizing (SIZE), [S-2438]): the last of the lists' and the office's
 kinds state their sizes and show what their config says at every size. Screen time is its total and its apps (`screenTime`, its styles
 Disk's looks, Value, Graph behind and Graph below, [S-11500], [S-19240]; `screenTimeApps`, [S-7400], [S-11510]; each in its
-module's `SPEC.md`), the habit tracker one ([S-11530], [S-11531]; its grid of weeks the habit history's, [S-19222]), the calendar one
+module's `SPEC.md`), the habit tracker one ([S-20015], [S-11531]; its grid of weeks the habit history's, [S-21941]), the calendar one
 with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]; the kit's schedule states its
 rows for it, [S-11541]). Tests: each module's, `OfficeRecipesTests` (the groups).
 
@@ -7777,7 +7775,7 @@ Ports the original `widgets/others/habit-tracker/SPEC.md`.
   log, so deleting it takes its history (original S-05/S-20 by construction). The widget config
   holds only `ListId` plus its own settings; with none chosen it takes the first list, creating
   one only when there is none; a deleted list is not replaced ("pick a list"). Two widgets on one
-  list see each other's ticks at once (`HabitPool.Changed`). The header title is the list's name.
+  list see each other's ticks at once (`HabitPool.Changed`).
 - **[S-1421]** Only the check ticks a habit (original S-02); name and run never do. The check is
   the habit's Row block lead ([S-6711]), drawn as the kit's check look draws its own (not a stock
   `CheckBox`, whose template clipped its glyph to a dash in both states): a 16 ring of stroke 2 in
@@ -7795,12 +7793,23 @@ Ports the original `widgets/others/habit-tracker/SPEC.md`.
 - **[S-1424]** Best run = longest consecutive run anywhere in the log under the cadence, using the
   same step as the streak.
 - [S-1425], [S-1427], [S-1428], [S-1982], [S-1429], [S-6408], [S-6409], [S-6410], [S-1430]: moved with the Habit tracker widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.HabitTracker/`); its styles are retired there (WR-85), the heatmap is the Habit history's (`src/Widgets/Themia.Widget.HabitHistory/`, [S-19220]..[S-19227]).
-- **[S-1426]** History dots (0–31, as many as the card's width holds, [S-14410]): oldest left, the current period right, from the same
-  step as the streak; each dot's tooltip names its period in the cadence's units ("Week of Monday
-  28 Sep 2026", "14:00, …", "September 2026"). A dot is 8 and round, 4 from the next, done in the
-  accent and open in the track role (the Chart block's two, [S-6717]); they are the habit row's
-  inline meter ([S-6711]). A narrower card shows fewer, dropping the oldest, and fewer than three none;
-  the name keeps its room (120) before them (`HabitSizing.HistoryFor`). They are the tracker's part `history`, hidden alone ([S-11531]).
+- **[S-1426]** History dots: oldest left, the current period right, from the same step as the streak; each dot's tooltip names its period in
+  the cadence's units ("Week of Monday 28 Sep 2026", "14:00, …", "September 2026"). How they look and how many stand is the tracker's ([S-21951] in its module).
+- **[S-21930]** **The log read once** (`HabitRecord`): which habit was done how many periods ago, back to 53 weeks of seven; since when anything was logged;
+  each habit's run and best run; the share done of the last thirty periods of every habit. Periods before the first tick are no data: a list twelve days old says
+  "in 12 days". The share is compared with the thirty periods before only where the log reaches back over all of them: the same whole per cent is "as in the 30 before", any
+  other is said. A figure alone in a small card is as large as its widest wording ("5/5", "100%") stands whole there, never under the least type
+  (`HabitFigure`). Tests `HabitRecordTests.S21930_`.
+- **[S-21931]** **The least done habit first**: by the days done in the last thirty, two alike in the list's order. A habit's year is its share of 365 days, 52 weeks or 12
+  months, or of those since the first tick; an hour's or an interval's year is not said. Tests `HabitRecordTests.S21931_`.
+- **[S-21932]** **Five shades of the share done** (`HabitShades`): none, under half, under three quarters, under all, all. None is a square with a
+  hairline in the tertiary role and nothing in it, told apart from any ground, a wallpaper too; the others are the accent, whole for all and each below it
+  weaker by the root of the family's one accent step (`FamilyShape.SecondShade`): 0.30, 0.45, 0.67, 1. Tests `HabitRecordTests.S21932_`.
+- **[S-21933]** **The figure's one ladder in a small card** (`HabitLines`, both habit widgets): "Habits 3/5 today", "Habits 59% in 30 days". As the card narrows the
+  span leaves first, then the subject, the figure never; once the subject stands it stands in every larger box. Under 100 wide the three stand over each other in the
+  middle, in a card too low for that on one Caption line; from 100 wide the line begins at the inset, 30 high, the span on a line of its own under it until it fits beside
+  the figure. A title bar that names the kind takes the subject's place. Each way is measured at its widest wording, so nothing comes or goes with a number. Tests
+  `HabitRecordTests.S21933_`.
 - Not ported: original S-10 compact header default (no compact header mode here), S-12 equal-slice
   rows (Fluent fixed rows, S-213), S-13 drag reorder (above), S-21 legacy migration (no backwards
   compatibility).
@@ -8829,7 +8838,7 @@ pass, before a `ScrollViewer` can take them ([S-860]).
 ## Widget keys (WIDGET-KEYS)
 
 Every widget view's keys in one place. The maps are Core (`ListKeys`, `ItemCursor`, `KitKeys`,
-`HabitLayout`, `CalendarFit.Key`, `ContactRules.MoveSelection`, `AudioRules`, `ControlKeys`,
+`CalendarFit.Key`, `ContactRules.MoveSelection`, `AudioRules`, `ControlKeys`,
 `TypeAhead`; tests `WidgetKeyMapTests` and the per-widget suites); the views implement
 `IWidgetKeys` and only carry the answer out. Keys arrive through the lease ([S-800]..[S-812], [S-860]).
 
@@ -17251,7 +17260,7 @@ view (current bluetooth))". The device items below became the item base; their r
   the widget's own (`KitRichLook.LeadAt`, the check) in the item's lead slot at its class's side ([S-21591]: `KitRichLook.Leads`), what
   its look says on its lines (`KitRichLook.Lines`, `KitCheckLook.Lines`, [S-21592]; else the subtitle and the preview the plainest way), the time or a reading in the item's end, an age rewritten on the ticker; the check
   look's done struck through. The row keeps the kit's keyboard ring, divider, pointer, menu and keys; a rename's box stands in
-  the face's title (`RowBlock.Words`). A list without a density keeps the family's rows of its lines (the agenda, habits, the
+  the face's title (`RowBlock.Words`). A list without a density keeps the family's rows of its lines (the agenda, the
   mixer, screen time). Tests `KitRowsTests.S17332_`. The status glyph's room at the list's top end corner ([S-12813]) is the face's own (`ItemView.Room`), never its block's: taken from its texts before its end, the glyph standing there ([S-12834]), so the first row's end stands where every row's does in every state (WR-21).
 - **[S-17333]** **The lists on the one row** and where each starts (the user switches, [S-17330]): Mail (the sender's
   monogram, the mail glyph where the slot holds no two initials; sender over subject, the age at the end), Notifications (the
@@ -17476,7 +17485,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-20190]** **No widget has a Rows setting** (WR-124; WR-136: a setting never does nothing): the gallery's grid of pictures and
   the habit history's grid per habit had one, which set the card's natural height alone and put the card there. Since a changed
   setting keeps the card's size ([S-20068]) it did nothing on a placed card, so the lines and the stored numbers are gone: a new one stands two rows of
-  pictures, four habits, then as many as its card holds. A stored `rows` is a key no longer known and is dropped. Tests
+  pictures, three habits, then as many as its card holds. A stored `rows` is a key no longer known and is dropped. Tests
   `SizeFollowsCardTests.S20070_`, `GalleryMenuTests.S20190_`.
 - **[S-16945]** **Table** (owner: "a base style where this data is shown as a table"; the forecast's Rows view is its model):
   the items as rows of 28 (30 on the default grid) from the card's top edge, their parts as columns ([S-16956]), under the
@@ -18451,7 +18460,7 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   Top processes nothing; Screen time apps the icons of the five busiest, none without time ([S-20414]); the mixer how many
   apps are playing ([S-20415]); the forecast the skies of the next five days it has a reading for, today first ([S-20416]);
   the clipboard how many entries it keeps, never a word of one ([S-20430]); Meetings how many are left today ([S-20434]); Notifications
-  how many there are ([S-20436]); the habit tracker how many are still to do in the period its boxes show ([S-20440]). A count is of
+  how many there are ([S-20436]); the habit tracker keeps its "3/5 today" ([S-20439]). A count is of
   what the widget holds, not of what a search found. Tests `TaskRulesTests.S20166_`, and each kind's own.
 - **[S-20167]** **The hairline** (owner, 2026-12-22, WR-141: "the header in transparent mode should not have the underline"): between
   the head and an open body on a card alone; none on a Transparent widget, none rolled up (`HeadLayout.Divided`). Tests
