@@ -165,6 +165,19 @@ public sealed class GpuCardsTests
 
     [Theory]
     [MemberData(nameof(Keys))]
+    public void S22244_the_head_and_the_picture_stay_when_the_load_s_hour_comes(string key)
+    {
+        var (waiting, read) = (Card(key), Card(key, load: Hour()));
+        Assert.Equal(GpuCards.Loads(key) ? FactAwaits.Graph : FactAwaits.None, waiting.Awaits);
+        foreach (var (width, height) in new[] { (300.0, 200.0), (400.0, 300.0), (600.0, 300.0), (160.0, 260.0) })
+        {
+            var rest = FactPlans.Of(read, width, height).Parts.Where(p => p.Spot is not (FactSpot.Graph or FactSpot.Rows)).Select(p => (p.Spot, p.Box));
+            Assert.Equal(rest, FactPlans.Of(waiting, width, height).Parts.Where(p => p.Spot != FactSpot.Rows).Select(p => (p.Spot, p.Box)));
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Keys))]
     public void S22245_every_record_holds_in_every_box(string key)
     {
         FactPlans.Hold(Card(key, load: Hour()));
