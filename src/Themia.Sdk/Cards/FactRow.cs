@@ -75,7 +75,7 @@ public sealed record FactRow(string Name, params IReadOnlyList<FactValue> Values
 {
     /// <summary>
     /// [S-21003] Shorter ways to say the name, the longest first ("First light tomorrow", then "First light"); empty: only
-    /// <paramref name="Name"/>. One is taken only where no way to say the value fits beside a longer one.
+    /// <paramref name="Name"/>. The name is said shorter before the value is: the value is the news.
     /// </summary>
     public IReadOnlyList<string> Shorter { get; init; } = [];
 
@@ -124,7 +124,7 @@ public static class FactRows
 
     /// <summary>
     /// A row's parts in <paramref name="width"/>: its names' widths <paramref name="names"/> and its values' widths <paramref name="values"/>
-    /// (each the longest way first: the longest name that stands whole beside a value, with the longest such value), <paramref name="column"/> the room its rows share for a value after a bar, so their bars end on one line.
+    /// (each the longest way first: the longest value that stands beside some name, with the longest such name), <paramref name="column"/> the room its rows share for a value after a bar, so their bars end on one line.
     /// </summary>
     public static FactRowBoxes Of(FactRow row, double width, IReadOnlyList<double> names, IReadOnlyList<double> values, double column = 0, bool bare = false)
     {
@@ -146,7 +146,7 @@ public static class FactRows
         var (named, said) = (Math.Max(0, names.Count - 1), values.Count - 1);
         for (var i = 0; i < names.Count * after.Length; i++)
         {
-            var (n, v) = Math.DivRem(i, after.Length);
+            var (v, n) = Math.DivRem(i, names.Count);
             if (x + names[n] + after[v] <= end)
             {
                 (named, said) = (n, values.Count > 0 ? v : -1);
