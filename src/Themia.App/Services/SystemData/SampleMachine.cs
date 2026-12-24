@@ -1,6 +1,7 @@
 using Microsoft.UI.Dispatching;
 using Themia.Core.SystemData;
 using Themia.Sdk;
+using Themia.Sdk.Samples;
 using Themia.Sdk.WinUI;
 
 namespace Themia.App.Services.SystemData;
@@ -54,6 +55,9 @@ public static class SampleMachine
     private sealed class Recording : SystemMachine
     {
         public override bool Live => false;
+
+        /// <summary>[S-22452] Its one moment is the sample day's, as every other sample's.</summary>
+        public override DateTimeOffset Now => SampleDay.Now;
 
         public override HubSource<T> Open<T>(SourceId<T> source, string target) => new Recorded<T>(SamplePc.Readings(source, target));
 

@@ -22,6 +22,7 @@ public sealed class Ticker : IDisposable
     private readonly List<Subscription> _subscriptions = [];
 
     private bool _paused;
+    private bool _still;
     private bool _disposed;
 
     /// <summary>[S-20084] When the armed timer is due, in milliseconds since the PC started.</summary>
@@ -40,6 +41,24 @@ public sealed class Ticker : IDisposable
 
     /// <summary>How many subscriptions are live. Exposed for diagnostics: the switch check ([S-1883]).</summary>
     public int SubscriptionCount => _subscriptions.Count;
+
+    /// <summary>
+    /// [S-22452] The ticker of a picture: a subscriber is called once, as it subscribes, and never again, so what a view was
+    /// shown at (a sample's moment, a state's) stands however long the picture takes. Unlike <see cref="SetPaused"/>, whose end
+    /// calls everyone.
+    /// </summary>
+    public bool Still
+    {
+        get => _still;
+        set
+        {
+            if (_still != value)
+            {
+                _still = value;
+                Reschedule();
+            }
+        }
+    }
 
     /// <summary>Subscribe at a cadence. Dispose the result to unsubscribe; the timer stops when the last one goes.</summary>
     public IDisposable Subscribe(TimeSpan interval, Action onTick)
@@ -135,9 +154,12 @@ public sealed class Ticker : IDisposable
             return;
         }
 
-        foreach (var subscription in _subscriptions.ToArray())
+        if (!_still)
         {
-            subscription.Fire();
+            foreach (var subscription in _subscriptions.ToArray())
+            {
+                subscription.Fire();
+            }
         }
 
         Reschedule();
@@ -156,7 +178,7 @@ public sealed class Ticker : IDisposable
             return;
         }
 
-        if (_subscriptions.Count == 0)
+        if (_still || _subscriptions.Count == 0)
         {
             _timer.Stop();
             return;
@@ -179,7 +201,7 @@ public sealed class Ticker : IDisposable
 
     private void OnTick(DispatcherQueueTimer sender, object args)
     {
-        if (_disposed || _paused)
+        if (_disposed || _paused || _still)
         {
             return;
         }

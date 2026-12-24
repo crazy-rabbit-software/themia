@@ -261,6 +261,9 @@ public sealed class MeterFeed : IMeterFeed
     private IFeedWatch<IReadOnlyList<ProcessSample>?>? _programs;
     private bool _naming;
 
+    /// <summary>[S-22452] The moment the hub's readings are of; the clock's only before there is a hub, when nothing is read.</summary>
+    private DateTimeOffset Now => _host.System?.Now ?? DateTimeOffset.Now;
+
     /// <summary>The newest reading the source gave, and when: what an old card shows ([S-20968]).</summary>
     private MeterReading? _read;
     private DateTimeOffset _readAt;
@@ -275,7 +278,7 @@ public sealed class MeterFeed : IMeterFeed
         var old = MeterStale.Of(reading, _read, spans[0]);
         var missing = reading;
         reading = old ?? reading;
-        var told = new MeterTold(reading, spans, Source.UsedBy is { } by && reading.Available ? Programs(by) : [], DateTimeOffset.Now)
+        var told = new MeterTold(reading, spans, Source.UsedBy is { } by && reading.Available ? Programs(by) : [], Now)
         {
             Held = MeterPoints.Of(_watch, _standIn, MeterTiming.Points(MeterTiming.MaxSpanSeconds, (int)Period.TotalSeconds), _tracks is { Length: > 0 } tracks ? tracks[0].Added : 0),
         };
@@ -569,7 +572,7 @@ public sealed class MeterFeed : IMeterFeed
         _last = reading;
         if (reading.Available)
         {
-            (_read, _readAt) = (reading, DateTimeOffset.Now);
+            (_read, _readAt) = (reading, Now);
         }
         else if (reading.Absent)
         {
@@ -600,7 +603,7 @@ public sealed class MeterFeed : IMeterFeed
             _face.Hold(true);
             _standsAt = moment;
             _pointed = value.Point;
-            _face.Moment(value.Text, LinkInstants.Caption(moment.At, DateTimeOffset.Now));
+            _face.Moment(value.Text, LinkInstants.Caption(moment.At, Now));
         }
         else if (_standsAt is not null)
         {
@@ -619,6 +622,6 @@ public sealed class MeterFeed : IMeterFeed
         }
 
         var points = watch.History(MeterTiming.MaxSpanSeconds);
-        return LinkInstants.Index(points.Length, Period, DateTimeOffset.Now, at) is { } index && Source.ValueAt(points[index]) is { } text ? (points[index], text) : null;
+        return LinkInstants.Index(points.Length, Period, Now, at) is { } index && Source.ValueAt(points[index]) is { } text ? (points[index], text) : null;
     }
 }

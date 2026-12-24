@@ -19,6 +19,8 @@ internal sealed partial class ThisPc(Ticker ticker) : SystemMachine
     /// <inheritdoc />
     public override bool Live => true;
 
+    public override DateTimeOffset Now => DateTimeOffset.Now;
+
     /// <inheritdoc />
     public override HubSource<T> Open<T>(SourceId<T> source, string target) => (HubSource<T>)(source.Source switch
     {

@@ -252,6 +252,9 @@ internal static class WidgetRender
 
             if (state is not null)
             {
+                // [S-22452] A state is one moment: no minute that turns while it is drawn puts this PC's clock in its place.
+                harness.Ticker.Still = true;
+
                 // [S-2711] A preview state draws over fixture data: no account is needed. All cards at once, one wait for them.
                 var waiting = cards.Where(c => c.View is IWidgetPreviewState && c.ShowsSetup).ToList();
                 if (waiting.Count > 0)
