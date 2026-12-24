@@ -24,8 +24,8 @@ public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidget
 
     public MeterCard(IWidgetHost host, MeterSource source)
     {
-        _feed = new MeterFeed(host, this, source, this);
-        _frame = new MeterFrame(host, () => source.Titles);
+        _feed = new MeterFeed(host, this, source, this, lights: false);
+        _frame = new MeterFrame(host, () => source.Titles, this);
         _frame.ProgramsChanged += () => _feed.ReadsPrograms(_frame.Programs > 0);
         Children.Add(_frame);
     }

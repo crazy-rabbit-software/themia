@@ -53,13 +53,23 @@ public static class MeterWords
     {
         var word = MeterWord.Of(Rate(locale, bytesPerSecond));
         var unit = word.Unit.TrimStart();
+        var widest = MeterWord.Of(RateHeld(locale));
         var mega = double.IsFinite(bytesPerSecond) ? Math.Max(0, bytesPerSecond) / (Step * Step) : 0;
         return word with
         {
             Brief = unit.Length > 0 && char.IsLetter(unit[0]) ? word.Unit[..(word.Unit.Length - unit.Length + 1)] : null,
             Least = LocaleFormat.Number(locale, mega, mega > 0 && mega < 9.95 ? 1 : 0),
+            Held = widest.Value,
+            HeldUnit = widest.Unit,
         };
     }
+
+    /// <summary>[S-20957] The widest an amount moved is written.</summary>
+    public static string AmountHeld(Locale locale) => Strings.Format(locale, Units[Mega + 1], ("value", LocaleFormat.Number(locale, 88.8, 1)));
+
+    /// <summary>A share as a card's figure ("31%"), held at a whole one's three digits.</summary>
+    public static MeterWord ShareFigure(Locale locale, double share)
+        => MeterWord.Of(Formatting.Percent(locale, share)) with { Held = FigureTemplate.Of(MeterWord.Of(Formatting.Percent(locale, 1)).Value) };
 
     public static MeterWord RateFigure(double bytesPerSecond) => RateFigure(Strings.Current, bytesPerSecond);
 
@@ -113,17 +123,19 @@ public static class MeterWords
 
     /// <summary>The legend's end: <paramref name="peak"/> with when it was ("Peak 74% at 10:10", "Peak 74% now"), then alone.</summary>
     public static IReadOnlyList<MeterWording> LegendEnds(Locale locale, MeterSpan span, MeterWording peak, DateTimeOffset now)
-        => [When(locale, span, peak.Text, now), peak];
+        => [When(locale, span, peak, now), peak];
 
     /// <summary>"Peak at 9:47", where the figure stands elsewhere.</summary>
-    public static string PeakAt(Locale locale, MeterSpan span, DateTimeOffset now) => When(locale, span, Strings.Get(locale, Str.Readings_PeakAlone), now);
+    public static MeterWording PeakAt(Locale locale, MeterSpan span, DateTimeOffset now) => When(locale, span, Strings.Get(locale, Str.Readings_PeakAlone), now);
 
-    private static string When(Locale locale, MeterSpan span, string what, DateTimeOffset now)
+    /// <summary>Held at a time of four digits, so neither a peak that is now nor one after ten changes the form.</summary>
+    private static MeterWording When(Locale locale, MeterSpan span, MeterWording what, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(span);
-        return span.PeakIsNow
-            ? Strings.Format(locale, Str.Readings_Now, ("what", what))
-            : Strings.Format(locale, Str.Readings_At, ("what", what), ("time", LocaleFormat.Time(locale, TimeOnly.FromDateTime((now - span.PeakAgo).LocalDateTime))));
+        string At(string text, TimeOnly time) => Strings.Format(locale, Str.Readings_At, ("what", text), ("time", LocaleFormat.Time(locale, time)));
+        return new(
+            span.PeakIsNow ? Strings.Format(locale, Str.Readings_Now, ("what", what.Text)) : At(what.Text, TimeOnly.FromDateTime((now - span.PeakAgo).LocalDateTime)),
+            FigureTemplate.Of(At(what.Held, new TimeOnly(22, 58))));
     }
 
     /// <summary>"Down, peak 8.9 MB/s" over the span, the peak alone, and the direction alone.</summary>
@@ -133,7 +145,8 @@ public static class MeterWords
             : [name];
 
     /// <summary>The row "Average": the legend over the graph says of what.</summary>
-    public static MeterRow AverageRow(Locale locale, string value) => MeterRow.Of(Strings.Get(locale, Str.Readings_AverageRow), value);
+    /// <param name="held">The widest the value can become; null: its digits at their widest.</param>
+    public static MeterRow AverageRow(Locale locale, string value, string? held = null) => MeterRow.Of(Strings.Get(locale, Str.Readings_AverageRow), value) with { Held = held };
 
     /// <summary>"Quiet for 3m", "Quiet"; none while it is not at rest.</summary>
     public static IReadOnlyList<MeterWording> Quiet(Locale locale, MeterSpan span)

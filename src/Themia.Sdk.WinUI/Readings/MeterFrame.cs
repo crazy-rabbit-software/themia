@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Shell;
 using Themia.App.Widgets;
@@ -24,10 +25,13 @@ public sealed partial class MeterFrame : Grid
     private HeadConfig _head = new();
     private WidgetArea _area;
     private bool _edgeless;
+    private readonly OpensLight? _light;
+    private IWidgetSurface? _surface;
 
     /// <param name="host">The widget's host.</param>
     /// <param name="titles">Its name, then its shorter wordings: the title bar says the longest that is whole.</param>
-    public MeterFrame(IWidgetHost host, Func<IReadOnlyList<string>> titles)
+    /// <param name="opens">The kind's view, where a click on the card opens something: the whole card lights under the pointer while it does ([S-15745]). A view never lights itself.</param>
+    public MeterFrame(IWidgetHost host, Func<IReadOnlyList<string>> titles, IWidgetOpens? opens = null)
     {
         _titles = titles ?? throw new ArgumentNullException(nameof(titles));
         _panel.ProgramsChanged += () => ProgramsChanged?.Invoke();
@@ -37,6 +41,10 @@ public sealed partial class MeterFrame : Grid
         _frame.BodySized = Stand;
         _frame.Add(_panel);
         Children.Add(_frame);
+        if (opens is not null)
+        {
+            _light = new OpensLight(opens as FrameworkElement ?? this, () => _surface?.EditMode != true && opens.Opens is not null);
+        }
     }
 
     /// <summary>How many programs the card lists now: they are read only while one stands.</summary>
@@ -89,9 +97,18 @@ public sealed partial class MeterFrame : Grid
         }
     }
 
-    public void Attach(IWidgetSurface? surface) => _frame.Attach(surface);
+    public void Attach(IWidgetSurface? surface)
+    {
+        _surface = surface;
+        _frame.Attach(surface);
+        _light?.Attach();
+    }
 
-    public void Detach() => _frame.Detach();
+    public void Detach()
+    {
+        _light?.Detach();
+        _frame.Detach();
+    }
 
     /// <summary>The kind calls itself something else now, or the language changed.</summary>
     public void Relabel() => _frame.Relabel();

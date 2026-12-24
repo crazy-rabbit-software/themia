@@ -28,7 +28,11 @@ public abstract record MeterPart(GraphBox Box);
 public sealed record MeterText(GraphBox Box, IReadOnlyList<MeterRun> Runs, bool Cut = false, bool AtEnd = false) : MeterPart(Box);
 
 /// <param name="Marked">Whether the peak's mark stands on it: it has a legend.</param>
-public sealed record MeterGraph(GraphBox Box, MeterPlot Plot, bool Marked) : MeterPart(Box);
+/// <param name="Second">Whether it is the second of two directions: drawn in the accent's second shade.</param>
+public sealed record MeterGraph(GraphBox Box, MeterPlot Plot, bool Marked, bool Second = false) : MeterPart(Box);
+
+/// <summary>[S-20963] The dot before a direction's label, in the shade of its graph.</summary>
+public sealed record MeterDot(GraphBox Box, bool Second) : MeterPart(Box);
 
 public sealed record MeterTrack(GraphBox Box, double Share, ColourRole Role) : MeterPart(Box);
 

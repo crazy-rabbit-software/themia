@@ -76,7 +76,7 @@ public static partial class MeterLayout
         {
             pen.Alone();
         }
-        else if (room.Bar <= 0 && (room.Height < G(50) || (!room.Named && room.Width >= CardWidth && room.Height < CardForms.Head)))
+        else if (room.Bar <= 0 && (room.Height < G(50) || (!room.Named && room.Height < CardForms.Head)))
         {
             pen.Line();
         }
@@ -96,29 +96,31 @@ public static partial class MeterLayout
         return new MeterFace(pen.Parts, pen.Programs);
     }
 
-    /// <summary>[S-20960] Rolled up: the figure in the title bar, a lead that is another fact before it ("3 h 41 min left  78%"); both directions with their names.</summary>
-    public static IReadOnlyList<MeterRun> Overview(MeterFacts facts)
+    /// <summary>
+    /// [S-20960] Rolled up, longest first, the title bar says the first that is whole beside the title: the figure, a lead that is another fact
+    /// before it ("3h 41m left  78%"); both directions with their names, with their marks, then the first alone: never nothing while one fits.
+    /// </summary>
+    public static IReadOnlyList<IReadOnlyList<MeterRun>> Overview(MeterFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
         static MeterRun Quiet(string text) => new(text, MeterStep.Caption, ColourRole.TextSecondary);
-        var runs = new List<MeterRun>();
-        if (facts is { Bare: false, Directions.Count: > 0 })
+        static MeterRun[] Said(MeterWord figure, ColourRole role) => [new(figure.Value, MeterStep.CaptionStrong, role), Quiet(figure.Unit)];
+        if (facts is { Bare: false, Directions: [var one, var other, ..] })
         {
-            foreach (var d in facts.Directions)
-            {
-                runs.AddRange([Quiet((runs.Count > 0 ? "   " : string.Empty) + d.Name + " "), new(d.Figure.Value, MeterStep.CaptionStrong, ColourRole.TextPrimary), Quiet(d.Figure.Unit)]);
-            }
-
-            return runs;
+            static MeterRun[] Way(string name, MeterDirection d) => [Quiet(name + " "), .. Said(d.Figure, ColourRole.TextPrimary)];
+            return
+            [
+                [.. Way(one.Name, one), Quiet("   "), .. Way(other.Name, other)],
+                [.. Way(one.Mark, one), Quiet("   "), .. Way(other.Mark, other)],
+                Way(one.Name, one),
+                Way(one.Mark, one),
+            ];
         }
 
-        if (facts is { Bare: false, FigureAtEnd: true, Lead: { } lead })
-        {
-            runs.Add(Quiet(string.Concat(lead.Select(w => w.Value + w.Unit)) + "   "));
-        }
-
-        runs.AddRange([new(facts.Figure.Value, MeterStep.CaptionStrong, facts.Role), Quiet(facts.Figure.Unit)]);
-        return runs;
+        var figure = Said(facts.Figure, facts.Role);
+        return facts is { Bare: false, FigureAtEnd: true, Lead: { } lead }
+            ? [[Quiet(string.Concat(lead.Select(w => w.Value + w.Unit)) + "   "), .. figure], figure]
+            : [figure];
     }
 
     /// <summary>One card being laid: the facts, the body, and the parts so far.</summary>
@@ -160,13 +162,9 @@ public static partial class MeterLayout
         private string First(IReadOnlyList<MeterWording> wordings, double width, MeterStep step = MeterStep.Caption)
             => wordings.Where((_, i) => Held(wordings, i, step) <= width).Select(t => t.Text).FirstOrDefault() ?? string.Empty;
 
-        /// <summary>
-        /// The room a wording takes: a long one is held at its widest value, so a changing value never swaps the sentence; the last, after which
-        /// nothing is said, only at its own digits, so a value it does not have now never costs the line.
-        /// </summary>
-        private double Held(IReadOnlyList<MeterWording> wordings, int index, MeterStep step = MeterStep.Caption)
-            => index == wordings.Count - 1 ? Wide(FigureTemplate.Of(wordings[index].Text), step) : Held(wordings[index], step);
+        private double Held(IReadOnlyList<MeterWording> wordings, int index, MeterStep step = MeterStep.Caption) => Held(wordings[index], step);
 
+        /// <summary>The room a wording takes: held at its widest value, so a changing value never swaps the sentence nor moves what stands beside it.</summary>
         private double Held(MeterWording text, MeterStep step = MeterStep.Caption) => Math.Max(Wide(text.Held, step), Wide(text.Text, step));
 
         private void Text(IReadOnlyList<MeterRun> runs, double x, double y, double line, bool atEnd = false)
@@ -206,20 +204,29 @@ public static partial class MeterLayout
             return runs;
         }
 
-        /// <summary>The room a figure is held: its digits at their widest.</summary>
-        private double Held(IEnumerable<MeterWord> words, MeterStep step, MeterStep? unit = null)
-            => Wide(Figure(words.Select(w => w with { Value = w.Held ?? FigureTemplate.Of(w.Value) }), step, ColourRole.TextPrimary, unit));
+        /// <summary>
+        /// The context, or what is said in its place now (<see cref="MeterFacts.Instead"/>) in the room of the wording that stands there: the
+        /// card is laid the same whether there is something to say of it or not.
+        /// </summary>
+        private string Now(string text)
+            => text.Length == 0 || f.Instead.Count == 0 ? text
+                : First(f.Instead, new[] { f.SmallContexts, f.Contexts, f.BesideContexts ?? [], f.LegendContexts ?? [], f.RowsContexts ?? [] }.SelectMany(c => c).Where(c => c.Text == text).Select(c => Held(c)).DefaultIfEmpty(Wide(text, MeterStep.Caption)).Max()) is { Length: > 0 } instead ? instead : text;
 
-        private static MeterWord Brief(MeterWord word) => word.Brief is { } unit ? word with { Unit = unit } : word;
+        /// <summary>The room a figure is held: at its widest value and unit, whatever it is now.</summary>
+        private double Held(IEnumerable<MeterWord> words, MeterStep step, MeterStep? unit = null)
+            => Wide(Figure(words.Select(w => w with { Value = w.Held ?? FigureTemplate.Of(w.Value), Unit = w.HeldUnit ?? w.Unit }), step, ColourRole.TextPrimary, unit));
+
+        /// <summary>The figure as it is written where not even its brief unit has room.</summary>
+        private static MeterWord Bare(MeterWord word) => new(word.Least ?? word.Value, Held: word.Held);
 
         private void Track(double share, ColourRole role, double x, double y, double width)
             => Parts.Add(new MeterTrack(new(Math.Round(x), Math.Round(y), Math.Floor(width), TrackLine), Math.Clamp(share, 0, 1), role is ColourRole.Caution or ColourRole.Critical ? role : ColourRole.Accent));
 
-        private void Graph(MeterPlot? plot, double x, double y, double width, double height, bool marked = false)
+        private void Graph(MeterPlot? plot, double x, double y, double width, double height, bool marked = false, bool second = false)
         {
             if (plot is not null && width >= 1 && height > 2 * MeterPlots.Air)
             {
-                Parts.Add(new MeterGraph(new(Math.Round(x), Math.Round(y), Math.Floor(width), Math.Floor(height)), plot, marked));
+                Parts.Add(new MeterGraph(new(Math.Round(x), Math.Round(y), Math.Floor(width), Math.Floor(height)), plot, marked, second));
             }
         }
 
@@ -227,12 +234,19 @@ public static partial class MeterLayout
 
         private void Lines(IEnumerable<MeterRow> rows, double x, double y, double width, bool own = false)
         {
-            MeterRow[] shown = [.. rows];
+            MeterRow[] shown = [.. rows.Select(r => Named(r, width))];
             if (shown.Length > 0)
             {
                 Parts.Add(new MeterLines(new(x, y, width, shown.Length * Row), shown));
                 Programs += own ? shown.Length : 0;
             }
+        }
+
+        /// <summary>The row in the longest name that is whole beside its widest value, so the name never follows the value either.</summary>
+        private MeterRow Named(MeterRow row, double width)
+        {
+            var room = width - FamilySpace.ColumnGap - Wide(row.HeldValue, MeterStep.Body) - (row.Fact.Led ? FamilyShape.Icon + FamilySpace.GlyphGap : 0) - (row.Fact.Share is null ? 0 : FactRows.Bar + FamilySpace.ColumnGap);
+            return row.Fact.Shorter.Count == 0 ? row : row with { Fact = row.Fact with { Name = First(row.Fact.Names, room, MeterStep.Body) ?? row.Fact.Names[^1], Shorter = [] } };
         }
 
         // ---- [S-20959] a box that holds another never says less ------------------------------------------
@@ -241,7 +255,10 @@ public static partial class MeterLayout
         private double LineSide => Math.Min(_side, _w < CardWidth ? 3 : 3 + Math.Floor((_w - CardWidth) / 2));
 
         /// <summary>The room of a name over its figure, the same whichever form puts it there.</summary>
-        private double NameRoom => _w < G(60) ? Math.Min(_w - 4, G(60) - (2 * Math.Min(Gap, _side))) : _w - (2 * (_w < CardWidth ? Math.Min(Gap, _side) : _side));
+        private double NameRoom => _w < G(60) ? Math.Min(_w - 4, G(60) - (2 * Math.Min(Gap, _side))) : _w - (2 * NarrowSide);
+
+        /// <summary>A narrow card's sides: under 90 wide 4, or a rate of three digits and its unit have no room.</summary>
+        private double NarrowSide => _w < CardWidth ? Math.Min(_w < G(90) ? FamilySpace.S1 : Gap, _side) : _side;
 
         /// <summary>What stands in each half of a card whose graph or track is beside its headline.</summary>
         private double Half => Math.Floor(_w / 2) - _side - FamilySpace.S1;
@@ -262,27 +279,21 @@ public static partial class MeterLayout
         private List<MeterWording> Capped(IReadOnlyList<MeterWording> contexts)
             => MayStandBeside && contexts.Count > 0 ? [.. contexts.Where((_, i) => Held(contexts, i) <= Math.Max(Half, Held(contexts, contexts.Count - 1)))] : [.. contexts];
 
-        // ---- [S-20959] under 60 wide: the figure -------------------------------------------------------
+        // ---- [S-20959] under 60 wide: the figure, its name over it where that is whole, and nothing else -------------
 
         public void Alone()
         {
             var room = _w - 3;
-            var figure = _w >= 30 ? new[] { f.Figure, Brief(f.Figure) }.FirstOrDefault(t => Held([t], MeterStep.CaptionStrong) <= room) : null;
-            figure ??= new MeterWord(f.Figure.Least ?? f.Figure.Value);
+            var figure = (_w >= 30 ? new[] { f.Figure, f.Figure.Shortened }.FirstOrDefault(t => Held([t], MeterStep.CaptionStrong) <= room) : null) ?? Bare(f.Figure);
             var name = _w >= 30 && _h >= G(40) ? First(Names, NameRoom, MeterStep.Caption) : null;
             var tall = name is null ? Small : 2 * Small;
-            var graph = _h >= 120 && Plot is not null;
-            var y = graph ? Head : Math.Floor((_h - tall) / 2);
+            var y = Math.Floor((_h - tall) / 2);
             if (name is not null)
             {
                 InTheMiddle([new(name, MeterStep.Caption, ColourRole.TextSecondary)], y, Small);
             }
 
             InTheMiddle(Figure([figure], MeterStep.CaptionStrong, f.Role), y + tall - Small, Small);
-            if (graph)
-            {
-                Graph(Plot, 0, y + tall + Gap, _w, _h - y - tall - Gap);
-            }
         }
 
         // ---- [S-20959] under 50 high: one line ---------------------------------------------------------
@@ -321,16 +332,22 @@ public static partial class MeterLayout
             var y = Math.Floor((_h - line) / 2);
             if (name.Length == 0 && context.Length == 0)
             {
-                InTheMiddle(Figure([Held([f.Figure], step) <= room ? f.Figure : Brief(f.Figure)], step, f.Role), y, line);
+                var figure = Held([f.Figure], step) <= room ? f.Figure : f.Figure.Shortened;
+                InTheMiddle(Figure([Held([figure], step) <= _w - 3 ? figure : Bare(f.Figure)], step, f.Role), y, line);
                 return;
             }
 
             Text(name, nameStep, ColourRole.TextPrimary, side, y);
-            Text(context, MeterStep.Caption, ColourRole.TextSecondary, side + (name.Length > 0 ? Wide(name, nameStep) + gap : 0), y + (thin ? 0 : 2));
+            Text(Now(context), MeterStep.Caption, ColourRole.TextSecondary, side + (name.Length > 0 ? Wide(name, nameStep) + gap : 0), y + (thin ? 0 : 2));
             TextAtEnd(Figure([f.Figure], step, f.Role), _w - side, y, line);
-            if (slot > 0)
+            var from = _w - side - Math.Max(G(84), Held([f.Figure], step) + Side) - slot;
+            if (slot > 0 && f.TrackInRow && Share is { } share)
             {
-                Graph(Plot, _w - side - Math.Max(G(84), Held([f.Figure], step) + Side) - slot, 3, slot, _h - 6);
+                Track(share, f.Role, from, Math.Floor(_h / 2) - 2, slot);
+            }
+            else if (slot > 0)
+            {
+                Graph(Plot, from, 3, slot, _h - 6);
             }
         }
 
@@ -338,7 +355,7 @@ public static partial class MeterLayout
 
         public void Narrow()
         {
-            var side = _w < CardWidth ? Math.Min(Gap, _side) : _side;
+            var side = NarrowSide;
             var width = _w - (2 * side);
             var name = Names.Count == 0 ? string.Empty : First(Names, width, MeterStep.Caption) ?? Shortest;
             var one = Held([f.Figure], MeterStep.Title, MeterStep.Caption) <= width;
@@ -368,7 +385,7 @@ public static partial class MeterLayout
             }
             else
             {
-                var figure = whole ? f.Figure : Brief(f.Figure);
+                var figure = whole ? f.Figure : f.Figure.Shortened;
                 Text(two ? [new(f.Figure.Value, MeterStep.BodyStrong, f.Role)] : Figure([figure], MeterStep.BodyStrong, f.Role, MeterStep.Caption), side, y + 2, MeterSteps.Line(MeterStep.BodyStrong));
                 foot += Small + Gap;
             }
@@ -381,10 +398,12 @@ public static partial class MeterLayout
 
             if (own.Length > 0)
             {
-                Text(own, MeterStep.Caption, ColourRole.TextSecondary, side, foot - (one ? 0 : 2));
+                Text(Now(own), MeterStep.Caption, ColourRole.TextSecondary, side, foot - (one ? 0 : 2));
                 foot += Small;
             }
-            else if (Share is { } share && _h - foot >= Gap)
+
+            // The track has its place where the graph of a kind that has one stands: a card with the title bar has none lower than that.
+            if (_h >= G(120) && Plot is null && Share is { } share)
             {
                 Track(share, f.Role, side, Math.Min(foot + 1, _h - Gap), width);
             }
@@ -437,7 +456,7 @@ public static partial class MeterLayout
             var line = MeterSteps.Line(MeterStep.BodyStrong);
             var y = Math.Floor((_h - line - (context.Length > 0 ? Small : 0)) / 2);
             Text(name, MeterStep.BodyStrong, ColourRole.TextPrimary, _side, y);
-            Text(context, MeterStep.Caption, ColourRole.TextSecondary, _side, y + line);
+            Text(Now(context), MeterStep.Caption, ColourRole.TextSecondary, _side, y + line);
             TextAtEnd(Figure([f.Figure], step, f.Role), _w - _side, Math.Floor((_h - MeterSteps.Line(step)) / 2), MeterSteps.Line(step));
             var (from, to) = (_side + room + Gap, _w - _side - G(104));
             if (!middle || to - from < 40)
@@ -471,8 +490,9 @@ public static partial class MeterLayout
                 (lead, contexts) = (brief, f.ShortLeadContexts);
                 share &= Held(lead, step) + end <= width;
 
-                // The share at the end is not said again under it: each of the two figures has its name.
-                (contexts, asides) = share && contexts.Count > 0 ? ([contexts[^1]], f.ShareName.Length > 0 ? [f.ShareName] : asides) : (contexts, asides);
+                // The share at the end is not said again under it: each of the two figures has its name, and nothing else is said.
+                contexts = share && contexts.Count > 0 ? [contexts[^1]] : contexts;
+                asides = share && f.ShareName.Length > 0 ? [f.ShareName] : [];
             }
 
             if (Held(lead, step) > width)
@@ -493,7 +513,7 @@ public static partial class MeterLayout
         private void Contexts(IReadOnlyList<MeterWording> contexts, IReadOnlyList<MeterWording> asides, double x, double y, double width)
         {
             var (context, aside) = Said(contexts, asides, width);
-            Text(context, MeterStep.Caption, ColourRole.TextSecondary, x, y);
+            Text(Now(context), MeterStep.Caption, ColourRole.TextSecondary, x, y);
             TextAtEnd(aside, MeterStep.Caption, ColourRole.TextTertiary, x + width, y);
         }
 
@@ -531,7 +551,7 @@ public static partial class MeterLayout
                 y += Legend;
             }
 
-            Graph(Plot, x, y, width, _h - y, legend);
+            Graph(Plot, x, y, width, _h - y, legend && f.LegendEnds.Count > 0);
         }
 
         private void Legends(string start, IReadOnlyList<MeterWording> ends, double x, double y, double width)
@@ -630,7 +650,9 @@ public static partial class MeterLayout
             if (room >= G(200) && _w >= Legible)
             {
                 var lines = Math.Max(0, (int)Math.Floor((room - G(98) - (f.Programs.Count > 0 ? Legend : 0)) / Row));
-                var programs = Math.Clamp(lines - f.RowsFirst, 0, Math.Min(5, f.Programs.Count));
+
+                // The two programs of the card before this one stay; then the first facts, then more programs.
+                var programs = Math.Min(lines - Math.Min(f.RowsFirst, Math.Max(0, lines - 2)), Math.Min(5, f.Programs.Count));
                 var rows = Math.Min(f.Rows.Count, lines - programs);
                 Say(width, rows + programs == 0 ? Below.Legend : rows > f.RowsFirst || programs == 0 ? Below.Rows : Below.Programs);
                 y = foot + Head;
@@ -648,13 +670,14 @@ public static partial class MeterLayout
             }
 
             var own = f.Programs.Count > 0;
-            var early = own ? f.LegendContexts ?? f.Contexts : f.RowsContexts ?? f.Contexts;
-            if (room >= G(100) && _w >= Legible && (own || (f.TwoRowsEarly && f.Rows.Count > 0)) && (f.Asides.Count == 0 || Said(early, f.Asides, width).Aside.Length > 0))
+            IReadOnlyList<MeterRow> early = own ? f.Programs : f.TwoRowsEarly ? f.Rows : [];
+            if (room >= G(92) && _w >= Legible && early.Count > 0 && Plot is not null)
             {
-                // A graph without a legend: the peak stays in the headline, and where it has no room there the legend stays instead of the rows.
-                Words(width, early, f.Asides, share: true, y);
-                Lines((own ? f.Programs : f.Rows).Take(2), _side, foot + 4, width, own);
-                ToTheFoot(0, foot + 4 + (2 * Row) + Gap, _w, legend: false);
+                // The graph gives height, never its legend: the rows come under what the headline says already.
+                early = [.. early.Take(room >= G(112) ? 2 : 1)];
+                Say(width, Below.Legend);
+                Lines(early, _side, foot + 4, width, own);
+                ToTheFoot(0, foot + Gap + (early.Count * Row), _w, legend: true);
                 return;
             }
 
@@ -708,7 +731,7 @@ public static partial class MeterLayout
                 return;
             }
 
-            var facts = f.Rows.Take(f.Programs.Count > 0 ? Math.Min(lines, f.RowsFirst) : lines).ToList();
+            var facts = f.Rows.Take(f.Programs.Count > 0 ? Math.Min(lines, f.RowsFirst + Math.Max(0, lines - f.RowsFirst - 5)) : lines).ToList();
             var programs = f.Programs.Take(lines - facts.Count).ToList();
             say(Column, facts.Count > f.RowsFirst || (facts.Count > 0 && programs.Count == 0) ? Below.Rows : programs.Count > 0 ? Below.Programs : Below.Legend);
             Lines(facts, _side, foot + Head, Column);

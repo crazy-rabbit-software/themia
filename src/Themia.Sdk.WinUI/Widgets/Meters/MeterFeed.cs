@@ -52,7 +52,7 @@ public sealed class MeterFeed : IMeterFeed
     private readonly FrameworkElement _view;
     private readonly IMeterFace _face;
     private readonly WidgetLinks _links = new();
-    private readonly OpensLight _opensLight;
+    private readonly OpensLight? _opensLight;
     private readonly LinkCard<DriveLink>? _driveCard;
 
     private WidgetConfig _config;
@@ -78,7 +78,8 @@ public sealed class MeterFeed : IMeterFeed
     /// <param name="view">The widget's view: the card the links, the hover light and the unavailable look act on.</param>
     /// <param name="source">The kind's reading.</param>
     /// <param name="face">The view, told each reading.</param>
-    public MeterFeed(IWidgetHost host, FrameworkElement view, MeterSource source, IMeterFace face)
+    /// <param name="lights">Whether the feed lights the view where a click opens something; not where its <c>MeterFrame</c> does.</param>
+    public MeterFeed(IWidgetHost host, FrameworkElement view, MeterSource source, IMeterFace face, bool lights = true)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _view = view ?? throw new ArgumentNullException(nameof(view));
@@ -100,7 +101,7 @@ public sealed class MeterFeed : IMeterFeed
         }
 
         // [S-15745] A meter that opens something on a click (Task Manager) lights as one item under the pointer.
-        _opensLight = new OpensLight(view, () => !_detached && _surface?.EditMode != true && Opens is not null);
+        _opensLight = !lights ? null : new OpensLight(view, () => !_detached && _surface?.EditMode != true && Opens is not null);
     }
 
     /// <summary>The kind's reading.</summary>
@@ -134,7 +135,7 @@ public sealed class MeterFeed : IMeterFeed
         ApplyConfig(config);
         _links.Join(_surface?.Links);
         _driveCard?.Publishes(_view);
-        _opensLight.Attach();
+        _opensLight?.Attach();
     }
 
     /// <summary>
@@ -164,7 +165,7 @@ public sealed class MeterFeed : IMeterFeed
     public void Detach()
     {
         _detached = true;
-        _opensLight.Detach();
+        _opensLight?.Detach();
         _driveCard?.Release();
         _links.Leave();
         _standsAt = null;
