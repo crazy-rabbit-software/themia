@@ -603,12 +603,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>[S-21591] The list's one class of lead (<see cref="ItemLeads.OfList"/>).</summary>
     private ItemLeadKind? Leads() => _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
 
-    /// <summary>[S-21593] The widest end of items on one line: a bar or a slider stands before it, and every item's parts come and go by it; 0 for any other list.</summary>
+    /// <summary>[S-21593] The widest end of a list's items: a bar or a slider on their one line stands before it, and in every item size their parts come and go by it, all alike; 0 for a table and for cells.</summary>
     private double LineEnd() => Math.Max(LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text));
 
     /// <summary>The widest end of <paramref name="kind"/>.</summary>
     private double LineEnd(ItemEndKind kind)
-        => _style == ItemStyle.ColumnList
+        => _style is ItemStyle.ColumnList or ItemStyle.DenseList or ItemStyle.List
             ? _items.Where(i => i.End?.Kind == kind).Select(i => ItemRows.EndWide(ItemRows.EndOf(i, _draw.Hidden), ItemRuler.Measure)).DefaultIfEmpty().Max() : 0;
 
     /// <summary>[S-21618] The widest name where the items' one line has a slider after it; 0 for any other list.</summary>
