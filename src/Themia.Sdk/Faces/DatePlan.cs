@@ -37,11 +37,12 @@ public sealed record DateSays(
     DateText NumericYear,
     bool YearFirst);
 
-/// <summary>[S-21476] What a date's face is led by, and read by: the day (or the whole date) in figures, or the weekday.</summary>
+/// <summary>[S-21476] What a date's face is led by, and read by: the day (or the whole date) in figures, the weekday, or a small card's day with its month ("30. Sept.").</summary>
 public enum DateShown
 {
     Day,
     Weekday,
+    MonthDay,
 }
 
 /// <summary>[S-21476] A date laid in its card: its lines, the size it is read by and what leads it.</summary>
@@ -127,14 +128,14 @@ public static class DateFace
             var step = FaceRules.CaptionStrong;
             var side = FaceRules.StripSide(w, bare);
             var room = Math.Floor(w - (2 * side));
-            (int Detail, FaceItem Line)[] wordings = numbers
-                ? [(NumberYearAt, Item("day", says.Numeric, step)), (1, Item("day", says.NumericDay, step))]
-                : [(MonthAt, Two("day", says.LineShort, says.MonthDayShort, Caption)), (WeekdayAt, With(says.WeekdayShort)), (WeekdayAt, With(says.WeekdayNarrow))];
-            foreach (var (detail, line) in wordings)
+            (int Detail, FaceItem Line, DateShown Look)[] wordings = numbers
+                ? [(NumberYearAt, Item("day", says.Numeric, step), DateShown.Day), (1, Item("day", says.NumericDay, step), DateShown.Day)]
+                : [(MonthAt, Two("day", says.LineShort, says.MonthDayShort, Caption), DateShown.MonthDay), (WeekdayAt, With(says.WeekdayShort), DateShown.Day), (WeekdayAt, With(says.WeekdayNarrow), DateShown.Day)];
+            foreach (var (detail, line, look) in wordings)
             {
                 if (line.Held <= room)
                 {
-                    yield return new FaceForm(detail, step, (int)DateShown.Day, false, () => FaceRules.Column([line], side, room, h, FacePlace.Middle));
+                    yield return new FaceForm(detail, step, (int)look, false, () => FaceRules.Column([line], side, room, h, FacePlace.Middle));
                 }
             }
 
@@ -155,18 +156,24 @@ public static class DateFace
         private IEnumerable<FaceForm> Narrow()
         {
             var step = FamilyType.Title;
-            var weekday = Item("weekday", says.WeekdayShort, Caption, Quiet);
-            (int Detail, FaceItem[] Items)[] forms =
+
+            // The row of a lower card had the weekday whole, so a card too high for a row keeps it whole.
+            var whole = Item("weekday", says.Weekday, Caption, Quiet);
+            var weekday = h >= TwoLines && w >= FaceRules.Narrow && whole.Held <= _inner ? whole : Item("weekday", says.WeekdayShort, Caption, Quiet);
+
+            // A month too long for its place in Title is said with the day in Body before the two lines fall to one.
+            (int Detail, TypeStep Step, DateShown Look, FaceItem[] Items)[] forms =
             [
-                (MonthAt, [weekday, Item("day", says.MonthDayShort, step, gap: 6, figure: true)]),
-                (MonthAt, [weekday, Item("day", says.Day, step, gap: 6, figure: true), Item("month", says.MonthShort, Caption, Quiet, 6)]),
-                (WeekdayAt, [weekday, Item("day", says.Day, step, gap: 6, figure: true)]),
+                (MonthAt, step, DateShown.MonthDay, [weekday, Item("day", says.MonthDayShort, step, gap: 6, figure: true)]),
+                (MonthAt, step, DateShown.Day, [weekday, Item("day", says.Day, step, gap: 6, figure: true), Item("month", says.MonthShort, Caption, Quiet, 6)]),
+                (MonthAt, FamilyType.BodyStrong, DateShown.MonthDay, [weekday, Item("day", says.MonthDayShort, FamilyType.BodyStrong)]),
+                (WeekdayAt, step, DateShown.Day, [weekday, Item("day", says.Day, step, gap: 6, figure: true)]),
             ];
-            foreach (var (detail, items) in forms)
+            foreach (var (detail, size, look, items) in forms)
             {
                 if (w >= Mark && Fits(items, h - (2 * (bare ? 0 : FamilySpace.S1))))
                 {
-                    yield return Form(detail, step, DateShown.Day, items, FacePlace.Middle);
+                    yield return Form(detail, size, look, items, FacePlace.Middle);
                 }
             }
         }
@@ -289,16 +296,21 @@ public static class DateFace
 
         public DatePlan Page() => Pick("page", WeekAt, at => at.PageForms().Concat(at.PageLine()).Concat(at.Narrow()).Concat(at.Strip(numbers: false)));
 
-        /// <summary>One line: the day, its weekday beside it, then the month and year.</summary>
+        /// <summary>From here a page's row says the year.</summary>
+        private const double PageWide = 160;
+
+        /// <summary>One line, in a card too low for two: the day, its weekday beside it, then the month and year.</summary>
         private IEnumerable<FaceForm> PageLine()
         {
             var step = FamilyType.Title;
             var day = Item("day", says.Day, step, figure: true);
-            foreach (var (detail, weekday, month) in h >= FaceRules.Strip && w >= FaceRules.Narrow ? new[] { (YearAt, says.Weekday, says.MonthYear), (MonthAt, says.Weekday, says.Month), (MonthAt, says.WeekdayShort, says.MonthShort) } : [])
+            foreach (var (detail, weekday, month) in h is >= FaceRules.Strip and < TwoLines && w >= FaceRules.Narrow ? new[] { (YearAt, says.Weekday, says.MonthYear), (MonthAt, says.Weekday, says.Month), (MonthAt, says.WeekdayShort, says.MonthShort) } : [])
             {
                 var name = Item("weekday", weekday, FamilyType.Body);
                 var end = Item("month", month, Caption, Quiet);
-                if (day.Held + name.Held + end.Held + (2 * Gap) <= _inner)
+
+                // The year only where the lines of a card a little higher hold it too.
+                if ((detail < YearAt || w >= PageWide) && day.Held + name.Held + end.Held + (2 * Gap) <= _inner)
                 {
                     yield return new FaceForm(detail, step, (int)DateShown.Day, false, () => FaceRules.Row(
                         [

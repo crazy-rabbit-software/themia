@@ -78,6 +78,18 @@ public sealed class DateTests
     }
 
     [Fact]
+    public void S21482_the_shortest_weekday_tells_the_day_in_every_language()
+    {
+        foreach (var locale in Enum.GetValues<Locale>())
+        {
+            Assert.Equal(7, Enum.GetValues<DayOfWeek>().Select(d => DateWords.Brief(locale, d)).Distinct(StringComparer.Ordinal).Count());
+        }
+
+        Assert.Equal(("Tu", "Th"), (DateWords.Brief(Locale.En, DayOfWeek.Tuesday), DateWords.Brief(Locale.En, DayOfWeek.Thursday)));
+        Assert.Equal("火", DateWords.Brief(Locale.Ja, DayOfWeek.Tuesday));
+    }
+
+    [Fact]
     public void S15804_every_text_is_held_to_its_widest_day_so_the_face_never_changes_with_the_day()
     {
         foreach (var locale in new[] { Locale.En, Locale.De, Locale.Ja })

@@ -32,7 +32,7 @@ public static class DateWords
             LocaleFormat.Integer(locale, day.Day),
             weekday,
             weekdayShort,
-            LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Narrow),
+            Brief(locale, day.DayOfWeek),
             DateStr.Date_Long.Format(locale, ("weekday", weekday), ("date", monthDay)),
             LocaleFormat.Date(locale, day, DateStyle.WeekdayMonthDayShort),
             monthDay,
@@ -68,6 +68,33 @@ public static class DateWords
 
     /// <summary>[S-10801] The whole date, the tooltip in every style: "Monday, November 17, 2026".</summary>
     public static string Full(Locale locale, DateOnly day) => LocaleFormat.Date(locale, day, DateStyle.Full);
+
+    /// <summary>
+    /// [S-21482] The fewest letters that still tell the weekday: the language's narrow name where all seven differ, else the start of the short one, as long
+    /// for every day as the longest needs ("Tu" and "Th", never a "T" that is either).
+    /// </summary>
+    internal static string Brief(Locale locale, DayOfWeek day)
+    {
+        var days = Enum.GetValues<DayOfWeek>();
+        bool Told(Func<DayOfWeek, string> name) => days.Select(name).Distinct(StringComparer.Ordinal).Count() == days.Length;
+        string Narrow(DayOfWeek d) => LocaleFormat.WeekdayName(locale, d, NameWidth.Narrow);
+        string Short(DayOfWeek d) => LocaleFormat.WeekdayName(locale, d, NameWidth.Short);
+        if (Told(Narrow))
+        {
+            return Narrow(day);
+        }
+
+        for (var letters = 2; letters < 4; letters++)
+        {
+            string Start(DayOfWeek d) => new StringInfo(Short(d)) is var text && text.LengthInTextElements > letters ? text.SubstringByTextElements(0, letters) : Short(d);
+            if (Told(Start))
+            {
+                return Start(day);
+            }
+        }
+
+        return Short(day);
+    }
 
     private static string Left(Locale locale, int days) => DateStr.Date_Left.Format(locale, ("days", Strings.Plural(locale, Str.WidgetsB_Habits_Units_Days, days)));
 

@@ -22,9 +22,11 @@ Owning files: everything in this folder: `DateModule.cs` (descriptor, natural si
   weekday and the date on one line, the year and the week at the right inset, else the weekday on 14 to 68 over the date, the week at the end of the date's line where
   there is no third. **Page** has its words over and under the number or beside it,
   whichever draws it larger, up to 136. **Numbers** is one line, or the day over the year and the weekday in a narrow card, the weekday whole where it fits, up to 68. A small card shows the
-  short weekday over the day, with its month where that fits, one under 30 the day alone. A larger card never draws the date smaller and never says less ([S-21472]). On a Transparent ground no
+  short weekday over the day, with its month where that fits (on 14 where the month is too long for 20), one under 30 the day alone. Page is one row only in a card under 60 high. A larger card never draws the date smaller and never says less ([S-21472]). On a Transparent ground no
   room is kept (WR-127). Aligned by the widget's alignment ([S-6581]): Written left, the others centred when nothing was chosen. Tests
   `DatePlanTests.S21476_` walk 20 to 800 on both axes in three languages on both grounds.
+- **[S-21482]** **The shortest weekday tells the day** (`DateWords.Brief`): the language's narrow name where its seven differ, else the first letters of the short one,
+  as many as tell all seven apart: "Tu" and "Th", never a "T" that is either. Tests `DateTests.S21482_`.
 - **[S-21477]** **The week and the days left in the year** join last and leave first: "Week 52, 8 days left this year" under a written date from 130 high, "2026, week 52"
   under a low one. The week is counted by the region's rule, the one shared helper (`WeekOfYear`, root [S-21471]). Tests `DateTests.S21477_`.
 - **[S-15804]** **The date never changes size with the day** (WR-15, owner 2026-11-20: "the clock right now changes its
