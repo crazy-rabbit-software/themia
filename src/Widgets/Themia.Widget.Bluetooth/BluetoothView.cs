@@ -187,7 +187,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         else
         {
             // WR-46: which empty list it is, the message base in place of the items.
-            _list.ShowState(BluetoothItems.State(snapshot.Status, locale));
+            _list.ShowState(BluetoothItems.State(snapshot.Status, locale, Refresh));
         }
     }
 

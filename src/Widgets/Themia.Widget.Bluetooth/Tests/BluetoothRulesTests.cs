@@ -162,6 +162,23 @@ public class BluetoothRulesTests
         Assert.Equal("Could not read the paired devices", BluetoothRules.StatusMessage(BluetoothStatus.Failed, Locale.En));
     }
 
+    [Theory]
+    [InlineData(BluetoothStatus.Loading, "Reading paired devices", "Loading")]
+    [InlineData(BluetoothStatus.NoRadio, "This PC has no Bluetooth radio", "No Bluetooth")]
+    [InlineData(BluetoothStatus.RadioOff, "Bluetooth is turned off", "Bluetooth off", "Off")]
+    [InlineData(BluetoothStatus.PermissionDenied, "Windows has not granted access to the radios", "Not allowed", "Denied")]
+    [InlineData(BluetoothStatus.Failed, "Could not read the paired devices", "Could not load", "Failed")]
+    [InlineData(BluetoothStatus.Ok, "No paired devices", "No devices")]
+    public void S22136_every_state_says_itself_shorter_and_a_failed_read_has_retry(BluetoothStatus status, params string[] wordings)
+    {
+        var tried = 0;
+        var state = BluetoothItems.State(status, Locale.En, () => tried++);
+        Assert.Equal(wordings, state.Wordings);
+        Assert.Equal(status == BluetoothStatus.Failed, state.Action is { Label: "Retry", Glyph: not null });
+        state.Action?.Run();
+        Assert.Equal(status == BluetoothStatus.Failed ? 1 : 0, tried);
+    }
+
     [Fact]
     public void S242_The_connection_state_is_carried_by_words_as_well_as_by_a_dot()
     {

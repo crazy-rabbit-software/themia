@@ -96,6 +96,9 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   `BluetoothLadderTests.S2213x_`, `BluetoothRulesTests.S22131_`, `ListDensityKindsTests.S17470_`.
 - **[S-22135]** **In a small card** (`BluetoothItems.Face`, root [S-22124]): the first device's battery; where it tells none, "4 connected" over
   that device; with none connected its name alone, never a count of none. Tests `BluetoothLadderTests.S22135_`.
+- **[S-22136]** **Which empty list it is, said shorter** (`BluetoothItems.State`, root [S-22523]): "Loading", "No Bluetooth", "Bluetooth off" then
+  "Off", "Not allowed" then "Denied", "Could not load" then "Failed", "No devices". A failed read has Retry, which reads the
+  radios again. Tests `BluetoothRulesTests.S22136_`.
 - **[S-16661]** Its Content tab after Connected only: Shown and order (one checklist, [S-16671]); the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
 - **[S-19970]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `BluetoothConfig`
   is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's item size (Dense on a new
