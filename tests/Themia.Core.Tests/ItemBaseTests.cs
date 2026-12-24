@@ -27,6 +27,17 @@ public sealed class ItemBaseTests
         => ItemLayout.Lay(style, count, width, height, ground, shape ?? BarUnder, cells ?? ItemCells.Base, Grid, first, titles);
 
     [Fact]
+    public void S22167_without_its_subtitle_a_device_item_is_its_name_end_and_bar()
+    {
+        var item = DeviceItems.Drive(Locale.En, new DriveEntry("C:\\", VolumeKind.Fixed, DriveState.Ready, "System", "NTFS", 931 * Gb, 419 * Gb));
+        Assert.Same(item, DeviceItems.Without(item, [ItemPart.Bar]));
+
+        var bare = DeviceItems.Without(item, [ItemPart.Subtitle]);
+        Assert.Empty(bare.Facts!);
+        Assert.Equal((item.Title, item.End, item.Bar), (bare.Title, bare.End, bare.Bar));
+    }
+
+    [Fact]
     public void S16632_a_drive_is_an_item_with_its_name_share_line_and_bar()
     {
         var item = DeviceItems.Drive(Locale.En, new DriveEntry("C:\\", VolumeKind.Fixed, DriveState.Ready, "System", "NTFS", 931 * Gb, 419 * Gb));

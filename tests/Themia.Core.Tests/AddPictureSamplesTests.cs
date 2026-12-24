@@ -16,12 +16,12 @@ public sealed partial class AddPictureSamplesTests
     private static readonly string App = RepoFiles.At("src", "Themia.App");
 
     /// <summary>
-    /// The kinds whose preview has no sample on purpose: an "are you sure?" only, a reading of absence, a pressed look, the meters and the top processes (their sample is the sample PC's
+    /// The kinds whose preview has no sample on purpose: an "are you sure?" only, a reading of absence, a pressed look, the meters, the top processes and the network adapters (their sample is the sample PC's
     /// reading, [S-15744]); and the
     /// single metrics' base (<c>MetricView</c>, [S-14605]), whose families ship their own samples or draw the sample PC; and the
     /// view of the widgets of words (<c>WordsView</c>, [S-21280]), whose kinds ship theirs.
     /// </summary>
-    private static readonly string[] NoSample = ["ScratchpadView", "TopProcessesView", "MetricView", "WordsView"];
+    private static readonly string[] NoSample = ["ScratchpadView", "TopProcessesView", "NetworkAdaptersView", "MetricView", "WordsView"];
 
     private static string Relative(string file) => Path.GetRelativePath(RepoFiles.Root, file).Replace('\\', '/');
 
