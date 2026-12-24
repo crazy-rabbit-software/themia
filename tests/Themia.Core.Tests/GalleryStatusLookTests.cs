@@ -24,6 +24,14 @@ public sealed class GalleryStatusLookTests
         => Assert.Equal(kind, GalleryFormatting.Look(status));
 
     [Fact]
+    public void S6714_gallery_every_failure_only_the_user_mends_leads_to_the_choice_and_none_has_two_ways_out()
+    {
+        var chosen = Enum.GetValues<GalleryStatus>().Where(GalleryFormatting.Chooses).ToArray();
+        Assert.Equal([GalleryStatus.InvalidPath, GalleryStatus.NotFound, GalleryStatus.NotAFolder, GalleryStatus.NotAPicture], chosen.Order());
+        Assert.DoesNotContain(chosen, GalleryFormatting.Retries);
+    }
+
+    [Fact]
     public void S6714_gallery_only_a_failed_read_and_an_unanswered_photo_of_the_day_offer_retry()
     {
         var retried = Enum.GetValues<GalleryStatus>().Where(GalleryFormatting.Retries).ToArray();

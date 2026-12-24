@@ -100,6 +100,10 @@ public static class GalleryFormatting
     /// </summary>
     public static bool Retries(GalleryStatus status) => status is GalleryStatus.Failed or GalleryStatus.Unavailable;
 
+    /// <summary>[S-779] Whether the message leads to the line that chooses the folder or the picture: what was chosen is gone or is not one.</summary>
+    public static bool Chooses(GalleryStatus status)
+        => status is GalleryStatus.InvalidPath or GalleryStatus.NotFound or GalleryStatus.NotAFolder or GalleryStatus.NotAPicture;
+
     /// <summary>
     /// What to say about a scan that produced nothing. Each names the state and, where there is one,
     /// the thing to do about it — a message that only says something went wrong leaves the reader

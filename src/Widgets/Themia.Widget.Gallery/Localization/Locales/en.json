@@ -1,5 +1,11 @@
 {
+  "$englishOnly": [
+    "gallery.chooseFolder",
+    "gallery.choosePicture"
+  ],
   "ctxMenu.refreshImages": "Refresh images",
+  "gallery.chooseFolder": "Choose a folder",
+  "gallery.choosePicture": "Choose a picture",
   "gallery.ctxOpen": "Open",
   "gallery.ctxShowInExplorer": "Show in Explorer",
   "gallery.folderLabel": "Folder",

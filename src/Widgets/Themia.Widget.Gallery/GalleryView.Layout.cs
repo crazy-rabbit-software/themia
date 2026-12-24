@@ -11,6 +11,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Items;
 using Themia.Sdk.Bases.Picture;
 using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI;
@@ -228,14 +229,11 @@ internal sealed partial class GalleryView
 
         // [S-6714] [S-18670] The message: the reason and its advice in one sentence, all of it in the tooltip.
         var sentence = text.Replace('\n', ' ');
-        if (GalleryFormatting.Retries(status))
-        {
-            _view.Say(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, Str.Common_Retry.Text(), RefreshNow, GalleryFormatting.Shorter(Strings.Current, status));
-        }
-        else
-        {
-            _view.Say(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, shorter: GalleryFormatting.Shorter(Strings.Current, status));
-        }
+        var action = GalleryFormatting.Retries(status) ? new ItemStateAction(Str.Common_Retry.Text(), RefreshNow) { Glyph = Glyphs.Refresh }
+            : GalleryFormatting.Chooses(status)
+            ? new ItemStateAction((_config.Source == GallerySource.File ? GalleryStr.Gallery_ChoosePicture : GalleryStr.Gallery_ChooseFolder).Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Folder }
+            : null;
+        _view.Say(new ItemListState(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, action) { Shorter = GalleryFormatting.Shorter(Strings.Current, status) });
     }
 
     /// <summary>
