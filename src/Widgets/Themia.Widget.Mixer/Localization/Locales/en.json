@@ -2,8 +2,11 @@
   "$englishOnly": [
     "mixer.countPlaying",
     "mixer.head.playing",
+    "mixer.noOutput",
     "mixer.noSound",
     "mixer.noneShort",
+    "mixer.notAvailable",
+    "mixer.notConnected",
     "mixer.playingWord"
   ],
   "mixer.cfg.activeLabel": "Only apps playing now",
@@ -18,8 +21,11 @@
     "one": "{count} app playing",
     "other": "{count} apps playing"
   },
+  "mixer.noOutput": "No output",
   "mixer.noSound": "No sound",
   "mixer.noneShort": "No app is playing",
+  "mixer.notAvailable": "Not available",
+  "mixer.notConnected": "Not connected",
   "mixer.playingWord": "playing",
   "mixer.systemSounds": "System sounds",
   "mixer.unknownApp": "Unknown app",

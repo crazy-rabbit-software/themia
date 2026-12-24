@@ -20,21 +20,20 @@ internal sealed partial class MixerSmallView : PlacedPanel
     private string _title = string.Empty;
     private bool _bare;
     private bool _pictures;
-    private string? _problem;
 
     /// <param name="icon">An app's icon at the family's small size.</param>
     public MixerSmallView(Func<MixerRow, FrameworkElement> icon) => _icon = icon;
 
-    /// <summary>Show the apps that are <paramref name="heard"/>, in the list's order; <paramref name="pictures"/> whether one of them has an icon to show, <paramref name="problem"/> why there is no sound to list.</summary>
-    public void Show(IReadOnlyList<MixerRow> heard, string title, bool bare, bool pictures, string? problem)
+    /// <summary>Show the apps that are <paramref name="heard"/>, in the list's order; <paramref name="pictures"/> whether one of them has an icon to show.</summary>
+    public void Show(IReadOnlyList<MixerRow> heard, string title, bool bare, bool pictures)
     {
-        (_heard, _title, _bare, _pictures, _problem) = (heard, title, bare, pictures, problem);
+        (_heard, _title, _bare, _pictures) = (heard, title, bare, pictures);
         Again();
     }
 
     protected override void Lay(double width, double height)
     {
-        var plan = MixerCard.Small(width, height, _ruler.Wide, _bare, _title, _heard.Count, _pictures, _problem);
+        var plan = MixerCard.Small(width, height, _ruler.Wide, _bare, _title, _heard.Count, _pictures);
         _texts.Draw(plan.Texts, Put);
         Put(_silent, plan.Glyph);
         for (var i = 0; i < plan.Icons.Count; i++)

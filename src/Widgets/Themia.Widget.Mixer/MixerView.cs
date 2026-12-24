@@ -70,7 +70,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     private string? _cursor;
 
     /// <summary>[S-1940] Why there is no device to mix (none, the chosen one gone, Core Audio silent), or null while there is.</summary>
-    private string? _unavailable;
+    private ItemListState? _unavailable;
 
     private bool _attached;
 
@@ -245,13 +245,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         // [S-21021] A low or narrow card has room for the lines, not for the names over them.
         var density = Low || MixerCard.OnlyLines(_area.Width) ? ItemDensity.Compact : _config.Density;
         _list.Arrangement = ItemDensities.Style(density);
-        _unavailable = snapshot.Status switch
-        {
-            AudioStatus.Ready => null,
-            AudioStatus.DeviceMissing => MixerStr.WidgetsB_Mixer_DeviceMissing.Format(("device", AudioRules.DeviceName(_config.DeviceId, snapshot.Devices, _config.DeviceName))),
-            AudioStatus.NoDevice => MixerStr.WidgetsB_Mixer_NoDevice.Text(),
-            _ => MixerStr.WidgetsB_Mixer_Unavailable.Text(),
-        };
+        _unavailable = MixerItems.State(snapshot.Status, AudioRules.DeviceName(_config.DeviceId, snapshot.Devices, _config.DeviceName));
 
         // [S-20415] Rolled up, the head says how many apps are playing.
         var playing = _unavailable is null ? MixerItems.Playing(snapshot.Sessions) : 0;
@@ -304,14 +298,20 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         _shown = shown;
         _order = [.. shown.Keys];
         var pictures = PartRules.Shows(_config, MixerPart.Icons) && shown.Values.Any(s => s.Row.Path is { Length: > 0 });
-        _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, _ground == WidgetGround.Transparent, pictures, _unavailable);
-        var none = shown.Count == 0;
+        _small.Show(_unavailable is null ? PlayingApps.Heard(snapshot.Sessions) : [], title, _ground == WidgetGround.Transparent, pictures);
+        var none = _unavailable is null && shown.Count == 0;
         _none.Visibility = none ? Visibility.Visible : Visibility.Collapsed;
         _list.Visibility = none ? Visibility.Collapsed : Visibility.Visible;
+        if (_unavailable is { } state)
+        {
+            _list.ShowState(state);
+            return;
+        }
+
         if (none)
         {
             // [S-19762] One line where the first app would stand.
-            _none.Text = _unavailable ?? (_area.Width >= CardForms.Of(180) ? MixerStr.Mixer_Empty : MixerStr.Mixer_NoSound).Text();
+            _none.Text = (_area.Width >= CardForms.Of(180) ? MixerStr.Mixer_Empty : MixerStr.Mixer_NoSound).Text();
             _none.Margin = new Thickness(CardForms.Side(_ground == WidgetGround.Transparent), CardForms.Middle(CardForms.Row, FamilyType.Body.LineHeight), CardForms.Side(_ground == WidgetGround.Transparent), 0);
             _list.Show([], MixerItems.Draw);
             return;
