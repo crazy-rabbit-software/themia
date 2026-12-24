@@ -93,7 +93,9 @@ internal sealed partial class AirMetricView : MetricView
 {
     private readonly AirFactKind _fact;
     private readonly SkyFeed<AirInterest, AirReading> _feed;
+    private readonly SkyFeed<AirHoursInterest, AirHours> _hours;
     private AirMetricConfig _config;
+    private Func<DateTimeOffset> _clock = () => DateTimeOffset.Now;
 
     public AirMetricView(IWidgetHost host, AirFactKind fact)
         : base(host, AirKinds.Of(fact.ToString()))
@@ -104,26 +106,44 @@ internal sealed partial class AirMetricView : MetricView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Air, host.Weather.Show),
             () => AirInterests.For(_config),
             Render);
+
+        // [S-22404] The coming hours, from the same answers, for a box that says anything besides the reading; no other box asks.
+        _hours = new(
+            () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.AirHours, host.Weather.Show),
+            () => Reach.Context ? _config.HoursInterest(OnlineCadence.Air(UpdateCadence.Current)) : null,
+            Render);
     }
 
     /// <summary>[S-730] Refresh: the network now.</summary>
     protected override IReadOnlyList<WidgetAction> OwnActions =>
-        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), _feed.Refresh)] : [];
+        _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh)] : [];
+
+    private void Refresh()
+    {
+        _hours.Refresh();
+        _feed.Refresh();
+    }
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)
     {
         _config = Own(config);
         _feed.Attach(ticker, TimeSpan.FromMinutes(1));
+        _hours.Attach(ticker, TimeSpan.FromMinutes(1));
         OnApply(config);
     }
 
     protected override void OnApply(WidgetConfig config)
     {
         _config = Own(config);
+        _hours.Reload();
         _feed.Reload();
     }
 
-    protected override void OnDetach() => _feed.Detach();
+    protected override void OnDetach()
+    {
+        _feed.Detach();
+        _hours.Detach();
+    }
 
     /// <summary>The card's config, or its kind's default for one that is not (never another reading's).</summary>
     private AirMetricConfig Own(WidgetConfig config)
@@ -140,15 +160,20 @@ internal sealed partial class AirMetricView : MetricView
             // the reason its context.
             if (!PresentFault(_feed.Status, _feed.Refresh))
             {
-                Present(MetricRules.Unread(Kind, OnlineParts.Caption(_feed.Status)));
+                Present(AirRecord.Unread(_fact, IndexScale(_config), OnlineParts.Caption(_feed.Status)));
             }
 
             return;
         }
 
         PresentFault(FetchStatus.Ok, _feed.Refresh);
+        var record = new AirRecord(_fact, air, Reach.Context ? _hours.Held?.Value : null, IndexScale(_config), _clock(), TimeZoneInfo.Local);
+        if (Kind.Hours is { } hours)
+        {
+            record = record with { Spans = (hours.Of(_config.Span, wide: false), hours.Of(_config.Span, wide: true)) };
+        }
 
-        Present(MetricRules.Plain(Kind, AirFactRules.Value(_fact, air, IndexScale(_config))) with { Stale = OnlineParts.Since(held) });
+        Present(record.Card() with { Stale = OnlineParts.Since(held), Where = _config.LocationName });
     }
 }
 

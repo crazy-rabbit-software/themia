@@ -17,24 +17,26 @@ public sealed class AirMetricTests
         => AirQualityWire.Parse("{\"current\":{\"time\":1760000400,\"interval\":3600" + body + "}}").Value!;
 
     [Fact]
-    public void S11135_a_reading_is_its_value_and_one_not_sent_is_the_dash()
+    public void S11135_a_reading_is_its_number_and_one_not_sent_is_none()
     {
         var air = Air(",\"european_aqi\":25,\"pm2_5\":7.7,\"pm10\":11.9,\"uv_index\":2.5");
 
-        Assert.Equal("12 µg/m³", AirFactRules.Value(AirFactKind.Pm10, air));
-        Assert.StartsWith("2.5 · ", AirFactRules.Value(AirFactKind.Uv, air), StringComparison.Ordinal);
-        Assert.Equal(AirFactRules.Missing, AirFactRules.Value(AirFactKind.Ozone, air));
-        Assert.Equal(AirFactRules.Missing, AirFactRules.Value(AirFactKind.Birch, air));
+        Assert.Equal(11.9, AirFactRules.Now(AirFactKind.Pm10, air));
+        Assert.Equal(2.5, AirFactRules.Now(AirFactKind.Uv, air));
+        Assert.Equal(25, AirFactRules.Now(AirFactKind.Index, air));
+        Assert.Null(AirFactRules.Now(AirFactKind.Ozone, air));
+        Assert.Null(AirFactRules.Now(AirFactKind.Birch, air));
+        Assert.Null(AirFactRules.Now(AirFactKind.Pollen, air));
     }
 
     [Fact]
-    public void S11135_the_pollen_reading_names_the_worst_and_a_type_s_its_level()
+    public void S11135_all_pollen_is_the_worst_s_count_not_the_largest()
     {
-        var air = Air(",\"european_aqi\":25,\"alder_pollen\":0,\"birch_pollen\":140,\"grass_pollen\":22,\"mugwort_pollen\":0,\"olive_pollen\":0,\"ragweed_pollen\":0");
+        var air = Air(",\"european_aqi\":25,\"alder_pollen\":0,\"birch_pollen\":40,\"grass_pollen\":0,\"mugwort_pollen\":0,\"olive_pollen\":0,\"ragweed_pollen\":25");
 
-        Assert.Equal($"{AirFactRules.PollenName(PollenType.Birch)} · {AirFactRules.Level(PollenLevel.High)}", AirFactRules.Value(AirFactKind.Pollen, air));
-        Assert.Equal(AirFactRules.Level(PollenLevel.Moderate), AirFactRules.Value(AirFactKind.Grass, air));
-        Assert.Equal(AirFactRules.Level(PollenLevel.None), AirFactRules.Value(AirFactKind.Alder, air));
+        Assert.Equal(25, AirFactRules.Now(AirFactKind.Pollen, air));
+        Assert.Equal(40, AirFactRules.Now(AirFactKind.Birch, air));
+        Assert.Equal(0, AirFactRules.Now(AirFactKind.Alder, air));
     }
 
     [Fact]

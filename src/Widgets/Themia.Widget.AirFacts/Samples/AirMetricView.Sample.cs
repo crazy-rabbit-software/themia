@@ -13,7 +13,7 @@ internal sealed partial class AirMetricView : IWidgetSample
 {
     public Task ShowSampleAsync()
     {
-        HoldSample(SampleReading(poor: false), FetchStatus.Ok);
+        HoldSample(SampleReading(poor: false), SampleAhead(poor: false), FetchStatus.Ok);
         return Task.CompletedTask;
     }
 
@@ -32,18 +32,38 @@ internal sealed partial class AirMetricView : IWidgetSample
         return new Fetched<AirReading>(FetchStatus.Ok, AirQualityWire.Parse(json).Value, null, SampleDay.MinutesAgo(12));
     }
 
-    /// <summary>The sample place, and <paramref name="reading"/> held as the feed's answer.</summary>
-    internal void HoldSample(Fetched<AirReading>? reading, FetchStatus status)
+    /// <summary>The sample place's coming hours; <paramref name="poor"/>: a bad day that clears by the next evening.</summary>
+    internal static Fetched<AirHours> SampleAhead(bool poor)
+    {
+        var air = SampleHours.Air();
+        if (poor)
+        {
+            air = new AirHours([.. air.Hours.Select((hour, i) =>
+            {
+                // Worst in the next hours, then down to a fair day.
+                var share = i < 8 ? 1 + (0.1 * Math.Sin(i)) : Math.Max(0.3, 1 - ((i - 8) * 0.7 / 28));
+                double Of(double worst) => Math.Round(worst * share, 1);
+                return hour with { EuropeanAqi = Math.Round(Of(72)), UsAqi = Math.Round(Of(118)), Pm25 = Of(48.6), Pm10 = Of(71.2), Ozone = Of(131) };
+            })]);
+        }
+
+        return new Fetched<AirHours>(FetchStatus.Ok, air, null, SampleDay.MinutesAgo(12));
+    }
+
+    /// <summary>The sample place, <paramref name="reading"/> held as the feed's answer and <paramref name="hours"/> as its hours'.</summary>
+    internal void HoldSample(Fetched<AirReading>? reading, Fetched<AirHours>? hours, FetchStatus status, double longitude = SamplePlace.Longitude)
     {
         var config = (AirMetricConfig)AirKinds.Of(_fact.ToString()).Create();
         config.Latitude = SamplePlace.Latitude;
-        config.Longitude = SamplePlace.Longitude;
+        config.Longitude = longitude;
         config.LocationName = SamplePlace.LocationName;
         config.Span = _config.Span;
         _config = config;
+        _clock = () => SampleDay.Now;
 
         // [S-15712] The sample stands at the sample place: a click opens the forecast there, so the item lights.
         OpenFor(config);
+        _hours.Preview(hours, status);
         _feed.Preview(reading, status);
     }
 }

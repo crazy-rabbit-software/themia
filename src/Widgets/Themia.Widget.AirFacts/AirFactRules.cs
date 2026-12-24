@@ -4,6 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Facts;
 using Themia.App.Shell;
 
 namespace Themia.Widget.AirFacts;
@@ -27,38 +28,44 @@ public enum AirFactKind
     Olive,
     Ragweed,
 
-    /// <summary>[S-14714] The air quality index and its band, "25 · Fair", on the place's scale ([S-5103]: European or US).</summary>
+    /// <summary>[S-14714] The air quality index and its band, "Fair 25", on the place's scale ([S-5103]: European or US).</summary>
     Index,
 }
 
-/// <summary>
-/// [S-5105] [S-5106] [S-11135] [S-14680] The air's readings from the air answer, through the SDK's
-/// <see cref="AirQualityRules"/> (the index's own): UV "2.5 · Low", a concentration in µg/m³ (a whole
-/// number from 10, one decimal under it), the worst pollen "Grass · Moderate" or "None in the air", one
-/// pollen's level. A reading the service did not send (no pollen forecast outside Europe) is the em dash.
-/// </summary>
+/// <summary>[S-11135] [S-14680] Which reading of the air answer a kind shows, and its number as the card writes it.</summary>
 public static class AirFactRules
 {
     public static IReadOnlyList<AirFactKind> All { get; } = Enum.GetValues<AirFactKind>();
 
-    public const string Missing = "—";
+    /// <summary>The unit of the pollutants and of the pollens, with the space before it where it has one.</summary>
+    public const string Dust = " µg/m³", Grains = "/m³";
 
     /// <summary>The air's glyph (U+EC0A, a leaf): the index's, the pollen's.</summary>
     public static readonly string Leaf = Glyphs.EnergySaver;
 
-    public static string Name(AirFactKind kind) => kind switch
+    /// <summary>[S-21973] Whether the service sends a reading hour by hour, so its card can say what comes: the index and the pollutants.</summary>
+    public static bool HasHours(AirFactKind kind) => kind is AirFactKind.Index || Guide(kind) is not null;
+
+    /// <summary>[S-22405] The WHO's guide for a pollutant, in µg/m³ (<see cref="FactLevels"/>); null: it has none here.</summary>
+    public static double? Guide(AirFactKind kind) => kind switch
     {
-        AirFactKind.Uv => AirFactsStr.Online_Air_Uv.Text(),
-        AirFactKind.Pm25 => AirFactsStr.Online_Air_Pm25.Text(),
-        AirFactKind.Pollen => AirFactsStr.Online_Air_Pollen.Text(),
-        AirFactKind.Pm10 => AirFactsStr.Online_Air_Pm10.Text(),
-        AirFactKind.Ozone => AirFactsStr.Online_Air_Ozone.Text(),
-        AirFactKind.Index => AirFactsStr.AirFacts_AirIndex_Label.Text(),
-        _ => PollenName(Type(kind)),
+        AirFactKind.Pm25 => FactLevels.Pm25Guide,
+        AirFactKind.Pm10 => FactLevels.Pm10Guide,
+        AirFactKind.Ozone => FactLevels.OzoneGuide,
+        _ => null,
     };
 
-    /// <summary>[S-21973] Whether the service sends a reading hour by hour, so its card can have the days ahead as its graph: the index and the pollutants.</summary>
-    public static bool HasHours(AirFactKind kind) => kind is AirFactKind.Index or AirFactKind.Pm25 or AirFactKind.Pm10 or AirFactKind.Ozone;
+    /// <summary>The pollen a kind of one pollen shows; null: it is no such kind.</summary>
+    public static PollenType? Pollen(AirFactKind kind) => kind switch
+    {
+        AirFactKind.Alder => PollenType.Alder,
+        AirFactKind.Birch => PollenType.Birch,
+        AirFactKind.Grass => PollenType.Grass,
+        AirFactKind.Mugwort => PollenType.Mugwort,
+        AirFactKind.Olive => PollenType.Olive,
+        AirFactKind.Ragweed => PollenType.Ragweed,
+        _ => null,
+    };
 
     /// <summary>[S-14603] A reading's figure in one of the service's hours, null where the hours carry none; the index on <paramref name="scale"/>.</summary>
     public static double? Hourly(AirFactKind kind, AirHour hour, AirQualityScale scale = AirQualityScale.European)
@@ -74,100 +81,29 @@ public static class AirFactRules
         };
     }
 
-    /// <summary>[S-11135] A reading in words, on <paramref name="scale"/> for the index; <see cref="Missing"/> where the service sent none.</summary>
-    public static string Value(AirFactKind kind, AirReading air, AirQualityScale scale = AirQualityScale.European)
+    /// <summary>[S-11135] The number a kind shows now, the index's on <paramref name="scale"/>; null where the service sent none. All pollens: the worst one's.</summary>
+    public static double? Now(AirFactKind kind, AirReading air, AirQualityScale scale = AirQualityScale.European)
     {
         ArgumentNullException.ThrowIfNull(air);
         return kind switch
         {
-            AirFactKind.Index => AirQualityRules.Index(air, scale) is { } index ? IndexReading(scale, index) : Missing,
-            AirFactKind.Uv => air.Uv is { } uv ? UvReading(uv) : Missing,
-            AirFactKind.Pm25 => air.Pm25 is { } pm25 ? Concentration(pm25) : Missing,
-            AirFactKind.Pm10 => air.Pm10 is { } pm10 ? Concentration(pm10) : Missing,
-            AirFactKind.Ozone => air.Ozone is { } ozone ? Concentration(ozone) : Missing,
-            AirFactKind.Pollen => AirQualityRules.HasPollen(air) ? PollenSummary(AirQualityRules.Pollen(air)) : Missing,
-            _ => air.Pollen.TryGetValue(Type(kind), out var grains) ? Level(AirQualityRules.Level(Type(kind), grains)) : Missing,
+            AirFactKind.Index => AirQualityRules.Index(air, scale),
+            AirFactKind.Uv => air.Uv,
+            AirFactKind.Pm25 => air.Pm25,
+            AirFactKind.Pm10 => air.Pm10,
+            AirFactKind.Ozone => air.Ozone,
+            AirFactKind.Pollen => !AirQualityRules.HasPollen(air) ? null
+                : AirQualityRules.Pollen(air) is [var worst, ..] ? air.Pollen[worst.Type] : 0,
+            _ => air.Pollen.TryGetValue(Pollen(kind)!.Value, out var grains) ? grains : null,
         };
     }
 
-    /// <summary>The pollen a row names.</summary>
-    private static PollenType Type(AirFactKind kind) => kind switch
+    /// <summary>[S-11135] A number as the card writes it: a pollutant with one decimal under 10, every other whole.</summary>
+    public static string Number(Locale locale, AirFactKind kind, double value)
     {
-        AirFactKind.Alder => PollenType.Alder,
-        AirFactKind.Birch => PollenType.Birch,
-        AirFactKind.Grass => PollenType.Grass,
-        AirFactKind.Mugwort => PollenType.Mugwort,
-        AirFactKind.Olive => PollenType.Olive,
-        _ => PollenType.Ragweed,
-    };
-
-    public static string Uv(UvLevel level) => (level switch
-    {
-        UvLevel.Low => AirFactsStr.Online_Air_UvLevel_Low,
-        UvLevel.Moderate => AirFactsStr.Online_Air_UvLevel_Moderate,
-        UvLevel.High => AirFactsStr.Online_Air_UvLevel_High,
-        UvLevel.VeryHigh => AirFactsStr.Online_Air_UvLevel_VeryHigh,
-        _ => AirFactsStr.Online_Air_UvLevel_Extreme,
-    }).Text();
-
-    /// <summary>[S-5105] "2.5 · Low": one decimal, as the services publish it, and the category.</summary>
-    public static string UvReading(double index)
-        => $"{LocaleFormat.Number(index, 1)} · {Uv(AirQualityRules.Uv(index))}";
-
-    /// <summary>[S-14714] The index and its band on <paramref name="scale"/>: "25 · Fair" (the air widget's words, [S-5104]).</summary>
-    public static string IndexReading(AirQualityScale scale, double index)
-        => $"{LocaleFormat.Number(index, 0)} · {Band(scale, AirQualityRules.Band(scale, index))}";
-
-    /// <summary>[S-5104] A band's name on <paramref name="scale"/>: the European words, or the US index's.</summary>
-    public static string Band(AirQualityScale scale, AirBand band) => (scale == AirQualityScale.Us
-        ? band switch
-        {
-            AirBand.Best => AirFactsStr.Online_Air_Us_Band0,
-            AirBand.Second => AirFactsStr.Online_Air_Us_Band1,
-            AirBand.Third => AirFactsStr.Online_Air_Us_Band2,
-            AirBand.Fourth => AirFactsStr.Online_Air_Us_Band3,
-            AirBand.Fifth => AirFactsStr.Online_Air_Us_Band4,
-            _ => AirFactsStr.Online_Air_Us_Band5,
-        }
-        : band switch
-        {
-            AirBand.Best => AirFactsStr.Online_Air_Eu_Band0,
-            AirBand.Second => AirFactsStr.Online_Air_Eu_Band1,
-            AirBand.Third => AirFactsStr.Online_Air_Eu_Band2,
-            AirBand.Fourth => AirFactsStr.Online_Air_Eu_Band3,
-            AirBand.Fifth => AirFactsStr.Online_Air_Eu_Band4,
-            _ => AirFactsStr.Online_Air_Eu_Band5,
-        }).Text();
-
-    /// <summary>A concentration in µg/m³, a whole number from 10 up, one decimal below.</summary>
-    public static string Concentration(double value)
-        => $"{LocaleFormat.Number(value, value < 10 ? 1 : 0)} µg/m³";
-
-    public static string PollenName(PollenType type) => (type switch
-    {
-        PollenType.Alder => AirFactsStr.Online_Air_PollenType_Alder,
-        PollenType.Birch => AirFactsStr.Online_Air_PollenType_Birch,
-        PollenType.Grass => AirFactsStr.Online_Air_PollenType_Grass,
-        PollenType.Mugwort => AirFactsStr.Online_Air_PollenType_Mugwort,
-        PollenType.Olive => AirFactsStr.Online_Air_PollenType_Olive,
-        _ => AirFactsStr.Online_Air_PollenType_Ragweed,
-    }).Text();
-
-    /// <summary>A pollen's level; none in the air is "None in the air".</summary>
-    public static string Level(PollenLevel level) => (level switch
-    {
-        PollenLevel.High => AirFactsStr.Online_Air_PollenLevel_High,
-        PollenLevel.Moderate => AirFactsStr.Online_Air_PollenLevel_Moderate,
-        PollenLevel.Low => AirFactsStr.Online_Air_PollenLevel_Low,
-        _ => AirFactsStr.Online_Air_PollenNone,
-    }).Text();
-
-    /// <summary>[S-5106] The worst pollen and its level, "Grass · Moderate", or "None in the air".</summary>
-    public static string PollenSummary(IReadOnlyList<(PollenType Type, PollenLevel Level)> pollen)
-    {
-        ArgumentNullException.ThrowIfNull(pollen);
-        return pollen.Count == 0
-            ? AirFactsStr.Online_Air_PollenNone.Text()
-            : $"{PollenName(pollen[0].Type)} · {Level(pollen[0].Level)}";
+        var tenth = Math.Round(value, 1, MidpointRounding.AwayFromZero);
+        return Guide(kind) is not null && tenth < 10
+            ? LocaleFormat.Number(locale, tenth, 1)
+            : LocaleFormat.Integer(locale, (long)Math.Round(value, MidpointRounding.AwayFromZero));
     }
 }
