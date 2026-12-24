@@ -17526,6 +17526,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   of the title do not fit beside it. The kind's parts give way before the phrase does. The figure is the phrase's first number with its percent
   sign, or what the kind says (`HeadView.PhraseFigure`); a phrase without one leaves before the title gives anything up. A wider bar never says
   less, so a button stands only where the whole phrase does. Tests `ListItemTests.S22485_`.
+- **[S-22488]** **A phrase without a figure** (`HeadPhrase.NoFigure`, given as `HeadView.PhraseFigure`): where a number in the phrase is no answer
+  ("Week 52" beside the title "December 2026"), the kind says so, and the phrase leaves before the title gives anything up. Test
+  `ListItemTests.S22488_`.
 - **[S-21130]** **A mark and more words in the title bar**: a kind may stand a 16 mark before the title (`HeadView.Lead`, a company's logo)
   and, after it in the secondary text, what the title is short for (`HeadView.More`, the company of a symbol). The words stand only whole, beside
   all else the bar has with a button's room to spare for the status, so nothing gives way for them; the mark leaves before the title gives

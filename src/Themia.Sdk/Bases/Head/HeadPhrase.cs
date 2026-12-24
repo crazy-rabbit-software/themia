@@ -12,9 +12,15 @@ namespace Themia.Sdk.Bases.Head;
 public static partial class HeadPhrase
 {
     /// <summary>
+    /// [S-22488] Given as the figure: the phrase has none, whatever numbers are in it ("Week 52" beside a title that is the date itself). It then leaves
+    /// before the title gives anything up.
+    /// </summary>
+    public static ItemFact NoFigure { get; } = new(string.Empty);
+
+    /// <summary>
     /// [S-22485] The wordings of <paramref name="phrase"/>, fullest first: the whole of it, its first part ("1 late"), its figure ("1") in its own
     /// role. The figure is the first number of the first part, a percent sign with it, unless the kind says another (<paramref name="figure"/>: a
-    /// length of time, a size with its unit). <c>Figured</c>: the last is a figure, the answer that outlasts the title's letters.
+    /// length of time, a size with its unit) or that there is none (<see cref="NoFigure"/>). <c>Figured</c>: the last is a figure, the answer that outlasts the title's letters.
     /// </summary>
     public static (IReadOnlyList<ItemFact> Words, bool Figured) Wordings(ItemFact? phrase, ItemFact? figure = null)
     {
@@ -30,7 +36,7 @@ public static partial class HeadPhrase
             words.Add(first);
         }
 
-        var least = figure is { IsEmpty: false } ? figure : Figure(first);
+        var least = figure is null ? Figure(first) : figure.IsEmpty ? null : figure;
         if (least is not null && least.Text != words[^1].Text)
         {
             words.Add(least);
