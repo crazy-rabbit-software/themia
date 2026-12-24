@@ -116,4 +116,11 @@ public static class RenderCommandLine
 
     /// <summary>A check's exit code: <see cref="Crashed"/> when it threw, <see cref="Failed"/> on any failure, else <see cref="Passed"/>.</summary>
     public static int Verdict(int failures, bool crashed) => crashed ? Crashed : failures > 0 ? Failed : Passed;
+
+    /// <summary>
+    /// [S-69] The exit code of a command that ran: <see cref="Crashed"/> when the UI thread threw something nobody caught
+    /// while it ran (a layout cycle is one), whatever the command made of its own run; else the command's own. The app
+    /// keeps its desktop alive over such a throw, so a render would otherwise draw a half-laid card and call it drawn.
+    /// </summary>
+    public static int Outcome(int code, int unhandled) => unhandled > 0 && code is Passed or Failed ? Crashed : code;
 }

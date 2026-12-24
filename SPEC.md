@@ -798,7 +798,9 @@ busy desktop ([S-6601]), Debug, private bytes.
 - **[S-69]** **The renders and checks are one command surface.** `Themia.exe --render <name> …` draws off-screen
   to files and exits; `Themia.exe --check <name> …` runs a check, says each expectation `ok` or `FAIL` (stdout and
   its text file), ends with `<name>: PASS`, `<name>: FAIL (n)` or `<name>: CRASHED`, and exits with its verdict. Every
-  command exits 0 drawn or passed, 1 on a failure (a render that could not draw what it was asked), 2 when it threw,
+  command exits 0 drawn or passed, 1 on a failure (a render that could not draw what it was asked), 2 when it threw
+  (also when its UI thread threw something nobody caught while it ran, a layout cycle for one: the app carries on over
+  such a throw, a render says `render: unhandled on the UI thread: …` and never calls the half-laid card drawn),
   64 on a wrong command line (an unknown name, a missing or wrong argument: nothing ran; the usage is printed). The
   verb is the first argument only ([S-68]); the name follows it. The commands are one registry (`RenderCommands`;
   Core's `RenderCommandLine` parses and holds the codes): `--render list` prints each with its usage, so the list of

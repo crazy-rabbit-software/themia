@@ -229,6 +229,9 @@ public partial class App : Application
     {
         Log.Error(Scope, "unhandled exception on the UI thread", e.Exception);
 
+        // [S-69] A render or check says it and exits as crashed: it must not call a half-laid card drawn.
+        Shell.RenderCommands.Unhandled(e.Exception);
+
         // Keep the widget layer alive. A throw while painting one widget should not take the whole
         // desktop down; the error is recorded and the surface carries on.
         e.Handled = true;
