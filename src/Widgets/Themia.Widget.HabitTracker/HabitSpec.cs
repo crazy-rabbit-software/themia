@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 namespace Themia.Widget.HabitTracker;
 
@@ -96,6 +97,14 @@ public static class HabitSpec
             HabitSays.Named => FactValue.Of(HabitTrackerStr.HabitTracker_Word.Format(locale, ("count", count)), count),
             HabitSays.Phrase => FactValue.Of(HabitTrackerStr.HabitTracker_Word.Format(locale, ("count", Counted(count, cadence, locale))), count),
         };
+    }
+
+    /// <summary>[S-20439] What the rolled-up title bar says, the longest way first: "3/5 today", "3/5"; <paramref name="most"/>: as wide as it can become.</summary>
+    public static IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(HabitRecord record, HabitCadence cadence, Locale locale, bool most = false)
+    {
+        ArgumentNullException.ThrowIfNull(record);
+        var count = HabitWords.Count(locale, most ? record.Habits.Count : record.DoneAt(0), record.Habits.Count);
+        return [HabitFigure.Runs(FactValue.Of(Counted(count, cadence, locale), count)), HabitFigure.Runs(FactValue.Plain(count))];
     }
 
     private static string Counted(string count, HabitCadence cadence, Locale locale)

@@ -39,16 +39,13 @@ internal sealed partial class HabitHistoryCard : PlacedPanel
     private readonly TextBlock _subject = Words();
     private readonly TextBlock _span = Words();
     private readonly TextBlock _least = Words();
-    private readonly TextBlock _order = Words(ColourRole.TextTertiary);
     private readonly TextBlock _more = Words(ColourRole.TextTertiary);
     private readonly TextBlock _none = Words();
     private readonly TextBlock _all = Words();
     private readonly List<Border> _shades = [];
     private readonly HabitSquares _weeks = new();
     private readonly HabitBars _bars = new();
-    private readonly FactRowsView _rows = new();
-    private readonly List<(TextBlock Name, ChartBar Bar, TextBlock Count)> _narrow = [];
-    private readonly List<TextBlock> _columns = [];
+    private readonly HabitLinesView _rows = new();
     private readonly List<(TextBlock Name, TextBlock Run, HabitSquares Weeks)> _blocks = [];
     private readonly List<TextBlock> _letters = [];
     private readonly List<TextBlock> _months = [];
@@ -100,6 +97,13 @@ internal sealed partial class HabitHistoryCard : PlacedPanel
         Again();
     }
 
+    /// <summary>The view is gone: every square, and the rows' fade.</summary>
+    public void Detach()
+    {
+        Clear();
+        _rows.Dispose();
+    }
+
     /// <summary>Let go of every square.</summary>
     public void Clear()
     {
@@ -129,13 +133,11 @@ internal sealed partial class HabitHistoryCard : PlacedPanel
         var all = HabitHistoryStr.HabitHistory_All.Text();
         var words = (None: _ruler.Wide(none, FamilyType.Caption), All: _ruler.Wide(all, FamilyType.Caption));
         var subject = HabitHistoryStr.HabitHistory_Subject.Text();
-        var first = HabitHistoryStr.HabitHistory_LeastFirst.Text();
         double Widest(HabitSays says) => HabitWriting.Wide(_ruler, HabitHistoryWords.Most(says, locale, facts.Cadence), FamilyType.Body);
         var texts = new HistoryTexts(
             new HabitTexts(Widest(HabitSays.Named), Widest(HabitSays.Phrase), _ruler.Wide(subject, FamilyType.Caption),
                 _ruler.Wide(HabitPeriods.Units(facts.Cadence.Period, HabitRecord.Window), FamilyType.Caption)),
             words.None + words.All + (2 * FamilySpace.S1) + (HabitShades.Strengths.Count * LegendStep) + LegendStep - LegendCell,
-            Math.Ceiling(_ruler.Wide(first, FamilyType.Caption)) + 1,
             _ruler.Wide(HabitHistoryStr.HabitHistory_LeastBefore.Text(), FamilyType.Caption) + CardForms.Of(LeastNameRoom));
 
         var today = HabitPeriods.Day(record.Periods[0], facts.Cadence.Period);
@@ -166,17 +168,23 @@ internal sealed partial class HabitHistoryCard : PlacedPanel
             Legend(Up(plan.Legend), none, all, words, plan.Worded);
         }
 
-        // Habits all done as often as each other have no least one, and no order.
+        // Habits all done as often as each other have no least one.
         var order = record.LeastFirst;
         if (record.DoneIn(order[0], HabitRecord.Window) < record.DoneIn(order[^1], HabitRecord.Window))
         {
             Say(_least, HabitHistoryStr.HabitHistory_Least.Format(("name", record.Habits[order[0]].Name)), Up(plan.Least), plan.Least.Y > plan.Legend.Y ? TextAlignment.Left : TextAlignment.Right);
-            Say(_order, first, Up(plan.Order), plan.Order.Y > plan.Legend.Y ? TextAlignment.Left : TextAlignment.Right);
         }
 
         if (plan.Shown > 0)
         {
-            Rows(facts, plan, Up(plan.Rows), Up(plan.Legend), order, width);
+            if (plan.Columns)
+            {
+                _rows.Titles(facts, order, plan.Rows.Width);
+                Put(_rows.Heads, Up(plan.Rows with { Y = plan.Titles, Height = Math.Ceiling(FamilyType.Caption.LineHeight) }));
+            }
+
+            _rows.Show(facts, order, plan.Rows.Width, plan.Pitch, plan.Columns);
+            Put(_rows, Up(plan.Rows));
         }
 
         Blocks(facts, plan.Blocks, width, band, row, ref letters);
@@ -308,87 +316,6 @@ internal sealed partial class HabitHistoryCard : PlacedPanel
         {
             _all.Text = all;
             Put(_all, new GraphBox(x + (2 * FamilySpace.S1) - (LegendStep - LegendCell), box.Y, words.All, box.Height));
-        }
-    }
-
-    /// <summary>[S-21942] The habits, the least done first: their days of the last window as a bar and in words, from a wide card on with their run, their best and their year.</summary>
-    private void Rows(HabitHistoryFacts facts, HabitHistoryPlan plan, GraphBox box, GraphBox heading, IReadOnlyList<int> order, double width)
-    {
-        var (record, locale) = (facts.Record, Strings.Current);
-        var window = record.Held(HabitRecord.Window);
-        var line = Math.Ceiling(FamilyType.Caption.LineHeight);
-        if (width < CardForms.Of(FactRows.Room))
-        {
-            var (at, room) = (FamilySpace.Inset, box.Width - (2 * FamilySpace.Inset));
-            var most = LocaleFormat.Integer(locale, HabitRecord.Window);
-            var wide = Math.Ceiling(_ruler.Wide($"{most}/{most}", FamilyType.Caption)) + 1;
-            for (var i = 0; i < plan.Shown; i++)
-            {
-                if (_narrow.Count <= i)
-                {
-                    _narrow.Add((Words(ColourRole.TextPrimary), new ChartBar(), Words()));
-                }
-
-                var (name, bar, count) = _narrow[i];
-                var y = box.Y + (i * plan.Pitch) + 2;
-                Say(name, record.Habits[order[i]].Name, new GraphBox(at, y, room, line), TextAlignment.Left);
-                bar.Role(ColourRole.Accent);
-                bar.Show(record.DoneIn(order[i], window) / (double)window);
-                Put(bar, new GraphBox(at, y + line + CardForms.Middle(line, FamilyShape.Track), room - wide - FamilySpace.S2, FamilyShape.Track));
-                Say(count, $"{LocaleFormat.Integer(locale, record.DoneIn(order[i], window))}/{LocaleFormat.Integer(locale, window)}", new GraphBox(at + room - wide, y + line, wide, line), TextAlignment.Right);
-            }
-
-            return;
-        }
-
-        _rows.Show([.. order.Take(plan.Shown).Select(h =>
-        {
-            var done = LocaleFormat.Integer(locale, record.DoneIn(h, window));
-            var count = LocaleFormat.Integer(locale, window);
-            return new FactRow(
-                record.Habits[h].Name,
-                FactValue.Of(HabitHistoryStr.HabitHistory_Of.Format(("done", done), ("count", count)), done),
-                FactValue.Of($"{done}/{count}", done))
-            {
-                Share = record.DoneIn(h, window) / (double)window,
-                Main = true,
-            };
-        })]);
-        Put(_rows, box);
-        if (!plan.Columns)
-        {
-            return;
-        }
-
-        var year = HabitRecord.Year(facts.Cadence.Period);
-        var x = width - FamilySpace.Inset - HabitHistoryLayout.YearWidth;
-        var columns = new List<(double X, double Width, string Title, Func<int, string> Value)>();
-        if (year > 0)
-        {
-            columns.Add((x, HabitHistoryLayout.YearWidth, HabitHistoryStr.HabitHistory_Year.Text(), h => HabitHistoryWords.Percent(Strings.Current, record.Percent(h, year))));
-            x -= HabitHistoryLayout.BestWidth + FamilySpace.S2;
-        }
-        else
-        {
-            x += HabitHistoryLayout.YearWidth - HabitHistoryLayout.BestWidth;
-        }
-
-        columns.Add((x, HabitHistoryLayout.BestWidth, HabitHistoryStr.HabitHistory_BestRun.Text(), h => HabitPeriods.Units(facts.Cadence.Period, record.Bests[h])));
-        x -= HabitHistoryLayout.RunWidth + FamilySpace.S2;
-        columns.Add((x, HabitHistoryLayout.RunWidth, HabitHistoryStr.HabitHistory_Run.Text(), h => HabitPeriods.Units(facts.Cadence.Period, record.Runs[h])));
-
-        var next = 0;
-        foreach (var (left, wide, title, value) in columns)
-        {
-            var head = At(_columns, next++);
-            head.Foreground = Family.Brush(ColourRole.TextTertiary);
-            Say(head, title, new GraphBox(left, heading.Y, wide, heading.Height), TextAlignment.Right);
-            for (var i = 0; i < plan.Shown; i++)
-            {
-                var text = At(_columns, next++);
-                text.Foreground = Family.Brush(ColourRole.TextSecondary);
-                Say(text, value(order[i]), new GraphBox(left, box.Y + (i * CardForms.Row) + CardForms.Middle(CardForms.Row, heading.Height), wide, heading.Height), TextAlignment.Right);
-            }
         }
     }
 

@@ -33,7 +33,7 @@ module host's `HabitHostTests` and `SettingRulesTests`.
   The properties menu holds no habit editor (original S-23).
 - **[S-20439]** **The title bar** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc. should
   get the header"; root [S-18800], [S-20290]): "Habits" until the user renames it, no search and no buttons, and at its right the figure
-  "3/5 today" ([S-21950]), whole beside the whole title, with less room "3/5", rolled up too. It stands from 180x90 on. While the user hides it the figure
+  "3/5 today" ([S-21950]), whole beside the whole title, with less room "3/5"; rolled up the bar's overview says the same (`HabitSpec.Rolled`), which stands before the title's letters. It stands over the list ([S-21950]). While the user hides it the figure
   has the first line over the list, with the subject ("Habits 3/5 today", [S-21933]). At the foot it stands under the add row. Tests `HabitFormsTests.S20439_`.
 - **[S-1427]** With no habit to draw the state row says why ([S-6714]): "Habits are not available" (no pool) and "No habits yet"
   (over the add row; on a small card "No habits") plainly, a deleted list or lists that could not be read as a problem. A focused row wears the Row block's ring ([S-1288]).
@@ -89,17 +89,20 @@ module host's `HabitHostTests` and `SettingRulesTests`.
 - **[S-21950]** **"3/5 today" is the one answer at every size** (`HabitForms`, `HabitCard`): done of all, the current period in its word. Without a title bar it stands by the habit
   widgets' one ladder ([S-21933]), as large as "5/5" stands whole and the kind's glyph where that is under the least type ([S-21930]). From 30 to 60 high, where the whole line and all the open habits' names
   stand whole, "Left: Stretch, Walk 8000 steps" at its right, else no name at all. From 60 high the habits with their checks under the figure: to 180 wide under each other, 32 high, a name on up to two lines;
-  wider, to 90 high, beside each other, as many as stand whole, what room is left bare at the right; from 180x90 on the title bar over the list.
+  wider beside each other, up to five whole, on as many lines as the card has, in columns where those hold as many; and the title bar over the list from 180 wide and where the list shows as many of them whole, up to five:
+  90 high for two habits, 180 for five, whatever the width, so neither a higher nor a wider card names fewer. Where all of them stand they are in the user's order.
   Where not every habit stands the open ones do first, each part in its order in the list. By the box alone, lengths that hold text
   growing with the text size. Walked over every box from what is drawn: nothing leaves the card, a box that holds another never says less, on a transparent card too. Tests `HabitWalkTests`, `HabitFormsTests.S21950_`.
 - **[S-21951]** **A row's columns** (`HabitColumns`, `HabitLook`): the check, the name (secondary once done, not struck through), and at the right, on the same lines
   in every row: the last periods as dots, the run, the best run, the last thirty periods ("28/30"), the year's share. By the width: the run from 240, seven dots from 300, ten and the
   best run from 380, fourteen from 440, 21 and the thirty periods from 570, 30 and the year from 760. A dot is 6, one every 12, the current one ringed; done the accent, open
-  the track, a missed one never a colour of its own, a period before the first tick no dot. The run is never cut and keeps the width of 888; fewer dots stand, at least four, where a name would have less than 96, whatever
-  the runs are today; there the best run, the thirty periods and the year come later, one after the other, each once the dots of the narrower rows stand beside it, so none costs a dot. A list no older than thirty periods says no year. Tests `HabitFormsTests.S21951_`.
+  the track, a missed one never a colour of its own, a period before the first tick no dot. The run is never cut and keeps the width of 888, whatever the runs are today. **A column comes only where the list's longest name stands
+  whole beside it** (at least 96): a wider card never cuts a name a narrower one had whole. So there may be fewer dots, at least four, and the best run, the thirty periods and the year come one after the other, each once the dots of the narrower rows stand
+  beside it, so none costs a dot. A list no older than thirty periods says no year, one in its first period no "1/1". Tests `HabitFormsTests.S21951_`, `HabitWalkTests.S21951_`.
 - **[S-21952]** **The list** (`HabitListPlan`, `HabitOrder`): from 170 high the columns have titles, the days' letters with today's strong (another period: "Last 10
-  weeks"), Run, Best, "30 days", Year; "Add a habit" stands at the card's foot, from 100 wide on, wherever its 30 are free under the rows. Neither takes a habit's place: they stand where every habit does with them, in a longer list where
-  five do, and the titles only where the add row does too, so a wider card never loses it. Where every habit stands whole they are in the user's order, else the open ones first; a drag there moves the one habit alone, to right after the one it was dropped under. The room under
+  weeks"), over the dots there are, Run, Best, "30 days", Year; "Add a habit" stands at the card's foot, from 100 wide on, wherever its 30 are free under the rows. Neither takes a habit's place: they stand where every habit does with them, the add row in a longer list where
+  five and a half do, and the titles only where the add row does too, so a wider card never loses it. **No figure stands without its word or a title**: where the titles have no line the row says the run in its word ("7 days") beside the dots, and the best run,
+  the thirty periods and the year come with the titles. Where every habit stands whole they are in the user's order, else the open ones first; a drag there moves the one habit alone, to right after the one it was dropped under. The room under
   a short list stays empty. Tests `HabitFormsTests.S21952_`, `HabitWalkTests.S21952_`.
 - **[S-21953]** **The rows' height** is every list's one Density, of which a habit has two (root [S-21607]): Compact, 30, the name (a new card's); Dense, 40, under it the one fact
   that has no column in this card, "Best 16 days", then "28 of 30 days", else nothing: a row says a fact once. Tests `HabitFormsTests.S21953_`, `S21954_a_rows_second_line_`.

@@ -30,8 +30,10 @@ public sealed class HabitFormsTests
     [InlineData(170, 400, HabitForm.Tile)]
     [InlineData(180, 60, HabitForm.Strip)]
     [InlineData(800, 80, HabitForm.Strip)]
-    [InlineData(180, 90, HabitForm.List)]
-    public void S21950_the_form_is_the_boxs(double width, double height, HabitForm form) => Assert.Equal(form, HabitForms.Of(width, height));
+    [InlineData(180, 90, HabitForm.Strip)]
+    [InlineData(800, 170, HabitForm.Strip)]
+    [InlineData(180, 180, HabitForm.List)]
+    public void S21950_the_form_is_the_boxs(double width, double height, HabitForm form) => Assert.Equal(form, HabitForms.Of(width, height, 5, 30));
 
     [Fact]
     public void S21950_the_answer_is_the_same_at_every_size()
@@ -42,6 +44,8 @@ public sealed class HabitFormsTests
         Assert.StartsWith($"{LocaleFormat.Integer(Locale.De, 3)}/{LocaleFormat.Integer(Locale.De, 5)}", HabitSpec.Figure(record, Daily, Locale.De).Text, StringComparison.Ordinal);
         Assert.Equal(["3/5", "Habits 3/5", "Habits 3/5 today"], Enum.GetValues<HabitSays>().Select(says => HabitSpec.Say(says, record, Daily, Locale.En).Text));
         Assert.Equal("Habits 5/5 today", HabitSpec.Say(HabitSays.Phrase, record, Daily, Locale.En, most: true).Text);
+        Assert.Equal(["3/5 today", "3/5"], HabitSpec.Rolled(record, Daily, Locale.En).Select(w => string.Concat(w.Select(r => r.Text))));
+        Assert.Equal(["5/5 today", "5/5"], HabitSpec.Rolled(record, Daily, Locale.En, most: true).Select(w => string.Concat(w.Select(r => r.Text))));
         Assert.Equal("Left: c, d", HabitSpec.Left(record, Locale.En));
         Assert.Equal(string.Empty, HabitSpec.Left(Record(Habit("a", 0)), Locale.En));
     }
@@ -53,11 +57,11 @@ public sealed class HabitFormsTests
     [InlineData(380, 10, true, false, false)]
     [InlineData(440, 14, true, false, false)]
     [InlineData(560, 14, true, false, false)]
-    [InlineData(570, 21, true, true, false)]
+    [InlineData(580, 21, true, true, false)]
     [InlineData(760, 30, true, true, true)]
     public void S21951_the_columns_are_the_widths(double width, int dots, bool best, bool month, bool year)
     {
-        var columns = HabitColumns.Of(width, streaks: true, history: true, run: 51, year: true);
+        var columns = HabitColumns.Of(width, streaks: true, history: true, run: 51, year: true, name: 100);
         Assert.Equal((dots, best, month, year), (columns.Dots, columns.Best > 0, columns.Month > 0, columns.Year > 0));
         Assert.Equal(width >= 240 ? 51 : 0, columns.Run);
     }
@@ -65,25 +69,28 @@ public sealed class HabitFormsTests
     [Fact]
     public void S21951_a_part_left_out_takes_its_columns_and_a_long_run_the_dots_before_a_names_room()
     {
-        Assert.Equal(0, HabitColumns.Of(900, streaks: false, history: false, run: 51, year: true).Width);
-        var plain = HabitColumns.Of(900, true, false, 40, true);
+        Assert.Equal(0, HabitColumns.Of(900, streaks: false, history: false, run: 51, year: true, name: 100).Width);
+        var plain = HabitColumns.Of(900, true, false, 40, true, 100);
         Assert.Equal((0, HabitColumns.RunWidth, 0.0), (plain.Dots, plain.Run, plain.Month));
-        var dots = HabitColumns.Of(900, false, true, 51, true);
+        var dots = HabitColumns.Of(900, false, true, 51, true, 100);
         Assert.Equal((30, 0.0, 0.0), (dots.Dots, dots.Run, dots.Best));
 
         // A year of hours is nothing to read.
-        Assert.Equal(0, HabitColumns.Of(900, true, true, 51, year: false).Year);
+        Assert.Equal(0, HabitColumns.Of(900, true, true, 51, year: false, 100).Year);
+
+        // Where even the run would cut the longest name, it stands alone.
+        Assert.Equal(0, HabitColumns.Of(280, true, true, run: 51, year: true, 220).Width);
 
         // "888 Wochen" leaves a name too little: dots go before the name does, all of them once only a few are left.
-        Assert.Equal((0, 80.0), (HabitColumns.Of(280, true, true, run: 80, year: true).Dots, HabitColumns.Of(280, true, true, run: 80, year: true).Run));
-        foreach (var run in new[] { 51, 80, 110 })
+        Assert.Equal((0, 80.0), (HabitColumns.Of(280, true, true, run: 80, year: true, 100).Dots, HabitColumns.Of(280, true, true, run: 80, year: true, 100).Run));
+        foreach (var (run, name) in new[] { (51, 60), (80, 100), (110, 132), (51, 380) })
         {
             var before = new HabitColumns(0, 0, 0, 0, 0);
             for (var width = 180; width <= 1200; width += 10)
             {
-                var columns = HabitColumns.Of(width, true, true, run, true);
-                Assert.True(columns.Dots == 0 || width - HabitColumns.NameAt - 12 - columns.Width - 12 >= HabitColumns.NameRoom, $"{width}");
-                Assert.True(columns.Dots >= before.Dots && columns.Best >= before.Best && columns.Month >= before.Month && columns.Year >= before.Year, $"{width}, run {run}: {columns} after {before}");
+                var columns = HabitColumns.Of(width, true, true, run, true, name);
+                Assert.True(columns.Width == 0 || width - HabitColumns.NameAt - 12 - columns.Width - 12 >= Math.Max(name, HabitColumns.NameRoom), $"{width}");
+                Assert.True(columns.Dots >= before.Dots && columns.Run >= before.Run && columns.Best >= before.Best && columns.Month >= before.Month && columns.Year >= before.Year, $"{width}, run {run}: {columns} after {before}");
                 before = columns;
             }
 
@@ -100,7 +107,7 @@ public sealed class HabitFormsTests
     public void S21954_a_rows_second_line_says_only_what_no_column_does(double width, bool streaks, bool history, string? second)
     {
         var record = Record(Habit("a", 1, 4, 5), Habit("b", 5));
-        var rows = new HabitRows(record, Daily, HabitColumns.Of(width, streaks, history, 51, true), ItemDensity.Dense, streaks, history);
+        var rows = new HabitRows(record, Daily, HabitColumns.Of(width, streaks, history, 51, true, 60), ItemDensity.Dense, streaks, history);
         Assert.Equal(second, rows.Second(0, Locale.En));
         Assert.Null((rows with { Density = ItemDensity.Compact }).Second(0, Locale.En));
     }
@@ -122,10 +129,23 @@ public sealed class HabitFormsTests
         Assert.Equal(new HabitListPlan(0, false, true), HabitListPlan.Of(150, 180, 5, 30, true, true));
         Assert.Equal(new HabitListPlan(0, false, false), HabitListPlan.Of(120, 150, 5, 30, true, true));
 
-        // A list longer than its card keeps both under five habits' room.
-        Assert.Equal(new HabitListPlan(20, true, false), HabitListPlan.Of(200, 230, 12, 30, true, true));
+        // A list longer than its card has the add row where five and a half stand over it, and no titles: the card without them would show one more.
+        Assert.Equal(new HabitListPlan(0, true, false), HabitListPlan.Of(200, 230, 12, 30, true, true));
+        Assert.Equal(new HabitListPlan(0, false, false), HabitListPlan.Of(190, 220, 12, 30, true, true));
+        Assert.Equal(new HabitListPlan(20, true, true), HabitListPlan.Of(410, 440, 12, 30, true, true));
         Assert.False(HabitListPlan.Of(400, 430, 2, 30, true, writable: false).Add);
         Assert.Equal(new HabitListPlan(0, true, true), HabitListPlan.Of(200, 230, 0, 30, true, true));
+    }
+
+    /// <summary>[S-21951] In the first period "1 of 1" repeats the check: no line and no column of it.</summary>
+    [Fact]
+    public void S21951_a_list_begun_today_says_no_share_of_one_day()
+    {
+        var columns = HabitColumns.Of(400, false, true, 51, true, 60);
+        var first = new HabitRows(Record(Habit("a", 0), Habit("b")), Daily, columns, ItemDensity.Dense, Streaks: false, History: true);
+        Assert.True(first.Begun);
+        Assert.Null(first.Second(0, Locale.En));
+        Assert.False((first with { Record = Record(Habit("a", 0, 1)) }).Begun);
     }
 
     [Fact]

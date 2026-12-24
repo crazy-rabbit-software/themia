@@ -10,9 +10,9 @@ namespace Themia.Widget.HabitHistory.Tests;
 public sealed class HabitHistoryWalkTests
 {
     /// <summary>The widest wordings in English, and in a language of long words.</summary>
-    private static readonly HistoryTexts Short = new(new HabitTexts(84, 146, 37, 42), 108, 60, 131);
+    private static readonly HistoryTexts Short = new(new HabitTexts(84, 146, 37, 42), 108, 131);
 
-    private static readonly HistoryTexts Long = new(new HabitTexts(118, 236, 72, 78), 150, 104, 190);
+    private static readonly HistoryTexts Long = new(new HabitTexts(118, 236, 72, 78), 150, 190);
 
     public static TheoryData<bool, int, int, bool, bool, bool, bool> Cards()
     {
@@ -54,7 +54,6 @@ public sealed class HabitHistoryWalkTests
                 ("the legend", plan.Legend.Width > 0),
                 ("the legend's words", plan.Worded),
                 ("the least", plan.Least.Width > 0 || plan.Shown > 0),
-                ("the order", plan.Order.Width > 0),
                 ("the columns", plan.Columns),
             ];
             return
@@ -81,7 +80,7 @@ public sealed class HabitHistoryWalkTests
                 GraphBox Grid(HabitWeeks weeks) => new(weeks.X, weeks.Y, weeks.Width + end, weeks.Weeks > 0 ? weeks.Height : 0);
                 List<GraphBox> parts =
                 [
-                    band, plan.Head?.Subject ?? default, plan.Head?.Figure ?? default, plan.Head?.Span ?? default, plan.Bars.Box, Grid(plan.Weeks), plan.Legend, plan.Least, plan.Order, plan.Rows, plan.More,
+                    band, plan.Head?.Subject ?? default, plan.Head?.Figure ?? default, plan.Head?.Span ?? default, plan.Bars.Box, Grid(plan.Weeks), plan.Legend, plan.Least, plan.Columns ? new(plan.Rows.X, plan.Titles, 0, 16) : default, plan.Rows, plan.More,
                 ];
                 foreach (var block in plan.Blocks)
                 {
@@ -103,6 +102,48 @@ public sealed class HabitHistoryWalkTests
                 }
             }
         }
+    }
+
+    /// <summary>[S-21943] A card that has not every habit says so: a cut row, or how many more there are.</summary>
+    [Fact]
+    public void S21943_habits_left_out_are_counted()
+    {
+        for (var width = 100; width <= 800; width += 10)
+        {
+            for (var height = 100; height <= 800; height += 10)
+            {
+                var plan = At(width, height, true, 5, 53, true, false, true, false);
+                Assert.True(plan.Form != HabitHistoryForm.Habits || plan.Blocks.Count == 5 || plan.More.Width > 0, $"{width}x{height}");
+            }
+        }
+    }
+
+    /// <summary>[S-21942] A list longer than its card runs to the card's foot, which cuts its last row: it never ends on a whole one in silence.</summary>
+    [Fact]
+    public void S21942_a_list_longer_than_its_card_is_cut_by_the_foot()
+    {
+        for (var width = 100; width <= 1200; width += 10)
+        {
+            for (var height = 100; height <= 800; height += 10)
+            {
+                var plan = At(width, height, false, 12, 53, true, false, true, false);
+                Assert.True(plan.Shown == 0 || (plan.Shown >= 12 && plan.Rows.Height >= 12 * plan.Pitch) || plan.Rows.Y + plan.Rows.Height == height, $"{width}x{height}");
+            }
+        }
+    }
+
+    /// <summary>[S-21942] The room a year of weeks leaves at its right is the habits', or larger squares'.</summary>
+    [Theory]
+    [InlineData(800, 200)]
+    [InlineData(900, 230)]
+    [InlineData(1200, 200)]
+    [InlineData(1200, 300)]
+    public void S21942_a_wide_low_card_has_no_empty_half(double width, double height)
+    {
+        var plan = At(width, height, false, 5, 53, true, false, true, false);
+        Assert.True(plan.Rows.X > plan.Weeks.X + plan.Weeks.Width && plan.Rows.X + plan.Rows.Width == width, $"{plan}");
+        Assert.True(plan.Shown >= 4);
+        Assert.Equal(width >= 1200 && height >= 210, plan.Columns);
     }
 
     /// <summary>[S-21941] The weekdays stand beside their squares, never across an empty card from them.</summary>

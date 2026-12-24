@@ -7887,7 +7887,7 @@ Ports the original `widgets/others/habit-tracker/SPEC.md`.
 - **[S-21930]** **The log read once** (`HabitRecord`): which habit was done how many periods ago, back to 53 weeks of seven; since when anything was logged;
   each habit's run and best run; the share done of the last thirty periods of every habit. Periods before the first tick are no data: a list twelve days old says
   "in 12 days". The share is compared with the thirty periods before only where the log reaches back over all of them: the same whole per cent is "as in the 30 before", any
-  other is said. A figure alone in a small card is as large as its widest wording ("5/5", "100%") stands whole there, never under the least type
+  other is said. A figure alone in a small card is as large as its widest wording ("5/5", "100%") stands whole there, on Body or Caption and nothing between them, never under the least type
   (`HabitFigure`). Tests `HabitRecordTests.S21930_`.
 - **[S-21931]** **The least done habit first**: by the days done in the last thirty, two alike in the list's order. A habit's year is its share of 365 days, 52 weeks or 12
   months, or of those since the first tick; an hour's or an interval's year is not said. Tests `HabitRecordTests.S21931_`.

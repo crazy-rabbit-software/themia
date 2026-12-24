@@ -87,6 +87,14 @@ public sealed class HabitRecordTests
     public void S21930_the_figure_alone_stands_whole_or_not_at_all(double widest, double? size)
         => Assert.Equal(size, HabitFigure.Step(new TypeStep(12, 16, false), widest, 18)?.FontSize);
 
+    /// <summary>"Habits 59%" stood on 13.3 in a card 100 wide: between Body and Caption there is no size.</summary>
+    [Theory]
+    [InlineData(76, 14.0)]
+    [InlineData(80, 12.0)]
+    [InlineData(100, 10.64)]
+    public void S21930_a_figure_too_wide_for_its_step_stands_on_caption_or_under_it(double widest, double size)
+        => Assert.Equal(size, HabitFigure.Step(FamilyType.Body, widest, 76)!.Value.FontSize, 2);
+
     /// <summary>[S-21932] The filled shades are the family's one step of the accent, taken again and again; the first is told apart from none by being filled.</summary>
     [Fact]
     public void S21932_the_shades_rise_to_the_whole_accent_by_the_familys_step()

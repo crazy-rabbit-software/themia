@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["habitHistory.label", "habitHistory.desc", "habitHistory.styleTogether", "habitHistory.stylePerHabit", "habitHistory.share", "habitHistory.shareSame", "habitHistory.shareBefore", "habitHistory.shareNow", "habitHistory.word", "habitHistory.subject", "habitHistory.leastBefore", "habitHistory.more", "habitHistory.none", "habitHistory.all", "habitHistory.least", "habitHistory.leastFirst", "habitHistory.of", "habitHistory.best", "habitHistory.run", "habitHistory.bestRun", "habitHistory.year"],
+  "$englishOnly": ["habitHistory.label", "habitHistory.desc", "habitHistory.styleTogether", "habitHistory.stylePerHabit", "habitHistory.share", "habitHistory.shareSame", "habitHistory.shareBefore", "habitHistory.shareNow", "habitHistory.word", "habitHistory.subject", "habitHistory.leastBefore", "habitHistory.more", "habitHistory.none", "habitHistory.all", "habitHistory.least", "habitHistory.of", "habitHistory.best", "habitHistory.run", "habitHistory.bestRun", "habitHistory.year"],
   "habitHistory.label": "Habit history",
   "habitHistory.desc": "How regular your habits have been, week by week",
   "habitHistory.cell": "{period}: {done} of {count}",
@@ -16,7 +16,6 @@
   "habitHistory.least": "Least: {name}",
   "habitHistory.leastBefore": "Least:",
   "habitHistory.more": "{count} more",
-  "habitHistory.leastFirst": "Least first",
   "habitHistory.of": "{done} of {count}",
   "habitHistory.best": "best {count}",
   "habitHistory.run": "Run",

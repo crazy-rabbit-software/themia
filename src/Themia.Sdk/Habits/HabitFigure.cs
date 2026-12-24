@@ -2,6 +2,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 namespace Themia.Core.Habits;
 
@@ -88,13 +89,21 @@ public readonly record struct HabitLines(HabitSays Says, TypeStep Step, GraphBox
 public static class HabitFigure
 {
     /// <summary>
-    /// [S-21930] The step the figure stands whole on in <paramref name="room"/>: <paramref name="step"/>, or as much smaller as it needs to be, never
+    /// [S-21930] The step the figure stands whole on in <paramref name="room"/>: <paramref name="step"/>, with less room Caption, under that as much smaller as it needs to be, never
     /// under the least legible size; null where even that is too wide. <paramref name="widest"/>: the figure at its widest wording ("5/5", "100%")
     /// on <paramref name="step"/>, so its size is the card's and never today's number's.
     /// </summary>
     public static TypeStep? Step(TypeStep step, double widest, double room)
     {
         var size = step.FontSize * Math.Min(1, room / Math.Max(1, widest));
+        size = size < step.FontSize ? Math.Min(size, FamilyType.Caption.FontSize) : size;
         return size >= ScaleFloor.Text ? step with { FontSize = size } : null;
+    }
+
+    /// <summary>[S-20439] A sentence that holds a figure as a rolled-up title bar takes it: the figure strong, the words quiet.</summary>
+    public static IReadOnlyList<MeterRun> Runs(FactValue said)
+    {
+        ArgumentNullException.ThrowIfNull(said);
+        return [.. said.Pieces.Select(p => p.Quiet ? new MeterRun(p.Text, MeterStep.Caption, ColourRole.TextSecondary) : new MeterRun(p.Text, MeterStep.CaptionStrong, ColourRole.TextPrimary))];
     }
 }

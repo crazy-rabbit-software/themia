@@ -40,6 +40,9 @@ internal sealed partial class HabitCard : PlacedPanel
     /// <summary>Opens the list with a new habit's box.</summary>
     public required Action Add { get; init; }
 
+    /// <summary>A habit's height in the list: from how high a card the list stands.</summary>
+    public double ListRow { get; set; } = FamilyShape.Row1;
+
     /// <summary>A habit can be added.</summary>
     public bool Writable { get; set; }
 
@@ -147,11 +150,14 @@ internal sealed partial class HabitCard : PlacedPanel
 
         var order = HabitOrder.Of(record.Habits, record.Periods[0], openFirst: true);
         var left = HabitSpec.Left(record, locale);
-        var plan = HabitForms.Plan(width, height, [.. order.Select(h => Math.Ceiling(_ruler.Wide(HabitSpec.Name(h, locale), FamilyType.Body)))],
-            record.Habits.Count - record.DoneAt(0), _ruler.Wide(left, FamilyType.Caption), texts, Writable, _bare);
-        if (plan.Form == HabitForm.Tile && plan.Rows.Count >= record.Habits.Count)
+        HabitCardPlan In(IReadOnlyList<Habit> habits) => HabitForms.Plan(width, height, [.. habits.Select(h => Math.Ceiling(_ruler.Wide(HabitSpec.Name(h, locale), FamilyType.Body)))],
+            record.Habits.Count - record.DoneAt(0), _ruler.Wide(left, FamilyType.Caption), texts, Writable, ListRow, _bare);
+        var plan = In(order);
+
+        // Where all of them stand, also in the list's own order, that is the one: a tick moves none of them.
+        if (plan.Rows.Count >= record.Habits.Count && In(record.Habits) is var own && own.Rows.Count >= record.Habits.Count)
         {
-            order = record.Habits;
+            (order, plan) = (record.Habits, own);
         }
 
         var head = plan.Head;
