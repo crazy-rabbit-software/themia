@@ -250,7 +250,7 @@ public sealed class MeetingsTests
     public void S16964_a_placed_next_meeting_becomes_a_meeting_showing_the_next_one()
     {
         var config = Assert.IsType<MeetingConfig>(ConfigJson.Read("NextMeeting", """{ "kind": "nextMeeting", "hiddenDetails": ["place"], "accountIds": ["a"] }"""));
-        Assert.Equal((MeetingPick.Next, false, "a"), (config.Pick, Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Place), config.AccountIds.Single()));
+        Assert.Equal((MeetingPick.Next, false, "a"), (config.Pick, Themia.Sdk.Parts.PartRules.Shows<MeetingDetail>(config, MeetingDetail.Place), config.AccountIds.Single()));
     }
 
     [Fact]
@@ -333,18 +333,18 @@ public sealed class MeetingsTests
     }
 
     [Fact]
-    public void S20000_S21920_the_kinds_of_list_are_list_and_table_and_a_stored_grid_or_column_list_is_a_list()
+    public void S20000_S21920_the_kinds_of_list_are_list_and_table_and_a_stored_grid_or_column_list_draws_as_a_list()
     {
         var config = new MeetingsConfig();
         Assert.Equal([(int)ItemStyle.List, (int)ItemStyle.Table], ((IStyled)config).Styles.Select(s => s.Value));
 
-        // [S-6004] Loudly, and nothing else of it changes.
-        foreach (var gone in new[] { ItemStyle.ColumnList, ItemStyle.Grid })
-        {
-            var stored = new MeetingsConfig { Style = gone, Density = ItemDensity.Dense, Days = 7 };
-            Assert.NotNull(WidgetStyles.Repair(stored));
-            Assert.Equal((ItemStyle.List, ItemDensity.Dense, 7), (stored.Style, stored.Density, stored.Days));
-        }
+        // [S-21607] A Grid draws as a List and keeps what is stored; [S-6004] a Column list is no kind of list any more and is repaired, loudly.
+        var grid = new MeetingsConfig { Style = ItemStyle.Grid };
+        Assert.Null(WidgetStyles.Repair(grid));
+        Assert.Equal((ItemStyle.List, ItemStyle.Grid), (((IItemListLayout)grid).Kind, grid.Style));
+        var stored = new MeetingsConfig { Style = ItemStyle.ColumnList, Density = ItemDensity.Dense, Days = 7 };
+        Assert.NotNull(WidgetStyles.Repair(stored));
+        Assert.Equal((ItemStyle.List, ItemDensity.Dense, 7), (stored.Style, stored.Density, stored.Days));
     }
 
     [Fact]

@@ -100,7 +100,7 @@ internal sealed partial class MeetingThenView : PlacedPanel
                 }
 
                 var day = _days[days++];
-                day.Show([line.Text, LocaleFormat.WeekdayName(Strings.Current, line.Day.DayOfWeek, NameWidth.Short)], line.Unit, line.End, _bare);
+                day.Show([line.Text, LocaleFormat.WeekdayName(Strings.Current, line.Day.DayOfWeek, NameWidth.Short)], line.Unit, line.End, _bare, current: false);
                 Stand(day, box);
             }
 
@@ -132,8 +132,8 @@ internal sealed partial class MeetingThenView : PlacedPanel
     {
         private readonly TextRuler _ruler = new();
         private readonly TextBlock _name = Family.Text(FamilyType.BodyStrong);
-        private readonly TextBlock _unit = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
-        private readonly TextBlock _end = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+        private readonly TextBlock _unit = Family.Text(FamilyType.Caption, ColourRole.TextTertiary);
+        private readonly TextBlock _end = Family.Text(FamilyType.Caption, ColourRole.TextTertiary);
         private IReadOnlyList<string> _names = [];
         private bool _bare;
 
@@ -144,8 +144,9 @@ internal sealed partial class MeetingThenView : PlacedPanel
             Family.Figures(_end);
         }
 
-        public void Show(IReadOnlyList<string> names, string unit, string end, bool bare)
+        public void Show(IReadOnlyList<string> names, string unit, string end, bool bare, bool current = true)
         {
+            _name.Foreground = Family.Brush(current ? ColourRole.TextPrimary : ColourRole.TextSecondary);
             _bare = bare;
             _names = names;
             _unit.Text = unit;
@@ -166,19 +167,22 @@ internal sealed partial class MeetingThenView : PlacedPanel
             _name.Text = said;
             var name = _ruler.Wide(said, FamilyType.BodyStrong);
             var top = CardForms.Middle(height, body);
+
+            // Caption's base line on the name's, as a list's heading has it.
+            var low = CardForms.Middle(height, caption) + 1;
             Put(_name, new GraphBox(side, top, name, body));
             var x = name;
-            var unit = _unit.Text.Length == 0 ? 0 : FamilySpace.S1 + _ruler.Wide(_unit.Text, FamilyType.Body);
+            var unit = _unit.Text.Length == 0 ? 0 : FamilySpace.S2 + _ruler.Wide(_unit.Text, FamilyType.Caption);
             if (unit > 0 && x + unit <= room)
             {
-                Put(_unit, new GraphBox(side + x + FamilySpace.S1, top, unit - FamilySpace.S1, body));
+                Put(_unit, new GraphBox(side + x + FamilySpace.S2, low, unit - FamilySpace.S2, caption));
                 x += unit;
             }
 
             var end = _end.Text.Length == 0 ? 0 : _ruler.Wide(_end.Text, FamilyType.Caption);
             if (end > 0 && x + FamilySpace.ColumnGap + end <= room)
             {
-                Put(_end, new GraphBox(width - side - end, CardForms.Middle(height, caption), end, caption));
+                Put(_end, new GraphBox(width - side - end, low, end, caption));
             }
         }
     }

@@ -415,6 +415,23 @@ public sealed class MeetingCardTests
         Assert.Equal(["Where", "With", "After"], MeetingCard.For(300, 200, Of("next").Said, Wide).Facts.Select(f => f.Name));
     }
 
+    [Theory]
+    [InlineData(100, 20, true)]
+    [InlineData(120, 30, true)]
+    [InlineData(300, 30, false)]
+    public void S21901_alone_on_its_line_how_long_is_left_is_told_from_how_long_until(double width, double height, bool alone)
+    {
+        Assert.Equal(alone, MeetingCard.For(width, height, Of("running").Said, Wide).Left);
+        Assert.False(MeetingCard.For(width, height, Of("next").Said, Wide).Left);
+    }
+
+    [Fact]
+    public void S21903_a_long_name_has_the_cards_whole_width_beside_join()
+    {
+        var plan = MeetingCard.For(460, 300, Of("long name").Said, Wide);
+        Assert.Equal((2, plan.Join.X - FamilySpace.S2), (plan.Name.Lines, plan.Name.Box.X + plan.Name.Box.Width));
+    }
+
     [Fact]
     public void S21905_a_card_splits_only_where_the_right_half_holds_a_row_with_all_its_parts()
     {

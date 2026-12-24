@@ -90,6 +90,9 @@ public sealed record MeetingPlan
     /// <summary>The card's figure, or in the small square its start.</summary>
     public MeetingText When { get; init; }
 
+    /// <summary>[S-21901] The figure alone is how long is left, which only the accent tells from how long until.</summary>
+    public bool Left { get; init; }
+
     /// <summary>One small line in the middle (alone, or under the start): which of <see cref="MeetingSaid.Short"/>; -1: none.</summary>
     public int Short { get; init; } = -1;
 
@@ -358,21 +361,6 @@ public static class MeetingCard
         /// <summary>The wide card's room for the name beside Join at its narrowest: what a narrower card's name never passes.</summary>
         private double NameRoom => WideFrom - (2 * _side) - _join;
 
-        /// <summary>
-        /// How wide a name of <paramref name="lines"/> lines may be in <paramref name="room"/>: no more letters than the next wider form has room for,
-        /// so that none leave there. A name that stands whole in that form is not held back.
-        /// </summary>
-        private double NameRoomIn(double room, int lines, bool wideForm)
-        {
-            if (!wideForm)
-            {
-                return Math.Min(room, NameRoom);
-            }
-
-            var half = _half - (2 * _side) - _join;
-            return _said.Then.Count == 0 || Folds(_said.Name, FamilyType.Body, _wide, half, 3) <= 2 ? room : Math.Min(room, Math.Floor(lines > 1 ? half : half * 1.8));
-        }
-
         /// <summary>The place, the longest way first; a way the left half would have no room for is not said in one column either.</summary>
         private IReadOnlyList<string> Places(double room)
         {
@@ -407,7 +395,7 @@ public static class MeetingCard
             var said = Math.Min(room, Width(when.Text, strong));
             if (span.Text is null)
             {
-                return plan with { When = new(when.Text, strong, new GraphBox(_side, top, room, line)) };
+                return plan with { When = new(when.Text, strong, new GraphBox(_side, top, room, line)), Left = _said.Run is not null };
             }
 
             var end = Width(span.Text, FamilyType.Caption);
@@ -418,7 +406,7 @@ public static class MeetingCard
                 return plan with { Span = new(span.Text, FamilyType.Caption, new GraphBox(_side + said + Apart, lower, end, low)) };
             }
 
-            name = NameRoomIn(name, 1, width >= WideFrom);
+            name = width >= WideFrom ? name : Math.Min(name, NameRoom);
             name = tall ? name : Math.Floor(name * FamilyType.CaptionSize / FamilyType.BodySize);
             return plan with
             {
@@ -545,7 +533,7 @@ public static class MeetingCard
             if (height >= y + Body)
             {
                 var second = height >= needs.Second;
-                var named = NameRoomIn(room, second ? 2 : 1, wideForm: false);
+                var named = Math.Min(room, NameRoom);
                 var lines = second ? Folds(_said.Name, FamilyType.Body, _wide, named, 2) : 1;
                 plan = plan with { Name = new(_said.Name, FamilyType.Body, new GraphBox(_side, y, named, lines * Body), lines) };
                 y += lines * Body;
@@ -650,7 +638,7 @@ public static class MeetingCard
             var line = y + (tall ? CardForms.Of(9) : CardForms.Of(7));
             var at = _side + figure + Apart;
             var second = height >= needs.Second;
-            var named = NameRoomIn(room - _join, second ? 2 : 1, wideForm: true);
+            var named = room - _join;
             var lines = second ? Folds(_said.Name, FamilyType.Body, _wide, named, 2) : 1;
             var plan = new MeetingPlan
             {
