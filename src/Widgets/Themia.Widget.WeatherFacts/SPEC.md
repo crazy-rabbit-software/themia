@@ -57,7 +57,8 @@ with their translations, and the words of the records). Tests: `Tests/WeatherFac
   that day's time, its rows the days after it. Tests `WeatherFactCardsTests.S22372_`.
 - **[S-22373]** **A fact's form follows no live value**: every figure, phrase and row keeps the room of its widest values (`WeatherFactHeld`): the same
   record written again with the widest hour, the widest weekday and "midnight", its numbers at "-88°", "100%", "88.8 mm", "888" ("88" for the UV
-  index, "8888" for a pressure), its direction the longest of the eight, its UV word the widest of the five. A name
+  index, "8888" for a pressure), its direction the longest of the eight, its UV word the widest of the five. The days of cloud cover
+  and of rain keep the room of the widest sky or amount, so a week stands together or not at all. A name
   that holds a day keeps the room of the widest weekday, from the seventh day on of the widest date. Tests `WeatherFactCardsTests.S22373_`.
 - **[S-11105]** *(Retired by [S-13900]: no widget of picked facts.)*
 - **[S-11106]** *(Retired by [S-13901]: one row, no pick to size.)*

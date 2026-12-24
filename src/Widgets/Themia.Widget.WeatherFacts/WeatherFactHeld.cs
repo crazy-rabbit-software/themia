@@ -35,6 +35,14 @@ internal static partial class WeatherFactHeld
     /// <summary>The widest clock time.</summary>
     public static string Time(Locale locale) => HeldTime.Clock(locale);
 
+    /// <summary>The widest a day's sky is said in a row: a week's days stand together or not at all.</summary>
+    public static string Sky(Locale locale)
+        => HeldTime.Widest(Enumerable.Range(0, 100).Where(code => WeatherReport.Look(code) != WeatherLook.Unknown).Select(code => WeatherWords.Brief(locale, code)));
+
+    /// <summary>The widest a day's rain is said in a row at its shortest: an amount, or a chance alone.</summary>
+    public static string Rain(Locale locale)
+        => HeldTime.Widest([WeatherReport.Precipitation(locale, 8.8), WeatherReport.Precipitation(locale, 188), WeatherReport.Chance(locale, 100)]);
+
     public static string Keep(string time) => string.Concat(time.Select(c => char.IsDigit(c) ? (char)(Kept + (int)char.GetNumericValue(c)) : c));
 
     /// <summary><paramref name="card"/> with the room of <paramref name="wides"/>, the same record written wide. A room it has already stays.</summary>
