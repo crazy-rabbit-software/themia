@@ -590,6 +590,24 @@ public sealed class MeterLayoutTests
     }
 
     [Fact]
+    public void S20963_in_a_line_and_a_row_the_last_rate_ends_at_the_inset_whatever_it_is()
+    {
+        foreach (var rate in new[] { "0", "13", "888" })
+        {
+            var facts = Disk with { Directions = [.. Disk.Directions.Select(d => d with { Figure = Rate(rate) })] };
+            for (var w = 160.0; w <= 800; w += 10)
+            {
+                for (var h = 20.0; h <= 80; h += 10)
+                {
+                    var texts = MeterLayout.Fit(facts, Room(w, h), Ruler).Parts.OfType<MeterText>().ToList();
+                    var side = h < 50 ? Math.Min(FamilySpace.Inset, 3 + Math.Floor((w - 100) / 2)) : FamilySpace.Inset;
+                    Assert.Equal(w - side, texts.Max(t => t.Box.X + t.Box.Width));
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S20959_in_one_line_a_levels_bar_stands_where_a_graph_does()
     {
         var (graphed, level) = (Load with { Share = null }, Load with { Plot = null });
