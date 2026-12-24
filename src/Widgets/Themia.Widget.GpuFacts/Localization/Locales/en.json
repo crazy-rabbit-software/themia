@@ -31,7 +31,6 @@
     "gpuFacts.fanOff",
     "gpuFacts.warmAt",
     "gpuFacts.hotAt",
-    "gpuFacts.thousands",
     "gpuFacts.short.shared",
     "gpuFacts.short.temperature",
     "gpuFacts.short.memoryClock",
@@ -42,7 +41,9 @@
     "gpuFacts.tag.fan",
     "gpuFacts.tag.memoryClock",
     "gpuFacts.integrated",
-    "gpuFacts.noAdapterShort"
+    "gpuFacts.noAdapterShort",
+    "gpuFacts.tag.dedicated",
+    "gpuFacts.full"
   ],
   "details.gpu.none": "No graphics adapter",
   "gpuFacts.gpuDedicatedMemory.label": "GPU memory",
@@ -76,7 +77,6 @@
   "gpuFacts.fanOff": "Off",
   "gpuFacts.warmAt": "warm {value}",
   "gpuFacts.hotAt": "{value} hot",
-  "gpuFacts.thousands": "{value}k",
   "gpuFacts.short.shared": "GPU shared",
   "gpuFacts.short.temperature": "GPU temp",
   "gpuFacts.short.memoryClock": "VRAM clock",
@@ -87,5 +87,7 @@
   "gpuFacts.tag.fan": "Fan",
   "gpuFacts.tag.memoryClock": "VRAM",
   "gpuFacts.integrated": "integrated",
-  "gpuFacts.noAdapterShort": "no adapter"
+  "gpuFacts.noAdapterShort": "no adapter",
+  "gpuFacts.tag.dedicated": "VRAM",
+  "gpuFacts.full": "Full"
 }

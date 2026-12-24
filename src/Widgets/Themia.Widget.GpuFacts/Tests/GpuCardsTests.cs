@@ -45,6 +45,7 @@ public sealed class GpuCardsTests
 
         var shared = Card("shared");
         Assert.Equal(["0.21 of 16 GB", "214 MB"], shared.Figures.Select(f => f.Text));
+        Assert.Equal("0.21", shared.Dot!.Text);
         Assert.Equal(["16 GB free", "part of the PC's memory|PC memory"], Said(shared.Context));
         Assert.Equal(["GPU memory: 2.2 of 8 GB", "GPU load: 14%"], Rows(shared));
 
@@ -54,7 +55,7 @@ public sealed class GpuCardsTests
         Assert.Equal(["GPU clock: 1,605 MHz", "GPU memory: 2.2 of 8 GB"], Rows(temperature));
 
         var fan = Card("fan");
-        Assert.Equal(("2,150 RPM", "2k", "load 14%"), (fan.Figures[0].Text, fan.Dot!.Text, fan.Note!.ToString()));
+        Assert.Equal(("2,150 RPM", (FactFigure?)null, GpuKinds.Of("fan").Glyph, "load 14%"), (fan.Figures[0].Text, fan.Dot, fan.Glyph, fan.Note!.ToString()));
         Assert.Equal(["GPU at 53 °C|GPU 53 °C"], Said(fan.Context));
 
         var clock = Card("clock");
@@ -74,7 +75,7 @@ public sealed class GpuCardsTests
     public void S22242_its_own_memory_is_judged_by_the_one_table(double used, string? word, ColourRole? colour)
     {
         var level = Card("dedicated", Detail(usedGb: used)).Level;
-        Assert.Equal((word, colour), (level?.Word, level?.Colour));
+        Assert.Equal((word, colour, colour == ColourRole.Critical ? "Full" : null), (level?.Word, level?.Colour, level?.Short));
         Assert.Null(Card("shared", Detail(shared: 15 * Gb)).Level);
     }
 
@@ -104,6 +105,8 @@ public sealed class GpuCardsTests
     {
         var card = Card("fan", Detail(rpm: 0));
         Assert.Equal(("Off", FigureKind.Text, (FactFigure?)null), (card.Figures[0].Text, card.Kind, card.Dot));
+        Assert.All(card.Figures[0].Held, held => Assert.Equal("Off", held.Text));
+        Assert.Null(card.Glyph);
         Assert.Contains("fan off", Said(Card("temperature", Detail(rpm: 0)).Context));
         Assert.Contains("Fan: Off", Rows(Card("clock", Detail(rpm: 0))));
     }
