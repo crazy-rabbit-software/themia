@@ -19,14 +19,13 @@ public sealed class ScreenTimeRulesTests
 
     [Theory]
     [InlineData((3 * 3600) + (24 * 60), "3h 24m")]
-    [InlineData(3600, "1h 0m")]
+    [InlineData(3600, "1h")]
     [InlineData((10 * 3600) + (59 * 60) + 59, "10h 59m")]
     [InlineData(60, "1m")]
     [InlineData((59 * 60) + 59, "59m")]
-    [InlineData(59, "<1m")]
-    [InlineData(0, "<1m")]
-    [InlineData(-5, "<1m")]
-    public void S452_durations(double seconds, string expected) => Assert.Equal(expected, ScreenTimeRules.FormatDuration(seconds));
+    [InlineData(0, "0m")]
+    [InlineData(-5, "0m")]
+    public void S452_durations(double seconds, string expected) => Assert.Equal(expected, ScreenTimeRules.Length(seconds));
 
     [Fact]
     public void S452_top_sorts_busiest_first_and_caps()
@@ -50,45 +49,10 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(named, ScreenTimeRules.ListNamed(rows, apps));
     }
 
-    [Fact]
-    public void S452_segments_are_shares_with_cumulative_offsets()
-    {
-        var segments = ScreenTimeRules.Segments([App("a", 60), App("b", 30), App("c", 10)], 100, 5, "Other");
-
-        Assert.Equal(["a", "b", "c"], segments.Select(s => s.Key));
-        Assert.Equal([0.6, 0.3, 0.1], segments.Select(s => s.Fraction));
-        Assert.Equal([0, 0.6, 0.9], segments.Select(s => s.Start));
-        Assert.DoesNotContain(segments, s => s.IsOther);
-    }
-
-    [Fact]
-    public void S452_apps_beyond_the_cap_fold_into_one_other_wedge()
-    {
-        var segments = ScreenTimeRules.Segments([App("a", 60), App("b", 30), App("c", 8), App("d", 2)], 100, 2, "Other");
-
-        Assert.Equal(["a", "b", ScreenTimeRules.OtherKey], segments.Select(s => s.Key));
-        var other = segments[2];
-        Assert.True(other.IsOther);
-        Assert.Equal("Other", other.Name);
-        Assert.Equal(10, other.Seconds);
-        Assert.Equal(0.1, other.Fraction, 6);
-        Assert.Equal(0.9, other.Start, 6);
-    }
-
-    [Fact]
-    public void S452_no_ring_without_a_total_and_no_negative_remainder()
-    {
-        Assert.Empty(ScreenTimeRules.Segments([App("a", 0)], 0, 5, "Other"));
-
-        var over = ScreenTimeRules.Segments([App("a", 120)], 100, 5, "Other");
-        Assert.Single(over);
-        Assert.Equal(1, over[0].Fraction);
-    }
-
     // ---- [S-455] hidden apps ----------------------------------------------------------------------
 
     [Fact]
-    public void S455_hiding_an_app_rebases_the_total_and_the_ring()
+    public void S455_hiding_an_app_rebases_the_total_and_the_shares()
     {
         var apps = new[] { App("code", 100), App("chrome", 60), App("explorer", 20) };
         var shown = ScreenTimeRules.Visible(apps, new HashSet<string> { "explorer" });
@@ -97,21 +61,10 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(160, ScreenTimeRules.Sum(shown));
         Assert.Equal(0, ScreenTimeRules.Sum([App("x", -5)]));
 
-        var segments = ScreenTimeRules.Segments(shown, ScreenTimeRules.Sum(shown), 5, "Other");
-        Assert.Equal(["code", "chrome"], segments.Select(s => s.Key));
-        Assert.Equal(100.0 / 160, segments[0].Fraction, 6);
+        Assert.Equal(100.0 / 160, ScreenTimeRules.Share(100, ScreenTimeRules.Sum(shown)), 6);
     }
 
-    // ---- [S-3321] [S-3330] period and style -----------------------------------------------------------
-
-    [Fact]
-    public void S3330_the_chart_draws_a_week_or_a_month()
-    {
-        Assert.Equal(ScreenTimePeriod.Week, ScreenTimeRules.ChartPeriod(ScreenTimePeriod.Day));
-        Assert.Equal(ScreenTimePeriod.Week, ScreenTimeRules.ChartPeriod(ScreenTimePeriod.Week));
-        Assert.Equal(ScreenTimePeriod.Month, ScreenTimeRules.ChartPeriod(ScreenTimePeriod.Month));
-        Assert.Equal(ScreenTimePeriod.Week, ScreenTimeRules.ChartPeriod((ScreenTimePeriod)42));
-    }
+    // ---- [S-3321] period -----------------------------------------------------------
 
     [Fact]
     public void S3321_an_unknown_period_reads_as_a_day()
@@ -242,23 +195,6 @@ public sealed class ScreenTimeRulesTests
         Assert.Null(ScreenTimeRules.Focus(null, null));
     }
 
-    [Fact]
-    public void S3312_an_app_folded_into_other_lights_other()
-    {
-        ScreenTimeApp[] apps = [App("code", 100), App("chrome", 60), App("slack", 20)];
-        var parts = ScreenTimeRules.Segments(apps, 180, 1, "Other");
-
-        Assert.Equal("code", ScreenTimeRules.FocusPart("code", parts, apps));
-        Assert.Equal(ScreenTimeRules.OtherKey, ScreenTimeRules.FocusPart("slack", parts, apps));
-        Assert.Equal(ScreenTimeRules.OtherKey, ScreenTimeRules.FocusPart(ScreenTimeRules.OtherKey, parts, apps));
-        Assert.Null(ScreenTimeRules.FocusPart(null, parts, apps));
-
-        // Hidden, or not used in this period: nothing lights, not even Other.
-        Assert.Null(ScreenTimeRules.FocusPart("spotify", parts, apps));
-        var all = ScreenTimeRules.Segments([App("code", 100)], 100, 7, "Other");
-        Assert.Null(ScreenTimeRules.FocusPart("slack", all, [App("code", 100)]));
-    }
-
     // ---- [S-454] the day navigation --------------------------------------------------------------
 
     [Fact]
@@ -307,13 +243,6 @@ public sealed class ScreenTimeRulesTests
     }
 
     [Fact]
-    public void S1210_durations_are_worded_per_language()
-    {
-        Assert.Equal("3 h 24 min", ScreenTimeRules.FormatDuration(Locale.De, (3 * 3600) + (24 * 60)));
-        Assert.Equal("<1m", ScreenTimeRules.FormatDuration(Locale.En, 5));
-    }
-
-    [Fact]
     public void S454_labels()
     {
         var today = new LocalDay(new DateOnly(2026, 7, 2));
@@ -326,13 +255,78 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal("Last 30 days", ScreenTimeRules.PeriodLabel(ScreenTimePeriod.Month));
     }
 
+    private static readonly LocalDay Wednesday = new(new DateOnly(2026, 12, 23));
+
+    /// <summary>Days that end today, oldest first, each one app's minutes; a negative one has no record.</summary>
+    private static List<ScreenTimeDay> Days(params int[] minutes)
+        => [.. minutes.Select((m, i) => new ScreenTimeDay(Wednesday.AddDays(i - minutes.Length + 1).Key, Math.Max(0, m) * 60, m < 0 ? [] : [App("a", m * 60)], 0))];
+
     [Fact]
-    public void S12803_a_day_has_its_line_and_arrows_a_window_no_line_naming_it()
+    public void S21140_usual_is_the_same_weekday_of_the_last_four_weeks()
     {
-        // [S-12834] The day line is a tool line: its band of whole cells under the card's inset (28 on the default grid).
-        Assert.Equal(LineRules.NaturalBand, ScreenTimeRules.DayLine(ScreenTimePeriod.Day));
-        Assert.Equal(28, LineRules.NaturalBand);
-        Assert.Equal(0, ScreenTimeRules.DayLine(ScreenTimePeriod.Week));
-        Assert.Equal(0, ScreenTimeRules.DayLine(ScreenTimePeriod.Month));
+        var range = Days([.. Enumerable.Range(0, ScreenTimeRules.UsualRange(0)).Select(i => i % 7 == 0 ? 60 + (i / 7 * 10) : 500)]);
+        Assert.Equal(29, range.Count);
+
+        // 60, 70, 80 and 90 minutes; today itself, a morning that has only begun, never counts.
+        Assert.Equal(75 * 60, ScreenTimeRules.Usual(range, Wednesday, None));
+        Assert.Equal(0, ScreenTimeRules.Usual(range, Wednesday, None, "b"));
+        Assert.Equal(0, ScreenTimeRules.Usual(range, Wednesday, new HashSet<string> { "a" }));
     }
+
+    [Fact]
+    public void S21140_with_fewer_than_two_such_weekdays_every_finished_day_counts()
+    {
+        // A week and a day: one Wednesday before today.
+        Assert.Equal(40 * 60, ScreenTimeRules.Usual(Days(100, 30, 30, 30, 30, 30, 30, 5), Wednesday, None));
+
+        // A day nothing was recorded on is no day of no use.
+        Assert.Equal(60 * 60, ScreenTimeRules.Usual(Days(30, -1, 90, 5), Wednesday, None));
+    }
+
+    [Fact]
+    public void S21140_a_first_day_has_no_usual()
+    {
+        Assert.Null(ScreenTimeRules.Usual(Days(30), Wednesday, None));
+        Assert.Null(ScreenTimeRules.Usual(Days(-1, -1, 30), Wednesday, None));
+        Assert.Null(ScreenTimeRules.Usual([], Wednesday, None));
+    }
+
+    [Fact]
+    public void S21140_a_day_stepped_back_to_is_set_against_the_other_days()
+    {
+        // Yesterday's own 200 minutes are no part of what is usual for it, nor is today.
+        Assert.Equal(30 * 60, ScreenTimeRules.Usual(Days(20, 40, 200, 5), Wednesday.AddDays(-1), None));
+    }
+
+    [Fact]
+    public void S21141_the_week_before_is_the_seven_days_before_those_shown_or_nothing()
+    {
+        Assert.Equal(7 * 10 * 60, ScreenTimeRules.Before(Days([.. Enumerable.Repeat(10, 7), .. Enumerable.Repeat(99, 7)]), 7, None));
+        Assert.Equal(20 * 60, ScreenTimeRules.Before(Days([10, 10, .. Enumerable.Repeat(99, 7)]), 7, None));
+        Assert.Null(ScreenTimeRules.Before(Days([.. Enumerable.Repeat(99, 7)]), 7, None));
+        Assert.Null(ScreenTimeRules.Before(Days([-1, -1, .. Enumerable.Repeat(99, 7)]), 7, None));
+    }
+
+    [Theory]
+    [InlineData(0, 6, 29)]
+    [InlineData(2, 4, 29)]
+    [InlineData(6, 0, 29)]
+    [InlineData(7, 6, 22)]
+    [InlineData(20, 6, 9)]
+    public void S21142_the_window_ends_today_while_it_holds_the_day(int back, int hot, int lastMinutes)
+    {
+        var window = ScreenTimeRules.Window(Days([.. Enumerable.Range(0, 30)]), 7, back);
+        Assert.Equal((7, hot, lastMinutes * 60L), (window.Days.Count, window.Hot, window.Days[^1].TotalSeconds));
+    }
+
+    [Theory]
+    [InlineData(0, "0m")]
+    [InlineData(20, "<1m")]
+    [InlineData(44 * 60, "44m")]
+    [InlineData(3599, "59m")]
+    [InlineData(3600, "1h")]
+    [InlineData((4 * 3600) + (29 * 60), "4h")]
+    [InlineData((4 * 3600) + (30 * 60), "5h")]
+    [InlineData(86340, "24h")]
+    public void S21143_a_short_time_is_whole_hours_or_minutes(double seconds, string expected) => Assert.Equal(expected, ScreenTimeRules.ShortLength(seconds));
 }

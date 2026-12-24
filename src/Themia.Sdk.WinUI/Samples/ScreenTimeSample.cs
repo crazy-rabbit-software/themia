@@ -35,9 +35,14 @@ public sealed class SampleScreenTime : IScreenTimeSource
 
     private readonly ScreenTimePreferences _preferences;
 
-    public SampleScreenTime(string state = "sample")
+    private readonly LocalDay? _today;
+
+    /// <summary>The sample history up to <paramref name="today"/>, the sample day where none is given: its amounts differ from day to day.</summary>
+    public SampleScreenTime(string state = "sample", LocalDay? today = null)
     {
-        // [S-15774] "empty": a recording with nothing in the window, for the chart's empty face.
+        _today = today;
+
+        // [S-11501] "empty": a recording with nothing in the window, for the chart's empty face.
         _apps = state == "packaged" ? RunningPackagedApps() : state == "empty" ? [] : SampleApps;
 
         _preferences = new ScreenTimePreferences();
@@ -46,7 +51,7 @@ public sealed class SampleScreenTime : IScreenTimeSource
     public static IReadOnlyList<string> States { get; } = ["sample", "hovered", "selected", "packaged"];
 
     /// <summary>[S-2050] The sample day.</summary>
-    public LocalDay Today => LocalDay.From(SampleDay.Now);
+    public LocalDay Today => _today ?? LocalDay.From(SampleDay.Now);
 
     public ScreenTimePreferences Preferences => _preferences;
 

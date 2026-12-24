@@ -181,7 +181,7 @@ public sealed class ScreenTimeLinks
 
             case WidgetKey.Menu:
                 return Cursor is { } app && app != ScreenTimeRules.OtherKey && anchor(app) is { } element
-                    && ItemMenu.Open(element, [new ItemMenuEntry(Glyphs.Hide, Str.Screentime_HideApp.Text(), () => ScreenTimeLook.Hide(source, app))]);
+                    && ItemMenu.Open(element, ScreenTimeLook.Menu(app, () => source));
 
             case WidgetKey.Up or WidgetKey.Down or WidgetKey.Home or WidgetKey.End or WidgetKey.PageUp or WidgetKey.PageDown:
                 var at = keys.ToList().IndexOf(Cursor ?? Selected ?? string.Empty);
@@ -226,8 +226,10 @@ public sealed class ScreenTimeLinks
 public static class ScreenTimeLook
 {
     /// <summary>[S-453] An app's share of the shown total as a percent ("34%").</summary>
-    public static string Percent(long seconds, long total)
-        => LocaleFormat.Percent(Strings.Current, Math.Round(ScreenTimeRules.Share(seconds, total) * 100));
+    public static string Percent(long seconds, long total) => Percent(Strings.Current, seconds, total);
+
+    public static string Percent(Locale locale, long seconds, long total)
+        => LocaleFormat.Percent(locale, Math.Round(ScreenTimeRules.Share(seconds, total) * 100));
 
     /// <summary>
     /// [S-455] [S-3322] Hide an app from every screen-time widget. Its time is still recorded; the
@@ -245,17 +247,9 @@ public static class ScreenTimeLook
         source.SetPreferences(next);
     }
 
-    /// <summary>The right-click "Hide from list" on a part that is an app.</summary>
-    public static void AttachHideMenu(FrameworkElement element, string key, Func<IScreenTimeSource?> source)
-    {
-        if (key == ScreenTimeRules.OtherKey)
-        {
-            return;
-        }
-
-        element.RightTapped += (_, args) =>
-            ItemMenu.Show(element, args, [new ItemMenuEntry(Glyphs.Hide, Str.Screentime_HideApp.Text(), () => Hide(source(), key))]);
-    }
+    /// <summary>[S-3322] An app's menu: hide it from every screen-time widget.</summary>
+    public static IReadOnlyList<ItemMenuEntry> Menu(string app, Func<IScreenTimeSource?> source)
+        => [new ItemMenuEntry(Glyphs.Hide, Str.Screentime_HideApp.Text(), () => Hide(source(), app))];
 }
 
 /// <summary>
@@ -306,96 +300,29 @@ public sealed class ScreenTimeFeed(Action changed, ScreenTimeDayNav nav)
         nav.Today = source is null ? null : () => source.Today;
     }
 
-    private void OnLanguage(Locale locale)
-    {
-        nav.Retext();
-        changed();
-    }
+    private void OnLanguage(Locale locale) => changed();
 }
 
 /// <summary>
-/// [S-454] [S-12481] The day navigation of a screen-time widget, its tool line ([S-6710]) at the top of its
-/// own content: the day ("Today", "Yesterday", "Mon 26 Oct") as the line's label and two line buttons, back
-/// and forward, for a day period; the window's name alone for a week or a month. A button with nowhere to
-/// go (forward on today, back on the oldest day) is not wanted and takes no room; back to today is the
-/// card menu's (<see cref="ContextActions"/>). The donut and the app list each have one; the pinned day
-/// is the widget's own.
+/// [S-454] [S-21145] The day a screen-time widget shows: its own, stepped by its title bar's two buttons
+/// (<see cref="ScreenTimeBarTrail"/>), the Left and Right keys and a day selected on the view; back to today is the card
+/// menu's (<see cref="ContextActions"/>) too.
 /// </summary>
-public sealed class ScreenTimeDayNav
+/// <param name="moved">Called after the pinned day changed, to redraw.</param>
+public sealed class ScreenTimeDayNav(Action moved)
 {
-    private static readonly string ChevronLeft = Glyphs.ChevronLeft;
-    private static readonly string ChevronRight = Glyphs.ChevronRight;
-
-    private readonly ToolLine _line = new();
-    private readonly Border _back;
-    private readonly Border _forward;
-    private readonly Action _moved;
-
-    /// <param name="moved">Called after the pinned day changed, to redraw.</param>
-    public ScreenTimeDayNav(Action moved)
-    {
-        _moved = moved;
-
-        _back = _line.Parts.Add(LinePartKind.Button, ToolLine.Button(ChevronLeft, Str.Screentime_PrevDay.Text(), () => Step(-1)));
-        _forward = _line.Parts.Add(LinePartKind.Button, ToolLine.Button(ChevronRight, Str.Screentime_NextDay.Text(), () => Step(1)));
-
-        // The arrows point the way time runs in the language's reading order.
-        foreach (var button in new[] { _back, _forward })
-        {
-            if (button.Child is FontIcon icon)
-            {
-                UiLanguage.Mirrored(icon);
-            }
-        }
-    }
-
-    /// <summary>[S-12481] The line: the view lays it in its own first row.</summary>
-    public ToolLine Line => _line;
-
     /// <summary>[S-454] The day shown, or null for today (which follows the clock across midnight).</summary>
     public string? Pinned { get; set; }
 
     /// <summary>The source's today, so the navigation and the tracker never disagree about midnight.</summary>
     public Func<LocalDay>? Today { get; set; }
 
+    /// <summary>[S-454] Whether there is a day before the one shown.</summary>
+    public bool CanBack => ScreenTimeRules.CanGoBack(Pinned, CurrentDay());
+
     /// <summary>[S-454] The card menu's "Back to today" while a past day is pinned.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
-        => Pinned is null ? [] : [new WidgetAction(Glyphs.Calendar, Str.Screentime_BackToToday.Text(), () => { Pinned = null; _moved(); })];
-
-    /// <summary>[S-1110] The tooltips in the current language.</summary>
-    public void Retext()
-    {
-        Tip(_back, Str.Screentime_PrevDay.Text());
-        Tip(_forward, Str.Screentime_NextDay.Text());
-    }
-
-    private static void Tip(Border button, string text)
-    {
-        ToolTipService.SetToolTip(button, text);
-        Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(button, text);
-    }
-
-    /// <summary>
-    /// Show the day's label and arrows for a day; [S-12803] for a window no line at all (its sizing counts none):
-    /// a line naming the last 7 days would only repeat over every widget of a group what its Header says once.
-    /// </summary>
-    public void Update(ScreenTimePeriod period)
-    {
-        if (ScreenTimeRules.ClampPeriod(period) != ScreenTimePeriod.Day)
-        {
-            _line.Label = string.Empty;
-            _line.Parts.Want(_back, false);
-            _line.Parts.Want(_forward, false);
-            _line.Visibility = Visibility.Collapsed;
-            return;
-        }
-
-        _line.Visibility = Visibility.Visible;
-        var today = CurrentDay();
-        _line.Label = ScreenTimeRules.DayLabel(Pinned, today);
-        _line.Parts.Want(_back, ScreenTimeRules.CanGoBack(Pinned, today));
-        _line.Parts.Want(_forward, Pinned is not null);
-    }
+        => Pinned is null ? [] : [new WidgetAction(Glyphs.Calendar, Str.Screentime_BackToToday.Text(), () => { Pinned = null; moved(); })];
 
     /// <summary>
     /// [S-11928] A day selected on the view (a calendar's click): pinned as far as the arrows could take it
@@ -414,23 +341,18 @@ public sealed class ScreenTimeDayNav
         return true;
     }
 
-    /// <summary>[S-1989] Left / Right: the day before or after, never past today. Returns whether it moved.</summary>
+    /// <summary>[S-1989] The day before or after, never past today nor the history. Returns whether it moved.</summary>
     public bool StepKey(bool forward)
     {
-        var allowed = forward ? Pinned is not null : ScreenTimeRules.CanGoBack(Pinned, CurrentDay());
-        if (allowed)
+        if (forward ? Pinned is null : !CanBack)
         {
-            Step(forward ? 1 : -1);
+            return false;
         }
 
-        return allowed;
+        Pinned = ScreenTimeRules.Step(Pinned, CurrentDay(), forward ? 1 : -1);
+        moved();
+        return true;
     }
 
     private LocalDay CurrentDay() => Today?.Invoke() ?? LocalDay.From(DateTimeOffset.Now);
-
-    private void Step(int delta)
-    {
-        Pinned = ScreenTimeRules.Step(Pinned, CurrentDay(), delta);
-        _moved();
-    }
 }
