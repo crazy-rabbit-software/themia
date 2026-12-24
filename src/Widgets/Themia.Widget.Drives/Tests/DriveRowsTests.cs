@@ -89,7 +89,7 @@ public sealed class DriveRowsTests
     }
 
     [Fact]
-    public void S22167_with_the_subtitle_left_out_an_item_is_its_name_end_and_bar()
+    public void S22160_with_the_subtitle_left_out_an_item_is_its_name_end_and_bar()
     {
         foreach (var style in new[] { ItemStyle.List, ItemStyle.DenseList, ItemStyle.ColumnList })
         {
