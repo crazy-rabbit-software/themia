@@ -10,8 +10,7 @@ namespace Themia.Sdk.Bases.Gauge;
 /// the text should be more centered though"), round its text: the value at 28 and at most one line under it (Caption, the
 /// kind's name) are one block centred on the ring's centre, every corner of it inside the ring's inner edge. The ring is as
 /// wide as that block takes. One face scaled as one ([S-17844]: WR-7, WR-14) in whole cells ([S-17840]: WR-6), the unit
-/// at the value's size ([S-17841]: WR-21). It is the gauge at its natural size; what shows at another is <see cref="GaugeForms"/>'
-/// ([S-20720]). Pure.
+/// at the value's size ([S-17841]: WR-21). It is the gauge at its natural size. Pure.
 /// </summary>
 public static class GaugeLayout
 {

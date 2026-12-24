@@ -233,43 +233,6 @@ public sealed class MeterFeed : IMeterFeed
     }
 
     /// <summary>
-    /// [S-6302] [S-17860] A reading on the gauge base: its share on the arc in <paramref name="role"/> ([S-1941]: the middle
-    /// for a thing not here), its figure and unit in the ring and the kind's name under it (owner, 2026-12-09: "for gauge i
-    /// like name under arc"; no glyph), the figure disabled without a reading.
-    /// </summary>
-    public GaugeFill Gauge(MeterReading reading, ColourRole role)
-    {
-        var split = ReadoutRules.Split(reading.Primary);
-        return new GaugeFill(
-            Share(reading),
-            split.Value,
-            split.Unit,
-            Title: Source.ReadingTitle,
-            Segments: Source.Sections,
-            Role: ArcRole(reading, role),
-            ValueRole: reading.Available ? null : ColourRole.TextDisabled) { Mark = Source.Badge(reading) };
-    }
-
-    /// <summary>[S-11914] A moment on the gauge base: its value in the ring, its time beside it, the name under it; the arc at the last reading's.</summary>
-    public GaugeFill Gauge(string value, string caption)
-    {
-        var split = ReadoutRules.Split(value);
-        var last = Last;
-        return new GaugeFill(Share(last), split.Value, split.Unit, Title: Source.ReadingTitle, Segments: Source.Sections, Role: ArcRole(last, Role(last)), Aside: caption) { Mark = Source.Badge(last) };
-    }
-
-    /// <summary>[S-1123] [S-18662] The gauge's share: as the reading reads (whole percent), so its segment is the one its pressure says ([S-1941]: the middle for a thing not here).</summary>
-    private static double Share(MeterReading reading)
-        => reading.Available ? MeterPressures.AsRead(Unavailable.Fraction(reading) ?? 0) : Unavailable.Fraction(reading) ?? 0;
-
-    /// <summary>
-    /// [S-18661] [S-18662] The arc's role the gauge is told: none where the kind has segments and a reading (the segment's
-    /// colour, which is its pressure's), else <paramref name="role"/> (a thing not here, a kind's own pressure without segments).
-    /// </summary>
-    private ColourRole? ArcRole(MeterReading reading, ColourRole role)
-        => Source.Sections.Count > 0 && !reading.Absent ? null : role;
-
-    /// <summary>
     /// [S-17190] [S-11912] The items at a moment: the first (the network's download) with its value then and its time in the
     /// detail's place; null where the reading has none.
     /// </summary>

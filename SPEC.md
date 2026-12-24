@@ -6208,8 +6208,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   them (the wheel as before). Its plan is the same
   at every size in its range (`KitChoices.Rows`: one column, its lines, every field it has on, the text cut with its
   ellipsis; a check list's add row and done heading always, its due in the short words). Its menu has no Rows line
-  ([S-20070]); where its rows' second line is the user's (`IKitRows.OffersLines`: the config says so, its look's way or never
-  for fixed lines) it has Lines per row (`KitMenuLines.Lines`). Tests `KitRowsTests`, `FixedItemTests.S14500_`.
+  ([S-20070]) and, since the item sizes ([S-17470]), none for its lines. Tests `KitRowsTests`, `FixedItemTests.S14500_`.
 - **[S-11580]** **The kit has one path** (2026-11-12, once the calendar's agenda stated its rows): every
   kit plan is the rows a list states (`KitChoices.Rows`, never null; a list naming none is planned as
   the kit's default six rows of one line), in every look (rich, lined, table, schedule, check). The
@@ -9632,7 +9631,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   draws is unchanged.
 - **[S-17860]** **The gauge base** (owner, 2026-12-09: "gauge style should be its own base"; "either they are their own
   base or they get removed", WR-29): one item's layout with optional parts, in the SDK (`Themia.Sdk.Bases.Gauge`, its
-  view `GaugeView` in `Themia.Sdk.WinUI.Bases.Gauge`): the 240-degree arc ([S-6302]) with its value arc at a share of the
+  arc `GaugeArc` in `Themia.Sdk.WinUI.Bases.Gauge`; its own view went 2026-12-24, [S-20720]): the 240-degree arc ([S-6302]) with its value arc at a share of the
   sweep (0..1; none: the empty track, WR-10), the value with its unit at its size ([S-17841]) at 28 (a glyph before it
   where the fill has one) and at most one line under it (Caption, the title), the two one block centred in the ring, each
   part optional (`GaugeFill`). **One line under the value at most** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): the
@@ -9658,43 +9657,17 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
 - **[S-19680]** *(Retired 2026-12-23 by [S-20720]. Owner, 2026-12-16, WR-99: "also allow the gauge base widgets to be made
   smaller (like cpu gauge)"; the name line first, "Yes, drop the name". Every size is allowed now ([S-20601]) and the name goes
   with its form: `GaugeLayout.Least`, `Titled` and `Draws` are gone.)*
-- **[S-20720]** **The gauge in every card** (WR-156, WR-157; `GaugeForms`, pure; drawn by `GaugeView`, so every kind on the base has
-  it). At its natural size it is the gauge as it was, and at three quarters of that and over it keeps those proportions; in every
-  other card it stands as [S-20725] says. A value longer than its kind's widest (a focus session over an hour) takes the room it
-  needs (`GaugeForms.Holding`). Tests `GaugeFormsTests.S20720_`.
-- **[S-20721]** **Its place in the card**: the gauge's view is the whole card and keeps the inset of a face of few parts ([S-20603]), so
-  the block grows to the inset at every size, no text under 9 DIP, no part outside the inset or over another; a bar takes the length
-  of the room. On a transparent card the insets go as every kind's do ([S-20056]). Tests `GaugeFormsTests.S20721_`.
+- **[S-20720]** *(Retired 2026-12-24 with [S-20721], [S-20723] to [S-20729]: no kind draws the gauge base alone any more; a reading is a card of its size, [S-21671], or a
+  one-fact card, whose gauge look is its own. `GaugeView` and `GaugeForms` are gone; the arc, `GaugeArc`, stays.)*
+- **[S-20721]** *(Retired 2026-12-24 with [S-20720].)*
 - **[S-20722]** *(Replaced 2026-12-23 by [S-20728].)*
-- **[S-20723]** **A glyph leads the value in the arc only where both have room inside it** (`GaugeForms.Leads`, by the kind's widest
-  value): a drive's "888 GB" stands alone, its glyph crossed the arc. Test `GaugeFormsTests.S20723_`.
-- **[S-20724]** **A span's figure alone is its first unit** ("3d 5h" says "3d"), another value's the number a row's figure is
-  (`GaugeForms.Figure`, `RowForms.Number`); where even that is too wide, its whole number (`GaugeForms.Digits`: "120" of "120.5").
-  Tests `GaugeFormsTests.S20724_`.
-- **[S-20725]** **Growth is monotone**: as a card grows on either axis the arc and the value never get smaller and no form comes back.
-  So a form is chosen by the card's shape and by the arc it can draw, not by a score (`FormFit`, [S-20602], cannot promise this: its
-  highest detail that fits may be a smaller drawing). **Arc**, the gauge's own form, is every card's that is neither clearly
-  wide nor clearly tall: the value and the name inside the arc, from an arc of 48 DIP (a 60 x 60 card) up. The value inside is one
-  rule of the arc's diameter: as large as it fits to 21 DIP, then in the natural proportions; a unit with no room there ("25
-  EAQI") leaves until the whole value has that size. **Beside**, where the width holds the arc of the whole height with the value next to it at
-  the size it has inside: the arc with the kind's glyph (`GaugeFill.Mark`; as faint as the value without a reading), the value over
-  the name, the controls. **Column**, a room half as tall again as wide (and at least 60 wide): the same under each other. Under 60
-  wide it is **Upright**, the arc drawn out as an upright bar over the value; under the height of an arc of 48 it is
-  **Strip**, name, flat bar and value on one line. Where no bar of 24 fits, the value stands **Alone**. The upright bar replaces a
-  small arc in a card that grows taller; it is the one place where the arc's width falls. Tests `GaugeFormsTests.S20725_`: squares,
-  rows, columns and both strips from 20 to 800.
-- **[S-20726]** **A control is at least 20 DIP square or not drawn.** With controls the arc is at least 90 (`GaugeForms.PressedArc`), and the
-  arc without them never larger than that, so it does not shrink when they come. None in a 20 high strip. Tests `GaugeFormsTests.S20726_`.
-- **[S-20727]** **A timer always shows a figure.** Where its time cannot be read it shows its first unit: the minutes ("24"), the hours with their
-  unit ("1h"; `GaugeForms.First`, `GaugeFill.Short`), held at one width, so the form is the same before and after the hour. A time or a span
-  is held at its own shape (`GaugeForms.Shape`: "9:24" as "88:88"), so it is as large as it fits and changes only when a unit comes or
-  goes; a stopped stopwatch's tenth is shown only in the natural proportions, so a pause changes nothing. Tests `GaugeFormsTests.S20727_`.
-- **[S-20728]** **A name is whole or not there**: drawn smaller down to 9 DIP, then under the arc across the card where the height
-  has a line, or on two lines beside or under the arc ("Short break · 4 of 8" broken at its point); else it leaves. A name of the user's (`GaugeFill.Own`, a countdown's) too long for any of these is cut, and in
-  its natural proportions the gauge always says its name. Tests `GaugeFormsTests.S20728_`.
-- **[S-20729]** **The status mark (stale, failed) has room of its own in a gauge's card or is not drawn** (`GaugeForms.Clears`,
-  `KitStatus.Holds`): it stands in the top end corner, at least 2 off the ring, the bar and every text, and wholly on the card; the gauge moves
-  and shrinks for none. The card's menu still says why. Tests `GaugeFormsTests.S20729_`.
+- **[S-20723]** *(Retired 2026-12-24 with [S-20720].)*
+- **[S-20724]** *(Retired 2026-12-24 with [S-20720].)*
+- **[S-20725]** *(Retired 2026-12-24 with [S-20720].)*
+- **[S-20726]** *(Retired 2026-12-24 with [S-20720].)*
+- **[S-20727]** *(Retired 2026-12-24 with [S-20720].)*
+- **[S-20728]** *(Retired 2026-12-24 with [S-20720].)*
+- **[S-20729]** *(Retired 2026-12-24 with [S-20720].)*
 - **[S-18660]** **The gauge's segments, an optional part** (owner, 2026-12-09, WR-36: "i like the 240 deg one. the text should be more centered though. now the arcs should also have the option to have segments, those segments should for example show the air quality segments, they are optional though and can also be colored. there should not be a second text line like the air quality uses for the "Fair" word"): a fill may
   give the arc a list of segments (`GaugeFill.Segments`, `GaugeSegment`: a range of the share, from..to inside 0..1, and
   an optional colour role, none the neutral track), in order and none overlapping the next (touching is fine;
@@ -10132,8 +10105,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   single metric's, text's and icon's padding. A row keeps the room over and under its line, which is the row's height, not
   padding. Tests `DesignEngineTests.S17250_`.
 - **[S-20056]** **A graph stays edge to edge**: on a transparent card the plot keeps the card's box, both ends whole, and only the
-  words over it move out to the edges (`GraphEdges`); a gauge's face takes its own margin back over its graph
-  (`GaugeView.ApplyGround`). Such a view is told what it stands on (`IWidgetGroundAware`).
+  words over it move out to the edges (`GraphEdges`). Such a view is told what it stands on (`IWidgetGroundAware`).
 - **[S-20057]** **A transparent widget is not cut to a card's corners**: its clip is the inner parts' radius (4) at most, so a tile or a
   digit in its corner is whole; a desktop icon's stays none ([S-11880]). Test `CardPaintTests.S11880_`.
 - **[S-2123]** **Liquid glass**, Apple's as iOS 26 and macOS 26 ship it (the regular variant, for widgets; HIG
@@ -12355,8 +12327,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   symbol and its timeframe (`StockQuoteConfig`, two settings); the screen-time period
   (`IScreenTimePeriod`: Screen time and Screen time apps); the history span (`ISpansHistory`: the
   eight history atoms and the cores); a list's
-  lines per row where they are the user's (`IKitRows.OffersLines`), shared only
-  among lists, and its density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
+  density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); how often a source is asked is shared by every widget
   it feeds (`IInterests.Cadence`, one entry a cadence, [S-20660]); a list's own source (a feed, a folder, a task list).
 - **[S-11753]** Each shared setting's standard line marks the setting it sets (`ItemMenuEntry.Shares`,
@@ -17588,15 +17559,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   its rate scale, `ChartScale.Peak(NetworkChartFloor)`), in the reading's role (Caution, Critical; disabled and the stand-in
   line for a thing not on this PC). The network's graph is download and upload together, the Download and Upload widgets'
   each its own ([S-1195]).
-- **[S-18910]** **The gauge with its graph behind** (WR-76, owner 2026-12-11: "gauge base style should also have the option
-  to have the graph behind"): the gauge base may draw the reading's history behind it as the row item does (`GaugeView.Behind`,
-  the item base's `ItemGraphView` at `ItemGraphAt.Behind`): the card's whole box edge to edge, faint (`ItemGraphs.BehindStrength`),
-  under the ring and its text, or the upright bar; not in a flat strip or behind a value alone ([S-20725]), where its line would lie on the
-  bar's track or on the figure; nothing of the gauge moves or scales for it (WR-18) and its sizing is the gauge's
-  (`MeterSizing.Reading`, `MeterLook.GaugeGraphBehind`). The readings on the gauge (CPU, Memory and GPU, until 2026-12-23) offered it as the style
-  **Gauge, graph behind** (`gaugeGraphBehind`, after Gauge; `styles.reading.gaugeGraphBehind`), their graph's type its setting
-  as for the row's graph styles ([S-17720]); the graph is the same history ([S-17603]). No gauge with its graph under it: a
-  plot under the ring would change the gauge's sizing. Its strength is one rule (`GaugeForms.Behind`). Tests `GaugeGraphBehindTests.S18910_`, `GaugeFormsTests.S18910_`.
+- **[S-18910]** *(Retired 2026-12-24 with the gauge base's view, [S-20720].)*
 - **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
   the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a
   column per slot) or **Candles** (`ItemGraph.Type`, one of `ChartLooks.Graphs`, on the one chart, [S-6750]). A price's
@@ -18005,8 +17968,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   also be icon buttons", "generally if possible for these widgets it should just be icon buttons"; no control is a text
   button), all at the row's button height (28, `ItemControls.SlotSquare`; WR-70: "the buttons dont have the same size
   (e.g. start and the icon buttons. they shoudl have the same size)") 4 apart; a switch is the family's switch (a state of
-  two, the alarm ringing, stands as two squares in its place). Never a line of their own under the face. The card is at
-  least as wide as they need (`BaseStyles.Beside`). Tests `ItemControlsTests.S18691_`, `BaseStylesTests.S18700_`.
+  two, the alarm ringing, stands as two squares in its place). Never a line of their own under the face. Tests `ItemControlsTests.S18691_`.
 - **[S-18692]** **On the thin row**: inline after the value, on the row's right inset (WR-64), 22 icon squares 4 apart, the
   primary's in the accent, at most three; the row stays 30. Tests `ItemControlsTests.S18692_`.
 - **[S-18697]** **At most three controls on a face** (WR-69, owner 2026-12-11: "you can also remove some of the unimportant
@@ -18039,15 +18001,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   chord at that depth, else 4 under the ring; the face then as tall as they reach (`GaugeLayout.ControlsTop`, `GaugeSpec.Controls`,
   the sizing follows). In a wide, tall or flat card they stand with its form and leave where their glyph would be under 12
   ([S-20720]). Tests `ItemControlsTests.S18694_`.
-- **[S-18700]** **The timers on the bases** (WR-59, WR-63: the owner let the lead design them; the alarm and the countdown left them for
-  the timers' frame 2026-12-23, [S-21510]): stopwatch, pomodoro and focus session are each one item on the bases, their Style picking it: Row (the default), Thin row,
-  Tile, and Gauge. The four style options are one set (`BaseStyles.Row`,
-  `Thin`, `Tile`, `Gauge`: one label and glyph each), the card is the base's (`BaseStyles.Sizing`: the item's widest line,
-  its value width and the room its controls take beside it on the Row's slot and the thin row; the gauge's own sizing),
-  and the view is one `ItemFace`. Their old faces
-  and styles are gone without a migration: an unknown stored style is repaired at load ([S-6004]). The kinds:
-  stopwatch [S-18701], [S-18702]; pomodoro [S-18704]; focus session [S-18706].
-  Tests `BaseStylesTests.S18700_`.
+- **[S-18700]** *(Retired 2026-12-24: no kind's Style picks its base; the timers have a frame of their own, [S-21510]. `BaseStyles` keeps the Gauge look's words, [S-19402].)*
 - **[S-21585]** **The stopwatch, the pomodoro and the focus session have one design and no Style** (WR-171): they stand on the timers' one frame
   ([S-21510]), their size decides what the styles did. A style a file still names (row, thin, tile, gauge) is an unknown key: dropped at load and
   logged, the widget and the rest of its config kept. They paint no items of the item layer. Tests `SizeFollowsCardTests.S21585_`,

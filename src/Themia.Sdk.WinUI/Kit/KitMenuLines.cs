@@ -45,22 +45,6 @@ public static class KitMenuLines
     public static string Items(int count) => Str.Kit_UnitItems.Plural(count);
 
     /// <summary>
-    /// [S-2440] How many lines each row of a list has, where they are the user's (<see cref="IKitRows.OffersLines"/>): one or two.
-    /// There is no line for how many rows it shows (WR-124, [S-20070]): its card's size is that.
-    /// </summary>
-    public static SettingsLine Lines(WidgetMenuLines menu, IKitRows config)
-    {
-        ArgumentNullException.ThrowIfNull(menu);
-        ArgumentNullException.ThrowIfNull(config);
-        return WidgetMenuLines.Shared(SharedSettings.ListLines, menu.Choice(
-            Glyphs.ListLayout,
-            Str.Kit_Lines.Text(),
-            [(1, Str.Kit_LinesOne.Text()), (2, Str.Kit_LinesTwo.Text())],
-            KitSizing.ClampLines(config.Lines),
-            v => config.Lines = v));
-    }
-
-    /// <summary>
     /// [S-17330] [S-17470] A list's Density, the one shared setting (owner, 2026-12-08: "One row component with two densities: Regular
     /// ... and Compact ... Each list picks a sensible default; user can switch."; and "create a dense version"): Compact, Dense or
     /// Regular, tightest first, the ones the kind offers ([S-21607]).

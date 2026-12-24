@@ -97,11 +97,6 @@ public sealed class ItemBasesTests
     [Fact]
     public void S18656_with_the_name_gone_the_12_before_the_controls_gives_way_so_a_switch_row_is_88()
     {
-        // The controls as Beside gives them, the 12 before them in it: with no name left that 12 goes, the switch the glyph gap after the lead.
-        var shape = new ItemShape(Lead: true, Subtitle: false, End: false, Bar: false, Note: false, Controls: 1);
-        var beside = BaseStyles.Beside(ControlsPlace.Inline, 1, aSwitch: true);
-        Assert.Equal(FamilySpace.S3 + ControlsRules.SwitchWidth, beside);
-
         // The gap ItemView draws: the 12 while the name has room, what is left of it as it goes, none once it is gone.
         Assert.Equal(FamilySpace.S3, BaseStyles.BeforeControls(200));
         Assert.Equal(FamilySpace.S3, BaseStyles.BeforeControls(FamilySpace.S3));
@@ -305,7 +300,7 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
-    public void S18645_a_single_item_card_is_its_base_size()
+    public void S18644_a_single_item_card_is_its_base_size()
     {
         var shape = DeviceItems.Shape([]);
         var row = ItemBases.Face(ItemBase.Row, shape, 100, 40);

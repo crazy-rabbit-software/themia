@@ -227,9 +227,6 @@ public static class SharedSettings
             to.ShowExtendedHours = from.ShowExtendedHours;
         });
 
-    /// <summary>[S-2440] How many lines each row of a list has.</summary>
-    public static SharedSetting<IKitRows> ListLines { get; } = new("listLines", (a, b) => a.Lines == b.Lines, (from, to) => to.Lines = from.Lines, rows => rows.OffersLines);
-
     /// <summary>[S-17330] How dense a list's rows are: Regular or Compact, held only while the list offers the choice.</summary>
     public static SharedSetting<Themia.Sdk.Items.IListDensity> ListDensity { get; } = new("listDensity", (a, b) => a.Density == b.Density, (from, to) => to.Density = from.Density, list => list.OffersDensity);
 
@@ -279,7 +276,7 @@ public static class SharedSettings
     public static IReadOnlyList<SharedSetting> All { get; } =
     [
         Place, CalendarAccounts, MailAccounts, ContactAccounts, DiskScope, Drive, Day, NetworkAdapter, PingHost, GpuAdapter, AudioOutput,
-        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricSpan, TimeSpan, ListLines, ListDensity, HeadPlacement, HeadRollUp, HeadPeek, HideWhenIdle,
+        ExchangePair, StockSymbol, StockTimeframe, ScreenTimePeriod, ChartType, MetricSpan, TimeSpan, ListDensity, HeadPlacement, HeadRollUp, HeadPeek, HideWhenIdle,
         .. HostCadences.All.Select(Refresh),
     ];
 

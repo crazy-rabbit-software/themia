@@ -6,7 +6,7 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-6000] [S-18700] The time widgets' styles, over every widget of the build (they are module projects, which
+/// [S-6000] The time widgets' styles, over every widget of the build (they are module projects, which
 /// only this host has): the timers have none. The rest of the time styles' tests are the modules' own.
 /// </summary>
 public sealed class TimeStylesHostTests
@@ -16,7 +16,7 @@ public sealed class TimeStylesHostTests
     [InlineData("alarm", "")]
     [InlineData("clock", "digital,analog,flip,word")]
     [InlineData("date", "written,page,numbers")]
-    public void S18700_each_kind_offers_its_styles_in_order_the_default_first(string kindId, string names)
+    public void S6000_each_kind_offers_its_styles_in_order_the_default_first(string kindId, string names)
     {
         var kind = new WidgetId(kindId);
         Assert.Equal(names, string.Join(",", WidgetStyles.For(kind).Select(s => s.Name)));

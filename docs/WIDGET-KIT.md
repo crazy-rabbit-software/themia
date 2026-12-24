@@ -3150,9 +3150,7 @@ whole cells), `Lay` for a stack, `Rows` / `Reach` / `Count` for like rows, `RowR
 own number, get-only, never stored and never a line, SPEC [S-19929]; `Lines` 1 or 2, copied in `Clone`, held to range in
 `Repair` where they are the user's) and `IListLayout` for its Layout tab, state
 `Sizing = c => KitSizing.Sizing(choice, addFooter)` (its natural) where `choice` is the rows as
-drawn (a one-line style has one line), say when its lines are the user's (`IKitRows.OffersLines`,
-true unless its look draws one line or its lines are fixed) and add `KitMenuLines.Lines(menu, config)`
-to its lines then. An `IKitConfig` passes its rows to the plan by itself (`IKitConfig.Choices`); a view that
+drawn (a one-line style has one line). An `IKitConfig` passes its rows to the plan by itself (`IKitConfig.Choices`); a view that
 plans itself passes `KitChoices.Rows`. The kit then plans one column, its lines, every field it has
 on, at every size; the rows keep their one size, the last one the card reaches cut by its foot; more items scroll
 inside them (SPEC [S-14810]).
