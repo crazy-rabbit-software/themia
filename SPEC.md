@@ -17356,6 +17356,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22491]** **A phrase that warns has a ground on no card** (`HeadPhrase.Plate`): on Transparent a phrase with a critical or a caution part ("1 low", "1 late",
   "Not saved, trying again") lies on a plate of its colour's own ground, 4 wider than its words on either side, as a coloured figure does ([S-20969]). A quiet
   phrase brings none, and on a card none does. The plate takes no room of a button: it lies in the gaps the phrase keeps. Test `ListItemTests.S22491_`.
+- **[S-22492]** **An open search always has its cross** (`HeadForms.Searches`, `Searching`): the box (36 at least) and the whole of the cross come before all
+  else in the bar, whatever its width and whether or not the kind offers a search there; then the status' mark, the chevron and the kind's own parts, each
+  where it has room. A bar too narrow for both offers no search button and opens none, and one made that narrow ends its search. Test `ListItemTests.S22492_`.
 - **[S-22488]** **A phrase without a figure** (`HeadPhrase.NoFigure`, given as `HeadView.PhraseFigure`): where a number in the phrase is no answer
   ("Week 52" beside the title "December 2026"), the kind says so, and the phrase leaves before the title gives anything up. Test
   `ListItemTests.S22488_`.

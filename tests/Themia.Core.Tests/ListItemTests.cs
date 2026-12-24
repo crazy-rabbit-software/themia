@@ -1368,6 +1368,45 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S22492_an_open_search_keeps_its_whole_cross_at_every_width_it_can_be_opened_at()
+    {
+        foreach (var (side, cross) in new[] { (HeadLayout.Side, 24.0), (0, 28) })
+        {
+            foreach (var mark in new[] { 0.0, 24 })
+            {
+                foreach (var chevron in new[] { 0.0, 24 })
+                {
+                    (bool Mark, bool Chevron, double Parts)? before = null;
+                    for (var width = 20; width <= 800; width++)
+                    {
+                        var room = width - (2 * side);
+                        if (!HeadForms.Searches(room, cross))
+                        {
+                            Assert.True(room < HeadForms.LeastBox + cross && before is null, $"{width}: a wider bar has no search");
+                            continue;
+                        }
+
+                        var beside = HeadForms.Searching(room, cross, mark, chevron);
+                        LinePart[] parts = [new(LinePartKind.Button, 24), new(LinePartKind.Button, 24)];
+                        var shown = LineRules.Shown(beside.Parts, 0, parts, [true, true], nameFirst: true, beside.Parts);
+                        var own = shown.Contains(true) ? LineRules.Needs(0, parts, shown) + LineRules.ButtonOverhang : 0;
+                        var box = room - cross - (beside.Mark ? mark : 0) - (beside.Chevron ? chevron : 0) - own;
+                        Assert.True(box >= HeadForms.LeastBox, $"{width}: {box} left for the box");
+                        if (before is { } less)
+                        {
+                            Assert.True((beside.Mark || !less.Mark) && (beside.Chevron || !less.Chevron) && beside.Parts >= less.Parts, $"{width} has less than {width - 1}");
+                        }
+
+                        before = beside;
+                    }
+
+                    Assert.Equal((true, chevron > 0), (before!.Value.Mark, before.Value.Chevron));
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S22485_a_count_among_the_parts_leaves_before_the_phrase_and_never_brings_a_button_back()
     {
         // Name 40, phrase 20, a button of 48 and a count of 20: beside the count alone the button would leave and come again.
