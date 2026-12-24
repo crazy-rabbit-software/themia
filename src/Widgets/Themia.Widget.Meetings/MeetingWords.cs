@@ -1,6 +1,7 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
+using Themia.Core.Time;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Cards;
@@ -15,9 +16,12 @@ namespace Themia.Widget.Meetings;
 /// </summary>
 public static class MeetingWords
 {
+    /// <summary>What a figure of the card counts through: its widest words are what its place is judged by ([S-22444]).</summary>
+    private static readonly TimeSpan Reach = TimeSpan.FromDays(1);
+
     /// <summary>
     /// <paramref name="meeting"/> at the scope's moment, among <paramref name="events"/>; <paramref name="join"/> and <paramref name="track"/> are the
-    /// sizes of the parts this rule does not know, <paramref name="then"/> whether meetings follow it.
+    /// sizes of the parts this rule does not know, <paramref name="then"/> the lines of the meetings after it.
     /// </summary>
     public static MeetingSaid Of(
         CalendarEvent meeting,
@@ -26,7 +30,7 @@ public static class MeetingWords
         EventScope scope,
         (double Width, double Height) join,
         double track,
-        bool then,
+        IReadOnlyList<EventLine> then,
         bool stale)
     {
         ArgumentNullException.ThrowIfNull(meeting);
@@ -36,32 +40,36 @@ public static class MeetingWords
         var (locale, now, zone) = (scope.Locale, scope.Now, scope.Zone);
         var running = NextMeetingRules.Phase(meeting, now) == MeetingPhase.Running;
         var places = Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Place) ? EventRows.PlacesOf(meeting.Location) : [];
-        var facts = new List<FactRow>(2);
-        if (Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Organizer) && meeting.Organizer?.Trim() is { Length: > 0 } organizer)
-        {
-            facts.Add(new FactRow(MeetingsStr.Meeting_With.Text(locale), FactValue.Plain(organizer)));
-        }
-
-        if (After(meeting, events, scope) is { Count: > 0 } after)
-        {
-            facts.Add(new FactRow(MeetingsStr.Meeting_After.Text(locale), after));
-        }
+        ArgumentNullException.ThrowIfNull(then);
+        var who = Themia.Sdk.Parts.PartRules.Shows(config, MeetingDetail.Organizer) && meeting.Organizer?.Trim() is { Length: > 0 } organizer
+            ? new FactRow(MeetingsStr.Meeting_With.Text(locale), FactValue.Plain(organizer))
+            : null;
+        var (after, free) = After(meeting, events, scope);
 
         var length = (meeting.End - meeting.Start).TotalSeconds;
         var when = ScheduleWords.When(locale, meeting, now, zone);
-        return new MeetingSaid(Leading(when), Name(meeting, locale))
+        var counts = !running && Counts(meeting, scope);
+        var ways = running ? Left(locale, ScheduleWords.Until(meeting.End, now)) : counts ? Until(locale, ScheduleWords.Until(meeting.Start, now)) : Day(locale, meeting, when, scope);
+        var longest = HeldTime.LengthUnder(locale, Reach);
+        var held = running ? Left(locale, longest) : counts ? Until(locale, longest) : ways;
+        return new MeetingSaid(counts ? new Held(Leading(when), Leading(held[0].Text)) : new Held(Leading(when)), Name(meeting, locale))
         {
-            Short = running ? Left(locale, meeting, now) : Until(locale, meeting, when, scope),
+            Short = ways,
+
+            // The timers' one figure is minutes at its widest.
+            ShortHeld = running || counts ? [held[0].Text, held[1].Text, ShortSpan.One(locale, HeldTime.LengthUnder(locale, TimeSpan.FromHours(1)))] : [.. ways.Select(v => v.Text)],
             Start = running ? Leading(when) : ScheduleWords.Clock(locale, meeting.Start, zone),
             Spans = running ? Running(locale, meeting, now, zone) : Coming(locale, meeting, scope),
             Places = places,
-            Where = places.Count > 0 ? new FactRow(MeetingsStr.Meetings_Part_Note.Text(locale), [.. places.Select(FactValue.Plain)]) : null,
-            Facts = facts,
+            Where = MeetingsStr.Meetings_Part_Note.Text(locale),
+            Who = who,
+            After = after,
+            Free = free,
             Days = Days(meeting, events, scope),
             Join = Joins(meeting, now) ? join : default,
             Track = track,
             Run = running && length > 0 ? Math.Clamp((now - meeting.Start).TotalSeconds / length, 0, 1) : null,
-            Then = then,
+            Then = [.. then.Select(l => l.IsItem)],
             Stale = stale,
         };
     }
@@ -130,21 +138,21 @@ public static class MeetingWords
         return count > 0 ? MeetingsStr.Meeting_MoreToday.Format(scope.Locale, ("count", LocaleFormat.Integer(scope.Locale, count))) : string.Empty;
     }
 
-    /// <summary>[S-21912] How many of <paramref name="lines"/> stand whole in <paramref name="height"/>, a day's heading never the last.</summary>
-    public static int Whole(IReadOnlyList<EventLine> lines, double height, double row)
+    /// <summary>[S-21912] How many of <paramref name="lines"/> (a meeting, or a later day's heading) stand whole in <paramref name="height"/>, a day's heading never the last.</summary>
+    public static int Whole(IReadOnlyList<bool> lines, double height, double row)
     {
         ArgumentNullException.ThrowIfNull(lines);
         var count = 0;
         for (var y = 0.0; count < lines.Count; count++)
         {
-            y += lines[count].IsItem ? row : CardForms.Row;
+            y += lines[count] ? row : CardForms.Row;
             if (y > height)
             {
                 break;
             }
         }
 
-        while (count > 0 && !lines[count - 1].IsItem)
+        while (count > 0 && !lines[count - 1])
         {
             count--;
         }
@@ -153,65 +161,71 @@ public static class MeetingWords
     }
 
     /// <summary>[S-21913] What a card says with no meeting to show: that nothing comes and how far it looked, or in the smallest that the user is free.</summary>
-    public static MeetingSaid Nothing(Locale locale) => new(MeetingsStr.Meeting_None.Text(locale), MeetingsStr.Meeting_NoneReach.Format(locale, ("count", LocaleFormat.Integer(locale, NextMeetingRules.DaysAhead))))
-    {
-        Short = [FactValue.Plain(MeetingsStr.Meeting_Free.Text(locale)), FactValue.Plain(LocaleFormat.Integer(locale, 0))],
-        Quiet = true,
-    };
+    public static MeetingSaid Nothing(Locale locale)
+        => new(default, MeetingsStr.Meeting_NoneReach.Format(locale, ("count", LocaleFormat.Integer(locale, NextMeetingRules.DaysAhead))))
+        {
+            Nothing = [MeetingsStr.Meeting_None.Text(locale), MeetingsStr.Meeting_NoneShort.Text(locale), MeetingsStr.Meeting_Free.Text(locale)],
+        };
 
-    /// <summary>[S-21913] The card while the first answer is out.</summary>
-    public static MeetingSaid Waiting(string sentence) => new(sentence, string.Empty) { Short = [FactValue.Plain(sentence), FactValue.Plain("…")], Quiet = true };
+    /// <summary>[S-21913] The card while the first answer is out: its word, quietly.</summary>
+    public static MeetingSaid Waiting(string sentence) => new(default, string.Empty) { Nothing = [sentence], Waits = true };
 
     private static string Leading(string text) => text.Length > 0 ? char.ToUpperInvariant(text[0]) + text[1..] : text;
 
-    /// <summary>"in 18m", then the timers' "18′"; a later day by its name, then its weekday, never a bare number that reads as minutes.</summary>
-    private static IReadOnlyList<FactValue> Until(Locale locale, CalendarEvent meeting, string when, EventScope scope)
-    {
-        var until = ScheduleWords.Until(meeting.Start, scope.Now);
-        var day = CalendarRules.StartDay(meeting, scope.Zone);
-        if (day != scope.Today && until >= TimeSpan.FromHours(1))
-        {
-            return [FactValue.Plain(when), FactValue.Plain(LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Short))];
-        }
+    /// <summary>Whether the card counts down to it: today, or within the hour; a later day is named.</summary>
+    private static bool Counts(CalendarEvent meeting, EventScope scope)
+        => CalendarRules.StartDay(meeting, scope.Zone) == scope.Today || ScheduleWords.Until(meeting.Start, scope.Now) < TimeSpan.FromHours(1);
 
+    /// <summary>"in 18m", "18m", then the timers' "18′".</summary>
+    private static IReadOnlyList<FactValue> Until(Locale locale, TimeSpan until)
+    {
         var length = ScheduleWords.Length(locale, until);
-        return until < TimeSpan.FromHours(1)
-            ? [FactValue.Of(when, length), FactValue.Figure(ShortSpan.One(locale, until))]
-            : [FactValue.Of(when, length), FactValue.Figure(ShortSpan.One(locale, until))];
+        return [FactValue.Of(Strings.Format(locale, Str.Schedule_In, ("duration", length)), length), FactValue.Plain(length), FactValue.Figure(ShortSpan.One(locale, until))];
     }
 
-    private static IReadOnlyList<FactValue> Left(Locale locale, CalendarEvent meeting, DateTimeOffset now)
+    /// <summary>A later day by its name, then its weekday, never a bare number that reads as minutes.</summary>
+    private static IReadOnlyList<FactValue> Day(Locale locale, CalendarEvent meeting, string when, EventScope scope)
+        => [FactValue.Plain(when), FactValue.Plain(LocaleFormat.WeekdayName(locale, CalendarRules.StartDay(meeting, scope.Zone).DayOfWeek, NameWidth.Short))];
+
+    /// <summary>"25m left", "25m", then the timers' "25′", under way: the card says those in the accent.</summary>
+    private static IReadOnlyList<FactValue> Left(Locale locale, TimeSpan left)
     {
-        var length = ScheduleWords.Length(locale, ScheduleWords.Until(meeting.End, now));
-        return [FactValue.Of(MeetingsStr.Meeting_Left.Format(locale, ("time", length)), length), FactValue.Plain(Strings.Get(locale, Str.Schedule_Now))];
+        var length = ScheduleWords.Length(locale, left);
+        return [FactValue.Of(MeetingsStr.Meeting_Left.Format(locale, ("time", length)), length), FactValue.Plain(length), FactValue.Figure(ShortSpan.One(locale, left))];
     }
 
-    /// <summary>"25m left · ends 11:45", then "ends 11:45".</summary>
-    private static IReadOnlyList<string> Running(Locale locale, CalendarEvent meeting, DateTimeOffset now, TimeZoneInfo zone)
+    /// <summary>"25m left · ends 11:45", then "25m left".</summary>
+    private static IReadOnlyList<Held> Running(Locale locale, CalendarEvent meeting, DateTimeOffset now, TimeZoneInfo zone)
     {
-        var left = MeetingsStr.Meeting_Left.Format(locale, ("time", ScheduleWords.Length(locale, ScheduleWords.Until(meeting.End, now))));
-        var ends = MeetingsStr.Meeting_Ends.Format(locale, ("time", ScheduleWords.Clock(locale, meeting.End, zone)));
-        return [left + ScheduleWords.Dot + ends, left];
+        var ends = ScheduleWords.Dot + MeetingsStr.Meeting_Ends.Format(locale, ("time", ScheduleWords.Clock(locale, meeting.End, zone)));
+        var (left, held) = (Left(locale, ScheduleWords.Until(meeting.End, now))[0].Text, Left(locale, HeldTime.LengthUnder(locale, Reach))[0].Text);
+        return [new Held(left + ends, held + ends), new Held(left, held)];
     }
 
     /// <summary>"11:00–11:45", then "11:00"; from the day after tomorrow on the day before it, which "in 3 days" does not name.</summary>
-    private static IReadOnlyList<string> Coming(Locale locale, CalendarEvent meeting, EventScope scope)
+    private static IReadOnlyList<Held> Coming(Locale locale, CalendarEvent meeting, EventScope scope)
     {
         var range = ScheduleWords.Range(locale, meeting, scope.Zone);
         var start = ScheduleWords.Clock(locale, meeting.Start, scope.Zone);
         var day = CalendarRules.StartDay(meeting, scope.Zone);
         string[] ways = range == start ? [range] : [range, start];
-        return BusyTime.DaysUntil(day, scope.Today) > 1 ? [Strings.Format(locale, Str.Meeting_DayTime, ("day", Formatting.DayHeading(locale, day, scope.Today)), ("time", range)), .. ways] : ways;
+        ways = BusyTime.DaysUntil(day, scope.Today) > 1 ? [Strings.Format(locale, Str.Meeting_DayTime, ("day", Formatting.DayHeading(locale, day, scope.Today)), ("time", range)), .. ways] : ways;
+        return [.. ways.Select(w => new Held(w))];
     }
 
-    /// <summary>[S-21914] What comes after it on its day: free time of half an hour or more said first, then the next one by its name or its start; with none left today that.</summary>
-    private static IReadOnlyList<FactValue> After(CalendarEvent meeting, IReadOnlyList<CalendarEvent> events, EventScope scope)
+    /// <summary>
+    /// [S-21914] What comes after it on its day: free time of half an hour or more said first, then the next one by its name or its start; with none
+    /// left today that. Beside the meetings after it the free time alone, or nothing: they name the next one themselves.
+    /// </summary>
+    private static (FactRow? After, FactRow? Free) After(CalendarEvent meeting, IReadOnlyList<CalendarEvent> events, EventScope scope)
     {
         var (locale, zone) = (scope.Locale, scope.Zone);
         var day = CalendarRules.StartDay(meeting, zone);
+        FactRow Row(params string[] ways) => new(MeetingsStr.Meeting_After.Text(locale), [.. ways.Select(FactValue.Plain)]);
         if (NextMeetingRules.After(events, meeting, scope.Now, zone).FirstOrDefault(e => CalendarRules.StartDay(e, zone) == day) is not { } next)
         {
-            return day == scope.Today ? [FactValue.Plain(MeetingsStr.Meeting_AfterNone.Text(locale))] : [];
+            var none = day == scope.Today ? Row(MeetingsStr.Meeting_AfterNone.Text(locale)) : null;
+            return (none, none);
         }
 
         var thenName = MeetingsStr.Meeting_ThenWhat.Format(locale, ("what", Name(next, locale)));
@@ -222,33 +236,20 @@ public static class MeetingWords
         var free = busy.Count > 0 ? next.Start - busy[^1].End : TimeSpan.Zero;
         if (free < BusyTime.LeastGap)
         {
-            return [FactValue.Plain(thenName), FactValue.Plain(thenTime)];
+            return (Row(thenName, thenTime), null);
         }
 
         var gap = ScheduleWords.Free(locale, free);
-        return [FactValue.Plain($"{gap}, {thenName}"), FactValue.Plain($"{gap}, {thenTime}"), FactValue.Plain(gap)];
+        return (Row($"{gap}, {thenName}", $"{gap}, {thenTime}", gap), Row(gap));
     }
 
-    /// <summary>[S-21915] "Today: 3 more, done at 16:30" and "Tomorrow: 3 events, from 09:00"; a day with none is not said.</summary>
+    /// <summary>[S-21915] "Today: done at 16:30", beside the meetings after it, whose heading counts them; with none left today nothing.</summary>
     private static IReadOnlyList<FactRow> Days(CalendarEvent meeting, IReadOnlyList<CalendarEvent> events, EventScope scope)
     {
         var (locale, zone, today) = (scope.Locale, scope.Zone, scope.Today);
-        var rows = new List<FactRow>(2);
-        var more = NextMeetingRules.After(events, meeting, scope.Now, zone).Count(e => CalendarRules.StartDay(e, zone) == today);
-        if (more > 0 && BusyTime.DoneAt(events, today, zone) is { } done)
-        {
-            var count = MeetingsStr.Meeting_More.Format(locale, ("count", LocaleFormat.Integer(locale, more)));
-            rows.Add(new FactRow(Formatting.DayHeading(locale, today, today), FactValue.Plain($"{count}, {ScheduleWords.DoneAt(locale, done, zone)}"), FactValue.Plain(count)));
-        }
-
-        var tomorrow = today.AddDays(1);
-        if (BusyTime.First(events, tomorrow, zone) is { } first)
-        {
-            var count = ScheduleWords.Events(locale, BusyTime.Timed(events, tomorrow, zone).Count(BusyTime.Counts), TimeSpan.Zero);
-            var from = MeetingsStr.Meeting_From.Format(locale, ("time", ScheduleWords.Clock(locale, first.Start, zone)));
-            rows.Add(new FactRow(Formatting.DayHeading(locale, tomorrow, today), FactValue.Plain($"{count}, {from}"), FactValue.Plain(count)));
-        }
-
-        return rows;
+        var more = NextMeetingRules.After(events, meeting, scope.Now, zone).Any(e => CalendarRules.StartDay(e, zone) == today);
+        return more && BusyTime.DoneAt(events, today, zone) is { } done
+            ? [new FactRow(Formatting.DayHeading(locale, today, today), FactValue.Plain(ScheduleWords.DoneAt(locale, done, zone)))]
+            : [];
     }
 }

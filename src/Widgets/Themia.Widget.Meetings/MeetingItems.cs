@@ -187,6 +187,13 @@ public static class MeetingItems
         return space > 0 && char.IsDigit(time[0]) ? new ReadoutText(time[..space], time[(space + 1)..]) : new ReadoutText(time);
     }
 
+    /// <summary>What a meeting's tooltip says: its subject, when, where and who.</summary>
+    public static string Tooltip(CalendarEvent meeting, MeetingsBaseConfig config, EventScope scope)
+    {
+        ArgumentNullException.ThrowIfNull(scope);
+        return Item(meeting, config, scope.Now, scope.Zone, scope.Locale).Tooltip;
+    }
+
     /// <summary>[S-14262] No meeting keeps the face: one item, the calendar's glyph, "--" and why (WR-10).</summary>
     public static Item Nothing(string why) => new(string.Empty, MetricRules.Default, new ItemLead(Glyphs.Calendar), why, Tooltip: why, Muted: true);
 
