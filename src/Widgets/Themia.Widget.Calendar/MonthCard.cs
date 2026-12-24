@@ -117,7 +117,7 @@ public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDa
     public static MonthCard Of(double width, double height, double band, int weeks, bool lines = false)
     {
         weeks = Math.Clamp(weeks, 4, MostWeeks);
-        var card = new CardDraft<MonthPart>(width, height, band, CardBar.MonthHeight);
+        var card = new CardDraft<MonthPart>(width, height, band, CalendarBar.MonthHeight);
         var (w, h) = (card.Width, card.Height);
         var s = FamilySpace.Inset;
         if (card.Barred)

@@ -17,7 +17,6 @@ using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Schedule;
 using Themia.Widget.Calendar;
-using CardBar = Themia.Widget.Calendar.CardBar; // the calendar's own bar rules; the SDK's card faces have a part of that name too
 
 namespace Themia.App.Widgets;
 
@@ -60,9 +59,9 @@ internal sealed partial class CalendarView
     /// <summary>Whether everything of the card stands clear of <paramref name="mark"/> with at most a line cut short.</summary>
     private bool StandsBeside(GraphBox mark, double width, double height) => _config switch
     {
-        Themia.Core.Model.CalendarYearConfig { DrawsNumbers: var numbers } => CardBar.Beside(YearCard.Of(width, height, 0, numbers).Parts, mark) is not null,
-        Themia.Core.Model.CalendarStripConfig => CardBar.Beside(StripCard.Of(width, height, 0).Parts, mark) is not null,
-        _ => CardBar.Beside(MonthCard.Of(width, height, 0, 6).Parts, mark) is not null,
+        Themia.Core.Model.CalendarYearConfig { DrawsNumbers: var numbers } => CalendarBar.Beside(YearCard.Of(width, height, 0, numbers).Parts, mark) is not null,
+        Themia.Core.Model.CalendarStripConfig => CalendarBar.Beside(StripCard.Of(width, height, 0).Parts, mark) is not null,
+        _ => CalendarBar.Beside(MonthCard.Of(width, height, 0, 6).Parts, mark) is not null,
     };
 
     /// <summary>[S-20820] The card of the month, the year or the strip in <paramref name="width"/> by <paramref name="height"/>, its bar beside that.</summary>
@@ -77,7 +76,7 @@ internal sealed partial class CalendarView
         var (at, view) = (0d, width);
         if (_bareGround && !headed)
         {
-            (at, width) = CardBar.OnNoCard(width);
+            (at, width) = CalendarBar.OnNoCard(width);
         }
 
         // [S-20827] Without a bar the mark of a failed sync has its own room at the card's end or top.
@@ -100,8 +99,8 @@ internal sealed partial class CalendarView
         else if (headed && _config.Head.Place == Themia.Core.Model.HeadPlace.Bottom)
         {
             // Under a bar the face begins 6 below its line; over one it keeps the card's inset from the edge.
-            _content.Margin = new Thickness(0, CardBar.Lead, 0, 0);
-            band += CardBar.Lead;
+            _content.Margin = new Thickness(0, CalendarBar.Lead, 0, 0);
+            band += CalendarBar.Lead;
         }
 
         var panel = new CardPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(at, 0, 0, 0), Width = width, Height = Math.Max(0, headed ? whole - band : height) };

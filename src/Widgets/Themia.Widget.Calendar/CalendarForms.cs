@@ -62,7 +62,7 @@ public static class CalendarForms
             return new HeadItem(Math.Max(CardForms.Of(config is CalendarDayConfig ? 180 : 100), needs), CardForms.Of(body), Own: true);
         }
 
-        return new HeadItem(CardForms.Of(CardBar.LeastWidth), CardForms.Of(BarHeight(config)) - HeadLayout.NaturalBand, Own: true);
+        return new HeadItem(CardForms.Of(CalendarBar.LeastWidth), CardForms.Of(BarHeight(config)) - HeadLayout.NaturalBand, Own: true);
     }
 
     /// <summary>[S-21883] How high a day's rows may reach in a card whose title bar has no room yet: as high as under the bar when it comes.</summary>
@@ -91,7 +91,7 @@ public static class CalendarForms
     public static bool IsCard(CalendarKindConfig config) => config is CalendarWidgetConfig or CalendarYearConfig or CalendarStripConfig;
 
     /// <summary>[S-21820] From which height on a card of <paramref name="config"/>'s has its bar.</summary>
-    private static double BarHeight(CalendarKindConfig config) => config is CalendarWidgetConfig ? CardBar.MonthHeight : CardBar.LeastHeight;
+    private static double BarHeight(CalendarKindConfig config) => config is CalendarWidgetConfig ? CalendarBar.MonthHeight : CalendarBar.LeastHeight;
 
     /// <summary>
     /// [S-20820] The form of <paramref name="config"/>'s kind in a card of <paramref name="width"/> by <paramref name="height"/>,
@@ -112,7 +112,7 @@ public static class CalendarForms
 
         var face = config switch { CalendarYearConfig => CalendarFaceKind.Year, CalendarStripConfig => CalendarFaceKind.Strip, _ => CalendarFaceKind.Month };
         var (back, find) = HeadButtons(width, title);
-        return new CalendarShape(CardBar.Shows(config.Head.Place, width, height, BarHeight(config)) ? CalendarForm.Headed : CalendarForm.Bare, face, back, find);
+        return new CalendarShape(CalendarBar.Shows(config.Head.Place, width, height, BarHeight(config)) ? CalendarForm.Headed : CalendarForm.Bare, face, back, find);
     }
 
     /// <summary>[S-20823] The card's width a head needs for a title <paramref name="title"/> wide and <paramref name="buttons"/> of its buttons: back, forward, search.</summary>

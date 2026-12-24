@@ -23,7 +23,7 @@ internal sealed partial class CalendarView
     private YearCard YearOf(double width, double height, double band)
     {
         var card = YearCard.Of(width, height, band, _config is CalendarYearConfig { DrawsNumbers: true });
-        return _corner is { } mark && CardBar.Beside(card.Parts, mark) is { } beside ? card with { Parts = beside } : card;
+        return _corner is { } mark && CalendarBar.Beside(card.Parts, mark) is { } beside ? card with { Parts = beside } : card;
     }
 
     private void DrawYear(CardPanel panel, double width, double height, double band)

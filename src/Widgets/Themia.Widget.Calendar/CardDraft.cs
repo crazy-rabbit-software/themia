@@ -20,7 +20,7 @@ public readonly record struct CardPart<T>(T Part, GraphBox Box, TypeStep? Step, 
     where T : struct, Enum;
 
 /// <summary>[S-21820] The least card of the month, the year and the week strip that has a title bar, and what a card without one keeps in its place.</summary>
-public static class CardBar
+public static class CalendarBar
 {
     public const double LeastWidth = 180, LeastHeight = 170;
 
@@ -109,12 +109,12 @@ internal sealed class CardDraft<T>
     /// <param name="height">The card's whole height, its bar counted.</param>
     /// <param name="band">What of it is the bar's; 0: none.</param>
     /// <param name="least">From which height on its kind has a bar.</param>
-    public CardDraft(double width, double height, double band, double least = CardBar.LeastHeight)
+    public CardDraft(double width, double height, double band, double least = CalendarBar.LeastHeight)
     {
         _width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         var whole = double.IsFinite(height) ? Math.Max(0, height) : 0;
-        Barred = CardBar.Stands(_width, whole, least);
-        _lead = Barred && band <= 0 ? CardBar.Lead : 0;
+        Barred = CalendarBar.Stands(_width, whole, least);
+        _lead = Barred && band <= 0 ? CalendarBar.Lead : 0;
         _height = Math.Max(0, whole - Math.Max(0, band));
         (Width, Height, Whole) = (_width / _grown, (_height / _grown) - _lead, whole / _grown);
     }
@@ -141,7 +141,7 @@ internal sealed class CardDraft<T>
     public void Line(T part, double y, double end = 0)
     {
         var edge = Width < 100 ? FamilySpace.S1 : FamilySpace.Inset;
-        if (Width < CardBar.Middled)
+        if (Width < CalendarBar.Middled)
         {
             Words(part, 0, y, Width, FamilyType.Caption, PartSide.Middle);
         }

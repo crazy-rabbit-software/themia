@@ -135,7 +135,7 @@ public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Colum
                 }
             }
         }
-        else if (w < CardBar.LeastWidth)
+        else if (w < CalendarBar.LeastWidth)
         {
             var tall = h >= 200;
             // A narrow one keeps the third line a lower one gives its name.
