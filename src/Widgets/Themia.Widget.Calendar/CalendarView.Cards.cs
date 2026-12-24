@@ -372,11 +372,12 @@ internal sealed partial class CalendarView
 
     private double HeadingHeight => 30 * Unit;
 
-    /// <summary>A heading over rows: its words strong, a day's date after them, what it counts at the end.</summary>
-    private (FrameworkElement Line, double Height) Heading(double width, string text, string unit = "", string end = "")
+    /// <summary>A heading over rows: its words strong (<paramref name="brief"/> where they do not stand whole), a day's date after them, what it counts at the end.</summary>
+    private (FrameworkElement Line, double Height) Heading(double width, string text, string unit = "", string end = "", string brief = "")
     {
         var head = new CardPanel();
         var inner = width - (2 * FamilySpace.Inset);
+        text = brief.Length > 0 ? Fitting(FamilyType.BodyStrong, inner, text, brief) : text;
         var top = Math.Round((HeadingHeight - FamilyType.Body.LineHeight) / 2);
         var ends = end.Length > 0 ? _ruler.Wide(end, FamilyType.Caption) + 1 : 0;
         var named = _ruler.Wide(unit.Length > 0 ? $"{text} {unit}" : text, FamilyType.BodyStrong);
@@ -415,7 +416,7 @@ internal sealed partial class CalendarView
                     // What lasts whole days may stand in a list of its own: its day alone says nothing.
                     if (days && i + 1 < said.Count && said[i + 1].Kind != EventLineKind.Heading)
                     {
-                        lines.Add(Heading(width, line.Text, line.Unit, line.End));
+                        lines.Add(Heading(width, line.Text, line.Unit, line.End, LocaleFormat.Date(Strings.Current, line.Day, DateStyle.MonthDayShort)));
                     }
 
                     break;

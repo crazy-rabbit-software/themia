@@ -38,9 +38,9 @@ public enum YearPart
 public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Columns, int Lines, YearBlock Block)
 {
     /// <summary>[S-21834] From here the list stands beside the months; from here a low card has them beside its headline.</summary>
-    public const double BesideWidth = 560, LowWidth = 760;
+    public const double BesideWidth = 600, LowWidth = 800;
 
-    private const double RowHeight = 40, ListWidth = 228;
+    private const double RowHeight = 40, ListWidth = 228, LowList = 280;
 
     /// <summary>From here a card of one line says of what it counts the days: its name, or its date.</summary>
     private const double NamedWidth = 160;
@@ -178,13 +178,13 @@ public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Colum
     {
         var (w, h) = (card.Width, card.Height);
         var most = numbers ? 4 : 6;
-        if (w >= LowWidth && card.Whole < 300 && block.Across(w - 252 - s, most) >= 4)
+        if (w >= LowWidth && card.Whole < 300 && block.Across(w - LowList - s - s, most) >= 4)
         {
-            card.Words(YearPart.When, s, 6, 240 - s, FamilyType.Title);
-            card.Words(YearPart.Name, s, 34, 240 - s, FamilyType.Caption, lines: 2);
-            card.Room(YearPart.Rows, 0, 72, 240, h - 72);
-            var (across, down) = Even(block.Across(w - 252 - s, most), block.Down(h - 8));
-            Months(card, block, 252, 8, across, down);
+            card.Words(YearPart.When, s, 6, LowList - s, FamilyType.Title);
+            card.Words(YearPart.Name, s, 34, LowList - s, FamilyType.Caption, lines: 2);
+            card.Room(YearPart.Rows, 0, 72, LowList, h - 72);
+            var (across, down) = Even(block.Across(w - LowList - s - s, most), block.Down(h - 8));
+            Months(card, block, LowList + s, 8, across, down);
             return new YearCard(card.Parts, across, down, block);
         }
 

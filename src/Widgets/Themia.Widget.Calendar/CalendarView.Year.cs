@@ -59,14 +59,15 @@ internal sealed partial class CalendarView
                     break;
 
                 case YearPart.Dates:
-                    if (lead is { } days)
+                    // A date that does not stand whole is not said.
+                    if (lead is { } days && _ruler.Wide(FirstDay(days), FamilyType.Caption) <= room)
                     {
                         // Under a name that takes fewer lines than it may the days come right after it.
                         var over = card.Parts.FirstOrDefault(p => p.Part == YearPart.Name);
                         var said = CardWords.Lines(NameOf(days), over.Box.Width, t => _ruler.Wide(t, FamilyType.Caption));
                         var under = over.Lines > 1 && said < over.Lines
                             ? part with { Box = part.Box with { Y = over.Box.Y + (said * FamilyType.Caption.LineHeight) } } : part;
-                        Say(panel, under, new Said(Fitting(FamilyType.Caption, room, ComingRules.Dates(locale, days), LocaleFormat.Date(locale, days.First, DateStyle.MonthDayShort)), parts.Contains(YearPart.Name) ? ColourRole.TextPrimary : ColourRole.TextSecondary));
+                        Say(panel, under, new Said(Fitting(FamilyType.Caption, room, ComingRules.Dates(locale, days), FirstDay(days)), parts.Contains(YearPart.Name) ? ColourRole.TextPrimary : ColourRole.TextSecondary));
                     }
 
                     break;

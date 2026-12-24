@@ -70,10 +70,10 @@ public readonly record struct MonthDays(GraphBox Box, double Letters, int Weeks,
 public sealed record MonthCard(IReadOnlyList<CardPart<MonthPart>> Parts, MonthDays? Days)
 {
     /// <summary>
-    /// [S-21821] From here the events stand beside the month, in the room a new card gives them under it, and from here what comes stands beside
+    /// [S-21821] From here the events stand beside the month, with the room for their lengths and Join, and from here what comes stands beside
     /// those, which keep the room they have in a card of 700.
     /// </summary>
-    public const double BesideWidth = 620, ThirdWidth = 980;
+    public const double BesideWidth = 690, ThirdWidth = 980;
 
     /// <summary>What comes, where it stands beside the events: a name of some length whole.</summary>
     private const double ThirdRoom = 270;

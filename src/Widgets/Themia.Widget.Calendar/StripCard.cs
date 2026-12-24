@@ -35,7 +35,7 @@ public enum StripPart
 /// <param name="Bar">How wide a day's column is drawn.</param>
 public sealed record StripCard(IReadOnlyList<CardPart<StripPart>> Parts, double Bar)
 {
-    public const double BesideWidth = 660;
+    public const double BesideWidth = 720;
 
     /// <summary>From here a low card has its columns beside its line, which they leave whole; a narrower one has them under it.</summary>
     public const double LineWidth = 210;
