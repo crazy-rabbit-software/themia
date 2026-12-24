@@ -22,8 +22,7 @@ Owning files: everything in this folder: `MoonKinds.cs`, `MoonMetric.cs` (module
   other event and Midnight. The rows: how long it is up, then the next full and new moon, the sooner first, each led by its moon (mirrored
   south of the equator). No event within a day: "--", "Up day and night" or "Not today". Tests `MoonMetricTests.S22450_`.
 - **[S-22451]** **Full and new moon**: a date ("Thu, Dec 24", "Dec 24"), all of its day "Today"; the time to it counts days of the calendar and
-  never hours, for the lunation is good to under a day. Then the lit share, growing or shrinking, and tonight's moon; a new moon with a full one
-  before it says "full moon first". The picture is the next five phases by date, the own one named. The rows: lit now, the moon tonight.
-  Tests `MoonMetricTests.S22451_`.
+  never hours, for the lunation is good to under a day. Then the lit share, growing or shrinking, and tonight's moon. The picture is the next
+  five phases by date, the own one named. The rows: lit now, the moon tonight (else its next rise or set), the other of the two phases. Tests `MoonMetricTests.S22451_`.
 
 Needs a live pass: the cards on a live desktop.
