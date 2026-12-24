@@ -9,7 +9,10 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.Ping;
 
 [assembly: ThemiaWidget("ping", typeof(PingModule))]
@@ -33,11 +36,14 @@ public sealed class PingModule : IWidgetModule
         Label = PingStr.Widget_Ping_Label.Local(),
         Description = PingStr.WidgetsA_Catalog_Ping_Description.Local(),
         Glyph = Glyphs.Ping,
-        Sizing = _ => MeterSizing.Reading(MeterLook.Item, PingPart.Worst),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.None,
+        Sizing = c => Sizing((PingConfig)c),
         Links = LinkUse.Of([], [LinkTopicId.HoveredInstant]),
         Add = new(AddFolderId.System, 0, 5),
     };
+
+    /// <summary>[S-20959] The meters' one design at every size, under its title bar.</summary>
+    internal static WidgetSizing Sizing(PingConfig config) => HeadLayout.Over(MeterLayout.Natural, config.Head);
 
     /// <summary>[S-3719] Every option is on the selection's page: the widget has no settings page.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
@@ -45,7 +51,7 @@ public sealed class PingModule : IWidgetModule
         PingMenu.Lines(menu, (PingConfig)config);
     }
 
-    public FrameworkElement CreateView(IWidgetHost host) => new PingView(host);
+    public FrameworkElement CreateView(IWidgetHost host) => new MeterCard(host, new PingMeter());
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

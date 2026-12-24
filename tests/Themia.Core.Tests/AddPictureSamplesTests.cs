@@ -20,7 +20,7 @@ public sealed partial class AddPictureSamplesTests
     /// reading, [S-15744]); and the
     /// single metrics' base (<c>MetricView</c>, [S-14605]), whose families ship their own samples or draw the sample PC.
     /// </summary>
-    private static readonly string[] NoSample = ["ScratchpadView", "PingView", "TopProcessesView", "MetricView", "TextView", "IconView"];
+    private static readonly string[] NoSample = ["ScratchpadView", "TopProcessesView", "MetricView", "TextView", "IconView"];
 
     private static string Relative(string file) => Path.GetRelativePath(RepoFiles.Root, file).Replace('\\', '/');
 

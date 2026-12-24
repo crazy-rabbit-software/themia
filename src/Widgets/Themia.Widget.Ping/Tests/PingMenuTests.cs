@@ -2,13 +2,14 @@ using Themia.Sdk;
 using Themia.App.Shell.Config;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Xunit;
 
 namespace Themia.Widget.Ping.Tests;
 
-/// <summary>[S-1175] [S-109] The ping meter's options on its page: Appearance, the host (checked as typed), the span under Style.</summary>
+/// <summary>[S-1175] [S-109] The ping meter's options on its page: the host (checked as typed), the time span.</summary>
 public sealed class PingMenuTests
 {
     private int _saves;
@@ -21,12 +22,19 @@ public sealed class PingMenuTests
         return menu;
     }
 
+    /// <summary>The host's line; the time span always ends the menu ([S-20965]).</summary>
+    private static SettingsLine Host(WidgetMenuLines menu)
+    {
+        Assert.Equal(Str.Readings_TimeSpan.Text(), menu.Lines[^1].Text);
+        return Assert.Single(menu.Lines.SkipLast(1));
+    }
+
     [Fact]
     public void S1175_the_first_level_is_the_host_and_there_is_nothing_under_style()
     {
         var menu = Build(new PingConfig());
 
-        var host = Assert.Single(menu.Lines);
+        var host = Host(menu);
         Assert.Equal(Str.WidgetsB_Settings_Ping_Host_Label.Text(), host.Text);
         Assert.Empty(menu.StyleLines);
     }
@@ -34,8 +42,8 @@ public sealed class PingMenuTests
     [Fact]
     public void S1175_with_no_host_typed_the_line_says_the_default_resolver()
     {
-        Assert.Equal(HostAddress.DefaultPingHost, Assert.Single(Build(new PingConfig()).Lines).Value);
-        Assert.Equal("example.com", Assert.Single(Build(new PingConfig { Host = "example.com" }).Lines).Value);
+        Assert.Equal(HostAddress.DefaultPingHost, Host(Build(new PingConfig())).Value);
+        Assert.Equal("example.com", Host(Build(new PingConfig { Host = "example.com" })).Value);
     }
 
     [Theory]
@@ -59,7 +67,7 @@ public sealed class PingMenuTests
     public void S1175_a_host_given_is_stored_trimmed_once_and_the_same_host_stores_nothing()
     {
         var config = new PingConfig { Host = "example.com" };
-        _asked = Typed.Ask(Assert.Single(Build(config).Lines));
+        _asked = Typed.Ask(Host(Build(config)));
 
         Assert.NotNull(_asked);
         Assert.Equal("example.com", _asked.Initial);
@@ -77,7 +85,7 @@ public sealed class PingMenuTests
     public void S1175_an_emptied_box_measures_the_default_and_a_refused_one_is_never_stored()
     {
         var config = new PingConfig { Host = "example.com" };
-        _asked = Typed.Ask(Assert.Single(Build(config).Lines));
+        _asked = Typed.Ask(Host(Build(config)));
 
         _asked!.Done("-bad");
         Assert.Equal("example.com", config.Host);

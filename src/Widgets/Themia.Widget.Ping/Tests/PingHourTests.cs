@@ -56,8 +56,7 @@ public sealed class PingHourTests
             var hour = PingHour.Read(points, 720, Period);
             Assert.Equal(PingStatus.Checking, hour.Status);
             Assert.Null(hour.Pace);
-            Assert.Null(hour.SlowestAgo);
-            Assert.Equal((0, 0, TimeSpan.Zero), (hour.Stats.Sent, hour.Lost, hour.SilentFor));
+                Assert.Equal((0, 0, TimeSpan.Zero), (hour.Stats.Sent, hour.Lost, hour.SilentFor));
         }
     }
 
@@ -66,7 +65,6 @@ public sealed class PingHourTests
     {
         var hour = PingHour.Read([new(12)], 720, Period);
         Assert.Equal((PingStatus.Online, PingPace.Quick, 0), (hour.Status, hour.Pace, hour.Lost));
-        Assert.Equal(TimeSpan.Zero, hour.SlowestAgo);
         Assert.Null(hour.Stats.Jitter);
     }
 
@@ -77,15 +75,6 @@ public sealed class PingHourTests
         Assert.Equal((4, 2), (hour.Stats.Sent, hour.Lost));
         Assert.Equal(PingStatus.Online, hour.Status);
         Assert.Equal(TimeSpan.Zero, hour.SilentFor);
-    }
-
-    [Fact]
-    public void S21381_the_slowest_answer_says_when_the_newest_of_equals()
-    {
-        Assert.Equal(TimeSpan.FromSeconds(10), PingHour.Read([new(38), new(12), new(38), Lost, new(9)], 720, Period).SlowestAgo);
-
-        // A gap takes its time too.
-        Assert.Equal(TimeSpan.FromSeconds(15), PingHour.Read([new(38), Gap, Gap, new(9)], 720, Period).SlowestAgo);
     }
 
     [Fact]
@@ -107,7 +96,6 @@ public sealed class PingHourTests
         Assert.Equal(PingStatus.Offline, hour.Status);
         Assert.Equal((2, 2), (hour.Stats.Sent, hour.Lost));
         Assert.Null(hour.Stats.Average);
-        Assert.Null(hour.SlowestAgo);
     }
 
     [Fact]
@@ -117,7 +105,6 @@ public sealed class PingHourTests
         SeriesPoint[] held = [new(90), .. Answers(5, 10), .. Enumerable.Repeat(Lost, 36)];
         var minute = PingHour.Read(held, 12, Period);
         Assert.Equal((12, 12), (minute.Stats.Sent, minute.Lost));
-        Assert.Null(minute.SlowestAgo);
         Assert.Equal(TimeSpan.FromMinutes(3), minute.SilentFor);
     }
 }
