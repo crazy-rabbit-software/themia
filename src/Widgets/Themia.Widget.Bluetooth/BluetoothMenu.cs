@@ -36,7 +36,7 @@ internal static class BluetoothMenu
         menu.Lines.Add(SettingsLine.Separator);
         var locale = Strings.Current;
         IReadOnlyList<ItemChoice> Offered() => now() is { Status: BluetoothStatus.Ok } pass
-            ? [.. BluetoothRules.Arrange(pass.Devices, config.ConnectedOnly, locale).Select(d => new ItemChoice(d.Id, d.Name, DeviceItems.Glyph((DeviceKind)d.Kind)))]
+            ? [.. BluetoothRules.Listed(pass.Devices, config.ConnectedOnly, config.Shows.Battery, locale).Select(d => new ItemChoice(d.Id, d.Name, DeviceItems.Glyph((DeviceKind)d.Kind)))]
             : [];
         var paired = Offered();
         MenuFollow.Follow(menu, watch, paired, Offered);

@@ -1,4 +1,5 @@
 using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
 using Themia.Widget.Bluetooth;
@@ -97,6 +98,9 @@ public static class BluetoothRules
         };
     }
 
+    /// <summary>[S-22130] What a device is in a word; empty where nobody knows ("Device" says nothing).</summary>
+    public static string TypeLabel(BluetoothDeviceKind kind, Locale locale) => kind == BluetoothDeviceKind.Unknown ? string.Empty : KindLabel(kind, locale);
+
     /// <summary>[S-1255] What a device is, in words, for a two-line row's second line.</summary>
     public static string KindLabel(BluetoothDeviceKind kind, Locale locale) => (kind switch
     {
@@ -176,7 +180,7 @@ public static class BluetoothRules
         foreach (var device in devices)
         {
             var name = DisplayName(device.Name, locale);
-            var normalised = device with { Name = name, Kind = Classify(name) };
+            var normalised = device with { Name = name, Kind = device.Kind == BluetoothDeviceKind.Unknown ? Classify(name) : device.Kind };
 
             // Nameless devices are not merged with each other: they all normalise to the same
             // string, and folding four unnamed peripherals into one row would hide three devices.
@@ -220,12 +224,19 @@ public static class BluetoothRules
     }
 
     /// <summary>
-    /// [S-16661] The devices a list shows: <see cref="Arrange"/>'s, the ones <paramref name="choice"/> hides left out, the ones
-    /// its order names first as it names them, every other after them (connected first, by name).
+    /// [S-22131] Every device a list can show, in its order: <see cref="Arrange"/>'s, the emptiest battery first, then the connected that tell
+    /// none, last those not connected (<see cref="BatteryItems.Order"/>). With <paramref name="battery"/> off none is read: connected first, by name.
     /// </summary>
-    public static IReadOnlyList<BluetoothDeviceEntry> Shown(IEnumerable<BluetoothDeviceEntry> devices, bool connectedOnly, IItemChoice choice, Locale locale)
+    public static IReadOnlyList<BluetoothDeviceEntry> Listed(IEnumerable<BluetoothDeviceEntry> devices, bool connectedOnly, bool battery, Locale locale)
+        => [.. BatteryItems.Order(Arrange(devices, connectedOnly, locale), d => d.Connected, d => battery && d.BatteryPercent is >= 0 and <= 100 ? d.BatteryPercent : null)];
+
+    /// <summary>
+    /// [S-16661] The devices a list shows: <see cref="Listed"/>'s, the ones <paramref name="config"/> hides left out, the ones
+    /// its order names first as it names them, every other after them.
+    /// </summary>
+    public static IReadOnlyList<BluetoothDeviceEntry> Shown(IEnumerable<BluetoothDeviceEntry> devices, BluetoothConfig config, Locale locale)
     {
-        ArgumentNullException.ThrowIfNull(choice);
-        return ItemOrder.Arrange(Arrange(devices, connectedOnly, locale), d => d.Id, choice.Hidden, choice.Order);
+        ArgumentNullException.ThrowIfNull(config);
+        return ItemOrder.Arrange(Listed(devices, config.ConnectedOnly, config.Shows.Battery, locale), d => d.Id, config.Hidden, config.Order);
     }
 }

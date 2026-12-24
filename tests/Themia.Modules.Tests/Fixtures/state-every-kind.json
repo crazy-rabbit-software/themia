@@ -490,7 +490,7 @@
           "config": {
             "kind": "bluetooth",
             "style": "list",
-            "density": "Regular",
+            "density": "Dense",
             "iconLayout": "Below",
             "iconSize": "Medium",
             "columnTitles": true,

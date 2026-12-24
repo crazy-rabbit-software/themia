@@ -1,11 +1,15 @@
 {
   "$englishOnly": [
     "bluetooth.head.connected",
+    "bluetooth.head.connectedOf",
+    "bluetooth.head.low",
     "bluetooth.list.label",
     "bluetooth.device.label",
     "bluetooth.device.desc",
     "bluetooth.device.which",
-    "bluetooth.device.first"
+    "bluetooth.device.first",
+    "bluetooth.device.low",
+    "bluetooth.device.weak"
   ],
   "widgetsA.bluetooth.connected": "Connected",
   "widgetsA.bluetooth.kind.audio": "Audio",
@@ -34,5 +38,9 @@
   "bluetooth.device.desc": "One paired Bluetooth device: its battery and whether it is connected",
   "bluetooth.device.which": "Device",
   "bluetooth.device.first": "The first connected",
-  "bluetooth.head.connected": "{count} connected"
+  "bluetooth.device.low": "Low",
+  "bluetooth.device.weak": "Weak signal",
+  "bluetooth.head.connected": "{count} connected",
+  "bluetooth.head.connectedOf": "{count} of {total} connected",
+  "bluetooth.head.low": "{count} low"
 }

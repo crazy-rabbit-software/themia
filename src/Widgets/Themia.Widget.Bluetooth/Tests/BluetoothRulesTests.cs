@@ -173,14 +173,37 @@ public class BluetoothRulesTests
     {
         BluetoothDeviceEntry[] devices = [Device("Headset", connected: true, id: "bt:a"), Device("Keyboard", connected: true, id: "bt:b"), Device("Phone", id: "bt:c")];
 
-        var all = BluetoothRules.Shown(devices, connectedOnly: false, new Themia.Core.Model.BluetoothConfig(), Locale.En);
+        var all = BluetoothRules.Shown(devices, new Themia.Core.Model.BluetoothConfig(), Locale.En);
         Assert.Equal(["Headset", "Keyboard", "Phone"], all.Select(d => d.Name));
 
         // The keyboard hidden (ids ignore case), the phone put first: the rest after it in the kind's order.
         var chosen = new Themia.Core.Model.BluetoothConfig { Hidden = ["BT:B"], Order = ["bt:c"] };
-        Assert.Equal(["Phone", "Headset"], BluetoothRules.Shown(devices, connectedOnly: false, chosen, Locale.En).Select(d => d.Name));
+        Assert.Equal(["Phone", "Headset"], BluetoothRules.Shown(devices, chosen, Locale.En).Select(d => d.Name));
 
         // The phone gone: still no keyboard; it comes back in its place.
-        Assert.Equal(["Headset"], BluetoothRules.Shown(devices[..2], connectedOnly: false, chosen, Locale.En).Select(d => d.Name));
+        Assert.Equal(["Headset"], BluetoothRules.Shown(devices[..2], chosen, Locale.En).Select(d => d.Name));
+    }
+
+    [Fact]
+    public void S22131_the_list_starts_with_the_emptiest_battery_and_ends_with_those_not_connected()
+    {
+        BluetoothDeviceEntry[] devices =
+        [
+            Device("Phone", battery: 5, id: "phone"), Device("Headset", connected: true, battery: 80, id: "headset"), Device("Speaker", connected: true, id: "speaker"),
+            Device("Pen", connected: true, battery: 18, id: "pen"), Device("Keyboard", connected: true, battery: 46, id: "keyboard"),
+        ];
+        var config = new Themia.Core.Model.BluetoothConfig();
+        Assert.Equal(["Pen", "Keyboard", "Headset", "Speaker", "Phone"], BluetoothRules.Shown(devices, config, Locale.En).Select(d => d.Name));
+
+        // With no battery read an order by it would have no reason to be seen: connected first, by name.
+        config.HiddenParts = [Themia.Sdk.Items.ItemPart.End, Themia.Sdk.Items.ItemPart.Bar];
+        Assert.Equal(["Headset", "Keyboard", "Pen", "Speaker", "Phone"], BluetoothRules.Shown(devices, config, Locale.En).Select(d => d.Name));
+    }
+
+    [Fact]
+    public void S240_a_type_the_radio_tells_is_kept_and_only_an_unknown_one_is_guessed_from_the_name()
+    {
+        var told = Assert.Single(BluetoothRules.Arrange([Device("MX Master 3S") with { Kind = BluetoothDeviceKind.Mouse }], connectedOnly: false, Locale.En));
+        Assert.Equal(BluetoothDeviceKind.Mouse, told.Kind);
     }
 }
