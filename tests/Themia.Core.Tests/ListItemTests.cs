@@ -816,23 +816,35 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S21596_an_age_comes_to_the_last_line_where_it_costs_the_words_nothing()
+    public void S21596_a_messages_age_comes_to_the_first_line_and_costs_its_words_nothing()
     {
         var mail = Kinds().First(k => k.Name == "mail");
         foreach (var density in new[] { ItemDensity.Dense, ItemDensity.Regular })
         {
             var at = density == ItemDensity.Dense ? ItemPieceAt.Second : ItemPieceAt.Third;
-            var before = 0.0;
+            var (before, aged) = (0.0, false);
             foreach (var width in Enumerable.Range(110, 129))
             {
                 var lay = Lay(mail.Item(density), density, width);
                 var words = lay[at]!;
                 var shown = Math.Min(words.Box.Width, Measure.Of(words.Words, words.Step));
-                Assert.True(shown >= Math.Min(before, 136), $"{density} at {width}: {shown} after {before}");
+                Assert.True(shown >= before, $"{density} at {width}: {shown} after {before}");
                 before = shown;
+
+                // On the name's line, the name keeping its least; once there it stays.
+                var (name, end) = (lay[ItemPieceAt.Name]!, lay[ItemPieceAt.End]);
+                Assert.True(!aged || end is not null, $"{density} at {width}: the age went");
+                Assert.True(end is null || (end.Box.Y < name.Box.Y + name.Box.Height && name.Box.Width >= ItemRows.TextLeast), $"{density} at {width}");
+                aged = end is not null;
             }
 
             Assert.NotNull(Lay(mail.Item(density), density, 200)[ItemPieceAt.End]);
+            Assert.Null(Lay(mail.Item(density), density, 159)[ItemPieceAt.End]);
+
+            // Without its words it says its age beside its name too, under it nowhere.
+            var item = mail.Item(density);
+            var bare = Lay(item with { Lines = item.Lines! with { Second = null, Third = null } }, density, 220);
+            Assert.True(bare[ItemPieceAt.End]!.Box.Y < bare[ItemPieceAt.Name]!.Box.Y + 20);
         }
     }
 

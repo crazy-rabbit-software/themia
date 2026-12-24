@@ -252,10 +252,10 @@ public static class ItemRows
     }
 
     /// <summary>
-    /// [S-21596] The width from which a narrow item says an end <paramref name="ends"/> wide at the right of its last line: where the words beside it keep the room
-    /// they have at <see cref="Slim"/>, so a wider card cuts no subject to say an age.
+    /// [S-21596] The width from which every narrow sentence item says an end <paramref name="ends"/> wide on its first line, whatever leads it: the name
+    /// keeps its <see cref="TextLeast"/> before it.
     /// </summary>
-    public static double EndFrom(double ends) => Slim + ends + FamilySpace.S2;
+    public static double EndFrom(double ends) => ItemLeads.TextStart(FamilyShape.IconLarge) + TextLeast + Gap + ends + FamilySpace.Inset;
 
     /// <summary>[S-21597] A button's width for its words.</summary>
     public static double ButtonWide(string words, ItemMeasure measure)
@@ -330,14 +330,14 @@ public static class ItemRows
         var reads = end is { Kind: ItemEndKind.Reading };
         var alike = Math.Max(like, wideWords);
 
-        // Beside a sentence item's own words (a subject, a message) the moved end waits until they keep their room; a state or a feed's age does not.
-        var beside = density == ItemDensity.Dense ? lines.Second : lines.Third ?? lines.Second;
-        var shares = lines.Wide is not null && beside is { IsEmpty: false };
+        // The second line of a sentence item is its own words (a subject, a message): its end stands on line 1 once the name keeps its least, so it cuts none
+        // of them and hangs under no name alone. A state or a feed's age moves to the last line.
+        var speaks = lines.Wide is not null;
 
         // [S-21596] A card's tile says its reading from 110 wide, so an item says it at every width that holds it.
-        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? width >= (shares ? EndFrom(alike) : Slim) || (reads && right - start >= alike) : lines.EndLast);
+        var onLast = words is not null && !slid && density != ItemDensity.Compact && (narrow ? !speaks && (width >= Slim || (reads && right - start >= alike)) : lines.EndLast);
         var onFirst = words is not null && !onLast && (slid ? width >= Slim && density != ItemDensity.Compact
-            : !narrow || (density == ItemDensity.Compact && right - start - alike - Gap >= (reads ? ReadingLeast : TextLeast)));
+            : !narrow || ((density == ItemDensity.Compact || (speaks && width >= Slim)) && right - start - alike - Gap >= (reads ? ReadingLeast : TextLeast)));
 
         // The first line's right edge for the name: before the end, before the mark.
         var body = FamilyType.Body;
@@ -632,7 +632,10 @@ public static class ItemRows
             var needs = measure.Of(left, caption);
             var wraps = line.Rows > 1 && needs > room && !measure.Breaks(left!.Text, caption, room);
             var wide = Math.Min(needs, room);
-            var after = !wraps && left is not null && line.After is { IsEmpty: false } more && needs <= room && room - needs - FamilySpace.S2 >= Math.Min(TextLeast, measure.Of(more, caption)) ? more : null;
+
+            // The room of the lead that comes from 240 is counted before it is there, or what follows would go as the card widens.
+            var coming = narrow ? Math.Max(0, ItemLeads.TextStart(ItemLeads.Side(lines.Lead, density)) - start) : 0;
+            var after = !wraps && left is not null && line.After is { IsEmpty: false } more && needs <= room && room - coming - needs - FamilySpace.S2 >= Math.Min(TextLeast, measure.Of(more, caption)) ? more : null;
             return new LaidFact(left, wraps ? room : wide, tail, tailWide, false, after, after is null ? 0 : Math.Min(room - needs - FamilySpace.S2, measure.Of(after, caption)), caption.LineHeight * (wraps ? line.Rows : 1), moved);
         }
 

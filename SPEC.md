@@ -17307,8 +17307,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21595]** **An item's bar** is 4 high, quiet: the accent at 45 % on its rail (`ChartBar.Quiet`), or its warning's colour. Compact: 48 before the end where the
   kind asks. Dense: at the right of line 2, 60 long, from 400 wide 120. Regular: from the text's start to the right inset.
 - **[S-21596]** **A narrow card.** Under 240 wide the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and every other right part
-  leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Beside words of a sentence item (a subject, a
-  message) it comes only where they keep the room they have at 160 (`ItemRows.EndFrom`): a wider card cuts no word to say an age. Under 160: the name and the left of
+  leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. A sentence item (a mail, a
+  notification) says its age on its first line instead, from 160 wide where the name keeps 96 before it: it cuts none of the words under the name and hangs on no line alone. Under 160: the name and the left of
   its second line, and still a task's ring, for it is what ticks the task (the words are cut instead); a reading stays, as on the card's tile: in Compact where 32 are left for the name, then a Caption 8 before it until Body has 96 (so "100%" from 110; judged by the list's
   widest reading, never by a status word beside it), else on the last line, before what
   stands there if that does not fit whole beside it. The heights stay. A kind may say other facts there (`ItemLines.Slim`): it keeps that form past 240 as long
