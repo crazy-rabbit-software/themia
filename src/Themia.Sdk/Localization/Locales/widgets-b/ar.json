@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} ي",
   "widgetsB.email.folderArchive": "الأرشيف",
-  "widgetsB.email.noMessagesIn": "لا رسائل في {folder}.",
+  "widgetsB.email.noMessagesIn": "لا رسائل في {folder}",
   "widgetsB.email.changeFailed": "لم ينجح ذلك. راجع themia.log.",
   "widgetsB.folder.status.empty": "هذا المجلد فارغ",
   "widgetsB.folder.status.notFound": "هذا المجلد غير موجود",

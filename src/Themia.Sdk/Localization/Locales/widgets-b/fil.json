@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}a",
   "widgetsB.email.folderArchive": "Archive",
-  "widgetsB.email.noMessagesIn": "Walang mensahe sa {folder}.",
+  "widgetsB.email.noMessagesIn": "Walang mensahe sa {folder}",
   "widgetsB.email.changeFailed": "Hindi iyon gumana. Tingnan ang themia.log.",
   "widgetsB.folder.status.empty": "Walang laman ang folder na ito",
   "widgetsB.folder.status.notFound": "Hindi umiiral ang folder na iyon",

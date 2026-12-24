@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}일",
   "widgetsB.email.folderArchive": "보관",
-  "widgetsB.email.noMessagesIn": "{folder}에 메시지가 없습니다.",
+  "widgetsB.email.noMessagesIn": "{folder}에 메시지가 없습니다",
   "widgetsB.email.changeFailed": "작업을 완료하지 못했습니다. themia.log를 참조하세요.",
   "widgetsB.folder.status.empty": "이 폴더는 비어 있습니다",
   "widgetsB.folder.status.notFound": "해당 폴더가 없습니다",

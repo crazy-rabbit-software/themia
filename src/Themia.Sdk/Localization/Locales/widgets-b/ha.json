@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}k",
   "widgetsB.email.folderArchive": "Rumbu",
-  "widgetsB.email.noMessagesIn": "Babu saƙonni a {folder}.",
+  "widgetsB.email.noMessagesIn": "Babu saƙonni a {folder}",
   "widgetsB.email.changeFailed": "Hakan bai yi aiki ba. Duba themia.log.",
   "widgetsB.folder.status.empty": "Wannan babban fayil babu komai a ciki",
   "widgetsB.folder.status.notFound": "Wannan babban fayil babu shi",

@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} g",
   "widgetsB.email.folderArchive": "Arşiv",
-  "widgetsB.email.noMessagesIn": "Bu klasörde ileti yok: {folder}.",
+  "widgetsB.email.noMessagesIn": "Bu klasörde ileti yok: {folder}",
   "widgetsB.email.changeFailed": "Bu işe yaramadı. themia.log dosyasına bakın.",
   "widgetsB.folder.status.empty": "Bu klasör boş",
   "widgetsB.folder.status.notFound": "Bu klasör yok",

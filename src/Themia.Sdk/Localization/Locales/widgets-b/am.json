@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}ቀ",
   "widgetsB.email.folderArchive": "ማህደር",
-  "widgetsB.email.noMessagesIn": "በ{folder} ውስጥ ምንም መልዕክት የለም።",
+  "widgetsB.email.noMessagesIn": "በ{folder} ውስጥ ምንም መልዕክት የለም",
   "widgetsB.email.changeFailed": "ያ አልሠራም። themia.logን ይመልከቱ።",
   "widgetsB.folder.status.empty": "ይህ አቃፊ ባዶ ነው",
   "widgetsB.folder.status.notFound": "ያ አቃፊ የለም",

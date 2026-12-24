@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}రో",
   "widgetsB.email.folderArchive": "ఆర్కైవ్",
-  "widgetsB.email.noMessagesIn": "{folder}లో సందేశాలు లేవు.",
+  "widgetsB.email.noMessagesIn": "{folder}లో సందేశాలు లేవు",
   "widgetsB.email.changeFailed": "అది పని చేయలేదు. themia.log చూడండి.",
   "widgetsB.folder.status.empty": "ఈ ఫోల్డర్ ఖాళీగా ఉంది",
   "widgetsB.folder.status.notFound": "ఆ ఫోల్డర్ ఉనికిలో లేదు",

@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}દિ",
   "widgetsB.email.folderArchive": "આર્કાઇવ",
-  "widgetsB.email.noMessagesIn": "{folder} માં કોઈ સંદેશા નથી.",
+  "widgetsB.email.noMessagesIn": "{folder} માં કોઈ સંદેશા નથી",
   "widgetsB.email.changeFailed": "તે કામ કર્યું નહીં. themia.log જુઓ.",
   "widgetsB.folder.status.empty": "આ ફોલ્ડર ખાલી છે",
   "widgetsB.folder.status.notFound": "તે ફોલ્ડર અસ્તિત્વમાં નથી",

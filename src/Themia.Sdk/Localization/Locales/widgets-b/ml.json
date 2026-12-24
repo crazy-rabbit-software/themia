@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}ദി",
   "widgetsB.email.folderArchive": "ആർക്കൈവ്",
-  "widgetsB.email.noMessagesIn": "{folder}-ൽ സന്ദേശങ്ങളില്ല.",
+  "widgetsB.email.noMessagesIn": "{folder}-ൽ സന്ദേശങ്ങളില്ല",
   "widgetsB.email.changeFailed": "അത് പ്രവർത്തിച്ചില്ല. themia.log കാണുക.",
   "widgetsB.folder.status.empty": "ഈ ഫോൾഡർ ശൂന്യമാണ്",
   "widgetsB.folder.status.notFound": "ആ ഫോൾഡർ നിലവിലില്ല",

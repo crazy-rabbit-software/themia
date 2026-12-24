@@ -2,7 +2,7 @@
   "$comment": "New widgets-b strings were machine-written during the localization extraction; they need review by a native speaker (see reports/LOC-widgets-b.md).",
   "widgetsB.time.daysCompact": "{count} d",
   "widgetsB.email.folderArchive": "Archiwum",
-  "widgetsB.email.noMessagesIn": "Brak wiadomości w folderze {folder}.",
+  "widgetsB.email.noMessagesIn": "Brak wiadomości w folderze {folder}",
   "widgetsB.email.changeFailed": "To się nie udało. Zobacz themia.log.",
   "widgetsB.folder.status.empty": "Ten folder jest pusty",
   "widgetsB.folder.status.notFound": "Ten folder nie istnieje",

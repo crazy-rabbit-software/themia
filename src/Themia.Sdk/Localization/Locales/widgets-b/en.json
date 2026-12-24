@@ -1,7 +1,7 @@
 {
   "widgetsB.time.daysCompact": "{count}d",
   "widgetsB.email.folderArchive": "Archive",
-  "widgetsB.email.noMessagesIn": "No messages in {folder}.",
+  "widgetsB.email.noMessagesIn": "No messages in {folder}",
   "widgetsB.email.changeFailed": "That did not work. See themia.log.",
   "widgetsB.folder.status.empty": "This folder is empty",
   "widgetsB.folder.status.notFound": "That folder does not exist",

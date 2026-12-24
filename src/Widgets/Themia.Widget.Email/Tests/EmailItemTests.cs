@@ -188,12 +188,40 @@ public sealed class EmailItemTests
         Assert.Equal(
             [(ItemPart.Title, -1), (ItemPart.End, -1), (ItemPart.Subtitle, -1), (ItemPart.Subtitle, 0), (ItemPart.Note, -1)],
             MailSpec.Fields().Select(f => (f.Part, f.Cell)));
-        Assert.Equal([0d, 0d, 120d, 160d, 0d], MailSpec.Fields().Select(f => f.Least));
+        Assert.Equal([60d, 0d, 96d, 160d, 0d], MailSpec.Fields().Select(f => f.Least));
 
         var table = new EmailConfig { Style = ItemStyle.Table };
         Assert.Equal("See the attached deck.", Drawn(Message(true), config: table).Cells.Single().Text);
         table.HiddenDetails = [EmailDetail.Preview];
         Assert.Empty(Drawn(Message(true), config: table).Cells.Single().Text);
+    }
+
+    /// <summary>One long name took the column that says what the item is about from every row, at the card's own natural width.</summary>
+    [Theory]
+    [InlineData(26, "in English")]
+    [InlineData(44, "in German")]
+    public void S22042_a_table_says_what_it_is_about_beside_the_longest_name(double end, string language)
+    {
+        var fields = MailSpec.Fields();
+        double Widest(ItemField field) => field switch
+        {
+            { Part: ItemPart.Title } => 260,
+            { Part: ItemPart.End } => end,
+            { Part: ItemPart.Note } => 90,
+            _ => 400,
+        };
+        var before = 0;
+        for (var width = 300.0; width <= 800; width += 10)
+        {
+            var columns = ItemTable.Choose([.. fields.Select(f => (f, Widest(f)))], f => fields.ToList().IndexOf(f), width - 24, lead: false);
+            var says = columns.Where(c => c.Part != ItemPart.Lead).Select(c => c.Part).ToList();
+            Assert.True(says.Contains(ItemPart.Title) && says.Contains(ItemPart.End) && says.Contains(ItemPart.Subtitle), $"{width} {language}: {string.Join(", ", says)}");
+            Assert.True(columns.Single(c => c.Part == ItemPart.End).Width >= end, $"{width} {language}: the time is cut");
+            Assert.True(columns.First(c => c.Part == ItemPart.Subtitle).Width >= 96, $"{width} {language}: the text is a stub");
+            Assert.True(columns.Single(c => c.Part == ItemPart.Title).Width >= 60, $"{width} {language}: the name is a stub");
+            Assert.True(says.Count >= before, $"{width} {language}: a column left");
+            before = says.Count;
+        }
     }
 
     [Fact]

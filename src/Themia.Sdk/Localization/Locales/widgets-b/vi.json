@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count} ng",
   "widgetsB.email.folderArchive": "Lưu trữ",
-  "widgetsB.email.noMessagesIn": "Không có thư trong {folder}.",
+  "widgetsB.email.noMessagesIn": "Không có thư trong {folder}",
   "widgetsB.email.changeFailed": "Thao tác không thành công. Xem themia.log.",
   "widgetsB.folder.status.empty": "Thư mục này trống",
   "widgetsB.folder.status.notFound": "Thư mục đó không tồn tại",

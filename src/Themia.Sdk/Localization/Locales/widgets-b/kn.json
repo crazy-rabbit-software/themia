@@ -2,7 +2,7 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widgetsB.time.daysCompact": "{count}ದಿ",
   "widgetsB.email.folderArchive": "ಆರ್ಕೈವ್",
-  "widgetsB.email.noMessagesIn": "{folder} ನಲ್ಲಿ ಯಾವುದೇ ಸಂದೇಶಗಳಿಲ್ಲ.",
+  "widgetsB.email.noMessagesIn": "{folder} ನಲ್ಲಿ ಯಾವುದೇ ಸಂದೇಶಗಳಿಲ್ಲ",
   "widgetsB.email.changeFailed": "ಅದು ಆಗಲಿಲ್ಲ. themia.log ನೋಡು.",
   "widgetsB.folder.status.empty": "ಈ ಫೋಲ್ಡರ್ ಖಾಲಿಯಾಗಿದೆ",
   "widgetsB.folder.status.notFound": "ಆ ಫೋಲ್ಡರ್ ಅಸ್ತಿತ್ವದಲ್ಲಿಲ್ಲ",
