@@ -46,7 +46,7 @@ sample|hovered|selected|packaged|12m|23h59m|168h|empty|off`), `Localization/Loca
   240 x 60, where a name has 120 beside the longest time, the Regular item with the whole time ("33% of 23h 8m in 7 days"). From 50 x 100 as many apps as stand whole, each its icon (its name where no app has one) over its time. A wider card never shows less of a name: the list's larger letters, and the icon before them, come only where every name still stands whole in what is left, or has 136 of it (the room of a card 160 wide); until then the small letters stay and the icon waits. Every form is chosen by the longest a time gets
   (`ScreenTimeAppsShown.Longest`: "167h 59m", "23h 59m") and a day's name ("Wed, Nov 25"), never by the time or the day shown; hours alone are rounded. Tests `ScreenTimeAppsTests.S21166_`.
 - **[S-21167]** **The days under the list**: in a week or a month, from 280 wide, when every item stands whole and 80 are left, the days of the app picked, else of the
-  busiest, take what is left at the card's foot, 170 at most ("Visual Studio Code, day by day", its peak at the right, the bars of [S-21143]). The title is never cut: narrower it is the app's name alone. Tests
+  busiest, take what is left at the card's foot: all of it up to 170, past that all but a gap of 24 under the list (each day's time over its bar where the bars have the room; "Visual Studio Code, day by day", its peak at the right, the bars of [S-21143]). The title is never cut: narrower it is the app's name alone. Tests
   `ScreenTimeAppsTests.S21167_`.
 - **[S-21168]** **Transparent**, each item stands on a card of its own, a block apart, with its insets inside it ([S-20054]); a card that is one app stands on one.
   Tests `ScreenTimeAppsTests.S21168_`.

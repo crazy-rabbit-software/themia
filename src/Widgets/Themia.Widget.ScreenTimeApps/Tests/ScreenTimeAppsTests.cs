@@ -278,6 +278,46 @@ public sealed class ScreenTimeAppsTests
     public void S21167_a_wider_list_in_columns_keeps_its_days(double width)
         => Assert.Single(Card(Shown(), width, 720, ItemDensity.Regular).Face.Still.Charts);
 
+    /// <summary>The graph stopped at 170 and left 230 empty over it at 1000 x 720: it takes the room, and a larger card shows no fewer apps nor loses the days.</summary>
+    [Theory]
+    [InlineData(ItemDensity.Compact, false)]
+    [InlineData(ItemDensity.Regular, false)]
+    [InlineData(ItemDensity.Regular, true)]
+    public void S21167_no_empty_band_stands_between_the_list_and_its_days(ItemDensity density, bool apart)
+    {
+        var shown = Shown();
+        (int Apps, bool Days) At(double width, double height)
+        {
+            var (face, body, _) = Card(shown, width, height, density, apart: apart);
+            var lay = Lay(shown, face.List!, apart ? WidgetGround.Transparent : WidgetGround.Card);
+            var foot = face.List!.Box.Y + lay.Boxes.Max(b => b.Y + b.Height);
+            if (face.Still.Charts.Count > 0)
+            {
+                var top = face.Still.Texts.Min(t => t.Box.Y);
+                Assert.True(top - foot is >= 0 and <= 48, $"{width}x{height}: {top - foot} between the list and its days");
+            }
+            else
+            {
+                // The days need 80 under the last item's own gap.
+                Assert.True(body - foot < 80 + lay.Gap, $"{width}x{height}: {body - foot} empty under the list");
+            }
+
+            return (lay.Boxes.Count(b => b.Y + b.Height <= face.List.Box.Height), face.Still.Charts.Count > 0);
+        }
+
+        for (var width = 600; width <= 1400; width += 10)
+        {
+            for (var height = 400; height <= 800; height += 10)
+            {
+                var (apps, days) = At(width, height);
+                foreach (var (more, daysToo) in new[] { At(width + 10, height), At(width, height + 10) })
+                {
+                    Assert.True(more >= apps && (daysToo || !days), $"{width}x{height}: {apps} apps, days {days} -> {more}, {daysToo}");
+                }
+            }
+        }
+    }
+
     /// <summary>The Regular item cut a name that the two lines of a card 1 narrower had whole.</summary>
     [Fact]
     public void S21166_a_wider_card_never_cuts_a_name_a_narrower_one_has_whole()
