@@ -197,6 +197,22 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 ?? AnswerType.Fit(sheet.AnswerElse, room, steps, measure)
                 ?? Best([.. wordings, .. sheet.AnswerElse], room, [Low(AnswerType.CaptionStrong, AnswerType.Strong)]);
 
+        /// <summary>[S-21182] A line under the sentence: its wordings in order, the one that says it all (<see cref="AnswerSheet.LineWhole"/>) down to the legible floor before one that says less.</summary>
+        private (AnswerText Text, TypeStep Step, double Width)? LineIn(IReadOnlyList<AnswerText> wordings, double room)
+        {
+            var caption = AnswerType.Caption;
+            foreach (var text in wordings)
+            {
+                var size = text == sheet.LineWhole ? Math.Clamp(Math.Floor(caption.FontSize * room / Room(text, caption)), ScaleFloor.Text, caption.FontSize) : caption.FontSize;
+                if (AnswerType.Fit([text], room, [caption with { FontSize = size, LineHeight = caption.LineHeight * (size / caption.FontSize) }], measure) is { } fits)
+                {
+                    return fits;
+                }
+            }
+
+            return null;
+        }
+
         /// <summary>The sentence's short form that names its subject, with no bar to do it: on every step and the smallest.</summary>
         private (AnswerText Text, TypeStep Step, double Width)? Narrow(double room, IReadOnlyList<TypeStep> steps, bool only = false)
             => box.Bar <= 0 && sheet.NarrowAnswer is { } narrow ? AnswerType.Fit(narrow, room, only ? steps : [.. steps, Low(AnswerType.CaptionStrong, AnswerType.Strong)], measure) : null;
@@ -395,7 +411,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             {
                 (figure, taken) = (null, 0);
             }
-            else if (!sheet.KeepsFigure && !Holds(least) && AnswerType.Fit(sheet.AnswerElse, room - least, [strong], measure) is { } last)
+            else if (!sheet.KeepsFigure && !sheet.StripKeepsAnswer && !Holds(least) && AnswerType.Fit(sheet.AnswerElse, room - least, [strong], measure) is { } last)
             {
                 beside = (last.Text, last.Step, last.Width, false);
             }
@@ -719,14 +735,14 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                     sub = AnswerType.Fit(Under(shortest.Shortened, lines), room, [AnswerType.Caption], measure);
                 }
 
-                sub ??= AnswerType.Fit(Unfigured(lines), room, [AnswerType.Caption], measure);
+                sub ??= LineIn(Unfigured(lines), room);
             }
 
             var said = answer ?? Sentence(sheet.Answer, room - glyph, [AnswerType.Strong]);
             Put(said.Text, said.Step, left, top + AnswerType.Drop(AnswerType.Strong, said.Step), said.Width, ColourRole.TextPrimary);
             if (sub is { } second)
             {
-                Put(second.Text, second.Step, left, top + over, second.Width, ColourRole.TextSecondary);
+                Put(second.Text, second.Step, left, top + over + AnswerType.Drop(AnswerType.Caption, second.Step), second.Width, ColourRole.TextSecondary);
             }
 
             if (end <= 0)
@@ -802,7 +818,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 var ways = figure is null && mark.Width <= 0 ? Unfigured(lines) : lines;
                 // An end of one line leaves the whole width to the line under the sentence.
                 var below = line is null && mark.Width <= 0 ? room : room - end;
-                var says = AnswerType.Fit(ways, below, [AnswerType.Caption], measure);
+                var says = LineIn(ways, below);
 
                 // Beside a kept figure the line is never said shorter for the row's end: the figure stands beside the sentence alone until both fit.
                 if (sheet.KeepsFigure && says is { } shorter && AnswerType.Fit(ways, room, [AnswerType.Caption], measure)?.Text != shorter.Text)
@@ -972,7 +988,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 (named, line) = (null, alone);
             }
 
-            line ??= AnswerType.Fit(lines, room - second, [caption], measure);
+            line ??= LineIn(lines, room - second);
             if (line is null && lines.Count > 0 && named is not null && !sheet.QuietFigure)
             {
                 (named, line) = (null, AnswerType.Fit(lines, room, [caption], measure));
@@ -980,7 +996,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             if (line is { } follows)
             {
-                Put(follows.Text, follows.Step, left, under, follows.Width, ColourRole.TextSecondary);
+                Put(follows.Text, follows.Step, left, under + AnswerType.Drop(caption, follows.Step), follows.Width, ColourRole.TextSecondary);
             }
 
             if (figure is not null)
