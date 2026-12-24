@@ -35,7 +35,10 @@ public enum StripPart
 /// <param name="Bar">How wide a day's column is drawn.</param>
 public sealed record StripCard(IReadOnlyList<CardPart<StripPart>> Parts, double Bar)
 {
-    public const double BesideWidth = 600;
+    public const double BesideWidth = 660;
+
+    /// <summary>From here a low card has its columns beside its line, which they leave whole; a narrower one has them under it.</summary>
+    public const double LineWidth = 210;
 
     /// <summary>[S-21836] A column at its widest, and the highest its busiest day stands beside the list.</summary>
     public const double FullBar = 16, MostColumn = 80;
@@ -57,7 +60,7 @@ public sealed record StripCard(IReadOnlyList<CardPart<StripPart>> Parts, double 
         double bar = 0;
         if (h < 30 || w < 40 || (w < 100 && h < 48))
         {
-            if (w >= 220)
+            if (w >= 280)
             {
                 bar = 12;
                 card.Words(StripPart.Today, s, Middle(h, 16), w - (2 * s) - 164, FamilyType.Caption);
@@ -68,7 +71,7 @@ public sealed record StripCard(IReadOnlyList<CardPart<StripPart>> Parts, double 
                 card.Line(StripPart.Today, Middle(h, 16));
             }
         }
-        else if (w < 100 || (w < CardBar.LeastWidth && h is >= 48 and < 90))
+        else if (w < 100 || (w < LineWidth && h is >= 48 and < 90))
         {
             bar = w < 100 ? 5 : 8;
             var high = Math.Min(48, h - 36);

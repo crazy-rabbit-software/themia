@@ -397,12 +397,12 @@ internal sealed partial class CalendarView
         return (head, HeadingHeight);
     }
 
-    /// <summary>[S-21828] The events of <paramref name="from"/> and the days after it, each <paramref name="row"/> high, in a list <paramref name="width"/> wide.</summary>
-    private List<(FrameworkElement Line, double Height)> EventLines(double width, double row, DateOnly from, DateOnly until, bool gaps, bool heading, bool allDayAfter = true, bool days = true)
+    /// <summary>[S-21828] The events of <paramref name="from"/> and the days after it, each <paramref name="row"/> high, in a list <paramref name="width"/> wide; what lasts whole days after it up to <paramref name="wholeTo"/> stands in a list of its own.</summary>
+    private List<(FrameworkElement Line, double Height)> EventLines(double width, double row, DateOnly from, DateOnly until, bool gaps, bool heading, DateOnly? wholeTo = null, bool days = true)
     {
         var scope = CardScope();
         var said = EventRows.Lines(Events, Birthdays, from, until, scope, new EventListing(TodayHeading: heading, Gaps: gaps), most: 40)
-            .Where(l => allDayAfter || l.Kind != EventLineKind.AllDay || l.Day == from)
+            .Where(l => l.Kind != EventLineKind.AllDay || l.Day == from || wholeTo is not { } last || l.Day > last)
             .ToList();
         var lines = new List<(FrameworkElement, double)>();
         for (var i = 0; i < said.Count; i++)
@@ -495,7 +495,7 @@ internal sealed partial class CalendarView
         var when = over ? ComingRules.Ago(locale, item, today) : WhenOf(item);
         if (item.Item.Birthday is { } born && _ruler.Wide(name, FamilyType.Body) > room)
         {
-            (name, when) = (born.Name, CalendarStr.Calendar_BirthdayWhen.Format(("when", when)));
+            (name, when) = (born.Name, Fitting(FamilyType.Caption, room, CalendarStr.Calendar_BirthdayWhen.Format(("when", when)), when));
         }
 
         // How long it lasts stands whole after how far off it is, or not at all.

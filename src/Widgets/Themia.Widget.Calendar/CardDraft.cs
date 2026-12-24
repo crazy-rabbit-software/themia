@@ -27,6 +27,9 @@ public static class CardBar
     /// <summary>The month's: under six weeks a row of the next event still stands, which its card without a bar says too.</summary>
     public const double MonthHeight = 200;
 
+    /// <summary>A narrower card has its one line of words in the middle, up to its sides.</summary>
+    public const double Middled = 60;
+
     /// <summary>From here the bar has its figure ("Week 52") before its buttons.</summary>
     public const double FigureWidth = 260, YearFigureWidth = 280;
 
@@ -49,7 +52,9 @@ public static class CardBar
             return (0, width);
         }
 
-        var room = Math.Min(own + (2 * FamilySpace.S1), Math.Min(width, small - 1));
+        // The least have their words in the middle, no inset at their sides: laid over the box alone.
+        var over = own + (2 * FamilySpace.S1);
+        var room = Math.Min(over < CardForms.Of(Middled) ? own : over, Math.Min(width, small - 1));
         return ((width - room) / 2, room);
     }
 
@@ -139,7 +144,7 @@ internal sealed class CardDraft<T>
     public void Line(T part, double y, double end = 0)
     {
         var edge = Width < 100 ? FamilySpace.S1 : FamilySpace.Inset;
-        if (Width < 60)
+        if (Width < CardBar.Middled)
         {
             Words(part, 0, y, Width, FamilyType.Caption, PartSide.Middle);
         }

@@ -8,7 +8,7 @@ namespace Themia.Widget.Calendar;
 /// </summary>
 public static class MonthLines
 {
-    /// <summary>A line's height, and the column from which a start stands before its name.</summary>
+    /// <summary>A line's height, and the least column in which a start stands before its name.</summary>
     public const double Line = 16, TimesFrom = 136;
 
     /// <summary>[S-21825] An event stands this many days of one week: every working day but one.</summary>
@@ -38,6 +38,13 @@ public static class MonthLines
         }
 
         return [.. kept.Order()];
+    }
+
+    /// <summary>[S-21825] Whether entries of <paramref name="lines"/> lines each stand in <paramref name="room"/> whole, none left over: what a day's starts wait for.</summary>
+    public static bool StandWhole(IReadOnlyList<int> lines, int room)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        return lines.Sum() <= room;
     }
 
     /// <summary>The names that stand on <see cref="Daily"/> days or more of the seven from <paramref name="weekStart"/>, at one time of day.</summary>
