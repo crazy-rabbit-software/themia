@@ -29,6 +29,13 @@ internal static class PlacedParts
         return [.. all.Where(p => p.Item2.Width > 0 && p.Item2.Height > 0)];
     }
 
+    /// <summary>The name and the value a row of facts draws in <paramref name="width"/>: what a card says is the wording it shows, not the one it could.</summary>
+    public static (string Name, string Value) Drawn(FactRow row, double width, bool bare)
+    {
+        var boxes = FactRows.Of(row, width, [.. row.Names.Select(n => Wide(n, FamilyType.Body))], [.. row.Values.Select(v => Wide(v.Text, FamilyType.Body))], bare: bare);
+        return (row.Names[boxes.Named], boxes.Said < 0 ? string.Empty : row.Values[boxes.Said].Text);
+    }
+
     /// <summary>The words themselves in the box they are given.</summary>
     private static GraphBox Drawn(LevelText text)
     {
