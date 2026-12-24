@@ -23,7 +23,7 @@ public sealed class ListFaceTests
         yield return ("tasks", new() { Answer = new("1 late", "1", "late", ColourRole.Critical), First = new("Send the invoice to the accountant before noon") { End = Fact("1 day late"), Lead = ItemLeadKind.Mark }, Others = Names, Foot = 30 });
         yield return ("news", new() { Answer = new("5 today", "5", "today"), First = new("Harbour reopens after the storm as ferries resume their winter timetable") { End = Fact("6m"), EndFrom = 160, Second = Fact("World News"), Sentence = true }, Others = Names, Row = 60 });
         yield return ("mail", new() { Answer = new("128 unread", "128", "unread"), First = new("Ada Lovelace") { End = Fact("Dec 14"), EndFrom = 160, EndWaits = true, Second = Fact("The engine is ready") }, Others = Names, Row = 40 });
-        yield return ("clipboard", new() { First = new("Meet at the north gate at ten, bring the tickets") { End = Fact("2m"), Second = Fact("Ready to paste"), Sentence = true, Strong = true }, Glyph = "x" });
+        yield return ("clipboard", new() { First = new("Meet at the north gate at ten, bring the tickets") { End = Fact("2m"), Second = Fact("Ready to paste"), Sentence = true, Strong = true }, Others = Names, Glyph = "x" });
         yield return ("people", new() { First = new("Katherine Johnson-Whitfield") { Short = ["Katherine", "KJ"], End = Fact("+1 555 010 9988"), EndFrom = 240, Second = Fact("Northwind"), Lead = ItemLeadKind.Person }, Others = Names });
         yield return ("phones", new() { First = new("Ada Lovelace") { Short = ["Ada", "AL"], End = Fact("now"), Second = Fact("+1 555 010 9988") with { Uncut = true }, Lead = ItemLeadKind.Person }, Others = Names });
         yield return ("callers", new() { First = new("Ada Lovelace") { Short = ["Ada", "AL"], Second = Fact("555 0109") with { Uncut = true }, Lead = ItemLeadKind.Person }, Others = Names });
@@ -318,6 +318,31 @@ public sealed class ListFaceTests
             var (answer, name, end) = (pieces.First(p => p.At == ListFaceAt.Answer).Box, pieces.First(p => p.At == ListFaceAt.Name).Box, pieces.First(p => p.At == ListFaceAt.End).Box);
             Assert.True(end.Y >= answer.Y + answer.Height && end.Y >= name.Y && end.Y < name.Y + name.Height && end.X >= name.X + name.Width, kind);
         }
+    }
+
+    [Fact]
+    public void S22110_a_taller_card_never_sets_a_text_smaller()
+    {
+        foreach (var (kind, face) in Kinds().Where(k => k.Face.First is { Sentence: true }))
+        {
+            foreach (var width in new[] { 200, 280, 400, 800 })
+            {
+                double Size(double height) => ListFaces.Lay(face, width, height, Measure).First(p => p.At == ListFaceAt.Name).Step.FontSize;
+                Assert.All([54, 60, 90, 99], height => Assert.True(Size(height) >= Size(50), $"{kind} {width}x{height}"));
+            }
+        }
+    }
+
+    [Fact]
+    public void S22110_a_low_card_names_the_item_after_the_first_where_it_has_the_room()
+    {
+        int[] Others(string kind, double width, double height)
+            => [.. ListFaces.Lay(Kinds().First(k => k.Kind == kind).Face, width, height, Measure).Where(p => p.At == ListFaceAt.Other).Select(p => p.Index)];
+
+        Assert.Equal([0], Others("clipboard", 280, 90));
+        Assert.Empty(Others("clipboard", 280, 60)); // the text's own second line has the room
+        Assert.Empty(Others("news", 280, 90)); // its list shows one item in a card of 100
+        Assert.Empty(Others("people", 280, 90)); // a picture two lines tall beside one person
     }
 
     [Fact]

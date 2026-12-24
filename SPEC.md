@@ -6182,7 +6182,9 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
   figure alone, in the middle. Line (under 54 high): the answer, the first item, its end. Stamp (under 110 wide): the figure over its word,
   or a picture over a name. Strip (under 100 high) and Tile (110 to 159 wide): the answer, the first item, its second line, in a tile the
-  items after it, no more than the list of that height shows, as the equals of the first: its step and its colour, as far apart as rows of one line where the tile has the room. The first item's end stands on its own line, never beside the
+  items after it, no more than the list of that height shows, as the equals of the first: its step and its colour, as far apart as rows of one line where the tile has the room; a
+  Strip names one of them where a long first name keeps its lines over it. A sentence is Caption in a Stamp, a Tile and a Strip under 200 wide, Body from there as
+  in a Line: a taller card never sets it smaller. The first item's end stands on its own line, never beside the
   count. A Stamp from 80 wide and 100 high names what it counts under its word, or the items after the first, no more of them than the tile or the list of that height. In a card of one line the first item's
   second line stands behind its name, from where 120 of a name and 96 of the words fit (a sentence keeps the line). A list with no answer (people, copied texts) says its first item. Tests `ListFaceTests.S22110_`.
 - **[S-22111]** **A box that contains another says all it says**, across the forms and into the list. A part comes at a
