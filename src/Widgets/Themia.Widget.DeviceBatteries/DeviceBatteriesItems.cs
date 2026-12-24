@@ -31,7 +31,7 @@ public static class DeviceBatteriesItems
 
     /// <summary>
     /// [S-22140] A device in words: its name, type and battery; "Low" at or below <paramref name="threshold"/>, said "Low, under 20 %" where a
-    /// line has the room and that is so (at the threshold itself it is not under it); else "Charging" where its source says so.
+    /// line has the room and that is so (at the threshold itself it is not under it), the percentage written as the battery's own; else "Charging" where its source says so.
     /// </summary>
     public static BatteryFacts Facts(DeviceBatteryRow row, int threshold, Locale locale)
     {
@@ -46,7 +46,7 @@ public static class DeviceBatteriesItems
         return new BatteryFacts(row.Id, name, row.Kind, type, row.Percent, low)
         {
             State = shortly,
-            StateLong = row.Percent < threshold ? DeviceBatteriesStr.DeviceBatteries_LowUnder.Format(locale, ("percent", LocaleFormat.Percent(locale, threshold))) : shortly,
+            StateLong = row.Percent < threshold ? DeviceBatteriesStr.DeviceBatteries_LowUnder.Format(locale, ("percent", ItemRows.EndFact(ItemEnd.Percent(locale, threshold / 100.0))!.Text)) : shortly,
             Tooltip = string.Join(" · ", all.Where(t => t.Length > 0)),
         };
     }

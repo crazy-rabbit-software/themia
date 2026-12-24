@@ -119,11 +119,11 @@ public sealed class DeviceBatteriesTests
     [Fact]
     public void S10003_S22140_at_or_below_the_threshold_it_is_low_and_under_it_only_where_it_is()
     {
-        Assert.Equal((true, "Low", "Low, under 20%"), (Facts(18).Low, Facts(18).State, Facts(18).StateLong));
+        Assert.Equal((true, "Low", "Low, under 20 %"), (Facts(18).Low, Facts(18).State, Facts(18).StateLong));
         Assert.Equal((true, "Low", "Low"), (Facts(20).Low, Facts(20).State, Facts(20).StateLong));
         Assert.Equal((false, "", ""), (Facts(21).Low, Facts(21).State, Facts(21).StateLong));
-        Assert.Equal("Low, under 30%", Facts(21, threshold: 30).StateLong);
-        Assert.Contains(LocaleFormat.Percent(Locale.De, 20), Facts(18, locale: Locale.De).StateLong, StringComparison.Ordinal);
+        Assert.Equal("Low, under 30 %", Facts(21, threshold: 30).StateLong);
+        Assert.Contains(ItemRows.EndFact(ItemEnd.Percent(Locale.De, 0.2))!.Text, Facts(18, locale: Locale.De).StateLong, StringComparison.Ordinal);
 
         var items = new[] { 20, 21 }.Select(p => BatteryItems.Of(Facts(p), ItemStyle.List, [], Locale.En)).ToList();
         Assert.Equal([ColourRole.Critical, ColourRole.Accent], items.Select(i => i.Bar!.Role));
@@ -272,9 +272,10 @@ public sealed class DeviceBatteriesTests
     {
         static DeviceBatteryRow Row(string id, int percent, bool? charging = null) => new(id, id, DeviceKind.Mouse, percent, charging, default);
         DeviceBatteryRow[] rows = [Row("a", 20), Row("b", 21), Row("c", 5, charging: true)];
-        Assert.Equal(2, DeviceBatteriesRules.LowCount(rows, 20));
-        Assert.Equal(1, DeviceBatteriesRules.LowCount(rows, 10));
-        Assert.Equal(0, DeviceBatteriesRules.LowCount([], 20));
+        string? Said(int threshold) => BatteryItems.Rolled(DeviceBatteriesItems.Phrase([.. rows.Select(r => DeviceBatteriesItems.Facts(r, threshold, Locale.En))], Locale.En)) is [[var run]] ? $"{run.Text} {run.Role}" : null;
+        Assert.Equal("2 low Critical", Said(20));
+        Assert.Equal("1 low Critical", Said(10));
+        Assert.Null(Said(4));
     }
 
     [Fact]

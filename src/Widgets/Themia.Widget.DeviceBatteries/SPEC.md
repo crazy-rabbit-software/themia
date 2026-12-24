@@ -35,7 +35,8 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
 - **[S-22140]** **What it says of a device** (`DeviceBatteriesItems.Facts`): its type where one is known, its battery, and "Low", in a
   Regular item "Low, under 20 %" with the user's threshold (at the threshold itself only "Low": it is not under it); not low, "Charging" where
   its source says so. A source that does not tell whether it charges says nothing.
-- **[S-22141]** Its title bar's phrase: "1 low" in the critical colour while one is, else nothing. Tests `DeviceBatteriesTests.S2214x_`.
+- **[S-22141]** Its title bar's phrase: "1 low" in the critical colour while one is, else nothing; whole or not at all, and in a narrow bar the title is
+  "Batteries" (root [S-22126]). Tests `DeviceBatteriesTests.S2214x_`.
 - **[S-22142]** **In a small card** (`DeviceBatteriesItems.Face`, root [S-22124]): the first device's battery, with "Low" while it is; with the
   percentage left out "1 low" over that device, its name alone while none is.
 - **[S-22143]** A stored Icon only is repaired to the name below the glyph (root [S-22125]): a glyph alone does not say which device it is.
@@ -91,6 +92,6 @@ receiver here reports no battery to Windows and is correctly not listed.
 Needs a manual pass: every size tier on the live desktop (showcase views, [S-1810]), with a headset
 connecting and disconnecting while the widget shows (the device watchers, [S-4472]).
 - **[S-20410]** The list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, "Device batteries" its
-  title until renamed. Rolled up, its overview is how many of the devices listed are low (at or below the threshold, a charging one
-  too, as their numbers are drawn), nothing while none is (`DeviceBatteriesRules.LowCount`). The head's band is counted in every
+  title until renamed. Rolled up it says the open bar's phrase ([S-22141]): how many of the devices listed are low (at or below the
+  threshold, a charging one too, as their numbers are drawn), nothing while none is. The head's band is counted in every
   size. Tests `DeviceBatteriesTests.S20410_`.

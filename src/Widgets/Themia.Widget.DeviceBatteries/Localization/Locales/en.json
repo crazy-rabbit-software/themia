@@ -2,6 +2,7 @@
   "$englishOnly": [
     "deviceBatteries.head.low",
     "deviceBatteries.label",
+    "deviceBatteries.short",
     "deviceBatteries.desc",
     "deviceBatteries.empty",
     "deviceBatteries.none",
@@ -24,6 +25,7 @@
   ],
   "deviceBatteries.head.low": "{count} low",
   "deviceBatteries.label": "Device batteries",
+  "deviceBatteries.short": "Batteries",
   "deviceBatteries.desc": "The battery of every connected mouse, keyboard, headset and controller",
   "deviceBatteries.empty": "No connected device reports its battery",
   "deviceBatteries.none": "No batteries",
