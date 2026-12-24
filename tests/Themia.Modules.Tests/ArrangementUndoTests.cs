@@ -145,6 +145,29 @@ public sealed class ArrangementUndoTests : IDisposable
         Assert.Empty(view.CheckInvariants());
     }
 
+    [Theory]
+    [InlineData(DeskThingKind.Drive, @"E:\")]
+    [InlineData(DeskThingKind.Bluetooth, "endpoint")]
+    [InlineData(DeskThingKind.Battery, "container")]
+    public void S21763_a_deleted_icon_of_a_drive_or_a_device_comes_back_with_undo(DeskThingKind kind, string id)
+    {
+        var (state, view) = Three();
+        var icon = WidgetInstance.Create(new WidgetId("desktopItem"), view.Design.Grid.Frac(new CellBox(70, 10, 8, 10)));
+        ((IDesktopItemConfig)icon.Config).Thing = new DeskThing { Kind = kind, Id = id, Name = "Mine" };
+        view.Add(icon);
+        var shape = Shape(view);
+        var history = new LayoutHistory(state);
+
+        view.RemoveAll(w => w.Id == icon.Id);
+        Assert.True(history.Commit(state, UndoAction.Delete));
+        Assert.Null(view.Find(icon.Id));
+
+        Assert.Equal(UndoAction.Delete, history.Undo(state));
+        Assert.Equal(shape, Shape(view));
+        var back = ((IDesktopItemConfig)view.Find(icon.Id)!.Config).Thing!;
+        Assert.Equal((kind, id, "Mine"), (back.Kind, back.Id, back.Name));
+    }
+
     [Fact]
     public void S20897_a_change_taken_back_restores_the_grid_and_the_boxes_on_the_same_objects_even_from_a_scaled_arrangement()
     {

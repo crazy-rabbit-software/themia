@@ -204,6 +204,18 @@ public sealed class DesktopItemTests
         Assert.Equal(new SizeDip(76, lines == 1 ? 100 : 84), ModuleCatalog.Of(new WidgetId("desktopItem")).Sizing(config).Natural);
     }
 
+    [Theory]
+    [InlineData(DeskThingKind.Drive, @"E:\")]
+    [InlineData(DeskThingKind.Bluetooth, "endpoint")]
+    [InlineData(DeskThingKind.Battery, "container")]
+    public void S11204_the_icon_of_a_drive_or_a_device_is_never_resized(DeskThingKind kind, string id)
+    {
+        var sizing = ModuleCatalog.Of(new WidgetId("desktopItem")).Sizing(new DesktopItemConfig { Thing = new DeskThing { Kind = kind, Id = id } });
+
+        Assert.False(sizing.Resizes);
+        Assert.Equal(ModuleCatalog.Of(new WidgetId("desktopItem")).Sizing(new DesktopItemConfig()).Natural, sizing.Natural);
+    }
+
     [Fact]
     public void S11204_both_sources_share_the_one_name_lines_line()
     {
