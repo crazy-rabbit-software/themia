@@ -170,6 +170,25 @@ public static class HeadForms
         return new HeadSaid(Bar(room, cut ? shorter : title, held, 0, 0) with { Overview = false }, -1, cut, false, false, 0);
     }
 
+    /// <summary>[S-22492] The least an open search's box is: some seven letters, as a title that says something.</summary>
+    public const double LeastBox = LeastTitle;
+
+    /// <summary>[S-22492] Whether a bar's <paramref name="room"/> holds an open search, its box and the whole of its cross (<paramref name="cross"/>): one that does not offers none.</summary>
+    public static bool Searches(double room, double cross) => room + LayoutMath.Tolerance >= LeastBox + cross;
+
+    /// <summary>
+    /// [S-22492] What stands beside an open search in <paramref name="room"/>: the box and its cross come before all else, then the mark of the status
+    /// (<paramref name="mark"/> wide), then the chevron; <c>Parts</c> is what is left for the kind's own parts, never 0 (a line not measured).
+    /// </summary>
+    public static (bool Mark, bool Chevron, double Parts) Searching(double room, double cross, double mark, double chevron)
+    {
+        var left = room - LeastBox - cross;
+        var marks = left + LayoutMath.Tolerance >= mark;
+        left -= marks ? mark : 0;
+        var rolls = marks && chevron > 0 && left + LayoutMath.Tolerance >= chevron;
+        return (marks, rolls, marks && (rolls || chevron <= 0) ? Math.Max(1, left - (rolls ? chevron : 0) - HeadLayout.ButtonOverhang) : 1);
+    }
+
     /// <summary>[S-22489] What a problem's mark (<paramref name="mark"/> with its gap; 0: none) leaves the line of a bar <paramref name="room"/> wide: it stands at every width, so all else is laid beside it.</summary>
     public static double Beside(double room, double mark) => Math.Max(0, room - mark);
 

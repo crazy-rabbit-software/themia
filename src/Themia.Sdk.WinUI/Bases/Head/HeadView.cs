@@ -863,7 +863,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     private void Press()
     {
         // The state's own say on what the tap means; the box follows it.
-        if (_renamed is not null || !_state.Press())
+        if (_renamed is not null || (!_state.Open && !HoldsSearch) || !_state.Press())
         {
             return;
         }
@@ -885,11 +885,18 @@ public sealed partial class HeadView : Grid, IStatusRoom
     public void OpenSearch(string text, bool takeKeys)
     {
         // [S-20290] A hidden head has no box to type in.
-        if (Visibility == Visibility.Visible && _renamed is null && _state.OpenIt())
+        // [S-22492] Nor has one too narrow for the box and its cross: a search never stands open without the way out of it.
+        if (Visibility == Visibility.Visible && _renamed is null && HoldsSearch && _state.OpenIt())
         {
             ShowSearch(text, takeKeys);
         }
     }
+
+    /// <summary>[S-22492] Whether the bar as it was last measured holds an open search; one not measured yet does.</summary>
+    private bool HoldsSearch => !(_across > 0) || !double.IsFinite(_across) || HeadForms.Searches(_across - Padding.Left - Padding.Right, Cross);
+
+    /// <summary>The search button's room at the row's end, the gap before it with it.</summary>
+    private double Cross => FamilyShape.LineButton - HeadLayout.Overhang(_edgeToEdge) + HeadLayout.PartGap - HeadLayout.ButtonOverhang;
 
     /// <summary>The search just opened: its box in the title's place, the cross on the button.</summary>
     private void ShowSearch(string text, bool takeKeys)
@@ -1170,7 +1177,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             // The parts end before the search icon, not on the inset: a last button keeps the padding a tool line lets run past
             // it, a last label the gap before the icon, both the overhang; uncounted, the title was cut beside a part that stayed.
             // [S-22486] Never more than the line was decided with: a part that left does not come back into the room of a button that left after it.
-            parts.Fold(Math.Max(1, Math.Min(_folds.Width, free - HeadLayout.ButtonOverhang)), NaturalTitle(), _folds.Labels, _phraseRoom);
+            parts.Fold(Math.Max(1, Math.Min(_folds.Width, free - HeadLayout.ButtonOverhang)), _state.Open && _box is not null ? 0 : NaturalTitle(), _folds.Labels, _phraseRoom);
         }
 
         // [S-22485] The wording the line has room for (Line). The parts bring a gap of their own to what stands before them: it counts towards the
@@ -1280,7 +1287,14 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _phraseRoom = phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] : 0;
         var stale = _statusRoom > 0 && _box is null && KitStatus.Stale(this);
         var room = double.IsFinite(width) ? HeadForms.Beside(width - Padding.Left - Padding.Right, stale ? _statusRoom : 0) : double.PositiveInfinity;
-        var search = _searchable ? FamilyShape.LineButton - overhang + HeadLayout.PartGap - HeadLayout.ButtonOverhang : 0;
+        var searches = !double.IsFinite(width) || HeadForms.Searches(width - Padding.Left - Padding.Right, Cross);
+        if (_state.Open && _box is not null && double.IsFinite(room))
+        {
+            return SearchLine(room, searches);
+        }
+
+        // [S-22492] No button where what it opens has no room.
+        var search = _searchable && searches ? Cross : 0;
         var chevron = _rolled is null ? 0 : FamilyShape.LineButton;
         var trail = 0.0;
         if (_trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } part)
@@ -1340,7 +1354,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _title.FontSize = line.Type;
         }
 
-        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || !_searchable) && shorter is null && roomy;
+        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || search <= 0) && shorter is null && roomy;
         _held = whole || _box is not null || (stale && !Marks(line));
         KitStatus.Holds(this, _held);
         if (_statusRoom > 0)
@@ -1349,6 +1363,40 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         return line;
+    }
+
+    /// <summary>[S-22492] The line of an open search: its box in the title's place and its cross, then what has room beside them. Too narrow a bar ends the search.</summary>
+    private HeadLine SearchLine(double room, bool searches)
+    {
+        if (!searches)
+        {
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (!HoldsSearch)
+                {
+                    CloseSearch();
+                }
+            });
+        }
+
+        var (marks, chevron, parts) = HeadForms.Searching(room, Cross, _statusRoom, _rolled is null ? 0 : FamilyShape.LineButton);
+        (_phraseRoom, _folds, _worded, _leads, _mores) = (0, (parts, parts), -1, false, false);
+        if (_trail.Visibility == Visibility.Visible && Trail is LineParts { Visibility: Visibility.Visible } line)
+        {
+            line.Fold(parts, 0, parts);
+        }
+
+        Shown(_search, true);
+        Shown(_edge, false);
+        Shown(_chevron, chevron);
+        _held = marks;
+        KitStatus.Holds(this, marks);
+        if (_statusRoom > 0)
+        {
+            StatusBefore();
+        }
+
+        return new HeadLine(true, chevron, false, true, _title.FontSize);
     }
 
     /// <summary>Whether the status is drawn over this width.</summary>
