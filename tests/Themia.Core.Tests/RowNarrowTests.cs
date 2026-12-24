@@ -1,5 +1,4 @@
 using Themia.Core.Model;
-using Themia.Core.Tasks;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -54,15 +53,5 @@ public sealed class RowNarrowTests
         var shape = ItemShape.Of([ItemPart.Title, ItemPart.End], []);
         Assert.Equal(0, ItemLayout.Lay(ItemStyle.Table, 5, 300, 40, WidgetGround.Card, shape, ItemCells.Base, Grid, titles: true).Header);
         Assert.True(ItemLayout.Lay(ItemStyle.Table, 5, 300, 60, WidgetGround.Card, shape, ItemCells.Base, Grid, titles: true).Header > 0);
-    }
-
-    [Fact]
-    public void S20793_the_next_task_is_a_due_one_first()
-    {
-        var today = new DateOnly(2026, 9, 1);
-        TaskItem[] tasks = [new("a", "l", "Done", true), new("b", "l", "Some day", false), new("c", "l", "Today", false, DueRaw: "2026-09-01")];
-        Assert.Equal("c", TaskRules.Next(tasks, today, TimeZoneInfo.Utc)?.Id);
-        Assert.Equal("b", TaskRules.Next(tasks[..2], today, TimeZoneInfo.Utc)?.Id);
-        Assert.Null(TaskRules.Next(tasks[..1], today, TimeZoneInfo.Utc));
     }
 }

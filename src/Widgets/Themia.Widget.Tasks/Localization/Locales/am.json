@@ -38,6 +38,7 @@
     "other": "«{name}» እና {count} ተግባራቱ ከዚህ ፒሲ ይሰረዛሉ። ይህ ሊቀለበስ አይችልም።"
   },
   "widgetsC.tasks.settings.dueFilter.any": "በማንኛውም ጊዜ",
+  "widgetsC.tasks.settings.dueFilter.late": "ጊዜው ያለፈበት",
   "widgetsC.tasks.settings.dueFilter.label": "የማብቂያ ቀን",
   "widgetsC.tasks.settings.dueFilter.noDate": "የማብቂያ ቀን የሌለው",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "በዚህ ሳምንት",

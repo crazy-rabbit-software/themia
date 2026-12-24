@@ -38,6 +38,7 @@
     "other": "\"{name}\" અને તેનાં {count} કાર્યો આ PC પરથી કાઢી નખાશે. આ પૂર્વવત્ કરી શકાશે નહીં."
   },
   "widgetsC.tasks.settings.dueFilter.any": "કોઈ પણ સમયે",
+  "widgetsC.tasks.settings.dueFilter.late": "મુદત વીતી ગઈ",
   "widgetsC.tasks.settings.dueFilter.label": "નિયત તારીખ",
   "widgetsC.tasks.settings.dueFilter.noDate": "કોઈ નિયત તારીખ નથી",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "આ અઠવાડિયે",

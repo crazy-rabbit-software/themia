@@ -38,6 +38,7 @@
     "other": "«{name}» و {count} کار آن از این رایانه حذف می‌شوند. این کار قابل بازگشت نیست."
   },
   "widgetsC.tasks.settings.dueFilter.any": "هر زمان",
+  "widgetsC.tasks.settings.dueFilter.late": "سررسید گذشته",
   "widgetsC.tasks.settings.dueFilter.label": "سررسید",
   "widgetsC.tasks.settings.dueFilter.noDate": "بدون سررسید",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "این هفته",

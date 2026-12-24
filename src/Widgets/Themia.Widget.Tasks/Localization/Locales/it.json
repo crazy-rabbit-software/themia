@@ -38,6 +38,7 @@
     "other": "«{name}» e le sue {count} attività verranno eliminati da questo PC. L'operazione non può essere annullata."
   },
   "widgetsC.tasks.settings.dueFilter.any": "In qualsiasi momento",
+  "widgetsC.tasks.settings.dueFilter.late": "Scaduta",
   "widgetsC.tasks.settings.dueFilter.label": "Scadenza",
   "widgetsC.tasks.settings.dueFilter.noDate": "Senza scadenza",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Questa settimana",

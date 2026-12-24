@@ -1,6 +1,10 @@
 {
   "$englishOnly": [
     "tasks.head.due",
+    "tasks.due.late",
+    "tasks.phrase.late",
+    "tasks.phrase.open",
+    "tasks.phrase.today",
     "widgetsC.tasks.menu.textFilterLong",
     "widgetsC.tasks.readOnly",
     "widgetsC.tasks.settings.readOnlyNote",
@@ -24,7 +28,7 @@
   "widgetsC.tasks.allDone": "Nothing open. All done.",
   "widgetsC.tasks.completedHeading": "Completed · {count}",
   "widgetsC.tasks.dueOn": "Due {date}",
-  "widgetsC.tasks.dueOnOverdue": "Due {date} (overdue)",
+  "widgetsC.tasks.dueOnOverdue": "Due {date} (late)",
   "widgetsC.tasks.error.forbidden": "This account does not allow Themia to read its tasks. Sign in again to grant it.",
   "widgetsC.tasks.error.notFound": "That task list is not there any more. Pick another on this widget's menu in edit mode.",
   "widgetsC.tasks.highPriority": "High priority",
@@ -50,6 +54,7 @@
     "other": "\"{name}\" and its {count} tasks will be deleted from this PC. This cannot be undone."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Any time",
+  "widgetsC.tasks.settings.dueFilter.late": "Late",
   "widgetsC.tasks.settings.dueFilter.label": "Due",
   "widgetsC.tasks.settings.dueFilter.noDate": "No due date",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "This week",
@@ -61,7 +66,7 @@
   "widgetsC.tasks.settings.list.failed": "Could not read the lists",
   "widgetsC.tasks.settings.lists": "Lists",
   "widgetsC.tasks.settings.list.signInAgain": "Sign in again to see the lists",
-  "widgetsC.tasks.settings.list.todayCaption": "Due today and overdue, from every list",
+  "widgetsC.tasks.settings.list.todayCaption": "Due today or late, from every list",
   "widgetsC.tasks.settings.newOnTop.label": "New tasks at the top",
   "widgetsC.tasks.settings.noLocalLists": "No lists on this PC yet.",
   "widgetsC.tasks.settings.notStarted": "Tasks are not available until Themia has started.",
@@ -80,5 +85,12 @@
   "widgetsC.tasks.untitledList": "Untitled list",
   "widgetsC.tasks.menu.textFilterLong": "At most {max} characters",
   "tasks.setup.sentence": "Add an account to show your tasks",
-  "tasks.head.due": "{count} due today or overdue"
+  "tasks.head.due": "{count} due today or late",
+  "tasks.due.late": {
+    "one": "{count} day late",
+    "other": "{count} days late"
+  },
+  "tasks.phrase.late": "{count} late",
+  "tasks.phrase.open": "{count} open",
+  "tasks.phrase.today": "{count} today"
 }

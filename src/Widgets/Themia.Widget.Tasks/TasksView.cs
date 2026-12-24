@@ -15,6 +15,7 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Widget.Tasks;
 using Themia.Sdk;
 using Themia.Sdk.Parts;
@@ -52,12 +53,15 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     /// <summary>[S-18850] The head on the card's top edge: the list's name and the search icon.</summary>
     private readonly HeadFrame _frame = new();
 
+    /// <summary>[S-22110] What the widget says where its card is too small for a list.</summary>
+    private readonly ListFaceView _small = new();
+
     private HeadView Head => _frame.Head;
 
     /// <summary>[S-616] The rows: the kit's check look, with its add row.</summary>
     private readonly KitList _list;
 
-    /// <summary>[S-783] "7 open · 2 overdue · 1 due today" over the list on a panel.</summary>
+    /// <summary>[S-617] The state panel over the list's slot.</summary>
     private readonly KitStatePanel _state;
 
     /// <summary>The second way out of the no-account state: a list on this PC needs no account.</summary>
@@ -130,8 +134,8 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             UpdateKeyboard();
         };
         _frame.BodySized = Sized;
-        _frame.Headline = () => _next;
         _frame.Over(_list);
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
         Children.Add(_frame);
         _list.Overlay(_state);
 
@@ -545,8 +549,6 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         return TaskRules.ApplyOrder(tasks, TaskRules.CleanOrder(_config.TaskOrder), t => t.Id, _config.NewOnTop);
     }
 
-    private Themia.Sdk.Items.Item? _next;
-
     private void Render()
     {
         if (_detached)
@@ -561,17 +563,11 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         var today = DateOnly.FromDateTime(DateTime.Now);
         var all = Rows(today);
 
-        // [S-20793] Too small for a task's row: the next one to do, and how many are due, or with none due how many are open.
-        var due = all is null ? 0 : TaskRules.DueCount(all, today, TimeZoneInfo.Local);
-        _next = TaskRules.Next(all ?? [], today, TimeZoneInfo.Local) is { } next
-            ? HeadlineItem.Of(
-                next.Title,
-                new Themia.Sdk.Items.ItemLead(Glyphs.Task),
-                Themia.Sdk.Items.ItemEnd.Reading(LocaleFormat.Integer(due > 0 ? due : all!.Count(t => !t.Completed)), string.Empty))
-            : null;
-
-        // [S-20166] Rolled up, the head says how many of the tasks listed are due today or overdue and not done.
+        // [S-20166] Rolled up, the head says how many of the tasks listed are due today or late and not done.
         Head.Overview(Glyphs.Task, all is null ? null : TaskRules.DueCount(all, today, TimeZoneInfo.Local), static n => TasksStr.Tasks_Head_Due.Format(("count", LocaleFormat.Integer(n))));
+
+        // [S-22082] Its phrase counts the whole list, not what a search or a filter's screen leaves.
+        Head.Phrase = all is { Count: > 0 } ? TaskSpec.Phrase(Strings.Current, all, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate)) : null;
 
         // [S-18850] The head's search: the tasks whose title holds every word typed (root [S-18804]), in their order.
         var rows = all is null ? null : HeadSearch.Filter(all, Head.Query, t => [t.Title]);
@@ -591,7 +587,9 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         _displayed = rows;
         var plan = Plan(rows.Count);
         _drawnPlan = plan;
-        _list.Show(Items(rows, today), plan, _area, DateTimeOffset.Now);
+        var items = Items(rows, today);
+        _list.Show(items, plan, _area, DateTimeOffset.Now);
+        _small.Show(TaskSpec.Face(Strings.Current, all!, items, today, TimeZoneInfo.Local, PartRules.Shows(_config, TasksPart.DueDate), _config.RowsShown.Density ?? Themia.Sdk.Items.ItemDensity.Compact, CanAdd));
 
         UpdateStatus();
 
@@ -690,6 +688,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         _list.Clear(Plan(0));
         _displayed = [];
         _drawnPlan = null;
+        _small.Show(new Themia.Sdk.Lists.ListFace { Glyph = Glyphs.Task });
         UpdateStatus();
 
         var shown = screen();

@@ -22,7 +22,7 @@ internal sealed partial class TasksView
     /// <summary>The plan the rows on screen were drawn for; a new size that changes it redraws them.</summary>
     private KitPlan? _drawnPlan;
 
-    private KitList NewList() => new(_widgetHost, TaskSpec.Spec, ActionsOf, Run)
+    private KitList NewList() => new(_widgetHost, TaskSpec.Spec, ActionsOf, Run, new KitCheckLook { Lines = TaskSpec.Lines })
     {
         Renamed = OnRenamed,
         Added = text => _ = AddAsync(text),

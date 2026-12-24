@@ -37,6 +37,7 @@
     "other": "「{name}」とその {count} 件のタスクはこの PC から削除されます。この操作は元に戻せません。"
   },
   "widgetsC.tasks.settings.dueFilter.any": "指定なし",
+  "widgetsC.tasks.settings.dueFilter.late": "期限切れ",
   "widgetsC.tasks.settings.dueFilter.label": "期限",
   "widgetsC.tasks.settings.dueFilter.noDate": "期限なし",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "今週",

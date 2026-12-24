@@ -48,14 +48,6 @@ public static class TaskRules
         return tasks.Count(task => !task.Completed && TaskDue.Resolve(task.DueRaw, today, viewer) is { Days: <= 0 });
     }
 
-    /// <summary>[S-20793] The next task to do: the first due one of <paramref name="tasks"/>, else the first that is not done; null with none.</summary>
-    public static TaskItem? Next(IEnumerable<TaskItem> tasks, DateOnly today, TimeZoneInfo viewer)
-    {
-        ArgumentNullException.ThrowIfNull(tasks);
-        var open = tasks.Where(task => !task.Completed).ToList();
-        return open.FirstOrDefault(task => TaskDue.Resolve(task.DueRaw, today, viewer) is { Days: <= 0 }) ?? open.FirstOrDefault();
-    }
-
     /// <summary>
     /// [S-598] Arrange rows by the user's order: ids the order names (and that are present) in that
     /// order, and everything else in the provider's order after them — or, with

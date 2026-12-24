@@ -36,16 +36,18 @@ public enum TasksSetting
 public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, ISetupRule, IInterests, IKitRows, IListLayout, IListDensity, IHasParts<TasksPart>, IHeaded
 {
     /// <summary>[S-20044] The tasks a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
-    public const int NaturalItems = 6;
+    public const int NaturalItems = 7;
 
     int IKitRows.Rows => NaturalItems;
 
     /// <summary>
-    /// [S-602] [S-17330] The tasks' density: Compact (one line: the check, the title, the list's name after it under Today, the
-    /// due at its end) by default, or Regular (the check at 28, the title over the list's name). It took the place of the
-    /// widget's List and Compact styles and of its Lines per task.
+    /// [S-602] [S-17330] The tasks' density: Compact (one line: the check, the title, the list's name after it, the due at its
+    /// end) by default, or Dense (the list's name and the date on a second line). A stored Regular draws Dense ([S-22083]).
     /// </summary>
     public ItemDensity Density { get; set; } = ItemDensity.Compact;
+
+    /// <summary>[S-22083] A third line would say nothing: Compact or Dense. A list on this PC has no second fact at all: Compact.</summary>
+    IReadOnlyList<ItemDensity> IListDensity.Densities => Source == TaskSource.Local ? [ItemDensity.Compact] : [ItemDensity.Compact, ItemDensity.Dense];
 
     /// <summary>[S-17330] The lines follow the density: no Lines line, none shared.</summary>
     int IKitRows.Lines
@@ -58,7 +60,7 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
 
     /// <summary>[S-20044] The rows as drawn, in their density.</summary>
     [JsonIgnore]
-    public KitRowsChoice RowsShown => KitRowsChoice.Of(NaturalItems, Density);
+    public KitRowsChoice RowsShown => KitRowsChoice.Of(NaturalItems, this.Drawn());
 
     /// <summary>[S-1862] What its Set up row says it waits for.</summary>
     string? ISetupRule.SetupSentence => TasksStr.Tasks_Setup_Sentence.Text();
@@ -171,8 +173,8 @@ public sealed class TasksConfig : WidgetConfig, IShownSettings<TasksSetting>, IS
     /// <summary>[S-20043] It merges several lists, sorted by due date; every account is always merged, one signed in or five.</summary>
     public bool Merges(IReadOnlyList<LocalTaskList> pool) => Source == TaskSource.Local ? LocalShown(pool).Count > 1 : OneList is null;
 
-    /// <summary>[S-595] List finished tasks alongside the open ones.</summary>
-    public bool ShowCompleted { get; set; }
+    /// <summary>[S-595] [S-22084] List finished tasks under the open ones: on for a new widget, a stored choice stays.</summary>
+    public bool ShowCompleted { get; set; } = true;
 
     /// <summary>[S-19000] The parts left out.</summary>
     [JsonConverter(typeof(PartsJsonConverter<TasksPart>))]

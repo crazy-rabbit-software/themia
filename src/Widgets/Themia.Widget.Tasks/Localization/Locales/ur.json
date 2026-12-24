@@ -38,6 +38,7 @@
     "other": "\"{name}\" اور اس کے {count} کام اس PC سے حذف ہو جائیں گے۔ اسے کالعدم نہیں کیا جا سکتا۔"
   },
   "widgetsC.tasks.settings.dueFilter.any": "کوئی بھی وقت",
+  "widgetsC.tasks.settings.dueFilter.late": "تاخیر",
   "widgetsC.tasks.settings.dueFilter.label": "مقررہ تاریخ",
   "widgetsC.tasks.settings.dueFilter.noDate": "کوئی مقررہ تاریخ نہیں",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "اس ہفتے",

@@ -40,6 +40,7 @@
     "other": "Lista „{name}” i {count} zadania zostaną usunięte z tego komputera. Tej operacji nie można cofnąć."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Dowolny",
+  "widgetsC.tasks.settings.dueFilter.late": "Zaległe",
   "widgetsC.tasks.settings.dueFilter.label": "Termin",
   "widgetsC.tasks.settings.dueFilter.noDate": "Bez terminu",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "W tym tygodniu",

@@ -37,6 +37,7 @@
     "other": "\"{name}\" và {count} tác vụ của nó sẽ bị xóa khỏi PC này. Không thể hoàn tác thao tác này."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Bất kỳ lúc nào",
+  "widgetsC.tasks.settings.dueFilter.late": "Quá hạn",
   "widgetsC.tasks.settings.dueFilter.label": "Hạn",
   "widgetsC.tasks.settings.dueFilter.noDate": "Không có hạn",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Tuần này",

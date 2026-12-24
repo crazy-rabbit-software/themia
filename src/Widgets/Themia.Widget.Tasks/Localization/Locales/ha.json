@@ -38,6 +38,7 @@
     "other": "Za a goge \"{name}\" da ayyukansa {count} daga wannan kwamfuta. Ba za a iya sokewa ba."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Kowane lokaci",
+  "widgetsC.tasks.settings.dueFilter.late": "Lokaci ya wuce",
   "widgetsC.tasks.settings.dueFilter.label": "Ranar ƙarshe",
   "widgetsC.tasks.settings.dueFilter.noDate": "Babu ranar ƙarshe",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Wannan mako",

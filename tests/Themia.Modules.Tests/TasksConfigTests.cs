@@ -10,6 +10,14 @@ namespace Themia.Modules.Tests;
 public sealed class TasksConfigTests
 {
     [Fact]
+    public void S22084_a_new_widget_shows_the_completed_tasks_and_a_stored_choice_stays()
+    {
+        Assert.True(new TasksConfig().ShowCompleted);
+        Assert.False(((TasksConfig)new TasksConfig { ShowCompleted = false }.Clone()).ShowCompleted);
+        Assert.False(((TasksConfig)Themia.Core.Tests.ConfigJson.Read("Tasks", """{ "kind": "tasks", "showCompleted": false }""")).ShowCompleted);
+    }
+
+    [Fact]
     public void S611_a_list_on_this_pc_keeps_only_its_text_filter()
     {
         var config = new TasksConfig { Source = TaskSource.Local, DueFilter = TaskDueFilter.Today, ImportantOnly = true, TextFilter = "milk", ShowCompleted = true };

@@ -111,6 +111,14 @@ public sealed class TasksMenuTests
     }
 
     [Fact]
+    public void S22083_the_item_size_is_compact_or_dense_and_not_asked_of_this_pcs_list()
+    {
+        var line = Assert.Single(Build(new TasksConfig { AccountIds = ["a"] }, Accounts()).StyleLines, l => l.Text == Str.Kit_Density.Text());
+        Assert.Equal(2, line.Children!.Count);
+        Assert.DoesNotContain(Build(new TasksConfig { Source = Themia.Core.Tasks.TaskSource.Local }, Accounts()).StyleLines, l => l.Text == Str.Kit_Density.Text());
+    }
+
+    [Fact]
     public void S7516_important_only_is_offered_for_microsoft_tasks_and_not_for_google_tasks()
     {
         var google = new Service([new("g", HostProviders.Google, "Home", null)], new MemoryTaskLists([]), _ => Task.FromResult(WorkLists));

@@ -37,6 +37,7 @@
     "other": "「{name}」及其中的 {count} 項工作將從此電腦中刪除。此動作無法復原。"
   },
   "widgetsC.tasks.settings.dueFilter.any": "任何時間",
+  "widgetsC.tasks.settings.dueFilter.late": "已逾期",
   "widgetsC.tasks.settings.dueFilter.label": "到期日",
   "widgetsC.tasks.settings.dueFilter.noDate": "沒有到期日",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "本週",

@@ -38,6 +38,7 @@
     "other": "Η λίστα \"{name}\" και οι {count} εργασίες της θα διαγραφούν από αυτόν τον υπολογιστή. Αυτό δεν αναιρείται."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Οποτεδήποτε",
+  "widgetsC.tasks.settings.dueFilter.late": "Εκπρόθεσμη",
   "widgetsC.tasks.settings.dueFilter.label": "Λήξη",
   "widgetsC.tasks.settings.dueFilter.noDate": "Χωρίς ημερομηνία λήξης",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Αυτή την εβδομάδα",

@@ -38,6 +38,7 @@
     "other": "\"{name}\" ਅਤੇ ਇਸਦੇ {count} ਕਾਰਜ ਇਸ PC ਤੋਂ ਮਿਟਾ ਦਿੱਤੇ ਜਾਣਗੇ। ਇਸਨੂੰ ਵਾਪਸ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਦਾ।"
   },
   "widgetsC.tasks.settings.dueFilter.any": "ਕਦੇ ਵੀ",
+  "widgetsC.tasks.settings.dueFilter.late": "ਮਿਆਦ ਲੰਘੀ",
   "widgetsC.tasks.settings.dueFilter.label": "ਨਿਯਤ ਮਿਤੀ",
   "widgetsC.tasks.settings.dueFilter.noDate": "ਕੋਈ ਨਿਯਤ ਮਿਤੀ ਨਹੀਂ",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "ਇਸ ਹਫ਼ਤੇ",

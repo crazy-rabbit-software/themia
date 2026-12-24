@@ -22,12 +22,24 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   stored per account ([S-2650]) and read again with every sync (single-flight; a failure with nothing
   stored is said).
 - **[S-602]** Density (root [S-17330], [S-17333]; what were its List and Compact styles and its Lines per
-  row): Compact by default, one line (the check circle at 16, the title, the list's name after it under
-  Today, the due date at the end, 30 a row); Regular the item base's List item (the check at 28, the
-  list's name under the title, 60 a row). An important task's title is BodyStrong. Its sizing
-  ([S-2438]) is the kit's ([S-2440]): 220..520 wide, a new one 300, six tasks and the add row under the head ([S-20044]);
+  row): Compact by default, Dense beside it ([S-22080], [S-22083]). An important task's title is BodyStrong. Its sizing
+  ([S-2438]) is the kit's ([S-2440]): a new one 300 x 270, seven tasks and the add row under the head ([S-20044]);
   each row keeps its one size and a resize stores none ([S-14500], [S-14502], [S-14810]); more tasks scroll inside the rows.
-  Nothing appears or disappears with its size: no ladder ([S-780] is retired, root [S-11800]).
+- **[S-22080]** **What a task says** (`TaskSpec.Lines`, on the list item of root [S-21592]). Compact, 30: the ring, the title, its list's name
+  behind it (whole or absent; from 240), when it is due at the end. Dense, 40: the title and the due word, the list's name and the date under
+  them. The ring is 16, leads in every size and stays in a narrow list, so a task can always be ticked. Tests `TaskSpecTests.S22080_`.
+- **[S-22081]** **When it is due, in words** (`TaskSpec.Due`): "1 day late" in the critical colour, "Today", "Tomorrow", a weekday, from a week on
+  the date; nothing without a date. The one word for a task past its day is "late", here, in the phrase and in the filter. The date stands beside
+  the word only where the word leaves it open: for a late one with its weekday, for a weekday. A finished task that was due says its date.
+  Tests `TaskSpecTests.S22081_`.
+- **[S-22082]** **The title bar's phrase** (root [S-21603]): "1 late · 1 today", of the whole list whatever a search finds; a count of none is left
+  out; with neither, or with Show due date off, "4 open", what the small forms say too ([S-22085]). Tests `TaskSpecTests.S22082_`.
+- **[S-22083]** **Compact or Dense** (root [S-21607]): a third line would say nothing, so a stored Regular draws Dense and stays stored. A list on
+  this PC alone has no second fact at all: it is Compact and its page has no line for it. Tests `TasksMenuTests.S22083_`, `TaskSpecTests.S22083_`.
+- **[S-22084]** **Show completed is on in a new widget**: a task ticked off by mistake is still there. A stored choice stays. Test
+  `TasksConfigTests.S22084_`.
+- **[S-22085]** **Its small forms** (root [S-22110], `TaskSpec.Face`) say "1 late" in the critical colour, else "2 today", else "4 open" ("0 open" with nothing
+  left); the first open task, when it is due and, in Dense, its list; the open ones after it. Test `TaskSpecTests.S22085_`.
 - **[S-6400]** Retired (2026-12-08): Tasks has no styles; its List and Compact are the list's Density ([S-602]).
 - **[S-605]** Retired (the app is unreleased: no hearth-era config is read). Nulls a hand edit leaves in
   a Tasks config's strings, an unknown source, layout or due filter, a text filter over 100
@@ -162,6 +174,4 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   the first card of its Content tab. It stores no rows (`IKitRows`, root [S-19929]): a new card stands six tasks, and its
   size decides how many are seen; the add row stays on its foot and the rest scroll in. A stored `rows` is an unknown key,
   dropped on load; the card keeps its size. Tests `TasksMenuTests.S602_S20044_`, `WidgetSizingTests.S20044_`.
-- **[S-20796]** **Its headline** (root [S-20793]) is the next task, a due one first, with how many are due, or with none due how many are
-  open (`TaskRules.Next`). The add row leaves a card with no room for a row over it or for its words (root [S-20794]). Tests
-  `RowNarrowTests.S20793_`.
+- **[S-20796]** A card too small for a list says its small forms ([S-22085]). The add row leaves a card with no room for a row over it or for its words (root [S-20794]).

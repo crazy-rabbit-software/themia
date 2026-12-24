@@ -38,6 +38,7 @@
     "other": "“{name}” en de {count} taken erin worden van deze pc verwijderd. Dit kan niet ongedaan worden gemaakt."
   },
   "widgetsC.tasks.settings.dueFilter.any": "Altijd",
+  "widgetsC.tasks.settings.dueFilter.late": "Te laat",
   "widgetsC.tasks.settings.dueFilter.label": "Vervaldatum",
   "widgetsC.tasks.settings.dueFilter.noDate": "Geen vervaldatum",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "Deze week",

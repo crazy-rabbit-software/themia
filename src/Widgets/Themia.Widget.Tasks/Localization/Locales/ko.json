@@ -37,6 +37,7 @@
     "other": "\"{name}\"과(와) 해당 작업 {count}개가 이 PC에서 삭제됩니다. 실행 취소할 수 없습니다."
   },
   "widgetsC.tasks.settings.dueFilter.any": "언제든지",
+  "widgetsC.tasks.settings.dueFilter.late": "기한 지남",
   "widgetsC.tasks.settings.dueFilter.label": "기한",
   "widgetsC.tasks.settings.dueFilter.noDate": "기한 없음",
   "widgetsC.tasks.settings.dueFilter.thisWeek": "이번 주",
