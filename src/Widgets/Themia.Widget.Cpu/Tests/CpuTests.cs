@@ -66,7 +66,7 @@ public sealed class CpuTests
     [InlineData("memory", "gaugeGraphBehind")]
     [InlineData("network", "graphBehind")]
     [InlineData("networkDownload", "number")]
-    public void S6311_a_saved_widget_in_a_style_that_is_gone_loads_as_it_is_now_and_the_log_says_so(string kind, string style)
+    public void S20959_a_saved_widget_in_a_style_that_is_gone_loads_as_it_is_now_and_the_log_says_so(string kind, string style)
     {
         var json = $$"""
             { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [

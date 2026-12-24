@@ -94,7 +94,6 @@
           "widgets": [
             {
               "pick": "cpu",
-              "style": "gauge",
               "x": 0,
               "y": 0,
               "w": 14,
@@ -102,7 +101,6 @@
             },
             {
               "pick": "memory",
-              "style": "gauge",
               "x": 14,
               "y": 0,
               "w": 14,
