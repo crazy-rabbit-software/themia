@@ -328,7 +328,16 @@ public static partial class MeterLayout
 
             var left = room - own - Side - beside;
             var context = left > 40 ? First(words, left) : string.Empty;
-            var name = Names.FirstOrDefault(n => Wide(n, nameStep) + gap + Held([f.Figure], step) <= room) ?? string.Empty;
+            var name = Names.FirstOrDefault(n => Wide(n, nameStep) + gap + Held([f.Figure], step) <= room);
+
+            // The unit is said shorter before the name goes.
+            var said = f.Figure;
+            if (name is null && Names.FirstOrDefault(n => Wide(n, nameStep) + gap + Held([f.Figure.Shortened], step) <= room) is { } brief)
+            {
+                (name, said) = (brief, f.Figure.Shortened);
+            }
+
+            name ??= string.Empty;
             var y = Math.Floor((_h - line) / 2);
             if (name.Length == 0 && context.Length == 0)
             {
@@ -339,7 +348,7 @@ public static partial class MeterLayout
 
             Text(name, nameStep, ColourRole.TextPrimary, side, y);
             Text(Now(context), MeterStep.Caption, ColourRole.TextSecondary, side + (name.Length > 0 ? Wide(name, nameStep) + gap : 0), y + (thin ? 0 : 2));
-            TextAtEnd(Figure([f.Figure], step, f.Role), _w - side, y, line);
+            TextAtEnd(Figure([said], step, f.Role), _w - side, y, line);
             var from = _w - side - Math.Max(G(84), Held([f.Figure], step) + Side) - slot;
             if (slot > 0 && (f.TrackInRow || Plot is null) && Share is { } share)
             {
