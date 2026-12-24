@@ -405,7 +405,7 @@ Owner, 2026-12-23 (WR-171, WR-172): the layout and the contents inside the widge
 every size; where its parts stand is one pure rule by the card's size (`MonthCard`, `YearCard`, `StripCard`), in whole DIPs, no two parts on each other.
 
 - **[S-21820]** **One card at every size.** From 180 × 170 (the month 180 × 200, where its next event still has a row) the card has the title bar of every calendar ([S-20230]): the period, a figure, back and
-  forward, the search. A smaller one has none and says the same thing shorter. With the title bar hidden the card is laid as under one, 12 from its top
+  forward, the search. At the card's foot it is the same bar over the same card: every part has the box it has under a bar at the top. A smaller one has none and says the same thing shorter. With the title bar hidden the card is laid as under one, 12 from its top
   edge. Every length that holds words grows with the user's text size (`CardForms.Grown`), and so do the sizes the forms change at. A failed sync's mark on a card without a bar
   has its own room at the end or the top ([S-20827]), the card laid in the rest. **A card that contains another never says less than it**, with the bar or without: what a small
   one says as words a larger one says there, in its bar or as its rows; what a larger one cannot hold a smaller one does not say. The names of events are
