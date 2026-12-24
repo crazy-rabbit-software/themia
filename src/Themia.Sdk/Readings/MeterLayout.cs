@@ -340,7 +340,7 @@ public static partial class MeterLayout
         /// <summary>The room of a name over its figure, the same whichever form puts it there.</summary>
         private double NameRoom => _w < G(60) ? Math.Min(_w - 4, G(60) - (2 * Math.Min(Gap, _side))) : _w - (2 * NarrowSide);
 
-        /// <summary>[S-20959] The insets of the forms that hold a cut name: they grow slower than the card, so a wider one always has more room for it.</summary>
+        /// <summary>[S-20959] The insets of the forms that hold a name too long for the usual ones: they grow slower than the card, so a wider one always has more room for it.</summary>
         private double KeptLineSide => Math.Min(_side, _w < CardWidth ? 3 : 3 + Math.Floor((_w - CardWidth) / 4));
 
         private double KeptSide => Math.Min(_side, _w < G(90) ? FamilySpace.S1
@@ -664,7 +664,7 @@ public static partial class MeterLayout
             }
 
             // The second figure whole comes before the card's full inset.
-            var side = Keeps ? Math.Min(KeptSide, Math.Max(KeptLineSide, Math.Floor((_w - Held(SmallWords(), 0)) / 2))) : NarrowSide;
+            var side = Keeps ? Math.Min(Wide(Longest, MeterStep.Caption) <= _w - (2 * NarrowSide) ? NarrowSide : KeptSide, Math.Max(KeptLineSide, Math.Floor((_w - Held(SmallWords(), 0)) / 2))) : NarrowSide;
             var width = _w - (2 * side);
 
             // From 90 high the next wider card has its name in the title bar, at 14: no more letters here than there.
