@@ -13,7 +13,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the nowcast's own tests s
 
 - **[S-5120]** Rain in the next two hours at a place, a weather-family config like [S-5100], no setting beyond the place, the location name and its
   title bar.
-- **[S-5121]** `RainInterest`; the weather cadence ([S-3780]). The sentence is re-read from the held
+- **[S-5121]** `RainInterest`, and the weather's days at the same place (`WeatherInterest`: what follows the rain, the next wet days, [S-21202]); the weather cadence ([S-3780]). The sentence is re-read from the held
   nowcast every minute, so "in 30 min" counts down between fetches.
 - **[S-21200]** **One look for every size**, on the answer frame: no Style, no trend, no chart type; a title bar as the lists have ([S-21188]) that says
   "Next 2 hours"; a new card 300 x 160. A card saved as Graph below, Graph behind, Row, Thin row or Tile opens as this look in its box, its place kept.

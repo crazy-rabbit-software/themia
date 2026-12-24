@@ -160,7 +160,7 @@ public sealed record SyncInterests(
             interests.Of<ContactsInterest>(),
             interests.Of<TaskInterest>(),
             interests.Of<FeedInterest>(),
-            interests.Of<WeatherInterest>(),
+            [.. interests.Of<WeatherInterest>().Distinct()],
             interests.Of<QuoteInterest>())
         {
             AccountInterval = interests.AccountInterval,

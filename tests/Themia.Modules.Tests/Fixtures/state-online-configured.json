@@ -21,6 +21,13 @@
           "scale": 1,
           "config": {
             "kind": "weatherNow",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "latitude": 47.3667,
             "longitude": 8.55,
             "locationName": "Z\u00FCrich, Zurich, Switzerland",
@@ -103,6 +110,13 @@
           "scale": 1,
           "config": {
             "kind": "rainNextHour",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "latitude": 52.52,
             "longitude": 13.405,
             "locationName": "Berlin, Land Berlin, Germany",
