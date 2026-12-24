@@ -46,6 +46,9 @@ public sealed partial class MeterFrame : Grid
         _frame.Least(static () => MeterLayout.Body, host);
         _frame.BodySized = Stand;
         _frame.Add(_panel);
+
+        // The plate is the card's ground: up to its top edge, where the bar stands too.
+        ListEdge.Apply(_plate);
         Children.Add(_plate);
         Children.Add(_frame);
         if (opens is not null)
