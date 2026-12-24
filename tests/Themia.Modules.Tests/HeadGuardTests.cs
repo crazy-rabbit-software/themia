@@ -16,13 +16,16 @@ public partial class HeadGuardTests
         foreach (var module in RepoFiles.WidgetModules())
         {
             var sources = RepoFiles.CSharp(module).Select(File.ReadAllText).ToList();
-            var headed = sources.Any(Headed);
+            var headed = sources.Any(Headed) || sources.Any(SharedFrame().IsMatch);
             var states = sources.Any(s => s.Contains("KitStatePanel", StringComparison.Ordinal) || s.Contains("KitBinding", StringComparison.Ordinal));
             if (headed && states && !sources.Any(s => s.Contains(".Message(", StringComparison.Ordinal) || s.Contains("HeadView.Under(", StringComparison.Ordinal)))
             {
                 wrong.Add(Path.GetFileName(module));
             }
         }
+
+        // The answers' view holds the frame for its kinds, and places their message itself.
+        Assert.Contains("_frame.Message(_message);", File.ReadAllText(RepoFiles.Source("AnswerView.cs")), StringComparison.Ordinal);
 
         Assert.True(wrong.Count == 0, "a head and a message, but the message is not placed with HeadFrame.Message or HeadView.Under: " + string.Join(", ", wrong));
     }
@@ -66,6 +69,14 @@ public partial class HeadGuardTests
     [System.Text.RegularExpressions.GeneratedRegex(@"\bHeadFrame\s+_\w+\s*(=|;)")]
     private static partial System.Text.RegularExpressions.Regex HeadField();
 
+    /// <summary>A kind on a frame of the SDK's that holds the head for it and leaves a message to the kind: the timers', the meters'.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"\b(TimeFrameView|MeterFrame)\s+_?\w+\s*(=|;)|\bnew (TimeFrameView|MeterFrame)\b")]
+    private static partial System.Text.RegularExpressions.Regex SharedFrame();
+
+    /// <summary>A kind that is one answer: its view is the answers', head, message and all.</summary>
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bclass\s+\w+\s*(\([^)]*\))?\s*:\s*AnswerView\b")]
+    private static partial System.Text.RegularExpressions.Regex Answers();
+
     [Fact]
     public void S20290_no_kind_places_a_head_itself()
     {
@@ -97,11 +108,19 @@ public partial class HeadGuardTests
     public void S18801_the_guard_reads_the_kinds_that_have_a_head()
     {
         // The rule above is only as good as what it finds: the kinds the head was built for are among the modules it reads.
-        var headed = RepoFiles.WidgetModules()
-            .Where(m => RepoFiles.CSharp(m).Select(File.ReadAllText).Any(Headed))
-            .Select(m => Path.GetFileName(m)!.Replace("Themia.Widget.", string.Empty, StringComparison.Ordinal))
-            .ToList();
+        Holds("a frame of its own", Headed, "Bluetooth", "Calendar", "Clipboard", "Contacts", "DeviceBatteries", "Drives", "Email", "Fence", "Folder", "HabitHistory", "HabitTracker", "Meetings", "Mixer", "NetworkAdapters", "Notes", "Notifications", "Rss", "Scratchpad", "ScreenTime", "ScreenTimeApps", "Tasks", "TopProcesses");
 
-        Assert.Superset(new HashSet<string> { "Bluetooth", "Calendar", "Clipboard", "Contacts", "DeviceBatteries", "Drives", "Email", "Fence", "Folder", "HabitHistory", "HabitTracker", "Meetings", "Mixer", "NetworkAdapters", "Notes", "Notifications", "Rss", "Scratchpad", "ScreenTime", "ScreenTimeApps", "Tasks", "TopProcesses", "WeatherForecast" }, headed.ToHashSet());
+        // And those whose head a shared view holds: a kind that leaves its frame for one of these moves down here, never out.
+        Holds("the timers' or the meters' frame", SharedFrame().IsMatch, "Alarm", "Battery", "Countdown", "Drive", "FocusSession", "Pomodoro", "Stopwatch");
+        Holds("the answers' view", Answers().IsMatch, "AirQuality", "Moon", "RainNextHour", "Sun", "WeatherForecast", "WeatherNow");
+    }
+
+    private static void Holds(string what, Func<string, bool> found, params string[] kinds)
+    {
+        var read = RepoFiles.WidgetModules()
+            .Where(m => RepoFiles.CSharp(m).Select(File.ReadAllText).Any(found))
+            .Select(m => Path.GetFileName(m)!.Replace("Themia.Widget.", string.Empty, StringComparison.Ordinal));
+        var lost = kinds.Except(read, StringComparer.Ordinal).ToList();
+        Assert.True(lost.Count == 0, $"no longer read as standing on {what}: " + string.Join(", ", lost));
     }
 }
