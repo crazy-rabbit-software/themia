@@ -238,6 +238,18 @@ public sealed class FactCardPlanTests
         }
     }
 
+    /// <summary>[S-21978] A level's colour brings its own ground where the card has none; no reading, no colour, no plate.</summary>
+    [Fact]
+    public void S21978_a_figure_that_warns_has_a_ground()
+    {
+        ColourRole? Plate(ColourRole? role) => (Full() with { Level = new FactLevel("Word", role) }).Plate;
+        Assert.Equal(ColourRole.CriticalGround, Plate(ColourRole.Critical));
+        Assert.Equal(ColourRole.CautionGround, Plate(ColourRole.Caution));
+        Assert.Null(Plate(null));
+        Assert.Null((Full() with { Level = null }).Plate);
+        Assert.Null(FactCard.Unread(FactClass.Live, ["CPU temperature"], ["CPU"], new FactWords("Not reported")).Plate);
+    }
+
     /// <summary>[S-21962] The one rule of alignment: under 60 wide the figure and its tag stand in the middle, from there everything stands left.</summary>
     [Fact]
     public void S21962_under_60_wide_all_is_centred_from_60_on_all_is_left()

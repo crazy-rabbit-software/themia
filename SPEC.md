@@ -12603,6 +12603,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   everything the card can say still stands, its unit two steps under it, regular; at 400 x 400 it is at 68 or 96. Nothing else grows to fill a
   card; bare room stays at the foot. A record says what it reads only in a large enough box (`FactCard.Awaits`: causes, a graph): its place is
   kept while it comes. Tests `FactCardPlanTests.S21977_`.
+- **[S-21978]** **A figure that warns has a ground** on a Transparent one-fact card too (`FactCard.Plate`, `MetricView`): the plate of [S-20969], the
+  level's own ground under the whole card, on which everything stands as on a card. Tests `FactCardPlanTests.S21978_`.
 - **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`, its words in
   `Localization/Locales/facts-sky/`): the day from midnight to midnight, on the clock the card writes, as one line. First to last light is the
   faintest text's grey, sunrise to sunset the third text's over it; now is the one accent dot, the card's own moment an upright mark in the

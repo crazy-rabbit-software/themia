@@ -297,6 +297,10 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
     /// </summary>
     public FactAwaits Awaits { get; init; }
 
+    /// <summary>[S-21978] The plate it lies on where the card has no ground of its own: a figure that warns never stands on a bare wallpaper. Null: none.</summary>
+    public ColourRole? Plate => Off is not null ? null
+        : Level?.Colour switch { ColourRole.Critical => ColourRole.CriticalGround, ColourRole.Caution => ColourRole.CautionGround, _ => null };
+
     internal bool HasGraph => Graph is not null || Awaits.HasFlag(FactAwaits.Graph);
 
     internal bool HasCauses => Causes is not null || Awaits.HasFlag(FactAwaits.Causes);
