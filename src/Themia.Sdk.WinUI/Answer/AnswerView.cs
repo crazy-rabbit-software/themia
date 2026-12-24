@@ -11,8 +11,10 @@ using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Message;
+using Themia.Sdk.WinUI.Cards;
 
 namespace Themia.Sdk.WinUI.Kit;
 
@@ -31,7 +33,9 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     private readonly Func<string> _title;
     private WidgetArea _area;
     private WidgetGround _ground;
+    private readonly TextRuler _ruler = new();
     private string? _stale;
+    private (string From, bool Words)? _sign;
 
     /// <param name="host">The widget's host.</param>
     /// <param name="title">The bar's title while the user gave none: the subject, never the reading.</param>
@@ -189,10 +193,13 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
 
         _frame.Relabel();
         _frame.Show(headed.Head);
+        _chevron = headed.Head.RollUp;
+        Sign();
     }
 
     private void Lay(WidgetArea body)
     {
+        Sign();
         if (_area.IsMeasured && body.IsMeasured)
         {
             Sized(new AnswerBox(_area.Width, _area.Height, Math.Max(0, _area.Height - body.Height), _ground == WidgetGround.Transparent));
@@ -202,10 +209,26 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     /// <summary>[S-21186] The bar says since when the reading holds; without a bar the face does.</summary>
     private void Stale(string? from)
     {
-        if (from != _stale)
+        _stale = from;
+        Sign();
+    }
+
+    /// <summary>The name outlasts the words, by the meters' own rule ([S-20968]); a name without room beside the mark is the head's to shorten.</summary>
+    private void Sign()
+    {
+        (string From, bool Words)? sign = _stale is { } from ? (from, !_area.IsMeasured || Signed(from)) : null;
+        if (sign != _sign)
         {
-            _stale = from;
-            _frame.Head.Trail = from is null ? null : AnswerStale.Bar(from);
+            _sign = sign;
+            _frame.Head.Trail = sign is { } said ? AnswerStale.Bar(said.From, said.Words) : null;
         }
     }
+
+    private bool Signed(string from)
+    {
+        var room = _area.Width - (2 * HeadLayout.SideInset(_ground == WidgetGround.Transparent)) - (_chevron ? FamilyShape.LineButton : 0);
+        return MeterStale.Bar([_frame.Head.Title], from, room, (text, step) => _ruler.Wide(text, MeterSteps.Of(step))).Words;
+    }
+
+    private bool _chevron;
 }
