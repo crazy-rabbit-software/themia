@@ -37,6 +37,9 @@ public static class ScreenTimeArrangement
     /// <summary>From here a square card has the room of "Usually 23h 59m" on one line.</summary>
     private const double CompactWidth = 120;
 
+    /// <summary>An enlarged least card's letters against their own size: a hair smaller where the enlarged card's rounding leaves them no room.</summary>
+    private static readonly double[] Shrunk = [1, 0.95, 0.9, 0.85];
+
     /// <summary>The least width of any card, at the widget scale 100 %.</summary>
     private const double LeastWidth = 20;
 
@@ -117,9 +120,10 @@ public static class ScreenTimeArrangement
     {
         var strong = caption with { SemiBold = true };
         var own = scale > 1 ? caption with { FontSize = caption.FontSize / scale, LineHeight = caption.LineHeight / scale } : caption;
-        var fits = new (TypeStep Step, double Room)[] { (strong, width - FamilySpace.S1), (strong, width), (caption, width), (own, width) }
+        var fits = new (TypeStep Step, double Room)[] { (strong, width - FamilySpace.S1), (strong, width), (caption, width) }
+            .Concat(scale > 1 ? Shrunk.Select(s => (Step: own with { FontSize = own.FontSize * s }, Room: width - 0.5)) : [])
             .SelectMany(t => forms.Where(f => wide(f, t.Step) <= t.Room).Select(f => (Words: f, t.Step)))
-            .Append((Words: forms[^1], Step: own)).ToList();
+            .Append((Words: forms[^1], Step: scale > 1 ? own with { FontSize = own.FontSize * Shrunk[^1] } : own)).ToList();
         return scale > 1 && fits[0].Words == forms[^1] && forms[^1].Length == 1 && fits.FindIndex(f => f.Words != forms[^1]) is var unit and >= 0 ? fits[unit] : fits[0];
     }
 

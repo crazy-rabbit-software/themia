@@ -268,8 +268,29 @@ public sealed class ScreenTimeAppsTests
     [InlineData(300, 410, true)]
     [InlineData(800, 409, false)]
     [InlineData(800, 800, true)]
-    public void S21167_the_days_stand_under_a_whole_list_of_one_column_with_80_left(double width, double height, bool days)
+    public void S21167_the_days_stand_under_a_whole_list_with_80_left(double width, double height, bool days)
         => Assert.Equal(days, Card(Shown(), width, height).Face.Still.Charts.Count == 1);
+
+    [Theory]
+    [InlineData(990)]
+    [InlineData(1000)]
+    [InlineData(1500)]
+    public void S21167_a_wider_list_in_columns_keeps_its_days(double width)
+        => Assert.Single(Card(Shown(), width, 720, ItemDensity.Regular).Face.Still.Charts);
+
+    /// <summary>The Regular item cut a name that the two lines of a card 1 narrower had whole.</summary>
+    [Fact]
+    public void S21166_a_wider_card_never_cuts_a_name_a_narrower_one_has_whole()
+    {
+        foreach (var height in new[] { 60, 80, 90 })
+        {
+            foreach (var width in Enumerable.Range(20, 20).Select(i => i * 10))
+            {
+                var name = Card(Shown(), width, height).Face.Rows[0].Face.Texts.First(t => t.Says == FaceSay.Subject);
+                Assert.True(FaceChecks.Measure(name.Words, name.Step) <= name.Box.Width + 0.5, $"{width}x{height}: {name.Words} in {name.Box.Width}");
+            }
+        }
+    }
 
     [Fact]
     public void S21167_the_days_are_the_picked_apps_else_the_busiest_ones_and_a_day_has_none()

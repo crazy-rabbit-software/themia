@@ -341,10 +341,13 @@ public sealed class ScreenTimeArrangementTests
         {
             var shown = ScreenTimeShown.Of(new EvenDays(minutes), ScreenTimePeriod.Month, null, null);
             var body = 20 / scale;
-            var said = Assert.Single(ScreenTimeArrangement.Arrange(shown, body, body, false, false, FaceChecks.Measure).Texts);
+
+            // As drawn: a width comes back in whole pixels, up to one more than the letters take.
+            double Drawn(string words, TypeStep step) => (Math.Ceiling(FaceChecks.Measure(words, step) * 1.5) + 1) / 1.5;
+            var said = Assert.Single(ScreenTimeArrangement.Arrange(shown, body, body, false, false, Drawn).Texts);
             Assert.Contains(said.Words, shown.Figures);
-            Assert.True(FaceChecks.Measure(said.Words, said.Step) <= Math.Floor(body), $"{said.Words} at {said.Step.FontSize} in {body}");
-            Assert.True(said.Step.FontSize * scale >= 11, $"{said.Words} is drawn at {said.Step.FontSize * scale}");
+            Assert.True(Drawn(said.Words, said.Step) <= Math.Floor(body), $"{said.Words} at {said.Step.FontSize} in {body}");
+            Assert.True(said.Step.FontSize * scale >= 9.5, $"{said.Words} is drawn at {said.Step.FontSize * scale}");
         }
     }
 
@@ -628,6 +631,30 @@ public sealed class ScreenTimeLanguageTests
                 Sizes(ScreenTimeArrangement.Arrange(most, width, height, false, false, FaceChecks.Measure))));
 
             static string Sizes(ScreenTimeFace face) => string.Join(", ", face.Texts.Where(t => t.Says != FaceSay.Label).Select(t => $"{t.Says} {t.Step.FontSize}"));
+        });
+
+    /// <summary>The line of a window's level is open where a day's time stands, the outer days' long ones too, which are moved inside the chart.</summary>
+    [Theory]
+    [InlineData(Locale.De)]
+    [InlineData(Locale.Fa)]
+    public void S21143_in_a_long_language_the_level_never_runs_through_a_time(Locale locale)
+        => In(locale, () =>
+        {
+            var shown = ScreenTimeShown.Of(FaceChecks.Sample(), ScreenTimePeriod.Week, null, null);
+            var crossed = new List<string>();
+            foreach (var width in Enumerable.Range(30, 51).Select(i => i * 10))
+            {
+                foreach (var height in new[] { 210, 260, 290, 400 })
+                {
+                    var face = ScreenTimeArrangement.Arrange(shown, width, height, true, false, FaceChecks.Measure);
+                    var times = face.Texts.Where(t => t.Says == FaceSay.Label && shown.Days!.Bars.Any(b => b.Time == t.Words || b.ShortTime == t.Words));
+                    crossed.AddRange(from t in times from l in face.Lines.Where(l => l.Dashed)
+                        where l.Y > t.Box.Y + 1 && l.Y < t.Box.Y + t.Box.Height - 1 && l.X < t.Box.X + t.Box.Width && l.X + l.Length > t.Box.X
+                        select $"{width}x{height}: {t.Words}");
+                }
+            }
+
+            Assert.True(crossed.Count == 0, string.Join(" | ", crossed.Take(12)));
         });
 
     private static void InGerman(Action check) => In(Locale.De, check);

@@ -143,9 +143,12 @@ public static class ScreenTimeBars
                     var words = foot - Tall(bars[i].Seconds) - over;
                     if (words < y + 2 && words + line > y - 2)
                     {
-                        var half = Math.Ceiling(draw.Wide(Time(i), caption) / 2) + FamilySpace.S1;
-                        draw.Line(from, y, Math.Floor(Middle(i) - half) - from, FamilyShape.Hairline, dashed: true);
-                        from = Math.Max(from, Math.Ceiling(Middle(i) + half));
+                        // Where the time stands: an outer day's long one is moved inside the chart.
+                        var said = draw.Wide(Time(i), caption) / 2;
+                        var middle = Math.Max(box.X + said, Math.Min(box.X + box.Width - said, Middle(i)));
+                        var half = Math.Ceiling(said) + FamilySpace.S1;
+                        draw.Line(from, y, Math.Floor(middle - half) - from, FamilyShape.Hairline, dashed: true);
+                        from = Math.Max(from, Math.Ceiling(middle + half));
                     }
                 }
 
