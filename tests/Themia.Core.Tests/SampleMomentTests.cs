@@ -56,24 +56,17 @@ public sealed partial class SampleMomentTests
         => Assert.Contains("override DateTimeOffset Now => SampleDay.Now;", Code("SampleMachine.cs"), StringComparison.Ordinal);
 
     /// <summary>
-    /// [S-22452] What says a time from a system reading asks the hub for its moment. The listed files still read the clock:
-    /// their cards say this PC's time in a sample picture.
+    /// [S-22452] What says a time from a system reading asks the hub for its moment, or its card says this PC's time in a sample picture.
     /// </summary>
     [Fact]
     public void S22452_a_system_reading_never_takes_its_moment_from_the_clock()
     {
-        string[] still =
-        [
-            "src/Widgets/Themia.Widget.CpuFacts/CpuMetric.cs",
-            "src/Widgets/Themia.Widget.CpuFacts/Preview/CpuMetric.Preview.cs",
-        ];
-
         var modules = RepoFiles.WidgetModules()
             .Select(m => RepoFiles.CSharp(m).ToList())
             .Where(files => files.Any(f => SystemReading().IsMatch(File.ReadAllText(f))))
             .ToList();
         Assert.True(modules.Count >= 12, "the meters and the system facts are not found any more");
-        Assert.Empty(RepoFiles.AllowList(modules.SelectMany(files => files).Where(f => Clock().IsMatch(File.ReadAllText(f))), still));
+        Assert.Empty(modules.SelectMany(files => files).Where(f => Clock().IsMatch(File.ReadAllText(f))));
 
         // The meters' shared feed: the clock only where there is no hub yet.
         var feed = Code("MeterFeed.cs").Replace("_host.System?.Now ?? DateTimeOffset.Now", string.Empty, StringComparison.Ordinal);
