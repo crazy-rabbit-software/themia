@@ -37,6 +37,9 @@ public static class ScreenTimeArrangement
     /// <summary>From here a square card has the room of "Usually 23h 59m" on one line.</summary>
     private const double CompactWidth = 120;
 
+    /// <summary>The least width of any card, at the widget scale 100 %.</summary>
+    private const double LeastWidth = 20;
+
     /// <summary>The columns of an app's line: its share, its time.</summary>
     private const double ShareColumn = 30, TimeColumn = 46;
 
@@ -240,7 +243,8 @@ public static class ScreenTimeArrangement
             var (words, step) = (Form(form), CaptionStrong);
             if (form > 0 && form == _most.Figures.Count - 1)
             {
-                (words, step) = Smallest(shown.Figures, w, _caption, FamilyType.TextScale, draw.Wide);
+                // A body under the least width is a card enlarged by its own scale: its letters count as enlarged by as much.
+                (words, step) = Smallest(shown.Figures, w, _caption, FamilyType.TextScale * Math.Max(1, LeastWidth / w), draw.Wide);
             }
 
             draw.Centre(FaceSay.Figure, words, step, FigureRole, w / 2, (h - step.LineHeight) / 2, 0, w);

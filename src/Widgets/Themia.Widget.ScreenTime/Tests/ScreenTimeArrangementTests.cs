@@ -330,6 +330,24 @@ public sealed class ScreenTimeArrangementTests
         Assert.True(step.FontSize >= 11.99);
     }
 
+    /// <summary>A widget scale leaves the least card a narrower body: 19 at 105 %, 16 at 125 %, 10 at 200 %. "109" stood there as "1...".</summary>
+    [Theory]
+    [InlineData(1.05)]
+    [InlineData(1.25)]
+    [InlineData(2)]
+    public void S21144_the_least_card_never_cuts_its_time_at_any_widget_scale(double scale)
+    {
+        foreach (var minutes in new[] { 3, 9 * 6, 218 })
+        {
+            var shown = ScreenTimeShown.Of(new EvenDays(minutes), ScreenTimePeriod.Month, null, null);
+            var body = 20 / scale;
+            var said = Assert.Single(ScreenTimeArrangement.Arrange(shown, body, body, false, false, FaceChecks.Measure).Texts);
+            Assert.Contains(said.Words, shown.Figures);
+            Assert.True(FaceChecks.Measure(said.Words, said.Step) <= Math.Floor(body), $"{said.Words} at {said.Step.FontSize} in {body}");
+            Assert.True(said.Step.FontSize * scale >= 11, $"{said.Words} is drawn at {said.Step.FontSize * scale}");
+        }
+    }
+
     [Fact]
     public void S21144_a_time_steps_down_to_its_rounded_hours_then_their_number()
     {
