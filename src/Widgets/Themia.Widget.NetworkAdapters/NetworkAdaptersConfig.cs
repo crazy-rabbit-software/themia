@@ -34,26 +34,32 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    /// <summary>[S-19929] How many adapters a new card stands; its size alone decides how many are seen (WR-124).</summary>
+    /// <summary>[S-19929] How many adapters a new card stands, a List's over the graph ([S-22174]); its size alone decides how many are seen (WR-124).</summary>
     int IKitRows.Rows => ItemLayout.DefaultRows;
 
+    /// <summary>[S-22173] A List or a Table: two rates and an address do not fit an icon's cell, and an adapter has no picture.</summary>
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds { get; } = ItemStyles.Of(ItemStyle.List, ItemStyle.Table);
+
+    /// <summary>[S-22174] A List has the first adapter's graph under it.</summary>
+    internal bool Charts => ((IListLayout)this).ListKind == ItemStyle.List;
+
     /// <summary>
-    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
+    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): List or Table, List first. How compact a List is is
     /// <see cref="Density"/>, never a style of its own.
     /// </summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
 
-    /// <summary>[S-19903] A List's density (WR-114): Regular on a new list, the device item it always drew.</summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Regular;
+    /// <summary>[S-19903] [S-22170] A List's density (WR-114): Dense on a new list, the rate and the address with the link and the upload.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Dense;
 
     /// <summary>[S-19902] A Grid's and a Horizontal list's item style (WR-117): the name below the icon on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
+    /// <summary>[S-22482] The name under the icon or beside it: an icon alone says nothing here.</summary>
+    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts { get; } = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
+
     /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
-
-    /// <summary>[S-19941] An adapter's icon cell says its download under the name.</summary>
-    bool IListIcons.ShowsValue => true;
 
     /// <inheritdoc />
     public bool ColumnTitles { get; set; } = true;
@@ -64,7 +70,7 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     /// <summary>[S-17473] [S-19928] Its layout (density, item style and size, parts) repaired, ids empty or twice dropped; loudly.</summary>
     public override IReadOnlyList<string> Repair()
     {
-        var notes = new List<string>(ListLayouts.Repair(this, Kind.Value, ItemDensity.Regular));
+        var notes = new List<string>(ListLayouts.Repair(this, Kind.Value, ItemDensity.Dense));
         Hidden = ItemOrder.Repaired(Hidden, Kind.Value, "hidden", notes);
         Order = ItemOrder.Repaired(Order, Kind.Value, "order", notes);
         return notes;

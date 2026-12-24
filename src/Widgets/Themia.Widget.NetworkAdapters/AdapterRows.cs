@@ -1,0 +1,197 @@
+using Themia.App.Shell;
+using Themia.Core.Localization;
+using Themia.Core.SystemData;
+using Themia.Core.Widgets;
+using Themia.Sdk.Devices;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
+
+namespace Themia.Widget.NetworkAdapters;
+
+/// <summary>
+/// [S-22170]..[S-22174] What a network adapter says in the list, for each item size and a table's row: how fast it is right now, at which
+/// address, and what it has moved. Pure.
+/// </summary>
+public static class AdapterRows
+{
+    /// <summary>[S-22171] From here on a link's share in use is said (one percent).</summary>
+    public const double InUseFrom = 0.01;
+
+    /// <summary>[S-22173] An adapter's parts: no lead (a column of one glyph is filler), no bar (a rate has no whole); the rate before the facts, as the table's columns stand.</summary>
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Title, ItemPart.End, ItemPart.Subtitle];
+
+    /// <summary>[S-22171] How the items stand: a Regular list splits into columns only where each still says the session's long wording (<see cref="ItemRows.Roomy"/>).</summary>
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden, ItemStyle style)
+        => DeviceItems.AdapterShape(hidden) with { ColumnLeast = style == ItemStyle.List ? ItemRows.Roomy : ItemLayout.ColumnLeast };
+
+    /// <summary>[S-22170] Whether nothing moves over it: both directions under half a kilobyte a second.</summary>
+    public static bool Idle(InterfaceRate adapter) => !(adapter.Down >= MeterWords.AtRest) && !(adapter.Up >= MeterWords.AtRest);
+
+    /// <summary>
+    /// [S-22170] [S-22171] <paramref name="adapter"/> as an item of a list in <paramref name="style"/>: its name and its download now ("Idle" while nothing
+    /// moves); from Dense on its address and its link with the upload; at Regular the address, the link with its share in use, and what the
+    /// session has moved.
+    /// </summary>
+    /// <param name="address">Its local address; null for none.</param>
+    /// <param name="width">The item's width: from <see cref="ItemRows.Roomy"/> the session has its long wording, under <see cref="ItemRows.Slim"/> a Compact item's rate stands without its unit.</param>
+    public static Item Of(Locale locale, InterfaceRate adapter, string? address, ItemStyle style, double width = ItemLayout.ColumnLeast, IReadOnlyCollection<ItemPart>? hidden = null)
+    {
+        var idle = Idle(adapter);
+        var up = idle ? null : new ItemFact(Up(locale, MeterWords.Rate(locale, adapter.Up))) { Hold = Up(locale, MeterWords.RateHeld(locale)) };
+        var speed = adapter.LinkBitsPerSecond > 0 ? NetworkDetailRules.LinkSpeed(locale, adapter.LinkBitsPerSecond) : null;
+        var link = speed is null ? null : NetworkAdaptersStr.NetworkAdapters_Row_Link.Format(locale, ("speed", speed));
+        var lines = style switch
+        {
+            ItemStyle.ColumnList => new ItemLines(),
+            ItemStyle.DenseList => new ItemLines { Second = new ItemLine(Wordings(ItemFact.Join(address, link), ItemFact.Of(address)), up) },
+            _ => new ItemLines
+            {
+                Second = new ItemLine(ItemFact.Of(address), up),
+                Third = new ItemLine(Wordings(ItemFact.Join(link, InUse(locale, adapter)), ItemFact.Of(link)), ItemFact.Of(Session(locale, adapter, width >= ItemRows.Roomy))),
+            },
+        };
+        return DeviceItems.Without(
+            DeviceItems.Adapter(locale, adapter, address) with
+            {
+                Lead = null,
+                End = End(locale, adapter, style, bare: style == ItemStyle.ColumnList && width < ItemRows.Slim),
+                Lines = lines with { Lead = ItemLeadKind.None },
+                Cells = Cells(locale, adapter, address, speed),
+            },
+            hidden);
+    }
+
+    /// <summary>"192.168.1.42 · 1.2 Gbps link", and the address alone where that does not fit; one wording where they are the same.</summary>
+    private static ItemFact[] Wordings(ItemFact? full, ItemFact? brief)
+        => full is null ? [] : brief is null || brief.Equals(full) ? [full] : [full, brief];
+
+    /// <summary>
+    /// The download as a reading behind its quiet arrow, none in a table, whose column says what it is; "Idle" at rest, in a reading's place, so a narrow
+    /// item says it where it says a rate. <paramref name="bare"/>: the figure alone.
+    /// </summary>
+    private static ItemEnd End(Locale locale, InterfaceRate adapter, ItemStyle style, bool bare)
+    {
+        var held = MeterWords.RateHeld(locale);
+        if (bare)
+        {
+            var figure = MeterWords.RateFigure(locale, adapter.Down);
+            return ItemEnd.Reading(Idle(adapter) ? LocaleFormat.Integer(locale, 0) : figure.Least ?? figure.Value, string.Empty) with { Hold = MeterWord.Of(held).Value };
+        }
+
+        if (Idle(adapter))
+        {
+            return ItemEnd.Reading(NetworkAdaptersStr.NetworkAdapters_Row_Idle.Text(locale), string.Empty) with { Role = ColourRole.TextSecondary, Hold = held };
+        }
+
+        var word = MeterWord.Of(MeterWords.Rate(locale, adapter.Down));
+        return ItemEnd.Reading(word.Value, word.Unit) with { Arrow = style == ItemStyle.Table ? null : Glyphs.TrendDown, Hold = held };
+    }
+
+    /// <summary>"↑ 286 KB/s".</summary>
+    private static string Up(Locale locale, string rate) => Strings.Format(locale, Str.Details_Network_UpRate, ("rate", rate));
+
+    /// <summary>[S-22171] "2% in use": the busier direction over the link's speed; null under one percent, and where no speed is known.</summary>
+    public static string? InUse(Locale locale, InterfaceRate adapter)
+    {
+        var share = adapter.LinkBitsPerSecond > 0 ? Math.Max(adapter.Down, adapter.Up) * 8 / adapter.LinkBitsPerSecond : 0;
+        return share >= InUseFrom ? NetworkAdaptersStr.NetworkAdapters_Row_InUse.Format(locale, ("percent", Formatting.Percent(locale, share))) : null;
+    }
+
+    /// <summary>[S-22171] "↓ 2.8 GB ↑ 318 MB", with "this session" after it where the item is <paramref name="roomy"/>; null while nothing has moved.</summary>
+    public static string? Session(Locale locale, InterfaceRate adapter, bool roomy)
+    {
+        if (adapter.SessionDown <= 0 && adapter.SessionUp <= 0)
+        {
+            return null;
+        }
+
+        var moved = Strings.Format(locale, Str.Details_Network_DownRate, ("rate", MeterWords.Amount(locale, adapter.SessionDown)))
+            + " " + Strings.Format(locale, Str.Details_Network_UpRate, ("rate", MeterWords.Amount(locale, adapter.SessionUp)));
+        return roomy ? NetworkAdaptersStr.NetworkAdapters_Row_Session.Format(locale, ("moved", moved)) : moved;
+    }
+
+    /// <summary>[S-22173] A table's columns in the order they matter: Adapter, Download, Upload, Local address, Link speed, Received, Sent.</summary>
+    public static IReadOnlyList<ItemField> Fields(Locale locale) =>
+    [
+        new(ItemPart.Title, Title: NetworkAdaptersStr.NetworkAdapters_Col_Adapter.Text(locale)),
+        new(ItemPart.End, Title: Strings.Get(locale, Str.Details_Network_Download), Right: true) { Hold = MeterWords.RateHeld(locale) },
+        new(ItemPart.Subtitle, 0, Strings.Get(locale, Str.Details_Network_Upload), Right: true) { Hold = MeterWords.RateHeld(locale) },
+        new(ItemPart.Subtitle, 1, Strings.Get(locale, Str.Details_Network_LocalAddress)),
+        new(ItemPart.Subtitle, 2, Strings.Get(locale, Str.Details_Network_LinkSpeed), Right: true),
+        new(ItemPart.Subtitle, 3, NetworkAdaptersStr.NetworkAdapters_Col_Received.Text(locale), Right: true),
+        new(ItemPart.Subtitle, 4, NetworkAdaptersStr.NetworkAdapters_Col_Sent.Text(locale), Right: true),
+    ];
+
+    /// <summary>An upload at rest is an empty place: its column keeps its width (<see cref="ItemField.Hold"/>).</summary>
+    private static IReadOnlyList<ItemCell> Cells(Locale locale, InterfaceRate adapter, string? address, string? speed) =>
+    [
+        new(adapter.Up >= MeterWords.AtRest ? MeterWords.Rate(locale, adapter.Up) : string.Empty, End: true),
+        new(address ?? string.Empty),
+        new(speed ?? string.Empty, End: true),
+        new(adapter.SessionDown > 0 ? MeterWords.Amount(locale, adapter.SessionDown) : string.Empty, End: true),
+        new(adapter.SessionUp > 0 ? MeterWords.Amount(locale, adapter.SessionUp) : string.Empty, End: true),
+    ];
+
+    /// <summary>[S-22172] By what moves over them now, the busiest first; the idle ones last, by name.</summary>
+    public static IReadOnlyList<InterfaceRate> BusiestFirst(IEnumerable<InterfaceRate> adapters)
+        => [.. (adapters ?? []).OrderByDescending(a => Idle(a) ? 0 : a.Total).ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)];
+}
+
+/// <summary>
+/// [S-22172] Which adapter stands first in a list that ranks itself: another takes the place only after it has been the busiest for
+/// <see cref="Holds"/> without a break, so the graph, which is the first one's, does not change hands with every burst.
+/// </summary>
+public sealed class FirstPlace
+{
+    /// <summary>How long another must be busier before it takes the place.</summary>
+    public static readonly TimeSpan Holds = TimeSpan.FromSeconds(5);
+
+    private string? _first;
+    private string? _rival;
+    private TimeSpan _since;
+
+    /// <summary><paramref name="ranked"/> with the one that holds the place first; one that is gone gives it up at once.</summary>
+    /// <param name="now">A clock that only runs forward.</param>
+    public IReadOnlyList<InterfaceRate> Hold(IReadOnlyList<InterfaceRate> ranked, TimeSpan now)
+    {
+        ArgumentNullException.ThrowIfNull(ranked);
+        if (ranked.Count == 0)
+        {
+            (_first, _rival) = (null, null);
+            return ranked;
+        }
+
+        var top = ranked[0].Id;
+        var held = ranked.FirstOrDefault(a => a.Id == _first);
+        if (held.Id is null || top == _first)
+        {
+            (_first, _rival) = (top, null);
+            return ranked;
+        }
+
+        if (_rival != top)
+        {
+            (_rival, _since) = (top, now);
+        }
+
+        if (now - _since >= Holds)
+        {
+            (_first, _rival) = (top, null);
+            return ranked;
+        }
+
+        return [held, .. ranked.Where(a => a.Id != held.Id)];
+    }
+}
+
+/// <summary>[S-22174] An adapter's history as the graph stacks it. Pure.</summary>
+public static class AdapterCourse
+{
+    /// <summary>Both directions together, oldest first, and the uploads' part of each; a point the adapter was not read at is a gap.</summary>
+    public static (IReadOnlyList<double> Total, IReadOnlyList<double> Up) Of(IReadOnlyList<SeriesPoint> points)
+    {
+        ArgumentNullException.ThrowIfNull(points);
+        return ([.. points.Select(p => p.First + (double.IsFinite(p.Second) ? p.Second : 0))], [.. points.Select(p => p.Second)]);
+    }
+}

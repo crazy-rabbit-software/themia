@@ -17492,7 +17492,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-22167]** **A device item without its subtitle** (`DeviceItems.Without`) says none of the facts a kind's own lines carry: its name, its end and its bar
   are left. Tests `DriveRowsTests.S22167_`.
 - **[S-22168]** **A new card with a graph** (`GraphRows.Under`): the kind's items and the least graph ([S-21605]) under them, a gap more where the items stand
-  apart. Tests `DrivesTests.S19972_`.
+  apart. Tests `DrivesTests.S19972_`, `NetworkAdaptersTests.S22173_`.
 
 - **[S-20071]** **Every line of a list's layout has its icon** as List type, Item style and Item size have: Density is
   `Glyphs.Density`, set where the line is built (`KitMenuLines.Density`), so for every list and on the page of several. Tests

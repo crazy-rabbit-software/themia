@@ -18,9 +18,9 @@ using Themia.Widget.NetworkAdapters;
 namespace Themia.Widget.NetworkAdapters;
 
 /// <summary>
-/// [S-11021] [S-17472] Every counted network adapter as a device item, as the USB sticks' list draws its sticks (owner,
-/// 2026-12-08: "network adaptors should have the same design as the usb sticks for example."): its kind's glyph, its name, its
-/// address and link speed under it, its download at the end. SPEC.md beside this file.
+/// [S-11021] [S-17472] Every counted network adapter as an item of the shared list, as the drives are (owner, 2026-12-08: "network
+/// adaptors should have the same design as the usb sticks for example."): its name, its download at the end, its address, link
+/// and upload under it. SPEC.md beside this file.
 /// </summary>
 public sealed class NetworkAdaptersModule : IWidgetModule
 {
@@ -44,9 +44,12 @@ public sealed class NetworkAdaptersModule : IWidgetModule
         Add = new(AddFolderId.System, 1, 3),
     };
 
-    /// <summary>[S-20412] The adapters under the head.</summary>
+    /// <summary>[S-20412] [S-22174] The adapters under the head, a List's over the graph.</summary>
     private static WidgetSizing Sizing(NetworkAdaptersConfig config, WidgetGround ground = WidgetGround.Card)
-        => HeadLayout.Over(DeviceItems.AdapterSizing(config, config.Cells(), ground), config.Head);
+    {
+        var items = DeviceItems.AdapterSizing(config, config.Cells(), ground);
+        return HeadLayout.Over(config.Charts ? GraphRows.Under(items, ground) : items, config.Head);
+    }
 
     /// <summary>
     /// [S-17473] Its options, all on its page ([S-3719]): the adapters Windows has, shown and in order; on the
@@ -62,7 +65,7 @@ public sealed class NetworkAdaptersModule : IWidgetModule
         menu.Lines.Add(ItemMenuLines.Checklist(menu, list, [.. NetworkAdapterRules.Ordered(adapters).Select(a => new ItemChoice(a.Id, a.Name, DeviceItems.Glyph(a.Medium)))]));
 
         // [S-19927] The Layout tab: every list's.
-        ListLayoutLines.Add(menu, list, DeviceItems.AdapterParts);
+        ListLayoutLines.Add(menu, list, AdapterRows.Parts, ItemMenuLines.DevicePartName);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new NetworkAdaptersView(host);
