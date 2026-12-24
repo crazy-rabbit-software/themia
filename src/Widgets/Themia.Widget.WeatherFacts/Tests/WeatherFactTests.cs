@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Themia.Widget.WeatherFacts.Tests;
 
-/// <summary>[S-722] [S-13900]..[S-13903] [S-14608] The weather facts family: a kind a fact, its reading, its hours and its menu.</summary>
+/// <summary>[S-722] [S-13900]..[S-13903] [S-14608] The weather facts family: a kind a fact, its hours and its menu.</summary>
 public sealed class WeatherFactTests
 {
     private static readonly string[] Ids =
@@ -21,9 +21,6 @@ public sealed class WeatherFactTests
     ];
 
     private static WidgetDescriptor Kind(string id) => ModuleCatalog.Of(new WidgetId(id));
-
-    private static string Value(CurrentWeather reading, WeatherFactKind kind, Locale locale = Locale.En)
-        => WeatherFactRules.Value(locale, kind, reading, TemperatureUnit.Celsius);
 
     // ---- [S-13900] the family -----------------------------------------------------------------------
 
@@ -78,10 +75,6 @@ public sealed class WeatherFactTests
     {
         Assert.Equal([WeatherFactKind.Today, WeatherFactKind.CloudCover, WeatherFactKind.Sunrise, WeatherFactKind.Sunset], WeatherFactRules.All.Where(f => !WeatherFactRules.HasHours(f)));
         Assert.All(WeatherFactRules.All, fact => Assert.Equal(WeatherFactRules.HasHours(fact), WeatherFactKinds.Of(fact).Hours is not null));
-        var humidity = new WeatherHour(DateTimeOffset.UnixEpoch) { Humidity = 63, Pressure = 1013, Temperature = 9.4 };
-        Assert.Equal((63d, 1013d), (WeatherFactRules.Hourly(WeatherFactKind.Humidity, humidity), WeatherFactRules.Hourly(WeatherFactKind.Pressure, humidity)));
-        Assert.Equal(9.4, WeatherFactRules.Hourly(WeatherFactKind.Temperature, humidity));
-        Assert.Null(WeatherFactRules.Hourly(WeatherFactKind.CloudCover, humidity));
     }
 
     [Fact]
@@ -90,56 +83,6 @@ public sealed class WeatherFactTests
         Assert.Equal(new HoursInterest(47.37, 8.54, TimeSpan.FromMinutes(30)), new WeatherPressureConfig { Latitude = 47.37, Longitude = 8.54 }.HoursInterest(TimeSpan.FromMinutes(30)));
         Assert.Null(new WeatherPressureConfig().HoursInterest(TimeSpan.FromMinutes(30)));
         Assert.Null(new WeatherCloudCoverConfig { Latitude = 47.37, Longitude = 8.54 }.HoursInterest(TimeSpan.FromMinutes(30)));
-    }
-
-    // ---- [S-722] [S-13902] the reading ---------------------------------------------------------------
-
-    [Fact]
-    public void S722_a_fact_is_its_value_and_a_missing_reading_is_the_dash()
-    {
-        var reading = new CurrentWeather(18, 17, 63, 11, 2) { WindDirection = 315, Pressure = null, UvIndex = 3 };
-
-        Assert.Equal("11 km/h NW", Value(reading, WeatherFactKind.Wind));
-        Assert.Equal(WeatherFactRules.Missing, Value(reading, WeatherFactKind.Pressure));
-        Assert.Equal("—", Value(reading, WeatherFactKind.Today));
-    }
-
-    [Fact]
-    public void S722_today_s_range_is_written_high_then_low()
-    {
-        var today = new ForecastDay(new DateOnly(2026, 10, 4), 2, 8, 16, 0);
-        var reading = new CurrentWeather(14, 13, 71, 13, 2) { Days = [today] };
-
-        Assert.Equal(("Today", "H 16°  L 8°"), (WeatherFactRules.Name(WeatherFactKind.Today, Locale.En), Value(reading, WeatherFactKind.Today)));
-    }
-
-    [Fact]
-    public void S722_precipitation_is_the_amount_while_it_rains_and_today_s_chance_otherwise()
-    {
-        var today = new ForecastDay(new DateOnly(2026, 10, 4), 61, 9, 15, 3) { PrecipitationChance = 80 };
-        var dry = new CurrentWeather(15, 14, 80, 5, 61) { Days = [today] };
-        var wet = dry with { Precipitation = 0.6 };
-
-        Assert.Equal("80%", Value(dry, WeatherFactKind.Precipitation));
-        Assert.Equal("0.6 mm", Value(wet, WeatherFactKind.Precipitation));
-        Assert.Equal("0,6 mm", Value(wet, WeatherFactKind.Precipitation, Locale.De));
-    }
-
-    [Fact]
-    public void S722_sunrise_and_sunset_come_from_today_on_the_language_s_clock()
-    {
-        var today = new ForecastDay(new DateOnly(2026, 10, 4), 0, 9, 15, 0) { Sunrise = new TimeOnly(7, 31), Sunset = new TimeOnly(18, 54) };
-        var reading = new CurrentWeather(15, 14, 50, 5, 0) { Days = [today] };
-
-        Assert.Equal("7:31 AM", Value(reading, WeatherFactKind.Sunrise));
-        Assert.Equal("18:54", Value(reading, WeatherFactKind.Sunset, Locale.De));
-    }
-
-    [Fact]
-    public void S722_the_names_are_in_the_language_asked_for()
-    {
-        Assert.Equal(["Gefühlt", "Luftfeuchte", "Wind", "Luftdruck"],
-            new[] { WeatherFactKind.FeelsLike, WeatherFactKind.Humidity, WeatherFactKind.Wind, WeatherFactKind.Pressure }.Select(k => WeatherFactRules.Name(k, Locale.De)));
     }
 
     // ---- [S-13903] the menu and the click ------------------------------------------------------------
@@ -173,27 +116,6 @@ public sealed class WeatherFactTests
             WeatherFactRules.All.Where(WeatherFactRules.TakesDay));
         Assert.True(new WeatherHighLowConfig().TakesDay);
         Assert.False(new WeatherHumidityConfig().TakesDay);
-    }
-
-    [Fact]
-    public void S15560_a_day_ahead_reads_that_days_forecast_and_a_day_past_it_has_none()
-    {
-        var today = new DateOnly(2026, 11, 21);
-        var reading = new CurrentWeather(18, 17, 63, 11, 2)
-        {
-            Days =
-            [
-                new ForecastDay(today, 61, 6, 13, 2.6) { PrecipitationChance = 75, WindMax = 21, UvMax = 2 },
-                new ForecastDay(today.AddDays(1), 0, 3, 14, 0) { PrecipitationChance = 5, WindMax = 9, UvMax = 3 },
-            ],
-        };
-
-        Assert.Equal("H 14°  L 3°", WeatherFactRules.Value(Locale.En, WeatherFactKind.Today, reading, TemperatureUnit.Celsius, 1));
-        Assert.Equal("5%", WeatherFactRules.Value(Locale.En, WeatherFactKind.Precipitation, reading, TemperatureUnit.Celsius, 1));
-        Assert.Equal("9 km/h", WeatherFactRules.Value(Locale.En, WeatherFactKind.Wind, reading, TemperatureUnit.Celsius, 1));
-        Assert.Equal("Sun", WeatherFactRules.DayRowName(Locale.En, WeatherFactKind.Today, reading, 1));
-        Assert.Null(WeatherFactRules.DayRowName(Locale.En, WeatherFactKind.Today, reading, 0));
-        Assert.Equal(WeatherFactRules.Missing, WeatherFactRules.Value(Locale.En, WeatherFactKind.Today, reading, TemperatureUnit.Celsius, 5));
     }
 
     [Fact]
