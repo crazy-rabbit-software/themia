@@ -242,12 +242,21 @@ public sealed class EmailItemTests
         => Assert.Equal(counts, MailSpec.CountsNone(width, height));
 
     [Fact]
-    public void S22046_a_new_card_is_five_messages_and_the_half_of_a_sixth_under_the_head()
+    public void S22048_S22523_an_empty_folders_sentence_is_the_count_where_it_is_said_shorter()
+    {
+        Assert.Equal(["0 unread", "0"], MailSpec.EmptyShorter(Locale.En).Select(w => w.Text()));
+        Assert.All(LanguageResolver.All, locale => Assert.Equal(MailSpec.Face([], 0, new EmailConfig(), locale).Answer!.Said, MailSpec.EmptyShorter(locale)[0].Text()));
+    }
+
+    [Fact]
+    public void S22046_a_new_card_is_five_messages_in_its_item_size_under_the_head()
     {
         var config = new EmailConfig();
         Assert.Equal((ItemStyle.List, ItemStyle.DenseList), (config.Style, ((IItemList)config).Arrangement));
-        Assert.Equal(new SizeDip(300, 250), EmailModule.Sizing(config).Natural);
-        Assert.Equal(new SizeDip(300, 220), EmailModule.Sizing(new EmailConfig { Head = new() { Place = HeadPlace.Hidden } }).Natural);
+        Assert.Equal(new SizeDip(300, 230), EmailModule.Sizing(config).Natural);
+        Assert.Equal(new SizeDip(300, 200), EmailModule.Sizing(new EmailConfig { Head = new() { Place = HeadPlace.Hidden } }).Natural);
+        Assert.Equal(new SizeDip(300, 180), EmailModule.Sizing(new EmailConfig { Density = ItemDensity.Compact }).Natural);
+        Assert.Equal(new SizeDip(300, 330), EmailModule.Sizing(new EmailConfig { Density = ItemDensity.Regular }).Natural);
         Assert.Empty(new EmailModule().Descriptor.Sizing(config).Problems());
     }
 
