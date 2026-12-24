@@ -147,6 +147,13 @@ public static class TimeFrameLayout
             (figure, room, wide) = (shown.Short, room + wide - finer, finer);
         }
 
+        // Then the longer word a card over a figure says, where it stands whole: a longer line never says less than a small card.
+        if ((shown.Short.Glyph || finer <= wide) && shown.Mini.Subject is { Glyph: false, Text.Length: > 0 } longer && longer.Text != subject.Text
+            && m.Wide(longer.Text, FamilyType.CaptionSize, false) is var need && need > m.Wide(subject.Text, FamilyType.CaptionSize, false) && need <= room - FamilySpace.S1)
+        {
+            subject = longer;
+        }
+
         if (room < Least(subject.Text, FamilyType.CaptionSize, m))
         {
             return Short(shown, width, height, m);
@@ -489,8 +496,45 @@ public static class TimeFrameLayout
             ],
         };
         var figured = Figured(plan, runs, size, side, Inset + first + (band / 2), m);
-        return answers ? figured : Footed(figured, shown, width, height, m);
+        return answers ? figured : Striped(figured, shown, y + last, width, height, m) ?? Footed(figured, shown, width, height, m);
     }
+
+    /// <summary>
+    /// A high tile draws the whole span as a panel does, in the place of the running line, and its last line under it: from the height at which
+    /// a panel as high has them too, so none goes as the card widens. Null: it is lower, or the kind has none.
+    /// </summary>
+    private static TimePlan? Striped(TimePlan plan, TimeShown shown, double y, double width, double height, TimeMeasures m)
+    {
+        var side = m.Edgeless ? 0 : Inset;
+        var across = width - (2 * side);
+        var at = new TimeRoom(across, width, height, false);
+        if (width < m.Of(150) || height < m.Of(Told(shown) ? 150 : 180) || shown.Strip?.Invoke(at) is not { } strip)
+        {
+            return null;
+        }
+
+        var room = height - FamilySpace.S2;
+        var tall = TimeStripLayout.Height(strip, m.TextScale);
+        y += Inset;
+        if (y + tall > room + FamilySpace.S1 || (strip.Says is { } sentence && m.Wide(sentence, FamilyType.CaptionSize, false) > across))
+        {
+            return null;
+        }
+
+        List<TimeText> texts = [.. plan.Texts, .. strip.Says is { } says
+            ? [new TimeText(says, FamilyType.CaptionSize, false, ColourRole.TextSecondary, new GraphBox(side, y, m.Wide(says, FamilyType.CaptionSize, false), tall), TimeAlign.Start, TimePart.StripLabel)]
+            : TimeStripLayout.Labels(strip, side, y + FamilyShape.Track + FamilySpace.S1, across, m)];
+        if (height >= m.Of(230) && shown.Tail?.Invoke(at) is { } ends)
+        {
+            texts.AddRange(Tail(ends, side, y + tall + Inset, across, room, m));
+        }
+
+        return plan with { Texts = texts, Bars = strip.Says is null ? [.. TimeStripLayout.Bars(strip.Segments, side, y, across, FamilyShape.Track, TimeStripLayout.Gap, TimePart.Strip)] : plan.Bars, Stripped = true };
+    }
+
+    /// <summary>Whether the longest of the context's wordings says every fact, so one line can stand for them all.</summary>
+    private static bool Told(TimeShown shown)
+        => shown.Context.Count > 0 && shown.Facts.All(f => shown.Context[0].Contains(f.Value, StringComparison.OrdinalIgnoreCase));
 
     // ---- a card that only says something -------------------------------------------------------------------
 
@@ -629,7 +673,7 @@ public static class TimeFrameLayout
     private static (int Said, double Size, int More, double Hero) Weight(TimePlan plan)
         => ((plan.Buttons.Any(b => b.Answer) ? 2 : 0) + (plan.Texts.Any(t => t.Part is TimePart.FactValue or TimePart.Context) ? 1 : 0),
             Math.Min(plan.Size, FamilyType.BigCap),
-            (plan.Stripped ? 2 : 0) + (plan.Rows is not null ? 1 : 0),
+            (plan.Stripped ? 4 : 0) + (plan.Rows is not null ? 2 : 0) + (plan.Texts.Any(t => t.Part == TimePart.Tail) ? 1 : 0),
             plan.Size);
 
     private static TimePlan? Laid(TimeShown shown, double width, double height, double card, double step, bool columns, TimeMeasures m, bool force = false)
@@ -711,8 +755,18 @@ public static class TimeFrameLayout
         var footed = false;
         var strips = shown.Strip?.Invoke(at);
 
+        // One line that says every fact leaves the strip its room sooner than the facts do.
+        if (under && answers.Count == 0 && strips is { } sooner && y + StripGap + TimeStripLayout.Height(sooner, m.TextScale) > room + FamilySpace.S1
+            && Told(shown) && m.Wide(shown.Context[0], FamilyType.CaptionSize, false) <= column
+            && top + band + Inset + m.Line(FamilyType.CaptionSize) is var foot && foot + StripGap + TimeStripLayout.Height(sooner, m.TextScale) <= room + FamilySpace.S1)
+        {
+            texts.Clear();
+            texts.AddRange(Context(shown, shown.Context, side, top + band + Inset, column, m));
+            y = foot;
+        }
+
         // The running line that stands in for the strip keeps clear of the facts; one that leaves it no room goes.
-        if (under && answers.Count == 0 && shown.Foot.Count > 0 && strips is { } later && y + StripGap + TimeStripLayout.Height(later, m.TextScale) > room + FamilySpace.S1)
+        else if (under && answers.Count == 0 && shown.Foot.Count > 0 && strips is { } later && y + StripGap + TimeStripLayout.Height(later, m.TextScale) > room + FamilySpace.S1)
         {
             var clear = RunningLine.Box(width, height, m.Edgeless).Y - FamilySpace.S2;
             var whole = (int)Math.Clamp(Math.Floor((clear - top - band - Inset) / factLine), 0, facts.Count);

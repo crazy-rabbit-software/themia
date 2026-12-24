@@ -76,11 +76,11 @@ public static class TimeSteps
     public const double Digits = LineInk.FaceCap;
 
     /// <summary>The card a figure reaches the hero step from: this wide and high, or this wide alone.</summary>
-    public const double HeroWidth = 400, HeroHeight = 300, HeroAlone = 800;
+    public const double HeroWidth = 400, HeroHeight = 300, HeroAlone = 800, HeroAloneHeight = 180;
 
     /// <summary>A panel's steps for a card, the largest first; a figure that does not fit takes the next.</summary>
     public static IReadOnlyList<double> Panel(double cardWidth, double cardHeight)
-        => (cardWidth >= HeroWidth && cardHeight >= HeroHeight) || cardWidth >= HeroAlone ? [68, 40, 28, 20] : [40, 28, 20];
+        => (cardWidth >= HeroWidth && cardHeight >= HeroHeight) || (cardWidth >= HeroAlone && cardHeight >= HeroAloneHeight) ? [68, 40, 28, 20] : [40, 28, 20];
 
     /// <summary>A tile's steps.</summary>
     public static IReadOnlyList<double> Tile { get; } = [28, 20, 14];

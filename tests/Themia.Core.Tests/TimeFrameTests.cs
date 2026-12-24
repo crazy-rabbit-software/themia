@@ -254,6 +254,65 @@ public sealed class TimeFrameTests
     }
 
     [Fact]
+    public void S21512_a_line_and_a_small_card_say_the_longer_word_where_it_is_whole_and_the_shorter_one_before_none()
+    {
+        var pomodoro = Stopwatch() with { Name = "Focus 2 of 4", ShortName = "Focus 2", Short = new("12:34"), Line = new TimePair(new("Focus"), new("12:34")), Mini = new TimePair(new("Focus 2"), new("12:34")) };
+        string Name(int width, int height) => Assert.Single(Card(pomodoro, width, height).Texts, t => t.Part == TimePart.Name).Text;
+        Assert.Equal("Focus", Name(80, 20));
+        Assert.Equal("Focus 2", Name(200, 20));
+        Assert.Equal("Focus 2", Name(600, 20));
+        Assert.Equal("Focus 2", Name(60, 60));
+        Assert.Equal("Focus", Name(40, 40));
+        var before = 0;
+        for (var width = 80; width <= 800; width++)
+        {
+            var name = Name(width, 20);
+            Assert.True(name.Length >= before, $"{width}: {name}");
+            before = name.Length;
+        }
+    }
+
+    [Theory]
+    [InlineData("alarm")]
+    [InlineData("countdown")]
+    public void S21514_a_high_tile_draws_the_whole_span_and_a_larger_card_never_goes_back_to_one_line(string kind)
+    {
+        var shown = Of(kind);
+        Assert.True(Card(shown, 180, 150).Stripped);
+        Assert.Equal(0, Card(shown, 180, 150).Running.Width);
+        var faults = new List<string>();
+        foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+        {
+            for (var width = 100; width <= 800; width += 10)
+            {
+                for (var height = 100; height <= 800; height += 10)
+                {
+                    var small = Card(shown, width, height, hidden, bare);
+                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10) })
+                    {
+                        var large = Card(shown, w, h, hidden, bare);
+                        if ((small.Stripped && !large.Stripped) || (small.Texts.Any(t => t.Part == TimePart.Tail) && !large.Texts.Any(t => t.Part == TimePart.Tail)))
+                        {
+                            faults.Add($"{width}x{height} > {w}x{h} hidden {hidden} bare {bare}");
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(faults.Count == 0, $"{kind}: {faults.Count}: {string.Join(" / ", faults.Take(8))}");
+    }
+
+    [Fact]
+    public void S21518_a_ring_brings_its_ground_and_nothing_else_does()
+    {
+        var word = new TimeWord("6:45", ColourRole.Caution);
+        Assert.Equal(ColourRole.CautionGround, (Ringing() with { Line = new TimePair(word, word) }).Plate);
+        Assert.Null(Alarm().Plate);
+        Assert.Null(Countdown().Plate);
+    }
+
+    [Fact]
     public void S21512_the_name_over_a_figure_takes_the_lines_word_before_it_is_cut()
     {
         var ringing = Ringing() with { Mini = new TimePair(new TimeWord("Ringing"), new TimeWord("6:45")), Line = new TimePair(new TimeWord("Now"), new TimeWord("6:45")) };
