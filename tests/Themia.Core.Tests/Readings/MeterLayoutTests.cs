@@ -523,6 +523,26 @@ public sealed class MeterLayoutTests
     }
 
     [Fact]
+    public void S20959_in_one_line_a_levels_bar_stands_where_a_graph_does()
+    {
+        var (graphed, level) = (Load with { Share = null }, Load with { Plot = null });
+        var drawn = 0;
+        for (var w = 200.0; w <= 800; w += 10)
+        {
+            for (var h = 20.0; h <= 30; h += 10)
+            {
+                var graph = MeterLayout.Fit(graphed, Room(w, h), Ruler).Parts.OfType<MeterGraph>().SingleOrDefault()?.Box;
+                var bar = MeterLayout.Fit(level, Room(w, h), Ruler).Parts.OfType<MeterTrack>().SingleOrDefault()?.Box;
+                Assert.Equal((graph?.X, graph?.Width), (bar?.X, bar?.Width));
+                drawn += bar is null ? 0 : 1;
+            }
+        }
+
+        Assert.True(drawn > 0);
+        Assert.Contains(MeterLayout.Fit(Drive, Room(600, 20), Ruler).Parts, p => p is MeterTrack);
+    }
+
+    [Fact]
     public void S20960_rolled_up_the_bar_says_the_figure()
     {
         static string[] Words(MeterFacts facts) => [.. MeterLayout.Overview(facts).Select(w => string.Concat(w.Select(r => r.Text)))];

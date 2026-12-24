@@ -318,10 +318,10 @@ public static partial class MeterLayout
             var nameStep = thin ? MeterStep.Caption : MeterStep.BodyStrong;
             var words = RowHolds ? SmallWords() : [];
 
-            // The graph comes where it costs no word.
+            // The graph, or the bar of a level without one, comes where it costs no word.
             var slot = Math.Floor(0.3 * _w);
             var beside = slot + FamilySpace.S6 + Math.Max(0, G(84) - Held([f.Figure], MeterStep.BodyStrong));
-            if (_w < G(400) || Plot is null || own + Side + (words.Count > 0 ? Held(words, 0) + Side : 0) + beside > room)
+            if (_w < G(400) || (Plot is null && Share is null) || own + Side + (words.Count > 0 ? Held(words, 0) + Side : 0) + beside > room)
             {
                 (slot, beside) = (0, 0);
             }
@@ -341,7 +341,7 @@ public static partial class MeterLayout
             Text(Now(context), MeterStep.Caption, ColourRole.TextSecondary, side + (name.Length > 0 ? Wide(name, nameStep) + gap : 0), y + (thin ? 0 : 2));
             TextAtEnd(Figure([f.Figure], step, f.Role), _w - side, y, line);
             var from = _w - side - Math.Max(G(84), Held([f.Figure], step) + Side) - slot;
-            if (slot > 0 && f.TrackInRow && Share is { } share)
+            if (slot > 0 && (f.TrackInRow || Plot is null) && Share is { } share)
             {
                 Track(share, f.Role, from, Math.Floor(_h / 2) - 2, slot);
             }

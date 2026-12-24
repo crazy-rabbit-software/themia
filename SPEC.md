@@ -6757,7 +6757,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   comes later. Under 60 wide the figure alone, its name over it, no graph; under 50 high a line; under 100 wide the name over the figure, a
   share's track only from 120 high; under 90 high a row. A larger card never has a smaller figure nor fewer rows,
   and a box that holds another never says less than it: not the name, the figure, the context, the peak and its time, the span, a row nor the graph.
-  Rows are added, never one for another.
+  Rows are added, never one for another. In a line a level without a graph has its bar where another has its graph.
 - **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
   under them grows: the graph from 28, its legend from 72, a row from 92, two from 112, more from 200, the programs last. Rolled up, the bar says
   the figure in the longest wording that is whole beside the title, of two directions at least the first.
