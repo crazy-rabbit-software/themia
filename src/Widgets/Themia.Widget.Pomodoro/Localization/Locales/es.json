@@ -5,7 +5,6 @@
   "widgetUi.focus": "Concentración",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Un temporizador de concentración y descanso",
-  "widgetsC.pomodoro.next": "Siguiente: {phase} {time}",
   "widgetsC.pomodoro.pause": "Pausar",
   "widgetsC.pomodoro.skip": "Saltar a la siguiente fase",
   "widgetsC.pomodoro.start": "Iniciar"

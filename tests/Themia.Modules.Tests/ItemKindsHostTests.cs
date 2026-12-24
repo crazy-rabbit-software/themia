@@ -85,9 +85,6 @@ public sealed class ItemKindsHostTests
     [InlineData("clock", "word", false)]
     [InlineData("clock", "flip", true)]
 
-    [InlineData("pomodoro", "row", true)]
-    [InlineData("pomodoro", "thin", true)]
-    [InlineData("pomodoro", "gauge", true)]
     public void S6573_a_style_that_paints_no_item_has_no_item_lines(string kind, string style, bool draws)
     {
         var widget = Styled(new WidgetId(kind), style);

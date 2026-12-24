@@ -1,3 +1,4 @@
+using Themia.Sdk.Bases.Head;
 using System.Text.Json.Serialization;
 using Themia.Core.Localization;
 using Themia.Core.Office;
@@ -7,26 +8,9 @@ using Themia.Widget.Pomodoro;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-18704] The Pomodoro's look: its one item on a base (WR-59, WR-63).</summary>
-[JsonConverter(typeof(StyleJsonConverter<PomodoroStyle>))]
-public enum PomodoroStyle
-{
-    /// <summary>The row item, its controls on a line under it.</summary>
-    Row = 0,
-
-    /// <summary>The thin row item, three controls inline.</summary>
-    Thin = 1,
-
-    /// <summary>The tile, three controls in its band.</summary>
-    Tile = 2,
-
-    /// <summary>The gauge: the whole cycle, a segment a phase.</summary>
-    Gauge = 3,
-}
-
 /// <summary>
 /// [S-8112] What a phase is: focus or a break. It names the phase where the person gave it no name of its
-/// own, colours its section (focus the accent, a break calm, [S-8115]) and picks the cue that enters it
+/// own, tells focus from a break in the round ([S-21560]) and picks the cue that enters it
 /// ([S-152]). Read leniently: an unknown name is Focus, never a state file that refuses to load.
 /// </summary>
 [JsonConverter(typeof(LenientEnumConverter<PomodoroPhaseKind>))]
@@ -73,7 +57,7 @@ public sealed class PomodoroPhaseSpec
 /// A focus/break timer that runs through its phases in order. [S-150] Run state is deliberately not
 /// persisted; the phases are the config ([S-8112]).
 /// </summary>
-public sealed class PomodoroConfig : WidgetConfig, IStyled, IShownSettings<SoundSetting>, Themia.Sdk.Bases.IItemBase
+public sealed class PomodoroConfig : WidgetConfig, IHeaded, IShownSettings<SoundSetting>
 {
     /// <summary>[S-1460] The original's default level.</summary>
     public const int DefaultVolume = 70;
@@ -87,50 +71,8 @@ public sealed class PomodoroConfig : WidgetConfig, IStyled, IShownSettings<Sound
     /// <summary>[S-8112] The most phases a cycle holds: the add lines are greyed at it.</summary>
     public const int MaxPhases = 16;
 
-    private static readonly StyleOption[] PomodoroStyles =
-    [
-        Themia.Sdk.Bases.BaseStyles.Row(PomodoroStyle.Row),
-        Themia.Sdk.Bases.BaseStyles.Thin(PomodoroStyle.Thin),
-        Themia.Sdk.Bases.BaseStyles.Tile(PomodoroStyle.Tile),
-        Themia.Sdk.Bases.BaseStyles.Gauge(PomodoroStyle.Gauge),
-    ];
-
-    /// <summary>[S-18704] Its look: Row (the default), Thin row, Tile, Gauge.</summary>
-    public PomodoroStyle Style { get; set; } = PomodoroStyle.Row;
-
-    IReadOnlyList<StyleOption> IStyled.Styles => PomodoroStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (PomodoroStyle)value;
-    }
-
-    /// <summary>[S-18700] The base its item stands on; null on the gauge.</summary>
-    [JsonIgnore]
-    public Themia.Sdk.Bases.ItemBase? OnBase => Style switch
-    {
-        PomodoroStyle.Thin => Themia.Sdk.Bases.ItemBase.Thin,
-        PomodoroStyle.Tile => Themia.Sdk.Bases.ItemBase.Tile,
-        PomodoroStyle.Gauge => null,
-        _ => Themia.Sdk.Bases.ItemBase.Row,
-    };
-
-    Themia.Sdk.Bases.ItemBase Themia.Sdk.Bases.IItemBase.Base
-    {
-        get => OnBase ?? Themia.Sdk.Bases.ItemBase.Row;
-        set => Style = value switch
-        {
-            Themia.Sdk.Bases.ItemBase.Thin => PomodoroStyle.Thin,
-            Themia.Sdk.Bases.ItemBase.Tile => PomodoroStyle.Tile,
-            _ => PomodoroStyle.Row,
-        };
-    }
-
-    // [S-18686] Its base is its Style picker: no base line beside it.
-    bool Themia.Sdk.Bases.IItemBase.OffersBase => false;
-
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Locale locale) => PomodoroFace.Worst(this);
+    /// <summary>[S-20160] [S-20290] What its title bar remembers: where it stands, whether and how it rolls up.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>[S-8101] The shortest phase, in minutes: the menu's least length and the least a nudge leaves ([S-8111]).</summary>
     public const int MinMinutes = 1;
@@ -180,7 +122,7 @@ public sealed class PomodoroConfig : WidgetConfig, IStyled, IShownSettings<Sound
     /// </summary>
     public override IReadOnlyList<string> Repair()
     {
-        var repairs = new List<string>();
+        var repairs = new List<string>(RollUps.Repair(this, "pomodoro"));
 
         if (Phases is null || Phases.Count == 0 || Phases.Any(p => p is null))
         {
@@ -234,7 +176,7 @@ public sealed class PomodoroConfig : WidgetConfig, IStyled, IShownSettings<Sound
 
     public override WidgetConfig Clone() => new PomodoroConfig
     {
-        Style = Style,
+        Head = Head.Clone(),
         Phases = [.. (Phases ?? []).Where(p => p is not null).Select(p => p.Clone())],
         Repeat = Repeat,
         Sound = Sound,

@@ -5,7 +5,6 @@
   "widgetUi.focus": "专注",
   "widget.pomodoro.label": "番茄钟",
   "widgetsA.catalog.pomodoro.description": "专注与休息计时器",
-  "widgetsC.pomodoro.next": "下一个：{phase} {time}",
   "widgetsC.pomodoro.pause": "暂停",
   "widgetsC.pomodoro.skip": "跳到下一阶段",
   "widgetsC.pomodoro.start": "开始"

@@ -5,7 +5,6 @@
   "widgetUi.focus": "फोकस",
   "widget.pomodoro.label": "पोमोडोरो",
   "widgetsA.catalog.pomodoro.description": "फोकस आणि विश्रांती टायमर",
-  "widgetsC.pomodoro.next": "पुढील: {phase} {time}",
   "widgetsC.pomodoro.pause": "थांबवा",
   "widgetsC.pomodoro.skip": "पुढच्या टप्प्यावर जा",
   "widgetsC.pomodoro.start": "सुरू करा"

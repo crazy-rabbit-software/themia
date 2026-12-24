@@ -5,7 +5,6 @@
   "widgetUi.focus": "Fokus",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Timer fokus dan istirahat",
-  "widgetsC.pomodoro.next": "Berikutnya: {phase} {time}",
   "widgetsC.pomodoro.pause": "Jeda",
   "widgetsC.pomodoro.skip": "Lewati ke fase berikutnya",
   "widgetsC.pomodoro.start": "Mulai"

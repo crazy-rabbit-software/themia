@@ -5,7 +5,6 @@
   "widgetUi.focus": "Tập trung",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Bộ hẹn giờ tập trung và nghỉ",
-  "widgetsC.pomodoro.next": "Tiếp theo: {phase} {time}",
   "widgetsC.pomodoro.pause": "Tạm dừng",
   "widgetsC.pomodoro.skip": "Chuyển sang giai đoạn tiếp theo",
   "widgetsC.pomodoro.start": "Bắt đầu"

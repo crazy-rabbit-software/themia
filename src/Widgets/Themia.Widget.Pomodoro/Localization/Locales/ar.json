@@ -5,7 +5,6 @@
   "widgetUi.focus": "التركيز",
   "widget.pomodoro.label": "بومودورو",
   "widgetsA.catalog.pomodoro.description": "مؤقت للتركيز والاستراحة",
-  "widgetsC.pomodoro.next": "التالي: {phase} {time}",
   "widgetsC.pomodoro.pause": "إيقاف مؤقت",
   "widgetsC.pomodoro.skip": "التخطي إلى المرحلة التالية",
   "widgetsC.pomodoro.start": "بدء"

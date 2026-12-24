@@ -5,7 +5,6 @@
   "widgetUi.focus": "Skupienie",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Minutnik skupienia i przerw",
-  "widgetsC.pomodoro.next": "Następnie: {phase} {time}",
   "widgetsC.pomodoro.pause": "Wstrzymaj",
   "widgetsC.pomodoro.skip": "Przejdź do następnej fazy",
   "widgetsC.pomodoro.start": "Uruchom"

@@ -5,7 +5,6 @@
   "widgetUi.focus": "ফোকাস",
   "widget.pomodoro.label": "পোমোডোরো",
   "widgetsA.catalog.pomodoro.description": "ফোকাস ও বিরতির টাইমার",
-  "widgetsC.pomodoro.next": "পরবর্তী: {phase} {time}",
   "widgetsC.pomodoro.pause": "বিরতি",
   "widgetsC.pomodoro.skip": "পরের ধাপে যান",
   "widgetsC.pomodoro.start": "শুরু"

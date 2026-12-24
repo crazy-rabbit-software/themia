@@ -5,7 +5,6 @@
   "widgetUi.focus": "集中",
   "widget.pomodoro.label": "ポモドーロ",
   "widgetsA.catalog.pomodoro.description": "集中と休憩のタイマー",
-  "widgetsC.pomodoro.next": "次: {phase} {time}",
   "widgetsC.pomodoro.pause": "一時停止",
   "widgetsC.pomodoro.skip": "次のフェーズへスキップ",
   "widgetsC.pomodoro.start": "開始"

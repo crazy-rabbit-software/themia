@@ -5,7 +5,6 @@
   "widgetUi.focus": "تمرکز",
   "widget.pomodoro.label": "پومودورو",
   "widgetsA.catalog.pomodoro.description": "زمان‌سنج تمرکز و استراحت",
-  "widgetsC.pomodoro.next": "بعدی: {phase} {time}",
   "widgetsC.pomodoro.pause": "توقف",
   "widgetsC.pomodoro.skip": "رفتن به مرحله بعد",
   "widgetsC.pomodoro.start": "شروع"

@@ -5,7 +5,6 @@
   "widgetUi.focus": "Odak",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Odak ve mola zamanlayıcısı",
-  "widgetsC.pomodoro.next": "Sıradaki: {phase} {time}",
   "widgetsC.pomodoro.pause": "Duraklat",
   "widgetsC.pomodoro.skip": "Sonraki aşamaya geç",
   "widgetsC.pomodoro.start": "Başlat"

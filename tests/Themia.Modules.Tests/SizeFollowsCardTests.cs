@@ -234,6 +234,7 @@ public sealed class SizeFollowsCardTests
 
     [Theory]
     [InlineData("stopwatch", "gauge")]
+    [InlineData("pomodoro", "tile")]
     [InlineData("focusSession", "thin")]
     public void S21585_a_timers_stored_style_is_dropped_loudly_and_the_widget_loads(string kind, string style)
     {

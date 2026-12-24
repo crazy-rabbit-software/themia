@@ -5,7 +5,6 @@
   "widgetUi.focus": "โฟกัส",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "ตัวจับเวลาโฟกัสและพัก",
-  "widgetsC.pomodoro.next": "ถัดไป: {phase} {time}",
   "widgetsC.pomodoro.pause": "หยุดชั่วคราว",
   "widgetsC.pomodoro.skip": "ข้ามไปยังช่วงถัดไป",
   "widgetsC.pomodoro.start": "เริ่ม"

@@ -5,7 +5,6 @@
   "widgetUi.focus": "집중",
   "widget.pomodoro.label": "뽀모도로",
   "widgetsA.catalog.pomodoro.description": "집중 및 휴식 타이머",
-  "widgetsC.pomodoro.next": "다음: {phase} {time}",
   "widgetsC.pomodoro.pause": "일시 중지",
   "widgetsC.pomodoro.skip": "다음 단계로 건너뛰기",
   "widgetsC.pomodoro.start": "시작"

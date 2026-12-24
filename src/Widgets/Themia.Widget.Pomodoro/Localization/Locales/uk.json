@@ -5,7 +5,6 @@
   "widgetUi.focus": "Зосередження",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Таймер зосередження й перерв",
-  "widgetsC.pomodoro.next": "Далі: {phase} {time}",
   "widgetsC.pomodoro.pause": "Пауза",
   "widgetsC.pomodoro.skip": "Перейти до наступної фази",
   "widgetsC.pomodoro.start": "Почати"
