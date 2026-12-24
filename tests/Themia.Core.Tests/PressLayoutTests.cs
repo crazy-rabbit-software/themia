@@ -300,9 +300,9 @@ public sealed class PressLayoutTests
     {
         PressPlan Of(double w, double h) => PressLayout.Of(Wifi, w, h, Ruler);
 
-        // The button fills a card too small for the name, else stands by its left edge.
+        // The button fills a card too small for the name, else the two are one object in the middle.
         Assert.Equal((new GraphBox(10, 0, 20, 20), null), (Of(40, 20).Mark!.Value, Of(40, 20).Name));
-        Assert.Equal((new GraphBox(4, 0, 20, 20), "Wi-Fi", 28.0), (Of(80, 20).Mark!.Value, Of(80, 20).Name!.Text, Of(80, 20).Name!.Box.X));
+        Assert.Equal((new GraphBox(7, 0, 20, 20), "Wi-Fi", 31.0), (Of(80, 20).Mark!.Value, Of(80, 20).Name!.Text, Of(80, 20).Name!.Box.X));
 
         // The small card: centred, 4 between.
         Assert.Equal((new GraphBox(16, 6, 28, 28), new GraphBox(0, 38, 60, 16), true), (Of(60, 60).Mark!.Value, Of(60, 60).Name!.Box, Of(60, 60).Name!.Centred));
@@ -388,19 +388,73 @@ public sealed class PressLayoutTests
         }
     }
 
+    /// <summary>[S-21068] A toggle with a short name and one with a long one, and all the others, in the same box: a label or none, its size, its button's place.</summary>
     [Fact]
-    public void S21068_every_toggle_has_its_label_at_50_in_the_largest_size_that_fits()
+    public void S21068_the_box_alone_says_whether_a_toggle_has_a_label_and_how_large()
+    {
+        foreach (var locale in new[] { Locale.En, Locale.De })
+        {
+            PressCard Card(QuickToggle toggle) => QuickToggleFacts.Card(locale, toggle, ToggleReading.Of(true), ToggleLook.On, false, ToggleFeeds.None, Now);
+            var cards = QuickToggleRules.All.Select(Card).ToList();
+            foreach (var bare in new[] { false, true })
+            {
+                var m = Ruler with { Bare = bare };
+                for (var w = 20; w <= 400; w += 10)
+                {
+                    for (var h = 20; h <= 400; h += 10)
+                    {
+                        var round = cards.Select(c => PressLayout.Of(c, w, h, m)).Select(p => (p.Name?.Step, p.Mark, p.Name?.Box.X)).Distinct().ToList();
+                        Assert.True(round.Count == 1, $"{locale} round {w}x{h}: {string.Join("; ", round)}");
+                        var switches = cards.Select(c => SwitchLayout.Of(c, true, false, w, h, m)).Select(p => (p.Name?.Step, p.Mark, p.Switch is null, p.Name?.Box.X)).Distinct().ToList();
+                        Assert.True(switches.Count == 1, $"{locale} switch {w}x{h}: {string.Join("; ", switches)}");
+
+                        // Without a label the button is in the middle.
+                        if (round[0] is { Step: null, Mark: { } mark })
+                        {
+                            Assert.Equal((Math.Floor((w - mark.Width) / 2), Math.Floor((h - mark.Height) / 2)), (mark.X, mark.Y));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21068_at_50_every_toggle_has_its_label_in_the_least_form_and_there_is_nothing_between_it_and_caption()
     {
         var said = QuickToggleRules.All.ToDictionary(t => t, t => Toggle(t, 50, 50).Name!);
-        Assert.Equal(("Wi-Fi", PressStep.Caption), (said[QuickToggle.Wifi].Text, said[QuickToggle.Wifi].Step));
-        Assert.Equal(("Quiet", PressStep.Caption), (said[QuickToggle.DoNotDisturb].Text, said[QuickToggle.DoNotDisturb].Step));
-        Assert.Equal(("Bluetooth", PressStep.Nine), (said[QuickToggle.Bluetooth].Text, said[QuickToggle.Bluetooth].Step));
-        Assert.All([("Airplane", QuickToggle.AirplaneMode), ("Rotation", QuickToggle.RotationLock)], t => Assert.Equal(t.Item1, said[t.Item2].Text));
-        Assert.All(said.Values, n => Assert.True(Ruler.Width(n.Text, n.Step) <= 42, n.Text));
+        Assert.All(said.Values, n => Assert.Equal(PressStep.Least, n.Step));
+        Assert.All([("Wi-Fi", QuickToggle.Wifi), ("Bluetooth", QuickToggle.Bluetooth), ("Quiet", QuickToggle.DoNotDisturb), ("Airplane", QuickToggle.AirplaneMode), ("Rotation", QuickToggle.RotationLock)], t => Assert.Equal(t.Item1, said[t.Item2].Text));
+        Assert.Equal((9.0, 12.0), (PressMeasures.StepOf(PressStep.Least).FontSize, PressMeasures.StepOf(PressStep.Caption).FontSize));
+        Assert.Equal(PressStep.Caption, Toggle(QuickToggle.Wifi, 70, 70).Name!.Step);
+    }
 
-        // No name fits: no label, and the button where the others have it.
-        var none = new PressCard(new PressNames("Energiesparmodus"), CardFacts.None, Disc: true);
-        Assert.Equal((null, Toggle(QuickToggle.Wifi, 50, 50).Mark), (PressLayout.Of(none, 50, 50, Ruler).Name, PressLayout.Of(none, 50, 50, Ruler).Mark));
+    [Fact]
+    public void S21069_the_rows_stand_in_halves_only_where_every_value_is_as_whole_as_in_one_column()
+    {
+        foreach (var action in PowerActionRules.All)
+        {
+            var row = Button(action).Facts.Rows[0];
+            if (row.Shorter.Count == 0)
+            {
+                continue;
+            }
+
+            foreach (var h in new[] { 100, 130, 200, 400 })
+            {
+                for (var w = 400; w <= 800; w += 10)
+                {
+                    var shown = PressLayout.Of(Button(action), w, h, Ruler).RowsShown[0];
+                    Assert.Equal((w, h, row.Name, row.Values[0].Text), (w, h, shown.Name, shown.Values[0].Text));
+                }
+            }
+
+            Assert.Equal(0, PressLayout.Of(Button(action), 600, 100, Ruler).Rows!.Value.X);
+            Assert.Equal(400, PressLayout.Of(Button(action), 800, 100, Ruler).Rows!.Value.X);
+        }
+
+        // Rows with one way to say each value stand in halves from 600 on.
+        Assert.Equal(300, PressLayout.Of(Wifi, 600, 100, Ruler).Rows!.Value.X);
     }
 
     [Fact]
@@ -414,7 +468,7 @@ public sealed class PressLayoutTests
                 var plan = of(w, h);
                 var texts = new[] { plan.Name, plan.Fact }.OfType<PressText>().ToList();
                 var parts = Parts(plan).Where(p => p.Part != "rows").Select(p => p.Box).ToList();
-                if (w >= 100)
+                if (w >= 100 && plan.Name is not null)
                 {
                     Assert.All(texts, t => Assert.False(t.Centred, $"{name} {w}x{h}: {t.Text} is centred"));
                     Assert.True(parts.Min(b => b.X) == inset, $"{name} {w}x{h}: begins at {parts.Min(b => b.X)}");

@@ -41,7 +41,8 @@ public static class SwitchLayout
         // Refused, the switch stands only with what Windows did beside it: until then the round form says it, its glyph the warning sign.
         PressPlan? Own(PressPlan? plan) => refused && plan is not { Rung: not null } ? null : plan;
         return PressPlan.Most(low
-            ? [Own(OneLine(card, able, refused, width, height, m)), round]
+            // The name alone until the switch has its place: a fact there would give way to it in a wider card.
+            ? [Own(OneLine(card, able, refused, width, height, m)), refused || !able ? round : round with { Fact = null, Rung = null }]
             : [width < PressLayout.TileEnd ? null : Own(Wide(card, able, refused, width, height, m)), Own(Tile(card, able, refused, width, height, m)), round])!;
     }
 
@@ -59,20 +60,16 @@ public static class SwitchLayout
     {
         var room = TopLine.Room(width, m.Inset, End(able, refused), m.Bare);
         var middle = Math.Floor(height / 2);
-        IEnumerable<PressPlan?> Of(PressName way)
-        {
-            if (width >= PressLayout.TileEnd && height >= CardForms.Row)
-            {
-                yield return PressLayout.InLine(way, card.Facts, m.Inset, room, FamilySpace.S3, height, m);
-            }
 
-            yield return way.Tail is null && m.Fits(way.Text, PressStep.Caption, room)
-                ? new PressPlan { Rank = way.Rank, Name = new PressText(way.Text, PressStep.Caption, new GraphBox(m.Inset, Math.Floor((height - PressMeasures.Caption) / 2), room, PressMeasures.Caption)) }
-                : null;
-        }
-
-        // [S-21057] A shorter name with the switch would give way to the whole one without it in a larger card: the whole one or the round form.
-        return PressPlan.Most(card.Names.Ways.Where(way => way.Rank == 0).SelectMany(Of)) is { } line
+        // [S-21057] A shorter name with the switch would give way to the whole one without it in a larger card: the switch stands where every
+        // toggle's whole name does beside it ([S-21068]), else the round form.
+        var way = card.Names.Ways[0];
+        var plan = width >= PressLayout.TileEnd && height >= CardForms.Row && PressLayout.WholeIn(card, PressStep.Body, room, m)
+            ? PressLayout.InLine(way, card.Facts, m.Inset, room, FamilySpace.S3, height, m)
+            : PressLayout.WholeIn(card, PressStep.Caption, room, m)
+            ? new PressPlan { Rank = way.Rank, Name = new PressText(way.Text, PressStep.Caption, new GraphBox(m.Inset, Math.Floor((height - PressMeasures.Caption) / 2), room, PressMeasures.Caption)) }
+            : null;
+        return plan is { } line
             ? line with
             {
                 Switch = SwitchAt(able, SwitchX(width, m), middle),
@@ -99,7 +96,8 @@ public static class SwitchLayout
         var foot = whole ? height - Math.Max(m.Inset, FamilySpace.S1) - (able ? gap + tall : 0) : top + lines;
         if (PressLayout.Under(card, m.Inset, _ => top, width - (2 * m.Inset), foot, m) is not { } words)
         {
-            return null;
+            // No label has a place: the switch alone, in the middle.
+            return able ? new PressPlan { Switch = SwitchAt(able, Math.Floor((width - Width) / 2), Math.Floor(height / 2)) } : null;
         }
 
         var last = words.Fact?.Box ?? words.Name!.Box;

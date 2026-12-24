@@ -13487,17 +13487,19 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   short fact at the right inset; from 50 high the mark over the name; **under 100 wide** the only centred one: glyph (its button 28) over the name, the short fact under it;
   **under 160 wide** the same at the left inset, from 90 high (a power button 100) the **tile**: the glyph (its button 32) at the inset, the
   name (Caption, of the same weight as on a line) from 52 and the short fact under it; **larger** the 60 high line of glyph, name and long fact, which stays at the top of
-  every larger card, a name too long for Body in Caption, on two lines where it needs them. From 600 wide the line and the rows
+  every larger card, a name too long for Body in Caption, on two lines where it needs them. From 600 wide ([S-21069]) the line and the rows
   stand in two halves with the two insets between them, on a transparent card too.
 - **[S-21067]** **The box alone picks a form and its alignment, never the name** (cards of one size are a row of equals). Under 100 wide one object in the
-  middle, from 100 on everything at the left inset, at every height; nothing nearer to an edge than 4. A round button and a switch over its words stand at one place in every card of
-  a size, with a long name, a short one or none; beside its name on a low card under 100 wide a round button is 4 from the left edge. Tests `PressLayoutTests.S21067_`.
-- **[S-21068]** **A name no way of which fits in Caption** (the whole one, then the short one, [S-21047]) is written in the largest of 11, 10 and 9 that holds one; only where 9 does not is
-  there no label, and the button stays where it is. Test `PressLayoutTests.S21068_`.
+  middle, from 100 on everything at the left inset, at every height; nothing nearer to an edge than 4. A round button stands at one place in every card of
+  a size, and so does a switch over its words. Tests `PressLayoutTests.S21067_`.
+- **[S-21068]** **Whether a toggle has a label, and in which size, is the box's too** (2026-12-24): measured with one held sample, every toggle's name in the
+  language as it would be said there (`PressCard.Peers`: the whole one, else the short one, [S-21047]). Where all of them fit in Caption all are in Caption, else all in
+  the least form (9) where that holds them, nothing between; else no toggle of that size has a label and the button stands in the middle. By the same sample a line is in
+  Body or in Caption, and the Switch style's low card has its switch only where every whole name fits beside it. Tests `PressLayoutTests.S21068_`.
 - **[S-21052]** **Rows of facts** ([S-21003]) stand under the line from 60 on, or in the right half of a card from 600 wide, whole ones only, with 4
   kept over the foot. A row the long fact says already is left out where that one stands.
 - **[S-21069]** In a pressed card's row the value is said shorter before the label is ("Edge and 2 more", "3 apps", then "Stops playing"): a wider card never says a shorter
-  label, nor, in one column, a shorter value. Test `PressLayoutTests.S21069_`.
+  label or value. From 600 wide the rows move into the right half only where every one says there what it does in the whole width, else they stay under the line. Tests `PressLayoutTests.S21069_`.
 - **[S-21061]** A power button too low for glyph and name says its name in the middle where it fits, else shows the glyph: a glyph alone does not
   tell hibernate from sleep. From 100 wide it is the glyph and the name at the left inset. Beside its name on a low card the glyph keeps 6, and 2 only where the name has no room otherwise.
 - **[S-21065]** Armed, the line at the foot ([S-21002]) runs out over the time left, moved by the compositor and started once an arming; a card too low for a
