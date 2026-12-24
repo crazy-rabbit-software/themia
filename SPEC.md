@@ -18095,7 +18095,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   out. The tooltip and the screen reader have the whole sentence. Tests `MessageBaseTests.S22523_`.
 - **[S-22524]** **At the family's sizes, whatever the card's**: the sentence Body, or Caption where Body has no room; the detail
   Caption; the picture 32 over the sentence or 16 beside or over it, never without the whole sentence at Body. Only the shortest
-  wording goes under Caption, to 9 at the least. A large card leaves bare room round the message; nothing in it grows. Tests
+  wording goes under Caption, to 9, nothing between and nothing under; where 9 has no room the mark stands ([S-22521]). A large card leaves bare room round the message; nothing in it grows. Tests
   `MessageBaseTests.S22524_`.
 - **[S-22525]** **Its arrangements**: the stack under the 32 picture, else the 16 one beside at most two lines, else the stack with that; a button alone beside at most three; the
   sentence on as few lines as fit, eight at most, broken between its words, never cut. A stack keeps the card's inset over and

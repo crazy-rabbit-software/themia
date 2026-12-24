@@ -149,10 +149,14 @@ public static class MessageLayout
             }
         }
 
-        // [S-22521] Too small for the family's sizes: the shortest wording as large as it stands, else the mark.
-        var least = Leasts(m).ToList();
+        // [S-22521] Too small for the family's sizes: the shortest wording at 9, else the mark.
+        // Judged without a tolerance: at 40 wide "Nothing" was drawn at 8.5.
+        var least = Leasts(m).Where(p => p.Form == MessageForm.Icon || p.Step.FontSize * FormFit.ScaleOf(Need(p, m), width, height) >= ScaleFloor.Text - Noise).ToList();
         var chosen = FormFit.Fit([.. least.Select(p => Need(p, m))], width, height);
-        return Place(least[chosen.Index], m, width, height, Math.Min(1, chosen.Scale)) with { Says = least[chosen.Index].Form == MessageForm.Icon ? 0 : 1 };
+
+        // One least size for words, never one between it and Caption.
+        var scale = chosen.Scale >= 1 ? 1 : least[chosen.Index].Form == MessageForm.Icon ? chosen.Scale : ScaleFloor.Text / least[chosen.Index].Step.FontSize;
+        return Place(least[chosen.Index], m, width, height, scale) with { Says = least[chosen.Index].Form == MessageForm.Icon ? 0 : 1 };
     }
 
     /// <summary>[S-22525] A stack keeps the card's own inset over and under it, 12 from 54 high on, not a centred form's smaller one.</summary>

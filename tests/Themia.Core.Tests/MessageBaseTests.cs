@@ -164,7 +164,7 @@ public sealed class MessageBaseTests
                     Assert.True(lay.Scale >= 0.999 || lay is { Form: MessageForm.Icon or MessageForm.Text, Says: <= 1 }, at);
                     Assert.True(lay.GlyphSize is 0 or 16 or 32 || lay.Form == MessageForm.Icon, at);
                     Assert.True(lay.Form != MessageForm.Icon || lay.GlyphSize is >= ScaleFloor.Glyph and <= 16, at);
-                    Assert.True(lay.Form == MessageForm.Icon || (lay.Caption ? 12 : 14) * lay.Scale >= ScaleFloor.Text - LayoutMath.Tolerance, at);
+                    Assert.True(lay.Form == MessageForm.Icon || lay.Scale >= 0.999 || Math.Abs((lay.Caption ? 12 : 14) * lay.Scale - ScaleFloor.Text) < 0.001, at);
 
                     // The picture beside the sentence alone, at its own step; the button beside it too.
                     Assert.True(lay.Form == MessageForm.Icon || lay.GlyphSize == 0 || (lay.Wording == 0 && !lay.Caption), at);
