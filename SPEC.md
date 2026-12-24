@@ -5395,9 +5395,9 @@ Ported from `widgets/system/{gpu,mixer,screentime}` on `main`. Owning files:
   adapters that are gone and stop at the first gap, while DXGI hands over the LUID the counters are
   filed under. One sampler is shared by every GPU widget: opened by the first, closed by the last,
   sampled on the pool, single-flight, read by the hub once per due tick ([S-2501], [S-2507]).
-- **[S-21385]** **A part of a whole is written in the whole's unit**, once (`Formatting.BytesOf`): "2.2 of 8 GB", "0.2 of 16 GB",
-  one decimal under 10 and none from 10, the whole without a decimal that says nothing; a part that is something never reads
-  "0". The words round the two are the widget's. Tests `FormattingTests.S21385_`.
+- **[S-21385]** **A part of a whole is written in the whole's unit**, once (`Formatting.BytesOf`): "2.2 of 8 GB", "0.21 of 16 GB",
+  one decimal under 10, two under 0.95 of the unit and none from 10, the whole without a decimal that says nothing; a part that is
+  something never reads "0", and "0.0" only under 0.005. The words round the two are the widget's. Tests `FormattingTests.S21385_`.
 - **[S-21400]** **The GPU and the ping card have one design, no styles** (owner, 2026-12-23: "you can leave out types / styles as
   you may"): Value, Gauge, Graph behind, Graph below and Gauge, graph behind are gone, the graph's type with them. A widget
   saved in one loads as the one design: its `style` and `chart` are unknown keys, dropped and logged ([S-1050]). Tests

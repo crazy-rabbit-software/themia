@@ -73,8 +73,8 @@ public static class BinFacts
         var own = bytes < unit ? 1 : unit;
         if (bytes >= own * 99.5)
         {
-            var (part, whole) = Formatting.BytesOf(locale, bytes, own * 1024);
-            return (part, ReadoutRules.Split(whole).Unit);
+            var next = own * 1024;
+            return (LocaleFormat.Number(locale, Math.Max(0.1, Math.Round(bytes / next, 1, MidpointRounding.AwayFromZero)), 1), ReadoutRules.Split(Formatting.Bytes(locale, next)).Unit);
         }
 
         var size = ReadoutRules.Split(Formatting.Bytes(locale, bytes));
