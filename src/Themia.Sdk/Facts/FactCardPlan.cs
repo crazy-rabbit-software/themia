@@ -112,7 +112,7 @@ public static class FactCardPlan
     private static Dictionary<string, List<string>> Held(FactCard card)
     {
         var held = new Dictionary<string, List<string>>(StringComparer.CurrentCultureIgnoreCase);
-        FactWords?[] once = [card.Limit, card.Note, card.Level?.Said, (card.Graph as FactHistory)?.Peak, (card.Graph?.Longer as FactHistory)?.Peak];
+        FactWords?[] once = [card.Limit, card.Note, card.Level?.Said, (card.Graph as FactHistory)?.Peak, (card.Graph?.Longer as FactHistory)?.Peak, .. Ends(card.Picture)];
         foreach (var words in once.OfType<FactWords>().Concat(card.Off ?? []).Concat(card.Context).Concat(card.ContextTall ?? []).Concat(card.Line ?? []).Concat(card.Tile ?? []).Concat(card.Stack ?? []))
         {
             foreach (var wide in words.Held.Where(h => h.Ways.Count > 0))
@@ -136,6 +136,13 @@ public static class FactCardPlan
         }
 
         return held;
+
+        static IEnumerable<FactWords?> Ends(FactPicture? picture) => picture switch
+        {
+            FactRail rail => [rail.Left, rail.Right],
+            FactTicks ticks => [ticks.Left, ticks.Right, .. Ends(ticks.Longer)],
+            _ => [],
+        };
 
         void Names(IReadOnlyList<string> names, IReadOnlyList<string> widest)
         {
@@ -230,7 +237,7 @@ public static class FactCardPlan
         /// The height of the small picture on the narrow forms; 0 where the narrowest card of the form has no room for it: a picture that came
         /// with the width would take a line's place.
         /// </summary>
-        private double SmallHigh => FactPictures.Small(Small, w < G(100) ? G(60) - (2 * FamilySpace.S1) : G(100) - (2 * _s));
+        private double SmallHigh => FactPictures.Small(Small, w < G(100) ? G(60) - (2 * FamilySpace.S1) : Small is FactProbes ? G(100) : G(100) - (2 * _s));
 
         private FactGraph? Graph => _quiet || _off ? null : card.Graph;
 
@@ -348,7 +355,9 @@ public static class FactCardPlan
         /// <summary>The room a wording is given: its widest value's.</summary>
         private double Room(string way) => Wide(WidestOf(way));
 
-        private string WidestOf(string way) => held.TryGetValue(way, out var wider) ? wider.Append(way).MaxBy(Wide)! : way;
+        /// <summary>The widest a wording can be, written as it is: with a capital where it opens a line.</summary>
+        private string WidestOf(string way)
+            => held.TryGetValue(way, out var wider) ? wider.Select(t => way.Length > 0 && char.IsUpper(way[0]) ? FactCard.Capital(t) : t).Append(way).MaxBy(Wide)! : way;
 
         private double Wide(IReadOnlyList<FactRun> runs) => runs.Sum(r => measure(r.Text, r.Step));
 
@@ -510,8 +519,7 @@ public static class FactCardPlan
 
                 bool Stands(List<int> line, int at)
                 {
-                    var text = string.Join(", ", line.Select(piece => WidestOf(texts[piece])));
-                    return Wide(all[line[0]].AsIs ? text : FactCard.Capital(text)) <= Free(at);
+                    return Wide(string.Join(", ", line.Select((piece, i) => WidestOf(i == 0 && !all[piece].AsIs ? FactCard.Capital(texts[piece]) : texts[piece])))) <= Free(at);
                 }
             }
 
@@ -801,7 +809,7 @@ public static class FactCardPlan
                 var top = low ? under + (under - y > G(40) ? -1 : 2) : under + G(16 * lines) + FamilySpace.S1;
                 if (top + high <= h - 2 && top >= under - 1 + (lines * G(16)))
                 {
-                    _parts.AddRange(FactPictures.LaySmall(Small!, side, top, room, Role));
+                    _parts.AddRange(FactPictures.LaySmall(Small!, side, top, room, high, Role));
                 }
             }
         }
@@ -920,7 +928,7 @@ public static class FactCardPlan
                 var top = Math.Min(y + FamilySpace.S2, h - high - (probes ? 2 : FamilySpace.Inset));
                 if (top >= y)
                 {
-                    _parts.AddRange(FactPictures.LaySmall(Small!, probes ? 0 : _s, top, probes ? w : room, Role));
+                    _parts.AddRange(FactPictures.LaySmall(Small!, probes ? 0 : _s, top, probes ? w : room, high, Role));
                 }
             }
             else if (Own && h - y >= 22)
@@ -1049,7 +1057,7 @@ public static class FactCardPlan
                 if (high > 0)
                 {
                     end = FactPictures.Beside;
-                    _parts.AddRange(FactPictures.LaySmall(Small!, right - end, top + G(high > Line - 4 ? 32 : high > 4 ? 34 : 38), end, Role));
+                    _parts.AddRange(FactPictures.LaySmall(Small!, right - end, top + G(high > Line - 4 ? 32 : high > 4 ? 34 : 38), end, high, Role));
                     lead.AddRange(Lead);
                 }
                 else if (Note is { } note)
@@ -1120,7 +1128,7 @@ public static class FactCardPlan
 
             if (!_off)
             {
-                Ladder(_s, G(36 + (16 * Math.Max(1, lines))), room, wide, G(16 * (Math.Clamp(pieces, 1, 2) - Math.Max(1, lines))));
+                Ladder(_s, G(36 + (16 * Math.Max(1, lines))), room, wide, G(16 * Math.Max(0, Math.Clamp(pieces, 1, 2) - Math.Max(1, lines))));
             }
         }
 
@@ -1195,7 +1203,7 @@ public static class FactCardPlan
 
             void Slot(FactPicture drawn)
             {
-                var laid = FactPictures.Lay(drawn, x, y, room, Role, measure);
+                var laid = FactPictures.Lay(drawn, x, y, room, Role, measure, Room);
                 _parts.AddRange(laid);
                 foreach (var label in laid.OfType<FactText>())
                 {

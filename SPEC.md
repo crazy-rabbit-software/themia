@@ -12557,6 +12557,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   value moves. A figure, a phrase and a row say how wide they can get (`Held`, and `HeldNames`
   for a name that holds a day), a level's word has the room of every word its reading can get
   (`FactLevels`); the present text is written in that room. Without it a text is as wide as it is. Tests `FactCardPlanTests.S21976_`.
+  The words at a rail's or a strip's ends are held too, and a held wording that opens a line is measured with its capital.
 - **[S-21970]** **Two styles**: **Card** and, on a drive's used and free and a battery's health only (a share of a whole that does not change),
   **Gauge** (natural 160 x 130; the arc in the level's colour, a mark at each level, the figure and the name; under 100 x 90 it is the card).
   Only those three configs have a style (`IMetricStyle`); every other card has none, in its config or on its page. Tests `MetricRulesTests.S21970_`, `MetricFitTests.S21970_`.
