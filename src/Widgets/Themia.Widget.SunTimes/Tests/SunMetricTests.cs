@@ -30,7 +30,7 @@ public sealed class SunMetricTests
 
     [Fact]
     public void S11115_inside_the_polar_circle_a_rise_or_set_that_does_not_happen_is_no_reading_with_its_reason()
-        => Assert.All([SunTimeKind.Sunrise, SunTimeKind.Sunset], k => Assert.Equal("light all day", Assert.Single(SunTimeRules.Card(k, Noon, 78.2, 15.6, Zone).Off!).Ways[0]));
+        => Assert.All(new[] { SunTimeKind.Sunrise, SunTimeKind.Sunset }, k => Assert.Equal("light all day", Assert.Single(SunTimeRules.Card(k, Noon, 78.2, 15.6, Zone).Off!).Ways[0]));
 
     [Fact]
     public void S22445_every_time_holds_in_every_box_and_only_daylight_has_a_year()

@@ -1,4 +1,5 @@
 using Themia.Core.Astronomy;
+using Themia.Core.Localization;
 using Themia.Sdk.Facts;
 using Themia.Tests;
 using Xunit;
@@ -6,6 +7,7 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>[S-22441] [S-22442] What a card about the sun says: the next moment, its reason, the weeks ahead, the day's length.</summary>
+[Collection(GlobalLocaleCollection.Name)]
 public sealed class SunCardsTests
 {
     /// <summary>Central Europe's clock, without the machine's zone.</summary>
@@ -176,6 +178,26 @@ public sealed class SunCardsTests
 
                 FactPlans.Hold(SunCards.Daylight(days, ["Daylight"], year: true));
             }
+        }
+    }
+
+    [Fact]
+    public void S22441_a_24_hour_clock_and_german_lengths_hold_in_every_box_too()
+    {
+        try
+        {
+            Strings.SetLocale(Locale.De);
+            foreach (var hour in new[] { 0, 10, 23 })
+            {
+                var days = Days(hour, 42);
+                Assert.All(Enum.GetValues<SunMoment>(), m => Assert.DoesNotContain("M", Card(m, days).Figures[0].Text, StringComparison.Ordinal));
+                Assert.All(Enum.GetValues<SunMoment>(), m => FactPlans.Hold(Card(m, days)));
+                FactPlans.Hold(SunCards.Daylight(days, ["Tageslicht"], year: true));
+            }
+        }
+        finally
+        {
+            Strings.SetLocale(Locale.En);
         }
     }
 }
