@@ -152,6 +152,20 @@ public sealed class ForecastPlanTests
 
     private static string[] Words(IEnumerable<ForecastCell> cells) => [.. cells.Where(c => c.Text is not null).Select(c => c.Text!.Words)];
 
+    /// <summary>At any text size the narrowest card says the day's high: with no room for its words the reading stays and the day's name goes.</summary>
+    [Theory]
+    [InlineData(1)]
+    [InlineData(1.25)]
+    [InlineData(1.6)]
+    public void S21211_a_narrow_card_never_loses_its_reading(double text)
+    {
+        for (var width = 40; width < 100; width++)
+        {
+            var words = AnswerPlan.Lay(ForecastSheet.Small(Week, null), new AnswerBox(width, 160), (says, step) => Measure(says, step) * text).Pieces.Where(p => p.Text is not null).ToList();
+            Assert.True(words.Any(p => p.Text!.Words.Contains(WeatherReport.Degrees(Week.Days[0].High), StringComparison.Ordinal) && p.Right <= width), $"{width}: {string.Join(" / ", words.Select(w => w.Text!.Words))}");
+        }
+    }
+
     [Fact]
     public void S21212_a_row_says_more_the_wider_it_is()
     {

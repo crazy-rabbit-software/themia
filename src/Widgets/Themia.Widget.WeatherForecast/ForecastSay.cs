@@ -219,7 +219,7 @@ public static class ForecastSheet
             Tag = [both, WeatherReport.Degrees(day.High)],
             PairName = [name],
             PairValue = [both],
-            Stack = [AnswerLine.Pictured, AnswerLine.Caption(name), AnswerLine.Caption(both)],
+            Stack = [AnswerLine.Pictured, AnswerLine.Caption(name), new AnswerLine([both, WeatherReport.Degrees(day.High)], AnswerType.CaptionStrong)],
             TwoLines = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Strong(both)],
             Tile = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Title(both), AnswerLine.Caption(now) with { Role = ColourRole.TextPrimary }, AnswerLine.Caption(next)],
             Answer = now,
