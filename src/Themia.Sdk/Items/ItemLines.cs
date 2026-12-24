@@ -36,12 +36,12 @@ public static class ItemLeads
 
     /// <summary>
     /// The side in an item <paramref name="width"/> wide: whole from <see cref="ItemRows.Narrow"/>; under it the lead leaves so the
-    /// name keeps the room, but one that <paramref name="keeps"/> (a task's ring, a file's or a program's icon) stays at 16 down to
-    /// <see cref="ItemRows.Slim"/>.
+    /// name keeps the room, but one that <paramref name="keeps"/> stays at 16: a file's or a program's icon down to
+    /// <see cref="ItemRows.Slim"/>, a mark (a task's ring: what is pressed to tick it) at every width, the words cut instead.
     /// </summary>
     public static double SideAt(ItemLeadKind kind, ItemDensity density, double width, bool keeps)
         => width >= ItemRows.Narrow ? Side(kind, density)
-            : keeps && width >= ItemRows.Slim && kind != ItemLeadKind.None ? FamilyShape.Icon : 0;
+            : keeps && (kind == ItemLeadKind.Mark || (width >= ItemRows.Slim && kind != ItemLeadKind.None)) ? FamilyShape.Icon : 0;
 
     /// <summary>Where the text starts, from the item's left edge, after a lead of <paramref name="side"/>: 12, 36 or 52.</summary>
     public static double TextStart(double side) => FamilySpace.Inset + (side > 0 ? side + FamilySpace.GlyphGap : 0);
@@ -169,7 +169,7 @@ public sealed record ItemLines
     /// <summary>What leads it (every item of a list alike).</summary>
     public ItemLeadKind Lead { get; init; }
 
-    /// <summary>Its lead stays at 16 between 160 and 239 wide: a task's ring, a file's icon, a program's icon.</summary>
+    /// <summary>Its lead stays at 16 under 240 wide: a file's and a program's icon down to 160, a task's ring at every width (<see cref="ItemLeads.SideAt"/>).</summary>
     public bool KeepsLead { get; init; }
 
     /// <summary>

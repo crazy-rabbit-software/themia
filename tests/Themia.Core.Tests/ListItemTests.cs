@@ -340,6 +340,23 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S21596_a_tasks_ring_stands_at_every_width_and_its_words_are_cut()
+    {
+        foreach (var density in Sizes)
+        {
+            foreach (var width in Enumerable.Range(40, 561))
+            {
+                foreach (var title in new[] { "Call", "Reply to the landlord about the heating" })
+                {
+                    var lay = Lay(new Item("t", title, new ItemLead("")) { Lines = new ItemLines { Lead = ItemLeadKind.Mark, KeepsLead = true } }, density, width);
+                    Assert.True(lay.Lead is { Width: 16, Height: 16 } ring && ring.X >= 0 && ring.X + 16 <= width, $"{density} at {width}");
+                    Assert.True(lay[ItemPieceAt.Name] is not { } name || (name.Box.X >= lay.Lead!.Value.X + 16 && name.Box.Width >= RowNarrow.NameLeast), $"{density} at {width}");
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S21596_a_readings_place_follows_neither_its_digits_nor_a_status_word_in_the_list()
     {
         Item Pen(double share) => new("p", "Surface Slim Pen", End: ItemEnd.Percent(Locale.En, share)) { Lines = new ItemLines { Second = new ItemLine([new ItemFact("Pen · Low"), new ItemFact("Low")]), Third = new ItemLine([new ItemFact("Pen · Low"), new ItemFact("Low")]) } };

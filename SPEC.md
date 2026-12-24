@@ -17343,7 +17343,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   kind asks. Dense: at the right of line 2, 60 long, from 400 wide 120. Regular: from the text's start to the right inset.
 - **[S-21596]** **A narrow card.** Under 240 wide the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and every other right part
   leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Under 160: the name and the left of
-  its second line; a reading stays, as on the card's tile: in Compact where 32 are left for the name (so "100 %" from 110; judged by the list's
+  its second line, and still a task's ring, for it is what ticks the task (the words are cut instead); a reading stays, as on the card's tile: in Compact where 32 are left for the name (so "100 %" from 110; judged by the list's
   widest reading, never by a status word beside it), else on the last line, before what
   stands there if that does not fit whole beside it. The heights stay. A kind may say other facts there (`ItemLines.Slim`).
   A kind whose narrow lines say the end themselves states it (`ItemLines.SaysEnd`: a phone number under the name, at the left).

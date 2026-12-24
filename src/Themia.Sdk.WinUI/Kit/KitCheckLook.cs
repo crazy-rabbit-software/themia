@@ -46,7 +46,7 @@ public sealed class KitCheckLook : IKitLook
         // [S-17332] A density's row is the item base's: the check its lead, the words on its face.
         if (plan.Density is { } density)
         {
-            // The ring is 16 in every item size ([S-21591]); under 240 it stays, so a task can always be ticked.
+            // The ring is 16 in every item size ([S-21591]); it stays at every width, so a task can always be ticked.
             var check = Marker(done, item.Lead.Tone);
             draw.Check(check);
             var row = KitItemFace.Draw(item, draw, density, _ => check, ItemLeadKind.Mark);

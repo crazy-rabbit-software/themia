@@ -227,7 +227,7 @@ public static class ItemRows
         var narrow = width < Narrow;
 
         // Too narrow for a word: the lead alone, in the middle.
-        if (width < RowNarrow.Named(0) && item.Lead is not null && lines.Lead != ItemLeadKind.None)
+        if (width < RowNarrow.Named(narrow ? ItemLeads.SideAt(lines.Lead, density, width, lines.KeepsLead) : 0) && item.Lead is not null && lines.Lead != ItemLeadKind.None)
         {
             var alone = Math.Min(Math.Max(FamilyShape.Icon, ItemLeads.Side(lines.Lead, density)), Math.Min(FamilySpace.Within(width), height));
             return new ItemRowLay([]) { Lead = new GraphBox(Whole((width - alone) / 2), Whole((height - alone) / 2), alone, alone), TextStart = 0 };
