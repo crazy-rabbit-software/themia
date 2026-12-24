@@ -141,6 +141,10 @@ public sealed class StockFactsTests
         Assert.Equal((421.3, 3, "High 421.30", "High 421.30 at 7:00 PM"), (history.High!.Value, history.High.Index, history.High.Text, history.High.Timed));
         Assert.Equal((410.5, 2, "Low 410.50"), (history.Low!.Value, history.Low.Index, history.Low.Text));
 
+        // Under what the shares are worth the highest says it is one share's; the lowest beside it need not.
+        var held = Of(Quote(), new StockConfig { SharesOwned = 10 }).History;
+        Assert.Equal(("High 421.30 per share", "Low 410.50"), (held.High!.Text, held.Low!.Text));
+
         // Nothing moved: no highest and no lowest.
         var flat = Quote() with { Bars = [new(At(21, 16), 5), new(At(21, 17), 5)] };
         Assert.Null(Of(flat).History.High);
@@ -215,7 +219,7 @@ public sealed class StockFactsTests
     public void S21111_the_gain_since_the_shares_were_bought_comes_first_in_its_own_colour()
     {
         var up = Of(Quote(-1.51), new StockConfig { SharesOwned = 10, BuyPrice = 356 }).Facts;
-        Assert.Equal([new StockFact("Total gain", "+626.20 · +17.59%", ColourRole.Gain) { Brief = "Gain", BriefValue = "+626.20", Held = "−4,186.20" }, new StockFact("Bought at", "356.00")], up.Take(2));
+        Assert.Equal([new StockFact("Total gain", "+626.20 · +17.59%", ColourRole.Gain) { Brief = "Gain", BriefValue = "+626.20", Held = "−88,888.88" }, new StockFact("Bought at", "356.00")], up.Take(2));
         Assert.Equal(ColourRole.Critical, Of(Quote(), new StockConfig { SharesOwned = 10, BuyPrice = 500 }).Facts[0].Role);
 
         // One without the other says nothing.
@@ -257,6 +261,19 @@ public sealed class StockFactsTests
     {
         var then = StockFactRules.At(Of(Quote(-1.5), new StockConfig { SharesOwned = 10 }), "4,120.00", "412.00", "14:35");
         Assert.Equal(("4,120.00", "14:35", "412.00", ColourRole.Critical), (then.Figure, then.Change.Instead, then.Detail, then.Trend));
+    }
+
+    [Theory]
+    [InlineData(0.987, "88,888.88")]
+    [InlineData(418.62, "88,888.88")]
+    [InlineData(9999.0, "88,888.88")]
+    [InlineData(12_345.6, "888,888.88")]
+    public void S21125_every_worth_under_100_000_is_held_at_one_width_a_longer_at_its_own(double price, string held)
+    {
+        var facts = Of(Quote(price: price), new StockConfig { SharesOwned = 10 });
+        Assert.Equal(held, facts.FigureHeld);
+        Assert.Equal("10 × 88,888.88", facts.DetailHeld);
+        Assert.Equal("88,888", facts.ShortHeld);
     }
 
     [Theory]

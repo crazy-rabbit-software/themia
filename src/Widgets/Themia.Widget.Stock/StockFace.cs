@@ -21,6 +21,7 @@ internal sealed partial class StockFace : PlacedPanel
     private readonly TextRuler _ruler = new();
     private readonly List<TextBlock> _lines = [];
     private readonly List<FactRowsView> _rows = [];
+    private readonly List<Border> _plates = [];
     private readonly TrendFace _trend = new() { FlowDirection = FlowDirection.LeftToRight };
     private readonly FontIcon _stale = Family.Glyph(Glyphs.Warning, FamilyShape.Icon, ColourRole.Caution);
 
@@ -87,6 +88,20 @@ internal sealed partial class StockFace : PlacedPanel
             Put(_lines[i], plan.Lines[i].Box);
         }
 
+        for (var i = 0; i < plan.Plates.Count; i++)
+        {
+            while (_plates.Count <= i)
+            {
+                // Behind the words, whichever came first.
+                var plate = new Border { CornerRadius = new CornerRadius(FamilyShape.Radius), IsHitTestVisible = false };
+                Canvas.SetZIndex(plate, -1);
+                _plates.Add(plate);
+            }
+
+            _plates[i].Background = Family.Brush(plan.Plates[i].Ground);
+            Put(_plates[i], plan.Plates[i].Box);
+        }
+
         if (plan.Stale is { } glyph)
         {
             Put(_stale, glyph);
@@ -112,10 +127,10 @@ internal sealed partial class StockFace : PlacedPanel
         }
     }
 
-    /// <summary>A fact as a shared row with its shorter ways to be said, a gain's or a loss's value in its colour.</summary>
-    private static FactRow Row(StockFact fact)
+    /// <summary>A fact as a shared row with its shorter ways to be said, a gain's or a loss's value in its colour; [S-21128] on no card its sign alone says which.</summary>
+    private FactRow Row(StockFact fact)
     {
-        FactValue Value(string text) => fact.Role == ColourRole.TextPrimary ? FactValue.Plain(text) : FactValue.Plain(text).In(fact.Role);
+        FactValue Value(string text) => _bare || fact.Role == ColourRole.TextPrimary ? FactValue.Plain(text) : FactValue.Plain(text).In(fact.Role);
         FactValue[] values = fact.BriefValue.Length > 0 ? [Value(fact.Value), Value(fact.BriefValue)] : [Value(fact.Value)];
         return new FactRow(fact.Name, values) { Shorter = fact.Brief.Length > 0 ? [fact.Brief] : [] };
     }

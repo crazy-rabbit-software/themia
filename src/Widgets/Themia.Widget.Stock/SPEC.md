@@ -50,7 +50,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   under the price.)*
 - **[S-20090]** **Never two rows that say the same** (owner, 2026-12-22, WR-133: "the stock widget should show its holdings as the
   main entry and then the price somewhere smaller. it should not show two rows in any of the cases."): with **Shares owned** set the
-  headline is what they are worth and the price is a small fact beside or under the change ("10 × 418.62", [S-21101]).
+  headline is what they are worth and the price is a small fact beside the headline or under the change ("10 × 418.62", [S-21101]).
 - **[S-20091]** *(Replaced 2026-12-23 by [S-21101].)* A price quoted in pence is in pounds already, the worth's own currency (root
   [S-20920]; test `S20091_`).
 - **[S-20092]** *(Retired 2026-12-23 with the thin row and the tile.)*
@@ -99,7 +99,8 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   it reads 0.00%; the span always secondary. A day is named by the last trade's own day in the user's zone (today, yesterday,
   Friday, a date after six days), in the word where the change stands whole with it, else a weekday in its short form ("Fri"); yesterday and today have none, so one
   change has one word in every card and the last trade says the same one: today is the word from the first trade of a session on; a coin's day is 24 hours; a longer timeframe is its length ("in 3 months"). (Tests `S21103_`.)
-- **[S-21104]** **The history**: the timeframe's closes, oldest first, or the pair's days; its highest and lowest with their times;
+- **[S-21104]** **The history**: the timeframe's closes, oldest first, or the pair's days; its highest and lowest with their times
+  (under a worth the highest says once that it is one share's: "High 421.30 per share");
   what the change counts from ("Previous close 412.40", "3 months ago 398.10"): a day's only where the source sends the close before
   it, never its first bar; the times along the foot on full hours, days, months or years. Fewer than two bars: no graph. (Tests
   `S21104_`.)
@@ -114,7 +115,8 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   state's place, the glyph last, why on its hover; without a bar the glyph ends the first line, and the smallest cards dim the change to
   tertiary instead. (Test `S21107_`.)
 - **[S-21108]** **The title bar** is the lists' own ([S-18800]; `IHeaded`, `HeadFrame`): the logo ([S-17708]), the symbol, a coin's
-  name or the pair ("CHF to EUR"), the company after it in secondary where it fits whole, the state at the end. Rolled up it shows
+  name or the pair ("CHF to EUR"), under a worth the company after it in secondary where it fits whole (without shares the body says it,
+  [S-21129]), the state at the end. Rolled up it shows
   the headline. The body never repeats the name, with the bar hidden neither.
 - **[S-21109]** **A rate's facts**: the change is over the table's days (90), never the day's alone, which a reference rate barely
   moves; under 0.1 % it is said to be about the same, uncoloured. **Since** the working day before is a named fact, and what one of
@@ -128,29 +130,41 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   (Test `S21100_`.)
 - **[S-21120]** **One arrangement** (`StockForms.Plan`: a box and the facts in, every part with its place and type out; WR-171). By the
   box alone: **one figure** (under 50 wide), **one line** (under 50 high), **three short lines** (under 100 wide; the graph at the foot
-  from 100 high), **a row** (under 100 high: the name and the detail, the headline and the change at the end, a small line between
-  them), **a small card** (under 130 high or 180 wide: name, headline, change, graph) and, under the title bar from 180 x 130, **the
-  panel**: the headline at 28, the change, the graph from edge to edge to the foot. Nothing is scaled: a part steps down to the
+  from 100 high), **a row** (under 100 high: the name and the detail, at every width the headline and the change under it at the end, a small
+  line between them), **a small card** (under 130 high or 180 wide: name, headline, change, graph) and, under the title bar from 180 x 130, **the
+  panel**: the headline at 28 with one more fact at its end on its baseline (what is held at which price, a rate the other way round, else the company), the
+  change, the graph from edge to edge to the foot. Where that fact does not stand whole beside the headline it has a line of its own under the
+  change, and in a card under 240 high the headline is then at 20. Nothing is scaled: a part steps down to the
   next type, and what does not fit whole is left out. Every place is a whole DIP, no part stands over another, and a larger card
   never says less; walked over every size to 800 (tests `S21120_`). Lengths that hold text grow with Windows' text size.
 - **[S-21121]** **The graph** is the shared chart: from 190 high its highest and lowest with a dot each (their times from 340 wide),
   from 280 high or 560 wide a dashed line at what the change counts from and the times along the foot (3, from 500 wide 5). Over a small row
-  and beside the words of a wide, low card it is the line without its wash. (Test `S21121_`.)
+  and beside the words of a wide, low card it is the line without its wash. In a larger card it is never lower, but for the title bar's 30 and for a
+  named fact that joined; from 560 wide it stands beside the words or under them, wherever it is larger. (Tests `S21121_`.)
 - **[S-21122]** **A wide, low card has two columns**: the words' 240 from the inset, the graph's
-  from 24 after them to the card's end. **The named facts** are the shared rows: at the end of a card from 560 wide and 260 high, under the headline of one from
+  from 24 after them to the card's end. **The named facts** are the shared rows: at the end of a card from 560 wide and 260 high (higher where the graph would be smaller so), a rate's currencies always first, under the headline of one from
   340 high (a rate's currencies from 280, in two columns from 340 wide once every one stands whole in half the width), beside the graph of a wide, low one. No row takes the
   graph's last 96. In a narrow card a row takes its shorter words ("Hours", "Traded", "USD"); one with no room for those is left out whole. (Test `S21122_`.)
 - **[S-21123]** **What a line and a row say is one ladder**, least first, each step all of the one before and one thing more: the name
   and the change to one decimal; the headline rounded; the glyph of an old answer; the headline whole; the change with its span, with its
   money; the currency. A card takes the highest step it holds, so growing never costs it anything; a line too low for the body's type
-  says what the higher one says. In a row from 260 wide what is held (else the company) and then the small line join only under the whole ladder. The
+  says what the higher one says. In a row what is held and then the small line join only under the whole ladder, the company only where the line keeps its whole 120. The
   larger cards let the change go the same way back: its span's length, its money, its span, the type before the money. A long name
   is cut before anything beside it goes. (Tests `S21123_`, `S21120_`.)
 - **[S-21124]** **The dashed line's words** stand where nothing else is, at its end or its start, over or under it; with no free place
   they are the first named fact where the card has a row more for it, else they are left out.
 - **[S-21125]** **No part comes or goes with a digit.** What a card has room for is measured at the widest each live text can become:
-  a percentage as "−88.88%" (a rate's "−8.88%"), the money moved as a tenth of the headline, the day as the language's longest
-  weekday, a time as the widest on the user's clock (`HeldTime`). A rarer, wider value counts as itself. (Test `S21125_`.)
+  every worth and price under 100,000 as "88,888.88" (rounded "88,888"), a longer one and a rate at its own count of digits, a percentage as
+  "−88.88%" (a rate's "−8.88%"), the money moved as a tenth of the headline, the day as the language's longest
+  weekday, a time as the widest on the user's clock (`HeldTime`). A rarer, wider value counts as itself. (Tests `S21125_`.)
+- **[S-21127]** **A rate names both its currencies wherever it says its figure beside a word** ("1 CHF", "1.0739 EUR"), and a currency's code is never
+  cut. A line too short for the caption's type says both in a smaller type, or on two lines where it has the height; a card with room for neither is
+  the figure alone, as the least card is. (Test `S21127_`.)
+- **[S-21128]** **On no card a coloured change lies on a plate** of its colour's own ground (`ColourRole.GainGround`, [S-21126], `CriticalGround`), 4 wider at
+  each side: green or red is never on a bare wallpaper. The room for it is kept whatever the change's colour is. A named gain is primary there, its
+  sign says which. (Test `S21128_`.)
+- **[S-21129]** **Without shares the company stands in the body** at every size that has it, with the title bar over it too: cut before it is left out, and
+  never given up for the bar's state. (Test `S21129_`.)
 
 ## A stock
 

@@ -43,7 +43,9 @@ internal sealed partial class StockView
 
         _frame.Retitle();
         var own = _config.Head.Title.Length > 0;
-        _frame.Head.More = own ? string.Empty : facts.Name;
+
+        // [S-21129] Without shares the body says the company, at every size.
+        _frame.Head.More = own || facts.Detail.Length == 0 ? string.Empty : facts.Name;
         var stale = facts.Stale.Length > 0;
         _frame.Head.Phrase = ItemFact.Of(stale ? facts.Stale : facts.State);
         _old.Visibility = stale ? Visibility.Visible : Visibility.Collapsed;

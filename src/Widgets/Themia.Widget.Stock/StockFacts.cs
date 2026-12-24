@@ -91,8 +91,8 @@ public sealed record StockFacts
     /// <summary>What stands after the bar's name where it fits whole: the company. Also a row's second line without shares.</summary>
     public string Name { get; init; } = string.Empty;
 
-    /// <summary>A row's second line where it is no company: "buys", between "1 CHF" and what it buys.</summary>
-    public string Verb { get; init; } = string.Empty;
+    /// <summary>[S-21127] The name is fixed words that name one of two currencies: it is never cut, and the other stands wherever the headline does.</summary>
+    public bool Pair { get; init; }
 
     /// <summary>The bar's right end: "Opens 15:30", "Rate of 22 Dec"; empty where the source says nothing.</summary>
     public string State { get; init; } = string.Empty;
@@ -102,6 +102,15 @@ public sealed record StockFacts
 
     /// <summary>The headline: what the shares are worth, the price without shares, the rate.</summary>
     public required string Figure { get; init; }
+
+    /// <summary>[S-21125] The widest <see cref="Figure"/>, <see cref="Short"/> and <see cref="Detail"/> can become; empty: themselves.</summary>
+    public string FigureHeld { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="FigureHeld"/>
+    public string ShortHeld { get; init; } = string.Empty;
+
+    /// <inheritdoc cref="FigureHeld"/>
+    public string DetailHeld { get; init; } = string.Empty;
 
     /// <summary>The headline's currency.</summary>
     public string Unit { get; init; } = string.Empty;
@@ -187,6 +196,8 @@ public static class StockFactRules
         var figure = worth is { } sum ? StockHolding.Sum(locale, sum with { Currency = string.Empty }) : price;
         var shown = worth?.Value ?? quote.Price;
         var tight = Rounded(locale, quote.ChangePercent);
+        var amount = worth is null ? string.Empty : StockHolding.AmountShown(locale, owned!.Value);
+        var rounded = Short(locale, shown);
         var state = State(locale, config, quote, now, zone);
         return new StockFacts
         {
@@ -197,8 +208,10 @@ public static class StockFactRules
             State = state,
             Stale = stale,
             Figure = figure,
+            FigureHeld = Wider(LocaleFormat.Number(locale, HeldSum, 2), figure),
             Unit = unit,
-            Short = Short(locale, shown),
+            Short = rounded,
+            ShortHeld = Wider(LocaleFormat.Number(locale, Math.Floor(HeldSum), 0), rounded),
             Tight = tight,
             TightRole = role,
             Tiny = Tiny(locale, quote.ChangePercent),
@@ -207,21 +220,28 @@ public static class StockFactRules
             Third = tight,
             ThirdRole = role,
             Change = percent.Length == 0 ? StockChange.None : new StockChange(money, percent, span, brief, role) { Held = Widest(locale, config, coin, worth is null ? MarketQuote.PriceDecimals(quote.Price ?? 0, quote.PriceHint) : StockHolding.MoneyDecimals, shown, money, span, brief) },
-            Detail = worth is null ? string.Empty : StockStr.Stocks_Detail_Shares.Format(locale, ("amount", StockHolding.AmountShown(locale, owned!.Value)), ("price", price)),
-            History = History(locale, config, quote, coin, zone),
+            Detail = worth is null ? string.Empty : StockStr.Stocks_Detail_Shares.Format(locale, ("amount", amount), ("price", price)),
+            DetailHeld = worth is null ? string.Empty : StockStr.Stocks_Detail_Shares.Format(locale, ("amount", amount), ("price", Wider(LocaleFormat.Number(locale, HeldSum, 2), price))),
+            History = History(locale, config, quote, coin, worth is not null, zone),
             Facts = Facts(locale, config, quote, coin, now, zone),
             Tooltip = Tooltip(locale, config, name, quote, worth, now, zone),
         };
     }
 
+    /// <summary>[S-21125] The room every sum under 100,000 is given.</summary>
+    private const double HeldSum = 88_888.88;
+
+    /// <summary>The wider of a class's widest number and <paramref name="text"/> at its own count of digits.</summary>
+    private static string Wider(string held, string text) => FigureTemplate.Of(text) is var own && own.Length > held.Length ? own : held;
+
     /// <summary>
-    /// [S-21125] The change at its widest: a percentage of two figures and two decimals, a tenth of what is <paramref name="shown"/> in
-    /// money, the longest weekday. A change under it leaves the card as it is; a rarer, wider one counts as itself.
+    /// [S-21125] The change at its widest: a percentage of two figures and two decimals, in money a tenth of what every sum under 100,000 is held
+    /// at (of a larger one, a tenth of what is <paramref name="shown"/>), the longest weekday. A rarer, wider change counts as itself.
     /// </summary>
     private static StockChange Widest(Locale locale, StockConfig config, bool coin, int decimals, double? shown, string money, string span, string brief)
     {
         var figures = Math.Max(1, (int)Math.Floor(Math.Log10(Math.Max(1, Math.Abs(shown ?? 0)))));
-        var most = Signed(locale, -Math.Round(8.0 / 9 * Math.Pow(10, figures), decimals, MidpointRounding.ToZero), decimals);
+        var most = Wider(Signed(locale, -8_888.88, 2), Signed(locale, -Math.Round(8.0 / 9 * Math.Pow(10, figures), decimals, MidpointRounding.ToZero), decimals));
         var day = config.Range == QuoteRange.Day && !coin && span.Length > 0;
         var today = StockStr.Stocks_Span_Today.Text(locale);
         return new StockChange(
@@ -338,7 +358,7 @@ public static class StockFactRules
         // [S-21111] What the holding gained comes first.
         if (StockHolding.Gain(config.SharesOwned, quote.Price, config.BuyPrice, quote.Currency) is { } gain)
         {
-            facts.Add(new(StockStr.Stocks_Fact_TotalGain.Text(locale), $"{Signed(locale, gain.Sum.Value, StockHolding.MoneyDecimals)} · {Percent(locale, gain.Percent, 2)}", RoleOf(gain.Percent, 2)) { Brief = StockStr.Stocks_Fact_TotalGainBrief.Text(locale), BriefValue = Signed(locale, gain.Sum.Value, StockHolding.MoneyDecimals), Held = Signed(locale, -(config.SharesOwned!.Value * quote.Price!.Value), StockHolding.MoneyDecimals) });
+            facts.Add(new(StockStr.Stocks_Fact_TotalGain.Text(locale), $"{Signed(locale, gain.Sum.Value, StockHolding.MoneyDecimals)} · {Percent(locale, gain.Percent, 2)}", RoleOf(gain.Percent, 2)) { Brief = StockStr.Stocks_Fact_TotalGainBrief.Text(locale), BriefValue = Signed(locale, gain.Sum.Value, StockHolding.MoneyDecimals), Held = Wider(Signed(locale, -HeldSum, StockHolding.MoneyDecimals), Signed(locale, -(config.SharesOwned!.Value * quote.Price!.Value), StockHolding.MoneyDecimals)) });
             facts.Add(new(StockStr.Stocks_Fact_BoughtAt.Text(locale), MarketQuote.Price(locale, config.BuyPrice, quote.PriceHint)));
         }
 
@@ -369,8 +389,11 @@ public static class StockFactRules
         return facts;
     }
 
-    /// <summary>[S-21104] The bars as the graph's history. The service puts what the change counts from in front of the first bar, at that bar's own time.</summary>
-    private static StockHistory History(Locale locale, StockConfig config, TickerQuote quote, bool coin, TimeZoneInfo zone)
+    /// <summary>
+    /// [S-21104] The bars as the graph's history. The service puts what the change counts from in front of the first bar, at that bar's own time.
+    /// <paramref name="held"/>: the headline is a worth, so the highest says it is one share's.
+    /// </summary>
+    private static StockHistory History(Locale locale, StockConfig config, TickerQuote quote, bool coin, bool held, TimeZoneInfo zone)
     {
         var bars = quote.Bars;
         if (bars.Count < 2)
@@ -393,7 +416,7 @@ public static class StockFactRules
         var (high, low) = Ends(
             periods is null ? [.. traded.Select(b => b.Close)] : [.. periods.Select(p => p.High)],
             periods is null ? [.. traded.Select(b => b.Close)] : [.. periods.Select(p => p.Low)],
-            offset, Written, When, config.Range == QuoteRange.Day, locale);
+            offset, Written, When, config.Range == QuoteRange.Day, locale, held);
         var counted = config.Range != QuoteRange.Day || anchored || coin;
         var word = config.Range != QuoteRange.Day ? Ago(locale, config.Range)
             : coin ? LocaleFormat.Relative(locale, RelativeUnit.Hour, -24)
@@ -553,6 +576,7 @@ public static class StockFactRules
         var day = LocaleFormat.Date(locale, rate.Date, DateStyle.MonthDayShort);
         var figure = ExchangeRules.Format(locale, rate.Rate);
         var small = LocaleFormat.Number(locale, rate.Rate, rate.Rate < 10 ? 3 : rate.Rate < 100 ? 2 : 1);
+        var tiny = LocaleFormat.Number(locale, rate.Rate, rate.Rate < 100 ? 1 : 0);
         var whole = rate.History.Count > 1 ? MarketQuote.PercentChange(rate.History[^1], rate.History[0]) : null;
         var span = Days(locale, rate);
         var ago = LocaleFormat.Relative(locale, RelativeUnit.Day, -DayCount(rate));
@@ -566,24 +590,30 @@ public static class StockFactRules
             facts.Add(new(StockStr.Stocks_Rate_Since.Format(locale, ("date", LocaleFormat.Date(locale, days[^2], DateStyle.MonthDayShort))), Percent(locale, since, 2)));
         }
 
+        var inverse = rate.Rate > 0
+            ? StockStr.Stocks_Rate_Inverse.Format(locale, ("code", quote), ("rate", ExchangeRules.Format(locale, 1 / rate.Rate)), ("quote", basis))
+            : string.Empty;
         return new StockFacts
         {
             Title = one,
             Heading = StockStr.Stocks_Rate_OneIn.Format(locale, ("code", basis), ("quote", quote)),
             Bar = Pair(locale, basis, quote),
-            Verb = StockStr.Stocks_Rate_Buys.Text(locale),
+            Pair = true,
             State = StockStr.Stocks_Rate_Of.Format(locale, ("date", day)),
             Stale = stale,
             Figure = figure,
+            FigureHeld = FigureTemplate.Of(figure),
             Unit = quote,
             Short = small,
+            ShortHeld = FigureTemplate.Of(small),
             Tight = small,
-            Tiny = LocaleFormat.Number(locale, rate.Rate, rate.Rate < 100 ? 1 : 0),
+            TightHeld = FigureTemplate.Of(small),
+            Tiny = tiny,
+            TinyHeld = FigureTemplate.Of(tiny),
             Third = quote,
             Change = change,
-            Detail = rate.Rate > 0
-                ? StockStr.Stocks_Rate_Inverse.Format(locale, ("code", quote), ("rate", ExchangeRules.Format(locale, 1 / rate.Rate)), ("quote", basis))
-                : string.Empty,
+            Detail = inverse,
+            DetailHeld = FigureTemplate.Of(inverse),
             History = RateHistory(locale, rate, ago),
             Facts = facts,
             Others = Others(locale, table, basis, quote),
@@ -738,7 +768,7 @@ public static class StockFactRules
     }
 
     /// <summary>The highest and the lowest, the first of equals; none where nothing moved.</summary>
-    private static (StockMark? High, StockMark? Low) Ends(IReadOnlyList<double> highs, IReadOnlyList<double> lows, int offset, Func<double, string> written, Func<int, string> when, bool day, Locale locale)
+    private static (StockMark? High, StockMark? Low) Ends(IReadOnlyList<double> highs, IReadOnlyList<double> lows, int offset, Func<double, string> written, Func<int, string> when, bool day, Locale locale, bool held = false)
     {
         var (high, low) = (0, 0);
         for (var i = 1; i < highs.Count; i++)
@@ -753,7 +783,7 @@ public static class StockFactRules
         }
 
         string Timed(string text, int index) => (day ? StockStr.Stocks_Mark_At : StockStr.Stocks_Mark_On).Format(locale, ("mark", text), ("time", when(index)));
-        var top = StockStr.Stocks_Mark_High.Format(locale, ("value", written(highs[high])));
+        var top = (held ? StockStr.Stocks_Mark_HighShare : StockStr.Stocks_Mark_High).Format(locale, ("value", written(highs[high])));
         var foot = StockStr.Stocks_Mark_Low.Format(locale, ("value", written(lows[low])));
         return (new StockMark(highs[high], high + offset, top, Timed(top, high)), new StockMark(lows[low], low + offset, foot, Timed(foot, low)));
     }

@@ -226,7 +226,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
                     StockStr.Stocks_Rate_OneIn.Format(("code", basis), ("quote", quote)),
                     StockFactRules.Pair(locale, basis, quote),
                     string.Empty,
-                    held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text()),
+                    held is null ? OnlineParts.Caption(_rates.Status) : Str.Online_Rates_Missing.Text()) with { Pair = true },
                 []);
             return;
         }
