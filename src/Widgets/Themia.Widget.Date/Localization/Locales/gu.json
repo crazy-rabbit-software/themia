@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "આ વર્ષે {days} બાકી",
+  "date.long": "{weekday}, {date}",
+  "date.week": "સપ્તાહ {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, સપ્તાહ {week}",
+  "date.yearWeek": "{year}, સપ્તાહ {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

@@ -1,16 +1,23 @@
+using System.Text.Json;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Time;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Faces;
 using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Widget.Date.Tests;
 
-/// <summary>[S-10800]..[S-10804] The date widget's words, sizes and fill.</summary>
+/// <summary>[S-10800]..[S-10802] [S-21477] [S-21479] The date widget's words, its config and the successors of its cut styles.</summary>
 public sealed class DateTests
 {
-    private static readonly DateOnly Day = new(2026, 11, 17);
+    private static readonly DateOnly Day = new(2026, 12, 23);
+
+    private static readonly RegionValues Region = RegionFormat.Current with { WeekStart = WeekStartDay.Monday, FirstWeek = FirstWeekRule.FourDays };
+
+    private static double Wide(string text, TypeStep step) => Math.Ceiling(HeroFit.Ems(text) * step.FontSize);
 
     [Fact]
     public void S10800_a_clone_keeps_the_style_and_there_is_no_size()
@@ -23,72 +30,82 @@ public sealed class DateTests
     }
 
     [Fact]
-    public void S10801_each_style_says_the_day_through_the_languages_format()
+    public void S10801_the_day_is_said_through_the_languages_format()
     {
-        Assert.Equal("Tuesday, November 17", DateLayout.Line(DateWidgetStyle.Long, Locale.En, Day));
-        Assert.Equal(LocaleFormat.Date(Locale.En, Day, DateStyle.WeekdayMonthDayShort), DateLayout.Line(DateWidgetStyle.Short, Locale.En, Day));
-        Assert.Equal(LocaleFormat.Date(Locale.En, Day, DateStyle.Short), DateLayout.Line(DateWidgetStyle.Numeric, Locale.En, Day));
-        Assert.Equal(LocaleFormat.Date(Locale.De, Day, DateStyle.Short), DateLayout.Line(DateWidgetStyle.Numeric, Locale.De, Day));
-        Assert.Equal(("Tuesday", "17", "November"), DateLayout.Page(Locale.En, Day));
-        Assert.Equal(("Dienstag", "17", "November"), DateLayout.Page(Locale.De, Day));
+        var says = DateWords.Says(Locale.En, Day, Region);
+        Assert.Equal(("Wednesday", "23", "December"), (says.Weekday.Now, says.Day.Now, says.Month.Now));
+        Assert.Equal(("Wednesday, December 23", "December 23, 2026"), (says.Line.Now, says.Full.Now));
+        Assert.Equal(("12/23/2026", "12/23", "/2026", false), (says.Numeric.Now, says.NumericDay.Now, says.NumericYear.Now, says.YearFirst));
+        var german = DateWords.Says(Locale.De, Day, Region);
+        Assert.Equal(("23.12.2026", "23.12.", "2026"), (german.Numeric.Now, german.NumericDay.Now, german.NumericYear.Now));
     }
 
     [Theory]
-    [InlineData(DateWidgetStyle.Long)]
-    [InlineData(DateWidgetStyle.Short)]
-    [InlineData(DateWidgetStyle.Numeric)]
-    [InlineData(DateWidgetStyle.Page)]
-    public void S10802_the_natural_card_holds_the_languages_widest_day(DateWidgetStyle style)
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    [InlineData(Locale.Ja)]
+    public void S10801_every_part_of_the_date_reads_as_the_apps_formatter_writes_it(Locale locale)
     {
-        var sizing = DateLayout.Sizing(new DateConfig { Style = style }, Locale.En);
-        var medium = sizing.Natural;
-        Assert.Empty(sizing.Problems());
+        var says = DateWords.Says(locale, Day, Region);
+        Assert.Equal(LocaleFormat.Date(locale, Day, DateStyle.Long), says.Full.Now);
+        Assert.Equal(LocaleFormat.Date(locale, Day, DateStyle.Short), says.Numeric.Now);
+        Assert.Equal(LocaleFormat.WeekdayName(locale, Day.DayOfWeek, NameWidth.Wide), says.Weekday.Now);
+        Assert.Equal(LocaleFormat.MonthName(locale, Day.Month, NameWidth.Wide), says.Month.Now);
+        Assert.Contains(LocaleFormat.Date(locale, Day, DateStyle.MonthDay), says.Line.Now);
+        Assert.Contains(LocaleFormat.Integer(locale, WeekOfYear.Of(Day, Region)), says.Week.Now);
+        Assert.Contains(Strings.Plural(locale, Str.WidgetsB_Habits_Units_Days, WeekOfYear.DaysLeft(Day)), says.Left.Now);
+    }
 
-        // The widest day of the two years measured fits the face: a long September Wednesday, every day of the month.
-        var face = DateLayout.Face(new DateConfig { Style = style }, Locale.En);
-        Assert.Equal(medium.Width, face.Width + (2 * FamilySpace.Inset));
-        for (var i = 0; i < 366; i++)
+    [Fact]
+    public void S21477_the_week_and_the_days_left_are_said_in_the_language()
+    {
+        var says = DateWords.Says(Locale.En, Day, Region);
+        Assert.Equal(("Week 52", "2026, week 52", "Wednesday, week 52"), (says.Week.Now, says.YearWeek.Now, says.WeekdayWeek.Now));
+        Assert.Equal(("8 days left this year", "Week 52, 8 days left this year"), (says.Left.Now, says.Rest.Now));
+        Assert.Equal("1 day left this year", DateWords.Says(Locale.En, new(2026, 12, 30), Region).Left.Now);
+        Assert.Equal("Woche 52, noch 8 Tage in diesem Jahr", DateWords.Says(Locale.De, Day, Region).Rest.Now);
+    }
+
+    [Fact]
+    public void S21476_the_numeric_date_is_its_two_parts_in_every_language()
+    {
+        foreach (var locale in Enum.GetValues<Locale>())
         {
-            var day = new DateOnly(2026, 1, 1).AddDays(i);
-            var text = style == DateWidgetStyle.Page ? DateLayout.Page(Locale.En, day).Weekday : DateLayout.Line(style, Locale.En, day);
-            var step = style == DateWidgetStyle.Page ? FamilyType.Under(DateLayout.NumberStep) : DateLayout.LineStep;
-            Assert.True(HeroFit.Ems(text) * step.FontSize <= face.Width + 0.5, $"{style}: {text}");
+            var says = DateWords.Says(locale, Day, Region);
+            Assert.Equal(says.Numeric.Now, says.YearFirst ? says.NumericYear.Now + says.NumericDay.Now : says.NumericDay.Now + says.NumericYear.Now);
+            Assert.NotEmpty(says.NumericYear.Now);
         }
     }
 
     [Fact]
-    public void S10802_the_page_is_its_number_and_a_line_over_and_under_it()
+    public void S15804_every_text_is_held_to_its_widest_day_so_the_face_never_changes_with_the_day()
     {
-        var face = DateLayout.Face(new DateConfig { Style = DateWidgetStyle.Page }, Locale.En);
-        var number = FamilyType.Hero68;
-        Assert.Equal(number.LineHeight + (2 * FamilyType.Under(number).LineHeight), face.Height);
-    }
-
-    [Fact]
-    public void S15804_every_style_is_held_to_its_widest_day_so_the_face_never_changes_size_with_the_day()
-    {
-        // WR-15 (owner, 2026-11-20): a running reading never moves. At 388x60 "Sunday, November 22" stood 36 tall and
-        // "Wednesday, September 30" 29.4: each day was its own box. The held text is one of the days, and none is wider.
         foreach (var locale in new[] { Locale.En, Locale.De, Locale.Ja })
         {
-            foreach (var style in new[] { DateWidgetStyle.Long, DateWidgetStyle.Short, DateWidgetStyle.Numeric })
-            {
-                var held = DateLayout.HeldLine(style, locale);
-                Assert.False(string.IsNullOrEmpty(held));
-                for (var day = new DateOnly(2026, 1, 1); day.Year == 2026; day = day.AddDays(1))
-                {
-                    Assert.True(HeroFit.Ems(DateLayout.Line(style, locale, day)) <= HeroFit.Ems(held) + 1e-9, $"{locale} {style} {day}");
-                }
-            }
-
-            var page = DateLayout.HeldPage(locale);
+            var first = DateWords.Says(locale, new(2026, 1, 1), Region);
             for (var day = new DateOnly(2026, 1, 1); day.Year == 2026; day = day.AddDays(1))
             {
-                var (weekday, number, month) = DateLayout.Page(locale, day);
-                Assert.True(HeroFit.Ems(weekday) <= HeroFit.Ems(page.Weekday) + 1e-9);
-                Assert.True(HeroFit.Ems(number) <= HeroFit.Ems(page.Number) + 1e-9);
-                Assert.True(HeroFit.Ems(month) <= HeroFit.Ems(page.Month) + 1e-9);
+                var says = DateWords.Says(locale, day, Region);
+                Assert.True(HeroFit.Ems(says.Weekday.Now) <= HeroFit.Ems(says.Weekday.Widest) + 1e-9, $"{locale} {day}");
+                Assert.True(HeroFit.Ems(says.Full.Now) <= HeroFit.Ems(says.Full.Widest) + 1e-9, $"{locale} {day}");
+                Assert.True(HeroFit.Ems(says.Rest.Now) <= HeroFit.Ems(says.Rest.Widest) + 1e-9, $"{locale} {day}");
+                Assert.Equal(DateFace.Written(first, 300, 200, false, Wide).Size, DateFace.Written(says, 300, 200, false, Wide).Size);
             }
         }
+    }
+
+    [Theory]
+    [InlineData("long", DateWidgetStyle.Written)]
+    [InlineData("short", DateWidgetStyle.Written)]
+    [InlineData("thin", DateWidgetStyle.Written)]
+    [InlineData("row", DateWidgetStyle.Written)]
+    [InlineData("tile", DateWidgetStyle.Written)]
+    [InlineData("numeric", DateWidgetStyle.Numbers)]
+    [InlineData("page", DateWidgetStyle.Page)]
+    public void S21479_a_saved_date_of_a_cut_style_loads_as_its_successor(string stored, DateWidgetStyle style)
+    {
+        var config = JsonSerializer.Deserialize($$"""{"style":"{{stored}}"}""", DateJsonContext.Default.DateConfig)!;
+        WidgetStyles.Repair(config);
+        Assert.Equal(style, config.Style);
     }
 }

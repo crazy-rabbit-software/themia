@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "இந்த ஆண்டு {days} மீதம்",
+  "date.long": "{weekday}, {date}",
+  "date.week": "வாரம் {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, வாரம் {week}",
+  "date.yearWeek": "{year}, வாரம் {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

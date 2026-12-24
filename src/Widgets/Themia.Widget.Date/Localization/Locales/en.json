@@ -2,16 +2,20 @@
   "$englishOnly": [
     "date.label",
     "date.desc",
-    "styles.date.long",
-    "styles.date.short",
+    "styles.date.written",
     "styles.date.numeric",
     "styles.date.page"
   ],
-  "date.label": "Date",
   "date.desc": "Today's date, in words or as a calendar page",
+  "date.label": "Date",
+  "date.left": "{days} left this year",
   "date.long": "{weekday}, {date}",
-  "styles.date.long": "Long",
-  "styles.date.short": "Short",
+  "date.week": "Week {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, week {week}",
+  "date.yearWeek": "{year}, week {week}",
+  "date.yearWeekday": "{year}, {weekday}",
   "styles.date.numeric": "Numbers",
-  "styles.date.page": "Page"
+  "styles.date.page": "Page",
+  "styles.date.written": "Written"
 }

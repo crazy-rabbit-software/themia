@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday} {date}"
+  "date.left": "nog {days} dit jaar",
+  "date.long": "{weekday} {date}",
+  "date.week": "Week {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, week {week}",
+  "date.yearWeek": "{year}, week {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

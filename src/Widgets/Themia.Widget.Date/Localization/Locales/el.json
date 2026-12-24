@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "απομένουν {days} φέτος",
+  "date.long": "{weekday}, {date}",
+  "date.week": "Εβδομάδα {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, εβδομάδα {week}",
+  "date.yearWeek": "{year}, εβδομάδα {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

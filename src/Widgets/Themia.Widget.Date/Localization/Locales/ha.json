@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "saura {days} a bana",
+  "date.long": "{weekday}, {date}",
+  "date.week": "Mako na {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, mako na {week}",
+  "date.yearWeek": "{year}, mako na {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

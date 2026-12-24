@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "bu yıl {days} kaldı",
+  "date.long": "{weekday}, {date}",
+  "date.week": "{week}. hafta",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, {week}. hafta",
+  "date.yearWeek": "{year}, {week}. hafta",
+  "date.yearWeekday": "{year}, {weekday}"
 }

@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}، {date}"
+  "date.left": "بقي {days} هذا العام",
+  "date.long": "{weekday}، {date}",
+  "date.week": "الأسبوع {week}",
+  "date.weekLeft": "{week}، {left}",
+  "date.weekdayWeek": "{weekday}، الأسبوع {week}",
+  "date.yearWeek": "{year}، الأسبوع {week}",
+  "date.yearWeekday": "{year}، {weekday}"
 }

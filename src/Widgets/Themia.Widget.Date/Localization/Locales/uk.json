@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "ще {days} цього року",
+  "date.long": "{weekday}, {date}",
+  "date.week": "Тиждень {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, тиждень {week}",
+  "date.yearWeek": "{year}, тиждень {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

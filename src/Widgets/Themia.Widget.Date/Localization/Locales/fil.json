@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "{days} na lang ngayong taon",
+  "date.long": "{weekday}, {date}",
+  "date.week": "Linggo {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, linggo {week}",
+  "date.yearWeek": "{year}, linggo {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

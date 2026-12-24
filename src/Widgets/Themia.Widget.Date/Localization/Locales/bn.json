@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "এ বছর {days} বাকি",
+  "date.long": "{weekday}, {date}",
+  "date.week": "সপ্তাহ {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, সপ্তাহ {week}",
+  "date.yearWeek": "{year}, সপ্তাহ {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

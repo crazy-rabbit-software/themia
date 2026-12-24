@@ -1,3 +1,9 @@
 {
-  "date.long": "{date} {weekday}"
+  "date.left": "今年はあと{days}",
+  "date.long": "{date} {weekday}",
+  "date.week": "第{week}週",
+  "date.weekLeft": "{week}、{left}",
+  "date.weekdayWeek": "{weekday}、第{week}週",
+  "date.yearWeek": "{year}、第{week}週",
+  "date.yearWeekday": "{year}、{weekday}"
 }

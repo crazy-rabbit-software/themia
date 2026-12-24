@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}፣ {date}"
+  "date.left": "በዚህ ዓመት {days} ቀርቷል",
+  "date.long": "{weekday}፣ {date}",
+  "date.week": "ሳምንት {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, ሳምንት {week}",
+  "date.yearWeek": "{year}, ሳምንት {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

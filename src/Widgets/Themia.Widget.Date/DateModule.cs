@@ -33,17 +33,27 @@ public sealed class DateModule : IWidgetModule
         Description = DateStr.Date_Desc.Local(),
         Glyph = Glyph,
         Sizing = config => Sizing(config as DateConfig ?? new DateConfig()),
-        Traits = WidgetTraits.OneReadout | WidgetTraits.HasItems,
+        Traits = WidgetTraits.OneReadout,
         // [S-6907] Beside the clock, among the time's widgets.
         Add = new(AddFolderId.Time, 0, 4),
     };
 
     /// <remarks>[S-10802] No lines of its own beside the style: how big the date is is the card's ([S-2449] retired).</remarks>
-    public FrameworkElement CreateView(IWidgetHost host) => new DateView(host);
+    public FrameworkElement CreateView(IWidgetHost host) => new DateView();
 
-    /// <summary>[S-10802] Its own face's sizing; [S-10805] a base style's the base's own.</summary>
+    /// <summary>[S-10802] A new card of each style; every other size is its plan's (<c>DateFace</c>).</summary>
+    internal static SizeDip Natural(DateWidgetStyle style) => style switch
+    {
+        DateWidgetStyle.Page => new(110, 100),
+        DateWidgetStyle.Numbers => new(200, 60),
+        _ => new(300, 60),
+    };
+
     private static WidgetSizing Sizing(DateConfig config)
-        => config.OnBase is { } on ? DateItem.Sizing(on, Strings.Current) : DateLayout.Sizing(config, Strings.Current);
+    {
+        var natural = Natural(config.Style);
+        return WidgetSizing.Of(natural.Width, natural.Height);
+    }
 }
 
 /// <summary>[S-6903] The module's own JSON metadata, with the host's options (camelCase, indented, nulls left out).</summary>

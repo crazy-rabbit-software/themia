@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}، {date}"
+  "date.left": "اس سال {days} باقی",
+  "date.long": "{weekday}، {date}",
+  "date.week": "ہفتہ {week}",
+  "date.weekLeft": "{week}، {left}",
+  "date.weekdayWeek": "{weekday}، ہفتہ {week}",
+  "date.yearWeek": "{year}، ہفتہ {week}",
+  "date.yearWeekday": "{year}، {weekday}"
 }

@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "năm nay còn {days}",
+  "date.long": "{weekday}, {date}",
+  "date.week": "Tuần {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, tuần {week}",
+  "date.yearWeek": "{year}, tuần {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

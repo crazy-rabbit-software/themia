@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday} {date}"
+  "date.left": "ancora {days} quest’anno",
+  "date.long": "{weekday} {date}",
+  "date.week": "Settimana {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, settimana {week}",
+  "date.yearWeek": "{year}, settimana {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

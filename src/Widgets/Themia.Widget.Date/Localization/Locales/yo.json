@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "ó ku {days} nínú ọdún yìí",
+  "date.long": "{weekday}, {date}",
+  "date.week": "Ọ̀sẹ̀ {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, ọ̀sẹ̀ {week}",
+  "date.yearWeek": "{year}, ọ̀sẹ̀ {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }
