@@ -45,6 +45,14 @@ public partial class HeadGuardTests
         Assert.Contains("lifted: state is not Message.MessageView", File.ReadAllText(RepoFiles.Source("HeadView.cs")), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void S21610_the_frame_tells_the_small_face_what_the_card_stands_on()
+    {
+        // Told by the frame, on every change and to a face handed over after it; a kind that had to do it itself forgot it.
+        Assert.Contains("(_small as IWidgetGroundAware)?.ApplyGround(value);", File.ReadAllText(RepoFiles.Source("HeadFrame.cs")), StringComparison.Ordinal);
+        Assert.Contains("(face as IWidgetGroundAware)?.ApplyGround(_ground);", File.ReadAllText(RepoFiles.Source("HeadFrame.Forms.cs")), StringComparison.Ordinal);
+    }
+
     /// <summary>Whether a source holds a head of its own: its frame.</summary>
     private static bool Headed(string source) => HeadField().IsMatch(source);
 
