@@ -14,7 +14,7 @@ using Themia.Widget.Memory;
 namespace Themia.App.Widgets.Meters;
 
 /// <summary>[S-1130] Physical memory as the meters' facts: am I running out, and what holds it.</summary>
-internal sealed class MemoryMeter : MeterSource
+internal sealed partial class MemoryMeter : MeterSource
 {
     private IFeedWatch<MemorySnapshot?>? _memory;
     private IFeedWatch<PerformanceSnapshot>? _counts;
@@ -41,9 +41,7 @@ internal sealed class MemoryMeter : MeterSource
     public override MeterFacts Say(MeterTold told)
     {
         var read = _memory is { HasValue: true, Value: { } memory } ? memory : (MemorySnapshot?)null;
-#if DEBUG
-        read = _made ?? read;
-#endif
+        PreviewRead(ref read);
         return Say(
             told.Locale,
             told.Reading,
@@ -142,10 +140,6 @@ internal sealed class MemoryMeter : MeterSource
         (_memory, _counts) = (null, null);
     }
 
-#if DEBUG
-    private MemorySnapshot? _made;
-
-    /// <summary>[S-1917] A PC of 32 GB with so much of it in use.</summary>
-    public override void MakeUp(double share) => _made = new MemorySnapshot(32UL << 30, (ulong)((1 - share) * (32UL << 30)));
-#endif
+    /// <summary>[S-1917] A debug render's made-up memory in place of the one read; nothing in the shipped app (Preview/).</summary>
+    partial void PreviewRead(ref MemorySnapshot? read);
 }
