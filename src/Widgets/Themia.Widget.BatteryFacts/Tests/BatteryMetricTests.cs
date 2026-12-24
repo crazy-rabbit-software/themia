@@ -111,12 +111,29 @@ public sealed class BatteryMetricTests
         Assert.Null(card.Level);
 
         var graph = Assert.IsType<FactHistory>(card.Graph);
-        Assert.Equal($"Empty at {Time(14, 23)}", graph.Peak!.Ways[0]);
         Assert.Equal((60.0 / (60 + 221), 0.78, 0.0), (graph.Plot.Ahead!.At, graph.Plot.Ahead.Now, graph.Plot.Ahead.End));
 
         // Before the hour is read its graph keeps its place; without a charge there is none to wait for.
         Assert.Equal(FactAwaits.Graph, Card("time", Draining, Pack).Awaits);
         Assert.Equal(FactAwaits.None, Card("status", Draining with { Percent = null }, Pack).Awaits);
+    }
+
+    [Fact]
+    public void S22283_the_graph_says_its_end_only_where_no_line_does()
+    {
+        var taking = Pack with { RemainingCapacity = 26_600, Rate = 39_900 };
+        Assert.Equal($"Empty at {Time(14, 23)}", Assert.IsType<FactHistory>(Card("status", Draining, Pack, Hour()).Graph).Peak!.Ways[0]);
+        Assert.Equal($"Full at {Time(11, 42)}", Assert.IsType<FactHistory>(Card("status", Charging, taking, Hour()).Graph).Peak!.Ways[0]);
+        foreach (var (key, power) in new[] { ("time", Draining), ("time", Charging), ("rate", Draining), ("rate", Charging) })
+        {
+            var card = Card(key, power, power.Charging ? taking : Pack, Hour());
+            var clock = power.Charging ? Time(11, 42) : Time(14, 23);
+            foreach (var (width, height) in new[] { (110.0, 100.0), (160, 160), (300, 60), (300, 130), (300, 200), (120, 240), (400, 400), (800, 200), (800, 800) })
+            {
+                var said = FactPlans.Texts(FactPlans.Of(card, width, height)).Count(t => t.Contains(clock, StringComparison.CurrentCultureIgnoreCase));
+                Assert.True(said <= 1, $"{key} at {width}x{height}: {clock} {said} times");
+            }
+        }
     }
 
     [Fact]
@@ -211,7 +228,7 @@ public sealed class BatteryMetricTests
     [Fact]
     public void S22288_what_nobody_waits_to_see_change_says_its_partners()
     {
-        Assert.Equal("holds 66.5 of 70.0 Wh", Said(Card("cycles", Draining, Pack).Context));
+        Assert.Equal(("holds 66.5 of 70.0 Wh", "Health 95% · Battery temperature 34 °C"), (Said(Card("cycles", Draining, Pack).Context), Rows(Card("cycles", Draining, Pack))));
         Assert.Equal("now holds 66.5 Wh · health 95%", Said(Card("designCapacity", Draining, Pack).Context));
         Assert.Equal(("15.62 V", "at 78% charge · drawing 14.1 W"), (Card("voltage", Draining, Pack).Figures[0].Text, Said(Card("voltage", Draining, Pack).Context)));
         Assert.Equal(("Li-ion", "made by SMP · 70.0 Wh new"), (Card("chemistry", Draining, Pack).Figures[0].Text, Said(Card("chemistry", Draining, Pack).Context)));
