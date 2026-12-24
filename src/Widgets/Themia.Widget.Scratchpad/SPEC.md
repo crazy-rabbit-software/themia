@@ -18,7 +18,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   60 wide, and in a narrow tall card, the picture alone, a pencil while nothing is drawn. Where the pad is not drawn on (the line, the picture) a click
   opens full screen, where all tools are. The part Show tools off leaves the pad its row's room. Tests `PadLayoutTests`.
 - **[S-21712]** **The tools give way in one order** and never grow: a button is 24 with a glyph or a dot of 16 whatever the card. All six inks from 300 wide, the nibs
-  where they fit beside them, else the chosen nib (from 200) and the chosen ink, each opening its choices in a flyout inside the surface ([S-21]); the eraser, undo and full
+  where they fit beside them, else the chosen nib (from 200) and the chosen ink, each opening its choices in a popup of its own ([S-1500]); the eraser, undo and full
   screen at the end, undo and full screen in the title bar where that stands. The first and the last glyph stand on the inset, on a Transparent card at its edges.
 - **[S-21713]** **The drawing keeps its scale** (`PadFrame`): it stands in the pad's top left as it was drawn, never larger, whatever the card's size; the room beside it
   is canvas. Only where its ink does not fit is it drawn smaller, whole, its lines thinner with it and never under 1.25. For that the width it was made at is kept
