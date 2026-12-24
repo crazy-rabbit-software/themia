@@ -108,7 +108,7 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
         var snapshot = _gpu.Value;
         if (snapshot.Details.Count == 0)
         {
-            host.Present(GpuCards.Unread(Strings.Current, key, GpuFactsStr.Details_Gpu_None.Text()));
+            host.Present(GpuCards.NoAdapter(Strings.Current, key));
             return;
         }
 

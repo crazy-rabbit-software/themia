@@ -93,6 +93,10 @@ internal static class GpuCards
         return FactCard.Unread(kind.Class, Names(locale, kind), Tags(locale, key), reasons);
     }
 
+    /// <summary>[S-22243] The card on a PC without a graphics adapter.</summary>
+    public static FactCard NoAdapter(Locale locale, string key)
+        => Unread(locale, key, new FactWords(GpuFactsStr.Details_Gpu_None.Text(locale), GpuFactsStr.GpuFacts_NoAdapterShort.Text(locale)));
+
     private static FactCard NotReported(Locale locale, MetricKind kind, GpuDetail detail)
         => Unread(locale, kind.Key, GpuFactsStr.GpuFacts_NotReported.Text(locale), Adapter(detail));
 
