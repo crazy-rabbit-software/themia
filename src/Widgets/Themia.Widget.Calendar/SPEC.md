@@ -442,7 +442,7 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
   have their room beside it (`CalendarForms.Figured`, as a board's, [S-21883]). The title is a date: the phrase never outlasts its letters (`HeadPhrase.NoFigure`, root
   [S-22488]). It says nothing on a month or a year without today.
 - **[S-21828]** **The chosen day's events, then the days after it**, are the calendars' one row of an event ([S-21870]) under a heading a day: rows of 40, 30 where one
-  line has the room, 60 in a card under 180 wide. Beside the month or the columns the day itself has a heading and its free time stands between its events. An
+  line has the room, 60 in a card under 180 wide. From 180 to 259 wide the next event is a row of 60 whose name takes a second line, where one would cut it and the list is as high. Beside the month or the columns the day itself has a heading and its free time stands between its events. An
   event opens where it lives ([S-2040]); Join joins its meeting.
 - **[S-21829]** **What lasts whole days as a row**: its first and last day, its calendar's colour, its name, how far off it is and how long it lasts. The rows of a list have one column of days.
 - **[S-21830]** **What comes** (`ComingRules.Of`): the whole-day events and birthdays from today on. One under way leads, else the next; an event before a birthday

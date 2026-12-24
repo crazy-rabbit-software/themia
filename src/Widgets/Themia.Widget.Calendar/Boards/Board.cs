@@ -303,6 +303,10 @@ public static class BoardRows
         ArgumentNullException.ThrowIfNull(lines);
         ArgumentNullException.ThrowIfNull(heightOf);
         var (y, foot, i) = (room.Y, room.Y + room.Height, from);
+
+        // Free time and the count stand where the names of the events' rows do; a narrow card's rows have their time over the name.
+        var rows = lines.Where(l => l.Kind == EventLineKind.Event).Select(heightOf).DefaultIfEmpty(EventRowLayout.Dense).Min();
+        var start = room.Width < EventRowLayout.JoinFrom ? BoardSheet.Side + BoardSheet.Of(10) : EventRowLayout.TextStart(room.Width, rows, facts.Times, facts.Wide);
         for (; i < lines.Count; i++)
         {
             var line = lines[i];
@@ -313,7 +317,7 @@ public static class BoardRows
                 break;
             }
 
-            Line(sheet, facts, line, new GraphBox(room.X, y, room.Width, height), joins);
+            Line(sheet, facts, line, new GraphBox(room.X, y, room.Width, height), joins, start);
             y += height;
         }
 
@@ -321,16 +325,15 @@ public static class BoardRows
         var rest = lines.Skip(i).Count(l => l.Kind == EventLineKind.Event && l.Day == facts.Today);
         if (counts && rest > 0 && i > from && foot - y >= BoardSheet.Caption)
         {
-            var x = room.Width < EventRowLayout.JoinFrom ? BoardSheet.Side + BoardSheet.Of(10) : EventRowLayout.TextStart(facts.Times);
-            var wide = room.Width - x - BoardSheet.Side;
+            var wide = room.Width - start - BoardSheet.Side;
             var more = BoardWords.Pick([CalendarStr.Calendar_Board_MoreToday.Plural(facts.Locale, rest), "+" + LocaleFormat.Integer(facts.Locale, rest)], FamilyType.Caption, wide, facts.Wide);
-            sheet.Text(room.X + x, y, wide, FamilyType.Caption, more ?? string.Empty, ColourRole.TextTertiary);
+            sheet.Text(room.X + start, y, wide, FamilyType.Caption, more ?? string.Empty, ColourRole.TextTertiary);
         }
 
         return i;
     }
 
-    private static void Line(BoardSheet sheet, BoardFacts facts, EventLine line, GraphBox box, bool joins)
+    private static void Line(BoardSheet sheet, BoardFacts facts, EventLine line, GraphBox box, bool joins, double start)
     {
         var side = BoardSheet.Side;
         switch (line.Kind)
@@ -359,8 +362,7 @@ public static class BoardRows
                 break;
 
             case EventLineKind.Free:
-                var x = box.Width < EventRowLayout.JoinFrom ? side + BoardSheet.Of(10) : EventRowLayout.TextStart(facts.Times);
-                sheet.Text(box.X + x, box.Y + ((box.Height - BoardSheet.Caption) / 2), box.Width - x - side, FamilyType.Caption, line.Text, ColourRole.TextTertiary);
+                sheet.Text(box.X + start, box.Y + ((box.Height - BoardSheet.Caption) / 2), box.Width - start - side, FamilyType.Caption, line.Text, ColourRole.TextTertiary);
                 break;
 
             default:
