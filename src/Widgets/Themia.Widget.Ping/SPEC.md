@@ -23,10 +23,10 @@ host's `PingHostTests`.
   back over the unanswered probes past the span too. A point with no probe (the PC slept) is no loss and ends a silence. Tests
   `PingHourTests.S21381_`.
 - **[S-21382]** **The line under the latency** (`PingWords.Context`), wordings from long to short: "Quick, none lost", "Quick" (of what
-  span the legend says); with losses the loss first, "3 lost, quick"; silent "No answer for 3m" (`PingWords.Silent`, the
+  span the legend says); with losses the loss first, "3 lost, pace quick" (the word names what it judges, so the loss is never called fine), in a line or a row "3 lost" alone; silent "No answer for 3m" (`PingWords.Silent`, the
   length by `Formatting.Duration`), under a minute "No answer"; before the first probe is back "Reading…". Tests `PingWordsTests.S21382_`.
 - **[S-21383]** **The slowest answer** (`PingWords.Slowest`, its span and its time the meters' own words, [S-20956]): "Slowest 38 ms in the last hour" beside that line,
-  "Slowest 38 ms at 10:33" over the graph. A latency is held at "888 ms", a count of losses at three digits, a silence at two of hours
+  "Slowest 38 ms at 10:33" over the graph. A figure without its unit is in milliseconds; seconds keep theirs in the least card ("1.2s"). A latency is held at "888 ms", a count of losses at three digits, a silence at two of hours
   and minutes and a word at the longest of the four, so a card's form never follows what the host answers. Tests `PingWordsTests.S21383_`.
 - **[S-21384]** **Its facts** (`PingWords.Rows`), rows in the order a larger card adds them: Average, Fastest,
   Varies by (the jitter), Answered "717 of 720"; one with no figure has no row. Tests `PingWordsTests.S21384_`.

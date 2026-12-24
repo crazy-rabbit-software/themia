@@ -41,8 +41,15 @@ internal sealed partial class PingMeter : MeterSource
 
     public override MeterWord Figure(double value) => double.IsFinite(value) ? Written(Formatting.Latency(value)) : new MeterWord("--");
 
-    /// <summary>A latency held at three digits and its unit: an answer of 9 ms and one of 1.2 s are laid alike.</summary>
-    private static MeterWord Written(string latency) => MeterWord.Of(latency) with { Held = "888", HeldUnit = MeterWord.Of(Formatting.Latency(888)).Unit };
+    /// <summary>
+    /// A latency held at three digits and its unit: an answer of 9 ms and one of 1.2 s are laid alike. Where no unit stands it is in
+    /// milliseconds, so seconds keep theirs ("1.2s"): the slowest answer never reads as the quickest.
+    /// </summary>
+    private static MeterWord Written(string latency)
+    {
+        var (word, milliseconds) = (MeterWord.Of(latency), MeterWord.Of(Formatting.Latency(888)).Unit);
+        return word with { Held = "888", HeldUnit = milliseconds, Least = word.Unit.Length > 0 && word.Unit != milliseconds ? word.Value + word.Unit.Trim() : null };
+    }
 
     /// <summary>[S-11912] "--" for a probe not answered.</summary>
     public override string? ValueAt(SeriesPoint point) => point.Answer is { } ms && double.IsFinite(ms) ? Formatting.Latency(ms) : "--";
@@ -95,7 +102,7 @@ internal sealed partial class PingMeter : MeterSource
         var offline = PingStr.Ping_Offline.Text(locale);
         facts = silent
             ? facts with { Role = ColourRole.Critical, State = offline, Lead = [new MeterWord(offline)], Contexts = PingWords.Silent(locale, hour), SmallContexts = [PingWords.Silent(locale, hour)[0], offline] }
-            : facts with { Contexts = PingWords.Context(locale, hour) };
+            : facts with { Contexts = PingWords.Context(locale, hour), SmallContexts = PingWords.Loss(locale, hour) is { } lost ? [lost] : [] };
         if (span.HasReadings || missed.Contains(true))
         {
             facts = facts with { Plot = new MeterPlot(span) { Floor = 1, Missed = missed } };

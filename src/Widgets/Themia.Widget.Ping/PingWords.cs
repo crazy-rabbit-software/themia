@@ -13,22 +13,21 @@ internal static class PingWords
 {
     /// <summary>
     /// [S-21382] The line under the latency of a host that answers: the word, then what was lost ("Quick, none lost"); with losses the
-    /// loss comes first ("3 lost, quick"), a quick line that loses answers being no quick line.
+    /// loss comes first and the word names what it judges ("3 lost, pace quick"): "30 lost, fine" would call the loss fine.
     /// </summary>
     public static IReadOnlyList<MeterWording> Context(Locale locale, PingHour hour)
     {
         ArgumentNullException.ThrowIfNull(hour);
-        if (hour.Lost > 0)
+        if (Loss(locale, hour) is { } lost)
         {
-            string Said(int count) => PingStr.Ping_Lost.Format(locale, ("count", LocaleFormat.Integer(locale, count)));
-            MeterWording lost = new(Said(hour.Lost), Said(888));
             if (hour.Pace is not { } slow)
             {
                 return [lost];
             }
 
             var after = Held(locale, slow, After);
-            return [MeterWords.And(locale, lost, after), lost];
+            string Both(string loss, string word) => PingStr.Ping_LostPace.Format(locale, ("lost", loss), ("pace", word));
+            return [new(Both(lost.Text, after.Text), Both(lost.Held, after.Held)), lost];
         }
 
         if (hour.Pace is not { } pace)
@@ -40,6 +39,14 @@ internal static class PingWords
         string With(string text) => PingStr.Ping_PaceNoneLost.Format(locale, ("pace", text));
         MeterWording both = new(With(word.Text), With(word.Held));
         return [both, word];
+    }
+
+    /// <summary>[S-21382] "3 lost", all a line or a row says of a host that loses answers: the pace beside it would cost the row its graph. Null: none was lost.</summary>
+    public static MeterWording? Loss(Locale locale, PingHour hour)
+    {
+        ArgumentNullException.ThrowIfNull(hour);
+        string Said(int count) => PingStr.Ping_Lost.Format(locale, ("count", LocaleFormat.Integer(locale, count)));
+        return hour.Lost > 0 ? new MeterWording(Said(hour.Lost), Said(888)) : default(MeterWording?);
     }
 
     /// <summary>[S-21382] How long a silent host has not answered: "No answer for 3m", "For 3m"; under a minute "No answer".</summary>
@@ -116,7 +123,7 @@ internal static class PingWords
         _ => throw new ArgumentOutOfRangeException(nameof(pace), pace, "no such pace"),
     };
 
-    /// <summary>The word after a comma.</summary>
+    /// <summary>The word after "pace".</summary>
     private static PingStr After(PingPace pace) => pace switch
     {
         PingPace.Quick => PingStr.Ping_Pace_QuickAfter,
