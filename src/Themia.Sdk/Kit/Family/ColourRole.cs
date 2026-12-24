@@ -82,6 +82,9 @@ public enum ColourRole
     /// graph's: a good or healthy reading stays <see cref="Accent"/> and a rising change's text secondary ([S-6706]).
     /// </summary>
     Gain,
+
+    /// <summary>[S-21058] The plate under a card's critical state (armed) where the card has no ground of its own: <see cref="Critical"/> and the text levels read on it, on any wallpaper.</summary>
+    CriticalGround,
 }
 
 /// <summary>[S-6705] The theme resource each role is drawn with: the one table, for the parts and the guards.</summary>
@@ -110,6 +113,7 @@ public static class ColourRoles
         [ColourRole.OnWallpaperShadow] = "ThemiaOnWallpaperShadowBrush",
         [ColourRole.Scrim] = "ThemiaScrimBrush",
         [ColourRole.Gain] = "SystemFillColorSuccessBrush",
+        [ColourRole.CriticalGround] = "SystemFillColorCriticalBackgroundBrush",
     };
 
     /// <summary>[S-6738] The card's own surface under its fill: the opaque base the card is laid on.</summary>

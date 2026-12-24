@@ -13676,6 +13676,8 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
 - **[S-3918]** *(Replaced 2026-12-23 by [S-21053], [S-21055].)*
 - **[S-21040]** The round button's line while off is `ControlStrongStrokeColorDefault` (`ColourRole.ControlStrongStroke`), the colour Windows
   draws its own switch with while it is off, so both styles read alike in every theme. Test `PressLayoutTests`, `ColourRole`'s own.
+- **[S-21058]** `ColourRole.CriticalGround` (`SystemFillColorCriticalBackground`, opaque in both themes): the plate under a critical state on a
+  card with no ground of its own. Test `FamilyTokensTests.S21058_`.
 - **[S-21050]** **A pressed card is planned, then drawn** (a quick toggle and a power button; owner, 2026-12-23, WR-171: design rules in place of
   the Tile block): `PressLayout` and `SwitchLayout` (pure) give a `PressPlan` for the card's box from the names, the facts and how wide
   each text is drawn; `PressFace` draws it. The glyph is 16 and the steps are the family's at every size: a larger card adds facts and never makes
