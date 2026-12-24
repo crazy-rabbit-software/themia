@@ -34,6 +34,12 @@ def least_inset(width, height):
     return LEAST_INSET if width < 50 else SMALL_INSET if strip else INSET, LEAST_INSET if height < 50 else SMALL_INSET
 
 
+def allowance(inset):
+    """What a letter's side may stand inside a least inset by: a sixth of it, and at a small one two pixels at 150 % (a side bearing,
+    a blurred edge; the finals write 3 for some strips)."""
+    return max(min(1.4, inset / 3 + 0.05), inset / 6)
+
+
 def slack(inset, most=4.0):
     """What a measure on the pixels may be off by against an inset: 4 DIP at the family's 12, less at a smaller one (a third)."""
     return min(most, inset / 3)

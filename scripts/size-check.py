@@ -29,7 +29,8 @@ state, theme, box and the value:
 - `stub` (e): a text cut to fewer than 5 letters.
 - `growth` (f): a box wider and taller than another that lacks a fact, a plot or a picture the smaller shows, or cuts a text of up to
   32 letters the smaller shows whole. A fact is what a text says, not how (scripts/wordings.py): a longer wording of the same stem and
-  a figure rounded less are the same fact, another fact in its place or a shorter wording is a loss. As warnings: a glyph lost with no
+  a figure rounded less are the same fact, another fact in its place is a loss. As warnings: a text said in fewer
+  words (a lower rung of the same line), a glyph lost with no
   word in its place, fewer whole items, the largest text more than a fifth smaller, a small form's own words (not in the natural
   size, or a headline where the larger shows a list or a month), a drawing the facts do not describe where a smaller box has words.
 - `empty` (g): a list, never a finding: the share of 10 DIP cells with no ink in the large boxes. A list's fixed rows
@@ -175,7 +176,7 @@ def insets(card, bands=None):
         if what == 'a drawing' and bands:
             near = [max(a, b) for a, b in zip(near, bands)]
         for n, (band, inset) in enumerate(zip(near, (across, down, across, down))):
-            if band < inset - max(0.75, inset / 6):
+            if band < inset - sizing.allowance(inset):
                 found.append(finding('inset', f'{what} inside the inset at the {SIDES[n]}', f'{max(0, band):.1f} of {inset:.0f}'))
     return found
 
@@ -251,7 +252,7 @@ def facts_of(card):
         'uncut': {words(t['tx']) for t in texts(card) if whole(t)},
         'glyphs': {g['gl'] for g in glyphs(card) if not g['mark'] and not any(middle_in(r, g) for r in rows)},
         'every glyph': {g['gl'] for g in glyphs(card)},
-        'undescribed': not parts(card) and not any(card.get(k) for k in ('ink', 'items', 'pictures', 'plots', 'fields')),
+        'undescribed': not parts(card) and not any(card.get(k) for k in ('ink', 'pictures', 'plots', 'fields')),
         'plot': bool(graphs(card)),
         'picture': bool(card.get('pictures')),
         'items': max((sum(not i.get('cut') for i in items) for items in panels(card).values()), default=0),
@@ -278,6 +279,10 @@ def lost(a, b, natural=None, title=''):
                 yield 'does not say its name', name(t), WARNING
         elif gone:
             own = natural is not None and bool(natural.missing(t['tx']))
+            if b['said'].shorter(t['tx']):
+                if not own:
+                    yield f'says {name(t)} in fewer words', '', WARNING
+                continue
             if own or headline:
                 yield "leaves out a small form's own words", name(t), WARNING
             else:

@@ -29,6 +29,20 @@ class Wordings(unittest.TestCase):
         self.lacks('Dark all day', 'Dark')
         self.lacks('No answer', 'Loss 2 %')
 
+    def test_S20606_a_lower_rung_keeps_its_figures_and_a_word(self):
+        shorter = lambda small, *large: wordings.Said(large).shorter(small)
+        self.assertTrue(shorter('4 left today', '4 left'))
+        self.assertTrue(shorter('Moderate on Saturday', 'Fair', 'Moderate on Sat'))
+        self.assertTrue(shorter('78% charge', '78%, until 2:23 PM'))
+        self.assertFalse(shorter('4 left today', '4'))
+        self.assertFalse(shorter('in 18m', '11:00 AM'))
+        self.assertFalse(shorter('Overcast', '9 °C', 'Rain 11 AM'))
+        self.assertFalse(shorter('Feels 8°', 'Feels cold'))
+
+    def test_S20606_a_day_and_a_degree(self):
+        self.holds('Th', 'Thursday')
+        self.holds('9 °C', '9°, overcast')
+
     def test_S20606_a_figure_is_rounded_where_the_box_is_small(self):
         self.holds('1.6', '\u22121.57%')
         self.holds('405.4', '405.37')
