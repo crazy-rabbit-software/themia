@@ -46,8 +46,14 @@
           "scale": 1,
           "config": {
             "kind": "cpu",
-            "chart": "Area",
-            "style": "number"
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600
           }
         },
         {
@@ -67,8 +73,14 @@
           "scale": 1,
           "config": {
             "kind": "memory",
-            "chart": "Area",
-            "style": "number"
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600
           }
         },
         {
@@ -180,8 +192,14 @@
           "scale": 1,
           "config": {
             "kind": "network",
-            "chart": "Area",
-            "style": "number"
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600
           }
         },
         {
@@ -750,11 +768,11 @@
                 "author": "Benjamin Franklin"
               },
               {
-                "text": "What we know is a drop, what we don\u2019t know is an ocean.",
+                "text": "What we know is a drop, what we don’t know is an ocean.",
                 "author": "Isaac Newton"
               },
               {
-                "text": "It always seems impossible until it\u2019s done.",
+                "text": "It always seems impossible until it’s done.",
                 "author": "Nelson Mandela"
               },
               {
@@ -762,7 +780,7 @@
                 "author": "Steve Jobs"
               },
               {
-                "text": "Whether you think you can or you can\u2019t, you\u2019re right.",
+                "text": "Whether you think you can or you can’t, you’re right.",
                 "author": "Henry Ford"
               },
               {
@@ -779,7 +797,7 @@
               },
               {
                 "text": "Perfection is achieved when there is nothing left to take away.",
-                "author": "Antoine de Saint-Exup\u00E9ry"
+                "author": "Antoine de Saint-Exupéry"
               },
               {
                 "text": "First, solve the problem. Then, write the code.",
@@ -1063,8 +1081,14 @@
           "scale": 1,
           "config": {
             "kind": "networkDownload",
-            "chart": "Area",
-            "style": "number"
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
+            "spanSeconds": 3600
           }
         },
         {

@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "มาตรวัด",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "โหลดของตัวประมวลผลในทุกคอร์"
 }

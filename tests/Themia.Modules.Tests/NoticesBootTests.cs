@@ -278,8 +278,8 @@ public sealed class NoticesBootTests : IDisposable
         Assert.DoesNotContain(widgets, w => w.Kind == new WidgetId("desktopItem"));
 
         Assert.IsType<WeatherNowConfig>(widgets[1].Config);
-        Assert.Equal(CpuStyle.Number, Assert.IsType<CpuConfig>(widgets[2].Config).Style);
-        Assert.Equal(MemoryStyle.Number, Assert.IsType<MemoryConfig>(widgets[3].Config).Style);
+        Assert.IsType<CpuConfig>(widgets[2].Config);
+        Assert.IsType<MemoryConfig>(widgets[3].Config);
         Assert.Equal(GpuStyle.Number, Assert.IsType<GpuConfig>(widgets[4].Config).Style);
         Assert.IsType<NetworkConfig>(widgets[5].Config);
 

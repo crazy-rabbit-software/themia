@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Pengukur",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "Beban prosesor di semua inti"
 }

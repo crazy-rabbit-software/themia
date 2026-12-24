@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Jauge",
   "widgetsA.catalog.cpu.label": "Processeur",
   "widgetsA.catalog.cpu.description": "Charge du processeur sur tous les cœurs"
 }

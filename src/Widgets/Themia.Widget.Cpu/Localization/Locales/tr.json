@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Gösterge",
   "widgetsA.catalog.cpu.label": "İşlemci",
   "widgetsA.catalog.cpu.description": "Tüm çekirdeklerde işlemci yükü"
 }

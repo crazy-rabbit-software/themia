@@ -14,7 +14,7 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed class ReadingGraphStylesTests
 {
-    public static TheoryData<string, int> Kinds() => new() { { "cpu", 1 }, { "gpu", 1 }, { "memory", 1 }, { "ping", 1 }, { "network", 1 }, { "networkDownload", 1 }, { "networkUpload", 1 } };
+    public static TheoryData<string, int> Kinds() => new() { { "gpu", 1 }, { "ping", 1 } };
 
     private static (WidgetConfig Config, WidgetSizing Sizing) Styled(WidgetDescriptor kind, string name)
     {
@@ -29,25 +29,25 @@ public sealed class ReadingGraphStylesTests
 
     [Theory]
     [MemberData(nameof(Markets))]
-    public void S17702_a_stock_and_a_rate_draw_the_readings_three_styles_as_memory_does(string key)
+    public void S17702_a_stock_and_a_rate_draw_the_readings_three_styles_as_the_gpu_does(string key)
     {
         // Owner, 2026-12-08: "same graph design should be done for the stocks and exchange rates widget"; "in the end the stock
-        // widget is just a base design with a different datasource": the same styles, sizes and plot as Memory's, to the DIP.
+        // widget is just a base design with a different datasource": the same styles, sizes and plot as the gpu's, to the DIP.
         Assert.True(WidgetPick.TryParse(key, out var pick));
-        var memory = ModuleCatalog.Of(new WidgetId("memory"));
+        var gpu = ModuleCatalog.Of(new WidgetId("gpu"));
         var styles = ((IStyled)pick.CreateConfig()).Styles;
-        // [S-18686] Memory's Value is the stock's Row, its choice of the item alone in the row item beside Thin row and Tile.
+        // [S-18686] A reading's Value is the stock's Row, its choice of the item alone in the row item beside Thin row and Tile.
         Assert.Equal(["row", "thinRow", "tile", "graphBehind", "graphBelow"], styles.Select(s => s.Name));
         Assert.Equal(["Row", "Thin row", "Tile", "Graph behind", "Graph below"], styles.Select(s => s.Label.Text()));
         Assert.Equal(0, ((IStyled)pick.CreateConfig()).StyleValue);
 
-        foreach (var (name, memorys) in new[] { ("row", "number"), ("graphBehind", "graphBehind"), ("graphBelow", "graphBelow") })
+        foreach (var (name, reads) in new[] { ("row", "number"), ("graphBehind", "graphBehind"), ("graphBelow", "graphBelow") })
         {
             var config = pick.CreateConfig();
             var styled = (IStyled)config;
             styled.StyleValue = styled.Styles.Single(s => s.Name == name).Value;
             var sizing = pick.Descriptor.Sizing(config);
-            var (_, reading) = Styled(memory, memorys);
+            var (_, reading) = Styled(gpu, reads);
             Assert.Equal(reading.Natural.Height, sizing.Natural.Height);
         }
     }
@@ -76,7 +76,7 @@ public sealed class ReadingGraphStylesTests
     }
 
     /// <summary>[S-17720] Every widget on the item base's graph: the readings and the Stocks widget.</summary>
-    public static TheoryData<string> Graphed() => ["cpu", "gpu", "memory", "ping", "network", "networkDownload", "networkUpload", "stock"];
+    public static TheoryData<string> Graphed() => ["gpu", "ping", "stock"];
 
     [Theory]
     [MemberData(nameof(Graphed))]
@@ -103,8 +103,8 @@ public sealed class ReadingGraphStylesTests
         Assert.Equal(ChartType.Area, looks.Chart);
     }
 
-    /// <summary>[S-18910] The readings on the gauge base: CPU, GPU and Memory.</summary>
-    public static TheoryData<string> Gauged() => ["cpu", "gpu", "memory"];
+    /// <summary>[S-18910] The readings whose gauge has a style with its graph behind.</summary>
+    public static TheoryData<string> Gauged() => ["gpu"];
 
     [Theory]
     [MemberData(nameof(Gauged))]

@@ -18,7 +18,7 @@ public sealed class IoStylesHostTests
     {
         var kind = new WidgetId(kindId);
         Assert.Equal(names, string.Join(",", WidgetStyles.For(kind).Select(s => s.Name)));
-        Assert.True(WidgetStyles.Offers(new WidgetId("network")));
+        Assert.False(WidgetStyles.Offers(new WidgetId("network")));
     }
 
     [Fact]

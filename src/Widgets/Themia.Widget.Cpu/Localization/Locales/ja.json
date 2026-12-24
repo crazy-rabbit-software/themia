@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "ゲージ",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "全コアのプロセッサー負荷"
 }

@@ -1,5 +1,4 @@
 {
-  "styles.cpu.gauge": "Meter",
   "widgetsA.catalog.cpu.label": "CPU",
   "widgetsA.catalog.cpu.description": "Processorbelasting over alle kernen"
 }

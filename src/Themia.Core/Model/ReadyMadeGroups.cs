@@ -89,11 +89,11 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup ThisPc { get; } = Headed(new("thisPc", Str.Groups_Recipe_ThisPc, Str.Groups_Recipe_ThisPcAbout, Glyphs.Display, AddFolderId.System,
     [
-        new("cpu", new(0, 0, 344, 120), Config: GraphBelow),
-        new("memory", new(0, 120, 344, 120), Config: GraphBelow),
+        new("cpu", new(0, 0, 344, 120)),
+        new("memory", new(0, 120, 344, 120)),
         new("disk", new(0, 240, 344, 120)),
         new("network", new(0, 360, 344, 60)),
-        new("networkDownload", new(0, 420, 344, 120), Config: GraphBelow),
+        new("networkDownload", new(0, 420, 344, 120)),
     ]) { Starter = 2 });
 
     /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting and the tasks under them.</summary>
@@ -135,7 +135,7 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14713] CPU: the reading with its history under its item (WR-58).</summary>
     public static ReadyMadeGroup Cpu { get; } = Headed(new("cpu", Str.Groups_Recipe_Cpu, Str.Groups_Recipe_CpuAbout, Glyphs.Cpu, AddFolderId.System,
     [
-        new("cpu", new(0, 0, 240, 120), Config: GraphBelow),
+        new("cpu", new(0, 0, 240, 120)),
     ]));
 
     /// <summary>[S-11090] [S-14607] CPU details: the reading over the processor's facts, a single metric each (the old card's four).</summary>
@@ -148,7 +148,7 @@ public static class ReadyMadeGroups
     /// <summary>[S-11090] [S-14713] Memory: the reading with its history under its item (WR-58).</summary>
     public static ReadyMadeGroup Memory { get; } = Headed(new("memory", Str.Groups_Recipe_Memory, Str.Groups_Recipe_MemoryAbout, Glyphs.Memory, AddFolderId.System,
     [
-        new("memory", new(0, 0, 240, 120), Config: GraphBelow),
+        new("memory", new(0, 0, 240, 120)),
     ]));
 
     /// <summary>[S-11090] [S-14607] Memory details: the reading over its facts, a single metric each.</summary>
@@ -181,7 +181,7 @@ public static class ReadyMadeGroups
     public static ReadyMadeGroup Network { get; } = Headed(new("network", Str.Groups_Recipe_Network, Str.Groups_Recipe_NetworkAbout, Glyphs.Network, AddFolderId.System,
     [
         new("network", new(0, 0, 344, 60)),
-        new("networkDownload", new(0, 60, 344, 120), Config: GraphBelow),
+        new("networkDownload", new(0, 60, 344, 120)),
     ]));
 
     /// <summary>[S-11090] Network details: the reading over the connection's facts and its adapters.</summary>
