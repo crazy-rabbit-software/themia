@@ -334,10 +334,15 @@ public static class WeekBoard
         /// <summary>From 100 by 90, too narrow for the days' letters: the figure over its words, under them today over its track.</summary>
         private void Tile()
         {
-            Figure(Of(6), width - (2 * Side), Words());
+            // Beside the mark of a failed sync where it has the room, else under it.
+            var words = Words();
+            var marked = facts.Marked && height >= Of(100);
+            var clear = width - (2 * Side) - (marked ? Of(MarkRoom) : 0);
+            var down = marked && FigureWidth(words) > clear ? Of(16) : 0;
+            Figure(Of(6) + down, down > 0 ? width - (2 * Side) : clear, words);
             if (Now)
             {
-                Today(Side, Of(48), width - (2 * Side), Of(20));
+                Today(Side, Of(48) + down, width - (2 * Side), Of(20));
             }
         }
 

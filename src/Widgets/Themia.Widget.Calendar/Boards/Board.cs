@@ -91,6 +91,9 @@ public sealed class BoardSheet
     /// <summary>The side inset, and the lines of the four steps the boards use.</summary>
     public const double Side = FamilySpace.Inset;
 
+    /// <summary>[S-20827] Where the mark of a failed sync stands on a board <paramref name="width"/> wide without a title bar: at the right end of its headline's line.</summary>
+    public static GraphBox Mark(double width) => new(width - Side - FamilyShape.Icon, Of(6), FamilyShape.Icon, FamilyShape.Icon);
+
     private readonly List<BoardPart> _parts = [];
 
     public IReadOnlyList<BoardPart> Parts => _parts;
