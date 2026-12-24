@@ -6703,14 +6703,16 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
 - **[S-21872]** **Where a row's facts stand** (`EventRowLayout`, `EventRowView`): 12, the time column, the calendar's colour 2 wide, the text, 12. 30
   high one line, 40 also the end and where, 60 also the length and who. The state never changes the height. **What a row shows is decided by its width and height
   alone**, never by how long a text of it is, so every row of a list with a link has its Join, at the same place. Each part comes to the right of the name at the
-  width where a name of the held measure (`EventRowLayout.HeldName`, 26 characters: the longest with which Join stands in a row 300 wide on the 24-hour clock) stands whole beside it (`Arrivals`): Join, "in 18m", what it runs into or the
-  length, then from 600 at the least the place in a column of its own. A name up to that measure that stands whole stands whole in every wider row, but at 180, where the time gets its column.
-  A row of 60 has Join from 260, beside its lines of facts until then.
+  width where a name of the held measure (`EventRowLayout.HeldName`, 26 characters: the longest with which Join stands in a row 300 wide on the 24-hour clock) stands whole beside it (`Arrivals`): the
+  time column, Join, "in 18m", what it runs into or the length, then the place in a column of its own, where the held one (`HeldPlace`) stands whole; a longer place stays under the name.
+  **Before the time column a row of 40 or 60 has its time over the name** ("in 18m · 11:00–11:45 · Room 4.12"), of 60 where and who under it; a row of 30 has the column from 180, the one step that may cut its name.
+  In a row of 60 Join stands beside the name and the facts have both lines under it. **A wider or a higher row says all that a smaller one says**; but in a row of 40 Join takes the room of the
+  place's second half ("Microsoft Teams") and of who until the row is wider. Test `EventRowTests.S21872_a_wider_or_a_higher_row_never_says_less`.
   In a list's item, which has the insets itself, a row says what it says in the card (`Bare`). **A name is one line**, of a timed event and of an
   entry of whole days alike, and the only text that may end in an ellipsis, never right after a space or a hyphen ("Budget…", not "Budget check-…"); a
   line of facts leaves its last part out until the rest fits ("in 18m · Room 4.12"). Only the one event a card is about, or a narrow card's rows (`Folds`,
   never a list's), take a second line for the name in a row of 60, with Join from its arrival on, and under 260 with the time over the name; in a row of 30 they say how long until from 260; under 180 the time stands over the name: its range where it fits, else its start, never cut. An entry of whole days says "all day" in the time
-  column; a trip's "until Sun" stands whole behind the name or on the second line, or goes.
+  column or over its name; a trip's "until Sun" stands whole behind the name, on the second line or behind "all day", or goes.
 - **[S-21873]** **The time column** is one width in every row: 40, on the 12-hour clock 60, more only where the language's times need it.
 - **[S-21874]** **Join** is 24 high and plain; it takes the accent from 5 minutes before the start until the end.
 

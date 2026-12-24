@@ -48,17 +48,18 @@ public sealed record EventRowFit(IReadOnlyList<EventText> Texts, GraphBox Bar, G
 }
 
 /// <summary>[S-21872] The widths, of the card a row stands in, at which a part comes to the right of the name.</summary>
-/// <param name="Join">Join, in every row; in one of three lines it stands beside the facts before.</param>
+/// <param name="Times">The time column, in a row of two or three lines: before it the time stands over the name. One line has it from 180.</param>
+/// <param name="Join">Join, in every row; in one of three lines beside the name, the facts under both.</param>
 /// <param name="Soon">How long until, in a row of one line (the others say it under the name).</param>
 /// <param name="Said">What it runs into or how long it is, in a row of one line.</param>
 /// <param name="Length">How long it is, in a row of two lines.</param>
-/// <param name="Place">The place in a column of its own.</param>
-public readonly record struct EventRowArrivals(double Join, double Soon, double Said, double Length, double Place);
+/// <param name="Place">The place in a column of its own, where the held one stands whole.</param>
+public readonly record struct EventRowArrivals(double Times, double Join, double Soon, double Said, double Length, double Place);
 
 /// <summary>
 /// [S-21872] Where an event's facts stand in a row: the time column, the calendar's colour 2 wide, the name and its facts, the length and Join at
 /// the right, 12 clear at both sides. The height says how many lines it has (30 one, 40 two, 60 three); the width what stands beside them:
-/// under 180 the time goes over the name, and Join, how long until, the length and the place come one after the other as the row widens
+/// the time goes over the name until both stand beside each other, and Join, how long until, the length and the place come one after the other as the row widens
 /// (<see cref="Arrivals"/>). What a row shows is decided by its width and height alone, never by how long a text of it is. Only the name may end in an
 /// ellipsis (<see cref="Cut"/>), on one line; a line of facts leaves its last part out until the rest fits, and is gone where none does.
 /// Pure: <c>wide</c> measures a text on a step.
@@ -74,7 +75,7 @@ public static class EventRowLayout
 
     public static double QuietLine => CardForms.Of(20);
 
-    /// <summary>The widths at which a row says more: a time column; Join and the length under the end in a row of three lines; the place in a column at the least.</summary>
+    /// <summary>The widths at which a row says more: a time, in one line its column; no more a folding name under its time; the place in a column at the least.</summary>
     public static double TimesFrom => CardForms.Of(180);
 
     public static double JoinFrom => CardForms.Of(260);
@@ -88,6 +89,12 @@ public static class EventRowLayout
     /// </summary>
     public const string HeldName = "Design review of the draft";
 
+    /// <summary>[S-21872] The held measure of a place: one as wide as this stands whole in the column of its own. A longer one stays under the name.</summary>
+    public const string HeldPlace = "Room 4.12 · Microsoft Teams";
+
+    /// <summary>What the line under a held name says of an event under way: "Now, 45m left · Microsoft Teams".</summary>
+    private static string HeldFacts => Strings.Format(Strings.Current, Str.Schedule_NowLeft, ("time", ScheduleWords.Length(Strings.Current, new TimeSpan(0, 45, 0))));
+
     /// <summary>The widths at which the parts arrive beside a time column <paramref name="times"/> wide, in this language.</summary>
     public static EventRowArrivals Arrivals(double times, Func<string, TypeStep, double> wide)
     {
@@ -100,8 +107,10 @@ public static class EventRowLayout
         var soon = join + Room(Strings.Format(Strings.Current, Str.Schedule_NowLeft, ("time", most)), CaptionStrong);
         var length = join + Room(most, FamilyType.Caption);
         var said = Math.Max(soon, join + Room(Str.Schedule_OverlapsShort.Text(), FamilyType.Caption));
-        var place = start + Math.Ceiling((held + FamilySpace.ColumnGap + 1) / PlaceShare) + CardForms.Side(false);
-        return new EventRowArrivals(join, soon, Math.Max(said, length), length, Math.Max(PlaceFrom, Math.Max(place, Math.Max(said, length))));
+        var beside = Button(wide) + FamilySpace.ColumnGap + Room(most, FamilyType.Caption) + Math.Ceiling(wide(HeldPlace, FamilyType.Caption)) + Slack + 1;
+        var place = start + Math.Ceiling(Math.Max((held + FamilySpace.ColumnGap + 1) / PlaceShare, beside / (1 - PlaceShare))) + CardForms.Side(false);
+        var under = Math.Ceiling(wide(HeldFacts, CaptionStrong)) + Math.Ceiling(wide(ScheduleWords.Dot + HeldPlace.Split(ScheduleWords.Dot)[^1], FamilyType.Caption)) + (2 * Slack);
+        return new EventRowArrivals(start + Math.Max(held, under) + CardForms.Side(false), join, soon, Math.Max(said, length), length, Math.Max(PlaceFrom, Math.Max(place, Math.Max(said, length))));
     }
 
     /// <summary>Join's width: the same in every row.</summary>
@@ -138,6 +147,14 @@ public static class EventRowLayout
     /// <summary>Where a row's text starts after a time column <paramref name="times"/> wide: a list's free time and its other quiet lines stand there too.</summary>
     public static double TextStart(double times, bool bare = false) => CardForms.Side(bare) + times + BarBefore + BarWide + BarAfter;
 
+    /// <summary>Where the text of a row <paramref name="width"/> by <paramref name="height"/> starts: after its time column, or after the bar where the time stands over the name.</summary>
+    public static double TextStart(double width, double height, double times, Func<string, TypeStep, double> wide)
+        => Columned(width, height, times, wide) ? TextStart(times) : CardForms.Side(false) + BarWide + BarAfter;
+
+    /// <summary>Whether a row in a card <paramref name="card"/> wide has a time column: one line from 180, more where a held name stands beside it.</summary>
+    private static bool Columned(double card, double height, double times, Func<string, TypeStep, double> wide)
+        => card >= (height >= Dense ? Arrivals(times, wide).Times : TimesFrom);
+
     /// <summary>[S-21872] The parts of <paramref name="row"/> in <paramref name="width"/> by <paramref name="height"/>, its time column <paramref name="times"/> wide.</summary>
     /// <param name="join">Whether the list has Join at all.</param>
     /// <param name="folds">
@@ -155,6 +172,11 @@ public static class EventRowLayout
         if (card < TimesFrom || (folds && !row.AllDay && card < JoinFrom && height >= Regular))
         {
             return Narrow(row, width, height, side, card >= TimesFrom, wide);
+        }
+
+        if (!Columned(card, height, times, wide))
+        {
+            return Stacked(row, width, height, side, wide);
         }
 
         return row.AllDay ? Whole(row, width, card, height, times, side, bare, wide) : Timed(row, width, card, height, times, side, bare, join, folds, wide);
@@ -185,15 +207,14 @@ public static class EventRowLayout
 
         // [S-21872] By the row's width alone: rows of one list have the same parts, however long their names are.
         var over = join && row.Joins && card >= (one && folds ? from.Soon : from.Join);
-        var joins = over || (join && row.Joins && three && !folds && card >= JoinFrom);
-        var button = joins ? Button(wide) : 0;
+        var button = over ? Button(wide) : 0;
         var step = NameStep(row);
 
         var tall = CardForms.Of(JoinHeight);
-        var clear = joins ? button + FamilySpace.ColumnGap : 0;
+        var clear = over ? button + FamilySpace.ColumnGap : 0;
         var name = three ? CardForms.Of(4) : two ? CardForms.Of(2) : CardForms.Middle(height, Body);
-        var second = three ? CardForms.Of(24) : CardForms.Of(22);
-        var third = CardForms.Of(40);
+        var second = three ? CardForms.Of(26) : CardForms.Of(22);
+        var third = CardForms.Of(42);
 
         texts.Add(Plain(EventPart.Start, new GraphBox(side, name, times, Body), FamilyType.Body, row.Start, Main(row)));
         if (two || three)
@@ -209,7 +230,7 @@ public static class EventRowLayout
         }
 
         // What stands at the right end of the name's line.
-        var last = end - (over ? clear : 0);
+        var last = end - clear;
         var stop = last;
         var middle = name + CardForms.Middle(Body, Caption);
         var soon = one && row.Soon.Length > 0;
@@ -229,6 +250,12 @@ public static class EventRowLayout
 
         var column = x + Math.Round((end - x) * PlaceShare);
         var where = card >= from.Place ? First(row.Places, stop - column, wide) : string.Empty;
+        if (!one && row.Places.Count > 0 && where != row.Places[0])
+        {
+            // Longer than the held place: the line under the name says it whole.
+            where = string.Empty;
+        }
+
         var apart = where.Length > 0;
         if (apart)
         {
@@ -243,29 +270,33 @@ public static class EventRowLayout
 
         if (two || three)
         {
-            var room = (apart ? stop : end - clear) - x;
+            // In three lines Join stands beside the name alone.
+            var room = (apart ? stop : two ? last : end) - x;
             var facts = new GraphBox(x, second, room, Caption);
             if (both)
             {
-                // Under both lines of the name Join has ended: the facts have the row's whole width.
-                var whole = (apart ? stop : end) - x;
-                Add(texts, Facts(apart ? row with { Places = [] } : row, new GraphBox(x, CardForms.Of(42), whole, Caption), whole, wide, who: true, shorter: true));
+                Add(texts, Facts(apart ? row with { Places = [] } : row, new GraphBox(x, third, room, Caption), room, wide, who: true, shorter: true));
             }
             else if (apart)
             {
                 // The place has its own column: the lines under the name say who, then which calendar.
                 Add(texts, Facts(row with { Places = [] }, facts, room, wide, who: true));
-                if (three && (row.Organizer.Length > 0 || row.Soon.Length > 0 || row.Clash.Length > 0))
+                if (three && row.Soon.Length > 0 && row.Clash.Length > 0)
                 {
-                    Add(texts, Plain(EventPart.Who, new GraphBox(x, third, room, Caption), FamilyType.Caption, First([row.Calendar], room, wide), Second(row)));
+                    Add(texts, new EventText(EventPart.Who, new GraphBox(x, third, room, Caption), FamilyType.Caption, ClashOf(row, room, wide)));
+                }
+                else if (three && (row.Organizer.Length > 0 || row.Soon.Length > 0 || row.Clash.Length > 0))
+                {
+                    Add(texts, Plain(EventPart.Who, new GraphBox(x, third, room, Caption), FamilyType.Caption, First(row.Clash.Length > 0 && row.Organizer.Length > 0 ? [row.Organizer, row.Calendar] : [row.Calendar], room, wide), Second(row)));
                 }
             }
             else
             {
-                Add(texts, Facts(row, facts, room, wide, who: two));
+                var under = Facts(row, facts, room, wide, who: two || (row.Soon.Length > 0 && row.Clash.Length > 0));
+                Add(texts, under);
                 if (three)
                 {
-                    Add(texts, Who(row, new GraphBox(x, third, room, Caption), room, wide));
+                    Add(texts, Who(row, new GraphBox(x, third, room, Caption), room, wide, placed: under?.Pieces.Count > 1));
                 }
             }
         }
@@ -273,8 +304,8 @@ public static class EventRowLayout
         var bar = three ? new GraphBox(side + times + BarBefore, CardForms.Of(6), BarWide, height - CardForms.Of(12))
             : two ? new GraphBox(side + times + BarBefore, CardForms.Of(5), BarWide, height - CardForms.Of(10))
             : new GraphBox(side + times + BarBefore, CardForms.Middle(height, CardForms.Of(16)), BarWide, CardForms.Of(16));
-        var joinTop = three && !over ? CardForms.Of(28) : CardForms.Middle(height, tall);
-        return new EventRowFit(texts, bar, joins ? new GraphBox(end - button, joinTop, button, tall) : default);
+        var joinTop = three ? CardForms.Of(2) : CardForms.Middle(height, tall);
+        return new EventRowFit(texts, bar, over ? new GraphBox(end - button, joinTop, button, tall) : default);
     }
 
     /// <summary>The second line: how long until or how long left, what it runs into, else where; with <paramref name="who"/> (no third line) also who.</summary>
@@ -310,14 +341,14 @@ public static class EventRowLayout
     }
 
     /// <summary>The third line: who, and what the second line had no room or place for; a calendar's name where nobody is named, never twice.</summary>
-    private static EventText? Who(EventRow row, GraphBox box, double room, Func<string, TypeStep, double> wide)
+    private static EventText? Who(EventRow row, GraphBox box, double room, Func<string, TypeStep, double> wide, bool placed)
     {
         if (row.Clash.Length > 0 && row.Soon.Length > 0)
         {
             return new EventText(EventPart.Who, box, FamilyType.Caption, ClashOf(row, room, wide));
         }
 
-        IReadOnlyList<string> wordings = row.Clash.Length > 0 ? [.. Wheres(row, who: true), row.Calendar]
+        IReadOnlyList<string> wordings = row.Clash.Length > 0 || (row.Soon.Length > 0 && !placed && row.Places.Count > 0) ? [.. Wheres(row, who: true), row.Calendar]
             : row.Organizer.Length > 0 ? [row.Organizer]
             : row.Places.Count > 0 || row.Soon.Length > 0 ? [row.Calendar]
             : [];
@@ -414,6 +445,53 @@ public static class EventRowLayout
         return new EventRowFit(texts, new GraphBox(bar, CardForms.Middle(height, tall), BarWide, tall), default);
     }
 
+    /// <summary>
+    /// [S-21872] A list's row of two or three lines whose name has no room beside a time column: when over the name, in three lines where and who under it.
+    /// </summary>
+    private static EventRowFit Stacked(EventRow row, double width, double height, double side, Func<string, TypeStep, double> wide)
+    {
+        var three = height >= Regular;
+        var x = side + BarWide + BarAfter;
+        var room = Math.Max(0, width - side - x);
+        var place = row.Places.Count > 0 ? row.Places[^1] : string.Empty;
+        var top = CardForms.Middle(height, (three ? 2 * Caption : Caption) + Body);
+        var texts = new List<EventText>();
+        IReadOnlyList<EventPiece> when;
+        if (row.AllDay)
+        {
+            var word = Str.Schedule_AllDay.Text();
+            when = [new EventPiece(First(row.Until.Length > 0 ? [word + ScheduleWords.Dot + row.Until, row.Until, word] : [word], room, wide), Second(row))];
+        }
+        else if (row.Soon.Length > 0 && Fits(row.Soon, CaptionStrong, room, wide))
+        {
+            when = Until(three && row.Clash.Length == 0 ? row with { Places = [] } : row, room, wide);
+        }
+        else
+        {
+            when = row.Clash.Length > 0 ? Clashing(row, First([row.Range, row.Start], room, wide), room, wide)
+                : [new EventPiece(When(three ? row with { Places = [] } : row, room, wide), Second(row))];
+        }
+
+        Add(texts, new EventText(row.Soon.Length > 0 ? EventPart.Facts : EventPart.Start, new GraphBox(x, top, room, Caption), FamilyType.Caption, when));
+        var step = NameStep(row);
+        texts.Add(Plain(EventPart.Name, new GraphBox(x, top + Caption, room, Body), step, Cut(row.Name, step, room, wide), row.AllDay ? Second(row) : Main(row), struck: row.Declined));
+        if (three && !row.AllDay)
+        {
+            var under = new GraphBox(x, top + Caption + Body, room, Caption);
+            if (row.Clash.Length > 0 && row.Soon.Length > 0)
+            {
+                Add(texts, new EventText(EventPart.Who, under, FamilyType.Caption, ClashOf(row, room, wide)));
+            }
+            else
+            {
+                Add(texts, Plain(EventPart.Who, under, FamilyType.Caption, First([.. Wheres(row with { Places = place.Length > 0 ? [place] : [] }, who: true), row.Organizer, row.Calendar], room, wide), Second(row)));
+            }
+        }
+
+        var tall = height - CardForms.Of(three ? 12 : 10);
+        return new EventRowFit(texts, new GraphBox(side, CardForms.Middle(height, tall), BarWide, tall), default);
+    }
+
     /// <summary>A column under 180 wide, and a folding row under 260 (<paramref name="broad"/>: its name on the Body step): the colour bar at the inset, the time over the name; a row of one line the name alone.</summary>
     private static EventRowFit Narrow(EventRow row, double width, double height, double side, bool broad, Func<string, TypeStep, double> wide)
     {
@@ -424,6 +502,7 @@ public static class EventRowLayout
         var soon = row.Soon.Length > 0 && Fits(row.Soon, CaptionStrong, room, wide);
         var when = row.AllDay || height < Dense ? string.Empty
             : soon ? row.Soon
+            : broad && row.Clash.Length == 0 ? When(row, room, wide)
             : First([row.Range, row.Start], room, wide);
         var texts = new List<EventText>();
         if (when.Length == 0)
@@ -446,6 +525,13 @@ public static class EventRowLayout
 
         var tall = Math.Max(CardForms.Of(14), height - CardForms.Of(12));
         return new EventRowFit(texts, new GraphBox(side, CardForms.Middle(height, tall), BarWide, tall), default);
+    }
+
+    /// <summary>"11:00–11:45 · Room 4.12", its start alone before the place goes.</summary>
+    private static string When(EventRow row, double room, Func<string, TypeStep, double> wide)
+    {
+        var place = row.Places.Count > 0 ? ScheduleWords.Dot + row.Places[^1] : string.Empty;
+        return First([row.Range + place, row.Start + place, row.Range, row.Start], room, wide);
     }
 
     /// <summary>"in 18m · 11:00–11:45 · Room 4.12", its start alone before the place goes, then the place; a column has no other line for it.</summary>

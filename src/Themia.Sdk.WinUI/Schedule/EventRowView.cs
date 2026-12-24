@@ -54,6 +54,10 @@ public sealed partial class EventRowView : SchedulePanel
         }
     }
 
+    /// <summary>[S-21872] Where the text of a row <paramref name="width"/> by <paramref name="height"/> starts in the language and on the clock in use.</summary>
+    public static double TextStart(double width, double height)
+        => EventRowLayout.TextStart(width, height, EventRowLayout.TimeColumn(Strings.Current, Themia.Sdk.WinUI.Items.ItemRuler.Measure.Wide), Themia.Sdk.WinUI.Items.ItemRuler.Measure.Wide);
+
     /// <summary>The row it shows.</summary>
     public EventRow? Row => _row;
 
