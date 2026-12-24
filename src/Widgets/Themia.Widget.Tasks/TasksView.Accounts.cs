@@ -194,7 +194,7 @@ internal sealed partial class TasksView
 
         var screen = TaskFreshness.Screen(Strings.Current, States, EmptyListText());
         return screen.Kind == KitScreenKind.Problem && !screen.OffersAccounts
-            ? screen with { Fix = new KitFix(TasksStr.Connect_TryAgain.Text(), Refresh) }
+            ? screen with { Fix = TaskFreshness.Retry(Strings.Current, Refresh) }
             : screen;
     }
 

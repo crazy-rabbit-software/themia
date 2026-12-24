@@ -169,11 +169,11 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
 
     private KitScreen NeedsSignIn() => Stated(KitScreenKind.SignInRequired, _account?.Label is not { } who ? TasksStr.WidgetsC_Tasks_ThisAccountNeedsSignIn.Text() : TasksStr.WidgetsC_OneDrive_AccountNeedsSignIn.Format(("account", who)), accounts: true);
 
-    private KitScreen NoLists() => Stated(KitScreenKind.Empty, _account?.Label is not { } who ? TasksStr.WidgetsC_Tasks_NoListsThisAccount.Text() : TasksStr.WidgetsC_Tasks_NoLists.Format(("account", who)));
+    private KitScreen NoLists() => TaskFreshness.NoList(Strings.Current, _account?.Label is not { } who ? TasksStr.WidgetsC_Tasks_NoListsThisAccount.Text() : TasksStr.WidgetsC_Tasks_NoLists.Format(("account", who)));
 
     private KitScreen ListsFailed() => Unread(_listsFailure);
 
-    private KitScreen NoLocalList() => Stated(KitScreenKind.Empty, TasksStr.WidgetsC_Tasks_PickLocal.Text(), fix: new KitFix(TasksStr.WidgetsC_Tasks_StartList.Text(), StartLocalList));
+    private KitScreen NoLocalList() => TaskFreshness.NoList(Strings.Current, TasksStr.WidgetsC_Tasks_PickLocal.Text(), new KitFix(TasksStr.WidgetsC_Tasks_StartList.Text(), StartLocalList));
 
     private KitScreen Fetching() => Stated(KitScreenKind.Loading, TasksStr.WidgetsC_Tasks_Loading.Text());
 
@@ -182,7 +182,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         : Unread(_feed?.Failure);
 
     private KitScreen Unread(AccountException? failure)
-        => TaskFreshness.Unread(Strings.Current, failure, Explain(failure), new KitFix(TasksStr.Connect_TryAgain.Text(), Refresh));
+        => TaskFreshness.Unread(Strings.Current, failure, Explain(failure), TaskFreshness.Retry(Strings.Current, Refresh));
 
     /// <summary>[S-603] One list on this PC is shown (or none is left to show), with its own order.</summary>
     private bool IsLocal => _config.Source == TaskSource.Local && !Merged;
@@ -734,7 +734,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         _ => FetchState.Message(failure.ToFetchStatus()) is { Length: > 0 } message ? message : TasksStr.WidgetsC_Tasks_ReadFailed.Text(),
     };
 
-    /// <summary>[S-617] A state on the kit's panel, with its way out (the Accounts link, Try again, Start a list).</summary>
+    /// <summary>[S-617] A state on the kit's panel, with its way out (the Accounts link, Retry, Start a list).</summary>
     private void ShowState(KitScreen screen)
     {
         // WR-44, WR-46: the message base in place of the list.

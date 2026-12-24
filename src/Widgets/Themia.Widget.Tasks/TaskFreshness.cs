@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
@@ -35,7 +36,7 @@ public static class TaskFreshness
     /// <summary>
     /// [S-617] A list, or the lists of an account, that could not be read, with nothing held: <paramref name="sentence"/> and the way to try again.
     /// Without a network it has the network's picture and short words ([S-22529], [S-22523]). A sentence every widget shares ("No network") names
-    /// nothing, so a card without a title bar says its name before it ([S-22530]); Tasks' own ("Could not read the tasks.") need none.
+    /// nothing, so a card without a title bar says its name before it ([S-22530]); Tasks' own ("Could not read the tasks") need none.
     /// </summary>
     public static KitScreen Unread(Locale locale, AccountException? failure, string sentence, KitFix fix)
     {
@@ -48,6 +49,13 @@ public static class TaskFreshness
             Shorter = offline ? FetchState.Shorter(locale, FetchStatus.Offline) : [],
         };
     }
+
+    /// <summary>[S-617] Asking again, in the one word every widget has for it, and its glyph where the word has no room (root [S-22526]).</summary>
+    public static KitFix Retry(Locale locale, Action run) => new(Strings.Get(locale, Str.Common_Retry), run) { Glyph = Glyphs.Refresh };
+
+    /// <summary>[S-22088] There is no list to show: in a small card "No list", never "Nothing", which reads as a list without tasks.</summary>
+    public static KitScreen NoList(Locale locale, string sentence, KitFix? fix = null)
+        => new(KitScreenKind.Empty, sentence, false, []) { Fix = fix, Shorter = [TasksStr.Tasks_NoList.Text(locale)] };
 
     /// <summary>
     /// [S-18858] One account's part of the list over every account, as the kit's outcome: signing in again, its lists that

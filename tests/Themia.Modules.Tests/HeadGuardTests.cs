@@ -5,7 +5,7 @@ namespace Themia.Tests;
 /// <summary>
 /// [S-18801] A kind with a head stands its message in the body under it. The message base lifts itself onto a card's top edge;
 /// under a head that edge is the head's band, so a state panel left where it is draws its glyph and sentence over the head's
-/// line (the task list's "Nothing open. All done." stood 12 DIP up in its head, found by the widget audit of 2026-12-17).
+/// line (the task list's "Nothing open" stood 12 DIP up in its head, found by the widget audit of 2026-12-17).
 /// </summary>
 public partial class HeadGuardTests
 {

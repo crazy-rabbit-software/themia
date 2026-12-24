@@ -4,7 +4,7 @@
   "widgetsA.catalog.clipboard.label": "คลิปบอร์ด",
   "widgetsA.clipboard.clearConfirm.body": "ทุกอย่างในรายการนี้จะถูกลืม การดำเนินการนี้ไม่สามารถเลิกทำได้ และไม่เปลี่ยนสิ่งที่อยู่ในคลิปบอร์ดตอนนี้",
   "widgetsA.clipboard.clearConfirm.title": "ล้างประวัติคลิปบอร์ดหรือไม่",
-  "widgetsA.clipboard.empty": "ยังไม่มีสิ่งที่คัดลอก คัดลอกบางอย่างแล้วจะปรากฏที่นี่",
+  "widgetsA.clipboard.empty": "ยังไม่มีสิ่งที่คัดลอก",
   "widgetsA.clipboard.noListener": "Windows ไม่อนุญาตให้แอปนี้ติดตามคลิปบอร์ด",
   "widgetsA.clipboard.remove": "เอาออกจากประวัติ",
   "widgetsA.clipboard.settings.entries.label": "รายการ",

@@ -11,7 +11,7 @@ namespace Themia.App.Widgets;
 /// Debug renders only: <c>tasks</c> is the sample (<see cref="ShowSampleAsync"/>); <c>few</c>, <c>empty</c>
 /// and <c>done</c> other lists on this PC held in memory. <c>stale</c> is an
 /// account's list held from 20 minutes ago whose last refresh failed (no network), through a fixture
-/// feed that asks nothing; <c>failed</c> the same failure with nothing held (its "Try again");
+/// feed that asks nothing; <c>failed</c> the same failure with nothing held (its "Retry");
 /// <c>nolocal</c> a list on this PC that is gone (its "Start a list"); <c>caldav</c> a CalDAV account's
 /// list ([S-621]: read-only, no add row, a due date, a high-priority task and one finished). [S-18850] The head's <c>search</c>
 /// open, <c>searching</c> with words typed, <c>searchClosed</c> typed in and closed again, <c>title</c> the list's name being
