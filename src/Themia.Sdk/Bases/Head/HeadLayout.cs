@@ -75,6 +75,12 @@ public static class HeadLayout
     public static double Overhang(bool apart) => apart ? 0 : ButtonOverhang;
 
     /// <summary>
+    /// [S-18801] [S-21188] How far under its body's top a message stands: a state panel lifts its own by the inset, as a list on a card's top edge
+    /// (<paramref name="lifted"/>), and gets it back; a message handed in itself fills the body and so stands in its middle.
+    /// </summary>
+    public static double MessageTop(bool lifted) => lifted ? FamilySpace.Inset : 0;
+
+    /// <summary>
     /// [S-18800] The gap before the search icon: none after a button (buttons stand side by side, as on a tool line), the
     /// parts' gap less the button's own padding after anything else (a fence's chevron), so glyph to glyph is the parts' gap.
     /// </summary>

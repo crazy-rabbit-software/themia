@@ -18,15 +18,15 @@ namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
 /// [S-21180] [S-21188] A card of the weather group (the weather, the rain, the air, the sun, the moon): the lists' title bar over an
-/// <see cref="AnswerFace"/>, the message in place of both, the card's light. A kind derives its view from it, reads its data
-/// (<see cref="Start"/>, <see cref="Apply"/>, <see cref="Stop"/>) and says what the card shows with <see cref="Show"/>.
+/// <see cref="AnswerFace"/>, the message in place of both. A kind derives its view from it, reads its data
+/// (<see cref="Start"/>, <see cref="Apply"/>, <see cref="Stop"/>) and says what the card shows with <see cref="Show"/>. The frame paints no item:
+/// a kind whose card opens something lights it itself ([S-15745]).
 /// </summary>
 public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware,
     IWidgetSurfaceAware, IWidgetOpens, IWidgetContextActions
 {
     private readonly HeadFrame _frame = new(ownsTopEdge: true);
     private readonly MessageView _message = new();
-    private readonly OpensLight _light;
     private WidgetArea _area;
     private WidgetGround _ground;
     private string? _stale;
@@ -50,7 +50,6 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
         _frame.Message(_message);
         _frame.BodySized = Lay;
         Children.Add(_frame);
-        _light = new OpensLight(this, () => Surface?.EditMode != true && Opens is not null && LightsWhole);
     }
 
     /// <summary>What the card draws; the kind hands it what only it can draw.</summary>
@@ -61,9 +60,6 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
 
     /// <summary>The title bar's frame, for a kind whose bar rolls up to an overview.</summary>
     protected HeadFrame Frame => _frame;
-
-    /// <summary>Whether the card lights as one item under the pointer; not where its parts are items of their own.</summary>
-    protected virtual bool LightsWhole => true;
 
     /// <summary>The card, or null off one.</summary>
     protected IWidgetSurface? Surface { get; private set; }
@@ -134,7 +130,6 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _frame.Attach(Surface);
-        _light.Attach();
         Head(config);
         Start(ticker, config);
         Apply(config);
@@ -149,7 +144,6 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     public void Detach()
     {
         Stop();
-        _light.Detach();
         _frame.Detach();
     }
 
