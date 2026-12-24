@@ -71,8 +71,8 @@ public readonly record struct NoteMenuLine(
     public bool Divider => Item == NoteMenuItem.Divider;
 }
 
-/// <summary>[S-1364] [S-20236] A line of the note picker: a note (checked while it is the one shown), or New note (no id).</summary>
-public readonly record struct NotePick(string? Id, string Title, bool Shown);
+/// <summary>[S-1364] [S-20236] A line of the note picker: a note (checked while it is the one shown), or New note (no id); <paramref name="Written"/>: when it was last written, null where that is not known.</summary>
+public readonly record struct NotePick(string? Id, string Title, bool Shown, string? Written = null);
 
 /// <summary>
 /// [S-20236] [S-14772] Which of the note's actions stand where (owner, 2026-11-20: "actions that can be inlined into a menu
@@ -180,16 +180,17 @@ public static class NoteMenus
 
     /// <summary>
     /// [S-1364] [S-20236] The head's picker: every note on this PC by its title (untitled ones by
-    /// <paramref name="untitled"/>), the one shown checked, then New note.
+    /// <paramref name="untitled"/>), the one shown checked, each with when it was last written (<paramref name="when"/>, from its
+    /// <see cref="NoteMeta.UpdatedAt"/>; [S-21723]), then New note.
     /// </summary>
-    public static IReadOnlyList<NotePick> Picker(IReadOnlyList<NoteMeta> notes, string? shownId, string untitled, string newNote)
+    public static IReadOnlyList<NotePick> Picker(IReadOnlyList<NoteMeta> notes, string? shownId, string untitled, string newNote, Func<long, string?>? when = null)
     {
         ArgumentNullException.ThrowIfNull(notes);
 
         var lines = new List<NotePick>(notes.Count + 1);
         foreach (var note in notes)
         {
-            lines.Add(new NotePick(note.Id, Name(note.Title, untitled), string.Equals(note.Id, shownId, StringComparison.Ordinal)));
+            lines.Add(new NotePick(note.Id, Name(note.Title, untitled), string.Equals(note.Id, shownId, StringComparison.Ordinal), when?.Invoke(note.UpdatedAt)));
         }
 
         lines.Add(new NotePick(null, newNote, false));

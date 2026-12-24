@@ -5,16 +5,14 @@ using Themia.Core.Model;
 namespace Themia.Core.Notes;
 
 /// <summary>
-/// [S-1363] [S-14770] [S-20235] The note widget's body: the head, and under it the text alone, the inset its editor's own padding
-/// on all four sides ([S-6703]), at every size. A larger tile gives the text more room, never a note list beside it (switching
-/// notes is the head's, [S-1364]).
+/// [S-1363] [S-21710] The note widget's body: the head, and under it the text alone, the inset the text's own ([S-6703]). A larger card
+/// gives the text more room, never a note list beside it (switching notes is the head's, [S-1364]).
 /// </summary>
 public static class NotesLayout
 {
     /// <summary>
-    /// [S-11206] [S-20235] The note's sizes: the text's free range 160..600 × 80..600 (a new one 300 × 200) under the head's
-    /// band. The text's least is the inset over and under a title's line and one line of text (12 + 28 + 20 + 12, in whole
-    /// cells). The text wraps and scrolls; nothing else appears with the size. A hidden head leaves the text's own range.
+    /// [S-21710] A new note is 300 × 200 of text under the head's band: 300 × 230, or its text alone where the head is hidden. What a card of
+    /// any other size shows is <see cref="NoteForms"/>'.
     /// </summary>
     public static WidgetSizing Sizing(HeadConfig head) => HeadLayout.Over(WidgetSizing.Of(300, 200), head);
 
@@ -46,4 +44,12 @@ public static class NotesLayout
 
         return whole > 0 ? Math.Max(0, room - whole) : 0;
     }
+
+    /// <summary>
+    /// [S-21722] The text to write in opens with the clicked line where it stood, so what the reading view leaves out over it (the name again,
+    /// blank lines) is scrolled away: <paramref name="lead"/> of it. A text of <paramref name="content"/> that is no longer than its room
+    /// cannot scroll, so the foot takes what is missing: this much of <paramref name="room"/>, all empty.
+    /// </summary>
+    public static double LeadFoot(double room, double content, double lead)
+        => lead > 0 && content > lead && double.IsFinite(room) ? Math.Max(0, room - (content - lead)) : 0;
 }

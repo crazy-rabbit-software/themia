@@ -1,4 +1,5 @@
 using Themia.Core.Notes;
+using Themia.Sdk.Samples;
 
 namespace Themia.App.Widgets;
 
@@ -16,9 +17,9 @@ internal sealed partial class NotesView : IWidgetSample
     /// <summary>[S-20237] A picture's notes: what its search looks through, the sample's first.</summary>
     private static readonly NoteMeta[] PictureNotes =
     [
-        new("00000000000000000000000000000001", SampleName, 0),
-        new("00000000000000000000000000000002", "Ideas for the garden", 0),
-        new("00000000000000000000000000000003", "Reading list", 0),
+        new("00000000000000000000000000000001", SampleName, SampleDay.Now.AddDays(-1).ToUnixTimeSeconds()),
+        new("00000000000000000000000000000002", "Ideas for the garden", SampleDay.Now.AddHours(-2).ToUnixTimeSeconds()),
+        new("00000000000000000000000000000003", "Reading list", SampleDay.Now.AddDays(-4).ToUnixTimeSeconds()),
     ];
 
     private static string PictureText(string id) => id == PictureNotes[0].Id ? SampleNote

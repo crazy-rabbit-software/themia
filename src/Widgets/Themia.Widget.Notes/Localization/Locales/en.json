@@ -1,16 +1,26 @@
 {
   "$englishOnly": [
+    "notes.deleted",
+    "notes.edited",
+    "notes.editedYesterday",
     "notes.head.count",
+    "notes.left",
+    "notes.notSavedTrying",
+    "notes.pick",
     "widgetsC.notes.settings.clear.nothing",
     "widgetsC.notes.moreOptions"
   ],
   "common.cut": "Cut",
   "common.paste": "Paste",
   "notes.deleteTitle": "Delete note",
+  "notes.deleted": "This note was deleted",
+  "notes.edited": "Edited {when}",
+  "notes.editedYesterday": "Edited yesterday",
+  "notes.notSavedTrying": "Not saved, trying again",
+  "notes.pick": "Pick a note",
   "notes.namePlaceholder": "Note title",
   "notes.newName": "New note",
   "notes.newNote": "New note",
-  "notes.noteGone": "This note was deleted. Pick another one on this widget's menu in edit mode.",
   "notes.placeholder": "Type your notes here...",
   "widget.notes.fmt.bold": "Bold",
   "widget.notes.fmt.bullet": "Bullet list",
@@ -30,7 +40,6 @@
   "widgetsC.notes.editor.redo": "Redo",
   "widgetsC.notes.editor.undo": "Undo",
   "widgetsC.notes.moreOptions": "More options",
-  "widgetsC.notes.notSaved": "Not saved",
   "widgetsC.notes.renameEllipsis": "Rename…",
   "widgetsC.notes.settings.clear.confirmBody": "Everything written in it is deleted. This cannot be undone.",
   "widgetsC.notes.settings.clear.nothing": "The note is empty",
@@ -40,6 +49,10 @@
   "widgetsC.notes.settings.shownDeleted": "The note this widget showed was deleted. Pick another one, or make a new one.",
   "widgetsC.notes.unavailable": "Notes are not available.",
   "widgetsC.notes.unreadable": "This note could not be read.",
+  "notes.left": {
+    "one": "{count} left",
+    "other": "{count} left"
+  },
   "notes.head.count": {
     "one": "{count} note",
     "other": "{count} notes"
