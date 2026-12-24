@@ -87,7 +87,7 @@ public sealed partial class ContentAlignmentTests
             Assert.True(ContentAlignment.Applies(Widget(new WidgetId("clock"), (int)style)));
         }
 
-        // [S-723] [S-16957] An item's parts stand where the item base puts them: the weather summary (an item alone) takes none.
+        // [S-723] [S-16957] An item's parts stand where the item base puts them: the weather summary (its answer frame) takes none.
         Assert.False(ContentAlignment.Applies(Widget(new WidgetId("weatherNow"))));
     }
 

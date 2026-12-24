@@ -28,7 +28,6 @@ public sealed class ContentInsetTests
         => Assert.Equal(ContentInset.Face, ContentInset.Of(Config(kind, style)));
 
     [Theory]
-    [InlineData("weatherNow", null)]
     [InlineData("rss", null)]
     public void S20055_a_row_and_a_list_keep_their_sides_alone(string kind, string? style)
         => Assert.Equal(ContentInset.Rows, ContentInset.Of(Config(kind, style)));

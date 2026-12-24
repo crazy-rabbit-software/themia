@@ -31,8 +31,6 @@ public sealed class WeatherNowMenuTests
         var lines = Build(new WeatherNowConfig());
 
         Assert.Collection(lines.Lines,
-            itemBase => Assert.Equal(Str.Styles_Label.Text(), itemBase.Text), // [S-18645] its item base
-            divider => Assert.True(divider.IsSeparator),
             use => Assert.Equal(Str.Shell_Place_UseDevice.Text(), use.Text),
             location =>
             {

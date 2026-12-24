@@ -4922,7 +4922,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   they fill the card or are the card. A style that fills the card (a rate's or a stock's chart, the
   moon's month) does not align either.
 - **[S-6582]** Without a choice each widget sits where it always drew: centred — the Clock,
-  Weather now in every style ([S-16454]), own text ([S-16430]), Air quality's Gauge; from the start —
+  own text ([S-16430]), Air quality's Gauge; from the start —
   everything else (Air quality Number, the rate, the price, the Countdown, the
   Quote, since G3 as every data widget's, [S-6702]); the Moon's readout centred since the moon's [S-15810]. The Countdown no longer centres itself on a Compact tile: one rule at every size.
 - **[S-6583]** The card hands its view the alignment it draws (`ContentAlignment.Shown`: the own
@@ -7032,8 +7032,8 @@ their `SPEC.md`); this section keeps what they share. Shared rules in `Themia.Sd
   1..14 days. Every value is range-checked; a missing daily block still yields a reading.
 - **[S-721]** Day labels: "Today", then the culture's own abbreviated weekday (English while the app
   runs globalization-invariant).
-- [S-723], [S-6160], [S-6161], [S-6162]: moved with the Weather now widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.WeatherNow/`); [S-722] with the readings into the weather facts family's (`src/Widgets/Themia.Widget.WeatherFacts/`, a widget a fact, [S-13900]).
-- [S-724], [S-725], [S-726], [S-727], [S-6163], [S-6164], [S-6171], [S-6172]: moved with the Weather forecast widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.WeatherForecast/`).
+- [S-11100]: moved with the Weather now widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.WeatherNow/`); [S-722] with the readings into the weather facts family's (`src/Widgets/Themia.Widget.WeatherFacts/`, a widget a fact, [S-13900]).
+- The Weather forecast widget is its module's `SPEC.md` (`src/Widgets/Themia.Widget.WeatherForecast/`, [S-21210]..[S-21216]).
 - **[S-728]** *(Retired by [S-12480]: the place follows Weather now's condition, [S-12481].)* The header's label is the chosen place's city (first part of `LocationName`,
   `WeatherConfig.PlaceLabel`) beside the widget's name ([S-2260]); before a pick there is none (the
   typed query is not kept, [S-2846]). A title the user typed replaces the name; it is the one way to
