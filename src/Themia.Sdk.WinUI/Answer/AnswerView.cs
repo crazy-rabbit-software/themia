@@ -19,14 +19,16 @@ namespace Themia.Sdk.WinUI.Kit;
 /// <summary>
 /// [S-21180] [S-21188] A card of the weather group (the weather, the rain, the air, the sun, the moon): the lists' title bar over an
 /// <see cref="AnswerFace"/>, the message in place of both. A kind derives its view from it, reads its data
-/// (<see cref="Start"/>, <see cref="Apply"/>, <see cref="Stop"/>) and says what the card shows with <see cref="Show"/>. The frame paints no item:
-/// a kind whose card opens something lights it itself ([S-15745]).
+/// (<see cref="Start"/>, <see cref="Apply"/>, <see cref="Stop"/>) and says what the card shows with <see cref="Show"/>. The frame lights
+/// the card as the one item it is while <see cref="Opens"/> names something ([S-15745]); a kind lights only rows of its own.
 /// </summary>
 public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware,
     IWidgetSurfaceAware, IWidgetOpens, IWidgetContextActions
 {
     private readonly HeadFrame _frame = new(ownsTopEdge: true);
     private readonly MessageView _message = new();
+    private readonly OpensLight _light;
+    private readonly Func<string> _title;
     private WidgetArea _area;
     private WidgetGround _ground;
     private string? _stale;
@@ -35,6 +37,8 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     /// <param name="title">The bar's title while the user gave none: the subject, never the reading.</param>
     protected AnswerView(IWidgetHost host, Func<string> title)
     {
+        _title = title ?? throw new ArgumentNullException(nameof(title));
+        _light = new OpensLight(this, () => Surface?.EditMode != true && Opens is not null && LightsWhole);
         _frame.Titled(title);
         _frame.Head.Searchable = false;
         _frame.Least(
@@ -73,6 +77,12 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     /// <inheritdoc />
     public virtual CardOpen? Opens => null;
 
+    /// <summary>[S-21188] Whether the card is one item now: false while rows of the kind's own open and light one by one.</summary>
+    protected virtual bool LightsWhole => true;
+
+    /// <summary>[S-21187] What the card is about, longest first, for a card that has nothing to say and no title bar.</summary>
+    protected virtual IReadOnlyList<string> Subject => [_title()];
+
     /// <summary>The kind's own lines, then the title bar's.</summary>
     public IReadOnlyList<WidgetAction> ContextActions => [.. Lines, .. _frame.Actions];
 
@@ -106,7 +116,7 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
 
     /// <summary>
     /// [S-21187] Nothing is held: a real error is the message in place of the face, with its Retry; loading, offline and not set up keep the
-    /// face, "--" and why (<see cref="AnswerSheet.Nothing"/>).
+    /// face, its subject and why (<see cref="AnswerSheet.Nothing"/>).
     /// </summary>
     protected void ShowNothing(FetchStatus status, string glyph, Action retry)
     {
@@ -120,7 +130,8 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
         }
 
         var why = OnlineParts.Caption(status);
-        Show(AnswerSheet.Nothing(why), why);
+        IReadOnlyList<AnswerText> reasons = why.Length == 0 ? [] : status == FetchStatus.Offline ? [why, Str.WidgetsB_Ping_Offline.Text()] : [why];
+        Show(AnswerSheet.Nothing([.. Subject.Select(name => (AnswerText)name)], reasons), why);
     }
 
     // ---- the card -------------------------------------------------------------------------------------
@@ -130,6 +141,7 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
         _frame.Attach(Surface);
+        _light.Attach();
         Head(config);
         Start(ticker, config);
         Apply(config);
@@ -144,6 +156,7 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     public void Detach()
     {
         Stop();
+        _light.Detach();
         _frame.Detach();
     }
 

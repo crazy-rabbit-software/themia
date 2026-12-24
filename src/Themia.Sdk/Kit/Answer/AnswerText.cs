@@ -24,6 +24,31 @@ public sealed class AnswerText : IEquatable<AnswerText>
 
     public IReadOnlyList<AnswerRun> Runs { get; }
 
+    /// <summary>
+    /// [S-21182] What else could stand in this wording's place: the seven weekdays, every band's word, the coldest reading. Whether the wording
+    /// fits is asked of the widest of them, so a card's form never follows today's value; what is drawn is the wording as it is.
+    /// </summary>
+    public IReadOnlyList<AnswerText> Held { get; private init; } = [];
+
+    /// <summary>This text, its room held for <paramref name="others"/> too (<see cref="Held"/>).</summary>
+    public AnswerText Holding(params IReadOnlyList<AnswerText> others) => new(Runs) { Held = [.. Held, .. others.Where(o => !Equals(o))] };
+
+    /// <summary>
+    /// This text, its room held for each of <paramref name="others"/> in the place of <paramref name="part"/> ("Fair until Friday" for
+    /// "Wednesday"), with whatever it holds its room for already; a part it does not say changes nothing.
+    /// </summary>
+    public AnswerText HoldingFor(string part, params IReadOnlyList<string> others)
+    {
+        ArgumentNullException.ThrowIfNull(others);
+        if (string.IsNullOrEmpty(part) || !Runs.Any(r => r.Text.Contains(part, StringComparison.Ordinal)))
+        {
+            return this;
+        }
+
+        AnswerText With(AnswerText text, string other) => new([.. text.Runs.Select(r => r with { Text = r.Text.Replace(part, other, StringComparison.Ordinal) })]);
+        return Holding([.. Held.Prepend(this).SelectMany(_ => others, With)]);
+    }
+
     /// <summary>The words alone (a tooltip, a test).</summary>
     public string Words => string.Concat(Runs.Select(r => r.Text));
 
@@ -46,11 +71,14 @@ public sealed class AnswerText : IEquatable<AnswerText>
         return at < 0 ? whole : new AnswerText(new AnswerRun(whole[..at]), new AnswerRun(part, role, strong), new AnswerRun(whole[(at + part.Length)..]));
     }
 
-    /// <summary>This text, then <paramref name="next"/> on the same line.</summary>
+    /// <summary>This text, then <paramref name="next"/> on the same line; each holds its room beside the other.</summary>
     public AnswerText Then(AnswerText next)
     {
         ArgumentNullException.ThrowIfNull(next);
-        return new([.. Runs, .. next.Runs]);
+        return new([.. Runs, .. next.Runs])
+        {
+            Held = Held.Count + next.Held.Count == 0 ? [] : [.. new[] { this }.Concat(Held).SelectMany(_ => new[] { next }.Concat(next.Held), (a, b) => new AnswerText([.. a.Runs, .. b.Runs])).Skip(1)],
+        };
     }
 
     public bool Equals(AnswerText? other) => other is not null && Runs.SequenceEqual(other.Runs);
@@ -88,8 +116,17 @@ public static class AnswerType
             : step.FontSize > Caption.FontSize ? [step, Caption with { SemiBold = step.SemiBold }]
             : [step];
 
+    /// <summary>[S-21182] The room <paramref name="text"/> asks for on <paramref name="step"/>: its own width or the widest it holds (<see cref="AnswerText.Held"/>), whole DIPs.</summary>
+    public static double Room(AnswerText text, TypeStep step, AnswerMeasure measure)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ArgumentNullException.ThrowIfNull(measure);
+        return Math.Ceiling(text.Held.Aggregate(measure(text, step), (widest, other) => Math.Max(widest, measure(other, step))));
+    }
+
     /// <summary>
-    /// [S-21182] The one way a wording is chosen: every wording, longest first, on the first step; then every one on the next. Null: none fits.
+    /// [S-21182] The one way a wording is chosen: every wording, longest first, on the first step; then every one on the next, each by the room it
+    /// holds (<see cref="Room"/>); the width is its own. Null: none fits.
     /// </summary>
     public static (AnswerText Text, TypeStep Step, double Width)? Fit(IReadOnlyList<AnswerText> wordings, double room, IReadOnlyList<TypeStep> steps, AnswerMeasure measure)
     {
@@ -100,10 +137,9 @@ public static class AnswerType
         {
             foreach (var text in wordings)
             {
-                var width = Math.Ceiling(measure(text, step));
-                if (width <= room + LayoutMath.Tolerance)
+                if (Room(text, step, measure) <= room + LayoutMath.Tolerance)
                 {
-                    return (text, step, width);
+                    return (text, step, Math.Ceiling(measure(text, step)));
                 }
             }
         }
