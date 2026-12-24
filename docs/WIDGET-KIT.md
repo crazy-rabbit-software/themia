@@ -3031,8 +3031,8 @@ picking it (SPEC [S-18700]): `BaseStyles` the options and the card, `ItemFace` t
 controls part ([S-18690]); there is no timer face. The clock's and a transport's rows below are the `ControlsBlock`'s. One main action: the start/pause toggle
 (`Main`, `Relabel` to Pause), an alarm's Dismiss; icon buttons for reset, lap, skip and steppers; an on/off
 state is the row's `Switch` (`Set` to show a state read back). The row never drops a button; the keys
-and the card menu reach them too. Split-flap cards are `FlipCard`s sized by `FlipRules.Plan` (the figures' widest
-case and 12 either side, 8 apart, the step's line tall). A transport's Play is `MainIcon`; a slider in a
+and the card menu reach them too. Split-flap cards are `FlipCard`s sized by their widget's plan
+(the clock's, `ClockFace.Flip`: 1.4 by 1.3 of the figures' step, 8 apart). A transport's Play is `MainIcon`; a slider in a
 row's meter place is `ControlsBlock.RailSlider`.
 
 ### 16.3 The guard

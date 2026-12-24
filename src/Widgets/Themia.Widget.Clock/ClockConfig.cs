@@ -2,7 +2,6 @@ using System.Text.Json.Serialization;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Bases;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Parts;
 using Themia.Widget.Clock;
@@ -10,38 +9,42 @@ using Themia.Widget.Clock;
 namespace Themia.Core.Model;
 
 /// <summary>
-/// [S-6011] The clock's styles ([S-1483]): the same time, six faces of its own and [S-6025] the three item bases. The first is
-/// the default; an unknown stored name is repaired to it ([S-6004]).
+/// [S-6011] The clock's styles ([S-1483]): the same time, four faces. The first is the default; an unknown stored name is repaired
+/// to it ([S-6004]), a retired one to its successor (<see cref="RetiredClockStyles"/>).
 /// </summary>
-[JsonConverter(typeof(StyleJsonConverter<ClockStyle>))]
+[JsonConverter(typeof(StyleJsonConverter<ClockStyle, RetiredClockStyles>))]
 public enum ClockStyle
 {
+    /// <summary>The time in figures, on one line or the hours over the minutes, whichever stands larger.</summary>
     Digital = 0,
+
     Analog = 1,
 
-    /// <summary>[S-1483] Hours over minutes (over seconds), the original's third style.</summary>
-    Stacked = 2,
-
-    /// <summary>[S-6012] Split-flap cards, the hours and the minutes, that flip when they change.</summary>
-    Flip = 3,
+    /// <summary>[S-6012] Split-flap leaves, the hours and the minutes, that flip when they change.</summary>
+    Flip = 2,
 
     /// <summary>[S-6013] The time in words, in five-minute steps ("It's quarter past ten").</summary>
-    Word = 4,
-
-    /// <summary>[S-6014] The time alone, in the regular weight: no label, seconds or offset.</summary>
-    Minimal = 5,
-
-    /// <summary>[S-6025] The thin row item: the time as one item on one line.</summary>
-    Thin = 6,
-
-    /// <summary>[S-6025] The row item.</summary>
-    Row = 7,
-
-    /// <summary>[S-6025] The tile.</summary>
-    Tile = 8,
+    Word = 3,
 }
 
-/// <summary>[S-1485] The offset line under the date: none, from UTC, or from the machine's own zone.</summary>
+/// <summary>[S-21475] The clock's styles that went: Digital stacks by itself in a tall card and names its city in a row.</summary>
+public sealed class RetiredClockStyles : IRetiredStyles<ClockStyle>
+{
+    private RetiredClockStyles()
+    {
+    }
+
+    public static IReadOnlyDictionary<string, ClockStyle> Retired { get; } = new Dictionary<string, ClockStyle>(StringComparer.OrdinalIgnoreCase)
+    {
+        ["stacked"] = ClockStyle.Digital,
+        ["minimal"] = ClockStyle.Digital,
+        ["thin"] = ClockStyle.Digital,
+        ["row"] = ClockStyle.Digital,
+        ["tile"] = ClockStyle.Digital,
+    };
+}
+
+/// <summary>[S-1485] What a city's line says after its name: nothing, the offset from UTC, or how far it is from this PC's own time.</summary>
 [JsonConverter(typeof(JsonStringEnumConverter<ClockOffsetMode>))]
 public enum ClockOffsetMode
 {
@@ -53,7 +56,7 @@ public enum ClockOffsetMode
 /// <summary>[S-6074] The clock's rows that only some styles draw (its seconds are a part, <see cref="ClockPart"/>).</summary>
 public enum ClockSetting
 {
-    /// <summary>The offset line, under the zone.</summary>
+    /// <summary>What a city's line says after its name, under the zone.</summary>
     Offset,
 }
 
@@ -84,42 +87,13 @@ public sealed class ClockParts : IPartTable<ClockPart>
     public static bool StartsHidden(ClockPart part) => part == ClockPart.Seconds;
 }
 
-public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSetting>, IContentAligned, IDrawsItems, IHasParts<ClockPart>, IItemBase
+public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSetting>, IContentAligned, IDrawsItems, IHasParts<ClockPart>
 {
-    /// <summary>[S-6573] The flip clock's cards are items (<c>FlipCard</c>), and a base style's item ([S-6025]); every other face is the card's own text.</summary>
-    bool IDrawsItems.DrawsItems => Style == ClockStyle.Flip || OnBase is not null;
+    /// <summary>[S-6573] The flip clock's leaves are items (<c>FlipCard</c>); every other face is the card's own.</summary>
+    bool IDrawsItems.DrawsItems => Style == ClockStyle.Flip;
 
     /// <summary>[S-6581] Its one block aligns; where it sits when nothing was chosen.</summary>
     ContentAlign IContentAligned.DefaultAlign => ContentAlign.Center;
-
-    /// <summary>[S-6025] An item on a base is the base's layout: it does not align.</summary>
-    bool IContentAligned.AlignApplies => OnBase is null;
-
-    /// <summary>[S-6025] The item base a base style draws its one item on; null for the clock's own faces.</summary>
-    [JsonIgnore]
-    public ItemBase? OnBase => Style switch
-    {
-        ClockStyle.Thin => ItemBase.Thin,
-        ClockStyle.Row => ItemBase.Row,
-        ClockStyle.Tile => ItemBase.Tile,
-        _ => null,
-    };
-
-    ItemBase IItemBase.Base
-    {
-        get => OnBase ?? ItemBase.Row;
-        set => Style = value switch
-        {
-            ItemBase.Thin => ClockStyle.Thin,
-            ItemBase.Tile => ClockStyle.Tile,
-            _ => ClockStyle.Row,
-        };
-    }
-
-    // [S-18686] Its base is its Style picker: no base line beside it.
-    bool IItemBase.OffersBase => false;
-
-    ReadoutText? ITileValue.TileWidest(Locale locale) => ClockItem.Worst(this, locale, RegionFormat.Current.Use24Hour);
 
     /// <summary>[S-6000] The clock's look; what was its face.</summary>
     public ClockStyle Style { get; set; } = ClockStyle.Digital;
@@ -128,13 +102,8 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     [
         StyleOption.Of(ClockStyle.Digital, ClockStr.Clock_StyleDigital.Local(), 0xEC92),
         StyleOption.Of(ClockStyle.Analog, ClockStr.Clock_StyleAnalog.Local(), 0xE917),
-        StyleOption.Of(ClockStyle.Stacked, ClockStr.Clock_StyleStacked.Local(), 0xEA37),
         StyleOption.Of(ClockStyle.Flip, ClockStr.Styles_Clock_Flip.Local(), 0xE8A9),
         StyleOption.Of(ClockStyle.Word, ClockStr.Styles_Clock_Words.Local(), 0xE8D2),
-        StyleOption.Of(ClockStyle.Minimal, ClockStr.Styles_Clock_Minimal.Local(), 0xE738),
-        BaseStyles.Thin(ClockStyle.Thin),
-        BaseStyles.Row(ClockStyle.Row),
-        BaseStyles.Tile(ClockStyle.Tile),
     ];
 
     IReadOnlyList<StyleOption> IStyled.Styles => ClockStyles;
@@ -149,8 +118,8 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     [JsonConverter(typeof(PartsJsonConverter<ClockPart>))]
     public List<ClockPart> HiddenParts { get; set; } = PartRules.Initial<ClockPart, ClockParts>();
 
-    /// <summary>[S-6015] [S-19002] Words come in five-minute steps and the minimal clock is the time alone: neither draws seconds.</summary>
-    bool IHasParts<ClockPart>.Offers(ClockPart part) => Style is not (ClockStyle.Word or ClockStyle.Minimal);
+    /// <summary>[S-6015] [S-19002] Words come in five-minute steps and draw no seconds.</summary>
+    bool IHasParts<ClockPart>.Offers(ClockPart part) => Style != ClockStyle.Word;
 
     /// <summary>
     /// [S-1480] IANA id of the zone to show ("Asia/Tokyo"), or null for the machine's own zone. Resolved
@@ -178,18 +147,11 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     [JsonIgnore]
     public bool IsWorldClock => ZoneCatalog.Resolve(TimeZoneId) is not null;
 
-    /// <summary>
-    /// [S-20386] Whether the offset from the machine's own zone is offered: only while another zone is chosen (its own zone is
-    /// always "same as local"), or while it is held.
-    /// </summary>
-    [JsonIgnore]
-    public bool OffersLocalOffset => IsWorldClock || OffsetMode == ClockOffsetMode.Local;
-
-    /// <summary>[S-1481] [S-20386] Shows <paramref name="ianaId"/>'s time, null the machine's own, whose offset from itself then goes.</summary>
+    /// <summary>[S-1481] [S-20386] Shows <paramref name="ianaId"/>'s time, null this PC's own, which is no city's and says nothing beside the time.</summary>
     public void ShowZone(string? ianaId)
     {
         TimeZoneId = ianaId;
-        if (ianaId is null && OffsetMode == ClockOffsetMode.Local)
+        if (ianaId is null)
         {
             OffsetMode = ClockOffsetMode.None;
         }
@@ -203,28 +165,15 @@ public sealed class ClockConfig : WidgetConfig, IStyled, IShownSettings<ClockSet
     public bool ZoneMissing => !string.IsNullOrWhiteSpace(TimeZoneId) && !IsWorldClock;
 
     /// <summary>
-    /// [S-6074] The rows the menu offers (the seconds are a part, offered where the face ticks them): the offset line wherever there
-    /// is a line under the time, so not on the minimal clock ([S-6014]). The date is the Date widget's
-    /// ([S-12805]). The line's size is its step's ([S-6741]): the clock has no text size of its own. The zone
+    /// [S-6074] The rows the menu offers (the seconds are a part, offered where the face ticks them): the offset where a city is
+    /// chosen, whose line it is in; this PC's own time has no such line. The date is the Date widget's ([S-12805]). The zone
     /// applies to every style; the alignment is the selection's page's ([S-6580]).
     /// </summary>
     [JsonIgnore]
-    public IReadOnlyList<ClockSetting> ShownSettings
-    {
-        get
-        {
-            if (Style == ClockStyle.Minimal)
-            {
-                return [];
-            }
-
-            return [ClockSetting.Offset];
-        }
-    }
+    public IReadOnlyList<ClockSetting> ShownSettings => IsWorldClock ? [ClockSetting.Offset] : [];
 
     /// <summary>
-    /// [S-6015] Whether this style draws seconds at all: words come in five-minute steps, the
-    /// minimal clock is the time alone ([S-6013], [S-6014]).
+    /// [S-6015] Whether this clock draws seconds at all: words come in five-minute steps ([S-6013]).
     /// </summary>
     [JsonIgnore]
     public bool DrawsSeconds => PartRules.Shows(this, ClockPart.Seconds);

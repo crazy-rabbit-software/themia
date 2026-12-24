@@ -13,7 +13,7 @@ namespace Themia.App.Shell.Config;
 /// <summary>
 /// [S-1480] The Clock's options, all on its page ([S-3719]): under Style what the look
 /// draws (its parts, [S-19003]: the seconds, only where the style draws them); then
-/// Appearance ([S-3723]) and the time zone, a search ([S-3722]), with the offset line after it on the
+/// Appearance ([S-3723]) and the time zone, a search ([S-3722]), with the city's offset after it on the
 /// same level (what is shown is chosen on the first level, not inside a search). The 12- or 24-hour clock is
 /// the settings' and the clock just follows it ([S-3590]).
 /// It has no settings page.
@@ -40,11 +40,8 @@ internal static class ClockMenu
             [
                 (ClockOffsetMode.None, Str.Common_None.Text()),
                 (ClockOffsetMode.Utc, ClockStr.WidgetsA_Clock_Settings_Offset_Utc.Text()),
+                (ClockOffsetMode.Local, ClockStr.WidgetsA_Clock_Settings_Offset_Local.Text()),
             ];
-            if (clock.OffersLocalOffset)
-            {
-                offsets.Add((ClockOffsetMode.Local, ClockStr.WidgetsA_Clock_Settings_Offset_Local.Text()));
-            }
 
             menu.Lines.Add(menu.Choice(Glyphs.Hours, ClockStr.Clock_OffsetLabel.Text(), offsets, clock.OffsetMode, value => clock.OffsetMode = value));
         }
@@ -105,6 +102,6 @@ internal static class ClockMenu
             return text;
         }
 
-        return $"{text} · {ClockFormatter.OffsetText(zone.GetUtcOffset(DateTimeOffset.UtcNow), TimeSpan.Zero, ClockOffsetMode.Utc, Strings.Current)}";
+        return $"{text} · {ClockFormatter.UtcText(zone.GetUtcOffset(DateTimeOffset.UtcNow))}";
     }
 }

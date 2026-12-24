@@ -172,7 +172,7 @@ public static class TileLayout
     /// <summary>
     /// [S-19847] Where the status mark of <paramref name="mark"/> DIPs stands in a tile's head band of <paramref name="width"/>
     /// that holds an end <paramref name="end"/> wide, and what gives way: the mark and the end beside the lead where the band
-    /// holds all three, else the lead gives way (as the clock's tile lets its lead go for its time, [S-6026]) and the mark
+    /// holds all three, else the lead gives way and the mark
     /// keeps the corner, the end in what is left (cut with its ellipsis where it is still wider). A tile without a lead keeps
     /// the corner where its end fits, else the mark stands before its end. No mark: the band as laid.
     /// </summary>

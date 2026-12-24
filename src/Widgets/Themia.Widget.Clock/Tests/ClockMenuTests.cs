@@ -28,14 +28,15 @@ public sealed class ClockMenuTests
             Build(new ClockConfig { Style = ClockStyle.Digital }).StyleLines.SelectMany(l => l.Children!).Select(l => l.Text));
 
     [Fact]
-    public void S1478_appearance_then_the_zone_and_the_offset_after_it_and_no_link_to_the_time_format()
+    public void S1478_the_zone_and_beside_a_city_its_offset_and_no_link_to_the_time_format()
     {
-        var lines = Build(new ClockConfig { Style = ClockStyle.Digital });
-
-        Assert.Collection(lines.Lines,
+        // [S-3590] The 12- or 24-hour clock is the settings': the clock just follows it, no link row ([S-3749]).
+        Assert.Collection(Build(new ClockConfig()).Lines,
             divider => Assert.True(divider.IsSeparator),
-            zone => Assert.Empty(zone.Search!.Fixed),
-            // [S-3590] The 12- or 24-hour clock is the settings': the clock just follows it, no link row ([S-3749]).
+            zone => Assert.Empty(zone.Search!.Fixed));
+        Assert.Collection(Build(new ClockConfig { TimeZoneId = "Asia/Tokyo" }).Lines,
+            divider => Assert.True(divider.IsSeparator),
+            zone => Assert.NotNull(zone.Search),
             offset => Assert.Equal(ClockStr.Clock_OffsetLabel.Text(), offset.Text));
     }
 
@@ -56,7 +57,7 @@ public sealed class ClockMenuTests
     }
 
     [Fact]
-    public void S6741_the_clock_has_no_text_size_of_its_own_its_line_is_its_steps()
+    public void S21473_the_clock_has_no_text_size_of_its_own_its_line_is_its_steps()
     {
         // [S-1476] retired: the line under the time follows the readout's step ([S-6701]); the text size is the settings'.
         var look = Build(new ClockConfig { Style = ClockStyle.Digital, TimeZoneId = "Asia/Tokyo" }).StyleLines;
@@ -65,15 +66,11 @@ public sealed class ClockMenuTests
     }
 
     [Fact]
-    public async Task S20386_the_offset_from_local_time_is_offered_only_beside_another_zone()
+    public async Task S20386_the_offset_goes_with_the_city()
     {
-        static string[] Offsets(WidgetMenuLines menu) => [.. menu.Lines.OfType<SettingsChoice>().Single().Options.Select(o => o.Text)];
-        var local = ClockStr.WidgetsA_Clock_Settings_Offset_Local.Text();
-        Assert.DoesNotContain(local, Offsets(Build(new ClockConfig())));
-
         var config = new ClockConfig { TimeZoneId = "Asia/Tokyo", OffsetMode = ClockOffsetMode.Local };
         var menu = Build(config);
-        Assert.Contains(local, Offsets(menu));
+        Assert.Equal(3, menu.Lines.OfType<SettingsChoice>().Single().Options.Count);
 
         // Back to this PC's zone: its offset from itself goes with the zone.
         (await menu.Lines.Single(l => l.Search is not null).Search!.Find(string.Empty, CancellationToken.None)).Lines[0].Action!();

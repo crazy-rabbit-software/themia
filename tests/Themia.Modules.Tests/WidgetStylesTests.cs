@@ -231,11 +231,11 @@ public sealed class WidgetStylesTests
         var a = Widget(new WidgetId("clock"), "a");
         var b = Widget(new WidgetId("clock"), "b");
         var c = Widget(new WidgetId("clock"), "c");
-        ((ClockConfig)b.Config).Style = ClockStyle.Minimal;
+        ((ClockConfig)b.Config).Style = ClockStyle.Flip;
         var (_, view) = State(a, b, c);
 
-        Assert.Equal(1, QuickSet.SetStyle(view, ["a", "b"], (int)ClockStyle.Minimal));
-        Assert.Equal(ClockStyle.Minimal, ((ClockConfig)a.Config).Style);
+        Assert.Equal(1, QuickSet.SetStyle(view, ["a", "b"], (int)ClockStyle.Flip));
+        Assert.Equal(ClockStyle.Flip, ((ClockConfig)a.Config).Style);
         Assert.Equal(ClockStyle.Digital, ((ClockConfig)c.Config).Style);
         Assert.Equal(0, QuickSet.SetStyle(view, ["a", "b"], 99));
     }

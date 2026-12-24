@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Shell;
 using Themia.App.Shell.Motion;
 using Themia.Core.Widgets;
+using Themia.Sdk.Faces;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -16,8 +17,7 @@ namespace Themia.App.Widgets;
 /// [S-6012] [S-6740] One split-flap card, the clock's Flip style and the Countdown's ([S-6032]): an item
 /// of the card's item layer ([S-6513]) in the family's radius, the figures centred on a family step in
 /// their role, and the hairline split across its middle in the Track role that makes it a flap rather
-/// than a box. Its size is <see cref="FlipRules"/>' (the figures' widest case and 12 either side, the
-/// step's line tall). New figures on a tick turn the card over (it folds away, 110 ms, and the new
+/// than a box. Its size is its widget's plan's (the clock's, <see cref="ClockLeaf"/>). New figures on a tick turn the card over (it folds away, 110 ms, and the new
 /// figures fold in, 170 ms); a redraw shows them at once, and nothing turns while Windows' animation
 /// effects are off ([S-1010]).
 /// </summary>
@@ -45,7 +45,7 @@ public sealed class FlipCard
         {
             Foreground = Family.Brush(_role),
             HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Top,
             TextAlignment = TextAlignment.Center,
             TextWrapping = TextWrapping.NoWrap,
         };
@@ -80,18 +80,13 @@ public sealed class FlipCard
         }
     }
 
-    /// <summary>Whether its split is drawn: a card drawn small leaves it out, a line through its figures there.</summary>
-    public bool Split
+    /// <summary>[S-6740] The card at its size, its figures on <paramref name="step"/> with their digits in its middle.</summary>
+    public void Lay(TypeStep step, double width, double height)
     {
-        set => _split.Visibility = value ? Visibility.Visible : Visibility.Collapsed;
-    }
-
-    /// <summary>[S-6740] Size the card for <paramref name="plan"/>: its width, the step's line tall, the figures on the step.</summary>
-    public void Lay(FlipPlan plan)
-    {
-        Root.Width = plan.CardWidth;
-        Root.Height = plan.CardHeight;
-        Family.Step(_digits, plan.Step);
+        Root.Width = width;
+        Root.Height = height;
+        Family.Step(_digits, step);
+        _digits.Margin = new Thickness(0, FaceRules.FigureTop(step, height), 0, 0);
     }
 
     /// <summary>The next <see cref="Show"/> draws at once rather than turning: a config, language or size change.</summary>

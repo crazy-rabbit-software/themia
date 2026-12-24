@@ -7,19 +7,19 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// Debug renders only ([S-2050]): <c>sample</c> is the clock's sample (<see cref="ShowSampleAsync"/>); [S-12833] <c>world</c>
-/// the sample as a world clock (Tokyo, its offset, seconds) and <c>world12</c> that in 12-hour time, to see its meridiem
-/// and line under give way as the card gets smaller (render them at explicit <c>--sizes</c>: the card's range is the
-/// default clock's); [S-14319] <c>at0111</c> and <c>at1008</c> the sample at 1:11:11 and at 10:08:08, to see the face hold
+/// the sample as a world clock (Tokyo, how far ahead it is, seconds) and <c>world12</c> that in 12-hour time; [S-21474] <c>tomorrow</c>
+/// a world clock whose date is the next day's (Kiritimati, on the other side of the date line); <c>seconds</c> the sample with its seconds, <c>h12</c> and
+/// <c>h24</c> it on the 12- and the 24-hour clock, <c>quarter</c> at a quarter to eleven; [S-14319] <c>at0111</c> and <c>at1008</c> the sample at 1:11:11 and at 10:08:08, to see the face hold
 /// its size and place whatever time it shows (compare their layouts with the sample's); [S-15802] <c>noZone</c> a world clock whose
-/// zone this Windows does not resolve: its face tells local time and its line under says why (WR-10).
+/// zone this Windows does not resolve: its face tells local time and the city's line says why (WR-10).
 /// </summary>
 public sealed partial class ClockView : IWidgetPreviewState
 {
-    IReadOnlyList<string> IWidgetPreviewState.PreviewStates { get; } = ["sample", "world", "world12", "at0111", "at1008", "noZone"];
+    IReadOnlyList<string> IWidgetPreviewState.PreviewStates { get; } = ["sample", "world", "world12", "tomorrow", "seconds", "h12", "h24", "quarter", "at0111", "at1008", "noZone"];
 
     /// <summary>
     /// [S-11603] A world state's own config (seconds, its city line): a render sizes the card by it, never at the default
-    /// clock's least, which holds no seconds (held to "88:88:88" its figures stood 7 into the inset of a 48 card).
+    /// clock's.
     /// </summary>
     Themia.Core.Model.WidgetConfig? IWidgetPreviewState.DrawnConfig => _drawn;
 
@@ -27,36 +27,48 @@ public sealed partial class ClockView : IWidgetPreviewState
 
     Task IWidgetPreviewState.ShowPreviewStateAsync(string state)
     {
-        if (state is "world" or "world12")
+        if (!((IWidgetPreviewState)this).PreviewStates.Contains(state))
         {
-            if (state == "world12")
-            {
-                RegionFormat.Apply(RegionFormat.Current with { Use24Hour = false });
-            }
+            return Task.CompletedTask;
+        }
 
-            _config = (ClockConfig)_config.Clone();
-            _config.TimeZoneId = "Asia/Tokyo";
-            _config.OffsetMode = ClockOffsetMode.Utc;
+        if (state is "world12" or "h12" or "h24")
+        {
+            RegionFormat.Apply(RegionFormat.Current with { Use24Hour = state == "h24" });
+        }
+
+        _config = (ClockConfig)_config.Clone();
+        if (state is "world" or "world12" or "tomorrow")
+        {
+            _config.TimeZoneId = state == "tomorrow" ? "Pacific/Kiritimati" : "Asia/Tokyo";
+            _config.OffsetMode = ClockOffsetMode.Local;
+        }
+
+        if (state is "world" or "world12" or "seconds")
+        {
             _config.HiddenParts = [];
-            _label = ClockFormatter.Label(_config);
-            _drawn = _config;
         }
 
         if (state == "noZone")
         {
-            _config = (ClockConfig)_config.Clone();
             _config.TimeZoneId = "Etc/Nowhere";
-            _drawn = _config;
         }
 
-        if (state is "at0111" or "at1008")
+        _drawn = _config;
+        TimeOnly? time = state switch
         {
-            var time = state == "at0111" ? new TimeOnly(1, 11, 11) : new TimeOnly(10, 8, 8);
-            _frozen = Themia.Sdk.Samples.SampleDay.At(Themia.Sdk.Samples.SampleDay.Today, time, _config.ResolveTimeZone());
-            ApplyConfig(_config);
-            return Task.CompletedTask;
+            "at0111" => new(1, 11, 11),
+            "at1008" => new(10, 8, 8),
+            "quarter" => new(10, 45, 0),
+            _ => null,
+        };
+        if (time is not { } at)
+        {
+            return ShowSampleAsync();
         }
 
-        return state is "sample" or "world" or "world12" or "noZone" ? ShowSampleAsync() : Task.CompletedTask;
+        _frozen = Themia.Sdk.Samples.SampleDay.At(Themia.Sdk.Samples.SampleDay.Today, at, _config.ResolveTimeZone());
+        ApplyConfig(_config);
+        return Task.CompletedTask;
     }
 }

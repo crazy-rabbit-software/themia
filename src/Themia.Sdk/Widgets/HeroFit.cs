@@ -6,7 +6,7 @@ namespace Themia.Core.Widgets;
 /// [S-659] [S-6702] The measure a readout is chosen by: how wide a text is in ems of its own size, by
 /// what its glyphs are (Segoe UI Variable's advances by glyph class), so a colon or a degree sign is
 /// not counted as a digit and a meridiem is measured at the size it is drawn. The family's steps are
-/// chosen on it (<c>ReadoutRules</c>, <c>FlipRules</c>); the fill rules that used to scale a readout
+/// chosen on it (<c>ReadoutRules</c>); the fill rules that used to scale a readout
 /// to its tile are gone (group G5).
 /// </summary>
 public static class HeroFit
