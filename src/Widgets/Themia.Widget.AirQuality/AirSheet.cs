@@ -48,6 +48,7 @@ public static class AirSheet
             Tag = both,
             PairName = [name],
             PairValue = both,
+            PairValueFirst = true,
             Stack = [AnswerLine.Caption(name), AnswerLine.Strong(index), AnswerLine.Caption(word) with { Refers = true }],
 
             // How long the word holds, never without the word; then what comes, and the facts.

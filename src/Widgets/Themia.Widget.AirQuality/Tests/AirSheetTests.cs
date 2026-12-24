@@ -208,6 +208,7 @@ public sealed class AirSheetTests
     [Theory]
     [InlineData(60, 60)]
     [InlineData(60, 160)]
+    [InlineData(80, 20)]
     [InlineData(100, 80)]
     public void S21238_the_worst_levels_word_stands_before_the_cards_name(double width, double height)
     {
@@ -215,6 +216,16 @@ public sealed class AirSheetTests
         {
             Assert.Contains("Hazardous", Said(Plan(Bad(130), width, height, stale)), StringComparison.Ordinal);
         }
+    }
+
+    [Theory]
+    [InlineData(20, 20)]
+    [InlineData(60, 20)]
+    [InlineData(80, 20)]
+    public void S21238_an_old_reading_with_no_room_for_the_glyph_is_quiet(double width, double height)
+    {
+        Assert.Equal(ColourRole.TextPrimary, Assert.Single(Plan(Bad(130), width, height).Pieces).Role);
+        Assert.Equal(ColourRole.TextSecondary, Assert.Single(Plan(Bad(130), width, height, "From 10:30 AM").Pieces).Role);
     }
 
     [Theory]
