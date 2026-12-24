@@ -402,4 +402,15 @@ public class MailFeedTests
         Assert.Empty(config.AccountIds!);
         Assert.Contains(parsed.Repairs, r => r.Contains("mail", StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void S549_an_empty_folders_sentence_ends_without_a_full_stop_in_every_language()
+    {
+        foreach (var locale in Enum.GetValues<Locale>())
+        {
+            var said = Strings.Format(locale, Str.WidgetsB_Email_NoMessagesIn, ("folder", "X"));
+            Assert.Contains("X", said, StringComparison.Ordinal);
+            Assert.False(".。।۔።".Contains(said[^1], StringComparison.Ordinal) || said.EndsWith('\u104B'), $"{locale}: {said}");
+        }
+    }
 }

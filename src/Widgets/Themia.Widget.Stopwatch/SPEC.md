@@ -57,7 +57,8 @@ key map `StopwatchKeys`), `StopwatchLaps.cs` (what the laps say), `StopwatchCard
 - **[S-21558]** **A larger card never says less**: at every box from 20 to 800, with its title bar, without it and transparent, in every state,
   one step wider or higher it keeps its name, its figure, what that means and its button, and no text is cut. Tests `StopwatchCardTests.S21558_`.
 - **[S-21559]** **The box alone decides the form**: the figure holds an hour's width ("8:88:88", as wide as the tenth of a stopped one), so running, paused and
-  past one hour every part stands where it did; from ten hours it holds a digit more. Tests `StopwatchCardTests.S21559_`.
+  past one hour every part stands where it did; from ten hours it holds a digit more. From 300 by 130 on
+  it has its two facts and its strip with the title bar and without it (root [S-21519]). Tests `StopwatchCardTests.S21559_`.
 
 Not ported: Karpo's 100 ms tick in an open folder; a running time here is whole seconds.
 

@@ -83,7 +83,7 @@ from the tests that pinned them under those numbers, which are the root's geomet
 - **[S-21566]** **The card** on the timers' one frame: the time left is the figure, beside it when it ends and what comes next. On its face Start or Pause,
   Reset and Skip; the nudges ([S-8111]) are the menu's and the keys', every control that acts a line of the card's menu. A new card is 300 by
   130 with its title bar, which is the phase and is not renamed. Tests `PomodoroCardTests.S21566_`.
-- **[S-21567]** From 300 by 130 on, in every state, the card has its facts and its strip. Tests `PomodoroCardTests.S21567_`.
+- **[S-21567]** From 300 by 130 on, in every state, the card has its facts and its strip, its title bar hidden too (root [S-21519]). Tests `PomodoroCardTests.S21567_`.
 - **[S-21568]** **A larger card never says less**: at every box from 20 to 800, with its title bar, without it and transparent, in every state,
   one step wider or higher it keeps its name, its figure, what that means and its button, and no text is cut. Tests `PomodoroCardTests.S21568_`.
 - **[S-21569]** **The phase and its round are always said**: with the title bar hidden, where the card is large enough to have one, the first fact says them
