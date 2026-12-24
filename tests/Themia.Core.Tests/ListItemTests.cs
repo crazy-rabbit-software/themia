@@ -1408,14 +1408,16 @@ public sealed class ListItemTests
         {
             var laid = apps.Select(a => Of(a, width)).ToList();
             Assert.All(laid, l => Assert.NotNull(l.Controls));
-            Assert.Equal(width < 260, laid.All(l => l.Slider is null));
-            Assert.Equal(width < 260, laid.All(l => l.Bar is not null));
+
+            // The widest name, 139 at most in Caption, has 40 % of the row from 350 on.
+            Assert.Equal(width < 350, laid.All(l => l.Slider is null));
+            Assert.Equal(width < 350, laid.All(l => l.Bar is not null));
             Assert.Single(laid.Select(l => l.Slider).Distinct());
             Assert.Equal(width >= 380 ? 2 : 0, laid.Count(l => l[ItemPieceAt.End] is not null));
             foreach (var lay in laid)
             {
                 var name = lay[ItemPieceAt.Name]!;
-                Assert.True(name.Box.Width <= (width < 260 ? width : width * 0.4));
+                Assert.True(name.Box.Width <= (width < 350 ? width : width * 0.4));
                 Assert.InRange(name.Box.Y + name.Box.Height, 0, 30);
                 if (lay.Slider is { } slider)
                 {
@@ -1442,5 +1444,23 @@ public sealed class ListItemTests
             Assert.Equal(tall.Slider!.Value.X + tall.Slider!.Value.Width, end.X + end.Width);
             Assert.True(end.Y + end.Height <= tall.Slider!.Value.Y);
         }
+    }
+
+    [Fact]
+    public void S21618_a_name_whole_over_its_bar_is_whole_before_the_slider()
+    {
+        var app = new Item("vlc", "VLC media player", null, End: ItemEnd.Text("Playing")) { Slider = new ItemSlider(40, _ => { }) };
+        var type = 0.0;
+        foreach (var width in Enumerable.Range(160, 500))
+        {
+            var lay = ItemRows.Lay(app, ItemLines.Of(app, ItemDensity.Compact, []), ItemDensity.Compact, width, 30, Measure, controls: 22, held: 42, names: Measure.Wide("VLC media player", FamilyType.Body));
+            var name = lay[ItemPieceAt.Name]!;
+            Assert.True(Measure.Of(name.Words, name.Step) <= name.Box.Width, $"{width}: cut to {name.Box.Width}");
+            Assert.True(name.Step.FontSize >= type, $"{width}: smaller than one narrower");
+            type = name.Step.FontSize;
+            Assert.True(width < 380 || lay.Slider is not null);
+        }
+
+        Assert.Equal(FamilyType.Body.FontSize, type);
     }
 }
