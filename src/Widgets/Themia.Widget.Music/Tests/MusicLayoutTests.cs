@@ -347,6 +347,138 @@ public sealed class MusicLayoutTests
         }
     }
 
+    /// <summary>How many letters of its title a card shows: a line cut in the middle of a word shows the ones before its ellipsis.</summary>
+    private static int Letters(MusicLay lay)
+    {
+        if (lay.Of(MusicSlot.Title) is not { } title)
+        {
+            return 0;
+        }
+
+        var step = title.Step!.Value;
+        var left = title.Text;
+        for (var line = 1; line < title.Lines; line++)
+        {
+            var words = left.Split(' ');
+            var first = words.Length;
+            while (first > 1 && Measure(string.Join(' ', words.Take(first)), step) > title.Width)
+            {
+                first--;
+            }
+
+            left = string.Join(' ', words.Skip(first));
+        }
+
+        var shown = left.Length;
+        while (Measure(shown < left.Length ? left[..shown] + "…" : left, step) > title.Width)
+        {
+            shown--;
+        }
+
+        return title.Text.Length - left.Length + shown;
+    }
+
+    [Fact]
+    public void S21082_a_higher_card_shows_fewer_letters_of_a_long_title_only_for_a_larger_cover_and_never_fewer_than_the_card_of_one_line()
+    {
+        var wrong = new List<string>();
+        for (double w = 270; w <= 800; w += 5)
+        {
+            var line = Letters(Fit(MusicStyle.Side, w, 150, Long));
+            for (double h = 100; h < 800; h += 2)
+            {
+                var (lay, next) = (Fit(MusicStyle.Side, w, h, Long), Fit(MusicStyle.Side, w, h + 2, Long));
+                var (had, has) = (Letters(lay), Letters(next));
+                if (has < had && !(h >= 160 && has >= line && next.Of(MusicSlot.Cover)!.Width > lay.Of(MusicSlot.Cover)!.Width))
+                {
+                    wrong.Add($"{w}x{h}: {had} -> {has}, one line {line}");
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}: {string.Join('\n', wrong.Take(60))}");
+    }
+
+    [Fact]
+    public void S21082_the_title_steps_up_only_where_its_two_lines_say_no_less_than_at_the_smaller_step()
+    {
+        for (double w = 270; w <= 800; w += 2)
+        {
+            var (under, over) = (Fit(MusicStyle.Side, w, 223, Long), Fit(MusicStyle.Side, w, 224, Long));
+            Assert.True(over.Of(MusicSlot.Title)!.Step!.Value.FontSize == 14 || Letters(over) >= Letters(under), $"{w}: {Letters(under)} -> {Letters(over)}");
+        }
+    }
+
+    [Fact]
+    public void S21092_the_time_left_of_a_line_comes_where_32_letters_of_the_title_stand_beside_it()
+    {
+        foreach (var h in new double[] { 20, 30, 40, 59, 60, 90 })
+        {
+            var lay = Enumerable.Range(300, 501).Select(w => Fit(MusicStyle.Side, w, h, Long)).First(l => l.Of(MusicSlot.Left) is not null);
+            Assert.True(Letters(lay) >= 32, $"{h}: {Letters(lay)}");
+        }
+    }
+
+    [Theory]
+    [InlineData(300, 40)]
+    [InlineData(312, 48)]
+    [InlineData(390, 59)]
+    [InlineData(800, 45)]
+    public void S21092_a_wide_line_from_40_high_has_all_three_buttons_and_both_names(double w, double h)
+    {
+        var lay = Fit(MusicStyle.Side, w, h);
+        Assert.True(lay.Of(MusicSlot.Previous) is not null && lay.Of(MusicSlot.Next) is not null && lay.Of(MusicSlot.PlayPause) is not null);
+        Assert.True(lay.Of(MusicSlot.Byline)!.Y > lay.Of(MusicSlot.Title)!.Y);
+        Assert.Null(lay.Of(MusicSlot.Line));
+    }
+
+    [Fact]
+    public void S21084_a_narrow_cards_slider_takes_its_running_lines_place_and_moves_nothing_over_it()
+    {
+        for (double w = 160; w < 270; w += 10)
+        {
+            Assert.Null(Fit(MusicStyle.Side, w, 259).Of(MusicSlot.Slider));
+            var (line, slider) = (Fit(MusicStyle.Side, w, 259), Fit(MusicStyle.Side, w, 260));
+            Assert.NotNull(slider.Of(MusicSlot.Slider));
+            Assert.Null(slider.Of(MusicSlot.Elapsed));
+            Assert.NotNull(Fit(MusicStyle.Side, w, 294).Of(MusicSlot.Elapsed));
+            foreach (var spot in line.Spots.Where(s => s.Slot != MusicSlot.Line))
+            {
+                Assert.True(Math.Abs(spot.Y - slider.Of(spot.Slot)!.Y) <= 1, $"{w}: {spot.Slot}");
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Side)]
+    [InlineData(MusicStyle.Cover)]
+    public void S21087_the_album_never_stands_as_a_stub_under_a_cover(MusicStyle style)
+    {
+        for (double w = 100; w <= 800; w += 2)
+        {
+            foreach (var h in new double[] { 160, 200, 230, 240, 260, 294, 300, 330, 400, 800 })
+            {
+                foreach (var spot in Fit(style, w, h).Spots.Where(s => s.Text.Contains(Says.Album, StringComparison.Ordinal)))
+                {
+                    Assert.True(Whole(spot, Says.Album), $"{style} {w}x{h}: {spot.Text} in {spot.Width}");
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21087_a_tall_narrow_card_says_the_album_and_the_time_left()
+    {
+        for (double w = 100; w < 300; w += 5)
+        {
+            for (double h = 240; h <= 800; h += 10)
+            {
+                var facts = Facts(Fit(MusicStyle.Side, w, h), Says);
+                Assert.True(facts.ContainsKey("album") && (h < 260 || facts.ContainsKey("left")), $"{w}x{h}");
+            }
+        }
+    }
+
     [Fact]
     public void S21085_a_large_cover_leaves_long_names_the_room_a_lower_card_gave_them()
     {
@@ -402,12 +534,12 @@ public sealed class MusicLayoutTests
     }
 
     [Fact]
-    public void S21085_the_cover_of_a_higher_card_up_to_300_wide_is_never_the_smaller()
+    public void S21085_the_cover_of_a_higher_card_is_never_the_smaller()
     {
         var wrong = new List<string>();
         Walk(MusicStyle.Side, Says, (at, lay, next, w, wider) =>
         {
-            if (!wider && w is >= 100 and <= 300 && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width)
+            if (!wider && w >= 100 && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width && larger.Width != 20)
             {
                 wrong.Add($"{at}: {cover.Width} -> {larger.Width}");
             }
@@ -531,7 +663,7 @@ public sealed class MusicLayoutTests
     [Fact]
     public void S21086_a_cover_card_too_flat_or_without_a_picture_is_drawn_as_side()
     {
-        foreach (var (w, h, says) in new[] { (300d, 90d, Says), (600d, 200d, Says), (800d, 300d, Says), (300d, 380d, Says with { Covered = false }) })
+        foreach (var (w, h, says) in new[] { (300d, 90d, Says), (600d, 200d, Says), (600d, 230d, Says), (600d, 230d, Long), (300d, 380d, Says with { Covered = false }) })
         {
             Assert.Equal(Fit(MusicStyle.Side, w, h, says).Spots, Fit(MusicStyle.Cover, w, h, says).Spots);
         }
@@ -586,7 +718,7 @@ public sealed class MusicLayoutTests
     [Theory]
     [InlineData(20)]
     [InlineData(30)]
-    [InlineData(50)]
+    [InlineData(39)]
     public void S21092_the_low_lines_are_one_ladder_by_width(double h)
     {
         for (var w = 60; w <= 800; w++)
@@ -601,7 +733,7 @@ public sealed class MusicLayoutTests
             Assert.Equal(w >= 80, bare.Of(MusicSlot.Title) is not null);
             Assert.Equal(w >= 210, bare.Of(MusicSlot.Cover) is not null);
             Assert.Equal(w >= 280, lay.Of(MusicSlot.Byline) is not null);
-            Assert.Equal(w >= 420, lay.Of(MusicSlot.Left) is not null);
+            Assert.Equal(w >= 560, lay.Of(MusicSlot.Left) is not null);
         }
     }
 
@@ -656,7 +788,7 @@ public sealed class MusicLayoutTests
                 for (double h = 130; h <= 800; h += 10)
                 {
                     var lay = Fit(MusicStyle.Side, w, h, says);
-                    if (lay.Of(MusicSlot.Slider) is not { } slider)
+                    if (lay.Of(MusicSlot.Slider) is not { } slider || (w < 270 && h < 294))
                     {
                         continue;
                     }
@@ -703,7 +835,7 @@ public sealed class MusicLayoutTests
     }
 
     [Theory]
-    [InlineData(200, false)]
+    [InlineData(200, true)]
     [InlineData(300, true)]
     public void S21091_the_player_has_its_line_whatever_the_title_which_wraps_only_in_the_room_left(double h, bool two)
     {
