@@ -15,7 +15,7 @@ public interface IPartTable<TPart>
     /// <summary>The part's name on the page, through the kind's <c>Str</c>.</summary>
     static abstract string Name(TPart part);
 
-    /// <summary>A part a new card leaves out (a clock's seconds, a stream's status chip); none by default.</summary>
+    /// <summary>A part a new card leaves out (a clock's seconds); none by default.</summary>
     static virtual bool StartsHidden(TPart part) => false;
 
     /// <summary>

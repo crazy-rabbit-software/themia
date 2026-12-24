@@ -27,7 +27,7 @@ public enum StreamTransport
 }
 
 /// <summary>
-/// The pure rules behind the video stream widget: titles, rotation, the reconnect backoff, the
+/// The pure rules behind the video stream widget: rotation, the reconnect backoff, the
 /// refresh clamp and what kind of stream an address turned out to be.
 /// </summary>
 public static class VideoStreamRules
@@ -61,25 +61,6 @@ public static class VideoStreamRules
         var steps = Math.Min(attempt - 1, 10);
         var delay = TimeSpan.FromTicks(RetryBase.Ticks << steps);
         return delay > RetryMax ? RetryMax : delay;
-    }
-
-    /// <summary>
-    /// [S-460] What the header calls a stream when the user has not named it: the camera's
-    /// <c>host:port</c>, which is how a LAN camera is actually recognised. Empty when the address is
-    /// unusable, so the card falls back to the widget's own name.
-    /// </summary>
-    public static string Title(string? url)
-    {
-        var resolved = WebInput.Url(url);
-
-        if (!resolved.IsValid || !Uri.TryCreate(resolved.Url, UriKind.Absolute, out var uri))
-        {
-            return string.Empty;
-        }
-
-        // Authority, not Host: it keeps a non-default port, and two cameras on one box differ by
-        // nothing else.
-        return uri.Authority;
     }
 
     /// <summary>[S-468] The next rotation in the 0 → 90 → 180 → 270 → 0 cycle.</summary>

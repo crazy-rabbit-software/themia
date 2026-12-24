@@ -1,0 +1,90 @@
+using Themia.App.Services.Web;
+using Themia.Core.Localization;
+using Themia.Core.Model;
+using Xunit;
+
+namespace Themia.Widget.VideoStream.Tests;
+
+/// <summary>[S-21346] What the card says of its stream, and that it never says its address.</summary>
+public sealed class StreamWordsTests
+{
+    private static readonly DateTime Now = new(2026, 12, 23, 10, 42, 7);
+
+    private static IReadOnlyList<string> Say(StreamState state, TimeSpan? age, int every = 0) => StreamWords.Of(Locale.En, state, age, Now, every);
+
+    [Theory]
+    [InlineData(false, false, StreamPhase.Live, StreamState.Refused, StreamMark.Warning, StreamButton.None)]
+    [InlineData(true, true, StreamPhase.Live, StreamState.Paused, StreamMark.None, StreamButton.Play)]
+    [InlineData(true, false, StreamPhase.Live, StreamState.Live, StreamMark.Dot, StreamButton.Pause)]
+    [InlineData(true, false, StreamPhase.Connecting, StreamState.Connecting, StreamMark.None, StreamButton.None)]
+    [InlineData(true, false, StreamPhase.Retrying, StreamState.Dropped, StreamMark.Warning, StreamButton.Refresh)]
+    [InlineData(true, false, StreamPhase.Unsupported, StreamState.Refused, StreamMark.Warning, StreamButton.Refresh)]
+    public void S21346_each_state_has_its_mark_and_its_button(bool valid, bool paused, StreamPhase phase, StreamState state, StreamMark mark, StreamButton button)
+    {
+        Assert.Equal(state, StreamWords.State(valid, paused, phase));
+        Assert.Equal((mark, button), (StreamWords.Mark(state), StreamWords.Button(state, valid)));
+    }
+
+    [Fact]
+    public void S21346_live_is_said_of_an_open_stream_alone()
+    {
+        Assert.Equal(["Live"], Say(StreamState.Live, TimeSpan.FromSeconds(3)));
+        Assert.Equal(["40 s ago"], Say(StreamState.Live, TimeSpan.FromSeconds(40), every: 60));
+    }
+
+    [Fact]
+    public void S21346_a_dropped_stream_says_how_long_the_longest_first()
+    {
+        var words = Say(StreamState.Dropped, TimeSpan.FromSeconds(250));
+        Assert.Equal(4, words.Count);
+        Assert.Equal((words[1] + ", trying again", "4 min ago"), (words[0], words[2]));
+        Assert.StartsWith("No picture for 4", words[1], StringComparison.Ordinal);
+        Assert.Equal(words.OrderByDescending(w => w.Length), words);
+        Assert.Empty(Say(StreamState.Dropped, null));
+    }
+
+    [Fact]
+    public void S21346_a_paused_stream_says_when_in_the_locales_clock_and_never_of_another_day()
+    {
+        var words = Say(StreamState.Paused, TimeSpan.FromMinutes(4));
+        Assert.Equal("Paused at " + LocaleFormat.Time(Locale.En, Now.AddMinutes(-4)), words[0]);
+        Assert.Equal(["Paused"], Say(StreamState.Paused, TimeSpan.FromDays(2)));
+        Assert.Equal(["Paused"], Say(StreamState.Paused, null));
+    }
+
+    [Theory]
+    [InlineData(0.4, "now")]
+    [InlineData(4.9, "4 s ago")]
+    [InlineData(59, "59 s ago")]
+    [InlineData(150, "2 min ago")]
+    [InlineData(7300, "2 h ago")]
+    public void S21346_the_age_reads_in_seconds_then_minutes_then_hours(double seconds, string expected)
+        => Assert.Equal(expected, StreamWords.Age(Locale.En, TimeSpan.FromSeconds(seconds)));
+
+    [Theory]
+    [InlineData("camera.local refused the connection")]
+    [InlineData("no answer from 192.168.1.50:8080")]
+    [InlineData("http://user:secret@cam/stream")]
+    [InlineData("frontdoor was refused")]
+    [InlineData("The nursery did not answer")]
+    [InlineData("cam:8080 is not allowed")]
+    [InlineData("")]
+    [InlineData(null)]
+    public void S21346_a_reason_that_holds_an_address_is_never_said(string? detail)
+        => Assert.Equal(VideoStreamStr.VideoStream_Refused.Text(Locale.En), StreamWords.Refusal(Locale.En, detail, "nursery"));
+
+    [Fact]
+    public void S21346_any_other_reason_stands_as_the_connection_said_it()
+        => Assert.Equal("The camera answered 401 Unauthorized.", StreamWords.Refusal(Locale.En, "The camera answered 401 Unauthorized."));
+
+    [Fact]
+    public void S1313_an_age_is_said_each_second_for_a_minute_then_four_times_a_minute()
+    {
+        Assert.Equal(TimeSpan.FromSeconds(1), StreamWords.Tick(TimeSpan.FromSeconds(59)));
+        Assert.Equal(TimeSpan.FromSeconds(15), StreamWords.Tick(TimeSpan.FromSeconds(60)));
+    }
+
+    [Fact]
+    public void S473_set_up_asks_for_a_stream()
+        => Assert.Equal(VideoStreamStr.VideoStream_Setup.Text(), ((ISetupRule)new VideoStreamConfig()).SetupSentence);
+}

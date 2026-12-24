@@ -449,10 +449,8 @@ internal static partial class EditBarRender
         PropsCard[] stopwatch = [new(new WidgetId("stopwatch"), 140, 160, 300, 60, true)];
         PropsCard[] battery = [new(new WidgetId("battery"), 140, 160, 300, 60, true)];
 
-        // [S-19003] The parts' cards open: Now playing's controls and content on its Layout tab, the clock's details, a video
-        // stream's controls (a kind of one look: first on its Layout tab).
+        // [S-19003] The parts' cards open: Now playing's controls and content on its Layout tab, the clock's details.
         PropsCard[] music = [new(new WidgetId("music"), 140, 160, 360, 120, true)];
-        PropsCard[] stream = [new(new WidgetId("videoStream"), 140, 160, 320, 200, true)];
 
         // [S-11531] The habit tracker, a kind of one look (WR-85): its parts first on its Layout tab; the habit history's page.
         PropsCard[] habits = [new(new WidgetId("habitTracker"), 140, 160, 300, 230, true)];
@@ -550,8 +548,6 @@ internal static partial class EditBarRender
             (music, "parts-music-controls-end", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
             (music, "parts-music-content-end", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Content), null, null),
             (clock, "parts-clock-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
-            (stream, "parts-videostream-controls", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
-            (stream, "parts-videostream-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (habits, "parts-habittracker-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             (habitHistory, "habithistory", null, null, null),
             (meetings, "details-meetings", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),

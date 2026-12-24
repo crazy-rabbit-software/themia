@@ -5048,8 +5048,8 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
 - **[S-19000]** **A part is an enum member; a config holds the ones left out.** A kind whose face has parts that can be left
   out declares `enum <Kind>Part` (a kind drawn by the item base uses `ItemPart`) and its config implements
   `IHasParts<TPart>`: `HiddenParts`, the parts left out. Hidden, not shown: a part added to the enum later shows on every card
-  that exists. A new card holds what its table starts hidden (`PartRules.Initial`: a clock's seconds, a stream's status
-  chip); every other part shows. Copied in `Clone`.
+  that exists. A new card holds what its table starts hidden (`PartRules.Initial`: a clock's
+  seconds); every other part shows. Copied in `Clone`.
 - **[S-19001]** **The kind's part table, checked by the compiler.** `IPartTable<TPart>` is a type of the kind's
   (`<Kind>Parts`) with static `Group(part)` and `Name(part)` (through the kind's `Str`), each a switch expression with an arm
   per member and no discard arm, and optional `StartsHidden(part)` and `KeepsOne`. The build treats warnings as errors and
@@ -5158,9 +5158,9 @@ connections it reads through `IWidgetHost.Streams`: `Services/Web/StreamSession.
 `VideoStreamRules`, `HlsVariants`, `RotatedBox` and `IWidgetContextActions`. The original's web element
 widget is not part of this app ([S-1724]).
 
-- **[S-460]** Video stream title: the user's label, else the stream's `host:port` (`Uri.Authority`,
-  so a non-default port is kept), else the widget name (was [S-01]).
-- **[S-464]** A failed, dropped, stalled or ended stream shows "Stream unavailable. Reconnecting…" and
+- [S-460]: retired 2026-12-23 by the module's [S-21346]: a stream without a name of its own is "Video stream", never its
+  address, which is not drawn anywhere on the card.
+- **[S-464]** A failed, dropped, stalled or ended stream says so (the module's [S-21346]) and
   retries after 2 s, 4 s, 8 s … capped at 30 s (`VideoStreamRules.RetryDelay`; was [S-05]/[S-06]). The
   counter resets on the first decoded frame and on any restart. The delay is armed by the failure and
   cancelled with the session. A stream that sends no bytes for 30 s counts as dropped — a socket
@@ -5169,8 +5169,8 @@ widget is not part of this app ([S-1724]).
 - **[S-468]** Rotation 0/90/180/270, from settings or cycled by Rotate (was [S-08]). `RotatedBox` lays
   a sideways picture out against the swapped axes before turning it, so it fits instead of clipping.
   A value the enum does not name reads as none.
-- **[S-1991]** Video stream: Space pauses and resumes (`ControlKeys.Stream`), as the overlay button
-  does, and is persisted the same way. Only a tile with a URL takes the keyboard.
+- **[S-1991]** Video stream: Space pauses and resumes (`ControlKeys.Stream`), as its buttons
+  do, and is persisted the same way. Only a tile with a URL takes the keyboard.
 - **[S-470]** `RefreshSeconds` 0–300, default 0 (was [S-17]). 0 holds the stream open at the camera's
   rate; any other value grabs one frame, closes the connection, waits, and grabs again — the only real
   throttle, since a camera pushes frames at its own rate. The cache-buster the original needed for the
@@ -10009,13 +10009,12 @@ instead, see [S-1309]).
 ## Web widgets: size ladder and overlay
 
 Round 3 parity and layout for the video stream widget (package OFF-E): the widget is a module of its
-own now (`src/Widgets/Themia.Widget.VideoStream`), and its chrome went with it.
+own now (`src/Widgets/Themia.Widget.VideoStream`); the overlay it had ([S-1312]) is retired there.
 
-- [S-1312], [S-1313]: moved with the Video stream widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.VideoStream/`).
+- [S-1313]: moved with the Video stream widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.VideoStream/`).
 
-Not ported, on purpose: a compact header for the video stream — the original's
-`defaultHeaderMode: 'compact'` has no counterpart (this app has Top/Bottom/Hidden only; see the
-S-10 note), so the camera keeps the Top default; camera credentials ([U-03]) — the original had
+Not ported, on purpose: a compact header for the video stream (its title bar is every list's, at the
+top by default); camera credentials ([U-03]) — the original had
 none, so basic-auth streams stay unsupported and an address with a user name or password is
 refused (the settings note says so); a save-current-frame button at XL (an audit suggestion, not
 the original's); frame rate for MP4/HLS (the player exposes no per-frame arrivals); the hover strip

@@ -280,10 +280,13 @@
             "rotation": "Quarter",
             "paused": true,
             "refreshSeconds": 10,
-            "hiddenParts": [
-              "controls"
-            ],
-            "aspect": "Wide"
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
@@ -307,10 +310,13 @@
             "rotation": "None",
             "paused": false,
             "refreshSeconds": 0,
-            "hiddenParts": [
-              "status"
-            ],
-            "aspect": "Wide"
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {
