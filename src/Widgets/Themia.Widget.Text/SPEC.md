@@ -38,7 +38,9 @@ Owning files: everything in this folder.
   line wraps from 50 high; what is still too long is cut after a word, never inside one. Under 100 wide a word wider than
   the box is never broken over two lines: the words before it stand, or it alone in one line with the engine's ellipsis.
 - **[S-21285]** **What does not fit is counted** ("3 more"), at the end of the last line shown or on a line of its own; from 60 wide, where
-  the first line leaves it room; else the tooltip alone says it. The first line steps up only where the count, and every line shown, keeps its room.
+  the first line leaves it room; else the tooltip alone says it. Every line is charged the height it
+  draws, so none with room for it is left out; the first line steps up only where the count, and as many lines as on a smaller step, keep their room: a
+  larger card may set it a step smaller, where that shows a line more, and never shows a line less.
 - **[S-21286]** **The least box** says the first word, or its beginning.
 - **[S-21289]** **It begins at the top inset**, the bare room under it; in the middle of a box under 100 on either side.
 - **[S-21287]** **First line as headline** is on by default; off, every line stands on one step in one tone, one under another, or

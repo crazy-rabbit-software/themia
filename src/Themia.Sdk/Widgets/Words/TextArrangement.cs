@@ -104,7 +104,7 @@ public static class TextArrangement
         private WordTone LeadTone => Words.Unset ? WordTone.Disabled : WordTone.Primary;
 
         /// <summary>The inset over and under.</summary>
-        private double Top => Words.Bare ? 0 : H < 100 ? 6 : H < 120 ? FamilySpace.S2 : FamilySpace.S3;
+        private double Top => Words.Bare ? 0 : H < 70 ? FamilySpace.S1 : H < 100 ? 6 : H < 120 ? FamilySpace.S2 : FamilySpace.S3;
 
         private double Tall => H - (2 * Top);
 
@@ -148,12 +148,20 @@ public static class TextArrangement
 
             // [S-21285] The larger step only where nothing goes for it: no line, and no count of the lines left out.
             var line = At(14);
-            return Uncounted(line) || (!Words.Headline && More(At(12), line)) ? At(12) : line;
+            return Uncounted(line) || More(At(12), line) ? At(12) : line;
 
-            // No room for the count beside the first line: under it, where the height holds both.
-            WordPlan At(double size) => Line(size) is var line && Uncounted(line) && W >= Counts && Measure.Wide(First, Lead(size)) <= Inner && WordRules.Line(size) + WordRules.Line(12) <= Tall
-                ? Draw(size, 12, 0, 1, beside: false)
-                : line;
+            // A second row where the height holds one: for the count that has no room beside the first line, or for more lines than stand beside it.
+            WordPlan At(double size)
+            {
+                var line = Line(size);
+                if (W < Counts || Measure.Wide(First, Lead(size)) > Inner || WordRules.Line(size) + WordRules.Line(12) > Tall)
+                {
+                    return line;
+                }
+
+                var under = Words.Headline ? Counted(size) : Draw(size, 12, 0, 1, beside: false);
+                return Uncounted(line) || More(under, line) ? under : line;
+            }
         }
 
         /// <summary>Typed lines are left out and nothing says so.</summary>
@@ -237,7 +245,7 @@ public static class TextArrangement
                 }
 
                 var lines = Lines(size);
-                var tall = rest.Count == 0 ? lines * WordRules.Line(size) : Charged(size, lines);
+                var tall = lines * WordRules.Line(size);
                 foreach (var under in WordRules.Sizes.Where(s => s <= Under(size) && s >= (size >= 40 ? 14 : 12)))
                 {
                     if (rest.Any(l => Splits(l, Quiet(under))))
@@ -252,25 +260,26 @@ public static class TextArrangement
                 }
             }
 
-            // Not every line stands whole: the lines after the first are counted, and it keeps the largest step that leaves the count its room.
-            foreach (var (lead, most) in new[] { (20.0, 1), (14, 2) })
+            // Not every line stands whole: the lines after the first are counted, and it takes the largest step that leaves the count its room
+            // and shows as many of them as a smaller one: a larger card never shows a line less for a larger first one.
+            var best = Counted(12);
+            foreach (var (lead, most) in new[] { (14.0, 2), (20, 1) })
             {
                 if (cap < lead || Measure(First, Lead(lead), Inner) is not { Broken: false } box || box.Lines > most)
                 {
                     continue;
                 }
 
-                var stacked = Counted(lead, Charged(lead, Math.Min(Lines(lead), Fit(lead))));
-
                 // A wide low box says more with all of them on one line.
+                var stacked = Counted(lead);
                 stacked = lead == 20 && Line(20) is var line && More(line, stacked) ? line : stacked;
-                if (!Uncounted(stacked))
+                if (!Uncounted(stacked) && !More(best, stacked))
                 {
-                    return stacked;
+                    best = stacked;
                 }
             }
 
-            return Counted(12, Charged(12, Math.Min(Lines(12), Fit(12))));
+            return best;
         }
 
         /// <summary>
@@ -300,21 +309,12 @@ public static class TextArrangement
 
         private int Fit(double size) => Math.Max(1, (int)Math.Floor(Tall / WordRules.Line(size)));
 
-        /// <summary>
-        /// The height a first line up to 20 takes of its box: the same whichever of the small steps it stands on, so a wider card
-        /// whose first line steps up says no line less for it.
-        /// </summary>
-        private double Charged(double size, int lines)
-            => size > 20 ? lines * WordRules.Line(size)
-                : size >= 20 ? lines * WordRules.Line(20)
-                : Math.Max(WordRules.Line(20), Lines(Measure(First, Lead(14), Inner).Broken ? 12 : 14) * WordRules.Line(14));
-
         private double Sum(double size, int count) => Rest.Take(count).Sum(l => l.Length == 0 ? WordRules.Line(size) : Measure(l, Quiet(size), Inner).Lines * WordRules.Line(size));
 
-        /// <summary>[S-21285] As many whole lines as stand under a first line of <paramref name="tall"/>, the others counted.</summary>
-        private WordPlan Counted(double lead, double tall)
+        /// <summary>[S-21285] As many whole lines as stand under a first line on <paramref name="lead"/>, which takes the lines it draws, the others counted.</summary>
+        private WordPlan Counted(double lead)
         {
-            var room = Tall - tall - Gap(lead);
+            var room = Tall - (Math.Min(Lines(lead), Fit(lead)) * WordRules.Line(lead)) - Gap(lead);
             var (size, shown, beside) = (12.0, 0, false);
             foreach (var under in WordRules.Sizes.Where(s => s <= Under(lead)).Reverse())
             {
