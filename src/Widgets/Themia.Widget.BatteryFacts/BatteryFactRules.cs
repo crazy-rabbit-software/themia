@@ -299,21 +299,18 @@ internal static class BatteryFactRules
         {
             get
             {
-                if (read.Hour is not { HasReadings: true } hour || _power.Percent is not { } percent)
+                if (read.Hour is not { HasReadings: true } hour || ChargeCourse.Plot(_power.Percent / 100.0, Ahead, _power.Charging, hour) is not { } plot)
                 {
                     return null;
                 }
 
-                var plot = new MeterPlot(hour, 1);
-                var label = FactHistories.Label(locale, T(BatteryFactsStr.BatteryFacts_Row_Charge), hour);
-                return Ahead is not { } ahead
-                    ? new FactHistory(plot, label) { Marked = false }
-                    : new FactHistory(
-                        plot with { Ahead = new MeterAhead(hour.Seconds / (hour.Seconds + ahead.TotalSeconds), percent / 100.0, _power.Charging ? 1 : 0) },
-                        label,
-                        Phrase(Clock(ahead), MostClock(ahead), t => T(_power.Charging ? BatteryFactsStr.BatteryFacts_Graph_FullAt : BatteryFactsStr.BatteryFacts_Graph_EmptyAt, "time", t))) { Marked = false };
+                var end = Ahead is { } ahead ? Phrase(Clock(ahead), MostClock(ahead), t => T(_power.Charging ? BatteryFactsStr.BatteryFacts_Graph_FullAt : BatteryFactsStr.BatteryFacts_Graph_EmptyAt, "time", t)) : null;
+                return new FactHistory(plot, FactHistories.Label(locale, T(BatteryFactsStr.BatteryFacts_Row_Charge), hour), end) { Marked = false };
             }
         }
+
+        /// <summary>[S-21977] The hour is asked for only where a card has room for it; without a charge there never is one.</summary>
+        private FactAwaits Awaits => _power.Percent is null ? FactAwaits.None : FactAwaits.Graph;
 
         // ---- the kinds --------------------------------------------------------------------------------------
 
@@ -327,8 +324,8 @@ internal static class BatteryFactRules
                 {
                     Names = _power.Charging ? [T(BatteryFactsStr.BatteryFacts_Name_FullIn), Strings.Get(locale, Str.Details_Battery_FullIn)] : card.Names,
 
-                    // Under an hour the figure is as short as they are.
-                    ShortFigures = ahead >= TimeSpan.FromHours(1) ? [Figure(ShortSpan.Two(locale, ahead), ShortSpan.Two(locale, most))] : [],
+                    // Under an hour the figure is as short as they are; whole hours are said without the minutes ("1h", not "1:00h").
+                    ShortFigures = ahead >= TimeSpan.FromHours(1) ? [Figure(ahead.Minutes == 0 ? ShortSpan.One(locale, ahead) : ShortSpan.Two(locale, ahead), ShortSpan.Two(locale, most))] : [],
                     Dot = FactFigure.Read(ShortSpan.One(locale, ahead)),
                     Note = _power.Charging ? Phrase(Clock(ahead), MostClock(ahead), t => T(BatteryFactsStr.BatteryFacts_Said_At, "time", t)) : Until,
                     Level = Level,
@@ -336,6 +333,7 @@ internal static class BatteryFactRules
                     Stack = Said(Charged, Until, Power),
                     Rows = Rows("power", "energy", "health"),
                     Graph = Graph,
+                    Awaits = Awaits,
                 };
             }
 
@@ -346,7 +344,7 @@ internal static class BatteryFactRules
             }
 
             // Plugged in there is no time left to say, and never a "--": what it does is the answer.
-            return Doing() with { Names = [T(BatteryFactsStr.BatteryFacts_Name_Battery)], Rows = Rows("power", "energy", "health"), Graph = Graph };
+            return Doing() with { Names = [T(BatteryFactsStr.BatteryFacts_Name_Battery)], Rows = Rows("power", "energy", "health"), Graph = Graph, Awaits = Awaits };
         }
 
         /// <summary>What the battery does, as a word with the charge beside it; a card too small for both says the charge.</summary>
@@ -369,7 +367,7 @@ internal static class BatteryFactRules
             };
         }
 
-        private FactCard Status() => Doing() with { Rows = Rows("power", "energy", "health"), Graph = Graph };
+        private FactCard Status() => Doing() with { Rows = Rows("power", "energy", "health"), Graph = Graph, Awaits = Awaits };
 
         private FactCard Rate()
         {
@@ -384,6 +382,7 @@ internal static class BatteryFactRules
                     Context = Said(Charged, Until),
                     Rows = Rows("energy", "charge", "health", "cycles"),
                     Graph = Graph,
+                    Awaits = Awaits,
                 };
                 return rate < 0 ? card : card with { Names = [T(BatteryFactsStr.BatteryFacts_Name_Charging)], Tags = [T(BatteryFactsStr.BatteryFacts_Tag_Charge)] };
             }
@@ -396,6 +395,7 @@ internal static class BatteryFactRules
                     Context = Said(Charged),
                     Rows = Rows("energy", "charge", "health", "cycles"),
                     Graph = Graph,
+                    Awaits = Awaits,
                 }
                 : Missing();
         }
