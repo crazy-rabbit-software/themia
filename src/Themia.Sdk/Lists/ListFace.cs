@@ -98,6 +98,9 @@ public sealed record ListFace
     /// <summary>The room the list keeps at its foot (an add row).</summary>
     public double Foot { get; init; }
 
+    /// <summary>The list runs across (a Horizontal list): under 160 wide its card is a tile however high it is.</summary>
+    public bool Across { get; init; }
+
     /// <summary>The kind's glyph, for a box in which not one word stands; null for none.</summary>
     public string? Glyph { get; init; }
 }

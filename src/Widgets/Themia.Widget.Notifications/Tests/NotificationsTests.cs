@@ -50,7 +50,7 @@ public sealed class NotificationsTests
         const string message = "See you at 11. Bring the sketches.";
 
         var compact = Lines(ItemDensity.Compact);
-        Assert.Equal((message, true, true), (compact.Also!.Text, compact.AlsoCuts, compact.Second is null));
+        Assert.Equal((message, true), (compact.Also!.Text, compact.Second is null));
         Assert.Equal((message, 1), (Lines(ItemDensity.Dense).Second!.Left.Single().Text, Lines(ItemDensity.Dense).Second!.Rows));
         Assert.Equal((message, 2), (Lines(ItemDensity.Regular).Second!.Left.Single().Text, Lines(ItemDensity.Regular).Second!.Rows));
 
@@ -110,9 +110,11 @@ public sealed class NotificationsTests
         foreach (var density in ItemDensities.All)
         {
             var (brief, full) = (Drawn(Sample[0], new NotificationsConfig { Density = density }), Drawn(Sample[0] with { Title = "The whole onboarding team of Contoso", Arrived = Now.AddDays(-20) }, new NotificationsConfig { Density = density }));
+            var held = Math.Max(ItemRows.EndWide(brief.End, measure), ItemRows.EndWide(full.End, measure));
             for (var width = 110d; width <= 800; width += 10)
             {
-                ItemPieceAt[] Parts(Item item) => [.. ItemRows.Lay(item, item.Lines!, density, width, ItemLayout.RowNatural(density), measure).Pieces.Select(p => p.At).Order()];
+                // The text behind a name on one line is what the name leaves ([S-21592]).
+                ItemPieceAt[] Parts(Item item) => [.. ItemRows.Lay(item, item.Lines!, density, width, ItemLayout.RowNatural(density), measure, held: held).Pieces.Select(p => p.At).Where(p => p != ItemPieceAt.Also).Order()];
                 Assert.True(Parts(brief).SequenceEqual(Parts(full)), $"{density} at {width}: {string.Join(", ", Parts(brief))} against {string.Join(", ", Parts(full))}");
             }
         }
@@ -169,12 +171,9 @@ public sealed class NotificationsTests
             Assert.True(!Parts(width).Contains(ItemPieceAt.Before) || Parts(width).Contains(ItemPieceAt.Also), $"the app alone at {width}");
         }
 
-        Assert.DoesNotContain(ItemPieceAt.Before, Parts(390));
-        Assert.Contains(ItemPieceAt.Before, Parts(400));
-
-        // Nothing to give way to: the app from 240, as on two lines.
-        config.HiddenParts = [ItemPart.Subtitle];
-        Assert.Equal(ItemRows.Narrow, NotificationsSpec.Item(new NotificationItem(1, "chat", "Contoso Chat", "Ana Silva", "See you at 11.", Now.AddMinutes(-3)), config, Now, Locale.En).Lines!.BeforeFrom);
+        var from = (3 * FamilySpace.Inset) + FamilyShape.Icon + FamilySpace.GlyphGap + ItemRows.NameWhole + measure.Of(item.Lines!.Before, FamilyType.Caption) + FamilySpace.S1 + ItemRows.EndWide(item.End, measure);
+        Assert.DoesNotContain(ItemPieceAt.Before, Parts(from - 1));
+        Assert.Contains(ItemPieceAt.Before, Parts(from));
     }
 
     [Fact]

@@ -101,7 +101,7 @@ internal static class ListDrawCheck
 
             var held = list.Lay.Boxes.Count;
             report.Say($"{Scope}: {Kind} at {tier.Width:0}x{tier.Height:0}: {list.Items.Count} items, the card holds {held}");
-            report.Expect(list.Items.Count >= 300 && held > 0 && held < list.Items.Count, $"the list has far more items ({list.Items.Count}) than its card holds ({held})");
+            report.Expect(held > 0 && list.Items.Count >= 10 * held, $"the list has far more items ({list.Items.Count}) than its card holds ({held})");
             Judge(report, list, "the first read", read: 1, drawn: held);
 
             // ---- another read: a tick ----

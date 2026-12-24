@@ -46,7 +46,7 @@ public sealed class ListItemTests
         });
         yield return ("mail", d => new Item("m", "Ada Lovelace", new ItemLead("", Monogram: "AL"), End: ItemEnd.Text("4m"), Strong: true)
         {
-            Lines = new ItemLines { Lead = ItemLeadKind.Person, Also = new ItemFact("The engine is ready to be looked at this week"), AlsoCuts = true, Second = new ItemLine(new ItemFact("The engine is ready")) { After = new ItemFact("Hello Charles, I have finished the notes you asked for") }, Third = new ItemLine(new ItemFact("Hello Charles, I have finished the notes")), Wide = new ItemWide(new ItemFact("The engine is ready")) },
+            Lines = new ItemLines { Lead = ItemLeadKind.Person, Also = new ItemFact("The engine is ready to be looked at this week"), Second = new ItemLine(new ItemFact("The engine is ready")) { After = new ItemFact("Hello Charles, I have finished the notes you asked for") }, Third = new ItemLine(new ItemFact("Hello Charles, I have finished the notes")), Wide = new ItemWide(new ItemFact("The engine is ready")) },
         });
         yield return ("meeting", d => new Item("e", "Design review", null, "10:00 to 10:45 · Room 4", ItemEnd.Action("Join")));
         yield return ("news", d => new Item("n", "A headline that is a good deal longer than one line of a card of this width can ever hold", null, "The Paper", ItemEnd.Text("3h"))
@@ -214,10 +214,87 @@ public sealed class ListItemTests
         foreach (var width in Enumerable.Range(160, 440))
         {
             var person = Lay(Kinds().First().Item(ItemDensity.Compact), ItemDensity.Compact, width);
-            Assert.True(person[ItemPieceAt.Also] is not { } also || also.Box.Width >= Math.Min(ItemRows.TextLeast, Measure.Of(also.Words, also.Step)), $"a stump at {width}");
+            Assert.True(person[ItemPieceAt.Also] is not { } also || also.Box.Width >= Math.Min(RowNarrow.NameLeast, Measure.Of(also.Words, also.Step)), $"a stump at {width}");
             var mail = Lay(Kinds().First(k => k.Name == "mail").Item(ItemDensity.Compact), ItemDensity.Compact, width);
-            Assert.True(mail[ItemPieceAt.Also] is not { } text || text.Box.Width >= Math.Min(ItemRows.TextLeast, Measure.Of(text.Words, text.Step)), $"a stump at {width}");
+            Assert.True(mail[ItemPieceAt.Also] is not { } text || text.Box.Width >= Math.Min(RowNarrow.NameLeast, Measure.Of(text.Words, text.Step)), $"a stump at {width}");
         }
+    }
+
+    [Fact]
+    public void S21592_a_name_stands_whole_before_the_text_behind_it_which_takes_what_it_leaves()
+    {
+        var message = new ItemFact("Welcome to the team, here is all you need for your first week");
+        foreach (var letters in Enumerable.Range(1, 60))
+        {
+            var row = new Item("m", new string('n', letters), End: ItemEnd.Text("59m")) { Lines = new ItemLines { Also = message } };
+            var alone = row with { Lines = new ItemLines() };
+            foreach (var width in Enumerable.Range(16, 61).Select(w => w * 10.0))
+            {
+                var (lay, bare) = (Lay(row, ItemDensity.Compact, width), Lay(alone, ItemDensity.Compact, width));
+                var (name, lone) = (lay[ItemPieceAt.Name]!, bare[ItemPieceAt.Name]!);
+                var needs = Measure.Of(name.Words, name.Step);
+
+                // Never cut for the message, which ends where the name alone would.
+                Assert.True(name.Box.Width >= Math.Min(needs, lone.Box.Width), $"{letters} letters at {width}: cut to {name.Box.Width}");
+                Assert.True(lay[ItemPieceAt.Also] is not { } also || (also.Box.X == name.Box.X + needs + 8 && also.Box.X + also.Box.Width <= lone.Box.X + lone.Box.Width), $"{letters} letters at {width}");
+            }
+        }
+
+        // A figure stands whole or not at all, by the width alone: for a short name and a long one alike.
+        var size = new ItemFact("12.4 MB") { Uncut = true };
+        foreach (var width in Enumerable.Range(16, 61).Select(w => w * 10.0))
+        {
+            var figures = new[] { 3, 32, 60 }.Select(letters => Lay(new Item("f", new string('n', letters)) { Lines = new ItemLines { Also = size } }, ItemDensity.Compact, width)[ItemPieceAt.Also]).ToList();
+            Assert.Single(figures.Select(f => f is null).Distinct());
+            Assert.All(figures.OfType<ItemPiece>(), f => Assert.Equal(Measure.Of(size, FamilyType.Caption), f.Box.Width));
+        }
+    }
+
+    [Fact]
+    public void S21592_a_word_is_never_broken_inside()
+    {
+        bool Breaks(string text, double room) => Measure.Breaks(text, FamilyType.Body, room);
+        Assert.True(Breaks("Northwind", 60));
+        Assert.False(Breaks("Northwind", 63));
+        Assert.True(Breaks("My Northwind", 60));
+        Assert.False(Breaks("Alex Morgan", 60));
+        Assert.False(Breaks("lumen.example/onboarding", 98));
+        Assert.False(Breaks("\u6771\u4EAC\u90FD\u5E81\u820E\u524D\u5E83\u5834", 20));
+        Assert.False(Breaks(string.Empty, 0));
+
+        // A cell and a headline with such a word are cut on one line; the small face says the same (ListFaceTests).
+        var cell = ItemCells.Icons(DesktopIconSize.Medium, DesktopIconLayout.Below, value: false).Icon!;
+        int Lines(string title) => ItemRows.Cell(new Item("a", title), cell, 80, 100, Measure)[ItemPieceAt.Name]!.Lines;
+        Assert.Equal((2, 1), (Lines("Alexander Morgan"), Lines("Onboardingprogram")));
+        foreach (var (title, lines) in new[] { (new string('n', 60), 1), (string.Join(' ', Enumerable.Repeat("words", 20)), 2) })
+        {
+            Assert.Equal(lines, Lay(new Item("c", title) { Lines = new ItemLines { Sentence = true } }, ItemDensity.Regular, 200)[ItemPieceAt.Name]!.Lines);
+        }
+    }
+
+    [Fact]
+    public void S21592_the_lines_that_are_there_stand_in_the_middle_and_none_is_empty()
+    {
+        // A message on one line in the largest size, and a clip of one line whose time stands under it, are as high in it as any two lines.
+        var two = Lay(new Item("a", "Ana") { Lines = new ItemLines { Second = new ItemLine(new ItemFact("Hello")) } }, ItemDensity.Regular, 300);
+        var message = Lay(new Item("a", "Ana") { Lines = new ItemLines { Lead = ItemLeadKind.Picture, Second = new ItemLine(new ItemFact("Hello")) { Rows = 2 } }, Lead = new ItemLead("") }, ItemDensity.Regular, 300);
+        Assert.Equal((two[ItemPieceAt.Name]!.Box.Y, two[ItemPieceAt.Second]!.Box.Y), (message[ItemPieceAt.Name]!.Box.Y, message[ItemPieceAt.Second]!.Box.Y));
+        Assert.InRange(message.Lead!.Value.Y + 16 - 30, -1, 1);
+        foreach (var width in new[] { 180.0, 300, 500 })
+        {
+            foreach (var (text, lines) in new[] { ("One", 1), (string.Join(' ', Enumerable.Repeat("words", 40)), 2) })
+            {
+                var clip = Lay(new Item("c", text, End: ItemEnd.Text("3m")) { Lines = new ItemLines { Sentence = true, EndLast = true } }, ItemDensity.Regular, width);
+                var (name, end) = (clip[ItemPieceAt.Name]!, clip[ItemPieceAt.End]!);
+                Assert.Equal(lines, name.Lines);
+                Assert.InRange(end.Box.Y - (name.Box.Y + name.Box.Height), 0, 2);
+                Assert.InRange(name.Box.Y - (60 - (end.Box.Y + end.Box.Height)), -4, 1);
+            }
+        }
+
+        // What somebody lacks is no line of theirs.
+        var mail = Lay(new Item("a", "Ana") { Lines = new ItemLines { Second = new ItemLine((ItemFact?)null), Third = new ItemLine(new ItemFact("Hello")) } }, ItemDensity.Regular, 300);
+        Assert.Equal(two[ItemPieceAt.Second]!.Box.Y, mail[ItemPieceAt.Third]!.Box.Y);
     }
 
     [Fact]
@@ -285,13 +362,13 @@ public sealed class ListItemTests
     [Fact]
     public void S21592_an_items_parts_follow_its_width_never_its_names_length()
     {
-        // A headline alone takes a second line for its own words.
+        // A headline alone takes a second line for its own words; the text behind a name on one line is what the name leaves.
         foreach (var (name, density, width, item) in Every().Where(e => e.Name != "news"))
         {
             string Parts(int letters)
             {
                 var lay = Lay(item with { Title = new string('n', letters) }, density, width);
-                return string.Join(' ', lay.Pieces.Select(p => $"{p.At}:{p.Words.Text}").Where(p => !p.StartsWith("Name", StringComparison.Ordinal)).Append($"{lay.Lead is null}{lay.Bar is null}{lay.Button is null}"));
+                return string.Join(' ', lay.Pieces.Where(p => p.At != ItemPieceAt.Also).Select(p => $"{p.At}:{p.Words.Text}").Where(p => !p.StartsWith("Name", StringComparison.Ordinal)).Append($"{lay.Lead is null}{lay.Bar is null}{lay.Button is null}"));
             }
 
             Assert.True(Parts(7) == Parts(60), $"{name} {density} at {width}: {Parts(7)} / {Parts(60)}");
@@ -308,12 +385,12 @@ public sealed class ListItemTests
             Assert.Equal(full[ItemPieceAt.Name]!.Lines == 1, full[ItemPieceAt.Second] is not null);
         }
 
-        // A message's text on one line or two, the name and the end where they are; so in a wide card.
+        // A message's text on one line or two: the name and the end stand on one line in both; so in a wide card.
         foreach (var width in new[] { 300.0, 750, 760, 900 })
         {
             var tops = new[] { 7, 300 }.SelectMany(letters => new ItemWide?[] { null, new(new ItemFact(new string('n', letters)), new ItemFact("Outlook")), new(new ItemFact("n"), new ItemFact("Outlook"), new ItemFact(new string('n', letters))) }
                 .Select((wide, i) => (Kind: i, Lay: Lay(new Item("m", "Ada", End: ItemEnd.Text("3m")) { Lines = new ItemLines { Second = new ItemLine(new ItemFact(new string('n', letters))) { Rows = 2 }, Wide = wide } }, ItemDensity.Regular, width))))
-                .GroupBy(l => l.Kind, l => (l.Lay[ItemPieceAt.Name]!.Box.Y, l.Lay[ItemPieceAt.End]!.Box.Y));
+                .GroupBy(l => l.Kind, l => l.Lay[ItemPieceAt.End]!.Box.Y - l.Lay[ItemPieceAt.Name]!.Box.Y);
             Assert.All(tops, t => Assert.Single(t.Distinct()));
         }
 
@@ -511,7 +588,7 @@ public sealed class ListItemTests
             [
                 new Item("m", "Ana Silva", End: ItemEnd.Text("4m"), Strong: true)
                 {
-                    Lines = new ItemLines { Lead = ItemLeadKind.Person, Wide = wide, Also = density == ItemDensity.Compact ? wide.Text : null, AlsoCuts = true, Second = subject, Third = density == ItemDensity.Regular ? new ItemLine(words) : null },
+                    Lines = new ItemLines { Lead = ItemLeadKind.Person, Wide = wide, Also = density == ItemDensity.Compact ? wide.Text : null, Second = subject, Third = density == ItemDensity.Regular ? new ItemLine(words) : null },
                 },
                 new Item("c", "Alex Morgan", End: ItemEnd.Text("+41 44 555 01 10"))
                 {
@@ -551,17 +628,38 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S21612_a_context_stands_whole_before_the_end_while_the_name_keeps_96()
+    public void S21612_a_context_joins_by_the_width_alone_where_a_name_of_32_letters_stays_whole()
+    {
+        foreach (var density in Sizes)
+        {
+            foreach (var width in Enumerable.Range(11, 65).Select(w => w * 10.0))
+            {
+                ItemRowLay Row(int letters, string app) => ItemRows.Lay(
+                    new Item("n", new string('n', letters), End: ItemEnd.Text("3m")),
+                    new ItemLines { Before = ItemLines.Context(app), Also = density == ItemDensity.Compact ? new ItemFact("See you at 11") : null },
+                    density, width, Height(density), Measure, held: Measure.Wide("59m", FamilyType.Caption), contexts: Measure.Wide("Contoso Chat ·", FamilyType.Caption));
+                ItemRowLay[] rows = [Row(3, "Teams"), Row(25, "Contoso Chat"), Row(32, "Teams"), Row(60, "Contoso Chat")];
+                Assert.Single(rows.Select(r => r[ItemPieceAt.Before] is null).Distinct());
+
+                // 32 letters whole beside it: from 12 + 224 + 12 + 84 + 4 + 18 + 12.
+                Assert.Equal(width >= 366, rows[0][ItemPieceAt.Before] is not null);
+                Assert.True(rows[2][ItemPieceAt.Before] is null || rows[2][ItemPieceAt.Name]!.Box.Width >= 224, $"{density} at {width}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S21612_a_context_stands_whole_before_the_end_or_not_at_all()
     {
         Item Of(string app) => new Item("n", "A title that is as long as a title of a message can be in a list", null, End: ItemEnd.Text("3m")) { Lines = new ItemLines { Before = ItemLines.Context(app) } };
-        var lay = Lay(Of("Contoso Chat"), ItemDensity.Dense, 300);
+        var lay = Lay(Of("Contoso Chat"), ItemDensity.Dense, 400);
         var (name, before, end) = (lay[ItemPieceAt.Name]!.Box, lay[ItemPieceAt.Before]!, lay[ItemPieceAt.End]!.Box);
         Assert.Equal("Contoso Chat ·", before.Words.Text);
-        Assert.Equal((288.0, 4.0), (end.X + end.Width, end.X - (before.Box.X + before.Box.Width)));
-        Assert.True(name.Width >= 96 && name.X + name.Width + 12 <= before.Box.X);
+        Assert.Equal((388.0, 4.0), (end.X + end.Width, end.X - (before.Box.X + before.Box.Width)));
+        Assert.True(name.Width >= 224 && name.X + name.Width + 12 <= before.Box.X);
 
         // Too long, too narrow, nothing to say: the end stays where it was.
-        foreach (var without in new[] { Lay(Of(new string('w', 40)), ItemDensity.Dense, 300), Lay(Of("Contoso Chat"), ItemDensity.Dense, 230), Lay(Of(" "), ItemDensity.Dense, 300) })
+        foreach (var without in new[] { Lay(Of(new string('w', 40)), ItemDensity.Dense, 400), Lay(Of("Contoso Chat"), ItemDensity.Dense, 340), Lay(Of(" "), ItemDensity.Dense, 400) })
         {
             Assert.Null(without[ItemPieceAt.Before]);
             Assert.NotNull(without[ItemPieceAt.End]);
@@ -811,6 +909,12 @@ public sealed class ListItemTests
         Assert.Equal([ItemPart.Title, ItemPart.End], At(140).Select(c => c.Part));
         Assert.True(At(140)[0].Width >= ItemTable.NameLeastByReading);
         Assert.Single(At(ItemTable.NameLeastByReading + 40));
+
+        // A kind that says what its name keeps: a column joins only beside that much.
+        (ItemField, double)[] kept = [(new ItemField(ItemPart.Title) { Least = 165 }, 200), (new ItemField(ItemPart.Subtitle, 0), 40)];
+        IReadOnlyList<ItemColumn> Kept(double inner) => ItemTable.Choose(kept, f => Array.FindIndex(kept, x => x.Item1 == f), inner, lead: false);
+        Assert.Equal(216, Assert.Single(Kept(216)).Width);
+        Assert.Equal((2, 165), (Kept(217).Count, Kept(217)[0].Width));
 
         // What does not read waits for the name.
         (ItemField, double)[] said = [(new ItemField(ItemPart.Title), 140), (new ItemField(ItemPart.Subtitle, 0), 40)];

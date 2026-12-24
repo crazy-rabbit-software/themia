@@ -54,6 +54,38 @@ public sealed class ListFaceTests
     public void S22110_the_box_alone_picks_the_form(double width, double height, ListFaceForm form)
         => Assert.Equal(form, ListFaces.Form(width, height));
 
+    [Fact]
+    public void S22110_a_small_card_never_breaks_a_word_inside()
+    {
+        foreach (var name in new[] { "Northwind", "Onboarding flow v3", "Alex Morgan" })
+        {
+            foreach (var lead in new[] { ItemLeadKind.None, ItemLeadKind.Mark, ItemLeadKind.Picture })
+            {
+                var face = new ListFace { First = new ListFaceItem(name) { Lead = lead } };
+                foreach (var width in Enumerable.Range(2, 20).Select(w => w * 10.0))
+                {
+                    foreach (var height in Enumerable.Range(2, 18).Select(h => h * 10.0))
+                    {
+                        Assert.All(ListFaces.Lay(face, width, height, Measure).Where(p => p.Lines > 1), p => Assert.False(Measure.Breaks(p.Words!.Text, p.Step, p.Box.Width), $"{name} {lead} at {width}x{height}"));
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S22110_a_list_that_runs_across_is_a_tile_until_two_of_its_items_stand_beside_one_another()
+    {
+        Assert.Equal((ListFaceForm.Tile, ListFaceForm.List), (ListFaces.Form(120, 240, across: true), ListFaces.Form(120, 240)));
+        Assert.Equal(ListFaceForm.List, ListFaces.Form(160, 100, across: true));
+        var face = new ListFace { First = new ListFaceItem("Alex Morgan"), Others = ["Ana Silva", "Bea Lindqvist", "Dana Ruiz", "Fatima Haddad"], Across = true };
+
+        // A higher tile names no fewer.
+        int Named(double height) => ListFaces.Lay(face, 120, height, Measure).Count(p => p.At is ListFaceAt.Name or ListFaceAt.Other);
+        Assert.True(Named(240) >= Named(160) && Named(160) > 1);
+    }
+
+
     /// <summary>What a card says by the names of its facts; in the list, all of the first item and the items its height shows whole.</summary>
     private static IEnumerable<string> Says(ListFace face, double width, double height, double status = 0)
     {

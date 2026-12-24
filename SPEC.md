@@ -6176,7 +6176,8 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
 - **[S-21608]** **Only a row the edge cuts is faded** (`ListFade.Opacity`): the last row that stands whole is drawn plain, whether or not more
   follow; the title bar's count says that they do. Test `MailDriveLayoutTests.S21608_`.
 - **[S-22110]** **One face for every list's small forms** (`ListFaces`, `ListFace`): from 160 x 100, or 110 x 200, a list is its title bar and
-  items; under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
+  items; a Horizontal list, whose items stand beside one another, from 160 wide alone (`ListFace.Across`);
+  under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
   figure alone, in the middle. Line (under 54 high): the answer, the first item, its end. Stamp (under 110 wide): the figure over its word,
   or a picture over a name. Strip (under 100 high) and Tile (110 to 159 wide): the answer, the first item, its second line, in a tile the
   items after it, no more than the list of that height shows, as the equals of the first: its step and its colour, as far apart as rows of one line where the tile has the room. The first item's end stands on its own line, never beside the
@@ -15456,7 +15457,8 @@ module's `FenceTests`.
   opaque or more, `SelectionLook.CoversFrom`) black or white, whichever reads. A chosen colour draws the name with no shadow.
   Tests `FenceLookTests.S20215_`.
 - **[S-20219]** **An item on a card of its own is as round as that card**: on a Transparent fence its fill, hover and selection take the
-  card's corners (`FenceItemInk.Radius`, `IconSurface.Radius`, `FenceView.ApplyCorners`), no square past a round corner; on the
+  card's corners (`FenceItemInk.Radius`, `IconSurface.Radius`, `FenceView.ApplyCorners`), no square past a round corner; so do the items of any
+  Transparent list (`IGroundCorners`, which the card answers); on the
   fence's Card they keep the desktop icon's. Tests `FenceLookTests.S20219_`.
 - **[S-20216]** **Hover and selection over a chosen background** are the desktop icon's wash at its strengths ([S-13019]) laid over
   the fill: white over a dark one, black over a light one, where the fill covers its ground; else by the fence's card.
@@ -17224,15 +17226,16 @@ every list, one height a size: a larger size buys lines, never size. What stands
   icon, a drive's) 16, and 32 in Regular; a **person** (a photo, initials) 32, absent in Compact. 32 stands centred in the item. The text starts
   at 12, 36 or 52. A picture missing beside others is its glyph, in Regular in a disc of 32; **where no item of a list has a picture there is no
   lead**: "icons should not just be used as fillers". Marks and people always lead. The lead's box is never rounded but as a disc, so nothing in it is clipped.
-- **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, where the list's widest end leaves 96 for each: a long name
-  gives way to it down to half their room (a text, as a mail's subject, gives way first, down to 96); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
+- **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, where the list's widest end leaves two times 96: **the name
+  stands whole first**, the text behind it takes what the name leaves and ends in an ellipsis (under 40 it is not drawn; a figure stands whole by the width alone, where the name keeps 96, and the name is cut before it); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
   its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle by their letters, not by their line boxes (in Dense a name
   starts 1 from the top, in Regular with two facts 3); a line nobody has something to say on
-  leaves none behind. **A line says one kind of fact for everybody**: where some of a list have something to say on a line and this item has not, its place stays
-  empty (`ItemLine.Keeps`), and no word of another kind stands in for it. `ItemLine.LeftFrom` is the width from which the line's left part stands beside its
+  leaves none behind. **A word is never broken inside** (`ItemMeasure.Breaks`): a text whose
+  longest word is wider than its line stands on one line and is cut. **No item has an empty line**: the lines that are there stand together in the middle of the item's height, the lead with them (a message or a clip of
+  one line in Regular, a person without a company). A line says one kind of fact for everybody: no word of another kind stands in for one that is missing. `ItemLine.LeftFrom` is the width from which the line's left part stands beside its
   right one, for all of the list alike; under it the right part stands alone, at the left. **An item's parts follow its width, never how long its name is** (but a headline, an item that is its words, `ItemLines.Sentence`: in Regular
-  its second line stands in place of line 2's facts, whole). The first line and the end stand at one height in every row of such a list: a headline's lines are
-  18 apart (`ItemRows.HeadlinePitch`), so two of them are as tall as a name and its fact, and a text of up to two lines holds the room of both: a long name ends in
+  its second line stands in place of line 2's facts, whole). A headline's lines are
+  18 apart (`ItemRows.HeadlinePitch`), so two of them are as tall as a name and its fact and the first line stands at one height in both; a long name ends in
   an ellipsis, and items with the same facts show the same parts. An item that states none is mapped the plainest way: its subtitle and its note.
 - **[S-21593]** **Every line has two ends.** The end stands on line 1 at the right inset, never cut, 12 after the name: a reading's figure Body Strong
   (in its warning's colour) with its unit secondary, an age or a time in Caption on the name's base line. A line of facts shows the longest of its
@@ -17318,7 +17321,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   [S-21614] names, down to its title at the narrowest: a title is a fixed word and is whole. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
   the last on the right inset. Its last row is cut by the foot as a list's is. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
   its base line, a reading Body with its bar 40 before it. Where both have no room the figure stands alone (`ItemField.Bare`); the bar comes back before the next
-  column does. Beside a reading alone the name keeps 60, not 120, so a narrow table says its readings.
+  column does. A name longer than 120 keeps 120 before another column stands, or what its kind says (`ItemField.Least` on the name's field);
+  beside a reading alone it keeps 60, so a narrow table says its readings.
 - **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitPlanner.Heading`, `KitHeights`), whole cells, the items after it touching it.
 - **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
   small face over the whole card (`HeadFrame.SmallFace`) in place of the title bar and the items; a message, a rolled-up widget, an open search and
@@ -17340,9 +17344,10 @@ every list, one height a size: a larger size buys lines, never size. What stands
   380 the word for its state in a column of its own (48), the slider in the rest, 12 between them, so every row's slider starts and ends at one place; under
   260 the name in Caption over a bar with the level, no slider. In Regular the state stands at the slider's right end on the name's line. Its button is 22
   square. A slider's colour is a role (`ItemSlider.Role`): a muted app's is quiet.
-- **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1 from 240 wide, whole or not at all, gone where the
-  name would keep less than 96, and in a card of 600 and more where the item says it under its name. The end is never cut for it. On a Compact line it waits
-  until the subject has its 96 too: whose account it is comes after what it says.
+- **[S-21612]** **A context before the end** (`ItemLines.Before`: "Contoso Chat · 3m"): on line 1, whole or not at all, by the width alone
+  and in every row of a list or in none: from where a name of 32 letters stands whole beside the list's widest context and end (`ItemRows.NameWhole`, 224), so a longer
+  name may be cut for it and a shorter one never is. One measure for every kind and item size: with "Contoso Chat · 59m" from about 370 without a lead,
+  410 beside a picture. Not in a card of 760 and more where the item says it under its name. The end is never cut for it. Tests `ListItemTests.S21612_`.
 - **[S-21613]** **A reading's arrow** (`ItemEnd.Arrow`) stands before its figure, secondary; one whose way is not known yet takes no room.
 - **[S-21614]** **A table's column that may be cut** (`ItemField.Least`: a mail's subject from 120, words from 160) stands from that width and takes the
   spare room before the gaps share it. **A held column** (`ItemField.Hold`) is as wide as its wording whether or not a value stands in it, so none
@@ -17657,7 +17662,7 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   An icon's cell says the words whole or the type in their place, never their start.
   Connected without a battery: "Connected" in the figure's place, no bar. An unknown type and a type that repeats the name are not said.
 - **[S-22121]** Its lines: Compact name, state else type | battery; Dense name | battery, then "Pen · Low" | the bar; Regular name | battery,
-  the bar, then type | state in its longer wording. Compact says its fact from 380 wide, whatever the name's length, and splits into columns only where
+  the bar, then type | state in its longer wording. Compact says its fact from 380 wide, behind a name that stands whole ([S-21592]): beside one of up to 32 letters it is there, and splits into columns only where
   each has that ([S-21600]). Under 240 wide the battery stands
   at the right of the last line ([S-21596]) with the facts together at its left: Dense the state, else the type, Regular "Pen · Low". "Not connected" stands on that line at the left ("Phone · Not connected", too narrow for both without the type). The narrowest list says
   what the small forms do. A larger card never says less of a device.
@@ -18083,6 +18088,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   title's type goes down to 9, and only a title wider than that is cut. Rolled up, the overview leaves after the
   chevron; under seven letters of the title the row says the overview alone in its middle: the icons that fit, or the count, or its
   glyph, with none of them the title's first letter. A click on the bar itself lets it down, so it needs no chevron. `HeadForms.Bar`; tests `HeadFormsTests.S20792_`.
+  The mark of a problem stands before the search; where both have no room beside the whole title the search leaves for it. A fetch's ring moves nothing: it is not drawn there.
 - **[S-20793]** **The headline** (WR-157): the one thing a list says in a box under one item, as a lone item through the rows'
   forms ([S-20604]): what its rolled-up title bar says ([S-20166]), or its kind's own (`HeadFrame.Headline`): the next meeting and
   its start, the next task and how many are due (none due: open), today's high under its sky, the process and the app that take the

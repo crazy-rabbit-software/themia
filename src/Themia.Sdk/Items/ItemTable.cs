@@ -24,7 +24,7 @@ public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = nul
 {
     /// <summary>
     /// [S-21614] The width it stands from where it may be cut (a mail's subject 120, its first words 160): it takes the spare room before the gaps
-    /// share it. 0: whole or not at all.
+    /// share it. 0: whole or not at all. On the name: what it keeps before another column stands beside it, where it is longer; 0: <see cref="ItemTable.NameLeast"/>.
     /// </summary>
     public double Least { get; init; }
 
@@ -46,7 +46,7 @@ public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = nul
 /// </summary>
 public static class ItemTable
 {
-    /// <summary>[S-21606] What a name longer than it keeps before another column stands beside it.</summary>
+    /// <summary>[S-21606] What a name longer than it keeps before another column stands beside it, where its field states no <see cref="ItemField.Least"/>.</summary>
     public const double NameLeast = 10 * FamilySpace.S3;
 
     /// <summary>[S-21606] What it keeps beside a reading alone: a table of readings says them before a whole name.</summary>
@@ -80,7 +80,7 @@ public static class ItemTable
         if (name >= 0)
         {
             kept.Add(name);
-            widths[name] = Math.Min(room, Math.Min(texts[name].Widest, NameLeast));
+            widths[name] = Math.Min(room, Math.Min(texts[name].Widest, texts[name].Field.Least is > 0 and var least ? least : NameLeast));
             used = widths[name];
         }
 

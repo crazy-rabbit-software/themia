@@ -28,6 +28,35 @@ public readonly record struct ItemMeasure(Func<string, TypeStep, double> Wide, F
         return width;
     }
 
+    /// <summary>
+    /// [S-21592] Whether <paramref name="text"/> on lines of <paramref name="room"/> would break a word inside: one of its words is wider than a line. Then it stands
+    /// on one line and ends in an ellipsis. A line may end after a space, a hyphen or a slash, and between the letters of a script written without spaces.
+    /// </summary>
+    public bool Breaks(string text, TypeStep step, double room)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        for (int from = 0, i = 0; i <= text.Length; i++)
+        {
+            if (i < text.Length && !char.IsWhiteSpace(text[i]) && text[i] is not ('-' or '/') && !Spaceless(text[i]))
+            {
+                continue;
+            }
+
+            var word = text[from..(i < text.Length && !char.IsWhiteSpace(text[i]) ? i + 1 : i)];
+            if (word.Length > 0 && Wide(word, step) > room)
+            {
+                return true;
+            }
+
+            from = i + 1;
+        }
+
+        return false;
+    }
+
+    /// <summary>Thai to Khmer and the scripts of East Asia, whose words have no space between them.</summary>
+    private static bool Spaceless(char c) => c is (>= '\u0E00' and <= '\u109F') or (>= '\u1780' and <= '\u17FF') or (>= '\u2E80' and <= '\uD7FF') or (>= '\uF900' and <= '\uFAFF');
+
     /// <summary>[S-21593] The width of the words that are drawn: what stands beside them is placed by it; whether a part stands is <see cref="Of"/>'s.</summary>
     public double Drawn(ItemFact? fact, TypeStep step)
     {
@@ -138,6 +167,12 @@ public static class ItemRows
     /// <summary>The least of a cut text worth drawing behind another, and what a name keeps before its end leaves.</summary>
     public const double TextLeast = 96;
 
+    /// <summary>
+    /// [S-21612] What a name keeps before a part that joins its line at the right end (a context before the age): 32 letters of Body, a letter half its size
+    /// wide. One measure for every kind and item size, so a name of up to 32 letters that is whole is not cut a step wider.
+    /// </summary>
+    public const double NameWhole = 32 * FamilyType.BodySize / 2;
+
     /// <summary>[S-21596] What a name keeps before a reading in a narrow card: "100 %" stands from 110 wide, as on the card's tile.</summary>
     public const double ReadingLeast = 32;
 
@@ -238,7 +273,8 @@ public static class ItemRows
     /// <param name="held">The widest end of the list, which a bar or a slider on line 1 stands before, so they line up, and by which every item's parts come and go alike; 0: the item's own.</param>
     /// <param name="like">The widest end of this item's kind of end in the list (a reading's among the readings): whether it stands in a narrow card follows that, so a status word pushes no figure out; 0: the item's own.</param>
     /// <param name="from">[S-21619] Where a control row's words start: the items' text start; 0: its own.</param>
-    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double names = 0, double from = 0, double like = 0)
+    /// <param name="contexts">[S-21612] The widest context before an end in the list (<see cref="ItemLines.Before"/>), by which it stands in every row or in none; 0: the item's own.</param>
+    public static ItemRowLay Lay(Item item, ItemLines lines, ItemDensity density, double width, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double mark = 0, double controls = 0, double held = 0, double names = 0, double from = 0, double like = 0, double contexts = 0)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(lines);
@@ -318,11 +354,10 @@ public static class ItemRows
             nameStep = nameStep with { LineHeight = HeadlinePitch };
         }
 
-        // [S-21612] A context before the end, whole or not at all; a wide item that says it under its name does not say it twice. On one line what the
-        // item is about comes before it: the context waits until the name and the words after it both have their room.
-        if (onFirst && lines.Before is { IsEmpty: false } before && width >= lines.BeforeFrom && (wide_?.Under is null || density == ItemDensity.Compact)
-            && measure.Of(before, caption) is var needed && first - (hold - wideWords) - needed - FamilySpace.S1 - (wide_ is null ? start : AsideText())
-                >= (wide_ is null && density == ItemDensity.Compact && lines.Also is not null ? (2 * TextLeast) + FamilySpace.S2 : TextLeast))
+        // [S-21612] A context before the end, whole or not at all, by the width alone; a wide item that says it under its name does not say it twice.
+        if (onFirst && lines.Before is { IsEmpty: false } before && (wide_?.Under is null || density == ItemDensity.Compact)
+            && measure.Of(before, caption) is var needed && first - (hold - wideWords) - Math.Max(contexts, needed) - FamilySpace.S1 - (wide_ is null ? start : AsideText())
+                >= (wide_ is null ? NameWhole : TextLeast))
         {
             context = (before, needed);
             first -= needed + FamilySpace.S1;
@@ -392,17 +427,20 @@ public static class ItemRows
                 return;
             }
 
-            // A row's parts follow its width, never its name ([S-21592]): the room both share, by the list's widest end.
+            // [S-21592] The room both share, by the list's widest end. The name stands whole first, a text behind it takes what is left and ends in an
+            // ellipsis. One that is never cut (a figure) says more than the end of a long name: it stands by the width alone, and the name is cut before it.
             var room = Math.Min(first, right - (hold > 0 ? hold + Gap : 0) - Math.Max(0, mark)) - start - FamilySpace.S2;
             var needs = measure.Of(also, caption);
-            if (room + Math.Max(0, mark) < 2 * TextLeast || (also.Uncut && room - needs < TextLeast))
+            var named = measure.Of(name, nameStep);
+            if (room + Math.Max(0, mark) < 2 * TextLeast || (also.Uncut ? room - needs < TextLeast : room - named < Math.Min(RowNarrow.NameLeast, needs)))
             {
                 return;
             }
 
-            var most = also.Uncut ? room - needs : lines.AlsoCuts ? room - Math.Min(TextLeast, needs) : Math.Max(room - needs, Math.Floor(room / 2));
-            var named = Math.Min(measure.Of(name, nameStep), most);
-            pieces[0] = pieces[0] with { Box = pieces[0].Box with { Width = named } };
+            named = also.Uncut ? Math.Min(named, room - needs) : named;
+
+            // One spare: a text drawn on the screen's pixels may be a hair wider than its measure.
+            pieces[0] = pieces[0] with { Box = pieces[0].Box with { Width = named + 1 } };
             pieces.Add(new ItemPiece(ItemPieceAt.Also, new GraphBox(start + named + FamilySpace.S2, y + Drop(), Math.Min(room - named, needs), caption.LineHeight), also, caption));
         }
 
@@ -437,7 +475,7 @@ public static class ItemRows
 
         void Stack()
         {
-            var sentence = headline && measure.Of(name, nameStep) > first - start;
+            var sentence = headline && measure.Of(name, nameStep) > first - start && !measure.Breaks(name.Text, nameStep, first - start);
             var third = density == ItemDensity.Regular ? lines.Third : null;
 
             // [S-21595] A bar on the whole width takes the room of line 2: the name, the bar, the last line.
@@ -478,19 +516,18 @@ public static class ItemRows
                 facts = [.. facts.Select(f => f with { Line = f.Line with { Rows = 1 } })];
             }
 
-            var laid = facts.Select(f => (f.At, f.Bar, Fact: Fact(f.Line, f.Bar, moved: onLast && f.At == facts[^1].At))).ToList();
+            var laid = facts.Select(f => (f.At, f.Bar, Fact: Fact(f.Line, f.Bar, moved: onLast && f.At == facts[^1].At))).Where(f => f.Bar || !f.Fact.IsEmpty).ToList();
             var under = density == ItemDensity.Regular && bar is not null && !narrow;
             var slides = item.Slider is not null && right - start >= ItemSliders.Least;
 
-            // A headline's place under the first line is line 2's facts' or its own second line's, the same room; a text of two lines holds both.
-            var nameTall = headline && laid.All(f => f.At != ItemPieceAt.Second) ? 2 * HeadlinePitch : body.LineHeight;
-            var spare = laid.Select((f, i) => Math.Max(0, (facts[i].Line.Rows * caption.LineHeight) - f.Fact.Tall)).Sum();
-            var tall = nameTall + spare + laid.Sum(f => f.Fact.Tall) + (slides ? ItemSliders.Band : 0)
+            // The lines that are there, no place held for one that is not.
+            var nameTall = sentence ? 2 * HeadlinePitch : body.LineHeight;
+            var tall = nameTall + laid.Sum(f => f.Fact.Tall) + (slides ? ItemSliders.Band : 0)
                 + (under ? BarBand + FamilyShape.Track + (laid.Count > 0 ? BarBand : 0) : 0);
 
             // [S-21594] The letters stand in the middle, not their lines: a first line has more over its capitals than a last one has under its base line.
             var over = measure.Baseline(nameStep) - (nameStep.FontSize * LineInk.FaceCap);
-            var lift = laid.Count > 0 || headline ? over - (caption.LineHeight - measure.Baseline(caption)) : 0;
+            var lift = laid.Count > 0 || sentence ? over - (caption.LineHeight - measure.Baseline(caption)) : 0;
             var y = Whole(Math.Max(0, (height - tall - lift) / 2));
             FirstLine(y, sentence ? 2 : 1);
             y += nameTall;
@@ -589,7 +626,7 @@ public static class ItemRows
             }
 
             var needs = measure.Of(left, caption);
-            var wraps = line.Rows > 1 && needs > room;
+            var wraps = line.Rows > 1 && needs > room && !measure.Breaks(left!.Text, caption, room);
             var wide = Math.Min(needs, room);
             var after = !wraps && left is not null && line.After is { IsEmpty: false } more && needs <= room && room - needs - FamilySpace.S2 >= Math.Min(TextLeast, measure.Of(more, caption)) ? more : null;
             return new LaidFact(left, wraps ? room : wide, tail, tailWide, false, after, after is null ? 0 : Math.Min(room - needs - FamilySpace.S2, measure.Of(after, caption)), caption.LineHeight * (wraps ? line.Rows : 1), moved);
@@ -626,12 +663,14 @@ public static class ItemRows
             var tail = onLast ? right - wideWords - Gap : right;
 
             // A larger card never says less: the text has as many lines as the item gives it when it is narrower.
-            var sentence = headline && aside.Words is null && measure.Of(aside.Text, body) > (onFirst ? edge : tail) - text;
-            var rows = density == ItemDensity.Regular && aside.Words is { } long_ && measure.Of(long_, caption) > tail - text ? 2 : 1;
+            var room = (onFirst ? edge : tail) - text;
+            var sentence = headline && aside.Words is null && measure.Of(aside.Text, body) > room && !measure.Breaks(aside.Text.Text, body, room);
+            var rows = density == ItemDensity.Regular && aside.Words is { } long_ && measure.Of(long_, caption) > tail - text && !measure.Breaks(long_.Text, caption, tail - text) ? 2 : 1;
             var words2 = body with { LineHeight = nameStep.LineHeight };
             var tall = compact ? body.LineHeight
-                : aside.Words is not null ? body.LineHeight + (caption.LineHeight * (density == ItemDensity.Regular ? 2 : 1))
-                : headline ? 2 * HeadlinePitch : body.LineHeight + (aside.Under is null ? 0 : caption.LineHeight);
+                : Math.Max(
+                    aside.Words is not null ? body.LineHeight + (caption.LineHeight * rows) : sentence ? 2 * HeadlinePitch : body.LineHeight,
+                    body.LineHeight + (aside.Under is null ? 0 : caption.LineHeight));
             var y = Whole((height - tall) / 2);
             pieces.Add(new ItemPiece(ItemPieceAt.Name, new GraphBox(start, y, WideColumn, nameStep.LineHeight), name, nameStep));
             pieces.Add(new ItemPiece(ItemPieceAt.Text, new GraphBox(text, y, Math.Max(0, (onFirst ? edge : right - Math.Max(0, mark) - (onLast && compact ? wideWords + Gap : 0)) - text), words2.LineHeight * (sentence ? 2 : 1)), aside.Text, words2, sentence ? 2 : 1));
@@ -664,7 +703,10 @@ public static class ItemRows
         return new ItemFact(item.Title, item.Done ? ColourRole.TextTertiary : item.Muted ? ColourRole.TextSecondary : ColourRole.TextPrimary, item.Strong);
     }
 
-    private readonly record struct LaidFact(ItemFact? Left, double LeftWide, ItemFact? Right, double RightWide, bool RightAtLeft, ItemFact? After, double AfterWide, double Tall, bool Moved);
+    private readonly record struct LaidFact(ItemFact? Left, double LeftWide, ItemFact? Right, double RightWide, bool RightAtLeft, ItemFact? After, double AfterWide, double Tall, bool Moved)
+    {
+        public bool IsEmpty => Left is null && Right is null;
+    }
 
     internal static double Whole(double v) => Math.Round(v, MidpointRounding.AwayFromZero);
 
@@ -784,7 +826,7 @@ public static class ItemRows
 
         var nameStep = (beside ? small ? caption : large ? FamilyType.BodyStrong : body : large ? body : caption) is var step && item.Strong ? step with { SemiBold = true } : step;
         var name = Name(item) is var words && nameStep.SemiBold ? new ItemFact(words.Text, words.Runs[0].Role, true) : words;
-        var nameLines = !beside && measure.Of(name, nameStep) > room ? 2 : 1;
+        var nameLines = !beside && measure.Of(name, nameStep) > room && !measure.Breaks(name.Text, nameStep, room) ? 2 : 1;
 
         var figure = cell.Value ? EndFact(EndOf(item, hidden)) : null;
         var figureStep = small || (beside && !large) ? caption : body;

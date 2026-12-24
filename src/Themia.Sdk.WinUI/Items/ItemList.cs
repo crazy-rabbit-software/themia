@@ -486,7 +486,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// </summary>
     private void Draw()
     {
-        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), Ends = (LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text)), NameWidth = LineName(), Led = Leads(), KeepsLead = _items.Any(i => i.Lines?.KeepsLead == true), EventText = _items.Any(i => i.Event is not null) ? Themia.Sdk.Schedule.EventRowLayout.TextStart(Themia.Sdk.Schedule.EventRowLayout.TimeColumn(Themia.Core.Localization.Strings.Current, ItemRuler.Measure.Wide)) : 0 };
+        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), Ends = (LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text)), NameWidth = LineName(), ContextWidth = LineContext(), Led = Leads(), KeepsLead = _items.Any(i => i.Lines?.KeepsLead == true), EventText = _items.Any(i => i.Event is not null) ? Themia.Sdk.Schedule.EventRowLayout.TextStart(Themia.Sdk.Schedule.EventRowLayout.TimeColumn(Themia.Core.Localization.Strings.Current, ItemRuler.Measure.Wide)) : 0 };
         _due.Reset(Math.Min(_items.Count, _views.Count));
         ShowTitles(_draw);
 
@@ -615,6 +615,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private double LineName()
         => _style == ItemStyle.ColumnList && _items.Any(i => i.Slider is not null)
             ? _items.Max(i => ItemRuler.Measure.Of(ItemRows.Name(i), FamilyType.Body with { SemiBold = i.Strong })) : 0;
+
+    /// <summary>[S-21612] The widest context before an end (<see cref="ItemLines.Before"/>).</summary>
+    private double LineContext() => _items.Select(i => ItemRuler.Measure.Of(i.Lines?.Before, FamilyType.Caption)).DefaultIfEmpty().Max();
 
     /// <summary>[S-21606] Where a title stands over its column: a little into the gap beside it, or the rounding to the screen's pixels would cut a word as wide as its column.</summary>
     private static Thickness TitleRoom(ItemColumn column, double inner, bool end)
@@ -1172,6 +1175,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     {
         var at = _views.IndexOf(view);
         var under = ReferenceEquals(view, _under.View) ? _under.State : ItemState.Rest;
+
+        // [S-20219] On a card of its own the fill is as round as that card.
+        view.CornerRadius = Apart ? IGroundCorners.Of(this) : default;
         ItemFill.Paint(view, ItemRole.Row, ItemPointer.Drawn(under, cursor: at >= 0 && at == _cursor));
     }
 

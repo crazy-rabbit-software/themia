@@ -15,8 +15,13 @@ namespace Themia.App.Shell;
 /// stays one widget: one box to select, move and resize, its gaps its own to press. Redrawn with the design and whenever
 /// the view says its grounds changed; a card whose view has none is painted as before.
 /// </summary>
-internal sealed partial class WidgetCard
+internal sealed partial class WidgetCard : IGroundCorners
 {
+    /// <summary>[S-20219] What the grounds were last painted with.</summary>
+    private double _groundRadius;
+
+    double IGroundCorners.GroundRadius => _groundRadius;
+
     /// <summary>The grounds, in the content's DIPs (the view's), under the view and over the card's own (stepped back) layers.</summary>
     private readonly Canvas _grounds = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
@@ -89,6 +94,7 @@ internal sealed partial class WidgetCard
         }
 
         var s = _contentScale > 0 ? _contentScale : 1;
+        _groundRadius = radius / s;
         var fill = _fill.Background;
         var fillOpacity = _fill.Opacity;
         var frosted = _frost.Visibility == Visibility.Visible ? _frostPicture.Source : null;
@@ -123,7 +129,7 @@ internal sealed partial class WidgetCard
             {
                 Width = box.Width,
                 Height = box.Height,
-                CornerRadius = new CornerRadius(radius / s),
+                CornerRadius = new CornerRadius(_groundRadius),
                 BorderBrush = stroked ? strokeBrush : null,
                 BorderThickness = new Thickness(stroked ? strokeWidth : 0),
                 BackgroundSizing = BackgroundSizing.OuterBorderEdge,

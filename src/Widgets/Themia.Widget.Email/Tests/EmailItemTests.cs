@@ -39,7 +39,7 @@ public sealed class EmailItemTests
     public void S22040_a_larger_item_size_says_more_of_the_message()
     {
         var compact = Drawn(Message(true), ItemDensity.Compact).Lines!;
-        Assert.Equal(("Quarterly numbers", true), (compact.Also!.Text, compact.AlsoCuts));
+        Assert.Equal("Quarterly numbers", compact.Also!.Text);
         Assert.Null(compact.Second);
 
         var dense = Drawn(Message(true)).Lines!;
@@ -127,9 +127,11 @@ public sealed class EmailItemTests
         foreach (var density in ItemDensities.All)
         {
             var (brief, full) = (Drawn(Message(true) with { Title = "Al" }, density, merged: true), Drawn(Message(true) with { Title = "Alexandra Montgomery-Whitfield", When = KitWhen.Instant(Now.AddDays(-20)) }, density, merged: true));
+            var held = Math.Max(ItemRows.EndWide(brief.End, measure), ItemRows.EndWide(full.End, measure));
             for (var width = 110d; width <= 800; width += 10)
             {
-                ItemPieceAt[] Parts(Item item) => [.. ItemRows.Lay(item, item.Lines!, density, width, ItemLayout.RowNatural(density), measure).Pieces.Select(p => p.At).Order()];
+                // The text behind a name on one line is what the name leaves ([S-21592]).
+                ItemPieceAt[] Parts(Item item) => [.. ItemRows.Lay(item, item.Lines!, density, width, ItemLayout.RowNatural(density), measure, held: held).Pieces.Select(p => p.At).Where(p => p != ItemPieceAt.Also).Order()];
                 Assert.True(Parts(brief).SequenceEqual(Parts(full)), $"{density} at {width}: {string.Join(", ", Parts(brief))} against {string.Join(", ", Parts(full))}");
             }
         }
@@ -142,17 +144,15 @@ public sealed class EmailItemTests
         var item = Drawn(Message(true), ItemDensity.Compact, merged: true);
         ItemPieceAt[] Parts(double width) => [.. ItemRows.Lay(item, item.Lines!, ItemDensity.Compact, width, ItemLayout.RowNatural(ItemDensity.Compact), measure).Pieces.Select(p => p.At)];
 
-        // Never the account without the subject; both from 400.
+        // Never the account without the subject; the account from where a name of 32 letters stays whole beside it (root [S-21612]).
         for (var width = 110d; width <= 800; width += 10)
         {
             Assert.True(!Parts(width).Contains(ItemPieceAt.Before) || Parts(width).Contains(ItemPieceAt.Also) || width >= ItemRows.WideFrom, $"the account alone at {width}");
         }
 
-        Assert.DoesNotContain(ItemPieceAt.Before, Parts(390));
-        Assert.Contains(ItemPieceAt.Before, Parts(400));
-
-        // On two lines the account has the sender's line to itself.
-        Assert.Equal(ItemRows.Narrow, Drawn(Message(true), merged: true).Lines!.BeforeFrom);
+        var from = (3 * FamilySpace.Inset) + ItemRows.NameWhole + measure.Of(item.Lines!.Before, FamilyType.Caption) + FamilySpace.S1 + ItemRows.EndWide(item.End, measure);
+        Assert.DoesNotContain(ItemPieceAt.Before, Parts(from - 1));
+        Assert.Contains(ItemPieceAt.Before, Parts(from));
     }
 
     [Fact]

@@ -52,8 +52,8 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   Open settings; Unspecified: Allow) and an unsupported Windows are the kit's state inside the list's first item ([S-7076], root
   [S-16959]: Open settings or Allow at its end); before Windows answers, its loading state there.
 - **[S-22060]** **What a notification says on its lines** (the scheme of 2026-12-23, root [S-21591]..[S-21607]; `NotificationsSpec.Item`,
-  `ItemLines`). Compact: its title, its message behind it (cut where it must), its age, from 400 wide its app before the age, for the message comes first. Dense: the title with "Contoso
-  Chat · 3m" at the end (the app from 240 wide, whole or not at all, root [S-21612]), the message under it. Regular: the same, the message on two lines. The app is named once: not beside a
+  `ItemLines`). Compact: its title, its message behind it (cut where it must), its age, its app before the age as in Dense. Dense: the title with "Contoso
+  Chat · 3m" at the end (the app from where a title of 32 letters stands whole beside it, whole or not at all, root [S-21612]), the message under it. Regular: the same, the message on up to two lines. The app is named once: not beside a
   title that is its name; its box in Each item shows leaves it out (shown on a new list). A table has a column for each. Tests
   `NotificationsTests.S22060_`.
 - **[S-22061]** **In a card of 760 and more** (root [S-21601]) the title stands in a column of its own over its app, the message beside it, the age
