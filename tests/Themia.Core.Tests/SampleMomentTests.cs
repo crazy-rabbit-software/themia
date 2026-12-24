@@ -30,6 +30,16 @@ public sealed partial class SampleMomentTests
         Assert.True(held >= 0 && held < shown, "a preview state is shown on a ticker that still ticks");
     }
 
+    /// <summary>[S-22452] The widget gallery's cards are samples too: the page's one ticker is still from the start, for its hub and its cards alike.</summary>
+    [Fact]
+    public void S22452_the_widget_gallerys_samples_stand_still()
+    {
+        var gallery = Code("WidgetGalleryView.cs");
+        Assert.Single(Regex.Matches(gallery, @"new Services\.Ticker\("));
+        Assert.Contains("_ticker = new Services.Ticker(dispatcher) { Still = true };", gallery, StringComparison.Ordinal);
+        Assert.DoesNotContain("_ticker.Still", gallery, StringComparison.Ordinal);
+    }
+
     /// <summary>[S-22452] A still ticker neither wakes nor calls anyone when a pause ends: only a subscription's own first call is left.</summary>
     [Fact]
     public void S22452_a_still_ticker_calls_a_subscriber_once()

@@ -7646,7 +7646,8 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
 - **[S-22452]** **A sample picture never shows this PC's clock.** A widget that ticks took the real time when the minute turned
   while its sample was drawn (moonset said 05:54 for 10:42), and the sample PC's meters said "highest at" the real time. Two
   shared pieces hold the moment. The render's ticker stands still (`Ticker.Still`: a subscriber is called as it subscribes and
-  never again) while the sample machine is installed (`RenderMachine.Install`) and from the first preview state on. A
+  never again) while the sample machine is installed (`RenderMachine.Install`) and from the first preview state on, and so
+  does the widget gallery's in the app (`WidgetGalleryView`), whose samples would jump to the real time after a minute. A
   system reading's moment is the hub's (`ISystemFeeds.Now`: now for this PC, `SampleDay.Now` for the sample PC), and what
   says a time from a reading asks it, never the clock; a scene points at its moments from `SampleDay.Now` too. A view that
   reads the clock as it draws holds its own sample's moment ([S-2050]). Tests `SampleMomentTests.S22452_`.

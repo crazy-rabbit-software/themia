@@ -202,7 +202,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         ArgumentNullException.ThrowIfNull(design);
         _backdrop = backdrop;
         var dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread() ?? throw new InvalidOperationException("the gallery is built on the UI thread");
-        _ticker = new Services.Ticker(dispatcher);
+
+        // [S-22452] Its cards are samples: they stand at the sample moment however long the page is open.
+        _ticker = new Services.Ticker(dispatcher) { Still = true };
         _samples = new SampleWorld(_ticker, dispatcher);
         _host = new Host(_ticker, this) { Design = design, Samples = _samples, Selected = _selected };
 
