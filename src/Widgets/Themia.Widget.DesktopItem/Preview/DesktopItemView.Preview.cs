@@ -36,7 +36,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         "ownSelected", "ownInactive", "ownFocus", "ownEditing", "ownDropTarget",
         "drive", "driveSystem", "driveFull", "driveShare", "driveAway", "driveSelected", "driveWaiting",
         "device", "deviceLow", "deviceNoReading", "deviceAway", "deviceLongName", "deviceWaiting",
-        "deviceMouse", "deviceKeyboard", "devicePen", "deviceController", "devicePhone", "deviceWatch", "deviceUnknown", "deviceCharging", "driveShareAway", "driveEditing", "deviceUnread",
+        "deviceMouse", "deviceKeyboard", "devicePen", "deviceController", "devicePhone", "deviceWatch", "deviceUnknown", "deviceCharging", "driveShareAway", "driveEditing", "deviceUnread", "driveFullLongName",
     ];
 
     public async Task ShowPreviewStateAsync(string state)
@@ -132,6 +132,9 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 break;
             case "driveFull":
                 ShowDrive(new DriveEntry(@"D:\", VolumeKind.Fixed, DriveState.Ready, "Games", "NTFS", 2_000_000_000_000, 90_000_000_000));
+                break;
+            case "driveFullLongName":
+                ShowDrive(new DriveEntry(@"G:\", VolumeKind.Fixed, DriveState.Ready, "Seagate Expansion Drive", "NTFS", 2_000_000_000_000, 90_000_000_000));
                 break;
             case "driveShare":
                 ShowDrive(new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Ready, Total: 8_000_000_000_000, Free: 3_100_000_000_000, Share: @"\\nas\media"));
