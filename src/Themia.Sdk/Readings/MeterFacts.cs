@@ -199,7 +199,7 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>"Other drives", "By connection".</summary>
     public string OthersTitle { get; init; } = string.Empty;
 
-    /// <summary>Nothing is read (yet): the lead and its context alone.</summary>
+    /// <summary>[S-20967] Nothing is read (yet): the contexts say why, once, in the figure's place; the figure stands only where none is whole.</summary>
     public bool Bare { get; init; }
 
     /// <summary>All of it in words, on hover.</summary>
