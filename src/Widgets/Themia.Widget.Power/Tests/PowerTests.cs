@@ -135,31 +135,18 @@ public sealed class PowerTests
     }
 
     [Fact]
-    public void S21060_it_has_one_design_and_a_style_a_saved_button_still_names_is_not_read()
+    public void S21060_it_has_one_design_and_a_style_or_size_in_the_file_is_dropped_as_any_unknown_key_and_said()
     {
         Assert.Empty(WidgetStyles.For(Kind));
-        foreach (var style in new[] { "tile", "round", "thin" })
-        {
-            var config = Assert.IsType<PowerButtonConfig>(JsonSerializer.Deserialize($$"""{"kind":"power","action":"sleep","style":"{{style}}"}""", StateJson.WidgetConfig));
-            Assert.Equal(PowerAction.Sleep, config.Action);
-            Assert.Empty(config.Repair());
-            Assert.DoesNotContain("style", JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig), StringComparison.Ordinal);
-        }
-    }
-
-    [Theory]
-    [InlineData("tile")]
-    [InlineData("round")]
-    [InlineData("thin")]
-    public void S21060_a_state_whose_power_button_names_a_style_or_size_it_once_had_loads_with_nothing_to_repair(string style)
-    {
-        var json = $$"""
+        const string Json = """
             { "schemaVersion": 4, "activeViewId": "v1", "monitorViews": {}, "views": [ { "id": "v1", "name": "Home", "widgets": [
-              { "id": "w1", "config": { "kind": "power", "action": "sleep", "style": "{{style}}", "size": "large" } } ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 200, "columns": 50, "rows": 50 } ] } } ] }
+              { "id": "w1", "config": { "kind": "power", "action": "sleep", "style": "round", "size": "large" } } ], "arrangement": { "grid": { "columns": 1000, "rows": 1000 }, "boxes": [ { "id": "w1", "column": 100, "row": 200, "columns": 50, "rows": 50 } ] } } ] }
             """;
-        var result = StateDocument.Parse(json);
+        var result = StateDocument.Parse(Json);
 
-        Assert.Equal(PowerAction.Sleep, Assert.IsType<PowerButtonConfig>(Assert.Single(result.State!.Views[0].Widgets).Config).Action);
-        Assert.DoesNotContain(result.Repairs, r => r.Contains("w1", StringComparison.Ordinal));
+        var config = Assert.IsType<PowerButtonConfig>(Assert.Single(result.State!.Views[0].Widgets).Config);
+        Assert.Equal(PowerAction.Sleep, config.Action);
+        Assert.Contains(result.Repairs, r => r.Contains("'w1'", StringComparison.Ordinal) && r.Contains("unknown config key 'style'", StringComparison.Ordinal));
+        Assert.Contains(result.Repairs, r => r.Contains("'w1'", StringComparison.Ordinal) && r.Contains("unknown config key 'size'", StringComparison.Ordinal));
     }
 }
