@@ -151,7 +151,7 @@ public sealed record ItemLine(IReadOnlyList<ItemFact> Left, ItemFact? Right = nu
 }
 
 /// <summary>
-/// [S-21601] A sentence item in a card of 600 and more (mail, notifications, news): its name over <see cref="Under"/> in a column of
+/// [S-21601] A sentence item in a card of <see cref="ItemRows.WideFrom"/> (760) and more (mail, notifications, news): its name over <see cref="Under"/> in a column of
 /// its own, the text 16 after it with <see cref="Words"/> under it, the end at the right; the item's height stays.
 /// </summary>
 /// <param name="Text">The text's first line (the subject, the headline).</param>

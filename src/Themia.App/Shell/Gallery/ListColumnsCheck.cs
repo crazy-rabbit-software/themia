@@ -51,18 +51,22 @@ internal static class ListColumnsCheck
                 }
 
                 var (_, least) = await SaysAsync(page, host, kind.Id, 2 * ItemLayout.ColumnLeast).ConfigureAwait(true);
-                var two = 2 * least;
-                var (before, _) = await SaysAsync(page, host, kind.Id, two - GridGeometry.CellDip).ConfigureAwait(true);
-                var (after, _) = await SaysAsync(page, host, kind.Id, two).ConfigureAwait(true);
-                if (before.Count == 0)
-                {
-                    report.Say($"{kind.Id}: draws no list item at {two:0} (not judged)");
-                    continue;
-                }
 
-                var both = before.Keys.Where(after.ContainsKey).ToList();
-                var left = both.SelectMany(id => before[id].Except(after[id])).Distinct().ToList();
-                report.Expect(both.Count > 0 && left.Count == 0, $"{kind.Id}: its items say at {two:0} wide all they said at {two - GridGeometry.CellDip:0} ({both.Count} items, {both.Sum(id => before[id].Count)} texts{(left.Count == 0 ? string.Empty : "; left or cut: " + string.Join(" | ", left))})");
+                // Where the second column comes, and where a sentence item's own column does ([S-21601]).
+                foreach (var seam in new[] { 2 * least, ItemRows.WideFrom }.Distinct())
+                {
+                    var (before, _) = await SaysAsync(page, host, kind.Id, seam - GridGeometry.CellDip).ConfigureAwait(true);
+                    var (after, _) = await SaysAsync(page, host, kind.Id, seam).ConfigureAwait(true);
+                    if (before.Count == 0)
+                    {
+                        report.Say($"{kind.Id}: draws no list item at {seam:0} (not judged)");
+                        continue;
+                    }
+
+                    var both = before.Keys.Where(after.ContainsKey).ToList();
+                    var left = both.SelectMany(id => before[id].Except(after[id])).Distinct().ToList();
+                    report.Expect(both.Count > 0 && left.Count == 0, $"{kind.Id}: its items say at {seam:0} wide all they said at {seam - GridGeometry.CellDip:0} ({both.Count} items, {both.Sum(id => before[id].Count)} texts{(left.Count == 0 ? string.Empty : "; left or cut: " + string.Join(" | ", left))})");
+                }
             }
         }
         catch (Exception ex)
@@ -72,6 +76,9 @@ internal static class ListColumnsCheck
 
         return await report.FinishAsync().ConfigureAwait(true);
     }
+
+    /// <summary>A text without the dot that joins it to the one after it ("Contoso Chat ·"): a joiner is no fact.</summary>
+    private static string Fact(string text) => text.EndsWith(" ·", StringComparison.Ordinal) ? text[..^2] : text;
 
     /// <summary>The texts that stand whole in each item a sample card <paramref name="width"/> wide draws, by the item's id, and the least width its kind gives a column.</summary>
     private static async Task<(Dictionary<string, List<string>> Texts, double Least)> SaysAsync(Canvas page, NoticeRender.RenderCardHost host, WidgetId kind, double width)
@@ -92,7 +99,7 @@ internal static class ListColumnsCheck
             var texts = new Dictionary<string, List<string>>(StringComparer.Ordinal);
             foreach (var view in ListDrawCheck.All<ItemView>(cards[0]).Where(v => v is { ActualWidth: > 0, Visibility: Microsoft.UI.Xaml.Visibility.Visible, Item: not null }))
             {
-                texts[view.Item!.Id] = [.. ListDrawCheck.All<TextBlock>(view).Where(t => t is { ActualWidth: > 0, IsTextTrimmed: false, Visibility: Microsoft.UI.Xaml.Visibility.Visible } && t.Text.Length > 0).Select(t => t.Text)];
+                texts[view.Item!.Id] = [.. ListDrawCheck.All<TextBlock>(view).Where(t => t is { ActualWidth: > 0, IsTextTrimmed: false, Visibility: Microsoft.UI.Xaml.Visibility.Visible } && t.Text.Length > 0).Select(t => Fact(t.Text))];
             }
 
             var list = ListDrawCheck.All<ItemList>(cards[0]).FirstOrDefault();

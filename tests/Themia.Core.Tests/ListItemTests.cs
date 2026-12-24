@@ -309,7 +309,7 @@ public sealed class ListItemTests
         }
 
         // A message's text on one line or two, the name and the end where they are; so in a wide card.
-        foreach (var width in new[] { 300.0, 590, 600, 800 })
+        foreach (var width in new[] { 300.0, 750, 760, 900 })
         {
             var tops = new[] { 7, 300 }.SelectMany(letters => new ItemWide?[] { null, new(new ItemFact(new string('n', letters)), new ItemFact("Outlook")), new(new ItemFact("n"), new ItemFact("Outlook"), new ItemFact(new string('n', letters))) }
                 .Select((wide, i) => (Kind: i, Lay: Lay(new Item("m", "Ada", End: ItemEnd.Text("3m")) { Lines = new ItemLines { Second = new ItemLine(new ItemFact(new string('n', letters))) { Rows = 2 }, Wide = wide } }, ItemDensity.Regular, width))))
@@ -477,34 +477,65 @@ public sealed class ListItemTests
     }
 
     [Fact]
-    public void S21601_a_sentence_item_gives_its_name_a_column_from_600_at_the_same_height()
+    public void S21601_a_sentence_item_gives_its_name_a_column_from_760_at_the_same_height()
     {
         var mail = Kinds().First(k => k.Name == "mail").Item(ItemDensity.Dense);
         mail = mail with { Lines = mail.Lines! with { Wide = new ItemWide(new ItemFact("The engine is ready"), new ItemFact("Work"), new ItemFact("Hello Charles")) } };
-        Assert.Null(Lay(mail, ItemDensity.Dense, 590)[ItemPieceAt.Text]);
-        var wide = Lay(mail, ItemDensity.Dense, 600);
-        Assert.Equal((52.0, 160.0, 228.0), (wide[ItemPieceAt.Name]!.Box.X, wide[ItemPieceAt.Name]!.Box.Width, wide[ItemPieceAt.Text]!.Box.X));
-        Assert.Equal((200.0, 268.0), (Lay(mail, ItemDensity.Dense, 720)[ItemPieceAt.Name]!.Box.Width, Lay(mail, ItemDensity.Dense, 720)[ItemPieceAt.Text]!.Box.X));
-        Assert.Equal(588, wide[ItemPieceAt.End]!.Box.X + wide[ItemPieceAt.End]!.Box.Width);
+        Assert.Null(Lay(mail, ItemDensity.Dense, 750)[ItemPieceAt.Text]);
+        var wide = Lay(mail, ItemDensity.Dense, 760);
+        Assert.Equal((52.0, 200.0, 268.0), (wide[ItemPieceAt.Name]!.Box.X, wide[ItemPieceAt.Name]!.Box.Width, wide[ItemPieceAt.Text]!.Box.X));
+        Assert.Equal(748, wide[ItemPieceAt.End]!.Box.X + wide[ItemPieceAt.End]!.Box.Width);
     }
 
     [Fact]
-    public void S21601_a_text_on_two_lines_keeps_them_across_600()
+    public void S21601_no_text_of_a_message_or_a_person_that_is_whole_is_cut_ten_wider()
+    {
+        var words = new ItemFact("Room 4.12, or join on Teams. I'll walk through the onboarding flow first.");
+        var wide = new ItemWide(new ItemFact("Design review at 11"), new ItemFact("ana.silva@lumen.example"), words);
+        foreach (var density in Sizes)
+        {
+            var subject = new ItemLine(wide.Text) { After = density == ItemDensity.Dense ? words : null };
+            Item[] items =
+            [
+                new Item("m", "Ana Silva", End: ItemEnd.Text("4m"), Strong: true)
+                {
+                    Lines = new ItemLines { Lead = ItemLeadKind.Person, Wide = wide, Also = density == ItemDensity.Compact ? wide.Text : null, AlsoCuts = true, Second = subject, Third = density == ItemDensity.Regular ? new ItemLine(words) : null },
+                },
+                new Item("c", "Alex Morgan", End: ItemEnd.Text("+41 44 555 01 10"))
+                {
+                    Lines = new ItemLines { Lead = ItemLeadKind.Person, Second = new ItemLine([new ItemFact("Product designer · Lumen Labs"), new ItemFact("Lumen Labs")], new ItemFact("alex.morgan@lumen.example")) },
+                },
+            ];
+            foreach (var item in items)
+            {
+                foreach (var width in Enumerable.Range(40, 51).Select(w => w * 10.0))
+                {
+                    var after = Whole(Lay(item, density, width + 10));
+                    Assert.All(Whole(Lay(item, density, width)), text => Assert.Contains(after, a => a.Contains(text, StringComparison.Ordinal)));
+                }
+            }
+        }
+
+        static string[] Whole(ItemRowLay lay) => [.. lay.Pieces.Where(p => Measure.Drawn(p.Words, p.Step) <= p.Box.Width * p.Lines).Select(p => p.Words.Text)];
+    }
+
+    [Fact]
+    public void S21601_a_text_on_two_lines_keeps_them_across_760()
     {
         var words = new ItemFact(string.Join(' ', Enumerable.Repeat("The meeting moved to the large room", 6)));
         var note = new Item("n", "Design review", null, End: ItemEnd.Text("3m"))
         {
             Lines = new ItemLines { Second = new ItemLine(words) { Rows = 2 }, Before = ItemLines.Context("Outlook"), Wide = new ItemWide(words, new ItemFact("Outlook")) },
         };
-        Assert.Equal(2, Lay(note, ItemDensity.Regular, 590)[ItemPieceAt.Second]!.Lines);
-        Assert.Equal(2, Lay(note, ItemDensity.Regular, 600)[ItemPieceAt.Text]!.Lines);
-        Assert.Equal(1, Lay(note, ItemDensity.Dense, 600)[ItemPieceAt.Text]!.Lines);
-        Assert.All(Lay(note, ItemDensity.Regular, 600).Pieces, p => Assert.InRange(p.Box.Y + p.Box.Height, 0, 60));
+        Assert.Equal(2, Lay(note, ItemDensity.Regular, 750)[ItemPieceAt.Second]!.Lines);
+        Assert.Equal(2, Lay(note, ItemDensity.Regular, 760)[ItemPieceAt.Text]!.Lines);
+        Assert.Equal(1, Lay(note, ItemDensity.Dense, 760)[ItemPieceAt.Text]!.Lines);
+        Assert.All(Lay(note, ItemDensity.Regular, 760).Pieces, p => Assert.InRange(p.Box.Y + p.Box.Height, 0, 60));
 
         // The app stands under the name there, so it is not said before the end as well.
-        Assert.NotNull(Lay(note, ItemDensity.Regular, 590)[ItemPieceAt.Before]);
-        Assert.Null(Lay(note, ItemDensity.Regular, 600)[ItemPieceAt.Before]);
-        Assert.NotNull(Lay(note, ItemDensity.Compact, 600)[ItemPieceAt.Before]);
+        Assert.NotNull(Lay(note, ItemDensity.Regular, 750)[ItemPieceAt.Before]);
+        Assert.Null(Lay(note, ItemDensity.Regular, 760)[ItemPieceAt.Before]);
+        Assert.NotNull(Lay(note, ItemDensity.Compact, 760)[ItemPieceAt.Before]);
     }
 
     [Fact]
