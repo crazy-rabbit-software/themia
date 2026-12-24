@@ -98,8 +98,8 @@ public sealed record MessageLay(MessageForm Form, double GlyphSize, DipRect Glyp
 
 /// <summary>
 /// [S-22520]..[S-22527] The message base's one layout, pure. What it says grows by one ladder: the mark, the reason in its shortest
-/// wording up to the whole sentence, the widget's name, the action's glyph, its words, all of it on the Body step, the picture, the detail line. Every
-/// level holds all of the one before, so a larger card never says less nor sets its words smaller. A level has a few arrangements in one order (the
+/// wording, the action, the widget's name, the longer wordings up to the whole sentence, all of it on the Body step, the picture, the detail line. Every
+/// level holds all of the one before, so a larger card never says less nor sets its words smaller; for its button alone it says the sentence shorter. A level has a few arrangements in one order (the
 /// stack, a tighter stack, a line), all at the family's own sizes, chosen by the box and never by the kind; the richest level with one that fits is drawn (<see cref="FormFit"/>), centred, with bare room round it
 /// in a large card. Only under the least of them are the shortest words set at 9, and under that the mark stands.
 /// </summary>
@@ -120,7 +120,7 @@ public static class MessageLayout
     private const double Noise = 1e-6;
 
     /// <summary>
-    /// What a level says. The name over it (<see cref="Name"/>), the action (<see cref="Acts"/>) by its label <see cref="Label"/>, or under 0 by its
+    /// What a level says. The name over it (<see cref="Name"/>; in a strip its width alone is kept), the action (<see cref="Acts"/>) by its label <see cref="Label"/>, or under 0 by its
     /// glyph; <see cref="Body"/>: its words on the Body step, else Caption.
     /// </summary>
     private readonly record struct Level(int Wording, bool Name = false, bool Acts = false, int Label = -1, bool Body = false, bool Picture = false, bool Detail = false);
@@ -149,7 +149,7 @@ public static class MessageLayout
         }
 
         var strip = Strip(m, height);
-        var levels = Levels(m, strip);
+        var levels = Levels(m);
         for (var n = levels.Count - 1; n >= 0; n--)
         {
             foreach (var parts in Arrangements(levels[n], strip))
@@ -173,7 +173,7 @@ public static class MessageLayout
 
     /// <summary>
     /// [S-22530] The card has a name to say and no height for it over a line of the sentence: the sentence stands alone. By the height only, and what
-    /// is more than the sentence still asks the name's width, so a higher card, which says the name too, never loses it.
+    /// comes after the name still asks its width, so a higher card, which says the name too, never loses it.
     /// </summary>
     private static bool Strip(MessageMeasure m, double height)
         => m.Name is not null && height - (2 * FamilySpace.CentredInsetAt(height)) < FamilyType.Caption.LineHeight + FamilyType.Body.LineHeight - Noise;
@@ -183,32 +183,42 @@ public static class MessageLayout
         => p.Form != MessageForm.Stack || Need(p, m).Height + (2 * FamilySpace.InsetAt(height)) <= height + Noise;
 
     /// <summary>
-    /// [S-22522] The ladder, from the shortest wording up; a wording or a label that is no shorter than the one before it is left out. The Body step
-    /// comes after everything the words share the card with, so nothing that joins them later sets them smaller.
+    /// [S-22522] The ladder, from the shortest wording up; a wording or a label that is no shorter than the one before it is left out. With an
+    /// action every level that has it comes after all that do not ([S-22526]): from the box where the shortest wording and the button fit the
+    /// button stands. The Body step comes after everything the words share the card with, so nothing that joins them later sets them smaller.
     /// </summary>
-    private static List<Level> Levels(MessageMeasure m, bool strip)
+    private static List<Level> Levels(MessageMeasure m)
     {
-        var levels = new List<Level>();
-        levels.AddRange(Shorter([.. m.Wordings.Select(w => w.Caption.Width)]).Select(w => new Level(w)));
-        if (levels.Count == 0)
+        var wordings = Shorter([.. m.Wordings.Select(w => w.Caption.Width)]).ToList();
+        if (wordings.Count == 0)
         {
-            return levels;
+            return [];
         }
 
-        if (m.Name is not null && !strip)
+        var shortest = new Level(wordings[0]);
+        var levels = new List<Level> { shortest };
+        var labels = m.Labels is { Count: > 0 } all ? Shorter([.. all.Select(l => l.Small)]).ToList() : [];
+        if (labels.Count > 0)
         {
-            levels.Add(levels[^1] with { Name = true });
-        }
-
-        if (m.Labels is { Count: > 0 } labels)
-        {
-            var said = levels[^1] with { Acts = true };
+            Say();
             if (m.ActionGlyph)
             {
-                levels.Add(said);
+                levels.Add(shortest with { Acts = true });
+                Name();
+                levels.Add(levels[^1] with { Label = labels[0] });
+            }
+            else
+            {
+                levels.Add(shortest with { Acts = true, Label = labels[0] });
+                Name();
             }
 
-            levels.AddRange(Shorter([.. labels.Select(l => l.Small)]).Select(l => said with { Label = l }));
+            Longer();
+            levels.AddRange(labels.Skip(1).Select(l => levels[^1] with { Label = l }).ToList());
+        }
+        else
+        {
+            Say();
         }
 
         levels.Add(levels[^1] with { Body = true });
@@ -223,6 +233,22 @@ public static class MessageLayout
         }
 
         return levels;
+
+        void Say()
+        {
+            Name();
+            Longer();
+        }
+
+        void Name()
+        {
+            if (m.Name is not null)
+            {
+                levels.Add(levels[^1] with { Name = true });
+            }
+        }
+
+        void Longer() => levels.AddRange(wordings.Skip(1).Select(w => levels[^1] with { Wording = w }).ToList());
     }
 
     /// <summary>The places of the widths that are each less than every one before, the least first.</summary>
@@ -233,11 +259,11 @@ public static class MessageLayout
     private static IEnumerable<Parts> Arrangements(Level level, bool strip)
     {
         // [S-22530] What a strip says beside the sentence stands on one line.
-        var most = strip && (level.Acts || level.Body) ? 1 : MostLines;
+        var most = strip && level.Name ? 1 : MostLines;
 
         // The glyph button has the one size, and words on Caption the small button.
         bool[] buttons = level is { Acts: true, Label: >= 0, Body: true } ? [false, true] : [true];
-        foreach (var name in level.Name ? new[] { 1, 2 } : [0])
+        foreach (var name in level.Name && !strip ? new[] { 1, 2 } : [0])
         {
             if (!level.Acts && !level.Picture)
             {
@@ -276,7 +302,7 @@ public static class MessageLayout
 
     private static IEnumerable<Parts> Leasts(MessageMeasure m)
     {
-        if (Levels(m, strip: true) is { Count: > 0 } levels)
+        if (Levels(m) is { Count: > 0 } levels)
         {
             for (var lines = 1; lines <= MostLines; lines++)
             {
@@ -323,7 +349,7 @@ public static class MessageLayout
     /// <summary>The words' column: the sentence, the name over it and the detail under it. In a strip the name's width is kept though it is not said.</summary>
     private static double Column(Parts p, MessageMeasure m)
         => Math.Max(Words(p, m), Math.Max(p.Level.Detail ? m.Detail : 0,
-            m.Name is { } name && (p.NameLines > 0 || p.Level.Acts || p.Level.Body) ? Wrapped(name, Math.Max(1, p.NameLines)) : 0));
+            m.Name is { } name && p.Level.Name ? Wrapped(name, Math.Max(1, p.NameLines)) : 0));
 
     private static MessageLay Place(Parts p, MessageMeasure m, double width, double height, double scale)
     {

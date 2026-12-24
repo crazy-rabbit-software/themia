@@ -89,11 +89,11 @@ internal sealed partial class WidgetCard
     }
 
     /// <summary>
-    /// [S-2000] A press no child took, outside edit mode: its click may open the widget's subject. The move it may become
+    /// [S-2000] A press no child took, outside edit mode: its click may open the widget's subject, or run its message's action ([S-22526]). The move it may become
     /// is armed where every press is heard (<see cref="LeasePress"/>).
     /// </summary>
     private void LockedPress(Point atSurface, bool left, bool modifier)
-        => _openArmed = CardGestures.Opens(editMode: false, preview: _host.IsPreview, leftButton: left, modifier: modifier, showsSetup: ShowsSetup);
+        => _openArmed = CardGestures.Opens(editMode: false, preview: _host.IsPreview, leftButton: left, modifier: modifier, showsSetup: false);
 
     /// <summary>
     /// [S-2008] A widget pressed and dragged on the locked desktop: past the dead zone the press becomes the card's move,

@@ -151,11 +151,16 @@ public sealed partial class MessageView : Panel
     /// <summary>[S-20791] What the message stands in, told as it comes and goes: a widget too small for its items shows it in the whole card.</summary>
     private static void Tell(MessageView message) => Over<IHoldsMessage>(message)?.Message(message, message.Shown);
 
-    /// <summary>[S-22531] The card, which gives a trouble a ground where it draws none itself.</summary>
+    /// <summary>
+    /// [S-22526] What a click on the card does while the message has an action and no room for its button; null: the button is there, or no action.
+    /// </summary>
+    internal Action? CardAction => Shown && _state?.Action is { } action && Laid is { } lay && !(lay.Action.Width > 0) ? action.Run : null;
+
+    /// <summary>[S-22531] [S-22526] The card, which gives a trouble a ground where it draws none itself and stands in for a button without room.</summary>
     private void Ground(bool shown)
     {
         _grounds = Over<IGroundsMessage>(this) ?? _grounds;
-        _grounds?.Trouble(this, shown && _state is { Kind: StatusKind.Problem });
+        _grounds?.Stands(this, shown);
     }
 
     /// <summary>Kept for the message that is out of its card by the time it is told.</summary>
@@ -381,8 +386,8 @@ internal interface IHoldsMessage
     void Message(MessageView message, bool shown);
 }
 
-/// <summary>[S-22531] What a message's trouble stands on: the card, told whether a message in it says one now.</summary>
+/// <summary>[S-22531] [S-22526] What a message stands on: the card, told as one in it comes, changes and goes.</summary>
 internal interface IGroundsMessage
 {
-    void Trouble(MessageView message, bool shown);
+    void Stands(MessageView message, bool shown);
 }

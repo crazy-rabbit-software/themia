@@ -1249,8 +1249,14 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var armed = _openArmed;
         _openArmed = false;
 
-        // [S-20520] The room under the item of a taller card opens nothing.
-        if (!armed || _view is not IWidgetOpens opens || !CardItem.Holds(_view, e.GetPosition(_view)))
+        if (armed && RunMessage())
+        {
+            e.Handled = true;
+            return;
+        }
+
+        // [S-20520] The room under the item of a taller card opens nothing; a card showing its Set up opens nothing either ([S-1862]).
+        if (!armed || ShowsSetup || _view is not IWidgetOpens opens || !CardItem.Holds(_view, e.GetPosition(_view)))
         {
             return;
         }
