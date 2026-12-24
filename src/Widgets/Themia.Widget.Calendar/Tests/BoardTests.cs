@@ -505,6 +505,21 @@ public sealed class BoardTests
         }
     }
 
+    [Theory]
+    [InlineData(770, 398)]
+    [InlineData(770, 430)]
+    [InlineData(900, 568)]
+    public void S21893_a_whole_days_name_folds_where_the_day_has_nothing_booked(double width, double height)
+    {
+        var parts = WeekBoard.Of(Real(now: At(23, 10, 42)), Sunday, hours: true, width, height, figured: false);
+        var name = Assert.Single(parts.OfType<BoardText>(), t => t.Text == "Weekend in the mountains");
+
+        Assert.Equal(2, name.Lines);
+        Assert.True(Near(name.Text, name.Step) * 1.15 <= 2 * name.Box.Width, $"{name.Box.Width} wide");
+        Assert.DoesNotContain(parts.OfType<BoardText>(), t => t != name && t.Box.X < name.Box.X + name.Box.Width && t.Box.X + t.Box.Width > name.Box.X
+            && t.Box.Y < name.Box.Y + name.Box.Height && t.Box.Y + t.Box.Height > name.Box.Y);
+    }
+
     [Fact]
     public void S21892_the_mark_of_now_runs_into_no_letters()
     {
