@@ -27,23 +27,23 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
     /// <summary>[S-19996] A List's density, its own line under the kind (WR-114): Dense on a new list.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;
 
-    /// <summary>[S-20545] A Grid's item style, the desktop's icon layouts: the name below the icon on a new one.</summary>
+    /// <summary>[S-22063] Every item list's stored key; no kind of list it offers stands icon cells.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
-    /// <summary>[S-20545] A Grid's item size, the desktop's choice (WR-116: "including the size selector"): Medium on a new one.</summary>
+    /// <summary>[S-22063] Every item list's stored key, as <see cref="IconLayout"/>.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
-    /// <summary>[S-19995] List, Grid and Table; the Horizontal list is not offered.</summary>
+    /// <summary>[S-22063] List and Table: a cell of a Grid says who it is from and not what it says. A stored Grid draws the List.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
 
-    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Table);
 
     /// <summary>[S-16952] A table's column titles.</summary>
     public bool ColumnTitles { get; set; } = true;
 
-    /// <summary>[S-16946] The parts left out: the app's name (its icon says it) by default.</summary>
+    /// <summary>[S-16946] The parts left out: none on a new list ([S-22060]: the app's name stands before the age).</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> HiddenParts { get; set; } = [ItemPart.Note];
+    public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]

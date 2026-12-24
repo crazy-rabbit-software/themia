@@ -18,12 +18,11 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
 - **[S-4400]** Kind `Notifications` (121), add menu Calendar & mail ([S-3511]), glyph the bell; never needs setting up.
 - **[S-16970]** **On the item base** (owner, 2026-11-23: "notifications and upcoming meetings should get the same base widget
   as the bluetooth and drive devices"; the brief: "lead = app icon, title, body as subtitle, end = time"): a notification is
-  an item (`NotificationsSpec.Item`): its sender's icon the lead ([S-2271]), its title (else its app's name), its body on one
-  line under it (its own breaks read as spaces), when it came at its end (the kit's compact age), its app's name the note
-  (left out by default); the kinds of list [S-19995] names, its parts in order. Every notification is
+  an item (`NotificationsSpec.Item`): its sender's icon the lead ([S-2271]), its title (else its app's name), its body
+  (its own breaks read as spaces), its app's name and when it came, on the lines [S-22060] says; the kinds of list [S-22063] names. Every notification is
   listed and the card decides how many are seen, a new one five (the dense lists' one natural, WR-19; root [S-19929], WR-124:
   the Rows setting is gone). Newest first, or **Grouped by app** ([S-4402]). Its page: Grouped by app;
-  the Layout tab ([S-19997]). It takes part in no view link (no app headings any more; [S-11930]). Tests
+  the Layout tab ([S-19997]). It takes part in no view link ([S-11930]). Tests
   `NotificationsTests`.
 - **[S-20436]** **The head** (owner, 2026-12-22, WR-149: "all the lists like bluetooth devices, device batteries, drives, etc. should
   get the header"; asked about the notifications too: "yes"; root [S-18800], [S-20290]): "Notifications" its title until the
@@ -32,39 +31,48 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   shows a part less.
 - **[S-20437]** **Its search** finds a notification whose title, app or text holds every word typed, the whole text
   however much of it is drawn (`KitItem.Search`, root [S-20452]), whether the app's name is shown or not. Tests `NotificationsTests.S20437_`.
-- **[S-19995]** **The kind of list first** (WR-117, WR-122: "now go ahead and apply this to all the other list widgets as
-  well."): **List type** (root [S-19926]) offers **List** (a new one), **Grid** and **Table** (`NotificationsConfig` is an
-  `IItemListLayout`, root [S-19925]); the Horizontal list is not offered. A Grid stands icon cells ([S-20545]). Dense list and
-  Compact list are no styles any more: a stored one is repaired to List ([S-6004]). Tests `NotificationsTests.S19995_`.
-- **[S-19996]** **A List's density** (WR-114): `NotificationsConfig.Density`, Dense on a new list (40 tall, the app's icon 24),
+- **[S-19995]** *(Retired by [S-22063]: List and Table.)*
+- **[S-19996]** **A List's density** (WR-114): `NotificationsConfig.Density`, Dense on a new list (40 tall, the app's icon 16),
   Regular 60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets
-  Dense. Tests `NotificationsTests.S16970_`, `S19995_S19996_`.
+  Dense. Tests `NotificationsTests.S16970_`, `S22063_S19996_`.
 - **[S-19997]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
-  **Density** and **Each item shows**, a Grid's **Item style** and **Item size**, a Table's **Columns** and **Column titles**. Tests
+  **Density** and **Each item shows**, a Table's **Columns** and **Column titles**. Tests
   `NotificationsTests.S16970_S19997_`.
-- **[S-20545]** **A Grid of desktop icon cells** (WR-116: "the grid items should be redesigned, the should have the same size
-  as the desktop icons (including the size selector that the ones on the desktop have as well)"): a notification stands in
-  the desktop's icon cell (`ListLayouts.Cells`, root [S-19900]) at the widget's own **Item style**
-  (`NotificationsConfig.IconLayout`: the name below the icon, a new grid's; beside it; the icon alone) and **Item size**
-  (`IconSize`: Small 32, Medium 48, a new grid's, Large 96). The icon is its app's ([S-2271]), asked for in the pixels it is
-  drawn at or more, the bell that stands in at the cell's glyph size (48 at most); the name is its title as the List shows
-  it. The body, the app's name and the time are not drawn there. Grouped by app orders a Grid as it orders a List, cell after
-  cell along the lines: no heading and no gap between two apps. Renders `--style grid --config {"iconSize":"large"}`,
-  `{"iconLayout":"beside"}`. Tests `NotificationsTests.S20545_`.
-- **[S-20546]** **A cell's tooltip** says everything the notification says, a line each: its title, its body, its app and
-  when it came (the cell draws the title at most, icon only no word). A List's and a Table's stays "Open" with the app's
-  name. Tests `NotificationsTests.S20546_`.
+- **[S-20545]** *(Retired by [S-22063]: no Grid.)*
+- **[S-20546]** *(Retired by [S-22063]: no cell, so no tooltip of its own.)*
 - **[S-11404]** *(Retired by [S-16970]: rows of one or two lines and the app headings with their "See more" folds are the
   item base's arrangements and the Grouped by app order now; a stored `lines` or `appHeadings` is dropped at load.)*
 - **[S-4404]** *(Retired by [S-11404].)*
 - **[S-2271]** An item leads with its sender's own icon (`AppIconSource`), at the lead's size in each arrangement; the
   widget's bell stands in only while an icon loads and for a sender Windows gives none. A render reads no notification
-  list and so no sender's icon: every preview item shows that fallback, the bell.
+  list and so no sender's icon: a glyph for each of the sample's apps stands in ([S-22062]).
 - **[S-4409]** Keys while the widget holds the lease, the item base's ([S-16955]): the arrows, Page Up/Down and Home/End
   walk the items, Enter opens the app, Delete dismisses, the Menu key opens the item's menu (Open, Clear all from the app,
   Dismiss), Escape lets go. In edit mode nothing is opened or cleared. Access Windows has not given (Denied: a problem with
   Open settings; Unspecified: Allow) and an unsupported Windows are the kit's state inside the list's first item ([S-7076], root
   [S-16959]: Open settings or Allow at its end); before Windows answers, its loading state there.
+- **[S-22060]** **What a notification says on its lines** (the scheme of 2026-12-23, root [S-21591]..[S-21607]; `NotificationsSpec.Item`,
+  `ItemLines`). Compact: its title, its message behind it (cut where it must), its app and age. Dense: the title with "Contoso
+  Chat · 3m" at the end (the app from 240 wide, whole or not at all, root [S-21612]), the message under it. Regular: the same, the message on two lines. The app is named once: not beside a
+  title that is its name; its box in Each item shows leaves it out (shown on a new list). A table has a column for each. Tests
+  `NotificationsTests.S22060_`.
+- **[S-22061]** **In a card of 600 and more** (root [S-21601]) the title stands in a column of its own over its app, the message beside it, the age
+  right. Tests `NotificationsTests.S22061_`.
+- **[S-22062]** **The app's icon leads, or nothing does** (root [S-21591]): an app Windows has no icon for gives no picture, and a list
+  of such apps alone has no column of bells. In the sample a glyph for each app stands in for the icon no preview reads. Tests
+  `NotificationsTests.S22062_`.
+- **[S-22063]** **List and Table** (`NotificationsConfig.Kinds`): a cell of a Grid says who it is from and not what it says, so there is no
+  Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). Tests
+  `NotificationsTests.S22063_`.
+- **[S-22064]** **A new card** is 300 by 250: the title bar, five notifications and the half of a sixth. Tests `NotificationsTests.S22064_`.
+- **[S-22065]** **The title bar's phrase** (root [S-21603]) is how many there are, "10 new", whatever a search finds; with none, or while
+  Windows does not let them be read, it says nothing. Tests `NotificationsTests.S22065_`.
+- **[S-22066]** **In a card too small for the list** (root [S-22110], `NotificationsSpec.Face`): how many are new, then the list's first
+  notification (title, message, age), then the titles after it; "0 new" with none. Tests `NotificationsTests.S22066_`.
+- **[S-22067]** **An app's heading** (`NotificationsSpec.Sections`, for Grouped by app): its name with how many it has, its newest three, then
+  a control row "1 more" (30 high, root [S-21619]), which opens the rest in place (a click, Enter; open until the widget is loaded again). In a List lower than 70 an app
+  (the foot may cut 20 of the last) each app is one item, its icon, its name and how many, and opens the same way. A search folds nothing and its headings count what it found. Under
+  a heading no notification names its app (`NotificationsSpec.Rows`). Tests `NotificationsTests.S22067_`.
 
 Needs a manual pass: the widget on a live desktop ([S-4409]: real toasts arriving, a sender opened, one,
 an app's and all dismissed, access asked for and denied, the keys through the lease) and in the packaged

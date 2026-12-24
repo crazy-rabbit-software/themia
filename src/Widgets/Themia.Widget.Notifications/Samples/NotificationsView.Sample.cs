@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Samples;
 using Themia.Sdk.WinUI;
@@ -6,8 +7,8 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-11850] [S-1917] [S-2056] The notifications' sample: the sample day's notifications, never the
-/// person's. A preview holds no lease, so no sender's icon is read and every row shows the fallback bell
-/// ([S-2271]).
+/// person's. A preview holds no lease, so no sender's icon is read: a glyph for each app stands in for it
+/// ([S-2271], [S-22062]).
 /// </summary>
 internal sealed partial class NotificationsView : IWidgetSample
 {
@@ -21,6 +22,7 @@ internal sealed partial class NotificationsView : IWidgetSample
     internal void ShowSnapshot(NotificationSnapshot? snapshot)
     {
         _binding.Clock = static () => SampleDay.Now;
+        _glyphOf = SampleGlyph;
         _source.Hold(snapshot ?? _source.Snapshot);
     }
 
@@ -33,7 +35,7 @@ internal sealed partial class NotificationsView : IWidgetSample
         var now = SampleDay.Now;
         const string chat = SampleChat;
         // A classic app id that names its executable, so the sender links to the same app elsewhere ([S-11930]).
-        const string outlook = "Microsoft.Office.OUTLOOK.EXE.15";
+        const string outlook = SampleOutlook;
         NotificationItem[] all =
         [
             new(12, chat, "Contoso Chat", SampleCast.Ana.Name, "I'll share the onboarding flow first, see you at 11.", now.AddMinutes(-3)),
@@ -53,6 +55,12 @@ internal sealed partial class NotificationsView : IWidgetSample
         return [.. all.Take(count)];
     }
 
+    /// <summary>[S-22062] What stands in for a sample app's icon; set before its first draw, as a lead made is kept.</summary>
+    private static string SampleGlyph(string app) => app == SampleChat ? Glyphs.Unread : app == SampleOutlook ? Glyphs.Mail : Glyphs.Shield;
+
     /// <summary>The sample's chat app.</summary>
     internal const string SampleChat = "Contoso.Chat_8wekyb3d8bbwe!App";
+
+    /// <summary>The sample's mail app.</summary>
+    internal const string SampleOutlook = "Microsoft.Office.OUTLOOK.EXE.15";
 }

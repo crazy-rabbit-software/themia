@@ -39,8 +39,9 @@ public sealed class NotificationsModule : IWidgetModule
         Label = NotificationsStr.Panels_Notifications_Label.Local(),
         Description = NotificationsStr.Panels_Notifications_Desc.Local(),
         Glyph = Glyph,
-        Sizing = c => HeadLayout.Over(ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells()), ((NotificationsConfig)c).Head),
-        TransparentSizing = c => HeadLayout.Over(ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, cells: ((NotificationsConfig)c).Cells(), ground: WidgetGround.Transparent), ((NotificationsConfig)c).Head),
+        // [S-22064] 300 by 250 with the title bar: five and a half in Dense, a new list's size, the half saying that there are more.
+        Sizing = c => HeadLayout.Over(WidgetSizing.Of(ItemLayout.NaturalWidth, 220), ((NotificationsConfig)c).Head),
+        TransparentSizing = c => HeadLayout.Over(ItemLayout.Sizing((NotificationsConfig)c, NotificationsSpec.Parts, ground: WidgetGround.Transparent), ((NotificationsConfig)c).Head),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.None,
         Add = new(AddFolderId.CalendarMail, 2, 0),
