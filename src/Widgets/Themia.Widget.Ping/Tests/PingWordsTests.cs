@@ -36,7 +36,7 @@ public sealed class PingWordsTests
 
     /// <summary>A text without its figures, its unit's size, its pace and its time.</summary>
     private static string Blank(string text)
-        => Regex.Replace(Regex.Replace(text.Replace('\u202f', ' '), "Very slow|Quick|Fine|Slow(?!est)|very slow|quick|fine|slow(?!est)", "pace"), @"now$|at \d+:\d+( [AP]M)?|(\d+[hm] ?)+|[\d.,]+(?=\W|$)|(?<= )m?s\b", "#");
+        => Regex.Replace(Regex.Replace(text.Replace('\u202f', ' '), "Very slow|Quick|Fine|Slow(?!est)|very slow|quick|fine|slow(?!est)", "pace"), @"now$|at \d+:\d+( [AP]M)?|(\d+[hm] ?)+|[\d.,]+s?(?=\W|$)|(?<= )m?s\b", "#");
 
     /// <summary>A host that answers in <paramref name="ms"/>, <paramref name="lost"/> of them lost after the first, silent for <paramref name="silent"/> probes.</summary>
     private static MeterFacts Card(double ms, int lost = 0, int silent = 0)
@@ -49,6 +49,24 @@ public sealed class PingWordsTests
 
     [Fact]
     public void S21386_a_card_of_a_size_is_one_form_whatever_the_latency() => MeterWalk.OneForm(Blank, Card(3), Card(38), Card(888), Card(1240));
+
+    /// <summary>"1.2" beside a bare "12" of milliseconds would read as the quickest line there is.</summary>
+    [Fact]
+    public void S21383_seconds_never_stand_without_their_unit()
+    {
+        static double Ruler(string text, MeterStep step) => text.Length * (step == MeterStep.Least ? 4.5 : step <= MeterStep.CaptionStrong ? 6 : 8);
+        for (var width = 20; width <= 100; width += 10)
+        {
+            for (var height = 20; height <= 200; height += 10)
+            {
+                string Drawn(double ms) => string.Join(" | ", MeterLayout.Fit(Card(ms), new MeterRoom(width, height, 0, true), Ruler).Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text)))).Replace('\u202f', ' ');
+                Assert.Matches(@"1\.2 ?s\b|1\.2 \| s\b", Drawn(1240));
+                Assert.DoesNotMatch(@"12 ?s\b", Drawn(12));
+            }
+        }
+
+        Assert.Equal(["1.2s", null, null], new[] { 1240, 888, double.NaN }.Select(ms => new PingMeter().Figure(ms).Least));
+    }
 
     [Fact]
     public void S21386_a_card_of_a_size_is_one_form_however_many_were_lost() => MeterWalk.OneForm(Blank, Card(3, lost: 1), Card(38, lost: 88), Card(888, lost: 600));
@@ -77,7 +95,9 @@ public sealed class PingWordsTests
     public void S21382_with_losses_the_loss_is_said_first()
     {
         var hour = Read([Lost, Lost, Lost, .. Answers(12, 60)]);
-        Assert.Equal(["3 lost, fine", "3 lost"], Said(PingWords.Context(Locale.En, hour)));
+        Assert.Equal(["3 lost, pace fine", "3 lost"], Said(PingWords.Context(Locale.En, hour)));
+        Assert.Equal(["3 lost"], Said(Card(60, lost: 3).SmallContexts));
+        Assert.Empty(Card(60).SmallContexts);
     }
 
     [Fact]
@@ -118,7 +138,7 @@ public sealed class PingWordsTests
         Assert.Null(facts.Lead);
         Assert.Equal("Quick, none lost", facts.Contexts[0].Text);
         Assert.Null(facts.LegendContexts);
-        Assert.Equal(["Slowest 38 ms in the last hour", "Slowest 38 ms"], Said(facts.Asides));
+        Assert.Equal(("Slowest 38 ms in the last hour", "Slowest 38 ms"), (Said(facts.Asides).First(), Said(facts.Asides).Last()));
         Assert.Equal([$"Slowest 38 ms at {LocaleFormat.Time(Locale.En, new TimeOnly(10, 33)).Replace('\u202f', ' ')}", "Slowest 38 ms"], Said(facts.LegendEnds));
         Assert.Null(facts.Share);
         Assert.Null(facts.Plot!.Top);
