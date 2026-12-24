@@ -6,7 +6,7 @@ the screen-time module ([S-3350], [S-3353], [S-3354], [S-3356], [S-11510]). The 
 screen-time widgets share ([S-450], [S-453], [S-454], [S-458], [S-459], [S-3310], [S-3321]..[S-3325], [S-3355], [S-21140]..[S-21143]).
 
 Owning files: `ScreenTimeAppsModule.cs` (descriptor, size, the JSON context), `ScreenTimeAppsConfig.cs`
-(the settings), `ScreenTimeAppsMenu.cs` (the page), `ScreenTimeAppsShown.cs` (everything the list can say, in words, pure), `ScreenTimeAppsArrangement.cs` (what of
+(the settings), `ScreenTimeAppsMenu.cs` (the page), `ScreenTimeAppsShown.cs` (everything the list can say, in words, pure), `ScreenTimeAppsItems.cs` (the apps as the shared list's items, pure), `ScreenTimeAppsArrangement.cs` (what of
 it stands in a box and where, pure), `ScreenTimeAppsView.cs` (the list), `Samples/`, `Preview/` (Debug renders: `--state
 sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
 
@@ -28,21 +28,23 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
   week before; for a day what is usual for it ("usually 1h 46m", [S-21140]).
 - **[S-21161]** **No apps**: "Recorded while Themia runs" without a tracker, else that the period had no activity, in the first item's place; the day can still be
   stepped. Tests `ScreenTimeAppsTests.S21161_`.
-- **[S-21162]** **The title bar and the list from 160 x 100** (WR-4): the list holds all apps and scrolls by whole items, the card's foot cuts the last one, which
-  fades; no line for the rest, no foot line. At the title bar's end one phrase, "7 days, 23h 8m", narrower "7 days", narrower none; for a day its two steps from 240 wide
-  ([S-454]). A new card is 300 x 330: ten items. Tests `ScreenTimeAppsTests.S21162_`, `S3351_`.
-- **[S-21163]** **One height for a list** (the lists' density): Compact 30, a new one's, or Regular 60; nothing else changes it. No Dense: a stored one is kept and
-  drawn Compact. Compact: the icon at 16, the name in Body, from 290 wide the bar of its share, 48 wide, and the time in Body strong at the right in 52;
-  under 240 wide the name and the time in Caption, so that names stay whole. Tests `ScreenTimeAppsTests.S21163_`, `ScreenTimeAppsKindTests.S21163_`.
-- **[S-21164]** **The Regular item**: the icon at 32, the name and the time, the bar at 30, the share and today's time at 40; from 390 wide the share with the week
-  before. Under 240 wide the icon at 16 and no bar. Tests `ScreenTimeAppsTests.S21164_`.
-- The bar is always the app's share of the whole period, so it agrees with the percentage; the first app's in the full accent, the others at 0.45.
-- **[S-21165]** **Wider cards.** Compact from 390 x 200: a line of titles and the columns Today (a day: Usually) and Share, from 560 Week before; a column stands only
-  while the names keep 96. From 600 wide the items stand in columns of at least 300, across, then down, each as in a card of its width. Tests
-  `ScreenTimeAppsTests.S21165_`.
-- **[S-21166]** **Smaller cards** are the busiest app: its icon alone, with its hours, with its time, with its name from where that has 96 or fits whole, with the period; from
-  240 x 60 the Regular item with the whole time ("33% of 23h 8m in 7 days"). From 50 x 100 every app's icon (its name where no app has one) over its time, and from 100 x 130 its name over its time under the period and
-  the whole time; both scroll. Tests `ScreenTimeAppsTests.S21166_`.
+- **[S-21162]** **The title bar and the list from 160 x 100** (WR-4): from 100 x 130 the apps are the shared list's items (`ItemList`, [S-21591]..[S-21608]);
+  it scrolls all of them, the card's foot cuts the last one, which fades; no line for the rest, no foot line. At the title bar's end one phrase, "7 days, 23h 8m",
+  narrower "7 days", narrower none; for a day its two steps from 240 wide ([S-454]). A new card is 300 x 330: ten items. Tests
+  `ScreenTimeAppsTests.S21162_`, `S3351_`.
+- **[S-21163]** **One height for a list** (the lists' density): Compact 30, a new one's, or Regular 60. No Dense: a stored one is kept and
+  drawn Compact. Compact: the icon at 16, the name, from 300 wide the bar of its share, 40 wide, and the time at the end. Under 240 wide, in either density, the
+  two-line item of 40, the time under the name, so that it never leaves for a long name; beside it the share. Tests `ScreenTimeAppsTests.S21163_`,
+  `ScreenTimeAppsKindTests.S21163_`.
+- **[S-21164]** **The Regular item**: the icon at 32, the name and the time, the bar, the share and today's time under it; where it has the room the share with the
+  week before. Tests `ScreenTimeAppsTests.S21164_`.
+- The bar is always the app's share of the whole period, so it agrees with the percentage; it is the shared item's, alike for every app.
+- **[S-21165]** **Wider cards.** Compact from 390 x 200, under 600 wide, is the shared list's wide form: a line of titles and the columns App, the period, Today (a day:
+  Usually), Share and Week before, which leave from the last while the names keep their room; a column nobody fills is not there. From 600 wide the items stand in the shared
+  list's columns, each as in a card of its width. Tests `ScreenTimeAppsTests.S21165_`.
+- **[S-21166]** **Smaller cards** are the busiest app: its icon alone, with its hours, with its time, with its name from where that has 80, with the period; from
+  240 x 60 the Regular item with the whole time ("33% of 23h 8m in 7 days"). From 50 x 100 as many apps as stand whole, each its icon (its name where no app has one) over its time. Every form is chosen by the longest a time gets
+  (`ScreenTimeAppsShown.Longest`: "167h 59m", "23h 59m"), never by the time shown. Tests `ScreenTimeAppsTests.S21166_`.
 - **[S-21167]** **The days under the list**: in a week or a month, from 280 wide and in one column, when every item stands whole and 80 are left, the days of the app picked, else of the
   busiest, take what is left at the card's foot, 170 at most ("Visual Studio Code, day by day", its peak at the right, the bars of [S-21143]). Tests
   `ScreenTimeAppsTests.S21167_`.
