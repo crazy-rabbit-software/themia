@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Themia.Core.Astronomy;
 using Themia.Core.Localization;
 using Themia.Sdk.Facts;
@@ -11,7 +12,7 @@ namespace Themia.Core.Tests;
 public sealed class SunCardsTests
 {
     /// <summary>Central Europe's clock, without the machine's zone.</summary>
-    private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("Europe/Zurich");
+    private static readonly TimeZoneInfo Zone = TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
 
     private static readonly DateOnly Day = new(2026, 12, 23);
 
@@ -164,19 +165,29 @@ public sealed class SunCardsTests
     }
 
     [Fact]
+    public void S22442_light_all_day_is_said_once_not_again_of_the_months_it_lasts()
+    {
+        var card = SunCards.Daylight(Days(12, 0, new DateOnly(2026, 6, 21), 78.2, 15.6), ["Daylight"]);
+
+        Assert.Equal("24h", Assert.Single(card.Figures).Text);
+        Assert.Equal(["In three months"], Names(card));
+    }
+
+    [Fact]
     public void S22441_every_moment_holds_in_every_box_at_every_hour_and_place()
     {
         foreach (var (date, latitude) in new[] { (Day, 47.37), (new DateOnly(2026, 6, 21), 62.0), (new DateOnly(2026, 6, 21), 78.2), (Day, 78.2), (new DateOnly(2026, 3, 28), -33.9) })
         {
             foreach (var hour in new[] { 0, 10, 23 })
             {
-                var days = Days(hour, 42, date, latitude, 15.6);
+                // Never a whole number of hours before: "7h" in the least box is then the same words as the reason's.
+                var days = Days(hour, 35, date, latitude, 15.6);
                 foreach (var moment in Enum.GetValues<SunMoment>())
                 {
-                    FactPlans.Hold(Card(moment, days));
+                    FactPlans.Hold(Card(moment, days), turns: true);
                 }
 
-                FactPlans.Hold(SunCards.Daylight(days, ["Daylight"], year: true));
+                FactPlans.Hold(SunCards.Daylight(days, ["Daylight"], year: true), turns: true);
             }
         }
     }
@@ -191,13 +202,40 @@ public sealed class SunCardsTests
             {
                 var days = Days(hour, 42);
                 Assert.All(Enum.GetValues<SunMoment>(), m => Assert.DoesNotContain("M", Card(m, days).Figures[0].Text, StringComparison.Ordinal));
-                Assert.All(Enum.GetValues<SunMoment>(), m => FactPlans.Hold(Card(m, days)));
-                FactPlans.Hold(SunCards.Daylight(days, ["Tageslicht"], year: true));
+                Assert.All(Enum.GetValues<SunMoment>(), m => FactPlans.Hold(Card(m, days), turns: true));
+                FactPlans.Hold(SunCards.Daylight(days, ["Tageslicht"], year: true), turns: true);
             }
         }
         finally
         {
             Strings.SetLocale(Locale.En);
         }
+    }
+
+    /// <summary>Digits alike, so two states of one card are compared by their form; its picture is left out, for its marks move with the day.</summary>
+    private static string Plain(string text) => Regex.Replace(text, "[0-9]+", "0").Replace("PM", "AM", StringComparison.Ordinal);
+
+    [Theory]
+    [InlineData(SunMoment.Sunrise)]
+    [InlineData(SunMoment.Sunset)]
+    [InlineData(SunMoment.Noon)]
+    [InlineData(SunMoment.Dawn)]
+    [InlineData(SunMoment.Dusk)]
+    public void S22443_a_card_keeps_its_form_while_its_times_and_lengths_change_their_width(SunMoment moment)
+        => FactPlans.Same(Card(moment, Served(8, 9, 1)) with { Picture = null }, Card(moment, Served(10, 48, 20)) with { Picture = null }, Plain);
+
+    [Fact]
+    public void S22443_the_daylight_keeps_its_form_while_its_length_changes_its_width()
+        => FactPlans.Same(SunCards.Daylight(Served(8, 9, 1), ["Daylight"]) with { Picture = null }, SunCards.Daylight(Served(10, 48, 20), ["Daylight"]) with { Picture = null }, Plain);
+
+    /// <summary>A day at one minute after midnight whose times all have <paramref name="minute"/>s, in one digit or in two, each later day <paramref name="later"/> minutes on.</summary>
+    private static SunDays Served(int rise, int minute, int later)
+    {
+        var now = new DateTimeOffset(2026, 3, 2, rise - 7, 1, 0, TimeSpan.Zero);
+        return new SunDays(now, TimeZoneInfo.Utc, date =>
+        {
+            DateTimeOffset At(int hour) => new DateTimeOffset(date.ToDateTime(new TimeOnly(hour, minute)), TimeSpan.Zero).AddMinutes(date == new DateOnly(2026, 3, 2) ? 0 : later);
+            return new SunDay(new SunTimes(At(rise), At(rise + 9), PolarState.None), new SunTimes(At(rise - 1), At(rise + 10), PolarState.None), new SolarNoon(At(rise + 3), minute > 9 ? 48 : 8));
+        });
     }
 }

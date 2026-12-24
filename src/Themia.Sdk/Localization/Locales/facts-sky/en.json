@@ -47,7 +47,6 @@
     "factsSky.sunrise.tomorrow",
     "factsSky.sunset.today",
     "factsSky.sunset.tomorrow",
-    "factsSky.today",
     "factsSky.tomorrow",
     "factsSky.tomorrow.length"
   ],
@@ -60,7 +59,7 @@
   "factsSky.earlier": "{time}, {span} earlier",
   "factsSky.firstLight": "first light",
   "factsSky.firstLight.at": "first light at {time}",
-  "factsSky.firstLight.before": "first light, {span} before sunrise",
+  "factsSky.firstLight.before": "first light, {span} before the sun rises",
   "factsSky.firstLight.short": "first light {time}",
   "factsSky.from": "from {time}",
   "factsSky.growing": "growing",
@@ -74,7 +73,7 @@
   "factsSky.in.twoWeeks": "In two weeks",
   "factsSky.in.twoWeeksShort": "In 2 weeks",
   "factsSky.lastLight": "last light",
-  "factsSky.lastLight.after": "last light, {span} after sunset",
+  "factsSky.lastLight.after": "last light, {span} after the sun sets",
   "factsSky.lastLight.at": "last light at {time}",
   "factsSky.lastLight.short": "last light {time}",
   "factsSky.later": "{time}, {span} later",
@@ -97,7 +96,6 @@
   "factsSky.sunrise.tomorrow": "Sunrise tomorrow",
   "factsSky.sunset.today": "Sunset today",
   "factsSky.sunset.tomorrow": "Sunset tomorrow",
-  "factsSky.today": "today",
   "factsSky.tomorrow": "tomorrow",
   "factsSky.tomorrow.length": "tomorrow {span}"
 }
