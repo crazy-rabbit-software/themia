@@ -693,7 +693,8 @@ public sealed class MeterLayoutTests
             Assert.DoesNotContain(MeterLayout.Overview(old).Words.SelectMany(r => r), r => r.Role == ColourRole.TextPrimary);
         }
 
-        // Without a title bar the words say since when.
+        // Without a title bar the words say since when, in a row of two rates too.
+        Assert.Contains("From 8:12 AM", Said(MeterLayout.Fit(Both with { Stale = "From 8:12 AM" }, Room(400, 60), Ruler)), StringComparison.Ordinal);
         Assert.Contains("From 8:12 AM", Said(MeterLayout.Fit(Load with { Stale = "From 8:12 AM" }, Room(260, 30), Ruler)), StringComparison.Ordinal);
     }
 
