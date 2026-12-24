@@ -68,6 +68,18 @@ public static partial class MeterLayout
         ArgumentNullException.ThrowIfNull(facts);
         ArgumentNullException.ThrowIfNull(ruler);
         var pen = new Pen(facts, room, ruler);
+        if (facts.Bare)
+        {
+            if (pen.Reason())
+            {
+                return new MeterFace(pen.Parts, 0);
+            }
+
+            // Not one wording is whole here: the figure's "--" alone, so no card is blank.
+            facts = facts with { Contexts = [], SmallContexts = [], Directions = [] };
+            pen = new Pen(facts, room, ruler);
+        }
+
         if (facts.Directions.Count > 1)
         {
             pen.Pair();
@@ -290,6 +302,50 @@ public static partial class MeterLayout
         private List<MeterWording> Capped(IReadOnlyList<MeterWording> contexts)
             => MayStandBeside && contexts.Count > 0 ? [.. contexts.Where((_, i) => Held(contexts, i) <= Math.Max(Half, Held(contexts, contexts.Count - 1)))] : [.. contexts];
 
+        // ---- [S-20967] nothing read: why, once, in the figure's place -------------------------------------
+
+        /// <summary>The reason in its longest whole wording where the figure would stand; false where none is whole.</summary>
+        public bool Reason()
+        {
+            var side = NarrowSide;
+            var width = _w - (2 * side);
+            var card = room.Bar > 0 || _h >= (room.Named ? RowHeight : CardForms.Head);
+            var named = Names.Count > 0 && (_w < CardWidth || !card);
+            var line = !card && _h < G(50);
+            var taken = 0.0;
+            var nameStep = _w < CardWidth || _h < Row ? MeterStep.Caption : MeterStep.BodyStrong;
+            if (line && named && f.Contexts.Count > 0)
+            {
+                nameStep = Wide(Longest, nameStep) + Side + Held(f.Contexts, f.Contexts.Count - 1) <= width ? nameStep : MeterStep.Caption;
+                taken = Wide(Longest, nameStep) + Side;
+            }
+
+            var why = _w < G(60) ? string.Empty : First(f.Contexts, width - taken);
+            if (why.Length == 0)
+            {
+                return false;
+            }
+
+            // The wording first, then the larger step where it stays whole.
+            var step = card && _w >= CardWidth && Held(f.Contexts.First(c => c.Text == why), MeterStep.Body) <= width ? MeterStep.Body : MeterStep.Caption;
+            if (line)
+            {
+                Text(named ? Longest : string.Empty, nameStep, ColourRole.TextPrimary, side, Math.Floor((_h - MeterSteps.Line(nameStep)) / 2));
+                TextAtEnd(why, step, ColourRole.TextSecondary, _w - side, Math.Floor((_h - Small) / 2));
+                return true;
+            }
+
+            var tall = named ? MeterSteps.Line(nameStep) : 0;
+            var y = card ? named ? Head : Top : Math.Floor((_h - tall - Small) / 2);
+            if (named)
+            {
+                Text(First(Names, width, nameStep) ?? Shortest, nameStep, _w < CardWidth ? ColourRole.TextSecondary : ColourRole.TextPrimary, side, y);
+            }
+
+            Text(why, step, ColourRole.TextSecondary, side, y + tall);
+            return true;
+        }
+
         // ---- [S-20959] under 60 wide: the figure, its name over it where that is whole, and nothing else -------------
 
         public void Alone()
@@ -382,7 +438,7 @@ public static partial class MeterLayout
             var one = state is null && Held([f.Figure], MeterStep.Title, MeterStep.Caption) <= width;
             var tall = _h >= G(110);
             var top = name.Length > 0 ? Head + Small : Side;
-            var own = state is not null ? string.Empty : f.Bare ? _h >= top + MeterSteps.Line(MeterStep.Title) + Small ? First(f.Contexts, width) : string.Empty : tall ? First(SmallWords(), width) : string.Empty;
+            var own = state is null && tall ? First(SmallWords(), width) : string.Empty;
             var whole = one || Held([f.Figure], MeterStep.BodyStrong, MeterStep.Caption) <= width;
             var under = state ?? (whole ? string.Empty : f.Figure.Unit.Trim());
             var two = under.Length > 0 && _h >= top + (2 * Small) + 4;
@@ -451,7 +507,7 @@ public static partial class MeterLayout
             }
         }
 
-        private bool RowHolds => Beside(MeterStep.Title, Wide(Longest, MeterStep.BodyStrong)) && (!f.Bare || f.Contexts.Count == 0 || Beside(MeterStep.Title, Held(f.Contexts, f.Contexts.Count - 1)));
+        private bool RowHolds => Beside(MeterStep.Title, Wide(Longest, MeterStep.BodyStrong));
 
         /// <summary>Whether so much stands whole before the figure in that step, in a row.</summary>
         private bool Beside(MeterStep figure, double wide) => wide + Side + Held([f.Figure], figure) <= _w - (2 * _side);
@@ -591,7 +647,7 @@ public static partial class MeterLayout
             var room = _h - foot;
             if (f.Bare)
             {
-                Words(width, f.Contexts, [], share: false, y);
+                Words(width, [], [], share: false, y);
                 return;
             }
 

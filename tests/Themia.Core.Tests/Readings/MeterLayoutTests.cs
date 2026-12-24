@@ -243,6 +243,14 @@ public sealed class MeterLayoutTests
         {
             for (var h = 20.0; h <= 800; h += 10)
             {
+                if (kind == "none")
+                {
+                    // "--" is no figure: the reason takes its place.
+                    var said = Said(MeterLayout.Fit(None, Room(w, h), Ruler));
+                    Assert.True(said.Contains("--", StringComparison.Ordinal) != said.Contains("No ", StringComparison.Ordinal), $"{w}x{h}: {said}");
+                    continue;
+                }
+
                 var here = Told(MeterLayout.Fit(Of(kind), Room(w, h), Ruler));
                 foreach (var (dw, dh) in new[] { (10, 0), (0, 10) })
                 {
@@ -265,7 +273,7 @@ public sealed class MeterLayoutTests
         "both" => [("down", ["3.4"]), ("up", ["286", "0.3"]), ("the peak", ["peak", "Peak"]), ("what was moved", ["4.1 GB"])],
         "read" => [("the figure", ["13"]), ("what was moved", ["4.1 GB"]), ("the peak", ["Peak"])],
         "disk" => [("read", ["13"]), ("write", ["3.1"]), ("the peak", ["peak", "Peak"]), ("what was moved", ["4.1 GB"])],
-        _ => [("the reason", ["No"])],
+        _ => [("the reason", ["No"]), ("the state", ["No", "--"])],
     };
 
     /// <summary>The things a card of a size says: its name (in the bar or in the body), the kind's own, a graph, a track.</summary>
@@ -491,7 +499,13 @@ public sealed class MeterLayoutTests
     [InlineData("disk", 160, 30, "Disk | R | 13 MB/s")]
     [InlineData("disk", 200, 40, "Disk (C:) | R | 13 MB/s | W | 3.1 MB/s")]
     [InlineData("both", 60, 60, "Network | ↓ | 3.4 M | ↑ | 286 K")]
-    [InlineData("none", 110, 100, "-- | No adapter")]
+    [InlineData("none", 110, 100, "No adapter")]
+    [InlineData("none", 300, 130, "No graphics adapter to read")]
+    [InlineData("none", 200, 40, "GPU | No adapter")]
+    [InlineData("none", 80, 60, "GPU | No adapter")]
+    [InlineData("none", 160, 60, "GPU | No adapter")]
+    [InlineData("none", 20, 20, "--")]
+    [InlineData("none", 60, 60, "GPU | --")]
     public void S20959_the_small_and_the_natural_forms_say_what_the_design_says(string kind, double w, double h, string said)
         => Assert.Equal(said, Said(MeterLayout.Fit(Of(kind), Room(w, h), Ruler)));
 
