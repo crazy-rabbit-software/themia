@@ -105,6 +105,10 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   `S21104_`.)
 - **[S-21105]** **The named facts** of a larger card: **Trading hours** and **Last trade**, each only where the source has it (a
   timeframe over five days has days, not trades; a coin has neither). (Test `S21105_`.)
+- **[S-21111]** **Buy price** (`StockConfig.BuyPrice`, a number box under **Shares owned**, offered while there are some; read, kept and
+  repaired as they are): what one share cost, in the price's own currency. It adds two named facts, first of all: **Total gain**, the
+  sum and the percentage since, in the gain's or the loss's own colour whatever the day did, and **Bought at**, uncoloured. Without
+  it neither stands. (Tests `S21111_`.)
 - **[S-21106]** **No price or rate**: "--" in tertiary and why in the change's place, no graph, no fact ([S-1311]). (Test `S21106_`.)
 - **[S-21107]** **An old answer** while its refresh fails: the caution glyph and its age ("38 min ago") at the title bar's end in the
   state's place, the glyph last, why on its hover; without a bar the glyph ends the first line, and the smallest cards dim the change to
@@ -180,7 +184,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-11161]** *(Retired by [S-17701], now by [S-20090]: a stock is one item.)*
 - **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: after **Shows** ([S-17700])
   what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol is chosen the card's Set up row
-  says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
+  says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]) with **Buy price** under it ([S-21111]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
   day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
   days, [S-1308]); **Market hours** (the market's state, [S-1311]) is its part `marketState`, shown on a new card, in the
   Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is the

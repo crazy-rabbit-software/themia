@@ -324,10 +324,18 @@ public static class StockFactRules
             : StockStr.Stocks_State_Closed.Text(locale);
     }
 
-    /// <summary>[S-21105] The regular hours and the last trade, each only where the source has it: a week's bars and shorter are trades, a longer span's are days.</summary>
+    /// <summary>[S-21105] The gain since the shares were bought, the regular hours and the last trade, each only where the source has it: a week's bars and shorter are trades, a longer span's are days.</summary>
     private static List<StockFact> Facts(Locale locale, StockConfig config, TickerQuote quote, bool coin, DateTimeOffset now, TimeZoneInfo zone)
     {
         var facts = new List<StockFact>();
+
+        // [S-21111] What the holding gained comes first.
+        if (StockHolding.Gain(config.SharesOwned, quote.Price, config.BuyPrice, quote.Currency) is { } gain)
+        {
+            facts.Add(new(StockStr.Stocks_Fact_TotalGain.Text(locale), $"{Signed(locale, gain.Sum.Value, StockHolding.MoneyDecimals)} · {Percent(locale, gain.Percent, 2)}", RoleOf(gain.Percent, 2)) { Brief = StockStr.Stocks_Fact_TotalGainBrief.Text(locale), BriefValue = Signed(locale, gain.Sum.Value, StockHolding.MoneyDecimals), Held = Signed(locale, -(config.SharesOwned!.Value * quote.Price!.Value), StockHolding.MoneyDecimals) });
+            facts.Add(new(StockStr.Stocks_Fact_BoughtAt.Text(locale), MarketQuote.Price(locale, config.BuyPrice, quote.PriceHint)));
+        }
+
         if (coin)
         {
             return facts;
@@ -345,7 +353,7 @@ public static class StockFactRules
 
         if (config.Range <= QuoteRange.FiveDays && LastTrade(quote) is { } last)
         {
-            facts.Add(new(StockStr.Stocks_Fact_LastTrade.Text(locale), Moment(locale, last, now, zone)) 
+            facts.Add(new(StockStr.Stocks_Fact_LastTrade.Text(locale), Moment(locale, last, now, zone))
             {
                 Brief = StockStr.Stocks_Fact_LastTradeBrief.Text(locale),
                 Held = Strings.Format(locale, Str.WidgetsC_Stocks_WeekdayTime, ("weekday", HeldTime.Weekday(locale, NameWidth.Short)), ("time", HeldTime.Clock(locale))),

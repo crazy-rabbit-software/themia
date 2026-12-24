@@ -212,6 +212,27 @@ public sealed class StockFactsTests
     }
 
     [Fact]
+    public void S21111_the_gain_since_the_shares_were_bought_comes_first_in_its_own_colour()
+    {
+        var up = Of(Quote(-1.51), new StockConfig { SharesOwned = 10, BuyPrice = 356 }).Facts;
+        Assert.Equal([new StockFact("Total gain", "+626.20 · +17.59%", ColourRole.Gain) { Brief = "Gain", BriefValue = "+626.20", Held = "−4,186.20" }, new StockFact("Bought at", "356.00")], up.Take(2));
+        Assert.Equal(ColourRole.Critical, Of(Quote(), new StockConfig { SharesOwned = 10, BuyPrice = 500 }).Facts[0].Role);
+
+        // One without the other says nothing.
+        Assert.DoesNotContain(Of(Quote(), new StockConfig { BuyPrice = 356 }).Facts, f => f.Name == "Total gain");
+        Assert.DoesNotContain(Of(Quote(), new StockConfig { SharesOwned = 10 }).Facts, f => f.Name == "Total gain");
+    }
+
+    [Fact]
+    public void S21111_a_stored_buy_price_is_kept_by_a_copy_and_an_unusable_one_is_none_said()
+    {
+        Assert.Equal(356, ((StockConfig)new StockConfig { BuyPrice = 356 }.Clone()).BuyPrice);
+        var bad = new StockConfig { SharesOwned = 10, BuyPrice = -3 };
+        Assert.Single(bad.Repair());
+        Assert.Equal((10, null), (bad.SharesOwned, bad.BuyPrice));
+    }
+
+    [Fact]
     public void S21106_without_a_price_the_name_and_why_stand_and_no_graph()
     {
         var facts = StockFactRules.Nothing("MSFT", "MSFT", "MSFT", "Microsoft", "No network");

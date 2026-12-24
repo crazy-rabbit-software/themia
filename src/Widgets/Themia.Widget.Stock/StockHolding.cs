@@ -103,7 +103,7 @@ public static class StockHolding
     /// A stored amount made safe: null for none, 0, a negative, not finite or past the cap (with the
     /// reason, for the load log); else the amount rounded as <see cref="TryParse"/> keeps it.
     /// </summary>
-    public static double? Normalise(double? stored, out string? problem)
+    public static double? Normalise(double? stored, out string? problem, string what = "shares owned")
     {
         problem = null;
 
@@ -114,7 +114,7 @@ public static class StockHolding
 
         if (!double.IsFinite(value) || value < 0 || value > MaxAmount)
         {
-            problem = $"stocks: shares owned '{value.ToString(CultureInfo.InvariantCulture)}' is not an amount";
+            problem = $"stocks: {what} '{value.ToString(CultureInfo.InvariantCulture)}' is not an amount";
             return null;
         }
 
@@ -148,6 +148,12 @@ public static class StockHolding
         var baseline = p / (1 + (percent / 100));
         return new Money(Round(amount.Value * (p - baseline)), currency);
     }
+
+    /// <summary>[S-21111] What the holding gained since it was bought at <paramref name="cost"/> a share, and by how many percent; null without one of the three.</summary>
+    public static (Money Sum, double Percent)? Gain(double? amount, double? price, double? cost, string currency)
+        => amount is > 0 && cost is > 0 && price is { } now && double.IsFinite(now)
+            ? (new Money(Round(amount.Value * (now - cost.Value)), currency), ((now / cost.Value) - 1) * 100)
+            : null;
 
     /// <summary>An amount as the field shows it: the language's separator, no grouping, no trailing zeros.</summary>
     public static string Amount(Locale locale, double amount)
