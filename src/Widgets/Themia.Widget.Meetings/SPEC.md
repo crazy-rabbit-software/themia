@@ -50,8 +50,8 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
 - **[S-21910]** **Its words** (`MeetingWords.Of`): root [S-21864]'s one form; from the day after tomorrow on the time names its day. **Under way**: "Now", "25m left ·
   ends 11:45", a bar under the name (from 260 wide and 60 high) and Join in the accent, which it takes five minutes before the
   start ([S-21874]). Without a link there is no Join and the texts take its room; a place or an organiser the event does not
-  hold, or the user left out, is not said and what is under it moves up. After a failed sync the caution glyph stands in the top corner and takes no word its room, the reasons
-  in the tooltip. Tests `MeetingWordsTests.S21910_`.
+  hold, or the user left out, is not said and what is under it moves up. After a failed sync the caution glyph stands in the top corner,
+  4 off the edge and clear of Join, which goes down as far, and takes no word its room, the reasons in the tooltip. Tests `MeetingWordsTests.S21910_`, `MeetingCardTests.S21910_`.
 - **[S-21911]** **Then** (`MeetingWords.Then`): the meetings after the one shown ([S-2160]) as the calendar widgets' one event row ([S-21872]), a later day under its heading.
 - **[S-21912]** Only rows that stand whole are drawn, and no day's heading over nothing.
 - **[S-21913]** **Nothing coming**: "Nothing coming up" ("Nothing coming", "Free" where that does not fit) and "in the next 14 days" under or behind it; the

@@ -425,6 +425,17 @@ public sealed class MeetingCardTests
         Assert.False(MeetingCard.For(width, height, Of("next").Said, Wide).Left);
     }
 
+    [Theory]
+    [InlineData(300, 100)]
+    [InlineData(460, 300)]
+    [InlineData(1200, 400)]
+    public void S21910_after_a_failed_sync_the_glyph_keeps_off_the_cards_edge_and_off_join(double width, double height)
+    {
+        var plan = MeetingCard.For(width, height, Of("next").Said with { Stale = true }, Wide);
+        Assert.True(plan.Stale.Y >= FamilySpace.S1 && plan.Stale.Y + plan.Stale.Height <= plan.Join.Y, $"{plan.Stale} {plan.Join}");
+        Assert.True(plan.Join.Y + plan.Join.Height <= plan.Name.Box.Y + plan.Name.Box.Height, $"{plan.Join} {plan.Name.Box}");
+    }
+
     [Fact]
     public void S21903_a_long_name_has_the_cards_whole_width_beside_join()
     {
