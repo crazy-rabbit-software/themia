@@ -156,11 +156,12 @@ internal static class DriveFactRules
             FactFigure Pair(double part) => FactBytes.Figures(locale, part, drive.Total)[0];
             var now = FactBytes.Figures(locale, room, drive.Total);
             var level = FactLevels.Drive(locale, drive);
-            return Of(now[0] with { Held = [Pair(drive.Total), Pair(FactBytes.WidestAlone(drive.Total))] }, now[1] with { Held = [FactFigure.Read(Most)] }) with
+            return Of(now[0] with { Held = [Pair(drive.Total), Pair(FactBytes.WidestAlone(drive.Total))] }, FactFigure.Read(percent) with { Held = [FactFigure.Read(All)] }) with
             {
-                ShortFigures = [FactFigure.Read(percent) with { Held = [FactFigure.Read(All)] }],
                 Dot = FactFigure.Read(percent) is { Parts: [var only] } ? FactFigure.Of(only.Number) : null,
-                Limit = FactBytes.Limit(locale, drive.Total),
+
+                // One quantity leads until the box holds both: the share, with the amounts under it, then the amount of the whole.
+                Limit = new FactWords(now[0].Text) { Held = [new(Pair(drive.Total).Text), new(Pair(FactBytes.WidestAlone(drive.Total)).Text)] },
                 Level = level,
 
                 // On one line the drive's own name has the room: the rest is what the figure leaves of the whole.
