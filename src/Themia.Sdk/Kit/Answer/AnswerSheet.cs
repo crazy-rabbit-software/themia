@@ -15,6 +15,12 @@ public sealed record AnswerLine(IReadOnlyList<AnswerText> Wordings, TypeStep Ste
     /// </summary>
     public bool Refers { get; init; }
 
+    /// <summary>
+    /// [S-21181] The line stands from where a panel as high, under its title bar and over its graph, has this many rows of facts (0: always): a wider
+    /// card says it there, and none lower would. Lines that refer (<see cref="Refers"/>) and are of one row stand together.
+    /// </summary>
+    public int Row { get; init; }
+
     public static AnswerLine Caption(params IReadOnlyList<AnswerText> wordings) => new(wordings, AnswerType.Caption, ColourRole.TextSecondary);
 
     public static AnswerLine Strong(params IReadOnlyList<AnswerText> wordings) => new(wordings, AnswerType.Strong);
