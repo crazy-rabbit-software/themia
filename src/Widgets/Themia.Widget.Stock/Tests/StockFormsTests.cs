@@ -89,6 +89,9 @@ public sealed class StockFormsTests
                     }
 
                     Assert.NotEmpty(plan.Lines);
+
+                    // The family's steps, 9 in a least form, nothing between.
+                    Assert.All(plan.Lines.SelectMany(l => l.Words), p => Assert.True(p.Step.FontSize is 9 or 12 or 14 or 20 or 28, $"{at} {p.Text}: {p.Step.FontSize}"));
                     Assert.All(parts, p => Inside(p.Box, w, h - bar, $"{at} {p.Name}"));
                     Apart(parts, at);
                 }
@@ -246,6 +249,28 @@ public sealed class StockFormsTests
         Assert.True(less.Count == 0, $"{of}: {less.Count}: {string.Join("; ", less.Take(12))}");
     }
 
+    [Theory]
+    [MemberData(nameof(Cases))]
+    public void S21123_a_small_card_s_change_is_never_smaller_in_a_larger_one(string of)
+    {
+        var facts = Facts(of);
+        foreach (var bare in new[] { false, true })
+        {
+            double Size(int w, int h) => Plan(facts, w, h, bare: bare).Lines.SelectMany(l => l.Words).Where(p => p.Text == facts.Tight || p.Text == facts.Tiny || p.Text == facts.Change.Percent).Select(p => p.Step.FontSize).DefaultIfEmpty(0).Max();
+            for (var w = 20; w < 170; w += 10)
+            {
+                for (var h = 20; h < 90; h += 10)
+                {
+                    var size = Size(w, h);
+                    foreach (var (x, y) in new[] { (w + 10, h), (w, h + 10) })
+                    {
+                        Assert.True(Size(x, y) is 0 || Size(x, y) >= size, $"{of} {w}x{h} bare={bare}: {size}, in {x}x{y} {Size(x, y)}");
+                    }
+                }
+            }
+        }
+    }
+
     [Fact]
     public void S21123_a_long_symbol_stands_whole_or_with_enough_of_it_to_tell_it_apart_at_every_size()
     {
@@ -275,7 +300,7 @@ public sealed class StockFormsTests
                         var step = name.Words[0].Step;
                         Assert.True(step.FontSize >= 9, at);
                         var whole = Measure(facts.Title, step) <= name.Box.Width;
-                        Assert.True(whole || Measure("NVRZE\u2026", step) <= name.Box.Width, $"{at}: cut to {name.Box.Width}");
+                        Assert.True(whole || Measure("NVRZ\u2026", step) <= name.Box.Width, $"{at}: cut to {name.Box.Width}");
                         Assert.True(whole || w < 100 || (h < 40 && w < (plan.Stale is null ? 120 : 140)) || (plan.Stale is not null && w < 110), $"{at}: cut");
                     }
                 }

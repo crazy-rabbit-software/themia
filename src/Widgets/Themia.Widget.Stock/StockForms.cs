@@ -199,14 +199,17 @@ public static class StockForms
         {
             TypeStep[] sizes = [.. new[] { step.FontSize, FamilyType.Caption.FontSize, ScaleFloor.Text }.Where(s => s <= step.FontSize).Distinct().Select(s => step with { FontSize = s })];
             var at = Array.FindIndex(sizes, s => Wide(text, s) <= room);
-            at = at >= 0 ? at : Array.FindIndex(sizes, s => Wide(Enough(text), s) <= room);
+            at = at >= 0 ? at : Array.FindIndex(sizes, s => Wide(Cut(text, Enough + 1), s) <= room);
             return at >= 0 ? sizes[at] : sizes[^1];
         }
 
-        /// <summary>The least of a name that tells it apart, as it reads cut: five letters.</summary>
-        private static string Enough(string text) => text.Length > 6 ? $"{text[..5]}\u2026" : text;
+        /// <summary>The letters of a long name that tell it apart; one more is kept where a smaller type has the room.</summary>
+        private const int Enough = 4;
 
-        private bool Tells(string text, TypeStep step, double room) => Wide(Enough(text), Fit(text, step, room)) <= room;
+        /// <summary>A name as it reads cut to its first <paramref name="letters"/>.</summary>
+        private static string Cut(string text, int letters) => text.Length > letters + 1 ? $"{text[..letters]}\u2026" : text;
+
+        private bool Tells(string text, TypeStep step, double room) => Wide(Cut(text, Enough), Fit(text, step, room)) <= room;
 
         /// <summary>The subject, by <see cref="Fit"/>.</summary>
         private double Subject(string text, TypeStep step, ColourRole role, double x, double y, double room) => Name(text, Fit(text, step, room), role, x, y, room);
@@ -438,12 +441,11 @@ public static class StockForms
             return Done(StockForm.Figure);
         }
 
-        /// <summary>A figure longer than the least card is wide: as large as it stands whole, never under the least legible type.</summary>
+        /// <summary>A figure longer than the least card is wide: in the least legible type where its own does not hold it, nothing between.</summary>
         private StockWords[] Smallest(StockWords[] words, double room)
         {
             var word = words[0];
-            var size = Math.Max(ScaleFloor.Text, Math.Floor(word.Step.FontSize * room / Math.Max(1, Room(words))));
-            return [word with { Step = word.Step with { FontSize = size } }];
+            return Room([word]) <= room ? [word] : [word with { Step = word.Step with { FontSize = ScaleFloor.Text } }];
         }
 
         /// <summary>
@@ -497,13 +499,6 @@ public static class StockForms
                     return Done(StockForm.Strip);
                 }
 
-                // The change goes down in type too before the name is left out.
-                if (!Tells(facts.Title, FamilyType.Caption, rest))
-                {
-                    tight = [tight[0] with { Step = tight[0].Step with { FontSize = ScaleFloor.Text } }];
-                    rest = free - RoomOf(tight);
-                }
-
                 // An old answer's glyph goes before the name: with no room for the glyph there is none for a name either.
                 if (!Tells(facts.Title, FamilyType.Caption, rest) || (IsStale && !marks))
                 {
@@ -537,7 +532,7 @@ public static class StockForms
         }
 
         /// <summary>
-        /// [S-21127] A rate in a line too short for the caption's type: both currencies on one line in a smaller type, else on two lines where the card
+        /// [S-21127] A rate in a line too short for the caption's type: both currencies on one line, the words in a smaller type, else on two lines where the card
         /// has the height, else the figure alone, as in the least card. Never one currency without the other, and never a cut code.
         /// </summary>
         private StockPlan Both(double inset)
@@ -548,7 +543,7 @@ public static class StockForms
             foreach (var size in new[] { FamilyType.Caption.FontSize, ScaleFloor.Text })
             {
                 var step = FamilyType.Caption with { FontSize = size };
-                var figure = Rounded(step with { SemiBold = true }, step);
+                var figure = Rounded(CaptionStrong, step); // as large as alone in the least card
                 var name = Wide(facts.Title, step);
                 if (name + mark + FamilySpace.S2 + Room(figure) <= room)
                 {
@@ -589,9 +584,9 @@ public static class StockForms
             var side = Side(W < Of(100) ? FamilySpace.S2 : FamilySpace.Inset);
             StockWords[] last = facts.Third.Length > 0 ? Say(facts.Third, FamilyType.Caption, facts.ThirdRole, facts.Third == facts.Tight ? facts.TightHeld : null) : Rounded(CaptionStrong);
             var marks = Marks(last);
-            if (marks && RoomOf(last) + MarkRoom > W - (2 * side))
+            if (RoomOf(last) + (marks ? MarkRoom : 0) > W - (2 * side))
             {
-                side = Side(FamilySpace.S1); // the glyph before the wider inset
+                side = Side(FamilySpace.S1); // the last line in its own type, and its glyph, before the wider inset
             }
 
             var room = W - (2 * side);
