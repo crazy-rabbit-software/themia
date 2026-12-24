@@ -80,7 +80,7 @@ public static class FactPictures
     public static double Small(FactPicture? picture, double width) => picture switch
     {
         FactRail or FactSteps => BarHigh,
-        FactScale => width < 80 ? 0 : BarHigh,
+        FactScale => width < 76 ? 0 : BarHigh,
         FactTicks => Tick,
         FactProbes => width < 80 ? 16 : 20,
         _ => 0,
@@ -130,13 +130,17 @@ public static class FactPictures
                 break;
             case FactScale scale:
                 Scale(parts, scale, x, y, width, role);
-                words.At(0, scale.Start, ColourRole.TextSecondary);
 
-                // The first level's label ends at its mark, the second's starts at its own; the second never without the first.
+                // The first level's label ends at its mark, the second's starts at its own; neither the second nor the start without the first.
                 var first = At(scale, scale.First.At, width) - words.Wide(scale.First.Label);
                 if (words.Free(first, scale.First.Label))
                 {
                     words.At(first, scale.First.Label, ColourRole.TextSecondary);
+                    if (words.Free(0, scale.Start))
+                    {
+                        words.At(0, scale.Start, ColourRole.TextSecondary);
+                    }
+
                     var second = At(scale, scale.Second.At, width);
                     if (words.Free(second, scale.Second.Label))
                     {

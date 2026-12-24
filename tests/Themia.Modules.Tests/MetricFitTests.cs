@@ -161,8 +161,8 @@ public sealed class MetricFitTests
     {
         foreach (var kind in Metrics().Select(m => m.Kind))
         {
-            FactPlans.Hold(MetricRules.Plain(kind, kind.Class == FactClass.Constant ? "Local Disk" : "1,024.5 MB/s"), kind.Gauge);
-            FactPlans.Hold(MetricRules.Unread(kind, "No connection"));
+            FactPlans.Hold(MetricRules.Plain(kind, kind.Class == FactClass.Constant ? "Local Disk" : "1,024.5 MB/s"), kind.Gauge, turns: true);
+            FactPlans.Hold(MetricRules.Unread(kind, "No connection"), turns: true);
         }
     }
 

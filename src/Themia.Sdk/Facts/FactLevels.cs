@@ -49,12 +49,12 @@ public static class FactLevels
         => onBattery && MeterPressures.For(PressureScale.Charge, charge) == MeterPressure.Critical ? Say(locale, Str.Facts_Level_Low, ColourRole.Critical) : null;
 
     /// <summary>What a battery still holds of what it held when new.</summary>
-    public static FactLevel Health(Locale locale, double share) => (MeterPressures.AsRead(share) * 100) switch
+    public static FactLevel Health(Locale locale, double share) => Among(locale, [Str.Facts_Level_Good, Str.Facts_Level_Worn, Str.Facts_Level_Poor], (MeterPressures.AsRead(share) * 100) switch
     {
         >= HealthWorn => Say(locale, Str.Facts_Level_Good),
         >= HealthPoor => Say(locale, Str.Facts_Level_Worn, ColourRole.Caution),
         _ => Say(locale, Str.Facts_Level_Poor, ColourRole.Critical),
-    };
+    });
 
     public static FactLevel CpuTemperature(Locale locale, double celsius) => Heat(locale, celsius, CpuWarm, CpuHot);
 
@@ -66,32 +66,35 @@ public static class FactLevels
     private static FactLevel Heat(Locale locale, double celsius, double warm, double hot)
     {
         var read = Math.Round(celsius, MidpointRounding.AwayFromZero);
-        return read >= hot ? Say(locale, Str.Facts_Level_Hot, ColourRole.Critical)
+        return Among(locale, [Str.Facts_Level_Normal, Str.Facts_Level_Warm, Str.Facts_Level_Hot], read >= hot ? Say(locale, Str.Facts_Level_Hot, ColourRole.Critical)
             : read >= warm ? Say(locale, Str.Facts_Level_Warm, ColourRole.Caution)
-            : Say(locale, Str.Facts_Level_Normal);
+            : Say(locale, Str.Facts_Level_Normal));
     }
 
     /// <summary>A processor's speed against its base: at it within 3 %. A base not known says nothing.</summary>
     public static FactLevel? Speed(Locale locale, double megahertz, double @base)
         => !(@base > 0) || !double.IsFinite(megahertz) ? null
-            : Say(locale, megahertz > @base * 1.03 ? Str.Facts_Level_Boosting : megahertz < @base * 0.97 ? Str.Facts_Level_BelowBase : Str.Facts_Level_AtBase);
+            : Among(locale, [Str.Facts_Level_Boosting, Str.Facts_Level_BelowBase, Str.Facts_Level_AtBase],
+                Say(locale, megahertz > @base * 1.03 ? Str.Facts_Level_Boosting : megahertz < @base * 0.97 ? Str.Facts_Level_BelowBase : Str.Facts_Level_AtBase));
 
     /// <summary>A mean answer time, as the ping meter's words.</summary>
-    public static FactLevel Latency(Locale locale, double milliseconds) => Math.Round(milliseconds, MidpointRounding.AwayFromZero) switch
+    public static FactLevel Latency(Locale locale, double milliseconds) => Among(locale, [Str.Facts_Level_Quick, Str.Facts_Level_Fine, Str.Facts_Level_Slow, Str.Facts_Level_VerySlow],
+        Math.Round(milliseconds, MidpointRounding.AwayFromZero) switch
     {
         <= 30 => Say(locale, Str.Facts_Level_Quick),
         <= 80 => Say(locale, Str.Facts_Level_Fine),
         <= 150 => Say(locale, Str.Facts_Level_Slow),
         _ => Say(locale, Str.Facts_Level_VerySlow),
-    };
+    });
 
     /// <summary>How much the answers vary: calls stay clean to about 30 ms.</summary>
-    public static FactLevel Jitter(Locale locale, double milliseconds) => Math.Round(milliseconds, MidpointRounding.AwayFromZero) switch
+    public static FactLevel Jitter(Locale locale, double milliseconds) => Among(locale, [Str.Facts_Level_Steady, Str.Facts_Level_Uneven, Str.Facts_Level_Unsteady],
+        Math.Round(milliseconds, MidpointRounding.AwayFromZero) switch
     {
         < 10 => Say(locale, Str.Facts_Level_Steady),
         < 30 => Say(locale, Str.Facts_Level_Uneven),
         _ => Say(locale, Str.Facts_Level_Unsteady),
-    };
+    });
 
     /// <summary>Lost pings of those sent.</summary>
     public static FactLevel? Loss(Locale locale, int lost, int sent)
@@ -105,7 +108,7 @@ public static class FactLevels
     public static FactLevel Uv(Locale locale, double index)
     {
         var level = UvStep(index);
-        return Say(locale, UvWord(level), Colour(AirQualityRules.Tone(level)));
+        return Say(locale, UvWord(level), Colour(AirQualityRules.Tone(level))) with { Held = [.. UvWords(locale).Select(w => new FactWords(w))] };
     }
 
     /// <summary>Which of <see cref="UvWords"/> it is.</summary>
@@ -127,8 +130,20 @@ public static class FactLevels
     public static FactLevel Air(Locale locale, AirQualityScale scale, double index)
     {
         var band = AirQualityRules.Band(scale, Math.Round(index, MidpointRounding.AwayFromZero));
-        return Say(locale, AirWord(scale, band), Colour(AirQualityRules.Tone(band)));
+        return Say(locale, AirWord(scale, band), Colour(AirQualityRules.Tone(band))) with
+        {
+            Short = AirShort(locale, scale, band),
+            Held = [.. Enum.GetValues<AirBand>().Select(b => new FactWords(Strings.Get(locale, AirWord(scale, b)), AirShort(locale, scale, b) ?? string.Empty))],
+        };
     }
+
+    /// <summary>A shorter word for the two longest bands of the US index; null: its word is short enough.</summary>
+    public static string? AirShort(Locale locale, AirQualityScale scale, AirBand band) => (scale, band) switch
+    {
+        (AirQualityScale.Us, AirBand.Third) => Strings.Get(locale, Str.Facts_Level_Us_Band2Short),
+        (AirQualityScale.Us, AirBand.Fifth) => Strings.Get(locale, Str.Facts_Level_Us_Band4Short),
+        _ => null,
+    };
 
     private static Str AirWord(AirQualityScale scale, AirBand band) => scale == AirQualityScale.Us
         ? band switch
@@ -157,7 +172,7 @@ public static class FactLevels
     public static FactLevel Pollen(Locale locale, PollenType type, double grains)
     {
         var level = AirQualityRules.Level(type, grains);
-        return Say(locale, PollenWord(level), level == PollenLevel.High ? ColourRole.Caution : null);
+        return Say(locale, PollenWord(level), level == PollenLevel.High ? ColourRole.Caution : null) with { Held = [.. PollenWords(locale).Select(w => new FactWords(w))] };
     }
 
     private static Str PollenWord(PollenLevel level) => level switch
@@ -173,7 +188,8 @@ public static class FactLevels
         => new(Strings.Format(locale, mean > guide ? Str.Facts_Level_OverGuide : Str.Facts_Level_UnderGuide, ("limit", LocaleFormat.Number(locale, guide, 0))));
 
     /// <summary>A wind in km/h, on Beaufort's scale.</summary>
-    public static FactLevel Wind(Locale locale, double speed) => Math.Round(speed, MidpointRounding.AwayFromZero) switch
+    public static FactLevel Wind(Locale locale, double speed) => Among(locale, [Str.Facts_Level_Wind_Calm, Str.Facts_Level_Wind_Light, Str.Facts_Level_Wind_Moderate, Str.Facts_Level_Wind_Fresh, Str.Facts_Level_Wind_Strong, Str.Facts_Level_Wind_Gale, Str.Facts_Level_Wind_Storm],
+        Math.Round(speed, MidpointRounding.AwayFromZero) switch
     {
         < 2 => Say(locale, Str.Facts_Level_Wind_Calm),
         < 20 => Say(locale, Str.Facts_Level_Wind_Light),
@@ -182,7 +198,7 @@ public static class FactLevels
         < 62 => Say(locale, Str.Facts_Level_Wind_Strong),
         < 89 => Say(locale, Str.Facts_Level_Wind_Gale, ColourRole.Caution),
         _ => Say(locale, Str.Facts_Level_Wind_Storm, ColourRole.Critical),
-    };
+    });
 
     /// <summary>Rain that falls, by the rain's own steps; null: none falls.</summary>
     public static FactLevel? Rain(Locale locale, RainIntensity intensity) => intensity switch
@@ -195,7 +211,8 @@ public static class FactLevels
 
     /// <summary>Where the air's pressure goes: what it changed by in 3 hours, in hPa. A direction, not a judgement.</summary>
     public static FactLevel Pressure(Locale locale, double change)
-        => Say(locale, change <= -1 ? Str.Facts_Level_Falling : change >= 1 ? Str.Facts_Level_Rising : Str.Facts_Level_Steady);
+        => Among(locale, [Str.Facts_Level_Falling, Str.Facts_Level_Rising, Str.Facts_Level_Steady],
+            Say(locale, change <= -1 ? Str.Facts_Level_Falling : change >= 1 ? Str.Facts_Level_Rising : Str.Facts_Level_Steady));
 
     private static ColourRole? Colour(AirTone tone) => tone switch
     {
@@ -203,6 +220,9 @@ public static class FactLevels
         AirTone.Critical => ColourRole.Critical,
         _ => null,
     };
+
+    /// <summary>[S-21976] <paramref name="level"/> with the room of every word its reading can get.</summary>
+    private static FactLevel Among(Locale locale, IReadOnlyList<Str> words, FactLevel level) => level with { Held = [.. words.Select(w => new FactWords(Strings.Get(locale, w)))] };
 
     private static FactLevel Say(Locale locale, Str word, ColourRole? colour = null) => new(Strings.Get(locale, word), colour);
 }

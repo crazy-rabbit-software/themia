@@ -12531,12 +12531,14 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   (`FactFigure.Of`, `FactFigure.Percent`, `FactLine.Of`, `FactSay.In`/`Since`/`Until`), since when an old reading holds (`FactCard.Stale`),
   an hour on the axis (`FactHours`).
 - **[S-21962]** **Eight forms by box**, tested in this order: under 30 wide, or under 60 by under 40, the figure alone; under 60 wide a tag over
-  it; under 50 high one line (from 260 wide with the context between); 60 to 99 wide tag, figure, meaning; 100 to 259 wide under 88 high two
+  it; under 50 high one line (from 260 wide with the context
+  between; where name and figure do not fit side by side and it is 32 high, the tag over the figure; its sides grow from 4 at 100 wide to 12 at 116); 60 to 99 wide tag, figure, meaning (4 in from the
+  sides at 60 wide, 8 from 68, whatever the name); 100 to 259 wide under 88 high two
   lines, else the stack; from 260 wide the head of 60 under 130 high, and the larger head from there. Test `FactCardPlanTests.S21962_`.
 - **[S-21963]** **The figure** is its numbers strong and their units regular and secondary. Its step grows with the box: Caption, Body strong,
   Title, Big 28 (a number only; a word, a date and an address never over Title). A formatted text is split by `FactFigure.Read`.
-- **[S-21964]** **The context** is a line of pieces joined by commas, each once: a piece the card has said already (its figure, its note) is
-  left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike).
+- **[S-21964]** **The context** is a line of pieces joined by commas, each once: a piece the card has said already (its figure, its note,
+  the level's word in "Fair 25") is left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike).
 - **[S-21965]** **Seven pictures**, one slot of 34 under the head and one of 60 wide under the figure: the rail, the scale with its two levels,
   the steps, the day or week track, the moon's cycle, the ping's ticks and probes (`FactPictures`). A picture answers something the words do
   not; a kind has one, or none.
@@ -12544,18 +12546,23 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   rows stand in a column of their own. Rows are 30 high (`FactRowsView`); where one needs a shorter name all take theirs.
 - **[S-21967]** **One graph a card**: its history (the meters' plot, `MeterPlot`), or what is expected (`FactCourse`: the weather group's hour
   graph on a fixed or stepped scale, now on the inset, a limit across it, the highest and the lowest written). A graph of something else than
-  the fact stands from 200 high only, after everything else.
+  the fact stands from 200 high only, after everything else. It begins under what is over it and takes the rest to the foot, so no bare room
+  stands between them; the small picture of a narrow card follows its lines the same way.
 - **[S-21968]** **One table of levels** (`FactLevels`): every judging word and colour of the one-fact cards, with where it begins and why, in one
-  file. A colour is only ever past a level. Tests `FactLevelsTests.S21968_`.
+  file, a long one with a shorter one. A colour is only ever past a level. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
 - **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only context, no picture, rows or graph. An old reading
   kept: the figure stays and "From 8:12 AM" with the warning mark takes the note's place. A real error with nothing held is the message base
   ([S-18673]). The pointer's words say everything the card would.
+- **[S-21976]** **A card is laid by its widest value, never by the present one**, so its form, its lines and its wordings stay while the
+  value moves. A figure, a phrase and a row say how wide they can get (`Held`, and `HeldNames`
+  for a name that holds a day), a level's word has the room of every word its reading can get
+  (`FactLevels`); the present text is written in that room. Without it a text is as wide as it is. Tests `FactCardPlanTests.S21976_`.
 - **[S-21970]** **Two styles**: **Card** and, on a drive's used and free and a battery's health only (a share of a whole that does not change),
   **Gauge** (natural 160 x 130; the arc in the level's colour, a mark at each level, the figure and the name; under 100 x 90 it is the card).
   Only those three configs have a style (`IMetricStyle`); every other card has none, in its config or on its page. Tests `MetricRulesTests.S21970_`, `MetricFitTests.S21970_`.
 - **[S-21971]** **A card reads what its box shows.** `FactReach.Of(class, width, height)` is the most a box may show; the view hands it to the family
-  when it changes, which holds the feeds of that and lets go of the rest, never faster than before. A place's hours are asked by the card with
-  the graph, never by the background sync.
+  when it changes, which holds the feeds of that and lets go of the rest, never faster than before. A place's hours are asked by the card
+  as soon as it says a sentence ("up to 13° at 3 PM"): one cached request a place, never by the background sync.
 - **[S-21972]** **The styles that went** (thin row, row, tile, graph behind, graph below) load as Card in the box they were saved with, logged
   (`MetricStyles`, [S-21330]); on a kind without a style the key itself, a stored trend and chart type are unknown keys, dropped loudly. Tests
   `MetricFitTests.S21972_`.
@@ -12564,7 +12571,10 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   (`SharedSettings.MetricSpan`). Tests `MetricRulesTests.S21973_`, `MetricFitTests.S21973_`.
 - **[S-21974]** **What every record must hold in every box** is one shared check (`tests/Shared/FactPlans.cs`, `FactPlans.Hold`): the scheme's 50 boxes, on
   a card and on a transparent one: every part inside, no text over another, the same inset left and right, whole DIPs, nothing the reach did
-  not announce.
+  not announce. **A box that contains another never says less than it** (`FactPlans.NeverLess`: every ten from 20 to 800 both ways, and one DIP
+  either side of every turn): a form says only what the next larger one says too, and the first piece of a context that has no room ends it.
+  Lines of words begin at the top inset and bare room stays at the foot; a time and a figure stand whole, only a name may end in an ellipsis.
+  A row too wide for its card, a second line of context and a larger figure keep their place free, so none pushes a row out when it comes.
 - **[S-19400]** *(Retired 2026-12-23, the one card of [S-21960]: a metric is no item of the item bases; its styles are Card and, for three kinds, Gauge, [S-21970].)* **A single metric is one item of the item bases, in a style** (WR-89, owner, 2026-12-14, asked "Single metrics
   (82 widgets such as Humidity, CPU temperature, Battery health). Today: a one-line row at 30 tall that turns into a big centred
   readout when you make it taller. Move them all onto the bases: the thin row by default (it looks like today's 30-tall row), row,

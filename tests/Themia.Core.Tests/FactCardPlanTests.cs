@@ -78,16 +78,86 @@ public sealed class FactCardPlanTests
     [Fact]
     public void S21974_every_class_and_state_holds_in_every_box()
     {
-        FactPlans.Hold(Full());
-        FactPlans.Hold(Full(other: true));
-        FactPlans.Hold(Full() with { Stale = new TimeOnly(8, 12) });
-        FactPlans.Hold(Full() with { Graph = null });
-        FactPlans.Hold(Full(), gauge: true);
-        FactPlans.Hold(Moment());
-        FactPlans.Hold(Constant());
-        FactPlans.Hold(FactCard.Unread(FactClass.Live, ["Precipitation", "Rain"], ["Rain"], new FactWords("No connection", "Offline")));
-        FactPlans.Hold(new FactCard(FactClass.Live, ["PC up time"], [FactFigure.Of(new TimeSpan(2, 5, 0))]));
+        (FactCard Card, bool Gauge)[] cards =
+        [
+            (Full(), false),
+            (Full(other: true), false),
+            (Full() with { Stale = new TimeOnly(8, 12) }, false),
+            (Full() with { Graph = null }, false),
+            (Full(), true),
+            (Moment(), false),
+            (Constant(), false),
+            (FactCard.Unread(FactClass.Live, ["Precipitation", "Rain"], ["Rain"], new FactWords("No connection", "Offline")), false),
+            (new FactCard(FactClass.Live, ["PC up time"], [FactFigure.Of(new TimeSpan(2, 5, 0))]), false),
+        ];
+        Assert.All(cards, c => FactPlans.Hold(c.Card, c.Gauge));
     }
+
+    [Fact]
+    public void S21976_a_card_is_laid_by_its_widest_value_not_by_the_present_one()
+    {
+        FactPlans.Same(Rate("8.9", "Friday", "Fri", "4%"), Rate("888", "Wednesday", "Wed", "100%"), text => text
+            .Replace("888", "8.9").Replace("Wednesday", "Friday").Replace("Wed", "Fri").Replace("100%", "4%"));
+
+        static FactCard Rate(string rate, string day, string brief, string share) => Full() with
+        {
+            Names = ["Download"],
+            Tags = ["Down"],
+            Figures = [FactFigure.Of(rate, " MB/s") with { Held = [FactFigure.Of("888", " MB/s")] }],
+            Context = [Until(day, brief, Until("Wednesday", "Wed")), "board sensor"],
+            Rows = [Row("Share of all", share) with { Held = "100%" }, .. Full().Rows],
+        };
+
+        static FactWords Until(string day, string brief, params IReadOnlyList<FactWords> held) => new($"until {day} evening", $"until {brief}") { Held = held };
+    }
+
+    [Fact]
+    public void S21976_a_name_that_holds_a_day_has_the_widest_days_room()
+    {
+        FactPlans.Same(Wind("Friday", "Fri"), Wind("Wednesday", "Wed"), text => text.Replace("Wednesday", "Friday").Replace("Wed", "Fri"));
+
+        static FactCard Wind(string day, string brief) => Full() with
+        {
+            Names = [$"Wind, {day}", $"Wind, {brief}"],
+            HeldNames = ["Wind, Wednesday", "Wind, Wed"],
+            Tags = ["Wind"],
+            Rows = [Row(day, "12 km/h") with { Row = new Themia.Sdk.Cards.FactRow(day, Themia.Sdk.Cards.FactValue.Figure("12 km/h")) { Shorter = [brief] }, HeldNames = ["Wednesday", "Wed"] }, .. Full().Rows],
+        };
+    }
+
+    [Fact]
+    public void S21976_a_level_has_the_room_of_every_word_its_reading_can_get()
+    {
+        var good = FactLevels.Air(Strings.Current, Themia.Core.Model.AirQualityScale.Us, 20);
+        var worst = FactLevels.Air(Strings.Current, Themia.Core.Model.AirQualityScale.Us, 400);
+        FactPlans.Same(At(good), At(worst), text => text.Replace(worst.Word!, good.Word!, StringComparison.CurrentCultureIgnoreCase));
+
+        static FactCard At(FactLevel level) => Full() with { Level = level };
+    }
+
+    [Theory]
+    [InlineData(299, 25, 26)]
+    [InlineData(400, 25, 26)]
+    public void S21974_a_higher_line_says_what_a_lower_one_does(double width, double low, double high)
+        => FactPlans.Grows(Full(), (width, low), (width, high));
+
+    [Fact]
+    public void S21974_a_card_keeps_its_name_where_the_tag_over_the_figure_turns_into_a_line()
+        => FactPlans.Grows(new FactCard(FactClass.Constant, ["Threads"], [FactFigure.Of("3,046")]) { Tags = ["Threads"] }, (59, 40), (60, 40));
+
+    [Theory]
+    [InlineData(250)]
+    [InlineData(300)]
+    [InlineData(360)]
+    public void S21974_a_larger_figure_takes_no_row_away(double height)
+        => FactPlans.Grows(Full(), (179, height), (180, height));
+
+    [Theory]
+    [InlineData(90, 70, 99)]
+    [InlineData(90, 80, 99)]
+    [InlineData(100, 99, 110)]
+    public void S21974_a_small_picture_takes_no_words_place(double narrow, double height, double wide)
+        => FactPlans.Grows(Full() with { SmallPicture = new FactScale(20, 110, 64, "20 °C", new FactStop(85, "warm 85"), new FactStop(95, "95 hot")) }, (narrow, height), (wide, height));
 
     [Fact]
     public void S21974_every_box_from_20_to_800_holds_and_a_larger_one_never_says_the_figure_smaller()
@@ -139,6 +209,46 @@ public sealed class FactCardPlanTests
         string[] Named(double width) => [.. FactPlans.Of(card, width, 400).Parts.OfType<FactRowsPart>().SelectMany(r => r.Lines).Select(l => l.Row.Name)];
         Assert.Equal(["First light tomorrow", "Sunrise tomorrow"], Named(400));
         Assert.Equal(["First light", "Sunrise"], Named(190));
+    }
+
+    private static FactCard Air(string name) => new(FactClass.Live, [name], [FactFigure.Of("Fair 25"), FactFigure.Of("25")])
+    {
+        Level = new FactLevel("Fair"),
+        Context = ["PM2.5 the most", "up to 31 at 3 PM"],
+    };
+
+    [Fact]
+    public void S21964_a_word_the_figure_holds_is_not_said_again()
+    {
+        var card = Air("Air quality");
+        Assert.Equal("Air quality · Fair 25 · PM2.5 the most · up to 31 at 3 PM", card.Tooltip);
+        foreach (var (width, height) in FactPlans.Sizes)
+        {
+            var texts = FactPlans.Texts(FactPlans.Of(card, width, height));
+            Assert.True(texts.Count(t => t.Contains("Fair", StringComparison.Ordinal)) <= 1, $"{width}x{height}: {string.Join(" / ", texts)}");
+        }
+
+        FactPlans.NeverLess(card);
+    }
+
+    [Fact]
+    public void S21963_two_figures_written_alike_are_one_and_a_unit_without_room_beside_its_number_opens_the_next_line()
+    {
+        Assert.Equal(FactFigure.Of("4.87", " GHz"), FactFigure.Of("4.87", " GHz"));
+        Assert.NotEqual(FactFigure.Of("4.87", " GHz"), FactFigure.Of("4.87", " MHz"));
+        var pressure = new FactCard(FactClass.Live, ["Air pressure"], [FactFigure.Of("1,013", " hPa")]) { Tags = ["Air"] };
+        Assert.Equal(["Air", "1,013", "hPa"], FactPlans.Texts(FactPlans.Of(pressure, 68, 90)));
+        FactPlans.NeverLess(pressure);
+    }
+
+    [Fact]
+    public void S21962_the_small_stack_keeps_4_at_60_wide_and_8_from_68_whatever_its_name()
+    {
+        foreach (var name in new[] { "UV", "Mugwort" })
+        {
+            double[] sides = [.. new double[] { 60, 68, 99 }.Select(w => FactPlans.Of(Air(name), w, 60).Parts.OfType<FactText>().First(t => t.Spot == FactSpot.Name).Box.X)];
+            Assert.Equal(new double[] { 4, 8, 8 }, sides);
+        }
     }
 
     [Fact]

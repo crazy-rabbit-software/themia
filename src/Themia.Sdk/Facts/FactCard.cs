@@ -42,6 +42,12 @@ public sealed class FactWords
     /// <summary>It keeps its first letter at the start of a line too ("of 931 GB", a unit).</summary>
     public bool AsIs { get; init; }
 
+    /// <summary>
+    /// [S-21976] The same phrase with the widest values it can have ("until Wednesday evening"), each in as many wordings, the longest first: the
+    /// plan gives the phrase their room and writes the present one. None: the phrase is as wide as it is.
+    /// </summary>
+    public IReadOnlyList<FactWords> Held { get; init; } = [];
+
     public static implicit operator FactWords(string words) => new(words);
 
     public override string ToString() => string.Join('|', Ways);
@@ -56,7 +62,33 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
     /// <summary>Whether it says its limit itself ("of 931 GB"): the card then does not say it again.</summary>
     public bool Limited { get; init; }
 
+    /// <summary>[S-21976] The figure with the widest values it can have ("888 MB/s"): the plan gives it their room and writes the present one. None: it is as wide as it is.</summary>
+    public IReadOnlyList<FactFigure> Held { get; init; } = [];
+
     public string Text => string.Concat(Parts.Select(p => p.Number + p.Unit));
+
+    /// <summary>Two figures are one where they are written alike: the list of parts is compared by its parts.</summary>
+    public bool Equals(FactFigure? other) => other is not null && Limited == other.Limited && Parts.SequenceEqual(other.Parts);
+
+    public override int GetHashCode() => Text.GetHashCode(StringComparison.Ordinal);
+
+    /// <summary>Whether it says <paramref name="words"/> itself, as whole words: "Fair 25" says "Fair".</summary>
+    internal bool Says(string words) => Says(Text, words);
+
+    /// <summary>Whether <paramref name="text"/> holds <paramref name="words"/> as whole words.</summary>
+    internal static bool Says(string text, string words)
+    {
+        for (var at = text.IndexOf(words, StringComparison.CurrentCultureIgnoreCase); at >= 0; at = text.IndexOf(words, at + 1, StringComparison.CurrentCultureIgnoreCase))
+        {
+            var end = at + words.Length;
+            if ((at == 0 || !char.IsLetterOrDigit(text[at - 1])) && (end >= text.Length || !char.IsLetterOrDigit(text[end])))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     public static FactFigure Of(string number, string unit = "") => new(new FigurePart(number, unit));
 
@@ -68,7 +100,7 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
     public static FactFigure Percent(double fraction) => Read(Formatting.Percent(Strings.Current, fraction));
 
     /// <summary>The number alone of a one-part figure; null where it has no unit or more parts.</summary>
-    internal FactFigure? Bare => Parts is [{ Unit.Length: > 0 } only] ? Of(only.Number) : null;
+    internal FactFigure? Bare => Parts is [{ Unit.Length: > 0 } only] ? Of(only.Number) with { Held = [.. Held.Select(h => h.Bare).OfType<FactFigure>()] } : null;
 
     /// <summary>
     /// A formatted reading as a figure: every run of digits a number, the rest up to the next its unit ("4:38 PM", "3h 41m", "1,013 hPa").
@@ -109,7 +141,17 @@ public sealed record FactFigure(params IReadOnlyList<FigurePart> Parts)
 }
 
 /// <summary>[S-21968] A fact's place on the one table of levels (<see cref="FactLevels"/>): its word, where the table has one, and the colour past a level.</summary>
-public sealed record FactLevel(string? Word, ColourRole? Colour = null);
+public sealed record FactLevel(string? Word, ColourRole? Colour = null)
+{
+    /// <summary>A shorter word for the same level, where the table has one ("Risky").</summary>
+    public string? Short { get; init; }
+
+    /// <summary>[S-21976] The other words the same reading can get: they all have the widest one's room.</summary>
+    public IReadOnlyList<FactWords> Held { get; init; } = [];
+
+    /// <summary>The word in its wordings, the longest first; null: the level has a colour alone.</summary>
+    public FactWords? Said => Word is { } word ? new FactWords(word, Short is { } brief && brief != word ? brief : string.Empty) { Held = Held } : null;
+}
 
 /// <summary>[S-21966] The mark before a row: 16, where it is the row's data.</summary>
 public abstract record FactLead;
@@ -141,6 +183,12 @@ public sealed record FactLine(Cards.FactRow Row)
 
     /// <summary>It stands though the card says the same figure already: another fact that reads alike.</summary>
     public bool Keeps { get; init; }
+
+    /// <summary>[S-21976] The widest its value can be ("100%"): its name leaves that room. None: the value is as wide as it is.</summary>
+    public string? Held { get; init; }
+
+    /// <summary>[S-21976] The widest each of its names can be, the longest name's first ("Wednesday", "Wed"). None: a name is as wide as it is.</summary>
+    public IReadOnlyList<string> HeldNames { get; init; } = [];
 
     /// <summary>A figure with its unit under <paramref name="name"/>; <paramref name="shorter"/>: shorter names, the longest first. The rows shown take a shorter one all together when one of them needs it.</summary>
     public static FactLine Of(string name, string value, params IReadOnlyList<string> shorter)
@@ -179,6 +227,9 @@ public sealed record FactCauses(string Title, IReadOnlyList<FactLine> Rows, bool
 /// </summary>
 public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IReadOnlyList<FactFigure> Figures)
 {
+    /// <summary>[S-21976] The widest each of <see cref="Names"/> can be, in their order ("Wind, Wednesday"), where a name holds a day. None: a name is as wide as it is.</summary>
+    public IReadOnlyList<string> HeldNames { get; init; } = [];
+
     /// <summary>One or two words for a card under 100 wide, the longest first.</summary>
     public IReadOnlyList<string> Tags { get; init; } = [];
 
@@ -276,7 +327,7 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
             }
 
             Add(Off is null ? Note : null);
-            if (Off is null && Level?.Word is { } word)
+            if (Off is null && Level?.Said is { } word && !word.Ways.Any(Figures[0].Says))
             {
                 Add(word);
             }
