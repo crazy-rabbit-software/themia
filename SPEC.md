@@ -10662,7 +10662,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
 - **[S-12804]** **A clock's and a date's face takes the largest step its card holds** (owner, 2026-11-17: "the clock widget does not stretch
   out to fill the space properly, there is way too much spacing in it"; 2026-11-19: "the clock widget has too big of a space at the top and
   bottom"): each style's plan ([S-21473], [S-21476]) chooses the largest of the family's steps, 136 at most, whose block fits, placed by its digits rather
-  than their line's leading; it is never scaled to a size between two steps.
+  than their line's leading; it is never scaled to a size between two steps. One exception: a clock on a Transparent ground, fitted to its box ([S-21481]).
 - **[S-12805]** **The date is a widget of its own** (owner, 2026-11-17: "the clock widget should not have a date
   style as this should be moved into its own widget"): the clock has no Date style, no date line and no Show date
   (`ClockStyle.Date`, `ClockSetting.Date`, `showDate` gone; its line says a city and how
