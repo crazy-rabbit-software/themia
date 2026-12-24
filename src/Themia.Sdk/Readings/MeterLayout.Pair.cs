@@ -95,7 +95,7 @@ public static partial class MeterLayout
 
             var busy = Busier;
             var brief = _w >= 30 && HeldRate(busy, MeterStep.CaptionStrong, brief: true) <= _w - 3;
-            InTheMiddle(brief ? Rate(busy, MeterStep.CaptionStrong, brief: true) : Figure([Least(busy)], MeterStep.CaptionStrong, ColourRole.TextPrimary), Math.Floor((_h - Small) / 2), Small);
+            InTheMiddle(brief ? Rate(busy, MeterStep.CaptionStrong, brief: true) : Figure([Least(busy)], Fitting(Least(busy)), ColourRole.TextPrimary), Math.Floor((_h - Small) / 2), Small);
         }
 
         /// <summary>Both rates over each other at the end, their marks before them, the name beside them where they keep their units.</summary>

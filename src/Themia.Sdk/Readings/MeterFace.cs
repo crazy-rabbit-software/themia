@@ -7,6 +7,8 @@ namespace Themia.Sdk.Readings;
 /// <summary>[S-20958] The steps a meter's texts stand on: the family's, and no other size.</summary>
 public enum MeterStep
 {
+    /// <summary>9/16 semibold: a figure alone in a card 20 wide, where 12 has no room for three digits.</summary>
+    Least,
     Caption,
     CaptionStrong,
     Body,
@@ -63,6 +65,7 @@ public static class MeterSteps
     /// <summary>The family's step.</summary>
     public static TypeStep Of(MeterStep step) => step switch
     {
+        MeterStep.Least => FamilyType.Caption with { FontSize = FamilyType.Caption.FontSize * 0.75, SemiBold = true },
         MeterStep.Caption => FamilyType.Caption,
         MeterStep.CaptionStrong => FamilyType.Caption with { SemiBold = true },
         MeterStep.Body => FamilyType.Body,

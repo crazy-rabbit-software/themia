@@ -190,7 +190,7 @@ public static partial class MeterLayout
         /// <summary>A figure with its unit on the step's own smaller one.</summary>
         private static List<MeterRun> Figure(IEnumerable<MeterWord> words, MeterStep step, ColourRole role, MeterStep? unit = null)
         {
-            var small = unit ?? (step is MeterStep.Caption or MeterStep.CaptionStrong ? MeterStep.Caption : MeterStep.Body);
+            var small = unit ?? (step <= MeterStep.CaptionStrong ? MeterStep.Caption : MeterStep.Body);
             var runs = new List<MeterRun>();
             foreach (var word in words)
             {
@@ -215,6 +215,9 @@ public static partial class MeterLayout
         /// <summary>The room a figure is held: at its widest value and unit, whatever it is now.</summary>
         private double Held(IEnumerable<MeterWord> words, MeterStep step, MeterStep? unit = null)
             => Wide(Figure(words.Select(w => w with { Value = w.Held ?? FigureTemplate.Of(w.Value), Unit = w.HeldUnit ?? w.Unit }), step, ColourRole.TextPrimary, unit));
+
+        /// <summary>The step of a figure alone: a smaller one where its widest value would run over the card's edge.</summary>
+        private MeterStep Fitting(MeterWord word) => Held([word], MeterStep.CaptionStrong) <= _w - 3 ? MeterStep.CaptionStrong : MeterStep.Least;
 
         /// <summary>The figure as it is written where not even its brief unit has room.</summary>
         private static MeterWord Bare(MeterWord word) => new(word.Least ?? word.Value, Held: word.Held);
@@ -293,7 +296,7 @@ public static partial class MeterLayout
                 InTheMiddle([new(name, MeterStep.Caption, ColourRole.TextSecondary)], y, Small);
             }
 
-            InTheMiddle(Figure([figure], MeterStep.CaptionStrong, f.Role), y + tall - Small, Small);
+            InTheMiddle(Figure([figure], Fitting(figure), f.Role), y + tall - Small, Small);
         }
 
         // ---- [S-20959] under 50 high: one line ---------------------------------------------------------
