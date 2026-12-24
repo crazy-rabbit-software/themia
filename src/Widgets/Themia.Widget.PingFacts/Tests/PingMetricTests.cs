@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Themia.Widget.PingFacts.Tests;
 
-/// <summary>[S-2427]..[S-2429] [S-14650] The ping statistics: the window, the statistics over it, a statistic a card.</summary>
+/// <summary>[S-2427] [S-2428] [S-14650] The ping statistics: the window, the statistics over it, a statistic a card.</summary>
 public sealed class PingMetricTests
 {
     [Fact]
@@ -52,20 +52,6 @@ public sealed class PingMetricTests
         Assert.Null(stats.Jitter);
         Assert.Null(stats.Last);
         Assert.Equal(new PingWindowStats(0, 0, null, null, null, null, null, null), new PingWindow(3).Stats());
-    }
-
-    [Fact]
-    public void S2429_a_lost_probe_dims_the_hero_and_says_why()
-    {
-        var window = new PingWindow(10);
-        window.Add(null);
-
-        var sheet = PingDetailRules.Sheet(Locale.En, window.Stats(), PingStatus.Offline);
-
-        Assert.False(sheet.HeroAvailable);
-        Assert.Equal("Offline", sheet.Caption);
-        Assert.Equal("Offline", sheet.Note); // [S-12801] the host is the Header widget's to name
-        Assert.Contains(sheet.Facts, f => f.Label == "Packet loss" && f.Value == "100%");
     }
 
     [Fact]

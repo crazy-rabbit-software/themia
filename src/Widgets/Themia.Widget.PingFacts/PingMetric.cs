@@ -97,7 +97,7 @@ public abstract class PingMetricConfig(string key) : MetricConfig, IReadsSystem,
 /// prober for the host, the one a ping meter on that host charts; the window is the prober's history, so the figure
 /// survives a view switch.
 /// </summary>
-internal sealed class PingMetricPart(string key) : SystemMetricPart
+internal sealed partial class PingMetricPart(string key) : SystemMetricPart
 {
     private PingMetricConfig? _config;
     private ISeriesWatch? _watch;
@@ -128,7 +128,7 @@ internal sealed class PingMetricPart(string key) : SystemMetricPart
         Show();
     }
 
-    /// <summary>[S-2427] [S-2428] The statistic over the newest probes the window holds.</summary>
+    /// <summary>[S-22340] The statistic over the newest probes the window holds, and the hour behind it where the box shows that.</summary>
     private void Show()
     {
         if (_host is not { } host || _watch is not { } watch || _config is not { } config)
@@ -136,14 +136,8 @@ internal sealed class PingMetricPart(string key) : SystemMetricPart
             return;
         }
 
-        var stats = new PingWindow(config.EffectiveWindow);
-        foreach (var point in watch.History(config.EffectiveWindow))
-        {
-            stats.Add(point.Answer);
-        }
-
-        var held = stats.Stats();
-        host.Present(MetricRules.Plain(PingKinds.Of(key), PingDetailRules.Sheet(Strings.Current, held, PingStats.Status(watch.Count > 0, held.Last is not null))));
+        var points = watch.History(PingCards.Wanted(key, config.EffectiveWindow, host.Reach));
+        host.Present(PingCards.Of(Strings.Current, key, new PingRead(config.EffectiveHost, config.EffectiveWindow, points, watch.Added)));
     }
 
     public override void Detach()
