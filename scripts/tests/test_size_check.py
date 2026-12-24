@@ -162,6 +162,12 @@ class Growing(unittest.TestCase):
     def grown(self, *cards):
         return [(cards[n]['tier'], f['what'], f['level']) for n, f in check.growth(list(cards))]
 
+    def test_S20605_a_text_of_two_lines_does_not_prove_its_words_shown(self):
+        large = card(text('Send the invoice', kept=9), w=200.0)
+        self.assertEqual([('200x60', 'cuts "Send the invoice", whole in a smaller box', check.FAULT)],
+                         self.grown(card(text('Send the invoice', h=20)), large))
+        self.assertEqual([], self.grown(card(text('Send the invoice', h=40)), large))
+
     def test_S20606_the_words_under_a_figure_are_said_with_it(self):
         small = card(text('78%', y=10, h=28, fs=20), text('charge', y=38, h=16, fs=12, ink={'x': 20.0, 'y': 43.0, 'w': 38.0, 'h': 9.0}), w=60.0)
         self.assertEqual([('100x60', 'says "charge" in fewer words', check.WARNING)], self.grown(small, card(text('left, 78%', fs=20))))

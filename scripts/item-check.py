@@ -71,6 +71,9 @@ PX = 1.0 + TOL  # DIP: items on whole pixels at a fractional scale differ by a p
 SIZES = ['matrix', 'steps', 'range']
 # Kinds whose items are blocks on a day's hours. The dump does not say that an item stands on a time axis, so the kind's name has to.
 TIMED = {'calendarDay'}
+# The kinds whose card is a month's page, a week a line.
+MONTHS = {'calendar'}
+WEEK = 7
 
 
 def near(a, b):
@@ -122,7 +125,9 @@ def judge_column(items, card, ink, found, sliver=0.0, foot=False):
             break
     for a, b in zip(items, items[1:]):
         d = b['y'] - (a['y'] + a['h'])
-        if abs(d) > TOL:
+        # A line of words between two rows (a day's name, a free hour) fills its place.
+        said = any(k['t'] == 'TextBlock' and k['y'] >= a['y'] + a['h'] - TOL and k['y'] + k['h'] <= b['y'] + TOL for k in ink)
+        if abs(d) > TOL and not (d > 0 and said):
             found.append(f"WR-2 {'gap' if d > 0 else 'overlap'} of {abs(d):.1f} between items at {a['y']:.1f} and {b['y']:.1f}")
             break
     first = items[0]
@@ -172,6 +177,32 @@ def judge_day(items, card, ink, found):
     every = []
     judge_column(items, card, ink, every)
     found += [f for f in every if f.startswith('WR-3')]
+
+
+def weeks(items):
+    """The lines of a month's page, seven days each; none for any other grid."""
+    lines = {}
+    for i in items:
+        lines.setdefault(round(i['y']), []).append(i)
+    return [sorted(v, key=lambda i: i['x']) for _, v in sorted(lines.items())] if all(len(v) == WEEK for v in lines.values()) else []
+
+
+def judge_month(lines, card, found):
+    """A month's days are a scale, not a list's items: on the card's inset (after the week numbers, if any), each a seventh wide,
+    line under line in the same columns, laid on whole pixels (one more or less to a day)."""
+    inset = sizing.least_inset(card['w'], card['h'])[0]
+    first, last = lines[0][0]['x'], max(i['x'] + i['w'] for i in lines[0])
+    if first < inset - sizing.SMALL_INSET - PX or last > card['w'] - inset + sizing.SMALL_INSET + PX:
+        found.append(f"a month's days inside the inset: {first:.1f}..{last:.1f} of {card['w']:.1f}")
+    widths = [i['w'] for line in lines for i in line]
+    if max(widths) - min(widths) > 2 * PX:
+        found.append(f"a month's days unlike: {min(widths):.1f}..{max(widths):.1f} wide")
+    if any(abs(i['x'] - o['x']) > PX for line in lines for i, o in zip(line, lines[0])):
+        found.append("a month's weeks not in the same columns")
+    for a, b in zip(lines, lines[1:]):
+        if b[0]['y'] - (a[0]['y'] + a[0]['h']) < -2 * PX:
+            found.append(f"a month's weeks over one another at {b[0]['y']:.1f}")
+            break
 
 
 def optimal(items, found):
@@ -281,7 +312,9 @@ def judge(card, kind=None):
         sliver = sliver_of(card, kind)
         # What stands over a group: the ink outside the items and the other groups' items (a list over its add row).
         over = card.get('ink', []) + [i for k, v in groups.items() if k != g for i in v]
-        if kind in TIMED:
+        if kind in MONTHS and weeks(items):
+            judge_month(weeks(items), card, found)
+        elif kind in TIMED:
             judge_day(items, card, over, found)
         elif axis == 'column':
             judge_column(items, card, over, found, sliver=sliver[0], foot=footed(items, card, groups, g))
@@ -543,9 +576,19 @@ def self_test():
     if not day('calendarDay') or day('tasks'):
         failed += 1
         print('FAIL a day\'s blocks on its hours')
+    def month(step=39.4, x=12.0, line=26.7):
+        days = [{'t': 'Border', 'g': 0, 'x': x + d * step, 'y': 52 + w * line, 'w': step, 'h': 27.3} for w in range(5) for d in range(7)]
+        return [f for g in judge({'w': 300.0, 'h': 230.0, 'items': days, 'ink': []}, 'calendar') for f in g['findings']]
+    if month() or not month(x=2.0) or not month(line=20.0):
+        failed += 1
+        print('FAIL a month\'s days on the inset')
+    parted = {'w': 200.0, 'h': 300.0, 'items': [row(0, w=200.0), row(60, w=200.0)], 'ink': [{'t': 'TextBlock', 'x': 12, 'y': 36, 'w': 60, 'h': 20, 'tx': 'Tomorrow'}]}
+    if any(g['findings'] for g in judge(parted, 'calendar')) or not any(g['findings'] for g in judge(dict(parted, ink=[]), 'calendar')):
+        failed += 1
+        print('FAIL a day\'s name between two rows')
     count, bad = messages.self_test()
     failed += bad
-    print(f'item-check self-test: {len(cases) + 2 + count - failed} of {len(cases) + 2 + count} passed')
+    print(f'item-check self-test: {len(cases) + 4 + count - failed} of {len(cases) + 4 + count} passed')
     sys.exit(1 if failed else 0)
 
 
