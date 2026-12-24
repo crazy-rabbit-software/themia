@@ -15311,7 +15311,8 @@ module's `FenceTests`.
   on a wallpaper, so a nearly full drive's and a low battery's words are semibold in the name's own ink.
 - **[S-21772]** **The level** stands 2 under the words, 4 high, as wide as the picture (beside a name to 8 before the edge): a drive's
   what is used, a battery's what is left. On the wallpaper it brings its own ground, the same in either theme (a dark bed, a light
-  hairline, the dark theme's accent, caution and critical); in a fence's cell it stands on the theme's rail. No value, no level.
+  hairline, the dark theme's accent, caution and critical); in a fence's cell it stands on the theme's rail. In a fence's Horizontal list it keeps 4 clear
+  of the scroll bar along the icons' foot. No value, no level.
   Tests `DeskThingCellTests.S21770_`.
 - **[S-21773]** **Away**: the picture is faded as a cut icon's ([S-5605]), also where a drag or a rolled-up fence draws it small, the
   words say why and there is no level; the name and the words are never faded. A share out of reach has Windows' own crossed

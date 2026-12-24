@@ -49,6 +49,24 @@ public sealed class DeskThingCellTests
         Assert.Equal(new DipRect(x, y, width, 4), places.Level);
     }
 
+    [Fact]
+    public void S21772_the_level_is_clear_of_a_horizontal_lists_scroll_bar()
+    {
+        foreach (var size in Enum.GetValues<DesktopIconSize>())
+        {
+            foreach (var layout in Enum.GetValues<DesktopIconLayout>())
+            {
+                var look = Cell(size, layout) with { Kind = ItemStyle.RowList };
+                var box = look.Cell;
+                var places = DeskThingCell.Of(look, box.Width, box.Height, level: true);
+
+                // The bar is 4 high on the foot of the box.
+                Assert.True(places.Level!.Value.Bottom <= box.Height - 4 - 4, $"{size} {layout}");
+                Assert.True(places.Answer is not { } answer || places.Level.Value.Y >= answer.Bottom || places.Level.Value.X >= answer.Right, $"{size} {layout}");
+            }
+        }
+    }
+
     [Theory]
     [InlineData(ItemDensity.Compact, 30, 5, 7, 13)]
     [InlineData(ItemDensity.Dense, 40, 2, 22, 28)]

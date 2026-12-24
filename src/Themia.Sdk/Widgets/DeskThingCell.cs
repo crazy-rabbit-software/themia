@@ -74,12 +74,14 @@ public static class DeskThingCell
                 level && beside ? new(right - RowLevel, under + ((line - FamilyShape.Track) / 2), RowLevel, FamilyShape.Track) : null);
         }
 
+        // [S-21772] A Horizontal list's scroll bar runs along the foot of its icons: the level keeps clear of it.
+        var lowest = height - FamilyShape.Track - (look.Kind == ItemStyle.RowList ? FamilySpace.S1 + FamilySpace.S1 : 0);
         switch (look.Layout)
         {
             case DesktopIconLayout.IconOnly:
             {
                 var (left, foot) = ((width - side) / 2, ((height - side) / 2) + side + DesktopCell.Gap);
-                return new(new(left, foot, side, 0), null, level ? new(left, foot, side, FamilyShape.Track) : null);
+                return new(new(left, foot, side, 0), null, level ? new(left, Math.Min(foot, lowest), side, FamilyShape.Track) : null);
             }
 
             case DesktopIconLayout.Beside:
@@ -92,7 +94,7 @@ public static class DeskThingCell
                 var foot = top + (2 * line) + DesktopCell.Gap;
                 if (foot + FamilyShape.Track + DesktopCell.BesideInset <= height)
                 {
-                    return new(new(x, top, room, line), new(x, top + line, room, line), level ? new(x, foot, right - x, FamilyShape.Track) : null);
+                    return new(new(x, top, room, line), new(x, top + line, room, line), level ? new(x, Math.Min(foot, lowest), right - x, FamilyShape.Track) : null);
                 }
 
                 // Small: no room under the words, so the level ends the answer's line.
@@ -110,7 +112,7 @@ public static class DeskThingCell
                 return new(
                     new(DesktopCell.SideInset, top, room, line),
                     new(DesktopCell.SideInset, top + line, room, line),
-                    level ? new((width - side) / 2, top + (2 * line) + DesktopCell.Gap, side, FamilyShape.Track) : null);
+                    level ? new((width - side) / 2, Math.Min(top + (2 * line) + DesktopCell.Gap, lowest), side, FamilyShape.Track) : null);
             }
         }
     }
