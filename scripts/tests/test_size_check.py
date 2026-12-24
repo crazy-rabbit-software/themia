@@ -192,7 +192,7 @@ class Growing(unittest.TestCase):
             self.assertEqual(faults, len(found), found)
 
     def test_S20602_a_dial_the_facts_do_not_describe_warns(self):
-        found = self.grown(card(text('10:42'), w=40.0, h=20.0), card(w=60.0, h=60.0))
+        found = self.grown(card(text('10:42'), w=40.0, h=20.0), card(w=60.0, h=60.0, items=[{'t': 'Border', 'g': 0, 'x': 0, 'y': 0, 'w': 60, 'h': 60}]))
         self.assertEqual([check.WARNING], [level for _, _, level in found])
 
     def test_S20602_a_list_in_place_of_a_headline_warns_of_its_words_alone(self):

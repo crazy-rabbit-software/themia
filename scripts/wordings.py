@@ -3,7 +3,8 @@ a larger box never says less. What this module decides is when two wordings are 
 
 - a line has a ladder of wordings, each the same thing said shorter ("in the last hour" / "Last hour", "Traded" / "Last trade",
   "on Thu" / "on Thursday"), so a larger card may say it in other words of the same stem, in another order, without the little
-  words, and longer; never shorter: "Sat" where the smaller box says "Saturday" is a loss;
+  words, and longer. Said in fewer words there ("Sat" for "Saturday", "4 left" for "4 left today") it is a lower rung of the same
+  line: no fact lost, but a wording the larger card had room for (`Said.shorter`: a warning);
 - a figure is rounded where the box is small ("-1.6%" / "-1.57%", "5h" / "5h 56m", "419" / "418.62"): the same figure, less
   exact. The other way round it is a loss;
 - two wordings that share no word are one fact only where the app says so in one place: LADDERS, each with its source.
@@ -21,6 +22,7 @@ LADDERS = (
     {'offline', 'no answer'},  # ping: a host that is silent (Locales/ping: ping.offline, ping.noAnswer)
     {'no wireless', 'every radio is off'},  # airplane mode (Locales/toggles: toggles.fact.noWireless, .noRadio)
 )
+DAYS = {'mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'}
 ENDINGS = ('ing', 'ed', 'es', 'er', 'ly', 'd', 'e', 'r', 's', 'y')
 TOKEN = re.compile(r'(?P<clock>\d{1,2}:\d{2})|(?P<number>\d+(?:[.,]\d+)*)|(?P<word>[^\W\d_]+)')
 THOUSANDS = {'k': 1e3, 'm': 1e6}
@@ -30,7 +32,8 @@ def tokens(text):
     """A text as its clock times ('clock', minutes), figures ('number', value, decimals) and words ('word', the word, whether
     it is a unit set against its figure)."""
     out, end = [], None
-    for m in TOKEN.finditer(text.casefold()):
+    # A degree's scale is the setting's, not the reading's.
+    for m in TOKEN.finditer(re.sub(r'°\s?[cf]\b', '°', text.casefold())):
         if m['clock']:
             hours, minutes = m['clock'].split(':')
             out.append(('clock', int(hours) * 60 + int(minutes)))
@@ -64,6 +67,7 @@ class Said:
     """What a card says, ready to be asked for the texts of a smaller one."""
 
     def __init__(self, texts):
+        self.texts = list(texts)
         self.lines = [' '.join(re.findall(r'\w+', t.casefold())) for t in texts]
         found = [t for text in texts for t in tokens(text)]
         self.words = {t[1] for t in found if t[0] == 'word'}
@@ -93,11 +97,29 @@ class Said:
                 out.append(f'{token[1]:.{token[2]}f}')
         return out
 
+    def shorter(self, text):
+        """Whether one line here says the text with words left out or cut short and all its figures: a lower rung of the same line
+        ("4 left" for "4 left today", "Moderate on Sat"). A figure left without any word of its own ("4") is no rung of it."""
+        gone = set(self.missing(text))
+        if any(any(c.isdigit() for c in word) for word in gone):
+            return False
+        asked = [t for t in tokens(text) if t[0] != 'word' or t[1] not in LITTLE]
+        for line in self.texts:
+            here = Said([line])
+            left = here.missing(text)
+            kept = [t for t in asked if t[0] != 'word' or t[1] not in left]
+            words = [t for t in tokens(line) if t[0] == 'word' and not t[2]]
+            if kept and words and not any(any(c.isdigit() for c in word) for word in left):
+                return True
+        return False
+
     def word(self, word, unit):
         if word in self.words or len(word) >= 4 and stem(word) in self.stems:
             return True
         if unit and word == 'k':
             return True  # its figure is asked in thousands
+        if word in DAYS and any(w.startswith(word) for w in self.words):
+            return True
         # Shorter there, longer here: "Thu" and "Thursday", a unit's letter and its word.
         return (unit or len(word) >= 3) and any(w.startswith(word) for w in self.words)
 

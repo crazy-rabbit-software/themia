@@ -113,7 +113,6 @@ GRAPHS = set()
 # squares of one fixed size ([S-21941]), never a plot.
 NOT_GRAPHS = {'habitHistory'}
 EDGE = 0.5  # DIP: layout rounding
-PIXELS = 1.4  # DIP: two pixels at 150 %, a letter's blurred side
 LINE = 60  # DIP: the one-line card, whose content a larger one keeps in its top as it stands there
 SMALL_FACE = 100  # DIP: under this wide a lone button stands in the middle
 
@@ -578,7 +577,7 @@ def with_rings(card, layout):
 def inset_findings(w, h, inks):
     """[S-14312] The texts' ink boxes (left, top, right, bottom in the card's DIPs) that stand inside the inset of their side:
     the least the design lets a box of this size have (sizing.least_inset, the size check's), less what the measure may be off by."""
-    across, down = (inset - max(min(PIXELS, inset / 3), inset / 6) for inset in sizing.least_inset(w, h))
+    across, down = (inset - sizing.allowance(inset) for inset in sizing.least_inset(w, h))
     floors = {'left': across, 'top': down, 'right': across, 'foot': down}
     found = []
     for l, t, r, b, *rest in inks:

@@ -47,6 +47,8 @@ FACES = {'clock', 'date', 'alarm', 'countdown', 'stopwatch', 'pomodoro', 'focusS
 # The kinds whose items' pictures are their content, at the Item size the user chose; and the kind that is a glyph.
 FILES = {'fence', 'folder', 'recentFiles', 'fileQuery'}
 GLYPH_KIND = 'icon'
+# The kinds whose glyph is the reading itself (rain, a moon), 16 or 32 by the form (D3 c; the weather finals name them).
+SKY = {'weatherNow', 'weatherForecast', 'moon'}
 
 STEPS = (12, 14, 20, 28, 40)  # FamilyType.Sizes up to BigCap
 HERO = (68, 96, 136, 192)  # FamilyType's Hero steps
@@ -192,6 +194,9 @@ def largest(c):
     value = f'{name(g)} {size(g):.0f}, {name(line)} {size(line):.0f}'
     if c.repeated or size(g) ** 2 <= max(others):
         return []  # an icon step beside or over a type step is the design's (D3)
+    # Over a sentence in the middle it is that sentence's sign ("Loading", "No events"), at an icon step.
+    if size(g) <= ICONS[1] + OFF and len(c.texts) <= 2 and all(foot(g) <= t['y'] + EVEN for t in c.texts):
+        return []
     button = g.get('btn') or c.card.get('button')
     return [finding('icon', 'a button\'s glyph is the largest thing in the body' if button else 'a glyph is the largest thing in the body',
                     value, WARNING if button else FAULT)]
@@ -262,7 +267,7 @@ def growth(kind, cards):
 
 def grown(kind, little, big):
     out = {}
-    if kind != GLYPH_KIND:
+    if kind != GLYPH_KIND and kind not in SKY:
         # The glyph of a picture that is not there (a note for a cover) is the picture's.
         free = [[g for g in c.glyphs if not any(middle_in(p, g) for p in c.card.get('pictures') or [])] for c in (little, big)]
         for code in {g['gl'] for g in free[0]} & {g['gl'] for g in free[1]}:
@@ -416,6 +421,8 @@ def aligned(c):
         return None
     row = [p for p in c.body + c.leads if min(foot(p), foot(line)) - max(p['y'], line['y']) > 0.3 * min(p['h'], line['h'])
            and not any(middle_in(i, p) for i in c.repeated)]
+    if len(row) > 3:  # a month's days, a scale
+        return None
     left, end = min(c.left(p) for p in row), min(c.right(p) for p in row)
     if centred(left, end):
         # One object (a figure, with a line or a glyph over or under it) stands centred; so does a sentence with its button.
