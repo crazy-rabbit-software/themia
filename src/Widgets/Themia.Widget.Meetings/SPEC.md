@@ -100,10 +100,10 @@ Tests: `Tests/MeetingsTests.cs`, `MeetingCardTests.cs`, `MeetingWordsTests.cs` (
   "style": "list", "density": "Compact" }`, its accounts and calendars kept). The ready-made groups My day and Next meeting stand a
   Meeting over such a list. Tests `MeetingsTests.S16964_`.
 - **[S-16965]** **A new one's size** (`MeetingItems.Sizing`): a List four meetings in its density (root [S-17470]), 300 x 270 in Regular, on a transparent
-  card with the blocks between them (root [S-20059]); a Table 540 x 250; the title bar counted. Test `MeetingsTests.S16961_S16965_`.
+  card with the blocks between them (root [S-20059]); a Table 580 x 250; the title bar counted. Test `MeetingsTests.S16961_S16965_`.
 - **[S-21921]** **The Table's columns** (`MeetingItems.Fields`; root [S-21606]), in the order they matter: Meeting, When, Join (its button says it, no title), Where,
   Length (at its right), With; each stands only where its longest value fits whole beside
-  a name of 168 (`MeetingItems.NameLeast`), which holds the event row's held name whole ([S-21872]). One that runs into another says "Overlaps" where its place
+  a name of 204 (`MeetingItems.NameLeast`), some thirty letters, so none of that length is whole in a narrow table and cut in a wider one. One that runs into another says "Overlaps" where its place
   stands. With leaves with Where, Length with When. Test `MeetingsTests.S21921_`.
 - **[S-21924]** **Too small for a list** (`MeetingItems.Face`, `ListFaceView`; roots [S-21610], [S-22110]): how many are left today ("2 left", "0 left" too; a list of
   the past says none), the next one with its start, under it its day where that is not today, else how long until it, else where; then the ones after it.

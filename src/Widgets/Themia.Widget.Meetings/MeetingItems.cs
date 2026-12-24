@@ -40,8 +40,8 @@ public static class MeetingItems
         new(ItemPart.Note, With, MeetingsStr.Meeting_With.Text(locale)),
     ];
 
-    /// <summary>[S-21921] What a table's name keeps before another column joins it: a name as long as the event row's held one (<see cref="EventRowLayout.HeldName"/>) stands whole in every table.</summary>
-    public const double NameLeast = 14 * FamilySpace.S3;
+    /// <summary>[S-21921] What a table's name keeps before another column joins it: a name of some thirty letters stands whole in every table that has another.</summary>
+    public const double NameLeast = 17 * FamilySpace.S3;
 
     /// <summary>A meeting's fingerprint: its account, its provider's id and its start (an id may be long).</summary>
     public static string Id(CalendarEvent meeting)
@@ -303,12 +303,12 @@ public static class MeetingItems
 
     /// <summary>
     /// [S-16965] A new list, its title bar aside: a List of four meetings in its density, with the blocks between them on a transparent card; a
-    /// Table 540 x 220, wide enough for a held name, when, Join and a held place on either clock.
+    /// Table 580 x 220, wide enough for a name of some thirty letters, when, Join and a held place on either clock.
     /// </summary>
     public static WidgetSizing Sizing(MeetingsConfig config, WidgetGround ground = WidgetGround.Card)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return config.Style == ItemStyle.Table ? WidgetSizing.Of(540, 220) : ItemLayout.Sizing(config, Parts, action: true, ground: ground);
+        return config.Style == ItemStyle.Table ? WidgetSizing.Of(580, 220) : ItemLayout.Sizing(config, Parts, action: true, ground: ground);
     }
 
     /// <summary>[S-16965] How many meetings a new list stands: a day's.</summary>
