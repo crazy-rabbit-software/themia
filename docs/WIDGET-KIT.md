@@ -3214,7 +3214,7 @@ and a cover run edge to edge. A fill at a card corner takes the card's corners (
   cell by cell.
 - **The size check** (`python scripts/size-check.py --exe <exe> --kinds <kind>`; `--styles`, `--states`, `--sizes`, `--theme`
   narrow it): the kind at the matrix and at some 45 boxes between, for what a person finds on the sheet: a blank card, letters
-  cut, content inside the inset, text under 9 and glyphs under 12, a text cut to a stub, a larger card that says less, and how
+  cut, content inside the inset, text under 9 and glyphs under 12, a text cut to a stub, "18 %" for "18%", a larger card that says less, and how
   empty the large boxes are. One table, `TestResults/size-check/sizes.md`, a row a fault with its boxes. `--reference <dir>`
   holds the natural box against an earlier run's `<out>/natural`; `--ground transparent` draws the Transparent card.
 - **The item check** (`scripts/item-check.py`): the owner's rules on repeated items (WR-1..WR-6) at the matrix and round the
@@ -3234,11 +3234,11 @@ It exits 1 on a fault; warnings alone pass.
 
 | Rule | A fault when |
 |---|---|
-| `step` | a text is drawn, with every scale round it, off the type steps 12, 14, 20, 28, 40; or on a Hero step (68 to 192) in a kind that is not in `FACES`, the table at the top of the script |
+| `step` | a text is drawn, with every scale round it, off the type steps 12, 14, 20, 28, 40 (9 only in a box Caption does not fit; a clock on the Transparent card is fitted by whole sizes from 12, [S-21481]); or on a Hero step (68 to 192) in a kind that is not in `FACES`, the table at the top of the script |
 | `icon` | a font glyph is not 16, 32 or 48; a glyph is the largest thing in a body with words; a glyph or an item's picture grows by a larger factor than the largest text. Warnings: a glyph taller than the headline's line, a button's glyph the largest thing, an item's picture taller than the text beside it |
 | `inflate` | in a large box the largest text is more than one step over the natural size's, or the box shows nothing new and only draws larger |
 | `sides` | the body, or a list's rows, stand at another distance from the left than from the right, or off the title's left edge; on a Transparent card, off the card's edge |
-| `flip` | the headline is centred in one box and at the left in another |
+| `flip` | the headline is centred in one box and at the left in another, both 100 wide or more (a narrower form is centred) |
 | `echo` | the body says the title bar's words again |
 
 **Reading its table.** One row is one fault of one look: its rule, what is wrong, then every box it stands in with the value

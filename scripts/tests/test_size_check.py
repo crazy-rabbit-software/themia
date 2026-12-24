@@ -158,6 +158,44 @@ class OneCard(unittest.TestCase):
         self.assertEqual([], check.stubs(card(text('Northern Line', kept=5))))
 
 
+    def test_S20606_english_sets_a_sign_to_its_figure(self):
+        self.assertEqual([], check.signs(card(text('18%'), text('9°'), text('9 °C'))))
+        self.assertEqual(['"18 %", "9 °"'], [f['value'] for f in check.signs(card(text('18 %'), text('9 °')))])
+
+    def test_S20606_three_figures_at_20_wide_and_a_glyph_for_a_figure_are_right(self):
+        self.assertEqual([], check.judge(card(text('100', x=1.6, y=3, w=16.8, h=14, fs=9), w=20.0, h=20.0)))
+        self.assertEqual([], check.judge(card(glyph('E839', x=2, y=2), w=20.0, h=20.0)))
+
+
+class Messages(unittest.TestCase):
+    HEAD = {'x': 0, 'y': 0, 'w': 100, 'h': 30, 'tx': 'Mixer'}
+
+    def at(self, says, w, h, head=False):
+        message = dict({'form': 'stack', 'glyph': {}}, **({'says': says, 'sentence': {}} if says else {}))
+        return card(messages=[message], w=float(w), h=float(h), **({'head': self.HEAD} if head else {}))
+
+    def told(self, *cards):
+        return [(cards[n]['tier'], f['what'], f['level']) for n, f in check.message_growth(list(cards))]
+
+    def test_S20606_where_the_title_bar_arrives_a_message_may_be_a_rung_shorter(self):
+        whole, less, least = 'No output device', 'No output', 'None'
+        small, bar = self.at(whole, 60, 60), self.at(less, 110, 60, head=True)
+        self.assertEqual([], self.told(small, bar, self.at(whole, 200, 100, head=True)))
+        # The next larger box has the whole wording back.
+        self.assertEqual([('200x100', 'the message says it in fewer words', check.WARNING)],
+                         self.told(small, bar, self.at(less, 200, 100, head=True)))
+        self.assertEqual([('110x60', 'the message says it in fewer words', check.WARNING)], self.told(small, self.at(less, 110, 60)))
+        self.assertEqual(['110x60'], [box for box, _, _ in self.told(small, self.at(least, 110, 60, head=True), self.at(less, 20, 100))])
+
+    def test_S20606_the_name_before_a_message_is_the_title_bars_word(self):
+        self.assertEqual([], self.told(self.at('Mixer: No output', 60, 60), self.at('No output', 110, 60, head=True), self.at('No output', 200, 100, head=True)))
+
+    def test_S20606_a_mark_alone_never_follows_words(self):
+        self.assertEqual([('110x60', 'a mark alone where a smaller box says it in words', check.FAULT)],
+                         self.told(self.at('No output', 60, 60), self.at(None, 110, 60, head=True)))
+        self.assertEqual([], self.told(self.at(None, 20, 20), self.at('No output', 60, 60)))
+
+
 class Growing(unittest.TestCase):
     def grown(self, *cards):
         return [(cards[n]['tier'], f['what'], f['level']) for n, f in check.growth(list(cards))]
@@ -217,6 +255,28 @@ class Growing(unittest.TestCase):
         self.assertEqual({"leaves out a small form's own words"}, {what for tier, what, _ in found if tier == '200x90'})
         self.assertEqual({check.WARNING}, {level for tier, _, level in found if tier == '200x90'})
 
+    def test_S20606_a_line_is_a_rung_shorter_where_the_title_bar_arrives(self):
+        small, head = card(text('4 left today'), w=60.0), {'x': 0, 'y': 0, 'w': 110, 'h': 30, 'tx': 'Tasks'}
+        self.assertEqual([('110x60', 'says "4 left today" in fewer words', check.WARNING)], self.grown(small, card(text('4 left'), w=110.0)))
+        self.assertEqual([], self.grown(small, card(text('4 left'), w=110.0, head=head)))
+        self.assertEqual([('110x60', 'loses "4 left today"', check.FAULT)], self.grown(small, card(text('4'), w=110.0, head=head)))
+
+    def test_S21092_the_cover_or_the_title_says_what_is_playing(self):
+        cover = [{'x': 2, 'y': 2, 'w': 16, 'h': 16}]
+        music = lambda *cards, kind='music': [f['what'] for _, f in check.growth(list(cards), kind)]
+        small, line = card(w=20.0, h=20.0, pictures=cover), card(text('Northern Lights'), w=100.0, h=20.0)
+        self.assertEqual([], music(small, line))
+        self.assertEqual(['loses the picture'], music(small, line, kind='photo'))
+        self.assertEqual([], music(card(text('Northern Lights'), w=80.0, h=20.0), card(w=80.0, h=60.0, pictures=cover)))
+        self.assertEqual(['loses "Northern Lights"'], music(card(text('Northern Lights'), w=80.0, h=20.0), card(w=200.0, h=100.0, pictures=cover)))
+        # A least form with both loses the cover like any other box.
+        self.assertEqual(['loses the picture'], music(card(text('Northern Lights'), w=190.0, h=20.0, pictures=cover), card(text('Northern Lights'), w=200.0)))
+
+    def test_S14810_a_line_the_edge_cuts_with_its_row_is_not_cut(self):
+        items = rows(4)
+        last = text('Standup', x=12, y=92, hid=[0, 0, 0, 6])
+        self.assertEqual([], [f for f in self.grown(card(text('Standup'), w=60.0), card(last, items=items, w=200.0, h=100.0)) if 'cuts' in f[1]])
+
     def test_S20602_plots_items_and_the_value(self):
         plot = [{'x': 0, 'y': 30, 'w': 60, 'h': 30}]
         self.assertIn('loses the plot', [what for _, what, _ in self.grown(card(text('1'), w=60.0, plots=plot), card(text('1')))])
@@ -259,6 +319,9 @@ class Pixels(unittest.TestCase):
         cut = {'t': 'RowBlock', 'g': 0, 'x': 0, 'y': 60, 'w': 100, 'h': 14, 'fw': 100, 'fh': 30, 'cut': True}
         p[72:74, 12:28, :3] = 255
         self.assertIn('sliver', check.slivers(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1)['what'])
+        # Faded by its list, what little shows of a third or more of it is the design's.
+        self.assertIsNone(check.slivers(card(items=[dict(cut, op=0.4)], h=80.0), ink.ink_of(p, 1), 1))
+        self.assertIsNotNone(check.slivers(card(items=[dict(cut, y=72, h=8, op=0.4)], h=80.0), ink.ink_of(p, 1), 1))
         p[64:74, 12:28, :3] = 255
         self.assertIsNone(check.slivers(card(items=[cut], h=80.0), ink.ink_of(p, 1), 1))
 

@@ -68,11 +68,20 @@ class Steps(unittest.TestCase):
         self.assertEqual([], check.steps('cpu', card(*[text('31%', fs=s) for s in (12, 14, 20, 28, 40)])))
 
     def test_S20606_a_least_form_under_caption(self):
-        wide = text('Reading', x=4, w=30, fs=10)
+        wide = text('Reading', x=4, w=30, fs=9)
         self.assertEqual([], check.steps('cpu', card(wide, w=40.0, h=20.0)))
         self.assertEqual(STEP, whats(check.steps('cpu', card(wide, w=100.0, h=60.0))))  # Caption fits there
-        self.assertEqual(STEP, whats(check.steps('cpu', card(dict(wide, fs=8.5), w=40.0, h=20.0))))
+        for between in (8.5, 10, 11):  # 12 or 9, nothing between and nothing under
+            self.assertEqual(STEP, whats(check.steps('cpu', card(dict(wide, fs=between), w=40.0, h=20.0))))
         self.assertEqual([], check.steps('airAlder', card(text('Low', fs=68)), one_fact=True))
+
+    def test_S21481_a_clock_on_no_card_is_fitted_to_its_box(self):
+        time = card(text('10:42', fs=57, fx=57), text('AM', x=120, fs=24))
+        self.assertEqual([], check.judge('clock', time, bare=True))
+        self.assertEqual(STEP, whats(check.judge('clock', time)))
+        self.assertEqual(STEP, whats(check.judge('cpu', time, bare=True)))
+        self.assertEqual(STEP, whats(check.judge('clock', card(text('10:42', fs=57.5)), bare=True)))
+        self.assertEqual(STEP, whats(check.judge('clock', card(text('10:42', fs=11)), bare=True)))
 
     def test_S20606_off_a_step(self):
         found = check.steps('cpu', card(text('31%', fs=17.3, set=14), text('CPU', fs=12)))
@@ -265,7 +274,7 @@ class Flip(unittest.TestCase):
         self.assertEqual([], check.flips([self.left(tier='natural', w=300.0), one]))
 
     def test_S20606_the_smallest_forms_and_a_full_line_say_nothing(self):
-        self.assertEqual([], check.flips([self.left(tier='natural'), self.middle(w=50.0), self.middle(w=300.0, h=30.0)]))
+        self.assertEqual([], check.flips([self.left(tier='natural'), self.middle(w=50.0), self.middle(w=90.0), self.middle(w=300.0, h=30.0)]))
         self.assertEqual([], check.flips([self.middle(tier='natural'), card(text('31%', w=176.0))]))
 
 

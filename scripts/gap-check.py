@@ -680,6 +680,11 @@ def self_test():
                                                       ink=[{'t': 'TextBlock', 'x': 12, 'y': 20, 'w': 90, 'h': 20}]), [], False),
         ('words in the middle of what the problem mark leaves', card(80, 20, 4, 4, 24.7, 6.7, ink=[
             {'t': 'TextBlock', 'x': 24.7, 'y': 2, 'w': 12, 'h': 16, 'tx': '9'}, {'t': 'TextBlock', 'x': 58, 'y': 2, 'w': 16, 'h': 16, 'gl': 'E7BA'}]), [], False),
+        # Room the design leaves (the coordinator's ruling, 2026-12-24): under a short list, at air's foot, at music's right before its next form.
+        ('a short list, the room under its last row empty', card(300, 300, 8, 214, 12, 12,
+                                                                 items=[{'t': 'ItemView', 'g': 0, 'x': 0, 'y': 40.0 * n, 'w': 300, 'h': 40} for n in range(2)]), ['contacts'], False),
+        ('air from 100 to 150 high, its foot bare', card(240, 150, 12, 62, 12, 40), ['airQuality'], False),
+        ('music before its next form, 29 % bare at the right', card(200, 60, 12, 12, 12, 58), ['music'], False),
         ('content low in its card', card(300, 100, 40, 12, 12, 40), [], True),
         ('content off its left', card(300, 100, 12, 12, 80, 12), [], True),
         ('a graph a gap under its item', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],

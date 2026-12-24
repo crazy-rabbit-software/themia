@@ -1638,7 +1638,8 @@ module author's guide is docs/WIDGET-KIT.md 16.
   view and Set up row walked element by element (a control's template skipped, its content walked)
   and judged by `FamilyCheck` (a glyph is judged as a glyph: the text inside its `FontIcon` is not
   walked): a text's size, line and weight, a glyph's size (a Hero step only in a one-readout kind,
-  [S-6737]), every padding, margin
+  [S-6737]; 9 only in a least form, a box Caption does not fit, nothing between it and 12 (`FamilyCheck.IsLeast`); a Transparent
+  clock's whole fitted sizes, [S-21481]), every padding, margin
   and spacing on the scale, radii 0, 4 or round, strokes 0, 1, 2 or 4, every solid colour a role (or
   the card's, the item layer's, a data colour, or clear), no text or glyph in the accent.
   `scripts/family-check.ps1` runs it for both themes and fails on any finding (kind, element, rule;
@@ -6162,7 +6163,11 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   over a text, a sliver of an item; content inside the design's inset for that box (`sizing.least_inset`; graphs run edge to edge); a text under
   9 or a glyph under 12; a text cut to fewer than 5 letters; a card that says less than a smaller one, by its facts and not its wording
   (`scripts/wordings.py`, tests `scripts/tests/test_wordings.py`; the same line in fewer words is a warning, another fact in its place a
-  fault). It lists the empty share of the large boxes, never as a finding. Tests
+  fault). One fact in other words is so by a table there, each entry with the app's words it stands for: the day the air changes, a
+  device's type for its name, the span in its short words, a share for its amounts; in music's least forms the cover and the title
+  ([S-21092]). Where the title bar arrives the body pays its height once: a line or a message one rung shorter there is no finding,
+  a mark alone in the place of words always one. An item its list fades at the edge (the dump's `op`, [S-21608]) is a sliver by its
+  share alone. It lists the empty share of the large boxes, never as a finding. Tests
   `CutLettersTests.S20606_`, `scripts/tests/test_size_check.py`. `scripts/design-check.py` holds the same pictures and facts
   (`scripts/cardfacts.py`, the one way to read a card) to the design rules that can be measured (WR-170..WR-174, docs/WIDGET-KIT.md 17.6): type and
   glyphs on their steps, no glyph the largest or the part that grows most, a large box that adds instead of inflating, equal

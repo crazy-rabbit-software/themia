@@ -171,6 +171,8 @@ internal static class FamilyCheckRender
             var accent = FamilyWalk.Accent();
             for (var i = 0; i < cards.Count; i++)
             {
+                // [S-21481] A clock on no card fits its time to its box.
+                var stands = new FamilyCard(cards[i].ActualWidth, cards[i].ActualHeight, kind.Value == "clock" && !cards[i].DrawsSurface);
                 foreach (var root in cards[i].FamilyRoots())
                 {
                     FamilyWalk.Visit(root, fe =>
@@ -178,7 +180,7 @@ internal static class FamilyCheckRender
                         walked++;
                         foreach (var fact in FamilyWalk.Facts(fe))
                         {
-                            foreach (var finding in FamilyCheck.Findings(fact, oneReadout, palette, accent))
+                            foreach (var finding in FamilyCheck.Findings(fact, oneReadout, palette, accent, stands))
                             {
                                 var key = $"{fact.Type} {finding}";
                                 found[key] = found.TryGetValue(key, out var seen) ? (seen.Count + 1, seen.First) : (1, $"{variant} {tiers[i].Name}");

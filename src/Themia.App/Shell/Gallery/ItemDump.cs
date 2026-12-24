@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Widgets;
+using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
@@ -129,7 +130,9 @@ internal static class ItemDump
                     var natural = KitItemFace.FaceOf(row) is { } face && Themia.Sdk.Items.ItemDensities.IsRow(face.Arrangement)
                         ? Themia.Sdk.Items.ItemLayout.RowNatural(Themia.Sdk.Items.ItemDensities.Of(face.Arrangement))
                         : Themia.Sdk.Kit.FamilyShape.RowHeight(row.Lines);
-                    w.WriteNumber("o", Math.Round(ItemSize.Optimal(natural, grid), 2));
+                    // The boxes are the card's as drawn; under a widget scale the view's own lengths are smaller by it (WR-6: 40 is five whole
+                    // cells of the desktop, 50, at 1.05).
+                    w.WriteNumber("o", Math.Round(ItemSize.Optimal(natural, grid) * GridGeometry.CellDip / card.CellPitch, 2));
                 }
 
                 // [S-16438] An item drawn as a cell of fixed size (the item base's Grid and Row list): the checks read a line
@@ -143,6 +146,12 @@ internal static class ItemDump
                 if (Grounded(item))
                 {
                     w.WriteBoolean("fill", true);
+                }
+
+                // [S-21608] How strongly an item the card's edge cuts is drawn: its list fades it there.
+                if (item.Opacity < 1)
+                {
+                    w.WriteNumber("op", Math.Round(item.Opacity, 2));
                 }
 
                 if (cut)

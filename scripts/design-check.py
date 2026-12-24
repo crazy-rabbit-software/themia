@@ -9,7 +9,8 @@ It draws what the size check draws (scripts/size-check.py: the same looks, boxes
 nothing) and reads it the same way (scripts/cardfacts.py). The rules, each finding naming kind, style, state, theme, box and value:
 
 - `step`: a text drawn, with every scale round it, at a size that is not one of the type steps (FamilyType), but for a least form of 9
-  to 12 in a box Caption does not fit; a Hero step in a kind that is no face to be read across the room (`FACES`) nor one fact alone.
+  in a box Caption does not fit, and a clock's on the Transparent card, whose time is fitted to its box by whole sizes from Caption up
+  ([S-21481]); a Hero step in a kind that is no face to be read across the room (`FACES`) nor one fact alone.
 - `icon`: a font glyph drawn at a size other than 16, 32 or 48; a glyph that is the largest thing in a body with words or figures;
   a glyph or an item's picture that grows by a larger factor than the largest text from a smaller box to a larger. As warnings: a
   button's glyph that is the largest thing, an item's picture taller than the text beside it.
@@ -49,6 +50,8 @@ FILES = {'fence', 'folder', 'recentFiles', 'fileQuery'}
 GLYPH_KIND = 'icon'
 # The kinds whose glyph is the reading itself (rain, a moon), 16 or 32 by the form (D3 c; the weather finals name them).
 SKY = {'weatherNow', 'weatherForecast', 'moon'}
+
+FITTED = 'clock'  # the kind whose time is fitted to its box where no card is under it
 
 STEPS = (12, 14, 20, 28, 40)  # FamilyType.Sizes up to BigCap
 HERO = (68, 96, 136, 192)  # FamilyType's Hero steps
@@ -130,8 +133,8 @@ class Card:
 
 # ---- the rules on one card
 
-def judge(kind, c, one_fact=False):
-    return steps(kind, c, one_fact) + icons(kind, c) + echo(c)
+def judge(kind, c, one_fact=False, bare=False):
+    return steps(kind, c, one_fact, bare) + icons(kind, c) + echo(c)
 
 
 def sizes_of(found, value):
@@ -143,12 +146,13 @@ def sizes_of(found, value):
     return ', '.join(said[:3]) + (f' and {len(said) - 3} more sizes' if len(said) > 3 else '')
 
 
-def steps(kind, c, one_fact=False):
+def steps(kind, c, one_fact=False, bare=False):
     allowed = STEPS + HERO
     found = []
     drawn = [p for p in c.drawn if 'tx' in p]
     # Of a text of two sizes (a value and its unit) the one off its step is told.
-    off = [(p, at) for p in drawn for at in {p['fs'], size(p)} if not on(at, allowed) and not least_form(c, p, at)]
+    off = [(p, at) for p in drawn for at in {p['fs'], size(p)} if not on(at, allowed) and not least_form(c, p, at)
+           and not (bare and kind == FITTED and at >= STEPS[0] - OFF and on(at, (round(at),)))]
     if off:
         found.append(finding('step', 'a text off the type steps', sizes_of([dict(p, fs=at, fx=at) for p, at in off], size)))
     if kind not in FACES and not one_fact:
@@ -159,9 +163,8 @@ def steps(kind, c, one_fact=False):
 
 
 def least_form(c, p, at):
-    """Whether a text between 9 and Caption stands in a box Caption does not fit: the least form's own size (the design rules'
-    amendment of 00:28)."""
-    if not sizing.LEAST_TEXT - OFF <= at < STEPS[0]:
+    """Whether a text of 9 stands in a box Caption does not fit: the least form's own size, 12 or 9 and nothing between."""
+    if not on(at, (sizing.LEAST_TEXT,)):
         return False
     across, _ = sizing.least_inset(c.w, c.h)
     wide = p.get('box', p)['w'] * STEPS[0] / at
@@ -415,9 +418,10 @@ def centred(left, end):
 
 
 def aligned(c):
-    """Where the line of the headline stands: 'centred', 'left', or None where it fills its card or stands elsewhere."""
+    """Where the line of the headline stands: 'centred', 'left', or None where it fills its card or stands elsewhere, and in a
+    form under 100 wide, which is centred by design."""
     line = c.headline
-    if line is None or c.w < 60 or c.h < 40 or any(middle_in(i, line) for i in c.repeated):
+    if line is None or c.w < 100 or c.h < 40 or any(middle_in(i, line) for i in c.repeated):
         return None
     row = [p for p in c.body + c.leads if min(foot(p), foot(line)) - max(p['y'], line['y']) > 0.3 * min(p['h'], line['h'])
            and not any(middle_in(i, p) for i in c.repeated)]
@@ -469,7 +473,7 @@ def check(look, bare, alone=False):
     cards = [Card(c, ink, scale) for c, ink, scale in zip(look.cards, look.faint, look.scales)]
     results = list(look.failures)
     for c in cards:
-        results += [dict(look.row, box=c.box, **f) for f in judge(kind, c, alone)]
+        results += [dict(look.row, box=c.box, **f) for f in judge(kind, c, alone, look.theme.endswith('-transparent'))]
     results += [dict(look.row, box=cards[n].box, **f) for n, f in over(kind, cards, bare, alone)]
     return results, [dict(look.row, **head_of(cards))] if cards else []
 
