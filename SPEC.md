@@ -1420,7 +1420,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   they should reuse more of the same components"): every graph widget draws through the SDK's one `Chart`
   (`Themia.Sdk.WinUI/Kit/Family/Chart.cs`) over a `ChartModel` (pure, `Themia.Sdk/Kit/Family`): the histories
   (`SparkBand`: CPU, GPU, memory, disk, network, ping, battery, the cores' cells), the weather graphs (`HourGraph`),
-  the stock's and the rate's history, the rain's next two hours ([S-5125]) and the forecast's curve (laid out by its
+  the stock's and the rate's history (laid out by its
   owner). The model holds the samples (x in DIPs, a value on its `Low`..`High` scale, a role or the chart's own), a
   second series (tertiary), real periods for candles (`Ohlc`), the room its owner keeps over and under the line for its
   figures, what its owner stands over the plot's top and foot (`Over`, `Under`: a top line, a reading, the wind's
@@ -1467,7 +1467,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
   `ChartPlot.Drawn`); an all-zero series is drawn as it is and keeps its axis. Why there is nothing is a Caption
   (secondary, at the plot's top left inset, under what its owner stands over the plot: "No data yet", the answer's
   sentence, "No forecast for the next hours"), never a Status row in the chart's place; the card menu's Refresh is the
-  retry. The same for the rain atom's chart (its foot's hairline under its sentence, [S-5126]) and the screen-time
+  retry. The same for the screen-time
   chart's empty window (its days on a foot hairline). The empty chart's frame is the one with data: the plot edge to
   edge, the baseline across it ([S-6754]).
 - **[S-19110]** **Every bar chart has one look** (WR-86, owner, 2026-12-12: "the screentime graph or rain graph should have
@@ -1477,16 +1477,19 @@ module author's guide is docs/WIDGET-KIT.md 16.
   until now) are gone; screen time's days are the readings' item graph since 2026-12-12 ([S-19241], WR-87). A chart whose samples are slots of their own (a day, a quarter hour) states `ChartModel.Rests`: a
   slot at nothing draws its rest, the least column in the Track role, so every slot still shows ([S-6753]); its columns
   stand edge to edge (`ChartPlot.BarX`, [S-16450]). The rest for a slot at nothing is the builder's reading of the owner's
-  "default values in the graph" in this look, not his sentence. Tests `ChartPlotTests.S16450_`, `S19110_`,
-  `RainNextHourTests.S16436_`.
+  "default values in the graph" in this look, not his sentence. Tests `ChartPlotTests.S19110_`;
+  the rain's own bars ([S-21203]) follow the same.
+- **[S-16450]** **The columns spread edge to edge** (owner, 2026-11-19: "Plot edge to edge"): the first column's left side on the plot's left edge,
+  the last's right side on its right, the middles alike apart, each the one bar look's width (`ChartPlot.BarX`, `BarWidth`). Test
+  `ChartPlotTests.S16450_`.
 - **[S-6754]** **Plot edge to edge** (owner, 2026-11-19, asked whether a graph's plot should reach the card's edges:
   "Plot edge to edge": the plot and its fill reach the card's edges, the labels stand inside it, over the plot;
   docs/WIDGET-RULES.md). Every graph kind on the one `Chart`, in every type, both details and with no data, draws its
   plot as the card's whole box: the graph's view owns the card's top edge ([S-5700]: the histories, the weather graphs,
-  the stock's and the rate's history, the rain's next two hours; off the one chart, the screen-time chart's bars,
+  the stock's and the rate's history; off the one chart, the screen-time chart's bars,
   [S-11505]) and the chart fills it (`ChartPlot.Frame`, tested: the plot is the box). What is written stands inside it, the family's inset (12) off every edge (`ChartFrame.Text`;
   `ChartPlot.Across`, `ChartPlot.Within`): the owner's parts over the plot's top (a weather graph's top line with its
-  reading, the rain's sentence: `ChartModel.Over`) and over its foot (the wind's arrows, `Under`), the times (Detailed)
+  reading: `ChartModel.Over`) and over its foot (the wind's arrows, `Under`), the times (Detailed)
   or the window's two ends ("Now" and its end, a price's first and last time: `Ends`, Simple) on the foot's line, the
   values, the figures, the latest value's pill and the caption. None of it pushes the plot inward: the series' band
   keeps clear of what is written at the plot's top and foot (the owner's parts, then a Caption line for the figures;
@@ -12517,7 +12520,7 @@ draws a plan, `FactCurveDrawing.cs` a forecast), `Themia.Sdk.WinUI/Widgets/Metri
 `Widgets/Details/SystemMetric.cs` (the system families' half over the hub), `Modules/MetricModule.cs`, `Shell/MetricMenuLines.cs`,
 `Themia.Core/Storage/KindMerges.cs` (the one in-place replacement: the graph kinds); the families are their projects: Weather facts, Air
 facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and Moon times (`src/Widgets/Themia.Widget.<Family>`, each a
-`ThemiaWidgetFamily`, [S-6901], with its own `SPEC.md`), and the rain's next two hours. Tests: `FactCardPlanTests`, `FactLevelsTests`,
+`ThemiaWidgetFamily`, [S-6901], with its own `SPEC.md`). Tests: `FactCardPlanTests`, `FactLevelsTests`,
 `MetricRulesTests` (Core), `MetricFitTests` (every kind), each family's, `GraphMergeTests.S14713_`, `ReadyMadeGroupsTests`.
 
 - **[S-21960]** **One card, one plan, three classes.** Every one-fact kind gives a record (`FactCard`) and `FactCardPlan.Of(card, width,
@@ -18648,7 +18651,7 @@ Air quality (`AirQuality`, 128):
 
 Rain next hour (`RainNextHour`, 129):
 
-- [S-5120], [S-5121], [S-5125], [S-5126], [S-5127]: moved with the Rain next hour widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.RainNextHour/`).
+- [S-5120], [S-5121], [S-5127]: moved with the Rain next hour widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.RainNextHour/`).
 - **[S-5122]** open-meteo's forecast API with `minutely_15=precipitation&past_minutely_15=1&forecast_minutely_15=9`
   and `hourly=precipitation_probability` for three hours, unix time. A 15-minute value is the sum of
   the quarter hour **ending** at its stamp. `RainWire.Parse`: no `minutely_15` block with `time` and
@@ -18659,11 +18662,11 @@ Rain next hour (`RainNextHour`, 129):
 - **[S-5123]** Under 0.1 mm in a quarter hour is a trace, not rain. Intensity from the hourly rate
   (4× the step): light under 2.5 mm/h, moderate under 7.6, heavy above.
 - **[S-5124]** `RainRules.Outlook(now)`: the window is the quarter under way and the next ones, eight
-  in all. Dry throughout: "No rain in the next 2 hours"; wet throughout: "Rain for the next 2 hours";
-  a change: "Rain in N min" / "Rain stops in N min", N the minutes to the start of the first changed
-  quarter rounded to 15 and never below 15. Fewer than four quarters ahead (a nowcast kept too long
-  offline) is "No forecast for the next hour", never "dry". The caption: the heaviest intensity and
-  the window's total ("Moderate rain · 4.4 mm in 2 hours"), and the hour's chance.
+  in all: dry throughout, wet throughout, or a change, its minutes counted to the start of the first changed
+  quarter, rounded to 15 and never below 15. Fewer than four quarters ahead (a nowcast kept too long
+  offline) says nothing, never "dry". With it the window's total, the hour's chance, and whether the quarter after
+  the window is known to be dry (`DryAfter`): rain that reaches the window's end ends there. How it is said is the
+  card's ([S-21201]).
 
 Exchange rates (`ExchangeRates`, 130):
 
@@ -18717,7 +18720,7 @@ quarters), `Samples/SampleHours.cs`, `Sync/WebInterests.cs` (`HoursInterest`, `A
   weather's cadence ([S-3780]), the air's never faster than hourly ([S-5101]). Synced by `WebSync` like the other answers
   ([S-2663]), kept on the online shelf ([S-5161]: `OnlineSource.Hours`/`AirHours`, a day at most).
 - **[S-12703]** *(Retired by [S-14713]: no frame of its own; the metrics' one graph, [S-14220].)* A slot of a plot of
-  equal cells stands on its cell's middle (`HourGraphRules.X`: the rain's quarter hours, [S-5125]).
+  equal cells stands on its cell's middle (`HourGraphRules.X`: the rain's quarter hours, [S-21203]).
 - **[S-12704]** *(Retired by [S-14712]: a metric's sizing.)*
 - **[S-12705]** *(Retired by [S-14711]: the window is the metric's span, `MetricRules.Hours` from the hour before the one
   under way.)*

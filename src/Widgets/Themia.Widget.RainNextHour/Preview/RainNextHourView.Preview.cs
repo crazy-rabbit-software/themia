@@ -1,38 +1,56 @@
 using Themia.App.Services.Web;
+using Themia.App.Shell.Gallery;
 using Themia.Core.Widgets;
 using Themia.Sdk.Samples;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// Debug renders only ([S-1917], [S-2052], [S-14605]): <c>sample</c> is the nowcast's sample, rain starting in a quarter hour
-/// (<see cref="ShowSampleAsync"/>); <c>now</c> raining now and stopping later; <c>dry</c> a dry hour; <c>stale</c> the sample
-/// kept through a failed refresh; <c>failed</c> no nowcast and the service out of reach (the message base). Nothing needs a place, the network or the sync.
+/// Debug renders only ([S-1917], [S-2052]): <c>sample</c> is the nowcast's sample, rain on its way (<see cref="ShowSampleAsync"/>); <c>now</c>
+/// raining and stopping within the hour; <c>on</c> rain for the whole window; <c>heavy</c> a downpour on its way; <c>dry</c> two dry hours;
+/// <c>noDays</c> dry with the days not there; <c>stale</c> the sample kept through a failed refresh; <c>loading</c>, <c>offline</c> nothing held
+/// yet; <c>failed</c> the service out of reach. Nothing needs a place, the network or the sync.
 /// </summary>
-internal sealed partial class RainNextHourView
+internal sealed partial class RainNextHourView : IWidgetPreviewState
 {
-    /// <summary>The rain under way at the sample moment, easing off within the hour.</summary>
-    private static readonly double[] Raining = [0.4, 0.7, 0.5, 0.3, 0.1, 0, 0, 0, 0, 0];
+    private static readonly double[] Raining = [0.7, 0.7, 0.6, 0.4, 0.1, 0, 0, 0, 0, 0];
 
-    protected override IReadOnlyList<string> OwnPreviewStates { get; } = ["sample", "now", "dry", "stale", "failed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "now", "on", "heavy", "dry", "noDays", "stale", "loading", "offline", "failed"];
 
-    protected override Task ShowOwnPreviewStateAsync(string state)
+    public Task ShowPreviewStateAsync(string state)
     {
+        double[] none = [.. Enumerable.Repeat(0.0, 10)];
+        IReadOnlyList<ForecastDay> dryToday = [.. SampleWeather.Days(7).Select((d, i) => i == 0 ? d with { Code = 3, Precipitation = 0, PrecipitationChance = 10 } : d)];
         switch (state)
         {
             case "sample":
                 return ShowSampleAsync();
             case "now":
-                ShowNowcast(Raining, stale: false);
+                ShowNowcast(Raining, chance: 95);
+                break;
+            case "on":
+                ShowNowcast([.. Enumerable.Repeat(0.7, 10)], chance: 95);
+                break;
+            case "heavy":
+                ShowNowcast([0, 0, 0.8, 2.4, 3.1, 1.9, 0.4, 0, 0, 0], chance: 95);
                 break;
             case "dry":
-                ShowNowcast([.. Enumerable.Repeat(0.0, 10)], stale: false);
+                ShowNowcast(none, chance: 5, days: dryToday);
+                break;
+            case "noDays":
+                ShowNowcast(none, chance: 5, days: []);
                 break;
             case "stale":
                 ShowNowcast(SampleWeather.NextQuarters, stale: true);
                 break;
+            case "loading":
+                _feed.Preview(null, FetchStatus.Loading);
+                break;
+            case "offline":
+                _feed.Preview(null, FetchStatus.Offline);
+                break;
             case "failed":
-                ShowNowcast(SampleWeather.NextQuarters, stale: false);
+                ShowSampleAsync();
                 _feed.Preview(null, FetchStatus.Unreachable);
                 break;
         }

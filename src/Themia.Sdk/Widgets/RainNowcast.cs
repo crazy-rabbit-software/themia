@@ -127,9 +127,13 @@ public sealed record RainOutlook(
     int Minutes,
     IReadOnlyList<RainStep> Steps,
     double? Chance,
-    double Total);
+    double Total)
+{
+    /// <summary>[S-5124] The quarter after the window is held and dry: rain that reaches the window's end ends there.</summary>
+    public bool DryAfter { get; init; }
+}
 
-/// <summary>[S-5122]..[S-5125] The rules from a nowcast to what the widget says.</summary>
+/// <summary>[S-5122]..[S-5124] The rules from a nowcast to what the widget says.</summary>
 public static class RainRules
 {
     public static TimeSpan Step { get; } = TimeSpan.FromMinutes(15);
@@ -175,7 +179,9 @@ public static class RainRules
     {
         ArgumentNullException.ThrowIfNull(nowcast);
 
-        var window = nowcast.Steps.Where(s => s.End > now).Take(WindowSteps).ToList();
+        var ahead = nowcast.Steps.Where(s => s.End > now).Take(WindowSteps + 1).ToList();
+        var window = ahead.Take(WindowSteps).ToList();
+        var dryAfter = ahead.Count > WindowSteps && ahead[WindowSteps].Start == window[^1].End && !IsWet(ahead[WindowSteps].Millimetres);
         var chance = Chance(nowcast, now);
 
         if (window.Count < MinimumSteps)
@@ -189,12 +195,12 @@ public static class RainRules
 
         if (change < 0)
         {
-            return new RainOutlook(wetNow ? RainHeadline.Continues : RainHeadline.Dry, 0, window, chance, total);
+            return new RainOutlook(wetNow ? RainHeadline.Continues : RainHeadline.Dry, 0, window, chance, total) { DryAfter = dryAfter };
         }
 
         var minutes = (window[change].Start - now).TotalMinutes;
         var rounded = (int)Math.Max(Step.TotalMinutes, Math.Round(minutes / Step.TotalMinutes) * Step.TotalMinutes);
-        return new RainOutlook(wetNow ? RainHeadline.StopsIn : RainHeadline.StartsIn, rounded, window, chance, total);
+        return new RainOutlook(wetNow ? RainHeadline.StopsIn : RainHeadline.StartsIn, rounded, window, chance, total) { DryAfter = dryAfter };
     }
 
     /// <summary>The chance for the hour holding now, or null when the reply had none for it.</summary>
@@ -209,21 +215,5 @@ public static class RainRules
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// [S-5125] A quarter's rain as a share of heavy rain; the graph's top is the window's highest, never under a quarter of it
-    /// ([S-20745]), so a drizzle never draws as a downpour. A wet step
-    /// is never thinner than a sliver, so it reads as rain.
-    /// </summary>
-    public static double BarShare(double millimetres)
-    {
-        if (!IsWet(millimetres))
-        {
-            return 0;
-        }
-
-        const double Full = 7.6 / 4;
-        return Math.Clamp(millimetres / Full, 0.08, 1);
     }
 }
