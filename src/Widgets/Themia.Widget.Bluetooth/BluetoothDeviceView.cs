@@ -23,7 +23,7 @@ namespace Themia.App.Widgets;
 /// box, under a title bar with its name from 130 high. The device is the one the config names, else the first connected. Read-only, as the list
 /// ([S-1254]). No device keeps its name over why ([S-16663], WR-10). A click opens Windows' Bluetooth &amp; devices page.
 /// </summary>
-internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
+internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetCorners, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => BluetoothModule.Opens;
@@ -45,7 +45,7 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     private bool _edgeless;
 
     /// <summary>[S-21675] What a low battery lies on where the card has no ground: the whole card's, its title bar's too.</summary>
-    private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
+    private readonly Border _plate = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private IDisposable? _watch;
     private Ticker? _ticker;
     private bool _signal;
@@ -79,6 +79,9 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
+
+    /// <summary>[S-21675] The plate fills the card, so it takes the card's corners ([S-11883]).</summary>
+    public void ApplyCorners(CornerRadius corners) => _plate.CornerRadius = corners;
 
     public void ApplyGround(WidgetGround ground)
     {
