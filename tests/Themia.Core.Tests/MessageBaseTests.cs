@@ -177,6 +177,58 @@ public sealed class MessageBaseTests
         }
     }
 
+    /// <summary>"Choose a note" was in small boxes and in none of these: its words are 96 wide, the plus is not.</summary>
+    [Theory]
+    [InlineData(110, 100)]
+    [InlineData(160, 90)]
+    [InlineData(180, 90)]
+    [InlineData(90, 200)]
+    [InlineData(160, 100)]
+    [InlineData(200, 50)]
+    public void S22526_a_deleted_note_offers_another_in_every_box_from_its_first_on(double width, double height)
+    {
+        var note = Said(["This note was deleted", "Deleted"], action: true) with { Labels = [new(114, 96)], Pictured = false };
+        foreach (var body in new[] { height, height - HeadLayout.NaturalBand }.Where(b => b >= 50))
+        {
+            Assert.True(MessageLayout.Lay(width, body, note).Action.Width > 0, $"{width}x{body}");
+        }
+    }
+
+    [Fact]
+    public void S22526_a_set_ups_button_has_a_glyph_and_no_sentence_has()
+    {
+        var pick = new ItemStateAction("Choose a note", () => { });
+        var setup = new ItemListState(StatusKind.Setup, "Deleted", pick);
+        Assert.NotNull(MessageRules.ActionGlyph(setup));
+        Assert.Equal("own", MessageRules.ActionGlyph(setup with { Action = pick with { Glyph = "own" } }));
+        Assert.Null(MessageRules.ActionGlyph(new ItemListState(StatusKind.Problem, "Failed", pick)));
+        Assert.Null(MessageRules.ActionGlyph(setup with { Action = null }));
+        Assert.Null(MessageRules.Picture(setup));
+        Assert.Null(MessageRules.Mark(setup));
+    }
+
+    /// <summary>A deleted note was at 14 in 180x60 and at 12 in 200x60: the same words never stand smaller in a larger box.</summary>
+    [Fact]
+    public void S22522_the_same_words_never_fall_a_step_in_a_larger_box()
+    {
+        static double Size(MessageLay lay) => (lay.Caption ? 12 : 14) * lay.Scale;
+        var note = Said(["This note was deleted", "Deleted"], action: true) with { Labels = [new(114, 96)], Pictured = false };
+        foreach (var (state, m) in Every.Append(new("deleted note", note)).Append(new("deleted note, no glyph", note with { ActionGlyph = false })))
+        {
+            for (var width = 20.0; width <= 500; width += 5)
+            {
+                for (var height = 20.0; height <= 260; height += 5)
+                {
+                    var lay = MessageLayout.Lay(width, height, m);
+                    foreach (var next in new[] { MessageLayout.Lay(width + 5, height, m), MessageLayout.Lay(width, height + 5, m) })
+                    {
+                        Assert.True(next.Wording != lay.Wording || Size(next) >= Size(lay) - 0.001, $"{state} {width}x{height}: {lay} then {next}");
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>The bar stands by the box, whatever the body says: under it the message takes the wording that fits there.</summary>
     [Fact]
     public void S22528_under_a_title_bar_the_message_says_what_the_body_holds()

@@ -59,6 +59,19 @@ public static class MessageRules
         return state.Picture ?? Mark(state);
     }
 
+    /// <summary>
+    /// [S-22526] What the action's button shows where its words have no room: its own glyph, or for a set-up whose widget gave none the plus. It
+    /// stands on the button alone, never beside a sentence. Null: no action, or one that waits for the room of its words.
+    /// </summary>
+    public static string? ActionGlyph(ItemListState state)
+    {
+        ArgumentNullException.ThrowIfNull(state);
+        return state.Action is not { } action ? null
+            : action.Glyph is { Length: > 0 } own ? own
+            : state.Kind == StatusKind.Setup ? Themia.App.Shell.Glyphs.Add
+            : null;
+    }
+
     /// <summary>[S-22529] A load's own picture: without a network the network's; null: the state's tone decides.</summary>
     public static string? Picture(bool offline) => offline ? Themia.App.Shell.Glyphs.Network : null;
 

@@ -18103,7 +18103,7 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-22522]** **One ladder**: the mark (or the dash), the reason in its shortest wording, the action, the widget's name over it ([S-22530]), the
   longer wordings up to the whole sentence, all of it on the Body step, the picture, the detail line. Each level says all the one before said, and the
   richest that fits is drawn, so a card that contains another never says less (but where its button first fits, for which the sentence
-  shortens, [S-22526]), and never sets its words smaller: they are Body only where
+  shortens, [S-22526]), and never sets the same words smaller: they are Body only where
   everything they share the card with has room beside them. Tests `MessageBaseTests.S22522_` (every box from 20 to 800, both ways).
 - **[S-22523]** **A reason is a ladder of wordings**, longest first, each the same said shorter ("Can't reach the service", "No
   answer", "Failed"): `ItemListState.Shorter`, `KitScreen.Shorter`, `KitStated.Shorter`; without one the sentence is all of it. The
@@ -18123,7 +18123,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   as fit, eight at most, broken between its words, never cut. A stack keeps the card's inset over and
   under it (12 from 54 high on). Tests `MessageBaseTests.S22525_`.
 - **[S-22526]** **The action's words are never cut**: its button, the thin row item's small one, a shorter label
-  (`ItemStateAction.Shorter`), then a square with its glyph (`Glyph`). **The action outranks every longer wording** (the coordinator's
+  (`ItemStateAction.Shorter`), then a square with its glyph (`Glyph`; a set-up whose widget gave none has the plus,
+  `MessageRules.ActionGlyph`). That glyph is the button's: it never stands beside a sentence as a mark. **The action outranks every longer wording** (the coordinator's
   ruling, 2026-12-24): from the box where the shortest wording and the button fit, beside each other or stacked, the button stands; the
   sentence shortens first and the picture goes before the button does. Where not even that fits, a click on the card runs the action
   (`MessageView.CardAction`), on a real desktop outside edit mode, as a click that opens ([S-2000]). A box that shows the button never
