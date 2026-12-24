@@ -6731,6 +6731,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   figure never changes the wording. So is a live figure (`MeterWord.Held`, `HeldUnit`: a rate "888 MB/s", a share three digits) and a row's value (`MeterRow.Held`): what a
   card says, where and on which step never follows the value; what is said while nothing goes on ("Quiet for 3m", `MeterFacts.Instead`) stands in the context's place. Only a program's, drive's or connection's name may end in an ellipsis.
 - **[S-20953]** **Its rows are the cards' rows** ([S-21003]) with a shorter name where the long one does not fit (`FactRow.Shorter`), and a program's own icon.
+  A program is said shorter only by a name of its own ("Windows Explorer", "Explorer"); any other is cut.
 - **[S-20954]** **Two directions are never added up** (`MeterDirection`): each has its figure, its meaning, its rows, its graph and its scale.
   A mark keeps 4 from its figure: the figure's unit goes first. The second's line and dot are a step of the accent of their own
   (`ColourRole.AccentSecond`: the accent itself in dark theme, its first lighter shade in light), opaque like the first's, so both are seen

@@ -236,7 +236,7 @@ public sealed class MeterSpanTests
     public void S20964_programs_have_names_people_know_and_hold_their_places_until_read()
     {
         Assert.Equal(("Windows services (74)", "Services (74)"), MeterPrograms.Names(Locale.En, "svchost", null, 74));
-        Assert.Equal(("Desktop Window Manager", "Desktop"), MeterPrograms.Names(Locale.En, "dwm.exe", "x", 1));
+        Assert.Equal(("Desktop Window Manager", null), MeterPrograms.Names(Locale.En, "dwm.exe", "x", 1));
         Assert.Equal(("Windows Explorer", "Explorer"), MeterPrograms.Names(Locale.En, "explorer", "Windows Explorer", 1));
         Assert.Equal(("spoolsv", null), MeterPrograms.Names(Locale.En, "spoolsv", "Microsoft® Windows® Operating System", 1));
         Assert.Equal(MeterPrograms.Most, MeterPrograms.Rows(Locale.En, null, ProcessSort.Cpu).Count);
