@@ -189,14 +189,27 @@ public static class HabitHistoryLayout
             var fit = WeeksIn(last - from, cell + gap, gap, HabitRecord.MostWeeks);
             var weeks = Math.Clamp(held, 1, fit);
 
-            // A year too long for the card ends on its right inset; a young one begins at the letters and grows from there.
-            var x = held > fit ? last - ((fit * (cell + gap)) - gap) : from;
+            // Weeks the card has no room for: the grid ends on its right inset. All of them, a young list's few or a whole year, begin at the letters.
+            var x = held > fit && fit < HabitRecord.MostWeeks ? last - ((fit * (cell + gap)) - gap) : from;
             return new(x, y, cell, gap, weeks, months, dated ? Side : 0);
         }
 
         if (perHabit && height >= U(TitledHeight))
         {
-            return Habits(width, height, over, habits, dated, y => Grid(y, months: false)) with { Head = head };
+            var blocks = Habits(width, height, over, habits, dated, y => Grid(y, months: false));
+            foreach (var (cell, gap) in Larger)
+            {
+                // As the list's one grid: larger only where a year still stands, and every habit's.
+                if (WeeksIn(last - from, cell + gap, gap, HabitRecord.MostWeeks) == HabitRecord.MostWeeks
+                    && Habits(width, height, over, habits, dated, y => Grid(y, months: false, cell, gap)) is var large && large.Blocks.Count == habits && large.Blocks.All(b => b.Weeks.Weeks > 0)
+                    && large.Blocks[^1].Weeks.Y + large.Blocks[^1].Weeks.Height + FamilySpace.S1 <= height)
+                {
+                    blocks = large;
+                    break;
+                }
+            }
+
+            return blocks with { Head = head };
         }
 
         var names = FamilySpace.S1 + (dated ? Months : 0);
@@ -350,6 +363,16 @@ public static class HabitHistoryLayout
         }
 
         return names;
+    }
+
+    /// <summary>
+    /// [S-21941] Where a month's name <paramref name="wide"/> begins over a grid <paramref name="width"/> wide, its week at <paramref name="at"/>: there, or as far
+    /// before it as the name needs to end with the grid; null where that is on the name before, which ends at <paramref name="last"/>. A name is never cut.
+    /// </summary>
+    public static double? MonthAt(double at, double wide, double width, double last)
+    {
+        var x = Math.Min(at, width - wide);
+        return x >= Math.Max(0, last) ? x : null;
     }
 
     private static HabitBarsFit Bars(double from, double right, double y, double height, double step, int most)

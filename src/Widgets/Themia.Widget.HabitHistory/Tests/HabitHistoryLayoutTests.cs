@@ -87,6 +87,14 @@ public sealed class HabitHistoryLayoutTests
     }
 
     [Fact]
+    public void S21941_a_months_name_is_never_cut_by_the_grids_end()
+    {
+        Assert.Equal((50.0, 34.0), (HabitHistoryLayout.MonthAt(50, 24, 258, 0), HabitHistoryLayout.MonthAt(40, 24, 58, 28)));
+        Assert.Null(HabitHistoryLayout.MonthAt(40, 24, 48, 28));
+        Assert.Null(HabitHistoryLayout.MonthAt(0, 24, 18, 0));
+    }
+
+    [Fact]
     public void S21942_the_habits_stand_as_whole_rows_and_the_room_under_a_short_list_stays_empty()
     {
         var tall = At(300, 700);

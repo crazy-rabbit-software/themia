@@ -35,6 +35,7 @@ internal sealed partial class HabitHistoryCard : PlacedPanel
 {
     private readonly TextRuler _ruler = new();
     private readonly TextBlock _figure = HabitWriting.Block(FamilyType.Body);
+    private readonly FontIcon _glyph = Family.Glyph(HabitHistoryModule.Glyph);
     private readonly TextBlock _subject = Words();
     private readonly TextBlock _span = Words();
     private readonly TextBlock _least = Words();
@@ -215,6 +216,12 @@ internal sealed partial class HabitHistoryCard : PlacedPanel
         {
             Put(_figure, head.Figure);
         }
+        else
+        {
+            // [S-21930] Where "100%" has no room at the least type: the kind's glyph, the whole line in its tooltip.
+            ToolTipService.SetToolTip(_glyph, HabitHistoryWords.Say(HabitSays.Phrase, locale, facts.Record, facts.Cadence).Text);
+            Put(_glyph, new GraphBox(CardForms.Middle(width, FamilyShape.Icon), CardForms.Middle(height, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon));
+        }
 
         var align = head.Centred ? TextAlignment.Center : TextAlignment.Left;
         Say(_subject, subject, head.Subject, align);
@@ -265,12 +272,18 @@ internal sealed partial class HabitHistoryCard : PlacedPanel
             .Select(ago => HabitPeriods.Day(facts.Record.Periods[ago], facts.Cadence.Period)!.Value)
             .ToList();
         var months = HabitHistoryLayout.MonthNames(firstDays, weeks.Step, CardForms.Of(30));
+        var end = 0.0;
         for (var i = 0; i < months.Count; i++)
         {
-            var text = At(_months, i);
-            text.Text = LocaleFormat.MonthName(locale, months[i].Month, NameWidth.Short);
-            var x = weeks.X + (months[i].Week * weeks.Step);
-            Put(text, new GraphBox(x, weeks.Y - 2 - line, Math.Min(_ruler.Wide(text.Text, FamilyType.Caption) + 1, weeks.X + weeks.Width - x), line));
+            var name = LocaleFormat.MonthName(locale, months[i].Month, NameWidth.Short);
+            var wide = Math.Ceiling(_ruler.Wide(name, FamilyType.Caption)) + 1;
+            if (HabitHistoryLayout.MonthAt(months[i].Week * weeks.Step, wide, weeks.Width, end) is { } x)
+            {
+                var text = At(_months, i);
+                text.Text = name;
+                Put(text, new GraphBox(weeks.X + x, weeks.Y - 2 - line, wide, line));
+                end = x + wide + FamilySpace.S1;
+            }
         }
     }
 
