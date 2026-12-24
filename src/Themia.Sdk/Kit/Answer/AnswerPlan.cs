@@ -304,10 +304,21 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         /// <summary>Whether a small form's value stands whole in <paramref name="room"/>, on the legible floor at the least.</summary>
         private bool Whole(AnswerText value, double room) => AnswerType.Fit([value], room, [Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong), AnswerType.Least], measure) is not null;
 
+        private double PairSide => box.Bare ? 0 : Reach < RoomyPair ? FamilySpace.S1 : FamilySpace.S2;
+
+        /// <summary>Whether a pair in this box says the card's name and its longest value.</summary>
+        private bool PairNamed
+            => !sheet.PairPicture && !sheet.PairKeepsName && sheet.PairValue is [var value, ..]
+                && AnswerType.Fit(
+                    sheet.PairName,
+                    box.Width - (2 * PairSide) - (Marks ? FamilyShape.Icon + FamilySpace.S1 : 0) - Room(value, Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong)) - PairGap,
+                    [Low(AnswerType.Caption, AnswerType.Caption)],
+                    measure) is not null;
+
         public void Pair()
         {
             var (strong, caption) = (Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong), Low(AnswerType.Caption, AnswerType.Caption));
-            var side = box.Bare ? 0 : Reach < RoomyPair ? FamilySpace.S1 : FamilySpace.S2;
+            var side = PairSide;
             var inner = box.Width - (2 * side);
             var top = (box.Body - caption.LineHeight) / 2;
             if (Marks)
@@ -407,6 +418,14 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 beside = (narrow.Text, narrow.Step, narrow.Width, true);
             }
 
+            if (sheet.KeepsFigure && (beside is null || sheet.AnswerElse.Contains(beside.Value.Text)) && PairNamed)
+            {
+                // The bare word beside its figure would lose the card's name, which the pair under this width says beside both.
+                Pieces.Clear();
+                Pair();
+                return;
+            }
+
             if (beside is null)
             {
                 (figure, taken) = (null, 0);
@@ -463,9 +482,12 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
         public void Stack()
         {
-            IReadOnlyList<AnswerLine> lines = [.. sheet.Stack, .. Tall >= PanelHeight ? sheet.StackMore : [], .. Rowed];
-            var side = box.Bare ? 0 : FamilySpace.S2;
-            Lines(InRows(lines), side, Tall >= TopStack ? side : null, box.Body);
+            var lines = InRows([.. sheet.Stack, .. Tall >= PanelHeight ? sheet.StackMore : [], .. Rowed]);
+
+            // A word is worth more than the margin: one that is whole only on the smaller inset has it, on both sides.
+            bool Holds(AnswerLine line, double inset) => AnswerType.Fit([.. line.Wordings, .. line.Else], box.Width - (2 * inset), Referring(line), measure) is not null;
+            var side = box.Bare ? 0 : lines.Any(l => l.Wordings.Count > 0 && !Holds(l, FamilySpace.S2) && Holds(l, FamilySpace.S1)) ? FamilySpace.S1 : FamilySpace.S2;
+            Lines(lines, side, Tall >= TopStack ? side : null, box.Body);
         }
 
         public void TwoLines() => Lines(sheet.TwoLines ?? [.. sheet.Stack.Take(2)], _inset, null, box.Body);
@@ -522,7 +544,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var room = box.Width - (2 * side);
             var placed = new List<(AnswerLine Line, (AnswerText Text, TypeStep Step, double Width)? Words, double Height)>();
             var height = 0.0;
-            var (checkedTo, stood) = (0, true);
+            var (checkedTo, stood, ran) = (0, true, true);
             for (var at = 0; at < lines.Count; at++)
             {
                 var line = lines[at];
@@ -531,12 +553,15 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                     // Lines that say something of the one over them stand with it and together, or not at all.
                     var run = lines.Skip(at).TakeWhile(l => l.Refers && l.Row == line.Row).ToList();
                     checkedTo = at + run.Count;
-                    if (!stood || height + run.Sum(l => l.Over + Math.Ceiling(l.Step.LineHeight)) > foot - (top ?? 0) + LayoutMath.Tolerance
+                    if (!stood || (line.Continues && !ran) || height + run.Sum(l => l.Over + Math.Ceiling(l.Step.LineHeight)) > foot - (top ?? 0) + LayoutMath.Tolerance
                         || run.Any(l => AnswerType.Fit([.. l.Wordings, .. l.Else], room, Referring(l), measure) is null))
                     {
+                        ran = false;
                         at = checkedTo - 1;
                         continue;
                     }
+
+                    ran = true;
                 }
 
                 var pictured = line.Picture && !(Marks && AtCorner);

@@ -226,7 +226,7 @@ public sealed class AnswerPlanTests
         // Eight letters are 50 on Caption and 37 on the floor.
         Assert.Equal(ScaleFloor.Text, Lay(60, 160, sheet).Pieces.Single(p => p.Text?.Words == "Saturday").Step.FontSize);
         Assert.Equal(AnswerType.Caption, Lay(80, 160, sheet).Pieces.Single(p => p.Text?.Words == "Saturday").Step);
-        Assert.DoesNotContain(Lay(50, 160, sheet).Pieces, p => p.Text?.Words is "Through" or "Saturday");
+        Assert.DoesNotContain(Lay(44, 160, sheet).Pieces, p => p.Text?.Words is "Through" or "Saturday");
     }
 
     [Fact]
@@ -270,6 +270,54 @@ public sealed class AnswerPlanTests
         }
 
         Assert.Contains(Lay(140, 20, Air("Friday", "Hazardous") with { Stale = "From 8:12 AM" }).Pieces, p => p.Part == AnswerPart.Stale);
+    }
+
+    [Fact]
+    public void S21181_a_row_that_goes_on_goes_with_the_lines_it_goes_on_from()
+    {
+        AnswerSheet Card(string until) => new()
+        {
+            Answer = ["Air is poor"],
+            Line = [],
+            Stack = [AnswerLine.Caption("Air"), AnswerLine.Strong("25"), AnswerLine.Caption("Poor")],
+            StackMore = [AnswerLine.Caption(until) with { Refers = true }, AnswerLine.Caption("Then") with { Refers = true, Row = 1, Continues = true }],
+        };
+        bool Says(string until) => Lay(60, 300, Card(until)).Pieces.Any(p => p.Text?.Words == "Then");
+        Assert.True(Says("Friday"));
+        Assert.False(Says("Until the day after"));
+    }
+
+    [Fact]
+    public void S21181_a_stack_gives_up_margin_only_for_a_word_that_needs_it()
+    {
+        AnswerPlan Card(string word) => Lay(60, 100, new AnswerSheet { Answer = ["Air"], Line = [], Stack = [AnswerLine.Caption("Air"), AnswerLine.Strong("25"), AnswerLine.Caption(word)] });
+
+        // Nine letters are 42 on the floor, ten 47: only those ask for more than 44.
+        Assert.All(Card("Hazardous").Pieces, p => Assert.Equal(8, p.X));
+        Assert.All(Card("Hazardous!").Pieces, p => Assert.Equal(4, p.X));
+        Assert.Contains(Card("Hazardous!").Pieces, p => p.Text?.Words == "Hazardous!");
+        Assert.All(Card("Far too long for it").Pieces, p => Assert.Equal(8, p.X));
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S21182_a_strip_keeps_the_name_a_pair_says(bool stale)
+    {
+        foreach (var band in Bands)
+        {
+            foreach (var bare in new[] { false, true })
+            {
+                var named = false;
+                for (var width = 80; width <= 800; width += 2)
+                {
+                    var words = Lay(width, 20, Air("Friday", band) with { Stale = stale ? "From 8:12 AM" : null }, bare).Pieces.Select(p => p.Text?.Words).OfType<string>().ToList();
+                    var says = words.SelectMany(w => w.Split(' ')).Contains("air", StringComparer.OrdinalIgnoreCase);
+                    Assert.True(says || !named, $"{band} {width}: {string.Join(" / ", words)}");
+                    named = says;
+                }
+            }
+        }
     }
 
     [Fact]
