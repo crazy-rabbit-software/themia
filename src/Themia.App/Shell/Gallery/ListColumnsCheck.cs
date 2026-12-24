@@ -15,7 +15,7 @@ namespace Themia.App.Shell.Gallery;
 /// <summary>
 /// [S-21600] Debug only: a list stands in columns only where each column still holds everything the row said in one column just before.
 /// <c>Themia.exe --check list-columns &lt;out.txt&gt; [--kinds a,b]</c> draws every list kind's sample one step under and at the width its second
-/// column comes, and names each text of its first item that left. PASS or FAIL.
+/// column comes, and names each text of an item both show that left, or that is cut and was not. PASS or FAIL.
 /// </summary>
 internal static class ListColumnsCheck
 {
@@ -25,7 +25,7 @@ internal static class ListColumnsCheck
         RenderVerb.Check,
         Scope,
         "<out.txt> [--kinds a,b]",
-        "every list kind's first item in one column and just after in two: no text of it leaves, PASS or FAIL [S-21600]",
+        "every list kind's items in one column and just after in two: no text of an item leaves or is cut, PASS or FAIL [S-21600]",
         run => RunAsync(run, run.PathArg(0)));
 
     private static async Task<int> RunAsync(RenderRun run, string outPath)
@@ -60,8 +60,9 @@ internal static class ListColumnsCheck
                     continue;
                 }
 
-                var left = before.Except(after).ToList();
-                report.Expect(left.Count == 0, $"{kind.Id}: its first item says at {two:0} wide all it said at {two - GridGeometry.CellDip:0} ({before.Count} texts{(left.Count == 0 ? string.Empty : "; left: " + string.Join(" | ", left))})");
+                var both = before.Keys.Where(after.ContainsKey).ToList();
+                var left = both.SelectMany(id => before[id].Except(after[id])).Distinct().ToList();
+                report.Expect(both.Count > 0 && left.Count == 0, $"{kind.Id}: its items say at {two:0} wide all they said at {two - GridGeometry.CellDip:0} ({both.Count} items, {both.Sum(id => before[id].Count)} texts{(left.Count == 0 ? string.Empty : "; left or cut: " + string.Join(" | ", left))})");
             }
         }
         catch (Exception ex)
@@ -72,8 +73,8 @@ internal static class ListColumnsCheck
         return await report.FinishAsync().ConfigureAwait(true);
     }
 
-    /// <summary>The texts of the first item a sample card <paramref name="width"/> wide draws, and the least width its kind gives a column.</summary>
-    private static async Task<(List<string> Texts, double Least)> SaysAsync(Canvas page, NoticeRender.RenderCardHost host, WidgetId kind, double width)
+    /// <summary>The texts that stand whole in each item a sample card <paramref name="width"/> wide draws, by the item's id, and the least width its kind gives a column.</summary>
+    private static async Task<(Dictionary<string, List<string>> Texts, double Least)> SaysAsync(Canvas page, NoticeRender.RenderCardHost host, WidgetId kind, double width)
     {
         var cards = new List<WidgetCard>();
         try
@@ -88,9 +89,14 @@ internal static class ListColumnsCheck
             }
 
             cards[0].UpdateLayout();
-            var first = ListDrawCheck.All<ItemView>(cards[0]).FirstOrDefault(v => v is { ActualWidth: > 0, Visibility: Microsoft.UI.Xaml.Visibility.Visible } && ListDrawCheck.Texts(v).Any());
+            var texts = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (var view in ListDrawCheck.All<ItemView>(cards[0]).Where(v => v is { ActualWidth: > 0, Visibility: Microsoft.UI.Xaml.Visibility.Visible, Item: not null }))
+            {
+                texts[view.Item!.Id] = [.. ListDrawCheck.All<TextBlock>(view).Where(t => t is { ActualWidth: > 0, IsTextTrimmed: false, Visibility: Microsoft.UI.Xaml.Visibility.Visible } && t.Text.Length > 0).Select(t => t.Text)];
+            }
+
             var list = ListDrawCheck.All<ItemList>(cards[0]).FirstOrDefault();
-            return (first is null ? [] : [.. ListDrawCheck.Texts(first).Where(t => t.Length > 0)], list?.ColumnLeast ?? ItemLayout.ColumnLeast);
+            return (texts, list?.ColumnLeast ?? ItemLayout.ColumnLeast);
         }
         finally
         {

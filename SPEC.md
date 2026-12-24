@@ -17288,12 +17288,13 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, where the list's widest end leaves 96 for each: a long name
   gives way to it down to half their room (a text, as a mail's subject, gives way first, down to 96); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
   its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle; a line nobody has something to say on
-  leaves none behind. **An item's parts follow its width, never how long its name is** (a headline's second line for its own words excepted): a long name ends in
+  leaves none behind. **An item's parts follow its width, never how long its name is** (but a headline, an item that is its words, `ItemLines.Sentence`: in Regular
+  its second line stands in place of line 2's facts, whole, and its end stays on the line the width gives it): a long name ends in
   an ellipsis, and items with the same facts show the same parts. An item that states none is mapped the plainest way: its subtitle and its note.
 - **[S-21593]** **Every line has two ends.** The end stands on line 1 at the right inset, never cut, 12 after the name: a reading's figure Body Strong
   (in its warning's colour) with its unit secondary, an age or a time in Caption on the name's base line. A line of facts shows the longest of its
   left part's wordings that stands whole beside its right part, which is never cut; a running figure is laid by the widest it can become
-  (`ItemFact.Hold`), so nothing beside it flips. 12 left and 12 right at every size and width. An age, a
+  (`ItemFact.Hold`, an end's `ItemEnd.Hold`; a share holds "100 %"), so nothing beside it flips. 12 left and 12 right at every size and width. An age, a
   length of time and a share are worded by the app's one formatter (`ItemEnd.Age`, `.Length`, `.Percent`).
 - **[S-21594]** **Whole DIPs, and the display's own pixels** (`ItemRows.Lay`, `ItemRowPanel`): nothing overlaps from 20 to 800 wide; what stands at the right
   holds its right edge on a pixel at or before the inset (`CardPixels.On`, [S-21005]), so no text ends past it at 125 or 150 %.
@@ -17301,13 +17302,14 @@ every list, one height a size: a larger size buys lines, never size. What stands
   kind asks. Dense: at the right of line 2, 60 long, from 400 wide 120. Regular: from the text's start to the right inset.
 - **[S-21596]** **A narrow card.** Under 240 wide the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and every other right part
   leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Under 160: the name and the left of
-  its second line; a reading stays, as on the card's tile: in Compact where 32 are left for the name (so "100 %" from 110), else on the last line, before what
+  its second line; a reading stays, as on the card's tile: in Compact where 32 are left for the name (so "100 %" from 110; judged by the list's
+  widest reading, never by a status word beside it), else on the last line, before what
   stands there if that does not fit whole beside it. The heights stay. A kind may say other facts there (`ItemLines.Slim`).
   A kind whose narrow lines say the end themselves states it (`ItemLines.SaysEnd`: a phone number under the name, at the left).
 - **[S-21597]** **A button** (a meeting's Join) stands at the right inset in the item's middle; the lines end 12 before it.
 - **[S-21600]** **Columns** (`ItemLayout.Columns`, `ItemFlow`): a List of short items stands in as many equal columns as the card holds of the kind's least
   (`ItemShape.ColumnLeast`, `KitSpec.ColumnLeast`: 300, so from 600; more where an item says more in a wider row, so no column says less than one
-  column did just before; `--check list-columns` compares every list kind's first item on both sides), across and then
+  column did just before; `--check list-columns` compares every list kind's items on both sides), across and then
   down, no gap and no line between them; one line of items is one step of the wheel and of the fade; a heading spans them. How many items there
   are never counts. The kit's lists (`KitSpec.Flow`) and the file lists the same. A sentence (a mail, a notification, a headline) keeps one
   column.

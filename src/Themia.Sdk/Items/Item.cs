@@ -252,6 +252,12 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     /// </summary>
     public string? Arrow { get; init; }
 
+    /// <summary>
+    /// [S-21593] The widest it can become as it is drawn ("100 %", "999.9 MB/s"; an arrow's room is its own): the item's parts stand by it, not by today's
+    /// digits; empty: the value itself. A share holds 100 (<see cref="Percent"/>).
+    /// </summary>
+    public string Hold { get; init; } = string.Empty;
+
     /// <summary>[S-21593] A text drawn in the Body on line 1 (a file's date in Compact); off: in Caption, as every context.</summary>
     public bool Large { get; init; }
 
@@ -267,8 +273,8 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     /// <summary>[S-16631] A 0..1 share as a whole percentage ("55" "%", Turkish "%55" all figure).</summary>
     public static ItemEnd Percent(Locale locale, double fraction)
     {
-        var split = ReadoutRules.Split(Formatting.Percent(locale, fraction));
-        return Reading(split.Value, split.Unit);
+        var (split, full) = (ReadoutRules.Split(Formatting.Percent(locale, fraction)), ReadoutRules.Split(Formatting.Percent(locale, 1)));
+        return Reading(split.Value, split.Unit) with { Hold = full.Unit.Trim() is { Length: > 0 } unit ? $"{full.Value} {unit}" : full.Value };
     }
 
     /// <summary>[S-21593] How long ago something was, or its date ("4m", "3h", "Dec 14"), in the app's one wording of an age (<see cref="KitText.Compact"/>).</summary>

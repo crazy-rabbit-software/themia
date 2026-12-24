@@ -39,6 +39,9 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
     /// <summary>[S-21618] The widest name among items with a slider on their one line: their sliders stand in one column after it; 0 its own.</summary>
     public double NameWidth { get; init; }
 
+    /// <summary>[S-21596] The widest reading and the widest word among the items' ends on one line: each kind of end stands by its own.</summary>
+    public (double Reading, double Word) Ends { get; init; }
+
     /// <summary>[S-21596] The items' lead stays at 16 in a narrow card (<see cref="ItemLines.KeepsLead"/>).</summary>
     public bool KeepsLead { get; init; }
 

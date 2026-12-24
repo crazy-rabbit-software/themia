@@ -486,7 +486,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// </summary>
     private void Draw()
     {
-        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), NameWidth = LineName(), Led = Leads(), KeepsLead = _items.Any(i => i.Lines?.KeepsLead == true), EventText = _items.Any(i => i.Event is not null) ? Themia.Sdk.Schedule.EventRowLayout.TextStart(Themia.Sdk.Schedule.EventRowLayout.TimeColumn(Themia.Core.Localization.Strings.Current, ItemRuler.Measure.Wide)) : 0 };
+        _draw = _style == ItemStyle.Table ? _draw with { Columns = TableColumns(out var inner), Inner = inner } : _draw with { EndWidth = LineEnd(), Ends = (LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text)), NameWidth = LineName(), Led = Leads(), KeepsLead = _items.Any(i => i.Lines?.KeepsLead == true), EventText = _items.Any(i => i.Event is not null) ? Themia.Sdk.Schedule.EventRowLayout.TextStart(Themia.Sdk.Schedule.EventRowLayout.TimeColumn(Themia.Core.Localization.Strings.Current, ItemRuler.Measure.Wide)) : 0 };
         _due.Reset(Math.Min(_items.Count, _views.Count));
         ShowTitles(_draw);
 
@@ -596,9 +596,12 @@ public sealed partial class ItemList : Panel, IStatusRoom
     private ItemLeadKind? Leads() => _draw.Hidden.Contains(ItemPart.Lead) || _items.Count == 0 ? null : ItemLeads.OfList(_items);
 
     /// <summary>[S-21593] The widest end of items on one line: a bar or a slider stands before it, and every item's parts come and go by it; 0 for any other list.</summary>
-    private double LineEnd()
-        => _style == ItemStyle.ColumnList && _items.Count > 0
-            ? _items.Max(i => ItemRows.EndWide(ItemRows.EndOf(i, _draw.Hidden), ItemRuler.Measure)) : 0;
+    private double LineEnd() => Math.Max(LineEnd(ItemEndKind.Reading), LineEnd(ItemEndKind.Text));
+
+    /// <summary>The widest end of <paramref name="kind"/>.</summary>
+    private double LineEnd(ItemEndKind kind)
+        => _style == ItemStyle.ColumnList
+            ? _items.Where(i => i.End?.Kind == kind).Select(i => ItemRows.EndWide(ItemRows.EndOf(i, _draw.Hidden), ItemRuler.Measure)).DefaultIfEmpty().Max() : 0;
 
     /// <summary>[S-21618] The widest name where the items' one line has a slider after it; 0 for any other list.</summary>
     private double LineName()
