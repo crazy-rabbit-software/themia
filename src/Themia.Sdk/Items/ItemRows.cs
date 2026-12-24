@@ -205,6 +205,17 @@ public static class ItemRows
     /// <summary>An end's width; 0 for none or a button.</summary>
     public static double EndWide(ItemEnd? end, ItemMeasure measure) => EndFact(end) is { } fact ? measure.Of(fact, EndStep(end!)) : 0;
 
+    /// <summary>
+    /// [S-21596] Whether an item says its narrow lines: under <see cref="Narrow"/>, and where its kind states lines for it (<see cref="ItemLines.Slim"/>) as long as
+    /// the list's widest end (<paramref name="ends"/>) leaves less than <see cref="TextLeast"/> for the name: a wider card never cuts a name to say the end beside it.
+    /// </summary>
+    public static bool IsNarrow(ItemLines lines, ItemDensity density, double width, double ends)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        return width < Narrow || (lines.Slim is not null && ends > 0
+            && width - ItemLeads.TextStart(ItemLeads.Side(lines.Lead, density)) - ends - Gap - FamilySpace.Inset < TextLeast);
+    }
+
     /// <summary>[S-21597] A button's width for its words.</summary>
     public static double ButtonWide(string words, ItemMeasure measure)
     {
@@ -230,16 +241,17 @@ public static class ItemRows
         width = double.IsFinite(width) ? Math.Max(0, width) : 0;
         height = double.IsFinite(height) ? Math.Max(0, height) : 0;
         var inset = FamilySpace.InsetAt(width);
-        var narrow = width < Narrow;
+        var narrow = IsNarrow(lines, density, width, Math.Max(held, EndWide(EndOf(item, hidden), measure)));
+        var across = narrow ? Math.Min(width, Narrow - 1) : width;
 
         // Too narrow for a word: the lead alone, in the middle.
-        if (width < RowNarrow.Named(narrow ? ItemLeads.SideAt(lines.Lead, density, width, lines.KeepsLead) : 0) && item.Lead is not null && lines.Lead != ItemLeadKind.None)
+        if (width < RowNarrow.Named(narrow ? ItemLeads.SideAt(lines.Lead, density, across, lines.KeepsLead) : 0) && item.Lead is not null && lines.Lead != ItemLeadKind.None)
         {
             var alone = Math.Min(Math.Max(FamilyShape.Icon, ItemLeads.Side(lines.Lead, density)), Math.Min(FamilySpace.Within(width), height));
             return new ItemRowLay([]) { Lead = new GraphBox(Whole((width - alone) / 2), Whole((height - alone) / 2), alone, alone), TextStart = 0 };
         }
 
-        var side = ItemLeads.SideAt(lines.Lead, density, width, lines.KeepsLead);
+        var side = ItemLeads.SideAt(lines.Lead, density, across, lines.KeepsLead);
         if (narrow && lines.Slim is { } slim)
         {
             lines = slim;
@@ -532,7 +544,7 @@ public static class ItemRows
             }
 
             var tailWide = measure.Of(tail, caption);
-            var room = right - start - (withBar ? DenseBar(width) + Gap : tail is null ? 0 : tailWide + Gap);
+            var room = right - start - (withBar ? DenseBar(width) + Gap : tail is null ? 0 : tailWide + FamilySpace.S2);
             var left = line.Left.FirstOrDefault(f => measure.Of(f, caption) <= room);
             if (left is null && line.Left.Count > 0)
             {

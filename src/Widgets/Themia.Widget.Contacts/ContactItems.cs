@@ -41,8 +41,8 @@ public static class ContactItems
     /// <summary>
     /// [S-16972] A person as an item of the list, saying what the config's item size, cell or table has room for (the scheme of 2026-12-23; owner: "for the
     /// contact ones for example there is just not enough information density in them"): their number at the end of line 1 in every size;
-    /// Compact their company behind the name; Dense their job and company, else the one that stands whole, else the shorter cut, with their address at the right;
-    /// Regular their address on a line of its own. Under 240 wide what is written or called stands under the name.
+    /// Compact their company behind the name; Dense their job and company, else the one that stands whole, else neither, with their address at the right;
+    /// Regular their address on a line of its own. Where the widest number leaves no room for a name (under 270 or so) what is written or called stands under it.
     /// </summary>
     public static Item Item(Contact contact, IItemListLayout config)
     {
@@ -56,6 +56,9 @@ public static class ContactItems
         var phone = hidden.Contains(ItemPart.End) || ItemFact.Of(contact.Phone) is not { } number ? null : number with { Uncut = true };
         var both = job is null || company is null ? null : ItemFact.Join(job.Text, company.Text);
         ItemFact[] work = [.. new[] { both, company, job }.OfType<ItemFact>()];
+
+        // Beside an address a company stands whole or not at all; alone on its line it is cut.
+        ItemFact[] beside = mail is null ? work : [.. work.Select(w => w with { Uncut = true })];
 
         // [S-21604] A cell: whom they are with, else what they do; the largest says both and how to reach them.
         ItemFact?[] facts = config.IconSize == DesktopIconSize.Large ? [job, company, phone, mail] : [company, job, phone, mail];
@@ -72,7 +75,7 @@ public static class ContactItems
             ItemDensity.Dense => new ItemLines
             {
                 Lead = ItemLeadKind.Person,
-                Second = Line(new ItemLine(work, mail)),
+                Second = Line(new ItemLine(beside, mail)),
                 Slim = new ItemLines { SaysEnd = true, Second = Line(new ItemLine(phone is null ? One(mail ?? company ?? job) : [phone, .. One(company ?? job)])) },
             },
             _ => new ItemLines
@@ -98,6 +101,7 @@ public static class ContactItems
         ArgumentNullException.ThrowIfNull(people);
         ArgumentNullException.ThrowIfNull(config);
         var density = ItemDensities.Of(config.Arrangement);
+        var ends = config.HiddenParts.Contains(ItemPart.End) ? 0 : people.Select(p => ItemRows.EndWide(Item(p).End, measure)).DefaultIfEmpty().Max();
         return new ListFace
         {
             First = people.Count == 0 ? null : First(people[0]),
@@ -108,7 +112,8 @@ public static class ContactItems
 
         ListFaceItem First(Contact person)
         {
-            var narrow = width < ItemRows.Narrow;
+            var lines = Item(person, config).Lines!;
+            var narrow = ItemRows.IsNarrow(config.HiddenParts.Contains(ItemPart.Lead) ? lines with { Lead = ItemLeadKind.None } : lines, density, width, ends);
             var phone = config.HiddenParts.Contains(ItemPart.End) ? null : ItemFact.Of(person.Phone);
             var work = config.HiddenParts.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(person.Company) ?? ItemFact.Of(person.JobTitle);
 
@@ -117,8 +122,7 @@ public static class ContactItems
             return new ListFaceItem(person.Name)
             {
                 Short = [person.Name.Split(' ')[0], Formatting.Monogram(person.Name)],
-                End = phone,
-                EndFrom = ItemRows.Narrow,
+                End = narrow ? null : phone,
                 Second = density == ItemDensity.Compact ? null : number ? phone : work,
                 Lead = narrow || density == ItemDensity.Compact || config.HiddenParts.Contains(ItemPart.Lead) ? ItemLeadKind.None : ItemLeadKind.Person,
             };

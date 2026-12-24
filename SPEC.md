@@ -17419,7 +17419,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   an ellipsis, and items with the same facts show the same parts. An item that states none is mapped the plainest way: its subtitle and its note.
 - **[S-21593]** **Every line has two ends.** The end stands on line 1 at the right inset, never cut, 12 after the name: a reading's figure Body Strong
   (in its warning's colour) with its unit secondary, an age or a time in Caption on the name's base line. A line of facts shows the longest of its
-  left part's wordings that stands whole beside its right part, else the shortest, cut; the right part is never cut and keeps the right edge in every row; a running figure is laid by the widest it can become
+  left part's wordings that stands whole beside its right part, else the shortest, cut; the right part is never cut, 8 after the left, and keeps the right edge in every row; a running figure is laid by the widest it can become
   (`ItemFact.Hold`, an end's `ItemEnd.Hold`; a share holds
   "100 %", an age the widest it gets in the language, `KitText.CompactWidest`), so nothing beside it flips. The hold decides whether a part stands and the room kept free; what stands beside a text
   (a context, the next fact) is placed by the words drawn. 12 left and 12 right at every size and width. An age, a
@@ -17432,7 +17432,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Under 160: the name and the left of
   its second line, and still a task's ring, for it is what ticks the task (the words are cut instead); a reading stays, as on the card's tile: in Compact where 32 are left for the name (so "100 %" from 110; judged by the list's
   widest reading, never by a status word beside it), else on the last line, before what
-  stands there if that does not fit whole beside it. The heights stay. A kind may say other facts there (`ItemLines.Slim`).
+  stands there if that does not fit whole beside it. The heights stay. A kind may say other facts there (`ItemLines.Slim`): it keeps that form past 240 as long
+  as the list's widest end beside the name would leave less than 96 for it (`ItemRows.IsNarrow`), so a wider card never cuts a name.
   A kind whose narrow lines say the end themselves states it (`ItemLines.SaysEnd`: a phone number under the name, at the left).
 - **[S-21597]** **A button** (a meeting's Join) stands at the right inset in the item's middle; the lines end 12 before it.
 - **[S-21600]** **Columns** (`ItemLayout.Columns`, `ItemFlow`): a List of short items stands in as many equal columns as the card holds of the kind's least
