@@ -107,7 +107,11 @@ public static class ListFaces
         var edge = bare ? Math.Max(Least, Math.Ceiling(FamilySpace.InsetAt(width))) : Least;
         var form = Form(width, height, face.Across);
         var over = 0.0;
-        if (bare && form is not (ListFaceForm.Tile or ListFaceForm.List))
+
+        // A list of files or programs alone: its first one's picture over its name, up to where the list stands.
+        var pictured = face is { Answer: null, Reading: null, First.Lead: ItemLeadKind.Picture } && width < ItemRows.Slim
+            && form is not (ListFaceForm.Word or ListFaceForm.Line or ListFaceForm.List);
+        if (bare && (pictured || form is not (ListFaceForm.Tile or ListFaceForm.List)))
         {
             // The low forms have the card's own height to stand in.
             over = Math.Max(0, Math.Ceiling(FamilySpace.InsetAt(height)) - Least);
@@ -128,6 +132,10 @@ public static class ListFaces
                 ListFaceForm.List => [],
                 _ => ReadingBlock(face, reading, width, height, measure, status, form, top),
             };
+        }
+        else if (pictured)
+        {
+            pieces = Pictured(face, face.First!, width, centred, height, measure, edge);
         }
         else if (face.Answer is null && face.First is null)
         {
@@ -151,6 +159,19 @@ public static class ListFaces
 
     private static double Tall(TypeStep step) => Math.Ceiling(step.LineHeight);
 
+    /// <summary>
+    /// [S-22111] What the middle of a <see cref="ListFaceForm.Stamp"/> keeps free at each side: <paramref name="edge"/> in a small one, and from 100 wide the
+    /// inset, as every card. On the way there the words' room stands still at what 100 leaves, so a wider card never cuts a letter more.
+    /// </summary>
+    private static double Side(double width, double edge)
+        => Math.Max(edge, Math.Clamp(Math.Floor((width - StampWords) / 2), 0, FamilySpace.Inset));
+
+    /// <summary>The room of a stamp's words at 100 wide.</summary>
+    private const double StampWords = 100 - (2 * FamilySpace.Inset);
+
+    /// <summary>The room <see cref="Side"/> leaves, by which a part stands or a word is whole: it only grows with the card.</summary>
+    private static double Room(double width, double edge) => Math.Min(width - (2 * edge), Math.Max(StampWords, width - (2 * FamilySpace.Inset)));
+
     private static double Middle(double room, double size) => Math.Max(0, Math.Round((room - size) / 2));
 
     private static TypeStep Strong(TypeStep step) => step with { SemiBold = true };
@@ -164,6 +185,10 @@ public static class ListFaces
     /// <summary>One text in the middle of the box; its box is the card's whole width, so nothing rounds it out of the middle.</summary>
     private static ListFacePiece Centred(ListFaceAt at, ItemFact words, TypeStep step, double width, double y, int lines = 1, double side = 0)
         => new(at, new GraphBox(side, y, Math.Max(0, width - (2 * side)), Tall(step) * lines), words, step, lines, InkAlign.Center);
+
+    /// <summary>One text in the middle of a stamp, its box the room it is judged by (<see cref="Room"/>), so a wider card's is never a pixel less.</summary>
+    private static ListFacePiece Inside(ListFaceAt at, ItemFact words, TypeStep step, double width, double y, double edge, int lines = 1)
+        => new(at, new GraphBox(Side(width, edge), y, Math.Max(0, Room(width, edge)), Tall(step) * lines), words, step, lines, InkAlign.Center);
 
     /// <summary>The longest wording of a name that stands whole in <paramref name="room"/>; null where none does.</summary>
     private static string? Whole(ListFaceItem item, double room, TypeStep step, ItemMeasure measure) => Whole(item.Name, item.Short, room, step, measure);
@@ -238,10 +263,11 @@ public static class ListFaces
     private static List<ListFacePiece> ReadingStamp(ListReading reading, double width, double height, ItemMeasure measure, double edge)
     {
         var (small, room) = (FamilyType.Caption, height - (2 * Least));
-        var noted = reading.Note is { Length: > 0 } note && measure.Wide(note, small) <= width - (2 * edge);
+        var wide = Room(width, edge);
+        var noted = reading.Note is { Length: > 0 } note && measure.Wide(note, small) <= wide;
         foreach (var (word, bar) in new[] { (noted, reading.Level is not null), (noted, false), (false, false) })
         {
-            foreach (var (figure, step) in Figures(reading, width - (2 * edge), measure, FamilyType.Title, FamilyType.BodyStrong, Strong(small)))
+            foreach (var (figure, step) in Figures(reading, wide, measure, FamilyType.Title, FamilyType.BodyStrong, Strong(small)))
             {
                 var tall = Tall(small) + Tall(step) + (word ? Tall(small) : 0) + (bar ? BarBand : 0);
                 if (tall > room)
@@ -252,8 +278,8 @@ public static class ListFaces
                 var y = Middle(height, tall);
                 var pieces = new List<ListFacePiece>
                 {
-                    Centred(ListFaceAt.Name, Fact(Whole(reading.Name, reading.Short, width - (2 * edge), small, measure) ?? reading.Name, ColourRole.TextSecondary), small, width, y, side: edge),
-                    Centred(ListFaceAt.Figure, Fact(figure, reading.Role, true), step, width, y + Tall(small), side: edge),
+                    Inside(ListFaceAt.Name, Fact(Whole(reading.Name, reading.Short, wide, small, measure) ?? reading.Name, ColourRole.TextSecondary), small, width, y, edge),
+                    Inside(ListFaceAt.Figure, Fact(figure, reading.Role, true), step, width, y + Tall(small), edge),
                 };
                 y += Tall(small) + Tall(step);
                 if (bar)
@@ -265,7 +291,7 @@ public static class ListFaces
 
                 if (word)
                 {
-                    pieces.Add(Centred(ListFaceAt.Note, Fact(reading.Note!, NoteRole(reading)), small, width, y, side: edge));
+                    pieces.Add(Inside(ListFaceAt.Note, Fact(reading.Note!, NoteRole(reading)), small, width, y, edge));
                 }
 
                 return pieces;
@@ -356,7 +382,7 @@ public static class ListFaces
 
     private static List<ListFacePiece> Stamp(ListFace face, double card, double width, double height, ItemMeasure measure, double edge)
     {
-        var (small, room) = (FamilyType.Caption, width - (2 * edge));
+        var (small, room, keeps) = (FamilyType.Caption, Room(width, edge), Side(width, edge));
         if (face.Answer is { } answer)
         {
             // The largest step its figure stands whole on; two digits keep one step.
@@ -370,11 +396,11 @@ public static class ListFaces
             // Who or what it counts.
             var named = Under(face, card, height, Tall(FamilyType.Title) + (answer.Word.Length > 0 ? Tall(small) : 0), 0, measure);
             var y = Middle(height, over + under + NamesTall(named));
-            var pieces = new List<ListFacePiece> { Figure(answer.Figure, answer.Role, step, width, y, measure, edge) };
+            var pieces = new List<ListFacePiece> { Figure(answer.Figure, answer.Role, step, width, y, measure, keeps) };
             if (worded)
             {
                 var role = answer.Role == ColourRole.TextPrimary ? ColourRole.TextSecondary : answer.Role;
-                pieces.Add(Centred(ListFaceAt.Word, Fact(answer.Word, role), small, width, y + over, side: edge));
+                pieces.Add(Inside(ListFaceAt.Word, Fact(answer.Word, role), small, width, y + over, edge));
             }
 
             pieces.AddRange(Names(face, named, 0, width, y + over + under, edge));
@@ -386,26 +412,66 @@ public static class ListFaces
             return Word(face, width, height, measure, edge);
         }
 
-        if (first.Lead is ItemLeadKind.Picture or ItemLeadKind.Person)
+        if (first.Lead == ItemLeadKind.Person)
         {
-            const double Side = FamilyShape.IconLarge;
+            const double Picture = FamilyShape.IconLarge;
             var name = Whole(first, room, small, measure) ?? first.Name;
-            var tall = Side + FamilySpace.S1 + Tall(small);
+            var tall = Picture + FamilySpace.S1 + Tall(small);
             var more = Under(face, card, height, tall, 1, measure);
             var y = Middle(height, tall + NamesTall(more));
             return
             [
-                new ListFacePiece(ListFaceAt.Lead, new GraphBox(Middle(width, Side), y, Side, Side)),
-                Centred(ListFaceAt.Name, Fact(name), small, width, y + Side + FamilySpace.S1, side: edge),
+                new ListFacePiece(ListFaceAt.Lead, new GraphBox(Middle(width, Picture), y, Picture, Picture)),
+                Inside(ListFaceAt.Name, Fact(name), small, width, y + Picture + FamilySpace.S1, edge),
                 .. Names(face, more, 1, width, y + tall, edge),
             ];
         }
 
         var sides = Math.Max(edge, FamilySpace.S2);
-        var lines = measure.Wide(first.Name, Strong(small)) > width - (2 * sides) && !measure.Breaks(first.Name, Strong(small), width - (2 * sides)) ? 2 : 1;
+        var said = Room(width, sides);
+        var lines = measure.Wide(first.Name, Strong(small)) > said && !measure.Breaks(first.Name, Strong(small), said) ? 2 : 1;
         var others = Under(face, card, height, 2 * Tall(small), 1, measure);
         var top = Middle(height, (lines * Tall(small)) + NamesTall(others));
-        return [Centred(ListFaceAt.Name, Fact(first.Name, strong: true), Strong(small), width, top, lines, sides), .. Names(face, others, 1, width, top + (lines * Tall(small)), edge)];
+        return [Inside(ListFaceAt.Name, Fact(first.Name, strong: true), Strong(small), width, top, sides, lines), .. Names(face, others, 1, width, top + (lines * Tall(small)), edge)];
+    }
+
+    /// <summary>
+    /// [S-22110] The first item's picture over its name, in the middle both ways, then its second line and the items after it as far as the height holds them. A
+    /// name too long for one line has two, broken between its words: in a low card the picture gives way to them, small and then not drawn. What stands under
+    /// the name is counted with both lines, so it does not follow the name's length.
+    /// </summary>
+    private static List<ListFacePiece> Pictured(ListFace face, ListFaceItem first, double card, double width, double height, ItemMeasure measure, double edge)
+    {
+        var small = FamilyType.Caption;
+        var (room, high) = (Room(width, edge), height - (2 * Least));
+        var name = Whole(first, room, small, measure) ?? first.Name;
+        var lines = measure.Wide(name, small) <= room || measure.Breaks(name, small, room) ? 1 : 2;
+        var picture = new[] { FamilyShape.IconLarge, FamilyShape.Icon }.FirstOrDefault(p => p + FamilySpace.S1 + (lines * Tall(small)) <= high);
+        lines = picture > 0 || lines * Tall(small) <= high ? lines : 1;
+
+        var most = FamilyShape.IconLarge + FamilySpace.S1 + (2 * Tall(small));
+        var second = first.Second is { } fact && card >= CutFrom && most + Tall(small) <= high && (!fact.Uncut || measure.Of(fact, small) <= room) ? fact : null;
+        var rows = card < CutFrom || height < TileTall ? 0 : Math.Floor((height - HeadRoom - face.Foot) / Math.Max(1, face.Row)) - 1;
+        var free = Math.Floor((high - most - (first.Second is null ? 0 : Tall(small)) - FamilySpace.S1) / Tall(small));
+        var others = (int)Math.Clamp(Math.Min(rows, free), 0, face.Others.Count);
+
+        var y = Middle(height, (picture > 0 ? picture + FamilySpace.S1 : 0) + (lines * Tall(small)) + (second is null ? 0 : Tall(small)) + NamesTall(others));
+        var pieces = new List<ListFacePiece>();
+        if (picture > 0)
+        {
+            pieces.Add(new ListFacePiece(ListFaceAt.Lead, new GraphBox(Middle(width, picture), y, picture, picture)));
+            y += picture + FamilySpace.S1;
+        }
+
+        pieces.Add(Inside(ListFaceAt.Name, Fact(name), small, width, y, edge, lines));
+        y += lines * Tall(small);
+        if (second is not null)
+        {
+            pieces.Add(Inside(ListFaceAt.Second, second, small, width, y, edge));
+            y += Tall(small);
+        }
+
+        return [.. pieces, .. Names(face, others, 1, width, y, edge)];
     }
 
     /// <summary>
@@ -426,8 +492,8 @@ public static class ListFaces
     private static double NamesTall(int count) => count == 0 ? 0 : FamilySpace.S1 + (count * Tall(FamilyType.Caption));
 
     private static IEnumerable<ListFacePiece> Names(ListFace face, int count, int from, double width, double y, double edge)
-        => Enumerable.Range(from, count).Select(i => Centred(i == 0 ? ListFaceAt.Name : ListFaceAt.Other, Fact(i == 0 ? face.First!.Name : face.Others[i - 1], ColourRole.TextSecondary),
-            FamilyType.Caption, width, y + FamilySpace.S1 + ((i - from) * Tall(FamilyType.Caption)), side: Math.Max(edge, FamilySpace.S2)) with { Index = Math.Max(0, i - 1) });
+        => Enumerable.Range(from, count).Select(i => Inside(i == 0 ? ListFaceAt.Name : ListFaceAt.Other, Fact(i == 0 ? face.First!.Name : face.Others[i - 1], ColourRole.TextSecondary),
+            FamilyType.Caption, width, y + FamilySpace.S1 + ((i - from) * Tall(FamilyType.Caption)), Math.Max(edge, FamilySpace.S2)) with { Index = Math.Max(0, i - 1) });
 
     /// <summary>
     /// The width from which the list says the first item's end (<see cref="ListFaceItem.EndFrom"/>, <see cref="ListFaceItem.EndWaits"/>).

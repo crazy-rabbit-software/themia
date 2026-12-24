@@ -34,6 +34,7 @@ public sealed class ListFaceTests
         yield return ("a long reading", new() { Reading = new("Ethernet 2", "1,024.5 MB/s", "1k") { Level = 0.5, Note = "Down" }, Others = Names });
         yield return ("another language", new() { Answer = new("12 überfällig", "12", "überfällig", ColourRole.Critical), First = new("Rechnung") { End = Fact("1 Tag zu spät"), EndFrom = 160, Second = Fact("Arbeit") }, Others = Names, Row = 40, Foot = 30 });
         yield return ("programs", new() { Answer = new("10 new", "10", "new"), First = new("Outlook") { End = Fact("4m"), Second = Fact("Two messages"), Lead = ItemLeadKind.Picture }, Others = Names, Row = 60 });
+        yield return ("files", new() { First = new("Onboarding flow v3") { End = Fact("18m"), EndFrom = 160, Second = Fact("Documents"), Lead = ItemLeadKind.Picture, Strong = true }, Others = Names, Row = 40, Glyph = "x" });
         yield return ("empty", new() { Answer = new("0 today", "0", "today") });
         yield return ("nothing", new() { Glyph = "x" });
     }
@@ -69,6 +70,72 @@ public sealed class ListFaceTests
                         Assert.All(ListFaces.Lay(face, width, height, Measure).Where(p => p.Lines > 1), p => Assert.False(Measure.Breaks(p.Words!.Text, p.Step, p.Box.Width), $"{name} {lead} at {width}x{height}"));
                     }
                 }
+            }
+        }
+    }
+
+    /// <summary>The letters of a name that are drawn: its lines filled word by word, the last cut.</summary>
+    private static int Letters(ListFacePiece piece)
+    {
+        var (text, letter) = (piece.Words!.Text, Measure.Wide("nnnnnnnnnn", piece.Step) / 10);
+        var most = (int)(piece.Box.Width / letter);
+        var from = 0;
+        for (var line = 1; line < piece.Lines && text.Length - from > most; line++)
+        {
+            var space = text.LastIndexOf(' ', Math.Min(text.Length - 1, from + most), most);
+            Assert.True(space > from, $"{text} is broken inside a word at {piece.Box}");
+            from = space + 1;
+        }
+
+        return text.Length - from <= most ? text.Length : from + most - 1;
+    }
+
+    [Theory]
+    [InlineData("Northwind")]
+    [InlineData("Onboarding flow v3")]
+    [InlineData("Quarterly budget numbers")]
+    public void S22110_a_larger_card_of_files_never_says_less_of_the_first_ones_name(string name)
+    {
+        foreach (var second in new[] { null, Fact("Documents") })
+        {
+            var face = new ListFace { First = new ListFaceItem(name) { Lead = ItemLeadKind.Picture, Second = second }, Others = Names, Row = second is null ? 30 : 40, Glyph = "x" };
+            var said = new Dictionary<(int W, int H), int>();
+            for (var width = 60; width < 160; width += 5)
+            {
+                for (var height = 30; height <= 160; height += 10)
+                {
+                    var pieces = ListFaces.Lay(face, width, height, Measure);
+                    var at = said[(width, height)] = pieces.Where(p => p.At == ListFaceAt.Name).Select(Letters).DefaultIfEmpty(0).Single();
+                    Assert.True(at >= said.GetValueOrDefault((width - 5, height)) && at >= said.GetValueOrDefault((width, height - 10)), $"{width}x{height}: {at} letters of {name}");
+
+                    // In the middle both ways.
+                    var (top, foot) = (pieces.Min(p => p.Box.Y), pieces.Max(p => p.Box.Y + p.Box.Height));
+                    Assert.True(Math.Abs(top - (height - foot)) <= 1, $"{width}x{height}: {top} over it, {height - foot} under it");
+                    Assert.All(pieces, p => Assert.Equal(width / 2.0, p.Box.X + (p.Box.Width / 2), 0.5));
+                }
+            }
+
+            Assert.Equal(name.Length, said[(110, 100)]);
+        }
+    }
+
+    [Fact]
+    public void S22111_from_100_wide_a_stamps_words_keep_the_cards_inset_and_its_room_never_shrinks()
+    {
+        foreach (var (kind, face) in Kinds())
+        {
+            var room = 0.0;
+            for (var width = 60; width < 110; width++)
+            {
+                var pieces = ListFaces.Lay(face, width, 150, Measure).Where(p => p.At is not (ListFaceAt.Lead or ListFaceAt.Glyph)).ToList();
+                if (width >= 100)
+                {
+                    Assert.All(pieces, p => Assert.True(p.Box.X == 12 && p.Box.X + p.Box.Width == width - 12, $"{kind} {width}: {p.At} {p.Box}"));
+                }
+
+                var wide = pieces.Where(p => p.At == ListFaceAt.Name).Select(p => p.Box.Width).DefaultIfEmpty(0).First();
+                Assert.True(wide >= room, $"{kind} {width}: {wide} after {room}");
+                room = Math.Max(room, wide);
             }
         }
     }
@@ -162,7 +229,7 @@ public sealed class ListFaceTests
     [Fact]
     public void S22111_words_start_at_the_inset_and_end_as_far_from_the_other_edge()
     {
-        foreach (var (at, _, width, height, pieces) in Every(0).Where(e => ListFaces.Form(e.Width, e.Height) is ListFaceForm.Line or ListFaceForm.Strip or ListFaceForm.Tile && e.Pieces.All(p => p.At != ListFaceAt.Glyph)))
+        foreach (var (at, _, width, height, pieces) in Every(0).Where(e => (e.Width >= ItemRows.Slim || !e.At.StartsWith("files", StringComparison.Ordinal)) && ListFaces.Form(e.Width, e.Height) is ListFaceForm.Line or ListFaceForm.Strip or ListFaceForm.Tile && e.Pieces.All(p => p.At != ListFaceAt.Glyph)))
         {
             Assert.True(pieces.Min(p => p.Box.X) == 12, $"{at}: starts at {pieces.Min(p => p.Box.X)}");
             Assert.All(pieces.Where(p => p.Align == InkAlign.End), p => Assert.True(p.Box.X + p.Box.Width == width - 12, at));
