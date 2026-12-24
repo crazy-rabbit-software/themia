@@ -58,7 +58,7 @@ internal static class MemoryCards
             "committed" => Committed(locale, kind, figures, read.Pagefile) is { Off: null } card ? card with { Awaits = FactAwaits.Causes, Causes = users is null ? null : users with { First = true } } : NotReported(locale, key),
             "cached" => Cached(locale, kind, figures),
             "pagedPool" => Pool(locale, kind, figures.KernelPaged, MemoryFactsStr.MemoryFacts_CanPage.Text(locale), PoolRow(locale, "nonPagedPool", figures.KernelNonpaged), figures),
-            "nonPagedPool" => Pool(locale, kind, figures.KernelNonpaged, MemoryFactsStr.MemoryFacts_StaysInMemory.Text(locale), PoolRow(locale, "pagedPool", figures.KernelPaged), figures),
+            "nonPagedPool" => Pool(locale, kind, figures.KernelNonpaged, new FactWords(MemoryFactsStr.MemoryFacts_StaysInMemory.Text(locale), MemoryFactsStr.MemoryFacts_StaysInMemoryShort.Text(locale)), PoolRow(locale, "pagedPool", figures.KernelPaged), figures),
             "pageFile" => PageFile(locale, kind, figures, read.Pagefile),
             _ => throw new ArgumentOutOfRangeException(nameof(key), key, "no memory fact"),
         };
@@ -178,7 +178,7 @@ internal static class MemoryCards
 
     private static FactWords NoPageFile(Locale locale) => new(MemoryFactsStr.MemoryFacts_NoPageFile.Text(locale), MemoryFactsStr.MemoryFacts_NoPageFileShort.Text(locale));
 
-    private static FactCard Pool(Locale locale, MetricKind kind, ulong bytes, string rule, FactLine other, PerformanceFigures f)
+    private static FactCard Pool(Locale locale, MetricKind kind, ulong bytes, FactWords rule, FactLine other, PerformanceFigures f)
         => Card(locale, kind, [FactFigure.Read(Formatting.Bytes(locale, bytes))]) with
         {
             Context = [new FactWords(MemoryFactsStr.MemoryFacts_Kernel.Text(locale), MemoryFactsStr.MemoryFacts_KernelShort.Text(locale)), rule],

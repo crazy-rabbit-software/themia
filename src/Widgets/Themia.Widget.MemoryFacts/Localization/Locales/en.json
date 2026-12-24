@@ -38,7 +38,8 @@
     "memoryFacts.reusable",
     "memoryFacts.noPageFileShort",
     "memoryFacts.promised",
-    "memoryFacts.promisedShort"
+    "memoryFacts.promisedShort",
+    "memoryFacts.staysInMemoryShort"
   ],
   "memoryFacts.memoryAvailable.label": "Memory available",
   "memoryFacts.memoryAvailable.desc": "How much memory is free to use",
@@ -78,5 +79,6 @@
   "memoryFacts.reusable": "reusable",
   "memoryFacts.noPageFileShort": "no page file",
   "memoryFacts.promised": "promised to programs",
-  "memoryFacts.promisedShort": "for programs"
+  "memoryFacts.promisedShort": "for programs",
+  "memoryFacts.staysInMemoryShort": "in memory"
 }

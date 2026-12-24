@@ -68,6 +68,7 @@ public sealed class MemoryCardsTests
         Assert.Equal(["Windows and drivers|for drivers", "can go to disk"], Said(pool.Context));
         Assert.Equal(["Non-paged pool: 448 MB", "In use: 17 of 32 GB"], Rows(pool));
         Assert.Equal("448 MB", Card("nonPagedPool").Figures[0].Text);
+        Assert.Equal(["Windows and drivers|for drivers", "stays in memory|in memory"], Said(Card("nonPagedPool").Context));
     }
 
     [Theory]
