@@ -39,18 +39,11 @@ public readonly record struct VisualizerFace(
     public bool OneLine => Artist.Shown && Artist.Y == Title.Y;
 }
 
-/// <summary>What a silent visualizer says in one box.</summary>
-public enum VisualizerQuiet
-{
-    /// <summary>A short line in the middle: no room for a word.</summary>
-    Line,
-
-    /// <summary>"Quiet", in the middle.</summary>
-    Word,
-
-    /// <summary>"Nothing playing", where the track's name stood.</summary>
-    Sentence,
-}
+/// <summary>[S-21333] How wide the track's words are on the larger steps: a step is taken where it stands whole.</summary>
+/// <param name="Strong">The name on Strong.</param>
+/// <param name="Title">The name on Title.</param>
+/// <param name="Artist">The artist, without the album, on Body.</param>
+public readonly record struct VisualizerNames(double Strong, double Title, double Artist);
 
 /// <summary>
 /// [S-21333]..[S-21335] Where the visualizer's words and its graph stand in a box, and at which step: the design's ladder as one pure
@@ -65,13 +58,16 @@ public static class VisualizerArrangement
     public const double RingWordsHeight = 150;
 
     /// <summary>The least box in which a card too low for words over its graph has the name beside it; one rule for every style.</summary>
-    public const double PairWidth = 220, PairHeight = 30;
+    public const double PairWidth = 220, PairHeight = 20;
 
     /// <summary>From this height the artist stands under the name; in a lower box after it.</summary>
     public const double BlockHeight = 100;
 
-    /// <summary>From this width the name is Strong; a narrower card keeps it in Caption, so more of it is read.</summary>
+    /// <summary>From this width the name is Strong where it stands whole on it; a narrower card keeps it in Caption, so more of it is read.</summary>
     public const double StrongWidth = 140;
+
+    /// <summary>[S-21333] The title a step is held for, as Music's: a name up to this long never changes the step a card has.</summary>
+    private const double HeldLetters = 32;
 
     /// <summary>From this width a low box has the artist after the name, in the room the name leaves; under <see cref="LeastArtist"/> of it none.</summary>
     public const double LineWidth = 300, LeastArtist = 40;
@@ -106,17 +102,17 @@ public static class VisualizerArrangement
             : FamilySpace.Inset;
 
     /// <summary>The face of a card <paramref name="width"/> by <paramref name="height"/>; <paramref name="words"/> false for the graph alone.</summary>
-    public static VisualizerFace For(AudioVisualizerStyle style, double width, double height, bool words)
+    public static VisualizerFace For(AudioVisualizerStyle style, double width, double height, bool words, VisualizerNames names = default)
     {
         width = Whole(width);
         height = Whole(height);
         var over = style == AudioVisualizerStyle.Ring ? RingWordsHeight : WordsHeight;
-        if (words && width >= WordsWidth && height >= over && Under(style, width, height) is { } under)
+        if (words && width >= WordsWidth && height >= over && Under(style, width, height, names) is { } under)
         {
             return under;
         }
 
-        if (words && width >= PairWidth && height >= PairHeight && Beside(style, width, height) is { } beside)
+        if (words && width >= PairWidth && height >= PairHeight && Beside(style, width, height, names) is { } beside)
         {
             return beside;
         }
@@ -125,11 +121,13 @@ public static class VisualizerArrangement
     }
 
     /// <summary>The words over the graph; null where the text is set so large that it leaves the graph no room.</summary>
-    private static VisualizerFace? Under(AudioVisualizerStyle style, double width, double height)
+    private static VisualizerFace? Under(AudioVisualizerStyle style, double width, double height, VisualizerNames names)
     {
         var room = width - (2 * FamilySpace.Inset);
-        var large = width >= LargeWidth && height >= (style == AudioVisualizerStyle.Ring ? LargeRingHeight : LargeHeight);
-        var title = large ? FamilyType.Title : width < StrongWidth ? FamilyType.Caption : FamilyType.BodyStrong;
+        var large = width >= LargeWidth && height >= (style == AudioVisualizerStyle.Ring ? LargeRingHeight : LargeHeight)
+            && Math.Max(names.Title, FamilyType.EstimateWidth(FamilyType.Title, HeldLetters)) <= room && names.Artist <= room;
+        var strong = width >= StrongWidth && StrongIn(room, names);
+        var title = large ? FamilyType.Title : strong ? FamilyType.BodyStrong : FamilyType.Caption;
         var artist = large ? FamilyType.Body : FamilyType.Caption;
         var line = Line(title);
         VisualizerFace face;
@@ -157,9 +155,12 @@ public static class VisualizerArrangement
     /// [S-21333] [S-21335] A card too low for words over its graph: the graph at the start, the name beside it in the card's middle. The words' room
     /// comes from the width alone, so a higher card, whose ring is larger, never cuts a name a lower one showed whole. Null where no line stands.
     /// </summary>
-    private static VisualizerFace? Beside(AudioVisualizerStyle style, double width, double height)
+    private static VisualizerFace? Beside(AudioVisualizerStyle style, double width, double height, VisualizerNames names)
     {
-        var (title, artist) = (FamilyType.BodyStrong, FamilyType.Caption);
+        // Half the card each beside a graph, the name never under its least; beside a ring what the largest low one leaves.
+        var gap = Math.Clamp(width - 248, FamilySpace.S3, FamilySpace.S6);
+        var room = style == AudioVisualizerStyle.Ring ? width - (2 * FamilySpace.Inset) - LowRing - gap : Math.Max(BesideWords, Math.Floor(width / 2) - FamilySpace.S6);
+        var (title, artist) = (StrongIn(room, names) ? FamilyType.BodyStrong : FamilyType.Caption, FamilyType.Caption);
         var both = height >= WordsHeight;
         var block = Line(title) + (both ? Line(artist) : 0);
         if (block > height)
@@ -168,20 +169,15 @@ public static class VisualizerArrangement
         }
 
         double x;
-        double room;
         VisualizerFace face;
         if (style == AudioVisualizerStyle.Ring)
         {
             var side = Alone(height, capped: true);
-            var gap = Math.Clamp(width - 248, FamilySpace.S3, FamilySpace.S6);
-            room = width - (2 * FamilySpace.Inset) - LowRing - gap;
             x = FamilySpace.Inset + side + (height < BlockHeight ? FamilySpace.S3 : gap);
             face = new VisualizerFace { Graph = new VisualizerBox(FamilySpace.Inset, Math.Floor((height - side) / 2), side, side), Marks = Spokes(side) };
         }
         else
         {
-            // Half the card each, the name never under its least.
-            room = Math.Max(BesideWords, Math.Floor(width / 2) - FamilySpace.S6);
             x = width - FamilySpace.Inset - room;
             face = Plot(style, width, height, top: 0, x - FamilySpace.S3, default);
         }
@@ -269,17 +265,11 @@ public static class VisualizerArrangement
             : capped ? Math.Min(least - FamilySpace.S6, LowRing) : least - FamilySpace.S6;
 
     /// <summary>[S-21335] The spokes round a ring <paramref name="side"/> across, an even number: fewer in a small one, so each still reads.</summary>
-    public static int Spokes(double side) => side < 30 ? 12 : side < 80 ? 24 : 48;
+    public static int Spokes(double side) => side < 30 ? 12 : side < 120 ? 24 : 48;
 
-    /// <summary>[S-21338] What silence says in a card <paramref name="width"/> wide, of any height: where it says a word, a larger card says one too.</summary>
-    public static VisualizerQuiet Quiet(double width)
-        => width < 40 ? VisualizerQuiet.Line
-            : width < WordsWidth ? VisualizerQuiet.Word
-            : VisualizerQuiet.Sentence;
-
-    /// <summary>[S-21338] The top of "Nothing playing": the name's place, the middle in a card under 60 high.</summary>
-    public static double QuietTop(double height)
-        => height < WordsHeight ? Math.Floor((height - Line(FamilyType.Caption)) / 2) : height < BlockHeight ? FamilySpace.S2 : FamilySpace.Inset;
+    /// <summary>[S-21333] Whether the name takes Strong in <paramref name="room"/>: it stands whole there, or the length a step is held for would.</summary>
+    private static bool StrongIn(double room, VisualizerNames names)
+        => names.Strong <= room || FamilyType.EstimateWidth(FamilyType.BodyStrong, HeldLetters) <= room;
 
     private static double Line(TypeStep step) => Math.Ceiling(step.LineHeight);
 

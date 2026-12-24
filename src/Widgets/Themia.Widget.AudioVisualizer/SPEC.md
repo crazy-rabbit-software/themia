@@ -23,14 +23,16 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|longn
 - **[S-21333]** **The arrangement is one pure rule** (`VisualizerArrangement.For`): from 100 wide and 60 high (a ring: 150 high) the
   track's name stands over the graph (Strong; Caption under 140 wide), the artist after it on its line from 300 wide in a card under
   100 high, in the room the name leaves, under it from 100 high; from 400 × 200 (a ring: 400 × 300) Title and Body.
-  A lower card has the name beside the graph from 220 × 30, in every style; any other the graph alone. The album follows the artist
+  A larger step is taken only where the name stands whole on it, held for a title of 32 letters as Music's: a longer one keeps Strong until
+  Title holds it whole, and Caption until Strong does or holds 32 letters.
+  A lower card has the name beside the graph from 220 × 20, in every style; any other the graph alone. The album follows the artist
   from 300 wide, the two one text that may end in an ellipsis. A larger card never says less nor smaller nor in less room. Where a large text size leaves the graph
   under 16 the words go. Words keep 12 from both sides on every ground; the wave runs to the card's edges.
 - **[S-21334]** **Wave and Bars.** The wave: one point every 8 wide, 5 to the analyser's 24, a curve through them clamped into its
   box, its 2 line over the 16 % wash to the card's foot. Bars: one every 12, 3 to 24, 4 apart (closer in a small
   card, never fewer than a smaller one has), each the wash with a 2 line at its level. A point or bar is the loudest band of its group; a bad level is silence.
 - **[S-21335]** **Ring**: spokes from half its radius outwards, the bass at the top, the left half the right's mirror; 12 under 30
-  across, 24 under 80, 48 from there. Under its words it stands one gap below them, as large as the card leaves, the bare room at
+  across, 24 under 120, 48 from there. Under its words it stands one gap below them, as large as the card leaves, the bare room at
   the foot. Beside them (under 150 high) it stands at the left at the card's height, at most 80; the words' room comes from the
   width alone, one line under 60 high. Alone in the middle: also in a card 100 to 219 wide and under 150 high, which has no name
   on purpose. Over the ring the name would make it smaller than in a smaller card, beside it there is no room, and the name is the
@@ -40,9 +42,8 @@ drawing per style), `Samples/`, `Preview/` (Debug renders: `--state sample|longn
   read.
 - **[S-21337]** **Sound without a track** says "Playing" and the output it is heard on; with no output name nothing, and the graph
   has the card.
-- **[S-21338]** **Silence**: 5 seconds after the last sound (1 after it is first shown) the graph goes and "Nothing playing" stands
-  where the name stood, in Caption, tertiary, or "Quiet" there where the sentence would be cut; under 100 wide "Quiet" in the
-  middle, under 40 a short line; on a Transparent ground nothing. Until then the track that stopped keeps its name, so a gap between two tracks
+- **[S-21338]** **Silence**: 5 seconds after the last sound (1 after it is first shown) the message base says "Nothing playing",
+  or "Quiet" where that has no room, in place of the face (root [S-18670]), quiet and without an action; on a Transparent ground nothing. Until then the track that stopped keeps its name, so a gap between two tracks
   does not flicker. The next sound brings all of it back at once.
 - **[S-14265]** **Unavailable is the message** (owner, 2026-12-10, WR-44): a device the capture cannot reach ([S-3204]) is the
   message in the problem tone in place of the face ([S-18670]: the visualizer's glyph, "Audio output unavailable"), taking no

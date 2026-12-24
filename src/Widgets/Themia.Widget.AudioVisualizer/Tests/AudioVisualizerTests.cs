@@ -72,6 +72,7 @@ public class AudioVisualizerTests
     [Theory]
     [InlineData(20, 20)]
     [InlineData(80, 20)]
+    [InlineData(210, 20)]
     [InlineData(60, 60)]
     [InlineData(210, 50)]
     [InlineData(99, 400)]
@@ -213,6 +214,7 @@ public class AudioVisualizerTests
         {
             Assert.False(Face(style, 219, 30).Title.Shown);
             Assert.True(Face(style, 220, 30).Title.Width >= VisualizerArrangement.BesideWords);
+            Assert.True(Face(style, 220, 20).Title.Width >= VisualizerArrangement.BesideWords);
         }
     }
 
@@ -336,19 +338,34 @@ public class AudioVisualizerTests
         Assert.True(VisualizerSound.Heard([0, 0.02f]));
     }
 
+    /// <summary>A name the smaller step shows whole is never cut by the larger one, at any width, in every style; a short one keeps the card's own steps.</summary>
     [Theory]
-    [InlineData(20, 20, VisualizerQuiet.Line)]
-    [InlineData(80, 20, VisualizerQuiet.Word)]
-    [InlineData(60, 60, VisualizerQuiet.Word)]
-    [InlineData(60, 200, VisualizerQuiet.Word)]
-    [InlineData(90, 100, VisualizerQuiet.Word)]
-    [InlineData(30, 200, VisualizerQuiet.Line)]
-    [InlineData(110, 100, VisualizerQuiet.Sentence)]
-    [InlineData(300, 30, VisualizerQuiet.Sentence)]
-    public void S21338_silence_says_what_its_card_holds(double width, double height, VisualizerQuiet says)
+    [MemberData(nameof(Styles))]
+    public void S21333_a_larger_type_never_cuts_a_name(AudioVisualizerStyle style)
+    {
+        foreach (var letters in new[] { 14, 24, 32, 45, 60 })
+        {
+            VisualizerNames names = new(FamilyType.EstimateWidth(FamilyType.BodyStrong, letters), FamilyType.EstimateWidth(FamilyType.Title, letters), FamilyType.EstimateWidth(FamilyType.Body, 14));
+            var caption = FamilyType.EstimateWidth(FamilyType.Caption, letters);
+            VisualizerFace At(double width, double height) => VisualizerArrangement.For(style, width, height, words: true, names);
+            bool Whole(VisualizerFace face) => (face.TitleStep.FontSize == 20 ? names.Title : face.TitleStep.FontSize == 14 ? names.Strong : caption) <= face.Title.Width;
+            for (var width = 20; width <= 800; width += 10)
             {
-        Assert.Equal(says, VisualizerArrangement.Quiet(width));
-        Assert.True(VisualizerArrangement.QuietTop(height) + 16 <= height);
+                for (var height = 20; height <= 800; height += 10)
+                {
+                    var face = At(width, height);
+                    foreach (var larger in new[] { At(width + 10, height), At(width, height + 10) })
+                    {
+                        NeverLess(face, larger, $"{style} {letters} letters {width}x{height}");
+
+                        // Past the held length Strong is the card's own from its width on, as a cut name is read better there.
+                        Assert.True(letters > 32 && larger.TitleStep.FontSize == 14 && face.TitleStep.FontSize == 12 || !face.Title.Shown || !Whole(face) || Whole(larger), $"{style} {letters} letters {width}x{height}: cut");
+                    }
+                }
+            }
+
+            Assert.Equal(letters <= 32 ? 20 : 14, At(400, 400).TitleStep.FontSize);
+        }
     }
 
     [Theory]
