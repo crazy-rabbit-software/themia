@@ -272,23 +272,6 @@ public class HabitRulesTests
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    public void S1426_the_dots_are_oldest_first_with_now_last()
-    {
-        var dots = HabitRules.Recent(Log("2026-06-13", "2026-06-15"), Day(Noon), Daily, Utc, 4);
-
-        Assert.Equal(new[] { "2026-06-12", "2026-06-13", "2026-06-14", "2026-06-15" }, dots.Select(d => d.Bucket.Key));
-        Assert.Equal(new[] { false, true, false, true }, dots.Select(d => d.Done));
-    }
-
-    [Theory]
-    [InlineData(-3, 0)]
-    [InlineData(0, 0)]
-    [InlineData(7, 7)]
-    [InlineData(500, HabitRules.MaxHistory)]
-    public void S1426_the_count_is_clamped_because_it_bounds_a_render_loop(int asked, int expected)
-        => Assert.Equal(expected, HabitRules.Recent(Log(), Day(Noon), Daily, Utc, asked).Count);
-
-    [Fact]
     public void S1426_a_dot_is_described_in_its_cadences_own_units()
     {
         var at = new DateTimeOffset(2026, 9, 30, 14, 20, 0, TimeSpan.FromHours(2));
@@ -325,10 +308,6 @@ public class HabitRulesTests
     [InlineData(Locale.Ja, 3, "3日")]
     public void S1422_units_follow_the_plural_rules(Locale locale, int count, string expected)
         => Assert.Equal(expected, HabitPeriods.Units(locale, HabitPeriod.Daily, count));
-
-    [Fact]
-    public void S1427_done_in_counts_the_window_including_now()
-        => Assert.Equal(2, HabitRules.DoneIn(Log("2026-06-08", "2026-06-09", "2026-06-15"), Day(Noon), Daily, Utc, 7));
 
     // -----------------------------------------------------------------------------------------
     // [S-1421] ticking

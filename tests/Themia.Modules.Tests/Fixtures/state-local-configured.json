@@ -83,8 +83,7 @@
               "streak",
               "history"
             ],
-            "lines": 1,
-            "runWords": false,
+            "density": "Compact",
             "head": {
               "place": "Top",
               "rollUp": false,

@@ -1839,7 +1839,7 @@ registration path: when a table becomes a descriptor member, the table is delete
   for Notifications, as before, [S-1750]), its own ladder where it had one in a shared rules file
   (`FocusSessionLayout`, `NotificationsLayout`, `ScreenTimeAppsLayout`, `ScreenTimeDonutLayout`,
   `ScreenTimeChartLayout`; Notes, the habit tracker and the gallery took theirs whole: `NotesLayout`
-  with the markdown editor and its rules, `HabitLayout`/`HabitDrag`/`HabitHeatmap`,
+  with the markdown editor and its rules, `HabitDrag`,
   `GalleryArrangement`/`GalleryPlan`/`StickerOutline`), its strings as `<Name>Str`, its glyph where only
   it drew it (clipboard, alarm, focus, notifications, habit tracker, gallery), its SPEC section and its
   tests. Contracts first, each its own commit, an `IWidgetHost` member shaped on what the view called,

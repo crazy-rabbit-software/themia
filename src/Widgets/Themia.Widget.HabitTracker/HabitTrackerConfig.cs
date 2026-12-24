@@ -10,14 +10,11 @@ using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
-/// <summary>[S-6074] The Habits rows that only some periods or parts use.</summary>
+/// <summary>[S-6074] The Habits rows that only some periods use.</summary>
 public enum HabitsSetting
 {
     /// <summary>The custom period's minutes: only under the custom period.</summary>
     Interval,
-
-    /// <summary>[S-11531] The run in words: while the run is shown.</summary>
-    RunWords,
 }
 
 /// <summary>
@@ -29,7 +26,7 @@ public enum HabitsSetting
 /// copying a widget copies the pointer, never a second diverging copy of the history.
 /// </para>
 /// </summary>
-public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>, IKitRows, IListLayout, IHeaded
+public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>, IKitRows, IListLayout, IListDensity, IHeaded
 {
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
@@ -41,29 +38,9 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
     /// </summary>
     public string ListId { get; set; } = string.Empty;
 
-    /// <summary>
-    /// [S-6074] The rows the page offers: the custom minutes under the custom period, the run in words while the run is
-    /// shown. The values are kept for when the period or the part comes back.
-    /// </summary>
+    /// <summary>[S-6074] The rows the page offers: the custom minutes under the custom period. The value is kept for when the period comes back.</summary>
     [JsonIgnore]
-    public IReadOnlyList<HabitsSetting> ShownSettings
-    {
-        get
-        {
-            var shown = new List<HabitsSetting>();
-            if (Cadence.Period == HabitPeriod.Custom)
-            {
-                shown.Add(HabitsSetting.Interval);
-            }
-
-            if (PartRules.Shows(this, HabitTrackerPart.Streak))
-            {
-                shown.Add(HabitsSetting.RunWords);
-            }
-
-            return shown;
-        }
-    }
+    public IReadOnlyList<HabitsSetting> ShownSettings => Cadence.Period == HabitPeriod.Custom ? [HabitsSetting.Interval] : [];
 
     /// <summary>[S-1422] How often the boxes clear. Per widget, as in the original: the log keeps every cadence's keys.</summary>
     public HabitPeriod Period { get; set; } = HabitPeriod.Daily;
@@ -76,15 +53,25 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
     public List<HabitTrackerPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-20015] The habits a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
-    public const int NaturalItems = 4;
+    public const int NaturalItems = HabitListPlan.Natural;
 
     int IKitRows.Rows => NaturalItems;
 
-    /// <summary>[S-11531] One line a row, or two (the rate, and the best run with the streaks).</summary>
-    public int Lines { get; set; } = 1;
+    /// <summary>The lines a row has are its density's: no setting of their own.</summary>
+    int IKitRows.Lines
+    {
+        get => ItemDensities.Lines(Density);
+        set => Density = ItemDensities.WithLines(Density, value);
+    }
 
-    /// <summary>[S-11531] The run spelled out ("12 days") rather than a number: off by default.</summary>
-    public bool RunWords { get; set; }
+    bool IKitRows.OffersLines => false;
+
+    /// <summary>[S-21953] The rows' height, every list's one setting: 30 with the name (a new card's), 40 with the best run or the month under it, 60 with both.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Compact;
+
+    /// <summary>[S-21953] [S-21607] A habit has two item sizes: its name, and its name over one line.</summary>
+    [JsonIgnore]
+    public IReadOnlyList<ItemDensity> Densities => [ItemDensity.Compact, ItemDensity.Dense];
 
     [JsonIgnore]
     public HabitCadence Cadence => new(Enum.IsDefined(Period) ? Period : HabitPeriod.Daily, CustomMinutes);
@@ -99,8 +86,7 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
         Period = Period,
         CustomMinutes = CustomMinutes,
         HiddenParts = [.. HiddenParts ?? []],
-        Lines = Lines,
-        RunWords = RunWords,
+        Density = Density,
         Head = Head.Clone(),
     };
 
@@ -122,12 +108,7 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
             CustomMinutes = Cadence.Minutes;
         }
 
-        if (Lines != Math.Clamp(Lines, 1, 2))
-        {
-            repairs.Add($"habit lines {Lines} are out of range; clamped to {Math.Clamp(Lines, 1, 2)}");
-            Lines = Math.Clamp(Lines, 1, 2);
-        }
-
+        repairs.AddRange(ListLayouts.Repair(this, "habit tracker", ItemDensity.Compact));
         return repairs;
     }
 }

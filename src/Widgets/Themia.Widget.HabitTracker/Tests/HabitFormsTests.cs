@@ -2,129 +2,184 @@ using Themia.Core.Habits;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI;
 using Xunit;
 
 namespace Themia.Widget.HabitTracker.Tests;
 
-/// <summary>[S-20830] [S-20831] What the habit tracker shows at every size.</summary>
+/// <summary>[S-21950]..[S-21954] What the habit tracker shows at every size, its columns, its order and its words.</summary>
 public sealed class HabitFormsTests
 {
+    private static readonly HabitCadence Daily = new(HabitPeriod.Daily);
+
+    private static readonly HabitBucket Today = HabitPeriods.At(new DateTimeOffset(2026, 10, 14, 12, 0, 0, TimeSpan.Zero), Daily, TimeZoneInfo.Utc);
+
+    /// <summary>A habit done in each of <paramref name="ago"/> days ago.</summary>
+    private static Habit Habit(string id, params int[] ago)
+        => new(id, id, [.. ago.Select(d => HabitPeriods.At(Today.Start.AddDays(-d).AddHours(12), Daily, TimeZoneInfo.Utc).Key)]);
+
+    private static HabitRecord Record(params Habit[] habits) => HabitRecord.Of(habits, Today, Daily, TimeZoneInfo.Utc);
+
     [Theory]
-    [InlineData(300, 180, HabitForm.Adding)]
-    [InlineData(240, 120, HabitForm.Bare)]
-    [InlineData(240, 150, HabitForm.Headed)]
-    [InlineData(300, 110, HabitForm.Headed)]
-    [InlineData(110, 100, HabitForm.Bare)]
-    [InlineData(160, 60, HabitForm.Bare)]
-    [InlineData(600, 20, HabitForm.Strip)]
-    [InlineData(200, 20, HabitForm.Strip)]
-    [InlineData(20, 80, HabitForm.Column)]
-    [InlineData(60, 160, HabitForm.Column)]
-    [InlineData(30, 400, HabitForm.Column)]
-    [InlineData(60, 60, HabitForm.Headline)]
-    [InlineData(20, 20, HabitForm.Headline)]
-    public void S20831_the_form_in_a_box(double width, double height, HabitForm form)
-        => Assert.Equal(form, HabitForms.Of(new HabitTrackerConfig(), width, height, 5));
+    [InlineData(30, 200, HabitForm.Lines)]
+    [InlineData(300, 20, HabitForm.Lines)]
+    [InlineData(300, 50, HabitForm.Lines)]
+    [InlineData(100, 60, HabitForm.Tile)]
+    [InlineData(170, 400, HabitForm.Tile)]
+    [InlineData(180, 60, HabitForm.Strip)]
+    [InlineData(800, 80, HabitForm.Strip)]
+    [InlineData(180, 90, HabitForm.List)]
+    public void S21950_the_form_is_the_boxs(double width, double height, HabitForm form) => Assert.Equal(form, HabitForms.Of(width, height));
 
     [Fact]
-    public void S20831_growing_a_card_never_takes_a_form_back()
+    public void S21950_the_answer_is_the_same_at_every_size()
     {
-        var config = new HabitTrackerConfig();
-        for (var length = 20; length <= 900; length++)
-        {
-            foreach (var other in new[] { 20, 60, 100, 160, 800 })
-            {
-                Assert.True(HabitForms.Of(config, length + 1, other, 5) <= HabitForms.Of(config, length, other, 5), $"{length} x {other}");
-                Assert.True(HabitForms.Of(config, other, length + 1, 5) <= HabitForms.Of(config, other, length, 5), $"{other} x {length}");
-            }
-        }
-    }
-
-    [Fact]
-    public void S20831_adding_a_habit_gives_way_before_a_habit_does()
-    {
-        var config = new HabitTrackerConfig();
-        Assert.Equal(HabitForm.Adding, HabitForms.Of(config, 300, 120, 0));
-        Assert.Equal(HabitForm.Adding, HabitForms.Of(config, 300, 120, 2));
-        Assert.Equal(HabitForm.Headed, HabitForms.Of(config, 300, 120, 3));
-        Assert.Equal(HabitForm.Bare, HabitForms.Of(config, 200, 170, 9));
+        var record = Record(Habit("a", 0), Habit("b", 0, 1), Habit("c", 1), Habit("d"), Habit("e", 0));
+        Assert.Equal("3/5 today", HabitSpec.Figure(record, Daily, Locale.En).Text);
+        Assert.Equal(["3/5", " today"], HabitSpec.Figure(record, Daily, Locale.En).Pieces.Select(p => p.Text));
+        Assert.StartsWith($"{LocaleFormat.Integer(Locale.De, 3)}/{LocaleFormat.Integer(Locale.De, 5)}", HabitSpec.Figure(record, Daily, Locale.De).Text, StringComparison.Ordinal);
+        Assert.Equal(["3/5", "Habits 3/5", "Habits 3/5 today"], Enum.GetValues<HabitSays>().Select(says => HabitSpec.Say(says, record, Daily, Locale.En).Text));
+        Assert.Equal("Habits 5/5 today", HabitSpec.Say(HabitSays.Phrase, record, Daily, Locale.En, most: true).Text);
+        Assert.Equal("Left: c, d", HabitSpec.Left(record, Locale.En));
+        Assert.Equal(string.Empty, HabitSpec.Left(Record(Habit("a", 0)), Locale.En));
     }
 
     [Theory]
-    [InlineData(350, 70, 5, 2, 2, 4, true)] // two beside each other, two lines, and the count
-    [InlineData(300, 70, 5, 1, 2, 2, true)]
-    [InlineData(300, 70, 2, 1, 2, 2, true)]
-    [InlineData(110, 70, 5, 1, 2, 2, true)]
-    [InlineData(60, 138, 5, 1, 5, 5, false)] // checks alone
-    [InlineData(80, 138, 5, 1, 5, 5, true)]
-    public void S20837_the_cells_a_room_holds(double width, double height, int count, int across, int down, int shown, bool named)
+    [InlineData(230, 0, false, false, false)]
+    [InlineData(290, 0, false, false, false)]
+    [InlineData(300, 7, false, false, false)]
+    [InlineData(380, 10, true, false, false)]
+    [InlineData(440, 14, true, false, false)]
+    [InlineData(560, 14, true, false, false)]
+    [InlineData(570, 21, true, true, false)]
+    [InlineData(760, 30, true, true, true)]
+    public void S21951_the_columns_are_the_widths(double width, int dots, bool best, bool month, bool year)
     {
-        var cells = HabitForms.Cells(width, height, count);
-        Assert.Equal((across, down, shown, named), (cells.Across, cells.Down, cells.Shown, cells.Named));
+        var columns = HabitColumns.Of(width, streaks: true, history: true, run: 51, year: true);
+        Assert.Equal((dots, best, month, year), (columns.Dots, columns.Best > 0, columns.Month > 0, columns.Year > 0));
+        Assert.Equal(width >= 240 ? 51 : 0, columns.Run);
     }
 
     [Fact]
-    public void S20837_cells_are_whole_and_a_larger_room_never_shows_fewer()
+    public void S21951_a_part_left_out_takes_its_columns_and_a_long_run_the_dots_before_a_names_room()
     {
-        for (var width = 20; width <= 600; width += 5)
+        Assert.Equal(0, HabitColumns.Of(900, streaks: false, history: false, run: 51, year: true).Width);
+        var run = HabitColumns.Of(900, true, false, 40, true);
+        Assert.Equal((0, HabitColumns.RunWidth, 0.0), (run.Dots, run.Run, run.Month));
+        var dots = HabitColumns.Of(900, false, true, 51, true);
+        Assert.Equal((30, 0.0, 0.0), (dots.Dots, dots.Run, dots.Best));
+
+        // A year of hours is nothing to read.
+        Assert.Equal(0, HabitColumns.Of(900, true, true, 51, year: false).Year);
+
+        // "888 Wochen" leaves a name too little: dots go before the name does, all of them once only a few are left.
+        Assert.Equal((0, 80.0), (HabitColumns.Of(280, true, true, run: 80, year: true).Dots, HabitColumns.Of(280, true, true, run: 80, year: true).Run));
+        for (var (width, before) = (180, 0); width <= 1000; width += 10)
         {
-            for (var height = 20; height <= 300; height += 5)
-            {
-                var cells = HabitForms.Cells(width, height, 7);
-                Assert.True((cells.Down * cells.Height) <= height + 0.01 && (cells.Across * cells.Width) + (cells.Counted ? HabitForms.CountWidth : 0) <= width + 0.01);
-                Assert.True(HabitForms.Cells(width, height + 5, 7).Shown >= cells.Shown);
-                Assert.True(width == 95 || width == 75 || HabitForms.Cells(width + 5, height, 7).Shown >= cells.Shown, $"{width} x {height}");
-            }
+            var columns = HabitColumns.Of(width, true, true, 80, true);
+            Assert.True(columns.Dots == 0 || width - HabitColumns.NameAt - 12 - columns.Width - 5 - 12 >= HabitColumns.NameRoom, $"{width}");
+            Assert.True(columns.Dots >= before, $"{width}");
+            before = columns.Dots;
         }
     }
 
-    [Fact]
-    public void S20936_a_habit_and_its_run_a_card_shows_are_still_there_as_it_grows()
+    [Theory]
+    [InlineData(290, true, true, "Best 2 days")]
+    [InlineData(400, true, true, "2 of 6 days")] // the best run has its column
+    [InlineData(600, true, true, null)] // and the month too
+    [InlineData(290, false, true, "2 of 6 days")]
+    [InlineData(290, false, false, null)]
+    public void S21954_a_rows_second_line_says_only_what_no_column_does(double width, bool streaks, bool history, string? second)
     {
-        // In the list all of them are a scroll away.
-        static (int Shown, bool Run) At(double width, double height, int count)
-        {
-            var form = HabitForms.Of(new HabitTrackerConfig(), width, height, count);
-            var room = height - (form == HabitForm.Headed ? HeadLayout.NaturalBand : form == HabitForm.Column ? HabitForms.CountHeight : 0);
-            var cells = HabitForms.Cells(width, room, count, form == HabitForm.Strip);
-            return form == HabitForm.Adding ? (count, width >= HabitForms.StreakFrom) : form == HabitForm.Headline ? (0, false) : (cells.Shown, form != HabitForm.Strip && cells.Width >= HabitForms.StreakFrom);
-        }
-
-        foreach (var count in new[] { 2, 5, 10 })
-        {
-            for (var width = 100; width <= 900; width += 10)
-            {
-                for (var height = 20; height <= 300; height += 10)
-                {
-                    var small = At(width, height, count);
-                    foreach (var (w, h) in new[] { (width + 10, height), (width, height + 10), (width + 10, height + 10) })
-                    {
-                        var large = At(w, h, count);
-                        Assert.True(large.Shown >= small.Shown && (large.Run || !small.Run), $"{count}: {width} x {height} {small}, {w} x {h} {large}");
-                    }
-                }
-            }
-        }
+        var record = Record(Habit("a", 1, 2), Habit("b", 5));
+        var rows = new HabitRows(record, Daily, HabitColumns.Of(width, streaks, history, 51, true), ItemDensity.Dense, streaks, history);
+        Assert.Equal(second, rows.Second(0, Locale.En));
+        Assert.Null((rows with { Density = ItemDensity.Compact }).Second(0, Locale.En));
     }
 
     [Fact]
-    public void S20837_the_open_habits_stand_first_where_not_all_do()
+    public void S21952_a_new_card_stands_its_titles_five_habits_and_the_add_row()
     {
-        var now = HabitPeriods.At(DateTimeOffset.UtcNow, new HabitCadence(HabitPeriod.Daily), TimeZoneInfo.Utc);
-        Habit[] habits = [new Habit("done", "Done", [now.Key]), new Habit("open", "Open", [])];
-        Assert.Equal(["open"], HabitForms.Order(habits, now, 1).Select(h => h.Id));
-
-        // Each in its place in the list, whichever stand.
-        Habit[] three = [new Habit("a", "A", []), new Habit("b", "B", [now.Key]), new Habit("c", "C", [])];
-        Assert.Equal(["a", "c"], HabitForms.Order(three, now, 2).Select(h => h.Id));
-        Assert.Equal(["done", "open"], HabitForms.Order(habits, now, 2).Select(h => h.Id));
+        var card = new HabitTrackerModule().Descriptor.Sizing(new HabitTrackerConfig()).Natural;
+        Assert.Equal((300.0, 230.0), (card.Width, card.Height));
+        Assert.Equal(new HabitListPlan(20, Add: true, All: true), HabitListPlan.Of(200, 230, 5, 30, titled: true, writable: true));
     }
 
     [Fact]
-    public void S20830_the_headline_is_how_many_are_done_of_the_list()
+    public void S21952_a_title_and_the_add_row_never_take_a_habits_place()
     {
-        var item = HabitHeadline.Item(Locale.En, "x", "Habits", "today", 3, 5);
-        Assert.Equal(("Habits", "today", "Habits · today: 3/5"), (item.Title, item.Subtitle, item.Tooltip));
+        // 200 high: all five stand, the add row does not, so the titles do not either; from 210 it does, from 230 both.
+        Assert.Equal(new HabitListPlan(0, false, true), HabitListPlan.Of(170, 200, 5, 30, true, true));
+        Assert.Equal(new HabitListPlan(0, true, true), HabitListPlan.Of(180, 210, 5, 30, true, true));
+        Assert.Equal(new HabitListPlan(0, false, true), HabitListPlan.Of(150, 180, 5, 30, true, true));
+        Assert.Equal(new HabitListPlan(0, false, false), HabitListPlan.Of(120, 150, 5, 30, true, true));
+
+        // A list longer than its card keeps both under five habits' room.
+        Assert.Equal(new HabitListPlan(20, true, false), HabitListPlan.Of(200, 230, 12, 30, true, true));
+        Assert.False(HabitListPlan.Of(400, 430, 2, 30, true, writable: false).Add);
+        Assert.Equal(new HabitListPlan(0, true, true), HabitListPlan.Of(200, 230, 0, 30, true, true));
+    }
+
+    [Fact]
+    public void S21952_the_open_habits_stand_first_where_not_all_do()
+    {
+        Habit[] habits = [Habit("a", 0), Habit("b"), Habit("c", 0), Habit("d")];
+        Assert.Equal(["b", "d", "a", "c"], HabitOrder.Of(habits, Today, openFirst: true).Select(h => h.Id));
+        Assert.Equal(["a", "b", "c", "d"], HabitOrder.Of(habits, Today, openFirst: false).Select(h => h.Id));
+    }
+
+    [Theory]
+    [InlineData("b,d,a,c", "d,b,a,c", "a,c,d,b")] // b and d change places: b stands right after d
+    [InlineData("b,d,a,c", "b,d,c,a", "b,c,a,d")] // a under c
+    [InlineData("a,b,c,d", "b,c,a,d", "b,c,a,d")] // the list's own order shown: what is seen is what is kept
+    [InlineData("a,b,c,d", "d,a,b,c", "d,a,b,c")]
+    [InlineData("a,b,c,d", "a,b,c,d", "a,b,c,d")]
+    public void S21952_a_drag_changes_the_moved_habits_place_alone(string before, string after, string kept)
+        => Assert.Equal(kept.Split(','), HabitOrder.Moved(["a", "b", "c", "d"], before.Split(','), after.Split(',')));
+
+    [Fact]
+    public void S21954_the_run_in_its_periods_words_and_one_that_is_the_best_says_so()
+    {
+        Assert.Equal("7 days", HabitLook.Units(Daily, 7, Locale.En).Text);
+        Assert.Equal("1 day", HabitLook.Units(Daily, 1, Locale.En).Text);
+        Assert.Equal(HabitPeriods.Units(Locale.De, HabitPeriod.Daily, 7), HabitLook.Units(Daily, 7, Locale.De).Text);
+        Assert.Equal("3 weeks", HabitLook.Units(new HabitCadence(HabitPeriod.Weekly), 3, Locale.En).Text);
+
+        var record = Record(Habit("best", 0, 1, 2), Habit("behind", 0, 4, 5), Habit("none"));
+        Assert.Equal("3 days, the best run so far", HabitSpec.Run(record, 0, Daily, Locale.En));
+        Assert.Equal("1 day, Best 2 days", HabitSpec.Run(record, 1, Daily, Locale.En));
+        Assert.Equal(["The best run so far", "Best 2 days", "No best run yet"], Enumerable.Range(0, 3).Select(i => HabitSpec.BestLine(record, i, Daily, Locale.En)));
+        Assert.Equal("3 of 6 days", HabitSpec.Month(record, 0, Daily, Locale.En));
+    }
+
+    [Fact]
+    public void S21953_the_density_is_kept_by_a_copy_and_an_unknown_one_repaired()
+    {
+        var config = new HabitTrackerConfig { Density = ItemDensity.Dense };
+        Assert.Equal(ItemDensity.Dense, ((HabitTrackerConfig)config.Clone()).Density);
+
+        // A habit has no third line: a stored Regular draws the nearest and stays stored.
+        config.Density = ItemDensity.Regular;
+        Assert.Empty(config.Repair());
+        Assert.Equal((ItemDensity.Regular, ItemDensity.Dense), (config.Density, config.Drawn()));
+        config.Density = (ItemDensity)9;
+        Assert.Single(config.Repair());
+        Assert.Equal(ItemDensity.Compact, config.Density);
+    }
+
+    [Fact]
+    public void S20439_a_hand_edited_head_is_made_whole_and_a_copy_has_its_own()
+    {
+        var config = new HabitTrackerConfig();
+        config.Head.Title = "Every day";
+        var copy = (HabitTrackerConfig)config.Clone();
+        copy.Head.Title = "Mine";
+        Assert.Equal("Every day", config.Head.Title);
+
+        config.Head.Place = (HeadPlace)9;
+        Assert.NotEmpty(config.Repair());
+        Assert.True(Enum.IsDefined(config.Head.Place));
     }
 }

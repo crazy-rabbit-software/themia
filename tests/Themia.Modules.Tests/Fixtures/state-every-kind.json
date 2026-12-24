@@ -880,8 +880,7 @@
             "period": "Daily",
             "customMinutes": 30,
             "hiddenParts": [],
-            "lines": 1,
-            "runWords": false,
+            "density": "Compact",
             "head": {
               "place": "Top",
               "rollUp": false,
