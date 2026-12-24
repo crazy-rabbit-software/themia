@@ -91,7 +91,7 @@ public static class MessageRules
     /// <summary>
     /// The case of a kit list's screen (<see cref="KitScreens.Decide"/>): its items (with the corner glyph where a source's last
     /// attempt failed, <see cref="KitFreshness"/>), or the message: set up for no account, gone accounts, a sign-in again or access
-    /// refused; problem for failed sources with nothing held; quiet for loading, empty and no match.
+    /// refused, and an empty one with a way out of its own (a permission to give, a list to pick); problem for failed sources with nothing held; quiet for loading, empty and no match.
     /// </summary>
     public static MessageCase Of(KitScreen screen)
     {
@@ -101,6 +101,9 @@ public static class MessageRules
             KitScreenKind.Items => screen.HeaderProblems.Count > 0 ? MessageCase.Stale : MessageCase.Face,
             KitScreenKind.NoAccounts or KitScreenKind.AccountsGone or KitScreenKind.SignInRequired or KitScreenKind.Forbidden => MessageCase.Setup,
             KitScreenKind.Problem => MessageCase.Problem,
+
+            // Nothing failed, and the user has a step to take: a permission to give, a list to pick.
+            KitScreenKind.Empty when screen.Fix is not null => MessageCase.Setup,
             _ => MessageCase.Quiet,
         };
     }

@@ -26,6 +26,7 @@ namespace Themia.Sdk.WinUI.Bases.Message;
 public sealed partial class MessageView : Panel
 {
     private readonly FontIcon _glyph = Family.Glyph(string.Empty, MessageLayout.Glyph, ColourRole.TextTertiary);
+    private readonly TextBlock _name = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private readonly TextBlock _sentence = Family.Text(FamilyType.Body, ColourRole.TextPrimary);
     private readonly TextBlock _detail = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
 
@@ -47,9 +48,17 @@ public sealed partial class MessageView : Panel
         // The tooltip over the whole message; only the action takes a press.
         Background = Family.Brush(ColourRole.Clear);
         Children.Add(_glyph);
+        Children.Add(_name);
         Children.Add(_sentence);
         Children.Add(_detail);
         Visibility = Visibility.Collapsed;
+
+        // One reader: the sentence says the name too.
+        AutomationProperties.SetAccessibilityView(_name, Microsoft.UI.Xaml.Automation.Peers.AccessibilityView.Raw);
+
+        // Shown before it stood in its card, or taken out of it.
+        Loaded += (_, _) => Ground(Shown);
+        Unloaded += (_, _) => Ground(false);
     }
 
     /// <summary>The message shown (null: none).</summary>
@@ -85,6 +94,7 @@ public sealed partial class MessageView : Panel
         Visibility = Visibility.Visible;
         InvalidateMeasure();
         Tell(this);
+        Ground(true);
     }
 
     /// <summary>
@@ -95,8 +105,8 @@ public sealed partial class MessageView : Panel
         => Show(new ItemListState(kind, sentence, action, details) { Shorter = shorter ?? [] });
 
     /// <summary>
-    /// [S-22530] What the widget is called where nothing else on the card says it (no title bar): a sentence that names nothing says it
-    /// first, where the card has the room. Null: the title bar says it. <see cref="Themia.Sdk.WinUI.Bases.Head.HeadFrame"/> tells its own messages.
+    /// [S-22530] What the widget is called where nothing else on the card says it (no title bar): over a sentence that names nothing it stands in
+    /// Caption, where the card has two lines. Null: the title bar says it. <see cref="Themia.Sdk.WinUI.Bases.Head.HeadFrame"/> tells its own messages.
     /// </summary>
     public string? Subject
     {
@@ -121,8 +131,9 @@ public sealed partial class MessageView : Panel
     /// <summary>However short the card says it, it is read out whole.</summary>
     private void Reword()
     {
-        Said = _state?.Said(Strings.Current, _subject) ?? [];
-        AutomationProperties.SetName(_sentence, Said.Count > 0 ? Said[0] : string.Empty);
+        Said = _state?.Wordings ?? [];
+        _name.Text = _state?.Name(_subject) ?? string.Empty;
+        AutomationProperties.SetName(_sentence, _state?.Said(Strings.Current, _subject) is [var whole, ..] ? whole : string.Empty);
     }
 
     /// <summary>Whether a message stands in place of the face.</summary>
@@ -134,22 +145,38 @@ public sealed partial class MessageView : Panel
         Visibility = Visibility.Collapsed;
         _state = null;
         Tell(this);
+        Ground(false);
     }
 
     /// <summary>[S-20791] What the message stands in, told as it comes and goes: a widget too small for its items shows it in the whole card.</summary>
-    private static void Tell(MessageView message)
+    private static void Tell(MessageView message) => Over<IHoldsMessage>(message)?.Message(message, message.Shown);
+
+    /// <summary>[S-22531] The card, which gives a trouble a ground where it draws none itself.</summary>
+    private void Ground(bool shown)
+    {
+        _grounds = Over<IGroundsMessage>(this) ?? _grounds;
+        _grounds?.Trouble(this, shown && _state is { Kind: StatusKind.Problem });
+    }
+
+    /// <summary>Kept for the message that is out of its card by the time it is told.</summary>
+    private IGroundsMessage? _grounds;
+
+    /// <summary>The nearest one a message stands in.</summary>
+    private static T? Over<T>(MessageView message)
+        where T : class
     {
         static DependencyObject? Up(DependencyObject node)
             => Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node) ?? (node as FrameworkElement)?.Parent;
 
         for (var node = Up(message); node is not null; node = Up(node))
         {
-            if (node is IHoldsMessage holder)
+            if (node is T holder)
             {
-                holder.Message(message, message.Shown);
-                return;
+                return holder;
             }
         }
+
+        return null;
     }
 
     /// <summary>The action's labels, the whole one first.</summary>
@@ -233,6 +260,9 @@ public sealed partial class MessageView : Panel
         _glyph.Measure(Of(lay.Glyph, lay.Scale));
 
         var middle = lay.Form == MessageForm.Line ? TextAlignment.Left : TextAlignment.Center;
+        _name.TextWrapping = lay.NameLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        _name.TextAlignment = middle;
+        _name.Measure(Of(lay.Name, lay.Scale));
         _sentence.Text = lay.Wording >= 0 ? Said[lay.Wording] : string.Empty;
         Family.Step(_sentence, lay.Caption ? FamilyType.Caption : FamilyType.Body);
         _sentence.TextWrapping = lay.SentenceLines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
@@ -260,6 +290,7 @@ public sealed partial class MessageView : Panel
         }
 
         Stand(_glyph, lay.Glyph, lay.Scale);
+        Stand(_name, lay.Name, lay.Scale);
         Stand(_sentence, lay.Sentence, lay.Scale);
         Stand(_detail, lay.Detail, lay.Scale);
         foreach (var (button, label, small) in _buttons)
@@ -308,7 +339,7 @@ public sealed partial class MessageView : Panel
                 ButtonWide(l, FamilyType.Body, FamilyShape.ButtonPadding), ButtonWide(l, small.Type, small.Padding)))],
             _state?.Action?.Glyph is { Length: > 0 })
         {
-            Named = Said.Count > (_state?.Wordings.Count ?? 0),
+            Name = _name.Text.Length > 0 ? Text(_name.Text, FamilyType.Caption) : null,
             Pictured = _state is { } state && MessageRules.Picture(state) is not null,
         };
     }
@@ -348,4 +379,10 @@ public sealed partial class MessageView : Panel
 internal interface IHoldsMessage
 {
     void Message(MessageView message, bool shown);
+}
+
+/// <summary>[S-22531] What a message's trouble stands on: the card, told whether a message in it says one now.</summary>
+internal interface IGroundsMessage
+{
+    void Trouble(MessageView message, bool shown);
 }

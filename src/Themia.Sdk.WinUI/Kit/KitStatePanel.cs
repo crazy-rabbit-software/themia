@@ -75,7 +75,7 @@ public sealed partial class KitStatePanel : Grid
         ArgumentNullException.ThrowIfNull(screen);
         var @case = MessageRules.Of(screen);
         ItemStateAction? fix = screen.Fix is { } own ? new ItemStateAction(own.Label, own.Run) { Glyph = own.Glyph }
-            : @case == MessageCase.Problem && Retry is { } retry ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh }
+            : @case == MessageCase.Problem && Retry is { } retry ? ItemStateAction.Retry(retry)
             : null;
         return Stated(screen.Sentence, screen.OffersAccounts, screen.Grant, fix, MessageRules.Tone(@case), screen.Details) with
         {

@@ -18097,9 +18097,10 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-22521]** **Never an empty card**: from 20 x 20 up something legible stands. The mark (`MessageRules.Mark`: a failure's
   warning, a set-up's add, a quiet one's info; never the kind's own glyph; 16, down to 12) stands alone only where no wording does.
   Tests `MessageBaseTests.S22521_`.
-- **[S-22522]** **One ladder**: the mark, the reason from its shortest wording up to the whole sentence, the action, the picture,
-  the detail line (the widget's name between the action and the picture, [S-22530]). Each level says all the one before said, and the richest that fits is drawn, so a card that contains another
-  never says less. Tests `MessageBaseTests.S22522_` (every box from 20 to 800, both ways).
+- **[S-22522]** **One ladder**: the mark, the reason from its shortest wording up to the whole sentence, the widget's name over it
+  ([S-22530]), the action, all of it on the Body step, the picture, the detail line. Each level says all the one before said, and the
+  richest that fits is drawn, so a card that contains another never says less, and never sets its words smaller: they are Body only where
+  everything they share the card with has room beside them. Tests `MessageBaseTests.S22522_` (every box from 20 to 800, both ways).
 - **[S-22523]** **A reason is a ladder of wordings**, longest first, each the same said shorter ("Can't reach the service", "No
   answer", "Failed"): `ItemListState.Shorter`, `KitScreen.Shorter`, `KitStated.Shorter`; without one the sentence is all of it. The
   shared ones are `FetchState.Shorter` and the area `Locales/message/`; the kit's screens, the Set up, the wait for the device's
@@ -18112,8 +18113,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   Caption; the picture 32 over the sentence or 16 beside or over it, never without the whole sentence at Body. Only the shortest
   wording goes under Caption, to 9, nothing between and nothing under; where 9 has no room the mark stands ([S-22521]). A large card leaves bare room round the message; nothing in it grows. Tests
   `MessageBaseTests.S22524_`.
-- **[S-22525]** **Its arrangements**: the stack under the 32 picture, else the 16 one beside at most two lines, else the stack with that; a button alone beside at most three; the
-  sentence on as few lines as fit, eight at most, broken between its words, never cut. A stack keeps the card's inset over and
+- **[S-22525]** **Its arrangements, by the box and by whether a title bar stands, never by the kind**: the stack under the 32 picture, else
+  the stack under the 16 one, else, where no stack stands, a line with the 16 one beside at most two lines (a button alone beside at most three) and
+  the small button. A stack has the wide button where that has room; words on Caption have the small one. The sentence is on as few lines
+  as fit, eight at most, broken between its words, never cut. A stack keeps the card's inset over and
   under it (12 from 54 high on). Tests `MessageBaseTests.S22525_`.
 - **[S-22526]** **The action's words are never cut**: its button, the thin row item's small one, a shorter label
   (`ItemStateAction.Shorter`), then a square with its glyph (`Glyph`), and it stands only beside the whole sentence. Tests
@@ -18131,10 +18134,19 @@ item base's machinery above draws them; what each base is stands in one place, t
   fits, the mark stands for every message ([S-22521]). Retry stands beside a failed load wherever the kind can load again
   (`KitStatePanel.Retry`). `MessageRules.Picture`; tests `MessageBaseTests.S22529_`.
 - **[S-22530]** **A card without a title bar says what failed**: a failed load's shared sentence names nothing
-  (`ItemListState.Nameless`), so the widget's title, or a single metric's name, stands before it where it fits at Body on three lines
-  at most beside the action: "Air quality: Can't reach the service". Under a title bar, and where the sentence names its source ("Work:
-  No network"), it is not said again; the screen reader has it always. `HeadFrame` tells its messages (`MessageView.Subject`). Tests
-  `MessageBaseTests.S22530_`.
+  (`ItemListState.Nameless`), so the widget's title, or a single metric's name, stands over it in Caption wherever the card is high enough for
+  the two (`MessageMeasure.Name`), before it has a button; in a strip under that the sentence stands alone with its button. Under a
+  title bar, and where the sentence names its source ("Work: No network"), it is not said again; the screen reader has it always, before the
+  sentence. `HeadFrame` tells its messages (`MessageView.Subject`). Tests `MessageBaseTests.S22530_`.
+- **[S-22531]** **A trouble has a ground**: on a Transparent card the message of a failure stands on a plate of the caution colour's ground
+  under the whole card, as a figure that warns does ([S-20969]), never its amber glyph on the bare wallpaper; the view stands on it as on a
+  card, its padding kept. A quiet message and a set-up have none. `IGroundsMessage`, `WidgetCard.Trouble`.
+- **[S-22532]** **What every message says alike**: `MessageWriting.OnCard` writes each wording without a closing full stop or a loading's
+  dots, two sentences as one with a comma, and never the log's name (design rule D15); the tooltip has the sentence as it was given. A
+  widget that reads says "Loading", whatever it reads (`ItemListState.Loading`); the way to load again is "Retry"
+  (`ItemStateAction.Retry`, `KitFix.Retry`); a ladder that begins with an account to add ends in "No account", the state, never in another
+  instruction. An empty state with a way out of its own (a permission to give, a list to pick) is a set-up. Tests
+  `MessageBaseTests.S22532_`.
 - **[S-20791]** **What a widget with a title bar gives up, in one order** (WR-157): the search button, then the title bar, then
   the body. The title bar stands while an item of the body (`HeadItem`: `ItemList.Need`, `KitList.Need`; two where the row has
   no room for more than its name, three where only a column of leads fits that

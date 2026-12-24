@@ -229,7 +229,7 @@ internal sealed partial class GalleryView
 
         // [S-6714] [S-18670] The message: the reason and its advice in one sentence, all of it in the tooltip.
         var sentence = text.Replace('\n', ' ');
-        var action = GalleryFormatting.Retries(status) ? new ItemStateAction(Str.Common_Retry.Text(), RefreshNow) { Glyph = Glyphs.Refresh }
+        var action = GalleryFormatting.Retries(status) ? ItemStateAction.Retry(RefreshNow)
             : GalleryFormatting.Chooses(status)
             ? new ItemStateAction((_config.Source == GallerySource.File ? GalleryStr.Gallery_ChoosePicture : GalleryStr.Gallery_ChooseFolder).Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Folder }
             : null;

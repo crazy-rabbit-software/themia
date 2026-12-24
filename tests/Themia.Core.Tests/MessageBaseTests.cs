@@ -20,7 +20,7 @@ public sealed class MessageBaseTests
     private static readonly MessageMeasure Failed = Said([Reach, "No answer", "Failed"], action: true);
 
     /// <summary>The same on a card without a title bar: the widget's name first.</summary>
-    private static readonly MessageMeasure Named = Said(["Air quality: " + Reach, Reach, "No answer", "Failed"], action: true) with { Named = true };
+    private static readonly MessageMeasure Named = Failed with { Name = Text("Air quality", FamilyType.CaptionSize) };
 
     /// <summary>A quiet one: a sentence alone, with nothing shorter.</summary>
     private static readonly MessageMeasure Quiet = Said(["Drag desktop icons here"]) with { Pictured = false };
@@ -35,6 +35,8 @@ public sealed class MessageBaseTests
     {
         ["failed"] = Failed,
         ["failed, named"] = Named,
+        ["failed, a name wider than its sentence"] = Said(["No network", "Offline"], action: true) with { Name = Text("Weather forecast", FamilyType.CaptionSize) },
+        ["failed, named, two sources"] = Named with { Detail = 220 },
         ["failed, two sources"] = Failed with { Detail = 220 },
         ["failed, no glyph for its action"] = Failed with { ActionGlyph = false },
         ["quiet"] = Quiet,
@@ -72,6 +74,17 @@ public sealed class MessageBaseTests
             if (lay.Glyph.Width > 0)
             {
                 yield return "the picture";
+            }
+
+            if (lay.Name.Width > 0)
+            {
+                yield return "the name";
+            }
+
+            // The type's step is one too: no larger card sets its words smaller.
+            foreach (var step in new[] { 9, 12, 14 }.Where(s => (lay.Caption ? 12 : 14) * lay.Scale >= s - 0.001))
+            {
+                yield return $"words of {step}";
             }
         }
 
@@ -170,7 +183,7 @@ public sealed class MessageBaseTests
 
                     // The picture beside the sentence alone, at its own step; the button beside it too.
                     Assert.True(lay.Form == MessageForm.Icon || lay.GlyphSize == 0 || (lay.Wording == 0 && !lay.Caption), at);
-                    Assert.True(lay.Action.Width <= 0 || (lay.Wording >= 0 && lay.Wording <= m.Whole), at);
+                    Assert.True(lay.Action.Width <= 0 || lay.Wording == 0, at);
                     Assert.True(lay.Action.Width <= 0 || Math.Abs(lay.Action.Width - m.Action(lay.Label, lay.Small)) < 0.01, at);
                     for (var i = 0; i < boxes.Count; i++)
                     {
@@ -301,12 +314,12 @@ public sealed class MessageBaseTests
             var words = FetchState.Wordings(Locale.En, status);
             Assert.All(words, w => Assert.False(string.IsNullOrWhiteSpace(w)));
             Assert.True(words.Zip(words.Skip(1)).All(p => p.Second.Length < p.First.Length), string.Join(" / ", words));
-            Assert.True(words[^1].Length <= 7, $"{status}: {words[^1]}");
+            Assert.True(words[^1].Length <= 10, $"{status}: {words[^1]}");
         }
 
         Assert.Equal(["Can't reach the service", "No answer", "Failed"], FetchState.Wordings(Locale.En, FetchStatus.Unreachable));
         var state = new ItemListState(StatusKind.Empty, "No pictures here.\nPick another.") { Shorter = ["No pictures", ""] };
-        Assert.Equal(["No pictures here. Pick another.", "No pictures"], state.Wordings);
+        Assert.Equal(["No pictures here, pick another", "No pictures"], state.Wordings);
     }
 
     [Theory]
@@ -413,29 +426,97 @@ public sealed class MessageBaseTests
     }
 
     [Theory]
-    [InlineData(110, 100, 1, 2)]
-    [InlineData(160, 100, 0, 2)]
-    [InlineData(400, 60, 0, 1)]
-    [InlineData(20, 20, -1, 0)]
-    public void S22530_the_name_stands_where_it_fits_over_the_action(double width, double height, int wording, int lines)
+    [InlineData(300, 30, false, true)]
+    [InlineData(110, 60, true, true)]
+    [InlineData(80, 60, true, false)]
+    [InlineData(110, 100, true, true)]
+    [InlineData(300, 60, true, true)]
+    [InlineData(300, 130, true, true)]
+    [InlineData(20, 20, false, false)]
+    public void S22530_the_name_stands_over_the_sentence_where_two_lines_fit(double width, double height, bool name, bool action)
     {
-        var lay = MessageLayout.Lay(width, height, Named);
-        Assert.Equal((wording, lines), (lay.Wording, lay.SentenceLines));
-        Assert.True(wording < 0 || (lay.Action.Width > 0 && !lay.Caption), $"{lay}");
+        var m = Said(["No network", "Offline"], action: true) with { Name = Text("Meeting", FamilyType.CaptionSize) };
+        var lay = MessageLayout.Lay(width, height, m);
+        Assert.True((name, action) == (lay.Name.Width > 0, lay.Action.Width > 0), lay.ToString());
+        Assert.True(!name || lay.Name.Bottom <= lay.Sentence.Y + 0.01, lay.ToString());
     }
 
     [Fact]
-    public void S22530_the_name_costs_neither_the_action_nor_the_sentences_step()
+    public void S22530_a_card_high_enough_for_two_lines_has_no_button_before_the_name()
     {
         for (var width = 20.0; width <= 800; width += 10)
         {
             for (var height = 20.0; height <= 400; height += 10)
             {
-                var (lay, plain) = (MessageLayout.Lay(width, height, Named), MessageLayout.Lay(width, height, Failed));
-                Assert.True(lay.Action.Width > 0 == plain.Action.Width > 0, $"{width}x{height}: {lay}");
-                Assert.True(lay.Wording != 0 || (!lay.Caption && lay.SentenceLines <= MessageLayout.PictureLines), $"{width}x{height}: {lay}");
+                var lay = MessageLayout.Lay(width, height, Named);
+                var strip = height - (2 * FamilySpace.CentredInsetAt(height)) < 36;
+                Assert.True(lay.Action.Width <= 0 || lay.Name.Width > 0 == !strip, $"{width}x{height}: {lay}");
+                Assert.Equal(0, MessageLayout.Lay(width, height, Failed).Name.Width);
             }
         }
+    }
+
+    [Fact]
+    public void S22525_two_kinds_in_one_box_have_one_form()
+    {
+        // No network, no account, a missing folder: the look came out by the sentence's length.
+        MessageMeasure[] alike = [Said(["No network"], action: true), Said(["Can't reach this"], action: true), Said(["That folder is gone"], action: true)];
+        foreach (var pictured in new[] { true, false })
+        {
+            for (var width = 300.0; width <= 800; width += 10)
+            {
+                for (var height = 30.0; height <= 400; height += 2)
+                {
+                    var looks = alike.Select(m => MessageLayout.Lay(width, height, m with { Pictured = pictured }))
+                        .Select(l => (l.Form, l.GlyphSize, l.Small, l.Caption, l.SentenceLines)).Distinct().ToList();
+                    Assert.True(looks.Count == 1, $"{width}x{height}: {string.Join(" / ", looks)}");
+                }
+            }
+        }
+
+        // The natural size: a stack under a title bar as without one.
+        Assert.Equal(MessageForm.Stack, MessageLayout.Lay(300, 130, Failed).Form);
+        Assert.Equal(MessageForm.Stack, MessageLayout.Lay(300, 130 - HeadLayout.NaturalBand, Failed).Form);
+    }
+
+    [Theory]
+    [InlineData("No messages in Inbox.", "No messages in Inbox")]
+    [InlineData("Loading\u2026", "Loading")]
+    [InlineData("Loading...", "Loading")]
+    [InlineData("Could not read that folder. See themia.log.", "Could not read that folder")]
+    [InlineData("Nothing open. All done.", "Nothing open, all done")]
+    [InlineData("No pictures here.\nPick another.", "No pictures here, pick another")]
+    [InlineData("Not asked yet. Windows decides.", "Not asked yet, Windows decides")]
+    [InlineData("Updated 38 min. ago", "Updated 38 min. ago")]
+    [InlineData("example.com did not answer", "example.com did not answer")]
+    [InlineData("Is it on? Try again.", "Is it on? Try again")]
+    [InlineData("\u8aad\u3081\u307e\u305b\u3093\u3002\u78ba\u8a8d\u3002", "\u8aad\u3081\u307e\u305b\u3093\uff0c\u78ba\u8a8d")]
+    [InlineData("", "")]
+    public void S22532_a_message_has_no_closing_stop_and_two_sentences_are_one(string given, string said)
+    {
+        Assert.Equal(said, MessageWriting.OnCard(given, Locale.En));
+        Assert.Equal(said, MessageWriting.OnCard(said, Locale.En));
+    }
+
+    [Fact]
+    public void S22532_german_keeps_its_capitals()
+        => Assert.Equal("Keine Bilder, Ordner w\u00e4hlen", MessageWriting.OnCard("Keine Bilder. Ordner w\u00e4hlen.", Locale.De));
+
+    [Fact]
+    public void S22532_a_state_with_a_step_for_the_user_is_a_set_up()
+    {
+        var fix = new KitFix("Allow", () => { });
+        Assert.Equal(MessageCase.Setup, MessageRules.Of(KitScreen.Of(new KitStated("Not allowed yet", Problem: false) { Fix = fix })));
+        Assert.Equal(MessageCase.Quiet, MessageRules.Of(KitScreen.Of(new KitStated("Needs a newer Windows", Problem: false))));
+        Assert.Equal(MessageCase.Problem, MessageRules.Of(KitScreen.Of(new KitStated("Failed") { Fix = KitFix.Retry(() => { }) })));
+    }
+
+    [Fact]
+    public void S22532_loading_and_retry_are_one_word_everywhere()
+    {
+        Assert.Equal(["Loading"], ItemListState.Loading().Wordings);
+        Assert.Equal((StatusKind.Empty, "Retry"), (ItemListState.Loading().Kind, ItemStateAction.Retry(() => { }).Label));
+        Assert.Equal(["Not set up"], FetchState.Shorter(Locale.En, FetchStatus.NotConfigured));
     }
 
     [Fact]
@@ -555,7 +636,7 @@ public sealed class MessageBaseTests
     }
 
     private static IEnumerable<DipRect> Drawn(MessageLay lay)
-        => new[] { lay.Glyph, lay.Sentence, lay.Detail, lay.Action }.Where(b => b.Width > 0 && b.Height > 0);
+        => new[] { lay.Glyph, lay.Name, lay.Sentence, lay.Detail, lay.Action }.Where(b => b.Width > 0 && b.Height > 0);
 
     /// <summary>A body its title bar left no height once laid the message at scale 0, whose NaN boxes took the app down.</summary>
     [Theory]

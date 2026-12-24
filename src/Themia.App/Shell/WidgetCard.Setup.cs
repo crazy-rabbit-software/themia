@@ -162,7 +162,7 @@ internal sealed partial class WidgetCard
     /// <summary>[S-22523] The same, shorter: what is missing, an account or the setting up itself.</summary>
     private IReadOnlyList<string> SetupShorter(FeatureSet signedIn)
         => SetupInAccounts(signedIn)
-            ? [Str.Message_NoAccount.Text(), Str.Shell_Setup_Button.Text()]
+            ? [Str.Message_NoAccount.Text()]
             : FetchState.Shorter(FetchStatus.NotConfigured);
 
     private bool SetupInAccounts(FeatureSet signedIn)

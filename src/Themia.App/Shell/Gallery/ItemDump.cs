@@ -314,7 +314,7 @@ internal static class ItemDump
                 w.WriteString("form", lay.Form.ToString().ToLowerInvariant());
                 w.WriteString("tone", message.State?.Kind.ToString().ToLowerInvariant() ?? string.Empty);
                 var m = message.Measured;
-                foreach (var (name, part) in new[] { ("glyph", lay.Glyph), ("sentence", lay.Sentence), ("detail", lay.Detail), ("action", lay.Action) })
+                foreach (var (name, part) in new[] { ("glyph", lay.Glyph), ("name", lay.Name), ("sentence", lay.Sentence), ("detail", lay.Detail), ("action", lay.Action) })
                 {
                     if (part.Width > 0 && part.Height > 0)
                     {

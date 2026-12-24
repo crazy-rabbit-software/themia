@@ -16,7 +16,7 @@ TOL = 0.75
 
 
 def parts(message):
-    return [message[k] for k in ('glyph', 'sentence', 'detail', 'action') if k in message]
+    return [message[k] for k in ('glyph', 'name', 'sentence', 'detail', 'action') if k in message]
 
 
 def judge(card):

@@ -103,7 +103,7 @@ public static class FetchState
     {
         Str[] words = status switch
         {
-            FetchStatus.NotConfigured => [Str.Message_NotSetUp, Str.Shell_Setup_Button],
+            FetchStatus.NotConfigured => [Str.Message_NotSetUp],
             FetchStatus.Offline => [Str.Message_Offline],
             FetchStatus.Unreachable => [Str.Message_NoAnswer, Str.Message_Failed],
             FetchStatus.TimedOut => [Str.Message_TimedOut, Str.Message_Failed],

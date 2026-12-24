@@ -503,13 +503,14 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     {
         // [S-17250] [S-20055] A transparent card takes back the padding its view keeps: the content reaches its edges.
         _bare = !DrawsSurface;
-        (_view as IWidgetGroundAware)?.ApplyGround(_bare ? WidgetGround.Transparent : WidgetGround.Card);
+        (_view as IWidgetGroundAware)?.ApplyGround(Bare ? WidgetGround.Transparent : WidgetGround.Card);
 
         // [S-20062] Items standing apart each keep their padding inside their own card: none to take back.
         _apart = ItemsApart;
         var inset = _apart ? ContentInset.None
             : (_view as IWidgetInset)?.Inset ?? (_view is IWidgetCorners ? ContentInset.None : ContentInset.Rows);
         _taken = inset;
+        ApplyPlate();
         LayEdges();
     }
 
@@ -520,7 +521,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     private void LayEdges()
     {
         var (width, height) = ActualWidth > 0 && ActualHeight > 0 ? (ActualWidth, ActualHeight) : (double.PositiveInfinity, double.PositiveInfinity);
-        var (left, top, right, bottom) = CardContent.Margins((_view as IWidgetTopEdge)?.OwnsTopEdge == true, _taken, _bare, width, height);
+        var (left, top, right, bottom) = CardContent.Margins((_view as IWidgetTopEdge)?.OwnsTopEdge == true, _taken, Bare, width, height);
         var margin = new Thickness(left, top, right, bottom);
         if (_view.Margin != margin)
         {
@@ -847,7 +848,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     /// <summary>[S-663] [S-12830] The slot the view hears: <paramref name="width"/> × <paramref name="height"/> of its own DIPs on this card's grid.</summary>
     private WidgetArea AreaOf(double width, double height)
-        => new(width, height, CellPitch, XamlRoot?.RasterizationScale ?? 1) { Bare = _bare && !_apart };
+        => new(width, height, CellPitch, XamlRoot?.RasterizationScale ?? 1) { Bare = Bare && !_apart };
 
     /// <summary>
     /// [S-2460] A step of the selection's resize as a block: the card shows <paramref name="rect"/>, nothing stored until the
