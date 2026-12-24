@@ -6192,11 +6192,13 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   items; under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
   figure alone, in the middle. Line (under 54 high): the answer, the first item, its end. Stamp (under 110 wide): the figure over its word,
   or a picture over a name. Strip (under 100 high) and Tile (110 to 159 wide): the answer, the first item, its second line, in a tile the
-  items after it, no more than the list of that height shows. A list with no answer (people, copied texts) says its first item. Tests `ListFaceTests.S22110_`.
+  items after it, no more than the list of that height shows, as the equals of the first: its step and its colour. In a card of one line the first item's
+  second line stands behind its name, from where 120 of a name and 96 of the words fit (a sentence keeps the line). A list with no answer (people, copied texts) says its first item. Tests `ListFaceTests.S22110_`.
 - **[S-22111]** **A box that contains another says all it says**, across the forms and into the list. A part comes at a
   box and stays; no length of a text takes it away: an answer keeps room for two digits, the end of an item stands only from the width its
   list says it too, only a name or a text may end in an ellipsis, a name never under 40; a second line that is never cut (`ItemFact.Uncut`: a phone
-  number, a figure) stands whole or not at all. Words start on the inset of 12; the first line leaves the mark over the card's top end (a failed refresh) its room; a lone object
+  number, a figure) stands whole or not at all. Words start on the inset of 12; the mark over the card's top end (a failed refresh) stands on a Strip or a Tile
+  whose every part and word stays as it is beside it (`ListFaces.Marked`), else the card's menu alone says it; a lone object
   stands in the middle. Tests `ListFaceTests.S22111_`.
 - **[S-22113]** **A list whose answer is a reading** (`ListReading`: devices, drives, adapters, programs) hands over the first item's name, figure, level (a share
   and its colour) and word ("Low"). Under 60 wide the figure, bare where its unit does not fit; under 54 high the name and the figure at the end; a Stamp the
@@ -17478,8 +17480,11 @@ every list, one height a size: a larger size buys lines, never size. What stands
   lead**: "icons should not just be used as fillers". Marks and people always lead. The lead's box is never rounded but as a disc, so nothing in it is clipped.
 - **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, where the list's widest end leaves 96 for each: a long name
   gives way to it down to half their room (a text, as a mail's subject, gives way first, down to 96); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
-  its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle; a line nobody has something to say on
-  leaves none behind. **An item's parts follow its width, never how long its name is** (but a headline, an item that is its words, `ItemLines.Sentence`: in Regular
+  its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle by their letters, not by their line boxes (in Dense a name
+  starts 1 from the top, in Regular with two facts 3); a line nobody has something to say on
+  leaves none behind. **A line says one kind of fact for everybody**: where some of a list have something to say on a line and this item has not, its place stays
+  empty (`ItemLine.Keeps`), and no word of another kind stands in for it. `ItemLine.LeftFrom` is the width from which the line's left part stands beside its
+  right one, for all of the list alike; under it the right part stands alone, at the left. **An item's parts follow its width, never how long its name is** (but a headline, an item that is its words, `ItemLines.Sentence`: in Regular
   its second line stands in place of line 2's facts, whole). The first line and the end stand at one height in every row of such a list: a headline's lines are
   18 apart (`ItemRows.HeadlinePitch`), so two of them are as tall as a name and its fact, and a text of up to two lines holds the room of both: a long name ends in
   an ellipsis, and items with the same facts show the same parts. An item that states none is mapped the plainest way: its subtitle and its note.
@@ -17495,7 +17500,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-21595]** **An item's bar** is 4 high, quiet: the accent at 45 % on its rail (`ChartBar.Quiet`), or its warning's colour. Compact: 48 before the end where the
   kind asks. Dense: at the right of line 2, 60 long, from 400 wide 120. Regular: from the text's start to the right inset.
 - **[S-21596]** **A narrow card.** Under 240 wide the lead leaves (a ring, a file's and a program's icon stay, at 16), the bar and every other right part
-  leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Under 160: the name and the left of
+  leave, and the end moves to the right of the last line; in Compact it stays where 96 are left for the name. Beside words of a sentence item (a subject, a
+  message) it comes only where they keep the room they have at 160 (`ItemRows.EndFrom`): a wider card cuts no word to say an age. Under 160: the name and the left of
   its second line, and still a task's ring, for it is what ticks the task (the words are cut instead); a reading stays, as on the card's tile: in Compact where 32 are left for the name (so "100 %" from 110; judged by the list's
   widest reading, never by a status word beside it), else on the last line, before what
   stands there if that does not fit whole beside it. The heights stay. A kind may say other facts there (`ItemLines.Slim`): it keeps that form past 240 as long
@@ -17549,7 +17555,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   mark's room ([S-21130]) brings the overview or a button back. Tests `ListItemTests.S22484_`.
 - **[S-21604]** **A cell of a Grid or a Horizontal list** (`ItemRows.Cell`): the desktop icon's cell, its picture 32, 32 and 48, never more. Below: the
   name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
-  A fact that stands whole goes before one that would be cut; a figure or a number to call (`ItemFact.Uncut`) is never cut, in a line either.
+  A fact that stands whole goes before one that would be cut, and one is cut only where its first word stands whole; a figure, an address or a number to call
+  (`ItemFact.Uncut`) is never cut, in a line either. A cell is never wider than its card: its words end in the cell. Where the card is lower than its one line of
+  cells, the cells are as low as the card and say the facts that stand whole. Tests `ListItemTests.S21604_`, `RowNarrowTests.S21604_`.
   Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
 - **[S-21605]** **A graph under a list** (`ItemList.Graph`, `ItemLayout.GraphRoom`): a List in one column whose items all stand whole, with 80 or more
   left under the last; at most 170, at the card's foot, edge to edge.
@@ -17557,8 +17565,9 @@ every list, one height a size: a larger size buys lines, never size. What stands
   series' own shade ([S-20103]) before its word, then the span, the peak at the right. The key stands whole beside the whole peak or the line
   says its words without it ("Read and write, 1 hour"). A graph of one value has no key. Test `ListItemTests.S22481_`.
 - **[S-21606]** **A table's columns** (`ItemTable.Choose`, `ItemField`): in the kind's order of importance each stands only where its longest value and its
-  title fit whole beside those before it; one too wide is skipped, never cut; only the name is cut. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
-  the last on the right inset. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
+  title fit whole beside those before it; the first too wide ends them, so a column that stands stands in every wider table; only the name is cut, and what
+  [S-21614] names, down to its title at the narrowest: a title is a fixed word and is whole. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
+  the last on the right inset. Its last row is cut by the foot as a list's is. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
   its base line, a reading Body with its bar 40 before it.
 - **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitPlanner.Heading`, `KitHeights`), whole cells, the items after it touching it.
 - **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
@@ -18360,8 +18369,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   room of some five letters the lead stands alone in the middle, at most the card's width. The first row in sight is never faded. An add
   row leaves where no row stands whole over it; its words are never cut: a narrow one says "Add", one too narrow for that is its + alone
   (`KitChecks.AddWords`). `RowNarrow`, `ItemRows`; tests `ListItemTests.S21594_`, `S21596_`, `RowNarrowTests.S20794_`.
-- **[S-20795]** **Whole cells and a table's columns** (WR-157): a Grid's, a Horizontal list's and a Table's items stand whole or not at
-  all (one at least); a list's last row is still cut, but one of which a third or less shows is not drawn (`ItemSize.IsSliver`). A table's columns stand by [S-21606], and its titles leave where no row stands whole under them.
+- **[S-20795]** **Whole cells and a table's columns** (WR-157): a Grid's and a Horizontal list's items stand whole or not at
+  all (one at least); a list's and a Table's last row is cut, but one of which a third or less shows is not drawn (`ItemSize.IsSliver`). A table's columns stand by [S-21606], and its titles leave where no row stands whole under them.
   `ItemLayout.Lay`, `KitChecks.ViewEnd`; tests `RowNarrowTests.S20795_`.
 - **[S-18672]** **One rule for a widget's data** (`MessageRules`, owner, 2026-12-10): data from before and a refresh that
   failed, for any reason, is the face from the old data with the small warning glyph in the card's corner (`KitStatus`, its

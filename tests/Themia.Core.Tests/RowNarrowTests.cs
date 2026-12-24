@@ -1,5 +1,6 @@
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -14,8 +15,7 @@ public sealed class RowNarrowTests
     [Theory]
     [InlineData(ItemStyle.Grid)]
     [InlineData(ItemStyle.RowList)]
-    [InlineData(ItemStyle.Table)]
-    public void S20795_cells_and_table_rows_stand_whole(ItemStyle style)
+    public void S20795_cells_stand_whole(ItemStyle style)
     {
         var shape = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.End], []);
         for (var side = 120.0; side < 420; side += 7)
@@ -36,8 +36,23 @@ public sealed class RowNarrowTests
     {
         var shape = ItemShape.Of([ItemPart.Lead, ItemPart.Title, ItemPart.End], []);
         Assert.Equal(rows, ItemLayout.Lay(ItemStyle.ColumnList, 9, 300, height, WidgetGround.Card, shape, ItemCells.Base, Grid).Boxes.Count);
+        Assert.Equal(rows, ItemLayout.Lay(ItemStyle.Table, 9, 300, height, WidgetGround.Card, shape, ItemCells.Base, Grid).Boxes.Count);
         double[] bottoms = [30, 60, 90, 120];
         Assert.Equal(height is 100 or 92 or 68 ? Math.Floor(height / 30) * 30 : height, KitChecks.ViewEnd(bottoms, height));
+    }
+
+    [Theory]
+    [InlineData(ItemStyle.Grid)]
+    [InlineData(ItemStyle.RowList)]
+    public void S21604_a_cell_is_never_wider_than_its_card_nor_higher_than_a_card_of_one_line(ItemStyle style)
+    {
+        var shape = ItemShape.Of([ItemPart.Lead, ItemPart.Title], []);
+        var cells = new ItemCells { Icon = new ItemIconCell(DesktopIconSize.Large, DesktopIconLayout.Beside) };
+        foreach (var (width, height) in new[] { (120.0, 200.0), (200, 70), (240, 300), (600, 60) })
+        {
+            var box = ItemLayout.Lay(style, 9, width, height, WidgetGround.Card, shape, cells, Grid).Boxes[0];
+            Assert.True(box.Width <= width && box.Height <= height, $"{box} in {width}x{height}");
+        }
     }
 
     [Theory]

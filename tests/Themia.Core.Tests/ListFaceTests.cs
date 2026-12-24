@@ -22,7 +22,7 @@ public sealed class ListFaceTests
     {
         yield return ("tasks", new() { Answer = new("1 late", "1", "late", ColourRole.Critical), First = new("Send the invoice to the accountant before noon") { End = Fact("1 day late"), Lead = ItemLeadKind.Mark }, Others = Names, Foot = 30 });
         yield return ("news", new() { Answer = new("5 today", "5", "today"), First = new("Harbour reopens after the storm as ferries resume their winter timetable") { End = Fact("6m"), EndFrom = 160, Second = Fact("World News"), Sentence = true }, Others = Names, Row = 60 });
-        yield return ("mail", new() { Answer = new("128 unread", "128", "unread"), First = new("Ada Lovelace") { End = Fact("Dec 14"), EndFrom = 160, Second = Fact("The engine is ready") }, Others = Names, Row = 40 });
+        yield return ("mail", new() { Answer = new("128 unread", "128", "unread"), First = new("Ada Lovelace") { End = Fact("Dec 14"), EndFrom = 160, EndWaits = true, Second = Fact("The engine is ready") }, Others = Names, Row = 40 });
         yield return ("clipboard", new() { First = new("Meet at the north gate at ten, bring the tickets") { End = Fact("2m"), Second = Fact("Ready to paste"), Sentence = true, Strong = true }, Glyph = "x" });
         yield return ("people", new() { First = new("Katherine Johnson-Whitfield") { Short = ["Katherine", "KJ"], End = Fact("+1 555 010 9988"), EndFrom = 240, Second = Fact("Northwind"), Lead = ItemLeadKind.Person }, Others = Names });
         yield return ("phones", new() { First = new("Ada Lovelace") { Short = ["Ada", "AL"], End = Fact("now"), Second = Fact("+1 555 010 9988") with { Uncut = true }, Lead = ItemLeadKind.Person }, Others = Names });
@@ -142,13 +142,46 @@ public sealed class ListFaceTests
     [Fact]
     public void S22111_the_first_line_leaves_the_mark_over_the_cards_top_end_its_room()
     {
-        foreach (var (at, _, width, height, pieces) in Every(24).Where(e => e.Width >= 110 && e.Height >= 30))
+        foreach (var (at, _, width, height, pieces) in Every(24).Where(e => ListFaces.Marked(e.Face, e.Width, e.Height, Measure, 24)))
         {
             // The mark stands from 4 to 20. The line under the first may begin a little higher (19 in a strip of 54): its box is empty over its letters
             // for 3 at least, so none of them meets the mark.
             var words = pieces.Where(p => p.Words is not null).ToList();
             var foot = words.Count == 0 ? 0 : words.Min(p => p.Box.Y + p.Box.Height);
             Assert.All(words.Where(p => p.Box.Y < 20 && p.Box.X + p.Box.Width > width - 24), p => Assert.True(p.Box.Y >= foot && p.Box.Y >= 18, $"{at}: {p.At} {p.Box}"));
+        }
+    }
+
+    [Fact]
+    public void S22111_the_mark_stands_only_where_no_word_and_no_part_gives_way_to_it()
+    {
+        foreach (var (kind, face) in Kinds())
+        {
+            foreach (var (width, height) in from w in Enumerable.Range(2, 40) from h in Enumerable.Range(2, 19) select (w * 10.0, h * 10.0))
+            {
+                string Parts(double status) => string.Join(",", ListFaces.Lay(face, width, height, Measure, status).Select(p => (p.At, p.Index, p.Words?.Text, p.Lines, p.Step)));
+                Assert.True(Parts(24) == Parts(0), $"{kind} {width}x{height}");
+                Assert.True(height >= 54 || !ListFaces.Marked(face, width, height, Measure, 24), $"{kind} {width}x{height}");
+            }
+        }
+
+        var mail = Kinds().First(k => k.Kind == "mail").Face;
+        Assert.True(ListFaces.Marked(mail, 300, 60, Measure, 24));
+        Assert.False(ListFaces.Marked(mail, 100, 30, Measure, 24));
+        Assert.False(ListFaces.Marked(mail, 300, 60, Measure, 0));
+    }
+
+    [Fact]
+    public void S22111_a_card_of_one_line_says_the_second_line_behind_the_name()
+    {
+        var mail = Kinds().First(k => k.Kind == "mail").Face;
+        foreach (var (width, height) in new[] { (400.0, 30.0), (600, 20) })
+        {
+            var pieces = ListFaces.Lay(mail, width, height, Measure);
+            var (name, second, end) = (pieces.Single(p => p.At == ListFaceAt.Name), pieces.Single(p => p.At == ListFaceAt.Second), pieces.Single(p => p.At == ListFaceAt.End));
+            Assert.Equal("The engine is ready", second.Words!.Text);
+            Assert.Equal(8, second.Box.X - name.Box.X - name.Box.Width);
+            Assert.True(second.Box.X + second.Box.Width + 12 <= end.Box.X);
         }
     }
 
