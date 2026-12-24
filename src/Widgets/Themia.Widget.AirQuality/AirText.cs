@@ -166,13 +166,30 @@ public static class AirText
     public static IReadOnlyList<string> Coming(AirOutlook air, AirReading reading)
     {
         ArgumentNullException.ThrowIfNull(air);
-        if (air.End is not { } end || AirQualityRules.Tone(air.Band) != AirTone.Good)
-        {
-            return air.End is null ? Aside(reading) : [.. Follows(air, reading).TakeLast(1)];
-        }
+        return air.End is null ? Aside(reading)
+            : FineUntil(air) is { } end ? Turns(air, end, [When(end), WhenShort(end)])
+            : [.. Follows(air, reading).TakeLast(1)];
+    }
 
+    /// <summary>
+    /// [S-21232] The line under a sentence too narrow for its end, which it says instead: with fine air what comes and when ("Moderate on
+    /// Friday evening", "Moderate on Fri"), so that no larger card drops what a strip says; with bad air how long ("Until tonight").
+    /// </summary>
+    public static IReadOnlyList<string> Narrow(AirOutlook air, AirReading reading)
+    {
+        ArgumentNullException.ThrowIfNull(air);
+        return FineUntil(air) is { } end ? Turns(air, end, [When(end), WhenShort(end), WhenShort(end, NameWidth.Short)])
+            : Ends(air) is { Count: > 0 } ends ? ends
+            : Coming(air, reading);
+    }
+
+    /// <summary>The moment fine air ends; null while it is bad or no end is in sight.</summary>
+    private static AirMoment? FineUntil(AirOutlook air) => AirQualityRules.Tone(air.Band) == AirTone.Good ? air.End : null;
+
+    private static IReadOnlyList<string> Turns(AirOutlook air, AirMoment end, IEnumerable<string> whens)
+    {
         var band = Short(air.Scale, air.Next);
-        return Distinct(new[] { When(end), WhenShort(end) }.Select(when => end switch
+        return Distinct(whens.Select(when => end switch
         {
             { Part: AirDayPart.Time } => AirQualityStr.Online_Air_Say_AtTime.Format(("band", band), ("time", when)),
             { Part: AirDayPart.Tonight } or { DaysAway: 1 } => AirQualityStr.Online_Air_Say_Soon.Format(("band", band), ("when", when)),

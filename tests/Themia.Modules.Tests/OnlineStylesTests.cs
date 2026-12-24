@@ -20,7 +20,8 @@ public sealed class OnlineStylesTests
         // [S-6160] retired 2026-12-09 (WR-30): the weather summary is its item alone, no Style choice.
         Assert.Empty(Names(new WidgetId("weatherNow")));
         Assert.Equal(["table", "rowList", "curve", "grid", "list"], Names(new WidgetId("weatherForecast")));
-        Assert.Equal(["number"], Names(new WidgetId("airQuality")));
+        // [S-21239] The gauge went: the air card has one look.
+        Assert.Empty(Names(new WidgetId("airQuality")));
 
         Assert.Equal(ForecastStyle.Table, new WeatherForecastConfig().Style);
     }

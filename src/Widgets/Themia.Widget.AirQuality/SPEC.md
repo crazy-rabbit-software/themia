@@ -50,6 +50,8 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
 - **[S-21232]** **The sentence** (`AirText`): "Fair until Friday evening" under a title bar, "Air is fair until Friday" where none names
   the subject; its line what follows: "Then moderate for a few hours", or with its time where the sentence names the day alone:
   "Moderate on Friday evening". While the air is bad the sentence already ends with the better hours, so the line is "Then moderate".
+  A sentence too narrow for its end ("Air is fair") leaves it to the line: with fine air what comes and when ("Moderate on Friday
+  evening", down to "Moderate on Fri"), with bad air how long ("Until tonight").
   Without a change the line is the worst pollen, else the UV, and nothing over rows that say it. Every sentence is a whole translatable
   pattern. **A band has one name on the card**: three long ones their short word (Hazardous on both indexes, Risky, Very bad), the official name in the
   tooltip alone.
@@ -71,9 +73,9 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   row's end and at a tile's foot.
 - **[S-21238]** **The card** is the weather group's one card ([S-21180]); `AirSheet` fills it: from the number alone at 20 x 20 to the
   sentence, the facts and the curve. What a box says every box that contains it says too: the number
-  from the least on, how long the air holds from the first that has room for it. Its title bar is the lists' and can be hidden. A reading kept
+  from the least on, how long the air holds, and what comes after fine air, from the first that has room for it. Its title bar is the lists' and can be hidden. A reading kept
   through a failed refresh stays, and the bar says since when ([S-21186]); with none, "--" and why ([S-21187]).
-- **[S-21239]** **One look**, no Style choice. A saved widget that names the gauge it once had loads as this one, and the log says so
-  ([S-21330]). A new card is 300 x 160 (`AirLayout`), its title bar's 30 in it.
+- **[S-21239]** **One look**, no Style choice. A saved widget that names the gauge it once had loads as this one, its other settings
+  kept, the key dropped and logged like any the build does not know ([S-1050]). A new card is 300 x 160 (`AirLayout`), its title bar's 30 in it.
 
 Needs a live pass: the widget against the real service (a place in and outside Europe for the index), offline with a restored shelf.

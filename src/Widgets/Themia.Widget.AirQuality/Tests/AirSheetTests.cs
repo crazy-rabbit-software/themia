@@ -53,8 +53,15 @@ public sealed class AirSheetTests
         return plan.Pieces.Any(p => p.Part == AnswerPart.TileFoot || (p.Text?.Words.Split(' ').Contains(number) ?? false) || p.Facts.Any(f => f.Values.Any(v => v.Text == number)));
     }
 
-    private static bool SaysHowLong(AnswerPlan plan)
-        => plan.Pieces.Any(p => p.Text is { } text && (text.Words.Contains("ntil", StringComparison.Ordinal) || text.Words.Contains("hrough", StringComparison.Ordinal)));
+    /// <summary>The end is said by its word or by its moment: "Until Fri", "Moderate on Friday".</summary>
+    private static bool SaysHowLong(AnswerPlan plan, AirOutlook air)
+        => plan.Pieces.Any(p => p.Text is { } text && (text.Words.Contains("ntil", StringComparison.Ordinal) || text.Words.Contains("hrough", StringComparison.Ordinal)
+            || (air.End is { } end && text.Words.Contains(AirText.WhenShort(end, NameWidth.Short), StringComparison.Ordinal))));
+
+    /// <summary>What comes after fine air; bad air's shortened sentence keeps its end alone.</summary>
+    private static bool SaysWhatComes(AnswerPlan plan, AirOutlook air)
+        => air.End is not null && AirQualityRules.Tone(air.Band) == AirTone.Good
+            && plan.Pieces.Any(p => p.Text?.Words.Contains(AirText.Short(air.Scale, air.Next), StringComparison.OrdinalIgnoreCase) ?? false);
 
     /// <summary>What a box says every box that contains it says too: walked by tens over both sides, with and without the title bar.</summary>
     private static void NeverLost(string what, Func<AnswerPlan, AirOutlook, bool> says)
@@ -108,7 +115,7 @@ public sealed class AirSheetTests
     [InlineData(110, 100, "Air quality / Fair / Until Friday")]
     [InlineData(300, 30, "Air is fair until Friday / Then moderate / 25")]
     [InlineData(300, 60, "Air is fair until Friday / Moderate on Friday evening / 25 EU index")]
-    [InlineData(200, 100, "Air is fair / Until Friday evening / 25 / EU index")]
+    [InlineData(200, 100, "Air is fair / Moderate on Friday / 25 / EU index")]
     [InlineData(300, 160, "Fair until Friday evening / Then moderate for a few hours / 25 / EU index")]
     public void S21238_each_form_says_its_words(double width, double height, string said)
         => Assert.Equal(said.Split(" / ").Order(), Said(Plan(Air(25), width, height)).Split(" / ").Order());
@@ -135,7 +142,10 @@ public sealed class AirSheetTests
     public void S21238_a_box_that_contains_another_never_loses_the_index() => NeverLost("the index", SaysIndex);
 
     [Fact]
-    public void S21238_a_box_that_contains_another_never_loses_how_long_the_air_holds() => NeverLost("how long", (plan, _) => SaysHowLong(plan));
+    public void S21238_a_box_that_contains_another_never_loses_how_long_the_air_holds() => NeverLost("how long", SaysHowLong);
+
+    [Fact]
+    public void S21238_a_box_that_contains_another_never_loses_what_comes_after_fine_air() => NeverLost("what comes", SaysWhatComes);
 
     [Theory]
     [InlineData(200, 100, false)]

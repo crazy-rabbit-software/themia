@@ -53,7 +53,7 @@ public static class AirSheet
             NarrowAnswer = Texts(AirText.Bare(air, named: true)),
             Line = coming,
             BarLine = Texts(AirText.Follows(air, reading)),
-            NarrowLine = ends.Count > 0 ? Texts(ends) : coming,
+            NarrowLine = Texts(AirText.Narrow(air, reading)),
 
             // [S-21238] Where nothing follows the line is the first of the facts: with a row that says it, it is not said twice.
             LineOver = air.End is null ? shown => shown.Any(row => row.Name != indexName) ? [] : coming : null,

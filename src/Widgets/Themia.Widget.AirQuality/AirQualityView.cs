@@ -111,7 +111,8 @@ internal sealed partial class AirQualityView : AnswerView
         }
 
         graph.Rule(curve.Limit);
-        graph.Wash(curve.Line, AirCurve.Course, Faint);
+        // The wash runs on to the card's edge beside the dot: a strip left bare there read as a seam.
+        graph.Wash([new(0, curve.Now.Y), .. curve.Line], AirCurve.Course, Faint);
         foreach (var stretch in curve.Stretches)
         {
             graph.Line(stretch.Spots, stretch.Role);
