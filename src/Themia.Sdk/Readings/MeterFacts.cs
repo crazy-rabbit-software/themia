@@ -51,6 +51,12 @@ public sealed record MeterRow(FactRow Fact, string? App = null)
     /// <summary>The widest its value can become (a rate's <see cref="MeterWords.RateHeld"/>), which its name is chosen beside; null: its digits at their widest.</summary>
     public string? Held { get; init; }
 
+    /// <summary>
+    /// [S-20960] What the headline's line says while this row and those before it stand: every part of the line no row says yet, and what
+    /// may come in the place of those the rows took over. Null: as before this row.
+    /// </summary>
+    public IReadOnlyList<MeterWording>? Line { get; init; }
+
     internal string HeldValue => Held ?? (Fact.Values.Count > 0 ? FigureTemplate.Of(Fact.Values[0].Text) : string.Empty);
 
     /// <summary>A fact: its name in the secondary text, its value a figure with its unit; <paramref name="share"/>: its bar.</summary>
@@ -143,8 +149,8 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>The same over a legend; null: <see cref="Contexts"/>.</summary>
     public IReadOnlyList<MeterWording>? LegendContexts { get; init; }
 
-    /// <summary>The same over rows that say a part of it; null: <see cref="Contexts"/>.</summary>
-    public IReadOnlyList<MeterWording>? RowsContexts { get; init; }
+    /// <summary>The same over the first of the <see cref="Rows"/>, as many as stand: the last <see cref="MeterRow.Line"/> among them, else the legend's.</summary>
+    internal IReadOnlyList<MeterWording> Over(int rows) => Rows.Take(rows).LastOrDefault(r => r.Line is not null)?.Line ?? LegendContexts ?? Contexts;
 
     /// <summary>At the context's end ("Peak 74% in the last hour").</summary>
     public IReadOnlyList<MeterWording> Asides { get; init; } = [];

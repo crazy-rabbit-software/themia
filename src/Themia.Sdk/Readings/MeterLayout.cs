@@ -210,7 +210,7 @@ public static partial class MeterLayout
         /// </summary>
         private string Now(string text)
             => text.Length == 0 || f.Instead.Count == 0 ? text
-                : First(f.Instead, new[] { f.SmallContexts, f.Contexts, f.BesideContexts ?? [], f.LegendContexts ?? [], f.RowsContexts ?? [] }.SelectMany(c => c).Where(c => c.Text == text).Select(c => Held(c)).DefaultIfEmpty(Wide(text, MeterStep.Caption)).Max()) is { Length: > 0 } instead ? instead : text;
+                : First(f.Instead, new[] { f.SmallContexts, f.Contexts, f.BesideContexts ?? [], f.LegendContexts ?? [], .. f.Rows.Select(r => r.Line ?? []) }.SelectMany(c => c).Where(c => c.Text == text).Select(c => Held(c)).DefaultIfEmpty(Wide(text, MeterStep.Caption)).Max()) is { Length: > 0 } instead ? instead : text;
 
         /// <summary>The room a figure is held: at its widest value and unit, whatever it is now.</summary>
         private double Held(IEnumerable<MeterWord> words, MeterStep step, MeterStep? unit = null)
@@ -564,14 +564,6 @@ public static partial class MeterLayout
 
         private void Titled(double x, double y, double width) => Text(First(f.ProgramsTitles, width), MeterStep.Caption, ColourRole.TextSecondary, x, y);
 
-        private enum Below
-        {
-            Nothing,
-            Legend,
-            Programs,
-            Rows,
-        }
-
         public void Card()
         {
             var (y, width) = (Top, _w - (2 * _side));
@@ -583,18 +575,14 @@ public static partial class MeterLayout
                 return;
             }
 
-            void Say(double wide, Below below)
+            // Over how many rows, null: over nothing but the graph. A part of the line leaves it only for a row that stands.
+            void Say(double wide, int? rows)
             {
-                var contexts = below switch
-                {
-                    Below.Rows when f.RowsContexts is { } own => own,
-                    Below.Nothing => f.Contexts,
-                    _ => f.LegendContexts ?? f.Contexts,
-                };
-                var asides = below == Below.Nothing || f.AsideStays || f.Plot is null ? f.Asides : [];
+                var contexts = rows is { } standing ? f.Over(standing) : f.Contexts;
+                var asides = rows is null || f.AsideStays || f.Plot is null ? f.Asides : [];
 
                 // The legend over the graph alone says the span.
-                var legend = below != Below.Nothing && f.Plot is not null;
+                var legend = rows is not null && f.Plot is not null;
                 Words(wide, legend ? Spanless(contexts) : contexts, legend ? Spanless(asides) : asides, share: true, y);
             }
 
@@ -656,7 +644,7 @@ public static partial class MeterLayout
                 // The two programs of the card before this one stay; then the first facts, then more programs.
                 var programs = Math.Min(lines - Math.Min(f.RowsFirst, Math.Max(0, lines - 2)), Math.Min(5, f.Programs.Count));
                 var rows = Math.Min(f.Rows.Count, lines - programs);
-                Say(width, rows + programs == 0 ? Below.Legend : rows > f.RowsFirst || programs == 0 ? Below.Rows : Below.Programs);
+                Say(width, rows);
                 y = foot + Head;
                 Lines(f.Rows.Take(rows), _side, y, width);
                 y += rows * Row;
@@ -677,7 +665,7 @@ public static partial class MeterLayout
             {
                 // The graph gives height, never its legend: the rows come under what the headline says already.
                 early = [.. early.Take(room >= G(112) ? 2 : 1)];
-                Say(width, Below.Legend);
+                Say(width, own ? 0 : early.Count);
                 Lines(early, _side, foot + 4, width, own);
                 ToTheFoot(0, foot + Gap + (early.Count * Row), _w, legend: true);
                 return;
@@ -685,12 +673,12 @@ public static partial class MeterLayout
 
             if (room >= G(72) && _w >= Legible && Plot is not null)
             {
-                Say(width, Below.Legend);
+                Say(width, 0);
                 ToTheFoot(0, foot + Gap, _w, legend: true);
                 return;
             }
 
-            Say(width, Below.Nothing);
+            Say(width, null);
             if (room >= GraphRoom)
             {
                 ToTheFoot(0, foot + Head, _w, legend: false);
@@ -698,9 +686,9 @@ public static partial class MeterLayout
         }
 
         /// <summary>[S-20960] A drive: its track under the headline, then the other drives; with no history the rest stays empty.</summary>
-        private void Tracked(Action<double, Below> say, double foot, double room, double width)
+        private void Tracked(Action<double, int?> say, double foot, double room, double width)
         {
-            say(width, Below.Nothing);
+            say(width, null);
             if (room >= 24)
             {
                 Track(Share ?? 0, f.Role, _side, foot + Side, width);
@@ -715,13 +703,13 @@ public static partial class MeterLayout
         }
 
         /// <summary>[S-20962] 560 wide and flat: the headline and its rows in a column, the graph (or the other drives) beside it.</summary>
-        private void Wide(Action<double, Below> say, double y, double foot)
+        private void Wide(Action<double, int?> say, double y, double foot)
         {
             var (from, to) = (_side + Column + Side, _w - _side);
             var lines = Math.Max(0, (int)Math.Floor((_h - foot - 10) / Row));
             if (f.TrackInCard)
             {
-                say(Column, Below.Nothing);
+                say(Column, null);
                 Track(Share ?? 0, f.Role, _side, foot + 14, Column);
                 var others = Math.Clamp((int)Math.Floor((_h - y - Small - 14) / Row), 0, f.Programs.Count);
                 if (others > 0)
@@ -735,14 +723,14 @@ public static partial class MeterLayout
 
             var facts = f.Rows.Take(f.Programs.Count > 0 ? Math.Min(lines, f.RowsFirst + Math.Max(0, lines - f.RowsFirst - 5)) : lines).ToList();
             var programs = f.Programs.Take(lines - facts.Count).ToList();
-            say(Column, facts.Count > f.RowsFirst || (facts.Count > 0 && programs.Count == 0) ? Below.Rows : programs.Count > 0 ? Below.Programs : Below.Legend);
+            say(Column, facts.Count);
             Lines(facts, _side, foot + Head, Column);
             Lines(programs, _side, foot + Head + (facts.Count * Row), Column, own: true);
             ToTheFoot(from, y + Gap, _w - from, legend: true);
         }
 
         /// <summary>[S-20962] 560 wide and tall: two columns, under them the graph across the card.</summary>
-        private void Large(Action<double, Below> say, double y, double foot)
+        private void Large(Action<double, int?> say, double y, double foot)
         {
             var second = Math.Floor(_w / 2) + Side;
             var width = Math.Floor(_w / 2) - _side - Side;
@@ -750,7 +738,7 @@ public static partial class MeterLayout
             double end;
             if (f.Programs.Count > 0)
             {
-                say(width, Below.Rows);
+                say(width, f.Rows.Count);
                 if (f.TrackInCard)
                 {
                     Track(Share ?? 0, f.Role, _side, foot + 14, width);
@@ -764,7 +752,7 @@ public static partial class MeterLayout
             }
             else
             {
-                say(_w - (2 * _side), Below.Rows);
+                say(_w - (2 * _side), f.Rows.Count);
                 var half = (f.Rows.Count + 1) / 2;
                 Lines(f.Rows.Take(half), _side, foot + Head, width);
                 Lines(f.Rows.Skip(half), second, foot + Head, right);

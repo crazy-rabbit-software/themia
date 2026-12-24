@@ -39,13 +39,12 @@ public sealed class MeterLayoutTests
     private static readonly MeterFacts Load = new("CPU", Percent("31"))
     {
         Contexts = [new("Average 30%, 52 °C", "Average 888%, 88 °C"), new("Average 30%", "Average 888%")],
-        RowsContexts = Hour("Average 30%", "Average 888%"),
         Asides = Hour("Peak 74%", "Peak 888%"),
         Plot = Plot,
         Share = 0.31,
         LegendStart = "Last hour",
         LegendEnds = [new("Peak 74% at 10:10", "Peak 888% at 88:88"), new("Peak 74%", "Peak 888%")],
-        Rows = [MeterRow.Of("Temperature", "52 °C"), MeterRow.Of("Speed now", "3.4 GHz"), MeterRow.Of("Running for", "2 d 5 h")],
+        Rows = [MeterRow.Of("Temperature", "52 °C") with { Line = Hour("Average 30%", "Average 888%") }, MeterRow.Of("Speed now", "3.4 GHz"), MeterRow.Of("Running for", "2 d 5 h")],
         Programs = [.. Enumerable.Range(1, 8).Select(i => MeterRow.Program($"Program {i}", $"{i}%", "x"))],
         ProgramsTitles = ["Using it most"],
     };
@@ -64,7 +63,6 @@ public sealed class MeterLayoutTests
         RowsFirst = 1,
         Contexts = ["of 32 GB"],
         BesideContexts = [new("52% used of 32 GB", "888% used of 32 GB"), "of 32 GB"],
-        RowsContexts = null,
         Rows = [MeterRow.Of("Committed", "21 of 37 GB", share: 0.57), MeterRow.Of("Cached, freed when needed", "10 GB", "Cached"), MeterRow.Of("Average", "50%") with { Held = "888%" }],
     };
 
@@ -77,7 +75,6 @@ public sealed class MeterLayoutTests
         Asides = Hour("Peak 8.9 MB/s", "Peak " + RateHeld),
         LegendEnds = [new("Peak 8.9 MB/s at 10:10", $"Peak {RateHeld} at 88:88"), new("Peak 8.9 MB/s", "Peak " + RateHeld)],
         Contexts = Hour("4.1 GB received", AmountHeld + " received"),
-        RowsContexts = null,
         Rows = [MeterRow.Of("Average", "1.2 MB/s") with { Held = RateHeld }, MeterRow.Of("Upload now", "286 KB/s", "Up") with { Held = RateHeld }, MeterRow.Of("Since Themia started", "6.9 GB", "Since start") with { Held = AmountHeld }],
         Programs = [],
         TwoRowsEarly = true,
@@ -520,6 +517,52 @@ public sealed class MeterLayoutTests
         Assert.Equal(1, MeterLayout.Fit(Load, Room(300, 180), Ruler).Programs);
         Assert.Equal(2, MeterLayout.Fit(Load, Room(300, 200), Ruler).Programs);
         Assert.Equal(5, MeterLayout.Fit(Load, Room(400, 400), Ruler).Programs);
+    }
+
+    /// <summary>A graphics card's: a line of three parts, three rows that say one of them each, and what comes in their place.</summary>
+    private static readonly MeterFacts ThreeRows = new("GPU", Percent("25"))
+    {
+        Contexts = ["2 of 8 GB, 53 °C, 90 W"],
+        Asides = Hour("Peak 74%", "Peak 888%"),
+        LegendEnds = ["Peak 74%"],
+        Plot = Plot,
+        LegendStart = "Last hour",
+        Rows =
+        [
+            MeterRow.Of("Memory", "2 of 8 GB") with { Line = [new("Average 25%, 53 °C, 90 W", "Average 888%, 88 °C, 888 W"), "53 °C, 90 W"] },
+            MeterRow.Of("Temperature", "53 °C") with { Line = [new("Average 25%, 90 W", "Average 888%, 888 W"), "90 W"] },
+            MeterRow.Of("Power", "90 W") with { Line = Hour("Average 25%", "Average 888%") },
+        ],
+    };
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S20960_a_part_leaves_the_line_only_for_a_row_that_stands(bool early)
+    {
+        var facts = ThreeRows with { TwoRowsEarly = early };
+        HashSet<string> Parts(double w, double h)
+        {
+            var face = MeterLayout.Fit(facts, Room(w, h), Ruler);
+            var said = Said(face) + string.Concat(face.Parts.OfType<MeterLines>().SelectMany(l => l.Rows).Select(r => " " + string.Concat(r.Fact.Values.Select(v => v.Text))));
+            return [.. new[] { "2 of 8 GB", "53 °C", "90 W", "Average" }.Where(p => said.Contains(p, StringComparison.Ordinal))];
+        }
+
+        var counts = new HashSet<int>();
+        for (var w = 400.0; w <= 800; w += 10)
+        {
+            for (var h = 100.0; h <= 300; h += 10)
+            {
+                var here = Parts(w, h);
+                Assert.True(here.Count >= 3, $"{w}x{h} says {string.Join(", ", here)}");
+                Assert.True(here.IsSubsetOf(Parts(w + 10, h)), $"{w}x{h}, wider");
+                Assert.True(here.IsSubsetOf(Parts(w, h + 10)), $"{w}x{h}, taller");
+                counts.Add(MeterLayout.Fit(facts, Room(w, h), Ruler).Parts.OfType<MeterLines>().Sum(l => l.Rows.Count));
+            }
+        }
+
+        // One, two and three rows stood somewhere on the way.
+        Assert.Superset(new HashSet<int> { 0, 1, 2, 3 }, counts);
     }
 
     [Fact]
