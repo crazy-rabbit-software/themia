@@ -98,6 +98,13 @@ public static class HeadForms
     /// <summary>[S-22485] The least of a title beside a figure: two letters of the smallest type and the ellipsis.</summary>
     public const double LeastLetters = FamilySpace.S6;
 
+    /// <summary>[S-22493] The least a rolled-up bar says of <paramref name="title"/>: its first four letters and the ellipsis, or all of a shorter one.</summary>
+    public static string Letters(string title)
+    {
+        var letters = new System.Globalization.StringInfo(title ?? string.Empty);
+        return letters.LengthInTextElements <= 4 ? letters.String : letters.SubstringByTextElements(0, 4).TrimEnd() + "\u2026";
+    }
+
     /// <summary>[S-21130] What the mark before the title takes: an icon and the gap to its words.</summary>
     public const double LeadRoom = FamilyShape.Icon + FamilySpace.GlyphGap;
 
@@ -196,6 +203,9 @@ public static class HeadForms
     private static double TypeIn(double left, double title)
         => Math.Clamp(Math.Floor(FamilyType.BodyStrong.FontSize * TypeScale(left, title) * 2) / 2, SmallestType, FamilyType.BodyStrong.FontSize);
 
+    /// <summary>[S-22493] How much wider than its scale the small type draws (its optical size): counted, a name that fits whole half a point smaller is not cut.</summary>
+    private const double SmallWider = 1.08;
+
     /// <summary>One spare: small type draws a hair wider than its scale.</summary>
     private static double TypeScale(double left, double title) => title > 0 ? Math.Max(0, left) / (title + FamilySpace.LeastInset) : 1;
 
@@ -268,9 +278,11 @@ public static class HeadForms
     /// [S-22484] [S-21130] The line of a rolled-up bar: the search leaves first, then the chevron, then the mark before the title
     /// (<paramref name="lead"/>), then the title takes the kind's shorter word, goes down in type and is cut. What left stays gone: neither the mark's room
     /// nor the shorter word brings a button back. [S-22490] The <paramref name="overview"/> (the least of it, its figure or one icon) is what the bar is
-    /// there for: it stands to the least width, and where <see cref="LeastLetters"/> of the title do not fit beside it the title is gone.
+    /// there for: it stands to the least width, and where the title's first four <paramref name="letters"/> do not fit beside it the title is gone.
     /// </summary>
-    public static HeadSaid Up(double room, double title, double shorter, double parts, double search, double chevron, double overview, bool mark, bool lead)
+    /// <param name="letters">[S-22493] What the title's <see cref="Letters"/> take at the smallest type.</param>
+    /// <param name="end">What the row gives back at its end once the chevron has left: the gap the overview kept before it.</param>
+    public static HeadSaid Up(double room, double title, double shorter, double parts, double search, double chevron, double overview, bool mark, bool lead, double letters = LeastLetters, double end = 0)
     {
         var beside = room - (lead ? LeadRoom : 0);
         if (title + parts + overview <= beside + LayoutMath.Tolerance)
@@ -281,13 +293,13 @@ public static class HeadForms
             return new HeadSaid(whole ? full : new HeadLine(false, false, false, true, FamilyType.BodyStrong.FontSize), -1, false, lead, false, 0);
         }
 
-        var left = room - parts - overview;
+        var left = room - parts - overview + end;
         if (overview > 0)
         {
             var named = Shortens(left, title, 0, shorter);
             var name = named ? shorter : title;
-            var type = name <= left + LayoutMath.Tolerance ? FamilyType.BodyStrong.FontSize : TypeIn(left, name);
-            var stands = left + LayoutMath.Tolerance >= Math.Min(name, LeastLetters);
+            var type = name <= left + LayoutMath.Tolerance ? FamilyType.BodyStrong.FontSize : TypeIn(left, name * SmallWider);
+            var stands = left + LayoutMath.Tolerance >= Math.Min(name, letters);
             return new HeadSaid(new HeadLine(false, false, true, stands, stands ? type : FamilyType.BodyStrong.FontSize), -1, named, false, false, 0);
         }
 

@@ -708,6 +708,13 @@ public sealed partial class HeadView : Grid, IStatusRoom
             shown = HeadOverview.Fits(room, TitleWidth(), NumberWidth());
         }
 
+        // [S-22493] A hair of rounding never costs the figure the line has decided on.
+        if (stands && !shown && _overview.Children.Count > 0)
+        {
+            FitOverview(room, stands, whole: false);
+            return;
+        }
+
         Shown(_overview, shown);
     }
 
@@ -751,6 +758,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var least = gaps + (_icons ? HeadOverview.Icon : NumberWidth());
         return _brief > 0 && _wordings > _brief ? HeadForms.Overview(left - NaturalTitle(), gaps + HeldWide(_wordings - _brief - 1), least) : least;
     }
+
+    /// <summary>[S-22494] What the rolled-up bar's overview takes of the line, its gaps with it; 0: none.</summary>
+    internal double OverviewRoom => OverviewLeast(0);
 
     /// <summary>[S-20792] The mark in <paramref name="room"/>: as many of the icons as fit, or the glyph and its number, the number, the glyph; with nothing told the title's first letter.</summary>
     private void Mark(double room)
@@ -1168,6 +1178,13 @@ public sealed partial class HeadView : Grid, IStatusRoom
             }
             else
             {
+                // The gap to a title that is gone is no gap: the figure ends on the inset.
+                var before = new Thickness(line.Title ? HeadLayout.PartGap : 0, 0, _overview.Margin.Right, 0);
+                if (_overview.Margin != before)
+                {
+                    _overview.Margin = before;
+                }
+
                 FitOverview(Math.Max(0, free - _overview.Margin.Right), line.Overview, whole: line.Title && _shortened is null && line.Type >= FamilyType.BodyStrong.FontSize);
             }
         }
@@ -1330,7 +1347,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
         else
         {
-            var said = HeadForms.Up(room, NaturalTitle(), little, trail, search, chevron, OverviewLeast(room - trail - (marked ? HeadForms.LeadRoom : 0)), _box is null, marked);
+            var letters = ItemRuler.Measure.Wide(HeadForms.Letters(_name), FamilyType.BodyStrong) * Themia.Core.Widgets.ScaleFloor.Text / FamilyType.BodyStrong.FontSize;
+            var least = OverviewLeast(room - trail - (marked ? HeadForms.LeadRoom : 0));
+            var said = HeadForms.Up(room, NaturalTitle(), little, trail, search, chevron, least, _box is null, marked, letters, stale ? 0 : overhang);
+
+            // A fetch's ring is drawn only where it takes nothing from the title or the figure.
+            roomy = stale || !double.IsFinite(room) || NaturalTitle() + trail + least + search + chevron + (marked ? HeadForms.LeadRoom : 0) + _statusRoom <= room;
             (line, _worded, shorter, _leads, _mores) = (said.Line, said.Phrase, said.Short ? word : null, said.Lead, said.More);
         }
 

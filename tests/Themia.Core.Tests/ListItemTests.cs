@@ -1544,7 +1544,13 @@ public sealed class ListItemTests
             Assert.Equal((true, search > 0, true, false, lead), (before!.Value.Line.Title, before.Value.Line.Search, before.Value.Line.Chevron, before.Value.Short, before.Value.Lead));
         }
 
-        // Two letters do not fit beside it: the figure alone. Without a figure the title has the bar, as ever.
+        // [S-22493] The title's first letters are its least, and a short one is never cut.
+        Assert.Equal(["Netw\u2026", "Top\u2026", "Ping", string.Empty], new[] { "Network adapters", "Top processes", "Ping", string.Empty }.Select(HeadForms.Letters));
+        Assert.False(HeadForms.Up(overview + 29, 100, 0, 0, 0, 24, overview, mark: true, lead: false, letters: 30).Line.Title);
+        Assert.True(HeadForms.Up(overview + 30, 100, 0, 0, 0, 24, overview, mark: true, lead: false, letters: 30).Line.Title);
+        Assert.True(HeadForms.Up(overview + 22, 100, 0, 0, 0, 24, overview, mark: true, lead: false, letters: 30, end: 8).Line.Title);
+
+        // They do not fit beside it: the figure alone. Without a figure the title has the bar, as ever.
         var alone = HeadForms.Up(overview + 10, 100, 0, 0, 0, 24, overview, mark: true, lead: false);
         Assert.Equal((false, true), (alone.Line.Title, alone.Line.Overview));
         Assert.True(HeadForms.Up(80, 100, 0, 0, 0, 24, 0, mark: true, lead: false).Line.Title);

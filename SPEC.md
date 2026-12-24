@@ -17351,8 +17351,14 @@ every list, one height a size: a larger size buys lines, never size. What stands
   Test `ListItemTests.S22489_`.
 - **[S-22490]** **Rolled up, the title bar is there for its overview's figure** (`HeadForms.Up`): the search leaves first, then the chevron, then the
   overview's longer wordings, then the mark before the title; then the title gives way, its shorter word ([S-22484]), a smaller type, its letters behind an
-  ellipsis, and where two letters do not fit it is gone. The figure (or one icon, or the glyph and its number) stands to the least width. An open bar keeps
+  ellipsis, and where its first four letters do not fit it is gone ([S-22493]). The figure (or one icon, or the glyph and its number) stands to the least width. An open bar keeps
   the title and lets its phrase leave ([S-22485]). Test `ListItemTests.S22490_`.
+- **[S-22493]** **Every kind's rolled-up bar says its figure at every width** (`HeadForms.Up`, `Letters`): there is one rule for all kinds with a title bar, and none
+  has its own. The overview keeps its room before the full title does; the title is cut behind an ellipsis down to its first four letters (or the whole of a
+  shorter one), and never to fewer. A wider bar never says less. Tests `HeadPhraseKindsTests.S22493_` (every kind with a title bar, 60 to 400 wide).
+- **[S-22494]** **Rolled up, a timer keeps its time** (`TimeFrameView`): the overview of the pomodoro, the focus session, the stopwatch, the alarm and the countdown
+  is the time left, run or due, and stays as every figure does ([S-22490]). What stands after the title ("2 of 4", "paused") stands only where the whole
+  title, it, the time and the chevron fit; it is the first to leave. Test `HeadPhraseKindsTests.S22494_`.
 - **[S-22491]** **A phrase that warns has a ground on no card** (`HeadPhrase.Plate`): on Transparent a phrase with a critical or a caution part ("1 low", "1 late",
   "Not saved, trying again") lies on a plate of its colour's own ground, 4 wider than its words on either side, as a coloured figure does ([S-20969]). A quiet
   phrase brings none, and on a card none does. The plate takes no room of a button: it lies in the gaps the phrase keeps. Test `ListItemTests.S22491_`.
