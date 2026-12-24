@@ -369,11 +369,28 @@ public sealed class CalendarCardsTests
     [Fact]
     public void S21825_a_days_own_events_stand_before_what_every_day_has()
     {
-        Assert.Equal([1, 2], MonthLines.Kept([(1, true), (1, false), (2, false)], 3));
-        Assert.Equal([0, 1, 2], MonthLines.Kept([(1, true), (1, false), (2, false)], 4));
-        Assert.Equal([0], MonthLines.Kept([(2, false)], 1));
+        Assert.Equal([(1, 1), (2, 2)], MonthLines.Kept([(1, true), (1, false), (2, false)], 3));
+        Assert.Equal([(0, 1), (1, 1), (2, 2)], MonthLines.Kept([(1, true), (1, false), (2, false)], 4));
+        Assert.Equal([(0, 1)], MonthLines.Kept([(2, false)], 1));
         Assert.Empty(MonthLines.Kept([(1, false)], 0));
         Assert.Empty(MonthLines.Kept([], 3));
+    }
+
+    [Fact]
+    public void S21825_a_larger_cell_never_names_an_entry_less()
+    {
+        // The day of the review: two lines, one, one, two, one. A wider column needs fewer lines, a higher row has more of them.
+        (int Lines, bool Daily)[][] widths = [[(2, false), (1, false), (1, false), (2, false), (1, false), (1, true)], [(1, false), (1, false), (1, false), (2, false), (1, false), (1, true)], [(1, false), (1, false), (1, false), (1, false), (1, false), (1, true)]];
+        for (var room = 0; room < 9; room++)
+        {
+            for (var w = 0; w < widths.Length; w++)
+            {
+                var kept = MonthLines.Kept(widths[w], room);
+                Assert.True(kept.Sum(k => k.Lines) <= room);
+                Assert.Subset(MonthLines.Kept(widths[w], room + 1).Select(k => k.Index).ToHashSet(), kept.Select(k => k.Index).ToHashSet());
+                Assert.Subset(MonthLines.Kept(widths[Math.Min(w + 1, 2)], room).Select(k => k.Index).ToHashSet(), kept.Select(k => k.Index).ToHashSet());
+            }
+        }
     }
 
     [Fact]
