@@ -3,7 +3,6 @@ using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
 using Themia.App.Widgets;
 using Themia.Core.Notes;
@@ -259,7 +258,7 @@ internal sealed partial class NoteReadView : Panel
                 run.TextDecorations = part.Style.HasFlag(NoteSpanStyle.Strike) ? Windows.UI.Text.TextDecorations.Strikethrough : Windows.UI.Text.TextDecorations.None;
                 if (part.Style.HasFlag(NoteSpanStyle.Code))
                 {
-                    run.FontFamily = new FontFamily(MarkdownEditor.MonoFont);
+                    run.FontFamily = Family.CodeFont;
                 }
 
                 text.Inlines.Add(run);

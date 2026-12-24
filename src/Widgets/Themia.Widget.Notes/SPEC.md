@@ -120,7 +120,7 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   whole beside the name (the search button gives it its room, [S-21723]), else the problem glyph in the head (`KitStatus`) with those words as its tooltip; a small card has the glyph in the count's place ([S-21721]).
 - **[S-1363]** The body is the text alone under the head ([S-20235]), in the card's inset (12, [S-6703]; 4 under a title bar). The text to write in
   is Body, 14 on 20, headings BodyStrong; two weights (a bold span 600); the markdown marks tertiary, a done
-  task, code and a quote secondary, everything else primary, given to the RichEdit as the roles' opaque
+  task, code and a quote secondary (code in the family's code face as well, [S-7067]), everything else primary, given to the RichEdit as the roles' opaque
   colours on the card ([S-6738]). A note it cannot show (deleted, unreadable, no notes on this PC) is a
   message under the head ([S-6714]; the warning for an unreadable one).
 - **[S-14268]** A picture of the note (its sample on the add page, a render: unbound, no pool) stands as the desktop
