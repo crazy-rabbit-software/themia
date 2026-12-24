@@ -6645,7 +6645,7 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
 - **[S-21008]** **It is drawn as planned** (`LevelCardView`, `CardTexts`): the view stands texts, sliders, bars and rows in the plan's boxes and
   says what was moved, held or pressed; it reads nothing. A reading never moves a held thumb.
 - **[S-21580]** **A card's small table** (`CardTable`, `CardTableView`; tests `CardTableTests`): rows 30 high with their texts in columns, 12 in at both
-  sides, 12 between two; a column has a stated width, its longest text's (figures all one width) or the rest; its look is Body primary, Body
+  sides, 12 between two; a column has a stated width, its longest text's (figures all one width, the note after a text counted) or the rest; its look is Body primary, Body
   secondary, Caption secondary or a bar 4 high as wide as the column (what is over at .45 on the fill alone). A row is normal, strong (its main
   text semibold) or quiet (all tertiary). A heading line, Caption secondary, 20 high, stands over them where one is given. Whole rows only.
 - **[S-21581]** A table that scrolls holds every row, draws those in sight and fades the last one while there is more below, as the lists do.

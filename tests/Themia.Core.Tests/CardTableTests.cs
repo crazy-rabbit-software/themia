@@ -1,3 +1,4 @@
+using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -45,6 +46,20 @@ public sealed class CardTableTests
     {
         var boxes = CardTable.Columns([new(ColumnRoom.Rest), new(ColumnRoom.Rest)], [0, 0], 137);
         Assert.Equal([50, 51], boxes.Select(b => b.Width));
+    }
+
+    [Fact]
+    public void S21580_the_longest_text_counts_the_note_after_it()
+    {
+        static double Wide(string text, TypeStep step) => text.Length * (step == FamilyType.Caption ? 6 : 7);
+        TableRow[] rows = [new(RowTone.Normal, new TableCell("Runde 11", "schnellste")), new(RowTone.Normal, new TableCell("Runde 2", "langsamste Runde"))];
+        var column = new TableColumn(ColumnRoom.Longest, 40, Heading: "Runde");
+        Assert.Equal((7 * 7) + CardTable.NoteGap + (16 * 6), CardTable.Longest(column, 0, rows, Wide));
+
+        // A column at its end draws no note, one of a stated width asks for none.
+        Assert.Equal(8 * 7, CardTable.Longest(column with { End = true }, 0, rows, Wide));
+        Assert.Equal(0, CardTable.Longest(column with { Room = ColumnRoom.Rest }, 0, rows, Wide));
+        Assert.Equal(5 * 6, CardTable.Longest(column, 0, [], Wide));
     }
 
     [Theory]
