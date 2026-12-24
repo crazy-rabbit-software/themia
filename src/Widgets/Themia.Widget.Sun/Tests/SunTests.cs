@@ -65,6 +65,27 @@ public sealed class SunTests
             new(row, row), new("the sunset in a month", "Jan 23"), new("the noon", "Sun at noon"));
     }
 
+    /// <summary>The frame draws a small line whole or not at all: the narrowest box of each small form still names the event, in every language.</summary>
+    [Fact]
+    public void S21251_a_small_box_names_the_event_in_every_language()
+    {
+        foreach (var locale in Enum.GetValues<Locale>())
+        {
+            foreach (var hour in new[] { 10, 22 })
+            {
+                var sky = SunSky.Of(new DateTimeOffset(2026, 12, 23, hour, 42, 0, TimeSpan.FromHours(1)), 47.37, 8.54, Zurich);
+                var words = SunWords.Of(locale, sky, Zurich);
+                var sheet = SunCard.Sheet(words, path: true);
+                foreach (var (width, height) in new[] { (60, 60), (100, 60), (100, 90), (100, 100) })
+                {
+                    Assert.True(
+                        CardWalk.Drawn(CardWalk.Lay(sheet, width, height)).Any(text => words.Tile.Over.Concat(words.TwoLines.Over).Append(words.Stack[0]).Any(text.Contains)),
+                        $"{locale} at {hour}, {width}x{height}: no name");
+                }
+            }
+        }
+    }
+
     [Theory]
     [InlineData("2026-06-21T12:00:00+02:00", "Light", "Aug")]
     [InlineData("2026-12-23T12:00:00+01:00", "Dark", "Feb")]

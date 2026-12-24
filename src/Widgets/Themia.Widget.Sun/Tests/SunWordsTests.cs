@@ -37,7 +37,9 @@ public sealed class SunWordsTests
         Assert.Equal(("5h", " left"), words.Tag);
         Assert.Equal("5h", words.Dot);
         Assert.Equal(["Sunset", "4:38", "5h 56m"], words.Stack);
-        Assert.Equal(("Sunset in", "5h 56m", "4:38 PM"), words.Tile);
+        Assert.Equal(["Sunset in", "Sunset", "Set"], words.Tile.Over);
+        Assert.Equal(("5h 56m", "4:38 PM"), (words.Tile.Figure, words.Tile.Under));
+        Assert.Equal(["Sunset 4:38 PM", "Sunset 4:38", "Set 4:38", "Set"], words.TwoLines.Over);
         Assert.Equal("4:38 PM", words.Figure.Value);
         Assert.StartsWith("Rose 8:1", words.Figure.Under, StringComparison.Ordinal);
 

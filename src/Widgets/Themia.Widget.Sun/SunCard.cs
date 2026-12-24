@@ -31,7 +31,7 @@ public static class SunCard
             PairValue = Texts(w => w.Pair.Values),
             Stack = Lines(words, Texts(w => w.Stack), Text(w => w.Tag.Value)),
             TwoLines = [AnswerLine.Caption(Texts(w => w.TwoLines.Over)), AnswerLine.Strong(Text(w => w.TwoLines.Reading))],
-            Tile = Said(AnswerLine.Caption(words.Tile.Over), AnswerLine.Title(Text(w => Span(w.Tile.Figure))), AnswerLine.Caption(Text(w => w.Tile.Under))),
+            Tile = Said(AnswerLine.Caption(Texts(w => w.Tile.Over)), AnswerLine.Title(Text(w => Span(w.Tile.Figure))), AnswerLine.Caption(Text(w => w.Tile.Under))),
             TileFoot = path ? TileFoot : 0,
             TileFootEdge = true,
             Answer = Texts(w => w.Answer),
