@@ -1,17 +1,22 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
+using Themia.App.Services.SystemData;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Widget.Drives;
 using Themia.Core.Geometry;
 
@@ -31,7 +36,14 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
 
     /// <summary>[S-20411] The head and the items beside it; a short list searches nothing.</summary>
     private readonly HeadFrame _frame = new();
+
+    /// <summary>[S-22110] What the card says too small for its title bar and items.</summary>
+    private readonly ListFaceView _small = new();
+
+    /// <summary>[S-22161] What every drive reads and writes now, from the hub's one read.</summary>
+    private readonly WatchSlot<DiskSnapshot> _rates = new();
     private IDisposable? _watch;
+    private bool _attached;
     private IWidgetSurface? _surface;
     private DrivesConfig _config = new();
 
@@ -58,6 +70,9 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         _frame.Head.Searchable = false;
         _frame.Titled(() => Kind.Label.Text());
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _small.Show(new ListFace { Glyph = Kind.Glyph });
         _frame.Over(_list);
         Children.Add(_frame);
     }
@@ -85,6 +100,8 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         _frame.Show(_config.Head);
         _watch?.Dispose();
         _watch = _host.Drives.Watch(ticker, Show);
+        _attached = true;
+        ReadRates();
         _links.Join(_surface?.Links);
         Show();
     }
@@ -93,6 +110,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
     {
         _config = config as DrivesConfig ?? new DrivesConfig();
         _frame.Show(_config.Head);
+        ReadRates();
         Show();
     }
 
@@ -106,6 +124,9 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         Strings.Changed -= OnLanguage;
         _watch?.Dispose();
         _watch = null;
+        _attached = false;
+        _rates.Release();
+        DropCourse();
         _links.Leave();
     }
 
@@ -128,16 +149,24 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
 
         // [S-20411] Rolled up, the head says how many there are.
         _frame.Head.Overview(Kind.Glyph, drives.Count, static n => DrivesStr.Drives_Head_Count.Plural(n));
+        _frame.Head.Phrase = DriveRows.Phrase(locale, drives);
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        var shape = DeviceItems.Shape(_config.HiddenParts);
+        _list.Fields = DriveRows.Fields(locale, _config.Shows != DrivesShows.NetworkDrives);
+        var shape = DriveRows.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement);
         var stock = _held is not null || _host.IsPreview;
         if (drives.Count > 0)
         {
             _list.Cells = _config.Cells();
-            _list.Show([.. drives.Select(d => DeviceItems.Drive(locale, d))], _config, DeviceItems.Parts, shape, stock);
+            var style = ((IItemList)_config).Arrangement;
+            _small.Show(DriveFace.Of(locale, drives, style, Kind.Glyph));
+            ShowCourse(locale, drives);
+            _list.Show([.. drives.Select(d => DriveRows.Of(locale, d, style, RatesOf(d), _config.HiddenParts))], _config, DriveRows.Parts, shape, stock);
         }
         else
         {
+            _small.Show(new ListFace { Glyph = Kind.Glyph });
+            DropCourse();
+
             // [S-16657] WR-46: nothing to show ("Nothing plugged in", "No network drive", "No drive to show"): the message base.
             _list.ShowState(new ItemListState(StatusKind.Empty, Kind.Glyph, Kind.Nothing(locale)));
         }

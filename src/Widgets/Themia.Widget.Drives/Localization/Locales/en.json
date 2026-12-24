@@ -1,6 +1,16 @@
 {
   "$englishOnly": [
     "drives.head.count",
+    "drives.head.almostFull",
+    "drives.row.free",
+    "drives.row.full",
+    "drives.row.disc",
+    "drives.row.reading",
+    "drives.row.writing",
+    "drives.col.full",
+    "drives.col.size",
+    "drives.graph.shows",
+    "drives.graph.span",
     "drives.list.label",
     "drives.list.desc",
     "drives.list.none",
@@ -16,6 +26,19 @@
     "one": "{count} drive",
     "other": "{count} drives"
   },
+  "drives.head.almostFull": {
+    "one": "{count} almost full",
+    "other": "{count} almost full"
+  },
+  "drives.row.free": "{space} free",
+  "drives.row.full": "{percent} full",
+  "drives.row.disc": "Disc, {size}",
+  "drives.row.reading": "Reading {rate}",
+  "drives.row.writing": "Writing {rate}",
+  "drives.col.full": "Full",
+  "drives.col.size": "Size",
+  "drives.graph.shows": "Read and write, last minute",
+  "drives.graph.span": "last minute",
   "drives.list.label": "Drives",
   "drives.list.desc": "The PC's disks and discs, each with its space",
   "drives.list.none": "No drive to show",

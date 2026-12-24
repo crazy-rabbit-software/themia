@@ -1,0 +1,80 @@
+using Themia.Core.Localization;
+using Themia.Core.Tests;
+using Themia.Core.Widgets;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
+using Themia.Sdk.Readings;
+using Xunit;
+
+namespace Themia.Widget.Drives.Tests;
+
+/// <summary>[S-22166] The words of the drive list's small forms.</summary>
+public sealed class DriveFaceTests
+{
+    private const ulong Gb = 1024UL * 1024 * 1024;
+
+    private static readonly DriveEntry Games = new("D:\\", VolumeKind.Fixed, DriveState.Ready, "Games", "NTFS", 1863 * Gb, 92 * Gb);
+    private static readonly DriveEntry System = new("C:\\", VolumeKind.Fixed, DriveState.Ready, "System", "NTFS", 931 * Gb, 419 * Gb);
+
+    [Fact]
+    public void S22166_the_first_drives_reading_its_letter_the_short_name_its_level_and_the_word_full()
+    {
+        foreach (var style in new[] { ItemStyle.ColumnList, ItemStyle.DenseList, ItemStyle.List })
+        {
+            var face = DriveFace.Of(Locale.En, [Games, System], style);
+            var reading = face.Reading!;
+            Assert.Equal(("95%", "95", style == ItemStyle.List ? "full" : null), (reading.Figure, reading.Bare, reading.Note));
+            Assert.Equal((ColourRole.Critical, ColourRole.Critical), (reading.Role, reading.LevelRole));
+            Assert.Equal(["D:"], reading.Short);
+            Assert.Equal(Games.UsedFraction, reading.Level);
+            Assert.Equal([DriveRows.Of(Locale.En, System, style).Title], face.Others);
+            Assert.Null(face.First);
+        }
+
+        Assert.Equal(ColourRole.TextPrimary, DriveFace.Of(Locale.En, [System], ItemStyle.List).Reading!.Role);
+    }
+
+    [Fact]
+    public void S22166_a_drive_without_figures_is_named_with_the_reason()
+    {
+        var face = DriveFace.Of(Locale.En, [new("Z:\\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media")], ItemStyle.List);
+        Assert.Null(face.Reading);
+        Assert.Equal((new ItemFact("Not connected").Text, "Z:"), (face.First!.End!.Text, face.First.Short[0]));
+    }
+
+    public static TheoryData<ItemStyle> Sizes => [ItemStyle.ColumnList, ItemStyle.DenseList, ItemStyle.List];
+
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void S22160_S22166_a_larger_card_never_says_less_of_the_first_drive(ItemStyle style)
+    {
+        const double Mb = 1024 * 1024;
+        DriveEntry[] states = [Games, System, new("H:\\", VolumeKind.Optical, DriveState.Ready, "HOLIDAY", "UDF", 4 * Gb, 0), new("Z:\\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media")];
+        foreach (var locale in new[] { Locale.En, Locale.De })
+        {
+            foreach (var drive in states)
+            {
+                foreach (var rates in new DiskRates?[] { null, new DiskRates(3.4 * Mb, 0) })
+                {
+                    var item = DriveRows.Of(locale, drive, style, rates);
+                    var percent = drive.UsedFraction is { } share ? ReadoutRules.Split(Formatting.Percent(locale, share)).Value : item.End!.Value;
+                    ListWalk.Contain($"{drive.Root} {locale} {style} {rates?.Read}", DriveFace.Of(locale, [drive, System], style), _ => item, style, DriveRows.Shape([], style), [item.Title, drive.Letter],
+                        new("how full", percent),
+                        new("the word full", DrivesStr.Drives_Row_Full.Format(locale, ("percent", string.Empty)).Trim()),
+                        new("what is free", Formatting.Bytes(locale, drive.Kind == VolumeKind.Optical ? drive.Total : drive.Free)),
+                        new("what it does", DriveRows.Activity(locale, rates) ?? "-"));
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void S22160_a_drives_level_name_and_rate_change_none_of_its_parts(ItemStyle style)
+    {
+        DriveEntry Used(ulong percent, string label) => Games with { Total = 1000 * Gb, Free = (100 - percent) * 10 * Gb, Label = label };
+        var rate = new DiskRates(1024 * 1024, 0);
+        ListWalk.Same("drive", style, [.. new[] { Used(3, "K"), Used(100, "K"), Used(50, new string('a', 60)) }.SelectMany(d => new[] { rate, rate with { Read = 888.0 * 1024 * 1024 } }.Select(r => (Func<double, Item>)(_ => DriveRows.Of(Locale.En, d, style, r))))]);
+    }
+}

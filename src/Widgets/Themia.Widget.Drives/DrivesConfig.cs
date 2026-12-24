@@ -1,3 +1,4 @@
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using System.Text.Json.Serialization;
 using Themia.Sdk;
@@ -26,7 +27,7 @@ public enum DrivesShows
 /// ([S-16636]: the drives hidden, the user's order) on every list's layout ([S-19925]). Every property is stored; copy each in
 /// <see cref="Clone"/>.
 /// </summary>
-public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IHeaded, IItemChoice
+public sealed class DrivesConfig : WidgetConfig, IReadsSystem, IItemListLayout, IHeaded, IItemChoice
 {
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a drive's used share, "100 %".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
@@ -51,8 +52,14 @@ public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IHeaded, IItem
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    /// <summary>[S-19929] How many drives a new card stands; its size alone decides how many are seen (WR-124).</summary>
-    int IKitRows.Rows => ItemLayout.DefaultRows;
+    /// <summary>[S-19929] [S-22165] How many drives a new card stands: two over the graph, or three where there is none; its size alone decides how many are seen (WR-124).</summary>
+    int IKitRows.Rows => Charts ? 2 : ItemLayout.DefaultRows;
+
+    /// <summary>[S-22165] A List of this PC's drives has the graph under it; Windows counts no reads and writes of a network drive.</summary>
+    internal bool Charts => Shows != DrivesShows.NetworkDrives && ((IListLayout)this).ListKind == ItemStyle.List;
+
+    /// <summary>[S-22161] What the drives read and write now (not of network drives, which Windows does not count).</summary>
+    public SystemInterests SystemWants(string systemRoot) => Shows == DrivesShows.NetworkDrives ? SystemInterests.None : SystemInterests.Read(SystemSource.DiskActivity);
 
     /// <summary>
     /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
@@ -65,6 +72,9 @@ public sealed class DrivesConfig : WidgetConfig, IItemListLayout, IHeaded, IItem
 
     /// <summary>[S-19902] A Grid's and a Horizontal list's item style (WR-117): the name below the icon on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-22482] The name under the icon or beside it: an icon alone says nothing here.</summary>
+    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts { get; } = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
 
     /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;

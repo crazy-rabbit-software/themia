@@ -83,10 +83,10 @@ public static class DrivesRules
         return [.. kind.Groups.SelectMany(g => DriveRules.OfGroup(walk, g)).OrderBy(d => d.Root, StringComparer.OrdinalIgnoreCase)];
     }
 
-    /// <summary>[S-16650] [S-16651] [S-16652] The drives the list shows: of its kind, not hidden, the user's order first.</summary>
+    /// <summary>[S-16650] [S-16651] [S-16652] [S-22162] The drives the list shows: of its kind, not hidden, the user's order first, then the ones filling up.</summary>
     public static IReadOnlyList<DriveEntry> Arrange(IEnumerable<DriveEntry> drives, DriveListKind kind, IItemChoice config)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ItemOrder.Arrange(OfKind(drives, kind), d => d.Root, config.Hidden, config.Order);
+        return ItemOrder.Arrange(DriveRows.FullestFirst(OfKind(drives, kind)), d => d.Root, config.Hidden, config.Order);
     }
 }

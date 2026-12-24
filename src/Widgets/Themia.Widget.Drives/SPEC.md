@@ -9,19 +9,19 @@ alone; the root `SPEC.md` holds the device family's ([S-16630]..[S-16640]) and t
 [S-4657]), the drives coming from the host's one walk (`IWidgetHost.Drives`, [S-4655]), Eject the host's launcher's
 ([S-4661]).
 
-Owning files: everything in this folder: `DrivesRules.cs` (what a list shows as data, `DriveListKind`, its presets and
+Owning files: everything in this folder: `DriveRows.cs` (a drive as an item, the phrase, the graph's course), `DrivesRules.cs` (what a list shows as data, `DriveListKind`, its presets and
 merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its page, the JSON context), `DrivesConfig.cs`
-(the one config, `DrivesConfig`, with what it lists), `DrivesView.cs` (an `ItemList` over the walk), `DriveItemMenu.cs`, `Preview/`
-(Debug renders: `--state sample|devices|none`), `Localization/Locales/` (its own `DrivesStr`). Tests: `Tests/DrivesTests.cs`, `Tests/DrivesShowsTests.cs`.
+(the one config, `DrivesConfig`, with what it lists), `DrivesView.cs` (an `ItemList` over the walk), `DrivesView.Course.cs` (the rates and the graph), `DriveItemMenu.cs`, `Preview/`
+(Debug renders: `--state sample|devices|full|none`), `Localization/Locales/` (its own `DrivesStr`). Tests: `Tests/DriveRowsTests.cs`, `Tests/DrivesTests.cs`, `Tests/DrivesShowsTests.cs`.
 
 - **[S-16650]** Three lists, one shape, each choice data (`DriveListKinds`): **Drives** (the PC's own disks and discs:
   fixed, RAM, a disc in its drive), **USB sticks** (removable drives and hot-plug external disks), **Network drives**
-  (mapped shares, connected or not); each lists every drive of its kind there by letter, an empty reader left out as
+  (mapped shares, connected or not); each lists every drive of its kind there in the order of [S-22162], an empty reader left out as
   Explorer hides empty drives (`DriveRules.OfGroup`). Add menu: Devices, each after its one-drive widget. Tests
   `DrivesTests.S16650_`.
 - **[S-16651]** **Shown**: a switch a drive of the kind (the checklist); a hidden drive stays hidden while it comes and
   goes (by its root). Tests `DrivesTests.S16651_`.
-- **[S-16652]** **Order**: the shown drives dragged up and down; the ordered ones first, every other after them by letter;
+- **[S-16652]** **Order**: the shown drives dragged up and down; the ordered ones first, every other after them as [S-22162] orders them;
   a stick not plugged in keeps its place for when it is back (`ItemOrder.Reordered`).
 - **[S-16653]** Transparent, each drive stands as a card of its own, one block from the next (root [S-20054]).
 - **[S-16654]** *(Retired 2026-12-22, WR-124: no Rows setting, [S-19972].)*
@@ -30,17 +30,17 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
 - **[S-16656]** A placed Removable drives widget becomes the USB sticks' list in place (`MergeFrom`; discs,
   which it also showed, are the Drives list's now). Tests `DrivesTests.S16656_`.
 - **[S-19972]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `DrivesConfig` is
-  an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's Density (Regular, the
-  device item, on a new one) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's
+  an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's Density (Regular on a new one, [S-22160]) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's
   Columns and Column titles. In the icon cells the used share stands under the name (`IListIcons.ShowsValue`, root
-  [S-19941]); its bar is not drawn there. No Rows: its card decides how many drives are seen, a new one stands three. Tests
+  [S-19941]); its bar is drawn in a Large one. No Rows: its card decides how many drives are seen, a new one stands two over the graph
+  ([S-22165]), three where there is none. Tests
   `DrivesTests.S19972_`, `DrivesShowsTests.S16655_`.
 - **[S-17423]** **One kind, what it lists a setting** (owner, 2026-12-08: "By subject, shape as style"): the three lists
   were one kind each (`drives`, `usbSticks`, `networkDrives`); they are the one kind `drives` whose config says what it
   lists (`DrivesConfig.Shows`: `local`, `usbSticks`, `networkDrives`; an unknown one is the PC's drives, loudly), each a
   preset (`drives/drives`, `drives/usbSticks`, `drives/networkDrives`: the old kind's name, words, glyph and place on
   Devices) and each looking exactly as its kind did. Its page starts with **Shows** (another choice starts with no drive
-  hidden, in letter order). Tests `DrivesShowsTests.S17423_`.
+  hidden, in their own order). Tests `DrivesShowsTests.S17423_`.
 - **[S-17424]** A placed USB sticks or Network drives list becomes the drive list showing them, alone, in its box with its
   settings; a placed Removable drives widget the list of the USB sticks ([S-16656]) (`MergeFrom`, `MergeFold.Alone`).
   Tests `DrivesShowsTests.S17424_`.
@@ -60,3 +60,25 @@ mapped share disconnected, a Transparent list with a frosted design and Liquid g
 - **[S-20411]** Every drive list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, titled by what
   it lists ("Drives", "USB sticks", "Network drives") until renamed. Rolled up, its overview is how many drives it lists. The
   head's band is counted in every size. Tests `DrivesTests.S19972_`.
+- **[S-22160]** **A drive as an item of the shared list** (owner, 2026-12-23, WR-170..174; root [S-21591]..[S-21608]; `DriveRows.Of`): its
+  picture, its name, how full it is in the load's colour. Compact: name, "92 GB free" | "95%". Dense: name | "95%" / "92 GB free of
+  1.8 TB" | bar. Regular: name | "95% full" / bar / "92 GB free of 1.8 TB" | what it does now ([S-22161]); the word "full" stands at
+  Regular alone. A space line too long for its room is the free space alone. Every figure keeps the room of its widest, so no part comes or
+  goes as the drive fills. A Compact list splits into columns from 760, where each still says what is free (`DriveRows.Shape`). A disc says "Disc, 4.4 GB" (narrow "4.4 GB") and never warns. A drive
+  without figures says what it is ("Network Drive") and why at the end ("Not connected", "Connecting…"), no bar and no figure; one that is
+  away has its name in the secondary role. Tests `DriveRowsTests.S22160_`, `DriveFaceTests.S22160_`.
+- **[S-22161]** **What it does now**: "Reading 3.4 MB/s" or "Writing 3.1 MB/s", the larger of the two, from 0.1 MB/s on, at Regular and in
+  an icon cell with room for it; at rest and until the counters are read nothing. From the hub's one read of the disk counters
+  (`SystemSource.DiskActivity`), not for network drives, which Windows does not count. Tests `DriveRowsTests.S22161_`.
+- **[S-22162]** **The order**: the drives past 70 % first, the fullest first (never a disc), the rest by letter; the user's own order lies
+  over it ([S-16652]), and the checklist of its page stands in the same order. Tests `DriveRowsTests.S22162_`.
+- **[S-22163]** **A table's columns**, in the order they matter: Drive, Full with its bar, Free, Size, Read, Write, File system. Read and Write
+  are empty at rest and keep the width of the widest rate, so no column moves. Tests `DriveRowsTests.S22163_`.
+- **[S-22164]** **The title bar's phrase**: how many of the drives shown are 90 % full or more ("1 almost full", in the critical colour), nothing for none. Tests
+  `DriveRowsTests.S22164_`.
+- **[S-22165]** **The graph** under a List of this PC's drives or the USB sticks (root [S-21605]): the last minute of all drives shown
+  together, their reads and their writes on them in the second shade, the key "Read, Write, last minute" (else those words without it) and the peak of both together. A drive's
+  history starts when a list first shows it. A new card is 300 x 240: two drives and the least graph. Tests `DriveRowsTests.S22165_`,
+  `DrivesTests.S19972_`.
+- **[S-22166]** **In a card too small for its title bar and items** (`DriveFace`; the shared small forms, [S-22110]): the first drive's reading, its name
+  or its letter, "95%", its bar and at Regular "full"; a larger card never says less of it ([S-22111]); one without figures is named with the reason. Tests `DriveFaceTests.S22166_`.
