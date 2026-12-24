@@ -10,7 +10,7 @@ using Xunit;
 namespace Themia.Widget.Volume.Tests;
 
 /// <summary>[S-21013] A level on the volume card is the app's own wording of a percent, in every language.</summary>
-[Collection(OtherLanguage.Name)]
+[Collection(GlobalLocaleCollection.Name)]
 public sealed class VolumeWordingTests
 {
     [Theory]

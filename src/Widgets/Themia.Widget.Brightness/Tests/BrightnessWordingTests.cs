@@ -10,7 +10,7 @@ using Xunit;
 namespace Themia.Widget.Brightness.Tests;
 
 /// <summary>[S-21012] A percent, a time left and a clock time on the brightness card are the app's own wordings, in every language.</summary>
-[Collection(OtherLanguage.Name)]
+[Collection(GlobalLocaleCollection.Name)]
 public sealed class BrightnessWordingTests
 {
     [Theory]
