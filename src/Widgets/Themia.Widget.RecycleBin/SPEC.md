@@ -28,8 +28,8 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
   without the extension (a folder's whole), the folder it was deleted from; one of the largest says its size at the end and the day
   it went under it, one of the last deleted its age and under it its size. No recorded size: none said. A list has 100 rows at most.
 - **[S-21694]** **The card by its box** (`BinCard.Lay`), its form chosen by the widest size and count it can have (1023 MB, 9,999 items), so none
-  changes with the figure: 20 x 20 the size's figure in two digits ("1.2", 640 MB as "0.6"; over its unit from 40 high; never cut: one that does
-  not fit is "…"), 40 x 20 those with the unit, whole ones in MB ("5 MB"), then the whole size; 80 x 20 the bin's glyph and the size, from
+  changes with the figure: 20 x 20 the size's figure in two digits ("1.2", 640 MB as "0.6"; over its unit from 40 high; never cut: where larger
+  text leaves it no room the bin's glyph; "…" while counting), 40 x 20 those with the unit, whole ones in MB ("5 MB"), then the whole size; 80 x 20 the bin's glyph and the size, from
   there on "Bin" and the size; from 30 high the name Strong, the count beside it where it fits, the size Strong at the end; under 100 wide a
   stack in the middle, at the top of a higher box; from 60 high the name over the count, the size a Title at the end (Strong under 200 wide,
   the name in Caption where that needs the room); 100 to 179 wide from 90 high a tile on the inset: name, size at Big 28 (a Title or Strong

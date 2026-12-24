@@ -102,6 +102,22 @@ public sealed class BinCardTests
     }
 
     [Fact]
+    public void S21694_larger_text_leaves_the_least_box_its_glyph_whatever_the_figure()
+    {
+        static double Larger(string text, TypeStep step) => Math.Ceiling(Ruler(text, step) * 1.25);
+        foreach (var words in new[] { Full, Wide })
+        {
+            foreach (var height in new[] { 20d, 80d })
+            {
+                var mark = BinCard.Lay(20, height, height, words, Larger, false).Single();
+                Assert.Equal((BinPart.Mark, 4d, 12d), (mark.Part, mark.Box.X, mark.Box.Width));
+            }
+
+            Assert.Equal(BinPart.Number, BinCard.Lay(30, 20, 20, words, Larger, false).Single().Part);
+        }
+    }
+
+    [Fact]
     public void S21694_a_row_has_the_size_at_its_end_the_count_beside_or_under_the_name()
     {
         Assert.Equal([BinPart.Name, BinPart.Figure, BinPart.Count], Parts(300, 30));
