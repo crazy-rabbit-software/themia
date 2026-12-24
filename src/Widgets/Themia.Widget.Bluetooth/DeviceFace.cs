@@ -141,7 +141,7 @@ public static class DeviceFace
         {
             Line(face, facts, width, height, room.Bare);
         }
-        else if (room.Bar <= 0 && width < CardForms.Narrow)
+        else if (room.Bar <= 0 && (width < CardForms.Narrow || (facts.Percent is not null && width < CardForms.Of(130) && height < CardForms.Of(80))))
         {
             Stack(face, facts, width, height, side);
         }
@@ -259,7 +259,7 @@ public static class DeviceFace
         }
     }
 
-    /// <summary>[S-21673] Under 100 wide: what it is, its percentage and its bar, one under the other from 4; under the bar its state in a word where that is whole.</summary>
+    /// <summary>[S-21673] Under 100 wide, and to 130 on a card too low for a name over the figure, which would keep two letters beside it: what it is, its percentage and its bar, one under the other from 4; under the bar its state in a word where that is whole.</summary>
     private static void Stack(CardFace face, DeviceFacts facts, double width, double height, double side)
     {
         var figure = Figure(facts, FamilyType.BodyStrong, FamilyType.Body);
@@ -620,7 +620,7 @@ public static class DeviceFace
         var y = box.Y + CardForms.Middle(box.Height, Body + Caption);
         var under = y + Body;
         var x = Mark(face, facts, box, y, card);
-        if (card < CardForms.Of(240))
+        if (card < CardForms.Of(280))
         {
             // Too narrow for both beside the name: what is read stands on the line under it.
             face.Text(x, y, box.X + box.Width - x, facts.Name, FamilyType.Body, Named(facts));
