@@ -326,7 +326,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-20826]** *(Retired 2026-12-24: a small card's words are its board's ([S-21883], [S-21895]) or its card's ([S-21820]).)*
 - **[S-20827]** **A failed sync has its glyph on every card** but one of 20 x 20 or 40 x 20, in a place of its own that covers no
   day: under a head there ([S-20230]); on bare rows at the first one's end; on a month, a year or a strip in the corner their parts stand clear of, else
-  in room those leave it at their end or top (`CalendarForms.MarkAt`); on a board from 100 x 100 at the end of its headline's line (`BoardSheet.Mark`), where nothing drawn meets it. Tests `BoardTests.S20827_`, `CalendarFormsTests.S20827_`.
+  in room those leave it at their end or top (`CalendarForms.MarkAt`); on a board from 100 x 100 at the end of its headline's line (`BoardSheet.Mark`), where nothing drawn meets it. Tests `BoardTests.S20827_`; without a card ([S-20055]) a board under 100 high keeps the form of its real height, a higher one gives its top and foot back (`BoardSheet.Over`), and no letters stand past the card: `BoardTests.S20055_`, `CalendarFormsTests.S20827_`.
 - **[S-20828]** *(Retired 2026-12-24 by [S-21836] and [S-21890]: no calendar is a column of seven small days.)*
 - **[S-20829]** *(Retired 2026-12-24: what a row shows at its width is the event row's rule, [S-21872].)*
 - **[S-20833]** *(Retired 2026-12-24 by [S-21836].)*
@@ -357,6 +357,7 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
   Body and Title, the sides 12. On a transparent card the board stands 12 over its sides, so its words reach the edges. Tests `BoardTests.S21880_`.
 - **[S-21881]** **A wording is whole or a shorter one is said.** `BoardWords.Pick` takes the first that fits; the smallest cards end at the bare figure.
 - **[S-21882]** **Rows under a picture are whole rows.** A heading never ends a column; where today does not fit and a line is free, "2 more today".
+  A wide day with nothing to come keeps its track over the whole width: there is nothing to stand beside it.
 - **[S-21883]** **The title bar** comes where the body under it still says all the card said without it, and where its date stands whole: over the day
   from 180 wide and 200 high (180 from 260 wide), over the week from 210 high (190 from 260 wide, 170 from 280). Its figure stands from 280 wide where
   title, arrows and search have their room beside its widest wording.
@@ -370,6 +371,7 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
   their room under it first. A block is at least 16 high; its colour bar has the true length. An event that runs into another steps in by 12, two that start
   together stand a line apart. Free time of half an hour or more is written where it is. An event from the night before does not pull the field to midnight.
   A day with more events than lines is its rows.
+  The line of now leaves out the words it would run through (`BoardSheet.NowLine`): a name with a line through it reads as called off.
 - **[S-21887]** The day asks for the day after it too, and for the six after it where its card lists them (640 wide or 300 high).
 - **[S-21890]** **The week has two styles**: **Tracks** (new, 300 by 230: each day a track over the same hours, its booked time at the right) and **Hours**
   (770 by 430). A week saved before is its tracks.
@@ -380,6 +382,7 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
 - **[S-21892]** Names under the tracks from 380 wide where a day has 34 (from 180 wide in a card of 406; beside them in a low card from 700 wide), none with its time, which the
   track tells: whole names; on a day too full what is there every day at the same time leaves first, then the last, counted "+2". In a taller card whole
   days stand as rows under the week, the next event among them; a listed day has no names under its track. A today with nothing timed to come is not listed and keeps its names. Test `S21880_a_card_says_…`.
+  Where the days stand too close for it, today is strong without its pill, so the mark of now never meets it.
 - **[S-21893]** **The hours**, from 770 wide and 320 high without the title bar (in a smaller card the tracks): from the first event's hour, 32 to 80 high; today and
   a day with an overlap 1.4 wide, a past day 0.75. Each day's head says its booked time, the last line the next event, from 440 high on three lines with Join. What starts below the foot is counted: "+1 later".
 - **[S-21895]** **The agenda** (300 by 230 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′".

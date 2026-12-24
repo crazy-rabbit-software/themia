@@ -168,7 +168,7 @@ public static class DayBoard
             }
             else if (width < Of(FieldWide) || height < Of(FieldHigh) || !Fielded())
             {
-                if (width >= Of(760) && height >= Of(120))
+                if (width >= Of(760) && height >= Of(120) && Lines(today: true).Count > 0)
                 {
                     Beside();
                 }
@@ -336,7 +336,7 @@ public static class DayBoard
             Rows(new GraphBox(0, top, width, reach - top - 2));
         }
 
-        /// <summary>From 760 wide and too low for the field: the day at the left, what comes beside it, in columns wide enough for a row with its length and Join.</summary>
+        /// <summary>From 760 wide, too low for the field or with none, and something to come: the day at the left, what comes beside it, in columns wide enough for a row with its length and Join.</summary>
         private void Beside()
         {
             var lead = Of(220);
@@ -539,7 +539,7 @@ public static class DayBoard
 
             if (day == facts.Today && DaySpan.Hour(facts.Scope.Now, day, facts.Scope.Zone) is var now && now >= first && now <= end)
             {
-                sheet.Add(new BoardFill(new GraphBox(panel.X - FamilySpace.S1, Math.Round(At(facts.Scope.Now)) - 1, panel.Width + FamilySpace.S1, 2), BoardPaint.Role, ColourRole.TextPrimary, Radius: 1));
+                sheet.NowLine(panel.X - FamilySpace.S1, At(facts.Scope.Now), panel.Width + FamilySpace.S1, facts.Wide);
             }
         }
 

@@ -99,21 +99,21 @@ public static class WeekBoard
         return [new EventPiece(words, ColourRole.Caution), new EventPiece(ScheduleWords.Dot, ColourRole.TextSecondary), figure];
     }
 
-    /// <summary>A day's name and number as the tracks and the hours head it: today strong on the accent's pill, past days quiet.</summary>
-    private static void DayName(BoardSheet sheet, BoardFacts facts, DateOnly day, double x, double number, double y)
+    /// <summary>A day's name and number as the tracks and the hours head it: today strong and, with <paramref name="pill"/>, on the accent's pill; past days quiet.</summary>
+    private static void DayName(BoardSheet sheet, BoardFacts facts, DateOnly day, double x, double number, double y, bool pill = true)
     {
         var (past, today) = (day < facts.Today, day == facts.Today);
         var quiet = past ? ColourRole.TextTertiary : ColourRole.TextSecondary;
         var name = LocaleFormat.WeekdayName(facts.Locale, day.DayOfWeek, NameWidth.Short);
         sheet.Text(x, y, number - x, FamilyType.Caption, [new EventPiece(name, today ? ColourRole.TextPrimary : quiet, today)]);
         var text = LocaleFormat.Integer(facts.Locale, day.Day);
-        var pill = BoardSheet.Of(22);
-        if (today)
+        var wide = BoardSheet.Of(22);
+        if (today && pill)
         {
-            sheet.Add(new BoardFill(new GraphBox(number - BoardSheet.Of(4), y, pill, BoardSheet.Caption), BoardPaint.Role, ColourRole.Accent, Radius: BoardSheet.Caption / 2));
+            sheet.Add(new BoardFill(new GraphBox(number - BoardSheet.Of(4), y, wide, BoardSheet.Caption), BoardPaint.Role, ColourRole.Accent, Radius: BoardSheet.Caption / 2));
         }
 
-        sheet.Text(number - BoardSheet.Of(4), y, pill, FamilyType.Caption, [new EventPiece(text, today ? ColourRole.TextOnAccent : past ? ColourRole.TextTertiary : ColourRole.TextPrimary, true)], BoardAlign.Centre);
+        sheet.Text(number - BoardSheet.Of(4), y, wide, FamilyType.Caption, [new EventPiece(text, today ? pill ? ColourRole.TextOnAccent : ColourRole.TextPrimary : past ? ColourRole.TextTertiary : ColourRole.TextPrimary, true)], BoardAlign.Centre);
     }
 
     // ---- the tracks ([S-21890], [S-21892]) ----------------------------------------------------------------------
@@ -504,7 +504,8 @@ public static class WeekBoard
                 var today = day == facts.Today;
                 var high = list.Days.Contains(day) ? least : pitch;
                 sheet.Add(new BoardDay(new GraphBox(0, y, width, high), day));
-                DayName(sheet, facts, day, Side, Side + Of(34), y);
+                // Tight, the mark of now would run into the pill: today is strong alone there.
+                DayName(sheet, facts, day, Side, Side + Of(34), y, pill: high >= least);
 
                 // Beside the day's number, on every day in the same unit; a word too long for the smallest cards is not cut.
                 var hours = BoardWords.Pick([told ? Hours(day) : Short(day)], FamilyType.Caption, width - (2 * Side) - Of(52), facts.Wide) ?? string.Empty;
@@ -512,7 +513,7 @@ public static class WeekBoard
                 sheet.Text(width - Side - wide, y, wide, FamilyType.Caption, hours, day < facts.Today ? ColourRole.TextTertiary : ColourRole.TextSecondary, BoardAlign.End);
 
                 // Nearer to its own day's name than to the next one's.
-                sheet.Track(Side, y + line + (high < least ? -1 : 2), width - (2 * Side), Track(day), Of(6));
+                sheet.Track(Side, y + line + (high < least ? -1 : DayTrack.NowOver), width - (2 * Side), Track(day), Of(6));
                 if (names && high >= named)
                 {
                     WeekNames.Lay(sheet, facts, day, new GraphBox(Side, y + line + Of(11), width - (2 * Side), (today && second > 0 ? 2 : 1) * line));
@@ -753,7 +754,7 @@ public static class WeekBoard
 
             if (day == facts.Today && DaySpan.Hour(facts.Scope.Now, day, zone) >= first && At(facts.Scope.Now) is var now && now <= foot)
             {
-                sheet.Add(new BoardFill(new GraphBox(box.X, Math.Round(now) - 1, box.Width, 2), BoardPaint.Role, ColourRole.TextPrimary, Radius: 1));
+                sheet.NowLine(box.X, now, box.Width, facts.Wide);
             }
         }
     }

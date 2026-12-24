@@ -89,15 +89,15 @@ internal sealed partial class CalendarView
         var taken = Math.Max(0, -Margin.Left);
         var small = width - (2 * taken) < BoardSheet.Of(100) || height < BoardSheet.Of(30) || (_config is CalendarWeekConfig && WeekBoard.Small(width, height));
         var side = small ? taken : 0;
-        var over = _bareGround && !small && Head.Visibility != Visibility.Visible ? BoardSheet.Of(6) : 0;
-        var (laid, tall) = (width - (2 * side), height + (2 * over));
+        var over = _bareGround && !small && Head.Visibility != Visibility.Visible ? BoardSheet.Over(height) : default;
+        var (laid, tall) = (width - (2 * side), height + over.Top + over.Foot);
         var parts = _config switch
         {
             CalendarDayConfig => DayBoard.Of(facts, _anchor, laid, tall, Head.Visibility == Visibility.Visible ? double.PositiveInfinity : CalendarForms.Reach(_config, WidestTitle, _problems.Count > 0, _card.Width)),
             CalendarWeekConfig week => WeekBoard.Of(facts, Range().First, week.Style == WeekStyle.Hours, laid, tall, figured: _figure.Inlines.Count > 0),
             _ => AgendaBoard.Of(facts, ComingLines(facts), laid, tall),
         };
-        var panel = new BoardPanel(side, over);
+        var panel = new BoardPanel(side, over.Top);
         var blocks = new HashSet<object>(parts.OfType<BoardFill>().Select(f => f.Opens).OfType<object>(), ReferenceEqualityComparer.Instance);
         foreach (var part in parts)
         {
