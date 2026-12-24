@@ -242,6 +242,43 @@ public sealed class StockFormsTests
     }
 
     [Fact]
+    public void S21123_a_long_symbol_stands_whole_or_with_enough_of_it_to_tell_it_apart_at_every_size()
+    {
+        foreach (var facts in new[] { Facts("long"), Stock(name: "NVRZE-PA.TO") })
+        {
+            foreach (var (hidden, bare) in new[] { (false, false), (true, false), (false, true) })
+            {
+                for (var w = 20; w <= 800; w += 10)
+                {
+                    for (var h = 20; h <= 800; h += 10)
+                    {
+                        var plan = Plan(facts, w, h, hidden, bare);
+                        var at = $"{w}x{h} hidden={hidden} bare={bare} {plan.Form}";
+                        if (plan.Form == StockForm.Panel)
+                        {
+                            continue; // the title bar says it, or the user hid it
+                        }
+
+                        if (plan.Form == StockForm.Figure)
+                        {
+                            // No room for a name beside the figure, nor for a line of its own.
+                            Assert.True(w < 50 || (h < 40 && w < 80), at);
+                            continue;
+                        }
+
+                        var name = Assert.Single(plan.Lines, l => l.Text == facts.Title);
+                        var step = name.Words[0].Step;
+                        Assert.True(step.FontSize >= 9, at);
+                        var whole = Measure(facts.Title, step) <= name.Box.Width;
+                        Assert.True(whole || Measure("NVRZE\u2026", step) <= name.Box.Width, $"{at}: cut to {name.Box.Width}");
+                        Assert.True(whole || w < 100 || (h < 40 && w < 120) || (plan.Stale is not null && w < 110), $"{at}: cut");
+                    }
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S21127_a_rate_names_both_currencies_beside_its_figure_and_cuts_no_code()
     {
         var facts = Rate();
