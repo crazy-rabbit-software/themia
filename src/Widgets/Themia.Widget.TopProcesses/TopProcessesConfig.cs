@@ -14,7 +14,7 @@ namespace Themia.Core.Model;
 /// processes dont have our standardized looks yet ... they should also have the different styles as well. possibly not even
 /// a density selector"): the item list's one config shape (the parts and their order) on every list's layout
 /// ([S-19925]; WR-122, whose Density stands under a List and nowhere else) and its own ranking and grouping. It holds every
-/// process, a new card five ([S-19929]). Every property is stored; copy each in <see cref="Clone"/>.
+/// process that does something, a new card seven ([S-19929]). Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
 public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLayout, IHeaded
 {
@@ -47,11 +47,20 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
     /// </summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
 
-    /// <summary>[S-19903] A List's density (WR-114): Regular on a new list, the device item it always drew.</summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Regular;
+    /// <summary>[S-19903] [S-22180] A List's density (WR-114): Dense on a new list, the figure over the other one and how many processes it is.</summary>
+    public ItemDensity Density { get; set; } = ItemDensity.Dense;
+
+    /// <summary>[S-22180] Compact and Dense: a program has no third thing to say. A stored Regular draws Dense.</summary>
+    IReadOnlyList<ItemDensity> IListDensity.Densities { get; } = [ItemDensity.Compact, ItemDensity.Dense];
+
+    /// <summary>[S-19929] How many processes a new card stands: seven in a List, five else; its size alone decides how many are seen (WR-124).</summary>
+    int IKitRows.Rows => ((IListLayout)this).ListKind == ItemStyle.List ? 7 : 5;
 
     /// <summary>[S-19902] A Grid's and a Horizontal list's item style (WR-117): the name below the icon on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
+
+    /// <summary>[S-22482] The name under the icon or beside it: an icon alone says nothing here.</summary>
+    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts { get; } = [DesktopIconLayout.Below, DesktopIconLayout.Beside];
 
     /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
@@ -62,8 +71,8 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
     /// <inheritdoc />
     public bool ColumnTitles { get; set; } = true;
 
-    /// <summary>[S-2513] The process list.</summary>
-    public SystemInterests SystemWants(string systemRoot) => SystemInterests.Read(SystemSource.Processes);
+    /// <summary>[S-2513] [S-22183] The process list, and the whole its phrase says: the processor's load, or by memory the PC's memory.</summary>
+    public SystemInterests SystemWants(string systemRoot) => SystemInterests.Read(SystemSource.Processes, SortBy == ProcessSort.Memory ? SystemSource.Memory : SystemSource.Cpu);
 
     public override WidgetConfig Clone() => new TopProcessesConfig
     {
@@ -82,7 +91,7 @@ public sealed class TopProcessesConfig : WidgetConfig, IReadsSystem, IItemListLa
     /// <summary>[S-2411] An unknown sort ranks by processor; its layout repaired as every list's ([S-19928]); loudly.</summary>
     public override IReadOnlyList<string> Repair()
     {
-        var notes = new List<string>(ListLayouts.Repair(this, Kind.Value, ItemDensity.Regular));
+        var notes = new List<string>(ListLayouts.Repair(this, Kind.Value, ItemDensity.Dense));
 
         if (!Enum.IsDefined(SortBy))
         {

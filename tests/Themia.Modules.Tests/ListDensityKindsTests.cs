@@ -103,7 +103,7 @@ public sealed class ListDensityKindsTests
     [InlineData("deviceBatteries", ItemDensity.Regular)]
     [InlineData("drives", ItemDensity.Regular)]
     [InlineData("networkAdapters", ItemDensity.Dense)]
-    [InlineData("topProcesses", ItemDensity.Regular)]
+    [InlineData("topProcesses", ItemDensity.Dense)]
     [InlineData("fence", ItemDensity.Compact)]
     public void S17470_a_list_starts_in_its_kinds_density_and_a_stored_one_stays(string kindId, ItemDensity starts)
     {
