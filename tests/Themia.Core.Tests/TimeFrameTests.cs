@@ -272,6 +272,15 @@ public sealed class TimeFrameTests
         }
     }
 
+    [Fact]
+    public void S21513_a_high_tiles_answers_stand_apart_from_the_words_over_them()
+    {
+        var card = Card(Ringing(), 180, 150);
+        var words = Assert.Single(card.Texts, t => t.Part == TimePart.Context).Box;
+        Assert.All(card.Buttons, b => Assert.True(b.Box.Y - (words.Y + words.Height) >= FamilySpace.S2, $"{b.Box} under {words}"));
+        Assert.All(card.Buttons, b => Assert.True(b.Box.Y + b.Box.Height <= 150 - FamilySpace.LeastInset, $"{b.Box}"));
+    }
+
     [Theory]
     [InlineData("alarm")]
     [InlineData("countdown")]

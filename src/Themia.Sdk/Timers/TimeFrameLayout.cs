@@ -457,7 +457,8 @@ public static class TimeFrameLayout
             return row;
         }
 
-        y += over ? small : 0;
+        // The answers stand apart from those words as far as the card has height for.
+        y += over ? small + Math.Clamp(free - band - gap - small, 0, FamilySpace.S2) : 0;
 
         var room = across - (beside.Count > 0 ? Wide(beside) + FamilySpace.S2 : 0);
         var name = Called(shown.Name, shown, room, m);
