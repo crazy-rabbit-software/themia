@@ -191,7 +191,7 @@ public sealed class AirRecordTests
 
         // Under one grain is none, and lights nothing.
         var mugwort = Card(AirFactKind.Mugwort, Reading(pollen: Grass));
-        Assert.Equal(("None", "0", true), (mugwort.Figures[0].Text, mugwort.Dot!.Text, ((FactSteps)mugwort.Picture!).Quiet));
+        Assert.Equal(("None 0/m³", "0", true), (mugwort.Figures[0].Text, mugwort.Dot!.Text, ((FactSteps)mugwort.Picture!).Quiet));
         Assert.Equal(["Other pollen: Grass, moderate", "Counts as moderate: From 10", "Counts as high: From 50"], Rows(mugwort));
         Assert.Equal("Counts as high: From 20", Rows(Card(AirFactKind.Ragweed, Reading(pollen: Grass))).Last());
 
@@ -211,7 +211,7 @@ public sealed class AirRecordTests
         Assert.Equal(["Grass: Moderate, 22/m³", "All other pollen: None"], Rows(two));
 
         var none = Card(AirFactKind.Pollen, Reading(pollen: [(PollenType.Birch, 0)]));
-        Assert.Equal(("None", "no pollen in the air"), (none.Figures[0].Text, none.Context[0].Ways[0]));
+        Assert.Equal(("None 0/m³", "no pollen in the air"), (none.Figures[0].Text, none.Context[0].Ways[0]));
     }
 
     private static readonly string[] Weekdays = [.. new[] { NameWidth.Wide, NameWidth.Short }
