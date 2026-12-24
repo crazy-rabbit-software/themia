@@ -6751,6 +6751,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   comes later. Under 60 wide the figure alone (at 9 where three digits at 12 would reach the edge: 20 wide), its name over it, no graph; under 50 high a line; under 100 wide the name over the figure, a
   share's track only from 120 high; under 90 high a row. A larger card never has a smaller figure nor fewer rows,
   and a box that holds another never says less than it: not the name, the figure, the context, the peak and its time, the span, a row nor the graph.
+  Where the whole name has no room beside the figure of a low row, what stands in its brackets goes under the rest of it ("Ping" over "1.1.1.1").
   Rows are added, never one for another. In a line a level without a graph has its bar where another has its graph. A long name pushes out neither the
   reason nor, from 70 high, the amount: it is said smaller, over them, or shorter. A bar under words keeps 8 from them.
 - **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
@@ -9632,7 +9633,7 @@ single metric of its own (METRICS, [S-14604]). Tests `SystemAtomsTests`
   dial at its natural diameter (`GaugeLayout.Natural`) with the reading at 28 in it, drawn in the one block panel
   (`ReadingFit`) and scaled until one axis stops it, centred on the other; the arc's stroke scales with it. Its natural is
   in whole cells ([S-17840]): the CPU's gauge 160 × 130. What it is in a card of another shape or a smaller one is its form
-  ([S-20720]). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S6311_`.
+  ([S-20720]). The rule is the gauge base's ([S-17861]). Tests `SystemAtomsTests.S17844_`, `GaugeBaseTests.S17861_`, `CpuTests.S20959_`.
 - **[S-17862]** **No shared meter view** (owner, 2026-12-09: "the metric view should be removed as it does not fit into
   our concept. (the features of it should be moved into the individual widgets)"): `MeterView` and `MeterPart` are gone.
   Each meter widget (CPU, memory, GPU, the disks, the networks, ping) has its own view in its project that fills the bases

@@ -578,11 +578,23 @@ public static partial class MeterLayout
             {
                 InARow();
             }
+            else if (_h < G(70) && f.State is null && InBrackets is { } parts && Beside(MeterStep.Title, Math.Max(Wide(parts.Name, MeterStep.BodyStrong), Wide(parts.Thing, MeterStep.Caption))))
+            {
+                var line = MeterSteps.Line(MeterStep.BodyStrong);
+                var y = Math.Floor((_h - line - Small) / 2);
+                Text(parts.Name, MeterStep.BodyStrong, ColourRole.TextPrimary, _side, y);
+                Text(parts.Thing, MeterStep.Caption, ColourRole.TextSecondary, _side, y + line);
+                TextAtEnd(Figure([f.Figure], MeterStep.Title, f.Role), _w - _side, Math.Floor((_h - MeterSteps.Line(MeterStep.Title)) / 2), MeterSteps.Line(MeterStep.Title));
+            }
             else
             {
                 Narrow();
             }
         }
+
+        /// <summary>"Ping" and "1.1.1.1" of "Ping (1.1.1.1)"; null: the name has no brackets at its end.</summary>
+        private (string Name, string Thing)? InBrackets
+            => Longest.EndsWith(')') && Longest.LastIndexOf(" (", StringComparison.Ordinal) is > 0 and var at ? (Longest[..at], Longest[(at + 2)..^1]) : null;
 
         private bool RowHolds => Beside(MeterStep.Title, Wide(Longest, MeterStep.BodyStrong));
 
