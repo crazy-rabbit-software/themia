@@ -61,8 +61,8 @@ Toggles line; the JSON context), `Localization/Locales/` (its own `QuickToggleSt
   alarms only. Sound: "At 62%", "Speakers muted". Microphone: whether apps hear you. Spatial sound: its format. Airplane mode, rotation lock, mono audio, color
   filters, game mode: what it does while on. One that cannot be switched says why, short on a tile.
 - **[S-21047]** A name too long for its box is a short one of the language's own ("Quiet", "Airplane"); a language without one shows the button alone.
-- **[S-21048]** **Tile is gone** (owner, 2026-12-23, WR-173): the accent fills the round button, never the whole card. A saved `tile` loads as Round
-  button, and that is logged. Test `QuickToggleTests.S21048_`.
+- **[S-21048]** **Tile is gone** (owner, 2026-12-23, WR-173): the accent fills the round button, never the whole card.
+  A name that is no style is the first one, and that is logged ([S-6004]).
 - **[S-21049]** A refused click is said until the next press, the next reading, or for 10 seconds, whichever comes first (`ToggleGate`).
 - **[S-21053]** **The states.** Round button: on the accent filled with the glyph on it; off a line ([S-21040]) and the glyph primary; not read yet a quiet
   fill, the glyph and "Checking" tertiary; refused the off button with the warning sign and "Not switched" in the caution role; not available the glyph

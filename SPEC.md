@@ -13655,7 +13655,7 @@ source per toggle, `ToggleHub`); tests `QuickToggleTests`.
   between is never lost behind a parent that will not signal again.
 - **[S-3916]** Styles ([S-6000]): one `QuickToggleStyle` on `QuickToggleConfig`, shared by
   all thirteen targets (never an enum per target): **Round button** (`round`, the default) and **Switch** (`switch`),
-  [S-21053]. Tile is gone ([S-21048]): a toggle saved with it loads as the Round button ([S-21330]). Every style is
+  [S-21053]. Tile is gone ([S-21048]). Every style is
   drawn over the same whole-card hit target, so the click gate ([S-3905]), Space/Enter under the
   lease, edit mode, the tooltip and "never a header" ([S-3901]) are the same in each; only the
   drawing differs.

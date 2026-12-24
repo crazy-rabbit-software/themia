@@ -27,7 +27,7 @@ public enum PowerAction
 /// <summary>
 /// [S-1910] [S-17400] The power button (owner, 2026-12-08: "One widget per thing; you pick WHAT it shows ... and its SHAPE
 /// ... in settings"): the whole tile is one button, of the action it holds (<see cref="Action"/>, its Action line), in one
-/// design whose form is the card's size ([S-21060]: no Style; one a saved widget still names is not read). Offered as a widget
+/// design whose form is the card's size ([S-21060]: no Style). Offered as a widget
 /// per action ([S-17401]).
 /// </summary>
 public sealed class PowerButtonConfig : WidgetConfig
