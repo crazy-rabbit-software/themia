@@ -297,6 +297,10 @@ public sealed class AnswerPlanTests
         Assert.All(Card("Hazardous!").Pieces, p => Assert.Equal(4, p.X));
         Assert.Contains(Card("Hazardous!").Pieces, p => p.Text?.Words == "Hazardous!");
         Assert.All(Card("Far too long for it").Pieces, p => Assert.Equal(8, p.X));
+
+        // A word over the reading never goes under Caption: seven letters ask for 44, in a card 52 wide the smaller inset leaves just that.
+        var over = Lay(52, 100, new AnswerSheet { Answer = ["Rain in 15m"], Line = [], Stack = [AnswerLine.Caption("Rain in"), AnswerLine.Strong("15m")] }).Pieces;
+        Assert.Equal([("Rain in", 4), ("15m", 4)], over.Select(p => (p.Text!.Words, (int)p.X)));
     }
 
     [Theory]

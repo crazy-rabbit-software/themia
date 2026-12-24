@@ -487,8 +487,10 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var lines = InRows([.. sheet.Stack, .. Tall >= PanelHeight ? sheet.StackMore : [], .. Rowed]);
 
             // A word is worth more than the margin: one that is whole only on the smaller inset has it, on both sides.
-            bool Holds(AnswerLine line, double inset) => AnswerType.Fit([.. line.Wordings, .. line.Else], box.Width - (2 * inset), Referring(line), measure) is not null;
-            var side = box.Bare ? 0 : lines.Any(l => l.Wordings.Count > 0 && !Holds(l, FamilySpace.S2) && Holds(l, FamilySpace.S1)) ? FamilySpace.S1 : FamilySpace.S2;
+            // Down to the floor under the reading; over it a word stands whole or not at all.
+            var reading = lines.TakeWhile(l => !l.Step.SemiBold).Count();
+            bool Holds(int at, double inset) => AnswerType.Fit([.. lines[at].Wordings, .. lines[at].Else], box.Width - (2 * inset), at <= reading ? AnswerType.Down(lines[at].Step) : Referring(lines[at]), measure) is not null;
+            var side = box.Bare ? 0 : Enumerable.Range(0, lines.Count).Any(i => lines[i].Wordings.Count > 0 && !Holds(i, FamilySpace.S2) && Holds(i, FamilySpace.S1)) ? FamilySpace.S1 : FamilySpace.S2;
             Lines(lines, side, Tall >= TopStack ? side : null, box.Body);
         }
 
