@@ -1,3 +1,4 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Services;
 using Themia.App.Shell;
@@ -5,7 +6,10 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Widget.Quote;
 
 namespace Themia.App.Widgets;
@@ -44,6 +48,9 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
     private DateTimeOffset? _pinned;
 
     private bool _detached = true;
+
+    /// <summary>[S-21290] What stands in place of the words while there are none.</summary>
+    private MessageView? _none;
 
     public QuoteView(IWidgetHost host)
     {
@@ -98,11 +105,24 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
     protected override WordPlan Arrange(double width, double height, WordMeasure measure)
         => QuoteArrangement.Arrange(_words with { Align = Align, Bare = Bare }, width, height, measure);
 
+    /// <summary>[S-21290] No quote to say: the message base says so over the whole face, in the words and the size its own ladder gives the card.</summary>
+    protected override FrameworkElement? Bar(WordPlan plan)
+    {
+        if (_words.Quote.Length > 0)
+        {
+            return null;
+        }
+
+        _none ??= new MessageView { Margin = default };
+        _none.Show(new ItemListState(StatusKind.Empty, Glyphs.Quote, QuoteStr.Quote_None.Text()));
+        return _none;
+    }
+
     protected override string Whole => _words.Author.Length > 0 ? $"{_words.Quote}\n{_words.Author}" : _words.Quote;
 
     /// <summary>
     /// Pick the quote for right now. Cheap enough to run on every tick, because choosing is arithmetic; drawn again only where
-    /// the words changed. An empty list draws nothing: the card says so with the message base's Set up in the face's place ([S-1862], WR-44).
+    /// the words changed. An empty list says "No quote" (<see cref="Bar"/>); on a desktop the card's Set up stands in the face's place ([S-1862], WR-44).
     /// </summary>
     private void Turned()
     {
