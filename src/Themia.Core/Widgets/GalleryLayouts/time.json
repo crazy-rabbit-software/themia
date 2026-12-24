@@ -59,7 +59,6 @@
             },
             {
               "pick": "stopwatch",
-              "style": "thin",
               "x": 0,
               "y": 7,
               "w": 37,
@@ -96,7 +95,6 @@
             },
             {
               "pick": "stopwatch",
-              "style": "tile",
               "x": 13,
               "y": 35,
               "w": 11,
@@ -135,7 +133,6 @@
           "widgets": [
             {
               "pick": "stopwatch",
-              "style": "gauge",
               "x": 0,
               "y": 0,
               "w": 16,

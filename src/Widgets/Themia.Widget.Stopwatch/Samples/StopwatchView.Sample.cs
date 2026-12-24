@@ -2,15 +2,30 @@ using Themia.Core.Widgets;
 
 namespace Themia.App.Widgets;
 
-/// <summary>[S-11850] The stopwatch's sample: running for 1:23 with one lap taken. It never subscribes: a picture is a still.</summary>
+/// <summary>[S-11850] The stopwatch's sample: running for 5:47 with five laps taken. It never subscribes: a picture is a still.</summary>
 internal sealed partial class StopwatchView : IWidgetSample
 {
+    /// <summary>The sample's laps, in seconds; the sixth is 31 seconds old.</summary>
+    private static readonly double[] SampleLaps = [62.4, 68.1, 59.7, 64.9, 61.3];
+
     public Task ShowSampleAsync()
     {
-        var now = Now();
-        var start = now - TimeSpan.FromSeconds(83.4);
-        ShowState(StopwatchState.Start(start).Lap(start + TimeSpan.FromSeconds(31.2)));
+        ShowState(Lapped(SampleLaps, 31));
         return Task.CompletedTask;
+    }
+
+    /// <summary>A stopwatch running since <paramref name="laps"/>, one after the other, and <paramref name="since"/> seconds of the next.</summary>
+    private static StopwatchState Lapped(IReadOnlyList<double> laps, double since)
+    {
+        var at = Now() - TimeSpan.FromSeconds(laps.Sum() + since);
+        var state = StopwatchState.Start(at);
+        foreach (var lap in laps)
+        {
+            at += TimeSpan.FromSeconds(lap);
+            state = state.Lap(at);
+        }
+
+        return state;
     }
 
     /// <summary>Show <paramref name="state"/> as it is; the ticker is not asked to move it.</summary>
@@ -18,6 +33,5 @@ internal sealed partial class StopwatchView : IWidgetSample
     {
         _state = state;
         Render();
-        Lay();
     }
 }

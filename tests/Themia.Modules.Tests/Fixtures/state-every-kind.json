@@ -1356,7 +1356,13 @@
           "scale": 1,
           "config": {
             "kind": "stopwatch",
-            "style": "row",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "phase": "Idle",
             "bankedMs": 0,
             "lapsMs": []

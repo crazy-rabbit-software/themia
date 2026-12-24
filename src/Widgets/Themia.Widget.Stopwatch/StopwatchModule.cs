@@ -20,9 +20,6 @@ public sealed class StopwatchModule : IWidgetModule
     /// <summary>Its glyph, the module's own (Segoe "Stopwatch", U+E916).</summary>
     internal static readonly string Glyph = Glyphs.Timer;
 
-    /// <summary>[S-4601] A lap (Segoe "Flag", U+E7C1), as Windows' Clock marks one.</summary>
-    internal static readonly string LapGlyph = Glyphs.Flag;
-
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
     public WidgetDescriptor Descriptor { get; } = new()
     {
@@ -34,13 +31,12 @@ public sealed class StopwatchModule : IWidgetModule
         Label = StopwatchStr.Stopwatch_Label.Local(),
         Description = StopwatchStr.Stopwatch_Desc.Local(),
         Glyph = Glyph,
-        Sizing = c => StopwatchFace.Sizing((StopwatchConfig)c, Strings.Current),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.None,
+        Sizing = c => StopwatchCard.Sizing((StopwatchConfig)c),
         Add = new(AddFolderId.Time, 0, 3),
     };
 
-    // [S-11302] [S-14410] [S-14500] No options of its own: how many laps it lists is what the card's height holds under
-    // its face, how big its time is the card's size.
+    // No options of its own: which laps it lists, and how, is the card's size; its title bar's are the Layout tab's.
 
     public FrameworkElement CreateView(IWidgetHost host) => new StopwatchView(host);
 }
