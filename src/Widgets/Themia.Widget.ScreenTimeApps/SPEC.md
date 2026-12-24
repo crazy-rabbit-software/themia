@@ -8,7 +8,7 @@ screen-time widgets share ([S-450], [S-453], [S-454], [S-458], [S-459], [S-3310]
 Owning files: `ScreenTimeAppsModule.cs` (descriptor, size, the JSON context), `ScreenTimeAppsConfig.cs`
 (the settings), `ScreenTimeAppsMenu.cs` (the page), `ScreenTimeAppsShown.cs` (everything the list can say, in words, pure), `ScreenTimeAppsItems.cs` (the apps as the shared list's items, pure), `ScreenTimeAppsArrangement.cs` (what of
 it stands in a box and where, pure), `ScreenTimeAppsView.cs` (the list), `Samples/`, `Preview/` (Debug renders: `--state
-sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
+sample|hovered|selected|packaged|12m|23h59m|168h|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
 
 - **[S-7400]** **The app list is a widget of its own** (owner, 2026-12-12, WR-85: "the screentime widget is wrong with the
   style. the style right now gives what it shows, but it should say how it shows it"; asked where the list goes, "an own
@@ -30,7 +30,7 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
   stepped. Tests `ScreenTimeAppsTests.S21161_`.
 - **[S-21162]** **The title bar and the list from 160 x 100** (WR-4): from 100 x 130 the apps are the shared list's items (`ItemList`, [S-21591]..[S-21608]);
   it scrolls all of them, the card's foot cuts the last one, which fades; no line for the rest, no foot line. At the title bar's end one phrase, "7 days, 23h 8m",
-  narrower "7 days", narrower none; for a day its two steps from 240 wide ([S-454]). A new card is 300 x 330: ten items. Tests
+  narrower "7 days", narrower none; for a day its two steps from 240 wide, where the widest day has room beside them ([S-454]). A new card is 300 x 330: ten items. Tests
   `ScreenTimeAppsTests.S21162_`, `S3351_`.
 - **[S-21163]** **One height for a list** (the lists' density): Compact 30, a new one's, or Regular 60. No Dense: a stored one is kept and
   drawn Compact. Compact: the icon at 16, the name, from 300 wide the bar of its share, 40 wide, and the time at the end. Under 240 wide, in either density, the
@@ -44,7 +44,7 @@ sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `T
   list's columns, each as in a card of its width. Tests `ScreenTimeAppsTests.S21165_`.
 - **[S-21166]** **Smaller cards** are the busiest app: its icon alone, with its hours, with its time, with its name from where that has 80, with the period; from
   240 x 60 the Regular item with the whole time ("33% of 23h 8m in 7 days"). From 50 x 100 as many apps as stand whole, each its icon (its name where no app has one) over its time. Every form is chosen by the longest a time gets
-  (`ScreenTimeAppsShown.Longest`: "167h 59m", "23h 59m"), never by the time shown. Tests `ScreenTimeAppsTests.S21166_`.
+  (`ScreenTimeAppsShown.Longest`: "167h 59m", "23h 59m") and a day's name ("Wed, Nov 25"), never by the time or the day shown; hours alone are rounded. Tests `ScreenTimeAppsTests.S21166_`.
 - **[S-21167]** **The days under the list**: in a week or a month, from 280 wide and in one column, when every item stands whole and 80 are left, the days of the app picked, else of the
   busiest, take what is left at the card's foot, 170 at most ("Visual Studio Code, day by day", its peak at the right, the bars of [S-21143]). Tests
   `ScreenTimeAppsTests.S21167_`.
