@@ -253,6 +253,18 @@ public sealed class CalendarCardsTests
         }
     }
 
+    [Fact]
+    public void S21834_a_low_wide_year_has_the_rows_of_a_narrower_ones_list()
+    {
+        for (var height = 180.0; height < 240; height += Step)
+        {
+            // The narrower card's list has a heading of 30 first. The two lines of the headline here cost less than half a row more.
+            var list = Assert.Single(Year(YearCard.BesideWidth, height).Parts, p => p.Part == YearPart.List).Box.Height - 30;
+            var rows = Assert.Single(Year(YearCard.LowWidth, height).Parts, p => p.Part == YearPart.Rows).Box.Height;
+            Assert.True(rows >= list - 12, $"{height}: {rows} for {list}");
+        }
+    }
+
     [Theory]
     [InlineData(12, 7, 1)]
     [InlineData(4, 12, 9)]

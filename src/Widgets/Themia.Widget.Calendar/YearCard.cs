@@ -180,9 +180,12 @@ public sealed record YearCard(IReadOnlyList<CardPart<YearPart>> Parts, int Colum
         var most = numbers ? 4 : 6;
         if (w >= LowWidth && card.Whole < 300 && block.Across(w - LowList - s - s, most) >= 4)
         {
-            card.Words(YearPart.When, s, 6, LowList - s, FamilyType.Title);
-            card.Words(YearPart.Name, s, 34, LowList - s, FamilyType.Caption, lines: 2);
-            card.Room(YearPart.Rows, 0, 72, LowList, h - 72);
+            // As low as this the large headline would cost the rows a name the narrower card's list shows.
+            var small = card.Whole < 244;
+            card.Words(YearPart.When, s, 6, LowList - s, small ? FamilyType.BodyStrong : FamilyType.Title);
+            card.Words(YearPart.Name, s, small ? 26 : 34, LowList - s, FamilyType.Caption, lines: small ? 1 : 2);
+            var rows = small ? 44 : 72;
+            card.Room(YearPart.Rows, 0, rows, LowList, h - rows);
             var (across, down) = Even(block.Across(w - LowList - s - s, most), block.Down(h - 8));
             Months(card, block, LowList + s, 8, across, down);
             return new YearCard(card.Parts, across, down, block);
