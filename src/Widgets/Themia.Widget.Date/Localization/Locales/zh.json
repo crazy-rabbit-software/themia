@@ -1,3 +1,9 @@
 {
-  "date.long": "{date} {weekday}"
+  "date.left": "今年还剩 {days}",
+  "date.long": "{date} {weekday}",
+  "date.week": "第 {week} 周",
+  "date.weekLeft": "{week}，{left}",
+  "date.weekdayWeek": "{weekday}，第 {week} 周",
+  "date.yearWeek": "{year}，第 {week} 周",
+  "date.yearWeekday": "{year}，{weekday}"
 }

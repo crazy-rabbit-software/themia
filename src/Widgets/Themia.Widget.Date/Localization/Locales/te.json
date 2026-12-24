@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "ఈ ఏడాది {days} మిగిలాయి",
+  "date.long": "{weekday}, {date}",
+  "date.week": "వారం {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, వారం {week}",
+  "date.yearWeek": "{year}, వారం {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

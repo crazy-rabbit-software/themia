@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}၊ {date}"
+  "date.left": "ယခုနှစ် {days} ကျန်",
+  "date.long": "{weekday}၊ {date}",
+  "date.week": "သီတင်းပတ် {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, သီတင်းပတ် {week}",
+  "date.yearWeek": "{year}, သီတင်းပတ် {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

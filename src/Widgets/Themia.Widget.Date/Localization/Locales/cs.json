@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "letos zbývá {days}",
+  "date.long": "{weekday}, {date}",
+  "date.week": "{week}. týden",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, {week}. týden",
+  "date.yearWeek": "{year}, {week}. týden",
+  "date.yearWeekday": "{year}, {weekday}"
 }

@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}، {date}"
+  "date.left": "{days} تا پایان سال",
+  "date.long": "{weekday}، {date}",
+  "date.week": "هفته {week}",
+  "date.weekLeft": "{week}، {left}",
+  "date.weekdayWeek": "{weekday}، هفته {week}",
+  "date.yearWeek": "{year}، هفته {week}",
+  "date.yearWeekday": "{year}، {weekday}"
 }

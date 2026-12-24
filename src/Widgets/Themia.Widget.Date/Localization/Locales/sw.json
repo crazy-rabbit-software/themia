@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "bado {days} mwaka huu",
+  "date.long": "{weekday}, {date}",
+  "date.week": "Wiki ya {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, wiki ya {week}",
+  "date.yearWeek": "{year}, wiki ya {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

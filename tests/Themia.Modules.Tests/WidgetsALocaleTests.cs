@@ -28,8 +28,8 @@ public sealed class WidgetsALocaleTests
     {
         // [S-12805] The date moved from the clock to the Date widget, its words with it.
         var monday = DateOnly.FromDateTime(Monday.UtcDateTime);
-        Assert.Equal("Monday, March 9", DateLayout.Line(DateWidgetStyle.Long, Locale.En, monday));
-        Assert.Equal("Montag, 9. März", DateLayout.Line(DateWidgetStyle.Long, Locale.De, monday));
+        Assert.Equal("Monday, March 9", DateWords.Says(Locale.En, monday, RegionFormat.Current).Line.Now);
+        Assert.Equal("Montag, 9. März", DateWords.Says(Locale.De, monday, RegionFormat.Current).Line.Now);
     }
 
     [Fact]
@@ -42,14 +42,14 @@ public sealed class WidgetsALocaleTests
 
     [Fact]
     public void S1106_the_date_widgets_short_date_is_translated()
-        => Assert.Equal("So., 4. Okt.", DateLayout.Line(DateWidgetStyle.Short, Locale.De, new DateOnly(2026, 10, 4)));
+        => Assert.Equal("So., 4. Okt.", DateWords.Says(Locale.De, new DateOnly(2026, 10, 4), RegionFormat.Current).LineShort.Now);
 
     [Fact]
     public void S1106_the_local_offset_is_translated_and_utc_stays_utc()
     {
-        Assert.Equal("wie Ortszeit", ClockFormatter.OffsetText(TimeSpan.FromHours(2), TimeSpan.FromHours(2), ClockOffsetMode.Local, Locale.De));
-        Assert.Equal("+8 h zur Ortszeit", ClockFormatter.OffsetText(TimeSpan.FromHours(9), TimeSpan.FromHours(1), ClockOffsetMode.Local, Locale.De));
-        Assert.Equal("UTC+2", ClockFormatter.OffsetText(TimeSpan.FromHours(2), TimeSpan.Zero, ClockOffsetMode.Utc, Locale.De));
+        Assert.Equal("wie Ortszeit", ClockFormatter.LocalText(TimeSpan.Zero, Locale.De));
+        Assert.Equal("8 h voraus", ClockFormatter.LocalText(TimeSpan.FromHours(8), Locale.De));
+        Assert.Equal("UTC+2", ClockFormatter.UtcText(TimeSpan.FromHours(2)));
     }
 
     private static readonly DateTimeOffset Noon = new(2026, 6, 15, 12, 0, 0, TimeSpan.Zero);

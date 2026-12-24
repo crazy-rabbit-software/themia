@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "încă {days} anul acesta",
+  "date.long": "{weekday}, {date}",
+  "date.week": "Săptămâna {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, săptămâna {week}",
+  "date.yearWeek": "{year}, săptămâna {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

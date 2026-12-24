@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "ഈ വർഷം {days} ബാക്കി",
+  "date.long": "{weekday}, {date}",
+  "date.week": "ആഴ്ച {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, ആഴ്ച {week}",
+  "date.yearWeek": "{year}, ആഴ്ച {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }

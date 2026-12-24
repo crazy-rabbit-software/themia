@@ -1,3 +1,9 @@
 {
-  "date.long": "{date} {weekday}"
+  "date.left": "올해 {days} 남음",
+  "date.long": "{date} {weekday}",
+  "date.week": "{week}주차",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, {week}주차",
+  "date.yearWeek": "{year}, {week}주차",
+  "date.yearWeekday": "{year}, {weekday}"
 }

@@ -1,0 +1,129 @@
+using System.Collections.Concurrent;
+using System.Globalization;
+using Themia.Core.Localization;
+using Themia.Core.Time;
+using Themia.Sdk;
+using Themia.Sdk.Faces;
+using Themia.Widget.Date;
+
+namespace Themia.Core.Widgets;
+
+/// <summary>
+/// [S-10801] [S-21477] What the date widget says of a day, pure: through <see cref="LocaleFormat"/> and the module's own strings, never culture data. Each
+/// text comes with the widest the language has for it ([S-15804]), which its face is held to.
+/// </summary>
+public static class DateWords
+{
+    /// <summary>The days measured for the widest texts: two whole years, so every weekday meets every month and day.</summary>
+    private static readonly DateOnly First = new(2024, 1, 1);
+
+    private const int Days = 731;
+
+    private static readonly ConcurrentDictionary<Locale, string[]> WidestByLocale = new();
+
+    /// <summary>Every text of a day, in the order <see cref="Says"/> takes them.</summary>
+    private static string[] Of(Locale locale, DateOnly day, int week)
+    {
+        var weekday = LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Wide);
+        var weekdayShort = LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Short);
+        var monthDay = LocaleFormat.Date(locale, day, DateStyle.MonthDay);
+        var year = Digits(locale, day.Year);
+        var weekNumber = LocaleFormat.Integer(locale, week);
+        var weekText = DateStr.Date_Week.Format(locale, ("week", weekNumber));
+        var left = WeekOfYear.DaysLeft(day);
+        var leftText = DateStr.Date_Left.Format(locale, ("days", Strings.Plural(locale, Str.WidgetsB_Habits_Units_Days, left)));
+        var (numericDay, numericYear, _) = Split(locale, day);
+        return
+        [
+            LocaleFormat.Integer(locale, day.Day),
+            weekday,
+            weekdayShort,
+            LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Narrow),
+            DateStr.Date_Long.Format(locale, ("weekday", weekday), ("date", monthDay)),
+            LocaleFormat.Date(locale, day, DateStyle.WeekdayMonthDayShort),
+            monthDay,
+            LocaleFormat.Date(locale, day, DateStyle.MonthDayShort),
+            LocaleFormat.Date(locale, day, DateStyle.Long),
+            LocaleFormat.MonthName(locale, day.Month, NameWidth.Wide),
+            LocaleFormat.MonthName(locale, day.Month, NameWidth.Short),
+            LocaleFormat.Date(locale, day, DateStyle.MonthYear),
+            year,
+            weekText,
+            DateStr.Date_YearWeek.Format(locale, ("year", year), ("week", weekNumber)),
+            DateStr.Date_WeekLeft.Format(locale, ("week", weekText), ("left", leftText)),
+            leftText,
+            DateStr.Date_WeekdayWeek.Format(locale, ("weekday", weekday), ("week", weekNumber)),
+            DateStr.Date_YearWeekday.Format(locale, ("year", year), ("weekday", weekdayShort)),
+            DateStr.Date_YearWeekday.Format(locale, ("year", year), ("weekday", weekday)),
+            LocaleFormat.Date(locale, day, DateStyle.Short),
+            numericDay,
+            numericYear,
+        ];
+    }
+
+    /// <summary>[S-21476] Everything the date's faces say of <paramref name="day"/>, its week by <paramref name="region"/>'s rule.</summary>
+    public static DateSays Says(Locale locale, DateOnly day, RegionValues region)
+    {
+        var now = Of(locale, day, WeekOfYear.Of(day, region));
+        var widest = WidestByLocale.GetOrAdd(locale, Widest);
+        DateText At(int i) => new(now[i], widest[i]);
+        return new DateSays(
+            At(0), At(1), At(2), At(3), At(4), At(5), At(6), At(7), At(8), At(9), At(10), At(11), At(12), At(13), At(14), At(15), At(16), At(17), At(18), At(19), At(20), At(21), At(22),
+            Split(locale, day).YearFirst);
+    }
+
+    /// <summary>[S-10801] The whole date, the tooltip in every style: "Monday, November 17, 2026".</summary>
+    public static string Full(Locale locale, DateOnly day) => LocaleFormat.Date(locale, day, DateStyle.Full);
+
+    private static string[] Widest(Locale locale)
+    {
+        var (texts, ems) = (Array.Empty<string>(), Array.Empty<double>());
+        for (var i = 0; i < Days; i++)
+        {
+            // Every week is as wide as another of two figures: which rule counts them is no matter here.
+            var day = First.AddDays(i);
+            var said = Of(locale, day, 52);
+            if (i == 0)
+            {
+                (texts, ems) = (said, new double[said.Length]);
+            }
+
+            for (var part = 0; part < said.Length; part++)
+            {
+                var wide = HeroFit.Ems(said[part]);
+                if (wide > ems[part])
+                {
+                    (texts[part], ems[part]) = (said[part], wide);
+                }
+            }
+        }
+
+        return texts;
+    }
+
+    /// <summary>
+    /// The numeric date in two: the day with its month as the language writes them ("17.11." keeps its point), and the year with
+    /// what parts it, which the two together write whole again. A date whose year is not found is all day.
+    /// </summary>
+    private static (string Day, string Year, bool YearFirst) Split(Locale locale, DateOnly day)
+    {
+        var whole = LocaleFormat.Date(locale, day, DateStyle.Short);
+        var year = Digits(locale, day.Year);
+        var at = whole.IndexOf(year, StringComparison.Ordinal);
+        if (at < 0)
+        {
+            return (whole, string.Empty, false);
+        }
+
+        if (at == 0)
+        {
+            var rest = whole[year.Length..].TrimStart(' ', '/', '-', '.', '年');
+            return (rest, whole[..^rest.Length], true);
+        }
+
+        var before = whole[..at].TrimEnd(' ', '/', '-');
+        return (before, whole[before.Length..], false);
+    }
+
+    private static string Digits(Locale locale, int year) => LocaleFormat.Digits(locale, year.ToString(CultureInfo.InvariantCulture));
+}

@@ -1,3 +1,9 @@
 {
-  "date.long": "{weekday}, {date}"
+  "date.left": "ਇਸ ਸਾਲ {days} ਬਾਕੀ",
+  "date.long": "{weekday}, {date}",
+  "date.week": "ਹਫ਼ਤਾ {week}",
+  "date.weekLeft": "{week}, {left}",
+  "date.weekdayWeek": "{weekday}, ਹਫ਼ਤਾ {week}",
+  "date.yearWeek": "{year}, ਹਫ਼ਤਾ {week}",
+  "date.yearWeekday": "{year}, {weekday}"
 }
