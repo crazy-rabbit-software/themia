@@ -162,6 +162,9 @@ public static class ColourRoles
         ? key
         : throw new ArgumentOutOfRangeException(nameof(role), role, "not a colour role");
 
+    /// <summary>[S-20954] What a second series beside one in <paramref name="role"/> is drawn in, and how strongly: beside the accent its own opaque step; another colour has none, so it is that colour at <see cref="FamilyShape.SecondShade"/>.</summary>
+    public static (ColourRole Role, double Opacity) Second(ColourRole role) => role == ColourRole.Accent ? (ColourRole.AccentSecond, 1) : (role, FamilyShape.SecondShade);
+
     /// <summary>Every role, in declaration order.</summary>
     public static IReadOnlyList<ColourRole> All { get; } = Enum.GetValues<ColourRole>();
 
