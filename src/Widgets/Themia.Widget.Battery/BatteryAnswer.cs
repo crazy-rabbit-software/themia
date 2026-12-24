@@ -138,11 +138,11 @@ public sealed class BatteryWords(Locale locale, BatteryAnswer answer, DateTimeOf
             ? [Both(BatteryStr.Battery_Beside_Full, percent), LocaleFormat.Percent(locale, percent)]
             : [Both(BatteryStr.Battery_Beside_Until, percent), LocaleFormat.Percent(locale, percent)];
 
-    /// <summary>What stands beside the name where the charge is the figure (the small forms): the time left, else the state.</summary>
+    /// <summary>What stands beside the name where the charge is the figure (the small forms): the time left, in the least room without its words, else the state.</summary>
     public IReadOnlyList<string> Small => answer.Ahead is not { } ahead ? State
         : Charging
-            ? [Say(BatteryStr.Battery_Small_FullIn, "time", Length(ahead).Text)]
-            : [Sentence(ahead, whole: true).Text];
+            ? [Say(BatteryStr.Battery_Small_FullIn, "time", Length(ahead).Text), Length(ahead).Text]
+            : [Sentence(ahead, whole: true).Text, Length(ahead).Text];
 
     /// <summary>What the far end of the way ahead is: "Empty", "Full"; empty where no way is known.</summary>
     public string End => answer.Ahead is null ? string.Empty : (Charging ? BatteryStr.Battery_End_Full : BatteryStr.Battery_End_Empty).Text(locale);

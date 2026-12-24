@@ -46,6 +46,8 @@ public static class BatteryFacts
             ShareName = BatteryStr.Battery_Share.Text(locale),
             Share = percent / 100.0,
             SmallContexts = Worded(words.Small, widest.Small),
+            SmallKeeps = answer.Ahead is not null,
+            NameGives = answer.Ahead is not null,
             Contexts = Worded(words.Context, widest.Context),
             BesideContexts = Worded(words.Beside, widest.Beside),
             Asides = asides,
