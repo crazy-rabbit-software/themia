@@ -68,7 +68,8 @@ public sealed class AdapterRowsTests
         foreach (var style in new[] { ItemStyle.ColumnList, ItemStyle.DenseList, ItemStyle.List })
         {
             var idle = AdapterRows.Of(Locale.En, Resting, Address, style);
-            Assert.Equal(("Idle", "", ColourRole.TextSecondary, null), (idle.End!.Value, idle.End.Unit, idle.End.Role, idle.End.Arrow));
+            Assert.Equal((ItemEndKind.Text, "Idle", true, ColourRole.TextSecondary, null), (idle.End!.Kind, idle.End.Value, idle.End.Large, idle.End.Role, idle.End.Arrow));
+            Assert.Equal((ItemEndKind.Reading, "Idle"), (AdapterRows.Of(Locale.En, Resting, Address, style, ItemRows.Slim).End!.Kind, AdapterRows.Of(Locale.En, Resting, Address, style, ItemRows.Slim).End!.Value));
             Assert.Null(idle.Lines!.Second?.Right);
         }
 

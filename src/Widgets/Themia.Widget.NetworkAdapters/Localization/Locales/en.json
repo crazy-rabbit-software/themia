@@ -9,8 +9,8 @@
   "networkAdapters.col.received": "Received",
   "networkAdapters.col.sent": "Sent",
   "networkAdapters.graph.shows": "{name}, last minute",
-  "networkAdapters.graph.down": "Down",
-  "networkAdapters.graph.up": "Up",
+  "networkAdapters.graph.down": "↓",
+  "networkAdapters.graph.up": "↑",
   "networkAdapters.label": "Network adapters",
   "networkAdapters.desc": "Each adapter's rate, address and link speed"
 }
