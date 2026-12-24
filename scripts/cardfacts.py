@@ -23,6 +23,7 @@ WALK = [(w, w) for w in (30, 50, 70, 80, 90, 100, 130, 160, 200, 300, 600)] \
 LARGE = {(800, 800), (800, 200), (200, 800), (30, 400), (600, 20)}
 PAGE = (1560, 2600)  # DIP: a sheet that wraps, and the most of it that comes back at the raster scale (4096 px)
 INK = 60  # R, G and B summed: a pixel this far off another is another
+FAINT = 24  # and off it by the least shade a button's ground has
 FAULT, WARNING = 'fault', 'warning'
 
 
@@ -236,7 +237,8 @@ def render(plan, shared, ground):
 
 class Look:
     """One look (a kind in a state, a style and a theme) as drawn: its cards at every box, each with its letters as the picture has
-    them (`cards`), its pixels, their scale and their ink; `failures`: the pictures that did not come."""
+    them (`cards`), its pixels, their scale and their ink (`faint`: with
+    grounds a shade off the card's, a button's or a cover's place); `failures`: the pictures that did not come."""
 
     def __init__(self, kind, look, sets, shared, results_of, ground, out):
         state, style = look
@@ -263,6 +265,7 @@ class Look:
                 self.pixels.append(inks.crop(picture, card, scale))
                 self.scales.append(scale)
         self.ink = [inks.ink_of(image, scale) for image, scale in zip(self.pixels, self.scales)]
+        self.faint = [inks.ink_of(image, scale, FAINT) for image, scale in zip(self.pixels, self.scales)]
         self.cards = [measured(drawn(card, image, scale), ink, scale)
                       for card, image, ink, scale in zip(cards, self.pixels, self.ink, self.scales)]
 

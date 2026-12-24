@@ -8,17 +8,18 @@ usage: python scripts/design-check.py --exe <Themia.exe> [--changed [range] | --
 It draws what the size check draws (scripts/size-check.py: the same looks, boxes and pictures, so a second check on one build draws
 nothing) and reads it the same way (scripts/cardfacts.py). The rules, each finding naming kind, style, state, theme, box and value:
 
-- `step`: a text drawn, with every scale round it, at a size that is not one of the type steps (FamilyType); a Hero step in a kind
-  that is no face to be read across the room (`FACES`).
+- `step`: a text drawn, with every scale round it, at a size that is not one of the type steps (FamilyType), but for a least form of 9
+  to 12 in a box Caption does not fit; a Hero step in a kind that is no face to be read across the room (`FACES`) nor one fact alone.
 - `icon`: a font glyph drawn at a size other than 16, 32 or 48; a glyph that is the largest thing in a body with words or figures;
   a glyph or an item's picture that grows by a larger factor than the largest text from a smaller box to a larger. As warnings: a
-  glyph merely taller than the headline's line, a button's glyph that is the largest thing, an item's picture taller than the text beside it.
-- `inflate`: a large box whose largest text is more than one step over the natural box's, or one that shows no text, plot, picture
-  or item the natural does not and only draws its text or glyph larger. Not asked of `FACES`.
+  button's glyph that is the largest thing, an item's picture taller than the text beside it.
+- `inflate`: a large box that shows no text, plot, picture or item the natural does not and only draws its text more than a step
+  larger, or its glyph larger. Not asked of `FACES` nor of a kind that is one fact alone, whose figure takes the room (`one_fact`).
 - `sides`: the body's left edge and its right-aligned right edge at different distances from the card's, or the body's left edge off
-  the title's; the same of a list's rows (their lead, their trailing part). On the Transparent card each of them on the card's edge.
-- `flip`: the headline centred in one box and at the left in another of one style.
-- `echo`: a text of the body that says the title bar's words again.
+  the title's; the same of a list's rows (their lead, their trailing part). A row starts and ends with what the picture shows drawn at its
+  height (a stripe, a disc, a button's ground), not with its letters alone. On the Transparent card each of them on the card's edge.
+- `flip`: the headline centred in one box and at the left in another of one style, but for one object alone (two lines at most).
+- `echo`: a text of the body that says the title bar's words again, not one that names another fact with them ("Sun at noon").
 
 A list, never a finding: whether a title bar stands at the natural size, and the boxes it gives way in.
 
@@ -31,11 +32,14 @@ with its boxes) and links the pictures into <out>/png. Exits 1 on a fault (a war
 import argparse
 import json
 import os
+import re
 import sys
+
+import numpy as np
 
 import renders
 import sizing
-from cardfacts import (FAULT, LARGE, WARNING, Look, add_look_arguments, box_of, cell, finding, foot, middle_in, name, panels,
+from cardfacts import (FAULT, LARGE, WARNING, Look, add_look_arguments, box_of, cell, finding, foot, graphs, middle_in, name, panels,
                        parts, plan_of, render, right, table as rows_of, words)
 
 # The kinds whose face is read from across the room, so the Hero steps are theirs. The design specs decide its members.
@@ -51,7 +55,10 @@ ICONS = (16, 32, 48)  # FamilyShape.Icons
 BOXES = LARGE | {(400, 400)}  # what `inflate` judges
 OFF = 0.2  # DIP: a size this near a step is the step (a face is laid on whole pixels before its scale)
 EVEN = 1.0  # DIP: two edges this near are one
+SIDES = 1.5  # DIP: a last letter's bearing on top of it
 FULL = 54  # DIP: from here up a side has the family's whole inset (FamilySpace.InsetAt)
+ARTICLES = {'a', 'an', 'the'}
+COPULAS = {'is', 'are', 'was', 'has'}
 FAR = 40  # DIP: what ends farther than this from the edge is not laid at it
 WIDER = 20  # DIP: boxes this much apart in width tell what is right-aligned
 
@@ -68,8 +75,9 @@ def on(value, steps):
 class Card:
     """What the rules ask of a card: its title bar, and the body without it, the problem marks and a message."""
 
-    def __init__(self, card):
+    def __init__(self, card, ink=None, scale=1.0):
         self.card, self.w, self.h = card, card['w'], card['h']
+        self.ink, self.scale, self.graphs = ink, scale, graphs(card)
         self.box = box_of(card)
         self.head = card.get('head')
         self.message = bool(card.get('messages'))
@@ -96,17 +104,32 @@ class Card:
     def left(self, p):
         """How far a part is from the card's left edge, as (least, most): its box, and its ink, which starts a side bearing in."""
         ink = p.get('box', p)
-        return tuple(sorted((p['x'], ink['x'])))
+        return self.reach(p, 0, tuple(sorted((p['x'], ink['x']))))
 
     def right(self, p):
         ink = p.get('box', p)
-        return tuple(sorted((self.w - right(p), self.w - right(ink))))
+        return self.reach(p, 1, tuple(sorted((self.w - right(p), self.w - right(ink)))))
+
+    def reach(self, p, side, gap):
+        """How far a part is from an edge, and what the picture shows drawn between it and the edge at its height with it: the
+        stripe or disc that leads its row, the button round its letters. A graph under it is no part of it."""
+        for b in self.card.get('ink', []):
+            if b['t'] == 'Button' and middle_in(b, p):
+                gap = min(gap[0], b['x'] if side == 0 else self.w - right(b)), gap[1]
+        if self.ink is None or any(min(foot(g), foot(p)) - max(g['y'], p['y']) > 1 for g in self.graphs):
+            return gap
+        band = self.ink[max(0, int(p['y'] * self.scale)):int(foot(p) * self.scale) + 1]
+        columns = np.nonzero(band.any(axis=0))[0]
+        if not len(columns):
+            return gap
+        near = columns[0] / self.scale if side == 0 else self.w - (columns[-1] + 1) / self.scale
+        return float(min(near, gap[0])), gap[1]
 
 
 # ---- the rules on one card
 
-def judge(kind, c):
-    return steps(kind, c) + icons(kind, c) + echo(c)
+def judge(kind, c, one_fact=False):
+    return steps(kind, c, one_fact) + icons(kind, c) + echo(c)
 
 
 def sizes_of(found, value):
@@ -118,19 +141,29 @@ def sizes_of(found, value):
     return ', '.join(said[:3]) + (f' and {len(said) - 3} more sizes' if len(said) > 3 else '')
 
 
-def steps(kind, c):
+def steps(kind, c, one_fact=False):
     allowed = STEPS + HERO
     found = []
     drawn = [p for p in c.drawn if 'tx' in p]
     # Of a text of two sizes (a value and its unit) the one off its step is told.
-    off = [(p, at) for p in drawn for at in {p['fs'], size(p)} if not on(at, allowed)]
+    off = [(p, at) for p in drawn for at in {p['fs'], size(p)} if not on(at, allowed) and not least_form(c, p, at)]
     if off:
         found.append(finding('step', 'a text off the type steps', sizes_of([dict(p, fs=at, fx=at) for p, at in off], size)))
-    if kind not in FACES:
+    if kind not in FACES and not one_fact:
         hero = [p for p in drawn if on(size(p), HERO)]
         if hero:
             found.append(finding('step', 'a text on a Hero step, in a kind that is no face', sizes_of(hero, size)))
     return found
+
+
+def least_form(c, p, at):
+    """Whether a text between 9 and Caption stands in a box Caption does not fit: the least form's own size (the design rules'
+    amendment of 00:28)."""
+    if not sizing.LEAST_TEXT - OFF <= at < STEPS[0]:
+        return False
+    across, _ = sizing.least_inset(c.w, c.h)
+    wide = p.get('box', p)['w'] * STEPS[0] / at
+    return wide > c.w - 2 * across or c.h < LINES[STEPS[0]] + 2 or c.w < 50
 
 
 def icons(kind, c):
@@ -158,7 +191,7 @@ def largest(c):
     others = [t['w'] * t['h'] for t in c.texts] + [b['w'] * b['h'] for k in ('plots', 'pictures') for b in c.card.get(k) or []]
     value = f'{name(g)} {size(g):.0f}, {name(line)} {size(line):.0f}'
     if c.repeated or size(g) ** 2 <= max(others):
-        return [finding('icon', "a glyph taller than the headline's line", value, WARNING)]
+        return []  # an icon step beside or over a type step is the design's (D3)
     button = g.get('btn') or c.card.get('button')
     return [finding('icon', 'a button\'s glyph is the largest thing in the body' if button else 'a glyph is the largest thing in the body',
                     value, WARNING if button else FAULT)]
@@ -188,7 +221,11 @@ def echo(c):
     says = words(c.head['tx'])
     for t in c.texts:
         own = words(t['tx'])
-        held = any(own[n:n + len(says)] == says for n in range(len(own) - len(says) + 1))
+        at = next((n for n in range(len(own) - len(says) + 1) if own[n:n + len(says)] == says), None)
+        # The name in the name of another fact ("Sun at noon", "to full moon") is that fact's; beside a figure, or as what a
+        # sentence is about, it is the name again.
+        rest = [] if at is None else own[:at] + own[at + len(says):]
+        held = at is not None and (COPULAS & set(rest) or all(w in ARTICLES or not w.isalpha() for w in rest))
         # A list's item that holds the word says something of its own; one that is the word may be a coincidence of its data.
         listed = any(middle_in(i, t) for i in c.repeated)
         if own == says or held and not listed:
@@ -198,11 +235,11 @@ def echo(c):
 
 # ---- one look over its sizes
 
-def over(kind, cards, bare=False):
+def over(kind, cards, bare=False, one_fact=False):
     """The findings that need more than one box, as (the card's index, the finding)."""
     judged = [None if c.message else c for c in cards]
     found = [*growth(kind, judged), *sides(judged, bare), *flips(judged)]
-    return found if kind in FACES else found + inflated(judged)
+    return found if kind in FACES or one_fact else found + inflated(judged)
 
 
 def growth(kind, cards):
@@ -226,8 +263,10 @@ def growth(kind, cards):
 def grown(kind, little, big):
     out = {}
     if kind != GLYPH_KIND:
-        for code in {g['gl'] for g in little.glyphs} & {g['gl'] for g in big.glyphs}:
-            out[f'glyph {code}'] = tuple(max(size(g) for g in c.glyphs if g['gl'] == code) for c in (little, big))
+        # The glyph of a picture that is not there (a note for a cover) is the picture's.
+        free = [[g for g in c.glyphs if not any(middle_in(p, g) for p in c.card.get('pictures') or [])] for c in (little, big)]
+        for code in {g['gl'] for g in free[0]} & {g['gl'] for g in free[1]}:
+            out[f'glyph {code}'] = tuple(max(size(g) for g in glyphs if g['gl'] == code) for glyphs in free)
     if kind not in FILES and little.leads and big.leads:
         out["an item's picture"] = tuple(max(l['h'] for l in c.leads) for c in (little, big))
     return out
@@ -250,13 +289,13 @@ def inflated(cards):
         if c is None or c is natural or (round(c.w), round(c.h)) not in BOXES or c.headline is None:
             continue
         now = size(c.headline)
-        if now > next_step(was) + OFF:
-            found.append((n, finding('inflate', 'the largest text more than a step over the natural size\'s', f'{now:.0f} {name(c.headline)}, {was:.0f} at {natural.box}')))
         adds = any(w not in said for t in c.texts for w in words(t['tx'])) or len(c.repeated) > len(natural.repeated) \
             or any(len(c.card.get(k) or []) > len(natural.card.get(k) or []) for k in ('plots', 'pictures'))
         glyph = max((size(g) for g in c.glyphs), default=0)
-        if not adds and (now > was + OFF or icon and glyph > icon + OFF):
-            what = f'text {was:.0f} to {now:.0f}' if now > was + OFF else f'glyph {icon:.0f} to {glyph:.0f}'
+        # One step larger is the form's own (a line's name at Body, a block's figure at Title); more, with nothing added, is inflated.
+        text = now > next_step(was) + OFF and any(w.isalnum() for w in words(c.headline['tx']))
+        if not adds and (text or icon and glyph > icon + OFF):
+            what = f'text {was:.0f} to {now:.0f}' if text else f'glyph {icon:.0f} to {glyph:.0f}'
             found.append((n, finding('inflate', 'shows nothing the natural size does not, only larger', what)))
     return found
 
@@ -294,11 +333,19 @@ def ended(c, p, at, column=()):
     list, where it starts elsewhere."""
     mine = c.right(p)
     same = lambda gap: abs(mine[0] - gap[0]) <= 0.5 and abs(mine[1] - gap[1]) <= 0.5
-    if filling(p) or mine[0] > min(FAR, c.w / 2):
+    # What starts on the left inset stands there, wherever it ends.
+    if filling(p) or mine[0] > min(FAR, c.w / 2) or p['x'] <= sizing.INSET + EVEN:
         return False
-    if any(abs(w - c.w) >= WIDER and abs(own - p['w']) <= EVEN and same(gap) for w, own, gap in at.get(key_of(p), [])):
+    # Two boxes may agree by chance (a text at 52 of 160 and at 12 of 120): more widths must agree than do not.
+    others = [(w, bool(same(gap))) for w, own, gap in at.get(key_of(p), []) if abs(w - c.w) >= WIDER and abs(own - p['w']) <= EVEN]
+    agree, not_so = ({w for w, yes in others if yes is which} for which in (True, False))
+    if len(agree) > len(not_so - agree):
         return True
-    return any(q is not p and abs(c.right(q)[0] - mine[0]) <= 0.5 and apart(c.left(q), c.left(p)) > 2 and not filling(q) for q in column)
+    # And so may two rows: half of a list's rows must end there.
+    rows = {id(q['item']) for q in column if q.get('item') is not None}
+    ends_there = {id(q['item']) for q in column if q is not p and abs(c.right(q)[0] - mine[0]) <= 0.5
+                  and apart(c.left(q), c.left(p)) > 2 and not filling(q)}
+    return bool(ends_there) and len(ends_there | {id(p['item'])}) >= len(rows) / 2
 
 
 def mid(distance):
@@ -318,7 +365,7 @@ def sides(cards, bare=False):
                 for side, gap in (('left', ground[0] if ground else start), ('right', ground[1] if ground else end)):
                     if gap is not None and gap[0] > EVEN:
                         found.append((n, finding('sides', f'{who} off the {side} edge of a card with no ground', f'{mid(gap)}')))
-            if start is not None and end is not None and apart(start, end) > EVEN:
+            if start is not None and end is not None and apart(start, end) > SIDES:
                 found.append((n, finding('sides', f'{who} not as far from the left as from the right', f'{mid(start)} left, {mid(end)} right')))
             line = ground[0] if bare and ground else start
             if title is not None and line is not None and apart(title, line) > EVEN:
@@ -371,17 +418,20 @@ def aligned(c):
            and not any(middle_in(i, p) for i in c.repeated)]
     left, end = min(c.left(p) for p in row), min(c.right(p) for p in row)
     if centred(left, end):
-        return 'centred'
+        # One object (a figure, with a line or a glyph over or under it) stands centred; so does a sentence with its button.
+        said = [t for t in c.texts if not t.get('btn')]
+        rows = {round((t['y'] + foot(t)) / 2 / 6) for t in said}
+        return None if min(len(rows), len(said)) <= 2 and not c.repeated else 'centred'
     return 'left' if left[0] <= sizing.inset_at(c.w) + 2 and end[0] > left[1] + 8 else None
 
 
 def flips(cards):
-    """The boxes whose headline stands otherwise than at the natural size (else than in most boxes)."""
+    """The boxes whose headline stands otherwise than at the natural size (else than at the left)."""
     stands = [aligned(c) if c is not None else None for c in cards]
     if len({s for s in stands if s}) < 2:
         return []
     natural = next((s for c, s in zip(cards, stands) if c is not None and c.card['tier'] == 'natural' and s), None)
-    usual = natural or max(('left', 'centred'), key=stands.count)
+    usual = natural or 'left'  # D6: centred is the least forms'
     other = next(c for c, s in zip(cards, stands) if s == usual)
     where = 'natural' if natural else other.box
     words_of = {'left': 'at the left', 'centred': 'centred'}
@@ -401,13 +451,19 @@ def head_of(cards):
 
 # ---- the run
 
-def check(look, bare):
+def one_fact(entry):
+    """Whether a kind shows one fact alone, whose figure takes the spare room step by step up to Hero (the ruling of review round 10):
+    the catalog says so by its project (the facts' widgets, a sun's or moon's time). A trait of its own would say it better."""
+    return bool(re.search(r'(Facts|SunTimes|MoonTimes)$', entry.get('project') or ''))
+
+
+def check(look, bare, alone=False):
     kind = look.row['kind']
-    cards = [Card(c) for c in look.cards]
+    cards = [Card(c, ink, scale) for c, ink, scale in zip(look.cards, look.faint, look.scales)]
     results = list(look.failures)
     for c in cards:
-        results += [dict(look.row, box=c.box, **f) for f in judge(kind, c)]
-    results += [dict(look.row, box=cards[n].box, **f) for n, f in over(kind, cards, bare)]
+        results += [dict(look.row, box=c.box, **f) for f in judge(kind, c, alone)]
+    results += [dict(look.row, box=cards[n].box, **f) for n, f in over(kind, cards, bare, alone)]
     return results, [dict(look.row, **head_of(cards))] if cards else []
 
 
@@ -431,9 +487,10 @@ def main():
     plan = plan_of(a, shared, kinds)
     results_of = render(plan, shared, a.ground)
     results, heads, cards = [], [], 0
+    entries = {k['id']: k for k in shared.catalog()}
     for kind, look, sets in plan:
         drawn = Look(kind, look, sets, shared, results_of, a.ground, a.out)
-        found, bar = check(drawn, bool(a.ground))
+        found, bar = check(drawn, bool(a.ground), one_fact(entries[kind]))
         results += found
         heads += bar
         cards += len(drawn.cards)
