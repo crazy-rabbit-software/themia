@@ -35,6 +35,9 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IHead
     /// <summary>[S-19902] A Grid's and a Horizontal list's item style (WR-117): the name below the icon on a new one.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
+    /// <summary>[S-22125] The name below the icon or beside it: a glyph alone does not say which device it is.</summary>
+    IReadOnlyList<DesktopIconLayout> IListIcons.IconLayouts => BatteryItems.IconLayouts;
+
     /// <summary>[S-19901] Their item size (WR-116, WR-119): Medium on a new one.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 

@@ -14,7 +14,9 @@
     "deviceBatteries.kind.gamepad",
     "deviceBatteries.kind.pen",
     "deviceBatteries.kind.watch",
-    "deviceBatteries.kind.device",
+    "deviceBatteries.col.device",
+    "deviceBatteries.low",
+    "deviceBatteries.lowUnder",
     "deviceBatteries.openSettings",
     "deviceBatteries.settings.low",
     "deviceBatteries.settings.charging"
@@ -33,7 +35,9 @@
   "deviceBatteries.kind.gamepad": "Controller",
   "deviceBatteries.kind.pen": "Pen",
   "deviceBatteries.kind.watch": "Watch",
-  "deviceBatteries.kind.device": "Device",
+  "deviceBatteries.col.device": "Device",
+  "deviceBatteries.low": "Low",
+  "deviceBatteries.lowUnder": "Low, under {percent}",
   "deviceBatteries.openSettings": "Open Bluetooth & devices",
   "deviceBatteries.settings.low": "Low battery at",
   "deviceBatteries.settings.charging": "Show charging devices"

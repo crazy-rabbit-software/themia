@@ -20,11 +20,7 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   Status row says "No connected device reports its battery"; a failed read "Couldn't read the
   batteries" (the warning); before the first read "Loading": the list's state, inside the first of the list's
   placeholders at every size (the item base's, WR-41, root SPEC [S-16959]). Add menu: Devices, after Bluetooth.
-- **[S-10001]** A kit list ([S-7060]) of the rich look held to two lines: per device a Row, the kind's
-  icon as the lead (headphones, mouse, keyboard, phone, controller, pen, watch, any other device),
-  its name, its battery as the value (a reading, [S-7072], kept at every width, [S-7073]; the name
-  ellipsises first), what it is under the name ("Controller · Charging", charging only where its
-  source says so) where the tier gives two lines ([S-6712]), and all of it in the tooltip. Ordered
+- **[S-10001]** Each device on the item it shares with the Bluetooth list (root [S-22120]); all of it in the tooltip. Ordered
   lowest battery first, then by name, then by id: two identical reads give one order. Every device
   is in the list; more than the card holds scroll ([S-19929]).
 - **[S-10002]** One row per device: readings of one container fold, and a reading without a
@@ -34,8 +30,12 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   `DeviceBatterySource`); the charging state, the kind and the name fill in from the others. A name
   is one line of at most 64 characters; none is "Unknown device".
 - **[S-10003]** At or below the low threshold (10, 15, 20, 25 or 30 %; 20 by default, where Windows
-  calls a battery low) the level is in the Critical role. A hand-edited threshold off those steps is
+  calls a battery low) the figure and the bar are in the Critical role. A hand-edited threshold off those steps is
   repaired to 20 and logged.
+- **[S-22140]** **What it says of a device** (`DeviceBatteriesItems.Facts`): its type where one is known, its battery, and "Low", in a
+  Regular item "Low, under 20 %" with the user's threshold (at the threshold itself only "Low": it is not under it); not low, "Charging" where
+  its source says so. A source that does not tell whether it charges says nothing.
+- **[S-22141]** Its title bar's phrase: "1 low" in the critical colour while one is, else nothing. Tests `DeviceBatteriesTests.S2214x_`.
 - **[S-10004]** **Show charging devices** (on by default): off, a device whose source says it is
   charging is left out.
 - **[S-10005]** A click focuses a row; double-click or Enter opens Windows' Bluetooth & devices page
@@ -53,11 +53,8 @@ disconnected). Not verified live (no such device here): Bluetooth LE GATT levels
 with `System.Devices.BatteryLife` (and their charging state), game controllers. A Logitech Unifying
 receiver here reports no battery to Windows and is correctly not listed.
 - **[S-11028]** *(Retired 2026-12-22, WR-124: no Rows setting, [S-19971].)*
-- **[S-16665]** **On the device design** ([S-16630], owner, 2026-11-23): every device a device item
-  (`DeviceBatteriesItems`): the kind's glyph, the name, the battery the reading with its bar (Critical at or below the
-  threshold), what it is and "Charging" its line; a list with none keeps the face: "--" placeholders, why inside the first (WR-10, WR-41, root [S-16959]). Its rows are
-  device items (three on a new card); a click opens Bluetooth & devices, its menu that and Refresh. Tests
-  `DeviceBatteriesTests.S16665_`.
+- **[S-16665]** A list with no battery to show keeps the face: "--" placeholders, why inside the first (WR-10, WR-41, root [S-16959]).
+  A new list is Regular and stands three devices, 300 x 210. A click opens Bluetooth & devices, its menu that and Refresh.
 - **[S-16666]** Transparent, each device stands as a card of its own, one block from the next (root [S-20054]).
 - **[S-19971]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):
   `DeviceBatteriesConfig` is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a

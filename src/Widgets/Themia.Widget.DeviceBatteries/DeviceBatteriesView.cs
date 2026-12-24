@@ -6,11 +6,13 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Devices;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Core.Geometry;
 
 namespace Themia.Widget.DeviceBatteries;
@@ -18,7 +20,7 @@ namespace Themia.Widget.DeviceBatteries;
 /// <summary>
 /// [S-10000] [S-16665] The peripherals' batteries as items (<see cref="ItemList"/>) over the host's one battery
 /// source (<see cref="IWidgetHost.DeviceBatteries"/>, [S-4470]), folded and ordered by <see cref="DeviceBatteriesRules"/>,
-/// each mapped by <see cref="DeviceBatteriesItems"/>. A click opens Windows' Bluetooth &amp; devices page.
+/// each said by <see cref="DeviceBatteriesItems.Facts"/> and drawn as <see cref="BatteryItems"/> has it. A click opens Windows' Bluetooth &amp; devices page.
 /// </summary>
 internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSurfaceAware,
     IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetGrounds
@@ -31,6 +33,12 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
     /// <summary>[S-20410] The head and the items beside it; a short list searches nothing.</summary>
     private readonly HeadFrame _frame = new();
     private DeviceBatteriesConfig _config = new();
+
+    /// <summary>[S-22140] The devices shown, in words.</summary>
+    private IReadOnlyList<BatteryFacts> _facts = [];
+
+    /// <summary>[S-22124] What it says in a card too small for the title bar and an item.</summary>
+    private readonly ListFaceView _small = new();
     private IDisposable? _watch;
     private bool _attached;
 
@@ -51,6 +59,7 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Head.Searchable = false;
         _frame.Titled(static () => DeviceBatteriesStr.DeviceBatteries_Label.Text());
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Over(_list);
         Children.Add(_frame);
@@ -126,15 +135,19 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         var rows = snapshot.Status == DeviceBatteryStatus.Ok
             ? DeviceBatteriesRules.Arrange(snapshot.Readings, _config.ShowCharging, _config)
             : [];
+        _facts = [.. rows.Select(row => DeviceBatteriesItems.Facts(row, _config.EffectiveThreshold, locale))];
 
         // [S-20410] Rolled up, the head says how many of them are low.
         _frame.Head.Overview(Glyphs.Battery, snapshot.Status == DeviceBatteryStatus.Ok ? DeviceBatteriesRules.LowCount(rows, _config.EffectiveThreshold) : null, static n => DeviceBatteriesStr.DeviceBatteries_Head_Low.Format(("count", LocaleFormat.Integer(n))));
+        _frame.Head.Phrase = DeviceBatteriesItems.Phrase(_facts, locale);
+        _small.Show(DeviceBatteriesItems.Face(_facts, ((IItemList)_config).Arrangement, _config.HiddenParts, locale));
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        var shape = DeviceItems.Shape(_config.HiddenParts);
+        _list.Fields = BatteryItems.Fields(DeviceBatteriesStr.DeviceBatteries_Col_Device.Text(locale), locale);
+        var shape = BatteryItems.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement);
         if (rows.Count > 0)
         {
             _list.Cells = _config.Cells();
-            _list.Show([.. rows.Select(row => DeviceBatteriesItems.Item(row, _config.EffectiveThreshold, locale))], _config, DeviceItems.Parts, shape, stock: true);
+            _list.Show([.. _facts.Select(f => BatteryItems.Of(f, ((IItemList)_config).Arrangement, _config.HiddenParts, locale))], _config, DeviceItems.Parts, shape, stock: true);
         }
         else
         {

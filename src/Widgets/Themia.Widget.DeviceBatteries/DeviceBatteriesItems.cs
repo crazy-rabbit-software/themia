@@ -4,21 +4,21 @@ using Themia.Core.Localization;
 using Themia.Sdk.Items;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Lists;
 
 namespace Themia.Widget.DeviceBatteries;
 
 /// <summary>
-/// [S-10001] [S-16665] The peripherals' batteries on the device family's item ([S-16630]): the kind's glyph, the device's
-/// name, its battery as the reading with its bar (Critical at or below the threshold), what it is and whether it charges
-/// as its line ("Controller · Charging").
+/// [S-10001] [S-22140] What the list says of the peripherals' batteries (<see cref="BatteryItems"/> draws it): the device, what it is, its
+/// battery, and whether that is low (at or below the user's threshold) or charging.
 /// </summary>
 public static class DeviceBatteriesItems
 {
     /// <summary>[S-10005] Windows' Bluetooth &amp; devices page, where a device's battery is Windows' own.</summary>
     public static readonly Uri SettingsPage = new("ms-settings:bluetooth");
 
-    /// <summary>[S-10001] What the device is, in words: the line's start.</summary>
-    public static string KindLabel(DeviceKind kind, Locale locale) => (kind switch
+    /// <summary>[S-10001] What the device is, in a word; empty where nobody knows ("Device" says nothing).</summary>
+    public static string KindLabel(DeviceKind kind, Locale locale) => kind == DeviceKind.Unknown ? string.Empty : (kind switch
     {
         DeviceKind.Audio => DeviceBatteriesStr.DeviceBatteries_Kind_Audio,
         DeviceKind.Mouse => DeviceBatteriesStr.DeviceBatteries_Kind_Mouse,
@@ -26,31 +26,42 @@ public static class DeviceBatteriesItems
         DeviceKind.Phone => DeviceBatteriesStr.DeviceBatteries_Kind_Phone,
         DeviceKind.Gamepad => DeviceBatteriesStr.DeviceBatteries_Kind_Gamepad,
         DeviceKind.Pen => DeviceBatteriesStr.DeviceBatteries_Kind_Pen,
-        DeviceKind.Watch => DeviceBatteriesStr.DeviceBatteries_Kind_Watch,
-        _ => DeviceBatteriesStr.DeviceBatteries_Kind_Device,
+        _ => DeviceBatteriesStr.DeviceBatteries_Kind_Watch,
     }).Text(locale);
 
     /// <summary>
-    /// [S-10001] [S-10003] [S-16665] A device as a device item: its name, its battery the reading and the bar (Critical at
-    /// or below <paramref name="threshold"/>), the kind and "Charging" (where its source says so) its line, the kind's
-    /// glyph its icon, and all of it in the tooltip.
+    /// [S-22140] A device in words: its name, type and battery; "Low" at or below <paramref name="threshold"/>, said "Low, under 20 %" where a
+    /// line has the room and that is so (at the threshold itself it is not under it); else "Charging" where its source says so.
     /// </summary>
-    public static Item Item(DeviceBatteryRow row, int threshold, Locale locale)
+    public static BatteryFacts Facts(DeviceBatteryRow row, int threshold, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(row);
 
-        var percent = LocaleFormat.Percent(locale, row.Percent);
-        var kind = KindLabel(row.Kind, locale);
-        var line = row.Charging == true ? $"{kind} · {DeviceBatteriesStr.DeviceBatteries_Charging.Text(locale)}" : kind;
+        var low = DeviceBatteriesRules.IsLow(row.Percent, threshold);
+        var type = KindLabel(row.Kind, locale);
         var name = row.Name.Length > 0 ? row.Name : DeviceBatteriesStr.DeviceBatteries_Unknown.Text(locale);
-        return new Item(
-            row.Id,
-            name,
-            new ItemLead(DeviceItems.Glyph(row.Kind), ColourRole.TextPrimary),
-            line,
-            ItemEnd.Percent(locale, row.Percent / 100.0),
-            new ItemBar(row.Percent / 100.0, 0, DeviceItems.BatteryRole(row.Percent, threshold)),
-            Tooltip: $"{name} · {percent} · {line}");
+        var charging = row.Charging == true ? DeviceBatteriesStr.DeviceBatteries_Charging.Text(locale) : string.Empty;
+        var shortly = low ? DeviceBatteriesStr.DeviceBatteries_Low.Text(locale) : charging;
+        string[] all = [name, LocaleFormat.Percent(locale, row.Percent), type, low ? shortly : string.Empty, charging];
+        return new BatteryFacts(row.Id, name, row.Kind, type, row.Percent, low)
+        {
+            State = shortly,
+            StateLong = row.Percent < threshold ? DeviceBatteriesStr.DeviceBatteries_LowUnder.Format(locale, ("percent", LocaleFormat.Percent(locale, threshold))) : shortly,
+            Tooltip = string.Join(" · ", all.Where(t => t.Length > 0)),
+        };
+    }
+
+    /// <summary>[S-22141] The list's answer in its title bar: how many are low; nothing while none is.</summary>
+    public static ItemFact? Phrase(IReadOnlyList<BatteryFacts> devices, Locale locale)
+        => devices.Count(d => d.Low) is > 0 and var low ? ItemFact.Of(DeviceBatteriesStr.DeviceBatteries_Head_Low.Format(locale, ("count", LocaleFormat.Integer(locale, low))), ColourRole.Critical) : null;
+
+    /// <summary>[S-22124] What the list says in a small card: its first device's battery; with the percentage left out "1 low" over that device, its name alone while none is.</summary>
+    public static ListFace Face(IReadOnlyList<BatteryFacts> devices, ItemStyle style, IReadOnlyCollection<ItemPart> hidden, Locale locale)
+    {
+        ArgumentNullException.ThrowIfNull(devices);
+        var low = devices.Count(d => d.Low);
+        var answer = low == 0 ? null : ListAnswer.Of(LocaleFormat.Integer(locale, low), n => DeviceBatteriesStr.DeviceBatteries_Head_Low.Format(locale, ("count", n)), ColourRole.Critical);
+        return BatteryFaces.Of(devices, style, hidden, answer, Glyphs.Battery, locale);
     }
 
     /// <summary>
