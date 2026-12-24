@@ -36,8 +36,7 @@ Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; a Transpa
   half a kilobyte a second: "Idle" in the secondary role, no upload. What an adapter has not (an address, a link speed) leaves no trace.
   Under 160 wide a Compact item says the rate's figure alone, in MB/s ("3.4"). Tests `AdapterRowsTests.S22170_`, `AdapterFaceTests.S22170_`.
 - **[S-22171]** "2% in use" is the busier direction over the link's speed, from 1 % on. The session is "↓ 2.8 GB ↑ 318 MB", in an item 400 wide
-  and more with "this session" after it: the width's rule, never a text's; a Regular list
-  splits into columns from 800, where each still has it (`AdapterRows.Shape`). Tests `AdapterRowsTests.S22171_`.
+  and more with "this session" after it: the width's rule, never a text's. Tests `AdapterRowsTests.S22171_`.
 - **[S-22172]** **The order**: the user's first, then by what moves over them, the busiest first, the idle ones last by name. Another adapter
   takes the first place only after it has been the busiest for 5 s without a break (`FirstPlace`), so the graph does not change hands
   with every burst; one that is gone gives it up at once. Tests `AdapterRowsTests.S22172_`.
@@ -46,7 +45,7 @@ Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; a Transpa
   address, Link speed, Received, Sent; the two rates keep the width of the widest one and are empty at rest, so no column moves. Tests `AdapterRowsTests.S22173_`,
   `NetworkAdaptersTests.S22173_`.
 - **[S-22174]** **The graph** under a List (root [S-21605]): the first adapter's own last minute, its downloads and its uploads on them in the
-  second shade, the key "Down, Up, Wi-Fi, last minute" (else "Wi-Fi, last minute") and the peak of both together. A new card is 300 x 240: three adapters and the least graph. Tests
+  second shade, the key "↓, ↑, Wi-Fi, last minute" (narrower "Wi-Fi, last minute") and the peak of both together. A new card is 300 x 240: three adapters and the least graph. The list is one column at every width (`AdapterRows.Shape`), so a wider card never loses the graph. Tests
   `AdapterRowsTests.S22174_`, `NetworkAdaptersTests.S22173_`.
 - **[S-22175]** **In a card too small for its title bar and items** (`AdapterFace`; the shared small forms, [S-22110]): the first adapter's name and
   download; "Idle" at rest; a larger card never says less of it ([S-22111]). Tests `AdapterFaceTests.S22175_`.

@@ -21,9 +21,8 @@ public static class AdapterRows
     /// <summary>[S-22173] An adapter's parts: no lead (a column of one glyph is filler), no bar (a rate has no whole); the rate before the facts, as the table's columns stand.</summary>
     public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Title, ItemPart.End, ItemPart.Subtitle];
 
-    /// <summary>[S-22171] How the items stand: a Regular list splits into columns only where each still says the session's long wording (<see cref="ItemRows.Roomy"/>).</summary>
-    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden, ItemStyle style)
-        => DeviceItems.AdapterShape(hidden) with { ColumnLeast = style == ItemStyle.List ? ItemRows.Roomy : ItemLayout.ColumnLeast };
+    /// <summary>[S-22174] How the items stand: in one column at every width, as the graph stands under one only ([S-21605]) and a wider card never loses it.</summary>
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => DeviceItems.AdapterShape(hidden) with { Flow = ItemFlow.One };
 
     /// <summary>[S-22170] Whether nothing moves over it: both directions under half a kilobyte a second.</summary>
     public static bool Idle(InterfaceRate adapter) => !(adapter.Down >= MeterWords.AtRest) && !(adapter.Up >= MeterWords.AtRest);
@@ -55,7 +54,7 @@ public static class AdapterRows
             DeviceItems.Adapter(locale, adapter, address) with
             {
                 Lead = null,
-                End = End(locale, adapter, style, bare: style == ItemStyle.ColumnList && width < ItemRows.Slim),
+                End = End(locale, adapter, style, width),
                 Lines = lines with { Lead = ItemLeadKind.None },
                 Cells = Cells(locale, adapter, address, speed),
             },
@@ -67,13 +66,13 @@ public static class AdapterRows
         => full is null ? [] : brief is null || brief.Equals(full) ? [full] : [full, brief];
 
     /// <summary>
-    /// The download as a reading behind its quiet arrow, none in a table, whose column says what it is; "Idle" at rest, in a reading's place, so a narrow
-    /// item says it where it says a rate. <paramref name="bare"/>: the figure alone.
+    /// The download as a reading behind its quiet arrow, none in a table, whose column says what it is; "Idle" at rest, in a narrow item in a
+    /// reading's place, so it is said at every width a rate is. A Compact item under <see cref="ItemRows.Slim"/> has the figure alone.
     /// </summary>
-    private static ItemEnd End(Locale locale, InterfaceRate adapter, ItemStyle style, bool bare)
+    private static ItemEnd End(Locale locale, InterfaceRate adapter, ItemStyle style, double width)
     {
         var held = MeterWords.RateHeld(locale);
-        if (bare)
+        if (style == ItemStyle.ColumnList && width < ItemRows.Slim)
         {
             var figure = MeterWords.RateFigure(locale, adapter.Down);
             return ItemEnd.Reading(Idle(adapter) ? LocaleFormat.Integer(locale, 0) : figure.Least ?? figure.Value, string.Empty) with { Hold = MeterWord.Of(held).Value };
@@ -81,7 +80,8 @@ public static class AdapterRows
 
         if (Idle(adapter))
         {
-            return ItemEnd.Reading(NetworkAdaptersStr.NetworkAdapters_Row_Idle.Text(locale), string.Empty) with { Role = ColourRole.TextSecondary, Hold = held };
+            var idle = NetworkAdaptersStr.NetworkAdapters_Row_Idle.Text(locale);
+            return width >= ItemRows.Narrow ? ItemEnd.Text(idle) with { Large = true, Hold = held } : ItemEnd.Reading(idle, string.Empty) with { Role = ColourRole.TextSecondary, Hold = held };
         }
 
         var word = MeterWord.Of(MeterWords.Rate(locale, adapter.Down));

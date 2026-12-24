@@ -129,7 +129,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
     {
         var body = _frame.Size(area);
         var width = body.IsMeasured ? body.Width : ItemLayout.ColumnLeast;
-        var changed = (width >= ItemRows.Roomy, width >= ItemRows.Slim) != (_width >= ItemRows.Roomy, _width >= ItemRows.Slim);
+        var changed = (width >= ItemRows.Roomy, width >= ItemRows.Narrow, width >= ItemRows.Slim) != (_width >= ItemRows.Roomy, _width >= ItemRows.Narrow, _width >= ItemRows.Slim);
         _width = width;
         _list.Size(body);
         if (changed)
@@ -187,7 +187,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Cells = _config.Cells();
         _list.Show([.. adapters.Select(a => AdapterRows.Of(locale, a, addresses.GetValueOrDefault(a.Id), style, _width, _config.HiddenParts))],
-            _config, AdapterRows.Parts, AdapterRows.Shape(_config.HiddenParts, style), stock: _host.IsPreview);
+            _config, AdapterRows.Parts, AdapterRows.Shape(_config.HiddenParts), stock: _host.IsPreview);
         _small.Show(AdapterFace.Of(locale, adapters, style));
     }
 
