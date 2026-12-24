@@ -182,8 +182,14 @@ public static class TimeFrameLayout
             return Line(shown, width, height, m);
         }
 
-        // A stub of the name, or a figure that is cut, says less than the short card's figure alone.
+        // A stub of the name, or a figure that is cut, says less than the short card's figure alone; the line's shorter word goes before a cut one.
         const double Side = FamilySpace.S1;
+        double Room(TimeWord word) => width - (2 * Side) - m.Wide(word.Text, FamilyType.CaptionSize, false);
+        if (Room(subject) < 0 && shown.Line.Subject is { Glyph: false, Text.Length: > 0 } brief && Room(brief) >= 0)
+        {
+            subject = brief;
+        }
+
         if (Least(subject.Text, FamilyType.CaptionSize, m) > width - (2 * Side) || m.Wide(figure.Text, FamilyType.CaptionSize, true) > width - (2 * FamilySpace.LeastInset))
         {
             return Short(shown, width, height, m);
@@ -256,6 +262,9 @@ public static class TimeFrameLayout
     /// <summary>What stands before the figure of a row, beside the buttons it has.</summary>
     private readonly record struct Lead(List<Sized> Buttons, double Size, double End, double Name, string Called, bool Whole, List<TimeText> Context)
     {
+        /// <summary>The words beside the name: the larger figure never costs them their longer wording.</summary>
+        public string? Says => Context.Count > 0 ? Context[^1].Text : null;
+
         /// <summary>It says what the same row says with no buttons in it: a button never costs the name a letter nor takes the words beside it.</summary>
         public bool Keeps(Lead bare) => (Whole || !bare.Whole) && (Context.Count > 0 || bare.Context.Count == 0);
     }
@@ -295,9 +304,9 @@ public static class TimeFrameLayout
                 return null;
             }
 
-            // In one line the longer name waits until the words after the short one stand beside it too.
+            // In one line the longer name waits until the words after the short one stand beside it too, in the same wording.
             var lead = Named(name);
-            return line && lead.Context.Count == 0 && shown.ShortName is { } brief && brief != name && Named(brief) is { Whole: true, Context.Count: > 0 } shorter ? shorter : lead;
+            return line && shown.ShortName is { } brief && brief != name && Named(brief) is { Whole: true, Says: not null } shorter && shorter.Says != lead.Says ? shorter : lead;
 
             Lead Named(string words)
             {
@@ -308,9 +317,21 @@ public static class TimeFrameLayout
             }
         }
 
-        if (At([], FamilyType.BodySize) is not { } bare || width < ButtonsFrom)
+        if (width < ButtonsFrom)
         {
+            // No longer a wording than stands beside the buttons where they come in: a wider row never says less.
+            if (shown.Actions.Count > 0 && shown.Answers.Count == 0
+                && Leading(shown, called, wordings, ButtonsFrom, tall, line, m) is { Buttons.Count: > 0, Context: [.., var said] })
+            {
+                wordings = [.. wordings.SkipWhile(w => w != said.Text)];
+            }
+
             return At([], FamilyType.BodySize);
+        }
+
+        if (At([], FamilyType.BodySize) is not { } bare)
+        {
+            return null;
         }
 
         List<List<Sized>> sets = [.. Looks(shown, tall, m)];
@@ -318,7 +339,7 @@ public static class TimeFrameLayout
         {
             foreach (var set in sets)
             {
-                if (At(set, size) is { } lead && lead.Keeps(bare))
+                if (At(set, size) is { } lead && lead.Keeps(bare) && (size <= FamilyType.BodySize || At(set, FamilyType.BodySize) is not { } small || lead.Says == small.Says))
                 {
                     return lead;
                 }
@@ -695,9 +716,20 @@ public static class TimeFrameLayout
         {
             var clear = RunningLine.Box(width, height, m.Edgeless).Y - FamilySpace.S2;
             var whole = (int)Math.Clamp(Math.Floor((clear - top - band - Inset) / factLine), 0, facts.Count);
+            var one = top + band + Inset;
+            var line = m.Line(FamilyType.CaptionSize);
             texts.Clear();
-            texts.AddRange(Facts([.. facts.Take(whole)], side, top + band + Inset, column, factLine, m));
-            y = top + band + (whole > 0 ? Inset + (whole * factLine) : 0);
+            if (whole < facts.Count && one + line <= clear && Context(shown, shown.Context, side, one, column, m).ToList() is { Count: > 0 } words)
+            {
+                // Not every fact has a line: one line says them all, as a tile's does.
+                texts.AddRange(words);
+                y = one + line;
+            }
+            else
+            {
+                texts.AddRange(Facts([.. facts.Take(whole)], side, one, column, factLine, m));
+                y = top + band + (whole > 0 ? Inset + (whole * factLine) : 0);
+            }
         }
 
         // A table that says what the strip draws takes its place, wherever it has the room.
