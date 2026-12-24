@@ -77,4 +77,23 @@ public sealed class NoteReadingTests
         Assert.Equal(Note, NoteEditing.ToggleTaskLine(ticked, open.Line));
         Assert.Empty(NoteReading.Open(NoteReading.Of(ticked)));
     }
+
+    [Fact]
+    public void S21721_the_first_open_tasks_are_the_ones_that_stand_ahead()
+    {
+        var lines = NoteReading.Of("Words\n- [x] a\n- [ ] b\n- [ ] c\n- [ ] \n- [ ] d\n- [ ] e\n- [ ] f");
+        Assert.Equal(["b", "c", "d", "e"], NoteReading.Ahead(lines).Select(l => l.Words));
+        Assert.Empty(NoteReading.Ahead(NoteReading.Of("Words\n- [x] a")));
+    }
+
+    [Fact]
+    public void S21721_a_tick_moves_no_line_and_any_other_edit_may()
+    {
+        static IReadOnlyList<ReadLine> Read(string note) => NoteReading.Of(note);
+        Assert.True(NoteReading.OnlyTicked(Read("- [ ] a\n- [ ] b"), Read("- [ ] a\n- [x] b")));
+        Assert.True(NoteReading.OnlyTicked(Read("- [x] a"), Read("- [ ] a")));
+        Assert.False(NoteReading.OnlyTicked(Read("- [ ] a"), Read("- [ ] a\n- [ ] b")));
+        Assert.False(NoteReading.OnlyTicked(Read("- [ ] a"), Read("- a")));
+        Assert.False(NoteReading.OnlyTicked(Read("- [ ] a"), Read("- [ ] c")));
+    }
 }

@@ -76,6 +76,23 @@ public static class NoteReading
     /// <summary>The tasks still open, by their words: what "3 left" counts and the small cards show.</summary>
     public static IReadOnlyList<ReadLine> Open(IReadOnlyList<ReadLine> lines) => [.. lines.Where(l => l.Kind == ReadKind.Open && l.Words.Length > 0)];
 
+    /// <summary>
+    /// The open tasks that stand first in a card whose room ends before them: the first few, as many as the largest card shows that has the open tasks
+    /// alone. So a larger one, with the rest of the note after them, never says less of what is left.
+    /// </summary>
+    public static IReadOnlyList<ReadLine> Ahead(IReadOnlyList<ReadLine> lines) => [.. Open(lines).Take(AheadMost)];
+
+    private const int AheadMost = 4;
+
+    /// <summary>Whether <paramref name="after"/> is <paramref name="before"/> but for tasks ticked or unticked: the lines then stay where they are.</summary>
+    public static bool OnlyTicked(IReadOnlyList<ReadLine> before, IReadOnlyList<ReadLine> after)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        return before.Count == after.Count && before.Zip(after).All(p => p.First.Line == p.Second.Line
+            && (p.First.Kind == p.Second.Kind || (p.First.Ticks && p.Second.Ticks)) && p.First.Words == p.Second.Words);
+    }
+
     /// <summary>What stands over a line's words and under them, in a list its neighbours' halves of the pitch.</summary>
     /// <param name="before">The line drawn before it; null: it is the first.</param>
     public static (double Over, double Under) Gaps(ReadLine line, ReadLine? before)

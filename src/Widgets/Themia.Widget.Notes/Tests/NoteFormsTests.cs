@@ -138,6 +138,82 @@ public sealed class NoteFormsTests
     }
 
     [Fact]
+    public void S21721_the_hint_of_an_empty_note_is_whole_or_not_there()
+    {
+        foreach (var (hint, wide) in new (string, Func<string, TypeStep, double>)[] { (Hint, Wide), ("Schreibe hier deine Notizen...", (t, s) => Math.Ceiling(t.Length * s.FontSize * 0.47)) })
+        {
+            var said = NoteSaid.Of("Ideas", [], false, hint);
+            for (var w = 20.0; w <= 400; w += 10)
+            {
+                for (var h = 20.0; h <= 260; h += 10)
+                {
+                    foreach (var text in Lay(w, h, said, wide: wide).Texts.Where(t => t.Words == hint))
+                    {
+                        // Broken between words into the rows it has, none of them wider than the room.
+                        var (rows, line) = (1, string.Empty);
+                        foreach (var word in hint.Split(' '))
+                        {
+                            Assert.True(wide(word, text.Step) <= text.Box.Width, $"{w}x{h}");
+                            var longer = line.Length == 0 ? word : line + ' ' + word;
+                            (rows, line) = wide(longer, text.Step) <= text.Box.Width ? (rows, longer) : (rows + 1, word);
+                        }
+
+                        Assert.True(rows <= text.Rows && text.Box.Height >= rows * text.Step.LineHeight, $"{w}x{h}");
+                    }
+                }
+            }
+        }
+
+        Assert.Equal(["Ideas"], Words(Lay(60, 60, NoteSaid.Of("Ideas", [], false, Hint))));
+        Assert.Contains(Hint, Words(Lay(130, 70, NoteSaid.Of("Ideas", [], false, Hint))));
+    }
+
+    [Fact]
+    public void S21721_a_short_name_stands_whole_where_nothing_is_left()
+    {
+        var said = Said("Just words", "Ideas");
+        Assert.Equal(["I"], Words(Lay(20, 20, said)));
+        Assert.Equal(["Ideas"], Words(Lay(40, 20, said)));
+    }
+
+    [Theory]
+    [InlineData("Groceries")]
+    [InlineData("Tea")]
+    [InlineData("Things for the week")]
+    public void S21721_a_first_task_whole_in_a_low_card_is_whole_in_every_wider_one(string name)
+    {
+        var said = Said("- [ ] Coffee beans\n- [ ] Flowers for Mia\n- [ ] Bread", name);
+        for (var h = 20.0; h < 90; h += 10)
+        {
+            var whole = false;
+            for (var w = 60.0; w <= 800; w += 10)
+            {
+                var plan = Lay(w, h, said);
+                var stands = plan.Texts.Any(t => t.Words.Contains("Coffee beans", StringComparison.Ordinal)
+                    && Wide(t.Words[..(t.Words.IndexOf("Coffee beans", StringComparison.Ordinal) + 12)], t.Step) <= t.Box.Width * t.Rows);
+                Assert.True(stands || !whole, $"{w}x{h}");
+                whole |= stands;
+            }
+
+            Assert.True(whole);
+        }
+    }
+
+    [Theory]
+    [InlineData(300, false, 90, false)]
+    [InlineData(300, false, 200, true)]
+    [InlineData(190, false, 200, false)]
+    [InlineData(200, true, 130, false)]
+    public void S21723_a_name_gives_way_to_the_buttons_only_where_it_never_stood_beside_them(double width, bool bare, double name, bool cut)
+    {
+        Assert.Equal(cut, NoteForms.NameCut(width, bare, name));
+        for (var w = NoteForms.ButtonsLeast; w <= 800; w += 10)
+        {
+            Assert.Equal(NoteForms.NameCut(NoteForms.ButtonsLeast, bare, name), NoteForms.NameCut(w, bare, name));
+        }
+    }
+
+    [Fact]
     public void S21721_a_done_task_is_never_told_as_one_to_do_and_an_empty_note_gives_its_hint()
     {
         Assert.Equal(["Groceries"], Words(Lay(110, 100, Said("- [x] Oat milk"))));

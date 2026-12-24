@@ -46,9 +46,10 @@ internal sealed partial class NoteReadView : Panel
 
     /// <summary>Show <paramref name="lines"/> of a note whose text is <paramref name="length"/> long; <paramref name="hint"/> stands for none.</summary>
     /// <param name="low">The open tasks alone, one under the other without a gap.</param>
-    public void Show(IReadOnlyList<ReadLine> lines, int length, bool low, string hint, (double Side, double Top) inset)
+    /// <param name="card">The card's size: while it and the note stay, a tick moves no line.</param>
+    public void Show(IReadOnlyList<ReadLine> lines, int length, bool low, string hint, (double Side, double Top) inset, (double Width, double Height) card)
     {
-        _page.Show(lines, length, low, hint, inset);
+        _page.Show(lines, length, low, hint, inset, card);
         InvalidateMeasure();
     }
 
@@ -122,7 +123,14 @@ internal sealed partial class NoteReadView : Panel
 
         private const double Check = 8, Dot = 4;
 
+        /// <summary>The lines drawn so far, in the note's order.</summary>
         private readonly List<Drawn> _drawn = [];
+
+        /// <summary>[S-21721] The open tasks that stand first where the room ends before them (<see cref="NoteReading.Ahead"/>), and whether they do.</summary>
+        private readonly List<Drawn> _ahead = [];
+        private bool _up;
+        private (double Width, double Height) _card;
+
         private readonly TextBlock _hint = Family.Text(FamilyType.Body, ColourRole.TextTertiary);
         private IReadOnlyList<ReadLine> _lines = [];
         private (double Side, double Top) _inset;
@@ -153,9 +161,12 @@ internal sealed partial class NoteReadView : Panel
         /// <summary>Where each text line ends, from the page's top.</summary>
         public IReadOnlyList<double> Bottoms { get; private set; } = [];
 
-        public void Show(IReadOnlyList<ReadLine> lines, int length, bool low, string hint, (double Side, double Top) inset)
+        public void Show(IReadOnlyList<ReadLine> lines, int length, bool low, string hint, (double Side, double Top) inset, (double Width, double Height) card)
         {
-            var same = low == _low && _lines.Count == lines.Count && _lines.Zip(lines).All(p => Same(p.First, p.Second));
+            var kept = low == _low && card == _card;
+            var same = kept && _lines.Count == lines.Count && _lines.Zip(lines).All(p => Same(p.First, p.Second));
+            IReadOnlyList<ReadLine> ahead = low ? [] : kept && NoteReading.OnlyTicked(_lines, lines) ? [.. _ahead.Select(d => lines.First(l => l.Line == d.Line.Line))] : NoteReading.Ahead(lines);
+            _card = card;
             (_lines, _length, _low, _inset) = (lines, length, low, inset);
             _hint.Text = lines.Count == 0 ? hint : string.Empty;
             if (!same || Children.Count == 0)
@@ -163,7 +174,9 @@ internal sealed partial class NoteReadView : Panel
                 var most = Math.Max(Step, _drawn.Count);
                 Children.Clear();
                 _drawn.Clear();
+                _ahead.Clear();
                 Children.Add(_hint);
+                _ahead.AddRange(ahead.Select(Make));
                 Draw(most);
             }
 
@@ -193,25 +206,33 @@ internal sealed partial class NoteReadView : Panel
         {
             for (var i = _drawn.Count; i < Math.Min(upTo, _lines.Count); i++)
             {
-                var line = _lines[i];
-                var drawn = new Drawn(line, Words(line), MarkOf(line));
-                _drawn.Add(drawn);
-                Children.Add(drawn.Text);
-                if (drawn.Mark is { } mark)
-                {
-                    Children.Add(mark);
-                }
+                _drawn.Add(_ahead.Find(d => d.Line.Line == _lines[i].Line) ?? Make(_lines[i]));
             }
         }
 
+        private Drawn Make(ReadLine line)
+        {
+            var drawn = new Drawn(line, Words(line), MarkOf(line));
+            Children.Add(drawn.Text);
+            if (drawn.Mark is { } mark)
+            {
+                Children.Add(mark);
+            }
+
+            return drawn;
+        }
+
+        /// <summary>The drawn lines as they stand under each other.</summary>
+        private IEnumerable<Drawn> Standing => _up ? _ahead.Concat(_drawn.Where(d => !_ahead.Contains(d))) : _drawn;
+
         /// <summary>The first baseline of the source line <paramref name="line"/>, or of the first drawn one after it, or the hint's; null past the last.</summary>
         public double? BaselineOf(int line) => _drawn.Count == 0 ? _inset.Top + NoteReading.Half + _hint.BaselineOffset
-            : _drawn.FirstOrDefault(d => d.Line.Line >= line) is { } drawn ? drawn.Top + drawn.Text.BaselineOffset : null;
+            : (Standing.FirstOrDefault(d => d.Line.Line == line) ?? _drawn.Find(d => d.Line.Line >= line)) is { } drawn ? drawn.Top + drawn.Text.BaselineOffset : null;
 
         /// <summary>What a click at <paramref name="at"/> is on: a task's ring, else the character of the note.</summary>
         public (bool Ticks, int Line, int At) Hit(Point at)
         {
-            var hit = _drawn.FirstOrDefault(d => at.Y < d.End);
+            var hit = Standing.FirstOrDefault(d => at.Y < d.End);
             return hit is null ? (false, _drawn.Count > 0 ? _drawn[^1].Line.Line : 0, _length)
                 : hit.Line.Ticks && at.X < hit.Left - (FamilySpace.S2 / 2) ? (true, hit.Line.Line, hit.Line.At)
                 : (false, hit.Line.Line, CharacterAt(hit, new Point(at.X - hit.Left, at.Y - hit.Top)));
@@ -280,13 +301,16 @@ internal sealed partial class NoteReadView : Panel
                         BorderThickness = new Thickness(FamilyShape.Stroke),
                         BorderBrush = Family.Brush(ColourRole.TextSecondary),
                     };
+
+                    // The check lies over the ring, not in it: a border clips its child to its round corners, which notches the ring itself.
+                    var mark = new Grid { Children = { ring } };
                     if (line.Kind == ReadKind.Done)
                     {
-                        ring.Child = Family.Glyph(Glyphs.Done, Check);
+                        mark.Children.Add(Family.Glyph(Glyphs.Done, Check));
                     }
 
-                    AutomationProperties.SetName(ring, line.Words);
-                    return ring;
+                    AutomationProperties.SetName(mark, line.Words);
+                    return mark;
                 case ReadKind.Bullet:
                     return new Ellipse { Width = Dot, Height = Dot, Fill = Family.Brush(ColourRole.TextSecondary) };
                 case ReadKind.Ordered:
@@ -304,6 +328,22 @@ internal sealed partial class NoteReadView : Panel
         {
             var width = double.IsFinite(availableSize.Width) ? availableSize.Width : 0;
             var room = Math.Min(NoteForms.Widest, Math.Max(0, width - (2 * _inset.Side)));
+
+            // In the note's order, unless one of the first open tasks would stand past the room.
+            _up = false;
+            var size = Stack(width, room);
+            if (_ahead.Exists(d => !_drawn.Contains(d) || d.Top + d.Height > Room + 0.5))
+            {
+                _up = true;
+                size = Stack(width, room);
+            }
+
+            return size;
+        }
+
+        /// <summary>Every line's place, one under the other as they stand.</summary>
+        private Size Stack(double width, double room)
+        {
             var pitch = FamilyType.Body.LineHeight;
             var bottoms = new List<double>();
             var y = _inset.Top;
@@ -315,7 +355,7 @@ internal sealed partial class NoteReadView : Panel
             }
 
             ReadLine? before = null;
-            foreach (var drawn in _drawn)
+            foreach (var drawn in Standing)
             {
                 var line = drawn.Line;
                 var (over, under) = _low ? (0, 0) : NoteReading.Gaps(line, before);
@@ -356,7 +396,7 @@ internal sealed partial class NoteReadView : Panel
             var room = Math.Min(NoteForms.Widest, Math.Max(0, finalSize.Width - (2 * _inset.Side)));
             var pitch = FamilyType.Body.LineHeight;
             _hint.Arrange(new Rect(_inset.Side, _inset.Top + NoteReading.Half, room, _hint.DesiredSize.Height));
-            foreach (var drawn in _drawn)
+            foreach (var drawn in Standing)
             {
                 drawn.Text.Arrange(new Rect(drawn.Left, drawn.Top, Math.Max(0, _inset.Side + room - drawn.Left), drawn.Height));
                 if (drawn.Mark is { } mark)
