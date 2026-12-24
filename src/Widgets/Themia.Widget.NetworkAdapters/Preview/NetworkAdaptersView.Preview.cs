@@ -13,9 +13,9 @@ internal sealed partial class NetworkAdaptersView : IWidgetPreviewState
 
     public Task ShowPreviewStateAsync(string state)
     {
-        _held = state switch
+        Hold(state switch
         {
-            "idle" => (true,
+            "idle" => (
                 new ThroughputSample(0, 0,
                 [
                     new InterfaceRate("{E}", "Ethernet", 0, 0, 0, 0, AdapterMedium.Ethernet, LinkBitsPerSecond: 1_000_000_000),
@@ -23,10 +23,9 @@ internal sealed partial class NetworkAdaptersView : IWidgetPreviewState
                     new InterfaceRate("{W}", "Wi-Fi", 0, 0, 2_861L << 20, 318L << 20, AdapterMedium.Wireless, LinkBitsPerSecond: 1_201_000_000),
                 ], 0, 0),
                 new Dictionary<string, string> { ["{E}"] = "192.168.1.40", ["{W}"] = "192.168.1.42" }),
-            "none" => (true, new ThroughputSample(0, 0, [], 0, 0), new Dictionary<string, string>()),
-            _ => default,
-        };
-        Show();
+            "none" => (new ThroughputSample(0, 0, [], 0, 0), new Dictionary<string, string>()),
+            _ => null,
+        });
         return Task.CompletedTask;
     }
 }
