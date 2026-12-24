@@ -105,6 +105,29 @@ public sealed class HabitHistoryWalkTests
         }
     }
 
+    /// <summary>[S-21941] The weekdays stand beside their squares, never across an empty card from them.</summary>
+    [Fact]
+    public void S21941_the_letters_stand_beside_the_squares()
+    {
+        foreach (var perHabit in new[] { false, true })
+        {
+            for (var width = 100; width <= 1200; width += 10)
+            {
+                var plan = At(width, 600, perHabit, 5, 53, dated: true, bare: false, barred: true, longer: false);
+                var weeks = perHabit ? plan.Blocks[0].Weeks : plan.Weeks;
+                Assert.True(weeks.X - weeks.Letters < 16 + weeks.Step, $"{width}: {weeks}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S21943_the_squares_per_habit_grow_where_every_habits_year_still_stands()
+    {
+        Assert.Equal(8, At(800, 400, true, 5, 53, true, false, true, false).Blocks[0].Weeks.Cell);
+        var large = At(800, 800, true, 5, 53, true, false, true, false).Blocks;
+        Assert.True(large.All(b => b.Weeks is { Cell: > 8, Weeks: 53 }));
+    }
+
     [Fact]
     public void S21941_a_young_list_begins_at_the_letters_and_a_year_ends_on_the_inset()
     {
