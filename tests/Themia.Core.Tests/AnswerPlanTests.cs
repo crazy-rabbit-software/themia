@@ -21,7 +21,7 @@ public sealed class AnswerPlanTests
         PairValue = ["Rain at 11"],
         PairKeepsName = true,
         Stack = [AnswerLine.Strong("9°") with { Picture = true }, AnswerLine.Caption("Rain"), AnswerLine.Caption("11 AM")],
-        StackMore = [AnswerLine.Caption("Feels 8°"), AnswerLine.Caption("High 13°"), AnswerLine.Caption("Low 6°")],
+        StackMore = [AnswerLine.Caption("Feels 8°")],
         Tile = [AnswerLine.Title("9 °C") with { Picture = true }, AnswerLine.Strong("Overcast"), AnswerLine.Caption("Rain 11 AM"), AnswerLine.Caption("Feels 8°")],
         TileFoot = 16,
         Answer = ["9 °C, overcast", "9°, overcast"],
@@ -159,6 +159,89 @@ public sealed class AnswerPlanTests
         }
 
         Assert.All(new[] { (160, 160), (240, 160), (200, 100), (120, 90), (120, 240), (160, 60) }, box => Assert.True(Shows(box.Item1, box.Item2), $"{box}"));
+    }
+
+    /// <summary>A line that says something of the one over it, in the widths of a stack: the pair is whole, or neither stands.</summary>
+    [Theory]
+    [InlineData("Poor", true)]
+    [InlineData("Hazardous", true)]
+    [InlineData("Unhealthy for groups", false)]
+    public void S21181_a_line_never_stands_without_the_one_it_refers_to(string band, bool stands)
+    {
+        AnswerSheet Card(params AnswerLine[] end) => new()
+        {
+            Answer = ["Air is poor"],
+            Line = [],
+            Stack = [AnswerLine.Caption("Air"), AnswerLine.Strong("130")],
+            StackMore = [AnswerLine.Caption(band), .. end.Select(l => l with { Refers = true })],
+        };
+        foreach (var stale in new[] { null, "From 8:12 AM" })
+        {
+            for (var height = 60; height <= 200; height += 10)
+            {
+                var words = AnswerPlan.Lay(Card(AnswerLine.Caption("Until"), AnswerLine.Caption("tonight")) with { Stale = stale }, new AnswerBox(60, height, 0), Measure)
+                    .Pieces.Where(p => p.Text is not null).ToList();
+                bool Has(string word) => words.Any(p => p.Text!.Words == word);
+                Assert.True(Has("Until") == Has("tonight") && (!Has("Until") || Has(band)), $"60x{height}: {string.Join(" / ", words.Select(w => w.Text!.Words))}");
+                Assert.All(words.Where(w => w.Text!.Words == band), w => Assert.True(w.Step.FontSize >= AnswerType.Least.FontSize && w.Right <= 60));
+                Assert.Equal(stands && height >= 130, Has(band));
+            }
+        }
+
+        Assert.Contains(AnswerPlan.Lay(Card(AnswerLine.Caption("Until"), AnswerLine.Caption("tonight")), new AnswerBox(60, 160, 0), Measure).Pieces, p => p.Text?.Words == (stands ? "tonight" : "130"));
+    }
+
+    [Fact]
+    public void S21186_an_old_reading_says_so_in_every_form_that_says_more_than_its_figure()
+    {
+        foreach (var (name, (sheet, _, _, _)) in Walked)
+        {
+            for (var width = 80; width <= 800; width += 10)
+            {
+                for (var height = 20; height <= 300; height += 10)
+                {
+                    var plan = AnswerPlan.Lay(sheet with { Stale = "From 8:12 AM" }, new AnswerBox(width, height, 0), Measure);
+                    Assert.True(plan.Pieces.Count(p => p.Part == AnswerPart.Stale) == 1, $"{name} {width}x{height}");
+                }
+            }
+
+            Assert.Contains(AnswerPlan.Lay(sheet with { Stale = "From 8:12 AM" }, new AnswerBox(60, 160, 0), Measure).Pieces, p => p.Part == AnswerPart.Stale);
+        }
+    }
+
+    [Fact]
+    public void S21182_a_sentence_never_steps_down_in_a_box_that_contains_one_where_it_stood_larger()
+    {
+        var sheets = Walked.ToDictionary(w => w.Key, w => w.Value.Sheet);
+        foreach (var good in new[] { true, false })
+        {
+            sheets["air " + good] = Air("Friday", "Fair", good);
+        }
+
+        var smaller = new List<string>();
+        foreach (var (name, fresh) in sheets)
+        {
+            foreach (var sheet in new[] { fresh, fresh with { Stale = "From 8:12 AM" } })
+            {
+                // Under a title bar the sentence is another one, without its subject.
+                foreach (var (bar, from) in new[] { (0.0, 100), (30.0, 130) })
+                {
+                    double Size(int width, int height) => AnswerPlan.Lay(sheet, new AnswerBox(width, height, bar), Measure).Pieces.First(p => p.Part == AnswerPart.Text).Step.FontSize;
+                    for (var height = from; height <= 300; height += 10)
+                    {
+                        for (var width = 160; width < 800; width += 10)
+                        {
+                            if (Size(width + 10, height) < Size(width, height) || Size(width, height + 10) < Size(width, height))
+                            {
+                                smaller.Add($"{name} bar {bar}{(sheet.Stale is null ? "" : " stale")} {width}x{height}: {Size(width, height)}, wider {Size(width + 10, height)}, higher {Size(width, height + 10)}");
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        Assert.True(smaller.Count == 0, $"{smaller.Count}: " + string.Join("\n", smaller.Take(15)));
     }
 
     private static readonly string[] Days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -366,10 +449,10 @@ public sealed class AnswerPlanTests
     /// <summary>The sheets the walk below draws: each part a kind may have, and what of it is looked for in the words.</summary>
     private static Dictionary<string, (AnswerSheet Sheet, string? End, string? Figure, string? Line)> Walked => new()
     {
-        ["weather"] = (Full with { AnswerElse = ["9°"], QuietFigure = true, Figure = "High 13°", FigureLine = "Low 6°", StripFigure = "13° 6°", TileMore = [AnswerLine.Caption("13° 6°")] }, null, "13°", "ain"),
+        ["weather"] = (Full with { AnswerElse = ["9°"], QuietFigure = true, Figure = "High 13°", FigureLine = "Low 6°", StripFigure = "13° 6°", Rowed = [AnswerLine.Caption("13° 6°")] }, null, "13°", "ain"),
         ["figure over its line"] = (Full with { AnswerElse = ["9°"], NarrowLine = ["13 °C, rain"], Line = ["Rain from 11 AM", "Rain"] }, null, null, "ain"),
         ["picture first"] = (Full with { AnswerElse = ["9°"], Dot = [], PairPicture = true, BarAnswer = ["Overcast"], Tile = [AnswerLine.Title("9 °C") with { Picture = true }, AnswerLine.Caption("Rain")], TileFoot = 0 }, null, null, "ain"),
-        ["mark in a row"] = (Full with { AnswerElse = ["9°"], Picture = false, TileMore = [AnswerLine.Caption("High 13°")], Stack = [AnswerLine.Strong("9°"), AnswerLine.Caption("Rain")], Tile = [AnswerLine.Title("9 °C"), AnswerLine.Caption("Rain")], RowMark = (40, 14), RowLine = ["Rain, 13 °C until noon", "Rain, 13 °C"], NarrowLine = ["Rain, 13 °C"] }, null, "13", "ain"),
+        ["mark in a row"] = (Full with { AnswerElse = ["9°"], Picture = false, Rowed = [AnswerLine.Caption("High 13°")], Stack = [AnswerLine.Strong("9°"), AnswerLine.Caption("Rain")], Tile = [AnswerLine.Title("9 °C"), AnswerLine.Caption("Rain")], RowMark = (40, 14), RowLine = ["Rain, 13 °C until noon", "Rain, 13 °C"], NarrowLine = ["Rain, 13 °C"] }, null, "13", "ain"),
         ["kept"] = (Kept with
         {
             Dot = ["72"],
@@ -543,9 +626,9 @@ public sealed class AnswerPlanTests
         var narrow = sheet with { Answer = ["Unhealthy for sensitive groups until Friday", "Unhealthy for sensitive groups"] };
         AnswerPiece Said(AnswerSheet of, double width) => AnswerPlan.Lay(of, new AnswerBox(width, 130, 30), Measure).Pieces.First(p => p.Part == AnswerPart.Text);
 
-        // 30 letters are 312 at Title and 219 at Strong: the full sentence at Strong stands before the bare word at Title.
+        // 30 letters are 312 at Title and 219 at Strong: the full sentence at Strong stands before the bare word, which is no larger.
         Assert.Equal(("Unhealthy for sensitive groups", 14), (Said(narrow, 250).Text!.Words, Said(narrow, 250).Step.FontSize));
-        Assert.Equal(("Unhealthy", 20), (Said(narrow, 200).Text!.Words, Said(narrow, 200).Step.FontSize));
+        Assert.Equal(("Unhealthy", 14), (Said(narrow, 200).Text!.Words, Said(narrow, 200).Step.FontSize));
         Assert.Equal(("Unhealthy for sensitive groups", 12), (Said(narrow with { AnswerElse = [] }, 214).Text!.Words, Said(narrow with { AnswerElse = [] }, 214).Step.FontSize));
     }
 
@@ -669,8 +752,9 @@ public sealed class AnswerPlanTests
         Assert.Equal(1, Marks(200, 100));
         Assert.Equal(1, Marks(110, 100));
         Assert.Equal(1, Marks(300, 60));
-        Assert.Equal(0, Marks(60, 60));
-        Assert.Equal(0, Marks(300, 30));
+        Assert.Equal(0, Marks(40, 20));
+        Assert.Equal(1, Marks(60, 60));
+        Assert.Equal(1, Marks(300, 30));
 
         var row = Lay(300, 60, old).Pieces;
         Assert.Contains(row, p => p.Text?.Words == "From 8:12 AM");
