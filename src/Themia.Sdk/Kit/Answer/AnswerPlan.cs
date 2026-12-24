@@ -283,7 +283,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         {
             if (sheet.Dot.Count == 0)
             {
-                Picture((box.Width - FamilyShape.Icon) / 2, (box.Body - FamilyShape.Icon) / 2, FamilyShape.Icon);
+                // The picture never reaches the card's outline: in the least box it is what the inset leaves.
+                var size = Math.Clamp(Math.Floor(Math.Min(box.Width, box.Body)) - (2 * FamilySpace.S1), 1, FamilyShape.Icon);
+                Picture((box.Width - size) / 2, (box.Body - size) / 2, size);
                 return;
             }
 

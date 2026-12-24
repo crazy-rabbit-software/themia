@@ -320,6 +320,22 @@ public sealed class AnswerPlanTests
         }
     }
 
+    [Theory]
+    [InlineData(16, 16, 8)]
+    [InlineData(20, 20, 12)]
+    [InlineData(20, 60, 12)]
+    [InlineData(24, 24, 16)]
+    [InlineData(36, 36, 16)]
+    public void S21181_a_picture_alone_keeps_the_inset_from_every_edge(double width, double height, double size)
+    {
+        foreach (var bare in new[] { false, true })
+        {
+            var piece = Assert.Single(Lay(width, height, new AnswerSheet { Answer = ["Full moon"], Line = [], Picture = true }, bare).Pieces);
+            Assert.Equal((AnswerPart.Picture, size, size), (piece.Part, piece.Width, piece.Height));
+            Assert.True(piece.X >= 4 && piece.Y >= 4 && piece.Right <= width - 4 && piece.Bottom <= height - 4, $"{piece}");
+        }
+    }
+
     [Fact]
     public void S21180_every_text_stands_on_a_step_of_the_family_or_between_its_least_and_the_floor()
     {
