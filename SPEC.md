@@ -1987,12 +1987,11 @@ The shared parts a list widget is built from, and the rules they keep (design an
   message's glyph, secondary. `Line` holds the same row to one line (a compact style:
   `KitChoices.OneLine`). An item's tone colours its time (Caution, Critical) and its lead; the accent
   never colours a text, and no bar marks a row. Times are re-labelled without rebuilding a row.
-- **[S-7035]** `KitOverflow.Page`: pages of the rows that fit whole, never scrolled ([S-2709]): a
+- **[S-7035]** `KitOverflow.Page`: pages of the rows that fit whole, never scrolled: a
   page is the plan's columns filled one after the other, each group's heading (one row of 28,
   BodyStrong secondary; a day's: "Today", "Tomorrow" with the date where the line holds it whole,
   else the date, [S-2716]; primary for the selected day, [S-3622]) over its first row and again over
-  a column that starts mid-group; the first group's heading at every height ([S-16457]: WR-4, [S-1267]
-  retired); at least one row per column, so paging always moves. The widget turns the page
+  a column that starts mid-group; the first group's heading at every height (WR-4); at least one row per column, so paging always moves. The widget turns the page
   (`KitList.Page`); the cursor takes the page with it.
 - **[S-15783]** **A page's next row is cut by the foot** (docs/WIDGET-RULES.md WR-4: "the last item will be cutoff to some
   extent then"; WR-5): where a page's last column leaves room under its whole lines and more items follow, the next

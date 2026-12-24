@@ -108,12 +108,12 @@ public sealed class CalendarFitTests
         Assert.Equal("meet", eve[2].Event!.Id);
     }
 
-    // ---- [S-2709] agenda ---------------------------------------------------------------------------
+    // ---- [S-7035] pages of grouped rows ---------------------------------------------------------------------------
 
     private static readonly DateOnly[] AgendaDays = [Today, Today, Today.AddDays(1), Today.AddDays(1), Today.AddDays(3)];
 
     [Fact]
-    public void S2709_AgendaFitsWholeRowsAndRepeatsTheHeadingOfADaySplitByAPage()
+    public void S7035_APageFitsWholeRowsAndRepeatsTheHeadingOfADaySplitByAPage()
     {
         Assert.Equal(2, KitPages.Fit(K(AgendaDays), 0, 150, 32, 40, firstHeading: true));
         Assert.Equal(2, KitPages.Fit(K(AgendaDays), 2, 150, 32, 40, firstHeading: true));
@@ -123,7 +123,7 @@ public sealed class CalendarFitTests
     }
 
     [Fact]
-    public void S2709_AgendaPagesFillEveryColumnInTurn()
+    public void S7035_PagesFillEveryColumnInTurn()
     {
         Assert.Equal([0, 2, 4], KitPages.Pages(K(AgendaDays), 1, 150, 32, 40, firstHeading: true));
         Assert.Equal([0, 4], KitPages.Pages(K(AgendaDays), 2, 150, 32, 40, firstHeading: true));
@@ -131,7 +131,7 @@ public sealed class CalendarFitTests
     }
 
     [Fact]
-    public void S16457_the_first_heading_stands_over_its_rows_at_every_height()
+    public void S7035_the_first_heading_stands_over_its_rows_at_every_height()
     {
         // WR-4: the items stand from the top in one order at every height, only the last cut: a short tile keeps today's
         // heading as its first line (it was dropped under 128, [S-1267], so "Mia Chen" came first at 300 x 130).

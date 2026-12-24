@@ -47,7 +47,7 @@ internal sealed partial class CalendarView
             CanOpen = () => _surface is not { EditMode: true } && !_widgetHost.IsPreview,
             Opened = item => RunListed(item, AgendaSpec.OpenId),
             Acted = item => RunListed(item, AgendaSpec.JoinId),
-            Menu = ListMenu,
+            Menu = item => AgendaMenu.Of(ActionsOf(item), id => RunListed(item, id)),
             Decorate = DecorateListed,
             Redrawing = ForgetListed,
         };
@@ -191,11 +191,6 @@ internal sealed partial class CalendarView
 
     private IReadOnlyList<KitAction> ActionsOf(Item item)
         => item.Event is { Event: { } ev } row ? AgendaSpec.Actions(Openable(ev), row.Joins) : [];
-
-    private IReadOnlyList<ItemMenuEntry> ListMenu(Item item)
-        => [.. KitMenu.Lines(ActionsOf(item)).Select(line => line.Action is { } action
-            ? new ItemMenuEntry(KitIcons.Glyph(action), action.Label, () => RunListed(item, action.Id), Quick: line.Quick, Shortcut: line.Shortcut)
-            : ItemMenuEntry.Separator)];
 
     /// <summary>[S-3652] [S-21874] Open an item's event, or join its meeting, where it has that.</summary>
     private void RunListed(Item item, string? id)
