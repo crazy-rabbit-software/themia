@@ -19,6 +19,15 @@ public enum FactClass
     Constant,
 }
 
+/// <summary>[S-21977] What comes from a feed that only a large enough box asks.</summary>
+[Flags]
+public enum FactAwaits
+{
+    None = 0,
+    Causes = 1,
+    Graph = 2,
+}
+
 /// <summary>[S-21963] What a figure is, for its step.</summary>
 public enum FigureKind
 {
@@ -282,6 +291,16 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
 
     public FactGraph? Graph { get; init; }
 
+    /// <summary>
+    /// [S-21977] What the kind asks a feed for only where a box has room, whether it is read or not: the plan keeps its place, so a card does
+    /// not turn when it comes. A kind whose causes or graph are always there says nothing here.
+    /// </summary>
+    public FactAwaits Awaits { get; init; }
+
+    internal bool HasGraph => Graph is not null || Awaits.HasFlag(FactAwaits.Graph);
+
+    internal bool HasCauses => Causes is not null || Awaits.HasFlag(FactAwaits.Causes);
+
     /// <summary>[S-21970] The name under the gauge's arc, the longest first ("C: free"); none: <see cref="Names"/>.</summary>
     public IReadOnlyList<string> GaugeNames { get; init; } = [];
 
@@ -296,6 +315,9 @@ public sealed record FactCard(FactClass Class, IReadOnlyList<string> Names, IRea
 
     /// <summary><see cref="Stale"/> in words.</summary>
     internal string? From => Stale is { } at ? AnswerSay.From(Strings.Current, at) : null;
+
+    /// <summary>The time alone, for a card with no room for the words: the sign beside it says the rest.</summary>
+    internal string? FromShort => Stale is { } at ? LocaleFormat.Time(Strings.Current, at) : null;
 
     /// <summary>What only the pointer's words say (the place of a sky's fact).</summary>
     public string? Where { get; init; }

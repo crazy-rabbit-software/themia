@@ -167,6 +167,88 @@ public sealed class FactCardPlanTests
             Rows = [Row("In use", "48 %"), Row("Free", "5.8 GB"), Row("Compressed", "1.2 GB"), Row("Committed", "22.4 GB")],
         });
 
+    private static FactCard HighLow() => new(FactClass.Live, ["High and low"], [new FactFigure(new FigurePart("13°", " 6°"))])
+    {
+        Kind = FigureKind.Pair,
+        Tags = ["Today"],
+        ShortFigures = [FactFigure.Of("13°")],
+        Dot = FactFigure.Of("13°"),
+        Note = "now 9°",
+        Context = [new FactWords("tomorrow 1° colder, 12° 5°", "tomorrow 12° 5°")],
+        Rows = [Row("Tomorrow", "Overcast 12° 5°"), Row("Friday", "Mainly clear 13° 4°"), Row("Saturday", "Clear 14° 3°"), Row("Sunday", "Cloudy 14° 5°"), Row("Monday", "Rain 12° 7°")],
+    };
+
+    /// <summary>[S-21974] The step to the large type at 130 high took a row, a phrase or the age with it.</summary>
+    [Fact]
+    public void S21974_the_large_type_never_costs_a_word()
+    {
+        FactPlans.Hold(HighLow());
+        FactPlans.Hold(HighLow() with { Graph = Hours() });
+        FactPlans.Hold(Full() with { Note = "feels 8°", Picture = null, SmallPicture = null });
+    }
+
+    [Fact]
+    public void S21974_an_old_reading_says_its_time_and_the_rest()
+        => FactPlans.Hold(HighLow() with { Stale = new TimeOnly(8, 12), Graph = Hours() });
+
+    private static FactCard Drive() => new(FactClass.Live, ["C: free space", "C: free"], [FactFigure.Of("419", " GB of 931 GB") with { Limited = true }, FactFigure.Of("419", " GB")])
+    {
+        Tags = ["C: free", "C:"],
+        ShortFigures = [FactFigure.Of("45", "%")],
+        Dot = FactFigure.Of("45"),
+        Limit = new FactWords("of 931 GB") { AsIs = true },
+        Level = new FactLevel("Fine"),
+        Context = ["Samsung SSD 990"],
+        SmallPicture = new FactRail(0.45),
+        Picture = new FactRail(0.45, "419 GB free", "512 GB used"),
+        Rows = [Row("Used", "512 GB"), Row("File system", "NTFS"), Row("D: free", "1.2 TB")],
+    };
+
+    [Fact]
+    public void S21974_a_limit_said_on_one_line_is_said_under_an_arc_too()
+    {
+        FactPlans.Hold(Drive());
+        FactPlans.Hold(Drive(), gauge: true);
+        FactPlans.Hold(Drive() with { Rows = [] }, gauge: true);
+    }
+
+    /// <summary>[S-21977] The one fact is the largest thing on a card with room to spare; where a graph earns the room it stays 28.</summary>
+    [Fact]
+    public void S21977_the_figure_of_a_card_without_a_graph_takes_the_spare_room()
+    {
+        foreach (var card in new[] { Constant(), HighLow(), Drive(), new FactCard(FactClass.Constant, ["Drive type"], [FactFigure.Of("SSD")]) { Kind = FigureKind.Text } })
+        {
+            Assert.True(Size(FactPlans.Of(card, 400, 400)) >= FamilyType.Hero68.FontSize, card.Names[0]);
+            Assert.True(Size(FactPlans.Of(card, 300, 100)) >= FamilyType.Title.FontSize, card.Names[0]);
+        }
+
+        Assert.Equal(FamilyType.Big28.FontSize, Size(FactPlans.Of(Full(), 400, 400)));
+        Assert.Equal(FamilyType.Body.FontSize, Size(FactPlans.Of(Constant(), 300, 60)));
+    }
+
+    /// <summary>[S-21977] A graph or causes that are only on their way keep their place: the figure does not turn when they come.</summary>
+    [Fact]
+    public void S21977_what_is_still_to_be_read_has_its_place()
+    {
+        var read = Full(other: true);
+        var waiting = read with { Causes = null, Graph = null, Awaits = FactAwaits.Causes | FactAwaits.Graph };
+        foreach (var (width, height) in FactPlans.Sizes)
+        {
+            Assert.Equal(Size(FactPlans.Of(read, width, height)), Size(FactPlans.Of(waiting, width, height)));
+        }
+    }
+
+    /// <summary>[S-21962] The one rule of alignment: under 60 wide the figure and its tag stand in the middle, from there everything stands left.</summary>
+    [Fact]
+    public void S21962_under_60_wide_all_is_centred_from_60_on_all_is_left()
+    {
+        foreach (var width in new[] { 40, 59, 60, 99, 100, 250, 300, 400 })
+        {
+            var texts = FactPlans.Of(Full(), width, 60).Parts.OfType<FactText>().Where(t => t.Spot is FactSpot.Name).ToList();
+            Assert.All(texts, t => Assert.True(width < 60 ? Math.Abs(width - t.Box.Width - (2 * t.Box.X)) <= 1 : t.Box.X <= 12, $"{width}: {t.Box}"));
+        }
+    }
+
     [Fact]
     public void S21974_the_newest_probes_stay_on_the_card()
         => FactPlans.Hold(new FactCard(FactClass.Live, ["Average ping", "Average"], [FactFigure.Of("24", " ms")])
@@ -179,7 +261,7 @@ public sealed class FactCardPlanTests
     [Fact]
     public void S21963_an_address_over_two_lines_is_one_figure()
     {
-        var card = new FactCard(FactClass.Constant, ["Local address"], [FactFigure.Of("192.168.178.114")]) { Tags = ["Local"], Kind = FigureKind.Text, Address = true };
+        var card = new FactCard(FactClass.Constant, ["Local address"], [FactFigure.Of("192.168.178.114")]) { Tags = ["Local"], Kind = FigureKind.Text, Address = true, ShortFigures = [FactFigure.Of(".178.114")], Dot = FactFigure.Of("114") };
         Assert.True(FactPlans.Of(card, 60, 60).Parts.Count(p => p.Spot == FactSpot.Figure) > 1);
         FactPlans.Hold(card);
     }
@@ -303,7 +385,7 @@ public sealed class FactCardPlanTests
     [Fact]
     public void S21962_the_small_stack_keeps_4_at_60_wide_and_8_from_68_whatever_its_name()
     {
-        foreach (var name in new[] { "UV", "Mugwort" })
+        foreach (var name in new[] { "UV", "Grass" })
         {
             double[] sides = [.. new double[] { 60, 68, 99 }.Select(w => FactPlans.Of(Air(name), w, 60).Parts.OfType<FactText>().First(t => t.Spot == FactSpot.Name).Box.X)];
             Assert.Equal(new double[] { 4, 8, 8 }, sides);

@@ -53,9 +53,9 @@ internal static class FactPlans
         var where = $"{card.Names[0]} at {width}x{height}{(bare ? " bare" : "")}{(gauge ? " gauge" : "")}";
         Assert.True(plan.Shows(FactSpot.Figure), $"{where}: no figure");
 
-        // An address broken over lines is one figure: its lines together are the address [S-21963].
+        // A figure broken over lines is one: its lines together are the figure [S-21963].
         var figure = plan.Parts.Where(p => p.Spot == FactSpot.Figure).ToList();
-        Assert.True(figure.Count == 1 || (card.Address && string.Concat(figure.OfType<FactText>().Select(t => t.Text)) == card.Figures[0].Text), $"{where}: the figure twice");
+        Assert.True(figure.Count == 1 || card.Figures.Concat(card.ShortFigures).Any(f => f.Text == string.Concat(figure.OfType<FactText>().Select(t => t.Text))), $"{where}: the figure twice");
         foreach (var part in plan.Parts)
         {
             var box = part.Box;
@@ -84,7 +84,9 @@ internal static class FactPlans
             var side = bare ? 0 : height < CardForms.Of(50) ? Math.Min(FamilySpace.Inset, Math.Floor((width - CardForms.Of(92)) / 2)) : FamilySpace.Inset;
             foreach (var text in plan.Parts.OfType<FactText>())
             {
-                Assert.True(text.Box.X >= side && text.Box.X + text.Box.Width <= width - side + 0.5, $"{where}: {text} on the inset");
+                // A figure in one piece in Caption may stand in the middle, 2 from the edges.
+                var middle = text.Spot == FactSpot.Figure && Math.Abs(width - text.Box.Width - (2 * text.Box.X)) <= 1;
+                Assert.True(middle || (text.Box.X >= side && text.Box.X + text.Box.Width <= width - side + 0.5), $"{where}: {text} on the inset");
             }
         }
 
@@ -95,7 +97,7 @@ internal static class FactPlans
         if (card.Class == FactClass.Constant)
         {
             Assert.False(plan.Shows(FactSpot.Picture) || plan.Shows(FactSpot.Graph), $"{where}: a constant with a picture or a graph");
-            Assert.All(plan.Parts.OfType<FactText>().SelectMany(t => t.Runs), r => Assert.True(r.Step.FontSize <= FamilyType.Body.FontSize && !r.Step.SemiBold, $"{where}: {r}"));
+            Assert.All(plan.Parts.OfType<FactText>().SelectMany(t => t.Runs), r => Assert.True((height >= CardForms.Of(88) || r.Step.FontSize <= FamilyType.Body.FontSize) && !r.Step.SemiBold, $"{where}: {r}"));
         }
     }
 
@@ -119,19 +121,39 @@ internal static class FactPlans
         foreach (var bare in turns ? new[] { false } : [false, true])
         {
             var said = new HashSet<string>[at.Length, at.Length];
+            var figures = new (string Text, int Digits, bool Unit, bool Limited, double Size)[at.Length, at.Length];
+            var lay = FactCardPlan.For(card, Measure, bare, gauge);
             for (var x = 0; x < at.Length; x++)
             {
                 for (var y = 0; y < at.Length; y++)
                 {
-                    var plan = Of(card, at[x], at[y], bare, gauge);
+                    var plan = lay(at[x], at[y]);
                     if (plan.Parts.FirstOrDefault(p => p.Box.X < 0 || p.Box.Y < 0 || p.Box.X + p.Box.Width > at[x] + 0.5 || p.Box.Y + p.Box.Height > at[y] + 0.5) is { } outside)
                     {
                         less.Add($"{at[x]}x{at[y]}{(bare ? " bare" : "")} draws outside the card: {outside}");
                     }
 
                     said[x, y] = Says(card, plan);
+                    var figure = figures[x, y] = Figured(card, plan);
                     foreach (var (px, py) in new[] { (x - 1, y), (x, y - 1) })
                     {
+                        if (px < 0 || py < 0)
+                        {
+                            continue;
+                        }
+
+                        // The figure keeps its digits and its unit (an amount beside its limit is written in the limit's unit), on the card if not in its place, and never stands smaller.
+                        var before = figures[px, py];
+                        if (((figure.Digits < before.Digits && figure.Limited == before.Limited) || (before.Unit && !figure.Unit)) && !Texts(plan).Any(t => FactFigure.Says(t, before.Text)))
+                        {
+                            less.Add($"{at[px]}x{at[py]} to {at[x]}x{at[y]}{(bare ? " bare" : "")} turns {before.Text} into {figure.Text}");
+                        }
+
+                        if (!gauge && figure.Size < before.Size)
+                        {
+                            less.Add($"{at[px]}x{at[py]} to {at[x]}x{at[y]}{(bare ? " bare" : "")} sets the figure in {figure.Size} after {before.Size}");
+                        }
+
                         if (px >= 0 && py >= 0 && said[px, py].Except(said[x, y]).ToList() is { Count: > 0 } lost)
                         {
                             less.Add($"{at[px]}x{at[py]} to {at[x]}x{at[y]}{(bare ? " bare" : "")} loses {string.Join("; ", lost)}");
@@ -161,17 +183,18 @@ internal static class FactPlans
         var apart = new List<string>();
         foreach (var bare in new[] { false, true })
         {
+            var (first, second) = (FactCardPlan.For(one, Measure, bare, false), FactCardPlan.For(other, Measure, bare, false));
             foreach (var width in All)
             {
                 foreach (var height in All)
                 {
-                    var (a, b) = (Drawn(one), Drawn(other));
+                    var (a, b) = (Drawn(first), Drawn(second));
                     if (a != b)
                     {
                         apart.Add($"{width}x{height}{(bare ? " bare" : "")}:\n{a}\n--\n{b}");
                     }
 
-                    string Drawn(FactCard card) => string.Join('\n', Of(card, width, height, bare).Parts.Select(p => p is FactText t
+                    string Drawn(Func<double, double, FactPlan> lay) => string.Join('\n', lay(width, height).Parts.Select(p => p is FactText t
                         ? $"{t.Spot} {t.Box.Y} {t.Runs[0].Step.FontSize} {t.Runs[0].Step.SemiBold} {plain(t.Text)}"
                         : $"{p.GetType().Name} {p.Spot} {p.Box.Y} {p.Box.Height}"));
                 }
@@ -179,6 +202,26 @@ internal static class FactPlans
         }
 
         Assert.True(apart.Count == 0, $"{one.Names[0]}: {apart.Count} boxes follow the value:\n{string.Join('\n', apart.Take(8))}");
+    }
+
+    /// <summary>The figure as drawn: its text, how many digits it has, whether a unit stands with it, its size.</summary>
+    private static (string Text, int Digits, bool Unit, bool Limited, double Size) Figured(FactCard card, FactPlan plan)
+    {
+        var drawn = plan.Parts.OfType<FactText>().Where(p => p.Spot == FactSpot.Figure).ToList();
+        if (drawn.Count == 0 || card.Off is not null)
+        {
+            return (string.Empty, 0, false, false, 0);
+        }
+
+        var text = string.Concat(drawn.Select(t => t.Text));
+        var known = card.Figures.Concat(card.ShortFigures).FirstOrDefault(f => f.Text == text);
+        var last = card.Figures[^1].Parts[0].Unit.Trim();
+
+        // What it says of the limit is the limit's; a unit that opens the line under the figure is with it.
+        var digits = text.Count(char.IsDigit) - (known is { Limited: true } ? card.Limit?.Ways[0].Count(char.IsDigit) ?? 0 : 0);
+        // (the k of "148k" is no unit of 148,320).
+        var unit = last.Length > 0 && (known is not null && known.Parts.Any(p => p.Unit.Trim().Length > 0) || Texts(plan).Any(t => t.StartsWith(last, StringComparison.Ordinal)));
+        return (text, digits, unit, known is { Limited: true }, drawn[0].Runs[0].Step.FontSize);
     }
 
     /// <summary>One step of the walk: the larger box says everything the smaller says.</summary>
@@ -196,11 +239,23 @@ internal static class FactPlans
     {
         var texts = Texts(plan).ToList();
         var rows = plan.Parts.OfType<FactRowsPart>().SelectMany(p => p.Lines).ToList();
-        bool Has(string words) => texts.Any(t => t.Contains(words, StringComparison.CurrentCultureIgnoreCase)) || rows.Exists(l => l.Row.Values.Any(v => v.Text.Equals(words, StringComparison.CurrentCultureIgnoreCase)));
+
+        // Whole words: "75%" does not say a row's "5%".
+        bool Has(string words) => texts.Any(t => FactFigure.Says(t, words)) || rows.Exists(l => l.Row.Values.Any(v => v.Text.Equals(words, StringComparison.CurrentCultureIgnoreCase)));
         var said = new HashSet<string>(StringComparer.Ordinal);
+        if (plan.Shows(FactSpot.Graph))
+        {
+            said.Add("the graph");
+        }
+
         if (plan.Shows(FactSpot.Name))
         {
             said.Add("the name");
+        }
+
+        if (card.FromShort is { } from && Has(from))
+        {
+            said.Add("how old it is");
         }
 
         // A phrase in one of its wordings is the phrase: what a longer one adds counts as said, so a row it stands for does too.
@@ -208,6 +263,10 @@ internal static class FactPlans
         List<FactWords> all = [.. card.Off ?? [.. once.OfType<FactWords>(), .. card.Context, .. card.ContextTall ?? [], .. card.Line ?? [], .. card.Tile ?? [], .. card.Stack ?? []]];
         var stands = all.Where(p => p.Ways.Any(Has)).ToList();
         texts.AddRange(stands.SelectMany(p => p.Ways));
+
+        // A graph's highest is no row's value, even where the two are the same number.
+        var drawn = plan.Parts.OfType<FactText>().Where(t => t.Spot == FactSpot.Graph).Select(t => t.Text).ToHashSet();
+        texts.RemoveAll(drawn.Contains);
         foreach (var piece in card.Off ?? [.. once.OfType<FactWords>(), .. card.Context])
         {
             if (piece.Ways.Any(Has))

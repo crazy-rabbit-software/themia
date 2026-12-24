@@ -44,9 +44,6 @@ public static class FactCardPlan
     /// <summary>The left column's width on a card from 560 wide, between its insets.</summary>
     private const double Column = 276;
 
-    /// <summary>What a card shows at most of rows in its right half.</summary>
-    private const double Widest = 400;
-
     /// <summary>The gauge's arc: large, and small.</summary>
     private const double LargeArc = 136, SmallArc = 86;
 
@@ -78,18 +75,37 @@ public static class FactCardPlan
     /// <param name="gauge">The style Gauge, for a kind whose picture is a rail.</param>
     public static FactPlan Of(FactCard card, double width, double height, FactMeasure measure, bool bare = false, bool gauge = false)
     {
+        return For(card, measure, bare, gauge)(width, height);
+    }
+
+    /// <summary><paramref name="card"/> laid in any box: what one box asks of a larger one is asked once for all of them.</summary>
+    internal static Func<double, double, FactPlan> For(FactCard card, FactMeasure measure, bool bare, bool gauge)
+    {
         ArgumentNullException.ThrowIfNull(card);
         ArgumentNullException.ThrowIfNull(measure);
-        if (!(width >= 1) || !(height >= 1))
-        {
-            return new FactPlan([]);
-        }
-
         var told = new Dictionary<(double, double), IReadOnlySet<string>>();
+        var turned = new Dictionary<double, (double At, bool Found)>();
         var held = Held(card);
-        return At(Math.Floor(width), Math.Floor(height)).Lay();
+        return (width, height) => width >= 1 && height >= 1 ? At(Math.Floor(width), Math.Floor(height)).Lay() : new FactPlan([]);
 
-        Layer At(double w, double h) => new(card, w, h, measure, bare, gauge, Told, held);
+        Layer At(double w, double h) => new(card, w, h, measure, bare, gauge, Told, Large, held);
+
+        // The large type never grows at the cost of anything said: the head stays until the tall card says all it says. Asked once a width, of
+        // the two as they are drawn without a look at larger cards, and from there up it stays.
+        bool Large(double w, double h)
+        {
+            var (at, found) = turned.GetValueOrDefault(w, (CardForms.Of(130), false));
+            while (!found && at <= Math.Min(h, CardForms.Of(300)))
+            {
+                found = Says(at, FactForm.Tall).Has(Says(at, FactForm.Head));
+                at += found ? 0 : 10;
+            }
+
+            turned[w] = (at, found);
+            return found && h >= at && (w >= CardForms.Of(560) || Large(CardForms.Of(560), h));
+
+            Layer Says(double at, FactForm form) => new Layer(card, w, at, measure, bare, gauge, null, (_, _) => true, held).Laid(form);
+        }
 
         // What the card of a larger box says, once a box.
         IReadOnlySet<string> Told(double w, double h)
@@ -153,13 +169,19 @@ public static class FactCardPlan
         }
     }
 
+    /// <summary>[S-21977] The steps a figure takes the spare room by on a card without a graph, the largest first; its unit two steps under it.</summary>
+    private static readonly (TypeStep Number, TypeStep Unit)[] Large =
+    [
+        (FamilyType.Hero96, FamilyType.Big40), (FamilyType.Hero68, FamilyType.Big28), (FamilyType.Big40, FamilyType.Title), (FamilyType.Big28, FamilyType.Body),
+    ];
+
     /// <summary>How a figure is written: its number's step, its unit's, and its line.</summary>
     private readonly record struct Written(TypeStep Number, TypeStep Unit)
     {
         public double Line => Math.Ceiling(Number.LineHeight);
     }
 
-    private sealed class Layer(FactCard card, double w, double h, FactMeasure measure, bool bare, bool gauge, Func<double, double, IReadOnlySet<string>> larger, Dictionary<string, List<string>> held)
+    private sealed class Layer(FactCard card, double w, double h, FactMeasure measure, bool bare, bool gauge, Func<double, double, IReadOnlySet<string>>? larger, Func<double, double, bool> large, Dictionary<string, List<string>> held)
     {
         private readonly List<FactPart> _parts = [];
         private readonly HashSet<string> _said = new(StringComparer.CurrentCultureIgnoreCase);
@@ -174,6 +196,18 @@ public static class FactCardPlan
 
         private List<IReadOnlySet<string>>? _larger;
 
+        /// <summary>The card stands whole here, so it asks no larger one what it may say.</summary>
+        private bool _whole;
+
+        /// <summary>A longer wording may take a line of its own.</summary>
+        private bool _free;
+
+        /// <summary>The phrases of the context, each with its wordings.</summary>
+        private readonly List<IReadOnlyList<string>> _phrases = [];
+
+        /// <summary>How many pieces of the last context had no room.</summary>
+        private int _left;
+
         /// <summary>
         /// [S-21974] The least larger boxes at which the card turns into another form. A box that contains another never says less than it, so a
         /// form says nothing the next one does not: that is asked of the next one, never written down twice.
@@ -182,8 +216,7 @@ public static class FactCardPlan
         {
             if (gauge && !IsGauge)
             {
-                yield return (Math.Max(w, G(100)), Math.Max(h, G(90)));
-                yield break;
+                yield return (Math.Max(w, ArcFrom.Width), Math.Max(h, ArcFrom.Height));
             }
 
             var form = Form(w, h);
@@ -200,7 +233,7 @@ public static class FactCardPlan
             double[] turns =
             [
                 w >= G(260) ? G(26) : 0,
-                w >= G(100) ? G(50) : 0,
+                w >= G(60) ? G(50) : 0,
                 w is var at && at >= G(100) && at < G(260) ? G(88) : 0,
                 w >= G(100) && w < G(260) && card.ContextTall is not null ? G(160) : 0,
                 w >= G(560) && card.Causes is { Rows.Count: var many } ? G(29) + (CardForms.Row * Math.Min(2, many)) + 6 : 0,
@@ -221,15 +254,25 @@ public static class FactCardPlan
         /// <summary>Whether the next larger cards say it too, in any of its wordings.</summary>
         private bool Kept(IEnumerable<string> ways)
         {
+            if (larger is null || _whole)
+            {
+                return true;
+            }
+
             _larger ??= [.. Next().Select(box => larger(box.Width, box.Height))];
             return _larger.TrueForAll(told => ways.Any(way => told.Contains(way) || told.Any(t => FactFigure.Says(t, way))));
         }
 
-        private bool IsGauge => gauge && w >= G(100) && h >= G(90);
+        private bool IsGauge => gauge && w >= ArcFrom.Width && h >= ArcFrom.Height;
+
+        /// <summary>Where the arc begins: with a limit only where that stands under its figure.</summary>
+        private (double Width, double Height) ArcFrom => card.Limit is not null && !_off ? (G(150), G(126)) : (G(100), G(90));
 
         // ---- the record, as its state has it --------------------------------------------------------------
 
-        private FactPicture? Picture => _quiet || _off ? null : card.Picture;
+        private FactPicture? Picture => _quiet || _off ? null
+            : gauge && !IsGauge && card.Picture is FactRail rail ? rail with { Left = null, Right = null } // an arc has no room for the ends' words, so the lines before it have none
+            : card.Picture;
 
         private FactPicture? Small => _quiet || _off ? null : card.SmallPicture;
 
@@ -239,7 +282,12 @@ public static class FactCardPlan
         /// </summary>
         private double SmallHigh => FactPictures.Small(Small, w < G(100) ? G(60) - (2 * FamilySpace.S1) : Small is FactProbes ? G(100) : G(100) - (2 * _s));
 
-        private FactGraph? Graph => _quiet || _off ? null : card.Graph;
+        private FactGraph? Graph => HasGraph ? card.Graph : null;
+
+        /// <summary>Whether a card large enough has a graph; the lines under an arc never do, as the arc has none.</summary>
+        private bool HasGraph => !_quiet && !_off && !gauge && card.HasGraph;
+
+        private bool HasCauses => !_off && card.HasCauses;
 
         private bool Own => Graph is { Other: false };
 
@@ -249,14 +297,15 @@ public static class FactCardPlan
 
         private bool Stale => !_off && card.Stale is not null;
 
-        /// <summary>The figures for a small card, the longest first.</summary>
+        /// <summary>The figures for a small card, the longest first, one with fewer digits after all that have them.</summary>
         private List<FactFigure> Shorts
         {
             get
             {
                 var last = card.Figures[^1];
                 List<FactFigure> all = [last, .. card.ShortFigures];
-                if (last.Bare is { } number)
+                // A number without its unit only where the kind gives no least figure: it never follows one that has more.
+                if (card.Dot is null && last.Bare is { } number)
                 {
                     all.Add(number);
                 }
@@ -266,9 +315,25 @@ public static class FactCardPlan
                     all.Add(dot);
                 }
 
-                return all;
+                // Every digit before a word without them: "1" before "Low".
+                return [.. all.OrderBy(f => Digits(f) < Digits(last))];
             }
         }
+
+        /// <summary>The figures; one that says its limit or the level's word only where the next larger card says that too.</summary>
+        private IReadOnlyList<FactFigure> Figures
+        {
+            get
+            {
+                var last = card.Figures[^1];
+                var limited = card.Limit is not { } limit || last.Limited || Kept(limit.Ways);
+                var worded = Word is not { } word || word.Ways.Any(last.Says) || Kept(word.Ways);
+                return limited && worded ? card.Figures
+                    : [.. card.Figures.Where(f => f == last || ((limited || !f.Limited) && (worded || !Word!.Ways.Any(f.Says))))];
+            }
+        }
+
+        private static int Digits(FactFigure? figure) => figure?.Text.Count(char.IsDigit) ?? 0;
 
         private FactFigure Least => card.Dot ?? Shorts.MinBy(f => Wide(f, Cap))!;
 
@@ -279,7 +344,7 @@ public static class FactCardPlan
 
         /// <summary>The unit, where the number stands without it ("GHz"); never what a time has after it.</summary>
         private IEnumerable<FactWords> Unit(FactFigure? figure)
-            => !_off && figure is not null && figure == card.Figures[^1].Bare && !figure.Text.Contains(':', StringComparison.Ordinal)
+            => !_off && figure is not null && figure == card.Figures[^1].Bare && figure.Text != card.Dot?.Text && !figure.Text.Contains(':', StringComparison.Ordinal)
                 ? [new FactWords(card.Figures[^1].Parts[0].Unit.Trim()) { AsIs = true }]
                 : [];
 
@@ -325,7 +390,7 @@ public static class FactCardPlan
 
         private Written Big => Of(FamilyType.Big28, FamilyType.Body);
 
-        private Written Of(TypeStep number, TypeStep unit) => new(_quiet ? Regular(number) : number, card.Kind == FigureKind.Pair ? Regular(number) : unit);
+        private Written Of(TypeStep number, TypeStep unit) => new(_quiet ? Regular(number) : number, Regular(card.Kind == FigureKind.Pair ? number : unit));
 
         private List<FactRun> Runs(FactFigure figure, Written step)
         {
@@ -424,7 +489,7 @@ public static class FactCardPlan
         /// <summary>The figure is on the card: what it holds (the level's word, its unit) is said with it.</summary>
         private void Shown(FactFigure figure)
         {
-            List<string> said = [figure.Text];
+            List<string> said = [figure.Text, .. figure.Limited && card.Limit is { } limit ? limit.Ways : []];
             if (Word is { } word && word.Ways.Any(figure.Says))
             {
                 said.AddRange(word.Ways);
@@ -446,11 +511,19 @@ public static class FactCardPlan
         private List<List<string>> Pack(IEnumerable<FactWords> pieces, double room, int lines = 1, double? first = null)
         {
             var all = new List<FactWords>();
+            _left = 0;
             foreach (var piece in pieces)
             {
-                if (!piece.Ways.Any(_said.Contains) && !all.Exists(p => p.Ways.Intersect(piece.Ways, StringComparer.CurrentCultureIgnoreCase).Any()) && Kept(piece.Ways))
+                if (!piece.Ways.Any(_said.Contains) && !all.Exists(p => p.Ways.Intersect(piece.Ways, StringComparer.CurrentCultureIgnoreCase).Any()))
                 {
-                    all.Add(piece);
+                    if (Kept(piece.Ways))
+                    {
+                        all.Add(piece);
+                    }
+                    else
+                    {
+                        _left++;
+                    }
                 }
             }
 
@@ -474,7 +547,7 @@ public static class FactCardPlan
                 {
                     List<string> longer = [.. ways];
                     longer[i] = way;
-                    if (Laid(longer) is { } more && more.Count(l => l.Count == 0) <= packed.Count(l => l.Count == 0))
+                    if (Laid(longer) is { } more && (_free || more.Count <= packed.Count) && more.Count(l => l.Count == 0) <= packed.Count(l => l.Count == 0))
                     {
                         (ways, packed) = (longer, more);
                         break;
@@ -482,13 +555,18 @@ public static class FactCardPlan
                 }
             }
 
+            _left += all.Count - ways.Count;
             for (var i = 0; i < ways.Count; i++)
             {
-                _said.Add(ways[i]);
+                // "base 4.50" says the row "4.50 GHz" as "base 4.50 GHz" does: a row does not come for a shorter wording of the same.
+                _said.UnionWith(all[i].Ways.Where(way => Numbers(way) == Numbers(ways[i])));
                 Told.UnionWith(all[i].Ways);
+                _phrases.Add(all[i].Ways);
             }
 
             return packed;
+
+            static string Numbers(string way) => string.Concat(way.Where(char.IsDigit));
 
             // The lines as pieces, in the order of the texts; a line's room is its widest values', measured as one text.
             List<List<string>>? Laid(List<string> texts)
@@ -519,7 +597,8 @@ public static class FactCardPlan
 
                 bool Stands(List<int> line, int at)
                 {
-                    return Wide(string.Join(", ", line.Select((piece, i) => WidestOf(i == 0 && !all[piece].AsIs ? FactCard.Capital(texts[piece]) : texts[piece])))) <= Free(at);
+                    // Each piece a whole DIP wide, as a coloured word is written: a word that takes a colour moves nothing.
+                    return line.Select((piece, i) => Room(i == 0 && !all[piece].AsIs ? FactCard.Capital(texts[piece]) : texts[piece])).Sum() + ((line.Count - 1) * Wide(", ")) <= Free(at);
                 }
             }
 
@@ -536,21 +615,27 @@ public static class FactCardPlan
                     continue;
                 }
 
-                var runs = new List<FactRun>();
-                foreach (var piece in lines[i])
-                {
-                    if (runs.Count > 0)
-                    {
-                        runs.Add(new FactRun(", ", FamilyType.Caption, ColourRole.TextSecondary));
-                    }
-
-                    runs.Add(Said(piece));
-                }
-
-                Write(FactSpot.Context, x, y + G(16 * i), Joined(runs));
+                Write(FactSpot.Context, x, y + G(16 * i), Spoken(lines[i]));
             }
 
             return lines.Count;
+        }
+
+        /// <summary>The pieces of a line as they are written.</summary>
+        private List<FactRun> Spoken(IReadOnlyList<string> pieces)
+        {
+            var runs = new List<FactRun>();
+            foreach (var piece in pieces)
+            {
+                if (runs.Count > 0)
+                {
+                    runs.Add(new FactRun(", ", FamilyType.Caption, ColourRole.TextSecondary));
+                }
+
+                runs.Add(Said(piece));
+            }
+
+            return Joined(runs);
         }
 
         private FactRun Said(string piece)
@@ -578,26 +663,168 @@ public static class FactCardPlan
         /// <summary>[S-21969] "From 8:12 AM" and its mark; nothing where it has no room.</summary>
         private double Old(double x, double y, double room, bool end = false)
         {
-            var words = Wide(card.From!);
-            var wide = words + FamilySpace.S1 + FamilyShape.Icon;
-            if (wide > room)
+            const double Sign = FamilySpace.S1 + FamilyShape.Icon;
+            string[] ways = [card.From!, card.FromShort!];
+            if (Fit(ways, room - Sign, Wide) is not { } text || !Kept(ways))
             {
                 return 0;
             }
 
+            var words = Wide(text);
+            var wide = words + Sign;
+
+            Told.UnionWith(ways);
             var left = end ? x - wide : x;
-            Write(FactSpot.Note, left, y, [new FactRun(card.From!, FamilyType.Caption, ColourRole.TextSecondary)]);
+            Write(FactSpot.Note, left, y, [new FactRun(text, FamilyType.Caption, ColourRole.TextSecondary)]);
             Glyph(FactSpot.Note, left + words + FamilySpace.S1, y + CardForms.Middle(Math.Ceiling(FamilyType.Caption.LineHeight), FamilyShape.Icon), Glyphs.Warning, ColourRole.Caution);
             return wide;
         }
 
         // ---- the forms ------------------------------------------------------------------------------------
 
+        /// <summary>
+        /// [S-21977] A card without a graph gives its spare room to its figure: name, figure, context, picture and rows under each other on the
+        /// largest step on which all it could ever say stands, so no step costs a word and none falls as the card grows. From 560 wide the rows
+        /// may stand beside it. Whether it stands so.
+        /// </summary>
+        private bool Whole()
+        {
+            _whole = true;
+
+            // A limit moves under the figure where that lets the figure stand larger.
+            var first = Fit(card.Figures, Strong, w - (2 * _s)) ?? card.Figures[0];
+            FactFigure[] ways = first.Limited && Fit(card.Figures.Where(f => !f.Limited), Strong, w - (2 * _s)) is { } alone ? [first, alone] : [first];
+            foreach (var (number, unit) in Large)
+            {
+                foreach (var beside in w >= G(560) && (card.Rows.Count > 0 || HasCauses) ? new[] { true, false } : [false])
+                {
+                    var step = Of(number, unit);
+                    foreach (var figure in ways)
+                    {
+                        // The longer wordings first, on a line more if need be: a shorter one may leave a part to a row.
+                        foreach (var free in new[] { true, false })
+                        {
+                            _free = free;
+                            if (Wide(figure, step) <= (beside ? Left : w) - (2 * _s) && Stands(figure, step, beside))
+                            {
+                                return true;
+                            }
+
+                            _parts.Clear();
+                            _said.Clear();
+                            Told.Clear();
+                        }
+                    }
+                }
+            }
+
+            (_whole, _free) = (false, false);
+            return false;
+        }
+
+        private bool Stands(FactFigure figure, Written step, bool beside)
+        {
+            var room = (beside ? Left : w) - (2 * _s);
+            var foot = h - 6;
+            if (Fit([.. card.Names, .. card.Tags], room, NameBody) is not { } name)
+            {
+                return false;
+            }
+
+            Name(_s, G(10), name, FamilyType.Body, quiet: false);
+            var y = G(32);
+            Figure(_s, y, figure, step);
+            y += step.Line;
+            if (Stale)
+            {
+                y += Old(_s, y, room) > 0 ? G(16) : 0;
+            }
+
+            IReadOnlyList<FactWords> said = w < G(260)
+                ? [.. Limit(figure), .. card.Tile ?? [.. Lead, .. Context(Picture is not null)]]
+                : [.. Limit(figure), .. Lead, .. Context(Picture is not null || !card.NoteInContext)];
+            y += G(16 * Lines(Pack(said, room, 3), _s, y)) + FamilySpace.S1;
+            if (_left > 0)
+            {
+                return false;
+            }
+
+            if (Picture is { } picture)
+            {
+                y = Slot(picture, _s, y, room);
+                y = picture is FactTicks { Longer: { } longer } ? Slot(longer, _s, y, room) : y;
+            }
+
+            if (y > foot + FamilySpace.S1)
+            {
+                return false;
+            }
+
+            var rows = card.Rows.Where(Holds).ToList();
+            var (x, wide) = beside ? (Second, w - Second - _s) : (_s, room);
+            y = beside ? G(5) : y;
+            if (card.Causes is { First: true } first && !Caused(first))
+            {
+                return false;
+            }
+
+            if (y + (CardForms.Row * rows.Count) > foot)
+            {
+                return false;
+            }
+
+            Put(FactSpot.Rows, rows, x, y, wide, foot - y);
+            y += CardForms.Row * rows.Count;
+            return card.Causes is { First: true } || !HasCauses || Caused(card.Causes);
+
+            bool Caused(FactCauses? causes)
+            {
+                // Causes that are not read yet have their place.
+                var count = Math.Min(5, causes?.Rows.Count ?? 5);
+                if (y + G(24) + (CardForms.Row * count) > foot)
+                {
+                    return false;
+                }
+
+                if (causes is not null)
+                {
+                    this.Caused(causes, x, y, wide, foot - y, 5);
+                }
+
+                y += G(24) + (CardForms.Row * count) + FamilySpace.S1;
+                return true;
+            }
+        }
+
+        /// <summary>This box laid in <paramref name="form"/>, whichever it has.</summary>
+        public Layer Laid(FactForm form)
+        {
+            if (form == FactForm.Tall)
+            {
+                Tall();
+            }
+            else
+            {
+                Head();
+            }
+
+            return this;
+        }
+
+        /// <summary>Whether this card says everything <paramref name="other"/> does: a phrase in any of its wordings, in a graph's label too.</summary>
+        public bool Has(Layer other)
+            => other.Told.All(said => Told.Contains(said) || other._phrases.Exists(ways => ways.Contains(said) && ways.Any(way => Told.Any(t => FactFigure.Says(t, way)))));
+
         public FactPlan Lay()
         {
             if (IsGauge)
             {
                 Gauge();
+                return new FactPlan(_parts);
+            }
+
+            if (h >= G(88) && w >= G(100) && !HasGraph && !_off && !gauge && Whole())
+            {
                 return new FactPlan(_parts);
             }
 
@@ -625,7 +852,7 @@ public static class FactCardPlan
                     Head();
                     break;
                 default:
-                    Tall();
+                    Laid(HasGraph && large(w, h) ? FactForm.Tall : FactForm.Head);
                     break;
             }
 
@@ -638,7 +865,7 @@ public static class FactCardPlan
         /// <summary>The figure in the middle, or the glyph of a word that fits no card this small.</summary>
         private void Alone(double y, bool least)
         {
-            var fit = Fit(Shorts, Cap, w - 4);
+            var fit = Fit(w >= G(60) ? Lined : Shorts, Cap, w - 4);
             if (fit is null && !_off && card.Glyph is { } glyph)
             {
                 Glyph(FactSpot.Figure, CardForms.Middle(w, FamilyShape.Icon), y + CardForms.Middle(Line, FamilyShape.Icon), glyph, ColourRole.TextSecondary);
@@ -662,6 +889,31 @@ public static class FactCardPlan
             Alone(h / 2, least: false);
         }
 
+        /// <summary>The figures of one line, the longest first.</summary>
+        private List<FactFigure> Lined => [.. Figures.Concat(Shorts).Distinct()];
+
+        /// <summary>
+        /// The name joins the figure only where that stays as whole as a narrower card says it alone: from the first width at which a name
+        /// stands beside the longest figure that stands alone there.
+        /// </summary>
+        private bool Joined()
+        {
+            // What a figure says besides, its limit or its word, does not make it wholer.
+            var figures = Lined.Where(f => f == card.Figures[^1] || (!f.Limited && !(Word?.Ways.Any(f.Says) ?? false))).ToList();
+            var tag = Tags.Min(t => NameWide(t, FamilyType.Caption));
+            for (var i = 0; i < figures.Count; i++)
+            {
+                var need = tag + 3 + Wide(figures[i], Cap);
+                var at = Math.Max(G(60), bare ? need : need + (2 * FamilySpace.S1) <= G(100) ? need + (2 * FamilySpace.S1) : need + (2 * _s));
+                if (at <= w && !figures.Take(i).Any(longer => Wide(longer, Cap) + 4 <= at))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void OneLine()
         {
             // Under 100 wide 4 beside the text; from there the inset grows to the card's while the room stays, so a wider line never has less.
@@ -672,7 +924,7 @@ public static class FactCardPlan
             var y = (h / 2) - (line / 2);
             double WideName(string name) => NameWide(name, nameStep);
 
-            // The longest figure that leaves a name its room: in Body, then in Caption, then close beside its tag; only then a shorter one.
+            // The longest figure that leaves a name its room: in Body, then in Caption, then close beside its tag.
             ((string Name, FactFigure Figure)? Pair, TypeStep Name, Written Figure, double Gap) Paired()
             {
                 List<(IReadOnlyList<string> Names, TypeStep Name, Written Figure, double Gap)> sets = [(Tags, FamilyType.Caption, Cap, 3)];
@@ -686,7 +938,7 @@ public static class FactCardPlan
                     }
                 }
 
-                foreach (var figure in card.Figures.Concat(Shorts))
+                foreach (var figure in Lined)
                 {
                     foreach (var set in sets)
                     {
@@ -706,14 +958,9 @@ public static class FactCardPlan
                 return (null, sets[0].Name, sets[0].Figure, sets[0].Gap);
             }
 
-            var cutAddress = card.Address && !_off && found is { } pair && pair.Figure != card.Figures[0] && Wide(card.Figures[0], Cap) <= w - 6;
-            if (found is not { } said || cutAddress)
+            if (found is not { } said || !Joined())
             {
-                if (cutAddress)
-                {
-                    Middle(FactSpot.Figure, h / 2 - (Line / 2), Runs(card.Figures[0], Cap));
-                }
-                else if (h >= 2 * Line)
+                if (h >= 2 * Line)
                 {
                     Tag();
                 }
@@ -750,7 +997,14 @@ public static class FactCardPlan
             var room = bare ? w : Math.Max(w - (2 * FamilySpace.S2), G(60) - (2 * FamilySpace.S1));
             var side = Math.Floor((w - room) / 2);
             var y = h < G(60) ? Math.Round((h - G(40)) / 2) : G(6);
-            Name(side, y, Named(Tags, room, FamilyType.Caption), FamilyType.Caption, quiet: true);
+            if (Fit(Tags, w - 2, t => NameWide(t, FamilyType.Caption)) is { } tag)
+            {
+                // A tag a little wider than the text's room stands in the middle, as it does over the figure of a lower card.
+                Name(Math.Min(side, Math.Floor((w - Wide(tag)) / 2)), y, tag, FamilyType.Caption, quiet: true);
+            }
+
+            // The figure takes no more than the next form gives it, so it stands on no larger step here.
+            var most = Math.Min(room, G(100) - (2 * _s));
             if (card.Address && !_off && y + G(33) + Line <= h && Broken(room, 2) is { } halves)
             {
                 for (var i = 0; i < halves.Count; i++)
@@ -764,12 +1018,12 @@ public static class FactCardPlan
             var figures = Shorts;
             var last = card.Figures[^1];
             var more = new List<FactWords>();
-            FactFigure? figure = null;
+
+            // Where a wider card has the figure in Title, the lines under it are counted from there: none leaves when it comes.
+            var titled = !_quiet && card.Kind == FigureKind.Number && Fit([last], TitleSmall, G(100) - (2 * _s)) is not null;
+            var figure = titled ? Fit([last], TitleSmall, most) : null;
+            var later = titled && figure is null ? G(10) : 0;
             double under;
-            if (!_quiet && card.Kind == FigureKind.Number)
-            {
-                figure = Fit(card.Limit is null ? [last] : [last, .. card.ShortFigures.Where(f => f.Text.EndsWith('%'))], TitleSmall, room);
-            }
 
             if (figure is not null)
             {
@@ -778,15 +1032,19 @@ public static class FactCardPlan
             }
             else
             {
-                figure = Fit(figures.Where(f => f != card.Dot || f == last), Strong, room) ?? (Wide(Least, Strong) <= room ? Least : null);
+                // For a larger type a time never goes without what stands after it, a number without its unit only where that opens the line
+                // under it, and neither an address in pieces nor a digit less than a wider card has in Caption.
+                var apart = !card.Figures[0].Text.Contains(':', StringComparison.Ordinal) && y + G(52) + later <= h - 2 && (SmallHigh <= 0 || h >= G(90));
+                var whole = Digits(last);
+                figure = card.Address ? null : Fit(figures.Where(f => Digits(f) >= whole && (f != card.Dot || f == last) && (apart || f != last.Bare)), Strong, most);
                 var step = Strong;
                 if (figure is null)
                 {
-                    (figure, step) = (Fit(figures, Cap, room) ?? Shortest(room, Cap), Cap);
+                    (figure, step) = (Fit(figures, Cap, w - 4) ?? Shortest(room, Cap), Cap);
                 }
 
                 more.AddRange(Unit(figure));
-                Figure(side, y + G(step == Strong ? 16 : 18), figure, step);
+                Figure(Math.Min(side, Math.Floor((w - Wide(figure, step)) / 2)), y + G(step == Strong ? 16 : 18), figure, step);
                 under = y + G(36);
             }
 
@@ -802,7 +1060,7 @@ public static class FactCardPlan
 
             var high = SmallHigh;
             var low = h < G(90);
-            var free = high > 0 && low ? 0 : h - 2 - under - (high > 0 ? high + FamilySpace.S1 : 0);
+            var free = high > 0 && low ? 0 : h - 2 - under - later - (high > 0 ? high + FamilySpace.S1 : 0);
             var lines = Lines(Pack(more, room, (int)Math.Clamp(Math.Floor(free / G(16)), 0, 5)), side, under);
             if (high > 0)
             {
@@ -843,20 +1101,52 @@ public static class FactCardPlan
         private void TwoLines()
         {
             var room = w - (2 * _s);
-            var y = Math.Min(G(10), Math.Round((h / 2) - G(20)));
-            Name(_s, y, Named([.. card.Names, .. card.Tags], room, FamilyType.Body), FamilyType.Body, quiet: false);
-            var whole = card.Figures.Where(f => Wide(f, Strong) <= room).ToList();
+
+            // The step a narrower card has it on.
+            Written[] steps = !_quiet && !_off && card.Kind == FigureKind.Number ? [Title, TitleSmall, Strong] : [Strong];
+            var step = steps.FirstOrDefault(s => Fit(Figures, s, room) is not null, Strong);
+            var large = step != Strong;
+            var y = Math.Min(G(10), Math.Round((h / 2) - G(large ? 24 : 20)));
+            var title = Named([.. card.Names, .. card.Tags], room, FamilyType.Body);
+
+            // A shorter one as whole as the last ("310" for "Hazardous 310") may leave the context more room.
+            var (digits, unit) = (Digits(card.Figures[^1]), card.Figures[^1].Parts[0].Unit);
+            var whole = Figures.Concat(card.ShortFigures.Where(f => digits > 0 && Digits(f) == digits && f.Parts[0].Unit == unit)).Where(f => Wide(f, step) <= room).ToList();
             List<FactFigure> figures = whole.Count > 0 ? whole : [Fit(card.ShortFigures, Strong, room) ?? Fit(Shorts, Strong, room) ?? Shortest(room, Strong)];
+            if (whole.Count == 0 && Fit(Lined, Cap, w - 4) is { } alone && alone != figures[0])
+            {
+                // Whole in Caption before a shorter one, as the lower card has it.
+                Name(_s, y, title, FamilyType.Body, quiet: false);
+                Shown(alone);
+                Middle(FactSpot.Figure, y + G(22), Runs(alone, Cap));
+                return;
+            }
+
+            var (side, foot) = large ? (G(29), G(49)) : (G(23), G(41));
+            var three = h >= G(70);
+            if (Stale)
+            {
+                // How old it is before anything else, beside or under the longest figure that leaves it room.
+                var under = three;
+                y = under ? Math.Min(y, h - foot - G(19)) : y;
+                Name(_s, y, title, FamilyType.Body, quiet: false);
+                var figure = under ? figures[0] : figures.FirstOrDefault(f => room - Wide(f, step) - Apart >= Wide(card.FromShort!) + FamilySpace.S1 + FamilyShape.Icon) ?? figures[0];
+                Figure(_s, y + G(20), figure, step);
+                var beside = Wide(figure, step) + Apart;
+                _ = Old(_s + beside, y + side, room - beside) > 0 || (under && Old(_s, y + foot, room) > 0);
+                return;
+            }
+
             var held = new HashSet<string>(_said, _said.Comparer);
             (FactFigure Figure, bool Under, List<List<string>> Lines)? best = null;
             foreach (var figure in figures)
             {
-                foreach (var under in h >= y + G(60) ? new[] { false, true } : [false])
+                foreach (var under in three ? new[] { false, true } : [false])
                 {
                     _said.Clear();
                     _said.UnionWith(held);
                     Shown(figure);
-                    var laid = Pack(card.Off ?? [.. Unit(figure), .. Limit(figure), .. card.Tile?.Take(2) ?? [.. Lead, .. card.Context]], under ? room : room - Wide(figure, Strong) - Apart);
+                    var laid = Pack(card.Off ?? [.. Unit(figure), .. Limit(figure), .. card.Tile?.Take(2) ?? [.. Lead, .. card.Context]], under ? room : room - Wide(figure, step) - Apart);
                     if (best is null || laid.Sum(l => l.Count) > best.Value.Lines.Sum(l => l.Count))
                     {
                         best = (figure, under, laid);
@@ -864,9 +1154,12 @@ public static class FactCardPlan
                 }
             }
 
+            // The three lines of a larger figure stand closer to the top where the card is only as high as they are.
             var (shown, below, lines) = best!.Value;
-            Figure(_s, y + G(20), shown, Strong);
-            Lines(lines, below ? _s : _s + Wide(shown, Strong) + Apart, y + G(below ? 41 : 23));
+            y = below ? Math.Min(y, h - foot - G(19)) : y;
+            Name(_s, y, title, FamilyType.Body, quiet: false);
+            Figure(_s, y + G(20), shown, step);
+            Lines(lines, below ? _s : _s + Wide(shown, step) + Apart, y + (below ? foot : side));
         }
 
         private void Stack()
@@ -889,25 +1182,13 @@ public static class FactCardPlan
             }
             else
             {
-                var (figure, step) = Largest(card.Figures, room, big: tall && w >= G(180));
-                Figure(_s, y, figure, step);
+                var (figure, step) = Largest(Figures, room, big: tall && w >= G(180) && HasGraph && large(G(260), h));
+                // Whole in Caption it may be a little wider than the text: then it stands in the middle, as on a narrower card.
+                Figure(Math.Min(_s, Math.Floor((w - Wide(figure, step)) / 2)), y, figure, step);
                 y += step.Line;
-                if (Stale)
-                {
-                    y += Old(_s, y, room) > 0 ? G(16) : 0;
-                }
-                else
-                {
-                    var most = y + Under(figure, y, room, tall, out var stood);
-                    y += G(16 * stood);
-                    spare = most - y;
-                }
-
-                spare += tall ? Big.Line - step.Line : 0;
-                if (Stale)
-                {
-                    spare += G(16) - (y - G(32) - step.Line);
-                }
+                var most = y + Under(figure, y, room, tall, out var stood);
+                y += G(16 * stood);
+                spare = (_left == 0 ? 0 : most - y) + (HasGraph && (tall || Own) ? Big.Line : tall ? Title.Line : step.Line) - step.Line;
             }
 
             if (_off)
@@ -931,9 +1212,11 @@ public static class FactCardPlan
                     _parts.AddRange(FactPictures.LaySmall(Small!, probes ? 0 : _s, top, probes ? w : room, high, Role));
                 }
             }
-            else if (Own && h - y >= 22)
+            else if (Own && h - y - spare >= 24)
             {
-                Draw(Graph!, 0, y + 2, w, h - y - 2);
+                // Under the lines a wider card has, so it keeps its height and its label there.
+                y += spare + FamilySpace.S1;
+                Draw(Graph!, 0, y, w, h - y);
             }
         }
 
@@ -941,13 +1224,16 @@ public static class FactCardPlan
         private double Under(FactFigure figure, double y, double room, bool tall, out int lines)
         {
             var small = SmallHigh;
-            var foot = tall ? 0 : small > 0 ? Small is FactProbes ? small + FamilySpace.S1 : small + FamilySpace.Inset : Own ? 24 : 6;
+            var foot = tall ? 0 : small > 0 ? Small is FactProbes ? small + FamilySpace.S1 : small + FamilySpace.Inset : Own ? G(36) : 6;
 
             // Counted from under a Title, so a figure that turns larger with the width takes no line away.
             var most = (int)Math.Clamp(Math.Floor((h - G(tall ? 70 : 60) - foot) / G(16)), 1, 3);
             IReadOnlyList<FactWords> said = card.Off ?? [.. Unit(figure), .. Limit(figure), .. card.Tile ?? [.. Lead, .. Context(tall && Picture is not null)]];
-            lines = Lines(Pack(said, room, most), _s, y);
-            return G(16 * Math.Min(most, said.Count));
+
+            // An old reading's time first, the rest under it where there is a line more.
+            var old = Stale && Old(_s, y, room) > 0 ? 1 : 0;
+            lines = old + Lines(Pack(said, room, most - old), _s, y + G(16 * old));
+            return G(16 * Math.Min(most, said.Count + (Stale ? 1 : 0)));
         }
 
         /// <summary>The figure on the largest step it stands whole on.</summary>
@@ -962,14 +1248,16 @@ public static class FactCardPlan
             }
 
             // A number with its unit small before one without it.
-            return Fit(card.ShortFigures, Strong, room) is { } shorter ? (shorter, Strong)
+            var whole = figures.Append(card.Figures[^1]).Max(Digits);
+            return Fit(figures.Where(f => Digits(f) == whole), Cap, w - 4) is { } same && Digits(Fit(card.ShortFigures, Strong, room)) < whole ? (same, Cap)
+                : Fit(card.ShortFigures, Strong, room) is { } shorter ? (shorter, Strong)
                 : Fit(figures.Concat(card.ShortFigures), Cap, room) is { } small ? (small, Cap)
                 : Fit(Shorts, Strong, room) is { } bare ? (bare, Strong)
                 : (Shortest(room, Cap), Cap);
         }
 
         private IEnumerable<Written> Steps(bool big)
-            => _quiet ? [Strong] : big && !_off && card.Kind != FigureKind.Text ? [Big, Title, Strong] : [Title, Strong];
+            => _off || (_quiet && h < G(88)) ? [Strong] : big && card.Kind != FigureKind.Text ? [Big, Title, Strong] : card.Kind == FigureKind.Number && !_quiet ? [Title, TitleSmall, Strong] : [Title, Strong];
 
         /// <summary>The largest step on which a figure leaves a whole name its room; the name null where none does.</summary>
         private (string? Name, FactFigure Figure, Written Step) Pair(double room, bool big)
@@ -990,12 +1278,12 @@ public static class FactCardPlan
                 return null;
             }
 
-            if ((Try(Steps(big), card.Figures, card.Names) ?? Try([Strong], card.Figures.Concat(card.Address ? [] : Shorts), [.. card.Names, .. card.Tags])) is { } pair)
+            if ((Try(Steps(big), Figures, card.Names) ?? Try([Strong], Figures.Concat(card.Address ? [] : Shorts), [.. card.Names, .. card.Tags])) is { } pair)
             {
                 return pair;
             }
 
-            var alone = Fit(card.Figures.Concat(Shorts), Strong, room) ?? Shortest(room, Strong);
+            var alone = Fit(Figures.Concat(Shorts), Strong, room) ?? Shortest(room, Strong);
             var rest = room - Wide(alone, Strong) - Apart;
             return (!card.Address && rest >= G(40) ? Named([.. card.Names, .. card.Tags], rest, FamilyType.Body) : null, alone, Strong);
         }
@@ -1048,6 +1336,7 @@ public static class FactCardPlan
             if (Stale)
             {
                 end = Old(right, line, room, end: true);
+                lead.AddRange(Lead);
             }
             else
             {
@@ -1115,20 +1404,21 @@ public static class FactCardPlan
             Figure(right, TopOf(step), figure, step, end: true);
             var (lines, pieces) = (0, 1);
             var free = room - Wide(figure, step) - Apart;
-            if (Stale)
+            IReadOnlyList<FactWords> said = card.Off ?? [.. Limit(figure), .. Lead, .. Context(Picture is not null || !card.NoteInContext)];
+            if (Stale && Old(_s, G(32), free) > 0)
             {
-                Old(_s, G(32), free);
+                lines = 1 + Lines(Pack(said, room), _s, G(48));
+                pieces = 1 + said.Count;
             }
             else
             {
-                IReadOnlyList<FactWords> said = card.Off ?? [.. Limit(figure), .. Lead, .. Context(Picture is not null || !card.NoteInContext)];
                 lines = Lines(Pack(said, room, 2, free), _s, G(32));
                 pieces = said.Count;
             }
 
             if (!_off)
             {
-                Ladder(_s, G(36 + (16 * Math.Max(1, lines))), room, wide, G(16 * Math.Max(0, Math.Clamp(pieces, 1, 2) - Math.Max(1, lines))));
+                Ladder(_s, G(36 + (16 * Math.Max(1, lines))), room, wide, G(16 * (_left == 0 && step == Steps(true).First() ? 0 : Math.Max(0, Math.Clamp(pieces, 1, 2) - Math.Max(1, lines)))));
             }
         }
 
@@ -1140,10 +1430,10 @@ public static class FactCardPlan
         {
             if (Picture is { } picture && h - y >= FactPictures.Slot)
             {
-                Slot(picture);
+                y = Slot(picture, x, y, room);
                 if (picture is FactTicks { Longer: { } longer } && h >= G(200) && h - y >= FactPictures.Slot)
                 {
-                    Slot(longer);
+                    y = Slot(longer, x, y, room);
                 }
             }
 
@@ -1157,6 +1447,7 @@ public static class FactCardPlan
 
             if (Own && h < G(200))
             {
+                y += spare;
                 var rest = h - y;
                 var gap = rest < G(60) ? FamilySpace.S1 : 0;
                 if (rest >= 24)
@@ -1167,51 +1458,41 @@ public static class FactCardPlan
                 return;
             }
 
+            // In this order: the kind's own graph, three rows, the other graph, the causes, the rest of the rows. What comes later stands only
+            // where all before it has its place, read yet or not, so nothing that stands is pushed out as the card grows.
             var foot = h - 6 - spare;
             var need = Own ? Reserved : 0;
-
-            // Over a graph three rows, five from 300 high where the causes have their place too.
-            var most = Graph is null ? int.MaxValue : 3;
-            if (most == 3 && h >= G(300) && foot - need - y - (causes is null ? 0 : G(24) + (CardForms.Row * causes.Rows.Count) + FamilySpace.S1) >= 5 * CardForms.Row)
+            var other = HasGraph && !Own ? G(80) + FamilySpace.S1 : 0;
+            var due = card.Rows.Count(New);
+            var many = Math.Min(5, card.Causes?.Rows.Count ?? 5);
+            var caused = HasCauses ? G(24) + (CardForms.Row * many) + FamilySpace.S1 : 0;
+            var most = HasGraph ? 3 : int.MaxValue;
+            if (HasGraph && h >= G(300) && foot - need - other - caused - y >= CardForms.Row * Math.Min(5, due))
             {
                 most = 5;
             }
 
+            due = Math.Min(most, due);
+            var places = CardForms.Row * due;
+            var all = due == 0 || foot - need - y >= places;
+            var graph = Graph is { Other: true } && h >= G(200) && all && foot + 6 - y - places >= other;
             if (causes is { First: true })
             {
-                // Drawn first, placed after: the rows' room is theirs, so one more cause takes none away.
-                var places = CardForms.Row * Math.Max(0, FactRows.Count(Math.Min(most, rows.Count), foot - need - y)) + FamilySpace.S1;
-                foot -= places;
+                foot -= places + FamilySpace.S1;
                 Causes();
-                foot += places;
+                foot += places + FamilySpace.S1;
                 Rows();
             }
             else
             {
                 Rows();
+                foot -= CardForms.Row * (due - Math.Min(most, rows.Count));
                 Causes();
             }
 
-            if (Graph is { } graph)
+            if (Graph is { } drawn && (Own || graph))
             {
-                var high = h - y - FamilySpace.S1;
-                if (high >= G(Own ? 60 : 80) && (Own || h >= G(200)))
-                {
-                    Draw(graph, 0, h - high, w, high);
-                }
-            }
-
-            void Slot(FactPicture drawn)
-            {
-                var laid = FactPictures.Lay(drawn, x, y, room, Role, measure, Room);
-                _parts.AddRange(laid);
-                foreach (var label in laid.OfType<FactText>())
-                {
-                    _said.Add(label.Text);
-                    Told.Add(label.Text);
-                }
-
-                y += FactPictures.Slot + FamilySpace.S1;
+                Draw(drawn, 0, y + FamilySpace.S1, w, h - y - FamilySpace.S1);
             }
 
             void Rows()
@@ -1222,74 +1503,122 @@ public static class FactCardPlan
 
             void Causes()
             {
-                if (causes is not null)
+                if (causes is not null && all)
                 {
-                    y += Caused(causes, x, y, room, foot - need - y, h >= G(300) ? 5 : 3);
+                    y += Caused(causes, x, y, room, foot - need - other - y, h >= G(300) ? 5 : 3);
                     foot -= _missed;
                 }
             }
         }
 
+        /// <summary>A picture in its slot; the top of what follows it.</summary>
+        private double Slot(FactPicture picture, double x, double y, double room)
+        {
+            var laid = FactPictures.Lay(picture, x, y, room, Role, measure, Room);
+            _parts.AddRange(laid);
+            foreach (var label in laid.OfType<FactText>())
+            {
+                _said.Add(label.Text);
+                Told.Add(label.Text);
+            }
+
+            return y + FactPictures.Slot + FamilySpace.S1;
+        }
+
         /// <summary>The least height kept for a graph.</summary>
         private double Reserved => Math.Min(G(150), G(80) + Math.Max(0, Math.Floor((h - G(260)) / 2)));
 
+        /// <summary>Where the right half begins.</summary>
+        private double Second => Left + (bare ? FamilySpace.S6 : FamilySpace.Inset);
+
+        /// <summary>
+        /// The ladder in two halves: under the head the rows, beside it the rows that found no place there, then the causes; the right half ends
+        /// at the card's inset. From 260 high the graph takes the whole width under both once everything stands over it. Until then a kind's own
+        /// graph stands at the foot of the right half, the other one under the rows of the left, where the narrower card has it too.
+        /// </summary>
         private void Halves(double x, double y, double room, List<FactLine> rows, FactCauses? causes, double spare)
         {
-            var edge = Left;
-            var second = edge + (bare ? FamilySpace.S6 : FamilySpace.Inset);
-            var beside = Math.Min(w - second - _s, G(Widest));
-            var foot = h - 6;
+            var beside = w - Second - _s;
             var top = G(5);
-            if (h < G(260))
+            var foot = h - 6;
+            var caused = HasCauses ? G(24) + (CardForms.Row * Math.Min(5, card.Causes?.Rows.Count ?? 5)) + FamilySpace.S1 : 0;
+            var due = card.Rows.Count(New);
+            if (HasGraph && h >= G(260))
             {
-                Put(FactSpot.Rows, rows, x, y, room, foot - spare - y);
-                rows.RemoveRange(0, Math.Max(0, FactRows.Count(rows.Count, foot - spare - y)));
-                if (Own)
+                var bottom = h - Reserved - FamilySpace.S1;
+                var under = FactRows.Count(due, bottom - spare - y);
+                if (top + (CardForms.Row * (due - under)) + caused <= bottom)
                 {
-                    Draw(Graph!, bare ? second : edge, FamilySpace.S2, w - (bare ? second : edge), h - FamilySpace.S2);
-                }
-                else if (causes is not null && Caused(causes, second, top, beside, foot - top, 5) > 0)
-                {
+                    y += CardForms.Row * Put(FactSpot.Rows, [.. rows.Take(under)], x, y, room, bottom - spare - y);
+                    Right([.. rows.Skip(under)], bottom);
+                    if (Graph is { } wide)
+                    {
+                        var from = Math.Max(y, top) + FamilySpace.S1;
+                        Draw(wide, 0, from, w, h - from);
+                    }
+
                     return;
                 }
-                else if (rows.Count > 0 && foot - top >= CardForms.Row)
-                {
-                    Put(FactSpot.Rows, rows, second, top, beside, foot - top);
-                }
-                else if (Graph is { } other && h >= G(200))
-                {
-                    Draw(other, bare ? second : edge, FamilySpace.S2, w - (bare ? second : edge), h - FamilySpace.S2);
-                }
+            }
 
+            // Without causes and a graph the rows share the halves.
+            var places = Math.Max(0, FactRows.Count(rows.Count, foot - spare - y));
+            var first = HasGraph && !Own ? Math.Min(3, places) : HasCauses || HasGraph || rows.Count < 3 ? places : Math.Min((rows.Count + 1) / 2, places);
+            y += CardForms.Row * Put(FactSpot.Rows, rows[..first], x, y, room, foot - spare - y);
+            if (Own)
+            {
+                Right(rows[first..], foot - G(80) - FamilySpace.S1);
+                var edge = bare ? Second : Left;
+                var from = top > G(5) ? top + FamilySpace.S1 : FamilySpace.S2;
+                Draw(Graph!, edge, from, w - edge, h - from);
                 return;
             }
 
-            var high = Graph is null ? 0 : Math.Max(Reserved, Math.Min(G(170), h - spare - y - G(98)));
-            var bottom = Graph is null ? foot : h - high - FamilySpace.S1;
-            if (causes is not null)
+            y += _missed;
+            Right(rows[first..], foot);
+            if (Graph is { } graph && h >= G(200) && first >= Math.Min(3, due) && h - spare - y - FamilySpace.S1 >= G(80))
             {
-                y += CardForms.Row * Put(FactSpot.Rows, rows, x, y, room, bottom - spare - y);
-                top += Caused(causes, second, top, beside, bottom - top, 5);
+                Draw(graph, 0, y + FamilySpace.S1, bare ? room : Left, h - y - FamilySpace.S1);
             }
-            else
+            else if (Graph is { } other && h >= G(200) && h - top - FamilySpace.S1 - (causes is null ? caused : 0) >= G(80))
             {
-                var first = rows.Count < 3 ? rows.Count : Math.Min((rows.Count + 1) / 2, Math.Max(0, FactRows.Count(rows.Count, bottom - spare - y)));
-                y += CardForms.Row * Put(FactSpot.Rows, rows[..first], x, y, room, bottom - spare - y);
-                top += CardForms.Row * Put(FactSpot.Rows, [.. rows[first..].Take(5)], second, top, beside, bottom - top);
+                // The left half is narrower than the whole card was: its context takes a line more.
+                var edge = bare ? Second : Left;
+                Draw(other, edge, top + FamilySpace.S1, w - edge, h - top - FamilySpace.S1);
             }
 
-            if (Graph is { } graph)
+            void Right(List<FactLine> rest, double end)
             {
-                // It follows the taller column and takes the rest.
-                var from = Math.Min(h - high, Math.Max(y, top) + FamilySpace.S1);
-                Draw(graph, 0, from, w, h - from);
+                var all = rest.Count == 0 || FactRows.Count(rest.Count, end - top) >= rest.Count;
+                top += CardForms.Row * Put(FactSpot.Rows, rest, Second, top, beside, end - top);
+                if (causes is not null && all)
+                {
+                    top += Caused(causes, Second, top, beside, end - top, 5);
+                }
             }
         }
 
         // ---- rows -----------------------------------------------------------------------------------------
 
         /// <summary>Whether a row says what the card does not say yet.</summary>
-        private bool Holds(FactLine line) => line.Range is not null || ((line.Keeps || !line.Row.Values.Any(v => Repeats(v.Text))) && Kept(Ways(line)));
+        private bool Holds(FactLine line) => line.Range is not null || (New(line) && KeptRow(line));
+
+        /// <summary>Whether the next larger cards have the row too, or say its value in a line: its name alone in another sentence ("down to 20 tomorrow") is not it.</summary>
+        private bool KeptRow(FactLine line)
+        {
+            if (larger is null || _whole)
+            {
+                return true;
+            }
+
+            _larger ??= [.. Next().Select(box => larger(box.Width, box.Height))];
+            return _larger.TrueForAll(told => told.Contains(Row(line)) || (!line.Keeps && line.Row.Values.Any(v => v.Text.Length > 0 && told.Any(t => FactFigure.Says(t, v.Text)))));
+        }
+
+        /// <summary>A row among what a card says.</summary>
+        private static string Row(FactLine line) => "\u0001row " + line.Row.Name;
+
+        private bool New(FactLine line) => line.Range is not null || line.Keeps || !line.Row.Values.Any(v => Repeats(v.Text));
 
         /// <summary>Whether a row stands whole in its shortest form.</summary>
         private bool Stands(FactLine line, double room) => line.Range is not null ? room >= G(100) : Needs(line, line.Row.Names[^1], room) <= room;
@@ -1327,6 +1656,7 @@ public static class FactCardPlan
 
             // Rows of one list are named alike: where one needs a shorter name, all that have one take it.
             Told.UnionWith(shown.SelectMany(Ways));
+            Told.UnionWith(shown.Select(Row));
             var way = 0;
             while (way < shown.Max(r => r.Row.Shorter.Count) && shown.Exists(r => Needs(r, Named(r, way), room) > room))
             {
@@ -1437,6 +1767,8 @@ public static class FactCardPlan
 
         private void Draw(FactGraph graph, double x, double y, double width, double height)
         {
+            // For the two forms that are weighed against each other: a graph is something said.
+            Told.Add("\u0001graph");
             if (w >= G(560) && graph.Longer is { } longer)
             {
                 graph = longer;
@@ -1458,10 +1790,12 @@ public static class FactCardPlan
             if (!low)
             {
                 var side = bare ? 0 : FamilySpace.Inset;
-                var label = Wide(history.Label);
+                var said = Wide(history.Label) + (2 * side) <= width ? history.Label : history.Brief ?? history.Label;
+                var label = Wide(said);
                 if (label + (2 * side) <= width)
                 {
-                    Write(FactSpot.Graph, x + side, y, [new FactRun(history.Label, FamilyType.Caption, ColourRole.TextTertiary)]);
+                    Told.Add(said);
+                    Write(FactSpot.Graph, x + side, y, [new FactRun(said, FamilyType.Caption, ColourRole.TextTertiary)]);
                 }
 
                 if (history.Peak?.Ways.FirstOrDefault(p => label + (2 * side) + Apart + Room(p) <= width) is { } peak)
@@ -1514,7 +1848,8 @@ public static class FactCardPlan
             Write(FactSpot.Figure, left + Math.Round((size - Wide(runs)) / 2), top + radius - (big ? line : Math.Round(line * 0.65)), runs);
             if (big)
             {
-                IEnumerable<FactWords> said = card.Off ?? [.. Limit(figure), .. Word is { } word ? [word] : Array.Empty<FactWords>()];
+                // The amounts the lines say, "419 GB of 931 GB", else the limit alone.
+                IEnumerable<FactWords> said = card.Off ?? [.. Limit(figure).Select(l => new FactWords([.. card.Figures.Where(f => f.Limited).Select(f => f.Text), .. l.Ways]) { AsIs = true }), .. Word is { } word ? [word] : Array.Empty<FactWords>()];
                 if (Pack(said.Take(1), inside) is [[var under]])
                 {
                     Write(FactSpot.Context, left + Math.Round((size - Wide(under)) / 2), top + radius, [Said(under)]);
@@ -1549,7 +1884,7 @@ public static class FactCardPlan
             if (card.Causes is { Rows.Count: > 0 } causes && h >= G(200))
             {
                 var under = Math.Max(top + arc, G(34) + (rows * CardForms.Row)) + FamilySpace.S1;
-                Caused(causes, _s, under, Math.Min(w - (2 * _s), G(Widest)), h - 6 - _missed - under, 5);
+                Caused(causes, _s, under, w - (2 * _s), h - 6 - _missed - under, 5);
             }
         }
     }

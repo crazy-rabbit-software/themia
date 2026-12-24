@@ -12537,9 +12537,13 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   it; under 50 high one line (from 260 wide with the context
   between; where name and figure do not fit side by side and it is 32 high, the tag over the figure; its sides grow from 4 at 100 wide to 12 at 116); 60 to 99 wide tag, figure, meaning (4 in from the
   sides at 60 wide, 8 from 68, whatever the name); 100 to 259 wide under 88 high two
-  lines, else the stack; from 260 wide the head of 60 under 130 high, and the larger head from there. Test `FactCardPlanTests.S21962_`.
+  lines, else the stack; from 260 wide the head of 60, and with a graph the larger head from the first height at which it says all the smaller
+  one does. One alignment: under 60 wide everything stands in the middle, from there everything stands left on the inset (a figure whole in
+  Caption that is wider than the text's room in the middle). A name is a whole word or it is not there. Test `FactCardPlanTests.S21962_`.
 - **[S-21963]** **The figure** is its numbers strong and their units regular and secondary. Its step grows with the box: Caption, Body strong,
-  Title, Big 28 (a number only; a word, a date and an address never over Title). A formatted text is split by `FactFigure.Read`.
+  Title, Big 28 (a number only; a word, a date and an address never over Title), and without a graph up to Hero ([S-21977]). A formatted text is
+  split by `FactFigure.Read`. A larger card never has a smaller figure, fewer of its digits, or a number without the unit a smaller one gave it:
+  whole in Caption goes before a shorter one in Body, and a name joins it on one line only where it stays as whole as it stands alone.
 - **[S-21964]** **The context** is a line of pieces joined by commas, each once: a piece the card has said already (its figure, its note,
   the level's word in "Fair 25") is left out, so is a partner row with the figure's own text (`FactLine.Keeps` for another fact that reads alike).
 - **[S-21965]** **Seven pictures**, one slot of 34 under the head and one of 60 wide under the figure: the rail, the scale with its two levels,
@@ -12549,11 +12553,14 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   4 high, 2 apart, all as wide as each other, only the present one lit, in the accent or past a level in its colour; no pollen in the air is grey.
   Bands, words and which one holds are the table's ([S-21968]), so segment, word and colour never disagree. The weather's UV and the air's share them.
 - **[S-21966]** **The ladder**: the head, then the picture, then the fact's own graph or its partner rows, then its causes; from 560 wide the
-  rows stand in a column of their own. Rows are 30 high (`FactRowsView`); where one needs a shorter name all take theirs.
+  rows stand in a column of their own that ends at the inset. In this order each has its place, and nothing stands before all ahead of it has:
+  the fact's own graph, three rows, the other graph, the causes, the rest of the rows. Rows are 30 high (`FactRowsView`); where one needs a
+  shorter name all take theirs.
 - **[S-21967]** **One graph a card**: its history (the meters' plot, `MeterPlot`), or what is expected (`FactCourse`: the weather group's hour
   graph on a fixed or stepped scale, now on the inset, a limit across it, the highest and the lowest written). A graph of something else than
   the fact stands from 200 high only, after everything else. It begins under what is over it and takes the rest to the foot, so no bare room
-  stands between them; the small picture of a narrow card follows its lines the same way.
+  stands between them; the small picture of a narrow card follows its lines the same way. A card too narrow for its label has what the line is
+  without how long ("CPU load").
 - **[S-21968]** **One table of levels** (`FactLevels`): every judging word and colour of the one-fact cards, with where it begins and why, in one
   file, a long one with a shorter one. A colour is only ever past a level. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
 - **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only context, no picture, rows or graph. An old reading
@@ -12566,6 +12573,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   The words at a rail's or a strip's ends are held too, and a held wording that opens a line is measured with its capital.
 - **[S-21970]** **Two styles**: **Card** and, on a drive's used and free and a battery's health only (a share of a whole that does not change),
   **Gauge** (natural 160 x 130; the arc in the level's colour, a mark at each level, the figure and the name; under 100 x 90 it is the card).
+  With a limit the arc begins at 150 x 126, where the limit stands under its figure ("419 GB of 931 GB"): it never drops a fact for its picture.
   Only those three configs have a style (`IMetricStyle`); every other card has none, in its config or on its page. Tests `MetricRulesTests.S21970_`, `MetricFitTests.S21970_`.
 - **[S-21971]** **A card reads what its box shows.** `FactReach.Of(class, width, height)` is the most a box may show; the view hands it to the family
   when it changes, which holds the feeds of that and lets go of the rest, never faster than before. A place's hours are asked by the card
@@ -12589,7 +12597,12 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   either side of every turn): a form says only what the next larger one says too, and the first piece of a context that has no room ends it.
   Lines of words begin at the top inset and bare room stays at the foot; a time and a figure stand whole, only a name may end in an ellipsis.
   A row too wide for its card, a second line of context and a larger figure keep their place free, so none pushes a row out when it comes.
-  not announce.
+  What is compared: the name, the figure's digits, unit and size, every phrase, every row, the causes, the graph, how old a reading is.
+- **[S-21977]** **The figure takes the spare room** (coordinator, 2026-12-24) on a card without a graph, from 88 high and 100 wide: name, figure, its
+  line, picture and rows under each other (from 560 wide the rows may stand beside), the figure on the largest of 96, 68, 40 and 28 on which
+  everything the card can say still stands, its unit two steps under it, regular; at 400 x 400 it is at 68 or 96. Nothing else grows to fill a
+  card; bare room stays at the foot. A record says what it reads only in a large enough box (`FactCard.Awaits`: causes, a graph): its place is
+  kept while it comes. Tests `FactCardPlanTests.S21977_`.
 - **[S-22440]** **The day's track**, the picture of every card about the sun (`SunTrack` in `Themia.Sdk/Facts/SunTrack.cs`, its words in
   `Localization/Locales/facts-sky/`): the day from midnight to midnight, on the clock the card writes, as one line. First to last light is the
   faintest text's grey, sunrise to sunset the third text's over it; now is the one accent dot, the card's own moment an upright mark in the

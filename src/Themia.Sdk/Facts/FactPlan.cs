@@ -60,7 +60,7 @@ public sealed record FactArc(FactSpot Spot, GraphBox Box, double? Share, ColourR
 
 /// <summary>[S-21971] What a box of this size may show at most, so what a view asks its feeds for: nothing a card this small never says.</summary>
 /// <param name="Context">A second line, or the context of the one line: the fact's neighbours in words.</param>
-/// <param name="Rows">Partner facts.</param>
+/// <param name="Rows">Partner facts: from the first box whose figure keeps their place.</param>
 /// <param name="Causes">What the fact comes from (the processes, the other drives).</param>
 /// <param name="Graph">Its own history or forecast.</param>
 /// <param name="Other">A graph of another reading, or the year's.</param>
@@ -75,7 +75,7 @@ public readonly record struct FactReach(bool Context, bool Rows, bool Causes, bo
         var live = kind != FactClass.Constant;
         return new FactReach(
             Context: width >= G(60) && (height >= G(50) || width >= G(260)),
-            Rows: body && (width >= G(260) || height >= G(160)),
+            Rows: body,
             Causes: body && height >= (width >= G(560) ? G(95) : G(142)),
             Graph: live && body,
             Other: live && body && height >= G(200),
