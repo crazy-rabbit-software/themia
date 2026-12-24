@@ -49,7 +49,7 @@ public sealed class SunCardsTests
     {
         var card = Card(SunMoment.Sunrise, Days(10, 42));
 
-        Assert.StartsWith("tomorrow, in ", Say(card.Line), StringComparison.Ordinal);
+        Assert.All(new[] { card.Line, card.Tile, card.Context }, said => Assert.StartsWith("tomorrow, ", Say(said), StringComparison.Ordinal));
         Assert.Equal("21h", card.Dot!.Text);
 
         // The hours to go stand in for the time; the daylight's own hours are its length, shortened.
@@ -131,18 +131,17 @@ public sealed class SunCardsTests
     }
 
     [Fact]
-    public void S22442_the_day_s_length_says_what_is_left_of_it_then_the_next_one_s()
+    public void S22442_the_day_s_length_says_what_is_left_of_it_then_when_it_is_light_again()
     {
         FactCard At(int hour, int minute = 0) => SunCards.Daylight(Days(hour, minute), ["Daylight"]);
 
         Assert.StartsWith("from ", Say([At(6).Note!]), StringComparison.Ordinal);
         Assert.EndsWith(" left", Say([At(10, 42).Note!]), StringComparison.Ordinal);
-        Assert.Contains("until ", Say(At(10, 42).Context), StringComparison.Ordinal);
-        Assert.StartsWith("tomorrow ", Say([At(20).Note!]), StringComparison.Ordinal);
+        Assert.StartsWith("light until ", Say(At(10, 42).Context), StringComparison.Ordinal);
+        Assert.StartsWith("light again at ", Say([At(20).Note!]), StringComparison.Ordinal);
         Assert.Equal(At(6).Figures[0].Text, At(20).Figures[0].Text);
     }
 
-    /// <summary>"Until 12:58 PM" has no room at 110 wide: it comes last, so it takes no line that has.</summary>
     [Theory]
     [InlineData(6)]
     [InlineData(10)]
@@ -150,13 +149,40 @@ public sealed class SunCardsTests
     public void S22442_a_narrow_card_never_holds_the_length_alone(int hour)
     {
         var card = SunCards.Daylight(Days(hour, 42), ["Daylight"], year: true);
-        Assert.All(new[] { 100.0, 125, 149, 150, 160 }, high => Assert.Contains(FactPlans.Texts(FactPlans.Of(card, 110, high)), t => t is "Growing" or "Shrinking"));
+        Assert.All(new[] { 100.0, 125, 149, 150, 160 }, high => Assert.Contains(FactPlans.Texts(FactPlans.Of(card, 110, high)), t => t.EndsWith(" left", StringComparison.Ordinal) || t.StartsWith("From ", StringComparison.Ordinal)));
+    }
+
+    /// <summary>"Growing, until 4:38 PM" read as if the days grew until then.</summary>
+    [Theory]
+    [InlineData(6)]
+    [InlineData(10)]
+    [InlineData(20)]
+    public void S22442_whether_the_days_grow_and_until_when_it_is_light_never_share_a_line(int hour)
+    {
+        var card = SunCards.Daylight(Days(hour, 42), ["Daylight"], year: true);
+        for (var wide = 60.0; wide <= 900; wide += 10)
+        {
+            foreach (var high in new[] { 30.0, 60, 100, 120, 130, 200, 300 })
+            {
+                Assert.DoesNotContain(FactPlans.Texts(FactPlans.Of(card, wide, high)), t => t.Contains("longer", StringComparison.OrdinalIgnoreCase) && Regex.IsMatch(t, "[0-9]:[0-9]"));
+            }
+        }
+
+        // Without the year's curve the rows are there.
+        var plan = FactPlans.Of(card with { Graph = null }, 400, 300);
+        Assert.Contains(plan.Parts.OfType<FactRowsPart>().SelectMany(p => p.Lines), l => l.Row.Name == "Getting longer");
+        Assert.Equal(hour < 16, FactPlans.Texts(plan).Any(t => t.EndsWith("ight until 4:38 PM", StringComparison.Ordinal)));
     }
 
     [Fact]
     public void S22442_the_length_grows_or_shrinks_and_a_polar_day_is_whole()
     {
-        string? Change(DateOnly date) => Say(SunCards.Daylight(Days(12, 0, date), ["Daylight"]).Context);
+        string? Change(DateOnly date)
+        {
+            var card = SunCards.Daylight(Days(12, 0, date), ["Daylight"]);
+            Assert.Equal(date.Month is 9 ? "Getting shorter" : "Getting longer", card.Rows[1].Row.Name);
+            return Say(card.Tile);
+        }
 
         Assert.Contains("longer than yesterday", Change(new DateOnly(2026, 3, 10)), StringComparison.Ordinal);
         Assert.Contains("shorter than yesterday", Change(new DateOnly(2026, 9, 10)), StringComparison.Ordinal);

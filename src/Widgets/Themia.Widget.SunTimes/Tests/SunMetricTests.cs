@@ -50,6 +50,13 @@ public sealed class SunMetricTests
             => Assert.True(FactPlans.Of(SunTimeRules.Card(kind, Noon, 47.37, 8.54, Zone), box.Item1, box.Item2).Shows(FactSpot.Name), $"{kind} {box}")));
 
     [Fact]
+    public void S22445_the_short_name_says_that_it_is_the_sun_before_the_bare_word()
+    {
+        Assert.Equal(["Sunrise", "Sun ↑", "Rise"], SunTimeRules.Card(SunTimeKind.Sunrise, Noon, 47.37, 8.54, Zone).Tags);
+        Assert.Equal(["Sunset", "Sun ↓", "Set"], SunTimeRules.Card(SunTimeKind.Sunset, Noon, 47.37, 8.54, Zone).Tags);
+    }
+
+    [Fact]
     public void S14690_a_time_card_keeps_its_place()
     {
         var config = new SolarNoonConfig { Latitude = 46.2, Longitude = 6.1 };

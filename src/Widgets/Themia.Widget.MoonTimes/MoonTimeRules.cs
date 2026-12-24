@@ -148,9 +148,9 @@ public static class MoonTimeRules
             Tags = tags,
             Dot = FactHeld.Short(until) with { StandIn = true },
             Note = reason,
-            Context = means,
+            Context = [.. when, .. means],
             Line = [.. when, reason],
-            Tile = [reason, .. means],
+            Tile = [.. when, reason, .. means],
             Stack = [FactHeld.Length(until, FactHeld.Day, u => new FactWords(FactSay.In(u).Ways[0], Formatting.Duration(u))), .. when, .. means],
             Picture = Track(sky, at, rises),
             Rows = rows,
@@ -230,7 +230,10 @@ public static class MoonTimeRules
             ? [FactFigure.Of(Str.Common_Today.Text())]
             : [FactHeld.Date(date, DateStyle.WeekdayMonthDayShort), FactHeld.Date(date, DateStyle.MonthDayShort)];
         FactWords[] note = days == 0 ? [] : [FactHeld.Of(In(days), Counts.Select(d => (FactWords)In(d)))];
-        var lit = Share(sky.Lit, s => days == 0
+
+        // On the day of either phase the share says that phase again: its own card says when the moon is up, the other one names the phase.
+        var turns = days > 0 && sky.Days(sky.Major(!full)) == 0;
+        var lit = turns ? MoonTimesStr.MoonTimes_TurnsToday.Format(("phase", Name(!full))) : Share(sky.Lit, s => days == 0
             ? MoonTimesStr.MoonTimes_Lit_Now.Format(("share", s))
             : new FactWords(
                 (sky.Moon.Phase < 0.5 ? MoonTimesStr.MoonTimes_Lit_Growing : MoonTimesStr.MoonTimes_Lit_Shrinking).Format(("share", s)),
@@ -238,10 +241,10 @@ public static class MoonTimeRules
                 MoonTimesStr.MoonTimes_Lit.Format(("share", s))));
 
         FactWords[] tonight = Tonight(sky) is { } up ? [up] : [];
-        FactWords[] means = days <= 1 ? [.. tonight, lit] : [lit, .. tonight];
+        FactWords[] means = days == 0 && tonight.Length > 0 ? tonight : days <= 1 ? [.. tonight, lit] : [lit, .. tonight];
 
         // On a narrow card the first piece without room ends the lines, and the share always has it.
-        FactWords[] narrow = [lit, .. tonight];
+        FactWords[] narrow = days == 0 && tonight.Length > 0 ? tonight : [lit, .. tonight];
         return new FactCard(FactClass.Moment, [Name(full)], figures)
         {
             Kind = FigureKind.Text,
@@ -249,14 +252,14 @@ public static class MoonTimeRules
 
             // The days to go stand in for the date: one moment in two notations.
             ShortFigures = days == 0 ? [] : [FactFigure.Read(Days(days)) with { StandIn = true }],
-            Dot = (days < 10 ? FactFigure.Read(Days(days)) : FactFigure.Of(LocaleFormat.Integer(Strings.Current, days))) with { StandIn = true },
+            Dot = FactFigure.Read(Days(days)) with { StandIn = true },
             Note = note.FirstOrDefault(),
             Context = means,
             Line = days == 0 ? means : note,
             Tile = [.. note, .. narrow],
             Stack = days == 0 ? narrow : [FactHeld.Of(Close(days), Counts.Select(Close)), .. narrow],
             Picture = Cycle(sky, full),
-            Rows = Now(sky, full, days == 0),
+            Rows = Now(sky, full, days == 0 || turns),
         };
     }
 
@@ -303,7 +306,7 @@ public static class MoonTimeRules
         if (sky.Up)
         {
             return sky.Coming.Set is { } set
-                ? FactHeld.Time(sky.Clock(set), t => new FactWords(MoonTimesStr.MoonTimes_UpUntil.Format(("time", LocaleFormat.Time(Strings.Current, t))), FactSay.Until(t).Ways[0]))
+                ? FactHeld.Time(sky.Clock(set), t => new FactWords(MoonTimesStr.MoonTimes_UpUntil.Format(("time", LocaleFormat.Time(Strings.Current, t))), FactSay.Until(t).Ways[0], Str.Facts_Until.Format(("time", Bare(t)))))
                 : MoonTimesStr.MoonTimes_UpAlways.Text();
         }
 
@@ -315,8 +318,11 @@ public static class MoonTimeRules
         return FactHeld.Time(sky.Clock(rise), t =>
         {
             var time = LocaleFormat.Time(Strings.Current, t);
-            return new FactWords(MoonTimesStr.MoonTimes_UpTonight.Format(("time", time)), MoonTimesStr.MoonTimes_UpFrom.Format(("time", time)));
+            return new FactWords(MoonTimesStr.MoonTimes_UpTonight.Format(("time", time)), MoonTimesStr.MoonTimes_UpFrom.Format(("time", time)), MoonTimesStr.MoonTimes_UpFrom.Format(("time", Bare(t))));
         });
+
+        // The shortest leaves AM or PM out: tonight says it.
+        static string Bare(TimeOnly at) => FactFigure.Read(LocaleFormat.Time(Strings.Current, at)).Parts[0].Number;
     }
 
     /// <summary>Its rise, where that is today from noon on: a moon that rises in the morning hours is no moon of tonight.</summary>

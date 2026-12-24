@@ -35,6 +35,6 @@
   "sunTimes.dusk.desc": "When civil twilight ends where you are",
   "sunTimes.tag.light": "Light",
   "sunTimes.tag.day": "Day",
-  "sunTimes.tag.rise": "Rise",
-  "sunTimes.tag.set": "Set"
+  "sunTimes.tag.rise": "Sun ↑",
+  "sunTimes.tag.set": "Sun ↓"
 }

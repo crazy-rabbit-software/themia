@@ -35,9 +35,9 @@ public static class SunCards
             Tags = tags ?? names,
             Dot = FactHeld.Short(until) with { StandIn = true },
             Note = reason,
-            Context = means,
+            Context = [.. when, .. means],
             Line = [.. when, reason],
-            Tile = [reason, .. means],
+            Tile = [.. when, reason, .. means],
             Stack = [FactHeld.Length(until, FactHeld.Day, u => new FactWords(FactSay.In(u).Ways[0], Formatting.Duration(u))), .. when, .. means],
             Picture = Track(day, days, (days.Clock(at), names[0])),
             Rows = [.. Partners(moment, day, days), .. Ahead(moment, at, days)],
@@ -59,13 +59,15 @@ public static class SunCards
         var (note, close, until) = Left(day, days);
         FactWords[] reason = note is null ? [] : [note];
         FactWords[] near = close is null ? [] : [close];
-        FactWords[] end = until is { } set ? [FactHeld.Time(set, FactSay.Until)] : [];
-        FactWords[] change = Change(length, days) is { } words ? [words] : [];
+        FactWords[] end = until is { } set ? [FactHeld.Time(set, Until)] : [];
+        var change = Change(length, days);
+        FactWords[] grows = change is null ? [] : [change.Value.Said];
 
-        // The first piece without room ends a narrow card's lines, so one with a wording for every width comes first: what is left of the
-        // day, else whether the days grow. When it ends is the last, on the narrow cards as in the context of the wide ones.
+        // Whether the days grow and until when it is light are two facts and never share a line: a wide card's context has the second and its
+        // rows the first. A tile fills its first line with what is left and until when, so the other one has the next; while the sun is down
+        // what comes is shorter, they would stand on one line, and a tile leaves the growing out.
         var up = day.Sun.Sunrise <= days.Now && until is not null;
-        FactWords[] Told(FactWords[] now) => up ? [.. now, .. change, .. end] : [.. change, .. now, .. end];
+        FactWords[] Told(FactWords[] now) => up || now.Length == 0 ? [.. now, .. end, .. grows] : [.. now, .. end];
         var least = FactHeld.Short(length);
         return new FactCard(FactClass.Moment, names, [FactHeld.Length(length)])
         {
@@ -73,12 +75,12 @@ public static class SunCards
             ShortFigures = [least],
             Dot = least,
             Note = note,
-            Context = [.. change, .. end],
-            Line = note is null ? change : reason,
+            Context = end,
+            Line = end.Length > 0 ? end : note is null ? grows : reason,
             Tile = Told(reason),
             Stack = Told(near),
             Picture = Track(day, days, null),
-            Rows = [.. RiseAndSet(day, days), .. Lengths(length, days)],
+            Rows = [.. RiseAndSet(day, days), .. change is { } more ? new[] { more.Row } : [], .. Lengths(length, days)],
             Graph = year ? Year(days) : null,
         };
     }
@@ -239,7 +241,7 @@ public static class SunCards
         (from.AddMonths(6), false, [Str.FactsSky_In_SixMonths.Text(), Str.FactsSky_In_SixMonthsShort.Text()]),
     ];
 
-    /// <summary>What the day still has: before its sunrise when it starts, then what is left and until when, after its sunset the next one's length.</summary>
+    /// <summary>What the day still has: before its sunrise when it starts, then what is left and until when, after its sunset when it is light again.</summary>
     private static (FactWords? Note, FactWords? Close, TimeOnly? Until) Left(SunDay day, SunDays days)
     {
         if (day.Sun is not { Sunrise: { } rise, Sunset: { } set })
@@ -250,7 +252,7 @@ public static class SunCards
 
         if (days.Now < rise)
         {
-            var from = FactHeld.Time(days.Clock(rise), t => Str.FactsSky_From.Format(("time", LocaleFormat.Time(Strings.Current, t))));
+            var from = FactHeld.Time(days.Clock(rise), t => Timed(Str.FactsSky_From, t));
             return (from, from, days.Clock(set));
         }
 
@@ -264,20 +266,30 @@ public static class SunCards
                 days.Clock(set));
         }
 
-        var next = Minutes(days.On(days.Today.AddDays(1)).Length);
-        FactWords? tomorrow = next > TimeSpan.Zero ? FactHeld.Length(next, FactHeld.Day, s => Str.FactsSky_Tomorrow_Length.Format(("span", Formatting.Duration(s)))) : null;
-        return (tomorrow, tomorrow, null);
+        // Not the next day's length: it is mostly the same to the minute.
+        FactWords? again = days.On(days.Today.AddDays(1)).Sun.Sunrise is { } next
+            ? FactHeld.Time(days.Clock(next), t => new FactWords([.. Timed(Str.FactsSky_LightAgain, t).Ways, .. Timed(Str.FactsSky_From, t).Ways]))
+            : null;
+        return (again, again, null);
     }
 
-    /// <summary>Whether the days grow: against yesterday's where that is a minute or more, else over two weeks; null: neither is a minute.</summary>
-    private static FactWords? Change(TimeSpan length, SunDays days)
+    /// <summary>Whether the days grow: against yesterday's where that is a minute or more, else over two weeks; null: neither is a minute. As a phrase, and as a row.</summary>
+    private static (FactWords Said, FactLine Row)? Change(TimeSpan length, SunDays days)
     {
         TimeSpan On(int ahead) => days.On(days.Today.AddDays(ahead)).Length;
         var day = (int)(On(0) - On(-1)).TotalMinutes;
         var weeks = (int)(Minutes(On(14)) - length).TotalMinutes;
         var (more, yesterday) = day != 0 ? (day, true) : (weeks, false);
         const int Widest = 48;
-        return more == 0 ? null : FactHeld.Of(Say(more, yesterday), Say(Widest, true), Say(-Widest, true), Say(Widest, false), Say(-Widest, false));
+        if (more == 0)
+        {
+            return null;
+        }
+
+        var said = FactHeld.Of(Say(more, yesterday), Say(Widest, true), Say(-Widest, true), Say(Widest, false), Say(-Widest, false));
+        return (said, new FactLine(new FactRow(FactCard.Capital(said.Ways[^1]), FactValue.Plain(By(more)), FactValue.Figure(Span(more)))) { Keeps = true, Held = Span(Widest) });
+
+        string By(int minutes) => (yesterday ? Str.FactsSky_Since_Yesterday : Str.FactsSky_Within_TwoWeeks).Format(("span", Span(minutes)));
 
         static FactWords Say(int more, bool yesterday) => new(
             ((more > 0, yesterday) switch
@@ -312,6 +324,17 @@ public static class SunCards
             ],
         };
     }
+
+    /// <summary>"from 8:11 AM", the shortest without AM or PM: it is when it gets light.</summary>
+    private static FactWords Timed(Str words, TimeOnly time)
+    {
+        var said = LocaleFormat.Time(Strings.Current, time);
+        return new(words.Format(("time", said)), words.Format(("time", FactFigure.Read(said).Parts[0].Number)));
+    }
+
+    /// <summary>"light until 4:38 PM".</summary>
+    private static FactWords Until(TimeOnly time)
+        => new(Str.FactsSky_LightUntil.Format(("time", LocaleFormat.Time(Strings.Current, time))), FactSay.Until(time).Ways[0]);
 
     /// <summary>A time to go in whole minutes, rounded down; the last minute is one, never none.</summary>
     private static TimeSpan Whole(TimeSpan span) => TimeSpan.FromMinutes(Math.Max(1, Math.Floor(span.TotalMinutes)));

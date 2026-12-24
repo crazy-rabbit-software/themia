@@ -58,9 +58,9 @@ public sealed class MoonMetricTests
     {
         var card = Card(MoonTimeKind.Set, At(12, 23, 21));
 
-        Assert.StartsWith("up since ", Say(card.Context), StringComparison.Ordinal);
+        Assert.Contains("up since ", Say(card.Context), StringComparison.Ordinal);
         Assert.Equal(0, Assert.IsType<FactTrack>(card.Picture).Stretches[0].From);
-        Assert.StartsWith("tomorrow, in ", Say(card.Line!), StringComparison.Ordinal);
+        Assert.All(new[] { card.Line!, card.Tile!, card.Context }, said => Assert.StartsWith("tomorrow, ", Say(said), StringComparison.Ordinal));
     }
 
     [Fact]
@@ -77,7 +77,13 @@ public sealed class MoonMetricTests
             var today = Card(MoonTimeKind.NextFull, At(12, 24, hour, 30));
             Assert.Equal("Today", today.Figures[0].Text);
             Assert.Null(today.Note);
-            Assert.Contains("100% lit now", Say(today.Context), StringComparison.Ordinal);
+            Assert.StartsWith("up ", Say(today.Context), StringComparison.Ordinal);
+            Assert.DoesNotContain("lit", Say(today.Context), StringComparison.Ordinal);
+
+            // The other phase's card names it: "100% lit, shrinking" would be at odds with a moon that is full.
+            var other = Say(Card(MoonTimeKind.NextNew, At(12, 24, hour, 30)).Context);
+            Assert.Contains("Full moon today", other, StringComparison.Ordinal);
+            Assert.DoesNotContain("lit", other, StringComparison.Ordinal);
         }
 
         Assert.NotEqual("Today", Card(MoonTimeKind.NextFull, At(12, 25, 0, 30)).Figures[0].Text);
@@ -97,13 +103,16 @@ public sealed class MoonMetricTests
     }
 
     [Fact]
-    public void S22451_on_its_day_the_least_box_says_no_days_and_a_narrow_card_how_much_is_lit()
+    public void S22451_on_its_day_the_least_box_says_no_days_and_a_narrow_card_until_when_it_is_up()
     {
         var card = Card(MoonTimeKind.NextFull, At(12, 24, 12));
 
         Assert.Equal("Today", Assert.Single(card.Figures).Text);
         Assert.Equal("0d", card.Dot!.Text);
-        Assert.Contains("100% lit now", FactPlans.Texts(FactPlans.Of(card, 110, 100)));
+        Assert.Contains(FactPlans.Texts(FactPlans.Of(card, 110, 100)), t => t.StartsWith("Up ", StringComparison.Ordinal) || t.StartsWith("Until ", StringComparison.Ordinal));
+
+        // Every other day the count has its unit: a bare "14" is no answer.
+        Assert.Equal("14d", Card(MoonTimeKind.NextFull, At(12, 10, 12)).Dot!.Text);
     }
 
     [Theory]
