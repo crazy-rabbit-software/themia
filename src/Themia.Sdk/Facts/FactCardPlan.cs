@@ -2120,7 +2120,7 @@ public static class FactCardPlan
 
             var x = left + size + FamilySpace.S6;
             var beside = w - _s - x;
-            if (Fit([.. card.Names, .. card.Tags], beside, NameBody) is { } whole)
+            if (Fit([.. card.Names, .. names], beside, NameBody) is { } whole)
             {
                 Name(x, G(10), whole, FamilyType.Body, quiet: false);
             }
