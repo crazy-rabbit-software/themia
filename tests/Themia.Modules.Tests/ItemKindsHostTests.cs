@@ -17,7 +17,7 @@ public sealed class ItemKindsHostTests
     {
         Assert.True(ItemKinds.Has(new WidgetId("tasks")));
         Assert.True(ItemKinds.Has(new WidgetId("clipboard")));
-        Assert.True(ItemKinds.Has(new WidgetId("alarm")));
+        Assert.False(ItemKinds.Has(new WidgetId("alarm")));
         Assert.False(ItemKinds.Has(new WidgetId("gallery")));
 
         // [S-21050] One press over the whole card: nothing on it is an item.
