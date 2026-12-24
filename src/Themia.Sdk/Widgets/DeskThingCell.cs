@@ -23,7 +23,7 @@ public static class DeskThingCell
     /// <summary>The level's width where it stands in a line beside the words: a List's row.</summary>
     public const double RowLevel = 60;
 
-    /// <summary>[S-21773] The least width of a List's one-line row that draws the level: under it the answer alone.</summary>
+    /// <summary>[S-21773] The least width of a List's one-line row that draws the level (<see cref="Draw"/>): under it the answer alone.</summary>
     public const double CompactLevelFrom = 360;
 
     /// <summary>[S-21773] The least width of a List's two-line row that draws the level.</summary>
@@ -31,6 +31,9 @@ public static class DeskThingCell
 
     /// <summary>[S-21773] The least between the name and the answer on one line, and between the answer and the level after it.</summary>
     public const double Apart = FamilySpace.S3;
+
+    /// <summary>What the level takes of a row's words.</summary>
+    private const double LevelRoom = RowLevel + Apart;
 
     /// <summary>[S-21773] Whether the name and the answer share one line: the one-line row of a List.</summary>
     public static bool OneLine(DesktopLook look) => look.IsRow && look.Density == ItemDensity.Compact;
@@ -43,7 +46,8 @@ public static class DeskThingCell
     /// that both words share, and the answer's the same: <see cref="Share"/> parts it by the words.
     /// </summary>
     /// <param name="level">Whether the thing has a level now.</param>
-    public static DeskThingPlaces Of(DesktopLook look, double width, double height, bool level)
+    /// <param name="beside">Whether a List's row keeps the level's room beside its words (<see cref="Draw"/> says from where on).</param>
+    public static DeskThingPlaces Of(DesktopLook look, double width, double height, bool level, bool beside = true)
     {
         var side = look.IconSide;
         var line = FamilyType.CaptionLine;
@@ -53,24 +57,21 @@ public static class DeskThingCell
             var right = Math.Max(x, width - FamilySpace.Inset);
             if (OneLine(look))
             {
-                var wide = width >= CompactLevelFrom;
-
                 // An away thing's answer keeps the end it has beside a level.
-                var end = wide ? right - RowLevel - Apart : right;
+                var end = beside ? right - LevelRoom : right;
                 var title = FamilyType.BodyLine;
                 return new(
                     new(x, (height - title) / 2, end - x, title),
                     new(x, (height - line) / 2, end - x, line),
-                    level && wide ? new(right - RowLevel, (height - FamilyShape.Track) / 2, RowLevel, FamilyShape.Track) : null);
+                    level && beside ? new(right - RowLevel, (height - FamilyShape.Track) / 2, RowLevel, FamilyShape.Track) : null);
             }
 
             var top = (height - FamilyType.BodyLine - line) / 2;
             var under = top + FamilyType.BodyLine;
-            var shows = width >= RowLevelFrom;
             return new(
                 new(x, top, right - x, FamilyType.BodyLine),
-                new(x, under, (shows ? right - RowLevel - Apart : right) - x, line),
-                level && shows ? new(right - RowLevel, under + ((line - FamilyShape.Track) / 2), RowLevel, FamilyShape.Track) : null);
+                new(x, under, (beside ? right - LevelRoom : right) - x, line),
+                level && beside ? new(right - RowLevel, under + ((line - FamilyShape.Track) / 2), RowLevel, FamilyShape.Track) : null);
         }
 
         switch (look.Layout)
@@ -112,6 +113,55 @@ public static class DeskThingCell
                     level ? new((width - side) / 2, top + (2 * line) + DesktopCell.Gap, side, FamilyShape.Track) : null);
             }
         }
+    }
+
+    /// <summary>
+    /// The cell drawn: its places and what it says in them. [S-21774] A List's row draws its level from the width on at which the
+    /// words a narrower row said still stand whole beside it, so a wider row never says less.
+    /// </summary>
+    public static (DeskThingPlaces Places, string Name, DeskThingWord? Answer) Draw(
+        DesktopLook look, double width, double height, bool level, IReadOnlyList<string> names, IReadOnlyList<DeskThingWord> words, Func<string, double> name, Func<DeskThingWord, double> answer)
+    {
+        ArgumentNullException.ThrowIfNull(names);
+        ArgumentNullException.ThrowIfNull(name);
+        ArgumentNullException.ThrowIfNull(answer);
+        var places = Of(look, width, height, level, beside: false);
+        if (look.IsRow)
+        {
+            var one = OneLine(look);
+            var taken = one ? name(names[0]) + Apart : 0;
+            var needs = words.Where(w => !one || !w.OwnLine).Select(w => taken + answer(w)).ToList();
+            var least = (one ? CompactLevelFrom : RowLevelFrom) - (width - places.Answer!.Value.Width);
+            if (places.Answer.Value.Width >= LevelFrom(needs, least))
+            {
+                places = Of(look, width, height, level);
+            }
+        }
+
+        var (said, word) = Say(look, places, names, words, name, answer);
+        return (places, said, word);
+    }
+
+    /// <summary>
+    /// [S-21774] The words' room from which the level stands beside them: the least at which one of their wordings, which need
+    /// <paramref name="needs"/> (the longest first), fits with the level and no longer one would fit without it.
+    /// </summary>
+    private static double LevelFrom(List<double> needs, double least)
+    {
+        var from = double.PositiveInfinity;
+        var longer = double.PositiveInfinity;
+        foreach (var need in needs)
+        {
+            var at = Math.Max(least, need + LevelRoom);
+            if (at < longer)
+            {
+                from = at;
+            }
+
+            longer = Math.Min(longer, need);
+        }
+
+        return from;
     }
 
     /// <summary>
