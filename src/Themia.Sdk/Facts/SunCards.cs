@@ -37,7 +37,7 @@ public static class SunCards
         {
             Tags = tags ?? names,
             Dot = FactFigure.Of(tomorrow && until >= Long
-                ? Str.Timers_Short_Days.Format(("days", LocaleFormat.Integer(Strings.Current, 1)))
+                ? Formatting.Duration(Strings.Current, TimeSpan.FromDays(1), 1)
                 : ShortSpan.One(Strings.Current, until)) with { Held = FactHeld.Short(until).Held },
             Note = reason,
             Context = means,
