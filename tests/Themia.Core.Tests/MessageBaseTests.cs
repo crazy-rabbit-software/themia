@@ -276,6 +276,20 @@ public sealed class MessageBaseTests
         Assert.Equal(["No pictures here. Pick another.", "No pictures"], state.Wordings);
     }
 
+    [Theory]
+    [InlineData(KitScreenKind.Empty, "Nothing")]
+    [InlineData(KitScreenKind.NoMatch, "Nothing")]
+    [InlineData(KitScreenKind.Problem, "Failed")]
+    [InlineData(KitScreenKind.AccountsGone, "Signed out")]
+    [InlineData(KitScreenKind.SignInRequired, "Sign in")]
+    [InlineData(KitScreenKind.Forbidden, "Denied")]
+    public void S22523_a_screen_whose_widget_gave_no_short_words_has_its_kinds(KitScreenKind kind, string least)
+    {
+        var screen = new KitScreen(kind, "Pick or start a list kept on this PC.", false, []);
+        Assert.Equal(least, screen.ShorterIn(Locale.En)[^1]);
+        Assert.Equal(["No list"], (screen with { Shorter = ["No list"] }).ShorterIn(Locale.En));
+    }
+
     [Fact]
     public void S22525_the_sentence_wraps_between_its_words_and_no_line_is_cut()
     {

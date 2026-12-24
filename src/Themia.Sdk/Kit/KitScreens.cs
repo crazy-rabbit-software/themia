@@ -80,6 +80,17 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
     /// <summary>[S-22523] The sentence said shorter, longest first, for a card without the room for it; empty where only the sentence says it.</summary>
     public IReadOnlyList<string> Shorter { get; init; } = [];
 
+    /// <summary>[S-22523] <see cref="Shorter"/>, or for a screen whose widget gave none the shared words of its kind ("Nothing", "Failed").</summary>
+    public IReadOnlyList<string> ShorterIn(Locale locale) => Shorter.Count > 0 ? Shorter : Kind switch
+    {
+        KitScreenKind.Empty or KitScreenKind.NoMatch => [Strings.Get(locale, Str.Message_Nothing)],
+        KitScreenKind.Problem => [Strings.Get(locale, Str.Message_Failed)],
+        KitScreenKind.AccountsGone => [Strings.Get(locale, Str.Message_SignedOut)],
+        KitScreenKind.SignInRequired => [Strings.Get(locale, Str.Message_SignIn)],
+        KitScreenKind.Forbidden => FetchState.Shorter(locale, FetchStatus.Forbidden),
+        _ => [],
+    };
+
     /// <summary>The screen offers the grant page.</summary>
     public bool OffersGrant => Grant is not null;
 

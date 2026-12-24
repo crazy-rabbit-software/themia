@@ -18186,7 +18186,8 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-22523]** **A reason is a ladder of wordings**, longest first, each the same said shorter ("Can't reach the service", "No
   answer", "Failed"): `ItemListState.Shorter`, `KitScreen.Shorter`, `KitStated.Shorter`; without one the sentence is all of it. The
   shared ones are `FetchState.Shorter` and the area `Locales/message/`; the kit's screens, the Set up, the wait for the device's
-  location, the stopped card, the gallery and the visualizer have theirs. A wording no shorter than the one before it (a language's) is left
+  location, the stopped card, the gallery and the visualizer have theirs; a kit screen whose widget gave none has its kind's
+  ("Nothing", "Failed", "Signed out"; `KitScreen.ShorterIn`). A wording no shorter than the one before it (a language's) is left
   out. The tooltip and the screen reader have the whole sentence. Tests `MessageBaseTests.S22523_`.
 - **[S-22524]** **At the family's sizes, whatever the card's**: the sentence Body, or Caption where Body has no room; the detail
   Caption; the picture 32 over the sentence or 16 beside or over it, never without the whole sentence at Body. Only the shortest
