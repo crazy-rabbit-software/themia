@@ -156,6 +156,9 @@ public sealed class MeterSpanTests
 
         var filling = Track(Enumerable.Repeat(0.3, 720)).Read();
         Assert.Equal("Last 12m", MeterWords.Legend(Locale.En, filling));
+        var minute = full with { Seconds = 60, Filled = TimeSpan.FromSeconds(60) };
+        Assert.Equal("Peak 61% in the last minute", MeterWords.During(Locale.En, minute, "Peak 61%")[0].Text);
+        Assert.Equal("Last minute", MeterWords.Legend(Locale.En, minute));
         Assert.Equal("Peak 61% in the last 12m", MeterWords.During(Locale.En, filling, "Peak 61%")[0].Text);
         Assert.Equal("Last 15m", MeterWords.Legend(Locale.En, Track(Enumerable.Repeat(0.3, 3600), 900).Read()));
 
