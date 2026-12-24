@@ -46,4 +46,12 @@ public static class DevicePlaceRows
         DeviceLocationState.Unavailable => Str.Shell_Place_DeviceUnavailable.Text(),
         _ => Str.Shell_Place_DeviceLocating.Text(),
     };
+
+    /// <summary>[S-22523] <see cref="Sentence"/> said shorter, longest first.</summary>
+    public static IReadOnlyList<string> Shorter(DeviceLocationState waits) => waits switch
+    {
+        DeviceLocationState.Denied => [Str.Message_LocationOff.Text(), Str.Message_Off.Text()],
+        DeviceLocationState.Unavailable => [Str.Message_NoLocation.Text(), Str.Message_Missing.Text()],
+        _ => [Str.Message_Locating.Text()],
+    };
 }

@@ -9,6 +9,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
@@ -378,14 +379,17 @@ internal sealed partial class WidgetCard
         public FaultCard(WidgetCard owner, bool paused)
         {
             Paused = paused;
-            var full = paused ? Str.Shell_Card_Paused.Text() : Str.Shell_Card_Failed.Text();
-            var brief = paused ? Str.Shell_Card_PausedShort.Text() : Str.Shell_Card_FailedShort.Text();
-            var action = paused ? Str.Shell_Card_Start.Text() : Str.Common_Retry.Text();
-            var kind = paused ? StatusKind.Empty : StatusKind.Problem;
-            var glyph = paused ? Glyphs.Pause : Glyphs.Warning;
-            var said = full;
+            _message.Show(new ItemListState(
+                paused ? StatusKind.Empty : StatusKind.Problem,
+                paused ? Glyphs.Pause : Glyphs.Warning,
+                (paused ? Str.Shell_Card_Paused : Str.Shell_Card_Failed).Text(),
+                new ItemStateAction((paused ? Str.Shell_Card_Start : Str.Common_Retry).Text(), owner.Retry) { Glyph = paused ? Glyphs.Play : Glyphs.Refresh })
+            {
+                Shorter = paused
+                    ? [Str.Shell_Card_PausedShort.Text(), Str.Message_Paused.Text()]
+                    : [Str.Shell_Card_FailedShort.Text(), Str.Message_Stopped.Text()],
+            });
             Children.Add(_message);
-            Show(full);
 
             if (!paused && owner._fault is { } error)
             {
@@ -395,26 +399,7 @@ internal sealed partial class WidgetCard
                     e.Handled = true;
                     ShowDetails(_message, Describe(error), Report(kindId, error));
                 };
-            }
-
-            // Below 150 x 110 the short sentence.
-            SizeChanged += (_, e) =>
-            {
-                var text = e.NewSize.Width < 150 || e.NewSize.Height < 110 ? brief : full;
-                if (!string.Equals(text, said, StringComparison.Ordinal))
-                {
-                    said = text;
-                    Show(text);
-                }
-            };
-
-            void Show(string sentence)
-            {
-                _message.Show(kind, glyph, sentence, action, owner.Retry);
-                if (!paused && owner._fault is { } fault)
-                {
-                    ToolTipService.SetToolTip(_message, $"{sentence}\n{Describe(fault)}");
-                }
+                ToolTipService.SetToolTip(_message, $"{Str.Shell_Card_Failed.Text()}\n{Describe(error)}");
             }
         }
 

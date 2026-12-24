@@ -93,6 +93,36 @@ public static class FetchState
     };
 
     /// <summary>
+    /// [S-22523] <see cref="Message(FetchStatus)"/> said shorter, longest first, for a card without the room for the sentence;
+    /// none where it is short itself.
+    /// </summary>
+    public static IReadOnlyList<string> Shorter(FetchStatus status) => Shorter(Strings.Current, status);
+
+    /// <summary><see cref="Shorter(FetchStatus)"/> in <paramref name="locale"/>.</summary>
+    public static IReadOnlyList<string> Shorter(Locale locale, FetchStatus status)
+    {
+        Str[] words = status switch
+        {
+            FetchStatus.NotConfigured => [Str.Message_NotSetUp, Str.Shell_Setup_Button],
+            FetchStatus.Offline => [Str.Message_Offline],
+            FetchStatus.Unreachable => [Str.Message_NoAnswer, Str.Message_Failed],
+            FetchStatus.TimedOut => [Str.Message_TimedOut, Str.Message_Failed],
+            FetchStatus.RateLimited => [Str.Message_AskedOften, Str.Message_Waiting],
+            FetchStatus.BadResponse => [Str.Message_Unexpected, Str.Message_Failed],
+            FetchStatus.Empty => [Str.Message_Nothing],
+            FetchStatus.Refused => [Str.Message_Refused],
+            FetchStatus.SignInRequired => [Str.Message_SignIn],
+            FetchStatus.Forbidden => [Str.Message_NotAllowed, Str.Message_Denied],
+            FetchStatus.NotFound => [Str.Message_Missing],
+            _ => [],
+        };
+        return [.. words.Select(w => Strings.Get(locale, w))];
+    }
+
+    /// <summary>[S-22523] The whole ladder of <paramref name="status"/>, its sentence first: what a longer sentence about it falls back to.</summary>
+    public static IReadOnlyList<string> Wordings(Locale locale, FetchStatus status) => [Message(locale, status), .. Shorter(locale, status)];
+
+    /// <summary>
     /// Whether a status is worth trying again on a timer at all. A refused setting and an
     /// unconfigured widget are not: nothing about them changes until the user edits something, and
     /// retrying is pure noise in the log and on the wire. Neither is a sign-in only the user can

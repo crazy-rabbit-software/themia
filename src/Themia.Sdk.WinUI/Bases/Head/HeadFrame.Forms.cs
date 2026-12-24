@@ -31,7 +31,6 @@ public sealed partial class HeadFrame
     private bool _alone;
     private bool _up;
     private Func<HeadItem>? _least;
-    private bool _always;
     private IWidgetHost? _host;
     private ItemFace? _face;
     private readonly HashSet<MessageView> _messages = [];
@@ -46,12 +45,11 @@ public sealed partial class HeadFrame
     /// [S-20791] The room the body needs under a head, for a kind whose body is no list the frame knows, read at every size: a card
     /// with less gives the head's room to the body. A body with smaller forms of its own says so (<see cref="HeadItem.Own"/>) and
     /// is drawn at every size; for any other a card under it shows the headline, which needs the <paramref name="host"/>.
-    /// <paramref name="always"/>: a message in the body's place has the bar from the same box on, not from its own.
     /// </summary>
-    public void Least(Func<HeadItem> item, IWidgetHost? host = null, bool always = false)
+    public void Least(Func<HeadItem> item, IWidgetHost? host = null)
     {
         ArgumentNullException.ThrowIfNull(item);
-        (_least, _host, _always) = (item, host ?? _host, always);
+        (_least, _host) = (item, host ?? _host);
     }
 
     /// <summary>
@@ -92,7 +90,7 @@ public sealed partial class HeadFrame
     /// </summary>
     public Action<WidgetArea>? BodySized { get; set; }
 
-    /// <summary>[S-20790] A message came or went in the body.</summary>
+    /// <summary>[S-22528] A message came or went in the body: the bar stays as the box has it, the headline and the block over a list give way.</summary>
     void IHoldsMessage.Message(MessageView message, bool shown)
     {
         if (shown ? _messages.Add(message) : _messages.Remove(message))
@@ -134,14 +132,14 @@ public sealed partial class HeadFrame
     {
         var keeps = !_card.IsMeasured || _up || _opening is not null || _config.RolledUp || Head.Searching || Head.Renaming;
         _form = keeps ? HeadForm.Bar
-            : _takes is { } takes && _messages.Count == 0
+            : _takes is { } takes
             ? takes(new SizeDip(_card.Width, CardHeight)) ? HeadForm.Headline : _place == HeadPlace.Hidden ? HeadForm.Body : HeadForm.Bar
             : HeadForms.Fit(
                 _card.Width,
                 CardHeight,
                 HeadLayout.Height(_card.Grid(Raster), _place),
                 Head.TitleRoom,
-                _messages.Count > 0 && !_always ? HeadForms.Message : _least?.Invoke() ?? AnyBody);
+                _least?.Invoke() ?? AnyBody);
         Head.Mute = _messages.Count > 0;
         FitBlock();
         Stand();

@@ -1729,7 +1729,7 @@ One frame for the cards that answer a question from data over time (the weather,
   form, "--" only where no reason fits); under its title bar "--", secondary, over why. No figure, fact or graph. A real error is
   the message base in place of the face ([S-18672]).
 - **[S-21188]** The title bar is the lists' (`HeadFrame`), from 160 x 130; hidden by its setting the body moves up and the sentence names its subject.
-  A message in the face's place has the bar from the same box on (`HeadFrame.Least`, always). It is centred in what the card leaves it, the whole card
+  A message in the face's place has the bar from the same box on ([S-22528]). It is centred in what the card leaves it, the whole card
   without a bar: the frame's owner says it owns the card's top edge (`IWidgetTopEdge`), so no inset stands over it, and only a state panel, which lifts itself, stands the
   inset lower (`HeadLayout.MessageTop`). The frame lights the
   whole card as one while it opens something ([S-15745]); a kind has items (`HasItems`) and lights them itself only where equal rows stand under
@@ -11397,9 +11397,8 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
 - **[S-15784]** *(Retired 2026-12-09 by [S-17940]: a card of one row's height hid the state's line and kept a "--" row,
   so rss, notifications, recentFiles, contacts and clipboard said nothing at their least; `KitStateFit` is gone.)*
 - **[S-15796]** *(Retired 2026-12-09 by [S-17940]: the Accounts button no longer re-words with the width.)*
-- **[S-17940]** **A kit list's state is the message at every size, always saying why**: the stack where the card holds it, the
-  centred row where it does not, the line in a card one line tall (owner, 2026-12-10, WR-52: "V3 Stacked centred"); its sentence
-  whole in the tooltip, its action whole in a card that holds it.
+- **[S-17940]** **A kit list's state is the message at every size, always saying why** (owner, 2026-12-10, WR-52: "V3 Stacked
+  centred"), in the longest wording the card holds ([S-22520]..[S-22526]); its sentence whole in the tooltip.
 - **[S-17941]** **The state's rows are the list's own rows** *(retired 2026-12-10)*: the message stands in place of the rows
   (WR-44); no placeholder rows are drawn under it.
 - **[S-14260]** **A list's state stands in place of the list** ([S-18670]): the message in the list's box, under a tool line
@@ -14233,9 +14232,8 @@ What needs a manual pass is BAR-MENUS' ([S-3548]).
   message (scrolling past 240 DIPs) and **Copy**, which puts the widget's kind and the whole
   exception with its stack on the clipboard, through the log's redactor ([S-983]). The flyout is a
   windowed popup, never cut off at the card's edge (user
-  report, from when the surface's region traced the cards). Logged with the widget id and kind. Retry builds the view again in place. Below 150×110
-  DIP the Details go and the sentence shortens to "Stopped working."; on a row too narrow for the
-  sentence beside Retry the sentence goes ([S-6714]); Retry always stays. Safe mode's paused card
+  report, from when the surface's region traced the cards). Logged with the widget id and kind. Retry builds the view again in place. On a small
+  card the sentence shortens to "Stopped working.", then "Stopped", as every message's ([S-22522], [S-22523]). Safe mode's paused card
   ([S-890]) is the same row with the pause glyph, "Paused: …" and Start.
 - **[S-892]** ⚙ › General › Data › Reset all settings… (asked first, [S-3578]): the current state is written to
   `state.before-reset-<stamp>.json` beside the state file (if that fails nothing changes and an error
@@ -18173,18 +18171,38 @@ item base's machinery above draws them; what each base is stands in one place, t
   the card's whole box and never stands beside a face; the crash card is one too (its error the tooltip, Details on a
   right-click: a coordinator's call, the message has one action). Every state path draws it: the kit's panel, `ItemList`, the
   card's Set up, the forecast, the online readings, the calendar, the gallery, notes, the video stream, the visualizer.
-- **[S-18671]** **Stacked and centred** (owner, 2026-12-10, WR-52: "V3 Stacked centred"): the glyph (32) over the sentence (up
-  to two lines) over the detail over the action, centred on both axes; where that stack does not fit, the same parts as one
-  row as wide as they are, centred. Both at their natural size; a card that holds neither whole takes a form ([S-20790]).
-  `MessageLayout.Lay`; tests `MessageBaseTests.S18671_`.
-- **[S-20790]** **The message in a small card and in a large one** (WR-157). A card too small for the whole message takes a form
-  through `FormFit`, its parts leaving in one order: the detail line, the glyph, the action, at last the words, and then the
-  glyph stands alone, not the kind's own but what the message says (`MessageRules.Mark`: a failure's warning, a set-up's add, a
-  quiet one's info), its sentence the tip. Each form has its arrangements (a stack, a row, a
-  strip with the small glyph and the small button, the sentence on one line to eight); of those that say the same the first
-  that stands at its natural size, else the one with the larger type. The sentence wraps between its words, which the view measures, and is never cut; the action never stands
-  without it; nothing is drawn under the legible floor. A message is a note, not a reading, so it does not fill a card: in
-  one larger than 400 both ways it grows with it, to at most twice its type and half the card. Tests `MessageBaseTests.S20790_`.
+- **[S-18671]** *(Retired 2026-12-24, by [S-22525].)* The stack, else the row, at its natural size.
+- **[S-20790]** *(Retired 2026-12-24, by [S-22520]..[S-22528].)* The message's forms in a small card, and its growth in a large one.
+- **[S-22520]** **The message's forms** (the coordinator's rulings, 2026-12-24; WR-52: "V3 Stacked centred"): a stack, a line, the
+  words alone, the mark alone, each centred on both axes in the room it has: under a title bar the body, without one the whole
+  card, in a strip the strip's line. No room draws nothing. `MessageLayout.Lay`, pure; the view lays out what it says. Tests
+  `MessageBaseTests.S22520_`.
+- **[S-22521]** **Never an empty card**: from 20 x 20 up something legible stands. The mark (`MessageRules.Mark`: a failure's
+  warning, a set-up's add, a quiet one's info; never the kind's own glyph; 16, down to 12) stands alone only where no wording does.
+  Tests `MessageBaseTests.S22521_`.
+- **[S-22522]** **One ladder**: the mark, the reason from its shortest wording up to the whole sentence, the action, the picture,
+  the detail line. Each level says all the one before said, and the richest that fits is drawn, so a card that contains another
+  never says less. Tests `MessageBaseTests.S22522_` (every box from 20 to 800, both ways).
+- **[S-22523]** **A reason is a ladder of wordings**, longest first, each the same said shorter ("Can't reach the service", "No
+  answer", "Failed"): `ItemListState.Shorter`, `KitScreen.Shorter`, `KitStated.Shorter`; without one the sentence is all of it. The
+  shared ones are `FetchState.Shorter` and the area `Locales/message/`; the kit's screens, the Set up, the wait for the device's
+  location, the stopped card, the gallery and the visualizer have theirs. A wording no shorter than the one before it (a language's) is left
+  out. The tooltip and the screen reader have the whole sentence. Tests `MessageBaseTests.S22523_`.
+- **[S-22524]** **At the family's sizes, whatever the card's**: the sentence Body, or Caption where Body has no room; the detail
+  Caption; the picture 32 over the sentence or 16 beside or over it, never without the whole sentence at Body. Only the shortest
+  wording goes under Caption, to 9 at the least. A large card leaves bare room round the message; nothing in it grows. Tests
+  `MessageBaseTests.S22524_`.
+- **[S-22525]** **Its arrangements**: the stack under the 32 picture, else one line with the 16 one, else the stack with that; the
+  sentence on as few lines as fit, eight at most, broken between its words, never cut. Tests `MessageBaseTests.S22525_`.
+- **[S-22526]** **The action's words are never cut**: its button, the thin row item's small one, a shorter label
+  (`ItemStateAction.Shorter`), then a square with its glyph (`Glyph`), and it stands only beside the whole sentence. Tests
+  `MessageBaseTests.S22526_`.
+- **[S-22527]** **Loading is quiet**: the word at the secondary text level, no strong weight, never an ellipsis alone ([S-18672]).
+- **[S-22528]** **A title bar does not follow the state** (the coordinator's ruling, 2026-12-24): whether a card shows its bar is
+  the box's and the body's item's alone ([S-20791]), the same with the kind's face and with a message, for the bar says which
+  widget it is that failed. Under it the message says the wording the body holds; where the face stands without a bar, or as the
+  headline, the message has the whole card. A message handed to the frame (`HeadFrame.Message`) begins at the bar's foot, without
+  one at the card's edge. Tests `MessageBaseTests.S22528_`.
 - **[S-20791]** **What a widget with a title bar gives up, in one order** (WR-157): the search button, then the title bar, then
   the body. The title bar stands while an item of the body (`HeadItem`: `ItemList.Need`, `KitList.Need`; two where the row has
   no room for more than its name, three where only a column of leads fits that
@@ -18192,8 +18210,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   under one item shows the headline ([S-20793]). By the box and the item's size alone, never by the count, so nothing moves while a
   list loads; the bar stays while a card glides open. `HeadForms.Fit`. A body that is no list says the room of its
   smallest form worth a title bar (`HeadFrame.Least`; the curve's two days with their highs); with smaller forms of its own
-  (`HeadItem.Own`) it is drawn under it too, in the whole box, in place of the headline. A message needs two lines of its
-  sentence under the bar (`HeadForms.Message`). Tests `HeadFormsTests.S20791_`.
+  (`HeadItem.Own`) it is drawn under it too, in the whole box, in place of the headline. A message
+  changes nothing of it ([S-22528]). Tests `HeadFormsTests.S20791_`.
 - **[S-20792]** **The title bar's line** (WR-157): the search leaves before the title loses anything, then the chevron, then the
   title's type goes down to 9, and only a title wider than that is cut. Rolled up, the overview leaves after the
   chevron; under seven letters of the title the row says the overview alone in its middle: the icons that fit, or the count, or its

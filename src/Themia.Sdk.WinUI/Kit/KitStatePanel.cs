@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
+using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Sdk.Bases.Message;
@@ -76,10 +77,10 @@ public sealed partial class KitStatePanel : Grid
     {
         ArgumentNullException.ThrowIfNull(screen);
         var @case = MessageRules.Of(screen);
-        (string Label, Action Run)? fix = screen.Fix is { } own ? (own.Label, own.Run)
-            : @case == MessageCase.Problem && Retry is { } retry ? (Str.Common_Retry.Text(), retry)
+        ItemStateAction? fix = screen.Fix is { } own ? new ItemStateAction(own.Label, own.Run) { Glyph = own.Glyph }
+            : @case == MessageCase.Problem && Retry is { } retry ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh }
             : null;
-        return Stated(screen.Sentence, screen.OffersAccounts, screen.Grant, fix, MessageRules.Tone(@case), screen.Details);
+        return Stated(screen.Sentence, screen.OffersAccounts, screen.Grant, fix, MessageRules.Tone(@case), screen.Details) with { Shorter = screen.Shorter };
     }
 
     public void Hide()
@@ -104,15 +105,14 @@ public sealed partial class KitStatePanel : Grid
     /// the grant page, else the widget's own.
     /// </summary>
     public ItemListState Stated(string message, bool offerAccounts, Uri? grant = null, (string Label, Action Run)? action = null, bool problem = false, IReadOnlyList<string>? details = null)
-        => Stated(message, offerAccounts, grant, action, problem ? StatusKind.Problem : offerAccounts ? StatusKind.Setup : StatusKind.Empty, details);
+        => Stated(message, offerAccounts, grant, action is { } own ? new ItemStateAction(own.Label, own.Run) : null, problem ? StatusKind.Problem : offerAccounts ? StatusKind.Setup : StatusKind.Empty, details);
 
-    private ItemListState Stated(string message, bool offerAccounts, Uri? grant, (string Label, Action Run)? action, StatusKind tone, IReadOnlyList<string>? details)
+    private ItemListState Stated(string message, bool offerAccounts, Uri? grant, ItemStateAction? own, StatusKind tone, IReadOnlyList<string>? details)
     {
         ArgumentNullException.ThrowIfNull(message);
-        ItemStateAction? way = offerAccounts ? new ItemStateAction(Str.WidgetUi_AccountsLabel.Text(), OpenAccounts)
-            : grant is { } page ? new ItemStateAction(Str.Kit_GrantPage.Text(), () => OpenGrant(page))
-            : action is { } own ? new ItemStateAction(own.Label, own.Run)
-            : null;
+        ItemStateAction? way = offerAccounts ? new ItemStateAction(Str.WidgetUi_AccountsLabel.Text(), OpenAccounts) { Glyph = Glyphs.Contact }
+            : grant is { } page ? new ItemStateAction(Str.Kit_GrantPage.Text(), () => OpenGrant(page)) { Shorter = Str.Message_Allow.Text(), Glyph = Glyphs.Shield }
+            : own;
         return new ItemListState(tone, _glyph, message, way, details);
     }
 

@@ -39,7 +39,7 @@ public enum MessageCase
 public static class MessageRules
 {
     /// <summary>
-    /// [S-20790] The mark of a message with no room for its words: a failure's warning, a set-up's add, a quiet one's info. Never the
+    /// [S-22521] The mark of a message with no room for its words: a failure's warning, a set-up's add, a quiet one's info. Never the
     /// kind's own glyph, which would read as a face (a habit tracker's tick as "all done").
     /// </summary>
     public static string Mark(StatusKind kind) => kind switch

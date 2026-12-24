@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -21,10 +22,10 @@ internal sealed partial class SetupPrompt : Grid
 {
     private readonly MessageView _message = new() { Margin = default };
 
-    public SetupPrompt(string glyph, string sentence, Action open)
+    public SetupPrompt(string glyph, string sentence, IReadOnlyList<string> shorter, Action open)
     {
         ArgumentNullException.ThrowIfNull(open);
-        _message.Show(new ItemListState(StatusKind.Setup, glyph, sentence, new ItemStateAction(Str.Shell_Setup_Button.Text(), open)));
+        _message.Show(new ItemListState(StatusKind.Setup, glyph, sentence, new ItemStateAction(Str.Shell_Setup_Button.Text(), open) { Glyph = Glyphs.Add }) { Shorter = shorter });
         Children.Add(_message);
     }
 }

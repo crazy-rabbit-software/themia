@@ -54,9 +54,6 @@ public static class HeadForms
     /// <summary>[S-20791] The fewest marks that read as a column of them: fewer say less than the headline.</summary>
     public const int Marks = 3;
 
-    /// <summary>[S-20791] A message in the body: two lines of its sentence, worth more than a title over its mark.</summary>
-    public static readonly HeadItem Message = new(8 * FamilySpace.S3, 4 * FamilySpace.S3, Own: true);
-
     /// <summary>
     /// [S-21610] Whether a card <paramref name="width"/> by <paramref name="height"/> is a list, its title bar over its items: from 160 wide and 100 tall,
     /// a narrow one from 110 wide and 200 tall. Smaller is the kind's small forms (<c>HeadFrame.SmallFace</c>).

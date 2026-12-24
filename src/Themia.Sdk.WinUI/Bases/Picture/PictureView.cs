@@ -247,10 +247,10 @@ public sealed partial class PictureView : Grid
         _ground.Visibility = Visibility.Collapsed;
     }
 
-    /// <summary>[S-18714] Say a <paramref name="kind"/> message led by <paramref name="glyph"/>, with its one action where it has one.</summary>
-    public void Say(StatusKind kind, string glyph, string sentence, string? action = null, Action? run = null)
+    /// <summary>[S-18714] Say a <paramref name="kind"/> message led by <paramref name="glyph"/>, with its one action where it has one; <paramref name="shorter"/>: the sentence said shorter, longest first.</summary>
+    public void Say(StatusKind kind, string glyph, string sentence, string? action = null, Action? run = null, IReadOnlyList<string>? shorter = null)
     {
-        _message.Show(kind, glyph, sentence, action, run);
+        _message.Show(kind, glyph, sentence, action, run, shorter: shorter);
         _ground.Visibility = Visibility.Collapsed;
     }
 
