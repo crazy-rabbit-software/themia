@@ -53,11 +53,10 @@ public sealed class DiskCardTests
         var both = Card(DiskRole.Both, Busy()).Directions;
         Assert.Equal((83 * Mb, 24 * Mb), (both[0].Plot!.Span.Highest, both[1].Plot!.Span.Highest));
         Assert.All(both, d => Assert.Null(d.Plot!.Top));
-        Assert.Equal("Peak at " + LocaleFormat.Time(Locale.En, new TimeOnly(9, 53)), both[0].PeakAt);
-        Assert.Equal("Peak at " + LocaleFormat.Time(Locale.En, new TimeOnly(10, 32)), both[1].PeakAt);
-        Assert.Equal([("Average", "3.0 MB/s"), ("Read", "10.6 GB")], Said(both[0].Rows));
-        Assert.Equal([("Average", "1.0 MB/s"), ("Written", "3.5 GB")], Said(both[1].Rows));
-        Assert.Equal(["10.6 GB read", "3.5 GB written"], both.Select(d => d.Moved));
+        Assert.Equal("Peak at " + LocaleFormat.Time(Locale.En, new TimeOnly(9, 53)), both[0].PeakAt.Text);
+        Assert.Equal("Peak at " + LocaleFormat.Time(Locale.En, new TimeOnly(10, 32)), both[1].PeakAt.Text);
+        Assert.Equal([("Read", "10.6 GB"), ("Average", "3.0 MB/s")], Said(both[0].Rows));
+        Assert.Equal([("Written", "3.5 GB"), ("Average", "1.0 MB/s")], Said(both[1].Rows));
     }
 
     [Theory]
@@ -71,7 +70,7 @@ public sealed class DiskCardTests
         Assert.Empty(card.Directions);
         Assert.Equal((context, aside), (card.Contexts[0].Text, card.Asides[0].Text));
         Assert.Equal([(other, rate), (drive, its)], Said(card.Rows).Skip(1));
-        Assert.Equal("Data (D:)", card.Rows[^1].Short);
+        Assert.Equal("Data (D:)", Assert.Single(card.Rows[^1].Fact.Shorter));
     }
 
     [Fact]
@@ -92,7 +91,22 @@ public sealed class DiskCardTests
         var track = new MeterSpanTrack(3600, 1);
         track.Take(values, values.Length);
         var card = Card(DiskRole.Read, Busy() with { Now = new DiskRates(0, Mb), Read = track.Read() });
-        Assert.Equal(("0", "Quiet for 3 min", "Quiet"), (card.Figure.Value, card.Contexts[0].Text, card.Contexts[^1].Text));
+        Assert.Equal(("0", "Quiet for 3m", "Quiet"), (card.Figure.Value, card.Instead[0].Text, card.Instead[^1].Text));
+    }
+
+    [Theory]
+    [InlineData(DiskRole.Both)]
+    [InlineData(DiskRole.Read)]
+    [InlineData(DiskRole.Write)]
+    public void S21414_the_card_is_laid_alike_whatever_the_rates_are_now(object role)
+    {
+        // A drive that starts to work must not change what its card says: every live figure is held at the widest it can be.
+        static string Held(MeterFacts card) => string.Join('|', card.Directions.Select(d => d.Figure).Append(card.Figure).Select(f => f.Held + f.HeldUnit)
+            .Concat(card.Rows.Concat(card.Directions.SelectMany(d => d.Rows.Concat(d.Others))).Select(r => r.Held))
+            .Concat(card.Contexts.Concat(card.Asides).Concat(card.Directions.SelectMany(d => d.Contexts)).Select(c => c.Held)));
+        Assert.Equal(
+            Held(Card((DiskRole)role, Busy())),
+            Held(Card((DiskRole)role, Busy() with { Now = new DiskRates(888 * Mb, 0), Read = Hour(90 * Mb, 888 * Mb, 5, 888 * Mb), Write = Hour(0, 300_000, 5, 0), Others = [new("Data (D:)", new DiskRates(777 * Mb, 12))] })));
     }
 
     [Fact]
@@ -112,7 +126,7 @@ public sealed class DiskCardTests
         Assert.Null(waiting.Plot);
 
         var gone = Card((DiskRole)role, new DiskShown("E:", string.Empty, null, MeterSpan.Empty, MeterSpan.Empty) { Reason = "Drive E: is not answering" });
-        Assert.Equal(["Drive E: is not answering", "Not connected"], gone.Contexts.Select(c => c.Text));
+        Assert.Equal("Drive E: is not answering", Assert.Single(gone.Contexts).Text);
         Assert.Contains("(E:)", gone.Title, StringComparison.Ordinal);
     }
 

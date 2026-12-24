@@ -124,21 +124,19 @@ internal static class DiskCard
         var direction = new MeterDirection(word, (role == DiskRole.Read ? DiskStr.Disk_ReadMark : DiskStr.Disk_WriteMark).Text(locale), rate, MeterWords.RateFigure(locale, rate))
         {
             Contexts = MeterWords.Direction(locale, span, word, MeterWords.Rate(locale, span.Highest), MeterWords.RateHeld(locale)),
-            Others = [.. shown.Others.Select(o => MeterRow.Thing(o.Name, MeterWords.Rate(locale, Rate(role, o.Rates))))],
+            Others = [.. shown.Others.Select(o => MeterRow.Thing(o.Name, MeterWords.Rate(locale, Rate(role, o.Rates))) with { Held = MeterWords.RateHeld(locale) })],
         };
         if (!span.HasReadings)
         {
             return direction;
         }
 
-        var moved = MeterWords.Amount(locale, span.Moved);
         return direction with
         {
-            Moved = Moved(locale, role, moved),
             Rows =
             [
-                MeterRow.Of(Strings.Get(locale, Str.Readings_AverageRow), MeterWords.Rate(locale, span.Average)),
-                MeterRow.Of((role == DiskRole.Read ? DiskStr.Disk_ReadRow : DiskStr.Disk_WrittenRow).Text(locale), moved),
+                MeterRow.Of((role == DiskRole.Read ? DiskStr.Disk_ReadRow : DiskStr.Disk_WrittenRow).Text(locale), MeterWords.Amount(locale, span.Moved)) with { Held = MeterWords.AmountHeld(locale) },
+                MeterWords.AverageRow(locale, MeterWords.Rate(locale, span.Average), MeterWords.RateHeld(locale)),
             ],
             Plot = new MeterPlot(span) { Floor = Floor },
             PeakAt = MeterWords.PeakAt(locale, span, now),
@@ -164,26 +162,26 @@ internal static class DiskCard
         }
 
         // At rest what was moved stands back: how long it has been still is what the 0 means.
-        var quiet = MeterWords.Quiet(locale, span);
-        MeterWording moved = Moved(locale, role, MeterWords.Amount(locale, span.Moved));
-        var peak = MeterWords.Peak(locale, MeterWords.Rate(locale, span.Highest), MeterWords.RateHeld(locale));
+        var moved = new MeterWording(Moved(locale, role, MeterWords.Amount(locale, span.Moved)), Moved(locale, role, MeterWords.AmountHeld(locale)));
+        var held = MeterWords.RateHeld(locale);
+        var peak = MeterWords.Peak(locale, MeterWords.Rate(locale, span.Highest), held);
         var other = role == DiskRole.Read ? DiskRole.Write : DiskRole.Read;
         return facts with
         {
-            Contexts = quiet.Count > 0 ? quiet : MeterWords.During(locale, span, moved),
-            LegendContexts = quiet.Count > 0 ? null : MeterWords.During(locale, span, moved, alone: false),
+            Contexts = MeterWords.During(locale, span, moved),
+            Instead = MeterWords.Quiet(locale, span),
             Asides = MeterWords.During(locale, span, peak),
             Plot = new MeterPlot(span) { Floor = Floor },
             LegendStart = MeterWords.Legend(locale, span),
             LegendEnds = MeterWords.LegendEnds(locale, span, peak, now),
             Rows =
             [
-                MeterWords.AverageRow(locale, span, MeterWords.Rate(locale, span.Average)),
-                MeterRow.Of((other == DiskRole.Read ? DiskStr.Disk_ReadingNow : DiskStr.Disk_WritingNow).Text(locale), MeterWords.Rate(locale, Rate(other, rates)), (other == DiskRole.Read ? DiskStr.Disk_Reading : DiskStr.Disk_Writing).Text(locale)),
+                MeterWords.AverageRow(locale, MeterWords.Rate(locale, span.Average), held),
+                MeterRow.Of((other == DiskRole.Read ? DiskStr.Disk_ReadingNow : DiskStr.Disk_WritingNow).Text(locale), MeterWords.Rate(locale, Rate(other, rates)), (other == DiskRole.Read ? DiskStr.Disk_Reading : DiskStr.Disk_Writing).Text(locale)) with { Held = held },
                 .. shown.Others.Select(o => MeterRow.Of(
                     (role == DiskRole.Read ? DiskStr.Disk_OtherReading : DiskStr.Disk_OtherWriting).Format(locale, ("drive", o.Name)),
                     MeterWords.Rate(locale, Rate(role, o.Rates)),
-                    o.Name)),
+                    o.Name) with { Held = held }),
             ],
         };
     }
@@ -195,7 +193,7 @@ internal static class DiskCard
     {
         ShortTitles = ShortTitles(locale, role, shown.Letter),
         Bare = shown.Now is null,
-        Contexts = shown.Now is not null ? [] : shown.Reason is { Length: > 0 } reason ? [reason, DiskStr.Disk_NotConnected.Text(locale)] : [Strings.Get(locale, Str.Readings_Waiting)],
+        Contexts = shown.Now is not null ? [] : shown.Reason is { Length: > 0 } reason ? [reason] : [Strings.Get(locale, Str.Readings_Waiting)],
     };
 
     private static MeterSpan SpanOf(DiskRole role, DiskShown shown) => role == DiskRole.Read ? shown.Read : shown.Write;
