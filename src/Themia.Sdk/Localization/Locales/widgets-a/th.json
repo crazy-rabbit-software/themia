@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "เหลือง",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "ไม่สามารถอ่านปฏิทินได้ ดูที่ themia.log",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "อัตโนมัติ",
   "widgetsA.calendar.settings.colorOf": "สีของ {name}",
   "widgetsA.calendar.settings.colors": "สีปฏิทิน",

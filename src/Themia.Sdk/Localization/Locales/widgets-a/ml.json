@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "മഞ്ഞ",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "കലണ്ടർ വായിക്കാനായില്ല. themia.log കാണുക.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "സ്വയമേവ",
   "widgetsA.calendar.settings.colorOf": "{name} നിറം",
   "widgetsA.calendar.settings.colors": "കലണ്ടർ നിറങ്ങൾ",

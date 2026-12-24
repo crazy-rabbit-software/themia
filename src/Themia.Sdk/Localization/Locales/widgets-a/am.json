@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "ቢጫ",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "ቀን መቁጠሪያውን ማንበብ አልተቻለም። themia.logን ይመልከቱ።",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "ራስ-ሰር",
   "widgetsA.calendar.settings.colorOf": "የ{name} ቀለም",
   "widgetsA.calendar.settings.colors": "የቀን መቁጠሪያ ቀለሞች",

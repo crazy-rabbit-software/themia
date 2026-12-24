@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "पिवळा",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "कॅलेंडर वाचता आले नाही. themia.log पहा.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "स्वयंचलित",
   "widgetsA.calendar.settings.colorOf": "{name} रंग",
   "widgetsA.calendar.settings.colors": "कॅलेंडर रंग",

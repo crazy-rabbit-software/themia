@@ -9,7 +9,7 @@ namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
 /// [S-7060] How a kit list draws its items: one item as the family's Row block ([S-6711]). The list is the shell around
-/// the rows and knows no look: it lays them (a scroll of whole rows at their one fixed size, pages, or the check layout),
+/// the rows and knows no look: it lays them (a scroll of whole rows at their one fixed size, or the check layout),
 /// wraps each in the item that takes the pointer, the menu, the keys and the focus ring, and says what is on screen.
 /// The kit's own looks are <see cref="KitRichLook"/> (the rich, two-line and one-line rows), <see cref="KitTableLook"/>
 /// and <see cref="KitCheckLook"/>, one per <see cref="KitRowLook"/>
@@ -36,8 +36,8 @@ public interface IKitLook
     {
     }
 
-    /// <summary>[S-7035] [S-784] A group's heading over its first row: one of the rows that tile the list, its text BodyStrong secondary.</summary>
-    FrameworkElement Heading(KitGroup group, KitDraw draw) => SectionHeading.Make(group.Heading ?? string.Empty, draw.Plan.HeadingHeight, group.Selected);
+    /// <summary>[S-784] A group's heading over its first row: one of the rows that tile the list, its text BodyStrong secondary.</summary>
+    FrameworkElement Heading(KitGroup group, KitDraw draw) => SectionHeading.Make(group.Heading ?? string.Empty, draw.Plan.HeadingHeight);
 
     /// <summary>[S-597] An item's check flipped on screen before its write (the check look's optimistic tick).</summary>
     void Toggled(FrameworkElement check, KitItem item, bool done)

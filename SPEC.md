@@ -1989,21 +1989,9 @@ The shared parts a list widget is built from, and the rules they keep (design an
   message's glyph, secondary. `Line` holds the same row to one line (a compact style:
   `KitChoices.OneLine`). An item's tone colours its time (Caution, Critical) and its lead; the accent
   never colours a text, and no bar marks a row. Times are re-labelled without rebuilding a row.
-- **[S-7035]** `KitOverflow.Page`: pages of the rows that fit whole, never scrolled: a
-  page is the plan's columns filled one after the other, each group's heading (one row of 28,
-  BodyStrong secondary; a day's: "Today", "Tomorrow" with the date where the line holds it whole,
-  else the date, [S-2716]; primary for the selected day, [S-3622]) over its first row and again over
-  a column that starts mid-group; the first group's heading at every height (WR-4); at least one row per column, so paging always moves. The widget turns the page
-  (`KitList.Page`); the cursor takes the page with it.
-- **[S-15783]** **A page's next row is cut by the foot** (docs/WIDGET-RULES.md WR-4: "the last item will be cutoff to some
-  extent then"; WR-5): where a page's last column leaves room under its whole lines and more items follow, the next
-  page's first line (its group's heading where one starts there, else its row) stands in that room, cut by the card's
-  foot (`KitPages.Room`), never the room left empty while more follow; it is the next page's: a click on it is that
-  item's and the cursor reaching it turns the page. Before, a page ended on its last whole row and up to a row's room
-  stood empty under it (the calendar's agenda, the week's chosen day). Tests `KitPagesTests.S15783_`.
-- **[S-2280]** An item in no group (`KitItem.Group` null) has no heading over it, on a page's first
-  row or a column's: its rows are the column's whole height (the week's chosen day, under its
-  strip, which names the day already).
+- **[S-7035]** *(Retired 2026-12-24: no list is paged since the agenda scrolls, [S-21898]; `KitOverflow`, `KitPages` and `KitDays` are gone.)*
+- **[S-15783]** *(Retired 2026-12-24 with the pages, [S-7035]; the foot cuts a scrolled list's last item, [S-14810].)*
+- **[S-2280]** An item in no group (`KitItem.Group` null) has no heading over it: its rows start at the list's top.
 - **[S-7036]** *(Retired 2026-12-24 by [S-21616]: the `Schedule` look is gone; the agenda and the meetings draw the one event row, [S-21872], in the
   shared list.)*
 - **[S-7037]** The `Check` look (Tasks' ladder, [S-780]..[S-784], as the kit's, `KitChecks`): a Row
@@ -5997,13 +5985,13 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
   "28 Sep – 4 Oct", "Sun 4 Oct", "2026"; a one-day week reads like a day); the agenda's is the
   widget's name.
 - **[S-569]** Back / forward step a month (day clamped), the week's period ([S-2719]), day or year (29 Feb clamped); the
-  agenda pages its rows ([S-2709]). They are the header's two buttons ([S-7064], 24 with 16 glyphs;
+  agenda turns by its days ([S-21898]). They are the header's two buttons ([S-7064], 24 with 16 glyphs;
   a narrow header folds them from the last). Today is the card menu's line while today is off
-  screen (the agenda: past its first page) and the T key, no third header button (the header holds
+  screen (the agenda: past its first items) and the T key, no third header button (the header holds
   two). The widget follows today across midnight until the user pages away.
 - **[S-570]** A day lists birthdays, then all-day events, then timed ones by start; an all-day
   event covers [first, end); a timed one shows on every local day it overlaps.
-- **[S-571]** Agenda: grouped by day ("Today", "Tomorrow", "Mon 5 Oct"; [S-2716]), at most `agendaCount`
+- **[S-571]** Agenda: grouped by day ([S-21898]), at most `agendaCount`
   entries within its date range ([S-3636]); an event spanning several days is listed under each day it covers (classic #155), one
   still running from before from today on; timed events already over are left out. A timed event's
   row shows that day's part of it (18:00–00:00, "All day" for a day it covers whole, 00:00–10:00).
@@ -7886,11 +7874,7 @@ partial per layout), `CalendarData.cs` (the data seam), `ContactsView.cs`.
   week); Home today; Enter the cursor day's first event (the agenda page's first; none in the year).
   The header's arrows show in every style (the header folds them where it is short of room, [S-11540]).
 - **[S-2711]** *(Retired: one widget with five layout states; each calendar style has its own renders, [S-3606].)*
-- **[S-2716]** Agenda day headings (`CalendarFit.AgendaHeading`): today and tomorrow are "Today" and
-  "Tomorrow", any other day its date ("Tue, Oct 6"). Where the heading line holds the longest
-  dated heading the language writes (every weekday and month, `AgendaHeadingDated`), the two named
-  days carry their date too ("Today · Sun, Oct 4"); else the word alone (concise first), so the
-  date never comes and goes with the day of the week.
+- **[S-2716]** *(Retired 2026-12-24: today has no heading, a later day's is the item list's, [S-21898].)*
 - **[S-2717]** *(Retired 2026-12-24 with the timeline's blocks: [S-21886], [S-21893].)*
 - **[S-2718]** *(Retired 2026-12-24: the all-day events are the board's line, [S-21886].)*
 - **[S-2719]** Week days (`CalendarRules.WeekFirst`, `WeekStep`): the week shows as many day columns as its card's
@@ -10841,8 +10825,7 @@ edges touch and they are grouped together"). There are no groups ([S-2450]). A d
   themselves. they should reuse more of the same components"). A heading inside a card over a section of rows (a day
   of the agenda and the schedule, a day of the week planner, a list's done group) is one kit part,
   `SectionHeading.Make`: one row of 28 stretched as its list's rows are, BodyStrong, secondary (primary for the
-  current one: today, the chosen day), the row's side inset. Three copies (`KitList.Paged`, `KitList.Checked`, the
-  week planner) are one.
+  current one: today), the row's side inset. The copies (`KitList.Checked`, the week planner) are one.
 - **[S-12813]** **Missing data draws the default, never nothing** (owner, 2026-11-19: "even if there is no rain in the
   next two hours or even if there is no cpu data available it should show the default values in the graph and not
   just not show the graph. for both cases. also for other widgets"). A shared part never vanishes because its data is

@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "Sarı",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Takvim okunamadı. themia.log dosyasına bakın.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "Otomatik",
   "widgetsA.calendar.settings.colorOf": "Renk: {name}",
   "widgetsA.calendar.settings.colors": "Takvim renkleri",

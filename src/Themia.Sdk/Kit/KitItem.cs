@@ -129,8 +129,7 @@ public readonly record struct KitWhen
 /// A group: a day (its heading written by the kit) or a named key whose heading the rules give (a
 /// repository, a project).
 /// </summary>
-/// <param name="Selected">[S-3622] The group stands out (the day selected on the view): its heading in the accent.</param>
-public readonly record struct KitGroup(string Key, string? Heading = null, DateOnly? Day = null, bool Selected = false);
+public readonly record struct KitGroup(string Key, string? Heading = null, DateOnly? Day = null);
 
 /// <summary>
 /// The line above a list ("main · checks passing"). <paramref name="Fraction"/> draws the thin

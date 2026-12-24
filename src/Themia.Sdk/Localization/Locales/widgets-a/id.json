@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "Kuning",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Tidak dapat membaca kalender. Lihat themia.log.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "Otomatis",
   "widgetsA.calendar.settings.colorOf": "Warna {name}",
   "widgetsA.calendar.settings.colors": "Warna kalender",

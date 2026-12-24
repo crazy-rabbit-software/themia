@@ -257,7 +257,7 @@ public static class CalendarRules
     /// <summary>
     /// [S-569] The anchor one step back or forward: a month (the day clamped to the shorter month),
     /// the week calendar's period ([S-2719]), a day or a year (29 February clamped to the 28th). The
-    /// agenda pages through its rows ([S-2709]), not its dates, so its anchor does not move.
+    /// agenda is a list, scrolled to its days ([S-21898]), so its anchor does not move.
     /// </summary>
     public static DateOnly Step(CalendarStyle view, DateOnly anchor, int direction, CalendarPeriod span) => view switch
     {
@@ -271,7 +271,7 @@ public static class CalendarRules
     /// <summary>
     /// [S-569] Whether a day is in the period on screen, so the today button hides when it would do
     /// nothing. A month counts only its own days, not the neighbours' that pad its weeks; the agenda
-    /// always holds today (its paging is by rows, [S-2709]).
+    /// always holds today (one list from today on, [S-21898]).
     /// </summary>
     public static bool InView(CalendarStyle view, DateOnly anchor, DateOnly today, CalendarPeriod span, DateOnly day)
     {

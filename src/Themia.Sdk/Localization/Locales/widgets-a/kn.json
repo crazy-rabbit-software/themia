@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "ಹಳದಿ",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "ಕ್ಯಾಲೆಂಡರ್ ಓದಲು ಆಗಲಿಲ್ಲ. themia.log ನೋಡು.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "ಸ್ವಯಂಚಾಲಿತ",
   "widgetsA.calendar.settings.colorOf": "{name} ಬಣ್ಣ",
   "widgetsA.calendar.settings.colors": "ಕ್ಯಾಲೆಂಡರ್ ಬಣ್ಣಗಳು",

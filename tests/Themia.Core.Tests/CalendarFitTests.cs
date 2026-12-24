@@ -13,9 +13,6 @@ namespace Themia.Core.Tests;
 /// </summary>
 public sealed class CalendarFitTests
 {
-    /// <summary>[S-7035] The rows' groups as the kit pages them: each day's key.</summary>
-    private static IReadOnlyList<string> K(IReadOnlyList<DateOnly> days) => [.. days.Select(d => d.ToString("O", System.Globalization.CultureInfo.InvariantCulture))];
-
     private static readonly TimeZoneInfo Plus2 = TimeZoneInfo.CreateCustomTimeZone("Test+2", TimeSpan.FromHours(2), "Test+2", "Test+2");
 
     private static readonly DateOnly Today = new(2026, 10, 4); // a Sunday
@@ -106,41 +103,6 @@ public sealed class CalendarFitTests
         Assert.True(eve[0].IsBirthday);
         Assert.Equal("trip", eve[1].Event!.Id);
         Assert.Equal("meet", eve[2].Event!.Id);
-    }
-
-    // ---- [S-7035] pages of grouped rows ---------------------------------------------------------------------------
-
-    private static readonly DateOnly[] AgendaDays = [Today, Today, Today.AddDays(1), Today.AddDays(1), Today.AddDays(3)];
-
-    [Fact]
-    public void S7035_APageFitsWholeRowsAndRepeatsTheHeadingOfADaySplitByAPage()
-    {
-        Assert.Equal(2, KitPages.Fit(K(AgendaDays), 0, 150, 32, 40, firstHeading: true));
-        Assert.Equal(2, KitPages.Fit(K(AgendaDays), 2, 150, 32, 40, firstHeading: true));
-        Assert.Equal(2, KitPages.Fit(K(AgendaDays), 0, 106, 32, 40, firstHeading: false));
-        Assert.Equal(1, KitPages.Fit(K(AgendaDays), 0, 20, 32, 40, firstHeading: true)); // paging must move
-        Assert.Equal(0, KitPages.Fit(K(AgendaDays), 5, 500, 32, 40, firstHeading: true));
-    }
-
-    [Fact]
-    public void S7035_PagesFillEveryColumnInTurn()
-    {
-        Assert.Equal([0, 2, 4], KitPages.Pages(K(AgendaDays), 1, 150, 32, 40, firstHeading: true));
-        Assert.Equal([0, 4], KitPages.Pages(K(AgendaDays), 2, 150, 32, 40, firstHeading: true));
-        Assert.Equal([0], KitPages.Pages([], 1, 150, 32, 40, firstHeading: true));
-    }
-
-    [Fact]
-    public void S7035_the_first_heading_stands_over_its_rows_at_every_height()
-    {
-        // WR-4: the items stand from the top in one order at every height, only the last cut: a short tile keeps today's
-        // heading as its first line (it was dropped under 128, [S-1267], so "Mia Chen" came first at 300 x 130).
-        foreach (var height in new[] { 30.0, 70, 106, 130, 200 })
-        {
-            Assert.True(KitPages.HeadingBefore(K(AgendaDays), 0, 0, firstHeading: true));
-            Assert.Equal(0, KitPages.Pages(K(AgendaDays), 1, height, 32, 40, firstHeading: true)[0]);
-            Assert.Equal(32 + 40, KitPages.ColumnHeight(K(AgendaDays), 0, 1, 32, 40, firstHeading: true));
-        }
     }
 
     // ---- [S-1268] Outlook hand-off ----------------------------------------------------------------

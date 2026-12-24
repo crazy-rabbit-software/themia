@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "黃色",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "無法讀取行事曆。請查看 themia.log。",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "自動",
   "widgetsA.calendar.settings.colorOf": "{name} 的色彩",
   "widgetsA.calendar.settings.colors": "行事曆色彩",

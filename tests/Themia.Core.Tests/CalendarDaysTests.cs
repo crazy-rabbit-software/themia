@@ -12,15 +12,11 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// The days a week calendar and an agenda cover ([S-2719], [S-3636], [S-3637]), the agenda's day
-/// headings ([S-2716]), wrapped titles ([S-2717]) and the day's span bars ([S-2718]), against a fixed
-/// Sunday.
+/// The days a week calendar and an agenda cover ([S-2719], [S-3636], [S-3637]), wrapped titles ([S-2717]) and the
+/// day's span bars ([S-2718]), against a fixed Sunday.
 /// </summary>
 public sealed class CalendarDaysTests
 {
-    /// <summary>[S-7035] The rows' groups as the kit pages them: each day's key.</summary>
-    private static IReadOnlyList<string> K(IReadOnlyList<DateOnly> days) => [.. days.Select(d => d.ToString("O", System.Globalization.CultureInfo.InvariantCulture))];
-
     private static readonly DateOnly Today = new(2026, 10, 4); // a Sunday
 
     private static readonly TimeZoneInfo Utc = TimeZoneInfo.Utc;
@@ -140,40 +136,5 @@ public sealed class CalendarDaysTests
         var day = Assert.Single(groups);
         Assert.Equal(Today, day.Day);
         Assert.Equal("today", Assert.Single(day.Items).Event!.Id);
-    }
-
-    // ---- [S-2716] agenda headings ------------------------------------------------------------------
-
-    [Fact]
-    public void S2716_today_and_tomorrow_are_named_and_carry_their_date_where_it_fits()
-    {
-        Assert.Equal("Today", KitDays.Heading(Locale.En, Today, Today, dated: false));
-        Assert.Equal("Today · Sun, Oct 4", KitDays.Heading(Locale.En, Today, Today, dated: true));
-        Assert.Equal("Tomorrow · Mon, Oct 5", KitDays.Heading(Locale.En, Today.AddDays(1), Today, dated: true));
-        Assert.Equal("Tomorrow", KitDays.Heading(Locale.En, Today.AddDays(1), Today, dated: false));
-
-        // Any other day is its date, with room or without.
-        Assert.Equal("Tue, Oct 6", KitDays.Heading(Locale.En, Today.AddDays(2), Today, dated: true));
-        Assert.Equal("Tue, Oct 6", KitDays.Heading(Locale.En, Today.AddDays(2), Today, dated: false));
-    }
-
-    [Fact]
-    public void S2716_the_date_joins_only_a_heading_line_wide_enough_for_the_longest_one()
-    {
-        Assert.False(KitDays.Dated(Locale.En, 80));
-        Assert.True(KitDays.Dated(Locale.En, 400));
-
-        // Monotonic: once it fits, wider still fits.
-        var from = Enumerable.Range(40, 400).First(w => KitDays.Dated(Locale.En, w));
-        Assert.All(Enumerable.Range(from, 200), w => Assert.True(KitDays.Dated(Locale.En, w)));
-    }
-
-    [Fact]
-    public void S7035_a_columns_height_counts_rows_and_headings_at_one_line()
-    {
-        DateOnly[] days = [Today, Today, Today.AddDays(1), Today.AddDays(1), Today.AddDays(3)];
-        Assert.Equal(32 + 40 + 40, KitPages.ColumnHeight(K(days), 0, 2, 32, 40, firstHeading: true));
-        Assert.Equal(40 + 40 + 32 + 40, KitPages.ColumnHeight(K(days), 0, 3, 32, 40, firstHeading: false));
-        Assert.Equal(32 + 40 + 32 + 40, KitPages.ColumnHeight(K(days), 3, 9, 32, 40, firstHeading: true));
     }
 }

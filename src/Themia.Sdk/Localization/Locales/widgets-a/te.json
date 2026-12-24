@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "పసుపు",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "క్యాలెండర్‌ను చదవడం సాధ్యం కాలేదు. themia.log చూడండి.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "స్వయంచాలకం",
   "widgetsA.calendar.settings.colorOf": "{name} రంగు",
   "widgetsA.calendar.settings.colors": "క్యాలెండర్ రంగులు",

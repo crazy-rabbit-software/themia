@@ -103,7 +103,7 @@ public sealed class KitRichLook : IKitLook
     public FrameworkElement Heading(KitGroup group, KitDraw draw)
     {
         ArgumentNullException.ThrowIfNull(draw);
-        var heading = SectionHeading.Make(group.Heading ?? string.Empty, draw.Plan.HeadingHeight, group.Selected);
+        var heading = SectionHeading.Make(group.Heading ?? string.Empty, draw.Plan.HeadingHeight);
         if (HeadingLead?.Invoke(group) is { } lead)
         {
             SectionHeading.Lead(heading, lead);

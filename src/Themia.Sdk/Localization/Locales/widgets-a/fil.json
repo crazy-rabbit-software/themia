@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "Dilaw",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Hindi mabasa ang kalendaryo. Tingnan ang themia.log.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "Awtomatiko",
   "widgetsA.calendar.settings.colorOf": "Kulay ng {name}",
   "widgetsA.calendar.settings.colors": "Mga kulay ng kalendaryo",

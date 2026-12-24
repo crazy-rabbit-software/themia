@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "Vàng",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "Không đọc được lịch. Xem themia.log.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "Tự động",
   "widgetsA.calendar.settings.colorOf": "Màu của {name}",
   "widgetsA.calendar.settings.colors": "Màu lịch",

@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "হলুদ",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "ক্যালেন্ডার পড়া যায়নি। themia.log দেখুন।",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "স্বয়ংক্রিয়",
   "widgetsA.calendar.settings.colorOf": "{name}-এর রং",
   "widgetsA.calendar.settings.colors": "ক্যালেন্ডারের রং",

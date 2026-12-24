@@ -101,16 +101,6 @@ public enum KitShow
     All = Lead | Subtitle | Preview | When | Badges,
 }
 
-/// <summary>What happens to items that do not fit.</summary>
-public enum KitOverflow
-{
-    /// <summary>A scroll away, under the shared fade ([S-1281]).</summary>
-    Scroll,
-
-    /// <summary>[S-7035] Pages of the rows that fit whole, turned by the widget's own controls and keys; never scrolled.</summary>
-    Page,
-}
-
 /// <summary>
 /// [S-7030] A kit list widget's shape: which look its rows have, which optional fields exist, how
 /// many columns it may have, how its time is written, and its sentences. The widget's own data,
@@ -123,8 +113,7 @@ public sealed record KitSpec(
     KitShow Optional,
     Func<string> Untitled,
     Func<string> Empty,
-    KitTime Time = KitTime.Age,
-    KitOverflow Overflow = KitOverflow.Scroll)
+    KitTime Time = KitTime.Age)
 {
     /// <summary>[S-21600] How its items stand in a card of 600 and more: a sentence (a headline) in one column, a short item in equal columns (<see cref="Items.ItemFlow.Across"/>).</summary>
     public Items.ItemFlow Flow { get; init; } = Items.ItemFlow.One;
@@ -177,7 +166,7 @@ public sealed record KitSpec(
 /// <param name="ColumnHeader">[S-7034] The table's column titles over its rows.</param>
 /// <param name="Table">[S-7034] The table's columns at their widths, in the user's order; null for any other look.</param>
 /// <param name="RowHeight">The rows' one height: <see cref="FamilyShape.RowHeight"/> of <see cref="Lines"/> in whole cells, its one fixed size ([S-14810], <see cref="KitPlanner.Reach"/>).</param>
-/// <param name="HeadingHeight">[S-7035] [S-12834] [S-21609] A group heading's height: 30 in whole cells, whatever its rows' (<see cref="KitPlanner.Heading"/>).</param>
+/// <param name="HeadingHeight">[S-12834] [S-21609] A group heading's height: 30 in whole cells, whatever its rows' (<see cref="KitPlanner.Heading"/>).</param>
 public readonly record struct KitPlan(
     KitRowLook Look,
     int Columns,

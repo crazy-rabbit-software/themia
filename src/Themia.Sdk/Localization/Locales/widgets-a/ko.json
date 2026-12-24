@@ -9,7 +9,6 @@
   "widgetsA.calendar.color.yellow": "노란색",
   "widgetsA.calendar.range": "{from} – {to}",
   "widgetsA.calendar.readFailed": "일정을 읽을 수 없습니다. themia.log를 참조하세요.",
-  "widgetsA.calendar.headingWithDate": "{day} · {date}",
   "widgetsA.calendar.settings.colorAuto": "자동",
   "widgetsA.calendar.settings.colorOf": "{name} 색",
   "widgetsA.calendar.settings.colors": "캘린더 색",
