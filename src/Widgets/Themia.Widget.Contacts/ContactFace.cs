@@ -1,3 +1,4 @@
+using System.Globalization;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Office;
@@ -48,7 +49,11 @@ public sealed record ContactFacts(string Name, string Job, string Company, IRead
             account);
     }
 
-    /// <summary>[S-16973] No one to show: "--" and why (WR-10).</summary>
+    /// <summary>[S-16973] Whether the one picked is in none of the address books any more: every source answered and none holds them.</summary>
+    public static bool Gone(KitScreenKind screen, bool failed, string picked, bool found)
+        => screen is KitScreenKind.Items or KitScreenKind.Empty && !failed && picked.Length > 0 && !found;
+
+    /// <summary>[S-16973] No one to show yet: "--" and why (WR-10).</summary>
     public static ContactFacts Nobody(string why) => new("--", string.Empty, string.Empty, [], [], Why: why);
 
     /// <summary>What the button <paramref name="key"/> opens; null for none.</summary>
@@ -77,6 +82,15 @@ public static class ContactFace
     private const double Beside = Picture + FamilySpace.S2;
 
     private const double Square = FamilyShape.SmallButton;
+
+    /// <summary>[S-21665] From where a low card has the room of a number beside the picture, and from where of the two buttons as well.</summary>
+    private const double Pictured = 180, Buttoned = 240;
+
+    /// <summary>[S-21665] From where one line has their number beside a name of some length, and from where the two buttons as well; the least such a name keeps.</summary>
+    private const double Numbered = 240, LineButtoned = 300, NameLeast = 96;
+
+    /// <summary>[S-21666] From where the card has two halves: each as wide as what it says needs.</summary>
+    private const double Halved = 700;
 
     /// <summary>The least the rows' label column is wide.</summary>
     private const double LabelLeast = 52;
@@ -149,31 +163,32 @@ public static class ContactFace
             }
         }
 
-        said ??= facts.Initials.Length > 0 ? facts.Initials : facts.Name;
+        // Never an ellipsis alone: the first letter where the initials are not whole.
+        var initials = facts.Initials.Length > 0 ? facts.Initials : facts.Name;
+        said ??= face.Fits(initials, step, width - (2 * side)) ? initials : StringInfo.GetNextTextElement(initials);
         face.Text(side, CardForms.Middle(height, CardFace.Line(step)), width - (2 * side), said, step, align: middle ? CardAlign.Middle : CardAlign.Start);
     }
 
-    /// <summary>[S-21665] One line from 200 wide: their name, their number and the two buttons at the end.</summary>
+    /// <summary>[S-21665] One line from 200 wide: their name, from 240 their number, from 300 the two buttons at the end. A long name is cut, the parts beside it stay.</summary>
     private static void Line(CardFace face, ContactFacts facts, double width, double height, double side)
     {
         var strip = height < CardForms.Row;
         var step = strip ? CardFace.CaptionStrong : FamilyType.BodyStrong;
         var end = width - side;
-        if (!strip)
+        if (!strip && width >= CardForms.Of(LineButtoned))
         {
             end = Squares(face, facts, end, CardForms.Middle(height, Square));
         }
 
-        step = Step(face, facts.Name, step, end - side) ?? step;
-        var name = face.Wide(facts.Name, step);
         var reach = facts.Why ?? facts.Reach;
         var wide = face.Wide(reach, FamilyType.Caption);
-        if (wide > 0 && side + name + FamilySpace.ColumnGap + wide <= end)
+        if (wide > 0 && width >= CardForms.Of(Numbered) && side + CardForms.Of(NameLeast) + FamilySpace.ColumnGap + wide <= end)
         {
             face.Text(end - wide, CardForms.Middle(height, Caption), wide, reach, FamilyType.Caption, ColourRole.TextSecondary, CardAlign.End);
+            end -= wide + FamilySpace.ColumnGap;
         }
 
-        face.Text(side, CardForms.Middle(height, CardFace.Line(step)), Math.Min(name, end - side), facts.Name, step);
+        Name(face, facts, side, CardForms.Middle(height, CardFace.Line(step)), end - side, step);
     }
 
     /// <summary>[S-21665] Under 110 wide: their picture over their name, their first name where it is not whole.</summary>
@@ -182,24 +197,23 @@ public static class ContactFace
         var y = Math.Min(CardForms.Middle(height, Picture + FamilySpace.S1 + Caption), FamilySpace.S3);
         Disc(face, facts, CardForms.Middle(width, Picture), y);
         var room = width - (2 * FamilySpace.S1);
-        var said = new[] { facts.Name, facts.First }.FirstOrDefault(n => face.Fits(n, FamilyType.Caption, room))
-            ?? (facts.Initials.Length == 0 ? facts.First : facts.Initials);
+        var said = face.Fits(facts.Name, FamilyType.Caption, room) ? facts.Name : facts.First;
         face.Text(FamilySpace.S1, y + Picture + FamilySpace.S1, room, said, FamilyType.Caption, align: CardAlign.Middle);
     }
 
-    /// <summary>[S-21665] The natural card and every one as low: their picture, three lines beside it, the two buttons at the end from 200 wide.</summary>
+    /// <summary>
+    /// [S-21665] The natural card and every one as low: name, job and number, their picture before them from 180 wide and the two buttons at the end from
+    /// 240: by the card's width alone, so a long name is cut and moves nothing. A number is whole or not there.
+    /// </summary>
     private static void Strip(CardFace face, ContactFacts facts, double width, double height, double side)
     {
         var end = width - side;
-        if (width >= CardForms.Of(200))
+        if (width >= CardForms.Of(Buttoned))
         {
             end = Squares(face, facts, end, CardForms.Middle(height, Square));
         }
 
-        // A card too narrow for both keeps the whole name, not the picture.
-        var mark = facts.Stale ? FamilyShape.Icon + FamilySpace.S2 : 0;
-        var pictured = Step(face, facts.Name, FamilyType.BodyStrong, end - side - Beside - mark) is not null
-            || Step(face, facts.Name, FamilyType.BodyStrong, end - side - mark) is null;
+        var pictured = width >= CardForms.Of(Pictured);
         if (pictured)
         {
             Disc(face, facts, side, CardForms.Middle(height, Picture));
@@ -207,7 +221,7 @@ public static class ContactFace
 
         var x = side + (pictured ? Beside : 0);
         var room = end - x;
-        List<string> under = facts.Why is { } why ? [why] : [.. new[] { Role(face, facts, room), facts.Reach }.Where(t => t.Length > 0)];
+        List<string> under = facts.Why is { } why ? [why] : [.. new[] { width < CardForms.Of(Buttoned) ? Job(facts) : Role(face, facts, room), Reach(face, facts, room) }.Where(t => t.Length > 0)];
         var y = CardForms.Middle(height, Body + (under.Count * Caption));
         Name(face, facts, x, y, room, FamilyType.BodyStrong);
         y += Body;
@@ -221,11 +235,14 @@ public static class ContactFace
     /// <summary>[S-21665] From 110 by 100: their name and their job over two equal buttons, their number between where there is room.</summary>
     private static void Tile(CardFace face, ContactFacts facts, double width, double height, double side)
     {
-        var y = FamilySpace.S3;
+        // From 120 wide a number has its room: under 120 high its line stands closer to the edges, so the taller card keeps what the lower one says.
+        var tight = height < CardForms.Of(120) && width >= CardForms.Of(120);
+        var edge = tight ? FamilySpace.S2 : FamilySpace.S3;
+        var y = edge;
         var room = width - (2 * side);
         Name(face, facts, side, y, room, FamilyType.BodyStrong);
         y += Body;
-        var foot = height - FamilySpace.S3 - FamilyShape.Button;
+        var foot = height - edge - FamilyShape.Button;
         if (facts.Why is { } why)
         {
             Says(face, why, side, y, room, height - FamilySpace.S3 - y);
@@ -233,8 +250,8 @@ public static class ContactFace
         }
 
         var buttons = facts.Call is not null || facts.Write is not null;
-        var till = (buttons ? foot : height) - FamilySpace.S2;
-        foreach (var line in new[] { facts.Job.Length > 0 ? facts.Job : facts.Company, facts.Reach }.Where(l => l.Length > 0))
+        var till = (buttons ? foot : height) - (tight ? FamilySpace.S1 : FamilySpace.S2);
+        foreach (var line in new[] { Job(facts), facts.Reach }.Where(l => l.Length > 0))
         {
             if (y + Caption <= till && (line != facts.Reach || face.Fits(line, FamilyType.Caption, room)))
             {
@@ -289,34 +306,58 @@ public static class ContactFace
         if (y + line <= height)
         {
             var end = Squares(face, facts, width - side, y + CardForms.Middle(line, Square));
-            face.Text(side, y + CardForms.Middle(line, Caption), end - side, facts.Reach, FamilyType.Caption);
+            face.Text(side, y + CardForms.Middle(line, Caption), end - side, Reach(face, facts, end - side), FamilyType.Caption);
         }
     }
 
     // ---- the card ---------------------------------------------------------------------------------------
 
-    /// <summary>A row of the card: its label, what it draws right of it, how high it is, how high at its fullest and whether that comes before the further rows.</summary>
-    private sealed record Row(string Label, double Height, Action<double, double, double, bool> Draw, double Full = 0, bool Early = false);
+    /// <summary>A row of the card: its label, what it draws right of it (with how many of its further lines), the heights those add one after another, and whether they come before the further rows.</summary>
+    private sealed record Row(string Label, Action<double, double, double, int> Draw, IReadOnlyList<double> More, bool Early = false)
+    {
+        public double Height(int lines) => CardForms.Row + More.Take(lines).Sum();
+    }
 
     /// <summary>
     /// [S-21666] From 280 by 130: the head, then a row for every way to reach them and for what the desktop holds about them. A row that does not
     /// stand whole is not drawn; the first number, the first address, the meeting (then its place) and the last mail come before the account and every other number and address.
-    /// From 560 wide with a meeting or a mail those two take the right half.
+    /// From 700 wide with a meeting or a mail those two take the right half.
     /// </summary>
     private static void Card(CardFace face, ContactFacts facts, double width, double height, double side)
     {
+        var phone = Strings.Get(Strings.Current, Str.Contacts_Col_Phone);
+        var email = Strings.Get(Strings.Current, Str.Contacts_Col_Email);
+        var (said, wrote, from) = (ContactsStr.Contacts_Row_Meeting.Text(), ContactsStr.Contacts_Row_Mail.Text(), ContactsStr.Contacts_Row_Account.Text());
+        var firm = ContactsStr.Contacts_Row_Company.Text();
+        var halves = width >= CardForms.Of(Halved) && (facts.Meeting is not null || facts.Mail is not null);
+        var half = halves ? Math.Floor(width / 2) : width;
+
+        // Two halves keep their distance on a transparent card too, whose sides have none ([S-21000]).
+        var between = halves ? FamilySpace.Inset : side;
+
+        // The head: its text 12 from the card's top edge, its picture on that text's middle. A company it has no room for is a row.
+        var title = CardFace.Line(FamilyType.Title);
+        var x = side + Picture + FamilySpace.S3;
+        var room = half - between - x;
+        var role = Role(face, facts, room);
+        var apart = role != facts.Role;
+        string[] labels = [facts.Phones.Count > 0 ? phone : "", facts.Emails.Count > 0 ? email : "", facts.Account.Length > 0 ? from : "", apart ? firm : "", facts.Meeting is null ? "" : said, facts.Mail is null ? "" : wrote];
+        var label = Math.Max(CardForms.Of(LabelLeast), labels.Max(l => face.Wide(l, FamilyType.Caption)));
+
         List<Row> about = [];
         if (facts.Meeting is { } meeting)
         {
-            about.Add(new(ContactsStr.Contacts_Row_Meeting.Text(), CardForms.Row, (x, y, end, full) => Meeting(face, meeting, x, y + CardForms.Middle(CardForms.Row, Body), end, full), CardForms.Of(50), Early: true));
+            var column = width - side - (halves ? half + between : side) - label - FamilySpace.ColumnGap;
+            double[] under = Placed(face, meeting, column) ? [CardForms.Of(20), Caption] : [CardForms.Of(20)];
+            about.Add(new(said, (x, y, end, lines) => Meeting(face, meeting, x, y + CardForms.Middle(CardForms.Row, Body), end, lines), under, Early: true));
         }
 
         if (facts.Mail is { } mail)
         {
-            about.Add(new(ContactsStr.Contacts_Row_Mail.Text(), CardForms.Row, (x, y, end, full) => Mail(face, mail, x, y + CardForms.Middle(CardForms.Row, Body), end, full), CardForms.Of(mail.Preview.Length > 0 ? 60 : 30)));
+            about.Add(new(wrote, (x, y, end, lines) => Mail(face, mail, x, y + CardForms.Middle(CardForms.Row, Body), end, lines > 0), mail.Preview.Length > 0 ? [CardForms.Of(30)] : []));
         }
 
-        Row Way(ContactWay way, string label) => new(label, CardForms.Row, (x, y, end, _) =>
+        Row Way(ContactWay way, string label) => new(label, (x, y, end, _) =>
         {
             if (way.Works)
             {
@@ -326,26 +367,21 @@ public static class ContactFace
             }
 
             Value(face, way.Value, x, y, end - x);
-        });
-        var phone = Strings.Get(Strings.Current, Str.Contacts_Col_Phone);
-        var email = Strings.Get(Strings.Current, Str.Contacts_Col_Email);
+        }, []);
         List<Row> phones = [.. facts.Phones.Select((w, i) => Way(w, i == 0 ? phone : string.Empty))];
         List<Row> emails = [.. facts.Emails.Select((w, i) => Way(w, i == 0 ? email : string.Empty))];
-        List<Row> account = facts.Account.Length == 0 ? [] : [new(ContactsStr.Contacts_Row_Account.Text(), CardForms.Row,
-            (x, y, end, _) => face.Text(x, y + CardForms.Middle(CardForms.Row, Caption), end - x, facts.Account, FamilyType.Caption, ColourRole.TextSecondary))];
+        Row Quiet(string label, string value) => new(label, (x, y, end, _) => face.Text(x, y + CardForms.Middle(CardForms.Row, Caption), end - x, value, FamilyType.Caption, ColourRole.TextSecondary), []);
+        List<Row> account = [];
+        if (apart)
+        {
+            account.Add(Quiet(firm, facts.Company));
+        }
 
-        var halves = width >= CardForms.Of(560) && about.Count > 0;
-        var half = halves ? Math.Floor(width / 2) : width;
+        if (facts.Account.Length > 0)
+        {
+            account.Add(Quiet(from, facts.Account));
+        }
 
-        // Two halves keep their distance on a transparent card too, whose sides have none ([S-21000]).
-        var between = halves ? FamilySpace.Inset : side;
-        var label = phones.Concat(emails).Concat(account).Concat(about).Select(r => face.Wide(r.Label, FamilyType.Caption)).DefaultIfEmpty(0).Max();
-        label = Math.Max(CardForms.Of(LabelLeast), label);
-
-        // The head: its text 12 from the card's top edge, its picture on that text's middle.
-        var title = CardFace.Line(FamilyType.Title);
-        var x = side + Picture + FamilySpace.S3;
-        var room = half - between - x;
         Disc(face, facts, side, FamilySpace.S3 + CardForms.Middle(title + Caption, Picture));
         var step = face.Fits(facts.Name, FamilyType.Title, room - (facts.Stale ? FamilyShape.Icon + FamilySpace.S2 : 0)) ? FamilyType.Title : FamilyType.BodyStrong;
         Name(face, facts, x, FamilySpace.S3 + (title - CardFace.Line(step)), room, step);
@@ -355,7 +391,7 @@ public static class ContactFace
             return;
         }
 
-        face.Text(x, FamilySpace.S3 + title, room, Role(face, facts, room), FamilyType.Caption, ColourRole.TextSecondary);
+        face.Text(x, FamilySpace.S3 + title, room, role, FamilyType.Caption, ColourRole.TextSecondary);
         var top = FamilySpace.S3 + title + Caption + FamilySpace.S1;
 
         List<Row> first = [.. phones.Take(1), .. emails.Take(1), .. halves ? [] : about];
@@ -375,32 +411,34 @@ public static class ContactFace
     private static void Rows(CardFace face, IReadOnlyList<Row> first, IReadOnlyList<Row> more, IReadOnlyList<Row> shown, double x, double end, double top, double height, double label)
     {
         var left = height - top;
-        var taken = new HashSet<Row>(ReferenceEqualityComparer.Instance);
-        var fuller = new HashSet<Row>(ReferenceEqualityComparer.Instance);
-        IEnumerable<(Row Row, bool Full)> order =
+        var taken = new Dictionary<Row, int>(ReferenceEqualityComparer.Instance);
+
+        // Each row by itself is 0 further lines; then those it has, one after another.
+        static IEnumerable<(Row Row, int Lines)> Further(IEnumerable<Row> rows) => rows.SelectMany(r => r.More.Select((_, i) => (r, i + 1)));
+        IEnumerable<(Row Row, int Lines)> order =
         [
-            .. first.Select(r => (r, false)), .. first.Where(r => r.Early).Select(r => (r, true)),
-            .. more.Select(r => (r, false)), .. first.Where(r => !r.Early && r.Full > r.Height).Select(r => (r, true)),
+            .. first.Select(r => (r, 0)), .. Further(first.Where(r => r.Early)),
+            .. more.Select(r => (r, 0)), .. Further(first.Where(r => !r.Early)),
         ];
-        foreach (var (row, full) in order)
+        foreach (var (row, lines) in order)
         {
-            var needs = full ? row.Full - row.Height : row.Height;
+            var needs = lines > 0 ? row.More[lines - 1] : row.Height(0);
             if (needs > left)
             {
                 break;
             }
 
-            (full ? fuller : taken).Add(row);
+            taken[row] = lines;
             left -= needs;
         }
 
         var y = top;
-        foreach (var row in shown.Where(taken.Contains))
+        foreach (var row in shown.Where(taken.ContainsKey))
         {
-            var most = fuller.Contains(row);
+            var most = taken[row];
             face.Text(x, y + CardForms.Middle(CardForms.Row, Caption), label, row.Label, FamilyType.Caption, ColourRole.TextSecondary);
             row.Draw(x + label + FamilySpace.ColumnGap, y, end, most);
-            y += most ? row.Full : row.Height;
+            y += row.Height(most);
         }
     }
 
@@ -423,7 +461,8 @@ public static class ContactFace
             return;
         }
 
-        face.Text(x, y + Body, width - side - x, facts.Job.Length > 0 ? facts.Job : facts.Company, FamilyType.Caption, ColourRole.TextSecondary);
+        var role = Role(face, facts, width - side - x);
+        face.Text(x, y + Body, width - side - x, role, FamilyType.Caption, ColourRole.TextSecondary);
         y += Body + Caption + FamilySpace.S3;
         if (facts.Call is not null || facts.Write is not null)
         {
@@ -431,14 +470,26 @@ public static class ContactFace
         }
 
         var block = Caption + Body + FamilySpace.S2;
-        List<(string Label, double Height, Action<double>? Draw)> blocks = [];
+        List<(string Label, string Age, double Height, Action<double> Draw)> blocks = [];
         void Block(string label, string value)
         {
-            // One too long for the card is not drawn, but keeps its room at the foot: a wider card that has it loses nothing after it.
-            if (value.Length > 0)
+            if (value.Length == 0)
             {
-                Action<double>? draw = face.Fits(value, FamilyType.Caption, room) ? at => Value(face, value, side, at - CardForms.Middle(CardForms.Row, Body), room) : null;
-                blocks.Add((label, block, draw));
+                return;
+            }
+
+            if (face.Fits(value, FamilyType.Caption, room))
+            {
+                blocks.Add((label, string.Empty, block, at => Value(face, value, side, at - CardForms.Middle(CardForms.Row, Body), room)));
+            }
+            else if (Halve(face, value, room) is { } parts)
+            {
+                // Too long for one line: whole on two.
+                blocks.Add((label, string.Empty, block - Body + (2 * Caption), at =>
+                {
+                    face.Text(side, at, room, parts.First, FamilyType.Caption);
+                    face.Text(side, at + Caption, room, parts.Second, FamilyType.Caption);
+                }));
             }
         }
 
@@ -448,15 +499,16 @@ public static class ContactFace
         Block(email, facts.Emails.Count > 0 ? facts.Emails[0].Value : string.Empty);
         if (facts.Meeting is { } meeting)
         {
-            blocks.Add((ContactsStr.Contacts_Row_NextMeeting.Text(), block + Caption, at => Meeting(face, meeting, side, at, side + room, full: true)));
+            var lines = Placed(face, meeting, room) ? 2 : 1;
+            blocks.Add((ContactsStr.Contacts_Row_NextMeeting.Text(), string.Empty, block + (lines * Caption), at => Meeting(face, meeting, side, at, side + room, lines)));
         }
 
         if (facts.Mail is { } mail)
         {
-            blocks.Add((ContactsStr.Contacts_Row_MailAgo.Format(("age", mail.Age)), block, at => face.Text(side, at, room, mail.Subject, FamilyType.Body)));
+            blocks.Add((ContactsStr.Contacts_Row_Mail.Text(), mail.Age, block, at => face.Text(side, at, room, mail.Subject, FamilyType.Body)));
         }
 
-        Block(ContactsStr.Contacts_Row_Company.Text(), facts.Job.Length > 0 ? facts.Company : string.Empty);
+        Block(ContactsStr.Contacts_Row_Company.Text(), role == facts.Role ? string.Empty : facts.Company);
         Block(ContactsStr.Contacts_Row_Account.Text(), facts.Account);
         foreach (var way in facts.Phones.Skip(1))
         {
@@ -469,7 +521,7 @@ public static class ContactFace
         }
 
         var left = height - y;
-        foreach (var (label, high, draw) in blocks)
+        foreach (var (label, age, high, draw) in blocks)
         {
             // The gap after the last one may reach the card's edge.
             left -= high;
@@ -478,12 +530,9 @@ public static class ContactFace
                 break;
             }
 
-            if (draw is null)
-            {
-                continue;
-            }
-
-            face.Text(side, y, room, label, FamilyType.Caption, ColourRole.TextSecondary);
+            var old = face.Wide(age, FamilyType.Caption);
+            face.Text(side + room - old, y, old, age, FamilyType.Caption, ColourRole.TextSecondary, CardAlign.End);
+            face.Text(side, y, room - (old > 0 ? old + FamilySpace.S2 : 0), label, FamilyType.Caption, ColourRole.TextSecondary);
             draw(y + Caption);
             y += high;
         }
@@ -491,10 +540,14 @@ public static class ContactFace
 
     // ---- parts ------------------------------------------------------------------------------------------
 
-    private static void Meeting(CardFace face, ContactMeeting meeting, double x, double y, double end, bool full)
+    /// <summary>Whether where it is needs a line of its own under when it is in <paramref name="room"/>.</summary>
+    private static bool Placed(CardFace face, ContactMeeting meeting, double room)
+        => meeting.Place.Length > 0 && !face.Fits(meeting.When + ScheduleWords.Dot + meeting.Place, FamilyType.Caption, room);
+
+    /// <summary>A meeting on a line and <paramref name="lines"/> under it: its name with how long until it at the end, which stays whole; then its name over when and where, where on the last of three where both are not whole on one.</summary>
+    private static void Meeting(CardFace face, ContactMeeting meeting, double x, double y, double end, int lines)
     {
-        // One line: its name, and how long until at the end, which stays whole. Two: its name over when and where.
-        if (!full)
+        if (lines == 0)
         {
             Told(face, meeting.Subject, meeting.In, x, y, end);
             return;
@@ -502,8 +555,13 @@ public static class ContactFace
 
         face.Text(x, y, end - x, meeting.Subject, FamilyType.Body);
         var where = meeting.Place.Length > 0 ? meeting.When + ScheduleWords.Dot + meeting.Place : meeting.When;
-        var says = new[] { where, meeting.When }.FirstOrDefault(w => face.Fits(w, FamilyType.Caption, end - x)) ?? meeting.Clock;
+        var apart = lines > 1;
+        var says = new[] { where, meeting.When }.Skip(apart ? 1 : 0).FirstOrDefault(w => face.Fits(w, FamilyType.Caption, end - x)) ?? meeting.Clock;
         face.Text(x, y + Body, end - x, says, FamilyType.Caption, ColourRole.TextSecondary);
+        if (apart)
+        {
+            face.Text(x, y + Body + Caption, end - x, meeting.Place, FamilyType.Caption, ColourRole.TextSecondary);
+        }
     }
 
     /// <summary>A name on a line, the only part of it that is ever cut, and the time it is about at the end.</summary>
@@ -530,6 +588,27 @@ public static class ContactFace
         face.Text(x, y + CardForms.Middle(CardForms.Row, CardFace.Line(step)), room, value, step);
     }
 
+    /// <summary>A number or an address on two lines, broken after a blank or its "@" where the longer one is shortest; null where that is not whole in <paramref name="room"/> either.</summary>
+    private static (string First, string Second)? Halve(CardFace face, string value, double room)
+    {
+        (string First, string Second)? best = null;
+        var least = room;
+        for (var i = 1; i < value.Length; i++)
+        {
+            var (first, rest) = (value[..i].TrimEnd(), value[i..]);
+            var longer = Math.Max(face.Wide(first, FamilyType.Caption), face.Wide(rest, FamilyType.Caption));
+            if (value[i - 1] is ' ' or '@' && longer <= least)
+            {
+                (best, least) = ((first, rest), longer);
+            }
+        }
+
+        return best;
+    }
+
+    /// <summary>What stands for them in one line, where it is whole: a number or an address is never cut.</summary>
+    private static string Reach(CardFace face, ContactFacts facts, double room) => face.Fits(facts.Reach, FamilyType.Caption, room) ? facts.Reach : string.Empty;
+
     private static void Disc(CardFace face, ContactFacts facts, double x, double y)
         => face.Add(new CardDisc(new GraphBox(x, y, Picture, Picture), facts.Initials, Glyphs.Contact));
 
@@ -550,6 +629,9 @@ public static class ContactFace
             face.Add(new CardGlyph(new GraphBox(x + wide + FamilySpace.S2, y + CardForms.Middle(line, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon), Glyphs.Warning, ColourRole.Caution));
         }
     }
+
+    /// <summary>Their job; without one their company.</summary>
+    private static string Job(ContactFacts facts) => facts.Job.Length > 0 ? facts.Job : facts.Company;
 
     /// <summary>Their job and company; the job alone where both are not whole.</summary>
     private static string Role(CardFace face, ContactFacts facts, double room)

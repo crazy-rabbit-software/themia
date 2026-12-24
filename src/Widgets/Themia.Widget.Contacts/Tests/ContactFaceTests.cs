@@ -21,7 +21,7 @@ public sealed class ContactFaceTests
     private static readonly ContactMeeting Meeting = new("Design review", "in 18m", "11:00", "Room 4.12");
     private static readonly ContactMail Mail = new("Design review at 11", "4m", "Room 4.12, or join on Teams. I'll walk through the onboarding flow first.");
 
-    public static TheoryData<string> People => ["ana", "about", "many", "phone", "mail", "bare", "gone", "stale"];
+    public static TheoryData<string> People => ["ana", "about", "many", "phone", "mail", "bare", "nobody", "stale"];
 
     private static ContactFacts Of(string name) => name switch
     {
@@ -36,7 +36,7 @@ public sealed class ContactFaceTests
         "phone" => ContactFacts.Of(Ana with { Email = null }),
         "mail" => ContactFacts.Of(Ana with { Phone = null, JobTitle = null }),
         "bare" => ContactFacts.Of(new Contact { Id = "2", Name = "Kira" }),
-        "gone" => ContactFacts.Nobody("No contacts found."),
+        "nobody" => ContactFacts.Nobody("No contacts found."),
         "stale" => ContactFacts.Of(Ana) with { Stale = true },
         _ => ContactFacts.Of(Ana),
     };
@@ -58,7 +58,7 @@ public sealed class ContactFaceTests
         Assert.Equal(["call:0", "mail:0"], Fit("ana", 300, 60).OfType<CardButton>().OrderBy(b => b.Box.X).Select(b => b.Key));
         Assert.Equal(["call:0"], Fit("phone", 300, 60).OfType<CardButton>().Select(b => b.Key));
         Assert.Empty(Fit("bare", 300, 60).OfType<CardButton>());
-        Assert.Empty(Fit("gone", 300, 60).OfType<CardButton>());
+        Assert.Empty(Fit("nobody", 300, 60).OfType<CardButton>());
 
         // A larger card: a button at the end of every row that has something to open.
         Assert.Equal(["call:0", "call:1", "call:2", "mail:0", "mail:1"], Fit("many", 400, 400).OfType<CardButton>().Select(b => b.Key).Order(StringComparer.Ordinal));
@@ -75,8 +75,68 @@ public sealed class ContactFaceTests
     }
 
     [Fact]
-    public void S16973_someone_no_longer_there_is_two_dashes_and_why()
-        => Assert.Equal(["--", "No contacts found."], Texts("gone", 300, 60));
+    public void S16973_no_one_to_show_yet_is_two_dashes_and_why()
+        => Assert.Equal(["--", "No contacts found."], Texts("nobody", 300, 60));
+
+    /// <summary>Before, someone picked and no longer there was "--" and "No contacts", with the other contacts still in the book.</summary>
+    [Theory]
+    [InlineData(KitScreenKind.Items, false, "7", false, true)]
+    [InlineData(KitScreenKind.Empty, false, "7", false, true)]
+    [InlineData(KitScreenKind.Items, false, "7", true, false)]
+    [InlineData(KitScreenKind.Items, false, "", false, false)]
+    [InlineData(KitScreenKind.Items, true, "7", false, false)]
+    [InlineData(KitScreenKind.Loading, false, "7", false, false)]
+    [InlineData(KitScreenKind.Problem, true, "7", false, false)]
+    public void S16973_someone_is_gone_only_when_every_address_book_answered_without_them(KitScreenKind screen, bool failed, string picked, bool found, bool gone)
+        => Assert.Equal(gone, ContactFacts.Gone(screen, failed, picked, found));
+
+    /// <summary>Before, the number read "+41 44 55..." at 110 to 150 and again at 200 to 220 wide, where the buttons took its room.</summary>
+    [Theory]
+    [MemberData(nameof(People))]
+    public void S21665_a_number_is_whole_or_not_there_and_an_ellipsis_never_stands_alone(string person)
+    {
+        var facts = Of(person);
+        foreach (var width in CardBoxes.Sides)
+        {
+            foreach (var height in CardBoxes.Sides)
+            {
+                foreach (var text in Fit(person, width, height).OfType<CardText>().Where(t => t.Cut))
+                {
+                    Assert.False(facts.Phones.Any(p => p.Value == text.Text) || width < CardForms.Of(40), $"{person} {width}x{height}: {text}");
+                }
+            }
+        }
+    }
+
+    /// <summary>A long name is cut and moves nothing: what stands beside it, and where, goes by the card's width.</summary>
+    [Fact]
+    public void S21665_a_long_name_moves_nothing_on_a_low_card()
+    {
+        foreach (var width in CardBoxes.Sides.Where(w => w >= 110))
+        {
+            foreach (var height in new[] { 30d, 40, 60, 90 }.Where(h => h >= 60 || width >= 200))
+            {
+                IEnumerable<string> Around(string name) => ContactFace.Fit(Of("ana") with { Name = name }, width, height, bare: false, CardBoxes.Wide)
+                    .Where(p => p is not CardText t || t.Text != name).Select(p => $"{p.GetType().Name} {p.Box}");
+                Assert.Equal(Around("Ana Silva"), Around("Alexandra Montgomery-Whitfield"));
+            }
+        }
+    }
+
+    [Fact]
+    public void S21665_what_could_not_be_read_again_is_marked_on_one_line_too()
+        => Assert.Contains(Fit("stale", 300, 30).OfType<CardGlyph>(), g => g.Role == ColourRole.Caution);
+
+    [Fact]
+    public void S21666_on_a_narrow_card_an_address_is_whole_on_two_lines_and_what_follows_it_stands()
+    {
+        var texts = Texts("about", 120, 400).ToList();
+        Assert.Equal("lumen.example", texts[texts.IndexOf("ana@") + 1]);
+        Assert.Contains("Design review", texts);
+
+        // The mail's age stands at its label's end, not in it.
+        Assert.Contains("4m", texts);
+    }
 
     [Theory]
     [MemberData(nameof(People))]
@@ -114,10 +174,21 @@ public sealed class ContactFaceTests
                 }
             }
 
-            // The strip has no buttons yet: from 30 high they stand before the end of a long name.
-            if (person != "many" || width < 200 || height >= CardForms.Row)
+            // A long name is cut where the number and the buttons come in beside it: it is still their name.
+            if (texts.Any(t => t.Text == facts.Name && (!t.Cut || person == "many")))
             {
-                Whole("name", facts.Name);
+                said["name"] = 1;
+            }
+
+            Whole("job", facts.Job);
+            Whole("company", facts.Company);
+            var number = facts.Phones.FirstOrDefault()?.Value ?? string.Empty;
+            Whole("number", number);
+
+            // On a narrow card a number stands whole on two lines.
+            if (number.Length > 0 && texts.Zip(texts.Skip(1)).Any(t => $"{t.First.Text} {t.Second.Text}" == number))
+            {
+                said["number"] = 1;
             }
 
             Whole("why", facts.Why ?? string.Empty);
