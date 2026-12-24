@@ -43,5 +43,8 @@ internal sealed partial class FileQuerySource
     {
         _held = SampleDay.Now.ToLocalTime();
         Hold(result);
+
+        // The title is the sample's from here on.
+        RaiseNoted();
     }
 }

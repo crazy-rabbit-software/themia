@@ -1,6 +1,7 @@
 using Themia.App.Services;
 using Themia.App.Services.Files;
 using Themia.App.Shell;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
@@ -33,7 +34,12 @@ internal sealed partial class RecentSource(IWidgetHost host) : FileListSource(ho
     public override string Nothing => FolderStr.RecentFiles_Empty.Text();
 
     protected override string Reason(FolderListingStatus status)
-        => status == FolderListingStatus.Failed ? FolderStr.RecentFiles_Unreadable.Text() : base.Reason(status);
+        => status switch
+        {
+            FolderListingStatus.Failed => FolderStr.RecentFiles_Unreadable.Text(),
+            FolderListingStatus.Loading => Str.Shell_Fetch_Loading.Text(),
+            _ => base.Reason(status),
+        };
 
     public override (string Text, string Tip, Action? Open)? More(int more) => null;
 

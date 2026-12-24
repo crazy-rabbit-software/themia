@@ -49,7 +49,7 @@ public sealed class FileQueryListTests
     }
 
     [Fact]
-    public void S22211_choose_a_folder_leads_to_the_folders_of_a_list_whose_folder_is_gone()
+    public void S22208_choose_a_folder_leads_to_the_folders_of_a_list_whose_folder_is_gone()
     {
         Assert.Equal(FolderStr.FileQuery_LookIn.Text(), Assert.Single(Lines(Set).Lines, l => l.SetsUp).Text);
         Assert.Equal(FolderStr.FileQuery_Files.Text(), Assert.Single(Lines(new FileQueryConfig { Folders = [@"C:\Work"] }).Lines, l => l.SetsUp).Text);

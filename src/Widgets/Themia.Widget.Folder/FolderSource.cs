@@ -6,6 +6,8 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Samples;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Folder;
@@ -90,6 +92,9 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
 
     /// <summary>[S-22204] How many of its items were changed today; the git badge stands in its place where there is one.</summary>
     public override string Phrase(IReadOnlyList<FolderEntry> listed) => FilePhrases.Changed(FilePhrases.Today(listed, Now));
+
+    /// <summary>[S-22488] "7" beside a folder's name would read as how many files it holds, not how many changed today.</summary>
+    public override ItemFact? PhraseFigure => HeadPhrase.NoFigure;
 
     /// <summary>The sample's files are of the sample day, and so is its clock.</summary>
     public override DateTimeOffset Now => Preview ? SampleDay.Now.ToLocalTime() : base.Now;

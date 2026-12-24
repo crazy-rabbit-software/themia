@@ -243,10 +243,10 @@ public sealed class FolderBrowserTests
 
         Assert.Empty(list.Problems());
 
-        // The table's least: the insets, the lead, the name and every column with its gap, in whole cells.
+        // A new table: the insets, the lead, a name of 160 and every column with its gap, in whole cells.
         var details = new FolderConfig { Style = FolderStyle.Details };
-        var least = 24 + 24 + 120 + (16 + 12) + (64 + 12) + (84 + 12);
-        Assert.Equal(Math.Ceiling(least / 10.0) * 10, FolderLayout.Sizing(details).Natural.Width);
+        var width = 24 + 24 + 160 + (16 + 12) + (64 + 12) + (84 + 12);
+        Assert.Equal(Math.Ceiling(width / 10.0) * 10, FolderLayout.Sizing(details).Natural.Width);
 
         details.Columns = [.. FolderColumns.All];
         Assert.Empty(FolderLayout.Sizing(details).Problems());
