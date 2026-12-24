@@ -92,6 +92,7 @@ public sealed class MeterLayoutTests
         Contexts = ["of 931 GB"],
         Asides = ["512 GB used"],
         FigureAtEnd = true,
+        ShareName = "used",
         Share = 0.55,
         TrackInCard = true,
         TrackInRow = true,
@@ -106,6 +107,9 @@ public sealed class MeterLayoutTests
         ShortTitles = ["Z:"],
         Programs = [MeterRow.Thing("Data (D:)", "1.2 TB", "D:", 0.4), MeterRow.Thing("Family photos (E:)", "80 GB", "E:", 0.9)],
     };
+
+    /// <summary>The same one when it is not there: why, and a name that is longer than the reason.</summary>
+    private static readonly MeterFacts Gone = new(Shared.Title, new MeterWord("--")) { ShortTitles = Shared.ShortTitles, Contexts = ["No connection to the drive", "No connection"], Bare = true };
 
     private static MeterDirection Way(string name, string mark, double now, MeterWord figure) => new(name, mark, now, figure)
     {
@@ -169,7 +173,7 @@ public sealed class MeterLayoutTests
         Plot = Plot with { Ahead = new(0.5, 0.78, 0) },
     };
 
-    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share"];
+    private static readonly string[] All = ["load", "memory", "download", "drive", "both", "none", "read", "disk", "battery", "held", "share", "gone"];
 
     public static TheoryData<string> Kinds => [.. All];
 
@@ -185,6 +189,7 @@ public sealed class MeterLayoutTests
         "battery" => Battery,
         "held" => Held,
         "share" => Shared,
+        "gone" => Gone,
         _ => None,
     };
 
@@ -252,10 +257,10 @@ public sealed class MeterLayoutTests
         {
             for (var h = 20.0; h <= 800; h += 10)
             {
-                if (kind == "none")
+                if (kind is "none" or "gone")
                 {
                     // "--" is no figure: the reason takes its place.
-                    var said = Said(MeterLayout.Fit(None, Room(w, h), Ruler));
+                    var said = Said(MeterLayout.Fit(Of(kind), Room(w, h), Ruler));
                     Assert.True(said.Contains("--", StringComparison.Ordinal) != said.Contains("No ", StringComparison.Ordinal), $"{w}x{h}: {said}");
                     continue;
                 }
@@ -515,6 +520,9 @@ public sealed class MeterLayoutTests
     [InlineData("none", 160, 60, "GPU | No adapter")]
     [InlineData("none", 20, 20, "--")]
     [InlineData("none", 60, 60, "GPU | --")]
+    [InlineData("gone", 150, 30, "Z: | No connection")]
+    [InlineData("drive", 300, 60, "System (C:) | 419 GB free | 55% | used | track")]
+    [InlineData("drive", 600, 20, "System (C:) | 419 GB free | 55% used | track")]
     public void S20959_the_small_and_the_natural_forms_say_what_the_design_says(string kind, double w, double h, string said)
         => Assert.Equal(said, Said(MeterLayout.Fit(Of(kind), Room(w, h), Ruler)));
 
@@ -711,12 +719,12 @@ public sealed class MeterLayoutTests
         {
             foreach (var h in new[] { 200.0, 300, 400 })
             {
-                foreach (var (rows, box) in new[] { Drive, Shared }.SelectMany(f => MeterLayout.Fit(f, Room(w, h), Ruler).Parts.OfType<MeterLines>()).Select(l => (l.Rows, l.Box)))
+                foreach (var (facts, rows, box) in new[] { Drive, Shared }.SelectMany(f => MeterLayout.Fit(f, Room(w, h), Ruler).Parts.OfType<MeterLines>().Select(l => (f, l.Rows, l.Box))))
                 {
                     foreach (var row in rows)
                     {
                         var most = box.Width - FamilySpace.ColumnGap - Ruler(row.Fact.Values[0].Text, MeterStep.Body) - (row.Fact.Led ? FamilyShape.Icon + FamilySpace.GlyphGap : 0);
-                        var whole = Drive.Programs.Concat(Shared.Programs).First(p => p.Fact.Names.Contains(row.Fact.Name)).Fact.Name;
+                        var whole = facts.Programs.First(p => p.Fact.Names.Contains(row.Fact.Name)).Fact.Name;
                         Assert.True(row.Fact.Name == whole || Ruler(whole, MeterStep.Body) > most, $"{w}x{h}: {row.Fact.Name} for {whole} in {most}");
                         bars.Add(row.Fact.Share is not null);
                     }
@@ -725,6 +733,63 @@ public sealed class MeterLayoutTests
         }
 
         Assert.Equal(2, bars.Count);
+    }
+
+    [Theory]
+    [InlineData("memory")]
+    [InlineData("drive")]
+    [InlineData("share")]
+    public void S20960_a_share_beside_what_is_free_says_whose_it_is(string kind)
+    {
+        var (facts, named) = (Of(kind), 0);
+        foreach (var hidden in new[] { false, true })
+        {
+            for (var w = 20.0; w <= 800; w += 5)
+            {
+                for (var h = 20.0; h <= 800; h += h < 300 ? 5 : 50)
+                {
+                    var face = MeterLayout.Fit(facts, Room(w, h, hidden), Ruler);
+                    var share = face.Parts.OfType<MeterText>().FirstOrDefault(t => t.Runs[0].Text == facts.Figure.Value);
+                    if (share is null || !Said(face).Contains("free", StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    // After it on its line, or right under it at the same end.
+                    named++;
+                    Assert.True(share.Runs[^1].Text == " used" || face.Parts.OfType<MeterText>().Any(t => t.Runs[0].Text == "used" && t.Box.Y >= share.Box.Y + share.Box.Height && t.Box.X + t.Box.Width == share.Box.X + share.Box.Width), $"{kind} {w}x{h} hidden {hidden}: {Said(face)}");
+                }
+            }
+        }
+
+        Assert.True(named > 0);
+    }
+
+    [Fact]
+    public void S20959_a_long_name_pushes_out_neither_the_reason_nor_the_amount()
+    {
+        for (var w = 140.0; w <= 800; w += 10)
+        {
+            for (var h = 20.0; h < 90; h += 10)
+            {
+                Assert.True(Said(MeterLayout.Fit(Gone, Room(w, h), Ruler)).Contains("No connection", StringComparison.Ordinal), $"{w}x{h}: {Said(MeterLayout.Fit(Gone, Room(w, h), Ruler))}");
+                Assert.True(!(w >= 280 || (h >= 70 && w >= 160)) || Said(MeterLayout.Fit(Shared, Room(w, h), Ruler)).Contains("419 GB free", StringComparison.Ordinal), $"{w}x{h}: {Said(MeterLayout.Fit(Shared, Room(w, h), Ruler))}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S20959_a_bar_under_words_keeps_the_gap()
+    {
+        for (var w = 60.0; w < 100; w++)
+        {
+            for (var h = 120.0; h <= 400; h += 10)
+            {
+                var parts = MeterLayout.Fit(Drive, Room(w, h), Ruler).Parts;
+                var track = Assert.Single(parts.OfType<MeterTrack>());
+                Assert.True(track.Box.Y - parts.OfType<MeterText>().Max(t => t.Box.Y + t.Box.Height) >= FamilySpace.S2, $"{w}x{h}");
+            }
+        }
     }
 
     [Fact]
@@ -762,7 +827,7 @@ public sealed class MeterLayoutTests
     {
         static string[] Words(MeterFacts facts) => [.. MeterLayout.Overview(facts).Select(w => string.Concat(w.Select(r => r.Text)))];
         Assert.Equal(["31%"], Words(Load));
-        Assert.Equal(["15 GB free   52%", "52%"], Words(Memory));
+        Assert.Equal(["15 GB free   52% used", "52%"], Words(Memory));
         Assert.Equal(["Down 3.4 MB/s   Up 286 KB/s", "↓ 3.4 MB/s   ↑ 286 KB/s", "Down 3.4 MB/s", "↓ 3.4 MB/s"], Words(Both));
     }
 

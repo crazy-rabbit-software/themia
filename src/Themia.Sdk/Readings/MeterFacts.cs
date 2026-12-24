@@ -125,7 +125,7 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>Whether <see cref="Figure"/> stands at the lead's end as well (a memory's, a battery's and a drive's share).</summary>
     public bool FigureAtEnd { get; init; }
 
-    /// <summary>What the share at the end is ("used"), under it beside a short lead's "free".</summary>
+    /// <summary>[S-20960] What the share is ("used"): said after it or under it wherever the card says what is free too (<see cref="Lead"/>, <see cref="SmallContexts"/>).</summary>
     public string ShareName { get; init; } = string.Empty;
 
     /// <summary>The share a track shows; null: none.</summary>
