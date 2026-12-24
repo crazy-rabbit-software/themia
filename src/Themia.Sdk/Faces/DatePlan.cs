@@ -89,7 +89,7 @@ public static class DateFace
         /// <summary>The form of <paramref name="style"/>, whose <paramref name="most"/> is the detail that says all: what it depends on besides the card is the widest texts.</summary>
         private DatePlan Pick(string style, int most, Func<Laying, IEnumerable<FaceForm>> forms)
         {
-            var form = FaceGrowth.Pick((style, bare, measure(says.Weekday.Widest, FamilyType.Hero136), says.Weekday.Widest, says.WeekdayShort.Widest, says.Rest.Widest, says.Full.Widest), most, w, h, (x, y) => forms(At(x, y)))!;
+            var form = FaceGrowth.Pick((style, bare, measure(says.Weekday.Widest, FamilyType.Hero136), says.Weekday.Widest, says.WeekdayShort.Widest, says.Rest.Widest, says.Full.Widest, says.Numeric.Widest), most, w, h, (x, y) => forms(At(x, y)))!;
             return new((DateShown)form.Look, form.Step.FontSize, form.Lay());
         }
 
@@ -142,8 +142,9 @@ public static class DateFace
 
             FaceItem With(DateText weekday)
             {
-                List<FaceRun> runs = [new(weekday.Now + " ", Caption, Quiet), new(says.Day.Now, step)];
-                return new FaceItem("day", runs, Wide(weekday, Caption) + measure(" ", Caption) + Wide(says.Day, step));
+                // The space goes with what follows it: a text block leaves it out at its end.
+                List<FaceRun> runs = [new(weekday.Now, Caption, Quiet), new(" " + says.Day.Now, step)];
+                return new FaceItem("day", runs, Wide(weekday, Caption) + Math.Max(measure(" " + says.Day.Now, step), measure(" " + says.Day.Widest, step)));
             }
         }
 
@@ -176,21 +177,28 @@ public static class DateFace
 
         public DatePlan Written() => Pick("written", LeftAt, at => at.WrittenForms().Concat(at.WrittenLine()).Concat(at.Narrow()).Concat(at.Strip(numbers: false)));
 
-        /// <summary>One line: the weekday and the date at the left, the year and the week at the right.</summary>
+        /// <summary>From here a card holds the weekday over the date.</summary>
+        private const double TwoLines = 60;
+
+        /// <summary>
+        /// A card too low for two lines: the weekday and the date at the left, the year and the week at the right, each only where the two lines of a
+        /// higher card hold it too.
+        /// </summary>
         private IEnumerable<FaceForm> WrittenLine()
         {
-            foreach (var (whole, led) in h >= FaceRules.Strip && w >= FaceRules.Narrow ? new[] { (says.Line, says.Weekday), (says.LineShort, says.WeekdayShort) } : [])
+            foreach (var (whole, led, all) in h is >= FaceRules.Strip and < TwoLines && w >= FaceRules.Narrow ? new[] { (says.Line, says.Weekday, true), (says.LineShort, says.WeekdayShort, false) } : [])
             {
                 var line = Two("weekday", whole, led, FamilyType.Body);
-                foreach (var (detail, text) in new[] { (WeekAt, says.YearWeek), (YearAt, says.Year) })
+                // The whole wording comes with everything the line says, so nothing goes when it does and it stays.
+                foreach (var (detail, text) in all ? new[] { (WeekAt, says.YearWeek) } : [(WeekAt, says.YearWeek), (YearAt, says.Year)])
                 {
-                    if (Ended(line, Item("year", text, Caption, Quiet)) is { } lines)
+                    if (Wide(says.Full, Caption) + (detail == WeekAt ? FamilySpace.S2 + Wide(says.Week, Caption) : 0) <= _inner && Ended(line, Item("year", text, Caption, Quiet)) is { } lines)
                     {
                         yield return new FaceForm(detail, FamilyType.BodyStrong, (int)DateShown.Weekday, false, () => lines);
                     }
                 }
 
-                if (line.Held <= _inner)
+                if (!all && line.Held <= _inner)
                 {
                     yield return Form(MonthAt, FamilyType.BodyStrong, DateShown.Weekday, [line], FacePlace.Start);
                 }
@@ -245,6 +253,18 @@ public static class DateFace
                         {
                             yield return Written(detail, step, items);
                         }
+                    }
+
+                    // A low card has no third line: the week stands at the end of the date's.
+                    var week = Item("week", says.Week, words, Quiet);
+                    if (size <= FamilyType.TitleSize && Fits([weekday, full], _high) && full.Held + FamilySpace.S2 + week.Held <= _inner)
+                    {
+                        yield return new FaceForm(WeekAt, step, (int)DateShown.Weekday, false, () =>
+                        {
+                            var lines = FaceRules.Column([weekday, full], _side, _inner, FaceRules.Height([weekday, full]), FacePlace.Start, FaceRules.FootOf(h, bare));
+                            var wide = Math.Ceiling(week.Held);
+                            return [lines[0], lines[1] with { Width = Math.Ceiling(full.Held) }, lines[1] with { Part = "week", Runs = week.Runs, X = _side + _inner - wide, Width = wide, Held = week.Held, Place = FacePlace.End }];
+                        });
                     }
                 }
             }

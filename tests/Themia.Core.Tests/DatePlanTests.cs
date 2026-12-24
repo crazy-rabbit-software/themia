@@ -11,7 +11,7 @@ public sealed class DatePlanTests
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, double> Ems = new();
 
     /// <summary>Segoe UI Variable's own widths, near enough: the table of <see cref="HeroFit"/> is the widest of them over every weight.</summary>
-    private static double Wide(string text, TypeStep step) => Math.Ceiling(0.95 * Ems.GetOrAdd(text, HeroFit.Ems) * step.FontSize);
+    private static double Wide(string text, TypeStep step) => Math.Ceiling(0.95 * Ems.GetOrAdd(text.TrimEnd(), HeroFit.Ems) * step.FontSize);
 
     private static DateSays Says(string language)
     {
@@ -68,58 +68,40 @@ public sealed class DatePlanTests
         }
     }
 
-    [Theory]
-    [MemberData(nameof(Every))]
-    public void S21476_every_part_stands_whole_in_the_card_and_none_over_another(string look, string language, bool bare)
-    {
-        List<string> wrong = [];
-        for (var width = 20; width <= 800; width += 10)
-        {
-            for (var height = 20; height <= 800; height += 10)
-            {
-                var plan = Lay(look, Says(language), width, height, bare);
-                if (ClockPlanTests.Fault(new ClockPlan(ClockShown.Figures, plan.Size, plan.Lines, null, []), width, height, bare) is { } fault)
-                {
-                    wrong.Add($"{width}x{height}: {fault}");
-                }
-            }
-        }
-
-        Assert.True(wrong.Count == 0, $"{wrong.Count}: " + string.Join("; ", wrong.Take(12)));
-    }
-
     /// <summary>What a card says, from the most of it to the least: the day, the month, the weekday, the year, the week, the days left.</summary>
     private static int Parts(DatePlan plan, DateSays says)
     {
         var text = string.Join('\n', plan.Lines.Select(l => string.Concat(l.Runs.Select(r => r.Text))));
         bool Has(params string[] any) => any.Any(a => text.Contains(a, StringComparison.Ordinal));
         return (Has("23") ? 1 : 0) | (Has(says.Month.Now, says.MonthShort.Now, says.NumericDay.Now) ? 2 : 0) | (Has(says.Weekday.Now, says.WeekdayShort.Now) ? 4 : 0)
-            | (Has("2026") ? 8 : 0) | (Has("52") ? 16 : 0) | (Has(says.Left.Now) ? 32 : 0);
+            | (Has("2026") ? 8 : 0) | (Has("52") ? 16 : 0) | (Has(says.Left.Now) ? 32 : 0)
+            | (Has(says.Weekday.Now) ? 64 : 0);
     }
 
     [Theory]
     [MemberData(nameof(Every))]
-    public void S21476_a_larger_card_never_draws_the_date_smaller_and_never_says_less(string look, string language, bool bare)
+    public void S21476_every_part_stands_whole_and_a_larger_card_never_draws_the_date_smaller_nor_says_less(string look, string language, bool bare)
     {
         var says = Says(language);
         List<string> wrong = [];
-        for (var x = 20; x <= 800; x += 10)
+        var plans = new DatePlan[79, 79];
+        for (var x = 0; x < 79; x++)
         {
-            for (var y = 20; y <= 800; y += 10)
+            for (var y = 0; y < 79; y++)
             {
-                var now = Lay(look, says, x, y, bare);
-                foreach (var (a, b) in new[] { (x - 10, y), (x, y - 10) })
+                var (width, height) = (20 + (10 * x), 20 + (10 * y));
+                var now = plans[x, y] = Lay(look, says, width, height, bare);
+                if (ClockPlanTests.Fault(new ClockPlan(ClockShown.Figures, now.Size, now.Lines, null, []), width, height, bare) is { } fault)
                 {
-                    if (a < 20 || b < 20)
-                    {
-                        continue;
-                    }
+                    wrong.Add($"{width}x{height}: {fault}");
+                }
 
-                    var was = Lay(look, says, a, b, bare);
+                foreach (var was in new[] { x > 0 ? plans[x - 1, y] : null, y > 0 ? plans[x, y - 1] : null }.OfType<DatePlan>())
+                {
                     var less = Parts(was, says) & ~Parts(now, says);
                     if ((was.Look == now.Look && now.Size < was.Size) || less != 0)
                     {
-                        wrong.Add($"{a}x{b} to {x}x{y}: {was.Size} to {now.Size}, less {less}");
+                        wrong.Add($"{width}x{height}: {was.Size} to {now.Size}, less {less}");
                     }
                 }
             }
@@ -167,10 +149,11 @@ public sealed class DatePlanTests
     public void S21477_the_week_and_the_days_left_join_last()
     {
         var says = Says("en");
-        Assert.Equal(31, Parts(Lay("written", says, 300, 60, false), says));
-        Assert.Equal(63, Parts(Lay("written", says, 300, 130, false), says));
-        Assert.Equal(63, Parts(Lay("written", says, 200, 400, false), says));
+        Assert.Equal(95, Parts(Lay("written", says, 300, 60, false), says));
+        Assert.Equal(127, Parts(Lay("written", says, 300, 130, false), says));
+        Assert.Equal(127, Parts(Lay("written", says, 200, 400, false), says));
         Assert.Equal(31, Parts(Lay("written", says, 200, 30, false), says));
+        Assert.Equal(95, Parts(Lay("written", says, 200, 60, false), says));
     }
 
     [Fact]
@@ -178,10 +161,32 @@ public sealed class DatePlanTests
     {
         var wednesday = Says("en");
         var friday = wednesday with { Weekday = new("Friday", "Wednesday"), Line = new("Friday, May 1", "Wednesday, December 28"), MonthDay = new("May 1", "December 28"), Full = new("May 1, 2026", "December 28, 2028") };
-        for (var width = 100; width <= 800; width += 20)
+        foreach (var look in new[] { "written", "page", "numbers" })
         {
-            Assert.Equal(Lay("written", wednesday, width, 200, false).Size, Lay("written", friday, width, 200, false).Size);
+            for (var width = 20; width <= 800; width += 20)
+            {
+                for (var height = 20; height <= 400; height += 10)
+                {
+                    static IEnumerable<(string, double, double)> Drawn(DatePlan plan) => plan.Lines.Select(l => (l.Part, l.Y, l.Step.FontSize));
+                    Assert.Equal(Drawn(Lay(look, wednesday, width, height, false)), Drawn(Lay(look, friday, width, height, false)));
+                }
+            }
         }
+    }
+
+    [Fact]
+    public void S21476_a_rows_first_part_stands_at_the_left_inset_and_its_last_at_the_right()
+    {
+        foreach (var (look, width, height) in new[] { ("written", 240, 30), ("written", 300, 40), ("written", 400, 30), ("page", 200, 30), ("page", 400, 40), ("numbers", 300, 30) })
+        {
+            var lines = Lay(look, Says("en"), width, height, false).Lines;
+            Assert.True(lines.Count > 1, $"{look} {width}x{height}");
+            Assert.Equal(12, lines[0].X);
+            Assert.Equal((width - 12, FacePlace.End), (lines[^1].X + lines[^1].Width, lines[^1].Place));
+        }
+
+        var written = Lay("written", Says("en"), 240, 60, false).Lines;
+        Assert.Equal(("week", written[1].Y, 228.0), (written[2].Part, written[2].Y, written[2].X + written[2].Width));
     }
 
     [Fact]

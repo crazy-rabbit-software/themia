@@ -23,7 +23,7 @@ public enum DateWidgetStyle
     Numbers = 2,
 }
 
-/// <summary>[S-21479] The date's styles that went: Written says the same long or short, on one line or several, as its card holds it.</summary>
+/// <summary>[S-21479] The date's style that went and is not the default's: the others are Written, which says the same long or short as its card holds it.</summary>
 public sealed class RetiredDateStyles : IRetiredStyles<DateWidgetStyle>
 {
     private RetiredDateStyles()
@@ -32,11 +32,6 @@ public sealed class RetiredDateStyles : IRetiredStyles<DateWidgetStyle>
 
     public static IReadOnlyDictionary<string, DateWidgetStyle> Retired { get; } = new Dictionary<string, DateWidgetStyle>(StringComparer.OrdinalIgnoreCase)
     {
-        ["long"] = DateWidgetStyle.Written,
-        ["short"] = DateWidgetStyle.Written,
-        ["thin"] = DateWidgetStyle.Written,
-        ["row"] = DateWidgetStyle.Written,
-        ["tile"] = DateWidgetStyle.Written,
         ["numeric"] = DateWidgetStyle.Numbers,
     };
 }

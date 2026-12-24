@@ -18,8 +18,9 @@ Owning files: everything in this folder: `DateModule.cs` (descriptor, natural si
   widget"; [S-2449] retired). A new card (`DateModule.Natural`): Written 300 x 60, Page 110 x 100, Numbers 200 x 60. No menu lines of its own.
 - **[S-21476]** **The date's plan** (`DateFace`, in the SDK, pure): each style's face for a card's width and height, every place a whole DIP and every size one
   of the family's steps, never scaled; the form that says most, and of those the one with the largest step. **Written** stands at the left, its lines from the top
-  inset with bare room at the foot (one line, and the small weekday over the day, in the middle; Page and Numbers in the middle too): in a low card the
-  weekday and the date on one line, else the weekday on 14 to 68 over the date. **Page** has its words over and under the number or beside it,
+  inset with bare room at the foot (one line, and the small weekday over the day, in the middle; Page and Numbers in the middle too): in a card under 60 high the
+  weekday and the date on one line, the year and the week at the right inset, else the weekday on 14 to 68 over the date, the week at the end of the date's line where
+  there is no third. **Page** has its words over and under the number or beside it,
   whichever draws it larger, up to 136. **Numbers** is one line, or the day over the year and the weekday in a narrow card, the weekday whole where it fits, up to 68. A small card shows the
   short weekday over the day, with its month where that fits, one under 30 the day alone. A larger card never draws the date smaller and never says less ([S-21472]). On a Transparent ground no
   room is kept (WR-127). Aligned by the widget's alignment ([S-6581]): Written left, the others centred when nothing was chosen. Tests
@@ -27,10 +28,10 @@ Owning files: everything in this folder: `DateModule.cs` (descriptor, natural si
 - **[S-21477]** **The week and the days left in the year** join last and leave first: "Week 52, 8 days left this year" under a written date from 130 high, "2026, week 52"
   under a low one. The week is counted by the region's rule, the one shared helper (`WeekOfYear`, root [S-21471]). Tests `DateTests.S21477_`.
 - **[S-15804]** **The date never changes size with the day** (WR-15, owner 2026-11-20: "the clock right now changes its
-  layout depending on the time that it shows"): every text comes with the language's widest of it over two whole years (`DateText`), and the plan
-  chooses its form and step by that. Tests `DateTests.S15804_`; the Debug state `longest` beside `sample`.
-- **[S-21479]** **Cut styles have a successor** (root [S-21330], `RetiredDateStyles`): a date saved as Long, Short, Thin row, Row or Tile loads as Written, one saved
-  as Numeric as Numbers, logged. Tests `DateTests.S21479_`.
+  layout depending on the time that it shows"): every text comes with the language's widest of it (`DateText`, by `HeldTime`, root [S-22444]), and the plan
+  chooses its form and step by that. Tests `DateTests.S15804_`; the Debug states `longest` and `short` beside `sample`.
+- **[S-21479]** **Cut styles**: a date saved as Numeric loads as Numbers, its successor (root [S-21330], `RetiredDateStyles`); one saved as Long, Short, Thin row, Row or
+  Tile is Written, the default an unknown style is repaired to; both logged. Tests `DateTests.S21479_`.
 - **[S-10804]** Its picture ([S-11850]) is the sample day ([S-2050]); the Debug state `longest` draws a long
   September Wednesday to see the face hold its widest.
 
