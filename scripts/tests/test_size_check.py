@@ -111,7 +111,31 @@ class OneCard(unittest.TestCase):
         self.assertEqual(['content inside the inset at the left'], [f['what'] for f in check.insets(card(text('CPU', x=4, y=23, w=76)))])
         # In a small card the inset is small, and a few parts in its middle keep a tenth of the side.
         self.assertEqual([], check.insets(card(text('31', x=3, y=4, w=14, h=12), w=20.0, h=20.0)))
-        self.assertEqual([], check.insets(card(text('CPU 31%', x=8, y=23, w=84))))
+        self.assertEqual([], check.insets(card(text('CPU 31%', x=8, y=23, w=80), w=96.0)))
+        # From 100 wide the inset is 12, in one line of 20 high 4 (DESIGN-RULES D6, the finals' boxes).
+        self.assertEqual(2, len(check.insets(card(text('CPU 31%', x=8, y=23, w=84), h=80.0))))
+        self.assertEqual([], check.insets(card(text('CPU 31%', x=6, y=3, w=120), w=132.0, h=20.0)))
+        self.assertEqual([], check.insets(card(text('Rain at 3 PM', x=8, y=8, w=100, h=30), w=120.0, h=50.0)))
+
+    def test_S20603_a_graph_and_a_bar_on_the_foot_run_edge_to_edge(self):
+        curve = [{'t': t, 'x': 0.0, 'y': 60.0, 'w': 200.0, 'h': 40.0} for t in ('Path', 'Line')]
+        bar = {'t': 'Rectangle', 'x': 0.0, 'y': 96.0, 'w': 120.0, 'h': 4.0}
+        dot = {'t': 'Ellipse', 'x': 0.0, 'y': 70.0, 'w': 8.0, 'h': 8.0}
+        head = text('CPU 31%', x=12, y=12, w=80)
+        self.assertEqual([{'x': 0.0, 'y': 60.0, 'w': 200.0, 'h': 40.0}], cardfacts.graphs(card(head, *curve, w=200.0, h=100.0)))
+        self.assertEqual([], check.insets(card(head, dot, bar, *curve, w=200.0, h=100.0)))
+        # One line is a stroke, not a graph; a track beside its words keeps the inset, unless its box is wider than what it paints.
+        self.assertEqual([], cardfacts.graphs(card(head, curve[1], w=200.0, h=100.0)))
+        track = card(head, {'t': 'Rectangle', 'x': 150.0, 'y': 40.0, 'w': 50.0, 'h': 20.0}, w=200.0, h=100.0)
+        self.assertEqual(['a drawing inside the inset at the right'], [f['what'] for f in check.insets(track)])
+        self.assertEqual([], check.insets(track, bands=(12, 12, 12, 12)))
+
+    def test_S20606_buttons_alone(self):
+        play = {'t': 'Button', 'x': 16.0, 'y': 16.0, 'w': 28.0, 'h': 28.0}
+        at = lambda **k: [f['what'] for f in check.blank(card(glyph('E768', x=22, y=22), play, w=60.0, h=60.0), **k)]
+        self.assertEqual(['a button is the only thing'], at())
+        self.assertEqual([], at(natural_button=True))  # the user's own set of parts
+        self.assertEqual([], check.blank(card(glyph('E768', x=12, y=2), dict(play, x=10.0, y=0.0, w=20.0, h=20.0), w=40.0, h=20.0)))
 
     def test_S20606_what_runs_edge_to_edge_is_no_inset(self):
         label = text('0', x=1, y=40)
@@ -124,10 +148,6 @@ class OneCard(unittest.TestCase):
         # The reading over a graph behind it keeps its inset.
         whole = {'t': 'ItemView', 'g': 0, 'x': 0, 'y': 0, 'w': 100, 'h': 60}
         self.assertTrue(check.insets(card(label, items=[whole], plots=[{'x': 0, 'y': 0, 'w': 100, 'h': 60}])))
-
-    def test_S20606_a_drawing_the_facts_do_not_name(self):
-        found = check.insets(card(text('31%', x=30, y=23)), bands=(12, 4, 30, 12))
-        self.assertEqual(['a drawing inside the inset at the top'], [f['what'] for f in found])
 
     def test_S20606_small_and_stub(self):
         self.assertEqual(['small'], rules(check.small(card(text('CPU', fs=7)))))
@@ -159,10 +179,26 @@ class Growing(unittest.TestCase):
         found = self.grown(card(text('3.41 GHz'), w=60.0), card(text('3.41 GHz', kept=5), w=100.0))
         self.assertEqual(['cuts "3.41 GHz", whole in a smaller box'], [what for _, what, _ in found])
 
+    def test_S20602_one_fact_is_lost_once(self):
+        found = self.grown(card(text('18m'), w=40.0, h=40.0), card(text('in 18m'), w=80.0, h=60.0), card(text('Lunch'), w=100.0, h=80.0))
+        self.assertEqual(['loses "in 18m"'], [what for tier, what, _ in found if tier == '100x80'])
+
+    def test_S20602_a_name_and_a_long_name(self):
+        head = {'x': 0, 'y': 0, 'w': 200, 'h': 30, 'tx': 'Air quality'}
+        found = self.grown(card(text('Air quality'), w=80.0), card(text('Air is fair'), w=200.0), card(text('Fair'), w=200.0, h=100.0, head=head))
+        self.assertNotIn(check.FAULT, [level for tier, _, level in found if tier == '200x60'])
+        for name, faults in (('N' * 30, 1), ('N' * 33, 0)):
+            found = self.grown(card(text(name), w=120.0), card(text(name, kept=20), w=200.0))
+            self.assertEqual(faults, len(found), found)
+
+    def test_S20602_a_dial_the_facts_do_not_describe_warns(self):
+        found = self.grown(card(text('10:42'), w=40.0, h=20.0), card(w=60.0, h=60.0))
+        self.assertEqual([check.WARNING], [level for _, _, level in found])
+
     def test_S20602_a_list_in_place_of_a_headline_warns_of_its_words_alone(self):
         found = self.grown(card(text('2 events', fs=20), glyph('E787', y=40), w=60.0), card(text('events 2'), w=200.0, tier='natural', h=60.0),
                            card(text('Standup', y=5), items=rows(3, h=90.0), w=200.0, h=90.0))
-        self.assertEqual({'loses "2 events"', 'loses "events 2"'}, {what for tier, what, _ in found if tier == '200x90'})
+        self.assertEqual({"leaves out a small form's own words"}, {what for tier, what, _ in found if tier == '200x90'})
         self.assertEqual({check.WARNING}, {level for tier, _, level in found if tier == '200x90'})
 
     def test_S20602_plots_items_and_the_value(self):
@@ -193,7 +229,7 @@ class Pixels(unittest.TestCase):
         p[20:30, 20:40, 3] = 255  # black letters on nothing
         self.assertEqual((20, 20, 60, 30), ink.bands_of(ink.ink_of(p, 1), 1))
         p[20:40, 90:, 3] = 255
-        self.assertIn('at the right', check.edge_ink(p, card(), 1)['what'])
+        self.assertIn('right', check.edge_ink(ink.edge_of(p, 1, check.INK), card(), 1)[0])
 
     def test_S14810_a_sliver_is_a_finding_where_it_draws(self):
         p = self.picture(w=100, h=80)
@@ -224,10 +260,18 @@ class Pixels(unittest.TestCase):
     def test_S20606_ink_on_the_edge(self):
         p = self.picture()
         c = card()
-        self.assertIsNone(check.edge_ink(p, c, 1))
+        edge = lambda c: check.edge_ink(ink.edge_of(p, 1, check.INK), c, 1)
+        self.assertIsNone(edge(c))
         p[20:40, 90:, :3] = 255
-        self.assertIn('at the right', check.edge_ink(p, c, 1)['what'])
-        self.assertIsNone(check.edge_ink(p, dict(c, plots=[{'x': 50, 'y': 0, 'w': 50, 'h': 60}]), 1))
+        # A drawing the facts have no box for is listed, one they name is a finding, a graph is its design.
+        self.assertFalse(edge(c)[1])
+        found, told = edge(card({'t': 'Rectangle', 'x': 60.0, 'y': 20.0, 'w': 40.0, 'h': 20.0}))
+        self.assertTrue(told)
+        self.assertEqual('ink on the card\'s edge at the right', found['what'])
+        self.assertIsNone(edge(dict(c, plots=[{'x': 50, 'y': 0, 'w': 50, 'h': 60}])))
+        # Letters that end inside the card are near its edge, not cut; letters past it are.
+        self.assertIsNone(edge(card(text('Now', x=60, y=20, w=39, h=20))))
+        self.assertTrue(edge(card(text('Now', x=60, y=20, w=60, h=20)))[1])
 
     def test_S20606_a_texts_letters_are_the_pictures(self):
         p = self.picture()
