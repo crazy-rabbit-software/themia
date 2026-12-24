@@ -322,6 +322,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             var (strong, caption) = (Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong), Low(AnswerType.Caption, AnswerType.Caption));
             var side = PairSide;
             var inner = box.Width - (2 * side);
+            var read = Marks ? ColourRole.TextSecondary : ColourRole.TextPrimary;
             var top = (box.Body - caption.LineHeight) / 2;
             if (Marks)
             {
@@ -340,9 +341,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             {
                 var room = inner - FamilyShape.Icon - FamilySpace.S1;
                 Picture(side, (box.Body - FamilyShape.Icon) / 2, FamilyShape.Icon);
-                if (AnswerType.Fit(sheet.PairValue, room, [strong], measure) is { } read)
+                if (AnswerType.Fit(sheet.PairValue, room, [strong], measure) is { } said)
                 {
-                    PutEnd(read.Text, read.Step, side + inner, top, ColourRole.TextPrimary);
+                    PutEnd(said.Text, said.Step, side + inner, top, read);
                 }
 
                 return;
@@ -355,7 +356,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 if (AnswerType.Fit(sheet.PairName, inner - right - PairGap, [caption], measure) is { } name)
                 {
                     Put(name.Text, name.Step, side, top, name.Width, ColourRole.TextSecondary);
-                    PutEnd(value, strong, side + inner, top, ColourRole.TextPrimary);
+                    PutEnd(value, strong, side + inner, top, read);
                     return;
                 }
 
@@ -372,7 +373,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             if (sheet.Picture && AnswerType.Fit(alone, inner - FamilyShape.Icon - FamilySpace.S1, [strong], measure) is { } beside)
             {
                 Picture(side, (box.Body - FamilyShape.Icon) / 2, FamilyShape.Icon);
-                PutEnd(beside.Text, beside.Step, side + inner, top, ColourRole.TextPrimary);
+                PutEnd(beside.Text, beside.Step, side + inner, top, read);
                 return;
             }
 
