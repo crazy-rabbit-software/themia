@@ -29,8 +29,8 @@ public sealed class HeadPhraseKindsTests
     public void S22485_a_kind_says_what_its_phrases_figure_is_or_has_none()
     {
         // A kind with a new phrase stands here: its phrase opens with its count, or it is said whole unless the kind names another figure.
-        Assert.Equal(["Bluetooth", "DeviceBatteries", "Drives", "Email", "Notifications", "Rss", "Tasks"], Saying("Head.CountPhrase("));
-        Assert.Equal(["Calendar", "Folder", "Meetings", "Notes", "Stock", "TopProcesses"], Saying("Head.Phrase = "));
+        Assert.Equal(["Bluetooth", "DeviceBatteries", "Email", "Notifications", "Rss", "Tasks"], Saying("Head.CountPhrase("));
+        Assert.Equal(["Calendar", "Drives", "Folder", "Meetings", "Notes", "Stock", "TopProcesses"], Saying("Head.Phrase = "));
     }
 
     [Fact]
