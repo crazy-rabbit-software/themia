@@ -95,7 +95,7 @@ public static class AirSheet
         }.Holding(text => held.FirstOrDefault(h => text.Words.Contains(h.Part, StringComparison.Ordinal)) is { Part: { } part, Widest: { } widest } ? text.HoldingFor(part, widest) : text);
     }
 
-    /// <summary>[S-21186] The index's colour, wherever the card writes it: an old one is secondary.</summary>
+    /// <summary>[S-21240] The index's colour, wherever the card writes it: an old one is secondary.</summary>
     public static ColourRole IndexRole(bool old) => old ? ColourRole.TextSecondary : ColourRole.TextPrimary;
 
     private static FactRow Fact(AirFact fact) => new(fact.Name, [.. fact.Values.Distinct(StringComparer.Ordinal).Select(FactValue.Plain)]) { Shorter = fact.Short is { } name ? [name] : [] };

@@ -80,8 +80,12 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
 - **[S-21238]** **The card** is the weather group's one card ([S-21180]); `AirSheet` fills it: from the number alone at 20 x 20 to the
   sentence, the facts and the curve. What a box says every box that contains it says too: the number
   from the least on, how long the air holds, and what comes after fine air, from the first that has room for it. Its title bar is the lists' and can be hidden. A reading kept
-  through a failed refresh stays, its index secondary in every box, and the bar says since when ([S-21186]); with none, "--" and why ([S-21187]).
+  through a failed refresh stays ([S-21240]); with none, "--" and why ([S-21187]).
 - **[S-21239]** **One look**, no Style choice. A saved widget that names the gauge it once had loads as this one, its other settings
   kept, the key dropped and logged like any the build does not know ([S-1050]). A new card is 300 x 160 (`AirLayout`), its title bar's 30 in it.
+- **[S-21240]** **An old reading** (kept through a failed refresh) has its index secondary in every box, wherever it stands: alone, beside its
+  band, in the narrow card, at a tile's foot, over the marks, in the row that names it. Its warning glyph stands on the card's first line, where the
+  frame puts it ([S-21186]): in the title bar with since when, else at that line's end or before its figure; under the words only in a card so narrow
+  that no line leaves it room, and not at all beside a bare number, which says it by its colour.
 
 Needs a live pass: the widget against the real service (a place in and outside Europe for the index), offline with a restored shelf.

@@ -311,7 +311,7 @@ public sealed class AirSheetTests
     }
 
     [Fact]
-    public void S21186_an_old_index_is_secondary_in_every_box()
+    public void S21240_an_old_index_is_secondary_in_every_box_and_marked_on_the_first_line()
     {
         foreach (var old in new[] { false, true })
         {
@@ -322,6 +322,12 @@ public sealed class AirSheetTests
                 var plan = Plan(Air(25), width, height, old ? "From 8:12 AM" : null);
                 Assert.All(plan.Pieces.Where(p => p.Text?.Words.Split(' ').Contains("25") == true && p.Step.SemiBold), p => Assert.True(p.Role == role, $"{width} x {height}: {p.Text!.Words}"));
                 Assert.All(plan.Pieces.SelectMany(p => p.Facts).Where(f => f.Name == AirText.IndexName(AirQualityScale.European)), f => Assert.All(f.Values[0].Pieces, p => Assert.Equal(role, p.Role ?? ColourRole.TextPrimary)));
+                if (width >= 80)
+                {
+                    var marks = plan.Pieces.Where(p => p.Part == AnswerPart.Stale).ToList();
+                    Assert.True(marks.Count == (old && !(width >= 160 && height >= 130) ? 1 : 0), $"{width} x {height}: {marks.Count} marks");
+                    Assert.All(marks, m => Assert.True(m.Y < plan.Pieces.Where(p => p.Text is not null).Min(p => p.Bottom), $"{width} x {height}: the mark is at {m.Y}"));
+                }
             }
         }
     }
