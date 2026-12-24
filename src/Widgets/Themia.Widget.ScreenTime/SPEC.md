@@ -29,7 +29,7 @@ and where, pure), `ScreenTimeView.cs` (the view: it draws what stands), `Samples
   design; its period stays. Tests `ScreenTimeShownTests.S21151_`.
 - **[S-21152]** **Nothing recorded** (no tracker): "--" in the tertiary role, "Recorded while Themia runs" under it, no steps and no bars; a small card says it shorter in the
   day's place ("Not recorded", "Off"). **No use in all the days shown**: "0m" the same way and one sentence ("No activity yet", of a past day or a window "No activity in this
-  period"), no bars, no apps; the day can still be stepped. Tests `ScreenTimeArrangementTests.S21152_`.
+  period"), no bars, no apps; the day can still be stepped. A card without the title bar says the day or days first, then the sentence where both have the room. Tests `ScreenTimeArrangementTests.S21152_`.
 
 ## Where it stands
 

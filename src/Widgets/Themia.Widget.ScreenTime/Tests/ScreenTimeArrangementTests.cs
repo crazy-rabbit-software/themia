@@ -485,6 +485,43 @@ public sealed class ScreenTimeArrangementTests
         Assert.Equal(["0m", "No activity yet"], Card(none, 600, 260).Face.Texts.Select(t => t.Words));
         Assert.Equal("No activity in this period", ScreenTimeShown.Of(new EvenDays(0), ScreenTimePeriod.Week, null, null).Reason);
     }
+
+    /// <summary>Which day or days nothing was used in, and that sentence: what a card says, every card that contains it says.</summary>
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day, null, false)]
+    [InlineData(ScreenTimePeriod.Day, "2026-12-21", false)]
+    [InlineData(ScreenTimePeriod.Week, null, false)]
+    [InlineData(ScreenTimePeriod.Month, null, true)]
+    [InlineData(ScreenTimePeriod.Day, null, true)]
+    public void S21152_without_any_use_a_larger_card_still_says_the_day_and_why(ScreenTimePeriod period, string? pinned, bool hidden)
+    {
+        var none = ScreenTimeShown.Of(new EvenDays(0), period, pinned, null);
+        var lengths = FaceChecks.Lengths;
+        var says = lengths.Select(w => lengths.Select(h =>
+        {
+            var (face, body, said) = Card(none, w, h, hidden);
+            FaceChecks.Whole(face, w, body, $"{w}x{h}");
+            return said.Where(s => s is FaceSay.Period or FaceSay.Reason || (s == FaceSay.Subject && !hidden)).ToHashSet();
+        }).ToList()).ToList();
+        var lost = new List<string>();
+        for (var w = 0; w < lengths.Count; w++)
+        {
+            for (var h = 0; h < lengths.Count; h++)
+            {
+                foreach (var (w2, h2) in new[] { (w + 1, h), (w, h + 1) }.Where(p => p.Item1 < lengths.Count && p.Item2 < lengths.Count))
+                {
+                    lost.AddRange(says[w][h].Except(says[w2][h2]).Select(s => $"{lengths[w]}x{lengths[h]} -> {lengths[w2]}x{lengths[h2]}: {s}"));
+                }
+            }
+        }
+
+        Assert.True(lost.Count == 0, string.Join(" | ", lost.Take(30)));
+        Assert.Contains(FaceSay.Period, Card(none, 160, 60, hidden).Says);
+        foreach (var (w, h) in new[] { (600, 20), (110, 100), (240, 120), (300, 100), (120, 240), (300, 130) })
+        {
+            Assert.Superset(new HashSet<FaceSay> { FaceSay.Period, FaceSay.Reason }, Card(none, w, h, hidden).Says);
+        }
+    }
 }
 
 /// <summary>[S-21144] The card in a language with longer times and dates; the language is one for the whole process, so this runs alone.</summary>
