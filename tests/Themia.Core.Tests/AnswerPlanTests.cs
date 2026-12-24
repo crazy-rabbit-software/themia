@@ -294,6 +294,23 @@ public sealed class AnswerPlanTests
         Assert.True(smaller.Count == 0, $"{smaller.Count}: " + string.Join("\n", smaller.Take(15)));
     }
 
+    [Fact]
+    public void S21181_a_card_of_one_line_too_low_for_its_text_is_written_smaller_never_cut()
+    {
+        foreach (var (name, (sheet, _, _, _)) in Walked)
+        {
+            for (var height = 14; height < 56; height++)
+            {
+                for (var width = 40; width <= 800; width += 20)
+                {
+                    var lines = AnswerPlan.Lay(sheet, new AnswerBox(width, height, 0), Measure).Pieces.Where(p => p.Part == AnswerPart.Text).ToList();
+                    Assert.True(width < 160 || lines.Count > 0, $"{name} {width}x{height}");
+                    Assert.All(lines, p => Assert.True(p.Y >= 0 && p.Bottom <= height && p.Step.FontSize >= AnswerType.Least.FontSize, $"{name} {width}x{height}: '{p.Text}' {p.Y}..{p.Bottom}"));
+                }
+            }
+        }
+    }
+
     private static readonly string[] Days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 
     private static readonly string[] Bands = ["Good", "Fair", "Moderate", "Poor", "Very poor", "Hazardous"];

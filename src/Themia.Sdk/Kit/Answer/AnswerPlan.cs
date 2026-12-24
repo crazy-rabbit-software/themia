@@ -180,15 +180,26 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
         private void Picture(double x, double y, double size) => Pieces.Add(new AnswerPiece(AnswerPart.Picture, Math.Round(x), Math.Round(y), size, size));
 
+        /// <summary>
+        /// [S-21181] <paramref name="step"/> as a card of one line has it: larger text in a box too low for its line (<paramref name="tallest"/>, the
+        /// largest step beside it) is written smaller by as much as that lacks, all steps alike, down to the legible floor, and never cut at the foot.
+        /// </summary>
+        private TypeStep Low(TypeStep step, TypeStep tallest)
+        {
+            var share = box.Body / tallest.LineHeight;
+            var size = share >= 1 ? step.FontSize : Math.Max(Math.Min(step.FontSize, ScaleFloor.Text), step.FontSize * share);
+            return step with { FontSize = size, LineHeight = step.LineHeight * (size / step.FontSize) };
+        }
+
         /// <summary>The sentence alone in its room: its wordings on <paramref name="steps"/>, then its last resort on them, then the smallest step.</summary>
         private (AnswerText Text, TypeStep Step, double Width) Sentence(IReadOnlyList<AnswerText> wordings, double room, IReadOnlyList<TypeStep> steps)
             => AnswerType.Fit(wordings, room, steps, measure)
                 ?? AnswerType.Fit(sheet.AnswerElse, room, steps, measure)
-                ?? Best([.. wordings, .. sheet.AnswerElse], room, [AnswerType.CaptionStrong]);
+                ?? Best([.. wordings, .. sheet.AnswerElse], room, [Low(AnswerType.CaptionStrong, AnswerType.Strong)]);
 
         /// <summary>The sentence's short form that names its subject, with no bar to do it: on every step and the smallest.</summary>
         private (AnswerText Text, TypeStep Step, double Width)? Narrow(double room, IReadOnlyList<TypeStep> steps, bool only = false)
-            => box.Bar <= 0 && sheet.NarrowAnswer is { } narrow ? AnswerType.Fit(narrow, room, only ? steps : [.. steps, AnswerType.CaptionStrong], measure) : null;
+            => box.Bar <= 0 && sheet.NarrowAnswer is { } narrow ? AnswerType.Fit(narrow, room, only ? steps : [.. steps, Low(AnswerType.CaptionStrong, AnswerType.Strong)], measure) : null;
 
         /// <summary>The sentence's short form beside a figure: the one that names its subject, then the last resort.</summary>
         private (AnswerText Text, TypeStep Step, double Width)? Short(double room, IReadOnlyList<TypeStep> steps, bool only = false)
@@ -266,16 +277,17 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             if (wordings.Count > 0)
             {
                 var across = wide ?? box.Width;
-                var (text, step, width) = Best(wordings, across - (2 * inset), [AnswerType.CaptionStrong, AnswerType.Least]);
+                var (text, step, width) = Best(wordings, across - (2 * inset), [Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong), AnswerType.Least]);
                 Put(text, step, (across - width) / 2, (band - step.LineHeight) / 2, width, ColourRole.TextPrimary);
             }
         }
 
         public void Pair()
         {
-            var side = box.Bare ? 0 : Reach < RoomyPair ? MarkGap : FamilySpace.S2;
+            var (strong, caption) = (Low(AnswerType.CaptionStrong, AnswerType.CaptionStrong), Low(AnswerType.Caption, AnswerType.Caption));
+            var side = box.Bare ? 0 : Reach < RoomyPair ? FamilySpace.S1 : FamilySpace.S2;
             var inner = box.Width - (2 * side);
-            var top = (box.Body - AnswerType.Caption.LineHeight) / 2;
+            var top = (box.Body - caption.LineHeight) / 2;
             if (Marks)
             {
                 Pieces.Add(new AnswerPiece(AnswerPart.Stale, box.Width - side - FamilyShape.Icon, Math.Floor((box.Body - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon));
@@ -286,7 +298,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             {
                 var room = inner - FamilyShape.Icon - FamilySpace.S1;
                 Picture(side, (box.Body - FamilyShape.Icon) / 2, FamilyShape.Icon);
-                if (AnswerType.Fit(sheet.PairValue, room, [AnswerType.CaptionStrong], measure) is { } read)
+                if (AnswerType.Fit(sheet.PairValue, room, [strong], measure) is { } read)
                 {
                     PutEnd(read.Text, read.Step, side + inner, top, ColourRole.TextPrimary);
                 }
@@ -297,20 +309,30 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             // [S-21003] The name is said shorter before the value is.
             foreach (var value in sheet.PairValue)
             {
-                var right = Room(value, AnswerType.CaptionStrong);
-                if (AnswerType.Fit(sheet.PairName, inner - right - PairGap, [AnswerType.Caption], measure) is { } name)
+                var right = Room(value, strong);
+                if (AnswerType.Fit(sheet.PairName, inner - right - PairGap, [caption], measure) is { } name)
                 {
                     Put(name.Text, name.Step, side, top, name.Width, ColourRole.TextSecondary);
-                    PutEnd(value, AnswerType.CaptionStrong, side + inner, top, ColourRole.TextPrimary);
+                    PutEnd(value, strong, side + inner, top, ColourRole.TextPrimary);
                     return;
                 }
             }
 
-            Alone(sheet.PairKeepsName ? sheet.PairName : sheet.PairValue, side, box.Body, side + inner + side);
+            // No room for the words beside it: the kind's picture says what a lone reading would leave open.
+            var alone = sheet.PairKeepsName ? sheet.PairName : sheet.PairValue;
+            if (sheet.Picture && AnswerType.Fit(alone, inner - FamilyShape.Icon - FamilySpace.S1, [strong], measure) is { } beside)
+            {
+                Picture(side, (box.Body - FamilyShape.Icon) / 2, FamilyShape.Icon);
+                PutEnd(beside.Text, beside.Step, side + inner, top, ColourRole.TextPrimary);
+                return;
+            }
+
+            Alone(alone, side, box.Body, side + inner + side);
         }
 
         public void Strip()
         {
+            var (strong, caption) = (Low(AnswerType.Strong, AnswerType.Strong), Low(AnswerType.Caption, AnswerType.Strong));
             var left = _inset;
             var right = box.Width - _inset;
             left += Pictured(left, 0, box.Body, FamilyShape.Icon);
@@ -325,11 +347,11 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             // its line, then the figure; one the card keeps before the line. A line the sentence leaves no room for has it said as short as it goes.
             var room = right - left;
             var lines = sheet.StripLine ?? sheet.Line;
-            var least = lines.Count == 0 ? 0 : lines.Min(l => Room(l, AnswerType.Caption)) + FamilySpace.S2;
-            bool Holds(double taken) => AnswerType.Fit(sheet.Answer, room - taken, [AnswerType.Strong], measure) is not null;
+            var least = lines.Count == 0 ? 0 : lines.Min(l => Room(l, caption)) + FamilySpace.S2;
+            bool Holds(double taken) => AnswerType.Fit(sheet.Answer, room - taken, [strong], measure) is not null;
 
             var figure = sheet.NoStripFigure || !Figured ? null : sheet.StripFigure ?? sheet.Figure;
-            var taken = figure is null ? 0 : Room(figure, AnswerType.Strong) + FamilySpace.S3;
+            var taken = figure is null ? 0 : Room(figure, strong) + FamilySpace.S3;
             if (!sheet.KeepsFigure && !Holds(taken + least))
             {
                 (figure, taken) = (null, 0);
@@ -337,13 +359,13 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             // With room to spare the figure is written as a row writes it, with what it is.
             var named = figure is not null && sheet.RowFigure is { } whole ? whole : null;
-            var full = named is null ? taken : Room(named, AnswerType.Strong) + FamilySpace.S3;
-            var beside = Beside(sheet.Answer, room - taken - (Holds(taken + least) ? least : 0), [AnswerType.Strong], taken > 0 && sheet.KeepsFigure);
+            var full = named is null ? taken : Room(named, strong) + FamilySpace.S3;
+            var beside = Beside(sheet.Answer, room - taken - (Holds(taken + least) ? least : 0), [strong], taken > 0 && sheet.KeepsFigure);
             if (sheet.KeepsFigure && beside is { Shortened: false } && lines.Count > 0 && sheet.NarrowLine is { Count: > 0 } ends)
             {
                 // The whole sentence without its line says less than the short one with its own, which has both: it waits until its line fits too.
                 // So does it for the usual line where a narrower strip has that beside the short one already.
-                var longest = Room(beside.Value.Text, AnswerType.Strong);
+                var longest = Room(beside.Value.Text, strong);
                 foreach (var end in new[] { full, taken })
                 {
                     if (Holds(end + least))
@@ -351,9 +373,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                         break;
                     }
 
-                    if (Short(room - end, [AnswerType.Strong]) is { } narrow
-                        && Room(narrow.Text, AnswerType.Strong) + FamilySpace.S2 is var start
-                        && AnswerType.Fit([.. ends, .. lines.Where(l => start + Room(l, AnswerType.Caption) <= longest)], room - end - start, [AnswerType.Caption], measure) is not null)
+                    if (Short(room - end, [strong]) is { } narrow
+                        && Room(narrow.Text, strong) + FamilySpace.S2 is var start
+                        && AnswerType.Fit([.. ends, .. lines.Where(l => start + Room(l, caption) <= longest)], room - end - start, [caption], measure) is not null)
                     {
                         beside = (narrow.Text, narrow.Step, narrow.Width, true);
                         break;
@@ -365,31 +387,31 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
             {
                 (figure, taken) = (null, 0);
             }
-            else if (!sheet.KeepsFigure && !Holds(least) && AnswerType.Fit(sheet.AnswerElse, room - least, [AnswerType.Strong], measure) is { } last)
+            else if (!sheet.KeepsFigure && !Holds(least) && AnswerType.Fit(sheet.AnswerElse, room - least, [strong], measure) is { } last)
             {
                 beside = (last.Text, last.Step, last.Width, false);
             }
 
-            var (text, step, width) = beside is { } said ? (said.Text, said.Step, said.Width) : Sentence(sheet.Answer, room, [AnswerType.Strong]);
-            var top = Math.Round((box.Body - AnswerType.Strong.LineHeight) / 2);
-            Put(text, step, left, top + AnswerType.Drop(AnswerType.Strong, step), width, ColourRole.TextPrimary);
+            var (text, step, width) = beside is { } said ? (said.Text, said.Step, said.Width) : Sentence(sheet.Answer, room, [strong]);
+            var top = Math.Round((box.Body - strong.LineHeight) / 2);
+            Put(text, step, left, top + AnswerType.Drop(strong, step), width, ColourRole.TextPrimary);
             var reach = left + Room(text, step);
             var shortened = beside is { Shortened: true };
 
             // The line at the longest that leaves the figure its name, else at the longest beside the figure alone. The end of a shortened sentence
             // never goes for that name.
             (AnswerText Text, TypeStep Step, double Width)? Line(IReadOnlyList<AnswerText> ways, double end)
-                => AnswerType.Fit(ways, right - end - reach - FamilySpace.S2, [AnswerType.Caption], measure);
+                => AnswerType.Fit(ways, right - end - reach - FamilySpace.S2, [caption], measure);
             var line = Line(shortened && sheet.NarrowLine is { } brief ? brief : lines, full) ?? Line(Under(shortened, lines), taken);
             if (line is { } says)
             {
-                Put(says.Text, says.Step, left + width + FamilySpace.S2, top + AnswerType.Drop(AnswerType.Strong, says.Step), says.Width, ColourRole.TextSecondary);
+                Put(says.Text, says.Step, left + width + FamilySpace.S2, top + AnswerType.Drop(strong, says.Step), says.Width, ColourRole.TextSecondary);
                 reach += FamilySpace.S2 + Room(says.Text, says.Step);
             }
 
             if (figure is not null)
             {
-                PutEnd(named is not null && (line is not null || lines.Count == 0) && reach + full <= right ? named : figure, AnswerType.Strong, right, top, ColourRole.TextPrimary);
+                PutEnd(named is not null && (line is not null || lines.Count == 0) && reach + full <= right ? named : figure, strong, right, top, ColourRole.TextPrimary);
             }
         }
 
