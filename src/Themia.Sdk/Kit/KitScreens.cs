@@ -86,9 +86,16 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
     /// <summary>[S-22530] The sentence names no source and no widget ("No network"): <see cref="Themia.Sdk.Items.ItemListState.Nameless"/>.</summary>
     public bool Nameless { get; init; }
 
-    /// <summary>[S-22523] <see cref="Shorter"/>, or for a screen whose widget gave none the shared words of its kind ("Nothing", "Failed").</summary>
+    /// <summary>[S-7040] The widget's own source states it (<see cref="KitStated"/>): something else than an empty list.</summary>
+    public bool FromSource { get; init; }
+
+    /// <summary>
+    /// [S-22523] <see cref="Shorter"/>, or for a screen whose widget gave none the shared words of its kind ("Nothing", "Failed").
+    /// "Nothing" is an empty list's alone: a permission to give or a list to pick says no such thing.
+    /// </summary>
     public IReadOnlyList<string> ShorterIn(Locale locale) => Shorter.Count > 0 ? Shorter : Kind switch
     {
+        KitScreenKind.Empty when FromSource || Fix is not null => [],
         KitScreenKind.Empty or KitScreenKind.NoMatch => [Strings.Get(locale, Str.Message_Nothing)],
         KitScreenKind.Problem => [Strings.Get(locale, Str.Message_Failed)],
         KitScreenKind.AccountsGone => [Strings.Get(locale, Str.Message_SignedOut)],
@@ -107,7 +114,7 @@ public sealed record KitScreen(KitScreenKind Kind, string Sentence, bool OffersA
     public static KitScreen Of(KitStated stated)
     {
         ArgumentNullException.ThrowIfNull(stated);
-        return new(stated.Problem ? KitScreenKind.Problem : KitScreenKind.Empty, stated.Sentence, stated.OffersAccounts, []) { Fix = stated.Fix, Shorter = stated.Shorter };
+        return new(stated.Problem ? KitScreenKind.Problem : KitScreenKind.Empty, stated.Sentence, stated.OffersAccounts, []) { Fix = stated.Fix, Shorter = stated.Shorter, FromSource = true };
     }
 }
 

@@ -18104,7 +18104,8 @@ item base's machinery above draws them; what each base is stands in one place, t
   answer", "Failed"): `ItemListState.Shorter`, `KitScreen.Shorter`, `KitStated.Shorter`; without one the sentence is all of it. The
   shared ones are `FetchState.Shorter` and the area `Locales/message/`; the kit's screens, the Set up, the wait for the device's
   location, the stopped card, the gallery and the visualizer have theirs; a kit screen whose widget gave none has its kind's
-  ("Nothing", "Failed", "Signed out"; `KitScreen.ShorterIn`), and a kit list hands down its own for an empty list
+  ("Nothing", "Failed", "Signed out"; `KitScreen.ShorterIn`; "Nothing" only for an empty list, never for a permission to give or a
+  list to pick), and a kit list hands down its own for an empty list
   (`KitRead.EmptyShorter`). A wording no shorter than the one before it (a language's) is left
   out. The tooltip and the screen reader have the whole sentence. Tests `MessageBaseTests.S22523_`.
 - **[S-22524]** **At the family's sizes, whatever the card's**: the sentence Body, or Caption where Body has no room; the detail
