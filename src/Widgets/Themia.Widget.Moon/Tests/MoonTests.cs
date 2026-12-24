@@ -71,7 +71,7 @@ public sealed class MoonTests
         var sheet = MoonCard.Sheet(MoonWords.Of(Locale.En, sky, Zurich), sky.Pass is not null);
         foreach (var side in (double[])[20, 60, 110, 200, 300, 800])
         {
-            Assert.All(CardWalk.Lay(sheet, side, side).Pieces.Where(p => p.Part == AnswerPart.Picture), p => Assert.InRange(p.Width, FamilyShape.Icon, FamilyShape.IconLarge));
+            Assert.All(CardWalk.Lay(sheet, side, side).Pieces.Where(p => p.Part == AnswerPart.Picture), p => Assert.InRange(p.Width, side < 24 ? 12 : FamilyShape.Icon, FamilyShape.IconLarge));
         }
     }
 

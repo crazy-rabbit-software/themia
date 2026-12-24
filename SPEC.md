@@ -1693,6 +1693,7 @@ One frame for the cards that answer a question from data over time (the weather,
   a row that goes on from the lines over it (`AnswerLine.Continues`: "Then very poor") goes with them. A stack stands 8 from its sides, and 4 only where one of its words is not whole on 8 down to that floor and is on 4. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
   for that word has the kind's picture before the reading, where it has one, and a value that outranks the card's name (`PairValueFirst`: the band
   and its index) is whole before that name stands, down to the legible floor. What stands under a small form's reading goes down to the legible floor before it goes.
+  A Dot that is a picture has it 4 from every edge, 16 at most.
   A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). In a Dot, a Tag, a Pair or a Strip too low
   for its line (larger text in a box 20 high) every text is written smaller by what the box lacks, so nothing is cut at the foot. A figure alone stands in the middle of its box.
   A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
