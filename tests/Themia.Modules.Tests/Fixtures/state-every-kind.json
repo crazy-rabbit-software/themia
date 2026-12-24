@@ -1302,9 +1302,14 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "chart": "Area",
-            "style": "number",
-            "period": "Week"
+            "period": "Week",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

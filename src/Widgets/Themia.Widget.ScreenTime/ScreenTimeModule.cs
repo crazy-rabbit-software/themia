@@ -9,16 +9,15 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ScreenTime;
-using Themia.Sdk.Items;
-using Themia.Sdk.Kit;
+using Themia.Sdk.Bases.Head;
 
 [assembly: ThemiaWidget("screenTime", typeof(ScreenTimeModule))]
 
 namespace Themia.Widget.ScreenTime;
 
 /// <summary>
-/// [S-11500] [S-19240] Screen time: the period's total, the reading alone, its styles how it is shown (WR-85, WR-87: Disk's
-/// looks): the row item, with the window's days behind it or under it. Its apps are a widget of their own, <c>screenTimeApps</c>.
+/// [S-11500] Screen time: how long the day was and whether that is usual for such a day, its week as bars, and as the card
+/// grows its apps and its month. One design ([S-21150]). Its apps as a list are a widget of their own, <c>screenTimeApps</c>.
 /// SPEC.md beside this file.
 /// </summary>
 public sealed class ScreenTimeModule : IWidgetModule
@@ -36,31 +35,24 @@ public sealed class ScreenTimeModule : IWidgetModule
         Description = ScreenTimeStr.ScreenTime_Desc.Local(),
         Glyph = Glyphs.Hours,
         Sizing = c => Sizing((ScreenTimeConfig)c),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.None,
         Links = LinkUse.Of(
             [],
             [LinkTopicId.HoveredApp, LinkTopicId.SelectedApp, LinkTopicId.SelectedDate]),
 
-        // [S-17410] A reading: the readings' run of System, after Ping; its app list (screenTimeApps) is in the lists' run.
+        // A reading: the readings' run of System, after Ping; its app list (screenTimeApps) is in the lists' run.
         Add = new(AddFolderId.System, 0, 10),
     };
 
-    /// <summary>
-    /// [S-11500] [S-19242] The total's row item; with its days behind it, the same; under it, the item's graph's plot under the
-    /// row (<see cref="ItemGraphs.Sizing"/>, as every reading's).
-    /// </summary>
+    /// <summary>[S-21145] A new one's size, under its title bar.</summary>
     internal static WidgetSizing Sizing(ScreenTimeConfig config)
-    {
-        var item = ScreenTimeReading.Sizing(config.Period);
-        return config.GraphAt is { } at ? ItemGraphs.Sizing(item, at) : item;
-    }
+        => HeadLayout.Over(WidgetSizing.Of(ScreenTimeArrangement.Natural.Width, ScreenTimeArrangement.Natural.Height - HeadLayout.NaturalBand), config.Head);
 
-    /// <summary>[S-11502] [S-19240] The page: the period, then the shared hidden apps ([S-3323]); the graph's type under the Style picker while the style draws it.</summary>
+    /// <summary>[S-11502] The page: the period, then the shared hidden apps ([S-3323]).</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ScreenTimeMenu.Lines(menu, (ScreenTimeConfig)config, SettingsHost.ScreenTime);
-        MeterMenuLines.Graph(menu, (ScreenTimeConfig)config);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new ScreenTimeView(host);

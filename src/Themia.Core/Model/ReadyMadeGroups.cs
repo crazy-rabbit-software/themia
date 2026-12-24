@@ -347,12 +347,11 @@ public static class ReadyMadeGroups
         new("tasks", new(300, 0, 300, 270)),
     ]) { Starter = 7 });
 
-    /// <summary>[S-11520] Screen time: the week's total, the total with its days below, its apps (their own kind, WR-85), one panel.</summary>
+    /// <summary>[S-11520] Screen time: the day against what is usual, over the week's apps (their own kind, WR-85), one panel.</summary>
     public static ReadyMadeGroup ScreenTime { get; } = Headed(new("screenTime", Str.Groups_Recipe_ScreenTime, Str.Groups_Recipe_ScreenTimeAbout, Glyphs.ScreenTime, AddFolderId.System,
     [
-        new("screenTime", new(0, 0, 300, 60)),
-        new("screenTime", new(0, 60, 300, 120), Config: """{ "style": "graphBelow" }"""),
-        new("screenTimeApps", new(0, 180, 300, HeadLayout.NaturalBand + 300), Config: """{ "period": "Week" }"""),
+        new("screenTime", new(0, 0, 300, 130)),
+        new("screenTimeApps", new(0, 130, 300, HeadLayout.NaturalBand + 300), Config: """{ "period": "Week" }"""),
     ]) { Starter = 6 });
 
     /// <summary>[S-21960] A single metric's height in a group: the one line, a fact that does not move and one that does alike.</summary>

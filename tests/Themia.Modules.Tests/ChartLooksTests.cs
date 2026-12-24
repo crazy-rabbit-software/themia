@@ -21,9 +21,6 @@ public sealed class ChartLooksTests
     private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
     {
         ["stock"] = ChartType.Line,
-
-        // [S-19240] Screen time's days drew columns of their own until 2026-12-12; as a graphed reading its new one is the readings' (WR-87).
-        ["screenTime"] = ChartType.Area,
     };
 
     /// <summary>The graph kinds; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>

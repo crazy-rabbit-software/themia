@@ -522,11 +522,6 @@ internal static class SwitchCheck
                 widget.Config = StateJson.Merged(widget.Config, $$"""{"url":"{{JsonEncodedText.Encode(stream)}}"}""");
             }
 
-            if (kind == new WidgetId("screenTime"))
-            {
-                widget.Config = StateJson.Merged(widget.Config, """{"style":"graphBelow"}""");
-            }
-
             ScratchViews.Place(feeds, widget);
         }
 

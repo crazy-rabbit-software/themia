@@ -140,16 +140,15 @@
           "widgets": [
             {
               "pick": "screenTime",
-              "style": "graphBelow",
               "x": 0,
               "y": 0,
               "w": 27,
-              "h": 12
+              "h": 13
             },
             {
               "pick": "screenTimeApps",
               "x": 0,
-              "y": 12,
+              "y": 13,
               "w": 27,
               "h": 27
             }

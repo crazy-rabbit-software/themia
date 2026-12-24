@@ -1,88 +1,67 @@
-# Screen time (the period's total; its styles how it is shown)
+# Screen time (how long the day was, and whether that is usual)
 
-The module `screenTime` ([S-6911]): the period's screen time over the one tracker, the reading alone, its styles the looks a
-one-reading system widget has (Disk's), sharing what every screen-time view holds (the SDK's `ScreenTimeWiring`: the
-tracker followed, the day navigation, the app links and the view's dates, joined on Attach and left on Detach), one config
-(`ScreenTimeConfig`), one JSON context (`ScreenTimeModule.cs`), one page (`ScreenTimeMenu.cs`) and one string table
-(`ScreenTimeStr`). The root `SPEC.md` holds what the screen-time widgets share ([S-450], [S-454], [S-458], [S-459],
-[S-3310], [S-3321]..[S-3325], [S-3355]). Its apps are a widget of their own, `screenTimeApps`
+The module `screenTime` ([S-6911]): the screen time of a day, a week or a month over the one tracker, against what is usual, with its days as
+bars and, as the card grows, its apps and its month. The root `SPEC.md` holds what the screen-time widgets share ([S-450], [S-454],
+[S-458], [S-459], [S-3310], [S-3321]..[S-3325], [S-3355], [S-21140]..[S-21143]). Its apps as a list are a widget of their own, `screenTimeApps`
 (`src/Widgets/Themia.Widget.ScreenTimeApps/SPEC.md`, [S-7400]).
 
-Owning files: `ScreenTimeModule.cs` (descriptor, the sizing of each look, the JSON context), `ScreenTimeConfig.cs` (the
-styles and the settings), `ScreenTimeMenu.cs` (the page), `ScreenTimeReading.cs` (the item, pure), `ScreenTimeDays.cs` (its
-days as the item's graph, pure), `ScreenTimeView.cs` (the view: the item alone or with its days' graph), `Samples/`, `Preview/`
+Owning files: `ScreenTimeModule.cs` (descriptor, size, the JSON context), `ScreenTimeConfig.cs` (the settings),
+`ScreenTimeMenu.cs` (the page), `ScreenTimeShown.cs` (everything the card can say, in words, pure), `ScreenTimeArrangement.cs` (what of it stands in a box
+and where, pure), `ScreenTimeView.cs` (the view: it draws what stands), `Samples/`, `Preview/`
 (Debug renders: `--state sample|hovered|selected|packaged|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
 
-- **[S-17410]** **Its styles say how it is shown, never what** (owner, 2026-12-12, WR-85: "the screentime widget is wrong
-  with the style. the style right now gives what it shows, but it should say how it shows it"): `ScreenTimeStyle` ([S-6000])
-  says how the one reading is drawn; no style picks what is shown. What the old styles picked is gone from here: the apps are
-  their own kind (`screenTimeApps`, [S-7400]); the Calendar and the Donut went 2026-12-11 (WR-25, WR-30). A stored
-  `reading`, `apps`, `bars`, `calendar`, `donut`, `gauge` or any other name is repaired to the number, loudly ([S-6004]; the
-  app is unreleased, no migration, [S-1050]). Add menu: System's readings (group 0); gallery: System. Tests
-  `ScreenTimeStylesTests.S17410_`.
-- **[S-19240]** **Disk's styles, Disk's machinery** (owner, 2026-12-12, WR-87: "the screentime widget should have the same
-  styles as the disk widget for example"): the styles are Disk's, by its words, glyphs and order (the `styles` area):
-  **Value** (`number`, the default: the total's row item, [S-11500]), **Graph behind** (`graphBehind`: the same item with
-  the window's days faint behind it, edge to edge) and **Graph below** (`graphBelow`: the same item with the days under it, to
-  the card's foot). The config is a graphed reading (`GraphedReadingConfig`, [S-17720]) as Disk's: its graph's type, `chart`
-  (Area, Line, Bars, Candles; a new one Area, Disk's default), the shared chart setting, offered under the Style picker
-  while the style draws the graph (`MeterMenuLines.Graph`). The view draws on the bases Disk's draws on: the item base's
-  item (`ItemList`), or the same item with its graph (`ItemGraphFace`); it lays nothing out of its own. Its bars are every
-  reading's bars (WR-86): the item graph's slots, the newest at the right edge. No gauge: Disk has none, and the total has
-  no goal to stand against. Tests `ScreenTimeStylesTests.S19240_`.
-- **[S-19242]** **Sized as a reading** (`ScreenTimeModule.Sizing`): the total's row item ([S-11500]); Graph behind the
-  same box; Graph below the item over the readings' plot (`ItemGraphs.Sizing`: 30 at its least, 60 at a new card, 180 at
-  its most stated, a picture's room). Tests `ScreenTimeStylesTests.S19242_`.
-- **[S-17411]** *(Retired 2026-12-11: the folded kinds `screenTimeApps`, `screenTimeChart`, `screenTimeDonut` are no longer
-  read into `screenTime`; the app is unreleased, so no merge is kept, [S-1050].)*
+## What it says
 
-## Screen time: the total
+- **[S-11500]** **The question is "how long was today, and is that usual?"**: the time, what is usual for such a day ([S-21140]), then the days
+  around it. Its name is "Screen time".
+- **[S-11501]** **Its words** (`ScreenTimeShown`): a day says "Usually 4h 44m", "23h 8m in 7 days" and "Week before 24h 58m"; a week or a month its sum,
+  "3h 18m a day" and the days before ("30 days before 107h 16m"). On a first day there is nothing usual and nothing before: those words are absent. A
+  day without use yet reads "0m". Tests `ScreenTimeShownTests.S11501_`, `S21152_`.
+- **[S-11502]** Its page: **Period** (Day, a new one's; Week; Month), then the shared hidden apps ([S-3323]). Tests
+  `ScreenTimeShownTests.S11502_`.
+- **[S-11503]** **Links** ([S-3310]): it follows the view's `HoveredApp`/`SelectedApp`. The app followed stands in the total's place: its icon and name in the
+  title bar's end (small cards: its icon in the day's place), its time, its usual time, its share of the day, its own days. Left / Right still step the
+  day. Tests `ScreenTimeShownTests.S11503_`.
+- With the period Day it shows the day selected on the view, as far as its steps reach ([S-11928]).
+- **[S-21150]** **One design, no style** (owner, 2026-12-23: styles cut freely, WR-170..174): the card's box decides what it draws, the user only the
+  period and the title bar. Tests `ScreenTimeShownTests.S21150_`.
+- **[S-21151]** A stored Style (`number`, `graphBehind`, `graphBelow`) or graph type is dropped loudly as an unknown key and the widget draws its one
+  design; its period stays. Tests `ScreenTimeShownTests.S21151_`.
+- **[S-21152]** **Nothing recorded** (no tracker): "--" in the tertiary role, "Recorded while Themia runs" under it, no steps and no bars. Tests
+  `ScreenTimeArrangementTests.S21152_`.
 
-- **[S-11500]** **The total is one row item** (WR-25, WR-30, `ScreenTimeReading`): the clock glyph leading it, its title the
-  day it reads (Today, Yesterday, a date: a day period) or a window's average per day ("3h 19m/day"), the period's total as
-  its value in the 60-wide value block (WR-55, WR-56); on a day period the day's two steps (back, forward) are its controls
-  at its right edge (WR-64..71), the forward one off on today, the back one off at the history's end ([S-454]). One item
-  tall, 252..∞ wide (a new one 300; the least holds the widest total and the steps, `ScreenTimeReading.Sizing`). Tests
-  `ScreenTimeTests.S11500_`.
-- **[S-11501]** **Its words** (`ScreenTimeReading.Total`; WR-77, owner 2026-12-11: "generally speaking apply the pattern:
-  Disk (C:/) / Metric1 12B/s - Metric2 15B/s"): its name, "Screen time", as the title, under it its values (a window's
-  average per day, a day's label) and the total as the value; no "Last 7 days". Nothing recorded keeps the face (WR-48, [S-12813]): "--" drawn disabled, "Screen time is recorded
-  while Themia runs" under the title; a period with nothing reads "<1m" with "No activity" under it. Tests
-  `ScreenTimeTests.S11501_`.
-- **[S-11502]** Its page: **Period** (Day, Week, Month; a new one Week), then the shared hidden apps ([S-3323]). Tests
-  `ScreenTimeTests.S11502_`.
-- **[S-11503]** **Links** ([S-3310]): it follows the view's `HoveredApp`/`SelectedApp`; a focused app stands in place of the
-  total: its name, its share under it ("15%"), its time (`ScreenTimeReading.Focused`). Left / Right step the day. Tests
-  `ScreenTimeTests.S11503_`.
-- **[S-14282]** *(Retired 2026-12-11: the day and its steps are the row item's own title and controls, [S-11500].)*
-- View links: with the period Day it shows the day selected on the view, as far as its steps reach ([S-11928]).
+## Where it stands
 
-## Screen time: the apps
+All boxes are the whole card's, in DIP at the text size 100 %; a larger text size asks for a larger card. The rule
+(`ScreenTimeArrangement`) is pure and returns placed parts (`ScreenTimeFace`), whole DIP each; the view only draws them.
 
-The app list is a widget of its own since 2026-12-12 (WR-85): `screenTimeApps`, its rules ([S-3350], [S-3353], [S-3354],
-[S-3356], [S-3357], [S-11510]) in `src/Widgets/Themia.Widget.ScreenTimeApps/SPEC.md` ([S-7400]..[S-7402]).
+- **[S-21144]** **A larger card never says less nor smaller.** From the smallest: under 60 wide the time alone, its hours alone where that is what fits; under 50 high one line,
+  the day and the time, from 180 wide the name, the day with its usual, the time; 60 x 50 the day over the time, from 100 high the usual under them, from 150 the
+  days under them; from 100 wide and 50 high two lines, the days between them and the time where they have 48; from 120 x 100 the name, the time at 20, the day
+  and its usual in four lines, the days beside them from 180 wide or under them from 150 high; from 180 x 130 the panel ([S-21146]). The parts, the
+  sizes and the form of the time (whole, its hours, their number) are chosen by the widest the words can get (`ScreenTimeShown.Longest`: "23h 59m", "23h", "167h 59m"), never by the time shown. Tests
+  `ScreenTimeArrangementTests.S21144_`.
+- **[S-21145]** **A new card is 300 x 130, its title bar counted**: the lists' title bar (`IHeaded`), kept from 180 x 130; at its end the day and its two
+  steps ([S-454]), a window's length alone; narrow, the steps leave before the day, an app's name before its icon. With the title bar hidden the panel has its room and its
+  second line says the day ("Today, usually 4h 44m"). Tests `ScreenTimeArrangementTests.S21145_`, `ScreenTimeShownTests.S21145_`.
+- **[S-21146]** **The panel**: the time at 28, what is usual in Body under it. Under 160 high (under 280 wide: 180) the days stand beside them from 148 (where a time at its longest leaves them under 40, it stands at 20), and the
+  seven days' sum under them; higher, the sum and the week before stand at the right end of the time's lines and the days under them all, and from 280 high
+  the first apps under the days, three or more.
+- **[S-21147]** **From 560 wide and under 260 high it runs sideways**: the text in a column of 196, the days, and from 700 wide the apps in a column of 236.
+- **[S-21148]** **From 560 x 260 it has two columns**: the time and the days at the left, from 380 high the last 30 days under them ("Last 30 days" and their
+  average a day); at the right every app in a column of 236, the last line Other when they do not all fit ([S-3351]). Tests
+  `ScreenTimeArrangementTests.S21148_`.
+- **[S-21149]** **An app's line** is 30 high: its icon at 16, its name, its share from 220 wide, its time.
+  The share leaves before a name is cut for it.
+- **[S-21153]** **Pictures lead a list only where there are any**: with no app that has one, the names start on the inset; with one or more, the others take
+  the program glyph, so all names start alike. Holds for `screenTimeApps` too. Tests `ScreenTimeArrangementTests.S21153_`, `ScreenTimeAppsTests.S21153_`.
+- **[S-21154]** **No chart grows past what it says** (`ScreenTimeBars.Tallest`): 170 high, or 36 % of the card's width where that is more; what follows it stands right
+  under it and the room left stays empty at the card's foot. Tests `ScreenTimeArrangementTests.S21154_`.
+- On a transparent card ([S-20056]) the content reaches the card's sides; nothing else changes. Tests `ScreenTimeArrangementTests.S21144_`.
 
-## Screen time: its days (Graph behind, Graph below)
+*(Retired 2026-12-23 with the styles: [S-3331], [S-3333], [S-15774], [S-17410], [S-19240], [S-19241], [S-19242]. Retired before:
+[S-3332], [S-3334], [S-3335], [S-3336], [S-3340]..[S-3345], [S-11505], [S-11515], [S-14282], [S-14284], [S-15772], [S-15773], [S-15788],
+[S-15799], [S-17411]: the calendar, the donut, their own bars and the kinds folded into this one; the app is unreleased, no migration, [S-1050].)*
 
-- **[S-3331]** **One sample per day** (`ScreenTimeDays.Values`): each day of the window (a week or a month; a Day period's
-  are the week's, [S-3330]), oldest first, its total (hidden apps left out). Tests `ScreenTimeDaysTests.S3331_`.
-- **[S-3333]** Linked focus ([S-3310]): while an app is focused on the view (hovered or picked in Screen time apps), the item
-  is the app's ([S-11503]) and each day that app's seconds that day in place of the day's total. Tests
-  `ScreenTimeDaysTests.S3333_`.
-- **[S-19241]** **The readings' item graph** (WR-86, WR-87; `ScreenTimeDays.Graph`): the days are the item's `ItemGraph`, the
-  window its slots (a week's seven span the plot), from nothing to the busiest day (`ItemGraphScale.Peak`), in the config's
-  chart type, the accent's role; drawn by the item base's one graph (`ItemGraphs.Model`) as every reading's history, no
-  ends or words on it. Tests `ScreenTimeDaysTests.S19241_`.
-- **[S-11505]** *(Retired 2026-12-12: the days' own chart under the item, `ScreenTimeBars`, went for the readings' item
-  graph, [S-19241].)*
-- **[S-15774]** Nothing recorded, or a window with nothing, keeps the window's days, every one at nothing (the graph on its
-  baseline; WR-10: the face stays), while the item says why ([S-11501]); nothing is written over the plot. Not recorded at
-  all, its baseline is disabled (root [S-20747]). Tests
-  `ScreenTimeDaysTests.S15774_`.
-- **[S-3332]**, **[S-3334]**, **[S-3335]**, **[S-3336]**, **[S-15772]**, **[S-15773]**, **[S-15788]**, **[S-15799]**
-  *(Retired 2026-12-11 with the chart's own drawing and the Calendar.)*
-- **[S-3340]**..**[S-3345]**, **[S-11515]**, **[S-14284]** *(Retired 2026-12-11 with the Donut: a ring is neither a base
-  nor the one chart, WR-25.)*
-
-Needs a manual pass: the looks on a live desktop (a real day's total and days, an app lit from Screen time apps, the keys
+Needs a manual pass: the card on a live desktop (a real day's total and days, an app lit from Screen time apps, the keys
 through the lease), never in a render or a test, which track nothing.
