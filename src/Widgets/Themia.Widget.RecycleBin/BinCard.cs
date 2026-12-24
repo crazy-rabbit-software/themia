@@ -423,7 +423,9 @@ public static class BinCard
             return places;
         }
 
-        places.Add(new BinPlace(BinPart.Largest, new GraphBox(left, top, across, room)));
+        // The first row's own card keeps off the block's last line.
+        var off = card.Bare && !beside ? FamilySpace.S2 : 0;
+        places.Add(new BinPlace(BinPart.Largest, new GraphBox(left, top + off, across, room - off)));
         return places;
 
         void Column(BinPart head, BinPart rows, double x, double width)
