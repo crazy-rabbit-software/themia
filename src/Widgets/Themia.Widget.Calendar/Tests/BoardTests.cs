@@ -316,10 +316,19 @@ public sealed class BoardTests
         return (said, cut);
     }
 
-    public static TheoryData<string, string> Walks() => new(
-        from kind in new[] { "day", "tracks", "hours" }
-        from state in new[] { "sample", "other day", "empty", "done", "running", "stale", "german" }
-        select (kind, state));
+    public static TheoryData<string, string> Walks()
+    {
+        var walks = new TheoryData<string, string>();
+        foreach (var kind in new[] { "day", "tracks", "hours" })
+        {
+            foreach (var state in new[] { "sample", "other day", "empty", "done", "running", "stale", "german" })
+            {
+                walks.Add(kind, state);
+            }
+        }
+
+        return walks;
+    }
 
     [Theory]
     [MemberData(nameof(Walks))]
