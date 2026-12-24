@@ -37,9 +37,7 @@ public partial class HeadGuardTests
             .ToList();
 
         Assert.Contains(owners, o => Path.GetFileName(o.File) == "AnswerView.cs");
-        Assert.All(owners, o => Assert.True(
-            o.Source.Contains("IWidgetTopEdge", StringComparison.Ordinal) && o.Source.Contains("bool OwnsTopEdge => true;", StringComparison.Ordinal),
-            RepoFiles.Relative(o.File)));
+        Assert.All(owners, o => Assert.True(SaysItOwnsItsTop(o.Source), RepoFiles.Relative(o.File)));
 
         // A message in no panel does not take back a lift it never had: that put it as much too low, with a bar and without.
         Assert.Contains("lifted: state is not Message.MessageView", File.ReadAllText(RepoFiles.Source("HeadView.cs")), StringComparison.Ordinal);
@@ -52,6 +50,15 @@ public partial class HeadGuardTests
         Assert.Contains("(_small as IWidgetGroundAware)?.ApplyGround(value);", File.ReadAllText(RepoFiles.Source("HeadFrame.cs")), StringComparison.Ordinal);
         Assert.Contains("(face as IWidgetGroundAware)?.ApplyGround(_ground);", File.ReadAllText(RepoFiles.Source("HeadFrame.Forms.cs")), StringComparison.Ordinal);
     }
+
+    /// <summary>Whether a view says the card's top edge is its own: in its source, or in that of the kit's view it is made of (the words' <c>WordsView</c>).</summary>
+    private static bool SaysItOwnsItsTop(string source)
+        => (source.Contains("IWidgetTopEdge", StringComparison.Ordinal) && source.Contains("bool OwnsTopEdge => true;", StringComparison.Ordinal))
+            || (ViewBase().Match(source) is { Success: true } made
+                && RepoFiles.CSharp(RepoFiles.SdkWinUI).Where(f => Path.GetFileName(f) == made.Groups["base"].Value + ".cs").Any(f => SaysItOwnsItsTop(File.ReadAllText(f))));
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bclass \w+View(\([^)]*\))? : (?<base>\w+View)\b")]
+    private static partial System.Text.RegularExpressions.Regex ViewBase();
 
     /// <summary>Whether a source holds a head of its own: its frame.</summary>
     private static bool Headed(string source) => HeadField().IsMatch(source);
