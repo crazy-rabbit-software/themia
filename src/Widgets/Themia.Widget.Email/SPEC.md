@@ -1,6 +1,6 @@
 # Email
 
-The module `email` ([S-6911]): recent mail of the signed-in accounts, as a list, a grid or a table.
+The module `email` ([S-6911]): recent mail of the signed-in accounts, as a list or a table.
 Its tags are this file's alone; the root `SPEC.md` holds what it shares with the host, with their
 root tags: the mail service, its folders, IMAP and MIME ([S-545]..[S-556]), opening, the merged list
 and the screens ([S-547]..[S-549], the SDK's `MailScreens`), writing ([S-558]) and the Refresh line
@@ -36,40 +36,26 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
   `lines` is dropped at load, a stored `compact` style is read as the default.)*
 - **[S-16971]** **Mail on the item base** (owner, 2026-11-23: "same should be done for email and contacts too"; "there should
   also be a base style where this data is shown as a table"): a message is an item (`MailSpec.Base`): its sender the title
-  (unread strong and primary, read plain and secondary: no lead, [S-2270]), its subject under it (its preview after it,
-  "Subject – preview", where its **Preview** shows, left out on a new card, [S-19015]), when it came at its end (the kit's compact age), its account's name the
-  note (left out by default, [S-12801]); the kinds of list [S-19990] names (a Table's columns From,
-  Subject, Account, Date in the parts' order, its column titles on by default). Every message of the shelf is
+  (unread strong and primary, read plain and secondary, [S-2270]), what it says on its lines [S-22040], in a wide card [S-22041], in a table [S-22042]; the kinds of list [S-22043]
+  names (a table's column titles on by default). Every message of the shelf is
   listed ([S-1286]) and the card decides how many are seen, a new one five (root [S-19929], WR-124: the Rows setting is gone). It
   stays a kit view through `ItemKit` ([S-16958]): a click opens a message, the Menu key and a right click its menu
   ([S-544]), Delete deletes it where its account allows. Tests `EmailItemTests`, `EmailMenuTests`.
-- **[S-19990]** **The kind of list first** (WR-117, WR-122: "now go ahead and apply this to all the other list widgets as
-  well."): **List type** (root [S-19926]) offers **List** (a new one), **Grid** and **Table** (`EmailConfig` is an
-  `IItemListLayout`, root [S-19925]). The Horizontal list, one line of the Grid's cells (root [S-19940]), is not offered.
-  Dense list and Compact list are no styles any more: a stored one is repaired to List ([S-6004]). Tests
-  `EmailMenuTests.S19990_`.
-- **[S-20535]** **A Grid's messages are desktop icons** (WR-116: "the grid items should be redesigned, the should have the same
-  size as the desktop icons (including the size selector that the ones on the desktop have as well)"): each stands in the
-  desktop's icon cell (`ListLayouts.Cells`, root [S-19900]), the sender's monogram its icon and the sender its name. The item
-  style is `EmailConfig.IconLayout` (the name below the monogram on a new grid, beside it, or the monogram alone), the item size
-  `EmailConfig.IconSize` (Small, Medium on a new grid, Large). The card's sizing is the cells' under the
-  head (root [S-19900], [S-18801]). The subject, the date and the account it came to are the tooltip's. An unread message
-  keeps its look on the name ([S-2270]: strong and primary, a read one plain and secondary); Icon only draws no name, so
-  there read and unread look alike. Renders `--style grid --config {"iconSize":"small"}`, `{"iconLayout":"beside"}`. Tests
-  `EmailMenuTests.S20535_`.
-- **[S-19991]** **A List's density** (WR-114): `EmailConfig.Density`, Dense on a new list (40 tall, the monogram 24), Regular
+- **[S-19990]** *(Retired by [S-22043]: List and Table.)*
+- **[S-20535]** *(Retired by [S-22043]: no Grid.)*
+- **[S-19991]** **A List's density** (WR-114): `EmailConfig.Density`, Dense on a new list (40 tall), Regular
   60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets Dense. Tests
-  `EmailItemTests.S16971_`, `EmailMenuTests.S19990_S19991_`.
+  `EmailItemTests.S16971_`, `EmailMenuTests.S22043_S19991_`.
 - **[S-19992]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
-  **Density** and **Each item shows**, a Grid's **Item style** and **Item size** ([S-20535]), a Table's
+  **Density** and **Each item shows**, a Table's
   **Columns** and **Column titles**; the preview's switch is one of what each item shows ([S-20116]) and there is no Details card. The other tab keeps Accounts and
   Folder. Tests `EmailMenuTests.S19992_`.
 - **[S-20116]** **Preview is in Each item shows** (owner, 2026-12-22, WR-139: "for the mail the Details preview should go into
   the each item shows section."): a row with its box right under Subject, wherever the parts' order puts that (a Table's:
   under Columns), as its words end the subject's line. It has no place of its own to drag (root [S-20115]). Tests `EmailMenuTests.S19992_S20116_`, `S20116_`.
-- **[S-20117]** **Where the preview is never drawn it is not offered** (WR-136; `EmailConfig`'s `Offers`): in a Grid, whose
-  icon cells draw no subject ([S-20535]), and with Subject left out, whose line it ends. What is stored stays for the looks that draw it: a
-  List in every density and a Table. Tests `EmailMenuTests.S20117_`.
+- **[S-20117]** **Where the first words are never drawn they are not offered** (WR-136; `EmailConfig`'s `Offers`): in a Compact list,
+  whose one line ends with the subject, and with Subject left out. What is stored stays for the looks that draw them. Tests
+  `EmailMenuTests.S20117_`.
 - **[S-544]** Message right-click: Open, Reply, Mark read/unread, Archive, Move to Junk, Copy subject,
   Delete [S-21], built by the kit's one menu builder ([S-7011], [S-7013]: Reply an OpenTo, the marks,
   Archive and Junk changes): Copy subject and Delete are its icon row, Enter, Ctrl+C and Delete are
@@ -119,12 +105,36 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 - **[S-1289]** *(Retired by [S-12481]: no card header, so no header buttons. The order is the page's
   setting; writing a new email is the card menu's line, one per account, [S-558].)*
 
-- **[S-19015]** **Mail's detail:** `EmailDetail.Preview`, the preview after the subject in the subtitle, stored once in
-  `hiddenDetails` (left out on a new card); it shares the subject's slot, so it is a detail and no part (SPEC PARTS, [S-19010],
+- **[S-19015]** **Mail's detail:** `EmailDetail.Preview`, the message's first words, stored once in
+  `hiddenDetails` (shown on a new card, [S-22045]); it shares the subject's slot, so it is a detail and no part (SPEC PARTS, [S-19010],
   [S-19011]), its switch among the parts' ([S-20116]).
 - **[S-7512]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the settings page is gone): **Accounts** (the block
   every account widget has, root [S-20030]), the Layout tab's lines ([S-19992]), then **Folder** (Inbox, Sent, Drafts, Deleted,
   Junk).
+
+- **[S-22040]** **What a message says on its lines** (the scheme of 2026-12-23, root [S-21591]..[S-21607]; `MailSpec.Base`, `ItemLines`): who
+  wrote, about what, how it begins, how long ago. The sender's initials lead as a person (32; none in Compact). Compact: the
+  sender, the subject behind it (cut where it must), the age. Dense: the sender and the age, the subject and the first words
+  behind it. Regular: the sender and the age, the subject, the first words. Unread is the sender strong and primary over a
+  primary subject, read plain and secondary; the first words are secondary (unread, on a line of their own) or tertiary. No
+  size, height, dot or accent tells it. Tests `EmailItemTests.S22040_`.
+- **[S-22041]** **In a card of 600 and more** (root [S-21601]) the sender stands in a column of its own over its address, the subject beside
+  it over the first words, the age right; a sender without a name is its address, said once. Where several accounts are read the account stands in the
+  address's place, so a wider card never loses it. Tests `EmailItemTests.S22041_`.
+- **[S-22042]** **A table's columns** (root [S-21606]; `MailSpec.Fields`), in the order the room is given out: From, Date, Subject, the first
+  words, Account. The subject stands cut from 120, the first words from 160 (root [S-21614]). Tests `EmailItemTests.S22042_`.
+- **[S-22043]** **List and Table** (`EmailConfig.Kinds`): a cell of a Grid names the sender and not what the mail is about, so there is no
+  Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). Tests
+  `EmailMenuTests.S22043_`.
+- **[S-22044]** **The account's name** stands before the age ("Work · 4m", from 240 wide, whole or not at all, root [S-21612]) where the widget reads several accounts, in a table in a column of
+  its own; with one account it is never drawn ([S-12801]). Its box in Each item shows leaves it out. Tests `EmailItemTests.S22044_`.
+- **[S-22045]** **The first words are shown on a new list**; their switch ([S-20116]) takes them away in every size. Tests
+  `EmailItemTests.S22045_`.
+- **[S-22046]** **A new card** is 300 by 250: the title bar, five messages and the half of a sixth. Tests `EmailItemTests.S22046_`.
+- **[S-22047]** **The title bar's phrase** (root [S-21603]) is how many of the messages listed are unread, "3 unread"; with none unread it says
+  nothing. Tests `EmailItemTests.S22047_`.
+- **[S-22048]** **In a card too small for the list** (root [S-22110], `MailSpec.Face`): how many are unread, then the list's first message
+  (sender, subject, age), then who wrote the ones after it; "0 unread" with none. Tests `EmailItemTests.S22048_`.
 
 - **[S-2043]** **A click on the card opens nothing** (owner, 2026-12-18, WR-113: "the others should only open the webpage or app when you click the item itself like an email or meeting entry, not just anywhere." Root [S-2005]): the
   view is no `IWidgetOpens`. A message opens from its own click ([S-2004]); a click on the head or on the room under the

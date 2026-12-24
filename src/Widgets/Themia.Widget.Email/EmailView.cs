@@ -14,6 +14,7 @@ using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Lists;
 using Themia.Widget.Email;
 using Themia.Sdk;
 
@@ -44,6 +45,9 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     /// <summary>[S-18840] The head on the card's top edge.</summary>
     private readonly HeadFrame _frame = new();
 
+    /// <summary>[S-22048] What a card too small for the list says.</summary>
+    private readonly ListFaceView _small = new();
+
     private MailKitSource? _source;
     private Ticker? _ticker;
     private IWidgetSurface? _surface;
@@ -52,11 +56,13 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     public EmailView(IWidgetHost host)
     {
         _widgetHost = host;
-        var kit = new ItemKit(host, (item, now) => MailSpec.Base(item, Themia.Sdk.Parts.PartRules.Shows(_config, EmailDetail.Preview), now, Strings.Current), MailSpec.Parts, () => _config)
+        var kit = new ItemKit(host, Map, MailSpec.Parts, () => _config)
         {
             CanOpen = () => _surface is not { EditMode: true } && !host.IsPreview,
+            Flow = ItemFlow.One,
         };
         kit.List.PartTitle = MailSpec.PartName;
+        kit.List.Fields = MailSpec.Fields();
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
         _binding = new KitBinding(host, MailSpec.Spec(() => _config.Folder), Glyphs.Mail, ActionsOf, Handle)
         {
@@ -74,8 +80,13 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
         _frame.BodySized = _binding.Size;
         _frame.Over(kit.List);
         _frame.Message(_binding.State);
+        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _binding.Drawn += ShowSmall;
         Children.Add(_frame);
         Strings.Changed += OnLanguage;
+
+        // [S-22047] The title bar's phrase: what the list is asked first. Nothing unread says nothing.
+        _binding.Drawn += () => _frame.Head.Phrase = ItemFact.Of(MailSpec.Phrase((int?)_binding.Last.Count));
 
         // [S-20166] Rolled up, the head says how many of the messages listed are unread.
         _binding.Drawn += () => _frame.Head.Overview(Glyphs.Mail, (int?)_binding.Last.Count, static n => EmailStr.Email_Head_Unread.Format(("count", LocaleFormat.Integer(n))));
@@ -90,10 +101,40 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
     public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
 
+    /// <summary>[S-22048] The small card's words from the messages as listed; before an answer the glyph alone, never "0 unread".</summary>
+    private void ShowSmall()
+    {
+        if (_binding.Screen.Kind is not (KitScreenKind.Items or KitScreenKind.Empty or KitScreenKind.NoMatch))
+        {
+            _small.Show(new Themia.Sdk.Lists.ListFace { Glyph = Glyphs.Mail });
+            return;
+        }
+
+        var now = _binding.Clock();
+        IReadOnlyList<Item> items = [.. _binding.Last.Items.Select(i => Map(i, now))];
+        var first = items.Count > 0 ? items[0].Lead : null;
+        _small.Show(MailSpec.Face(items, (int?)_binding.Last.Count ?? 0, _config, Strings.Current), first is null ? null : side => Slot(first, side), first);
+    }
+
+    private ItemLeadSlot Slot(ItemLead lead, double side)
+    {
+        var slot = new ItemLeadSlot(_widgetHost, side, FamilyShape.Icon, listed: true);
+        slot.Show(lead, stock: false);
+        return slot;
+    }
+
     /// <summary>[S-16640] While they stand apart, every message's box (under the head).</summary>
     public IReadOnlyList<Themia.Core.Geometry.DipRect>? Grounds => _frame.Grounds(_binding.Arranged!.List.Grounds);
 
-    private void OnLanguage(Locale locale) => _frame.Relabel();
+    /// <summary>[S-22040] A message as its item at the draw's moment, with its sender's address and whether other accounts' stand beside it.</summary>
+    private Item Map(KitItem item, DateTimeOffset now)
+        => MailSpec.Base(item, _config, now, Strings.Current, _source?.Message(item.Id)?.FromAddress, _source?.Targets.Count > 1);
+
+    private void OnLanguage(Locale locale)
+    {
+        _binding.Arranged!.List.Fields = MailSpec.Fields();
+        _frame.Relabel();
+    }
 
     public void Bind(IWidgetSurface surface)
     {
@@ -104,7 +145,6 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         _ticker = ticker;
         _config = config as EmailConfig ?? new EmailConfig();
-        _binding.Arranged!.List.Cells = _config.Cells();
         _frame.Attach(_surface);
         _frame.Show(_config.Head);
         UseSource(new MailKitSource(_widgetHost.Mail, () => _config, () => [.. _widgetHost.AccountsSwitchedOff(HostFeatures.Mail).Select(a => a.Id)]));
@@ -115,7 +155,6 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as EmailConfig ?? new EmailConfig();
-        _binding.Arranged!.List.Cells = _config.Cells();
         _frame.Show(_config.Head);
 
         if (_source is not null)

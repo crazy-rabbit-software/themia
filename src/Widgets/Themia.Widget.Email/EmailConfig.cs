@@ -36,15 +36,16 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
     /// <summary>[S-16952] A table's column titles over its rows: the user's choice, never the height's.</summary>
     public bool ColumnTitles { get; set; } = true;
 
-    /// <summary>[S-16971] [S-19015] The details left out: the preview after the subject, on the subject's line (left out on a new card).</summary>
+    /// <summary>[S-22045] [S-19015] The details left out: a message's first words (shown on a new card).</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<EmailDetail>))]
     public List<EmailDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<EmailDetail, EmailDetails>();
 
     /// <summary>
-    /// [S-20117] The preview follows the subject on its line: with the subject left out there is no such line, nor in an icon cell,
-    /// which draws the monogram and the sender alone. There it is neither drawn nor offered (WR-136).
+    /// [S-20117] The first words follow the subject: with the subject left out, and in a Compact list, whose one line ends with
+    /// the subject, they are neither drawn nor offered (WR-136).
     /// </summary>
-    bool Themia.Sdk.Parts.IHasDetails<EmailDetail>.Offers(EmailDetail detail) => !this.StandsIcons() && !HiddenParts.Contains(ItemPart.Subtitle);
+    bool Themia.Sdk.Parts.IHasDetails<EmailDetail>.Offers(EmailDetail detail)
+        => !HiddenParts.Contains(ItemPart.Subtitle) && ((IItemList)this).Arrangement != ItemStyle.ColumnList;
 
     /// <summary>[S-19990] The kind of list (WR-117): List on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
     public ItemStyle Style { get; set; } = ItemStyle.List;
@@ -52,23 +53,23 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
     /// <summary>[S-19991] A List's density, its own line under the kind (WR-114): Dense on a new list.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;
 
-    /// <summary>[S-20535] A Grid's item style, the desktop's icon layouts (WR-117): the sender below the monogram on a new one.</summary>
+    /// <summary>[S-22043] Every item list's stored key; no kind of list Mail offers stands icon cells.</summary>
     public DesktopIconLayout IconLayout { get; set; } = DesktopIconLayout.Below;
 
-    /// <summary>[S-20535] A Grid's item size, the desktop's choice (WR-116: "including the size selector"): Medium on a new one.</summary>
+    /// <summary>[S-22043] Every item list's stored key, as <see cref="IconLayout"/>.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
-    /// <summary>[S-19990] List, Grid and Table; the Horizontal list, one line of the Grid's cells, is not offered.</summary>
+    /// <summary>[S-22043] List and Table: a cell of a Grid names the sender and not what the mail is about. A stored Grid draws the List.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
 
-    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Grid, ItemStyle.Table);
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Table);
 
     /// <summary>
-    /// [S-16946] [S-12801] The parts left out: the account (a choice for an inbox of several accounts; on every message of one
-    /// it only repeats the context) by default.
+    /// [S-16946] [S-22044] The parts left out, none on a new one: the account's name is drawn only where several are read, so on the
+    /// messages of one it never repeats the context ([S-12801]).
     /// </summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
-    public List<ItemPart> HiddenParts { get; set; } = [ItemPart.Note];
+    public List<ItemPart> HiddenParts { get; set; } = [];
 
     /// <summary>[S-16950] The parts' order: a table's columns.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
@@ -175,11 +176,11 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
 /// <summary>[S-19015] A message's own details beside the item base's parts.</summary>
 public enum EmailDetail
 {
-    /// <summary>The first words of the message after its subject.</summary>
+    /// <summary>[S-22045] The first words of the message.</summary>
     Preview = 0,
 }
 
-/// <summary>[S-19015] A message's detail table: the preview, left out on a new card; its switch stands in Each item shows ([S-20116]).</summary>
+/// <summary>[S-19015] A message's detail table: the first words, shown on a new card; its switch stands in Each item shows ([S-20116]).</summary>
 public sealed class EmailDetails : Themia.Sdk.Parts.IPartTable<EmailDetail>
 {
     private EmailDetails()
@@ -196,7 +197,7 @@ public sealed class EmailDetails : Themia.Sdk.Parts.IPartTable<EmailDetail>
         EmailDetail.Preview => Str.Email_Col_Preview.Text(),
     };
 
-    public static bool StartsHidden(EmailDetail detail) => detail is EmailDetail.Preview;
+    public static bool StartsHidden(EmailDetail detail) => false;
 }
 
 /// <summary>[S-540] The mail folders the widget offers.</summary>
