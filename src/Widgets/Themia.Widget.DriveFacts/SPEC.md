@@ -19,7 +19,7 @@ the JSON context), `Samples/` (the sample PC's drives), `Preview/` (Debug render
 - **[S-22300]** **What each says** is one record (`DriveFactRules.Of`) of the drive and the walk's others. Used and free are said of the whole ("419 of 931 GB",
   then "419 GB", on the smallest card the share), under the drive's own name ("Free on System (C:)", then "Free on C:"), which on one line has the room before the other half; a drive without a name of
   its own has its letter alone. The rail's ends say the share and the other half. Test `DriveMetricTests.S22300_`.
-- **[S-22301]** Every amount on a card is said the one way of [S-22240]: in the drive's unit, a small one in its own ("38 GB of 1.8 TB"). Test `DriveMetricTests.S22301_`.
+- **[S-22301]** Every amount on a card is said the one way of [S-22240]: beside the whole in the drive's unit ("0.04 of 1.8 TB"), alone in its own ("38 GB"). Test `DriveMetricTests.S22301_`.
 - **[S-22302]** From 70% used the figure and the bars take caution, from 90% critical, with "filling up" and "nearly full" ([S-21968], [S-4653]). Test `DriveMetricTests.S22302_`.
 - **[S-22303]** **Free (or used) on other drives**: a tall card lists the PC's other fixed disks, the fullest first, then by letter; sticks and shares are not listed.
   Test `DriveMetricTests.S22303_`.
