@@ -80,6 +80,14 @@ public sealed class AirRecordTests
         => Assert.All(["usual", "stale", "worst", "clean"], state => FactPlans.Hold(State(kind, state)));
 
     [Fact]
+    public void S22402_the_index_without_its_hours_draws_its_bands_in_a_large_card()
+    {
+        Assert.Equal(1, Assert.IsType<FactSteps>(Card(AirFactKind.Index, Reading()).Picture).Now);
+        Assert.Null(Card(AirFactKind.Index, Reading(), Hours(96, _ => 22)).Picture);
+        FactPlans.Hold(Card(AirFactKind.Index, Reading()));
+    }
+
+    [Fact]
     public void S22403_the_index_says_how_long_its_band_holds_and_what_follows()
     {
         string Context(double index, Func<int, double> ahead, int count = 96) => Said(Card(AirFactKind.Index, Reading(index), Hours(count, ahead)).Context);

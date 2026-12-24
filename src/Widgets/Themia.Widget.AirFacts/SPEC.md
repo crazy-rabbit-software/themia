@@ -17,6 +17,7 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`.
 - **[S-22402]** **A step says its word and its number** ("Fair 25", "Low 1", "Moderate 12/m³"), its segments ([S-22400]) under it; past a level the
   figure and the segment take the colour together. On the US index the table's short word comes before the number alone ("Very bad 210"). A box too
   narrow for both keeps the number large and says the word under it, so no larger box loses what a smaller one says.
+  The least box says a pollutant's number as the larger ones do (7.7, never 8). The index without its hours draws its bands where its course would be.
 - **[S-22403]** The index's first context is how long its band holds and what follows, by the air card's own rule ([S-21230], `AirOutlook`)
   and in its words: "until Friday evening", "then moderate"; with no change "through Saturday" as far as the hours reach, "all week" only over seven
   days of them. Its name says which scale its number is on in every box with a name ("Air quality, EU index", "EU index").
