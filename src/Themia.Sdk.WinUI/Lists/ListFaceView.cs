@@ -115,7 +115,8 @@ public sealed partial class ListFaceView : PlacedPanel, IStatusRoom, IWidgetGrou
         if (piece.At == ListFaceAt.Glyph)
         {
             _glyph ??= Family.Glyph(_face.Glyph!);
-            (_glyph.Glyph, _glyph.FontSize) = (_face.Glyph!, piece.Box.Width);
+            _glyph.Glyph = _face.Glyph!;
+            _glyph.FontSize = _glyph.Width = _glyph.Height = piece.Box.Width;
             return _glyph;
         }
 
