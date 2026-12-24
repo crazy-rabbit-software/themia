@@ -78,7 +78,7 @@ public static class MixerItems
     public static ItemListState? State(AudioStatus status, string missing)
     {
         static ItemListState Says(StatusKind kind, string sentence, MixerStr shorter)
-            => new(kind, Glyphs.Mixer, sentence) { Shorter = [shorter.Text()], Nameless = true };
+            => new(kind, sentence) { Shorter = [shorter.Text()], Nameless = true };
 
         return status switch
         {

@@ -88,13 +88,13 @@ public static class BluetoothItems
     }
 
     /// <summary>
-    /// [S-16660] [S-16959] [S-244] WR-10: the list with no device to show is in a state: the Bluetooth glyph and which empty
+    /// [S-16660] [S-16959] [S-244] WR-10: the list with no device to show is in a state: which empty
     /// list it is (a problem where the radio could not be read or access is refused), inside the first of the list's placeholders ([S-16959]).
     /// </summary>
     public static ItemListState State(BluetoothStatus status, Locale locale)
     {
         var problem = status is BluetoothStatus.Failed or BluetoothStatus.PermissionDenied;
-        return new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, Glyphs.Bluetooth, BluetoothRules.StatusMessage(status, locale));
+        return new ItemListState(problem ? StatusKind.Problem : StatusKind.Empty, BluetoothRules.StatusMessage(status, locale));
     }
 
     /// <summary>[S-1259] A device's menu: [S-21767] Show as desktop icon (a device's, never the empty list's), then Refresh, the radios read again now (read-only: nothing connects or unpairs).</summary>

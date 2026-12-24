@@ -124,9 +124,9 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
     /// [S-21187] Nothing is held: a real error is the message in place of the face, with its Retry; loading, offline and not set up keep the
     /// face, its subject and why (<see cref="AnswerSheet.Nothing"/>).
     /// </summary>
-    protected void ShowNothing(FetchStatus status, string glyph, Action retry)
+    protected void ShowNothing(FetchStatus status, Action retry)
     {
-        if (OnlineParts.Fault(status, glyph, retry) is { } fault)
+        if (OnlineParts.Fault(status, retry) is { } fault)
         {
             ToolTipService.SetToolTip(this, null);
             Stale(null);

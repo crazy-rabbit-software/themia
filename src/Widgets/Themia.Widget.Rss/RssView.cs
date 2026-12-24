@@ -61,7 +61,7 @@ internal sealed partial class RssView : Grid, IWidgetView, IWidgetSurfaceAware,
     public RssView(IWidgetHost host)
     {
         _source = new FeedSource(host.Feeds);
-        _binding = new KitBinding(host, RssSpec.Spec, Glyphs.Rss, RssSpec.Actions)
+        _binding = new KitBinding(host, RssSpec.Spec, RssSpec.Actions)
         {
             Look = new KitRichLook { Leads = Themia.Sdk.Items.ItemLeadKind.None, Lines = (item, density) => RssSpec.Lines(item, density, _config.Shows) },
         };

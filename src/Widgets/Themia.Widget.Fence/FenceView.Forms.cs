@@ -82,7 +82,7 @@ internal sealed partial class FenceView
                 Children.Add(_message = new MessageView { Margin = default });
             }
 
-            _message.Show(StatusKind.Empty, FenceModule.Glyph, _empty.Text);
+            _message.Show(StatusKind.Empty, _empty.Text);
         }
         else
         {

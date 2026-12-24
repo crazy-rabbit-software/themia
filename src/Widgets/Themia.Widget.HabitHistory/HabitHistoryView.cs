@@ -66,7 +66,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         _frame.Titled(static () => HabitHistoryStr.HabitHistory_Label.Text());
         _frame.Head.Trail = _figure;
         _frame.Add(_card);
-        _state = new KitStatePanel(HabitHistoryModule.Glyph, host) { Visibility = Visibility.Collapsed };
+        _state = new KitStatePanel(host) { Visibility = Visibility.Collapsed };
         _frame.Message(_state);
         _frame.Least(static () => HabitHistoryLayout.Need);
         _frame.BodySized = _ => _card.Refit();

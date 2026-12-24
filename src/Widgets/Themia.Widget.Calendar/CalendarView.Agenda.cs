@@ -216,7 +216,7 @@ internal sealed partial class CalendarView
     {
         HideList();
         var none = new MessageView { Margin = room };
-        none.Show(StatusKind.Empty, Themia.App.Shell.Glyphs.Calendar, sentence, shorter: Ready ? [Str.Message_Nothing.Text()] : null);
+        none.Show(StatusKind.Empty, sentence, shorter: Ready ? [Str.Message_Nothing.Text()] : null);
         _content.Children.Add(none);
     }
 

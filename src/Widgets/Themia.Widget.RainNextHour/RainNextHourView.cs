@@ -89,7 +89,7 @@ internal sealed partial class RainNextHourView : AnswerView
         if (_feed.Held is not { Value: { } cast } held)
         {
             _sky = null;
-            ShowNothing(_feed.Status, Glyphs.Rain, Refresh);
+            ShowNothing(_feed.Status, Refresh);
             return;
         }
 

@@ -114,7 +114,7 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
         }
 
         _none ??= new MessageView { Margin = default };
-        _none.Show(new ItemListState(StatusKind.Empty, Glyphs.Quote, QuoteStr.Quote_None.Text()));
+        _none.Show(new ItemListState(StatusKind.Empty, QuoteStr.Quote_None.Text()));
         return _none;
     }
 

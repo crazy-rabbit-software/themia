@@ -39,14 +39,12 @@ public sealed class KitBinding : IDisposable
     private WidgetArea _area;
     private bool _attached;
 
-    /// <param name="glyph">The widget's glyph, over its state sentences.</param>
     /// <param name="actions">An item's actions, as the widget's spec gives them.</param>
     /// <param name="handle">Carries out the actions only the widget knows (a check, a rename, a delete), by <see cref="KitAction.Id"/>.</param>
-    public KitBinding(IWidgetHost host, KitSpec spec, string glyph, Func<KitItem, IReadOnlyList<KitAction>> actions, Action<KitItem, KitAction>? handle = null)
+    public KitBinding(IWidgetHost host, KitSpec spec, Func<KitItem, IReadOnlyList<KitAction>> actions, Action<KitItem, KitAction>? handle = null)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(spec);
-        ArgumentNullException.ThrowIfNull(glyph);
         ArgumentNullException.ThrowIfNull(actions);
 
         _host = host;
@@ -55,7 +53,7 @@ public sealed class KitBinding : IDisposable
         _actions = actions;
         _handle = handle;
         Status = new KitStatus(host);
-        State = new KitStatePanel(glyph, host) { Visibility = Visibility.Collapsed };
+        State = new KitStatePanel(host) { Visibility = Visibility.Collapsed };
 
         // [S-18672] A load that failed with nothing held offers Retry: the user's Refresh.
         State.Retry = () => _source?.Show(refresh: true);

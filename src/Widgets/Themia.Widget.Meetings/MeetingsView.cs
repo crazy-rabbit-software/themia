@@ -76,7 +76,7 @@ internal sealed partial class MeetingsView : Grid, IWidgetView, IWidgetSurfaceAw
         kit.List.Fields = MeetingItems.Fields(Strings.Current);
         kit.List.PartTitle = part => MeetingItems.PartName(part, Strings.Current);
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
-        _binding = new KitBinding(host, Spec(), Glyphs.Calendar, Actions, Run)
+        _binding = new KitBinding(host, Spec(), Actions, Run)
         {
             Arranged = kit,
             Decorate = LinkRow,

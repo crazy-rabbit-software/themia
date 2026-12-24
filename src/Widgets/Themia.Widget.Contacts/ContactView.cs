@@ -154,7 +154,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         var shown = screen.Kind != KitScreenKind.NoAccounts && @case is MessageCase.Problem or MessageCase.Setup;
         if (shown)
         {
-            _ways ??= new KitStatePanel(Glyphs.Contact, _host) { Retry = Refresh };
+            _ways ??= new KitStatePanel(_host) { Retry = Refresh };
             _message.Subject = ContactsStr.Contacts_Single_Label.Text();
             _message.Show(_ways.Stated(screen));
         }
@@ -174,7 +174,7 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
     private void Gone()
     {
         _message.Subject = null;
-        _message.Show(new ItemListState(StatusKind.Setup, Glyphs.Contact, ContactsStr.Contacts_Gone.Text(), new ItemStateAction(Str.Shell_Setup_Button.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Add })
+        _message.Show(new ItemListState(StatusKind.Setup, ContactsStr.Contacts_Gone.Text(), new ItemStateAction(Str.Shell_Setup_Button.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Add })
         {
             Shorter = [ContactsStr.Contacts_Gone_Short.Text(), ContactsStr.Contacts_Gone_Brief.Text(), ContactsStr.Contacts_Setup_Person.Text()],
         });

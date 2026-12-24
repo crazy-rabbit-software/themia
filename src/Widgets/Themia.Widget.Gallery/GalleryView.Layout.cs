@@ -10,8 +10,8 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Kit;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Bases.Picture;
 using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI;
@@ -233,7 +233,7 @@ internal sealed partial class GalleryView
             : GalleryFormatting.Chooses(status)
             ? new ItemStateAction((_config.Source == GallerySource.File ? GalleryStr.Gallery_ChoosePicture : GalleryStr.Gallery_ChooseFolder).Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Folder }
             : null;
-        _view.Say(new ItemListState(GalleryFormatting.Look(status), GalleryModule.Glyph, sentence, action) { Shorter = GalleryFormatting.Shorter(Strings.Current, status) });
+        _view.Say(new ItemListState(GalleryFormatting.Look(status), sentence, action) { Shorter = GalleryFormatting.Shorter(Strings.Current, status) });
     }
 
     /// <summary>

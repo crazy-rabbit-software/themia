@@ -161,7 +161,7 @@ internal partial class FolderView
         // first item would be, its rows kept empty under it (WR-10).
         // [S-18670] The message stands in the list's place under the tool line, its box the list's (it keeps the inset inside):
         // the panel stands the inset lower to take back the message's own lift onto a card's top edge (HeadView.Under).
-        _status = new KitStatePanel(Glyphs.Folder, _widgetHost) { Visibility = Visibility.Collapsed };
+        _status = new KitStatePanel(_widgetHost) { Visibility = Visibility.Collapsed };
         SetRow(_status, 2);
 
         FillHead();
@@ -611,7 +611,7 @@ internal partial class FolderView
     /// </summary>
     private void ShowMessage(StatusKind kind, string text, IReadOnlyList<string> shorter, ItemStateAction? way = null)
     {
-        _status.Show(new ItemListState(kind, ModuleCatalog.Of(_config.Kind).Glyph, text, way) { Shorter = shorter });
+        _status.Show(new ItemListState(kind, text, way) { Shorter = shorter });
         _scroll.Visibility = Visibility.Collapsed;
         _columnHeader.Visibility = Visibility.Collapsed;
         _itemsKey = string.Empty;

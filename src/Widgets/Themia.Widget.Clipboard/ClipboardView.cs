@@ -53,7 +53,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
     {
         _host = host;
         _source = new HistorySource(() => _config);
-        _binding = new KitBinding(host, ClipboardSpec.Spec, ClipboardModule.Glyph, item => ClipboardSpec.Actions(_source.TextOf(item.Id)), Run)
+        _binding = new KitBinding(host, ClipboardSpec.Spec, item => ClipboardSpec.Actions(_source.TextOf(item.Id)), Run)
         {
             Look = new KitRichLook { LeadAt = (item, size) => Marker(item.Lead.Value, size), Lines = ClipboardSpec.Lines },
         };

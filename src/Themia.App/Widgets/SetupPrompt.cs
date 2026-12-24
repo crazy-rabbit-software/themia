@@ -11,7 +11,7 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// [S-1862] WR-44 (owner, 2026-12-10: "it should show a separate base design of the error message or of the setup prompt"):
 /// the body of a widget that cannot show anything until it is set up, the message base (<see cref="MessageView"/>) in place of
-/// its face: the widget's glyph, one sentence saying what it waits for ("Choose a place"), and the accent Set up button that
+/// its face: one sentence saying what it waits for ("Choose a place"), and the accent Set up button that
 /// goes where it is set (its page, or settings › Accounts: <c>DesktopWindow.RequestSetup</c>).
 /// <para>
 /// The card puts it in place of the view (<c>WidgetCard.Setup</c>) when <see cref="Themia.Core.Widgets.WidgetSetup.Needed"/>
@@ -22,10 +22,10 @@ internal sealed partial class SetupPrompt : Grid
 {
     private readonly MessageView _message = new() { Margin = default };
 
-    public SetupPrompt(string glyph, string sentence, IReadOnlyList<string> shorter, Action open)
+    public SetupPrompt(string sentence, IReadOnlyList<string> shorter, Action open)
     {
         ArgumentNullException.ThrowIfNull(open);
-        _message.Show(new ItemListState(StatusKind.Setup, glyph, sentence, new ItemStateAction(Str.Shell_Setup_Button.Text(), open) { Glyph = Glyphs.Add }) { Shorter = shorter });
+        _message.Show(new ItemListState(StatusKind.Setup, sentence, new ItemStateAction(Str.Shell_Setup_Button.Text(), open) { Glyph = Glyphs.Add }) { Shorter = shorter });
         Children.Add(_message);
     }
 }

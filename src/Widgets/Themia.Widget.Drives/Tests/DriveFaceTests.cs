@@ -75,7 +75,7 @@ public sealed class DriveFaceTests
         foreach (var kind in new[] { DriveListKinds.Drives, DriveListKinds.UsbSticks, DriveListKinds.NetworkDrives })
         {
             var state = kind.Nothing(Locale.En);
-            Assert.Equal((StatusKind.Empty, kind.Glyph, 2), (state.Kind, state.Glyph, state.Wordings.Count));
+            Assert.Equal((StatusKind.Empty, 2), (state.Kind, state.Wordings.Count));
             ListWalk.Message(state);
         }
     }

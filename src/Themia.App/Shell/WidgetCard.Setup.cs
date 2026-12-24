@@ -104,7 +104,7 @@ internal sealed partial class WidgetCard
         {
             // WR-44: the message base in place of the face, quiet: Windows' location glyph and the state's sentence.
             _waiting = new MessageView { Margin = default };
-            _waiting.Show(new ItemListState(StatusKind.Empty, Glyphs.Location, Config.DevicePlaceRows.Sentence(state)) { Shorter = Config.DevicePlaceRows.Shorter(state), Picture = Glyphs.Location });
+            _waiting.Show(new ItemListState(StatusKind.Empty, Config.DevicePlaceRows.Sentence(state)) { Shorter = Config.DevicePlaceRows.Shorter(state), Picture = Glyphs.Location });
             _content.Children.Add(_waiting);
         }
     }
@@ -120,7 +120,7 @@ internal sealed partial class WidgetCard
 
         if (needed && _setup is null)
         {
-            _setup = new SetupPrompt(ModuleCatalog.Of(Model.Kind).Glyph, SetupSentence(signedIn), SetupShorter(signedIn), () => _host.RequestSetup(this));
+            _setup = new SetupPrompt(SetupSentence(signedIn), SetupShorter(signedIn), () => _host.RequestSetup(this));
             _content.Children.Add(_setup);
         }
         else if (!needed && _setup is not null)
@@ -238,7 +238,7 @@ internal sealed partial class WidgetCard
             return;
         }
 
-        _setup = new SetupPrompt(ModuleCatalog.Of(Model.Kind).Glyph, SetupSentence(signedIn), SetupShorter(signedIn), () => _host.RequestSetup(this));
+        _setup = new SetupPrompt(SetupSentence(signedIn), SetupShorter(signedIn), () => _host.RequestSetup(this));
         _content.Children.Add(_setup);
         _view.Opacity = 0;
         _view.IsHitTestVisible = false;

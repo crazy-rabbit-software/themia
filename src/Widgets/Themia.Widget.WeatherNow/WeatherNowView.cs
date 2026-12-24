@@ -84,7 +84,7 @@ internal sealed partial class WeatherNowView : AnswerView
         if (_feed.Held is not { Value: { } reading } held)
         {
             _sky = null;
-            ShowNothing(_feed.Status, Glyphs.Weather, Refresh);
+            ShowNothing(_feed.Status, Refresh);
             return;
         }
 

@@ -74,24 +74,23 @@ public static class OnlineParts
 
     /// <summary>
     /// [S-6734] [S-18672] Why a list has no answer, as the message base's record, by the one rule (<see cref="MessageRules"/>):
-    /// the sentence for <paramref name="status"/> (<see cref="FetchState.Message(FetchStatus)"/>), the widget's
-    /// <paramref name="glyph"/>; a failed load (offline too) a problem with Retry running <paramref name="retry"/> where it may be
+    /// the sentence for <paramref name="status"/> (<see cref="FetchState.Message(FetchStatus)"/>);
+    /// a failed load (offline too) a problem with Retry running <paramref name="retry"/> where it may be
     /// asked again, loading and empty quiet; null while not set up (the card's Set up message says it, [S-1862]).
     /// </summary>
-    public static ItemListState? State(FetchStatus status, string glyph, Action retry)
-        => Stated(MessageRules.Of(status, held: false, list: true), status, glyph, retry);
+    public static ItemListState? State(FetchStatus status, Action retry)
+        => Stated(MessageRules.Of(status, held: false, list: true), status, retry);
 
     /// <summary>
     /// [S-18672] [S-18673] Why a face that is no list (one item, a gauge, a graph) has no answer, by the one rule: the message
     /// only for a real error (owner, 2026-12-10, WR-53: loading or offline "Keep face with "--""; WR-48: an answer with nothing
     /// in it keeps the face too); null otherwise.
     /// </summary>
-    public static ItemListState? Fault(FetchStatus status, string glyph, Action retry)
-        => Stated(MessageRules.Of(status, held: false, list: false), status, glyph, retry);
+    public static ItemListState? Fault(FetchStatus status, Action retry)
+        => Stated(MessageRules.Of(status, held: false, list: false), status, retry);
 
-    private static ItemListState? Stated(MessageCase @case, FetchStatus status, string glyph, Action retry)
+    private static ItemListState? Stated(MessageCase @case, FetchStatus status, Action retry)
     {
-        ArgumentNullException.ThrowIfNull(glyph);
         ArgumentNullException.ThrowIfNull(retry);
         if (status == FetchStatus.NotConfigured || !MessageRules.ShowsMessage(@case))
         {
@@ -99,7 +98,7 @@ public static class OnlineParts
         }
 
         var retries = @case == MessageCase.Problem && (FetchState.Look(status).OffersRetry || status == FetchStatus.Offline);
-        return new ItemListState(MessageRules.Tone(@case), glyph, FetchState.Message(status), retries ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh } : null)
+        return new ItemListState(MessageRules.Tone(@case), FetchState.Message(status), retries ? new ItemStateAction(Str.Common_Retry.Text(), retry) { Glyph = Glyphs.Refresh } : null)
         {
             Shorter = FetchState.Shorter(status),
             Picture = MessageRules.Picture(status == FetchStatus.Offline),
@@ -111,10 +110,10 @@ public static class OnlineParts
     /// WR-47: say why there is no answer in <paramref name="message"/> in place of a face that is no list: the
     /// <see cref="Fault"/> of <paramref name="status"/>, with its Retry; true when it shows (the face is hidden then).
     /// </summary>
-    public static bool ShowFault(MessageView message, FetchStatus status, string glyph, Action retry)
+    public static bool ShowFault(MessageView message, FetchStatus status, Action retry)
     {
         ArgumentNullException.ThrowIfNull(message);
-        if (Fault(status, glyph, retry) is not { } fault)
+        if (Fault(status, retry) is not { } fault)
         {
             message.Hide();
             return false;
