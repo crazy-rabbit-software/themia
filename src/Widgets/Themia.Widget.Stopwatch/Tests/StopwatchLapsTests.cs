@@ -84,10 +84,19 @@ public sealed class StopwatchLapsTests
     }
 
     [Fact]
-    public void S21554_a_short_segment_has_no_number_but_the_running_one_keeps_its()
+    public void S21554_which_laps_have_a_number_follows_their_count_and_never_their_length()
     {
-        var strip = StopwatchLaps.Segments(Taken(3600, 60), S(3670), 276, 4);
-        Assert.Equal([true, false, true], strip.Select(s => s.Numbered));
+        Assert.All(StopwatchLaps.Segments(Taken(3600, 60), S(3670), 276, 4), s => Assert.True(s.Numbered));
+        double[] uneven = [72.9, 57.2, 64.5, 71.8, 56.1, 63.4, 70.7, 55, 62.3, 69.6, 53.9];
+        Assert.All(StopwatchLaps.Segments(Taken(uneven), S(710), 276, 4), s => Assert.True(s.Numbered));
+
+        // Narrower, every second one, counted back from the lap under way.
+        Assert.Equal([2, 4, 6, 8, 10, 12], StopwatchLaps.Segments(Taken(uneven), S(710), 176, 4).Where(s => s.Numbered).Select(s => s.Number));
+    }
+
+    [Fact]
+    public void S21554_a_strip_of_no_length_shares_its_room_alike()
+    {
         Assert.All(StopwatchLaps.Segments(Taken(0), TimeSpan.Zero, 276, 4), s => Assert.Equal(0.5, s.Share));
     }
 }
