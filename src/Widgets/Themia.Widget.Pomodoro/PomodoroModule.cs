@@ -18,7 +18,7 @@ namespace Themia.Widget.Pomodoro;
 /// <summary>[S-150] [S-8112] The pomodoro: a focus and break timer running through its phases, its cue on each flip. SPEC.md beside this file.</summary>
 public sealed class PomodoroModule : IWidgetModule
 {
-    /// <summary>Its glyph, the module's own (U+E945); the break phase shows the timer's.</summary>
+    /// <summary>Its glyph, the module's own (U+E945).</summary>
     internal static readonly string Glyph = Glyphs.ChargingBolt;
 
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
@@ -32,9 +32,8 @@ public sealed class PomodoroModule : IWidgetModule
         Label = PomodoroStr.Widget_Pomodoro_Label.Local(),
         Description = PomodoroStr.WidgetsA_Catalog_Pomodoro_Description.Local(),
         Glyph = Glyph,
-        // [S-8117] [S-12833] The card is the face's size: stacked or side by side, scaled down to its floor, never a Size setting.
-        Sizing = c => PomodoroFace.Sizing((PomodoroConfig)c, Strings.Current),
-        Traits = WidgetTraits.HasItems,
+        Traits = WidgetTraits.None,
+        Sizing = c => PomodoroCard.Sizing((PomodoroConfig)c),
         Add = new(AddFolderId.Time, 1, 0),
     };
 

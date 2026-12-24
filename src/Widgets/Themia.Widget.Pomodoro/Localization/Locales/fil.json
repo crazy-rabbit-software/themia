@@ -5,7 +5,6 @@
   "widgetUi.focus": "Focus",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Timer para sa focus at pahinga",
-  "widgetsC.pomodoro.next": "Susunod: {phase} {time}",
   "widgetsC.pomodoro.pause": "I-pause",
   "widgetsC.pomodoro.skip": "Lumaktaw sa susunod na yugto",
   "widgetsC.pomodoro.start": "Simulan"

@@ -5,7 +5,6 @@
   "widgetUi.focus": "အာရုံစိုက်",
   "widget.pomodoro.label": "ပိုမိုဒိုရို",
   "widgetsA.catalog.pomodoro.description": "အာရုံစိုက်ချိန်နှင့် အနားယူချိန် တိုင်မာ",
-  "widgetsC.pomodoro.next": "နောက်: {phase} {time}",
   "widgetsC.pomodoro.pause": "ခဏရပ်ရန်",
   "widgetsC.pomodoro.skip": "နောက်အဆင့်သို့ ကျော်ရန်",
   "widgetsC.pomodoro.start": "စတင်ရန်"

@@ -5,7 +5,6 @@
   "widgetUi.focus": "ફોકસ",
   "widget.pomodoro.label": "પોમોડોરો",
   "widgetsA.catalog.pomodoro.description": "ફોકસ અને વિરામ ટાઇમર",
-  "widgetsC.pomodoro.next": "આગળ: {phase} {time}",
   "widgetsC.pomodoro.pause": "થોભાવો",
   "widgetsC.pomodoro.skip": "આગલા તબક્કા પર જાઓ",
   "widgetsC.pomodoro.start": "શરૂ કરો"

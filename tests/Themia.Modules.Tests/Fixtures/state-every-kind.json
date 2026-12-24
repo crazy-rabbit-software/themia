@@ -382,7 +382,13 @@
           "scale": 1,
           "config": {
             "kind": "pomodoro",
-            "style": "row",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            },
             "phases": [
               {
                 "kind": "focus",

@@ -5,7 +5,6 @@
   "widgetUi.focus": "ትኩረት",
   "widget.pomodoro.label": "ፖሞዶሮ",
   "widgetsA.catalog.pomodoro.description": "የትኩረትና የእረፍት ሰዓት ቆጣሪ",
-  "widgetsC.pomodoro.next": "ቀጣይ፦ {phase} {time}",
   "widgetsC.pomodoro.pause": "ለአፍታ አቁም",
   "widgetsC.pomodoro.skip": "ወደ ቀጣዩ ደረጃ ዝለል",
   "widgetsC.pomodoro.start": "ጀምር"

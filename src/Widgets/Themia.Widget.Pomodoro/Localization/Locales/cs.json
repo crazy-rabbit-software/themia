@@ -6,7 +6,6 @@
   "widgetUi.focus": "Soustředění",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Časovač pro soustředění a přestávky",
-  "widgetsC.pomodoro.next": "Další: {phase} {time}",
   "widgetsC.pomodoro.pause": "Pozastavit",
   "widgetsC.pomodoro.skip": "Přeskočit na další fázi",
   "widgetsC.pomodoro.start": "Spustit"

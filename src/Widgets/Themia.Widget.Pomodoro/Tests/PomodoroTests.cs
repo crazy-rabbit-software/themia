@@ -236,7 +236,7 @@ public class PomodoroSoundTests
         => Assert.Equal(cue, PomodoroCycle.Entering(kind));
 }
 
-/// <summary>[S-1466] [S-8116] skip, the next-phase line and the caption.</summary>
+/// <summary>[S-1466] [S-8112] Skip and a phase's name.</summary>
 public class PomodoroLadderRulesTests
 {
     private static readonly int[] Classic = PomodoroCycle.Lengths(new PomodoroConfig());
@@ -253,33 +253,8 @@ public class PomodoroLadderRulesTests
         => Assert.Equal(new PomodoroTick(0, 1500, Flipped: true, Stopped: true), PomodoroCycle.Skip(new PomodoroState(7, 61), Classic, repeat: false));
 
     [Fact]
-    public void S1466_the_next_line_names_the_phase_the_flip_loads()
-    {
-        var config = new PomodoroConfig();
-        Assert.Equal("Next: Short break 5:00", PomodoroCycle.NextLine(Locale.En, config, 0));
-        Assert.Equal("Next: Focus 25:00", PomodoroCycle.NextLine(Locale.En, config, 1));
-        Assert.Equal("Next: Long break 15:00", PomodoroCycle.NextLine(Locale.En, config, 6));
-        Assert.Equal("Next: Focus 25:00", PomodoroCycle.NextLine(Locale.En, config, 7));
-        Assert.StartsWith("Danach: Fokus", PomodoroCycle.NextLine(Locale.De, config, 1));
-    }
-
-    [Fact]
-    public void S8116_the_caption_is_the_phase_and_its_place_in_the_cycle()
-    {
-        var phases = PomodoroCycle.Phases(new PomodoroConfig());
-        Assert.Equal("Focus · 1 of 8", PomodoroCycle.Caption(Locale.En, phases, 0));
-        Assert.Equal("Short break · 4 of 8", PomodoroCycle.Caption(Locale.En, phases, 3));
-        Assert.Equal("Long break · 8 of 8", PomodoroCycle.Caption(Locale.En, phases, 7));
-    }
-
-    [Fact]
-    public void S8116_a_named_phase_says_its_own_name_and_a_cycle_of_one_its_name_alone()
-    {
-        var reading = new PomodoroPhaseSpec { Kind = PomodoroPhaseKind.Focus, Name = "  Reading ", Minutes = 40 };
-        Assert.Equal("Reading · 2 of 2", PomodoroCycle.Caption(Locale.En, [PomodoroPhaseSpec.Of(PomodoroPhaseKind.ShortBreak), reading], 1));
-        Assert.Equal("Reading", PomodoroCycle.Caption(Locale.En, [reading], 0));
-        Assert.Equal("Short break", PomodoroCycle.Label(Locale.En, new PomodoroPhaseSpec { Kind = PomodoroPhaseKind.ShortBreak, Name = " " }));
-    }
+    public void S8112_a_phase_with_a_blank_name_says_its_kinds()
+        => Assert.Equal("Short break", PomodoroCycle.Label(Locale.En, new PomodoroPhaseSpec { Kind = PomodoroPhaseKind.ShortBreak, Name = " " }));
 
     [Fact]
     public void S1460_every_sound_has_a_name_in_every_language()

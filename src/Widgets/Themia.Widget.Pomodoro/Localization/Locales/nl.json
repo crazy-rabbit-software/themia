@@ -5,7 +5,6 @@
   "widgetUi.focus": "Focus",
   "widget.pomodoro.label": "Pomodoro",
   "widgetsA.catalog.pomodoro.description": "Een timer voor focus en pauze",
-  "widgetsC.pomodoro.next": "Volgende: {phase} {time}",
   "widgetsC.pomodoro.pause": "Onderbreken",
   "widgetsC.pomodoro.skip": "Doorgaan naar de volgende fase",
   "widgetsC.pomodoro.start": "Starten"

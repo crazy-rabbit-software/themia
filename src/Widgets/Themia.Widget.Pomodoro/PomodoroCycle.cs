@@ -154,40 +154,6 @@ public static class PomodoroCycle
         return string.IsNullOrWhiteSpace(phase.Name) ? KindLabel(locale, phase.Kind) : phase.Name.Trim();
     }
 
-    /// <summary>
-    /// [S-8116] The caption by the progress: the current phase's name and where it stands in the cycle
-    /// ("Focus · 3 of 8"); a cycle of one phase says its name alone.
-    /// </summary>
-    public static string Caption(Locale locale, IReadOnlyList<PomodoroPhaseSpec> phases, int index)
-    {
-        ArgumentNullException.ThrowIfNull(phases);
-        if (phases.Count == 0)
-        {
-            return string.Empty;
-        }
-
-        var at = Normalise(index, phases.Count);
-        var name = Label(locale, phases[at]);
-        return phases.Count == 1 ? name : PomodoroStr.WidgetsC_Pomodoro_Position.Format(locale,
-            ("phase", name),
-            ("index", (at + 1).ToString(CultureInfo.InvariantCulture)),
-            ("count", phases.Count.ToString(CultureInfo.InvariantCulture)));
-    }
-
-    /// <summary><see cref="Caption(Locale, IReadOnlyList{PomodoroPhaseSpec}, int)"/> in the current language.</summary>
-    public static string Caption(IReadOnlyList<PomodoroPhaseSpec> phases, int index) => Caption(Strings.Current, phases, index);
-
-    /// <summary>[S-1466] "Next: Short break 5:00": what the flip after phase <paramref name="index"/> loads.</summary>
-    public static string NextLine(PomodoroConfig config, int index) => NextLine(Strings.Current, config, index);
-
-    /// <summary><see cref="NextLine(PomodoroConfig, int)"/> in an explicit language.</summary>
-    public static string NextLine(Locale locale, PomodoroConfig config, int index)
-    {
-        var phases = Phases(config);
-        var next = phases[(Normalise(index, phases.Count) + 1) % phases.Count];
-        return PomodoroStr.WidgetsC_Pomodoro_Next.Format(locale, ("phase", Label(locale, next)), ("time", Clock(Seconds(next))));
-    }
-
     /// <summary>[S-152] The cue that enters a phase of <paramref name="kind"/>: ascending into focus, descending into a break.</summary>
     public static PomodoroPhase Entering(PomodoroPhaseKind kind) => kind == PomodoroPhaseKind.Focus ? PomodoroPhase.Work : PomodoroPhase.Break;
 }
