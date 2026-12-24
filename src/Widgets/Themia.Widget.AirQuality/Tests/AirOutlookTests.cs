@@ -107,7 +107,7 @@ public sealed class AirOutlookTests
         }
 
         var birch = Clean with { Uv = 1.1, Pollen = new Dictionary<PollenType, double> { [PollenType.Birch] = 140 } };
-        Assert.Equal("Birch pollen high", Said(AirText.Coming(Look(25, null), birch)));
+        Assert.Equal("Birch pollen high | Birch high", Said(AirText.Coming(Look(25, null), birch)));
         Assert.Equal("UV Low, 1", Said(AirText.Coming(Look(25, null), Clean with { Uv = 1.1 })));
         Assert.Empty(AirText.Coming(Look(25, null), Clean));
     }
