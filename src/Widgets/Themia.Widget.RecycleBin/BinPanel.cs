@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Themia.App.Shell;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
@@ -24,6 +25,7 @@ internal sealed partial class BinPanel(ItemList largest, ItemList last) : Placed
     private readonly Dictionary<BinPart, TextBlock> _texts = [];
     private readonly Dictionary<BinPart, (string Text, string Unit, TypeStep Step, BinSide Side, ColourRole Role)> _said = [];
     private readonly TextRuler _ruler = new();
+    private readonly FontIcon _mark = Family.Glyph(Glyphs.RecycleBin, BinCard.MarkSide, ColourRole.TextSecondary);
 
     /// <summary>What the card says; null before it is first told.</summary>
     private BinWords? _words;
@@ -95,6 +97,15 @@ internal sealed partial class BinPanel(ItemList largest, ItemList last) : Placed
                 if (place.Part is BinPart.Largest or BinPart.Last)
                 {
                     _lists[place.Part == BinPart.Largest ? largest : last] = place.Box;
+                }
+                else if (place.Part == BinPart.Mark)
+                {
+                    if (_mark.FontSize != place.Box.Height)
+                    {
+                        _mark.FontSize = place.Box.Height;
+                    }
+
+                    Put(_mark, place.Box);
                 }
                 else
                 {
