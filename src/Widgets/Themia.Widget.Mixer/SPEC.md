@@ -26,7 +26,7 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `emp
   300 x 180 with its title bar. Tests `MixerItemsTests.S21022_`.
 - **[S-21021]** **What an app is doing**: Playing, Silent or Muted, in the list item's own column ([S-21618]): on a Compact row from 380 wide, on a
   Regular one at the slider's end from 260 wide always, narrower only when it is not simply playing. A second column comes where each still says
-  it (two from 760, three from 1140), so a wider card never says less. A name that does not fit, in either form, goes without "Microsoft " first. Where no app shown has an icon (App
+  it (two from 760, three from 1140), so a wider card never says less; the apps run down the first column, then on in the next ([S-21602]), all of them. A name that does not fit, in either form, goes without "Microsoft " first. Where no app shown has an icon (App
   icons off too) there is no lead column. An app that is heard (playing and not muted) has its name in the primary text, any other in
   the secondary; muted, its slider stands quiet at the level it goes back to. The title bar says how many are heard, "3 playing", the number alone where the words do not fit.
   A card under 100 high keeps to the apps that are heard (to all when none is), as Compact lines, as many as stand whole; one under 150 wide

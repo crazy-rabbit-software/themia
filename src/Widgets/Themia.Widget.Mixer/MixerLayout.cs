@@ -25,6 +25,12 @@ public static class MixerLayout
         return ItemLayout.Sizing(config.Arrangement, NewRows, MixerItems.Shape);
     }
 
+    /// <summary>[S-21021] The height a Compact line stands in the list.</summary>
+    public static double Line { get; } = ItemSize.Optimal(ItemLayout.RowNatural(ItemDensity.Compact), ItemGrid.Default());
+
+    /// <summary>[S-21021] How many Compact lines stand whole in <paramref name="height"/>, one at least.</summary>
+    public static int Whole(double height) => Math.Max(MinRows, (int)Math.Floor((height + LayoutMath.Tolerance) / Line));
+
     /// <summary>
     /// [S-21023] The order of the rows: the apps that are heard, then the others, each by name, the system sounds last. While a hand is on the
     /// list its rows stand as they did (<paramref name="held"/>, their keys in order; empty: none is), what is new after them: an app muted or dragged

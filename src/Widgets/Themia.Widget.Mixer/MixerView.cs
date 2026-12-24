@@ -292,7 +292,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
             {
                 var heard = shown.Values.Any(s => PlayingApps.IsHeard(s.Row));
                 shown = shown.Where(s => !heard || PlayingApps.IsHeard(s.Value.Row) || held.Contains(s.Key))
-                    .Take(Math.Max(MixerLayout.MinRows, (int)Math.Floor(_area.Height / FamilyShape.Row1)) * Columns(_area))
+                    .Take(MixerLayout.Whole(_area.Height) * Columns(_area))
                     .ToDictionary(StringComparer.Ordinal);
             }
         }
