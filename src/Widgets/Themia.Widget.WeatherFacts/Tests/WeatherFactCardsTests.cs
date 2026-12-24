@@ -359,6 +359,17 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
+    public void S22361_a_week_has_no_hole_where_the_sentence_says_a_day_s_words()
+    {
+        foreach (var fact in new[] { WeatherFactKind.Temperature, WeatherFactKind.Wind, WeatherFactKind.Precipitation, WeatherFactKind.Uv, WeatherFactKind.CloudCover })
+        {
+            var days = Full(fact).Rows.Where(r => r.Row.Name is "Tomorrow" or "Friday" or "Saturday" or "Sunday" or "Monday" or "Tuesday").ToList();
+            Assert.Equal(6, days.Count);
+            Assert.All(days, r => Assert.True(r.Keeps, $"{fact}: {r.Row.Name}"));
+        }
+    }
+
+    [Fact]
     public void S22361_an_answer_kept_over_midnight_starts_with_today()
     {
         var card = Card(WeatherFactKind.Today, Sky(now: Now.AddDays(1)) with { ReadAt = Now });
