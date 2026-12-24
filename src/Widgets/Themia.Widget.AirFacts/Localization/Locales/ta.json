@@ -1,15 +1,6 @@
 {
-  "online.air.eu.band0": "நல்லது",
-  "online.air.eu.band1": "பரவாயில்லை",
-  "online.air.eu.band2": "மிதமானது",
-  "online.air.eu.band3": "மோசம்",
-  "online.air.eu.band4": "மிக மோசம்",
-  "online.air.eu.band5": "மிகமிக மோசம்",
   "online.air.ozone": "ஓசோன்",
   "online.air.pollen": "மகரந்தம்",
-  "online.air.pollenLevel.high": "அதிகம்",
-  "online.air.pollenLevel.low": "குறைவு",
-  "online.air.pollenLevel.moderate": "மிதமானது",
   "online.air.pollenNone": "காற்றில் எதுவும் இல்லை",
   "online.air.pollenType.alder": "ஆல்டர்",
   "online.air.pollenType.birch": "பிர்ச்",
@@ -17,16 +8,5 @@
   "online.air.pollenType.mugwort": "மக்வர்ட்",
   "online.air.pollenType.olive": "ஆலிவ்",
   "online.air.pollenType.ragweed": "ராக்வீட்",
-  "online.air.us.band0": "நல்லது",
-  "online.air.us.band1": "மிதமானது",
-  "online.air.us.band2": "உணர்திறன் உள்ளோருக்குத் தீங்கு",
-  "online.air.us.band3": "ஆரோக்கியமற்றது",
-  "online.air.us.band4": "மிக ஆரோக்கியமற்றது",
-  "online.air.us.band5": "அபாயகரமானது",
-  "online.air.uv": "UV குறியீடு",
-  "online.air.uvLevel.extreme": "தீவிரம்",
-  "online.air.uvLevel.high": "அதிகம்",
-  "online.air.uvLevel.low": "குறைவு",
-  "online.air.uvLevel.moderate": "மிதமானது",
-  "online.air.uvLevel.veryHigh": "மிக அதிகம்"
+  "online.air.uv": "UV குறியீடு"
 }

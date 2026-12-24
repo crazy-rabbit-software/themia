@@ -1,15 +1,6 @@
 {
-  "online.air.eu.band0": "Mai kyau",
-  "online.air.eu.band1": "Matsakaici",
-  "online.air.eu.band2": "Tsaka-tsaki",
-  "online.air.eu.band3": "Maras kyau",
-  "online.air.eu.band4": "Maras kyau sosai",
-  "online.air.eu.band5": "Mummuna ƙwarai",
   "online.air.ozone": "Ozon",
   "online.air.pollen": "Garin fure",
-  "online.air.pollenLevel.high": "Sama",
-  "online.air.pollenLevel.low": "Ƙasa",
-  "online.air.pollenLevel.moderate": "Tsaka-tsaki",
   "online.air.pollenNone": "Babu a cikin iska",
   "online.air.pollenType.alder": "Bishiyar alder",
   "online.air.pollenType.birch": "Bishiyar birch",
@@ -17,16 +8,5 @@
   "online.air.pollenType.mugwort": "Artemisia",
   "online.air.pollenType.olive": "Zaitun",
   "online.air.pollenType.ragweed": "Ambrosia",
-  "online.air.us.band0": "Mai kyau",
-  "online.air.us.band1": "Tsaka-tsaki",
-  "online.air.us.band2": "Ba shi da lafiya ga masu saurin kamuwa",
-  "online.air.us.band3": "Ba shi da lafiya",
-  "online.air.us.band4": "Ba shi da lafiya sosai",
-  "online.air.us.band5": "Mai haɗari",
-  "online.air.uv": "Ma'aunin UV",
-  "online.air.uvLevel.extreme": "Matuƙa",
-  "online.air.uvLevel.high": "Sama",
-  "online.air.uvLevel.low": "Ƙasa",
-  "online.air.uvLevel.moderate": "Tsaka-tsaki",
-  "online.air.uvLevel.veryHigh": "Sama sosai"
+  "online.air.uv": "Ma'aunin UV"
 }
