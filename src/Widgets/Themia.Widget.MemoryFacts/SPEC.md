@@ -13,16 +13,16 @@ Tests: `Tests/MemoryCardsTests.cs`, `Tests/MemoryMetricTests.cs`.
   Memory in use (`memoryInUse`) retired 2026-12-11: owner, 2026-12-11, WR-58: "cpu load, memory in use, these "old" widgets are not needed anymore as they dont match the design properly anymore", "only remove the ones that have a replacement implemented already". The memory reading (`memory`)
   shows the share in use, its graph the graph on its card; a state file that still holds one drops it loudly as an unknown kind (owner: "Drop them"), and the old history it stood in for with it.
 - **[S-22250]** **What each says** (`MemoryCards.Of`; the figure, the context, the picture, the partner rows):
-  - `memoryAvailable`: "15 of 32 GB", the rail; "17 GB in use"; "48%"; cached, committed.
+  - `memoryAvailable`: "15 of 32 GB", the rail; "17 GB in use"; "48% free"; cached, committed.
   - `memoryCommitted`: "21 of 37 GB", the rail; "15 GB below the limit", "promised to programs"; "59% used"; in use,
     page file.
-  - `memoryCached`: "9.8 of 32 GB", the rail; "freed when a program needs it"; "31%"; available, in use.
-  - `memoryPageFile`: "0.31 of 4.5 GB", alone "318 MB", the rail; "4.2 GB free", "memory moved to disk"; "7% used"; committed, in use.
+  - `memoryCached`: "9.8 of 32 GB", the rail; "freed when a program needs it"; "31% of memory"; available, in use.
+  - `memoryPageFile`: "0.31 of 4.5 GB", alone "318 MB" (without its unit "0.31", as its neighbours are), the rail; "4.2 GB free", "memory moved to disk"; "7% used"; committed, in use.
   - `memoryPagedPool`, `memoryNonPagedPool`, constants: "912 MB"; "Windows and drivers", "can go to disk" or "stays in memory"; the other pool, in use.
 
-  Available and committed are Tight from 70 % used, Nearly full from 90; the others have no level. Tests `MemoryCardsTests.S22250_`.
+  Available and committed are Tight from 70 % used, Nearly full from 90 (short for what is available: "Low"); the others have no level. Tests `MemoryCardsTests.S22250_`.
 - **[S-22251]** **States**: "Reading…" before the first read; "Not reported" for a limit or page files Windows did not say; without a page file its figure is
-  "None" (its glyph in the least box), "Windows keeps no page file", no rail. Tests `MemoryCardsTests.S22251_`.
+  "None" (its glyph in the least box), "Windows keeps no page file" where that fits whole, no rail. Tests `MemoryCardsTests.S22251_`.
 - **[S-22252]** **The available memory's last hour**, to all there is, names its lowest ("Lowest 14 GB"). The programs that use the most memory stand after the
   rows of what is available and of what is committed, each with its icon. Both are read only while the box may show them (`FactReach`); the head and the picture keep their place
   until they come (`FactCard.Awaits`). Tests `MemoryCardsTests.S22252_`.

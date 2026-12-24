@@ -46,7 +46,7 @@ public sealed class MemoryCardsTests
         var available = Card("available");
         Assert.Equal(["15 of 32 GB", "15 GB"], available.Figures.Select(f => f.Text));
         Assert.Equal(["17 GB in use"], Said(available.Context));
-        Assert.Equal(("48%", null), Ends(available));
+        Assert.Equal(("48% free", null), Ends(available));
         Assert.Equal(["Cached: 9.8 GB", "Committed: 21 of 37 GB"], Rows(available));
 
         var committed = Card("committed");
@@ -56,17 +56,20 @@ public sealed class MemoryCardsTests
         Assert.Equal(["In use: 17 of 32 GB", "Page file: 0.31 of 4.5 GB"], Rows(committed));
 
         var cached = Card("cached");
-        Assert.Equal(("9.8 of 32 GB", "31%"), (cached.Figures[0].Text, Ends(cached).Left));
+        Assert.Equal(("9.8 of 32 GB", "31% of memory"), (cached.Figures[0].Text, Ends(cached).Left));
         Assert.Equal(["Available: 15 GB", "In use: 17 of 32 GB"], Rows(cached));
 
         var file = Card("pageFile");
         Assert.Equal(("0.31 of 4.5 GB", "318 MB"), (file.Figures[0].Text, file.Figures[1].Text));
+        Assert.Equal("0.31", file.Dot!.Text);
+        Assert.Equal(["memory moved to disk|on disk", "4.2 GB free"], Said(file.Line!));
         Assert.Equal(("7% used", null), Ends(file));
 
         var pool = Card("pagedPool");
         Assert.Equal((FactClass.Constant, "912 MB"), (pool.Class, pool.Figures[0].Text));
         Assert.Equal(["Windows and drivers|for drivers", "can go to disk"], Said(pool.Context));
         Assert.Equal(["Non-paged pool: 448 MB", "In use: 17 of 32 GB"], Rows(pool));
+        Assert.Equal((IReadOnlyList<string>)["Non-paged"], Card("nonPagedPool").Tags);
         Assert.Equal("448 MB", Card("nonPagedPool").Figures[0].Text);
         Assert.Equal(["Windows and drivers|for drivers", "stays in memory|in memory"], Said(Card("nonPagedPool").Context));
     }
@@ -81,7 +84,7 @@ public sealed class MemoryCardsTests
         foreach (var key in new[] { "available", "committed" })
         {
             var card = Card(key, read);
-            Assert.Equal((word, colour), (card.Level?.Word, card.Level?.Colour));
+            Assert.Equal((word, colour, colour == ColourRole.Critical && key == "available" ? "Low" : null), (card.Level?.Word, card.Level?.Colour, card.Level?.Short));
             Assert.Equal((key == "available" ? 100 - used : used) / 100.0, Assert.IsType<FactRail>(card.Picture).To, 3);
         }
 
@@ -104,7 +107,7 @@ public sealed class MemoryCardsTests
         var card = Card("pageFile", none);
         Assert.Equal(("None", FigureKind.Text), (card.Figures[0].Text, card.Kind));
         Assert.Equal(MemoryKinds.Of("pageFile").Glyph, card.Glyph);
-        Assert.Equal(["Windows keeps no page file|no page file"], Said(card.Context));
+        Assert.Equal(["Windows keeps no page file"], Said(card.Context));
         Assert.Null(card.Picture);
         FactPlans.Hold(card);
         Assert.Equal("Windows keeps no page file|no page file", Said(Card("committed", none).Context)[^1]);
