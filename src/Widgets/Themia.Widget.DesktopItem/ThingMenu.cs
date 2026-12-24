@@ -10,7 +10,7 @@ using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.DesktopItem;
 
-/// <summary>[S-21766] The page of an icon that stands for a drive or a device: which one, and its name.</summary>
+/// <summary>[S-21766] The page of an icon that stands for a drive or a device: which one, its name and a device's picture.</summary>
 internal static class ThingMenu
 {
     /// <summary>One device the choice offers: a paired one, or one whose battery Windows reports.</summary>
@@ -53,7 +53,25 @@ internal static class ThingMenu
         }
 
         menu.Lines.Add(OwnIconMenu.Name(menu, config));
+        if (thing.Kind != DeskThingKind.Drive)
+        {
+            // [S-21764] What it is, where its list does not know it: the picture alone, never the thing.
+            (DeviceKind, string)[] pictures = [(DeviceKind.Unknown, DesktopItemStr.DeviceIcon_Picture_Automatic.Text()), .. DevicePictures.Kinds.Select(k => (k, PictureName(k).Text()))];
+            menu.Lines.Add(menu.Choice(Glyphs.Photo, DesktopItemStr.DeviceIcon_Picture.Text(), pictures, thing.Picture ?? DeviceKind.Unknown, kind => thing.Picture = kind == DeviceKind.Unknown ? null : kind));
+        }
     }
+
+    private static DesktopItemStr PictureName(DeviceKind kind) => kind switch
+    {
+        DeviceKind.Audio => DesktopItemStr.DeviceIcon_Picture_Headphones,
+        DeviceKind.Mouse => DesktopItemStr.DeviceIcon_Picture_Mouse,
+        DeviceKind.Keyboard => DesktopItemStr.DeviceIcon_Picture_Keyboard,
+        DeviceKind.Pen => DesktopItemStr.DeviceIcon_Picture_Pen,
+        DeviceKind.Gamepad => DesktopItemStr.DeviceIcon_Picture_Controller,
+        DeviceKind.Phone => DesktopItemStr.DeviceIcon_Picture_Phone,
+        DeviceKind.Watch => DesktopItemStr.DeviceIcon_Picture_Watch,
+        _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "no picture"),
+    };
 
     /// <summary>The drives, a chosen one not there staying offered ([S-4674]).</summary>
     private static SettingsLine Drive(WidgetMenuLines menu, DesktopItemConfig config, DeskThing thing, IReadOnlyList<DriveEntry> drives)

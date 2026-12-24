@@ -45,7 +45,7 @@ namespace Themia.Widget.DesktopItem;
 /// Split by concern: this file owns the lifecycle, the gestures, the drawing and the rename box;
 /// <c>.Own.cs</c> an own icon's checks and tooltip ([S-9504], [S-9510]); <c>.Icon.cs</c> the icon
 /// ([S-5609], [S-9503]); <c>.Drop.cs</c> the drops ([S-5587], [S-9508]); <c>.Links.cs</c> its view's links;
-/// <c>.Thing.cs</c> the drive or device an own icon stands for ([S-21760]);
+/// <c>.Thing.cs</c> the drive or device an own icon stands for ([S-21760]), <c>.Facts.cs</c> what its cell says ([S-21770]);
 /// <c>.Layout.cs</c> the icon layout and icon only's name past the cell ([S-13970]..[S-13975]).
 /// </para>
 /// </summary>
@@ -136,9 +136,10 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
             // [S-5614] The name wraps in the box as it is drawn (its whole grid cells; the view keeps the card's box,
             // ApplyCorners), not the cell's own width.
             _name.TextMaxWidth = _look.NameWidth(args.NewSize.Width);
+            LayFacts();
             if (_box is not null && NamePlace == DesktopIconLayout.Below)
             {
-                _box.Width = _name.TextMaxWidth;
+                _box.Width = _look.NameWidth(args.NewSize.Width);
             }
         };
         Relook(_look);
@@ -490,14 +491,17 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         // Themia's (the fence that holds it, the Unplaced page), whose own words name it on a light one; its picture, cell
         // and box never do.
         var ground = _held is { } over ? over.Ground : desk.GroundOf(WidgetId);
-        var ink = SelectionLook.DesktopIconInk(ground?.Text is SolidColorBrush words ? new RgbColor(words.Color.R, words.Color.G, words.Color.B) : null);
+        var ink = SelectionLook.DesktopIconInk(ground?.Text is SolidColorBrush solid ? new RgbColor(solid.Color.R, solid.Color.G, solid.Color.B) : null);
         _cell.Paint(new SelectionCue(selected, _hovered || LinkedElsewhere, focus, focus, active, dropTarget), ink.Look);
 
         // [S-20219] Alone on a card of its own its highlight is as round as that card.
         _cell.Chrome.CornerRadius = new CornerRadius(ground?.Radius ?? ink.Look.Radius);
 
         // [S-20215] A fence's item text draws the name; its item background is the fence's, under the icon ([S-20214]).
-        _name.Ground(ground?.Name ?? (ink.GroundText ? ground?.Text : null));
+        var words = ground?.Name ?? (ink.GroundText ? ground?.Text : null);
+        _name.Ground(words);
+        InkGlyph(words);
+        PaintFacts(ground, words);
         _scrim.Background = ink.GroundText && ground is not null ? ground.Ground : Family.Brush(ColourRole.OnWallpaperShadow);
 
         var faded = _fixture.On ? _fixture.Faded : !Own && (desk.IsCut(key) || Item?.Hidden == true);
@@ -544,6 +548,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         _name.Text = ShownName;
         _name.MaxLines = look.NameLines(_config.LabelLines);
         _name.TextMaxWidth = _look.NameWidth(ActualWidth);
+        LayFacts();
         BuildIcon();
         PaintHealth();
         SyncBox();

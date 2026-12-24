@@ -104,7 +104,9 @@ internal sealed partial class DesktopItemView
         // The same picture: its words and its level alone, so a walk that only counted bytes never blinks the icon.
         TakeFace();
         _name.Text = ShownName;
+        LayFacts();
         PaintHealth();
+        Paint();
     }
 
     /// <summary>[S-21762] The fact in its longest wording, for a screen reader; null for any other icon.</summary>
@@ -131,10 +133,15 @@ internal sealed partial class DesktopItemView
 
     /// <summary>
     /// [S-21762] A drive's picture: the shell's own icon of a local drive that is there, as every drive list draws it, else its
-    /// kind's stock icon (a share is never asked for one). Null for a device, which its glyph stands for.
+    /// kind's stock icon (a share is never asked for one). [S-21775] A device's is drawn for its kind.
     /// </summary>
     private async Task<ImageSource?> ThingPictureAsync(DeskThingFace face, int pixels)
     {
+        if (face.Picture.Device is { } device)
+        {
+            return await DevicePictures.GetAsync(device, pixels, PictureAsync).ConfigureAwait(true);
+        }
+
         if (face.Picture.Drive is not { } drive)
         {
             return null;
@@ -152,6 +159,8 @@ internal sealed partial class DesktopItemView
     private string? ThingTip(string name, bool cut)
     {
         IReadOnlyList<string> facts = _face?.Tip ?? [];
-        return cut ? string.Join('\n', [name, .. facts]) : facts.Count > 0 ? string.Join('\n', facts) : null;
+
+        // [S-20169] In a fence of icons alone the tip of one that is away is its word only.
+        return cut && !DesktopCell.Silent(NamePlace, _config.HeldLook is not null) ? string.Join('\n', [name, .. facts]) : facts.Count > 0 ? string.Join('\n', facts) : null;
     }
 }

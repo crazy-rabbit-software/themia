@@ -39,7 +39,7 @@ internal static class DragRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "drag",
-        "<outDir> [--icon-layout below|beside|icononly] [--fence-looks]",
+        "<outDir> [--icon-layout below|beside|icononly] [--fence-looks] [--things]",
         """
         the locked desktop, both themes over a dark and a light wallpaper [S-11874]..[S-11879]: a move with its local grid
         (drag-move-*), icons on the widget grid at each icon size (drag-icons-*), a mixed lasso selection of icons and cards
@@ -48,6 +48,7 @@ internal static class DragRender
         --icon-layout instead: that layout's icons and fences at medium and large icons [S-13970]..[S-13976]
         --fence-looks instead: a Grid, a List and a Horizontal list fence on Card, Transparent and in item colours of its
         own (drag-fence-looks-*) [S-20210] [S-20214]
+        --things instead: a fence in each kind of list holding a drive's, a device's, an own icon and a file (drag-things-*) [S-21770]
         """,
         RunAsync);
 
@@ -59,7 +60,7 @@ internal static class DragRender
         DesktopIconLayout? layout = run.Has("--icon-layout")
             ? DesktopRender.Choice(run, "--icon-layout", DesktopIconLayout.Below, "below|beside|icononly")
             : null;
-        if (layout is not null || run.Has("--fence-looks"))
+        if (layout is not null || run.Has("--fence-looks") || run.Has("--things"))
         {
             (ScreenWidth, ScreenHeight) = (1440, 900);
         }
@@ -71,6 +72,12 @@ internal static class DragRender
         var ticker = harness.Ticker;
         var scale = harness.Window.Scale;
         var metrics = new ScreenMetrics(ScreenWidth, ScreenHeight);
+        if (run.Has("--things"))
+        {
+            await ThingsAsync(screen, ticker, metrics, scale, layout ?? DesktopIconLayout.Below, DesktopRender.Choice(run, "--icon-size", DesktopIconSize.Medium, "small|medium|large"), outDir).ConfigureAwait(true);
+            return RenderCommandLine.Passed;
+        }
+
         if (layout is { } only)
         {
             await LayoutAsync(screen, ticker, metrics, scale, only, outDir).ConfigureAwait(true);
@@ -504,6 +511,80 @@ internal static class DragRender
             var path = System.IO.Path.Combine(outDir, $"drag-fence-looks-{name}.png");
             await RenderHarness.SettleAsync(screen, System.IO.Path.GetFileName(path)).ConfigureAwait(true);
             await RenderHarness.SaveAsync(screen, path, "drag").ConfigureAwait(true);
+        }
+
+        Services.Files.HostDesktopItems.Instance.Fenced = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);
+    }
+
+    /// <summary>
+    /// [S-21770] Drives, devices, an own icon and a file in fences: a Grid and a Horizontal list at <paramref name="size"/> in
+    /// <paramref name="layout"/>, a List at each density, wide and narrow, on Card in both themes.
+    /// </summary>
+    private static async Task ThingsAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, DesktopIconLayout layout, DesktopIconSize size, string outDir)
+    {
+        string[] looks = ["driveSystem", "driveFull", "device", "devicePen", "driveAway", "devicePhone", "deviceUnknown", "deviceCharging", "web", "document"];
+        var walls = Wallpapers().ToList();
+        DesktopCell.Apply(size);
+        DesktopCell.Apply(layout);
+        foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
+        {
+            var design = new DesignState { Theme = theme };
+            DesignApplier.Apply(design);
+            screen.RequestedTheme = DesignApplier.Theme;
+            screen.Background = walls[theme == AppTheme.Light ? 1 : 0].Item2;
+            screen.Children.Clear();
+            var host = new NoticeRender.RenderCardHost(ticker);
+            var icons = new HeldIconHost(ticker);
+            var layer = new Canvas { Width = ScreenWidth, Height = ScreenHeight };
+            screen.Children.Add(layer);
+            var grid = GridGeometry.GridDims(metrics);
+            var view = ViewState.Create("render", grid);
+            var states = new Dictionary<string, string>(StringComparer.Ordinal);
+            var fences = new List<WidgetInstance>();
+            foreach (var (kind, density, box, count) in new[]
+            {
+                (ItemStyle.Grid, ItemDensity.Regular, new CellBox(1, 1, 62, 39), 10), (ItemStyle.RowList, ItemDensity.Regular, new CellBox(1, 42, 62, 22), 10),
+                (ItemStyle.List, ItemDensity.Compact, new CellBox(65, 1, 38, 32), 10), (ItemStyle.List, ItemDensity.Compact, new CellBox(105, 1, 24, 32), 10),
+                (ItemStyle.List, ItemDensity.Dense, new CellBox(65, 35, 38, 24), 5), (ItemStyle.List, ItemDensity.Regular, new CellBox(105, 35, 24, 34), 5),
+                (ItemStyle.Grid, ItemDensity.Regular, new CellBox(1, 68, 62, 3), 10),
+            })
+            {
+                var fence = WidgetInstance.Create(new WidgetId("fence"), grid.Frac(box));
+                var held = (IHoldsDesktopItems)fence.Config;
+                (held.Name, held.Style, held.Density, held.IconSize, held.IconLayout) = ("Devices", kind, density, size, layout);
+                ScratchViews.Place(view, fence);
+                fences.Add(fence);
+                for (var i = 0; i < count; i++)
+                {
+                    var icon = WidgetInstance.Create(new WidgetId("desktopItem"), fence.Rect);
+                    ((IDesktopItemConfig)icon.Config).Item = $@"C:\Users\Public\Desktop\render {view.Widgets.Count}.txt";
+                    ScratchViews.Place(view, icon);
+                    states[icon.Id] = looks[i];
+                    held.Items.Add(((IDesktopItemConfig)icon.Config).Item);
+                }
+            }
+
+            DesktopFences.Dress(view);
+            DesktopFences.Lay(view.Design, metrics);
+            var inks = fences.ToDictionary(f => f.Id, f => ItemLook.OnFence(design, f), StringComparer.Ordinal);
+            Services.Files.HostDesktopItems.Instance.Fenced = DesktopFences.On(view.Design).SelectMany(on => view.Design.Widgets
+                .Where(w => w.Config is IDesktopItemConfig icon && on.Fence.Items.Contains(icon.Item))
+                .Select(w => (w.Id, Ink: inks[on.Widget.Id]))).ToDictionary(p => p.Id, p => p.Ink, StringComparer.Ordinal);
+            var hidden = DesktopFences.Hidden(view.Design, metrics);
+            foreach (var widget in DesktopFences.PaintOrder(view.Design).Where(w => !hidden.Contains(w.Id)))
+            {
+                var card = new WidgetCard(widget.Config is IDesktopItemConfig ? icons : host, widget);
+                Place(layer, card, FenceCells.Standing(widget.Rect, widget.Config, metrics), metrics, scale);
+                if (states.TryGetValue(widget.Id, out var state) && card.View is IWidgetPreviewState preview)
+                {
+                    await preview.ShowPreviewStateAsync(state).ConfigureAwait(true);
+                }
+            }
+
+            Hang(layer);
+            var name = $"drag-things-{layout.ToString().ToLowerInvariant()}-{size.ToString().ToLowerInvariant()}-{(theme == AppTheme.Light ? "light" : "dark")}.png";
+            await RenderHarness.SettleAsync(screen, name).ConfigureAwait(true);
+            await RenderHarness.SaveAsync(screen, System.IO.Path.Combine(outDir, name), "drag").ConfigureAwait(true);
         }
 
         Services.Files.HostDesktopItems.Instance.Fenced = new Dictionary<string, FenceItemInk>(StringComparer.Ordinal);

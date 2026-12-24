@@ -36,6 +36,10 @@
             -->
             <SolidColorBrush x:Key="ThemiaOnWallpaperBrush" Color="#FFFFFFFF" />
             <SolidColorBrush x:Key="ThemiaOnWallpaperShadowBrush" Color="#E6000000" />
+
+            <!-- [S-21772] A level's own ground on the wallpaper. -->
+            <SolidColorBrush x:Key="ThemiaOnWallpaperBedBrush" Color="#9E000000" />
+            <SolidColorBrush x:Key="ThemiaOnWallpaperEdgeBrush" Color="#38FFFFFF" />
         </ResourceDictionary>
     </Application.Resources>
 

@@ -306,6 +306,12 @@ internal static class DesignApplier
             return ResolveWidget(key[ColourRoles.FamilyPrefix.Length..], dark);
         }
 
+        // [S-21772] What stands on the wallpaper's dark bed is the dark theme's in either theme.
+        if (key.StartsWith(ColourRoles.OnWallpaperPrefix, StringComparison.Ordinal))
+        {
+            return Resolve(key[ColourRoles.OnWallpaperPrefix.Length..], dark: true);
+        }
+
         var appBrush = Application.Current.Resources.TryGetValue(key, out var found) ? found as SolidColorBrush : null;
         Color color;
 

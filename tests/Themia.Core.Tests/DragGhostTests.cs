@@ -342,4 +342,13 @@ public sealed class DragGhostTests
         Assert.Null(DragGhost.OfMove(held, moving: 0, icon: 32, grabX: 0, grabY: 0, scale: 1));
         Assert.Null(DragGhost.OfMove(held, moving: 3, icon: 0, grabX: 0, grabY: 0, scale: 1));
     }
+
+    [Fact]
+    public void S21773_a_picture_of_a_thing_that_is_away_is_fainter_and_the_icon_itself_unchanged()
+    {
+        var icon = new GhostIcon(1, 1, [200, 100, 0, 255]);
+
+        Assert.Equal([100, 50, 0, 128], icon.At(0.5).Bgra);
+        Assert.Equal([200, 100, 0, 255], icon.Bgra);
+    }
 }
