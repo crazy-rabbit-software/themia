@@ -513,9 +513,15 @@ public sealed class MeterFeed : IMeterFeed
         if (state is "waiting" or "filling")
         {
             // [S-20964] A start: nothing read yet, or the newest twelve minutes alone.
-            var kept = (IReadOnlyList<SeriesPoint>?)_watch?.History(MeterTiming.Points(720, (int)Period.TotalSeconds)) ?? [];
+            var kept = state == "waiting" ? [] : (IReadOnlyList<SeriesPoint>?)_watch?.History(MeterTiming.Points(720, (int)Period.TotalSeconds)) ?? [];
             _watch?.Dispose();
             _watch = null;
+            if (state == "waiting")
+            {
+                // Nothing was read, so there is no old reading to go on showing ([S-20968]).
+                (_read, _tracks) = (null, null);
+            }
+
             Present(state == "waiting" ? Source.Waiting : Last);
             _standIn = _ => kept;
             _tracks = null;
