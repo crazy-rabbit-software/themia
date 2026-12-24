@@ -278,6 +278,33 @@ public sealed class ListFaceTests
     }
 
     [Fact]
+    public void S22110_an_end_stands_on_its_items_line_never_beside_the_count()
+    {
+        foreach (var (kind, face) in Kinds().Where(k => k.Face is { Answer: not null, First.End: not null }))
+        {
+            var pieces = ListFaces.Lay(face, 400, 90, Measure);
+            var (answer, name, end) = (pieces.First(p => p.At == ListFaceAt.Answer).Box, pieces.First(p => p.At == ListFaceAt.Name).Box, pieces.First(p => p.At == ListFaceAt.End).Box);
+            Assert.True(end.Y >= answer.Y + answer.Height && end.Y >= name.Y && end.Y < name.Y + name.Height && end.X >= name.X + name.Width, kind);
+        }
+    }
+
+    [Fact]
+    public void S22110_a_narrow_tall_card_names_what_it_counts()
+    {
+        var mail = Kinds().First(k => k.Kind == "mail").Face;
+        IReadOnlyList<ListFacePiece> At(double width, double height) => ListFaces.Lay(mail, width, height, Measure);
+
+        Assert.Equal(["Ada Lovelace", "Sam Porter", "Bea", "Contoso Travel"], At(90, 200).Where(p => p.At is ListFaceAt.Name or ListFaceAt.Other).Select(p => p.Words!.Text));
+        Assert.DoesNotContain(At(70, 200), p => p.At == ListFaceAt.Name);
+
+        // A list with no count names its items the same way, a person under their picture or not.
+        var people = ListFaces.Lay(Kinds().First(k => k.Kind == "people").Face, 90, 200, Measure);
+        Assert.Single(people, p => p.At == ListFaceAt.Name);
+        Assert.Equal([0, 1, 2, 3], people.Where(p => p.At == ListFaceAt.Other).Select(p => p.Index));
+        Assert.DoesNotContain(At(90, 90), p => p.At == ListFaceAt.Name);
+    }
+
+    [Fact]
     public void S22113_a_reading_has_its_bar_in_a_stamp_a_strip_and_a_tile()
     {
         var kinds = Kinds().ToDictionary(k => k.Kind, k => k.Face);
