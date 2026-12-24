@@ -38,6 +38,21 @@ public sealed class MoonMetricTests
     }
 
     [Fact]
+    public void S22450_the_least_box_says_the_hours_to_go_cut_and_never_a_day()
+    {
+        for (var hour = 0; hour < 24; hour++)
+        {
+            foreach (var kind in new[] { MoonTimeKind.Rise, MoonTimeKind.Set })
+            {
+                if (Card(kind, At(12, 23, hour, 30)) is { Dot: { } dot, Note: not null })
+                {
+                    Assert.Matches("^[0-9]+[h′]$", dot.Text);
+                }
+            }
+        }
+    }
+
+    [Fact]
     public void S22450_while_it_is_up_its_set_says_since_when_and_the_track_starts_light()
     {
         var card = Card(MoonTimeKind.Set, At(12, 23, 21));

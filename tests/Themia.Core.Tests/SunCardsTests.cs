@@ -50,7 +50,7 @@ public sealed class SunCardsTests
         var card = Card(SunMoment.Sunrise, Days(10, 42));
 
         Assert.StartsWith("tomorrow, in ", Say(card.Line), StringComparison.Ordinal);
-        Assert.Equal("1d", card.Dot!.Text);
+        Assert.Equal("21h", card.Dot!.Text);
         Assert.Contains("Daylight tomorrow", Names(card));
 
         // Before sunrise the same card is today's, and names its partners without their day.

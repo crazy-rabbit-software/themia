@@ -27,9 +27,6 @@ public enum MoonTimeKind
 /// </summary>
 public static class MoonTimeRules
 {
-    /// <summary>From here on the hours to a moment tomorrow have no room in the least box, which then says the day.</summary>
-    private static readonly TimeSpan Long = TimeSpan.FromHours(10);
-
     /// <summary>Longer than any two rises stand apart where the moon rises daily.</summary>
     private static readonly TimeSpan LunarDay = TimeSpan.FromHours(26);
 
@@ -149,7 +146,7 @@ public static class MoonTimeRules
         return new FactCard(FactClass.Moment, names, [FactHeld.Time(sky.Clock(at))])
         {
             Tags = tags,
-            Dot = FactFigure.Of(days > 0 && until >= Long ? Days(1) : ShortSpan.One(Strings.Current, until)) with { Held = FactHeld.Short(until).Held },
+            Dot = FactHeld.Short(until),
             Note = reason,
             Context = means,
             Line = [.. when, reason],
