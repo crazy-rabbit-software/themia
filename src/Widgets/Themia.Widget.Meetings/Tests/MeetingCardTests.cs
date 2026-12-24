@@ -251,7 +251,9 @@ public sealed class MeetingCardTests
         If(plan.Run.Width > 0, "run");
         If(plan.Track.Width > 0, "track");
         If(plan.ThenHead, "then's heading");
-        return (facts, plan.Name.Shown ? Letters(plan.Name) : 0, plan.Name.Box.Width >= HeldName);
+        // [S-21910] The mark of a failed sync takes its room from the name.
+        var mark = plan.Stale.Width > 0 ? plan.Stale.Width + FamilySpace.S1 : 0;
+        return (facts, plan.Name.Shown ? Letters(plan.Name) : 0, plan.Name.Box.Width + mark >= HeldName);
     }
 
     [Theory]
@@ -395,7 +397,9 @@ public sealed class MeetingCardTests
                 var plan = MeetingCard.For(300, 60, Of(state, code).Said, Wide);
                 Assert.Equal((12.0, 288.0), (plan.Name.Box.X, plan.When.Box.X + plan.When.Box.Width));
                 Assert.Equal(plan.Name.Box.Y, plan.When.Box.Y);
-                Assert.True(plan.Name.Box.Width >= HeldName, $"{code} {state}: the name has {plan.Name.Box.Width}");
+
+                // The mark of a failed sync takes its room from the name ([S-21910]).
+                Assert.True(state == "stale" || plan.Name.Box.Width >= HeldName, $"{code} {state}: the name has {plan.Name.Box.Width}");
                 Assert.Equal(288, plan.Join.X + plan.Join.Width);
                 Assert.True(plan.Span.Box.X + plan.Span.Box.Width <= plan.Join.X - FamilySpace.S2, $"{code} {state}");
                 Assert.True(state != "next" || plan.Span.Text.EndsWith(ScheduleWords.Dot + "Room 4.12", StringComparison.Ordinal), plan.Span.Text);
@@ -426,15 +430,34 @@ public sealed class MeetingCardTests
     }
 
     [Theory]
-    [InlineData(300, 100)]
-    [InlineData(460, 300)]
-    [InlineData(1200, 400)]
-    public void S21910_after_a_failed_sync_the_glyph_keeps_off_the_cards_edge_and_off_join(double width, double height)
+    [MemberData(nameof(Codes))]
+    public void S21910_after_a_failed_sync_the_mark_follows_the_first_lines_leading_text_and_stands_nowhere_else(string code)
     {
-        var plan = MeetingCard.For(width, height, Of("next").Said with { Stale = true }, Wide);
-        Assert.True(plan.Stale.Y >= FamilySpace.S1 && plan.Stale.Y + plan.Stale.Height <= plan.Join.Y, $"{plan.Stale} {plan.Join}");
-        Assert.True(plan.Join.Y + plan.Join.Height <= plan.Name.Box.Y + plan.Name.Box.Height, $"{plan.Join} {plan.Name.Box}");
+        foreach (var state in new[] { "next", "far", "running", "tomorrow", "short name", "long name" })
+        {
+            var said = Of(state, code).Said with { Stale = true };
+            foreach (var w in Steps.Where(w => w >= 100).Append(1200))
+            {
+                foreach (var h in Steps)
+                {
+                    var plan = MeetingCard.For(w, h, said, Wide);
+                    Whole(w, h, plan);
+                    if (plan.Stale.Width == 0)
+                    {
+                        // Only a card with no room on its first line has none.
+                        Assert.True(w < 300, $"{code} {state} {w}x{h}: no mark");
+                        continue;
+                    }
+
+                    var lead = plan.Name.Shown && plan.Name.Box.X < plan.When.Box.X ? plan.Name.Box : plan.When.Box;
+                    Assert.Equal(lead.X + lead.Width + FamilySpace.S1, plan.Stale.X);
+                    Assert.True(plan.Stale.Y >= lead.Y && plan.Stale.Y + plan.Stale.Height <= lead.Y + lead.Height, $"{code} {state} {w}x{h}: {plan.Stale} beside {lead}");
+                }
+            }
+        }
     }
+
+    public static TheoryData<string> Codes => ["en", "de"];
 
     [Fact]
     public void S21903_a_long_name_has_the_cards_whole_width_beside_join()
@@ -493,28 +516,20 @@ public sealed class MeetingCardTests
     }
 
     [Fact]
-    public void S21913_nothing_coming_is_said_in_words_wherever_the_shortest_fits_and_loading_quietly()
+    public void S21913_while_the_first_answer_is_out_its_word_stands_quietly_wherever_it_fits()
     {
-        var none = MeetingWords.Nothing(Locale.En);
         var loading = MeetingWords.Waiting("Loading");
         foreach (var w in Steps)
         {
             foreach (var h in Steps)
             {
-                var plan = MeetingCard.For(w, h, none, Wide);
+                var plan = MeetingCard.For(w, h, loading, Wide);
                 Whole(w, h, plan);
-                Assert.Equal(w >= 40, plan.When.Shown);
-                Assert.True(!plan.When.Shown || Letters(plan.When) == plan.When.Text.Length);
-
-                var waits = MeetingCard.For(w, h, loading, Wide);
-                Whole(w, h, waits);
-                Assert.False(waits.When.Shown);
-                Assert.Equal(waits.Place.Shown, waits.Icon.Width == 0);
+                Assert.False(plan.When.Shown);
+                Assert.Equal(plan.Place.Shown, plan.Icon.Width == 0);
+                Assert.True(w < 60 || plan.Place.Shown, $"{w}x{h}");
             }
         }
-
-        Assert.Equal((12.0, "Nothing coming up"), (MeetingCard.For(300, 300, none, Wide).When.Box.Y, MeetingCard.For(300, 300, none, Wide).When.Text));
-        Assert.Equal("in the next 14 days", MeetingCard.For(600, 20, none, Wide).Place.Text);
     }
 
     [Fact]

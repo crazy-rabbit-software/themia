@@ -151,7 +151,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
 
     /// <summary>
     /// [S-18673] The one rule over the kit's screen: an account to mend or a load that failed with nothing held is the message (its way out the
-    /// kit's); loading and nothing to show keep the face with why (WR-53, WR-48); no account at all is the card's Set up ([S-1862]). True when the
+    /// kit's); loading keeps the face with why (WR-53), nothing coming is the quiet message ([S-21913]); no account at all is the card's Set up ([S-1862]). True when the
     /// message shows.
     /// </summary>
     private bool Stated(KitScreen screen)
@@ -202,7 +202,17 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         {
             _face.Join = null;
             ToolTipService.SetToolTip(_face.Item, null);
-            _face.Show(screen.Kind is KitScreenKind.Items or KitScreenKind.Empty ? MeetingWords.Nothing(locale) : MeetingWords.Waiting(screen.Sentence));
+            if (screen.Kind is KitScreenKind.Items or KitScreenKind.Empty)
+            {
+                // [S-21913] Nothing coming is the message base's, as every empty list's.
+                _message.Show(StatusKind.Empty, Glyphs.Meeting, MeetingsStr.Meeting_None.Text(locale), shorter: [Strings.Get(locale, Str.Message_Nothing)]);
+                _face.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                _face.Show(MeetingWords.Waiting(screen.Sentence));
+            }
+
             return;
         }
 

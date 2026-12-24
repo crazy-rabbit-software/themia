@@ -69,11 +69,8 @@ public sealed record MeetingSaid(Held When, string Name)
     /// <summary>Whether the last sync failed over what is shown.</summary>
     public bool Stale { get; init; }
 
-    /// <summary>[S-21913] No meeting: the ways to say so, the longest first; <see cref="Name"/> is a line under it.</summary>
-    public IReadOnlyList<string> Nothing { get; init; } = [];
-
-    /// <summary>[S-21913] The first answer is still out: <see cref="Nothing"/> is said quietly.</summary>
-    public bool Waits { get; init; }
+    /// <summary>[S-21913] The first answer is still out: the word that says so; null: there is a meeting.</summary>
+    public string? Waiting { get; init; }
 }
 
 /// <summary>[S-21900] A text and where it stands; an empty box is not drawn.</summary>
@@ -160,13 +157,13 @@ public static class MeetingCard
     /// <summary>What stands between the figure and its time or name on one line.</summary>
     private const double Apart = 10;
 
-    /// <summary>The least of a name worth standing beside the figure.</summary>
+    /// <summary>The least of a name worth standing beside the figure and its mark.</summary>
     private const double NameLeast = 40;
 
     /// <summary>The room kept clear under the last part.</summary>
     private const double Clear = FamilySpace.S1;
 
-    /// <summary>What the stale mark takes at the right end of the first line, kept free of the time whether it is there or not.</summary>
+    /// <summary>What the stale mark takes behind the first line's leading text.</summary>
     private const double Mark = FamilyShape.Icon + FamilySpace.S1;
 
     /// <summary>Caption at 600: the figure of a line under 30 high.</summary>
@@ -192,9 +189,9 @@ public static class MeetingCard
         ArgumentNullException.ThrowIfNull(said);
         ArgumentNullException.ThrowIfNull(wide);
         var side = CardForms.Side(bare);
-        if (said.Nothing.Count > 0)
+        if (said.Waiting is { } sentence)
         {
-            return Quiet(width, height, said, wide, width < CardForms.Narrow ? Math.Min(side, FamilySpace.S1) : side);
+            return Quiet(width, height, sentence, wide, width < CardForms.Narrow ? Math.Min(side, FamilySpace.S1) : side);
         }
 
         var all = new GraphBox(0, 0, width, height);
@@ -212,43 +209,15 @@ public static class MeetingCard
         return width < card.WideFrom ? card.Column(width, height) : height < card.TwoTo ? card.Two(width, height) with { Item = all } : card.Wide(width, height);
     }
 
-    /// <summary>[S-21913] No meeting to show: the sentence, the longest way that fits on as many lines as the card holds, and a quiet line under or behind it.</summary>
-    private static MeetingPlan Quiet(double width, double height, MeetingSaid said, Func<string, TypeStep, double> wide, double side)
+    /// <summary>[S-21913] The first answer is still out: its word, quietly, on as many lines as the card holds.</summary>
+    private static MeetingPlan Quiet(double width, double height, string sentence, Func<string, TypeStep, double> wide, double side)
     {
         var room = width - (2 * side);
-        var small = width < CardForms.Narrow || height < Body;
-        var step = said.Waits ? FamilyType.Caption : small ? CaptionStrong : FamilyType.BodyStrong;
-        var line = Math.Min(height, said.Waits || small ? Caption : Body);
-        var most = Math.Max(1, (int)Math.Floor(height / line));
-        foreach (var way in said.Nothing)
-        {
-            var lines = Folds(way, step, wide, room, 4);
-            if (lines > Math.Min(most, 3) || way.Split(' ').Any(word => wide(word, step) > room))
-            {
-                continue;
-            }
-
-            if (said.Waits || width < CardForms.Narrow)
-            {
-                var box = new GraphBox(side, CardForms.Middle(height, lines * line), room, lines * line);
-                return said.Waits ? new MeetingPlan { Place = new(way, step, box, lines, Middle: true) } : new MeetingPlan { When = new(way, step, box, lines, Middle: true) };
-            }
-
-            var beside = lines == 1 && height < line + Caption && wide(way, step) + Apart + wide(said.Name, FamilyType.Caption) <= room;
-            var left = height - (lines * line);
-            var under = beside ? 0 : Folds(said.Name, FamilyType.Caption, wide, room, 3);
-            under = under * Caption <= left && under <= 2 ? under : 0;
-            var top = Math.Min(CardForms.Of(12), CardForms.Middle(height, (lines * line) + (under * Caption)));
-            var own = beside ? Math.Ceiling(wide(way, step)) : room;
-            return new MeetingPlan
-            {
-                When = new(way, step, new GraphBox(side, top, own, lines * line), lines),
-                Place = beside ? new(said.Name, FamilyType.Caption, new GraphBox(side + own + Apart, CardForms.Middle(height, Math.Min(height, Caption)), room - own - Apart, Math.Min(height, Caption)))
-                    : under > 0 ? new(said.Name, FamilyType.Caption, new GraphBox(side, top + (lines * line), room, under * Caption), under) : default,
-            };
-        }
-
-        return Glyph(width, height);
+        var line = Math.Min(height, Caption);
+        var lines = Folds(sentence, FamilyType.Caption, wide, room, 4);
+        return lines > Math.Clamp((int)Math.Floor(height / line), 1, 3) || sentence.Split(' ').Any(word => wide(word, FamilyType.Caption) > room)
+            ? Glyph(width, height)
+            : new MeetingPlan { Place = new(sentence, FamilyType.Caption, new GraphBox(side, CardForms.Middle(height, lines * line), room, lines * line), lines, Middle: true) };
     }
 
     private static MeetingPlan Glyph(double width, double height)
@@ -394,24 +363,31 @@ public static class MeetingCard
             var figure = Width(when.Widest, FamilyType.BodyStrong);
             var plan = new MeetingPlan();
             var said = Math.Min(room, Width(when.Text, strong));
+            var icon = Math.Min(FamilyShape.Icon, height);
+            GraphBox After(double end) => new(_side + end + FamilySpace.S1, CardForms.Middle(height, icon), icon, icon);
             if (span.Text is null)
             {
-                return plan with { When = new(when.Text, strong, new GraphBox(_side, top, room, line)), Left = _said.Run is not null };
+                var marked = _said.Stale && said + Mark <= room;
+                return plan with { When = new(when.Text, strong, new GraphBox(_side, top, marked ? said : room, line)), Left = _said.Run is not null, Stale = marked ? After(said) : default };
             }
 
             var end = Width(span.Text, FamilyType.Caption);
             var name = room - figure - Apart - FamilySpace.ColumnGap - _span;
-            plan = plan with { When = new(when.Text, strong, new GraphBox(_side, top, said, line)) };
-            if (span != _said.Spans[0] || when != Whens[0] || name < NameLeast)
+            var named = span == _said.Spans[0] && when == Whens[0] && name >= NameLeast + Mark;
+
+            // Behind the figure; the name, or the time where there is room, moves on for it.
+            var mark = _said.Stale && (named || said + Mark + Apart + end <= room) ? Mark : 0;
+            plan = plan with { When = new(when.Text, strong, new GraphBox(_side, top, said, line)), Stale = mark > 0 ? After(said) : default };
+            if (!named)
             {
-                return plan with { Span = new(span.Text, FamilyType.Caption, new GraphBox(_side + said + Apart, lower, end, low)) };
+                return plan with { Span = new(span.Text, FamilyType.Caption, new GraphBox(_side + said + mark + Apart, lower, end, low)) };
             }
 
             name = width >= WideFrom ? name : Math.Min(name, NameRoom);
             name = tall ? name : Math.Floor(name * FamilyType.CaptionSize / FamilyType.BodySize);
             return plan with
             {
-                Name = new(_said.Name, plain, new GraphBox(_side + said + Apart, top, name, line)),
+                Name = new(_said.Name, plain, new GraphBox(_side + said + mark + Apart, top, name - mark, line)),
                 Span = new(span.Text, FamilyType.Caption, new GraphBox(width - _side - end, lower, end, low)),
             };
         }
@@ -431,19 +407,21 @@ public static class MeetingCard
             var top = CardForms.Middle(height - bar, Body + second);
             var under = top + Body + CardForms.Middle(second, Caption);
 
-            // The room for the place is the same with and without Join, and with and without the stale mark, which stands behind the text.
-            var clear = room - _join - Mark;
-            var stale = _said.Stale && _span <= clear;
-            var spare = clear - _span - Width(ScheduleWords.Dot, FamilyType.Caption);
+            // The room for the place is the same with and without Join.
+            var spare = room - _join - _span - Width(ScheduleWords.Dot, FamilyType.Caption);
             var place = Places(room).FirstOrDefault(p => Width(p, FamilyType.Caption) <= spare);
             var said = (_said.Spans.Count > 0 ? _said.Spans[0].Text : string.Empty) + (place is null ? string.Empty : ScheduleWords.Dot + place);
-            var ends = _side + Math.Min(Width(said, FamilyType.Caption), room - (joins ? _join : 0) - (stale ? Mark : 0));
+            var ends = _side + Math.Min(Width(said, FamilyType.Caption), room - (joins ? _join : 0));
+
+            // The stale mark follows the name, which gives it its room; a DIP to spare, so that rounding cuts no name that stands whole.
+            var name = room - Width(way.Widest, FamilyType.BodyStrong) - FamilySpace.ColumnGap;
+            name = _said.Stale ? Math.Min(name - Mark, Width(_said.Name, FamilyType.Body) + 1) : name;
             return new MeetingPlan
             {
-                Name = new(_said.Name, FamilyType.Body, new GraphBox(_side, top, room - Width(way.Widest, FamilyType.BodyStrong) - FamilySpace.ColumnGap, Body)),
+                Name = new(_said.Name, FamilyType.Body, new GraphBox(_side, top, name, Body)),
                 When = new(way.Text, FamilyType.BodyStrong, new GraphBox(width - _side - figure, top, figure, Body)),
                 Span = new(said, FamilyType.Caption, new GraphBox(_side, under, ends - _side, Caption)),
-                Stale = stale ? new GraphBox(ends + FamilySpace.S1, under, FamilyShape.Icon, FamilyShape.Icon) : default,
+                Stale = _said.Stale ? new GraphBox(_side + name + FamilySpace.S1, top + CardForms.Middle(Body, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon) : default,
                 Join = joins ? new GraphBox(width - _side - _said.Join.Width, top + Body, _said.Join.Width, _said.Join.Height) : default,
                 Run = bar > 0 ? new GraphBox(_side, height - CardForms.Of(7), room, FamilyShape.Track) : default,
             };
@@ -514,14 +492,15 @@ public static class MeetingCard
             var tall = titled ? Title : Body;
             var figure = Math.Min(room, Width(when.Text, step));
             plan = plan with { When = new(when.Text, step, new GraphBox(_side, 0, figure, tall)) };
-            if (_said.Stale && Width(when.Widest, step) + Mark <= room)
+            var mark = _said.Stale && Width(when.Widest, step) + Mark <= room ? Mark : 0;
+            if (mark > 0)
             {
-                plan = plan with { Stale = new GraphBox(width - _side - FamilyShape.Icon, CardForms.Middle(tall, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon) };
+                plan = plan with { Stale = new GraphBox(_side + figure + FamilySpace.S1, CardForms.Middle(tall, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon) };
             }
 
             if (beside && !titled)
             {
-                plan = plan with { Span = new(_said.Spans[0].Text, FamilyType.Caption, new GraphBox(_side + figure + Apart, CardForms.Of(3), Width(_said.Spans[0].Text, FamilyType.Caption), Caption)) };
+                plan = plan with { Span = new(_said.Spans[0].Text, FamilyType.Caption, new GraphBox(_side + figure + mark + Apart, CardForms.Of(3), Width(_said.Spans[0].Text, FamilyType.Caption), Caption)) };
                 y = Body;
             }
             else if (_said.Spans.Count > 0)
@@ -637,21 +616,14 @@ public static class MeetingCard
 
             // Caption's base line on the figure's: the line boxes of Title and Caption differ by 12, their descents by 3.
             var line = y + (tall ? CardForms.Of(9) : CardForms.Of(7));
-            var at = _side + figure + Apart;
             var second = height >= needs.Second;
             var named = room - _join;
             var lines = second ? Folds(_said.Name, FamilyType.Body, _wide, named, 2) : 1;
-
-            // The caution glyph over Join keeps off the card's edge, and Join goes down as far, still beside the two lines.
-            var clear = _said.Stale && joinWide > 0 ? CardForms.Of(FamilySpace.S1) : 0;
             var plan = new MeetingPlan
             {
                 When = new(way.Text, step, new GraphBox(_side, y + (tall ? 0 : CardForms.Of(4)), figure, tall ? Title : Body)),
                 Name = new(_said.Name, FamilyType.Body, new GraphBox(_side, y + Title, named, lines * Body), lines),
-                Join = joinWide > 0 ? new GraphBox(column - _side - joinWide, y + CardForms.Middle(Title + Body, joinHigh) + clear, joinWide, joinHigh) : default,
-
-                // In the corner, over Join: it costs no word its room.
-                Stale = _said.Stale ? new GraphBox(column - _side - FamilyShape.Icon, joinWide > 0 ? clear : line, FamilyShape.Icon, FamilyShape.Icon) : default,
+                Join = joinWide > 0 ? new GraphBox(column - _side - joinWide, y + CardForms.Middle(Title + Body, joinHigh), joinWide, joinHigh) : default,
             };
 
             var top = y + Title + (lines * Body);
@@ -667,7 +639,7 @@ public static class MeetingCard
             string? behind = null;
             if (places.Count > 0)
             {
-                var spare = room - Width(way.Widest, step) - Apart - _span - Math.Max(_join, Mark) - Width(ScheduleWords.Dot, FamilyType.Caption);
+                var spare = room - Width(way.Widest, step) - Apart - _span - _join - Mark - Width(ScheduleWords.Dot, FamilyType.Caption);
                 if (height >= needs.Second + CardForms.Row - Caption + Clear && Width(_said.Where, FamilyType.Caption) + FamilySpace.ColumnGap + Width(places[0], FamilyType.Body) <= room)
                 {
                     rows.Add(new FactRow(_said.Where, FactValue.Plain(places[0])));
@@ -682,8 +654,17 @@ public static class MeetingCard
                 }
             }
 
+            // The stale mark behind the figure, the time after it, where Join leaves both their room.
+            var time = _said.Spans.Count > 0 ? Width(_said.Spans[0].Text + (behind is null ? string.Empty : ScheduleWords.Dot + behind), FamilyType.Caption) : 0;
+            var mark = _said.Stale && figure + Mark + Apart + time + _join <= room ? Mark : 0;
+            if (mark > 0)
+            {
+                plan = plan with { Stale = new GraphBox(_side + figure + FamilySpace.S1, plan.When.Box.Y + CardForms.Middle(plan.When.Box.Height, FamilyShape.Icon), FamilyShape.Icon, FamilyShape.Icon) };
+            }
+
             if (_said.Spans.Count > 0)
             {
+                var at = _side + figure + mark + Apart;
                 var span = _said.Spans[0].Text + (behind is null ? string.Empty : ScheduleWords.Dot + behind);
                 plan = plan with { Span = new(span, FamilyType.Caption, new GraphBox(at, line, Math.Min(Width(span, FamilyType.Caption), column - _side - at), Caption)) };
             }

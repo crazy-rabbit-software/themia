@@ -118,7 +118,7 @@ internal sealed partial class MeetingFace : PlacedPanel
         }
 
         Stand(_stale, plan.Stale);
-        _icon.Foreground = Family.Brush(said.Nothing.Count > 0 ? ColourRole.TextTertiary : said.Run is null ? ColourRole.TextPrimary : ColourRole.Accent);
+        _icon.Foreground = Family.Brush(said.Waiting is not null ? ColourRole.TextTertiary : said.Run is null ? ColourRole.TextPrimary : ColourRole.Accent);
         Stand(_icon, plan.Icon);
         if (said.Run is { } run)
         {
