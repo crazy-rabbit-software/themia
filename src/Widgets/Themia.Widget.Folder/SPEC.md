@@ -48,7 +48,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   head base's container (`HeadFrame`, root [S-20290]); rolled up, each shows the icons of its files in their order (root [S-20166]). Tests
   `FolderMenuTests.S20250_`.
 - **[S-1320]** Settings (orig. S-14..S-24, S-58), one config for every style ([S-4121]): `Path` (empty = profile),
-  `Columns` (ordered; default Size, Modified, Type; `Repair` drops unknown/repeats loudly),
+  `Columns` (ordered; default Cloud, Size, Modified, [S-22206]; `Repair` drops unknown/repeats loudly),
   `Navigation` Explorer/Navigate, `ClickMode` (`ItemClickMode`, default Double), `Sort`/`Descending`,
   `ShowHidden`, `ShowExtensions` (default off), `Style`, a Grid's `IconLayout` and `IconSize` ([S-19962]). `ShowDetail`/`MaxCount`, and since [S-4121] `View`, `StretchTiles`,
   `Filter` and `FoldersFirst`, are gone (no compatibility); so are `ItemSize` (rows of 24/28/32/40) and `TileSize`
@@ -56,19 +56,16 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-1323]** Layout (`FolderLayout.Plan`, on the family's blocks): over the items, as the config says
   ([S-11203]), under the head ([S-18820]), the path as a row of 28 (tail first, clickable: the folders above in Body secondary, the shown one
   primary, 16 chevrons tertiary, 4 apart) and the details column titles (a Caption line and 8, as the kit's table,
-  [S-7034]); no status footer ("24 items · 2 selected", retired [S-666]). List's rows are the item base's one row in the
-  list's Density (root [S-17330], [S-17333]; its line under the style's, List only): Compact by default, one line of 28 (the
-  file's own 16 icon, the name primary, the date modified at the end where its part Date modified shows, [S-19017]), Regular the List item of 60
-  (the icon at 28, the name over the file's type, the date at the end). Details' rows are the item base's table row, one line of 28
-  (root [S-16976], `ItemView` in Table): the file's own 16 icon as the lead, the name primary as its title taking what the row leaves, every
-  chosen column a cell of the row (`Item.Cells`, `ItemTable.Cells`: Body secondary, each its worst-case width, Type its longest written out, 12 apart; [S-20843] the first of them leave a narrow card), the titles over the same columns. No row of the widget's own. The Grid's are desktop icon cells
+  [S-7034]); no status footer ("24 items · 2 selected", retired [S-666]). List's rows are the one list item (root [S-21590]) in the
+  list's Density, Compact by default, saying what [S-22200] says; the date only where its part Date modified shows ([S-19017]). Details' rows are the item base's table row, one line of 30
+  (root [S-16976], `ItemView` in Table): the file's own 16 icon as the lead, the name primary as its title, the chosen columns that stand its cells
+  ([S-22206]), the titles over the same columns. No row of the widget's own. The Grid's are desktop icon cells
   ([S-19962]): the icon (or the picture's thumbnail) at the folder's item size, its name by its item style (the whole name on
   selection, [S-6629]); each cell's box one size (60 × 90 in a new Grid) from the card's left edge, touching; the entries run into lines, so only the whole columns the
   width holds, the room past the last (less than a cell) left at the right edge ([S-16438], owner 2026-11-23: "Fixed size,
   gap at right"; never a column cut on every line), the lines from the items' top to the card's foot, the last in sight
   cut by it ([S-14816]); the rest scrolls under the fade.
-  Over 1000 items: the first 1000 and a "N more in Explorer…" row (the item base's row, the list's density or the one-line row, the open glyph leading, its words
-  secondary). Retired with group G6: the list's unlabelled Size and Type columns (Details is the table), XL's one-size-up
+  Over 1000 items: the first 1000 and a "N more in Explorer…" row (one Caption line of 30, secondary, where the names start; lit under the pointer). Retired with group G6: the list's unlabelled Size and Type columns (Details is the table), XL's one-size-up
   tiles and the tiles' two- and three-line names.
 - **[S-11203]** Converted to the sizing ([S-2438]), not split: a file browser keeps a **free size**, 220..800
   wide and 160..640 high (`FolderLayout.Sizing`; the list and the table step by a row of whole cells, [S-14102]), and is the one kind where more room shows more of the user's
@@ -76,8 +73,8 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   the box is a setting on the Layout tab, each on or off: **Path** (its part `path`, off) and in List **Date modified** (its part `date`, on; the other
   kinds do not offer it), both in the Details card over it ([S-19017]), and in Details **Column
   titles** (on). Each style states its own natural size and least: the
-  list and the grid 300 wide (a grid of wider cells its one cell at least), Details its least width and 60 more, its least the insets, the 16
-  lead, a name of 120 and every chosen column with its 12 (492 for Size, Modified, Type) in whole cells (500); a new
+  list and the grid 300 wide (a grid of wider cells its one cell at least), Details as wide as the insets, the 16
+  lead, a name of 120 and every chosen column with its 12 need in whole cells, 300 at least (370 for Cloud, Size, Modified); a new
   one's height what stands over the items (`FolderLayout.OverOf`, whole cells) and the whole items at their pitch
   (`FolderLayout.ItemPitch`: a row of 30, a Regular row of 60, a new Grid's cell of 90) nearest 280 (the list 270,
   the grid 300); its least height what stands over the items and one item. Every size of
@@ -88,21 +85,19 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-20842]** **A small folder, recent files or file query** (`FolderForms`, root [S-20840]), the richest first: everything the config
   stands over the files, and the files; without the column titles; without the path too. A band comes in only where two whole rows (two
   cells) stand under it, one band at a time, so a card made taller never shows fewer files. Then the title bar and the files' icons without
-  names (root [S-20849]: a Grid without room for two named cells); those icons alone in a narrow tall card, or in one line with the list's
-  name and count; else the list as one item (`ItemFace`), the same three things in every kind: its picture (a folder its icon,
-  the others their kind's glyph), its name and how many files it has, "8+" where a query stopped at its bound (`FileListSource.Count`).
-  A file's name stands only under the list's, or where the user has hidden the title bar. Rows and cells keep their size at every one. Where
-  files are icons without names a rename opens its box beside the icon. Tests `FolderFormsTests.S20842_`.
-- **[S-20843]** **Columns and the date leave a narrow card** in one order (`FolderColumns.Leaves`): item count, git, cloud, type (the
-  icon says it), size, date modified, folder; the name stays, and none is hidden while the name has its 120. A List's date leaves where the name would have
-  less. The user's own choice of columns is untouched. Tests `FolderFormsTests.S20843_`.
-  The Type column is as wide as the longest type in the list, 120 at least (`FolderColumns.Width`), at every size: a type is written out or
-  its column is not there.
+  names (root [S-20849]: a Grid without room for a named cell). Under the size a list stands in: [S-22210]. Rows and cells keep their size at
+  every one. Where files are icons without names a rename opens its box beside the icon. Tests `FolderFormsTests.S20842_`.
+- **[S-22210]** **Under a list's size** the lists' one small face stands (`ListFaces`), over this list's words (`FileFaces`), through the frame (`HeadFrame.SmallFace`): the
+  first file and the names after it, no count over them. Its first file is the list's first in the list's own order, with its picture and
+  what the list says of it in its item size, a folder's without the size, for which the narrowest list has no room. Tests `FileFacesTests.S22210_`.
+- **[S-20843]** **Columns leave a narrow table** in one order, the least first (`FolderColumns.Matters`): cloud, git, type (the
+  icon says it), size, folder, date modified; the name stays. The user's own choice of columns is untouched. A List's own parts leave by the
+  one list item's rules. Tests `FolderFormsTests.S20843_`.
 - **[S-20857]** **Items too large for a small card are drawn smaller** (`FolderForms.Stands`; a Grid): where no two whole cells of the folder's
   own item size stand under the title bar, they are Medium ones, else Small ones, before the names go ([S-20842]). The setting
   is untouched. Tests `FolderFormsTests.S20857_`.
 - **[S-20851]** **A Transparent file list keeps its cells in the card**: only rows run their inset past its edges, so their words line up with the
-  card's; a Grid's cells, icons without names and a list drawn as one item have no such inset and stay inside, the first on the edge.
+  card's; a Grid's cells and icons without names have no such inset and stay inside, the first on the edge.
 - **[S-14102]** **The folder's rows reach its foot** ([S-14500]): in the list and the table the path and
   the titles are bands of whole cells under the head (`FolderLayout.CrumbBand`, `HeaderBand`,
   `Over`), the rows run from right under them to the card's foot edge, as many as the room holds at their optimal,
@@ -173,7 +168,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
 - **[S-1334]** Every rowless state says which it is in the Status row at the top of the content ([S-6714]): the
   folder's glyph for loading, an empty folder and "Nothing here matches." under a filter; the warning for a folder
   that cannot be read (missing, denied, not a path). A list without a file says its source's own reason (`FileListSource.Message`,
-  one rule for every kind, [S-20250]): "This folder is empty." of a folder, "Nothing opened recently" of the recent files,
+  one rule for every kind, [S-20250]): "This folder is empty" of a folder, "Nothing opened recently" of the recent files,
   "No file matches" of a query. Tests `FileListMessageTests.S1334_`.
 - **[S-1335]** Card menu: in navigate mode Forward (when there is one) and Home (away from the widget's
   folder), the head having room for two buttons only ([S-1326]; its search icon is always there, [S-18820]); then Open in Explorer, Refresh. The views, the
@@ -279,6 +274,33 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
   the items in whole cells (the head, 30; a path, column titles) and one row of them, or
   one line of cells (`FolderLayout.LeastHeight`: 60 for a new list), no longer 160. Tests `FolderBrowserTests.S11203_`.
 
+## What the lists say
+
+- **[S-22200]** **A file as the one list item** (`FileItems`, root [S-21590]). A folder's: Compact the name and when it was changed (its size from 400
+  wide); Dense the size or the item count under the name, "Online only" at that line's end; Regular the name on two lines, the size and the date
+  last. Under 160 wide, where an item has no end, the date stands in the size's place. Files from several folders (recent files, a query): Compact the name and its age (its folder from 400); Dense the folder under the name (its path
+  from 400) and the size; Regular the path, then the size and the clock time. A folder says "14 items", "Empty" or "999+ items", counted off the
+  UI thread and written in when it comes: its line is held, so nothing moves. The first item stands at 600 where the list is the last opened first.
+  Columns stand from 600, but each 400 wide where an item says more from there (`FileItems.Columns`): no item says less for a second column.
+- **[S-22201]** **A path** is the last three folders below what the list looks in ("Documents › Onboarding"; `FilePaths`): below the user's own
+  folder in recent files, below the folder over each it looks in in a query. A drive is named where nothing is left out.
+- **[S-22202]** **An age** is the lists' own ("18m", "3h", "Dec 14"; `FileTimes`), in recent files and a query; a folder says the time of today and
+  the date before it. Which parts of an item stand goes by the widest age, date and size there can be, never by one file's.
+- **[S-22203]** **A query's title** (`QueryTitle`): the kind of file where it looks for one ending ("PowerPoint files", ".blend files"), else the
+  patterns as typed; its own label until it is set up.
+- **[S-22204]** **The title bar's phrase** (`FilePhrases`): a folder's "7 changed today", none on a day without a change, the git badge in its place
+  where that shows; a query's "8 in 3 folders", "8+" at its bound; recent files none. None while the list is read or has nothing.
+- **[S-22205]** **Ages go on** (`FileListSource.Aged`): on the source's own tick the rows whose words read otherwise are written again, with the phrase;
+  nothing is built, moved or loaded, and never while a name is being edited.
+- **[S-22206]** **The table's columns** (`FolderColumns.Lay` over `ItemTable`): each as wide as its longest value or title needs, whole or not there,
+  the last at the right edge; a column with nothing to say (no file online only, no repository) takes no room. The item count is the Size
+  column's for a folder, no column of its own; Folder says the path from 560 wide where it fits. Tests `FolderFormsTests.S22206_`.
+- **[S-22207]** **A picture file leads with its picture** in a List too: a square cut from the middle with round corners. A file online only is never
+  downloaded for it.
+- **[S-22208]** **A list that is read** shows its title bar alone for a second, then says that it loads. One
+  without files says why, in a small card in a word ("Empty", "Nothing", "Missing", "Failed"; `FileMessages`); a folder that is not there offers
+  to choose another ([S-22211]).
+
 ## Recent files
 
 The kind `recentFiles`: the files opened last, as Windows lists them in Recent Items. The root `SPEC.md` holds what it reads
@@ -291,12 +313,12 @@ config beside Next meeting's is the module host's `DeskInfoHostTests`.
   similarly designed to folder, just showing a query of files."; [S-20250]): the head with its name and the search, the three
   kinds of list, every setting of the Folder's Layout tab, the Folder's sizes, items, selection and menus. Its base settings
   are its own: a List in the **Dense** row (its density since [S-17470], so a placed one keeps its rows), the name over the
-  folder it is in, when it was opened at the end (its part **Date opened**), the last opened first, the extensions shown; the
+  folder it is in, when it was opened at the end (its part **Date opened**), the last opened first; the
   table's columns Folder, Size and Opened (Type and Cloud offered; no Git and no Items, which are one folder's). Sort by
   offers Date opened in the place of Date modified. Its Content tab says whose list it is and holds Open items with; it has no
   count (WR-124: its size decides how many are seen). It replaces the kit list it was ([S-4842], [S-4844], [S-4845],
   [S-11200], [S-20011] retired): what changes on a placed one is the head over its rows, the Folder's selection and menus, and
-  a date in place of an age ("9:48 AM" for "2h"). A stored one holds its density alone; the rest is new. Tests
+  what its items say ([S-22200]). A stored one holds its density alone; the rest is new. Tests
   `RecentFilesListTests.S20252_`.
 - **[S-20253]** **Remove from list** (the item menu after Open file location, and the Delete key): deletes the file's Recent
   Items shortcut as Explorer's "Remove from Recent" does; the file is never touched from here, so Cut, Rename and Delete are
@@ -317,9 +339,8 @@ how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQuery
 
 - **[S-20265]** The files whose names match, in the folders the user chose (owner, 2026-12-22: "add a widget with which you can
   show a query of files. like all pptx files for example. mark this as experimental."): the file list ([S-20250]) over that
-  search, with Recent files' base settings (a List in the Dense row, the name over its folder, the last changed first, the
-  extensions shown, the columns Folder, Size and Modified). Its head is titled with what it looks for ("*.pptx"), as a folder's
-  with its name. The files are the user's own: Cut, Copy, Rename and Delete as in a folder; no place to drop, paste or make
+  search, with Recent files' base settings (a List in the Dense row, the name over its folder, the last changed first,
+  the columns Folder, Size and Modified). Its head is titled with what it looks for ([S-22203]), as a folder's with its name. The files are the user's own: Cut, Copy, Rename and Delete as in a folder; no place to drop, paste or make
   anything in. A click on the card opens the folder it looks in, where that is one. A file is its view link, as a folder's.
 - **[S-20266]** Until it has a folder and a pattern it waits for setup on the message base: what is missing in its sentence, and
   Set up opens the first of the two rows that is.
@@ -328,11 +349,13 @@ how the host searches (FILE-QUERY, [S-20260]..[S-20264]). Tests `Tests/FileQuery
   in a box ("*.pptx; *.pdf"), refused with its reason under it ([S-20260]); **Show hidden items**; **Sort by** ([S-20218]); Open items with. The order is
   every file list's line, on Content. A stored folder that is no full path, or stands twice, is dropped and said in the log by
   number; a stored pattern that cannot match stays for its row to explain.
-- **[S-20268]** What the list lacks is said. A search that reached its bound ([S-20262]): the count with a plus beside the head's
-  title, its tooltip what the bounds are, and a last row "The search reached its limit: there may be more". A folder that is not
-  there: "1 folder not found" beside the title while the others' files are listed, the message base when none is there. Folders
-  Windows refuses are not said (every drive has some); none that could be read is the message base's.
-- **[S-20269]** `--state sample` is every .pptx of the sample day, in three of Robin's folders; `empty`, `capped`, `missing`. A
+- **[S-20268]** What the list lacks is said in its last row, one Caption line: "The search reached its limit: there may be more" for a search that
+  reached its bound ([S-20262]; the count then has a plus), "Projects was not found" for a folder that is not there ("2 folders not found" for
+  several), both in one row, the bounds in its tooltip. None of the folders there: the message base, "The folder Projects was not found", with
+  Choose a folder, as a folder's own ([S-22211]). Folders
+  Windows refuses are not said (every drive has some); none that could be read is the message base's. A folder's name is never logged.
+- **[S-20269]** `--state sample` is every .pptx of the sample day, in three of Robin's folders; `empty`, `capped`, `missing` (its one folder), `some` (one of its
+  folders), `loading`, `failed`. A
   debug render and the gallery search nothing. Its page: `--render editbar <dir> --only select --case file-query`,
   `setup-file-query`.
 

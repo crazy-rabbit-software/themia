@@ -10,7 +10,6 @@
   "styles.folder.label": "Babban fayil",
   "widgetsB.folder.colCloud": "Gajimare",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Abubuwa",
   "widgetsB.folder.gitClean": "Reshe {branch}: babu canje-canje",
   "widgetsB.folder.gitCounts": "Reshe {branch}: {staged} an shirya, {modified} an gyara, {deleted} an goge, {untracked} ba a bibiya ba, {conflicted} da saɓani",
   "widgetsB.folder.homeTip": "Koma zuwa babban fayil na widget",

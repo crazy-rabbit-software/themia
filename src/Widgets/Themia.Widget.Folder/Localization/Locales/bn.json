@@ -10,7 +10,6 @@
   "styles.folder.label": "ফোল্ডার",
   "widgetsB.folder.colCloud": "ক্লাউড",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "আইটেম",
   "widgetsB.folder.gitClean": "ব্রাঞ্চ {branch}: কোনো পরিবর্তন নেই",
   "widgetsB.folder.gitCounts": "ব্রাঞ্চ {branch}: {staged} স্টেজড, {modified} পরিবর্তিত, {deleted} মুছে ফেলা, {untracked} আনট্র্যাকড, {conflicted} কনফ্লিক্টেড",
   "widgetsB.folder.homeTip": "উইজেটের ফোল্ডারে ফিরুন",

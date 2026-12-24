@@ -10,7 +10,6 @@
   "styles.folder.label": "Carpeta",
   "widgetsB.folder.colCloud": "Nube",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Elem.",
   "widgetsB.folder.gitClean": "Rama {branch}: sin cambios",
   "widgetsB.folder.gitCounts": "Rama {branch}: {staged} preparados, {modified} modificados, {deleted} eliminados, {untracked} sin seguimiento, {conflicted} en conflicto",
   "widgetsB.folder.homeTip": "Volver a la carpeta del widget",

@@ -10,7 +10,6 @@
   "styles.folder.label": "폴더",
   "widgetsB.folder.colCloud": "클라우드",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "항목",
   "widgetsB.folder.gitClean": "분기 {branch}: 변경 내용 없음",
   "widgetsB.folder.gitCounts": "분기 {branch}: 스테이징됨 {staged}, 수정됨 {modified}, 삭제됨 {deleted}, 추적되지 않음 {untracked}, 충돌 {conflicted}",
   "widgetsB.folder.homeTip": "위젯의 폴더로 돌아가기",

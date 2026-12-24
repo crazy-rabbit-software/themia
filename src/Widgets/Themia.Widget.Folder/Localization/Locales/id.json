@@ -10,7 +10,6 @@
   "styles.folder.label": "Folder",
   "widgetsB.folder.colCloud": "Cloud",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Item",
   "widgetsB.folder.gitClean": "Cabang {branch}: tidak ada perubahan",
   "widgetsB.folder.gitCounts": "Cabang {branch}: {staged} di-stage, {modified} diubah, {deleted} dihapus, {untracked} tidak dilacak, {conflicted} konflik",
   "widgetsB.folder.homeTip": "Kembali ke folder widget",

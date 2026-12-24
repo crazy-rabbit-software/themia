@@ -28,9 +28,6 @@ internal sealed partial class RecentSource(IWidgetHost host) : FileListSource(ho
 
     public override CardOpen? Opens => RecentFilesModule.Opens;
 
-    /// <inheritdoc />
-    public override string Glyph => Glyphs.History;
-
     public override DateTimeOffset Now => _held ?? DateTimeOffset.Now;
 
     public override string Nothing => FolderStr.RecentFiles_Empty.Text();
@@ -38,7 +35,7 @@ internal sealed partial class RecentSource(IWidgetHost host) : FileListSource(ho
     protected override string Reason(FolderListingStatus status)
         => status == FolderListingStatus.Failed ? FolderStr.RecentFiles_Unreadable.Text() : base.Reason(status);
 
-    public override (string Text, Action? Open)? More(int more) => null;
+    public override (string Text, string Tip, Action? Open)? More(int more) => null;
 
     /// <summary>The settings only say how the list is drawn: it always lists the same.</summary>
     public override bool Apply(FileListConfig config) => false;
@@ -71,6 +68,12 @@ internal sealed partial class RecentSource(IWidgetHost host) : FileListSource(ho
     }
 
     public override string FolderOf(FolderEntry entry) => FileOf(entry.FullPath)?.Folder ?? base.FolderOf(entry);
+
+    /// <summary>The sample's files stand in one folder on the disk; what is said of them is the folder they are given.</summary>
+    public override string PathOf(FolderEntry entry) => _held is not null ? FolderOf(entry) : base.PathOf(entry);
+
+    /// <summary>Below the user's own folder, as Explorer names what is in it.</summary>
+    protected override IEnumerable<string> Tops { get; } = [Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)];
 
     /// <summary>[S-20253] Open it; one gone since the last read has the list read again, and its row goes.</summary>
     public override void Open(FolderEntry entry)
@@ -126,6 +129,10 @@ internal sealed partial class RecentSource(IWidgetHost host) : FileListSource(ho
         if (IsNewDay())
         {
             RaiseChanged();
+        }
+        else
+        {
+            RaiseAged();
         }
     }
 }

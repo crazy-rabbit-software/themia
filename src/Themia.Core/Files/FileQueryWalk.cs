@@ -25,7 +25,8 @@ public static class FileQueryWalk
 
         var files = new List<FolderEntry>();
         var folders = new Queue<(string Path, bool Root)>(query.Roots.Select(root => (root, true)));
-        var (read, unreadable, missing) = (0, 0, 0);
+        var (read, unreadable) = (0, 0);
+        var missing = new List<string>();
         var capped = false;
 
         while (!capped && folders.TryDequeue(out var folder))
@@ -72,7 +73,10 @@ public static class FileQueryWalk
             catch (DirectoryNotFoundException)
             {
                 // ignore: gone since it was listed, or a folder of the query's own that is not there, which the result says.
-                missing += folder.Root ? 1 : 0;
+                if (folder.Root)
+                {
+                    missing.Add(folder.Path);
+                }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException)
             {
@@ -84,7 +88,7 @@ public static class FileQueryWalk
             }
         }
 
-        Log.Debug(Scope, $"a query read {read} folder(s) and found {files.Count} file(s); {unreadable} unreadable, {missing} missing{(capped ? ", stopped at its bound" : string.Empty)}");
+        Log.Debug(Scope, $"a query read {read} folder(s) and found {files.Count} file(s); {unreadable} unreadable, {missing.Count} missing{(capped ? ", stopped at its bound" : string.Empty)}");
         return new FileQueryResult(files, read, unreadable, missing, capped);
     }
 

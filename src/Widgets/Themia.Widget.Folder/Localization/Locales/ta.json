@@ -10,7 +10,6 @@
   "styles.folder.label": "கோப்புறை",
   "widgetsB.folder.colCloud": "கிளவுட்",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "உருப்படிகள்",
   "widgetsB.folder.gitClean": "கிளை {branch}: மாற்றங்கள் இல்லை",
   "widgetsB.folder.gitCounts": "கிளை {branch}: {staged} ஸ்டேஜ் செய்தவை, {modified} மாற்றியவை, {deleted} நீக்கியவை, {untracked} கண்காணிக்கப்படாதவை, {conflicted} முரண்பட்டவை",
   "widgetsB.folder.homeTip": "விட்ஜெட்டின் கோப்புறைக்குத் திரும்பு",

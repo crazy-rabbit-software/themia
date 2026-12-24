@@ -32,7 +32,7 @@ public sealed class FileQueryWalkTests
     {
         var result = Run(Query(), Tree);
         Assert.Equal(["a.pptx", "c.PPTX"], result.Files.Select(f => f.Name));
-        Assert.Equal((2, 0, 0, false), (result.FoldersRead, result.Unreadable, result.MissingRoots, result.Capped));
+        Assert.Equal((2, 0, 0, false), (result.FoldersRead, result.Unreadable, result.Missing.Count, result.Capped));
 
         Assert.Equal(["a.pptx"], Run(Query(deep: false), Tree).Files.Select(f => f.Name));
         Assert.Equal(["a.pptx", "c.PPTX", "~$c.pptx", "d.pptx"], Run(Query(hidden: true), Tree).Files.Select(f => f.Name));
@@ -51,7 +51,7 @@ public sealed class FileQueryWalkTests
             },
             FileQueryLimits.Default,
             CancellationToken.None);
-        Assert.Equal((2, 2, 1, 1), (result.Files.Count, result.FoldersRead, result.Unreadable, result.MissingRoots));
+        Assert.Equal((2, 2, 1, 1), (result.Files.Count, result.FoldersRead, result.Unreadable, result.Missing.Count));
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public sealed class FileQueryWalkTests
             var query = Query(roots: [root, root + "-gone"]);
             var result = FileQueryWalk.Run(query, folder => FileQueryWalk.Disk(query, folder), FileQueryLimits.Default, CancellationToken.None);
             Assert.Equal([Path.Combine(root, "a.pptx"), Path.Combine(below, "c.PPTX")], result.Files.Select(f => f.FullPath));
-            Assert.Equal((4, 3, 1), (result.Files[0].Size, result.FoldersRead, result.MissingRoots));
+            Assert.Equal((4, 3, 1), (result.Files[0].Size, result.FoldersRead, result.Missing.Count));
             Assert.True(DateTimeOffset.Now - result.Files[0].Modified < TimeSpan.FromHours(1));
         }
         finally
@@ -143,7 +143,7 @@ public sealed class FileQueryPoolTests
 
     private static FileQuery Query(string patterns = "*.pptx") => FileQuery.Create([@"C:\Work"], patterns, true, false)!;
 
-    private void End(int read, int folders = 1) => _reads[read].Done.SetResult(new FileQueryRead(new FileQueryResult([], folders, 0, 0, false), _watch));
+    private void End(int read, int folders = 1) => _reads[read].Done.SetResult(new FileQueryRead(new FileQueryResult([], folders, 0, [], false), _watch));
 
     [Fact]
     public void S20264_two_who_ask_the_same_share_one_search_and_the_last_to_leave_ends_it()

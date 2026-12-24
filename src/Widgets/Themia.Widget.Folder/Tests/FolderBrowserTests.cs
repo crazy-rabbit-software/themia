@@ -23,7 +23,7 @@ public sealed class FolderBrowserTests
         Assert.Equal(FolderNavigation.Explorer, config.Navigation);
         Assert.Equal(ItemClickMode.Double, config.ClickMode);
         Assert.False(config.ShowExtensions);
-        Assert.Equal([FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type], config.Columns);
+        Assert.Equal([FolderColumn.Cloud, FolderColumn.Size, FolderColumn.Modified], config.Columns);
     }
 
     [Fact]
@@ -243,10 +243,10 @@ public sealed class FolderBrowserTests
 
         Assert.Empty(list.Problems());
 
-        // The table's least: the insets, the lead, the name and every column with its gap (492 for the defaults), in whole cells.
+        // The table's least: the insets, the lead, the name and every column with its gap, in whole cells.
         var details = new FolderConfig { Style = FolderStyle.Details };
-        var least = 24 + 24 + 120 + (72 + 12) + (96 + 12) + (120 + 12);
-        Assert.Equal((Math.Ceiling(least / 10.0) * 10) + 60, FolderLayout.Sizing(details).Natural.Width);
+        var least = 24 + 24 + 120 + (16 + 12) + (64 + 12) + (84 + 12);
+        Assert.Equal(Math.Ceiling(least / 10.0) * 10, FolderLayout.Sizing(details).Natural.Width);
 
         details.Columns = [.. FolderColumns.All];
         Assert.Empty(FolderLayout.Sizing(details).Problems());

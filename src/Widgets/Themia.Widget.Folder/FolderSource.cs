@@ -72,9 +72,6 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
 
     public override CardOpen? Opens => FolderModule.Opens(CurrentPath);
 
-    /// <inheritdoc />
-    public override FolderEntry? Headline => new FolderEntry(Title, CurrentPath, true, 0, default, false);
-
     /// <summary>[S-1325] The repository the folder on screen is in, once read.</summary>
     public GitRepoStatus? Git => _git;
 
@@ -83,16 +80,22 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
     /// <summary>Whether the setting names a folder at all.</summary>
     public bool IsValid => _resolved.IsValid;
 
-    protected override string Reason(FolderListingStatus status) => FolderFormatting.StatusMessage(status, _resolved.Problem);
+    protected override string Reason(FolderListingStatus status)
+        => status == FolderListingStatus.NotFound && Title is { Length: > 0 } name
+            ? FolderStr.Folder_NotFound.Format(("folder", name))
+            : FolderFormatting.StatusMessage(status, _resolved.Problem);
 
     /// <summary>[S-1321] The Folder's own search: keywords split at commas, any of them.</summary>
     public override IReadOnlyList<FolderEntry> Found(string search) => FolderFilter.Apply(_snapshot.Entries, search);
 
-    /// <summary>One folder's files need no folder named: a two-line row says the file's type.</summary>
-    public override string Under(FolderEntry entry) => Host.FileIcons.TypeName(entry);
+    /// <summary>[S-22204] How many of its items were changed today; the git badge stands in its place where there is one.</summary>
+    public override string Phrase(IReadOnlyList<FolderEntry> listed) => FilePhrases.Changed(FilePhrases.Today(listed, Now));
 
-    public override (string Text, Action? Open)? More(int more)
-        => more > 0 ? (FolderStr.WidgetsB_Folder_MoreInExplorer.Plural(more), () => Host.FileOps.Open(CurrentPath)) : null;
+    /// <summary>The sample's files are of the sample day, and so is its clock.</summary>
+    public override DateTimeOffset Now => Preview ? SampleDay.Now.ToLocalTime() : base.Now;
+
+    public override (string Text, string Tip, Action? Open)? More(int more)
+        => more > 0 ? (FolderStr.WidgetsB_Folder_MoreInExplorer.Plural(more), string.Empty, () => Host.FileOps.Open(CurrentPath)) : null;
 
     public override bool Apply(FileListConfig config)
     {
@@ -139,7 +142,13 @@ internal sealed class FolderSource(IWidgetHost host) : FileListSource(host)
     {
         // [S-1333] The watcher is the refresh. Without one (a share that sends no notifications) the
         // original's 5 s fallback poll; with one, the slow backstop.
-        return _tick.Set(_ticker, _watch is { Watching: false } ? TimeSpan.FromSeconds(5) : _config.TickInterval, () => Reload(force: false));
+        return _tick.Set(_ticker, _watch is { Watching: false } ? TimeSpan.FromSeconds(5) : _config.TickInterval, Tick);
+    }
+
+    private void Tick()
+    {
+        Reload(force: false);
+        RaiseAged();
     }
 
     public override void Detach()

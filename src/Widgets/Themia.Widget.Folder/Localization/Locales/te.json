@@ -10,7 +10,6 @@
   "styles.folder.label": "ఫోల్డర్",
   "widgetsB.folder.colCloud": "క్లౌడ్",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "అంశాలు",
   "widgetsB.folder.gitClean": "బ్రాంచ్ {branch}: మార్పులు లేవు",
   "widgetsB.folder.gitCounts": "బ్రాంచ్ {branch}: {staged} స్టేజ్ చేయబడినవి, {modified} మార్చబడినవి, {deleted} తొలగించబడినవి, {untracked} ట్రాక్ చేయనివి, {conflicted} వైరుధ్యం ఉన్నవి",
   "widgetsB.folder.homeTip": "విడ్జెట్ ఫోల్డర్‌కు తిరిగి వెళ్లు",

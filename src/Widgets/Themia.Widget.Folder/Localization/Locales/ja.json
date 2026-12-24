@@ -10,7 +10,6 @@
   "styles.folder.label": "フォルダー",
   "widgetsB.folder.colCloud": "クラウド",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "項目",
   "widgetsB.folder.gitClean": "ブランチ {branch}: 変更なし",
   "widgetsB.folder.gitCounts": "ブランチ {branch}: ステージ済み {staged}、変更 {modified}、削除 {deleted}、未追跡 {untracked}、競合 {conflicted}",
   "widgetsB.folder.homeTip": "ウィジェットのフォルダーに戻る",

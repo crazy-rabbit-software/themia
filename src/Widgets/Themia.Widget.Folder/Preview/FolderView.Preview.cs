@@ -61,6 +61,8 @@ internal partial class FolderView : IWidgetPreviewState, IWidgetPreviewMenus
     {
         if (_place is null)
         {
+            // A picture of a list that is being read is of one that has been for a second.
+            _waited = state == "loading";
             _source.ShowPreviewState(state);
             return;
         }

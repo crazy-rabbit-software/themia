@@ -49,13 +49,13 @@ public sealed class FileQueryModule : IWidgetModule
         var query = (FileQueryConfig)config;
         FileListMenu.StyleLines(menu, query);
 
-        // [S-20266] Set up opens the first of the two that is missing.
+        // [S-20266] Set up opens the first of the two that is missing; [S-22211] with both there, a folder that is gone leads to the folders.
         var lookIn = LookIn(menu, query) is SettingsSubmenu folders
             ? folders with { Value = query.Folders.Count == 0 ? null : string.Join(", ", query.Folders.Select(f => WidgetMenuLines.FolderName(f) ?? f)) }
             : throw new InvalidOperationException("a list's line is a submenu");
         var files = menu.Text(Glyphs.Search, FolderStr.FileQuery_Files.Text(), query.Patterns, typed => query.Patterns = typed.Trim(), Example, Refusal);
         var lines = menu.Lines;
-        lines.Add(query.HasFolder ? lookIn : WidgetMenuLines.SetsUp(lookIn));
+        lines.Add(query.HasFolder && !query.HasPattern ? lookIn : WidgetMenuLines.SetsUp(lookIn));
         lines.Add(menu.Toggle(Glyphs.FolderOpen, FolderStr.FileQuery_Subfolders.Text(), query.Subfolders, on => query.Subfolders = on));
         lines.Add(query.HasFolder && !query.HasPattern ? WidgetMenuLines.SetsUp(files) : files);
         lines.Add(menu.Toggle(Glyphs.Hidden, FolderStr.WidgetsB_Folder_ShowHiddenItems.Text(), query.ShowHidden, on => query.ShowHidden = on));

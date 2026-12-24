@@ -10,7 +10,6 @@
   "styles.folder.label": "مجلد",
   "widgetsB.folder.colCloud": "السحابة",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "العناصر",
   "widgetsB.folder.gitClean": "الفرع {branch}: لا تغييرات",
   "widgetsB.folder.gitCounts": "الفرع {branch}: {staged} مُجهّز، {modified} معدّل، {deleted} محذوف، {untracked} غير متتبَّع، {conflicted} متعارض",
   "widgetsB.folder.homeTip": "العودة إلى مجلد الأداة",

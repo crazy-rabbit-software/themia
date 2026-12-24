@@ -10,7 +10,6 @@
   "styles.folder.label": "ਫੋਲਡਰ",
   "widgetsB.folder.colCloud": "ਕਲਾਊਡ",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "ਆਈਟਮਾਂ",
   "widgetsB.folder.gitClean": "ਬ੍ਰਾਂਚ {branch}: ਕੋਈ ਤਬਦੀਲੀ ਨਹੀਂ",
   "widgetsB.folder.gitCounts": "ਬ੍ਰਾਂਚ {branch}: {staged} ਸਟੇਜ ਕੀਤੀਆਂ, {modified} ਸੋਧੀਆਂ, {deleted} ਮਿਟਾਈਆਂ, {untracked} ਅਣ-ਟਰੈਕ, {conflicted} ਟਕਰਾਅ ਵਾਲੀਆਂ",
   "widgetsB.folder.homeTip": "ਵਿਜੇਟ ਦੇ ਫੋਲਡਰ ਉੱਤੇ ਵਾਪਸ",

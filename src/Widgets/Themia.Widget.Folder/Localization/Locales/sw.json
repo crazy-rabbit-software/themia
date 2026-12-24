@@ -10,7 +10,6 @@
   "styles.folder.label": "Folda",
   "widgetsB.folder.colCloud": "Wingu",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Vipengee",
   "widgetsB.folder.gitClean": "Tawi {branch}: hakuna mabadiliko",
   "widgetsB.folder.gitCounts": "Tawi {branch}: {staged} zimeandaliwa, {modified} zimerekebishwa, {deleted} zimefutwa, {untracked} hazifuatiliwi, {conflicted} zina mgongano",
   "widgetsB.folder.homeTip": "Rudi kwenye folda ya wijeti",

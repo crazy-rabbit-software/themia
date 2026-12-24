@@ -10,7 +10,6 @@
   "styles.folder.label": "ಫೋಲ್ಡರ್",
   "widgetsB.folder.colCloud": "ಕ್ಲೌಡ್",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "ಐಟಂಗಳು",
   "widgetsB.folder.gitClean": "ಬ್ರಾಂಚ್ {branch}: ಯಾವುದೇ ಬದಲಾವಣೆ ಇಲ್ಲ",
   "widgetsB.folder.gitCounts": "ಬ್ರಾಂಚ್ {branch}: {staged} ಸ್ಟೇಜ್ ಆಗಿವೆ, {modified} ಮಾರ್ಪಡಿಸಲಾಗಿದೆ, {deleted} ಅಳಿಸಲಾಗಿದೆ, {untracked} ಟ್ರ್ಯಾಕ್ ಆಗಿಲ್ಲ, {conflicted} ಸಂಘರ್ಷದಲ್ಲಿವೆ",
   "widgetsB.folder.homeTip": "ವಿಜೆಟ್‌ನ ಫೋಲ್ಡರ್‌ಗೆ ಹಿಂತಿರುಗು",

@@ -1,5 +1,7 @@
 using System.Text.Json.Serialization;
 using Themia.Core.Localization;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Themia.Widget.Folder;
 
 namespace Themia.Core.Widgets;
@@ -13,6 +15,8 @@ public enum FolderColumn
     Type = 2,
     Cloud = 3,
     Git = 4,
+
+    /// <summary>[S-22206] How many items a folder has: no column of its own any more, it stands in Size. A stored one is dropped by the config's repair, and said.</summary>
     ItemCount = 5,
 
     /// <summary>[S-20250] The folder a file is in, by its name: a list whose files come from several.</summary>
@@ -27,53 +31,76 @@ public static class FolderColumns
 {
     /// <summary>Every column of a folder's table, in the order the selection's page offers them.</summary>
     public static IReadOnlyList<FolderColumn> All { get; } =
-        [FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type, FolderColumn.Cloud, FolderColumn.Git, FolderColumn.ItemCount];
+        [FolderColumn.Git, FolderColumn.Type, FolderColumn.Cloud, FolderColumn.Size, FolderColumn.Modified];
 
-    /// <summary>[S-20250] Every column of a table whose files come from several folders: the folder first, no git and no counts (one folder's).</summary>
+    /// <summary>[S-20250] Every column of a table whose files come from several folders: the folder first, no git (one folder's).</summary>
     public static IReadOnlyList<FolderColumn> Scattered { get; } =
-        [FolderColumn.Folder, FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type, FolderColumn.Cloud];
+        [FolderColumn.Folder, FolderColumn.Type, FolderColumn.Cloud, FolderColumn.Size, FolderColumn.Modified];
 
     /// <summary>[S-20250] On for a new one of those: Folder, Size, and the date.</summary>
     public static IReadOnlyList<FolderColumn> ScatteredDefaults { get; } = [FolderColumn.Folder, FolderColumn.Size, FolderColumn.Modified];
 
-    /// <summary>On for a new widget, as in the original: Size, Modified, Type.</summary>
-    public static IReadOnlyList<FolderColumn> Defaults { get; } = [FolderColumn.Size, FolderColumn.Modified, FolderColumn.Type];
+    /// <summary>[S-22206] On for a new folder: the cloud (where a file is online only), the size, the date.</summary>
+    public static IReadOnlyList<FolderColumn> Defaults { get; } = [FolderColumn.Cloud, FolderColumn.Size, FolderColumn.Modified];
 
     /// <summary>The Name column never sheds below this; a name cut to three letters is no listing.</summary>
     public const double NameMinWidth = 120;
 
-    /// <summary>
-    /// [S-20843] The order columns leave a narrow table in: what few files have (a count, git, the cloud), then the type,
-    /// which the file's icon says already, the size, the date; the folder a file is in last, and the name never.
-    /// </summary>
-    public static IReadOnlyList<FolderColumn> Leaves { get; } =
-        [FolderColumn.ItemCount, FolderColumn.Git, FolderColumn.Cloud, FolderColumn.Type, FolderColumn.Size, FolderColumn.Modified, FolderColumn.Folder];
+    /// <summary>[S-20843] What a column matters beside the name, the most first: the least leaves a narrow table first.</summary>
+    public static IReadOnlyList<FolderColumn> Matters { get; } =
+        [FolderColumn.Modified, FolderColumn.Folder, FolderColumn.Size, FolderColumn.Type, FolderColumn.Git, FolderColumn.Cloud];
 
     /// <summary>The gap between two columns: the family's column gap ([S-6703]).</summary>
     public const double Gap = Themia.Sdk.Kit.FamilySpace.ColumnGap;
 
-    /// <summary>
-    /// A column's width in DIPs, wide enough for its worst-case text in Body, the Row block's value
-    /// step ("Sep 30, 2024", "Text Document", "1,023 KB", "999+ items"); the cloud column is one 16 glyph.
-    /// </summary>
-    public static double Width(FolderColumn column) => column switch
+    /// <summary>[S-22206] The width of a table from which a file's folder is said with those over it.</summary>
+    public const double PathFrom = 560;
+
+    /// <summary>[S-22206] What a column keeps at least, in Caption, so a value that comes or grows moves no column; the cloud is one 16 glyph.</summary>
+    public static double Width(FolderColumn column, bool path = false) => column switch
     {
-        FolderColumn.Size => 72,
-        FolderColumn.Modified => 96,
+        FolderColumn.Modified => 84,
         FolderColumn.Type => 120,
-        FolderColumn.Cloud => Themia.Sdk.Kit.FamilyShape.Icon,
+        FolderColumn.Cloud => FamilyShape.Icon,
         FolderColumn.Git => 24,
-        FolderColumn.ItemCount => 80,
-        FolderColumn.Folder => 120,
-        _ => 72,
+        FolderColumn.Folder => path ? 170 : 88,
+        _ => 64,
     };
 
     /// <summary>
-    /// [S-20843] A column's width in a table whose longest type is <paramref name="type"/> wide (0: not known): types are written out,
-    /// so their column is whole or, where the name would have too little beside it, not there.
+    /// [S-22206] The table's columns in a row <paramref name="inner"/> wide (inside its insets), each at the width its list needs
+    /// (<paramref name="width"/>; 0: nothing to say, no column): <see cref="ItemTable.Choose"/> with the files' own order of what matters.
+    /// A column's <see cref="ItemColumn.Cell"/> is its place in <paramref name="chosen"/>.
     /// </summary>
-    public static double Width(FolderColumn column, double type)
-        => column == FolderColumn.Type ? Math.Max(Width(column), Math.Ceiling(type)) : Width(column);
+    public static IReadOnlyList<ItemColumn> Lay(IReadOnlyList<FolderColumn> chosen, double inner, double name, Func<FolderColumn, double> width)
+    {
+        ArgumentNullException.ThrowIfNull(chosen);
+        ArgumentNullException.ThrowIfNull(width);
+        var matters = Matters.ToList();
+
+        // One that does not fit ends the line: a lesser one that would, goes again as soon as the greater one comes in.
+        var stands = new HashSet<FolderColumn>();
+        var used = NameStart + Math.Min(Math.Max(0, name), ItemTable.NameLeast);
+        foreach (var column in chosen.Where(c => width(c) > 0).OrderBy(matters.IndexOf))
+        {
+            used += FamilySpace.ColumnGap + Math.Ceiling(width(column));
+            if (used > inner)
+            {
+                break;
+            }
+
+            stands.Add(column);
+        }
+
+        return ItemTable.Choose(
+            [(new ItemField(ItemPart.Title), name), .. chosen.Select((c, i) => (new ItemField(ItemPart.Note, i), stands.Contains(c) ? width(c) : 0))],
+            field => field.Cell < 0 ? -1 : matters.IndexOf(chosen[field.Cell]),
+            inner,
+            lead: true);
+    }
+
+    /// <summary>Where the names start: after the lead and its gap.</summary>
+    private const double NameStart = FamilyShape.Icon + FamilySpace.GlyphGap;
 
     /// <param name="opened">The list's dates are when each file was opened ([S-20252]).</param>
     public static string Title(FolderColumn column, bool opened = false) => column switch
@@ -85,7 +112,6 @@ public static class FolderColumns
         FolderColumn.Type => FolderStr.Folder_ColType.Text(),
         FolderColumn.Cloud => FolderStr.WidgetsB_Folder_ColCloud.Text(),
         FolderColumn.Git => FolderStr.WidgetsB_Folder_ColGit.Text(),
-        FolderColumn.ItemCount => FolderStr.WidgetsB_Folder_ColItems.Text(),
         _ => column.ToString(),
     };
 
@@ -95,7 +121,7 @@ public static class FolderColumns
     /// inset instead of leaving its slot's slack as a blank strip.
     /// </summary>
     public static bool AlignsRight(FolderColumn column, bool last)
-        => last || column is FolderColumn.Size or FolderColumn.ItemCount or FolderColumn.Modified;
+        => last || column is FolderColumn.Size or FolderColumn.Modified;
 
     /// <summary>
     /// A stored column list with unknown values, ones the list does not offer (<paramref name="offered"/>, a folder's when

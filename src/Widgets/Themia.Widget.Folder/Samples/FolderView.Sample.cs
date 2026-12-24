@@ -15,6 +15,7 @@ internal partial class FolderView : IWidgetSample
     {
         if (_place is not null)
         {
+            _sampleCounts = new Dictionary<string, int> { ["Onboarding"] = 14, ["Northwind"] = 23, ["Receipts"] = 8 };
             return ShowFolderAsync(SampleFiles.Write("Documents", SampleFiles.Documents));
         }
 

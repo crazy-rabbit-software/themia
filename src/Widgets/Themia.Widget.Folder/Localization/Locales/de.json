@@ -10,7 +10,6 @@
   "styles.folder.label": "Ordner",
   "widgetsB.folder.colCloud": "Cloud",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Anz.",
   "widgetsB.folder.gitClean": "Branch {branch}: keine Änderungen",
   "widgetsB.folder.gitCounts": "Branch {branch}: {staged} vorgemerkt, {modified} geändert, {deleted} gelöscht, {untracked} nicht verfolgt, {conflicted} in Konflikt",
   "widgetsB.folder.homeTip": "Zurück zum Ordner des Widgets",

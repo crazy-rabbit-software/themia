@@ -46,17 +46,11 @@ internal abstract partial class FileListSource(IWidgetHost host)
     /// <summary>What the head says beside the title, and its tooltip; null for nothing.</summary>
     public virtual (string Text, string Tip)? Note => null;
 
-    /// <summary>[S-20842] What a card too small for one file shows the picture of: the folder itself; null for a list that is none, which shows its glyph.</summary>
-    public virtual FolderEntry? Headline => null;
-
-    /// <summary>[S-20842] The glyph such a list shows there.</summary>
-    public virtual string Glyph => Glyphs.Folder;
-
-    /// <summary>[S-20842] How many files such a card says the list has: <paramref name="total"/>, and that there are more where the list stopped.</summary>
-    public virtual string Count(int total) => LocaleFormat.Integer(total);
+    /// <summary>[S-22204] The title bar's one phrase over what is <paramref name="listed"/>; empty for none.</summary>
+    public virtual string Phrase(IReadOnlyList<FolderEntry> listed) => string.Empty;
 
     /// <summary>What a list without a file says: a folder's sentence, or the source's own.</summary>
-    public virtual string Nothing => Str.WidgetsB_Folder_Status_Empty.Text();
+    public virtual string Nothing => FolderStr.Folder_Empty.Text();
 
     /// <summary>[S-1334] What a list in <paramref name="status"/> says in place of its files: an empty one its source's <see cref="Nothing"/>, for every kind.</summary>
     public string Message(FolderListingStatus status) => status == FolderListingStatus.Empty ? Nothing : Reason(status);
@@ -82,8 +76,11 @@ internal abstract partial class FileListSource(IWidgetHost host)
     /// <summary>The folder a file is in, by its name.</summary>
     public virtual string FolderOf(FolderEntry entry) => RecentFileRules.FolderName(entry.FullPath);
 
-    /// <summary>[S-20250] A two-line row's second line: which folder the file is in, where the files come from several.</summary>
-    public virtual string Under(FolderEntry entry) => FolderOf(entry);
+    /// <summary>[S-22201] That folder with those over it.</summary>
+    public virtual string PathOf(FolderEntry entry) => FilePaths.Below(entry.FullPath, Tops);
+
+    /// <summary>What those paths stand below, which is not said.</summary>
+    protected virtual IEnumerable<string> Tops => [];
 
     /// <summary>[S-1327] Open a file as Explorer would.</summary>
     public virtual void Open(FolderEntry entry) => Host.FileOps.Open(entry.FullPath);
@@ -93,8 +90,8 @@ internal abstract partial class FileListSource(IWidgetHost host)
     {
     }
 
-    /// <summary>The row after the last file when <paramref name="more"/> are not drawn: its words, and what a click on it opens (null: nothing).</summary>
-    public abstract (string Text, Action? Open)? More(int more);
+    /// <summary>The row after the last file when <paramref name="more"/> are not drawn: its words, its tooltip, and what a click on it opens (null: nothing).</summary>
+    public abstract (string Text, string Tip, Action? Open)? More(int more);
 
     /// <summary>[S-11850] Show the source's sample in place of the user's files.</summary>
     public virtual void ShowSample()
@@ -113,6 +110,11 @@ internal abstract partial class FileListSource(IWidgetHost host)
     }
 
     protected void RaiseChanged() => Changed?.Invoke();
+
+    /// <summary>[S-22205] Time went on: an age may read otherwise now.</summary>
+    public event Action? Aged;
+
+    protected void RaiseAged() => Aged?.Invoke();
 
     protected void RaiseNoted() => Noted?.Invoke();
 

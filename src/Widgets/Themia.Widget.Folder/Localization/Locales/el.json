@@ -10,7 +10,6 @@
   "styles.folder.label": "Φάκελος",
   "widgetsB.folder.colCloud": "Cloud",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Στοιχεία",
   "widgetsB.folder.gitClean": "Κλάδος {branch}: καμία αλλαγή",
   "widgetsB.folder.gitCounts": "Κλάδος {branch}: {staged} στο stage, {modified} τροποποιημένα, {deleted} διαγραμμένα, {untracked} χωρίς παρακολούθηση, {conflicted} σε διένεξη",
   "widgetsB.folder.homeTip": "Πίσω στον φάκελο του γραφικού στοιχείου",

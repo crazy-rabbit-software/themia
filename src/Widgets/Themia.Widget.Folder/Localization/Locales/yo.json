@@ -10,7 +10,6 @@
   "styles.folder.label": "Fódà",
   "widgetsB.folder.colCloud": "Kúláòdù",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Àwọn ohun",
   "widgetsB.folder.gitClean": "Ẹ̀ka {branch}: kò sí àyípadà",
   "widgetsB.folder.gitCounts": "Ẹ̀ka {branch}: {staged} ti múra, {modified} ti yí padà, {deleted} ti pa rẹ́, {untracked} àìtọpinpin, {conflicted} ní ìforígbárí",
   "widgetsB.folder.homeTip": "Padà sí fódà wíjẹ́ẹ̀tì náà",

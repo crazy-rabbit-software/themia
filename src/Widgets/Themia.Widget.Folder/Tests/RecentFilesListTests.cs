@@ -16,10 +16,10 @@ public sealed class RecentFilesListTests
     private static WidgetDescriptor Kind => ModuleCatalog.Of(new WidgetId("recentFiles"));
 
     [Fact]
-    public void S20252_a_new_one_is_a_dense_list_the_last_opened_first_with_its_extensions()
+    public void S20252_a_new_one_is_a_dense_list_the_last_opened_first()
     {
         var config = new RecentFilesConfig();
-        Assert.Equal((FolderStyle.List, ItemDensity.Dense, FolderSort.Modified, true, true), (config.Style, config.Density, config.Sort, config.Descending, config.Extensions));
+        Assert.Equal((FolderStyle.List, ItemDensity.Dense, FolderSort.Modified, true, false), (config.Style, config.Density, config.Sort, config.Descending, config.Extensions));
         Assert.True(config.DrawsDate);
         Assert.Equal([FolderColumn.Folder, FolderColumn.Size, FolderColumn.Modified], config.Columns);
         Assert.Empty(config.Repair());
@@ -47,7 +47,7 @@ public sealed class RecentFilesListTests
     }
 
     [Fact]
-    public void S20252_a_column_only_a_folder_has_is_dropped_and_said()
+    public void S20252_a_column_it_does_not_offer_is_dropped_and_said()
     {
         var config = new RecentFilesConfig { Columns = [FolderColumn.Git, FolderColumn.Size, FolderColumn.ItemCount], Density = (ItemDensity)9 };
         Assert.Equal(2, config.Repair().Count);
@@ -88,7 +88,7 @@ public sealed class RecentFilesListTests
     [Fact]
     public void S20252_a_copy_keeps_every_setting()
     {
-        var config = new RecentFilesConfig { Style = FolderStyle.Details, Density = ItemDensity.Compact, Sort = FolderSort.Name, Descending = false, ShowExtensions = false, Columns = [FolderColumn.Type], ColumnTitles = false, HiddenParts = [FolderPart.Opened] };
+        var config = new RecentFilesConfig { Style = FolderStyle.Details, Density = ItemDensity.Compact, Sort = FolderSort.Name, Descending = false, ShowExtensions = true, Columns = [FolderColumn.Type], ColumnTitles = false, HiddenParts = [FolderPart.Opened] };
         Assert.Equal(
             JsonSerializer.Serialize(config, FolderJsonContext.Default.RecentFilesConfig),
             JsonSerializer.Serialize((RecentFilesConfig)config.Clone(), FolderJsonContext.Default.RecentFilesConfig));

@@ -10,7 +10,6 @@
   "styles.folder.label": "አቃፊ",
   "widgetsB.folder.colCloud": "ደመና",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "ንጥሎች",
   "widgetsB.folder.gitClean": "ቅርንጫፍ {branch}፦ ምንም ለውጥ የለም",
   "widgetsB.folder.gitCounts": "ቅርንጫፍ {branch}፦ {staged} የተዘጋጁ፣ {modified} የተቀየሩ፣ {deleted} የተሰረዙ፣ {untracked} ክትትል ያልተደረገባቸው፣ {conflicted} የሚጋጩ",
   "widgetsB.folder.homeTip": "ወደ ዊጀቱ አቃፊ ተመለስ",

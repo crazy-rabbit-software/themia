@@ -83,6 +83,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
 
         _source.Changed += Render;
         _source.Noted += OnNoted;
+        _source.Aged += OnAged;
         _source.Busy += SetBusy;
         if (_place is not null)
         {
@@ -127,6 +128,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
         if (_bare != (ground == WidgetGround.Transparent))
         {
             _bare = !_bare;
+            ShowFace();
             Lay();
         }
     }
@@ -144,7 +146,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     {
         _config = config as FileListConfig ?? _config;
 
-        StandHead(_plan is null || FolderForms.HasBar(_plan.Form));
+        _frame.Show(_config.Head);
 
         if (_source.Apply(_config))
         {
@@ -176,6 +178,8 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
 
         _source.Changed -= Render;
         _source.Noted -= OnNoted;
+        _source.Aged -= OnAged;
+        _wait?.Stop();
         _source.Busy -= SetBusy;
         if (_place is not null)
         {
@@ -219,6 +223,7 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     {
         _restoreScroll = scroll;
         _selection.Clear();
+        _counts.Clear();
         CloseSearch();
         PublishTitle();
         Lay();
@@ -228,6 +233,8 @@ internal partial class FolderView : Grid, IWidgetView, IWidgetOpens, IWidgetOwns
     private void OnNoted()
     {
         PublishTitle();
+        MeasureTable();
+        Lay();
         ApplyHeader();
         RefreshGitCells();
     }

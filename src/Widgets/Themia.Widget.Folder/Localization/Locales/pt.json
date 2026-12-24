@@ -10,7 +10,6 @@
   "styles.folder.label": "Pasta",
   "widgetsB.folder.colCloud": "Nuvem",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Itens",
   "widgetsB.folder.gitClean": "Branch {branch}: sem alterações",
   "widgetsB.folder.gitCounts": "Branch {branch}: {staged} preparados, {modified} modificados, {deleted} excluídos, {untracked} não rastreados, {conflicted} em conflito",
   "widgetsB.folder.homeTip": "Voltar à pasta do widget",

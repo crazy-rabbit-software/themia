@@ -33,8 +33,11 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
 
     public override FolderSnapshot Snapshot => _snapshot;
 
-    /// <summary>What it looks for, as typed, as a folder is titled with its name; the kind's name until it is set up.</summary>
-    public override string Title => _held is not null ? "*.pptx" : _config.HasPattern ? _config.Patterns : FolderStr.FileQuery_Label.Text();
+    /// <summary>[S-22203] What it looks for in words, as a folder is titled with its name; the kind's name until it is set up.</summary>
+    public override string Title => Patterns is { Length: > 0 } looked ? QueryTitle.Of(looked) : FolderStr.FileQuery_Label.Text();
+
+    /// <summary>The names looked for, the sample's while its files stand; empty until it is set up.</summary>
+    private string Patterns => _held is not null ? "*.pptx" : _config.HasPattern ? _config.Patterns : string.Empty;
 
     public override CardOpen? Opens => FileQueryModule.Opens(_query);
 
@@ -43,25 +46,37 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
     public override string Nothing => (_found is { Capped: true } ? FolderStr.FileQuery_Nothing_Capped : FolderStr.FileQuery_Nothing).Text();
 
     protected override string Reason(FolderListingStatus status)
-        => status == FolderListingStatus.Loading ? Str.Shell_Place_Searching.Text() : base.Reason(status);
+        => status == FolderListingStatus.Loading ? Str.Shell_Place_Searching.Text()
+            : status == FolderListingStatus.NotFound && _found is { Missing: [var one] } ? FolderStr.Folder_NotFound.Format(("folder", FolderPath.DisplayName(one)))
+            : base.Reason(status);
 
-    /// <summary>[S-20268] What the list lacks: files past the search's bound, or a folder that is not there.</summary>
-    public override (string Text, string Tip)? Note => _found switch
+    /// <summary>[S-22204] How many files in how many folders.</summary>
+    public override string Phrase(IReadOnlyList<FolderEntry> listed) => FilePhrases.Found(Count(listed.Count), Folders(listed));
+
+    /// <summary>The folders the files are in, by name; two of one name are two.</summary>
+    private List<string> Folders(IReadOnlyList<FolderEntry> listed) => [.. listed.Select(e => (Path: PathOf(e), Name: FolderOf(e))).Distinct().Select(f => f.Name)];
+
+    /// <summary>Below the folder over each it looks in, so that one is named.</summary>
+    protected override IEnumerable<string> Tops => _query?.Roots.Select(FilePaths.Over) ?? [];
+
+    /// <summary>How many files, with a plus where the search stopped at its bound.</summary>
+    private string Count(int total) => LocaleFormat.Integer(total) + (_found is { Capped: true } ? "+" : string.Empty);
+
+    /// <summary>[S-20268] What the list lacks, said in its last row: a folder that is not there, files past the search's bound.</summary>
+    private string LastRow => string.Join(" · ", new[]
     {
-        { Capped: true } found => ($"{LocaleFormat.Integer(found.Files.Count)}+", FolderStr.FileQuery_Capped_Tip.Text()),
-        { MissingRoots: > 0 } found when _snapshot.Status == FolderListingStatus.Ok => (FolderStr.FileQuery_Missing.Plural(found.MissingRoots), FolderStr.FileQuery_Missing_Tip.Text()),
-        _ => null,
-    };
+        _found switch
+        {
+            { Missing: [var one] } => FolderStr.FileQuery_Missing_One.Format(("folder", FolderPath.DisplayName(one))),
+            { Missing.Count: > 1 and var several } => FolderStr.FileQuery_Missing.Plural(several),
+            _ => string.Empty,
+        },
+        _found is { Capped: true } ? FolderStr.FileQuery_Capped.Text() : string.Empty,
+    }.Where(t => t.Length > 0));
 
-    /// <inheritdoc />
-    public override string Glyph => Glyphs.Search;
-
-    /// <inheritdoc />
-    public override string Count(int total) => base.Count(total) + (_found is { Capped: true } ? "+" : string.Empty);
-
-    public override (string Text, Action? Open)? More(int more)
-        => _found is { Capped: true } ? (FolderStr.FileQuery_Capped.Text(), null)
-            : more > 0 ? (FolderStr.FileQuery_More.Plural(more), null)
+    public override (string Text, string Tip, Action? Open)? More(int more)
+        => LastRow is { Length: > 0 } lacks ? (lacks, (_found is { Capped: true } ? FolderStr.FileQuery_Capped_Tip : FolderStr.FileQuery_Missing_Tip).Text(), null)
+            : more > 0 ? (FolderStr.FileQuery_More.Plural(more), string.Empty, null)
             : null;
 
     public override bool Apply(FileListConfig config)
@@ -119,6 +134,10 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
         {
             RaiseChanged();
         }
+        else
+        {
+            RaiseAged();
+        }
     }
 
     /// <summary>A search started or ended. One that starts as it is asked for says so before it is held.</summary>
@@ -148,19 +167,14 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
             return;
         }
 
-        var before = (Note, _found?.Capped);
+        var before = LastRow;
         _found = found;
         var next = new FolderSnapshot(StatusOf(found), found.Files);
         var same = next.Status == _snapshot.Status && FolderRules.SameContent(next.Entries, _snapshot.Entries);
         _snapshot = next;
-        if (!same || before.Capped != found.Capped)
+        if (!same || before != LastRow)
         {
             RaiseChanged();
-        }
-
-        if (before.Note != Note)
-        {
-            RaiseNoted();
         }
     }
 

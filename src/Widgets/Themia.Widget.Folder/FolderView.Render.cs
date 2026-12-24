@@ -12,6 +12,7 @@ using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Folder;
@@ -87,20 +88,11 @@ internal partial class FolderView
         /// <summary>A cell, not a row: its name may be shown in full when selected ([S-6629]).</summary>
         public bool Tile { get; init; }
 
-        /// <summary>A table's row and the cell each of its columns stands in: what a count or a repository's state that comes in later writes to.</summary>
-        public (ItemView Row, IReadOnlyList<FolderColumn> Columns)? Table { get; init; }
+        /// <summary>The row's one list item, which an age, a count or a repository's state that comes in later is written to; null for a cell.</summary>
+        public ItemView? Row { get; init; }
 
-        /// <summary>Write <paramref name="text"/> in the cell of <paramref name="column"/>, where the table has one.</summary>
-        public void SetCell(FolderColumn column, string text)
-        {
-            for (var i = 0; Table is { } table && i < table.Columns.Count; i++)
-            {
-                if (table.Columns[i] == column)
-                {
-                    table.Row.SetCell(i, text);
-                }
-            }
-        }
+        /// <summary>[S-22200] What a list's item says now.</summary>
+        public FileFacts? Facts { get; set; }
 
         public bool Hovered { get; set; }
 
@@ -179,6 +171,7 @@ internal partial class FolderView
         _frame.Add(_columnHeader);
         _frame.Add(_scroll);
         _frame.Message(_status);
+        _frame.SmallFace(_small, size => !HeadForms.IsList(size.Width, size.Height));
         Children.Add(_frame);
 
         _fade = new ScrollFade(_scroll, _items);
@@ -248,14 +241,6 @@ internal partial class FolderView
         {
             Render();
         }
-        else if (plan.Form == FolderForm.Strip)
-        {
-            ShowStrip();
-        }
-        else if (IsAlone)
-        {
-            _face?.Size(_area);
-        }
     }
 
     /// <summary>[S-20851] Where the icons without names start: under the title bar's name, which a Transparent card has on its edge.</summary>
@@ -266,17 +251,16 @@ internal partial class FolderView
     private FolderPlan PlanNow()
     {
         var form = FormNow();
-        StandHead(FolderForms.HasBar(form));
 
         // [S-20851] On a Transparent card rows run their inset past its edges, so their words line up with it; cells of icons, whose
         // first stands on the edge, and a list drawn as one item stay in it, the head then edge to edge over them.
-        var rows = _bare && form <= FolderForm.Items && form != FolderForm.TitledMarks && _config.Style != FolderStyle.Grid;
+        var rows = _bare && IsList && !FolderForms.IsMarks(form) && _config.Style != FolderStyle.Grid;
         _area = rows ? _card with { Width = _card.Width + (2 * FamilySpace.Inset) } : _card;
         var side = rows ? -FamilySpace.Inset : 0;
         _frame.Margin = _frame.Margin with { Left = side, Right = side };
         _frame.Apart = _bare && !rows;
         _frame.Size(_area);
-        return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form, _typeWidth);
+        return _plan = FolderLayout.Plan(_area, _config, _shown.Count, _shown.Any(e => !e.IsDirectory), Navigates, _place?.Git is not null, form, _nameWidth, ColumnWidth);
     }
 
     private string ItemsKey(FolderPlan plan)
@@ -285,7 +269,7 @@ internal partial class FolderView
 
         // [S-16976] The table's columns are laid across the card's width: a wider card lays its rows again.
         var table = _config.Style == FolderStyle.Details ? Math.Round(_area.Width).ToString(System.Globalization.CultureInfo.InvariantCulture) : "-";
-        return $"{_config.Style}|{(plan.Form is FolderForm.Alone or FolderForm.Strip ? plan.Form : null)}|{FolderForms.IsMarks(plan.Form)}|{plan.Modified}|{plan.Lanes}|{string.Join(',', plan.Columns)}|{grid}|{table}";
+        return $"{_config.Style}|{FolderForms.IsMarks(plan.Form)}|{plan.Modified}|{plan.Lanes}|{plan.Paths}|{string.Join(',', plan.Columns)}|{grid}|{table}";
     }
 
     private void ApplyChrome(FolderPlan plan)
@@ -351,8 +335,10 @@ internal partial class FolderView
         _parts.Want(_sortButton, header.Sort);
         ToolTipService.SetToolTip(_sortButton, _config.Descending ? FolderStr.WidgetsB_Folder_OrderDescTip.Text() : FolderStr.WidgetsB_Folder_OrderAscTip.Text());
 
-        // The git badge only where the kind of list has it; what another source says stands in every kind.
-        if (_source.Note is { } note && (header.Git || _place is null))
+        // [S-22204] The git badge stands in the phrase's place, and keeps its tooltip there; only where the kind of list has it.
+        var badge = header.Git ? _source.Note : null;
+        ApplyPhrase(badge is null);
+        if (badge is { } note)
         {
             _noteText.Text = note.Text;
             ToolTipService.SetToolTip(_noteText, note.Tip);
@@ -363,6 +349,10 @@ internal partial class FolderView
             _parts.Want(_noteText, false);
         }
     }
+
+    /// <summary>[S-22204] The title bar's phrase, over the whole list and not what a search keeps of it.</summary>
+    private void ApplyPhrase(bool shows)
+        => Head.Phrase = shows && _source.Snapshot.Status == FolderListingStatus.Ok ? ItemFact.Of(_source.Phrase(Listed())) : null;
 
     /// <summary>A line button that cannot act now (no way back, at the root): its glyph in the disabled role ([S-1940]).</summary>
     private static void Enable(Border button, bool can)
@@ -395,7 +385,7 @@ internal partial class FolderView
         _shown = FolderRules.Arrange(found, _config.Sort, _config.Descending, _config.ListsHidden, RenderCap);
         _selection.SetOrder([.. _shown.Select(e => e.FullPath)]);
 
-        _typeWidth = WidestType();
+        MeasureTable();
 
         // [S-20166] Rolled up, the head shows some of what the folder holds, in the order it stands.
         var listed = _shown;
@@ -411,27 +401,33 @@ internal partial class FolderView
         UpdateCrumbs();
 
         var status = _source.Snapshot.Status;
-        var alone = IsAlone && status == FolderListingStatus.Ok && _shown.Count > 0;
-        ShowAlone(alone);
-        if (alone)
-        {
-            _status.Hide();
-            _itemsKey = ItemsKey(_plan!);
-            return;
-        }
-
+        ShowFace();
         if (status == FolderListingStatus.Ok && _shown.Count == 0)
         {
             ShowMessage(StatusKind.Empty, _search.Length > 0
                 ? FolderStr.WidgetsB_Folder_NoMatches.Text()
-                : _source.Nothing);
+                : _source.Nothing,
+                FileMessages.Shorter(status, folder: _place is not null && _search.Length == 0));
+            return;
+        }
+
+        if (Waits(status))
+        {
+            _status.Hide();
+            _scroll.Visibility = Visibility.Collapsed;
+            _columnHeader.Visibility = Visibility.Collapsed;
+            _itemsKey = string.Empty;
             return;
         }
 
         if (status != FolderListingStatus.Ok)
         {
             ShowMessage(status is FolderListingStatus.Loading or FolderListingStatus.Empty ? StatusKind.Empty : StatusKind.Problem,
-                _source.Message(status));
+                _source.Message(status),
+                FileMessages.Shorter(status, folder: _place is not null),
+                status == FolderListingStatus.NotFound && _config.Use.HasFlag(FileListUse.Edit)
+                    ? new ItemStateAction(FolderStr.Folder_Choose.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Folder }
+                    : null);
             return;
         }
 
@@ -540,7 +536,7 @@ internal partial class FolderView
         }
         else if (plan is not null && !FolderForms.IsMarks(plan.Form) && _source.More(_total - _shown.Count) is { } more)
         {
-            _tail = MoreRow(more.Text, more.Open);
+            _tail = MoreRow(more.Text, more.Tip, more.Open);
         }
 
         if (_tail is not null)
@@ -610,9 +606,9 @@ internal partial class FolderView
     /// [S-1334] [S-6714] [S-15779] The kit's state row where the first item would be (the folder's glyph for a plain state, the
     /// warning for a problem), the list's rows under it kept empty at their one size: the face stays, why in one line (WR-10).
     /// </summary>
-    private void ShowMessage(StatusKind kind, string text)
+    private void ShowMessage(StatusKind kind, string text, IReadOnlyList<string> shorter, ItemStateAction? way = null)
     {
-        _status.Show(text, offerAccounts: false, problem: kind == StatusKind.Problem);
+        _status.Show(new ItemListState(kind, Glyphs.Folder, text, way) { Shorter = shorter });
         _scroll.Visibility = Visibility.Collapsed;
         _columnHeader.Visibility = Visibility.Collapsed;
         _itemsKey = string.Empty;
@@ -673,7 +669,6 @@ internal partial class FolderView
     /// </summary>
     private ItemVisual BuildRow(FolderEntry entry, int index, FolderPlan? plan, DateTimeOffset now)
     {
-        var columns = plan?.Columns ?? [];
         var details = _config.Style == FolderStyle.Details;
         var density = _config.Drawn();
         var icon = IconBox(entry, details ? FolderLayout.Lead : ItemLeads.Side(ItemLeadKind.Picture, density));
@@ -681,38 +676,16 @@ internal partial class FolderView
         // [S-17332] [S-16976] The file's icon slot (loaded and primed below) in its lead.
         var view = new ItemView(_widgetHost, details ? ItemStyle.Table : ItemDensities.Style(density), listed: true) { Divided = index >= (plan?.Lanes ?? 1) };
         view.Lead.Own = (_, _) => new Grid { Children = { icon } };
-        var lead = new ItemLead(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, Key: entry.FullPath);
-
-        if (details)
+        var facts = details ? null : FactsOf(entry, now);
+        if (facts is null)
         {
-            // [S-1320] [S-16976] The chosen columns after the name as the row's cells, each its worst-case width, the last on
-            // the row's end ([S-6411]); [S-1324] the cloud state a 16 glyph, its column kept blank for a local item.
-            var cells = new ItemCell[columns.Count];
-            for (var c = 0; c < columns.Count; c++)
-            {
-                var column = columns[c];
-                var end = FolderColumns.AlignsRight(column, last: c == columns.Count - 1);
-                cells[c] = column == FolderColumn.Cloud
-                    ? new ItemCell(string.Empty, CloudBadges.State(entry.Attributes) is var state && state != CloudState.None ? CloudGlyph(state) : string.Empty, end)
-                    : new ItemCell(CellText(entry, column, now), End: end);
-            }
-
             view.Show(
-                new Item(entry.FullPath, FileNamesDisplay(entry), lead) { Cells = cells },
-                new ItemDraw([], default, Columns: TableColumns(columns), Inner: TableInner()));
+                new Item(entry.FullPath, FileNamesDisplay(entry), LeadOf(entry)) { Cells = CellsOf(entry, now) },
+                new ItemDraw([], default, Columns: plan?.Table ?? [], Inner: TableInner()));
         }
         else
         {
-            var modified = plan?.Modified == true ? FolderFormatting.Modified(entry.Modified, now) : null;
-            var item = new Item(
-                entry.FullPath,
-                FileNamesDisplay(entry),
-                lead,
-                density == ItemDensity.Compact ? string.Empty : _source.Under(entry),
-                modified is { Length: > 0 } ? ItemEnd.Text(modified) with { Large = density == ItemDensity.Compact } : null);
-
-            // [S-21592] What a file says on its lines; its icon stays in a narrow card.
-            view.Show(item with { Lines = ItemLines.Of(item, density, []) with { Lead = ItemLeadKind.Picture, KeepsLead = true } }, new ItemDraw([], default));
+            view.Show(RowOf(entry, index, facts), new ItemDraw([], default));
         }
 
         var name = view.TitleText;
@@ -732,7 +705,8 @@ internal partial class FolderView
             Content = view,
             Icon = icon,
             Name = name,
-            Table = details ? (view, columns) : null,
+            Row = view,
+            Facts = facts,
         };
 
         WidgetItems.Mark(visual.Root); // [S-814] a press here is the item's, not the background's
@@ -749,52 +723,213 @@ internal partial class FolderView
             ? $"{entry.FullPath}{Environment.NewLine}{CloudBadges.Describe(cloud)}"
             : entry.FullPath;
 
+    private static ItemLead LeadOf(FolderEntry entry) => new(entry.IsDirectory ? Glyphs.Folder : Glyphs.File, Key: entry.FullPath);
+
+    /// <summary>[S-22200] What a list's item says of a file.</summary>
+    private FileFacts FactsOf(FolderEntry entry, DateTimeOffset now)
+    {
+        var modified = _plan?.Modified == true ? FolderFormatting.Modified(entry.Modified, now) : string.Empty;
+        var scattered = _place is null;
+        return new FileFacts(
+            scattered && modified.Length > 0 ? FileTimes.Brief(entry.Modified, now) : modified,
+            SizeOf(entry),
+            scattered ? _source.FolderOf(entry) : string.Empty,
+            scattered ? _source.PathOf(entry) : string.Empty,
+            modified,
+            CloudBadges.State(entry.Attributes) == CloudState.CloudOnly ? CloudBadges.Describe(CloudState.CloudOnly) : string.Empty)
+        {
+            Hold = modified.Length == 0 ? string.Empty : scattered ? FileTimes.Ages() : FileTimes.Dates(),
+            SizeHold = FileItems.Sizes(Strings.Current, !scattered, _widgetHost.FileIcons.CountCap),
+        };
+    }
+
+    /// <summary>[S-22200] A file as the one list item, in the item size and the width of its column.</summary>
+    private Item RowOf(FolderEntry entry, int index, FileFacts facts)
+    {
+        var density = _config.Drawn();
+        var scattered = _place is null;
+        return new Item(entry.FullPath, FileNamesDisplay(entry), LeadOf(entry), End: FileItems.End(facts, scattered, density), Strong: IsStrong(index))
+        {
+            Lines = FileItems.Lines(facts, scattered, density, _area.Width / Math.Max(1, _plan?.Lanes ?? 1)),
+        };
+    }
+
+    /// <summary>The file opened last, where the list says it first.</summary>
+    private bool IsStrong(int index) => index == 0 && _config is { DatesOpening: true, Sort: FolderSort.Modified, Descending: true };
+
+    /// <summary>A file's size, or how many items a folder has; null while that is not counted yet.</summary>
+    private string? SizeOf(FolderEntry entry) => entry.IsDirectory
+        ? CountOf(entry) is var (known, count) && known ? FileItems.Items(count, _widgetHost.FileIcons.CountCap) ?? string.Empty : null
+        : FolderFormatting.Size(entry);
+
+    /// <summary>What each folder in the list was counted to (null: it could not be), kept over a redraw so its line does not empty.</summary>
+    private readonly Dictionary<string, int?> _counts = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>[S-11850] The sample's own counts, by a folder's name: its folders are empty on the disk.</summary>
+    private IReadOnlyDictionary<string, int>? _sampleCounts;
+
+    private (bool Known, int? Count) CountOf(FolderEntry entry)
+        => _sampleCounts is { } sample ? (true, sample.TryGetValue(entry.Name, out var held) ? held : null)
+            : (_counts.TryGetValue(entry.FullPath, out var count), count);
+
+    /// <summary>[S-22205] What a row says of time and size, written again where it reads otherwise now: nothing is built or moved.</summary>
+    private void Reword(ItemVisual visual, DateTimeOffset now)
+    {
+        if (visual.Row is not { } row || _renaming is not null)
+        {
+            return;
+        }
+
+        if (visual.Facts is not { } facts)
+        {
+            for (var i = 0; i < _config.DetailColumns.Count; i++)
+            {
+                row.SetCell(i, CellText(visual.Entry, _config.DetailColumns[i], now));
+            }
+        }
+        else if (FactsOf(visual.Entry, now) is var next && next != facts)
+        {
+            visual.Facts = next;
+            row.Show(RowOf(visual.Entry, visual.Index, next), new ItemDraw([], default));
+        }
+    }
+
+    /// <summary>[S-22205] Time went on: every age and date in sight, the phrase and the small card.</summary>
+    private void OnAged()
+    {
+        if (_detached || _source.Snapshot.Status != FolderListingStatus.Ok)
+        {
+            return;
+        }
+
+        _renderedAt = _source.Now;
+        foreach (var visual in _visuals)
+        {
+            Reword(visual, _renderedAt);
+        }
+
+        ApplyHeader();
+        ShowFace();
+    }
+
+    /// <summary>[S-22208] Whether a list that is being read says nothing yet: its title bar alone for a second, then that it loads.</summary>
+    private bool Waits(FolderListingStatus status)
+    {
+        if (status != FolderListingStatus.Loading)
+        {
+            _wait?.Stop();
+            _waited = false;
+            return false;
+        }
+
+        if (_waited)
+        {
+            return false;
+        }
+
+        if (_wait is null)
+        {
+            _wait = DispatcherQueue.CreateTimer();
+            _wait.Interval = TimeSpan.FromSeconds(1);
+            _wait.IsRepeating = false;
+            _wait.Tick += (_, _) =>
+            {
+                _waited = true;
+                if (!_detached && _source.Snapshot.Status == FolderListingStatus.Loading)
+                {
+                    Render();
+                }
+            };
+        }
+
+        if (!_wait.IsRunning)
+        {
+            _wait.Start();
+        }
+
+        return true;
+    }
+
+    private Microsoft.UI.Dispatching.DispatcherQueueTimer? _wait;
+    private bool _waited;
+
+    /// <summary>[S-1320] [S-16976] A table row's cells, one for each chosen column; the last that stands ends the row ([S-6411]).</summary>
+    private ItemCell[] CellsOf(FolderEntry entry, DateTimeOffset now)
+    {
+        var last = _plan?.Table is { Count: > 0 } table ? table[^1].Cell : -1;
+        return [.. _config.DetailColumns.Select((column, i) => new ItemCell(
+            CellText(entry, column, now),
+            column == FolderColumn.Cloud ? CloudBadges.State(entry.Attributes) == CloudState.CloudOnly ? Glyphs.Cloudy : string.Empty : null,
+            FolderColumns.AlignsRight(column, last: i == last)))];
+    }
+
     /// <summary>[S-16976] The table row's width inside its side insets: the card's, the rows running edge to edge.</summary>
     private double TableInner() => Math.Max(0, _area.Width - (2 * FamilySpace.Inset));
 
-    /// <summary>[S-16976] The details' columns, every row's and the titles' the same: the lead, the name, each chosen column at its width.</summary>
-    private IReadOnlyList<ItemColumn> TableColumns(IReadOnlyList<FolderColumn> columns)
-        => ItemTable.Cells(TableInner(), lead: true, [.. columns.Select(c => FolderColumns.Width(c, _typeWidth))]);
+    private readonly TextRuler _ruler = new();
 
-    /// <summary>[S-20843] How wide the longest type in the list is written: its column's width, 0 in a list that shows none.</summary>
-    private double _typeWidth;
+    /// <summary>[S-22206] How wide the table's longest name is, and what the longest value or title of each chosen column needs.</summary>
+    private double _nameWidth;
 
-    private double WidestType()
+    private readonly Dictionary<FolderColumn, double> _widths = [];
+
+    private void MeasureTable()
     {
-        if (_config.Style != FolderStyle.Details || !_config.DetailColumns.Contains(FolderColumn.Type))
+        _widths.Clear();
+        _nameWidth = 0;
+        if (_config.Style != FolderStyle.Details)
         {
-            return 0;
+            return;
         }
 
-        var text = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
-        var widest = 0.0;
-        foreach (var name in _shown.Select(_widgetHost.FileIcons.TypeName).Distinct(StringComparer.Ordinal))
+        var now = _source.Now;
+        _nameWidth = Widest(_shown.Select(FileNamesDisplay), FamilyType.Body);
+        foreach (var column in _config.DetailColumns)
         {
-            text.Text = name;
-            text.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-            widest = Math.Max(widest, text.DesiredSize.Width);
+            var title = _ruler.Wide(TitleOf(column), FamilyType.Caption);
+            _widths[column] = column switch
+            {
+                // A column with nothing to say is none.
+                FolderColumn.Cloud => _shown.Any(e => CloudBadges.State(e.Attributes) == CloudState.CloudOnly) ? FolderColumns.Width(column) : 0,
+                FolderColumn.Git when _place?.Git is null => 0,
+                FolderColumn.Folder => title,
+                _ => Math.Max(title, Widest(_shown.Select(e => CellText(e, column, now)), FamilyType.Caption)),
+            };
         }
 
-        // One spare: a cell a hair narrower than its text cuts it.
-        return widest > 0 ? widest + 1 : 0;
+        // The longest by its letters are the few worth measuring: a list may hold a thousand.
+        double Widest(IEnumerable<string> texts, TypeStep step)
+            => texts.Distinct(StringComparer.Ordinal).OrderByDescending(HeroFit.Ems).Take(Measured).Select(t => _ruler.Wide(t, step)).DefaultIfEmpty().Max();
     }
+
+    /// <summary>How many of a column's texts are measured for its widest.</summary>
+    private const int Measured = 8;
+
+    /// <summary>What <paramref name="column"/> takes: what it keeps at least, more where a value needs it; 0: it has nothing to say.</summary>
+    private double ColumnWidth(FolderColumn column)
+        => _widths.TryGetValue(column, out var needs) && needs > 0 ? Math.Max(FolderColumns.Width(column, _area.Width >= FolderColumns.PathFrom), needs)
+            : 0;
+
+    /// <summary>A column's title, with the order's arrow where the list stands by it.</summary>
+    private string TitleOf(FolderColumn column) => Ordered(FolderColumns.Title(column, _config.DatesOpening), SortOf(column));
+
+    private string Ordered(string title, FolderSort? sort) => sort is { } by && by == _config.Sort ? $"{title} {(_config.Descending ? "↓" : "↑")}" : title;
+
+    private static FolderSort? SortOf(FolderColumn column) => column switch
+    {
+        FolderColumn.Size => FolderSort.Size,
+        FolderColumn.Modified => FolderSort.Modified,
+        _ => null,
+    };
 
     private string CellText(FolderEntry entry, FolderColumn column, DateTimeOffset now) => column switch
     {
-        FolderColumn.Size => FolderFormatting.Size(entry),
+        FolderColumn.Size => SizeOf(entry) ?? string.Empty,
         FolderColumn.Modified => FolderFormatting.Modified(entry.Modified, now),
         FolderColumn.Type => _widgetHost.FileIcons.TypeName(entry),
         FolderColumn.Git => GitCode(entry),
-        FolderColumn.Folder => _source.FolderOf(entry),
+        FolderColumn.Folder => _source.PathOf(entry) is var path && _area.Width >= FolderColumns.PathFrom && _ruler.Wide(path, FamilyType.Caption) <= ColumnWidth(FolderColumn.Folder) ? path : _source.FolderOf(entry),
         _ => string.Empty,
-    };
-
-    private static string CloudGlyph(CloudState state) => state switch
-    {
-        CloudState.CloudOnly => Glyphs.Cloudy,
-        CloudState.Pinned => Glyphs.CheckCircleSolid,
-        CloudState.Synced => Glyphs.CheckCircle,
-        _ => Glyphs.Cloudy,
     };
 
     private string GitCode(FolderEntry entry)
@@ -812,7 +947,10 @@ internal partial class FolderView
     {
         foreach (var visual in _visuals)
         {
-            visual.SetCell(FolderColumn.Git, GitCode(visual.Entry));
+            if (visual.Facts is null)
+            {
+                Reword(visual, _renderedAt);
+            }
         }
     }
 
@@ -821,16 +959,16 @@ internal partial class FolderView
 
     /// <summary>
     /// The row after the last file: the "+N more" past the render cap that opens the folder in Explorer, where all of it is,
-    /// or what else the source says there ([S-20268]). The item base's row (the list's in its density, else the one-line
-    /// row), its words secondary; one that opens something has its glyph leading and is lit under the pointer.
+    /// or what else the source says there ([S-20268]). One Caption line where the names start; one that opens something is lit under the pointer.
     /// </summary>
-    private Border MoreRow(string text, Action? open)
+    private Border MoreRow(string text, string tip, Action? open)
     {
-        var list = _config.Style == FolderStyle.List;
-        var view = new ItemView(_widgetHost, list ? ItemDensities.Style(_config.Drawn()) : ItemStyle.ColumnList, listed: true) { Divided = _plan?.Grid is null && _visuals.Count > 0 };
-        view.Show(new Item("more", text, new ItemLead(open is null ? Glyphs.Info : Glyphs.OpenExternal), Muted: true), new ItemDraw([], default));
-        var row = new Border { Child = view, Height = list ? _rowPitch : FolderLayout.RowHeight };
-        ToolTipService.SetToolTip(row, text);
+        var words = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, text);
+        words.VerticalAlignment = VerticalAlignment.Center;
+        words.TextTrimming = TextTrimming.CharacterEllipsis;
+        var start = _plan?.Grid is null ? FolderLayout.NameStartOf(_config) + FamilySpace.Inset : FamilySpace.Inset;
+        var row = new Border { Child = words, Height = FolderLayout.RowHeight, Padding = new Thickness(start, 0, FamilySpace.Inset, 0) };
+        ToolTipService.SetToolTip(row, tip.Length > 0 ? tip : text);
         if (open is null)
         {
             return row;
@@ -937,8 +1075,11 @@ internal partial class FolderView
 
     private int IconPixels(double size) => (int)Math.Round(size * (XamlRoot?.RasterizationScale ?? 1.0));
 
+    /// <summary>[S-22207] The part of a row's picture its round corner is.</summary>
+    private const double ThumbnailCorner = 8;
+
     /// <summary>
-    /// Icons, thumbnails (grid views) and item counts, each set when it arrives — on the items of the
+    /// Icons, thumbnails and item counts, each set when it arrives — on the items of the
     /// render that asked for it, never on a later render's.
     /// </summary>
     private async void LoadImages(int generation, double scale, int from)
@@ -946,8 +1087,7 @@ internal partial class FolderView
         try
         {
             var visuals = _visuals.Skip(from).ToArray();
-            var thumbnails = _plan?.Grid is not null;
-            var counts = _plan?.Columns.Contains(FolderColumn.ItemCount) == true;
+            var counts = _plan?.Grid is null && _sampleCounts is null;
 
             foreach (var visual in visuals)
             {
@@ -973,9 +1113,16 @@ internal partial class FolderView
                     }
                 }
 
-                if (thumbnails && await _widgetHost.FileIcons.ThumbnailAsync(visual.Entry, pixels).ConfigureAwait(true) is { } thumb
+                if (await _widgetHost.FileIcons.ThumbnailAsync(visual.Entry, pixels).ConfigureAwait(true) is { } thumb
                     && generation == _renderGeneration)
                 {
+                    if (!visual.Tile)
+                    {
+                        // [S-22207] A row's picture is a square cut from the middle, its corners round.
+                        visual.Icon.Image.Stretch = Stretch.UniformToFill;
+                        visual.Icon.CornerRadius = new CornerRadius(visual.Icon.Side / ThumbnailCorner);
+                    }
+
                     visual.Icon.Show(thumb);
                 }
 
@@ -985,7 +1132,8 @@ internal partial class FolderView
 
                     if (generation == _renderGeneration)
                     {
-                        visual.SetCell(FolderColumn.ItemCount, FolderFormatting.ItemCount(count, _widgetHost.FileIcons.CountCap));
+                        _counts[visual.Entry.FullPath] = count;
+                        Reword(visual, _renderedAt);
                     }
                 }
             }
@@ -1010,7 +1158,7 @@ internal partial class FolderView
         }
 
         // [S-16976] The titles over the table row's own columns: the name's over the title, each column's over its cell.
-        var columns = TableColumns(plan.Columns);
+        var columns = plan.Table;
         var inner = TableInner();
         foreach (var column in columns)
         {
@@ -1018,17 +1166,10 @@ internal partial class FolderView
             {
                 AddHeaderCell(Str.Folder_ColName.Text(), column, inner, FolderSort.Name, TextAlignment.Left);
             }
-            else if (column.Cell >= 0 && column.Cell < plan.Columns.Count)
+            else if (column.Cell >= 0)
             {
-                var of = plan.Columns[column.Cell];
-                FolderSort? sort = of switch
-                {
-                    FolderColumn.Size => FolderSort.Size,
-                    FolderColumn.Modified => FolderSort.Modified,
-                    _ => null,
-                };
-
-                AddHeaderCell(FolderColumns.Title(of, _config.DatesOpening), column, inner, sort, FolderColumns.AlignsRight(of, last: column.Cell == plan.Columns.Count - 1) ? TextAlignment.Right : TextAlignment.Left);
+                var of = _config.DetailColumns[column.Cell];
+                AddHeaderCell(FolderColumns.Title(of, _config.DatesOpening), column, inner, SortOf(of), FolderColumns.AlignsRight(of, last: column == columns[^1]) ? TextAlignment.Right : TextAlignment.Left);
             }
         }
     }
@@ -1036,14 +1177,13 @@ internal partial class FolderView
     /// <summary>A column title (Caption, secondary); a sortable one sorts on click and turns the order round on a second ([S-1322]).</summary>
     private void AddHeaderCell(string title, ItemColumn column, double inner, FolderSort? sort, TextAlignment alignment)
     {
-        var text = Family.Text(FamilyType.Caption, ColourRole.TextSecondary,
-            sort is { } s && s == _config.Sort ? $"{title} {(_config.Descending ? "↓" : "↑")}" : title);
+        var text = Family.Text(FamilyType.Caption, ColourRole.TextSecondary, Ordered(title, sort));
         text.TextAlignment = alignment;
         text.HorizontalAlignment = alignment == TextAlignment.Right ? HorizontalAlignment.Right : HorizontalAlignment.Left;
 
         // [S-12815] The titles stand on their band's foot, right over the first row (WR-1: nothing between the first item
         // and what stands over it), as the kit's table titles do.
-        text.VerticalAlignment = VerticalAlignment.Bottom;
+        text.VerticalAlignment = VerticalAlignment.Center;
 
         var cell = new Border
         {

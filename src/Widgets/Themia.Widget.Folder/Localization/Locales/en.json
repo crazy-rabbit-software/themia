@@ -10,11 +10,22 @@
     "fileQuery.files.invalid",
     "fileQuery.files.tooLong",
     "fileQuery.files.tooMany",
+    "fileQuery.inFolder",
+    "fileQuery.inFolders",
+    "fileQuery.kind.excel",
+    "fileQuery.kind.jpg",
+    "fileQuery.kind.other",
+    "fileQuery.kind.pdf",
+    "fileQuery.kind.png",
+    "fileQuery.kind.powerPoint",
+    "fileQuery.kind.text",
+    "fileQuery.kind.word",
     "fileQuery.label",
     "fileQuery.lookIn",
     "fileQuery.lookIn.add",
     "fileQuery.lookIn.empty",
     "fileQuery.missing",
+    "fileQuery.missing.one",
     "fileQuery.missing.tip",
     "fileQuery.more",
     "fileQuery.nothing",
@@ -22,6 +33,13 @@
     "fileQuery.setup",
     "fileQuery.setup.files",
     "fileQuery.setup.folders",
+    "folder.changedToday",
+    "folder.choose",
+    "folder.empty",
+    "folder.items",
+    "folder.items.many",
+    "folder.items.none",
+    "folder.notFound",
     "folder.settings.path",
     "recentFiles.source"
   ],
@@ -37,7 +55,6 @@
   "styles.folder.label": "Folder",
   "widgetsB.folder.colCloud": "Cloud",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Items",
   "widgetsB.folder.gitClean": "Branch {branch}: no changes",
   "widgetsB.folder.gitCounts": "Branch {branch}: {staged} staged, {modified} modified, {deleted} deleted, {untracked} untracked, {conflicted} conflicted",
   "widgetsB.folder.homeTip": "Back to the widget's folder",
@@ -99,5 +116,32 @@
     "other": "{count} folders not found"
   },
   "fileQuery.missing.tip": "A folder it looks in is not there now. The files are from the others.",
-  "fileQuery.subfolders": "Include subfolders"
+  "fileQuery.subfolders": "Include subfolders",
+  "folder.changedToday": {
+    "one": "{files} changed today",
+    "other": "{files} changed today"
+  },
+  "folder.empty": "This folder is empty",
+  "folder.items": {
+    "one": "{items} item",
+    "other": "{items} items"
+  },
+  "folder.items.many": "{count}+ items",
+  "folder.items.none": "Empty",
+  "folder.choose": "Choose a folder",
+  "folder.notFound": "The folder {folder} was not found",
+  "fileQuery.inFolder": "{files} in {folder}",
+  "fileQuery.inFolders": {
+    "one": "{files} in {count} folder",
+    "other": "{files} in {count} folders"
+  },
+  "fileQuery.kind.powerPoint": "PowerPoint files",
+  "fileQuery.kind.excel": "Excel files",
+  "fileQuery.kind.word": "Word files",
+  "fileQuery.kind.pdf": "PDF files",
+  "fileQuery.kind.text": "Text files",
+  "fileQuery.kind.jpg": "JPG files",
+  "fileQuery.kind.png": "PNG files",
+  "fileQuery.kind.other": "{extension} files",
+  "fileQuery.missing.one": "{folder} was not found"
 }

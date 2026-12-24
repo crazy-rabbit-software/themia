@@ -10,7 +10,6 @@
   "styles.folder.label": "Cartella",
   "widgetsB.folder.colCloud": "Cloud",
   "widgetsB.folder.colGit": "Git",
-  "widgetsB.folder.colItems": "Elem.",
   "widgetsB.folder.gitClean": "Branch {branch}: nessuna modifica",
   "widgetsB.folder.gitCounts": "Branch {branch}: {staged} in stage, {modified} modificati, {deleted} eliminati, {untracked} non tracciati, {conflicted} in conflitto",
   "widgetsB.folder.homeTip": "Torna alla cartella del widget",

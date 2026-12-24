@@ -18,7 +18,7 @@ public sealed class FileListMessageTests
     };
 
     [Theory]
-    [InlineData("folder", "This folder is empty.")]
+    [InlineData("folder", "This folder is empty")]
     [InlineData("recentFiles", "Nothing opened recently")]
     [InlineData("fileQuery", "No file matches")]
     public void S1334_an_empty_list_says_its_sources_own_reason(string kind, string sentence)
