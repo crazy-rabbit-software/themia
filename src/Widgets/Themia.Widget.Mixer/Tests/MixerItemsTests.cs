@@ -339,4 +339,11 @@ public sealed class MixerItemsTests
     [InlineData(99, true)]
     [InlineData(100, false)]
     public void S21021_a_card_under_100_high_keeps_to_the_apps_that_are_heard(double height, bool heard) => Assert.Equal(heard, MixerCard.OnlyHeard(height));
+
+    [Theory]
+    [InlineData(0, false)]
+    [InlineData(100, true)]
+    [InlineData(149, true)]
+    [InlineData(150, false)]
+    public void S21021_a_card_under_150_wide_draws_compact_lines(double width, bool lines) => Assert.Equal(lines, MixerCard.OnlyLines(width));
 }
