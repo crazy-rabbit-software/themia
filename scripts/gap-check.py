@@ -114,6 +114,7 @@ GRAPHS = set()
 NOT_GRAPHS = {'habitHistory'}
 EDGE = 0.5  # DIP: layout rounding
 PIXELS = 1.4  # DIP: two pixels at 150 %, a letter's blurred side
+LINE = 60  # DIP: the one-line card, whose content a larger one keeps in its top as it stands there
 SMALL_FACE = 100  # DIP: under this wide a lone button stands in the middle
 
 
@@ -365,7 +366,8 @@ def placed(kind, layout, measured, w, h, plot):
     if laid:
         first = min(top, min(i['y'] - d for i, d in laid)), min(foot, min(h - i['y'] - i['h'] - d for i, d in laid))
         last = min(left, min(i['x'] - d for i, d in laid)), min(right, min(w - i['x'] - i['w'] - d for i, d in laid))
-    if first[0] > sizing.inset_at(h) + TOLERANCE and not (plot and foot <= EDGE) and not alike(top, foot, h) and not alike(*first, h):
+    if first[0] > sizing.inset_at(h) + TOLERANCE and not (plot and foot <= EDGE) and not alike(top, foot, h) and not alike(*first, h) \
+            and abs(first[0] - (LINE - (h - first[1]))) > TOLERANCE:
         found.append(f'content neither from the top nor in the middle {top:.1f}/{foot:.1f}')
     align = layout.get('align', 'center') if layout else 'center'
     if align != 'center':  # [S-6583] the alignment its person set
@@ -660,6 +662,8 @@ def self_test():
         ('a line from the inset, its letters 5 under its top', card(240, 120, 17.3, 72, 12, 90,
                                                                     ink=[{'t': 'TextBlock', 'x': 12, 'y': 12, 'w': 90, 'h': 20}]), [], False),
         ('a glyph in its faint disc', card(240, 120, 20, 76, 20, 130, ink=[{'t': 'FontIcon', 'x': 20, 'y': 20, 'w': 16, 'h': 16}]), [], False),
+        ('one line in the middle of the top 60', card(240, 120, 24.7, 80.7, 12, 90,
+                                                      ink=[{'t': 'TextBlock', 'x': 12, 'y': 20, 'w': 90, 'h': 20}]), [], False),
         ('content low in its card', card(300, 100, 40, 12, 12, 40), [], True),
         ('content off its left', card(300, 100, 12, 12, 80, 12), [], True),
         ('a graph a gap under its item', card(300, 120, 12, 0, 12, 12, items=[{'x': 0, 'y': 0, 'w': 300, 'h': 60}],
