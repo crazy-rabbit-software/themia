@@ -1710,8 +1710,8 @@ One frame for the cards that answer a question from data over time (the weather,
   widest that could stand in its place (`AnswerText.Holding`: the seven weekdays, every band, the coldest reading), so a card never changes its form
   with today's value; the wording is drawn as it is. The end of the sentence never goes while the
   figure stays: where it gives way to its short form beside a kept figure (with no bar `NarrowAnswer`, then `AnswerElse`), the line under it is `NarrowLine`
-  ("Air is poor  72 / Until tonight"). The whole sentence is tried first at every width; a strip has the short one until the whole one's line fits
-  too, for the two together say more. An old reading's glyph never costs the short form its subject: it goes to the end of the line under it. Wherever the figure does not stand (a strip, a row or a block under 260 or with no room beside the sentence, a
+  ("Air is poor  72 / Until tonight"). The whole sentence is tried first at every width; a strip and a block have the short one until the whole one's line fits
+  too (in a block beside the figure's name), for the two together say more. A row writes the figure's name into it only where a block that wide has room for the name. An old reading's glyph never costs the short form its subject: it goes to the end of the line under it. Wherever the figure does not stand (a strip, a row or a block under 260 or with no room beside the sentence, a
   panel with no room for a row) the line is `NarrowLine` first, which may say it, then the usual one. The figure's own line (`FigureLines`) is said shorter
   before the line beside it is; it goes only for another line, never for none.
   A kind may draw a line of marks (`MarkLine`, 12 high in the air card) right under the answer: in a block and a panel, and in a row whose end has no

@@ -308,6 +308,38 @@ public sealed class AnswerPlanTests
     }
 
     [Fact]
+    public void S21181_a_wider_strip_keeps_the_line_and_a_block_the_figures_name()
+    {
+        AnswerSheet Card(string line, string end) => new()
+        {
+            Answer = ["Air is good until 11 AM"],
+            AnswerElse = ["Good"],
+            NarrowAnswer = ["Air is good", "Good air"],
+            Line = [line],
+            NarrowLine = [end],
+            Figure = "12",
+            FigureLines = ["EU index"],
+            RowFigure = new AnswerText(new AnswerRun("12"), new AnswerRun(" EU index", ColourRole.TextSecondary, false, AnswerType.Caption)),
+            KeepsFigure = true,
+            RowMark = (80, 8),
+        };
+
+        // The usual line is shorter than the one that says the end: the whole sentence waits until it stands beside it.
+        var strip = Enumerable.Range(160, 440).Select(w => Said(Card("Then fair", "Fair from 11 AM"), w, 20).Contains("Then fair") || Said(Card("Then fair", "Fair from 11 AM"), w, 20).Contains("Fair from 11 AM")).ToList();
+        Assert.True(strip.IndexOf(true) >= 0 && strip.Skip(strip.IndexOf(true)).All(s => s), $"from {160 + strip.IndexOf(true)}, not at {160 + strip.LastIndexOf(false)}");
+
+        for (var width = 160; width <= 600; width++)
+        {
+            var card = Card("Fair in the late evening", "Fair this evening");
+            bool Named(int height) => Said(card, width, height).Any(w => w.Contains("EU index", StringComparison.Ordinal));
+            Assert.True(!Named(90) || Named(100), $"{width}: {string.Join(" / ", Said(card, width, 90))}, higher {string.Join(" / ", Said(card, width, 100))}");
+        }
+
+        static List<string> Said(AnswerSheet sheet, int width, int height)
+            => [.. AnswerPlan.Lay(sheet, new AnswerBox(width, height, 0), Measure).Pieces.Where(p => p.Text is not null).Select(p => p.Text!.Words)];
+    }
+
+    [Fact]
     public void S21182_the_marks_stand_before_the_graph()
     {
         bool Has(double width, double height, AnswerPart part, double bar = 0) => AnswerPlan.Lay(Air("Friday", "Fair"), new AnswerBox(width, height, bar), Measure).Pieces.Any(p => p.Part == part);
