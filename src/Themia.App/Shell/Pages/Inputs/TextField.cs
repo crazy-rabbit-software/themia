@@ -73,8 +73,7 @@ internal static class TextField
 
         void Keep()
         {
-            // A box of several lines breaks them with carriage returns; what is kept breaks them with line feeds.
-            var typed = (edit.Lines ? box.Text.ReplaceLineEndings("\n") : box.Text).Trim();
+            var typed = TypedText.Of(box.Text, edit.Lines).Trim();
             if (typed == edit.Initial)
             {
                 return;
@@ -99,7 +98,7 @@ internal static class TextField
                     Keep();
                     e.Handled = true;
                     break;
-                case VirtualKey.Escape when box.Text != edit.Initial:
+                case VirtualKey.Escape when TypedText.Changed(box.Text, edit.Initial, edit.Lines):
                     box.Text = edit.Initial;
                     page.Refused.Remove(row.Key);
                     e.Handled = true;
