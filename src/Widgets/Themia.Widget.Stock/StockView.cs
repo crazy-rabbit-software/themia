@@ -121,7 +121,10 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     /// <summary>[S-21120] The body's slot: the whole card where the title bar gave way in a small one, and the body then says the name.</summary>
     private void Stand(WidgetArea slot)
-        => _face.Named = _config.Head.Place == HeadPlace.Hidden || (_area.IsMeasured && slot.Height < _area.Height);
+    {
+        _face.Hidden = _config.Head.Place == HeadPlace.Hidden;
+        _face.Named = _config.Head.Place == HeadPlace.Hidden || (_area.IsMeasured && slot.Height < _area.Height);
+    }
 
     public void ApplyConfig(WidgetConfig config)
     {
