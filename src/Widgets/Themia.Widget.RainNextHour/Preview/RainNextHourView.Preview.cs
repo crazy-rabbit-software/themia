@@ -1,5 +1,6 @@
 using Themia.App.Services.Web;
 using Themia.App.Shell.Gallery;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Samples;
 
@@ -9,13 +10,16 @@ namespace Themia.App.Widgets;
 /// Debug renders only ([S-1917], [S-2052]): <c>sample</c> is the nowcast's sample, rain on its way (<see cref="ShowSampleAsync"/>); <c>now</c>
 /// raining and stopping within the hour; <c>on</c> rain for the whole window; <c>heavy</c> a downpour on its way; <c>dry</c> two dry hours;
 /// <c>noDays</c> dry with the days not there; <c>stale</c> the sample kept through a failed refresh; <c>loading</c>, <c>offline</c> nothing held
-/// yet; <c>failed</c> the service out of reach. Nothing needs a place, the network or the sync.
+/// yet; <c>failed</c> the service out of reach; <c>noPlace</c> no place set. Nothing else needs a place, the network or the sync.
 /// </summary>
 internal sealed partial class RainNextHourView : IWidgetPreviewState
 {
     private static readonly double[] Raining = [0.7, 0.7, 0.6, 0.4, 0.1, 0, 0, 0, 0, 0];
 
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "now", "on", "heavy", "dry", "noDays", "stale", "loading", "offline", "failed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "now", "on", "heavy", "dry", "noDays", "stale", "loading", "offline", "failed", "noPlace"];
+
+    /// <summary>The state's own config where it is one the card would set up (its place cleared).</summary>
+    public WidgetConfig? DrawnConfig { get; private set; }
 
     public Task ShowPreviewStateAsync(string state)
     {
@@ -23,6 +27,9 @@ internal sealed partial class RainNextHourView : IWidgetPreviewState
         IReadOnlyList<ForecastDay> dryToday = [.. SampleWeather.Days(7).Select((d, i) => i == 0 ? d with { Code = 3, Precipitation = 0, PrecipitationChance = 10 } : d)];
         switch (state)
         {
+            case "noPlace":
+                ApplyConfig(DrawnConfig = new RainNextHourConfig());
+                break;
             case "sample":
                 return ShowSampleAsync();
             case "now":
