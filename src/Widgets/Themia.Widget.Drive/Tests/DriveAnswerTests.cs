@@ -23,8 +23,8 @@ public sealed class DriveAnswerTests
     {
         var c = Of(System, System);
         Assert.Equal(("System (C:)", "C:"), (c.Title, c.ShortTitle));
-        Assert.Equal(("419 GB free", "419 GB", "55%", "of 931 GB", "512 GB used"), (c.Lead, c.Free, c.Share, c.Whole, c.Taken));
-        Assert.Equal(["free, 55% used", "45% free", "free"], c.Under);
+        Assert.Equal(("419 GB free", "419 GB", "45%", "of 931 GB", "512 GB used"), (c.Lead, c.Free, c.Share, c.Whole, c.Taken));
+        Assert.Equal(["45% free", "free"], c.Under);
         Assert.Equal(0.55, c.Used);
         Assert.Empty(c.Why);
     }

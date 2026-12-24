@@ -31,7 +31,7 @@ public sealed class DriveTests
     {
         var facts = Facts(System, Pc);
         Assert.Equal(("System (C:)", "C:"), (facts.Title, facts.ShortTitles[0]));
-        Assert.Equal(("419 GB free", "419 GB", "55%"), (Said(facts.Lead), Said(facts.ShortLead), Said([facts.Figure])));
+        Assert.Equal(("419 GB free", "419 GB", "45%"), (Said(facts.Lead), Said(facts.ShortLead), Said([facts.Figure])));
         Assert.Equal(("of 931 GB", "512 GB used"), (facts.Contexts[0].Text, facts.Asides[0].Text));
         Assert.True(facts.TrackInCard);
         Assert.Null(facts.Plot);
@@ -101,7 +101,7 @@ public sealed class DriveTests
     public void S21454_a_larger_card_never_says_less()
         => MeterWalk.NeverSaysLess(
             Facts(System, Pc), static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize,
-            ("name", ["C:"]), ("share", ["55", "45"]), ("free", ["419 GB"]), ("whole", ["931"]), ("used", ["512"]), ("first", ["(G:)", "G:"]), ("second", ["(D:)", "D:"]), ("track", ["(picture)"]));
+            ("name", ["C:"]), ("share", ["45"]), ("free", ["419 GB"]), ("whole", ["931"]), ("used", ["512"]), ("first", ["(G:)", "G:"]), ("second", ["(D:)", "D:"]), ("track", ["(picture)"]));
 
     /// <summary>[S-20959] A share's whole path pushes out neither the amount nor the reason.</summary>
     [Fact]
@@ -110,7 +110,7 @@ public sealed class DriveTests
         const string Share = @"\\archive-server\photographs and recordings";
         MeterWalk.NeverSaysLess(
             Facts(new DriveEntry("P:\\", VolumeKind.Network, DriveState.Ready, string.Empty, "NTFS", 3726 * Gb, 1201 * Gb, Share), Pc), static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize,
-            ("name", ["P:", "photographs"]), ("share", ["68", "32"]), ("free", ["1.2 TB"]), ("track", ["(picture)"]));
+            ("name", ["P:", "photographs"]), ("share", ["32"]), ("free", ["1.2 TB"]), ("track", ["(picture)"]));
         MeterWalk.NeverSaysLess(
             Facts(new DriveEntry("P:\\", VolumeKind.Network, DriveState.Disconnected, Share: Share), Pc), static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize,
             ("name", ["P:", "photographs"]), ("nothing", ["--", "isconnected"]), ("why", ["isconnected"]));
@@ -118,7 +118,30 @@ public sealed class DriveTests
 
     [Fact]
     public void S21454_under_its_free_space_a_share_always_says_whose_it_is()
-        => Assert.Equal(["free, 55% used", "45% free", "free"], Facts(System, Pc).ShortLeadContexts.Select(c => c.Text));
+        => Assert.Equal(["45% free", "free"], Facts(System, Pc).ShortLeadContexts.Select(c => c.Text));
+
+    /// <summary>A card and the next larger one never say the two sides of one share: "55%", then "45% free".</summary>
+    [Fact]
+    public void S21454_in_every_box_its_figure_is_what_is_free()
+    {
+        var facts = Facts(System, Pc);
+        for (var width = 20; width <= 800; width += 10)
+        {
+            for (var height = 20; height <= 800; height += 10)
+            {
+                foreach (var bar in width >= 100 && height >= 90 ? new[] { 0.0, 32 } : [0.0])
+                {
+                    var face = MeterLayout.Fit(facts, new MeterRoom(width, height, bar), static (text, step) => HeroFit.Ems(text) * MeterSteps.Of(step).FontSize);
+                    var texts = face.Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text))).ToList();
+                    Assert.True(texts.Any(t => t.StartsWith("45", StringComparison.Ordinal) || t.StartsWith("419 GB", StringComparison.Ordinal)), $"{width}x{height}: {string.Join(" / ", texts)}");
+                    Assert.DoesNotContain(texts, t => t.Contains("55", StringComparison.Ordinal));
+                }
+            }
+        }
+
+        // Rolled up too.
+        Assert.All(MeterLayout.Overview(facts).Words, w => Assert.DoesNotContain("55", string.Concat(w.Select(r => r.Text)), StringComparison.Ordinal));
+    }
 
     [Fact]
     public void S21454_a_new_card_is_the_meters() => Assert.Equal(new SizeDip(300, 130), ModuleCatalog.Of(new WidgetId("drive")).Sizing(new DriveConfig()).Natural);

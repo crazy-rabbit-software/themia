@@ -25,11 +25,11 @@ public static class DriveFacts
             };
         }
 
-        // Every live figure at its widest, so the card's form never follows it: three digits free, a whole share used.
+        // Every live figure at its widest, so the card's form never follows it: three digits free, a whole share.
         var (most, whole) = (Widest(locale), Formatting.Percent(locale, 1));
-        string[] under = [DriveStr.Drive_Under_FreeUsed.Format(locale, ("percent", whole)), DriveStr.Drive_Under_Free.Format(locale, ("percent", whole)), .. answer.Under.Skip(2)];
+        string[] under = [DriveStr.Drive_Under_Free.Format(locale, ("percent", whole)), .. answer.Under.Skip(1)];
         MeterWord Held(MeterWord figure, MeterWord widest) => figure with { Held = widest.Value, HeldUnit = widest.Unit };
-        return new MeterFacts(answer.Title, MeterWords.ShareFigure(locale, used))
+        return new MeterFacts(answer.Title, MeterWords.ShareFigure(locale, 1 - used))
         {
             ShortTitles = brief,
             Role = answer.Warning ?? ColourRole.TextPrimary,
@@ -37,9 +37,10 @@ public static class DriveFacts
             ShortLead = [Held(MeterWord.Of(answer.Free), MeterWord.Of(most))],
             ShortLeadContexts = [.. answer.Under.Zip(under, static (text, widest) => new MeterWording(text, FigureTemplate.Of(widest)))],
             FigureAtEnd = true,
-            ShareName = DriveStr.Drive_Share_Used.Text(locale),
+
+            // The figures all say what is free; a track fills with what is used, as every track does.
             Share = used,
-            SmallContexts = [new MeterWording(answer.Lead, DriveStr.Drive_Lead_Free.Format(locale, ("space", most)))],
+            SmallContexts = [new MeterWording(answer.Lead, DriveStr.Drive_Lead_Free.Format(locale, ("space", most))), answer.Under[^1]],
             Contexts = [answer.Whole],
             Asides = [new MeterWording(answer.Taken, DriveStr.Drive_Context_Used.Format(locale, ("space", most)))],
             AsideStays = true,
@@ -47,7 +48,7 @@ public static class DriveFacts
             TrackInCard = true,
             Programs = [.. answer.Others.Select(d => Row(d) with { Held = most })],
             ProgramsTitles = [DriveStr.Drive_Others_Title.Text(locale), DriveStr.Drive_Others_Short.Text(locale)],
-            Tooltip = ReadingTexts.Values([answer.Title, answer.Lead, answer.Whole, answer.Taken, answer.Share]),
+            Tooltip = ReadingTexts.Values([answer.Title, answer.Lead, answer.Whole, answer.Taken, answer.Under[0]]),
         };
     }
 
