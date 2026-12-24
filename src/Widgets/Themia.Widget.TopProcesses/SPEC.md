@@ -78,3 +78,5 @@ and on a system process for the notice).
 - **[S-22184]** **In a card too small for its title bar and items** (`ProcessFace`; the shared small forms, [S-22110]): the heaviest program and the figure
   it is ranked by, in Dense the other figure under them; a larger card never says less of it ([S-22111]); from ten percent on the least box says the share without its decimal. Tests
   `ProcessFaceTests.S22184_`.
+- **[S-22186]** **A render's processes are made up and nobody is asked about them**: a sample has no process id and says that it has no executable
+  (`SampleRows`), for `ProcessApps` asks Windows for the program behind an id and would draw this PC's. Tests `ProcessItemsTests.S22186_`.
