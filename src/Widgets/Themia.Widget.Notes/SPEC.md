@@ -35,7 +35,7 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 - **[S-21721]** **A small note** (`NoteForms`, `NoteSmallView`): under 60 wide "3 left" or its number alone; under 30 high, and under 60 high, one line: the name, the
   open tasks after it, "3 left" at its end (under 160 wide the name and the number); 60 to 89 high from 100 wide two lines, "3 left" beside
   them, or first on the second where the name needs the room; 60 to 99 wide "3 left", or the name and the number where both stand, over the open tasks; from 90 high
-  under 160 wide the name, "3 left" and the open tasks. A task there stands whole on as many lines as it needs, the last on those left; a
+  under 160 wide the name, "3 left" and the open tasks. The lines stand 8 from the edge, 4 under 70 wide. A task there stands whole on as many lines as it needs, the last on those left; a
   name of which not five letters stand gives its place to what is left. From 160 × 90 the title bar stands: with less than 100 under it
   only the open tasks, 20 each, still ticked by their rings; else the whole note, scrolled. A note with no open task shows its first lines
   there (a done task never, it would read as one to do) and no count; without a name's room its first letter. A click opens the text
