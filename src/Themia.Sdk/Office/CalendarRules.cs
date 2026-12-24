@@ -465,93 +465,6 @@ public static class CalendarRules
         return groups;
     }
 
-    /// <summary>
-    /// [S-571] The part of an event an agenda row on <paramref name="day"/> shows: the event cut to
-    /// that local day, so a timed event running over several days reads 18:00–00:00, then all day,
-    /// then 00:00–10:00 rather than repeating its first start under every heading. All-day events
-    /// and timed ones covering the whole day are <see cref="AgendaTime.WholeDay"/>.
-    /// </summary>
-    public static AgendaTime AgendaSpan(CalendarEvent item, DateOnly day, TimeZoneInfo zone)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-
-        if (item.AllDay)
-        {
-            return new AgendaTime(item.Start, item.End, WholeDay: true);
-        }
-
-        var dayStart = CalendarDays.LocalMidnight(day, zone);
-        var dayEnd = CalendarDays.LocalMidnight(day.AddDays(1), zone);
-        var start = item.Start > dayStart ? item.Start : dayStart;
-        var end = item.End > item.Start && item.End > dayEnd ? dayEnd : item.End;
-
-        return new AgendaTime(start, end, item.Start <= dayStart && item.End >= dayEnd);
-    }
-
-    // ---- layout ------------------------------------------------------------------------------
-
-    /// <summary>
-    /// [S-573] Side-by-side lanes for overlapping timed events in the day view, so none hides
-    /// another. Each run of mutually-overlapping events shares one column count; touching events
-    /// (one ends as the next starts) do not overlap. Results are in input order.
-    /// </summary>
-    public static IReadOnlyList<(int Column, int Columns)> Lanes(IReadOnlyList<(long Start, long End)> spans)
-    {
-        var n = spans.Count;
-        var result = new (int, int)[n];
-        var order = Enumerable.Range(0, n).OrderBy(i => spans[i].Start).ThenBy(i => spans[i].End).ToList();
-
-        var group = new List<int>();
-        var columnEnds = new List<long>();
-        var columnOf = new int[n];
-        var groupEnd = long.MinValue;
-
-        void Flush()
-        {
-            foreach (var i in group)
-            {
-                result[i] = (columnOf[i], columnEnds.Count);
-            }
-
-            group.Clear();
-            columnEnds.Clear();
-            groupEnd = long.MinValue;
-        }
-
-        foreach (var i in order)
-        {
-            var (start, end) = spans[i];
-
-            if (group.Count > 0 && start >= groupEnd)
-            {
-                Flush();
-            }
-
-            var column = columnEnds.FindIndex(e => e <= start);
-            if (column < 0)
-            {
-                column = columnEnds.Count;
-                columnEnds.Add(end);
-            }
-            else
-            {
-                columnEnds[column] = end;
-            }
-
-            columnOf[i] = column;
-            group.Add(i);
-            groupEnd = Math.Max(groupEnd, end);
-        }
-
-        Flush();
-        return result;
-    }
-
-    /// <summary>The first and last hour the day timeline draws (7:00 to 22:00, as the original).</summary>
-    public const int TimelineFirstHour = 7;
-
-    public const int TimelineEndHour = 22;
-
     // ---- provider datetimes ------------------------------------------------------------------
 
     /// <summary>
@@ -621,23 +534,4 @@ public static class CalendarRules
                 ? day
                 : null;
     }
-}
-
-/// <summary>[S-571] What an agenda row's time column reads for one day of an event.</summary>
-/// <param name="Start">The start on that day (the day's midnight when it began earlier).</param>
-/// <param name="End">The end on that day (the next midnight when it runs on).</param>
-/// <param name="WholeDay">All-day, or a timed event covering the whole day: the row says "All day".</param>
-public readonly record struct AgendaTime(DateTimeOffset Start, DateTimeOffset End, bool WholeDay);
-
-/// <summary>[S-572] How much a month cell can show of its day's events.</summary>
-public enum MonthDensity
-{
-    /// <summary>Event chips with titles, then "+N".</summary>
-    Chips,
-
-    /// <summary>Up to three coloured dots, plus a muted one for more.</summary>
-    Dots,
-
-    /// <summary>Only the number; a day with events has it in the strong weight.</summary>
-    Number,
 }

@@ -168,17 +168,6 @@ public sealed class CalendarDaysTests
         Assert.All(Enumerable.Range(from, 200), w => Assert.True(KitDays.Dated(Locale.En, w)));
     }
 
-    [Theory]
-    [InlineData(0, true, true, 1, false, false)]
-    [InlineData(1, true, true, 1, false, false)]
-    [InlineData(2, true, true, 1, true, false)]
-    [InlineData(3, true, true, 2, true, false)]
-    [InlineData(3, false, true, 1, true, true)]
-    [InlineData(4, true, true, 2, true, true)]
-    [InlineData(4, true, false, 2, true, false)]
-    public void S2717_a_timed_block_shows_title_time_second_title_line_then_where(int lines, bool wraps, bool meta, int titleLines, bool time, bool where)
-        => Assert.Equal((titleLines, time, where), CalendarFit.BlockParts(lines, wraps, meta));
-
     [Fact]
     public void S2717_the_agenda_columns_height_counts_rows_and_headings_at_one_line()
     {
@@ -187,7 +176,4 @@ public sealed class CalendarDaysTests
         Assert.Equal(40 + 40 + 32 + 40, KitPages.ColumnHeight(K(days), 0, 3, 32, 40, firstHeading: false));
         Assert.Equal(32 + 40 + 32 + 40, KitPages.ColumnHeight(K(days), 3, 9, 32, 40, firstHeading: true));
     }
-
-    // ---- [S-2718] the day's span bars --------------------------------------------------------------
-
 }

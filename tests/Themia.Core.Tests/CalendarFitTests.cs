@@ -22,10 +22,6 @@ public sealed class CalendarFitTests
 
     private static readonly DateOnly Monday = new(2026, 9, 28);
 
-    // ---- [S-2702] month ----------------------------------------------------------------------------
-
-    // The tiers' month boxes: the card less its 16 inset either side, the header and the bottom inset.
-
     // ---- [S-2703] bars -----------------------------------------------------------------------------
 
     [Fact]
@@ -42,9 +38,6 @@ public sealed class CalendarFitTests
         Assert.False(t.ContinuesBefore || t.ContinuesAfter);
         Assert.Equal(0, bars.Single(b => b.Item.Event!.Id == "mon").Lane);
         Assert.Equal(1, bars.Single(b => b.Item.Event!.Id == "wed").Lane);
-        Assert.Equal(2, CalendarFit.LaneCount(bars));
-        Assert.Equal(1, CalendarFit.Hidden(bars, column: 2, lines: 1));
-        Assert.Equal(0, CalendarFit.Hidden(bars, column: 1, lines: 1));
     }
 
     [Fact]
@@ -85,52 +78,7 @@ public sealed class CalendarFitTests
         Assert.Equal(first.AddDays(9), CalendarFit.ChosenDay(first.AddDays(9), first.AddDays(7), 7, today));
     }
 
-    // ---- [S-2705] hours ----------------------------------------------------------------------------
-
-    [Fact]
-    public void S2705_EventHoursAndTheFocusFollowTheDaysEvents()
-    {
-        var early = Timed("early", At(Today, 5, 30), TimeSpan.FromHours(1));
-        var night = Timed("night", At(Today, 21), TimeSpan.FromHours(4));
-        Assert.Equal((5, 24), CalendarFit.EventHours([early, night], Today, Plus2));
-
-        var over = Timed("over", At(Today, 8), TimeSpan.FromHours(1));
-        var later = Timed("later", At(Today, 13), TimeSpan.FromHours(1));
-        var now = At(Today, 10);
-        Assert.Equal(13, CalendarFit.FocusHour([over, later], Today, Today, now, Plus2));
-        Assert.Equal(8, CalendarFit.FocusHour([later, over], Today, Today.AddDays(-1), now, Plus2));
-        Assert.Equal(10, CalendarFit.FocusHour([], Today, Today, now, Plus2));
-        Assert.Equal(10, CalendarFit.FocusHour([over], Today, Today, now, Plus2)); // all behind: now
-        Assert.Equal(0, CalendarFit.FocusHour([Timed("x", At(Today.AddDays(-1), 22), TimeSpan.FromHours(4))], Today, Today.AddDays(5), now, Plus2));
-    }
-
-    [Fact]
-    public void S2705_PlaceClipsToTheWindowAndDropsWhatIsOutside()
-    {
-        var window = new HourWindow(7, 15, 40);
-        var (top, height) = CalendarFit.Place(At(Today, 9), At(Today, 10), Today, Plus2, window)!.Value;
-        Assert.Equal(2.0 / 15, top, 6);
-        Assert.Equal(1.0 / 15, height, 6);
-
-        Assert.Null(CalendarFit.Place(At(Today, 5), At(Today, 5, 10), Today, Plus2, window));
-
-        var (clippedTop, clipped) = CalendarFit.Place(At(Today, 6, 30), At(Today, 8), Today, Plus2, window)!.Value;
-        Assert.Equal(0, clippedTop);
-        Assert.Equal(1.0 / 15, clipped, 6);
-    }
-
     // ---- [S-2707] year -----------------------------------------------------------------------------
-
-    [Theory]
-    [InlineData(10, 12, 1)]
-    [InlineData(10, 3, 9)]
-    [InlineData(12, 3, 10)]
-    [InlineData(1, 6, 1)]
-    [InlineData(10, 6, 7)]
-    [InlineData(10, 2, 10)]
-    [InlineData(10, 1, 10)]
-    public void S2707_FewerMonthsSitAroundTheCurrentOneInsideItsYear(int month, int months, int first)
-        => Assert.Equal(first, CalendarFit.FirstMonth(new DateOnly(2026, month, 4), months));
 
     [Fact]
     public void S2707_AMiniMonthHasItsOwnDaysOnly()

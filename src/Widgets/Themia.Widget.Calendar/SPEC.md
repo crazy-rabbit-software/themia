@@ -46,8 +46,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   band line for the all-day items (its item's bar, or chips shared among several, "+N"; a day without
   gives that line to its hours): the band's row (12 + its line and 4) + the hours, 240..480 wide (a new one
   300). The hours are the wanted day (07-22 widened to its
-  events) where it is no longer, else that many from just before the next event or now
-  (`CalendarFit.HoursOf`).
+  events) where it is no longer, else that many from just before the next event or now.
 - **[S-15671]** *(Retired: the day's field, [S-21886].)* *(The last hour is no longer cut by the foot: [S-20822].)* **The day's hours are its items** (docs/WIDGET-RULES.md WR-3..WR-6; owner, 2026-11-20: "they should just
   keep their size and the last item will be cutoff to some extent then"): from the card's top edge (under a state's row,
   right under it) the band's row when the day has all-day items (`CalendarSizing.DayBandRow`: the inset, its line and 4,
@@ -72,7 +71,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   the month that an event lasts whole has that event's line (`LinkEvent`); a mark of booked time is no one event's and dims.
 - **[S-15792]** *(Retired by [S-17681]: a dots month never turns to chips.)* **Chips only where they clearly read** (WR-9: "A day cell keeps its small marks until it clearly holds a
   readable chip line"; replaces [S-15782]'s 56, which a second audit read as too early, titles of three to six
-  letters): a dots month shows chips from two chip lines in a column of 100 (`CalendarFit.ChipTimeFrom`: a chip's start
+  letters): a dots month shows chips from two chip lines in a column of 100 (a chip's start
   and a title of words), a month with titles from one line in that column; narrower, both keep their dots. Tests
   `MonthLayoutTests.S14101_S15792_`.
 - **[S-15794]** *(Retired 2026-12-23 by [S-21822], which holds the same of its steps.)*
@@ -91,7 +90,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   longer share the card nor scale up with it.)*
 - **[S-16448]** *(Retired by [S-17681] for the dots month; the Events style's least column is where a chip reads, [S-17794].)* **Chips only where they read** (WR-9, owner 2026-11-20: "the calendar shows the individual events too early,
   the items should stay small for a little longer"): a month shows its events as chips only in columns of 130 or more
-  (`CalendarFit.ChipReadsFrom`: a start and about ten letters of a title in Caption; at 100 a chip read "09:00 Stand…"),
+  (a start and about ten letters of a title in Caption; at 100 a chip read "09:00 Stand…"),
   its dots narrower; a new month with titles is 130 a column. Test `MonthLayoutTests.S16448_`.
 - **[S-16449]** *(Retired 2026-12-24: no calendar draws dots; a day's mark is [S-21823]'s, a week's day its track, [S-21890].)*
 - **[S-16443]** *(Retired by [S-20230]: the state stands in the head, over every face alike.)* **The period's line carries the state from the first draw** (WR-9, WR-10): whether the line or the kit's
@@ -170,8 +169,7 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   with the view's other calendars and kept across pages ([S-3624]).
 - **[S-2700]** *(Its layout is its kind's since [S-17683].)* A calendar widget draws its own span at every size. The month and the week strip have the chosen
   day's events with them where the card has the room, the year what comes ([S-21821], [S-21834], [S-21836]).
-- **[S-2706]** Day: the all-day band's shared line ([S-2718]) splits its width in chips of at least
-  56 px, the rest "+N" (on hover); a day with nothing says "No events today".
+- **[S-2706]** *(Retired 2026-12-24 with the all-day band: [S-21886].)*
 - **[S-2708]** Month names in the year are short ("Sep", `LocaleFormat.MonthName`); the current month's strong.
 - **[S-3606]** Debug renders: `--render widget Calendar <out> --style month|week|day|year|agenda
   --state sample|selected|linked|days` for each style: the fixed sample (two calendars, a one-day and a four-day all-day event, a trip across a

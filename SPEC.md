@@ -6015,8 +6015,7 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
   cells) plus a muted one; on the smallest the number alone, strong when the day has something.
   Today is the accent's round pill under its number. A birthday's mark is the tertiary role, never
   the caution colour (it is not a state).
-- **[S-573]** Day: an all-day band (all-day and multi-day events, birthdays, as span bars, [S-2718])
-  and a timeline of the hours that fit ([S-2705]), overlapping events in side-by-side lanes. Not scrolled.
+- **[S-573]** *(Retired 2026-12-24: the day is its field, [S-21886].)*
 - **[S-574]** *(Retired: a layout never falls back to another, [S-2700].)*
 - **[S-575]** Birthdays (when `showBirthdays`) come from Microsoft (`/me/contacts` `birthday`) and
   Google (People `birthdays`) accounts, held for a day. 29 February falls on the 28th in other
@@ -6491,8 +6490,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
 - **[S-14812]** **Counts that follow the card are every item it reaches** ([S-14410], [S-14502], [S-14810]). How many
   days, hours, laps, lines or columns a card shows is every one its box reaches at the item's one size
   (`ItemSize.Count`), the last cut: the forecast's days (rows down to the card's foot, whole columns of them from 600 wide, [S-21213]; the curve's
-  days share its width, [S-21215]), the calendar's hours (each
-  its optimal, `CalendarFit.HoursOf` takes the hour's size, not the room), the week planner's days (200 each, from the
+  days share its width, [S-21215]), the week planner's days (200 each, from the
   card's left edge) and lines, the stopwatch's laps, screen time's apps, the contacts grid's lines (its cells their own
   size, every column the width reaches, the last cut, [S-14816]). The month's seven columns share the card's width
   (`ItemSize.Columns`, [S-12832]). Tests `ForecastPlanTests`,
@@ -7869,12 +7867,7 @@ partial per layout), `CalendarData.cs` (the data seam), `ContactsView.cs`.
   column's timed events as chips (time over title), then "+N". All of this from 96 px columns only:
   narrower, a column holds marks and the chosen day's events are rows under the week (the widget's
   SPEC, [S-2281]..[S-2285]).
-- **[S-2705]** *(How many hours is the config's since [S-11543] (`CalendarFit.HoursOf`); the wanted day, the focus, the labels and the now-line stand.)* Hours (`CalendarFit.Hours`): the day wanted is 07–22, widened to every timed event of
-  the day(s) drawn. When it fits at ≥20 px an hour it is drawn whole, a tall box widening it toward
-  midnight rather than stretch an hour past 48 px; else as many whole hours as fit, starting an hour
-  before the focus (today: the next event still to end, else now; another day: its first event, else 08:00). Hours fill
-  the box exactly; hour labels read "07:00", or "07" in a day under 160 px. Today has an accent
-  now-line. Events outside the window are on the day's hover.
+- **[S-2705]** *(Retired 2026-12-24: a day's and a week's hours are their boards', [S-21886], [S-21893].)*
 - **[S-2707]** *(Its arrangements by size retired by [S-11542]: twelve months, 4 × 3, as large as the card; the marks stand.)* Year (`CalendarFit.Year`): twelve small months in the arrangement of 4×3, 3×4, 6×2,
   2×6, 12×1 or 1×12 with the largest day cell, preferring cells that hold numbers (a caption line)
   and then a weekday row; under 4 px it falls back to 6, 4, 3, 2 or 1 months around the current one
@@ -7882,10 +7875,7 @@ partial per layout), `CalendarData.cs` (the data seam), `ContactsView.cs`.
   the accent). Number cells: today the accent disc, a day with something a strong number over a
   2 px stripe of its first item's colour, the selected day ringed (a hairline). Square cells: filled
   with that colour, today ringed. Every day's items on hover. XS shows two months, the rest twelve.
-- **[S-2709]** Agenda pages (`CalendarFit.AgendaPages`): whole rows of one height per render (a
-  wrapped title's second line aside, [S-2717]), a day's heading before its first row and again atop a
-  column that starts mid-day; pages fill the columns in turn and always advance. Back / forward show
-  only where there is a page; Home is the first.
+- **[S-2709]** *(Retired 2026-12-24: the agenda's list scrolls, [S-21898].)*
 - **[S-2710]** Key map (`CalendarFit.Key`), every layout: Left / Right and Page Up / Page Down step
   the layout's unit (month, week, day, year, agenda page); Up / Down the cursor day a week (month,
   week); Home today; Enter the cursor day's first event (the agenda page's first; none in the year).
@@ -7896,17 +7886,8 @@ partial per layout), `CalendarData.cs` (the data seam), `ContactsView.cs`.
   dated heading the language writes (every weekday and month, `AgendaHeadingDated`), the two named
   days carry their date too ("Today · Sun, Oct 4"); else the word alone (concise first), so the
   date never comes and goes with the day of the week.
-- **[S-2717]** Long titles wrap in a timeline block: it takes a second line where a title runs past its
-  one (word wrap, an ellipsis after the second), spending its whole caption lines on the title, its
-  time, the title's second line, then where and who (`CalendarFit.BlockParts`). Week, month and band
-  chips stay one line; the week chips' share of a column's leftover
-  room (`Disclosure.SecondLines`) had no caller left and went with [S-11800].
-- **[S-2718]** *(One band line since [S-11543]: its item's bar, or chips shared among several; the bar's look stands.)* The day's all-day band (`CalendarFit.DayBand`): each all-day or multi-day item and
-  birthday is a full-width span bar a body line tall (with room around it), up to three, as long as
-  the timeline keeps three hours. Its colour runs along the leading edge; an item that began before
-  the day or runs past it is squared off with a chevron on that side, and from 200 px names its days
-  ("Oct 6 – Oct 9"). Items past the bars share the last line ([S-2706]); a box too short for one bar
-  keeps the one shared chip line, and one too short for that has no band (the hover lists them).
+- **[S-2717]** *(Retired 2026-12-24 with the timeline's blocks: [S-21886], [S-21893].)*
+- **[S-2718]** *(Retired 2026-12-24: the all-day events are the board's line, [S-21886].)*
 - **[S-2719]** Week days (`CalendarRules.WeekFirst`, `WeekStep`): the week shows as many day columns as its card's
   width holds ([S-3637], `CalendarSizing.WeekDaysIn`) from the first day of the week or from today. Its periods are laid end to end from
   today (from today) or from the start of today's week, one step apart: its own length from today,
