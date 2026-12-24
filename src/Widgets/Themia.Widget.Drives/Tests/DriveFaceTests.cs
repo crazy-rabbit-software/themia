@@ -58,14 +58,26 @@ public sealed class DriveFaceTests
                 foreach (var (rates, graph) in new (DiskRates?, bool)[] { (null, false), (new DiskRates(3.4 * Mb, 0), true) })
                 {
                     var item = DriveRows.Of(locale, drive, style, rates);
+                    Item Item(double width) => DriveRows.Of(locale, drive, style, rates, roomy: DriveRows.Roomy(locale, [drive, System], style, width, ListWalk.Measure));
                     var percent = drive.UsedFraction is { } share ? ReadoutRules.Split(Formatting.Percent(locale, share)).Value : item.End!.Value;
-                    ListWalk.Contain($"{drive.Root} {locale} {style} {rates?.Read}", DriveFace.Of(locale, [drive, System], style), _ => item, style, DriveRows.Shape([], style, graph), [item.Title, drive.Letter],
+                    ListWalk.Contain($"{drive.Root} {locale} {style} {rates?.Read}", DriveFace.Of(locale, [drive, System], style), Item, style, DriveRows.Shape([], style, graph), [item.Title, drive.Letter],
                         new("how full", percent),
                         new("the word full", DrivesStr.Drives_Row_Full.Format(locale, ("percent", string.Empty)).Trim()),
                         new("what is free", Formatting.Bytes(locale, drive.Kind == VolumeKind.Optical ? drive.Total : drive.Free)),
+                        new("of how much", drive.Kind == VolumeKind.Optical ? "-" : Formatting.Bytes(locale, drive.Total)),
                         new("what it does", DriveRows.Activity(locale, rates) ?? "-"));
                 }
             }
+        }
+    }
+
+    [Fact]
+    public void S22160_a_regular_item_says_how_full_the_drive_is_at_every_width()
+    {
+        for (var width = 110; width <= 800; width += 10)
+        {
+            var lay = ListWalk.Lay(DriveRows.Of(Locale.En, Games, ItemStyle.List, roomy: false), ItemStyle.List, width);
+            Assert.True(lay.Bar is not null || lay.Pieces.Any(p => p.Words.Text.Contains("95%", StringComparison.Ordinal)), $"{width}");
         }
     }
 
@@ -93,6 +105,6 @@ public sealed class DriveFaceTests
     {
         DriveEntry Used(ulong percent, string label) => Games with { Total = 1000 * Gb, Free = (100 - percent) * 10 * Gb, Label = label };
         var rate = new DiskRates(1024 * 1024, 0);
-        ListWalk.Same("drive", style, [.. new[] { Used(3, "K"), Used(100, "K"), Used(50, new string('a', 60)) }.SelectMany(d => new[] { rate, rate with { Read = 888.0 * 1024 * 1024 } }.Select(r => (Func<double, Item>)(_ => DriveRows.Of(Locale.En, d, style, r))))]);
+        ListWalk.Same("drive", style, [.. new[] { Used(3, "K"), Used(100, "K"), Used(50, new string('a', 60)) }.SelectMany(d => new[] { rate, rate with { Read = 888.0 * 1024 * 1024 } }.Select(r => (Func<double, Item>)(width => DriveRows.Of(Locale.En, d, style, r, roomy: DriveRows.Roomy(Locale.En, [d], style, width, ListWalk.Measure)))))]);
     }
 }

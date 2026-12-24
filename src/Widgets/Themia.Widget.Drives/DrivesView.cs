@@ -47,6 +47,10 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
     private IWidgetSurface? _surface;
     private DrivesConfig _config = new();
 
+    /// <summary>The list's width, and whether its items have room for more beside their space ([S-22187]).</summary>
+    private double _width = ItemLayout.ColumnLeast;
+    private bool _roomy;
+
     /// <summary>[S-17423] What the config lists: its kinds of drive, why none, its glyph.</summary>
     private DriveListKind Kind => DriveListKinds.Of(_config.Shows);
 
@@ -114,7 +118,26 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         Show();
     }
 
-    public void ApplySize(WidgetArea area) => _list.Size(_frame.Size(area));
+    public void ApplySize(WidgetArea area)
+    {
+        var body = _frame.Size(area);
+        _width = body.IsMeasured ? body.Width : ItemLayout.ColumnLeast;
+        _list.Size(body);
+        if (Listed() is { Count: > 0 } drives && Roomy(drives) != _roomy)
+        {
+            Show();
+        }
+    }
+
+    /// <summary>[S-22187] Whether the items of a list of <paramref name="drives"/> have room for more beside their space.</summary>
+    private bool Roomy(IReadOnlyList<DriveEntry> drives)
+    {
+        var style = ((IItemList)_config).Arrangement;
+        return DriveRows.Roomy(Strings.Current, drives, style, DriveRows.ItemWidth(_width, DriveRows.Shape(_config.HiddenParts, style, _config.Charts)), ItemRuler.Measure, _config.HiddenParts);
+    }
+
+    /// <summary>The drives the config shows, in its order; none before the first walk.</summary>
+    private IReadOnlyList<DriveEntry> Listed() => _held is null && !_host.Drives.HasValue ? [] : DrivesRules.Arrange(_held ?? _host.Drives.Drives, Kind, _config);
 
     public bool HandleKey(WidgetKey key) => !_frame.TakesNoKeys && _list.HandleKey(key);
 
@@ -145,13 +168,17 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         }
 
         var locale = Strings.Current;
-        var drives = DrivesRules.Arrange(_held ?? _host.Drives.Drives, Kind, _config);
+        var drives = Listed();
 
-        // [S-20411] Rolled up, the head says how many there are.
-        _frame.Head.Overview(Kind.Glyph, drives.Count, static n => DrivesStr.Drives_Head_Count.Plural(n));
-        _frame.Head.CountPhrase(DriveRows.Phrase(locale, drives));
+        // [S-20411] [S-22188] Rolled up, the head says what is wrong, else how the first drive stands.
+        var rolled = DriveRows.Rolled(locale, drives);
+        _frame.Head.Overview(rolled.Words, held: rolled.Held);
+        _frame.Head.Phrase = DriveRows.Phrase(locale, drives);
+        _frame.Head.PhraseFigure = DriveRows.PhraseBrief(locale, drives);
         _list.PartTitle = ItemMenuLines.DevicePartName;
-        _list.Fields = DriveRows.Fields(locale, _config.Shows != DrivesShows.NetworkDrives);
+
+        // No titles over a message: there is no table.
+        _list.Fields = drives.Count > 0 ? DriveRows.Fields(locale, _config.Shows != DrivesShows.NetworkDrives) : [];
         var shape = DriveRows.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement, _config.Charts);
         var stock = _held is not null || _host.IsPreview;
         if (drives.Count > 0)
@@ -160,7 +187,8 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
             var style = ((IItemList)_config).Arrangement;
             _small.Show(DriveFace.Of(locale, drives, style, Kind.Glyph));
             ShowCourse(locale, drives);
-            _list.Show([.. drives.Select(d => DriveRows.Of(locale, d, style, RatesOf(d), _config.HiddenParts))], _config, DriveRows.Parts, shape, stock);
+            _roomy = Roomy(drives);
+            _list.Show([.. drives.Select(d => DriveRows.Of(locale, d, style, RatesOf(d), _config.HiddenParts, _roomy))], _config, DriveRows.Parts, shape, stock);
         }
         else
         {

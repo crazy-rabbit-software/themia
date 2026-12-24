@@ -36,7 +36,8 @@ public static class DriveRows
     /// without figures says what it is and why, without a bar.
     /// </summary>
     /// <param name="rates">What it reads and writes now; null: not known.</param>
-    public static Item Of(Locale locale, DriveEntry drive, ItemStyle style, DiskRates? rates = null, IReadOnlyCollection<ItemPart>? hidden = null)
+    /// <param name="roomy">Whether it has room for more beside its space (<see cref="Roomy"/>): a Regular item what it does now, a Dense one its bar.</param>
+    public static Item Of(Locale locale, DriveEntry drive, ItemStyle style, DiskRates? rates = null, IReadOnlyCollection<ItemPart>? hidden = null, bool roomy = true)
     {
         ArgumentNullException.ThrowIfNull(drive);
         var item = DeviceItems.Drive(locale, drive);
@@ -60,35 +61,69 @@ public static class DriveRows
         var size = Formatting.Bytes(locale, drive.Total);
 
         // Its place is the widest it gets as the drive fills, so no part comes or goes with the figure.
-        var fills = drive with { Free = Math.Min(drive.Total, FreeWidest) };
+        var fills = Fills(drive);
         var brief = disc
             ? new ItemFact(DrivesStr.Drives_Row_Disc.Format(locale, ("size", size))) { Uncut = true }
             : new ItemFact(Free(locale, drive)) { Uncut = true, Hold = Free(locale, fills) };
         ItemFact[] space = disc ? [brief, new ItemFact(size) { Uncut = true }] : [new ItemFact(DriveRules.SpaceLine(locale, drive)) { Hold = DriveRules.SpaceLine(locale, fills) }, brief];
         var activity = Activity(locale, rates) is { } now ? new ItemFact(now) { Hold = ActivityHeld(locale) } : null;
         var percent = Formatting.Percent(locale, share);
+
+        // Without its bar the figure warns by itself.
+        var barless = style == ItemStyle.DenseList && !roomy;
         var worded = Full(locale, percent);
         var widest = Full(locale, Formatting.Percent(locale, 1));
         var lines = style switch
         {
             ItemStyle.ColumnList => new ItemLines { Also = brief },
             ItemStyle.DenseList => new ItemLines { Second = new ItemLine(space) },
-            _ => new ItemLines { Third = new ItemLine(space, activity), Slim = new ItemLines { Lead = ItemLeadKind.Picture, Second = new ItemLine(space) } },
+            _ => new ItemLines { Third = new ItemLine(space, roomy ? activity : null), Slim = new ItemLines { Lead = ItemLeadKind.Picture, Second = new ItemLine(space) } },
         };
         return DeviceItems.Without(
             item with
             {
-                End = style == ItemStyle.List ? ItemEnd.Reading(worded.Value, worded.Unit) with { Hold = widest.Value + ReadoutRules.Behind(widest.Unit) } : item.End,
-                Bar = disc ? item.Bar! with { Role = ColourRole.Accent } : item.Bar,
+                End = style == ItemStyle.List ? ItemEnd.Reading(worded.Value, worded.Unit) with { Hold = widest.Value + ReadoutRules.Behind(widest.Unit) } : barless ? ItemRows.EndOf(item with { Bar = Bar(item.Bar!) }, []) : item.End,
+                Bar = barless ? null : Bar(item.Bar!),
                 Facts = [.. new[] { brief, activity }.OfType<ItemFact>()],
                 Lines = lines with { Lead = ItemLeadKind.Picture },
                 Cells = Cells(locale, drive, rates),
             },
             hidden);
+
+        ItemBar Bar(ItemBar bar) => disc ? bar with { Role = ColourRole.Accent } : bar;
+    }
+
+    /// <summary>
+    /// [S-22187] Whether the items of a list of <paramref name="drives"/> in <paramref name="style"/>, each <paramref name="width"/> wide, have room for more beside their space
+    /// (at Regular what the drives do now, at Dense the bar): only where the longest "419 GB free of 931 GB" stands whole beside it, so a wider item never
+    /// says less. One answer for the whole list, by the width alone, whatever the drives do.
+    /// </summary>
+    public static bool Roomy(Locale locale, IEnumerable<DriveEntry> drives, ItemStyle style, double width, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null)
+    {
+        var side = hidden?.Contains(ItemPart.Lead) == true ? 0 : ItemLeads.Side(ItemLeadKind.Picture, ItemDensities.Of(style));
+        var beside = style switch
+        {
+            ItemStyle.List => FamilySpace.S2 + measure.Wide(ActivityHeld(locale), FamilyType.Caption),
+            ItemStyle.DenseList when hidden?.Contains(ItemPart.Bar) != true => FamilySpace.ColumnGap + ItemRows.DenseBar(width),
+            _ => 0,
+        };
+        var room = width - ItemLeads.TextStart(side) - FamilySpace.Inset - beside;
+        return (drives ?? []).Where(d => d.UsedFraction is not null && d.Kind != VolumeKind.Optical).All(d =>
+            measure.Of(new ItemFact(DriveRules.SpaceLine(locale, d)) { Hold = DriveRules.SpaceLine(locale, Fills(d)) }, FamilyType.Caption) <= room);
+    }
+
+    /// <summary>[S-22187] The width of one item of a list <paramref name="width"/> wide: its column's, a gap taken off for each two that stand apart.</summary>
+    public static double ItemWidth(double width, ItemShape shape)
+    {
+        var columns = ItemLayout.Columns(width, shape.Flow, shape.ColumnLeast);
+        return (width - ((columns - 1) * FamilySpace.ColumnGap)) / columns;
     }
 
     /// <summary>The free space with the most letters: 888 GB.</summary>
     private const ulong FreeWidest = 888UL << 30;
+
+    /// <summary>The drive with the free space that takes the most room of all it can have.</summary>
+    private static DriveEntry Fills(DriveEntry drive) => drive with { Free = Math.Min(drive.Total, FreeWidest) };
 
     private static string Free(Locale locale, DriveEntry drive) => DrivesStr.Drives_Row_Free.Format(locale, ("space", Formatting.Bytes(locale, drive.Free)));
 
@@ -131,8 +166,42 @@ public static class DriveRows
     /// <summary>[S-22164] The title bar's phrase: how many of the drives shown are 90 % full or more ("1 almost full"), in the colour of what is wrong; none for none.</summary>
     public static ItemFact? Phrase(Locale locale, IEnumerable<DriveEntry> shown)
     {
-        var full = (shown ?? []).Count(d => Reads(d) >= MeterPressures.UsageCritical);
+        var full = AlmostFull(shown);
         return full == 0 ? null : ItemFact.Of(DrivesStr.Drives_Head_AlmostFull.Plural(locale, full), ColourRole.Critical);
+    }
+
+    /// <summary>[S-22164] What is left of the phrase in a narrow title bar: "1 full", never the number alone, which reads as one drive.</summary>
+    public static ItemFact? PhraseBrief(Locale locale, IEnumerable<DriveEntry> shown)
+    {
+        var full = AlmostFull(shown);
+        return full == 0 ? null : ItemFact.Of(DrivesStr.Drives_Head_Full.Plural(locale, full), ColourRole.Critical);
+    }
+
+    private static int AlmostFull(IEnumerable<DriveEntry>? shown) => (shown ?? []).Count(d => Reads(d) >= MeterPressures.UsageCritical);
+
+    /// <summary>
+    /// [S-22188] What the rolled-up bar says beside its title, longest first, and the same at the widest it can become: the trouble in its colour ("2 almost full",
+    /// "2 full"), and where there is none the first drive that has a figure ("C: 419 GB free", "C: 55%"; a disc its size). Nothing for a list without one.
+    /// </summary>
+    /// <param name="shown">The drives shown, in the list's order.</param>
+    public static (IReadOnlyList<IReadOnlyList<MeterRun>> Words, IReadOnlyList<IReadOnlyList<MeterRun>> Held) Rolled(Locale locale, IReadOnlyList<DriveEntry> shown)
+    {
+        ArgumentNullException.ThrowIfNull(shown);
+        if (Phrase(locale, shown) is { } trouble)
+        {
+            MeterRun[][] words = [.. new[] { trouble, PhraseBrief(locale, shown)! }.Select(w => new[] { new MeterRun(w.Text, MeterStep.CaptionStrong, ColourRole.Critical) })];
+            return (words, words);
+        }
+
+        if ((shown.FirstOrDefault(d => Reads(d) is not null) ?? shown.FirstOrDefault(d => d.UsedFraction is not null)) is not { } drive)
+        {
+            return ([], []);
+        }
+
+        MeterRun[] Said(string figure) => [new(drive.Letter + " ", MeterStep.Caption, ColourRole.TextSecondary), new(figure, MeterStep.CaptionStrong, ColourRole.TextPrimary)];
+        return drive.Kind == VolumeKind.Optical
+            ? ([Said(Formatting.Bytes(locale, drive.Total))], [])
+            : ([Said(Free(locale, drive)), Said(Formatting.Percent(locale, drive.UsedFraction!.Value))], [Said(Free(locale, Fills(drive))), Said(Formatting.Percent(locale, 1))]);
     }
 
     /// <summary>

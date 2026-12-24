@@ -116,6 +116,47 @@ public sealed class DriveRowsTests
         Assert.Equal(new ItemFact("1 almost full", ColourRole.Critical), DriveRows.Phrase(Locale.En, [System, Games, Data, Disc, Share]));
         Assert.Equal("2 almost full", DriveRows.Phrase(Locale.En, [Games, Games with { Root = "E:\\" }])!.Text);
         Assert.Null(DriveRows.Phrase(Locale.En, [System, Data, Disc, Share]));
+
+        // Narrower it keeps its word: "1" alone beside "Drives" reads as one drive.
+        Assert.Equal(new ItemFact("1 full", ColourRole.Critical), DriveRows.PhraseBrief(Locale.En, [System, Games]));
+        Assert.Null(DriveRows.PhraseBrief(Locale.En, [System]));
+    }
+
+    [Fact]
+    public void S22188_rolled_up_the_bar_says_the_trouble_else_how_the_first_drive_stands()
+    {
+        static string[] Said(IReadOnlyList<IReadOnlyList<MeterRun>> words) => [.. words.Select(w => string.Concat(w.Select(r => r.Text)))];
+        var trouble = DriveRows.Rolled(Locale.En, [System, Games, Games with { Root = "E:\\" }]);
+        Assert.Equal(["2 almost full", "2 full"], Said(trouble.Words));
+        Assert.All(trouble.Words, w => Assert.Equal(ColourRole.Critical, Assert.Single(w).Role));
+
+        var calm = DriveRows.Rolled(Locale.En, [Share, Disc, System, Data]);
+        Assert.Equal([$"C: {Formatting.Bytes(Locale.En, System.Free)} free", "C: 55%"], Said(calm.Words));
+        Assert.Equal(calm.Words.Count, calm.Held.Count);
+        Assert.Equal([$"H: {Formatting.Bytes(Locale.En, Disc.Total)}"], Said(DriveRows.Rolled(Locale.En, [Share, Disc]).Words));
+        Assert.Empty(DriveRows.Rolled(Locale.En, [Share]).Words);
+        Assert.Empty(DriveRows.Rolled(Locale.En, []).Words);
+    }
+
+    [Fact]
+    public void S22187_more_waits_until_the_space_stands_whole_for_the_whole_list_and_by_the_width_alone()
+    {
+        static bool Says(double width, params DriveEntry[] drives) => DriveRows.Roomy(Locale.En, drives, ItemStyle.List, width, Core.Tests.ListWalk.Measure);
+        Assert.Equal((false, true), (Says(250, System), Says(400, System)));
+        for (var width = 240; width <= 800; width += 10)
+        {
+            Assert.Equal(Says(width, System) && Says(width, Games), Says(width, System, Games, Disc, Share));
+            Assert.Equal(Says(width, System), Says(width, System with { Free = 1 * Gb }));
+        }
+
+        Assert.Null(DriveRows.Of(Locale.En, System, ItemStyle.List, new DiskRates(5 * Mb, 0), roomy: false).Lines!.Third!.Right);
+
+        // A Dense item without its bar warns by its figure.
+        var barless = DriveRows.Of(Locale.En, Games, ItemStyle.DenseList, roomy: false);
+        Assert.Equal((null, "95", ColourRole.Critical), (barless.Bar, barless.End!.Value, barless.End.Role));
+
+        // In two columns an item is as wide as its column.
+        Assert.Equal((500, 494), (DriveRows.ItemWidth(500, DriveRows.Shape([], ItemStyle.List, graph: true)), DriveRows.ItemWidth(1000, DriveRows.Shape([], ItemStyle.ColumnList, graph: false))));
     }
 
     [Fact]

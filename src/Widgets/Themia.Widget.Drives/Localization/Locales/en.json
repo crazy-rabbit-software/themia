@@ -1,7 +1,7 @@
 {
   "$englishOnly": [
-    "drives.head.count",
     "drives.head.almostFull",
+    "drives.head.full",
     "drives.row.free",
     "drives.row.full",
     "drives.row.disc",
@@ -23,13 +23,13 @@
     "drives.shows"
   ],
   "drives.nothing": "Nothing plugged in",
-  "drives.head.count": {
-    "one": "{count} drive",
-    "other": "{count} drives"
-  },
   "drives.head.almostFull": {
     "one": "{count} almost full",
     "other": "{count} almost full"
+  },
+  "drives.head.full": {
+    "one": "{count} full",
+    "other": "{count} full"
   },
   "drives.row.free": "{space} free",
   "drives.row.full": "{percent} full",

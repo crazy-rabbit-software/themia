@@ -58,12 +58,12 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
 Needs a manual pass: the lists on a live desktop (a stick plugged in and ejected, a card reader with and without a card, a
 mapped share disconnected, a Transparent list with a frosted design and Liquid glass).
 - **[S-20411]** Every drive list has the head (root [S-18800], [S-20290]; owner, 2026-12-22, WR-149), without a search, titled by what
-  it lists ("Drives", "USB sticks", "Network drives") until renamed. Rolled up, its overview is how many drives it lists. The
+  it lists ("Drives", "USB sticks", "Network drives") until renamed. Rolled up it says how the drives stand ([S-22188]). The
   head's band is counted in every size. Tests `DrivesTests.S19972_`.
 - **[S-22160]** **A drive as an item of the shared list** (owner, 2026-12-23, WR-170..174; root [S-21591]..[S-21608]; `DriveRows.Of`): its
   picture, its name, how full it is in the load's colour. Compact: name, "92 GB free" | "95%". Dense: name | "95%" / "92 GB free of
   1.8 TB" | bar. Regular: name | "95% full" / bar / "92 GB free of 1.8 TB" | what it does now ([S-22161]); the word "full" stands at
-  Regular alone. A space line too long for its room is the free space alone. Every figure keeps the room of its widest, so no part comes or
+  Regular alone. A space line too long for its room is the free space alone; how full it is stands at every width, by its bar or its figure. Every figure keeps the room of its widest, so no part comes or
   goes as the drive fills. A list with its graph is one column at every width, so a wider card never loses
   the graph; without one (network drives) a Compact list splits into columns from 760, where each still says what is free (`DriveRows.Shape`). A disc says "Disc, 4.4 GB" (narrow "4.4 GB") and never warns. A drive
   without figures says what it is ("Network Drive") and why at the end ("Not connected", "Connecting…"), no bar and no figure; one that is
@@ -75,7 +75,8 @@ mapped share disconnected, a Transparent list with a frosted design and Liquid g
   over it ([S-16652]), and the checklist of its page stands in the same order. Tests `DriveRowsTests.S22162_`.
 - **[S-22163]** **A table's columns**, in the order they matter: Drive, Full with its bar, Free, Size, Read, Write, File system. Read and Write
   are empty at rest and keep the width of the widest rate, so no column moves. Tests `DriveRowsTests.S22163_`.
-- **[S-22164]** **The title bar's phrase**: how many of the drives shown are 90 % full or more ("1 almost full", in the critical colour), nothing for none. Tests
+- **[S-22164]** **The title bar's phrase**: how many of the drives shown are 90 % full or more ("1 almost full", in the critical colour), nothing for none;
+  in a narrow bar "1 full", never the number alone, which reads as one drive. Tests
   `DriveRowsTests.S22164_`.
 - **[S-22165]** **The graph** under a List of this PC's drives or the USB sticks (root [S-21605]): the last minute of all drives shown
   together, their reads and their writes on them in the second shade, the key "Read, Write, last minute" (narrower "Disk, last minute") and the peak of both together. A drive's
@@ -83,3 +84,8 @@ mapped share disconnected, a Transparent list with a frosted design and Liquid g
   `DrivesTests.S19972_`.
 - **[S-22166]** **In a card too small for its title bar and items** (`DriveFace`; the shared small forms, [S-22110]): the first drive's reading, its name
   or its letter, "95%", its bar and at Regular "full"; a larger card never says less of it ([S-22111]); one without figures is named with the reason. Tests `DriveFaceTests.S22166_`.
+- **[S-22187]** **A wider item never says less of its space** (`DriveRows.Roomy`): what a Regular item's drive does now, and the bar beside a Dense item's space, wait
+  until the longest "419 GB free of 931 GB" of the list stands whole beside them; until then a Dense item's figure wears the load's colour itself. One answer for all
+  items of a list, by their width alone. Tests `DriveRowsTests.S22187_`, `DriveFaceTests.S22160_`.
+- **[S-22188]** **Rolled up the bar says how the drives stand**, never how many there are: the trouble first in its colour ("2 almost full", narrower "2 full"),
+  else the first drive that has a figure ("C: 419 GB free", narrower "C: 55%"; a disc its size); nothing where none has one. Tests `DriveRowsTests.S22188_`.
