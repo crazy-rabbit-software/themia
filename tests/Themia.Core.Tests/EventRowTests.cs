@@ -203,7 +203,11 @@ public sealed class EventRowTests
         var from = EventRowLayout.Arrivals(40, Drawn);
         Assert.InRange(from.Join, EventRowLayout.JoinFrom, 300);
         Assert.True(from.Join < from.Length && from.Length <= from.Said && from.Soon <= from.Said && from.Said <= from.Place, $"{from}");
-        Assert.All(new[] { 30.0, 40, 60 }, height => Assert.True(EventRowLayout.Of(Row(1), 300, height, 40, Drawn).Join.Width > 0));
+        Assert.True(EventRowLayout.Of(Row(1), 300, 60, 40, Drawn).Join.Width > 0);
+
+        // Of two lines it waits for the room of the facts under the name.
+        Assert.Equal(default, EventRowLayout.Of(Row(1), from.JoinLow - 1, 40, 40, Drawn).Join);
+        Assert.True(EventRowLayout.Of(Row(1), from.JoinLow, 40, 40, Drawn).Join.Width > 0 && from.JoinLow <= from.Place);
     }
 
     [Theory]
@@ -412,13 +416,6 @@ public sealed class EventRowTests
                         {
                             if (said.TryGetValue(smaller, out var had) && smaller != (width, height))
                             {
-                                var joins = said[(width, height)].Contains("join") && !had.Contains("join");
-                                if (height == 40 && joins)
-                                {
-                                    // [S-21872] Join comes into two lines at 300: beside it the facts keep how long until and the room, and leave the call and who first.
-                                    had = [.. had.Except(["Microsoft Teams", "Ana Silva"])];
-                                }
-
                                 if (height == 30 && (width == 180 || width == 260))
                                 {
                                     // One line has one place beside the name: the time from 180, and how long until in a card from 260.
