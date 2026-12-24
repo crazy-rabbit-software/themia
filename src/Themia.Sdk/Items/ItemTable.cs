@@ -10,6 +10,9 @@ namespace Themia.Sdk.Items;
 public readonly record struct ItemColumn(ItemPart Part, double X, double Width, int Cell = -1)
 {
     public double Right => X + Width;
+
+    /// <summary>[S-21606] The reading's bar has no room beside it: the figure alone.</summary>
+    public bool Barless { get; init; }
 }
 
 /// <summary>
@@ -24,6 +27,9 @@ public sealed record ItemField(ItemPart Part, int Cell = -1, string? Title = nul
     /// share it. 0: whole or not at all.
     /// </summary>
     public double Least { get; init; }
+
+    /// <summary>[S-21606] A reading's width without its bar: the figure stands from here, the bar joins it before the next column comes. 0: it has none.</summary>
+    public double Bare { get; init; }
 
     /// <summary>
     /// [S-21614] A wording whose width the column keeps whether or not a value stands in it ("888 MB/s" for a rate that is nothing at rest), so no
@@ -66,6 +72,7 @@ public static class ItemTable
         var name = texts.FindIndex(f => IsName(f.Field));
         var kept = new HashSet<int>();
         var widths = new double[texts.Count];
+        var barless = new HashSet<int>();
         var used = 0.0;
         if (name >= 0)
         {
@@ -76,7 +83,8 @@ public static class ItemTable
 
         foreach (var at in Enumerable.Range(0, texts.Count).Where(i => i != name && texts[i].Widest > 0).OrderBy(i => importance(texts[i].Field)))
         {
-            var least = texts[at].Field.Least is > 0 and var from ? Math.Min(from, texts[at].Widest) : texts[at].Widest;
+            var bare = Math.Ceiling(texts[at].Field.Bare) is > 0 and var figure && figure < texts[at].Widest;
+            var least = bare ? Math.Ceiling(texts[at].Field.Bare) : texts[at].Field.Least is > 0 and var from ? Math.Min(from, texts[at].Widest) : texts[at].Widest;
             var needs = least + (kept.Count > 0 ? FamilySpace.ColumnGap : 0);
             if (used + needs > room)
             {
@@ -86,6 +94,20 @@ public static class ItemTable
             kept.Add(at);
             widths[at] = least;
             used += needs;
+            if (!bare)
+            {
+                continue;
+            }
+
+            // The bar comes after its figure and before the next column, which waits for it as for any column that matters more.
+            if (used + texts[at].Widest - least > room)
+            {
+                barless.Add(at);
+                break;
+            }
+
+            widths[at] = texts[at].Widest;
+            used += texts[at].Widest - least;
         }
 
         if (kept.Count == 0 && texts.Count > 0)
@@ -94,6 +116,10 @@ public static class ItemTable
             var first = Enumerable.Range(0, texts.Count).MinBy(i => importance(texts[i].Field));
             kept.Add(first);
             widths[first] = used = room;
+            if (texts[first].Field.Bare > 0 && room < texts[first].Widest)
+            {
+                barless.Add(first);
+            }
         }
 
         // The name first grows to its longest, then what else may be cut, as it matters, then every gap by the same.
@@ -134,7 +160,7 @@ public static class ItemTable
 
             // What the shares round off goes before the last column, so it ends on the row's end.
             x = i > 0 && i == order.Count - 1 ? inner - widths[at] : x;
-            columns.Add(new ItemColumn(texts[at].Field.Part, x, widths[at], texts[at].Field.Cell));
+            columns.Add(new ItemColumn(texts[at].Field.Part, x, widths[at], texts[at].Field.Cell) { Barless = barless.Contains(at) });
             x += widths[at];
         }
 

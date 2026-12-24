@@ -751,6 +751,54 @@ public sealed class ListItemTests
         static StyleOption[] Offers(params ItemStyle[] kinds) => [.. kinds.Select(k => new StyleOption((int)k, $"{k}", default, 0))];
     }
 
+    [Theory]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Beside)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Beside)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Beside)]
+    public void S21604_a_cell_a_low_card_made_lower_keeps_its_name_and_figure(DesktopIconSize size, DesktopIconLayout layout)
+    {
+        var icon = ItemCells.Icons(size, layout, value: true).Icon!;
+        foreach (var height in Enumerable.Range(40, (int)icon.Cell.Height - 39))
+        {
+            double? picture = null;
+            foreach (var name in new[] { "Pen", "A name of several words that runs on" })
+            {
+                var lay = ItemRows.Cell(new Item("a", name, new ItemLead("", Key: "a"), End: ItemEnd.Reading("45", "%"), Bar: new ItemBar(0.45)), icon, icon.Cell.Width, height, Measure);
+                Assert.NotNull(lay[ItemPieceAt.Name]);
+                Assert.NotNull(lay[ItemPieceAt.End]);
+                Assert.All(lay.Pieces, p => Assert.True(p.Box.Y >= 0 && p.Box.Y + p.Box.Height <= height, $"{p.At} {p.Box} in {height}"));
+                Assert.True(lay.Bar is not { } bar || bar.Y + bar.Height <= height);
+
+                // One picture in every cell of a list, whatever its names are.
+                Assert.Equal(picture ??= lay.Lead?.Width ?? 0, lay.Lead?.Width ?? 0);
+            }
+        }
+    }
+
+    [Fact]
+    public void S21606_a_narrow_tables_reading_loses_its_bar_before_its_figure_and_before_another_column_comes()
+    {
+        (ItemField Field, double Widest)[] fields = [(new(ItemPart.Title), 110), (new(ItemPart.End, Right: true) { Bare = 40 }, 88), (new(ItemPart.Subtitle), 60)];
+        IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, f => Array.FindIndex(fields, x => x.Field.Part == f.Part), inner, lead: false);
+
+        // The name's 110, 12 and the figure's 40; then the bar's 48; then 12 and the state's 60.
+        Assert.Single(At(161));
+        Assert.Equal((40.0, true), (At(162)[1].Width, At(162)[1].Barless));
+        Assert.Equal((40.0, true), (At(209)[1].Width, At(209)[1].Barless));
+        Assert.Equal((88.0, false), (At(210)[1].Width, At(210)[1].Barless));
+        Assert.Equal(2, At(281).Count);
+        Assert.Equal(3, At(282).Count);
+
+        var item = new Item("a", "Pen", End: ItemEnd.Reading("45", "%"), Bar: new ItemBar(0.45));
+        var narrow = ItemRows.Table(item, At(200), 30, Measure);
+        Assert.Null(narrow.Bar);
+        Assert.Equal(12 + 200, narrow[ItemPieceAt.End]!.Box.X + narrow[ItemPieceAt.End]!.Box.Width);
+        Assert.NotNull(ItemRows.Table(item, At(220), 30, Measure).Bar);
+    }
+
     [Fact]
     public void S21604_a_cells_fact_that_stands_whole_goes_before_one_that_would_be_cut()
     {

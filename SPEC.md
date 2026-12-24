@@ -17386,7 +17386,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
   A fact that stands whole goes before one that would be cut, and one is cut only where its first word stands whole; a figure, an address or a number to call
   (`ItemFact.Uncut`) is never cut, in a line either. A cell is never wider than its card: its words end in the cell. Where the card is lower than its one line of
-  cells, the cells are as low as the card and say the facts that stand whole. Tests `ListItemTests.S21604_`, `RowNarrowTests.S21604_`.
+  cells, the cells are as low as the card: the facts leave, a figure's bar, a name's second line; then the picture is 16, then it leaves. The name and the
+  figure stay. Tests `ListItemTests.S21604_`, `RowNarrowTests.S21604_`.
   Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
 - **[S-21605]** **A graph under a list** (`ItemList.Graph`, `ItemLayout.GraphRoom`): a List in one column whose items all stand whole, with 80 or more
   left under the last; at most 170, at the card's foot, edge to edge.
@@ -17397,7 +17398,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   title fit whole beside those before it; the first too wide ends them, so a column that stands stands in every wider table; only the name is cut, and what
   [S-21614] names, down to its title at the narrowest: a title is a fixed word and is whole. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
   the last on the right inset. Its last row is cut by the foot as a list's is. Numbers, dates and phone numbers stand right with their titles. The name is Body, every other cell Caption on
-  its base line, a reading Body with its bar 40 before it.
+  its base line, a reading Body with its bar 40 before it. Where both have no room the figure stands alone (`ItemField.Bare`); the bar comes back before the next
+  column does.
 - **[S-21609]** **A heading in a list is 30 tall** in every item size (`KitPlanner.Heading`, `KitHeights`), whole cells, the items after it touching it.
 - **[S-21610]** **From where a card is a list** (`HeadForms.IsList`): 160 wide and 100 tall, or 110 wide and 200 tall. A smaller one is the kind's own
   small face over the whole card (`HeadFrame.SmallFace`) in place of the title bar and the items; a message, a rolled-up widget, an open search and
