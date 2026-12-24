@@ -81,6 +81,20 @@ public sealed record EventRow
     /// <summary>It has a link to join, and is not over.</summary>
     public bool Joins { get; init; }
 
+    /// <summary>The part of its place that only names the service its link opens ("Microsoft Teams"); empty: none. Join says the same.</summary>
+    public string Service { get; init; } = string.Empty;
+
+    /// <summary>
+    /// [S-21872] In a list the first row with a link, the running or the next meeting's: where that one has no Join, none has (<see cref="EventRows.Led"/>).
+    /// Null on that row itself, on a row without a link and on a row that is no list's.
+    /// </summary>
+    public EventRow? Lead { get; init; }
+
+    /// <summary>The row without its service's name: what it says where Join has that room.</summary>
+    public EventRow WithoutService => Service.Length == 0 || Places.Count == 0
+        ? this
+        : this with { Places = EventRows.PlacesOf(string.Join(ScheduleWords.Dot, Places[0].Split(ScheduleWords.Dot).Where(p => p != Service))) };
+
     /// <summary>Joining is what the user needs now: from <see cref="NextMeetingRules.LeadIn"/> before its start until its end. Join takes the accent then only.</summary>
     public bool Near { get; init; }
 
@@ -157,6 +171,7 @@ public static class EventRows
         }
 
         var running = !over && !item.Declined && item.Start <= now;
+        var joins = item.JoinUrl is not null && !over && !item.Declined;
         var isNext = !over && !item.Declined && next is not null && CalendarShare.Key(next).Equals(CalendarShare.Key(item));
         var soonToday = CalendarRules.StartDay(item, zone) == scope.Today || ScheduleWords.Until(item.Start, now) < TimeSpan.FromHours(1);
         return plain with
@@ -171,8 +186,9 @@ public static class EventRows
             ClashStart = clash is null ? string.Empty : ScheduleWords.Clock(locale, clash.Start, zone),
             Next = isNext,
             Running = running,
-            Joins = item.JoinUrl is not null && !over && !item.Declined,
-            Near = item.JoinUrl is not null && !over && !item.Declined && item.Start - now <= NextMeetingRules.LeadIn,
+            Joins = joins,
+            Service = joins && plain.Places.Count > 0 ? plain.Places[0].Split(ScheduleWords.Dot).FirstOrDefault(p => MeetingLinks.IsServiceName(p, item.JoinUrl!)) ?? string.Empty : string.Empty,
+            Near = joins && item.Start - now <= NextMeetingRules.LeadIn,
         };
     }
 
@@ -279,7 +295,31 @@ public static class EventRows
             }
         }
 
-        return lines;
+        return Led(lines);
+    }
+
+    /// <summary>[S-21872] <paramref name="lines"/>, in the order of their time, each row with a link knowing the first of them (<see cref="EventRow.Lead"/>). Who leaves lines out of a list or changes its rows asks again.</summary>
+    public static IReadOnlyList<EventLine> Led(IReadOnlyList<EventLine> lines)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        if (lines.FirstOrDefault(l => l.Row is { Joins: true })?.Row is not { } first)
+        {
+            return lines;
+        }
+
+        var lead = first with { Lead = null };
+        var led = false;
+        return [.. lines.Select(l =>
+        {
+            if (l.Row is not { Joins: true } row)
+            {
+                return l;
+            }
+
+            var leads = !led;
+            led = true;
+            return l with { Row = row with { Lead = leads ? null : lead } };
+        })];
     }
 
     /// <summary>[S-21871] <paramref name="day"/>'s heading: "Tomorrow" and its date, a later day its date alone, and what is on it (of today, what is left).</summary>

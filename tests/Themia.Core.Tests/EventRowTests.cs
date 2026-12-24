@@ -3,6 +3,7 @@ using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Samples;
 using Themia.Sdk.Schedule;
 using Xunit;
 using static Themia.Core.Tests.ScheduleTests;
@@ -149,7 +150,11 @@ public sealed class EventRowTests
         // Under 260 the time stands over it, and what the event runs into is said there.
         Assert.Equal("in 18m · " + row.Range, EventRowLayout.Of(row with { Places = [] }, 200, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
         Assert.Equal($"in 18m · {row.Range} · Room 4.12", EventRowLayout.Of(row, 259, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
-        Assert.Equal("in 18m · Room 4.12 · Ana Silva", EventRowLayout.Of(row with { Organizer = "Ana Silva" }, 335, 60, 60, Real, folds: true).Of(EventPart.Facts)!.Text);
+
+        // Where Join arrives a name that one line holds stays on it: the button goes under it, beside both lines of facts.
+        var arrived = EventRowLayout.Of(row with { Organizer = "Ana Silva", Service = "Microsoft Teams" }, 335, 60, 60, Real, folds: true);
+        Assert.Equal((1, "in 18m · Room 4.12", "Ana Silva"), (arrived.Of(EventPart.Name)!.Lines, arrived.Of(EventPart.Facts)!.Text, arrived.Of(EventPart.Who)!.Text));
+        Assert.Equal(30, arrived.Join.Y);
         Assert.EndsWith(" · overlaps", EventRowLayout.Of(Row(7), 200, 60, 60, Real, folds: true).Of(EventPart.Start)!.Text, StringComparison.Ordinal);
 
         // Join comes where a name of the held measure stands beside it, whatever this one's length; its one line in a low box says how long until.
@@ -385,6 +390,69 @@ public sealed class EventRowTests
         Assert.NotEqual(default, EventRowLayout.Of(full, 340, 60, 40, Typed).Join);
     }
 
+    [Theory]
+    [InlineData("en", 60)]
+    [InlineData("de", 40)]
+    public void S21872_the_next_meeting_has_join_wherever_any_row_of_its_list_has(string language, double times)
+    {
+        var scope = Scope with { Locale = language == "de" ? Locale.De : Locale.En };
+        var rows = EventRows.Lines(SampleSchedule.Events(Today, Zone), [], Today, Today.AddDays(6), scope, new EventListing()).Select(l => l.Row).OfType<EventRow>().Where(r => r.Joins).ToList();
+        Assert.True(rows.Count > 1 && rows[0].Next && rows[0].Lead is null && rows.Skip(1).All(r => r.Lead?.Name == rows[0].Name));
+        var had = 0;
+        foreach (var height in new[] { 30.0, 40, 60 })
+        {
+            for (var width = 280.0; width <= 420; width++)
+            {
+                var fits = rows.Select(r => EventRowLayout.Of(r, width, height, times, Typed)).ToList();
+                Assert.True(fits[0].Join.Width > 0 || fits.All(f => f.Join.Width == 0), $"{language} {width}x{height}");
+
+                // At one place, but for a name longer than the next one's, which keeps its button under it until it has the room beside it.
+                var shown = fits.Zip(rows).Where(f => f.First.Join.Width > 0 && Typed(f.Second.Name, FamilyType.Body) <= Typed(rows[0].Name, FamilyType.BodyStrong)).Select(f => f.First.Join).Distinct().ToList();
+                Assert.True(shown.Count <= 1, $"{language} {width}x{height}: {string.Join(", ", shown)}");
+                had += shown.Count;
+            }
+        }
+
+        Assert.True(had > 60, $"{had}");
+
+        // A next one whose facts cannot stand beside it takes it from every row, however short a later one's are.
+        var full = rows[0] with { Places = ["The large room on the second floor", "The large room"] };
+        var led = EventRows.Led([.. new[] { full, rows[1] }.Select(r => new EventLine(EventLineKind.Event, Today, Row: r))]);
+        var narrow = Enumerable.Range(280, 140).First(w => EventRowLayout.Of(rows[0], w, 60, times, Typed).Join.Width > 0);
+        Assert.All(led, l => Assert.Equal(default, EventRowLayout.Of(l.Row!, narrow, 60, times, Typed).Join));
+    }
+
+    [Fact]
+    public void S21872_the_services_name_leaves_first_for_join()
+    {
+        var row = Row(1) with { Name = EventRowLayout.HeldAlone, Service = "Microsoft Teams" };
+        var other = row with { Service = string.Empty };
+        var from = Math.Ceiling(EventRowLayout.Arrivals(40, Typed).Join);
+        var (under, beside) = (EventRowLayout.Of(row, from, 60, 40, Typed), EventRowLayout.Of(row, 420, 60, 40, Typed));
+        Assert.True(under.Join.Y > 26 && under.Join.Width > 0);
+        Assert.Equal(("in 18m · Room 4.12", "Ana Silva"), (under.Of(EventPart.Facts)!.Text, under.Of(EventPart.Who)!.Text));
+        Assert.Equal("in 18m · Room 4.12 · Microsoft Teams", beside.Of(EventPart.Facts)!.Text);
+
+        // A part of the place that is no service's name is a fact the button does not say.
+        Assert.Equal(default, EventRowLayout.Of(other, from, 60, 40, Typed).Join);
+        Assert.Contains("Microsoft Teams", EventRowLayout.Of(other, from, 60, 40, Typed).Of(EventPart.Facts)!.Text, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("https://teams.microsoft.com/l/meetup-join/x", "Room 4.12 · Microsoft Teams", "Microsoft Teams")]
+    [InlineData("https://teams.microsoft.com/l/meetup-join/x", "Microsoft Teams-Besprechung", "Microsoft Teams-Besprechung")]
+    [InlineData("https://zoom.us/j/1", "Room 4.12 · Microsoft Teams", "")]
+    [InlineData("https://zoom.us/j/1", "Zoom · Room 4.12", "Zoom")]
+    [InlineData("https://zoom.us/j/1", "Zoom room 3", "")]
+    [InlineData("https://example.com/j", "Google Meet", "Google Meet")]
+    [InlineData(null, "Microsoft Teams", "")]
+    public void S21870_a_place_names_the_service_its_link_opens(string? link, string place, string service)
+    {
+        var row = EventRows.Of(Sample[1] with { JoinUrl = link, Location = place }, Scope);
+        Assert.Equal(service, row.Service);
+        Assert.DoesNotContain(row.WithoutService.Places, p => service.Length > 0 && p.Contains(service, StringComparison.Ordinal));
+    }
+
     [Fact]
     public void S21872_the_half_of_the_day_leaves_before_a_name_beside_how_long_until_is_cut()
     {
@@ -522,6 +590,11 @@ public sealed class EventRowTests
         if (fit.Join.Width > 0)
         {
             facts.Add("join");
+            if (row.Service.Length > 0)
+            {
+                // The button says what the service's name says.
+                facts.Add(row.Service);
+            }
         }
 
         var name = fit.Of(EventPart.Name)!;
@@ -548,6 +621,7 @@ public sealed class EventRowTests
             next with { Next = false, Soon = string.Empty, Places = ["Microsoft Teams"] },
             Row(2) with { Organizer = "Jonas Weber", Places = ["Microsoft Teams"] }, Row(2), next with { Clash = "Northwind status call", ClashStart = start }, Row(7) with { Organizer = "Lena Hofer", Places = ["Room 3.02"] },
         };
+        rows = [.. rows, .. rows.Where(r => r.Joins && r.Places.Any(p => p.Contains("Microsoft Teams", StringComparison.Ordinal))).Select(r => r with { Service = "Microsoft Teams", Name = EventRowLayout.HeldAlone })];
         double[] heights = [30, 40, 60];
         var lost = new List<string>();
         foreach (var row in rows.Select(r => r with { Start = start, End = start, Range = $"{start}–{start}" }))
