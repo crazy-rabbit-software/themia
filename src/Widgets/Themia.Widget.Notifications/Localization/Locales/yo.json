@@ -10,5 +10,9 @@
   "panels.notifications.open": "Ṣí {app}",
   "panels.notifications.openSettings": "Ṣí ètò",
   "panels.notifications.unspecified": "Jẹ́ kí Themia ka àwọn ìfitónilétí rẹ",
-  "panels.notifications.unsupported": "Ẹ̀dà Windows yìí kò ní àtòjọ ìfitónilétí tí a lè kà"
+  "panels.notifications.unsupported": "Ẹ̀dà Windows yìí kò ní àtòjọ ìfitónilétí tí a lè kà",
+  "notifications.head.new": {
+    "other": "{count} tuntun"
+  },
+  "notifications.group.more": "{count} sí i"
 }

@@ -61,6 +61,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     private NotificationsConfig _config = new();
     private IWidgetSurface? _surface;
     private bool _attached;
+    private WidgetArea _card;
 
     public NotificationsView(IWidgetHost host)
     {
@@ -119,6 +120,12 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         IReadOnlyList<Item> items = [.. NotificationsSpec.Ordered(snapshot.Items, _config.ByApp).Select(n => NotificationsSpec.Item(n, _config, now, Strings.Current, _iconless.Contains(n.AppId)))];
         var app = items.Count > 0 ? items[0].Lead?.Key : null;
         _small.Show(NotificationsSpec.Face(items, _config, Strings.Current), app is null ? null : side => AppIcon(app, side), app);
+
+        // [S-22066] In the least cards an empty list is the count's to say; the frame shows a message in place of the small card's words, so it goes.
+        if (_binding.Screen.Kind == KitScreenKind.Empty && _card.IsMeasured && NotificationsSpec.CountsNone(_card.Width, _card.Height - _frame.Margin.Top))
+        {
+            _binding.State.Hide();
+        }
     }
 
     /// <summary>[S-16640] While they stand apart, every notification's box (beside the head).</summary>
@@ -187,7 +194,11 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         }
     }
 
-    public void ApplySize(WidgetArea area) => SizeList(_frame.Size(area));
+    public void ApplySize(WidgetArea area)
+    {
+        _card = area;
+        SizeList(_frame.Size(area));
+    }
 
     /// <summary>The list's box: by app, its height says whether each app stands with its notifications ([S-22067]).</summary>
     private void SizeList(WidgetArea area)

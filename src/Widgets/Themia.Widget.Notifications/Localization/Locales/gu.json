@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app} ખોલો",
   "panels.notifications.openSettings": "સેટિંગ્સ ખોલો",
   "panels.notifications.unspecified": "Themia ને તમારી સૂચનાઓ વાંચવા દો",
-  "panels.notifications.unsupported": "Windows ના આ સંસ્કરણમાં વાંચવા માટે કોઈ સૂચના સૂચિ નથી"
+  "panels.notifications.unsupported": "Windows ના આ સંસ્કરણમાં વાંચવા માટે કોઈ સૂચના સૂચિ નથી",
+  "notifications.head.new": {
+    "one": "{count} નવી",
+    "other": "{count} નવી"
+  },
+  "notifications.group.more": "વધુ {count}"
 }

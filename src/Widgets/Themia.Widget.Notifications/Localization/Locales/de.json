@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app} öffnen",
   "panels.notifications.openSettings": "Einstellungen öffnen",
   "panels.notifications.unspecified": "Themia deine Benachrichtigungen lesen lassen",
-  "panels.notifications.unsupported": "Diese Windows-Version hat keine Benachrichtigungsliste zum Lesen"
+  "panels.notifications.unsupported": "Diese Windows-Version hat keine Benachrichtigungsliste zum Lesen",
+  "notifications.head.new": {
+    "one": "{count} neu",
+    "other": "{count} neu"
+  },
+  "notifications.group.more": "{count} weitere"
 }

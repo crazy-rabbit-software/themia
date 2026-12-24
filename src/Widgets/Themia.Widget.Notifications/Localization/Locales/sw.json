@@ -10,5 +10,10 @@
   "panels.notifications.open": "Fungua {app}",
   "panels.notifications.openSettings": "Fungua mipangilio",
   "panels.notifications.unspecified": "Ruhusu Themia isome arifa zako",
-  "panels.notifications.unsupported": "Toleo hili la Windows halina orodha ya arifa ya kusoma"
+  "panels.notifications.unsupported": "Toleo hili la Windows halina orodha ya arifa ya kusoma",
+  "notifications.head.new": {
+    "one": "{count} mpya",
+    "other": "{count} mpya"
+  },
+  "notifications.group.more": "{count} zaidi"
 }

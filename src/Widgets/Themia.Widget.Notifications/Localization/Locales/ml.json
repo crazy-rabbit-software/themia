@@ -10,5 +10,10 @@
   "panels.notifications.open": "{app} തുറക്കുക",
   "panels.notifications.openSettings": "ക്രമീകരണങ്ങൾ തുറക്കുക",
   "panels.notifications.unspecified": "നിങ്ങളുടെ അറിയിപ്പുകൾ വായിക്കാൻ Themia-യെ അനുവദിക്കുക",
-  "panels.notifications.unsupported": "Windows-ന്റെ ഈ പതിപ്പിൽ വായിക്കാൻ അറിയിപ്പ് ലിസ്റ്റില്ല"
+  "panels.notifications.unsupported": "Windows-ന്റെ ഈ പതിപ്പിൽ വായിക്കാൻ അറിയിപ്പ് ലിസ്റ്റില്ല",
+  "notifications.head.new": {
+    "one": "{count} പുതിയത്",
+    "other": "{count} പുതിയവ"
+  },
+  "notifications.group.more": "{count} എണ്ണം കൂടി"
 }

@@ -171,10 +171,13 @@ public static class NotificationsSpec
             Note: config.ByApp ? string.Empty : app,
             Tooltip: NotificationsStr.Panels_Notifications_Open.Format(locale, ("app", app)))
         {
-            Lines = Lines(config.Drawn(), message, ItemFact.Of(named, ColourRole.TextTertiary)) with { Before = ItemLines.Context(named) },
+            Lines = Lines(config.Drawn(), message, ItemFact.Of(named, ColourRole.TextTertiary)) with { Before = ItemLines.Context(named), BeforeFrom = config.Drawn() == ItemDensity.Compact && message is not null ? CompactAppFrom : ItemRows.Narrow },
             Heading = heading,
         };
     }
+
+    /// <summary>[S-22060] A Compact item's one line holds the message before the app: the app stands from where both have room.</summary>
+    private const double CompactAppFrom = ItemRows.Roomy;
 
     /// <summary>[S-22060] The lines of a notification in <paramref name="density"/>; [S-22061] in a wide card its message beside its title over its app.</summary>
     private static ItemLines Lines(ItemDensity density, ItemFact? message, ItemFact? app)
@@ -190,7 +193,13 @@ public static class NotificationsSpec
     }
 
     /// <summary>[S-22065] What the title bar says of the list: "10 new"; nothing where there is none.</summary>
-    public static string Phrase(int count) => count > 0 ? NotificationsStr.Notifications_Head_New.Format(("count", LocaleFormat.Integer(count))) : string.Empty;
+    public static string Phrase(int count) => count > 0 ? NotificationsStr.Notifications_Head_New.Plural(count) : string.Empty;
+
+    /// <summary>
+    /// [S-22066] Whether none is said as the small card's count ("0 new", or its figure alone) in a card <paramref name="width"/> by <paramref name="height"/>:
+    /// the sentence "No new notifications" has no room there and would leave its glyph alone.
+    /// </summary>
+    public static bool CountsNone(double width, double height) => ListFaces.Form(width, height) is ListFaceForm.Word or ListFaceForm.Stamp;
 
     /// <summary>
     /// [S-22066] What the widget says in a card too small for its list (root [S-22110]): how many are new, then the list's first notification
@@ -204,7 +213,7 @@ public static class NotificationsSpec
         var density = config.Drawn();
         return new ListFace
         {
-            Answer = ListAnswer.Of(LocaleFormat.Integer(locale, items.Count), n => NotificationsStr.Notifications_Head_New.Format(locale, ("count", n))),
+            Answer = Answer(LocaleFormat.Integer(locale, items.Count), NotificationsStr.Notifications_Head_New.Plural(locale, items.Count)),
             First = items.Count == 0 ? null : new ListFaceItem(items[0].Title)
             {
                 End = items[0].End is { } end ? ItemFact.Of(end.Value) : null,
@@ -218,6 +227,9 @@ public static class NotificationsSpec
             Glyph = Glyphs.Bell,
         };
     }
+
+    /// <summary>The answer in the count's own plural form; its word is what that leaves without the figure.</summary>
+    private static ListAnswer Answer(string figure, string said) => ListAnswer.Of(figure, n => said.Replace(figure, n, StringComparison.Ordinal));
 
     /// <summary>[S-22067] The room an app takes with its heading and a notification under it: in a lower list each app is one item.</summary>
     public const double AppRoom = 70;

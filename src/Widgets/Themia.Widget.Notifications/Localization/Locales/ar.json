@@ -10,5 +10,14 @@
   "panels.notifications.open": "فتح {app}",
   "panels.notifications.openSettings": "فتح الإعدادات",
   "panels.notifications.unspecified": "السماح لـ Themia بقراءة إشعاراتك",
-  "panels.notifications.unsupported": "لا يحتوي هذا الإصدار من Windows على قائمة إشعارات لقراءتها"
+  "panels.notifications.unsupported": "لا يحتوي هذا الإصدار من Windows على قائمة إشعارات لقراءتها",
+  "notifications.head.new": {
+    "zero": "{count} جديد",
+    "one": "{count} جديد",
+    "two": "{count} جديدان",
+    "few": "{count} جديدة",
+    "many": "{count} جديدًا",
+    "other": "{count} جديد"
+  },
+  "notifications.group.more": "{count} أخرى"
 }

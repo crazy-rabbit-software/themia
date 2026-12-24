@@ -10,5 +10,12 @@
   "panels.notifications.open": "Открыть {app}",
   "panels.notifications.openSettings": "Открыть параметры",
   "panels.notifications.unspecified": "Разрешить Themia читать ваши уведомления",
-  "panels.notifications.unsupported": "В этой версии Windows нет списка уведомлений для чтения"
+  "panels.notifications.unsupported": "В этой версии Windows нет списка уведомлений для чтения",
+  "notifications.head.new": {
+    "one": "{count} новое",
+    "few": "{count} новых",
+    "many": "{count} новых",
+    "other": "{count} новых"
+  },
+  "notifications.group.more": "ещё {count}"
 }
