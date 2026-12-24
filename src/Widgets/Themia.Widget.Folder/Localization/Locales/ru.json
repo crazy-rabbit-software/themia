@@ -19,7 +19,7 @@
     "many": "Еще {count} в проводнике…",
     "other": "Еще {count} в проводнике…"
   },
-  "widgetsB.folder.noMatches": "Здесь ничего не найдено.",
+  "widgetsB.folder.noMatches": "Здесь ничего не найдено",
   "widgetsB.folder.orderAscTip": "Порядок: от А до Я (щелкните, чтобы обратить)",
   "widgetsB.folder.orderDescTip": "Порядок: от Я до А (щелкните, чтобы обратить)",
   "widgetsB.folder.recycleMany": {

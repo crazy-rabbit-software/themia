@@ -16,7 +16,7 @@
   "widgetsB.folder.moreInExplorer": {
     "other": "资源管理器中还有 {count} 个…"
   },
-  "widgetsB.folder.noMatches": "此处没有匹配项。",
+  "widgetsB.folder.noMatches": "此处没有匹配项",
   "widgetsB.folder.orderAscTip": "顺序：A 到 Z（单击以反转）",
   "widgetsB.folder.orderDescTip": "顺序：Z 到 A（单击以反转）",
   "widgetsB.folder.recycleMany": {

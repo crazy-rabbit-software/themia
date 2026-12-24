@@ -17,7 +17,7 @@
     "one": "এক্সপ্লোরারে আরও {count}টি…",
     "other": "এক্সপ্লোরারে আরও {count}টি…"
   },
-  "widgetsB.folder.noMatches": "এখানে কিছুই মেলে না।",
+  "widgetsB.folder.noMatches": "এখানে কিছুই মেলে না",
   "widgetsB.folder.orderAscTip": "ক্রম: A থেকে Z (উল্টাতে ক্লিক করুন)",
   "widgetsB.folder.orderDescTip": "ক্রম: Z থেকে A (উল্টাতে ক্লিক করুন)",
   "widgetsB.folder.recycleMany": {

@@ -46,7 +46,7 @@ internal sealed partial class FileQuerySource(IWidgetHost host) : FileListSource
     public override string Nothing => (_found is { Capped: true } ? FolderStr.FileQuery_Nothing_Capped : FolderStr.FileQuery_Nothing).Text();
 
     protected override string Reason(FolderListingStatus status)
-        => status == FolderListingStatus.Loading ? Str.Shell_Place_Searching.Text()
+        => status == FolderListingStatus.Failed ? FolderStr.FileQuery_Failed.Text()
             : status == FolderListingStatus.NotFound && _found is { Missing: [var one] } ? FolderStr.Folder_NotFound.Format(("folder", FolderPath.DisplayName(one)))
             : base.Reason(status);
 

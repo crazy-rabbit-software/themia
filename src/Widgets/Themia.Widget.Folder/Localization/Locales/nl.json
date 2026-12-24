@@ -17,7 +17,7 @@
     "one": "Nog {count} in Verkenner…",
     "other": "Nog {count} in Verkenner…"
   },
-  "widgetsB.folder.noMatches": "Niets hier komt overeen.",
+  "widgetsB.folder.noMatches": "Niets hier komt overeen",
   "widgetsB.folder.orderAscTip": "Volgorde: A tot Z (klik om om te keren)",
   "widgetsB.folder.orderDescTip": "Volgorde: Z tot A (klik om om te keren)",
   "widgetsB.folder.recycleMany": {

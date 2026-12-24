@@ -17,7 +17,7 @@
     "one": "{count} zaidi kwenye Kichunguzi…",
     "other": "{count} zaidi kwenye Kichunguzi…"
   },
-  "widgetsB.folder.noMatches": "Hakuna kinacholingana hapa.",
+  "widgetsB.folder.noMatches": "Hakuna kinacholingana hapa",
   "widgetsB.folder.orderAscTip": "Mpangilio: A hadi Z (bofya ili kugeuza)",
   "widgetsB.folder.orderDescTip": "Mpangilio: Z hadi A (bofya ili kugeuza)",
   "widgetsB.folder.recycleMany": {

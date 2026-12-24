@@ -44,9 +44,26 @@ public sealed class FileListMessageTests
         }
 
         Assert.Equal(FolderStr.RecentFiles_Unreadable.Text(), Of("recentFiles").Message(FolderListingStatus.Failed));
-        Assert.Equal(Str.Shell_Place_Searching.Text(), Of("fileQuery").Message(FolderListingStatus.Loading));
+        Assert.Equal("The search failed", Of("fileQuery").Message(FolderListingStatus.Failed));
+        Assert.Equal("Could not read that folder", Of("folder").Message(FolderListingStatus.Failed));
+    }
 
-        // Recent files are no folder that is read.
-        Assert.Equal(Str.Shell_Fetch_Loading.Text(), Of("recentFiles").Message(FolderListingStatus.Loading));
+    [Theory]
+    [InlineData("folder")]
+    [InlineData("recentFiles")]
+    [InlineData("fileQuery")]
+    public void S22208_every_list_loads_in_the_same_word_and_a_message_is_one_plain_sentence_without_a_full_stop(string kind)
+    {
+        var source = Of(kind);
+        Assert.Equal("Loading", source.Message(FolderListingStatus.Loading));
+        foreach (var status in Enum.GetValues<FolderListingStatus>().Where(s => s != FolderListingStatus.Ok))
+        {
+            var said = source.Message(status);
+            Assert.NotEmpty(said);
+            Assert.False(said.EndsWith('.'), said);
+            Assert.DoesNotContain("themia.log", said, StringComparison.OrdinalIgnoreCase);
+        }
+
+        Assert.False(FolderStr.WidgetsB_Folder_NoMatches.Text().EndsWith('.'));
     }
 }

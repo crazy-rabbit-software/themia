@@ -17,7 +17,7 @@
     "one": "{count} weiteres im Explorer…",
     "other": "{count} weitere im Explorer…"
   },
-  "widgetsB.folder.noMatches": "Hier passt nichts.",
+  "widgetsB.folder.noMatches": "Hier passt nichts",
   "widgetsB.folder.orderAscTip": "Reihenfolge: A bis Z (zum Umkehren klicken)",
   "widgetsB.folder.orderDescTip": "Reihenfolge: Z bis A (zum Umkehren klicken)",
   "widgetsB.folder.recycleMany": {

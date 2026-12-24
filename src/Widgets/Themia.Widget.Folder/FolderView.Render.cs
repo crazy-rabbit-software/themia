@@ -425,9 +425,12 @@ internal partial class FolderView
             ShowMessage(status is FolderListingStatus.Loading or FolderListingStatus.Empty ? StatusKind.Empty : StatusKind.Problem,
                 _source.Message(status),
                 FileMessages.Shorter(status, folder: _place is not null),
-                status == FolderListingStatus.NotFound && _config.Use.HasFlag(FileListUse.Edit)
-                    ? new ItemStateAction(FolderStr.Folder_Choose.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Folder }
-                    : null);
+                FileMessages.Way(status, _config.Use.HasFlag(FileListUse.Edit)) switch
+                {
+                    FileWay.Retry => new ItemStateAction(Str.Common_Retry.Text(), _source.Refresh) { Glyph = Glyphs.Refresh },
+                    FileWay.Choose => new ItemStateAction(FolderStr.Folder_Choose.Text(), () => _surface?.RequestSetup()) { Glyph = Glyphs.Folder },
+                    _ => null,
+                });
             return;
         }
 

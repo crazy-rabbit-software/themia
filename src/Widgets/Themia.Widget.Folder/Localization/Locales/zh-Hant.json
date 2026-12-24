@@ -16,7 +16,7 @@
   "widgetsB.folder.moreInExplorer": {
     "other": "檔案總管中還有 {count} 個…"
   },
-  "widgetsB.folder.noMatches": "這裡沒有相符的項目。",
+  "widgetsB.folder.noMatches": "這裡沒有相符的項目",
   "widgetsB.folder.orderAscTip": "順序：A 到 Z（按一下以反轉）",
   "widgetsB.folder.orderDescTip": "順序：Z 到 A（按一下以反轉）",
   "widgetsB.folder.recycleMany": {
