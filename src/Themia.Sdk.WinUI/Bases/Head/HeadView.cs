@@ -40,6 +40,19 @@ public sealed partial class HeadView : Grid, IStatusRoom
     private readonly TextBlock _phrase = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
     private ItemFact? _phraseSaid;
 
+    /// <summary>[S-21130] The mark before the title, in the title's own cell.</summary>
+    private readonly Border _lead = new()
+    {
+        Width = FamilyShape.Icon,
+        Height = FamilyShape.Icon,
+        HorizontalAlignment = HorizontalAlignment.Left,
+        VerticalAlignment = VerticalAlignment.Center,
+        Visibility = Visibility.Collapsed,
+    };
+
+    /// <summary>[S-21130] The words after the title, in the title's own cell.</summary>
+    private readonly TextBlock _more = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
+
     /// <summary>Everything between the title and the search icon: the overview or the kind's parts, then the chevron.</summary>
     private readonly StackPanel _tail = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
@@ -111,6 +124,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
             }
         };
         Children.Add(_title);
+        Children.Add(_lead);
+        _more.VerticalAlignment = VerticalAlignment.Center;
+        _more.HorizontalAlignment = HorizontalAlignment.Left;
+        _more.TextTrimming = TextTrimming.None;
+        _more.Visibility = Visibility.Collapsed;
+        Children.Add(_more);
 
         _chevron.Width = FamilyShape.LineButton;
         _chevron.VerticalAlignment = VerticalAlignment.Center;
@@ -230,6 +249,43 @@ public sealed partial class HeadView : Grid, IStatusRoom
             }
         }
     }
+
+    /// <summary>[S-21130] A 16 mark before the title (a company's logo); null: none. It leaves before the title gives anything up (<see cref="HeadForms.Say"/>).</summary>
+    public FrameworkElement? Lead
+    {
+        get => _lead.Child as FrameworkElement;
+        set
+        {
+            if (!ReferenceEquals(_lead.Child, value))
+            {
+                _lead.Child = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    /// <summary>
+    /// [S-21130] What the title is short for, after it in the secondary text (a symbol's company): only where it stands whole beside all else the
+    /// bar has, the first to leave (<see cref="HeadForms.Say"/>). An <see cref="Aside"/> is part of the title and is cut with it.
+    /// </summary>
+    public string More
+    {
+        get => _more.Text;
+        set
+        {
+            if (!string.Equals(_more.Text, value ?? string.Empty, StringComparison.Ordinal))
+            {
+                _more.Text = value ?? string.Empty;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    /// <summary>Whether the mark and the words after the title stand at this width.</summary>
+    private bool _leads, _mores;
+
+    /// <summary>What the mark before the title takes now.</summary>
+    private double LeadRoom => _leads ? HeadForms.LeadRoom : 0;
 
     private ItemFact? _phraseFigure;
 
@@ -1035,7 +1091,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _tail.Margin = tail;
         }
 
-        var free = availableSize.Width - Padding.Left - Padding.Right - search - tail.Right - chevron;
+        var free = availableSize.Width - Padding.Left - Padding.Right - LeadRoom - search - tail.Right - chevron;
         if (double.IsFinite(free))
         {
             Shown(_mark, !line.Title);
@@ -1071,6 +1127,21 @@ public sealed partial class HeadView : Grid, IStatusRoom
         if (_phrase.Margin != phraseAt)
         {
             _phrase.Margin = phraseAt;
+        }
+
+        // [S-21130] The mark in the title's cell with the title behind it, the words behind the title; an open box shows neither.
+        Shown(_lead, _leads && _box is null);
+        Shown(_more, _mores);
+        var titleAt = new Thickness(LeadRoom, 0, 0, 0);
+        if (_title.Margin != titleAt)
+        {
+            _title.Margin = titleAt;
+        }
+
+        var moreAt = new Thickness(LeadRoom + Math.Ceiling(TitleWidth()) + FamilySpace.GlyphGap, 0, 0, 0);
+        if (_mores && _more.Margin != moreAt)
+        {
+            _more.Margin = moreAt;
         }
 
         // The chevron stands in a line button's box, right beside the icon as a button does.
@@ -1158,27 +1229,38 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var chevron = _rolled is null ? 0 : FamilyShape.LineButton;
         var word = _shorter?.Invoke(_name) is { Length: > 0 } given ? given : null;
         var little = word is null ? 0 : Natural(word);
+        var marked = _lead.Child is not null;
         HeadLine line;
         string? shorter;
         var roomy = true;
-        if (phrase.Length > 0)
+        if (_rolled != true)
         {
-            var said = HeadForms.Say(room, NaturalTitle(), little, PartsStand ? trail - PartsGap : 0, search, chevron, phrase, _figured);
-            (line, _worded, shorter) = (said.Line, said.Phrase, said.Short ? word : null);
+            var more = _box is null && Trail is not LineParts { Whole: false } ? ItemRuler.Measure.Wide(_more.Text, FamilyType.Body) : 0;
+            var beside = PartsStand ? trail - (phrase.Length > 0 ? PartsGap : 0) : 0;
+            var said = HeadForms.Say(room, NaturalTitle(), little, beside, search, chevron, phrase, _figured, marked, more);
+            (line, _worded, shorter, _leads, _mores) = (said.Line, said.Phrase, said.Short ? word : null, said.Lead, said.More);
 
-            // The status comes and goes: it is drawn only where the whole phrase stands with its room to spare.
-            roomy = said.Phrase == 0 && said.Spare >= FamilyShape.LineButton;
+            // The status comes and goes: beside a phrase it is drawn only where the whole line stands with its room to spare.
+            roomy = phrase.Length == 0 || (said.Phrase == 0 && said.Spare >= FamilyShape.LineButton);
         }
         else
         {
-            _worded = -1;
-            line = HeadForms.Bar(room, NaturalTitle(), trail, search, chevron, OverviewLeast(), _rolled == true && _box is null);
+            var alone = _box is null;
+            (_worded, _mores) = (-1, false);
+            HeadLine At(double wide) => HeadForms.Bar(wide, NaturalTitle(), trail, search, chevron, OverviewLeast(), alone);
+            line = At(room - (marked ? HeadForms.LeadRoom : 0));
+            _leads = marked && line.Title && line.Type >= FamilyType.BodyStrong.FontSize;
+            if (marked && !_leads)
+            {
+                // The mark leaves before the title gives anything up; what left before it stays gone.
+                line = HeadForms.Bar(room, NaturalTitle(), trail, 0, 0, 0, alone);
+            }
 
             // [S-22484] The kind's shorter word before the type goes down: what already left stays gone, so a narrower bar never says more.
             shorter = HeadForms.Shortens(room, NaturalTitle(), trail, little) ? word : null;
             if (shorter is not null)
             {
-                line = HeadForms.Bar(room, little, trail, 0, 0, 0, _rolled == true && _box is null);
+                line = HeadForms.Bar(room, little, trail, 0, 0, 0, alone);
             }
         }
 

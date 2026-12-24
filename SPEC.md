@@ -17377,11 +17377,15 @@ every list, one height a size: a larger size buys lines, never size. What stands
   wrong is coloured; the separator is always quiet, a part that is nothing is left out with it. A plain
   text is one quiet run (`ItemFact.Of`). Test `ListItemTests.S22480_`.
 - **[S-22485]** **The phrase's figure is the answer, the title a name** (`HeadForms.Say`, `HeadPhrase.Wordings`): as the bar gets narrower the
-  search leaves, then the chevron, then the phrase says less (the whole of it, its first part, its figure alone: "1 late · 1 today", "1 late",
-  "1"), then the title's shorter word stands ([S-22484]), then the title's type goes down and it is cut. The figure goes only where two letters
+  words after the title leave ([S-21130]), then the search, then the chevron, then the phrase says less (the whole of it, its first part, its figure alone: "1 late · 1 today", "1 late",
+  "1"), then the mark before the title, then the title's shorter word stands ([S-22484]), then the title's type goes down and it is cut. The figure goes only where two letters
   of the title do not fit beside it. The kind's parts give way before the phrase does. The figure is the phrase's first number with its percent
   sign, or what the kind says (`HeadView.PhraseFigure`); a phrase without one leaves before the title gives anything up. A wider bar never says
   less, so a button stands only where the whole phrase does. Tests `ListItemTests.S22485_`.
+- **[S-21130]** **A mark and more words in the title bar**: a kind may stand a 16 mark before the title (`HeadView.Lead`, a company's logo)
+  and, after it in the secondary text, what the title is short for (`HeadView.More`, the company of a symbol). The words stand only whole, beside
+  all else the bar has with a button's room to spare for the status, so nothing gives way for them; the mark leaves before the title gives
+  anything up ([S-22485]). An open search or rename box shows neither, a rolled-up bar no words. Test `ListItemTests.S21130_`.
 - **[S-22483]** **One baseline in the title bar** (`HeadForms.OntoBaseline`): the phrase and a text among the bar's parts (the calendar's "2h 45m to
   come") are of a smaller step than the title and stand on its baseline, as the fonts measure both, by whole device pixels. The title's aside is
   a run of the title's own text and shares its baseline. Test `ListItemTests.S22483_`.

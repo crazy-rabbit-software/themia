@@ -327,6 +327,9 @@ public sealed partial class LineParts : StackPanel
     /// <summary>Whether any part has something to say now.</summary>
     public bool Any => _parts.Exists(p => !_unwanted.Contains(p.Element));
 
+    /// <summary>Whether every part that has something to say stands: none is folded away.</summary>
+    public bool Whole => _parts.TrueForAll(p => _unwanted.Contains(p.Element) || p.Element.Visibility == Visibility.Visible);
+
     /// <summary>
     /// Whether a last button reaches past the inset (its glyph on the inset, the line's own end). [S-18800] Off in a head,
     /// whose search icon stands after the parts and ends the row.

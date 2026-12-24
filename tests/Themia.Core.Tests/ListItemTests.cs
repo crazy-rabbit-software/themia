@@ -775,46 +775,59 @@ public sealed class ListItemTests
         double Strong(string? text) => text is null ? 0 : Measure.Wide(text, FamilyType.BodyStrong);
         var (words, figured) = HeadPhrase.Wordings(ItemFact.Of(phrase));
         double[] wide = [.. words.Select(w => Measure.Of(w, FamilyType.Caption))];
-        foreach (var chevron in new[] { 0.0, 24 })
+        foreach (var (chevron, lead, more) in new[] { (0.0, false, 0.0), (24, false, 0), (0, true, 0), (24, true, 60), (0, false, 6) })
         {
             HeadSaid? before = null;
-            for (var width = 110; width <= 400; width++)
+            for (var width = 110; width <= 700; width++)
             {
                 var room = width - (2 * HeadLayout.Side);
-                var said = HeadForms.Say(room, Strong(title), Strong(shorter), 0, 28, chevron, wide, figured);
+                var said = HeadForms.Say(room, Strong(title), Strong(shorter), 0, 28, chevron, wide, figured, lead, more);
                 Assert.True(said.Phrase >= 0, $"{width}: no figure");
 
                 // What stands fits; the title at least its least letters.
                 var button = said.Line.Search || said.Line.Chevron;
-                var left = room - HeadForms.PhraseGap - wide[said.Phrase] - (button ? HeadForms.PhraseEnd : 0) - (said.Line.Search ? 28 : 0) - (said.Line.Chevron ? chevron : 0);
+                var left = room - HeadForms.PhraseGap - wide[said.Phrase] - (button ? HeadForms.PhraseEnd : 0) - (said.Line.Search ? 28 : 0) - (said.Line.Chevron ? chevron : 0)
+                    - (said.Lead ? HeadForms.LeadRoom : 0) - (said.More ? more + FamilySpace.GlyphGap : 0);
                 var name = Strong(said.Short ? shorter : title);
                 Assert.True(left >= Math.Min(name, HeadForms.LeastLetters), $"{width}: {left} left for the title");
 
-                // The order: search, chevron, the phrase's words, the shorter word, the type.
-                if (said.Line.Search)
-                {
-                    Assert.Equal(chevron > 0, said.Line.Chevron);
-                }
-
-                if (button)
-                {
-                    Assert.Equal(0, said.Phrase);
-                }
-
-                if (said.Short || said.Line.Type < 14)
-                {
-                    Assert.Equal(words.Count - 1, said.Phrase);
-                }
+                // The one order: the words after the title, the search, the chevron, the phrase's words, the mark, the shorter word, the type. Each
+                // that is still there has every one after it whole.
+                bool?[] order =
+                [
+                    more > 0 ? said.More : null, said.Line.Search, chevron > 0 ? said.Line.Chevron : null, said.Phrase == 0,
+                    lead ? said.Lead : null, !said.Short, said.Line.Type >= 14,
+                ];
+                Assert.True(order.OfType<bool>().SkipWhile(stands => !stands).All(stands => stands), $"{width}: {string.Join(' ', order)}");
 
                 if (before is { } less)
                 {
                     Assert.True(said.Phrase <= less.Phrase && (less.Short || !said.Short) && said.Line.Type >= less.Line.Type
-                        && (said.Line.Search || !less.Line.Search) && (said.Line.Chevron || !less.Line.Chevron), $"{width} says less than {width - 1}");
+                        && (said.Line.Search || !less.Line.Search) && (said.Line.Chevron || !less.Line.Chevron)
+                        && (said.Lead || !less.Lead) && (said.More || !less.More), $"{width} says less than {width - 1}");
                 }
 
                 before = said;
             }
+
+            // Wide enough, all of it stands.
+            Assert.Equal((true, chevron > 0, 0, false, lead, more > 0), (before!.Value.Line.Search, before.Value.Line.Chevron, before.Value.Phrase, before.Value.Short, before.Value.Lead, before.Value.More));
         }
+    }
+
+    [Fact]
+    public void S21130_the_words_after_a_title_stand_whole_beside_all_else_and_the_mark_leaves_before_the_title_does()
+    {
+        // A symbol 40 wide, its company 100, the search 28 and no phrase: the mark 24, a gap of 8, the status' own 24.
+        HeadSaid At(double room) => HeadForms.Say(room, 40, 0, 0, 28, 0, [], figure: false, lead: true, more: 100);
+        Assert.True(At(24 + 40 + 28 + 8 + 100 + 24).More);
+        Assert.False(At(24 + 40 + 28 + 8 + 100 + 23).More);
+        Assert.Equal((true, true), (At(92).Line.Search, At(92).Lead));
+        Assert.Equal((false, true), (At(91).Line.Search, At(91).Lead));
+        Assert.Equal((true, 14.0), (At(64).Lead, At(64).Line.Type));
+        Assert.Equal((false, 14.0), (At(63).Lead, At(63).Line.Type));
+        Assert.True(At(39).Line.Type < 14);
+        Assert.All(Enumerable.Range(20, 400), room => Assert.Equal(-1, At(room).Phrase));
     }
 
     [Fact]
