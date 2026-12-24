@@ -82,12 +82,12 @@ internal static class FamilyWalk
         {
             case TextBlock text:
                 Lengths(lengths, "padding", text.Padding);
-                yield return new FamilyFact(FamilyPartType.Text, nameof(TextBlock), text.FontSize, text.LineHeight, text.FontWeight.Weight, lengths, Colours: [Colour("fg", text.Foreground)]);
+                yield return new FamilyFact(FamilyPartType.Text, nameof(TextBlock), text.FontSize, text.LineHeight, text.FontWeight.Weight, lengths, Width: Natural(text), Colours: [Colour("fg", text.Foreground)]);
                 foreach (var inline in text.Inlines)
                 {
                     if (inline is Microsoft.UI.Xaml.Documents.Run run && (Math.Abs(run.FontSize - text.FontSize) > 0.01 || run.Foreground != text.Foreground))
                     {
-                        yield return new FamilyFact(FamilyPartType.Text, "Run", run.FontSize, 0, run.FontWeight.Weight, Colours: [Colour("fg", run.Foreground ?? text.Foreground)]);
+                        yield return new FamilyFact(FamilyPartType.Text, "Run", run.FontSize, 0, run.FontWeight.Weight, Width: Natural(text), Colours: [Colour("fg", run.Foreground ?? text.Foreground)]);
                     }
                 }
 
@@ -178,6 +178,9 @@ internal static class FamilyWalk
         => new(FamilyPartType.Box, type, Lengths: lengths, Radii: Radii(radius), Width: fe.ActualWidth, Height: fe.ActualHeight,
             Stroke: border is null ? 0 : Math.Max(Math.Max(borderThickness.Left, borderThickness.Right), Math.Max(borderThickness.Top, borderThickness.Bottom)),
             Colours: Colours(("bg", background), ("border", border)));
+
+    /// <summary>How wide a text's words are, its slot aside.</summary>
+    private static double Natural(TextBlock text) => Math.Max(0, text.DesiredSize.Width - text.Margin.Left - text.Margin.Right);
 
     private static double[] Radii(CornerRadius r) => [r.TopLeft, r.TopRight, r.BottomRight, r.BottomLeft];
 

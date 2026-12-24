@@ -18,7 +18,7 @@ state, theme, box and the value:
   80 x 30 or more where the natural size has some.
 - `cut` (b): letters or a glyph hidden at the card's edge, a clip or a slot too small for them; a text wider than its room and
   not cut with an ellipsis (a word broken where the text wraps); an action cut; a problem mark over a text; two texts over one
-  another; a cut item of which less than a third shows, or of what it holds under 4 DIP; ink the facts name that runs into the
+  another; a cut item of which less than a third shows, or of what it holds under 4 DIP and which is not faded; ink the facts name that runs into the
   card's edge or its rounded corner (ink they have no box for is listed, no finding). The last item of a list cut by the card is the owner's rule (WR-4), never a finding.
 - `inset` (c): letters, a glyph or a shape nearer to an edge than the design lets a box of this size have it
   (`sizing.least_inset`: 12 across from 100 wide, 4 in a small box or one line, 2 under 50; 4 down, 2 under 50 high). Not asked of
@@ -27,12 +27,16 @@ state, theme, box and the value:
   head, a problem mark, a message.
 - `small` (d): a text under 9 DIP or a glyph under 12, as drawn with every scale round it (a warning within a twentieth of it).
 - `stub` (e): a text cut to fewer than 5 letters.
+- `sign`: a space before the percent or the degree sign ("18%", "9°"; the checks draw in English).
 - `growth` (f): a box wider and taller than another that lacks a fact, a plot or a picture the smaller shows, or cuts a text of up to
   32 letters the smaller shows whole. A fact is what a text says, not how (scripts/wordings.py): a longer wording of the same stem and
   a figure rounded less are the same fact, another fact in its place is a loss. As warnings: a text said in fewer
   words (a lower rung of the same line), a glyph lost with no
   word in its place, fewer whole items, the largest text more than a fifth smaller, a small form's own words (not in the natural
   size, or a headline where the larger shows a list or a month), a drawing the facts do not describe where a smaller box has words.
+  A message is held against the smaller boxes' message alone: a mark alone where one of them has words is a fault, fewer words a
+  warning. Where the title bar arrives (the smallest box with one that holds the smaller) the body pays its height once: one rung
+  shorter there is no finding. In music's least forms the cover and the title are one fact, what is playing.
 - `empty` (g): a list, never a finding: the share of 10 DIP cells with no ink in the large boxes. A list's fixed rows
   rightly leave room (WR-5).
 - `natural` (h): with `--reference <dir>`, the natural box against `<dir>/<kind>.<look>.<theme>.png`, pixel by pixel
@@ -76,7 +80,7 @@ def judge(card, natural_says=True, ink=None, bands=None, bare=False, natural_but
     found = blank(card, natural_says, ink, natural_button)
     if any(f['what'] == 'nothing drawn' for f in found):
         return found
-    return found + cuts(card) + ([] if bare else insets(card, bands)) + small(card) + stubs(card)
+    return found + cuts(card) + ([] if bare else insets(card, bands)) + small(card) + stubs(card) + signs(card)
 
 
 def blank(card, natural_says=True, ink=None, natural_button=False):
@@ -214,9 +218,77 @@ def stubs(card):
                  if t.get('kept', STUB) < min(STUB, len(t['tx'].strip()))}.values())
 
 
+def signs(card):
+    """A figure set apart from its sign, which English writes together; a degree with its scale ("9 °C") is not judged."""
+    wrong = {name(t) for t in texts(card) if re.search(r'\d\s+(?:%|°(?!\s?[CF]\b))', t['tx'])}
+    return [finding('sign', 'a space before the sign', ', '.join(sorted(wrong)))] if wrong else []
+
+
 # ---- one look over its sizes
 
-def growth(cards):
+def holds_box(big, little):
+    """Whether a box is as wide and as high as another and larger than it."""
+    return little['w'] <= big['w'] + 0.1 and little['h'] <= big['h'] + 0.1 \
+        and (little['w'] < big['w'] - 0.1 or little['h'] < big['h'] - 0.1)
+
+
+def arrives(little, big, cards):
+    """Whether the title bar arrives from one box to the other: `big` is the smallest box with a bar that holds the bar-less `little`."""
+    return not little.get('head') and bool(big.get('head')) \
+        and not any(c.get('head') and holds_box(big, c) and holds_box(c, little) for c in cards)
+
+
+def message_growth(cards):
+    """What a message says less than in a smaller box, each box held against the smaller one that says the most: its words gone, or
+    fewer words. Where the title bar arrives it may be one rung shorter, a rung being a wording one of the boxes says."""
+    title = next((c['head']['tx'] for c in cards if (c.get('head') or {}).get('tx')), '')
+    said = [plain_of(c, title) for c in cards]
+    rungs = sorted({s for s in said if s}, key=len)
+    found = []
+    for n, big in enumerate(cards):
+        if said[n] is None:
+            continue
+        worst = None
+        for m, little in enumerate(cards):
+            if not said[m] or not holds_box(big, little) or len(said[m]) <= len(said[n]):
+                continue
+            by = rungs.index(said[m]) - (rungs.index(said[n]) if said[n] else -1)
+            if said[n] and by <= 1 and arrives(little, big, cards):
+                continue
+            if worst is None or len(said[m]) > len(said[worst]):
+                worst = m
+        if worst is not None:
+            what, level = ('the message says it in fewer words', WARNING) if said[n] else ('a mark alone where a smaller box says it in words', FAULT)
+            found.append((n, finding('growth', what, f'"{said[n]}", "{said[worst]}" at {box_of(cards[worst])}', level)))
+    return found
+
+
+def plain_of(card, title=''):
+    """What the card's message says, without the name a bar-less card puts before it ("Mixer: No output device"), '' for a mark alone; None for a card without one, or whose message says something no part shows."""
+    messages = card.get('messages') or []
+    if not messages:
+        return None
+    says = ' '.join(m['says'].strip() for m in messages if m.get('says') and 'sentence' in m)
+    return says.removeprefix(f'{title}:').strip() if title else says
+
+
+def least_form(card):
+    """Whether music's card is one of its least forms: one line, or too narrow for the names under the cover ([S-21082], [S-21092])."""
+    return card['h'] < 60 or card['w'] < 90
+
+
+def playing(little, big, a, b, what):
+    """Whether what music's larger box lacks of a least form is the cover where it says the title, or the title where it shows the
+    cover: each says what is playing ([S-21092])."""
+    if not least_form(little):
+        return False
+    if what == 'loses the picture':
+        return not a['texts'] and any(re.search(r'[^\W\d_]{2}', t['tx']) for t in b['texts'])
+    first = max(a['texts'], key=lambda t: (round(t['fs']), -t['y']), default=None)
+    return first is not None and what == f'loses {name(first)}' and not a['picture'] and b['picture'] and least_form(big)
+
+
+def growth(cards, kind=None):
     """What a box loses against a smaller one that fits in it, both axes. Each loss is named once a box, with the largest
     smaller box that shows it."""
     found = []
@@ -230,10 +302,13 @@ def growth(cards):
         b, seen, told = facts[n], set(), []
         for m in order:
             little = cards[m]
-            if m == n or little['w'] > big['w'] + 0.1 or little['h'] > big['h'] + 0.1 or little.get('messages') \
-                    or (little['w'] >= big['w'] - 0.1 and little['h'] >= big['h'] - 0.1):
+            if little.get('messages') or not holds_box(big, little):
                 continue
+            step = arrives(little, big, cards)
             for key, value, level in lost(facts[m], b, natural, title):
+                # The bar's height is paid once: a lower rung of a line there is no finding.
+                if step and key.endswith('in fewer words') or kind == 'music' and playing(little, big, facts[m], b, key):
+                    continue
                 # One fact is lost once, however many ways the smaller boxes write it ("in 18m", "18m").
                 fact = re.fullmatch(r'loses "(.*)"', key, re.DOTALL)
                 if key not in seen and not (fact and told and not wordings.Said(told).missing(fact[1])):
@@ -259,7 +334,7 @@ def facts_of(card):
         'whole': [t for t in single if whole(t) and t not in scale],
         'said': wordings.Said([t['tx'] for t in texts(card) if not t['mark']] + list(phrased(single).values())),
         'phrases': phrased(single),
-        'cut': {words(t['tx']) for t in texts(card) if not whole(t)},
+        'cut': {words(t['tx']) for t in texts(card) if not whole(t) and not with_its_item(card, t)},
         # The facts do not say when a text of several lines ends in an ellipsis: only one line proves its words shown.
         'line': {words(t['tx']) for t in texts(card) if whole(t) and t['h'] < 2 * t['fs']},
         'uncut': {words(t['tx']) for t in texts(card) if whole(t)},
@@ -271,6 +346,11 @@ def facts_of(card):
         'items': max((sum(not i.get('cut') for i in items) for items in panels(card).values()), default=0),
         'value': max((t.get('fx', t['fs']) for t in single), default=0),
     }
+
+
+def with_its_item(card, t):
+    """Whether what is hidden of a text is what the card's edge cuts of its list's last item (WR-4)."""
+    return 'kept' not in t and 'need' not in t and any(i.get('cut') and middle_in(i, t) for i in sizing.repeated(card))
 
 
 def lost(a, b, natural=None, title=''):
@@ -320,8 +400,8 @@ def lost(a, b, natural=None, title=''):
 
 def slivers(card, ink, scale):
     """A cut item of which too little shows: less than a third of it, or only the first pixels of its icon or letters (under
-    CRUMB DIP of ink at the card's foot; its box may show more than a third, its padding does). One whose part in the card
-    draws nothing is none."""
+    CRUMB DIP of ink at the card's foot; its box may show more than a third, its padding does), unless it is faded there, as the
+    lists fade what the edge cuts ([S-21608]). One whose part in the card draws nothing is none."""
     for i in card.get('items', []):
         if not i.get('cut') or i['y'] <= sizing.TOL:
             continue
@@ -333,7 +413,7 @@ def slivers(card, ink, scale):
         if share is not None:
             return finding('cut', 'a sliver of the next item', f'{share:.0%} of it shows')
         left = foot(i) - i['y'] - rows[0] / scale
-        if i.get('fh', i['h']) - i['h'] > sizing.TOL and left < CRUMB:
+        if i.get('fh', i['h']) - i['h'] > sizing.TOL and left < CRUMB and i.get('op', 1) >= 1:
             return finding('cut', 'a sliver of the next item', f'{left:.1f} DIP of what it shows')
     return None
 
@@ -412,7 +492,7 @@ def check(look, reference, out):
             empty.append(dict(row, box=box_of(card), empty=round(1 - filled(ink, scale), 2)))
         if card['tier'] == 'natural' and natural is not None:
             results.extend(dict(row, box=box_of(card), **f) for f in against(image, f"{row['kind']}.{look.label}.{look.theme}.png", out, reference))
-    results.extend(dict(row, box=box_of(cards[n]), **f) for n, f in growth(cards))
+    results.extend(dict(row, box=box_of(cards[n]), **f) for n, f in growth(cards, row['kind']) + message_growth(cards))
     return results, empty, untold, len(cards)
 
 

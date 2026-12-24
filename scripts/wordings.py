@@ -7,7 +7,10 @@ a larger box never says less. What this module decides is when two wordings are 
   line: no fact lost, but a wording the larger card had room for (`Said.shorter`: a warning);
 - a figure is rounded where the box is small ("-1.6%" / "-1.57%", "5h" / "5h 56m", "419" / "418.62"): the same figure, less
   exact. The other way round it is a loss;
-- two wordings that share no word are one fact only where the app says so in one place: LADDERS, each with its source.
+- two wordings that share no word are one fact only where the app says so in one place, each here with its source: the rungs of
+  LADDERS, a device's type in place of its name (DEVICES), the day the air changes ("until Saturday" / "Moderate on Saturday"),
+  the span a reading is of ("read in the last hour" / "read in 1h" / "in 1h", a lower rung each) and a share for its amounts
+  ("28%" in "2.3 of 8 GB"; the amounts said as a share alone are a lower rung). A day cut short is a lower rung as anywhere.
 
 Another figure, another word or a word gone is another fact, and a loss. What a text means the render's facts do not say, so a line
 that is reworded from the ground up in a larger card reads as a loss until its ladder stands here.
@@ -22,6 +25,27 @@ LADDERS = (
     {'offline', 'no answer'},  # ping: a host that is silent (Locales/ping: ping.offline, ping.noAnswer)
     {'no wireless', 'every radio is off'},  # airplane mode (Locales/toggles: toggles.fact.noWireless, .noRadio)
 )
+# Which device: the sample PC's names (the app's SampleLists, the Bluetooth and the battery widget's samples) and their types as the
+# two widgets write them (Locales: widgetsA.bluetooth.kind.*, deviceBatteries.kind.*, deviceIcon.picture.*).
+DEVICES = (
+    {'surface headphones 2', 'headphones', 'headset', 'audio'},
+    {'mx master 3s', 'mouse'},
+    {'keychron k3', 'keyboard'},
+    {'surface slim pen 2', 'pen'},
+    {'pixel 8', 'phone'},
+    {'xbox wireless controller', 'controller', 'gamepad'},
+    {'galaxy watch6', 'watch'},
+)
+# What the air is called (Locales: online.air.eu.*, online.air.us.*, airFacts.in.*), the longer names first.
+BANDS = ('unhealthy for sensitive groups', 'extremely poor', 'very unhealthy', 'very poor', 'very bad', 'unhealthy', 'hazardous',
+         'moderate', 'risky', 'good', 'fair', 'poor')
+DAY = r'(?P<day>tomorrow|(?:mo|tu|we|th|fr|sa|su)[a-z]*)'
+TURNS = re.compile(rf"(?:air is )?(?:{'|'.join(BANDS)}) (?:(?:on|until) )?{DAY}|until {DAY.replace('<day>', '<until>')}")
+# The span a reading is of (Locales/readings: legendHour, duringHour, duringShort): what it says it with, the longest first.
+SPAN = re.compile(r'\b(?:in the last|last) (?:(?P<one>hour|minute)|(?P<many>\d+) ?(?P<of>h|m|hours|minutes))\b|\bin (?P<short>\d+) ?(?P<unit>h|m)\b')
+SHARE = re.compile(r'(?<![\d.,])(\d+(?:[.,]\d+)?)\s?%')
+AMOUNTS = re.compile(r'(\d[\d.,]*)\s?([kmgt]b)?\s?(?:of|/)\s?(\d[\d.,]*)\s?([kmgt]b)?', re.IGNORECASE)
+BYTES = {'kb': 1, 'mb': 1 << 10, 'gb': 1 << 20, 'tb': 1 << 30}
 DAYS = {'mo', 'tu', 'we', 'th', 'fr', 'sa', 'su'}
 ENDINGS = ('ing', 'ed', 'es', 'er', 'ly', 'd', 'e', 'r', 's', 'y')
 TOKEN = re.compile(r'(?P<clock>\d{1,2}:\d{2})|(?P<number>\d+(?:[.,]\d+)*)|(?P<word>[^\W\d_]+)')
@@ -55,6 +79,37 @@ def value_of(digits):
     return float(f'{head}.{tail or 0}'), len(tail)
 
 
+def plain(text):
+    """A text as its words and figures alone, in lower case."""
+    return ' '.join(re.findall(r'\w+', text.casefold()))
+
+
+def spans(line):
+    """The spans a plain line names, as (minutes, whether in the short words, the words)."""
+    out = []
+    for m in SPAN.finditer(line):
+        count, unit = (1, m['one']) if m['one'] else (int(m['many'] or m['short']), m['of'] or m['unit'])
+        out.append((count * (60 if unit[0] == 'h' else 1), m['short'] is not None, m[0]))
+    return out
+
+
+def shares(text):
+    """What an amount of a whole is as a share, "2.3 of 8 GB" being 28 to 29 %: the least and the most it may be, by how it is rounded."""
+    out = []
+    for used, unit, of, whole_unit in AMOUNTS.findall(text):
+        (value, decimals), (full, more) = value_of(used.rstrip('.,')), value_of(of.rstrip('.,'))
+        scale = BYTES[unit.lower()] / BYTES[whole_unit.lower()] if unit and whole_unit else 1
+        if full > 0:
+            half, wide = 0.5 * 10 ** -decimals, min(0.5 * 10 ** -more, full / 50)  # a whole of 8 GB is never 7.5
+            out.append((100 * scale * (value - half) / (full + wide), 100 * scale * (value + half) / (full - wide)))
+    return out
+
+
+def is_share(value, ranges):
+    """Whether a share, rounded or cut to a whole percent, is one of the amounts'."""
+    return any(low - 0.5 <= value <= high + 0.5 for low, high in ranges)
+
+
 def stem(word):
     """A word without its ending, never under four letters: "traded" and "trade" are "trad"."""
     for ending in ENDINGS:
@@ -68,7 +123,7 @@ class Said:
 
     def __init__(self, texts):
         self.texts = list(texts)
-        self.lines = [' '.join(re.findall(r'\w+', t.casefold())) for t in texts]
+        self.lines = [plain(t) for t in texts]
         found = [t for text in texts for t in tokens(text)]
         self.words = {t[1] for t in found if t[0] == 'word'}
         self.stems = {stem(w) for w in self.words}
@@ -78,13 +133,34 @@ class Said:
         self.lengths = {'h': [int(h) + int(m) / 60 for text in texts for h, m in re.findall(r'(\d+)\s?h\w*\s(\d+)\s?m', text.casefold())],
                         'd': [int(d) + int(h) / 24 for text in texts for d, h in re.findall(r'(\d+)\s?d\w*\s(\d+)\s?h', text.casefold())]}
 
+        self.spans = [span for line in self.lines for span in spans(line)]
+        self.shares = [share for text in texts for share in shares(text)]
+        # "Until" may stand as a row's name with its day beside it.
+        days = [line for line in self.lines if re.fullmatch(DAY, line)] if 'until' in self.lines else []
+        self.turns = days + [m['day'] or m['until'] for line in self.lines for m in TURNS.finditer(line)]
+
+    def says(self, phrase):
+        return any(f' {phrase} ' in f' {line} ' for line in self.lines)
+
+    def asked(self, text):
+        """The text without what this card says in other words that are the same fact."""
+        line = plain(text)
+        turn = TURNS.fullmatch(line)
+        if turn and any(day.startswith(turn['day'] or turn['until']) for day in self.turns):
+            return ''
+        out = text.casefold()
+        for ladder in LADDERS + DEVICES:
+            rung = next((rung for rung in sorted(ladder, key=len, reverse=True) if f' {rung} ' in f' {line} '), None)
+            if rung and any(self.says(other) for other in ladder):
+                out = without(out, rung)
+        for minutes, short, said in spans(line):
+            if any(minutes == other and (short or not brief) for other, brief, _ in self.spans):
+                out = without(out, said)
+        return SHARE.sub(lambda m: ' ' if is_share(value_of(m[1])[0], self.shares) else m[0], out)
+
     def missing(self, text):
         """The words and figures of a text of a smaller card that this one does not say, as written there."""
-        line = ' '.join(re.findall(r'\w+', text.casefold()))
-        for ladder in LADDERS:
-            if line in ladder and any(f' {rung} ' in f' {at} ' for rung in ladder for at in self.lines):
-                return []
-        all_of = tokens(text)
+        all_of = tokens(self.asked(text))
         out = []
         for n, token in enumerate(all_of):
             if token[0] == 'word':
@@ -99,7 +175,21 @@ class Said:
 
     def shorter(self, text):
         """Whether one line here says the text with words left out or cut short and all its figures: a lower rung of the same line
-        ("4 left" for "4 left today", "Moderate on Sat"). A figure left without any word of its own ("4") is no rung of it."""
+        ("4 left" for "4 left today", "Moderate on Sat"). A figure left without any word of its own ("4") is no rung of it. So is a
+        span in its short words, and a share for its amounts."""
+        line = plain(text)
+        turn = TURNS.fullmatch(line)
+        if turn and any((turn['day'] or turn['until']).startswith(day) for day in self.turns):
+            return True  # the day cut short ("Moderate on Sat" for "Until Saturday")
+        for minutes, _, said in spans(line):
+            if any(minutes == other for other, _, _ in self.spans):
+                line = without(line, said)
+                text = without(text.casefold(), said)
+        if AMOUNTS.search(text) and any(is_share(value_of(m)[0], shares(text)) for at in self.texts for m in SHARE.findall(at)):
+            text = AMOUNTS.sub(' ', text)
+            line = plain(text)
+        if not [t for t in tokens(line) if t[0] != 'word' or t[1] not in LITTLE]:
+            return True
         gone = set(self.missing(text))
         if any(any(c.isdigit() for c in word) for word in gone):
             return False
@@ -135,6 +225,11 @@ class Said:
         if unit in THOUSANDS and any(rounds(exact / THOUSANDS[unit], value, decimals) for exact, _ in self.numbers if exact >= 1000):
             return True
         return decimals == 0 and any(value in (at // 60, at % 60) for at in self.clocks)
+
+
+def without(text, phrase):
+    """A text without a phrase of plain words, whatever signs stand between them."""
+    return re.sub(r'\b' + r'\W*'.join(map(re.escape, phrase.split())) + r'\b', ' ', text, count=1)
 
 
 def rounds(exact, value, decimals):

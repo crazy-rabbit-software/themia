@@ -34,6 +34,32 @@ public sealed class FamilyCheckTests
         Assert.Empty(Check(new FamilyFact(FamilyPartType.Text, "TextBlock", 96, 128), oneReadout: true));
     }
 
+    [Theory]
+    [InlineData(9, 12, 40, 20, 30, true)] // under 50 wide
+    [InlineData(9, 16, 200, 16, 30, true)] // lower than Caption's line
+    [InlineData(9, 12, 80, 40, 60, true)] // at 12 it is 80 wide in a room of 72
+    [InlineData(9, 12, 80, 40, 50, false)] // Caption fits
+    [InlineData(9, 14, 40, 20, 30, false)] // no line of its own
+    [InlineData(10, 0, 40, 20, 30, false)]
+    [InlineData(11, 0, 40, 20, 30, false)]
+    [InlineData(8, 0, 40, 20, 30, false)]
+    public void S6731_a_least_form_is_set_at_9_and_nothing_between_it_and_12(double size, double line, double width, double height, double words, bool clean)
+        => Assert.Equal(clean, !FamilyCheck.Findings(new FamilyFact(FamilyPartType.Text, "TextBlock", size, line, Width: words), false, Palette, Accent, new FamilyCard(width, height)).Any());
+
+    [Theory]
+    [InlineData(57, 76, true)]
+    [InlineData(24, 32, true)]
+    [InlineData(57, 0, true)]
+    [InlineData(57, 60, false)]
+    [InlineData(57.5, 0, false)]
+    [InlineData(11, 0, false)]
+    public void S21481_a_clock_on_no_card_is_fitted_by_whole_sizes(double size, double line, bool clean)
+    {
+        var fact = new FamilyFact(FamilyPartType.Text, "TextBlock", size, line);
+        Assert.Equal(clean, !FamilyCheck.Findings(fact, true, Palette, Accent, new FamilyCard(300, 130, Fitted: true)).Any());
+        Assert.NotEmpty(FamilyCheck.Findings(fact, true, Palette, Accent, new FamilyCard(300, 130)));
+    }
+
     [Fact]
     public void S6731_glyphs_lengths_radii_and_strokes_are_held_to_the_tokens()
     {

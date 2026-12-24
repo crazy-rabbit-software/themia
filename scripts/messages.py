@@ -7,8 +7,11 @@ WR-52): a card that shows the message shows no items and no face, so the item an
   scripts/sizing.py);
 - centred: the parts' block is centred across and down the card (a line down its middle);
 - the action is never cut (its natural width, the small one in a line);
-- the sentence is not cut to one line in a stack where a second line fits under it.
+- the sentence is not cut to one line in a stack where a second line fits under it;
+- a message of one sentence has no closing full stop.
 """
+
+import re
 
 from sizing import centred_inset_at
 
@@ -50,6 +53,8 @@ def judge(card):
             found.append('message action cut')
         if m.get('sentenceCut') and m.get('form') == 'stack' and m.get('lines', 1) < 2 and h - (foot - top) - 2 * centred_inset_at(h) >= 20 - TOL:
             found.append('message sentence cut where a second line fits')
+        if re.fullmatch(r'[^.!?\u2026]+(?:\.[^\s.][^.!?\u2026]*)*\.', m.get('says', '').strip()):
+            found.append(f"message of one sentence ends in a full stop: {m['says'].strip()}")
     return found
 
 
@@ -73,6 +78,11 @@ def self_test():
                                                                                  'sentence': {'x': 104, 'y': 5, 'w': 116, 'h': 20}}]}, False),
         ('a line off centre down', {'w': 300, 'h': 40, 'messages': [{'form': 'line', 'glyph': {'x': 80, 'y': 7, 'w': 16, 'h': 16},
                                                                         'sentence': {'x': 104, 'y': 5, 'w': 116, 'h': 20}}]}, True),
+        ('one sentence without its full stop', {'w': 300, 'h': 180, 'messages': [msg(says='No output device')]}, False),
+        ('one sentence with a full stop', {'w': 300, 'h': 180, 'messages': [msg(says='No output device.')]}, True),
+        ('one sentence with a file name and a full stop', {'w': 300, 'h': 180, 'messages': [msg(says='Cannot read notes.txt.')]}, True),
+        ('two sentences', {'w': 300, 'h': 180, 'messages': [msg(says='No output device. Plug one in.')]}, False),
+        ('one that goes on', {'w': 300, 'h': 180, 'messages': [msg(says='Loading...')]}, False),
         ('no message', {'w': 300, 'h': 180}, False),
     ]
     failed = 0
