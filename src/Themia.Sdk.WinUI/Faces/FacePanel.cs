@@ -1,0 +1,85 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Themia.Core.Widgets;
+using Themia.Sdk.Faces;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Cards;
+using Themia.Sdk.WinUI.Kit;
+
+namespace Themia.Sdk.WinUI.Faces;
+
+/// <summary>
+/// [S-21472] A face drawn: the lines a pure plan states (<see cref="FaceLine"/>), each a text where the plan stands it, and beside them the parts that are
+/// no text (a dial, leaves). It decides nothing and measures only what the plan asks (<see cref="Wide"/>).
+/// </summary>
+public sealed partial class FacePanel : PlacedPanel
+{
+    private readonly TextRuler _ruler = new();
+    private readonly List<TextBlock> _texts = [];
+    private readonly List<FaceLine?> _drawn = [];
+    private IReadOnlyList<FaceLine> _lines = [];
+    private IReadOnlyList<(FrameworkElement Part, GraphBox Box)> _others = [];
+
+    /// <summary>The width of a text on a step as it is drawn, its figures all of one width.</summary>
+    public double Wide(string text, TypeStep step) => _ruler.Wide(text, step);
+
+    /// <summary>Draw <paramref name="lines"/> and stand <paramref name="others"/> in their boxes; a part no longer named is not drawn.</summary>
+    public void Show(IReadOnlyList<FaceLine> lines, IReadOnlyList<(FrameworkElement Part, GraphBox Box)>? others = null)
+    {
+        ArgumentNullException.ThrowIfNull(lines);
+        _lines = lines;
+        _others = others ?? [];
+        for (var i = 0; i < lines.Count; i++)
+        {
+            if (i == _texts.Count)
+            {
+                var text = new TextBlock { TextWrapping = TextWrapping.NoWrap };
+                Family.Figures(text);
+                _texts.Add(text);
+                _drawn.Add(null);
+            }
+
+            if (!lines[i].Same(_drawn[i]))
+            {
+                Set(_texts[i], lines[i]);
+                _drawn[i] = lines[i];
+            }
+        }
+
+        Again();
+    }
+
+    private void Set(TextBlock text, FaceLine line)
+    {
+        Family.Step(text, line.Step);
+        text.TextAlignment = line.Place switch
+        {
+            FacePlace.Middle => TextAlignment.Center,
+            FacePlace.End => TextAlignment.Right,
+            _ => TextAlignment.Left,
+        };
+
+        // Only a name longer than its card is cut; every other line was chosen because it fits.
+        text.TextTrimming = !line.Figure && FaceRules.Wide(line.Runs, Wide) > line.Width ? TextTrimming.CharacterEllipsis : TextTrimming.None;
+        text.Inlines.Clear();
+        foreach (var run in line.Runs)
+        {
+            text.Inlines.Add(Family.Run(run.Step, run.Role, run.Text));
+        }
+    }
+
+    protected override void Lay(double width, double height)
+    {
+        foreach (var (part, box) in _others)
+        {
+            Put(part, box);
+        }
+
+        for (var i = 0; i < _lines.Count; i++)
+        {
+            var line = _lines[i];
+            Put(_texts[i], new GraphBox(line.X, line.TextTop, line.Width, line.Step.LineHeight));
+        }
+    }
+}
