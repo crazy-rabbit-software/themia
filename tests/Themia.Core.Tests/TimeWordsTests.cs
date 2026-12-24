@@ -8,13 +8,13 @@ namespace Themia.Core.Tests;
 public sealed class TimeWordsTests
 {
     [Theory]
-    [InlineData(3, 5, 0, 0, "3 d 5 h", "3 d")]
-    [InlineData(3, 0, 20, 0, "3 d", "3 d")]
-    [InlineData(0, 20, 2, 1, "20 h 3 min", "20 h")]
-    [InlineData(0, 20, 0, 0, "20 h", "20 h")]
-    [InlineData(0, 0, 59, 1, "1 h", "1 h")]
-    [InlineData(0, 0, 0, 5, "1 min", "1 min")]
-    [InlineData(0, 0, 0, 0, "1 min", "1 min")]
+    [InlineData(3, 5, 0, 0, "3d 5h", "3d")]
+    [InlineData(3, 0, 20, 0, "3d", "3d")]
+    [InlineData(0, 20, 2, 1, "20h 3m", "20h")]
+    [InlineData(0, 20, 0, 0, "20h", "20h")]
+    [InlineData(0, 0, 59, 1, "1h", "1h")]
+    [InlineData(0, 0, 0, 5, "1m", "1m")]
+    [InlineData(0, 0, 0, 0, "1m", "1m")]
     public void S21517_a_length_is_its_two_units_that_say_most(int days, int hours, int minutes, int seconds, string length, string largest)
     {
         var span = new TimeSpan(days, hours, minutes, seconds);

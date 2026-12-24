@@ -1,4 +1,3 @@
-using System.Text;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
@@ -8,9 +7,9 @@ namespace Themia.Sdk.Timers;
 public readonly record struct TimeRun(string Text, bool Unit);
 
 /// <summary>
-/// [S-21511] The figure of a time widget, cut from one whole translated sentence ("6:45 AM", "3 d 5 h", "2 days ago"): what holds a digit
-/// is the figure, the words round it its unit, wherever the language puts them. Digits stand on the step, units on the smaller one,
-/// a narrow space after the digits and a whole one before the next. Pure.
+/// [S-21511] The figure of a time widget, cut from one whole translated sentence ("6:45 AM", "3d 5h", "2 days ago"): what holds a digit
+/// is the figure, the letters and words round it its unit, wherever the language puts them. Digits stand on the step, units on the smaller one,
+/// a narrow space where the sentence has one after the digits and a whole one before the next. Pure.
 /// </summary>
 public static class TimeFigure
 {
@@ -23,49 +22,51 @@ public static class TimeFigure
     /// <summary>The runs of <paramref name="sentence"/>, in its order; one with no digit at all is one figure ("Now").</summary>
     public static IReadOnlyList<TimeRun> Runs(string? sentence)
     {
-        var words = (sentence ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        if (!words.Any(IsFigure))
+        var words = string.Join(Space, (sentence ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        if (!words.Any(char.IsDigit))
         {
-            return words.Length == 0 ? [] : [new TimeRun(string.Join(Space, words), false)];
+            return words.Length == 0 ? [] : [new TimeRun(words, false)];
         }
 
         var runs = new List<TimeRun>();
-        var unit = new StringBuilder();
-        void Close()
+        for (var at = 0; at < words.Length;)
         {
-            if (unit.Length > 0)
+            var figure = Figure(words, at);
+            var end = at + figure;
+            while (figure == 0 && end < words.Length && Figure(words, end) == 0)
             {
-                runs.Add(new TimeRun(unit.ToString(), true));
-                unit.Clear();
+                end++;
             }
+
+            var text = words[at..end];
+            runs.Add(figure > 0 ? new TimeRun(text, false) : new TimeRun(runs.Count > 0 && text[0] == Space && text.Length > 1 ? Narrow + text[1..] : text, true));
+            at = end;
         }
 
-        for (var i = 0; i < words.Length; i++)
-        {
-            var figure = IsFigure(words[i]);
-            var before = i == 0 ? (char?)null : figure ? Space : IsFigure(words[i - 1]) ? Narrow : Space;
-            if (before is { } gap)
-            {
-                unit.Append(gap);
-            }
-
-            if (figure)
-            {
-                Close();
-                runs.Add(new TimeRun(words[i], false));
-            }
-            else
-            {
-                unit.Append(words[i]);
-            }
-        }
-
-        Close();
         return runs;
     }
 
-    /// <summary>Digits with what stands in them (6:45, 88:88.8, −2): no letter, so a "3d" written as one word stays whole.</summary>
-    private static bool IsFigure(string word) => word.Any(char.IsDigit);
+    /// <summary>How long the digits are that start at <paramref name="at"/>, with a sign before them and what stands between two of them (6:45, 88:88.8, −2); 0: none.</summary>
+    private static int Figure(string text, int at)
+    {
+        var end = at;
+        if (text[end] is '-' or '\u2212' && end + 1 < text.Length)
+        {
+            end++;
+        }
+
+        if (!char.IsDigit(text[end]))
+        {
+            return 0;
+        }
+
+        while (end < text.Length && (char.IsDigit(text[end]) || (text[end] is ':' or '.' or ',' or '\u066B' && end + 1 < text.Length && char.IsDigit(text[end + 1]))))
+        {
+            end++;
+        }
+
+        return end - at;
+    }
 }
 
 /// <summary>[S-21512] The one table of steps the alarm and the timers draw their figure on, and what goes with each. Pure.</summary>

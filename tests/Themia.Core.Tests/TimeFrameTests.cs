@@ -1,3 +1,5 @@
+using Themia.Core.Localization;
+using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -208,12 +210,30 @@ public sealed class TimeFrameTests
     [InlineData("6:45 AM", "6:45|\u2009AM")]
     [InlineData("06:45", "06:45")]
     [InlineData("3 d 5 h", "3|\u2009d\u00A0|5|\u2009h")]
+    [InlineData("3d 5h 18m", "3|d\u00A0|5|h\u00A0|18|m")]
+    [InlineData("3日5時間", "3|日|5|時間")]
+    [InlineData("\u22122d", "\u22122|d")]
+    [InlineData("88:88.8", "88:88.8")]
     [InlineData("2 days ago", "2|\u2009days\u00A0ago")]
     [InlineData("vor 2 Tagen", "vor\u00A0|2|\u2009Tagen")]
     [InlineData("Now", "Now")]
     [InlineData("", "")]
     public void S21511_the_digits_are_the_figure_and_the_words_its_unit(string sentence, string runs)
         => Assert.Equal(runs, string.Join('|', TimeFigure.Runs(sentence).Select(r => r.Text)));
+
+    [Theory]
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    [InlineData(Locale.Ja)]
+    public void S21517_a_figure_says_a_length_as_the_app_does(Locale locale)
+    {
+        foreach (var (span, parts) in new[] { (new TimeSpan(3, 5, 18, 7), 3), (new TimeSpan(20, 3, 0), 2), (new TimeSpan(0, 12, 5), 2) })
+        {
+            var said = Formatting.Duration(locale, span, parts);
+            Assert.Equal(said, string.Concat(TimeFigure.Runs(said).Select(r => r.Text)).Replace(TimeFigure.Space, ' ').Replace(TimeFigure.Narrow, ' '));
+            Assert.Equal(TimeWords.Length(locale, new TimeSpan(20, 3, 0)), Formatting.Duration(locale, new TimeSpan(20, 3, 0), 2));
+        }
+    }
 
     [Fact]
     public void S21511_a_unit_is_marked_as_one()
