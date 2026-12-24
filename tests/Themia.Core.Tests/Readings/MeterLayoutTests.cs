@@ -728,6 +728,16 @@ public sealed class MeterLayoutTests
     }
 
     [Fact]
+    public void S20969_only_a_figure_that_warns_brings_a_plate()
+    {
+        Assert.Equal(ColourRole.CriticalGround, (Load with { Role = ColourRole.Critical }).Plate);
+        Assert.Equal(ColourRole.CautionGround, (Load with { Role = ColourRole.Caution }).Plate);
+        Assert.Null(Load.Plate);
+        Assert.Null((Load with { Role = ColourRole.TextTertiary }).Plate);
+        Assert.Null((None with { Role = ColourRole.Critical }).Plate);
+    }
+
+    [Fact]
     public void S20959_in_one_line_a_levels_bar_stands_where_a_graph_does()
     {
         var (graphed, level) = (Load with { Share = null }, Load with { Plot = null });
