@@ -50,7 +50,14 @@
             "listId": "list-weekly",
             "period": "Weekly",
             "customMinutes": 30,
-            "perHabit": false
+            "style": "perHabit",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "hoverPeek": true,
+              "title": ""
+            }
           }
         },
         {

@@ -21,19 +21,11 @@ internal sealed partial class HabitHistoryView
     private LinkLights<DateLink> DayMarks => _dayMarks ??= new LinkLights<DateLink>(_links, LinkTopics.HoveredDate);
 
     /// <summary>
-    /// [S-11924] [S-11965] A heatmap cell of <paramref name="period"/>: a mark of its day when the period is one and the
-    /// grid is the list's (<paramref name="perHabit"/>: a habit's own grid, whose cells take no part).
+    /// [S-11924] [S-11965] A square of the list's grid, drawn at <paramref name="strength"/>: a mark of its day when its <paramref name="period"/>
+    /// is one. A habit's own squares never come here.
     /// </summary>
-    private void MarkDay(UIElement mark, HabitBucket period, HabitPeriod cadence, bool perHabit)
-    {
-        if (perHabit)
-        {
-            ForgetDay(mark);
-            return;
-        }
-
-        DayMarks.Mark(mark, HabitPeriods.Day(period, cadence) is { } day ? new DateLink(day) : null);
-    }
+    private void MarkDay(UIElement mark, HabitBucket period, double strength)
+        => DayMarks.Mark(mark, HabitPeriods.Day(period, _config.Cadence.Period) is { } day ? new DateLink(day) : null, opacity: strength);
 
     /// <summary>A cell taken down.</summary>
     private void ForgetDay(UIElement mark) => DayMarks.Remove(mark);

@@ -46,7 +46,7 @@ public sealed class LocalStateFixtureTests
         var notes = Assert.IsType<NotesConfig>(configs[0]);
         Assert.Equal("1a2b3c4d5e6f708192a3b4c5d6e7f809", notes.NoteId);
         var weekly = Assert.IsType<Themia.Widget.HabitHistory.HabitHistoryConfig>(configs[1]);
-        Assert.Equal(("list-weekly", HabitPeriod.Weekly, false), (weekly.ListId, weekly.Period, weekly.PerHabit));
+        Assert.Equal(("list-weekly", HabitPeriod.Weekly, Themia.Widget.HabitHistory.HabitHistoryStyle.PerHabit), (weekly.ListId, weekly.Period, weekly.Style));
         var custom = Assert.IsType<HabitTrackerConfig>(configs[2]);
         Assert.Equal(("list-morning", HabitPeriod.Custom, 90), (custom.ListId, custom.Period, custom.CustomMinutes));
         Assert.Equal([Themia.Core.Model.HabitTrackerPart.Streak, Themia.Core.Model.HabitTrackerPart.History], custom.HiddenParts);
