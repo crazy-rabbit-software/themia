@@ -40,7 +40,7 @@ internal static class DragRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "drag",
-        "<outDir> [--icon-layout below|beside|icononly] [--fence-looks] [--things]",
+        "<outDir> [--icon-layout below|beside|icononly] [--fence-looks] [--things [--rows]]",
         """
         the locked desktop, both themes over a dark and a light wallpaper [S-11874]..[S-11879]: a move with its local grid
         (drag-move-*), icons on the widget grid at each icon size (drag-icons-*), a mixed lasso selection of icons and cards
@@ -49,7 +49,8 @@ internal static class DragRender
         --icon-layout instead: that layout's icons and fences at medium and large icons [S-13970]..[S-13976]
         --fence-looks instead: a Grid, a List and a Horizontal list fence on Card, Transparent and in item colours of its
         own (drag-fence-looks-*) [S-20210] [S-20214]
-        --things instead: a fence in each kind of list holding a drive's, a device's, an own icon and a file (drag-things-*) [S-21770]
+        --things instead: a fence in each kind of list holding a drive's, a device's, an own icon and a file (drag-things-*) [S-21770];
+        with --rows the Lists of things at the widths round where their level arrives (drag-rows-*) [S-21774]
         """,
         RunAsync);
 
@@ -75,7 +76,7 @@ internal static class DragRender
         var metrics = new ScreenMetrics(ScreenWidth, ScreenHeight);
         if (run.Has("--things"))
         {
-            await ThingsAsync(screen, ticker, metrics, scale, layout ?? DesktopIconLayout.Below, DesktopRender.Choice(run, "--icon-size", DesktopIconSize.Medium, "small|medium|large"), outDir).ConfigureAwait(true);
+            await ThingsAsync(screen, ticker, metrics, scale, layout ?? DesktopIconLayout.Below, DesktopRender.Choice(run, "--icon-size", DesktopIconSize.Medium, "small|medium|large"), run.Has("--rows"), outDir).ConfigureAwait(true);
             return RenderCommandLine.Passed;
         }
 
@@ -521,9 +522,9 @@ internal static class DragRender
     /// [S-21770] Drives, devices, an own icon and a file in fences: a Grid and a Horizontal list at <paramref name="size"/> in
     /// <paramref name="layout"/>, a List at each density, wide and narrow, on Card in both themes.
     /// </summary>
-    private static async Task ThingsAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, DesktopIconLayout layout, DesktopIconSize size, string outDir)
+    private static async Task ThingsAsync(Grid screen, Ticker ticker, ScreenMetrics metrics, double scale, DesktopIconLayout layout, DesktopIconSize size, bool rows, string outDir)
     {
-        string[] looks = ["driveSystem", "driveFull", "device", "devicePen", "driveAway", "devicePhone", "deviceUnknown", "deviceCharging", "web", "document"];
+        string[] looks = rows ? ["driveSystem", "driveFullLongName", "deviceLongName", "devicePen", "deviceUnread"] : ["driveSystem", "driveFull", "device", "devicePen", "driveAway", "devicePhone", "deviceUnknown", "deviceCharging", "web", "document"];
         var walls = Wallpapers().ToList();
         DesktopCell.Apply(size);
         DesktopCell.Apply(layout);
@@ -542,13 +543,21 @@ internal static class DragRender
             var view = ViewState.Create("render", grid);
             var states = new Dictionary<string, string>(StringComparer.Ordinal);
             var fences = new List<WidgetInstance>();
-            foreach (var (kind, density, box, count) in new[]
-            {
+            (ItemStyle Kind, ItemDensity Density, CellBox Box, int Count)[] boxes = rows ?
+            [
+                (ItemStyle.List, ItemDensity.Dense, new CellBox(1, 1, 23, 28), 5), (ItemStyle.List, ItemDensity.Dense, new CellBox(26, 1, 24, 28), 5),
+                (ItemStyle.List, ItemDensity.Regular, new CellBox(52, 1, 23, 38), 5), (ItemStyle.List, ItemDensity.Regular, new CellBox(77, 1, 24, 38), 5),
+                (ItemStyle.List, ItemDensity.Dense, new CellBox(103, 1, 28, 28), 5), (ItemStyle.List, ItemDensity.Compact, new CellBox(1, 41, 35, 20), 5),
+                (ItemStyle.List, ItemDensity.Compact, new CellBox(38, 41, 36, 20), 5), (ItemStyle.List, ItemDensity.Compact, new CellBox(76, 41, 48, 20), 5),
+                (ItemStyle.Grid, ItemDensity.Regular, new CellBox(1, 68, 62, 3), 0),
+            ] :
+            [
                 (ItemStyle.Grid, ItemDensity.Regular, new CellBox(1, 1, 62, 39), 10), (ItemStyle.RowList, ItemDensity.Regular, new CellBox(1, 42, 62, 22), 10),
                 (ItemStyle.List, ItemDensity.Compact, new CellBox(65, 1, 38, 32), 10), (ItemStyle.List, ItemDensity.Compact, new CellBox(105, 1, 24, 32), 10),
                 (ItemStyle.List, ItemDensity.Dense, new CellBox(65, 35, 38, 24), 5), (ItemStyle.List, ItemDensity.Regular, new CellBox(105, 35, 24, 34), 5),
                 (ItemStyle.Grid, ItemDensity.Regular, new CellBox(1, 68, 62, 3), 0),
-            })
+            ];
+            foreach (var (kind, density, box, count) in boxes)
             {
                 var fence = WidgetInstance.Create(new WidgetId("fence"), grid.Frac(box));
                 var held = (IHoldsDesktopItems)fence.Config;
@@ -610,7 +619,7 @@ internal static class DragRender
             }
 
             Hang(layer);
-            var name = $"drag-things-{layout.ToString().ToLowerInvariant()}-{size.ToString().ToLowerInvariant()}-{(theme == AppTheme.Light ? "light" : "dark")}.png";
+            var name = $"drag-{(rows ? "rows" : "things")}-{layout.ToString().ToLowerInvariant()}-{size.ToString().ToLowerInvariant()}-{(theme == AppTheme.Light ? "light" : "dark")}.png";
             await RenderHarness.SettleAsync(screen, name).ConfigureAwait(true);
             await RenderHarness.SaveAsync(screen, System.IO.Path.Combine(outDir, name), "drag").ConfigureAwait(true);
         }
