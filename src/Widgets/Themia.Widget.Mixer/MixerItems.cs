@@ -20,8 +20,8 @@ namespace Themia.Widget.Mixer;
 /// </summary>
 public static class MixerItems
 {
-    /// <summary>[S-19760] An app item's parts: the lead, the title, the slider and the mute; the word for its state as the end; no value ([S-2771]), no bar.</summary>
-    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: false, End: true, Bar: false, Note: false, Slider: true, Controls: 1) { ColumnLeast = ItemRows.StateFrom };
+    /// <summary>[S-19760] An app item's parts: the lead, the title, the slider and the mute; the word for its state as the end; no value ([S-2771]), no bar. In columns they run down ([S-21021]): the apps that are heard stand under each other.</summary>
+    public static ItemShape Shape { get; } = new(Lead: true, Subtitle: false, End: true, Bar: false, Note: false, Slider: true, Controls: 1) { ColumnLeast = ItemRows.StateFrom, Flow = ItemFlow.Down };
 
     /// <summary>[S-19760] How its items are drawn: every part.</summary>
     public static ItemDraw Draw { get; } = new([], Shape);

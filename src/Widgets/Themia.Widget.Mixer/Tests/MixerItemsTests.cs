@@ -232,6 +232,34 @@ public sealed class MixerItemsTests
         Assert.Equal(ItemLeadKind.None, Of(Spotify, icons: false).Lines!.Lead);
     }
 
+    [Theory]
+    [InlineData(20, 1)]
+    [InlineData(57, 1)]
+    [InlineData(60, 2)]
+    [InlineData(69, 2)]
+    public void S21021_a_low_card_has_the_lines_that_stand_whole(double height, int lines) => Assert.Equal(lines, MixerLayout.Whole(height));
+
+    [Fact]
+    public void S21021_the_apps_run_down_the_columns_and_all_of_them_stand_where_they_have_the_room()
+    {
+        static List<ItemPlace> Boxes(int apps, double width, double height)
+            => [.. ItemLayout.Lay(ItemStyle.ColumnList, apps, width, height, WidgetGround.Card, MixerItems.Shape, ItemCells.Base, ItemGrid.Default()).Boxes.OrderBy(b => b.Index)];
+
+        // Five programs in two columns: the three that are heard under each other, then the others.
+        Assert.Equal([(0, true, 0.0), (1, true, 30), (2, true, 60), (3, false, 0), (4, false, 30)], Boxes(5, 760, 170).Select(b => (b.Index, b.X == 0, b.Y)));
+
+        for (var apps = 1; apps <= 12; apps++)
+        {
+            for (var width = 100.0; width <= 1200; width += 10)
+            {
+                var columns = ItemLayout.Columns(width, least: MixerItems.Shape.ColumnLeast);
+                var boxes = Boxes(apps, width, (apps + columns - 1) / columns * MixerLayout.Line);
+                Assert.True(Enumerable.Range(0, apps).SequenceEqual(boxes.Select(b => b.Index)), $"{apps} apps, {width} wide: {string.Join(" ", boxes)}");
+                Assert.All(boxes.Zip(boxes.Skip(1)), p => Assert.True(p.Second.X == p.First.X ? p.Second.Y > p.First.Y : p.Second.X > p.First.X && p.Second.Y == 0, $"{apps} apps, {width} wide: {p}"));
+            }
+        }
+    }
+
     [Fact]
     public void S21021_the_title_bar_always_says_how_many_play()
     {
