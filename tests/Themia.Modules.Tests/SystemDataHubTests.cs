@@ -424,9 +424,9 @@ public sealed class SystemDataHubTests
             var wants = SystemInterests.For(config, Root);
             // [S-11026] A drive's facts read the host's drive walk, not the hub.
             // [S-17182] The Battery's device item reads the hub's battery; [S-17472] the adapters' list its network feeds; [S-9701] the
-            // top processes the process list.
+            // top processes the process list; [S-22161] a drive list what its drives read and write.
             var system = (config is ReadingConfig or MeterConfig or MetricConfig && config is IReadsSystem)
-                || config is BatteryConfig or Themia.Widget.NetworkAdapters.NetworkAdaptersConfig or TopProcessesConfig;
+                || config is BatteryConfig or Themia.Widget.NetworkAdapters.NetworkAdaptersConfig or TopProcessesConfig or DrivesConfig;
 
             Assert.Equal(system, wants.Feeds.Count > 0);
 

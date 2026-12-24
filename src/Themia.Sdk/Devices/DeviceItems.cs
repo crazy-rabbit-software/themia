@@ -58,6 +58,17 @@ public static class DeviceItems
     }
 
     /// <summary>
+    /// [S-22167] <paramref name="item"/> without the facts under its name where the user left the subtitle out: the lines a kind states itself know
+    /// nothing of the parts hidden. Its name, end and bar stay.
+    /// </summary>
+    public static Item Without(Item item, IReadOnlyCollection<ItemPart>? hidden)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return hidden?.Contains(ItemPart.Subtitle) != true ? item
+            : item with { Facts = [], Lines = item.Lines is { } lines ? lines with { Also = null, Second = null, Third = null, Slim = null } : null };
+    }
+
+    /// <summary>
     /// [S-17472] The parts a network adapter's item has: the device item's but the bar (an adapter has no share of a whole to
     /// show, owner, 2026-12-08: "network adaptors should have the same design as the usb sticks for example.").
     /// </summary>

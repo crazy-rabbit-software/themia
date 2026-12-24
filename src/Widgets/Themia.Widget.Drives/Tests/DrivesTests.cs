@@ -5,7 +5,6 @@ using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk;
-using Themia.Sdk.Devices;
 using Xunit;
 
 namespace Themia.Widget.Drives.Tests;
@@ -72,16 +71,16 @@ public sealed class DrivesTests
     }
 
     [Fact]
-    public void S19972_a_new_card_stands_three_device_items_and_transparent_a_block_between()
+    public void S19972_S22165_a_new_card_stands_two_drives_over_the_graph_three_without_and_transparent_a_block_between()
     {
         var kind = ModuleCatalog.Of(new WidgetId("drives"));
-        foreach (var shows in Enum.GetValues<DrivesShows>())
+        foreach (var (shows, height) in new[] { (DrivesShows.Local, 200), (DrivesShows.UsbSticks, 200), (DrivesShows.NetworkDrives, 180) })
         {
             var sizing = kind.SizingOf(new DrivesConfig { Shows = shows });
-            Assert.Equal((300.0, HeadLayout.NaturalBand + 180), (sizing.Natural.Width, sizing.Natural.Height));
+            Assert.Equal((300.0, HeadLayout.NaturalBand + height), (sizing.Natural.Width, sizing.Natural.Height));
         }
 
-        Assert.Equal(HeadLayout.NaturalBand + 200, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Shows = DrivesShows.UsbSticks }).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 220, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Shows = DrivesShows.UsbSticks }).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
@@ -119,10 +118,10 @@ public sealed class DrivesTests
     }
 
     [Fact]
-    public void S16650_a_shown_drive_is_a_device_item()
+    public void S16650_S22160_a_shown_drive_is_an_item_of_the_shared_list()
     {
-        var items = DrivesRules.Arrange(Walk, DriveListKinds.NetworkDrives, new DrivesConfig { Shows = DrivesShows.NetworkDrives }).Select(d => DeviceItems.Drive(Locale.En, d)).ToList();
+        var items = DrivesRules.Arrange(Walk, DriveListKinds.NetworkDrives, new DrivesConfig { Shows = DrivesShows.NetworkDrives }).Select(d => DriveRows.Of(Locale.En, d, ItemStyle.List)).ToList();
         Assert.Equal(["projects (\\\\server) (W:)", "media (\\\\nas) (Z:)"], items.Select(i => i.Title));
-        Assert.True(items[^1].Absent);
+        Assert.Null(items[^1].Bar);
     }
 }

@@ -58,9 +58,11 @@ public sealed class ListDensityKindsTests
 
         var rows = Assert.IsAssignableFrom<IKitRows>(config);
 
-        // [S-19929] No rows to set: a new card stands its items, tasks and habits over an add row, habits under their columns' titles.
+        // [S-19929] No rows to set: a new card stands its items, tasks and habits over an add row, habits under their columns' titles, a drive list over its
+        // graph ([S-22168]).
         var sizing = kind.Sizing(config);
-        return (sizing.Natural.Height - HeadLayout.NaturalBand - kind.Id.Value switch { "tasks" => 30, "habitTracker" => 50, _ => 0 }) / rows.Rows;
+        var beside = kind.Id.Value switch { "tasks" => 30, "habitTracker" => 50, "drives" => ItemLayout.GraphLeast, _ => 0 };
+        return (sizing.Natural.Height - HeadLayout.NaturalBand - beside) / rows.Rows;
     }
 
     [Fact]

@@ -45,9 +45,12 @@ public sealed class DrivesModule : IWidgetModule
         Merges = DriveListKinds.Merges,
     };
 
-    /// <summary>[S-20411] The drives under the head.</summary>
+    /// <summary>[S-20411] [S-22165] The drives under the head, over the graph where the list has one.</summary>
     private static WidgetSizing Sizing(DrivesConfig config, WidgetGround ground = WidgetGround.Card)
-        => HeadLayout.Over(DeviceItems.Sizing(config, config.Cells(), ground), config.Head);
+    {
+        var items = DeviceItems.Sizing(config, config.Cells(), ground);
+        return HeadLayout.Over(config.Charts ? GraphRows.Under(items, ground) : items, config.Head);
+    }
 
     /// <summary>
     /// [S-16655] [S-17423] Its options, all on its page ([S-3719]): what it lists (another choice starts with none hidden,
@@ -70,10 +73,10 @@ public sealed class DrivesModule : IWidgetModule
             list.Hidden = [];
             list.Order = [];
         }));
-        menu.Lines.Add(ItemMenuLines.Checklist(menu, list, [.. DrivesRules.OfKind(drives, kind).Select(d => new ItemChoice(d.Root, DriveRules.Title(locale, d), DriveRules.Glyph(d)))]));
+        menu.Lines.Add(ItemMenuLines.Checklist(menu, list, [.. DriveRows.FullestFirst(DrivesRules.OfKind(drives, kind)).Select(d => new ItemChoice(d.Root, DriveRules.Title(locale, d), DriveRules.Glyph(d)))]));
 
         // [S-19927] The Layout tab: every list's.
-        ListLayoutLines.Add(menu, list, DeviceItems.Parts, ItemMenuLines.DevicePartName);
+        ListLayoutLines.Add(menu, list, DriveRows.Parts, ItemMenuLines.DevicePartName);
     }
 
     public FrameworkElement CreateView(IWidgetHost host) => new DrivesView(host);
