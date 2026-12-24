@@ -160,10 +160,6 @@ public sealed class MusicLayoutTests
         return facts;
     }
 
-    /// <summary>The cover alone may leave, and only for a row under 210 wide drawn as Side: there the names need its room ([S-21092]).</summary>
-    private static bool GivesUpCover(MusicStyle style, MusicSays says, double w, double h)
-        => w < CardForms.Of(210) && !(style == MusicStyle.Cover && says.Covered && h >= CardForms.Of(MusicLayout.CoverFrom));
-
     [Theory]
     [InlineData(MusicStyle.Side)]
     [InlineData(MusicStyle.Cover)]
@@ -187,7 +183,7 @@ public sealed class MusicLayoutTests
                 foreach (var (w2, h2) in new[] { (w + 10, h), (w, h + 10) }.Where(facts.ContainsKey))
                 {
                     var next = facts[(w2, h2)];
-                    var lost = said.Where(f => next.GetValueOrDefault(f.Key, -1) < f.Value && !(f.Key == "Cover" && GivesUpCover(style, says, w2, h2))).Select(f => f.Key).ToList();
+                    var lost = said.Where(f => next.GetValueOrDefault(f.Key, -1) < f.Value).Select(f => f.Key).ToList();
                     if (lost.Count > 0)
                     {
                         wrong.Add($"{style} {state} {w}x{h} -> {w2}x{h2} loses {string.Join(',', lost)}");
@@ -265,7 +261,7 @@ public sealed class MusicLayoutTests
             Walk(style, says, (at, lay, next, w, wider) =>
             {
                 // The one step that costs letters: from a line of 20 to one of 30 the button gets its ground.
-                if (!wider && w < 160 && lay.Of(MusicSlot.PlayPause) is { Bare: true })
+                if (!wider && w < 180 && lay.Of(MusicSlot.PlayPause) is { Bare: true })
                 {
                     return;
                 }
@@ -281,6 +277,76 @@ public sealed class MusicLayoutTests
     }
 
     [Fact]
+    public void S21082_a_track_without_a_picture_says_its_title_from_60_wide()
+    {
+        foreach (var (says, shown) in new[] { (States["noArt"], All), (Says, All.Except([MusicPart.Cover]).ToArray()), (Long, [MusicPart.Title, MusicPart.Artist, MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next]) })
+        {
+            for (double w = 60; w <= 800; w += 10)
+            {
+                for (double h = 60; h <= 800; h += 10)
+                {
+                    var lay = Fit(MusicStyle.Side, w, h, says, shown);
+                    Assert.True(lay.Of(MusicSlot.Title) is not null && lay.Of(MusicSlot.PlayPause) is not null, $"{w}x{h}");
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(MusicStyle.Side)]
+    [InlineData(MusicStyle.Cover)]
+    public void S21082_a_card_from_100_wide_and_60_high_keeps_12_at_both_sides(MusicStyle style)
+    {
+        foreach (var says in States.Values)
+        {
+            for (double w = 100; w <= 800; w += 2)
+            {
+                foreach (var h in Heights.Where(h => h >= 60))
+                {
+                    var inner = Fit(style, w, h, says).Spots.Where(s => !s.Edge && s.Slot != MusicSlot.Note && !(s.Slot == MusicSlot.Line && s.X == 0)).ToList();
+
+                    // A skip glyph's ink stands on the inset, and the button of the least Cover card on its picture's corner.
+                    Assert.All(inner, s => Assert.True(s.X >= (s.Slot == MusicSlot.Previous ? 6 : 12) && w - s.Right >= (s.Slot == MusicSlot.Next || s.Width == MusicLayout.OnPicture ? 6 : 12), $"{style} {w}x{h}: {s.Slot} {s.X} {w - s.Right}"));
+                }
+            }
+        }
+    }
+
+    [Fact]
+    public void S21085_a_large_cover_leaves_long_names_the_room_a_lower_card_gave_them()
+    {
+        foreach (var name in new[] { Long.Artist, Long.Album })
+        {
+            for (double h = 200; h <= 800; h += 10)
+            {
+                Assert.True(Fit(MusicStyle.Side, 800, h, Long).Spots.Any(s => Whole(s, name)), $"800x{h}: {name}");
+            }
+        }
+    }
+
+    [Fact]
+    public void S21083_buttons_alone_stand_at_the_right_end_from_100_wide()
+    {
+        foreach (var shown in new[] { new[] { MusicPart.Previous, MusicPart.PlayPause, MusicPart.Next }, [MusicPart.PlayPause] })
+        {
+            foreach (var h in Heights)
+            {
+                for (double w = 100; w <= 800; w += 10)
+                {
+                    var keys = Fit(MusicStyle.Side, w, h, null, shown).Spots;
+                    Assert.Equal(shown.Length, keys.Count);
+                    var hang = keys[^1].Slot == MusicSlot.Next ? (keys[^1].Width - 16) / 2 : 0;
+                    Assert.Equal(w < 160 && h < 60 ? 6 : 12, w - keys[^1].Right + hang);
+                    Assert.True(Math.Abs(h - keys[0].Bottom - keys[0].Y) <= 1);
+                }
+            }
+
+            var small = Fit(MusicStyle.Side, 60, 60, null, [MusicPart.PlayPause]).Of(MusicSlot.PlayPause)!;
+            Assert.Equal(60 - small.Right, small.X);
+        }
+    }
+
+    [Fact]
     public void S21085_the_cover_of_a_wider_card_is_never_the_smaller()
     {
         // From 100 wide, where a card is a tile: under it the cover is the box's own side.
@@ -289,7 +355,7 @@ public sealed class MusicLayoutTests
         {
             Walk(MusicStyle.Side, says, (at, lay, next, w, wider) =>
             {
-                if (wider && w >= 100 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width)
+                if (wider && w >= 100 && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width)
                 {
                     wrong.Add($"{at}: {cover.Width} -> {larger.Width}");
                 }
@@ -305,7 +371,7 @@ public sealed class MusicLayoutTests
         var wrong = new List<string>();
         Walk(MusicStyle.Side, Says, (at, lay, next, w, wider) =>
         {
-            if (!wider && w is >= 100 and <= 300 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width)
+            if (!wider && w is >= 100 and <= 300 && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width)
             {
                 wrong.Add($"{at}: {cover.Width} -> {larger.Width}");
             }
@@ -491,20 +557,25 @@ public sealed class MusicLayoutTests
         {
             var lay = Fit(MusicStyle.Side, w, h);
             Assert.NotNull(lay.Of(MusicSlot.PlayPause));
-            Assert.Equal(w >= 90, lay.Of(MusicSlot.Title) is not null);
-            Assert.Equal(w is < 90 or >= 210, lay.Of(MusicSlot.Cover) is not null);
+            Assert.Equal(w >= 120, lay.Of(MusicSlot.Title) is not null);
+            Assert.NotNull(lay.Of(MusicSlot.Cover));
+
+            // Without a picture its room is the title's.
+            var bare = Fit(MusicStyle.Side, w, h, States["noArt"]);
+            Assert.Equal(w >= 80, bare.Of(MusicSlot.Title) is not null);
+            Assert.Equal(w >= 210, bare.Of(MusicSlot.Cover) is not null);
             Assert.Equal(w >= 280, lay.Of(MusicSlot.Byline) is not null);
             Assert.Equal(w >= 420, lay.Of(MusicSlot.Left) is not null);
         }
     }
 
     [Theory]
-    [InlineData(20, 120)]
-    [InlineData(30, 160)]
-    [InlineData(60, 100)]
-    [InlineData(90, 100)]
-    [InlineData(100, 100)]
-    [InlineData(130, 100)]
+    [InlineData(20, 142)]
+    [InlineData(30, 170)]
+    [InlineData(60, 136)]
+    [InlineData(90, 136)]
+    [InlineData(100, 110)]
+    [InlineData(140, 100)]
     [InlineData(200, 100)]
     [InlineData(300, 90)]
     public void S21092_a_new_part_never_cuts_the_title(double h, double from)
