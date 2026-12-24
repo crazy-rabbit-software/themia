@@ -19,17 +19,20 @@ Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/Netwo
 - **[S-22320]** **What the cards say** (`NetworkCards`, pure, from the hub's one sample): "Reading…" before the first read; a chosen
   adapter that is gone has no reading and says so ("Ethernet is not connected"), never another adapter's.
 - **[S-22321]** **Data received and sent**: the amount since Themia started, of it what the last hour moved ("4.1 GB in the last hour", "4.1 GB in 1h", the
-  meters' words, [S-20956]; after a later start the time there is, "in 12m"), and that direction's graph over the same time on its own peak. While both amounts are one, the
+  meters' words, [S-20956]; after a later start the time there is, "in 12m"), and that direction's graph over the same time on its own peak (none is
+  named over a flat line). The amount's own time comes first: a small card says "since start", in the least
+  room how long Themia runs ("in 7h"), before anything else. While both amounts are one, the
   rate now stands there instead. Every counted adapter adds up, so no adapter is named but a chosen one. The hour is the throughput's
-  own series, held while the box has room for it. Without a connection the amount stays and "No connection" stands beside it.
+  own series, held while the box has room for it. Without a connection the amount stays and
+  "No connection" ("offline" in the least room) comes before the rest.
 - **[S-22322]** **Link speed**: one adapter's link, its name, how much of it the busier direction uses ("2% in use", "idle" while
   nothing moves), and that adapter's own rates and address as rows.
 - **[S-22323]** **Local address**: the adapter's address, its link and name; the other adapters' addresses as rows.
 - **[S-22324]** **Public address**: the adapter it goes out by, the adapters' local addresses as rows, and an adapter of no known medium
   that has an address said to be on ("Work VPN is on"): that it is a VPN, or carries the traffic, is not known and not said. "Reading…"
   while it is asked; no answer from the service has no reading and says that.
-- **[S-22325]** An address is a name: whole or ending in an ellipsis, never a made-up short form ("2M"); a card too small shows the
-  kind's glyph.
+- **[S-22325]** An address is a name: whole, on more lines where a narrow card breaks it, never a made-up short form ("2M"). A long
+  one that a small card cannot hold has its two ends ("2001:…:7334", "…:7334"); where not even those stand, the kind's glyph.
 - **[S-22326]** The least card's amount is in gigabytes whatever its size, so 638 MB beside 7 GB reads "0.6", not "638"; a link's from
   100 Mbps in gigabits.
 - **[S-22327]** Every card holds the one card's rules in every box, state and language; every number is the meters' or the app's

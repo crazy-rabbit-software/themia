@@ -115,6 +115,8 @@ internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
     private IHoldsAdapter? _adapter;
     private FactSeries? _hour;
 
+    private static readonly DateTime Started = System.Diagnostics.Process.GetCurrentProcess().StartTime.ToUniversalTime();
+
     /// <summary>Whether <paramref name="key"/> is an amount moved, whose last hour the card says.</summary>
     public static bool Counts(string key) => key is "received" or "sent";
 
@@ -157,7 +159,7 @@ internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
             ? new PublicAddressReading(PublicAddressState.Off)
             : _public.HasValue ? _public.Value : new PublicAddressReading(PublicAddressState.Checking);
 
-        host.Present(NetworkCards.Of(Strings.Current, key, new NetworkRead(_throughput.Value, addresses, publicAddress, _adapter?.Adapter, _adapter?.AdapterName) { Span = _hour?.Span }));
+        host.Present(NetworkCards.Of(Strings.Current, key, new NetworkRead(_throughput.Value, addresses, publicAddress, _adapter?.Adapter, _adapter?.AdapterName) { Span = _hour?.Span, Running = DateTime.UtcNow - Started }));
     }
 
     public override void Detach()

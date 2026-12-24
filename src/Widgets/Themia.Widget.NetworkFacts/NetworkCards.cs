@@ -16,6 +16,9 @@ internal sealed record NetworkRead(ThroughputSample? Sample, IReadOnlyDictionary
 {
     /// <summary>The last hour of the direction the card counts, of the same adapters as its figure; null: the box shows none of it.</summary>
     public MeterSpan? Span { get; init; }
+
+    /// <summary>How long Themia runs: the time an amount since its start is of.</summary>
+    public TimeSpan Running { get; init; }
 }
 
 /// <summary>
@@ -75,7 +78,7 @@ internal static class NetworkCards
 
         // Since a start of less than an hour the two amounts are one: then how fast it moves now is what is new.
         var partly = recent is not null && recent != figure;
-        FactWords note = sample.Interfaces.Count == 0 ? Strings.Get(locale, Str.Details_Network_NoConnection)
+        FactWords note = sample.Interfaces.Count == 0 ? new FactWords(Strings.Get(locale, Str.Details_Network_NoConnection), NetworkFactsStr.NetworkFacts_Card_Offline.Text(locale))
             : partly ? Recent(recent!)
             : new FactWords(At(rate)) { Held = [new FactWords(At(MeterWords.RateHeld(locale)))] };
         var rows = new List<FactLine>();
@@ -94,24 +97,38 @@ internal static class NetworkCards
 
         rows.Add(FactLine.Of((down ? NetworkFactsStr.NetworkFacts_Card_SentShort : NetworkFactsStr.NetworkFacts_Card_ReceivedShort).Text(locale), MeterWords.Amount(locale, down ? sample.SessionUp : sample.SessionDown)) with { Keeps = true, Held = amounts[1] });
         var graph = FactHistories.Of(span, Strings.Get(locale, down ? Str.Details_Network_Download : Str.Details_Network_Upload), top: null, r => MeterWords.Rate(locale, r));
-        FactWords since = new(NetworkFactsStr.NetworkFacts_Card_SinceStart.Text(locale), NetworkFactsStr.NetworkFacts_Card_SinceStartShort.Text(locale));
+        FactWords since = new(Since(read.Running)) { Held = [new FactWords(Since(TimeSpan.FromDays(88)))] };
+        FactWords[] whole = NetworkAdapterRules.Normalise(read.Adapter) is not null && sample.Interfaces is [{ Name: { Length: > 0 } name }] ? [since, Adapter(name)] : [since];
+
+        // The figure is the total's, so its time comes first; without a connection that is what a small card has to say.
+        IReadOnlyList<FactWords> small = sample.Interfaces.Count == 0 ? [note, .. whole] : [since, note, .. whole.Skip(1)];
         return new FactCard(FactClass.Live, Names(locale, key), [FactFigure.Read(figure) with { Held = [.. amounts.Select(FactFigure.Read)] }])
         {
             Tags = [Tag(locale, key)],
             Dot = Whole(locale, total / Giga),
             Note = note,
-            Context = NetworkAdapterRules.Normalise(read.Adapter) is not null && sample.Interfaces is [{ Name: { Length: > 0 } name }] ? [since, Adapter(name)] : [since],
+            NoteInContext = false,
+            Context = whole,
+            ContextTall = sample.Interfaces.Count == 0 ? small : [.. whole, note],
+            Line = small,
+            Tile = small,
+            Stack = small,
             Rows = rows,
             Graph = graph is null ? null : graph with
             {
                 Plot = graph.Plot with { Floor = Sources.NetworkChartFloor },
-                Peak = new FactWords(graph.Peak!.Ways) { Held = [new FactWords(Strings.Format(locale, Str.Facts_Peak, ("value", MeterWords.RateHeld(locale))))] },
+                Peak = span!.Highest <= 0 ? null : new FactWords(graph.Peak!.Ways) { Held = [new FactWords(Strings.Format(locale, Str.Facts_Peak, ("value", MeterWords.RateHeld(locale))))] },
             },
         };
 
         // [S-20956] In the meters' own words, "4.1 GB in the last hour", "4.1 GB in 1h".
         FactWords Recent(string amount) => new(Ways(amount)) { Held = [.. amounts.Select(a => new FactWords(Ways(a)))] };
         string[] Ways(string amount) => [.. MeterWords.During(locale, span!, amount).Where(w => w.Span).Select(w => w.Text)];
+        string[] Since(TimeSpan running) =>
+        [
+            NetworkFactsStr.NetworkFacts_Card_SinceStart.Text(locale), NetworkFactsStr.NetworkFacts_Card_SinceStartShort.Text(locale),
+            NetworkFactsStr.NetworkFacts_Card_InLength.Format(locale, ("length", Formatting.Duration(locale, running < TimeSpan.FromMinutes(1) ? TimeSpan.FromMinutes(1) : running, 1))),
+        ];
         string At(string speed) => NetworkFactsStr.NetworkFacts_Card_Now.Format(locale, ("rate", speed));
     }
 
@@ -180,17 +197,18 @@ internal static class NetworkCards
         return Address(locale, key, address) with
         {
             Note = Adapter(top.Name),
-            Context = way.Name is { } name ? [new FactWords(NetworkFactsStr.NetworkFacts_Card_AdapterOn.Format(locale, ("adapter", name)), Adapter(name).Ways[^1])] : [],
+            Context = way.Name is { } name ? [new FactWords([.. Adapter(name).Ways.Select(way => NetworkFactsStr.NetworkFacts_Card_AdapterOn.Format(locale, ("adapter", way)))])] : [],
             Rows = [.. rows, .. Others(read, all, top)],
         };
     }
 
-    /// <summary>[S-22325] An address is a name: whole, on two lines, or not at all; a card too small for it shows the kind's glyph.</summary>
+    /// <summary>[S-22325] An address is a name: whole, on two or three lines, or not at all; a long one has its two ends where a small card cannot hold it, and the kind's glyph where not even those stand.</summary>
     private static FactCard Address(Locale locale, string key, string address) => new(FactClass.Live, Names(locale, key), [FactFigure.Of(address)])
     {
         Tags = [Tag(locale, key)],
         Kind = FigureKind.Text,
         Address = true,
+        ShortFigures = address.Split(':') is { Length: > 3 } parts ? [FactFigure.Of($"{parts[0]}:…:{parts[^1]}"), FactFigure.Of($"…:{parts[^1]}")] : [],
         Glyph = NetworkKinds.Of(key).Glyph,
     };
 
