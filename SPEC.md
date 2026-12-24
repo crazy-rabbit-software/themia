@@ -1689,7 +1689,8 @@ One frame for the cards that answer a question from data over time (the weather,
   lines (`StackMore`) from 130 high, and what a wider card has in its rows (`Rowed`, `AnswerLine.Row`: which) from where a panel as high has that row,
   its line of marks counted.
   A line that says something of the one over it (`AnswerLine.Refers`: "Until tonight" of "Hazardous") never stands without it: that one is written down
-  to the legible floor first, then both go; lines that refer go down as far, and those of one row stand together. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
+  to the legible floor first, then both go; lines that refer go down as far, and those of one row stand together;
+  a row that goes on from the lines over it (`AnswerLine.Continues`: "Then very poor") goes with them. A stack stands 8 from its sides, and 4 only where one of its words is not whole on 8 down to that floor and is on 4. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
   for that word has the kind's picture before the reading, where it has one, and a value that outranks the card's name (`PairValueFirst`: the band
   and its index) is whole before that name stands, down to the legible floor. What stands under a small form's reading goes down to the legible floor before it goes.
   A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). In a Dot, a Tag, a Pair or a Strip too low
@@ -1708,7 +1709,7 @@ One frame for the cards that answer a question from data over time (the weather,
   with today's value; the wording is drawn as it is. The end of the sentence never goes while the
   figure stays: where it gives way to its short form beside a kept figure (with no bar `NarrowAnswer`, then `AnswerElse`), the line under it is `NarrowLine`
   ("Air is poor  72 / Until tonight"). Under or beside a short sentence stands that line or none, for the usual one would hang on nothing. The whole sentence is tried first at every width;
-  a strip has the short one until the whole one's longest line and the figure's name fit too, a block until its line fits beside that name, for the two together say more. A row writes the figure's name into it only where a block that wide has room for the name, and then no second one under it: an end one
+  a strip whose sentence would be a bare word beside a kept figure stands as the Pair where that has the card's name too; a strip has the short one until the whole one's longest line and the figure's name fit too, a block until its line fits beside that name, for the two together say more. A row writes the figure's name into it only where a block that wide has room for the name, and then no second one under it: an end one
   line high leaves the line under the sentence the whole width. An old reading's glyph never costs the short form its subject: it goes to the end of the line under it. Wherever the figure does not stand (a strip, a row or a block under 260 or with no room beside the sentence, a
   panel with no room for a row) the line is `NarrowLine` first, which may say it, then the usual one. The figure's own line (`FigureLines`) is said shorter
   before the line beside it is; it goes only for another line, never for none. The name of a kept figure is

@@ -21,6 +21,9 @@ public sealed record AnswerLine(IReadOnlyList<AnswerText> Wordings, TypeStep Ste
     /// </summary>
     public int Row { get; init; }
 
+    /// <summary>[S-21181] The lines of this row go on from the run over them ("Then very poor" after "Hazardous / Until tonight"): where that did not stand they do not.</summary>
+    public bool Continues { get; init; }
+
     public static AnswerLine Caption(params IReadOnlyList<AnswerText> wordings) => new(wordings, AnswerType.Caption, ColourRole.TextSecondary);
 
     public static AnswerLine Strong(params IReadOnlyList<AnswerText> wordings) => new(wordings, AnswerType.Strong);
