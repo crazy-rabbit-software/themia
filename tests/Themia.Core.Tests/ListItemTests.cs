@@ -393,7 +393,7 @@ public sealed class ListItemTests
         }
 
         Assert.NotNull(Lay(Mail(now), ItemDensity.Dense, 400)[ItemPieceAt.Before]);
-        Assert.Contains("Dec 28", ItemEnd.Age(Locale.En, now, now).Hold.Split('\n'));
+        Assert.Equal(Themia.Core.Time.HeldTime.Date(Locale.En, DateStyle.MonthDayShort), ItemEnd.Age(Locale.En, now, now).Hold);
     }
 
     [Fact]

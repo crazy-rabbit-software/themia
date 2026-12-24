@@ -1,5 +1,6 @@
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
+using Themia.Core.Time;
 using Themia.Core.Widgets;
 
 namespace Themia.Sdk.Kit;
@@ -255,12 +256,11 @@ public static class KitText
         return MonthDay(at.ToOffset(now.Offset), locale);
     }
 
-    /// <summary>[S-21593] The widest forms <see cref="Compact"/> takes in the language, one a line: "now", "59m", "23h", "6d" and a day of each month.</summary>
-    public static string CompactForms(Locale locale) => WidestCompact.GetOrAdd(locale, static l =>
+    /// <summary>[S-21593] The widest <see cref="Compact"/> gets in the language: its widest date ("Nov 25"), or the widest of "now", "59m", "23h" and "6d".</summary>
+    public static string CompactWidest(Locale locale) => WidestCompact.GetOrAdd(locale, static l =>
     {
-        var now = new DateTimeOffset(2026, 12, 31, 12, 0, 0, TimeSpan.Zero);
         TimeSpan[] ages = [TimeSpan.Zero, TimeSpan.FromMinutes(59), TimeSpan.FromHours(23), TimeSpan.FromDays(6)];
-        return string.Join('\n', ages.Select(a => now - a).Concat(Enumerable.Range(1, 12).Select(m => new DateTimeOffset(2025, m, 28, 12, 0, 0, TimeSpan.Zero))).Select(at => Compact(l, at, now)).Distinct());
+        return HeldTime.Widest([.. ages.Select(a => Compact(l, DateTimeOffset.UnixEpoch, DateTimeOffset.UnixEpoch + a)), HeldTime.Date(l, DateStyle.MonthDayShort)]);
     });
 
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<Locale, string> WidestCompact = new();
