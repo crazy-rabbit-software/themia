@@ -12549,12 +12549,13 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   "--" and the reason "Light all day", "Dark all day" or, for a dusk that never gets dark, "Light all night". Tests `SunCardsTests.S22441_`.
 - **[S-22442]** **What the daylight's card says** (`SunCards.Daylight`): the day's length; "5h 56m left" while the sun is up, before sunrise
   from when, after sunset tomorrow's length; whether the days grow, against yesterday from a whole minute on, else over two weeks; until
-  when. The rows are sunrise with sunset and the length in one, three and six months against today's. Where the box has the room of another
-  graph it is the year's lengths, the next longest or shortest day written at its point. A polar day is 24h, and no month that is light all day
-  too is said again; a polar night "--" with "Dark all day". Tests `SunCardsTests.S22442_`.
+  when. A narrow card's lines have them in that order, whether the days grow first while the sun is down. The rows are sunrise with sunset
+  and the length in one, three and six months against today's. Where the box has the room of another graph it is the year's lengths, the
+  next longest or shortest day written at its point. A polar day is 24h, and no month that is light all day too is said again; a polar night "--" with "Dark all day". Tests `SunCardsTests.S22442_`.
 - **[S-22443]** **A sun's or a moon's card keeps its form while the time runs** ([S-21976]): its times, dates and lengths have
   the room of the widest there is ([S-22444]): a length that of one under a day, a twilight's under two hours, a difference under an hour, a
-  share the whole's (`FactHeld`). Tests `SunCardsTests.S22443_`, `MoonMetricTests.S22443_`.
+  share the whole's (`FactHeld`). Tests `SunCardsTests.S22443_`, `MoonMetricTests.S22450_every_live_wording_…`,
+  `MoonMetricTests.S22451_a_phase_card_…`.
 - **[S-22360]** **What hours ahead say in one phrase** is one rule (`Themia.Core.Widgets.HourCourse`): the first highest and the first lowest hour, the
   first hour a level is reached or left, and where the course goes next: the end of its first stretch that moves by at least the caller's step,
   a wobble under it turning nothing, and whether it turns there or the hours held end first (then nobody may say how far it goes). A gap is

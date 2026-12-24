@@ -152,7 +152,7 @@ public sealed class MoonMetricTests
     [Theory]
     [InlineData(MoonTimeKind.NextFull, 1, 14, 5, 14)]
     [InlineData(MoonTimeKind.NextNew, 1, 10, 9, 3)]
-    public void S22443_a_phase_card_keeps_its_form_whatever_the_date_is(MoonTimeKind kind, int month, int day, int otherMonth, int otherDay)
+    public void S22451_a_phase_card_keeps_its_form_whatever_the_date_is(MoonTimeKind kind, int month, int day, int otherMonth, int otherDay)
     {
         // As many days before each: a narrow date and a wide one. What differs by the moon itself (tonight's rise, the cycle) is left out.
         var (one, other) = (Card(kind, At(month, day, 12)), Card(kind, At(otherMonth, otherDay, 12)));
@@ -162,7 +162,7 @@ public sealed class MoonMetricTests
     }
 
     [Fact]
-    public void S22443_every_live_wording_of_a_rise_and_a_set_says_how_wide_it_can_get()
+    public void S22450_every_live_wording_of_a_rise_and_a_set_says_how_wide_it_can_get()
     {
         for (var day = 1; day <= 28; day++)
         {
