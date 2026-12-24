@@ -6741,7 +6741,9 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   card says, where and on which step never follows the value; what is said while nothing goes on ("Quiet for 3m", `MeterFacts.Instead`) stands in the context's place. Only a program's, drive's or connection's name may end in an ellipsis.
 - **[S-20953]** **Its rows are the cards' rows** ([S-21003]) with a shorter name where the long one does not fit (`FactRow.Shorter`), and a program's own icon.
 - **[S-20954]** **Two directions are never added up** (`MeterDirection`): each has its figure, its meaning, its rows, its graph and its scale.
-  A mark keeps 4 from its figure: the figure's unit goes first.
+  A mark keeps 4 from its figure: the figure's unit goes first. The second's line and dot are a step of the accent of their own
+  (`ColourRole.AccentSecond`: the accent itself in dark theme, its first lighter shade in light), opaque like the first's, so both are seen
+  over a picture too; only a wash is see-through. On a card at least 3 : 1 in Windows' blue. Tests `DesignEngineTests.S20954_`.
 - **[S-20955]** **The figure warns, nothing else** (`MeterWarning`): Caution or Critical at the pressure rule's levels ([S-1123]), at every
   size, and the track that shows the same share. Unit, share, words and graph never.
 - **[S-20956]** **The words of the span** (`MeterWords`): said once in a card (`MeterWording.Span`): by the legend over the graph where one stands, else by the
@@ -6766,7 +6768,7 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20962]** **Wide cards**: from 560 the headline and rows in a column of 276 beside the graph, or from 300 high two columns over it.
 - **[S-20963]** **The ladder of two directions** (`MeterLayout.Pair.cs`): side by side with a hairline between them, one under the other in a
   card from 300 high whose half has no room for all a direction can say, both always on the same step, in the same wording and with the same rows;
-  where one alone fits, the busier. The second's graph is the accent's second shade ([S-20103]) and from 100 wide a dot before each label wears its graph's shade.
+  where one alone fits, the busier. The second's graph is the accent's other step ([S-20954]) and from 100 wide a dot before each label wears its graph's shade.
 - **[S-20964]** **A kind writes its source and its config** (`MeterCard` over `MeterFeed`; a kind of another source holds a `MeterFrame`, which lights the card where a click opens something, [S-15745]): `MeterSource.Say` maps the reading, the spans
   (`SpanCount`, `SpanValue`) and the programs (`UsedBy`) onto facts. The process list is read on its own cadence ([S-2503]) and only while a
   row of it stands; Windows' own programs have names that say what they do (`MeterPrograms`).

@@ -63,6 +63,25 @@ public sealed class DesignEngineTests
         => Assert.Equal(shade, DesignLook.AccentShade(key, dark));
 
     [Fact]
+    public void S20954_a_second_series_is_opaque_and_stands_out_from_the_card_and_from_the_first()
+    {
+        // Windows' own blue, then accents of every hue.
+        RgbColor[] windows = [new(0x00, 0x1A, 0x68), new(0x00, 0x3E, 0x92), new(0x00, 0x67, 0xC0), new(0x00, 0x78, 0xD4), new(0x00, 0x91, 0xF8), new(0x4C, 0xC2, 0xFF), new(0x99, 0xEB, 0xFF)];
+        RgbColor[][] others = [.. new RgbColor[] { new(0xE8, 0x11, 0x23), new(0x10, 0x7C, 0x10), new(0x87, 0x64, 0xB8), new(0xF7, 0x63, 0x0C), new(0xE3, 0x00, 0x8C) }.Select(a => DesignLook.Shades(a).ToArray())];
+        foreach (var dark in new[] { true, false })
+        {
+            var card = LiquidGlass.Luminance(dark ? DesignLook.DarkCard : DesignLook.LightCard);
+            double Of(RgbColor[] shades, string key) => LiquidGlass.Luminance(shades[DesignLook.AccentShade(key, dark)!.Value]);
+            foreach (var (shades, onCard, apart) in new[] { (windows, 3.0, 1.6) }.Concat(others.Select(o => (o, 2.5, 1.4))))
+            {
+                var (first, second) = (Of(shades, "AccentFillColorDefaultBrush"), Of(shades, "ThemiaAccentSecondBrush"));
+                Assert.True(LiquidGlass.Contrast(card, second) >= onCard, $"{shades[3]} dark {dark}: {LiquidGlass.Contrast(card, second):0.00} on the card");
+                Assert.True(LiquidGlass.Contrast(first, second) >= apart, $"{shades[3]} dark {dark}: {LiquidGlass.Contrast(first, second):0.00} from the first");
+            }
+        }
+    }
+
+    [Fact]
     public void S820_every_listed_accent_brush_has_a_shade_and_others_have_none()
     {
         foreach (var key in DesignLook.AccentBrushKeys)

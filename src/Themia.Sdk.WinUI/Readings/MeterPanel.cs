@@ -77,8 +77,8 @@ internal sealed partial class MeterPanel : PlacedPanel
                     Put(plot, graph.Box);
                     break;
                 case MeterDot dot:
-                    var mark = Next(_dots, ref dots, static () => new Ellipse { Fill = Family.Brush(ColourRole.Accent), IsHitTestVisible = false });
-                    mark.Opacity = dot.Second ? FamilyShape.SecondShade : 1;
+                    var mark = Next(_dots, ref dots, static () => new Ellipse { IsHitTestVisible = false });
+                    mark.Fill = Family.Brush(dot.Second ? ColourRole.AccentSecond : ColourRole.Accent);
                     Put(mark, dot.Box);
                     break;
                 case MeterTrack track:

@@ -22,7 +22,7 @@ internal static class TreeDump
     private static readonly string[] Keys =
     [
         "TextFillColorPrimaryBrush", "TextFillColorSecondaryBrush", "TextFillColorTertiaryBrush", "TextFillColorDisabledBrush",
-        "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush", "AccentFillColorDisabledBrush",
+        "AccentFillColorDefaultBrush", "AccentFillColorSecondaryBrush", "AccentFillColorTertiaryBrush", "AccentFillColorDisabledBrush", "ThemiaAccentSecondBrush",
         "AccentTextFillColorPrimaryBrush", "AccentTextFillColorTertiaryBrush", "TextOnAccentFillColorPrimaryBrush", "TextOnAccentFillColorSecondaryBrush",
         "SystemFillColorCriticalBrush", "SystemFillColorCautionBrush", "SystemFillColorSuccessBrush", "SystemFillColorCriticalBackgroundBrush",
         "SubtleFillColorTransparentBrush", "SubtleFillColorSecondaryBrush", "SubtleFillColorTertiaryBrush",

@@ -10,7 +10,7 @@ using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Themia.Sdk.WinUI.Readings;
 
-/// <summary>[S-20951] A meter's graph drawn: the wash up to the peaks, the line of the means over it, the peak's mark where a legend names it; the way ahead dashed from now's dot ([S-20966]). Always the accent, of two directions the second in its second shade; the stretches without an answer Critical along the foot ([S-21387]).</summary>
+/// <summary>[S-20951] A meter's graph drawn: the wash up to the peaks, the line of the means over it, the peak's mark where a legend names it; the way ahead dashed from now's dot ([S-20966]). Always the accent, of two directions the second in the accent's other step, as opaque ([S-20954]); the stretches without an answer Critical along the foot ([S-21387]).</summary>
 public sealed partial class MeterPlotView : Panel
 {
     private readonly Path _wash = new() { Fill = Family.Brush(ColourRole.Accent), Opacity = FamilyShape.Wash };
@@ -38,8 +38,9 @@ public sealed partial class MeterPlotView : Panel
     public void Show(MeterPlot plot, bool marked, bool second = false, bool bare = false)
     {
         ArgumentNullException.ThrowIfNull(plot);
-        _line.Opacity = _mark.Opacity = second ? FamilyShape.SecondShade : 1;
-        _wash.Opacity = MeterPlots.WashOf(bare, second);
+        var brush = Family.Brush(second ? ColourRole.AccentSecond : ColourRole.Accent);
+        (_line.Stroke, _mark.Fill, _wash.Fill) = (brush, brush, brush);
+        _wash.Opacity = MeterPlots.WashOf(bare);
         if (!ReferenceEquals(plot, _plot) || marked != _marked)
         {
             (_plot, _marked, _drawn) = (plot, marked, default);

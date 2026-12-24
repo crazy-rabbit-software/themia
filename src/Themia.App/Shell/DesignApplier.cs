@@ -374,7 +374,7 @@ internal static class DesignApplier
         {
             case ColourRole.Track when tokens.InnerSurface == InnerSurface.Vibrant:
                 return (HexBrush.Colour(ink, LookRules.Inner(ItemRole.Track, ItemState.Rest, tokens)), 1);
-            case ColourRole.Accent when tokens.Rendering != RenderingMode.FullColour:
+            case ColourRole.Accent or ColourRole.AccentSecond when tokens.Rendering != RenderingMode.FullColour:
                 var toned = LookRules.Tone(new RgbColor(theme.Color.R, theme.Color.G, theme.Color.B), tokens.Rendering, Accent);
                 return (HexBrush.Colour(toned, theme.Color.A / 255.0), theme.Opacity);
             default:

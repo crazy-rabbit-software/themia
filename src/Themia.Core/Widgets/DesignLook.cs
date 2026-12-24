@@ -104,7 +104,7 @@ public static class DesignLook
     }
 
     /// <summary>Shade indexes into <see cref="AccentShades.ToArray"/>.</summary>
-    private const int Dark3 = 0, Dark2 = 1, Dark1 = 2, Base = 3, Light2 = 5, Light3 = 6;
+    private const int Dark3 = 0, Dark2 = 1, Dark1 = 2, Base = 3, Light1 = 4, Light2 = 5, Light3 = 6;
 
     /// <summary>
     /// [S-820] Which accent shade a Fluent accent brush is, in each theme, as WinUI's theme resources
@@ -115,6 +115,9 @@ public static class DesignLook
     public static int? AccentShade(string key, bool dark) => key switch
     {
         "AccentFillColorDefaultBrush" or "AccentFillColorSecondaryBrush" or "AccentFillColorTertiaryBrush" => dark ? Light2 : Dark1,
+
+        // [S-20954] A second series: the step nearer the card that still stands out from it, and from the first.
+        "ThemiaAccentSecondBrush" => dark ? Base : Light1,
         "AccentTextFillColorPrimaryBrush" => dark ? Light3 : Dark2,
         "AccentTextFillColorSecondaryBrush" => dark ? Light3 : Dark3,
         "AccentTextFillColorTertiaryBrush" => dark ? Light2 : Dark1,
