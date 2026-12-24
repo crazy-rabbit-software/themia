@@ -16,7 +16,7 @@ picker, "…" and search), `NoteReading.cs` (the note's lines without their mark
 its menus), `Markdown/` (`NoteMarkdown`, `NoteEditing`, `NoteHistory`, `NoteText`: the grammar, the keys and commands, undo, the lines to
 redraw), `NotesLayout.cs` (the sizing, whole lines), `NoteSearch.cs` (what the head's search finds, pure), `NoteMenus.cs` (which action
 stands where: the selection's menu, the text's menu, the head's picker and "…"), `NotesMenu.cs` (its properties-menu lines), `Preview/`
-(Debug renders: `--state sample|writing|search|searching|searchClosed|title|selection|context|picker|more|notsaved|confirm|long|empty|gone`),
+(Debug renders: `--state sample|writing|search|searching|searchClosed|title|selection|context|picker|more|notsaved|confirm|long|text|empty|gone|code|codeWriting|clicked`),
 `Localization/Locales/` (its own `NotesStr`, 40 languages). Tests: `Tests/` (run by `tests/Themia.Modules.Tests`); the
 store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
 
