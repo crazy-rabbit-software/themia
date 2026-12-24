@@ -215,17 +215,6 @@ public sealed class DeviceBatteriesTests
     }
 
     [Fact]
-    public void S21767_a_device_can_be_shown_as_a_desktop_icon()
-    {
-        var shown = 0;
-        var entries = DeviceBatteriesItems.Menu(() => { }, DeskThingLines.Show(() => shown++), () => { }).Where(e => !e.IsSeparator).ToList();
-
-        Assert.Equal(Str.Desktop_Thing_Show.Text(), entries[1].Text);
-        entries[1].Action!();
-        Assert.Equal(1, shown);
-    }
-
-    [Fact]
     public void S10006_S19971_the_menu_is_the_threshold_the_charging_switch_and_the_devices_its_layout_every_lists()
     {
         var saves = 0;

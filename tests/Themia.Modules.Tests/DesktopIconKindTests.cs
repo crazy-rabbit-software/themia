@@ -1,14 +1,17 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.WinUI;
 using Themia.Widget.DesktopItem;
+using Themia.Widget.DeviceBatteries;
 using Xunit;
 
 namespace Themia.Modules.Tests;
 
 /// <summary>
 /// The desktop icon kind under the root's tags: the key its config is selected under ([S-5540]) and how
-/// Add widget offers it ([S-5523]). They need the module's config, so they run here.
+/// Add widget offers it ([S-5523]), and the line that makes one of a listed device ([S-21767]).
+/// They need the modules' own types, so they run here.
 /// </summary>
 public sealed class DesktopIconKindTests
 {
@@ -65,5 +68,16 @@ public sealed class DesktopIconKindTests
         Assert.Equal("Desktop icon", kind.Label.Text(Locale.En));
         Assert.Equal(AddFolderId.Files, kind.Add!.Shelf);
         Assert.True(kind.Traits.HasFlag(WidgetTraits.StartsTransparent));
+    }
+
+    [Fact]
+    public void S21767_a_device_can_be_shown_as_a_desktop_icon()
+    {
+        var shown = 0;
+        var entries = DeviceBatteriesItems.Menu(() => { }, DeskThingLines.Show(() => shown++), () => { }).Where(e => !e.IsSeparator).ToList();
+
+        Assert.Equal(Str.Desktop_Thing_Show.Text(), entries[1].Text);
+        entries[1].Action!();
+        Assert.Equal(1, shown);
     }
 }
