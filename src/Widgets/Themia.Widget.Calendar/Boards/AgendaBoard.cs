@@ -138,11 +138,11 @@ public static class AgendaBoard
         BoardRows.Lay(sheet, facts, after, 0, new GraphBox(0, top, width, height - top - FamilySpace.S1), l => BoardRows.HeightOf(l, width, EventRowLayout.Dense, EventRowLayout.Regular));
     }
 
-    /// <summary>Nothing with a time to come: the first entry of whole days there is, else that nothing comes.</summary>
+    /// <summary>Nothing with a time to come: the first entry of whole days, else in fewer words that nothing comes. With no entry at all the view says it as every widget does (the message).</summary>
     private static void Nothing(BoardSheet sheet, BoardFacts facts, IReadOnlyList<EventLine> lines, double width, double height)
     {
-        var none = CalendarStr.Calendar_Board_NothingComing.Text(facts.Locale);
-        var free = CalendarStr.Calendar_Board_Free.Text(facts.Locale);
+        var none = CalendarStr.Calendar_NoUpcoming.Text(facts.Locale);
+        var brief = Strings.Get(facts.Locale, Str.Message_Nothing);
         var nought = LocaleFormat.Integer(facts.Locale, 0);
         if (width >= BoardSheet.Of(180) && height >= BoardSheet.Of(48) && lines.FirstOrDefault(l => l.IsItem) is { } first)
         {
@@ -161,7 +161,7 @@ public static class AgendaBoard
             return;
         }
 
-        BoardWords.Centre(sheet, width, height, facts, (none, string.Empty), (free, string.Empty), (nought, nought));
+        BoardWords.Centre(sheet, width, height, facts, (none, string.Empty), (brief, string.Empty), (nought, nought));
     }
 
     /// <summary>How long until it starts in one unit: "18m", "2h", "3d"; "now".</summary>

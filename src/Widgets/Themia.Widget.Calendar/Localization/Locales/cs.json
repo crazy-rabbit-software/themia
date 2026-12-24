@@ -1,7 +1,7 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "calendar.agendaEvents.label": "Události v agendě",
-  "calendar.noUpcoming": "Žádné nadcházející události.",
+  "calendar.noUpcoming": "Žádné nadcházející události",
   "calendar.today": "Dnes",
   "common.next": "Další",
   "styles.calendar.agenda": "Agenda",

@@ -96,6 +96,28 @@ public sealed class BoardSheet
     public static GraphBox Mark(double width) => new(width - Side - FamilyShape.Icon, Of(6), FamilyShape.Icon, FamilyShape.Icon);
 
     /// <summary>
+    /// [S-20827] Where the mark stands in a card of any size without a title bar, and the room the board gives it at its end or over it: from 100 by 100 none,
+    /// its lines go round the corner; smaller the board is laid in what is left. No mark where only its one text stands (20 by 20, 40 by 20).
+    /// </summary>
+    public static (GraphBox Mark, double End, double Top) MarkIn(double width, double height)
+    {
+        if (width >= Of(100) && height >= Of(100))
+        {
+            return (Mark(width), 0, 0);
+        }
+
+        var (end, top) = CalendarForms.MarkAt(width, height);
+        if (end <= 0 && top <= 0)
+        {
+            return default;
+        }
+
+        var icon = FamilyShape.Icon;
+        var y = top > 0 ? 1 : height < Of(48) ? Math.Round((height - icon) / 2) : Of(6);
+        return (new GraphBox(top > 0 ? Math.Round((width - icon) / 2) : width - icon - 1, y, icon, icon), end, top);
+    }
+
+    /// <summary>
     /// [S-20055] How far a transparent board without a title bar stands over its card, at the top and at the foot: the room a board keeps there
     /// at the least. A low one is centred and keeps none, so it takes the form of its real height.
     /// </summary>

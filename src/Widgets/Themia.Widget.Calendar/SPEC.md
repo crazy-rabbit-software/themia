@@ -324,6 +324,8 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-20827]** **A failed sync has its glyph on every card** but one of 20 x 20 or 40 x 20, in a place of its own that covers no
   day: under a head there ([S-20230]), whose buttons leave before it does; on bare rows at the first one's end; on a month, a year or a strip in the corner their parts stand clear of, else
   in room those leave it at their end or top (`CalendarForms.MarkAt`); on a board from 100 x 100 at the end of its headline's line (`BoardSheet.Mark`), where nothing drawn meets it. Tests `BoardTests.S20827_`; without a card ([S-20055]) a board under 100 high keeps the form of its real height, a higher one gives its top and foot back (`BoardSheet.Over`), and no letters stand past the card: `BoardTests.S20827_a_low_transparent_`, `CalendarFormsTests.S20827_`.
+  day: under a head there ([S-20230]); on bare rows at the first one's end; on a month, a year or a strip in the corner their parts stand clear of, else
+  in room those leave it at their end or top (`CalendarForms.MarkAt`); on a board from 100 x 100 at the end of its headline's line (`BoardSheet.Mark`), where nothing drawn meets it. On a smaller board it has room at the end, or on top under 100 wide, and the board is laid in the rest (`BoardSheet.MarkIn`). Tests `BoardTests.S20827_`; without a card ([S-20055]) a board under 100 high keeps the form of its real height, a higher one gives its top and foot back (`BoardSheet.Over`), and no letters stand past the card: `BoardTests.S20827_a_low_transparent_`, `CalendarFormsTests.S20827_`.
 - **[S-20828]** *(Retired 2026-12-24 by [S-21836] and [S-21890]: no calendar is a column of seven small days.)*
 - **[S-20829]** *(Retired 2026-12-24: what a row shows at its width is the event row's rule, [S-21872].)*
 - **[S-20833]** *(Retired 2026-12-24 by [S-21836].)*
@@ -381,13 +383,14 @@ free? The week: when is there room? The agenda: what comes next? The event row, 
   track tells: whole names; on a day too full what is there every day at the same time leaves first, then the last, counted "+2". In a taller card whole
   days stand as rows under the week, the next event among them; a listed day has no names under its track. A today with nothing timed to come is not listed and keeps its names. Test `S21880_a_card_says_…`.
   Where the days stand too close for it, today is strong without its pill, so the mark of now never meets it.
-  Where the days stand close, the mark of now keeps to its track: it never runs into a day's name, number or hours.
+  In a card where a day's name stands over its track the mark of now keeps to the track: it never runs into a day's name, number, pill or hours.
 - **[S-21893]** **The hours**, from 770 wide and 320 high without the title bar (in a smaller card the tracks): from the first event's hour, 32 to 80 high; today and
   a day with an overlap 1.4 wide, a past day 0.75. Each day's head says its booked time, the last line the next event, from 440 high on three lines with Join. What starts below the foot is counted: "+1 later".
   A whole day's name too long for its line takes a second one where the day has nothing booked.
 - **[S-21895]** **The agenda** (300 by 230 new) is its list from 180 by 90. Smaller: "in 18m", its time, its name; at 20 by 20 "18′",
   on the least step (9) where a larger widget scale leaves it no room, never cut and never without its unit: where not even that fits, the event's colour stands alone.
   What a small card says of how long until and of the name, every larger one says: where one line has no room for both, they stand on two, from 40 high.
+  With nothing in all its days it says so in every size as every widget does, in the message ("Nothing coming up", shorter "Nothing"), one wording and one look.
   In 20 by 20 an event that runs is "now", or "0′" where a language's word has no room. The one row from 180 wide takes a second line for its name.
 - **[S-21898]** **The agenda's list** (`AgendaLines` on the item base, `ItemList`) scrolls, one column at every width, and every event is an item of the lists' (focus, menu,
   keys), in Compact, Dense (new) or Regular: 30, 40, 60 high, the next event too. Today has no heading, every later day has one (30 high); from 360 high the free
