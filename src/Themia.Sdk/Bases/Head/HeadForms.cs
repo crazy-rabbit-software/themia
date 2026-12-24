@@ -58,10 +58,11 @@ public static class HeadForms
     /// [S-21610] Whether a card <paramref name="width"/> by <paramref name="height"/> is a list, its title bar over its items: from 160 wide and 100 tall,
     /// a narrow one from 110 wide and 200 tall. Smaller is the kind's small forms (<c>HeadFrame.SmallFace</c>).
     /// </summary>
-    public static bool IsList(double width, double height)
+    /// <param name="across">Its items stand beside one another (a Horizontal list): a narrow card however high holds one of them, so its tile stands there, which names more.</param>
+    public static bool IsList(double width, double height, bool across = false)
     {
         bool Holds(double w, double h) => width + LayoutMath.Tolerance >= w && height + LayoutMath.Tolerance >= h;
-        return Holds(ListWide, ListTall) || Holds(NarrowWide, NarrowTall);
+        return Holds(ListWide, ListTall) || (!across && Holds(NarrowWide, NarrowTall));
     }
 
     private const double ListWide = 160, ListTall = 100, NarrowWide = 110, NarrowTall = 200;

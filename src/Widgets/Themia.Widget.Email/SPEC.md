@@ -126,7 +126,7 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 - **[S-22043]** **List and Table** (`EmailConfig.Kinds`): a cell of a Grid names the sender and not what the mail is about, so there is no
   Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). Tests
   `EmailMenuTests.S22043_`.
-- **[S-22044]** **The account's name** stands before the age ("Work · 4m", from 240 wide, on a Compact item's one line from 400, for the subject comes before it; whole or not at all, root [S-21612]) where the widget reads several accounts, in a table in a column of
+- **[S-22044]** **The account's name** stands before the age ("Work · 4m", from where a name of 32 letters stands whole beside it; whole or not at all, root [S-21612]) where the widget reads several accounts, in a table in a column of
   its own; with one account it is never drawn ([S-12801]). Its box in Each item shows leaves it out. Tests `EmailItemTests.S22044_`.
 - **[S-22045]** **The first words are shown on a new list**; their switch ([S-20116]) takes them away in every size. Tests
   `EmailItemTests.S22045_`.

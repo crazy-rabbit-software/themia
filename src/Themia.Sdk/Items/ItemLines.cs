@@ -152,11 +152,8 @@ public sealed record ItemLine(IReadOnlyList<ItemFact> Left, ItemFact? Right = nu
     /// </summary>
     public double LeftFrom { get; init; }
 
-    /// <summary>[S-21592] It holds its place where this item has nothing to say on it, for others of its list have: every row's lines stand at one height.</summary>
-    public bool Keeps { get; init; }
-
-    /// <summary>Whether it has nothing to say and no place to hold.</summary>
-    public bool IsEmpty => Left.Count == 0 && Right is null && !Keeps;
+    /// <summary>[S-21592] Whether it has nothing to say: then it is no line, and the item's others stand together in its middle.</summary>
+    public bool IsEmpty => Left.Count == 0 && Right is null;
 }
 
 /// <summary>
@@ -182,25 +179,19 @@ public sealed record ItemLines
     public bool KeepsLead { get; init; }
 
     /// <summary>
-    /// Compact: one fact 8 behind the name, from <see cref="AlsoFrom"/> and where the list's widest end leaves 96 for the name and 96 for it, however long this
-    /// item's name is: a long name gives way down to half the room between them, then the fact is cut.
+    /// Compact: one fact 8 behind the name, from <see cref="AlsoFrom"/> and where the list's widest end leaves two times 96. The name stands whole first; the fact
+    /// takes what it leaves and ends in an ellipsis, and is not drawn under 40. One that is never cut (<see cref="ItemFact.Uncut"/>) stands by the width alone, where the name keeps 96, and the name is cut before it.
     /// </summary>
     public ItemFact? Also { get; init; }
-
-    /// <summary><see cref="Also"/> is a text (a subject, a message): it gives way before the name does, down to 96.</summary>
-    public bool AlsoCuts { get; init; }
 
     /// <summary>The least width <see cref="Also"/> stands in.</summary>
     public double AlsoFrom { get; init; }
 
     /// <summary>
-    /// [S-21612] A context before the end on line 1, with its own "·" (<see cref="Context"/>: "Contoso Chat ·" before "3m"): from
-    /// <see cref="BeforeFrom"/> wide, whole or not at all, and gone where the name would keep less than 96. The end is never cut for it.
+    /// [S-21612] A context before the end on line 1, with its own "·" (<see cref="Context"/>: "Contoso Chat ·" before "3m"): whole or not at all, from where
+    /// <see cref="ItemRows.NameWhole"/> stands beside the list's widest, in every kind and item size. The end is never cut for it.
     /// </summary>
     public ItemFact? Before { get; init; }
-
-    /// <summary>The least width <see cref="Before"/> stands in: a rule of the item's width, never of a text's length.</summary>
-    public double BeforeFrom { get; init; } = ItemRows.Narrow;
 
     /// <summary>[S-21612] A context as it stands before an end; null where there is nothing to say.</summary>
     public static ItemFact? Context(string? text) => string.IsNullOrWhiteSpace(text) ? null : new ItemFact(text.Trim() + " ·");
@@ -249,7 +240,7 @@ public sealed record ItemLines
         var bar = item.Bar is not null && !hidden.Contains(ItemPart.Bar);
         return density switch
         {
-            ItemDensity.Compact => new ItemLines { Lead = lead, Also = subtitle ?? note, AlsoCuts = true },
+            ItemDensity.Compact => new ItemLines { Lead = lead, Also = subtitle ?? note },
             ItemDensity.Dense => new ItemLines { Lead = lead, Second = Line(both) },
             _ when bar => new ItemLines { Lead = lead, Third = Line(both) },
             _ => new ItemLines { Lead = lead, Second = Line([.. new[] { subtitle ?? note }.OfType<ItemFact>()]), Third = subtitle is null ? null : Line([.. new[] { note }.OfType<ItemFact>()]) },

@@ -89,13 +89,10 @@ public static class MailSpec
             SubtitleRole: unread ? ColourRole.TextPrimary : ColourRole.TextSecondary)
         {
             Lines = Lines(config.Drawn(), subject, preview, unread, account.Length > 0 ? account : string.Equals(address, message.Title, StringComparison.OrdinalIgnoreCase) ? null : address)
-                with { Before = age is null ? null : ItemLines.Context(account), BeforeFrom = config.Drawn() == ItemDensity.Compact && subject is not null ? CompactAccountFrom : ItemRows.Narrow },
+                with { Before = age is null ? null : ItemLines.Context(account) },
             Cells = [new ItemCell(preview ?? string.Empty, Role: ColourRole.TextTertiary)],
         };
     }
-
-    /// <summary>[S-22044] A Compact item's one line holds the subject before the account: the account stands from where both have room.</summary>
-    private const double CompactAccountFrom = ItemRows.Roomy;
 
     /// <summary>[S-22040] The lines of a message in <paramref name="density"/>: a larger size says more of the message, never the same larger.</summary>
     private static ItemLines Lines(ItemDensity density, ItemFact? subject, string? preview, bool unread, string? under)
@@ -107,7 +104,7 @@ public static class MailSpec
         var lines = new ItemLines { Lead = ItemLeadKind.Person, Wide = wide };
         return density switch
         {
-            ItemDensity.Compact => lines with { Also = subject, AlsoCuts = true },
+            ItemDensity.Compact => lines with { Also = subject },
             ItemDensity.Dense => lines with { Second = subject is null ? null : new ItemLine(subject) { After = quiet } },
             _ => lines with { Second = subject is null ? null : new ItemLine(subject), Third = words is null ? null : new ItemLine(words) },
         };

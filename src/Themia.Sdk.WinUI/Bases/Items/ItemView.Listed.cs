@@ -240,7 +240,7 @@ public sealed partial class ItemView
                 controls = Math.Ceiling(shown.DesiredSize.Width);
             }
 
-            lay = ItemRows.Lay(item, _lines, Density(item), size.Width, size.Height, measure, hidden, _markRoom, controls, item.Control ? 0 : _listDraw.EndWidth, _listDraw.NameWidth, item.Control ? _listDraw.TextStart(ItemDensities.Of(_style), size.Width) : 0, item.End?.Kind == ItemEndKind.Reading ? _listDraw.Ends.Reading : _listDraw.Ends.Word);
+            lay = ItemRows.Lay(item, _lines, Density(item), size.Width, size.Height, measure, hidden, _markRoom, controls, item.Control ? 0 : _listDraw.EndWidth, _listDraw.NameWidth, item.Control ? _listDraw.TextStart(ItemDensities.Of(_style), size.Width) : 0, item.End?.Kind == ItemEndKind.Reading ? _listDraw.Ends.Reading : _listDraw.Ends.Word, _listDraw.ContextWidth);
         }
 
         _rowLay = (size, FamilyLook.Type, lay);

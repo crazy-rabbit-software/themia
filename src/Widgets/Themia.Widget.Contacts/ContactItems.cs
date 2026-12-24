@@ -61,7 +61,7 @@ public static class ContactItems
     /// contact ones for example there is just not enough information density in them"): their number at the end of line 1 in every size;
     /// Compact their company behind the name; Dense their address under it, from <see cref="WorkFrom"/> at the right of their job and company;
     /// Regular job and company, then the address. Where the widest number leaves no room for a name (under 270 or so) it stands under it. What a person lacks
-    /// leaves its place empty: no word of another kind stands in for it.
+    /// is no line of theirs: no word of another kind stands in for it.
     /// </summary>
     /// <param name="list">What the list's people have; null: this person alone.</param>
     public static Item Item(Contact contact, IItemListLayout config, Common? list = null)
@@ -94,7 +94,7 @@ public static class ContactItems
             {
                 Lead = ItemLeadKind.Person,
                 Second = all.Mail
-                    ? new ItemLine(work, mail) { LeftFrom = all.Work ? WorkFrom : double.PositiveInfinity, Keeps = true }
+                    ? new ItemLine(work, mail) { LeftFrom = all.Work ? WorkFrom : double.PositiveInfinity }
                     : Place(work, all.Work),
                 Slim = new ItemLines { SaysEnd = true, Second = all.Number.Length > 0 ? Place(phone, true) : all.Mail ? Place(mail, true) : Place(work, all.Work) },
             },
@@ -112,7 +112,7 @@ public static class ContactItems
             },
         };
 
-        static ItemLine? Place(ItemFact? fact, bool said) => said ? new ItemLine(fact) { Keeps = true } : null;
+        static ItemLine? Place(ItemFact? fact, bool said) => said ? new ItemLine(fact) : null;
     }
 
     /// <summary>What of <paramref name="list"/> the user has not left out.</summary>
@@ -149,6 +149,7 @@ public static class ContactItems
             // The next people are names, as close as a Compact list's: one stands under the first in every type and item size.
             Row = ItemLayout.RowNatural(ItemDensity.Compact),
             Glyph = Glyphs.Contact,
+            Across = config.Arrangement == ItemStyle.RowList,
         };
 
         ListFaceItem First(Contact person, Common shown)

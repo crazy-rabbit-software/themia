@@ -172,13 +172,10 @@ public static class NotificationsSpec
             Note: config.ByApp ? string.Empty : app,
             Tooltip: NotificationsStr.Panels_Notifications_Open.Format(locale, ("app", app)))
         {
-            Lines = Lines(config.Drawn(), message, ItemFact.Of(named, ColourRole.TextTertiary)) with { Before = ItemLines.Context(named), BeforeFrom = config.Drawn() == ItemDensity.Compact && message is not null ? CompactAppFrom : ItemRows.Narrow },
+            Lines = Lines(config.Drawn(), message, ItemFact.Of(named, ColourRole.TextTertiary)) with { Before = ItemLines.Context(named) },
             Heading = heading,
         };
     }
-
-    /// <summary>[S-22060] A Compact item's one line holds the message before the app: the app stands from where both have room.</summary>
-    private const double CompactAppFrom = ItemRows.Roomy;
 
     /// <summary>[S-22060] The lines of a notification in <paramref name="density"/>; [S-22061] in a wide card its message beside its title over its app.</summary>
     private static ItemLines Lines(ItemDensity density, ItemFact? message, ItemFact? app)
@@ -186,7 +183,7 @@ public static class NotificationsSpec
         var lines = new ItemLines { Lead = ItemLeadKind.Picture, Wide = new ItemWide(message ?? new ItemFact(string.Empty), app) };
         return density switch
         {
-            ItemDensity.Compact => lines with { Also = message, AlsoCuts = true },
+            ItemDensity.Compact => lines with { Also = message },
             _ when message is null => lines,
             ItemDensity.Dense => lines with { Second = new ItemLine(message) },
             _ => lines with { Second = new ItemLine(message) { Rows = 2 } },

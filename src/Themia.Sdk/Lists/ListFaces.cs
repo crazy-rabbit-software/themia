@@ -24,9 +24,10 @@ public static class ListFaces
     private const string TwoDigits = "88";
 
     /// <summary>[S-22110] The form of a card <paramref name="width"/> by <paramref name="height"/>.</summary>
-    public static ListFaceForm Form(double width, double height)
+    /// <param name="across">The list runs across (<see cref="ListFace.Across"/>).</param>
+    public static ListFaceForm Form(double width, double height, bool across = false)
     {
-        if (HeadForms.IsList(width, height))
+        if (HeadForms.IsList(width, height, across))
         {
             return ListFaceForm.List;
         }
@@ -104,14 +105,14 @@ public static class ListFaces
         }
 
         var edge = bare ? Math.Max(Least, Math.Ceiling(FamilySpace.InsetAt(width))) : Least;
-        var form = Form(width, height);
+        var form = Form(width, height, face.Across);
         var over = 0.0;
         if (bare && form is not (ListFaceForm.Tile or ListFaceForm.List))
         {
             // The low forms have the card's own height to stand in.
             over = Math.Max(0, Math.Ceiling(FamilySpace.InsetAt(height)) - Least);
             height -= 2 * over;
-            form = Form(width, height);
+            form = Form(width, height, face.Across);
         }
 
         // What stands in the middle stands beside the mark.
@@ -394,7 +395,7 @@ public static class ListFaces
         }
 
         var sides = Math.Max(edge, FamilySpace.S2);
-        var lines = measure.Wide(first.Name, Strong(small)) > width - (2 * sides) ? 2 : 1;
+        var lines = measure.Wide(first.Name, Strong(small)) > width - (2 * sides) && !measure.Breaks(first.Name, Strong(small), width - (2 * sides)) ? 2 : 1;
         var others = Under(face, card, height, 2 * Tall(small), 1, measure);
         var top = Middle(height, (lines * Tall(small)) + NamesTall(others));
         return [Centred(ListFaceAt.Name, Fact(first.Name, strong: true), Strong(small), width, top, lines, sides), .. Names(face, others, 1, width, top + (lines * Tall(small)), edge)];
@@ -563,7 +564,7 @@ public static class ListFaces
             // item less; the name takes the lines that are left, as many as it needs.
             var kept = first.Second is not null && y + Tall(step) + Tall(small) <= room ? Tall(small) : 0;
             var second = Holds(right - text) ? kept : 0;
-            var needs = measure.Wide(first.Name, step) / Math.Max(1, nameRight - text);
+            var needs = measure.Breaks(first.Name, step, nameRight - text) ? 1 : measure.Wide(first.Name, step) / Math.Max(1, nameRight - text);
             var others = tile ? Others(face, height, y + Tall(step) + kept, room, step) : 0;
             var free = Math.Floor((room - y - kept - (others * Tall(step))) / Tall(step));
             var lines = (int)Math.Clamp(needs <= 1 ? 1 : needs <= 1.7 ? 2 : 3, 1, Math.Clamp(free, 1, first.Sentence ? 3 : 2));
@@ -614,7 +615,7 @@ public static class ListFaces
 
     /// <summary>How many items the next wider form of that height names: the narrowest tile, or the list.</summary>
     private static int Named(ListFace face, double height, ItemMeasure measure)
-        => HeadForms.IsList(StripFrom, height) ? Math.Max(0, (int)Math.Floor((height - HeadRoom - face.Foot) / Math.Max(1, face.Row)))
+        => HeadForms.IsList(StripFrom, height, face.Across) ? Math.Max(0, (int)Math.Floor((height - HeadRoom - face.Foot) / Math.Max(1, face.Row)))
             : Laid(face, StripFrom, height, measure, 0, false).Count(p => p.At is ListFaceAt.Name or ListFaceAt.Other);
 
     /// <summary>The title bar over the list, and a row of one line.</summary>

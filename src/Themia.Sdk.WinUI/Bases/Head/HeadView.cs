@@ -1049,7 +1049,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return;
         }
 
-        KitStatus.Before(this, width > 0 ? _search.Visibility == Visibility.Visible ? _search : _edge : null);
+        if (width > 0)
+        {
+            StatusBefore();
+        }
+        else
+        {
+            KitStatus.Before(this, null);
+        }
+
         var room = double.IsFinite(width) ? Math.Max(0, width) : 0;
         if (_statusRoom != room)
         {
@@ -1059,6 +1067,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     private double _statusRoom;
+
+    /// <summary>The status stands before the search, or where there is none before the row's end.</summary>
+    private void StatusBefore() => KitStatus.Before(this, _search.Visibility == Visibility.Visible ? _search : _edge);
 
     /// <summary>Whether a press landed on one of the row's buttons: its own, never the title's double-click.</summary>
     private bool InButton(object source)
@@ -1245,7 +1256,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var marked = _lead.Child is not null;
         HeadLine line;
         string? shorter;
-        var roomy = true;
+        var (roomy, gave) = (true, false);
         if (_rolled != true)
         {
             var more = _box is null && Trail is not LineParts { Whole: false } ? ItemRuler.Measure.Wide(_more.Text, FamilyType.Body) : 0;
@@ -1255,6 +1266,14 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
             // The status comes and goes: beside a phrase it is drawn only where the whole line stands with its room to spare.
             roomy = phrase.Length == 0 || (said.Phrase == 0 && said.Spare >= FamilyShape.LineButton);
+
+            // [S-20792] A problem's mark stays; where the bar has no room for it, the search gives its place, never the title a letter. A fetch's ring moves nothing.
+            if (phrase.Length == 0 && _statusRoom > 0 && said.Spare < _statusRoom && double.IsFinite(room))
+            {
+                gave = KitStatus.Stale(this) && _box is null && search > 0 && said.Line.Search && NaturalTitle() + beside + chevron + (marked ? HeadForms.LeadRoom : 0) + _statusRoom <= room;
+                roomy = gave;
+                line = gave ? line with { Search = false } : line;
+            }
         }
         else
         {
@@ -1282,9 +1301,14 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _title.FontSize = line.Type;
         }
 
-        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || !_searchable) && shorter is null && roomy;
+        var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || gave || !_searchable) && shorter is null && roomy;
         _held = whole || _box is not null;
         KitStatus.Holds(this, _held);
+        if (_statusRoom > 0)
+        {
+            StatusBefore();
+        }
+
         return line;
     }
 

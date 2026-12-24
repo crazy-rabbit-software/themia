@@ -296,8 +296,8 @@ public sealed class BatteryItemsTests
     ];
 
     [Fact]
-    public void S22121_a_compact_item_says_its_fact_whatever_its_names_length()
-        => Assert.Equal("Low", At(Lay(Pen with { Name = new string('a', 60) }, ItemDensity.Compact, BatteryItems.FactFrom), ItemPieceAt.Also));
+    public void S22121_a_compact_item_says_its_fact_behind_a_name_of_up_to_32_letters()
+        => Assert.Equal("Low", At(Lay(Pen with { Name = new string('a', 32) }, ItemDensity.Compact, BatteryItems.FactFrom), ItemPieceAt.Also));
 
     [Fact]
     public void S22125_a_compact_list_splits_only_where_each_column_says_the_fact_behind_the_name()

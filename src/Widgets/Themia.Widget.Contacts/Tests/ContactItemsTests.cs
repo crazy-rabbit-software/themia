@@ -59,14 +59,14 @@ public sealed class ContactItemsTests
     ];
 
     [Fact]
-    public void S16972_a_line_says_one_kind_of_fact_for_everybody_and_a_missing_one_leaves_its_place_empty()
+    public void S16972_a_line_says_one_kind_of_fact_for_everybody_and_a_missing_one_is_no_line()
     {
         var list = ContactItems.Common.Of(People);
         foreach (var density in new[] { ItemDensity.Dense, ItemDensity.Regular })
         {
             foreach (var width in Enumerable.Range(110, 700))
             {
-                var kinds = new Dictionary<(ItemPieceAt, double), string>();
+                var kinds = new Dictionary<ItemPieceAt, string>();
                 foreach (var person in People)
                 {
                     var item = ContactItems.Item(person, new ContactsConfig { Density = density }, list);
@@ -75,7 +75,7 @@ public sealed class ContactItemsTests
                     {
                         var text = piece.Words.Text;
                         var kind = text == person.Name ? "name" : text == person.Phone ? "number" : text == person.Email ? "address" : text == person.Company ? "company" : "work";
-                        var at = (piece.Align == InkAlign.End ? ItemPieceAt.End : ItemPieceAt.Name, piece.Box.Y);
+                        var at = piece.At;
                         Assert.True(kinds.TryAdd(at, kind) || kinds[at] == kind || (kinds[at], kind) is ("work", "company") or ("company", "work"), $"{density} at {width}: {kinds[at]} and {kind} of {person.Name}: {text}; {string.Join(" / ", lay.Pieces.Select(p => $"{p.At} {p.Box} {p.Align} {p.Words.Text}"))}");
                     }
                 }
