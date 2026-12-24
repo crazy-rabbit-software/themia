@@ -120,23 +120,18 @@ GRAPHS = set()
 # A kind whose name reads as a graph's but whose face is items, judged as any card's: the habit history is a grid of
 # squares of one fixed size ([S-21941]), never a plot.
 NOT_GRAPHS = {'habitHistory'}
-# A kind that is a graph in some of its styles: the styles (the default '') whose face is its plot edge to edge. The rain
-# is a single metric ([S-19841]): its Graph below (the default) and Graph behind draw the plot WR-10 asks of it ("it should
-# show the default values in the graph"); its Row, Thin row and Tile are the item bases' without a plot, as every metric's.
-GRAPH_STYLES = {'rainNextHour': ('', 'graphBelow', 'graphBehind')}
 EDGE = 0.5  # DIP: layout rounding
 
 
 def classify(kind, style=''):
-    """[S-14305] The one place a kind's class is read, from its name (and its style, for a kind that is a graph
-    in some styles alone): 'windows' (the owner's exemption, not judged; a picture's is read from the face, `picture_box`), 'tile' (centred, judged
+    """[S-14305] The one place a kind's class is read, from its name (and its style): 'windows' (the owner's exemption, not judged; a picture's is read from the face, `picture_box`), 'tile' (centred, judged
     down alone), 'graph' (its plot edge to edge) or 'card' (any other). A catalog of the kinds' traits can stand in
     for it here alone."""
     if kind in WINDOWS_LOOK:
         return 'windows'
     if TILE.search(kind) or kind in POWER:
         return 'tile'
-    if (GRAPH.search(kind) and kind not in NOT_GRAPHS) or kind in GRAPHS or (style or '') in GRAPH_STYLES.get(kind, ()):
+    if (GRAPH.search(kind) and kind not in NOT_GRAPHS) or kind in GRAPHS:
         return 'graph'
     return 'card'
 
@@ -782,11 +777,6 @@ def self_test():
         if bool(inset_findings(side, side, [(near, near, side - near - 3, side - near - 3)])) != finds:
             failed_bands += 1
             print(f'FAIL {name}')
-    # A kind that is a graph in some of its styles alone: the rain's plot is its Graph below (the default) and Graph behind.
-    if (not graph('rainNextHour') or not graph('rainNextHour', 'graphBehind') or graph('rainNextHour', 'row')
-            or graph('rainNextHour', 'thinRow') or graph('rainNextHour', 'tile')):
-        failed_bands += 1
-        print('FAIL the rain is a graph in its graph styles alone')
     failed = failed_bands
     for name, card_layout, kinds, finds in cases:
         if card_layout is None:

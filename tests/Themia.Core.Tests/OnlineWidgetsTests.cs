@@ -112,6 +112,17 @@ public sealed class OnlineWidgetsTests
     }
 
     [Fact]
+    public void S5124_the_quarter_after_the_window_says_whether_its_rain_ends_there()
+    {
+        double[] window = [0, 0, 1, 1, 1, 1, 1, 1];
+        Assert.False(RainRules.Outlook(Nowcast(window), RainNow).DryAfter);
+        Assert.False(RainRules.Outlook(Nowcast([.. window, 1]), RainNow).DryAfter);
+        var ends = RainRules.Outlook(Nowcast([.. window, 0]), RainNow);
+        Assert.True(ends.DryAfter);
+        Assert.Equal((RainRules.WindowSteps, 6), (ends.Steps.Count, ends.Total));
+    }
+
+    [Fact]
     public void S5124_dry_window_says_so_with_the_hours_chance()
     {
         var outlook = RainRules.Outlook(Nowcast(0, 0, 0, 0, 0, 0, 0, 0, 0), RainNow);
@@ -165,15 +176,6 @@ public sealed class OnlineWidgetsTests
         var outlook = RainRules.Outlook(Nowcast(0, 0, 0, 0, 0, 0, 0, 0), later);
 
         Assert.Equal(RainHeadline.Outdated, outlook.Headline);
-    }
-
-    [Fact]
-    public void S5125_bars_are_on_a_fixed_scale_and_a_wet_step_is_never_invisible()
-    {
-        Assert.Equal(0, RainRules.BarShare(0.05));
-        Assert.Equal(0.08, RainRules.BarShare(0.1));
-        Assert.Equal(1, RainRules.BarShare(5));
-        Assert.True(RainRules.BarShare(0.5) < RainRules.BarShare(1));
     }
 
     // ---- exchange rates ------------------------------------------------------------------------

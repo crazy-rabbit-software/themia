@@ -5,71 +5,261 @@ using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
+using Themia.Tests;
 using Xunit;
 
 namespace Themia.Widget.RainNextHour.Tests;
 
-/// <summary>[S-19850] [S-19851] Rain in the next two hours as a single metric: its kind and its words.</summary>
+/// <summary>[S-21200]..[S-21203] Rain in the next two hours: its answers, its facts, its bars.</summary>
 public sealed class RainNextHourTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 6, 1, 11, 20, 0, TimeSpan.Zero);
+    private static readonly WidgetDescriptor Kind = new RainNextHourModule().Descriptor;
+    private static readonly DateOnly Wednesday = new(2026, 12, 23);
 
-    /// <summary>The window from the quarter under way, <paramref name="amounts"/> a quarter each.</summary>
-    private static RainOutlook Outlook(double? chance, params double[] amounts)
+    private static ForecastDay Day(int ahead, double rain, double chance, int code = 3)
+        => new(Wednesday.AddDays(ahead), code, 5, 12, rain) { PrecipitationChance = chance };
+
+    /// <summary>The week of the sample: rain today, dry, then rain on Monday.</summary>
+    private static readonly ForecastDay[] Week = [Day(0, 2.6, 75, 61), Day(1, 0.2, 25), Day(2, 0, 5), Day(3, 0, 0), Day(4, 0, 10), Day(5, 5.8, 85, 80), Day(6, 0.1, 20)];
+
+    /// <summary>Two hours from the quarter that began at <paramref name="hour"/>:30 or :00, read ten minutes into it.</summary>
+    private static RainSky Sky(double[] amounts, IReadOnlyList<ForecastDay>? days = null, Locale locale = Locale.En, int hour = 10, int minute = 30, double chance = 75)
     {
-        var start = new DateTimeOffset(2026, 6, 1, 11, 15, 0, TimeSpan.Zero);
-        var steps = amounts.Select((mm, i) => new RainStep(start.AddMinutes(15 * (i + 1)), mm)).ToList();
-        var chances = chance is { } c ? new[] { new RainChance(new DateTimeOffset(2026, 6, 1, 11, 0, 0, TimeSpan.Zero), c) } : [];
-        return RainRules.Outlook(new RainNowcast(steps, chances), Now);
+        var start = new DateTimeOffset(2026, 12, 23, hour, minute, 0, TimeSpan.Zero);
+        RainStep[] steps = [.. amounts.Select((mm, i) => new RainStep(start.AddMinutes(15 * (i + 1)), mm))];
+        RainChance[] chances = [new(new DateTimeOffset(2026, 12, 23, hour, 0, 0, TimeSpan.Zero), chance)];
+        return new RainSky(RainRules.Outlook(new RainNowcast(steps, chances), start.AddMinutes(10)), days ?? Week, Wednesday, TimeZoneInfo.Utc, locale);
+    }
+
+    private static readonly double[] Coming = [0, 0, 0.2, 0.5, 0.6, 0.6, 0.5, 0.2, 0, 0];
+    private static readonly double[] Ending = [0, 0, 0.2, 0.5, 0.6, 0.6, 0.5, 0];
+    private static readonly double[] Now = [0.7, 0.7, 0.6, 0.4, 0, 0, 0, 0];
+    private static readonly double[] None = new double[8];
+    private static readonly double[] On = [.. Enumerable.Repeat(0.7, 8)];
+
+    private static AnswerSheet Sheet(RainSky sky) => RainSay.Sheet(sky, null);
+
+    private static IEnumerable<string> Words(IEnumerable<AnswerText>? texts) => (texts ?? []).Select(t => t.Words);
+
+    [Fact]
+    public void S21200_it_has_one_look_a_title_bar_and_no_metric_s_choices()
+    {
+        var config = new RainNextHourConfig();
+        Assert.IsNotAssignableFrom<IStyled>(config);
+        Assert.IsNotAssignableFrom<IMetricStyle>(config);
+        Assert.IsNotAssignableFrom<IChartLooks>(config);
+        config.Head.Title = "Out";
+        Assert.Equal("Out", ((RainNextHourConfig)config.Clone()).Head.Title);
+        Assert.Equal((300, 160), (Kind.Sizing(config).Natural.Width, Kind.Sizing(config).Natural.Height));
+        Assert.Empty(Kind.Sizing(config).Problems());
+        Assert.Equal("When rain starts or stops, in 15-minute steps", Kind.Describe(Locale.En));
+    }
+
+    [Theory]
+    [InlineData("graphBehind")]
+    [InlineData("graphBelow")]
+    [InlineData("row")]
+    [InlineData("thinRow")]
+    [InlineData("tile")]
+    public void S21200_a_saved_style_of_the_old_card_opens_as_the_one_look_its_place_kept(string style)
+    {
+        var json = $$"""{ "style": "{{style}}", "trend": "Arrow", "chart": "area", "span": 120, "latitude": 47.4, "longitude": 8.5, "locationName": "Zurich" }""";
+        var config = JsonSerializer.Deserialize(json, RainNextHourJsonContext.Default.RainNextHourConfig)!;
+        Assert.Equal((47.4, 8.5, "Zurich"), (config.Latitude!.Value, config.Longitude!.Value, config.LocationName));
+        Assert.Empty(config.Repair());
+        var again = JsonNode.Parse(JsonSerializer.Serialize(config, RainNextHourJsonContext.Default.RainNextHourConfig))!.AsObject();
+        Assert.All(new[] { "style", "trend", "chart", "span" }, name => Assert.False(again.ContainsKey(name), name));
     }
 
     [Fact]
-    public void S19850_rain_is_the_one_card_at_a_size_that_holds_its_graph_without_a_style()
+    public void S21201_rain_on_its_way()
     {
-        var sizing = MetricRules.SizingOf(new RainNextHourConfig());
-        Assert.Equal((300d, 120d), (sizing.Natural.Width, sizing.Natural.Height));
-        Assert.False(typeof(IStyled).IsAssignableFrom(typeof(RainNextHourConfig)));
+        var sheet = Sheet(Sky(Coming));
+        Assert.Equal(["Rain in 15m"], Words(sheet.Answer));
+        Assert.Equal(["Light, 11:00 AM to 12:30 PM", "Light, until 12:30 PM", "Until 12:30 PM"], Words(sheet.Line).Select(w => w));
+        Assert.Equal(("15", "15m", "Rain", "15m"), (sheet.Dot[0].Words, sheet.Tag[0].Words, sheet.PairName[0].Words, sheet.PairValue[0].Words));
+        Assert.Equal(("2.6 mm", "75% chance"), (sheet.Figure!.Words, sheet.FigureLine!.Words));
+        Assert.Equal("Light, 2.6 mm until 12:30 PM", sheet.RowLine![0].Words);
+        Assert.Equal(["Rain in", "15m", "Until 12:30 PM"], sheet.Tile.Select(l => l.Wordings[0].Words));
     }
 
     [Fact]
-    public void S19851_the_sentence_is_the_name_the_intensity_and_chance_the_context_the_total_the_figure()
+    public void S21201_raining_now_says_when_it_is_dry_and_whether_it_comes_back()
     {
-        var starts = Outlook(75, 0, 0, 0.2, 0.5, 0.6, 0.6, 0.5, 0.2);
-        Assert.Equal(RainHeadline.StartsIn, starts.Headline);
-        Assert.Equal("Rain in 30 min", RainText.Headline(starts));
-        Assert.Equal("Light rain · 75% chance", RainText.Detail(starts));
-        Assert.Equal("2.6 mm", RainText.Amount(starts));
+        var sheet = Sheet(Sky(Now));
+        Assert.Equal(["Rain stops in 45m", "Dry in 45m"], Words(sheet.Answer));
+        Assert.Equal("Moderate, until 11:30 AM", sheet.Line[0].Words);
+        Assert.Equal(["Dry in", "45m", "Moderate now"], sheet.Tile.Select(l => l.Wordings[0].Words));
 
-        // A dry window: "0 mm" its figure, the chance its context while there is one; none, no context.
-        var dry = Outlook(10, 0, 0, 0, 0, 0, 0, 0, 0);
-        Assert.Equal("No rain in the next 2 hours", RainText.Headline(dry));
-        Assert.Equal("10% chance", RainText.Detail(dry));
-        Assert.Equal("0 mm", RainText.Amount(dry));
-        Assert.Equal(string.Empty, RainText.Detail(Outlook(0, 0, 0, 0, 0, 0, 0, 0, 0)));
+        var again = Sheet(Sky([0.7, 0, 0, 0, 0.3, 0.3, 0, 0]));
+        Assert.Equal(["Rain again at 11:30 AM"], Words(again.Line));
+        var after = RainSay.Facts(Sky([0.7, 0, 0, 0, 0.3, 0.3, 0, 0]), 1)[0];
+        Assert.Equal("Rain again at 11:30 AM", after[0].Values[0].Text);
 
-        // A window too short to speak for the hour has no figure.
-        Assert.Null(RainText.Amount(Outlook(null, 0.3, 0.3)));
+        // Its row says it: the line over the rows says when this rain ends.
+        Assert.Equal(["Rain again at 11:30 AM"], Words(again.LineOver!([])));
+        Assert.DoesNotContain("Rain again at 11:30 AM", Words(again.LineOver(after)));
     }
 
     [Fact]
-    public void S19851_every_quarter_is_a_share_of_the_fixed_scale_a_dry_one_nothing_always_eight()
+    public void S21201_rain_with_no_end_in_the_window_promises_none()
     {
-        var quarters = RainText.Quarters(Outlook(null, 0, 0.05, 0.2, 2.0, 0, 0, 0, 0));
+        var sheet = Sheet(Sky(On));
+        Assert.Equal([$"Rain for {Formatting.Duration(Locale.En, TimeSpan.FromHours(2))}"], Words(sheet.Answer));
+        Assert.Equal("Moderate, no end in sight yet", sheet.Line[0].Words);
 
-        // One before now and one after the window, both off the card, so "now" stands on the inset.
-        Assert.Equal([0, 0, 0, RainRules.BarShare(0.2), 1, 0, 0, 0, 0, 0], quarters.Values);
-        Assert.Equal((0, 1), (quarters.Low, quarters.High));
-        Assert.Equal([Formatting.Duration(TimeSpan.FromMinutes(30)), Formatting.Duration(TimeSpan.FromMinutes(60)), Formatting.Duration(TimeSpan.FromMinutes(90))], quarters.Hours.Select(h => h.Label));
+        // The quarter after the window is dry: the rain ends with the window.
+        Assert.Equal("Moderate, until 12:30 PM", Sheet(Sky([.. On, 0])).Line[0].Words);
+        Assert.Contains("After that", RainSay.Facts(Sky([.. On, 0]), 1)[0].Select(f => f.Name));
+        Assert.Equal("Moderate, no end in sight yet", Sheet(Sky([.. On, 0.3])).Line[0].Words);
+
+        // Rain on its way that reaches the window's end names no time either.
+        Assert.DoesNotContain(Words(Sheet(Sky([0, 0, 0.2, 0.5, 0.6, 0.6, 0.5, 0.2])).Line), w => w.Contains("PM", StringComparison.Ordinal));
+        Assert.DoesNotContain("After that", RainSay.Facts(Sky(On), 1)[0].Select(f => f.Name));
     }
 
     [Fact]
-    public void S19851_the_sentence_has_a_short_form_and_none_for_an_outdated_window()
+    public void S21201_dry_says_when_it_rains_next()
     {
-        // The read carries it: "Stops in … min" where the row says "Rain stops in … min"; none for an outdated window.
-        var stops = Outlook(null, 0.5, 0.5, 0.5, 0, 0, 0, 0, 0);
-        Assert.Equal(RainHeadline.StopsIn, stops.Headline);
-        Assert.Equal(RainText.Headline(stops).Replace("Rain stops", "Stops", StringComparison.Ordinal), RainText.TileHeadline(stops));
-        Assert.Null(RainText.TileHeadline(Outlook(null, 0.3, 0.3)));
+        ForecastDay[] dryToday = [Day(0, 0, 10), .. Week[1..]];
+        var sheet = Sheet(Sky(None, dryToday));
+        Assert.Equal([$"Dry for {Formatting.Duration(Locale.En, TimeSpan.FromHours(2))}"], Words(sheet.Answer));
+        Assert.Equal(["Next rain Monday, 5.8 mm", "Next rain Monday"], Words(sheet.Line));
+        Assert.Equal(["No rain before Monday", "No rain before Mon"], Words(sheet.BarLine));
+        Assert.Null(sheet.Figure);
+        Assert.Equal(RainSay.DryGraph, sheet.GraphLeast);
+
+        Assert.Equal(["No rain in sight"], Words(Sheet(Sky(None, [Day(0, 0, 0), Day(1, 0, 0)])).Line));
+        Assert.Equal("Next rain tomorrow, 3.0 mm", Sheet(Sky(None, [Day(0, 0, 0), Day(1, 3, 80)])).Line[0].Words);
+
+        // Rain that today still holds is named, never denied; without days only the window speaks.
+        Assert.Equal("Today 2.6 mm, 75% chance", Sheet(Sky(None)).Line[0].Words);
+        Assert.Equal(["0 mm"], Words(Sheet(Sky(None, [])).Line));
+    }
+
+    [Fact]
+    public void S21201_a_window_too_short_to_speak_says_so()
+    {
+        var sheet = Sheet(Sky([0.3, 0.3]));
+        Assert.Equal("Rain", sheet.Answer[0].Words);
+        Assert.Equal("No forecast for the next hour", sheet.Line[0].Words);
+        Assert.False(sheet.Graph);
+    }
+
+    [Fact]
+    public void S21201_midnight_and_the_24_hour_clock()
+    {
+        var late = new double[] { 0, 0, 0.3, 0.3, 0, 0, 0, 0 };
+        Assert.Equal("Light, 11:45 PM to 12:15 AM", Sheet(Sky(late, hour: 23, minute: 15)).Line[0].Words);
+        var german = Words(Sheet(Sky(late, locale: Locale.De, hour: 23, minute: 15)).Line).First();
+        Assert.Contains(LocaleFormat.Time(Locale.De, new TimeOnly(0, 15)), german, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    public void S21201_lengths_and_times_read_as_the_app_writes_them(Locale locale)
+    {
+        var sheet = Sheet(Sky(Coming, locale: locale, minute: 15));
+        Assert.Contains(Formatting.Duration(locale, TimeSpan.FromMinutes(15)), sheet.Answer[0].Words, StringComparison.Ordinal);
+        Assert.Contains(LocaleFormat.Time(locale, new TimeOnly(12, 15)), sheet.Line[0].Words, StringComparison.Ordinal);
+        Assert.Contains(Formatting.Duration(locale, TimeSpan.FromHours(2)), Sheet(Sky(None, locale: locale)).Answer[0].Words, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S21202_the_facts_in_order_and_none_without_days()
+    {
+        var facts = RainSay.Facts(Sky(Ending), 1)[0];
+        Assert.Equal(["After that", "Heaviest", "Monday"], facts.Select(f => f.Name));
+        Assert.Equal(["Dry until Monday", "11:30 AM to 12:00 PM, still light", "Light showers, 5.8 mm, 85%"], facts.Select(f => f.Values[0].Text));
+        Assert.Equal([["After that", "Heaviest"], ["Monday"]], RainSay.Facts(Sky(Ending), 2).Select(c => c.Select(f => f.Name).ToArray()));
+        Assert.Equal(["Heaviest"], RainSay.Facts(Sky(Ending, []), 1)[0].Select(f => f.Name));
+        Assert.Empty(RainSay.Facts(Sky(None, []), 1));
+
+        // More of today's rain than the window holds may still come: no dry days are promised.
+        Assert.DoesNotContain("After that", RainSay.Facts(Sky(Ending, [Day(0, 9, 90), .. Week[1..]]), 1)[0].Select(f => f.Name));
+    }
+
+    [Theory]
+    [InlineData(200)]
+    [InlineData(300)]
+    [InlineData(800)]
+    public void S21203_eight_bars_on_a_fixed_scale_each_over_its_own_time(double width)
+    {
+        var plot = RainBars.Of(Sky(Coming), width, 74, 53);
+        Assert.Equal(8, plot.Bars.Count);
+        var slot = width / 8;
+        Assert.All(plot.Bars.Select((b, i) => (b, i)), p =>
+        {
+            Assert.Equal((p.i + 0.5) * slot, p.b.Left + (p.b.Width / 2), 6);
+            Assert.True(p.b.Width <= RainBars.Widest && slot - p.b.Width >= RainBars.Gap && p.b.Height <= 53);
+        });
+        Assert.Equal([true, true, false, false, false, false, false, false], plot.Bars.Select(b => b.Dry));
+        Assert.Equal(width < 260 ? ["Now", "11:30 AM"] : ["Now", "11:00 AM", "11:30 AM", "12:00 PM"], plot.Labels.Select(l => l.Text));
+        Assert.All(plot.Labels, l => Assert.Contains(plot.Bars, b => Math.Abs(b.Left + (b.Width / 2) - l.At) < 0.001));
+
+        // Moderate rain's line stands over light bars, with its word's whole line under the graph's top.
+        Assert.NotNull(plot.Moderate);
+        Assert.True(plot.Moderate >= AnswerType.Caption.LineHeight && plot.Bars.Max(b => b.Height) < 53 - plot.Moderate);
+    }
+
+    [Fact]
+    public void S21203_a_drizzle_stays_low_a_downpour_raises_the_scale_and_a_dry_window_has_no_line()
+    {
+        double Most(params double[] amounts) => RainBars.Of(Sky(amounts), 300, 120, 99).Bars.Max(b => b.Height);
+        Assert.True(Most(0.1, 0.1, 0, 0, 0, 0, 0, 0) < Most(0.6, 0.6, 0, 0, 0, 0, 0, 0));
+        Assert.InRange(Most(8, 2, 0, 0, 0, 0, 0, 0), 60, 99);
+        Assert.Null(RainBars.Of(Sky(None), 300, 120, 99).Moderate);
+        Assert.Null(RainBars.Of(Sky(Coming), 300, 60, 39).Moderate);
+        Assert.All(RainBars.Small(Sky(Coming).Outlook, 88, 32), b => Assert.True(b.Height <= 32 && b.Left >= 0 && b.Left + b.Width <= 88));
+    }
+
+    [Theory]
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    public void S21200_a_larger_box_says_what_the_smaller_one_said(Locale locale)
+    {
+        var end = LocaleFormat.Time(locale, new TimeOnly(12, 30));
+        var stops = LocaleFormat.Time(locale, new TimeOnly(11, 30));
+        var amount = WeatherWords.Millimetres(locale, 2.6);
+        string[] lost =
+        [
+            .. AnswerWalk.Losses(Sheet(Sky(Coming, locale: locale)), "15", amount, end),
+            .. AnswerWalk.Losses(Sheet(Sky(Coming[..8], locale: locale)), "15", amount),
+            .. AnswerWalk.Losses(Sheet(Sky(Now, locale: locale)), "45", WeatherWords.Millimetres(locale, 2.4), stops),
+            .. AnswerWalk.Losses(RainSay.Sheet(Sky(Coming, locale: locale), "From 8:12"), "15"),
+        ];
+        Assert.True(lost.Length == 0, $"{lost.Length}: " + string.Join("\n", lost.Take(40)));
+    }
+
+    [Fact]
+    public void S21201_the_form_is_the_same_for_a_drizzle_and_a_downpour_in_the_morning_and_at_night()
+    {
+        var drizzle = Sheet(Sky([0, 0.1, 0.1, 0, 0, 0, 0, 0], hour: 8, minute: 0, chance: 5));
+        var downpour = Sheet(Sky([0, 5.5, 5.5, 0, 0, 0, 0, 0], hour: 20, minute: 0, chance: 100));
+        var differ = AnswerWalk.Differences(drizzle, downpour, s => [.. s.Answer, .. s.AnswerElse, .. s.Line, .. s.NarrowLine ?? []]);
+        Assert.True(differ.Count == 0, $"{differ.Count}: " + string.Join("\n", differ.Take(20)));
+    }
+
+    [Fact]
+    public void S21200_every_box_keeps_its_parts_inside()
+    {
+        static double Measure(AnswerText text, TypeStep step) => text.Runs.Sum(r => r.Text.Length * r.On(step).FontSize * 0.55);
+        foreach (var amounts in new[] { Coming, Now, On, None })
+        {
+            var sheet = Sheet(Sky(amounts));
+            for (var width = 20; width <= 800; width += 10)
+            {
+                for (var height = 20; height <= 800; height += 10)
+                {
+                    var bar = AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? 30 : 0;
+                    var plan = AnswerPlan.Lay(sheet, new AnswerBox(width, height, bar), Measure);
+                    Assert.NotEmpty(plan.Pieces);
+                    Assert.All(plan.Pieces, p => Assert.True(p.X >= 0 && p.Right <= width && p.Bottom <= height - bar, $"{width}x{height} {p.Part} {p.Text}"));
+                }
+            }
+        }
     }
 
     [Fact]

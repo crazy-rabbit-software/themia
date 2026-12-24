@@ -113,7 +113,6 @@ public static class ReadyMadeGroups
     /// </summary>
     public static ReadyMadeGroup WeatherStation { get; } = Headed(new("weatherStation", Str.Groups_Recipe_WeatherStation, Str.Groups_Recipe_WeatherStationAbout, Glyphs.Weather, AddFolderId.Weather,
     [
-        // [S-19850] 330 wide: the rain's sentence held whole on its item (its least, [S-19845]).
         new("weatherNow", new(0, 0, 330, 60)),
         .. Metrics(60, 330, "weatherHighLow", "weatherWind"),
         new("weatherForecast", new(0, 60 + (2 * Row), 330, HeadLayout.NaturalBand + 150)),
