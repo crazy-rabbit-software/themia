@@ -49,12 +49,13 @@ public sealed record EventRowFit(IReadOnlyList<EventText> Texts, GraphBox Bar, G
 
 /// <summary>[S-21872] The widths, of the card a row stands in, at which a part comes to the right of the name.</summary>
 /// <param name="Times">The time column, in a row of two or three lines: before it the time stands over the name. One line has it from 180.</param>
-/// <param name="Join">Join, in every row; in one of three lines beside the name, the facts under both.</param>
+/// <param name="Join">Join, in a row of three lines, beside the name, the facts under both.</param>
+/// <param name="JoinLow">Join in a row of two lines, where the held facts stand whole beside it too: a button never takes the room of a fact. One line has it from there as well, so a higher row has all a lower one has.</param>
 /// <param name="Soon">How long until, in a row of one line (the others say it under the name).</param>
 /// <param name="Said">What it runs into or how long it is, in a row of one line.</param>
 /// <param name="Length">How long it is, in a row of two lines.</param>
 /// <param name="Place">The place in a column of its own, where the held one stands whole.</param>
-public readonly record struct EventRowArrivals(double Times, double Join, double Soon, double Said, double Length, double Place);
+public readonly record struct EventRowArrivals(double Times, double Join, double JoinLow, double Soon, double Said, double Length, double Place);
 
 /// <summary>
 /// [S-21872] Where an event's facts stand in a row: the time column, the calendar's colour 2 wide, the name and its facts, the length and Join at
@@ -84,8 +85,8 @@ public static class EventRowLayout
 
     /// <summary>
     /// [S-21872] The held measure: a name as wide as this one (26 characters, the next event's step) stands whole beside every part of its row, so no
-    /// part arrives before there is room for both. A longer name ends in an ellipsis. It is the longest with which Join stands in a row 300 wide on
-    /// the 24 hour clock, a new list's width: 167 there, 169 at the most.
+    /// part arrives before there is room for both. A longer name ends in an ellipsis. It is the longest with which Join stands in a row of three
+    /// lines 300 wide on the 24 hour clock: 167 there, 169 at the most.
     /// </summary>
     public const string HeldName = "Design review of the draft";
 
@@ -94,6 +95,9 @@ public static class EventRowLayout
 
     /// <summary>What the line under a held name says of an event under way: "Now, 45m left · Microsoft Teams".</summary>
     private static string HeldFacts => Strings.Format(Strings.Current, Str.Schedule_NowLeft, ("time", ScheduleWords.Length(Strings.Current, new TimeSpan(0, 45, 0))));
+
+    /// <summary>The longest line of facts that stands whole beside Join in a row of two lines: "Now, 1h 45m left · Room 4.12 · Microsoft Teams · Ana Silva".</summary>
+    private static string HeldLine => HeldPlace + ScheduleWords.Dot + "Ana Silva";
 
     /// <summary>The widths at which the parts arrive beside a time column <paramref name="times"/> wide, in this language.</summary>
     public static EventRowArrivals Arrivals(double times, Func<string, TypeStep, double> wide)
@@ -109,8 +113,11 @@ public static class EventRowLayout
         var said = Math.Max(soon, join + Room(Str.Schedule_OverlapsShort.Text(), FamilyType.Caption));
         var beside = Button(wide) + FamilySpace.ColumnGap + Room(most, FamilyType.Caption) + Math.Ceiling(wide(HeldPlace, FamilyType.Caption)) + Slack + 1;
         var place = start + Math.Ceiling(Math.Max((held + FamilySpace.ColumnGap + 1) / PlaceShare, beside / (1 - PlaceShare))) + CardForms.Side(false);
+        var line = Math.Ceiling(wide(Strings.Format(Strings.Current, Str.Schedule_NowLeft, ("time", ScheduleWords.Length(Strings.Current, new TimeSpan(1, 45, 0)))), CaptionStrong))
+            + Math.Ceiling(wide(ScheduleWords.Dot + HeldLine, FamilyType.Caption)) + (2 * Slack);
+        var low = start + Math.Max(held, line) + FamilySpace.ColumnGap + Button(wide) + CardForms.Side(false);
         var under = Math.Ceiling(wide(HeldFacts, CaptionStrong)) + Math.Ceiling(wide(ScheduleWords.Dot + HeldPlace.Split(ScheduleWords.Dot)[^1], FamilyType.Caption)) + (2 * Slack);
-        return new EventRowArrivals(start + Math.Max(held, under) + CardForms.Side(false), join, soon, Math.Max(said, length), length, Math.Max(PlaceFrom, Math.Max(place, Math.Max(said, length))));
+        return new EventRowArrivals(start + Math.Max(held, under) + CardForms.Side(false), join, Math.Max(low, soon), soon, Math.Max(said, length), length, Math.Max(PlaceFrom, Math.Max(Math.Max(place, low), Math.Max(said, length))));
     }
 
     /// <summary>Join's width: the same in every row.</summary>
@@ -206,7 +213,7 @@ public static class EventRowLayout
         var from = Arrivals(times, wide);
 
         // [S-21872] By the row's width alone: rows of one list have the same parts, however long their names are.
-        var over = join && row.Joins && card >= (one && folds ? from.Soon : from.Join);
+        var over = join && row.Joins && card >= (three ? from.Join : from.JoinLow);
         var button = over ? Button(wide) : 0;
         var step = NameStep(row);
 
