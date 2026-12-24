@@ -154,7 +154,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   money; the currency. A card takes the highest step it holds, so growing never costs it anything; a line too low for the body's type
   says what the higher one says. In a row what is held and then the small line join only under the whole ladder, the company only where the line keeps its whole 120. The
   larger cards let the change go the same way back: its span's length, its money, its span, the type before the money. A long name
-  goes down in type (the caption's, then 9, nothing between) before it is cut, is cut before anything beside it goes, and keeps five letters or more, on a line of its own
+  goes down in type (the caption's, then 9, nothing between; the change beside it stays as large as in a smaller card) before it is cut, is cut before anything beside it goes, and keeps four letters or more, on a line of its own
   over the change where one line has no room for both; only the least cards, under 50 wide or one low line under 80, are the figure alone; in a small card the company or the price held stands beside it
   only once it is whole. (Tests `S21123_`, `S21120_`.)
 - **[S-21124]** **The dashed line's words** stand where nothing else is, at its end or its start, over or under it; with no free place
@@ -164,7 +164,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   "−88.88%" (a rate's "−8.88%"), the money moved as a tenth of the headline, the day as the language's longest
   weekday, a time as the widest on the user's clock (`HeldTime`). A rarer, wider value counts as itself. (Tests `S21125_`.)
 - **[S-21127]** **A rate names both its currencies wherever it says its figure beside a word** ("1 CHF", "1.0739 EUR"), and a currency's code is never
-  cut. A line too short for the caption's type says both in a smaller type, or on two lines where it has the height; a card with room for neither is
+  cut. A line too short for the caption's type says both with the words at 9 and the figure as large, or on two lines where it has the height; a card with room for neither is
   the figure alone, as the least card is. (Test `S21127_`.)
 - **[S-21128]** **On no card a coloured change lies on a plate** of its colour's own ground (`ColourRole.GainGround`, [S-21126], `CriticalGround`), 4 wider at
   each side: green or red is never on a bare wallpaper. The room for it is kept whatever the change's colour is. A named gain is primary there, its
