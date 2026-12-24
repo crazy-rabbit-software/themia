@@ -66,10 +66,16 @@ public sealed record KitRead(
 
 /// <summary>
 /// [S-7040] A widget's own state for a list it cannot fill, in the kit's one state row: the sentence, as a problem (the
-/// warning) or a plain state (the widget's glyph), and its one way out where it has one ("Allow", "Try again").
+/// warning), a set-up (<see cref="Setup"/>) or a plain state, and its one way out where it has one ("Allow", "Retry").
 /// </summary>
 public sealed record KitStated(string Sentence, bool Problem = true)
 {
+    /// <summary>
+    /// [S-22533] Nothing failed, the user has a step to take (a permission to give, a list or a note to pick): the set-up message, quiet with the
+    /// accent action. It outranks <see cref="Problem"/>. A plain state with a <see cref="Fix"/> is one without saying so.
+    /// </summary>
+    public bool Setup { get; init; }
+
     /// <summary>Only the user can mend it in ⚙ › Accounts: the state row's way out is the Accounts link.</summary>
     public bool OffersAccounts { get; init; }
 

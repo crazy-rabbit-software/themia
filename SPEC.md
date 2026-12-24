@@ -18151,6 +18151,10 @@ item base's machinery above draws them; what each base is stands in one place, t
   (`ItemStateAction.Retry`, `KitFix.Retry`); a ladder that begins with an account to add ends in "No account", the state, never in another
   instruction. An empty state with a way out of its own (a permission to give, a list to pick) is a set-up. Tests
   `MessageBaseTests.S22532_`.
+- **[S-22533]** **A widget states its own set-up**: `KitStated.Setup` (or a screen of the kind `KitScreenKind.Setup`, or `setup` of
+  `KitStatePanel.Show`) is a step for the user to take where nothing failed: a permission not asked for or switched off, a list or a note to
+  pick. It is the set-up message: no trouble's colour and no picture, the accent button, the same ladder ([S-22522], [S-22526]). Tests
+  `MessageBaseTests.S22533_`.
 - **[S-20791]** **What a widget with a title bar gives up, in one order** (WR-157): the search button, then the title bar, then
   the body. The title bar stands while an item of the body (`HeadItem`: `ItemList.Need`, `KitList.Need`; two where the row has
   no room for more than its name, three where only a column of leads fits that
