@@ -56,13 +56,6 @@ public static class AgendaSpec
                 Mark: mark?.Invoke(e)));
     }
 
-    /// <summary>
-    /// [S-2285] One of the narrow week's chosen day's rows: the agenda's row of the item on that day, in
-    /// no group, so the list names no day (the strip over it does).
-    /// </summary>
-    public static KitItem DayRow(DayItem item, DateOnly day, DateTimeOffset now, Func<CalendarEvent, string>? mark)
-        => Item(item, day, now, null, mark) with { Group = null };
-
     /// <summary>[S-20820] A row in a list <paramref name="width"/> wide: a narrow one says its name, not the first letters of it beside its time (the tooltip has both).</summary>
     public static KitItem In(KitItem row, double width)
     {
