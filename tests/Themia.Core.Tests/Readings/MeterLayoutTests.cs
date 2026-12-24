@@ -509,7 +509,7 @@ public sealed class MeterLayoutTests
     [InlineData("load", 40, 20, "31%")]
     [InlineData("load", 80, 20, "CPU | 31%")]
     [InlineData("load", 60, 60, "CPU | 31%")]
-    [InlineData("drive", 60, 160, "C: | 55% | track")]
+    [InlineData("drive", 60, 160, "Syst… (C:) | 55% | track")]
     [InlineData("battery", 100, 30, "Battery | 78%")]
     [InlineData("load", 300, 130, "31% | Average 30%, 52 °C | Peak 74% | graph")]
     [InlineData("memory", 80, 20, "RAM | 52%")]
