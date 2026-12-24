@@ -70,6 +70,10 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         _frame.Head.Searchable = false;
         _frame.Titled(static () => BluetoothStr.Bluetooth_List_Label.Text());
         _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+
+        // [S-22126] A count without its word says nothing: the phrase stands whole or not at all, and a narrow bar has the short title.
+        _frame.Head.PhraseFigure = HeadPhrase.NoFigure;
+        _frame.Head.ShortTitle = static said => said == BluetoothStr.Bluetooth_List_Label.Text() ? BluetoothStr.Bluetooth_List_Short.Text() : null;
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.Over(_list);
         Children.Add(_frame);
@@ -172,9 +176,10 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
             : [];
         _facts = [.. devices.Select(d => BluetoothItems.Facts(d, _config.Shows, locale))];
 
-        // [S-20302] Rolled up, the head says how many of them are connected.
-        _frame.Head.Overview(Glyphs.Bluetooth, snapshot.Status == BluetoothStatus.Ok ? devices.Count(d => d.Connected) : null, static n => BluetoothStr.Bluetooth_Head_Connected.Format(("count", LocaleFormat.Integer(n))));
-        _frame.Head.CountPhrase(BluetoothItems.Phrase(_facts, locale));
+        // [S-22126] Rolled up, the head says what it says open.
+        var phrase = BluetoothItems.Phrase(_facts, locale);
+        _frame.Head.Overview(BatteryItems.Rolled(phrase));
+        _frame.Head.CountPhrase(phrase);
         _small.Show(BluetoothItems.Face(_facts, ((IItemList)_config).Arrangement, _config.HiddenParts, locale));
         _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Fields = BatteryItems.Fields(BluetoothStr.Bluetooth_Device_Which.Text(locale), locale);

@@ -74,7 +74,7 @@ public class BluetoothLadderTests
         // The Connection switch takes "Connected" away, never "Not connected".
         var off = new BluetoothConfig { HiddenDetails = [BluetoothDetail.Connection] };
         Assert.Equal(string.Empty, Facts(entry, off).Connected);
-        Assert.Equal("Not connected", Facts(entry with { Connected = false }, off).Away);
+        Assert.Equal(("Not connected", "Offline"), (Facts(entry with { Connected = false }, off).Away, Facts(entry with { Connected = false }, off).AwayShort));
     }
 
     [Fact]

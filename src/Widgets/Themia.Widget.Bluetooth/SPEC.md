@@ -88,7 +88,8 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   user's own order before all ([S-16661]). With both battery parts left out none is read, and it is connected first, by name. The
   checklist on its page has the same order.
 - **[S-22132]** **Its title bar's phrase**: "1 low" in the critical colour while one is; with none low "4 of 5 connected", "4 connected" where that is all of
-  them; nothing with none connected or no device. Rolled up it counts the connected.
+  them; nothing with none connected or no device. Whole or not at all; in a narrow bar
+  the title is "Bluetooth", and rolled up the bar says the same phrase (root [S-22126]).
 - **[S-22133]** **The signal**, where it is asked for: "Weak signal" as the state at one bar or none ([S-1256]). The list never says
   the number, in no list type and no tooltip.
 - **[S-22134]** **A new list** is Dense and stands five devices: 300 x 230 with its title bar; a Grid of them 240 x 230 (three over two), a Horizontal list

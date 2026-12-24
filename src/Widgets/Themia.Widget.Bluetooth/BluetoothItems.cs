@@ -44,6 +44,7 @@ public static class BluetoothItems
         {
             State = low ? BluetoothStr.Bluetooth_Device_Low.Text(locale) : weak,
             Away = away,
+            AwayShort = device.Connected ? string.Empty : BluetoothStr.Bluetooth_List_Offline.Text(locale),
             Connected = device.Connected && shows.Connection ? connected : string.Empty,
             Tooltip = string.Join(" · ", all.Where(t => t.Length > 0)),
         };
