@@ -119,6 +119,23 @@ public static class CalendarForms
     public static double HeadWidth(double title, int buttons)
         => (2 * FamilySpace.Inset) + title + (buttons > 0 ? FamilySpace.S1 + (buttons * FamilyShape.LineButton) : 0);
 
+    /// <summary>[S-20823] The room a head of the card's <paramref name="width"/> leaves its title beside the buttons that stand and the mark of a failed sync.</summary>
+    public static double TitleRoom(double width, CalendarShape shape, bool marked)
+        => width - (marked ? HeadMark : 0) - HeadWidth(0, (shape.Arrows ? 2 : 0) + (shape.Search ? 1 : 0));
+
+    /// <summary>
+    /// [S-20823] The month's title, its date never cut: "December 2026", else "Dec 2026", else "Dec", the first that stands in <paramref name="room"/>;
+    /// <paramref name="wide"/> measures it as the head draws it.
+    /// </summary>
+    public static string MonthTitle(DateOnly month, double room, Locale locale, Func<string, double> wide)
+    {
+        ArgumentNullException.ThrowIfNull(wide);
+        var whole = LocaleFormat.Date(locale, month, DateStyle.MonthYear);
+        var brief = LocaleFormat.MonthName(locale, month.Month, NameWidth.Short);
+        var ladder = new[] { whole, whole.Replace(LocaleFormat.MonthName(locale, month.Month, NameWidth.Wide), brief, StringComparison.CurrentCultureIgnoreCase), brief };
+        return ladder.FirstOrDefault(t => wide(t) <= room) ?? brief;
+    }
+
     /// <summary>[S-20823] The share of a year's widest title, an estimate over its drawn width, that the buttons leave it.</summary>
     public const double TitleShare = 0.86;
 

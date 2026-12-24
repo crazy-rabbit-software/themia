@@ -97,4 +97,24 @@ public sealed class CalendarFormsTests
         Assert.Equal((false, false), (At(200, marked: true).Arrows, At(200, marked: true).Search));
         Assert.Equal((true, true), (At(240, marked: true).Arrows, At(240, marked: true).Search));
     }
+
+    [Fact]
+    public void S20823_a_months_title_shortens_by_its_words_and_is_never_cut()
+    {
+        var month = new DateOnly(2026, 12, 1);
+        string In(double room) => CalendarForms.MonthTitle(month, room, Locale.En, t => t.Length);
+
+        Assert.Equal(("December 2026", "Dec 2026", "Dec", "Dec"), (In(13), In(12), In(7), In(1)));
+        Assert.Equal("Dez. 2026", CalendarForms.MonthTitle(month, 10, Locale.De, t => t.Length));
+
+        // Beside its buttons and the mark every title of the year has its room from the least bar on.
+        for (var width = 180.0; width <= 300; width += 10)
+        {
+            foreach (var marked in new[] { false, true })
+            {
+                var shape = CalendarForms.Of(new CalendarWidgetConfig(), width, 400, CalendarForms.WidestTitle(CalendarStyle.Month, 2026, 7, Locale.En), marked);
+                Assert.True(CalendarForms.TitleRoom(width, shape, marked) >= 60, $"{width} {marked}: {CalendarForms.TitleRoom(width, shape, marked)}");
+            }
+        }
+    }
 }
