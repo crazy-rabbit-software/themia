@@ -42,13 +42,7 @@ public static class AirSheet
             Stack = [AnswerLine.Caption(name), AnswerLine.Strong(index), AnswerLine.Caption(word)],
 
             // How long the word holds: never without the word.
-            StackMore = air.End is { } end
-                ?
-                [
-                    AnswerLine.Caption(AirQualityStr.Online_Air_Say_UntilLabel.Text()) with { Refers = true },
-                    AnswerLine.Caption(Texts([AirText.WhenShort(end), AirText.WhenShort(end, NameWidth.Short)])) with { Refers = true },
-                ]
-                : ends.Count > 0 ? [AnswerLine.Caption(Texts(ends)) with { Refers = true }] : [],
+            StackMore = [.. AirText.EndsStacked(air).Select(line => AnswerLine.Caption(Texts(line)) with { Refers = true })],
 
             // The word on a line of its own: a long one beside the number would leave the number alone.
             TwoLines = [AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])), AnswerLine.Strong(index), AnswerLine.Caption(word)],
@@ -56,7 +50,7 @@ public static class AirSheet
             [
                 AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])),
                 AnswerLine.Title(word) with { Else = [index] },
-                AnswerLine.Caption(Texts(ends)),
+                .. ends.Count == 0 ? [] : new[] { AnswerLine.Caption(Texts(ends)) },
             ],
             TileFoot = TileFoot,
             Answer = [AirText.Answer(air, named: true)],

@@ -114,7 +114,13 @@ internal sealed partial class AirQualityView : AnswerView
             return;
         }
 
-        graph.Rule(curve.Limit);
+        var word = AirText.Short(air.Scale, AirBand.Third);
+        var named = curve.WordAt(graph.Inset, Face.Measured(word, AnswerType.Caption));
+        if (named is not null)
+        {
+            graph.Rule(curve.Limit);
+        }
+
         // The wash runs on to the card's edge beside the dot: a strip left bare there read as a seam.
         graph.Wash([new(0, curve.Now.Y), .. curve.Line], AirCurve.Course, Faint);
         foreach (var stretch in curve.Stretches)
@@ -124,11 +130,9 @@ internal sealed partial class AirQualityView : AnswerView
 
         graph.Dot(curve.Now.X, curve.Now.Y, ColourRole.Accent);
 
-        var word = AirText.Short(air.Scale, AirBand.Third);
-        var wide = Face.Measured(word, AnswerType.Caption);
-        if (graph.Tall && curve.WordSide(graph.Inset, wide) is { } side)
+        if (named is { } at)
         {
-            graph.Words(word, side == AnswerAnchor.Start ? 0 : graph.Width, curve.Limit - AnswerType.Caption.LineHeight - AirCurve.WordOver, ColourRole.TextTertiary, side);
+            graph.Words(word, at.Side == AnswerAnchor.Start ? 0 : graph.Width, at.Top, ColourRole.TextTertiary, at.Side);
         }
 
         var (labels, ticks) = curve.Axis(AnswerSay.Now(Strings.Current), day => LocaleFormat.WeekdayName(Strings.Current, day, NameWidth.Short), Face.Measured, graph.Inset);

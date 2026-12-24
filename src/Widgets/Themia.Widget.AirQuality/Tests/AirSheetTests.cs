@@ -56,6 +56,8 @@ public sealed class AirSheetTests
         ("what comes", (plan, air, _) => SaysWhatComes(plan, air)),
         ("the subject", (plan, _, bar) => bar || Words(plan).Any(w => w == AirQualityStr.Online_Air_Label.Text() || w.Split(' ').Contains("air", StringComparer.OrdinalIgnoreCase))),
         ("the index's name", (plan, air, _) => Words(plan).Any(w => w == AirText.IndexShort(air.Scale) || w.Contains(AirText.IndexName(air.Scale), StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == AirText.IndexName(air.Scale)))),
+        ("the pollen", (plan, _, _) => Words(plan).Any(w => w.Contains("Grass", StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name.Contains("Grass", StringComparison.Ordinal)))),
+        ("the UV", (plan, _, _) => Words(plan).Any(w => w.StartsWith("UV", StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == "UV"))),
         ("the band marks", (plan, _, _) => plan.Pieces.Any(p => p.Part is AnswerPart.RowMark or AnswerPart.MarkLine or AnswerPart.TileFoot)),
         ("that it is old", (plan, _, bar) => bar || plan.Pieces.Any(p => p.Part == AnswerPart.Stale)),
     ];
@@ -185,6 +187,8 @@ public sealed class AirSheetTests
     [InlineData("what comes")]
     [InlineData("the subject")]
     [InlineData("the index's name")]
+    [InlineData("the pollen")]
+    [InlineData("the UV")]
     [InlineData("the band marks")]
     [InlineData("that it is old")]
     public void S21238_a_box_that_contains_another_never_loses_what_it_says(string what) => None(what, Losses.Value[what]);
@@ -251,6 +255,12 @@ public sealed class AirSheetTests
         Assert.True(SaysIndex(plan, air), said);
         Assert.DoesNotContain("sensitive", said, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData(60, "Through / Sat")]
+    [InlineData(150, "Through Saturday")]
+    public void S21238_a_narrow_card_says_how_far_unchanged_air_reaches(double width, string says)
+        => Assert.Contains(says, Said(Plan(Steady(25), width, 160)), StringComparison.Ordinal);
 
     [Fact]
     public void S21238_a_tile_says_how_far_unchanged_air_reaches()

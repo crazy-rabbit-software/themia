@@ -30,7 +30,7 @@ public sealed record AirFacts(IReadOnlyList<AirFact> Today, AirFact? Peak, IRead
         List<AirFact> today = [.. pollen.Take(1)];
         if (reading.Uv is { } uv)
         {
-            today.Add(new AirFact(AirQualityStr.Online_Air_Fact_Uv.Text(), [AirText.Uv(uv)]));
+            today.Add(new AirFact(AirQualityStr.Online_Air_Fact_Uv.Text(), [AirText.Uv(uv), AirText.UvWord(uv)]));
         }
 
         var before = today.Count;
@@ -56,13 +56,13 @@ public sealed record AirFacts(IReadOnlyList<AirFact> Today, AirFact? Peak, IRead
 
     /// <summary>
     /// [S-21235] The facts in one, two or three columns, each cut from its foot by the rows a card has: what holds now is the first
-    /// column at every width, the days the second, so a wider card holds all a narrower one does. With no hours, so no days, what
+    /// column at every width, the days follow it in one column and are the second in more, so a wider card holds all a narrower one does. With no hours, so no days, what
     /// is known of now is dealt out side by side.
     /// </summary>
     public IReadOnlyList<IReadOnlyList<AirFact>> Columns(int columns)
     {
         IReadOnlyList<AirFact> now = [.. Today.Take(BeforePeak), .. Peak is null ? Array.Empty<AirFact>() : [Peak], .. Today.Skip(BeforePeak)];
-        return columns <= 1 ? [now]
+        return columns <= 1 ? [[.. now, .. Days]]
             : Days.Count > 0 ? [now, Days]
             : [.. Enumerable.Range(0, columns).Select(c => (IReadOnlyList<AirFact>)[.. now.Where((_, i) => i % columns == c)])];
     }

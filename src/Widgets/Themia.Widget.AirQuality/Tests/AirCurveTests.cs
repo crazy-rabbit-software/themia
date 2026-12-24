@@ -74,6 +74,23 @@ public sealed class AirCurveTests
     }
 
     [Fact]
+    public void S21236_the_limits_word_stands_where_the_curve_leaves_it_room_over_the_hairline_or_under_it()
+    {
+        static (AnswerAnchor Side, double Top)? At(double height, params double[] hours) => AirCurve.Of(AirQualityScale.European, Points(hours), 300, height)!.WordAt(12, 60);
+        static double Limit(double height, params double[] hours) => AirCurve.Of(AirQualityScale.European, Points(hours), 300, height)!.Limit;
+
+        Assert.Equal((AnswerAnchor.Start, Limit(100, 25, 25, 25, 25) - 17), At(100, 25, 25, 25, 25));
+        Assert.Equal(AnswerAnchor.End, At(100, 60, 25, 25, 25)!.Value.Side);
+
+        // Bad air is over the limit at both ends: the word is under the line.
+        Assert.Equal((AnswerAnchor.Start, Limit(100, 130, 130, 130, 130) + 1), At(100, 130, 130, 130, 130));
+
+        // No room over it, none under it.
+        Assert.Null(At(30, 25, 25, 25, 25));
+        Assert.Null(At(30, 130, 130, 130, 130));
+    }
+
+    [Fact]
     public void S21236_every_tick_has_its_days_name()
     {
         var hours = Points([.. Enumerable.Repeat(25.0, 97)]);
