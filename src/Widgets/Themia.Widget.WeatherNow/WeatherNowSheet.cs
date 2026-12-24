@@ -44,29 +44,32 @@ public static class WeatherNowSheet
         IEnumerable<AnswerLine> Kept(IEnumerable<AnswerLine> lines) => lines.Select(l => l with { Wordings = [.. l.Wordings.Select(w => Room(sky, news, w))] });
         string Sentence(string temperature, string words) => WeatherNowStr.WeatherNow_Answer.Format(locale, ("temperature", temperature), ("sky", WeatherWords.Inside(locale, words)));
 
+        AnswerLine[] told = news.Short.Length > 0 ? [AnswerLine.Caption([.. Distinct(news.Full, news.Short).Select(w => Room(sky, news, w))]) with { Role = ColourRole.TextPrimary }] : [];
+
         return new AnswerSheet
         {
             Dot = [degrees],
             Tag = [figure, degrees],
             PairName = [AnswerText.In(degrees, ColourRole.TextPrimary, true).Holding(AnswerText.In(WeatherWords.Coldest, ColourRole.TextPrimary, true))],
-            PairValue = [.. Distinct(news.Pair, brief).Select(w => AnswerText.In(w, ColourRole.TextPrimary, false))],
+            PairValue = [.. (news.Wet ? [news.Pair] : Distinct(news.Pair, brief)).Select(w => Room(sky, news, AnswerText.In(w, ColourRole.TextPrimary, false)))],
             PairKeepsName = true,
 
             Stack = [AnswerLine.Strong(degrees) with { Picture = true }, .. Captions(news.Top), .. Kept(Captions(news.Under))],
             StackMore = [.. news.Under == feels ? [] : Kept(Captions(feels))],
-            TwoLines = [AnswerLine.Strong(heldFigure) with { Picture = true }, .. Captions(ColourRole.TextPrimary, news.Timed ? news.Short : brief)],
+            TwoLines = [AnswerLine.Strong(heldFigure) with { Picture = true }, .. Captions(ColourRole.TextPrimary, news.Wet ? news.Short : brief), .. news.Wet ? [] : Kept(Captions(feels))],
             Tile =
             [
                 AnswerLine.Title(heldFigure) with { Picture = true },
                 AnswerLine.Strong(said) with { Else = [brief] },
-                .. news.Short.Length > 0 ? [AnswerLine.Caption([.. Distinct(news.Full, news.Short).Select(w => Room(sky, news, w))]) with { Role = ColourRole.TextPrimary }] : (AnswerLine[])[],
-                .. Kept(Captions(feels)),
+                .. news.Wet ? [.. told, .. Kept(Captions(feels))] : (AnswerLine[])[.. Kept(Captions(feels)), .. told],
             ],
             // The narrowest column holds "Low 6°" but not "High 13°": the two stand in one line, as everywhere.
             Rowed = both,
             Answer = [Said(whole, coldest, said), Said(degrees, WeatherWords.Coldest, said)],
-            AnswerElse = [Said(degrees, WeatherWords.Coldest, brief), ((AnswerText)whole).Holding(coldest)],
+            AnswerElse = [Said(degrees, WeatherWords.Coldest, brief), ((AnswerText)whole).Holding(coldest), ((AnswerText)degrees).Holding(WeatherWords.Coldest)],
             Line = line,
+            LineWhole = line.Count == 4 ? line[1] : null,
+            StripKeepsAnswer = !news.Wet,
 
             // How it feels goes from the line where its row stands under it.
             LineOver = rows => news.Full.Length > 0 && rows.Any(r => r.Name == WeatherNowStr.WeatherNow_FeelsLike.Text(locale)) ? Lines(sky, news, string.Empty) : line,

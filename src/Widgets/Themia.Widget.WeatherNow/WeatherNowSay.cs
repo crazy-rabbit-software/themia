@@ -21,8 +21,8 @@ public sealed record NowSky(CurrentWeather Reading, WeatherHours? Hours, Tempera
     public IReadOnlyList<WeatherHour> Ahead { get; } = [.. (Hours?.Hours ?? []).Where(h => h.At > Now)];
 }
 
-/// <summary>What the coming hours bring, in the wordings of the card's forms; <paramref name="Timed"/>: it names rain or snow and its hour.</summary>
-public sealed record NowNews(string Full, string Short, string Pair, string Top, string Under, bool Timed)
+/// <summary>What the coming hours bring, in the wordings of the card's forms; <paramref name="Wet"/>: it names rain or snow with its hour or its chance, which a small form says in the place of the sky, for its picture shows that.</summary>
+public sealed record NowNews(string Full, string Short, string Pair, string Top, string Under, bool Wet)
 {
     /// <summary>The hour it names, as it is said; empty: none. Its wordings keep the room of the widest one.</summary>
     public string Hour { get; init; } = string.Empty;
@@ -98,7 +98,7 @@ public static class WeatherNowSay
         {
             // It falls now though the hours say no more than a trace.
             var words = WeatherNowStr.WeatherNow_DrySoon.Text(locale);
-            return new(words, words, WeatherWords.Brief(locale, sky.Reading.Code), WeatherWords.Brief(locale, sky.Reading.Code), Feels(sky), Timed: false);
+            return new(words, words, WeatherWords.Brief(locale, sky.Reading.Code), WeatherWords.Brief(locale, sky.Reading.Code), Feels(sky), Wet: false);
         }
 
         return Gust(sky) ?? Change(sky) ?? Dry(sky);
@@ -118,7 +118,7 @@ public static class WeatherNowSay
         if (run.Count == ahead.Count || run[^1].At - sky.Now > TimeSpan.FromDays(1))
         {
             var long_ = (snow ? WeatherNowStr.WeatherNow_SnowOn : WeatherNowStr.WeatherNow_RainOn).Text(locale);
-            return new(long_, long_, kind, kind, Feels(sky), Timed: false);
+            return new(long_, long_, kind, kind, Feels(sky), Wet: false);
         }
 
         var time = LocaleFormat.HourSaid(locale, sky.At(run[^1].At).Hour);
@@ -129,7 +129,7 @@ public static class WeatherNowSay
             until,
             WeatherNowStr.WeatherNow_UntilWord.Text(locale),
             time,
-            Timed: true) { Hour = time };
+            Wet: true) { Hour = time };
     }
 
     private static NowNews From(NowSky sky, WeatherHour first, DateTimeOffset start)
@@ -142,7 +142,7 @@ public static class WeatherNowSay
         {
             var soon = (snow ? WeatherNowStr.WeatherNow_SnowSoon : WeatherNowStr.WeatherNow_RainSoon).Text(locale);
             var word = (snow ? WeatherNowStr.WeatherNow_Snow : WeatherNowStr.WeatherNow_Rain).Text(locale);
-            return new(soon, soon, soon, word, Feels(sky), Timed: false);
+            return new(soon, soon, soon, word, Feels(sky), Wet: false);
         }
 
         var time = LocaleFormat.HourSaid(locale, sky.At(start).Hour);
@@ -152,7 +152,7 @@ public static class WeatherNowSay
             (snow ? WeatherNowStr.WeatherNow_SnowAt : WeatherNowStr.WeatherNow_RainAt).Format(locale, ("time", time)),
             (snow ? WeatherNowStr.WeatherNow_Snow : WeatherNowStr.WeatherNow_Rain).Text(locale),
             time,
-            Timed: true) { Hour = time };
+            Wet: true) { Hour = time };
     }
 
     /// <summary>The strongest hour of wind left today, from <see cref="Gusts"/>.</summary>
@@ -213,7 +213,7 @@ public static class WeatherNowSay
         if (sky.Day(0) is not { } today)
         {
             var sky_ = WeatherWords.Brief(locale, sky.Reading.Code);
-            return new(string.Empty, string.Empty, sky_, sky_, string.Empty, Timed: false);
+            return new(string.Empty, string.Empty, sky_, sky_, string.Empty, Wet: false);
         }
 
         if (!falls && !WeatherWords.IsWet(today))
@@ -225,13 +225,19 @@ public static class WeatherNowSay
         var word = (snow ? WeatherNowStr.WeatherNow_Snow : WeatherNowStr.WeatherNow_Rain).Text(locale);
         var chance = WeatherReport.Chance(locale, today.PrecipitationChance);
         var plain = (snow ? WeatherNowStr.WeatherNow_SnowToday : WeatherNowStr.WeatherNow_RainToday).Text(locale);
-        var full = chance.Length == 0 ? plain : (snow ? WeatherNowStr.WeatherNow_SnowTodayChance : WeatherNowStr.WeatherNow_RainTodayChance).Format(locale, ("chance", chance));
-        return new(full, plain, WeatherWords.Brief(locale, sky.Reading.Code), word, chance, Timed: false) { Tells = chance.Length > 0 ? NowTopic.Chance : NowTopic.Nothing };
+        if (chance.Length == 0)
+        {
+            return new(plain, plain, WeatherWords.Brief(locale, sky.Reading.Code), word, chance, Wet: false);
+        }
+
+        var full = (snow ? WeatherNowStr.WeatherNow_SnowTodayChance : WeatherNowStr.WeatherNow_RainTodayChance).Format(locale, ("chance", chance));
+        var brief = (snow ? WeatherNowStr.WeatherNow_SnowChance : WeatherNowStr.WeatherNow_RainChance).Format(locale, ("chance", chance));
+        return new(full, brief, brief, word, chance, Wet: true) { Tells = NowTopic.Chance };
     }
 
-    /// <summary>News with no hour of rain: a small form says the sky and the day's high in its place.</summary>
+    /// <summary>News with no hour of rain: a small form says the sky and how it feels in its place.</summary>
     private static NowNews Quiet(NowSky sky, string full, string brief)
-        => new(full, brief, WeatherReport.Describe(sky.Locale, sky.Reading.Code), WeatherNowStr.WeatherNow_Dry.Text(sky.Locale), Feels(sky), Timed: false);
+        => new(full, brief, WeatherReport.Describe(sky.Locale, sky.Reading.Code), WeatherWords.Brief(sky.Locale, sky.Reading.Code), Feels(sky), Wet: false);
 
     /// <summary>"High 13°", or nothing where the day is not held.</summary>
     public static string High(NowSky sky)

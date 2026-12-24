@@ -262,6 +262,21 @@ public sealed class WeatherNowTests
     }
 
     [Fact]
+    public void S21192_a_larger_box_keeps_the_sky_how_it_feels_and_the_chance()
+    {
+        ForecastDay[] week = [.. Enumerable.Range(0, 7).Select(i => Day(i))];
+        ForecastDay[] rainy = [Day(0, rain: 2.6, chance: 75), .. week.Skip(1)];
+        string[] lost =
+        [
+            .. AnswerWalk.Losses(WeatherNowSheet.Of(Sky([13, 14], days: week), null), "vercast", "8°", "Rain"),
+            .. AnswerWalk.Losses(WeatherNowSheet.Of(Sky(days: week), null), "vercast", "8°"),
+            .. AnswerWalk.Losses(WeatherNowSheet.Of(Sky(hour: 22, code: 0, days: week), null), "lear"),
+            .. AnswerWalk.Losses(WeatherNowSheet.Of(Sky(hours: false, days: rainy), null), "75%", "vercast"),
+        ];
+        Assert.True(lost.Length == 0, $"{lost.Length}: " + string.Join("\n", lost.Take(40)));
+    }
+
+    [Fact]
     public void S21192_the_form_is_the_same_on_a_mild_morning_and_a_cold_night()
     {
         var mild = Sky([9], hour: 7);
