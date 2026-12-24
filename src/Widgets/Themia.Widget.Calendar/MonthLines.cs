@@ -15,29 +15,27 @@ public static class MonthLines
     public const int Daily = 4;
 
     /// <summary>
-    /// The indices of <paramref name="entries"/> that stand in <paramref name="room"/> lines, in their order; the rest are the day's "+2". An
-    /// entry takes its <c>Lines</c>, or one, cut, where nothing else would stand.
+    /// The indices of <paramref name="entries"/> that stand in <paramref name="room"/> lines with the lines each has, in their order; the rest are
+    /// the day's "+2". An entry takes its <c>Lines</c>, the last one what is left, its name cut. None behind it is taken in its place: a larger
+    /// cell would give that place back and name an entry less.
     /// </summary>
-    public static IReadOnlyList<int> Kept(IReadOnlyList<(int Lines, bool Daily)> entries, int room)
+    public static IReadOnlyList<(int Index, int Lines)> Kept(IReadOnlyList<(int Lines, bool Daily)> entries, int room)
     {
         ArgumentNullException.ThrowIfNull(entries);
-        var kept = new List<int>();
+        var kept = new List<(int Index, int Lines)>();
         var left = room;
         foreach (var i in Enumerable.Range(0, entries.Count).OrderBy(i => entries[i].Daily))
         {
-            if (entries[i].Lines <= left)
+            if (left <= 0)
             {
-                kept.Add(i);
-                left -= entries[i].Lines;
+                break;
             }
+
+            kept.Add((i, Math.Min(entries[i].Lines, left)));
+            left -= entries[i].Lines;
         }
 
-        if (kept.Count == 0 && entries.Count > 0 && room > 0)
-        {
-            kept.Add(0);
-        }
-
-        return [.. kept.Order()];
+        return [.. kept.OrderBy(k => k.Index)];
     }
 
     /// <summary>[S-21825] Whether entries of <paramref name="lines"/> lines each stand in <paramref name="room"/> whole, none left over: what a day's starts wait for.</summary>

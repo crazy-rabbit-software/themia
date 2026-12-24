@@ -429,7 +429,8 @@ every size; where its parts stand is one pure rule by the card's size (`MonthCar
 - **[S-21825]** **The Events style** names a day's events in its cell from 800 × 530; a smaller card of it is the month of [S-21821]. A name has two
   lines where it needs them. In columns of 136 and more the starts stand before the names once every event of the month stands whole with its own: a start
   never costs a name its room. A span is one bar over its days. What stands at one time on
-  four days of a week or more (a daily standup) is the first to leave; the rest a day has is "+2" beside its number. Today leaves out what is over; a declined event is
+  four days of a week or more (a daily standup) is the first to leave; the rest a day has is "+2" beside its number. The last
+  that stands has the lines left, its name cut; none behind it takes them, so a larger cell never names an entry less. Today leaves out what is over; a declined event is
   struck. Tests `CalendarCardsTests.S21825_`.
 - **[S-21826]** **Dots went**: what the dots counted the mark says as time. The month's styles are **Month**, a new one's, and **Events**.
 - **[S-21827]** **The bar's phrase** (`Head.Phrase`, root [S-21603]), before its buttons: the week of the chosen day or today ("Week 52"), the year's ("Week 52 · 8 days

@@ -281,7 +281,7 @@ internal sealed partial class CalendarView
                 var past = entry.EndDay <= today;
                 var face = new CardPanel();
                 face.Stand(Bar(MarkOf(bar.Item, showColors), past ? PastShade : 1), 0, 0, FamilyShape.Stroke, (lines * lineHeight) - 1);
-                face.Stand(Line(caption, PartSide.Start, lines, new Said(Title(entry), past ? ColourRole.TextTertiary : ColourRole.TextPrimary)), 6, 0, Named(bar), lines * lineHeight);
+                face.Stand(Line(caption, PartSide.Start, lines, new Said(lines == 1 ? Named(Title(entry), caption, RoomOf(bar)) : Title(entry), past ? ColourRole.TextTertiary : ColourRole.TextPrimary)), 6, 0, RoomOf(bar), lines * lineHeight);
                 var chip = new Border { Child = face, Background = Family.Brush(ColourRole.Subtle) };
                 MakeOpenable(chip, entry);
                 panel.Stand(chip, X(bar.First), y + over + (at * lineHeight), length, (lines * lineHeight) - 1);
@@ -307,13 +307,12 @@ internal sealed partial class CalendarView
                 var needs = items.Select(s => (timed ? LinesOf(s.Time + s.Name) : Math.Min(2, LinesOf(s.Name)), s.Item.Event is { } e && daily.Contains(e.Subject))).ToList();
                 var kept = MonthLines.Kept(needs, room - under[c]);
                 var top = y + over + (under[c] * lineHeight);
-                foreach (var i in kept)
+                foreach (var (i, lines) in kept)
                 {
-                    var lines = Math.Min(needs[i].Item1, room - under[c]);
                     var face = new CardPanel();
                     face.Stand(Bar(MarkOf(items[i].Item, showColors), quiet ? PastShade : 1), 0, 2, FamilyShape.Stroke, (lines * lineHeight) - 4);
                     var struck = items[i].Item.Event is { Declined: true };
-                    var text = Line(caption, PartSide.Start, lines, new Said(timed ? items[i].Time : string.Empty, quiet || struck ? ColourRole.TextTertiary : ColourRole.TextSecondary), new Said(items[i].Name, quiet || struck ? ColourRole.TextTertiary : ColourRole.TextPrimary));
+                    var text = Line(caption, PartSide.Start, lines, new Said(timed ? items[i].Time : string.Empty, quiet || struck ? ColourRole.TextTertiary : ColourRole.TextSecondary), new Said(lines == 1 ? Named(items[i].Name, caption, wide - (timed ? _ruler.Wide(items[i].Time, caption) : 0)) : items[i].Name, quiet || struck ? ColourRole.TextTertiary : ColourRole.TextPrimary));
                     text.TextDecorations = struck ? Windows.UI.Text.TextDecorations.Strikethrough : Windows.UI.Text.TextDecorations.None;
                     face.Stand(text, 6, 0, wide, lines * lineHeight);
                     var element = new Border { Child = face, Background = Family.Brush(ColourRole.Clear) };
@@ -340,7 +339,7 @@ internal sealed partial class CalendarView
         double Length(LaneItem bar) => X(bar.Last + 1) - X(bar.First) - (bar.ContinuesAfter ? 0 : FamilySpace.S2);
 
         // The room of a span's name, whole units too.
-        double Named(LaneItem bar) => Math.Floor(Length(bar) - 8);
+        double RoomOf(LaneItem bar) => Math.Floor(Length(bar) - 8);
 
         int LinesOf(string words) => CardWords.Lines(words, wide, t => _ruler.Wide(t, caption));
 
@@ -352,7 +351,7 @@ internal sealed partial class CalendarView
             foreach (var bar in CalendarFit.Bars(Events.Where(e => e.AllDay && !e.Declined), [], week, 7, zone, singleTimed: false).OrderBy(b => b.Lane))
             {
                 var at = Enumerable.Range(bar.First, bar.Last - bar.First + 1).Max(c => under[c]);
-                var lines = _ruler.Wide(Title(bar.Item.Event!), caption) > Named(bar) && room - at > 1 ? 2 : 1;
+                var lines = _ruler.Wide(Title(bar.Item.Event!), caption) > RoomOf(bar) && room - at > 1 ? 2 : 1;
                 if (at + lines > room)
                 {
                     continue;
