@@ -178,6 +178,12 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         /// <summary>[S-21186] The card's figure at a right end, an old reading's in the quiet colour.</summary>
         private void PutFigure(AnswerText text, TypeStep step, double right, double y) => PutEnd(sheet.Stale is null ? text : text.Quiet(), step, right, y, FigureRole);
 
+        /// <summary>
+        /// [S-21182] The step of the figure beside a sentence on <paramref name="sentence"/>: the same, for the two sides of a line are one size. A quiet
+        /// figure is the first of two lines on Caption.
+        /// </summary>
+        private TypeStep Level(TypeStep sentence) => sheet.QuietFigure ? AnswerType.Caption : sentence;
+
         /// <summary>The room a text asks for, never less than what else could stand there (<see cref="AnswerType.Room"/>).</summary>
         private double Room(AnswerText text, TypeStep step) => AnswerType.Room(text, step, measure);
 
@@ -464,7 +470,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             if (figure is not null)
             {
-                PutFigure(names ? named! : figure, strong, right, top);
+                PutFigure(names ? named! : figure, step, right, top + AnswerType.Drop(strong, step));
             }
         }
 
@@ -740,6 +746,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 {
                     answer = (stands.Text, stands.Step, stands.Width);
                     sub = AnswerType.Fit(Under(stands.Shortened, lines), room - (low ? before : 0), [AnswerType.Caption], measure);
+                    figured = Level(stands.Step);
                     PutFigure(single, figured, right, top + AnswerType.Drop(AnswerType.Strong, figured));
                     if (low)
                     {
@@ -785,6 +792,7 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 return;
             }
 
+            figured = Level(said.Step);
             if (old)
             {
                 Warn(right - (figure is null ? 0 : Math.Ceiling(measure(figure, figured)) + FamilySpace.S2));
@@ -809,7 +817,8 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             if (line is not null)
             {
-                PutEnd(line, AnswerType.Caption, right, top + over, ColourRole.TextSecondary);
+                var beneath = sub?.Step ?? AnswerType.Caption;
+                PutEnd(line, beneath, right, top + over + AnswerType.Drop(AnswerType.Caption, beneath), ColourRole.TextSecondary);
             }
 
             if (mark.Width <= 0)
@@ -997,6 +1006,9 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
 
             var (text, step, width) = beside is { } said ? (said.Text, said.Step, said.Width) : AnswerType.Worded(answers, room - mark, Titled(answers) ? steps : [BlockSteps[^1]], measure) ?? Phrase(answers, room - mark);
 
+            // The figure's room was asked on Title; it stands as large as the sentence beside it.
+            figured = Level(step);
+
             if (low)
             {
                 Pieces.Add(new AnswerPiece(AnswerPart.Stale, right - FamilyShape.Icon, under, FamilyShape.Icon, FamilyShape.Icon));
@@ -1038,7 +1050,8 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
                 PutFigure(figure, figured, right, top + AnswerType.Drop(title, figured));
                 if (named is not null)
                 {
-                    PutEnd(named, caption, right, under, ColourRole.TextSecondary);
+                    var beneath = line?.Step ?? caption;
+                    PutEnd(named, beneath, right, under + AnswerType.Drop(caption, beneath), ColourRole.TextSecondary);
                 }
             }
         }

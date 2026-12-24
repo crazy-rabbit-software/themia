@@ -1702,7 +1702,7 @@ One frame for the cards that answer a question from data over time (the weather,
   stands without that name, so a wider strip loses neither.
 - **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
   its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width, and words and units outrank the step: the longest one Strong has room for, on Title only where
-  that holds it whole, so no wider box says less; the same with the figure gone, then the whole one a step under Strong,
+  that holds it whole, so no wider box says less; the figure is as large as the sentence beside it (a quiet one stays on Caption), and its line as the line beside that; the same with the figure gone, then the whole one a step under Strong,
   then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). A line's `LineWhole` goes down to the legible floor before a wording that says less; a
   strip's sentence gives a word for its line unless the kind keeps it (`StripKeepsAnswer`), and its figure waits for that whole line: no fact goes for it. Nothing ends in an ellipsis. A sentence steps down
   in a box that contains one where it stood on a higher step only for its whole words beside the figure that comes there: a short form stands on Title only where the line under it says all it leaves out, else on Strong, and a
@@ -1730,7 +1730,7 @@ One frame for the cards that answer a question from data over time (the weather,
 - **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row at its end
   the glyph and the figure a fresh reading shows there, secondary, over the age. Too narrow for all of it the figure stays before the age, where there is
   none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands,
-  which is secondary in every form, its number and its unit (`AnswerText.Quiet`), and so is a kind's reading in a stack, two lines and a tile (`AnswerLine.Aged`): it takes its room from the sentence and never moves the figure; in a pair and a strip at the right end, in a stack and two lines at the end of
+  which is secondary in every form, its number and its unit (`AnswerText.Quiet`), and so is a kind's reading in a stack, two lines and a tile (`AnswerLine.Aged`): it takes its room from the sentence and never moves the figure from its end; in a pair and a strip at the right end, in a stack and two lines at the end of
   the first line that leaves it room, else in a band under them. A Dot and a Tag, the bare figure, and a pair whose value
   leaves the glyph no room say it by the secondary colour, and in their tooltip.
 - **[S-21187]** With nothing held a card says what it is about over why ("Air quality / Loading"; the short name and the shortest reason in a small

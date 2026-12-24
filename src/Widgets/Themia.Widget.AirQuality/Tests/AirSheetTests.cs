@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -110,6 +111,7 @@ public sealed class AirSheetTests
         }
 
         var sheet = AirSheet.Of(air, Reading, stale);
+        CardWalk.Level(sheet);
         int Says(AnswerPlan plan, bool bar) => Enumerable.Range(0, Kept.Count).Where(k => Kept[k].Says(plan, air, bar)).Sum(k => 1 << k);
         AnswerPlan Lay(int w, int h, bool bar) => AnswerPlan.Lay(sheet, new AnswerBox(Sides[w], Sides[h], bar ? 30 : 0), Measured);
         bool Barred(int w, int h) => Sides[w] >= 160 && Sides[h] >= 130;

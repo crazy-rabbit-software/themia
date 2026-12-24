@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Storage;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
@@ -291,6 +292,17 @@ public sealed class RainNextHourTests
             .. AnswerWalk.Losses(RainSay.Sheet(Sky(Coming, locale: locale), "From 8:12"), "15"),
         ];
         Assert.True(lost.Length == 0, $"{lost.Length}: " + string.Join("\n", lost.Take(40)));
+    }
+
+    [Theory]
+    [InlineData(Locale.En)]
+    [InlineData(Locale.De)]
+    public void S21201_the_two_sides_of_a_line_are_one_size(Locale locale)
+    {
+        foreach (var amounts in new[] { Coming, Now, On, None })
+        {
+            CardWalk.Level(Sheet(Sky(amounts, locale: locale)));
+        }
     }
 
     [Fact]
