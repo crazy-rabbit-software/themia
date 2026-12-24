@@ -36,6 +36,9 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   Regular item "Low, under 20 %" with the user's threshold (at the threshold itself only "Low": it is not under it); not low, "Charging" where
   its source says so. A source that does not tell whether it charges says nothing.
 - **[S-22141]** Its title bar's phrase: "1 low" in the critical colour while one is, else nothing. Tests `DeviceBatteriesTests.S2214x_`.
+- **[S-22142]** **In a small card** (`DeviceBatteriesItems.Face`, root [S-22124]): the first device's battery, with "Low" while it is; with the
+  percentage left out "1 low" over that device, its name alone while none is.
+- **[S-22143]** A stored Icon only is repaired to the name below the glyph (root [S-22125]): a glyph alone does not say which device it is.
 - **[S-10004]** **Show charging devices** (on by default): off, a device whose source says it is
   charging is left out.
 - **[S-10005]** A click focuses a row; double-click or Enter opens Windows' Bluetooth & devices page
