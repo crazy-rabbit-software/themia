@@ -143,7 +143,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   larger cards let the change go the same way back: its span's length, its money, its span, the type before the money. A long name
   is cut before anything beside it goes. (Tests `S21123_`, `S21120_`.)
 - **[S-21124]** **The dashed line's words** stand where nothing else is, at its end or its start, over or under it; with no free place
-  they are the first named fact instead, else they are left out.
+  they are the first named fact where the card has a row more for it, else they are left out.
 - **[S-21125]** **No part comes or goes with a digit.** What a card has room for is measured at the widest each live text can become:
   a percentage as "−88.88%" (a rate's "−8.88%"), the money moved as a tenth of the headline, the day as the language's longest
   weekday, a time as the widest on the user's clock (`HeldTime`). A rarer, wider value counts as itself. (Test `S21125_`.)
