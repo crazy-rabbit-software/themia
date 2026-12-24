@@ -166,7 +166,7 @@ public static class ReadyMadeGroups
     [
         new("folder", new(0, 0, 300, 270), Config: """{ "style": "list", "path": "%USERPROFILE%\\Documents" }"""),
         new("recentFiles", new(300, 0, 316, 270)),
-    ]) { Starter = 5 };
+    ]) { Starter = 4 };
 
     // ---- [S-11090] The system readings' groups: each old card's look, made of its atoms ----------------
 
@@ -286,24 +286,6 @@ public static class ReadyMadeGroups
         new("weatherUv", new(0, 360, 320, 180)),
     ]);
 
-    /// <summary>[S-11172] [S-17705] Exchange rates: a currency pair's rate today and its last 90 days under it (Graph below).</summary>
-    public static ReadyMadeGroup ExchangeRates { get; } = new("exchangeRates", Str.Groups_Recipe_ExchangeRates, Str.Groups_Recipe_ExchangeRatesAbout, Glyphs.Stocks, AddFolderId.Markets,
-    [
-        new("stock/exchangeRate", new(0, 0, 300, 130)),
-    ]);
-
-    /// <summary>[S-11340] [S-16512] Now playing: the one widget in Side, every element shown, under its header.</summary>
-    public static ReadyMadeGroup NowPlaying { get; } = new("nowPlaying", Str.Groups_Recipe_NowPlaying, Str.Groups_Recipe_NowPlayingAbout, Glyphs.Music, AddFolderId.Media,
-    [
-        new("music", new(0, 0, 400, 60)),
-    ]) { Starter = 4 };
-
-    /// <summary>[S-11340] [S-16512] Now playing, large: the one widget as its cover over the track, its progress and its buttons.</summary>
-    public static ReadyMadeGroup NowPlayingLarge { get; } = new("nowPlayingLarge", Str.Groups_Recipe_NowPlayingLarge, Str.Groups_Recipe_NowPlayingLargeAbout, Glyphs.Music, AddFolderId.Media,
-    [
-        new("music", new(0, 0, 300, 380), Config: """{"style":"cover"}"""),
-    ]) { Title = Str.Groups_Recipe_NowPlaying };
-
     /// <summary>[S-11341] [S-19750] Sound: the volume's thin row over the mixer's, one header (the volume's).</summary>
     public static ReadyMadeGroup Sound { get; } = new("sound", Str.Groups_Recipe_Sound, Str.Groups_Recipe_SoundAbout, Glyphs.Volume3, AddFolderId.Media,
     [
@@ -341,14 +323,14 @@ public static class ReadyMadeGroups
     [
         new("email", new(0, 0, 300, 270)),
         new("tasks", new(300, 0, 300, 270)),
-    ]) { Starter = 7 };
+    ]) { Starter = 6 };
 
     /// <summary>[S-11520] Screen time: the day against what is usual, over the week's apps (their own kind, WR-85), one panel.</summary>
     public static ReadyMadeGroup ScreenTime { get; } = new("screenTime", Str.Groups_Recipe_ScreenTime, Str.Groups_Recipe_ScreenTimeAbout, Glyphs.ScreenTime, AddFolderId.System,
     [
         new("screenTime", new(0, 0, 300, 130)),
         new("screenTimeApps", new(0, 130, 300, HeadLayout.NaturalBand + 300), Config: """{ "period": "Week" }"""),
-    ]) { Starter = 6 };
+    ]) { Starter = 5 };
 
     /// <summary>[S-21960] A single metric's height in a group: the one line, a fact that does not move and one that does alike.</summary>
     private static double Row => FactCardPlan.Natural(FactClass.Moment).Height;
@@ -361,7 +343,7 @@ public static class ReadyMadeGroups
         => kinds.Select((kind, i) => new ReadyMadeWidget(kind, new(0, top + (i * Row), width, Row)));
 
     /// <summary>[S-2470] Every ready-made group, in the add menu's order.</summary>
-    public static IReadOnlyList<ReadyMadeGroup> All { get; } = [ThisPc, MyDay, WeatherStation, MyFiles, CpuDetails, MemoryDetails, GpuDetails, Network, NetworkDetails, Ping, PingDetails, BatteryDetails, Drive, Weather, WeatherFacts, Sun, Moon, AirQuality, WeatherGraphs, ExchangeRates, NextMeetings, InboxAndTasks, NowPlaying, NowPlayingLarge, Sound, QuickSettings, Power, ScreenTime];
+    public static IReadOnlyList<ReadyMadeGroup> All { get; } = [ThisPc, MyDay, WeatherStation, MyFiles, CpuDetails, MemoryDetails, GpuDetails, Network, NetworkDetails, Ping, PingDetails, BatteryDetails, Drive, Weather, WeatherFacts, Sun, Moon, AirQuality, WeatherGraphs, NextMeetings, InboxAndTasks, Sound, QuickSettings, Power, ScreenTime];
 
     /// <summary>The ready-made group named <paramref name="id"/>, or null.</summary>
     public static ReadyMadeGroup? Find(string? id) => All.FirstOrDefault(r => string.Equals(r.Id, id, StringComparison.Ordinal));

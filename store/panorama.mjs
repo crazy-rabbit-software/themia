@@ -206,10 +206,10 @@ export const frames = [
       lists: [
         { dy: 60, pieces: [group("more-a", "screenTime"), ["more-a", "clipboard"], ["more-b", "recycleBin"]] },
         { dy: 0, pieces: [group("more-b", "sun"), group("more-a", "sound"), ["more-b", "notes"]] },
-        { dy: 80, pieces: [group("more-a", "nowPlayingLarge"), ["more-b", "bluetooth"], ["more-b", "countdown"]] },
+        { dy: 80, pieces: [["more-a", "nowPlayingLarge"], ["more-b", "bluetooth"], ["more-b", "countdown"]] },
         { dy: 20, pieces: [group("more-b", "airQuality"), ["more-a", "habitTracker"], ["more-b", "alarm"]] },
         { dy: 100, pieces: [group("more-b", "drive"), ["more-a", "rss"], ["more-b", "stopwatch"]] },
-        { dy: 40, pieces: [["more-b", "contacts"], group("more-a", "stocks"), group("more-a", "exchangeRates")] },
+        { dy: 40, pieces: [["more-b", "contacts"], ["more-a", "stocks"], ["more-a", "exchangeRates"]] },
       ],
     },
   },
