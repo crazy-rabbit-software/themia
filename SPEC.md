@@ -6657,7 +6657,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
 - **[S-21513]** **Its buttons** (`TimeAction`): in the title bar at the bar's size; in a row at the end from 260 wide, where they cost
   the name no letter and the words beside it nothing (the figure takes its smaller step first), in a tile on the first
   line (one under 160 wide, and until the whole name stands beside them all), 22 square, with the bar hidden at the end of the figure's line. A switch keeps its one size. What must be
-  answered (`Answers`) takes the strip's place in a panel, the end of a row, the foot of a tile, as words, there under what the card says of the moment once it is high enough for both, 8 apart from it where the height allows. In the title bar all glyph
+  answered (`Answers`) takes the strip's place in a panel, the end of a row, the foot of a tile, as words, there under what the card says of the moment once it is high enough for both, up to 8 apart from it by half of the height left. In the title bar all glyph
   buttons stand (three too), or the first alone, or none (`TimeFrameLayout.BarButtons`): more than one never costs the title a letter.
 - **[S-21514]** **The strip shows the whole span** (`TimeStrip`): segments 4 high, 4 apart, past ones the accent at 45 %, the present one the
   accent, what is to come the track, what is set but off grey; its labels take the longest wording that stays 6 apart, else those in the
