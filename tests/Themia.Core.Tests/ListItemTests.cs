@@ -861,10 +861,13 @@ public sealed class ListItemTests
 
         // The age, which would fit, waits for the subject before it.
         Assert.Equal((0.0, 0.0), (Wide(241, ItemPart.Subtitle), Wide(241, ItemPart.End)));
-        Assert.Equal(120, Wide(242 + 52, ItemPart.Subtitle));
-        Assert.Equal((220.0, 0.0), (Wide(394, ItemPart.Subtitle), Wide(394, ItemPart.Note)));
-        Assert.Equal((120.0, 160.0), (Wide(294 + 172, ItemPart.Subtitle), Wide(294 + 172, ItemPart.Note)));
-        Assert.Equal((400.0, 180.0), (Wide(466 + 300, ItemPart.Subtitle), Wide(466 + 300, ItemPart.Note)));
+        Assert.Equal((120.0, 0.0), (Wide(242, ItemPart.Subtitle), Wide(242, ItemPart.End)));
+
+        // The subject grows to twice its least before the age comes, and the age before the first words do.
+        Assert.Equal((291.0, 0.0), (Wide(362 + 51, ItemPart.Subtitle), Wide(362 + 51, ItemPart.End)));
+        Assert.Equal((240.0, 40.0), (Wide(362 + 52, ItemPart.Subtitle), Wide(362 + 52, ItemPart.End)));
+        Assert.Equal((240.0, 160.0), (Wide(414 + 172, ItemPart.Subtitle), Wide(414 + 172, ItemPart.Note)));
+        Assert.Equal((400.0, 320.0), (Wide(586 + 320, ItemPart.Subtitle), Wide(586 + 320, ItemPart.Note)));
         foreach (var columns in Enumerable.Range(60, 1300).Select(w => (Inner: (double)w, Columns: At(w))))
         {
             Assert.True(columns.Columns.Count == 1 || columns.Columns[^1].Right == columns.Inner);
@@ -1015,6 +1018,30 @@ public sealed class ListItemTests
     {
         Assert.True(ItemLeads.MadeAgain(32, 16) && ItemLeads.MadeAgain(16, 32) && ItemLeads.MadeAgain(48, 16));
         Assert.False(ItemLeads.MadeAgain(32, 48) || ItemLeads.MadeAgain(16, 16) || ItemLeads.MadeAgain(48, 32));
+    }
+
+    [Fact]
+    public void S21614_a_text_that_may_be_cut_grows_before_the_name_and_before_another_column_comes()
+    {
+        // A notification's: its title, its message, its age, its app.
+        (ItemField Field, double Widest)[] fields =
+            [(new(ItemPart.Title), 200), (new(ItemPart.Subtitle) { Least = 96 }, 500), (new(ItemPart.End, Right: true), 30), (new(ItemPart.Note), 60)];
+        IReadOnlyList<ItemColumn> At(double inner) => ItemTable.Choose(fields, f => Array.FindIndex(fields, x => x.Field == f), inner, lead: false);
+        double Wide(double inner, ItemPart part) => At(inner).FirstOrDefault(c => c.Part == part).Width;
+
+        var parts = 0;
+        foreach (var inner in Enumerable.Range(60, 1000))
+        {
+            // No column goes; a text with a column after it keeps twice its least; the name keeps its 120 beside it.
+            var columns = At(inner);
+            Assert.True(columns.Count >= parts, $"at {inner}");
+            Assert.True(columns.Count < 3 || Wide(inner, ItemPart.Subtitle) >= 192, $"at {inner}: {Wide(inner, ItemPart.Subtitle)}");
+            Assert.True(columns.Count < 2 || Wide(inner, ItemPart.Title) >= ItemTable.NameLeast);
+            Assert.True(Wide(inner, ItemPart.Title) <= ItemTable.NameLeast || columns.Count < 2 || Wide(inner, ItemPart.Subtitle) >= 192, $"at {inner}: the name grew first");
+            parts = columns.Count;
+        }
+
+        Assert.Equal((4, 0.0), (parts, Wide(376, ItemPart.Note)));
     }
 
     [Fact]

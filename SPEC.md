@@ -17409,8 +17409,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   name may be cut for it and a shorter one never is. One measure for every kind and item size: with "Contoso Chat · 59m" from about 370 without a lead,
   410 beside a picture. Not in a card of 760 and more where the item says it under its name. The end is never cut for it. Tests `ListItemTests.S21612_`.
 - **[S-21613]** **A reading's arrow** (`ItemEnd.Arrow`) stands before its figure, secondary; one whose way is not known yet takes no room.
-- **[S-21614]** **A table's column that may be cut** (`ItemField.Least`: a mail's subject from 120, words from 160) stands from that width and takes the
-  spare room before the gaps share it. **A held column** (`ItemField.Hold`) is as wide as its wording whether or not a value stands in it, so none
+- **[S-21614]** **A table's column that may be cut** (`ItemField.Least`: a mail's subject from 120, words from 160) stands from that width and grows to twice
+  it before the name grows past what it keeps and before another column comes; then the name grows, then the text to its whole, then the gaps share the rest. **A held column** (`ItemField.Hold`) is as wide as its wording whether or not a value stands in it, so none
   comes and goes with a tick.
 - **[S-21607]** **A stored item size or list type a kind no longer offers** draws the nearest it does (`ItemDensities.Nearest`, `ListLayouts.Nearest`) and stays in the
   file until the user picks. A kind of one item size has no line for it.
