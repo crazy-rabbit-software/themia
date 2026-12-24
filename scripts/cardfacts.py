@@ -177,7 +177,7 @@ def pages(boxes, natural):
 def looks_of(shared, kind, styles, states):
     """The (state, style) pairs to draw: those the checks share, or every style and state asked for."""
     entry = next(k for k in shared.catalog() if k['id'] == kind)
-    offered, names = entry['states'] or [''], entry['styles'] or ['']
+    offered, names = shared.states([kind])[kind], entry['styles'] or ['']
     for asked, there, what in ((styles, names, 'style'), ([s for s in states or [] if s != 'all'], offered, 'state')):
         wrong = [s for s in asked or [] if s not in there]
         if wrong:

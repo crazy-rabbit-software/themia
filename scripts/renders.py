@@ -68,6 +68,10 @@ def find_exe(root, exe=None):
 # empty and stale faces of each are judged.
 EVERY_STATE_STYLES = {'music'}
 
+# The states whose render reads this PC whatever the machine (screen time's packaged apps: the names and logos of what is
+# installed here): no check draws them, the sample's data stands for them.
+READS_PC = {'packaged'}
+
 
 class Slot:
     """[S-14341] One of the four render processes this PC runs at once (it hard-hung under many WinUI renders): every
@@ -257,9 +261,10 @@ class Renders:
         return float(width), float(height)
 
     def states(self, kinds):
-        """Every kind's states, from the catalog: [''] (its default alone) for a kind that offers none."""
-        by_id = {k['id']: k['states'] for k in self.catalog()}
-        return {k: list(by_id.get(k) or ['']) for k in kinds}
+        """Every kind's states, from the catalog, without those that read this PC (READS_PC): [''] (its default alone) for a kind
+        that offers none."""
+        by_id = {k['id']: [s for s in k['states'] or [] if s not in READS_PC] for k in self.catalog()}
+        return {k: by_id.get(k) or [''] for k in kinds}
 
     def looks(self, kinds):
         """[S-14814] What the checks draw of every kind, as (state, style) pairs: every state in its default style, and
