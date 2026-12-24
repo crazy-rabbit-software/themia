@@ -55,7 +55,7 @@ public sealed class BluetoothModule : IWidgetModule
     public FrameworkElement CreateView(IWidgetHost host) => new BluetoothView(host);
 }
 
-/// <summary>[S-16662] One paired Bluetooth device on the device family's face. SPEC.md beside this file.</summary>
+/// <summary>[S-16662] One paired Bluetooth device: its battery and whether it is connected. SPEC.md beside this file.</summary>
 public sealed class BluetoothDeviceModule : IWidgetModule
 {
     /// <summary>[S-6902] What the host knows of the widget without its UI.</summary>
@@ -69,7 +69,7 @@ public sealed class BluetoothDeviceModule : IWidgetModule
         Label = BluetoothStr.Bluetooth_Device_Label.Local(),
         Description = BluetoothStr.Bluetooth_Device_Desc.Local(),
         Glyph = Glyphs.Bluetooth,
-        Sizing = c => Themia.Sdk.Bases.ItemBases.Face(((BluetoothDeviceConfig)c).Base, DeviceItems.Shape(((BluetoothDeviceConfig)c).HiddenParts), ItemLayout.WidestLine(["Headphones · Connected · -88 dBm", "Couldn't read the Bluetooth devices"]), ItemLayout.ReadingWidth),
+        Sizing = static _ => WidgetSizing.Of(300, 60),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 1),

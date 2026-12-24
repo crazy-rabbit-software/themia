@@ -51,7 +51,7 @@ internal static class BluetoothMenu
 
     /// <summary>
     /// [S-16662] The Bluetooth device's options, all on its page: which device (the first connected, or one by name; a chosen
-    /// one paired no more stays offered), then its battery, its connection word and its signal.
+    /// one paired no more stays offered), whether a larger card lists the other devices ([S-21674]), then its connection word and its signal.
     /// </summary>
     public static void Lines(WidgetMenuLines menu, BluetoothDeviceConfig config) => Lines(menu, config, BluetoothList.Now, BluetoothList.Watch);
 
@@ -84,8 +84,7 @@ internal static class BluetoothMenu
         var held = options.First(o => string.Equals(o.Value, config.Device, StringComparison.OrdinalIgnoreCase)).Value;
         var lines = menu.Lines;
         lines.Add(menu.Choice(Glyphs.Bluetooth, BluetoothStr.Bluetooth_Device_Which.Text(), options, held, value => Choose(config, value, paired)));
-        lines.Add(ItemMenuLines.Parts(menu, config, DeviceItems.Parts, ItemMenuLines.DevicePartName));
-        lines.Add(ItemMenuLines.Base(menu, config));
+        lines.Add(menu.Toggle(Glyphs.Devices, BluetoothStr.Bluetooth_Device_Others.Text(), config.OtherDevices, on => config.OtherDevices = on));
         PartLines.Add<BluetoothDetail, BluetoothDetails>(menu, config);
     }
 

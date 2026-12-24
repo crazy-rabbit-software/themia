@@ -5,34 +5,40 @@ using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Devices;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.Items;
-using Themia.Sdk.WinUI.Items;
+using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.WinUI.Cards;
+using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Bluetooth;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-16662] One paired Bluetooth device on the device family's face (<see cref="ItemFace"/>, as the Drive widget's):
-/// its kind's glyph and its battery at 28 over the bar, its kind, connection and signal as the line; the device the config
-/// names, else the first connected. Read-only, as the list ([S-1254]). No device keeps the item's two lines ([S-16663],
-/// WR-10): the chosen device's name (the widget's own with none) over which empty pass it is, or "Not connected" for one
-/// paired no more; no battery drawn. A click opens Windows' Bluetooth &amp; devices page.
+/// [S-16662] [S-21671] One paired Bluetooth device: how full it is and whether it is connected, drawn as <see cref="DeviceFace"/> says for the card's
+/// box, under a title bar with its name from 130 high. The device is the one the config names, else the first connected. Read-only, as the list
+/// ([S-1254]). No device keeps its name over why ([S-16663], WR-10). A click opens Windows' Bluetooth &amp; devices page.
 /// </summary>
-internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSurfaceAware, IWidgetSizeAware
+internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOpens, IWidgetContextActions, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => BluetoothModule.Opens;
 
     private readonly IWidgetHost _host;
-    private readonly ItemFace _face;
+    private readonly HeadFrame _frame = new(ownsTopEdge: true);
+    private readonly CardFaceView _face = new();
     private readonly OpensLight _opensLight;
     private readonly WidgetLinks _links = new();
     private LinkCard<DeviceLink>? _card;
     private IWidgetSurface? _surface;
     private BluetoothDeviceConfig _config = new();
+    private DeviceFacts _facts = DeviceFacts.From(BluetoothSnapshot.Of(BluetoothStatus.Loading), new BluetoothDeviceConfig(), Strings.Current);
+    private WidgetArea _area;
+    private double _bar;
+    private bool _bare;
     private IDisposable? _watch;
     private Ticker? _ticker;
     private bool _signal;
@@ -43,52 +49,93 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
     public BluetoothDeviceView(IWidgetHost host)
     {
         _host = host;
-        _face = new ItemFace(host);
-        Children.Add(_face);
+        _frame.Head.Searchable = false;
+        _frame.Titled(() => _facts.Name);
+        _frame.Least(static () => new HeadItem(DeviceFace.BarWidth, DeviceFace.BarBody, Own: true), host);
+        _frame.BodySized = Stand;
+        _frame.Add(_face);
+        Children.Add(_frame);
+        _face.Show((width, height, wide) => DeviceFace.Fit(_facts, new DeviceRoom(width, height, _bar, _bare), wide));
         _opensLight = new OpensLight(this, () => _surface?.EditMode != true);
     }
 
     private LinkCard<DeviceLink> Card => _card ??= new LinkCard<DeviceLink>(_links, LinkTopics.HoveredDevice, this);
 
-    /// <summary>[S-1259] Refresh: read the radios again now.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
+    /// <summary>[S-20056] The face keeps the card's box and stands its words in from it itself.</summary>
+    public ContentInset Inset => ContentInset.None;
+
+    /// <summary>The title bar and the face pad all four sides themselves.</summary>
+    public bool OwnsTopEdge => true;
+
+    /// <summary>[S-20164] [S-1259] The title bar's own commands, then Refresh: read the radios again now.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
+    public void ApplyGround(WidgetGround ground)
+    {
+        _bare = ground == WidgetGround.Transparent;
+        _frame.Ground = ground;
+        _frame.Apart = _bare;
+        Draw();
+    }
+
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        _config = config as BluetoothDeviceConfig ?? new BluetoothDeviceConfig();
         _ticker = ticker;
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
         _links.Join(_surface?.Links);
         Card.Publishes(this);
         _opensLight.Attach();
-        Watch();
-        Show();
+        _frame.Attach(_surface);
+        Use(config);
     }
 
-    public void ApplyConfig(WidgetConfig config)
+    public void ApplyConfig(WidgetConfig config) => Use(config);
+
+    private void Use(WidgetConfig config)
     {
         _config = config as BluetoothDeviceConfig ?? new BluetoothDeviceConfig();
+        _frame.Show(_config.Head);
+        if (_area.IsMeasured)
+        {
+            Stand(_frame.Size(_area));
+        }
+
         Watch();
         Show();
     }
 
-    /// <summary>The box only: what the card shows does not change with it ([S-2438]).</summary>
-    public void ApplySize(WidgetArea area) => _face.Size(area);
+    public void ApplySize(WidgetArea area)
+    {
+        _area = area;
+        Stand(_frame.Size(area));
+    }
+
+    /// <summary>The body's slot: what the title bar takes of the card says which form the face is in.</summary>
+    private void Stand(WidgetArea slot)
+    {
+        _bar = _area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0;
+        Draw();
+    }
 
     public void Detach()
     {
         Strings.Changed -= OnLanguage;
         _watch?.Dispose();
         _watch = null;
+        _frame.Detach();
         Card.Release();
         _links.Leave();
         _opensLight.Detach();
     }
 
-    private void OnLanguage(Locale locale) => Show();
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Show();
+    }
 
     /// <summary>[S-4474] Watch the radios (again where the signal wanted changed); a sample watches nothing.</summary>
     private void Watch()
@@ -111,31 +158,21 @@ internal sealed partial class BluetoothDeviceView : Grid, IWidgetView, IWidgetOp
         }
     }
 
-    /// <summary>[S-16662] The device the config names (else the first connected) on the face; none: the face with why.</summary>
+    /// <summary>[S-16662] The device the config names (else the first connected), or its name and why there is nothing to read of it.</summary>
     private void Show()
     {
         var snapshot = _held ?? (_watch is null ? BluetoothSnapshot.Of(BluetoothStatus.Loading) : _host.Bluetooth.Last);
         var locale = Strings.Current;
-        Item item;
-        if (snapshot.Status != BluetoothStatus.Ok)
-        {
-            item = BluetoothItems.Unread(snapshot.Status, _config.DeviceName, BluetoothRules.StatusMessage(snapshot.Status, locale), locale);
-        }
-        else if (BluetoothItems.Pick(BluetoothRules.Arrange(snapshot.Devices, connectedOnly: false, locale), _config.Device) is { } device)
-        {
-            item = BluetoothItems.Item(device, _config.Shows, locale);
-        }
-        else
-        {
-            var why = _config.Device.Length > 0 ? Strings.Get(locale, Str.Details_Disk_NotConnected) : BluetoothRules.StatusMessage(BluetoothStatus.Ok, locale);
-            item = BluetoothItems.Unread(BluetoothStatus.Ok, _config.Device.Length > 0 ? _config.DeviceName : string.Empty, why, locale);
-        }
-
-        ToolTipService.SetToolTip(this, item.Tooltip);
-        Card.Key = item.Id.Length > 0 ? LinkKeys.DeviceOfEndpoint(item.Id) : null;
-        _face.In(_config);
-        _face.Show(item, new ItemDraw(_config.HiddenParts, DeviceItems.Shape(_config.HiddenParts), Stock: true));
+        _facts = DeviceFacts.From(snapshot, _config, locale);
+        var device = snapshot.Status == BluetoothStatus.Ok ? BluetoothItems.Pick(BluetoothRules.Arrange(snapshot.Devices, connectedOnly: false, locale), _config.Device) : null;
+        ToolTipService.SetToolTip(this, device is { } known ? $"{known.Name} · {BluetoothRules.DetailLine(known, true, true, true, locale)}" : $"{_facts.Name} · {_facts.Why}");
+        Card.Key = device is { Id.Length: > 0 } read ? LinkKeys.DeviceOfEndpoint(read.Id) : null;
+        _frame.Retitle();
+        _frame.Head.Overview(_facts.Glyph, _facts.Percent, static percent => Formatting.Percent(Strings.Current, percent / 100.0));
+        Draw();
     }
+
+    private void Draw() => _face.Show((width, height, wide) => DeviceFace.Fit(_facts, new DeviceRoom(width, height, _bar, _bare), wide));
 
     /// <summary>Hold <paramref name="snapshot"/> in place of the radio's.</summary>
     internal void HoldSample(BluetoothSnapshot snapshot)

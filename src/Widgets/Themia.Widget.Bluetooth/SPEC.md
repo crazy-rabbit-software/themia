@@ -101,17 +101,36 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   (`IListIcons.ShowsValue`, root [S-19941]). No Rows: every device is in the list, its card decides how many are seen.
   Tests `BluetoothLadderTests.S19970_`, `BluetoothMenuTests.S3255_`.
 - **[S-16662]** **Bluetooth device** (`bluetoothDevice`; owner, 2026-11-23: "there should be individual widgets for the
-  drive, bluetooth device, usb stick, network drive"): one paired device on the device family's face ([S-16637]): its glyph
-  and its battery over the bar, its kind, connection and signal as the line; the device named, else the first (a connected
-  one first); one paired no more keeps the face, "Not connected"; no radio, off or no access is the face with why. Its
-  page: the device (the first connected, or one by name), Battery, Connection, Signal strength. A click opens Bluetooth &
-  devices; Refresh on its card menu. The same family as the list (one module project, its kinds' data and rules shared).
-- **[S-16663]** **No device keeps the item's two lines** (WR-10: "the item keeps its icon, its name and its details saying
-  why"; WR-11): paired no more, the radio off, no radio or no access, the Bluetooth device's item is its glyph, the chosen
-  device's name as its title over why as its line ("Keychron K3" / "Bluetooth is turned off"), no battery drawn (a part it
-  has none of is not drawn). The name is the one the radio gave when the device was chosen on its page (the config's
-  `deviceName`, kept while the device is paired no more; `BluetoothMenu.Choose`); with no device chosen the title is the
-  widget's own name. `BluetoothItems.Unread`. Before, the glyph and one centred status line stood alone.
+  drive, bluetooth device, usb stick, network drive"): one paired device, how full it is and whether it is connected; the device
+  named, else the first (a connected one first). Its page: the device (the first connected, or one by name), Other devices ([S-21674]),
+  Connection, Signal strength, its title bar. A click opens Bluetooth & devices ([S-2024]); Refresh on its card menu. One module project with the
+  list, their data and rules shared.
+- **[S-16663]** **No device keeps the device's name** (WR-10, WR-11): paired no more, the radio off, no radio or no access, the card is the
+  chosen device's name over why ("Keychron K3" / "Bluetooth is turned off"), no battery drawn. The name is the one the radio gave when the device
+  was chosen on its page (the config's `deviceName`, kept while the device is paired no more; `BluetoothMenu.Choose`); with no
+  device chosen it is the widget's own name. Tests `DeviceFaceTests.S16663_`.
+- **[S-21670]** **What it says of a device** (`DeviceFacts`): its name, what it is, its battery, its connection; a kind that is not known is not said. A device that is not connected says "Not connected" whatever the Connection switch says, and no battery:
+  Windows keeps the last level it saw. Tests `DeviceFaceTests.S21670_`.
+- **[S-21671]** **One design; the box picks its form** (owner, 2026-12-23, WR-171; `DeviceFace`, pure; natural 300 x 60). Tests walk
+  every box from 20 to 800 on both axes: all whole, nothing over another, a larger card never says less nor smaller.
+- **[S-21672]** **A title bar with the device's name from 130 high and 100 wide** ([S-20290]'s, without a search), below that the face names it
+  itself. The Style choice (Row, Thin row, Tile) and the parts it could leave out are gone: a stored `base`, `hiddenParts` or `partOrder` is
+  dropped on load and said in the log ([S-1050]).
+- **[S-21673]** **The forms**, each with the mark of what it is at 16 beside the name, never larger:
+  under 60 high one line (the percentage alone under 80 wide; then the mark; then the name and the connection), in Caption under 30 high;
+  under 100 wide the type, the percentage and the bar under one another;
+  to 100 high the name and the percentage (20, from 80 high 28) on one line over the bar, under it the type and at the end the connection;
+  larger the percentage at 28 under the name, the bar, that line, then the other devices.
+  A device without a battery says its connection in the figure's place; no bar. The room a percentage takes is always that of 100 %, so no form
+  changes with a reading; a name that is whole only without the glyph stands without it.
+- **[S-21674]** **Other devices** (a switch, on on a new card): from 200 high the other paired devices stand under the device, a rule and a label of 24
+  over them, from 600 wide on a low card beside it, in columns of 220 at least; 40 high with their connection where all stand so, else 30.
+  Order: a low battery first, then the connected by their battery, then those that report none, then those not connected. No list: none is
+  clicked, whole or not there, no scrolling.
+- **[S-21675]** **Low** (20 % and under, [S-3254]) colours the figure and the bar's filled part and says "Low" after the type; nothing else takes a
+  colour, and a device that is not connected is a state, never a warning.
+- **[S-21676]** **The signal** (its switch, off on a new card): in words only where it matters, "Weak signal" in the connection's place from one bar
+  down ([S-1256]); its strength ("−52 dBm") is a row of its own under the reading of a larger card, never in the line. Tests `DeviceFaceTests.S21670_`.
 - **[S-16664]** **Every paired device can be chosen** (WR-73, owner, 2026-12-11: "in the bluetooth device widget i am not able
   to select what device it should show. it only shows first one connected but i should be able to select my headphones for
   example."): the Device line (and the list's checklist, [S-16661]) offers the host's last pass, and the page follows the
