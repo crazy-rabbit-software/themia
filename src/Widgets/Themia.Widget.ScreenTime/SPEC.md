@@ -46,9 +46,10 @@ All boxes are the whole card's, in DIP at the text size 100 %; a larger text siz
   second line says the day ("Today, usually 4h 44m"). Tests `ScreenTimeArrangementTests.S21145_`, `ScreenTimeShownTests.S21145_`.
 - **[S-21146]** **The panel**: the time at 28, what is usual in Body under it. Under 160 high (under 280 wide: 180) the days stand beside them from 148 (where a time at its longest leaves them under 40, it stands at 20), and the
   seven days' sum under them; higher, the sum and the week before stand at the right end of the time's lines and the days under them all, and from 280 high
-  the first apps under the days, three or more.
-- **[S-21147]** **From 560 wide and under 260 high it runs sideways**: the text in a column of 196, the days, and from 700 wide the apps in a column of 236.
-- **[S-21148]** **From 560 x 260 it has two columns**: the time and the days at the left, from 380 high the last 30 days under them ("Last 30 days" and their
+  the first apps under the days, as many as leave the days the height of their times.
+- **[S-21147]** **From 560 wide and under 260 high it runs sideways**: the text in a column of 196, the days, and from 700 wide the apps in a column of 236,
+  where the days keep the room of every whole time over their bars ([S-21143]); so do both forms: a narrower card has those times.
+- **[S-21148]** **From 560 x 260, where the days keep that room beside the apps (630 wide), it has two columns**: the time and the days at the left, from 380 high the last 30 days under them ("Last 30 days" and their
   average a day); at the right every app in a column of 236, the last line Other when they do not all fit ([S-3351]). Tests
   `ScreenTimeArrangementTests.S21148_`.
 - **[S-21149]** **An app's line** is 30 high: its icon at 16, its name, its share from 220 wide, its time.

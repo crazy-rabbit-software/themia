@@ -177,13 +177,44 @@ public sealed class ScreenTimeArrangementTests
     [InlineData(200, 300, null)]
     [InlineData(300, 300, "3h")]
     [InlineData(400, 300, "3h 12m")]
-    [InlineData(600, 400, "3h")]
+    [InlineData(600, 260, "3h 12m")]
+    [InlineData(600, 400, "3h 12m")]
+    [InlineData(700, 200, "3h 12m")]
     [InlineData(800, 400, "3h 12m")]
     public void S21143_every_bar_has_its_time_whole_or_short_or_none_has(int width, int height, string? words)
     {
         var face = Card(ScreenTimeShown.Of(new EvenDays((3 * 3600) + (12 * 60)), ScreenTimePeriod.Day, null, null), width, height).Face;
         var over = face.Texts.Where(t => t.Says == FaceSay.Label && t.Words is "3h" or "3h 12m").Select(t => t.Words).ToList();
         Assert.Equal(words is null ? [] : Enumerable.Repeat(words, 7), over);
+    }
+
+    /// <summary>The bars' labels as a rung: whole times 2, short ones 1, none 0.</summary>
+    private static int Rung(ScreenTimeFace face)
+        => face.Texts.Any(t => t is { Says: FaceSay.Label, Words: "3h 12m" }) ? 2 : face.Texts.Any(t => t is { Says: FaceSay.Label, Words: "3h" }) ? 1 : 0;
+
+    [Theory]
+    [InlineData(ScreenTimePeriod.Day, false)]
+    [InlineData(ScreenTimePeriod.Day, true)]
+    [InlineData(ScreenTimePeriod.Week, false)]
+    public void S21143_a_larger_card_never_has_shorter_times_over_its_bars(ScreenTimePeriod period, bool hidden)
+    {
+        var shown = ScreenTimeShown.Of(new EvenDays((3 * 3600) + (12 * 60)), period, null, null);
+        var lengths = Enumerable.Range(20, 61).Select(i => i * 10).Concat(FaceChecks.Lengths.Where(l => l > 200)).Distinct().Order().ToList();
+        var rungs = lengths.Select(w => lengths.Select(h => Rung(Card(shown, w, h, hidden).Face)).ToList()).ToList();
+        var lost = new List<string>();
+        for (var w = 0; w < lengths.Count; w++)
+        {
+            for (var h = 0; h < lengths.Count; h++)
+            {
+                if ((w > 0 && rungs[w][h] < rungs[w - 1][h]) || (h > 0 && rungs[w][h] < rungs[w][h - 1]))
+                {
+                    lost.Add($"{lengths[w]}x{lengths[h]}: {rungs[w][h]}");
+                }
+            }
+        }
+
+        Assert.True(lost.Count == 0, $"{lost.Count}: {string.Join(" | ", lost.Take(30))}");
+        Assert.Equal([0, 1, 2], rungs.SelectMany(r => r).Distinct().Order());
     }
 
     [Fact]
@@ -235,9 +266,9 @@ public sealed class ScreenTimeArrangementTests
     [Fact]
     public void S21148_the_app_column_adds_up_to_the_total_its_last_line_the_rest()
     {
-        var short_ = Card(Shown(), 600, 300).Face.Texts.Where(t => t.Says == FaceSay.App).ToList();
+        var short_ = Card(Shown(), 640, 300).Face.Texts.Where(t => t.Says == FaceSay.App).ToList();
         Assert.Contains(short_, t => t.Words == "Other");
-        var all = Card(Shown(), 600, 400).Face.Texts.Where(t => t.Says == FaceSay.App).ToList();
+        var all = Card(Shown(), 640, 400).Face.Texts.Where(t => t.Says == FaceSay.App).ToList();
         Assert.DoesNotContain(all, t => t.Words == "Other");
     }
 
