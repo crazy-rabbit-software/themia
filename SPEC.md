@@ -15352,6 +15352,8 @@ module's `FenceTests`.
 - **[S-21775]** **A device's picture** is one of eight drawn ones (`Assets/devices`: headphones, mouse, keyboard, pen, controller, phone,
   watch) for what it is, not the user's model; one of no known kind has a plain device's (`device.svg`), drawn as the others, never a glyph on a plate. A picture or
   an emoji the user gave wins. A drive has the shell's own icon.
+- **[S-21776]** **An own icon's glyph over the wallpaper** (a web address, a layout, an icon with nothing chosen, a refused target) has the
+  shadow its name has ([S-6733], `WallpaperGlyph`), so a white one reads on a light wallpaper; on a fence's ground it has none ([S-21750]).
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style

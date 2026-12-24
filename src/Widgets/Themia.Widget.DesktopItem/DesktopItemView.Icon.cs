@@ -175,35 +175,32 @@ internal sealed partial class DesktopItemView
         }
         else
         {
-            var glyph = Family.Glyph(GlyphNow(), _look.IconSide, Refused ? ColourRole.Critical : ColourRole.OnWallpaper);
-            glyph.HorizontalAlignment = HorizontalAlignment.Center;
-            _glyph = Refused ? null : glyph;
-            InkGlyph(_words);
-            _cell.Icon.Reset(glyph);
+            _glyph = new WallpaperGlyph(GlyphNow(), _look.IconSide, Refused ? ColourRole.Critical : ColourRole.OnWallpaper) { HorizontalAlignment = HorizontalAlignment.Center };
+            _glyph.Ground(_words);
+            _cell.Icon.Reset(_glyph);
         }
 
         KeepDragIcon();
     }
 
-    /// <summary>[S-21750] The glyph is drawn as the name is: on a fence in the fence's text, so a light one shows it, on the wallpaper white.</summary>
+    /// <summary>[S-21750] The glyph is drawn as the name is: on a fence in the fence's text, so a light one shows it, on the wallpaper white over its shadow ([S-21776]).</summary>
     private void InkGlyph(Brush? words)
     {
-        var changed = !ReferenceEquals(_words, words);
-        _words = words;
-        if (_glyph is null)
+        if (ReferenceEquals(_words, words))
         {
             return;
         }
 
-        _glyph.Foreground = words ?? Family.Brush(ColourRole.OnWallpaper);
-        if (changed)
+        _words = words;
+        if (_glyph is not null)
         {
+            _glyph.Ground(words);
             KeepDragIcon();
         }
     }
 
-    /// <summary>The glyph drawn in the ground's words; null where the icon is a picture, an emoji or a warning.</summary>
-    private FontIcon? _glyph;
+    /// <summary>The glyph that stands for the icon; null where it is a picture or an emoji.</summary>
+    private WallpaperGlyph? _glyph;
 
     /// <summary>What the ground's words are drawn in; null on the wallpaper.</summary>
     private Brush? _words;
