@@ -12520,7 +12520,7 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   without how long ("CPU load").
 - **[S-21968]** **One table of levels** (`FactLevels`): every judging word and colour of the one-fact cards, with where it begins and why, in one
   file, a long one with a shorter one. A colour is only ever past a level, and its word goes before the limit and
-  before a longer name, so no colour stands alone where a line has room. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
+  before a longer name, so no colour stands alone where a line has room; a word a narrower card says beside the figure stays until the limit fits with it. The worst air is "Hazardous" on both indexes. Tests `FactLevelsTests.S21968_`.
 - **[S-21969]** **States.** Not read yet, not here, offline: "--" and the reason as the only context, no picture, rows or graph. An old reading
   kept (`FactCard.Stale`): nothing moves and nothing is added but its mark. The figure is secondary text, its unit tertiary, a level's word keeps its
   colour; the warning mark stands behind the name on the first line, beside the figure where the name fills that, from 60 wide; where neither has

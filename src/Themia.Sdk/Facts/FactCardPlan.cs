@@ -1309,11 +1309,19 @@ public static class FactCardPlan
             // What leads is not swapped for another quantity ("55%" for "512 of 931 GB") to say a piece more.
             whole = [.. whole.Where(f => FactFigure.Alike(f, whole[0]))];
 
-            // Past a level the word goes before the limit: a figure that has its limit keeps it, or the word would take its place.
-            whole = Warning is not null && whole.Exists(f => f.Limited) ? [.. whole.Where(f => f.Limited)] : whole;
+            // Past a level the word goes before the limit: a figure that has its limit keeps it, or the word would take its place. Only where a narrower
+            // card says the word beside the figure alone, that stands until both have room.
+            var three = h >= G(70);
+            if (Warning is { } warns && whole.Exists(f => f.Limited))
+            {
+                var beside = Apart + warns.Ways.Min(Room);
+                var (limited, alone) = (whole.Where(f => f.Limited).ToList(), whole.Where(f => !f.Limited).ToList());
+                var with = limited.Min(f => Wide(f, step));
+                whole = !three && alone.Count > 0 && alone.Min(f => Wide(f, step)) + beside < with && with + beside > room ? alone : limited;
+            }
+
             List<FactFigure> figures = whole.Count > 0 ? whole : [Fit(card.ShortFigures, Strong, room) ?? Fit(Shorts, Strong, room) ?? Shortest(room, Strong)];
             var (side, foot) = large ? (G(29), G(49)) : (G(23), G(41));
-            var three = h >= G(70);
             IReadOnlyList<FactWords> about = card.Off ?? (card.Tile is { } tile ? [.. tile.Take(2)] : [.. Lead, .. card.Context]);
 
             // What stands beside the figure or under it.
