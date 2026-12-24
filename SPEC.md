@@ -12585,6 +12585,9 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   limit "of 8 GB", what is left of it and a partner row. Beside its whole the part is in the whole's unit, with one decimal under 10 and two under
   0.95: "0.87 of 931 GB", "0.04 of 1.8 TB", so the whole beside itself is as wide as the pair gets, and its form never follows the digits. Alone,
   as the rest is, it has its own unit: "38 GB", "888 MB". Tests `FactBytesTests.S22240_`.
+- **[S-22246]** **A family's live values are held at the card's own widest** (`FactHolds.With`, over [S-21976]): the record built once more from the widest
+  reads lends every figure, phrase, rail end and row its room; the widest part standing alone is `FactBytes.WidestAlone` ("888 MB" of 8 GB). Test
+  `FactBytesTests.S22246_`, and each family's own.
 - **[S-21972]** **The styles that went** (thin row, row, tile, graph behind, graph below) load as Card in the box they were saved with, logged
   (`MetricStyles`, [S-21330]); on a kind without a style the key itself, a stored trend and chart type are unknown keys, dropped loudly. Tests
   `MetricFitTests.S21972_`.

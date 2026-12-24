@@ -44,6 +44,9 @@ public static class FactBytes
         return total[..from] + Part(locale, 0, whole) + total[to..];
     }
 
+    /// <summary>[S-22246] The part of <paramref name="whole"/> that is the widest alone: three digits in the unit under the whole's ("888 MB" of 8 GB).</summary>
+    public static ulong WidestAlone(double whole) => (ulong)(Unit(whole) / Step * 888);
+
     /// <summary>"of 8 GB".</summary>
     public static FactWords Limit(Locale locale, double whole)
         => new(Strings.Format(locale, Str.Readings_Of, ("used", string.Empty), ("total", Whole(locale, whole))).Trim()) { AsIs = true };
