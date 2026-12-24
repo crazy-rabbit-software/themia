@@ -68,7 +68,8 @@ public sealed class ReadyMadeGroupsTests
     {
         var boxes = Of(id).Widgets.Select(w => w.Box).ToList();
 
-        Assert.True(boxes.Count >= 2, $"{id}: a group holds two widgets or more");
+        // A Header is no widget of the group: over one widget it makes none.
+        Assert.True(Of(id).Widgets.Count(w => w.Kind != "header") >= 2, $"{id}: a group holds two widgets or more, its Header not counted");
         Assert.All(boxes, b => Assert.True(b.Width > 0 && b.Height > 0 && b.X >= 0 && b.Y >= 0, $"{id}: a box is empty or before the corner"));
         for (var i = 0; i < boxes.Count; i++)
         {
@@ -189,7 +190,6 @@ public sealed class ReadyMadeGroupsTests
         ["networkDetails"] = Str.Groups_Recipe_Network,
         ["pingDetails"] = Str.Groups_Recipe_Ping,
         ["batteryDetails"] = Str.Groups_Recipe_Battery,
-        ["nowPlayingLarge"] = Str.Groups_Recipe_NowPlaying,
     };
 
     [Theory]

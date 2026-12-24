@@ -3304,7 +3304,7 @@ renders `Gallery/PickerRender.cs`, `EditBarRender.Parts.cs` (`AddPageShot`). Tes
   ([S-1065]) the tile shows **Pro** at its picture's corner, the limit in its tooltip; picking it meets the
   gate as before (refused with the notice, nothing placed); the preview says the limit too ([S-13602]). The limit is unchanged.
 - **[S-11703]** **Start**: **Ready-made**, the starter groups in their order (data: `ReadyMadeGroup.Starter`
-  on My day, This PC, Weather station, Now playing, My files, Screen time, Inbox and tasks), then
+  on My day, This PC, Weather station, My files, Screen time, Inbox and tasks), then
   **Popular** ([S-3511]).
 - **[S-11704]** *(Retired by [S-13611]: a subject's families are stacks, not a section of every tile each.)*
 - **[S-11705]** Every kind and every ready-made group the build offers has **exactly one home** on the
@@ -12418,8 +12418,8 @@ placement they will just be a collection of regular widgets like any others").
   1080p, a 150 % 1440p and a 1280 × 720 display, the grid on and off, it lands every widget loose, selected,
   clean to load validation, with no group key in the state, its page the page of several.
 - **[S-2472]** **Rules** every recipe keeps (`ReadyMadeGroupsTests`): every kind installed and every
-  config property one its kind has; two widgets or more (one widget is no group: CPU, Memory, GPU, Disk, Battery and Stocks went when their
-  widget's own title bar said the name and their header left, [S-21303]; the widget itself is in the add menu); no two boxes overlapping; every widget touching
+  config property one its kind has; two widgets or more, a Header not counted (one widget is no group, with a header over it or without: CPU, Memory, GPU,
+  Disk, Battery, Stocks, Exchange rates, Now playing and Now playing, large went on 2026-12-24; each widget itself is in the add menu); no two boxes overlapping; every widget touching
   another, so the recipe draws as one panel ([S-2240]); the whole within a 1280 × 720 work area. A build
   lacking one of a recipe's kinds leaves the recipe out whole.
 - **[S-2473]** **The add page** ([S-13610]): the starters first on Start ([S-11703]), every recipe under
@@ -12445,12 +12445,8 @@ placement they will just be a collection of regular widgets like any others").
 - **[S-20450]** **A headed list is drawn at its head and whole rows**: in every box the product itself gives one, a gallery
   card ([S-17220]) or a ready-made group's member, the head's 30 and a whole number of the kind's rows, as many as the box held before the
   kind had a head. A body that fills any height (a month, a note, a fence) has no row to cut. Tests `HeadedBoxesTests.S20450_`.
-- **[S-11340]** **Now playing** and **Now playing, large**: *(The groups of the cover, the track and the progress, 2026-11-12
-  to 2026-11-23, retired with the split, [S-16512]: Now playing is one widget again.)*
-- **[S-16512]** **Now playing** and **Now playing, large** are the one widget (owner, 2026-11-23: "now playing is still
-  split into multiple widgets"; `music`, [S-16500]) under its header: Now playing in Side, every element shown
-  (400 × 60), Now playing, large as its Cover (300 × 380, `"style": "cover"`). Tests `ReadyMadeGroupsTests` (the rules of
-  [S-2472]).
+- **[S-11340]** *(Now playing and Now playing, large, the groups: retired 2026-12-24, one widget under a header is no group, [S-2472].)*
+- **[S-16512]** *(Retired with [S-11340]: Now playing is one widget, `music`, [S-16500], its cover the style `cover`; no group holds it.)*
 - **[S-11341]** **Sound**: the volume (300 × 30, its one line, [S-21013]) over the mixer (300 × 150, its title bar and four apps).
 - **[S-11342]** **Quick settings**: Wi-Fi, Bluetooth, Do not disturb and Night light, four Medium tiles
   (120) in a row.
@@ -13036,7 +13032,7 @@ are single metrics (METRICS). Tests: each module's, `ReadyMadeGroupsTests`.
 - **[S-11172]** **The family's ready-made groups**, each the old card's atoms touching as one panel
   (the first carries the header, the others none; [S-2472]): **Weather** (the reading over its facts),
   **Sun** (the answer and its path, given the header, over its times), **Moon** (the answer over its times), **Air quality** (the index over its readings),
-  **Weather facts** (every weather fact, [S-14607]), **Exchange rates** (the rate over its 90 days), and
+  **Weather facts** (every weather fact, [S-14607]), and
   **Weather station** (the reading, its facts, the forecast and the rain, stacked: the seed once
   called Weather). Each atom of a recipe starts at its kind's default place rule ([S-2470]: the
   weather's none, the sky's Zürich); the previews and `--render recipe` draw every atom at the one sample

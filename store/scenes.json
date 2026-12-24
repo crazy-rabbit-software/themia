@@ -17,10 +17,13 @@
           ]
         },
         {
-          "readyMade": "nowPlaying",
+          "id": "nowPlaying",
+          "kind": "music",
           "at": [
             24,
-            638
+            638,
+            400,
+            60
           ]
         },
         {
@@ -499,12 +502,17 @@
       "name": "more-a",
       "widgets": [
         {
-          "readyMade": "nowPlayingLarge",
           "id": "nowPlayingLarge",
+          "kind": "music",
           "at": [
             0,
-            0
-          ]
+            0,
+            300,
+            380
+          ],
+          "config": {
+            "style": "cover"
+          }
         },
         {
           "readyMade": "screenTime",
@@ -523,20 +531,27 @@
           ]
         },
         {
-          "readyMade": "stocks",
           "id": "stocks",
+          "kind": "stock",
           "at": [
             924,
-            0
+            0,
+            300,
+            130
           ]
         },
         {
-          "readyMade": "exchangeRates",
           "id": "exchangeRates",
+          "kind": "stock",
           "at": [
             1232,
-            0
-          ]
+            0,
+            300,
+            130
+          ],
+          "config": {
+            "shows": "exchangeRate"
+          }
         },
         {
           "id": "habitTracker",
@@ -690,11 +705,13 @@
           ]
         },
         {
-          "readyMade": "battery",
           "id": "battery",
+          "kind": "battery",
           "at": [
             1120,
-            550
+            550,
+            280,
+            60
           ]
         },
         {
@@ -822,11 +839,13 @@
           ]
         },
         {
-          "readyMade": "gpu",
           "id": "gpu",
+          "kind": "gpu",
           "at": [
             1292,
-            268
+            268,
+            240,
+            120
           ]
         },
         {
@@ -906,10 +925,13 @@
           ]
         },
         {
-          "readyMade": "nowPlaying",
+          "id": "nowPlaying",
+          "kind": "music",
           "at": [
             780,
-            604
+            604,
+            400,
+            60
           ]
         },
         {
@@ -921,12 +943,17 @@
           "id": "station"
         },
         {
-          "readyMade": "exchangeRates",
+          "id": "rates",
+          "kind": "stock",
           "at": [
             1204,
-            596
+            596,
+            300,
+            130
           ],
-          "id": "rates"
+          "config": {
+            "shows": "exchangeRate"
+          }
         }
       ]
     },
@@ -955,12 +982,17 @@
       "taskbar": true,
       "widgets": [
         {
-          "readyMade": "nowPlayingLarge",
+          "id": "playing",
+          "kind": "music",
           "at": [
             24,
-            24
+            24,
+            300,
+            380
           ],
-          "id": "playing"
+          "config": {
+            "style": "cover"
+          }
         },
         {
           "id": "clock",
@@ -1146,19 +1178,27 @@
       "taskbar": true,
       "widgets": [
         {
-          "readyMade": "stocks",
+          "id": "stocks",
+          "kind": "stock",
           "at": [
             24,
-            24
+            24,
+            300,
+            130
           ]
         },
         {
-          "readyMade": "exchangeRates",
+          "id": "rates",
+          "kind": "stock",
           "at": [
             24,
-            272
+            272,
+            300,
+            130
           ],
-          "id": "rates"
+          "config": {
+            "shows": "exchangeRate"
+          }
         },
         {
           "id": "rss",
@@ -1305,12 +1345,17 @@
       "taskbar": true,
       "widgets": [
         {
-          "readyMade": "nowPlayingLarge",
+          "id": "playing",
+          "kind": "music",
           "at": [
             24,
-            24
+            24,
+            300,
+            380
           ],
-          "id": "playing"
+          "config": {
+            "style": "cover"
+          }
         },
         {
           "id": "forecast",
@@ -1353,11 +1398,13 @@
           ]
         },
         {
-          "readyMade": "cpu",
           "id": "cpu",
+          "kind": "cpu",
           "at": [
             348,
-            0
+            0,
+            240,
+            120
           ]
         },
         {

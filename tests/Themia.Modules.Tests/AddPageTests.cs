@@ -104,7 +104,7 @@ public sealed class AddPageTests
         var start = Page.Sections(AddFolderId.Start);
 
         Assert.Equal([AddSectionKind.ReadyMade, AddSectionKind.Popular], start.Select(s => s.Kind));
-        Assert.Equal(["myDay", "thisPc", "weatherStation", "nowPlaying", "myFiles", "screenTime", "inboxAndTasks"],
+        Assert.Equal(["myDay", "thisPc", "weatherStation", "myFiles", "screenTime", "inboxAndTasks"],
             start[0].Tiles.Cast<AddGroupTile>().Select(t => t.Group.Id));
         Assert.Equal(AddTree.Popular.Rows.OfType<AddLeaf>().Select(l => l.Kind), start[1].Tiles.Cast<AddWidgetTile>().Select(t => t.Kind));
     }
@@ -304,7 +304,7 @@ public sealed class AddPageTests
     public void S13615_a_groups_subject_finds_it_as_a_widgets_does()
     {
         var found = Page.Find("music").SelectMany(s => s.Tiles).ToList();
-        Assert.Contains(new AddGroupTile(ReadyMadeGroups.NowPlaying), found);
+        Assert.Contains(new AddGroupTile(ReadyMadeGroups.Sound), found);
     }
 
     [Fact]

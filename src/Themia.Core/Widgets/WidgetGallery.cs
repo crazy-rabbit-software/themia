@@ -40,7 +40,7 @@ public readonly record struct CellBox(int X, int Y, int W, int H)
 /// [S-14912] One whole thing of the gallery: a widget that stands alone (<see cref="Kind"/>) or a ready-made group
 /// (<see cref="Group"/>: several widgets laid as one panel). Never a small part of a family: those are the add page's.
 /// </summary>
-/// <param name="Key">The same in every language: the add page's tile key (<c>kind:clock</c>, <c>group:nowPlaying</c>).</param>
+/// <param name="Key">The same in every language: the add page's tile key (<c>kind:clock</c>, <c>group:myDay</c>).</param>
 public sealed record GalleryPiece(string Key, WidgetId? Kind, ReadyMadeGroup? Group)
 {
     /// <summary>[S-16726] The widget in this style (Quick settings shows the toggles in each); null: the style it has new.</summary>
