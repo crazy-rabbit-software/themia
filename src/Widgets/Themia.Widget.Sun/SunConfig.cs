@@ -1,3 +1,5 @@
+using Themia.Sdk.Bases.Head;
+
 namespace Themia.Core.Model;
 
 /// <summary>
@@ -10,4 +12,7 @@ public sealed class SunConfig : SkyPlaceConfig, IHeaded
     public HeadConfig Head { get; set; } = new();
 
     public override WidgetConfig Clone() => CopyPlaceTo(new SunConfig { Head = Head.Clone() });
+
+    /// <summary>[S-21256] A title bar that is missing or rolled up against its own setting is put right.</summary>
+    protected override void RepairOwn(List<string> repairs) => repairs.AddRange(RollUps.Repair(this, "sun"));
 }
