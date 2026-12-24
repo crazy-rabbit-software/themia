@@ -120,6 +120,12 @@ public sealed partial class ChartBar : Grid
         _fill.Opacity = Quiet && role == ColourRole.Accent ? QuietAccent : 1;
     }
 
+    /// <summary>[S-21772] Draw the fill alone: the bar stands on a ground of its own.</summary>
+    public void Bare(bool bare) => _track.Opacity = bare ? 0 : 1;
+
+    /// <summary>[S-21774] How strong the fill is drawn: a list's bar has its accent quieter than a warning.</summary>
+    public void Strength(double opacity) => _fill.Opacity = opacity;
+
     private void Draw()
     {
         if (_vertical)

@@ -192,7 +192,7 @@ internal sealed partial class DesktopItemView
         var name = ShownName;
 
         // [S-13974] Icon only draws no name at rest: its tip always leads with it.
-        var cut = DesktopCell.TipNames(NamePlace, _name.IsTrimmed);
+        var cut = DesktopCell.TipNames(NamePlace, _nameShort || _name.IsTrimmed);
         string? tip;
 
         if (!Own)

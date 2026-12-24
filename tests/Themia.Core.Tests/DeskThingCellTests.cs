@@ -1,0 +1,134 @@
+using Themia.Core.Geometry;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Themia.Sdk.Devices;
+using Themia.Sdk.Items;
+using Xunit;
+
+namespace Themia.Core.Tests;
+
+/// <summary>[S-21770]..[S-21773] The cell of a desktop icon that stands for a live thing: the places and the words that fit them.</summary>
+public sealed class DeskThingCellTests
+{
+    private static DesktopLook Cell(DesktopIconSize size, DesktopIconLayout layout) => new(size, layout);
+
+    private static DesktopLook Row(ItemDensity density) => new(DesktopIconSize.Medium, DesktopIconLayout.Below, ItemStyle.List, density);
+
+    /// <summary>A character is six wide: the forms' lengths decide.</summary>
+    private static double Six(string text) => text.Length * 6;
+
+    private static double Six(DeskThingWord word) => Six(word.Measure);
+
+    private static readonly DeskThingWord[] Free = [new("419 GB free of 931 GB") { OwnLine = true }, new("419 GB free"), new("419 GB")];
+
+    [Theory]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, 60, 90, 40, 56, 52, 14, 74, 32)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below, 80, 100, 56, 72, 72, 16, 90, 48)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below, 130, 150, 104, 120, 122, 17, 138, 96)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Beside, 160, 40, 4, 20, 68, 120, 26, 32)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Beside, 200, 60, 14, 30, 136, 60, 48, 132)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Beside, 280, 110, 39, 55, 168, 108, 73, 164)]
+    public void S21770_the_answer_is_the_names_second_line_and_the_level_stands_under_it(
+        DesktopIconSize size, DesktopIconLayout layout, double width, double height, double name, double answer, double answerWidth, double levelX, double levelY, double levelWidth)
+    {
+        var places = DeskThingCell.Of(Cell(size, layout), width, height, level: true);
+
+        Assert.Equal((name, answer, answerWidth), (places.Name.Y, places.Answer!.Value.Y, places.Answer.Value.Width));
+        Assert.Equal(new DipRect(levelX, levelY, levelWidth, 4), places.Level);
+    }
+
+    [Theory]
+    [InlineData(DesktopIconSize.Small, 50, 9, 43, 32)]
+    [InlineData(DesktopIconSize.Medium, 70, 11, 61, 48)]
+    [InlineData(DesktopIconSize.Large, 120, 12, 110, 96)]
+    public void S21770_icon_only_has_the_level_alone(DesktopIconSize size, double box, double x, double y, double width)
+    {
+        var places = DeskThingCell.Of(Cell(size, DesktopIconLayout.IconOnly), box, box, level: true);
+
+        Assert.Null(places.Answer);
+        Assert.Equal(new DipRect(x, y, width, 4), places.Level);
+    }
+
+    [Theory]
+    [InlineData(ItemDensity.Compact, 30, 5, 7, 13)]
+    [InlineData(ItemDensity.Dense, 40, 2, 22, 28)]
+    [InlineData(ItemDensity.Regular, 60, 12, 32, 38)]
+    public void S21774_a_lists_row_has_the_level_at_its_right(ItemDensity density, double height, double name, double answer, double level)
+    {
+        var places = DeskThingCell.Of(Row(density), 400, height, level: true);
+
+        Assert.Equal((name, answer), (places.Name.Y, places.Answer!.Value.Y));
+        Assert.Equal(new DipRect(328, level, 60, 4), places.Level);
+        Assert.Equal(316, places.Answer.Value.Right);
+    }
+
+    [Theory]
+    [InlineData(ItemDensity.Compact, 359, 30, false)]
+    [InlineData(ItemDensity.Compact, 360, 30, true)]
+    [InlineData(ItemDensity.Dense, 239, 40, false)]
+    [InlineData(ItemDensity.Dense, 240, 40, true)]
+    public void S21774_a_narrow_row_draws_no_level(ItemDensity density, double width, double height, bool shows)
+        => Assert.Equal(shows, DeskThingCell.Of(Row(density), width, height, level: true).Level is not null);
+
+    [Fact]
+    public void S21770_nothing_moves_as_the_thing_goes_away_and_the_level_never_leaves_the_box()
+    {
+        foreach (var size in Enum.GetValues<DesktopIconSize>())
+        {
+            foreach (var layout in Enum.GetValues<DesktopIconLayout>())
+            {
+                var look = Cell(size, layout);
+                var box = look.CellOf(2);
+                var (here, away) = (DeskThingCell.Of(look, box.Width, box.Height, level: true), DeskThingCell.Of(look, box.Width, box.Height, level: false));
+
+                Assert.Equal(here.Name, away.Name);
+                Assert.Equal((here.Answer?.X, here.Answer?.Y), (away.Answer?.X, away.Answer?.Y));
+                Assert.Null(away.Level);
+
+                // Its bed on the wallpaper is two wider all round.
+                Assert.InRange(here.Level!.Value.Bottom + 2, 0, box.Height);
+                Assert.InRange(here.Level.Value.Right + 2, 0, box.Width);
+            }
+        }
+
+        // A row of a list: the answer's end stays too.
+        Assert.Equal(DeskThingCell.Of(Row(ItemDensity.Compact), 400, 30, level: true).Answer, DeskThingCell.Of(Row(ItemDensity.Compact), 400, 30, level: false).Answer);
+    }
+
+    [Theory]
+    [InlineData(52, "419 GB")]
+    [InlineData(68, "419 GB free")]
+    [InlineData(122, "419 GB free")]
+    [InlineData(132, "419 GB free of 931 GB")]
+    [InlineData(20, "419 GB")]
+    public void S21765_the_longest_wording_that_fits_whole_is_drawn(double room, string drawn)
+    {
+        var places = new DeskThingPlaces(new(0, 0, 200, 16), new(0, 16, room, 16), null);
+        var (name, answer) = DeskThingCell.Say(Cell(DesktopIconSize.Medium, DesktopIconLayout.Below), places, ["System (C:)"], Free, Six, Six);
+
+        Assert.Equal(("System (C:)", drawn), (name, answer!.Value.Text));
+    }
+
+    [Theory]
+    [InlineData(160, "System (C:)", "419 GB free")]
+    [InlineData(120, "System (C:)", "419 GB")]
+    [InlineData(102, "System C:", "419 GB")]
+    public void S21774_in_a_one_line_row_the_answer_gives_way_to_the_whole_name(double room, string name, string answer)
+    {
+        // Never the wording with the size, however wide the row is: it reads as a sentence of its own.
+        var names = new[] { "System (C:)", "System C:", "C: System" };
+        var places = new DeskThingPlaces(new(0, 0, room, 20), new(0, 0, room, 16), null);
+        var said = DeskThingCell.Say(Row(ItemDensity.Compact), places, names, Free, Six, Six);
+
+        Assert.Equal((name, answer), (said.Name, said.Answer!.Value.Text));
+        places = new(new(0, 0, 900, 20), new(0, 0, 900, 16), null);
+        Assert.Equal("419 GB free", DeskThingCell.Say(Row(ItemDensity.Compact), places, names, Free, Six, Six).Answer!.Value.Text);
+    }
+
+    [Fact]
+    public void S21770_a_thing_with_no_answer_yet_draws_its_name_alone()
+    {
+        var places = DeskThingCell.Of(Cell(DesktopIconSize.Medium, DesktopIconLayout.Below), 80, 100, level: false);
+        Assert.Null(DeskThingCell.Say(Cell(DesktopIconSize.Medium, DesktopIconLayout.Below), places, ["E:"], [], Six, Six).Answer);
+    }
+}

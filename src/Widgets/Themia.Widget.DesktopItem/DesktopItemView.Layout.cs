@@ -73,7 +73,7 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
         var overhangs = DesktopCell.NameOverhangs(layout);
         _name.Alignment = DesktopCellLayout.NameAlignment(layout);
         _name.VerticalAlignment = layout == DesktopIconLayout.Beside ? VerticalAlignment.Center : VerticalAlignment.Top;
-        _name.Margin = overhangs ? new Thickness(FamilySpace.S1, 0, FamilySpace.S1, FamilyShape.Hairline) : default;
+        _name.Margin = NameMargin(overhangs, default);
         (overhangs ? (Panel)_plate : _cell.Stack).Children.Add(_name);
 
         // [S-5607] A rename box open as the layout changes moves with the name.
@@ -87,6 +87,10 @@ internal sealed partial class DesktopItemView : IWidgetOverhang
 
         PlaceOverhang();
     }
+
+    /// <summary>The name's margin: on its plate the plate's sides, else <paramref name="inCell"/>.</summary>
+    private static Thickness NameMargin(bool overhangs, Thickness inCell)
+        => overhangs ? new Thickness(FamilySpace.S1, 0, FamilySpace.S1, FamilyShape.Hairline) : inCell;
 
     /// <summary>
     /// [S-19951] Take the name or the rename box out of the panel it stands in, one of the view's three. Never by the element's

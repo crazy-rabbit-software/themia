@@ -60,6 +60,13 @@ public sealed partial class WallpaperLabel : Grid
         }
     }
 
+    /// <summary>[S-21770] Whether the lines wrap (the default); else the text is one line, cut at its end.</summary>
+    public bool Wraps
+    {
+        get => _text.TextWrapping != TextWrapping.NoWrap;
+        set => _text.TextWrapping = _shadow.TextWrapping = value ? TextWrapping.WrapWholeWords : TextWrapping.NoWrap;
+    }
+
     /// <summary>The width the lines wrap at.</summary>
     public double TextMaxWidth
     {

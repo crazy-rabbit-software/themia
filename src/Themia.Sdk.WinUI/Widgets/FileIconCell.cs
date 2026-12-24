@@ -40,6 +40,21 @@ public sealed class FileIconCell
     /// <summary>[S-6631] The icon: its placeholder under its picture.</summary>
     public IconSlot Icon { get; }
 
+    /// <summary>[S-21770] What the icon of a live thing says beside its name; null until one is drawn (<see cref="NeedFacts"/>).</summary>
+    public IconFacts? Facts { get; private set; }
+
+    /// <summary>[S-21770] The facts' parts, made at the first ask, over the stack.</summary>
+    public IconFacts NeedFacts()
+    {
+        if (Facts is null)
+        {
+            Facts = new IconFacts();
+            Root.Children.Insert(Root.Children.IndexOf(Stack) + 1, Facts);
+        }
+
+        return Facts;
+    }
+
     /// <summary>[S-6627] Hear the pointer come onto the box and leave it (the chrome's own hover rule); disposed with the cell.</summary>
     public IDisposable Hover(Action<bool> hovered) => SelectionChrome.Hover(Root, hovered);
 

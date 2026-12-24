@@ -9,6 +9,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Files;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -58,12 +59,15 @@ internal sealed partial class DesktopItemView
         var request = ++_dragIconRequest;
         if (_cell.Icon.Ghost is { } pixels)
         {
-            _dragIcon = pixels;
+            _dragIcon = Seen(pixels);
             return;
         }
 
         _ = RenderDragIconAsync(request);
     }
+
+    /// <summary>[S-21773] An icon as it is seen small: a thing that is away is faded in a drag and on a rolled-up fence too.</summary>
+    private GhostIcon Seen(GhostIcon icon) => _face?.Faded == true ? icon.At(SelectionLook.Faded) : icon;
 
     private async Task RenderDragIconAsync(int request)
     {
@@ -84,7 +88,7 @@ internal sealed partial class DesktopItemView
             var rendered = new GhostIcon(bitmap.PixelWidth, bitmap.PixelHeight, (await bitmap.GetPixelsAsync()).ToArray());
             if (request == _dragIconRequest && rendered.Drawable)
             {
-                _dragIcon = rendered;
+                _dragIcon = Seen(rendered);
             }
         }
         catch (Exception ex)
@@ -145,6 +149,7 @@ internal sealed partial class DesktopItemView
     /// </summary>
     private void BuildIcon()
     {
+        _glyph = null;
         if (!Own)
         {
             // A desktop item draws the shell's icon alone; the cached one is laid in at once (no flash of nothing).
@@ -162,15 +167,46 @@ internal sealed partial class DesktopItemView
         {
             _cell.Icon.Reset(EmojiIcon(emoji));
         }
+        else if (DeviceDrawn is { } device)
+        {
+            // [S-21775] Its kind's picture, laid in at once where it was drawn before.
+            _cell.Icon.Reset(null);
+            _cell.Icon.Show(DevicePictures.Known(device, IconPixels()));
+        }
         else
         {
             var glyph = Family.Glyph(GlyphNow(), _look.IconSide, Refused ? ColourRole.Critical : ColourRole.OnWallpaper);
             glyph.HorizontalAlignment = HorizontalAlignment.Center;
+            _glyph = Refused ? null : glyph;
+            InkGlyph(_words);
             _cell.Icon.Reset(glyph);
         }
 
         KeepDragIcon();
     }
+
+    /// <summary>[S-21750] The glyph is drawn as the name is: on a fence in the fence's text, so a light one shows it, on the wallpaper white.</summary>
+    private void InkGlyph(Brush? words)
+    {
+        var changed = !ReferenceEquals(_words, words);
+        _words = words;
+        if (_glyph is null)
+        {
+            return;
+        }
+
+        _glyph.Foreground = words ?? Family.Brush(ColourRole.OnWallpaper);
+        if (changed)
+        {
+            KeepDragIcon();
+        }
+    }
+
+    /// <summary>The glyph drawn in the ground's words; null where the icon is a picture, an emoji or a warning.</summary>
+    private FontIcon? _glyph;
+
+    /// <summary>What the ground's words are drawn in; null on the wallpaper.</summary>
+    private Brush? _words;
 
     /// <summary>The glyph that stands for the shortcut until its real icon arrives, or for good when it has none.</summary>
     private string GlyphNow() => _face is { } face ? face.Picture.Glyph

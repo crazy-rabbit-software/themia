@@ -42,14 +42,25 @@ internal static class DesktopRender
         (4, 0, "web"), (4, 1, "ownInactive"), (4, 2, "ownDropTarget"), (4, 3, "ownFocus"),
     ];
 
+    /// <summary>[S-21770] <c>--things</c>: icons of drives and devices in every state, beside two of files and own icons to compare.</summary>
+    private static readonly (int Column, int Row, string State)[] Things =
+    [
+        (0, 0, "thisPc"), (0, 1, "driveSystem"), (0, 2, "driveFull"), (0, 3, "drive"),
+        (1, 0, "app"), (1, 1, "driveAway"), (1, 2, "driveShare"), (1, 3, "driveShareAway"),
+        (2, 0, "device"), (2, 1, "deviceMouse"), (2, 2, "deviceKeyboard"), (2, 3, "devicePen"),
+        (3, 0, "deviceController"), (3, 1, "devicePhone"), (3, 2, "deviceWatch"), (3, 3, "deviceUnknown"),
+        (4, 0, "driveSelected"), (4, 1, "deviceCharging"), (4, 2, "driveEditing"), (4, 3, "deviceWaiting"),
+    ];
+
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "desktop",
-        "<outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly]",
+        "<outDir> [--icon-size small|medium|large] [--icon-layout below|beside|icononly] [--things]",
         """
         a stand-in desktop of icons of both sources, their states, the band and the tips, both themes over a dark, a light and
         a busy wallpaper (desktop-<theme>-<wall>.png), and a drag's ghost of 1, 2, 3 and 12 icons (desktop-ghost-*) [S-5605] [S-5564]
         --icon-size: the desktop's icon size [S-5593] (desktop-<size>-*); --icon-layout: its icon layout [S-13970] (desktop-<layout>-<size>-*)
+        --things: icons of drives and devices instead [S-21770] (desktop-things-*)
         """,
         RunAsync);
 
@@ -67,11 +78,16 @@ internal static class DesktopRender
 
         // [S-13974] Room under the last row for icon only's names, which stand past their cells.
         var hangRoom = DesktopCell.NameOverhangs(layout) ? (DesktopCell.HoverLines * Themia.Sdk.Kit.FamilyType.CaptionLine) + Cell : 0;
-        var ScreenWidth = (2 * Cell) + (5 * grid.Width);
-        var ScreenHeight = (2 * Cell) + (4 * grid.Height) + hangRoom + TipsHeight;
+
+        // [S-21770] A thing's facts are measured in the box its icon has on the widget grid, whole cells, as on the desktop.
+        var things = run.Has("--things");
+        var box = things ? new Size(Math.Ceiling(grid.Width / 10) * 10, Math.Ceiling(grid.Height / 10) * 10) : new Size(grid.Width, grid.Height);
+        var ScreenWidth = (2 * Cell) + (5 * box.Width);
+        var ScreenHeight = (2 * Cell) + (4 * box.Height) + hangRoom + (things ? 0 : TipsHeight);
         var prefix = layout != DesktopIconLayout.Below
             ? $"desktop-{layout.ToString().ToLowerInvariant()}-{size.ToString().ToLowerInvariant()}"
             : size == DesktopIconSize.Medium ? "desktop" : $"desktop-{size.ToString().ToLowerInvariant()}";
+        prefix = things ? prefix.Replace("desktop", "desktop-things", StringComparison.Ordinal) : prefix;
 
         System.IO.Directory.CreateDirectory(outDir);
         var screen = new Grid { Width = ScreenWidth, Height = ScreenHeight, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
@@ -89,12 +105,12 @@ internal static class DesktopRender
                 screen.Children.Clear();
                 screen.Background = wall;
                 var layer = new Canvas { Width = ScreenWidth, Height = ScreenHeight };
-                foreach (var (column, row, state) in Items)
+                foreach (var (column, row, state) in things ? Things : Items)
                 {
-                    var x = Cell + (column * kind.Natural.Width);
-                    var y = Cell + (row * kind.Natural.Height);
-                    var rect = new FracRect(x / ScreenWidth, y / ScreenHeight, kind.Natural.Width / ScreenWidth, kind.Natural.Height / ScreenHeight);
-                    var card = new WidgetCard(host, WidgetInstance.Create(kind.Id, rect)) { Width = kind.Natural.Width, Height = kind.Natural.Height };
+                    var x = Cell + (column * box.Width);
+                    var y = Cell + (row * box.Height);
+                    var rect = new FracRect(x / ScreenWidth, y / ScreenHeight, box.Width / ScreenWidth, box.Height / ScreenHeight);
+                    var card = new WidgetCard(host, WidgetInstance.Create(kind.Id, rect)) { Width = box.Width, Height = box.Height };
                     Canvas.SetLeft(card, x);
                     Canvas.SetTop(card, y);
                     layer.Children.Add(harness.Track(card));
@@ -112,6 +128,15 @@ internal static class DesktopRender
                 }
 
                 layer.Children.Add(hangs);
+
+                if (things)
+                {
+                    screen.Children.Add(layer);
+                    var named = $"{prefix}-{(theme == AppTheme.Light ? "light" : "dark")}-{wallName}.png";
+                    await RenderHarness.SettleAsync(screen, named).ConfigureAwait(true);
+                    await RenderHarness.SaveAsync(screen, System.IO.Path.Combine(outDir, named), "desktop").ConfigureAwait(true);
+                    continue;
+                }
 
                 // [S-5544] The band from empty desktop, half over the first columns' middle rows.
                 var band = new Border { Width = 150, Height = 150, IsHitTestVisible = false };

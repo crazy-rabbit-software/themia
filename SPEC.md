@@ -15524,6 +15524,26 @@ module's `FenceTests`.
 - **[S-21767]** **"Show as desktop icon"** (`DeskThingLines`) in the item menu of the lists of drives, Bluetooth devices and device
   batteries: the thing's icon at the next free cell of the icon grid of the view that list is on, placed by the one placement
   path and undone as one step (`IDesktopItems.ShowThing`). Tests `DeviceBatteriesTests.S21767_`.
+- **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
+  the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), and nothing moves when the
+  thing goes away or comes back. The fact is drawn as the name is: `WallpaperLabel` on the wallpaper, the fence's inks in one, in
+  a list row right of the name or under it. Being renamed, the box covers the fact and holds the whole name. In a view of icons
+  alone the fact is on the hover plate. Tests `DeskThingCellTests.S21770_`.
+- **[S-21771]** **A desktop icon warns by weight and level, a list widget's cell by the value's colour** ([S-19941]): coloured text dies
+  on a wallpaper, so a nearly full drive's and a low battery's words are semibold in the name's own ink.
+- **[S-21772]** **The level** stands 2 under the words, 4 high, as wide as the picture (beside a name to 8 before the edge): a drive's
+  what is used, a battery's what is left. On the wallpaper it brings its own ground, the same in either theme (a dark bed, a light
+  hairline, the dark theme's accent, caution and critical); in a fence's cell it stands on the theme's rail. No value, no level.
+  Tests `DeskThingCellTests.S21770_`.
+- **[S-21773]** **Away**: the picture is faded as a cut icon's ([S-5605]), also where a drag or a rolled-up fence draws it small, the
+  words say why and there is no level; the name and the words are never faded. A share out of reach has Windows' own crossed
+  picture, at full strength.
+- **[S-21774]** **In a fence's List** the row is the list's: at 30 high the fact stands at its right end and the level from 360 wide,
+  in taller rows the fact is a second line and the level stands from 240 wide, its accent quieter than a warning. Tests
+  `DeskThingCellTests.S21774_`.
+- **[S-21775]** **A device's picture** is one of eight drawn ones (`Assets/devices`: headphones, mouse, keyboard, pen, controller, phone,
+  watch) for what it is, not the user's model; one of no known kind has a plain device's (`device.svg`), drawn as the others, never a glyph on a plate. A picture or
+  an emoji the user gave wins. A drive has the shell's own icon.
 - **[S-13019]** **A fence's items stand as the free icons do** (the owner, 2026-11-19: "the fence items should also not have
   any additionaly spacing to the outside, the selection should look the same and the behaviour should be made similar to
   how the desktop icons behave"): they are desktop icons, each in the icon box of the fence's own item size and style

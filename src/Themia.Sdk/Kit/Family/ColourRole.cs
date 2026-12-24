@@ -76,6 +76,21 @@ public enum ColourRole
     /// <summary>[S-6733] The shadow under <see cref="OnWallpaper"/>, so the name reads on a light or busy wallpaper too.</summary>
     OnWallpaperShadow,
 
+    /// <summary>[S-21772] The bed of a level on the wallpaper: it brings its own ground, the same in either theme.</summary>
+    OnWallpaperBed,
+
+    /// <summary>[S-21772] The hairline round that bed, so it stands on a dark wallpaper too.</summary>
+    OnWallpaperEdge,
+
+    /// <summary>[S-21772] A level's fill on its bed: <see cref="Accent"/> as the dark theme has it, in either theme.</summary>
+    OnWallpaperAccent,
+
+    /// <summary>[S-21772] <see cref="Caution"/> on the bed, the dark theme's.</summary>
+    OnWallpaperCaution,
+
+    /// <summary>[S-21772] <see cref="Critical"/> on the bed, the dark theme's.</summary>
+    OnWallpaperCritical,
+
     /// <summary>
     /// [S-18716] The ground under parts that stand over a picture (the picture base's chip and its foot item over the picture):
     /// the card's own ground in the theme, nearly opaque, so the family's text keeps its contrast on any picture and the item
@@ -124,6 +139,11 @@ public static class ColourRoles
         [ColourRole.ControlStrongStroke] = "ControlStrongStrokeColorDefaultBrush",
         [ColourRole.OnWallpaper] = "ThemiaOnWallpaperBrush",
         [ColourRole.OnWallpaperShadow] = "ThemiaOnWallpaperShadowBrush",
+        [ColourRole.OnWallpaperBed] = "ThemiaOnWallpaperBedBrush",
+        [ColourRole.OnWallpaperEdge] = "ThemiaOnWallpaperEdgeBrush",
+        [ColourRole.OnWallpaperAccent] = OnWallpaperPrefix + "AccentFillColorDefaultBrush",
+        [ColourRole.OnWallpaperCaution] = OnWallpaperPrefix + "SystemFillColorCautionBrush",
+        [ColourRole.OnWallpaperCritical] = OnWallpaperPrefix + "SystemFillColorCriticalBrush",
         [ColourRole.Scrim] = "ThemiaScrimBrush",
         [ColourRole.Gain] = "SystemFillColorSuccessBrush",
         [ColourRole.CriticalGround] = "SystemFillColorCriticalBackgroundBrush",
@@ -153,6 +173,9 @@ public static class ColourRoles
     /// tokens reach the widgets and never the shell's pages, which draw Windows' brushes by their plain keys.
     /// </summary>
     public const string FamilyPrefix = "Themia.Family/";
+
+    /// <summary>[S-21772] The prefix of a theme resource as the dark theme has it whatever the theme: what stands on the wallpaper's dark bed.</summary>
+    public const string OnWallpaperPrefix = "Themia.OnWallpaper/";
 
     /// <summary>[S-2134] The roles whose widget brushes the look tokens recolour (<see cref="FamilyPrefix"/>).</summary>
     public static bool IsTokened(ColourRole role) => role is ColourRole.TextPrimary or ColourRole.TextSecondary or ColourRole.TextTertiary

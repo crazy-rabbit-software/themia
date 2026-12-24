@@ -36,6 +36,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         "ownSelected", "ownInactive", "ownFocus", "ownEditing", "ownDropTarget",
         "drive", "driveSystem", "driveFull", "driveShare", "driveAway", "driveSelected", "driveWaiting",
         "device", "deviceLow", "deviceNoReading", "deviceAway", "deviceLongName", "deviceWaiting",
+        "deviceMouse", "deviceKeyboard", "devicePen", "deviceController", "devicePhone", "deviceWatch", "deviceUnknown", "deviceCharging", "driveShareAway", "driveEditing",
     ];
 
     public async Task ShowPreviewStateAsync(string state)
@@ -123,7 +124,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 ShowOwn(_ => { });
                 break;
             // ---- a drive, a device ([S-21760]) ----
-            case "drive" or "driveSelected":
+            case "drive" or "driveSelected" or "driveEditing":
                 ShowDrive(new DriveEntry(@"E:\", VolumeKind.Removable, DriveState.Ready, "Photos", "exFAT", 128_000_000_000, 41_000_000_000));
                 break;
             case "driveSystem":
@@ -153,6 +154,34 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
             case "deviceAway":
                 ShowDevice("Headphones", BluetoothDeviceKind.Audio, connected: false, null);
                 break;
+            case "deviceMouse":
+                ShowDevice("Travel mouse", BluetoothDeviceKind.Mouse, connected: true, 64);
+                break;
+            case "deviceKeyboard":
+                ShowDevice("Keychron K3", BluetoothDeviceKind.Keyboard, connected: true, 46);
+                break;
+            case "devicePen":
+                ShowDevice("Surface Slim Pen 2", BluetoothDeviceKind.Pen, connected: true, 18);
+                break;
+            case "deviceController":
+                ShowDevice("Xbox Wireless Controller", BluetoothDeviceKind.Gamepad, connected: true, 71);
+                break;
+            case "devicePhone":
+                ShowDevice("Pixel 8", BluetoothDeviceKind.Phone, connected: false, null);
+                break;
+            case "deviceWatch":
+                ShowDevice("Pixel Watch", BluetoothDeviceKind.Watch, connected: true, 55);
+                break;
+            case "deviceUnknown":
+                ShowDevice("Scale", BluetoothDeviceKind.Unknown, connected: true, 90);
+                break;
+            case "deviceCharging":
+                var reading = new DeviceBatteryReading("sample-pad", "Controller", DeviceKind.Gamepad, 63, DeviceBatterySource.GameController, Charging: true);
+                ShowThing(DeskThings.Of([reading], reading.Id)!, thing => DeskThings.Battery(Strings.Current, thing, new DeviceBatterySnapshot(DeviceBatteryStatus.Ok, [reading])));
+                break;
+            case "driveShareAway":
+                ShowDrive(new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media"));
+                break;
             case "deviceLongName":
                 ShowDevice("Noise cancelling headphones of the meeting room on floor two", BluetoothDeviceKind.Audio, connected: true, 64);
                 break;
@@ -166,10 +195,10 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 return;
         }
 
-        _fixture.Selected = state is "selected" or "selectedHover" or "inactive" or "focus" or "editing" or "editingLong" or "ownSelected" or "ownInactive" or "ownFocus" or "ownEditing" or "driveSelected";
+        _fixture.Selected = state is "selected" or "selectedHover" or "inactive" or "focus" or "editing" or "editingLong" or "ownSelected" or "ownInactive" or "ownFocus" or "ownEditing" or "driveSelected" or "driveEditing";
         _fixture.Inactive = state is "inactive" or "ownInactive";
         _fixture.Focused = state is "focus" or "ownFocus";
-        _fixture.Renaming = state is "editing" or "editingLong" or "ownEditing";
+        _fixture.Renaming = state is "editing" or "editingLong" or "ownEditing" or "driveEditing";
         _fixture.DropTarget = state is "dropTarget" or "ownDropTarget";
         _fixture.Faded = state is "cut" or "hidden";
         _hovered = state is "hover" or "selectedHover";
