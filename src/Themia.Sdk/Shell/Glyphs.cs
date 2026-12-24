@@ -193,9 +193,10 @@ public static class Glyphs
     public static readonly string Watch = From(0xE916);
     public static readonly string Devices = From(0xE772);
 
-    // [S-2416] [S-2433] The system details' list rows: an adapter by kind, a program without an icon.
+    // [S-2416] [S-2433] The system details' list rows: an adapter by kind, a program without an icon (a window:
+    // the app tiles of U+ECAA read as a letter at 16).
     public static readonly string Ethernet = From(0xE839);
-    public static readonly string Program = From(0xECAA);
+    public static readonly string Program = From(0xE737);
 
     // [S-3902] The quick-setting toggles, as Windows 11's own quick settings draw them (Karpo's set).
     public static readonly string Wifi = From(0xE701);

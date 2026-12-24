@@ -6169,7 +6169,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
   items; under that its kind hands over words and the box picks the form. Word (under 60 wide, or under 200 x 54): the answer, or its
   figure alone, in the middle. Line (under 54 high): the answer, the first item, its end. Stamp (under 110 wide): the figure over its word,
   or a picture over a name. Strip (under 100 high) and Tile (110 to 159 wide): the answer, the first item, its second line, in a tile the
-  items after it, no more than the list of that height shows, as the equals of the first: its step and its colour. In a card of one line the first item's
+  items after it, no more than the list of that height shows, as the equals of the first: its step and its colour, as far apart as the list's rows where the tile has the room. In a card of one line the first item's
   second line stands behind its name, from where 120 of a name and 96 of the words fit (a sentence keeps the line). A list with no answer (people, copied texts) says its first item. Tests `ListFaceTests.S22110_`.
 - **[S-22111]** **A box that contains another says all it says**, across the forms and into the list. A part comes at a
   box and stays; no length of a text takes it away: an answer keeps room for two digits, the end of an item stands only from the width its
@@ -17336,7 +17336,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   A fact that stands whole goes before one that would be cut, and one is cut only where its first word stands whole; a figure, an address or a number to call
   (`ItemFact.Uncut`) is never cut, in a line either. A cell is never wider than its card: its words end in the cell. Where the card is lower than its one line of
   cells, the cells are as low as the card: the facts leave, a figure's bar, a name's second line; then the picture is 16, then it leaves. The name and the
-  figure stay. Tests `ListItemTests.S21604_`, `RowNarrowTests.S21604_`.
+  figure stay. Beside, in a card narrower than its cells, the picture is 32, then 16 (a person's leaves), where the words would keep less than 96. Tests `ListItemTests.S21604_`, `RowNarrowTests.S21604_`.
   Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
 - **[S-21605]** **A graph under a list** (`ItemList.Graph`, `ItemLayout.GraphRoom`): a List in one column whose items all stand whole, with 80 or more
   left under the last; at most 170, at the card's foot, edge to edge.

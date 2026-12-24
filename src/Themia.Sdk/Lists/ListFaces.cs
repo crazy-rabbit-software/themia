@@ -563,8 +563,11 @@ public static class ListFaces
                 y += second;
             }
 
+            // The names after it stand as far apart as the list's rows where the tile has the room, so its foot is not left empty.
+            var apart = others == 0 ? 0 : Math.Clamp(Math.Floor((room - y - (others * Tall(step))) / others), 0, Math.Max(0, face.Row - Tall(step)));
             for (var i = 0; i < others; i++)
             {
+                y += apart;
                 pieces.Add(new ListFacePiece(ListFaceAt.Other, new GraphBox(text, y, right - text, Tall(step)), Fact(face.Others[i]), step with { SemiBold = false }, Index: i));
                 y += Tall(step);
             }

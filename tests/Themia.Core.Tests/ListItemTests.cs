@@ -779,6 +779,18 @@ public sealed class ListItemTests
     }
 
     [Fact]
+    public void S21604_a_card_narrower_than_its_cells_beside_keeps_the_name_before_the_picture()
+    {
+        var icon = ItemCells.Icons(DesktopIconSize.Large, DesktopIconLayout.Beside, value: false).Icon!;
+        ItemRowLay At(double width, string? monogram) => ItemRows.Cell(new Item("a", "Alex Morgan", new ItemLead("", Key: "a", Monogram: monogram)), icon, width, icon.Cell.Height, Measure);
+
+        Assert.Equal((48.0, 32.0), (At(200, "AM").Lead!.Value.Width, At(170, "AM").Lead!.Value.Width));
+        Assert.Null(At(120, "AM").Lead);
+        Assert.Equal(12, At(120, "AM")[ItemPieceAt.Name]!.Box.X);
+        Assert.Equal(16, At(120, null).Lead!.Value.Width);
+    }
+
+    [Fact]
     public void S21606_a_narrow_tables_reading_loses_its_bar_before_its_figure_and_before_another_column_comes()
     {
         (ItemField Field, double Widest)[] fields = [(new(ItemPart.Title), 110), (new(ItemPart.End, Right: true) { Bare = 40 }, 88), (new(ItemPart.Subtitle), 60)];
