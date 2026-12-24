@@ -239,7 +239,7 @@ public sealed class ListItemTests
         {
             var lay = Lay(long_, ItemDensity.Dense, width);
             Assert.Equal(width - 12.0, lay[ItemPieceAt.SecondEnd]!.Box.X + lay[ItemPieceAt.SecondEnd]!.Box.Width);
-            Assert.True(lay[ItemPieceAt.Second] is not { } left || left.Box.X + left.Box.Width + 12 <= lay[ItemPieceAt.SecondEnd]!.Box.X);
+            Assert.True(lay[ItemPieceAt.Second] is not { } left || left.Box.X + left.Box.Width + 8 <= lay[ItemPieceAt.SecondEnd]!.Box.X);
         }
 
         Assert.Equal("Northwind Traders International", Lay(long_, ItemDensity.Dense, 240)[ItemPieceAt.Second]?.Words.Text);

@@ -48,13 +48,13 @@ public sealed class ContactItemsTests
     }
 
     [Fact]
-    public void S16972_beside_the_whole_address_stands_what_fits_whole_the_company_before_the_job_else_the_shorter_cut()
+    public void S16972_beside_the_whole_address_stands_what_fits_whole_the_company_before_the_job_else_neither()
     {
-        // Text from 52 to the right inset, the address 102 wide, 12 between.
+        // Text from 52 to the right inset, the address 102 wide, 8 between.
         Assert.Equal("Lumen Labs", Says(Ana, ItemDensity.Dense, 300)[ItemPieceAt.Second]);
         Assert.Equal("Clerk", Says(Ana with { JobTitle = "Clerk", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 300)[ItemPieceAt.Second]);
-        var cut = Says(Ana with { JobTitle = "Principal product designer", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 240);
-        Assert.Equal("Principal product designer", cut[ItemPieceAt.Second]);
+        var cut = Says(Ana with { JobTitle = "Principal product designer", Company = "The Northwind Traders Association" }, ItemDensity.Dense, 280);
+        Assert.DoesNotContain(ItemPieceAt.Second, cut.Keys);
         Assert.Equal("ana@lumen.example", cut[ItemPieceAt.SecondEnd]);
     }
 
@@ -87,6 +87,25 @@ public sealed class ContactItemsTests
         Assert.Equal(["Ana Silva", "ana@lumen.example"], Says(Ana with { Phone = null }, ItemDensity.Dense, 239).Values);
         Assert.Equal(["Ana Silva", "Lumen Labs", "+41 44 555 01 14"], Says(Ana, ItemDensity.Regular, 239).Values);
         Assert.Equal(["Ana Silva", "Design lead", "+41 44 555 01 14"], Says(Ana with { Company = null }, ItemDensity.Regular, 239).Values);
+    }
+
+    [Fact]
+    public void S16972_a_wider_card_never_cuts_a_name_to_say_the_number_beside_it()
+    {
+        // At 240 and 250 the number beside the name left "Alex Mor...".
+        var alex = new Contact { Id = "3", Name = "Alex Morgan", Company = "Lumen Labs", Email = "alex.morgan@lumen.example", Phone = "+41 44 555 01 10" };
+        foreach (var density in new[] { ItemDensity.Dense, ItemDensity.Regular })
+        {
+            var item = ContactItems.Item(alex, new ContactsConfig { Density = density });
+            foreach (var width in Enumerable.Range(110, 400))
+            {
+                var name = ItemRows.Lay(item, item.Lines!, density, width, ItemLayout.RowNatural(density), Measure)[ItemPieceAt.Name]!;
+                Assert.True(name.Box.Width >= Measure.Of(name.Words, name.Step), $"{density} at {width}");
+            }
+        }
+
+        Assert.Equal(["Alex Morgan", "+41 44 555 01 10"], Says(alex, ItemDensity.Dense, 250).Values);
+        Assert.Contains(ItemPieceAt.End, Says(alex, ItemDensity.Dense, 300).Keys);
     }
 
     [Fact]
