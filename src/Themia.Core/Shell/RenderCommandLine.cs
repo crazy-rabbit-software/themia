@@ -40,6 +40,12 @@ public static class RenderCommandLine
     /// <summary>The command threw: no verdict.</summary>
     public const int Crashed = 2;
 
+    /// <summary>[S-14340] A batch that a job ran past its timeout: it ended there, the jobs after it not begun.</summary>
+    public const int BatchTimedOut = 3;
+
+    /// <summary>[S-14340] A batch that came to its end with at least one job failed; the others' pictures are written (4 and 5 are the showcase's own).</summary>
+    public const int BatchFailed = 6;
+
     /// <summary>The command line was wrong (an unknown name, a missing argument): nothing ran (BSD's EX_USAGE).</summary>
     public const int UsageError = 64;
 
@@ -122,5 +128,5 @@ public static class RenderCommandLine
     /// while it ran (a layout cycle is one), whatever the command made of its own run; else the command's own. The app
     /// keeps its desktop alive over such a throw, so a render would otherwise draw a half-laid card and call it drawn.
     /// </summary>
-    public static int Outcome(int code, int unhandled) => unhandled > 0 && code is Passed or Failed ? Crashed : code;
+    public static int Outcome(int code, int unhandled) => unhandled > 0 && code is Passed or Failed or BatchFailed ? Crashed : code;
 }

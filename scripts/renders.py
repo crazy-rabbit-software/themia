@@ -164,14 +164,20 @@ class Result:
     output: str = ''
     timed_out: bool = False
     crashed: str = ''  # why the process ended under this job, when it did
+    failed: bool = False  # the batch said so, whatever files the job left
 
     @property
     def drawn(self):
-        return os.path.exists(self.png)
+        return not self.failed and os.path.exists(self.png)
+
+    @property
+    def why(self):
+        """Why there is no picture: how its process ended, else the last line the render said."""
+        return self.crashed or (self.output.strip().splitlines() or [''])[-1]
 
     @property
     def laid_out(self):
-        return os.path.exists(self.layout)
+        return not self.failed and os.path.exists(self.layout)
 
 
 class Renders:
@@ -334,7 +340,8 @@ class Renders:
 
     def _run(self, chunk, finished):
         """One chunk through batch processes: a job past its timeout, or a process that dies under one, costs that
-        job alone; the rest go on in a new process."""
+        job alone; the rest go on in a new process. A batch that ends with failed jobs (its exit code 6) has said each job's
+        own result: those lines are read, never the code."""
         remaining = list(chunk)
         while remaining:
             with Slot(self.say):
@@ -394,7 +401,8 @@ class Renders:
                     seen.add(i)
                     current = None
                     png, layout, _ = self._paths(ids[i])
-                    result = Result(ids[i], png, layout, '\n'.join(out), timed_out=what == 'timeout')
+                    result = Result(ids[i], png, layout, '\n'.join(out), timed_out=what == 'timeout',
+                                    failed=m.group(3) == 'failed')
                     if what == 'done' and m.group(3) == 'ok':
                         self._keep(result)
                     finished(result)
@@ -545,7 +553,7 @@ def main():
         r = drawn[job]
         if not r.drawn:
             failed += 1
-            print(f'  {k} {job.label} {job.sizes}: render {"timed out" if r.timed_out else "failed"} {r.crashed}')
+            print(f'  {k} {job.label} {job.sizes}: render {"timed out" if r.timed_out else "failed"} {r.why}')
         if a.out:
             place(r, os.path.join(a.out, f'{k}.{job.label}.{n}.png'))
     print(f'renders: {len(jobs)} pictures of {len(kinds)} kinds, {renders.drawn} drawn now in {renders.seconds:.0f} s, '

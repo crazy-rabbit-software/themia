@@ -7659,8 +7659,13 @@ its own (`src/Widgets/Themia.Widget.Bluetooth`).
   render's own process, byte for byte, and the same pixels but the antialiasing of a card's rounded corners (a few rim
   pixels inside the band the gap check leaves out) and a few levels of some seams, which differ from one batch run to
   the next as well; the checks' findings are the same (`scripts/pngdiff.py`, 15 kinds). What a process takes whole
-  (the theme, `--lang`, `--icon-census`) is the batch's command line; a job naming one fails. Each job reports on
-  stdout (`batch: start <id>`, its render's lines, `batch: done <id> ok|failed`); a job still drawing at the timeout
+  (the theme, `--lang`, `--icon-census`, `--raster`, `--timeout`) is the batch's command line. A key or an option a job cannot
+  have (one of those, or one no render reads) refuses the whole file before anything is drawn: the line names the key, the job and
+  where it belongs, exit 64 (three batches had drawn nothing and exited 0). Each job reports on
+  stdout (`batch: start <id>`, its render's lines, `batch: done <id> ok|failed`); a batch with a failed job writes the others'
+  pictures and ends with `batch: failed <n> of <m>: <ids>` and exit 6 (`RenderCommandLine.BatchFailed`; it had exited 0). The file's
+  reading and the exit code: `RenderBatchFile`, tests `RenderBatchFileTests.S14340_`; `scripts/renders.py` marks the failed jobs alone,
+  tests `scripts/tests/test_renders.py`. A job still drawing at the timeout
   ends the process (`batch: timeout <id>`, exit 3), and the caller goes on in a new process from the next job, as it
   does when a job holds the UI thread and the process prints nothing more.
 - **[S-14341]** **One render pass, many judges** (`scripts/renders.py`). The item check, the gap check, the size check

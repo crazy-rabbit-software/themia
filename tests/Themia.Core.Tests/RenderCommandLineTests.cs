@@ -104,6 +104,11 @@ public sealed class RenderCommandLineTests
         Assert.Equal(RenderCommandLine.Crashed, RenderCommandLine.Outcome(RenderCommandLine.Failed, unhandled: 3));
         Assert.Equal(RenderCommandLine.Crashed, RenderCommandLine.Outcome(RenderCommandLine.Crashed, unhandled: 1));
 
+        // [S-14340] So is a batch with a failed job; one ended at a job's timeout keeps saying so.
+        Assert.Equal(RenderCommandLine.Crashed, RenderCommandLine.Outcome(RenderCommandLine.BatchFailed, unhandled: 1));
+        Assert.Equal(RenderCommandLine.BatchFailed, RenderCommandLine.Outcome(RenderCommandLine.BatchFailed, unhandled: 0));
+        Assert.Equal(RenderCommandLine.BatchTimedOut, RenderCommandLine.Outcome(RenderCommandLine.BatchTimedOut, unhandled: 1));
+
         // A wrong command line ran nothing: it stays a wrong command line.
         Assert.Equal(RenderCommandLine.UsageError, RenderCommandLine.Outcome(RenderCommandLine.UsageError, unhandled: 1));
     }

@@ -1,5 +1,4 @@
 #if DEBUG
-using System.Text.Json;
 using Themia.Core.Diagnostics;
 using Themia.Core.Shell;
 
@@ -11,30 +10,28 @@ namespace Themia.App.Shell.Gallery;
 /// <c>{"jobs": [{"id": "…", "args": ["&lt;Kind&gt;", "&lt;out.png&gt;", "--sizes", "range", …]}, …]}</c>: a job's
 /// <c>args</c> are what follows <c>--render widget</c> on its own command line, drawn by the same
 /// <see cref="WidgetRender.Render"/>, one job after another, so its PNG and layout dump are that render's. What a whole
-/// process takes (the theme, chosen before the resources load; <c>--lang</c>; <c>--icon-census</c>) is the batch's own
-/// command line, never a job's: a job naming one fails. On stdout, per job: <c>batch: start &lt;id&gt;</c>, the render's
-/// own lines, <c>batch: done &lt;id&gt; ok|failed</c>. A job still drawing at the timeout (default 120 s) prints
-/// <c>batch: timeout &lt;id&gt;</c> and ends the process (exit <see cref="TimedOut"/>): its window and services are in no
+/// process takes (the theme, chosen before the resources load; <see cref="RenderBatchFile.ProcessOptions"/>) is the batch's own
+/// command line, never a job's: a file with a key or an option nobody reads is refused by name before anything is drawn (exit
+/// <see cref="RenderCommandLine.UsageError"/>). On stdout, per job: <c>batch: start &lt;id&gt;</c>, the render's own lines,
+/// <c>batch: done &lt;id&gt; ok|failed</c>; last <c>batch: finished &lt;n&gt;</c>, or <c>batch: failed &lt;n&gt; of &lt;m&gt;: &lt;ids&gt;</c>
+/// and exit <see cref="RenderCommandLine.BatchFailed"/>. A job still drawing at the timeout (default 120 s) prints
+/// <c>batch: timeout &lt;id&gt;</c> and ends the process (exit <see cref="RenderCommandLine.BatchTimedOut"/>): its window and services are in no
 /// known state, so the caller starts a new batch from the next job (<c>scripts/renders.py</c>), as it does when a job
 /// holds the UI thread and the process prints nothing more (the caller's own watchdog kills it).
 /// </summary>
 internal static class WidgetBatch
 {
-    /// <summary>The exit code of a batch a job ran past its timeout.</summary>
-    public const int TimedOut = 3;
-
     private const string Scope = "widget-batch";
-
-    /// <summary>The options a whole process takes: never a job's.</summary>
-    private static readonly string[] ProcessOptions = ["--theme", "--lang", "--icon-census"];
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "widget-batch",
-        "<jobs.json> [--theme light|dark] [--timeout s]",
+        "<jobs.json> [--theme light|dark] [--lang xx] [--raster 100] [--icon-census] [--timeout s]",
         """
         many widget renders in one process [S-14340]: {"jobs": [{"id", "args": [<what follows --render widget>]}]}
         the checks' renders go through it (scripts/renders.py); per job "batch: start <id>", its lines, "batch: done <id> ok|failed"
+        exit 0 when every job drew; 6 when one failed, after "batch: failed <n> of <m>: <ids>" (the others' pictures are written); 3 when one ran past --timeout
+        the options above go on the command line, never into a job: a key or an option a job cannot have is an error (exit 64) and nothing is drawn
         """,
         RunAsync);
 
@@ -46,34 +43,30 @@ internal static class WidgetBatch
                 ? TimeSpan.FromSeconds(s)
                 : TimeSpan.FromSeconds(120);
 
+        var results = new List<(string Id, bool Drawn)>();
         foreach (var (id, jobArgs) in jobs)
         {
             Console.WriteLine($"batch: start {id}");
-            if (jobArgs.FirstOrDefault(a => ProcessOptions.Contains(a, StringComparer.Ordinal)) is { } option)
-            {
-                Console.WriteLine($"batch: {option} is the whole batch's, on its own command line, never a job's");
-                Console.WriteLine($"batch: done {id} failed");
-                continue;
-            }
-
             var render = Job(run, jobArgs);
             if (await Task.WhenAny(render, Task.Delay(timeout)).ConfigureAwait(true) != render)
             {
                 Log.Warn(Scope, $"job {id} still drawing after {timeout.TotalSeconds:0} s; the batch ends");
                 Console.WriteLine($"batch: timeout {id}");
-                Environment.Exit(TimedOut);
-                return TimedOut;
+                Environment.Exit(RenderCommandLine.BatchTimedOut);
+                return RenderCommandLine.BatchTimedOut;
             }
 
-            Console.WriteLine($"batch: done {id} {(await render.ConfigureAwait(true) ? "ok" : "failed")}");
+            var drawn = await render.ConfigureAwait(true);
+            results.Add((id, drawn));
+            Console.WriteLine($"batch: done {id} {(drawn ? "ok" : "failed")}");
         }
 
-        Console.WriteLine($"batch: finished {jobs.Count}");
-        return RenderCommandLine.Passed;
+        Console.WriteLine(RenderBatchFile.Summary(results));
+        return RenderBatchFile.ExitCode(results);
     }
 
     /// <summary>One job, as its own <c>--render widget</c> would draw it: a usage error fails the job, never the batch.</summary>
-    private static async Task<bool> Job(RenderRun run, string[] jobArgs)
+    private static async Task<bool> Job(RenderRun run, IReadOnlyList<string> jobArgs)
     {
         try
         {
@@ -86,52 +79,16 @@ internal static class WidgetBatch
         }
     }
 
-    /// <summary>The jobs of a batch file, or null (and why) when it is not one: refused whole, never half-read.</summary>
-    internal static List<(string Id, string[] Args)>? Read(string path, out string? problem)
+    /// <summary>The jobs of a batch file (<see cref="RenderBatchFile"/>), or null and why.</summary>
+    private static IReadOnlyList<RenderBatchJob>? Read(string path, out string? problem)
     {
-        problem = null;
-        string text;
         try
         {
-            text = File.ReadAllText(path);
+            return RenderBatchFile.Parse(File.ReadAllText(path), path, RenderBatchFile.OptionsOf(WidgetRender.Usage), out problem);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             problem = $"cannot read {path}: {ex.Message}";
-            return null;
-        }
-
-        try
-        {
-            using var document = JsonDocument.Parse(text);
-            if (document.RootElement.ValueKind != JsonValueKind.Object
-                || !document.RootElement.TryGetProperty("jobs", out var list)
-                || list.ValueKind != JsonValueKind.Array)
-            {
-                problem = $"{path} is not {{\"jobs\": [...]}}";
-                return null;
-            }
-
-            var jobs = new List<(string, string[])>();
-            foreach (var job in list.EnumerateArray())
-            {
-                if (job.ValueKind != JsonValueKind.Object
-                    || !job.TryGetProperty("id", out var id) || id.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(id.GetString())
-                    || !job.TryGetProperty("args", out var jobArgs) || jobArgs.ValueKind != JsonValueKind.Array
-                    || jobArgs.GetArrayLength() < 2 || jobArgs.EnumerateArray().Any(a => a.ValueKind != JsonValueKind.String))
-                {
-                    problem = $"job {jobs.Count} of {path} is not {{\"id\": \"…\", \"args\": [\"<Kind>\", \"<out.png>\", …]}}";
-                    return null;
-                }
-
-                jobs.Add((id.GetString()!, [.. jobArgs.EnumerateArray().Select(a => a.GetString()!)]));
-            }
-
-            return jobs;
-        }
-        catch (JsonException ex)
-        {
-            problem = $"{path} is no JSON: {ex.Message}";
             return null;
         }
     }
