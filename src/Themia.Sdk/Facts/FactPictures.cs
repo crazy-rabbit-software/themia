@@ -173,7 +173,8 @@ public static class FactPictures
                     words.Under(own.At * width, own.Label, ColourRole.TextPrimary);
                 }
 
-                foreach (var label in track.Labels)
+                // Without room for the own moment's name no other one stands in its place: a wider card has its own, and the other would go again.
+                foreach (var label in track.Own is { } named && words.Wide(named.Label) > width ? [] : track.Labels)
                 {
                     words.Under(label.At * width, label.Label, ColourRole.TextTertiary);
                 }
