@@ -20,6 +20,9 @@ public abstract record FactGraph
 /// <param name="Peak">Its highest in words ("Peak 74 %"); null: not said.</param>
 public sealed record FactHistory(MeterPlot Plot, string Label, FactWords? Peak = null) : FactGraph
 {
+    /// <summary>What the line is without how long ("CPU load"), for a card too narrow for the whole label.</summary>
+    public string? Brief { get; init; }
+
     /// <summary>The kind's own figure as a dashed hairline, on the plot's scale; null: none. The plot then states its top.</summary>
     public double? Mark { get; init; }
 

@@ -20,7 +20,7 @@ public static class FactHistories
         }
 
         var locale = Strings.Current;
-        return new FactHistory(new MeterPlot(span, top), Label(locale, what, span), Strings.Format(locale, Str.Facts_Peak, ("value", say(span.Highest))));
+        return new FactHistory(new MeterPlot(span, top), Label(locale, what, span), Strings.Format(locale, Str.Facts_Peak, ("value", say(span.Highest)))) { Brief = what };
     }
 
     /// <summary>"CPU load, last hour"; until the span is full only as long as there are readings of: "CPU load, last 12m".</summary>
