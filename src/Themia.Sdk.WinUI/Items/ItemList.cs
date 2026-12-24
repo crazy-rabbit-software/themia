@@ -702,7 +702,7 @@ public sealed partial class ItemList : Panel, IStatusRoom
 
         foreach (var line in lay.Between)
         {
-            Line(line).Measure(new Size(width, line.Height));
+            Line(line, width).Measure(new Size(width, line.Height));
         }
 
         _titles.Measure(new Size(width, lay.Header));

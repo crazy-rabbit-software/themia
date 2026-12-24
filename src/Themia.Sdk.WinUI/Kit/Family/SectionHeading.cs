@@ -26,7 +26,7 @@ public static class SectionHeading
 
     /// <summary>
     /// [S-21615] A heading with what stands behind its words (<paramref name="unit"/>, a day's date) and at its right (<paramref name="end"/>, what is under it),
-    /// both Caption on the words' base line; the end is whole, the words give way.
+    /// both Caption on the words' base line. What does not fit whole is not handed over (<c>ItemHeading.Says</c>); the words alone may be cut.
     /// </summary>
     public static Grid Make(string text, double height, bool current, string unit, string end)
     {
@@ -37,7 +37,7 @@ public static class SectionHeading
         {
             title.Inlines.Clear();
             title.Inlines.Add(Family.Run(FamilyType.BodyStrong, current ? ColourRole.TextPrimary : ColourRole.TextSecondary, text));
-            title.Inlines.Add(Family.Run(FamilyType.Caption, ColourRole.TextTertiary, "  " + unit));
+            title.Inlines.Add(Family.Run(FamilyType.Caption, ColourRole.TextTertiary, unit));
         }
 
         if (end.Length > 0)

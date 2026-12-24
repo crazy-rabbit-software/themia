@@ -17317,7 +17317,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   quieter unit, at its right what is under it: "Tomorrow", "Thu, Dec 24", "3 events") over the item that starts a group and a quiet line (20, Caption,
   tertiary, from the items' text start: "45m free", "1 more") under an item. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel
   is one line, the last turn stands the last item whole at the foot, an item walked to from below comes with its heading, no heading stands alone at the
-  foot, and no divider stands right under one. A Grid and a Horizontal list draw neither.
+  foot, and no divider stands right under one. A heading's unit and its end stand whole or not at all, the end leaving first (`ItemHeading.Says`): a date is
+  never cut, only the words are. A Grid and a Horizontal list draw neither.
 - **[S-21616]** **An event's row** (`Item.Event`): in a List the calendar's and the meetings' one event row ([S-21872]) stands in the item's box; the list keeps the
   click, the hover, the keys, the fade and the heights.
 - **[S-21617]** **Stepping through a list** (`ItemList.Top`, `CanGoBack`, `CanGoOn`, `GoTo`, `Scrolled`): a kind with a page control scrolls the list to an item, its heading
