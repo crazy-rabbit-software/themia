@@ -208,7 +208,7 @@ public sealed partial class MessageView : Panel
             _buttons.Add((SmallButton(labels[n], main), n, true));
         }
 
-        if (action.Glyph is { Length: > 0 } glyph)
+        if (MessageRules.ActionGlyph(state) is { } glyph)
         {
             var button = ControlsBlock.IconButton(glyph, action.Label, Run, main);
             button.Width = button.Height = MessageLayout.SmallActionHeight;
@@ -342,7 +342,7 @@ public sealed partial class MessageView : Panel
             _detail.Text.Length > 0 ? Wide(_detail.Text, FamilyType.Caption) : 0,
             [.. Labels(_state?.Action).Select(l => new MessageLabel(
                 ButtonWide(l, FamilyType.Body, FamilyShape.ButtonPadding), ButtonWide(l, small.Type, small.Padding)))],
-            _state?.Action?.Glyph is { Length: > 0 })
+            _state is { } shown && MessageRules.ActionGlyph(shown) is not null)
         {
             Name = _name.Text.Length > 0 ? Text(_name.Text, FamilyType.Caption) : null,
             Dash = Wide(MessageLayout.Unsaid, FamilyType.Caption),
