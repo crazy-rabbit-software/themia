@@ -273,7 +273,7 @@ public sealed class MeterLayoutTests
         var face = MeterLayout.Fit(facts, room, Ruler);
         var said = Said(face) + string.Concat(face.Parts.OfType<MeterLines>().SelectMany(l => l.Rows).Select(r => $" {r.Fact.Name} {string.Concat(r.Fact.Values.Select(v => v.Text))}"));
         var things = Things(kind).Where(t => t.Ways.Any(way => said.Contains(way, StringComparison.Ordinal))).Select(t => t.Thing).ToHashSet();
-        if (new[] { "%", "KB/s", "MB/s" }.Any(unit => said.Contains(unit, StringComparison.Ordinal)))
+        if (new[] { "%", "KB/s", "MB/s" }.Any(unit => said.Contains(unit, StringComparison.Ordinal)) || (facts.Directions.Count == 0 && face.Parts.OfType<MeterText>().Any(t => t.Runs[^1].Text is " M" or " K")))
         {
             things.Add("the unit");
         }
@@ -563,6 +563,30 @@ public sealed class MeterLayoutTests
 
         // One, two and three rows stood somewhere on the way.
         Assert.Superset(new HashSet<int> { 0, 1, 2, 3 }, counts);
+    }
+
+    [Fact]
+    public void S20959_in_a_low_line_the_unit_is_said_shorter_before_the_name_goes()
+    {
+        foreach (var facts in new[] { DiskRead, DiskRead with { Title = "Disk write (C:)", ShortTitles = ["Write (C:)", "Write"], Figure = Rate("3.1") } })
+        {
+            foreach (var h in new[] { 20.0, 30 })
+            {
+                var (named, whole) = (false, false);
+                for (var w = 40.0; w <= 200; w++)
+                {
+                    var texts = MeterLayout.Fit(facts, Room(w, h), Ruler).Parts.OfType<MeterText>().ToList();
+                    var name = texts.Any(t => t.Runs[0].Text == facts.Title || facts.ShortTitles.Contains(t.Runs[0].Text));
+                    var unit = texts[^1].Runs[^1].Text == " MB/s";
+                    Assert.True(name || !named, $"{w}x{h} drops the name");
+                    Assert.True(!name || !named || unit || !whole, $"{w}x{h} drops the unit");
+                    Assert.True(name || w < 80, $"{w}x{h} has no name");
+                    (named, whole) = (name, name && unit);
+                }
+
+                Assert.True(named && whole);
+            }
+        }
     }
 
     [Fact]
