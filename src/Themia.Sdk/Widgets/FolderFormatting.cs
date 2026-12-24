@@ -80,12 +80,11 @@ public static class FolderFormatting
             FolderListingStatus.InvalidPath when problem != FolderPathProblem.None => PathMessage(locale, problem),
             _ => Strings.Get(locale, status switch
             {
-                FolderListingStatus.Loading => Str.WidgetsB_Folder_Status_Loading,
+                FolderListingStatus.Loading => Str.Shell_Fetch_Loading,
                 FolderListingStatus.Empty => Str.WidgetsB_Folder_Status_Empty,
                 FolderListingStatus.NotFound => Str.WidgetsB_Folder_Status_NotFound,
                 FolderListingStatus.NotAFolder => Str.WidgetsB_Folder_Status_NotAFolder,
                 FolderListingStatus.AccessDenied => Str.WidgetsB_Folder_Status_AccessDenied,
-                FolderListingStatus.Failed => Str.WidgetsB_Folder_Status_Failed,
                 FolderListingStatus.InvalidPath => Str.WidgetsB_Folder_Status_InvalidPath,
                 _ => Str.WidgetsB_Folder_Status_Unreadable,
             }),

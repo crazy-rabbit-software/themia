@@ -17,7 +17,7 @@
     "one": "{count} مورد دیگر در مرورگر فایل…",
     "other": "{count} مورد دیگر در مرورگر فایل…"
   },
-  "widgetsB.folder.noMatches": "چیزی در اینجا مطابقت ندارد.",
+  "widgetsB.folder.noMatches": "چیزی در اینجا مطابقت ندارد",
   "widgetsB.folder.orderAscTip": "ترتیب: الف تا ی (برای معکوس کردن کلیک کنید)",
   "widgetsB.folder.orderDescTip": "ترتیب: ی تا الف (برای معکوس کردن کلیک کنید)",
   "widgetsB.folder.recycleMany": {

@@ -16,7 +16,7 @@
   "widgetsB.folder.moreInExplorer": {
     "other": "파일 탐색기에 {count}개 더 있음…"
   },
-  "widgetsB.folder.noMatches": "일치하는 항목이 없습니다.",
+  "widgetsB.folder.noMatches": "일치하는 항목이 없습니다",
   "widgetsB.folder.orderAscTip": "순서: A에서 Z(클릭하여 반대로)",
   "widgetsB.folder.orderDescTip": "순서: Z에서 A(클릭하여 반대로)",
   "widgetsB.folder.recycleMany": {

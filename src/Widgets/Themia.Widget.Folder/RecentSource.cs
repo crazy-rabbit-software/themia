@@ -37,7 +37,6 @@ internal sealed partial class RecentSource(IWidgetHost host) : FileListSource(ho
         => status switch
         {
             FolderListingStatus.Failed => FolderStr.RecentFiles_Unreadable.Text(),
-            FolderListingStatus.Loading => Str.Shell_Fetch_Loading.Text(),
             _ => base.Reason(status),
         };
 

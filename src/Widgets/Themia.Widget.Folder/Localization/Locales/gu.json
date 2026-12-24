@@ -17,7 +17,7 @@
     "one": "File Explorer માં વધુ {count}…",
     "other": "File Explorer માં વધુ {count}…"
   },
-  "widgetsB.folder.noMatches": "અહીં કંઈ મેળ ખાતું નથી.",
+  "widgetsB.folder.noMatches": "અહીં કંઈ મેળ ખાતું નથી",
   "widgetsB.folder.orderAscTip": "ક્રમ: A થી Z (ઉલટાવવા ક્લિક કરો)",
   "widgetsB.folder.orderDescTip": "ક્રમ: Z થી A (ઉલટાવવા ક્લિક કરો)",
   "widgetsB.folder.recycleMany": {

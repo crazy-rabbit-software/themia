@@ -17,7 +17,7 @@
     "one": "Altri {count} in Esplora file…",
     "other": "Altri {count} in Esplora file…"
   },
-  "widgetsB.folder.noMatches": "Nessuna corrispondenza.",
+  "widgetsB.folder.noMatches": "Nessuna corrispondenza",
   "widgetsB.folder.orderAscTip": "Ordine: A-Z (fai clic per invertire)",
   "widgetsB.folder.orderDescTip": "Ordine: Z-A (fai clic per invertire)",
   "widgetsB.folder.recycleMany": {

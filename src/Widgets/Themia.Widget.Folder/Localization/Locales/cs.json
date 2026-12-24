@@ -19,7 +19,7 @@
     "few": "Další {count} v Průzkumníkovi…",
     "other": "Dalších {count} v Průzkumníkovi…"
   },
-  "widgetsB.folder.noMatches": "Nic tady neodpovídá.",
+  "widgetsB.folder.noMatches": "Nic tady neodpovídá",
   "widgetsB.folder.orderAscTip": "Pořadí: A až Z (kliknutím obrátíš)",
   "widgetsB.folder.orderDescTip": "Pořadí: Z až A (kliknutím obrátíš)",
   "widgetsB.folder.recycleMany": {

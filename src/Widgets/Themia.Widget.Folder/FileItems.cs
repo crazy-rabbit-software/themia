@@ -198,9 +198,30 @@ public static class QueryTitle
     }
 }
 
+/// <summary>[S-22208] The way out a list's message offers.</summary>
+public enum FileWay
+{
+    None,
+
+    /// <summary>Read again.</summary>
+    Retry,
+
+    /// <summary>Choose another folder.</summary>
+    Choose,
+}
+
 /// <summary>[S-22208] What a list without files says in a card too small for its sentence, the longest first. Pure.</summary>
 public static class FileMessages
 {
+    /// <param name="status">The state the list is in.</param>
+    /// <param name="edits">The list is of folders its settings name.</param>
+    public static FileWay Way(FolderListingStatus status, bool edits) => status switch
+    {
+        FolderListingStatus.Failed => FileWay.Retry,
+        FolderListingStatus.NotFound when edits => FileWay.Choose,
+        _ => FileWay.None,
+    };
+
     public static IReadOnlyList<string> Shorter(FolderListingStatus status, bool folder) => Shorter(Strings.Current, status, folder);
 
     /// <param name="folder">The list is one folder's: an empty one is "Empty", any other has found nothing.</param>

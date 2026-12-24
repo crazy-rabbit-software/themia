@@ -169,7 +169,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   opened on without its extension, made unique ("a (2).zip", `FolderMenu.ZipName`), then renamed in place as Explorer
   does. A failure removes the half-written ZIP (its own output, nothing of the user's) and says so at the widget.
 - **[S-1334]** Every rowless state says which it is in the Status row at the top of the content ([S-6714]): the
-  folder's glyph for loading, an empty folder and "Nothing here matches." under a filter; the warning for a folder
+  folder's glyph for loading, an empty folder and "Nothing here matches" under a filter; the warning for a folder
   that cannot be read (missing, denied, not a path). A list without a file says its source's own reason (`FileListSource.Message`,
   one rule for every kind, [S-20250]): "This folder is empty" of a folder, "Nothing opened recently" of the recent files,
   "No file matches" of a query. Tests `FileListMessageTests.S1334_`.
@@ -300,9 +300,12 @@ states, edit mode leaving it inert, multi-monitor and mixed DPI.
   column's for a folder, no column of its own; Folder says the path from 560 wide where it fits. Tests `FolderFormsTests.S22206_`.
 - **[S-22207]** **A picture file leads with its picture** in a List too: a square cut from the middle with round corners. A file online only is never
   downloaded for it.
-- **[S-22208]** **A list that is read** shows its title bar alone for a second, then says that it loads. One
+- **[S-22208]** **A list that is read** shows its title bar alone for a second, then "Loading", the same word for
+  every kind. One that failed says what did in one plain sentence ("Could not read that folder", "Windows' recent items could not be read",
+  "The search failed"), never where the log is, and offers Retry, which reads it again (`FileMessages.Way`). No message ends in a full stop. One
   without files says why, in a small card in a word ("Empty", "Nothing", "Missing", "Failed"; `FileMessages`); a folder that is not there offers
-  to choose another: its settings open at the folder's line ([S-22211]). Tests `FileQueryListTests.S22208_`.
+  to choose another: its settings open at the folder's line ([S-22211]). Tests `FileQueryListTests.S22208_`, `FileItemsTests.S22208_`,
+  `FileListMessageTests.S22208_`.
 
 ## Recent files
 

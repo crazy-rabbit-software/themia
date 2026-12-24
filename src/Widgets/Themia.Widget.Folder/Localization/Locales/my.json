@@ -16,7 +16,7 @@
   "widgetsB.folder.moreInExplorer": {
     "other": "Explorer တွင် နောက်ထပ် {count} ခု…"
   },
-  "widgetsB.folder.noMatches": "ဤနေရာတွင် ကိုက်ညီသည် မရှိပါ။",
+  "widgetsB.folder.noMatches": "ဤနေရာတွင် ကိုက်ညီသည် မရှိပါ",
   "widgetsB.folder.orderAscTip": "အစီအစဉ်: A မှ Z (ပြောင်းပြန်လုပ်ရန် နှိပ်ပါ)",
   "widgetsB.folder.orderDescTip": "အစီအစဉ်: Z မှ A (ပြောင်းပြန်လုပ်ရန် နှိပ်ပါ)",
   "widgetsB.folder.recycleMany": {

@@ -19,7 +19,7 @@
     "many": "Ще {count} у Провіднику…",
     "other": "Ще {count} у Провіднику…"
   },
-  "widgetsB.folder.noMatches": "Тут нічого не відповідає.",
+  "widgetsB.folder.noMatches": "Тут нічого не відповідає",
   "widgetsB.folder.orderAscTip": "Порядок: від А до Я (клацни, щоб змінити)",
   "widgetsB.folder.orderDescTip": "Порядок: від Я до А (клацни, щоб змінити)",
   "widgetsB.folder.recycleMany": {

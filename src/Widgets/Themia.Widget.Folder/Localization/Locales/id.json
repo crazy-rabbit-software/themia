@@ -16,7 +16,7 @@
   "widgetsB.folder.moreInExplorer": {
     "other": "{count} lainnya di Explorer…"
   },
-  "widgetsB.folder.noMatches": "Tidak ada yang cocok di sini.",
+  "widgetsB.folder.noMatches": "Tidak ada yang cocok di sini",
   "widgetsB.folder.orderAscTip": "Urutan: A ke Z (klik untuk membalik)",
   "widgetsB.folder.orderDescTip": "Urutan: Z ke A (klik untuk membalik)",
   "widgetsB.folder.recycleMany": {

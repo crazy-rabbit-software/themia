@@ -19,7 +19,7 @@
     "many": "{count} więcej w Eksploratorze…",
     "other": "{count} więcej w Eksploratorze…"
   },
-  "widgetsB.folder.noMatches": "Nic tu nie pasuje.",
+  "widgetsB.folder.noMatches": "Nic tu nie pasuje",
   "widgetsB.folder.orderAscTip": "Kolejność: A do Z (kliknij, aby odwrócić)",
   "widgetsB.folder.orderDescTip": "Kolejność: Z do A (kliknij, aby odwrócić)",
   "widgetsB.folder.recycleMany": {

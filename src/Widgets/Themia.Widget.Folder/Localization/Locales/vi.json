@@ -16,7 +16,7 @@
   "widgetsB.folder.moreInExplorer": {
     "other": "Thêm {count} mục trong Explorer…"
   },
-  "widgetsB.folder.noMatches": "Không có mục nào khớp.",
+  "widgetsB.folder.noMatches": "Không có mục nào khớp",
   "widgetsB.folder.orderAscTip": "Thứ tự: A đến Z (nhấp để đảo ngược)",
   "widgetsB.folder.orderDescTip": "Thứ tự: Z đến A (nhấp để đảo ngược)",
   "widgetsB.folder.recycleMany": {

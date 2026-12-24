@@ -17,7 +17,7 @@
     "one": "{count} de plus dans l’Explorateur…",
     "other": "{count} de plus dans l’Explorateur…"
   },
-  "widgetsB.folder.noMatches": "Aucun élément ne correspond.",
+  "widgetsB.folder.noMatches": "Aucun élément ne correspond",
   "widgetsB.folder.orderAscTip": "Ordre : A à Z (cliquez pour inverser)",
   "widgetsB.folder.orderDescTip": "Ordre : Z à A (cliquez pour inverser)",
   "widgetsB.folder.recycleMany": {

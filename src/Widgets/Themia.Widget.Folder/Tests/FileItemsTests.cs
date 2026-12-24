@@ -155,6 +155,17 @@ public sealed class FileItemsTests
     }
 
     [Fact]
+    public void S22208_a_failed_list_can_be_read_again_and_one_whose_folder_is_gone_offers_another()
+    {
+        Assert.Equal(FileWay.Retry, FileMessages.Way(FolderListingStatus.Failed, edits: true));
+        Assert.Equal(FileWay.Retry, FileMessages.Way(FolderListingStatus.Failed, edits: false));
+        Assert.Equal(FileWay.Choose, FileMessages.Way(FolderListingStatus.NotFound, edits: true));
+        Assert.Equal(FileWay.None, FileMessages.Way(FolderListingStatus.NotFound, edits: false));
+        Assert.Equal(FileWay.None, FileMessages.Way(FolderListingStatus.Loading, edits: true));
+        Assert.Equal(FileWay.None, FileMessages.Way(FolderListingStatus.Empty, edits: true));
+    }
+
+    [Fact]
     public void S22204_the_phrase_counts_what_was_changed_today_and_says_nothing_of_a_day_without_a_change()
     {
         Assert.Equal(2, FilePhrases.Today([File("a", 0.3), File("b", 5, folder: true), File("d", 80)], Now));

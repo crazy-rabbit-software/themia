@@ -17,7 +17,7 @@
     "one": "{count} ακόμα στην Εξερεύνηση αρχείων…",
     "other": "{count} ακόμα στην Εξερεύνηση αρχείων…"
   },
-  "widgetsB.folder.noMatches": "Τίποτα εδώ δεν ταιριάζει.",
+  "widgetsB.folder.noMatches": "Τίποτα εδώ δεν ταιριάζει",
   "widgetsB.folder.orderAscTip": "Σειρά: Α έως Ω (κλικ για αντιστροφή)",
   "widgetsB.folder.orderDescTip": "Σειρά: Ω έως Α (κλικ για αντιστροφή)",
   "widgetsB.folder.recycleMany": {

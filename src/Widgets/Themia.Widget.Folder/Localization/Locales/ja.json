@@ -16,7 +16,7 @@
   "widgetsB.folder.moreInExplorer": {
     "other": "エクスプローラーにさらに {count} 個…"
   },
-  "widgetsB.folder.noMatches": "一致する項目はありません。",
+  "widgetsB.folder.noMatches": "一致する項目はありません",
   "widgetsB.folder.orderAscTip": "順序: A → Z (クリックで反転)",
   "widgetsB.folder.orderDescTip": "順序: Z → A (クリックで反転)",
   "widgetsB.folder.recycleMany": {

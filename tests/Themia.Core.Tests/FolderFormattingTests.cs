@@ -140,7 +140,7 @@ public class FolderFormattingTests
     [Fact]
     public void Messages_and_types_are_translated()
     {
-        Assert.Equal("Dieser Ordner ist leer.", FolderFormatting.StatusMessage(Locale.De, FolderListingStatus.Empty));
+        Assert.Equal("Dieser Ordner ist leer", FolderFormatting.StatusMessage(Locale.De, FolderListingStatus.Empty));
         Assert.Equal("MD-Datei", FolderFormatting.TypeFallback(Locale.De, "notes.md", false));
         Assert.Equal("Dateiordner", FolderFormatting.TypeFallback(Locale.De, "x", true));
     }

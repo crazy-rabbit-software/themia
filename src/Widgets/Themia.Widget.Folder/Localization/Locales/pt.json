@@ -17,7 +17,7 @@
     "one": "Mais {count} no Explorador…",
     "other": "Mais {count} no Explorador…"
   },
-  "widgetsB.folder.noMatches": "Nada aqui corresponde.",
+  "widgetsB.folder.noMatches": "Nada aqui corresponde",
   "widgetsB.folder.orderAscTip": "Ordem: A a Z (clique para inverter)",
   "widgetsB.folder.orderDescTip": "Ordem: Z a A (clique para inverter)",
   "widgetsB.folder.recycleMany": {

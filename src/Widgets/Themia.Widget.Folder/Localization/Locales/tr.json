@@ -17,7 +17,7 @@
     "one": "Dosya Gezgini'nde {count} tane daha…",
     "other": "Dosya Gezgini'nde {count} tane daha…"
   },
-  "widgetsB.folder.noMatches": "Burada eşleşen bir şey yok.",
+  "widgetsB.folder.noMatches": "Burada eşleşen bir şey yok",
   "widgetsB.folder.orderAscTip": "Sıra: A'dan Z'ye (ters çevirmek için tıklayın)",
   "widgetsB.folder.orderDescTip": "Sıra: Z'den A'ya (ters çevirmek için tıklayın)",
   "widgetsB.folder.recycleMany": {

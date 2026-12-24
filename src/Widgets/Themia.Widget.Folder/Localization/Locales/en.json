@@ -5,6 +5,7 @@
     "fileQuery.capped",
     "fileQuery.capped.tip",
     "fileQuery.desc",
+    "fileQuery.failed",
     "fileQuery.files",
     "fileQuery.files.empty",
     "fileQuery.files.invalid",
@@ -62,7 +63,7 @@
     "one": "{count} more in Explorer…",
     "other": "{count} more in Explorer…"
   },
-  "widgetsB.folder.noMatches": "Nothing here matches.",
+  "widgetsB.folder.noMatches": "Nothing here matches",
   "widgetsB.folder.orderAscTip": "Order: A to Z (click to reverse)",
   "widgetsB.folder.orderDescTip": "Order: Z to A (click to reverse)",
   "widgetsB.folder.recycleMany": {
@@ -103,6 +104,7 @@
   "fileQuery.files.invalid": "A file name cannot hold \\ / : \" < > or |",
   "fileQuery.files.tooMany": "No more than 20 patterns",
   "fileQuery.files.tooLong": "No more than 400 characters",
+  "fileQuery.failed": "The search failed",
   "fileQuery.nothing": "No file matches",
   "fileQuery.nothing.capped": "No match before the search reached its limit",
   "fileQuery.capped": "The search reached its limit: there may be more",

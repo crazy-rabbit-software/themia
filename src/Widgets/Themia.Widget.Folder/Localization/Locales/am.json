@@ -17,7 +17,7 @@
     "one": "በአሳሽ ውስጥ {count} ተጨማሪ…",
     "other": "በአሳሽ ውስጥ {count} ተጨማሪ…"
   },
-  "widgetsB.folder.noMatches": "እዚህ ምንም አይዛመድም።",
+  "widgetsB.folder.noMatches": "እዚህ ምንም አይዛመድም",
   "widgetsB.folder.orderAscTip": "ቅደም ተከተል፦ ከA እስከ Z (ለመገልበጥ ጠቅ ያድርጉ)",
   "widgetsB.folder.orderDescTip": "ቅደም ተከተል፦ ከZ እስከ A (ለመገልበጥ ጠቅ ያድርጉ)",
   "widgetsB.folder.recycleMany": {

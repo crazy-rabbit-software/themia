@@ -17,7 +17,7 @@
     "one": "एक्सप्लोरर में {count} और…",
     "other": "एक्सप्लोरर में {count} और…"
   },
-  "widgetsB.folder.noMatches": "यहाँ कुछ मेल नहीं खाता।",
+  "widgetsB.folder.noMatches": "यहाँ कुछ मेल नहीं खाता",
   "widgetsB.folder.orderAscTip": "क्रम: A से Z (उलटने के लिए क्लिक करें)",
   "widgetsB.folder.orderDescTip": "क्रम: Z से A (उलटने के लिए क्लिक करें)",
   "widgetsB.folder.recycleMany": {

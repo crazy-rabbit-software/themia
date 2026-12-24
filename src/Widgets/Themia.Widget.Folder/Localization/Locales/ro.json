@@ -18,7 +18,7 @@
     "few": "Încă {count} în Explorer…",
     "other": "Încă {count} în Explorer…"
   },
-  "widgetsB.folder.noMatches": "Nimic de aici nu corespunde.",
+  "widgetsB.folder.noMatches": "Nimic de aici nu corespunde",
   "widgetsB.folder.orderAscTip": "Ordine: A–Z (clic pentru inversare)",
   "widgetsB.folder.orderDescTip": "Ordine: Z–A (clic pentru inversare)",
   "widgetsB.folder.recycleMany": {

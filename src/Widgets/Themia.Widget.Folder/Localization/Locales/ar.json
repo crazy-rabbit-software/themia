@@ -21,7 +21,7 @@
     "many": "{count} أخرى في المستكشف…",
     "other": "{count} أخرى في المستكشف…"
   },
-  "widgetsB.folder.noMatches": "لا شيء هنا يطابق.",
+  "widgetsB.folder.noMatches": "لا شيء هنا يطابق",
   "widgetsB.folder.orderAscTip": "الترتيب: من أ إلى ي (انقر للعكس)",
   "widgetsB.folder.orderDescTip": "الترتيب: من ي إلى أ (انقر للعكس)",
   "widgetsB.folder.recycleMany": {

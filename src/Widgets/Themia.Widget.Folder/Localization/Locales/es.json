@@ -17,7 +17,7 @@
     "one": "{count} más en el Explorador…",
     "other": "{count} más en el Explorador…"
   },
-  "widgetsB.folder.noMatches": "No hay coincidencias aquí.",
+  "widgetsB.folder.noMatches": "No hay coincidencias aquí",
   "widgetsB.folder.orderAscTip": "Orden: A a Z (haz clic para invertir)",
   "widgetsB.folder.orderDescTip": "Orden: Z a A (haz clic para invertir)",
   "widgetsB.folder.recycleMany": {

@@ -17,7 +17,7 @@
     "one": "എക്സ്‌പ്ലോററിൽ {count} എണ്ണം കൂടി…",
     "other": "എക്സ്‌പ്ലോററിൽ {count} എണ്ണം കൂടി…"
   },
-  "widgetsB.folder.noMatches": "ഇവിടെ ഒന്നും പൊരുത്തപ്പെടുന്നില്ല.",
+  "widgetsB.folder.noMatches": "ഇവിടെ ഒന്നും പൊരുത്തപ്പെടുന്നില്ല",
   "widgetsB.folder.orderAscTip": "ക്രമം: A മുതൽ Z വരെ (തിരിച്ചിടാൻ ക്ലിക്ക് ചെയ്യുക)",
   "widgetsB.folder.orderDescTip": "ക്രമം: Z മുതൽ A വരെ (തിരിച്ചിടാൻ ക്ലിക്ക് ചെയ്യുക)",
   "widgetsB.folder.recycleMany": {

@@ -17,7 +17,7 @@
     "one": "{count} pa sa Explorer…",
     "other": "{count} pa sa Explorer…"
   },
-  "widgetsB.folder.noMatches": "Walang tumutugma rito.",
+  "widgetsB.folder.noMatches": "Walang tumutugma rito",
   "widgetsB.folder.orderAscTip": "Pagkakasunod: A hanggang Z (i-click para baligtarin)",
   "widgetsB.folder.orderDescTip": "Pagkakasunod: Z hanggang A (i-click para baligtarin)",
   "widgetsB.folder.recycleMany": {
