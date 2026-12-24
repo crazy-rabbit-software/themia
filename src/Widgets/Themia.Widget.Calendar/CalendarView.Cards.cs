@@ -338,30 +338,9 @@ internal sealed partial class CalendarView
     /// <summary>[S-21828] A list in <paramref name="box"/>: its lines from the box's top at their one height, the last cut by the foot, the rest scrolled to.</summary>
     private void List(CardPanel panel, GraphBox box, IReadOnlyList<(FrameworkElement Line, double Height)> lines)
     {
-        var list = new StackPanel { Width = box.Width, HorizontalAlignment = HorizontalAlignment.Left };
-        foreach (var (line, height) in lines)
-        {
-            line.Width = box.Width;
-            line.Height = height;
-            list.Children.Add(line);
-        }
-
-        var scroll = new ScrollViewer
-        {
-            Content = list,
-            VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
-            VerticalScrollMode = ScrollMode.Auto,
-            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
-            HorizontalScrollMode = ScrollMode.Disabled,
-        };
-        if (lines.Sum(l => l.Height) > box.Height)
-        {
-            var fade = new ScrollFade(scroll, list);
-            _hovers.Add(fade);
-            fade.Refresh();
-        }
-
-        panel.Stand(scroll, box);
+        var list = new CardLinesView(lines, box.Width, box.Height);
+        _hovers.Add(list);
+        panel.Stand(list, box);
     }
 
     private double HeadingHeight => 30 * Unit;

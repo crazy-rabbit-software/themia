@@ -269,7 +269,7 @@ public sealed class CalendarCardsTests
     [InlineData(60)]
     [InlineData(80)]
     [InlineData(90)]
-    public void S20611_the_smallest_forms_reach_the_edges_of_no_card_and_not_past_them(double card)
+    public void S21820_the_smallest_forms_reach_the_edges_of_no_card_and_not_past_them(double card)
     {
         var taken = Themia.Sdk.Kit.FamilySpace.TakenAt(card);
         var (at, width) = CalendarBar.OnNoCard(card + (2 * taken));
