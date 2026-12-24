@@ -17417,7 +17417,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   a run of the title's own text and shares its baseline. Test `ListItemTests.S22483_`.
 - **[S-22484]** **A title's shorter word** (`HeadView.ShortTitle`, `HeadForms.Shortens`): a kind may say one for its own title ("Air" for "Air
   quality"); it stands where the title does not fit whole, after the search and the chevron have left and before the type goes down
-  ([S-20792]). A name the user gave has none. Test `ListItemTests.S22484_`.
+  ([S-20792]). A name the user gave has none. In a rolled-up bar (`HeadForms.Up`) what left stays gone: neither the shorter word nor the
+  mark's room ([S-21130]) brings the overview or a button back. Tests `ListItemTests.S22484_`.
 - **[S-21604]** **A cell of a Grid or a Horizontal list** (`ItemRows.Cell`): the desktop icon's cell, its picture 32, 32 and 48, never more. Below: the
   name in Caption (Body in Large) on up to two lines, then a figure or facts as its size has room. Beside: the name with one, two or four facts.
   A fact that stands whole goes before one that would be cut; a figure or a number to call (`ItemFact.Uncut`) is never cut, in a line either.

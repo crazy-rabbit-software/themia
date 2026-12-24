@@ -214,4 +214,25 @@ public static class HeadForms
             ? new HeadLine(false, false, false, true, type)
             : new HeadLine(false, false, true, false, natural);
     }
+
+    /// <summary>
+    /// [S-22484] [S-21130] The line of a rolled-up bar: <see cref="Bar"/>'s own order, then the mark before the title (<paramref name="lead"/>), then the
+    /// title for the kind's shorter word, both before its type goes down. What left stays gone: neither the mark's room nor the shorter word brings the
+    /// overview or a button back.
+    /// </summary>
+    public static HeadSaid Up(double room, double title, double shorter, double parts, double search, double chevron, double overview, bool mark, bool lead)
+    {
+        var beside = room - (lead ? LeadRoom : 0);
+        if (title + parts <= beside + LayoutMath.Tolerance)
+        {
+            // The title is whole: what does not fit beside it leaves, its type stays.
+            var full = Bar(beside, title, parts, search, chevron, overview, mark);
+            var whole = full.Title && full.Type >= FamilyType.BodyStrong.FontSize;
+            return new HeadSaid(whole ? full : new HeadLine(false, false, false, true, FamilyType.BodyStrong.FontSize), -1, false, lead, false, 0);
+        }
+
+        var cut = Shortens(room, title, parts, shorter);
+        var line = Bar(room, cut ? shorter : title, parts, 0, 0, 0, mark);
+        return new HeadSaid(line.Title ? line with { Overview = false } : line, -1, cut, false, false, 0);
+    }
 }
