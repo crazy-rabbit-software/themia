@@ -11,8 +11,11 @@ namespace Themia.Widget.AirQuality;
 /// </summary>
 public static class AirSheet
 {
-    /// <summary>The band marks at a row's end and at a tile's foot, and the tile's foot itself (one Caption line).</summary>
-    public const double RowMarks = 80, TileMarks = 60, TileFoot = 16;
+    /// <summary>The band marks at a tile's foot, and the tile's foot itself (one Caption line).</summary>
+    public const double TileMarks = 60, TileFoot = 16;
+
+    /// <summary>The row of a narrow panel that holds the first fact after the index.</summary>
+    private const int FirstBeside = 2;
 
     /// <summary>The line of marks under the answer, the marks in its middle.</summary>
     public const double MarkLine = 12;
@@ -32,6 +35,8 @@ public static class AirSheet
         var facts = AirFacts.Of(air, reading);
         var coming = Texts(AirText.Coming(air, reading));
 
+        // What the reading holds beside the index, in the order of the facts: the worst pollen, the UV.
+        var besides = AirText.Besides(reading);
         var held = AirText.Held(air);
         return new AnswerSheet
         {
@@ -41,8 +46,17 @@ public static class AirSheet
             PairValue = both,
             Stack = [AnswerLine.Caption(name), AnswerLine.Strong(index), AnswerLine.Caption(word)],
 
-            // How long the word holds: never without the word.
-            StackMore = [.. AirText.EndsStacked(air).Select(line => AnswerLine.Caption(Texts(line)) with { Refers = true })],
+            // How long the word holds, never without the word; then what comes, and what else the reading holds, a name over its value.
+            StackMore =
+            [
+                .. AirText.EndsStacked(air).Select(line => AnswerLine.Caption(Texts(line)) with { Refers = true }),
+                .. AirText.ComingStacked(air).Select(line => AnswerLine.Caption(line) with { Refers = true, Row = 1 }),
+                .. facts.Today.Take(besides.Count).SelectMany((fact, i) => new[]
+                {
+                    AnswerLine.Caption(fact.Short ?? fact.Name) with { Row = FirstBeside + i, Refers = true, Over = FamilySpace.S1 },
+                    AnswerLine.Caption(Texts(fact.Values)) with { Row = FirstBeside + i, Refers = true, Role = ColourRole.TextPrimary },
+                }),
+            ],
 
             // The word on a line of its own: a long one beside the number would leave the number alone.
             TwoLines = [AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])), AnswerLine.Strong(index), AnswerLine.Caption(word)],
@@ -51,6 +65,8 @@ public static class AirSheet
                 AnswerLine.Caption(Texts([AirQualityStr.Online_Air_Label.Text(), name])),
                 AnswerLine.Title(word) with { Else = [index] },
                 .. ends.Count == 0 ? [] : new[] { AnswerLine.Caption(Texts(ends)) },
+                .. air.End is null ? [] : new[] { AnswerLine.Caption(coming) with { Row = 1 } },
+                .. besides.Select((line, i) => AnswerLine.Caption(Texts(line)) with { Row = FirstBeside + i, Refers = true }),
             ],
             TileFoot = TileFoot,
             Answer = [AirText.Answer(air, named: true)],
@@ -66,7 +82,6 @@ public static class AirSheet
             FigureLines = [indexName, AirText.IndexShort(air.Scale)],
             KeepsFigure = true,
             RowFigure = new AnswerText(new AnswerRun(index), new AnswerRun(" " + indexName, ColourRole.TextSecondary, false, AnswerType.Caption)),
-            RowMark = (RowMarks, AirMarks.Height),
             MarkLine = MarkLine,
             FigureFacts = [new FactRow(indexName, FactValue.Plain(index)) { Shorter = [AirQualityStr.Online_Air_Settings_Index_Label.Text()] }],
             Facts = columns => [.. facts.Columns(columns).Select(c => (IReadOnlyList<FactRow>)[.. c.Select(Fact)])],

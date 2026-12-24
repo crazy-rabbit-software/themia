@@ -45,7 +45,6 @@ internal sealed partial class AirQualityView : AnswerView
             () => _config.HoursInterest(OnlineCadence.Air(UpdateCadence.Current)),
             Render);
         Face.Graph = Draw;
-        Face.RowMark = Marks;
         Face.MarkLine = Marks;
         Face.TileFoot = Foot;
     }

@@ -58,7 +58,7 @@ public sealed class AirSheetTests
         ("the index's name", (plan, air, _) => Words(plan).Any(w => w == AirText.IndexShort(air.Scale) || w.Contains(AirText.IndexName(air.Scale), StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == AirText.IndexName(air.Scale)))),
         ("the pollen", (plan, _, _) => Words(plan).Any(w => w.Contains("Grass", StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name.Contains("Grass", StringComparison.Ordinal)))),
         ("the UV", (plan, _, _) => Words(plan).Any(w => w.StartsWith("UV", StringComparison.Ordinal)) || plan.Pieces.Any(p => p.Facts.Any(f => f.Name == "UV"))),
-        ("the band marks", (plan, _, _) => plan.Pieces.Any(p => p.Part is AnswerPart.RowMark or AnswerPart.MarkLine or AnswerPart.TileFoot)),
+        ("the band marks", (plan, _, _) => plan.Pieces.Any(p => p.Part is AnswerPart.MarkLine or AnswerPart.TileFoot)),
         ("that it is old", (plan, _, bar) => bar || plan.Pieces.Any(p => p.Part == AnswerPart.Stale)),
     ];
 
@@ -261,6 +261,28 @@ public sealed class AirSheetTests
     [InlineData(150, "Through Saturday")]
     public void S21238_a_narrow_card_says_how_far_unchanged_air_reaches(double width, string says)
         => Assert.Contains(says, Said(Plan(Steady(25), width, 160)), StringComparison.Ordinal);
+
+    [Fact]
+    public void S21238_a_tall_narrow_card_says_what_comes_and_what_else_the_reading_holds()
+    {
+        Assert.EndsWith("Then / moderate / Grass / Moderate / UV / Low, 1", Said(Plan(Air(25), 60, 300)), StringComparison.Ordinal);
+        Assert.EndsWith("Then moderate / Grass moderate / UV Low, 1", Said(Plan(Air(25), 110, 300)), StringComparison.Ordinal);
+        Assert.EndsWith("Grass moderate / UV Low, 1", Said(Plan(Air(25, hours: false), 110, 300)), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void S21237_the_marks_are_one_full_line_in_every_row_and_larger_card()
+    {
+        for (var width = 160; width <= 800; width += 20)
+        {
+            for (var height = 60; height <= 300; height += 10)
+            {
+                var plan = Plan(Air(25), width, height);
+                Assert.DoesNotContain(plan.Pieces, p => p.Part == AnswerPart.RowMark);
+                Assert.Equal(width - (2 * FamilySpace.S3), Assert.Single(plan.Pieces, p => p.Part == AnswerPart.MarkLine).Width);
+            }
+        }
+    }
 
     [Fact]
     public void S21238_a_tile_says_how_far_unchanged_air_reaches()

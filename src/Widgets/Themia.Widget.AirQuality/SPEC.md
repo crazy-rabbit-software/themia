@@ -54,7 +54,8 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   With no hours the line is the worst pollen, else the UV, and nothing over rows that say it. A sentence too narrow for its end
   ("Air is fair", "Hazardous air": the subject stays) leaves it to the line: with fine air what comes and when, down to "Moderate on Fri" or "Fair, 11 AM", with bad
   air how long ("Until tonight"). In a card too narrow for one line its end
-  stands on two ("Until / Fri", "Through / Sat"), both or neither. Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
+  stands on two ("Until / Fri", "Through / Sat"), both or neither;
+  a taller one adds what comes ("Then / moderate"), the worst pollen and the UV from where a panel as high has the row that says it. Every sentence is a whole translatable pattern. **A band has one name on the card**: three long ones their short
   word (Hazardous on both indexes, Risky, Very bad), the official name in the tooltip alone. The room of a wording is held for the longest
   weekday, part of the day and hour of the language (`AirText.Held`, [S-21182]): the card's form is the same on every day of the week.
 - **[S-21233]** The figure's name is "EU index" or "US index", never "EAQI" nor a range; "EU" or "US" under the figure where the line
@@ -74,7 +75,7 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   Caution, past the fourth band Critical, cut exactly where it crosses. The course begins at the dot. On the axis
   "Now", and each midnight whose day's name has its room, with a tick; a tick without a name is not drawn.
 - **[S-21237]** **The band marks** (`AirMarks`): six, 4 high, 2 apart, only the current one lit, in its band's colour. They stand at a
-  row's end, at a tile's foot and in a line of their own under the answer of every larger card, before the curve.
+  tile's foot and in one full line under the answer of every row and larger card, before the curve.
 - **[S-21238]** **The card** is the weather group's one card ([S-21180]); `AirSheet` fills it: from the number alone at 20 x 20 to the
   sentence, the facts and the curve. What a box says every box that contains it says too: the number
   from the least on, how long the air holds, and what comes after fine air, from the first that has room for it. Its title bar is the lists' and can be hidden. A reading kept
