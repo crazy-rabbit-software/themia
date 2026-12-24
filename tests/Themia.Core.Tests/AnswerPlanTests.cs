@@ -269,7 +269,10 @@ public sealed class AnswerPlanTests
             Assert.Equal((says, ColourRole.TextSecondary), (Only("From 8:12 AM").Text!.Words, Only("From 8:12 AM").Role));
         }
 
-        Assert.Contains(Lay(140, 20, Air("Friday", "Hazardous") with { Stale = "From 8:12 AM" }).Pieces, p => p.Part == AnswerPart.Stale);
+        // Beside its glyph and the card's name it is as quiet.
+        var beside = Lay(140, 20, Air("Friday", "Hazardous") with { Stale = "From 8:12 AM" }).Pieces;
+        Assert.Contains(beside, p => p.Part == AnswerPart.Stale);
+        Assert.All(beside.Where(p => p.Text is not null), p => Assert.Equal(ColourRole.TextSecondary, p.Role));
     }
 
     [Fact]
