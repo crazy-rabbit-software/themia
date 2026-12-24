@@ -9,7 +9,7 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-18649] Every kind whose items can stand as tiles (a single item's Tile base, a list's Grid) states its tiles' widest value
+/// [S-18649] Every kind whose items can stand as tiles (a list's Grid) states its tiles' widest value
 /// (WR-51: "One size per kind"), so a new kind cannot draw tiles whose value size follows the value shown.
 /// </summary>
 public sealed class TileValueTests
@@ -17,7 +17,7 @@ public sealed class TileValueTests
     /// <summary>
     /// The kinds whose widest value does not fit a tile at the smallest step: a value that wide is cut with its ellipsis.
     /// </summary>
-    private static readonly HashSet<string> Cut = new(StringComparer.Ordinal) { "networkAdapters", "sun" };
+    private static readonly HashSet<string> Cut = new(StringComparer.Ordinal) { "networkAdapters" };
 
     [Fact]
     public void S18649_every_tile_kind_states_its_widest_value()
