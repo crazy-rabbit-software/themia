@@ -20,15 +20,19 @@ public sealed class TextRuler
     private readonly Dictionary<(string Text, TypeStep Step), double> _widths = [];
     private object? _type;
 
-    public TextRuler()
+    /// <param name="figures">Whether the text it measures for is drawn with its figures all of one width (a reading's), or as they are (words).</param>
+    public TextRuler(bool figures = true)
     {
-        Family.Figures(_text);
+        if (figures)
+        {
+            Family.Figures(_text);
+        }
 
         // The width as it is: the ruler rounds once, itself.
         _text.UseLayoutRounding = false;
     }
 
-    /// <summary>The width of <paramref name="text"/> on <paramref name="step"/>, with the figures all of one width.</summary>
+    /// <summary>The width of <paramref name="text"/> on <paramref name="step"/>.</summary>
     public double Wide(string text, TypeStep step)
     {
         if (string.IsNullOrEmpty(text))

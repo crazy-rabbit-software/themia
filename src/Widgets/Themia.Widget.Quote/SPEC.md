@@ -46,7 +46,8 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   not hold it, its opening words stand, as many whole lines as there is room for over the author, an ellipsis after the last word, never
   inside one; a larger box says more of it, and the tooltip all. The opening mark, with who said it, stands only where not one line
   does (two words at least). A coming quote is whole or not there.
-- **[S-21292]** **The author never leaves before the quote's last words do**: under the quote; in a low box at the end of its last line; by
+- **[S-21292]** **The author never leaves before the quote's last words do**: under the quote, at the quote's own
+  alignment; in a low box right after its last word, never pinned to the other side: the name stands on one side in every size; by
   the surname where the name does not stand (`QuoteText.Surname`: "da Vinci"), the full name on a smaller step before the surname on a
   larger. A name is whole or not there: left out where the mark stands alone, or where the box is narrower than the surname.
 - **[S-21293]** **In a wide box the coming quotes stand beside it**, in a column of their own, while the quote keeps the larger step.

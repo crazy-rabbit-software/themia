@@ -52,7 +52,10 @@ public static class TextArrangement
     public const double OneLine = 60;
 
     /// <summary>[S-21285] The narrowest box that says how many lines are left out, and the one where that stands at the end of the last line.</summary>
-    public const double Counts = 100, CountsBeside = 120;
+    public const double Counts = 60, CountsBeside = 120;
+
+    /// <summary>[S-21283] The narrowest box that breaks a word wider than it (a link): a narrower one never draws a part of a word on a line of its own.</summary>
+    public const double Breaks = 100;
 
     /// <summary>The most lines a first line up to 40 wraps to; a larger one stands on one.</summary>
     private const int MostLead = 3;
@@ -76,7 +79,7 @@ public static class TextArrangement
         // [S-16431] No words of the person's to count: where the name and the request do not both stand, the request, else the name.
         return (In(words with { Lines = [words.Lines[^1]] }) is { LeftOut: false } asks ? asks : In(words with { Lines = [words.Lines[0]] })) with { LeftOut = true };
 
-        WordPlan In(TextWords said) => WordRules.Fitted(w, said.Bare, x =>
+        WordPlan In(TextWords said) => WordRules.Fitted(w, said.Bare, measure, x =>
         {
             var box = new Room(said, w, h, x, measure);
             return w <= 40 && h < OneLine ? box.Letter() : h < OneLine ? box.Line() : said.Headline ? box.Stack() : box.Alike();
@@ -138,18 +141,23 @@ public static class TextArrangement
 
         private WordPlan OneOf()
         {
-            var size = H < 30 || W < 60 || Measure.Wide(First, Lead(14)) > Inner ? 12 : 14;
-            var line = Line(size);
-            if (!Words.Headline && size > 12 && Line(12) is var small && More(small, line))
+            if (H < 30 || W < 60 || Measure.Wide(First, Lead(14)) > Inner)
             {
-                return small;
+                return At(12);
             }
 
-            // [S-21285] No room for the count beside the first line: under it, where the height holds both.
-            return Rest.Count > 0 && W >= Counts && line.Of("count") is null && line.LeftOut && Measure.Wide(First, Lead(size)) <= Inner && WordRules.Line(size) + WordRules.Line(12) <= Tall
+            // [S-21285] The larger step only where nothing goes for it: no line, and no count of the lines left out.
+            var line = At(14);
+            return Uncounted(line) || (!Words.Headline && More(At(12), line)) ? At(12) : line;
+
+            // No room for the count beside the first line: under it, where the height holds both.
+            WordPlan At(double size) => Line(size) is var line && Uncounted(line) && W >= Counts && Measure.Wide(First, Lead(size)) <= Inner && WordRules.Line(size) + WordRules.Line(12) <= Tall
                 ? Draw(size, 12, 0, 1, beside: false)
                 : line;
         }
+
+        /// <summary>Typed lines are left out and nothing says so.</summary>
+        private bool Uncounted(WordPlan plan) => plan.Of("count") is null && plan.All("rest").Count() < Said(Rest);
 
         private static bool More(WordPlan plan, WordPlan than) => plan.All("rest").Count() > than.All("rest").Count();
 
@@ -228,7 +236,8 @@ public static class TextArrangement
                     continue;
                 }
 
-                var tall = rest.Count == 0 ? box.Lines * WordRules.Line(size) : Charged(size, box.Lines);
+                var lines = Lines(size);
+                var tall = rest.Count == 0 ? lines * WordRules.Line(size) : Charged(size, lines);
                 foreach (var under in WordRules.Sizes.Where(s => s <= Under(size) && s >= (size >= 40 ? 14 : 12)))
                 {
                     if (rest.Any(l => Splits(l, Quiet(under))))
@@ -238,18 +247,30 @@ public static class TextArrangement
 
                     if (tall + (rest.Count > 0 ? Gap(size) + Sum(under, rest.Count) : 0) <= Tall)
                     {
-                        return Draw(size, under, rest.Count, box.Lines, beside: false);
+                        return Draw(size, under, rest.Count, lines, beside: false);
                     }
                 }
             }
 
-            // Not every line stands whole: the first keeps its step and the lines after it are counted.
-            var lead = cap >= 20 && Measure(First, Lead(20), Inner) is { Lines: 1, Broken: false } ? 20
-                : cap >= 14 && Measure(First, Lead(14), Inner) is { Lines: <= 2, Broken: false } ? 14 : 12;
-            var stacked = Counted(lead, Charged(lead, Math.Min(Lines(lead), Fit(lead))));
+            // Not every line stands whole: the lines after the first are counted, and it keeps the largest step that leaves the count its room.
+            foreach (var (lead, most) in new[] { (20.0, 1), (14, 2) })
+            {
+                if (cap < lead || Measure(First, Lead(lead), Inner) is not { Broken: false } box || box.Lines > most)
+                {
+                    continue;
+                }
 
-            // A wide low box says more with all of them on one line.
-            return lead == 20 && Line(20) is var line && More(line, stacked) ? line : stacked;
+                var stacked = Counted(lead, Charged(lead, Math.Min(Lines(lead), Fit(lead))));
+
+                // A wide low box says more with all of them on one line.
+                stacked = lead == 20 && Line(20) is var line && More(line, stacked) ? line : stacked;
+                if (!Uncounted(stacked))
+                {
+                    return stacked;
+                }
+            }
+
+            return Counted(12, Charged(12, Math.Min(Lines(12), Fit(12))));
         }
 
         /// <summary>
@@ -257,9 +278,25 @@ public static class TextArrangement
         /// wide never inside a word (a link longer than a wide card does).
         /// </summary>
         private bool Splits(string line, TypeStep step)
-            => Measure(line, step, Inner) is var box && ((step.FontSize > 14 && box.Lines > 1) || (box.Broken && (step.FontSize > 14 || W < Counts)));
+            => Measure(line, step, Inner) is var box && ((step.FontSize > 14 && box.Lines > 1) || (box.Broken && (step.FontSize > 14 || W < Breaks || !Measure(line, Quiet(12), Inner).Broken)));
 
-        private int Lines(double size) => Measure(First, Lead(size), Inner).Lines;
+        private int Lines(double size) => Head(size).Lines;
+
+        /// <summary>
+        /// [S-21284] What stands of the first line, in how many lines, before the height is asked: all of it, but in a box under 100 wide with a
+        /// word wider than its line the whole words before that one, else that word alone in one line, the engine's ellipsis at its end.
+        /// </summary>
+        private (string Text, int Lines) Head(double size)
+        {
+            var (step, box) = (Lead(size), Measure(First, Lead(size), Inner));
+            if (!box.Broken || W >= Breaks)
+            {
+                return (First, box.Lines);
+            }
+
+            return WordRules.Opening(First, step, Inner, Math.Min(MostLead, Fit(size)), Measure) is { } words
+                ? (words, Measure(words, step, Inner).Lines) : (WordRules.OneLine(First, step, Inner, Measure), 1);
+        }
 
         private int Fit(double size) => Math.Max(1, (int)Math.Floor(Tall / WordRules.Line(size)));
 
@@ -270,7 +307,7 @@ public static class TextArrangement
         private double Charged(double size, int lines)
             => size > 20 ? lines * WordRules.Line(size)
                 : size >= 20 ? lines * WordRules.Line(20)
-                : Math.Max(WordRules.Line(20), Lines(14) * WordRules.Line(14));
+                : Math.Max(WordRules.Line(20), Lines(Measure(First, Lead(14), Inner).Broken ? 12 : 14) * WordRules.Line(14));
 
         private double Sum(double size, int count) => Rest.Take(count).Sum(l => l.Length == 0 ? WordRules.Line(size) : Measure(l, Quiet(size), Inner).Lines * WordRules.Line(size));
 
@@ -326,7 +363,8 @@ public static class TextArrangement
             var counted = count is null ? 0 : Measure.Wide(count, Quiet(12));
             var gap = shown > 0 ? Gap(lead) : 0;
             var tall = (lines * step.LineHeight) + gap + Sum(under, shown);
-            var cut = WordRules.Cut(First, step, Inner, lines, Measure);
+            var said = Head(lead).Text;
+            var cut = said == First ? WordRules.Cut(First, step, Inner, lines, Measure) : said;
             var own = count is not null && !beside && tall + WordRules.Line(12) <= Tall;
             var end = count is not null && !beside && !own && shown == 0 && cut == First
                 && (lines == 1 || Words.Align == ContentAlign.Left) && Measure(First, step, Inner).Last + CountRoom(left) <= Inner;
@@ -412,8 +450,8 @@ public static class TextArrangement
 
             var all = Words.Lines;
             double[] sizes = W >= 400 && H >= 200 ? [20, 14, 12] : [14, 12];
-            var whole = W < Counts ? Math.Max(1, all.TakeWhile(l => !Measure(l, Lead(12), Inner).Broken).Count()) : all.Count;
-            var size = whole == all.Count ? sizes.FirstOrDefault(s => Heights(s, all.Count) <= Tall && (W >= Counts || !all.Any(l => Measure(l, Lead(s), Inner).Broken))) : 0;
+            var whole = W < Breaks ? Math.Max(1, all.TakeWhile(l => !Measure(l, Lead(12), Inner).Broken).Count()) : all.Count;
+            var size = whole == all.Count ? sizes.FirstOrDefault(s => Heights(s, all.Count) <= Tall && !all.Any(l => Measure(l, Lead(s), Inner).Broken && (W < Breaks || !Measure(l, Lead(12), Inner).Broken))) : 0;
             var shown = whole;
             if (size == 0)
             {
@@ -431,7 +469,7 @@ public static class TextArrangement
             var left = Said(all.Skip(shown));
             var most = Math.Max(1, (int)Math.Floor((Tall - (left > 0 ? WordRules.Line(12) : 0)) / step.LineHeight));
             var count = left > 0 && W >= Counts ? Words.More(left) : null;
-            var set = all.Take(shown).Select(l => l.Length == 0 ? 1 : Math.Min(most, Measure(l, step, Inner).Lines)).ToList();
+            var set = all.Take(shown).Select((l, i) => Math.Min(most, Set(l, i, size))).ToList();
             var y = From((set.Sum() * step.LineHeight) + (count is null ? 0 : WordRules.Line(12)));
             var parts = new List<WordPart>();
             var cut = false;
@@ -440,7 +478,7 @@ public static class TextArrangement
                 var tall = set[i] * step.LineHeight;
                 if (all[i].Length > 0)
                 {
-                    var text = WordRules.Cut(all[i], step, Inner, set[i], Measure);
+                    var text = i == 0 && Head(size).Text is var said && said != First ? said : WordRules.Cut(all[i], step, Inner, set[i], Measure);
                     cut |= text != all[i] || Measure(text, step, Inner).Broken;
                     parts.Add(new WordPart(i == 0 ? "lead" : "rest", text, step, LeadTone, X, y, Inner, tall) { Align = Words.Align, Lines = set[i] });
                 }
@@ -455,7 +493,9 @@ public static class TextArrangement
 
             return new WordPlan(parts) { LeftOut = left > 0 || cut };
 
-            double Heights(double s, int lines) => all.Take(lines).Sum(l => l.Length == 0 ? 1 : Measure(l, Lead(s), Inner).Lines) * WordRules.Line(s);
+            int Set(string line, int at, double s) => line.Length == 0 ? 1 : at == 0 ? Lines(s) : Measure(line, Lead(s), Inner).Lines;
+
+            double Heights(double s, int lines) => all.Take(lines).Select((l, i) => Set(l, i, s)).Sum() * WordRules.Line(s);
         }
     }
 }

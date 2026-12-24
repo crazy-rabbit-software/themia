@@ -12874,7 +12874,8 @@ view and `WordRuler`, its measuring). Tests: `WordArrangementTests` (Core), each
   (`TextRuler`) for a line and the text engine's own wrapping for a paragraph, so a word never overruns the box it was given. The walk
   tests hold every rule over 20 to 800 on both axes: every size a step, every part inside the box, none over another, the padding left as
   right, and a larger box never says less nor says it smaller (smaller only where the smaller box had cut the words).
-- **[S-21281]** **Insets and what is left out.** The words begin at the family's inset, 12, less in a small box (`WordRules.Side`); on a
+- **[S-21281]** **Insets and what is left out.** The words begin at the family's inset, 12, less in a small box (`WordRules.Side`), and at the
+  smaller one a narrow box may take where more is said there: a text cut in its line or broken inside a word is not said (`WordRules.Stands`); on a
   Transparent ground at the box's own edge (WR-127). The card edge to edge is the one item; it lights only where a click does something.
   Where a box leaves words out they are the item's tooltip, whole.
 
