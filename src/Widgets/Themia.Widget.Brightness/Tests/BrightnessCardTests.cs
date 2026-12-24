@@ -49,7 +49,7 @@ public sealed class BrightnessCardTests
     [Fact]
     public void S21010_every_box_holds_its_parts_on_whole_dips_none_over_another()
     {
-        foreach (var shown in new[] { Shown(Both, BrightnessScreens.All, 70, 45), Shown(Both, BrightnessScreens.All, 100), Shown(Both, BrightnessScreens.All, 70, 45, 5), Shown(Both, BrightnessScreens.All), Shown(Both) with { Pending = true } })
+        foreach (var shown in new[] { Shown(Both, BrightnessScreens.All, 70, 45), Shown(Both, BrightnessScreens.All, 100), Shown(Both, BrightnessScreens.All, 70, 45, 5), Shown(Both) with { Pending = true } })
         {
             foreach (var (width, height) in PlacedParts.Boxes())
             {
@@ -73,7 +73,6 @@ public sealed class BrightnessCardTests
             ["two alike"] = Shown(Both, BrightnessScreens.All, 70, 70),
             ["three"] = Shown(Both, BrightnessScreens.All, 70, 45, 5),
             ["three alike"] = Shown(Both, BrightnessScreens.All, 70, 70, 70),
-            ["none"] = Shown(),
             ["pending"] = Shown() with { Pending = true },
         };
         foreach (var (name, shown) in states)
@@ -100,11 +99,6 @@ public sealed class BrightnessCardTests
         if (texts.Contains(Formatting.Percent(0.7)) || texts.Contains("70"))
         {
             yield return "the level";
-        }
-
-        if (shown.Screens.Count == 0 && !shown.Pending && texts.Any(t => t is not ("Brightness" or "Screen" or "--")))
-        {
-            yield return "the reason";
         }
 
         for (var i = 1; i < plan.Levels.Count; i++)
@@ -282,18 +276,30 @@ public sealed class BrightnessCardTests
     }
 
     [Fact]
-    public void S4445_with_nothing_to_dim_the_card_says_why_and_has_no_slider()
+    public void S21011_from_600_wide_plugging_the_pc_in_moves_no_slider()
     {
-        foreach (var (width, height) in PlacedParts.Boxes())
+        for (var width = 600.0; width <= 800; width += 10)
         {
-            Assert.Equal(0, Assert.Single(Plan(width, height, Shown()).Levels).Rail.Width);
+            foreach (var height in new[] { 57.0, 60, 130 })
+            {
+                var on = Plan(width, height, Shown(Both, BrightnessScreens.All, 70)).Levels[0].Rail;
+                Assert.Equal(on, Plan(width, height, Shown(null, BrightnessScreens.All, 70)).Levels[0].Rail);
+                Assert.Equal((on.X, on.Width), (Plan(width, height, Shown() with { Pending = true }).Levels[0].Rail.X, Plan(width, height, Shown() with { Pending = true }).Levels[0].Rail.Width));
+            }
         }
+    }
 
-        Assert.Equal(["Brightness", "No screen here can be dimmed"], Texts(Plan(300, 60, Shown())));
-        Assert.Equal(["Brightness", "This screen cannot be dimmed"], Texts(Plan(300, 60, Shown(null, BrightnessScreens.ThisDisplay))));
-        Assert.Equal(["Screen", "None"], Texts(Plan(60, 60, Shown())));
-        var least = Plan(20, 20, Shown()).Levels[0];
-        Assert.Equal((0, 16.0), (least.Texts.Count, least.Glyph.Width));
+    [Fact]
+    public void S21010_a_card_at_a_scale_of_105_keeps_its_line_of_context()
+        => Assert.Equal(3, Texts(Plan(Math.Floor(300 / 1.05), Math.Floor(60 / 1.05), Shown(null, BrightnessScreens.All, 70, 45))).Count);
+
+    [Fact]
+    public void S4445_with_nothing_to_dim_the_message_base_says_why()
+    {
+        Assert.Equal(["No screen here can be dimmed", "No screen to dim", "No screen"], BrightnessCard.State(Shown())!.Wordings);
+        Assert.Equal("This screen cannot be dimmed", BrightnessCard.State(Shown(null, BrightnessScreens.ThisDisplay))!.Sentence);
+        Assert.Null(BrightnessCard.State(Shown(null, BrightnessScreens.All, 70)));
+        Assert.Null(BrightnessCard.State(Shown() with { Pending = true }));
 
         var pending = Assert.Single(Plan(300, 60, Shown() with { Pending = true }).Levels);
         Assert.Equal(["Brightness", "--"], pending.Texts.Select(t => t.Says.Text));

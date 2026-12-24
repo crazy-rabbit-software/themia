@@ -19,6 +19,7 @@ its card shows at a size, pure), `VolumeView.cs` (that card drawn by the SDK's `
   Style any more): a new one is 300 x 60, "Volume 62 %" with the output it is of, the mute at the end, the slider under them, the slider in
   the same place as Brightness's. Muted it says "Muted" and "Back to 62 %" and its slider stands at that level in the tertiary colour;
   dragged, it is heard again. Without "Allow changes" a bar stands in the slider's place, there is no button and no output is pressed.
+  From 600 wide the slider and the mute stand in the left half whether or not an app plays; the right one is what plays, empty while nothing does.
   A saved `style` is no property any more and is passed over. Tests `VolumeCardTests.S21013_`.
 - **[S-21014]** **The outputs** (only those of the audio snapshot): from two on, rows under the line from 300 x 120 (a block's from 200 x 160),
   the one in use first with a filled ring, at most four; a press makes one Windows' default as the settings do ([S-1222]). The line says
@@ -26,8 +27,8 @@ its card shows at a size, pure), `VolumeView.cs` (that card drawn by the SDK's `
 - **[S-21015]** **What is playing** (root [S-21004]): one row, "Playing", under all the outputs a card lists; where three apps or all of them fit, a row an
   app with its icon (no lead column where no app's icon is known) and its level as a bar that is only read, under the caption "Playing now" ("7 apps playing" where not all have a row); from 600 wide in the right half. With one
   output the line says how many play. The apps are read only by a card that has room to say them. Tests `VolumeCardTests.S21015_`.
-- **[S-21016]** **No level** (none connected, the chosen one gone, Core Audio not answering): the reason in the context's place, the
-  shortest way that fits, where none does the speakers' glyph, quiet, and no slider, button or row. Until Core Audio first answers the figure is "--". Tests
+- **[S-21016]** **No level** (none connected, the chosen one gone, Core Audio not answering): the message base (root [S-18670]) in place of the card, in the
+  Mixer's words ("No output device", "No output"; "Dock is not connected", "Not connected"; "Sound is not available", "Not available"; `VolumeCard.State`), "Volume: " before the sentence where the card has the room. Until Core Audio first answers the figure is "--". Tests
   `VolumeCardTests.S21016_`.
 - [S-19750], [S-19751] (one item of the bases, its Style Thin row, Row or Tile) retired by [S-21013].
 - [S-17225] (one row, Brightness's, the SDK's `LevelRow`) retired by [S-19750], that by [S-21013].

@@ -20,7 +20,7 @@ card shows at a size, pure), `BrightnessView.cs` (that card drawn by the SDK's `
   more): a new one is 300 x 60, "Brightness 70 %" over its slider. One slider sets every screen it dims ([S-4442]) and says what the
   others stand at: "Monitor 45 %", "2 screens" where they are alike, "2 others" ("1 other" once one of them has a line). A saved `style` is no property any more and is passed
   over. Tests `BrightnessCardTests.S21010_`.
-- **[S-21011]** **A slider a screen** once a second line fits (260 x 120, a block's from 200 x 150, side by side from 600 wide): each says
+- **[S-21011]** **A slider a screen** once a second line fits (260 x 120, a block's from 200 x 150, side by side from 600 wide, where one screen has the left half too, so its slider is as long on the battery as on mains): each says
   which screen it is ("Built-in", "Monitor", "Monitor 2"; where that does not stand whole "PC", "1", "2", never cut) and sets that one alone, through the same service ([S-4441]). With "Only the
   screen it's on" there is ever one. Tests `BrightnessCardTests.S21011_`.
 - **[S-21012]** **What goes with it**: under the screens, while each means something, the battery ("62% · 3h 41m left", in a
@@ -30,8 +30,8 @@ card shows at a size, pure), `BrightnessView.cs` (that card drawn by the SDK's `
 - [S-19755], [S-19756] (one item of the bases, its Style Thin row, Row or Tile) retired by [S-21010].
 - [S-17184] (one row, the SDK's `LevelRow`) retired by [S-19755], that by [S-21010].
 - [S-2152] (the level as a 28 Readout over the slider, the card 120 tall) retired by [S-17184].
-- **[S-4445]** No display has a brightness (or, with "Only the screen it's on", not that one): the reason in the context's place ("No screen
-  here can be dimmed", "This screen cannot be dimmed", the shortest way that fits), and no slider; no key or wheel moves anything. Until
+- **[S-4445]** No display has a brightness (or, with "Only the screen it's on", not that one): the message base (root [S-18670]) in place of the card ("No screen
+  here can be dimmed" or "This screen cannot be dimmed", then "No screen to dim", "No screen"; `BrightnessCard.State`); no key or wheel moves anything. Until
   the displays have been looked at the figure is "--" and no reason is said (never an empty card, never a wrong level). Tests
   `BrightnessCardTests.S4445_`.
 - **[S-4446]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it

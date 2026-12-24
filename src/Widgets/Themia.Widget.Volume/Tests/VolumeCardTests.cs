@@ -24,7 +24,7 @@ public sealed class VolumeCardTests
     ];
 
     private static ShownVolume Shown(int outputs = 2, int apps = 3, bool muted = false, bool canSet = true, AudioStatus? status = AudioStatus.Ready)
-        => new(status, 0.62, muted, canSet, "Speakers", Devices[..outputs], Apps[..apps], "Dock is not connected");
+        => new(status, 0.62, muted, canSet, "Speakers", Devices[..outputs], Apps[..apps], "Dock");
 
     private static LevelPlan Plan(double width, double height, ShownVolume shown, bool bare = false) => VolumeCard.Of(width, height, PlacedParts.Wide, bare, shown);
 
@@ -52,7 +52,7 @@ public sealed class VolumeCardTests
     [Fact]
     public void S21013_every_box_holds_its_parts_on_whole_dips_none_over_another()
     {
-        foreach (var shown in new[] { Shown(), Shown(5), Shown(1), Shown(muted: true), Shown(canSet: false), Shown(muted: true, canSet: false), Shown(apps: 0), Shown(status: AudioStatus.NoDevice), Shown(status: null) })
+        foreach (var shown in new[] { Shown(), Shown(5), Shown(1), Shown(muted: true), Shown(canSet: false), Shown(muted: true, canSet: false), Shown(apps: 0), Shown(status: null) })
         {
             foreach (var (width, height) in PlacedParts.Boxes())
             {
@@ -79,8 +79,6 @@ public sealed class VolumeCardTests
             ["muted, one output"] = Shown(1, muted: true),
             ["fixed"] = Shown(canSet: false),
             ["muted, fixed"] = Shown(muted: true, canSet: false),
-            ["none"] = Shown(status: AudioStatus.NoDevice),
-            ["missing"] = Shown(status: AudioStatus.DeviceMissing),
             ["pending"] = Shown(status: null),
         };
         foreach (var (name, shown) in states)
@@ -122,10 +120,6 @@ public sealed class VolumeCardTests
                 yield return "the level it goes back to";
             }
         }
-        else if (shown.Status is not null && texts.Any(t => t is not ("Volume" or "Sound" or "--")))
-        {
-            yield return "the reason";
-        }
 
         var outputs = Rows(plan, VolumeCard.Outputs);
         for (var i = 0; i < outputs; i++)
@@ -163,8 +157,8 @@ public sealed class VolumeCardTests
         Assert.Equal(["Volume", "Muted", "Back to " + Formatting.Percent(0.62)], level.Texts.Select(t => t.Says.Text));
         Assert.Equal((62, ColourRole.TextTertiary, true), (level.Percent, level.Role, level.Drags));
         Assert.True(Assert.Single(Plan(20, 20, Shown(muted: true)).Levels).Glyph.Width > 0);
-        Assert.Empty(Texts(Plan(44, 20, Shown(muted: true))));
-        Assert.Equal(["Muted"], Texts(Plan(80, 20, Shown(muted: true))));
+        Assert.Equal(["Muted"], Texts(Plan(44, 20, Shown(muted: true))));
+        Assert.Equal(["Volume", "Muted"], Texts(Plan(80, 20, Shown(muted: true))));
     }
 
     [Fact]
@@ -218,7 +212,6 @@ public sealed class VolumeCardTests
         Assert.Single(Plan(400, 300, Shown()).Captions);
         Assert.Equal(3, Rows(Plan(600, 200, Shown()), VolumeCard.Apps));
         Assert.Equal(1, Rows(Plan(600, 60, Shown()), VolumeCard.Playing));
-        Assert.Empty(Plan(600, 60, Shown(apps: 0)).Rows);
 
         // More apps than rows: the caption counts them.
         var many = Shown() with { Heard = [.. Enumerable.Range(1, 7).Select(i => new MixerRow("m" + i, "App " + i, null, 0.5, false, true, false, 1))] };
@@ -258,22 +251,53 @@ public sealed class VolumeCardTests
         Assert.False(VolumeCard.ReadsApps(80, 400, 1));
     }
 
-    [Theory]
-    [InlineData(AudioStatus.NoDevice, "No output device connected", "No output")]
-    [InlineData(AudioStatus.DeviceMissing, "Dock is not connected", "Not connected")]
-    [InlineData(AudioStatus.Unavailable, "Sound is not available", "No sound")]
-    public void S21016_without_a_level_the_card_says_why_and_has_no_slider(AudioStatus status, string whole, string line)
+    [Fact]
+    public void S21013_from_600_wide_the_slider_and_the_mute_stand_where_the_box_puts_them_whatever_plays()
     {
-        var plan = Plan(300, 60, Shown(status: status));
-        Assert.Equal(["Volume", whole], Texts(plan));
-        Assert.Equal((0.0, 0.0), (plan.Levels[0].Rail.Width, plan.Levels[0].Button.Width));
-        Assert.Equal([line], Texts(Plan(100, 20, Shown(status: status))));
-
-        // Where no reason fits, the glyph says that something is missing; "--" is only for a level still to come.
-        foreach (var width in status == AudioStatus.DeviceMissing ? new[] { 20.0, 80 } : [20.0])
+        foreach (var bare in new[] { false, true })
         {
-            var least = Plan(width, 20, Shown(status: status)).Levels[0];
-            Assert.Equal((0, 16.0), (least.Texts.Count, least.Glyph.Width));
+            for (var width = 600.0; width <= 800; width += 10)
+            {
+                foreach (var height in new[] { 57.0, 60, 100, 130, 300 })
+                {
+                    var on = Plan(width, height, Shown(), bare).Levels[0];
+                    foreach (var shown in new[] { Shown(apps: 0), Shown(apps: 1), Shown(1, 0), Shown(muted: true, apps: 0) })
+                    {
+                        var other = Plan(width, height, shown, bare).Levels[0];
+                        Assert.Equal((on.Rail, on.Button), (other.Rail, other.Button));
+                    }
+
+                    // Not answered yet: the bar's length is the slider's.
+                    Assert.Equal((on.Rail.X, on.Rail.Width), (Plan(width, height, Shown(status: null), bare).Levels[0].Rail.X, Plan(width, height, Shown(status: null), bare).Levels[0].Rail.Width));
+                }
+            }
         }
+
+        Assert.Empty(Plan(600, 60, Shown(apps: 0)).Rows);
+    }
+
+    [Fact]
+    public void S21013_a_card_at_a_scale_of_105_keeps_its_line_of_context()
+        => Assert.Equal(["Volume", Formatting.Percent(0.62), "Speakers"], Texts(Plan(Math.Floor(300 / 1.05), Math.Floor(60 / 1.05), Shown())));
+
+    [Theory]
+    [InlineData(AudioStatus.NoDevice, "No output device", "No output")]
+    [InlineData(AudioStatus.DeviceMissing, "Dock is not connected", "Not connected")]
+    [InlineData(AudioStatus.Unavailable, "Sound is not available", "Not available")]
+    public void S21016_without_a_level_the_message_base_says_why_in_the_mixers_words(AudioStatus status, string whole, string shorter)
+    {
+        var state = VolumeCard.State(Shown(status: status))!;
+        Assert.Equal([whole, shorter], state.Wordings);
+        Assert.Equal(status == AudioStatus.Unavailable ? StatusKind.Problem : StatusKind.Empty, state.Kind);
+
+        // No title bar says whose card it is: the sentence does, where it has the room.
+        Assert.Equal("Volume: " + whole, state.Said(Locale.En, "Volume")[0]);
+    }
+
+    [Fact]
+    public void S21016_with_a_level_or_before_the_first_answer_there_is_no_message()
+    {
+        Assert.Null(VolumeCard.State(Shown()));
+        Assert.Null(VolumeCard.State(Shown(status: null)));
     }
 }

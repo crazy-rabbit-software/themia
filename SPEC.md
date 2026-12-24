@@ -6625,7 +6625,7 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
   its whole name. A name may have shorter ways too (`Shorter`): it is said shorter before the value is, for the value is the news.
   What is read may carry a role's colour that means something (`FactValue.In`), its unit never. A bar before the value is 60 wide from 260 on, 32 under that and only without a figure. Rows stand whole or not at all;
   they are no list: no fade, no scrolling.
-- **[S-21004]** **What plays, in words** (`PlayingApps`): the apps sounding and not muted, by name, Windows' own sounds never: "Microsoft Edge
+- **[S-21004]** **What plays, in words** (`PlayingApps`): the apps sounding and not muted, by name, one at 0 % after the others, Windows' own sounds never: "Microsoft Edge
   and 2 more", "Edge and 2 more", "3 apps", the first that fits; a narrow card says the count.
 - **[S-21005]** **A part stands where the rule says** (`PlacedPanel`, `TextRuler`): the rule gives boxes in whole DIPs, a part without one is not
   drawn, and every "if it fits" measures the translated text. A text stands on whole pixels of the display with the edge
@@ -6637,13 +6637,17 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
   reading never moves a held thumb. It moves by a percent, or by the `Step` its card states (a track's 0.1).
   The square button of a line is 22 (`CardParts.Square`).
 - **[S-21007]** **A level's card** (`LevelCard`, Brightness and Volume): from its box alone, the level line (the name, its figure and its
-  context over the slider), the block in a card about as high as wide (the name, the figure large, the slider), a centred stack, one line, or the
-  figure alone; more levels and rows of facts ([S-21003]) stand under the first, whole or not at all, from 600 wide in the right half. A
+  context over the slider), the block in a card about as high as wide (the name, the figure large, the slider), a centred stack (the name over the
+  figure, a bar under them where it stands), one line, or the figure alone. The box alone picks the name's wording: it is measured with the widest figure ("100%") and
+  the muted word held, never the level or the state of the moment, and a larger box never says a shorter one: its type (Body, then Caption), its button and its form give way first. A
+  form stands by its lines' own heights with an inset over and under them, 4 at least, so a 60 high card at a scale of 1.05 (57) keeps its line and its context.
+  Muted, the word is whole at the figure's size, else at 12, else at 9, else it is the crossed speaker. From 600 wide the level has the left half whatever stands in the right one, so
+  its slider and its button never move under the hand. More levels and rows of facts ([S-21003]) stand under the first, whole or not at all, from 600 wide in the right half. A
   card that contains another says all of it, its slider and its button too, and whether a part stands never follows the level of the moment.
-  A figure alone is never at the card's edge: "100" in a 20 wide one is written in the least type (9).
-  No icon stands for the kind, its name does; only a level with nothing to set, in a card with no room for the reason, is its glyph, quiet. Tests `BrightnessCardTests`, `VolumeCardTests`.
+  No text is at the card's edge: "100" in a 20 wide one is written in the least type (9).
+  No icon stands for the kind, its name does. Nothing to set is the message base ([S-18670]) in place of the card. Tests `LevelCardTests`, `BrightnessCardTests`, `VolumeCardTests`.
 - **[S-21008]** **It is drawn as planned** (`LevelCardView`, `CardTexts`): the view stands texts, sliders, bars and rows in the plan's boxes and
-  says what was moved, held or pressed; it reads nothing. A reading never moves a held thumb.
+  says what was moved, held or pressed; it reads nothing. A kind with no level to set gives it a state (`Absent`), which it says on the message base over the whole card. A reading never moves a held thumb.
 - **[S-21580]** **A card's small table** (`CardTable`, `CardTableView`; tests `CardTableTests`): rows 30 high with their texts in columns, 12 in at both
   sides, 12 between two; a column has a stated width, its longest text's (figures all one width, the note after a text counted) or the rest; its look is Body primary, Body
   secondary, Caption secondary or a bar 4 high as wide as the column (what is over at .45 on the fill alone). A row is normal, strong (its main

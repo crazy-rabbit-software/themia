@@ -13,29 +13,29 @@ internal sealed partial class MixerSmallView : PlacedPanel
 {
     private readonly TextRuler _ruler = new();
     private readonly CardTexts _texts = new();
+    private readonly FrameworkElement _mixer = Family.Glyph(Glyphs.Mixer);
     private readonly FrameworkElement _silent = Family.Glyph(Glyphs.Speakers, role: ColourRole.TextTertiary);
     private readonly Func<MixerRow, FrameworkElement> _icon;
     private List<(string Key, FrameworkElement Icon)> _icons = [];
     private IReadOnlyList<MixerRow> _heard = [];
     private string _title = string.Empty;
-    private bool _bare;
     private bool _pictures;
 
     /// <param name="icon">An app's icon at the family's small size.</param>
     public MixerSmallView(Func<MixerRow, FrameworkElement> icon) => _icon = icon;
 
     /// <summary>Show the apps that are <paramref name="heard"/>, in the list's order; <paramref name="pictures"/> whether one of them has an icon to show.</summary>
-    public void Show(IReadOnlyList<MixerRow> heard, string title, bool bare, bool pictures)
+    public void Show(IReadOnlyList<MixerRow> heard, string title, bool pictures)
     {
-        (_heard, _title, _bare, _pictures) = (heard, title, bare, pictures);
+        (_heard, _title, _pictures) = (heard, title, pictures);
         Again();
     }
 
     protected override void Lay(double width, double height)
     {
-        var plan = MixerCard.Small(width, height, _ruler.Wide, _bare, _title, _heard.Count, _pictures);
+        var plan = MixerCard.Small(width, height, _ruler.Wide, _title, _heard.Count, _pictures);
         _texts.Draw(plan.Texts, Put);
-        Put(_silent, plan.Glyph);
+        Put(_heard.Count > 0 ? _mixer : _silent, plan.Glyph);
         for (var i = 0; i < plan.Icons.Count; i++)
         {
             Put(Icon(_heard[i]), plan.Icons[i]);

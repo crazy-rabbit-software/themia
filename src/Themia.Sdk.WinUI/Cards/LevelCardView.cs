@@ -8,13 +8,14 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.Sdk.WinUI.Cards;
 
 /// <summary>
 /// [S-21008] A level's card drawn (brightness, volume): it asks the kind's rule for the card's size and draws the plan it gives
-/// (<see cref="LevelPlan"/>), and decides nothing itself. What is dragged, pressed or picked it says by the level's number and the row's.
+/// (<see cref="LevelPlan"/>), and decides nothing itself; with no level to set it shows the message base in its place. What is dragged, pressed or picked it says by the level's number and the row's.
 /// </summary>
 public sealed partial class LevelCardView : PlacedPanel
 {
@@ -28,9 +29,6 @@ public sealed partial class LevelCardView : PlacedPanel
 
         public FontIcon Crossed { get; } = Family.Glyph(Themia.App.Shell.Glyphs.Mute);
 
-        /// <summary>Stands for a level there is nothing to set of.</summary>
-        public required FontIcon Absent { get; init; }
-
         public CardTexts Texts { get; } = new();
     }
 
@@ -42,7 +40,8 @@ public sealed partial class LevelCardView : PlacedPanel
     }
 
     private readonly Func<double, double, TextWidth, bool, LevelPlan> _rule;
-    private readonly string _absent;
+    private readonly Func<string> _name;
+    private readonly MessageView _message = new() { Margin = default };
     private readonly TextRuler _ruler = new();
     private readonly List<Level> _levels = [];
     private readonly CardTexts _captions = new();
@@ -52,10 +51,10 @@ public sealed partial class LevelCardView : PlacedPanel
     private bool _bare;
 
     /// <param name="rule">The kind's arrangement for a width and a height, with how wide a text is and whether the card is transparent.</param>
-    /// <param name="absent">The kind's glyph, quiet where there is nothing to set and no room for the reason.</param>
-    public LevelCardView(Func<double, double, TextWidth, bool, LevelPlan> rule, string absent)
+    /// <param name="name">What the widget is called: it has no title bar that says it over a message.</param>
+    public LevelCardView(Func<double, double, TextWidth, bool, LevelPlan> rule, Func<string> name)
     {
-        _absent = absent;
+        _name = name ?? throw new ArgumentNullException(nameof(name));
         _rule = rule ?? throw new ArgumentNullException(nameof(rule));
     }
 
@@ -73,6 +72,9 @@ public sealed partial class LevelCardView : PlacedPanel
 
     /// <summary>The mute button's glyph and name now.</summary>
     public Func<(string Glyph, string Name)> MuteLook { get; set; } = static () => (string.Empty, string.Empty);
+
+    /// <summary>What it says instead where there is no level to set, on the message base; null: there is one.</summary>
+    public Func<ItemListState?> Absent { get; set; } = static () => null;
 
     /// <summary>The mark before a row (<see cref="FactRow.Led"/>).</summary>
     public Func<int, int, FrameworkElement?>? Lead { get; set; }
@@ -98,7 +100,20 @@ public sealed partial class LevelCardView : PlacedPanel
     public int Levels => _plan.Levels.Count;
 
     /// <summary>What the kind says changed.</summary>
-    public void Changed() => Again();
+    public void Changed()
+    {
+        if (Absent() is { } state)
+        {
+            _message.Subject = _name();
+            _message.Show(state);
+        }
+        else if (_message.State is not null)
+        {
+            _message.Hide();
+        }
+
+        Again();
+    }
 
     /// <summary>The level whose slider or line the pointer is on; the first where it is on none.</summary>
     public int LevelAt(double x, double y)
@@ -117,6 +132,13 @@ public sealed partial class LevelCardView : PlacedPanel
 
     protected override void Lay(double width, double height)
     {
+        if (_message.State is not null)
+        {
+            _plan = new([], [], []);
+            Put(_message, new GraphBox(0, 0, width, height));
+            return;
+        }
+
         _plan = _rule(width, height, _ruler.Wide, _bare);
         for (var i = 0; i < _plan.Levels.Count; i++)
         {
@@ -151,7 +173,7 @@ public sealed partial class LevelCardView : PlacedPanel
             var slider = new LevelSlider();
             slider.Moved += value => Moved?.Invoke(i, value);
             slider.HeldChanged += held => HeldChanged?.Invoke(i, held);
-            _levels.Add(new Level { Slider = slider, Absent = Family.Glyph(_absent, role: ColourRole.TextTertiary), Mute = CardParts.Square(string.Empty, string.Empty, () => MutePressed?.Invoke()) });
+            _levels.Add(new Level { Slider = slider, Mute = CardParts.Square(string.Empty, string.Empty, () => MutePressed?.Invoke()) });
         }
 
         return _levels[index];
@@ -180,7 +202,7 @@ public sealed partial class LevelCardView : PlacedPanel
             Put(level.Mute, part.Button);
         }
 
-        Put(said.State == LevelState.None ? level.Absent : level.Crossed, part.Glyph);
+        Put(level.Crossed, part.Glyph);
     }
 
     /// <summary>The whole row is the target: a clear layer over it that lights as a list's row does.</summary>

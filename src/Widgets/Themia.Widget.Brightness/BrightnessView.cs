@@ -73,7 +73,7 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
     {
         _brightness = host.Brightness;
         _host = host;
-        _card = new LevelCardView((width, height, wide, bare) => BrightnessCard.Of(width, height, wide, bare, Shown()), Glyphs.Brightness);
+        _card = new LevelCardView((width, height, wide, bare) => BrightnessCard.Of(width, height, wide, bare, Shown()), static () => BrightnessStr.Panels_Brightness_Label.Text()) { Absent = () => BrightnessCard.State(Shown()) };
         _card.Moved += OnSliderChanged;
         _card.HeldChanged += OnHeld;
         Children.Add(_card);
@@ -184,7 +184,6 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
 
         _screens = Screens();
         Read();
-        ToolTipService.SetToolTip(this, Snapshot.Ready && _screens.Count == 0 ? (_config.Screens == BrightnessScreens.ThisDisplay ? BrightnessStr.Panels_Brightness_OwnNone : BrightnessStr.Panels_Brightness_None).Text() : null);
         _card.Changed();
     }
 

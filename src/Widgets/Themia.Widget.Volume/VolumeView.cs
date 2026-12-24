@@ -71,8 +71,9 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
     public VolumeView(IWidgetHost host)
     {
         _feed = new AudioFeed(host.Audio, OnSnapshot);
-        _card = new LevelCardView((width, height, wide, bare) => VolumeCard.Of(width, height, wide, bare, Shown()), Glyphs.Speakers)
+        _card = new LevelCardView((width, height, wide, bare) => VolumeCard.Of(width, height, wide, bare, Shown()), static () => VolumeStr.Widget_Volume_Label.Text())
         {
+            Absent = () => VolumeCard.State(Shown()),
             MuteLook = () => Current() is { } now
                 ? (AudioLook.OutputGlyph(now.Level, now.Muted), (now.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text())
                 : (Glyphs.Volume3, Str.Mixer_Mute.Text()),
@@ -181,18 +182,10 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
             _overrides = MixerRules.ReconcileOverrides(_overrides, [new MixerRow(MixerRules.MasterKey, string.Empty, null, output.Level, output.Muted, true, false, 0)]);
         }
 
-        // [S-1940] No device to set (none, the chosen one not connected, Core Audio not answering): why, whole, on hover.
-        ToolTipService.SetToolTip(this, _snapshot?.Status switch
-        {
-            AudioStatus.DeviceMissing => Missing(),
-            AudioStatus.NoDevice => VolumeStr.Volume_NoOutputConnected.Text(),
-            AudioStatus.Unavailable => VolumeStr.WidgetsC_Volume_Unavailable.Text(),
-            _ => null,
-        });
         _card.Changed();
     }
 
-    private string Missing() => VolumeStr.WidgetsC_Volume_NotConnected.Format(("device", AudioRules.DeviceName(_config.DeviceId, _snapshot?.Devices ?? [], _config.DeviceName)));
+    private string Missing() => AudioRules.DeviceName(_config.DeviceId, _snapshot?.Devices ?? [], _config.DeviceName);
 
     /// <summary>[S-21014] The outputs connected, the one in use first.</summary>
     private IReadOnlyList<AudioDevice> Outputs() => VolumeCard.Order(_snapshot?.Devices ?? [], _snapshot?.Output?.Id);
