@@ -65,7 +65,8 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
 - **[S-617]** Every state that is not a list is the kit's state panel ([S-7060], `KitStatePanel`), over
   the list's own slot above the add row: the glyph over the sentence, the Accounts link where only
   the user can mend it, and Tasks' own way out ([S-7039]: "Try again" for lists or a list that could
-  not be read, "Start a list" for a list on this PC that is gone). The panel keeps its link at every
+  not be read, "Start a list" for a list on this PC that is gone). Without a network it has the network's picture (root [S-22529]),
+  and a card without a title bar says its name with it, "Errands: No network" (root [S-22530]). Tests `TaskFreshnessTests.S617_`. The panel keeps its link at every
   size and sheds the glyph, then lines, first ([S-642]); Tasks' own host dropped the link under 140px.
 
 - **[S-7516]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
