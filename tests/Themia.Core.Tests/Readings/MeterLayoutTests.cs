@@ -257,8 +257,7 @@ public sealed class MeterLayoutTests
                     {
                         for (var j = i + 1; j < face.Parts.Count; j++)
                         {
-                            // [S-20963] A row's one graph is both directions', one drawn over the other.
-                            Assert.False(Meet(face.Parts[i].Box, face.Parts[j].Box) && !(face.Parts[i] is MeterGraph { Second: false } one && face.Parts[j] is MeterGraph { Second: true } two && one.Box == two.Box && one.Plot.Top == two.Plot.Top), $"{at}: {face.Parts[i]} and {face.Parts[j]} meet");
+                            Assert.False(Meet(face.Parts[i].Box, face.Parts[j].Box), $"{at}: {face.Parts[i]} and {face.Parts[j]} meet");
                         }
                     }
                 }
@@ -501,7 +500,7 @@ public sealed class MeterLayoutTests
                     var graphs = face.Parts.OfType<MeterGraph>().ToList();
                     Assert.True(graphs.Count is 0 or 2 && (graphs.Count > 0 || !stood || h != 60), $"{w}x{h}: {Said(face)}");
                     Assert.Equal(graphs.Count == 0 ? [] : new[] { false, true }, graphs.Select(g => g.Second));
-                    Assert.True(graphs.Count == 0 || graphs.All(g => g.Plot.Top >= facts.Directions.Max(d => d.Plot!.Span.Highest)));
+                    Assert.True(graphs.Count == 0 || (graphs is [{ Hanging: false } first, { Hanging: true } second] && first.Box with { Y = second.Box.Y } == second.Box && first.Box.Y + first.Box.Height == second.Box.Y), $"{w}x{h}");
                     stood |= h == 60 && graphs.Count > 0;
                     Assert.True(w < 390 || graphs.Count > 0, $"{w}x{h}: {Said(face)}");
                 }

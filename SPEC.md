@@ -6802,7 +6802,8 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
 - **[S-20963]** **The ladder of two directions** (`MeterLayout.Pair.cs`): side by side with a hairline between them, one under the other in a
   card from 300 high whose half has no room for all a direction can say, both always on the same step, in the same wording and with the same rows;
   an amount stands only where the legend says its span, and the peak's time joins the legend where both have room;
-  where one alone fits, the busier. In a row the room between the name and the rates holds one graph of both, on one scale, each in its shade; under
+  where one alone fits, the busier. In a row the room between the name and the rates holds one graph of both, each in its shade and up to its own
+  peak: the first stands on the middle line, the second hangs from it, so neither hides the other; under
   the name stands what carries them (`MeterFacts.Contexts`) where the graph keeps 40 beside it. The second's graph is the accent's other step ([S-20954]) and from 100 wide a dot before each label wears its graph's shade.
 - **[S-20967]** **A card without a reading says why once** (`MeterFacts.Bare`): the reason in its longest whole wording in the figure's place, at 14 in a card, 12 under
   its name in a smaller one, beside it in a line; the "--" stands only where no wording is whole, so no size is blank.

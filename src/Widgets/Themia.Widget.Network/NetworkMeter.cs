@@ -129,8 +129,9 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
             Directions = [Side(locale, new Way(locale, false, reading, sample), spans[0], others, now), Side(locale, new Way(locale, true, reading, sample), spans[1], others, now)],
             OthersTitle = NetworkStr.Styles_Network_ByConnection.Text(locale),
 
-            // The one connection that carries all of it, where the title does not name it; of several none is said for the sum.
-            Contexts = others is [{ Name: { Length: > 0 } name }] && !title.EndsWith($"({name})", StringComparison.Ordinal) ? [name] : [],
+            // The one connection that carries all of it, where the title does not name it; of several none is said for the sum. A tunnel (an
+            // adapter of no medium of its own) goes over another, so it does not count beside one that has a medium.
+            Contexts = (others.Any(i => i.Medium != AdapterMedium.Other) ? [.. others.Where(i => i.Medium != AdapterMedium.Other)] : others) is [{ Name: { Length: > 0 } name }] && !title.EndsWith($"({name})", StringComparison.Ordinal) ? [name] : [],
         };
     }
 

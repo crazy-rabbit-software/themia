@@ -57,6 +57,12 @@ public sealed class NetworkTests
         var two = Sample with { Interfaces = [.. Sample.Interfaces.Select(i => i with { SessionDown = 1 })] };
         Assert.Empty(NetworkMeter.Say(Locale.En, NetworkRole.Both, "Network", Reading(Mb, Mb), [Hour(Mb), Hour(Mb)], two, DateTimeOffset.Now).Contexts);
 
+        // A tunnel over the one connection takes nothing from its name; two connections do.
+        InterfaceRate[] tunnelled = [new("wifi", "Wi-Fi", Mb, Mb, 1, 1, AdapterMedium.Wireless), new("vpn", "Work VPN", Mb, Mb, 1, 1)];
+        string[] Under(params InterfaceRate[] all) => [.. NetworkMeter.Say(Locale.En, NetworkRole.Both, "Network", Reading(Mb, Mb), [Hour(Mb), Hour(Mb)], Sample with { Interfaces = all }, DateTimeOffset.Now).Contexts.Select(c => c.Text)];
+        Assert.Equal(["Wi-Fi"], Under(tunnelled));
+        Assert.Empty(Under([.. tunnelled, new("lan", "Ethernet", Mb, Mb, 1, 1, AdapterMedium.Ethernet)]));
+
         // [S-1193] A connection nothing went over is not listed.
         Assert.Equal([("Wi-Fi", "286 KB/s")], facts.Directions[1].Others.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
     }

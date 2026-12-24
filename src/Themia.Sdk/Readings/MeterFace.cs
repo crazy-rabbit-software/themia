@@ -31,7 +31,8 @@ public sealed record MeterText(GraphBox Box, IReadOnlyList<MeterRun> Runs, bool 
 
 /// <param name="Marked">Whether the peak's mark stands on it: it has a legend.</param>
 /// <param name="Second">Whether it is the second of two directions: drawn in the accent's other step (<see cref="ColourRole.AccentSecond"/>).</param>
-public sealed record MeterGraph(GraphBox Box, MeterPlot Plot, bool Marked, bool Second = false) : MeterPart(Box);
+/// <param name="Hanging">Whether it hangs from its top edge: the second of two directions in one graph, under the line both start from.</param>
+public sealed record MeterGraph(GraphBox Box, MeterPlot Plot, bool Marked, bool Second = false, bool Hanging = false) : MeterPart(Box);
 
 /// <summary>[S-20963] The dot before a direction's label, in the shade of its graph.</summary>
 public sealed record MeterDot(GraphBox Box, bool Second) : MeterPart(Box);
