@@ -183,7 +183,9 @@ public sealed class MusicLayoutTests
                 foreach (var (w2, h2) in new[] { (w + 10, h), (w, h + 10) }.Where(facts.ContainsKey))
                 {
                     var next = facts[(w2, h2)];
-                    var lost = said.Where(f => next.GetValueOrDefault(f.Key, -1) < f.Value).Select(f => f.Key).ToList();
+                    // [S-21092] In the least boxes the cover stands in the title's place: where the title comes, it has said what plays.
+                    var named = !said.ContainsKey("title") && next.ContainsKey("title");
+                    var lost = said.Where(f => next.GetValueOrDefault(f.Key, -1) < f.Value && !(f.Key == "Cover" && named)).Select(f => f.Key).ToList();
                     if (lost.Count > 0)
                     {
                         wrong.Add($"{style} {state} {w}x{h} -> {w2}x{h2} loses {string.Join(',', lost)}");
@@ -276,6 +278,39 @@ public sealed class MusicLayoutTests
         Assert.True(wrong.Count == 0, $"{wrong.Count}: {string.Join('\n', wrong.Take(60))}");
     }
 
+    [Theory]
+    [InlineData(MusicStyle.Side)]
+    [InlineData(MusicStyle.Cover)]
+    public void S21092_a_cover_never_cuts_the_title_nor_sets_it_smaller(MusicStyle style)
+    {
+        MusicPart[] bare = [.. All.Where(p => p != MusicPart.Cover)];
+        var wrong = new List<string>();
+        foreach (var says in new[] { Says, States["noArt"], States["stream"] })
+        {
+            for (double w = 20; w <= 800; w += 5)
+            {
+                for (double h = 20; h <= 800; h += 5)
+                {
+                    var lay = Fit(style, w, h, says);
+                    if (lay.Of(MusicSlot.Cover) is null || lay.Of(MusicSlot.Title) is not { } title)
+                    {
+                        continue;
+                    }
+
+                    var alone = Fit(style, w, h, says, bare).Of(MusicSlot.Title)!;
+                    // The Cover style says its title at 14 up to 520 wide ([S-21086]); without a picture the card is Side, at 20 from 300 x 160.
+                    var own = style == MusicStyle.Cover && says.Covered && w >= 300 && h >= 160;
+                    if ((!own && title.Step!.Value.FontSize < alone.Step!.Value.FontSize) || (Whole(alone, says.Title) && !Whole(title, says.Title)))
+                    {
+                        wrong.Add($"{style} {w}x{h}: {title.Step!.Value.FontSize} in {title.Width}, alone {alone.Step!.Value.FontSize} in {alone.Width}");
+                    }
+                }
+            }
+        }
+
+        Assert.True(wrong.Count == 0, $"{wrong.Count}: {string.Join('\n', wrong.Take(40))}");
+    }
+
     [Fact]
     public void S21082_a_track_without_a_picture_says_its_title_from_60_wide()
     {
@@ -355,8 +390,9 @@ public sealed class MusicLayoutTests
         {
             Walk(MusicStyle.Side, says, (at, lay, next, w, wider) =>
             {
-                if (wider && w >= 100 && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width)
+                if (wider && w >= 100 && lay.Spots.Max(s => s.Bottom) >= 60 && lay.Of(MusicSlot.Cover) is { } cover && next.Of(MusicSlot.Cover) is { } larger && larger.Width < cover.Width && larger.Width != 20)
                 {
+                    // Down to 20 where a larger one would cut the title.
                     wrong.Add($"{at}: {cover.Width} -> {larger.Width}");
                 }
             });
@@ -557,8 +593,8 @@ public sealed class MusicLayoutTests
         {
             var lay = Fit(MusicStyle.Side, w, h);
             Assert.NotNull(lay.Of(MusicSlot.PlayPause));
-            Assert.Equal(w >= 120, lay.Of(MusicSlot.Title) is not null);
-            Assert.NotNull(lay.Of(MusicSlot.Cover));
+            Assert.Equal(w >= 90, lay.Of(MusicSlot.Title) is not null);
+            Assert.Equal(w is < 90 or >= 190, lay.Of(MusicSlot.Cover) is not null);
 
             // Without a picture its room is the title's.
             var bare = Fit(MusicStyle.Side, w, h, States["noArt"]);
@@ -570,11 +606,11 @@ public sealed class MusicLayoutTests
     }
 
     [Theory]
-    [InlineData(20, 142)]
-    [InlineData(30, 170)]
-    [InlineData(60, 136)]
-    [InlineData(90, 136)]
-    [InlineData(100, 110)]
+    [InlineData(20, 120)]
+    [InlineData(30, 124)]
+    [InlineData(60, 100)]
+    [InlineData(90, 100)]
+    [InlineData(100, 100)]
     [InlineData(140, 100)]
     [InlineData(200, 100)]
     [InlineData(300, 90)]

@@ -125,13 +125,16 @@ public static class MusicLayout
     /// <summary>[S-21092] Where the title comes into a card: narrower there is no room for eight letters, and the cover and the button stand for the track.</summary>
     private static double Titles => CardForms.Of(90);
 
-    /// <summary>[S-21092] Where the title comes into a line under 60 high: beside a cover, and in a track without one.</summary>
-    private static double RowTitles => CardForms.Of(120);
-
+    /// <summary>[S-21092] Where the title comes into a line under 60 high in a track without a picture, which has nothing to stand in its place.</summary>
     private static double RowTitlesBare => CardForms.Of(80);
 
+    /// <summary>[S-21092] The title outranks the cover: one joins it on a line under 60 high, and on two lines, only from where a usual title stays whole beside it.</summary>
+    private static double RowCovers => CardForms.Of(190);
+
+    private static double PairCovers => CardForms.Of(140);
+
     /// <summary>[S-21092] Narrower, a title that one line of a card this wide holds may take two: none is whole in a card and cut in the next wider.</summary>
-    private static double Brief => CardForms.Of(112);
+    private static double Brief => CardForms.Of(114);
 
     /// <summary>[S-21092] The large cover of a row stands from here, its skip buttons from <see cref="Skips"/>: at both the title keeps the room a usual one needs.</summary>
     private static double Covers => CardForms.Of(210);
@@ -266,11 +269,8 @@ public static class MusicLayout
         /// <summary>[S-21082] Whether the title's second line has its room in this box, whatever the title.</summary>
         private bool Second => !_single && fh >= Twice;
 
-        /// <summary>[S-21082] The track's picture: once a box shows it, every larger one does. The note that stands for a missing one needs more room.</summary>
+        /// <summary>[S-21082] The track's picture: in the least boxes it stands in the title's place. The note for a missing one never does.</summary>
         private bool Drawn => Pictured && says.Covered;
-
-        /// <summary>The title's step in a row or a head: the small one where the cover leaves it no room for the larger.</summary>
-        private TypeStep Lead => Pictured && fw < Covers ? CaptionStrong : Strong;
 
         public List<MusicSpot> Spots { get; } = [];
 
@@ -328,7 +328,7 @@ public static class MusicLayout
             }
             else if (fh < Card)
             {
-                if (fh >= Tall(Caption) && (fw >= (!Named ? Titles : Drawn ? RowTitles : RowTitlesBare) || (Named && !Pictured && Play.Count == 0 && fw >= Card)))
+                if (fh >= Tall(Caption) && (fw >= (!Named || Drawn ? Titles : RowTitlesBare) || (Named && !Pictured && Play.Count == 0 && fw >= Card)))
                 {
                     Row();
                 }
@@ -356,7 +356,7 @@ public static class MusicLayout
                     Panel();
                 }
             }
-            else if (Named && fh < Tile && fw < (Pictured ? Covers : Wide))
+            else if (Named && fh < Tile && fw < (Drawn ? Covers : Wide))
             {
                 TwoLines();
             }
@@ -474,10 +474,10 @@ public static class MusicLayout
 
             if (covered)
             {
-                // The names from the width that holds more than a stub of one, the cover giving up its square for them.
+                // The names from the width that holds more than a stub of one, the cover giving up its square for them and a short title's second line.
                 var lines = fw < Titles || fh < Tile ? 0 : Math.Min(Names.Count, 2);
                 var worded = lines > 0;
-                var tall = worded ? Math.Min(w, h - (lines * Tall(Caption)) - FamilySpace.S1) : h;
+                var tall = worded ? Math.Min(w, h - ((lines + 1) * Tall(Caption)) - FamilySpace.S1) : h;
                 Spots.Add(new MusicSpot(MusicSlot.Cover, 0, 0, w, tall) { Edge = true });
                 if (Play.Count > 0)
                 {
@@ -525,7 +525,7 @@ public static class MusicLayout
         }
 
         /// <summary>
-        /// [S-21082] [S-21092] The low line, one ladder by its width at 20 and at 30 high: the cover, the title and the play button,
+        /// [S-21082] [S-21092] The low line, one ladder by its width at 20 and at 30 high: the title and the play button, the cover from 190,
         /// the artist from 280, the time left from 420. Under 30 high it is a line of Caption and the cover fills its end.
         /// </summary>
         private void Row()
@@ -544,7 +544,7 @@ public static class MusicLayout
             }
 
             var x = side;
-            if (Drawn || RowCover)
+            if ((Drawn && fw >= RowCovers) || RowCover)
             {
                 var cover = strip ? h : 20;
                 x = strip && w <= fw ? 0 : side;
@@ -564,7 +564,7 @@ public static class MusicLayout
                 return;
             }
 
-            var step = narrow ? CaptionStrong : Lead;
+            var step = narrow ? CaptionStrong : Strong;
             var room = end - x;
             var second = Names.Count > 1 && fw >= Artists ? Names[1] : string.Empty;
 
@@ -581,8 +581,9 @@ public static class MusicLayout
         // ---- the 60 high line and the tile
 
         /// <summary>
-        /// [S-21082] A 60 high card too narrow for the title beside its button: the title has the whole line, the cover as high as it before it, and
-        /// the button stands at the end of the artist's.
+        /// [S-21082] A 60 high card too narrow for the title beside its button: the title has the whole line, from 140 wide with the cover as high as it
+        /// before it, and the button stands at the end of the artist's. Under 114 wide a short title may take two lines, and the running line
+        /// comes where the card is high enough for them.
         /// </summary>
         private void TwoLines()
         {
@@ -590,18 +591,24 @@ public static class MusicLayout
             var room = w - (2 * side);
             var second = Names.Count > 1 ? Names[1] : string.Empty;
             const double cover = 20;
-            var lead = Drawn ? Math.Max(cover, Tall(Caption)) : Tall(Caption);
+            var first = fw < Wide ? CaptionStrong : Strong;
+            var covered = Drawn && fw >= PairCovers;
+            var brief = fw >= Tile && fw < Brief;
+            var two = brief && Halved(first, room);
+            var lead = covered ? Math.Max(cover, Tall(first)) : Tall(first) * (two ? 2 : 1);
+            var gap = two ? 0 : FamilyShape.Stroke;
             var row = Math.Max(Play.Count > 0 ? InLine : 0, second.Length > 0 ? Tall(Caption) : 0);
-            var y = Middle(Card - LineFoot, lead + (row > 0 ? FamilyShape.Stroke + row : 0));
+            // On two title lines the button keeps under it what it is pressed in.
+            var y = two ? Math.Max(0, Card - lead - row - ((Pressed - InLine) / 2)) : Middle(Card - LineFoot, lead + (row > 0 ? gap + row : 0));
             var before = 0d;
-            if (Drawn)
+            if (covered)
             {
                 Spots.Add(new MusicSpot(MusicSlot.Cover, side, y + Middle(lead, cover), cover, cover));
                 before = cover + Tight;
             }
 
-            Spots.Add(Text(MusicSlot.Title, Names[0], CaptionStrong, ColourRole.TextPrimary, side + before, y + Middle(lead, Tall(Caption)), room - before));
-            y += lead + FamilyShape.Stroke;
+            Spots.Add(Text(MusicSlot.Title, Names[0], first, ColourRole.TextPrimary, side + before, y + Middle(lead, Tall(first) * (two ? 2 : 1)), room - before, two ? 2 : 1));
+            y += lead + gap;
             if (Play.Count > 0)
             {
                 Spots.Add(new MusicSpot(MusicSlot.PlayPause, w - side - InLine, y + Middle(row, InLine), InLine, InLine));
@@ -613,9 +620,9 @@ public static class MusicLayout
                 Spots.Add(Text(MusicSlot.Byline, second, Caption, ColourRole.TextSecondary, side, y + Middle(row, Tall(Caption)), room));
             }
 
-            if (fw >= Tile)
+            if (fw >= Tile && (!brief || fh >= CardForms.Of(70)))
             {
-                Runs(Card - LineFoot - Gap);
+                Runs(two ? y + row - FamilyShape.Stroke : Card - LineFoot - Gap);
             }
         }
 
@@ -838,13 +845,27 @@ public static class MusicLayout
         private void Head(double y)
         {
             var x = Inset;
+            if (RowCover && Named && fw < Covers)
+            {
+                // Beside the larger cover the title would be cut: one as high as its line, the artist under both.
+                const double cover = 20;
+                Spots.Add(new MusicSpot(MusicSlot.Cover, x, y + Middle(Tall(Strong), cover), cover, cover));
+                Spots.Add(Text(MusicSlot.Title, Names[0], Strong, ColourRole.TextPrimary, x + cover + Tight, y, w - (2 * Inset) - cover - Tight));
+                if (Names.Count > 1)
+                {
+                    Spots.Add(Text(MusicSlot.Byline, Names[1], Caption, ColourRole.TextSecondary, x, y + Tall(Strong), w - (2 * Inset)));
+                }
+
+                return;
+            }
+
             if (RowCover)
             {
                 Spots.Add(new MusicSpot(MusicSlot.Cover, Inset, y + Middle(HeadTall, Small), Small, Small));
                 x += Small + Gap;
             }
 
-            Pair(x, y + Math.Floor(HeadTall / 2), w - Inset - x, album: fw >= HeadAlbums, Lead);
+            Pair(x, y + Math.Floor(HeadTall / 2), w - Inset - x, album: fw >= HeadAlbums);
         }
 
         // ---- the Cover style
@@ -862,7 +883,7 @@ public static class MusicLayout
             {
                 var small = fw < BandKeys;
                 var pressed = small ? [] : fw >= Skips ? Keys : Play;
-                var band = !Named && pressed.Count == 0 ? 0 : CardForms.Of(small ? 44 : 56) + (brief && Named ? Math.Clamp(fh - CardForms.Of(140) + Tall(first), 0, Tall(first)) : 0);
+                var band = !Named && pressed.Count == 0 ? 0 : CardForms.Of(small ? 44 : 56) + (brief && Named ? Tall(first) : 0);
                 var foot = h - band;
                 Spots.Add(new MusicSpot(MusicSlot.Cover, 0, 0, w, foot) { Edge = true });
                 if (Progress)
@@ -878,7 +899,7 @@ public static class MusicLayout
                 if (band > 0)
                 {
                     var middle = foot + Rail + Math.Floor((band - Rail) / 2);
-                    Pair(Inset, middle, LeftBefore(EndKeys(pressed, middle - (Button / 2)), middle) - Inset, album: fw >= CoverFull, first, wraps: brief && fh >= CardForms.Of(140));
+                    Pair(Inset, middle, LeftBefore(EndKeys(pressed, middle - (Button / 2)), middle) - Inset, album: fw >= CoverFull, first, wraps: brief);
                 }
 
                 return;
