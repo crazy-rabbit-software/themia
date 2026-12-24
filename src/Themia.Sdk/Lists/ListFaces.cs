@@ -569,10 +569,10 @@ public static class ListFaces
             // item less; the name takes the lines that are left, as many as it needs.
             var kept = first.Second is not null && y + Tall(step) + Tall(small) <= room ? Tall(small) : 0;
             var second = Holds(right - text) ? kept : 0;
-            var needs = measure.Breaks(first.Name, step, nameRight - text) ? 1 : measure.Wide(first.Name, step) / Math.Max(1, nameRight - text);
+            var needs = measure.Breaks(first.Name, step, nameRight - text) ? 1 : Wraps(first.Name, nameRight - text, step, measure);
             var others = tile ? Others(face, height, y + Tall(step) + kept, room, step) : After(face, first, y, kept, room, step);
             var free = Math.Floor((room - y - kept - (others * Tall(step))) / Tall(step));
-            var lines = (int)Math.Clamp(needs <= 1 ? 1 : needs <= 1.7 ? 2 : 3, 1, Math.Clamp(free, 1, first.Sentence ? 3 : 2));
+            var lines = (int)Math.Clamp(needs, 1, Math.Clamp(free, 1, first.Sentence ? 3 : 2));
             var tall = lines * Tall(step);
             if (lead > 0)
             {
@@ -609,6 +609,36 @@ public static class ListFaces
         var top = Math.Min(from, Middle(height, foot - head)) - head;
         return [.. pieces.Select(p => p with { Box = p.Box with { Y = p.Box.Y + top } })];
     }
+
+    /// <summary>
+    /// How many lines <paramref name="text"/> takes in <paramref name="room"/>, so that what stands under it follows its last line; none of its words is wider
+    /// than a line (<see cref="ItemMeasure.Breaks"/>).
+    /// </summary>
+    private static int Wraps(string text, double room, TypeStep step, ItemMeasure measure)
+    {
+        var (lines, from, fits) = (1, 0, 0);
+        for (var i = 1; i <= text.Length; i++)
+        {
+            if (i < text.Length && !Ends(text[i - 1]))
+            {
+                continue;
+            }
+
+            if (fits > from && measure.Wide(text[from..i].Trim(), step) > room)
+            {
+                (lines, from) = (lines + 1, fits);
+            }
+
+            fits = i;
+        }
+
+        return lines;
+    }
+
+    /// <summary>Whether a line may end after <paramref name="letter"/>, by the one rule there is for it: two of them are then two words of one letter.</summary>
+    private static bool Ends(char letter) => !Letters.Breaks(new string(letter, 2), default, 1);
+
+    private static readonly ItemMeasure Letters = new((text, _) => text.Length, _ => 0);
 
     /// <summary>How many items after the first a tile names, as the equals of the first: those the list of the same height would show whole, as many as there is room for.</summary>
     private static int Others(ListFace face, double height, double used, double room, TypeStep step)
