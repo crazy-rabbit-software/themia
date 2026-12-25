@@ -55,6 +55,20 @@ public sealed class WidgetGroundTests
     }
 
     [Fact]
+    public void S23711_full_screen_has_the_cards_own_fill_and_never_none()
+    {
+        var purple = FillChoice.Of("#5B2A86", 0.7);
+        Assert.True(purple.SameAs(WidgetGrounds.FullScreen(Cards, purple)));
+        Assert.True(purple.SameAs(WidgetGrounds.FullScreen(Bare, purple)));
+        Assert.True(WidgetGrounds.FullScreen(Cards, FillChoice.Default()).SameAs(WidgetGrounds.CardFill(Cards, FillChoice.Default())));
+
+        // On no card, by its own word or the app-wide one: the card it would stand on.
+        Assert.True(purple.SameAs(WidgetGrounds.FullScreen(Cards, WidgetGrounds.On(WidgetGround.Transparent, Cards, purple))));
+        Assert.NotEqual(FillKind.Transparent, WidgetGrounds.FullScreen(Cards, FillChoice.Transparent()).Kind);
+        Assert.NotEqual(FillKind.Transparent, FillChoice.Effective(Bare, WidgetGrounds.FullScreen(Bare, FillChoice.Default())).Kind);
+    }
+
+    [Fact]
     public void S20051_transparent_and_back_gives_the_widget_its_colour_again()
     {
         var bare = WidgetGrounds.On(WidgetGround.Transparent, Cards, FillChoice.Of("#202530", 0.4));

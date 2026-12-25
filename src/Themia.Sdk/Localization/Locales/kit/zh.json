@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}：{reason}",
   "kit.refreshUpdated": "刷新 · {age}更新",
-  "kit.problemSeveral": "无法加载 {name} 和另外 {count} 项"
+  "kit.problemSeveral": "无法加载 {name} 和另外 {count} 项",
+  "kit.fullScreen": "全屏",
+  "kit.exitFullScreen": "退出全屏"
 }

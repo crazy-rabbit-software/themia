@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Vernieuwen · bijgewerkt {age}",
-  "kit.problemSeveral": "{name} en {count} andere konden niet worden geladen"
+  "kit.problemSeveral": "{name} en {count} andere konden niet worden geladen",
+  "kit.fullScreen": "Volledig scherm",
+  "kit.exitFullScreen": "Volledig scherm afsluiten"
 }

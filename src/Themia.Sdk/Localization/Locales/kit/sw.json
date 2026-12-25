@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Onyesha upya · imesasishwa {age}",
-  "kit.problemSeveral": "Haikuweza kupakia {name} na {count} zaidi"
+  "kit.problemSeveral": "Haikuweza kupakia {name} na {count} zaidi",
+  "kit.fullScreen": "Skrini nzima",
+  "kit.exitFullScreen": "Toka kwenye skrini nzima"
 }

@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Odśwież · zaktualizowano {age}",
-  "kit.problemSeveral": "Nie udało się wczytać: {name} i {count} innych"
+  "kit.problemSeveral": "Nie udało się wczytać: {name} i {count} innych",
+  "kit.fullScreen": "Pełny ekran",
+  "kit.exitFullScreen": "Zamknij pełny ekran"
 }

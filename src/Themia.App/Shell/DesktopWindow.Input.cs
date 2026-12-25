@@ -208,7 +208,7 @@ internal sealed partial class DesktopWindow
         // root; a click on plain text leaves focus wherever it was, so the root takes it.
         void FocusRoot()
         {
-            if (!FocusIsIn(card))
+            if (!HasFocus(card))
             {
                 _root.Focus(FocusState.Programmatic);
             }
@@ -236,13 +236,28 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        if (FocusIsIn(card))
+        if (HasFocus(card))
         {
             _root.Focus(FocusState.Programmatic);
         }
 
         ApplyInteractivity();
+        if (card.IsFullScreen)
+        {
+            // [S-23713] Asked once Windows has said which window took over: a question of ours over the full screen does not end it.
+            _root.DispatcherQueue.TryEnqueue(() =>
+            {
+                var front = Win32.GetForegroundWindow();
+                if (front != 0 && Win32.GetWindowThreadProcessId(front, out var process) != 0 && process != (uint)Environment.ProcessId)
+                {
+                    card.LeaveFullScreen();
+                }
+            });
+        }
     }
+
+    /// <summary>Whether the keyboard focus is in <paramref name="card"/>, or in its full screen.</summary>
+    private bool HasFocus(WidgetCard card) => FocusIsIn(card) || (card.FullScreenLayer is { } full && FocusIsIn(full));
 
     /// <summary>
     /// [S-802] Losing activation ends the lease: the user clicked the desktop or another app, or

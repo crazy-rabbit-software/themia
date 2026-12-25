@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "புதுப்பி · புதுப்பிக்கப்பட்டது {age}",
-  "kit.problemSeveral": "{name} மற்றும் மேலும் {count} ஏற்ற முடியவில்லை"
+  "kit.problemSeveral": "{name} மற்றும் மேலும் {count} ஏற்ற முடியவில்லை",
+  "kit.fullScreen": "முழுத்திரை",
+  "kit.exitFullScreen": "முழுத்திரையிலிருந்து வெளியேறு"
 }

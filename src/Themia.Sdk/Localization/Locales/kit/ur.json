@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "ریفریش · اپ ڈیٹ ہوا {age}",
-  "kit.problemSeveral": "{name} اور مزید {count} لوڈ نہیں ہو سکے"
+  "kit.problemSeveral": "{name} اور مزید {count} لوڈ نہیں ہو سکے",
+  "kit.fullScreen": "پوری اسکرین",
+  "kit.exitFullScreen": "پوری اسکرین سے باہر نکلیں"
 }

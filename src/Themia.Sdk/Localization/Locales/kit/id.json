@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Segarkan · diperbarui {age}",
-  "kit.problemSeveral": "{name} dan {count} lainnya tidak dapat dimuat"
+  "kit.problemSeveral": "{name} dan {count} lainnya tidak dapat dimuat",
+  "kit.fullScreen": "Layar penuh",
+  "kit.exitFullScreen": "Keluar dari layar penuh"
 }

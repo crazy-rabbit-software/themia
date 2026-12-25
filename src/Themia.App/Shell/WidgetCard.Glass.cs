@@ -201,14 +201,7 @@ internal sealed partial class WidgetCard
             return;
         }
 
-        // [S-2134] Held to the text at the design's own levels: vibrant text asks more of the glass.
-        var dark = DesignApplier.IsDark;
-        var look = GlassNow(dark);
-        var tokens = _host.Design.Tokens ?? new LookTokens();
-        _fill.Background = DesignApplier.UserBrush(HexColor.From(look.Tint.R, look.Tint.G, look.Tint.B));
-        _fill.Opacity = LiquidGlass.TintOpacity(look, dark, Frosted ? LightBehind() : null,
-            LookRules.Label(ItemTextTier.Primary, dark, tokens), LookRules.Label(ItemTextTier.Secondary, dark, tokens));
-
+        (_fill.Background, _fill.Opacity) = FillInk(fill, Frosted ? LightBehind() : null);
     }
 
     /// <summary>[S-2123] The mean light of the blurred wallpaper under the glass shape (the body, else the painted surface); null where it is not known yet.</summary>

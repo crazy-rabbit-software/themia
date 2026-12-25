@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Sọ dọ̀tun · ìmúdójúìwọ̀n {age}",
-  "kit.problemSeveral": "A kò lè gbé {name} àti {count} mìíràn wọlé"
+  "kit.problemSeveral": "A kò lè gbé {name} àti {count} mìíràn wọlé",
+  "kit.fullScreen": "Ojú-ìbòjú kíkún",
+  "kit.exitFullScreen": "Jáde kúrò ní ojú-ìbòjú kíkún"
 }

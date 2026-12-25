@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "Effacer le dessin",
   "widgetsC.scratchpad.draw": "Dessiner",
   "widgetsC.scratchpad.eraseStrokes": "Effacer des traits",
-  "widgetsC.scratchpad.exitFullScreen": "Quitter le plein écran",
-  "widgetsC.scratchpad.fullScreen": "Plein écran",
   "widgetsC.scratchpad.penSizeTip": "Taille du stylet {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Afficher les outils",
   "widgetsC.scratchpad.undo": "Annuler"

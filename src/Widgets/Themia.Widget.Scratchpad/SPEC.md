@@ -50,13 +50,11 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   pens, drawn with Windows' eraser glyph, on in the accent's fill with its glyph on it ([S-6706]). A hidden eraser never leaves
   the pad erasing. It removes the whole strokes it touches. A pen's eraser end erases whatever
   tool is chosen, as in Windows Ink.
-- **[S-1499]** **Full screen** (user requirement; one of its tools): the same pad moves into a windowed
-  popup over the whole display and back, so the drawing, the undo history and the gesture are the
-  pad's own, nothing copied. On the solid role's fill, a toolbar on the flyouts' chrome at the top
+- **[S-1499]** **Full screen** (user requirement; one of its tools), the one of every widget (root [S-23710]): the same pad moves over the whole
+  display and back, so the drawing, the undo history and the gesture are the pad's own, nothing copied. On the card's own ground (root [S-23711]), a toolbar at the top
   (the inks, the nibs and the eraser, then undo, clear and Exit full screen, always shown whatever
   Show tools says), and under it a sheet of the pad's shape, with the whole drawing in it, inside a hairline in the track role
-  at the family's radius, as large as the display holds: the one place a drawing is shown enlarged. The tile's button
-  leaves it; so does the widget detaching (a view switch, a removal). Needs a live pass: pointer and
+  at the family's radius, as large as the display holds: the one place a drawing is shown enlarged. Needs a live pass: pointer and
   pen input in the popup, a top or side taskbar, mixed DPI.
 
 - **[S-1501]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
@@ -64,7 +62,7 @@ Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
   the six inks first, no Default since a pen always has a colour, Custom colour and the eyedropper),
   **Pen size** (typed, 1–24 px, [S-3726]); the pad's tools apart from the pen (user request
   2026-10-19) are its part `tools`, **Show tools** in the Controls card at the top ([S-19003]: the pens, the eraser, undo and
-  full screen, [S-21712]; without them Full screen is on the card menu). Clearing the drawing stays on the pad (its card menu), behind its
+  full screen, [S-21712]; Full screen is on the card menu too, with or without them). Clearing the drawing stays on the pad (its card menu), behind its
   confirmation ([S-1500]). It paints no item fill, so it has no Item background or Item text
   ([S-6570], [S-6571]).
   (Tests `ScratchpadMenuTests`.)

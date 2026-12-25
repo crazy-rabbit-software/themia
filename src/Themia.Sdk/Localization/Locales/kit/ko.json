@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "새로 고침 · {age} 업데이트됨",
-  "kit.problemSeveral": "{name} 외 {count}개를 불러오지 못했습니다"
+  "kit.problemSeveral": "{name} 외 {count}개를 불러오지 못했습니다",
+  "kit.fullScreen": "전체 화면",
+  "kit.exitFullScreen": "전체 화면 종료"
 }

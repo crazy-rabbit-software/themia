@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "রিফ্রেশ · আপডেট হয়েছে {age}",
-  "kit.problemSeveral": "{name} এবং আরও {count}টি লোড করা যায়নি"
+  "kit.problemSeveral": "{name} এবং আরও {count}টি লোড করা যায়নি",
+  "kit.fullScreen": "পূর্ণ স্ক্রিন",
+  "kit.exitFullScreen": "পূর্ণ স্ক্রিন থেকে বের হন"
 }

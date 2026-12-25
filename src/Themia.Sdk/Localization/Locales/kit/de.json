@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "Aktualisieren · Stand {age}",
-  "kit.problemSeveral": "{name} und {count} weitere konnten nicht geladen werden"
+  "kit.problemSeveral": "{name} und {count} weitere konnten nicht geladen werden",
+  "kit.fullScreen": "Vollbild",
+  "kit.exitFullScreen": "Vollbild beenden"
 }

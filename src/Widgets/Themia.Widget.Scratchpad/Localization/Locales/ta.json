@@ -8,8 +8,6 @@
   "widgetsC.scratchpad.clearDrawing": "வரைபடத்தை அழி",
   "widgetsC.scratchpad.draw": "வரை",
   "widgetsC.scratchpad.eraseStrokes": "கோடுகளை அழி",
-  "widgetsC.scratchpad.exitFullScreen": "முழுத்திரையிலிருந்து வெளியேறு",
-  "widgetsC.scratchpad.fullScreen": "முழுத்திரை",
   "widgetsC.scratchpad.penSizeTip": "பேனா அளவு {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "கருவிகளைக் காட்டு",
   "widgetsC.scratchpad.undo": "செயல்தவிர்"

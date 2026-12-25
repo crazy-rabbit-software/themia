@@ -202,6 +202,8 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         {
             ClearAll();
         }
+
+        _full?.TakeKeys();
     }
 
     /// <summary>
@@ -214,12 +216,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         {
             List<WidgetAction> actions = [.. _frame.Actions];
 
-            // [S-21711] A card without the button has it here.
-            if (!PartRules.Shows(_config, ScratchpadPart.Tools) || (!_plan.Titled && !_plan.Tools.Any(t => t.Tool == PadTool.FullScreen)))
-            {
-                actions.Add(new(Glyphs.FullScreen, ScratchpadStr.WidgetsC_Scratchpad_FullScreen.Text(), EnterFullScreen));
-            }
-
+            actions.Add(FullScreen.Line(EnterFullScreen));
             if (_config.Strokes.Count > 0)
             {
                 actions.Add(new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this), MenuSection.Remove));
@@ -280,7 +277,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
         CommitStroke();
 
         // [S-1499] A view switch or a removed widget takes its full-screen pad with it.
-        ExitFullScreen();
+        _full?.Close(keepsKeys: false);
         _detached = true;
         _frame.Detach();
         Strings.Changed -= OnLanguage;

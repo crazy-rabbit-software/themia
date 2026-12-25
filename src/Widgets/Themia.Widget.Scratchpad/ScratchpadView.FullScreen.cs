@@ -1,33 +1,25 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Controls.Primitives;
 using Themia.App.Shell;
 using Themia.Core.Localization;
-using Themia.Sdk;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 using Themia.Sdk.Kit;
-using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
-using Windows.Foundation;
 using Themia.Widget.Scratchpad;
+using Windows.Foundation;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-1499] Full screen: the same pad, the same drawing, over the whole display, for when the tile
-/// is too small to draw in. The pad itself moves into a popup that covers the display and back
-/// again, so the strokes, the undo history and a gesture's handlers are the one pad's; nothing is
-/// copied. It is the paper the card shows ([S-21713]; a card that is not drawn on: a new pad's), enlarged as one to what the
-/// display holds, under a toolbar of the inks, the nibs, the eraser, undo, clear and the way back.
-/// <para>
-/// A windowed popup rather than one inside the surface: a window of its own over the display,
-/// whatever the surface under it shows ([S-851]: the surface itself stops at the work area).
-/// </para>
+/// [S-1499] Full screen (<see cref="FullScreen"/>): the same pad, the same drawing, over the whole display, for when the tile
+/// is too small to draw in. The pad itself moves there and back, so the strokes, the undo history and a gesture's handlers are the
+/// one pad's; nothing is copied. It is the paper the card shows ([S-21713]; a card that is not drawn on: a new pad's), enlarged as one to
+/// what the display holds, under the inks, the nibs, the eraser, undo and clear.
 /// </summary>
 internal sealed partial class ScratchpadView
 {
-    private Popup? _full;
-    private Grid? _fullLayer;
+    private FullScreen? _full;
     private Border? _sheet;
     private readonly ToolSet _fullSet = new();
 
@@ -38,7 +30,7 @@ internal sealed partial class ScratchpadView
 
     private void EnterFullScreen()
     {
-        if (_detached || IsFullScreen || XamlRoot is not { } root)
+        if (_detached || IsFullScreen || XamlRoot is null || _surface is not { } surface)
         {
             return;
         }
@@ -54,11 +46,10 @@ internal sealed partial class ScratchpadView
             PadFrame.Made(_config));
         _padHost.Children.Remove(_pad);
 
-        // Always all of them, whatever Show tools says: they hold the way back.
+        // Always all of them, whatever Show tools says.
         Border clear = null!;
         var clears = GlyphMark(Glyphs.Delete, static () => ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(clear), () => _config.Strokes.Count > 0);
         clear = clears.Button;
-        var exit = GlyphMark(Glyphs.BackToWindow, static () => ScratchpadStr.WidgetsC_Scratchpad_ExitFullScreen.Text(), ExitFullScreen, static () => true);
         var inks = new StackPanel { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S1 };
         for (var i = 0; i < InkPalette.Inks.Count; i++)
         {
@@ -79,25 +70,12 @@ internal sealed partial class ScratchpadView
             {
                 inks,
                 nibs,
-                Make(_fullSet, PadTool.Eraser, 0),
-                Divider(),
-                new StackPanel { Orientation = Orientation.Horizontal, Children = { Make(_fullSet, PadTool.Undo, 0), clear, exit.Button } },
+                new StackPanel { Orientation = Orientation.Horizontal, Children = { Make(_fullSet, PadTool.Eraser, 0), Make(_fullSet, PadTool.Undo, 0), clear } },
             },
         };
         _fullSet.Marks.Add(clears);
-        _fullSet.Marks.Add(exit);
 
-        var toolbar = new Border
-        {
-            Child = tools,
-            Padding = new Thickness(FamilySpace.S2, FamilySpace.S1, FamilySpace.S2, FamilySpace.S1),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Top,
-        };
-        ChromeFrame.Apply(toolbar);
-
-        // The paper: a hairline in the track's role round it, the family's radius
-        // (the card's own brushes are the card's, not a widget's to name).
+        // The paper: a hairline in the track's role round it, the family's radius; the ground under it is the card's.
         _sheet = new Border
         {
             Child = _pad,
@@ -109,75 +87,29 @@ internal sealed partial class ScratchpadView
             VerticalAlignment = VerticalAlignment.Center,
         };
 
-        var room = new Grid { Children = { _sheet } };
-        Grid.SetRow(room, 1);
+        var room = new Grid { Children = { _sheet }, Margin = new Thickness(FamilySpace.S6, 0, FamilySpace.S6, FamilySpace.S6) };
         room.SizeChanged += (_, e) => FitSheet(e.NewSize);
-
-        _fullLayer = new Grid
-        {
-            Width = root.Size.Width,
-            Height = root.Size.Height,
-            Padding = new Thickness(FamilySpace.S6),
-            RowSpacing = FamilySpace.S4,
-
-            // An opaque layer over the whole display: the solid role.
-            Background = Family.Brush(ColourRole.Solid),
-            RequestedTheme = ActualTheme,
-            FlowDirection = FlowDirection,
-            RowDefinitions =
-            {
-                new RowDefinition { Height = GridLength.Auto },
-                new RowDefinition { Height = new GridLength(1, GridUnitType.Star) },
-            },
-            Children = { toolbar, room },
-        };
-
-        _full = new Popup
-        {
-            Child = _fullLayer,
-            XamlRoot = root,
-            ShouldConstrainToRootBounds = false,
-            IsLightDismissEnabled = false,
-        };
-
-        root.Changed += OnRootChanged;
-        _full.IsOpen = true;
-
+        _full = FullScreen.Open(this, surface, tools, room, OnLeavingFullScreen, OnLeftFullScreen);
         UpdateTools();
     }
 
-    private void ExitFullScreen()
+    /// <summary>What is under way was drawn on the paper; it ends there.</summary>
+    private void OnLeavingFullScreen()
     {
-        if (_full is not { } full)
-        {
-            return;
-        }
-
         CommitStroke();
         ReleaseCapture();
+    }
 
-        if (full.XamlRoot is { } root)
-        {
-            root.Changed -= OnRootChanged;
-        }
-
-        full.IsOpen = false;
-        full.Child = null;
+    private void OnLeftFullScreen(bool keepsKeys)
+    {
         _full = null;
-
         _fullSet.Marks.Clear();
         _paper = null;
-
-        if (_sheet is not null)
-        {
-            _sheet.Child = null;
-            _sheet = null;
-        }
-
-        _fullLayer = null;
-
+        _sheet?.Child = null;
+        _sheet = null;
         _padHost.Children.Add(_pad);
         Stand();
+        _surface?.RequestTextInput(false);
     }
 
     /// <summary>The paper, as large as the room under the toolbar holds.</summary>
@@ -192,21 +124,4 @@ internal sealed partial class ScratchpadView
         _sheet.Width = Math.Floor(paper.Width * scale);
         _sheet.Height = Math.Floor(paper.Height * scale);
     }
-
-    /// <summary>The display changed size or scale: the layer covers it again.</summary>
-    private void OnRootChanged(XamlRoot sender, XamlRootChangedEventArgs args)
-    {
-        if (_fullLayer is not null)
-        {
-            _fullLayer.Width = sender.Size.Width;
-            _fullLayer.Height = sender.Size.Height;
-        }
-    }
-
-    private static Border Divider() => new()
-    {
-        Width = FamilyShape.Hairline,
-        Margin = new Thickness(0, FamilySpace.S1, 0, FamilySpace.S1),
-        Background = Family.Brush(ColourRole.Track),
-    };
 }

@@ -9,8 +9,6 @@
   "widgetsC.scratchpad.clearDrawing": "Clear the drawing",
   "widgetsC.scratchpad.draw": "Draw",
   "widgetsC.scratchpad.eraseStrokes": "Erase strokes",
-  "widgetsC.scratchpad.exitFullScreen": "Exit full screen",
-  "widgetsC.scratchpad.fullScreen": "Full screen",
   "widgetsC.scratchpad.penSizeTip": "Pen size {size} px",
   "widgetsC.scratchpad.settings.showTools.label": "Show tools",
   "widgetsC.scratchpad.undo": "Undo"

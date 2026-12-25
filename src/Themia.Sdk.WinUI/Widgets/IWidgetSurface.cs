@@ -114,6 +114,23 @@ public interface IWidgetSurface
     /// can still be found, moved and configured. Not persisted: the view decides it from its state.
     /// </summary>
     void SetHidden(bool hidden);
+
+    /// <summary>
+    /// [S-23711] The ground of this widget's full screen: its own card's, over a whole display, painted again as the card is.
+    /// <paramref name="leave"/>: full screen has to end now (another app came to the front, edit mode begins). For <c>FullScreen</c>
+    /// alone, which disposes it; null where there is no card.
+    /// </summary>
+    IFullScreenGround? OpenFullScreen(Action leave) => null;
+}
+
+/// <summary>[S-23711] What a widget's full screen stands on, for as long as it is open.</summary>
+public interface IFullScreenGround : IDisposable
+{
+    /// <summary>The whole of it, what the popup shows: opaque, in the card's theme and font.</summary>
+    FrameworkElement Layer { get; }
+
+    /// <summary>What stands on it.</summary>
+    FrameworkElement? Content { set; }
 }
 
 /// <summary>Implemented by the few views that edit their own config or take typing.</summary>

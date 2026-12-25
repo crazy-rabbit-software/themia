@@ -1,5 +1,7 @@
 {
   "kit.ownerProblem": "{name}: {reason}",
   "kit.refreshUpdated": "تحديث · آخر تحديث {age}",
-  "kit.problemSeveral": "تعذّر تحميل {name} و{count} غيرها"
+  "kit.problemSeveral": "تعذّر تحميل {name} و{count} غيرها",
+  "kit.fullScreen": "ملء الشاشة",
+  "kit.exitFullScreen": "الخروج من ملء الشاشة"
 }
