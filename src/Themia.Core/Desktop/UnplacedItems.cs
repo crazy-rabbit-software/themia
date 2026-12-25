@@ -94,7 +94,7 @@ public static class UnplacedItems
     /// desktop's own grid at that display's pitch (<paramref name="pitch"/>, DIPs: the edit-mode grid's cell, <c>GridGeometry</c>),
     /// from the area's corner, where the icons' boxes stand (each whole cells, [S-11875]): a line at every whole cell from the
     /// corner to <paramref name="extent"/>, both edges included, every <see cref="GridGeometry.MajorEvery"/>th from the corner the
-    /// heavier one, as the desktop counts its lines from its corner. None for no room or no pitch.
+    /// heavier one: an area has no centre line to count from ([S-23750]). None for no room or no pitch.
     /// </summary>
     public static IReadOnlyList<(double At, bool Major)> GridLines(double extent, double pitch)
     {

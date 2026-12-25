@@ -128,8 +128,8 @@ Sections, grouped by area (file order below; search for the heading).
   2560 × 1440 panel at 150 %.)*
 - **[S-06a]** The whole cell overlay is drawn in edit mode, always (`SnapGridOverlay`); a scene's edit
   block draws it too. While a widget is moved, resized or placed only the local grid shows ([S-11874], [S-23581]).
-- **[S-06c]** Every **5th** line (`GridGeometry.MajorEvery`), counted from the layout's corner ([S-19100], the origin
-  the snap rounds from), is a **major** line: wider (`LineWidthsPx`: minor about
+- **[S-06c]** Every **5th** line (`GridGeometry.MajorEvery`), counted out from the centre line ([S-23750]), is a **major**
+  line: wider (`LineWidthsPx`: minor about
   1 DIP, major half as wide again, at least one physical pixel more) and a little stronger (0.26
   against 0.18 opacity), in the same theme brush. Purely visual: snapping stays on every line. Each
   line stands on the device pixel a card's edge on it is painted at (`GridGeometry.LinePixel`, [S-19622]) and covers
@@ -137,14 +137,18 @@ Sections, grouped by area (file order below; search for the heading).
   two geometry paths, rebuilt only on layout. `--render grid <outDir>` renders it in both themes.
 - **[S-23423]** **Two lines go through the centre of the view** (owner, 2026-12-25: "in edit mode there should be alignement
   helper lines that go through the center of the screen / view"): one across, one down, drawn with the grid in edit mode on
-  every display (`SnapGridOverlay`, `GridGeometry.CentrePixel`). The centre is that of the **visible desktop**, the whole
+  every display (`SnapGridOverlay`, `GridGeometry.CentreLine`). The centre is that of the **visible desktop**, the whole
   cells the display's own work area holds (`ScreenMetrics.GridArea`), not of the whole display: the layout begins at the
-  visible desktop's corner ([S-19100]) and nothing is placed behind a taskbar. As many cells lie on one side as on the other,
-  so a widget with equal room on both sides has its middle on the line. With an odd number of cells the line runs through
-  the middle of a cell, never moved to a grid line beside it, where it would be half a cell wrong; there a widget of an odd
-  number of cells stands in the middle, with an even number one of an even number. The strip narrower than a cell at the right
-  and the foot ([S-19621]) is no widget's ground and not counted. A picture's grid (the gallery's) has no centre lines.
-  Tests `TenDipCellTests.S23423_`.
+  visible desktop's corner ([S-19100]) and nothing is placed behind a taskbar. Each stands **on a grid line**, the one nearest
+  that centre: with an even number of cells as many lie on one side as on the other; with an odd number one more lies before
+  it, since the strip narrower than a cell ([S-19621]) lies after the last, so the line is at most half a cell off. A widget
+  of an even number of cells can have its middle on it. A picture's grid (the gallery's) has no centre lines. *(Until
+  2026-12-25 the line ran through the middle of a cell where the number was odd.)* Tests `TenDipCellTests.S23423_`.
+- **[S-23750]** **The centre lines are major lines** (owner, 2026-12-25: "the vertical and horizontal screen divider line
+  should be aligned to the 5by5 grid"): the major lines ([S-06c]) are counted out from them, so the 5 by 5 grid stands the
+  same on both sides and is cut at the display's edges alone. Every drawing of a display's grid counts them so (the gallery's, a scene's); the
+  local grid round a held widget has no major lines. Before, they were counted from the layout's corner and ran a cell or two
+  beside the centre lines. Tests `TenDipCellTests.S23750_`.
 - **[S-23424]** They are a little thicker than the major lines (`CentreWidthPx`: 3 px at 100 %, 4 at 150 %) and stronger
   (0.55), in the same theme brush, on whole pixels, and lie under the widgets as the grid does. They stay while a widget is
   moved, resized or placed, when they help most ([S-23581]).

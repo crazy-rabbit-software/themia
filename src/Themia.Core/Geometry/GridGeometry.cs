@@ -49,10 +49,10 @@ public static class GridGeometry
     public const int MajorEvery = 5;
 
     /// <summary>
-    /// [S-06c] Whether grid line <paramref name="index"/> (counted from the monitor's top-left edge,
-    /// the origin the snap rounds from) is a major line.
+    /// [S-06c] Whether grid line <paramref name="index"/> is a major line, counted from line <paramref name="from"/>: on a
+    /// display its centre line ([S-23750], <see cref="CentreLine"/>), in an area of its own its corner (0).
     /// </summary>
-    public static bool IsMajorLine(int index) => index % MajorEvery == 0;
+    public static bool IsMajorLine(int index, int from = 0) => (index - from) % MajorEvery == 0;
 
     /// <summary>
     /// [S-06c] Where to centre an overlay line of <paramref name="widthPx"/> physical pixels so it
@@ -727,14 +727,17 @@ public static class GridGeometry
     }
 
     /// <summary>
-    /// [S-23423] Where the centre line of <paramref name="screen"/> is painted on one axis (<see cref="PixelAt"/>): the middle
-    /// of the whole cells its visible desktop holds (<see cref="ScreenMetrics.GridArea"/>), the only ground a widget stands
-    /// on. As many cells lie before it as after it, so a widget with as many free cells on either side has its middle on it:
-    /// on a grid line where that number is even, through the middle of a cell where it is odd.
+    /// [S-23423] The grid line that is the centre line of <paramref name="screen"/> on one axis: the one nearest the middle of
+    /// its visible desktop (<see cref="ScreenMetrics.GridArea"/>, the whole cells a widget can stand on). With an even number
+    /// of cells as many lie before it as after it; with an odd number one more lies before it, since the strip narrower than a
+    /// cell ([S-19621]) is after the last, so it is never more than half a cell off. [S-23750] The major lines are counted from it.
     /// </summary>
-    public static double CentrePixel(bool across, ScreenMetrics screen, double rasterScale)
+    public static int CentreLine(bool across, ScreenMetrics screen)
     {
-        var area = screen.GridArea;
-        return PixelAt(across ? area.X + (area.W / 2) : area.Y + (area.H / 2), across, screen, rasterScale);
+        var (area, grid) = (screen.GridArea, GridDims(screen));
+        var (first, last) = across
+            ? (area.X * grid.Lines(true), area.Right * grid.Lines(true))
+            : (area.Y * grid.Lines(false), area.Bottom * grid.Lines(false));
+        return ((int)Math.Round(first) + (int)Math.Round(last) + 1) / 2;
     }
 }

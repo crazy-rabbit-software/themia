@@ -11,7 +11,7 @@ namespace Themia.App.Shell;
 
 /// <summary>
 /// [S-06a]/[S-06c] The edit-mode snap grid: two <see cref="Path"/>s, the fine lines and every
-/// <see cref="GridGeometry.MajorEvery"/>th line heavier, each one geometry group rather than a few
+/// <see cref="GridGeometry.MajorEvery"/>th line from the centre line heavier, each one geometry group rather than a few
 /// thousand elements. Redrawn only when the surface lays out, never per frame.
 /// </summary>
 internal sealed partial class SnapGridOverlay : Grid
@@ -53,34 +53,36 @@ internal sealed partial class SnapGridOverlay : Grid
     /// per DIP. Lines sit where the snap rounds to (every <see cref="GridGeometry.CellDip"/> from the layout's corner) on
     /// the device pixel a card's edge there is painted on ([S-19622], <see cref="GridGeometry.LinePixel"/>), so a card's
     /// edge and its line are one pixel at any DPI. [S-23423] <paramref name="centred"/>: the screen whose visible desktop the
-    /// two centre lines go through the middle of (the desktop's grid, the same layout); null for none (a picture's grid).
+    /// two centre lines go through the middle of (the desktop's grid, the same layout); null draws none (a picture's grid).
+    /// [S-23750] Either way the major lines are counted out from the centre line, so a centre line is one of them.
     /// </summary>
     public void Draw(ScreenMetrics metrics, double scale, ScreenMetrics? centred = null)
     {
         // The arrangement's grid drawn over the display: its lines on the display's own DIPs.
         var (cols, rows) = GridGeometry.GridDims(metrics);
         var (width, height) = (metrics.Width, metrics.Height);
+        var (column, row) = (GridGeometry.CentreLine(true, centred ?? metrics), GridGeometry.CentreLine(false, centred ?? metrics));
         Draw(
-            [.. Enumerable.Range(1, Math.Max(0, cols - 1)).Select(c => (GridGeometry.LinePixel(c, true, metrics, scale), GridGeometry.IsMajorLine(c)))],
-            [.. Enumerable.Range(1, Math.Max(0, rows - 1)).Select(r => (GridGeometry.LinePixel(r, false, metrics, scale), GridGeometry.IsMajorLine(r)))],
+            [.. Enumerable.Range(1, Math.Max(0, cols - 1)).Select(c => (GridGeometry.LinePixel(c, true, metrics, scale), GridGeometry.IsMajorLine(c, column)))],
+            [.. Enumerable.Range(1, Math.Max(0, rows - 1)).Select(r => (GridGeometry.LinePixel(r, false, metrics, scale), GridGeometry.IsMajorLine(r, row)))],
             width,
             height,
             scale);
-        DrawCentre(metrics, scale, centred);
+        DrawCentre(metrics, scale, centred is { IsUsable: true } ? (column, row) : null);
     }
 
-    /// <summary>[S-23423] [S-23424] The two centre lines, over the grid's own.</summary>
-    private void DrawCentre(ScreenMetrics metrics, double scale, ScreenMetrics? centred)
+    /// <summary>[S-23423] [S-23424] The two centre lines, over the major lines they stand on; none with null.</summary>
+    private void DrawCentre(ScreenMetrics metrics, double scale, (int Column, int Row)? lines)
     {
-        if (centred is not { IsUsable: true } screen)
+        if (lines is not { } centre)
         {
             _centre.Data = null;
             return;
         }
 
         var width = GridGeometry.CentreWidthPx(scale);
-        var x = GridGeometry.CrispLine(GridGeometry.CentrePixel(true, screen, scale), scale, width);
-        var y = GridGeometry.CrispLine(GridGeometry.CentrePixel(false, screen, scale), scale, width);
+        var x = GridGeometry.CrispLine(GridGeometry.LinePixel(centre.Column, true, metrics, scale), scale, width);
+        var y = GridGeometry.CrispLine(GridGeometry.LinePixel(centre.Row, false, metrics, scale), scale, width);
 
         // One shape, so where they cross is no darker spot.
         var half = width / (scale > 0 && double.IsFinite(scale) ? scale : 1) / 2;

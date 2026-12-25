@@ -24,10 +24,10 @@ internal static class GridRender
     public static RenderCommand Command { get; } = new(
         RenderVerb.Render,
         "grid",
-        "<outDir>",
+        "<outDir> [--raster 100]",
         """
-        the edit-mode snap grid alone (every 5th line heavier, the two centre lines [S-23423]) with a clock snapped to it, both themes over a dark and a light
-        wallpaper, at the window's own DPI (grid-<theme>-<wall>.png) [S-06c]
+        the edit-mode snap grid alone (every 5th line from the centre heavier, the two centre lines [S-23423]) with a clock snapped to it, both themes over a dark and a light
+        wallpaper, at the window's own DPI or at 100 % (--raster 100) (grid-<theme>-<wall>.png) [S-06c]
         """,
         RunAsync);
 
@@ -45,10 +45,10 @@ internal static class GridRender
         };
 
         using var harness = RenderHarness.Open(run);
-        harness.MakeWindow("Themia grid render", new Grid { Children = { screen } }).Show(ScreenWidth, ScreenHeight);
+        RenderRaster.Show(RenderRaster.MakeWindow(harness, "Themia grid render", new Grid { Children = { screen } }), ScreenWidth, ScreenHeight);
         var scale = harness.Window.Scale;
         var host = new NoticeRender.RenderCardHost(harness.Ticker);
-        // [S-23423] A taskbar at the foot: the visible desktop is an odd number of rows, its centre inside a cell.
+        // [S-23423] A taskbar at the foot: the visible desktop is an odd number of rows, its centre line half a cell off the middle.
         var metrics = new ScreenMetrics(ScreenWidth, ScreenHeight) { Allowed = new FracRect(0, 0, 1, 49.2 / 54) };
 
         foreach (var theme in new[] { AppTheme.Dark, AppTheme.Light })
@@ -66,7 +66,7 @@ internal static class GridRender
                 screen.Children.Add(grid);
 
                 // A widget on the grid, so the lines can be judged against a snapped edge: as many cells free on either side,
-                // so the centre line runs through its middle.
+                // so the upright centre line runs through its middle.
                 var rect = GridGeometry.GridDims(metrics).Frac(new Core.Widgets.CellBox(33, 8, 30, 14));
                 var cell = GridGeometry.PaintedCell(rect, metrics, scale);
                 var layer = new Canvas { Width = ScreenWidth, Height = ScreenHeight };

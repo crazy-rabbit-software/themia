@@ -201,7 +201,7 @@ public class GridGeometryTests
     }
 
     [Fact]
-    public void S06c_every_fifth_line_from_the_monitor_edge_is_major()
+    public void S06c_every_fifth_line_from_the_one_counted_from_is_major()
     {
         Assert.Equal(5, GridGeometry.MajorEvery);
         Assert.True(GridGeometry.IsMajorLine(0));
@@ -210,6 +210,9 @@ public class GridGeometryTests
         Assert.False(GridGeometry.IsMajorLine(1));
         Assert.False(GridGeometry.IsMajorLine(4));
         Assert.False(GridGeometry.IsMajorLine(6));
+        Assert.True(GridGeometry.IsMajorLine(3, 128));
+        Assert.True(GridGeometry.IsMajorLine(133, 128));
+        Assert.False(GridGeometry.IsMajorLine(130, 128));
     }
 
     [Theory]
