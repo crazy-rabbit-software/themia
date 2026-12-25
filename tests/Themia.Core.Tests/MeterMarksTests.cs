@@ -39,11 +39,4 @@ public sealed class MeterMarksTests
     [InlineData(14, 8, 8)]
     [InlineData(14, 0.5, 1)]
     public void S22690_as_many_as_have_a_dip_each(int count, double length, int fit) => Assert.Equal(fit, MeterMarkLayout.Fitting(count, length));
-
-    [Fact]
-    public void S22690_the_shades_go_down_in_even_steps_and_the_last_is_still_a_colour()
-    {
-        Assert.Equal((1, 1, 0.3), (MeterMarkLayout.Shade(0, 1), MeterMarkLayout.Shade(0, 7), Math.Round(MeterMarkLayout.Shade(6, 7), 6)));
-        Assert.Equal(MeterMarkLayout.Shade(0, 7) - MeterMarkLayout.Shade(1, 7), MeterMarkLayout.Shade(4, 7) - MeterMarkLayout.Shade(5, 7), 6);
-    }
 }

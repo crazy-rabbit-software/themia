@@ -65,6 +65,15 @@ public sealed class HabitFormsTests
         Assert.False(HabitCheckPlan.Of(70, 70, 5).Named);
     }
 
+    /// <summary>The owner's five habits in a card of three across: the second line began in the middle.</summary>
+    [Fact]
+    public void S22682_a_last_line_with_fewer_begins_under_the_first_check()
+    {
+        var cells = HabitCheckPlan.Of(300, 200, 5).Cells;
+        Assert.Equal(3, cells.Count(c => c.Y == cells[0].Y));
+        Assert.Equal((cells[0].X, cells[1].X), (cells[3].X, cells[4].X));
+    }
+
     [Fact]
     public void S22682_every_check_stands_whole_and_never_smaller_than_a_rows()
     {

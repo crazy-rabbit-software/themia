@@ -13,7 +13,11 @@ namespace Themia.Widget.ScreenTimeApps;
 /// <summary>[S-22661] One app of the period.</summary>
 /// <param name="Time">"7h 40m".</param>
 /// <param name="Tip">"Figma, 1h 49m".</param>
-public sealed record ScreenTimeAppsApp(string Key, string Name, string? Path, long Seconds, string Time, string Tip);
+public sealed record ScreenTimeAppsApp(string Key, string Name, string? Path, long Seconds, string Time, string Tip)
+{
+    /// <summary>[S-22691] What it is drawn in (<c>#RRGGBB</c>), its icon's; null while that is read: the glyph's grey.</summary>
+    public string? Colour { get; init; }
+}
 
 /// <summary>
 /// [S-22661] What the screen-time apps say and draw: the period's whole time in the title bar, its apps busiest first in the body, in the
@@ -45,8 +49,12 @@ public sealed record ScreenTimeAppsFacts(IReadOnlyList<ScreenTimeAppsApp> Apps, 
     /// <summary>The widget's name, then its short one.</summary>
     public static IReadOnlyList<string> Titles => [ScreenTimeAppsStr.ScreenTimeApps_Label.Text(), ScreenTimeAppsStr.ScreenTimeApps_Short.Text()];
 
-    /// <summary>The list of <paramref name="period"/> from the history; <paramref name="pinned"/>: the day stepped back to, null for today.</summary>
-    public static ScreenTimeAppsFacts Of(IScreenTimeSource? source, ScreenTimePeriod period, string? pinned)
+    /// <summary>
+    /// The list of <paramref name="period"/> from the history; <paramref name="pinned"/>: the day stepped back to, null for today.
+    /// <paramref name="colours"/>: the colours of apps, busiest first, by their keys ([S-22691]).
+    /// </summary>
+    public static ScreenTimeAppsFacts Of(
+        IScreenTimeSource? source, ScreenTimePeriod period, string? pinned, Func<IReadOnlyList<ScreenTimeApp>, IReadOnlyDictionary<string, string>>? colours = null)
     {
         var longest = ScreenTimeRules.Length((ScreenTimeRules.RangeLength(ScreenTimeRules.ClampPeriod(period)) - 1) * 24L * 3600 + ScreenTimeRules.FullDay);
         if (source is null)
@@ -55,7 +63,9 @@ public sealed record ScreenTimeAppsFacts(IReadOnlyList<ScreenTimeAppsApp> Apps, 
         }
 
         var data = ScreenTimeData.Build(source, period, pinned);
-        List<ScreenTimeAppsApp> apps = [.. data.Apps.Where(a => a.Seconds > 0).Select(App)];
+        List<ScreenTimeApp> used = [.. data.Apps.Where(a => a.Seconds > 0)];
+        var drawn = colours?.Invoke(used);
+        List<ScreenTimeAppsApp> apps = [.. used.Select(a => App(a) with { Colour = drawn?.GetValueOrDefault(a.App) })];
         return apps.Count > 0 ? new(apps, data.Total, [], longest)
             : new([], 0, [(data.Window ? Str.WidgetsC_ScreenTime_NoActivityPeriod : Str.Screentime_NoActivity).Text(), Str.Screentime_NoActivity.Text()], longest);
     }
@@ -124,7 +134,7 @@ public sealed record ScreenTimeAppsFacts(IReadOnlyList<ScreenTimeAppsApp> Apps, 
 
             marks.Add(new MeterFill(
                 new(from, Math.Round(top + ((pitch - thick) / 2)), Math.Max(FamilyShape.Stroke, Math.Round(room * app.Seconds / Apps[0].Seconds)), thick),
-                ColourRole.Accent, strength * (i == 0 ? 1 : MeterMarkLayout.Quiet), MeterMarkLayout.Thick));
+                ColourRole.TextSecondary, strength, MeterMarkLayout.Thick) { Colour = app.Colour });
             if (width >= TimedFrom)
             {
                 marks.Add(new MeterName(new(width - timed, top, timed, pitch), app.Time, MeterStep.BodyStrong, AtEnd: true));
@@ -146,7 +156,7 @@ public sealed record ScreenTimeAppsFacts(IReadOnlyList<ScreenTimeAppsApp> Apps, 
         {
             var (app, slot) = (Apps[i], MeterMarkLayout.Slot(i, count, width, MeterMarkLayout.Gap));
             var high = Math.Max(FamilyShape.Stroke, Math.Round(foot * app.Seconds / Apps[0].Seconds));
-            marks.Add(new MeterFill(new(slot.From, foot - high, slot.Length, high), ColourRole.Accent, lit(app.Key) * (i == 0 ? 1 : MeterMarkLayout.Quiet), MeterMarkLayout.Radius));
+            marks.Add(new MeterFill(new(slot.From, foot - high, slot.Length, high), ColourRole.TextSecondary, lit(app.Key), MeterMarkLayout.Radius) { Colour = app.Colour });
             Under(marks, app, slot, height, foot);
             targets.Add(new MeterTarget(new(slot.From, 0, slot.Length, height), app.Key, app.Tip));
         }
@@ -171,9 +181,9 @@ public sealed record ScreenTimeAppsFacts(IReadOnlyList<ScreenTimeAppsApp> Apps, 
         return (named, [.. named.Select(a => (double)a.Seconds), .. rest > 0 ? new double[] { rest } : []]);
     }
 
-    /// <summary>What a part is filled with: an app the accent in its rank's shade, the rest of the apps the track.</summary>
-    private static (ColourRole Role, double Strength) Shade(IReadOnlyList<ScreenTimeAppsApp> apps, int i, Func<string, double> lit)
-        => i < apps.Count ? (ColourRole.Accent, MeterMarkLayout.Shade(i, apps.Count) * lit(apps[i].Key)) : (ColourRole.Track, 1);
+    /// <summary>What a part is filled with: an app its own colour, the rest of the apps the track.</summary>
+    private static (ColourRole Role, string? Colour, double Strength) Shade(IReadOnlyList<ScreenTimeAppsApp> apps, int i, Func<string, double> lit)
+        => i < apps.Count ? (ColourRole.TextSecondary, apps[i].Colour, lit(apps[i].Key)) : (ColourRole.Track, null, 1);
 
     /// <summary>[S-22664] One thick bar split by app, the icons under the parts that are wide enough for one.</summary>
     public IReadOnlyList<MeterMark> Split(double width, double height, Func<string, double> lit)
@@ -193,8 +203,8 @@ public sealed record ScreenTimeAppsFacts(IReadOnlyList<ScreenTimeAppsApp> Apps, 
             }
 
             var slot = (From: from, Length: to - from);
-            var (role, strength) = Shade(apps, i, lit);
-            marks.Add(new MeterFill(new(slot.From, 0, slot.Length, foot), role, strength, MeterMarkLayout.Thick));
+            var (role, colour, strength) = Shade(apps, i, lit);
+            marks.Add(new MeterFill(new(slot.From, 0, slot.Length, foot), role, strength, MeterMarkLayout.Thick) { Colour = colour });
             if (i < apps.Count)
             {
                 Under(marks, apps[i], slot, height, foot);
@@ -222,13 +232,13 @@ public sealed record ScreenTimeAppsFacts(IReadOnlyList<ScreenTimeAppsApp> Apps, 
         var targets = new List<MeterMark>();
         for (var i = 0; i < slots.Count; i++)
         {
-            var (role, strength) = Shade(apps, i, lit);
+            var (role, colour, strength) = Shade(apps, i, lit);
             var last = i == slots.Count - 1;
-            var band = new MeterBand(arch, i == 0 ? 0 : slots[i].From / length, last ? 1 : (slots[i].From + slots[i].Length) / length, role, strength);
+            var band = new MeterBand(arch, i == 0 ? 0 : slots[i].From / length, last ? 1 : (slots[i].From + slots[i].Length) / length, role, strength) { Colour = colour };
             marks.Add(band);
             if (i < apps.Count)
             {
-                targets.Add(new MeterTarget(arch.Box, apps[i].Key, apps[i].Tip) { Along = band with { Role = ColourRole.Clear, Strength = 1 } });
+                targets.Add(new MeterTarget(arch.Box, apps[i].Key, apps[i].Tip) { Along = band with { Role = ColourRole.Clear, Colour = null, Strength = 1 } });
             }
         }
 
@@ -250,8 +260,8 @@ public sealed record ScreenTimeAppsFacts(IReadOnlyList<ScreenTimeAppsApp> Apps, 
                 continue;
             }
 
-            var (role, strength) = Shade(apps, i, lit);
-            marks.Add(new MeterFill(boxes[i], role, strength, MeterMarkLayout.Thick));
+            var (role, colour, strength) = Shade(apps, i, lit);
+            marks.Add(new MeterFill(boxes[i], role, strength, MeterMarkLayout.Thick) { Colour = colour });
             if (i < apps.Count)
             {
                 targets.Add(new MeterTarget(boxes[i], apps[i].Key, apps[i].Tip));

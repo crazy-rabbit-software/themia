@@ -109,12 +109,17 @@ public sealed class ScreenTimeTests
     public void S22654_thirty_days_and_fourteen_on_a_small_card(double width, int count) => Assert.Equal(count, Bars(Facts(ScreenTimeStyle.Month), width).Count);
 
     [Fact]
-    public void S22655_a_day_is_split_by_app_the_busiest_at_the_foot_in_its_own_shade()
+    public void S22655_a_day_is_split_by_app_the_busiest_at_the_foot_each_in_its_own_colour()
     {
-        var parts = Bars(Facts(ScreenTimeStyle.Apps)).Take(3).ToList();
+        Dictionary<string, string> known = new() { ["a"] = "#0000AA", ["b"] = "#0000BB", ["c"] = "#0000CC" };
+        var parts = Bars(ScreenTimeFacts.Of(Even, ScreenTimeStyle.Apps, null, null, _ => known));
         Assert.Equal(80, parts[0].Box.Y + parts[0].Box.Height);
-        Assert.Equal([1, MeterMarkLayout.Shade(1, 4), MeterMarkLayout.Shade(2, 4)], parts.Select(p => p.Strength));
+        Assert.Equal(["#0000AA", "#0000BB", "#0000CC", "#0000AA"], parts.Take(4).Select(p => p.Colour));
         Assert.True(parts[0].Box.Height > parts[1].Box.Height);
+
+        // What is left of a day beside its three apps is grey.
+        var rest = Bars(Facts(ScreenTimeStyle.Apps, source: new SampleScreenTime()));
+        Assert.Equal(7, rest.Count(p => p is { Role: ColourRole.Track, Colour: null }));
     }
 
     [Fact]

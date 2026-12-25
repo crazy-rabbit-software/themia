@@ -2,12 +2,12 @@
 
 The module `screenTimeApps` ([S-6911]): the apps the screen time of a day, a week or a month went to, over the one tracker, in six styles. The root
 `SPEC.md` holds what the screen-time widgets share ([S-450], [S-454], [S-458], [S-459], [S-3310], [S-3321]..[S-3325], [S-3355]) and the card
-every system widget has ([S-22600]..[S-22613], [S-22690]).
+every system widget has ([S-22600]..[S-22613], [S-22690], [S-22691]).
 
 Owning files: `ScreenTimeAppsModule.cs` (descriptor, size, the JSON context), `ScreenTimeAppsConfig.cs` (the settings), `ScreenTimeAppsMenu.cs` (the
 page), `ScreenTimeAppsFacts.cs` (what the title bar says and each graph draws, pure), `ScreenTimeAppsItems.cs` (the apps as the shared list's items, pure),
 `ScreenTimeAppsView.cs` (the graphs over `MeterFrame`, the list over `ItemList`), `Samples/`, `Preview/` (Debug renders: `--state
-sample|hovered|selected|packaged|12m|23h59m|168h|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
+sample|hovered|selected|packaged|windows|12m|23h59m|168h|empty|off`), `Localization/Locales/`. Tests: `Tests/`.
 
 - **[S-7400]** **The apps are a widget of their own** (owner, 2026-12-12, WR-85), beside Screen time as Top processes is beside CPU. It has items
   (`WidgetTraits.HasItems`), publishes the app hovered and picked (`HoveredApp`, `SelectedApp`) and follows them and the day picked (`SelectedDate`,
@@ -18,9 +18,9 @@ sample|hovered|selected|packaged|12m|23h59m|168h|empty|off`), `Localization/Loca
 - **[S-22661]** **The title bar says the period's whole time at its right end**, held at its widest; no body says it again. An app's name and time are on hover. The busiest app
   comes first in every style. Tests `ScreenTimeAppsTests.S22661_`.
 - **[S-22662]** **Icons and bars**: an app a row of about 30, as many as stand whole: its icon, its bar against the busiest app's, and in a field from 200 wide its time at the
-  right end. The busiest is the whole accent, the others quiet. A field with no room for a bar beside the icon has the bar alone. Tests `ScreenTimeAppsTests.S22662_`.
+  right end. A field with no room for a bar beside the icon has the bar alone. Tests `ScreenTimeAppsTests.S22662_`.
 - **[S-22663]** **Columns**: a bar an app, its icon under it, as many as have 27 each, ten at most. Tests `ScreenTimeAppsTests.S22663_`.
-- **[S-22664]** **Split bar**: one thick bar, the seven busiest apps each in a shade of the accent and the rest as one part in the track's colour; an app's icon stands under its
+- **[S-22664]** **Split bar**: one thick bar, the seven busiest apps each in its icon's colour (root [S-22691], in every graph) and the rest as one part in the track's colour; an app's icon stands under its
   part where it is as wide as one. Tests `ScreenTimeAppsTests.S22664_`.
 - **[S-22665]** **Split gauge**: the same parts along the system widgets' gauge ([S-22606]). Tests `ScreenTimeAppsTests.S22665_`.
 - **[S-22666]** **Areas**: the same parts as areas as large as their share, over the whole field, each as near a square as it can be. Tests `ScreenTimeAppsTests.S22666_`.

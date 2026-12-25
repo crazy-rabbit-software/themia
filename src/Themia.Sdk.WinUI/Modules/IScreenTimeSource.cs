@@ -27,6 +27,9 @@ public interface IScreenTimeSource
     /// <summary>[S-3322] Replace the shared preferences, save them and tell every widget. UI thread.</summary>
     void SetPreferences(ScreenTimePreferences preferences);
 
+    /// <summary>[S-22691] The colour an app is known by (<c>#RRGGBB</c>) where the source knows it without an icon: a sample's, whose apps are not on this PC. Null: its icon's.</summary>
+    string? ColourOf(string app) => null;
+
     /// <summary>Raised on the UI thread when there is something new to draw.</summary>
     event Action? Changed;
 }

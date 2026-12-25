@@ -76,7 +76,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The alarm, countdown, stopwatch, pomodoro and focus session look like the system widgets: the time in the title bar, the buttons below it and one large bar. The alarm's bar is its week, the stopwatch's a bar for each lap, and a ringing alarm shows two large buttons.
 - Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
 - Screen time has six styles: 7 days, a bar or a gauge against your usual day, 7 days with your usual as a line, 30 days, and days split by app. Click a day to see its time.
-- Screen time apps has six styles: icons and bars, columns, a list, a split bar, a split gauge and areas.
+- Screen time apps has six styles: icons and bars, columns, a list, a split bar, a split gauge and areas. Each app has the color of its icon.
 - Habit tracker has four styles: a list, a list with the last week, a list with each habit's run, and big checks.
 - Habit history has four styles: squares, a row per habit, dots, and blocks per day.
 - In a bar chart, each bar is one update.

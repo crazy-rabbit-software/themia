@@ -108,6 +108,26 @@ public sealed class ScreenTimeAppsTests
     }
 
     [Fact]
+    public void S22664_every_app_is_in_its_own_colour_in_every_graph_and_the_rest_grey()
+    {
+        var known = Week.Apps.Select((a, i) => (a.Key, Colour: $"#0000{i:X2}")).ToDictionary(p => p.Key, p => p.Colour);
+        var facts = ScreenTimeAppsFacts.Of(new SampleScreenTime(), ScreenTimePeriod.Week, null, apps =>
+        {
+            Assert.Equal(Week.Apps.Select(a => a.Key), apps.Select(a => a.App));
+            return known;
+        });
+        foreach (var style in Graphs)
+        {
+            var drawn = facts.Card(style, null, null, Ruler).Picture!.Lay(276, 90)
+                .Select(m => m switch { MeterFill f => (f.Colour, f.Role, f.Strength), MeterBand b => (b.Colour, b.Role, b.Strength), _ => (null, ColourRole.Clear, 0) }).Where(d => d.Strength > 0).ToList();
+            Assert.All(drawn, d => Assert.Equal(1, d.Strength));
+            var apps = drawn.Where(d => d.Colour is not null).Select(d => d.Colour!).ToList();
+            Assert.Equal(facts.Apps.Take(apps.Count).Select(a => known[a.Key]), apps);
+            Assert.All(drawn.Where(d => d.Colour is null), d => Assert.Equal(ColourRole.Track, d.Role));
+        }
+    }
+
+    [Fact]
     public void S22660_every_style_stands_whole_at_every_size_and_every_part_says_its_app()
     {
         foreach (var style in Graphs)

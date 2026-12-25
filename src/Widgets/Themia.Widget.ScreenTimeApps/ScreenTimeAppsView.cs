@@ -51,6 +51,9 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     private readonly ItemList _list;
     private readonly TextRuler _ruler = new();
 
+    /// <summary>[S-22691] The apps' colours, from their icons.</summary>
+    private readonly ScreenTimeColours _colours;
+
     /// <summary>Each app drawn and its key, for the links' one look; and the ones already hooked for the pointer.</summary>
     private readonly Dictionary<FrameworkElement, string> _drawn = [];
     private readonly ConditionalWeakTable<FrameworkElement, object> _hooked = [];
@@ -70,6 +73,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         // [S-11928] A day selected on the view (a calendar's click) is the day a Day period shows.
         _wiring.FollowSelectedDay(LinkTopics.SelectedDate, () => _config.Period);
 
+        _colours = new ScreenTimeColours(this, Render);
         _graph = new MeterFrame(host, static () => ScreenTimeAppsFacts.Titles);
         _graph.Picture.Icons = ScreenTimeLook.Icon;
         _graph.Picture.Marked = (element, key) => Hook(key, element);
@@ -234,7 +238,7 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
             return;
         }
 
-        _facts = ScreenTimeAppsFacts.Of(_feed.Source, _config.Period, _nav.Pinned);
+        _facts = ScreenTimeAppsFacts.Of(_feed.Source, _config.Period, _nav.Pinned, apps => _colours.Of(apps, _feed.Source));
         if (Listed)
         {
             _frame.Retitle();

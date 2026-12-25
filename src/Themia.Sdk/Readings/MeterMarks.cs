@@ -84,9 +84,6 @@ public static class MeterMarkLayout
     /// <summary>The gap that leaves each a DIP.</summary>
     private static double Between(int count, double length, double gap) => count <= 1 ? gap : Math.Clamp(Math.Floor((length - count) / (count - 1)), 0, gap);
 
-    /// <summary>The accent's strength of a part, the largest first: down in even steps, the least still a colour.</summary>
-    public static double Shade(int rank, int count) => count <= 1 ? 1 : 1 - ((1 - 0.3) * Math.Clamp(rank, 0, count - 1) / (count - 1));
-
     /// <summary>A length split by <paramref name="values"/>, a gap between two: where each stands.</summary>
     public static IReadOnlyList<(double From, double Length)> Split(IReadOnlyList<double> values, double length, double gap)
     {

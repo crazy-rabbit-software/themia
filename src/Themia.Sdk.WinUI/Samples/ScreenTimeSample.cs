@@ -10,7 +10,7 @@ namespace Themia.App.Widgets;
 /// <c>--render widget screenTime --state sample</c> draws what a month of tracking would. <c>hovered</c> and <c>selected</c> light an app
 /// through the render's one board ([S-3300]), so every card on the page shows the link.
 /// <c>packaged</c> lists the packaged (Store) apps running on this machine by their real executables,
-/// so their icons go through the one icon path ([S-3960]) as a tracked app's do. <c>12m</c>, <c>23h59m</c> and <c>168h</c> use every
+/// so their icons go through the one icon path ([S-3960]) as a tracked app's do; <c>windows</c> is Windows' own programs, the same on every PC. <c>12m</c>, <c>23h59m</c> and <c>168h</c> use every
 /// day that long (the last whole days, so a week of 168 hours): a card drawn by the longest words ([S-22651]) looks alike in all.
 /// </summary>
 public sealed class SampleScreenTime : IScreenTimeSource
@@ -48,12 +48,12 @@ public sealed class SampleScreenTime : IScreenTimeSource
         _even = state switch { "12m" => 12 * 60, "23h59m" => ScreenTimeRules.FullDay, "168h" => 24 * 3600, _ => null };
 
         // [S-11501] "empty": a recording with nothing in the window, for the chart's empty face.
-        _apps = state == "packaged" ? RunningPackagedApps() : state == "empty" ? [] : SampleApps;
+        _apps = state == "packaged" ? RunningPackagedApps() : state == "windows" ? WindowsApps() : state == "empty" ? [] : SampleApps;
 
         _preferences = new ScreenTimePreferences();
     }
 
-    public static IReadOnlyList<string> States { get; } = ["sample", "hovered", "selected", "packaged", "12m", "23h59m", "168h"];
+    public static IReadOnlyList<string> States { get; } = ["sample", "hovered", "selected", "packaged", "windows", "12m", "23h59m", "168h"];
 
     /// <summary>[S-2050] The sample day.</summary>
     public LocalDay Today => _today ?? LocalDay.From(SampleDay.Now);
@@ -70,6 +70,8 @@ public sealed class SampleScreenTime : IScreenTimeSource
     {
         // ignore: a render's sample history is fixed
     }
+
+    public string? ColourOf(string app) => _apps.Any(a => a.Key == app && a.Path is null) ? SampleAppColours.Of(app) : null;
 
     public ScreenTimeDay Day(string? date) => DayOf(date is not null && LocalDay.TryParse(date, out var day) ? day : Today);
 
@@ -99,6 +101,26 @@ public sealed class SampleScreenTime : IScreenTimeSource
         }
 
         return new ScreenTimeDay(day.Key, apps.Sum(a => a.Seconds), apps, 40);
+    }
+
+    /// <summary>[S-22691] Programs every Windows has, for their icons' colours.</summary>
+    private static (string Key, string Name, int Minutes, string? Path)[] WindowsApps()
+    {
+        var windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
+        var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        return
+        [
+            ("explorer", "File Explorer", 95, Path.Combine(windows, "explorer.exe")),
+            ("taskmgr", "Task Manager", 45, Path.Combine(system, "Taskmgr.exe")),
+            ("mstsc", "Remote Desktop", 40, Path.Combine(system, "mstsc.exe")),
+            ("regedit", "Registry Editor", 30, Path.Combine(windows, "regedit.exe")),
+            ("notepad", "Notepad", 22, Path.Combine(windows, "notepad.exe")),
+            ("cmd", "Command Prompt", 15, Path.Combine(system, "cmd.exe")),
+            ("charmap", "Character Map", 12, Path.Combine(system, "charmap.exe")),
+            ("cleanmgr", "Disk Cleanup", 9, Path.Combine(system, "cleanmgr.exe")),
+            ("perfmon", "Performance Monitor", 7, Path.Combine(system, "perfmon.exe")),
+            ("calc", "Calculator", 4, Path.Combine(system, "calc.exe")),
+        ];
     }
 
     /// <summary>
