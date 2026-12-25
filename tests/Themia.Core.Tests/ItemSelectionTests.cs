@@ -21,6 +21,16 @@ public sealed class ItemSelectionTests
 
     // ---- clicks ([S-6620]) ----------------------------------------------------------------------
 
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(79, 95, true)]
+    [InlineData(80, 40, false)]
+    [InlineData(40, 96, false)]
+    [InlineData(-1, 40, false)]
+    [InlineData(40, -200, false)]
+    public void S23755_an_item_is_lit_only_while_the_pointer_is_over_it(double x, double y, bool over)
+        => Assert.Equal(over, SelectionLook.StillOver((x, y), (80, 96)));
+
     [Fact]
     public void S6620_click_ctrl_and_shift_select_as_the_desktop()
     {

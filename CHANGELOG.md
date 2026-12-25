@@ -189,6 +189,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Fixed
 
 - Every click on the selected widget opens or closes its settings; a quick second click was ignored before.
+- An icon dropped into a fence no longer looks selected after a click elsewhere.
 - A click outside Add widget or Add icon closes it.
 - On a transparent background, gauges and progress bars start right under their title.
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.

@@ -194,6 +194,10 @@ public static class SelectionLook
     /// <summary>[S-6627] The mark of an item in <paramref name="cue"/>, in the file widgets' look.</summary>
     public static SelectionInk Ink(SelectionCue cue) => Ink(cue, Rows);
 
+    /// <summary>[S-23755] Whether the pointer at <paramref name="at"/>, in the item's own coordinates, is still over an item of <paramref name="size"/>.</summary>
+    public static bool StillOver((double X, double Y) at, (double Width, double Height) size)
+        => at.X >= 0 && at.Y >= 0 && at.X < size.Width && at.Y < size.Height;
+
     /// <summary>[S-6627] The mark of an item in <paramref name="cue"/>, in <paramref name="look"/>.</summary>
     public static SelectionInk Ink(SelectionCue cue, SelectionPalette look)
     {

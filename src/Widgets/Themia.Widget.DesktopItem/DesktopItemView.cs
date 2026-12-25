@@ -285,6 +285,7 @@ internal sealed partial class DesktopItemView : Grid, IWidgetView, IWidgetKeys, 
         WatchScale(null);
         _hover?.Dispose();
         _hover = null;
+        _hovered = false;
         _healthTick?.Dispose();
         _healthTick = null;
         _healthGeneration++;
