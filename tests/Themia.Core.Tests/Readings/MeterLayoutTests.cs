@@ -2,6 +2,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
+using Themia.Core.Model;
 using Themia.Sdk.Readings;
 using Xunit;
 
@@ -551,6 +552,20 @@ public sealed class MeterLayoutTests
         Assert.Equal([null, null, null], MeterArches.Track(bar, 2).Select(t => t.Role));
         Assert.Equal([null, ColourRole.Caution, ColourRole.Critical], MeterArches.Track(bar with { Scale = true }, 2).Select(t => t.Role is ColourRole.Caution or ColourRole.Critical ? t.Role : null));
         Assert.Equal(3, MeterArches.Value(bar, 2).Count);
+    }
+
+    /// <summary>WR-127: a transparent card has no padding at its sides: the bar and the gauge start under its title, as the bars do.</summary>
+    [Theory]
+    [InlineData(MeterStyle.Bar)]
+    [InlineData(MeterStyle.Gauge)]
+    public void S20055_a_transparent_cards_bar_and_gauge_reach_its_sides(MeterStyle style)
+    {
+        foreach (var (edgeless, side) in new[] { (false, 12.0), (true, 0.0) })
+        {
+            var room = MeterWalk.Room(300, 130, facts: Regioned) with { Edgeless = edgeless, Style = style };
+            var arch = MeterLayout.Fit(Regioned, room, MeterWalk.Ruler).Parts.OfType<MeterArch>().Single();
+            Assert.Equal((side, 300 - (2 * side)), (arch.Box.X, arch.Box.Width));
+        }
     }
 
     private static MeterArch Scale(double share, bool straight) => (straight

@@ -56,7 +56,6 @@ public static class LevelLayout
     public static LevelFace Fit(MeterRoom room, bool button)
     {
         var (side, end) = MeterLayout.Edge(room);
-        side = room.Edgeless ? 0 : side;
         var bar = new GraphBox(side, end, Math.Floor(room.Width) - (2 * side), Math.Floor(Math.Max(0, room.Height - room.Bar)) - (2 * end));
         if (bar.Width < 1 || bar.Height < 1)
         {

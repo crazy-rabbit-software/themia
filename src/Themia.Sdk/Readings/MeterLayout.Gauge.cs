@@ -20,13 +20,13 @@ public static partial class MeterLayout
     /// <summary>[S-22602] What the chart, the gauge and the bar keep to the card's edges and to what is over them, alike (WR-178, WR-179).</summary>
     /// <returns>
     /// One inset all round, the title's own from 100 wide on, 8 on a narrower card. Only a body under 48 high keeps 8 over and under the graph, so
-    /// there is a graph; under 24 a third of it.
+    /// there is a graph; under 24 a third of it. A transparent card has none at its sides (WR-127), as its title has none.
     /// </returns>
     public static (double Side, double End) Edge(MeterRoom room)
     {
         var body = Math.Max(0, room.Height - room.Bar);
         var side = room.Width < CardForms.Of(100) ? FamilySpace.S2 : FamilySpace.Inset;
-        return (Math.Min(side, Math.Floor(room.Width / 3)), Math.Min(body < 4 * FamilySpace.Inset ? FamilySpace.S2 : side, Math.Floor(body / 3)));
+        return (room.Edgeless ? 0 : Math.Min(side, Math.Floor(room.Width / 3)), Math.Min(body < 4 * FamilySpace.Inset ? FamilySpace.S2 : side, Math.Floor(body / 3)));
     }
 
     /// <summary>[S-22606] The gauge's band in <paramref name="box"/>, nothing filled: how thick and how round it is, in every widget alike.</summary>
@@ -64,12 +64,11 @@ public static partial class MeterLayout
             Level(Filled(), Ways.Count > 1 ? [] : f.Regions);
         }
 
-        /// <summary>[S-22950] A picture, in the margins every graph has; its bars reach a transparent card's sides as a meter's do.</summary>
+        /// <summary>[S-22950] A picture, in the margins every graph has; which reaches a transparent card's sides.</summary>
         private void Pictured(MeterPicture picture)
         {
             var (side, end) = Edge(room);
-            var inset = room.Edgeless ? 0 : side;
-            var box = new GraphBox(inset, end, _w - (2 * inset), _h - (2 * end));
+            var box = new GraphBox(side, end, _w - (2 * side), _h - (2 * end));
 
             // [S-22967] What stands round it is the card's to draw, as every mark is; the graph is any other's, in the box that leaves.
             if (picture is MeterFramed framed)
@@ -135,6 +134,9 @@ public static partial class MeterLayout
         private void Gauges((double Share, ColourRole? Role) filled, IReadOnlyList<GaugeSegment> regions, bool scale = false, int? held = null)
         {
             var (side, end) = Edge(room);
+
+            // [S-23390] A point stands a little over its band: it is whole at a transparent card's sides too.
+            side = held is null ? side : Math.Max(side, MeterPictures.Over);
             var box = new GraphBox(side, end, _w - (2 * side), _h - (2 * end));
 
             Parts.Add(Band(box) with { Share = filled.Share, Role = filled.Role, Regions = regions, Then = Then, Scale = scale, Held = held });
