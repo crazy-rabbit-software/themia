@@ -66,7 +66,7 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
-        JoinShow(plan, _cards, last: _toBuild is null);
+        JoinShow(plan, _cards, last: !CardBuild.Busy);
         return true;
     }
 

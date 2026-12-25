@@ -52,15 +52,16 @@ internal static class WidgetGalleryRender
     public static RenderCommand Check { get; } = new(
         RenderVerb.Check,
         "gallery",
-        "<out.txt> [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]",
+        "<out.txt> [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100] [--times]",
         """
         the widget gallery under Add widget (its beak), its head (tabs, hint, search), its column bentos (no hole, even feet,
         titles), a search (its first finds, a keystroke's time), a click (picks, nothing else), the keys, Quick settings'
         sections, no group, the icon gallery, and its drag driven as its pointer does: one widget and three dragged (no jump,
         whole cells) and dropped (selected, their settings page open, the gallery closed), a drag given up, a toggle's style
         dragged; --displays the window and bentos on more displays; PASS or FAIL [S-14917] [S-16410] [S-16564] [S-16720]..
+        --times: instead, how long both galleries and each tab take to open: first frame, all in sight, every card, UI held [S-23864]
         """,
-        run => CheckAsync(run, run.PathArg(0), Displays(run)));
+        run => run.Has("--times") ? GalleryTimes.RunAsync(run.PathArg(0), Displays(run)[0]) : CheckAsync(run, run.PathArg(0), Displays(run)));
 
     /// <summary>--category's screens only, or every one (a name it does not know is said and ignored).</summary>
     private static AddFolderId? Category(RenderRun run)
@@ -181,6 +182,7 @@ internal static class WidgetGalleryRender
                 var folder = Path.Combine(outDir, "review");
                 WidgetGalleryView.ReviewFolderForRender = folder;
                 gallery.ShowCategory(category ?? AddFolderId.Time);
+                gallery.FinishBuild();
                 var book = new WidgetReviewBook();
                 book = WidgetReviews.Set(book, new WidgetReview
                 {
@@ -205,6 +207,7 @@ internal static class WidgetGalleryRender
             if (run.Has("--edit"))
             {
                 gallery.ShowCategory(category ?? AddFolderId.Time);
+                gallery.FinishBuild();
                 gallery.ToggleEditing();
                 await Shot("edit").ConfigureAwait(true);
                 gallery.ClickForCheck(gallery.Screen.Widgets[0].Id);
@@ -237,6 +240,7 @@ internal static class WidgetGalleryRender
                 }
 
                 gallery.Show(i);
+                gallery.FinishBuild();
                 await Shot($"{i:00}-{shown.Id}").ConfigureAwait(true);
 
                 // [S-16725] A category in sections: each later section from its heading.
@@ -270,26 +274,31 @@ internal static class WidgetGalleryRender
             // [S-23470] The same tabs transparent.
             var groundBefore = WidgetGalleryView.Ground;
             gallery.ShowOn(WidgetGround.Transparent);
+            gallery.FinishBuild();
             for (var i = 0; i < gallery.Categories.Count; i++)
             {
                 var shown = gallery.Categories[i];
                 if ((category is null || shown.Id == category) && (!brief || few.Contains(shown.Id)))
                 {
                     gallery.Show(i);
+                    gallery.FinishBuild();
                     await Shot($"{i:00}-{shown.Id}-transparent").ConfigureAwait(true);
                 }
             }
 
             gallery.ShowOn(groundBefore);
+            gallery.FinishBuild();
 
             // [S-16402] [S-16557] A search: its first finds as a bento, no tab chosen.
             foreach (var query in brief ? new[] { "weather" } : new[] { "weather", "clock", "e" })
             {
                 gallery.Search(query);
+                gallery.FinishBuild();
                 await Shot($"search-{query}").ConfigureAwait(true);
             }
 
             gallery.Search(string.Empty);
+            gallery.FinishBuild();
 
             if (brief)
             {
@@ -298,6 +307,7 @@ internal static class WidgetGalleryRender
 
             // [S-16722] A widget clicked: picked, nothing moves, fades or appears.
             gallery.ShowCategory(category ?? AddFolderId.Time);
+            gallery.FinishBuild();
             gallery.ClickForCheck(gallery.Screen.Widgets[0].Id);
             await Shot("click").ConfigureAwait(true);
 
@@ -317,14 +327,17 @@ internal static class WidgetGalleryRender
             await Shot("icons-not-on").ConfigureAwait(true);
             surface.OpenWidgetGallery();
             gallery = surface.DebugGallery!;
+            gallery.FinishBuild();
             await stand.ReadyAsync("the widget gallery again").ConfigureAwait(true);
 
             // Several picked: the frame round them.
             gallery.ShowCategory(category ?? AddFolderId.Time);
+            gallery.FinishBuild();
             gallery.Pick([.. gallery.Screen.Widgets.Take(3).Select(w => w.Id)]);
             await Shot("select-several").ConfigureAwait(true);
 
             gallery.ShowCategory(category ?? AddFolderId.Time);
+            gallery.FinishBuild();
             gallery.Pick([gallery.Screen.Widgets[0].Id]);
 
             // A drag under way: the gallery stepped aside, the picked cards on the ghost, thirty cells on.
@@ -460,6 +473,7 @@ internal static class WidgetGalleryRender
             for (var i = 0; i < gallery.Categories.Count; i++)
             {
                 gallery.Show(i);
+                gallery.FinishBuild();
                 var view = gallery.Frame!.View;
                 var sheet = gallery.Sheet!;
                 // [S-16743] A curated tab is judged by its own rules (every widget in its column, from its layout); the
@@ -568,6 +582,7 @@ internal static class WidgetGalleryRender
             if (quick >= 0)
             {
                 gallery.Show(quick);
+                gallery.FinishBuild();
             }
 
             if (quick >= 0 && gallery.ShowsCurated)
@@ -578,6 +593,7 @@ internal static class WidgetGalleryRender
             else if (quick >= 0)
             {
                 gallery.Show(quick);
+                gallery.FinishBuild();
                 var sections = gallery.Categories[quick].Sections!;
                 var least = gallery.Screen.Widgets.Where(w => gallery.PieceAt(w.Id)?.Least == true).ToList();
                 var twice = gallery.Screen.Widgets.Where(w => gallery.PieceAt(w.Id) is { Least: false, Style: null, Kind: not null }).ToList();
@@ -595,9 +611,11 @@ internal static class WidgetGalleryRender
             {
                 // A small display: a search besides.
                 gallery.Search("weather");
+                gallery.FinishBuild();
                 Expect(gallery.Sheet!.Tiles.Count is > 0 and <= WidgetGallery.MostFound && WidgetGallery.Holes(gallery.Sheet!) == 0 && Tidy([.. gallery.Screen.Widgets.Select(w => w.Rect)], gallery.Frame!.View),
                     $"{at}: a search shows its first {gallery.Sheet!.Tiles.Count} finds as a column bento");
                 gallery.Search(string.Empty);
+                gallery.FinishBuild();
                 return;
             }
 
@@ -605,11 +623,13 @@ internal static class WidgetGalleryRender
             var tall = Enumerable.Range(0, gallery.Categories.Count).FirstOrDefault(i =>
             {
                 gallery.Show(i);
+                gallery.FinishBuild();
                 return gallery.MostScroll > 0;
             }, -1);
             if (tall >= 0)
             {
                 gallery.Show(tall);
+                gallery.FinishBuild();
                 var before = gallery.Screen.Widgets[0].Rect;
                 gallery.ScrollTo(WidgetGallery.Step);
                 var after = gallery.Screen.Widgets[0].Rect;
@@ -624,12 +644,15 @@ internal static class WidgetGalleryRender
 
             // [S-16402] [S-16557] A search: its first finds as a bento of whole pieces, the category back when it is emptied.
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             gallery.Search("e");
+            gallery.FinishBuild();
             var found = gallery.Sheet!;
             var wholeKeys = gallery.Categories.SelectMany(c => c.Pieces).Select(p => p.Key).ToHashSet(StringComparer.Ordinal);
             Expect(gallery.Searching && found.Tiles.Count == WidgetGallery.MostFound && found.Tiles.All(t => wholeKeys.Contains(t.Piece.Key)) && Tidy([.. gallery.Screen.Widgets.Select(w => w.Rect)], gallery.Frame!.View) && WidgetGallery.Holes(found) == 0,
                 $"a search for \"e\" shows its first {found.Tiles.Count} of more finds, whole pieces, as a column bento");
             gallery.Search(string.Empty);
+            gallery.FinishBuild();
             Expect(!gallery.Searching && gallery.Category.Id == AddFolderId.Time && gallery.Sheet!.Tiles.Count > 0 && gallery.ShowsCurated, "the search emptied: the category back");
 
             // [S-16557] What a keystroke costs: "weather" typed a letter at a time, each search's own work on the UI thread
@@ -639,6 +662,7 @@ internal static class WidgetGalleryRender
             {
                 var clock = System.Diagnostics.Stopwatch.StartNew();
                 gallery.Search(prefix);
+                gallery.FinishBuild();
                 typed.Add((clock.Elapsed.TotalMilliseconds, gallery.LastLay.TotalMilliseconds, gallery.Sheet!.Tiles.Count));
                 await stand.ReadyAsync($"searched \"{prefix}\"").ConfigureAwait(true);
             }
@@ -646,12 +670,14 @@ internal static class WidgetGalleryRender
             static string Ms(double ms) => ms.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
             Say($"     a keystroke's search (\"weather\" letter by letter, twice: ms in all, ms laying, pieces): {string.Join("; ", typed.Select(t => $"{Ms(t.All)} {Ms(t.Lay)} {t.Found}"))}; the second time's middle {Ms(typed.Skip(7).Select(t => t.All).Order().ElementAt(3))} ms, its most {Ms(typed.Skip(7).Max(t => t.All))} ms");
             gallery.Search(string.Empty);
+            gallery.FinishBuild();
 
             // [S-14914] A ready-made group is picked whole by any one of its widgets.
             var grouped = Enumerable.Range(0, gallery.Categories.Count).FirstOrDefault(i => gallery.Categories[i].Pieces.Any(p => p.Group is not null), -1);
             if (grouped >= 0)
             {
                 gallery.Show(grouped);
+                gallery.FinishBuild();
                 var member = gallery.Screen.Widgets.First(w => gallery.PieceOf(w.Id).Count > 1);
                 gallery.Pick([member.Id]);
                 Expect(gallery.Picked.Count == gallery.PieceOf(member.Id).Count && gallery.PieceOf(member.Id).All(gallery.Picked.Contains),
@@ -660,6 +686,7 @@ internal static class WidgetGalleryRender
 
             // [S-16722] A click picks the card and does nothing else: the same cards on the same cells, nothing new.
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             await stand.ReadyAsync("the Time tab for a click").ConfigureAwait(true);
             var unclicked = gallery.Screen.Widgets.Select(w => (w.Id, Corner: Corner(gallery.CardOf(w.Id)!))).ToList();
             var clicked = gallery.Screen.Widgets.First(w => WidgetStyles.Offers(w.Kind)).Id;
@@ -689,6 +716,7 @@ internal static class WidgetGalleryRender
             // [S-16745] The owner's editor (this Debug build's): on, every section its title line and the same widgets; off, the
             // tab as users see it.
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             var plain = gallery.Sheet!.Tiles.Count;
             gallery.ToggleEditing();
             await stand.ReadyAsync("the editor on").ConfigureAwait(true);
@@ -738,18 +766,22 @@ internal static class WidgetGalleryRender
 
             // [S-23470] Transparent: every widget shown so, on the cells of its place, none over another.
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             var carded = gallery.Screen.Widgets.Count;
             gallery.ShowOn(WidgetGround.Transparent);
+            gallery.FinishBuild();
             await stand.ReadyAsync("the gallery transparent").ConfigureAwait(true);
             Expect(gallery.Screen.Widgets.Count == carded && gallery.Screen.Widgets.All(w => WidgetGrounds.Of(host.State.Design.Background, w) == WidgetGround.Transparent),
                 $"[S-23470] Transparent: the same {carded} widgets, each transparent");
             gallery.ShowOn(WidgetGround.Card);
+            gallery.FinishBuild();
             await stand.ReadyAsync("the gallery on cards again").ConfigureAwait(true);
             Expect(gallery.Screen.Widgets.All(w => WidgetGrounds.Of(host.State.Design.Background, w) == WidgetGround.Card && w.Background.SameAs(FillChoice.Default())),
                 "[S-23470] Cards: each widget on the card new widgets get, following Appearance");
 
             // [S-16407] [S-16408] Enter places the pick: the placement session starts.
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             gallery.Pick([gallery.Screen.Widgets[0].Id]);
             gallery.HandleKey(Windows.System.VirtualKey.Enter, false);
             await stand.ReadyAsync("gallery check: Enter").ConfigureAwait(true);
@@ -818,18 +850,22 @@ internal static class WidgetGalleryRender
 
             // One widget, then three, from the Time tab; the gallery opened again for each.
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             await stand.ReadyAsync("the Time screen").ConfigureAwait(true);
             await DragAndDrop("one", [gallery.Screen.Widgets[0].Id], 37.4, 12.6).ConfigureAwait(true);
             await RenderHarness.SaveAsync(surface.DebugRoot, Path.ChangeExtension(outPath, ".dropped.png"), "gallery-check").ConfigureAwait(true);
             gallery = Open();
             await stand.ReadyAsync("gallery check: open again").ConfigureAwait(true);
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             await DragAndDrop("three", [.. gallery.Screen.Widgets.Take(3).Select(w => w.Id)], 3.3, 2.7).ConfigureAwait(true);
 
             // [S-23470] Added from Transparent, a widget is transparent; the gallery opened again is still so.
             gallery = Open();
             gallery.ShowOn(WidgetGround.Transparent);
+            gallery.FinishBuild();
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             await stand.ReadyAsync("gallery check: transparent, to drag").ConfigureAwait(true);
             var bare = await DragAndDrop("a transparent one", [gallery.Screen.Widgets[0].Id], 9.2, 7.3).ConfigureAwait(true);
             gallery = Open();
@@ -837,11 +873,13 @@ internal static class WidgetGalleryRender
             Expect(bare.Count == 1 && WidgetGrounds.Of(host.State.Design.Background, bare[0]) == WidgetGround.Transparent && WidgetGalleryView.Ground == WidgetGround.Transparent,
                 "[S-23470] a widget dragged off Transparent lands transparent, and the gallery opens transparent again");
             gallery.ShowOn(WidgetGround.Card);
+            gallery.FinishBuild();
 
             // Given up: Escape's path, nothing placed, the gallery back.
             gallery = Open();
             await stand.ReadyAsync("gallery check: open for giving up").ConfigureAwait(true);
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             var widgets = host.State.Views[0].Widgets.Count;
             gallery.Pick([gallery.Screen.Widgets[0].Id]);
             surface.BeginGalleryDragForCheck(gallery.Screen, gallery.Picked, Centre(gallery.Screen.Widgets[0].Rect, metrics));
@@ -900,6 +938,7 @@ internal static class WidgetGalleryRender
 
             // [S-16726] A toggle in another style (Quick settings' Round section), picked and dragged out, lands in that style.
             gallery.ShowCategory(AddFolderId.QuickSettings);
+            gallery.FinishBuild();
             var styledTile = gallery.Sheet!.Tiles.First(t => t.Piece.Style is not null);
             gallery.ScrollTo(WidgetGallery.Reveal(gallery.Scrolled, styledTile.Box, gallery.Frame!.View.H, gallery.MostScroll));
             await stand.ReadyAsync("gallery check: a toggle's style").ConfigureAwait(true);
@@ -918,6 +957,7 @@ internal static class WidgetGalleryRender
             gallery = Open();
             await stand.ReadyAsync("gallery check: open for a group").ConfigureAwait(true);
             gallery.ShowCategory(AddFolderId.Time);
+            gallery.FinishBuild();
             gallery.ToggleEditing();
             await stand.ReadyAsync("gallery check: the editor on the Time tab").ConfigureAwait(true);
             if (Touching(gallery) is not { } pair)
