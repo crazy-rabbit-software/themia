@@ -141,19 +141,6 @@ public sealed partial class RowBlock : Grid, IInked, IRuledRow
         }
     }
 
-    /// <summary>[S-2270] A read row of a list that tells unread from read by its names: its name in the secondary role.</summary>
-    public bool Quiet
-    {
-        get => _quiet;
-        set
-        {
-            _quiet = value;
-            Apply();
-        }
-    }
-
-    private bool _quiet;
-
     /// <summary>Lead the row with a 16 glyph in the lead's role.</summary>
     public void LeadGlyph(string glyph)
     {
@@ -209,17 +196,6 @@ public sealed partial class RowBlock : Grid, IInked, IRuledRow
         ColumnDefinitions[1].Width = fills ? GridLength.Auto : new GridLength(1, GridUnitType.Star);
         ColumnDefinitions[2].Width = fills ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
     }
-
-    /// <summary>
-    /// [S-15771] The value's column kept <paramref name="width"/> wide (its gap before it added) whether the row has a value
-    /// or not, so a part between the name and the value (a habit's history dots) stands in the same column in every row of
-    /// its list (WR-11: rows look like rows everywhere); <see cref="double.NaN"/> or 0: the value takes its own width and
-    /// none when it is empty.
-    /// </summary>
-    public void ValueColumn(double width)
-        => ColumnDefinitions[3].Width = double.IsFinite(width) && width > 0
-            ? new GridLength(width + FamilySpace.ColumnGap)
-            : GridLength.Auto;
 
     /// <summary>
     /// [S-7034] Columns in the place of the name and the meter (a table's: its cells, 12 apart, at the
@@ -391,7 +367,7 @@ public sealed partial class RowBlock : Grid, IInked, IRuledRow
 
     private void Apply()
     {
-        var roles = RowRules.Roles(_kind, _available, _quiet);
+        var roles = RowRules.Roles(_kind, _available);
         if (_lead.Child is FontIcon lead)
         {
             lead.Foreground = Family.Brush(roles.Lead);

@@ -17,7 +17,6 @@ public static class RssSpec
 {
     /// <summary>[S-22095] The rich look without a lead, one column ([S-17943]), a list's short ages.</summary>
     public static KitSpec Spec { get; } = new(
-        KitRowLook.Rich,
         KitShow.Subtitle | KitShow.Preview | KitShow.When,
         () => RssStr.WidgetsC_Rss_Untitled.Text(),
         () => RssStr.WidgetsC_Rss_NoArticles.Text(),

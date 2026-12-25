@@ -638,12 +638,11 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     }
 
     /// <summary>[S-780] [S-7037] The kit's check ladder for the slot the card gave this view, and the rows there are to show.</summary>
-    private KitPlan Plan(int count) => KitPlanner.Plan(
+    private KitPlan Plan(int count) => KitChecks.Plan(
         _area,
         TaskSpec.Spec,
         new KitChoices((ListNamesShown ? KitShow.Subtitle : KitShow.None) | (PartRules.Shows(_config, TasksPart.DueDate) ? KitShow.When : KitShow.None))
         {
-            Count = count,
             CanAdd = CanAdd,
             Rows = _config.RowsShown,
         });

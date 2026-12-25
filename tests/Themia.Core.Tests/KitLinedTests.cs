@@ -6,25 +6,10 @@ using Xunit;
 namespace Themia.Core.Tests;
 
 /// <summary>
-/// [S-7013] [S-7032] [S-7033] The kit's lined looks (the stacked rows going one line on a strip),
-/// their times, and the actions an account widget keeps: Mail's ladder ([S-556],
-/// [S-1280]..[S-1287]) as the kit's.
+/// [S-7013] The kit's short times, and the actions an account widget keeps ([S-556], [S-1280]..[S-1287]).
 /// </summary>
 public sealed class KitLinedTests
 {
-    private static readonly KitSpec Stacked = new(KitRowLook.TwoLine, KitShow.All, () => "(untitled)", () => "Empty", KitTime.Compact);
-
-    private static KitPlan Plan(KitSpec spec, double width, double height, KitShow? shows = null)
-        => KitPlanner.Plan(new WidgetArea(width, height), spec, new KitChoices(shows ?? KitShow.All));
-
-    [Fact]
-    public void S7032_the_one_line_look_and_a_compact_style_keep_one_line_everywhere()
-    {
-        var line = Stacked with { Look = KitRowLook.Line };
-        Assert.Equal(1, Plan(line, 800, 524).Lines);
-        Assert.Equal(1, KitPlanner.Plan(new WidgetArea(800, 524), Stacked, new KitChoices(KitShow.All) { OneLine = true }).Lines);
-    }
-
     [Fact]
     public void S548_compact_times_and_table_stamps()
     {

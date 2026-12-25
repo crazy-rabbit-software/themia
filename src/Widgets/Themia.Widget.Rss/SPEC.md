@@ -56,8 +56,8 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
 - **[S-22098]** **Its small forms** (root [S-22110], `RssSpec.Face`) say "5 today" ("0 today" too), the newest headline with its age and, from Dense, its feed, and the ones
   after it. Test `RssTests.S22098_`.
 - **[S-1306]** No reading pane at any size (retired: it read one item beside the list; user
-  decision, the feed is its headlines). A click on a row focuses it; a double-click opens it
-  everywhere, as every list on this desktop, through the host's launcher ([S-7062]; fixed: the
+  decision, the feed is its headlines). A click or Enter opens a headline,
+  as every list on the item base ([S-7075]), through the host's launcher ([S-7062]; fixed: the
   widget started the browser itself). Item menu (`ItemMenu`, from `KitMenu`): Open (Enter), Copy link (Ctrl+C); Refresh is the bar's (root [S-23693]). Keys through the shell's
   keyboard lease (`IWidgetKeys`, [S-800]; a click in the widget takes it): the kit's one key map
   ([S-7020]): Up/Down/Left/Right step, Page Up/Down, Home/End, Enter opens, Ctrl+C copies the link, the Menu key opens
@@ -79,5 +79,5 @@ sample|single|stale|failed|empty|loading`, sample feeds on the reserved `.exampl
   feeds are asked is their Refresh line, one value for every news feed widget (root [S-20660]).
 
 Needs a manual pass: real feeds (RSS and Atom, one on the local network, one failing beside two that
-answer), Refresh with the spinner while it is out, a headline opening in the browser by double-click
+answer), Refresh with the spinner while it is out, a headline opening in the browser by a click
 and by Enter, Copy link, the site icons of real sites, a restart with the feeds restored.

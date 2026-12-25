@@ -9,7 +9,7 @@ and the screens ([S-547]..[S-549], the SDK's `MailScreens`), writing ([S-558]) a
 Owning files: everything in this folder: `EmailModule.cs` (descriptor, view factory, JSON context),
 `EmailConfig.cs` (the style, the folder, the fields and columns, `EmailFolders`), `MailSpec.cs` (a
 message as a kit item, its actions, the style's kit spec), `EmailView.cs` (over `IWidgetHost.Mail`,
-its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Preview/` (Debug renders:
+its rows the item base's `ItemList`), `EmailMenu.cs` (its properties-menu lines), `Preview/` (Debug renders:
 `--state sample|accounts|empty|hovered|focused|stale|offline`),
 `Localization/Locales/` (its own `EmailStr`, 30 languages). Tests: `Tests/MailSpecTests.cs` and `Tests/EmailMenuTests.cs` (run by
 `tests/Themia.Modules.Tests`; the ladder's are the kit's, `KitLinedTests`); the config's and the screens' are the module host's (`MailFeedTests`).
@@ -61,15 +61,14 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 - **[S-2270]** No row leads: an envelope on every row tells nothing ([S-6711]: a lead only where it
   tells rows apart), so the sender's name starts at the inset, in line with the content's text edge. Unread
   is told by the name alone: BodyStrong in the primary role unread, Body in the secondary role read
-  (`KitSpec.Unread`, the kit's quiet row, `RowRules.Roles(quiet)`), in the stacked looks and the
-  table's From column alike; the second line, the badge and the time are as before.
+  (`Item.Muted`), in the rows and the table's From column alike; the second line, the badge and the time are as before.
 - **[S-1283]** Retired (G2, 2026-10-29): one-line rows with a sender column, the subject and preview
   after an en dash and an account column on a strip or a wide tile. Every row is the Row block; a
   strip shows one line, the sender and the time; Compact holds the rows to the sender and subject.
 - **[S-1284]** The account tag and the tooltip name the account alone at every size (the provider
   name, "Work (Microsoft)", is retired, [S-666]). Mark read or unread, archive and delete are the
   item menu's and the keys' (the quick actions a one-line row swapped in for its time under the
-  pointer are retired with [S-7033]).
+  pointer are retired).
 - **[S-6420]** Mail on the kit (`MailSpec`): a message is a `KitItem` (the sender its title, the subject its subtitle, the
   preview, the account's name its badge, unread its emphasis) mapped onto the item base's item ([S-16971]), its menu lines
   `KitAction`s; its keys are the item base's ([S-16955]).

@@ -12,7 +12,7 @@ namespace Themia.Core.Tests;
 /// </summary>
 public sealed class KitChecksTests
 {
-    private static readonly KitSpec Check = new(KitRowLook.Check, KitShow.All, () => string.Empty, () => string.Empty, KitTime.None);
+    private static readonly KitSpec Check = new(KitShow.All, () => string.Empty, () => string.Empty, KitTime.None);
 
     [Fact]
     public void S7037_a_check_lead_says_whether_it_is_done()

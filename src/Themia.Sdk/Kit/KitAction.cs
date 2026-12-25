@@ -48,7 +48,6 @@ public enum KitActionKind
 /// <param name="Text">CopyLink and CopyText: what goes on the clipboard; without it the line is shown disabled.</param>
 /// <param name="Checked">Toggle: the state the check shows; null for a toggle whose label says what it does ("Mark as done"), a plain line.</param>
 /// <param name="Id">Toggle, Change, Rename, Delete: which of the view's handlers runs; on an Open or OpenTo without an address, the view opens it itself ([S-7013]: mail opens where the user reads it).</param>
-/// <param name="Inline">[S-7033] The action is one of the row's inline buttons where the plan affords them (the menu has it too).</param>
 public sealed record KitAction(
     KitActionKind Kind,
     string Label,
@@ -57,8 +56,7 @@ public sealed record KitAction(
     string? Text = null,
     bool Disabled = false,
     bool? Checked = null,
-    string? Id = null,
-    bool Inline = false)
+    string? Id = null)
 {
     /// <summary>Whether the line can run: it is not disabled and has what its kind needs.</summary>
     public bool Runnable => !Disabled && Kind switch

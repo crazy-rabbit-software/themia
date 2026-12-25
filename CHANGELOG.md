@@ -74,6 +74,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- One click on a headline in News opens it, as in the mail list. It took a double-click.
 - Refresh on one widget now refreshes all widgets on all screens, those with a warning first.
 - Themia uses less memory: after the widget gallery, edit mode or another view it gives back what it no longer needs.
 - Themia uses less of the processor. Widgets covered by a window are not redrawn until you see them again, and with the PC locked or the screen off they rest.

@@ -48,15 +48,6 @@ public sealed class MailSpecTests
     }
 
     [Fact]
-    public void S1284_the_quick_actions_are_the_mark_archive_and_delete()
-    {
-        var inline = MailSpec.Actions(Message(), canChange: true).Where(a => a.Inline).Select(a => MailSpec.Change(a.Id));
-
-        Assert.Equal([MailChange.MarkRead, MailChange.Archive, MailChange.Delete], inline);
-        Assert.DoesNotContain(MailSpec.Actions(Message(), canChange: false), a => a.Inline);
-    }
-
-    [Fact]
     public void S6420_a_double_click_or_enter_opens_the_message_where_the_user_reads_mail()
         => Assert.Equal(MailSpec.OpenId, KitMenu.Primary(MailSpec.Actions(Message(), canChange: false))?.Id);
 
@@ -80,10 +71,6 @@ public sealed class MailSpecTests
         Assert.Equal("Dana Ruiz", read.Title);
         Assert.Equal("Quarterly numbers", read.Subtitle);
     }
-
-    [Fact]
-    public void S2270_the_list_tells_unread_by_its_names()
-        => Assert.True(MailSpec.Spec().Unread);
 
     [Fact]
     public void S1286_every_widget_asks_for_the_whole_shelf_whatever_its_size()

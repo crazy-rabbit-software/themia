@@ -30,10 +30,9 @@ public static class RowRules
 {
     /// <summary>
     /// The roles of a row of <paramref name="kind"/>; a row of a part that is missing on this PC is all
-    /// disabled ([S-1940]). [S-2270] A <paramref name="quiet"/> list row (a read message in a list that
-    /// tells unread from read by its names) has its name in the secondary role.
+    /// disabled ([S-1940]).
     /// </summary>
-    public static RowRoles Roles(RowKind kind, bool available = true, bool quiet = false)
+    public static RowRoles Roles(RowKind kind, bool available = true)
     {
         if (!available)
         {
@@ -42,7 +41,7 @@ public static class RowRules
 
         return kind == RowKind.Fact
             ? new RowRoles(ColourRole.TextSecondary, ColourRole.TextPrimary, ColourRole.TextSecondary, ColourRole.TextSecondary, ColourRole.TextTertiary)
-            : new RowRoles(quiet ? ColourRole.TextSecondary : ColourRole.TextPrimary, ColourRole.TextSecondary, ColourRole.TextSecondary, ColourRole.TextSecondary, ColourRole.TextTertiary);
+            : new RowRoles(ColourRole.TextPrimary, ColourRole.TextSecondary, ColourRole.TextSecondary, ColourRole.TextSecondary, ColourRole.TextTertiary);
     }
 
     /// <summary>[S-6712] How many whole rows of <paramref name="lines"/> lines fit <paramref name="height"/>; never part of one.</summary>

@@ -1,34 +1,26 @@
-using System.Runtime.InteropServices;
-using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
-using Microsoft.UI.Xaml.Media.Imaging;
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
-using Windows.Storage.Streams;
 
 namespace Themia.Sdk.WinUI.Kit;
 
 /// <summary>
-/// [S-7060] The list part of every kit widget, the shell its rows stand in: it knows no look. A look
-/// (<see cref="IKitLook"/>; the spec's own, <see cref="KitLooks.For"/>, or one the widget hands it) draws each item as the
-/// family's Row block ([S-6711]); the list lays the rows for the plan (<see cref="KitPlanner.Plan"/>) at their one fixed
-/// size ([S-14810]), full-bleed with their own inset ([S-190]), no separators, in columns read left to right, a group's
-/// heading over its first row, as many as the card reaches under a scroll with the shared fade ([S-639], [S-1281]), their
-/// text reaching the view's top and the foot's inset ([S-12807]); or in the check layout
-/// ([S-7037]).
+/// [S-7037] [S-7060] The check list (Tasks, the habit tracker), the shell its rows stand in: it knows no look. A look
+/// (<see cref="IKitLook"/>) draws each item as the family's Row block ([S-6711]); the list lays the rows for the plan
+/// (<see cref="KitChecks.Plan"/>) at their one fixed size ([S-14810]), full-bleed with their own inset ([S-190]), a group's
+/// heading over its first row, as many as the card reaches under a scroll, the add row under them. Every other list of a
+/// widget is the item base's (<see cref="Themia.Sdk.WinUI.Items.ItemList"/>, [S-16958]).
 /// <para>
-/// One focus model, <see cref="RowFocus"/>: a click focuses a row, a double-click or Enter runs its primary action
-/// ([S-1288], [S-1306]; a list whose spec says so runs it on the click too, <see cref="KitSpec.ClickRuns"/>); the card
-/// makes the list inert in edit mode ([S-1751]), so it checks nothing itself. Every row's menu is built from its actions
-/// by <see cref="KitMenu"/>, fresh on each right-tap; the keys are <see cref="KitKeys"/>'. Everything a row shows was
-/// written by somebody else and is set as text, never as markup. A new reading of the same rows rewrites them in place
-/// where the look can (<see cref="IKitLook.Update"/>), so nothing under the pointer is rebuilt.
+/// One focus model, <see cref="KitKeys"/>: a click focuses a row, a double-click or Enter runs its primary action
+/// ([S-1288]); the card makes the list inert in edit mode ([S-1751]), so it checks nothing itself. Every row's menu is built
+/// from its actions by <see cref="KitMenu"/>, fresh on each right-tap. Everything a row shows was written by somebody else
+/// and is set as text, never as markup.
 /// </para>
 /// </summary>
 public sealed partial class KitList : Grid, IStatusRoom
@@ -41,18 +33,9 @@ public sealed partial class KitList : Grid, IStatusRoom
     private readonly Func<KitItem, IReadOnlyList<KitAction>> _actions;
     private readonly Action<KitItem, KitAction> _run;
 
-    private readonly Grid _rows = new();
     private readonly ScrollViewer _scroll;
     private readonly List<IDisposable> _rowHooks = [];
     private readonly List<Border> _rowElements = [];
-
-    /// <summary>Each drawn time, so the ages are rewritten without rebuilding the rows.</summary>
-    private readonly List<(TextBlock Text, KitWhen? When, KitTime Time)> _times = [];
-
-    /// <summary>Decoded site icons, one per origin, shared by this list's rows.</summary>
-    private readonly Dictionary<string, Task<BitmapImage?>> _icons = new(StringComparer.OrdinalIgnoreCase);
-
-    private ScrollFade? _fade;
 
     /// <summary>[S-2050] The clock a redraw of its own reads (the binding's).</summary>
     internal Func<DateTimeOffset> Clock { get; set; } = static () => DateTimeOffset.Now;
@@ -63,9 +46,6 @@ public sealed partial class KitList : Grid, IStatusRoom
     private KitPlan _plan;
     private WidgetArea _area;
 
-    /// <summary>The plan the rows standing were laid for (null: none stand), for a new reading rewritten in place.</summary>
-    private KitPlan? _drawn;
-
     /// <summary>The keyboard cursor, by item id, and where it was (for an item that left the list).</summary>
     private string? _cursorId;
     private int _cursorIndex = -1;
@@ -73,46 +53,36 @@ public sealed partial class KitList : Grid, IStatusRoom
 
     /// <param name="actions">An item's actions, as its spec gives them (read fresh for every menu).</param>
     /// <param name="run">Carries out an action the user chose (<see cref="KitBinding"/>'s runner).</param>
-    /// <param name="look">How the rows are drawn; null: the spec's own look.</param>
-    public KitList(IWidgetHost host, KitSpec spec, Func<KitItem, IReadOnlyList<KitAction>> actions, Action<KitItem, KitAction> run, IKitLook? look = null)
+    /// <param name="look">How the rows are drawn.</param>
+    public KitList(IWidgetHost host, KitSpec spec, Func<KitItem, IReadOnlyList<KitAction>> actions, Action<KitItem, KitAction> run, IKitLook look)
     {
         ArgumentNullException.ThrowIfNull(host);
         ArgumentNullException.ThrowIfNull(spec);
         ArgumentNullException.ThrowIfNull(actions);
         ArgumentNullException.ThrowIfNull(run);
+        ArgumentNullException.ThrowIfNull(look);
 
         _host = host;
         _spec = spec;
-        _look = look ?? KitLooks.For(spec);
+        _look = look;
         _actions = actions;
         _run = run;
 
         _scroll = new ScrollViewer
         {
-            Content = _rows,
             HorizontalScrollMode = ScrollMode.Disabled,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
             VerticalScrollBarVisibility = ScrollBarVisibility.Hidden,
-            VerticalAlignment = VerticalAlignment.Top,
         };
 
-        // [S-6712] [S-12807] The rows reach the view's top and the foot's inset: the first row's ink on the
-        // card's inset (its band and leading over it, KitPlan.RowOver), the last row's on the foot's (KitPlanner.Reach).
         RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
-        SetRow(_scroll, 1);
 
-        if (Checked)
-        {
-            // [S-7037] The check layout's host gives the scroll only its whole lines and fades them; the
-            // add row sits under it ([S-3850]).
-            BuildCheckParts();
-            Children.Add(_checkHost!);
-            Children.Add(_addRow!.Element);
-            return;
-        }
-
-        Children.Add(_scroll);
+        // [S-7037] The check layout's host gives the scroll only its whole lines and fades them; the
+        // add row sits under it ([S-3850]).
+        BuildCheckParts();
+        Children.Add(_checkHost!);
+        Children.Add(_addRow!.Element);
     }
 
     /// <summary>A widget's own touch on a drawn row, in every look (a device's links).</summary>
@@ -130,15 +100,8 @@ public sealed partial class KitList : Grid, IStatusRoom
     /// <summary>[S-12815] A line of the widget's own stands over the list (a day's line): the rows start under it, not on the card's top edge.</summary>
     public bool UnderLine { get; set; }
 
-    /// <summary>Hook the fade; once per attach.</summary>
-    public void Attach()
-    {
-        _detached = false;
-        if (!Checked)
-        {
-            _fade ??= new ScrollFade(_scroll, _rows);
-        }
-    }
+    /// <summary>Drawn again from now on; once per attach.</summary>
+    public void Attach() => _detached = false;
 
     /// <summary>Draw <paramref name="items"/> for <paramref name="plan"/> in <paramref name="area"/>; the cursor follows its item.</summary>
     public void Show(IReadOnlyList<KitItem> items, KitPlan plan, WidgetArea area, DateTimeOffset now)
@@ -150,7 +113,7 @@ public sealed partial class KitList : Grid, IStatusRoom
             return;
         }
 
-        if (Checked && HoldBack(items))
+        if (HoldBack(items))
         {
             _held = (items, plan, area, now);
 
@@ -167,14 +130,13 @@ public sealed partial class KitList : Grid, IStatusRoom
         }
 
         _held = null;
-        var was = _items;
         _items = items;
         _plan = plan;
         _area = area;
 
         // [S-12815] The rows stand on the card's top edge unless a line of the widget's own
         // stands over them.
-        FrameworkElement part = Checked ? _checkHost! : _scroll;
+        var part = _checkHost!;
         if (UnderLine)
         {
             part.Margin = default;
@@ -191,12 +153,9 @@ public sealed partial class KitList : Grid, IStatusRoom
             _cursorId = _cursorIndex >= 0 ? items[_cursorIndex].Id : null;
         }
 
-        if (Checked || !Rewrite(was, now))
-        {
-            BuildRows(now);
-        }
+        BuildRows();
 
-        // A check list's fade is its host's arrange, which rows built again at the same size would not ask for.
+        // The fade is the host's arrange, which rows built again at the same size would not ask for.
         InvalidateMeasure();
         _checkHost?.InvalidateArrange();
 
@@ -210,7 +169,7 @@ public sealed partial class KitList : Grid, IStatusRoom
     /// <summary>Take every row down for another screen; a check layout's add row follows <paramref name="plan"/> (none without a list).</summary>
     public void Clear(KitPlan plan)
     {
-        if (Checked && _editor is { Id: not null })
+        if (_editor is { Id: not null })
         {
             CloseEditor();
         }
@@ -232,159 +191,22 @@ public sealed partial class KitList : Grid, IStatusRoom
         _detached = true;
         ClearRows();
         _addRow?.Detach();
-        _fade?.Dispose();
-        _fade = null;
     }
 
     // ---- rows --------------------------------------------------------------------------------
 
-    /// <summary>A draw of the plan at <paramref name="now"/>: the look's context, wired to this list's shared parts.</summary>
-    private KitDraw NewDraw(DateTimeOffset now)
-        => new(_host, _spec, _plan, now, _area.Grid(XamlRoot?.RasterizationScale ?? 1), (text, when, time) => _times.Add((text, when, time)), SiteIcon, HookCheck);
-
-    private void BuildRows(DateTimeOffset now)
+    private void BuildRows()
     {
         ClearRows();
         InvalidateMeasure();
-        var draw = NewDraw(now);
-
-        if (Checked)
-        {
-            BuildChecks(draw);
-        }
-        else
-        {
-            BuildScroll(draw);
-        }
+        BuildChecks(new KitDraw(_host, _spec, _plan, HookCheck));
 
         if (_cursorIndex >= 0 && _cursorIndex < _rowElements.Count)
         {
             Mark(_cursorIndex, true);
         }
 
-        _drawn = _plan;
         ApplyRoom();
-    }
-
-    /// <summary>Whether the rows stand under their groups' headings: a list whose items name them.</summary>
-    private bool Sectioned => _items.Any(i => i.Group?.Heading is not null);
-
-    /// <summary>Per line of the list, whether it is a heading, for the viewport's whole-line end; and where the lines stand.</summary>
-    private bool[] _lines = [];
-    private KitHeights _heights = new(default, []);
-
-    /// <summary>
-    /// [S-7060] The scroll of rows: in the plan's columns read left to right and then down, each group's heading over
-    /// its first row and over every column ([S-4402], [S-21600]); each line its one fixed size ([S-14810]).
-    /// </summary>
-    private void BuildScroll(KitDraw draw)
-    {
-        var columns = Math.Max(1, _plan.Columns);
-
-        for (var c = 0; c < columns; c++)
-        {
-            _rows.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        }
-
-        var sectioned = Sectioned;
-        bool Heads(int i) => sectioned && _items[i].Group is { Heading: not null } group && (i == 0 || _items[i - 1].Group?.Key != group.Key);
-        var (places, lines) = KitChecks.Places([.. Enumerable.Range(0, _items.Count).SelectMany(i => Heads(i) ? [true, false] : (bool[])[false])], columns);
-        var at = 0;
-        _lines = new bool[lines];
-        for (var i = 0; i < _items.Count; i++)
-        {
-            if (Heads(i))
-            {
-                _lines[places[at++].Line] = true;
-            }
-
-            at++;
-        }
-
-        _heights = new KitHeights(_plan, _lines);
-        for (var line = 0; line < lines; line++)
-        {
-            _rows.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-        }
-
-        at = 0;
-        for (var i = 0; i < _items.Count; i++)
-        {
-            var item = _items[i];
-            if (Heads(i))
-            {
-                var group = item.Group!.Value;
-                var heading = _look.Heading(group, draw);
-                heading.Height = _heights.Height(places[at].Line);
-                AddLine(heading, places[at++].Line, 0, columns);
-            }
-
-            draw.Index = i;
-            draw.Height = _heights.Height(places[at].Line);
-            var row = Item(_look.Draw(item, draw), item, i);
-            row.Height = draw.Height;
-            _rowElements.Add(row);
-
-            // [S-21600] Every item one column wide, a last line the list does not fill left open at its end.
-            AddLine(row, places[at].Line, places[at++].Column, 1);
-        }
-
-        FitRows();
-        _fade?.Refresh();
-    }
-
-    private void AddLine(FrameworkElement element, int line, int column, int span)
-    {
-        SetRow(element, line);
-        SetColumn(element, column);
-        SetColumnSpan(element, span);
-        _rows.Children.Add(element);
-    }
-
-    /// <summary>
-    /// [S-7060] A new reading of a list laid for the same plan and holding as many rows: each row rewritten in place where
-    /// the look can, drawn again where it cannot, the item around it kept (its pointer, its menu, its place on the links).
-    /// </summary>
-    private bool Rewrite(IReadOnlyList<KitItem> was, DateTimeOffset now)
-    {
-        if (_drawn is not { } drawn || drawn != _plan || was.Count != _items.Count || _rowElements.Count != _items.Count || Sectioned || _items.Any(i => i.Group?.Heading is not null) != was.Any(i => i.Group?.Heading is not null))
-        {
-            return false;
-        }
-
-        Redrawing?.Invoke();
-        _times.Clear();
-        var draw = NewDraw(now);
-        var columns = Math.Max(1, _plan.Columns);
-        for (var i = 0; i < _items.Count; i++)
-        {
-            var item = _items[i];
-            var row = _rowElements[i];
-            draw.Index = i;
-            draw.Height = _heights.Height(i / columns);
-            if (row.Child is not RowBlock block || !_look.Update(block, was[i], item, draw))
-            {
-                if (row.Child is RowBlock old)
-                {
-                    old.Detach();
-                    _look.Dropped(old);
-                }
-
-                row.Child = _look.Draw(item, draw);
-            }
-
-            ToolTipService.SetToolTip(row, item.Tooltip ?? item.Link?.OriginalString);
-            Decorate?.Invoke(item, row);
-        }
-
-        for (var i = 0; i < _rowElements.Count; i++)
-        {
-            Mark(i, i == _cursorIndex);
-        }
-
-        _fade?.Refresh();
-        ApplyRoom();
-        return true;
     }
 
     private double _statusRoom;
@@ -425,26 +247,7 @@ public sealed partial class KitList : Grid, IStatusRoom
 
     /// <summary>The row (or heading) standing at the list's top end corner, under the status.</summary>
     private FrameworkElement? TopEndRow()
-    {
-        if (Checked)
-        {
-            if (_checks is not { } panel || panel.Children.Count == 0)
-            {
-                return null;
-            }
-
-            return panel.ChildAt(panel.TopEnd()) as FrameworkElement;
-        }
-
-        // A heading over the first row stands in the corner.
-        if (_rows.Children.Count > 0 && _rows.Children[0] is FrameworkElement { } first && first is not Border)
-        {
-            return first;
-        }
-
-        var end = Math.Min(Math.Max(1, _plan.Columns), _rowElements.Count) - 1;
-        return end >= 0 ? _rowElements[end] : null;
-    }
+        => _checks is { Children.Count: > 0 } panel ? panel.ChildAt(panel.TopEnd()) as FrameworkElement : null;
 
     /// <summary>
     /// A row's (a heading's) room for the mark: an item face's from its texts, its end kept where every row's is (WR-21), the
@@ -472,25 +275,6 @@ public sealed partial class KitList : Grid, IStatusRoom
         return null;
     }
 
-    /// <summary>
-    /// [S-639] [S-6712] [S-14810] The list is given its lines' height (each of the plan's one fixed size), at most its room:
-    /// a longer list's last line in sight is cut by the card's foot, never ending in a heading, the rest a scroll away.
-    /// </summary>
-    private void FitRows()
-    {
-        if (!_area.IsMeasured || _rowElements.Count == 0)
-        {
-            _scroll.Height = double.NaN;
-            return;
-        }
-
-        var content = _heights.Total;
-        var room = KitPlanner.ListRoom(KitPlanner.ListHeight(_area));
-        _scroll.Height = content <= room + LayoutMath.Tolerance || !_lines.Contains(true)
-            ? Math.Min(content, room)
-            : KitChecks.ViewEnd([.. _lines.Select((_, line) => _heights.Start(line + 1))], room, _lines);
-    }
-
     /// <summary>A full-width item around a row: the item layer's fill and hover, its tag, menu, tooltip and pointer.</summary>
     private Border Item(FrameworkElement content, KitItem item, int index)
     {
@@ -506,13 +290,9 @@ public sealed partial class KitList : Grid, IStatusRoom
             ToolTipService.SetToolTip(row, tip);
         }
 
-        row.Tapped += Checked ? OnCheckRowTapped : OnRowTapped;
+        row.Tapped += OnCheckRowTapped;
         row.DoubleTapped += OnRowDoubleTapped;
-        if (Checked)
-        {
-            HookDrag(row);
-        }
-
+        HookDrag(row);
         Decorate?.Invoke(item, row);
         return row;
     }
@@ -526,83 +306,6 @@ public sealed partial class KitList : Grid, IStatusRoom
         }
     }
 
-    /// <summary>[S-1304] The site's own icon (the host's one cache), with a globe in its place until it arrives or when the site has none.</summary>
-    private Grid SiteIcon(string link, double size)
-    {
-        var globe = Family.Glyph(Glyphs.Globe, size, ColourRole.TextSecondary);
-        globe.HorizontalAlignment = HorizontalAlignment.Center;
-
-        var image = new Image { Width = size, Height = size, Visibility = Visibility.Collapsed };
-        var holder = new Grid { Width = size, Height = size, VerticalAlignment = VerticalAlignment.Center };
-        holder.Children.Add(globe);
-        holder.Children.Add(image);
-
-        _ = ShowIconAsync(link, image, globe);
-        return holder;
-    }
-
-    private async Task ShowIconAsync(string link, Image image, FontIcon globe)
-    {
-        if (SiteIcons.FaviconOf(link) is not { } icon)
-        {
-            return;
-        }
-
-        var origin = icon.GetLeftPart(UriPartial.Authority);
-
-        if (!_icons.TryGetValue(origin, out var decoding))
-        {
-            decoding = DecodeIconAsync(link);
-            _icons[origin] = decoding;
-        }
-
-        var bitmap = await decoding.ConfigureAwait(true);
-
-        if (_detached || bitmap is null)
-        {
-            return;
-        }
-
-        image.ImageFailed += (_, _) =>
-        {
-            image.Visibility = Visibility.Collapsed;
-            globe.Visibility = Visibility.Visible;
-        };
-
-        image.Source = bitmap;
-        image.Visibility = Visibility.Visible;
-        globe.Visibility = Visibility.Collapsed;
-    }
-
-    private async Task<BitmapImage?> DecodeIconAsync(string link)
-    {
-        var bytes = await _host.Favicons.GetAsync(link).ConfigureAwait(true);
-
-        if (bytes is null)
-        {
-            return null;
-        }
-
-        try
-        {
-            using var stream = new InMemoryRandomAccessStream();
-            await stream.WriteAsync(bytes.AsBuffer());
-            stream.Seek(0);
-
-            // Decoded at twice a Regular row's drawn size, so the icon is sharp at 200% scale.
-            var bitmap = new BitmapImage { DecodePixelWidth = (int)(FamilyType.Big28.FontSize * 2) };
-            await bitmap.SetSourceAsync(stream);
-            return bitmap;
-        }
-        catch (Exception ex) when (ex is COMException or ArgumentException or InvalidOperationException)
-        {
-            // Bytes that passed the magic-number check and still would not decode: a broken icon,
-            // and the globe stays.
-            Log.Debug(Scope, $"a site icon would not decode: {ex.Message}");
-            return null;
-        }
-    }
-
     private void ClearRows()
     {
         Redrawing?.Invoke();
@@ -612,62 +315,32 @@ public sealed partial class KitList : Grid, IStatusRoom
         }
 
         _rowHooks.Clear();
-        _times.Clear();
 
         foreach (var row in _rowElements)
         {
-            row.Tapped -= OnRowTapped;
             row.Tapped -= OnCheckRowTapped;
             row.DoubleTapped -= OnRowDoubleTapped;
             if (row.Child is RowBlock block)
             {
                 block.Detach();
-                _look.Dropped(block);
             }
         }
 
         _rowElements.Clear();
-        _lines = [];
-        _heights = new KitHeights(_plan, []);
-        _drawn = null;
         _roomed = null;
         _checksByRow.Clear();
         _checks?.Children.Clear();
-        _rows.Children.Clear();
-        _rows.ColumnDefinitions.Clear();
-        _rows.RowDefinitions.Clear();
     }
 
     // ---- pointer, menu, keys -----------------------------------------------------------------
 
-    /// <summary>
-    /// A click focuses the row, and is the row's: it never reaches the card ([S-2004]); a list whose rows do one light
-    /// thing runs it too ([S-7065], <see cref="KitSpec.ClickRuns"/>).
-    /// </summary>
-    private void OnRowTapped(object sender, TappedRoutedEventArgs args)
-    {
-        args.Handled = true;
-
-        if (sender is Border { Tag: int index })
-        {
-            Focus(index);
-            if (_spec.ClickRuns)
-            {
-                RunKind(index, null);
-            }
-        }
-    }
-
-    /// <summary>A double-click runs the row's primary action (a list that runs it on the click has run it already).</summary>
+    /// <summary>A double-click runs the row's primary action.</summary>
     private void OnRowDoubleTapped(object sender, DoubleTappedRoutedEventArgs args)
     {
         if (sender is Border { Tag: int index } && index < _items.Count && KitMenu.Primary(_actions(_items[index])) is { } primary)
         {
             args.Handled = true;
-            if (!_spec.ClickRuns)
-            {
-                Run(_items[index], primary);
-            }
+            Run(_items[index], primary);
         }
     }
 
@@ -814,7 +487,7 @@ public sealed partial class KitList : Grid, IStatusRoom
                 return RunKind(decision.Index, null);
 
             case KitKeyCommand.Toggle:
-                return Checked ? Toggle(decision.Index) : RunKind(decision.Index, KitActionKind.Toggle);
+                return Toggle(decision.Index);
 
             case KitKeyCommand.MoveUp or KitKeyCommand.MoveDown:
                 return Move(decision.Index, decision.Command == KitKeyCommand.MoveUp ? -1 : 1);

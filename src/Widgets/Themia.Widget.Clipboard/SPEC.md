@@ -53,9 +53,9 @@ the host's history under its config is the module host's `ClipboardHostTests`.
   only). Clear history is the card menu's line ([S-12481]), there only while there is something to clear.
   An empty or unwatched history says so inside the first of its "--" rows (root [S-16959]). A preview card never subscribes
   to the real clipboard; its `sample` state is a fixed history.
-- **[S-1444]** It is a kit list ([S-7074], `ClipboardSpec`): a row's menu is the kit's (`KitMenu`): Copy, then Remove
+- **[S-1444]** It is a kit list on the item base ([S-16958], `ClipboardSpec`): a row's menu is the kit's (`KitMenu`): Copy, then Remove
   (its Delete); Clear history is the card menu's line alone, confirmed ([S-1500]). A click copies the entry back
-  (`KitSpec.ClickRuns`, [S-7075]), as do a double-click and Enter; an entry's id is its text's fingerprint
+  ([S-7075]), as does Enter; an entry's id is its text's fingerprint
   (`ClipboardSpec.Id`), never the text. Its time is the kit's compact age ("4m", "3h", "2d"). Needs a live pass.
 - **[S-1561]** Clipboard takes the lease with the kit's one key map ([S-7020]): Up/Down/PgUp/PgDn/Home/End move a
   cursor, Enter copies the entry back, Ctrl+C copies it, Delete removes it from the history (the cursor stays on the

@@ -71,15 +71,6 @@ public static class KitSizing
     /// <summary>[S-11400] Lines held to 1..<paramref name="most"/> (a kind whose rows have a third line: 3).</summary>
     public static int ClampLines(int lines, int most) => Math.Clamp(lines, 1, Math.Clamp(most, 1, MaxLines));
 
-    /// <summary>[S-2440] The config's choice, held to its ranges: one column. [S-17330] A list in a density lays its rows.</summary>
-    public static KitRowsChoice Choice(IKitRows rows)
-    {
-        ArgumentNullException.ThrowIfNull(rows);
-        return rows is Items.IListDensity { OffersDensity: true } list
-            ? KitRowsChoice.Of(rows.Rows, Items.ItemDensities.Drawn(list))
-            : new(ClampRows(rows.Rows), ClampLines(rows.Lines, MaxLines));
-    }
-
     /// <summary>
     /// [S-2440] [S-14500] The height of the parts that stand with the rows, each its own whole cells of the default grid:
     /// <paramref name="over"/> (a kind's own line over its rows, as its natural length from the card's top edge: a day line),
