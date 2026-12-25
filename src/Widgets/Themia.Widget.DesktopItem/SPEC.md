@@ -33,16 +33,15 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
     arrow ([S-5512], WR-104), its name the one Explorer shows.
   - an **own icon**: no key, and the one thing the user points it at: a file, a folder, an app, a web
     address, a Windows location, a Windows Settings page or an app layout ([S-1405]), with the user's
-    name and icon for it and how it opens. The reconcile never touches it. Add widget's tile of the kind
-    ("Shortcut") makes one that waits for its target ([S-9511], [S-5523]).
+    name and icon for it and how it opens. The reconcile never touches it. Add icon's Shortcut ([S-23460])
+    makes one that waits for its target ([S-9511], [S-5523]).
 
   One view (`DesktopItemView`) draws both, and one behaviour holds for both: the view has no selection,
   no menu and no command of its own ([S-5604]).
 - **[S-5611]** **Its name.** The kind is a **Desktop icon** (`desktopItem.label`, in every language: the
   forty translations the desktop item's label had; the English was "Desktop item"): its page's title, the
   selection's entry ("Desktop icon", "2 × Desktop icon"), the placing bar. Only its
-  **tile on the add page**, which makes an own icon, is called **Shortcut** (`WidgetDescriptor.AddLabel`,
-  [S-11709]; the search finds the tile under both names), and an own icon that opens nothing yet is drawn
+  new own icon in **Add icon** ([S-23460]) is called **Shortcut**, and an own icon that opens nothing yet is drawn
   under that name ([S-9502]). *(Until 2026-11-14 the kind's label was "Shortcut", so a plain desktop file
   selected in edit mode was titled "Shortcut".)* Test `DesktopItemTests.S5611_`.
 - **[S-9501]** The config (`DesktopItemConfig`: an `IDesktopItemConfig`, `ISetupRule`,
@@ -316,14 +315,13 @@ here are its page and its tiles.
 - **[S-21764]** **A drive's or a device's icon ([S-21760]) has as settings the thing, the name and, for a device, a picture**
   (seven, or Automatic: by what its list says it is), the way out where Windows does not know the type. It has no name lines of its own: its second line is the fact's. Tests
   `DeskThingsTests.S21764_`, `ThingMenuTests.S21764_`.
-- **[S-23223]** **Wi-Fi icon and LAN icon in the gallery**: two more tiles of the kind `desktopItem` ([S-21766]), each asking on its page
-  which one: the saved Wi-Fi networks, or the adapters, by name; a chosen one that is gone stays offered. All four
-  tiles stand on Devices & power, each drawing a made-up thing of its kind. The rows of Network adapters
+- **[S-23223]** **A Wi-Fi network's or an adapter's icon** asks on its page which one: the saved Wi-Fi networks, or the adapters, by
+  name; a chosen one that is gone stays offered. Add icon offers each of them by itself ([S-23460]; until 2026-12-25 a tile a kind
+  on Devices & power that asked). The rows of Network adapters
   have "Show as desktop icon" ([S-21767]). Tests `ThingMenuTests.S23223_`.
-- **[S-21766]** **Drive icon and Device icon in the gallery**: two tiles of the one kind `desktopItem` (its presets, beside the
-  shortcut's), each made waiting for its thing, whose page (`ThingMenu`) asks which: the drives Windows lists, or every paired
+- **[S-21766]** **Which drive, which device**: the icon's page (`ThingMenu`) offers the drives Windows lists, or every paired
   Bluetooth device and those whose battery Windows reports that are not among them. A chosen one that is not there stays offered.
-  Tests `ThingMenuTests.S21766_`, `AddPageTests.S21766_`.
+  Add icon offers each by itself ([S-23460]). Tests `ThingMenuTests.S21766_`.
 
 Needs a manual pass: none of this kind's gestures can be exercised without a live desktop, and none
 was in the change of 2026-11-14 that merged the two kinds. On the live desktop (the showcase views do not hold desktop items: they are made by the reconcile), at 100 % and at a

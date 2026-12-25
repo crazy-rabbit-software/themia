@@ -1,9 +1,11 @@
+using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
+using Themia.App.Services.Devices;
 using Themia.App.Widgets;
 using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
@@ -17,64 +19,63 @@ using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Windows.System;
+using G = Themia.Sdk.Kit.ShellMetrics.WidgetGallery;
 using P = Themia.Sdk.Kit.ShellMetrics.Page;
 
 namespace Themia.App.Shell;
 
-/// <summary>[S-13700] What the Unplaced icons page shows now: the view's unplaced items.</summary>
-internal sealed record UnplacedModel(IReadOnlyList<DesktopItem> Items)
+/// <summary>[S-13700] [S-23460] What a page of Add icon shows now: its icons, each group's together.</summary>
+internal sealed record IconPageModel(IReadOnlyList<IconOffer> Icons)
 {
-    /// <summary>[S-13711] The page's title: "Not on &lt;view&gt;" (<see cref="UnplacedItems.Title"/>).</summary>
+    /// <summary>[S-13711] The page's name for a screen reader: its tab's words.</summary>
     public string Title { get; init; } = string.Empty;
 
-    /// <summary>[S-13712] The desktop's grid cell on the page's display, in DIPs (<see cref="Themia.Core.Geometry.GridGeometry.CellDip"/>, [S-19621]): the page's grid.</summary>
-    public (double X, double Y) Pitch { get; init; }
+    /// <summary>What the page says with no icon to show.</summary>
+    public string None { get; init; } = string.Empty;
 
     /// <summary>
     /// [S-13707] The box the desktop gives an icon on the page's display, in DIPs (<see cref="UnplacedItems.Dips"/> of the
-    /// desktop's own box): the cell each icon is drawn in, as on the desktop. None for none.
+    /// desktop's own box): the cell each icon is drawn in, as on the desktop.
     /// </summary>
     public SizeDip Box { get; init; }
 }
 
-/// <summary>What the Unplaced icons page does, given by its display (or a render's stand-in).</summary>
-/// <param name="Read">[S-13700] The page's model as the desktop and the view are now.</param>
-/// <param name="Place">[S-13703] Place these items on the view at its next free cells (a double-click, Enter).</param>
-/// <param name="Drag">[S-13705] These items were dragged off the page: their placement follows the pointer.</param>
-/// <param name="Icon">The shell's icon of an item at so many physical pixels.</param>
-internal sealed record UnplacedCommands(
-    Func<UnplacedModel> Read,
+/// <summary>What a page of Add icon does, given by its display.</summary>
+/// <param name="Read">The page's model as the desktop, this PC and the view are now.</param>
+/// <param name="Place">[S-13703] Place these icons on the view at its next free cells (a double-click, Enter).</param>
+/// <param name="Drag">[S-13705] These icons were dragged off the page: their placement follows the pointer.</param>
+/// <param name="Icon">The shell's icon of a desktop item at so many physical pixels.</param>
+/// <param name="Things">[S-23460] What of this PC its icons stand for and show.</param>
+internal sealed record IconPageCommands(
+    Func<IconPageModel> Read,
     Action<IReadOnlyList<string>> Place,
     Action<IReadOnlyList<string>> Drag,
-    Func<DesktopItem, int, Task<ImageSource?>> Icon);
+    Func<DesktopItem, int, Task<ImageSource?>> Icon,
+    ThingFeeds Things)
+{
+    /// <summary>[S-23460] The page lists things of this PC: it follows their feeds while it stands.</summary>
+    public bool Follows { get; init; }
+}
 
 /// <summary>
-/// [S-13700]..[S-13713] The Unplaced icons page's live part (the page's one line, drawn as the Appearance's preview is,
-/// <see cref="IPagePreview"/>): its title, one line (owner, 2026-11-21: "it should show a title though", [S-13711]), no other
-/// words (owner, 2026-11-20: "remove the text from the on desktop not home page") and no buttons (owner, 2026-11-21: "place on
-/// fence and put in this view buttons should be removed from the desktop icons selector at the top", [S-13704] retired), a
-/// search box once the list is long (<see cref="UnplacedItems.Searches"/>), then the icons on the page's own ground over the
-/// desktop's grid ([S-13712]), each the desktop's own icon view (<c>.Icons.cs</c>) at the
-/// desktop's icon size in the box the desktop gives it, with the corner marks the desktop's icons show in edit mode
-/// (<see cref="IconMarks"/>), box against box in rows across the page as the desktop lays them
-/// (<see cref="UnplacedItems.Cells"/>): what is seen is what is placed (owner, 2026-11-19: "it should show the icons
-/// exactly how they would look like on the desktop"). They are selected as files are (<see cref="ItemSelection"/>: click,
-/// Ctrl/Shift+click, the desktop's band from empty room ([S-13714]), the arrows across and down the rows, Ctrl+A), painted in the desktop icon's selection look, dragged
-/// off onto the desktop to place them where they are let go, and placed by a double-click or Enter. Drawn again from
-/// <see cref="UnplacedCommands.Read"/> each time the page is (<see cref="Refresh"/>): a file added to or gone from the
-/// desktop, an icon placed or removed, another icon size.
+/// [S-13700]..[S-13713] [S-23460]..[S-23462] A page of Add icon, in the gallery's well: the icons to place, each the desktop's own icon view (<c>.Icons.cs</c>)
+/// at the desktop's icon size in the box the desktop gives it, box against box in rows, a group under its heading
+/// (<see cref="IconOffers.Lay"/>), with the corner marks the desktop's icons show in edit mode (<see cref="IconMarks"/>): what is
+/// seen is what is placed (owner, 2026-11-19: "it should show the icons exactly how they would look like on the desktop"). One the
+/// view has already carries a check ([S-23461]). They are selected as files are (<see cref="ItemSelection"/>: click,
+/// Ctrl/Shift+click, the desktop's band from empty room ([S-13714]), the arrows across and down the rows, Ctrl+A), painted in the
+/// desktop icon's selection look, dragged off onto the desktop to place them where they are let go, and placed by a double-click or
+/// Enter. The gallery's search narrows them (<see cref="Filter"/>). Drawn again from <see cref="IconPageCommands.Read"/> each time
+/// the state, the desktop or this PC's things changed (<see cref="Refresh"/>).
 /// </summary>
-internal sealed partial class UnplacedPageView : Grid, IPagePreview
+internal sealed partial class IconPageView : Grid, IDisposable
 {
-    private const string Scope = "unplaced-page";
+    private const string Scope = "icon-page";
 
-    private readonly UnplacedCommands _commands;
+    private readonly IconPageCommands _commands;
 
-    /// <summary>The page's parts, top to bottom: the search box, the icons, the note ([S-16730]: no title, the gallery's tab says it).</summary>
-    private readonly StackPanel _stack = new();
-
-    /// <summary>[S-13712] The desktop's grid under the icons, at its pitch, in the edit-mode grid's look.</summary>
-    private readonly SnapGridOverlay _grid = new();
+    /// <summary>The page's parts, top to bottom: the icons, or the note where there is none.</summary>
+    private readonly StackPanel _stack = new() { Padding = new Thickness(G.WellPad) };
 
     /// <summary>[S-13714] The desktop's band while one is drawn from empty room of the icons' area.</summary>
     private readonly Border _band = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
@@ -82,7 +83,6 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
     /// <summary>[S-13713] The page lit as a drop target while desktop icons dragged over it would land on it.</summary>
     private readonly Border _dropMark = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
     private readonly ItemSelection _selection = new(DesktopItemKeys.Comparer);
-    private readonly SearchBox _search;
     private readonly IconGrid _icons = new();
 
     /// <summary>[S-13707] The icons' corner marks, as the desktop's icons show them in edit mode, over the icons.</summary>
@@ -102,10 +102,13 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
 
     /// <summary>[S-13707] The desktop icon's kind (the one whose config is an <see cref="IDesktopItemConfig"/>), or null in a build without it.</summary>
     private readonly WidgetDescriptor? _kind = ModuleCatalog.Widgets.FirstOrDefault(d => typeof(IDesktopItemConfig).IsAssignableFrom(d.ConfigType));
-    private UnplacedModel _model = new([]);
+    private readonly IDisposable? _following;
+    private readonly List<(IconGroup Group, FrameworkElement Label)> _headings = [];
+    private IconPageModel _model = new([]);
+    private string _filter = string.Empty;
     private bool _disposed;
 
-    /// <summary>The item a press is on and where it began.</summary>
+    /// <summary>The icon a press is on and where it began.</summary>
     private (string Key, Windows.Foundation.Point At)? _press;
 
     /// <summary>
@@ -114,46 +117,31 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
     /// </summary>
     private (BandGesture Gesture, BandMode Mode)? _emptyPress;
 
-    /// <summary>One item's icon: the desktop's own icon view in its box.</summary>
-    private sealed record Cell(string Key, Grid Root, FrameworkElement View);
+    /// <summary>One icon: the desktop's own icon view in its box; the check of one the view has ([S-23461]).</summary>
+    private sealed record Cell(string Key, Grid Root, FrameworkElement View, FrameworkElement Placed);
 
-    public UnplacedPageView(UnplacedCommands commands)
+    public IconPageView(IconPageCommands commands)
     {
         _commands = commands ?? throw new ArgumentNullException(nameof(commands));
         var dispatcher = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread() ?? throw new InvalidOperationException("the page is built on the UI thread");
         _ticker = new Ticker(dispatcher);
         _iconDesk = new IconDesk(this, Services.Files.HostDesktopItems.Instance);
-        _iconHost = new IconPreviewHost(new CardWidgetHost(new PreviewCardHost(_ticker)), _iconDesk);
-        _stack.Spacing = P.CardGap;
+        _iconHost = new IconPreviewHost(new CardWidgetHost(new PreviewCardHost(_ticker)), _iconDesk, commands.Things);
         Children.Add(_stack);
 
         // [S-13713] Lit over the whole page while icons dragged onto it would leave the view: the one item look's drop target.
-        // A step out round the page's parts, so its rim never touches the title's words.
-        _dropMark.Margin = new Thickness(-Fluent.Space2);
         _dropMark.CornerRadius = new CornerRadius(P.CardRadius);
         _dropMark.BorderThickness = new Thickness(SelectionLook.Rows.Border);
         SelectionChrome.Paint(_dropMark, new SelectionCue(Selected: false, Hovered: false, DropTarget: true));
         Children.Add(_dropMark);
 
-        // [S-20339] The one search box, as every other search's.
-        _search = new SearchBox(Str.Unplaced_Page_Search.Text())
-        {
-            Margin = new Thickness(0, 0, 0, P.HeadingGap),
-            Visibility = Visibility.Collapsed,
-        };
-        _search.Changed += _ => Draw();
-        _stack.Children.Add(_search);
-
-        // [S-13707] The icons on the page's own ground (owner, 2026-11-20: "make the background of the icons area the same as
-        // the rest of the configuration page"), their corner marks over them; room round them for the marks' outer half.
-        // [S-13712] The desktop's grid under them (owner, 2026-11-21: "it should show the grid too"); [S-13714] the band over all.
+        // [S-13707] The icons on the gallery's own ground, the desktop's wallpaper, their corner marks over them; [S-13714] the band over all.
         _icons.Arranged = DrawMarks;
         SelectionChrome.PaintBand(_band);
         _desk = new Border
         {
-            // The grid and the band on canvases: drawn over the icons' area, they never ask for room of their own (no layout cycle).
-            Child = new Grid { Children = { new Canvas { IsHitTestVisible = false, Children = { _grid } }, _icons, _marks.Halos, _marks.Inks, new Canvas { IsHitTestVisible = false, Children = { _band } } } },
-            Padding = new Thickness(Fluent.Space2),
+            // The band on a canvas: drawn over the icons' area, it never asks for room of its own (no layout cycle).
+            Child = new Grid { Children = { _icons, _marks.Halos, _marks.Inks, new Canvas { IsHitTestVisible = false, Children = { _band } } } },
             Background = Fluent.Clear(),
             IsTabStop = true,
             UseSystemFocusVisuals = true,
@@ -165,7 +153,6 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         _desk.PointerMoved += OnEmptyMoved;
         _desk.PointerReleased += OnEmptyReleased;
         _desk.PointerCaptureLost += (_, _) => EndBand();
-        AutomationProperties.SetName(_desk, Str.Unplaced_Page_Name.Text());
         _stack.Children.Add(_desk);
 
         _note.TextWrapping = TextWrapping.Wrap;
@@ -178,7 +165,28 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         }
 
         Refresh();
+        if (commands.Follows && commands.Things.Live)
+        {
+            _following = commands.Things.Watch(_ticker, Refresh);
+        }
     }
+
+    /// <summary>[S-13702] The words typed into the gallery's search: only the icons they find are shown.</summary>
+    public string Filter
+    {
+        get => _filter;
+        set
+        {
+            if (!string.Equals(_filter, value, StringComparison.Ordinal))
+            {
+                _filter = value;
+                Draw();
+            }
+        }
+    }
+
+    /// <summary>[S-2327] The keyboard into the icons (Down from the search).</summary>
+    public bool FocusIcons() => _shown.Count > 0 && _desk.Focus(FocusState.Keyboard);
 
     /// <summary>[S-13706] The page is drawn again: the desktop and the view as they are now; the selection keeps what is still listed.</summary>
     public void Refresh()
@@ -194,12 +202,11 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         }
         catch (Exception ex)
         {
-            Log.Error(Scope, "the unplaced icons could not be read; the page shows none", ex);
+            Log.Error(Scope, "the icons to add could not be read; the page shows none", ex);
             _model = new([]);
         }
 
-        _search.Visibility = UnplacedItems.Searches(_model.Items.Count) ? Visibility.Visible : Visibility.Collapsed;
-        AutomationProperties.SetName(_desk, _model.Title.Length > 0 ? _model.Title : Str.Unplaced_Page_Name.Text());
+        AutomationProperties.SetName(_desk, _model.Title);
         Draw();
     }
 
@@ -216,6 +223,11 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
     }
 
 #if DEBUG
+    /// <summary>The icons drawn now, in their order, and how many of them carry the check of one the view has, for a check.</summary>
+    internal IReadOnlyList<string> KeysForCheck => [.. _shown.Select(c => c.Key)];
+
+    internal int PlacedForCheck => _shown.Count(c => c.Placed.Visibility == Visibility.Visible);
+
     /// <summary>[S-13713] Whether the page is lit as a drop target now (a check's question).</summary>
     internal bool DropShown => _dropMark.Visibility == Visibility.Visible;
 
@@ -253,13 +265,6 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
 
         Paint();
     }
-
-    /// <summary>A render's hand: words typed into the search box.</summary>
-    internal void DebugSearch(string text)
-    {
-        _search.Text = text;
-        Draw();
-    }
 #endif
 
     /// <summary>The page goes: its icons let go of the desktop, and the ticker stops.</summary>
@@ -272,6 +277,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
 
         _disposed = true;
         _emptyPress = null;
+        _following?.Dispose();
         foreach (var cell in _cells.Values)
         {
             DropCell(cell);
@@ -294,42 +300,18 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
             return;
         }
 
-        var query = _search.Visibility == Visibility.Visible ? _search.Text : null;
-        var items = UnplacedItems.Matching(_model.Items, query);
-        _selection.SetOrder([.. items.Select(i => i.Key)]);
-        SyncCells(items);
+        var icons = IconOffers.Matching(_model.Icons, _filter);
+        _selection.SetOrder([.. icons.Select(i => i.Key)]);
+        SyncCells(icons);
 
         _desk.Visibility = _shown.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _noteCard.Visibility = items.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
-        _note.Text = _model.Items.Count == 0 ? Str.Unplaced_Page_None.Text()
-            : Str.AddMenu_NoResults.Format(("query", (query ?? string.Empty).Trim()));
+        _noteCard.Visibility = icons.Count > 0 ? Visibility.Collapsed : Visibility.Visible;
+        _note.Text = _model.Icons.Count == 0 ? _model.None : Str.AddMenu_NoResults.Format(("query", _filter.Trim()));
         Fill();
         Paint();
     }
 
-    /// <summary>
-    /// [S-17164] The room the page stands in, DIPs tall (the gallery's well, owner 2026-11-23: "not on home should have the grid
-    /// expand all the way to the bottom as it does in other screens as well"): the icons' area, the grid on it, reaches its foot.
-    /// </summary>
-    /// <summary>
-    /// [S-17227] Shown in the widget gallery's well (owner, 2026-11-24: "the grid on not on home should look the same as in the
-    /// other pages"): the gallery's own grid stands under it, so the page draws none of its own and its icons' area starts on
-    /// the well's cell lines (no padding of its own).
-    /// </summary>
-    internal bool InGallery
-    {
-        get => _inGallery;
-        set
-        {
-            _inGallery = value;
-            _grid.Visibility = value ? Visibility.Collapsed : Visibility.Visible;
-            _desk.Padding = value ? default : new Thickness(Fluent.Space2);
-            Fill();
-        }
-    }
-
-    private bool _inGallery;
-
+    /// <summary>[S-17164] The room the page stands in, DIPs tall (the gallery's well): the icons' area reaches its foot, so a band starts anywhere in it.</summary>
     internal double FillHeight
     {
         get => _fill;
@@ -340,28 +322,16 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         }
     }
 
-    /// <summary>[S-17164] The icons' area at least as tall as what the room leaves under the search box (when it shows): the grid down to the foot.</summary>
     private void Fill()
-    {
-        var above = 0.0;
-        if (_search.Visibility == Visibility.Visible)
-        {
-            _search.Measure(new Windows.Foundation.Size(double.IsFinite(Width) ? Width : double.PositiveInfinity, double.PositiveInfinity));
-            above = _search.DesiredSize.Height + _stack.Spacing;
-        }
-
-        _icons.MinHeight = _fill > 0 && _desk.Visibility == Visibility.Visible
-            ? Math.Max(0, Math.Floor(_fill - above - _desk.Padding.Top - _desk.Padding.Bottom))
-            : 0;
-    }
+        => _icons.MinHeight = _fill > 0 ? Math.Max(0, Math.Floor(_fill - _stack.Padding.Top - _stack.Padding.Bottom)) : 0;
 
     /// <summary>
-    /// [S-13707] One icon per item shown, in the desktop's box at the icon size in force: kept for one still there, made for a
+    /// [S-13707] One icon per offer shown, in the desktop's box at the icon size in force: kept for one still there, made for a
     /// new one, taken down for one gone; laid in the order shown.
     /// </summary>
-    private void SyncCells(IReadOnlyList<DesktopItem> items)
+    private void SyncCells(IReadOnlyList<IconOffer> icons)
     {
-        var keep = new HashSet<string>(items.Select(i => i.Key), DesktopItemKeys.Comparer);
+        var keep = new HashSet<string>(icons.Select(i => i.Key), DesktopItemKeys.Comparer);
         foreach (var gone in _cells.Keys.Where(k => !keep.Contains(k)).ToList())
         {
             DropCell(_cells[gone]);
@@ -371,7 +341,8 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         var box = _model.Box;
         _icons.Box = box;
         _shown.Clear();
-        foreach (var item in items)
+        var groups = new List<IconGroup>(icons.Count);
+        foreach (var item in icons)
         {
             if (!_cells.TryGetValue(item.Key, out var cell))
             {
@@ -388,25 +359,37 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
             cell.Root.Height = box.Height;
             cell.View.Width = box.Width;
             cell.View.Height = box.Height;
+            cell.Placed.Visibility = item.Placed ? Visibility.Visible : Visibility.Collapsed;
             AutomationProperties.SetName(cell.Root, item.Name);
+            AutomationProperties.SetHelpText(cell.Root, item.Placed ? Str.IconGallery_Placed.Text() : string.Empty);
             _shown.Add(cell);
+            groups.Add(item.Group);
         }
 
         // The children follow the order shown; the ones that stay are not taken off and put back unless it changed.
-        if (!_icons.Children.SequenceEqual(_shown.Select(c => (UIElement)c.Root)))
+        var headed = groups.Distinct().Where(g => IconOffers.Heading(g) is not null).ToList();
+        if (!_headings.Select(h => h.Group).SequenceEqual(headed))
+        {
+            _headings.Clear();
+            _headings.AddRange(headed.Select(g => (g, (FrameworkElement)WidgetGalleryView.Label(IconOffers.Heading(g)!, FamilyType.BodyStrong, "TextFillColorPrimaryBrush"))));
+        }
+
+        IReadOnlyList<UIElement> children = [.. _shown.Select(c => (UIElement)c.Root), .. _headings.Select(h => (UIElement)h.Label)];
+        if (!_icons.Children.SequenceEqual(children))
         {
             _icons.Children.Clear();
-            foreach (var cell in _shown)
+            foreach (var child in children)
             {
-                _icons.Children.Add(cell.Root);
+                _icons.Children.Add(child);
             }
         }
 
+        _icons.Groups = groups;
         _icons.InvalidateMeasure();
     }
 
     /// <summary>[S-13707] The desktop's icon view for <paramref name="item"/>, attached as the desktop attaches it, and the press it takes.</summary>
-    private Cell? MakeCell(DesktopItem item)
+    private Cell? MakeCell(IconOffer item)
     {
         if (_kind is null)
         {
@@ -419,17 +402,19 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
             view = ModuleHost.CreateView(_kind.Id, _iconHost);
             if (view is IWidgetView widget)
             {
-                widget.Attach(_ticker, AppHost.NewItemWidget(_kind.Id, item, default).Config);
+                widget.Attach(_ticker, AppHost.NewIconWidget(_kind.Id, item, default, item.Key).Config);
             }
         }
         catch (Exception ex)
         {
-            Log.Error(Scope, "a desktop icon could not be drawn on the unplaced icons page; the page shows the rest", ex);
+            Log.Error(Scope, "a desktop icon could not be drawn on Add icon; it shows the rest", ex);
             return null;
         }
 
         var root = new Grid { Background = Fluent.Clear(), Tag = item.Key };
         root.Children.Add(view);
+        var placed = PlacedMark();
+        root.Children.Add(placed);
         var key = item.Key;
 
         // The view marks its double-clicks and right-clicks handled (they are the desktop's there): the page hears them anyway.
@@ -442,7 +427,30 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
             e.Handled = true;
             Do(() => _commands.Place([key]));
         }), handledEventsToo: true);
-        return new Cell(key, root, view);
+        return new Cell(key, root, view, placed);
+    }
+
+    /// <summary>[S-23461] The check on an icon the view has already: the accent's, at its box's top end.</summary>
+    private static Border PlacedMark()
+    {
+        var mark = new Border
+        {
+            Width = ShellMetrics.Bar.Badge,
+            Height = ShellMetrics.Bar.Badge,
+            CornerRadius = new CornerRadius(ShellMetrics.Bar.BadgeRadius),
+            Background = Family.Brush(ColourRole.Accent),
+            HorizontalAlignment = HorizontalAlignment.Right,
+            VerticalAlignment = VerticalAlignment.Top,
+            Margin = new Thickness(Fluent.Space2),
+            Child = new FontIcon
+            {
+                Glyph = Glyphs.Done,
+                FontSize = ShellMetrics.Bar.Badge - ShellMetrics.Bar.BadgeOut,
+                Foreground = ThemeBrush.Of("TextOnAccentFillColorPrimaryBrush", Colors.White),
+            },
+        };
+        ToolTipService.SetToolTip(mark, Str.IconGallery_Placed.Text());
+        return mark;
     }
 
     private static void DropCell(Cell cell)
@@ -453,7 +461,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         }
         catch (Exception ex)
         {
-            Log.Warn(Scope, "a desktop icon on the unplaced icons page could not let go", ex);
+            Log.Warn(Scope, "a desktop icon on Add icon could not let go", ex);
         }
     }
 
@@ -498,7 +506,7 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         // [S-2346] The placement closes the page: never inside the pointer's own event on it.
         if (!DispatcherQueue.TryEnqueue(() => Do(() => _commands.Drag(keys))))
         {
-            Log.Warn(Scope, "the drag off the unplaced icons page could not be started");
+            Log.Warn(Scope, "the drag off Add icon could not be started");
         }
     }
 
@@ -543,7 +551,12 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         var box = _model.Box;
         var columns = UnplacedItems.Columns(_icons.ActualWidth, box.Width);
         var pageRows = Math.Max(1, (int)((XamlRoot?.Size.Height ?? box.Height) * ShellMetrics.Flyout.MostShare / Math.Max(1, box.Height)));
-        if (_selection.Key(key, shift, columns, pageRows))
+        // [S-23462] Up and down go by where the icons stand: a group's last row may be short, and the next starts a row of its own.
+        var at = _selection.FocusIndex;
+        var used = at >= 0 && key is (WidgetKey.Up or WidgetKey.Down or WidgetKey.FocusUp or WidgetKey.FocusDown)
+            ? _selection.MoveTo(_icons.Sheet.Beside(at, down: key is WidgetKey.Down or WidgetKey.FocusDown), shift, focusOnly: key is WidgetKey.FocusUp or WidgetKey.FocusDown)
+            : _selection.Key(key, shift, columns, pageRows);
+        if (used)
         {
             Paint();
             if (_selection.Focus is { } focus && _cells.TryGetValue(focus, out var cell))
@@ -587,9 +600,6 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
 
         var scale = XamlRoot?.RasterizationScale ?? 1.0;
         _marks.Draw(boxes, scale);
-
-        // [S-13712] The desktop's grid over the icons' area: the cells their boxes stand on.
-        _grid.Draw(_icons.Area.Width, _icons.Area.Height, _model.Pitch, scale);
     }
 
     /// <summary>
@@ -723,23 +733,32 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
         }
         catch (Exception ex)
         {
-            Log.Error(Scope, "an action of the unplaced icons page failed", ex);
+            Log.Error(Scope, "an action of Add icon failed", ex);
         }
     }
 
     /// <summary>
-    /// [S-13707] The icons' cells as the desktop lays icons (<see cref="UnplacedItems.Cells"/>): each child in a desktop icon's
-    /// box, box against box, as many to a row as the width holds, row after row; as tall as its rows. Measured at the width
-    /// it is given, so the flyout's height follows the bar's width. Each arrange hands its cells on (<see cref="Arranged"/>).
+    /// [S-13707] [S-23462] The icons in the desktop's boxes, each group from a row of its own under its heading
+    /// (<see cref="IconOffers.Lay"/>), at the width it is given; as tall as they stand. Its children are the icons, then the
+    /// headings. Each arrange hands its cells on (<see cref="Arranged"/>).
     /// </summary>
     private sealed partial class IconGrid : Panel
     {
+        /// <summary>A heading's room: the gallery's, a step further from the icons over it.</summary>
+        private const double Heading = G.Heading + Fluent.Space2;
+
         public SizeDip Box { get; set; }
 
-        /// <summary>The cells the children were last laid in, in their order.</summary>
-        public IReadOnlyList<DipRect> Laid { get; private set; } = [];
+        /// <summary>The group of each icon, in the icons' order.</summary>
+        public IReadOnlyList<IconGroup> Groups { get; set; } = [];
 
-        /// <summary>[S-13712] [S-13714] The area the children were last laid in (the grid's and the band's room).</summary>
+        /// <summary>Where the children were last laid.</summary>
+        public IconSheet Sheet { get; private set; } = new([], [], 0);
+
+        /// <summary>The cells the icons were last laid in, in their order.</summary>
+        public IReadOnlyList<DipRect> Laid => Sheet.Cells;
+
+        /// <summary>[S-13714] The area the children were last laid in (the band's room).</summary>
         public Windows.Foundation.Size Area { get; private set; }
 
         /// <summary>Called after an arrange that laid the children in other cells or another area, once <see cref="Laid"/> and <see cref="Area"/> hold them.</summary>
@@ -747,30 +766,27 @@ internal sealed partial class UnplacedPageView : Grid, IPagePreview
 
         protected override Windows.Foundation.Size MeasureOverride(Windows.Foundation.Size availableSize)
         {
-            var box = new Windows.Foundation.Size(Box.Width, Box.Height);
-            foreach (var child in Children)
+            var width = double.IsFinite(availableSize.Width) ? availableSize.Width : Groups.Count * Box.Width;
+            for (var i = 0; i < Children.Count; i++)
             {
-                child.Measure(box);
+                Children[i].Measure(i < Groups.Count ? new Windows.Foundation.Size(Box.Width, Box.Height) : new Windows.Foundation.Size(width, Heading));
             }
 
-            var count = Children.Count;
-            var width = double.IsFinite(availableSize.Width) ? availableSize.Width : count * Box.Width;
-            var columns = UnplacedItems.Columns(width, Box.Width);
-            return new Windows.Foundation.Size(Math.Min(count, columns) * Box.Width, UnplacedItems.Height(count, width, Box));
+            return new Windows.Foundation.Size(width, IconOffers.Lay(Groups, width, Box, Heading).Height);
         }
 
         protected override Windows.Foundation.Size ArrangeOverride(Windows.Foundation.Size finalSize)
         {
-            var cells = UnplacedItems.Cells(Children.Count, finalSize.Width, Box);
+            var sheet = IconOffers.Lay(Groups, finalSize.Width, Box, Heading);
             for (var i = 0; i < Children.Count; i++)
             {
-                var cell = cells[i];
+                var cell = i < sheet.Cells.Count ? sheet.Cells[i] : sheet.Headings[i - sheet.Cells.Count].Box;
                 Children[i].Arrange(new Windows.Foundation.Rect(cell.X, cell.Y, cell.Width, cell.Height));
             }
 
-            if (!Laid.SequenceEqual(cells) || Area != finalSize)
+            if (!Laid.SequenceEqual(sheet.Cells) || Area != finalSize)
             {
-                Laid = cells;
+                Sheet = sheet;
                 Area = finalSize;
                 Arranged?.Invoke();
             }

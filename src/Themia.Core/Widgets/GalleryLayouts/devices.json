@@ -19,27 +19,6 @@
               "y": 17,
               "w": 27,
               "h": 13
-            },
-            {
-              "pick": "desktopItem/drive",
-              "x": 0,
-              "y": 34,
-              "w": 8,
-              "h": 10
-            },
-            {
-              "pick": "desktopItem/device",
-              "x": 9,
-              "y": 34,
-              "w": 8,
-              "h": 10
-            },
-            {
-              "pick": "desktopItem/wifi",
-              "x": 18,
-              "y": 34,
-              "w": 8,
-              "h": 10
             }
           ]
         }
@@ -63,13 +42,6 @@
               "y": 17,
               "w": 27,
               "h": 13
-            },
-            {
-              "pick": "desktopItem/adapter",
-              "x": 0,
-              "y": 34,
-              "w": 8,
-              "h": 10
             }
           ]
         }

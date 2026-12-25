@@ -59,14 +59,13 @@ public sealed class DesktopIconKindTests
     }
 
     [Fact]
-    public void S5523_the_kind_is_offered_as_shortcut_in_files_and_starts_on_no_card()
+    public void S5523_the_kind_is_named_a_desktop_icon_its_plain_one_a_shortcut_and_starts_on_no_card()
     {
         var kind = ModuleCatalog.Of(new WidgetId("desktopItem"));
 
-        // [S-11709] Its tile is Shortcut (it makes an own icon); the kind itself is a desktop icon.
+        // [S-11709] The one that opens a file, an app or a website is Shortcut; the kind itself is a desktop icon.
         Assert.Equal("Shortcut", kind.AddLabel!.Value.Text(Locale.En));
         Assert.Equal("Desktop icon", kind.Label.Text(Locale.En));
-        Assert.Equal(AddFolderId.Files, kind.Add!.Shelf);
         Assert.True(kind.Traits.HasFlag(WidgetTraits.StartsTransparent));
     }
 

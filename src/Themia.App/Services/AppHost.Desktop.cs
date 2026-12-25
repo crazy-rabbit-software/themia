@@ -347,29 +347,63 @@ internal sealed partial class AppHost
         return widget;
     }
 
+    /// <summary>[S-23460] What desktop icons can stand for on this PC, as Add icon offers it and an icon being placed shows it.</summary>
+    internal Devices.ThingFeeds Things
+    {
+        get => _things ?? Devices.ThingFeeds.Host;
+#if DEBUG
+        set => _things = value;
+#endif
+    }
+
+#pragma warning disable CS0649 // set by a render's or a check's stand-in desktop alone (Debug)
+    private Devices.ThingFeeds? _things;
+#pragma warning restore CS0649
+
     /// <summary>
-    /// [S-5523] [S-13700] What Add widget and the Unplaced icons page offer on <paramref name="viewId"/>: the listed items
-    /// the view shows nowhere (<see cref="UnplacedItems.Of"/>).
+    /// [S-23460] A new icon of what Add icon offers: a desktop item's, a thing's, or a shortcut that asks what it opens.
+    /// <paramref name="key"/>: the page's own drawing of it, which is known by the offer's key; null: an icon to be placed.
     /// </summary>
+    internal static WidgetInstance NewIconWidget(WidgetId kind, Themia.Core.Desktop.IconOffer icon, FracRect rect, string? key = null)
+    {
+        if (icon.Item is { } item)
+        {
+            return NewItemWidget(kind, item, rect);
+        }
+
+        var widget = WidgetInstance.Create(kind, rect);
+        if (widget.Config is IDesktopItemConfig config)
+        {
+            config.Thing = icon.Thing?.Clone();
+            if (DesktopItemKeys.IsOwn(key))
+            {
+                config.ItemId = key![DesktopItemKeys.OwnPrefix.Length..];
+            }
+        }
+
+        return widget;
+    }
+
+    /// <summary>[S-5523] [S-13700] What the icon gallery's Not on view tab offers on <paramref name="viewId"/>: the listed items the view shows nowhere (<see cref="UnplacedItems.Of"/>).</summary>
     public IReadOnlyList<DesktopItem> UnplacedDesktopItems(string viewId)
         => State.FindView(viewId) is { } view
             ? UnplacedItems.Of(view, HostDesktopItems.Instance.Items)
             : [];
 
     /// <summary>
-    /// [S-5523] [S-13705] Place the widgets of unplaced items like any widget, from where they land: one item (Add widget's
-    /// tile), or several as one block (<see cref="UnplacedItems.Block"/>, a drag from the Unplaced icons page).
+    /// [S-13705] Place icons of Add icon like any widget, from where they land: one, or several as one block
+    /// (<see cref="UnplacedItems.Block"/>, a drag from the icon gallery). Returns what is being placed; null when nothing is.
     /// </summary>
-    public void BeginPlacement(IReadOnlyList<DesktopItem> items, ScreenMetrics screen)
+    public PlacementPayload? BeginPlacement(IReadOnlyList<Themia.Core.Desktop.IconOffer> items, ScreenMetrics screen)
     {
         ArgumentNullException.ThrowIfNull(items);
         if (ItemKind is not { } kind || !screen.IsUsable || items.Count == 0)
         {
-            return;
+            return null;
         }
 
         var block = UnplacedItems.Block(items.Count, DeskIconSize(screen));
-        var widgets = items.Select((item, i) => NewItemWidget(kind.Id, item, block[i])).ToList();
+        var widgets = items.Select((item, i) => NewIconWidget(kind.Id, item, block[i])).ToList();
         // [S-19340] Laid on the grid of the display placing them: carried onto another view's as any copy.
         var holder = ViewState.Create(string.Empty, GridGeometry.GridDims(screen));
         holder.AddRange(widgets);
@@ -378,6 +412,9 @@ internal sealed partial class AppHost
         if (PlacementPayload.ForIcons(holder.Design, [.. items.Select(i => i.Name)]) is { } payload)
         {
             BeginPlacement(payload);
+            return Placing is null ? null : payload;
         }
+
+        return null;
     }
 }

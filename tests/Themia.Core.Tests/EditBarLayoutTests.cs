@@ -19,21 +19,24 @@ public sealed class EditBarLayoutTests
     private static readonly double[] Pages = [52, 60, 48, 40, 76];
 
     private static EditBarPlan Lay(double? selection = null, bool errors = false, double widest = double.PositiveInfinity)
-        => EditBarLayout.Lay(Pages, selection, errors, 80, 20, widest);
+        => EditBarLayout.Lay(Pages, selection, errors, 80, 60, 20, widest);
 
     [Fact]
-    public void S16728_add_widget_is_the_one_button_before_done_no_gallery_nor_unplaced_entry()
+    public void S23460_add_widget_then_add_icon_stand_before_done_no_gallery_nor_unplaced_entry()
     {
         // Owner, 2026-11-23: "not on home should be a tab in the widget gallery now. it should be removed from the topbar root.
-        // the normal Add widget page should also be removed. the widget gallery will be the new add widget page". The five
-        // pages, then Add widget (it opens the gallery), then Done: no gallery button, no Unplaced icons entry, at every width.
+        // the normal Add widget page should also be removed. the widget gallery will be the new add widget page"; 2026-12-25: "there should be a
+        // new add entry in the menu topbar ... create a separate top menu entry for those, same gallery style though". The five
+        // pages, then Add widget and Add icon (each opens its gallery), then Done: no gallery button, no Unplaced icons entry, at every width.
         Assert.DoesNotContain(Settings.SettingsPageId.DesktopItems, Settings.SettingsPages.Entries);
-        Assert.Equal(["Page", "Divider", "Selection", "Errors", "Add", "Done"], Enum.GetNames<BarPartKind>());
+        Assert.Equal(["Page", "Divider", "Selection", "Errors", "Add", "AddIcon", "Done"], Enum.GetNames<BarPartKind>());
 
         foreach (var plan in new[] { Lay(), Lay(selection: 100, errors: true), Lay(selection: 100, widest: Lay(selection: 100).Width - 1) })
         {
             var add = plan.Of(BarPartKind.Add)!.Value;
-            Assert.Equal(add.Right + B.Pad, plan.Of(BarPartKind.Done)!.Value.X);
+            var icon = plan.Of(BarPartKind.AddIcon)!.Value;
+            Assert.Equal(add.Right + B.EntryGap, icon.X);
+            Assert.Equal(icon.Right + B.Pad, plan.Of(BarPartKind.Done)!.Value.X);
             Assert.Equal(Pages.Length, plan.Parts.Count(p => p.Kind == BarPartKind.Page));
             Assert.True(plan.Parts.Where(p => p.Kind == BarPartKind.Page).Max(p => p.Right) < plan.SelectionX);
         }
@@ -55,14 +58,15 @@ public sealed class EditBarLayoutTests
         Assert.Equal(plan.SelectionX, plan.Of(BarPartKind.Selection)!.Value.X);
 
         // [S-11959] retired: no toggle at the bar's root. After the gutter the errors' room, then [S-16728] Add widget (the
-        // gallery's button), then Done.
+        // gallery's button), [S-23460] Add icon, then Done.
         Assert.DoesNotContain("Toggle", Enum.GetNames<BarPartKind>());
         var errors = plan.Of(BarPartKind.Errors)!.Value;
         Assert.Equal((plan.SelectionX + B.Selection + B.Gutter, B.IconOnly), (errors.X, errors.Width));
         var add = plan.Of(BarPartKind.Add)!.Value;
         Assert.Equal(errors.Right + B.EntryGap, add.X);
         var done = plan.Of(BarPartKind.Done)!.Value;
-        Assert.Equal(add.Right + B.Pad, done.X);
+        Assert.Equal(add.Right + B.EntryGap, plan.Of(BarPartKind.AddIcon)!.Value.X);
+        Assert.Equal(plan.Of(BarPartKind.AddIcon)!.Value.Right + B.Pad, done.X);
         Assert.Equal(B.DoneLeast, done.Width);
         Assert.Equal(done.Right + B.Pad, plan.Width);
         Assert.Equal(48, B.Height);
@@ -94,6 +98,21 @@ public sealed class EditBarLayoutTests
         var narrower = Lay(selection: 100, widest: compact.Width - 50);
         Assert.Equal(B.Selection - 50, narrower.SelectionRoom);
         Assert.Equal(compact.Width - 50, narrower.Width);
+        Assert.False(narrower.Of(BarPartKind.Add)!.Value.IconOnly);
+    }
+
+    [Fact]
+    public void S23460_the_two_adds_show_their_icons_alone_where_the_bar_would_stand_over_the_displays_sides()
+    {
+        // The words of the English bar on a display 640 wide: with both adds' words it was 648 of the 624 it has.
+        var least = Lay(selection: 100, widest: 1);
+        var widest = least.Width + 30;
+        var plan = Lay(selection: 100, widest: widest);
+
+        Assert.All(new[] { BarPartKind.Add, BarPartKind.AddIcon }, kind => Assert.Equal((B.IconOnly, true), (plan.Of(kind)!.Value.Width, plan.Of(kind)!.Value.IconOnly)));
+        Assert.Equal(widest, plan.Width);
+        Assert.Equal(B.IconOnly + 30, plan.SelectionRoom);
+        Assert.False(plan.Of(BarPartKind.Done)!.Value.IconOnly);
     }
 
     [Fact]

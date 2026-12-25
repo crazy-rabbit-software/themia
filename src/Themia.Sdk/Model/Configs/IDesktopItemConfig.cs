@@ -21,7 +21,7 @@ public interface IDesktopItemConfig
     string Item { get; set; }
 
     /// <summary>[S-1411] An own icon's stable id: its selection key is made from it, and the layout editor finds it by it.</summary>
-    string ItemId { get; }
+    string ItemId { get; set; }
 
     /// <summary>An own icon's target (a path, a web address, a Windows location, a Settings page); empty for none. Untrusted: classified at every use.</summary>
     string Target { get; }

@@ -273,7 +273,7 @@ internal sealed partial class DesktopItemView
 
             if (source is null && _face is { } face)
             {
-                source = await ThingPictures.GetAsync(face.Picture, pixels, AppIconSource.ThemeOf(this), shell: !_host.IsPreview && !_fixture.On, _host.FileIcons).ConfigureAwait(true);
+                source = await ThingPictures.GetAsync(face.Picture, pixels, AppIconSource.ThemeOf(this), shell: _host.ShowsThisPc && !_fixture.On, _host.FileIcons).ConfigureAwait(true);
             }
 
             if (source is null && config.IsLayout)

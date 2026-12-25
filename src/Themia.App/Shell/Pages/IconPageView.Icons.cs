@@ -16,21 +16,21 @@ namespace Themia.App.Shell;
 /// listing is the page's items, and the selection it paints is the page's own (<see cref="ItemSelection"/>), never the
 /// desktop's.
 /// </summary>
-internal sealed partial class UnplacedPageView
+internal sealed partial class IconPageView
 {
     /// <summary>
     /// [S-13707] The desktop as the page's icons read it: its items the page's (named and iconed as the shell has them),
     /// a cut item faded as on the desktop, and the page's selection painted in the desktop icon's look. No gesture reaches
     /// it (the icons' host is a preview's); each says so.
     /// </summary>
-    private sealed class IconDesk(UnplacedPageView page, IDesktopItems desk) : IDesktopItems
+    private sealed class IconDesk(IconPageView page, IDesktopItems desk) : IDesktopItems
     {
         private event Action? Painted;
 
-        public IReadOnlyList<DesktopItem> Items => page._model.Items;
+        public IReadOnlyList<DesktopItem> Items => [.. page._model.Icons.Select(i => i.Item).OfType<DesktopItem>()];
 
         public DesktopItem? Find(string? key)
-            => key is null ? null : page._model.Items.FirstOrDefault(i => DesktopItemKeys.Comparer.Equals(i.Key, key)) ?? desk.Find(key);
+            => key is null ? null : page._model.Icons.FirstOrDefault(i => DesktopItemKeys.Comparer.Equals(i.Key, key))?.Item ?? desk.Find(key);
 
         /// <summary>The page painted its selection again, or the desktop's listing changed (a name, an icon).</summary>
         public event Action? Changed
@@ -78,13 +78,8 @@ internal sealed partial class UnplacedPageView
 
         public string? DropTargetWidget => null;
 
-        /// <summary>
-        /// [S-13709] The page's own ground: its icons' names in the page's words' colour on a light page, their highlight
-        /// the desktop's in black there (<see cref="SelectionLook.DesktopIconInk"/>); the picture, cell and box the desktop's.
-        /// </summary>
-        public IconSurface? GroundOf(string? widgetId) => Ground;
-
-        private IconSurface Ground { get; } = new(ThemeBrush.Of("TextFillColorPrimaryBrush", default), ShellBrush.Of(ShellRole.Flyout));
+        /// <summary>The icons stand on the wallpaper, as on the desktop: Explorer's look.</summary>
+        public IconSurface? GroundOf(string? widgetId) => null;
 
         public void Press(string key, bool ctrl, bool shift, string? widgetId)
         {

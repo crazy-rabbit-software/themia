@@ -37,7 +37,7 @@ internal sealed partial class DesktopItemView
     /// </summary>
     private void WatchThing()
     {
-        (DeskThingKind Kind, bool Chosen)? wanted = _attached && Own && !_fixture.On && !_host.IsPreview && _config.Thing is { } thing ? (thing.Kind, thing.Chosen) : null;
+        (DeskThingKind Kind, bool Chosen)? wanted = _attached && Own && !_fixture.On && _host.ShowsThisPc && _config.Thing is { } thing ? (thing.Kind, thing.Chosen) : null;
         if (wanted == _watched)
         {
             return;

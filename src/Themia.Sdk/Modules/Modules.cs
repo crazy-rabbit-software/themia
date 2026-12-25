@@ -123,6 +123,9 @@ public sealed record WidgetDescriptor
     /// <summary>[S-6903] Its config's type: the member of the config union written with <see cref="Id"/> as its discriminator.</summary>
     public required Type ConfigType { get; init; }
 
+    /// <summary>[S-23463] A desktop icon, the kind whose config is an <see cref="IDesktopItemConfig"/>: Add icon offers it, the widget gallery does not.</summary>
+    public bool IsDesktopIcon => typeof(IDesktopItemConfig).IsAssignableFrom(ConfigType);
+
     /// <summary>A new config with the widget's defaults; always a <see cref="ConfigType"/>.</summary>
     public required Func<WidgetConfig> CreateDefault { get; init; }
 

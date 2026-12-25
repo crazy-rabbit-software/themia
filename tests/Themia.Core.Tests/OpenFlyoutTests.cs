@@ -27,6 +27,10 @@ public sealed class OpenFlyoutTests
         Assert.Null(OpenFlyout.Selection.PageId);
         Assert.True(OpenFlyout.Gallery.IsGallery);
         Assert.False(OpenFlyout.Gallery.HoldsPage);
+
+        // [S-23460] The icon gallery is a gallery of its own: one is open, never both.
+        Assert.True(OpenFlyout.Icons is { IsIcons: true, IsGallery: false, IsOpen: true, HoldsPage: false });
+        Assert.False(OpenFlyout.Gallery.IsIcons);
     }
 
     [Fact]

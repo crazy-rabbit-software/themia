@@ -128,7 +128,7 @@ internal sealed partial class DesktopWindow
         _ghostLayer.Children.Add(views);
         _ghostLayer.Children.Add(marks.Halos);
         _ghostLayer.Children.Add(marks.Inks);
-        var host = new IconPreviewHost(new CardWidgetHost(new PreviewCardHost(Ticker)), HostDesktopItems.Instance);
+        var host = new IconPreviewHost(new CardWidgetHost(new PreviewCardHost(Ticker)), HostDesktopItems.Instance, _host.Things);
         _iconGhostLayer = (views, marks, host);
         return _iconGhostLayer.Value;
     }

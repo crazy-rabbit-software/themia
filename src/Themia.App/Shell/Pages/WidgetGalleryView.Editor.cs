@@ -76,7 +76,7 @@ internal sealed partial class WidgetGalleryView
     private bool EditorOn => _editOn;
 
     /// <summary>[S-16745] Whether the tab shown is being edited: the editor on, a tab (never a search, never Not on view).</summary>
-    private bool Editing => _editOn && _unplaced is null && !Searching;
+    private bool Editing => _editOn && !ForIcons && !Searching;
 
     /// <summary>[S-16745] Whether the editor is on, for a check and a render.</summary>
     internal bool EditingForCheck => Editing;
@@ -106,6 +106,7 @@ internal sealed partial class WidgetGalleryView
         _editToggle.Click += (_, _) => ToggleEditing();
         _editHead.Children.Add(_editToggle);
         _head.Children.Add(_editHead);
+        _editHead.Visibility = ForIcons ? Visibility.Collapsed : Visibility.Visible;
 
         // [S-17222] Where a moved widget would land on another: refused, drawn in the critical role.
         _editDrop.Stroke = Family.Brush(ColourRole.Critical);
@@ -127,6 +128,11 @@ internal sealed partial class WidgetGalleryView
     /// <summary>[S-16566] The head's room the editor's toggle (and, on, its tools) takes from the line.</summary>
     private double EditorRoom()
     {
+        if (ForIcons)
+        {
+            return 0;
+        }
+
         _editHead.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
         return Math.Ceiling(_editHead.DesiredSize.Width) + _editHead.Margin.Left;
     }
@@ -144,11 +150,6 @@ internal sealed partial class WidgetGalleryView
                 Search(string.Empty);
             }
 
-            if (_unplaced is not null)
-            {
-                Show(_at);
-            }
-
             if (_base is { } shown && CuratedOf(shown) is null && _laid is { } sheet)
             {
                 EditedLayouts[shown.Id] = CuratedLayouts.From(sheet);
@@ -159,7 +160,7 @@ internal sealed partial class WidgetGalleryView
         // The search is no part of editing: a tab is edited, never what a search finds.
         _search.IsHitTestVisible = !_editOn;
         _search.Opacity = _editOn ? 0.4 : 1;
-        if (_base is { } now && _unplaced is null)
+        if (_base is { } now)
         {
             Present(now, Lay(now));
         }

@@ -13,6 +13,7 @@ internal sealed partial class DesktopWindow
     /// <summary>What this display's edit bar does: everything goes through the host, for this display.</summary>
     private EditBarCommands BarCommands() => new(
         Add: ToggleWidgetGallery,
+        AddIcon: ToggleIconGallery,
         Page: TogglePage,
         Selection: () => ToggleSelectionPage(focus: true),
         IntoFlyout: FocusFlyout,
@@ -36,6 +37,7 @@ internal sealed partial class DesktopWindow
         return new EditBarState(selection, 0, _open.PageId, _open.IsSelection, widest)
         {
             AddOpen = _open.IsGallery,
+            IconsOpen = _open.IsIcons,
         };
     }
 
@@ -49,8 +51,8 @@ internal sealed partial class DesktopWindow
         ShowEditBar();
         SyncBarMenu();
 
-        // [S-13706] [S-16727] The gallery's Not on view tab follows the state too.
-        _widgetGallery?.SyncUnplaced();
+        // [S-13706] The icon gallery follows the state too.
+        _widgetGallery?.SyncIcons();
     });
 
     /// <summary>[S-2320] The bar's entries as they are now; nothing while it is not built.</summary>

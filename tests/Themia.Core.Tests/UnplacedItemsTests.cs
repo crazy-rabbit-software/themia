@@ -64,19 +64,6 @@ public sealed class UnplacedItemsTests
     }
 
     [Fact]
-    public void S13702_a_long_list_has_a_search_that_matches_every_word_in_any_case()
-    {
-        Assert.False(UnplacedItems.Searches(UnplacedItems.SearchFrom - 1));
-        Assert.True(UnplacedItems.Searches(UnplacedItems.SearchFrom));
-
-        DesktopItem[] items = [File("Budget 2026.xlsx"), File("Holiday photos"), File("budget notes.txt")];
-        Assert.Equal(["Budget 2026.xlsx", "budget notes.txt"], Names(UnplacedItems.Matching(items, "BUDGET")));
-        Assert.Equal(["budget notes.txt"], Names(UnplacedItems.Matching(items, " notes  budget ")));
-        Assert.Same(items, UnplacedItems.Matching(items, "   "));
-        Assert.Empty(UnplacedItems.Matching(items, "zebra"));
-    }
-
-    [Fact]
     public void S13701_the_entrys_badge_counts_up_to_99_and_says_nothing_for_none()
     {
         Assert.Null(UnplacedItems.Badge(0));
@@ -188,14 +175,6 @@ public sealed class UnplacedItemsTests
         Assert.Equal(1, UnplacedItems.Columns(50, 100));
         Assert.Equal(1, UnplacedItems.Columns(0, 100));
 
-        // Reading order, no gap, wrapping into the next row.
-        var cells = UnplacedItems.Cells(7, 300, new SizeDip(100, 120));
-        Assert.Equal(new DipRect(0, 0, 100, 120), cells[0]);
-        Assert.Equal(new DipRect(200, 0, 100, 120), cells[2]);
-        Assert.Equal(new DipRect(0, 120, 100, 120), cells[3]);
-        Assert.Equal(new DipRect(0, 240, 100, 120), cells[6]);
-        Assert.Empty(UnplacedItems.Cells(0, 300, new SizeDip(100, 120)));
-
         // As tall as its rows.
         Assert.Equal(360, UnplacedItems.Height(7, 300, new SizeDip(100, 120)));
         Assert.Equal(120, UnplacedItems.Height(3, 300, new SizeDip(100, 120)));
@@ -212,7 +191,7 @@ public sealed class UnplacedItemsTests
         var lines = UnplacedItems.GridLines(3 * box.Width, pitch.X);
         var at = lines.Select(l => l.At).ToList();
         var rows = UnplacedItems.GridLines(2 * box.Height, pitch.Y).Select(l => l.At).ToList();
-        foreach (var cell in UnplacedItems.Cells(6, 3 * box.Width, box))
+        foreach (var cell in IconOffers.Lay([.. Enumerable.Repeat(IconGroup.Desktop, 6)], 3 * box.Width, box, 0).Cells)
         {
             Assert.Contains(at, x => Math.Abs(x - cell.X) < 1e-6);
             Assert.Contains(rows, y => Math.Abs(y - cell.Y) < 1e-6);

@@ -126,8 +126,8 @@ public static class AddTree
     /// <summary>Popular and Browse over <paramref name="widgets"/>: the catalogue's, or a part of it in a test.</summary>
     internal static (AddShelf Popular, AddShelf Browse) Build(IReadOnlyList<WidgetDescriptor> widgets)
     {
-        // [S-16681] A kind with presets is offered as them, each with its own place.
-        List<(AddPlacement Add, AddLeaf Leaf)> picks = [.. widgets.SelectMany(w => w.Presets.Count == 0
+        // [S-16681] A kind with presets is offered as them, each with its own place. [S-23463] A desktop icon is Add icon's, never here.
+        List<(AddPlacement Add, AddLeaf Leaf)> picks = [.. widgets.Where(w => !w.IsDesktopIcon).SelectMany(w => w.Presets.Count == 0
             ? Enumerable.Repeat((w.Add, new AddLeaf(w.Id)), 1)
             : w.Presets.Select(p => (p.Add, new AddLeaf(w.Id, Preset: p.Key))))];
         AddLeaf[] popular = [.. picks.Where(p => p.Add.Popular is not null).OrderBy(p => p.Add.Popular).Select(p => p.Leaf with { Again = true })];

@@ -2,22 +2,6 @@
   "titles": true,
   "columns": [
     {
-      "width": 8,
-      "sections": [
-        {
-          "widgets": [
-            {
-              "pick": "desktopItem/shortcut",
-              "x": 0,
-              "y": 0,
-              "w": 8,
-              "h": 10
-            }
-          ]
-        }
-      ]
-    },
-    {
       "width": 27,
       "sections": [
         {

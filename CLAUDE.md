@@ -117,10 +117,10 @@ python scripts/own-desktop.py <log> <timeout s> Themia.exe --check full-screen <
            # stand-in displays, another process's windows going full screen over them, PASS or FAIL [S-23644]
 Themia.exe --check switch|startup|drop|ui-bench|clock-style|desktop-items|desktop-menu …   # the rest: --render list says each
 Themia.exe --render gallery <outDir> [--theme light|dark] [--category Id] [--edit] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]
-           # the widget gallery: every tab, searches, a widget clicked, the Not on view tab, several picked, a drag
+           # the widget gallery: every tab, searches, a widget clicked, several picked, a drag; the icon gallery (-icons*)
            # under way; --displays small monitors after it (three tabs, a search, a focus) [S-14917] [S-16410] [S-16564]
 Themia.exe --check gallery <out.txt> [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]   # under the bar (its beak), the head,
-           # column bentos (no hole, feet, titles), search (first 8, keystroke ms), a click (picks only), the Not on view tab, keys, quick
+           # column bentos (no hole, feet, titles), search (first 8, keystroke ms), a click (picks only), the icon gallery's two tabs, keys, quick
            # settings' two sizes, drag and drop (no jump, whole cells, settings open), each display of --displays; PASS or FAIL
 Any render: [--lang <code>]   # any of the forty (en, de, … zh-Hant, … my)
            [--icon-census]   # beside each PNG <png>.icons.json: every icon drawn and its box; then
@@ -452,9 +452,9 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   no Snap to grid, [S-06]; widgets always go over the screen edge, no Over the edge, [S-2330]; widgets may always
   overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room,
   Add widget (it opens
-  the widget gallery, [S-16728]; the Unplaced icons page is the gallery's Not on view tab, [S-16727]), Done. Each entry opens
+  the widget gallery, [S-16728]), Add icon (the icon gallery, [S-23460]), Done. Each entry opens
   its own flyout hung from it by a beak (580 wide, at most 70 % of the work area, Windows' ground and cards,
-  never the widgets' look), one at a time; the gallery's Not on view tab takes desktop icons moved onto it off the view
+  never the widgets' look), one at a time; the icon gallery's Not on view tab takes desktop icons moved onto it off the view
   (`UnplacedItems.Unplace`, [S-13713]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
   `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`. **One setting, one level** ([S-3590]..[S-3592]): a setting
   is a widget's (its page), a view's (Views), a display's (Display) or Themia's (General, Accounts,
@@ -527,7 +527,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
 - **The widget gallery is the add page** ([S-14910]..[S-14917], [S-16400]..[S-16410], [S-16550]..[S-16566], [S-16721]..[S-16729];
   owner, 2026-11-21 and 2026-11-23): Add widget (every way in: the bar, the menus, Ctrl+N, a lassoed area) opens a window flush
   under the bar hung from Add widget by a beak; the old add page (rail, stacks, preview, pictures) is gone. Its categories are
-  tabs at the top, the last **Not on <view>** (the Unplaced icons page, `UnplacedPageView`, with its count badge; [S-16727]), a hint
+  tabs at the top, a hint
   and the always-open search box (its first 8 finds) at the line's end, over a well that shows the desktop's own wallpaper
   (`Backdrop.PlainAsync`); whole widgets only (no ready-made group while `WidgetGallery.ShowsGroups` is off, [S-16723]; never a
   family's small parts) as real sample cards on the display's own grid, each under a small title (Caption, secondary,
@@ -542,6 +542,11 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   placement session (`PlacementPayload.ForGallery`, held where the pointer held it: no jump) and a drop closes the gallery and
   opens the placed widgets' settings page. The model it reads is Core's (`AddTree` the subjects and families, `AddPage` the
   sections and search); a widget places itself in the tree through its descriptor; a recipe is data only.
+- **The icon gallery** ([S-23460]..[S-23463]; owner, 2026-12-25): Add icon opens the same window (`WidgetGalleryView.ForIcons`) with two
+  tabs, each one `IconPageView` of the desktop's own icon views: **This PC** (a new shortcut, then each drive, Bluetooth device, saved Wi-Fi
+  network and adapter by itself, Core's `IconOffers.ThisPc` over `AppHost.Things`; what the view has is marked) and **Not on <view>** (the
+  Unplaced icons page). Desktop icons are never in Add widget (`WidgetDescriptor.IsDesktopIcon`). Renders and checks read
+  `SampleThings`, never this PC's names.
 - **The owner's widget review** ([S-17240]..[S-17248]): the gallery's Review (Debug only), a table of every widget grouped by verdict with its styles as rows and a preview, writes his notes per widget kind
   into `review/widgets.json` (git-ignored; `review/widgets.md` the same as a list): verdict, priority, ready-made comments,
   each style and setting Keep/Refine/Remove with a note, styles and settings to add, a comment. Read it when asked to work

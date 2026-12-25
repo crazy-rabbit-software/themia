@@ -1,6 +1,7 @@
 #if DEBUG
 using Microsoft.UI.Xaml;
 using Themia.App.Services;
+using Themia.App.Services.Files;
 using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
@@ -18,14 +19,14 @@ namespace Themia.App.Shell.Gallery;
 /// detached store and a real <see cref="DesktopWindow"/> on a stand-in display (1920 × 1080 pixels unless sized, its taskbar
 /// 48 at the foot), off-screen, in edit mode with the gallery opened from the bar's path.
 /// <c>Themia.exe --render gallery &lt;outDir&gt; [--theme light|dark] [--category Id]</c> draws every category's bento (or the
-/// one's; one taller than the well again at its foot), two searches, a widget clicked (picked, nothing else), the Not on view
-/// tab, several picked and a drag under way (<c>gallery-&lt;theme&gt;-…png</c>); each of <c>--displays WxH,..</c> after it
+/// one's; one taller than the well again at its foot), two searches, a widget clicked (picked, nothing else), the icon
+/// gallery (-icons, -icons-picked, -icons-search, -icons-not-on), several picked and a drag under way (<c>gallery-&lt;theme&gt;-…png</c>); each of <c>--displays WxH,..</c> after it
 /// (small monitors, [S-16561]) its Time, System and Quick settings tabs and a search.
 /// <c>--wallpaper &lt;picture&gt;</c> stands the display over that wallpaper ([S-16563]).
 /// <c>Themia.exe --check gallery &lt;out.txt&gt;</c> checks the window under the bar and its beak, the head (tabs, hint, search
 /// always open), every bento's columns (no hole, how even their feet) and titles, a search (its first finds, a keystroke's
-/// time), a click (it picks and does nothing else), the keys, Quick settings' sections, no ready-made group, the Not on view
-/// tab, and drives the drag as its pointer does: one widget and then three picked, dragged and dropped, a drag given up and a
+/// time), a click (it picks and does nothing else), the keys, Quick settings' sections, no ready-made group, the icon
+/// gallery, and drives the drag as its pointer does: one widget and then three picked, dragged and dropped, a drag given up and a
 /// toggle's style dragged; on each of <c>--displays</c> the window, head and bentos again; PASS or FAIL.
 /// </summary>
 internal static class WidgetGalleryRender
@@ -38,7 +39,7 @@ internal static class WidgetGalleryRender
         "<outDir> [--theme light|dark] [--category Id] [--edit] [--review] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]",
         """
         the widget gallery through a real host and surface in edit mode: every tab (or --category's), searches, a widget
-        clicked, the Not on view tab, several picked, a drag under way (gallery-<theme>-<w>x<h>-*.png) [S-14917] [S-16410]
+        clicked, the icon gallery (This PC, Not on view), several picked, a drag under way (gallery-<theme>-<w>x<h>-*.png) [S-14917] [S-16410]
         [S-16722] [S-16727]; --width/--height the stand-in display's pixels (1920 × 1080), --displays more displays after it
         (their Time, System and Quick settings tabs, a search) [S-16561], --wallpaper its wallpaper [S-16563], --raster 100 at 100 %;
         --edit: the owner's editor on --category's tab (Time), then a widget picked in it (-edit, -edit-picked) [S-16745], its
@@ -55,7 +56,7 @@ internal static class WidgetGalleryRender
         """
         the widget gallery under Add widget (its beak), its head (tabs, hint, search), its column bentos (no hole, even feet,
         titles), a search (its first finds, a keystroke's time), a click (picks, nothing else), the keys, Quick settings'
-        sections, no group, the Not on view tab, and its drag driven as its pointer does: one widget and three dragged (no jump,
+        sections, no group, the icon gallery, and its drag driven as its pointer does: one widget and three dragged (no jump,
         whole cells) and dropped (selected, their settings page open, the gallery closed), a drag given up, a toggle's style
         dragged; --displays the window and bentos on more displays; PASS or FAIL [S-14917] [S-16410] [S-16564] [S-16720]..
         """,
@@ -285,9 +286,23 @@ internal static class WidgetGalleryRender
             gallery.ClickForCheck(gallery.Screen.Widgets[0].Id);
             await Shot("click").ConfigureAwait(true);
 
-            // [S-16727] The Not on view tab: the desktop's icons this view does not place.
-            gallery.ShowUnplaced();
-            await Shot("unplaced").ConfigureAwait(true);
+            // [S-23460] The icon gallery under Add icon: This PC (one drive on the view already, two picked, a search), Not on view.
+            HostDesktopItems.Instance.AdoptForCheck([.. new[] { "Budget.xlsx", "Holiday plan.docx", "Readme.txt", "Invoice.pdf", "Garden.jpg", "Song.mp3" }
+                .Select(name => new DesktopItem(@"C:\Users\Public\Desktop\" + name, name, DesktopItemKind.File))]);
+            surface.OpenIconGallery();
+            await stand.ReadyAsync("the icon gallery").ConfigureAwait(true);
+            surface.DebugThingPlace([surface.DebugGallery!.IconPage!.KeysForCheck[2]]);
+            await Shot("icons").ConfigureAwait(true);
+            surface.DebugGallery!.IconPage!.DebugSelect([.. surface.DebugGallery.IconPage.KeysForCheck.Skip(4).Take(2)]);
+            await Shot("icons-picked").ConfigureAwait(true);
+            surface.DebugGallery.Search("wi-fi");
+            await Shot("icons-search").ConfigureAwait(true);
+            surface.DebugGallery.Search(string.Empty);
+            surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
+            await Shot("icons-not-on").ConfigureAwait(true);
+            surface.OpenWidgetGallery();
+            gallery = surface.DebugGallery!;
+            await stand.ReadyAsync("the widget gallery again").ConfigureAwait(true);
 
             // Several picked: the frame round them.
             gallery.ShowCategory(category ?? AddFolderId.Time);
@@ -678,14 +693,32 @@ internal static class WidgetGalleryRender
 
             Expect(moved && gallery.Picked.Count > 0, $"an arrow moves the pick (the search box {(gallery.SearchHasKeys ? "has" : "has not")} the keys)");
 
-            // [S-16727] The Not on view tab: last, its page in the well, the cards gone; a tab back brings them.
-            gallery.ShowUnplaced();
+            // [S-23460] The icon gallery in its place, under Add icon: This PC first, its icons drawn; Not on view takes icons let go
+            // on it; Add widget swaps back.
+            surface.OpenIconGallery();
+            await stand.ReadyAsync("the icon gallery").ConfigureAwait(true);
+            var icons = surface.DebugGallery!;
+            var thisPc = icons.IconRoom is { } r1 && !surface.OverNotOnPage(new Point(r1.X + (r1.Width / 2), r1.Y + (r1.Height / 2)));
+            var iconsDrawn = icons.IconPage?.KeysForCheck.Count ?? 0;
+            icons.Search("photos");
+            var matched = icons.IconPage?.KeysForCheck.Count ?? 0;
+            icons.Search(string.Empty);
+            surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
             await stand.ReadyAsync("the Not on view tab").ConfigureAwait(true);
-            var room = gallery.UnplacedRoom;
-            Expect(gallery.UnplacedShown && gallery.UnplacedPart is not null && gallery.Screen.Widgets.Count == 0 && room is { } r && surface.OverUnplacedPage(new Point(r.X + (r.Width / 2), r.Y + (r.Height / 2))),
-                "[S-16727] the Not on view tab shows its page in the well, the cards gone; a desktop icon let go there would leave the view");
-            gallery.ShowCategory(AddFolderId.Time);
-            Expect(!gallery.UnplacedShown && gallery.Screen.Widgets.Count > 0 && !surface.OverUnplacedPage(new Point(0, 0)), "[S-16727] another tab: the cards back");
+            var takes = surface.OpenNotOnPage is not null && icons.IconRoom is { } r2 && surface.OverNotOnPage(new Point(r2.X + (r2.Width / 2), r2.Y + (r2.Height / 2)));
+            Expect(icons.ForIcons && thisPc && takes, $"[S-23460] the icon gallery: This PC takes no icon off the view {thisPc}, Not on view does {takes}");
+            Expect(iconsDrawn > 10 && matched == 1, $"[S-23460] [S-13702] This PC draws {iconsDrawn} icons, a search for one drive's name {matched}");
+            surface.OpenIconGallery();
+            await stand.ReadyAsync("This PC again").ConfigureAwait(true);
+            var standing = surface.Layout.Widgets.Count;
+            surface.DebugThingPlace([.. icons.IconPage!.KeysForCheck.Skip(1).Take(2)]);
+            await stand.ReadyAsync("two things placed").ConfigureAwait(true);
+            Expect(surface.Layout.Widgets.Count == standing + 2 && surface.DebugGallery is { ForIcons: true } still && still.IconPage!.PlacedForCheck == 2,
+                $"[S-23461] two drives placed: {surface.Layout.Widgets.Count - standing} icons more on the view, {surface.DebugGallery?.IconPage?.PlacedForCheck} marked as on it, the gallery still open");
+            surface.OpenWidgetGallery();
+            await stand.ReadyAsync("the widget gallery again").ConfigureAwait(true);
+            gallery = surface.DebugGallery!;
+            Expect(!gallery.ForIcons && gallery.Screen.Widgets.Count > 0 && !surface.OverNotOnPage(new Point(0, 0)), "[S-23460] Add widget: the cards back");
 
             // [S-16407] [S-16408] Enter places the pick: the placement session starts.
             gallery.ShowCategory(AddFolderId.Time);

@@ -180,7 +180,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         _host.Clipboard.Changed += OnClipboardChanged;
         _host.SettingsOutdated += SyncBarMenu;
         _host.SuspendedChanged += OnSuspendedForSettings;
-        _host.DesktopListed += OnDesktopListedForUnplaced;
+        _host.DesktopListed += OnDesktopListedForIcons;
 
         AttachEditChrome();
 
