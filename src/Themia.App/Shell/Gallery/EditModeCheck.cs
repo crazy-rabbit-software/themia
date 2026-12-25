@@ -190,6 +190,10 @@ internal static class EditModeCheck
             await Steps("move").ConfigureAwait(true);
             await Rest("moving").ConfigureAwait(true);
             report.Expect(Look() == held, "a move leaves the centre lines and its own marks");
+            surface.PreviewMove(Card(b), Card(a).LiveRect.X - Card(b).LiveRect.X, Card(a).LiveRect.Y - Card(b).LiveRect.Y);
+            await Rest("moving-near").ConfigureAwait(true);
+            report.Expect(Card(a).MarksStrengthForCheck > 0.9, "a widget the moved one comes near shows its corners [S-23588]");
+            surface.PreviewMove(Card(b), 0, 0.15);
             surface.CommitMove(Card(b));
             surface.PressEnded(Card(b));
             await Steps("dropped").ConfigureAwait(true);

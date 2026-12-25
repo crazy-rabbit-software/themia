@@ -401,6 +401,11 @@ internal sealed partial class DesktopWindow
     {
         var target = !away ? BlockGeometry.Bounds([.. move.Cards.Where(c => _fencing?.Hidden.Contains(c.Card.Model.Id) != true).Select(c => c.Card.LiveRect)]) : (FracRect?)null;
         ShowLocalGrid(target);
+        if (target is null)
+        {
+            MarkNear(null);
+        }
+
         DragProfile.Lap(DragStage.LocalGrid);
         ShowMoveBorders(EditMode ? null : target, move);
         DragProfile.Lap(DragStage.Marks);

@@ -401,6 +401,11 @@ internal sealed partial class WidgetCard
     private double _editStrength = 1;
     private double _marksStrength = 1;
 
+#if DEBUG
+    /// <summary>[S-23588] A debug check's reading: how strongly this card's marks are drawn.</summary>
+    internal double MarksStrengthForCheck => _markersShown ? _marksStrength : 0;
+#endif
+
     /// <summary>[S-23584] Edit mode has ended and its look fades: what the card draws of it stays as it stood, out of reach, until told it is gone.</summary>
     public void HoldEditLook(bool hold)
     {

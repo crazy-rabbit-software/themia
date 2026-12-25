@@ -191,6 +191,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Every click on the selected widget opens or closes its settings; a quick second click was ignored before.
 - An icon dropped into a fence no longer looks selected after a click elsewhere.
 - A click outside Add widget or Add icon closes it.
+- While you move a widget in edit mode, the widgets near it show their corners again.
+- The grid in edit mode is fainter while nothing is moved.
 - On a transparent background, gauges and progress bars start right under their title.
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.
 - Switching views no longer uses a little more memory each time when a view has a folder, recent files or a small music widget.

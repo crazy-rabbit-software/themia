@@ -18,12 +18,13 @@ internal sealed partial class SnapGridOverlay : Grid
 {
     /// <summary>
     /// [S-06b] Very faint: the mesh is fine (~10px cells), and at a heavier alpha this many lines
-    /// reads as a grey wash over the desktop rather than as a grid.
+    /// reads as a grey wash over the desktop rather than as a grid. At rest it only says that there is one (owner, 2026-12-25:
+    /// "the grid in edit mode when not dragging should be less visible / more transparent"); a move draws the local grid.
     /// </summary>
-    private const double MinorOpacity = 0.18;
+    private const double MinorOpacity = 0.09;
 
     /// <summary>[S-06c] One in five lines, so it can carry a stronger alpha without the wash.</summary>
-    private const double MajorOpacity = 0.26;
+    private const double MajorOpacity = 0.15;
 
     /// <summary>[S-23424] Two lines alone, to line widgets up by: they must be found at a glance.</summary>
     private const double CentreOpacity = 0.55;
