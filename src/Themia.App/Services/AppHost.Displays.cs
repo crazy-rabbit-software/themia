@@ -1,5 +1,6 @@
 ﻿using Microsoft.UI.Dispatching;
 using Themia.App.Interop;
+using Themia.App.Services.Files;
 using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.Core.Diagnostics;
@@ -52,6 +53,32 @@ internal sealed partial class AppHost
         {
             StopDesk();
         }
+    }
+
+    /// <summary>
+    /// [S-23200] Debug checks only: the desktop's items followed as <see cref="StartDesktop"/> follows them, over a stand-in
+    /// folder (<see cref="DesktopFolders.StandIn"/>) whose notifications <paramref name="window"/> hands on; Explorer's own
+    /// icons are left as they are.
+    /// </summary>
+    internal void FollowDesktopForCheck(nint window)
+    {
+        if (DesktopFolders.StandIn is null)
+        {
+            throw new InvalidOperationException("a check follows a stand-in desktop, never the user's");
+        }
+
+        HostDesktopItems.Instance.Listed += OnDesktopListed;
+        _deskLookSettled = DeskLookOf(State);
+        StartDeskForCheck(start: true);
+        HostDesktopItems.Instance.Start(window, _dispatcher);
+    }
+
+    /// <summary>[S-23200] Debug checks only: what <see cref="FollowDesktopForCheck"/> began ends.</summary>
+    internal void LeaveDesktopForCheck()
+    {
+        HostDesktopItems.Instance.Listed -= OnDesktopListed;
+        StartDeskForCheck(start: false);
+        HostDesktopItems.Instance.Stop();
     }
 
     /// <summary>

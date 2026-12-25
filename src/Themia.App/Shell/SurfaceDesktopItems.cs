@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.Core.Desktop;
 using Themia.Core.Files;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -12,7 +13,9 @@ namespace Themia.App.Shell;
 /// [S-19345] The desktop's items as the cards of one display read them: the host's one listing and selection
 /// (<paramref name="inner"/>) in every member, but a fence's cells counted on this display (<see cref="IDesktopFences.Cells"/>):
 /// each display shows a layout of its own size ([S-19602]), so a fence's title rows and boxes are counted on this display's
-/// grid, never the first display's that shows the view.
+/// grid, never the first display's that shows the view. [S-23201] What the user does on a card is said to be on this display
+/// before it is handed on, and the rename box and a drag's target are this display's alone: one view on two displays has every
+/// icon twice, one widget id for both.
 /// </summary>
 internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow surface) : IDesktopItems
 {
@@ -23,9 +26,9 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
     public bool Active => inner.Active;
 
-    public string? RenamingWidget => inner.RenamingWidget;
+    public string? RenamingWidget => surface.RenamesHere ? inner.RenamingWidget : null;
 
-    public string? DropTargetWidget => inner.DropTargetWidget;
+    public string? DropTargetWidget => surface.DropsHere ? inner.DropTargetWidget : null;
 
     /// <summary>The host's fences, their cells asked on this display.</summary>
     public IDesktopFences Fences
@@ -70,19 +73,26 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
     public IconSurface? GroundOf(string? widgetId) => inner.GroundOf(widgetId);
 
-    public void Press(string key, bool ctrl, bool shift, string? widgetId) => inner.Press(key, ctrl, shift, widgetId);
+    public void Press(string key, bool ctrl, bool shift, string? widgetId) => Here().Press(key, ctrl, shift, widgetId);
 
-    public void Release(string key) => inner.Release(key);
+    public bool Release(string key) => Here().Release(key);
 
-    public void Context(string key, int screenX, int screenY, nint owner, bool classic) => inner.Context(key, screenX, screenY, owner, classic);
+    public void Context(string key, int screenX, int screenY, nint owner, bool classic) => Here().Context(key, screenX, screenY, owner, classic);
 
-    public bool Key(WidgetKey key, bool shift, string? widgetId) => inner.Key(key, shift, widgetId);
+    public bool Key(WidgetKey key, bool shift, string? widgetId) => Here().Key(key, shift, widgetId);
 
-    public bool Type(char character) => inner.Type(character);
+    public bool Type(char character) => Here().Type(character);
 
-    public void Open(string key) => inner.Open(key);
+    public void Open(string key) => Here().Open(key);
 
-    public ItemDragOffer? BeginDrag(string key, nint window) => inner.BeginDrag(key, window);
+    public ItemDragOffer? BeginDrag(string key, nint window) => Here().BeginDrag(key, window);
+
+    /// <summary>[S-23201] The desktop, told that the gesture it is handed is on this display.</summary>
+    private IDesktopItems Here()
+    {
+        surface.DeskGestureHere();
+        return inner;
+    }
 
     public DragPicture? DragPicture(ItemDragOffer drag) => inner.DragPicture(drag);
 
@@ -90,9 +100,9 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
 
     public bool Dragging(string key) => inner.Dragging(key);
 
-    public void SetDropTarget(string? widgetId) => inner.SetDropTarget(widgetId);
+    public void SetDropTarget(string? widgetId) => surface.SetDropTargetHere(widgetId);
 
-    public string? CommitRename(string key, string text) => inner.CommitRename(key, text);
+    public string? CommitRename(string key, string text, RenameEnd end) => inner.CommitRename(key, text, end);
 
     public void CancelRename() => inner.CancelRename();
 

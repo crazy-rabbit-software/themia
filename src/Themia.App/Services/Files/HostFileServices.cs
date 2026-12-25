@@ -103,7 +103,8 @@ internal sealed class HostFileOps : IShellFileOps
 
     public Task<FileOpOutcome> RecycleAsync(IReadOnlyList<string> paths) => ShellFileOps.RecycleAsync(paths);
 
-    public Task<FileOpOutcome> RenameAsync(string path, string newName) => ShellFileOps.RenameAsync(path, newName);
+    public Task<FileOpOutcome> RenameAsync(string path, string newName)
+        => HostDesktopItems.Instance.RenamingAsync(path, newName, () => ShellFileOps.RenameAsync(path, newName));
 
     public string? NewFolder(string destination) => ShellFileOps.NewFolder(destination);
 

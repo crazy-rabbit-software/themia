@@ -14659,11 +14659,11 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   its widget (the one the keys came from, else the one holding the keyboard, else its widget on the display of the
   last gesture, [S-5540]), holding
   the name as shown with the part before a shown extension selected (a folder's and an
-  extension-hidden name whole); Enter or a click elsewhere commits, Escape reverts. The full name
+  extension-hidden name whole); Enter, Tab or a click elsewhere commits, Escape reverts ([S-23201]..[S-23209]). The full name
   puts back a hidden extension and a shortcut's `.lnk`; a name Windows refuses (`FileNames`) or one
   another item in the same folder has (case aside) keeps the box open with a tip saying why; an
   unchanged one closes it. The rename is the shell's own (`IShellFileOps.RenameAsync`: its prompts,
-  Explorer's undo); the notification then rewrites the key ([S-5520]) and the item stays selected
+  Explorer's undo); the read of the desktop after it rewrites the key ([S-5520], [S-23208]) and the item stays selected
   under it. The shell menu's Rename opens the same box. Shell items (This PC, the Recycle Bin) are not
   renamed in place. All of this is a desktop item's; F2 on an own icon opens the same box and sets its
   label, never a file ([S-5584]).
@@ -15133,7 +15133,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
 - **[S-5584]** **F2** (`DesktopCommands.Rename`): on a desktop item the shell's rename of the file
   ([S-5543]); on an own icon its **label**: the same box on its widget, the name typed set as the label,
   an empty name or the one its target gives clearing it so the icon follows its target again, one undo
-  step and none when nothing changed, and never a refusal. On a shell item, or with nothing focused,
+  step (`OwnIconNameStep`, which carries both names: no layout step restores a widget's content) and none when nothing changed, and never a refusal. On a shell item, or with nothing focused,
   nothing. The menu's Rename and a screen reader's value ([S-5570]) follow the same rule.
 - **[S-5585]** **The clipboard** (`DesktopCommands.Clipboard`): Ctrl+C puts the selected desktop
   items' files on the clipboard, and with them each own icon's path target that is there, each path
@@ -15832,6 +15832,50 @@ against the DESKTOP section's rules; what it found missing is here.
   permanent delete), never over something already there; what had to be left is said in one notice. Items an undo brings
   back keep their icons in place till they are listed ([S-5597]'s wait). A step with a file side is a step even where the
   arrangement stays (a rename). Tests `DesktopFileUndoTests.S13102_`.
+- **[S-23201]** **One rename box, where the user is** (owner, 2026-12-25: "renaming a folder on the desktop does not work
+  yet"). A view shown on two displays draws one icon widget on both. The box was matched by the widget alone, so F2 opened it
+  on both displays; the second took the caret, the first lost it, committed an unchanged name and closed both. The host holds
+  the box as the key, the widget **and the surface** (`AppHost.RenamesOn`; each surface answers for itself,
+  `SurfaceDesktopItems`): the display of the last gesture. A drag's drop target is held the same way (`DropsOn`), and a
+  gesture on an icon says its display (`GestureOn`), as [S-5540]'s order does.
+- **[S-23202]** **How the box is left** (`RenameEnd`): Enter keeps a refused name open with its tip. Left any other way (a
+  press on empty desktop, another icon, a card or the other display, another window) the name typed is taken; one Windows
+  refuses, or one taken, is given up with a notice that says why, and an empty one without a word. Before, a press elsewhere
+  threw the typed name away. A right-click in the box is the box's own menu, not the icon's.
+- **[S-23203]** The item under its new name takes the selection when it comes only while the user has not gone on: a click, a
+  key or a band meanwhile keeps the selection where it put it.
+- **[S-23204]** **A slow second click on the name** of the one selected icon renames it, as Explorer: the desktop had the keys
+  before the press, no Ctrl or Shift, the release on the name, and no double-click, drag, press or key within Windows'
+  double-click time (`DesktopSelection.Press`, `Release`; the view's one timer). Never on an icon that opens on one click.
+- **[S-23205]** **A change of case alone** ("readme" to "ReadMe") is a rename and an undo step, as in Explorer. Windows
+  reports it late or not at all, so the reconcile reads it off the listing (`DesktopReconcile.Plan`).
+- **[S-23206]** **Tab** in the box takes the name and opens the next icon's, Shift+Tab the one before, in the desktop's order,
+  past what cannot be renamed (`DesktopRename.Neighbour`); renames one read hears are one undo step.
+- **[S-23207]** What New › made opens its box on the icon of the view the command was given on. Every All view gets an icon of
+  its own for it, and the box opened on the last view's, which no display may show.
+- **[S-23208]** **Themia's own file work is read at once.** The desktop is read after every operation of Themia's in its
+  folder and after a delete and its undo (`HostDesktopItems`), not when Windows reports it: a folder made again under a name
+  just used was never reported, so it got no icon and no box. A rename is known to every read from before the shell is asked
+  till it is done, and one heard while a read runs goes with that read and the next (`DesktopRenamesHeard`), so no read takes
+  the new name for a new file and the icon keeps its place and its fence.
+- **[S-23209]** A rename asked for from a menu opens its box once that menu has closed (`DesktopWindow.MenuOpen`): closing, it
+  gives the focus back to where it was, which would close the box.
+- **[S-23210]** **Copy and paste beside the file itself** ("Notes - Copy.txt", "Notes (2).txt") is known as that paste's by the
+  name Windows gives a copy (`DesktopLandings.CopiedFrom`): it lands at the click and Ctrl+Z takes it away. Before, no arrival
+  had the expected name, and Ctrl+Z undid the step before it. A paste cancelled or refused expects nothing any more.
+- **[S-23211]** **The keys stay with the desktop when the icon that had them goes** (deleted, its file gone): Ctrl+Z right after
+  Delete brings it back. Before, the keys went with its card till the next click.
+- **[S-23200]** **`--check desk-files`** drives all of this through a real host, its surfaces, the shell's own operations and
+  notifications, on a folder of the check's own in place of the desktop (`DesktopFolders.StandIn`) and a clipboard of its own
+  (`FileClipboard.StandIn`), on one display and on two that show one view: the renames (every way in and out, names, files,
+  links, own icons, a fence's items), selection, the keys, delete, new, copy, cut, paste and their undo, sort, the menus, the
+  views, icon sizes and layouts. Nothing of the user's is touched and what it leaves in the Recycle Bin is taken out again. Keys
+  are posted, not pressed; its windows do become active, so run it on a Windows desktop of its own (`scripts/own-desktop.py`),
+  where neither they nor a prompt reaches the user's screen. The rules' tests: `DesktopRenameFlowTests`.
+
+Needs a manual pass on the live desktop: the slow second click with a real mouse, a rename of a folder in use (the shell's
+prompt), opening icons, and a drag to Explorer, the Recycle Bin and an app. Left, against Explorer: F2 with several selected
+renames the focused one alone (Explorer numbers them all), and Ctrl+D and Ctrl+R do nothing.
 - **[S-13103]** **The background menu's Undo line**, as Explorer's ("Undo Delete", "Undo Rename", "Undo Copy", "Undo
   Move", "Undo New folder", "Undo New", "Undo Shortcut"; Ctrl+Z beside it), after Paste shortcut, while Ctrl+Z would take
   back one of the desktop's file steps ([S-5597], [S-13102]); an arrangement's step (a move of icons) gets no line, as

@@ -271,7 +271,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         var effect = route switch
         {
             DropRoute.Widget when view is not null => SurfaceDrops.Single(view.DragOver(drag, local)),
-            DropRoute.Desktop when DesktopFolder() is { } desktop => HoverDesktop(drag, desktop),
+            DropRoute.Desktop when DesktopFolders.Own() is { } desktop => HoverDesktop(drag, desktop),
             _ => DropEffect.None,
         };
 
@@ -295,7 +295,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         var effect = moves ? MoveDeskItems(drag, local) : route switch
         {
             DropRoute.Widget when view is not null => view.Drop(drag, local),
-            DropRoute.Desktop when DesktopFolder() is { } desktop => DropOnDesktop(drag, desktop, local),
+            DropRoute.Desktop when DesktopFolders.Own() is { } desktop => DropOnDesktop(drag, desktop, local),
             _ => DropEffect.None,
         };
 
@@ -501,19 +501,5 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         }
 
         return origin;
-    }
-
-    /// <summary>The user's Desktop folder (wherever it is redirected), or null (logged) when Windows names none.</summary>
-    private static string? DesktopFolder()
-    {
-        var path = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-
-        if (string.IsNullOrEmpty(path))
-        {
-            Log.Warn(Scope, "Windows reports no Desktop folder; drops on bare surface are refused");
-            return null;
-        }
-
-        return path;
     }
 }

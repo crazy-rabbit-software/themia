@@ -54,6 +54,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Dates and times in the settings can be picked from a calendar and a clock, or typed.
 - A rolled-up fence takes a desktop icon dropped on its title bar.
 - Row dividers, on the Appearance page, show in every widget that lists rows: contacts, drives, mail, files and the rest, in a list of any density and in a table.
+- Icons on the desktop can be renamed with a slow second click on the name, and Tab goes on to the next one.
 
 ### Changed
 
@@ -150,6 +151,11 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Fixed
 
 - Use my location answers at once: it says that it is finding your location, looks again when you switch it on after it found nothing, and works on several selected widgets that differ.
+- Renaming an icon on the desktop works when the same view is shown on two screens: the name box no longer closes by itself.
+- A click elsewhere while renaming keeps the new name instead of dropping it.
+- The name box opens every time after New folder.
+- Ctrl+Z works right after deleting an icon, after copying and pasting a file on the desktop, after changing only upper and lower case in a name, and after renaming an icon of your own.
+- A renamed icon keeps its place, also in a fence.
 - Themia no longer stops for a moment every minute while contacts refresh or the network adapters are read.
 - The numbers in a system widget's title bar keep their place while they change.
 - Widgets could start paused although Themia had started well the times before.

@@ -47,7 +47,7 @@ internal static unsafe partial class FileClipboard
             return false;
         }
 
-        var hr = OleSetClipboard(data.Pointer);
+        var hr = SetData(data.Pointer);
 
         if (hr < 0)
         {
@@ -56,7 +56,7 @@ internal static unsafe partial class FileClipboard
             return false;
         }
 
-        hr = OleFlushClipboard();
+        hr = Flush();
 
         if (hr < 0)
         {
@@ -70,14 +70,14 @@ internal static unsafe partial class FileClipboard
             Cut.UnionWith(paths);
         }
 
-        _cutSequence = GetClipboardSequenceNumber();
+        _cutSequence = Sequence();
         Raise();
         return true;
     }
 
     /// <summary>Whether the clipboard holds files (paths or virtual files) a paste could bring in. Cheap: no data is read.</summary>
     public static bool HasFiles
-        => IsClipboardFormatAvailable(DragDropInterop.CfHdrop) || IsClipboardFormatAvailable(DragDropInterop.FileDescriptorFormat);
+        => Holds(DragDropInterop.CfHdrop) || Holds(DragDropInterop.FileDescriptorFormat);
 
     /// <summary>[S-1329] Whether <paramref name="path"/> is cut and the cut is still what the clipboard holds.</summary>
     public static bool IsCut(string path) => Cut.Count > 0 && CutStillPending() && Cut.Contains(path);
@@ -90,7 +90,7 @@ internal static unsafe partial class FileClipboard
             return false;
         }
 
-        if (GetClipboardSequenceNumber() == _cutSequence)
+        if (Sequence() == _cutSequence)
         {
             return true;
         }
@@ -108,7 +108,7 @@ internal static unsafe partial class FileClipboard
         }
 
         nint data;
-        var hr = OleGetClipboard(&data);
+        var hr = GetData(&data);
 
         if (hr < 0 || data == 0)
         {
@@ -134,7 +134,7 @@ internal static unsafe partial class FileClipboard
 
         nint data;
 
-        if (OleGetClipboard(&data) < 0 || data == 0)
+        if (GetData(&data) < 0 || data == 0)
         {
             return [];
         }
@@ -158,7 +158,7 @@ internal static unsafe partial class FileClipboard
 
         if (DragDropInterop.EnsureOle())
         {
-            var hr = OleSetClipboard(0);
+            var hr = SetData(0);
 
             if (hr < 0)
             {
@@ -180,6 +180,68 @@ internal static unsafe partial class FileClipboard
             Log.Error(Scope, "a clipboard listener failed", ex);
         }
     }
+
+#if DEBUG
+    /// <summary>
+    /// [S-23200] Debug checks only: a clipboard of the check's own in place of Windows', so a check's copies, cuts and
+    /// pastes never replace what the user has on theirs. Its data object is held here, its sequence number counted here.
+    /// </summary>
+    internal static bool StandIn { get; set; }
+
+    private static ComPtr? _standInData;
+    private static uint _standInSequence;
+
+    private static int SetData(nint data)
+    {
+        if (!StandIn)
+        {
+            return OleSetClipboard(data);
+        }
+
+        _standInData?.Dispose();
+        _standInData = null;
+        if (data != 0)
+        {
+            Marshal.AddRef(data);
+            _standInData = new ComPtr(data);
+        }
+
+        _standInSequence++;
+        return 0;
+    }
+
+    private static int GetData(nint* data)
+    {
+        if (!StandIn)
+        {
+            return OleGetClipboard(data);
+        }
+
+        *data = _standInData?.Pointer ?? 0;
+        if (*data != 0)
+        {
+            Marshal.AddRef(*data);
+        }
+
+        return 0;
+    }
+
+    private static int Flush() => StandIn ? 0 : OleFlushClipboard();
+
+    private static uint Sequence() => StandIn ? _standInSequence : GetClipboardSequenceNumber();
+
+    private static bool Holds(uint format) => StandIn ? _standInData is not null && format == DragDropInterop.CfHdrop : IsClipboardFormatAvailable(format);
+#else
+    private static int SetData(nint data) => OleSetClipboard(data);
+
+    private static int GetData(nint* data) => OleGetClipboard(data);
+
+    private static int Flush() => OleFlushClipboard();
+
+    private static uint Sequence() => GetClipboardSequenceNumber();
+
+    private static bool Holds(uint format) => IsClipboardFormatAvailable(format);
+#endif
 
     [LibraryImport("ole32.dll")]
     private static partial int OleGetClipboard(nint* data);

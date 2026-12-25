@@ -56,6 +56,24 @@ public sealed class DesktopLandings
     /// <summary>The hint waiting, or null.</summary>
     public DesktopLandingHint? Pending => _hint;
 
+    /// <summary>
+    /// [S-23210] The one of <paramref name="names"/> that <paramref name="arrived"/> is a copy of by the name Windows gave it: a
+    /// paste beside the file itself makes "Notes - Copy.txt", "Keep both" makes "Notes (2).txt" (the word after the dash is
+    /// Windows' own language). Null when it is none's.
+    /// </summary>
+    public static string? CopiedFrom(string arrived, IEnumerable<string> names)
+    {
+        ArgumentNullException.ThrowIfNull(arrived);
+        ArgumentNullException.ThrowIfNull(names);
+        return names.OrderByDescending(n => n.Length).FirstOrDefault(name => Follows(Path.GetFileNameWithoutExtension(name), Path.GetExtension(name)) || Follows(name, string.Empty));
+
+        // A folder's dot is part of its name, a file's extension stays last.
+        bool Follows(string stem, string extension)
+            => stem.Length > 0 && arrived.StartsWith(stem, StringComparison.OrdinalIgnoreCase) && arrived.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
+                && arrived.Length > stem.Length + extension.Length && arrived[stem.Length..] is var rest
+                && (rest.StartsWith(" - ", StringComparison.Ordinal) || rest.StartsWith(" (", StringComparison.Ordinal));
+    }
+
     /// <summary>A gesture expects arrivals: it replaces any earlier hint.</summary>
     public void Expect(DesktopLandingHint hint)
     {
@@ -104,7 +122,7 @@ public sealed class DesktopLandings
         for (var i = 0; i < arrivals.Count; i++)
         {
             var name = DesktopRename.FileName(arrivals[i].Key);
-            if (any || _waiting.Remove(name))
+            if (any || _waiting.Remove(name) || (CopiedFrom(name, _waiting) is { } source && _waiting.Remove(source)))
             {
                 spots[i] = new DesktopLandingSpot(hint.ViewId, hint.X, hint.Y, renames, hint.Fence) { Hint = hint, Grid = hint.Grid };
                 renames = false;

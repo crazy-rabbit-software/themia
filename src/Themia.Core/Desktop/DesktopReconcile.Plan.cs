@@ -76,6 +76,17 @@ public static partial class DesktopReconcile
             }
         }
 
+        // [S-23205] A change of case alone is a rename too. Windows reports it late or not at all, so it is read off the listing: the
+        // key is written as the file now is.
+        foreach (var key in ItemWidgets(state).Select(w => w.Config.Item).Concat(DesktopFences.AllHeld(state)).ToList())
+        {
+            if (!renamedTo.ContainsKey(key) && listed.TryGetValue(key, out var now) && !string.Equals(now.Key, key, StringComparison.Ordinal))
+            {
+                applied.Add((key, now.Key));
+                renamedTo[key] = now.Key;
+            }
+        }
+
         // (2) Every view's item widgets, by the key they will have after the renames.
         var gone = new HashSet<string>(StringComparer.Ordinal);
         foreach (var (widget, config) in ItemWidgets(state).Select(w => (w.Widget, w.Config)))

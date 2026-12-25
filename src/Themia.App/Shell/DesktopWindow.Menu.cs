@@ -69,7 +69,30 @@ internal sealed partial class DesktopWindow
     /// the pointer and kept inside the display's work area by the framework ([S-1500], [S-1748]).
     /// </summary>
     internal bool OpenMenuAt(Point at, IEnumerable<ItemMenuEntry> entries, Action? closed = null)
-        => !_closed && ItemMenu.ShowAt(_menuAnchor, OnMenuAnchor(at), entries, closed);
+    {
+        if (_closed || !ItemMenu.ShowAt(_menuAnchor, OnMenuAnchor(at), entries, Closed))
+        {
+            return false;
+        }
+
+        _menus++;
+        return true;
+
+        void Closed()
+        {
+            _menus--;
+            closed?.Invoke();
+            _host.MenuClosed(this);
+        }
+    }
+
+    /// <summary>
+    /// [S-23209] Whether one of this surface's menus is open or on its way out: closing, it hands the focus back to where it was,
+    /// so a rename box a line of it opened would lose the caret, and with it the box.
+    /// </summary>
+    internal bool MenuOpen => _menus > 0;
+
+    private int _menus;
 
     /// <summary>
     /// [S-14321] [S-1743] [S-1758] A widget card's menu at <paramref name="at"/> (a point of the card; null: from the keys, at

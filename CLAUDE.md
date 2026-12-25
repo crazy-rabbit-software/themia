@@ -76,6 +76,10 @@ Themia.exe --check desk-select <out.txt> [--locked] [--live] [--twice] [--glass]
            # mid-move to <out>.move-fence.png / .move-free.png [S-13046], and two icons on the free desktop and into the fence,
            # nothing under the pointer (<out>.move-several-free.png / .move-several-fence.png, [S-13048], [S-16460]), two into
            # the fence with one icon's box entering first (.move-several-first*.png, [S-16461], [S-16463])
+python scripts/own-desktop.py <log> <timeout s> Themia.exe --check desk-files <out.txt> [--part rename|files] [--displays 1|2]   # the desktop's
+           # file work through a real host and the shell, on a folder and a clipboard of its own: every way into a rename and out
+           # of it, select, new, delete, copy, cut, paste, undo, menus, views; PASS or FAIL [S-23200]. own-desktop.py runs any
+           # check on a Windows desktop nobody sees, so nothing takes the user's screen or focus
 Themia.exe --check first-drag <out.txt> [--locked] [--kinds a,b]   # every kind's first press on a row, a button, a track,
            # a thumb, a text box, a chart, an empty spot, dragged through the card's own steps off-screen, PASS or FAIL [S-13060]
 Themia.exe --check drag-bench <out.txt> [--frames n] [--events n]   # what each stage of a move's pointer step costs on a real

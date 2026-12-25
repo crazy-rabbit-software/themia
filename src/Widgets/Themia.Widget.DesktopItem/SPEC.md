@@ -227,7 +227,7 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
   is wider than the name), focused and taking the keyboard as text input ([S-801]). A desktop item's
   box holds its name with the host's selection range (the part before a shown extension); an own icon's
   holds its name, all of it selected, over the name its target gives as the placeholder. Enter and
-  losing focus commit through the host, Escape reverts (it is the box's, the lease does not end), and a
+  losing focus commit through the host, Escape reverts (it is the box's, the lease does not end), Tab and Shift+Tab go on to a neighbour ([S-23206]), and a
   sentence the host returns (an invalid or clashing file name) stays as the box's tip while the box stays.
 - **[S-9507]** Renaming an own icon sets its label, never a file: a name that is empty, or the one the
   target gives, clears the label, so the icon follows its target again (`OwnIconRules.Rename`,

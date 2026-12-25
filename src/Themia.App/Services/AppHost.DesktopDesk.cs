@@ -34,9 +34,12 @@ internal sealed partial class AppHost : IDesktopDesk
     private readonly DesktopSelection _desk = new();
     private readonly DesktopLandings _landings = new();
     private bool _deskActive;
-    private string? _renamingWidget;
-    private string? _renamingKey;
-    private string? _dropTargetWidget;
+
+    /// <summary>[S-5543] [S-23201] The rename box open now: the item's key, and the one card that shows it (one view on two displays has two of one widget id).</summary>
+    private (string Key, string Widget, DesktopWindow Surface)? _renaming;
+
+    /// <summary>[S-5549] [S-23201] The icon a drag has as its target now, on the display it is over.</summary>
+    private (string Widget, DesktopWindow? Surface)? _dropTarget;
 
     /// <summary>[S-5549] The drag running from the desktop, from <see cref="BeginDrag"/> to <see cref="EndDrag"/>.</summary>
     private DeskDragState? _deskDrag;
@@ -73,12 +76,15 @@ internal sealed partial class AppHost : IDesktopDesk
     /// </summary>
     private DesktopWindow? _deskSurface;
 
-    /// <summary>[S-5540] The surface that shows the widget <paramref name="widgetId"/>, or null.</summary>
+    /// <summary>[S-5540] The surface that shows the widget <paramref name="widgetId"/>, or null: [S-23201] the last gesture's when it does, else the first.</summary>
     private DesktopWindow? SurfaceShowing(string? widgetId)
-        => widgetId is null ? null : _windows.FirstOrDefault(w => w.IsAlive && w.CardFor(widgetId) is not null);
+    {
+        bool Shows(DesktopWindow? surface) => widgetId is not null && surface is { IsAlive: true } && surface.CardFor(widgetId) is not null;
+        return Shows(_deskSurface) ? _deskSurface : _windows.FirstOrDefault(Shows);
+    }
 
     /// <summary>[S-5540] The desktop's gesture is on <paramref name="surface"/> now (none known keeps the last).</summary>
-    private void GestureOn(DesktopWindow? surface)
+    internal void GestureOn(DesktopWindow? surface)
     {
         if (surface is not null)
         {
@@ -94,9 +100,24 @@ internal sealed partial class AppHost : IDesktopDesk
 
     public bool Active => _deskActive;
 
-    public string? RenamingWidget => _renamingWidget;
+    public string? RenamingWidget => _renaming?.Widget;
 
-    public string? DropTargetWidget => _dropTargetWidget;
+    public string? DropTargetWidget => _dropTarget?.Widget;
+
+    /// <summary>[S-23201] Whether the rename box is on <paramref name="surface"/>'s card.</summary>
+    internal bool RenamesOn(DesktopWindow surface) => !surface.MenuOpen && ReferenceEquals(_renaming?.Surface, surface);
+
+    /// <summary>[S-23209] A menu of <paramref name="surface"/> has closed: a rename it asked for opens its box now.</summary>
+    internal void MenuClosed(DesktopWindow surface)
+    {
+        if (RenamesOn(surface))
+        {
+            RepaintDesk();
+        }
+    }
+
+    /// <summary>[S-23201] Whether the drag's target is <paramref name="surface"/>'s card.</summary>
+    internal bool DropsOn(DesktopWindow surface) => _dropTarget is { } target && (target.Surface is null || ReferenceEquals(target.Surface, surface));
 
     /// <summary>[S-5570] The focused item, while the desktop has the keyboard: what Narrator is told has the focus.</summary>
     public bool IsFocused(string key) => _deskActive && DesktopItemKeys.Comparer.Equals(_desk.Focus, key);
@@ -328,18 +349,19 @@ internal sealed partial class AppHost : IDesktopDesk
     public void Press(string key, bool ctrl, bool shift, string? widgetId)
     {
         GestureOn(SurfaceShowing(widgetId));
-        CloseRenameFor(key);
+        FinishRename(key);
         _landings.ClearOpen();
         LayoutDesk();
-        _desk.Press(key, ctrl, shift);
+        _desk.Press(key, ctrl, shift, active: _deskActive);
         _deskActive = true;
         RepaintDesk();
     }
 
-    public void Release(string key)
+    public bool Release(string key)
     {
-        _desk.Release(key);
+        var again = _desk.Release(key);
         RepaintDesk();
+        return again;
     }
 
     /// <summary>
@@ -349,7 +371,7 @@ internal sealed partial class AppHost : IDesktopDesk
     /// </summary>
     public void DesktopEmptyPressed(DesktopWindow surface, Point dip, bool ctrl, bool shift, bool inFence = false)
     {
-        CloseRenameFor(null);
+        FinishRename();
         _landings.ClearOpen();
         GestureOn(surface);
         var metrics = surface.Metrics;
@@ -378,9 +400,8 @@ internal sealed partial class AppHost : IDesktopDesk
     /// arrows and the Menu key reach the selection the press made (before, the press on a card ended the desktop's hold of
     /// them and no one had them, so Delete on cards picked by hand went nowhere).
     /// </summary>
-    public bool DeskPick(WidgetInstance widget, bool ctrl, bool shift)
+    public bool DeskPick(DesktopWindow surface, WidgetInstance widget, bool ctrl, bool shift)
     {
-        var surface = SurfaceShowing(widget.Id);
         GestureOn(surface);
         LayoutDesk();
         if (DeskKey(widget) is not { } key)
@@ -388,13 +409,10 @@ internal sealed partial class AppHost : IDesktopDesk
             return false;
         }
 
-        CloseRenameFor(null);
+        FinishRename();
         _desk.Press(key, ctrl, shift);
         _desk.Release(key);
-        if (surface is not null)
-        {
-            DesktopTakeKeys(surface);
-        }
+        DesktopTakeKeys(surface);
 
         _deskActive = true;
         RepaintDesk();
@@ -658,6 +676,9 @@ internal sealed partial class AppHost : IDesktopDesk
                 {
                     Log.Warn(Scope, $"the shell did not delete {removal.Files.Count} desktop item(s)");
                 }
+
+                // [S-23208] Read now, not when Windows reports it.
+                HostDesktopItems.Instance.Refresh();
             }
             catch (Exception ex)
             {
@@ -696,7 +717,7 @@ internal sealed partial class AppHost : IDesktopDesk
     {
         try
         {
-            if ((into ?? DesktopFolderPath()) is not { } destination || HostFileClipboard.Instance.Read() is not { } content)
+            if ((into ?? DesktopFolders.Own()) is not { } destination || HostFileClipboard.Instance.Read() is not { } content)
             {
                 return;
             }
@@ -707,29 +728,43 @@ internal sealed partial class AppHost : IDesktopDesk
             // [S-13102] A paste of files onto the desktop is one step of the undo log once they arrive: a copy's undo
             // recycles the copies, a cut's moves them back.
             DesktopFileUndoKind? undo = content.Paths.Count == 0 ? null : content.Effect == DropEffect.Move ? DesktopFileUndoKind.Move : DesktopFileUndoKind.Copy;
+            DesktopLandingHint? hint = null;
+            FileOpOutcome outcome;
             if (into is null && fence is not null && DesktopFences.Find(State, fence) is { } fenced)
             {
                 // [S-13005] Into a fence: what arrives lands in it.
-                ExpectLanding(new DesktopLandingHint(fenced.Layout.View.Id, null, null, names, Fence: fence) { Undo = undo, Sources = content.Paths });
+                hint = new DesktopLandingHint(fenced.Layout.View.Id, null, null, names, Fence: fence) { Undo = undo, Sources = content.Paths };
             }
             else if (into is null && surface is not null)
             {
                 var spot = at ?? (_emptyPress is { } press && ReferenceEquals(press.Surface, surface) ? press : null);
-                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, spot?.X, spot?.Y, names) { Grid = surface.Surface.Grid, Undo = undo, Sources = content.Paths });
+                hint = new DesktopLandingHint(surface.CurrentViewId, spot?.X, spot?.Y, names) { Grid = surface.Surface.Grid, Undo = undo, Sources = content.Paths };
+            }
+
+            if (hint is not null)
+            {
+                ExpectLanding(hint);
             }
 
             if (content.Paths.Count > 0)
             {
                 if (content.Effect == DropEffect.Move)
                 {
-                    if (await HostFileOps.Instance.MoveAsync(content.Paths, destination).ConfigureAwait(true) == FileOpOutcome.Done)
+                    outcome = await HostFileOps.Instance.MoveAsync(content.Paths, destination).ConfigureAwait(true);
+                    if (outcome == FileOpOutcome.Done)
                     {
                         HostFileClipboard.Instance.CompleteCut();
                     }
                 }
                 else
                 {
-                    await HostFileOps.Instance.CopyAsync(content.Paths, destination).ConfigureAwait(true);
+                    outcome = await HostFileOps.Instance.CopyAsync(content.Paths, destination).ConfigureAwait(true);
+                }
+
+                if (outcome != FileOpOutcome.Done && ReferenceEquals(_landings.Pending, hint))
+                {
+                    // [S-23210] Cancelled or refused: a later file of a like name is not this paste's.
+                    _landings.Clear();
                 }
             }
             else if (content.VirtualFiles > 0)
@@ -743,19 +778,6 @@ internal sealed partial class AppHost : IDesktopDesk
         }
     }
 
-    /// <summary>The user's own desktop folder (wherever it is redirected), or null (logged).</summary>
-    private static string? DesktopFolderPath()
-    {
-        var path = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-        if (string.IsNullOrEmpty(path))
-        {
-            Log.Warn(Scope, "Windows reports no Desktop folder; nothing is pasted onto the desktop");
-            return null;
-        }
-
-        return path;
-    }
-
     // ---- rename -----------------------------------------------------------------------------------
 
     /// <summary>
@@ -765,9 +787,7 @@ internal sealed partial class AppHost : IDesktopDesk
     /// </summary>
     private bool BeginRename(string? key, string? widgetId)
     {
-        var how = DesktopCommands.Rename(DeskIconOf(key));
-        if (key is null || how == DeskRename.None
-            || (how == DeskRename.Shell && (HostDesktopItems.Instance.Find(key) is not { } item || !DesktopRename.CanRename(item))))
+        if (key is null || !CanRename(key))
         {
             return false;
         }
@@ -781,8 +801,14 @@ internal sealed partial class AppHost : IDesktopDesk
             return false;
         }
 
-        _renamingKey = key;
-        _renamingWidget = widget;
+        // [S-23201] On the display the user is on, when its view holds the icon: a new one's card may come with the next layout.
+        bool Holds(DesktopWindow? on) => on is { IsAlive: true } && on.Layout.Find(widget) is not null;
+        if ((Holds(_deskSurface) ? _deskSurface : _windows.FirstOrDefault(Holds)) is not { } surface)
+        {
+            return false;
+        }
+
+        _renaming = (key, widget, surface);
         RepaintDesk();
         return true;
     }
@@ -828,7 +854,7 @@ internal sealed partial class AppHost : IDesktopDesk
         }
 
         var surface = KeyboardSurface ?? DesktopKeysSurface ?? _windows.FirstOrDefault(w => w.IsAlive && w.Monitor.IsPrimary);
-        if (surface is null || DesktopFolderPath() is not { } desktop)
+        if (surface is null || DesktopFolders.Own() is not { } desktop)
         {
             return;
         }
@@ -849,29 +875,67 @@ internal sealed partial class AppHost : IDesktopDesk
         ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, x, y, [name], Renames: true) { Grid = surface.Surface.Grid, Undo = DesktopFileUndoKind.NewFolder });
     }
 
-    public string? CommitRename(string key, string text)
+    public string? CommitRename(string key, string text, RenameEnd end)
     {
-        if (!DesktopItemKeys.Comparer.Equals(_renamingKey, key))
+        if (_renaming is not { } box || !DesktopItemKeys.Comparer.Equals(box.Key, key))
         {
             CancelRename();
             return null;
         }
 
+        // [S-23206] Tab goes on to a neighbour in the order as it is now, before the new name changes a key.
+        var next = end is RenameEnd.Next or RenameEnd.Previous
+            ? DesktopRename.Neighbour([.. _desk.Ordered.Select(b => b.Key)], key, end == RenameEnd.Previous, CanRename)
+            : null;
+        string? why = null;
         if (DesktopItemKeys.IsOwn(key))
         {
             CancelRename();
             RenameOwnIcon(key, text);
-            return null;
         }
-
-        if (HostDesktopItems.Instance.Find(key) is not { } item)
+        else if (HostDesktopItems.Instance.Find(key) is { } item)
+        {
+            why = Rename(item, text, closeBox: true);
+        }
+        else
         {
             CancelRename();
+        }
+
+        if (why is not null)
+        {
+            if (end != RenameEnd.Leave)
+            {
+                return why;
+            }
+
+            // [S-23202] Left with a name Windows refuses: the item keeps its own, and the user is told; an emptied box is no name to speak of.
+            CancelRename();
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                Notices.Show(new Notice(NoticeKind.Warning, why) { Key = "desktop-rename" });
+            }
+
             return null;
         }
 
-        return Rename(item, text, closeBox: true);
+        if (next is not null)
+        {
+            GestureOn(box.Surface);
+            _desk.SelectWhenShown(next);
+            _ = BeginRename(next, null); // ignore: one that went meanwhile opens no box
+        }
+
+        return null;
     }
+
+    /// <summary>[S-5543] [S-5584] Whether the icon under <paramref name="key"/> can be renamed in place: an own icon, or a desktop item the shell renames.</summary>
+    private bool CanRename(string key) => DesktopCommands.Rename(DeskIconOf(key)) switch
+    {
+        DeskRename.None => false,
+        DeskRename.Shell => HostDesktopItems.Instance.Find(key) is { } item && DesktopRename.CanRename(item),
+        _ => true,
+    };
 
     /// <summary>
     /// [S-5570] A screen reader's value pattern sets the name: F2's rules without the box ([S-5543],
@@ -903,7 +967,8 @@ internal sealed partial class AppHost : IDesktopDesk
             return;
         }
 
-        Mutate(_ => config.RenameOwn(typed), undo: UndoAction.Change);
+        // A widget's content is no part of the layout an undo restores: the step carries the two names itself.
+        Mutate(_ => config.RenameOwn(typed), undo: UndoAction.Change, effect: new OwnIconNameStep(at.Widget.Id, config.OwnName, probe.OwnName));
     }
 
     /// <summary>[S-5543] One rename by F2's rules: the sentence why not, or null once handed to the shell (or unchanged).</summary>
@@ -943,9 +1008,13 @@ internal sealed partial class AppHost : IDesktopDesk
             _desk.SelectWhenShown(Path.Combine(folder, fullName));
 
             // [S-13102] Once a read of the desktop hears it, the rename is one step of the undo log.
-            _pendingRename = (key, Path.Combine(folder, fullName), DesktopUndoReads);
+            var renamed = Path.Combine(folder, fullName);
+            _pendingRenames.Add((key, renamed, DesktopUndoReads));
             if (await HostFileOps.Instance.RenameAsync(key, fullName).ConfigureAwait(true) != FileOpOutcome.Done)
             {
+                // Nothing comes under the new name: the item is still what it was.
+                _pendingRenames.RemoveAll(r => DesktopItemKeys.Comparer.Equals(r.New, renamed));
+                _desk.Expect(null);
                 Log.Info(Scope, "a desktop item was not renamed (the shell said no, or the user cancelled)");
             }
         }
@@ -957,20 +1026,33 @@ internal sealed partial class AppHost : IDesktopDesk
 
     public void CancelRename()
     {
-        if (_renamingWidget is null)
+        if (_renaming is null)
         {
             return;
         }
 
-        _renamingWidget = null;
-        _renamingKey = null;
+        _renaming = null;
         RepaintDesk();
     }
 
-    /// <summary>A press anywhere but on the item being renamed closes its box as it was.</summary>
-    private void CloseRenameFor(string? pressed)
+    /// <summary>
+    /// [S-5543] [S-23202] A press anywhere but on the item being renamed (<paramref name="pressed"/>) takes the name typed, as
+    /// Explorer's desktop does; the view hands over its box's text (<see cref="IDesktopIconView.FinishRename"/>).
+    /// </summary>
+    private void FinishRename(string? pressed = null)
     {
-        if (_renamingKey is not null && (pressed is null || !DesktopItemKeys.Comparer.Equals(pressed, _renamingKey)))
+        if (_renaming is not { } box || (pressed is not null && DesktopItemKeys.Comparer.Equals(pressed, box.Key)))
+        {
+            return;
+        }
+
+        if (box.Surface.IsAlive)
+        {
+            (box.Surface.CardFor(box.Widget)?.View as IDesktopIconView)?.FinishRename();
+        }
+
+        // The card may be gone, or its box not made yet: nothing was typed then.
+        if (_renaming == box)
         {
             CancelRename();
         }
@@ -1022,7 +1104,7 @@ internal sealed partial class AppHost : IDesktopDesk
         // [S-13047] Where the move it came from was pressed (its cards are back where they started): the icon held where it was grabbed.
         var pressed = source?.HandedMove is { } handed ? handed.Press : Win32.GetCursorPos(out var pointer) ? pointer : (Win32.Point?)null;
         _deskDrag = new DeskDragState(offer, new HashSet<string>(keys, DesktopItemKeys.Comparer), widgets, source, key, pressed);
-        _dropTargetWidget = null;
+        _dropTarget = null;
         RepaintDesk();
         Log.Debug(Scope, $"{keys.Count} desktop icon(s) dragged ({offer.Paths.Count} file(s), {offer.Effects})");
         return offer;
@@ -1046,7 +1128,7 @@ internal sealed partial class AppHost : IDesktopDesk
         }
 
         _deskDrag = null;
-        _dropTargetWidget = null;
+        _dropTarget = null;
         RepaintDesk();
     }
 
@@ -1066,11 +1148,15 @@ internal sealed partial class AppHost : IDesktopDesk
     /// <summary>[S-5546] Whether the widget <paramref name="widgetId"/> is one of the icons in the drag running from the desktop.</summary>
     public bool DeskDragHolds(string widgetId) => _deskDrag is { } drag && drag.Widgets.Contains(widgetId);
 
-    public void SetDropTarget(string? widgetId)
+    public void SetDropTarget(string? widgetId) => SetDropTarget(widgetId, null);
+
+    /// <summary>[S-5549] [S-23201] The icon <paramref name="widgetId"/> on <paramref name="surface"/> is a drag's target now (null: none is).</summary>
+    internal void SetDropTarget(string? widgetId, DesktopWindow? surface)
     {
-        if (!string.Equals(_dropTargetWidget, widgetId, StringComparison.Ordinal))
+        (string Widget, DesktopWindow? Surface)? target = widgetId is null ? null : (widgetId, surface);
+        if (_dropTarget != target)
         {
-            _dropTargetWidget = widgetId;
+            _dropTarget = target;
             RepaintDesk();
         }
     }

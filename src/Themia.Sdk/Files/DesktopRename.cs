@@ -19,6 +19,22 @@ public enum DesktopRenameVerdict
     Clash,
 }
 
+/// <summary>[S-23202] How the user left a rename box: what happens to a name Windows refuses, and what is renamed next.</summary>
+public enum RenameEnd
+{
+    /// <summary>Enter: committed; a refused name keeps the box and says why.</summary>
+    Enter,
+
+    /// <summary>A press elsewhere, the keyboard gone to another window: committed; a refused name is given up, and said.</summary>
+    Leave,
+
+    /// <summary>[S-23206] Tab: as Enter, then the next icon's name.</summary>
+    Next,
+
+    /// <summary>[S-23206] Shift+Tab: as Enter, then the icon's before it.</summary>
+    Previous,
+}
+
 /// <summary>[S-5543] The verdict on a rename, the full name it renames to, and why it cannot when it cannot.</summary>
 public readonly record struct DesktopRenameResult(DesktopRenameVerdict Verdict, string? FullName, FileNameProblem Problem);
 
@@ -88,6 +104,37 @@ public static class DesktopRename
         return clash
             ? new DesktopRenameResult(DesktopRenameVerdict.Clash, full, FileNameProblem.None)
             : new DesktopRenameResult(DesktopRenameVerdict.Rename, full, FileNameProblem.None);
+    }
+
+    /// <summary>
+    /// [S-23206] The icon Tab (<paramref name="back"/>: Shift+Tab) goes on to from <paramref name="key"/>'s box: the nearest one
+    /// after it in the desktop's order <paramref name="ordered"/> that <paramref name="canRename"/>, or null at the end.
+    /// </summary>
+    public static string? Neighbour(IReadOnlyList<string> ordered, string key, bool back, Func<string, bool> canRename)
+    {
+        ArgumentNullException.ThrowIfNull(ordered);
+        ArgumentNullException.ThrowIfNull(key);
+        ArgumentNullException.ThrowIfNull(canRename);
+        var step = back ? -1 : 1;
+        for (var i = ordered.Count - 1; i >= 0; i--)
+        {
+            if (!DesktopItemKeys.Comparer.Equals(ordered[i], key))
+            {
+                continue;
+            }
+
+            for (var next = i + step; next >= 0 && next < ordered.Count; next += step)
+            {
+                if (canRename(ordered[next]))
+                {
+                    return ordered[next];
+                }
+            }
+
+            return null;
+        }
+
+        return null;
     }
 
     /// <summary>The names of the items in <paramref name="key"/>'s own folder, from the listing (its own name left out).</summary>

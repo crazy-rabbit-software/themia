@@ -183,7 +183,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <inheritdoc cref="IWidgetCardHost.DeskPick"/>
-    public bool DeskPick(WidgetCard card, bool ctrl, bool shift) => !_closed && !EditMode && _host.DeskPick(card.Model, ctrl, shift);
+    public bool DeskPick(WidgetCard card, bool ctrl, bool shift) => !_closed && !EditMode && _host.DeskPick(this, card.Model, ctrl, shift);
 
     /// <summary>
     /// [S-800] The host's lease gave <paramref name="card"/> the keyboard: become activatable and the
@@ -372,6 +372,12 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-13017] The times a check's surface would have taken the foreground while its button was down (the drag would die).</summary>
     internal int CheckForegroundMidPress { get; private set; }
 
+    /// <summary>
+    /// [S-23200] Whether a check's surface becomes its own thread's active window where it would take the foreground: the
+    /// surfaces then gain and lose activation and focus among themselves as in the app, the user's window keeps the foreground.
+    /// </summary>
+    internal bool CheckActivates { get; set; }
+
     /// <summary>A debug check's release: what waits for the press to let go runs now (the root's release handler's step).</summary>
     internal void CheckLetGo() => RunForegroundAfterPress();
 
@@ -382,6 +388,12 @@ internal sealed partial class DesktopWindow
         {
             CheckForegroundTaken++;
             CheckForegroundMidPress += held() ? 1 : 0;
+            if (CheckActivates)
+            {
+                // ignore: it returns the window active before, none at the first
+                _ = Win32.SetActiveWindow(_hwnd);
+            }
+
             return true;
         }
 

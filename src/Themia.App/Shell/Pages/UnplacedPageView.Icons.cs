@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Media;
+using Themia.Core.Desktop;
 using Themia.Core.Files;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -90,10 +91,7 @@ internal sealed partial class UnplacedPageView
             // ignore: the icons act on nothing (a preview's host); the page takes their press.
         }
 
-        public void Release(string key)
-        {
-            // ignore: as above
-        }
+        public bool Release(string key) => false; // ignore: as above
 
         public void Context(string key, int screenX, int screenY, nint owner, bool classic)
         {
@@ -125,7 +123,7 @@ internal sealed partial class UnplacedPageView
             // ignore: an icon on the page takes no drop
         }
 
-        public string? CommitRename(string key, string text) => null;
+        public string? CommitRename(string key, string text, RenameEnd end) => null;
 
         public void CancelRename()
         {

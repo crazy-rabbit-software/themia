@@ -234,6 +234,20 @@ internal static partial class Win32
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static partial bool PostMessage(nint hWnd, uint msg, nint wParam, nint lParam);
 
+#if DEBUG
+    // ---- the checks' own windows (the thread's state alone, never the user's foreground) ----------
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    internal static partial nint SetActiveWindow(nint hWnd);
+
+    [LibraryImport("user32.dll")]
+    internal static partial nint GetFocus();
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static unsafe partial bool SetKeyboardState(byte* keys);
+
+#endif
     // ---- global hotkey (the keys are Core ShellHotkeys') ----------------------------------------
 
     [LibraryImport("user32.dll", SetLastError = true)]

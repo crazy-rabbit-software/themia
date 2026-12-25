@@ -188,6 +188,7 @@ public sealed class DesktopSelection
     private Dictionary<string, DesktopBox> _places = new(DesktopItemKeys.Comparer);
     private IReadOnlyList<string> _names = [];
     private string? _pendingKey;
+    private string? _again;
 
     /// <summary>The items in the desktop's order, as last laid out: each once, on the display of the last gesture where it shows ([S-5540]).</summary>
     public IReadOnlyList<DesktopBox> Ordered => _ordered;
@@ -261,35 +262,61 @@ public sealed class DesktopSelection
     public void SelectWhenShown(string key)
     {
         ArgumentNullException.ThrowIfNull(key);
-        if (!_selection.SelectOnly(key))
-        {
-            _pendingKey = key;
-        }
-
+        _pendingKey = _selection.SelectOnly(key) ? null : key;
         IconsFirst();
     }
 
-    /// <summary>[S-6621] A left press on an item: Ctrl toggles, Shift selects the range, a press on a selected item narrows only on release.</summary>
-    public void Press(string key, bool ctrl, bool shift)
+    /// <summary>[S-5543] The item waited for by <see cref="SelectWhenShown"/> is <paramref name="key"/> now; null: none comes any more.</summary>
+    public void Expect(string? key) => _pendingKey = key;
+
+    /// <summary>
+    /// [S-23203] The user went on to something else: an item still waited for (<see cref="SelectWhenShown"/>) no longer takes
+    /// the selection when it comes. A name committed by a click elsewhere leaves the selection where that click put it.
+    /// </summary>
+    private void MovedOn()
+    {
+        _pendingKey = null;
+        _again = null;
+    }
+
+    /// <summary>
+    /// [S-6621] A left press on an item: Ctrl toggles, Shift selects the range, a press on a selected item narrows only on release.
+    /// [S-23204] <paramref name="active"/>: the desktop had the keyboard before the press, so a plain press on the one icon
+    /// selected is a second click on it (<see cref="Release"/>), as Explorer counts it.
+    /// </summary>
+    public void Press(string key, bool ctrl, bool shift, bool active = false)
     {
         _typeAhead.Reset();
+        MovedOn();
+        _again = active && !ctrl && !shift && _selection.Count == 1 && _selection.IsSelected(key) && DesktopItemKeys.Comparer.Equals(_selection.Focus, key) ? key : null;
         _selection.Press(_selection.IndexOf(key), ctrl, shift);
         IconsFirst();
     }
 
-    /// <summary>[S-6621] The release of a press that was no drag.</summary>
-    public void Release(string key)
+    /// <summary>
+    /// [S-6621] The release of a press that was no drag. [S-23204] Whether it was a second click on the one icon already
+    /// selected: on its name, a rename follows unless the click becomes a double-click.
+    /// </summary>
+    public bool Release(string key)
     {
+        var again = _again is not null && DesktopItemKeys.Comparer.Equals(_again, key);
+        _again = null;
         _selection.Release(_selection.IndexOf(key));
         IconsFirst();
+        return again;
     }
 
     /// <summary>A drag ran from the press: the selection stays as it was.</summary>
-    public void CancelPress() => _selection.CancelPress();
+    public void CancelPress()
+    {
+        _again = null;
+        _selection.CancelPress();
+    }
 
     /// <summary>[S-6622] A right press on an item: outside the selection it becomes the selection; inside, the selection stays.</summary>
     public void Context(string key)
     {
+        MovedOn();
         _selection.Context(_selection.IndexOf(key));
         IconsFirst();
     }
@@ -335,6 +362,7 @@ public sealed class DesktopSelection
             }
 
             _typeAhead.Reset();
+            MovedOn();
             var target = _selection.Focus is { } from
                 ? DesktopNav.Step(_ordered, from, step) ?? from
                 : step == SelectionMove.End ? _ordered[^1].Key : _ordered[0].Key;
@@ -357,6 +385,7 @@ public sealed class DesktopSelection
             return false;
         }
 
+        MovedOn();
         _selection.Type(found);
         IconsFirst();
         return true;
@@ -379,6 +408,7 @@ public sealed class DesktopSelection
     public void BeginBand(bool ctrl, bool shift)
     {
         _typeAhead.Reset();
+        MovedOn();
         _selection.BeginBand(SelectionBand.Mode(ctrl, shift));
         IconsFirst();
     }
@@ -401,6 +431,7 @@ public sealed class DesktopSelection
     public bool Clear()
     {
         _typeAhead.Reset();
+        MovedOn();
         return _selection.Clear();
     }
 

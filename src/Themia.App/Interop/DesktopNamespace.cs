@@ -55,8 +55,7 @@ internal static unsafe partial class DesktopNamespace
 
         try
         {
-            nint desktop = 0;
-            var hr = SHGetDesktopFolder(&desktop);
+            var hr = Open(out var desktop);
             using var root = new ComPtr(desktop);
             var folder = root.Pointer;
             if (hr < 0 || folder == 0)
@@ -131,6 +130,34 @@ internal static unsafe partial class DesktopNamespace
         }
     }
 
+    /// <summary>The desktop root's <c>IShellFolder</c> (a check's stand-in folder's own, [S-23200]); the caller releases it.</summary>
+    private static int Open(out nint folder)
+    {
+        nint opened = 0;
+        int hr;
+#if DEBUG
+        if (DesktopFolders.StandIn is { } standIn)
+        {
+            using var item = Services.Files.DragDropInterop.CreateItem(standIn);
+            var handler = BhidSfObject;
+            var iid = IidShellFolder;
+
+            // IShellItem::BindToHandler is slot 3.
+            hr = item.IsNull ? -1 : ((delegate* unmanaged[Stdcall]<nint, nint, Guid*, Guid*, nint*, int>)ComApi.Slot(item.Pointer, 3))(item.Pointer, 0, &handler, &iid, &opened);
+            folder = opened;
+            return hr;
+        }
+#endif
+        hr = SHGetDesktopFolder(&opened);
+        folder = opened;
+        return hr;
+    }
+
+#if DEBUG
+    private static readonly Guid BhidSfObject = new("3981e224-f559-11d3-8e3a-00c04f6837d5");
+    private static readonly Guid IidShellFolder = new("000214E6-0000-0000-C000-000000000046");
+#endif
+
     /// <summary>
     /// [S-5547] Explorer's "Hidden items" and "Hide protected operating system files", as the shell keeps
     /// them (<c>SHGetSetSettings</c>, read only): what its own desktop lists. The names follow "File name
@@ -149,11 +176,7 @@ internal static unsafe partial class DesktopNamespace
     /// <summary>[S-5510] What Explorer's desktop shows, as read now: the two desktop folders, the profile, the desktop-icon settings.</summary>
     private static Func<DesktopItem, bool> Shown()
     {
-        string[] folders =
-        [
-            Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonDesktopDirectory),
-        ];
+        var folders = DesktopFolders.All();
         var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
         var settings = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 

@@ -318,6 +318,18 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
     private SurfaceDesktopItems? _deskItems;
 
+    /// <summary>[S-23201] A gesture on the desktop's items is on this display.</summary>
+    internal void DeskGestureHere() => _host.GestureOn(this);
+
+    /// <summary>[S-23201] Whether the desktop's rename box is on this display's icon.</summary>
+    internal bool RenamesHere => _host.RenamesOn(this);
+
+    /// <summary>[S-23201] Whether the icon a drag has as its target is this display's.</summary>
+    internal bool DropsHere => _host.DropsOn(this);
+
+    /// <summary>[S-5549] [S-23201] This display's icon <paramref name="widgetId"/> is a drag's target now (null: none).</summary>
+    internal void SetDropTargetHere(string? widgetId) => _host.SetDropTarget(widgetId, this);
+
     /// <summary>[S-19345] A fence's title bar and box in its card's content DIPs on this display; null where its metrics cannot be read.</summary>
     internal Themia.Sdk.WinUI.FenceCellsDip? FenceCellsHere(string fenceId) => Metrics.IsUsable ? _host.Cells(fenceId, Metrics) : null;
 

@@ -37,8 +37,8 @@ internal sealed partial class AppHost
     /// <summary>[S-5597] The undo's or redo's file side declined the step (the shell's delete was cancelled): no notice of a step.</summary>
     private bool _effectRefused;
 
-    /// <summary>[S-13102] A rename handed to the shell and not yet heard in a read of the desktop: its old and new key, and how many reads it has left.</summary>
-    private (string Old, string New, int Reads)? _pendingRename;
+    /// <summary>[S-13102] The renames handed to the shell and not yet heard in a read of the desktop ([S-23206]: Tab may leave several): old and new key, and how many reads each has left.</summary>
+    private readonly List<(string Old, string New, int Reads)> _pendingRenames = [];
 
     /// <summary>
     /// [S-13102] The step of the desktop's own file operation that this read of the desktop shows done: the rename waiting,
@@ -47,15 +47,18 @@ internal sealed partial class AppHost
     /// </summary>
     private DesktopFileStep? FileStepOf(DesktopPlan plan, IReadOnlyList<DesktopLandingSpot?> spots)
     {
-        if (_pendingRename is { } rename)
+        bool Heard((string Old, string New, int Reads) rename)
+            => plan.Renames.Any(r => DesktopItemKeys.Comparer.Equals(r.Old, rename.Old) && string.Equals(r.New, rename.New, StringComparison.Ordinal));
+        var heard = _pendingRenames.FindAll(Heard);
+        _pendingRenames.RemoveAll(r => heard.Contains(r) || r.Reads <= 1);
+        for (var i = 0; i < _pendingRenames.Count; i++)
         {
-            if (plan.Renames.Any(r => DesktopItemKeys.Comparer.Equals(r.Old, rename.Old) && DesktopItemKeys.Comparer.Equals(r.New, rename.New)))
-            {
-                _pendingRename = null;
-                return DesktopFileUndo.Renamed(rename.Old, rename.New);
-            }
+            _pendingRenames[i] = _pendingRenames[i] with { Reads = _pendingRenames[i].Reads - 1 };
+        }
 
-            _pendingRename = rename.Reads > 1 ? rename with { Reads = rename.Reads - 1 } : null;
+        if (heard.Count > 0)
+        {
+            return DesktopFileUndo.Renamed([.. heard.Select(r => (r.Old, r.New))]);
         }
 
         DesktopLandingHint? hint = null;
@@ -141,6 +144,13 @@ internal sealed partial class AppHost
             return RunFileStep(files, undo);
         }
 
+        if (effect is OwnIconNameStep name)
+        {
+            // [S-5584] The icon gone meanwhile: the step's layout is all there is to take back.
+            _ = name.Apply(State, undo);
+            return true;
+        }
+
         if (effect is not DesktopDeleteStep step)
         {
             return true;
@@ -181,6 +191,7 @@ internal sealed partial class AppHost
         Log.Info(Scope, $"undo of a desktop delete: {putting.Count} item(s) put back, {left} left ({string.Join(", ", plan.Skipped.Select(s => s.Why))})");
         if (putting.Count > 0)
         {
+            HostDesktopItems.Instance.Refresh();
             (_restoring ??= new HashSet<string>(DesktopItemKeys.Comparer)).UnionWith(putting);
             _restoringReads = DesktopUndoReads;
         }
@@ -217,6 +228,7 @@ internal sealed partial class AppHost
             return false;
         }
 
+        HostDesktopItems.Instance.Refresh();
         var survivors = there.Where(i => Exists(i.Path)).Select(i => i.Key).ToList();
         if (survivors.Count == there.Count)
         {
@@ -309,6 +321,7 @@ internal sealed partial class AppHost
         try
         {
             Directory.CreateDirectory(path);
+            HostDesktopItems.Instance.Refresh();
             return FileOpOutcome.Done;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)

@@ -3,6 +3,7 @@ using Themia.Sdk.WinUI.Kit;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Interop;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
 using Themia.Core.Files;
 using Themia.Core.Model;
@@ -33,7 +34,7 @@ internal interface IDesktopDesk
 
     void Press(string key, bool ctrl, bool shift, string? widgetId);
 
-    void Release(string key);
+    bool Release(string key);
 
     void Context(string key, int screenX, int screenY, nint owner, bool classic);
 
@@ -53,7 +54,7 @@ internal interface IDesktopDesk
 
     void SetDropTarget(string? widgetId);
 
-    string? CommitRename(string key, string text);
+    string? CommitRename(string key, string text, RenameEnd end);
 
     void CancelRename();
 
@@ -90,7 +91,7 @@ internal sealed class HostDesktopItems : IDesktopItems
 
     /// <summary>How often the shell said its icons changed.</summary>
     private int _iconRound;
-    private readonly List<(string Old, string New)> _renames = [];
+    private readonly DesktopRenamesHeard _renames = new();
     private IReadOnlyList<DesktopItem> _items = [];
     private Dictionary<string, DesktopItem> _byKey = new(DesktopItemKeys.Comparer);
     private DesktopNotifications? _notifications;
@@ -207,7 +208,7 @@ internal sealed class HostDesktopItems : IDesktopItems
     public void Press(string key, bool ctrl, bool shift, string? widgetId) => Desk?.Press(key, ctrl, shift, widgetId);
 
     /// <inheritdoc />
-    public void Release(string key) => Desk?.Release(key);
+    public bool Release(string key) => Desk?.Release(key) == true;
 
     /// <inheritdoc />
     public void Context(string key, int screenX, int screenY, nint owner, bool classic) => Desk?.Context(key, screenX, screenY, owner, classic);
@@ -237,7 +238,7 @@ internal sealed class HostDesktopItems : IDesktopItems
     public void SetDropTarget(string? widgetId) => Desk?.SetDropTarget(widgetId);
 
     /// <inheritdoc />
-    public string? CommitRename(string key, string text) => Desk?.CommitRename(key, text);
+    public string? CommitRename(string key, string text, RenameEnd end) => Desk?.CommitRename(key, text, end);
 
     /// <inheritdoc />
     public void CancelRename() => Desk?.CancelRename();
@@ -365,6 +366,7 @@ internal sealed class HostDesktopItems : IDesktopItems
         if (_notifications is null && window != 0)
         {
             _notifications = DesktopNotifications.Register(window);
+            ShellFileOps.Completed += OnOwnOperation;
         }
 
         Read();
@@ -376,6 +378,7 @@ internal sealed class HostDesktopItems : IDesktopItems
     /// </summary>
     public void Stop()
     {
+        ShellFileOps.Completed -= OnOwnOperation;
         _notifications?.Dispose();
         _notifications = null;
         _generation++;
@@ -396,7 +399,7 @@ internal sealed class HostDesktopItems : IDesktopItems
         var change = DesktopNotifications.Read(wParam, lParam);
         if (change.Renamed is { } renamed)
         {
-            _renames.Add(renamed);
+            _renames.Add(renamed.Old, renamed.New);
         }
 
         // The shell's icons changed (an association, an overlay's state): every drawn icon is drawn again.
@@ -407,6 +410,46 @@ internal sealed class HostDesktopItems : IDesktopItems
         }
 
         Read();
+    }
+
+    /// <summary>
+    /// [S-23208] Themia did something in a folder itself: with the desktop's among them it is read now. Windows reports its own
+    /// changes late, and one that looks like the last (a folder made again, a change of case alone) not at all. Any thread.
+    /// </summary>
+    private void OnOwnOperation(IReadOnlyList<string> folders)
+    {
+        if (_dispatcher is { } dispatcher && DesktopFolders.All().Any(desktop => folders.Any(folder => FileDrops.SamePath(folder, desktop)))
+            && !dispatcher.TryEnqueue(Read))
+        {
+            Log.Warn(Scope, "could not queue a read of the desktop after Themia's own change; it is read on the next one");
+        }
+    }
+
+    /// <summary>
+    /// [S-23208] A rename of <paramref name="path"/> to <paramref name="name"/> by Themia (<paramref name="rename"/>, the shell's): every
+    /// read of the desktop knows it from before the shell is asked, so the icon keeps its place whichever read sees it first. UI thread.
+    /// </summary>
+    public async Task<FileOpOutcome> RenamingAsync(string path, string name, Func<Task<FileOpOutcome>> rename)
+    {
+        if (_notifications is null)
+        {
+            return await rename().ConfigureAwait(true);
+        }
+
+        var now = Path.Combine(Path.GetDirectoryName(path) ?? string.Empty, name);
+        var went = false;
+        _renames.Expect(path, now);
+        try
+        {
+            var outcome = await rename().ConfigureAwait(true);
+            went = outcome == FileOpOutcome.Done;
+            return outcome;
+        }
+        finally
+        {
+            _renames.Settle(path, now, went);
+            Read();
+        }
     }
 
     /// <summary>Read the namespace off the UI thread; while one read runs, a second request queues one more.</summary>
@@ -424,6 +467,7 @@ internal sealed class HostDesktopItems : IDesktopItems
         }
 
         _reading = true;
+        _renames.Begin();
         var generation = _generation;
         _ = Task.Run(() =>
         {
@@ -456,8 +500,7 @@ internal sealed class HostDesktopItems : IDesktopItems
         if (read is not null)
         {
             HasListing = true;
-            var renames = _renames.ToList();
-            _renames.Clear();
+            var renames = _renames.Take();
             Adopt(read);
             Listed?.Invoke(read, renames);
         }

@@ -54,6 +54,17 @@ internal sealed unsafe partial class DesktopNotifications : IDisposable
     public static DesktopNotifications? Register(nint hwnd)
     {
         var folders = new List<PidlHandle>(3);
+#if DEBUG
+        // [S-23200] A check's stand-in folder alone.
+        if (DesktopFolders.StandIn is { } standIn)
+        {
+            if (ILCreateFromPathW(standIn) is var own and not 0)
+            {
+                folders.Add(new PidlHandle(own));
+            }
+        }
+        else
+#endif
         foreach (var csidl in (ReadOnlySpan<int>)[CsidlDesktop, CsidlDesktopDirectory, CsidlCommonDesktopDirectory])
         {
             if (SHGetSpecialFolderLocation(0, csidl, out var pidl) >= 0 && pidl != 0)
@@ -178,6 +189,11 @@ internal sealed unsafe partial class DesktopNotifications : IDisposable
 
     }
 
+#if DEBUG
+    [LibraryImport("shell32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial nint ILCreateFromPathW(string path);
+
+#endif
     [LibraryImport("shell32.dll")]
     private static partial int SHGetSpecialFolderLocation(nint owner, int folder, out nint pidl);
 
