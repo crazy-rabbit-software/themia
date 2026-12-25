@@ -100,7 +100,7 @@ public sealed class ScreenTimeAppsTests
         var key = Week.Apps[1].Key;
         foreach (var style in Graphs)
         {
-            double[] Strengths(MeterFacts facts) => [.. facts.Picture!.Lay(276, 90).Select(m => m switch { MeterFill f => f.Strength, MeterBand b => b.Strength, _ => 0 }).Where(s => s > 0)];
+            double[] Strengths(MeterFacts facts) => [.. ((MeterMarks)facts.Picture!).Lay(276, 90).Select(m => m switch { MeterFill f => f.Strength, MeterBand b => b.Strength, _ => 0 }).Where(s => s > 0)];
             var (rest, lit) = (Strengths(Card(style)), Strengths(Card(style, pointed: key)));
             Assert.Equal(rest[1], lit[1], 6);
             Assert.True(lit[0] < rest[0], $"{style}");
@@ -113,7 +113,7 @@ public sealed class ScreenTimeAppsTests
         foreach (var style in Graphs)
         {
             PictureWalk.Every(Card(style), $"{style}");
-            Assert.Contains(Card(style).Picture!.Lay(276, 90).OfType<MeterTarget>(), t => t.Key == Week.Apps[0].Key && t.Tip == Week.Apps[0].Tip);
+            Assert.Contains(((MeterMarks)Card(style).Picture!).Lay(276, 90).OfType<MeterTarget>(), t => t.Key == Week.Apps[0].Key && t.Tip == Week.Apps[0].Tip);
         }
     }
 
