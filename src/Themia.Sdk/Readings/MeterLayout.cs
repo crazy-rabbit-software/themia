@@ -81,6 +81,12 @@ public static partial class MeterLayout
             return (told, 2);
         }
 
+        // [S-22724] A second quiet fact before the figure, whole or not at all.
+        if (facts is { Bare: false, Detail: { } beside })
+        {
+            return ([[new(beside.Value, MeterStep.Caption, dim, AtEnd: true), Quiet("   "), .. figure], figure], 0);
+        }
+
         return facts is { Bare: false, ShareName.Length: > 0 } ? ([[.. figure, Quiet(" " + facts.ShareName)], figure], 0)
             : facts.Figure.Brief is null ? ([figure], 0)
             : ([figure, Said(facts.Figure.Shortened, facts.Role)], 1);

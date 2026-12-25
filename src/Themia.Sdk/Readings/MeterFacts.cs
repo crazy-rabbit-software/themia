@@ -103,7 +103,7 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>[S-22630] What it did, after the figure in its own colour ("+1.51%"); null: nothing to say.</summary>
     public MeterChange? Change { get; init; }
 
-    /// <summary>[S-22630] A smaller figure before the main one, where the title bar has room for all ("418.62", a share's price before what the holding is worth); null: none.</summary>
+    /// <summary>[S-22630] A smaller figure before the main one, where the title bar has room for all ("418.62", a share's price before what the holding is worth; [S-22724] "37 items" before a size); null: none.</summary>
     public MeterWord? Detail { get; init; }
 
     /// <summary>[S-22631] A history that is over (a price's day), drawn in place of <see cref="Plot"/>; null: none.</summary>

@@ -65,6 +65,15 @@ public static class HeadForms
         return Holds(ListWide, ListTall) || (!across && Holds(NarrowWide, NarrowTall));
     }
 
+    /// <summary>
+    /// [S-22720] Whether a box holds a title bar and the same rows a larger one has: from 110 wide and 100 high. A list whose small card is the list
+    /// itself draws its small face (<see cref="Themia.Sdk.Lists.ListFace"/>) only under that.
+    /// </summary>
+    public static bool IsSmallList(double width, double height) => width + LayoutMath.Tolerance >= NarrowWide && height + LayoutMath.Tolerance >= ListTall;
+
+    /// <summary>[S-22722] Whether the bar of a list that says its count keeps its search in a card this wide: a narrower one has the room for one of the two.</summary>
+    public static bool HasSearch(double width) => width + LayoutMath.Tolerance >= ListWide;
+
     private const double ListWide = 160, ListTall = 100, NarrowWide = 110, NarrowTall = 200;
 
     /// <summary>

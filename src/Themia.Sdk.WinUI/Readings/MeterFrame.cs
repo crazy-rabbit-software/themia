@@ -109,6 +109,21 @@ public sealed partial class MeterFrame : Grid
         Sign();
     }
 
+    private FrameworkElement? _button;
+
+    /// <summary>[S-22724] The kind's one button at the bar's end, there while it is visible; an old reading's sign takes its place.</summary>
+    public FrameworkElement? Button
+    {
+        set
+        {
+            _button = value;
+            if (_sign is null)
+            {
+                _frame.Head.Trail = value;
+            }
+        }
+    }
+
     private bool? _titled;
 
     /// <summary>What the title bar remembers: before the kind shows anything, on every attach and config change.</summary>
@@ -274,14 +289,14 @@ public sealed partial class MeterFrame : Grid
         if (sign != _sign)
         {
             _sign = sign;
-            _frame.Head.Trail = sign is { } said ? AnswerStale.Bar(said.From, said.Words) : null;
+            _frame.Head.Trail = sign is { } said ? AnswerStale.Bar(said.From, said.Words) : _button;
         }
     }
 
     private (string Title, bool Words) Signed(string from) => MeterStale.Bar(_head.Title.Length > 0 ? [_head.Title] : _titles(), from, Room, Wide);
 
     /// <summary>The bar's line without the chevron.</summary>
-    private double Room => _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - (_head.RollUp ? FamilyShape.LineButton : 0);
+    private double Room => _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - (_head.RollUp ? FamilyShape.LineButton : 0) - (_sign is null && _button is { Visibility: Visibility.Visible } ? FamilyShape.LineButton : 0);
 
     private double Wide(string text, MeterStep step) => _ruler.Wide(text, MeterSteps.Of(step));
 
