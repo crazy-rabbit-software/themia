@@ -37,6 +37,20 @@ public sealed class MeterPicturesTests
     }
 
     [Fact]
+    public void S22951_a_card_without_a_title_bar_says_the_value_while_its_graph_has_nothing_to_draw()
+    {
+        foreach (var bars in new[] { MeterColumns.Awaited, new MeterColumns([new(double.NaN)], 0, 1) })
+        {
+            var facts = new MeterFacts("Overcast", new MeterWord("9", " °C")) { Picture = bars };
+            foreach (var (width, height, named) in new[] { (20.0, 20.0, true), (60, 60, true), (90, 90, true), (30, 400, true), (300, 130, false) })
+            {
+                var face = MeterLayout.Fit(facts, new MeterRoom(width, height, 0, named), (text, _) => text.Length * 7);
+                Assert.Contains(face.Parts.OfType<MeterText>(), t => t.Runs.Any(r => r.Text == "9"));
+            }
+        }
+    }
+
+    [Fact]
     public void S22951_values_that_hardly_differ_are_drawn_level_and_the_lowest_is_seen()
     {
         static double[] Heights(params double[] values) => [.. MeterPictures.Of(MeterColumns.Apart([.. values.Select(v => new MeterColumn(v))]), 200, 100).Select(p => p.Box.Height)];

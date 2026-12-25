@@ -6816,7 +6816,8 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   WR-176..WR-190 hold for it. An answer in words ("Stops in 45m") says its least one ("45m") before it goes a step down. Tests `MeterPicturesTests.S22950_`.
 - **[S-22951]** **Bars ahead** (`MeterColumns`): a bar a step of time, now the first, over the whole width; where they would be under 5.5 wide with their gap, the nearer half of them.
   Nothing there is a quiet stub, an unknown one a gap. Values that are never near nothing (a temperature, the air's pressure) stand on their own lowest, which keeps
-  three tenths of the height, over at least 3 units, so the bars tell them apart and a steady day is level. One that is awaited keeps its place empty. Tests `MeterPicturesTests.S22951_`.
+  three tenths of the height, over at least 3 units, so the bars tell them apart and a steady day is level. One that is awaited keeps its place empty
+  under a title bar; a card without one says the value until it comes, never nothing. Tests `MeterPicturesTests.S22951_`.
 - **[S-22952]** **A place on a scale** (`MeterLevel`): the thick bar of [S-22612] in the scale's bands, or the gauge's band, filled up to the value, each band in its own colour
   (WR-43); what is ahead is faint.
 - **[S-22953]** **A day** (`MeterStrip`): one thick bar from midnight to midnight, its stretches in their colours, a mark at now that stands free of them. Tests `MeterPicturesTests.S22953_`.

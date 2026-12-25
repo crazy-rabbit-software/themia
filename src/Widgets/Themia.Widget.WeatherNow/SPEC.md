@@ -22,7 +22,7 @@ properties-menu lines), `Samples/`, `Preview/` (Debug renders: `--state sample|s
   narrow bar the high and low go first, then the sky has its one word. An answer kept over midnight says no high and low of yesterday. Tests `WeatherNowTests.S21191_`.
 - **[S-21192]** **A bar an hour** (`WeatherNowFacts.Bars`, [S-22951]): the next 24 hours from the one under way, the nearer 12 on a card under about 150 wide, each as
   high as its temperature; an hour with rain or snow in the accent, a dry one grey. What fell in an hour is stamped at its end, so a bar's rain is the
-  next stamp's. The first bar is the reading the title bar says. Hours not held, or none that is now: no bars, and the card keeps its form. Tests
+  next stamp's. The first bar is the reading the title bar says. Hours not held, or none that is now: no bars; a card without a title bar says the temperature then. Tests
   `WeatherNowTests.S21192_`.
 - **[S-21193]** *(Retired 2026-12-25 by [S-21191], the meters' card.)*
 - **[S-21194]** *(Retired 2026-12-25 by [S-21192], the meters' card.)*
