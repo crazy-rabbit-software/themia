@@ -375,6 +375,7 @@ public static class OfficeWire
         return result with
         {
             Location = Blank(item.Location?.DisplayName),
+            Notes = EventNotes.Of(item.BodyPreview),
             Organizer = Blank(item.Organizer?.EmailAddress?.Name) ?? Blank(item.Organizer?.EmailAddress?.Address),
             OrganizerAddress = Blank(item.Organizer?.EmailAddress?.Address),
             WebLink = Blank(item.WebLink),
@@ -414,6 +415,7 @@ public static class OfficeWire
         return result with
         {
             Location = Blank(item.Location),
+            Notes = EventNotes.Of(item.Description),
             Organizer = Blank(item.Organizer?.DisplayName) ?? Blank(item.Organizer?.Email),
             OrganizerAddress = Blank(item.Organizer?.Email),
             WebLink = Blank(item.HtmlLink),

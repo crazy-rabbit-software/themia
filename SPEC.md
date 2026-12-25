@@ -21,7 +21,7 @@ Sections, grouped by area (file order below; search for the heading).
 - **Accounts and sign-in.** Where account data comes from; Accounts and sign-in.
 - **System widgets.** (The seven meters, the seven detail widgets, the device widgets (Drive, USB stick, Network drive, the drive lists, Bluetooth), Brightness, Mixer, Volume, Music, the Audio visualizer, the three screen-time widgets, Notifications and the Focus session are modules: their sections are their projects' `SPEC.md`; the sections named here keep the hub, the samplers and the rules they share, the SDK's.) System data hub (SYS-HUB); The system meters' card (METERCARD, under Widget sizing); System meters; Meter framework and memory; CPU; Disk and ping; Battery and network; Network and ping; System widgets: GPU, mixer and screen time; Screen time: chart, donut and apps (SCREENTIME-SPLIT); Screen time, habits and the calendar as atoms (ATOMS-OFFICE); GPU and screen time: the whole tile (SYS-P4); System atoms (SYS-ATOMS); System details (SYS-DETAILS); Mixer and Volume (SYS-P5); Power and Bluetooth; Peripheral batteries (DEVICE-BATTERIES); Device and location (DEVICE-AND-LOCATION); Quick-setting toggles (QUICK-TOGGLES); Windows' panels: notifications, focus session, brightness (WINDOWS-PANELS).
 - **Time, desk and launch widgets.** (Clock, Countdown, Stopwatch, Pomodoro, Quote, Sun, Moon, Scratchpad, Recycle Bin, Alarm, Notes, Clipboard, the Habit tracker, the Habit history, the Gallery, Recent files, the Desktop icon and the Folder are modules: their sections are their projects' `SPEC.md`, `src/Widgets/Themia.Widget.<Name>/`; so are Bluetooth, the seven power buttons and the thirteen quick-setting toggles, under System widgets, whose shared rules stay here.) Clock; Countdown and pomodoro; Stopwatch, alarm and drives (KARPO-2); Sun and moon; Audio visualizer (VISUALIZER); Clock, Sun & moon, Quote and Scratchpad: parity and the whole tile (PJ); Music and Pomodoro: parity and the whole tile (PF); Notes; Notes: note store and markdown editor; Clipboard and Countdown: the whole tile; Recent files (RECENT-FILES, the host's list); Recycle Bin (RECYCLE-BIN); Date (DATE); Habits; Own desktop icons: drops and app layouts (PD); Folder: the file browser (FOLDER, the host's file services); About and the settings file.
-- **Mail, calendar, tasks and online widgets.** (Every widget here is a module: Email, Calendar, Contacts, Next meeting, Tasks, RSS, Weather now, Weather forecast, Rain next hour, Air quality, Exchange rates, Stocks and the Video stream; their own behaviour is their projects' `SPEC.md`, and the sections named here keep what they share with the host: the mail, office and task services, the offline sync and the SDK's rules.) Mail; Calendar and contacts; Tasks; Mail: the whole tile; Calendar and contacts: the whole tile; Calendar: five styles and shared dates (CAL-SPLIT); Tasks: using the whole tile, and the rest of the original; Weather: current conditions and forecast; Feed, stocks and the web widgets: parity and the whole tile (OFF-E); Web widgets: video stream; Web widgets: size ladder and overlay; Offline sync (SYNC); Next meeting (NEXT-MEETING); Week planner (WEEK-PLANNER, removed); Air quality, rain and exchange rates (ONLINE-2); Weather graphs (WEATHER-GRAPHS).
+- **Mail, calendar, tasks and online widgets.** (Every widget here is a module: Email, Calendar, Contacts, Next event, Tasks, RSS, Weather now, Weather forecast, Rain next hour, Air quality, Exchange rates, Stocks and the Video stream; their own behaviour is their projects' `SPEC.md`, and the sections named here keep what they share with the host: the mail, office and task services, the offline sync and the SDK's rules.) Mail; Calendar and contacts; Tasks; Mail: the whole tile; Calendar and contacts: the whole tile; Calendar: five styles and shared dates (CAL-SPLIT); Tasks: using the whole tile, and the rest of the original; Weather: current conditions and forecast; Feed, stocks and the web widgets: parity and the whole tile (OFF-E); Web widgets: video stream; Web widgets: size ladder and overlay; Offline sync (SYNC); Next meeting (NEXT-MEETING); Week planner (WEEK-PLANNER, removed); Air quality, rain and exchange rates (ONLINE-2); Weather graphs (WEATHER-GRAPHS).
 
 ---
 
@@ -12051,7 +12051,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   Import is a replacement, not a create, and is not gated.
 - **[S-22971]** **A new view may start filled** (owner, 2026-12-25: "when adding a view there should be a few views that you can choose from that are
   prefilled with ideas of how you could use themia. create a few nice premade layouts for this."). **Add a view** opens on tiles, each a picture of the view ([S-23465]) over
-  its name, what it is for in its tooltip: **Empty view**, then **Focus** (the clock, a focus session, a note, the tasks), **My day** (clock, date, next meeting and the day; mail and tasks), **This PC**
+  its name, what it is for in its tooltip: **Empty view**, then **Focus** (the clock, a focus session, a note, the tasks), **My day** (clock, date, next event and the day; mail and tasks), **This PC**
   (processes and drives; CPU, GPU, memory, disk and network), **Weather**, **Music**, **News and stocks** and **Files**. They are data (`ViewTemplates`: blocks at a desktop's edges, their
   widgets touching, in DIPs), laid in whole grid cells at the display's grid and scale and the user's own look. A template whose kinds a build lacks is not offered. The view is shown on this display and has the template's
   name and icon; a widget that needs an account, a feed or a place asks for it as when added by hand. The free limits count its view and its widgets
@@ -12614,8 +12614,8 @@ placement they will just be a collection of regular widgets like any others").
   grid between them went with that widget, 2026-11-13).
   Its home is Files.
 - **[S-11409]** **The lists' and the office's groups** (the atoms split from old kinds come back as
-  these, joined into one panel at their natural sizes): **Next meeting** (`nextMeetings`: the meeting
-  over the day's timeline, 320 wide, 90 + 230, [S-22915]), **Inbox and tasks**
+  these, joined into one panel at their natural sizes): **Next event** (`nextMeetings`: the next event
+  over the day, 320 wide, 150 + 230, [S-22915]), **Inbox and tasks**
   (`inboxAndTasks`: Mail beside Tasks, 300 + 300), and **My day** rebuilt as [S-2474] says. Tests
   `ReadyMadeGroupsTests` (the rules of [S-2472]).
 - **[S-20450]** **A headed list is drawn at its head and whole rows**: in every box the product itself gives one, a gallery
@@ -16399,7 +16399,7 @@ samples and previews read them; tests `SampleDayTests`.
 - **[S-2054]** One schedule: `SampleSchedule` (Work on a Microsoft account, Home on a CalDAV one: only what Themia offers, [S-3562]) over
   the `SampleCalendarData` seam the calendar, the week planner and the next meeting all read. Today:
   Standup 9:00, "Design review: new onboarding" 11:00 to 11:45 in Room 4.12 · Microsoft Teams,
-  organised by Ana Silva (the next meeting, "in 18 min"), Lunch with Lena 12:30, 1:1 with Sam 14:00,
+  organised by Ana Silva (the next event, "in 18 min", with two lines of notes), Lunch with Lena 12:30, 1:1 with Sam 14:00,
   Budget check-in with Northwind 16:00. Every other day within four weeks follows its weekday (two or
   three events on a workday, one or two at the weekend); a weekend in the mountains, an offsite in
   Lisbon, a conference and holidays run over several days, an all-hands falls on each month's first
@@ -17063,7 +17063,7 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
   language, then the regional formats. There are still no other units or formats: no widget has its
   own date, number, wind or distance format.)*
 
-## Next meeting (NEXT-MEETING)
+## Next event (NEXT-MEETING)
 
 The widget is the module `meeting` (`src/Widgets/Themia.Widget.Meeting/`, its `SPEC.md`: the
 config, its card, the hover link, the page; the old Next meeting was replaced by it, [S-16964], and the list of meetings went into the Day, [S-22915]). What it shares stays here: the SDK's rules it is drawn
@@ -17075,6 +17075,10 @@ tests `DeskInfoWidgetsTests` (Core).
   under way shows until it ends, unless the next starts within 5 minutes; of several under way the
   one that began last; of several starting together the one with a join link, then the shorter,
   then by title. Nothing: "Nothing coming up". A minute tick re-picks from what is in hand.
+- **[S-23350]** An event's **notes** (`EventNotes`, `CalendarEvent.Notes`): what its organiser wrote (Graph `bodyPreview`, its first 255 characters; Google `description`; iCalendar `DESCRIPTION`)
+  as plain text, a line a line, at most 600 characters to a whole word. Left out is what a meeting service adds, since Join says it: the part Teams and Google Meet
+  put between their lines of signs, in any language, a Zoom or Webex invitation from its first sentence on, a line of nothing but the meeting's link, its number or its code. The
+  offline shelf keeps them (`CalendarShelf` 3: an older one is fetched again). Tests `EventNotesTests`.
 - **[S-4822]** The join link (`MeetingLinks`) is read when the event is: the provider's own field
   first (Graph `onlineMeeting.joinUrl`, then `onlineMeetingUrl`; Google `hangoutLink`, then a
   `conferenceData` video entry point; iCalendar `X-MICROSOFT-SKYPETEAMSMEETINGURL`,
@@ -17589,7 +17593,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   (`ItemHeading.Lead`), 16 before its words from 160 wide, and they carry none. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel
   is one line, the last turn stands the last item whole at the foot, an item walked to from below comes with its heading, no heading stands alone at the
   foot, and no divider stands right under one. A heading's unit and its end stand whole or not at all, the end leaving first (`ItemHeading.Says`): a date is
-  never cut, only the words are. A Grid and a Horizontal list draw neither. **The line of now** (`Item.Now`, 20 high, the time and a thin line in the accent; the
+  never cut, only the words are. A Grid and a Horizontal list draw neither. **The line of now** (`Item.Now`, 20 high, the time and a thin line in the primary text; the
   Calendar's [S-23341]) stands over its item under its heading, and is no item either.
 - **[S-21619]** **A control row** (`Item.ControlRow`: "1 more"): an item to the pointer, the keys and the light, opened as its kind opens any, but 30 tall in every
   item size, one line, across the card, its words secondary from the items' text start.

@@ -16,8 +16,8 @@ namespace Themia.Core.Tests;
 /// </summary>
 public sealed class HeadedBoxesTests
 {
-    /// <summary>Headed kinds whose body fills any height (a page, a month, a grid of icons, a chart, a price, a level, a drive: its links are its items, its card a meter): they have no row to cut.</summary>
-    private static readonly string[] Fluid = ["calendarWeek", "calendar", "calendarYear", "calendarStrip", "calendarDay", "scratchpad", "notes", "fence", "screenTime", "drive/drive", "drive/usbStick", "drive/networkDrive", "stock/stock", "stock/exchangeRate", "text", "quote", "recycleBin", "volume", "brightness",
+    /// <summary>Headed kinds whose body fills any height (a page, a month, a grid of icons, a chart, a price, a level, a drive: its links are its items, its card a meter; the next event, one entry with its notes): they have no row to cut.</summary>
+    private static readonly string[] Fluid = ["calendarWeek", "calendar", "calendarYear", "calendarStrip", "calendarDay", "meeting", "scratchpad", "notes", "fence", "screenTime", "drive/drive", "drive/usbStick", "drive/networkDrive", "stock/stock", "stock/exchangeRate", "text", "quote", "recycleBin", "volume", "brightness",
         // [S-22700] Columns and cells of drives and batteries: as high as the card, or a line of three.
         "bluetooth", "bluetoothDevice", "deviceBatteries", "drives/drives", "drives/usbSticks", "drives/networkDrives"];
 
@@ -61,7 +61,7 @@ public sealed class HeadedBoxesTests
             }
         }
 
-        Assert.True(judged >= 18, $"{judged} judged");
+        Assert.True(judged >= 17, $"{judged} judged");
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public sealed class HeadedBoxesTests
             }
         }
 
-        Assert.True(judged >= 10, $"{judged} judged");
+        Assert.True(judged >= 9, $"{judged} judged");
     }
 
     [Theory]

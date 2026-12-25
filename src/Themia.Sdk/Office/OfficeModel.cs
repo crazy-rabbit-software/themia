@@ -28,6 +28,9 @@ public sealed record CalendarEvent
 
     public string? Location { get; init; }
 
+    /// <summary>[S-23350] What the organiser wrote about it, plain, without what a meeting service adds; null: nothing.</summary>
+    public string? Notes { get; init; }
+
     /// <summary>The organiser as the provider names them: their name, else their address.</summary>
     public string? Organizer { get; init; }
 

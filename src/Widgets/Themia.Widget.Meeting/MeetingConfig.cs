@@ -21,11 +21,17 @@ public enum MeetingPick
     Chosen = 1,
 }
 
-/// <summary>[S-19012] A meeting's own details; who organised it is the tooltip's ([S-22940]).</summary>
+/// <summary>[S-19012] An event's own details.</summary>
 public enum MeetingDetail
 {
     /// <summary>Where it is.</summary>
     Place = 0,
+
+    /// <summary>Who organised it.</summary>
+    Organizer = 1,
+
+    /// <summary>[S-23350] What the organiser wrote about it.</summary>
+    Notes = 2,
 }
 
 /// <summary>[S-19012] A meeting's detail table: its place in the Details card.</summary>
@@ -37,12 +43,14 @@ public sealed class MeetingDetails : Themia.Sdk.Parts.IPartTable<MeetingDetail>
 
     public static Themia.Sdk.Parts.PartGroup Group(MeetingDetail detail) => detail switch
     {
-        MeetingDetail.Place => Themia.Sdk.Parts.PartGroup.Details,
+        MeetingDetail.Place or MeetingDetail.Organizer or MeetingDetail.Notes => Themia.Sdk.Parts.PartGroup.Details,
     };
 
     public static string Name(MeetingDetail detail) => detail switch
     {
         MeetingDetail.Place => MeetingStr.NextMeeting_ShowPlace.Text(),
+        MeetingDetail.Organizer => MeetingStr.Meeting_Detail_Organizer.Text(),
+        MeetingDetail.Notes => MeetingStr.Meeting_Detail_Notes.Text(),
     };
 }
 
@@ -70,7 +78,7 @@ public sealed class MeetingConfig : CalendarConfig, IHeaded, Themia.Sdk.Parts.IH
     /// <summary>[S-22940] What its title bar remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 
-    /// <summary>[S-19012] The details left out: its place. Shown on a new card.</summary>
+    /// <summary>[S-19012] The details left out: its place, who organised it, its notes. Shown on a new card.</summary>
     [JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<MeetingDetail>))]
     public List<MeetingDetail> HiddenDetails { get; set; } = [];
 

@@ -68,7 +68,7 @@ public enum WeekFirstDay
 /// [S-561] [S-3601] What every calendar widget shares: which accounts and calendars, their colours,
 /// and whether birthdays are shown. Data comes from Themia's own accounts ([S-529]). Every value is
 /// read leniently ([S-563]): a wrong one becomes its default rather than refusing the state file.
-/// The calendars by timespan ([S-17683]) and Next meeting build on it.
+/// The calendars by timespan ([S-17683]) and Next event build on it.
 /// </summary>
 public abstract class CalendarConfig : WidgetConfig, ISetupRule, IInterests
 {

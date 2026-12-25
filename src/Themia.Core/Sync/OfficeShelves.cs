@@ -8,9 +8,10 @@ public sealed class CalendarShelf : ISyncShelf
     /// <summary>
     /// 2: version 1 shelves may hold bare Graph delta notices stored as untitled events and all-day
     /// events stretched over two days. An older shelf loads as stale ([S-2605]), so the first sync
-    /// of this build fetches every calendar again, cursors included; the other kinds keep theirs.
+    /// of this build fetches every calendar again, cursors included; the other kinds keep theirs. 3: an
+    /// event has its notes ([S-23350]).
     /// </summary>
-    public const int Version = 2;
+    public const int Version = 3;
 
     public int SchemaVersion { get; set; } = Version;
 
@@ -74,6 +75,9 @@ public sealed class StoredEvent
     public bool AllDay { get; set; }
 
     public string? Location { get; set; }
+
+    /// <summary>[S-23350] What the organiser wrote about it.</summary>
+    public string? Notes { get; set; }
 
     public string? Organizer { get; set; }
 
@@ -161,6 +165,7 @@ public static class OfficeShelves
         End = item.End,
         AllDay = item.AllDay,
         Location = CutOrNull(item.Location),
+        Notes = item.Notes is { Length: <= EventNotes.Most } notes ? notes : null,
         Organizer = CutOrNull(item.Organizer),
         OrganizerAddress = CutOrNull(item.OrganizerAddress),
         WebLink = item.WebLink is { Length: <= MaxLink } link ? link : null,
@@ -176,6 +181,7 @@ public static class OfficeShelves
         End = item.End,
         AllDay = item.AllDay,
         Location = item.Location,
+        Notes = item.Notes,
         Organizer = item.Organizer,
         OrganizerAddress = item.OrganizerAddress,
         WebLink = item.WebLink,

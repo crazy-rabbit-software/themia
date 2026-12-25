@@ -37,6 +37,9 @@ public static class SampleSchedule
 
     public const string NextMeetingRoom = "Room 4.12 · Microsoft Teams";
 
+    /// <summary>[S-23350] What Ana wrote about it.</summary>
+    public const string NextMeetingNotes = "Walk through the three first-run screens, then agree on the wording of the last one.\nPlease look at the sketches before.";
+
     /// <summary>The weekday events reach this many days either side of today; beyond, only the trips and the all-hands.</summary>
     private const int Reach = 27;
 
@@ -59,13 +62,13 @@ public static class SampleSchedule
     private const string JoinUrl = "https://teams.microsoft.com/l/meetup-join/19%3ameeting_sample%40thread.v2/0";
 
     /// <summary>One timed event of a day: which calendar (0 Work, 1 Home), a key for its id, and what it is.</summary>
-    private readonly record struct Slot(int Calendar, string Key, string Subject, int Hour, int Minute, int Minutes, string? Location = null, string? Organizer = null, bool Joins = false, bool Declined = false);
+    private readonly record struct Slot(int Calendar, string Key, string Subject, int Hour, int Minute, int Minutes, string? Location = null, string? Organizer = null, bool Joins = false, bool Declined = false, string? Notes = null);
 
     /// <summary>Today's events, the sample moment between the standup and the design review.</summary>
     private static readonly Slot[] TodaySlots =
     [
         new(0, "standup", "Standup", 9, 0, 15, Teams),
-        new(0, "design-review", NextMeetingSubject, 11, 0, NextMeetingMinutes, NextMeetingRoom, SampleCast.Ana.Name, Joins: true),
+        new(0, "design-review", NextMeetingSubject, 11, 0, NextMeetingMinutes, NextMeetingRoom, SampleCast.Ana.Name, Joins: true, Notes: NextMeetingNotes),
         new(1, "lunch-lena", "Lunch with Lena", 12, 30, 60, "Café am See"),
         new(0, "one-on-one", "1:1 with Sam", 14, 0, 30, "Room 3.02", SampleCast.Owner.Name),
         new(0, "budget", "Budget check-in with Northwind", 16, 0, 30, Teams, SampleCast.Bea.Name, Joins: true),
@@ -208,6 +211,7 @@ public static class SampleSchedule
             Start = start,
             End = start.AddMinutes(slot.Minutes),
             Location = slot.Location,
+            Notes = slot.Notes,
             Organizer = slot.Organizer,
             OrganizerAddress = SampleCast.Contacts.Append(SampleCast.Owner).FirstOrDefault(p => p.Name == slot.Organizer)?.Email,
             JoinUrl = slot.Joins ? JoinUrl : null,

@@ -12,7 +12,7 @@ public enum MeetingPhase
 }
 
 /// <summary>
-/// [S-4821] Which one event the Next meeting widget shows, and how it says when.
+/// [S-4821] Which one event the next event widget shows, and how it says when.
 /// <para>
 /// Candidates are the timed events the user has not declined that have not ended (an all-day event
 /// is a label on a day, not a meeting). An event under way is shown until it ends, unless the next

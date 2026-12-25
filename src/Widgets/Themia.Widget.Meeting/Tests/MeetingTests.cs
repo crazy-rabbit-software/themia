@@ -53,22 +53,41 @@ public sealed class MeetingTests
     [Fact]
     public void S16960_a_meeting_shows_the_next_one_or_the_one_picked_while_it_is_not_over()
     {
-        Assert.Equal("Design review", MeetingItems.Pick(Day, new MeetingConfig(), Now)!.Subject);
+        Assert.Equal("Design review", MeetingItems.Pick(Day, new MeetingConfig(), Now, Utc)!.Subject);
 
         var planning = Day.Single(e => e.Subject == "Planning");
         var picked = new MeetingConfig { Pick = MeetingPick.Chosen, Chosen = MeetingItems.Id(planning) };
-        Assert.Equal("Planning", MeetingItems.Pick(Day, picked, Now)!.Subject);
+        Assert.Equal("Planning", MeetingItems.Pick(Day, picked, Now, Utc)!.Subject);
 
         // Over: the next one again.
-        Assert.Equal("Next week", MeetingItems.Pick(Day, picked, planning.End.AddMinutes(1))!.Subject);
+        Assert.Equal("Next week", MeetingItems.Pick(Day, picked, planning.End.AddMinutes(1), Utc)!.Subject);
         var standup = new MeetingConfig { Pick = MeetingPick.Chosen, Chosen = MeetingItems.Id(Day[0]) };
-        Assert.Equal("Design review", MeetingItems.Pick(Day, standup, Now)!.Subject);
-        Assert.Equal(["Design review", "1:1", "Planning", "Next week"], Subjects(MeetingItems.Upcoming(Day, Now)));
+        Assert.Equal("Design review", MeetingItems.Pick(Day, standup, Now, Utc)!.Subject);
+        Assert.Equal(["Holiday", "Design review", "1:1", "Planning", "Next week"], Subjects(MeetingItems.Upcoming(Day, Now, Utc)));
 
         // A picked one without its id is the next one, loudly.
         var bad = new MeetingConfig { Pick = MeetingPick.Chosen };
         Assert.NotEmpty(bad.Repair());
         Assert.Equal(MeetingPick.Next, bad.Pick);
+    }
+
+    [Fact]
+    public void S23352_whole_days_are_next_only_where_no_event_with_a_time_comes_first()
+    {
+        static CalendarEvent Whole(string name, int day, int days = 1) => CalendarEvent.AllDayEvent(name, name, DateOnly.FromDateTime(Today.DateTime).AddDays(day), DateOnly.FromDateTime(Today.DateTime).AddDays(day + days));
+        string? Next(params CalendarEvent[] events) => MeetingItems.Pick(events, new MeetingConfig(), Now, Utc)?.Subject;
+
+        Assert.Equal("Trip", Next(Whole("Trip", 1), At("Later", 72)));
+        Assert.Equal("Call", Next(Whole("Trip", 1), At("Call", 24 + 9)));
+        Assert.Equal("Later", Next(Whole("Holiday", 0), At("Later", 72)));
+        Assert.Equal("Holiday", Next(Whole("Holiday", -1, 2)));
+        Assert.Null(Next(Whole("Gone", -1), Whole("No", 1) with { Declined = true }));
+
+        // One picked stays until its last day is over.
+        var trip = Whole("Trip", 0, 2);
+        var picked = new MeetingConfig { Pick = MeetingPick.Chosen, Chosen = MeetingItems.Id(trip) };
+        Assert.Equal("Trip", MeetingItems.Pick([trip, At("Call", 34)], picked, Now.AddDays(1), Utc)!.Subject);
+        Assert.Equal("Later", MeetingItems.Pick([trip, At("Later", 72)], picked, Now.AddDays(2), Utc)!.Subject);
     }
 
     [Fact]

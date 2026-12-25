@@ -29,8 +29,8 @@ using Themia.Sdk.WinUI.Schedule;
 namespace Themia.Widget.Meeting;
 
 /// <summary>
-/// [S-16960] [S-22940] One meeting on a card of its own, the next one or the one picked: the title bar says its name and how long until it, the
-/// body when and where, with Join (<see cref="MeetingLayout"/>, <see cref="MeetingWords"/>). It reads the calendars through
+/// [S-16960] [S-22940] One meeting on a card of its own, the next one or the one picked: the title bar says when it is and how long until it, the
+/// body its name, where, who and what is written about it, with Join (<see cref="MeetingLayout"/>, <see cref="MeetingWords"/>). It reads the calendars through
 /// <see cref="MeetingFeed"/> over <see cref="IWidgetHost.Office"/>, on their 5-minute poll and the accounts' change event, and redraws every
 /// minute. A click on the meeting opens it in its calendar, Join joins it ([S-2041], WR-113). It lights for itself alone, for the same one pointed
 /// at elsewhere on the view too ([S-4825]).
@@ -96,8 +96,8 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         _status.Place(this);
     }
 
-    /// <summary>What the title bar says: the meeting's name, else what the widget is.</summary>
-    private string Title() => _says.Name.Length > 0 ? _says.Name : MeetingStr.Meetings_Single_Label.Text();
+    /// <summary>[S-23351] What the title bar says: "Next event", of one the user picked "Event".</summary>
+    private string Title() => _shown is { } shown && _config.Pick == MeetingPick.Chosen && MeetingItems.Id(shown) == _config.Chosen ? MeetingStr.Meeting_Picked.Text() : MeetingStr.Meetings_Single_Label.Text();
 
     /// <summary>Refresh, as every calendar widget has, with the age of what is shown.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
@@ -241,7 +241,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         _lights.Clear();
         _stale = false;
         StandMark();
-        _shown = screen.Kind == KitScreenKind.Items ? MeetingItems.Pick(_feed.Events, _config, now) : null;
+        _shown = screen.Kind == KitScreenKind.Items ? MeetingItems.Pick(_feed.Events, _config, now, TimeZoneInfo.Local) : null;
         if (_shown is not { } meeting)
         {
             _near = false;
@@ -291,11 +291,11 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
     {
         _says = says;
         _frame.Retitle();
-        IReadOnlyList<IReadOnlyList<MeterRun>> Said(string text) => text.Length > 0 ? [[new MeterRun(text, MeterStep.Caption, ColourRole.TextSecondary, AtEnd: true)]] : [];
-        _frame.Head.Overview(Said(says.Until), 0, Said(says.Held));
-
-        // It stands whatever the name's length: the name gives way.
-        _frame.Head.Answer(Said(says.Until), Said(says.Held));
+        IReadOnlyList<MeterRun> Said(string text) => [new MeterRun(text, MeterStep.Caption, ColourRole.TextSecondary, AtEnd: true)];
+        IReadOnlyList<IReadOnlyList<MeterRun>> words = [.. says.Heads.Select(h => Said(h.Text))];
+        IReadOnlyList<IReadOnlyList<MeterRun>> held = [.. says.Heads.Select(h => Said(h.Held))];
+        _frame.Head.Overview(words, 0, held);
+        _frame.Head.Answer(words, held);
         _body.Again();
     }
 
@@ -312,7 +312,7 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
             var texts = spots.Where(s => s.Slot is not (MeetingSlot.Join or MeetingSlot.Say)).ToList();
             if (texts.Count > 0)
             {
-                // The ground reaches past its texts, never under Join.
+                // One ground under the whole event; Join stands on it, a button of its own.
                 var over = owner._bare ? 0 : FamilySpace.S1;
                 var (left, top) = (texts.Min(s => s.Box.X) - over, Math.Max(0, texts.Min(s => s.Box.Y) - over));
                 Put(owner._item, new GraphBox(left, top, texts.Max(s => s.Box.X + s.Box.Width) + over - left, Math.Min(height, texts.Max(s => s.Box.Y + s.Box.Height) + over) - top));
@@ -332,13 +332,14 @@ internal sealed partial class MeetingView : Grid, IWidgetView, IWidgetSurfaceAwa
         {
             text = Family.Text(spot.Step);
             text.IsHitTestVisible = false;
-            text.TextWrapping = TextWrapping.NoWrap;
             text.TextTrimming = TextTrimming.CharacterEllipsis;
             _texts[spot.Slot] = text;
         }
 
         Family.Step(text, spot.Step);
         text.Text = spot.Text;
+        text.TextWrapping = spot.Lines > 1 ? TextWrapping.Wrap : TextWrapping.NoWrap;
+        text.MaxLines = spot.Lines;
         text.Foreground = Family.Brush(spot.Role);
         text.TextAlignment = spot.Middle ? TextAlignment.Center : spot.AtEnd ? TextAlignment.Right : TextAlignment.Left;
         return text;

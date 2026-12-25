@@ -424,7 +424,7 @@ public static class IcsEvents
             item = new CalendarEvent { Id = id, Subject = raw.Subject, Start = start, End = end };
         }
 
-        into.Add(item with { Location = raw.Location, Organizer = raw.Organizer, OrganizerAddress = raw.OrganizerAddress, JoinUrl = raw.JoinUrl });
+        into.Add(item with { Location = raw.Location, Notes = raw.Notes, Organizer = raw.Organizer, OrganizerAddress = raw.OrganizerAddress, JoinUrl = raw.JoinUrl });
         return true;
     }
 
@@ -436,6 +436,7 @@ public static class IcsEvents
         IcalTime? End,
         TimeSpan? Duration,
         string? Location,
+        string? Notes,
         string? Organizer,
         string? OrganizerAddress,
         string? JoinUrl,
@@ -471,6 +472,7 @@ public static class IcsEvents
                 end,
                 Ical.ParseDuration(vevent.First("DURATION")?.Value),
                 vevent.Text("LOCATION"),
+                EventNotes.Of(vevent.Text("DESCRIPTION")),
                 OrganizerOf(vevent.First("ORGANIZER")),
                 OrganizerAddressOf(vevent.First("ORGANIZER")),
 
