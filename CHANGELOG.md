@@ -68,7 +68,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Volume, brightness, the mixer, the audio visualizer, the gallery and the video stream look like the system widgets: a title bar you can move or hide, one thick bar to drag with the icon of what it changes, and nothing on top of a picture or graph.
 - The calendars look like the system widgets: the title bar says the day, week or year and one short figure, and the rest is the calendar.
 - The calendar's day is a bar with the day's events, or a timeline with a Join button at each online meeting. It can show online meetings only.
-- The calendar's week shows each day's events as blocks, or with their names. The week strip is a bar chart of how booked each day is.
+- The calendar's week shows each event with its start and name, or as blocks. You set the hours and the days it shows. The week strip is a bar chart of how booked each day is.
 - The agenda shows each event as its name over its time and place, in one size.
 - The next meeting is simpler: its name, how long until it, when and where, and Join.
 - Weather summary, rain, air quality, sun and moon look like the system widgets: the title bar says it, the rest is one large graph.

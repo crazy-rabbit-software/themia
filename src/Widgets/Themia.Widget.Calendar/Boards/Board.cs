@@ -169,6 +169,9 @@ public static class BoardWords
             : time < TimeSpan.FromDays(1) ? Strings.Format(locale, Str.WidgetsB_Time_HoursCompact, ("count", (long)time.TotalHours))
             : Strings.Format(locale, Str.WidgetsB_Time_DaysCompact, ("count", (long)time.TotalDays));
 
+    /// <summary>[S-22926] A week's title: its days as one span, a single one as its date.</summary>
+    public static string Days(DateOnly first, DateOnly last, Locale locale) => first == last ? LocaleFormat.Date(locale, first, DateStyle.MonthDayShort) : Span(first, last, locale);
+
     /// <summary>[S-21891] Two days as one span, the month once where both are of it: "Dec 20 – 26", "Dec 27 – Jan 2".</summary>
     public static string Span(DateOnly first, DateOnly last, Locale locale)
     {

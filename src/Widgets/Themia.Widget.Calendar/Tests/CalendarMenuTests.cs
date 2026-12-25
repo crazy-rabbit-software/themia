@@ -8,6 +8,7 @@ using Themia.Core.Office;
 using Themia.Core.Settings;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.Schedule;
 using Xunit;
 
 namespace Themia.Widget.Calendar.Tests;
@@ -86,7 +87,7 @@ public sealed class CalendarMenuTests
             [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text()],
             Build(new CalendarStripConfig()).StyleLines.Select(l => l.Text));
         Assert.Equal(
-            [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text()],
+            [CalendarStr.WidgetsA_Calendar_Settings_WeekFrom_Label.Text(), CalendarStr.Calendar_ShownDays.Text(), CalendarStr.Calendar_Hours_From.Text(), CalendarStr.Calendar_Hours_To.Text()],
             Build(new CalendarWeekConfig()).StyleLines.Select(l => l.Text));
         Assert.Empty(Build(new CalendarDayConfig()).StyleLines);
         Assert.Contains(Build(new CalendarDayConfig()).Lines, l => l.Text == CalendarStr.Calendar_Day_JoinOnly_Label.Text());
@@ -129,6 +130,35 @@ public sealed class CalendarMenuTests
 
         range.Stops[0].Pick();
         Assert.Equal((1, 1), (config.AgendaDays, _saves));
+    }
+
+    [Fact]
+    public void S22925_the_weeks_hours_are_picked_from_the_full_hours_and_the_other_end_follows()
+    {
+        var config = new CalendarWeekConfig();
+        var from = Assert.IsType<SettingsChoice>(Line(Build(config).StyleLines, CalendarStr.Calendar_Hours_From.Text()));
+        Assert.Equal((24, ScheduleWords.Hour(Strings.Current, 8)), (from.Options.Count, from.Value));
+        from.Options[6].Action!();
+        var to = Assert.IsType<SettingsChoice>(Line(Build(config).StyleLines, CalendarStr.Calendar_Hours_To.Text()));
+        Assert.Equal((24, ScheduleWords.Hour(Strings.Current, 24)), (to.Options.Count, to.Value));
+        to.Options[17].Action!();
+        Assert.Equal((new DayHours(6, 18), 2), (config.Hours, _saves));
+
+        // A start past the end: the end is an hour later.
+        from.Options[20].Action!();
+        Assert.Equal(new DayHours(20, 21), config.Hours);
+    }
+
+    [Fact]
+    public void S22926_the_weeks_days_are_a_switch_each_and_the_last_one_stays_on()
+    {
+        var config = new CalendarWeekConfig { Days = ["mon", "tue"] };
+        IReadOnlyList<SettingsLine> Days() => Line(Build(config).StyleLines, CalendarStr.Calendar_ShownDays.Text()).Children!;
+        Assert.Equal(7, Days().Count);
+        void Press(DayOfWeek day) => Line(Days(), LocaleFormat.WeekdayName(Strings.Current, day, NameWidth.Wide)).Action!();
+        Press(DayOfWeek.Monday);
+        Press(DayOfWeek.Tuesday);
+        Assert.Equal(["tue"], config.Days);
     }
 
     [Fact]

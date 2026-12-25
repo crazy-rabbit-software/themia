@@ -144,8 +144,8 @@ sets the count and a resize stores none ([S-14502]); a list's rows are its card'
   **Date range** ([S-20387]) and
   **Agenda events** (1 to 100, asked for as text, [S-3726]); the day's **Only online meetings** ([S-22914]); the month's Events as
   ([S-11544]); the year's Day numbers ([S-11542]); the week and the week strip
-  their **Starts on**. A day's and a week's hours, a week's days and a month day's events are the card's
-  ([S-14410]): no line. Then the calendar widgets'
+  their **Starts on**, the week its **Days of the week** ([S-22926]) and **Day starts at**, **Day ends at** ([S-22925]). A day's hours and a month day's
+  events are the card's ([S-14410]): no line. Then the calendar widgets'
   **Accounts** block, each account's **Calendars** under it (`OfficeMenuLines.CalendarAccounts`, [S-561], [S-20030]) and, after a divider,
   **Show contact birthdays**, offered only while a chosen account has contacts to read them from
   (`OfficeMenuLines.OffersBirthdays`, [S-575], [S-6070]: a CalDAV calendar has no address book, and
@@ -257,7 +257,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   Test `OfficeConfigTests.S17683_`.
 - **[S-17684]** **Month** (`calendar`, 300 × 230 new): styles **Month** (a new one's) and **Events** ([S-21825]; 910 × 530 new).
   No line of its own. Tests `CalendarMenuTests.S17684_`, `OfficeConfigTests.S17684_`, `CalendarKindsTests.S17684_`, `CalendarCardsTests`.
-- **[S-17685]** **Week** (`calendarWeek`): always its seven days from the week start or today (**Starts on**), today marked; styles **Blocks** and **With names**
+- **[S-17685]** **Week** (`calendarWeek`): its seven days from the week start or today (**Starts on**), those chosen of them ([S-22926]), today marked; styles **With names** and **Blocks**
   ([S-22920], [S-22921]). Tests `CalendarKindsTests.S17685_`.
 - **[S-19200]** **Week strip** (`calendarStrip`; WR-85, owner 2026-12-12: "the style right now gives what it shows, but it should say how it shows it",
   "Yes, both"): the week at a glance as a widget of its own: how long each of its seven days is booked ([S-22922]). Its config
@@ -352,14 +352,25 @@ the title bar says the period and one short figure at its right end, and the bod
 - **[S-22915]** **The list of meetings is the day** (owner: "meeting should be removed completely and its functionality should be put into the normal day widget"): the kind
   `meetings` is gone; a placed one, and After this before it (`upNext`), becomes a Day in its Timeline, its accounts and calendars kept. In the add page a search for meetings
   finds the Day. The ready-made groups My day and Next meeting stand the Day under the next meeting. Tests `CalendarKindsTests.S22915_`, `HeadedBoxesTests.S22915_`.
-- **[S-22920]** **The week** (`calendarWeek`, style **Blocks**, a new one's, 300 by 230): a column a day, its events blocks down hours all days share, their weekdays' letters under them,
+- **[S-22920]** **The week as blocks** (`calendarWeek`, style **Blocks**, 300 by 230): a column a day, its events blocks down hours all days share, their weekdays' letters under them,
   today's strong with the line of now in its column. No ground behind a day and nothing written on a block; a whole-day event fills its day, quieter. Tests `BoardTests.S22920_`.
-- **[S-22921]** **With names** (style `hours`, 770 by 430 new): the same week with its events' names beside their bars, today's column wider; a card under
-  about 565 by 255 is the week of blocks. Tests `BoardTests.S22921_`, `CalendarKindsTests.S22910_S22921_`.
+- **[S-22921]** **The week with names** (style `hours`, a new one's, 770 by 430; owner, 2026-12-25: "the week calendar got a little bit too simplistic, i would still like it to show
+  the time and the name of the events"): every event has its start over its name beside its bar, today's column wider. A day with too many for two lines each says both on one. The
+  times are "11:00" in the whole week where "11:00 AM" does not fit a day. Where a day is under 56 wide or the body under 150 high it is the week of blocks. Tests `BoardTests.S22921_`,
+  `CalendarKindsTests.S22910_S22921_`.
 - **[S-22922]** **The week strip** (`calendarStrip`, 300 by 130 new): how long each day is booked as a bar chart, a column a day in its calendars' colours, the busiest as high as the card;
   a whole-day event is a thin line at its foot. Its list of the chosen day went: that is the Day's. Test `BoardTests.S22922_`.
 - **[S-22923]** The week's title bar says how long is still to come of it, another week's how long it is booked, as the strip's does. Test `BoardTests.S22923_`.
 - **[S-22924]** **A week with nothing in it** is a quiet dash a day, as blocks and as the strip, in every size: no card is blank. Test `BoardTests.S22924_`.
+- **[S-22925]** **The week's hours are set** (owner: "the week should show a define day time range that you can configure", "like from 8 to 12 in the evening"): **Day starts at** and
+  **Day ends at**, full hours, 8 to midnight in a new one (`DayHours`, `fromHour`, `toHour`), the same for every event and card, both looks. They stand at the left where the days beside
+  them keep their names. A start set past the end takes it along. An event outside them is not lost: it stands at their edge with its own time; what is left of the night before is not
+  said again. Tests `BoardTests.S22925_`, `CalendarMenuTests.S22925_`, `CalendarHostTests.S22910_S22921_`.
+- **[S-22926]** **The week's days are chosen** (owner: "you should be able to set the days that are shown"): **Days of the week**, a switch a day of the week, all seven in a new one (`days`,
+  absent for all); the last one stays on. The title bar says and counts those days alone, and fewer days have their names in a smaller card. Tests `BoardTests.S22926_`,
+  `CalendarMenuTests.S22926_`.
+- **[S-22927]** **A day of the week does not light** (owner: "the days should [not] light up when hovering over, this looks bad in this case"): neither under the pointer nor when another
+  calendar's day is pointed at. It still says its events on hover, lights its day in the other calendars and is chosen by a click; an event of it lights as before.
 - **[S-21880]** **A board is data.** `DayBoard`, `WeekBoard` and `AgendaBoard` say every part (text, fill, bar, Join, a day's room) and its box in
   whole DIPs for any room; the view draws them and decides nothing. No text stands over another, no part leaves the room. Tests `BoardTests.S22910_S22920_`.
 - **[S-21881]** **A wording is whole or a shorter one is said.** `BoardWords.Pick` takes the first that fits; the smallest cards end at the bare figure.

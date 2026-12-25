@@ -1744,7 +1744,9 @@
           "scale": 1,
           "config": {
             "kind": "calendarWeek",
-            "style": "blocks",
+            "style": "hours",
+            "fromHour": 8,
+            "toHour": 24,
             "weekFrom": "week",
             "accountIds": [],
             "calendars": {},

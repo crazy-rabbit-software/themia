@@ -53,9 +53,9 @@ public sealed class BoardTests
 
     private static IReadOnlyList<BoardPart> Timeline(double width, double height, BoardFacts? facts = null, DateOnly? day = null) => DayBoard.Of(facts ?? Facts(), day ?? Today, DayStyle.Timeline, Room(width, height));
 
-    private static IReadOnlyList<BoardPart> Blocks(double width, double height, BoardFacts? facts = null) => WeekBoard.Of(facts ?? Facts(), Sunday, names: false, Room(width, height));
+    private static IReadOnlyList<BoardPart> Blocks(double width, double height, BoardFacts? facts = null) => WeekBoard.Of(facts ?? Facts(), WeekBoard.Shown(Sunday, AlarmDays.Every), names: false, DayHours.Default, Room(width, height));
 
-    private static IReadOnlyList<BoardPart> Names(double width, double height, BoardFacts? facts = null) => WeekBoard.Of(facts ?? Facts(), Sunday, names: true, Room(width, height));
+    private static IReadOnlyList<BoardPart> Names(double width, double height, BoardFacts? facts = null, DayHours? hours = null, int days = AlarmDays.Every) => WeekBoard.Of(facts ?? Facts(), WeekBoard.Shown(Sunday, days), names: true, hours ?? DayHours.Default, Room(width, height));
 
     private static IReadOnlyList<BoardPart> Strip(double width, double height, BoardFacts? facts = null) => WeekBoard.Strip(facts ?? Facts(), Sunday, Room(width, height));
 
@@ -235,6 +235,62 @@ public sealed class BoardTests
         Assert.Contains("Design review", Texts(Names(746, 376)));
         Assert.Contains("Weekend in the mountains", Texts(Names(746, 376)));
         Assert.Equal(Blocks(276, 176).Select(p => (p.GetType(), p.Box)), Names(276, 176).Select(p => (p.GetType(), p.Box)));
+    }
+
+    [Fact]
+    public void S22921_every_event_of_the_week_has_its_start_and_its_name()
+    {
+        foreach (var (width, height) in new[] { (746.0, 376.0), (1000, 600) })
+        {
+            var parts = Names(width, height).OfType<BoardText>().ToList();
+            foreach (var item in Week.Where(e => !e.AllDay))
+            {
+                var said = parts.Where(t => ReferenceEquals(t.Opens, item)).Select(t => t.Text).ToList();
+                Assert.Equal([ScheduleWords.Clock(Locale.En, item.Start, Zone), item.Subject], said);
+            }
+        }
+
+        // Low, a day with more than it can say over two lines says both on one.
+        Assert.Contains("11:00 Design review", Texts(Names(746, 160)));
+        Assert.Contains("Design review", Texts(Names(500, 330))); // narrow, without the hours at the left
+    }
+
+    [Fact]
+    public void S22925_the_week_shows_the_hours_set_and_what_is_outside_them_stands_at_their_edge()
+    {
+        string[] Said(DayHours hours) => [.. Names(746, 376, hours: hours).OfType<BoardText>().Where(t => t.Box.X == 12).Select(t => t.Text)];
+        Assert.Equal(("8 AM", "12 AM"), (Said(DayHours.Default)[0], Said(DayHours.Default)[^1]));
+        Assert.Equal(("6 AM", "6 PM"), (Said(new(6, 18))[0], Said(new(6, 18))[^1]));
+
+        CalendarEvent[] own = [Timed("Early run", 23, 5, 30, 60), Timed("Lunch", 23, 12, 0, 60), Timed("Night train", 23, 23, 0, 170)];
+        var parts = Names(746, 376, Facts(own, born: false), new(8, 18)).OfType<BoardText>().Where(t => t.Opens is not null).ToList();
+        Assert.Equal(["5:30 AM", "Early run", "12:00 PM", "Lunch", "11:00 PM", "Night train"], parts.Select(t => t.Text)); // the train once, not in the next day's morning
+        Assert.True(parts[0].Box.Y < parts[2].Box.Y && parts[2].Box.Y < parts[4].Box.Y);
+    }
+
+    [Fact]
+    public void S22926_the_week_shows_the_days_chosen_and_fewer_have_their_names_in_a_smaller_card()
+    {
+        var work = Names(746, 376, days: AlarmDays.Weekdays);
+        Assert.Equal([21, 22, 23, 24, 25], work.OfType<BoardDay>().Select(d => d.Day.Day));
+        Assert.DoesNotContain("Weekend in the mountains", Texts(work));
+        Assert.Contains("11:00 Design review", Texts(Names(276, 176, days: AlarmDays.Bit(DayOfWeek.Tuesday) | AlarmDays.Bit(DayOfWeek.Wednesday) | AlarmDays.Bit(DayOfWeek.Thursday))));
+
+        // The title bar counts and says those days alone.
+        var one = WeekBoard.Shown(Sunday, AlarmDays.Bit(DayOfWeek.Friday));
+        Assert.Equal("1h", WeekBoard.Phrase(WeekBoard.Of(Facts(), one), Sunday));
+        Assert.Equal("Dec 25", BoardWords.Days(one[0], one[^1], Locale.En));
+    }
+
+    [Theory]
+    [InlineData(20, 21, 24)]
+    [InlineData(23, 23, 24)]
+    public void S22925_a_start_past_the_end_takes_the_end_along(int to, int from, int least)
+    {
+        var moved = new DayHours(8, to).Starting(from);
+        Assert.True(moved.Valid && moved.From == from && moved.To <= least);
+        Assert.Equal(new DayHours(4, 5), new DayHours(8, 20).Ending(5));
+        Assert.False(new DayHours(8, 8).Valid || new DayHours(-1, 8).Valid || new DayHours(8, 25).Valid);
     }
 
     [Fact]
