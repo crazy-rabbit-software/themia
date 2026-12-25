@@ -507,6 +507,9 @@ internal sealed partial class AppHost
         if (!enabled)
         {
             _writer.SaveSoon();
+
+            // [S-23904] The galleries, the pages and the marks are gone by then.
+            ReleaseSweep.WhenAtRest(_dispatcher);
         }
 
         Log.Info(Scope, enabled ? "entered edit mode" : "left edit mode");

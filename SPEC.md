@@ -701,7 +701,7 @@ busy desktop ([S-6601]), Debug, private bytes.
   decoded at the size drawn ([S-3411]); a video plays the rendition the tile needs ([S-6602]); a cache
   of what nobody sees has a byte or entry cap (pictures [S-6605], program icons 512, file icons,
   favicons, program names). The
-  release sweep ([S-1882]) is the only forced collection.
+  release sweep ([S-1882]) and the one that gives memory back at rest ([S-23904]) are the only forced collections.
 - **[S-6601]** Debug render: `--check switch <rounds> [<out.txt>] --busy <pictures> [--stream <url>]
   [--soak s]` is the long-running desktop: two 2560x1440 stand-in displays, one with seven galleries
   (every style) over a picture folder, one with a video stream, the visualizer, top processes, the
@@ -730,12 +730,18 @@ busy desktop ([S-6601]), Debug, private bytes.
   Each one also costs its copy in the driver's buffers.
 - **[S-6606]** Not done, on purpose: no `EmptyWorkingSet` or `SetProcessWorkingSetSize` trim (it moves
   pages to the standby list, the commit stays, and the next frame faults them back in), no periodic
-  `GC.Collect` (the managed heap is not where the memory is), no `HeapCompact` (measured: it releases
+  `GC.Collect` (nothing is collected while nothing was built or let go), no `HeapCompact` (measured: it releases
   nothing on top).
 - **[S-6607]** Busy desktop ([S-6601], 300 s soak, two showcase rounds, the Mux 1080p test stream,
   200 pictures of 2 to 24 MP), before and after [S-6602]..[S-6605]: 642 MB private after the soak, now
   395 MB; 769 MB after the showcase rounds, now 443 MB; 539 MB with both displays empty, now 329 MB.
   Working set at the end of the rounds 873 MB, now 560 MB.
+- **[S-23904]** **What a change leaves behind goes back to Windows once the desktop rests** (owner, 2026-12-25: "is there any
+  way how we could reduce the amount of ram that is used by themia?"). The collector keeps what a burst committed for the next
+  one, and on a desktop that only ticks no full collection comes: the widget gallery left 112 MB of .NET heap for 29 MB in
+  use. Six seconds after the last card built or let go, or after edit mode was left (`ReleaseSweep.WhenAtRest`, never in edit
+  mode), one full collection, the finalizers, and one that compacts and gives back, off the UI thread. Native AOT, two full
+  desktops of 3840x2160 ([S-23900]): at rest 244 MB private, now 214; half a minute after the gallery 358 MB, now 278.
 - **[S-6611]** The GC's gen0 budget is 4 MB (`GCgen0size`, compiled into the Native AOT binary as a
   runtime option, `Themia.App.csproj`), so its ceiling is 6 MB instead of about 15 MB: the managed heap
   holds a few MB of live objects, and the default budget kept 15 to 25 MB committed for garbage not yet

@@ -50,6 +50,7 @@ internal sealed partial class AppHost : IDisposable
     public AppHost(DispatcherQueue dispatcher, AppStateStore store, AppState state)
     {
         _dispatcher = dispatcher;
+        ReleaseSweep.Busy = () => _editMode;
         _store = store;
         State = state;
 
