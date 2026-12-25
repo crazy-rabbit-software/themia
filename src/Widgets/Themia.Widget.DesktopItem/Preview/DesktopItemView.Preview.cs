@@ -37,6 +37,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         "drive", "driveSystem", "driveFull", "driveShare", "driveAway", "driveSelected", "driveWaiting",
         "device", "deviceLow", "deviceNoReading", "deviceAway", "deviceLongName", "deviceWaiting",
         "deviceMouse", "deviceKeyboard", "devicePen", "deviceController", "devicePhone", "deviceWatch", "deviceUnknown", "deviceCharging", "driveShareAway", "driveEditing", "deviceUnread", "driveFullLongName",
+        "wifi", "wifiConnecting", "wifiAway", "wifiOff", "wifiWaiting", "ethernet", "ethernetAway", "cellular", "vpn",
     ];
 
     public async Task ShowPreviewStateAsync(string state)
@@ -182,6 +183,34 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 var reading = new DeviceBatteryReading("sample-pad", "Controller", DeviceKind.Gamepad, 63, DeviceBatterySource.GameController, Charging: true);
                 ShowThing(DeskThings.Of([reading], reading.Id)!, thing => DeskThings.Battery(Strings.Current, thing, new DeviceBatterySnapshot(DeviceBatteryStatus.Ok, [reading])));
                 break;
+            // ---- a network ([S-23220]) ----
+            case "wifi":
+                ShowWifi(WifiRadio.On, new WifiNetwork("Home", Connected: true, Bars: 4));
+                break;
+            case "wifiConnecting":
+                ShowWifi(WifiRadio.On, new WifiNetwork("Home", Connected: false, Connecting: true));
+                break;
+            case "wifiAway":
+                ShowWifi(WifiRadio.On, new WifiNetwork("Office guest network", Connected: false));
+                break;
+            case "wifiOff":
+                ShowWifi(WifiRadio.Off, new WifiNetwork("Home", Connected: false));
+                break;
+            case "wifiWaiting":
+                ShowThing(new DeskThing { Kind = DeskThingKind.Wifi }, thing => DeskThings.Wifi(Strings.Current, thing, NetworkLinksSnapshot.Of(NetworkLinksStatus.Ok)));
+                break;
+            case "ethernet":
+                ShowAdapter("Ethernet", AdapterMedium.Ethernet, connected: true);
+                break;
+            case "ethernetAway":
+                ShowAdapter("Ethernet 2", AdapterMedium.Ethernet, connected: false);
+                break;
+            case "cellular":
+                ShowAdapter("Cellular", AdapterMedium.Cellular, connected: true);
+                break;
+            case "vpn":
+                ShowAdapter("Work VPN", AdapterMedium.Other, connected: true);
+                break;
             case "driveShareAway":
                 ShowDrive(new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media"));
                 break;
@@ -222,22 +251,6 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         _fixture.Rest(item);
         Changed();
     }
-
-    /// <summary>[S-21760] Draw the icon of a made-up drive, never one of this PC's.</summary>
-    private void ShowDrive(DriveEntry drive) => ShowThing(DeskThings.Of(Strings.Current, drive), thing => DeskThings.Drive(Strings.Current, thing, [drive], read: true));
-
-    /// <summary>[S-21760] Draw the icon of a made-up device.</summary>
-    private void ShowDevice(string name, BluetoothDeviceKind kind, bool connected, int? battery)
-    {
-        var device = new BluetoothDeviceEntry(name, "sample-device", connected, kind, battery);
-        ShowThing(DeskThings.Of(device), thing => DeskThings.Bluetooth(Strings.Current, thing, new BluetoothSnapshot(BluetoothStatus.Ok, [device])));
-    }
-
-    private void ShowThing(DeskThing thing, Func<DeskThing, DeskThingFace> face) => ShowOwn(config =>
-    {
-        config.Thing = thing;
-        _heldFace = face(thing);
-    });
 
     /// <summary>[S-1405] A demo app layout: Notepad on the left 60 %, Explorer over the Windows folder on the right. Never launched.</summary>
     private static LayoutNode DemoLayout() => new()

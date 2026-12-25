@@ -17,6 +17,12 @@ public enum DeskThingKind
 
     /// <summary>A device whose battery Windows reports, on Bluetooth or not: its container where Windows names one, else its reading's id.</summary>
     Battery = 2,
+
+    /// <summary>[S-23220] A Wi-Fi network Windows has saved: the name of its profile.</summary>
+    Wifi = 3,
+
+    /// <summary>[S-23220] A network adapter (Ethernet, a VPN's, Wi-Fi's own): its id.</summary>
+    Adapter = 4,
 }
 
 /// <summary>
@@ -46,11 +52,18 @@ public sealed class DeskThing
     /// <summary>[S-21764] The picture the user chose for a device; null: automatic, by what it is.</summary>
     public DeviceKind? Picture { get; set; }
 
+    /// <summary>[S-23224] What a network last ran over, so one that is away keeps its picture. Null for any other thing.</summary>
+    public AdapterMedium? Medium { get; set; }
+
     /// <summary>Whether a thing is chosen.</summary>
     [JsonIgnore]
     public bool Chosen => Id.Length > 0;
 
-    public DeskThing Clone() => new() { Kind = Kind, Id = Id, Name = Name, Volume = Volume, Device = Device, Picture = Picture };
+    /// <summary>Whether it is a device: a Bluetooth one, or one a battery is known of.</summary>
+    [JsonIgnore]
+    public bool IsDevice => Kind is DeskThingKind.Bluetooth or DeskThingKind.Battery;
+
+    public DeskThing Clone() => new() { Kind = Kind, Id = Id, Name = Name, Volume = Volume, Device = Device, Picture = Picture, Medium = Medium };
 
     /// <summary>
     /// Load repair, each said: an id that names nothing of its kind is no choice (the icon waits for one), a name is one line.
@@ -72,14 +85,14 @@ public sealed class DeskThing
         if (!string.Equals(usable, Id, StringComparison.Ordinal))
         {
             Id = usable;
-            notes.Add("desktop icon's drive or device was unusable; made whole");
+            notes.Add("desktop icon's thing was unusable; made whole");
         }
 
         var name = DeviceRules.DisplayName(Name);
         if (!string.Equals(name, Name, StringComparison.Ordinal))
         {
             Name = name;
-            notes.Add("desktop icon's last name of its drive or device was unusable; made whole");
+            notes.Add("desktop icon's last name of its thing was unusable; made whole");
         }
 
         if (Volume is { } volume && (Kind != DeskThingKind.Drive || !Enum.IsDefined(volume)))
@@ -88,11 +101,17 @@ public sealed class DeskThing
             notes.Add("desktop icon's last kind of drive was unusable; dropped");
         }
 
-        if ((Device is { } device && (Kind == DeskThingKind.Drive || !Enum.IsDefined(device))) || (Picture is { } picture && (Kind == DeskThingKind.Drive || !Enum.IsDefined(picture))))
+        if ((Device is { } device && (!IsDevice || !Enum.IsDefined(device))) || (Picture is { } picture && (!IsDevice || !Enum.IsDefined(picture))))
         {
             Device = null;
             Picture = null;
             notes.Add("desktop icon's kind of device was unusable; dropped");
+        }
+
+        if (Medium is { } medium && (Kind is not (DeskThingKind.Wifi or DeskThingKind.Adapter) || !Enum.IsDefined(medium)))
+        {
+            Medium = null;
+            notes.Add("desktop icon's kind of network was unusable; dropped");
         }
 
         return true;

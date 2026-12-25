@@ -60,6 +60,12 @@ public enum FileCommand
     /// <summary>[S-21763] "Eject", on the desktop icon of a removable drive: the shell's own.</summary>
     Eject,
 
+    /// <summary>[S-23222] "Connect", on the desktop icon of a saved Wi-Fi network this PC is not on.</summary>
+    Connect,
+
+    /// <summary>[S-23222] "Disconnect", on the desktop icon of the Wi-Fi network this PC is on.</summary>
+    Disconnect,
+
     /// <summary>[S-21763] "Remove from desktop": the desktop icon of a drive or a device goes, the thing stays as it is.</summary>
     RemoveFromDesktop,
 

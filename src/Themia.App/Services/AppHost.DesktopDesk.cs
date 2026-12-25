@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Media;
 using Themia.App.Interop;
+using Themia.App.Services.Devices;
 using Themia.App.Services.Files;
 using Themia.App.Shell;
 using Themia.App.Widgets;
@@ -567,6 +568,13 @@ internal sealed partial class AppHost : IDesktopDesk
     /// </summary>
     private void OpenIcons(IReadOnlyList<DeskIcon> icons)
     {
+        // [S-23222] A Wi-Fi network alone, saved and not joined: opening it connects. Of several, each opens Windows' page.
+        if (icons is [{ Kind: DeskIconKind.OwnWifi } wifi] && DeskThings.CanConnect(wifi.Value, NetworkLinkService.Shared.Last))
+        {
+            _ = NetworkLinkService.Shared.ConnectAsync(wifi.Value);
+            return;
+        }
+
         var (open, skipped) = DesktopCommands.Open(icons);
         foreach (var one in open)
         {

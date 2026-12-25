@@ -1,4 +1,5 @@
 using Themia.App.Interop;
+using Themia.App.Services.Devices;
 using Themia.App.Services.Files;
 using Themia.App.Shell;
 using Themia.App.Widgets;
@@ -44,7 +45,9 @@ internal sealed partial class AppHost
     {
         var bin = HostRecycleBin.Instance;
         return new DeskMenuFacts(RecycleBinState.CanEmpty(bin.Current, bin.Emptying), HostAppLayouts.Instance.CanEdit, HostFileClipboard.Instance.HasFiles,
-            CanEject: icons is [{ Kind: DeskIconKind.OwnDrive } drive] && DeskThings.CanEject(drive.Value, AppServices.Drives.Drives));
+            CanEject: icons is [{ Kind: DeskIconKind.OwnDrive } drive] && DeskThings.CanEject(drive.Value, AppServices.Drives.Drives),
+            CanConnect: icons is [{ Kind: DeskIconKind.OwnWifi } wifi] && DeskThings.CanConnect(wifi.Value, NetworkLinkService.Shared.Last),
+            CanDisconnect: icons is [{ Kind: DeskIconKind.OwnWifi } joined] && DeskThings.CanDisconnect(joined.Value, NetworkLinkService.Shared.Last));
     }
 
     /// <summary>Whether the desktop item <paramref name="key"/> is a folder, as the listing has it.</summary>
@@ -138,6 +141,12 @@ internal sealed partial class AppHost
                 break;
             case FileCommand.Eject:
                 HostLauncher.Instance.Eject(first.Value);
+                break;
+            case FileCommand.Connect:
+                _ = NetworkLinkService.Shared.ConnectAsync(first.Value);
+                break;
+            case FileCommand.Disconnect:
+                _ = NetworkLinkService.Shared.DisconnectAsync(first.Value);
                 break;
             case FileCommand.Properties when first.Kind == DeskIconKind.OwnDrive:
                 HostFileOps.Instance.Properties([first.Value]);

@@ -61,6 +61,8 @@ internal sealed class IconPreviewHost(IWidgetHost inner, IDesktopItems desk) : I
 
     public IBluetoothDevices Bluetooth => inner.Bluetooth;
 
+    public INetworkLinks Networks => inner.Networks;
+
     public IAudioOutputs Audio => inner.Audio;
 
     public IBrightness Brightness => inner.Brightness;

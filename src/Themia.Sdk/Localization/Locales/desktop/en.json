@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["desktop.menu.sortBy", "desktop.menu.sort.name", "desktop.menu.sort.size", "desktop.menu.sort.type", "desktop.menu.sort.date", "desktop.menu.refresh", "desktop.menu.view", "desktop.icons.size", "desktop.icons.large", "desktop.icons.medium", "desktop.icons.small", "desktop.icons.layout", "desktop.icons.textBelow", "desktop.icons.textBeside", "desktop.icons.iconOnly", "desktop.icons.autoArrange", "desktop.tip.location", "desktop.tip.type", "desktop.tip.size", "desktop.tip.modified", "desktop.tip.created", "desktop.viewIcons.placeNew", "desktop.viewIcons.waiting", "desktop.hideFromView", "desktop.restore.skipped", "desktop.restore.skippedBody", "desktop.fence.createHere", "desktop.area.addWidget", "desktop.fence.fromSelection", "desktop.fence.removed", "desktop.undo.line", "desktop.undo.rename", "desktop.undo.copy", "desktop.undo.move", "desktop.undo.newFolder", "desktop.undo.delete", "desktop.undo.shortcut", "desktop.undo.new", "desktop.thing.remove", "desktop.thing.show", "desktop.thing.free", "desktop.thing.onlyFree", "desktop.thing.full", "desktop.thing.away", "desktop.thing.offline", "desktop.thing.battery", "desktop.thing.batteryLow", "desktop.thing.low", "desktop.thing.charging", "desktop.thing.bluetoothOff", "desktop.thing.tip.free", "desktop.thing.tip.used", "desktop.thing.tip.usedFull", "desktop.thing.tip.battery", "desktop.thing.tip.batteryLow", "desktop.thing.tip.batteryCharging", "desktop.thing.tip.state", "desktop.thing.tip.unread", "desktop.thing.notOpened"],
+  "$englishOnly": ["desktop.menu.sortBy", "desktop.menu.sort.name", "desktop.menu.sort.size", "desktop.menu.sort.type", "desktop.menu.sort.date", "desktop.menu.refresh", "desktop.menu.view", "desktop.icons.size", "desktop.icons.large", "desktop.icons.medium", "desktop.icons.small", "desktop.icons.layout", "desktop.icons.textBelow", "desktop.icons.textBeside", "desktop.icons.iconOnly", "desktop.icons.autoArrange", "desktop.tip.location", "desktop.tip.type", "desktop.tip.size", "desktop.tip.modified", "desktop.tip.created", "desktop.viewIcons.placeNew", "desktop.viewIcons.waiting", "desktop.hideFromView", "desktop.restore.skipped", "desktop.restore.skippedBody", "desktop.fence.createHere", "desktop.area.addWidget", "desktop.fence.fromSelection", "desktop.fence.removed", "desktop.undo.line", "desktop.undo.rename", "desktop.undo.copy", "desktop.undo.move", "desktop.undo.newFolder", "desktop.undo.delete", "desktop.undo.shortcut", "desktop.undo.new", "desktop.thing.remove", "desktop.thing.show", "desktop.thing.free", "desktop.thing.onlyFree", "desktop.thing.full", "desktop.thing.away", "desktop.thing.offline", "desktop.thing.battery", "desktop.thing.batteryLow", "desktop.thing.low", "desktop.thing.charging", "desktop.thing.bluetoothOff", "desktop.thing.tip.free", "desktop.thing.tip.used", "desktop.thing.tip.usedFull", "desktop.thing.tip.battery", "desktop.thing.tip.batteryLow", "desktop.thing.tip.batteryCharging", "desktop.thing.tip.state", "desktop.thing.tip.unread", "desktop.thing.notOpened", "desktop.thing.wifiOff", "desktop.thing.noWifi", "desktop.thing.notSaved", "desktop.thing.joining", "desktop.thing.connect", "desktop.thing.disconnect", "desktop.thing.tip.signal", "desktop.thing.notJoined", "desktop.thing.notDisconnected"],
   "desktop.icons.size": "Desktop icon size",
   "desktop.icons.large": "Large icons",
   "desktop.icons.medium": "Medium icons",
@@ -70,5 +70,14 @@
   "desktop.thing.tip.state": "State: {state}",
   "desktop.thing.tip.unread": "Could not be read now",
   "desktop.thing.notOpened": "{name} did not open: {why}",
-  "desktop.thing.show": "Show as desktop icon"
+  "desktop.thing.show": "Show as desktop icon",
+  "desktop.thing.wifiOff": "Wi-Fi off",
+  "desktop.thing.noWifi": "No Wi-Fi",
+  "desktop.thing.notSaved": "Not saved",
+  "desktop.thing.joining": "Joining…",
+  "desktop.thing.connect": "Connect",
+  "desktop.thing.disconnect": "Disconnect",
+  "desktop.thing.tip.signal": "Signal: {bars} of {most}",
+  "desktop.thing.notJoined": "Could not connect to {name}",
+  "desktop.thing.notDisconnected": "Could not disconnect from {name}"
 }

@@ -1,6 +1,9 @@
 using Themia.App.Widgets;
+using Themia.Core.Localization;
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Devices;
 
 namespace Themia.Widget.DesktopItem;
 
@@ -17,7 +20,25 @@ internal sealed partial class DesktopItemView : IWidgetSample
 
     public async Task ShowSampleAsync()
     {
-        ShowOwn(config => config.Target = LaunchTargets.ShellTarget("Personal"));
+        // [S-23223] Each tile draws what it makes: an icon that stands for a thing a made-up one of its kind, never this PC's.
+        switch (_config.Thing?.Kind)
+        {
+            case DeskThingKind.Drive:
+                ShowDrive(new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Ready, Total: 8_000_000_000_000, Free: 3_100_000_000_000, Share: @"\\nas\media"));
+                break;
+            case DeskThingKind.Bluetooth or DeskThingKind.Battery:
+                ShowDevice("Headphones", BluetoothDeviceKind.Audio, connected: true, 80);
+                break;
+            case DeskThingKind.Wifi:
+                ShowWifi(WifiRadio.On, new WifiNetwork("Home", Connected: true, Bars: 4));
+                break;
+            case DeskThingKind.Adapter:
+                ShowAdapter("Ethernet", AdapterMedium.Ethernet, connected: true);
+                break;
+            default:
+                ShowOwn(config => config.Target = LaunchTargets.ShellTarget("Personal"));
+                break;
+        }
 
         // A picture is taken at once: the location's icon (the shell's, cached once fetched) is in it.
         await _iconLoad.ConfigureAwait(true);
@@ -33,4 +54,31 @@ internal sealed partial class DesktopItemView : IWidgetSample
         _fixture.Rest(null);
         Changed();
     }
+
+    /// <summary>[S-21760] Draw the icon of a made-up drive, never one of this PC's.</summary>
+    private void ShowDrive(DriveEntry drive) => ShowThing(DeskThings.Of(Strings.Current, drive), thing => DeskThings.Drive(Strings.Current, thing, [drive], read: true));
+
+    /// <summary>[S-21760] Draw the icon of a made-up device.</summary>
+    private void ShowDevice(string name, BluetoothDeviceKind kind, bool connected, int? battery)
+    {
+        var device = new BluetoothDeviceEntry(name, "sample-device", connected, kind, battery);
+        ShowThing(DeskThings.Of(device), thing => DeskThings.Bluetooth(Strings.Current, thing, new BluetoothSnapshot(BluetoothStatus.Ok, [device])));
+    }
+
+    /// <summary>[S-23220] Draw the icon of a made-up Wi-Fi network.</summary>
+    private void ShowWifi(WifiRadio radio, WifiNetwork network)
+        => ShowThing(DeskThings.Of(network), thing => DeskThings.Wifi(Strings.Current, thing, new NetworkLinksSnapshot(NetworkLinksStatus.Ok, radio, [network], [])));
+
+    /// <summary>[S-23220] Draw the icon of a made-up network adapter.</summary>
+    private void ShowAdapter(string name, AdapterMedium medium, bool connected)
+    {
+        var adapter = new NetworkAdapterEntry("sample-adapter", name, medium, connected);
+        ShowThing(DeskThings.Of(adapter), thing => DeskThings.Adapter(Strings.Current, thing, new NetworkLinksSnapshot(NetworkLinksStatus.Ok, WifiRadio.On, [], [adapter])));
+    }
+
+    private void ShowThing(DeskThing thing, Func<DeskThing, DeskThingFace> face) => ShowOwn(config =>
+    {
+        config.Thing = thing;
+        _heldFace = face(thing);
+    });
 }

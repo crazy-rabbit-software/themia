@@ -8,7 +8,7 @@ using Themia.Sdk.WinUI;
 namespace Themia.Widget.DesktopItem;
 
 /// <summary>
-/// [S-21760]..[S-21763] An own icon that stands for a live thing (a drive, a device): the feed of its kind, watched while the
+/// [S-21760]..[S-21763] An own icon that stands for a live thing (a drive, a device, a network): the feed of its kind, watched while the
 /// icon is on a view that is shown and at the cadence of the same thing's card, and the face it draws from that feed's last
 /// record (<see cref="DeskThings"/>). Everything else about it is an own icon's.
 /// </summary>
@@ -60,6 +60,11 @@ internal sealed partial class DesktopItemView
             _thingWatches.Add(_host.Drives.Watch(ticker, OnThingChanged));
         }
 
+        if (of.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter)
+        {
+            _thingWatches.Add(_host.Networks.Watch(ticker, OnThingChanged));
+        }
+
         if (of.Kind == DeskThingKind.Bluetooth || (of.Kind == DeskThingKind.Battery && !of.Chosen))
         {
             _thingWatches.Add(_host.Bluetooth.Watch(ticker, signal: false, OnThingChanged));
@@ -85,6 +90,8 @@ internal sealed partial class DesktopItemView
             DeskThingKind.Drive => DeskThings.Drive(locale, thing, _host.Drives.Drives, _host.Drives.HasValue),
             DeskThingKind.Bluetooth => DeskThings.Bluetooth(locale, thing, _host.Bluetooth.Last),
             DeskThingKind.Battery => DeskThings.Battery(locale, thing, _host.DeviceBatteries.Last),
+            DeskThingKind.Wifi => DeskThings.Wifi(locale, thing, _host.Networks.Last),
+            DeskThingKind.Adapter => DeskThings.Adapter(locale, thing, _host.Networks.Last),
             _ => throw new InvalidOperationException($"no face for a desktop icon of a {thing.Kind}"),
         };
         return DeskThings.Kept(face, _faceOf == (thing.Kind, thing.Id) ? _face : null);
@@ -126,10 +133,10 @@ internal sealed partial class DesktopItemView
         }
     }
 
-    /// <summary>What its list says the device is, as the list draws it; null for a drive.</summary>
+    /// <summary>What its list says the device is, as the list draws it; null for any other thing.</summary>
     private DeviceKind? KindNow(DeskThing thing) => thing.Kind switch
     {
-        DeskThingKind.Drive => null,
+        _ when !thing.IsDevice => null,
         _ when _heldFace is not null => thing.Device,
         DeskThingKind.Bluetooth => DeskThings.KindOf(thing, _host.Bluetooth.Last),
         _ => DeskThings.KindOf(thing, _host.DeviceBatteries.Last),

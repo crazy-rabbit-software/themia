@@ -43,6 +43,12 @@ public enum DeskIconKind
 
     /// <summary>[S-21760] An own icon that stands for a device; opening it opens Windows' devices page.</summary>
     OwnDevice,
+
+    /// <summary>[S-23220] An own icon that stands for a saved Wi-Fi network; its value is the network's name.</summary>
+    OwnWifi,
+
+    /// <summary>[S-23220] An own icon that stands for a network adapter; opening it opens Windows' network page.</summary>
+    OwnAdapter,
 }
 
 /// <summary>
@@ -61,7 +67,7 @@ public sealed record DeskIcon(string Key, DeskIconKind Kind, string Value, strin
     public bool Own => Kind is not (DeskIconKind.Item or DeskIconKind.ShellItem);
 
     /// <summary>[S-21760] Whether it stands for a live thing: taking it away is worded so, never as deleting the thing.</summary>
-    public bool Thing => Kind is DeskIconKind.OwnDrive or DeskIconKind.OwnDevice;
+    public bool Thing => Kind is DeskIconKind.OwnDrive or DeskIconKind.OwnDevice or DeskIconKind.OwnWifi or DeskIconKind.OwnAdapter;
 
     /// <summary>
     /// The file-system path it stands for in a file operation (the clipboard, a drag): a desktop item's
@@ -102,7 +108,13 @@ public sealed record DeskIcon(string Key, DeskIconKind Kind, string Value, strin
         {
             var place = Themia.Sdk.Devices.DeskThings.Target(thing);
             return !thing.Chosen ? new DeskIcon(key, DeskIconKind.OwnWaiting, string.Empty, string.Empty, false, false, config.ClickMode)
-                : new DeskIcon(key, thing.Kind == DeskThingKind.Drive ? DeskIconKind.OwnDrive : DeskIconKind.OwnDevice, place, place, Opens: true, false, config.ClickMode);
+                : thing.Kind switch
+                {
+                    DeskThingKind.Drive => new DeskIcon(key, DeskIconKind.OwnDrive, place, place, Opens: true, false, config.ClickMode),
+                    DeskThingKind.Wifi => new DeskIcon(key, DeskIconKind.OwnWifi, thing.Id, place, Opens: true, false, config.ClickMode),
+                    DeskThingKind.Adapter => new DeskIcon(key, DeskIconKind.OwnAdapter, place, place, Opens: true, false, config.ClickMode),
+                    _ => new DeskIcon(key, DeskIconKind.OwnDevice, place, place, Opens: true, false, config.ClickMode),
+                };
         }
 
         if (config.Layout is { } layout)
@@ -141,7 +153,9 @@ public readonly record struct DeskOpen(string Key, string? Launch, bool Layout);
 /// <param name="CanEditLayout">The app layout editor can open.</param>
 /// <param name="ClipboardHasFiles">Files are on the clipboard (Paste into a folder icon).</param>
 /// <param name="CanEject">[S-21763] The one icon selected stands for a removable drive that is there.</param>
-public readonly record struct DeskMenuFacts(bool CanEmptyBin, bool CanEditLayout, bool ClipboardHasFiles, bool CanEject = false);
+/// <param name="CanConnect">[S-23222] The one icon selected stands for a Wi-Fi network that can be connected to now.</param>
+/// <param name="CanDisconnect">[S-23222] It stands for the Wi-Fi network this PC is on.</param>
+public readonly record struct DeskMenuFacts(bool CanEmptyBin, bool CanEditLayout, bool ClipboardHasFiles, bool CanEject = false, bool CanConnect = false, bool CanDisconnect = false);
 
 /// <summary>
 /// [S-5582] The menu for a selection of desktop icons: its lines (the icon row's commands among them,
@@ -264,6 +278,11 @@ public static class DesktopCommands
             if (thing.Kind == DeskIconKind.OwnDrive && facts.CanEject)
             {
                 lines.Add(new(FileCommand.Eject));
+            }
+
+            if (thing.Kind == DeskIconKind.OwnWifi && (facts.CanConnect || facts.CanDisconnect))
+            {
+                lines.Add(new(facts.CanConnect ? FileCommand.Connect : FileCommand.Disconnect));
             }
 
             lines.Add(new(thing.Kind == DeskIconKind.OwnDrive ? FileCommand.Properties : FileCommand.IconProperties));

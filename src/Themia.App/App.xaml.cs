@@ -49,6 +49,7 @@ public partial class App : Application
         Themia.Sdk.AudioDevices.Install(() => Services.AppServices.Lists.Outputs());
         Themia.Sdk.Devices.BluetoothList.Install(() => Services.AppServices.Lists.Bluetooth(), told => Services.Devices.BluetoothDeviceService.Shared.Listen(told));
         Themia.Sdk.Devices.DeviceBatteryList.Install(() => Services.AppServices.Lists.Batteries(), told => Services.Devices.DeviceBatteryService.Shared.Listen(told));
+        Themia.Sdk.Devices.NetworkLinkList.Install(() => Services.AppServices.Lists.Networks(), told => Services.Devices.NetworkLinkService.Shared.Listen(told));
         Themia.Sdk.GpuAdapters.Install(() => Services.AppServices.Lists.Adapters());
         // [S-14961] The machine the hub reads (the sample PC's under a render's --machine sample), this PC's without a hub.
         Themia.Sdk.AdapterList.Install(() => Services.AppServices.System?.Adapters() ?? Services.NetworkAdapterWalk.Now(), Services.NetworkAdapterWalk.Watch);

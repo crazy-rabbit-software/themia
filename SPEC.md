@@ -15326,6 +15326,27 @@ module's `FenceTests`.
 - **[S-21767]** **"Show as desktop icon"** (`DeskThingLines`) in the item menu of the lists of drives, Bluetooth devices and device
   batteries, and in the menu of the card of one drive or one Bluetooth device: the thing's icon at the next free cell of the icon grid of the view that list is on, placed by the one placement
   path and undone as one step (`IDesktopItems.ShowThing`). Tests `DesktopIconKindTests.S21767_`.
+- **[S-23220]** **An icon that stands for a network** (owner, 2026-12-25: "additional widgets that basically look like the desktop icons
+  themselves / have the same sizes as them and show other stuff like a bluetooth device or a wifi network or a network drive"): two more
+  kinds of thing ([S-21760]), a Wi-Fi network Windows has saved (known by its profile's name, matched exactly) and a network adapter (known by
+  its id, so a rename is still it). A drive's icon stands for a network drive too. Both read the host's one feed (`INetworkLinks`,
+  `NetworkLinkService`): read when Windows says a connection changed and every 30 s for the signal, only while such an icon is shown.
+  Nothing it calls makes Windows ask for the location, so which networks are in range is not known and not claimed. Tests
+  `DeskNetworksTests.S23220_`.
+- **[S-23221]** **What it says**: a Wi-Fi network this PC is on "Connected", its signal as Windows' own bars (of 5) as its level and in the tip;
+  "Connecting…" while Windows is at it; else, faded, why not: "Not connected", "Wi-Fi off", "No Wi-Fi", "Not saved" (Windows forgot it), in
+  short "Offline". An adapter "Connected" or "Not connected", under the name Windows gives it. A failed read keeps the last. Tests
+  `DeskNetworksTests.S23221_`.
+- **[S-23222]** **What it opens and its menu**: opening a saved Wi-Fi network this PC is not on connects to it; opened while connected, on its
+  way, with Wi-Fi off or among several it opens Windows' Wi-Fi page, an adapter Windows' network page. The menu of a Wi-Fi network has
+  Connect or Disconnect, whichever can be done now, and else what a device's has ([S-21763]). A connection asked for here that does
+  not come about is said in a notice; one of Windows' own attempts is not. Tests `DeskNetworksTests.S23222_`, `DesktopCommandsTests.S23222_`.
+- **[S-23223]** **Wi-Fi icon and LAN icon in the gallery**: two more tiles of the kind `desktopItem` ([S-21766]), each asking on its page
+  which one: the saved Wi-Fi networks, or the adapters, by name; a chosen one that is gone stays offered. All four
+  tiles stand on Devices & power, each drawing a made-up thing of its kind. The rows of Network adapters
+  have "Show as desktop icon" ([S-21767]). Tests `ThingMenuTests.S23223_`.
+- **[S-23224]** **A network's picture** is a drawn one, as a device's ([S-21775]): a router, a cable's plug, a SIM card, a globe for any other (a
+  VPN's). What it last ran over is remembered, so one that is gone keeps it. Tests `DeskNetworksTests.S23224_`.
 - **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
   the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), and nothing moves when the
   thing goes away or comes back. The fact is drawn as the name is: `WallpaperLabel` on the wallpaper, the fence's inks in one, in
