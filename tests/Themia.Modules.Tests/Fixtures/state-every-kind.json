@@ -841,7 +841,12 @@
             "cadence": 2,
             "shuffle": false,
             "seed": 1,
-            "hiddenParts": []
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {

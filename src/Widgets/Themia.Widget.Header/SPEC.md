@@ -14,7 +14,7 @@ Owning files: everything in this folder. Debug states: `sample`, `plain` (with a
   Fluent glyph, or none, as a new one) and a caption (`caption`, a date, a note; none by default). Where it lies
   across its strip is the widget's alignment ([S-6581]: start, middle, end). Load repair keeps each text
   one line of at most 80 characters and drops a glyph that is not one private-use character.
-- **[S-9601]** Drawn as [S-21300]..[S-21304] says: the lists' own title bar at 30 high, a heading from 40. 300 x 40 when
+- **[S-9601]** Drawn as [S-21300]..[S-21304] says: the lists' own title bar at 30 high, a heading in a higher card. 300 x 40 when
   new, whatever it says; any size after. The same joined to the cards under it or alone ([S-12483]). `HeaderText` says what it
   shows; `HeaderView` builds the bar from the head base and nothing of its own. Test `HeaderTests.S9601_`.
 - **[S-9602]** Its page: Title and Caption, each typed in place in its box (owner, 2026-11-19: "the title and
@@ -41,15 +41,15 @@ Owning files: everything in this folder. Debug states: `sample`, `plain` (with a
 
 ## Its face
 
-- **[S-21300]** **Three cells high it is the lists' title bar** (`HeaderArrangement.Bar`, 30): drawn by the head base itself (`HeadFrame`),
+- **[S-21300]** **It is the text of every title bar, and larger only in a higher card** (owner, 2026-12-25, WR-194): 14 semibold up to 50 high, from 54 up to 28, from 78 up to 40, from 120 up to 68, from 160
+  up to 96 (`HeaderArrangement.Caps`), in the middle of its height. One step down until the title stands whole, in two lines from 40 high and three from 100; it is cut
+  after a word only where 12 does not hold it. **Three cells high it is the lists' title bar** (`HeaderArrangement.Bar`, 30): drawn by the head base itself (`HeadFrame`),
   so its height, type, inset and hairline are the lists' by construction; under 100 wide, or with a title too long for the bar's type, its
   own line with the bar's hairline. A scaled card's box is its size divided by the scale: from 24 high it has the bar's form, from 36 the heading's
-  (`BarFrom`, `HeadingFrom`), so a step of the scale turns neither into the other. From 40 high it is a heading a step up (20), without a line, from 100 a title of up to 28 in two
-  lines; it never grows past 28. One step down until the title stands whole; one too long for its line at 12 wraps from 40 high, and is cut
-  after a word only where its lines do not fit.
-- **[S-21301]** **What goes with the title** (the place's city, then the caption) stands at the line's end where it stands whole, from 60
-  high under the title, from 100 in the lines it takes.
-- **[S-21302]** **A picked icon** is 16 before the title from 130 wide, however long the title is, at every height; a narrower box keeps its title to the width it
+  (`BarFrom`, `HeadingFrom`), so a step of the scale turns neither into the other. Tests `WordArrangementTests.S21300_`.
+- **[S-21301]** **What goes with the title** (the place's city, then the caption) stands at the line's end where it stands whole, else under the title in one line. A larger title
+  never costs it: the title takes the largest step beside which most of it stands. Test `WordArrangementTests.S21301_`.
+- **[S-21302]** **A picked icon** is 16 before the title, 32 from a title of 28, from 130 wide, however long the title is, at every height; a narrower box keeps its title to the width it
   has beside the glyph at 130, so the glyph's coming takes no word. To 40 wide it stands alone where the title does not stand whole. In a box under 20 it is
   as much smaller, 2 off every edge. A new header has none. The lists' bar takes it too (`HeadView.Lead`).
 - **[S-21303]** **A name is written once.** That is data, never layout: a header hears of no neighbour. A ready-made group places no

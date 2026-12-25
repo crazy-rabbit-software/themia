@@ -33,19 +33,20 @@ public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemLi
     /// <summary>[S-22063] Every item list's stored key, as <see cref="IconLayout"/>.</summary>
     public DesktopIconSize IconSize { get; set; } = DesktopIconSize.Medium;
 
-    /// <summary>[S-22063] List and Table: a cell of a Grid says who it is from and not what it says. A stored Grid draws the List.</summary>
+    /// <summary>[S-22063] The List alone, two lines or one (<see cref="Density"/>): a cell of a Grid says who it is from and not what it says, and
+    /// a table's columns cut both. A stored one of either draws the List.</summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
 
-    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Table);
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List);
 
-    /// <summary>[S-16952] A table's column titles.</summary>
+    /// <summary>Every item list's stored key; no table is offered.</summary>
     public bool ColumnTitles { get; set; } = true;
 
-    /// <summary>[S-16946] The parts left out: none on a new list ([S-22060]: the app's name stands before the age).</summary>
+    /// <summary>[S-16946] The parts left out: none on a new list.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> HiddenParts { get; set; } = [];
 
-    /// <summary>[S-16950] The parts' order: a table's columns.</summary>
+    /// <summary>[S-16950] The parts' order.</summary>
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 

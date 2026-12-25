@@ -14,11 +14,11 @@ public sealed class ElementsTests
     [Fact]
     public void S10100_a_copy_keeps_everything_and_is_a_config_of_its_own()
     {
-        var config = new TextElementConfig { Text = "a\nb", Weight = TextWeight.Regular, Headline = false };
+        var config = new TextElementConfig { Text = "a\nb", Weight = TextWeight.Semibold };
         var copy = (TextElementConfig)config.Clone();
 
         Assert.NotSame(config, copy);
-        Assert.Equal((config.Text, config.Weight, config.Headline), (copy.Text, copy.Weight, copy.Headline));
+        Assert.Equal((config.Text, config.Weight), (copy.Text, copy.Weight));
     }
 
     [Fact]
@@ -31,7 +31,7 @@ public sealed class ElementsTests
     }
 
     [Fact]
-    public void S21288_its_settings_are_the_words_in_several_lines_the_weight_and_the_headline()
+    public void S21288_its_settings_are_the_words_in_several_lines_and_the_weight()
     {
         var config = new TextElementConfig { Text = "a" };
         var saved = 0;
@@ -43,7 +43,7 @@ public sealed class ElementsTests
         words.Done("a\r\nb");
         Assert.Equal("a\nb", config.Text);
         Assert.Single(menu.Lines.OfType<SettingsChoice>());
-        Assert.Single(menu.Lines.OfType<SettingsToggle>());
+        Assert.Empty(menu.Lines.OfType<SettingsToggle>());
         Assert.Equal(1, saved);
     }
 
@@ -67,12 +67,25 @@ public sealed class ElementsTests
     [Fact]
     public void S16431_without_words_it_says_its_name_and_to_add_them()
     {
-        var none = TextElementView.Said(new TextElementConfig());
-        var some = TextElementView.Said(new TextElementConfig { Text = "Zurich" });
+        var none = TextElementView.Said(new TextElementConfig(), barred: true, gaveWay: false);
+        var some = TextElementView.Said(new TextElementConfig { Text = "Zurich" }, barred: false, gaveWay: false);
 
         Assert.True(none.Unset);
-        Assert.Equal(["Text", "Add your words"], none.Lines);
+        Assert.Contains("Add your words", none.Lines);
         Assert.False(some.Unset);
         Assert.Equal(["Zurich"], some.Lines);
+    }
+
+    [Fact]
+    public void S21283_the_first_line_is_the_title_bar_and_the_body_says_the_rest()
+    {
+        var config = new TextElementConfig { Text = "Back at 14:00\nLunch\nAsk Sam" };
+        Assert.Equal(["Lunch", "Ask Sam"], TextElementView.Said(config, barred: true, gaveWay: false).Lines);
+
+        // Without the bar every line is alike; where a low card has no room for it, the first stays its title.
+        var hidden = TextElementView.Said(config, barred: false, gaveWay: false);
+        Assert.Equal((3, false), (hidden.Lines.Count, hidden.Headed));
+        var low = TextElementView.Said(config, barred: false, gaveWay: true);
+        Assert.Equal((3, true), (low.Lines.Count, low.Headed));
     }
 }

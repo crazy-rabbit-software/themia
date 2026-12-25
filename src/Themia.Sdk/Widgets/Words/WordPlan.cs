@@ -256,35 +256,6 @@ public static class WordRules
         string At(int words) => text[..ends[words - 1]].TrimEnd('.', ',', ';', ':', '-', ' ', '\u2026') + "\u2026";
     }
 
-    /// <summary>
-    /// [S-21281] The narrowest width that keeps <paramref name="text"/> in as many lines as <paramref name="width"/> gives it: its
-    /// lines come out about as long as one another.
-    /// </summary>
-    public static double Balanced(string text, TypeStep step, double width, WordMeasure measure)
-    {
-        ArgumentNullException.ThrowIfNull(measure);
-        var lines = measure(text, step, width).Lines;
-        if (lines < 2)
-        {
-            return width;
-        }
-
-        var (low, high) = (0.0, width);
-        while (high - low > 1)
-        {
-            var middle = Math.Ceiling((low + high) / 2);
-            if (middle >= high)
-            {
-                break;
-            }
-
-            var box = measure(text, step, middle);
-            (low, high) = !box.Broken && box.Lines <= lines ? (low, middle) : (middle, high);
-        }
-
-        return high;
-    }
-
     /// <summary>Where each word of <paramref name="text"/> ends in it.</summary>
     private static IEnumerable<int> Ends(string text)
     {

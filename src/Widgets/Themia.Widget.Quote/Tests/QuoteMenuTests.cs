@@ -9,7 +9,7 @@ using Xunit;
 
 namespace Themia.Widget.Quote.Tests;
 
-/// <summary>[S-1502] The quote widget's options on its page: the list, the author switch, the shuffle, the cadence.</summary>
+/// <summary>[S-1502] The quote widget's options on its page: the list, the shuffle, the cadence.</summary>
 public sealed class QuoteMenuTests
 {
     private int _saves;
@@ -27,7 +27,7 @@ public sealed class QuoteMenuTests
     private SettingsLine Quotes(QuoteConfig config) => Build(config).Lines[0];
 
     [Fact]
-    public void S1502_appearance_then_quotes_author_shuffle_and_refresh()
+    public void S1502_quotes_shuffle_and_refresh()
     {
         var lines = Build(Two());
 
@@ -35,9 +35,8 @@ public sealed class QuoteMenuTests
             [QuoteStr.WidgetsC_Quote_Settings_Quotes.Text(), QuoteStr.Quote_Shuffle.Text(), Str.Common_Refresh.Text()],
             lines.Lines.Where(l => !l.IsSeparator).Select(l => l.Text));
 
-        // [S-19003] Who said it and what comes next are its parts, in the Details card.
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), lines.StyleLines[0].Text);
-        Assert.Equal([QuoteStr.WidgetsC_Quote_Settings_ShowAuthor_Label.Text(), QuoteStr.Quote_Next.Text()], lines.StyleLines[0].Children!.Select(l => l.Text));
+        // [S-21290] One look: the author is the title bar's, hidden with it.
+        Assert.Empty(lines.StyleLines);
     }
 
     [Fact]
@@ -120,23 +119,10 @@ public sealed class QuoteMenuTests
     }
 
     [Fact]
-    public void S21294_what_comes_next_is_a_switch_on_by_default()
-    {
-        var config = Two();
-        var next = Assert.IsType<SettingsToggle>(Build(config).StyleLines[0].Children!.Single(l => l.Text == QuoteStr.Quote_Next.Text()));
-        Assert.True(next.On);
-        next.Action!();
-
-        Assert.Equal([QuotePart.Next], config.HiddenParts);
-        config.Quotes.RemoveAt(1);
-        Assert.False(config.Offers(QuotePart.Next));
-    }
-
-    [Fact]
     public void S11306_it_has_no_lines_setting()
     {
         Assert.Null(typeof(QuoteConfig).GetProperty("Lines"));
-        Assert.Single(Build(Two()).StyleLines);
+        Assert.Empty(Build(Two()).StyleLines);
     }
 
     [Fact]

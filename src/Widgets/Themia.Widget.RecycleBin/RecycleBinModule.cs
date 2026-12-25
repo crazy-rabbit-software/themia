@@ -6,6 +6,8 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Widget.RecycleBin;
 
@@ -13,7 +15,7 @@ using Themia.Widget.RecycleBin;
 
 namespace Themia.Widget.RecycleBin;
 
-/// <summary>[S-4860] The Recycle Bin: how much it holds and what makes it so large, with Empty. SPEC.md beside this file.</summary>
+/// <summary>[S-4860] The Recycle Bin: how full it is, with Empty. SPEC.md beside this file.</summary>
 public sealed class RecycleBinModule : IWidgetModule
 {
     /// <summary>[S-2034] What a click on the card opens ([S-2000]).</summary>
@@ -30,8 +32,8 @@ public sealed class RecycleBinModule : IWidgetModule
         Label = RecycleBinStr.WidgetsC_Location_RecycleBin.Local(),
         Description = RecycleBinStr.RecycleBin_Desc.Local(),
         Glyph = Glyphs.RecycleBin,
-        Sizing = _ => BinCard.Sizing,
-        Traits = WidgetTraits.HasItems,
+        Sizing = config => HeadLayout.Over(MeterLayout.Natural, ((RecycleBinConfig)config).Head),
+        Traits = WidgetTraits.None,
         Add = new(AddFolderId.Files, 0, 3),
     };
 

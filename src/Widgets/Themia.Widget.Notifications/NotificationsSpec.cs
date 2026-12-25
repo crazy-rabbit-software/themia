@@ -12,7 +12,7 @@ namespace Themia.Widget.Notifications;
 /// <summary>
 /// [S-4400] [S-16970] Windows' notification list on the item base ([S-16940]; owner, 2026-11-23: "notifications and upcoming
 /// meetings should get the same base widget as the bluetooth and drive devices"): a notification as an item, its app's icon
-/// the lead, its title, its body the subtitle, when it came the end (the kit's compact age), its app's name the note; newest
+/// the lead, its title, its body the subtitle, when it came the end (the kit's compact age); its app is its icon, in words only in a heading; newest
 /// first, or together by app (the app with the newest first); its actions.
 /// </summary>
 public static class NotificationsSpec
@@ -30,7 +30,7 @@ public static class NotificationsSpec
     public const string ClearAppId = "clearApp";
 
     /// <summary>[S-16970] The parts a notification has, in its own order.</summary>
-    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.Note, ItemPart.End];
+    public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Lead, ItemPart.Title, ItemPart.Subtitle, ItemPart.End];
 
     public static KitSpec Spec { get; } = new(
         KitRowLook.Line,
@@ -62,21 +62,12 @@ public static class NotificationsSpec
     private static KitItem Kit(NotificationItem item)
         => new(Id(item), item.Title, When: KitWhen.Instant(item.Arrived), Search: $"{item.Title} {App(item)} {item.Body}");
 
-    /// <summary>[S-22067] The table of what a notification says there: its title, when, its message (cut from 96; the title is cut to 60 before it leaves) and its app.</summary>
-    public static IReadOnlyList<ItemField> Fields { get; } =
-    [
-        new(ItemPart.Title) { Least = 60 },
-        new(ItemPart.End, Right: true),
-        new(ItemPart.Subtitle) { Least = 96 },
-        new(ItemPart.Note),
-    ];
-
     /// <summary>
     /// [S-22067] The list's rows: the notifications newest first, or <paramref name="byApp"/> under a heading for each app
     /// (<see cref="Sections"/>), the item that opens an app's rest after its newest, an app as one item where the list is too low. A
     /// <paramref name="query"/> folds nothing, for what it finds must be there to find; its headings stand over the first found and count the found.
     /// </summary>
-    /// <param name="height">The list's height; a table's is no matter (infinite), for its column of ages has no place for an app's count.</param>
+    /// <param name="height">The list's height.</param>
     public static IReadOnlyList<NotificationRow> Rows(IReadOnlyList<NotificationItem> items, bool byApp, IReadOnlySet<string> open, double height, string query, Locale locale)
     {
         ArgumentNullException.ThrowIfNull(items);
@@ -135,7 +126,7 @@ public static class NotificationsSpec
             return Themia.Sdk.Items.Item.ControlRow(row.Kit.Id, row.Kit.Title);
         }
 
-        var lines = new ItemLines { Lead = ItemLeadKind.Picture, KeepsLead = true };
+        var lines = new ItemLines { Lead = config.Drawn() == ItemDensity.Regular ? ItemLeadKind.Picture : ItemLeadKind.Mark, KeepsLead = true };
         if (row.Newest is { } newest)
         {
             var title = ItemFact.Of(Title(newest));
@@ -161,7 +152,7 @@ public static class NotificationsSpec
 
     /// <summary>
     /// [S-22060] [S-16970] A notification as the shared list item at <paramref name="now"/>, in the item size <paramref name="config"/> draws: its
-    /// title (else its app's name), its message, its app and how long ago. The app's icon leads; its tooltip says what a click does.
+    /// title (else its app's name), its message and how long ago, the same in every card. The app's icon leads; its tooltip says what a click does.
     /// </summary>
     /// <param name="iconless">Whether Windows gave its app no icon: then there is no picture to lead with ([S-22062]).</param>
     /// <param name="heading">The heading over it, the first of its app ([S-22067]).</param>
@@ -171,8 +162,6 @@ public static class NotificationsSpec
         ArgumentNullException.ThrowIfNull(config);
         var (app, title, body) = (App(item), Title(item), Message(item));
 
-        // The app is named once: not beside a title that is its name, nor under its heading, nor where the user left it out.
-        var named = config.ByApp || config.HiddenParts.Contains(ItemPart.Note) || string.Equals(app, title, StringComparison.Ordinal) ? string.Empty : app;
         var message = config.HiddenParts.Contains(ItemPart.Subtitle) ? null : ItemFact.Of(body);
         var age = ItemEnd.Age(locale, item.Arrived, now);
         return new Item(
@@ -181,19 +170,22 @@ public static class NotificationsSpec
             new ItemLead(Glyphs.Bell, Key: iconless || item.AppId.Length == 0 ? null : item.AppId),
             body,
             age,
-            Note: config.ByApp ? string.Empty : app,
             Tooltip: NotificationsStr.Panels_Notifications_Open.Format(locale, ("app", app)))
         {
-            Lines = Lines(config.Drawn(), message, ItemFact.Of(named, ColourRole.TextTertiary), config.ByApp) with { Before = ItemLines.Context(named) },
+            Lines = Lines(config.Drawn(), message, iconless || item.AppId.Length == 0),
             Heading = heading,
         };
     }
 
-    /// <summary>[S-22060] The lines of a notification in <paramref name="density"/>; [S-22061] in a wide card its message beside its title over its app.</summary>
-    private static ItemLines Lines(ItemDensity density, ItemFact? message, ItemFact? app, bool grouped)
+    /// <summary>
+    /// [S-22060] [S-22721] The lines of a notification in <paramref name="density"/>, the same in every card: its app's icon stands beside the name in a narrow one
+    /// too ([S-22062]: nothing else there tells a mail from a chat), when it came at the end of the first line.
+    /// </summary>
+    private static ItemLines Lines(ItemDensity density, ItemFact? message, bool iconless)
     {
-        // [S-22062] In a narrow card no app is named, so its icon stays to tell a mail from a chat; under its heading it is named.
-        var lines = new ItemLines { Lead = ItemLeadKind.Picture, KeepsLead = !grouped, Wide = new ItemWide(message ?? new ItemFact(string.Empty), app) };
+        // At 16 it is a mark, which stays at every width; at Regular's 32 a picture. No app's icon at all: no column of bells.
+        var lead = iconless ? ItemLeadKind.None : density == ItemDensity.Regular ? ItemLeadKind.Picture : ItemLeadKind.Mark;
+        var lines = new ItemLines { Lead = lead, KeepsLead = true, EndFirst = true };
         return density switch
         {
             ItemDensity.Compact => lines with { Also = message },
@@ -205,6 +197,13 @@ public static class NotificationsSpec
 
     /// <summary>[S-22065] What the title bar says of the list: "10 new"; nothing where there is none.</summary>
     public static string Phrase(int count) => count > 0 ? NotificationsStr.Notifications_Head_New.Plural(count) : string.Empty;
+
+    /// <summary>[S-22722] The title of a bar too narrow for the widget's name and its count: "New" before the "10", the phrase's own word.</summary>
+    public static string Short(Locale locale)
+    {
+        var word = NotificationsStr.Notifications_Head_New.Plural(locale, 10).Replace(LocaleFormat.Integer(locale, 10), string.Empty, StringComparison.Ordinal).Trim();
+        return word.Length > 0 ? char.ToUpperInvariant(word[0]) + word[1..] : word;
+    }
 
     /// <summary>
     /// [S-22066] Whether none is said as the small card's count ("0 new", or its figure alone) in a card <paramref name="width"/> by <paramref name="height"/>:
@@ -297,12 +296,11 @@ public static class NotificationsSpec
         })];
     }
 
-    /// <summary>[S-16970] A notification item's words for its parts: "Title", "Message", "App", "Time".</summary>
+    /// <summary>[S-16970] A notification item's words for its parts: "Title", "Message", "Time".</summary>
     public static string PartName(ItemPart part, Locale locale) => part switch
     {
         ItemPart.Title => NotificationsStr.Notifications_Part_Title.Text(locale),
         ItemPart.Subtitle => NotificationsStr.Notifications_Part_Subtitle.Text(locale),
-        ItemPart.Note => NotificationsStr.Notifications_Part_Note.Text(locale),
         ItemPart.End => NotificationsStr.Notifications_Part_End.Text(locale),
         _ => Strings.Get(locale, Str.Items_Part_Lead),
     };

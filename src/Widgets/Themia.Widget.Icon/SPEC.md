@@ -9,7 +9,7 @@ Owning files: everything in this folder: `IconWidgetModule.cs` (the kind, its mo
 `Samples/` (the star), `Preview/` (Debug renders: `--state sample|picked|named|longname`), `Localization/Locales/` (its own `IconStr`).
 Tests: `Tests/IconTests.cs` (run by `tests/Themia.Modules.Tests`).
 
-- **[S-15010]** **What it shows** is its icon, on a step in the middle of its card, and the name the person gave it, if any ([S-21310]..[S-21312]), 80 square when new. Its colour is the item text's (Appearance › Item text, [S-6540]). It reads nothing, so it is
+- **[S-15010]** **What it shows** is its icon, filling its card, and the name the person gave it, if any ([S-21310]..[S-21312]), 80 square when new. Its colour is the item text's (Appearance › Item text, [S-6540]). It reads nothing, so it is
   never unavailable; it opens nothing, so it lights nothing under the pointer ([S-15004]). At home under Notes &
   tools, after the Header widget ([S-9600]): a decoration the person sets, as a title is.
 - **[S-15011]** **The icon** is its config's (`IconWidgetConfig.Glyph`): one character of the icon font, a Segoe Fluent
@@ -24,11 +24,11 @@ Tests: `Tests/IconTests.cs` (run by `tests/Themia.Modules.Tests`).
 
 ## Its face
 
-- **[S-21310]** **The glyph stands on a step in the middle** (`IconArrangement`): 16, 32 or 48 by the box's short side, 80 square when new.
-  It stops at 48: a larger card is room round it. In a box under 20 (the least card scaled up) it is as much smaller, 2 off every edge.
-- **[S-21311]** **Its name**, where the person gave one, stands under it at 12, as the names of the desktop's icons and of a fence's, cut after
-  a word and whole in the tooltip.
+- **[S-21310]** **The glyph fills the card** (owner, 2026-12-25, WR-194) (`IconArrangement`): all of its short side but the inset, 8 under 100, 12 from there, less in a tiny one (2 at
+  least), in the middle. A larger card never draws it smaller. Tests `WordArrangementTests.S21310_`.
+- **[S-21311]** **Its name**, where the person gave one, stands under it at 12, as the names of the desktop's icons and of a fence's, 6 under the glyph, which fills what that
+  leaves; cut after a word and whole in the tooltip.
 - **[S-21312]** **In a low box the name stands beside the glyph** where both stand whole, from 80 wide and under 70 high; else a low or narrow
-  box has the glyph alone. A named glyph under 60 high is 16 with its name or without, so neither shrinks as the card grows.
+  box has the glyph alone, at most 24, so neither shrinks as the card grows.
 
 Needs a manual pass: its min, natural and max on the live desktop (showcase views, [S-1810]).

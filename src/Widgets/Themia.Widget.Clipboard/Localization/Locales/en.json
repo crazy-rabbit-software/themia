@@ -1,10 +1,9 @@
 {
-  "$englishOnly": ["clipboard.head.entries", "clipboard.readyToPaste"],
+  "$englishOnly": ["clipboard.head.entries"],
   "clipboard.clearHistory": "Clear history",
-  "clipboard.readyToPaste": "Ready to paste",
   "clipboard.head.entries": {
-    "one": "{count} entry",
-    "other": "{count} entries"
+    "one": "{count} item",
+    "other": "{count} items"
   },
   "widgetsA.catalog.clipboard.description": "What you have copied recently",
   "widgetsA.catalog.clipboard.label": "Clipboard",

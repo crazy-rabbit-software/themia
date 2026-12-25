@@ -29,7 +29,7 @@ public sealed class HeadPhraseKindsTests
     public void S22485_a_kind_says_what_its_phrases_figure_is_or_has_none()
     {
         // A kind with a new phrase stands here: its phrase opens with its count, or it is said whole unless the kind names another figure.
-        Assert.Equal(["Bluetooth", "DeviceBatteries", "Email", "Notifications", "Rss", "Tasks"], Saying("Head.CountPhrase("));
+        Assert.Equal(["Bluetooth", "Clipboard", "DeviceBatteries", "Email", "Notifications", "Rss", "Tasks"], Saying("Head.CountPhrase("));
         Assert.Equal(["Calendar", "Drives", "Folder", "Meetings", "Notes", "TopProcesses"], Saying("Head.Phrase = "));
     }
 
@@ -90,8 +90,8 @@ public sealed class HeadPhraseKindsTests
     [Fact]
     public void S22493_a_new_kind_with_a_title_bar_says_something_rolled_up()
     {
-        // These say their name alone rolled up; a new kind does not join them.
-        string[] named = ["AirQuality", "HabitHistory", "HabitTracker", "Moon", "RainNextHour", "Scratchpad", "ScreenTime", "Sun", "VideoStream", "WeatherNow"];
+        // These say their name alone rolled up (a quote's is who said it, a text's its first line); a new kind does not join them.
+        string[] named = ["AirQuality", "HabitHistory", "HabitTracker", "Moon", "Quote", "RainNextHour", "Scratchpad", "ScreenTime", "Sun", "Text", "VideoStream", "WeatherNow"];
         var silent = Saying("IHeaded").Except(Overviews.SelectMany(Saying)).ToList();
         Assert.Empty(silent.Except(named));
     }

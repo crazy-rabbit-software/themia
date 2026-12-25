@@ -6,6 +6,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Text;
 
@@ -30,14 +31,14 @@ public sealed class TextElementModule : IWidgetModule
         Description = TextStr.Text_Desc.Local(),
         Glyph = Glyphs.Font,
         Keywords = ["text", "label", "words", "caption", "note", "title", "design"],
-        Sizing = _ => WidgetSizing.Of(300, 60),
+        Sizing = config => HeadLayout.Over(WidgetSizing.Of(300, 130 - HeadLayout.NaturalBand), ((TextElementConfig)config).Head),
         Traits = WidgetTraits.HasItems | WidgetTraits.OneReadout,
         Add = new(AddFolderId.Notes, 0, 10),
     };
 
     public FrameworkElement CreateView(IWidgetHost host) => new TextElementView();
 
-    /// <summary>[S-21288] The words in a box of several lines, then how they are set: the weight, whether the first line leads.</summary>
+    /// <summary>[S-21288] The words in a box of several lines, then their weight.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);
@@ -48,8 +49,7 @@ public sealed class TextElementModule : IWidgetModule
 
         menu.Lines.Add(menu.Paragraph(Glyphs.Rename, TextStr.Text_Words.Text(), text.Text, typed => text.Text = TextElementConfig.Clean(typed)));
         menu.Lines.Add(Themia.Core.Settings.SettingsLine.Separator);
-        menu.Lines.Add(menu.Choice(null, TextStr.Text_Weight.Text(), [(TextWeight.Semibold, TextStr.Text_Semibold.Text()), (TextWeight.Regular, TextStr.Text_Regular.Text())], text.Weight, weight => text.Weight = weight));
-        menu.Lines.Add(menu.Toggle(null, TextStr.Text_Headline.Text(), text.Headline, on => text.Headline = on));
+        menu.Lines.Add(menu.Choice(Glyphs.Bold, TextStr.Text_Weight.Text(), [(TextWeight.Regular, TextStr.Text_Regular.Text()), (TextWeight.Semibold, TextStr.Text_Semibold.Text())], text.Weight, weight => text.Weight = weight));
     }
 }
 

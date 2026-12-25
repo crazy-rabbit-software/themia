@@ -22,24 +22,6 @@ public interface IRecycleBin
     /// <summary>Show the bin: changes are followed from now on, a missing or stale answer is asked for once. Dispose to stop (twice is once).</summary>
     IDisposable Watch();
 
-    /// <summary>
-    /// [S-21690] The bin's items as last listed, in no order; null before the first answer. A failed listing keeps the last one.
-    /// </summary>
-    IReadOnlyList<RecycleBinItem>? Items { get; }
-
-    /// <summary>[S-21690] Raised on the UI thread when <see cref="Items"/> changes.</summary>
-    event Action? ItemsChanged;
-
-    /// <summary>
-    /// [S-21690] Follow the bin's items: listed off the UI thread once now where the last list is missing or stale, and again when the
-    /// shell says the bin changed, never on a clock. A large bin takes a while: hold it only while items are shown. Dispose to stop
-    /// (twice is once).
-    /// </summary>
-    IDisposable WatchItems();
-
-    /// <summary>[S-21691] Put one item (<see cref="RecycleBinItem.Id"/>) back where it was deleted from, as the bin's own Restore does. Never throws.</summary>
-    Task<RecycleBinRestore> RestoreAsync(string id);
-
     /// <summary>Empty the bin on every drive the way Explorer does, Windows asking first. Does nothing unless an empty is offered; never throws.</summary>
     Task EmptyAsync();
 }

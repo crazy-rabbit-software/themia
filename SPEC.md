@@ -12968,8 +12968,8 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
 Own text (`text`), the quote (`quote`), the header (`header`) and the icon with its name (`icon`): widgets whose face is words the
 person chose. Each has one pure rule that says which words stand where in a box, and one shared view draws what it says. Type stands on
 the family's steps alone (12, 14, 20, 28, 40, 68, 96, 136, 192; root WR-172): a card's size picks a step, nothing is ever scaled between
-two. Owning files: `Themia.Sdk/Widgets/Words/` (`WordPlan.cs`: the parts, the shared measures; `TextArrangement.cs`,
-`QuoteArrangement.cs`, `HeaderArrangement.cs`, `IconArrangement.cs`), `Themia.Sdk.WinUI/Widgets/WordsView.cs` (+ `.Preview.cs`; the one
+two. Owning files: `Themia.Sdk/Widgets/Words/` (`WordPlan.cs`: the parts, the shared measures; `WordFill.cs`: own text
+and the quote, `HeaderArrangement.cs`, `IconArrangement.cs`), `Themia.Sdk.WinUI/Widgets/WordsView.cs` (+ `.Preview.cs`; the one
 view and `WordRuler`, its measuring). Tests: `WordArrangementTests` (Core), each widget's.
 
 - **[S-21280]** **One view draws a plan** (`WordsView`): a kind's rule gives a `WordPlan` for the card's box (parts with their step,
@@ -17073,14 +17073,10 @@ host's one answer and Empty it reads through `IWidgetHost.RecycleBin` (`Themia.A
   say. It is offered only when the bin has items and not twice at once; the answer is asked again
   when Windows returns, whatever the user chose. A click elsewhere on the tile opens the bin
   (`shell:RecycleBinFolder`). Debug: `--state sample`, `empty`.
-- **[S-21690]** **The bin's items** (`IRecycleBin.Items`, `WatchItems`; `RecycleBinStatus.Items.cs`): each item's name, the name of the
-  folder it was deleted from (a drive's root as its letter), its size and when, from the bin's own records, in no order. Listed by
-  the shell's walk on a thread of its own, one list for every widget: only while a widget holds `WatchItems`, only when the shell
-  says the bin changed, one at a time, and after a list the bin is left alone for four times what the list took (1 to 30 seconds,
-  `RecycleBinPace`), so a long delete into a large bin does not keep the disk busy. A record once read is not read again. A bin that
-  cannot be listed keeps the last list. The log says how many and how long, never a name. Tests `RecycleBinItemsTests.S21690_`.
-- **[S-21691]** **Put back** (`IRecycleBin.RestoreAsync`): one item, by the bin's own Restore ([S-5597]), on a thread of its own; it
-  answers whether the shell took it, the bin no longer holds it, or the shell refused. Needs a live pass.
+- **[S-21690]** **What the bin may hold** (`RecycleBinState.Allowed`, read with the answer): the size limits Explorer keeps for each drive
+  (`HKCU\…\Explorer\BitBucket\Volume\{volume}`: `MaxCapacity` in megabytes, `NukeOnDelete` where the drive skips the bin), summed over the drives that are there now (`BinAllowance.Sum`);
+  a drive without a size makes it unknown. A limit changed in the bin's properties shows with the bin's next change. Tests `RecycleBinStateTests.S21690_`.
+- **[S-21691]** *(Retired 2026-12-25: the widget lists no items, so none is put back from it; the desktop's undo still does, [S-5597].)*
 - [S-4864]: the Recycle Bin item's Empty is now a line of the desktop's menu for an own icon on the bin ([S-5582]; the icon itself [S-9510], in the Desktop icon module's `SPEC.md`, `src/Widgets/Themia.Widget.DesktopItem/`).
 
 Needs a live pass: Empty with Windows' dialog (Yes and No), deleting a file from Explorer (the count
@@ -17347,11 +17343,11 @@ every list, one height a size: a larger size buys lines, never size. What stands
 
 - **[S-21591]** **The lead by its class** (`ItemLeadKind`, `ItemLeads`), one class for the whole list, so every text starts at one place, also beside
   a lead that is missing: a **mark** (an outline glyph, a task's ring, a swatch) 16 in every size, on line 1; a **picture** (a file's or a program's
-- **[S-22721]** **`ItemLines.EndFirst`**: an item whose second line is a sentence keeps its end (a time) on the name's line, never at the sentence's; under 160 wide it leaves. Tests `NotificationsTests.S22060_`.
   icon, a drive's) 16, and 32 in Regular; a **person** (a photo, initials) 32, absent in Compact. 32 stands centred in the item. The text starts
   at 12, 36 or 52. A picture missing beside others is its glyph, in Regular in a disc of 32; **where no item of a list has a picture there is no
   lead**: "icons should not just be used as fillers". Marks and people always lead. The lead's box is never rounded but as a disc, so nothing in it is clipped.
   A picture is scaled when its lead's side changes, and made again when that goes over 16 (`ItemLeads.MadeAgain`): what stands in for one has a disc above it and none at it.
+- **[S-22721]** **`ItemLines.EndFirst`**: an item whose second line is a sentence keeps its end (a time) on the name's line, never at the sentence's; under 160 wide it leaves. Tests `NotificationsTests.S22060_`.
 - **[S-21592]** **What an item says on its lines** (`ItemLines`): Compact the name and one fact 8 behind it, where the list's widest end leaves two times 96: **the name
   stands whole first**, the text behind it takes what the name leaves and ends in an ellipsis (under 40 it is not drawn; a figure stands whole by the width alone, where the name keeps 96, and the name is cut before it); Dense the name and a line of facts; Regular two lines of facts, or a bar 4 high between the name and
   its line, or a sentence on two lines over its line. The lines touch and stand in the item's middle by their letters, not by their line boxes (in Dense a name

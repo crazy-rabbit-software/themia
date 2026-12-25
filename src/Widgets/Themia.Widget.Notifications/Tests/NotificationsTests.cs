@@ -32,9 +32,9 @@ public sealed class NotificationsTests
     {
         var item = Drawn(Sample[0]);
 
-        Assert.Equal(("1", "Ana", "chat", "Chat"), (item.Id, item.Title, item.Lead!.Key, item.Note));
+        Assert.Equal(("1", "Ana", "chat", string.Empty), (item.Id, item.Title, item.Lead!.Key, item.Note ?? string.Empty));
         Assert.Equal("See you at 11. Bring the sketches.", item.Subtitle);
-        Assert.Equal(("Chat ·", "3m"), (item.Lines!.Before!.Text, item.End!.Value));
+        Assert.Equal((null, "3m", true), (item.Lines!.Before, item.End!.Value, item.Lines.EndFirst));
         Assert.Equal(NotificationsStr.Panels_Notifications_Open.Format(Locale.En, ("app", "Chat")), item.Tooltip);
 
         // A notification without a title is named after its app.
@@ -60,74 +60,54 @@ public sealed class NotificationsTests
     }
 
     [Fact]
-    public void S22060_the_app_stands_before_the_age_and_is_named_once()
+    public void S22060_a_notification_says_the_same_in_every_card()
     {
-        static (string? Before, string End) Says(Item item) => (item.Lines!.Before?.Text, item.End!.Value);
-        Assert.Equal(("Outlook ·", "21m"), Says(Drawn(Sample[1])));
+        var measure = new ItemMeasure((text, step) => Math.Ceiling(text.Length * step.FontSize * 0.5), step => step.LineHeight * 0.75);
+        foreach (var density in new[] { ItemDensity.Dense, ItemDensity.Regular })
+        {
+            var item = Drawn(Sample[0], new NotificationsConfig { Density = density });
+            ItemPieceAt[] Parts(double width) => [.. ItemRows.Lay(item, item.Lines!, density, width, ItemLayout.RowNatural(density), measure).Pieces.Select(p => p.At).Order()];
+            Assert.All(Enumerable.Range(20, 61), i => Assert.Equal(Parts(200), Parts(i * 10)));
+        }
 
-        // Named after its app, under its app's heading, or with the app left out: the age alone.
-        Assert.Equal((null, "40m"), Says(Drawn(Sample[3])));
-        Assert.Equal((null, "21m"), Says(Drawn(Sample[1], new NotificationsConfig { HiddenParts = [ItemPart.Note] })));
-        var grouped = Drawn(Sample[1], new NotificationsConfig { ByApp = true });
-        Assert.Equal(((null, "21m"), string.Empty, true), (Says(grouped), grouped.Note, grouped.Lines!.Wide!.Under is null));
+        // Its app is its icon, in words only over the app's own ([S-22067]).
+        Assert.All(ItemDensities.All, d => Assert.DoesNotContain("Chat", Said(Drawn(Sample[0], new NotificationsConfig { Density = d }).Lines!)));
 
-        // A table has a column for each.
-        var row = Drawn(Sample[1], new NotificationsConfig { Style = ItemStyle.Table });
-        Assert.Equal(("Outlook", "21m"), (row.Note, row.End!.Value));
+        static IEnumerable<string> Said(ItemLines lines) => new[] { lines.Before, lines.Also }.OfType<ItemFact>().Concat(lines.Second?.Left ?? []).Select(f => f.Text);
     }
 
     [Fact]
-    public void S22061_in_a_wide_card_the_app_stands_under_the_title_and_the_message_beside_it()
+    public void S22060_the_age_stands_on_the_names_line_at_every_width_that_has_it()
     {
-        var wide = Drawn(Sample[0]).Lines!.Wide!;
-        Assert.Equal(("See you at 11. Bring the sketches.", "Chat"), (wide.Text.Text, wide.Under!.Text));
-
-        // Without a message it keeps the wide form, so its title stands in the column of the others'.
-        Assert.True(Drawn(Sample[1]).Lines!.Wide!.Text.IsEmpty);
-    }
-
-    /// <summary>One long name took the column that says what the item is about from every row, at the card's own natural width.</summary>
-    [Theory]
-    [InlineData(26, "in English")]
-    [InlineData(44, "in German")]
-    public void S22063_a_table_says_what_it_is_about_beside_the_longest_name(double end, string language)
-    {
-        var fields = NotificationsSpec.Fields;
-        double Widest(ItemField field) => field switch
+        var measure = new ItemMeasure((text, step) => Math.Ceiling(text.Length * step.FontSize * 0.5), step => step.LineHeight * 0.75);
+        var item = Drawn(Sample[0]);
+        for (var width = 110d; width <= 800; width += 10)
         {
-            { Part: ItemPart.Title } => 260,
-            { Part: ItemPart.End } => end,
-            { Part: ItemPart.Note } => 90,
-            _ => 400,
-        };
-        var before = 0;
-        for (var width = 300.0; width <= 800; width += 10)
-        {
-            var columns = ItemTable.Choose([.. fields.Select(f => (f, Widest(f)))], f => fields.ToList().IndexOf(f), width - 24, lead: true);
-            var says = columns.Where(c => c.Part != ItemPart.Lead).Select(c => c.Part).ToList();
-            Assert.True(says.Contains(ItemPart.Title) && says.Contains(ItemPart.End) && says.Contains(ItemPart.Subtitle), $"{width} {language}: {string.Join(", ", says)}");
-            Assert.True(columns.Single(c => c.Part == ItemPart.End).Width >= end, $"{width} {language}: the time is cut");
-            Assert.True(columns.First(c => c.Part == ItemPart.Subtitle).Width >= 96, $"{width} {language}: the text is a stub");
-            Assert.True(columns.Single(c => c.Part == ItemPart.Title).Width >= 60, $"{width} {language}: the name is a stub");
-            Assert.True(says.Count >= before, $"{width} {language}: a column left");
-            before = says.Count;
+            var pieces = ItemRows.Lay(item, item.Lines!, ItemDensity.Dense, width, 40, measure).Pieces;
+            var (name, message) = (pieces.First(p => p.Words.Text == "Ana"), pieces.First(p => p.Words.Text.StartsWith("See", StringComparison.Ordinal)));
+            foreach (var end in pieces.Where(p => p.Words.Text == "3m"))
+            {
+                Assert.True(end.Box.Y < message.Box.Y && end.Box.Y >= name.Box.Y, $"{width}: {end.Box.Y} beside {name.Box.Y} and {message.Box.Y}");
+            }
         }
     }
 
     [Fact]
-    public void S22062_the_icon_stays_in_a_narrow_card_where_no_app_is_named()
+    public void S22062_the_icon_stays_in_every_card_and_is_a_picture_at_32_alone()
     {
-        foreach (var density in ItemDensities.All)
-        {
-            double Side(double width, bool byApp) => Drawn(Sample[0], new NotificationsConfig { Density = density, ByApp = byApp }).Lines! is var lines
-                ? ItemLeads.SideAt(lines.Lead, density, width, lines.KeepsLead) : 0;
-            Assert.Equal((0d, 16d, 16d), (Side(150, false), Side(160, false), Side(230, false)));
-            Assert.Equal(0, Side(230, true));
-        }
+        Assert.Equal([ItemLeadKind.Mark, ItemLeadKind.Mark, ItemLeadKind.Picture], new[] { ItemDensity.Compact, ItemDensity.Dense, ItemDensity.Regular }.Select(d => Drawn(Sample[0], new NotificationsConfig { Density = d }).Lines!.Lead));
+        Assert.Equal(ItemLeadKind.None, Drawn(Sample[0], iconless: true).Lines!.Lead);
     }
 
     [Fact]
-    public void S22061_a_wider_item_never_says_less()
+    public void S22065_a_narrow_title_bar_says_new_before_the_count()
+    {
+        Assert.Equal("New", NotificationsSpec.Short(Locale.En));
+        Assert.All(LanguageResolver.All, l => Assert.True(NotificationsSpec.Short(l) is { Length: > 0 } word && !word.Any(char.IsDigit), $"{l}"));
+    }
+
+    [Fact]
+    public void S22060_a_wider_item_never_says_less()
     {
         var measure = new ItemMeasure((text, step) => Math.Ceiling(text.Length * step.FontSize * 0.5), step => step.LineHeight * 0.75);
         foreach (var density in ItemDensities.All)
@@ -145,7 +125,7 @@ public sealed class NotificationsTests
     }
 
     [Fact]
-    public void S22061_what_an_item_says_never_follows_the_length_of_its_name_or_its_age()
+    public void S22060_what_an_item_says_never_follows_the_length_of_its_name_or_its_age()
     {
         var measure = new ItemMeasure((text, step) => Math.Ceiling(text.Length * step.FontSize * 0.5), step => step.LineHeight * 0.75);
         foreach (var density in ItemDensities.All)
@@ -164,8 +144,8 @@ public sealed class NotificationsTests
     [Fact]
     public void S22062_a_list_whose_apps_have_no_icon_has_no_column_of_bells()
     {
-        Assert.Equal(ItemLeadKind.Picture, ItemLeads.OfList(Sample.Select(n => Drawn(n))));
-        Assert.Equal(ItemLeadKind.Picture, ItemLeads.OfList(Sample.Select(n => Drawn(n, iconless: n.AppId == "mail"))));
+        Assert.Equal(ItemLeadKind.Mark, ItemLeads.OfList(Sample.Select(n => Drawn(n))));
+        Assert.Equal(ItemLeadKind.Mark, ItemLeads.OfList(Sample.Select(n => Drawn(n, iconless: n.AppId == "mail"))));
         Assert.Equal(ItemLeadKind.None, ItemLeads.OfList(Sample.Select(n => Drawn(n, iconless: true))));
     }
 
@@ -198,23 +178,6 @@ public sealed class NotificationsTests
                 Assert.True(locale == Locale.En || answer.Word != "new", $"{locale} says it in English");
             }
         }
-    }
-
-    [Fact]
-    public void S22060_a_compact_line_gives_its_room_to_the_message_before_the_app()
-    {
-        var measure = new ItemMeasure((text, step) => Math.Ceiling(text.Length * step.FontSize * 0.5), step => step.LineHeight * 0.75);
-        var config = new NotificationsConfig { Density = ItemDensity.Compact };
-        var item = NotificationsSpec.Item(new NotificationItem(1, "chat", "Contoso Chat", "Ana Silva", "See you at 11.", Now.AddMinutes(-3)), config, Now, Locale.En);
-        ItemPieceAt[] Parts(double width) => [.. ItemRows.Lay(item, item.Lines!, ItemDensity.Compact, width, ItemLayout.RowNatural(ItemDensity.Compact), measure).Pieces.Select(p => p.At)];
-        for (var width = 110d; width < ItemRows.WideFrom; width += 10)
-        {
-            Assert.True(!Parts(width).Contains(ItemPieceAt.Before) || Parts(width).Contains(ItemPieceAt.Also), $"the app alone at {width}");
-        }
-
-        var from = (3 * FamilySpace.Inset) + FamilyShape.Icon + FamilySpace.GlyphGap + ItemRows.NameWhole + measure.Of(item.Lines!.Before, FamilyType.Caption) + FamilySpace.S1 + ItemRows.EndWide(item.End, measure);
-        Assert.DoesNotContain(ItemPieceAt.Before, Parts(from - 1));
-        Assert.Contains(ItemPieceAt.Before, Parts(from));
     }
 
     [Fact]
@@ -312,11 +275,7 @@ public sealed class NotificationsTests
         Assert.True(config.ByApp);
 
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text()], menu.StyleLines.Select(l => l.Text));
-        Assert.Equal(["Icon", "Title", "Message", "App", "Time"], menu.StyleLines[1].Children!.Select(c => c.Text));
-
-        config.Style = ItemStyle.Table;
-        Assert.Equal([Str.Items_Columns.Text(), Str.Items_ColumnTitles.Text()], Build(config).StyleLines.Select(l => l.Text));
-        Assert.Equal([NotificationsStr.Notifications_ByApp.Text()], Build(config).Lines.Select(l => l.Text));
+        Assert.Equal(["Icon", "Title", "Message", "Time"], menu.StyleLines[1].Children!.Select(c => c.Text));
     }
 
     [Theory]
@@ -371,9 +330,9 @@ public sealed class NotificationsTests
     }
 
     [Fact]
-    public void S22063_S19996_the_kinds_are_list_and_table_and_a_density_is_no_kind()
+    public void S22063_S19996_the_one_kind_is_the_list_and_a_density_is_no_kind()
     {
-        Assert.Equal([(int)ItemStyle.List, (int)ItemStyle.Table], ((IStyled)new NotificationsConfig()).Styles.Select(s => s.Value));
+        Assert.Equal([(int)ItemStyle.List], ((IStyled)new NotificationsConfig()).Styles.Select(s => s.Value));
 
         // [S-6004] A stored Dense list or Compact list (they were styles) is a List in a new list's density.
         foreach (var old in new[] { ItemStyle.DenseList, ItemStyle.ColumnList })
@@ -383,10 +342,13 @@ public sealed class NotificationsTests
             Assert.Equal((ItemStyle.List, ItemDensity.Dense), (stored.Style, stored.Density));
         }
 
-        // A stored Grid draws the List in its item size and stays in the file until the user picks.
-        var grid = new NotificationsConfig { Style = ItemStyle.Grid, Density = ItemDensity.Compact };
-        Assert.Null(WidgetStyles.Repair(grid));
-        Assert.Equal((ItemStyle.Grid, ItemStyle.ColumnList), (grid.Style, ((IItemList)grid).Arrangement));
+        // A stored Grid or Table draws the List in its item size and stays in the file until the user picks.
+        foreach (var gone in new[] { ItemStyle.Grid, ItemStyle.Table })
+        {
+            var stored = new NotificationsConfig { Style = gone, Density = ItemDensity.Compact };
+            Assert.Null(WidgetStyles.Repair(stored));
+            Assert.Equal((gone, ItemStyle.ColumnList), (stored.Style, ((IItemList)stored).Arrangement));
+        }
     }
 
     private static WidgetMenuLines Build(NotificationsConfig config)
