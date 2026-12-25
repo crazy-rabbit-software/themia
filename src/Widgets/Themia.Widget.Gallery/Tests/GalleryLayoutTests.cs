@@ -2,6 +2,7 @@ using Themia.Core.Model;
 using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Xunit;
 
 namespace Themia.Widget.Gallery.Tests;
@@ -31,7 +32,13 @@ public class GalleryLayoutTests
     [Fact]
     public void S21342_a_new_gallery_is_one_size_in_either_style()
     {
-        Assert.Equal(new SizeDip(300, 200), GalleryPlan.Sizing.Natural);
+        foreach (var style in Enum.GetValues<GalleryStyle>())
+        {
+            Assert.Equal(new SizeDip(300, 200), GalleryPlan.Sizing(new GalleryConfig { Style = style }).Natural);
+        }
+
+        // [S-22842] Without its title bar a new card is that much lower.
+        Assert.Equal(new SizeDip(300, 200 - HeadLayout.NaturalBand), GalleryPlan.Sizing(new GalleryConfig { Head = new HeadConfig { Place = HeadPlace.Hidden } }).Natural);
         Assert.Equal(["slideshow", "grid"], ((IStyled)new GalleryConfig()).Styles.Select(s => s.Name));
     }
 
@@ -210,6 +217,16 @@ public class GalleryLayoutTests
         => Assert.Equal(stroke, GalleryPlan.OutlineAt(6, width, height));
 
     // ---- the config --------------------------------------------------------------------------------------
+
+    [Fact]
+    public void S22842_its_title_bar_is_copied_and_repaired()
+    {
+        var config = new GalleryConfig { Head = new HeadConfig { Place = (HeadPlace)9, Title = "Holiday" } };
+        Assert.Single(config.Repair());
+        var copy = (GalleryConfig)config.Clone();
+        Assert.Equal((HeadPlace.Top, "Holiday"), (copy.Head.Place, copy.Head.Title));
+        Assert.NotSame(config.Head, copy.Head);
+    }
 
     [Fact]
     public void S760_clone_carries_the_source_settings()

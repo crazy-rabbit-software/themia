@@ -84,7 +84,7 @@ public static class BatteryItems
         var cell = style is ItemStyle.Grid or ItemStyle.RowList;
         var details = !hidden.Contains(ItemPart.Subtitle);
         var end = percent is { } read ? ItemEnd.Percent(locale, read / 100.0)
-            : table && (details || !away) ? ItemEnd.Text(LevelCard.Unknown)
+            : table && (details || !away) ? ItemEnd.Text(LevelTold.Unknown)
             : away ? ItemEnd.Text(cell ? facts.AwayShort : facts.Away)
             : connected.Length > 0 ? ItemEnd.Text(connected) : null;
 

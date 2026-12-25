@@ -3,6 +3,7 @@ using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Parts;
 using Themia.Widget.AudioVisualizer;
 
@@ -15,10 +16,10 @@ namespace Themia.Core.Model;
 [JsonConverter(typeof(StyleJsonConverter<AudioVisualizerStyle, RetiredVisualizerStyles>))]
 public enum AudioVisualizerStyle
 {
-    /// <summary>A smooth line through the bands, the area under it washed.</summary>
+    /// <summary>One solid shape round the middle, as high as the bands are loud.</summary>
     Wave = 0,
 
-    /// <summary>Quiet bars, each with a bright line at its level.</summary>
+    /// <summary>Solid bars from the foot.</summary>
     Bars = 1,
 
     /// <summary>Spokes about a circle, the bass at the top, the two halves alike.</summary>
@@ -40,7 +41,7 @@ public sealed class RetiredVisualizerStyles : IRetiredStyles<AudioVisualizerStyl
 /// <summary>[S-19000] The part of the visualizer's face that can be left out.</summary>
 public enum VisualizerPart
 {
-    /// <summary>[S-21336] The track and its artist; without them the graph has the card.</summary>
+    /// <summary>[S-21336] The track and its artist in the title bar; without them it says the widget's name.</summary>
     Playing = 0,
 }
 
@@ -63,12 +64,15 @@ public sealed class VisualizerParts : IPartTable<VisualizerPart>
 }
 
 /// <summary>[S-3200] The audio visualizer: the spectrum of whatever the PC plays, in one of three styles, and what is playing.</summary>
-public sealed class AudioVisualizerConfig : WidgetConfig, IStyled, IHasParts<VisualizerPart>
+public sealed class AudioVisualizerConfig : WidgetConfig, IStyled, IHasParts<VisualizerPart>, IHeaded
 {
+    /// <summary>[S-21333] What its title bar remembers: shown, at the foot or hidden, as every widget's.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>[S-21331] The drawing.</summary>
     public AudioVisualizerStyle Style { get; set; } = AudioVisualizerStyle.Wave;
 
-    /// <summary>[S-21336] What is left out of the face: what is playing.</summary>
+    /// <summary>[S-21336] What is left out: what is playing.</summary>
     [JsonConverter(typeof(PartsJsonConverter<VisualizerPart>))]
     public List<VisualizerPart> HiddenParts { get; set; } = [];
 
@@ -87,8 +91,12 @@ public sealed class AudioVisualizerConfig : WidgetConfig, IStyled, IHasParts<Vis
         set => Style = (AudioVisualizerStyle)value;
     }
 
-    /// <summary>[S-19006] Unknown parts dropped.</summary>
-    public override IReadOnlyList<string> Repair() => PartRules.Repair<VisualizerPart, VisualizerParts>(this, "audio visualizer");
+    /// <summary>[S-19006] Unknown parts dropped, the title bar repaired.</summary>
+    public override IReadOnlyList<string> Repair() =>
+    [
+        .. PartRules.Repair<VisualizerPart, VisualizerParts>(this, "audio visualizer"),
+        .. RollUps.Repair(this, "audio visualizer"),
+    ];
 
-    public override WidgetConfig Clone() => new AudioVisualizerConfig { Style = Style, HiddenParts = [.. HiddenParts ?? []] };
+    public override WidgetConfig Clone() => new AudioVisualizerConfig { Head = Head.Clone(), Style = Style, HiddenParts = [.. HiddenParts ?? []] };
 }

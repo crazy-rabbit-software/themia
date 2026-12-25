@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-21340] [S-21341] Which part of a picture a box shows, and how many buttons stand on the plate over it.</summary>
+/// <summary>[S-21340] Which part of a picture a box shows.</summary>
 public class PictureCropTests
 {
     [Fact]
@@ -38,21 +38,4 @@ public class PictureCropTests
     [InlineData(double.PositiveInfinity)]
     public void S21340_a_picture_of_no_shape_has_the_box(double aspect)
         => Assert.Equal(new GraphBox(0, 0, 80, 60), PictureCrop.Of(80, 60, aspect));
-
-    [Theory]
-    [InlineData(300, 200, 3)]
-    [InlineData(160, 60, 3)]
-    [InlineData(160, 40, 1)]
-    [InlineData(40, 40, 0)]
-    [InlineData(50, 50, 1)]
-    [InlineData(100, 30, 0)]
-    [InlineData(159, 200, 1)]
-    [InlineData(300, 29, 0)]
-    [InlineData(20, 200, 0)]
-    public void S21341_the_plate_holds_every_button_the_main_one_or_none(double width, double height, int buttons)
-    {
-        Assert.Equal(buttons, PicturePlates.Holds(width, height, 3));
-        Assert.True(PicturePlates.Off(height) >= 0);
-        Assert.Equal(8, PicturePlates.Off(200));
-    }
 }

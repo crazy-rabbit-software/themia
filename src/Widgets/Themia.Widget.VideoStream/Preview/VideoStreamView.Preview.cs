@@ -6,17 +6,15 @@ using Themia.Core.Widgets;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// Debug renders only ([S-1314]): a render never opens a camera, so every state is a still. "sample" is the live picture, "hover" the
-/// same with the buttons over it; "paused" and "dropped" keep a picture four minutes old; "connecting", "unavailable" and
+/// Debug renders only ([S-1314]): a render never opens a camera, so every state is a still. "sample" is the live picture; "paused" and "dropped" keep a picture four minutes old; "connecting", "unavailable" and
 /// "refused" have none, "named" and "namedrefused" the same two for a stream the user named, which says its name ([S-21348]). The address is a placeholder no render connects to.
 /// </summary>
 internal sealed partial class VideoStreamView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "hover", "paused", "dropped", "connecting", "unavailable", "refused", "named", "namedrefused"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "paused", "dropped", "connecting", "unavailable", "refused", "named", "namedrefused"];
 
     public Task ShowPreviewStateAsync(string state)
     {
-        _panel.Reveal(state == "hover");
         if (state is "named" or "namedrefused")
         {
             _config.Head.Title = "Front door";

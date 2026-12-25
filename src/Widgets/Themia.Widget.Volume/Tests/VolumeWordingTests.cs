@@ -19,7 +19,6 @@ public sealed class VolumeWordingTests
     public void S21013_the_level_is_the_formatters_percent(Locale locale)
         => OtherLanguage.Run(locale, () =>
         {
-            var plan = VolumeCard.Of(300, 60, PlacedParts.Wide, false, new ShownVolume(AudioStatus.Ready, 0.62, false, true, "Speakers", [], []));
-            Assert.Contains(Formatting.Percent(locale, 0.62), plan.Levels[0].Texts.Select(t => t.Says.Text));
+            Assert.Equal(Formatting.Percent(locale, 0.62), VolumeCard.Told(new ShownVolume(AudioStatus.Ready, 0.62, false, true)).Says);
         });
 }

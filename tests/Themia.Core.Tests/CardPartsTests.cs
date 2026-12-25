@@ -32,7 +32,7 @@ public sealed class CardPartsTests
     [InlineData(250, 100, CardForm.Block)]
     [InlineData(260, 100, CardForm.Head)]
     public void S21000_a_levels_block_reaches_further_and_starts_later(double width, double height, CardForm form)
-        => Assert.Equal(form, CardForms.For(width, height, BlockReach.Level));
+        => Assert.Equal(form, CardForms.For(width, height, new BlockReach(260, 100)));
 
     [Fact]
     public void S21000_the_halves_meet_and_fill_the_card()

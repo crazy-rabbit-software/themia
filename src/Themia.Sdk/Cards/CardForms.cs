@@ -25,14 +25,11 @@ public enum CardForm
     Halves,
 }
 
-/// <summary>[S-21000] From which height a card under <paramref name="Under"/> wide is a <see cref="CardForm.Block"/>: a toggle's tile and a level's block differ.</summary>
+/// <summary>[S-21000] From which height a card under <paramref name="Under"/> wide is a <see cref="CardForm.Block"/>.</summary>
 public readonly record struct BlockReach(double Under, double From)
 {
     /// <summary>A pressed card's tile (a toggle, a power button, a track).</summary>
     public static BlockReach Tile { get; } = new(160, 90);
-
-    /// <summary>A level's block (brightness, volume).</summary>
-    public static BlockReach Level { get; } = new(260, 100);
 }
 
 /// <summary>

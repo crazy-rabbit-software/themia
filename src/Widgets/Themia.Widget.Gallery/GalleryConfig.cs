@@ -4,6 +4,7 @@ using Themia.Core.Accounts;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Widget.Gallery;
 
 namespace Themia.Core.Model;
@@ -71,8 +72,11 @@ public enum GallerySetting
 /// desktop in front of whoever walks past, is a different kind of mistake.
 /// </para>
 /// </summary>
-public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<GallerySetting>, ISetupRule
+public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<GallerySetting>, ISetupRule, IHeaded
 {
+    /// <summary>[S-22842] What its title bar remembers: its name, shown, at the foot or hidden, as every widget's.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
     public bool NeedsSetup(FeatureSet signedIn) => Source switch
     {
@@ -251,8 +255,12 @@ public sealed class GalleryConfig : WidgetConfig, IStyled, IShownSettings<Galler
     [JsonIgnore]
     public bool IsSingleSource => Source != GallerySource.Folder;
 
+    /// <summary>The title bar repaired.</summary>
+    public override IReadOnlyList<string> Repair() => [.. RollUps.Repair(this, "gallery")];
+
     public override WidgetConfig Clone() => new GalleryConfig
     {
+        Head = Head.Clone(),
         Source = Source,
         Path = Path,
         FilePath = FilePath,

@@ -3673,8 +3673,10 @@ running line or an event's row, look here: where a part does not fit, the shared
 - **The cards' parts** (`Themia.Sdk/Cards`, CARDS [S-21000]..[S-21006]) stand under all the others. `CardForms` picks the form
   by the box; `TopLine` is the line of 60 every larger card keeps at its top; `FactRow` with `FactRowsView` is THE row of a
   fact, 30 high, name left and value right, whole or absent, with `Shorter` names; `RunningLine` is the thin line of a share or
-  of time running out; `LevelSlider` has a thumb and is dragged, `ChartBar` has none and is read. The quick settings, power
-  buttons, brightness, volume, the mixer and the music are built from them.
+  of time running out; `LevelSlider` has a thumb and is dragged, `ChartBar` has none and is read; `SeekBar` is the thick bar that is dragged.
+  The power buttons and the mixer are built from them.
+- **The level** (`LevelLayout`, `LevelBar`, [S-22840]): volume and brightness, the title bar's figure and one thick bar.
+- **The picture's frame** (`PictureFrame`, [S-22843]): a picture that is a widget's whole content, framed under its title bar, else to the card's edges.
 - **The press face** (`PressFace`, [S-21050]): the whole card is one button. A plan (`PressPlan`, laid by `PressLayout`)
   stands glyph, name, one fact and, on a larger card, rows of facts; the glyph is 16 at every size. The power buttons stand on it.
 - **The toggle's face** (`ToggleFace`, [S-22800]..[S-22807]): the quick settings' four layouts (Button, Filled, Switch, Light bar), planned by

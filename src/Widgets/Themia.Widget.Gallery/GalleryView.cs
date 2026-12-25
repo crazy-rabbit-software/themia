@@ -8,6 +8,9 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Widget.Gallery;
 
@@ -25,22 +28,42 @@ namespace Themia.App.Widgets;
 /// </para>
 /// <para>
 /// On the picture base ([S-18710], <see cref="PictureView"/>): its picture holds the gallery's own canvas of picture parts (where
-/// <see cref="GalleryPlan"/> puts them), its message the states; the slideshow's buttons are a plate over it ([S-21341]).
+/// <see cref="GalleryPlan"/> puts them), its message the states. The title bar over it says which picture of how many
+/// and holds the slideshow's buttons ([S-22842]): nothing stands on a picture.
 /// </para>
 /// <para>
 /// This file is the lifecycle: config, the source and the slideshow's timer. The
-/// drawing are in <c>GalleryView.Layout.cs</c>; the plate, menus and commands in
+/// drawing are in <c>GalleryView.Layout.cs</c>; the title bar, menus and commands in
 /// <c>GalleryView.Commands.cs</c>.
 /// </para>
 /// </summary>
 internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAware,
-    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetTopEdge, IWidgetCorners
+    IWidgetSizeAware, IWidgetContextActions, IWidgetKeys, IWidgetTopEdge, IWidgetInset, IWidgetCorners, IWidgetGroundAware
 {
-    /// <summary>[S-5700] It owns its top edge: the pictures run edge to edge.</summary>
+    /// <summary>[S-22842] The title bar: the folder's name, which picture of how many, and the slideshow's buttons.</summary>
+    private readonly HeadFrame _frame = new(ownsTopEdge: true);
+
+    /// <summary>[S-5700] It owns its top edge: without a title bar the pictures run edge to edge.</summary>
     public bool OwnsTopEdge => true;
 
-    /// <summary>[S-11883] [S-18711] The pictures run into the card's corners.</summary>
-    public void ApplyCorners(CornerRadius corners) => _view.Corners(corners);
+    /// <summary>[S-22843] The pictures keep their own distances from the card's edges, on every ground.</summary>
+    public ContentInset Inset => ContentInset.None;
+
+    /// <summary>[S-11883] [S-18711] Without a title bar the pictures run into the card's corners.</summary>
+    public void ApplyCorners(CornerRadius corners)
+    {
+        _corners = corners;
+        Frame();
+    }
+
+    public void ApplyGround(WidgetGround ground)
+    {
+        _bare = ground == WidgetGround.Transparent;
+        _frame.Ground = ground;
+        _frame.Apart = _bare;
+        Frame();
+        Lay();
+    }
 
     private const string Scope = "gallery-view";
 
@@ -95,7 +118,6 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
     {
         _widgetHost = host;
         _view = new PictureView(host);
-        _plate = new PicturePlate(this);
         BuildParts();
 
         // The slideshow owns its own timer rather than counting shared one-second ticks. The shared
@@ -127,6 +149,9 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         }
 
         _attached = true;
+        Strings.Changed -= OnLanguage;
+        Strings.Changed += OnLanguage;
+        _frame.Attach(_surface);
         ApplyConfig(config);
     }
 
@@ -134,6 +159,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
     public void Bind(IWidgetSurface surface)
     {
         _surface = surface;
+        _frame.Attach(surface);
     }
 
     public void ApplyConfig(WidgetConfig config)
@@ -142,6 +168,8 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         var previous = _applied;
         _config = next;
         _applied = (GalleryConfig)next.Clone();
+        _frame.Show(next.Head);
+        Frame();
 
         if (!_attached || _detached)
         {
@@ -283,7 +311,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
 
     /// <summary>
     /// [S-770] Run the slideshow's timer only while it has something to do: the slideshow layout, a
-    /// folder with more than one picture, and nobody has paused it.
+    /// folder with more than one picture, nobody has paused it, and it is not rolled up.
     /// </summary>
     private void ApplySlideCadence()
     {
@@ -292,7 +320,7 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
             return;
         }
 
-        if (!IsSlideshow || _paused)
+        if (!IsSlideshow || _paused || RollUps.IsUp(_config.Head))
         {
             // Nothing to advance to means nothing to wake for. A one-picture folder is a picture
             // frame, not a slideshow.
@@ -333,6 +361,8 @@ internal sealed partial class GalleryView : Grid, IWidgetView, IWidgetSurfaceAwa
         }
 
         _detached = true;
+        Strings.Changed -= OnLanguage;
+        _frame.Detach();
 
         if (_slideTimer is not null)
         {

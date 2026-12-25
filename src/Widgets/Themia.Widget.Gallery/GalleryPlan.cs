@@ -1,10 +1,11 @@
 using Themia.Core.Model;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 
 namespace Themia.Core.Widgets;
 
-/// <summary>A cell of the gallery's card, in whole DIPs from its top left corner.</summary>
+/// <summary>A cell of the gallery's pictures' room, in whole DIPs from its top left corner.</summary>
 public readonly record struct GalleryRect(double X, double Y, double Width, double Height)
 {
     public double Right => X + Width;
@@ -13,7 +14,7 @@ public readonly record struct GalleryRect(double X, double Y, double Width, doub
 }
 
 /// <summary>
-/// [S-21342] [S-21343] Where the gallery's pictures stand in a card: one pure rule for both styles and every source. Every cell holds a picture, no
+/// [S-21342] [S-21343] Where the gallery's pictures stand in the room its title bar and its margins leave: one pure rule for both styles and every source. Every cell holds a picture, no
 /// picture stands twice, and the cells fill the card.
 /// </summary>
 /// <param name="Cells">The cells in reading order, the first the picture on show.</param>
@@ -41,8 +42,15 @@ public sealed record GalleryPlan(IReadOnlyList<GalleryRect> Cells, bool Turns)
     /// <summary>A new gallery's size.</summary>
     public static readonly SizeDip Natural = new(300, 200);
 
-    /// <summary>[S-21342] A new gallery of either style and any source is one size.</summary>
-    public static WidgetSizing Sizing => WidgetSizing.Of(Natural.Width, Natural.Height);
+    /// <summary>[S-22842] The least card with a title bar: a smaller one is the picture alone.</summary>
+    public const double BarWide = 100, BarFrom = 100;
+
+    /// <summary>[S-21342] A new gallery of either style and any source is one size, its title bar with it.</summary>
+    public static WidgetSizing Sizing(GalleryConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return HeadLayout.Over(WidgetSizing.Of(Natural.Width, Natural.Height - HeadLayout.NaturalBand), config.Head);
+    }
 
     /// <summary>The plan for <paramref name="config"/> with <paramref name="available"/> pictures in <paramref name="area"/>.</summary>
     public static GalleryPlan For(WidgetArea area, GalleryConfig config, int available)

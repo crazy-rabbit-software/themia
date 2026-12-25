@@ -8,7 +8,11 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Bases.Picture;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Gallery;
 
@@ -25,16 +29,28 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class GalleryView
 {
-    /// <summary>[S-769] [S-21341] The slideshow's buttons, over the pictures while the pointer is.</summary>
-    private readonly PicturePlate _plate;
+    // [S-22842] What stands at the title bar's end: which picture of how many, and in a slideshow its buttons, all three or none.
+    private readonly LineParts _trail = new();
+    private readonly TextBlock _count = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
 
-    /// <summary>[S-21342] The box of the picture on show: its buttons stand on it, never on one that follows.</summary>
-    private readonly Grid _onShow = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+    /// <summary>The three as the title bar's one button part: they mean one thing, and a bar has two parts of buttons at most ([S-6710]).</summary>
+    private readonly Border _steps = new() { Child = new StackPanel { Orientation = Orientation.Horizontal } };
+    private readonly TextRuler _ruler = new();
+
+    /// <summary>What the buttons were made for: they are made again only when the slideshow stops or goes on, or the language changes.</summary>
+    private (bool Paused, Locale Locale)? _made;
+
+    private const int Steps = 3;
 
     private void BuildCommands()
     {
-        _onShow.Children.Add(_plate);
-        Children.Add(_onShow);
+        Family.Figures(_count);
+        _count.VerticalAlignment = VerticalAlignment.Center;
+        _count.TextAlignment = TextAlignment.Right;
+        _trail.Add(LinePartKind.Label, _count);
+        _trail.Add(LinePartKind.Button, _steps);
+
+        _frame.Head.Trail = _trail;
         RightTapped += OnRightTapped;
     }
 
@@ -43,26 +59,58 @@ internal sealed partial class GalleryView
         RightTapped -= OnRightTapped;
     }
 
-    private void HideControls() => _plate.Show([]);
-
-    /// <summary>[S-769] Previous, Pause or Resume, Next in a slideshow of more than one picture; none elsewhere.</summary>
-    private void UpdateControls()
+    /// <summary>[S-22842] What the title bar is called while the user gave it no name: the folder's own, the photo of the day, else the widget's.</summary>
+    private string Named()
     {
-        if (_plan is { Cells: [var first, ..] })
+        var folder = _config.Source == GallerySource.Folder && _resolved is { IsValid: true, Path.Length: > 0 }
+            ? System.IO.Path.GetFileName(_resolved.Path.TrimEnd('\\', '/')) : string.Empty;
+        return folder.Length > 0 ? folder
+            : _config.Source == GallerySource.Bing ? GalleryStr.WidgetsB_Gallery_PhotoOfTheDay.Text()
+            : GalleryStr.Widget_Gallery_Label.Text();
+    }
+
+    /// <summary>[S-1110] The words again; the pictures are untouched.</summary>
+    private void OnLanguage(Locale locale)
+    {
+        _frame.Relabel();
+        Lay();
+    }
+
+    /// <summary>
+    /// [S-769] [S-22842] The title bar as the pictures are now: "3 of 24" and Previous, Pause or Resume, Next for a slideshow, "24 pictures" for many,
+    /// neither for one picture or a message. The words stand beside the whole name only, in the room of the widest they become.
+    /// </summary>
+    private void UpdateHead()
+    {
+        _frame.Retitle();
+        var (slides, count) = (IsSlideshow, _pictures.Count);
+        string Of(int n) => Str.Shell_View_Position.Format(("n", LocaleFormat.Number(n, 0)), ("total", LocaleFormat.Number(count, 0)));
+        var words = slides ? Of(_index + 1) : count > 1 && !_config.IsSingleSource ? GalleryStr.Gallery_Count.Plural(count) : string.Empty;
+        var held = Math.Max(_ruler.Wide(words, FamilyType.Caption), slides ? _ruler.Wide(Of(count), FamilyType.Caption) : 0);
+        var name = _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong);
+        var beside = slides ? (Steps * FamilyShape.LineButton) + FamilySpace.S2 : 0;
+        _count.Text = words;
+        _count.MinWidth = held;
+        _trail.Want(_count, words.Length > 0 && name + HeadLayout.PartGap + held + beside <= FamilySpace.Within(_area.Width));
+        if (slides && _made != (_paused, Strings.Current))
         {
-            (_onShow.Width, _onShow.Height) = (first.Width, first.Height);
+            _made = (_paused, Strings.Current);
+            var next = ToolLine.Button(Glyphs.ChevronRight, GalleryStr.WidgetsB_Gallery_Next.Text(), Next);
+            ToolLine.Flush(next, true);
+            var steps = ((StackPanel)_steps.Child).Children;
+            steps.Clear();
+            steps.Add(ToolLine.Button(Glyphs.ChevronLeft, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous));
+            steps.Add(_paused
+                ? ToolLine.Button(Glyphs.Play, GalleryStr.WidgetsB_Gallery_Resume.Text(), TogglePause)
+                : ToolLine.Button(Glyphs.Pause, GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause));
+            steps.Add(next);
         }
 
-        _plate.Show(IsSlideshow && _plan is not null
-        ?
-        [
-            new PlateButton(Glyphs.ChevronLeft, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous),
-            _paused
-                ? new PlateButton(Glyphs.Play, GalleryStr.WidgetsB_Gallery_Resume.Text(), TogglePause, Main: true)
-                : new PlateButton(Glyphs.Pause, GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause, Main: true),
-            new PlateButton(Glyphs.ChevronRight, GalleryStr.WidgetsB_Gallery_Next.Text(), Next),
-        ]
-        : []);
+        _trail.Want(_steps, slides);
+        IReadOnlyList<IReadOnlyList<MeterRun>> said = words.Length > 0 ? [[new MeterRun(words, MeterStep.Caption, ColourRole.TextSecondary)]] : [];
+        _frame.Head.Overview(said);
+        _trail.InvalidateMeasure();
+        _frame.Head.InvalidateMeasure();
     }
 
     /// <summary>Give a new frame its pointer behaviour: open on double-tap.</summary>
@@ -151,7 +199,7 @@ internal sealed partial class GalleryView
     {
         _paused = !_paused;
         ApplySlideCadence();
-        UpdateControls();
+        UpdateHead();
     }
 
     /// <summary>[S-773] Read the source again now, and deal a shuffled folder again.</summary>
@@ -159,7 +207,7 @@ internal sealed partial class GalleryView
 
     /// <summary>
     /// [S-771] The menu of the picture under the pointer — open it, show it in Explorer — followed by
-    /// pause and refresh, which on a card covered edge to edge in pictures have no other place. [S-1746] The layout is chosen in the settings only.
+    /// the slideshow's steps and refresh: without a title bar they have no other place, for nothing stands on a picture. [S-1746] The layout is chosen in the settings only.
     /// </summary>
     private void OnRightTapped(object sender, RightTappedRoutedEventArgs args)
     {
@@ -195,28 +243,25 @@ internal sealed partial class GalleryView
             yield return ItemMenuEntry.Separator;
         }
 
-        if (IsSlideshow)
+        foreach (var action in Actions())
         {
-            yield return new ItemMenuEntry(_paused ? Glyphs.Play : Glyphs.Pause, _paused ? GalleryStr.WidgetsB_Gallery_Resume.Text() : GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause);
+            yield return new ItemMenuEntry(action.Glyph, action.Text, action.Invoke);
         }
-
-        yield return new ItemMenuEntry(Glyphs.Refresh, GalleryStr.CtxMenu_RefreshImages.Text(), RefreshNow);
     }
 
-    /// <summary>[S-773] The card's own menu: pause and refresh. [S-1746] The layout is chosen in the settings only.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions
+    /// <summary>[S-773] The card's own menu: the title bar's lines, the slideshow's steps and refresh. [S-1746] The layout is chosen in the settings only.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. Actions()];
+
+    /// <summary>[S-769] What the title bar's buttons do, by name, and refresh.</summary>
+    private IEnumerable<WidgetAction> Actions()
     {
-        get
+        if (IsSlideshow)
         {
-            var actions = new List<WidgetAction>();
-
-            if (IsSlideshow)
-            {
-                actions.Add(new WidgetAction(_paused ? Glyphs.Play : Glyphs.Pause, _paused ? GalleryStr.WidgetsB_Gallery_Resume.Text() : GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause));
-            }
-
-            actions.Add(new WidgetAction(Glyphs.Refresh, GalleryStr.CtxMenu_RefreshImages.Text(), RefreshNow));
-            return actions;
+            yield return new WidgetAction(Glyphs.ChevronLeft, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous);
+            yield return new WidgetAction(_paused ? Glyphs.Play : Glyphs.Pause, _paused ? GalleryStr.WidgetsB_Gallery_Resume.Text() : GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause);
+            yield return new WidgetAction(Glyphs.ChevronRight, GalleryStr.WidgetsB_Gallery_Next.Text(), Next);
         }
+
+        yield return new WidgetAction(Glyphs.Refresh, GalleryStr.CtxMenu_RefreshImages.Text(), RefreshNow);
     }
 }

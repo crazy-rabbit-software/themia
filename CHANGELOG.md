@@ -51,6 +51,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A quote shows who said it in the title bar, and the quote fills the card. It no longer lists the quotes to come.
 - In a text, the first line is the title bar and the rest fills the card.
 - A header is as large as other title bars and grows with its card's height. An icon fills its card.
+- Volume, brightness, the mixer, the audio visualizer, the gallery and the video stream look like the system widgets: a title bar you can move or hide, one thick bar to drag, and nothing on top of a picture or graph.
 - Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
 - In a bar chart, each bar is one update.
 - System widgets are simpler: they share one text size and spacing, the title bar says the values and the rest is the graph.

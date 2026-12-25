@@ -48,22 +48,6 @@ public sealed class StreamWordsTests
 
     /// <summary>No state's shortest words need more than the room the name's place is held for.</summary>
     [Fact]
-    public void S21345_every_state_over_a_picture_has_words_as_short_as_the_least()
-    {
-        foreach (var locale in new[] { Locale.En, Locale.De })
-        {
-            var least = StreamWords.Least(locale).Max(w => w.Length);
-            foreach (var state in Enum.GetValues<StreamState>())
-            {
-                foreach (var minutes in new[] { 0.5, 4, 59, 75, 3000 })
-                {
-                    Assert.True(StreamWords.Of(locale, state, TimeSpan.FromMinutes(minutes), Now, 60)[^1].Length <= least, $"{locale} {state} {minutes}");
-                }
-            }
-        }
-    }
-
-    [Fact]
     public void S21346_a_paused_stream_says_when_in_the_locales_clock_and_never_of_another_day()
     {
         var words = Say(StreamState.Paused, TimeSpan.FromMinutes(4));

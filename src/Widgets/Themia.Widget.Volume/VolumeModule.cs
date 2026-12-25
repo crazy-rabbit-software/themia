@@ -10,12 +10,13 @@ using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Volume;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 [assembly: ThemiaWidget("volume", typeof(VolumeModule))]
 
 namespace Themia.Widget.Volume;
 
-/// <summary>[S-2730] [S-21013] An output device's volume: the slider and its mute at every size, the outputs and the apps that play on a larger card. SPEC.md beside this file.</summary>
+/// <summary>[S-2730] [S-21013] An output device's volume: the mute button and the bar at every size, the level in the title bar. SPEC.md beside this file.</summary>
 public sealed class VolumeModule : IWidgetModule
 {
     /// <summary>[S-2025] What a click on the card opens ([S-2000]).</summary>
@@ -32,7 +33,7 @@ public sealed class VolumeModule : IWidgetModule
         Label = VolumeStr.Widget_Volume_Label.Local(),
         Description = VolumeStr.WidgetsA_Catalog_Volume_Description.Local(),
         Glyph = Glyphs.Volume,
-        Sizing = _ => WidgetSizing.Of(300, 60),
+        Sizing = static config => LevelLayout.Natural(((VolumeConfig)config).Head),
         Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Media, 0, 2),
     };

@@ -84,8 +84,8 @@ public sealed class HeadPhraseKindsTests
         }
     }
 
-    /// <summary>What a headed kind's view hands its rolled-up bar goes through: the bar itself, or the frame of the meters or of the timers.</summary>
-    private static readonly string[] Overviews = [".Overview(", "MeterFrame", "TimeFrameView"];
+    /// <summary>What a headed kind's view hands its rolled-up bar goes through: the bar itself, or the frame of the meters, of the timers or of a level.</summary>
+    private static readonly string[] Overviews = [".Overview(", "MeterFrame", "TimeFrameView", "LevelBar"];
 
     [Fact]
     public void S22493_a_new_kind_with_a_title_bar_says_something_rolled_up()
