@@ -109,7 +109,7 @@ internal sealed partial class WidgetCard
         DrawDividers(look);
 
         // The rim: the card's border path, its light running down the body.
-        if (!_hidden || _host.EditMode)
+        if (!_hidden || _host.EditMode || _editLook)
         {
             var k = _contentScale > 0 ? _contentScale : 1;
             _stroke.Visibility = Visibility.Visible;

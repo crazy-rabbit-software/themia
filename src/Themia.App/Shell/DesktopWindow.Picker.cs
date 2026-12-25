@@ -189,6 +189,7 @@ internal sealed partial class DesktopWindow
         }
 
         HideIconGhosts();
+        HideGhostGrid();
     }
 
     /// <summary>
@@ -233,6 +234,8 @@ internal sealed partial class DesktopWindow
             ShowGhosts(outlines);
         }
 
+        // [S-23581] The local grid round where they would land, as round a move.
+        ShowGhostGrid(outlines);
         return outlines;
     }
 
@@ -298,10 +301,12 @@ internal sealed partial class DesktopWindow
         {
             EndBand(null);
             _placementHintText.Text = Str.Shell_Place_Hint.Format(("action", PlacementHint.Verb(placing)));
-            _placementHint.Visibility = Visibility.Visible;
-            _editBar.Visibility = Visibility.Collapsed;
+
+            // [S-23581] A drag needs no line saying where to click.
+            _placementHint.Visibility = _host.DragsPlacement ? Visibility.Collapsed : Visibility.Visible;
             CloseFlyout(focusEntry: false);
             PlaceFlyout();
+            SyncChrome();
 
             // The command was given with the pointer already somewhere: show the ghost there at once
             // rather than waiting for the first move.
@@ -318,7 +323,7 @@ internal sealed partial class DesktopWindow
         }
 
         _placementHint.Visibility = Visibility.Collapsed;
-        _editBar.Visibility = EditMode ? Visibility.Visible : Visibility.Collapsed;
+        SyncChrome();
         PlaceFlyout();
         HideGhost();
         DropIconGhosts();

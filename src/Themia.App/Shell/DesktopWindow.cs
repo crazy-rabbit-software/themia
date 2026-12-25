@@ -182,6 +182,8 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         _host.SuspendedChanged += OnSuspendedForSettings;
         _host.DesktopListed += OnDesktopListedForUnplaced;
 
+        AttachEditChrome();
+
         // [S-1110] One central redraw when the language changes; no card follows it on its own.
         ApplyFlow();
         Strings.Changed += OnLanguageChanged;
@@ -357,6 +359,13 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     public void OnGeometryPreview(WidgetCard card)
     {
         var rect = card.LiveRect;
+        var started = _sizing is not null || rect != card.GestureStart;
+        if (!started)
+        {
+            // [S-23581] The grip is held and has not reached another cell: nothing steps aside for a click on it.
+            return;
+        }
+
         _sizing = (card, rect);
         StandSizing(card, rect);
     }
@@ -368,8 +377,9 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         // [S-2244] The card being resized is free; its neighbours get their corners back.
         JoinCards();
 
-        // [S-2343] [S-3710] Nothing hangs over a widget that is being resized.
-        ClearForDrag();
+        // [S-2343] [S-3710] [S-23581] Nothing hangs over a widget that is being resized; the local grid stands round it.
+        _host.HoldWidgets(true);
+        ShowLocalGrid(card.LiveRect);
     }
 
     /// <summary>A resize ended: landed where the card shows it, as one undo step ([S-884], [S-15662]). A resize never leaves its screen ([S-78]).</summary>
@@ -377,11 +387,13 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     {
         var rect = _sizing is { } sizing && ReferenceEquals(sizing.Card, card) ? sizing.Rect : card.LiveRect;
         _sizing = null;
+        ShowLocalGrid(null);
         PositionCard(card, rect);
         JoinCards();
 
         // [S-13040] A fence resized is laid again in the step.
         _host.Land(this, [new Landing(card.Model.Id, rect)], UndoAction.Resize);
+        _host.HoldWidgets(false);
     }
 
     /// <summary>Where a physical screen point falls on this display, as a fraction of the whole monitor.</summary>
@@ -474,23 +486,30 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     public void RequestSelect(WidgetCard card)
     {
         _host.Select(card.Model.Id);
-
-        // [S-2343] A click on the widget again opens its page again.
-        ReopenSelectionPage();
     }
 
     public void RequestToggleSelect(WidgetCard card) => _host.ToggleSelect(card.Model.Id);
 
     /// <inheritdoc />
-    public bool RequestPress(WidgetCard card, bool onHandle)
-    {
-        // [S-2343] The pointer holds the widget from here to its release: the selection this press makes opens its page then.
-        HoldProperties(true);
-        return _host.PressSelect(card.Model.Id, onHandle);
-    }
+    public bool RequestPress(WidgetCard card, bool onHandle) => _host.PressSelect(card.Model.Id, onHandle);
 
     /// <inheritdoc />
-    public void RequestClick(WidgetCard card) => _host.ClickSelect(card.Model.Id);
+    public void RequestClick(WidgetCard card)
+    {
+        // [S-1593] One of several is narrowed to; [S-23590] the one selected already has its settings opened, or closed.
+        var alone = _host.Selection.Count == 1;
+        _host.ClickSelect(card.Model.Id);
+        if (_settingsClicks.Flips(card.Model.Id, alone, Environment.TickCount64, _mouse.DoubleClickTime))
+        {
+            ToggleSelectionPage(focus: false);
+        }
+    }
+
+    /// <summary>[S-23591] Which click on a selected widget opens or closes its settings.</summary>
+    private readonly SettingsClicks _settingsClicks = new();
+
+    /// <summary>[S-23591] Windows' double-click time.</summary>
+    private readonly Windows.UI.ViewManagement.UISettings _mouse = new();
 
     public void RequestCopy(WidgetCard card) => _host.CopySelected();
 
@@ -514,6 +533,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
             : _arming.StartupPending ? "its first layout pass not run"
             : _toBuild is not null ? "its view's cards still being built"
             : _show is not null ? $"its {_show.Mode} intro playing"
+            : _chromeRun is not null ? "edit mode's look on its way"
             : _glides.Count > 0 ? $"{_glides.Count} card(s) gliding"
             : null;
 

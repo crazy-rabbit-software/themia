@@ -89,6 +89,8 @@ Themia.exe --render editbar <outDir> [--theme light|dark] [--only bar|pages|gene
            # beside real cards (select-*) [S-2328]; the edit marks (marks-*) and a block resized by the selection's frame
            # (marks-*-block*, [S-2460]); a flyout following its page as a card opens and closes (-follow-*, PASS or
            # FAIL, [S-2350]). There is no settings window [S-3585]
+Themia.exe --check editmode <outDir> [--theme light|dark]   # edit mode through a real host: coming and going step by step, what
+           # a move, a resize and a placement leave on the screen, the clicks that open and close a widget's settings, PASS or FAIL [S-23580]
 Themia.exe --check displays <outDir>   # one view on two stand-in displays, the taskbar left on one and right on the other,
            # through a real host and surfaces: the layout begun at each display's visible corner, every card clear of both
            # taskbars, placement at the far edges, a widget dragged over each taskbar staying there (the visible minimum kept),
@@ -441,8 +443,11 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   lines of presets, the mixer (spectrum, hue, a fill's opacity), the hex box (a colour may be typed there,
   as in Karpo's) and the eyedropper; layout and rules in `ColourPicker`. Stored as `#RRGGBB`.
 - **The edit bar** ([S-2320]..[S-2329], Karpo's command bar, `karpo-app` docs/widgets.md §575): one 48-DIP row
-  per display, one width, at the top, never moved or dragged ([S-2329]; a selected widget under its page is
-  behind it, as anything else, [S-23421]): the pages' entries (General, Accounts, Display, Views, Appearance;
+  per display, one width, at the top, in one place, sliding in and out with edit mode and away while a widget is held
+  ([S-2329], [S-23580]..[S-23585]: `EditChrome` in Core says how much of edit mode's look shows,
+  `DesktopWindow.EditChrome.cs` draws it; a move, a resize or a placement leaves the local grid, the centre lines and the
+  held widgets' corners alone; a selected widget under its page is behind it, as anything else, [S-23421]): the pages'
+  entries (General, Accounts, Display, Views, Appearance;
   `SettingsPages.Entries`), the divider and the selection's entry in its kept room, no toggle (the grid is always on,
   no Snap to grid, [S-06]; widgets always go over the screen edge, no Over the edge, [S-2330]; widgets may always
   overlap, no Keep widgets from overlapping, [S-11959] retired), the problems' room,
@@ -606,8 +611,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   (Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view starts empty or from a prefilled one (`ViewTemplates`, data only, [S-22971]; its tile a picture of real cards, `ViewPictures`, [S-23465]). The kind states
   `WidgetTraits.StartsTransparent` to start on no card.
 - **The selection's page** ([S-2340]..[S-2343]): selecting widgets adds their entry to the bar ("Clock",
-  "2 × Clock", "3 widgets") and opens its flyout once per selection, when the pointer lets go of the widget
-  (a click, the end of a drag or resize; never over a widget still moving): a header card (the kind's tile, the
+  "2 × Clock", "3 widgets") and opens nothing; a click on the widget selected already opens its flyout, the next one closes it
+  (`SettingsClicks`, [S-23590]; a double-click counts once, [S-23591]), as the entry does: a header card (the kind's tile, the
   name, Cut / Copy / Remove), then three tabs ([S-2345], [S-19920], `SelectionPage.Tabs`, the one tab component
   `PageTabButton`; `SelectionTab.Settings` and `.Style` in code): **Content** (What it shows), **Layout** ("Background", Card or Transparent,
   first on every page, [S-20051], [S-20067]; then a list config's, `IListLayout`, dropdown "List type" where it offers two kinds or more, any other styled kind's looks as pictures;

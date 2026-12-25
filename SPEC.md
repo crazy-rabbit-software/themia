@@ -127,7 +127,7 @@ Sections, grouped by area (file order below; search for the heading).
   a grid. *(Until 2026-12-16 the drawn pitch was the screen's width over its rounded count of 10-DIP cells, 9.98 DIP on a
   2560 × 1440 panel at 150 %.)*
 - **[S-06a]** The whole cell overlay is drawn in edit mode, always (`SnapGridOverlay`); a scene's edit
-  block draws it too. On the locked desktop a move shows only the local grid ([S-11874]).
+  block draws it too. While a widget is moved, resized or placed only the local grid shows ([S-11874], [S-23581]).
 - **[S-06c]** Every **5th** line (`GridGeometry.MajorEvery`), counted from the layout's corner ([S-19100], the origin
   the snap rounds from), is a **major** line: wider (`LineWidthsPx`: minor about
   1 DIP, major half as wide again, at least one physical pixel more) and a little stronger (0.26
@@ -146,7 +146,33 @@ Sections, grouped by area (file order below; search for the heading).
   and the foot ([S-19621]) is no widget's ground and not counted. A picture's grid (the gallery's) has no centre lines.
   Tests `TenDipCellTests.S23423_`.
 - **[S-23424]** They are a little thicker than the major lines (`CentreWidthPx`: 3 px at 100 %, 4 at 150 %) and stronger
-  (0.55), in the same theme brush, on whole pixels, and lie under the widgets as the grid does.
+  (0.55), in the same theme brush, on whole pixels, and lie under the widgets as the grid does. They stay while a widget is
+  moved, resized or placed, when they help most ([S-23581]).
+- **[S-23580]** **What edit mode shows is one look** (`EditChromeLook`, `EditChrome.Wanted`, Core), each part with a strength of
+  its own: the edit bar with what hangs from it, the whole grid, the centre lines, the widgets' marks, and the marks of the
+  widgets no gesture holds. `DesktopWindow.EditChrome.cs` draws it. Tests `EditChromeTests.S23580_`.
+- **[S-23581]** **A held widget has the screen to itself** (owner, 2026-12-25: "when moving a widget around in edit mode it
+  should hide the topbar and should also hide the grid and only show the grid and the widget corners around the widget that is
+  being moved"): from the first step past the drag threshold (a resize's: the first new cell) the edit bar with its open flyout,
+  the whole grid and every other widget's marks go, on every display, and the local grid ([S-11874]) stands round what is
+  held, with the centre lines. A moved widget shows its four corners, no edge bars; several moved, their frame's four corners
+  ([S-14310]). A resize keeps the marks of what is resized, whose grip is held. The same while something is placed (from the add page, a
+  paste, or dragged off the gallery), the local grid round where it would land. On the drop, on Escape or when it is given up everything comes back, the flyout as
+  it stood. A nudge with the arrow keys hides nothing. The gallery with its Not on view tab open stays while icons are moved:
+  they are dropped on it ([S-13713]). `--check editmode <outDir>` draws each and checks it.
+- **[S-23582]** **It comes and goes softly**: every part moves from what is drawn to where it belongs on the shell's one
+  glide (`PageReveal.Glide`), 250 ms coming (`EditChrome.ComeMs`), 180 leaving edit mode (`GoMs`), 120 stepping
+  aside, as the local grid comes (`AsideMs`). A change met half way goes on from there. Its clock starts with its first drawn frame. At once
+  while Windows' animations are off. Tests `EditChromeTests.S23582_`.
+- **[S-23583]** **Entering and leaving edit mode** (owner, 2026-12-25: "the topbar should also get an animation when going into
+  edit mode / leaving edit mode"; "when entering / leaving edit mode there should also be an animation as well"): the bar slides
+  in from past the work area's top edge as it fades in, and back out as it fades out; the grid, the centre lines, the marks and the widgets shown in
+  edit mode alone ([S-873]) fade with it, all as one. What hangs from the bar goes with it. Tests `EditChromeTests.S23583_`.
+- **[S-23584]** **Nothing waits for it.** What comes takes the pointer and the keys from its first frame, what goes takes
+  none from its first frame: the desktop is the locked one the moment edit mode ends, under a look still fading. An icon
+  moved then ends the fade at once. What edit mode drew is let go when it is gone ([S-3593]).
+- **[S-23585]** A view bar at the top glides to its place under the edit bar and back, and one that edit mode alone shows
+  ([S-907]) fades with the rest; a gesture never moves it.
 
 ## Constraints
 
@@ -2833,8 +2859,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   least 80, ending 8 from the bar's end). One width whatever is selected and however many problems there
   are. There is no grip (the bar is never dragged), no Undo or Redo (Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z still
   step the history, [S-885]), no search, no fold and no close button.
-- **[S-2329]** **The bar never moves** (owner, 2026-11-15: "the topbar should never move"): it stands 8 under
-  the work area's top on every display, whatever is selected or dragged, and its flyouts hang under it. A
+- **[S-2329]** **The bar has one place** (owner, 2026-11-15: "the topbar should never move"): it stands 8 under
+  the work area's top on every display, whatever is selected, and its flyouts hang under it; it slides in and out with
+  edit mode ([S-23583]) and is away while a widget is held ([S-23581]). A
   selected widget its page covers is behind the page ([S-23421]). *(2026-11-14 to -15 it went
   to the foot while it or its flyout covered a selected widget; removed whole.)*
 - **[S-2330]** **No toggle at the bar's root** (owner, 2026-11-21: "keep widgets from overlapping should not be a
@@ -3242,22 +3269,27 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-23421]** **The selected widget is simply behind its page** (owner, 2026-12-25: "the widget that is selected should not
   shimmer behind the settings dropdown anymore, it should just be behind it like normally"): the selection's flyout has one
   opaque ground as every other page's, whatever it covers.
-- **[S-2343]** Selecting a widget adds its entry and **opens its flyout, once per selection**: closed by
-  the user it stays closed for that selection; nothing selected removes the entry and closes it. **While
-  the pointer holds a widget** (a press on it, its move, its resize) nothing opens and an open page goes as soon as the widget starts to move or to change its size
-  (`ClearForDrag`), never thrown over a widget still moving (seen live 2026-11-14); **when the pointer
-  lets go the page opens** (`SelectionPage.OpensWhenReleased`, `DesktopWindow.PressEnded`): a click on a
-  widget selects it and opens its page, a closed one again too; a drag or a resize opens it at its end, for
-  the selection it made. A move on the locked desktop ([S-2008]) opens nothing: there is no edit mode. A selection met while held stays new
-  (`SelectionPage.Flyout`), so the release opens it. A press on a widget leaves the open page standing
-  (closing it only to open it again would flash). Never while placing. *(Until 2026-11-14 a selection met
-  during a drag counted as shown and the drag's end opened nothing; changed at the owner's word: "when
-  dragging a widget or clicking on a widget the flyout with its settings should open automatically".)*
-  Tests `DesktopViewTests.S2343_`. The card's Set up button selects the widget alone and opens its page at the row its
-  module names ([S-1862]). Enter from the selection opens its flyout with the keyboard in it ([S-1974]).
+- **[S-2343]** Selecting a widget adds its entry and **opens nothing** (owner, 2026-12-25: "the widget settings open
+  automatically when i click the widget which should not be done anymore"). The page opens from the entry, by a click on
+  the widget selected already ([S-23590]), Enter ([S-1974]), the card's Set up button (at the row its module names,
+  [S-1862]), Widget settings in its menu, and after a drop from the gallery ([S-16408]). It is about the selection it was
+  opened for: another selection, or none, closes it (`SelectionPage.Stands`). A move or a resize neither opens nor closes
+  it: it steps aside with the bar and is back after, as it stood ([S-23581]). *(2026-11-14 to 2026-12-25 it opened on its own as the
+  pointer let go of a widget.)* Tests `DesktopViewTests.S2343_`.
+- **[S-23590]** **A second click opens a widget's settings, the next one closes them** (owner, 2026-12-25: "only when i
+  click the widget a second time when i have it already open it should open its settings. when i click again it should
+  close the settings again, it should basically toggle it"), and so on (`SettingsClicks`, Core). A click is a press let go
+  without a move, on the widget selected alone; one on a widget of several selected narrows to it ([S-1593]) and opens nothing;
+  one with Ctrl or Shift, or on a grip, never does. Tests `EditChromeTests.S23590_`; `--check editmode`.
+- **[S-23591]** **A double-click counts once**: the second click within Windows' double-click time of one that opened or closed
+  the settings does nothing. So a double-click on a selected widget opens them (or closes them) and they stay so; on a widget
+  not selected its first click selects and its second opens. Tests `EditChromeTests.S23591_`.
+- **[S-23592]** A press on a selected widget does not close its open settings as a press elsewhere does ([S-2327]): the click it
+  becomes does, or would open them again at once. The marks' lift plate, on which a selected widget takes its presses
+  ([S-1597]), counts as the widget.
 
-Needs a live pass (2026-11-15, [S-2343], [S-2330]): the page opening on a click and at a drag's
-and a resize's end, and going as a move starts. Needs a live pass: the bar and its flyouts on every display at mixed DPI and with a top taskbar (the bar
+Needs a live pass (2026-11-15, [S-2343], [S-2330]): the page opened and closed by clicks on the selected
+widget. Needs a live pass: the bar and its flyouts on every display at mixed DPI and with a top taskbar (the bar
 8 under the work area, a flyout pushed in at a screen edge with its beak over its entry, 70 % of a short
 display); the pointer (hover fills, a press outside closing a flyout and selecting a widget, an item
 dragged to a new place, a colour's spectrum dragged); the keyboard (Tab and the arrows along the bar,
@@ -4727,7 +4759,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
 - **[S-3708]** *(Retired by [S-2325]: the page hangs from the bar; `StripPlacement` is gone.)*
 - **[S-3709]** *(Retired by [S-2325]: nothing is placed by the selection's box.)*
 - **[S-3710]** While the selection is dragged or a widget resized, the selection's page does not stand:
-  an open one closes as the move starts, and the page opens where the widgets land ([S-2343]).
+  an open one goes with the bar as the move starts and is back, as it stood, where the widgets land ([S-23581]).
 - **[S-3711]** *(Retired by [S-12480]: no kind has a header.)* Some kinds can never have a header (`WidgetInstance.CanHaveHeader`): the thirteen
   quick-setting toggles ([S-3901]) and every audio visualizer style ([S-3200]). For a selection holding one, the strip has no Header line at all
   (no positions, and such a widget's title is shown nowhere, so it has no title box either) and
@@ -16446,14 +16478,14 @@ card: its items open, each by its own click ([S-2005]).
   <out.txt> [--kinds a,b]` (Debug) presses every kind's row, button, track, thumb, text box, chart and empty spot through
   the card's own press, move and release on a real host and surface: an icon moves, every other widget stays, PASS or FAIL
   per kind and spot (posted mouse messages reach no XAML event). Real input: **not confirmed on a live desktop**.
-- **[S-11874]** **The local grid** (`LocalGrid`, Core; `LocalGridOverlay`): while a block moves on the locked
-  desktop the grid's lines are drawn **only round the box it lands in**, their strength falling with their place
+- **[S-11874]** **The local grid** (`LocalGrid`, Core; `LocalGridOverlay`): while a block moves, on the locked
+  desktop or in edit mode, or is resized or placed there ([S-23581]), the grid's lines are drawn **only round the box it lands in**, their strength falling with their place
   round it ([S-11886]: a rectangle grown evenly out of the box) to nothing at `LocalGrid.RadiusCells` (6 cells) past it, on
   the lines the edit-mode overlay draws (`GridFit.LineDip`, `CrispLine`), the target's own cells lit in the accent's
   wash; in ten strengths (`LocalGrid.Steps`), under the cards: the whole screen's lines drawn once per screen in ten
   layers of one path each, a new target only moving each layer's clip ([S-11890], `LocalGrid.Levels`),
   fading in as the move starts (`LocalGrid.FadeInMs`, 120 ms) and out, slower, as it lands (`FadeOutMs`, 360 ms),
-  an opacity transition. In edit mode, whose whole grid is drawn, only the target's box is lit ([S-11891]). Not while
+  an opacity transition. Not while
   the block is going to another display ([S-78]). Tests `DragPipelineTests.S11874_`;
   `--render drag` draws it (`drag-move-*`).
 - **[S-11886]** **Fainter, wider, rectangular, slower out** (owner, 2026-11-15: "the light grid … should be less
@@ -16483,7 +16515,7 @@ card: its items open, each by its own click ([S-2005]).
   pointer): while dragged a block is drawn at the one translation it lands at, the snapped move ([S-1584]: on the grid
   or an edge magnet, [S-6609]; kept in reach, [S-6608]; on the lines at any scale, [S-11892]; over any card that stays,
   [S-11959] retired), stepping cell by cell; the local grid lights that
-  box ([S-11874]; in edit mode the box alone over the whole grid), and the drop leaves it there. Tests
+  box ([S-11874]), and the drop leaves it there. Tests
   `DragPipelineTests.S11891_`.
 - **[S-11881]** **A move outside edit mode shows the borders** (owner, 2026-11-15: "when moving the widgets around in non edit
   mode it should show the borders too"): while icons move on the locked desktop they show their

@@ -29,7 +29,7 @@ internal sealed partial class LocalGridOverlay : Canvas
         IsHitTestVisible = false,
     };
 
-    private (FracRect Box, bool Lines)? _target;
+    private FracRect? _target;
     private (double Width, double Height, GridSpace Grid, double Scale) _drawnFor;
 
     public LocalGridOverlay()
@@ -53,11 +53,10 @@ internal sealed partial class LocalGridOverlay : Canvas
 
     /// <summary>
     /// Show the local grid round <paramref name="target"/> on a screen of <paramref name="metrics"/> drawn at
-    /// <paramref name="scale"/>, or fade it out with null. With <paramref name="lines"/> false only the lit box shows
-    /// (edit mode, whose whole grid is drawn already). The lines are drawn again only for another screen; another
+    /// <paramref name="scale"/>, or fade it out with null. The lines are drawn again only for another screen; another
     /// target moves their clips.
     /// </summary>
-    public void Show(FracRect? target, ScreenMetrics metrics, double scale, bool lines = true)
+    public void Show(FracRect? target, ScreenMetrics metrics, double scale)
     {
         if (target is not { } box || !metrics.IsUsable)
         {
@@ -68,10 +67,10 @@ internal sealed partial class LocalGridOverlay : Canvas
         }
 
         var drawn = Prepare(metrics, scale);
-        if (drawn || _target != (box, lines))
+        if (drawn || _target != box)
         {
-            _target = (box, lines);
-            Place(box, metrics, scale, lines);
+            _target = box;
+            Place(box, metrics, scale);
         }
 
         Fade(LocalGrid.FadeInMs, 1);
@@ -132,12 +131,12 @@ internal sealed partial class LocalGridOverlay : Canvas
     }
 
     /// <summary>Each layer's clip and opacity for <paramref name="target"/>, and the lit box.</summary>
-    private void Place(FracRect target, ScreenMetrics metrics, double scale, bool lines)
+    private void Place(FracRect target, ScreenMetrics metrics, double scale)
     {
         var levels = LocalGrid.Levels(target, metrics);
         for (var i = 0; i < LocalGrid.Steps; i++)
         {
-            var shown = lines && i < levels.Count;
+            var shown = i < levels.Count;
             _layers[i].Visibility = shown ? Visibility.Visible : Visibility.Collapsed;
             if (shown)
             {

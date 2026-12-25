@@ -564,7 +564,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         // [S-824] The border: style, width, colour and opacity, over the content.
         var border = DesignLook.Border(cardFill, design.BorderStyle, design.BorderWidthPx, design.BorderOpacity);
-        if (border.Visible && (!_hidden || _host.EditMode))
+        if (border.Visible && (!_hidden || _host.EditMode || _editLook))
         {
             _stroke.Visibility = Visibility.Visible;
             // [S-6481] The user's colour exactly, else the theme stroke for this weight: the card
@@ -648,7 +648,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     private void ApplyHidden()
     {
         var editing = _host.EditMode;
-        var visibility = !_hidden || editing ? Visibility.Visible : Visibility.Collapsed;
+        var visibility = !_hidden || editing || _editLook ? Visibility.Visible : Visibility.Collapsed;
 
         _image.Visibility = visibility;
         _fill.Visibility = visibility;
@@ -713,6 +713,13 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     {
         var editing = _host.EditMode;
         var selected = _host.IsSelected(this);
+        if (_editLook && !editing)
+        {
+            // [S-23584] The marks fade as they stood; the grips are gone at once.
+            _markers.Visibility = Visibility.Collapsed;
+            Lift(false);
+            return;
+        }
 
         // [S-11881] A move outside edit mode shows the corners of the moving icons and of the widgets near where they land.
         // [S-11889] A selected icon shows its highlight alone there, its corners in edit mode and in a move. A picked card of the
@@ -1204,7 +1211,11 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     private bool _tucked;
 
     /// <summary>[S-78] [S-13046] Faded going to another display, a ghost where it lands, else whole; [S-20220] nothing where the fence would not show it.</summary>
-    private void ShowMoveOpacity() => Opacity = _tucked ? 0 : _leaving ? 0.35 : _ghost ? SelectionLook.Landing : 1.0;
+    private void ShowMoveOpacity()
+        => Opacity = _tucked ? 0 : (_leaving ? 0.35 : _ghost ? SelectionLook.Landing : 1.0) * (_hidden && (_host.EditMode || _editLook) ? _editStrength : 1.0);
+
+    /// <summary>[S-23581] The rect the card had as the pointer took it.</summary>
+    internal FracRect GestureStart => _dragStartRect;
 
     /// <summary>[S-13046] Where the pointer pressed the card, in its parent's (the surface's widget layer's) DIPs.</summary>
     internal Point PressPoint => _dragStartPoint;

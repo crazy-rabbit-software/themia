@@ -326,7 +326,14 @@ internal sealed partial class DesktopWindow
     /// </summary>
     private void SwitchPane(bool backwards)
     {
-        var panes = new List<FrameworkElement?> { null, _editBar };
+        var panes = new List<FrameworkElement?> { null };
+
+        // [S-23580] Not while it stands aside for a gesture or a placement.
+        if (_chromeTo.Bar > 0)
+        {
+            panes.Add(_editBar);
+        }
+
         if (_flyout is { } flyout)
         {
             panes.Add(flyout);

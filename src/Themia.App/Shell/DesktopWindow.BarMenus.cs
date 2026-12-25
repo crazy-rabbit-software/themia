@@ -209,6 +209,7 @@ internal sealed partial class DesktopWindow
             CloseFlyout(focusEntry: false);
             Show(new PageView(SelectionModel));
             _open = OpenFlyout.Selection;
+            _pageSelection = SelectionKey();
         }
 
         _flyout!.Page.Show();
@@ -258,7 +259,6 @@ internal sealed partial class DesktopWindow
 
         var page = _open.PageId;
         var selection = _open.IsSelection;
-        flyout.Page.Close();
         if (_redraws is { } redraws)
         {
             flyout.Pressed -= redraws.Pressed;
@@ -266,7 +266,12 @@ internal sealed partial class DesktopWindow
             redraws.Reset();
         }
 
-        _flyoutLayer.Children.Remove(flyout);
+        // [S-23584] With edit mode it fades with the bar it hangs from.
+        AfterLeaving(() =>
+        {
+            flyout.Page.Close();
+            _flyoutLayer.Children.Remove(flyout);
+        });
         _flyout = null;
         if (page is SettingsPageId.General or SettingsPageId.Accounts)
         {
@@ -281,15 +286,13 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-3593] Edit mode ended: the open flyout and the bar's buttons (with the add menu) are dropped;
+    /// [S-3593] Edit mode ended: the open flyout is dropped, the bar's buttons with the end of its fade (<see cref="EndLeaving"/>);
     /// each is built again as it is next needed.
     /// </summary>
     private void ReleaseEditMenus()
     {
         CloseFlyout(focusEntry: false);
-        DropKeptPreview();
-        _selectionShown = null;
-        _editBar.Release();
+        AfterLeaving(DropKeptPreview);
     }
 
     /// <summary>
@@ -317,9 +320,9 @@ internal sealed partial class DesktopWindow
 
     /// <summary>
     /// [S-2327] A press anywhere on the surface that is not the bar or the open flyout closes it, and the
-    /// press goes on to do what it does. [S-2343] A press on a widget leaves the selection's page open:
-    /// a click on a widget ends with its page open, so closing it only to open it again would flash;
-    /// it goes when the widget starts to move (<see cref="ClearForDrag"/>). [S-13715] The Unplaced icons page has no light
+    /// press goes on to do what it does. [S-23592] A press on a widget is that widget's: its click opens or closes the
+    /// selection's page, so closing it here would open it again; another widget's press closes it as it selects that one
+    /// (<see cref="SyncProperties"/>). A selected widget takes its presses on the marks' lift plate ([S-1597]). [S-13715] The Unplaced icons page has no light
     /// dismiss (owner, 2026-11-21: "it should not close when i click outside of it"): the press goes on, the page stays.
     /// </summary>
     private void OnPressForBarMenu(object sender, PointerRoutedEventArgs e)
@@ -332,7 +335,7 @@ internal sealed partial class DesktopWindow
 
         for (var node = source; node is not null; node = VisualTreeHelper.GetParent(node))
         {
-            if (ReferenceEquals(node, open) || ReferenceEquals(node, _editBar) || (_open.IsSelection && node is WidgetCard))
+            if (ReferenceEquals(node, open) || ReferenceEquals(node, _editBar) || (_open.IsSelection && (node is WidgetCard || ReferenceEquals(node, _markerLayer.Lifts))))
             {
                 return;
             }

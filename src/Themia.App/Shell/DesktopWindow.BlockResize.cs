@@ -74,7 +74,7 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-2460] The frame round the selection as it stands now: round two or more selected cards of this display
     /// (<see cref="FrameMembers"/>), where they are drawn (a move's or a resize's step included): its hairline, markers and
-    /// grips. A card that joins or leaves the frame
+    /// grips, [S-23581] its four corners alone while the block is moved. A card that joins or leaves the frame
     /// draws its own marks again, so a card alone selected loses them as a second is added and gets them back as one goes.
     /// </summary>
     private void SyncFrame()
@@ -98,6 +98,12 @@ internal sealed partial class DesktopWindow
             }
         }
 
+        // [S-23584] The frame fades with edit mode, as it stood.
+        if (_leaving)
+        {
+            return;
+        }
+
         if (cards.Count == 0)
         {
             _markerLayer.Frame.Hide();
@@ -106,7 +112,7 @@ internal sealed partial class DesktopWindow
 
         var box = GridGeometry.PaintedCell(BlockGeometry.Bounds([.. cards.Select(c => c.LiveRect)]), Metrics, RasterScale);
         var (width, height) = BlockResize.Free([.. cards.Select(c => c.Limits)], cards.Count);
-        _markerLayer.Frame.Show(box, RasterScale, width, height, cornersOnly: false);
+        _markerLayer.Frame.Show(box, RasterScale, width, height, cornersOnly: _move is { Moved: true });
     }
 
     /// <summary>[S-2460] A grip of the frame pressed: the selection's resize as a block starts.</summary>
@@ -121,8 +127,7 @@ internal sealed partial class DesktopWindow
 
         _blockResize = new BlockResizeSession(handle, e.GetCurrentPoint(_root).Position, cards.ConvertAll(c => (c, c.LiveRect)), [.. cards.Select(c => c.Limits)]);
 
-        // [S-2343] [S-3710] Nothing hangs over the selection while it is resized; its page opens as it lands. The keys stay the surface's.
-        ClearForDrag();
+        // The keys stay the surface's.
         _root.Focus(FocusState.Pointer);
     }
 
@@ -158,6 +163,9 @@ internal sealed partial class DesktopWindow
 
         session.Now = rects;
         session.Stepped = true;
+
+        // [S-2343] [S-3710] [S-23581] Nothing hangs over the selection while it is resized; the local grid stands round it.
+        _host.HoldWidgets(true);
         StandBlock(session);
     }
 
@@ -174,11 +182,12 @@ internal sealed partial class DesktopWindow
         }
 
         JoinCards();
+        ShowLocalGrid(BlockGeometry.Bounds([.. session.Cards.Select(c => c.Card.LiveRect)]));
     }
 
     /// <summary>
     /// [S-2460] The frame let go: every member lands where it was drawn, with the config its size means, and the whole
-    /// resize is one undo step ([S-884]); the selection's page opens ([S-2343]).
+    /// resize is one undo step ([S-884]); the bar, the grid and the selection's page come back ([S-23581]).
     /// </summary>
     private void EndBlockResize()
     {
@@ -188,6 +197,7 @@ internal sealed partial class DesktopWindow
         }
 
         _blockResize = null;
+        ShowLocalGrid(null);
         if (session.Stepped)
         {
             for (var i = 0; i < session.Cards.Count; i++)
@@ -203,6 +213,7 @@ internal sealed partial class DesktopWindow
             _host.Land(this, [.. session.Cards.Select((c, i) => new Landing(c.Card.Model.Id, session.Now[i]))], UndoAction.Resize);
         }
 
+        _host.HoldWidgets(false);
         PressEnded(session.Cards[0].Card);
     }
 }

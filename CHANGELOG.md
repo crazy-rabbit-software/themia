@@ -66,6 +66,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - A selected widget no longer shows through its settings.
 - A widget's Alignment stands on the Layout tab of its settings.
+- In edit mode, a click selects a widget and a second click opens its settings; another click closes them. They no longer open by themselves.
+- While you move, resize or place a widget, the edit bar and the grid step aside: only the grid around that widget and its corners stay.
+- Edit mode fades in and out, with the bar sliding in from the top.
 - Rename in a widget's right-click menu is an icon in the top row.
 - An alarm's switch and a focus session's Start and End are in the title bar, on the right.
 - A click on the clock no longer opens Windows' Clock app.

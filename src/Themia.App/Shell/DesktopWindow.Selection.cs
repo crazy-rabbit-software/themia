@@ -137,6 +137,12 @@ internal sealed partial class DesktopWindow
     {
         ArgumentNullException.ThrowIfNull(card);
 
+        // [S-23584] An icon moved as edit mode is still fading: its marks are the move's from here on.
+        if (!EditMode)
+        {
+            FinishChrome();
+        }
+
         var layout = Layout;
         var view = layout.View;
         var ids = !EditMode
@@ -279,8 +285,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        // [S-2343] [S-3710] Nothing hangs over the selection while it is dragged; its page opens where it lands.
-        ClearForDrag();
+        // [S-2343] [S-3710] [S-23581] Nothing hangs over the selection while it is dragged: the bar with its page and the whole grid step aside.
+        _host.HoldWidgets(true);
 
         DragProfile.Start();
         var first = !move.Moved;
@@ -295,6 +301,17 @@ internal sealed partial class DesktopWindow
 
         DragProfile.Lap(DragStage.Geometry);
 
+        if (first)
+        {
+            // [S-23581] A widget held shows its corners alone: nothing of it is resized now.
+            foreach (var (moving, _) in move.Cards)
+            {
+                moving.ShowCornersAlone(true);
+            }
+
+            move.Moved = true;
+        }
+
         if (first || landed)
         {
             StandMove(move, away: move.Leaving || move.OverPage);
@@ -308,7 +325,6 @@ internal sealed partial class DesktopWindow
         if (first)
         {
             // [S-2244] Dragged cards are free; the ones they leave get their corners back at once.
-            move.Moved = true;
             JoinCards();
 
             // [S-13046] What moves is drawn over every other card (an icon over the fence it lands in), and the icons a
@@ -377,7 +393,7 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-11874] The local grid round where the block lands (edit mode: its box lit over the whole grid), not
+    /// [S-11874] The local grid round where the block lands, not
     /// while the block is going to another display or onto the Unplaced icons page (<paramref name="away"/>). [S-11881] On the
     /// locked desktop the borders near it with it.
     /// </summary>
@@ -447,6 +463,7 @@ internal sealed partial class DesktopWindow
         foreach (var (moving, _) in move.Cards)
         {
             moving.SetGhost(false);
+            moving.ShowCornersAlone(false);
         }
 
         ApplyPaintOrder(Layout);
@@ -550,6 +567,7 @@ internal sealed partial class DesktopWindow
 
         EndMoveLook(move);
         JoinCards();
+        _host.HoldWidgets(false);
     }
 
     /// <summary>
@@ -574,6 +592,9 @@ internal sealed partial class DesktopWindow
         finally
         {
             EndFencing();
+
+            // [S-23581] The bar, the grid and the other widgets' marks come back.
+            _host.HoldWidgets(false);
         }
     }
 
