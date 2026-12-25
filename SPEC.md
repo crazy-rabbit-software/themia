@@ -7088,6 +7088,14 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   taken down or opened after it. That was the frozen desktop. So after an unhandled throw of the UI thread, 3 s without a frame mean that:
   Themia saves, goes and starts again (`--restarted <process> <times>`; the new copy waits for the old one). Frozen again within 10 min it
   starts with its widgets paused ([S-890]), and after that it ends. Both held by `--check layout-cycle --part rescue`, short of the restart itself.
+- **[S-23950]** **The gallery's tabs are as wide as they are, never as their line** (owner, 2026-12-25: "when switching from add widget to add icon
+  themia crashes"). The search box and the hint get what the tabs leave ([S-16566]). The tabs' strip was stretched over its line, so it was as wide as
+  what those two had left, a part of a pixel more once rounded up: the search gave a DIP, the strip took it, and so on, until Windows gave up after 81
+  shares. That ended the drawing wherever the line is no whole number of DIPs wide: at 150 % on displays 2560, 3440 and 2256 wide, not on 3840; at 125 %
+  and 175 % on 3840. Elsewhere it left the search at its narrowest and no hint. Now one share settles it. An opened gallery is laid at once
+  ([S-23862]), so a fault in it is caught before the frame. Guarded by `--check layout-cycle --part switch`: Add widget to Add icon and back on displays of every size, on a real surface too.
+- **[S-23951]** **A start after a freeze stands on the plain desktop**: edit mode, an open gallery and an open page are never saved, so the copy that
+  starts again ([S-23863]) comes back into none of them. The same check starts from the state an open gallery leaves.
 - **[S-22621]** **A list is drawn again only when it changed**: a refresh that brought the same people, its ring, and a resize draw nothing of
   the contacts again; the room the mark takes is told when it changed, and a list's own items are never walked for it.
 - **[S-22622]** **The network is read off the UI thread** (`ThisPc.NetworkSource`): Windows walks every adapter for it. The points of a whole

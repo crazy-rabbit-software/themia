@@ -198,6 +198,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - Edit mode has its icon in every right-click menu.
 - Small power buttons all show their icon; Lock and Sleep showed their name instead.
+- Going from Add widget to Add icon no longer freezes Themia on some screens.
+- The search box in Add widget and Add icon keeps its full width where there is room for it.
 - A note no longer stays in memory after you switch to another view.
 - Every click on the selected widget opens or closes its settings; a quick second click was ignored before.
 - An icon dropped into a fence no longer looks selected after a click elsewhere.

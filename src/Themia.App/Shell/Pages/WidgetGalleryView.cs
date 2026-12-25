@@ -106,7 +106,12 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
 
     /// <summary>[S-16401] [S-16402] The head: the categories' tabs, the search box at its end.</summary>
     private readonly Grid _head = new();
-    private readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal, Spacing = P.TabGap };
+
+    /// <summary>
+    /// [S-23950] The tabs, as wide as they are and never as wide as their line: the search and the hint are given what the tabs leave
+    /// (<see cref="ShareHead"/>), and a strip stretched over what those two leave asked for the next share by it, without end.
+    /// </summary>
+    private readonly StackPanel _tabs = new() { Orientation = Orientation.Horizontal, Spacing = P.TabGap, HorizontalAlignment = HorizontalAlignment.Left };
     private readonly SearchBox _search;
 
     /// <summary>[S-16566] The tabs' line, scrolled across only when the tabs alone do not fit.</summary>
