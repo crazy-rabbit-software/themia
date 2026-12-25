@@ -280,7 +280,7 @@ public sealed record ItemEnd(ItemEndKind Kind, string Value, string Unit = "", C
     /// <summary>[S-21593] A text drawn in the Body on line 1 (a file's date in Compact); off: in Caption, as every context.</summary>
     public bool Large { get; init; }
 
-    /// <summary>[S-20708] Whether its value is a length of time ("1:02:03" is an hour, said shorter "1:02" or "1h"), not a time of day.</summary>
+    /// <summary>Whether its value is a length of time ("1:02:03" is an hour, said shorter "1:02" or "1h"), not a time of day.</summary>
     public bool Span { get; init; }
 
     /// <summary>
@@ -482,7 +482,7 @@ public interface IItemParts : Themia.Sdk.Parts.IHasParts<ItemPart>
 /// <summary>
 /// [S-16951] An item list's shared shape: its style, the grid blocks between two items, its rows and a table's column titles.
 /// </summary>
-public interface IItemList : IItemParts, IKitRows, IListTitles, Themia.Sdk.Bases.ITileValue
+public interface IItemList : IItemParts, IKitRows, IListTitles
 {
     /// <summary>The arrangement it draws now.</summary>
     ItemStyle Arrangement { get; }

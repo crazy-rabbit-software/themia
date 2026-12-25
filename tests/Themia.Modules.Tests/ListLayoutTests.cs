@@ -40,7 +40,6 @@ public sealed class ListLayoutTests
 
         public List<ItemPart> PartOrder { get; set; } = [];
 
-        public ReadoutText? TileWidest(Locale locale) => null;
     }
 
     /// <summary>A widget whose items carry a value.</summary>

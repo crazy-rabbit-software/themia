@@ -152,7 +152,7 @@ public sealed partial class PictureView : Grid
                 _foot.Take(null);
             }
 
-            _item = spec.Item is { } itemBase && itemBase != ItemBase.Tile ? new ItemView(_host, ItemBases.Style(itemBase)) : null;
+            _item = spec.Item is { } itemBase ? new ItemView(_host, ItemBases.Style(itemBase)) : null;
             _itemBase = _item is null ? null : spec.Item;
             if (_item is not null)
             {

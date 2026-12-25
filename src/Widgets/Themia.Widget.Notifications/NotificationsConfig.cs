@@ -12,9 +12,6 @@ namespace Themia.Core.Model;
 /// </summary>
 public sealed class NotificationsConfig : WidgetConfig, IKitLocalConfig, IItemListLayout, IHeaded
 {
-    /// <summary>[S-18649] Its tiles carry no reading (WR-51): a notification's time is a text at the end.</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => null;
-
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 

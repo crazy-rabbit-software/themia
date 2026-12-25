@@ -23,61 +23,25 @@ How a card is sized and its items are laid out. How the tags work: [SPEC.md](../
 One frame for the cards that answer a question from data over time (the weather, the rain, the air, the sun, the moon): `Themia.Sdk/Kit/Answer`
 (pure) and `Themia.Sdk.WinUI/Answer` (drawing). It is no item base, no style and no setting.
 
-- **[S-21180]** A kind fills an `AnswerSheet` from its data: per form its wordings, longest first, its figure, its facts, whether it has a graph.
-  A text is an `AnswerText`: whole translated words whose parts may differ in colour and weight (`Marked`, `Figure`), never words glued together.
-- **[S-21181]** `AnswerPlan.Lay` alone says which parts a box shows, where and on which step: Dot under 40 wide; under 56 high Tag, Pair (from 80),
-  Strip (from 160); under 100 wide Stack; under 160 wide Two lines, from 90 high Tile; from 160 wide Row, Block (from 100 high), Panel (from 130).
-  The limits grow with the user's text size. Every length is a whole DIP; no piece stands over another; a box that grows, wider or taller, never loses a part
-  it had: the sentence, its end, the figure, the line, the picture, the old reading's mark, a row of facts (`AnswerPlanTests`' walk over every box).
-  So a strip gives its room to the sentence, its line, then the figure (one the card keeps before the line), judged by their shortest wordings
-  (each wording of a line says the same thing), and has the sentence at its shortest (`AnswerElse`) before the line goes. A stack and a tile add their last
-  lines (`StackMore`) from 130 high, and what a wider card has in its rows (`Rowed`, `AnswerLine.Row`: which) from where a panel as high has that row,
-  its line of marks counted.
-  A line that says something of the one over it (`AnswerLine.Refers`: "Until tonight" of "Hazardous") never stands without it: that one is written down
-  to the legible floor first, then both go; lines that refer go down as far, and those of one row stand together;
-  a row that goes on from the lines over it (`AnswerLine.Continues`: "Then very poor") goes with them. A stack stands 8 from its sides, and 4 only where one of its words is not whole on 8 (under the reading down to that floor) and is on 4. A small form's reading is said whatever its room, a word over it only where it stands whole; a Pair with no room
-  for that word has the kind's picture before the reading, where it has one, and a value that outranks the card's name (`PairValueFirst`: the band
-  and its index) is whole before that name stands, down to the legible floor. What stands under a small form's reading goes down to the legible floor before it goes.
-  A Dot that is a picture has it 4 from every edge, 16 at most.
-  A reading too wide for the Dot, the Tag or the Pair at Caption goes down one step to the legible floor (9). In a Dot, a Tag, a Pair or a Strip too low
-  for its line (larger text in a box 20 high) every text is written smaller by what the box lacks, so nothing is cut at the foot. A figure alone stands in the middle of its box.
-  A kind whose figure is half of its reading (`KeepsFigure`, the air's index) has it in every form from the Strip on, before the longer words: a box
-  that contains another never loses it. A tile's foot that holds it stays over the graph; a panel without room for a row has it in the block.
-  A strip writes the figure bare until its name ("25 EU index") stands beside the sentence and one of the line's two longest wordings; the longest never
-  stands without that name, so a wider strip loses neither.
-- **[S-21182]** The answer block is 56 high: 8, the sentence (Title), its line (Caption), 4; the picture before it, 32 from 200 wide and 16 under that, the figure over
-  its line at its right end from 260, the one limit of a strip, a row and a block. A wording is chosen by its measured width, and words and units outrank the step: the longest one Strong has room for, on Title only where
-  that holds it whole, so no wider box says less; the figure is as large as the sentence beside it (a quiet one stays on Caption), and its line as the line beside that; the same with the figure gone, then the whole one a step under Strong,
-  then the kind's last resort (`AnswerElse` on Strong, a line's `Else` on the line's steps). A line's `LineWhole` goes down to the legible floor before a wording that says less; a
-  strip's sentence gives a word for its line unless the kind keeps it (`StripKeepsAnswer`), and its figure waits for that whole line: no fact goes for it. Nothing ends in an ellipsis. A sentence steps down
-  in a box that contains one where it stood on a higher step only for its whole words beside the figure that comes there: a short form stands on Title only where the line under it says all it leaves out, else on Strong, and a
-  sentence that has no wording on Title beside its figure where that first comes has Strong before it, too. Whether a wording fits is asked of the
-  widest that could stand in its place (`AnswerText.Holding`: the seven weekdays, every band, the coldest reading), so a card never changes its form
-  with today's value; the wording is drawn as it is. The end of the sentence never goes while the
-  figure stays: where it gives way to its short form beside a kept figure (with no bar `NarrowAnswer`, then `AnswerElse`), the line under it is `NarrowLine`
-  ("Air is poor  72 / Until tonight"). Under or beside a short sentence stands that line or none, for the usual one would hang on nothing. The whole sentence is tried first at every width;
-  a strip whose sentence would be a bare word beside a kept figure stands as the Pair where that has the card's name too; a strip has the short one until the whole one's longest line and the figure's name fit too, a block until its line fits beside that name, for the two together say more. A row writes the figure's name into it only where a block that wide has room for the name, and then no second one under it: an end one
-  line high leaves the line under the sentence the whole width. An old reading's glyph never costs the short form its subject: it goes to the end of the line under it. Wherever the figure does not stand (a strip, a row or a block under 260 or with no room beside the sentence, a
-  panel with no room for a row) the line is `NarrowLine` first, which may say it, then the usual one. The figure's own line (`FigureLines`) is said shorter
-  before the line beside it is; it goes only for another line, never for none. The name of a kept figure is
-  never said shorter and never costs that line or the sentence a word: a row and a block have it from where the longest line stands beside it.
-  A kind may draw a line of marks (`MarkLine`, 12 high in the air card) right under the answer: in a block and a panel, and in a row whose end has no
-  room for its `RowMark`, which never costs the line beside it a figure. It stands before the graph, which comes from a body as high as a panel's least (130) on. So no box loses the marks a smaller one shows.
+- **[S-21180]** A kind fills an `AnswerSheet` from its data: its name, its reading, the sentence and the line under it, each in wordings, longest
+  first; whether it has a picture; since when an old reading holds. A text is an `AnswerText`: whole translated words, whose parts may differ in
+  colour and weight.
+- **[S-21181]** `AnswerPlan.Lay` alone says which of them a box shows, where and on which step (`FormOf`; the limits grow with the user's text
+  size): **Dot** under 40 wide, the picture alone; **Line** under 56 high: the reading, from 80 wide the name before it, from 160 the picture, the
+  sentence and what fits after it; **Stack** under 160 wide: the picture, the name and the reading, from 100 x 90 the reading on Title over the
+  sentence and its line; **Row**: the picture, the sentence over its line, from 260 the reading over the name at its end. Every length is a
+  whole DIP, no piece stands over another or past the card, and a larger box of the same form still says the reading. Tests `AnswerPlanTests`,
+  `CardWalk` over every box.
+- **[S-21182]** A wording is chosen by its measured width: the longest that fits, the next step down where none does, the shortest one as the
+  last resort. Whether it fits is asked of the widest that could stand in its place (`AnswerText.Holding`: the seven weekdays, the coldest
+  reading), so a card's form does not follow today's value; the wording is drawn as it is. Nothing ends in an ellipsis. In a box lower than its
+  line every text is written smaller by what the box lacks, a reading alone down to the legible floor (9).
 - **[S-21183]** Every graph ends in the axis of `AnswerAxis`: a hairline over one Caption line, 21 high at the natural text size, "Now" secondary, the
   others tertiary; a word keeps 12 from the card's sides and one nearer than 8 to its neighbour is left out. Time runs from the left in every language.
-- **[S-21184]** The graph follows what stands over it (the block, its rows, a tile's lines) at once and takes all the room to the card's foot, however
-  high: no hole between its parts, no bare foot under it. One with no height to show (`GraphMost`, a dry hour's dashes) stays right under the words, one block with them. A figure in it
-  stands clear of its line over its whole width (`AnswerLineReach`). A tile's small graph follows the words too, its bare room under it, unless it has the tile's edge. It reaches from edge to edge, on a card (clipped by its corners) and
-  Transparent alike, while the words keep the inset on a card and stand at the edge Transparent. Test `AnswerPlanTests.S21184_`.
-- **[S-21185]** Between the block and the graph stand rows of facts of 30, as many as leave the graph its least (74); one column, two from 560 wide,
-  three from 760, 24 between them, and fewer groups of facts share the whole width; a row is the shared one ([S-21003]). Under 260 wide the figure is the first row. The line
-  over them never says what one of them says: a kind whose line would is asked for it with the rows that stand (`LineOver`). What the rows leave is the graph's.
-- **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph, in a row at its end
-  the glyph and the figure a fresh reading shows there, secondary, over the age. Too narrow for all of it the figure stays before the age, where there is
-  none the age before the glyph alone; in a tile, a block or a panel without its bar the glyph alone at the top right (in the place of a tile's picture), before the figure where one stands,
-  which is secondary in every form, its number and its unit (`AnswerText.Quiet`), and so is a kind's reading in a stack, two lines and a tile (`AnswerLine.Aged`): it takes its room from the sentence and never moves the figure from its end; in a pair and a strip at the right end, in a stack and two lines at the end of
-  the first line that leaves it room, else in a band under them. A Dot and a Tag, the bare figure, and a pair whose value
-  leaves the glyph no room say it by the secondary colour, and in their tooltip.
+- **[S-21184]** A graph (`AnswerGraph`) reaches from edge to edge of its card while its words keep the inset, and a figure in it stands clear of
+  its line over its whole width (`AnswerLineReach`).
+- **[S-21186]** An old reading stays and is marked once: in the title bar "From 8:12 AM" and the warning glyph; without a bar by the glyph at the
+  end of the card's first line, the age under the reading of a row. The reading is secondary. A Dot says it in its tooltip alone.
 - **[S-21187]** With nothing held a card says what it is about over why ("Air quality / Loading"; the short name and the shortest reason in a small
   form, "--" only where no reason fits); under its title bar "--", secondary, over why. No figure, fact or graph. A real error is
   the message base in place of the face ([S-18672]).
@@ -1344,8 +1308,7 @@ view (current bluetooth))". The device items below became the item base; their r
   default. A list that stored no density takes its kind's; a stored Regular or Compact stays. A kit list asked for two lines
   from Compact steps to Dense (`ItemDensities.WithLines`). WR-19: at one density every list's row has one height,
   whatever the widget. Tests `ItemBaseTests.S17470_`, `ListDensityKindsTests.S17470_`.
-- **[S-16944]** **Grid**: the items as tiles of one size (the base's tile, 110 × 100, [S-18646]; a kind with its own cell,
-  the forecast's day, the column's stack in it, [S-17742]), from the card's left and top edges, the
+- **[S-16944]** **Grid**: the items in cells of one size (the desktop's icon cell, [S-19900]), from the card's left and top edges, the
   whole columns the width holds (the room past them empty, WR-4), lines down as the items fill, each whole ([S-20795]); Transparent,
   one block between them both ways ([S-20054]). A new one three across. Tests `ItemBaseTests.S16944_`.
 - **[S-19900]** **A grid of desktop icon cells** (owner, 2026-12-22, WR-116: "the grid items should be redesigned, the should
@@ -1355,7 +1318,7 @@ view (current bluetooth))". The device items below became the item base; their r
   130 × 150 at Large; text beside 200 × 60, 160 × 40, 280 × 110; icon only 70, 50 square, a Large one Medium's), and its items are laid
   by [S-21604]; the item's tooltip (else its title) says the rest. The status mark takes no room in a
   cell. It is at least as many across as a fence's body (two; one of text beside's wide cells, `FenceGrid.MinAcross`), a
-  new one its Rows in lines of three (of one for the wide cell). The tile ([S-18646]) stays every other grid's. Tests
+  new one its Rows in lines of three (of one for the wide cell). Tests
   `ItemIconCellTests.S19900_`.
 - **[S-19940]** **Horizontal list** (owner, 2026-12-22: the kinds of list are List, Grid, Table and "i meant horizontal
   list."): the row list ([S-16942]) of a kind that states the desktop's icon cells for it (`ItemStyle.RowList` with
@@ -1670,10 +1633,6 @@ every list, one height a size: a larger size buys lines, never size. What stands
   whatever the value's width; the value's line ends on that inset too, with a bar or without, so the values of a view
   line up, and a line wider than its bar grows to the left. The block stays 36 tall (`BlockSide`, the row 60); a card's
   and a column's block keeps the square, centred. Tests `ItemBasesTests.S18680_`.
-- **[S-18681]** **The stock tile shows its price without the currency** (WR-56, owner, 2026-12-10, shown the tile cutting
-  "418.62 USD" under [S-18649]: "Price without currency"): a kind whose widest tile value states no unit
-  (`TileValues.Price`) draws the number alone in its tiles, the unit in the value's tooltip; the row and the thin row keep
-  the unit. Tests `ItemBasesTests.S18649_S18681_`.
 - **[S-17740]** **One value block in every arrangement** (WR-21, WR-11; owner, 2026-12-09: "the unit should be shown in the
   same font size as the value itself"; 2026-11-19: "they should reuse the same base"): a reading at an item's end is the value
   block of [S-17730] in the List, the Row list, the Column list, the Dense list, the Grid and the Table alike: its number, a
@@ -1685,11 +1644,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   column). No arrangement writes "46%" or draws the vertical bar of [S-17180] for a value any more. Tests
   `ItemBaseTests.S17740_`.
 - **[S-17741]** **A card is one size on the base, a column one width** (WR-19, owner, 2026-12-08: "a lot of the widgets that
-  have the same underlying kind have a different size in the preview you just gave me, this should not be"; WR-6): every kind
-  on the base's cells whose grid stands tiles lays them 110 × 100 (`TileLayout`, [S-18646]) whatever parts it draws (a Grid of
-  desktop icon cells stands the icon's cell instead, [S-19900], WR-116: the contacts, mail, the meetings and the notifications among them): every item of one list the same size (its row
-  list's 80 × 240 columns went with the column item, 2026-12-09, WR-40). A kind with its own column or card (`ItemCells`,
-  the forecast's 60 and 96) keeps its parts' measures. A grid keeps its whole cells with the room past them at the right, never stretched (owner, 2026-11-23,
+  have the same underlying kind have a different size in the preview you just gave me, this should not be"; WR-6): every grid
+  stands the desktop's icon cell ([S-19900], WR-116) whatever parts it draws: every item of one list the same size. A grid keeps its whole cells with the room past them at the right, never stretched (owner, 2026-11-23,
   of the item base's Grid: "Fixed, gap at right"). Tests `ItemBaseTests.S17741_`.
 - **[S-17742]** **The parts of a card or a column stand at one place in every cell** (WR-11; the audit: a Bluetooth phone
   without a battery, a contact without a role, a meeting with a Join button re-centred their cells): the stack runs from the
@@ -1967,7 +1923,7 @@ designed in a way that individual components can be used or left out but that it
 version of a base is mostly just multiple of the individual bases together, except for maybe a special case like a table
 view"; "also as an item base add column item which is aranged in column form. also add a thinner version of the "row
 item/normal item""; shown the column item and the narrow column (WR-40): "remove the column design as they dont look good.
-both narrow and normal". The item bases are the row item, the thin row item and the tile (and the gauge, [S-17860]). The
+both narrow and normal". The item bases are the row item and the thin row item (and the gauge, [S-17860]). The
 item base's machinery above draws them; what each base is stands in one place, the SDK's `Themia.Sdk/Bases/Items` (`ItemBases`, pure), its view the item base's `ItemView` in that base's face.
 
 - **[S-18640]** **An item base is one item's layout.** Its parts are the `Item`'s: the lead, the title, the subtitle (the note
@@ -1996,7 +1952,6 @@ item base's machinery above draws them; what each base is stands in one place, t
   16 + 8 + 40 + 12 = 88. A slider keeps its least travel (80) and the 12 before the value block: Volume's and
   Brightness's thin row is down to 12 + 16 + 8 + 80 + 12 + 41 ("100 %" as the fit holds it) + 12 = 181 ([S-19750],
   [S-19755]). Tests `ItemBasesTests.S18656_`.
-- **[S-20706]** *(Superseded the same day by [S-20707]: the glyph is the button's main size.)* A tall button's glyph took the height left.
 - **[S-18648]** **The thin row's button has its own size** (owner, 2026-12-10, WR-45, shown a thin row whose button filled its
   30 height: "in the thin row the button should have a different size."): the action at a thin row's end (a meeting's Join,
   a state's Retry) is 22 tall (`FamilyShape.SmallButton`), its words Caption, 8 either side, centred on the row's line with 4
@@ -2025,67 +1980,6 @@ item base's machinery above draws them; what each base is stands in one place, t
   (`ItemEnd.Holds`: a quiet running value, now playing's times), an action never
   and the arrow before the held room, so neither moves as the digits change.
   Tests `MetricRulesTests.S19407_`, `ItemSlidersTests.S19407_`.
-- **[S-18646]** **The tile** (owner, 2026-12-09: "the grid types should be designed not just rows inside an item, but actual
-  fluent design. maybe icon on the topleft, etc... also so that it can be reused everywhere"; WR-34, "for the tiles i like how
-  variant C looks"): the Grid's item and a base of its own, a compact Fluent card read from its top-left, nothing centred
-  (`TileLayout`, pure; its view `ItemView.Tile.cs`). In the inset the head band, 28 tall: the lead's 28 slot (its glyph 20) at
-  the left, the end (the value block's one line, a text or the button) at the right, both centred down the band; 4 under it
-  the title (Body) over the subtitle (Caption, the note after it on its line), from the inset's left, cut at its right; 4
-  under them the bar along the foot across the inset, one inset over the tile's edge. An item without a subtitle gives its
-  title two lines (the subtitle's line and the gap over the bar hold the second, `TileLayout.TitleLines`); a reading's
-  number and unit stand on one line at one size, the unit never dropped (WR-21, 2026-12-09: "the unit should be shown in the
-  same font size as the value itself": "866 KB/s" had read "866"), at its kind's one size ([S-18649]).
-  110 × 100, whole cells of the default grid, for every kind (WR-19); a part an item has none of
-  leaves its place empty and moves nothing (WR-11); a grid's cells keep that size, whole columns with the room past them at
-  the right (WR-4); a single item's tile alone grows scaled as one ([S-18685]). Tests `ItemBasesTests.S18646_`.
-- **[S-18685]** *(Amended 2026-12-23 by [S-20700]: the scale and the shape are the forms'; `TileLayout.Scale` and `.Least` are
-  gone.)* **A single item's tile changes its size** (owner, 2026-12-11, WR-60: "the base tile should be able to change its
-  size. for example the weather summary is now not able to change its size, this should not be."; the session lead's call
-  on WR-60's choice: the tile itself scales, for every single-item kind on the tile base, no weather style of its own): a
-  single item drawn in the tile (Battery, the stock's Number, Weather
-  summary; `ItemList.Alone`) is no fixed card. Its natural box is its tiles at 110 × 100 (the
-  stock's two side by side 220 × 100); in a larger card its tiles share the width alike and each takes the
-  whole height (`TileLayout.Alone`); a tile's parts inside the inset scale as one, glyph, value, name and bar together, by
-  the smaller of the inset's width and height over the tile's (`TileLayout.Scale`, down to `TileLayout.Least`), laid in its
-  own 110 × 100 box and drawn that much larger from the inset's corner, centred in the card, so the inset stays
-  the family's and the tile keeps its proportions. The type steps are the tile's own scaled (WR-51: one value step per kind;
-  WR-56 holds). A list's tiles (the Grid) keep their fixed cells (WR-4, owner 2026-11-23); the row and thin row items are
-  unchanged. Tests `ItemBasesTests.S18685_`.
-- **[S-20700]** **A single item's tile takes these forms** (WR-156, WR-157; `TileForms` over `GrowingFit`, [S-20707]; drawn by
-  `ItemView.Tile.cs`'s `TilePanel`; every single metric's Tile style, the clock's, date's, timers', stock's, sound's and light's).
-  The natural card (110 x 100) is the tile a grid draws ([S-18646]). Every other card draws one of a few sets of the item's parts, each
-  with all of the one before it: its shortest figure, a shorter value ([S-20708]), the whole value, its lead, its name (and the
-  trend arrow), its second line and bar; an item with a control has the control after the short value, its lead with its
-  name. They stand **under each other**, centred; **beside each other**, the lead, then the value over the name; with the lead
-  and the control on a line **over the value**; or **on one line** in a strip (a value of at most 14): the way that draws the value largest, and of ways that hold that size the
-  first under each other (beside each other in a card 1.7 times as wide as tall). Every size is stated as a share of the value's: the lead 8/7, the
-  name 0.6, the second line 0.45, a control 1.25, a bar 0.25 (the natural card's lead and texts at 14), a text at 9 or more. A name or second line too wide at its share is drawn
-  smaller, whole; a value or a name may take two lines where that draws it larger. A name joins a value of 11 or more. The bar runs from inset to inset. The value is measured at its
-  kind's widest (WR-15), so a new reading does not change the form. Tests `TileFormsTests.S20700_`.
-- **[S-20701]** **What the tile cuts is whole in every other card**, and a value the 110 x 100 tile itself would cut (a public address, a page
-  file's two sizes, "Thu, Dec 24", a value behind its trend arrow) is whole there too: that card takes a form instead of the tile's own
-  places (`TileParts.Cut`). Test `TileFormsTests.S20700_at_its_natural_size_`.
-- **[S-20702]** **The status mark beside a form** (WR-54): in the tile's own shape its head band makes the room, as before. A form's shape and sizes are the
-  same with it and without it: it stands at the card's top end corner, the parts moved aside for it where there is room beside them;
-  in a card with no such room it is not drawn and the value (or the lead where it stands alone) is in the secondary text colour (`ColourRole.TextSecondary`) while its data is
-  old (a fetch under way changes nothing). Test `TileFormsTests.S20702_`.
-- **[S-20704]** **On a Transparent card a form has no inset** ([S-20055]): it is laid in the card, not in the view, which the card makes larger by the padding
-  it takes back (its negative margins, read by `TilePanel`), so nothing stands past the card's edge. The natural card draws the tile's own places at the card's
-  width, as before. Tiles side by side (a price and its holding) keep their insets. Test `TileFormsTests.S20704_`.
-- **[S-20707]** **A larger card never says less** (`GrowingFit`; the tile's rule in place of `FormFit`'s richest
-  legible form box by box, which lets a part come back at the first box it fits and the value pay for it): as a card
-  grows in either direction the main size (the value's) and the glyph never get smaller, the parts never get fewer and
-  a text shown whole is never cut. By construction: a set of parts is drawn from its **corners** on, the least cards
-  over a few heights where it costs the main size at most its stated share, and in every card at least as wide and as
-  tall as one of them; and in a card without the set the main size is at most what it is in the first card over it that
-  has it. The one exception is the step into the natural card, which stays as it was. Tests `TileFormsTests.S20707_`
-  (every 10 from 20 to 800 along the width, the height and five diagonals).
-- **[S-20708]** **A value's shorter statements** (`TileWords`), so a small card ends in a figure and not in a picture alone: a day and its month, then the day; the first unit of a
-  length of time ("3d", `ItemEnd.Span`: "1:02", then "1h"); the hours and minutes, then the hour; an address' last two parts, then the last; what is used of a total with its unit, then without;
-  a price from a thousand up as "4.2k"; degrees with their sign ("9°"); of words the shortest ("NTFS"). A number that could be read two ways ("1.012") and a whole number of four digits are never shortened. On two lines a
-  value breaks at its own mark, which never begins a line but for "/". The least statement is measured as its kind's widest where the
-  least card holds that, else as it is now. Tests `TileFormsTests.S20708_`.
-- **[S-20709]** **Without a reading** ("--") the least cards show the item's lead, greyed as it is, instead of two dashes. Test `TileFormsTests.S20709_`.
 - **[S-18690]** **The controls part** (owner, 2026-12-11, WR-59 and WR-63: "you dont have to follow the perfect base design, you
   may also create a new base design for these types of widgets or multiple base designs"; the design is the session lead's
   call, picked from three drawn variants): an item may carry controls (`Item.Controls`, `ItemControl`: a glyph, a name that is
@@ -2110,7 +2004,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   primary's in the accent, at most three; the row stays 30. Tests `ItemControlsTests.S18692_`.
 - **[S-18697]** **At most three controls on a face** (WR-69, owner 2026-12-11: "you can also remove some of the unimportant
   buttons and move them into the right click context menu. i would say max should be 3 buttons."): the row's slot, the thin
-  row and the gauge show the three lowest `Keep`s (`ItemControls.MostShown`), the tile one ([S-18693]); every control, shown
+  row and the gauge show the three lowest `Keep`s (`ItemControls.MostShown`); every control, shown
   or not, is a line of the card's menu ([S-18690]). The Pomodoro's 5 minutes shorter and longer are its menu's alone. Tests
   `ItemControlsTests.S18690_`.
 - **[S-19781]** **The primary may stand between others** (`ItemControl.Main`, `ItemControls.Primary`): the control that says
@@ -2119,8 +2013,7 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-18695]** **A timer's bar lies at the foot of its item, across its whole width** (WR-65, owner 2026-12-11: "the
   progress bars for these widgets should be on the bottom and span the whole width"): countdown, pomodoro and focus session
   state their bar under the row (`ItemBarAt.Under`), never under the value: on the row item it runs from inset to inset 12
-  under the face, under the value and the controls on its row (12 + 36 + 16 + 12 = 76, 80 on the grid); the tile's bar is
-  along its foot as every tile's ([S-18646]); the thin row draws none ([S-18642]). The gauge's ring is its bar. Tests
+  under the face, under the value and the controls on its row (12 + 36 + 16 + 12 = 76, 80 on the grid); the thin row draws none ([S-18642]). The gauge's ring is its bar. Tests
   `ItemControlsTests.S18695_`.
 - **[S-18696]** **An item's bar may be cut in segments** (WR-66, owner 2026-12-11: "for the pomodoro timer it should still
   show the individual segments on the bottom"; [S-8115]): `ItemBar.Segments` (two or more `BarSegment`s: a share of the
@@ -2128,12 +2021,6 @@ item base's machinery above draws them; what each base is stands in one place, t
   (`ChartRules.Segments`: the gaps first, the rest by the shares, the first on the bar's start, the last on its end; a bar
   too short for its gaps lays them touching), wherever the item's bar lies (under the row, along a tile's foot); none or
   one: the one bar as before. The Pomodoro is its kind. Tests `FamilyBlockRulesTests.S18696_`.
-- **[S-18693]** **On the tile**: one control, at its top right (WR-68, owner 2026-12-11: "in the tile view there should just
-  be one button, it should be placed on the topright"): the primary alone, a 22 icon square in the accent or the switch, at
-  the head band's end where the end stood; the item's value stands on the texts' second line under the title, from the
-  inset's start, at the Body's step at most (`TileSlots.Value`, `TileLayout.ValueStep(control: true)`), the subtitle giving
-  it its place; the tile keeps every tile's one size, 110 x 100 ([S-18646]), and a single item's scales as one ([S-18685]).
-  Tests `ItemControlsTests.S18693_`.
 - **[S-21585]** **The stopwatch, the pomodoro and the focus session have one design and no Style** (WR-171): they stand on the timers' one card
   ([S-21510]). A style a file still names (row, thin, tile, gauge) is an unknown key: dropped at load and
   logged, the widget and the rest of its config kept. They paint no items of the item layer. Tests `SizeFollowsCardTests.S21585_`,
@@ -2152,8 +2039,7 @@ item base's machinery above draws them; what each base is stands in one place, t
   line: the slider three fifths (the mixer's rule since [S-449]), never under its least travel (80), the name the rest after
   8, cut with its ellipsis, so every row's slider starts at one place (`ItemSliders.Split`); the row stays 30 (the thumb's 22
   in it). Tests `ItemSlidersTests.S19742_`.
-- **[S-19743]** **A slider shown is the share**: the item's bar is not drawn beside it on the row or the thin row; the tile,
-  which has no slider, draws the bar along its foot as every tile ([S-18646]), so a level's tile shows the level as its bar.
+- **[S-19743]** **A slider shown is the share**: the item's bar is not drawn beside it on the row or the thin row.
   Tests `ItemSlidersTests.S19743_`.
 - **[S-19744]** **A list of sliders keeps its least travel**: its least width holds a lead, the start of the name (48), 8, the slider's 80 and
   the controls beside it where its items have some (the mixer's mute, which has no value, [S-2771]; `MixerLayout`). A single item has
@@ -2179,19 +2065,6 @@ item base's machinery above draws them; what each base is stands in one place, t
   item whose slider has no other row's to line up with (now playing's Strip) gives its name its whole width and the slider
   the rest, never under the slider's least (the name then cut with its ellipsis); every other thin row keeps the shares.
   Tests `ItemSlidersTests.S19791_`.
-- **[S-18649]** **A tile's value has one size per kind** (owner, 2026-12-10, WR-51, shown a tile whose "3.4 MB/s" drew
-  smaller than its neighbours, asked what a tile does with a value too wide for it: "One size per kind"): every kind
-  whose items can stand as tiles (an `IItemList`, which is an `ITileValue`, so none can leave it out) states its widest
-  value once, the widest text its formatter can give (`TileValues`: a percentage "100 %", a size "1023 MB", a rate
-  "1023 MB/s", a temperature "-129 °F", a price "99,999.99 USD"; none where its end is a text, a time or a button).
-  Every tile of the kind draws its value at the largest step that widest fits beside the lead at the tile's one width
-  (`TileLayout.ValueStep`: the value's own 16, then 14, then 12, semibold, the unit at the number's size), whatever the
-  value is now: it never changes while running, and a grid of one kind's tiles is equal by construction. A value still
-  wider at the smallest step is cut with its ellipsis (`TileLayout.Fits`): the stock's prices and rates over their
-  currency (its usual "418.62 USD" too), and a network adapter's rate of four figures ("1023 MB/s"); those two kinds
-  draw at the smallest step. The step is chosen in the language's own figures (an estimate, wider than other scripts'
-  figures draw, so a percentage in Arabic figures draws smaller than in Latin ones). Tests `ItemBasesTests.S18649_`,
-  `TileValueTests.S18649_`.
 - **[S-18670]** **The message base** (owner, 2026-12-10, WR-44: "it should show a separate base design of the error message
   or of the setup prompt"): what a widget says in place of its face when it has an error, is not set up, or is a list with
   nothing to show: a trouble's glyph ([S-22529]), one sentence, an optional detail line, one optional action (`ItemListState`,
@@ -2313,17 +2186,8 @@ item base's machinery above draws them; what each base is stands in one place, t
 - **[S-18676]** **The stale mark's room in an item that is no row** (WR-54: "a little warning icon somewhere in the corner";
   the face stays whole, the mark over no part): the top end item shortens only the line the mark stands on, never the whole
   item (`ItemRoom`, `ItemView.Room`). A table row's widest flexible column (the bar, else the title) gives the room just before
-  the end, the lead and the end where every row has them, the mark before the end. A column's or a grid cell's centred title
-  moves back from the mark as far as it must while it stays whole, the mark at the card's top end inset; where it would have
-  to be cut (a row list's 60 column, a last column cut by the card's edge) the mark stands before its words. A tile's end
-  moves back in its head band where the band holds it whole, else its lead gives way ([S-19847]; without a lead the mark
-  stands before it). Tests `ItemRoomTests.S18676_`.
-- **[S-19847]** **A tile's lead gives way to the mark** (the rain's stale tile at 110 x 100: the problem glyph stood on the
-  cloud; two parts on each other is a fault in any widget): where the head band cannot hold the lead, the mark and the end,
-  the lead is not drawn and its room is the end's, the mark in the tile's corner, the end in what is left (cut with its
-  ellipsis where it is still wider). A tile without a lead
-  keeps [S-18676]'s mark before its end; a tile without a mark is laid as before (`TileLayout.MarkPlace`, `TilePanel`).
-  Test `ItemBasesTests.S19847_`.
+  the end, the lead and the end where every row has them, the mark before the end. An icon cell gives none: the mark
+  stands over its corner. Tests `ItemRoomTests.S18676_`.
 
 - **[S-18710]** **The picture base** (owner, 2026-12-16, WR-101, asked whether the now playing widget should move onto the
   bases: "well you should basically move all to a similar design. but obviously if you think you can also create a new base /

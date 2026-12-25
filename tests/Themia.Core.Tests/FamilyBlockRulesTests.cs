@@ -156,39 +156,6 @@ public sealed class FamilyBlockRulesTests
     }
 
     [Fact]
-    public void S6715_on_is_the_whole_tile_in_the_accent_and_missing_is_disabled()
-    {
-        Assert.Equal(new TileRoles(ColourRole.Accent, null, ColourRole.TextOnAccent, ColourRole.TextOnAccent, ColourRole.TextOnAccentSecondary), TileRules.Roles(TileLook.Tile, TileState.On));
-        Assert.Equal(new TileRoles(null, null, ColourRole.TextPrimary, ColourRole.TextPrimary, ColourRole.TextSecondary), TileRules.Roles(TileLook.Tile, TileState.Off));
-        Assert.Equal(ColourRole.Accent, TileRules.Roles(TileLook.Round, TileState.On).Circle);
-        Assert.Null(TileRules.Roles(TileLook.Round, TileState.On).Fill);
-        Assert.Null(TileRules.Roles(TileLook.Round, TileState.Off).Circle);
-        var missing = TileRules.Roles(TileLook.Tile, TileState.Unavailable);
-        Assert.Null(missing.Fill);
-        Assert.Equal(ColourRole.TextDisabled, missing.Glyph);
-    }
-
-    [Theory]
-    [InlineData(TileLook.Tile)]
-    [InlineData(TileLook.Round)]
-    public void S6736_unknown_is_secondary_critical_is_critical_and_neither_fills(TileLook look)
-    {
-        Assert.Equal(new TileRoles(null, null, ColourRole.TextSecondary, ColourRole.TextSecondary, ColourRole.TextSecondary), TileRules.Roles(look, TileState.Unknown));
-        Assert.Equal(new TileRoles(null, null, ColourRole.Critical, ColourRole.Critical, ColourRole.Critical), TileRules.Roles(look, TileState.Critical));
-        Assert.Equal(new TileRoles(null, null, ColourRole.TextDisabled, ColourRole.TextDisabled, ColourRole.TextDisabled), TileRules.Roles(look, TileState.Unavailable));
-
-        // The accent is only for on, never for text on the card.
-        foreach (var state in Enum.GetValues<TileState>())
-        {
-            var roles = TileRules.Roles(look, state);
-            Assert.NotEqual(ColourRole.Accent, roles.Label);
-            Assert.NotEqual(ColourRole.Accent, roles.State);
-            Assert.NotEqual(ColourRole.Accent, roles.Glyph);
-            Assert.Equal(state == TileState.On, roles.Fill is not null || roles.Circle is not null);
-        }
-    }
-
-    [Fact]
     public void S6716_one_main_action_and_icons_give_way_first()
     {
         ControlPart[] parts = [new(ControlKind.Icon, 32), new(ControlKind.Main, 72), new(ControlKind.Icon, 32), new(ControlKind.Slider, 80)];
@@ -265,24 +232,6 @@ public sealed class FamilyBlockRulesTests
     [Fact]
     public void S6707_no_delta_always_stands_beside()
         => Assert.True(ReadoutRules.Fold(FamilyType.Big40, new ReadoutText("1.0675", " EUR"), "", 200).DeltaBeside);
-
-    [Fact]
-    public void S11882_a_toggles_or_power_buttons_card_is_resized_freely_from_its_glyph_alone()
-    {
-        // Owner, 2026-11-15: "widgets like the toggle buttons should not have size limitations".
-        foreach (var stateLine in new[] { true, false })
-        {
-            var tile = TileRules.Sizing(TileLook.Tile, stateLine);
-            Assert.Empty(tile.Problems());
-            Assert.Equal(tile, TileRules.Sizing(TileLook.Round, stateLine));
-
-            // The least is its face at its floor ([S-12806], [S-16705]); the most is large on both axes, each free.
-        }
-
-        // Where a new one lands, as the Medium tiles were: a toggle 116, a power button 100.
-        Assert.Equal(new SizeDip(116, 116), TileRules.Sizing(TileLook.Tile).Natural);
-        Assert.Equal(new SizeDip(100, 100), TileRules.Sizing(TileLook.Tile, stateLine: false).Natural);
-    }
 
     [Theory]
     [InlineData(10, 28)]    // 12 + 28 = 40: four cells

@@ -14,9 +14,6 @@ namespace Themia.Widget.DeviceBatteries;
 /// </summary>
 public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IHeaded, IItemChoice
 {
-    /// <summary>[S-18649] Its tiles' widest value (WR-51): a battery, "100 %".</summary>
-    Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Percent(locale);
-
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
 

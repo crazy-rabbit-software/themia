@@ -274,16 +274,6 @@ module author's guide is docs/WIDGET-KIT.md 16.
 - **[S-6714]** **Status**: a widget's state is the message base in place of its face ([S-18670]; owner, 2026-12-10,
   WR-44: "it should show a separate base design of the error message or of the setup prompt"), its tone by the one rule
   ([S-18672]).
-- **[S-6715]** **Tile** (`TileRules`): the glyph above its label (Body, 8 under it) and its state line (Caption). On,
-  the **whole tile** is the accent with the text and glyph on it; Round puts the glyph in a circle (the accent when on,
-  the item layer's tile otherwise). Not on, the tile is an item of the card's item layer ([S-6513]). Missing on this
-  PC, every part is disabled.
-- **[S-6736]** A Tile says its state by its roles (`TileRules.Roles`, `TileState`): **on** the accent (the tile, or the
-  round look's circle); **off** the primary text on the item layer; **not known yet** every part secondary;
-  **unavailable** every part disabled; **critical** (a power button armed, or its last run failed) the glyph, the text
-  and the ring in Critical, nothing filled: the tile shows its state itself, never a Status row (DECISIONS 4). The
-  lines are planned whether or not they say anything now (a reading not answered says "--" on its state line,
-  [S-14202]), so a change of state keeps the face's size.
 - **[S-6737]** A **one-readout** widget (DECISIONS 2: the clock and the timers, the quick toggles and
   the power buttons) says so in its module's descriptor (`WidgetTraits.OneReadout`); it alone may climb
   the Hero steps (`ReadoutRules.OneReadout`, `ReadoutRules.Steps`), and the render walk ([S-6731])
