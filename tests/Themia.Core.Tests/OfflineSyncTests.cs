@@ -309,7 +309,7 @@ public sealed class OfflineSyncTests : IDisposable
         var schedule = new SyncSchedule(TimeSpan.FromMinutes(2));
         schedule.Failed(FetchStatus.Offline, "down", Now);
         schedule.Failed(FetchStatus.Offline, "down", Now);
-        Assert.False(schedule.IsDue(Now.AddMinutes(1)));
+        Assert.False(schedule.IsDue(Now.AddSeconds(59)));
 
         schedule.Wake();
         Assert.True(schedule.IsDue(Now));

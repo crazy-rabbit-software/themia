@@ -224,6 +224,9 @@ public static class FetchState
 /// </summary>
 public static class Backoff
 {
+    /// <summary>[S-23823] Whether <paramref name="status"/> is the network's own: the next try may be answered a moment later.</summary>
+    private static bool IsNetwork(FetchStatus status) => status is FetchStatus.Offline or FetchStatus.Unreachable or FetchStatus.TimedOut;
+
     /// <summary>Never faster than this, whatever the widget's configured cadence says.</summary>
     public static readonly TimeSpan Floor = TimeSpan.FromSeconds(30);
 
@@ -269,12 +272,18 @@ public static class Backoff
             return interval > TimeSpan.Zero ? interval : baseline;
         }
 
-        // The first failure costs nothing extra — a dropped packet should not double the cadence —
-        // and each one after that doubles, to the ceiling.
+        // [S-23823] No answer at all is asked again soon (a PC just started asks before its network is up): the floor, doubled
+        // each time, never past the cadence's own back-off. Any other failure costs nothing extra the first time and doubles
+        // after that, to the ceiling.
         var doublings = Math.Min(consecutiveFailures - 1, MaxDoublings);
         var ticks = baseline.Ticks * (1L << doublings);
 
         var delay = ticks <= 0 || ticks > ceiling.Ticks ? ceiling : TimeSpan.FromTicks(ticks);
+        if (IsNetwork(status) && Floor * (1L << doublings) is var soon && soon < delay)
+        {
+            return soon;
+        }
+
         return delay;
     }
 }

@@ -292,20 +292,27 @@ public static class KitScreens
 }
 
 /// <summary>
-/// [S-7042] The one stale rule's words. While a held copy is on screen and the last attempt of some
-/// source failed, the header's problem glyph says, one line per source and problem (repeats folded,
+/// [S-7042] The one stale rule's words. While a held copy older than <see cref="Allowance"/> is on screen and the last attempt of
+/// some source failed ([S-23823]: one the user must mend at once, whatever its age), the problem glyph says, one line per source and problem (repeats folded,
 /// stamped with the oldest copy among them, as [S-2664]): "Work: No network · updated Mon 10:42". The
 /// Refresh line says how old the list is ("Refresh · updated 4 min ago").
 /// </summary>
 public static class KitFreshness
 {
-    /// <summary>The problem glyph's tooltip lines; empty while every source's last attempt worked.</summary>
+    /// <summary>[S-23823] How old a copy may be before a failed attempt to renew it is worth a sign.</summary>
+    public static readonly TimeSpan Allowance = TimeSpan.FromMinutes(15);
+
+    /// <summary>[S-23823] Whether a source's failure is said: with nothing held, one only the user can mend, or a copy older than the allowance.</summary>
+    private static bool IsTold(KitOutcome outcome, DateTimeOffset now)
+        => outcome.HeldAt is not { } at || !FetchState.IsRetryable(outcome.Status) || at > now || now - at > Allowance;
+
+    /// <summary>The problem glyph's tooltip lines; empty while every source's last attempt worked, or its copy is young enough.</summary>
     public static IReadOnlyList<string> Lines(Locale locale, IReadOnlyList<KitOutcome> outcomes, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(outcomes);
 
         var folded = new List<(string? Owner, FetchStatus Status, DateTimeOffset? At)>();
-        foreach (var outcome in outcomes.Where(o => FetchState.IsFailure(o.Status) && o.Status != FetchStatus.Empty))
+        foreach (var outcome in outcomes.Where(o => FetchState.IsFailure(o.Status) && o.Status != FetchStatus.Empty && IsTold(o, now)))
         {
             var index = folded.FindIndex(f => f.Owner == outcome.Owner && f.Status == outcome.Status);
             if (index < 0)

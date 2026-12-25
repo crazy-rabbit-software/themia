@@ -52,28 +52,14 @@ internal sealed class AnswerSync<T> : IDisposable
 
     /// <summary>
     /// What a widget draws for a key: the newest good answer, annotated with the failure of the last
-    /// attempt when that attempt could not improve on it (the value stays on screen, its age and the
-    /// problem in the header). Null when nothing was ever held and nothing was asked yet.
+    /// attempt once the value is old and the failure no passing one (<see cref="ShownAnswer"/>, [S-23823]). Null when nothing
+    /// was ever held and nothing was asked yet.
     /// </summary>
     public Fetched<T>? Answer(string key)
     {
-        if (_engine.Entries.Find(key) is not { } entry)
-        {
-            return null;
-        }
-
-        var last = entry.Last;
-        if (last is { Value: not null })
-        {
-            return last;
-        }
-
-        if (entry.Held() is { } held)
-        {
-            return last is null ? held : held.Stale(last.Status, last.Detail, last.RetryAt);
-        }
-
-        return last;
+        return _engine.Entries.Find(key) is { } entry
+            ? ShownAnswer.Of(entry.Last, entry.Last is { Value: not null } ? null : entry.Held(), entry.Schedule, DateTimeOffset.UtcNow)
+            : null;
     }
 
     /// <summary>

@@ -104,7 +104,8 @@ internal sealed partial class WidgetCard
         {
             // WR-44: the message base in place of the face, quiet: Windows' location glyph and the state's sentence.
             _waiting = new MessageView { Margin = default };
-            _waiting.Show(new ItemListState(StatusKind.Empty, Config.DevicePlaceRows.Sentence(state)) { Shorter = Config.DevicePlaceRows.Shorter(state), Picture = Glyphs.Location });
+            var helps = Config.DevicePlaceRows.Helps(state, DeviceLocationService.OpenSettings, () => AppServices.DeviceLocation?.LookAgain());
+            _waiting.Show(new ItemListState(StatusKind.Empty, Config.DevicePlaceRows.Sentence(state), helps) { Shorter = Config.DevicePlaceRows.Shorter(state), Picture = Glyphs.Location });
             _content.Children.Add(_waiting);
         }
     }

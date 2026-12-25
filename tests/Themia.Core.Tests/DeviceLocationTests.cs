@@ -109,9 +109,32 @@ public sealed class DeviceLocationTests
     }
 
     [Fact]
-    public void S2851_nothing_to_give_is_unavailable_unless_a_position_is_held()
+    public void S23822_a_locator_with_nothing_to_give_yet_is_no_failure_while_the_first_position_is_read()
     {
-        Assert.Equal(DeviceLocation.Unavailable, DeviceLocationRules.Status(DeviceLocation.Locating, DeviceStatus.NotAvailable));
+        // Windows' locator says NotAvailable as it starts: the card said it could not be found before anyone had looked.
+        Assert.Equal(DeviceLocation.Locating, DeviceLocationRules.Status(DeviceLocation.Locating, DeviceStatus.NotAvailable));
+        Assert.Equal(DeviceLocation.Unavailable, DeviceLocationRules.Status(DeviceLocation.Unavailable, DeviceStatus.NotAvailable));
+
+        // Turned on again, with nothing to give yet: looked for, not "turned off" any more.
+        Assert.Equal(DeviceLocation.Locating, DeviceLocationRules.Status(DeviceLocation.Denied, DeviceStatus.NotAvailable));
+    }
+
+    [Fact]
+    public void S23822_windows_not_saying_is_no_denial()
+        => Assert.Equal(DeviceLocation.Locating, DeviceLocationRules.Access(DeviceLocation.Locating, DeviceAccess.Unspecified));
+
+    [Fact]
+    public void S23822_asked_again_it_looks_only_where_windows_gave_nothing()
+    {
+        Assert.Equal(DeviceLocation.Locating, DeviceLocationRules.Again(DeviceLocation.Unavailable));
+        Assert.Equal(DeviceLocation.Locating, DeviceLocationRules.Again(DeviceLocation.Denied));
+        Assert.Equal(Zurich, DeviceLocationRules.Again(Zurich));
+        Assert.Equal(DeviceLocation.Off, DeviceLocationRules.Again(DeviceLocation.Off));
+    }
+
+    [Fact]
+    public void S2851_a_position_not_found_is_unavailable_unless_one_is_held()
+    {
         Assert.Equal(Zurich, DeviceLocationRules.Status(Zurich, DeviceStatus.NotAvailable));
         Assert.Equal(DeviceLocation.Unavailable, DeviceLocationRules.Failed(DeviceLocation.Locating));
         Assert.Equal(Zurich, DeviceLocationRules.Failed(Zurich));

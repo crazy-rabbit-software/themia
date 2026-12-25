@@ -2175,9 +2175,17 @@ The shared parts a list widget is built from, and the rules they keep (design an
   Person, a Meeting's Which meeting. The look (Layout,
   what an item shows) stays. Tests `EmailMenuTests.S7512_S20373_`,
   `ContactsMenuTests.S20385_S20373_`, `MeetingTests.S16960_with_no_account_`.
-- **[S-7042]** `KitFreshness`- **[S-7042]** `KitFreshness`, the one stale rule's words: one line per source and problem, folded,
+- **[S-7042]** `KitFreshness`, the one stale rule's words: one line per source and problem, folded,
   stamped with the oldest copy among them ("Work: No network · updated Mon 10:42", [S-2664]); the
   Refresh line with the age of the oldest copy on screen ("Refresh · updated 4 min ago").
+- **[S-23823]** **The warning waits for a real failure** (owner, 2026-12-25: the "!" stood on the weather "immediately"). It showed after any
+  one failed attempt, over a copy a minute old too, and stayed until the next try, the weather's a whole half hour later; a PC just started,
+  woken or moved to another network asks before the network answers. Now an attempt the network did not answer (offline, unreachable, timed
+  out) is made again after 30 s, then doubling, never past the usual back-off (`Backoff.Delay`), and the first is said nowhere
+  (`SyncSchedule.Passing`: a copy stands as it is, with nothing held it is still loading, but no network at all is said). A failure is told over a
+  copy only once the copy is old: for the web's answers three of their intervals, at least five minutes (`FetchState.IsStale`, `ShownAnswer`), for the
+  lists 15 minutes (`KitFreshness.Allowance`). What only the user can mend (a sign-in, a refusal) is told at once. Tests
+  `ShownAnswerTests.S23823_`, `FetchStateTests.S23823_`.
 - **[S-7064]** *(Retired by [S-12480]: the kit's state is `KitStatus` over the content, [S-12481]; its widget buttons are card-menu lines.)* `KitHeader`: the header extras of every widget that shows a source's data, the
   Header block's trailing parts ([S-6710], `HeaderParts`, so the header folds them), leading to
   trailing: the problem glyph (only while a copy is on screen that the last attempt of some source
@@ -7467,6 +7475,13 @@ their `SPEC.md`); this section keeps what they share. Shared rules in `Themia.Sd
   again (`DeviceLocationRules.Wanted`, `joined`); one that joins while a position is held has it at once. Over several widgets that differ the
   switch shows off and one click turns it on for all, whichever comes first (`WidgetMenuLines.Toggle` stores what it is asked for). Tests
   `DeviceLocationTests.S2856_`, `DevicePlaceTests.S2851_`, `SharedRowLinesTests.S11751_a_mixed_switch_`.
+- **[S-23822]** **Not read yet is no failure** (owner, 2026-12-25: "when using automatic location it shows the ! sign on the topright
+  immediately on my desktop"). While the first position is read the card says "Finding your location…" and nothing else: a locator that
+  says it has nothing yet (Windows' does as it starts) and an access answer that says neither yes nor no (Unspecified, an app without a
+  package) counted as a failure and a denial. Only the read's own end is one: refused is Denied, timed out or none is Unavailable. A
+  position held stays through anything but location turned off. On the card, Denied has a button that opens Windows' location settings,
+  Unavailable a Retry; a Refresh and the network coming back ask Windows again too (`DeviceLocationRules.Again`). Tests
+  `DeviceLocationTests.S23822_`.
 
 Needs a live pass (Use my location): the switch turned on, off and on again quickly; Windows' permission prompt in the packaged build and the
 unpackaged one; location turned off for the device and for Themia in Settings, then on again while

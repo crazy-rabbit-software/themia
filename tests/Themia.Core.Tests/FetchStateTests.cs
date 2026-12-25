@@ -156,7 +156,18 @@ public class FetchStateTests
         // A dropped packet should not double the cadence.
         var interval = TimeSpan.FromMinutes(5);
 
-        Assert.Equal(interval, Backoff.Delay(interval, 1, FetchStatus.Unreachable));
+        Assert.Equal(interval, Backoff.Delay(interval, 1, FetchStatus.BadResponse));
+    }
+
+    [Fact]
+    public void S23823_no_answer_from_the_network_is_asked_again_soon_then_ever_later()
+    {
+        // The weather's half hour: one request lost as the PC started kept the warning on it for thirty minutes.
+        var interval = TimeSpan.FromMinutes(30);
+
+        Assert.Equal([0.5, 1, 2, 4, 8, 16, 32, 60, 60], Enumerable.Range(1, 9).Select(n => Backoff.Delay(interval, n, FetchStatus.Unreachable).TotalMinutes));
+        Assert.Equal(TimeSpan.FromSeconds(30), Backoff.Delay(interval, 1, FetchStatus.Offline));
+        Assert.Equal(TimeSpan.FromSeconds(30), Backoff.Delay(interval, 1, FetchStatus.TimedOut));
     }
 
     [Fact]
@@ -164,9 +175,9 @@ public class FetchStateTests
     {
         var interval = TimeSpan.FromMinutes(5);
 
-        Assert.Equal(TimeSpan.FromMinutes(10), Backoff.Delay(interval, 2, FetchStatus.Unreachable));
-        Assert.Equal(TimeSpan.FromMinutes(20), Backoff.Delay(interval, 3, FetchStatus.Unreachable));
-        Assert.Equal(TimeSpan.FromMinutes(40), Backoff.Delay(interval, 4, FetchStatus.Unreachable));
+        Assert.Equal(TimeSpan.FromMinutes(10), Backoff.Delay(interval, 2, FetchStatus.BadResponse));
+        Assert.Equal(TimeSpan.FromMinutes(20), Backoff.Delay(interval, 3, FetchStatus.BadResponse));
+        Assert.Equal(TimeSpan.FromMinutes(40), Backoff.Delay(interval, 4, FetchStatus.BadResponse));
     }
 
     [Fact]

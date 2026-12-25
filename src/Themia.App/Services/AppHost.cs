@@ -116,6 +116,9 @@ internal sealed partial class AppHost : IDisposable
             _deviceLocation.SetWanted(Themia.Core.Widgets.DeviceLocationInterest.Of(state));
             StateChanged += _ => _deviceLocation.SetWanted(Themia.Core.Widgets.DeviceLocationInterest.Of(State));
             _deviceLocation.Changed += () => StateChanged?.Invoke(StateChange.All);
+
+            // [S-23822] Windows places the device by its network: back, it is asked again.
+            Sync.NetworkAvailable += _deviceLocation.LookAgain;
         }
 
         Sync.SetInterests(Themia.Core.Sync.SyncInterests.From(state, AppServices.DeviceLocationNow));
