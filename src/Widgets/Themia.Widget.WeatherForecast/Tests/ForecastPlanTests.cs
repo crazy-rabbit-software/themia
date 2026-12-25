@@ -36,9 +36,9 @@ public sealed class ForecastPlanTests
     public static TheoryData<ForecastStyle> Styles => [.. Enum.GetValues<ForecastStyle>()];
 
     [Theory]
-    [InlineData(ForecastStyle.Table, 300, 270)]
-    [InlineData(ForecastStyle.Curve, 300, 270)]
-    [InlineData(ForecastStyle.Grid, 320, 290)]
+    [InlineData(ForecastStyle.Table, 300, 214)]
+    [InlineData(ForecastStyle.Curve, 300, 214)]
+    [InlineData(ForecastStyle.Grid, 320, 234)]
     public void S21211_a_new_card_and_its_title_bar(ForecastStyle style, double width, double height)
     {
         var config = new WeatherForecastConfig { Style = style };
@@ -55,21 +55,30 @@ public sealed class ForecastPlanTests
     [InlineData(ForecastStyle.Curve, 120, 200, ForecastForm.Narrow)]
     [InlineData(ForecastStyle.Table, 300, 80, ForecastForm.Today)]
     [InlineData(ForecastStyle.Grid, 300, 110, ForecastForm.Table)]
-    [InlineData(ForecastStyle.Curve, 300, 190, ForecastForm.Table)]
-    [InlineData(ForecastStyle.Curve, 160, 200, ForecastForm.Curve)]
+    [InlineData(ForecastStyle.Curve, 300, 140, ForecastForm.Table)]
+    [InlineData(ForecastStyle.Curve, 160, 144, ForecastForm.Curve)]
     [InlineData(ForecastStyle.Grid, 300, 130, ForecastForm.Grid)]
     [InlineData(ForecastStyle.Table, 300, 270, ForecastForm.Table)]
     public void S21211_the_form_a_box_takes(ForecastStyle style, double width, double height, ForecastForm form)
         => Assert.Equal(form, At(style, width, height).Form);
 
     [Fact]
-    public void S21210_the_sentence_stands_where_four_rows_stay_under_it()
+    public void S21210_the_body_is_the_days_alone_from_its_top_to_the_cards_foot()
     {
-        Assert.False(At(ForecastStyle.Table, 300, 205).Says);
-        Assert.True(At(ForecastStyle.Table, 300, 206).Says);
-        Assert.False(At(ForecastStyle.Grid, 300, 185).Says);
-        Assert.True(At(ForecastStyle.Grid, 300, 186).Says);
+        foreach (var style in Enum.GetValues<ForecastStyle>())
+        {
+            foreach (var bar in new[] { 30, 0 })
+            {
+                // A card without a title bar is the same card less the bar's band: the same style, never another one.
+                var plan = ForecastPlan.Of(style, new AnswerBox(300, 184 + bar, bar), Week.Days.Count, Widths);
+                Assert.Equal((style.ToString(), 0, 184), (plan.Form.ToString(), plan.Top, plan.Height));
+            }
+        }
     }
+
+    [Fact]
+    public void S21210_the_title_bar_says_the_sentence_longest_first()
+        => Assert.Equal(ForecastSay.Answer(Week), ForecastSheet.Bar(Week).Select(words => string.Concat(words.Select(run => run.Text))));
 
     [Theory]
     [MemberData(nameof(Styles))]
@@ -79,7 +88,7 @@ public sealed class ForecastPlanTests
         {
             for (var width = 20; width <= 800; width += 10)
             {
-                (ForecastForm Form, bool Says, int Whole) last = default;
+                (ForecastForm Form, int Whole) last = default;
                 for (var height = 20; height <= 800; height += 10)
                 {
                     var plan = At(style, width, height, bare);
@@ -91,12 +100,12 @@ public sealed class ForecastPlanTests
                     Assert.All(places.Zip(places.Skip(1)), p => Assert.True(p.Second.X >= p.First.X + p.First.Width || p.Second.Y >= p.First.Bottom || p.Second.X + p.Second.Width <= p.First.X, $"{at}: apart"));
 
                     var whole = places.Count(p => p.Bottom <= plan.Height + 1e-9);
-                    if (plan.Form == last.Form && plan.Says == last.Says)
+                    if (plan.Form == last.Form)
                     {
                         Assert.True(whole >= last.Whole, $"{at}: {whole} after {last.Whole}");
                     }
 
-                    last = (plan.Form, plan.Says, whole);
+                    last = (plan.Form, whole);
                 }
             }
         }
@@ -105,7 +114,7 @@ public sealed class ForecastPlanTests
     [Fact]
     public void S21213_wide_the_days_run_down_whole_columns_that_do_not_scroll()
     {
-        var two = At(ForecastStyle.Table, 1000, 270);
+        var two = At(ForecastStyle.Table, 1000, 214);
         Assert.Equal((2, 6), (two.Across, two.Down));
         var places = two.Lay(14);
         Assert.Equal(12, places.Count);
@@ -146,7 +155,7 @@ public sealed class ForecastPlanTests
                 var at = $"{style} {width}x{height} bar {bar}";
                 var plan = ForecastPlan.Of(style, new AnswerBox(width, height, bar), Week.Days.Count, Widths, old: true);
                 Assert.False(ForecastPlan.Of(style, new AnswerBox(width, height, bar), Week.Days.Count, Widths).Marks, at);
-                Assert.True(bar > 0 || plan.Marks || plan.Says || !plan.Blocks, at);
+                Assert.True(bar > 0 || plan.Marks || !plan.Blocks, at);
                 if (!plan.Marks)
                 {
                     continue;
@@ -189,27 +198,12 @@ public sealed class ForecastPlanTests
     public void S21210_the_two_sides_of_a_line_are_one_size()
     {
         CardWalk.Level(ForecastSheet.Small(Week, null));
-        CardWalk.Level(ForecastSheet.Block(Week, null));
-    }
-
-    [Fact]
-    public void S21210_the_sentence_never_says_less_in_a_wider_card()
-    {
-        var sheet = ForecastSheet.Block(Week, null);
-        var last = int.MaxValue;
-        for (var width = 160; width <= 800; width++)
-        {
-            var said = AnswerPlan.Block(sheet, new AnswerBox(width, 300, 30), Measure).Pieces.Where(p => p.Text is not null).MinBy(p => p.Y)!.Text!.Words;
-            var at = sheet.Answer.Select(a => a.Words).ToList().IndexOf(said);
-            Assert.True(at >= 0 && at <= last, $"{width}: {said}");
-            last = at;
-        }
     }
 
     [Fact]
     public void S21212_one_column_is_cut_by_the_foot_and_scrolls_by_whole_days()
     {
-        var plan = At(ForecastStyle.Table, 300, 280);
+        var plan = At(ForecastStyle.Table, 300, 224);
         Assert.Equal(7, plan.Lay(14).Count);
         Assert.True(plan.Lay(14)[^1].Bottom > plan.Height);
         Assert.True(plan.More(14, 0));

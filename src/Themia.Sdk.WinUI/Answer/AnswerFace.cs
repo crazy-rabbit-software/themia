@@ -47,9 +47,6 @@ public sealed partial class AnswerFace : PlacedPanel
     /// <summary>What it draws now; null before the first.</summary>
     public AnswerPlan? Plan { get; private set; }
 
-    /// <summary>Whether the block alone is drawn, over a body of the kind's own (<see cref="AnswerPlan.Block"/>).</summary>
-    public bool BlockAlone { get; set; }
-
     /// <summary>How wide a text is, as the plan asks it.</summary>
     public AnswerMeasure Measured => (text, step) => AnswerWords.Width(_ruler, text, step);
 
@@ -77,7 +74,7 @@ public sealed partial class AnswerFace : PlacedPanel
             return;
         }
 
-        Plan = BlockAlone ? AnswerPlan.Block(sheet, _box, Measured) : AnswerPlan.Lay(sheet, _box, Measured);
+        Plan = AnswerPlan.Lay(sheet, _box, Measured);
         var (words, facts) = (0, 0);
         foreach (var piece in Plan.Pieces)
         {

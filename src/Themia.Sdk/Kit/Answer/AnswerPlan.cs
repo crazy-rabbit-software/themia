@@ -142,16 +142,6 @@ public sealed record AnswerPlan(AnswerForm Form, IReadOnlyList<AnswerPiece> Piec
         return new AnswerPlan(form, lay.Pieces);
     }
 
-    /// <summary>[S-21182] The answer block alone at the top of a body <paramref name="box"/> wide (a list with a sentence over its rows).</summary>
-    public static AnswerPlan Block(AnswerSheet sheet, AnswerBox box, AnswerMeasure measure)
-    {
-        ArgumentNullException.ThrowIfNull(sheet);
-        ArgumentNullException.ThrowIfNull(measure);
-        var lay = new Layer(sheet, box, measure);
-        lay.Block(box.Bar > 0 ? sheet.BarAnswer ?? sheet.Answer : sheet.Answer, box.Bar > 0 ? sheet.BarLine ?? sheet.Line : sheet.Line, stands: null, box.Bar > 0 ? sheet.BarLine ?? sheet.Line : sheet.Line);
-        return new AnswerPlan(AnswerForm.Panel, lay.Pieces);
-    }
-
     /// <summary>One plan as it is laid.</summary>
     private sealed class Layer(AnswerSheet sheet, AnswerBox box, AnswerMeasure measure)
     {

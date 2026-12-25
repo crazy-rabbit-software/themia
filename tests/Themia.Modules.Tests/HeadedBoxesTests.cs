@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Xunit;
@@ -27,7 +28,9 @@ public sealed class HeadedBoxesTests
     private static double RowsOver(string kind, double height, WidgetConfig config)
     {
         var rows = (config is IKitRows kit ? kit.Rows : 5) + (WithAddRow.Contains(kind) ? 1 : 0);
-        var row = config is IListDensity { OffersDensity: true } list ? ItemGrid.Default().Whole(ItemLayout.RowNatural(list.Density))
+        // The forecast's row is every card's ([S-21211]): its new card ends on whole ones and the foot's few pixels.
+        var row = kind == "weatherForecast" ? CardForms.Row
+            : config is IListDensity { OffersDensity: true } list ? ItemGrid.Default().Whole(ItemLayout.RowNatural(list.Density))
             : (SizeFit.Of(config).Natural.Height - HeadLayout.NaturalBand) / rows;
         return (height - HeadLayout.NaturalBand) / row;
     }

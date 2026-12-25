@@ -31,7 +31,7 @@ public static class ForecastCurve
     /// <summary>A day's least column.</summary>
     public const double Column = 60;
 
-    /// <summary>From these heights under the sentence the lines stand, then the amount over the chance, then the wind.</summary>
+    /// <summary>From these heights of the days' room the lines stand, then the amount over the chance, then the wind.</summary>
     public const double LinesFrom = 150, AmountFrom = 220, WindFrom = 270;
 
     /// <summary>The rain's scale: this much, mm, fills its room; a bar's width and its least height.</summary>

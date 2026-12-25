@@ -17,8 +17,8 @@ using Themia.Widget.WeatherForecast;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21210] [S-21211] The next days: which are good, when does it rain. The lists' title bar with its roll-up, the sentence on the answer frame's
-/// block, the days under it as rows, cells or the curve (<see cref="ForecastPlan"/>); a small card today alone on the frame's own forms.
+/// [S-21210] [S-21211] The next days: which are good, when does it rain. The lists' title bar with its roll-up and, at its end,
+/// the sentence; the body is the days alone, as rows, cells or the curve (<see cref="ForecastPlan"/>); a small card today alone on the frame's own forms.
 /// </summary>
 internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWidgetGrounds
 {
@@ -112,6 +112,7 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         if (held is null || week.Days.Count == 0)
         {
             (_week, _plan, _old) = (null, null, null);
+            Frame.Head.Answer([], []);
             Place();
             ShowNothing(_feed.Status, _feed.Refresh);
             return;
@@ -120,7 +121,11 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         _week = week;
         _old = OnlineParts.Problems(held).Count > 0 ? AnswerSay.From(week.Locale, TimeOnly.FromDateTime(held.At.LocalDateTime)) : null;
         Place();
-        Say(week);
+
+        // [S-21210] The sentence is the title bar's; the face is today alone, for a card without room for days.
+        var says = ForecastSheet.Bar(week);
+        Frame.Head.Answer(says, says);
+        Show(ForecastSheet.Small(week, _old), ForecastSheet.Tooltip(week, _old));
     }
 
     protected override void Sized(AnswerBox box)
@@ -132,23 +137,13 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         }
 
         _box = box;
-        if (_week is not { } week)
+        if (_week is not null)
         {
-            return;
-        }
-
-        var blocked = _plan?.Blocks;
-        Place();
-        if (_plan?.Blocks != blocked)
-        {
-            Say(week);
+            Place();
         }
     }
 
-    private void Say(ForecastWeek week)
-        => Show(_plan is { Blocks: true } ? ForecastSheet.Block(week, _old) : ForecastSheet.Small(week, _old), ForecastSheet.Tooltip(week, _old));
-
-    /// <summary>What the box holds: the plan, and by it the sentence and the days, or today alone.</summary>
+    /// <summary>What the box holds: the plan, and by it the days, or today alone.</summary>
     private void Place()
     {
         _lights.Clear();
@@ -184,11 +179,10 @@ internal sealed partial class WeatherForecastView : AnswerView, IWidgetKeys, IWi
         GroundsChanged?.Invoke();
     }
 
-    /// <summary>Which of the three stand: the face (the sentence, or today), the rows or cells, the curve.</summary>
+    /// <summary>Which of the three stand: the face (today, or why there is nothing), the rows or cells, the curve.</summary>
     private void Stand(ForecastPlan? plan)
     {
-        Face.BlockAlone = plan is { Blocks: true };
-        Face.Visibility = Shown(plan is null || plan.Says || !plan.Blocks);
+        Face.Visibility = Shown(plan is not { Blocks: true });
         _days.Visibility = Shown(plan is { Lists: true } and not { Form: ForecastForm.Curve });
         _curve.Visibility = Shown(plan is { Form: ForecastForm.Curve });
         _mark.Visibility = Shown(plan is { Marks: true });
