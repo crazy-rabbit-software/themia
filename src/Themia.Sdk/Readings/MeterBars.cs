@@ -60,8 +60,26 @@ public static class MeterBars
     /// <summary>How many updates stand in <paramref name="width"/>, in the bars and in a line alike.</summary>
     internal static int Updates(double width) => Math.Min(Slots(width, Pitch), MeterSpanTrack.MostReadings);
 
+    /// <summary>
+    /// [S-23522] Where the history of <paramref name="facts"/> stands in a field <paramref name="width"/> wide, as bars or as a
+    /// <paramref name="line"/>: what lets it glide (<see cref="GlideClock"/>); null without a history that moves on.
+    /// </summary>
+    public static ChartLive? Live(MeterFacts facts, bool line, double width)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        if (facts.Bare || facts.Level || facts.Cores.Count > 0 || !(width > 0))
+        {
+            return null;
+        }
+
+        var kept = (facts.Directions.Count > 1 ? facts.Directions[0].Plot ?? facts.Directions[1].Plot : facts.Plot)?.Span.Kept ?? 0;
+        var slots = Updates(width);
+        return kept <= 0 || slots < 2 ? null : new ChartLive(kept, line ? width / (slots - 1) : (width + Gap) / slots);
+    }
+
     /// <summary>The bars of <paramref name="facts"/> in a field <paramref name="width"/> by <paramref name="height"/>.</summary>
-    public static IReadOnlyList<MeterBar> Of(MeterFacts facts, double width, double height)
+    /// <param name="lead">[S-23522] While they glide, how many bars that left the field are drawn before its first; each then stands exactly a slot from the next, not on a whole DIP.</param>
+    public static IReadOnlyList<MeterBar> Of(MeterFacts facts, double width, double height, int lead = 0)
     {
         ArgumentNullException.ThrowIfNull(facts);
         if (facts.Bare || width <= 0 || height <= 0)
@@ -80,7 +98,7 @@ public static class MeterBars
         }
 
         MeterPlot?[] plots = facts.Directions.Count > 1 ? [facts.Directions[0].Plot, facts.Directions[1].Plot] : [facts.Plot];
-        return plots.OfType<MeterPlot>().FirstOrDefault() is { } plot ? Bars(facts, plots, plot, width, height) : [];
+        return plots.OfType<MeterPlot>().FirstOrDefault() is { } plot ? Bars(facts, plots, plot, width, height, lead) : [];
     }
 
     /// <summary>[S-22605] A share without a history: bars of the field's height, as many as the share fills of the width.</summary>
@@ -176,19 +194,20 @@ public static class MeterBars
     }
 
     /// <summary>[S-22604] One update, one bar: the newest reading is the bar at the right, the next one pushes it on as it is. No bar is drawn over again.</summary>
-    private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height)
+    private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height, int lead)
     {
         var bars = new List<MeterBar>();
         var slots = Updates(width);
         double Value(int series, int fromNow) => plots[series]?.Span.Readings is { } read && fromNow < read.Count ? read[^(fromNow + 1)] : double.NaN;
         double Sum(int fromNow) => Enumerable.Range(0, plots.Length).Select(i => Value(i, fromNow)).Where(double.IsFinite).DefaultIfEmpty(double.NaN).Sum();
-        var shown = Math.Min(slots, plots.Max(p => p?.Span.Readings.Count ?? 0));
-        var highest = Enumerable.Range(0, shown).Select(Sum).Where(double.IsFinite).DefaultIfEmpty(0).Max();
+        var shown = Math.Min(slots + lead, plots.Max(p => p?.Span.Readings.Count ?? 0));
+        var highest = Enumerable.Range(0, Math.Min(slots, shown)).Select(Sum).Where(double.IsFinite).DefaultIfEmpty(0).Max();
         var top = Math.Max(plot.Top ?? highest, plot.Floor);
+        (double From, double To) Even(int index) => (index * (width + Gap) / slots, ((index + 1) * (width + Gap) / slots) - Gap);
         double Tall(double value) => Math.Round(Math.Clamp(value / top, 0, 1) * height);
         void Add(int fromNow, double from, double to, MeterTone tone)
         {
-            var (x, end) = Slot(slots - 1 - fromNow, slots, width);
+            var (x, end) = lead > 0 ? Even(slots - 1 - fromNow) : Slot(slots - 1 - fromNow, slots, width);
             if (end > x && to > from)
             {
                 bars.Add(new(x, end - x, height - to, height - from, tone));

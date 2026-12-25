@@ -21,7 +21,7 @@ public sealed record MeterTraced(GraphBox Box, MeterTrace Trace) : MeterPart(Box
 
 /// <summary>
 /// [S-22966] The area and the line of a meter's graph (WR-198): a point an update as the bars have a bar, the newest at the right edge; a gap
-/// stays a gap. Of the area and the line only what stands in a region has its colour. Pure.
+/// stays a gap. [S-23520] With Smooth graphs on the line between two gaps is a curve (<see cref="SmoothLine"/>), and what lies under it with it. Of the area and the line only what stands in a region has its colour. Pure.
 /// </summary>
 public static class MeterTraces
 {
@@ -39,7 +39,9 @@ public static class MeterTraces
     }
 
     /// <summary>The history of <paramref name="facts"/> in a field <paramref name="width"/> by <paramref name="height"/>.</summary>
-    public static MeterTrace Of(MeterFacts facts, ChartType type, double width, double height)
+    /// <param name="smooth">[S-23520] As a curve.</param>
+    /// <param name="lead">[S-23522] While it glides, how many updates that left the field are drawn before its first.</param>
+    public static MeterTrace Of(MeterFacts facts, ChartType type, double width, double height, bool smooth, int lead = 0)
     {
         if (!Draws(facts) || width <= Alone || height <= 2 * Air)
         {
@@ -49,17 +51,17 @@ public static class MeterTraces
         var plots = Plots(facts);
         var plot = plots.First(p => p is not null)!;
         var slots = MeterBars.Updates(width);
-        var shown = Math.Min(slots, plots.Max(p => p?.Span.Readings.Count ?? 0));
+        var shown = Math.Min(slots + lead, plots.Max(p => p?.Span.Readings.Count ?? 0));
 
         // An area's second direction stands on the first; lines cross as they are.
         var stacked = type == ChartType.Area;
         double Value(int series, int fromNow) => plots[series]?.Span.Readings is { } read && fromNow < read.Count ? read[^(fromNow + 1)] : double.NaN;
         double Under(int series, int fromNow) => stacked && series == 1 && Value(0, fromNow) is var first && double.IsFinite(first) ? first : 0;
-        var highest = Enumerable.Range(0, shown).SelectMany(i => Enumerable.Range(0, plots.Length).Select(s => Under(s, i) + Value(s, i))).Where(double.IsFinite).DefaultIfEmpty(0).Max();
+        var highest = Enumerable.Range(0, Math.Min(slots, shown)).SelectMany(i => Enumerable.Range(0, plots.Length).Select(s => Under(s, i) + Value(s, i))).Where(double.IsFinite).DefaultIfEmpty(0).Max();
         var top = Math.Max(plot.Top ?? highest, plot.Floor);
         double X(int fromNow) => slots == 1 ? width : (slots - 1 - fromNow) * width / (slots - 1);
 
-        var pen = new Pen(type, width, height);
+        var pen = new Pen(type, width, height, smooth);
         for (var series = 0; series < plots.Length; series++)
         {
             var run = new List<Point>();
@@ -88,7 +90,8 @@ public static class MeterTraces
     }
 
     /// <summary>[S-22951] What is expected, now at the left edge: each step's colour halfway to its neighbours, a dry one that of the wet beside it.</summary>
-    public static MeterTrace Of(MeterColumns columns, ChartType type, double width, double height)
+    /// <param name="smooth">[S-23520] As a curve.</param>
+    public static MeterTrace Of(MeterColumns columns, ChartType type, double width, double height, bool smooth)
     {
         ArgumentNullException.ThrowIfNull(columns);
         if (columns.Empty || width <= Alone || height <= 2 * Air)
@@ -102,7 +105,8 @@ public static class MeterTraces
         Point At(int i) => new(count == 1 ? 0 : i * width / (count - 1), columns.Bars[i].Quiet ? 0 : Math.Clamp((columns.Bars[i].Value - columns.Low) / span, 0, 1), 0);
         ColourRole Role(int i, int beside) => !columns.Bars[i].Quiet ? columns.Bars[i].Role : Known(beside) && !columns.Bars[beside].Quiet ? columns.Bars[beside].Role : ColourRole.TextDisabled;
 
-        var pen = new Pen(type, width, height);
+        // What it draws is cut at the halves already: the curve is laid here, over a whole stretch.
+        var pen = new Pen(type, width, height, smooth: false);
         var (run, role) = (new List<Point>(), ColourRole.Accent);
         void To(Point from, Point to, ColourRole next)
         {
@@ -128,24 +132,36 @@ public static class MeterTraces
                 continue;
             }
 
-            var here = At(i);
-            if (Known(i + 1))
+            var first = i;
+            while (Known(i + 1))
             {
-                var there = At(i + 1);
-                var half = new Point((here.X + there.X) / 2, (here.Share + there.Share) / 2, 0);
-                To(here, half, Role(i, i + 1));
-                To(half, there, Role(i + 1, i));
+                i++;
             }
-            else
-            {
-                if (!Known(i - 1))
-                {
-                    pen.Draw([here], Role(i, -1), null);
-                }
 
-                pen.Draw(run, role, null);
-                run = [];
+            if (first == i)
+            {
+                pen.Draw([At(i)], Role(i, -1), null);
+                continue;
             }
+
+            Point[] known = [.. Enumerable.Range(first, i - first + 1).Select(At)];
+            var pieces = SmoothLine.Between([.. known.Select(p => new ChartPoint(p.X, p.Share))], smooth);
+            for (var k = 0; k < pieces.Count; k++)
+            {
+                var (here, there, at) = (known[k], known[k + 1], first + k);
+                var middle = (here.X + there.X) / 2;
+                IReadOnlyList<ChartPoint> way = pieces[k].Count > 1 ? pieces[k] : [new(middle, (here.Share + there.Share) / 2), .. pieces[k]];
+                var from = here;
+                foreach (var point in way)
+                {
+                    var to = new Point(point.X, point.Y, 0);
+                    To(from, to, from.X < middle - 1e-6 ? Role(at, at + 1) : Role(at + 1, at));
+                    from = to;
+                }
+            }
+
+            pen.Draw(run, role, null);
+            run = [];
         }
 
         return pen.Trace;
@@ -156,7 +172,7 @@ public static class MeterTraces
     /// <summary>A value on the way, as a share of the graph's height, and what it stands on.</summary>
     private readonly record struct Point(double X, double Share, double Under);
 
-    private sealed class Pen(ChartType type, double width, double height)
+    private sealed class Pen(ChartType type, double width, double height, bool smooth)
     {
         private readonly List<MeterShape> _washes = [], _lines = [];
 
@@ -178,6 +194,14 @@ public static class MeterTraces
                 run = [run[0] with { X = x }, run[0] with { X = x + Alone }];
             }
 
+            else if (smooth)
+            {
+                // The same places across for both, so the two lie point over point; what stands on another never sinks into it.
+                var over = SmoothLine.Through([.. run.Select(p => new ChartPoint(p.X, p.Share))], smooth);
+                var under = run.All(p => p.Under <= 0) ? null : Along(SmoothLine.Through([.. run.Select(p => new ChartPoint(p.X, p.Under))], smooth));
+                run = [.. over.Select(p => (Point: p, Under: under?.Invoke(p.X) ?? 0)).Select(p => new Point(p.Point.X, Math.Max(p.Point.Y, p.Under), p.Under))];
+            }
+
             if (regions is not null)
             {
                 Cut(run, regions);
@@ -186,6 +210,22 @@ public static class MeterTraces
 
             _lines.Add(new([.. run.Select(p => new ChartPoint(p.X, Y(p.Share)))], role));
             Fill([.. run.Select(p => new ChartPoint(p.X, Y(p.Share)))], [.. run.Select(p => new ChartPoint(p.X, Foot(p.Under)))], role);
+        }
+
+        /// <summary>A line's height at places asked from left to right.</summary>
+        private static Func<double, double> Along(IReadOnlyList<ChartPoint> line)
+        {
+            var at = 0;
+            return x =>
+            {
+                while (at < line.Count - 2 && line[at + 1].X < x)
+                {
+                    at++;
+                }
+
+                var (a, b) = (line[at], line[at + 1]);
+                return b.X > a.X ? a.Y + ((b.Y - a.Y) * Math.Clamp((x - a.X) / (b.X - a.X), 0, 1)) : b.Y;
+            };
         }
 
         /// <summary>[S-22609] Only what stands in a region has its colour, of the line and of what is under it.</summary>

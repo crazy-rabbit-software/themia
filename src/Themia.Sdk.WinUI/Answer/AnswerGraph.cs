@@ -44,6 +44,7 @@ public sealed partial class AnswerGraph : Canvas
     {
         if (points.Count > 1)
         {
+            points = SmoothLine.Through(points, FamilyMotion.SmoothGraphs);
             Add(new Path { Data = Figure(points, null), Stroke = Family.Brush(role), StrokeThickness = FamilyShape.Stroke, StrokeLineJoin = PenLineJoin.Round }, within);
         }
     }
@@ -53,6 +54,7 @@ public sealed partial class AnswerGraph : Canvas
     {
         if (points.Count > 1)
         {
+            points = SmoothLine.Through(points, FamilyMotion.SmoothGraphs);
             Add(new Path { Data = Figure(points, Foot), Fill = Family.Brush(role), Opacity = FamilyShape.Wash * strength }, within);
         }
     }

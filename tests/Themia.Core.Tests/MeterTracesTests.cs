@@ -8,7 +8,7 @@ namespace Themia.Core.Tests;
 /// <summary>[S-22966] A graph of bars as an area or a line.</summary>
 public sealed class MeterTracesTests
 {
-    private static MeterTrace Trace(ChartType type, params MeterColumn[] bars) => MeterTraces.Of(new MeterColumns(bars, 0, 10), type, 100, 50);
+    private static MeterTrace Trace(ChartType type, params MeterColumn[] bars) => MeterTraces.Of(new MeterColumns(bars, 0, 10), type, 100, 50, smooth: false);
 
     [Fact]
     public void S22966_a_line_is_the_values_from_side_to_side_on_the_bars_scale()
@@ -41,7 +41,7 @@ public sealed class MeterTracesTests
     public void S22966_nothing_known_or_no_room_draws_nothing()
     {
         Assert.Empty(Trace(ChartType.Area, new(double.NaN), new(double.NaN)).Lines);
-        Assert.Empty(MeterTraces.Of(MeterColumns.Awaited, ChartType.Line, 100, 50).Lines);
-        Assert.Empty(MeterTraces.Of(new MeterColumns([new(1), new(2)], 0, 3), ChartType.Line, 0, 0).Lines);
+        Assert.Empty(MeterTraces.Of(MeterColumns.Awaited, ChartType.Line, 100, 50, smooth: false).Lines);
+        Assert.Empty(MeterTraces.Of(new MeterColumns([new(1), new(2)], 0, 3), ChartType.Line, 0, 0, smooth: false).Lines);
     }
 }

@@ -7634,17 +7634,29 @@ plots and how it is coloured. Layout is the SDK's `MeterFace` (tests `MeterFaceT
 - **[S-6334]** **Smooth graphs** (WR-72, owner 2026-12-11: "for the whole application there should be a smooth mode
   that can be enabled that smoothens out the graph movements over time. so that they dont jitter every second."): one
   switch for the whole app, Appearance › Motion › Smooth graphs (`DesignState.SmoothGraphs`, off by default, never a
-  style preset's; in force through `FamilyMotion`). On, a live history's line (a chart whose model states `ChartModel.Live`:
-  the meters', the single metrics' trend, every item's graph behind or under it; Area and Line, Simple) that moved one
+  style preset's; in force through `FamilyMotion`). On, a live history's line (a chart that states its `ChartLive`:
+  the meters' bars, area and line, [S-23522], and the graph of an item) that moved one
   or two slots on is drawn where it stood and glides to where it stands over the time its last move took, evenly, so it
   arrives as the next reading does and the window scrolls instead of stepping; the slots that left the window are drawn
   before its first so the line reaches the plot's left edge all the way (`ChartGlide`: `Moved`, `Over`, `Lead`), the series a
   layer of its own cut at the plot. It amends [S-6330] in one point only: the chart is still drawn once a reading and
   nothing of ours runs between two (no frame callback, no timer); the one thing that moves is that layer, on the
   compositor. The first move of a history, an unsteady pace (under 0.2 s or over 15 s between slots), a resize, another
-  history, a written (Detailed) chart, columns, candles, the vertical scale, every number, bar, gauge and ring step as
+  history, a written (Detailed) chart, candles, the vertical scale, every number, bar, gauge and ring step as
   ever, and so does everything while the switch or Windows' animation effects are off: then a chart is drawn exactly as
   without it.
+- **[S-23520]** **With Smooth graphs on a line is a curve** (owner, 2026-12-24: "smooth graphs toggle does not work"; `SmoothLine`, the one
+  rule): through every value, level at every high and low, never past one (a monotone cubic), so nothing is drawn that was not read. Every
+  line and what is filled under it: the meters' area and line with their regions' colours and the second direction on the first
+  (`MeterTraces`), a forecast's hours, a stock's period (`MeterTrendView`), the forecast's highs and lows (`AnswerGraph`), an item's graph
+  (`Chart`). A gap stays a gap. Bars and candles have no line and stay as they are.
+- **[S-23521]** The switch is seen at once: every graph on screen is drawn again as it is flipped (`FamilyMotion.Changed`,
+  `GlideLayer.Follow`), not at a next reading, which a stock or a forecast has minutes later.
+- **[S-23522]** Every system meter's history glides ([S-6334]), as bars too, the default: since [S-22604] the meters are drawn by
+  `MeterBars` and `MeterTraces`, which said nothing of where their history stands, so the switch had reached the network adapters' graphs
+  alone. A span now says how many readings it kept (`MeterSpan.Kept`), `MeterBars.Live` where that stands in the field; one clock
+  (`GlideClock`) and one moving layer (`GlideLayer`) serve every graph. While bars glide each stands exactly a slot from the next; at rest on
+  whole DIPs as ever. Checked by `--check smooth-graph`.
 - **[S-6331]** A history chart is drawn **settled** (`SparkSlots`): the newest finished slot on the
   right edge, half a stroke inside it ([S-1824]), each older one a whole slot to its left, the oldest
   half a stroke from the left edge once the window is full (a young one grows in from the right,

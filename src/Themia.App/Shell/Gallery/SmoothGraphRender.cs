@@ -5,7 +5,9 @@ using Themia.App.Shell.Motion;
 using Themia.Core.Shell;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Readings;
 using Windows.Graphics;
 
 namespace Themia.App.Shell.Gallery;
@@ -28,7 +30,8 @@ internal static class SmoothGraphRender
         """
         one chart with Smooth graphs on, shown a live history reading by reading: which draws glide, which are settled
         (the first move, the same slot after its glide, a resize, the switch off), PASS or FAIL [S-6334]
-        writes steps.txt and the last face, last.png
+        then a system meter's bars and line the same way, following the switch at once [S-23521]
+        writes steps.txt, the last face, last.png, and meter-Bars.png, meter-Line.png
         """,
         run => RunAsync(run, run.PathArg(0)));
 
@@ -85,6 +88,36 @@ internal static class SmoothGraphRender
             report.Expect(!chart.Gliding, "the switch off: the next reading is drawn settled");
 
             await RenderHarness.SaveAsync(screen, Path.Combine(outDir, "last.png"), Scope).ConfigureAwait(true);
+
+            // [S-23521] [S-23522] A system meter's graph, as bars and as a line: it glides too, and follows the switch at once.
+            foreach (var type in new[] { ChartType.Bars, ChartType.Line })
+            {
+                var meter = new MeterBarsView { Width = 300, Height = 80, HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+                screen.Children.Clear();
+                screen.Children.Add(meter);
+                var track = new MeterSpanTrack(3600, 1);
+                async Task ReadAsync(int readings, int waitMs)
+                {
+                    await Task.Delay(waitMs).ConfigureAwait(true);
+                    track.Take([.. Enumerable.Range(0, readings).Select(i => values[(track.Added + i) % values.Length])], track.Added + readings);
+                    meter.Show(new MeterFacts("CPU", new MeterWord("50", "%")) { Plot = new MeterPlot(track.Read(), 1), Share = 0.5 }, type, bare: false, new MeterField(4, 4, 8));
+                    await RenderSettle.FramesAsync(2).ConfigureAwait(true);
+                }
+
+                await ReadAsync(100, 0).ConfigureAwait(true);
+                await ReadAsync(1, 300).ConfigureAwait(true);
+                await ReadAsync(1, 300).ConfigureAwait(true);
+                report.Expect(!meter.Gliding, $"a meter's {type}: with the switch off it steps");
+                FamilyMotion.Set(true);
+                await ReadAsync(1, 300).ConfigureAwait(true);
+                await ReadAsync(1, 300).ConfigureAwait(true);
+                await ReadAsync(1, 300).ConfigureAwait(true);
+                report.Expect(meter.Gliding == moves, $"a meter's {type}: with the switch on it glides");
+                await RenderHarness.SaveAsync(screen, Path.Combine(outDir, $"meter-{type}.png"), Scope).ConfigureAwait(true);
+                FamilyMotion.Set(false);
+                await RenderSettle.FramesAsync(2).ConfigureAwait(true);
+                report.Expect(!meter.Gliding, $"a meter's {type}: switched off it is at rest at once, before the next reading");
+            }
         }
         catch (Exception ex)
         {

@@ -22,6 +22,9 @@ public abstract partial class PlacedPanel : Panel
     {
         // Its empty room takes the pointer too: the wheel and the click on a card are the card's anywhere.
         Background = Family.Brush(Themia.Sdk.Kit.ColourRole.Clear);
+
+        // [S-23521] A graph among its parts is drawn as the switch says.
+        GlideLayer.Follow(this, Again);
     }
 
     /// <summary>Lay the parts in a card of this size: runs in the measure pass, on a new size, a new type or text size and after <see cref="Again"/>, never for a pass that only measures again.</summary>

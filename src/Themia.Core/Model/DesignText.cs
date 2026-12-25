@@ -13,7 +13,7 @@ namespace Themia.Core.Model;
 /// <c>accent</c>, <c>font</c>, <c>items</c> and
 /// <c>itemOpacity</c> (the item background, on the same terms, [S-6510]), <c>itemText</c> (its text
 /// colour, [S-6547]), <c>gap</c> (between neighbouring cards, DIPs, [S-04]), <c>blur</c> (on|off: blur
-/// behind widgets, [S-2110]), <c>material</c> (solid|liquidGlass, [S-2123]) and every look token by its own key
+/// behind widgets, [S-2110]), <c>smoothGraphs</c> (on|off, [S-6334]), <c>material</c> (solid|liquidGlass, [S-2123]) and every look token by its own key
 /// ([S-2142], <see cref="LookTokens"/>: <c>frostBlur=48,vibrancy=1,innerSurface=vibrant,rowDividers=inset,...</c>). A colour is #RRGGBB, or
 /// empty for the design's own; anything else is refused, not passed on ([S-1075]). Pure.
 /// </summary>
@@ -58,6 +58,7 @@ public static class DesignText
         ("itemOpacity", "0 to 1 or a percentage"),
         ("itemText", "#RRGGBB or nothing"),
         ("blur", "on or off"),
+        ("smoothGraphs", "on or off"),
         ("material", Names<CardMaterial>()),
         ("rendering", Names<RenderingMode>()),
         ("headerWeight", Names<Sdk.Kit.TypeWeight>()),
@@ -153,6 +154,9 @@ public static class DesignText
                 return true;
             case "blur" when OnOff(value) is { } on:
                 d.BlurBehind = on;
+                return true;
+            case "smoothgraphs" when OnOff(value) is { } smooth:
+                d.SmoothGraphs = smooth;
                 return true;
             case "material" when Enum.TryParse<CardMaterial>(value, true, out var material) && Enum.IsDefined(material):
                 d.Material = material;

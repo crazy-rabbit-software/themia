@@ -87,7 +87,7 @@ public static partial class MeterLayout
                     Level((level.Share, level.Role), level.Regions, scale: true);
                     break;
                 case MeterColumns columns when room.Chart != ChartType.Bars:
-                    Parts.Add(new MeterTraced(box, MeterTraces.Of(columns, room.Chart, box.Width, box.Height)));
+                    Parts.Add(new MeterTraced(box, MeterTraces.Of(columns, room.Chart, box.Width, box.Height, FamilyMotion.SmoothGraphs)));
                     break;
                 case MeterColumns columns:
                     Parts.Add(new MeterDrawn(box, MeterPictures.Of(columns, box.Width, box.Height)));

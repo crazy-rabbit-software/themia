@@ -49,6 +49,9 @@ public sealed record MeterSpan(int Seconds, IReadOnlyList<double> Means, IReadOn
     /// <summary>[S-22604] The newest readings themselves, oldest first, one for each update: what the bars are. A reading that said nothing is NaN.</summary>
     public IReadOnlyList<double> Readings { get; init; } = [];
 
+    /// <summary>[S-23522] How many readings it ever kept, the newest of <see cref="Readings"/> the last: what says a graph moved on by one.</summary>
+    public long Kept { get; init; }
+
     /// <summary>
     /// [S-21387] Which of <see cref="Readings"/> were asked in vain. A moment nobody asked in (the PC slept) is a gap, not a miss.
     /// </summary>
@@ -204,14 +207,16 @@ public sealed class MeterSpanTrack
             top = top is null || part.Top >= top.Top ? part : top;
         }
 
+        var kept = Added > 0 ? ((Added - 1) / _every) + 1 : 0;
         if (top is null)
         {
-            return new MeterSpan(_seconds, means, peaks, last) { Readings = [.. _readings] };
+            return new MeterSpan(_seconds, means, peaks, last) { Readings = [.. _readings], Kept = kept };
         }
 
         return new MeterSpan(_seconds, means, peaks, last)
         {
             Readings = [.. _readings],
+            Kept = kept,
             Average = sum / count,
             Highest = top.Top,
             Lowest = low,
