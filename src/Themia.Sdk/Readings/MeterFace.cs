@@ -42,7 +42,10 @@ public sealed record MeterArch(GraphBox Box, double Share, ColourRole? Role, dou
     /// <summary>[S-22709] A straight one that fills from its foot up.</summary>
     public bool Upright { get; init; }
 
-    /// <summary>[S-23390] Its regions are a scale (the UV index, the air): each in its colour, the one numbered so lit (under 0: none), its share a point on them. Null: it is filled up to its share, the track neutral, only divided.</summary>
+    /// <summary>[S-22609] Its regions are a scale of colours (the UV index), seen where nothing is filled too; else the track is neutral, only divided.</summary>
+    public bool Scale { get; init; }
+
+    /// <summary>[S-23390] The step of a scale that is lit, its share a point on the steps, each in its colour. Null: it is filled up to its share.</summary>
     public int? Held { get; init; }
 
     /// <summary>[S-22606] What the second of two directions fills after <see cref="Share"/>, in the accent's other step.</summary>

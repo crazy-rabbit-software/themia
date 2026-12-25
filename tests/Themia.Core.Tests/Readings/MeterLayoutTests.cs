@@ -547,8 +547,9 @@ public sealed class MeterLayoutTests
 
         var bar = MeterWalk.Fit(Regioned with { Share = 0.95 }, 300, 130, level: true).Parts.OfType<MeterArch>().Single();
 
-        // [S-22609] The empty track is divided and plain (owner: "they should not be color filled at least. i think the division should stay").
+        // [S-22609] The empty track is divided and plain (owner: "they should not be color filled at least. i think the division should stay"); a scale's is its colours.
         Assert.Equal([null, null, null], MeterArches.Track(bar, 2).Select(t => t.Role));
+        Assert.Equal([null, ColourRole.Caution, ColourRole.Critical], MeterArches.Track(bar with { Scale = true }, 2).Select(t => t.Role is ColourRole.Caution or ColourRole.Critical ? t.Role : null));
         Assert.Equal(3, MeterArches.Value(bar, 2).Count);
     }
 
@@ -575,8 +576,19 @@ public sealed class MeterLayoutTests
             Assert.True(point.X >= -3 && point.Y >= -3 && point.X + point.Width <= 279 && point.Y + point.Height <= 109, $"{share}: {point}");
         }
 
-        Assert.All(MeterArches.Track(Scale(0.7, straight) with { Held = -1 }, 2), s => Assert.False(s.Lit));
         Assert.Null(MeterArches.Point(Scale(0.7, straight) with { Held = null }));
+    }
+
+    /// <summary>WR-220: the point is the air quality's alone (owner, 2026-12-25: "Only air quality"); UV and pollen are filled.</summary>
+    [Fact]
+    public void S23390_a_scale_without_a_point_is_filled_up_to_its_place()
+    {
+        var level = FactMeter.Level(new Themia.Sdk.Facts.FactSteps(["Low", "High"], 1) { At = 0.7, Regions = [new(0, 0.5, ColourRole.LevelGood), new(0.5, 1, ColourRole.LevelBad)] });
+        Assert.Null(level.Held);
+        var arch = MeterWalk.Fit(Regioned with { Picture = level }, 300, 130).Parts.OfType<MeterArch>().Single();
+        Assert.Null(MeterArches.Point(arch));
+        Assert.Equal(0.7, MeterArches.Value(arch, 2)[^1].To, 6);
+        Assert.Equal([ColourRole.LevelGood, ColourRole.LevelBad], MeterArches.Track(arch, 2).Select(s => s.Role!.Value));
     }
 
     [Fact]

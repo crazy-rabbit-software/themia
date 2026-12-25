@@ -44,15 +44,15 @@ public static class MeterArches
     }
 
     /// <summary>
-    /// [S-22609] The track, a gap of <paramref name="gap"/> between two regions. [S-23390] Only a scale's have their colours there (WR-186), the one
-    /// the value is in lit; on the bar nothing lies under its point, so that stands free on any ground.
+    /// [S-22609] The track, a gap of <paramref name="gap"/> between two regions. Only a scale's have their colours there (WR-186). [S-23390] On one with a point the step
+    /// the value is in is lit; on the bar nothing lies under its point, so that stands free on any ground.
     /// </summary>
     public static IReadOnlyList<MeterStretch> Track(MeterArch arch, double gap)
     {
         List<MeterStretch> track = [.. GaugeSegments.Track(arch.Regions, Turned(arch, gap)).Select(Of)];
         if (arch.Held is not { } held)
         {
-            return [.. track.Select(s => s with { Role = null })];
+            return arch.Scale ? track : [.. track.Select(s => s with { Role = null })];
         }
 
         track = [.. track.Select((s, i) => s with { Lit = i == held })];
@@ -102,7 +102,7 @@ public static class MeterArches
         return !arch.Straight ? share : length <= MeterPictures.Mark ? 0.5 : (Math.Round(share * (length - MeterPictures.Mark)) + (MeterPictures.Mark / 2)) / length;
     }
 
-    /// <summary>What is filled, each stretch in its region's colour, or all of it in the band's one; of a scale nothing.</summary>
+    /// <summary>What is filled, each stretch in its region's colour, or all of it in the band's one; of a scale with a point nothing.</summary>
     public static IReadOnlyList<MeterStretch> Value(MeterArch arch, double gap) => arch.Held is not null ? [] : arch.Then > 0
         ? [.. new MeterStretch[] { new(0, arch.Share, arch.Role, true, false), new(arch.Share, Math.Min(1, arch.Share + arch.Then), ColourRole.AccentSecond, arch.Share <= 0, true) }.Where(s => s.To > s.From)]
         : [.. GaugeSegments.Value(arch.Regions, Math.Min(arch.Share, 1), Turned(arch, gap), arch.Role).Select(Of)];
