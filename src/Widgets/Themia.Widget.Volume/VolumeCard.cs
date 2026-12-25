@@ -12,7 +12,7 @@ namespace Themia.Widget.Volume;
 /// <summary>[S-21013] What a volume card shows, whatever its size.</summary>
 /// <param name="Status">Whether the device could be read; null: Core Audio has not answered yet.</param>
 /// <param name="Level">The device's level, 0..1.</param>
-/// <param name="CanSet">Whether changes are allowed: else a bar that is only read, and no button.</param>
+/// <param name="CanSet">Whether changes are allowed: else a bar that is only read, and the speaker an icon.</param>
 /// <param name="Missing">[S-1221] The name of a chosen device that is not connected.</param>
 public sealed record ShownVolume(AudioStatus? Status, double Level, bool Muted, bool CanSet, string Missing = "");
 
@@ -51,9 +51,8 @@ public static class VolumeCard
             Quiet: shown.Muted,
             Drags: shown.CanSet && !pending)
         {
-            Button = !shown.CanSet ? null
-                : pending ? (Glyphs.Volume3, Str.Mixer_Mute.Text())
-                : (AudioLook.OutputGlyph(shown.Level, shown.Muted), (shown.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text()),
+            Glyph = pending ? Glyphs.Volume3 : AudioLook.OutputGlyph(shown.Level, shown.Muted),
+            Press = !shown.CanSet ? null : (shown.Muted && !pending ? Str.Mixer_Unmute : Str.Mixer_Mute).Text(),
             Absent = State(shown),
         };
     }

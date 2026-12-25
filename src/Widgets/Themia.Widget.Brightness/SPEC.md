@@ -17,7 +17,7 @@ says and how far its bar is, pure), `BrightnessView.cs` (the SDK's `LevelBar` un
 - **[S-4440]** Kind `Brightness` (123), add menu Devices & power ([S-3511]), glyph the sun; no flyout
   (Karpo §35, §103). Its card: [S-21010].
 - **[S-21010]** **In the system widgets' style** (WR-195, root [S-22840], Volume's pair): the title bar says "Brightness" and "70%" at its end, the
-  body is the one thick bar, which is dragged and sets every screen the widget dims ([S-4442]); it stands at the level of the screen the widget is on, else the
+  body is the sun ([S-22965]) and the one thick bar, which is dragged and sets every screen the widget dims ([S-4442]); it stands at the level of the screen the widget is on, else the
   first. A new one is 300 x 60; a larger one is the same one larger, with nothing more on it. With the title bar hidden the bar has
   the card. A saved `style` is no property any more and is passed over. Tests `BrightnessCardTests.S21010_`.
 - [S-21011] (a slider a screen) and [S-21012] (the battery and night light under them) retired by [S-21010]: a level's card says its level.

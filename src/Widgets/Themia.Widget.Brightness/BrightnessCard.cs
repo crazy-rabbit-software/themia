@@ -1,4 +1,5 @@
 using Themia.App.Services.Brightness;
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
@@ -35,6 +36,7 @@ public static class BrightnessCard
         var level = Math.Clamp(shown.Level ?? 0, 0, 100) / 100.0;
         return new LevelTold(shown.Pending ? LevelTold.Unknown : Formatting.Percent(level), [Formatting.Percent(1)], shown.Pending ? 0 : level, Drags: !shown.Pending)
         {
+            Glyph = Glyphs.Brightness,
             Absent = State(shown),
         };
     }

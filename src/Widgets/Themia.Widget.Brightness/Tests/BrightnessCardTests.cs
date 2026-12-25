@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
@@ -35,11 +36,11 @@ public sealed class BrightnessCardTests
     }
 
     [Fact]
-    public void S21010_the_title_bar_says_the_level_and_there_is_no_button()
+    public void S21010_the_title_bar_says_the_level_and_the_sun_stands_before_the_bar()
     {
         var told = BrightnessCard.Told(new ShownBrightness(false, 70, false));
         Assert.Equal((Formatting.Percent(0.7), 0.7, false, true), (told.Says, told.Share, told.Quiet, told.Drags));
-        Assert.Null(told.Button);
+        Assert.Equal((Glyphs.Brightness, null), (told.Glyph, told.Press));
         Assert.Null(told.Absent);
     }
 
