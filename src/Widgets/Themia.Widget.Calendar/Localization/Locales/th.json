@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "ทั้งวัน · {date}",
   "widgetsA.calendar.birthday": "วันเกิด",
   "widgetsA.calendar.noEvents": "ไม่มีกิจกรรม",
-  "widgetsA.calendar.now": "ตอนนี้",
   "widgetsA.calendar.previous": "ก่อนหน้า",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count} วัน"

@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "Tutto il giorno · {date}",
   "widgetsA.calendar.birthday": "Compleanno",
   "widgetsA.calendar.noEvents": "Nessun evento",
-  "widgetsA.calendar.now": "Ora",
   "widgetsA.calendar.previous": "Precedente",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} giorno",

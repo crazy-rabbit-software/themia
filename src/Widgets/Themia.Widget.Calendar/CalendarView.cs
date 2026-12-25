@@ -130,7 +130,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _frame.Message(_state);
 
         // [S-20839] The head stands where the body under it shows no less than it did alone.
-        _frame.Least(() => CalendarForms.Need(_config, WidestTitle, _problems.Count > 0, _card.Width));
+        _frame.Least(() => CalendarForms.Need(_config));
         _frame.BodySized = slot =>
         {
             _area = slot;
@@ -417,14 +417,13 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
     private (DateOnly First, DateOnly Last) Range() => CalendarRules.ViewRange(Layout, _anchor, Today, Shown);
 
     /// <summary>
-    /// The days asked for: those on screen; [S-21887] after a day those its card lists beside it; [S-21832] for a card that says what comes,
+    /// The days asked for: those on screen; [S-21832] for a card that says what comes,
     /// the ones ahead of today.
     /// </summary>
     private (DateOnly First, DateOnly Last) Asked()
     {
         var (first, last) = Range();
-        return CalendarForms.IsCard(_config) ? ComingRules.Loads(first, last, Today, _config is CalendarStripConfig ? NextMeetingRules.DaysAhead : ComingRules.Ahead)
-            : (first, Layout == CalendarStyle.Day ? last.AddDays(DayBoard.DaysAhead(_card.Width, _card.Height)) : last);
+        return CalendarForms.IsCard(_config) || _config is CalendarYearConfig ? ComingRules.Loads(first, last, Today, ComingRules.Ahead) : (first, last);
     }
 
     /// <summary>Whether a day is in the period on screen, so the today button can hide when it would do nothing.</summary>
@@ -565,12 +564,6 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         _card = area;
         Stand();
         Render();
-
-        // [S-21887] A larger day lists more of the days after it.
-        if (_poll is not null && RequestKey() != _requestKey)
-        {
-            _ = RefreshAsync(force: false);
-        }
     }
 
     /// <summary>
@@ -585,7 +578,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
-        _shape = CalendarForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop, WidestTitle, _problems.Count > 0);
+        _shape = CalendarForms.Of(_config, _card.Width, _card.Height + FamilySpace.ContentTop, WidestTitle, _problems.Count > 0, Boarded ? WidestPhrase : 0);
 
         // A search that is open keeps its box: it is the user's.
         if (Head.Searchable != _shape.Search && !Head.Searching)
@@ -648,11 +641,10 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         }
 
         // [S-20230] The head is part of the face: it stands in every state, the state's message under it. [S-568] It says the
-        // period; the agenda, which always starts today, its name.
+        // period; the agenda the day its list starts with.
         Head.Title = Layout == CalendarStyle.Agenda
-            ? CalendarStr.Calendar_Board_TodayTitle.Format(("date", LocaleFormat.Date(Strings.Current, Today, DateStyle.MonthDayShort)))
-            : _config is CalendarStripConfig ? ComingRules.Span(Strings.Current, Range().First, Range().Last)
-            : _config is CalendarWeekConfig ? BoardWords.Span(Range().First, Range().Last, Strings.Current)
+            ? AgendaTitle()
+            : _config is CalendarWeekDaysConfig ? BoardWords.Span(Range().First, Range().Last, Strings.Current)
             : Layout == CalendarStyle.Month ? CalendarForms.MonthTitle(_anchor, CalendarForms.TitleRoom(_card.Width, _shape, _problems.Count > 0), Strings.Current, t => _ruler.Wide(t, FamilyType.BodyStrong))
             : CalendarRules.Title(Layout, _anchor, Today, Shown, Strings.Current);
         UpdateState();

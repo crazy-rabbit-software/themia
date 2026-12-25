@@ -25,23 +25,16 @@ public sealed class CalendarSizingTests
     private static WidgetSizing Of(CalendarKindConfig config) => KindOf(config).Sizing(config);
 
     [Fact]
-    public void S21895_the_agenda_is_300_by_230_new()
+    public void S22900_a_new_agenda_is_four_events_under_its_title_bar()
         => Assert.Equal(new SizeDip(300, 230), Of(new CalendarAgendaConfig()).Natural);
-
-    [Theory]
-    [InlineData(ItemDensity.Compact, 180)]
-    [InlineData(ItemDensity.Dense, 230)]
-    [InlineData(ItemDensity.Regular, 330)]
-    public void S21898_a_new_agenda_stands_five_items_of_its_size_under_its_title_bar(ItemDensity density, double height)
-        => Assert.Equal(new SizeDip(300, height), Of(new CalendarAgendaConfig { Density = density }).Natural);
 
     [Fact]
     public void S21898_settings_out_of_range_are_repaired_and_a_copy_keeps_them()
     {
-        var agenda = new CalendarAgendaConfig { Density = (ItemDensity)9 };
+        var agenda = new CalendarAgendaConfig { AgendaDays = 9999 };
         Assert.NotEmpty(agenda.Repair());
-        Assert.Equal(ItemDensity.Dense, agenda.Density);
-        Assert.Equal(ItemDensity.Regular, ((CalendarAgendaConfig)new CalendarAgendaConfig { Density = ItemDensity.Regular }.Clone()).Density);
+        var day = (CalendarDayConfig)new CalendarDayConfig { Style = DayStyle.Timeline, JoinOnly = true }.Clone();
+        Assert.Equal((DayStyle.Timeline, true), (day.Style, day.JoinOnly));
 
         var copy = (CalendarStripConfig)new CalendarStripConfig { WeekFrom = WeekFirstDay.Today }.Clone();
         Assert.Equal(WeekFirstDay.Today, copy.WeekFrom);
@@ -65,15 +58,15 @@ public sealed class CalendarSizingTests
     {
         Assert.Equal(new SizeDip(300, 230), Of(new CalendarWidgetConfig()).Natural);
         Assert.Equal(new SizeDip(910, 530), Of(new CalendarWidgetConfig { Style = MonthStyle.Events }).Natural);
-        Assert.Equal(new SizeDip(350, 230), Of(new CalendarStripConfig()).Natural);
+        Assert.Equal(new SizeDip(300, 130), Of(new CalendarStripConfig()).Natural);
         Assert.Equal(new SizeDip(330, 330), Of(new CalendarYearConfig()).Natural);
 
         // A new one shows the whole year, as squares and as numbers.
         foreach (var numbers in new[] { false, true })
         {
             var natural = Of(new CalendarYearConfig { HiddenParts = numbers ? [] : [CalendarYearPart.DayNumbers] }).Natural;
-            var card = YearCard.Of(natural.Width, natural.Height, HeadLayout.NaturalBand, numbers);
-            Assert.Equal((12, numbers), (card.Shown, card.Block.Written));
+            var card = YearCard.Of(new GraphBox(0, 0, natural.Width - (2 * FamilySpace.Inset), natural.Height - HeadLayout.NaturalBand - (2 * FamilySpace.Inset)), numbers);
+            Assert.Equal((12, numbers, true), (card.Shown, card.Written, card.Next is not null));
         }
 
         // An events month names its events in a new card.

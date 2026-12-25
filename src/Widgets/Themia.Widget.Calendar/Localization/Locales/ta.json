@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "நாள் முழுவதும் · {date}",
   "widgetsA.calendar.birthday": "பிறந்தநாள்",
   "widgetsA.calendar.noEvents": "நிகழ்வுகள் இல்லை",
-  "widgetsA.calendar.now": "இப்போது",
   "widgetsA.calendar.previous": "முந்தையது",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} நாள்",

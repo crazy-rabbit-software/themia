@@ -12,7 +12,6 @@
   "widgetsA.calendar.allDayOn": "Celý den · {date}",
   "widgetsA.calendar.birthday": "Narozeniny",
   "widgetsA.calendar.noEvents": "Žádné události",
-  "widgetsA.calendar.now": "Teď",
   "widgetsA.calendar.previous": "Předchozí",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} den",

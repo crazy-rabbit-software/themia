@@ -5,6 +5,7 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Schedule;
 
 namespace Themia.Widget.Calendar;
 
@@ -16,18 +17,14 @@ namespace Themia.Widget.Calendar;
 /// </summary>
 public static class CalendarSizing
 {
-    /// <summary>[S-20045] The agenda: the items a new card stands.</summary>
-    public const int NaturalAgendaRows = 5;
+    /// <summary>[S-22900] The agenda: the events a new card stands.</summary>
+    public const int NaturalAgendaRows = 4;
 
     /// <summary>[S-11540] A new agenda's width.</summary>
     public const double AgendaWidth = 300;
 
-    /// <summary>[S-21898] A new agenda: its title bar over five items of its size, 300 by 230 for a new one.</summary>
-    public static WidgetSizing AgendaSizing(CalendarAgendaConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return WidgetSizing.Of(AgendaWidth, NaturalAgendaRows * ItemSize.Optimal(ItemLayout.RowNatural(config.Drawn()), ItemGrid.Default()));
-    }
+    /// <summary>[S-22900] A new agenda: its title bar over four events, 300 by 230.</summary>
+    public static WidgetSizing AgendaSizing() => WidgetSizing.Of(AgendaWidth, NaturalAgendaRows * ItemSize.Optimal(EventEntryLayout.Tall, ItemGrid.Default()));
 
     /// <summary>[S-17797] A line <paramref name="dips"/> thick on its nearest whole device pixel at <paramref name="scale"/>, never under one.</summary>
     public static double WholeLine(double dips, double scale)
@@ -36,10 +33,14 @@ public static class CalendarSizing
         return Math.Max(1, Math.Round(Math.Max(0, dips) * s, MidpointRounding.AwayFromZero)) / s;
     }
 
-    /// <summary>[S-21884] A new day: the headline over its field, 300 by 340 with its title bar.</summary>
-    public static WidgetSizing DaySizing() => Card(300, 340);
+    /// <summary>[S-22910] A new day: the bar a system widget's size, the timeline as high as a working day.</summary>
+    public static WidgetSizing DaySizing(CalendarDayConfig config)
+    {
+        ArgumentNullException.ThrowIfNull(config);
+        return config.Style == DayStyle.Timeline ? Card(300, 340) : Card(300, 130);
+    }
 
-    /// <summary>[S-21890] A new week: its seven tracks 300 by 230 with the title bar, its hours 770 by 430.</summary>
+    /// <summary>[S-22920] A new week: its blocks 300 by 230 with the title bar, with names 770 by 430.</summary>
     public static WidgetSizing WeekSizing(CalendarWeekConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
@@ -73,19 +74,18 @@ public static class CalendarSizing
 
     /// <summary>[S-21835] A new year whose days are numbers: all twelve, four a line.</summary>
     private static SizeDip NumbersYear
-        => new(ItemSize.Optimal(YearBlock.Numbers.RoomOf(4) + (2 * FamilySpace.Inset), ItemGrid.Default()),
-            ItemSize.Optimal(CalendarBar.Band + 60 + (3 * YearBlock.Numbers.PitchY), ItemGrid.Default()));
+        => new(ItemSize.Optimal((28 * YearCard.NumberPitch) + (3 * YearCard.Across) + (2 * FamilySpace.Inset), ItemGrid.Default()),
+            ItemSize.Optimal(HeadLayout.NaturalBand + YearCard.NextLine + (3 * (YearCard.Name + (7 * YearCard.NumberPitch))) + (2 * YearCard.Down) + (2 * FamilySpace.Inset), ItemGrid.Default()));
 
     /// <summary>The kind's own sizing, its head aside.</summary>
     public static WidgetSizing BodySizing(CalendarKindConfig config) => config switch
     {
-        CalendarAgendaConfig agenda => AgendaSizing(agenda),
+        CalendarAgendaConfig => AgendaSizing(),
         CalendarYearConfig year => year.DrawsNumbers ? Card(NumbersYear.Width, NumbersYear.Height) : Card(330, 330),
-        CalendarDayConfig => DaySizing(),
+        CalendarDayConfig day => DaySizing(day),
         CalendarWeekConfig week => WeekSizing(week),
         CalendarWidgetConfig { ListsEvents: true } => Card(910, MonthCard.LinesHeight),
-        // Wide enough for each day's hours over its column.
-        CalendarStripConfig => Card(StripCard.NewWidth, 230),
+        CalendarStripConfig => Card(300, 130),
         CalendarWidgetConfig => Card(300, 230),
         _ => throw new ArgumentOutOfRangeException(nameof(config), config.GetType().Name, "not a calendar kind"),
     };

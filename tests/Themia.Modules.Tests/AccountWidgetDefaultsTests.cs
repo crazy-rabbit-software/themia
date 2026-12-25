@@ -38,7 +38,7 @@ public sealed class AccountWidgetDefaultsTests
         }
 
         // The account widgets of mail, calendar, contacts and tasks are all among them.
-        Assert.Superset(new HashSet<string>(["email", "contacts", "contact", "calendar", "meetings", "meeting", "tasks"], StringComparer.Ordinal), choosing.ToHashSet(StringComparer.Ordinal));
+        Assert.Superset(new HashSet<string>(["email", "contacts", "contact", "calendar", "calendarDay", "meeting", "tasks"], StringComparer.Ordinal), choosing.ToHashSet(StringComparer.Ordinal));
     }
 
     [Fact]

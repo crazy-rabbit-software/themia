@@ -34,7 +34,6 @@ public sealed class ViewLinksPersonKindsTests
     }
 
     [Theory]
-    [InlineData("meetings")]
     [InlineData("meeting")]
     [InlineData("calendar")]
     [InlineData("calendarWeek")]
@@ -50,9 +49,8 @@ public sealed class ViewLinksPersonKindsTests
     }
 
     [Fact]
-    public void S11965_a_meeting_list_and_a_task_list_light_for_no_day()
+    public void S11965_a_task_list_lights_for_no_day()
     {
-        Assert.DoesNotContain(LinkTopicId.HoveredDate, Links("meetings").Topics);
         Assert.Empty(Links("tasks").Topics);
     }
 }

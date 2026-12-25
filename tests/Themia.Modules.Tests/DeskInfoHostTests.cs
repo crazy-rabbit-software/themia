@@ -13,7 +13,6 @@ public sealed class DeskInfoHostTests
 {
     [Theory]
     [InlineData("meeting", typeof(MeetingConfig))]
-    [InlineData("meetings", typeof(MeetingsConfig))]
     [InlineData("recentFiles", typeof(RecentFilesConfig))]
     public void S4800_each_kind_has_its_config_and_round_trips(string kindId, Type type)
     {
@@ -33,7 +32,6 @@ public sealed class DeskInfoHostTests
     {
         Assert.False(WidgetSetup.Needed(new RecentFilesConfig(), FeatureSet.None));
         Assert.True(WidgetSetup.Needed(new MeetingConfig(), FeatureSet.None));
-        Assert.True(WidgetSetup.Needed(new MeetingsConfig(), FeatureSet.None));
         Assert.False(WidgetSetup.Needed(new MeetingConfig(), HostFeatures.Calendar));
     }
 }

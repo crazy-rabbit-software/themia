@@ -86,11 +86,13 @@ public sealed class HeadedBoxesTests
     }
 
     [Theory]
-    [InlineData("myDay")]
-    [InlineData("nextMeetings")]
-    public void S20450_the_meetings_under_the_next_one_still_show_four(string id)
+    [InlineData("myDay", false)]
+    [InlineData("nextMeetings", true)]
+    public void S22915_the_day_stands_under_the_next_meeting(string id, bool timeline)
     {
-        var part = ReadyMadeGroups.Find(id)!.Widgets.Single(w => w.Kind == "meetings");
-        Assert.Equal(HeadLayout.NaturalBand + (4 * 30), part.Box.Height);
+        var widgets = ReadyMadeGroups.Find(id)!.Widgets;
+        var (next, day) = (widgets.Single(w => w.Kind == "meeting"), widgets.Single(w => w.Kind == "calendarDay"));
+        Assert.Equal(next.Box.Y + next.Box.Height, day.Box.Y);
+        Assert.Equal(timeline, day.Fragment?.Contains("timeline", StringComparison.Ordinal) == true);
     }
 }

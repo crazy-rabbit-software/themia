@@ -16,7 +16,7 @@ public sealed class CalendarFormsTests
 
     private static readonly CalendarKindConfig[] Kinds =
     [
-        new CalendarWidgetConfig(), new CalendarWidgetConfig { Style = MonthStyle.Events }, new CalendarDayConfig(),
+        new CalendarWidgetConfig(), new CalendarWidgetConfig { Style = MonthStyle.Events }, new CalendarDayConfig(), new CalendarDayConfig { Style = DayStyle.Timeline },
         new CalendarWeekConfig(), new CalendarWeekConfig { Style = WeekStyle.Hours }, new CalendarStripConfig(), new CalendarYearConfig(),
         new CalendarAgendaConfig(),
     ];

@@ -17,7 +17,6 @@
     "schedule.nowLeft",
     "schedule.overlaps",
     "schedule.overlapsShort",
-    "schedule.toCome",
     "schedule.turns",
     "schedule.until"
   ],
@@ -43,7 +42,6 @@
   "schedule.nowLeft": "Now, {time} left",
   "schedule.overlaps": "Overlaps",
   "schedule.overlapsShort": "overlaps",
-  "schedule.toCome": "{time} to come",
   "schedule.turns": "{name} turns {age}",
   "schedule.until": "until {day}"
 }

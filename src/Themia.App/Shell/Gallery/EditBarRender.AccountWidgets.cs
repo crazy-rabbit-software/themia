@@ -18,7 +18,7 @@ namespace Themia.App.Shell.Gallery;
 
 /// <summary>
 /// [S-20030] The account widgets' Accounts block over stand-in accounts: every account (<c>accounts-email</c>,
-/// <c>-contacts</c>, <c>-calendar</c>, <c>-meetings</c>, <c>-tasks</c>), some of them with their calendars and task lists
+/// <c>-contacts</c>, <c>-calendar</c>, <c>-meeting</c>, <c>-tasks</c>), some of them with their calendars and task lists
 /// under them (<c>-calendar-some</c>, <c>-calendar-lists</c>, <c>-tasks-some</c>), nobody signed in (<c>-email-none</c>, <c>-tasks-none</c>). A
 /// Microsoft and a Google account, a mail server to sign in again, a calendar server (read-only tasks) and an account with
 /// every category off. No account is real and nothing is asked of a server.
@@ -36,14 +36,14 @@ internal static partial class EditBarRender
             (Card("email"), "accounts-email", open, true),
             (Card("contacts"), "accounts-contacts", open, true),
             (Card("calendar"), "accounts-calendar", open, true),
-            (Card("meetings"), "accounts-meetings", open, true),
+            (Card("meeting"), "accounts-meeting", open, true),
             (Card("tasks"), "accounts-tasks", open, true),
             (Card("calendar", """{"accountIds":["work"],"calendars":{"work":["c1","c2"]}}"""), "accounts-calendar-some", open, true),
             (Card("tasks", """{"source":"Both","accountIds":["work","dav"],"lists":{"work":["w1","w2"]}}"""), "accounts-tasks-some", open, true),
             (Card("calendar", """{"accountIds":["work"],"calendars":{"work":["c1","c2"]}}"""), "accounts-calendar-lists", open + "/" + Str.WidgetsA_Calendar_Settings_Calendars.Text(), true),
             (Card("tasks"), "accounts-tasks-layout", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), true),
             (Card("contact"), "accounts-contact", open, true),
-            (Card("meetings"), "content-meetings", "tab:content", true),
+            (Card("calendarDay"), "content-day", "tab:content", true),
             // [S-20660] [S-20661] Refresh and its mark, on a widget of each cadence and on several's page.
             (Card("weatherNow", Weather), "refresh-weather", "tab:content", true),
             (Card("airQuality", Weather), "refresh-air", "tab:content", true),

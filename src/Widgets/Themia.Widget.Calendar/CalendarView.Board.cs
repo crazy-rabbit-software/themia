@@ -11,6 +11,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.Schedule;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Cards;
@@ -22,7 +23,7 @@ using Themia.Widget.Calendar.Boards;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21880] The day, the week and the agenda's small forms: pure boards (<see cref="DayBoard"/>, <see cref="WeekBoard"/>,
+/// [S-21880] The day, the week, the week strip and the agenda's small forms: pure boards (<see cref="DayBoard"/>, <see cref="WeekBoard"/>,
 /// <see cref="AgendaBoard"/>) say every part and its box, and this draws them. A part that is an event opens it, lights it in the other
 /// calendars and says all of it on hover; a day's room chooses the day.
 /// </summary>
@@ -40,33 +41,53 @@ internal sealed partial class CalendarView
     {
         var showColors = ShowColors;
         var names = _feed.Data?.Labels;
-        return new BoardFacts(Events, Birthdays, new EventScope(
+
+        // [S-22914] The day with only its online meetings, where the user chose so.
+        IReadOnlyList<CalendarEvent> events = _config is CalendarDayConfig { JoinOnly: true } ? [.. Events.Where(e => !string.IsNullOrEmpty(e.JoinUrl))] : Events;
+        return new BoardFacts(events, _config is CalendarDayConfig { JoinOnly: true } ? [] : Birthdays, new EventScope(
             _clock(),
             TimeZoneInfo.Local,
             Strings.Current,
             e => showColors ? MarkOf(e) : null,
-            e => names is not null && names.TryGetValue(e.AccountId, out var name) ? name : string.Empty), _ruler.Wide) { Marked = Marked };
+            e => names is not null && names.TryGetValue(e.AccountId, out var name) ? name : string.Empty), _ruler.Wide);
     }
 
-    /// <summary>[S-21888] The title bar's figure, there where it stands beside the title and every button; a week's overlap before it where that fits too.</summary>
-    private IReadOnlyList<EventPiece> BoardFigure()
+    /// <summary>[S-22902] What the title bar says at its right end.</summary>
+    private string BoardPhrase()
     {
-        if (_shape.Form != CalendarForm.Headed)
-        {
-            return [];
-        }
-
-        // By the widest a figure gets, so that it does not come and go with the hours.
         var facts = Facts();
-        var most = _ruler.Wide(ScheduleWords.ToCome(Strings.Current, new TimeSpan(23, 45, 0)), FamilyType.Caption);
-        double Wide(IReadOnlyList<EventPiece> pieces) => Math.Max(most, pieces.Sum(p => _ruler.Wide(p.Text, FamilyType.Caption with { SemiBold = p.Strong })));
-        IReadOnlyList<IReadOnlyList<EventPiece>> wordings = _config switch
+        return _config switch
         {
-            CalendarDayConfig => [DayBoard.Figure(facts, _anchor)],
-            CalendarWeekConfig => [WeekBoard.Figure(facts, Range().First, overlap: true), WeekBoard.Figure(facts, Range().First, overlap: false)],
-            _ => [AgendaBoard.Figure(facts)],
+            CalendarDayConfig => DayBoard.Phrase(facts, _anchor),
+            CalendarWeekConfig => WeekBoard.Phrase(facts, Range().First),
+            CalendarStripConfig => WeekBoard.Booked(facts, Range().First),
+            CalendarYearConfig => _anchor.Year == Today.Year ? CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(Today)) : string.Empty,
+            _ => AgendaBoard.Phrase(facts),
         };
-        return wordings.FirstOrDefault(w => CalendarForms.Figured(_card.Width, WidestTitle, Wide(w), _problems.Count > 0)) ?? [];
+    }
+
+    /// <summary>[S-22902] How wide what the title bar says gets, so that its buttons never come and go with the hours.</summary>
+    private double WidestPhrase
+    {
+        get
+        {
+            var locale = Strings.Current;
+            var most = new TimeSpan(20, 45, 0);
+            return Math.Ceiling(_ruler.Wide(_config switch
+            {
+                CalendarDayConfig => ScheduleWords.Left(locale, 20),
+                CalendarWeekDaysConfig => ScheduleWords.Length(locale, most),
+                CalendarYearConfig => CalendarStr.Calendar_DaysLeft.Plural(365),
+                _ => Strings.Format(locale, Str.Schedule_In, ("duration", ScheduleWords.Length(locale, most))),
+            }, FamilyType.Caption));
+        }
+    }
+
+    /// <summary>[S-22901] The day the agenda starts with: "Today", or the first day something is on.</summary>
+    private string AgendaTitle()
+    {
+        var first = Ready ? ComingLines(Facts()).FirstOrDefault(l => l.IsItem)?.Day ?? Today : Today;
+        return Formatting.DayHeading(Strings.Current, first, Today);
     }
 
     /// <summary>Draw the kind's board into the body; while its first events are read, that.</summary>
@@ -84,35 +105,52 @@ internal sealed partial class CalendarView
 
         var facts = Facts();
 
-        // [S-20055] A transparent card took its sides back: the view stands over the card by them, so a board that keeps none (a small one,
-        // whose line is centred) is laid in the card itself. Without a head it stands over its top and foot by what a board keeps there.
+        // [S-20055] A transparent card took its sides back: the view stands over the card by them, and what it draws at the card's own edges.
         var taken = Math.Max(0, -Margin.Left);
-        var small = width - (2 * taken) < BoardSheet.Of(100) || height < BoardSheet.Of(30) || (_config is CalendarWeekConfig && WeekBoard.Small(width, height));
-        var side = small ? taken : 0;
-        var over = _bareGround && !small && Head.Visibility != Visibility.Visible ? BoardSheet.Over(height) : default;
-        var room = MarkBoard(width - (2 * side), height, side);
-        var (laid, tall) = (width - (2 * side) - room.End, height + over.Top + over.Foot - room.Top);
-        facts = facts with { Marked = facts.Marked && room == default };
-        if (_config is CalendarAgendaConfig && !ComingLines(facts).Any(l => l.IsItem))
+        var mark = MarkBoard(width - (2 * taken), height, taken);
+        var (laid, tall) = (width - (2 * taken) - mark.End, height - mark.Top);
+        if (_config is CalendarAgendaConfig)
         {
-            ShowNothing(CalendarStr.Calendar_NoUpcoming.Text(), new Thickness(side, room.Top, side + room.End, 0));
+            var coming = ComingLines(facts);
+            if (!coming.Any(l => l.IsItem))
+            {
+                ShowNothing(CalendarStr.Calendar_NoUpcoming.Text(), new Thickness(taken, mark.Top, taken + mark.End, 0));
+                return;
+            }
+
+            Lay(AgendaBoard.Of(facts, laid, tall));
             return;
         }
 
-        var parts = _config switch
+        var (side, end) = MeterLayout.Edge(new MeterRoom(laid, tall, 0));
+        side = _bareGround ? 0 : side;
+        var body = new GraphBox(side, end, Math.Max(1, laid - (2 * side)), Math.Max(1, tall - (2 * end)));
+        if (_config is CalendarYearConfig)
         {
-            CalendarDayConfig => DayBoard.Of(facts, _anchor, laid, tall, Head.Visibility == Visibility.Visible ? double.PositiveInfinity : CalendarForms.Reach(_config, WidestTitle, _problems.Count > 0, _card.Width)),
-            CalendarWeekConfig week => WeekBoard.Of(facts, Range().First, week.Style == WeekStyle.Hours, laid, tall, figured: Head.Phrase is not null),
-            _ => AgendaBoard.Of(facts, ComingLines(facts), laid, tall),
-        };
-        var panel = new BoardPanel(side, over.Top - room.Top);
-        var blocks = new HashSet<object>(parts.OfType<BoardFill>().Select(f => f.Opens).OfType<object>(), ReferenceEqualityComparer.Instance);
-        foreach (var part in parts)
-        {
-            panel.Add(part, ElementOf(part, facts, blocks));
+            var months = new CardPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(taken, mark.Top, 0, 0), Width = laid, Height = tall };
+            DrawYear(months, body);
+            _content.Children.Add(months);
+            return;
         }
 
-        _content.Children.Add(panel);
+        Lay(_config switch
+        {
+            CalendarDayConfig day => DayBoard.Of(facts, _anchor, day.Style, body),
+            CalendarStripConfig => WeekBoard.Strip(facts, Range().First, body),
+            _ => WeekBoard.Of(facts, Range().First, _config is CalendarWeekConfig { Style: WeekStyle.Hours }, body),
+        });
+
+        void Lay(IReadOnlyList<BoardPart> parts)
+        {
+            var panel = new BoardPanel(taken, -mark.Top);
+            var blocks = new HashSet<object>(parts.OfType<BoardFill>().Select(f => f.Opens).OfType<object>(), ReferenceEqualityComparer.Instance);
+            foreach (var part in parts)
+            {
+                panel.Add(part, ElementOf(part, facts, blocks));
+            }
+
+            _content.Children.Add(panel);
+        }
     }
 
     /// <summary>
@@ -126,11 +164,12 @@ internal sealed partial class CalendarView
             return default;
         }
 
-        var (mark, end, top) = BoardSheet.MarkIn(width, height);
-        if (mark.Width > 0)
+        // [S-20827] It has its own room at the board's end or over it, so nothing drawn meets it.
+        var (end, top) = CalendarForms.MarkAt(width, height);
+        if (end > 0 || top > 0)
         {
-            var corner = end <= 0 && top <= 0;
-            MarkAt(side + mark.X, _bareGround && corner ? 0 : mark.Y, width + (2 * side));
+            MarkAt(side + (top > 0 ? Math.Round((width - KitStatus.Side) / 2) : width - KitStatus.Side - 1),
+                top > 0 ? 1 : height < 48 ? Math.Round((height - KitStatus.Side) / 2) : FamilySpace.S1 + 2, width + (2 * side));
         }
         else
         {
@@ -185,13 +224,8 @@ internal sealed partial class CalendarView
                 box.Background = Shaded(box.Background, fill.Opacity);
                 return box;
 
-            case BoardTrack track:
-                var rail = new DayTrackView();
-                rail.Show(track.Track, track.Mark, track.Axis, track.Over);
-                return rail;
-
-            case BoardRow row:
-                return RowOf(row);
+            case BoardBar bar:
+                return BarOf(bar);
 
             case BoardJoin join:
                 return ScheduleParts.Join(join.Row.Near, () => Join(join.Row));
@@ -210,22 +244,28 @@ internal sealed partial class CalendarView
     private static Brush Shaded(Brush brush, double opacity)
         => opacity >= 1 || brush is not SolidColorBrush solid ? brush : new SolidColorBrush(solid.Color) { Opacity = solid.Opacity * opacity };
 
-    /// <summary>[S-21872] An event's row: the click on it opens it, its Join the meeting.</summary>
-    private Border RowOf(BoardRow row)
+    /// <summary>[S-22910] The thick bar: its events cut by its round corners.</summary>
+    private Border BarOf(BoardBar bar)
     {
-        var view = new EventRowView { Folds = row.Folds };
-        view.Show(row.Row, row.Joins ? Join : null);
-        var element = new Border { Child = view, Background = Family.Brush(ColourRole.Clear), CornerRadius = new CornerRadius(FamilyShape.Radius) };
-        if (row.Row.Event is { } item)
+        var regions = new Canvas();
+        foreach (var region in bar.Regions)
         {
-            MakeOpenable(element, item);
-            if (Openable(item))
+            var from = Math.Round(region.From * bar.Box.Width);
+            var high = bar.Box.Height / region.Lanes;
+            var top = Math.Round(region.Lane * high);
+            var one = new Border
             {
-                _hovers.Add(Fluent.Hover(element));
-            }
+                Background = Shaded(EventColours.Of(region.Colour), region.Opacity),
+                Width = Math.Max(Math.Min(4, bar.Box.Width), Math.Round(region.To * bar.Box.Width) - from),
+                Height = Math.Max(1, Math.Round((region.Lane + 1) * high) - top),
+            };
+            Canvas.SetLeft(one, from);
+            Canvas.SetTop(one, top);
+            MakeOpenable(one, region.Event);
+            regions.Children.Add(one);
         }
 
-        return element;
+        return new Border { Background = Family.Brush(ColourRole.Track), CornerRadius = new CornerRadius(bar.Radius), Child = regions };
     }
 
     /// <summary>[S-21874] Join opens the meeting's link through the host, never in a preview.</summary>

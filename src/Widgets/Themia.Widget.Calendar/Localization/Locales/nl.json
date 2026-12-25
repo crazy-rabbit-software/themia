@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "Hele dag · {date}",
   "widgetsA.calendar.birthday": "Verjaardag",
   "widgetsA.calendar.noEvents": "Geen afspraken",
-  "widgetsA.calendar.now": "Nu",
   "widgetsA.calendar.previous": "Vorige",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} dag",

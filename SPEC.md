@@ -947,7 +947,7 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
   and the user wanted Themia to own its data. Nothing of that build's data is read ([S-1050]).
 - **[S-3566]** **An account widget reads every account by default** (WR-107, owner 2026-12-17: "default for all the
   widgets like mail or contacts should be to show data from all the accounts"): a new Email, Calendar (every kind of
-  the family), Meetings, Meeting, Contacts or Contact names no account (its `AccountIds` empty, "every account
+  the family), Meeting, Contacts or Contact names no account (its `AccountIds` empty, "every account
   offering its data", [S-541], [S-562], [S-580]), so it reads every signed-in account that feeds its category
   ([S-3565]), one signed in later too, until accounts are picked on its page (the Accounts block: All accounts
   on by default, [S-20030]). No way a widget is made names one: the gallery's drop and every Add widget make the kind's
@@ -2084,9 +2084,9 @@ The shared parts a list widget is built from, and the rules they keep (design an
   one shown or "2 of 5", opening on a switch each; what is still read says so ([S-3746]).
 - **[S-20373]** **Nothing to choose from no account** (WR-136): while no signed-in account that offers the category is chosen
   (`AccountMenuLines.Feeds`), the Content lines that pick among what accounts bring are not there: Email's Folder, a Contact's
-  Person, a Meeting's Which meeting, the Meetings' Show, Order, Time span and Leave out the next meeting. The look (Layout,
+  Person, a Meeting's Which meeting. The look (Layout,
   what an item shows) stays. Tests `EmailMenuTests.S7512_S20373_`,
-  `ContactsMenuTests.S20385_S20373_`, `MeetingsTests.S20383_S20373_`.
+  `ContactsMenuTests.S20385_S20373_`, `MeetingTests.S16960_with_no_account_`.
 - **[S-7042]** `KitFreshness`- **[S-7042]** `KitFreshness`, the one stale rule's words: one line per source and problem, folded,
   stamped with the oldest copy among them ("Work: No network · updated Mon 10:42", [S-2664]); the
   Refresh line with the age of the oldest copy on screen ("Refresh · updated 4 min ago").
@@ -4420,7 +4420,7 @@ place), `Shell/DesktopWindow.SettingsMenu.cs` (`RequestAccounts`); an account's 
   two apart (`IWidgetHost.AccountsSwitchedOff`, over the one rule `AccountCategories.SwitchedOff`: signed-in accounts
   whose provider offers the category with it switched off) and the one rule picks the sentence (`KitScreens.SwitchedOff`:
   only an accounts-gone screen, only when an account the widget names is among them); Email through its kit read
-  (`KitRead.SwitchedOff` into `KitScreens.Decide`), Calendar, Meetings, Meeting, Contacts and Contact over their office
+  (`KitRead.SwitchedOff` into `KitScreens.Decide`), Calendar, Meeting, Contacts and Contact over their office
   feed's screen, and Tasks over its account-gone screen (also when that account was the only task account). Tests
   `AccountCategoriesTests.S3567_`, `KitAccountWidgetTests.S3567_`.
 - **[S-3554]** The forms, a draft each (`AccountForm`, one per kind, the same wherever it is opened
@@ -5106,7 +5106,7 @@ How a widget declares its parts: docs/WIDGET-KIT.md 15.
   place in its note beside the organiser, a device's connection word in its line beside its kind, a message's preview
   after its subject, a day's rain after its sky) or is no slot (a search box) is a detail; a kind not on the item base
   that has its own parts makes the piece one of them, never details.
-- The item base's kinds' own pieces, each in its module's SPEC: Meetings [S-19012], Bluetooth [S-19013], Contacts
+- The item base's kinds' own pieces, each in its module's SPEC: Meeting [S-19012], Bluetooth [S-19013], Contacts
   [S-19014] (retired: its search is the head's, [S-18803]), Mail [S-19015]; the folder's path and date joined its parts [S-19017].
 - **[S-19018]** **The details' guards** (`PartsGuardTests`): every enum of a config's `IPartSet<T>` (parts and details) has
   its table naming and grouping every member; a config holds at most one parts set and one details set, details only on a
@@ -6730,10 +6730,7 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   "Jonas Weber's birthday".
 - **[S-21865]** **A day's hours** (`DaySpan.Of`): 08 to 20 (no working day is known to the app), widened round the earliest and
   latest event of all the days one card shows, so no event is held at an edge; widened, it starts and ends on every fourth hour.
-- **[S-21866]** **The day track** (`DayTrack`, `DayTrackView`): a rail 4 high; events 8 high at their true place and length, at least 2 wide, 1 free
-  before the next, ended ones at 0.45; an all-day entry colours the rail (0.3, past 0.2); now a mark 2 wide standing 3 over and under, only on
-  today and inside the hours.
-- **[S-21867]** **Its hours**: the two ends and between them every fourth hour, else every eighth or twelfth, where those stand clear of each other: always even steps.
+- **[S-21866]**, **[S-21867]** *(Retired 2026-12-25: no widget draws a day on a rail; a day is the thick bar or a timeline, the Calendar's SPEC [S-22910], [S-22912].)*
 - **[S-21870]** **An event is said one way** (`EventRow`): start, end, length, name, place (shorter by whole parts from its end), organiser, else
   "Home calendar"; the next event (`NextMeetingRules.Pick`) strong with "in 18m", a running one "Now, 25m left"; a declined one struck and
   quiet, never next.
@@ -9249,9 +9246,7 @@ A day (`HoveredDate`, `DateLink`, a hover), and the selected day's (`SelectedDat
 
 The event under the pointer (`HoveredEvent`, [S-3623]) beyond the calendars and the next meeting:
 
-- **[S-11935]** `meetings` (what After this's rows did, [S-16961]): an item is its meeting (`CalendarShare.Key`): the pointer on it publishes the
-  meeting and lights that item alone, and the row takes the item layer's hover fill while that same meeting is
-  pointed at elsewhere on the view, never for its day or its organiser ([S-11965]); the rows are lit in place.
+- **[S-11935]** *(Retired 2026-12-25 with the `meetings` list; the Day's events light as every calendar's, [S-3623].)*
 - **[S-11936]** *(Retired 2026-12-08 with the week planner, [S-17689].)* `weekPlanner`: an event's row publishes its event under the pointer and takes the hover fill
   while that event is pointed at elsewhere (a birthday is no event and takes no part); a row redrawn under
   the pointer lets its hover go.
@@ -9378,7 +9373,7 @@ Topics:
 | `SelectedApp` | Sticky | `screenTimeApps` | `desktopItem`, `mixer`, `screenTime`, `screenTimeApps`, `topProcesses` |
 | `SelectedDate` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `screenTime`, `screenTimeApps`, `weatherForecast` |
 | `VisibleRange` | Sticky | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear` | none |
-| `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting`, `meetings` |
+| `HoveredEvent` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `meeting` |
 | `HoveredInstant` | Hover | `stock` | `cpu`, `disk`, `diskRead`, `diskWrite`, `gpu`, `memory`, `network`, `networkDownload`, `networkUpload`, `ping`, `stock` |
 | `HoveredDate` | Hover | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitHistory`, `weatherForecast` | `calendar`, `calendarAgenda`, `calendarDay`, `calendarStrip`, `calendarWeek`, `calendarYear`, `habitHistory`, `weatherForecast` |
 | `HoveredPerson` | Hover | `contact`, `contacts` | `contact`, `contacts` |
@@ -12438,7 +12433,7 @@ placement they will just be a collection of regular widgets like any others").
   ([S-13615]).
 - **[S-2474]** **The seeds**: **This PC** (one column of one width, network's 344: CPU, memory, disk and network, each reading with its history under its item
   (Graph below, the network's the Download widget's under it), [S-11090]; owner, 2026-11-15: "the this pc group should be one column not multiple"), **My day**
-  (the clock on top, the next meeting, After this and the tasks under it as one panel, [S-11409]) and **Weather station** ([S-11172]: the
+  (the clock on top, the date, the next meeting, the day's bar and the tasks under it as one panel, [S-11409], [S-22915]) and **Weather station** ([S-11172]: the
   reading, its facts, the forecast and the rain in the next hour, stacked), each with its kinds'
   default configs. The weather, sky and money family adds its own ([S-11172]).
 - **[S-11209]** **My files** (files family): the Documents folder as a list (300 × 270) on the left;
@@ -12448,7 +12443,7 @@ placement they will just be a collection of regular widgets like any others").
   Its home is Files.
 - **[S-11409]** **The lists' and the office's groups** (the atoms split from old kinds come back as
   these, joined into one panel at their natural sizes): **Next meeting** (`nextMeetings`: the meeting
-  block, headerless, over the meetings after it under their own head, 320 wide, 60 + 150), **Inbox and tasks**
+  over the day's timeline, 320 wide, 90 + 230, [S-22915]), **Inbox and tasks**
   (`inboxAndTasks`: Mail beside Tasks, 300 + 300), and **My day** rebuilt as [S-2474] says. Tests
   `ReadyMadeGroupsTests` (the rules of [S-2472]).
 - **[S-20450]** **A headed list is drawn at its head and whole rows**: in every box the product itself gives one, a gallery
@@ -16971,8 +16966,8 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
 
 ## Next meeting (NEXT-MEETING)
 
-The widgets are the module family `meeting` and `meetings` (`src/Widgets/Themia.Widget.Meetings/`, its `SPEC.md`: the
-configs, the Meeting's card, the list on the item base, the hover link, the page; Next meeting and After this were replaced by them, [S-16964]). What it shares stays here: the SDK's rules it is drawn
+The widget is the module `meeting` (`src/Widgets/Themia.Widget.Meeting/`, its `SPEC.md`: the
+config, its card, the hover link, the page; the old Next meeting was replaced by it, [S-16964], and the list of meetings went into the Day, [S-22915]). What it shares stays here: the SDK's rules it is drawn
 by. Owning files: `Themia.Sdk/Widgets/NextMeetingRules.cs`, `Themia.Sdk/Office/MeetingLinks.cs`;
 tests `DeskInfoWidgetsTests` (Core).
 
@@ -17759,7 +17754,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   draws one List item from the card's top edge, its card one item tall, so an item looks the
   same alone as in its list ([S-16637]).
 
-- **[S-16958]** **A kit widget on the item base** (`ItemKit`, `KitBinding.Arranged`): a kit list (the Meetings, Notifications,
+- **[S-16958]** **A kit widget on the item base** (`ItemKit`, `KitBinding.Arranged`): a kit list (Notifications,
   Email) keeps its source, its screens, its state (drawn inside the list's own first item, `ItemKit.ShowState`, [S-16959]), its status and its actions ([S-7061]); its items are mapped onto the
   base's and drawn by one `ItemList` in the config's arrangement in place of the kit's rows: a click or Enter runs an item's
   primary action, a right click or the Menu key the kit's menu of it, Delete its delete action, the end's button the
@@ -18512,7 +18507,7 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   batteries how many are low, in words ([S-20410]); Drives how many there are ([S-20411]); Network adapters how many have an address ([S-20412]);
   Top processes nothing; Screen time apps the icons of the five busiest, none without time ([S-20414]); the mixer how many
   apps are playing ([S-20415]); the forecast the skies of the next five days it has a reading for, today first ([S-20416]);
-  the clipboard how many entries it keeps, never a word of one ([S-20430]); Meetings how many are left today ([S-20434]); Notifications
+  the clipboard how many entries it keeps, never a word of one ([S-20430]); Notifications
   how many there are ([S-20436]); the habit tracker keeps its "3/5 today" ([S-20439]). A count is of
   what the widget holds, not of what a search found. Tests `TaskRulesTests.S20166_`, and each kind's own.
 - **[S-20167]** **The hairline** (owner, 2026-12-22, WR-141: "the header in transparent mode should not have the underline"): between

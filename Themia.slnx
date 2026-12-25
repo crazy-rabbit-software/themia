@@ -53,7 +53,7 @@
     <Project Path="src/Widgets/Themia.Widget.Music/Themia.Widget.Music.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Network/Themia.Widget.Network.csproj" />
     <Project Path="src/Widgets/Themia.Widget.NetworkFacts/Themia.Widget.NetworkFacts.csproj" />
-    <Project Path="src/Widgets/Themia.Widget.Meetings/Themia.Widget.Meetings.csproj" />
+    <Project Path="src/Widgets/Themia.Widget.Meeting/Themia.Widget.Meeting.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Notes/Themia.Widget.Notes.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Notifications/Themia.Widget.Notifications.csproj" />
     <Project Path="src/Widgets/Themia.Widget.Ping/Themia.Widget.Ping.csproj" />

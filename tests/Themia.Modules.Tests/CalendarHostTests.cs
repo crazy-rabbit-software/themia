@@ -70,20 +70,21 @@ public sealed class CalendarHostTests
     }
 
     [Fact]
-    public void S21890_S21884_a_saved_week_is_its_tracks_and_a_saved_day_has_its_one_look()
+    public void S22910_S22920_a_saved_week_is_blocks_and_a_day_saved_as_a_list_is_its_bar()
     {
         var parsed = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","weekFrom":"today"}""").ToJsonString());
-        Assert.Equal((WeekStyle.Tracks, WeekFirstDay.Today), (ConfigOf<CalendarWeekConfig>(parsed, Week).Style, ConfigOf<CalendarWeekConfig>(parsed, Week).WeekFrom));
+        Assert.Equal((WeekStyle.Blocks, WeekFirstDay.Today), (ConfigOf<CalendarWeekConfig>(parsed, Week).Style, ConfigOf<CalendarWeekConfig>(parsed, Week).WeekFrom));
 
         var hours = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","style":"hours"}""").ToJsonString());
         Assert.Equal(WeekStyle.Hours, ConfigOf<CalendarWeekConfig>(hours, Week).Style);
 
-        // A day saved as a list or as a timeline: the key is dropped, said in the log.
+        // A look the day no longer has is its first one, said in the log.
         var kind = new WidgetId("calendarDay");
         var day = StateDocument.Parse(StateWith(kind, """{"kind":"calendarDay","style":"list","showBirthdays":false}""").ToJsonString());
         Assert.Equal(ParseRefusal.None, day.Refusal);
         Assert.False(ConfigOf<CalendarDayConfig>(day, kind).ShowBirthdays);
-        Assert.Contains(day.Repairs, r => r.Contains("unknown config key 'style'", StringComparison.Ordinal));
+        Assert.Equal(DayStyle.Bar, ConfigOf<CalendarDayConfig>(day, kind).Style);
+        Assert.Contains(day.Repairs, r => r.Contains("style unknown", StringComparison.Ordinal));
     }
 
     [Fact]

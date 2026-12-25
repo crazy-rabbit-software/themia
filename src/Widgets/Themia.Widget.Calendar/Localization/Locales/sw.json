@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "Siku nzima · {date}",
   "widgetsA.calendar.birthday": "Siku ya kuzaliwa",
   "widgetsA.calendar.noEvents": "Hakuna matukio",
-  "widgetsA.calendar.now": "Sasa",
   "widgetsA.calendar.previous": "Iliyotangulia",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "Siku {count}",

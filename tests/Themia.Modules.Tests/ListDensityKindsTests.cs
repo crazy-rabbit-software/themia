@@ -67,7 +67,7 @@ public sealed class ListDensityKindsTests
     {
         var kinds = Kinds();
         Assert.Equal(
-            ["bluetooth", "calendarAgenda", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "habitTracker", "meetings", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
+            ["bluetooth", "clipboard", "contacts", "deviceBatteries", "drives", "email", "fence", "fileQuery", "folder", "habitTracker", "networkAdapters", "notifications", "recentFiles", "rss", "tasks", "topProcesses"],
             kinds.Select(k => k.Id.Value));
 
         foreach (var density in Enum.GetValues<ItemDensity>())
@@ -84,14 +84,12 @@ public sealed class ListDensityKindsTests
     }
 
     [Theory]
-    [InlineData("calendarAgenda", ItemDensity.Dense)]
     [InlineData("rss", ItemDensity.Regular)]
     [InlineData("email", ItemDensity.Dense)]
     [InlineData("notifications", ItemDensity.Dense)]
     [InlineData("contacts", ItemDensity.Dense)]
     [InlineData("recentFiles", ItemDensity.Dense)]
     [InlineData("fileQuery", ItemDensity.Dense)]
-    [InlineData("meetings", ItemDensity.Regular)]
     [InlineData("clipboard", ItemDensity.Compact)]
     [InlineData("tasks", ItemDensity.Compact)]
     [InlineData("habitTracker", ItemDensity.Compact)]

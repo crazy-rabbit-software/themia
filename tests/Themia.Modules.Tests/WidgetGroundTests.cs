@@ -137,7 +137,7 @@ public sealed class WidgetGroundTests
 
     /// <summary>The lists on the item base whose items stand apart when Transparent.</summary>
     private static readonly string[] Lists =
-        ["bluetooth", "contacts", "deviceBatteries", "drives", "email", "fence", "meetings", "networkAdapters", "notifications", "topProcesses", "weatherForecast"];
+        ["bluetooth", "contacts", "deviceBatteries", "drives", "email", "fence", "networkAdapters", "notifications", "topProcesses", "weatherForecast"];
 
     [Fact]
     public void S20059_only_a_list_whose_items_stand_apart_sees_its_ground_in_its_sizing()

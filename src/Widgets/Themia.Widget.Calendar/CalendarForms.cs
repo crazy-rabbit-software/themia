@@ -22,7 +22,6 @@ public enum CalendarForm
 public enum CalendarFaceKind
 {
     Month,
-    Strip,
     Year,
 
     /// <summary>[S-21880] A board of the day, the week or the agenda's small forms (<see cref="Boards.BoardSheet"/>), at every size.</summary>
@@ -42,35 +41,19 @@ public static class CalendarForms
 {
     /// <summary>
     /// [S-20839] What the body of <paramref name="config"/>'s kind needs under a head: as much as it takes to show no less than it
-    /// showed without one, in a card <paramref name="width"/> wide. The month, the year and the week strip from their one least card ([S-21820]).
+    /// showed without one. The month and the year from their one least card ([S-21820]).
     /// </summary>
-    public static HeadItem Need(CalendarKindConfig config, double title, bool marked = false, double width = double.PositiveInfinity)
+    public static HeadItem Need(CalendarKindConfig config)
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        // [S-21883] The boards draw every size themselves. A bar comes where the body under it still says all the card said without one, and
-        // where its date stands whole: over a day in a column under 180 it would repeat the headline.
+        // [S-22902] A board's title bar stands from a system widget's least size on: under it the graph has its room.
         if (Boarded(config))
         {
-            var needs = HeadWidth(title, buttons: 0) + (marked ? HeadMark : 0);
-            var body = config switch
-            {
-                CalendarDayConfig => width < CardForms.Of(260) ? 170 : 150,
-                CalendarWeekConfig => width < CardForms.Of(260) ? 180 : width < CardForms.Of(FigureFrom) ? 160 : 140,
-                _ => width < CardForms.Of(180) ? 170 : 140,
-            };
-            return new HeadItem(Math.Max(CardForms.Of(config is CalendarDayConfig ? 180 : 100), needs), CardForms.Of(body), Own: true);
+            return new HeadItem(CardForms.Of(100), CardForms.Of(90) - HeadLayout.NaturalBand, Own: true);
         }
 
         return new HeadItem(CardForms.Of(CalendarBar.LeastWidth), CardForms.Of(BarHeight(config)) - HeadLayout.NaturalBand, Own: true);
-    }
-
-    /// <summary>[S-21883] How high a day's rows may reach in a card whose title bar has no room yet: as high as under the bar when it comes.</summary>
-    public static double Reach(CalendarKindConfig config, double title, bool marked, double width)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        var need = Need(config, title, marked, width);
-        return config.Head.Place == HeadPlace.Hidden || width < need.Width ? double.PositiveInfinity : need.Height;
     }
 
     /// <summary>[S-21888] The least card whose title bar has a figure.</summary>
@@ -82,37 +65,37 @@ public static class CalendarForms
             && width - (marked ? HeadMark : 0) >= HeadWidth(title * TitleShare, buttons: 3) + HeadForms.PhraseGap + HeadForms.PhraseEnd + figure;
 
     /// <summary>[S-21880] Whether the kind is drawn from boards, its own small forms among them.</summary>
-    public static bool Boarded(CalendarKindConfig config) => config is CalendarDayConfig or CalendarWeekConfig or CalendarAgendaConfig;
+    public static bool Boarded(CalendarKindConfig config) => config is CalendarDayConfig or CalendarWeekConfig or CalendarStripConfig or CalendarAgendaConfig or CalendarYearConfig;
 
     /// <summary>What a head keeps free for the mark of a failed sync: its glyph and the family's 8 and 4.</summary>
     private const double HeadMark = FamilyShape.Icon + FamilySpace.S2 + FamilySpace.S1;
 
-    /// <summary>[S-21820] Whether the kind's face is a card its own rule lays at every size: the month, the year, the week strip.</summary>
-    public static bool IsCard(CalendarKindConfig config) => config is CalendarWidgetConfig or CalendarYearConfig or CalendarStripConfig;
+    /// <summary>[S-21820] Whether the kind's face is a card its own rule lays at every size: the month.</summary>
+    public static bool IsCard(CalendarKindConfig config) => config is CalendarWidgetConfig;
 
     /// <summary>[S-21820] From which height on a card of <paramref name="config"/>'s has its bar.</summary>
     private static double BarHeight(CalendarKindConfig config) => config is CalendarWidgetConfig ? CalendarBar.MonthHeight : CalendarBar.LeastHeight;
 
     /// <summary>
     /// [S-20820] The form of <paramref name="config"/>'s kind in a card of <paramref name="width"/> by <paramref name="height"/>,
-    /// its head's widest title <paramref name="title"/> wide (<see cref="WidestTitle"/>), its last sync failed or not.
+    /// its head's widest title <paramref name="title"/> wide (<see cref="WidestTitle"/>), its last sync failed or not, the widest phrase of its right end <paramref name="phrase"/> wide.
     /// </summary>
-    public static CalendarShape Of(CalendarKindConfig config, double width, double height, double title, bool marked = false)
+    public static CalendarShape Of(CalendarKindConfig config, double width, double height, double title, bool marked = false, double phrase = 0)
     {
         ArgumentNullException.ThrowIfNull(config);
         var head = config.Head.Place == HeadPlace.Hidden ? 0 : HeadLayout.NaturalBand;
         if (Boarded(config))
         {
-            var bar = HeadForms.Fit(width, height, head, title * TitleShare, Need(config, title, marked, width)) == HeadForm.Bar;
-            var wide = width >= CardForms.Of(180);
-            var (turns, finds) = HeadButtons(width - (marked ? HeadMark : 0), title);
+            var bar = HeadForms.Fit(width, height, head, title * TitleShare, Need(config)) == HeadForm.Bar;
+
+            // [S-22902] What the bar says at its right end stands before its buttons do.
+            var (turns, finds) = HeadButtons(width - (marked ? HeadMark : 0) - (phrase > 0 ? HeadForms.PhraseGap + HeadForms.PhraseEnd + phrase : 0), title);
             var lists = config is CalendarAgendaConfig && Boards.AgendaBoard.Lists(width, height - (bar ? head : 0));
-            return new CalendarShape(bar ? CalendarForm.Headed : CalendarForm.Bare, lists ? CalendarFaceKind.Rows : CalendarFaceKind.Board, wide && turns, wide && finds);
+            return new CalendarShape(bar ? CalendarForm.Headed : CalendarForm.Bare, config is CalendarYearConfig ? CalendarFaceKind.Year : lists ? CalendarFaceKind.Rows : CalendarFaceKind.Board, turns, finds);
         }
 
-        var face = config switch { CalendarYearConfig => CalendarFaceKind.Year, CalendarStripConfig => CalendarFaceKind.Strip, _ => CalendarFaceKind.Month };
         var (back, find) = HeadButtons(width - (marked ? HeadMark : 0), title);
-        return new CalendarShape(CalendarBar.Shows(config.Head.Place, width, height, BarHeight(config)) ? CalendarForm.Headed : CalendarForm.Bare, face, back, find);
+        return new CalendarShape(CalendarBar.Shows(config.Head.Place, width, height, BarHeight(config)) ? CalendarForm.Headed : CalendarForm.Bare, CalendarFaceKind.Month, back, find);
     }
 
     /// <summary>[S-20823] The card's width a head needs for a title <paramref name="title"/> wide and <paramref name="buttons"/> of its buttons: back, forward, search.</summary>
@@ -179,8 +162,8 @@ public static class CalendarForms
         var most = 0.0;
         if (layout == CalendarStyle.Agenda)
         {
-            // One word, never a longer one to leave room for: whole.
-            most = Enumerable.Range(1, 12).Max(m => HeroFit.Ems(CalendarStr.Calendar_Board_TodayTitle.Format(locale, ("date", LocaleFormat.Date(locale, new DateOnly(year, m, 28), DateStyle.MonthDayShort)))));
+            // The day the list starts with.
+            most = Enumerable.Range(1, 12).Max(m => HeroFit.Ems(LocaleFormat.Date(locale, new DateOnly(year, m, 28), DateStyle.WeekdayMonthDayShort)));
         }
         else
         {

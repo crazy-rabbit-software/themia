@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "ሙሉ ቀን · {date}",
   "widgetsA.calendar.birthday": "የልደት ቀን",
   "widgetsA.calendar.noEvents": "ምንም ክስተት የለም",
-  "widgetsA.calendar.now": "አሁን",
   "widgetsA.calendar.previous": "ያለፈው",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} ቀን",

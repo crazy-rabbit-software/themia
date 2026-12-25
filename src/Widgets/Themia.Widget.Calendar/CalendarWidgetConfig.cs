@@ -63,15 +63,26 @@ public enum MonthStyle
     Events = 1,
 }
 
-/// <summary>[S-21890] The week's two looks: a track a day, or its hours.</summary>
+/// <summary>[S-22920] The week's two looks: its events as blocks, or with their names.</summary>
 [JsonConverter(typeof(StyleJsonConverter<WeekStyle>))]
 public enum WeekStyle
 {
-    /// <summary>Each day a track over the same hours: where there is room in the week.</summary>
-    Tracks = 0,
+    /// <summary>The days across, their events blocks down the hours.</summary>
+    Blocks = 0,
 
-    /// <summary>The days as columns over the hours, from the first event's to the last's.</summary>
+    /// <summary>The same with every event's name beside it, for a card with the room.</summary>
     Hours = 1,
+}
+
+/// <summary>[S-22910] The day's two looks.</summary>
+[JsonConverter(typeof(StyleJsonConverter<DayStyle>))]
+public enum DayStyle
+{
+    /// <summary>The day as one thick bar, its events regions of it.</summary>
+    Bar = 0,
+
+    /// <summary>The events down the hours, with their times, their names and Join.</summary>
+    Timeline = 1,
 }
 
 /// <summary>
@@ -153,19 +164,19 @@ public abstract class CalendarWeekDaysConfig : CalendarKindConfig
 }
 
 /// <summary>
-/// [S-17685] [S-21890] The week calendar (kind <c>calendarWeek</c>): when the week has room, its days as tracks (a new one's) or
-/// as columns over the hours. The strip shows one day's events under the week, so it is a kind of its own (WR-85).
+/// [S-17685] [S-21890] The week calendar (kind <c>calendarWeek</c>): when the week has room, its events as blocks (a new one's) or
+/// with their names. The strip shows how long each day is booked, so it is a kind of its own (WR-85).
 /// </summary>
 public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
 {
     private static readonly StyleOption[] WeekStyles =
     [
-        StyleOption.Of(WeekStyle.Tracks, CalendarStr.Styles_Calendar_Tracks.Local(), 0xE8FD),
-        StyleOption.Of(WeekStyle.Hours, CalendarStr.Styles_Calendar_Hours.Local(), 0xE8BF),
+        StyleOption.Of(WeekStyle.Blocks, CalendarStr.Styles_Calendar_Blocks.Local(), 0xE8FD),
+        StyleOption.Of(WeekStyle.Hours, CalendarStr.Styles_Calendar_Names.Local(), 0xE8BF),
     ];
 
-    /// <summary>[S-21890] Tracks or Hours.</summary>
-    public WeekStyle Style { get; set; } = WeekStyle.Tracks;
+    /// <summary>[S-22920] Blocks or with names.</summary>
+    public WeekStyle Style { get; set; } = WeekStyle.Blocks;
 
     IReadOnlyList<StyleOption> IStyled.Styles => WeekStyles;
 
@@ -184,26 +195,50 @@ public sealed class CalendarWeekConfig : CalendarWeekDaysConfig, IStyled
 }
 
 /// <summary>
-/// [S-19200] The week strip (kind <c>calendarStrip</c>): the week's seven days' heads and marks, the chosen day's events as
-/// rows beside or under them ([S-21836]). The week's Strip style it was (WR-85: a style says how, never what).
+/// [S-19200] The week strip (kind <c>calendarStrip</c>): how long each of the week's days is booked, a bar a day ([S-22922]). The week's Strip style it was (WR-85: a style says how, never what).
 /// </summary>
 public sealed class CalendarStripConfig : CalendarWeekDaysConfig
 {
-    // [S-20045] The chosen day's rows are its card's: none stored.
     public override WidgetConfig Clone()
         => CopyWeekTo(new CalendarStripConfig());
 }
 
 /// <summary>
-/// [S-17686] [S-21884] The day calendar (kind <c>calendarDay</c>): one day, today until paged, on its hours. One look: a list of
-/// a day's events is the agenda's.
+/// [S-17686] [S-22910] [S-22912] The day calendar (kind <c>calendarDay</c>): one day, today until paged, as a thick bar or as a timeline with Join
+/// (owner, 2026-12-25: "meeting should be removed completely and its functionality should be put into the normal day widget").
 /// </summary>
-public sealed class CalendarDayConfig : CalendarKindConfig
+public sealed class CalendarDayConfig : CalendarKindConfig, IStyled
 {
+    private static readonly StyleOption[] DayStyles =
+    [
+        StyleOption.Of(DayStyle.Bar, CalendarStr.Styles_Calendar_Bar.Local(), 0xE9D9),
+        StyleOption.Of(DayStyle.Timeline, CalendarStr.Styles_Calendar_Timeline.Local(), 0xE8FD),
+    ];
+
+    /// <summary>[S-22910] The bar or the timeline.</summary>
+    public DayStyle Style { get; set; } = DayStyle.Bar;
+
+    /// <summary>[S-22914] Only the events one can join online: the Meetings widget's job, now the day's.</summary>
+    public bool JoinOnly { get; set; }
+
+    IReadOnlyList<StyleOption> IStyled.Styles => DayStyles;
+
+    int IStyled.StyleValue
+    {
+        get => (int)Style;
+        set => Style = (DayStyle)value;
+    }
+
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Day;
 
-    public override WidgetConfig Clone() => CopyKindTo(new CalendarDayConfig());
+    public override WidgetConfig Clone()
+    {
+        var copy = CopyKindTo(new CalendarDayConfig());
+        copy.Style = Style;
+        copy.JoinOnly = JoinOnly;
+        return copy;
+    }
 }
 
 /// <summary>[S-19000] A part of the year's months that can be left out.</summary>
@@ -259,10 +294,10 @@ public sealed class CalendarYearConfig : CalendarKindConfig, IHasParts<CalendarY
 
 /// <summary>
 /// [S-17688] The agenda (kind <c>calendarAgenda</c>): what is coming up, grouped by day, over its range ([S-3636]), its
-/// count ([S-571]) and its items' size ([S-21898]); its card decides how many rows are seen ([S-20045]). The calendar's agenda style it was; not a timespan, so a widget of
+/// count ([S-571]), every event one look ([S-22900]); its card decides how many rows are seen ([S-20045]). The calendar's agenda style it was; not a timespan, so a widget of
 /// its own beside the four.
 /// </summary>
-public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows, IListDensity
+public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows
 {
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Agenda;
@@ -276,13 +311,11 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows, IListDe
     /// <summary>[S-20045] The rows a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     int IKitRows.Rows => CalendarSizing.NaturalAgendaRows;
 
-    /// <summary>[S-21898] Its items' size: Dense new (the time over its end, the name over where and who).</summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Dense;
-
+    /// <summary>[S-22900] Every event has its two lines.</summary>
     int IKitRows.Lines
     {
-        get => ItemDensities.Lines(Density);
-        set => Density = ItemDensities.WithLines(Density, value);
+        get => 2;
+        set { } // ignore: a row's lines are not the user's to choose
     }
 
     bool IKitRows.OffersLines => false;
@@ -297,7 +330,7 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows, IListDe
     public override CalendarPeriod Period => new(EffectiveWeekStart, AgendaDays: EffectiveAgendaDays);
 
     [JsonIgnore]
-    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount, CalendarSetting.AgendaSize];
+    public override IReadOnlyList<CalendarSetting> ShownSettings => [CalendarSetting.AgendaRange, CalendarSetting.AgendaCount];
 
     protected override void RepairOwn(List<string> repairs)
     {
@@ -313,12 +346,6 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows, IListDe
             repairs.Add($"calendar agenda days {AgendaDays} was out of range");
             AgendaDays = EffectiveAgendaDays;
         }
-
-        if (!Enum.IsDefined(Density))
-        {
-            repairs.Add($"calendar agenda density {(int)Density} is unknown");
-            Density = ItemDensity.Dense;
-        }
     }
 
     public override WidgetConfig Clone()
@@ -326,7 +353,6 @@ public sealed class CalendarAgendaConfig : CalendarKindConfig, IKitRows, IListDe
         var copy = CopyKindTo(new CalendarAgendaConfig());
         copy.AgendaCount = AgendaCount;
         copy.AgendaDays = AgendaDays;
-        copy.Density = Density;
         return copy;
     }
 }

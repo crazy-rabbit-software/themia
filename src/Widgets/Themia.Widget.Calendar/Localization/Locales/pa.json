@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "ਸਾਰਾ ਦਿਨ · {date}",
   "widgetsA.calendar.birthday": "ਜਨਮਦਿਨ",
   "widgetsA.calendar.noEvents": "ਕੋਈ ਇਵੈਂਟ ਨਹੀਂ",
-  "widgetsA.calendar.now": "ਹੁਣ",
   "widgetsA.calendar.previous": "ਪਿਛਲਾ",
   "widgetsA.calendar.settings.agendaRange.days": {
     "one": "{count} ਦਿਨ",

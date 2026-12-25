@@ -28,7 +28,6 @@ public sealed class PartsGuardTests
         ["FolderConfig.ShowExtensions"] = "how a name reads (report or report.docx), not a piece of the face",
         ["FolderConfig.ShowHidden"] = "a filter, which items the list holds, not a piece of the face (Windows' hidden and system items)",
         ["MeetingConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
-        ["MeetingsConfig.ShowBirthdays"] = "a filter, which items the list holds, not a piece of the face (the birthdays read with the events)",
         ["MixerConfig.ShowSystemSounds"] = "a filter, which items the list holds, not a piece of the face (the system sounds' row)",
         ["FileQueryConfig.ShowExtensions"] = "how a name reads: the Folder's own setting ([S-20250])",
         ["FileQueryConfig.ShowHidden"] = "which files are found, hidden ones too: the Folder's own setting ([S-20267])",
@@ -138,6 +137,6 @@ public sealed class PartsGuardTests
         }
 
         // Most cards are drawn by their size alone: these three kinds hold details, and a fourth is a choice to be made here.
-        Assert.Equal(["BluetoothConfig", "EmailConfig", "MeetingsConfig"], ConfigTypes.Where(t => Implementing(t, typeof(IHasDetails<>)).Any()).Select(t => t.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["BluetoothConfig", "EmailConfig"], ConfigTypes.Where(t => Implementing(t, typeof(IHasDetails<>)).Any()).Select(t => t.Name).Order(StringComparer.Ordinal));
     }
 }

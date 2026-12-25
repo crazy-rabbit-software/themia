@@ -21,10 +21,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Grids of items use cells like the desktop's icons, in small, medium or large, with their name or as icons only.
 - Every widget can stand on a card or be transparent. In a transparent list, each item gets a small card of its own.
 - Fences have their own item size and style, background and text colour, and can show their icons as a grid, a list or a horizontal list.
-- Every list widget has a title bar: fences, folders, recent files, contacts, mail, tasks, notes, the calendars, the scratchpad, the feed, the forecast, meetings, notifications, the clipboard, habits, the mixer and the lists of devices, drives, adapters, processes and apps. Where a search helps, it has a search button.
+- Every list widget has a title bar: fences, folders, recent files, contacts, mail, tasks, notes, the calendars, the scratchpad, the feed, the forecast, notifications, the clipboard, habits, the mixer and the lists of devices, drives, adapters, processes and apps. Where a search helps, it has a search button.
 - A title bar can stand at the top or at the bottom, or be hidden.
 - Every widget with a title bar can roll up to it with a click. It is off until you switch it on for a widget.
-- Rolled up, a title bar says a little about what is inside: the icons a fence or folder holds, unread mail, the number of contacts or notes, tasks due, meetings left today, drives, connected devices, the next days' weather.
+- Rolled up, a title bar says a little about what is inside: the icons a fence or folder holds, unread mail, the number of contacts or notes, tasks due, drives, connected devices, the next days' weather.
 - A scratchpad can have a name of its own.
 - Dragging an icon in a fence makes room for it straight away: the other items slide aside and show where it will land.
 - An icon dragged into a fence takes the fence's size, style and colours as soon as it is over it.
@@ -43,7 +43,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The General settings have a Versions tab with the notes of every version.
 - Dates and times in the settings can be picked from a calendar and a clock, or typed.
 - A rolled-up fence takes a desktop icon dropped on its title bar.
-- Row dividers, on the Appearance page, show in every widget that lists rows: contacts, drives, mail, meetings, files and the rest, in a list of any density and in a table.
+- Row dividers, on the Appearance page, show in every widget that lists rows: contacts, drives, mail, files and the rest, in a list of any density and in a table.
 
 ### Changed
 
@@ -55,6 +55,11 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - In a text, the first line is the title bar and the rest fills the card.
 - A header is as large as other title bars and grows with its card's height. An icon fills its card.
 - Volume, brightness, the mixer, the audio visualizer, the gallery and the video stream look like the system widgets: a title bar you can move or hide, one thick bar to drag, and nothing on top of a picture or graph.
+- The calendars look like the system widgets: the title bar says the day, week or year and one short figure, and the rest is the calendar.
+- The calendar's day is a bar with the day's events, or a timeline with a Join button at each online meeting. It can show online meetings only.
+- The calendar's week shows each day's events as blocks, or with their names. The week strip is a bar chart of how booked each day is.
+- The agenda shows each event as its name over its time and place, in one size.
+- The next meeting is simpler: its name, how long until it, when and where, and Join.
 - Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
 - In a bar chart, each bar is one update.
 - System widgets are simpler: they share one text size and spacing, the title bar says the values and the rest is the graph.
@@ -66,7 +71,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Uninstall Themia is one button that asks once, with a choice to keep or delete your data.
 - The Versions tab is a short list: every version opens and closes and shows its main points.
 - A stock's graph is green while the price is up and red while it is down; an exchange rate's graph does the same.
-- Mail, Meetings and Notifications as a Grid show their entries as icons the size of desktop icons, with Item style and Item size on the Layout tab, as Contacts does.
+- Mail and Notifications as a Grid show their entries as icons the size of desktop icons, with Item style and Item size on the Layout tab, as Contacts does.
 - Mail, contacts, tasks, calendars and meetings share one way to choose accounts, and show all of them unless you pick some.
 - The General settings are in tabs: General, Updates, Themia Pro, Data, Versions and About. Nothing is folded away, and texts that only explained are gone.
 - Support and Privacy policy are entries of their own under About.
@@ -169,6 +174,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The setting that shows a stock market's opening hours. They are in the tooltip.
 - The Character, Divider, CPU cores and GPU engines widgets.
 - The Week planner. The calendar's week shows the same days.
+- The list of meetings. The calendar's day shows them; a list you placed becomes a day in its timeline.
 - Daily and app limits in Screen time.
 - The link to Windows' regional settings, and the weather's source in the General settings.
 - Small widgets that the larger ones now cover, such as CPU load, Memory in use and Battery charge.

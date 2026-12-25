@@ -11,7 +11,6 @@
   "widgetsA.calendar.allDayOn": "종일 · {date}",
   "widgetsA.calendar.birthday": "생일",
   "widgetsA.calendar.noEvents": "일정 없음",
-  "widgetsA.calendar.now": "지금",
   "widgetsA.calendar.previous": "이전",
   "widgetsA.calendar.settings.agendaRange.days": {
     "other": "{count}일"

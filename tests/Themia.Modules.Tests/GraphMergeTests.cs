@@ -94,8 +94,8 @@ public sealed class GraphMergeTests
         Assert.All(gone, id => Assert.False(ModuleCatalog.TryGet(new WidgetId(id), out _), id));
 
         // Every merge names a removed kind, once ([S-16230]: a fold of a widget's parts is not a graph's merge).
-        // [S-16964] The old meeting widgets' stands-in are no graph's.
-        var merges = ModuleCatalog.Widgets.SelectMany(w => w.Merges.Where(m => m.Fold is null && m.Kind is not ("nextMeeting" or "upNext")).Select(m => (m.Kind, m.When))).ToList();
+        // [S-16964] [S-22915] The old meeting widgets' stands-in are no graph's.
+        var merges = ModuleCatalog.Widgets.SelectMany(w => w.Merges.Where(m => m.Fold is null && m.Kind is not ("nextMeeting" or "upNext" or "meetings")).Select(m => (m.Kind, m.When))).ToList();
         Assert.False(ModuleCatalog.TryGet(new WidgetId("removableDrives"), out _));
         Assert.All(merges, m => Assert.Contains(m.Kind, gone));
         Assert.Equal(merges.Count, merges.Distinct().Count());

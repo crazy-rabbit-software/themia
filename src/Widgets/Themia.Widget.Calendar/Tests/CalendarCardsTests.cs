@@ -6,21 +6,18 @@ using Xunit;
 
 namespace Themia.Widget.Calendar.Tests;
 
-/// <summary>[S-21820]..[S-21825] [S-21834] [S-21836] The cards of the month, the year and the week strip in every box from 20 to 1000 by 800.</summary>
+/// <summary>[S-21820]..[S-21825] [S-22930] The cards of the month and the year in every box from 20 to 1000 by 800.</summary>
 public sealed class CalendarCardsTests
 {
     private const int Step = 10, Widest = 1000, Highest = 800;
 
-    private static double Band(double width, double height) => CalendarBar.Stands(width, height) ? CalendarBar.Band : 0;
 
     private static bool MonthBar(double width, double height) => CalendarBar.Stands(width, height, CalendarBar.MonthHeight);
 
     private static MonthCard Month(double width, double height, int weeks = 5, bool lines = false, bool bar = true)
         => MonthCard.Of(width, height, bar && MonthBar(width, height) ? CalendarBar.Band : 0, weeks, lines);
 
-    private static YearCard Year(double width, double height, bool numbers = false, bool bar = true) => YearCard.Of(width, height, bar ? Band(width, height) : 0, numbers);
 
-    private static StripCard Strip(double width, double height, bool bar = true) => StripCard.Of(width, height, bar ? Band(width, height) : 0);
 
     private static IEnumerable<(int Width, int Height)> Boxes()
         => from width in Enumerable.Range(2, (Widest / Step) - 1) from height in Enumerable.Range(2, (Highest / Step) - 1) select (width * Step, height * Step);
@@ -29,7 +26,7 @@ public sealed class CalendarCardsTests
     private static void Stands<T>(string kind, IReadOnlyList<CardPart<T>> parts, double width, double height)
         where T : struct, Enum
     {
-        var body = height - (typeof(T) == typeof(MonthPart) ? MonthBar(width, height) ? CalendarBar.Band : 0 : Band(width, height));
+        var body = height - (MonthBar(width, height) ? CalendarBar.Band : 0);
         Assert.NotEmpty(parts);
         foreach (var part in parts)
         {
@@ -59,46 +56,20 @@ public sealed class CalendarCardsTests
             Stands("month", Month(width, height).Parts, width, height);
             Stands("month of six", Month(width, height, weeks: 6).Parts, width, height);
             Stands("events month", Month(width, height, lines: true).Parts, width, height);
-            Stands("year", Year(width, height).Parts, width, height);
-            Stands("year of numbers", Year(width, height, numbers: true).Parts, width, height);
-            Stands("strip", Strip(width, height).Parts, width, height);
         }
     }
 
     [Fact]
-    public void S21820_lines_of_words_begin_at_the_edge_and_bare_room_is_at_the_foot()
+    public void S21820_the_months_date_begins_at_the_edge()
     {
         foreach (var (width, height) in Boxes().Where(b => b.Width >= 60))
         {
             var at = $"{width} x {height}";
-            Assert.True(Strip(width, height).Parts.Where(p => p.Part == StripPart.Today).All(p => p.Side == PartSide.Start), at);
-            Assert.True(Year(width, height).Parts.Where(p => p.Step is not null).All(p => p.Side != PartSide.Middle), at);
             Assert.True(Month(width, height).Parts.Where(p => p.Part == MonthPart.Date).All(p => p.Side == PartSide.Start), at);
             if (height >= 60)
             {
-                Assert.True(Strip(width, height).Parts.Min(p => p.Box.Y) <= FamilySpace.Inset, at);
-                Assert.True(Year(width, height).Parts.Min(p => p.Box.Y) <= FamilySpace.Inset, at);
-            }
+                    }
         }
-    }
-
-    [Fact]
-    public void S20827_the_mark_of_a_failed_sync_costs_a_small_card_no_part()
-    {
-        foreach (var (width, height) in new[] { (110, 100), (160, 60), (120, 240), (170, 160) })
-        {
-            var mark = new GraphBox(width - 17, FamilySpace.S1, 16, 16);
-            var whole = Year(width, height).Parts;
-            var beside = CalendarBar.Beside(whole, mark);
-            Assert.NotNull(beside);
-            Assert.Equal(whole.Select(p => p.Part), beside.Select(p => p.Part));
-            Assert.DoesNotContain(beside, p => p.Box.X + p.Box.Width > mark.X && p.Box.Y < mark.Y + mark.Height);
-            Assert.NotNull(CalendarBar.Beside(Month(width, height).Parts, mark));
-            Assert.NotNull(CalendarBar.Beside(Strip(width, height).Parts, mark));
-        }
-
-        // Days across the whole card do not make room: the card is laid beside the mark.
-        Assert.Null(CalendarBar.Beside(Strip(300, 120).Parts, new GraphBox(283, 4, 16, 16)));
     }
 
     [Fact]
@@ -252,24 +223,27 @@ public sealed class CalendarCardsTests
         Assert.Equal(parts, string.Join(" ", split.Select(p => FormattableString.Invariant($"{p.Index}:{p.From}+{p.Length}"))));
     }
 
+    // ---- the year ([S-22930], [S-22931]) ---------------------------------------------------------------------------
+
+    private static YearCard Year(double width, double height, bool numbers = false) => YearCard.Of(new GraphBox(12, 12, width, height), numbers);
+
     [Fact]
-    public void S21834_a_larger_year_never_shows_fewer_months_nor_loses_what_it_leads_with()
+    public void S22930_a_larger_year_never_shows_fewer_months_and_every_month_stands_in_its_room()
     {
         foreach (var numbers in new[] { false, true })
         {
             foreach (var (width, height) in Boxes())
             {
                 var card = Year(width, height, numbers);
-                Assert.Contains(card.Parts, p => p.Part is YearPart.When or YearPart.Line);
-                Assert.InRange(YearCard.From(Math.Max(1, card.Shown), 12) + Math.Max(1, card.Shown) - 1, 12, 12);
-
-                // Whole blocks of one size, never stretched.
-                foreach (var months in card.Parts.Where(p => p.Part == YearPart.Months && p.Box.Height > card.Block.Height))
+                Assert.True(card.Months is not null || card.Next is not null);
+                for (var i = 0; i < card.Shown; i++)
                 {
-                    Assert.True(card.Block.RoomOf(card.Columns) + months.Box.X <= width, $"{width} x {height}: {card.Columns} months a line");
+                    var (x, y) = card.At(i);
+                    var high = (card.Named ? YearCard.Name : 0) + ((card.Written ? 7 : 6) * card.Pitch);
+                    Assert.True(x >= 11.9 && y >= 11.9 && x + (7 * card.Pitch) <= 12.1 + width && y + high <= 12.1 + height, $"{width} x {height}: month {i} at {x}, {y}");
                 }
 
-                foreach (var larger in new[] { Year(width + Step, height, numbers), Year(width, height + Step, numbers) }.Where(l => l.Block.Written == card.Block.Written))
+                foreach (var larger in new[] { Year(width + Step, height, numbers), Year(width, height + Step, numbers) }.Where(l => l.Written == card.Written))
                 {
                     Assert.True(larger.Shown >= card.Shown, $"{(numbers ? "numbers" : "squares")} {width} x {height}: {card.Shown} then {larger.Shown}");
                 }
@@ -278,31 +252,21 @@ public sealed class CalendarCardsTests
     }
 
     [Fact]
-    public void S21834_the_list_beside_the_year_neither_moves_nor_resizes_its_months()
+    public void S22931_what_comes_next_has_its_line_only_where_it_costs_no_month()
     {
-        for (var height = 330; height <= Highest; height += Step)
+        foreach (var (width, height) in Boxes())
         {
-            var alone = Year(YearCard.BesideWidth - Step, height);
-            for (var width = YearCard.BesideWidth; width <= Widest; width += (int)Step)
+            var card = Year(width, height);
+            if (card is { Next: { } line, Months: { } months })
             {
-                var beside = Year(width, height);
-                Assert.Contains(beside.Parts, p => p.Part == YearPart.List);
-                Assert.Equal((alone.Block, alone.Columns, alone.Lines), (beside.Block, beside.Columns, beside.Lines));
-                Assert.Equal(alone.Parts.Single(p => p.Part == YearPart.Months).Box, beside.Parts.Single(p => p.Part == YearPart.Months).Box);
+                Assert.Equal((12, YearCard.NextLine, 12 + YearCard.NextLine), (line.Y, line.Height, months.Y));
+                Assert.Equal(card.Shown, Year(width, height + YearCard.NextLine).Shown >= card.Shown ? card.Shown : -1);
             }
         }
-    }
 
-    [Fact]
-    public void S21834_a_low_wide_year_has_the_rows_of_a_narrower_ones_list()
-    {
-        for (var height = 170.0; height < 300; height += Step)
-        {
-            // The narrower card's list has a heading of 30 first.
-            var list = Assert.Single(Year(YearCard.BesideWidth, height).Parts, p => p.Part == YearPart.List).Box.Height - 30;
-            var rows = Assert.Single(Year(YearCard.LowWidth, height).Parts, p => p.Part == YearPart.Rows).Box.Height;
-            Assert.True(rows >= list, $"{height}: {rows} for {list}");
-        }
+        Assert.NotNull(Year(306, 276).Next);
+        Assert.Equal((12, true), (Year(306, 276).Shown, Year(306, 276).Named));
+        Assert.Null(Year(30, 20).Months);
     }
 
     [Theory]
@@ -348,62 +312,6 @@ public sealed class CalendarCardsTests
         Assert.Equal((0, 324), CalendarBar.OnNoCard(324));
     }
 
-    [Fact]
-    public void S21836_a_wider_strip_never_gives_its_days_less_room_than_a_new_one()
-    {
-        var least = Strip(StripCard.BesideWidth, 230).Parts.Single(p => p.Part == StripPart.Hours).Box.Width;
-        Assert.All(Enumerable.Range((int)(StripCard.NewWidth / Step), 60), w => Assert.True(Strip(w * Step, 230).Parts.Single(p => p.Part == StripPart.Hours).Box.Width >= least, $"{w * Step}"));
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void S21836_a_larger_strip_never_says_less(bool bar)
-        => BoxWalk.Contain($"strip, bar {bar}", (width, height) => Strip(width, height, bar).Parts.SelectMany(p => (string[])(p.Part switch
-        {
-            StripPart.Today => ["hours"],
-            StripPart.Hours => ["hours", "heads"],
-            StripPart.Heads or StripPart.Letters => ["heads"],
-            StripPart.Columns => ["columns"],
-            StripPart.Events => ["events"],
-            StripPart.AllDay => ["all day"],
-            _ => [],
-        })));
-
-    [Theory]
-    [InlineData(false, true)]
-    [InlineData(false, false)]
-    [InlineData(true, true)]
-    [InlineData(true, false)]
-    public void S21834_a_larger_year_never_says_less(bool numbers, bool bar)
-        => BoxWalk.Contain($"year, numbers {numbers}, bar {bar}", (width, height) =>
-        {
-            // A name says its days behind it where it has a line for both, or two lines, and no part of its own does.
-            var parts = Year(width, height, numbers, bar).Parts;
-            var dated = height >= 48 && !parts.Any(p => p.Part is YearPart.Dates or YearPart.Bar);
-            return parts.SelectMany(p => (string[])(p.Part switch
-            {
-                YearPart.When => ["when"],
-                YearPart.Dates => ["days"],
-                YearPart.Name when dated && (p.Lines > 1 || p.Box.Width >= 236) => ["name", "days"],
-                YearPart.Name => ["name"],
-                YearPart.Line => p.Box.Width >= 268 ? ["when", "name", "days"] : ["when"],
-                YearPart.Months => ["months"],
-                YearPart.Rows or YearPart.List => ["after"],
-                _ => [],
-            }));
-        });
-
-    [Fact]
-    public void S21836_a_strips_day_stands_in_one_line_from_its_head_to_its_column()
-    {
-        foreach (var (width, height) in Boxes())
-        {
-            var across = Strip(width, height).Parts.Where(p => p.Part is StripPart.Heads or StripPart.Hours or StripPart.Columns or StripPart.Letters).Select(p => (p.Box.X, p.Box.Width)).Distinct();
-            Assert.True(across.Count() <= 1, $"{width} x {height}");
-        }
-    }
-
     // ---- the lines of a month with events ([S-21825]) -----------------------------------------------------------
 
     [Fact]
@@ -439,18 +347,6 @@ public sealed class CalendarCardsTests
         Assert.True(MonthLines.StandWhole([], 0));
         Assert.True(MonthLines.StandWhole([3, 2, 1], 6));
         Assert.False(MonthLines.StandWhole([3, 2, 1], 5));
-    }
-
-    [Theory]
-    [InlineData(20)]
-    [InlineData(40)]
-    [InlineData(60)]
-    [InlineData(80)]
-    public void S21836_a_low_strip_keeps_the_line_of_a_narrower_one_beside_its_columns(double height)
-    {
-        double Room(double width) => Strip(width, height).Parts.Single(p => p.Part == StripPart.Today).Box.Width;
-        var least = Room(80);
-        Assert.All(Enumerable.Range(5, 36), i => Assert.True(Room(i * 20) >= least, $"{i * 20} x {height}: {Room(i * 20)}"));
     }
 
     [Fact]

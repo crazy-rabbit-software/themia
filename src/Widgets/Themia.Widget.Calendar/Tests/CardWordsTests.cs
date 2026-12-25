@@ -12,22 +12,12 @@ public sealed class CardWordsTests
     [Theory]
     [InlineData(Locale.En)]
     [InlineData(Locale.De)]
-    public void S21837_a_time_and_a_length_are_the_apps_one_wording(Locale locale)
+    public void S21837_a_time_is_the_apps_one_wording(Locale locale)
     {
-        var length = new TimeSpan(2, 45, 0);
         var start = new DateTimeOffset(2026, 12, 23, 14, 30, 0, TimeSpan.Zero);
-        var (said, clock) = (Formatting.Duration(locale, length), LocaleFormat.Time(locale, start.DateTime));
-        Assert.Contains(said, CardWords.Booked(locale, length), StringComparison.Ordinal);
-        Assert.Contains(said, CardWords.BookedToday(locale, length), StringComparison.Ordinal);
+        var clock = LocaleFormat.Time(locale, start.DateTime);
         Assert.Contains(clock, CardWords.NextAt(locale, start, TimeZoneInfo.Utc), StringComparison.Ordinal);
         Assert.Contains(clock, CardWords.NextAt(locale, start, TimeZoneInfo.Utc, brief: true), StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void S21837_the_least_room_says_the_hours_alone()
-    {
-        Assert.Equal(["3h", "12h", "45m"], new[] { new TimeSpan(2, 45, 0), new(12, 15, 0), new(0, 45, 0) }.Select(t => CardWords.Hours(Locale.En, t)));
-        Assert.True(CardWords.LongDay > TimeSpan.FromHours(8));
     }
 
     [Theory]
