@@ -246,7 +246,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         var playing = _unavailable is null ? MixerItems.Playing(snapshot.Sessions) : 0;
         _frame.Head.Overview(Glyphs.Mixer, _unavailable is null ? playing : null, static n => MixerStr.Mixer_Head_Playing.Plural(n));
         var title = HeadLayout.Title(_config.Head.Title, MixerStr.WidgetsA_Catalog_Mixer_Label.Text());
-        _count.Text = MixerCard.Trail(_area.Width, title, playing, _ruler.Wide);
+        _count.Text = MixerCard.Trail(_area.Width - HeadForms.IconRoom(_config.Head), title, playing, _ruler.Wide);
         _count.Visibility = _count.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
         var shown = new Dictionary<string, (MixerRow Row, bool Dimmed)>(StringComparer.Ordinal);
         if (_unavailable is null)

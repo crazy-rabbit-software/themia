@@ -81,9 +81,6 @@ public sealed class HeaderTests
     {
         Assert.IsAssignableFrom<IContentAligned>(new HeaderConfig());
         Assert.Equal(WidgetTraits.HasItems, Kind.Traits);
-        Assert.False(HeaderText.IsGlyph("ab"));
-        Assert.True(HeaderText.IsGlyph(string.Empty));
-        Assert.True(HeaderText.IsGlyph(""));
     }
 
     [Fact]

@@ -47,6 +47,9 @@ public sealed class HeadConfig
     /// <summary>[S-20300] The title as the user renamed it, of a kind with no name of its own; empty: the kind's own word ([S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
 
+    /// <summary>[S-23800] The icon the user put before the title, one glyph of the icon picker; empty: none, or the mark the kind itself leads its title with.</summary>
+    public string Icon { get; set; } = string.Empty;
+
     /// <summary>
     /// [S-20163] Rolled up and open for now (its search open). Never stored and never copied: a widget the
     /// app was closed on, or whose view was left, while it stood open for now is rolled up.
@@ -54,5 +57,5 @@ public sealed class HeadConfig
     [JsonIgnore]
     public bool Peeking { get; set; }
 
-    public HeadConfig Clone() => new() { Place = Place, RollUp = RollUp, RolledUp = RolledUp, Title = Title };
+    public HeadConfig Clone() => new() { Place = Place, RollUp = RollUp, RolledUp = RolledUp, Title = Title, Icon = Icon };
 }

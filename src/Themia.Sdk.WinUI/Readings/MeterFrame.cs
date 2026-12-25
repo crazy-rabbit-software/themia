@@ -312,14 +312,14 @@ public sealed partial class MeterFrame : Grid
     private (string Title, bool Words) Signed(string from) => MeterStale.Bar(_head.Title.Length > 0 ? [_head.Title] : _titles(), from, Room, Wide);
 
     /// <summary>The bar's line without the chevron.</summary>
-    private double Room => _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - (_head.RollUp ? FamilyShape.LineButton : 0) - (_sign is null && _button is { Visibility: Visibility.Visible } ? FamilyShape.LineButton : 0);
+    private double Room => _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - HeadForms.IconRoom(_head) - (_head.RollUp ? FamilyShape.LineButton : 0) - (_sign is null && _button is { Visibility: Visibility.Visible } ? FamilyShape.LineButton : 0);
 
     private double Wide(string text, MeterStep step) => _ruler.Wide(text, MeterSteps.Of(step));
 
     private string Title()
     {
         var titles = _titles();
-        var line = _area.IsMeasured ? _area.Width - (2 * HeadLayout.SideInset(_edgeless)) : double.PositiveInfinity;
+        var line = _area.IsMeasured ? _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - HeadForms.IconRoom(_head) : double.PositiveInfinity;
         if (_facts is { } facts && RollUps.IsUp(_head))
         {
             // [S-20960] The chevron leaves before the figure does.

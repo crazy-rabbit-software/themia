@@ -90,6 +90,25 @@ public partial class HeadGuardTests
     }
 
     [Fact]
+    public void S23800_the_one_frame_hands_every_kinds_icon_to_its_title_bar()
+        => Assert.Contains("Head.Icon = config.Icon;", File.ReadAllText(RepoFiles.Source("HeadFrame.cs")), StringComparison.Ordinal);
+
+    [Fact]
+    public void S23802_who_measures_the_bars_title_counts_its_icon()
+    {
+        // A line that asks how wide the title is, to say more or less beside it, would run into the icon's room.
+        var measured = RepoFiles.CSharp(RepoFiles.SdkWinUI).Concat(RepoFiles.WidgetModules().SelectMany(RepoFiles.CSharp))
+            .SelectMany(f => File.ReadLines(f).Select(line => (File: RepoFiles.Relative(f), Line: line)))
+            .Where(l => MeasuresTitle().IsMatch(l.Line))
+            .ToList();
+        Assert.True(measured.Count >= 5, "the guard finds the kinds that measure their title");
+        Assert.All(measured, l => Assert.True(l.Line.Contains("HeadForms.IconRoom(", StringComparison.Ordinal), $"{l.File}: {l.Line.Trim()}"));
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"\bWide\(\s*(_frame\.)?Head\.Title\b")]
+    private static partial System.Text.RegularExpressions.Regex MeasuresTitle();
+
+    [Fact]
     public void S20295_a_list_without_a_search_says_so_in_one_line()
     {
         // A view with its parts (BluetoothView.*.cs): a module may hold a list that searches beside a card that does not.

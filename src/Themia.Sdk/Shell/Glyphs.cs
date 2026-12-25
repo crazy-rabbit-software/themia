@@ -474,5 +474,10 @@ public static class Glyphs
     /// <summary>A cloud (Segoe "Cloud"): a Microsoft account.</summary>
     public static readonly string Cloud = From(0xE753);
 
+    /// <summary>[S-23801] Whether <paramref name="glyph"/> is one icon as the icon picker gives it: one code point of a private use area, where the icon font has its glyphs. What a stored icon is held to.</summary>
+    public static bool IsIcon(string? glyph)
+        => glyph is { Length: 1 or 2 } && (glyph.Length == 1 || char.IsSurrogatePair(glyph, 0))
+            && (glyph.Length == 1 ? glyph[0] : char.ConvertToUtf32(glyph, 0)) is (>= 0xE000 and <= 0xF8FF) or (>= 0xF0000 and <= 0x10FFFD);
+
     private static string From(int codePoint) => char.ConvertFromUtf32(codePoint);
 }

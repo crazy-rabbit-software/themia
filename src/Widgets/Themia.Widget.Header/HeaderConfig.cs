@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Sdk;
 using Themia.Sdk.Kit;
@@ -111,7 +112,7 @@ public sealed class HeaderConfig : WidgetConfig, IContentAligned, IPlaced
             repairs.Add("header: place name trimmed");
         }
 
-        if (!HeaderText.IsGlyph(Glyph))
+        if (Glyph is not { Length: 0 } && !Glyphs.IsIcon(Glyph))
         {
             Glyph = string.Empty;
             repairs.Add("header: glyph dropped");

@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Model;
 
 namespace Themia.Widget.Icon;
@@ -15,7 +16,7 @@ public sealed class IconWidgetConfig : WidgetConfig
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
-        if (Glyph.Length > 0 && !IconChoice.IsGlyph(Glyph))
+        if (Glyph.Length > 0 && !Glyphs.IsIcon(Glyph))
         {
             Glyph = string.Empty;
             repairs.Add("IconWidgetConfig had a glyph that is not one icon; it shows the default");
@@ -46,32 +47,6 @@ public static class IconChoice
         return line.Length <= MostName ? line : line[..MostName].TrimEnd();
     }
 
-    /// <summary>[S-15011] Whether <paramref name="glyph"/> is one character of the icon font: one code point of a private use area.</summary>
-    public static bool IsGlyph(string? glyph)
-    {
-        if (string.IsNullOrEmpty(glyph) || glyph.Length > 2)
-        {
-            return false;
-        }
-
-        int code;
-        if (glyph.Length == 2)
-        {
-            if (!char.IsSurrogatePair(glyph, 0))
-            {
-                return false;
-            }
-
-            code = char.ConvertToUtf32(glyph, 0);
-        }
-        else
-        {
-            code = glyph[0];
-        }
-
-        return code is (>= 0xE000 and <= 0xF8FF) or (>= 0xF0000 and <= 0x10FFFD);
-    }
-
     /// <summary>[S-15011] What the widget draws for its pick: the glyph picked, or <paramref name="fallback"/> (the star) with none.</summary>
-    public static string Drawn(string? glyph, string fallback) => IsGlyph(glyph) ? glyph! : fallback;
+    public static string Drawn(string? glyph, string fallback) => Glyphs.IsIcon(glyph) ? glyph! : fallback;
 }

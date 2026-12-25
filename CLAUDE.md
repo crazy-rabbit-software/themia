@@ -360,8 +360,9 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   2026-12-17, WR-108; 2026-12-22: "all the lists … should get the header"): the **head base** (`Bases/Head`, SPEC [S-18800]..[S-20304]) is every list
   kind's, and Notes, Calendar and Scratchpad draw it too; the system meters have it (WR-172), and a kind that is a panel of several facts may
   (docs/WIDGET-KIT.md 20.2, D7); a single small fact never. A kind's config is `IHeaded`, its view hands its body to the one container
-  `HeadFrame` and never places a head; the three settings are the head's own, on the Layout tab, for every kind alike: Title bar (Top, Bottom,
-  Hidden), Roll up on click (off). Rolled up it shows an overview (icons or a number); its search is the kind's choice
+  `HeadFrame` and never places a head; the settings are the head's own, on the Layout tab, for every kind alike: Title bar (Top, Bottom,
+  Hidden), Title bar icon (none; `HeadConfig.Icon`, [S-23800]: the person's pick alone, before the title; a kind that measures its title counts it with
+  `HeadForms.IconRoom`), Roll up on click (off). Rolled up it shows an overview (icons or a number); its search is the kind's choice
   (`Head.Searchable`).
   **No context in a widget, no extra band** ([S-12800]..[S-12803]; owner 2026-11-17): a widget never names
   what a Header over its group says once (place, account, device or host, a list's or feed's name, its own kind's

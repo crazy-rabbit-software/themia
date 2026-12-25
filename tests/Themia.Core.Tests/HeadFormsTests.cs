@@ -1,3 +1,5 @@
+using Themia.App.Shell;
+using Themia.Core.Model;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -125,5 +127,69 @@ public sealed class HeadFormsTests
             Assert.True(parts >= most);
             most = parts;
         }
+    }
+
+    // ---- the picked icon ([S-23802]) ---------------------------------------------------------------
+
+    /// <summary>The line of an open bar with an icon, as the head lays it: the icon's room first, the rest in what it leaves.</summary>
+    private static (bool Icon, HeadSaid Said) Open(double room, double title, double search, double chevron, double[] phrase, bool figure)
+    {
+        var icon = HeadForms.HoldsIcon(room, title, figure && search + chevron <= 0 && phrase.Length > 0 ? HeadForms.PhraseGap + phrase[^1] : 0);
+        return (icon, HeadForms.Say(room - (icon ? HeadForms.LeadRoom : 0), title, 0, 0, search, chevron, phrase, figure));
+    }
+
+    [Theory]
+    [InlineData(60, 28, 24, false)]
+    [InlineData(240, 28, 24, false)]
+    [InlineData(60, 0, 0, true)]
+    [InlineData(240, 0, 0, true)]
+    [InlineData(20, 28, 0, false)]
+    public void S23802_the_title_gives_way_before_the_picked_icon_and_nothing_runs_into_it(double title, double search, double chevron, bool figure)
+    {
+        double[] phrase = [80, 24];
+        var stood = false;
+        for (var room = 36; room <= 600; room++)
+        {
+            var (icon, said) = Open(room, title, search, chevron, phrase, figure);
+            Assert.True(icon || !stood, $"{room}: a wider bar loses the icon");
+            stood = icon;
+
+            var left = room - (icon ? HeadForms.LeadRoom : 0) - (said.Line.Search ? search : 0) - (said.Line.Chevron ? chevron : 0)
+                - (said.Phrase < 0 ? 0 : HeadForms.PhraseGap + phrase[said.Phrase]);
+            Assert.True(left >= Math.Min(title, HeadForms.LeastLetters), $"{room}: {left} left for the title");
+
+            // A cut title still has its icon, wherever two letters stand beside it.
+            Assert.True(icon || room < HeadForms.LeadRoom + Math.Min(title, HeadForms.LeastLetters) + (figure ? HeadForms.PhraseGap + phrase[^1] : 0), $"{room}: no icon");
+
+            // And the figure that outlasts the title's letters is never the icon's price.
+            Assert.True(!figure || !icon || said.Phrase >= 0, $"{room}: the icon took the figure's room");
+        }
+
+        Assert.True(stood);
+        Assert.True(Open(HeadForms.LeadRoom + HeadForms.LeastLetters, 240, 28, 24, [], false).Icon);
+    }
+
+    [Fact]
+    public void S23802_rolled_up_the_figure_and_the_titles_first_letters_stand_beside_the_icon()
+    {
+        const double title = 120, letters = 30, overview = 48;
+        for (var room = 36; room <= 400; room++)
+        {
+            var icon = HeadForms.HoldsIcon(room, title, overview, letters);
+            var said = HeadForms.Up(room - (icon ? HeadForms.LeadRoom : 0), title, 0, 0, 28, 24, overview, mark: true, lead: false, letters);
+            Assert.True(said.Line.Overview, $"{room}: no figure");
+            Assert.True(!icon || said.Line.Title, $"{room}: an icon before no title");
+        }
+
+        Assert.True(HeadForms.HoldsIcon(HeadForms.LeadRoom + overview + letters, title, overview, letters));
+        Assert.False(HeadForms.HoldsIcon(HeadForms.LeadRoom + overview + letters - 1, title, overview, letters));
+    }
+
+    [Fact]
+    public void S23802_only_a_picked_icon_takes_room()
+    {
+        Assert.Equal(0, HeadForms.IconRoom(new HeadConfig()));
+        Assert.Equal(0, HeadForms.IconRoom(null));
+        Assert.Equal(HeadForms.LeadRoom, HeadForms.IconRoom(new HeadConfig { Icon = Glyphs.Flag }));
     }
 }

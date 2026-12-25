@@ -193,7 +193,7 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
 
         _frame.Relabel();
         _frame.Show(headed.Head);
-        _chevron = headed.Head.RollUp;
+        (_chevron, _iconRoom) = (headed.Head.RollUp, HeadForms.IconRoom(headed.Head));
         Sign();
     }
 
@@ -226,9 +226,10 @@ public abstract partial class AnswerView : Grid, IWidgetView, IWidgetSizeAware, 
 
     private bool Signed(string from)
     {
-        var room = _area.Width - (2 * HeadLayout.SideInset(_ground == WidgetGround.Transparent)) - (_chevron ? FamilyShape.LineButton : 0);
+        var room = _area.Width - (2 * HeadLayout.SideInset(_ground == WidgetGround.Transparent)) - _iconRoom - (_chevron ? FamilyShape.LineButton : 0);
         return MeterStale.Bar([_frame.Head.Title], from, room, (text, step) => _ruler.Wide(text, MeterSteps.Of(step))).Words;
     }
 
     private bool _chevron;
+    private double _iconRoom;
 }

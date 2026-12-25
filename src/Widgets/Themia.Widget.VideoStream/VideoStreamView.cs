@@ -723,7 +723,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     {
         var up = RollUps.IsUp(_config.Head);
         var mark = StreamWords.Mark(state);
-        var name = _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong);
+        var name = HeadForms.IconRoom(_config.Head) + _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong);
         var warns = mark == StreamMark.Warning;
         var says = !failed && StreamArrangement.BarSays(_area.Width, name, warns ? StreamMarkView.Wide(mark) : 0, _ruler.Wide(held, FamilyType.Caption));
         var marked = up || says || (!failed && mark != StreamMark.Pause && StreamArrangement.BarSays(_area.Width, name, StreamMarkView.Wide(mark), 0));

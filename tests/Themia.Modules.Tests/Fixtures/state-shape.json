@@ -52,7 +52,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         }
