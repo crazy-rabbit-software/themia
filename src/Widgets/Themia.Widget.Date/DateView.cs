@@ -16,9 +16,10 @@ namespace Themia.Widget.Date;
 /// [S-10800] Today, as <see cref="DateFace"/> plans it for the card, drawn ([S-21476]): it chooses nothing itself. Turns over within a minute of
 /// midnight.
 /// </summary>
-internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
+internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWidgetSizeAware, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware, IWidgetCorners
 {
     private readonly FacePanel _face = new();
+    private readonly ArtPanel _art = new() { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
     private bool _bare;
     private DateConfig _config = new();
     private ContentAlign _align = ContentAlign.Left;
@@ -28,7 +29,14 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     /// <summary>[S-11850] The sample's day; null on the desktop (today).</summary>
     private DateOnly? _frozen;
 
-    public DateView() => Children.Add(_face);
+    public DateView()
+    {
+        Children.Add(_face);
+        Children.Add(_art);
+    }
+
+    /// <summary>[S-11883] A day that runs over the card's edge is cut by the card's corners.</summary>
+    public void ApplyCorners(CornerRadius corners) => CornerRadius = corners;
 
     /// <summary>[S-20768] The face is given the card's whole box and its plan keeps the room it needs, none on a Transparent ground (WR-127).</summary>
     public ContentInset Inset => ContentInset.None;
@@ -55,6 +63,7 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as DateConfig ?? new DateConfig();
+        _art.Redraw();
         Draw();
     }
 
@@ -84,7 +93,37 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
         Draw();
     }
 
-    private void OnLanguage(Locale locale) => Draw();
+    private void OnLanguage(Locale locale)
+    {
+        _art.Redraw();
+        Draw();
+    }
+
+    /// <summary>[S-22982] The drawn face a style is; null: a face of lines.</summary>
+    private static DateArtLook? Look(DateWidgetStyle style) => style switch
+    {
+        DateWidgetStyle.Written or DateWidgetStyle.Page or DateWidgetStyle.Numbers => null,
+        DateWidgetStyle.BigDay => DateArtLook.BigDay,
+        DateWidgetStyle.Stack => DateArtLook.Stack,
+        DateWidgetStyle.Cropped => DateArtLook.Cropped,
+        DateWidgetStyle.Line => DateArtLook.Line,
+        DateWidgetStyle.Outline => DateArtLook.Outline,
+        DateWidgetStyle.Columns => DateArtLook.Columns,
+        DateWidgetStyle.DeskCalendar => DateArtLook.DeskCalendar,
+        DateWidgetStyle.Block => DateArtLook.Block,
+        DateWidgetStyle.Flip => DateArtLook.Flip,
+        DateWidgetStyle.Wheels => DateArtLook.Wheels,
+        DateWidgetStyle.Watch => DateArtLook.Watch,
+        DateWidgetStyle.Dots => DateArtLook.Dots,
+        DateWidgetStyle.Digital => DateArtLook.Digital,
+        DateWidgetStyle.Stamp => DateArtLook.Stamp,
+        DateWidgetStyle.Week => DateArtLook.Week,
+        DateWidgetStyle.Neighbours => DateArtLook.Neighbours,
+        DateWidgetStyle.Month => DateArtLook.Month,
+        DateWidgetStyle.YearRing => DateArtLook.YearRing,
+        DateWidgetStyle.Rings => DateArtLook.Rings,
+        _ => null,
+    };
 
     private void Draw()
     {
@@ -92,13 +131,23 @@ internal sealed partial class DateView : Grid, IWidgetView, IWidgetAligned, IWid
         var day = _frozen ?? DateOnly.FromDateTime(DateTime.Now);
         var natural = DateModule.Natural(_config.Style);
         var (width, height) = _area.IsMeasured ? (_area.Width, _area.Height) : (natural.Width, natural.Height);
+        ToolTipService.SetToolTip(this, DateWords.Full(locale, day));
+        var art = Look(_config.Style) is { } look ? DateArt.Of(look, DateWords.Art(locale, day, RegionFormat.Current), width, height, _bare, _art.Wide, FaceAlign.Of(_align)) : null;
+        _art.Visibility = art is null ? Visibility.Collapsed : Visibility.Visible;
+        _face.Visibility = art is null ? Visibility.Visible : Visibility.Collapsed;
+        if (art is not null)
+        {
+            _art.Show(art, width, height);
+            return;
+        }
+
+        // A card with no room for its picture shows the small date every style shares.
         Func<DateSays, double, double, bool, Func<string, TypeStep, double>, FacePlace, DatePlan> plan = _config.Style switch
         {
-            DateWidgetStyle.Page => DateFace.Page,
+            DateWidgetStyle.Written => DateFace.Written,
             DateWidgetStyle.Numbers => DateFace.Numbers,
-            _ => DateFace.Written,
+            _ => DateFace.Page,
         };
         _face.Show(plan(DateWords.Says(locale, day, RegionFormat.Current), width, height, _bare, _face.Wide, FaceAlign.Of(_align)).Lines);
-        ToolTipService.SetToolTip(this, DateWords.Full(locale, day));
     }
 }

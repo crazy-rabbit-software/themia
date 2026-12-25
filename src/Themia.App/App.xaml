@@ -57,6 +57,13 @@
             <!-- [S-21772] A level's own ground on the wallpaper. -->
             <SolidColorBrush x:Key="ThemiaOnWallpaperBedBrush" Color="#9E000000" />
             <SolidColorBrush x:Key="ThemiaOnWallpaperEdgeBrush" Color="#38FFFFFF" />
+
+            <!-- [S-22989] Paper, what is written on it and a calendar's red: the same in either theme, as the things are. -->
+            <SolidColorBrush x:Key="ThemiaPaperBrush" Color="#FFF7F7F7" />
+            <SolidColorBrush x:Key="ThemiaPaperInkBrush" Color="#FF1C1C1C" />
+            <SolidColorBrush x:Key="ThemiaPaperInkQuietBrush" Color="#FF616161" />
+            <SolidColorBrush x:Key="ThemiaPaperMarkBrush" Color="#FFC42B1C" />
+            <SolidColorBrush x:Key="ThemiaPaperEdgeBrush" Color="#33000000" />
         </ResourceDictionary>
     </Application.Resources>
 
