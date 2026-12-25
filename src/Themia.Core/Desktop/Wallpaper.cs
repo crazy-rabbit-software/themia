@@ -125,6 +125,18 @@ public static class WallpaperLayout
     public static WallpaperPlan Plan(DeviceRect placed, bool repeat, int downscale = Downscale)
     {
         var d = (double)Math.Max(1, downscale);
+        if (!repeat)
+        {
+            // Out to whole pixels, as the picture's own size is: rounded, a display of 1600 or 2560 had a last column the image
+            // missed, and the blur spread the background colour in from that edge. (The hair: 1e-13 of a pixel is none.)
+            const double Hair = 1e-6;
+            int left = (int)Math.Floor((placed.X / d) + Hair), top = (int)Math.Floor((placed.Y / d) + Hair);
+            return new(left, top,
+                Math.Max(1, (int)Math.Ceiling(((placed.X + placed.Width) / d) - Hair) - left),
+                Math.Max(1, (int)Math.Ceiling(((placed.Y + placed.Height) / d) - Hair) - top),
+                repeat);
+        }
+
         return new(
             (int)Math.Round(placed.X / d),
             (int)Math.Round(placed.Y / d),

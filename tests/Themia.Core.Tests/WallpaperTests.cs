@@ -138,6 +138,21 @@ public sealed class WallpaperTests
         Assert.Equal(1, WallpaperLayout.Plan(new DeviceRect(0, 0, 4, 4), true).Width);
     }
 
+    [Theory]
+    [InlineData(1600, 900, 1600, 900)]
+    [InlineData(2560, 1440, 3840, 2160)]
+    [InlineData(3440, 1440, 1920, 1080)]
+    [InlineData(1366, 768, 4000, 3000)]
+    public void S2113_a_picture_that_fills_the_display_leaves_no_edge_of_it_bare(double width, double height, double imageWidth, double imageHeight)
+    {
+        var display = new DeviceRect(0, 0, width, height);
+        var plan = WallpaperLayout.Plan(WallpaperLayout.Place(WallpaperFit.Fill, imageWidth, imageHeight, display, display).Rect, repeat: false);
+        var picture = WallpaperLayout.PictureSize(display);
+
+        Assert.True(plan.X <= 0 && plan.Y <= 0, $"{plan}");
+        Assert.True(plan.X + plan.Width >= picture.Width && plan.Y + plan.Height >= picture.Height, $"{plan} in {picture}");
+    }
+
     [Fact]
     public void S16563_the_wallpaper_as_the_desktop_shows_it_is_the_displays_own_pixels()
     {
