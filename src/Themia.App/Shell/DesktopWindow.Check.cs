@@ -11,6 +11,12 @@ namespace Themia.App.Shell;
 /// </summary>
 internal sealed partial class DesktopWindow
 {
+    /// <summary>[S-13026] [S-13046] Whether the drag's picture shows on this surface now.</summary>
+    internal bool ShowsDragPicture => _dragPicture.Shows;
+
+    /// <summary>[S-13708] How many placed icons this display draws as the desktop does now.</summary>
+    internal int IconGhostsShown => _icons?.Shown ?? 0;
+
     /// <summary>[S-23644] How many widgets stand on this surface.</summary>
     internal int CardCountForCheck => _cards.Count;
 

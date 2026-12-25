@@ -164,13 +164,13 @@ internal sealed partial class AppHost
         }
 
         // [S-5597] Items an undo is putting back stay where they stood till they are listed; a delete's items seen gone are its undo step.
-        var plan = DesktopReconcile.Plan(State, listing, renames, Restoring(listing));
+        var plan = DesktopReconcile.Plan(State, listing, renames, DeskUndo.Restoring(listing));
         if (plan.Changes(State))
         {
             // [S-5591] Where the arrivals land, worked out once: [S-13102] the command that brought them may be a step of the undo log.
             var spots = LandingSpots(plan.Arrivals);
-            var deleted = DeletedBy(plan);
-            var files = deleted is null ? FileStepOf(plan, spots) : null;
+            var deleted = DeskUndo.DeletedBy(plan);
+            var files = deleted is null ? DeskUndo.FileStepOf(plan, spots) : null;
             IUndoEffect? effect = deleted is not null ? deleted : files;
             UndoAction? step = deleted is not null ? UndoAction.DeleteDesktopItems : files is not null ? UndoAction.DesktopFiles : null;
             Mutate(state => ReconcileDesktop(state, plan, spots, drops: true), undo: step, effect: effect);
@@ -182,7 +182,7 @@ internal sealed partial class AppHost
             _renameArrival = null;
             _desk.SelectWhenShown(arrival.Key);
             LayoutDesk();
-            if (!BeginRename(arrival.Key, arrival.Widget))
+            if (!Renaming.Begin(arrival.Key, arrival.Widget))
             {
                 Log.Info(Scope, "what New › made could not open its rename box");
             }
@@ -220,7 +220,7 @@ internal sealed partial class AppHost
             return;
         }
 
-        var plan = DesktopReconcile.Plan(State, HostDesktopItems.Instance.Items, [], _restoring);
+        var plan = DesktopReconcile.Plan(State, HostDesktopItems.Instance.Items, [], DeskUndo.Waiting);
         if (plan.Changes(State))
         {
             ReconcileDesktop(State, plan, LandingSpots(plan.Arrivals));

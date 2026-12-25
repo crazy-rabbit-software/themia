@@ -376,11 +376,11 @@ internal sealed partial class DesktopWindow
         {
             if (overPage)
             {
-                ShowDragPicture(picture, pointer);
+                _dragPicture.Show(picture, pointer);
             }
             else
             {
-                HideDragPicture();
+                _dragPicture.Hide();
             }
         }
 
@@ -462,7 +462,7 @@ internal sealed partial class DesktopWindow
     {
         if (move.Picture is not null)
         {
-            HideDragPicture();
+            _dragPicture.Hide();
         }
 
         foreach (var (moving, _) in move.Cards)

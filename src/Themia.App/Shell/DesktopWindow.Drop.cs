@@ -161,7 +161,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         }
         else
         {
-            HideDragPicture();
+            _dragPicture.Hide();
         }
     }
 
@@ -172,7 +172,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
     internal (DropEffect Effect, bool Pictured) OwnDragOver(uint keys, Win32.Point at, DropEffect allowed, DragPicture? picture)
     {
         var effect = _drag is null ? Enter(0, keys, at.X, at.Y, allowed) : Over(keys, at.X, at.Y, allowed);
-        return (effect, ShowDragPicture(picture, ToContent(at.X, at.Y)));
+        return (effect, _dragPicture.Show(picture, ToContent(at.X, at.Y)));
     }
 
     /// <summary>Whether the drag of our own over this surface only moves its icons where it is ([S-5546]).</summary>
@@ -180,7 +180,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
 
     internal DropEffect OwnDrop(uint keys, Win32.Point at, DropEffect allowed)
     {
-        HideDragPicture();
+        _dragPicture.Hide();
         return Drop(0, keys, at.X, at.Y, allowed);
     }
 
@@ -208,7 +208,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
 
     internal void OwnDragLeave()
     {
-        HideDragPicture();
+        _dragPicture.Hide();
         if (_drag is { Data: 0 })
         {
             Leave();
@@ -468,7 +468,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
     /// <summary>The drag is over (left, dropped, or the surface is closing): clear every trace of it.</summary>
     private void EndDrag()
     {
-        HideDragPicture();
+        _dragPicture.Hide();
         ShowDeskDrag(null);
         if (_drag is not { } drag)
         {

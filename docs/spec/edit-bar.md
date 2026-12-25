@@ -1057,9 +1057,9 @@ Owning files: Core `Desktop/UnplacedItems.cs`, `Settings/SettingsPages.cs` (`Set
 `DesktopItems()`, `Entries`, `BarWide`), `Shell/EditBarLayout.cs` (`BarPartKind.Unplaced`), `Geometry/FlyoutPlacement.cs`
 (`Wide`), `Model/PlacementPayload.cs` (`GhostOutline.Config`); App `Shell/Pages/IconPageView.cs` (+ `.Icons.cs`: the
 icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.cs` (their corners),
-`Shell/DesktopWindow.IconGallery.cs`, `DesktopWindow.IconGhosts.cs` (a placement's icons, [S-13708]),
+`Shell/DesktopWindow.IconGallery.cs`, `IconGhosts.cs` (a placement's icons, [S-13708]),
 `DesktopWindow.BarMenus.cs` (`PlaceFlyout`, `OnPressForBarMenu`), `DesktopWindow.Selection.cs` (a move let go over the page,
-[S-13713]), `DesktopWindow.DragPicture.cs` (the picture over the flyouts), `Shell/SnapGridOverlay.cs` (the grid, [S-13712]),
+[S-13713]), `DragPictureView.cs` (the picture over the flyouts), `Shell/SnapGridOverlay.cs` (the grid, [S-13712]),
 `PageFlyout.ContentHeightAt`, `.Panel`, `AppHost.DesktopViews.cs` (`PlaceDesktopItems`, `UnplaceDesktopItems`), `AppHost.Desktop.cs` (`UnplacedDesktopItems`,
 `BeginPlacement(items, screen)`, `DesktopListed`), the entry's badge in `EditBar.cs`; render
 `Gallery/EditBarRender.Unplaced.cs` (`-band`, `-drop`), `Gallery/DeskSelectCheck.cs` (`<out>.place-icon.png`,
@@ -1132,7 +1132,7 @@ icons' desktop), `Shell/IconPreviewHost.cs` (the icons' host), `Shell/IconMarks.
   size and layout in force, with the corner marks an icon shows in edit mode (`IconMarks`), at `SelectionLook.Landing` as
   a moving icon's ghost where it lands ([S-13046]). The same for Add icon's icons ([S-23460]) and a copy or move of
   icons in edit mode. Made as the placement first shows them, moved with the pointer, let go when it ends
-  (`DesktopWindow.IconGhosts.cs`). `--check desk-select` draws one placed beside the desktop's icons in edit mode
+  (`IconGhosts.cs`). `--check desk-select` draws one placed beside the desktop's icons in edit mode
   (`<out>.place-icon.png`, PASS or FAIL).
 - **[S-13709]** **On the page, the name and the highlight follow its ground** (2026-11-20, the page in the light theme:
   its white names hard to read, its selected icons with no fill to be seen): the icon's picture, cell, box and corner
