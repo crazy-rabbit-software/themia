@@ -54,35 +54,11 @@ public sealed class AnswerText : IEquatable<AnswerText>
 
     public static implicit operator AnswerText(string words) => new(new AnswerRun(words));
 
-    /// <summary>A figure and its unit: the figure as its line, the unit at its size in 400 and secondary ("2.6 mm", "9 °C").</summary>
-    public static AnswerText Figure(string figure, string unit) => new(new AnswerRun(figure, ColourRole.TextPrimary, true), new AnswerRun(unit, ColourRole.TextSecondary, false));
-
     /// <summary>The words in one colour and weight of their own.</summary>
     public static AnswerText In(string words, ColourRole role, bool? strong = null) => new(new AnswerRun(words, role, strong));
 
     /// <summary>[S-21186] The same words of an old reading: what is primary in them is secondary.</summary>
     public AnswerText Quiet() => new([.. Runs.Select(r => r.Role == ColourRole.TextPrimary ? r with { Role = ColourRole.TextSecondary } : r)]) { Held = Held };
-
-    /// <summary>
-    /// <paramref name="whole"/> with the first <paramref name="part"/> of it in <paramref name="role"/> (and <paramref name="strong"/>), the rest as
-    /// its line: a translated pattern stays whole and its part is marked where the language put it. A part it does not hold marks nothing.
-    /// </summary>
-    public static AnswerText Marked(string whole, string part, ColourRole role = ColourRole.TextPrimary, bool? strong = null)
-    {
-        ArgumentNullException.ThrowIfNull(whole);
-        var at = string.IsNullOrEmpty(part) ? -1 : whole.IndexOf(part, StringComparison.Ordinal);
-        return at < 0 ? whole : new AnswerText(new AnswerRun(whole[..at]), new AnswerRun(part, role, strong), new AnswerRun(whole[(at + part.Length)..]));
-    }
-
-    /// <summary>This text, then <paramref name="next"/> on the same line; each holds its room beside the other.</summary>
-    public AnswerText Then(AnswerText next)
-    {
-        ArgumentNullException.ThrowIfNull(next);
-        return new([.. Runs, .. next.Runs])
-        {
-            Held = Held.Count + next.Held.Count == 0 ? [] : [.. new[] { this }.Concat(Held).SelectMany(_ => new[] { next }.Concat(next.Held), (a, b) => new AnswerText([.. a.Runs, .. b.Runs])).Skip(1)],
-        };
-    }
 
     public bool Equals(AnswerText? other) => other is not null && Runs.SequenceEqual(other.Runs);
 
@@ -145,16 +121,6 @@ public static class AnswerType
         }
 
         return null;
-    }
-
-    /// <summary>
-    /// [S-21182] A wording and its step where the words outrank it: the wording is the one the last of <paramref name="steps"/> has room for, and it
-    /// stands on the largest step that holds it whole. So no larger step costs a word or a unit, and a wider box never says less. Null: none fits.
-    /// </summary>
-    public static (AnswerText Text, TypeStep Step, double Width)? Worded(IReadOnlyList<AnswerText> wordings, double room, IReadOnlyList<TypeStep> steps, AnswerMeasure measure)
-    {
-        ArgumentNullException.ThrowIfNull(steps);
-        return Fit(wordings, room, [steps[^1]], measure) is { } said ? Fit([said.Text], room, steps, measure) : null;
     }
 
     /// <summary>How far under a taller line's top a lower line stands so that both share a baseline (it is at four fifths of a line).</summary>
