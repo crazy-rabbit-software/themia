@@ -181,16 +181,43 @@ internal sealed partial class DesktopWindow
         // The marks' plates are whole outside edit mode too, where an icon's move draws on them ([S-11881]).
         _markerLayer.SetStrength(EditMode || _leaving ? look.Marks : 1);
 
-        // Over the plates' own strength, never twice: the marks of the others fade with edit mode as the bar does.
-        var others = EditMode || _leaving ? look.OthersOnPlates : 1;
-        foreach (var card in _cards)
+        if (look.OtherMarks >= 1)
         {
-            card.SetEditStrength(look.Marks, _heldMarks.Contains(card) ? 1 : others);
+            _nearMarks = NoneNear;
         }
+
+        DrawMarks();
 
         // [S-23585] The centre lines' strength is edit mode's own: a gesture never moves the view bar.
         _viewBarSlide.Y = _viewBarRun.From * (EditMode ? 1 - look.Centre : look.Centre);
         _barLayer.Opacity = _viewBarRun.Fades ? look.Centre : 1;
+    }
+
+    /// <summary>Every card's marks at its strength, over the plates' own and never twice: they fade with edit mode as the bar does.</summary>
+    private void DrawMarks()
+    {
+        var editing = EditMode || _leaving;
+        foreach (var card in _cards)
+        {
+            card.SetEditStrength(_chrome.Marks, editing ? _chrome.MarksOf(_heldMarks.Contains(card), _nearMarks.GetValueOrDefault(card.Model.Id)) : 1);
+        }
+    }
+
+    private static readonly Dictionary<string, double> NoneNear = [];
+
+    /// <summary>
+    /// [S-23588] The strength of the marks of the widgets near what a gesture holds in edit mode, by widget id. Kept when it is let
+    /// go, until all marks are back, so they never dip on the way.
+    /// </summary>
+    private Dictionary<string, double> _nearMarks = NoneNear;
+
+    /// <summary>[S-23588] The widgets near <paramref name="box"/>, where what is held would land, show their marks, fading as the local grid does; none with null.</summary>
+    private void MarkNear(FracRect? box)
+    {
+        _nearMarks = box is { } at
+            ? LocalGrid.Borders(at, [], _cards.Where(c => c.Visibility == Visibility.Visible && c.IsShown(EditMode)).Select(c => (c.Model.Id, c.LiveRect)), Metrics)
+            : NoneNear;
+        DrawMarks();
     }
 
     /// <summary>[S-23584] Edit mode begins: whatever was still going of it is taken away or taken over.</summary>
@@ -303,6 +330,11 @@ internal sealed partial class DesktopWindow
         {
             _ghostGrid = false;
             ShowLocalGrid(null);
+            if (_host.Placing is not null)
+            {
+                // Aimed at another display now.
+                MarkNear(null);
+            }
         }
     }
 

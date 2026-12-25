@@ -130,8 +130,8 @@ Sections, grouped by area (file order below; search for the heading).
   block draws it too. While a widget is moved, resized or placed only the local grid shows ([S-11874], [S-23581]).
 - **[S-06c]** Every **5th** line (`GridGeometry.MajorEvery`), counted out from the centre line ([S-23750]), is a **major**
   line: wider (`LineWidthsPx`: minor about
-  1 DIP, major half as wide again, at least one physical pixel more) and a little stronger (0.26
-  against 0.18 opacity), in the same theme brush. Purely visual: snapping stays on every line. Each
+  1 DIP, major half as wide again, at least one physical pixel more) and a little stronger (0.15
+  against 0.09 opacity; until 2026-12-25 0.26 and 0.18, owner: "the grid in edit mode when not dragging should be less visible / more transparent"), in the same theme brush. Purely visual: snapping stays on every line. Each
   line stands on the device pixel a card's edge on it is painted at (`GridGeometry.LinePixel`, [S-19622]) and covers
   whole physical pixels (`CrispLine`) so it stays sharp at any DPI. The overlay is
   two geometry paths, rebuilt only on layout. `--render grid <outDir>` renders it in both themes.
@@ -158,13 +158,18 @@ Sections, grouped by area (file order below; search for the heading).
 - **[S-23581]** **A held widget has the screen to itself** (owner, 2026-12-25: "when moving a widget around in edit mode it
   should hide the topbar and should also hide the grid and only show the grid and the widget corners around the widget that is
   being moved"): from the first step past the drag threshold (a resize's: the first new cell) the edit bar with its open flyout,
-  the whole grid and every other widget's marks go, on every display, and the local grid ([S-11874]) stands round what is
+  the whole grid and the other widgets' marks (but those near it, [S-23588]) go, on every display, and the local grid ([S-11874]) stands round what is
   held, with the centre lines. A moved widget shows its four corners, no edge bars; several moved, their frame's four corners
   ([S-14310]). A resize keeps the marks of what is resized, whose grip is held. The same while something is placed (from the add page, a
   paste, or dragged off the gallery), the local grid round where it would land; the line "Click to place" stands in the bar's room only
   where a click places it, not under a drag. On the drop, on Escape or when it is given up everything comes back, the flyout as
   it stood. A nudge with the arrow keys hides nothing. The gallery with its Not on view tab open stays while icons are moved:
   they are dropped on it ([S-13713]). `--check editmode <outDir>` draws each and checks it.
+- **[S-23588]** **The widgets near what is held show their corners** (owner, 2026-12-25: "when moving the widgets in the edit mode the
+  corners close to the widget that gets moved should show up"): as on the locked desktop ([S-11881]), a widget near where the held one
+  would land shows its marks at the local grid's strength there (`LocalGrid.Borders`, `EditChromeLook.MarksOf`), for a move, a resize
+  and a placement alike. Let go, they rise to whole with all others, never dipping first. Tests `EditChromeTests.S23588_`,
+  `--check editmode` (`moving-near`).
 - **[S-23582]** **It comes and goes softly**: every part moves from what is drawn to where it belongs on the shell's one
   glide (`PageReveal.Glide`), 250 ms coming (`EditChrome.ComeMs`), 180 leaving edit mode (`GoMs`), 120 stepping
   aside, as the local grid comes (`AsideMs`). A change met half way goes on from there. Its clock starts with its first drawn frame. At once

@@ -11,6 +11,14 @@ public readonly record struct EditChromeLook(double Bar, double Grid, double Cen
     /// <summary>The strength of the other widgets' marks on plates drawn at <see cref="Marks"/> already.</summary>
     public double OthersOnPlates => Marks > 0 ? Math.Min(1, OtherMarks / Marks) : 1;
 
+    /// <summary>
+    /// [S-23588] The strength of one widget's marks on plates drawn at <see cref="Marks"/>: whole while a gesture holds it
+    /// (<paramref name="held"/>), else the other widgets' strength, or the local grid's where it stands near what is held
+    /// (<paramref name="near"/>, <see cref="LocalGrid.Borders"/>), whichever is more.
+    /// </summary>
+    public double MarksOf(bool held, double near)
+        => held ? 1 : Math.Max(OthersOnPlates, double.IsFinite(near) ? Math.Clamp(near, 0, 1) : 0);
+
     /// <summary>Nothing of edit mode: the locked desktop.</summary>
     public static EditChromeLook None => default;
 
@@ -21,8 +29,8 @@ public readonly record struct EditChromeLook(double Bar, double Grid, double Cen
 /// <summary>
 /// [S-23580]..[S-23585] What edit mode shows and how it comes and goes. Entering and leaving fade every part in and out as one, the
 /// bar sliding from the top edge with it. While a gesture carries widgets (a move, a resize, a placement) the bar and the whole grid
-/// step aside with the marks of every other widget, so only the local grid ([S-11874]) and the held widgets' corners stand round
-/// what moves; the centre lines stay, since that is when they help. Pure: the surface draws what this says, frame by frame; a change
+/// step aside with the marks of the other widgets, so only the local grid ([S-11874]), the held widgets' corners and those of the
+/// widgets near them ([S-23588]) stand round what moves; the centre lines stay, since that is when they help. Pure: the surface draws what this says, frame by frame; a change
 /// met half way starts from what is drawn then.
 /// </summary>
 public static class EditChrome

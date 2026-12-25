@@ -27,6 +27,23 @@ public sealed class EditChromeTests
         => Assert.Equal(EditChromeLook.None, EditChrome.Wanted(editing: false, holds, barTakesDrop: true));
 
     [Fact]
+    public void S23588_a_widget_near_the_held_one_shows_its_marks_as_strongly_as_the_local_grid_there()
+    {
+        var held = EditChrome.Wanted(editing: true, holds: true);
+        Assert.Equal(1, held.MarksOf(held: true, near: 0));
+        Assert.Equal(0.6, held.MarksOf(held: false, near: 0.6));
+        Assert.Equal(0, held.MarksOf(held: false, near: 0));
+        Assert.Equal(0, held.MarksOf(held: false, near: double.NaN));
+        Assert.Equal(1, EditChromeLook.Whole.MarksOf(held: false, near: 0));
+
+        // Let go: from its strength up to whole, never below it.
+        for (var ms = 0.0; ms <= EditChrome.ComeMs; ms += 25)
+        {
+            Assert.True(EditChrome.At(held, EditChromeLook.Whole, ms).MarksOf(held: false, near: 0.6) >= 0.6);
+        }
+    }
+
+    [Fact]
     public void S23582_every_part_starts_where_it_is_drawn_and_ends_where_it_belongs()
     {
         var half = new EditChromeLook(0.4, 0.4, 0.4, 0.4, 0.4);
