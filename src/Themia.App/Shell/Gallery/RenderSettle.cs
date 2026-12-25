@@ -59,16 +59,24 @@ internal static class RenderSettle
     /// <summary>The run's settles said once, at its end: how many, how long they took, and how many hit their ceiling.</summary>
     public static void Report()
     {
-        if (_listening)
-        {
-            CompositionTarget.Rendering -= OnRendering;
-            _listening = false;
-        }
-
+        Rest();
         var (settles, late, spent) = Totals;
         if (settles + late > 0)
         {
             Console.WriteLine($"settle: {settles} settles in {spent.TotalSeconds:0.0} s, {late} not settled or not seen by their ceiling");
+        }
+    }
+
+    /// <summary>
+    /// [S-23901] No frame is waited for: the handler goes until the next wait. While it is in place XAML draws a frame at every one of the
+    /// display's, so a check of what the app costs at rest would measure its own handler.
+    /// </summary>
+    public static void Rest()
+    {
+        if (_listening)
+        {
+            CompositionTarget.Rendering -= OnRendering;
+            _listening = false;
         }
     }
 

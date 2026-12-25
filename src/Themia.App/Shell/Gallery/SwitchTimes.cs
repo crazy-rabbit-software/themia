@@ -147,7 +147,7 @@ internal static class SwitchTimes
     }
 
     /// <summary>A full desktop: two dozen widgets of many kinds and forty icons of this PC's own programs.</summary>
-    private static ViewState Full(string name, bool other)
+    internal static ViewState Full(string name, bool other)
     {
         var view = ViewState.Create(name);
         string[] kinds = other

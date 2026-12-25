@@ -12,6 +12,8 @@ internal static unsafe partial class NativeHeaps
 {
     private const uint MemCommit = 0x1000;
     private const uint MemPrivate = 0x20000;
+    private const uint PageGuard = 0x100;
+    private const uint PageWriteCombine = 0x400;
 
     /// <summary>The heaps' committed and allocated megabytes, the largest first, and the private bytes in blocks of 1 MB and more that no heap owns.</summary>
     public static string Describe()
@@ -34,6 +36,91 @@ internal static unsafe partial class NativeHeaps
         var mb = 1024.0 * 1024.0;
         var top = string.Join(" ", heaps.OrderByDescending(h => h.Committed).Take(4).Select(h => $"{h.Committed / mb:0}"));
         return $"heaps {heaps.Count} {heapTotal / mb:0} MB, {inUse / mb:0} in use (largest {top})  big private blocks {BigPrivateBlocks() / mb:0} MB";
+    }
+
+    /// <summary>[S-23900] What the process's private memory is, in bytes: every committed private page counted once, by the allocation it lies in.</summary>
+    internal readonly record struct Shares(long Gc, long Heaps, long HeapsInUse, long Pictures, int PictureBlocks, long Driver, long Stacks, long Other, string Largest);
+
+    /// <summary>
+    /// [S-23900] The private memory by owner. The collector's heap is the one allocation that reserves tens of gigabytes; a buffer the
+    /// driver maps is write-combined; the process heaps' segments reserve 1 or 16 MB and larger pieces lie alone, as a picture's pixels
+    /// do, so an allocation of 4 MB and more that is full is counted as pixels.
+    /// </summary>
+    public static Shares Read()
+    {
+        var process = GetCurrentProcess();
+        var found = new Dictionary<nint, (long Reserved, long Committed, uint Protect, bool Guard)>();
+        nint address = 0;
+        while (VirtualQueryEx(process, address, out var info, (nint)sizeof(MemoryInfo)) != 0)
+        {
+            if (info.Type == MemPrivate)
+            {
+                var block = found.GetValueOrDefault(info.AllocationBase);
+                var committed = info.State == MemCommit;
+                found[info.AllocationBase] = (
+                    block.Reserved + info.RegionSize,
+                    block.Committed + (committed ? info.RegionSize : 0),
+                    committed ? block.Protect | info.Protect : block.Protect,
+                    block.Guard || (info.Protect & PageGuard) != 0);
+            }
+
+            var next = info.BaseAddress + info.RegionSize;
+            if (next <= address)
+            {
+                break;
+            }
+
+            address = next;
+        }
+
+        long gc = 0, heaps = 0, pictures = 0, driver = 0, stacks = 0, other = 0;
+        var blocks = 0;
+        const long mb = 1024 * 1024;
+        foreach (var block in found.Values)
+        {
+            if (block.Reserved > 4096 * mb)
+            {
+                gc += block.Committed;
+            }
+            else if ((block.Protect & PageWriteCombine) != 0)
+            {
+                driver += block.Committed;
+            }
+            else if (block.Guard)
+            {
+                stacks += block.Committed;
+            }
+            else if (block.Committed >= 4 * mb && block.Committed >= block.Reserved - mb && block.Reserved != 16 * mb)
+            {
+                pictures += block.Committed;
+                blocks++;
+            }
+            else if (block.Reserved is mb or 16 * mb)
+            {
+                heaps += block.Committed;
+            }
+            else
+            {
+                other += block.Committed;
+            }
+        }
+
+        var largest = string.Join(" ", found.Values.OrderByDescending(b => b.Committed).Take(12).Select(b => $"{b.Committed / mb}/{b.Reserved / mb}"));
+        return new Shares(gc, heaps, InUse(), pictures, blocks, driver, stacks, other, largest);
+    }
+
+    private static long InUse()
+    {
+        var handles = new nint[256];
+        var count = (int)GetProcessHeaps((uint)handles.Length, handles);
+        long total = 0;
+        for (var i = 0; i < Math.Min(count, handles.Length); i++)
+        {
+            var summary = new HeapSummaryInfo { Size = (uint)sizeof(HeapSummaryInfo) };
+            total += HeapSummary(handles[i], 0, ref summary) ? (long)summary.Allocated : 0;
+        }
+
+        return total;
     }
 
     /// <summary>Private committed memory in allocations of 32 MB reserved, the size the media and graphics buffers come in.</summary>
