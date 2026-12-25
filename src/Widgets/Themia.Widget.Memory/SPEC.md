@@ -14,10 +14,6 @@ its own: `MeterCard` over `MemoryMeter`. Tests: `Tests/MemoryTests.cs`.
   share in use once, at the end; a card too small for that sentence leads with the share. Under it "of 32 GB" and the span's peak
   ("Highest in the last hour", "Highest now" while the peak is now); then what is committed of the limit with its bar, what holds the most by program
   ([S-20964]), what is cached and freed when needed, the average. Tests `MemoryTests.S1130_`.
-- **[S-18904]** *(Retired 2026-12-23 by [S-1130]: the item's line of values.)*
-- **[S-6315]** *(Retired 2026-12-23 by [S-20959], WR-171: its styles Value, Graph behind, Graph below, Gauge and Gauge with graph are gone; the
-  box decides. A saved one loads as it is now, said in the log.)*
-- **[S-6316]** *(Retired 2026-12-09, WR-28: the memory has no bar of parts.)*
 - Its options are on the properties menu ([S-3719]): the time span ([S-20965]), the title bar's and the card's.
 - **[S-2012]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
   folder's `Taskmgr.exe`); the module decides it (`MemoryModule.Opens`, through its part's `Opens`).

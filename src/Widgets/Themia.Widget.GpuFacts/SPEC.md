@@ -8,7 +8,6 @@ over the hub's GPU feed, the menu's adapter line, the JSON context), `Localizati
 `GpuFactsStr`). Tests: `Tests/GpuCardsTests.cs`, `Tests/GpuMetricTests.cs`.
 
 - Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself.
-- **[S-11016]** *(Retired by [S-14620]: no card of picked facts.)*
 - **[S-14620]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `gpuDedicatedMemory` "GPU memory", `gpuSharedMemory` "GPU shared memory", `gpuTemperature` "GPU temperature", `gpuFan` "GPU fan", `gpuClock` "GPU clock", `gpuMemoryClock` "GPU memory clock", the family **GPU facts** under System
   (`AddFolderId.GpuFacts`). Each reads the hub's GPU feed (one query a due tick for every GPU widget) and says its fact of
   the adapter ([S-22242]).
@@ -28,7 +27,6 @@ over the hub's GPU feed, the menu's adapter line, the JSON context), `Localizati
 - **[S-22243]** **Without a reading** it is "--" and why: "Reading…" before the first, "No graphics adapter" ("No adapter" on a tile), "Not reported" and the adapter's name. An
   integrated adapter's GPU memory is "None of its own, it uses the PC's memory"; its shared memory is "GPU memory, shared", "this GPU has none of its
   own". Tests `GpuCardsTests.S22243_`, `GpuMetricTests.S22243_`.
-- **[S-22244]** *(Retired 2026-12-25: the load's last hour is in no other fact's record, for no card draws another reading's graph, [S-21967].)*
 - **[S-22245]** **Every record holds in every box** ([S-21974]) and every figure is the app's formatter's. Tests `GpuCardsTests.S22245_`.
 - **[S-22247]** **No card follows the width of its values** ([S-22246]): held at 100 %, 100 °C, 8,888 RPM, 8,888 MHz (the memory's clock 88,888) and the widest
   part of its memory. "Off" is another state, not a value. Test `GpuCardsTests.S22247_`.

@@ -24,7 +24,6 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
 - **[S-16652]** **Order**: the shown drives dragged up and down; the ordered ones first, every other after them as [S-22162] orders them;
   a stick not plugged in keeps its place for when it is back (`ItemOrder.Reordered`).
 - **[S-16653]** Transparent, each drive stands as a card of its own, one block from the next (root [S-20054]).
-- **[S-16654]** *(Retired 2026-12-22, WR-124: no Rows setting, [S-19972].)*
 - **[S-16655]** Its Content tab: Shows ([S-17423]), Shown and order ([S-16671]). A hand-edited root
   that is no drive or is there twice is dropped, loudly. Tests `DrivesTests.S16655_`, `DrivesShowsTests.S16655_`.
 - **[S-16656]** A placed Removable drives widget becomes the USB sticks' list in place (`MergeFrom`; discs,
@@ -76,7 +75,6 @@ mapped share disconnected, a Transparent list with a frosted design and Liquid g
 - **[S-22164]** **The title bar's phrase**: how many of the drives shown are 90 % full or more ("1 almost full", in the critical colour), nothing for none;
   in a narrow bar "1 full", never the number alone, which reads as one drive. Tests
   `DriveRowsTests.S22164_`.
-- **[S-22165]** *(Retired 2026-12-25, WR-193: a drive list has no graph.)*
 - **[S-22710]** **Its list types** (owner, 2026-12-25, WR-193): Cells with bar, One line, Standing bar first, Columns and Table, then List, Horizontal list and
   Grid as before; a new one is Cells with bar.
 - **[S-22714]** **What a drive says in them**: the figure is how full the drive is, the detail what is free ("92 GB free"); a bar is red as the figure is.

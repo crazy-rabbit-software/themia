@@ -16,8 +16,6 @@ Owning files: everything in this folder: `CpuModule.cs` (descriptor, sizing, JSO
   not report is not said. A departure from the design (2026-12-24): the line never names the program that keeps the processor busy, however
   much it takes. It would have every small card read all processes at each tick; programs are named by the rows of a larger card and by the
   Top processes list. Tests `CpuTests.S1140_`.
-- **[S-6311]** *(Retired 2026-12-23 by [S-20959], WR-171: its styles Value, Graph behind, Graph below, Gauge and Gauge with graph are gone; the
-  box decides. A saved one loads as it is now, said in the log.)*
 - Its options are on the properties menu ([S-3719]): the time span ([S-20965]), the title bar's and the card's.
 - **[S-2010]** A click on the card ([S-2000]) opens Task Manager (`CardOpen.TaskManager`, the system
   folder's `Taskmgr.exe`); the module decides it (`CpuModule.Opens`, through its part's `Opens`).

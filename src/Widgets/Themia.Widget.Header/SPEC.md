@@ -44,8 +44,6 @@ alignments. Tests: `Tests/HeaderTests.cs` (run by
   stands again (`HeaderText.Typed`). The glyph, the place and the caption stay where they are throughout; the title takes its new size when it is kept.
   Tests `HeaderTests.S23700_`; `--check inline --kinds header` in every form.
 - **[S-23703]** A box that shows the glyph alone ([S-21302]) has no title to type over: its Rename is greyed, its page's Title stays.
-- **[S-15563]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric
-  widgets stay"; a repeater's row of places is gone with the repeater.)* A header with no title of its own named its place alone.
 
 ## Its face
 

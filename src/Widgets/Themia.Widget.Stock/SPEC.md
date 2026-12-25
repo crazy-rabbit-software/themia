@@ -52,7 +52,6 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   bar's figure is what they are worth, and one share's price stands smaller before it ([S-22630]).
 - **[S-20091]** *(Replaced 2026-12-23 by [S-21101].)* A price quoted in pence is in pounds already, the worth's own currency (root
   [S-20920]; test `S20091_`).
-- **[S-20092]** *(Retired 2026-12-23 with the thin row and the tile.)*
 - **[S-20093]** **The print outside the hours** ([S-1308]) is on the hover: "After hours 412.10 USD" with its time and its move from the
   close. (Test `S20093_`.)
 - **[S-20094]** *(Replaced 2026-12-23 by [S-21110].)*
@@ -89,13 +88,11 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   narrow title bar it is rounded ("4,186", "152k"). It is always primary; only the change and the graph have a colour. The hover holds everything
   else: the company, the worth in its currency, the shares, the price, the move with its money and its span, the session with
   the exchange's zone, a rate the other way round. (Tests `S21101_`.)
-- **[S-21102]** *(Retired 2026-12-25, WR-191: the market's state and its setting; the session is on the hover.)*
 - **[S-21103]** **The change** in the title bar is the percentage alone, signed with a true minus, in Gain up and Critical down, secondary
   where it reads 0.00%. The span it is over ("today", "yesterday", "Friday", a date after six days, "in 3 months"; a coin's day is 24 hours) and the
   money it moved are on the hover, as the app writes them everywhere (`LocaleFormat`). (Tests `S21103_`.)
 - **[S-21104]** **The history** is the timeframe's closes, oldest first, or the pair's days ([S-22631]); fewer than two: no graph. Nothing is
   written on it. (Tests `S21104_`.)
-- **[S-21105]** *(Retired 2026-12-25, WR-191: the named facts; a larger card says nothing more.)*
 - **[S-21111]** *(Removed 2026-12-25; owner: "you should not have a buy price for the stock widget": the buy price and the total gain.)*
 - **[S-21112]** **The graph of live prices**: a bar the service sends without its open, high or low is a flat candle, the others stay candles; a
   trading day under way keeps the room of the bars still to come empty at its end ([S-22632]), so two bars are never two blocks. (Tests `S21112_`.)
@@ -144,8 +141,6 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-2770]** A small card is concise ([S-666], user decision): the headline, its change and the history. A larger one adds what the
   same answer already holds ([S-21121], [S-21122]; 2026-12-23): the highest and lowest, what the change counts from, the hours, the
   last trade. No volume, no ratios, no range chips: the period is the **Timeframe** line ([S-2778]).
-- **[S-11160]** *(Retired by [S-17700]: the price is one subject of the Stocks widget, its chart its graph.)*
-- **[S-11161]** *(Retired by [S-17701], now by [S-20090]: a stock is one item.)*
 - **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: after **Shows** ([S-17700])
   what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol is chosen the card's Set up row
   says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1

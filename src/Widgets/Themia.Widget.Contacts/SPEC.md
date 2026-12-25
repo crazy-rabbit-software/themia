@@ -67,7 +67,6 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
 - **[S-19915]** **The head of a Transparent list** (WR-118): where the people stand apart as cards of their own (Transparent, a
   List, a Horizontal list or a Grid) the head runs edge to edge, by the shared rule (root [S-19904], [S-20061]). Render
   `--background transparent`.
-- **[S-19014]** *(Retired by [S-18830]: the search box detail is gone; the head's search icon is the one search.)*
 - **[S-16973]** **Contact** (`contact`, owner: "contact should get a single too"): one person the user picks (**Person**: one of
   the people the contacts widgets read last, `ContactsSeen`); no one picked is the Set up message ([S-20521]); the one picked in no
   address book any more, every one of them having answered, is the same message in its own words: "This person is no longer in your contacts" and
@@ -98,11 +97,8 @@ config's are the module host's (`ContactsHostTests`, `OfficeConfigTests`); the m
   Render `--state nobody`. Tests `ContactsMenuTests.S20521_`.
 - **[S-20385]** **Person** is a lookup by name among those people (`WidgetMenuLines.Search`), "Pick a person" first, never a list of 200;
   someone no longer there is said so. Tests `ContactsMenuTests.S20385_`.
-- **[S-11406]** *(Retired by [S-16972]: each layout's sizes are the item base's arrangements'.)*
 - **[S-584]** The head's search asks for the keyboard while it has the keys ([S-18830], root [S-18803]; Escape closes it). It
   starts empty: the `defaultSearch` setting is gone ([S-3796]).
-- **[S-1272]** *(Retired by [S-16972]: the item base lays the people.)*
-- **[S-1276]** *(Retired 2026-12-22 by [S-583], WR-124: every person is listed, there is no People count.)*
 - **[S-7511]** Its options are on the properties menu ([S-3719], user request 2026-10-19; the
   settings page is gone): first **Accounts** (the block every account widget has,
   root [S-20030]; the Contact's first too), and the Layout tab ([S-19914]). Its Layout, Columns, Rows and
@@ -118,9 +114,6 @@ the menu's email, call and message hand-offs), and the head's search under the k
 - View links: a row or cell is its person (address, else name); the pointer or the keys' selection on it
   publishes them, and their row takes the hover fill while they are pointed at elsewhere on the view (another contacts
   widget, the next meeting's organiser line); a mail or a meeting of theirs never lights it ([S-11940], [S-11965]).
-- **[S-12450]** *(Retired by [S-16972]: the item base lays the people.)*
-- **[S-14817]** *(Retired by [S-16972]: the item base lays the people.)*
-- **[S-15775]** *(Retired by [S-18830]: the head stands on the card's top edge, the people right under it.)*
 - **[S-15776]** **The empty, no-account and offline faces are rendered** (WR-10): `none` (an account with no people: "No
   contacts" inside the first of the "--" rows, root [S-16959]), `noAccount` (its own setup sentence and Accounts inside the
   first row) and `offline` (the account's "No network" inside the first row, the other rows "--"); `loading` (nothing read yet), `noHit` (a search nobody
@@ -130,11 +123,6 @@ the menu's email, call and message hand-offs), and the head's search under the k
   one size (`KitStatePanel.RowPitch`). With no account contacts sets up in place, as the calendar does
   (`ISetupRule.SetsUpInPlace`): its own line "Add an account to show your contacts" (its setup sentence) with the way to
   Accounts over the empty rows, never the rows alone. Tests `ContactsPlanTests.S11406_S15785_`, `WidgetLivenessTests`.
-- **[S-15797]** *(Retired by [S-16972]: the item base lays the people.)*
-- **[S-17942]** *(Retired by [S-18830]: no field opens from the card menu: the head's search is held open by the render states `search`, `searching`.)*
-- **[S-18783]** *(Retired by [S-18830]: the field is gone; the head is the fence's title bar (root [S-18800]).)*
-- **[S-18784]** *(Retired by [S-18830]: the field opened from the card menu is gone; the head's search stands in its title's place, moving nothing (root [S-18803]).)*
-- **[S-18785]** *(Retired by [S-18830]: the field is gone with its frame.)*
 - **[S-18830]** **The contacts' head** (owner, 2026-12-17, WR-108: "the contacts should have the same design as the fences,
   they should have a header as the fences do, then there should be the search icon on the right which turns the header into
   the search input"): the head base on the card's top edge (root [S-18800], `HeadView`), the people right under it, its band

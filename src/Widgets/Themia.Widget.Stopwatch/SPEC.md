@@ -32,9 +32,6 @@ key map `StopwatchKeys`), `StopwatchLaps.cs` (what the laps say), `StopwatchCard
   tenth ("1:02:03"). A lap taken always carries its tenth, the one under way only while paused. It holds two figures of minutes from the start, so nothing moves as it counts; it stops at 99:59:59.9.
 - **[S-4604]** Keys (the lease, [S-800]): Space or Enter start and pause, Right takes a lap, Home resets;
   the letters L and R do the same (type-ahead, `StopwatchKeys.Letter`).
-- **[S-4605]** *(Retired: the face by the tile's size, the laps' column from an expanded width; [S-11302].)*
-- **[S-11302]** *(Retired: the face on the timers' sized face with its lap rows under the Controls row; [S-21555].
-  Each stopwatch widget is still its own stopwatch, [S-4602].)*
 - **[S-18701]**, **[S-18702]** *(Retired: one item on the bases with its styles Row, Thin row, Tile and Gauge, its laps as thin rows; the
   arc said the seconds again. [S-21555]. A stored style is dropped at load, said in the log ([S-21585]).)*
 - **[S-21555]** **The card** (root [S-21510]; WR-197; the owner's pick, 2026-12-25: "Lap bars, buttons above"): the title bar says "Stopwatch" (the user's own word where they
@@ -42,8 +39,6 @@ key map `StopwatchKeys`), `StopwatchLaps.cs` (what the laps say), `StopwatchCard
   Pause or Resume, Lap and Reset; the laps fill the rest ([S-21554]). A new card is 300 by 130 with its title bar. No start time: the record
   keeps when the current run began, which is another moment after a pause. Tests `StopwatchCardTests.S21555_`.
 - **[S-21551]** A lap has its length and its share of the longest lap; the one under way first, newest first after it.
-- **[S-21552]** *(Retired 2026-12-25 with the timers' new design, WR-197: the fastest and the slowest lap marked.)*
-- **[S-21553]** *(Retired 2026-12-25 with the timers' new design, WR-197: the average lap.)*
 - **[S-21554]** **A column a lap** ([S-21514]): the last twelve, as high as the lap is long against the longest of all, the finished ones faded, the one under way in the accent; the
   chart has room for twelve and fills from the left. Before the first lap one column grows for a minute and then stays; an idle stopwatch has none. Tests
   `StopwatchCardTests.S21554_`.

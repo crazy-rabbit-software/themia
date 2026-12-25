@@ -69,7 +69,6 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   name of which not five letters stand gives its place to what is left. A note with no open task shows its first lines
   there (a done task never, it would read as one to do) and no count; without room for the name its first letter. The hint of an empty note is whole or not
   there: the name says enough. Tests `NoteFormsTests`.
-- **[S-21722]** *(Retired 2026-12-25 by [S-23540]: no reading view the text to write in took the place of, no rings.)*
 - **[S-21723]** **What the bar says beside the name** (`NotePhrase`): "3 left", nothing while no task is open; from 400 wide also when the note was
   last written, "3 left · Edited yesterday"; "Not saved, trying again" in its place from 280 wide ([S-1362]). It is the head's phrase ([S-21603]): it stands
   only where the name, it and the buttons all stand whole; where the longer words do not, "3 left" alone may, asked of every wording an age can take, so that none comes or goes as the hours pass. Never while searching or without a note. The bar says how long ago in words
@@ -167,13 +166,6 @@ store's are Core's `NoteStoreTests` and `LocalStoreFixtureTests`.
   every Ctrl chord other than clipboard, selection and caret keys swallowed (Ctrl+Alt passes: AltGr),
   no stock selection flyout nor stock context menu (each carries Underline): its own menus ([S-14772]), copy as plain
   text. Keys are not intercepted while an IME composition is open.
-- **[S-1367]** *(Retired: the widget never shows a note list beside the note, [S-1363]; the line's
-  picker of [S-1364] picks, creates, renames and deletes.)*
-- **[S-1368]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
-- **[S-3963]** *(Retired 2026-11-20 by [S-14771], [S-14772]: no formatting bar on a first line of its own; the
-  formats are the text's menus, the picker and "…" the head's, [S-20236].)*
-- **[S-14771]** *(Retired by [S-20235], [S-20236]: the pill over the text's top end, shown under the pointer, is the head,
-  always there.)*
 - **[S-20235]** **The note's head** (owner, 2026-12-22: "notes and calendar should get the same header as the list
   widgets."): the head base (root [S-18800]) on the card's top edge, the text under it. Its title is the shown note's name
   ("Note title" for a blank one, "Choose a note" while none is shown, `NoteMenus.Title`), always the note's own: the

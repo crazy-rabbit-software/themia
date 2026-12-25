@@ -31,18 +31,12 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   shows a part less.
 - **[S-20437]** **Its search** finds a notification whose title, app or text holds every word typed, the whole text
   however much of it is drawn (`KitItem.Search`, root [S-20452]), the app's name with them. Tests `NotificationsTests.S20437_`.
-- **[S-19995]** *(Retired by [S-22063]: List and Table.)*
 - **[S-19996]** **A List's density** (WR-114): `NotificationsConfig.Density`, Dense on a new list (40 tall, the app's icon 16),
   Regular 60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets
   Dense. Tests `NotificationsTests.S16970_`, `S22063_S19996_`.
 - **[S-19997]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
   **Density** and **Each item shows**. Tests
   `NotificationsTests.S16970_S19997_`.
-- **[S-20545]** *(Retired by [S-22063]: no Grid.)*
-- **[S-20546]** *(Retired by [S-22063]: no cell, so no tooltip of its own.)*
-- **[S-11404]** *(Retired by [S-16970]: rows of one or two lines and the app headings with their "See more" folds are the
-  item base's arrangements and the Grouped by app order now; a stored `lines` or `appHeadings` is dropped at load.)*
-- **[S-4404]** *(Retired by [S-11404].)*
 - **[S-2271]** An item leads with its sender's own icon (`AppIconSource`), at the lead's size in each arrangement; the
   widget's bell stands in only while an icon loads and for a sender Windows gives none. A render reads no notification
   list and so no sender's icon: a glyph for each of the sample's apps stands in ([S-22062]).
@@ -54,7 +48,6 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
 - **[S-22060]** **What a notification says on its lines** (owner, 2026-12-25, WR-194), the same in every card from 110 x 100 (root [S-22720]; `NotificationsSpec.Item`, `ItemLines`): its app's icon, its title,
   its message, its age at the end of the title's line (root [S-22721]). Compact on one line, the message behind the title; Dense on two; Regular the message on up to two. Its app is its icon
   and its tooltip, in words only in an app's heading ([S-22067]). Tests `NotificationsTests.S22060_`.
-- **[S-22061]** *(Retired 2026-12-25 by [S-22060]: a wide card says the same on the same lines.)*
 - **[S-22062]** **The app's icon leads, or nothing does** (root [S-21591]): an app Windows has no icon for gives no picture, and a list
   of such apps alone has no column of bells. It is 16 wide at every width, in Regular 32 where the row is wide enough and gone where it is not, so a mail and a chat are told
   apart. In the sample a glyph for each app stands in for the icon no preview reads. Tests `NotificationsTests.S22062_`.

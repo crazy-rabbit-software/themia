@@ -50,7 +50,7 @@ Several mails from one person about one thing: one reply, to the newest.
 
 - **Themia today** (the released app, v0.15.x, Tauri): `git show main:<path>` in this repo, never
   switch branches. **The next version** (the WinUI rebuild, `winui`, 1.0.0): this checkout, its
-  `SPEC.md` and widget `SPEC.md`s. Never say the next version does something without evidence there.
+  `docs/spec/` and the widgets' `SPEC.md`s. Never say the next version does something without evidence there.
 - **Website, pricing, Pro, discounts, download page**: the website repo
   `C:\Users\Nathaniel Walser\Repositories\themia.app`.
 - **Known topics** (check they are still true): the current version uses too many resources and

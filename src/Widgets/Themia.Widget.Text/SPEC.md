@@ -18,12 +18,6 @@ Owning files: everything in this folder.
 - **[S-16431]** **Own text without words** shows its name in the title bar and "Add your words" in the body, unavailable, at most a title (20) in any
   box. Tests `ElementsTests.S16431_`, `WordArrangementTests.S16431_`.
 - **[S-10102]** **The Icon widget** (`icon`, its own module, [S-15010]) is a design element too: there is one icon widget, on the icon base ([S-15003]), never a second here.
-- **[S-10103]** *(Retired 2026-12-17, owner: "remove the spacer widget", docs/WIDGET-RULES.md WR-109, the Divider taken as
-  the spacer; root SPEC [S-6278]. There is no divider widget; a stored one drops on load as an unknown kind, [S-1900].)*
-  **Divider** (`divider`): a hairline in the track role through its box's middle along its long side, edge
-  to edge: across a box wider than tall, down one taller than wide; nothing to set; at least one grid cell. Its view
-  owns the card's top edge (`IWidgetTopEdge`): the line stands in the card's middle, not half an inset under it, and a
-  card one cell tall draws it.
 
 ## Its face
 
@@ -36,8 +30,6 @@ Owning files: everything in this folder.
 - **[S-21285]** **What 12 does not hold** ends after a whole word with an ellipsis, on whole lines, and the tooltip says all of it; nothing counts what is left out.
   Tests `WordArrangementTests.S21285_`.
 - **[S-21286]** **The least box** says the first word, or its beginning.
-- **[S-21289]** *(Retired by [S-21282].)*
-- **[S-21287]** *(Retired 2026-12-25 by [S-21283]: First line as headline is the title bar, shown or hidden.)*
 - **[S-21288]** **Its settings**: Words (a box of several lines: Enter starts a new one, leaving the box keeps what was typed;
   `SettingsAsk.Lines`) and Weight (Regular when new, Semibold).
 

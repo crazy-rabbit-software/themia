@@ -98,12 +98,6 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   says after its name ([S-21474]); offered while a city is chosen ([S-20386]).
 - **[S-1486]** `ClockConfig.Repair`: unknown enum values and unknown zone ids are repaired to
   defaults on load, each logged.
-- **[S-1476]** *(Retired, group G5, 2026-10-29: the clock's own Label and date size, Small / Default /
-  Large, `ClockConfig.TextSize`, its menu line and its strings. The line under the time is the
-  readout's step's line under ([S-6701], [S-21473]), and the size of text is ⚙ › Appearance's text size
-  for every widget (one setting, one level, [S-3590]). A stored `textSize` is an unknown property and is
-  not read, [S-1050].)*
-- **[S-1477]** *(Retired with [S-1476]: `ClockText` is gone.)*
 - **[S-1478]** Its options are all on the properties menu ([S-3719], user request 2026-10-19); it
   has no settings page. Under Style, what the style draws ([S-6074]): its parts' card, Details, holding Seconds
   ([S-19003], no Size, [S-2449] retired); then
@@ -113,18 +107,14 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   on the same level Offset (None / From UTC / From local; user request 2026-10-19: what is shown is
   chosen on the first level, never inside a search). The 12- or 24-hour clock every widget tells time
   on is ⚙ › Language & region's alone: the clock follows it, no link row ([S-3590], [S-3749]). (Tests `ClockMenuTests`.)
-- **[S-6744]** *(Retired by [S-12805]: the Date style is the Date widget, `src/Widgets/Themia.Widget.Date`.)*
-- **[S-1489]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
 - **[S-5300]**..**[S-5304]** *(Retired by [S-12805]: the clock's Date style went to its own widget again,
   `date`, [S-10800]; a stored `"style": "date"` is repaired to Digital like any unknown style, [S-6004], and a
   stored `showDate` is an unknown property, not read, [S-1050].)*
-- **[S-2028]** *(Retired by [S-23300]: a click opened Windows' Clock app.)*
 - **[S-23300]** **A click on the clock does nothing** (owner, 2026-12-25: "you should not be able to click the clock to open the windows
   clock"): it opens nothing and does not light under the pointer. Test `ClockOpenTests.S23300_`.
 - **[S-15802]** **A zone this Windows lacks keeps the face and says why** (WR-10): a clock whose chosen zone does not
   resolve (`ClockConfig.ZoneMissing`: unknown, or missing on this Windows) tells local time ([S-53]) and says so in the city's
   place, "Zone not found, local time" (`ClockFormatter.City`, `clock.zoneMissing`), with nothing after it. The Debug state `noZone` draws it.
-- **[S-15803]** *(Retired by [S-23300]: the card lit under the pointer as one item, for the click that opened the Clock app.)*
 - **[S-20386]** **An offset only beside a city** (WR-136): this PC's own time has no line to say it in, so Offset is offered while a zone is
   chosen (`ClockConfig.ShownSettings`), and going back to this PC's zone sets it to None (`ShowZone`). Test `ClockMenuTests.S20386_`.
 - **[S-21473]** **The clock's plan** (`ClockFace`, in the SDK, pure): each style's face for a card's width and height, every place a whole DIP. The

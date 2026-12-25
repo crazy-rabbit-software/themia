@@ -23,7 +23,6 @@ from the host's table, the kind's name and its Action line). Tests: `Tests/Power
 - **[S-17402]** A placed widget of the seven kinds that were (`shutdown`, `restart`, `sleep`, `hibernate`, `lock`,
   `signOut`, `screenOff`) becomes the power button of that action on load, alone in its own box, its id and look
   kept ([S-16690], `MergeFold.Alone`, the `action` set).
-- **[S-17403]** *(Retired 2026-12-23 by [S-21060]: no styles; a flat card is one line by its own form.)*
 - **[S-21060]** **One design, no Style** (owner, 2026-12-23, WR-173: styles that differ in shape alone go): the card's box picks the form
   ([S-21051]). It lands at 110×100, a tile, as a quick toggle does. A `style` or `size` in the file is
   an unknown key: dropped on load, and that is logged. Test `PowerTests.S21060_`.

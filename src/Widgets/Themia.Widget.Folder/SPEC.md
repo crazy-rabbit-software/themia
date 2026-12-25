@@ -181,8 +181,6 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   compares by its value, so "Week 2" comes before "Week 10", and the rest ignores case; names that still tie
   ("7" and "007", "README" and "readme") get one fixed ordinal order. Folders stay first, and the name is the
   tie-break of the date and size sorts too.
-- **[S-1339]** *(Retired: the debug widget gallery and its fixtures are gone, [S-1863].)*
-- **[S-4120]** *(Retired: one widget kind per layout; they are one kind with its styles, [S-4123].)*
 - **[S-4121]** Each style shows only what it draws (user decision 2026-10-12;
   `FolderConfig.ShownSettings`, [S-6070]), and the config holds the union, a style ignoring the rest (`Extensions`,
   `DetailColumns` read a neutral value where the style draws none). Every
