@@ -216,7 +216,6 @@
   "shell.about.studio": "Studio software indipendente a San Gallo, Svizzera",
   "shell.about.privacy": "Informativa sulla privacy",
   "shell.about.support": "Supporto",
-  "shell.about.openConfig": "Apri file di configurazione",
   "shell.about.resetConfirm": "Reimpostare tutte le impostazioni?",
   "shell.about.resetBody": "Tutte le viste e i widget vengono sostituiti dal desktop iniziale, e aspetto e preferenze tornano ai valori predefiniti. Ciò che hai ora viene conservato accanto a {file} per poterlo importare di nuovo.",
   "shell.about.themiaLogo": "Logo di Themia",

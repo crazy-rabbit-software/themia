@@ -222,7 +222,6 @@
   "shell.about.studio": "Studio independent de software din St. Gallen, Elveția",
   "shell.about.privacy": "Politica de confidențialitate",
   "shell.about.support": "Asistență",
-  "shell.about.openConfig": "Deschide fișierul de configurare",
   "shell.about.resetConfirm": "Resetezi toate setările?",
   "shell.about.resetBody": "Fiecare vizualizare și widget este înlocuit cu desktopul inițial, iar aspectul și preferințele revin la valorile implicite. Ce ai acum este păstrat lângă {file}, ca să poată fi importat din nou.",
   "shell.about.themiaLogo": "Sigla Themia",

@@ -216,7 +216,6 @@
   "shell.about.studio": "Unabhängiges Softwarestudio in St. Gallen, Schweiz",
   "shell.about.privacy": "Datenschutzerklärung",
   "shell.about.support": "Support",
-  "shell.about.openConfig": "Konfigurationsdatei öffnen",
   "shell.about.resetConfirm": "Alle Einstellungen zurücksetzen?",
   "shell.about.resetBody": "Alle Ansichten und Widgets werden durch den Startdesktop ersetzt, und Darstellung und Einstellungen kehren zu ihren Standardwerten zurück. Dein aktueller Stand wird neben {file} aufbewahrt und kann wieder importiert werden.",
   "shell.about.themiaLogo": "Themia-Logo",

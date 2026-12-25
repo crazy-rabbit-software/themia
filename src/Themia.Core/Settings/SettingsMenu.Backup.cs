@@ -7,23 +7,17 @@ namespace Themia.Core.Settings;
 
 /// <summary>
 /// [S-3575] What settings › General › Data does to the settings file: Windows' Save and Open dialogs over
-/// the display whose menu it is, the file opened, the reset. How each ended is said under its line
+/// the display whose menu it is, the reset. How each ended is said under its line
 /// (<see cref="ISettingsMenuHost.Outcomes"/>); an import (<see cref="SettingsMenu.ImportQuestion"/>) and a reset
 /// (<see cref="SettingsMenu.ResetQuestion"/>) are asked first in Windows' dialog.
 /// </summary>
 public interface IBackupMenuHost
 {
-    /// <summary>Where the settings file is (<c>state.json</c>).</summary>
-    string StatePath { get; }
-
     /// <summary>[S-494] Save the settings to a file picked in Windows' Save dialog.</summary>
     void Export();
 
     /// <summary>[S-495]..[S-497] Pick a file, read it, ask what it changes, and only on Import take it.</summary>
     void Import();
-
-    /// <summary>[S-3578] Open the settings file in what edits JSON here (its folder before it is written).</summary>
-    void OpenFile();
 
     /// <summary>[S-3578] Ask in Windows' dialog whether to reset; only its answer does ([S-892]: a fresh profile, the settings there are now kept beside the file).</summary>
     void AskReset();
@@ -31,8 +25,8 @@ public interface IBackupMenuHost
 
 /// <summary>
 /// [S-3575]..[S-3578] The settings file, the Data tab's first section, after Karpo's settings › Back up and reset
-/// (karpo-app, docs/widgets.md §339): Export settings, Import settings, Open config file (its path under it), each its
-/// button at its row's end, then Reset all settings…, asked first in Windows' dialog.
+/// (karpo-app, docs/widgets.md §339): Export settings, Import settings, each its button at its
+/// row's end, then Reset all settings…, asked first in Windows' dialog.
 /// </summary>
 public static partial class SettingsMenu
 {
@@ -61,8 +55,6 @@ public static partial class SettingsMenu
             new SettingsSeparator(Keys.Backup + "/-import"),
             Row(Keys.BackupImport, Str.SettingsMenu_ImportSettings.Text(), Glyphs.Import, Str.Common_Import.Text(), backup.Import, busy),
             OutcomeNote(outcomes, Keys.BackupImport),
-            new SettingsSeparator(Keys.Backup + "/-open"),
-            Row(Keys.BackupOpen, Str.Shell_About_OpenConfig.Text(), Glyphs.Code, Str.Common_Open.Text(), backup.OpenFile) with { Caption = backup.StatePath },
             new SettingsSeparator(Keys.Backup + "/-reset"),
 
             // [S-3578] Its button only asks, in Windows' dialog (<see cref="ResetQuestion"/>), as Uninstall's does.

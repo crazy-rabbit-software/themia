@@ -212,6 +212,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Removed
 
+- Open config file is gone from the Data settings. Export settings saves the same file wherever you want it.
 - Opening a rolled-up widget by pointing at it. Click its title bar instead.
 - The setting that shows a stock market's opening hours. They are in the tooltip.
 - The Character, Divider, CPU cores and GPU engines widgets.

@@ -249,7 +249,6 @@
   "shell.about.studio": "Independent software studio in St. Gallen, Switzerland",
   "shell.about.privacy": "Privacy policy",
   "shell.about.support": "Support",
-  "shell.about.openConfig": "Open config file",
   "shell.about.resetConfirm": "Reset all settings?",
   "shell.about.resetBody": "Every view and widget is replaced by the starting desktop, and appearance and preferences go back to their defaults. What you have now is kept beside {file}, so it can be imported again.",
   "shell.about.themiaLogo": "Themia logo",

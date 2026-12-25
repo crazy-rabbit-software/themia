@@ -216,7 +216,6 @@
   "shell.about.studio": "استودیوی نرم‌افزاری مستقل در سنت گالن، سوئیس",
   "shell.about.privacy": "سیاست حریم خصوصی",
   "shell.about.support": "پشتیبانی",
-  "shell.about.openConfig": "باز کردن فایل پیکربندی",
   "shell.about.resetConfirm": "همه تنظیمات بازنشانی شوند؟",
   "shell.about.resetBody": "همه نماها و ویجت‌ها با دسکتاپ آغازین جایگزین می‌شوند و ظاهر و ترجیحات به پیش‌فرض برمی‌گردند. تنظیمات فعلی کنار {file} نگه داشته می‌شود تا دوباره قابل وارد کردن باشد.",
   "shell.about.themiaLogo": "نشان Themia",

@@ -240,7 +240,6 @@
   "shell.about.studio": "استوديو برمجيات مستقل في سانت غالن، سويسرا",
   "shell.about.privacy": "سياسة الخصوصية",
   "shell.about.support": "الدعم",
-  "shell.about.openConfig": "فتح ملف التكوين",
   "shell.about.resetConfirm": "هل تريد إعادة تعيين كل الإعدادات؟",
   "shell.about.resetBody": "يُستبدل كل مشهد وكل أداة بسطح المكتب الأولي، ويعود المظهر والتفضيلات إلى الإعدادات الافتراضية. يُحتفظ بإعداداتك الحالية بجوار {file}، ليمكن استيرادها مجددًا.",
   "shell.about.themiaLogo": "شعار Themia",

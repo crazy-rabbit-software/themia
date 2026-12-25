@@ -216,7 +216,6 @@
   "shell.about.studio": "በሴንት ጋለን፣ ስዊዘርላንድ ያለ ራሱን የቻለ የሶፍትዌር ስቱዲዮ",
   "shell.about.privacy": "የግላዊነት መመሪያ",
   "shell.about.support": "ድጋፍ",
-  "shell.about.openConfig": "የውቅር ፋይሉን ክፈት",
   "shell.about.resetConfirm": "ሁሉም ቅንብሮች ዳግም ይጀመሩ?",
   "shell.about.resetBody": "እያንዳንዱ እይታና ዊጀት በመጀመሪያው ዴስክቶፕ ይተካል፣ መልክና ምርጫዎችም ወደ ነባሪዎቻቸው ይመለሳሉ። አሁን ያለዎት እንደገና እንዲመጣ ከ{file} አጠገብ ይቀመጣል።",
   "shell.about.themiaLogo": "የThemia አርማ",

@@ -4589,9 +4589,9 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   said until the last settings menu closes, then never again.
 - **[S-3574]** *(Retired 2026-12-22: the licence is a tab, [S-20310], and has no line that says the tier at its end; its status
   row says it, [S-3570].)*
-- **[S-3575]** The **Data** tab's first section ([S-20310]), the settings file: **Export settings** ([S-494]), **Import
-  settings** ([S-495]..[S-498]) and **Open config file** with the file's path under it ([S-3578]), each a card with its button
-  (Export, Import, Open) at its end; Export says what a file holds and what not ("Views, widgets and preferences, not accounts or
+- **[S-3575]** The **Data** tab's first section ([S-20310]), the settings file: **Export settings** ([S-494]) and **Import
+  settings** ([S-495]..[S-498]), each a card with its button (Export, Import) at its end, no line for the file itself
+  (owner, 2026-12-25: "open config file should be removed"); Export says what a file holds and what not ("Views, widgets and preferences, not accounts or
   notes.", owner, 2026-12-25: "for exporting settings it should mention what gets exported"), then **Reset all settings…** ([S-892]). Each one's outcome stands under it.
 - **[S-3576]** Export and Import open Windows' Save and Open dialogs (`Microsoft.Windows.Storage.Pickers`,
   a window id) owned by the window of the display whose ⚙ it is. While one is up the file's lines
@@ -4608,8 +4608,7 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   **Good to know** (the repairs, the displays not here, Start with Windows staying, where the current settings are kept), each cut at
   six lines with "and N more" (`SettingsMenu.ImportQuestion` over `SettingsTransfer.Compare`, the one preview). Only Import takes it
   ([S-497]). The file's lines stay greyed while it is asked.
-- **[S-3578]** **Open config file** opens `state.json` in what edits JSON here (its folder before it
-  has been written), through the one launcher ([S-7062]). **Reset all settings…** is a row with one button, Reset,
+- **[S-3578]** **Reset all settings…** is a row with one button, Reset,
   that asks in Windows' own dialog over the page's window (owner, 2026-12-25: "reset all settings should be confirmed via system modal and not by
   having its own section"; `TaskDialog`, `SettingsMenu.ResetQuestion`: "Reset all settings?", what goes and where it is kept, Reset, and Cancel, the
   default); only Reset resets ([S-892]).
