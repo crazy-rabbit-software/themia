@@ -50,23 +50,24 @@ public static class GpuRules
     /// </summary>
     /// <returns>The lower-case LUID token, or null when the name carries none.</returns>
     public static string? LuidOf(string instance)
+        => Token(instance, "luid_", "_phys_") is { Length: > 0 } token ? token.ToString().ToLowerInvariant() : null;
+
+    /// <summary>[S-434] [S-23905] Whether a counter instance is one of the adapter <paramref name="luid"/>'s: asked of a thousand names a second, so nothing is allocated for it.</summary>
+    public static bool IsOf(string instance, string luid)
+        => Token(instance, "luid_", "_phys_") is { Length: > 0 } token && token.Equals(luid, StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>The part of an instance name from <paramref name="start"/> to before <paramref name="end"/> (to its end without one); empty where it has none.</summary>
+    private static ReadOnlySpan<char> Token(string instance, string start, string end)
     {
-        if (string.IsNullOrEmpty(instance))
+        var from = instance?.IndexOf(start, StringComparison.OrdinalIgnoreCase) ?? -1;
+        if (from < 0)
         {
-            return null;
+            return [];
         }
 
-        var start = instance.IndexOf("luid_", StringComparison.OrdinalIgnoreCase);
-        if (start < 0)
-        {
-            return null;
-        }
-
-        var rest = instance[start..];
-        var end = rest.IndexOf("_phys_", StringComparison.OrdinalIgnoreCase);
-        var token = end < 0 ? rest : rest[..end];
-
-        return token.ToLowerInvariant();
+        var rest = instance.AsSpan(from);
+        var to = rest.IndexOf(end, StringComparison.OrdinalIgnoreCase);
+        return to < 0 ? rest : rest[..to];
     }
 
     /// <summary>
@@ -75,23 +76,12 @@ public static class GpuRules
     /// </summary>
     public static string? EngineOf(string instance)
     {
-        if (string.IsNullOrEmpty(instance))
-        {
-            return null;
-        }
-
-        var start = instance.IndexOf("phys_", StringComparison.OrdinalIgnoreCase);
-        if (start < 0)
-        {
-            return null;
-        }
-
-        var rest = instance[start..];
-        var end = rest.IndexOf("_engtype_", StringComparison.OrdinalIgnoreCase);
-        var token = end < 0 ? rest : rest[..end];
-
-        return token.Contains("_eng_", StringComparison.OrdinalIgnoreCase) ? token.ToLowerInvariant() : null;
+        var token = EngineToken(instance);
+        return token.Length > 0 ? token.ToString().ToLowerInvariant() : null;
     }
+
+    private static ReadOnlySpan<char> EngineToken(string instance)
+        => Token(instance, "phys_", "_engtype_") is { Length: > 0 } token && token.Contains("_eng_", StringComparison.OrdinalIgnoreCase) ? token : [];
 
     /// <summary>
     /// [S-434] One load figure for an adapter, from its engine counters.
@@ -115,7 +105,7 @@ public static class GpuRules
                 continue;
             }
 
-            if (!string.Equals(LuidOf(instance), luid, StringComparison.OrdinalIgnoreCase))
+            if (!IsOf(instance, luid))
             {
                 continue;
             }
@@ -165,16 +155,34 @@ public static class GpuRules
             return null;
         }
 
-        var type = instance[(start + "_engtype_".Length)..].Replace(" ", string.Empty, StringComparison.Ordinal);
+        var type = instance.AsSpan(start + "_engtype_".Length);
+        return Names(type, "3D") ? GpuEngineKind.ThreeD
+            : Names(type, "Copy") ? GpuEngineKind.Copy
+            : Names(type, "VideoEncode") ? GpuEngineKind.VideoEncode
+            : Names(type, "VideoDecode") ? GpuEngineKind.VideoDecode
+            : null;
+    }
 
-        return type.ToUpperInvariant() switch
+    /// <summary>Whether <paramref name="type"/> is <paramref name="name"/>, its case and its spaces ("Video Decode") aside.</summary>
+    private static bool Names(ReadOnlySpan<char> type, string name)
+    {
+        var at = 0;
+        foreach (var letter in type)
         {
-            "3D" => GpuEngineKind.ThreeD,
-            "COPY" => GpuEngineKind.Copy,
-            "VIDEOENCODE" => GpuEngineKind.VideoEncode,
-            "VIDEODECODE" => GpuEngineKind.VideoDecode,
-            _ => null,
-        };
+            if (letter == ' ')
+            {
+                continue;
+            }
+
+            if (at == name.Length || char.ToUpperInvariant(letter) != char.ToUpperInvariant(name[at]))
+            {
+                return false;
+            }
+
+            at++;
+        }
+
+        return at == name.Length;
     }
 
     /// <summary>
@@ -187,19 +195,19 @@ public static class GpuRules
     {
         ArgumentNullException.ThrowIfNull(engines);
 
-        var perEngine = new Dictionary<string, (GpuEngineKind Kind, double Sum)>(StringComparer.Ordinal);
+        var perEngine = new Dictionary<string, (GpuEngineKind Kind, double Sum)>(StringComparer.OrdinalIgnoreCase);
+        var byToken = perEngine.GetAlternateLookup<ReadOnlySpan<char>>();
 
         foreach (var (instance, percent) in engines)
         {
-            if (EngineKindOf(instance) is not { } kind
-                || !string.Equals(LuidOf(instance), luid, StringComparison.OrdinalIgnoreCase))
+            if (!IsOf(instance, luid) || EngineKindOf(instance) is not { } kind)
             {
                 continue;
             }
 
-            var engine = EngineOf(instance) ?? kind.ToString();
+            var engine = EngineToken(instance) is { Length: > 0 } token ? token : kind.ToString();
             var add = double.IsFinite(percent) && percent > 0 ? percent : 0;
-            perEngine[engine] = (kind, perEngine.GetValueOrDefault(engine, (kind, 0)).Sum + add);
+            byToken[engine] = (kind, (byToken.TryGetValue(engine, out var known) ? known.Sum : 0) + add);
         }
 
         var busiest = new SortedDictionary<GpuEngineKind, double>();

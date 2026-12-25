@@ -29,6 +29,18 @@ public sealed class GpuRulesTests
     }
 
     [Fact]
+    public void S23905_a_counter_is_its_adapters_by_the_whole_token()
+    {
+        const string instance = "pid_9_luid_0x00000000_0x0000ABCD_phys_0_eng_1_engtype_Video Decode";
+        Assert.True(GpuRules.IsOf(instance, "luid_0x00000000_0x0000abcd"));
+        Assert.False(GpuRules.IsOf(instance, "luid_0x00000000_0x0000abc"));
+        Assert.False(GpuRules.IsOf("engtype_3d", string.Empty));
+        Assert.Equal(GpuEngineKind.VideoDecode, GpuRules.EngineKindOf(instance));
+        Assert.Null(GpuRules.EngineKindOf("phys_0_eng_1_engtype_Copy2"));
+        Assert.Null(GpuRules.EngineKindOf("phys_0_eng_1_engtype_"));
+    }
+
+    [Fact]
     public void S434_a_name_without_a_luid_matches_nothing()
     {
         Assert.Null(GpuRules.LuidOf("engtype_3d"));
