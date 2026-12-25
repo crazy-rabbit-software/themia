@@ -31,6 +31,9 @@ public interface IFileClipboard
     /// <summary>[S-1332] Save the clipboard's virtual files (an attachment copied in Outlook) into <paramref name="destination"/>.</summary>
     IReadOnlyList<string> SaveVirtualFiles(string destination);
 
-    /// <summary>A cut was pasted (as a move): the clipboard is emptied, as Explorer does, and the dims end.</summary>
-    void CompleteCut();
+    /// <summary>
+    /// The cut <paramref name="pasted"/> was pasted (as a move): the clipboard is emptied, as Explorer does, and the dims end.
+    /// [S-23746] What was copied while the files moved stays.
+    /// </summary>
+    void CompleteCut(FileClipboardContent pasted);
 }

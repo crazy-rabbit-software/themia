@@ -102,7 +102,10 @@ public enum WidgetKey
     /// <summary>[S-5545] Shift+Delete: delete for good, as the shell does it (its own prompt), where a view offers that at all.</summary>
     PermanentDelete,
 
-    /// <summary>[S-5545] F5: read again what is shown.</summary>
+    /// <summary>[S-23743] Ctrl+D: Delete, as Explorer's; a key of its own, so that a list without files keeps its items.</summary>
+    DeleteFile,
+
+    /// <summary>[S-5545] F5 or Ctrl+R: read again what is shown.</summary>
     Refresh,
 
     /// <summary>[S-5597] Ctrl+Z: undo, as on Explorer's desktop (a delete's items back from the Recycle Bin).</summary>

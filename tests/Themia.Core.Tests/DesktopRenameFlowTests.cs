@@ -200,3 +200,44 @@ public sealed class DesktopRenameFlowTests
         Assert.Equal([new DesktopFileAction(DesktopFileOp.Recycle, Desk + "Notes - Copy.txt")], DesktopFileUndo.Undo(step, _ => true).Actions);
     }
 }
+
+/// <summary>[S-23741] [S-23743] [S-23744] The desktop's keys, several renamed at once and a thumbnail's mark, as Explorer's.</summary>
+public sealed class DesktopParityRulesTests
+{
+    private static DesktopItem Item(string name, DesktopItemKind kind = DesktopItemKind.File) => new(@"C:\d\" + name, name, kind);
+
+    [Fact]
+    public void S23744_several_take_the_name_typed_numbered_each_with_its_extension()
+    {
+        var (a, b, folder) = (Item("a.txt"), Item("b.log"), Item("v1.2", DesktopItemKind.Folder));
+
+        Assert.Equal(
+            [(a.Key, "Trip (1).txt"), (b.Key, "Trip (3).log"), (folder.Key, "Trip (4)")],
+            DesktopRename.Several(a, [b, folder], "Trip.txt", [a, b, folder, Item("Trip (2).log")]));
+        Assert.Equal([(folder.Key, "v2.0 (1)"), (a.Key, "v2.0 (2).txt")], DesktopRename.Several(folder, [a], "v2.0", [a, folder]));
+    }
+
+    [Theory]
+    [InlineData(0x44, false, true, WidgetKey.DeleteFile)]
+    [InlineData(0x52, false, true, WidgetKey.Refresh)]
+    [InlineData(0x2D, false, true, WidgetKey.Copy)]
+    [InlineData(0x2D, true, false, WidgetKey.Paste)]
+    public void S23743_explorers_other_chords_are_the_desktops(int key, bool shift, bool ctrl, WidgetKey expected)
+    {
+        Assert.Equal(expected, WidgetKeys.FromVirtualKey(key, shift, ctrl, alt: false));
+        Assert.Null(WidgetKeys.FromVirtualKey(key, shift: false, ctrl: false, alt: false));
+    }
+
+    [Fact]
+    public void S23741_an_overlay_lies_over_the_thumbnail_centred_on_its_square()
+    {
+        // 2 x 1, both white, on a square of 2; the overlay's lower left quarter is opaque black.
+        byte[] picture = [255, 255, 255, 255, 255, 255, 255, 255];
+        var overlay = new byte[16];
+        overlay[11] = 255;
+
+        var drawn = DesktopIconOverlay.OnThumbnail(picture, 2, 1, overlay, 2);
+
+        Assert.Equal([255, 255, 255, 255, 255, 255, 255, 255, 0, 0, 0, 255, 0, 0, 0, 0], drawn);
+    }
+}

@@ -486,7 +486,7 @@ internal sealed partial class AppHost : IDesktopDesk
                 return true;
             case WidgetKey.Rename:
                 return BeginRename(_desk.Focus, widgetId);
-            case WidgetKey.Delete:
+            case WidgetKey.Delete or WidgetKey.DeleteFile:
             case WidgetKey.PermanentDelete:
                 DeleteSelection(permanent: key == WidgetKey.PermanentDelete);
                 return true;
@@ -724,7 +724,7 @@ internal sealed partial class AppHost : IDesktopDesk
                     outcome = await HostFileOps.Instance.MoveAsync(content.Paths, destination).ConfigureAwait(true);
                     if (outcome == FileOpOutcome.Done)
                     {
-                        HostFileClipboard.Instance.CompleteCut();
+                        HostFileClipboard.Instance.CompleteCut(content);
                     }
                 }
                 else
@@ -780,6 +780,9 @@ internal sealed partial class AppHost : IDesktopDesk
         }
 
         _renaming = (key, widget, surface);
+        _renamingAlso = _desk.Selected.Count > 1 && _desk.IsSelected(key)
+            ? [.. DeskIcons(_desk.Selected).Where(i => i.Kind == DeskIconKind.Item && !DesktopItemKeys.Comparer.Equals(i.Key, key) && CanRename(i.Key)).Select(i => i.Key)]
+            : [];
         RepaintDesk();
         return true;
     }
@@ -848,6 +851,7 @@ internal sealed partial class AppHost : IDesktopDesk
 
     public string? CommitRename(string key, string text, RenameEnd end)
     {
+        var also = _renamingAlso;
         if (_renaming is not { } box || !DesktopItemKeys.Comparer.Equals(box.Key, key))
         {
             CancelRename();
@@ -866,7 +870,7 @@ internal sealed partial class AppHost : IDesktopDesk
         }
         else if (HostDesktopItems.Instance.Find(key) is { } item)
         {
-            why = Rename(item, text, closeBox: true);
+            why = also.Count > 0 ? RenameSeveral(item, also, text) : Rename(item, text, closeBox: true);
         }
         else
         {
@@ -967,6 +971,51 @@ internal sealed partial class AppHost : IDesktopDesk
                 }
 
                 return null;
+        }
+    }
+
+    /// <summary>[S-23744] The other icons selected when the open rename box was asked for, which its name is for too; empty for one.</summary>
+    private IReadOnlyList<string> _renamingAlso = [];
+
+    /// <summary>
+    /// [S-23744] F2 with several selected, as Explorer: the name typed for one is every one's, numbered, each keeping its
+    /// extension. One operation of the shell's and one step of the undo log. Returns why not, as <see cref="Rename"/>.
+    /// </summary>
+    private string? RenameSeveral(DesktopItem item, IReadOnlyList<string> also, string text)
+    {
+        var typed = DesktopRename.Commit(item, text, []);
+        if (typed.Verdict == DesktopRenameVerdict.Invalid)
+        {
+            return FileNames.Message(typed.Problem);
+        }
+
+        CancelRename();
+        if (typed is not { Verdict: DesktopRenameVerdict.Rename, FullName: { } full })
+        {
+            return null;
+        }
+
+        var items = HostDesktopItems.Instance.Items;
+        _ = RenameAllAsync(DesktopRename.Several(item, [.. also.Select(HostDesktopItems.Instance.Find).OfType<DesktopItem>()], full, items));
+        return null;
+    }
+
+    private async Task RenameAllAsync(IReadOnlyList<(string Key, string FullName)> renames)
+    {
+        try
+        {
+            List<(string Old, string New)> pairs = [.. renames.Select(r => (r.Key, Path.Combine(Path.GetDirectoryName(r.Key) ?? string.Empty, r.FullName)))];
+            _desk.SelectWhenShown(pairs[0].New);
+            _pendingRenames.AddRange(pairs.Select(p => (p.Old, p.New, DesktopUndoReads)));
+            if (await HostDesktopItems.Instance.RenamingAsync(pairs, () => ShellFileOps.RenameAllAsync(renames)).ConfigureAwait(true) != FileOpOutcome.Done)
+            {
+                _desk.Expect(null);
+                Log.Info(Scope, "not every one of several desktop items was renamed (the shell said no, or the user cancelled)");
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, "renaming several desktop items failed", ex);
         }
     }
 

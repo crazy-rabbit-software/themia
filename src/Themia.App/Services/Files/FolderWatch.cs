@@ -27,6 +27,9 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
 
     /// <summary>[S-20264] What a file being written calls, where that is not what one arriving or going does.</summary>
     private readonly Action? _written;
+
+    /// <summary>[S-23745] What a rename calls with the old and the new path, before the change it is; null: nobody asks.</summary>
+    private readonly Action<string, string>? _renamed;
     private int _pending;
     private int _pendingWritten;
     private int _disposed;
@@ -37,11 +40,12 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
 
     private volatile bool _watching;
 
-    private FolderWatch(string path, Action changed, DispatcherQueue queue, bool subfolders, NotifyFilters notify, IReadOnlyList<string>? names = null, bool unnamed = false, Action? written = null)
+    private FolderWatch(string path, Action changed, DispatcherQueue queue, bool subfolders, NotifyFilters notify, IReadOnlyList<string>? names = null, bool unnamed = false, Action? written = null, Action<string, string>? renamed = null)
     {
         _subfolders = subfolders;
         _unnamed = unnamed;
         _written = written;
+        _renamed = renamed;
         _path = path;
         _changed = changed;
         _queue = queue;
@@ -120,8 +124,21 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
     public static FolderWatch OfFolders(string path, Action changed, DispatcherQueue queue)
         => new(path, changed, queue, subfolders: true, NotifyFilters.DirectoryName, unnamed: true);
 
+    /// <summary>
+    /// [S-23745] Watch one of the desktop's folders for its items arriving, going and renamed, each rename told first
+    /// (<paramref name="renamed"/>: the old and the new path). UI thread.
+    /// </summary>
+    public static FolderWatch OfDesktop(string path, Action changed, Action<string, string> renamed, DispatcherQueue queue)
+        => new(path, changed, queue, subfolders: false, NotifyFilters.FileName | NotifyFilters.DirectoryName, renamed: renamed);
+
     private void OnEvent(object sender, FileSystemEventArgs e)
     {
+        if (_renamed is not null && e is RenamedEventArgs { OldName: not null, Name: not null } rename)
+        {
+            // Not posted when the UI thread is shutting down: nothing will draw it then.
+            _ = _queue.TryEnqueue(DispatcherQueuePriority.Low, () => DeliverRenamed(rename.OldFullPath, rename.FullPath));
+        }
+
         if (_written is not null && e.ChangeType == WatcherChangeTypes.Changed)
         {
             Post(ref _pendingWritten, DeliverWritten);
@@ -167,6 +184,23 @@ internal sealed class FolderWatch : Themia.Sdk.WinUI.IFolderWatch
         {
             // The UI thread is shutting down; nothing will draw the change anyway.
             Interlocked.Exchange(ref pending, 0);
+        }
+    }
+
+    private void DeliverRenamed(string old, string now)
+    {
+        if (Volatile.Read(ref _disposed) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            _renamed!(old, now);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, "a rename handler failed", ex);
         }
     }
 

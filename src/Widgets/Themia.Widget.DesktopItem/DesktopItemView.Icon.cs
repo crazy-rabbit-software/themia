@@ -245,10 +245,19 @@ internal sealed partial class DesktopItemView
         {
             if (!Own)
             {
-                if (Item is { } item && await _host.DesktopItems.IconAsync(item, pixels).ConfigureAwait(true) is { } shell && _cell.Icon.Answers(request))
+                if (Item is not { } item)
                 {
-                    _cell.Icon.Show(shell);
-                    KeepDragIcon();
+                    return;
+                }
+
+                // [S-23741] The icon at once, the thumbnail in its place when it is there (a video's takes a moment).
+                foreach (var load in (IEnumerable<Func<Task<ImageSource?>>>)[() => _host.DesktopItems.IconAsync(item, pixels), () => _host.DesktopItems.PictureAsync(item, pixels)])
+                {
+                    if (await load().ConfigureAwait(true) is { } shell && _cell.Icon.Answers(request) && !ReferenceEquals(_cell.Icon.Image.Source, shell))
+                    {
+                        _cell.Icon.Show(shell);
+                        KeepDragIcon();
+                    }
                 }
 
                 return;

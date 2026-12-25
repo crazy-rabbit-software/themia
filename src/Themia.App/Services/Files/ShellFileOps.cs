@@ -167,28 +167,39 @@ internal static unsafe partial class ShellFileOps
     }
 
     /// <summary>[S-1331] Rename one item. The name has been validated by <see cref="FileNames.Validate"/>.</summary>
-    public static Task<FileOpOutcome> RenameAsync(string path, string newName)
+    public static Task<FileOpOutcome> RenameAsync(string path, string newName) => RenameAllAsync([(path, newName)]);
+
+    /// <summary>[S-23744] Rename each item to its name, as one operation (one step of Explorer's undo).</summary>
+    public static Task<FileOpOutcome> RenameAllAsync(IReadOnlyList<(string Path, string NewName)> renames)
     {
-        if (FileNames.Validate(newName) != FileNameProblem.None)
+        ArgumentNullException.ThrowIfNull(renames);
+        if (renames.Count == 0 || renames.Any(r => FileNames.Validate(r.NewName) != FileNameProblem.None))
         {
             return Task.FromResult(FileOpOutcome.Failed);
         }
 
-        return Run(() => Perform(FofAllowUndo | FofxAddUndoRecord, [Path.GetDirectoryName(path) ?? path], op =>
+        return Run(() => Perform(FofAllowUndo | FofxAddUndoRecord, [.. renames.Select(r => Path.GetDirectoryName(r.Path) ?? r.Path).Distinct(StringComparer.OrdinalIgnoreCase)], op =>
         {
-            using var item = DragDropInterop.CreateItem(path);
-
-            if (item.IsNull)
+            foreach (var (path, newName) in renames)
             {
-                return -1;
+                using var item = DragDropInterop.CreateItem(path);
+                if (item.IsNull)
+                {
+                    return -1;
+                }
+
+                // RenameItem is slot 12: (IShellItem*, LPCWSTR, IFileOperationProgressSink*).
+                fixed (char* name = newName)
+                {
+                    var call = (delegate* unmanaged[Stdcall]<nint, nint, char*, nint, int>)ComApi.Slot(op, 12);
+                    if (call(op, item.Pointer, name, 0) is var asked and < 0)
+                    {
+                        return asked;
+                    }
+                }
             }
 
-            // RenameItem is slot 12: (IShellItem*, LPCWSTR, IFileOperationProgressSink*).
-            fixed (char* name = newName)
-            {
-                var call = (delegate* unmanaged[Stdcall]<nint, nint, char*, nint, int>)ComApi.Slot(op, 12);
-                return call(op, item.Pointer, name, 0);
-            }
+            return 0;
         }));
     }
 

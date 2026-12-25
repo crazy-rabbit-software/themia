@@ -173,7 +173,7 @@ internal static partial class DeskFilesCheck
         desk.Context("Folder A");
         if (report.Expect(await desk.ChooseAsync(0, Str.CtxMenu_Paste.Text()).ConfigureAwait(true), "a folder's menu has Paste"))
         {
-            await desk.UntilAsync(() => desk.WidgetOf("Notes.txt") is null).ConfigureAwait(true);
+            await desk.UntilAsync(() => desk.WidgetOf("Notes.txt") is null && !HostFileClipboard.Instance.HasFiles).ConfigureAwait(true);
             report.Expect(File.Exists(Path.Combine(desk.Key("Folder A"), "Notes.txt")) && !File.Exists(desk.Key("Notes.txt")) && !HostFileClipboard.Instance.HasFiles, "Paste on a folder moves the cut file into it, the clipboard empty after");
         }
 
@@ -189,7 +189,8 @@ internal static partial class DeskFilesCheck
         await desk.UntilAsync(() => desk.WidgetOf("Notes.txt") is null && File.Exists(Path.Combine(desk.Key("Folder A"), "Notes.txt"))).ConfigureAwait(true);
         report.Expect(File.Exists(Path.Combine(desk.Key("Folder A"), "Notes.txt")), "Ctrl+Z moves it back into its folder");
         await Desk.PressAsync(VirtualKey.Y, ctrl: true).ConfigureAwait(true);
-        await desk.UntilAsync(() => desk.WidgetOf("Notes.txt") is not null).ConfigureAwait(true);
+        // The icon stands at once; the shell's move ends a moment after.
+        await desk.UntilAsync(() => desk.WidgetOf("Notes.txt") is not null && File.Exists(desk.Key("Notes.txt"))).ConfigureAwait(true);
         report.Expect(File.Exists(desk.Key("Notes.txt")), "Ctrl+Y moves it onto the desktop again");
 
         // Into a fence, the keys being with one of its icons: it is that fence's.

@@ -127,9 +127,6 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
     /// </summary>
     public int ItemCount => Paths.Count > 0 ? Paths.Count : VirtualFiles > 0 ? VirtualFiles : Urls.Count;
 
-    /// <summary>Whether the drag carries anything at all a widget or the desktop could take.</summary>
-    public bool IsEmpty => Content == DropContent.None;
-
     public DropContent Content =>
         (Paths.Count > 0 ? DropContent.Files : DropContent.None)
         | (VirtualFiles > 0 ? DropContent.VirtualFiles : DropContent.None)

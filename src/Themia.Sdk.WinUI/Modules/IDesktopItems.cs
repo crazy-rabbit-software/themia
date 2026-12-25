@@ -154,6 +154,12 @@ public interface IDesktopItems
     /// <summary>[S-5512] The cached icon for <paramref name="item"/> at <paramref name="pixels"/> (physical), if there is one (no extraction).</summary>
     bool TryIcon(DesktopItem item, int pixels, out ImageSource? image);
 
+    /// <summary>
+    /// [S-23741] The thumbnail of a file's contents (a photo, a video's frame, a document's first page) with its overlay, as Explorer's
+    /// desktop shows it in the icon's place; null when it has none. Once found, <see cref="TryIcon"/> and <see cref="IconAsync"/> give it.
+    /// </summary>
+    Task<ImageSource?> PictureAsync(DesktopItem item, int pixels);
+
     /// <summary>[S-5512] The shell's icon with its overlay (a share, a sync engine's state; never the shortcut arrow, WR-104), [S-21750] an own icon's as the desktop draws it, or null.</summary>
     Task<ImageSource?> IconAsync(DesktopItem item, int pixels);
 }

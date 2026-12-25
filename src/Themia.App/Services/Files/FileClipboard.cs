@@ -107,6 +107,8 @@ internal static unsafe partial class FileClipboard
             return null;
         }
 
+        // Before the data: a clipboard changed in between is then another one, and stays.
+        var sequence = Sequence();
         nint data;
         var hr = GetData(&data);
 
@@ -121,7 +123,7 @@ internal static unsafe partial class FileClipboard
         var effect = DragDropInterop.ReadPreferredEffect(data);
         var virtualFiles = paths.Count == 0 ? DragDropInterop.ReadVirtualFiles(data).Count : 0;
 
-        return new FileClipboardContent(paths, effect, virtualFiles);
+        return new FileClipboardContent(paths, effect, virtualFiles, sequence);
     }
 
     /// <summary>[S-1332] Save the clipboard's virtual files (an attachment copied in Outlook) into <paramref name="destination"/>.</summary>
@@ -145,11 +147,13 @@ internal static unsafe partial class FileClipboard
 
     /// <summary>
     /// A cut was pasted (here, as a move): Explorer empties the clipboard after a cut-paste, so this
-    /// does too, and the dims end.
+    /// does too, and the dims end. [S-23746] Only the clipboard <paramref name="pasted"/> was read from: what the user copied
+    /// while the files moved is theirs.
     /// </summary>
-    public static void CompleteCut()
+    public static void CompleteCut(FileClipboardContent pasted)
     {
-        if (Cut.Count == 0)
+        ArgumentNullException.ThrowIfNull(pasted);
+        if (Sequence() != pasted.Sequence)
         {
             return;
         }

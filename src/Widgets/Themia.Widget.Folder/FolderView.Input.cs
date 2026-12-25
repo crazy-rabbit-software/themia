@@ -366,7 +366,7 @@ internal partial class FolderView
                 OpenSelection();
                 return true;
 
-            case WidgetKey.Delete:
+            case WidgetKey.Delete or WidgetKey.DeleteFile:
                 DeleteOrRemove();
                 return true;
 

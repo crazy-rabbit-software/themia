@@ -134,5 +134,7 @@ internal sealed partial class IconPageView
         public bool TryIcon(DesktopItem item, int pixels, out ImageSource? image) => desk.TryIcon(item, pixels, out image);
 
         public Task<ImageSource?> IconAsync(DesktopItem item, int pixels) => page._commands.Icon(item, pixels);
+
+        public Task<ImageSource?> PictureAsync(DesktopItem item, int pixels) => desk.PictureAsync(item, pixels);
     }
 }
