@@ -619,7 +619,7 @@ App's `KitMenu.Entries` turns those into `ItemMenuEntry`s. Nothing else builds a
 | Toggle | first group, a check line | no (toggles never go to the row) | Space | Space, the lead's own click |
 | Rename | edit group | `QuickCommand.Rename` | F2 | F2 |
 | Delete | last group | `QuickCommand.Delete`, danger | Delete | Delete |
-| Refresh | the widget's, never an item's: in the bar of every menu of the widget, put there by `ItemMenu` ([S-23693]) | yes | none | none |
+| Refresh | of every widget shown ([S-23824]), never an item's: in the bar of every menu of the widget, put there by `ItemMenu` ([S-23693]) | yes | none | none |
 
 Menus never change how a widget looks ([S-1746]): there is no `KitActionKind` for a view, sort,
 column or "show" switch, so a spec cannot express one. The Menu key and Shift+F10 open the
@@ -1134,6 +1134,8 @@ subclass or a branch per service.
   cadence, blockedUntil)`; one shared ticker subscription at a minute; `SyncSchedule` backs off with the
   shared `Backoff`, wakes on `SyncHost.NetworkAvailable`, goes now on Refresh unless the entry's
   bucket is blocked.
+- **One Refresh:** the user's Refresh on any widget runs every shown widget's own as one round ([S-23824]): a source is
+  asked once, not at all where it answered seconds ago. A source outside the sync engine asks `RefreshRound.Asks(this)` first.
 - **Single-flight:** one fetch per entry at a time (`SyncSchedule.Busy`); a Refresh while one is out
   joins it. A query's earlier steps are entries of their own, shared by every query that needs
   them. Token refresh is already single-flight in `AccountService`.

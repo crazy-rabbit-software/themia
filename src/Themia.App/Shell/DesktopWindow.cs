@@ -522,6 +522,12 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
 
     public void RequestCopy(WidgetCard card) => _host.CopySelected();
 
+    /// <inheritdoc/>
+    public void RequestRefresh(WidgetCard card) => _host.RefreshWidgets(card);
+
+    /// <summary>[S-23824] The cards the display shows now.</summary>
+    internal IEnumerable<WidgetCard> ShownCards => _cards.Where(c => c.Visibility == Microsoft.UI.Xaml.Visibility.Visible);
+
     public void RequestCut(WidgetCard card) => _host.CutSelected();
 
     public void RequestPaste() => _host.Paste();

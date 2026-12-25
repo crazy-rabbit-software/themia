@@ -338,4 +338,109 @@ public sealed class SyncEngineTests
         Assert.Equal(FetchStatus.Loading, entry.Schedule.Status);
         Assert.False(entry.Schedule.Busy);
     }
+
+    // ---- [S-23824] one Refresh of every widget ------------------------------------------------------
+
+    private static IReadOnlyList<(string Widget, Task Done)> Round(params (string Widget, Action Refresh)[] widgets)
+        => RefreshRound.Run(widgets, (widget, ex) => Assert.Fail($"{widget}: {ex}"));
+
+    private SyncEngine<Item> Synced(params string[] keys)
+    {
+        var engine = Engine();
+        engine.Reconcile(() =>
+        {
+            foreach (var key in keys)
+            {
+                engine.Entries.Want(key, () => Make(key));
+            }
+        });
+        _runs.Clear();
+        _now = Start + TimeSpan.FromMinutes(1);
+        return engine;
+    }
+
+    [Fact]
+    public async Task S23824_a_source_two_widgets_read_is_asked_once_and_both_wait_for_it()
+    {
+        using var engine = Synced("a", "b");
+        var out_ = new TaskCompletionSource<SyncRun>();
+        Answer("a", _ => out_.Task);
+
+        var round = Round(
+            ("one", () => engine.Force([engine.Entries.Find("a")!])),
+            ("two", () => engine.Force([engine.Entries.Find("a")!, engine.Entries.Find("b")!])),
+            ("three", () => engine.Force([engine.Entries.Find("b")!])));
+
+        Assert.Equal([("a", true), ("b", true)], _runs);
+        Assert.Equal([false, false, true], round.Select(w => w.Done.IsCompleted));
+
+        out_.SetResult(SyncRun.Ok);
+        await Task.WhenAll(round.Select(w => w.Done)).WaitAsync(Guard);
+        Assert.Equal(2, _runs.Count); // no second run of "a" follows the first
+    }
+
+    [Fact]
+    public void S23824_a_source_in_trouble_goes_first_its_back_off_over()
+    {
+        using var engine = Engine();
+        Answer("b", _ => Task.FromResult(new SyncRun(FetchStatus.Unreachable, "down")));
+        engine.Reconcile(() =>
+        {
+            engine.Entries.Want("a", () => Make("a"));
+            engine.Entries.Want("b", () => Make("b"));
+        });
+        _runs.Clear();
+        _now = Start + RefreshRound.JustNow;
+
+        Round(("one", () => engine.Force([engine.Entries.Find("a")!])), ("two", () => engine.Force([engine.Entries.Find("b")!])));
+
+        Assert.Equal([("b", true), ("a", true)], _runs);
+    }
+
+    [Fact]
+    public void S23824_a_source_that_answered_seconds_ago_is_left_unless_it_is_in_trouble()
+    {
+        using var engine = Engine();
+        Answer("b", _ => Task.FromResult(new SyncRun(FetchStatus.BadResponse, "500")));
+        engine.Reconcile(() =>
+        {
+            engine.Entries.Want("a", () => Make("a"));
+            engine.Entries.Want("b", () => Make("b"));
+        });
+        _runs.Clear();
+        _now = Start + TimeSpan.FromSeconds(3);
+
+        Round(("one", () => engine.Force([engine.Entries.Find("a")!, engine.Entries.Find("b")!])));
+
+        Assert.Equal([("b", true)], _runs);
+    }
+
+    [Fact]
+    public void S23824_a_service_that_said_slow_down_is_not_asked()
+    {
+        using var engine = Engine();
+        Answer("a", _ => Task.FromResult(new SyncRun(FetchStatus.RateLimited, "429", Start + TimeSpan.FromHours(1))));
+        engine.Reconcile(() => engine.Entries.Want("a", () => Make("a")));
+        _runs.Clear();
+        _now = Start + TimeSpan.FromMinutes(5);
+
+        Round(("one", () => engine.Force([engine.Entries.Find("a")!])));
+
+        Assert.Empty(_runs);
+    }
+
+    [Fact]
+    public void S23824_a_widget_that_throws_stops_no_other_and_the_round_is_over()
+    {
+        using var engine = Synced("a");
+        var failed = new List<string>();
+
+        RefreshRound.Run<string>([("bad", () => throw new InvalidOperationException("boom")), ("good", () => engine.Force([engine.Entries.Find("a")!]))], (widget, _) => failed.Add(widget));
+
+        Assert.Equal(["bad"], failed);
+        Assert.Equal([("a", true)], _runs);
+        var source = new object();
+        Assert.True(RefreshRound.Asks(source));
+        Assert.True(RefreshRound.Asks(source)); // outside a round every ask goes through
+    }
 }

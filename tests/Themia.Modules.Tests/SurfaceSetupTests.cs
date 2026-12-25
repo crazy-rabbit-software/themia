@@ -15,6 +15,8 @@ public sealed class SurfaceSetupTests
 
         public void RequestTextInput(bool wanted) => Calls++;
 
+        public void RequestRefresh() => Calls++;
+
         public void SetHidden(bool hidden) => Calls++;
     }
 

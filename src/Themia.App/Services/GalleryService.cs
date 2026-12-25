@@ -92,6 +92,12 @@ internal sealed class GalleryService : IGalleries, IDisposable
     /// <summary>[S-773] "Refresh images": read the source now, past the web cache's freshness.</summary>
     internal void Refresh(Source source)
     {
+        // [S-23824] Once in the Refresh of every widget.
+        if (!Themia.Core.Sync.RefreshRound.Asks(source))
+        {
+            return;
+        }
+
         if (!_disposed && !source.Closed)
         {
             Read(source, GalleryRefresh.Forced);

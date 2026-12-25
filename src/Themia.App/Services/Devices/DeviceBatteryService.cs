@@ -88,7 +88,14 @@ internal sealed class DeviceBatteryService : IDeviceBatteries
         return listener;
     }
 
-    public void Refresh() => Read(full: true);
+    public void Refresh()
+    {
+        // [S-23824] Once in the Refresh of every widget.
+        if (Themia.Core.Sync.RefreshRound.Asks(this))
+        {
+            Read(full: true);
+        }
+    }
 
     /// <summary>Read now; a read already out is followed by one more (full if either asked for it).</summary>
     private void Read(bool full)

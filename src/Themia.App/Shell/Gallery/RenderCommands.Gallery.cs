@@ -39,6 +39,7 @@ internal static partial class RenderCommands
         // pages
         EditBarRender.Command,
         EditBarRender.Typing,
+        RefreshCheck.Command,
         IconPickerRender.Command,
         ViewBarRender.Command,
         MenuRender.Command,

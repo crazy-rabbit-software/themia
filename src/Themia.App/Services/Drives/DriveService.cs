@@ -87,6 +87,12 @@ internal sealed class DriveService : IDrives
     /// <summary>Walk again now (Refresh on a card's menu, a device change). A walk already out is followed by one more.</summary>
     public void Refresh()
     {
+        // [S-23824] Once in the Refresh of every widget.
+        if (!Themia.Core.Sync.RefreshRound.Asks(this, () => _walk))
+        {
+            return;
+        }
+
         if (_watchers.Count == 0)
         {
             return;
@@ -99,8 +105,11 @@ internal sealed class DriveService : IDrives
         }
 
         _walking = true;
-        _ = WalkAsync();
+        _walk = WalkAsync();
     }
+
+    /// <summary>The walk that is out, or the last one.</summary>
+    private Task? _walk;
 
     private async Task WalkAsync()
     {

@@ -612,7 +612,7 @@ internal partial class FolderView
                 _ = PasteAsync(here);
                 break;
             case FileCommand.Refresh:
-                _source.Refresh();
+                _surface?.RequestRefresh();
                 break;
             case FileCommand.CopyAsPath:
                 FileMenuEntries.CopyAsPath([here]);

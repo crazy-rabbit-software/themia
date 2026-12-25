@@ -277,7 +277,7 @@ internal sealed class ServiceSync : IServiceSources, IDisposable
             if (refresh)
             {
                 owner._entries.Force(Interest, DateTimeOffset.UtcNow);
-                owner._engine.Poll();
+                Themia.Core.Sync.RefreshRound.Then(owner._engine, owner._engine.Poll);
             }
         }
 
