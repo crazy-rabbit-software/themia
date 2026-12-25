@@ -3,6 +3,7 @@ using Themia.Core.Office;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -229,13 +230,15 @@ public static class ContactLayout
             }
         }
 
-        /// <summary>No name is whole: the icon of what a click does, over the margins where they are most of the card; with nothing to do the name's first letters.</summary>
+        /// <summary>No name is whole within the margins: over them where it is whole there, else the icon of what a click does, "--" with nothing to do.</summary>
         private void Least(string said, TypeStep step)
         {
             var way = _facts.Email is { Works: true } mail ? mail : _facts.Phone is { Works: true } phone ? phone : null;
             var (wide, high) = (_room.Width, _room.Height - _room.Bar);
-            if (way is null || _w >= CardForms.Of(80))
+            var whole = Fits(said, step, wide - (2 * FamilySpace.S1)) && high >= High(FamilyType.Caption);
+            if (way is null || whole || _w >= CardForms.Of(80))
             {
+                said = whole || _w >= CardForms.Of(80) ? said : MessageLayout.Unsaid;
                 var line = Math.Min(high, High(step));
                 Spots.Add(new ContactSpot(ContactSlot.Name, new GraphBox(1, Math.Floor((high - line) / 2), Math.Max(1, Math.Floor(wide - 2)), line)) { Text = said, Step = step, Middle = true });
                 return;

@@ -115,6 +115,15 @@ public sealed class ContactLayoutTests
     }
 
     [Fact]
+    public void S23671_the_least_card_is_a_whole_name_an_icon_or_a_dash_never_a_cut_name()
+    {
+        Assert.Equal(["Ana Silva"], Says("ana", 100, 30));
+        Assert.Equal([ContactSlot.Glyph], Fit("ana", 20, 20).Select(s => s.Slot));
+        Assert.Equal(["--"], Says("bare", 20, 20));
+        Assert.Equal(["Kira"], Says("bare", 60, 60));
+    }
+
+    [Fact]
     public void S23671_the_mark_in_the_corner_takes_its_room_from_the_first_line_alone()
     {
         var spots = ContactLayout.Fit(Of("ana"), new MeterRoom(300, 130, 0), Wide, ContactLayout.MarkRoom(300));

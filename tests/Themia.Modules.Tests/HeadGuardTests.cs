@@ -92,13 +92,15 @@ public partial class HeadGuardTests
     [Fact]
     public void S20295_a_list_without_a_search_says_so_in_one_line()
     {
+        // A view with its parts (BluetoothView.*.cs): a module may hold a list that searches beside a card that does not.
         var quiet = RepoFiles.WidgetModules()
-            .Where(m => RepoFiles.CSharp(m).Select(File.ReadAllText).Any(s => s.Contains("Head.Searchable = false", StringComparison.Ordinal)))
+            .SelectMany(m => RepoFiles.CSharp(m).GroupBy(f => Path.GetFileName(f).Split('.')[0], f => File.ReadAllText(f), (name, texts) => (Name: name, Texts: texts.ToList())))
+            .Where(v => v.Texts.Any(s => s.Contains("Head.Searchable = false", StringComparison.Ordinal)))
             .ToList();
-        Assert.Contains(quiet, m => m.EndsWith("Bluetooth", StringComparison.Ordinal));
+        Assert.Contains(quiet, v => v.Name.StartsWith("Bluetooth", StringComparison.Ordinal));
 
         // It listens to no search then: a handler would never hear one.
-        Assert.All(quiet, m => Assert.DoesNotContain(RepoFiles.CSharp(m).Select(File.ReadAllText), s => s.Contains("Head.Searched +=", StringComparison.Ordinal)));
+        Assert.All(quiet, v => Assert.DoesNotContain(v.Texts, s => s.Contains("Head.Searched +=", StringComparison.Ordinal)));
     }
 
     [System.Text.RegularExpressions.GeneratedRegex(@"\bHeadView\s+_\w+\s*(=|;)")]
