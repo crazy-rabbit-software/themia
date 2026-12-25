@@ -72,7 +72,10 @@ public sealed class ConfigCloneTests
     private static IEnumerable<PropertyInfo> Settings(Type type)
         => type.GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => p is { CanRead: true, CanWrite: true } && p.SetMethod!.IsPublic && p.GetIndexParameters().Length == 0
-                && p.GetCustomAttribute<JsonIgnoreAttribute>() is not { Condition: JsonIgnoreCondition.Always });
+                && !IsOwnId(p) && p.GetCustomAttribute<JsonIgnoreAttribute>() is not { Condition: JsonIgnoreCondition.Always });
+
+    /// <summary>[S-1411] A desktop icon's id is its own: a copy gets a new one.</summary>
+    private static bool IsOwnId(PropertyInfo setting) => setting is { Name: "ItemId", DeclaringType.Name: "DesktopItemConfig" };
 
     /// <summary>The setting as text, its nested ids left out: a copy's are fresh ([S-1411]).</summary>
     private static string Stored(PropertyInfo setting, WidgetConfig config)

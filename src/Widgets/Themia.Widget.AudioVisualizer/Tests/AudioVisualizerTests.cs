@@ -46,10 +46,6 @@ public class AudioVisualizerTests
         Assert.DoesNotContain(saved, ((IStyled)new AudioVisualizerConfig()).Styles.Select(s => s.Name));
     }
 
-    [Fact]
-    public void S21336_a_clone_keeps_whether_it_says_what_plays()
-        => Assert.Equal([VisualizerPart.Playing], ((AudioVisualizerConfig)new AudioVisualizerConfig { HiddenParts = [VisualizerPart.Playing] }.Clone()).HiddenParts);
-
     // ---- the graph -----------------------------------------------------------------------------------
 
     [Fact]

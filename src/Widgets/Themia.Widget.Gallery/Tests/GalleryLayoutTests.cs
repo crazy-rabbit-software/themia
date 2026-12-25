@@ -218,24 +218,6 @@ public class GalleryLayoutTests
 
     // ---- the config --------------------------------------------------------------------------------------
 
-    [Fact]
-    public void S760_clone_carries_the_source_settings()
-    {
-        var config = new GalleryConfig
-        {
-            Source = GallerySource.File,
-            FilePath = @"C:\Pictures\a.jpg",
-            Style = GalleryStyle.Grid,
-        };
-
-        var clone = (GalleryConfig)config.Clone();
-
-        Assert.Equal(GallerySource.File, clone.Source);
-        Assert.Equal(@"C:\Pictures\a.jpg", clone.FilePath);
-        Assert.Equal(GalleryStyle.Grid, clone.Style);
-        Assert.True(clone.IsSingleSource);
-    }
-
     [Theory]
     [InlineData(0, 1)]
     [InlineData(-5, 1)]
