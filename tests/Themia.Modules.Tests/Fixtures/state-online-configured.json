@@ -85,6 +85,7 @@
               "rolledUp": false,
               "title": ""
             },
+            "style": "gauge",
             "scale": "Us",
             "latitude": 40.7128,
             "longitude": -74.006,

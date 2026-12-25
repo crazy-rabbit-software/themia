@@ -2,6 +2,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Themia.Sdk.Bases.Gauge;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Kit;
@@ -16,6 +17,7 @@ internal sealed partial class MeterArchView : Canvas
 {
     private readonly List<Stretch> _stretches = [];
     private MeterArch? _shown;
+    private Border? _point;
 
     public MeterArchView()
     {
@@ -34,13 +36,14 @@ internal sealed partial class MeterArchView : Canvas
         {
             Children.Clear();
             _stretches.Clear();
+            _point = null;
         }
 
         _shown = arch;
         var at = 0;
         foreach (var stretch in MeterArches.Track(arch, FamilyShape.Stroke))
         {
-            Next(at++, arch).Show(new(arch, stretch, stretch.Role ?? ColourRole.Track, stretch.Role is null ? 1 : GaugeLayout.SegmentTone));
+            Next(at++, arch).Show(new(arch, stretch, stretch.Role ?? ColourRole.Track, stretch.Role is null || stretch.Lit ? 1 : GaugeLayout.SegmentTone));
         }
 
         foreach (var stretch in MeterArches.Value(arch, FamilyShape.Stroke))
@@ -53,6 +56,30 @@ internal sealed partial class MeterArchView : Canvas
             Children.RemoveAt(_stretches.Count - 1);
             _stretches.RemoveAt(_stretches.Count - 1);
         }
+
+        Mark(MeterArches.Point(arch), arch.Straight ? 0 : MeterArches.Ring);
+    }
+
+    /// <summary>[S-23390] The point of a scale, over all of it; it is moved, never made again.</summary>
+    private void Mark(GraphBox? at, double ring)
+    {
+        if (at is not { } box)
+        {
+            _point?.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        if (_point is null)
+        {
+            _point = new Border { Background = Family.Brush(ColourRole.TextPrimary), BorderBrush = Family.Brush(ColourRole.TextOnAccent), BackgroundSizing = BackgroundSizing.InnerBorderEdge };
+            Children.Add(_point);
+        }
+
+        _point.Visibility = Visibility.Visible;
+        (_point.Width, _point.Height, _point.CornerRadius) = (box.Width, box.Height, new CornerRadius(Math.Min(box.Width, box.Height) / 2));
+        _point.BorderThickness = new Thickness(ring);
+        SetLeft(_point, box.X);
+        SetTop(_point, box.Y);
     }
 
     private Stretch Next(int at, MeterArch arch)
@@ -61,7 +88,9 @@ internal sealed partial class MeterArchView : Canvas
         {
             Stretch made = arch.Straight ? new Piece() : new Bend();
             _stretches.Add(made);
-            Children.Add(made.Element);
+
+            // Under the point, which stays the last.
+            Children.Insert(_stretches.Count - 1, made.Element);
         }
 
         return _stretches[at];

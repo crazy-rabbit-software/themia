@@ -14,7 +14,8 @@ public static class AirIndexFacts
     public static IReadOnlyList<string> Titles(Locale locale) => [AirQualityStr.Online_Air_Label.Text(locale), AirQualityStr.Online_Air_Short.Text(locale)];
 
     /// <param name="stale">Since when an old reading holds; null: it is a new one.</param>
-    public static MeterFacts Of(Locale locale, AirQualityScale scale, double index, TimeOnly? stale = null)
+    /// <param name="gauge">[S-23391] Its scale is the gauge's band, not the bar.</param>
+    public static MeterFacts Of(Locale locale, AirQualityScale scale, double index, TimeOnly? stale = null, bool gauge = false)
     {
         var titles = Titles(locale);
         var read = Math.Round(index, MidpointRounding.AwayFromZero);
@@ -26,7 +27,7 @@ public static class AirIndexFacts
             ShortTitles = [.. titles.Skip(1)],
             Role = stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary,
             Detail = new MeterWord(Word(band), Held: Enum.GetValues<AirBand>().Select(Word).MaxBy(static w => w.Length)),
-            Picture = FactMeter.Level(FactSegments.Air(locale, scale, index)),
+            Picture = FactMeter.Level(FactSegments.Air(locale, scale, index), gauge),
             Stale = stale is { } at ? AnswerSay.From(locale, at) : null,
             StaleShort = stale is { } then ? LocaleFormat.Time(locale, then) : string.Empty,
             Tooltip = $"{titles[0]}: {FactLevels.AirWords(locale, scale)[(int)band]}, {figure}\n{(scale == AirQualityScale.Us ? AirQualityStr.Online_Air_Index_Us : AirQualityStr.Online_Air_Index_Eu).Text(locale)}",

@@ -35,7 +35,7 @@ internal sealed partial class AirQualityView : IWidgetSample
     /// <summary>The sample place, <paramref name="reading"/> held as the feed's answer.</summary>
     internal void HoldSample(Fetched<AirReading>? reading, FetchStatus status)
     {
-        _config = new AirQualityConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName, Scale = _config.Scale };
+        _config = new AirQualityConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName, Scale = _config.Scale, Style = _config.Style };
         _feed.Preview(reading, status);
     }
 }

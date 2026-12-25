@@ -104,8 +104,40 @@ public sealed class AirQualityTests
     }
 
     [Fact]
-    public void S21239_it_has_one_look_and_offers_no_choice()
-        => Assert.Empty(WidgetStyles.For(new Themia.Sdk.WidgetId("airQuality")));
+    public void S23391_it_is_a_bar_or_a_gauge_the_bar_on_a_new_card()
+    {
+        Assert.Equal(["bar", "gauge"], WidgetStyles.For(new Themia.Sdk.WidgetId("airQuality")).Select(s => s.Name));
+        var config = new AirQualityConfig();
+        Assert.Equal(MeterStyle.Bar, config.Style);
+        config.Style = MeterStyle.Gauge;
+        Assert.Equal(MeterStyle.Gauge, ((AirQualityConfig)config.Clone()).Style);
+        Assert.Empty(config.Repair());
+
+        // The system widgets' other styles are not this one's.
+        config.Style = MeterStyle.Bars;
+        Assert.Single(config.Repair());
+        Assert.Equal(MeterStyle.Bar, config.Style);
+    }
+
+    [Theory]
+    [InlineData(20, 0)]
+    [InlineData(20.4, 0)]
+    [InlineData(21, 1)]
+    [InlineData(92, 4)]
+    [InlineData(400, 5)]
+    public void S23390_the_band_the_title_bar_names_is_the_lit_one(double index, int band)
+    {
+        foreach (var gauge in new[] { false, true })
+        {
+            var facts = AirIndexFacts.Of(Locale.En, AirQualityScale.European, index, gauge: gauge);
+            Assert.Equal(band, Assert.IsType<MeterLevel>(facts.Picture).Held);
+            var arch = Assert.Single(MeterLayout.Fit(facts, MeterWalk.Room(300, 160, facts: facts), MeterWalk.Ruler).Parts.OfType<MeterArch>());
+            Assert.Equal(!gauge, arch.Straight);
+            Assert.Equal(6, MeterArches.Track(arch, 2).Select(s => s.Role).Distinct().Count());
+            Assert.Equal([arch.Regions[band].Role], MeterArches.Track(arch, 2).Where(s => s.Lit).Select(s => s.Role).Distinct());
+            Assert.Empty(MeterArches.Value(arch, 2));
+        }
+    }
 
     [Theory]
     [InlineData(AirQualityScale.European, 0, 0.0)]

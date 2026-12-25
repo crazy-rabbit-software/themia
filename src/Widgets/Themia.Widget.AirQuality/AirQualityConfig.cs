@@ -10,9 +10,9 @@ namespace Themia.Core.Model;
 /// <summary>
 /// [S-5100] The air quality index at a place. A weather-family widget: the same place picker and
 /// the same header rule ([S-728]), so it derives from <see cref="WeatherConfig"/>; the sync tells the
-/// kinds apart ([S-5101]). It has one look, so it is no <see cref="IStyled"/> kind ([S-21239]).
+/// kinds apart ([S-5101]).
 /// </summary>
-public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
+public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded, IMeterStyle
 {
     /// <summary>[S-20393] The air's readings are the Copernicus service's, handed out by Open-Meteo: both ask to be credited.</summary>
     [JsonIgnore]
@@ -39,12 +39,19 @@ public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
     /// <summary>[S-22601] Its title bar, the lists' own.</summary>
     public HeadConfig Head { get; set; } = new();
 
+    /// <summary>[S-23391] Its scale as the thick bar, or as the gauge round the card (WR-220).</summary>
+    public MeterStyle Style { get; set; } = MeterStyle.Bar;
+
+    IReadOnlyList<StyleOption> IStyled.Styles => Offered;
+
+    private static readonly IReadOnlyList<StyleOption> Offered = [.. new[] { MeterStyle.Bar, MeterStyle.Gauge }.Select(style => MeterStyles.All.First(o => o.Value == (int)style))];
+
     /// <summary>[S-5103] Auto picks by the place, not by the user's region: the index is about the air there.</summary>
     public AirQualityScale Scale { get; set; } = AirQualityScale.Auto;
 
     public override WidgetConfig Clone()
     {
-        var copy = new AirQualityConfig { Scale = Scale, Head = Head.Clone() };
+        var copy = new AirQualityConfig { Scale = Scale, Style = Style, Head = Head.Clone() };
         CopyTo(copy);
         return copy;
     }
@@ -52,6 +59,12 @@ public sealed class AirQualityConfig : WeatherConfig, IInterests, IHeaded
     public override IReadOnlyList<string> Repair()
     {
         List<string> said = [.. base.Repair(), .. RollUps.Repair(this, "air quality")];
+        if (Style is not (MeterStyle.Bar or MeterStyle.Gauge))
+        {
+            said.Add($"air quality: style {Style} is not offered; {MeterStyle.Bar}");
+            Style = MeterStyle.Bar;
+        }
+
         if (!Enum.IsDefined(Scale))
         {
             said.Add($"air quality: index {(int)Scale} is not one; Auto");
