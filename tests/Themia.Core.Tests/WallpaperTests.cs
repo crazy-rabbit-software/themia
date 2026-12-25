@@ -106,6 +106,16 @@ public sealed class WallpaperTests
     }
 
     [Fact]
+    public void S23909_an_image_as_large_as_the_picture_is_made_into_it_where_it_lies()
+    {
+        var image = Pixels(2, 1, (0, 0, 0, 0), (7, 8, 9, 255));
+        var picture = WallpaperLayout.Compose(2, 1, new RgbColor(10, 20, 30), new WallpaperPlan(0, 0, 2, 1, false), image);
+        Assert.Same(image, picture.Pixels);
+        Assert.Equal(new byte[] { 30, 20, 10, 255 }, picture.Pixels[..4]);
+        Assert.Equal(255, picture.Pixels[7]);
+    }
+
+    [Fact]
     public void S2113_a_tile_repeats_both_ways_and_before_its_origin()
     {
         var image = Pixels(2, 1, (1, 1, 1, 255), (2, 2, 2, 255));
