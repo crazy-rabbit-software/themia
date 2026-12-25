@@ -1,5 +1,6 @@
 using System.Reflection;
 using Themia.App.Shell;
+using Themia.Core.Desktop;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Motion;
@@ -97,7 +98,7 @@ public sealed partial class SettingsMenuTests
     /// <summary>Every section builder's lines, as the pages group them ([S-2300]): the lines found by their keys' paths.</summary>
     private static IReadOnlyList<SettingsLine> Root(FakeHost host) =>
     [
-        .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
+        .. SettingsMenu.General(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
         SettingsMenu.Motion(host),
         .. SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.Uninstall(host), SettingsMenu.Versions(host), SettingsMenu.About(host),
     ];
@@ -221,52 +222,18 @@ public sealed partial class SettingsMenuTests
         var host = new FakeHost { Startup = new AutostartStatus(AutostartState.Off, AutostartProblem.Failed, "0x80070005") };
         var keys = SettingsMenu.General(host).Select(l => l.Key).ToArray();
         Assert.Equal(["startup", "startup/advice", "startup/detail", "language/display", "gameMode"], keys);
-        Assert.Equal(["desktopIconSize", "desktopIconLayout"], SettingsMenu.Desktop(host).Select(l => l.Key));
     }
 
     [Fact]
-    public void S5593_the_desktops_icon_size_is_one_choice_on_general_for_every_display()
+    public void S23643_the_desktop_icons_are_set_from_the_desktops_menu_alone_and_nothing_is_lost()
     {
-        var host = new FakeHost();
-        var line = At<SettingsChoice>(host, SettingsMenu.Keys.DesktopIconSize);
+        // Owner, 2026-12-25: "desktop icon settings should be removed from the general settings as they are already accessible via right click".
+        Assert.DoesNotContain(SettingsPages.Lines(SettingsPages.General(new FakeHost())), l => l.Key.StartsWith("desktop", StringComparison.OrdinalIgnoreCase));
 
-        Assert.Equal(["desktopIconSize/small", "desktopIconSize/medium", "desktopIconSize/large"], line.Options.Select(o => o.Key));
-        Assert.Equal([false, true, false], line.Options.Select(o => o.Holds));
-        Assert.Equal(Str.Desktop_Icons_Medium.Text(), line.Value);
-
-        line.Options[2].Pick();
-
-        Assert.Equal(Themia.Sdk.DesktopIconSize.Large, host.State.Preferences.DesktopIconSize);
-        Assert.Equal(Str.Desktop_Icons_Large.Text(), At<SettingsChoice>(host, SettingsMenu.Keys.DesktopIconSize).Value);
-    }
-
-    [Fact]
-    public void S13970_the_desktops_icon_layout_is_one_choice_beside_the_size_for_every_display()
-    {
-        var host = new FakeHost();
-        var line = At<SettingsChoice>(host, SettingsMenu.Keys.DesktopIconLayout);
-
-        Assert.Equal(["desktopIconLayout/below", "desktopIconLayout/beside", "desktopIconLayout/icononly"], line.Options.Select(o => o.Key));
-        Assert.Equal([true, false, false], line.Options.Select(o => o.Holds));
-        Assert.Equal(Str.Desktop_Icons_TextBelow.Text(), line.Value);
-        Assert.Equal(Str.Desktop_Icons_Layout.Text(), line.Text);
-
-        line.Options[2].Pick();
-
-        Assert.Equal(Themia.Sdk.DesktopIconLayout.IconOnly, host.State.Preferences.DesktopIconLayout);
-        Assert.Equal(Str.Desktop_Icons_IconOnly.Text(), At<SettingsChoice>(host, SettingsMenu.Keys.DesktopIconLayout).Value);
-
-        // The size is its own setting: the layout's choice leaves it.
-        Assert.Equal(Themia.Sdk.DesktopIconSize.Medium, host.State.Preferences.DesktopIconSize);
-    }
-
-    [Fact]
-    public void S5500_S5594_S5595_desktop_icons_holds_the_icon_size_and_layout_no_show_arrange_or_align_toggle()
-    {
-        var lines = SettingsMenu.Desktop(new FakeHost());
-
-        Assert.Empty(lines.OfType<SettingsToggle>());
-        Assert.Equal([SettingsMenu.Keys.DesktopIconSize, SettingsMenu.Keys.DesktopIconLayout], lines.Select(l => l.Key));
+        var view = DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: false, HasTerminal: false))
+            .Single(e => e.Group == DesktopMenuGroup.View).Children.Select(e => e.Command).ToList();
+        Assert.All(Enum.GetValues<Themia.Sdk.DesktopIconSize>(), size => Assert.Contains(view, c => c is { } line && DesktopBackground.SizeOf(line) == size));
+        Assert.All(Enum.GetValues<Themia.Sdk.DesktopIconLayout>(), layout => Assert.Contains(view, c => c is { } line && DesktopBackground.LayoutOf(line) == layout));
     }
 
     [Fact]

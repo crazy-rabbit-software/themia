@@ -112,12 +112,6 @@ public static partial class SettingsMenu
         public const string General = "general";
         public const string Startup = "startup";
 
-        /// <summary>[S-5593] The desktop's icon size.</summary>
-        public const string DesktopIconSize = "desktopIconSize";
-
-        /// <summary>[S-13970] The desktop's icon layout: text below, text beside, icon only.</summary>
-        public const string DesktopIconLayout = "desktopIconLayout";
-
         public const string GameMode = "gameMode";
         public const string Appearance = "appearance";
         public const string Motion = "motion";
@@ -129,9 +123,6 @@ public static partial class SettingsMenu
 
         /// <summary>[S-2312] "Add an account", the section of the ways to add one.</summary>
         public const string AddAccount = "accounts/add";
-
-        /// <summary>[S-2315] The desktop icons' section on the General tab.</summary>
-        public const string DesktopHeading = "desktop";
 
         /// <summary>[S-3536] The language Themia speaks.</summary>
         public const string Display = Language + "/display";

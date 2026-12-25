@@ -44,9 +44,9 @@ public sealed partial class SettingsMenuTests
         IEnumerable<SettingsLine> On(string tab) => page.Sections.Where(s => page.Tabs.Single(t => t.Key == tab).Sections.Contains(s.Key)).SelectMany(s => s.Lines);
 
         Assert.Equal(["General", "Licence", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
-        Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.DesktopHeading, SettingsMenu.Keys.Formats], page.Tabs[0].Sections);
+        Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.Formats], page.Tabs[0].Sections);
         Assert.Equal(
-            ["startup", "language/display", "gameMode", "desktopIconSize", "desktopIconLayout", "language/clock", "language/weekStart", "language/temperature"],
+            ["startup", "language/display", "gameMode", "language/clock", "language/weekStart", "language/temperature"],
             On(SettingsMenu.Keys.General).Select(l => l.Key));
         Assert.Equal([SettingsMenu.Keys.Backup], page.Tabs[2].Sections);
 
@@ -333,7 +333,7 @@ public sealed partial class SettingsMenuTests
             var host = world.Settings;
             SettingsLine[] roots =
             [
-                .. SettingsMenu.General(host), .. SettingsMenu.Desktop(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
+                .. SettingsMenu.General(host), SettingsMenu.Appearance(host), SettingsMenu.Accounts(host), SettingsMenu.Formats(host),
                 SettingsMenu.Motion(host), SettingsMenu.Backup(host), .. SettingsMenu.Pro(host), SettingsMenu.About(host),
             ];
             return roots.SelectMany(r => r is SettingsSubmenu s && !s.Page ? s.Lines : [r]).SelectMany(l => l is SettingsSubmenu { Card: true } c ? c.Lines : [l]);
