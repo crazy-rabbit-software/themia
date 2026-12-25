@@ -360,28 +360,73 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         (_answered, _phraseDrawn) = (words, null);
-        _phrase.Inlines.Clear();
-        _phrase.MinWidth = room;
+        if (_phrase.MinWidth != room)
+        {
+            _phrase.MinWidth = room;
+        }
+
         var slack = MeterLayout.Slack(words, held, static (text, step) => ItemRuler.Measure.Wide(text, MeterSteps.Of(step)));
+        List<(MeterRun Run, double Room)> pieces = [];
         for (var i = 0; i < words.Count; i++)
         {
             Free(slack[i].Before);
-            _phrase.Inlines.Add(Family.Run(MeterSteps.Of(words[i].Step), words[i].Role, words[i].Text));
+            pieces.Add((words[i], 0));
             Free(slack[i].After);
+        }
+
+        // [S-22623] The runs standing are written again while they are the same kind of runs: a reading a second makes none.
+        var same = ReferenceEquals(_runsType, FamilyLook.Type) && _runs.Count == pieces.Count
+            && _runs.Zip(pieces, static (stands, piece) => (stands.Said.Step, stands.Said.Role, stands.Room > 0) == (piece.Run.Step, piece.Run.Role, piece.Room > 0)).All(static s => s);
+        if (!same)
+        {
+            _phrase.Inlines.Clear();
+            _runs.Clear();
+            _runsType = FamilyLook.Type;
+        }
+
+        for (var i = 0; i < pieces.Count; i++)
+        {
+            var (said, free) = pieces[i];
+            var run = same ? _runs[i].Run : Family.Run(MeterSteps.Of(said.Step), said.Role, said.Text);
+            if (!same)
+            {
+                _phrase.Inlines.Add(run);
+            }
+            else if (_runs[i].Said.Text != said.Text)
+            {
+                run.Text = said.Text;
+            }
+
+            if (free > 0 && (!same || _runs[i].Room != free))
+            {
+                run.CharacterSpacing = (int)Math.Round((free - ItemRuler.Measure.Wide(Space, FamilyType.Caption)) * 1000 / run.FontSize);
+            }
+
+            if (same)
+            {
+                _runs[i] = (run, said, free);
+            }
+            else
+            {
+                _runs.Add((run, said, free));
+            }
+        }
+
+        // Room in a line of text: a space spread to its width.
+        void Free(double width)
+        {
+            if (width > 0)
+            {
+                pieces.Add((new MeterRun(Space, MeterStep.Caption, ColourRole.TextSecondary), width));
+            }
         }
     }
 
-    /// <summary>Room in a line of text: a space spread to <paramref name="width"/>.</summary>
-    private void Free(double width)
-    {
-        if (width > 0)
-        {
-            const string Space = "\u00a0";
-            var run = Family.Run(FamilyType.Caption, ColourRole.TextSecondary, Space);
-            run.CharacterSpacing = (int)Math.Round((width - ItemRuler.Measure.Wide(Space, FamilyType.Caption)) * 1000 / run.FontSize);
-            _phrase.Inlines.Add(run);
-        }
-    }
+    private const string Space = "\u00a0";
+
+    /// <summary>The answer's runs as they stand, with what each says and the room a space is spread to; none while a phrase stands in their place.</summary>
+    private readonly List<(Microsoft.UI.Xaml.Documents.Run Run, MeterRun Said, double Room)> _runs = [];
+    private object? _runsType;
 
     /// <summary>The phrase's wordings, fullest first, whether the last is a figure, and which stands now (-1: none).</summary>
     private IReadOnlyList<ItemFact> _wording = [];
@@ -405,6 +450,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         (_phraseDrawn, _answered) = (words, null);
         _phrase.MinWidth = 0;
         _phrase.Inlines.Clear();
+        _runs.Clear();
         foreach (var run in words.Runs)
         {
             _phrase.Inlines.Add(Family.Run(FamilyType.Caption with { SemiBold = run.Strong }, run.Role, run.Text));
@@ -1182,6 +1228,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-18800] The kit's status stands in the row before the search icon; the title ends before it.</summary>
     public void StatusRoom(double width)
     {
+        _told = null;
+
         // [S-20294] A hidden head takes no status: the list under it does.
         if (Visibility != Visibility.Visible)
         {
@@ -1206,6 +1254,18 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     private double _statusRoom;
+
+    /// <summary>[S-22623] Whether the status over the bar is drawn, told only when it changed: every measure searched the tree for it. Null: it spoke since.</summary>
+    private void Holds(bool holds)
+    {
+        if (_told != holds)
+        {
+            _told = holds;
+            KitStatus.Holds(this, holds);
+        }
+    }
+
+    private bool? _told;
 
     /// <summary>The status stands before the search, or where there is none before the row's end.</summary>
     private void StatusBefore() => KitStatus.Before(this, _search.Visibility == Visibility.Visible ? _search : _edge);
@@ -1480,7 +1540,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         var whole = line.Title && line.Type >= FamilyType.BodyStrong.FontSize && (line.Search || search <= 0) && shorter is null && roomy;
         _held = whole || _box is not null || (stale && !Marks(line));
-        KitStatus.Holds(this, _held);
+        Holds(_held);
         if (_statusRoom > 0)
         {
             StatusBefore();
@@ -1514,7 +1574,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         Shown(_edge, false);
         Shown(_chevron, chevron);
         _held = marks;
-        KitStatus.Holds(this, marks);
+        Holds(marks);
         if (_statusRoom > 0)
         {
             StatusBefore();
@@ -1578,8 +1638,24 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return 0;
         }
 
-        var copy = new TextBlock { Text = words, FontSize = _title.FontSize, FontWeight = _title.FontWeight, FontFamily = _title.FontFamily };
-        copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-        return copy.DesiredSize.Width;
+        // [S-22623] Kept while the type is the same: the bar is measured with every reading, its name stays.
+        if (!ReferenceEquals(_widthsType, FamilyLook.Type) || _widths.Count >= 64)
+        {
+            _widthsType = FamilyLook.Type;
+            _widths.Clear();
+        }
+
+        var size = _title.FontSize;
+        if (!_widths.TryGetValue((words, size), out var width))
+        {
+            var copy = new TextBlock { Text = words, FontSize = size, FontWeight = _title.FontWeight, FontFamily = _title.FontFamily };
+            copy.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+            _widths[(words, size)] = width = copy.DesiredSize.Width;
+        }
+
+        return width;
     }
+
+    private readonly Dictionary<(string Words, double Size), double> _widths = [];
+    private object? _widthsType;
 }

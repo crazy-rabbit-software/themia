@@ -1,19 +1,18 @@
+using System.Text;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
-using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Themia.Sdk.WinUI.Readings;
 
 /// <summary>[S-22604] The bars <see cref="MeterBars"/> lays, drawn in their field of the card: one shape a tone.</summary>
 internal sealed partial class MeterBarsView : Panel
 {
-    private readonly Dictionary<MeterTone, Path> _shapes = [];
+    private readonly Dictionary<MeterTone, DrawnPath> _shapes = [];
     private MeterFacts? _facts;
     private bool _bare;
     private MeterField _field;
@@ -25,12 +24,10 @@ internal sealed partial class MeterBarsView : Panel
         FlowDirection = FlowDirection.LeftToRight;
         foreach (var tone in Enum.GetValues<MeterTone>())
         {
-            var shape = new Path
-            {
-                Fill = Family.Brush(tone switch { MeterTone.Second => ColourRole.AccentSecond, MeterTone.Missed or MeterTone.Critical => ColourRole.Critical, MeterTone.Caution => ColourRole.Caution, _ => ColourRole.Accent }),
-            };
+            var shape = new DrawnPath();
+            shape.Shape.Fill = Family.Brush(tone switch { MeterTone.Second => ColourRole.AccentSecond, MeterTone.Missed or MeterTone.Critical => ColourRole.Critical, MeterTone.Caution => ColourRole.Caution, _ => ColourRole.Accent });
             _shapes[tone] = shape;
-            Children.Add(shape);
+            Children.Add(shape.Shape);
         }
     }
 
@@ -76,14 +73,17 @@ internal sealed partial class MeterBarsView : Panel
         var bars = _facts is not { } facts ? [] : MeterBars.Of(facts, Math.Max(0, width - (2 * _field.Side)), Math.Max(0, height - _field.Top - _field.Bottom));
         foreach (var (tone, shape) in _shapes)
         {
-            var geometry = new GeometryGroup { FillRule = FillRule.Nonzero };
-            foreach (var bar in bars.Where(b => b.Tone == tone).Select(b => b with { X = b.X + _field.Side, Top = b.Top + _field.Top, Bottom = b.Bottom + _field.Top }))
+            var outline = new StringBuilder();
+            foreach (var bar in bars)
             {
-                geometry.Children.Add(new RectangleGeometry { Rect = new Rect(bar.X, bar.Top, bar.Width, bar.Bottom - bar.Top) });
+                if (bar.Tone == tone)
+                {
+                    DrawnPath.Rectangle(outline, bar.X + _field.Side, bar.Top + _field.Top, bar.Width, bar.Bottom - bar.Top);
+                }
             }
 
-            shape.Opacity = MeterBars.Strength(tone, _bare);
-            shape.Data = geometry;
+            shape.Shape.Opacity = MeterBars.Strength(tone, _bare);
+            shape.Show(outline.ToString());
         }
     }
 }

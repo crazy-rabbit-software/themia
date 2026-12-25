@@ -456,7 +456,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             _service?.Refresh(feed, _config.RefreshInterval, force: false);
         }
 
-        Render();
+        Render(quiet: true);
     }
 
     private void Refresh()
@@ -484,7 +484,7 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             _listNames = Names(lists);
         }
 
-        Render();
+        Render(quiet: true);
     }
 
     private static Dictionary<string, string> Names(IReadOnlyList<TaskListInfo> lists)
@@ -552,7 +552,11 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
         return TaskRules.ApplyOrder(tasks, TaskRules.CleanOrder(_config.TaskOrder), t => t.Id, _config.NewOnTop);
     }
 
-    private void Render()
+    /// <summary>[S-22621] What the list was last drawn from.</summary>
+    private (IReadOnlyList<TaskItem> Rows, IReadOnlyList<TaskItem> All, DateOnly Today, string Names, bool CanAdd)? _drawn;
+
+    /// <param name="quiet">[S-22621] A tick or a sync spoke, no hand and no setting: the same tasks as last time are drawn already.</param>
+    private void Render(bool quiet = false)
     {
         if (_detached)
         {
@@ -584,9 +588,17 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
             return;
         }
 
+        var plan = Plan(rows.Count);
+        var names = string.Join('\n', _listNames.Select(n => n.Key + '\t' + n.Value));
+        if (quiet && rows.Count > 0 && _screen == ListShown && _drawn is { } drawn && drawn.Today == today && drawn.Names == names && drawn.CanAdd == CanAdd
+            && plan == _drawnPlan && drawn.Rows.SequenceEqual(rows) && drawn.All.SequenceEqual(all!))
+        {
+            return;
+        }
+
+        _drawn = (rows, all!, today, names, CanAdd);
         _screen = ListShown;
         _displayed = rows;
-        var plan = Plan(rows.Count);
         _drawnPlan = plan;
         var items = Items(rows, today, plan);
         _list.Show(items, plan, _area, DateTimeOffset.Now);

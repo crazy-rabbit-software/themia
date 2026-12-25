@@ -6810,6 +6810,9 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
   the contacts again; the room the mark takes is told when it changed, and a list's own items are never walked for it.
 - **[S-22622]** **The network is read off the UI thread** (`ThisPc.NetworkSource`): Windows walks every adapter for it. The points of a whole
   hour are copied for the one kind that reads them (`MeterTold.Held`).
+- **[S-22623]** **A reading writes what stands, it builds nothing** (`MeterArchView`, `DrawnPath`, `HeadView`): the band's stretches, the bars' shapes and the
+  title bar's runs are kept and written again where they changed, a name's width and the mark over the bar are remembered. Built anew each second they
+  were most of the garbage, and each collection stopped the desktop for about 60 ms. `--check meter-draw` judges it. The tasks too are drawn again only when changed ([S-22621]).
 - **[S-22630]** **A change after the figure** (`MeterFacts.Change`, a stock's) stands in its own colour after it, and a smaller fact before it
   (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a narrow title bar the detail goes first, then
   the figure is rounded, then the change goes. A lead (a logo) stands before the name. Tests `StockFactsTests.S21108_`.
