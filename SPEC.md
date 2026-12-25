@@ -6688,7 +6688,6 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
   The ruler counts every space of a text, those at its end too (`RuledText`), which a text block leaves out of its width.
 - **[S-21006]** **Two marks, two meanings**: a slider with a thumb (`LevelSlider`) and the thick bar (`SeekBar`) are dragged, a thin bar without a thumb is only read (`ChartBar`). A
   reading never moves a held thumb. It moves by a percent, or by the `Step` its card states (a track's 0.1).
-  The square button of a line is 22 (`CardParts.Square`).
 - **[S-22840]** **A level that is set by hand** (`LevelLayout`, `LevelBar`; Brightness and Volume, WR-195): the title bar says its name and how far it is, with the room of the
   widest it can say held, so nothing moves with the level; the body is the system widgets' one thick bar (`SeekBar`) within their margins, dragged from anywhere on it. A button (a volume's mute)
   stands before it: on a plate as high as the bar and at most 44 wide where the bar is 22 high or more, else its glyph alone, and none where the bar would be shorter than 40. A silenced level's bar is grey. A larger
@@ -6751,10 +6750,7 @@ What the alarm, the countdown, the stopwatch, the pomodoro and the focus session
   boxes. Walked for every kind by `TimerWalk.Moves`.
 - **[S-21550]** **A timer's time in the smallest boxes** (`ShortSpan`): alone in a box 20 wide "5′" (whole minutes begun), "1h" from an hour, "42″" under a
   minute; in one 40 wide "5:47", from an hour "1:02h", the seconds gone. Tests `ShortSpanTests`.
-- **[S-21661]** **A card drawn whole from one pure rule** (`CardFace`, `CardPart`; `CardFaceView`): for a box the rule gives a list of parts, a
-  text (its pieces on one baseline, each on a step in a role), a mark of 16, a bar, a hairline, a disc with initials, a button, the
-  plate under a coloured text on no card, each in whole DIPs from the card's top left; the view draws them and says which button was pressed by its key. The rule holds no WinUI type, so its tests
-  walk every box: nothing leaves the card or stands over another part, and a larger box never says less (`tests/Shared/CardBoxes.cs`).
+- **[S-21661]** *(Retired 2026-12-25 with its one user: the Contact is drawn by its own layout, the module's [S-23671].)*
 
 ### What the calendar and meeting cards share (SCHEDULE)
 
@@ -16743,9 +16739,7 @@ queue, schedules, merges, interests), `Themia.App/Services/Sync/SyncHost.cs` (ke
 - **[S-21660]** **Every way to reach a person is kept** (`Contact.OtherEmails`, `OtherPhones`): what the address book gives beside the
   first address and the first number, in its order, none twice, eight of each at most. Before, all of them were asked for
   and one of each was kept. Tests `ContactsAndBirthdaysTests.S21660_`.
-- **[S-21662]** **What is held can be looked at without asking for it** (`IOfficeSource.HeldEvents`, `IMailSource.HeldInbox`): the events
-  and the inbox the calendar and mail widgets on the desktop have loaded, as they are now. It is no wish: it adds no
-  account, no window and no poll to any sync, and without such a widget it is empty.
+- **[S-21662]** *(Retired 2026-12-25 with its one reader: the Contact says no meeting and no mail, its module's [S-23670].)*
 - **[S-2650]** Tasks: a shelf per account with its lists, the tasks of every list a widget reads (at
   most 400 a list, 50 lists) and the queue. One sync per account reads the lists, then each wanted
   list in turn, at the fastest refresh any of its widgets asks for (30–600 s); a list that fails

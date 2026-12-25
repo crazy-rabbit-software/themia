@@ -35,12 +35,6 @@ public interface IMailSource
     /// <summary>[S-558] Start a new message from <paramref name="account"/>. False when the shell would not open it.</summary>
     /// <param name="known">The messages on screen: they tell which Outlook on the web a Microsoft account lives on.</param>
     bool Compose(MailAccount account, IReadOnlyList<MailMessage> known);
-
-    /// <summary>
-    /// [S-21662] The inbox messages held now, of every account the mail widgets have the source keep: read as they are, so nothing is asked
-    /// or kept fresh for the caller. None where no inbox is held.
-    /// </summary>
-    IReadOnlyList<MailMessage> HeldInbox => [];
 }
 
 /// <summary>One widget's handle on a shared feed.</summary>
