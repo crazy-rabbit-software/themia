@@ -33,6 +33,9 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
     /// <summary>[S-22704] Its table's bars are as thick as the bars of the other list types (<see cref="ItemShares.TableBar"/>).</summary>
     public bool Thick { get; init; }
 
+    /// <summary>[S-22900] A row's own height where the kind's item is no text row of the family's sizes (an event: 50); 0: its item size's.</summary>
+    public double Tall { get; init; }
+
     /// <summary>
     /// [S-21600] The least width of a column of its items: where one says all it says in a wide card, so that two columns never say less than
     /// one did just before (300 unless the kind's item needs more).
@@ -397,7 +400,7 @@ public static class ItemLayout
             ItemStyle.RowList => (ItemSize.Optimal(cells.AcrossWidth ?? throw new ArgumentException("A row list is a kind's own columns: it states their width.", nameof(cells)), grid), ItemSize.Optimal(ColumnNatural(shape), grid)),
 
             // [S-21591] One height a size, whatever an item has: 30, 40, 60.
-            ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList => (0, ItemSize.Optimal(RowNatural(ItemDensities.Of(style)), grid)),
+            ItemStyle.List or ItemStyle.DenseList or ItemStyle.ColumnList => (0, ItemSize.Optimal(shape.Tall > 0 ? shape.Tall : RowNatural(ItemDensities.Of(style)), grid)),
             // [S-18646] The base's grid is of tiles, one size for every kind; a kind with its own cell (the forecast's day) its own.
             ItemStyle.Grid => cells.CellWidth is { } own ? (ItemSize.Optimal(own, grid), ItemSize.Optimal(cells.CellHeight ?? CellNatural(shape), grid)) : TileLayout.Size(grid),
             ItemStyle.Table => (0, ItemSize.Optimal(TableNatural, grid)),

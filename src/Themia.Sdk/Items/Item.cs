@@ -419,7 +419,7 @@ public sealed record Item(
     public string After { get; init; } = string.Empty;
 
     /// <summary>
-    /// [S-21616] An event of the calendar and meeting lists: its row draws it in the item's box (<c>EventRowView</c>), at the list's height, in place of the
+    /// [S-21616] An event of the calendar and meeting lists: its row draws it in the item's box (<c>EventEntryView</c>), at the list's height, in place of the
     /// item's own texts; its name is the title and what the keys, the menu and the cells of a table read. Null for every other item.
     /// </summary>
     public Themia.Sdk.Schedule.EventRow? Event { get; init; }
