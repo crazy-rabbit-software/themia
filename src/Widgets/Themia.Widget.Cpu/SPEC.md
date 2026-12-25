@@ -9,8 +9,7 @@ Owning files: everything in this folder: `CpuModule.cs` (descriptor, sizing, JSO
 `MeterCard` over `CpuMeter`. Tests: `Tests/CpuTests.cs`.
 
 - Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
-  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all. **Show each
-  processor** is its setting in the Bars style ([S-22610]).
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-1140]** CPU: percent of all cores (`GetSystemTimes` delta, shared per tick [S-643]). It leads with the load; under it how busy the
   span was and how warm the processor runs ("Average 30%, 52 °C"), at the end its peak; then what uses it most, by program ([S-20964]),
   and its facts: the temperature, the speed now beside the base speed, how long the PC has been running ("2d 5h", [S-22030]). What Windows does
@@ -27,3 +26,5 @@ Owning files: everything in this folder: `CpuModule.cs` (descriptor, sizing, JSO
   dropped by the load, loudly). Tests `CpuMergeTests.S17479_`.
 
 Needs a manual pass: the reading on a live desktop (the load moving, the programs of a large card).
+- **[S-22610]** **Show each processor** (`CpuConfig.Processors`, off): in the Bars style a bar for each logical processor with its load now, in place of
+  the hour. Read only while a card shows them (`SystemSource.CpuCores`).

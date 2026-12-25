@@ -1,11 +1,11 @@
-using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 using Themia.App.Services;
 using Themia.App.Shell.Gallery;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
 
@@ -73,8 +73,8 @@ internal sealed partial class MixerView : IWidgetPreviewState
     {
         Width = side,
         Height = side,
-        CornerRadius = new CornerRadius(side / 5),
-        Background = new SolidColorBrush(path switch { "p1" => Colors.SeaGreen, "p2" => Colors.SteelBlue, "p3" => Colors.SlateBlue, "p4" => Colors.DimGray, "p5" => Colors.IndianRed, _ => Colors.DarkOrange }),
+        CornerRadius = new CornerRadius(FamilySpace.S1),
+        Background = Family.Brush(path switch { "p1" => ColourRole.Accent, "p2" => ColourRole.AccentSecond, "p3" => ColourRole.Critical, "p4" => ColourRole.TextTertiary, _ => ColourRole.Caution }),
     };
 
     private static AudioSnapshot Playing(AudioSessionInfo[] sessions) => new(AudioStatus.Ready, null, sessions, [], null, AudioTarget.Default);

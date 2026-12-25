@@ -24,7 +24,7 @@ public sealed class OneDesignMetersTests
     public void S21400_a_saved_look_there_no_longer_is_loads_as_the_bars_and_is_said(string kind, string style)
     {
         var fixture = Fixture();
-        var now = $"\"kind\": \"{kind}\",\n            \"";
+        var now = $"\"kind\": \"{kind}\",\n            \"style\": \"bars\",\n            \"";
         Assert.Contains(now, fixture.ReplaceLineEndings("\n"), StringComparison.Ordinal);
         var old = fixture.ReplaceLineEndings("\n").Replace(now, $"\"kind\": \"{kind}\",\n            \"style\": \"{style}\",\n            \"chart\": \"Candles\",\n            \"", StringComparison.Ordinal);
 

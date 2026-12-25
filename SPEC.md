@@ -6794,8 +6794,7 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
   has the whole card; hover says it. Why there is no reading is said in the graph's place.
 - **[S-22609]** **Regions** (`MeterFacts.Regions`): usage from 70 % Caution, from 90 % Critical; a battery's last fifth Critical, only while the
   charge is in it and it is not charging. The gauge and the bar show them on their track; of a chart's bar only the part inside a region has its colour.
-- **[S-22610]** **The processors** (`CpuConfig.Processors`, `SystemSource.CpuCores`): in the Bars style the CPU can show each logical processor instead
-  of the hour: a bar each with its load now. Read only while a card shows them.
+- The processors, a bar each in place of the hour, are the CPU's own setting (its `SPEC.md`).
 - **[S-22611]** **One-fact system widgets** (`FactMeter` over `FactCard`, WR-181): a family of the processor, graphics, memory, battery, drives, network
   and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of
   the hub for them. A share of a whole is said in percent, the amount its line.
@@ -6804,7 +6803,9 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
 - **[S-20950]** **The span** (`MeterSpan`, `MeterSpanTrack`): a series over the config's span ([S-20965]) in 120 parts, each its mean and
   its peak, by absolute position, a part without a reading a gap; with it the average, highest (and when), lowest, what was moved (a rate's
   sum over time), how long it has been at rest and how much of the span is filled. A reading is folded once, as it comes in.
-- **[S-20951]** *(Retired 2026-12-25 by [S-22604], WR-176..WR-188.)*
+- **[S-20951]** **The line graph** (`MeterPlot`, `MeterPlots`, `MeterPlotView`), which the weather and sky facts' cards draw: a line of the means, its last point the live
+  value, over a wash up to the peaks, 2 of air at the top and foot; parts are joined until a line point is 4 wide and a wash point 2; a single reading is
+  4 wide in both. A share stands against 100 %, a rate against its own peak. The meters draw bars ([S-22604]).
 - **[S-20952]** **Facts, not layout** (`MeterFacts`): a kind maps what it read onto a figure, what it means, its peak, its rows, its programs.
   A text has wordings from long to short and is drawn whole in the longest that fits at its widest value (`MeterWording.Held`), so a changing
   figure never changes the wording. A shorter one that would say less in a larger card is a last resort (`MeterWording.LastResort`: "Memory 28%"): it never
@@ -6825,9 +6826,13 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
   (`Formatting`, `LocaleFormat`), never worded here.
 - **[S-20957]** **Numbers**: a rate has three digits at most (under 10 with one decimal, 1000 KB/s is "1.0 MB/s"); an amount moved keeps one
   decimal from a gigabyte on. Under half a kilobyte a second is nothing: written "0 MB/s" and at rest (`MeterWords.AtRest`).
-- **[S-20958]** *(Retired 2026-12-25 by [S-22602], WR-176..WR-188.)*
-- **[S-20959]** *(Retired 2026-12-25 by [S-22607], WR-176..WR-188.)*
-- **[S-20960]** *(Retired 2026-12-25 by [S-22608], WR-176..WR-188.)*
+- **[S-20958]** **The card** (`MeterFrame`, `MeterPanel`): the lists' title bar, without search, over the body one rule lays (`MeterLayout.Fit`), every part on
+  the family's steps and on whole DIPs, none on another at any size.
+- **[S-20959]** **Names and figures.** Natural 300 x 130. A figure stands whole wherever words stand; a name is said whole, else in a shorter wording
+  (`MeterNames`), cut only before the short one it ends in, with three letters left; more room never says less of it.
+- **[S-20960]** **The figure beside the title**: in the longest wording that is whole, held at its widest, so neither follows the value; the brief unit
+  ("3.4 M") stands only where the whole one has no room even without the chevron, and a shorter name where the figure has none beside the longer one
+  (`MeterLayout.RolledTitle`).
 - **[S-20961]** *(Retired 2026-12-25 by [S-22604], WR-176..WR-188.)*
 - **[S-20962]** *(Retired 2026-12-25 by [S-22604], WR-176..WR-188.)*
 - **[S-20963]** *(Retired 2026-12-25 by [S-22606], WR-176..WR-188.)*

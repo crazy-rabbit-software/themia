@@ -46,6 +46,8 @@
           "scale": 1,
           "config": {
             "kind": "cpu",
+            "style": "bars",
+            "processors": false,
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -73,6 +75,7 @@
           "scale": 1,
           "config": {
             "kind": "memory",
+            "style": "bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -100,6 +103,7 @@
           "scale": 1,
           "config": {
             "kind": "disk",
+            "style": "bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -129,6 +133,7 @@
           "scale": 1,
           "config": {
             "kind": "battery",
+            "style": "bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -197,6 +202,7 @@
           "scale": 1,
           "config": {
             "kind": "network",
+            "style": "bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -224,6 +230,7 @@
           "scale": 1,
           "config": {
             "kind": "ping",
+            "style": "bars",
             "host": "1.1.1.1",
             "head": {
               "place": "Top",
@@ -932,6 +939,7 @@
           "scale": 1,
           "config": {
             "kind": "gpu",
+            "style": "bars",
             "adapter": 0,
             "head": {
               "place": "Top",
@@ -1115,6 +1123,7 @@
           "scale": 1,
           "config": {
             "kind": "networkDownload",
+            "style": "bars",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -1459,6 +1468,7 @@
           "scale": 1,
           "config": {
             "kind": "drive",
+            "style": "bars",
             "head": {
               "place": "Top",
               "rollUp": false,

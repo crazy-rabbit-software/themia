@@ -45,7 +45,7 @@ public interface IMeterStyle : IStyled
 /// <summary>[S-22600] The three layouts' names and glyphs. One instance ([S-6001]).</summary>
 public static class MeterStyles
 {
-    public static IReadOnlyList<StyleOption> All { get; } = [StyleOption.Of(MeterStyle.Bars, Str.Chart_Type_Bars.Local(), 0xE9D9), BaseStyles.Gauge(MeterStyle.Gauge), StyleOption.Of(MeterStyle.Bar, Str.Readings_Style_Bar.Local(), 0xE9EC)];
+    public static IReadOnlyList<StyleOption> All { get; } = [StyleOption.Of(MeterStyle.Bars, Str.Chart_Type_Bars.Local(), 0xE9D9), BaseStyles.Gauge(MeterStyle.Gauge), StyleOption.Of(MeterStyle.Bar, Str.Readings_Style_Bar.Local(), 0xEC13)];
 }
 
 /// <summary>

@@ -33,10 +33,13 @@ public sealed class SystemStateFixtureTests
         {
             var parsed = StateDocument.Parse(old.Replace("\"kind\": \"disk\",", $"\"kind\": \"{kind}\",", StringComparison.Ordinal));
 
-            // Its drive stays; the two keys that are gone are said, one line each, nothing else of the file touched.
+            // Its drive stays; the key that is gone and the style that is are said, one line each, nothing else of the file touched.
             var disk = Assert.IsAssignableFrom<DiskRateConfig>(Assert.Single(parsed.State!.Views).Widgets[3].Config);
             Assert.Equal((kind, "D:\\"), (disk.Kind.Value, disk.Drive));
-            Assert.Equal(["chart", "style"], parsed.Repairs.Select(r => r.Split('\'')[^2]).Order(StringComparer.Ordinal));
+            Assert.Equal(MeterStyle.Bars, disk.Style);
+            Assert.Equal(2, parsed.Repairs.Count);
+            Assert.Contains(parsed.Repairs, r => r.Contains("chart", StringComparison.Ordinal));
+            Assert.Contains(parsed.Repairs, r => r.Contains("style unknown; bars", StringComparison.Ordinal));
         }
     }
 
