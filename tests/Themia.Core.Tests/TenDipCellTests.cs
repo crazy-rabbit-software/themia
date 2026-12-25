@@ -221,10 +221,9 @@ public sealed class TenDipCellTests
     /// <summary>[S-23423] The displays above with no taskbar, one at the foot and one at the left (48 DIPs), on odd and even counts of cells.</summary>
     [Theory]
     [MemberData(nameof(Displays))]
-    public void S23423_a_widget_with_equal_room_on_both_sides_has_its_middle_on_the_centre_line(double w, double h, double scale)
+    public void S23423_the_centre_line_is_the_grid_line_nearest_the_middle_of_the_visible_desktop(double w, double h, double scale)
     {
-        var bar = 48 * scale;
-        foreach (var work in new DeviceRect[] { new(0, 0, w, h), new(0, 0, w, h - bar), new(bar, 0, w - bar, h) })
+        foreach (var work in Works(w, h, scale))
         {
             var screen = Display(w, h, scale, work);
             var grid = GridGeometry.GridDims(screen);
@@ -232,16 +231,19 @@ public sealed class TenDipCellTests
             foreach (var across in new[] { true, false })
             {
                 var cells = (int)Math.Round((across ? area.W : area.H) * grid.Lines(across));
-                var line = (across ? screen.Origin.X : screen.Origin.Y) + GridGeometry.CentrePixel(across, screen, scale);
+                var first = (int)Math.Round((across ? area.X : area.Y) * grid.Lines(across));
+                var centre = GridGeometry.CentreLine(across, screen);
+                var line = (across ? screen.Origin.X : screen.Origin.Y) + GridGeometry.LinePixel(centre, across, screen, scale);
 
-                // As many cells before the line as after it: the visible desktop's middle, less than half a cell of its strip off.
+                // Equal cells on both sides, or one more before it where their number is odd; never more than half a cell off.
+                Assert.Equal(cells % 2, (centre - first) - (first + cells - centre));
                 var visible = across ? work.X + (work.Width / 2) : work.Y + (work.Height / 2);
-                Assert.InRange((visible / scale) - line, -1 / scale, (GridGeometry.CellDip / 2) + (1 / scale));
+                Assert.InRange((visible / scale) - line, -(GridGeometry.CellDip / 2) - (1 / scale), (GridGeometry.CellDip / 2) + (1 / scale));
 
-                // Every widget that can stand in the middle (its cells odd or even as the desktop's are) has its middle there.
-                for (var size = cells % 2 == 0 ? 2 : 1; size <= cells; size += 2)
+                // Every widget of an even number of cells can have its middle on it.
+                for (var size = 2; size <= cells - 1; size += 2)
                 {
-                    var at = (cells - size) / 2;
+                    var at = centre - (size / 2);
                     var box = across ? new CellBox(at, 0, size, 2) : new CellBox(0, at, 2, size);
                     var card = GridGeometry.PaintedCell(grid.Frac(box), screen, scale);
                     var middle = across ? card.X + (card.Width / 2) : card.Y + (card.Height / 2);
@@ -250,6 +252,31 @@ public sealed class TenDipCellTests
             }
         }
     }
+
+    /// <summary>[S-23750] Counted from the display's corner, the major lines ran a cell or two beside the centre line.</summary>
+    [Theory]
+    [MemberData(nameof(Displays))]
+    public void S23750_a_centre_line_is_a_major_line_and_the_major_lines_stand_the_same_on_both_sides_of_it(double w, double h, double scale)
+    {
+        foreach (var work in Works(w, h, scale))
+        {
+            var screen = Display(w, h, scale, work);
+            foreach (var across in new[] { true, false })
+            {
+                var centre = GridGeometry.CentreLine(across, screen);
+                Assert.True(GridGeometry.IsMajorLine(centre, centre));
+                for (var step = 1; step <= centre; step++)
+                {
+                    Assert.Equal(step % GridGeometry.MajorEvery == 0, GridGeometry.IsMajorLine(centre - step, centre));
+                    Assert.Equal(GridGeometry.IsMajorLine(centre - step, centre), GridGeometry.IsMajorLine(centre + step, centre));
+                }
+            }
+        }
+    }
+
+    /// <summary>A display with no taskbar, with one at the foot and with one at the left (48 DIPs).</summary>
+    private static DeviceRect[] Works(double w, double h, double scale)
+        => [new(0, 0, w, h), new(0, 0, w, h - (48 * scale)), new(48 * scale, 0, w - (48 * scale), h)];
 
     [Theory]
     [InlineData(1.0)]
