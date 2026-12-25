@@ -8,7 +8,7 @@ namespace Themia.Core.Settings;
 
 /// <summary>
 /// [S-3525] General, the General tab's first section: start with Windows, the language and game mode (snap
-/// to grid is the edit bar's, [S-2330]); [S-2315] the desktop icons are a section of their own (<see cref="Desktop"/>).
+/// to grid is the edit bar's, [S-2330]; [S-23643] the desktop icons' size and layout are the desktop's own menu's).
 /// Start with Windows and game mode show something Windows owns or decides, so the host reads Windows for them rather
 /// than trusting what Themia last wrote.
 /// </summary>
@@ -48,45 +48,6 @@ public static partial class SettingsMenu
         {
             Value = host.Suspended ? Str.Shell_Settings_General_PausedNow.Text() : null,
         });
-        return lines;
-    }
-
-    /// <summary>
-    /// [S-2315] Desktop icons, a section of the General tab: the desktop's icon size ([S-5593]) and its icon layout ([S-13970]).
-    /// </summary>
-    public static IReadOnlyList<SettingsLine> Desktop(ISettingsMenuHost host)
-    {
-        ArgumentNullException.ThrowIfNull(host);
-
-        var state = host.State;
-        var lines = new List<SettingsLine>();
-
-        // [S-5593] The desktop's one view setting, the one its background menu's View › sets too, for every
-        // display. The icons always show and always stand on the icon grid; Auto arrange icons is the
-        // menu's one-shot command, no setting ([S-5594], [S-5595]).
-        var size = state.Preferences.DesktopIconSize;
-        SettingsRadio Size(DesktopIconSize value, Str text) => new(
-            Keys.DesktopIconSize + "/" + value.ToString().ToLowerInvariant(), text.Text(), size == value,
-            () => host.Mutate(s => s.Preferences.DesktopIconSize = value, relayout: true));
-        lines.Add(new SettingsChoice(Keys.DesktopIconSize, Str.Desktop_Icons_Size.Text(), Glyphs.View,
-        [
-            Size(DesktopIconSize.Small, Str.Desktop_Icons_Small),
-            Size(DesktopIconSize.Medium, Str.Desktop_Icons_Medium),
-            Size(DesktopIconSize.Large, Str.Desktop_Icons_Large),
-        ]));
-
-        // [S-13970] The desktop's icon layout, beside the size and as it is: one choice for the whole desktop (every view,
-        // every display, the fences), the one View › sets too.
-        var layout = state.Preferences.DesktopIconLayout;
-        SettingsRadio Layout(DesktopIconLayout value, Str text) => new(
-            Keys.DesktopIconLayout + "/" + value.ToString().ToLowerInvariant(), text.Text(), layout == value,
-            () => host.Mutate(s => s.Preferences.DesktopIconLayout = value, relayout: true));
-        lines.Add(new SettingsChoice(Keys.DesktopIconLayout, Str.Desktop_Icons_Layout.Text(), Glyphs.BulletList,
-        [
-            Layout(DesktopIconLayout.Below, Str.Desktop_Icons_TextBelow),
-            Layout(DesktopIconLayout.Beside, Str.Desktop_Icons_TextBeside),
-            Layout(DesktopIconLayout.IconOnly, Str.Desktop_Icons_IconOnly),
-        ]));
         return lines;
     }
 

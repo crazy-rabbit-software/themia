@@ -2738,8 +2738,10 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   (`display:<id>/scale`); the host's writes take the display (`SetScale(displayId, …)`, `Show(displayId, …)`).
 - **[S-2315]** The **General** tab ([S-20310]): first the app's own rows, Start with Windows, the Language (a lookup), Pause
   during full-screen apps ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); under
-  **Desktop icons** the desktop's icon size and layout; under **Formats** the regional formats ([S-2319]). Motion is the
-  Appearance's ([S-2316]).
+  **Formats** the regional formats ([S-2319]). Motion is the Appearance's ([S-2316]).
+- **[S-23643]** **The desktop icons have no line on the General page** (owner, 2026-12-25: "desktop icon settings should be removed
+  from the general settings as they are already accessible via right click"): their size ([S-5593]) and their layout ([S-13970])
+  are set by the desktop's own menu, View › ([S-5557]), every value of each a line there. Tests `SettingsMenuTests.S23643_`.
 - **[S-2317]** **Karpo's components, one to one** (`karpo-app` `Karpo.Dock/SettingsPanel.Layout.cs` `PanelMetrics`,
   `SettingsPanel.Paint.cs`, `SettingsPanel.Picker.cs`; docs/widgets.md §548, §551, §578, §592, §670), drawn with
   Themia's tokens (`ShellMetrics.Page`, `Fluent`, `ShellRole`), checked against Karpo's code 2026-11-15:
@@ -4181,11 +4183,7 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   read from Windows each time the menu opens and the stored value until then; a click asks Windows and
   the tick shows what it reached), with under it, as notes, what holds against it ([S-935]: switched
   off in Windows, a policy, a change that did not take, the raw error under that advice only);
-  the **Language** ([S-3536]); **Pause during full-screen apps**; under its own heading **Desktop icons**: the desktop's one view setting, the one its
-  background menu's View › sets too ([S-5593]): **Desktop icon size** (a choice: Large icons,
-  Medium icons, Small icons) and under it **Desktop icon layout** (a choice: Text below icons, Text beside icons,
-  Icons only, [S-13970]); no Show desktop icons, Auto arrange or Align toggle (the icons always show and
-  stand on the widget grid, [S-5500], [S-11875]; Auto arrange is the menu's one-shot, [S-5594]). Pause during full-screen apps is game mode ([S-920]; "Paused now" at its end
+  the **Language** ([S-3536]); **Pause during full-screen apps**. Nothing of the desktop icons ([S-23643]). Pause during full-screen apps is game mode ([S-920]; "Paused now" at its end
   while it holds the widgets).
 - **[S-3526]** **Appearance ›**, the look every widget shares ([S-3830]), behind dividers: **Style ›**
   ([S-3527]); **Theme and colours ›** (Theme › Windows (…), Light, Dark; Rendering; Accent, a colour whose
@@ -4331,7 +4329,7 @@ tests `WidgetMenuLinesTests` (`S3749_`), Core `SettingsMenuTests.Ownership.cs` a
   level either: its row is the widgets' own setting (the very line a member's page has, [S-11753]) set on
   several widgets at once, and each widget's page keeps it.
 - **[S-3591]** Who sets what, after the audit of every bar menu and every widget's menu (2026-10-26):
-  ⚙ (Themia as a whole): start with Windows, the desktop icons, pausing in full screen, the look every
+  ⚙ (Themia as a whole): start with Windows, pausing in full screen, the look every
   widget shares, the accounts, the language and the regional formats (time format, start of week,
   temperature unit), the licence, the settings file.
   Display ▾ (one display): the view it shows, its widget scale, its view bar; and what every display
@@ -14781,9 +14779,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   Medium icons, Small icons**, Explorer's 96, 48 and 32 DIPs, **one setting for the whole desktop**
   (`Preferences.DesktopIconSize`, a `DesktopIconSize`, Medium by default; stored by name, a number that
   names none repaired to Medium, logged), never an icon's own and the same on every display (a fence's icons follow the fence's own, [S-19950]). One setting,
-  one level ([S-3592]): the General page's **Desktop icon size** sets it ([S-3525]; Small, Medium, Large, the order of every size on
-  a page; the desktop's menu keeps Explorer's, Large first) and the background
-  menu's View › sets the same value ([S-5557]). **The cell follows the size**
+  one place ([S-3592], [S-23643]): the background menu's View › ([S-5557], Explorer's order, Large first). **The cell follows the size**
   (`DesktopCell`, [S-5601]): 76 × 100 at medium is Explorer's, measured; **124 × 148 at large and 60 × 84
   at small are derived** from how Explorer spaces its icon view (the cell grows by what the icon grows,
   the name stays 9-point text on two 16-DIP lines, every inset the same: icon + 28 across, icon + 52
@@ -14802,7 +14798,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   steps through more sizes, these are the menu's three); over any other widget the wheel is that widget's.
   The surface hears the wheel where it hears a press (Windows sends it to the window under the pointer,
   active or not): **not confirmed on a live desktop**. Tests `DesktopViewTests.S5593_`,
-  `DesktopGridTests.S5593_`, `DesktopSortTests.S5593_`, `SettingsMenuTests.S5593_`.
+  `DesktopGridTests.S5593_`, `DesktopSortTests.S5593_`.
 - **[S-13970]** **The desktop's icon layout** (owner, 2026-11-19: "desktop icons should not only have the size settings as
   they have now, they should also have different types, e.g. right now the text is below the icon, they should also have
   an option where the text shows to the right of it or where the text only shows when hovering. the sizes and aspect ratios
@@ -14810,12 +14806,11 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   deskop, the fences should respect it too."; the fences no longer do since 2026-12-22, [S-19950]): **Text below icons** (Explorer's, a new state's), **Text beside icons**
   ([S-13973]) and **Icons only** ([S-13974]), **one setting for the whole desktop** (`Preferences.DesktopIconLayout`, a
   `DesktopIconLayout`: every view, every display, never an icon's own; stored by name, a number that names
-  none repaired to Text below, logged), beside the icon size and as it is ([S-5593]): the General page's **Desktop icon
-  layout** sets it ([S-3525]) and the background menu's View › sets the same value ([S-5557]). The host puts it in force
+  none repaired to Text below, logged), beside the icon size and as it is ([S-5593]): the background menu's
+  View › sets it ([S-5557], [S-23643]). The host puts it in force
   as it does the size (`DesktopCell.Apply`, `DesktopCell.CurrentLayout`) at start, in an import and **inside the very change
   that set it** (`AppHost.ApplyDesktopIconLook`), so the kind's sizing, the host's grid and every free icon's view
-  (the Unplaced icons page's too) read one value. Not an undo step. Tests `DesktopIconLayoutTests.S13970_`,
-  `SettingsMenuTests.S13970_`.
+  (the Unplaced icons page's too) read one value. Not an undo step. Tests `DesktopIconLayoutTests.S13970_`.
 - **[S-13971]** **Each layout and size has its own cell** (`DesktopCell.Size(size, layout, lines)`, `Grid`): text below is
   Explorer's ([S-5601]: 60 × 84, 76 × 100, 124 × 148 at small, medium, large); **text beside** is the icon, its name's room
   (112, 136, 160) and the insets (4 round, 8 between): **160 × 40, 200 × 56, 272 × 104**, as tall as the icon or two
@@ -15069,8 +15064,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   carries Explorer's dot ([S-5596]). Their words are Themia's (English only so far).
 - **[S-5557]** **View ›, complete as Explorer's** (2026-11-14): the menu's first line is **View ›**, where
   Explorer's own desktop menu has it, holding **Large icons**, **Medium icons** and **Small icons** (one of
-  a set: the size in force carries Explorer's dot; choosing one sets the desktop's icon size, [S-5593], the
-  one setting its row on the General page sets, [S-3525]), a separator, **Text below icons**, **Text beside
+  a set: the size in force carries Explorer's dot; choosing one sets the desktop's icon size, [S-5593]), a separator, **Text below icons**, **Text beside
   icons** and **Icons only** (a set of their own, the layout in force with the dot, [S-13970]; as File Explorer's
   View lists its layouts after its sizes), a separator and **Auto arrange icons**, a
   one-shot with no check mark that packs the icons now ([S-5594]). No Show desktop icons and no Align icons
