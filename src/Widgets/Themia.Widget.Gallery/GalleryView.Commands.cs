@@ -6,6 +6,7 @@ using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.Bases.Head;
@@ -206,20 +207,11 @@ internal sealed partial class GalleryView
     private void RefreshNow() => _watch?.RefreshNow();
 
     /// <summary>
-    /// [S-771] The menu of the picture under the pointer — open it, show it in Explorer — followed by
-    /// the slideshow's steps and refresh: without a title bar they have no other place, for nothing stands on a picture. [S-1746] The layout is chosen in the settings only.
+    /// [S-771] A right-click on a picture opens the card's own menu, with that picture's Open and Open file location first
+    /// (<see cref="ContextActions"/>): a picture fills the card, so it has no menu of its own ([S-23693]).
     /// </summary>
     private void OnRightTapped(object sender, RightTappedRoutedEventArgs args)
-    {
-        // An empty state has nothing of its own to offer: the card's menu (Configure first) opens.
-        if (_plan is null)
-        {
-            return;
-        }
-
-        var frame = FrameUnder(args.OriginalSource as DependencyObject);
-        ItemMenu.Show(this, args, MenuEntries(frame?.Path));
-    }
+        => _pointed = _plan is null ? null : FrameUnder(args.OriginalSource as DependencyObject)?.Path;
 
     private GalleryFrame? FrameUnder(DependencyObject? source)
     {
@@ -234,34 +226,30 @@ internal sealed partial class GalleryView
         return null;
     }
 
-    private IEnumerable<ItemMenuEntry> MenuEntries(string? path)
+    /// <summary>The picture the last right-click was on; null for one on the title bar or none yet.</summary>
+    private string? _pointed;
+
+    /// <summary>[S-773] The card's menu: the picture under the pointer opened and shown in its folder, the title bar's lines, the slideshow's steps, and Refresh. [S-1746] The layout is chosen in the settings only.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions
     {
-        if (path is not null && Picture.IsLocal(path))
+        get
         {
-            yield return new ItemMenuEntry(Glyphs.Open, GalleryStr.Gallery_CtxOpen.Text(), () => _widgetHost.Launcher.Open(path));
-            yield return new ItemMenuEntry(Glyphs.Folder, GalleryStr.Gallery_CtxShowInExplorer.Text(), () => _widgetHost.Launcher.OpenContainingFolder(path));
-            yield return ItemMenuEntry.Separator;
+            List<WidgetAction> actions = [.. _frame.Actions];
+            if (_pointed is { } path && Picture.IsLocal(path))
+            {
+                actions.Add(new(Glyphs.Open, Str.Common_Open.Text(), () => _widgetHost.Launcher.Open(path), MenuSection.Open));
+                actions.Add(new(Glyphs.Folder, Str.Shortcut_OpenFileLocation.Text(), () => _widgetHost.Launcher.OpenContainingFolder(path), MenuSection.Open));
+            }
+
+            if (IsSlideshow)
+            {
+                actions.Add(new(Glyphs.ChevronLeft, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous));
+                actions.Add(new(_paused ? Glyphs.Play : Glyphs.Pause, _paused ? GalleryStr.WidgetsB_Gallery_Resume.Text() : GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause));
+                actions.Add(new(Glyphs.ChevronRight, GalleryStr.WidgetsB_Gallery_Next.Text(), Next));
+            }
+
+            actions.Add(new(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow));
+            return actions;
         }
-
-        foreach (var action in Actions())
-        {
-            yield return new ItemMenuEntry(action.Glyph, action.Text, action.Invoke);
-        }
-    }
-
-    /// <summary>[S-773] The card's own menu: the title bar's lines, the slideshow's steps and refresh. [S-1746] The layout is chosen in the settings only.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. Actions()];
-
-    /// <summary>[S-769] What the title bar's buttons do, by name, and refresh.</summary>
-    private IEnumerable<WidgetAction> Actions()
-    {
-        if (IsSlideshow)
-        {
-            yield return new WidgetAction(Glyphs.ChevronLeft, GalleryStr.WidgetsB_Gallery_Previous.Text(), Previous);
-            yield return new WidgetAction(_paused ? Glyphs.Play : Glyphs.Pause, _paused ? GalleryStr.WidgetsB_Gallery_Resume.Text() : GalleryStr.WidgetsB_Gallery_Pause.Text(), TogglePause);
-            yield return new WidgetAction(Glyphs.ChevronRight, GalleryStr.WidgetsB_Gallery_Next.Text(), Next);
-        }
-
-        yield return new WidgetAction(Glyphs.Refresh, GalleryStr.CtxMenu_RefreshImages.Text(), RefreshNow);
     }
 }

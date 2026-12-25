@@ -4,7 +4,6 @@
     "one": "{count} στοιχείο",
     "other": "{count} στοιχεία"
   },
-  "recycleBin.open": "Άνοιγμα του Κάδου Ανακύκλωσης",
   "recycleBin.emptyEllipsis": "Άδειασμα Κάδου Ανακύκλωσης…",
   "widgetsC.location.recycleBin": "Κάδος Ανακύκλωσης"
 }

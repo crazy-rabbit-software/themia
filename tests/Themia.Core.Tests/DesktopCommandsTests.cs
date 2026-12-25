@@ -261,12 +261,16 @@ public sealed class DesktopCommandsTests
     private static DeskMenu Menu(DeskIcon[] selection, DeskMenuFacts? facts = null, params string[] folders)
         => DesktopCommands.Menu(selection, facts ?? AllOn, key => key.StartsWith(Desk, StringComparison.Ordinal) && folders.Contains(key[Desk.Length..]));
 
-    /// <summary>The icon row a menu's lines make ([S-1740], [S-1741]: fewer than two quick commands is no row).</summary>
+    /// <summary>The bar a menu's lines make ([S-1740]).</summary>
     private static QuickCommand[] Row(DeskMenu menu)
     {
         var split = ContextMenuLayout.Split([.. menu.Lines.Select(l => l.IsSeparator ? MenuLine.Separator : MenuLine.Entry(FileMenu.Quick(l.Command)))]);
         return [.. split.Row.Select(i => FileMenu.Quick(menu.Lines[i].Command)!.Value)];
     }
+
+    /// <summary>[S-23695] The commands of the bar that can be clicked; the others stand greyed in their places.</summary>
+    private static QuickCommand[] On(DeskMenu menu)
+        => [.. menu.Lines.Where(l => l.Enabled && FileMenu.Quick(l.Command) is not null).Select(l => FileMenu.Quick(l.Command)!.Value).Order()];
 
     /// <summary>The labelled list a menu's lines make, separators as <see cref="FileCommand.Separator"/>.</summary>
     private static FileCommand[] List(DeskMenu menu)
@@ -341,10 +345,12 @@ public sealed class DesktopCommandsTests
         var files = Menu([Item("a.txt"), Item("b.txt")]);
         var withFolder = Menu([Item("a.txt"), Item("Docs")], null, "Docs");
 
-        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Share, QuickCommand.Delete], Row(files));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Share, QuickCommand.Delete], Row(files));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Share, QuickCommand.Delete], On(files));
         Assert.Equal([FileCommand.Open, FileCommand.CompressToZip, FileCommand.CopyAsPath, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(files));
         Assert.Equal([Desk + "a.txt", Desk + "b.txt"], files.Classic);
-        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Delete], Row(withFolder));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(withFolder));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Delete], On(withFolder));
     }
 
     [Theory]
@@ -356,16 +362,19 @@ public sealed class DesktopCommandsTests
         var bin = Menu([Shell(DesktopCommands.RecycleBinItem)], AllOn with { CanEmptyBin = canEmpty });
         var withFile = Menu([Item("a.txt"), Shell(DesktopCommands.RecycleBinItem)]);
 
-        Assert.Empty(Row(pc));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(pc));
+        Assert.Equal([], On(pc));
         Assert.Equal([FileCommand.Open, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(pc));
         Assert.Equal([ThisPcItem], pc.Classic);
 
-        Assert.Empty(Row(bin));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(bin));
+        Assert.Equal([], On(bin));
         Assert.Equal([FileCommand.Open, FileCommand.EmptyRecycleBin, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(bin));
         Assert.Equal(canEmpty, Enabled(bin, FileCommand.EmptyRecycleBin));
 
         // With a file beside it the bin's own line goes, and still nothing cuts, renames or deletes.
-        Assert.Empty(Row(withFile));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(withFile));
+        Assert.Equal([], On(withFile));
         Assert.Equal([FileCommand.Open, FileCommand.Properties, Sep, FileCommand.CreateFence, FileCommand.HideFromView, FileCommand.EditMode, Sep, FileCommand.ShowMoreOptions], List(withFile));
         Assert.Equal([Desk + "a.txt", DesktopCommands.RecycleBinItem], withFile.Classic);
     }
@@ -377,7 +386,8 @@ public sealed class DesktopCommandsTests
     {
         var menu = Menu([Own(App, there: there)], new DeskMenuFacts(false, false, false));
 
-        Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+        Assert.Equal(there ? [QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete] : new[] { QuickCommand.Rename, QuickCommand.Delete }, On(menu));
         FileCommand[] expected = [FileCommand.Open, FileCommand.OpenFileLocation, FileCommand.CopyPath, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode];
         Assert.Equal(there ? [.. expected, Sep, FileCommand.ShowMoreOptions] : expected, List(menu));
         Assert.Equal(there ? new[] { App } : [], menu.Classic);
@@ -390,7 +400,8 @@ public sealed class DesktopCommandsTests
     {
         var menu = Menu([Own(target)]);
 
-        Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+        Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], On(menu));
         Assert.Equal([FileCommand.Open, FileCommand.CopyUrl, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(menu));
         Assert.Empty(menu.Classic);
     }
@@ -422,7 +433,8 @@ public sealed class DesktopCommandsTests
     {
         var menu = Menu([Layout(assigned ? App : null)], new DeskMenuFacts(true, canEdit, false));
 
-        Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+        Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], On(menu));
         Assert.Equal([FileCommand.OpenLayout, FileCommand.EditLayout, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(menu));
         Assert.Equal(assigned, Enabled(menu, FileCommand.OpenLayout));
         Assert.Equal(canEdit, Enabled(menu, FileCommand.EditLayout));
@@ -435,7 +447,8 @@ public sealed class DesktopCommandsTests
     {
         var menu = Menu([Own(target)]);
 
-        Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+        Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], On(menu));
         Assert.Equal([FileCommand.Open, FileCommand.IconProperties, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(menu));
         Assert.False(Enabled(menu, FileCommand.Open));
     }
@@ -447,11 +460,11 @@ public sealed class DesktopCommandsTests
         var withWeb = Menu([Own(App, "a"), Own("https://example.com/page", "b")]);
         var nothingOpens = Menu([Waiting("a"), Layout(null, "b")]);
 
-        // One row command is no row ([S-1741]): Delete stays a labelled line.
-        Assert.Empty(Row(paths));
-        Assert.Equal([FileCommand.Open, FileCommand.CopyPath, Sep, FileCommand.Delete, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(paths));
-        Assert.Equal([FileCommand.Open, Sep, FileCommand.Delete, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(withWeb));
-        Assert.Equal([FileCommand.Open, Sep, FileCommand.Delete, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(nothingOpens));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(paths));
+        Assert.Equal([QuickCommand.Delete], On(paths));
+        Assert.Equal([FileCommand.Open, FileCommand.CopyPath, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(paths));
+        Assert.Equal([FileCommand.Open, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(withWeb));
+        Assert.Equal([FileCommand.Open, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(nothingOpens));
         Assert.False(Enabled(nothingOpens, FileCommand.Open));
         Assert.Empty(paths.Classic);
     }
@@ -468,9 +481,11 @@ public sealed class DesktopCommandsTests
         Assert.Equal([FileCommand.Open, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(withShellItem));
         Assert.Equal([FileCommand.Open, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(withWeb));
         Assert.Equal([FileCommand.Open, Sep, FileCommand.CreateFence, FileCommand.EditMode], List(withWaiting));
+        Assert.Equal([QuickCommand.Copy], On(paths));
         foreach (var menu in new[] { paths, withShellItem, withWeb, withWaiting })
         {
-            Assert.Empty(Row(menu));
+            Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(menu));
+            Assert.DoesNotContain(On(menu), q => q is not QuickCommand.Copy);
             Assert.Empty(menu.Classic);
         }
     }
@@ -750,7 +765,7 @@ public sealed class DesktopCommandsTests
     [InlineData(false)]
     public void S21763_the_menu_of_a_drive_ejects_only_what_can_be_and_removes_the_icon_never_deletes(bool ejects)
     {
-        var commands = Menu([Thing(DeskThingKind.Drive, @"E:\")], AllOn with { CanEject = ejects }).Lines.Select(l => l.Command).ToList();
+        var commands = Menu([Thing(DeskThingKind.Drive, @"E:\")], AllOn with { CanEject = ejects }).Lines.Where(l => l.Enabled).Select(l => l.Command).ToList();
 
         Assert.Equal(ejects, commands.Contains(FileCommand.Eject));
         Assert.Contains(FileCommand.Open, commands);
@@ -763,11 +778,11 @@ public sealed class DesktopCommandsTests
     [Fact]
     public void S21763_a_devices_menu_has_its_page_and_a_selection_with_one_never_says_delete()
     {
-        var device = Menu([Thing(DeskThingKind.Bluetooth, "endpoint")]).Lines.Select(l => l.Command).ToList();
+        var device = Menu([Thing(DeskThingKind.Bluetooth, "endpoint")]).Lines.Where(l => l.Enabled).Select(l => l.Command).ToList();
         Assert.Contains(FileCommand.IconProperties, device);
         Assert.DoesNotContain(FileCommand.Eject, device);
 
-        var several = Menu([Thing(DeskThingKind.Bluetooth, "endpoint"), Own(App)]).Lines.Select(l => l.Command).ToList();
+        var several = Menu([Thing(DeskThingKind.Bluetooth, "endpoint"), Own(App)]).Lines.Where(l => l.Enabled).Select(l => l.Command).ToList();
         Assert.Contains(FileCommand.RemoveFromDesktop, several);
         Assert.DoesNotContain(FileCommand.Delete, several);
     }
@@ -801,7 +816,7 @@ public sealed class DesktopCommandsTests
         Assert.Equal((DeskIconKind.OwnAdapter, "ms-settings:network-status"), (adapter.Kind, adapter.Target));
 
         List<FileCommand> Commands(DeskIcon icon, bool connect, bool disconnect)
-            => [.. Menu([icon], AllOn with { CanConnect = connect, CanDisconnect = disconnect }).Lines.Select(l => l.Command)];
+            => [.. Menu([icon], AllOn with { CanConnect = connect, CanDisconnect = disconnect }).Lines.Where(l => l.Enabled).Select(l => l.Command)];
         Assert.Contains(FileCommand.Connect, Commands(wifi, true, false));
         Assert.Contains(FileCommand.Disconnect, Commands(wifi, false, true));
         Assert.Empty(Commands(wifi, false, false).Intersect([FileCommand.Connect, FileCommand.Disconnect]));

@@ -57,7 +57,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   title and the tooltip say it everywhere; the critical colour is a state's (an overdue due), never
   a mark of importance.
 - **[S-615]** Tasks' one stale rule ([S-7042]): the status is the kit's (`KitStatus` over the
-  content's top end, [S-12481]: the problem glyph and the ring; the list picker is the card menu's lines);
+  content's top end, [S-12481]: the problem glyph and the ring);
   a list on this PC that
   could not be saved and a change the provider refused are its notes; an account list whose last
   refresh failed with tasks on screen is one line in the kit's words, stamped with when they are
@@ -98,7 +98,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   card, on its empty room or its head's title does nothing), and no file of the module names
   the launcher. A click on a row focuses it (its ring, the keys); a click on its check ticks it; a double-click or Enter on
   a row renames the task in place (its primary action, `KitMenu.Primary`: a task has no Open); a row's menu is Mark as done
-  / Mark as not done, Rename, Delete; the card's menu Refresh and the lists to show. Signing in (settings › Accounts, the
+  / Mark as not done, Rename, Delete; the card's menu Refresh and Rename list…; which lists are shown is a setting (root [S-23694]). Signing in (settings › Accounts, the
   state's Accounts link) is not the widget's. Guard `TasksOpenTests.S18854_`.
 
 - **[S-7517]** A CalDAV account's list is read-only ([S-621]): under the account the menu's note
@@ -171,8 +171,7 @@ this PC, dragging a row, the keys, and the showcase views on the live desktop.
   a delete go to the list the row came from (`TaskSources.LocalFeed`). The due and importance filters apply to a merge with
   accounts, never to this PC's lists alone. Render `--state everyPc`.
 - **[S-20043]** **One list has its own order**: exactly one account and at most one list of it, or one list on this PC, is
-  shown as itself (the hand order [S-598], New tasks at the top, its name in the head, renamed there, and the card menu's
-  other lists); everything else is merged (`TasksConfig.Merges`), All accounts always, one signed in or five.
+  shown as itself (the hand order [S-598], New tasks at the top, its name in the head, renamed there); everything else is merged (`TasksConfig.Merges`), All accounts always, one signed in or five.
 - **[S-20399]** **New tasks at the top is asked only where it does something** (owner, 2026-12-22, WR-136: "settings that do
   nothing"): not over several lists ([S-18855]: sorted by due date), and not over one list of a read-only account that stands
   as its account gives it. Dragged, that list has an order of the widget's own ([S-598]) which the setting places new tasks in,

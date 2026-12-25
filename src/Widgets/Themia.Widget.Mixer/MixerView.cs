@@ -174,9 +174,7 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
     }
 
     /// <inheritdoc />
-    public IReadOnlyList<WidgetAction> ContextActions => _config.DeviceId is null
-        ? _frame.Actions
-        : [.. _frame.Actions, new WidgetAction(Glyphs.Speakers, MixerStr.WidgetsB_Mixer_FollowDefault.Text(), () => PickDevice(null))];
+    public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
 
     public void Detach()
     {
@@ -344,46 +342,6 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         holder.ActualThemeChanged += (_, _) => icon.ThemeChanged();
         icon.Show(path);
         return holder;
-    }
-
-    // ---- following the default ([S-1222]) ----------------------------------------------------
-
-    /// <summary>
-    /// [S-1614] A pick makes the device Windows' default and the mixer keeps following the default;
-    /// when Windows refuses, the mixer binds to the device and a notice says why ([S-1616], [S-880]).
-    /// Null picks "Follow the default output".
-    /// </summary>
-    private async void PickDevice(AudioDevice? device)
-    {
-        if (_surface is not { IsPreview: false } surface)
-        {
-            return;
-        }
-
-        try
-        {
-            if (await _feed.PickAsync(device, _config.DeviceId, _config.DeviceName, _snapshot?.DefaultId) is not { } after || !_attached)
-            {
-                return;
-            }
-
-            _config.DeviceId = after.DeviceId;
-            _config.DeviceName = after.DeviceName;
-            _overrides.Clear();
-            surface.RequestSave();
-            Want();
-            Show();
-
-            if (after.Notice is { } notice)
-            {
-                // [S-1616]/[S-880] Said once, as a notice: the widget is bound now, nothing to answer.
-                Themia.App.Services.Notices.Warning(MixerStr.WidgetsB_Mixer_DefaultNotChanged.Text(), notice);
-            }
-        }
-        catch (Exception ex)
-        {
-            Themia.Core.Diagnostics.Log.Error("audio", "the mixer could not change its device", ex);
-        }
     }
 
     // ---- the rows' order ([S-21023]) -----------------------------------------------------------

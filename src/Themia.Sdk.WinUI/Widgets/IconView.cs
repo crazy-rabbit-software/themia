@@ -13,10 +13,10 @@ namespace Themia.App.Widgets;
 /// [S-15000]..[S-15004] The one face of every icon widget (owner, 2026-11-21: "there should be a shared widget backend for
 /// widgets that show just an icon"): one glyph on a step in the middle, with its name under or beside it where the person gave
 /// one, drawn as <see cref="IconArrangement"/> says. A kind that opens something (<see cref="IconKind.Opens"/>) lights under the
-/// pointer and opens it on a click (the card's, [S-2000]), Enter and its card menu's first line; one that opens nothing lights
+/// pointer and opens it on a click (the card's, [S-2000]) and Enter; one that opens nothing lights
 /// nothing. A family subclasses it and says what it shows (<see cref="Shown"/>).
 /// </summary>
-public abstract partial class IconView : WordsView, IWidgetOpens, IWidgetContextActions, IWidgetKeys
+public abstract partial class IconView : WordsView, IWidgetOpens, IWidgetKeys
 {
     private readonly IWidgetHost _host;
     private readonly IconKind _kind;
@@ -37,10 +37,6 @@ public abstract partial class IconView : WordsView, IWidgetOpens, IWidgetContext
 
     /// <summary>[S-15004] What a click opens: the kind's source for the card's config and what it shows; null for none now.</summary>
     public CardOpen? Opens => _config is { } config && _kind.Opens is { } open ? open.Target(config, _shown) : null;
-
-    /// <summary>[S-15004] The card menu's own line: the one that opens the source.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions
-        => _kind.Opens is { } open && Opens is not null ? [new WidgetAction(Glyphs.Open, open.Label.Text(), () => Open())] : [];
 
     /// <summary>[S-15004] A click takes the keyboard only where Enter opens something.</summary>
     public bool WantsKeys => Opens is not null;

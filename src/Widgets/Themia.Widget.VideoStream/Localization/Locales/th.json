@@ -4,7 +4,6 @@
   "videoStream.pause": "หยุดสตรีมชั่วคราว",
   "videoStream.paused": "หยุดชั่วคราว",
   "videoStream.resume": "เล่นสตรีมต่อ",
-  "videoStream.rotate": "หมุน",
   "videoStream.rotationLabel": "การหมุน",
   "videoStream.setup": "เพิ่มสตรีม",
   "widgetsA.catalog.videoStream.description": "กล้องสด: MJPEG ภาพนิ่ง MP4 หรือ HLS",

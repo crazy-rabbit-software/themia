@@ -122,7 +122,6 @@
   "shell.card.deleteMany": {
     "other": "Hapus {count} widget"
   },
-  "shell.card.refreshWidget": "Segarkan widget",
   "shell.card.widgetSettings": "Pengaturan widget",
   "shell.key.ctrl": "Ctrl",
   "shell.key.alt": "Alt",

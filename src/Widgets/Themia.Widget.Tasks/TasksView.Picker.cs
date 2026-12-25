@@ -24,88 +24,14 @@ internal sealed partial class TasksView
     /// <summary>[S-18850] The head's box (the search or the title's rename) has the keys.</summary>
     private bool _heading;
 
-    /// <summary>
-    /// [S-612] [S-12481] The list picker on the card menu: a line per other list to switch to, and Rename
-    /// list… for the one shown, while there are lists to pick from.
-    /// </summary>
-    private IEnumerable<WidgetAction> PickerActions()
-        => PickerEntries()
-            .Where(e => !e.IsSeparator && e.Checked != true && e.Action is not null)
-            .Select(e => new WidgetAction(e.Glyph ?? Glyphs.Task, e.Text, e.Action!));
+    /// <summary>[S-612] Rename list…, in the bar, for the one shown where it may be renamed. Which list is shown is the settings' ([S-23694]).</summary>
+    private WidgetAction[] RenameAction()
+        => !_detached && CanRenameShown ? [new WidgetAction(Glyphs.Rename, TasksStr.WidgetsC_Tasks_RenameListEllipsis.Text(), () => RenameInHead(Head.Title))] : [];
 
     private TaskListInfo? ShownList()
         => _feed is { IsToday: false } feed ? feed.Lists?.FirstOrDefault(l => l.Id == feed.ListId) : null;
 
-    private IEnumerable<ItemMenuEntry> PickerEntries()
-    {
-        var entries = new List<ItemMenuEntry>();
-        if (_detached || _service is null)
-        {
-            return entries;
-        }
-
-
-        if (IsLocal)
-        {
-            foreach (var list in _local?.Lists ?? [])
-            {
-                var id = list.Id;
-                entries.Add(new ItemMenuEntry(null, Display(list.Name), () => PickLocal(id), Checked: id == _localListId));
-            }
-
-            if (_local is { Writable: true } && _local.Find(_localListId) is { } shown)
-            {
-                entries.Add(ItemMenuEntry.Separator);
-                entries.Add(new ItemMenuEntry(Glyphs.Rename, TasksStr.WidgetsC_Tasks_RenameListEllipsis.Text(), () => RenameInHead(shown.Name)));
-            }
-        }
-        else if (_feed is { Lists: { } lists } feed)
-        {
-            entries.Add(new ItemMenuEntry(null, TasksStr.Todo_TodayList.Text(), () => PickAccountList(TaskRules.TodayListId, string.Empty), Checked: feed.IsToday));
-
-            foreach (var list in lists)
-            {
-                var (id, name) = (list.Id, list.Name);
-                entries.Add(new ItemMenuEntry(null, Display(name), () => PickAccountList(id, name), Checked: !feed.IsToday && id == feed.ListId));
-            }
-
-            if (!feed.ReadOnly && TaskRules.CanRename(ShownList()))
-            {
-                entries.Add(ItemMenuEntry.Separator);
-                entries.Add(new ItemMenuEntry(Glyphs.Rename, TasksStr.WidgetsC_Tasks_RenameListEllipsis.Text(), () => RenameInHead(ShownList()?.Name ?? string.Empty)));
-            }
-        }
-
-        return entries;
-    }
-
     private static string Display(string name) => string.IsNullOrWhiteSpace(name) ? TasksStr.WidgetsC_Tasks_UntitledList.Text() : name;
-
-    /// <summary>Show another account list here, as the settings' list box does: its own order starts empty.</summary>
-    private void PickAccountList(string id, string name)
-    {
-        if (_detached || _config.OneList is not { } one || id == one.ListId)
-        {
-            return;
-        }
-
-        _config.SetLists(one.AccountId, [id]);
-        _config.ShowsAnother(name);
-        _surface?.RequestSave();
-        Rebind();
-    }
-
-    private void PickLocal(string id)
-    {
-        if (_detached || id == _localListId)
-        {
-            return;
-        }
-
-        _config.LocalListIds = [id];
-        _surface?.RequestSave();
-        Rebind();
-    }
 
     /// <summary>
     /// [S-18850] The head's title: the list shown (Today, a list on this PC, an account's list), else the kind's own word while

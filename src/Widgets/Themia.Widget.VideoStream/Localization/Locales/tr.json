@@ -4,7 +4,6 @@
   "videoStream.pause": "Akışı duraklat",
   "videoStream.paused": "Duraklatıldı",
   "videoStream.resume": "Akışı sürdür",
-  "videoStream.rotate": "Döndür",
   "videoStream.rotationLabel": "Döndürme",
   "videoStream.setup": "Bir akış ekleyin",
   "widgetsA.catalog.videoStream.description": "Canlı kamera: MJPEG, anlık görüntü, MP4 veya HLS",

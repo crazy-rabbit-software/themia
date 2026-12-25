@@ -36,23 +36,20 @@ public enum ShellCommand
     Settings,
 
     /// <summary>
-    /// [S-15830] The widget's own Refresh, pulled out of its view's commands (<see cref="WidgetActions"/>) into the icon row:
-    /// only for one widget, whose Refresh it is ([S-15833]); the host supplies its words and what it does.
+    /// [S-23692] The widget's own Refresh, pulled out of its view's commands (<see cref="WidgetActions"/>) into the bar; the
+    /// host supplies its words and what it does. Greyed for a widget that has none, and with several selected.
     /// </summary>
     Refresh,
 
-    /// <summary>[S-23420] The widget's own Rename (its title bar's name), pulled out of its view's commands into the icon row as its Refresh is.</summary>
+    /// <summary>[S-23420] The widget's own Rename (its title bar's name), in the bar as its Refresh is.</summary>
     Rename,
 
-    /// <summary>
-    /// [S-15832] The widget's settings outside edit mode: its page, edit mode entered for it; the icon row's Settings.
-    /// </summary>
+    /// <summary>[S-15832] The widget's settings: its page, edit mode entered for it where it is off; the bar's gear.</summary>
     WidgetSettings,
 
     /// <summary>
-    /// [S-14321] Where the desktop's background menu goes on the card menu outside edit mode: its lines exactly as
-    /// <see cref="Desktop.DesktopBackground.Menu"/> gives them (View, Sort by, Refresh, Paste, New, …, Edit mode,
-    /// Add widget, Show more options); the host supplies them.
+    /// [S-23692] "Desktop": a submenu of what a right-click on empty desktop offers
+    /// (<see cref="Desktop.DesktopBackground.OnWidget"/>), so a desktop full of widgets still has it; the host supplies it.
     /// </summary>
     DesktopMenu,
 }
@@ -62,7 +59,15 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
 {
     public bool IsSeparator => Command == ShellCommand.Separator;
 
-    /// <summary>[S-1740] The icon-row command this line is, if any.</summary>
+    /// <summary>[S-23691] Where the line stands under the bar, on a card's menu.</summary>
+    public MenuSection? Section => Command switch
+    {
+        ShellCommand.BringToFront or ShellCommand.SendToBack => MenuSection.Arrange,
+        ShellCommand.ToggleEditMode or ShellCommand.AddWidget or ShellCommand.DesktopMenu => MenuSection.Themia,
+        _ => null,
+    };
+
+    /// <summary>[S-1740] The bar command this line is, if any.</summary>
     public QuickCommand? Quick => Command switch
     {
         ShellCommand.Cut => QuickCommand.Cut,
@@ -71,7 +76,7 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
         ShellCommand.Delete => QuickCommand.Delete,
         ShellCommand.Refresh => QuickCommand.Refresh,
         ShellCommand.Rename => QuickCommand.Rename,
-        ShellCommand.WidgetSettings => QuickCommand.Settings,
+        ShellCommand.WidgetSettings or ShellCommand.Settings => QuickCommand.Settings,
         _ => null,
     };
 
@@ -108,109 +113,56 @@ public readonly record struct SurfaceMenuFacts(bool EditMode, bool Placing, bool
 public static class ShellMenus
 {
     /// <summary>
-    /// [S-1743] A widget card's menu in edit mode (outside it, [S-1758]). The icon row is Cut, Copy, Paste and Delete
-    /// ([S-1740]), and the widget's Rename and Refresh before Delete when one widget is selected and its view offers them
-    /// ([S-23420], [S-15830]);
-    /// there is no Duplicate, Copy then Paste does that. The list holds the view's own
-    /// commands, the layering pair, and entering or leaving edit mode. Nothing on it changes how the
-    /// widget looks: that is its page's ([S-1746], [S-6536]), so there is no Settings.
+    /// [S-23692] A widget card's menu, the same on every widget: its bar, the widget's own few lines, then the shared ones.
+    /// <para>
+    /// **Outside edit mode** the widget is used, not arranged ([S-1758], [S-12950]: no Cut, Delete or layering there). The bar is
+    /// Rename, Refresh, Settings, each always in its place: a widget with no name to change or nothing to refresh shows that one
+    /// greyed. Then the view's own commands, then Edit mode, Add widget and Desktop.
+    /// </para>
+    /// <para>
+    /// **In edit mode** it is arranged ([S-1743]): the bar is Cut, Copy, Paste, Rename, Delete, Refresh, Settings, acting on the
+    /// selection; with several selected Rename and Refresh, one widget's each, are greyed ([S-15833]). Then Bring to front and
+    /// Send to back, then Edit mode and Add widget. The view's own commands are for using it: not here.
+    /// </para>
     /// </summary>
     public static IReadOnlyList<ShellMenuItem> ForCard(CardMenuFacts facts)
     {
-        if (!facts.EditMode)
-        {
-            return ForCardInUse(facts);
-        }
-
         var many = facts.SelectionCount > 1;
-        var items = new List<ShellMenuItem>
-        {
-            new(ShellCommand.Cut),
-            new(ShellCommand.Copy),
-            new(ShellCommand.Paste, Enabled: facts.CanPaste),
-            new(ShellCommand.Delete),
-        };
-
-        items.AddRange(OwnInRow(facts));
-
-        items.Add(new(ShellCommand.WidgetActions));
-        items.Add(ShellMenuItem.Divider);
-        items.Add(new(ShellCommand.BringToFront, Enabled: many || facts.CanBringToFront));
-        items.Add(new(ShellCommand.SendToBack, Enabled: many || facts.CanSendToBack));
-
-        items.Add(ShellMenuItem.Divider);
-        items.Add(new(ShellCommand.ToggleEditMode));
-        return items;
-    }
-
-    /// <summary>
-    /// [S-1758] [S-14321] A widget card's menu outside edit mode, while the widget is being used rather than arranged
-    /// (owner, 2026-11-20: "the right click menu that appears when over a widget should be extended and look (in terms of
-    /// style) the same as the one on the desktop"; asked, "Widget + desktop menu"): the view's own commands, then the
-    /// desktop's background menu whole ([S-5548]), so a right-click on a widget never loses the desktop's menu. Its Edit
-    /// mode and Add widget are the desktop menu's, once. [S-12950] No Delete, no Cut, Copy or Paste of widgets and no layering:
-    /// those arrange the desktop, and outside edit mode the widget is held where it is.
-    /// <para>
-    /// [S-15830]..[S-15832] (owner, 2026-11-21: "add a top row for the right click menus on the widgets if it makes sense. for
-    /// example for the delete button or the refresh button") The widget's own commands that are short, frequent and have a
-    /// clear picture stand in Windows' icon row: its Rename and Refresh ([S-23420]), then Widget settings; the rest of its commands and the desktop's
-    /// menu are the list. A widget with neither has one such command, a labelled line, and no row ([S-1741]).
-    /// </para>
-    /// </summary>
-    private static List<ShellMenuItem> ForCardInUse(CardMenuFacts facts)
-    {
-        var items = new List<ShellMenuItem>();
-        items.AddRange(OwnInRow(facts));
-
-        items.Add(new(ShellCommand.WidgetActions));
-        items.Add(new(ShellCommand.WidgetSettings));
-        items.Add(ShellMenuItem.Divider);
-        items.Add(new(ShellCommand.DesktopMenu));
-        return items;
-    }
-
-    /// <summary>
-    /// [S-15830] [S-15833] [S-23420] The widget's own commands that go to the row, its Rename and its Refresh: where its view
-    /// offers them and the menu is for that widget alone. With several selected they stay lines among the widget's own
-    /// commands, since they act on the one clicked, not on all of them (the row holds what acts on the whole selection).
-    /// </summary>
-    private static IEnumerable<ShellMenuItem> OwnInRow(CardMenuFacts facts)
-    {
-        if (facts.SelectionCount > 1)
-        {
-            yield break;
-        }
-
-        if (facts.CanRename)
-        {
-            yield return new(ShellCommand.Rename);
-        }
-
-        if (facts.CanRefresh)
-        {
-            yield return new(ShellCommand.Refresh);
-        }
-    }
-
-    /// <summary>
-    /// [S-14321] A widget's own line on the card menu outside edit mode, worded beside the desktop's: a line that reads
-    /// exactly as the desktop menu's Refresh (<paramref name="desktopRefresh"/>, which reads the desktop again) says it is
-    /// the widget's (<paramref name="widgetRefresh"/>, "Refresh widget"); any other line keeps its words (a kit's
-    /// "Refresh · updated 5 min ago" already differs).
-    /// </summary>
-    public static string WidgetLine(string text, string desktopRefresh, string widgetRefresh)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        return string.Equals(text, desktopRefresh, StringComparison.Ordinal) ? widgetRefresh : text;
+        ShellMenuItem rename = new(ShellCommand.Rename, Enabled: facts.CanRename && !many);
+        ShellMenuItem refresh = new(ShellCommand.Refresh, Enabled: facts.CanRefresh && !many);
+        return facts.EditMode
+            ?
+            [
+                new(ShellCommand.Cut),
+                new(ShellCommand.Copy),
+                new(ShellCommand.Paste, Enabled: facts.CanPaste),
+                rename,
+                new(ShellCommand.Delete),
+                refresh,
+                new(ShellCommand.WidgetSettings),
+                new(ShellCommand.BringToFront, Enabled: many || facts.CanBringToFront),
+                new(ShellCommand.SendToBack, Enabled: many || facts.CanSendToBack),
+                new(ShellCommand.ToggleEditMode),
+                new(ShellCommand.AddWidget),
+            ]
+            :
+            [
+                rename,
+                refresh,
+                new(ShellCommand.WidgetSettings),
+                new(ShellCommand.WidgetActions),
+                new(ShellCommand.ToggleEditMode),
+                new(ShellCommand.AddWidget),
+                new(ShellCommand.DesktopMenu),
+            ];
     }
 
     /// <summary>
     /// [S-1744] The menu of empty surface, in edit mode and not while placing: what is done there —
     /// Add widget (the picker at the click), Paste and Select all — then the ways into the bar's menus
     /// in the bar's order (Display, View, Settings: each under its button), then Edit mode (checked). An
-    /// action menu: it holds no setting ([S-3590]; Snap is the bar's alone, [S-3516]). A list alone,
-    /// as Windows' own desktop menu is: Paste is the only icon-row command, and one icon is no row
-    /// ([S-1741]). Outside edit mode, or while placing, there is none.
+    /// action menu: it holds no setting ([S-3590]; Snap is the bar's alone, [S-3516]). [S-23690] Its bar holds Paste and
+    /// Settings, in the places a widget's menu has them. Outside edit mode, or while placing, there is none.
     /// </summary>
     public static IReadOnlyList<ShellMenuItem> ForSurface(SurfaceMenuFacts facts)
     {

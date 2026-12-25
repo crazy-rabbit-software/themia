@@ -8,6 +8,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Office;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -389,49 +390,49 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     // ---- the person's menu ([S-587]) ------------------------------------------------------------------
 
-    private List<ItemMenuEntry> BuildMenu(Contact contact) => ContactMenu.Of(contact, _widgetHost, () => _ = Refresh(force: true));
+    private List<ItemMenuEntry> BuildMenu(Contact contact) => [.. ContactMenu.Of(contact, _widgetHost).Select(a => new ItemMenuEntry(a.Glyph, a.Text, a.Invoke, Quick: a.Quick, Section: a.Section))];
 }
 
-/// <summary>[S-587] A person's menu: their name and role, write (their further addresses under it), copy the address, call (their further numbers under it), message, copy the number, copy the name, Refresh.</summary>
+/// <summary>
+/// [S-587] What a person's menu offers, an item's of the list and the one-person card's alike: Copy (their name) in the bar; send
+/// an email and call (each further address and number under it, [S-23673]), message, then copy the address and the number.
+/// </summary>
 internal static class ContactMenu
 {
     private const string Scope = "contacts-widget";
 
-    public static List<ItemMenuEntry> Of(Contact contact, IWidgetHost host, Action refresh)
+    public static List<WidgetAction> Of(Contact contact, IWidgetHost host)
     {
-        var menu = new List<ItemMenuEntry>
+        var menu = new List<WidgetAction> { new(Glyphs.Copy, ContactsStr.CtxMenu_CopyName.Text(), () => Copy(contact.Name)) };
+        var mails = ContactLinks.Build(ContactLinkKind.Email, contact.Email) is not null;
+        if (mails)
         {
-            new(null, string.IsNullOrEmpty(ContactRules.Role(contact)) ? contact.Name : $"{contact.Name} · {ContactRules.Role(contact)}", static () => { }, Disabled: true),
-            ItemMenuEntry.Separator,
-        };
-
-        if (ContactLinks.Build(ContactLinkKind.Email, contact.Email) is not null)
-        {
-            menu.Add(new(Glyphs.Mail, ContactsStr.CtxMenu_SendEmail.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Email, contact.Email)));
+            menu.Add(new(Glyphs.Mail, ContactsStr.CtxMenu_SendEmail.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Email, contact.Email), MenuSection.Open));
             Others(ContactLinkKind.Email, Glyphs.Mail, contact.OtherEmails);
-            menu.Add(new(Glyphs.Copy, ContactsStr.CtxMenu_CopyEmail.Text(), () => Copy(contact.Email!)));
         }
 
         if (ContactLinks.Build(ContactLinkKind.Call, contact.Phone) is not null)
         {
-            menu.Add(new(Glyphs.Call, ContactsStr.CtxMenu_Call.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Call, contact.Phone)));
+            menu.Add(new(Glyphs.Call, ContactsStr.CtxMenu_Call.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Call, contact.Phone), MenuSection.Open));
             Others(ContactLinkKind.Call, Glyphs.Call, contact.OtherPhones);
-            menu.Add(new(Glyphs.Unread, ContactsStr.CtxMenu_Message.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Message, contact.Phone)));
+            menu.Add(new(Glyphs.Unread, ContactsStr.CtxMenu_Message.Text(), () => host.Launcher.OpenContactLink(ContactLinkKind.Message, contact.Phone), MenuSection.Open));
+        }
+
+        if (mails)
+        {
+            menu.Add(new(Glyphs.Copy, ContactsStr.CtxMenu_CopyEmail.Text(), () => Copy(contact.Email!), MenuSection.Copy));
         }
 
         if (!string.IsNullOrWhiteSpace(contact.Phone))
         {
-            menu.Add(new(Glyphs.Copy, ContactsStr.CtxMenu_CopyPhone.Text(), () => Copy(contact.Phone!)));
+            menu.Add(new(Glyphs.Copy, ContactsStr.CtxMenu_CopyPhone.Text(), () => Copy(contact.Phone!), MenuSection.Copy));
         }
 
-        menu.Add(new(Glyphs.Copy, ContactsStr.CtxMenu_CopyName.Text(), () => Copy(contact.Name)));
-        menu.Add(ItemMenuEntry.Separator);
-        menu.Add(new(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh));
         return menu;
 
         // [S-23673] Every further address and number by itself, under the action it takes.
         void Others(ContactLinkKind kind, string glyph, IEnumerable<string> values)
-            => menu.AddRange(values.Where(v => ContactLinks.Build(kind, v) is not null).Select(v => new ItemMenuEntry(glyph, v, () => host.Launcher.OpenContactLink(kind, v))));
+            => menu.AddRange(values.Where(v => ContactLinks.Build(kind, v) is not null).Select(v => new WidgetAction(glyph, v, () => host.Launcher.OpenContactLink(kind, v), MenuSection.Open)));
     }
 
     private static void Copy(string text)

@@ -19,10 +19,10 @@ public sealed class TaskSpecTests
     {
         var lines = KitMenu.Lines(TaskSpec.Actions(Open, renamable: true));
 
-        Assert.Equal([KitActionKind.Toggle, (KitActionKind?)null, KitActionKind.Rename, null, KitActionKind.Delete], lines.Select(l => l.Action?.Kind));
+        Assert.Equal([KitActionKind.Toggle, KitActionKind.Rename, KitActionKind.Delete], lines.Select(l => l.Action.Kind));
         Assert.Equal([QuickCommand.Rename, QuickCommand.Delete], lines.Where(l => l.Quick is not null).Select(l => l.Quick!.Value));
-        Assert.Equal(KeyChord.Plain(ChordKey.F2), lines[2].Shortcut);
-        Assert.Null(lines[0].Action!.Checked); // "Mark as done" says what it does: a plain line
+        Assert.Equal(KeyChord.Plain(ChordKey.F2), lines[1].Shortcut);
+        Assert.Null(lines[0].Action.Checked); // "Mark as done" says what it does: a plain line
     }
 
     [Fact]

@@ -3,7 +3,6 @@
   "recycleBin.items": {
     "other": "{count} 個項目"
   },
-  "recycleBin.open": "開啟資源回收筒",
   "recycleBin.emptyEllipsis": "清空資源回收筒…",
   "widgetsC.location.recycleBin": "資源回收筒"
 }

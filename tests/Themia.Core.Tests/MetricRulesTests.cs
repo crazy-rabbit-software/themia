@@ -108,7 +108,5 @@ public sealed class MetricRulesTests
         // A place's page needs the place; a drive's needs a drive config.
         Assert.Null(MetricOpens.Weather.Target(any));
         Assert.Null(MetricOpens.Drive.Target(any));
-        Assert.All(new[] { MetricOpens.TaskManager, MetricOpens.Network, MetricOpens.Battery, MetricOpens.Weather, MetricOpens.Drive },
-            open => Assert.False(string.IsNullOrWhiteSpace(open.Label.Text())));
     }
 }

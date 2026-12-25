@@ -4,7 +4,6 @@
   "videoStream.pause": "Stream onderbreken",
   "videoStream.paused": "Onderbroken",
   "videoStream.resume": "Stream hervatten",
-  "videoStream.rotate": "Draaien",
   "videoStream.rotationLabel": "Draaiing",
   "videoStream.setup": "Voeg een stream toe",
   "widgetsA.catalog.videoStream.description": "Een livecamera: MJPEG, een momentopname, MP4 of HLS",

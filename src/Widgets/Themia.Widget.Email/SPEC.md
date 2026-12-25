@@ -28,8 +28,8 @@ its rows the kit's `KitList`), `EmailMenu.cs` (its properties-menu lines), `Prev
 - **[S-542]** The messages on the item base ([S-16971]); the newest N, newest first [S-17]. No card
   header ([S-12480]): the kit's status over the content's top end ([S-12481]) carries the kit's problem glyph ([S-7064]:
   one line per account that failed or needs signing in, a tap → Accounts where only the user can mend it) and a busy ring
-  only for a refresh the user asked for. The card menu offers Refresh, Write email ([S-558]) and the five folders [S-20];
-  the style is a setting only ([S-1746]).
+  only for a refresh the user asked for. The card menu offers Refresh and Write email ([S-558]);
+  the folder [S-20] and the style are settings only ([S-1746], root [S-23694]).
 - **[S-543]** *(Retired by [S-16971]: the subject, the account and the date are the item's parts, shown and ordered in the item
   base's one checklist ([S-16950]); the table's columns are those parts in that order; the preview is a switch.)*
 - **[S-6403]** *(Retired by [S-16971]: Mail's styles are the item base's arrangements; a stored `listFields`, `rowColumns` or

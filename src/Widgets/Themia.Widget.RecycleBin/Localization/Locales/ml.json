@@ -4,7 +4,6 @@
     "one": "{count} ഇനം",
     "other": "{count} ഇനങ്ങൾ"
   },
-  "recycleBin.open": "റീസൈക്കിൾ ബിൻ തുറക്കുക",
   "recycleBin.emptyEllipsis": "റീസൈക്കിൾ ബിൻ ശൂന്യമാക്കുക…",
   "widgetsC.location.recycleBin": "റീസൈക്കിൾ ബിൻ"
 }

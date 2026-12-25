@@ -53,7 +53,7 @@ internal sealed partial class WeatherFactView : MetricView
     private bool ReadsHours => (Reach.Context || _fact == WeatherFactKind.Pressure) && (_config.Day == 0 || !_config.TakesDay) && Kind.Hours is not null;
 
     /// <summary>[S-730] "Refresh": the network now.</summary>
-    protected override IReadOnlyList<WidgetAction> OwnActions =>
+    public override IReadOnlyList<WidgetAction> ContextActions =>
         _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh)] : [];
 
     protected override void OnAttach(Ticker ticker, WidgetConfig config)

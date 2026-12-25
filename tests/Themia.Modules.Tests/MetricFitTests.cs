@@ -84,8 +84,6 @@ public sealed class MetricFitTests
                 Assert.IsAssignableFrom<IDriveChoice>(config);
                 Assert.Equal(SystemDrive.Root, target);
             }
-
-            Assert.False(string.IsNullOrWhiteSpace(kind.Opens.Label.Text()));
         }
     }
 

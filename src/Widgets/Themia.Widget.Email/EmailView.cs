@@ -6,6 +6,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Mail;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
@@ -258,9 +259,8 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
     {
         get
         {
-            // [S-542] Refresh (with the list's age, [S-559]) and the folder (which mail, not how it
-            // looks), the current one checked; [S-558] a new email, from each account read.
-            // [S-1746] The view and the order are how the widget looks: they are in its settings only.
+            // [S-542] Refresh (with the list's age, [S-559]); [S-558] a new email, from each account read.
+            // [S-1746] [S-23694] The view, the order and the folder are in its settings only.
             var actions = new List<WidgetAction>([.. _binding.CardActions, .. _frame.Actions]);
 
             var writers = _source?.Targets ?? [];
@@ -268,26 +268,12 @@ internal sealed partial class EmailView : Grid, IWidgetView, IWidgetSurfaceAware
             {
                 actions.Add(new(Glyphs.MailCompose, writers.Count == 1
                     ? EmailStr.WidgetsB_Email_Compose.Text()
-                    : EmailStr.WidgetsB_Email_ComposeFrom.Format(("account", account.Label)), () => Compose(account)));
-            }
-
-            foreach (var folder in EmailFolders.Listable)
-            {
-                actions.Add(new(_config.Folder == folder ? Glyphs.Done : FolderGlyph(folder), folder.Label(), () => Edit(c => c.Folder = folder)));
+                    : EmailStr.WidgetsB_Email_ComposeFrom.Format(("account", account.Label)), () => Compose(account), MenuSection.Open));
             }
 
             return actions;
         }
     }
-
-    internal static string FolderGlyph(MailFolder folder) => folder switch
-    {
-        MailFolder.Sent => Glyphs.Send,
-        MailFolder.Drafts => Glyphs.Edit,
-        MailFolder.Deleted => Glyphs.Delete,
-        MailFolder.Junk => Glyphs.Junk,
-        _ => Glyphs.Mail,
-    };
 
     /// <summary>Change this widget's own config from its menu or header, save it, and redraw.</summary>
     private void Edit(Action<EmailConfig> change)

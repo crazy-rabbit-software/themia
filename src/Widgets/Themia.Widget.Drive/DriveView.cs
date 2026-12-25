@@ -105,7 +105,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
         _frame.Show(DriveFacts.Of(Strings.Current, answer));
     }
 
-    /// <summary>[S-20164] The title bar's own commands, then the drive's: Open, Eject where it can be taken out, Refresh.</summary>
+    /// <summary>[S-20164] The title bar's own commands, then the drive's: Eject where it can be taken out, Show as desktop icon, Refresh (a click opens it, [S-23694]).</summary>
     public IReadOnlyList<WidgetAction> ContextActions
     {
         get
@@ -113,7 +113,6 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
             var actions = new List<WidgetAction>(_frame.Actions);
             if (_drive is { State: not DriveState.Missing } drive)
             {
-                actions.Add(new(Glyphs.Folder, Str.WidgetsB_Disk_OpenInExplorer.Format(("drive", drive.Letter)), () => _widgetHost.Launcher.Open(drive.Root)));
                 if (DriveRules.IsRemovable(drive))
                 {
                     actions.Add(new(Glyphs.Usb, Str.Drives_Eject.Text(), () => _widgetHost.Launcher.Eject(drive.Root)));

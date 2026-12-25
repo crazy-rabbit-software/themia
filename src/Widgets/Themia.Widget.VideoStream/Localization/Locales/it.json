@@ -4,7 +4,6 @@
   "videoStream.pause": "Metti in pausa il flusso",
   "videoStream.paused": "In pausa",
   "videoStream.resume": "Riprendi il flusso",
-  "videoStream.rotate": "Ruota",
   "videoStream.rotationLabel": "Rotazione",
   "videoStream.setup": "Aggiungi un flusso",
   "widgetsA.catalog.videoStream.description": "Una telecamera dal vivo: MJPEG, istantanea, MP4 o HLS",

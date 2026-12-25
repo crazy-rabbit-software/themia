@@ -108,6 +108,8 @@ Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a st
 Themia.exe --render view <id> <out.png> [--screen WxH] [--theme light|dark] [--scale <n>]   # a prefilled view, on a whole desktop [S-22971]
 Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>] [--theme light|dark] [--edit]   # a ready-made
            # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
+Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]   # every kind's right-click menus (card in use and in edit mode, one and
+           # several selected, its items'), read as data and held to the one structure, PASS or FAIL; --png draws each [S-23697]
 Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box (add row, rename, title, search) open over its rest
            # state at min, natural and max: a finding per part that moved, grew or went; FAIL on any [S-13950]
 Themia.exe --check still-text <out.txt>   # a note's text at rest, with the keys in it, typed in and at rest again: no character moves; PASS or FAIL [S-23547]
@@ -498,6 +500,13 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   0.6 or 0.3). SPEC's topic table is made from the descriptors (`S11907_`).
 - **Data sources** ([S-23400]): a widget that shows an outside service's data says so in its descriptor (`WidgetDescriptor.Sources`, a metric's
   `MetricKind.Sources`, out of `DataSources`); its settings then end on a link to each (`HostLines`). Never a credit line of its own.
+- **One menu structure** ([S-23690]..[S-23697]; owner, 2026-12-25: "all should have a topbar", "similar actions in the similar
+  places"): every right-click menu has a bar in the one slot order (`QuickCommand`: Cut, Copy, Paste, formats, Rename, Share,
+  Duplicate, Delete, Refresh, Settings), then lines by `MenuSection` (Open, Act, Copy | Remove | Arrange | Themia), sorted by
+  `ContextMenuLayout.Split`, never by a widget. A card's menu is `ShellMenus.ForCard` (a slot a widget has nothing for is greyed,
+  never left out); a view gives `WidgetAction`s with a section (its Refresh, Rename, Copy and Paste are read from the glyph); an
+  item's menu gets Refresh and Settings from its card (`IMenuHome`), so none lists a Refresh. No line repeats the bar, a click
+  or a setting; Show more options is for real files alone. `--check menus` holds every kind to it.
 - **Item menus** through `ItemMenu`; icons through `Glyphs`; lists keep `RowFocus`/`ScrollFade`. One leading column
   ([S-12952]): a toggle or choice line shows its check or dot in the icon slot (`MenuMarks.Slot`), never a
   Toggle/RadioMenuFlyoutItem or AppBarToggleButton (`S12952_` guard, no file excepted; the view bar's select menu too).

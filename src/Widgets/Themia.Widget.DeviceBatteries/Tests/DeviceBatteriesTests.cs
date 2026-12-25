@@ -216,16 +216,14 @@ public sealed class DeviceBatteriesTests
     }
 
     [Fact]
-    public void S10005_an_items_menu_opens_bluetooth_and_devices_and_refreshes()
+    public void S10005_an_items_menu_opens_bluetooth_and_devices()
     {
         var opened = 0;
-        var refreshed = 0;
-        var entries = DeviceBatteriesItems.Menu(() => opened++, null, () => refreshed++).Where(e => !e.IsSeparator).ToList();
+        var entry = Assert.Single(DeviceBatteriesItems.Menu(() => opened++, null));
 
-        Assert.Equal([DeviceBatteriesStr.DeviceBatteries_OpenSettings.Text(), Str.Common_Refresh.Text()], entries.Select(e => e.Text));
-        entries[0].Action!();
-        entries[1].Action!();
-        Assert.Equal((1, 1), (opened, refreshed));
+        Assert.Equal(DeviceBatteriesStr.DeviceBatteries_OpenSettings.Text(), entry.Text);
+        entry.Action!();
+        Assert.Equal(1, opened);
     }
 
     [Fact]

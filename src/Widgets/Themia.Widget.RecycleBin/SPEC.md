@@ -14,7 +14,7 @@ Owning files: everything in this folder: `RecycleBinModule.cs` (descriptor, view
 - **[S-4861]** The answer is the host's one answer (`IWidgetHost.RecycleBin`, the shared `RecycleBinStatus` a shortcut pointing at the bin reads too, [S-9510]):
   `SHQueryRecycleBinW` over every drive on the thread pool, single-flight, asked when the shell says the bin changed while a
   widget shows it. An older answer stays while a new one is read.
-- **[S-4862]** **Empty** is the title bar's one button (the bin glyph, from 160 wide) and a line of the card's menu, beside Open Recycle Bin: there while there is
+- **[S-4862]** **Empty** is the title bar's one button (the bin glyph, from 160 wide) and a line of the card's menu (a click opens the bin, no line says it again, root [S-23694]): there while there is
   something to empty, off while an empty is out. Windows asks, once ([S-4863]); the widget asks nothing itself.
 - **[S-21692]** **What it says** (`BinFacts.Of`, on the meters' card, root [S-22600]): "37 items" and "1.2 GB" in the title bar, the count leaving first (root [S-22724]); the name shorter,
   "Bin", where the whole one has no room. The bar is its share of what Windows lets the bin hold ([S-21690]), with the meters' regions: from 70 % Caution, from 90 % Critical, the size in

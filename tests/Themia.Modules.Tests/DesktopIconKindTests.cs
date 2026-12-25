@@ -73,7 +73,7 @@ public sealed class DesktopIconKindTests
     public void S21767_a_device_can_be_shown_as_a_desktop_icon()
     {
         var shown = 0;
-        var entries = DeviceBatteriesItems.Menu(() => { }, DeskThingLines.Show(() => shown++), () => { }).Where(e => !e.IsSeparator).ToList();
+        var entries = DeviceBatteriesItems.Menu(() => { }, DeskThingLines.Show(() => shown++));
 
         Assert.Equal(Str.Desktop_Thing_Show.Text(), entries[1].Text);
         entries[1].Action!();

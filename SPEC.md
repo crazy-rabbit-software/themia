@@ -2018,13 +2018,13 @@ The shared parts a list widget is built from, and the rules they keep (design an
   an item's time per the spec (`KitTime`): an age ([S-1302]: the shared freshness for a week, then
   the date), a clock time or a date; a day is written as its date.
 - **[S-7010]** `KitAction`: what an item offers, a closed set (`KitActionKind`: Open, OpenTo,
-  CopyLink, CopyText, Toggle, Rename, Delete, Refresh). None changes how a widget looks ([S-1746])
+  CopyLink, CopyText, Toggle, Rename, Delete, Change). None changes how a widget looks ([S-1746])
   and none writes to a service: a change the user wants made is an OpenTo to the service's page.
-- **[S-7011]** `KitMenu.Lines`: one order for every kit item menu: the item's group (Open, a check,
-  the web pages in the spec's order, the copies), then Rename, then Delete, then Refresh, each group
-  after a separator, an empty group left out. One Open, check, Rename, Delete and Refresh per item.
+- **[S-7011]** `KitMenu.Lines`: one order for every kit item menu: Open, a check, the web
+  pages and the changes in the spec's order, then the copies ([S-23691]). One Open, check, Rename and Delete per item; no
+  Refresh, which is the widget's and put in the bar by the menu's builder ([S-23693]).
   A line whose kind lacks what it needs (an Open without an address, a copy without text) is shown
-  disabled. The first copy, Rename and Delete are the icon row's ([S-1740], [S-1741]). A line whose
+  disabled. The first copy, Rename and Delete are the bar's ([S-1740]). A line whose
   key the list takes shows it ([S-1753]): Enter on Open, Ctrl+C on the first copy, F2, Delete. The
   primary action (double-click, Enter) is the item's Open when it can run; an item with no Open at all
   opens for editing, its Rename (a task, [S-616]). A toggle whose label says what it does ("Mark as
@@ -5310,7 +5310,7 @@ widget is not part of this app ([S-1724]).
   cancelled with the session. A stream that sends no bytes for 30 s counts as dropped — a socket
   deadline, which closes the original's [U-02] without a frame-rate watchdog.
 - [S-465], [S-466], [S-467], [S-469]: moved with the Video stream widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.VideoStream/`).
-- **[S-468]** Rotation 0/90/180/270, from settings or cycled by Rotate (was [S-08]). `RotatedBox` lays
+- **[S-468]** Rotation 0/90/180/270, from settings (was [S-08]; the menu's Rotate is gone, [S-23694]). `RotatedBox` lays
   a sideways picture out against the swapped axes before turning it, so it fits instead of clipping.
   A value the enum does not name reads as none.
 - **[S-1991]** Video stream: Space pauses and resumes (`ControlKeys.Stream`), as its buttons
@@ -6180,8 +6180,8 @@ hub. Pure rules in `Themia.Core/Office` (tested), one shared source in `Services
 - **[S-586]** Monograms: one or two initials (the first and last word) in the secondary role on the
   subtle fill, round, 32 (48 in a grid on an expanded width); a person is not a data colour, so no
   hue of their own (G2, DECISIONS 6; was `hsl(hash(name), 38%, 34%)` with white initials).
-- **[S-587]** Right-click a person: their name and role, Send email / Copy email, Call / Message /
-  Copy phone, Copy name, Refresh. `mailto:`, `tel:` and `sms:` are built only from a plain address or
+- **[S-587]** Right-click a person: Copy name in the bar; Send email, Call (each further address and number under it, [S-23673]), Message, then Copy email, Copy phone. The
+  one-person card has them on its card's menu ([S-23693]). `mailto:`, `tel:` and `sms:` are built only from a plain address or
   number (`ContactLinks`) and opened through `ShellLauncher.OpenContactLink`.
 - **[S-588]** One shared source answers every widget, from the offline store ([S-2630], [S-2640]):
   the weeks around today are synced every 5 minutes and the whole year-each-way window every 6 hours,
@@ -11684,7 +11684,7 @@ log into `Log`). Not done here: the original's pre-release gate on the Google si
   not connected stays listed as "… (not connected)"), which binds the widget to a device. Neither widget offers a device
   picker of its own at any size (user decision: choosing the output is Windows' job, not the
   widget's); the device line, the volume caption's menu and the XL panel's device list are gone.
-  Context action "Follow the default output" when a device is chosen. Inert in previews.
+  The way back to "Default output" is that line's too, no line of the card's menu ([S-23694]).
 - **[S-1236]** The Output device line is offered only where it changes something
   (`AudioDeviceLine.Offers`, user request 2026-10-19): with two output devices or more connected,
   while a device is chosen (so the widget can always go back to the default), or when the devices
@@ -12995,17 +12995,15 @@ facts, CPU, GPU, Memory, Network, Ping, Battery and Drive facts, Sun times and M
   a place not set yet) lights nothing. A drive's card lights through the same item while its drive is pointed at
   elsewhere on the view ([S-11903]): one fill, never two. `--hover`/`--pressed` renders show it.
 - **[S-14706]** **A click opens its source**, declared on its kind (`MetricKind.Opens`, a `MetricOpen`: the target for the
-  card's config and the card menu's words), one path for every metric, the page its family's own widgets open
+  card's config), one path for every metric, the page its family's own widgets open
   (`MetricOpens`): the processor's, the memory's and the graphics' facts Task Manager ([S-2011]); the network's and the
   ping's Settings' network status ([S-2019]); the battery's Settings' Power & battery ([S-2023]); the weather's and the
   air's MSN Weather's forecast for the card's place ([S-2006], as the weather and air graphs; no place, nothing); a drive's
   its drive in File Explorer ([S-2032]). The sun's and the moon's times open nothing (the Sun and Moon widgets open
   nothing). Opened through `IWidgetHost.Launcher` only; a click is the release without a move ([S-13060]: a drag never
   opens, [S-2000]). Tests `MetricFitTests.S14706_` (every kind declares one or is listed with none).
-- **[S-14707]** **Enter and the card menu open it too**: a metric that opens something takes the keyboard on a click and
-  opens its source on Enter (`IWidgetKeys`); its card menu's own lines start with the line that opens it, worded as the
-  app or the page ("Open Task Manager", "Open Network & internet", "Open Power & battery", "Open on MSN Weather", "Open in
-  File Explorer"), then the family's (Refresh).
+- **[S-14707]** **Enter opens it too**: a metric that opens something takes the keyboard on a click and
+  opens its source on Enter (`IWidgetKeys`). Its card menu has no line for it (until 2026-12-25 "Open Task Manager" and the like, [S-23694]).
 
 - **[S-14710]** *(Retired 2026-12-23, the one card of [S-21960]: what a graph is comes with the kind's record, [S-21967].)* **One graph, configured by its kind** (owner, 2026-11-21: "i think it would be good if we merge all the
   different graph types into the general metric widget and then go ahead and for every widget only make the graph type/s
@@ -13156,8 +13154,7 @@ new widget that just shows a selectable icon." Every widget whose face is one ic
 - **[S-15003]** **A kind an icon.** Kinds are data (`IconKind`: id, glyph, the add page's name, description and search words, its config, what
   it opens); each is a sealed module (`IconModule`) with a config of its own.
 - **[S-15004]** **An icon lights and opens its source** where its kind declares one (`IconKind.Opens`, an `IconOpen`: the target for the
-  card's config and what it shows, and the card menu's words): lit under the pointer, opened by a click (the card's, [S-2000]), Enter and the
-  card menu's first line, through the host's launcher. One that opens nothing (the Icon widget) lights nothing; an icon that opens a thing on the
+  card's config and what it shows): lit under the pointer, opened by a click (the card's, [S-2000]) and Enter, through the host's launcher. One that opens nothing (the Icon widget) lights nothing; an icon that opens a thing on the
   desktop is the desktop's own icon ([S-5600]).
 - **[S-15006]** Debug renders: the widget's own states.
 
@@ -15179,13 +15176,13 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   for every source, its lines a pure rule, worded and drawn by the builder the folder widget's file menu uses
   (`FileMenuEntries` in the SDK, [S-6416]: one model, one drawing). **Desktop items that are files, folders
   or links**: Explorer's file menu, the SDK's one rule (`FileMenu.Item` on the desktop). Icon row: Cut, Copy,
-  Paste (one folder: into it; greyed with nothing to paste), Rename (one item), Share (files only, the shell's
+  Paste (one folder: into it; greyed with nothing to paste), Rename (greyed for several, [S-23695]), Share (files only, the shell's
   `Windows.ModernShare`), Delete. List: Open, Open with › (one file: the recommended apps, then Choose another
   app), Open file location (one link: its target in Explorer), Pin to Quick access (folders), Pin to Start (one
   folder, program or link), Compress to ZIP file (one ZIP in the user's desktop folder, named after the icon the
   menu was opened on, [S-6419], landing with its rename box open), Copy as path (quoted), Properties.
   **With a shell item among them** (This PC, the Recycle Bin): Open, **Empty Recycle Bin…** (the bin alone; off
-  while there is nothing to empty), Properties; never Cut, Rename or Delete, which Explorer refuses them.
+  while there is nothing to empty), Properties; Cut, Copy, Rename and Delete greyed in the bar ([S-23695]), which Explorer refuses them.
   **One own icon**: Rename (its label, [S-5584]) and Delete (its widget, [S-5583]) in the icon row; Open (Open
   layout for a layout; off while it opens nothing); what its kind offers: a layout **Edit layout…**
   (off while the editor cannot open), a web address or a Settings page **Copy URL**, a path **Open file
@@ -15193,8 +15190,8 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   path, a Windows location Copy path, one that waits or is refused nothing; then **Properties…**, which enters
   edit mode with that icon's widget selected, so its page opens ([S-2340], [S-9509]), as Alt+Enter with an own
   icon focused does. **Several own icons**: Open (off when none opens), Copy path where every one has a path to
-  say, then Delete (one row command is no row, [S-1741]: a labelled line). **A selection of both sources**: Open
-  and, where every one has a path to say, Copy path; no Rename and no Delete. **Every menu** then holds, after a separator,
+  say, Delete in the bar. **A selection of both sources**: Open
+  and, where every one has a path to say, Copy path; Rename and Delete greyed. **Every menu** then holds, after a separator,
   **Create fence from selection** ([S-13008], [S-21750]) and, while every icon is a desktop item's, Hide from this view ([S-5527]), then
   **Edit mode** ([S-65], unchecked), and last, after another, **Show more options** where the shell
   has a classic menu for the selection: for desktop items theirs, for one own icon whose path is there that
@@ -16095,107 +16092,120 @@ mixed DPI, the editor's divider drag, pickers and app search.
 
 Every right-click menu in the app — a widget's card, an item inside a widget, empty surface in edit
 mode, a view chip — and how a click on a card in edit mode is told from a drag.
-Owning files: `Themia.Core/Shell/ContextMenus.cs` (`ContextMenuLayout`, `ShellMenus`, `CardGestures`);
+Owning files: `Themia.Sdk/Shell/MenuLayout.cs` (`ContextMenuLayout`, `QuickCommand`, `MenuSection`); `Themia.Core/Shell/ContextMenus.cs` (`ShellMenus`, `CardGestures`);
 `Widgets/ItemMenu.cs` (the one builder), `WidgetCard.cs` (card menu, click), `DesktopWindow.Menu.cs`
-(surface menu; every card menu opens there, `OpenCardMenu`), `Gallery/MenuRender.cs`; `Shell/KeyChord.cs`, `Shell/MenuArt.cs` (Core) and `Shell/MenuArtIcons.cs`.
+(surface menu; every card menu opens there, `OpenCardMenu`), `Gallery/MenuRender.cs`; `Gallery/MenusCheck.cs`; `Shell/MenuLayout.cs`, `Shell/KeyChord.cs`, `Shell/MenuArt.cs` (SDK) and `Shell/MenuArtIcons.cs`.
 Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
 
 - Every one of these menus closes on a press anywhere else on screen, the desktop and other apps
   included ([S-816]).
+- **[S-23690]** **Every menu has a top bar, and every bar one order** (owner, 2026-12-25: "the widgets at the moment dont
+  have a nice similar right click context menu. they all look somewhat different in structure. first of all, all should
+  have a topbar, and then there should also be the similar actions in the similar places in the topbar as well"). The slots,
+  as data (`QuickCommand`): Cut, Copy, Paste, a text's formats, Rename, Share, Duplicate, Delete, then the two that are the
+  widget's whatever was right-clicked in it, **Refresh** and **Settings**, the gear always last. One command alone is a bar
+  too. A slot has one icon (`ItemMenu.QuickGlyph`) whatever its caller calls it ("Dismiss" is Delete's), the caller's words
+  its tooltip and accessible name. The one exception is Windows' own: the empty desktop's menu ([S-5548]), the two small menus of a drawn
+  rectangle ([S-13007], [S-13018]) and every submenu are lists. Tests `S23690_`.
+- **[S-23691]** **Under the bar the lines stand in one order of groups** (`MenuSection`, said by each line, sorted by
+  `ContextMenuLayout.Split`, never by a widget): what opens something, what acts here, what copies something beside the
+  bar's Copy, all one block; what takes something away for good, red, a block of its own; Bring to front and Send to back;
+  the shared lines. Dividers stand between the blocks, the rule's own. A menu none of whose lines says a group (a file's, a
+  note text's) keeps its caller's order. Tests `S23691_`.
+- **[S-23692]** **A widget's menu is the same on every widget** (`ShellMenus.ForCard`). In use: the bar **Rename,
+  Refresh, Settings**; the widget's own lines; **Edit mode, Add widget, Desktop ›**. In edit mode: the bar **Cut, Copy,
+  Paste, Rename, Delete, Refresh, Settings**; Bring to front, Send to back; Edit mode (checked), Add widget; no line of the
+  widget's own (they are for using it), so that menu is the same to the word everywhere. A slot a widget has nothing for is
+  **greyed, never left out**, as Explorer greys Paste: the icons keep their places from one widget to the next. A widget's
+  own Copy ("Copy quote", a person's "Copy name") or Paste (a fence's) joins the bar in its slot. **Desktop ›** holds what
+  a right-click on empty desktop offers (`DesktopBackground.OnWidget`: without Edit mode and Add widget, which stand beside
+  it, and without Show more options), so a desktop full of widgets still has it ([S-14321]). Tests `S23692_`.
+- **[S-23693]** **An item's menu has the same bar, its own actions in it**: Copy, Rename, Delete where the item has them,
+  then its widget's Refresh (where it has one) and Settings, put there by `ItemMenu` from the card the item stands in
+  (`IMenuHome`), never by the widget; no item menu lists a Refresh line. An item with nothing of its own opens the card's
+  menu. A menu with Cut is a file's or a text's, Windows' own bar, and gets neither. A picture of the Gallery and the person of the
+  Contact card fill their card: their lines are on the card's menu, not on a second one.
+- **[S-23694]** **A line earns its place** (owner, 2026-12-25: "not all of the widgets need to show more options or other
+  context menu actions as well"). **Show more options** (Windows' classic menu) is on real files and folders and what stands
+  for one on the desktop ([S-5582]) alone. No line repeats the bar, a setting of the widget's page, or what a click on the
+  card does: gone are the metrics' and icon widgets' "Open Task Manager" and the like, the Recycle Bin's and the drive card's
+  Open (a click, or Enter, opens each), Roll up (the title bar's click and chevron, [S-20162]), the mail folder, the task
+  list shown, the mixer's and the volume's "Follow the default output" and the camera's Rotate (settings). Kept: what the
+  click does not do (the disk meters open Task Manager, so "Open C: in Explorer" stays), and controls whose buttons may be
+  hidden ([S-18690]).
+- **[S-23695]** **A desktop icon's bar never changes shape either**: Cut, Copy, Rename and Delete stand on every icon's
+  menu (Paste on a folder's, Share on files', as Windows), greyed where not every selected icon is something the command
+  can act on: This PC, a drive, a web address, a selection of files and own icons. Rename is greyed with several selected, in
+  the folder widget too. Tests `DesktopCommandsTests.S5582_`, `FolderMenuTests.S6416_`.
+- **[S-23697]** `Themia.exe --check menus <out.json> [--kinds a,b] [--png <dir>]` (Debug) reads the menus of every kind on
+  its sample (the card in use, in edit mode with one and several selected, the first item, the file lists' own) and holds
+  each to [S-23690]..[S-23694]: a bar, its order, the shared lines the same and last, nothing twice, one icon for one wording
+  across all widgets, Show more options on files alone; PASS or FAIL. `--png` draws each.
 - **[S-1740]** One menu, Windows 11 File Explorer style: a `CommandBarFlyout`, always expanded, with
   the common commands as a **row of icons** on top and the labelled list below. The row's commands
   and order: Cut, Copy, Paste, a text's formats (Bold, Italic, Strikethrough, Code, Heading, the bulleted, numbered and
   check lists, Quote: the note's text menu, [S-14772], as Windows' text menus put Bold and Italic after Paste), Rename,
-  Share (the folder widget's files, [S-6416]), Duplicate (items and views only, never a widget, [S-1743]),
-  Refresh (a widget's own, [S-15830]), Settings, Delete. Each icon (Explorer's picture, [S-1754]; letters where the icon font has none, the note's "H" and
+  Share (the folder widget's files, [S-6416]), Duplicate (items and views only, never a widget, [S-1743]), Delete,
+  Refresh (a widget's own, [S-15830]), Settings ([S-23690]). Each icon (Explorer's picture, [S-1754]; letters where the icon font has none, the note's "H" and
   "1.", in the text's face) has its label as tooltip
   (with the shortcut, "Copy (Ctrl+C)", [S-1753]) and as its accessible name. A disabled command stays in its
   place, greyed, so the row never shifts. A second entry claiming the same command, a toggle and a
   submenu stay in the list; a text format alone may say it is in force, lit as Windows lights a checked command of its
   row (`ContextMenuLayout.IsFormat`, [S-14772]). `ItemMenu` is the only code that builds a context menu; no view builds a
   `MenuFlyout` for one by hand.
-- **[S-1741]** With fewer than two row commands there is no row: a lone icon reads as a stray button,
-  so it stays a labelled line in the list, and the menu is the list alone (a `MenuFlyout`: a command
-  bar flyout with no row still draws an empty bar above its list).
-- **[S-1742]** The list keeps its callers' order; separators collapse (none leading, trailing or
-  doubled), including where moving commands to the row emptied a group.
-- **[S-1743]** A widget card's menu in edit mode: the row is Cut, Copy, Paste (disabled with nothing to paste)
-  and Delete, acting on the selection ([S-1592]), with one widget selected its view's Rename and Refresh before
-  Delete ([S-23420], [S-15830]); no Settings, since a widget's options are its
-  properties menu's beside it ([S-6536]); the list is the view's own
-  commands, Bring to front / Send to back, and Edit mode, checked ([S-65]). There is no Move:
-  dragging and the arrow keys move a widget. There is no
+- **[S-1741]** *(Until 2026-12-25 a lone bar command was a labelled line, so half the widgets had no bar; one alone is a
+  bar now, [S-23690].)* A menu with no bar command at all (a submenu, Windows' background menu) is the list alone, a
+  `MenuFlyout`: a command bar flyout with no bar still draws an empty one above its list.
+- **[S-1742]** A list whose lines say no group keeps its callers' order ([S-23691]); separators collapse (none leading,
+  trailing or doubled), including where moving commands to the bar emptied a group.
+- **[S-1743]** A widget card's menu in edit mode is [S-23692]'s: its bar acts on the selection ([S-1592]), Paste greyed with
+  nothing to paste. There is no Move: dragging and the arrow keys move a widget. There is no
   Duplicate: Copy then Paste already does it ([S-1589]), and one command is enough. It opens where the right-click was
   (the Menu key and Shift+F10: at the selected card) through the surface's menu anchor, as every desktop menu ([S-14321]).
-- **[S-1758]** Outside edit mode the card menu is for using the widget, not arranging it: the widget's icon row
-  (Refresh, Widget settings, [S-15830]..[S-15832]), the view's other commands (Pause, which folder, [S-1746]), then the
-  desktop's whole background menu ([S-14321]). No Delete (a widget is held there, [S-12950]), no Cut, Copy or Paste of
-  widgets and no layering: with nowhere to paste a widget outside edit mode they did nothing the user could see (user
-  report 2026-10-17: "I right click and cut a widget, nothing happens"). *(Until 2026-11-20 it was the view's own
-  commands and Edit mode alone; until 2026-11-21 it had no icon row and no Widget settings, its Edit mode the only way
-  to the widget's options.)* Item menus inside a widget (a file's Explorer commands, [S-6416]) are the widget's own and
-  unchanged; empty surface stays click-through ([S-1744]). `ShellMenus.ForCard`; tests `S1758_`, `S14321_`.
+- **[S-1758]** Outside edit mode the card menu is for using the widget, not arranging it ([S-23692]): no Delete (a widget is
+  held there, [S-12950]), no Cut, Copy or Paste of widgets and no layering: with nowhere to paste a widget outside edit mode
+  they did nothing the user could see (user report 2026-10-17: "I right click and cut a widget, nothing happens").
+  Empty surface stays click-through ([S-1744]). `ShellMenus.ForCard`; tests `S1758_`.
 - **[S-14321]** **A widget's menu is the widget's and the desktop's** (owner, 2026-11-20: "the right click menu that
   appears when over a widget should be extended and look (in terms of style) the same as the one on the desktop"; asked
-  what "extended" holds, the owner picked "Widget + desktop menu"). Outside edit mode a right-click on a widget card (the
-  Menu key on a focused card on the desktop's keys) opens: the widget's own commands as today, its plain Refresh worded
-  **Refresh widget** beside the desktop's Refresh (`ShellMenus.WidgetLine`; a kit's "Refresh · updated …" keeps its
-  words); then the desktop's background menu exactly as
-  [S-5548] gives it (`DesktopBackground.Menu` through `AppHost.DesktopMenuLines`, the one builder: View ›, Sort by ›,
-  Refresh, Paste and Paste shortcut when the desktop's would show them, Undo …, New ›, Display settings, Personalise,
-  Open in Terminal, Edit mode, Add widget, Show more options = the desktop background's classic menu,
-  Shift+F10 the same from the keys), so a right-click on a widget never loses the desktop's menu; Edit mode
-  and Add widget are that menu's, once (`ShellCommand.DesktopMenu`). What its lines bring lands at the
-  click ([S-5591]). The right-click selects nothing ([S-12950]) and gives the desktop the keys as a
-  right-click on empty desktop does ([S-5550]). **One path, one look**: every card menu, in and outside edit mode (edit
+  what "extended" holds, the owner picked "Widget + desktop menu"). A right-click on a widget never loses the desktop's
+  menu: since 2026-12-25 it is the card menu's **Desktop ›** submenu ([S-23692]; before, its thirteen lines followed the
+  widget's own on every widget). What its lines bring lands at the click ([S-5591]). The right-click selects nothing
+  ([S-12950]) and gives the desktop the keys as a right-click on empty desktop does ([S-5550]). **One path, one look**: every card menu, in and outside edit mode (edit
   mode's content as [S-1743]), opens as the desktop's menus do, through the surface's menu anchor at the pointer
   (`DesktopWindow.OpenCardMenu`, `OpenMenuAt`), never on the card. Why they looked different: a flyout takes its theme
   from the element it is opened on (its nearest ancestor with one; `--render menu` showed it, the same menu on a card and on
   an anchor beside it pixel for pixel alike, on another element in another theme not), and the card's right press, unlike
   the desktop's, left the keys and the foreground with no one when the widget takes no keys (a press on a card ends the
   desktop's hold of them), so its menu opened over a surface in the background while the desktop's opened over the
-  foreground one. Tests `ContextMenuTests.S14321_`; `--render menu` (`card-desktop-actions`,
+  foreground one. `--render menu` (`card-desktop-actions`,
   `-glass`, beside `desk-background`). Live pass still needed: the real right-click on a
   widget on the desktop, its look against the background menu's, the keys in it.
-- **[S-15830]** **A widget's menu has Windows' icon row** (owner, 2026-11-21: "add a top row for the right click menus on
-  the widgets if it makes sense. for example for the delete button or the refresh button"). The widget-level commands
-  that are short, frequent and have a clear picture stand in the row ([S-1740]), in its order **Refresh**, **Widget
-  settings** (outside edit mode; **Delete** is edit mode's), each with its name as tooltip and accessible name and its key
-  where it has one; none of them stays a line too. **Refresh** is the widget's own: the
-  line of its view's commands with the refresh glyph, whatever its words (`WidgetAction.Quick`: "Refresh", "Refresh
-  images", a kit's "Refresh · updated 5 min ago", outside edit mode "Refresh widget", [S-14321]), pulled up into the row
-  (`ShellCommand.Refresh`, `ShellMenus.ForCard`); it has no key (F5 is the desktop's). A widget whose view offers
-  none has no Refresh. In edit mode the row is Cut, Copy, Paste, Refresh, Delete ([S-1743]). Left as lines, and why:
-  **Cut, Copy, Paste, Duplicate** of a widget outside edit mode (nowhere to paste one, [S-1758]; edit mode's row has
-  them); **Edit mode** (a toggle: an icon cannot show a check, [S-1740]; it is the desktop menu's
-  line); the view's other commands (Pause, Eject, Clear history, which folder: the widget's own words, no common
-  picture); the desktop menu's lines, its **Paste** of files included (the row is the widget's: the card menu takes the
-  desktop's lines without their row command). Tests `ContextMenuTests.S15830_`; `--render menu` `card-desktop-actions`,
-  `card-edit-actions`.
-- **[S-23420]** **A widget's Rename is an icon of the row** (owner, 2026-12-25: "widget rename (of the header for example)
+- **[S-15830]** **Refresh** in the bar is the widget's own (owner, 2026-11-21: "add a top row for the right click menus on
+  the widgets if it makes sense. for example for the delete button or the refresh button"): the line of its view's commands
+  with the refresh glyph, whatever its words (`WidgetAction.Quick`: "Refresh", a kit's "Refresh · updated 5 min ago", the
+  tooltip); greyed for a widget with nothing to refresh. It has no key (F5 is the desktop's).
+- **[S-23420]** **A widget's Rename is an icon of the bar** (owner, 2026-12-25: "widget rename (of the header for example)
   context menu action should go into the toprow of context menu actions as single icon"): the line of its view's commands
-  with the rename glyph (`WidgetAction.Quick`: a title bar's "Rename", [S-20164], a fence's "Rename fence") stands in the
-  row, before Refresh ([S-1740]), its words the tooltip and the accessible name, and is no line of the list any more; in
-  and outside edit mode, for one widget only ([S-15833]). A widget with no name to change (no title bar, a hidden one, a
-  name that is not the user's word) has none. Tests `S23420_`; renders `card-desktop-rename`, `card-edit-rename`.
-- **[S-15831]** **One command is no row** ([S-1741]): outside edit mode the row needs Widget settings and one more (Refresh, Rename). On a
-  widget with neither, Widget settings is a labelled line and the menu the list alone, never an empty row. *(Until
-  2026-12-25 the row held a Delete outside edit mode too, [S-12950].)* Tests `S15831_`.
-- **[S-15832]** **Widget settings** (the gear) opens the widget's options from the locked desktop, where before only
-  Edit mode and a click reached them: edit mode on, the widget selected and the selection's page opened beside it
+  with the rename glyph (`WidgetAction.Quick`: a title bar's "Rename", [S-20164], a fence's "Rename fence", a task list's "Rename list…"),
+  its words the tooltip and the accessible name; in and outside edit mode, for one widget only ([S-15833]), greyed for a widget with no name to change
+  (no title bar, a hidden one, a name that is not the user's word). Renders `card-desktop-rename`, `card-edit-rename`.
+- **[S-15831]** *(Retired 2026-12-25 by [S-23690]: a widget with neither Refresh nor Rename had no bar and Widget settings
+  as a line.)*
+- **[S-15832]** **Widget settings** (the gear, always the bar's last, on an item's menu too, [S-23693]) opens the widget's
+  options: from the locked desktop edit mode on, the widget selected and the selection's page opened beside it
   ([S-2340], as the Set up button opens it, [S-1862]) (`DesktopWindow.RequestSettingsFor`,
-  `AppHost.ShowWidgetSettings`). An own icon's Alt+Enter opens its page ([S-5582]). Not in edit mode's menu: a
-  right-click there selects and the page opens by itself ([S-2343]).
-- **[S-15833]** **Several selected** is edit mode's alone ([S-1592], [S-12950]): its row holds what acts on all of them,
-  the clicked widget's own Refresh a line among its commands. Tests `S15833_`. The keys in the row are the command bar
-  flyout's own: the arrows move along the row and down into the list, Enter runs, Escape closes, as in every menu with a row
+  `AppHost.ShowWidgetSettings`); in edit mode the page alone. An own icon's Alt+Enter opens its page ([S-5582]).
+- **[S-15833]** **Several selected** is edit mode's alone ([S-1592], [S-12950]): its bar acts on all of them, Rename and
+  Refresh (one widget's each) greyed, the gear opening the page of them all ([S-11754]). The keys in the bar are the command bar
+  flyout's own: the arrows move along it and down into the list, Enter runs, Escape closes, as in every menu with a bar
   ([S-1740]).
 - **[S-1744]** In edit mode a right-click on **empty surface** (not a card, the toolbar or the view
-  bar) opens the surface menu, a list with no icon row (Paste is its one row command, and one is
-  none, [S-1741]), an action menu that holds no setting ([S-3590]): **Add widget** (opens the add page under the bar, [S-11707], whose tile then
-  follows the pointer to be placed, [S-1587]), **Paste** and **Select
+  bar) opens the surface menu, **Paste** and **Settings** in its bar ([S-23690]), an action menu that holds no setting
+  ([S-3590]): **Add widget** (opens the add page under the bar, [S-11707], whose tile then
+  follows the pointer to be placed, [S-1587]) and **Select
   all** ([S-1582], off with no widget); then the ways into the bar's menus in the bar's order,
-  **Display**, **View** and **Settings** (each opened under its button on that display, [S-3540],
+  **Display** and **View**, with the bar's Settings (each opened under its button on that display, [S-3540],
   [S-3534]); and Edit mode, checked ([S-65]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
   mode empty surface is click-through; while placing, the right-click cancels the placement and opens
   nothing.
@@ -16207,10 +16217,10 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   column, format or "show X" switches on the card menu or an item menu. Those are options and live on
   the widget's properties menu only ([S-3719]), with the card's own header, background and title
   ([S-3707]). The menus keep commands the user
-  runs while looking at the widget: refresh, pause, open, which folder, the click mode, search.
+  runs while looking at the widget: refresh, pause, eject, clear ([S-23694]).
 - **[S-1747]** Debug: `--render menu <outDir> [--theme light|dark]` opens the card menu (edit mode, one
-  widget; desktop, three widgets; desktop, a widget with view commands, [S-1758]; the icon row's cases, [S-15830]..[S-15833]:
-  `card-desktop-one`, `card-desktop-locked-actions`, `card-edit-actions`), the surface menu, two sample item menus, the folder widget's file, Open with,
+  widget; desktop, three widgets; desktop, a widget with view commands, [S-1758]; the bar's cases:
+  `card-desktop-one`, `card-desktop-actions`, `card-edit-actions`), the surface menu, two sample item menus, the folder widget's file, Open with,
   folder and background menus (a real view over read-only Windows folders) and the desktop's own menus ([S-5548], [S-5582], `desk-*`:
   a file, a link, a folder, several files, This PC, the Recycle Bin, an own icon on a path, on a web address and on an app layout,
   several own icons, a selection of both sources, the background menu and its View, Sort by and New submenus, built by the rules
@@ -18605,8 +18615,8 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   for now is memory only (`HeadConfig.Peeking`): never stored, copied or an undo step; edit mode ends it. Tests
   `RollUpsTests.S20163_`, `RollUpsTests.S20164_`.
 - **[S-20164]** **The gestures, the same on every kind** (`HeadRoll`, `IWidgetSurface.RollUp`, `.Peek`): a click on the head outside its
-  buttons, its chevron, and the card menu's Roll up / Unroll. Not in edit mode, nor while a search or a rename has the head. A click while it is open for now keeps it open. A
-  double-click renames where the title can be renamed, its first click taken back. The menu's Roll up ends a search first.
+  buttons, and its chevron (no line of the card's menu, [S-23694]). Not in edit mode, nor while a search or a rename has the head. A click while it is open for now keeps it open. A
+  double-click renames where the title can be renamed, its first click taken back.
 - **[S-20165]** **The overview** (owner, 2026-12-22, WR-142: "there should also be a little overview in the header that is shown,
   e.g. some of the icons of the contents, number of unread email, number of contacts. etc. number of due tasks"): rolled up, the head
   shows at its end, before the chevron and the search icon and in place of its other parts, either icons of what it holds (16

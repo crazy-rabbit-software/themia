@@ -4,7 +4,6 @@
     "one": "{count} öğe",
     "other": "{count} öğe"
   },
-  "recycleBin.open": "Geri Dönüşüm Kutusu'nu aç",
   "recycleBin.emptyEllipsis": "Geri Dönüşüm Kutusu'nu boşalt…",
   "widgetsC.location.recycleBin": "Geri Dönüşüm Kutusu"
 }

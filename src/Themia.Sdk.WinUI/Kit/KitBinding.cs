@@ -406,10 +406,6 @@ public sealed class KitBinding : IDisposable
 
                 break;
 
-            case KitActionKind.Refresh:
-                _source?.Show(refresh: true);
-                break;
-
             default:
                 if (_handle is null)
                 {

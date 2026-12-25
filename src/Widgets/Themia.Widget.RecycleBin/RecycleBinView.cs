@@ -4,6 +4,7 @@ using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
@@ -95,11 +96,10 @@ internal sealed partial class RecycleBinView : Grid, IWidgetView, IWidgetOpens, 
     /// <summary>[S-20969] The plate under a figure that warns takes the card's corners ([S-11883]).</summary>
     public void ApplyCorners(CornerRadius corners) => _frame.Corners = corners;
 
-    /// <summary>[S-4863] Open the bin, and Empty while there is something to empty and no empty is out; the title bar's own.</summary>
+    /// <summary>[S-4863] Empty while there is something to empty and no empty is out (a click opens the bin, [S-23694]); the title bar's own.</summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
     [
-        new(Glyphs.Open, RecycleBinStr.RecycleBin_Open.Text(), OpenBin),
-        .. CanEmpty ? (WidgetAction[])[new(Glyphs.RecycleBin, RecycleBinStr.RecycleBin_EmptyEllipsis.Text(), () => _ = EmptyAsync())] : [],
+        .. CanEmpty ? (WidgetAction[])[new(Glyphs.RecycleBin, RecycleBinStr.RecycleBin_EmptyEllipsis.Text(), () => _ = EmptyAsync(), MenuSection.Remove)] : [],
         .. _frame.Actions,
     ];
 

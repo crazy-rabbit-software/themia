@@ -36,15 +36,6 @@ public class VideoStreamRulesTests
         => Assert.Equal(TimeSpan.FromSeconds(2), VideoStreamRules.RetryDelay(attempt));
 
     [Fact]
-    public void S468_rotation_cycles_a_quarter_turn_at_a_time()
-    {
-        Assert.Equal(StreamRotation.Quarter, VideoStreamRules.NextRotation(StreamRotation.None));
-        Assert.Equal(StreamRotation.Half, VideoStreamRules.NextRotation(StreamRotation.Quarter));
-        Assert.Equal(StreamRotation.ThreeQuarter, VideoStreamRules.NextRotation(StreamRotation.Half));
-        Assert.Equal(StreamRotation.None, VideoStreamRules.NextRotation(StreamRotation.ThreeQuarter));
-    }
-
-    [Fact]
     public void S468_only_quarter_turns_put_the_picture_on_its_side()
     {
         Assert.True(VideoStreamRules.IsSideways(StreamRotation.Quarter));

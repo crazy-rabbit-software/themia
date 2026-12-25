@@ -59,12 +59,13 @@ public sealed class FolderMenuTests
     public void S6416_several_items_lose_the_one_item_commands()
     {
         var files = FolderMenu.Item([File("a.txt"), File("b.txt")], true, true);
-        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Share, QuickCommand.Delete], Row(files));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Share, QuickCommand.Delete], Row(files));
+        Assert.False(files.Single(l => l.Command == FileCommand.Rename).Enabled);
         Assert.DoesNotContain(FileCommand.OpenWith, Commands(files));
         Assert.DoesNotContain(FileCommand.PinToStart, Commands(files));
 
         var mixed = FolderMenu.Item([File("a.txt"), Dir("Docs")], true, true);
-        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Delete], Row(mixed));
+        Assert.Equal([QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Rename, QuickCommand.Delete], Row(mixed));
         Assert.DoesNotContain(FileCommand.PinToQuickAccess, Commands(mixed));
 
         var folders = FolderMenu.Item([Dir("A"), Dir("B")], true, true);
@@ -84,7 +85,7 @@ public sealed class FolderMenuTests
             ],
             found);
         Assert.Equal(
-            [FileCommand.SelectAll, FileCommand.Separator, FileCommand.Refresh],
+            [FileCommand.Refresh, FileCommand.SelectAll],
             Commands(FolderMenu.Background(new FolderBackgroundFacts(HasPath: false, Listed: false, HasItems: true, ClipboardHasFiles: true, CanGoUp: false, Place: false))));
     }
 
@@ -92,10 +93,16 @@ public sealed class FolderMenuTests
     public void S20253_a_list_files_are_only_taken_off_never_touches_the_files()
         => Assert.Equal(
             [
-                FileCommand.Copy, FileCommand.Share, FileCommand.Open, FileCommand.OpenWith, FileCommand.OpenFileLocation,
-                FileCommand.RemoveFromList, FileCommand.CopyAsPath, FileCommand.Properties, FileCommand.Separator, FileCommand.ShowMoreOptions,
+                FileCommand.Cut, FileCommand.Copy, FileCommand.Rename, FileCommand.Share, FileCommand.Delete,
+                FileCommand.Open, FileCommand.OpenWith, FileCommand.OpenFileLocation, FileCommand.RemoveFromList, FileCommand.CopyAsPath, FileCommand.Properties, FileCommand.Separator, FileCommand.ShowMoreOptions,
             ],
             Commands(FolderMenu.Item([File("a.txt")], navigates: false, clipboardHasFiles: false, FileListUse.Remove)));
+
+    [Fact]
+    public void S20253_what_a_list_cannot_do_to_its_files_is_greyed_in_the_bar()
+        => Assert.Equal(
+            [FileCommand.Cut, FileCommand.Rename, FileCommand.Delete],
+            FolderMenu.Item([File("a.txt")], navigates: false, clipboardHasFiles: false, FileListUse.Remove).Where(l => !l.IsSeparator && !l.Enabled).Select(l => l.Command));
 
     [Theory]
     [InlineData("setup.exe", true)]
@@ -189,16 +196,16 @@ public sealed class FolderMenuTests
 
         Assert.Equal(
             [
-                FileCommand.Paste, FileCommand.SelectAll, FileCommand.Separator, FileCommand.Refresh, FileCommand.Separator,
+                FileCommand.Paste, FileCommand.Refresh, FileCommand.SelectAll, FileCommand.Separator,
                 FileCommand.New, FileCommand.Separator, FileCommand.OpenInExplorer, FileCommand.CopyAsPath,
                 FileCommand.Properties, FileCommand.Separator, FileCommand.ShowMoreOptions,
             ],
             Commands(lines));
         Assert.False(lines[0].Enabled);
-        Assert.False(lines[1].Enabled);
+        Assert.False(lines[2].Enabled);
 
-        // A lone Paste is no row ([S-1741]): the background menu is the list alone.
-        Assert.Empty(Row(lines));
+        // The bar ([S-1741]), greyed Paste included.
+        Assert.Equal([QuickCommand.Paste, QuickCommand.Refresh], Row(lines));
     }
 
     [Fact]

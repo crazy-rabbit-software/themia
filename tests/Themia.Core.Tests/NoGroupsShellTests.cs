@@ -26,8 +26,10 @@ public sealed class NoGroupsShellTests
         var facts = new CardMenuFacts(EditMode: true, CanBringToFront: true, CanSendToBack: true, SelectionCount: 3, CanPaste: false);
         Assert.DoesNotContain(Enum.GetNames<ShellCommand>(), n => n.Contains("Group", StringComparison.Ordinal));
         Assert.Equal(
-            [ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Delete, ShellCommand.WidgetActions, ShellCommand.Separator,
-             ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.Separator, ShellCommand.ToggleEditMode],
+            [
+                ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Rename, ShellCommand.Delete, ShellCommand.Refresh, ShellCommand.WidgetSettings,
+                ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.ToggleEditMode, ShellCommand.AddWidget,
+            ],
             ShellMenus.ForCard(facts).Select(i => i.Command));
     }
 

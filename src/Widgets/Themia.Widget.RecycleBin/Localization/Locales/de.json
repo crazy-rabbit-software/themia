@@ -4,7 +4,6 @@
     "one": "{count} Element",
     "other": "{count} Elemente"
   },
-  "recycleBin.open": "Papierkorb öffnen",
   "recycleBin.emptyEllipsis": "Papierkorb leeren…",
   "widgetsC.location.recycleBin": "Papierkorb"
 }

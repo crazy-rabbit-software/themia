@@ -125,7 +125,6 @@
     "one": "Excluir {count} widget",
     "other": "Excluir {count} widgets"
   },
-  "shell.card.refreshWidget": "Atualizar widget",
   "shell.card.widgetSettings": "Configurações do widget",
   "shell.key.ctrl": "Ctrl",
   "shell.key.alt": "Alt",

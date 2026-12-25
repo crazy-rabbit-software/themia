@@ -122,9 +122,9 @@ internal sealed partial class DesktopWindow
     internal Point CentreOf(WidgetCard card)
         => card.TransformToVisual(_root).TransformPoint(new Point(card.ActualWidth / 2, card.ActualHeight / 2));
 
-    /// <summary>[S-14321] Outside edit mode: the desktop's background menu's lines for a card's menu at <paramref name="at"/> on this surface.</summary>
+    /// <summary>[S-23692] Outside edit mode: what a card menu's Desktop submenu holds, for a menu at <paramref name="at"/> on this surface.</summary>
     public IReadOnlyList<ItemMenuEntry> DesktopLines(WidgetCard card, Point at)
-        => EditMode || _closed ? [] : _host.DesktopMenuLines(this, at);
+        => EditMode || _closed ? [] : _host.DesktopMenuLines(this, at, onWidget: true);
 
     /// <summary>[S-5582] <see cref="OpenMenuAt"/> for a screen point (physical pixels) over this surface.</summary>
     internal bool OpenMenuAtScreen(int screenX, int screenY, IEnumerable<ItemMenuEntry> entries)
@@ -161,11 +161,11 @@ internal sealed partial class DesktopWindow
             var disabled = !item.Enabled;
             entries.Add(item.Command switch
             {
-                ShellCommand.AddWidget => new(Glyphs.Add, Str.Shell_Toolbar_AddWidget.Text(), actions.AddWidget,
+                ShellCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), actions.AddWidget,
                     Shortcut: KeyChord.Ctrl(ChordKey.N)),
                 ShellCommand.View => new(Glyphs.View, Str.CtxMenu_View.Text(), actions.View),
                 ShellCommand.Display => new(Glyphs.Display, Str.BarMenus_Display.Text(), actions.Display),
-                ShellCommand.Settings => new(Glyphs.Settings, Str.Common_Settings.Text(), actions.Settings),
+                ShellCommand.Settings => new(Glyphs.Settings, Str.Common_Settings.Text(), actions.Settings, Quick: item.Quick),
                 ShellCommand.Paste => new(Glyphs.Paste, Str.CtxMenu_Paste.Text(), actions.Paste, Disabled: disabled, Quick: item.Quick,
                     Shortcut: KeyChord.Ctrl(ChordKey.V)),
                 ShellCommand.SelectAll => new(Glyphs.SelectAll, Str.Shell_Menu_SelectAll.Text(), actions.SelectAll, Disabled: disabled,

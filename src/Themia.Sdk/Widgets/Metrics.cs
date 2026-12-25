@@ -11,9 +11,9 @@ namespace Themia.Core.Widgets;
 /// <summary>
 /// [S-14706] What a click on a single metric opens (owner, 2026-11-20: "they should open the datasource when clicked /
 /// page that shows that metric"), declared on its kind (<see cref="MetricKind.Opens"/>): the target for a card's config
-/// (null: nothing now, a place not set) and the card menu's line that opens it ("Open Task Manager", "Open on MSN Weather").
+/// (null: nothing now, a place not set).
 /// </summary>
-public sealed record MetricOpen(LocalText Label, Func<WidgetConfig, CardOpen?> Target);
+public sealed record MetricOpen(Func<WidgetConfig, CardOpen?> Target);
 
 /// <summary>
 /// [S-14706] The targets the single metrics' families open, each the one their family's own widgets open ([S-2006],
@@ -24,21 +24,19 @@ public sealed record MetricOpen(LocalText Label, Func<WidgetConfig, CardOpen?> T
 public static class MetricOpens
 {
     /// <summary>[S-2011] Task Manager.</summary>
-    public static MetricOpen TaskManager { get; } = new(Str.Metric_Open_TaskManager.Local(), _ => CardOpen.TaskManager);
+    public static MetricOpen TaskManager { get; } = new(_ => CardOpen.TaskManager);
 
     /// <summary>[S-2019] Settings' Network &amp; internet.</summary>
-    public static MetricOpen Network { get; } = new(Str.Metric_Open_Network.Local(), _ => CardOpen.Settings("network-status"));
+    public static MetricOpen Network { get; } = new(_ => CardOpen.Settings("network-status"));
 
     /// <summary>[S-2023] Settings' Power &amp; battery.</summary>
-    public static MetricOpen Battery { get; } = new(Str.Metric_Open_Battery.Local(), _ => CardOpen.Settings("batterysaver"));
+    public static MetricOpen Battery { get; } = new(_ => CardOpen.Settings("batterysaver"));
 
     /// <summary>[S-2006] MSN Weather's forecast for the card's place, in the language's market and the unit shown; no place, nothing.</summary>
-    public static MetricOpen Weather { get; } = new(Str.Metric_Open_Weather.Local(),
-        config => config is WeatherConfig weather ? WeatherPages.Forecast(weather, RegionFormat.Current.Temperature, Strings.Current) : null);
+    public static MetricOpen Weather { get; } = new(config => config is WeatherConfig weather ? WeatherPages.Forecast(weather, RegionFormat.Current.Temperature, Strings.Current) : null);
 
     /// <summary>[S-2032] The card's drive in File Explorer (the system drive while none is chosen), as the Drive widget opens it.</summary>
-    public static MetricOpen Drive { get; } = new(Str.Metric_Open_Drive.Local(),
-        config => config is IDriveChoice drive ? CardOpen.Place(DiskRules.Root(drive.Drive) ?? DiskRules.Root(SystemDrive.Root)) : null);
+    public static MetricOpen Drive { get; } = new(config => config is IDriveChoice drive ? CardOpen.Place(DiskRules.Root(drive.Drive) ?? DiskRules.Root(SystemDrive.Root)) : null);
 }
 
 /// <summary>[S-21960] A single metric's config: the kind it is.</summary>

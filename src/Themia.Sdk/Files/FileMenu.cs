@@ -135,7 +135,7 @@ public static class FileMenu
 {
     /// <summary>
     /// [S-6416] The item menu for <paramref name="selected"/>: the row Cut, Copy, Paste (a single
-    /// folder, the target), Rename (one item), Share (files only, as Explorer's), Delete; then Open,
+    /// folder, the target), Rename (greyed for several, [S-23695]), Share (files only, as Explorer's), Delete; then Open,
     /// Open with (one file), Open in new window (one folder, navigate mode), Open file location (in the
     /// folder widget always: the item in Explorer; on the desktop a link's only, as Explorer's), Pin to
     /// Quick access (folders), Pin to Start (one folder, app or shortcut), Compress to ZIP file, Copy as
@@ -166,10 +166,8 @@ public static class FileMenu
             lines.Add(new(FileCommand.Paste, facts.ClipboardHasFiles));
         }
 
-        if (single is not null)
-        {
-            lines.Add(new(FileCommand.Rename));
-        }
+        // [S-23695] Always in its place: several at once have no one name to change.
+        lines.Add(new(FileCommand.Rename, single is not null));
 
         if (!anyFolder)
         {
@@ -229,6 +227,7 @@ public static class FileMenu
         FileCommand.Rename => QuickCommand.Rename,
         FileCommand.Share => QuickCommand.Share,
         FileCommand.Delete => QuickCommand.Delete,
+        FileCommand.Refresh => QuickCommand.Refresh,
         _ => null,
     };
 

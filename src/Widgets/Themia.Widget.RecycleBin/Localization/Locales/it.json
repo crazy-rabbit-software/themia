@@ -4,7 +4,6 @@
     "one": "{count} elemento",
     "other": "{count} elementi"
   },
-  "recycleBin.open": "Apri Cestino",
   "recycleBin.emptyEllipsis": "Svuota Cestino…",
   "widgetsC.location.recycleBin": "Cestino"
 }

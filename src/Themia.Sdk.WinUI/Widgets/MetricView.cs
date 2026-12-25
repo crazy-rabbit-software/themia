@@ -77,14 +77,8 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     /// <summary>[S-14706] What a click opens: the kind's source for the card's config; null for a kind with none or none now.</summary>
     public CardOpen? Opens => (_openFor ?? _config) is { } config && _kind.Opens is { } open ? open.Target(config) : null;
 
-    /// <summary>[S-14707] The card menu's own lines: the line that opens the source first, then the family's.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions
-        => _kind.Opens is { } open && Opens is not null
-            ? [new WidgetAction(Glyphs.Open, open.Label.Text(), () => Open()), .. OwnActions]
-            : OwnActions;
-
-    /// <summary>The family's own lines on the card menu (Refresh, where the source has one).</summary>
-    protected virtual IReadOnlyList<WidgetAction> OwnActions => [];
+    /// <summary>[S-14707] The card menu's own lines, the family's (Refresh, where the source has one). A click opens the source: no line says it again ([S-23694]).</summary>
+    public virtual IReadOnlyList<WidgetAction> ContextActions => [];
 
     /// <summary>[S-14707] A click takes the keyboard only where Enter opens something.</summary>
     public bool WantsKeys => Opens is not null;

@@ -6,7 +6,6 @@
     "many": "{count} елементів",
     "other": "{count} елемента"
   },
-  "recycleBin.open": "Відкрити кошик",
   "recycleBin.emptyEllipsis": "Очистити кошик…",
   "widgetsC.location.recycleBin": "Кошик"
 }

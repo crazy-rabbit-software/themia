@@ -64,7 +64,7 @@ public sealed class NoteMenusTests
         {
             var lines = NoteMenus.Text(opening, selected: true, readOnly: false, link: false, canUndo: true, canRedo: true, None);
             var split = ContextMenuLayout.Split([.. lines.Select(l => l.Divider ? MenuLine.Separator : MenuLine.Entry(l.Quick))]);
-            Assert.InRange(split.Row.Count, ContextMenuLayout.MinRow, NoteMenus.RowMost);
+            Assert.InRange(split.Row.Count, 1, NoteMenus.RowMost);
         }
     }
 

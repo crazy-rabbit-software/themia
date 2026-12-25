@@ -11,7 +11,5 @@ internal static class AgendaMenu
     /// <param name="actions">What the event offers.</param>
     /// <param name="run">Carries out the action of an id.</param>
     public static IReadOnlyList<ItemMenuEntry> Of(IReadOnlyList<KitAction> actions, Action<string?> run)
-        => [.. KitMenu.Lines(actions).Select(line => line.Action is { } action
-            ? new ItemMenuEntry(KitIcons.Glyph(action), action.Label, () => run(action.Id), Quick: line.Quick, Shortcut: line.Shortcut)
-            : ItemMenuEntry.Separator)];
+        => [.. KitMenu.Lines(actions).Select(line => ItemMenu.Entry(line, () => run(line.Action.Id)))];
 }

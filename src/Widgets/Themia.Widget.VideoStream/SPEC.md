@@ -27,8 +27,8 @@ releases everything.
   reconnects at once with the backoff reset. The list is read fresh each time the menu opens ([S-1743]).
 - **[S-21345]** **A title bar, and nothing on the picture** (WR-195; `StreamArrangement`, `HeadFrame`, root [S-20290]): the title bar says the stream's name, its state and one button; under
   it the picture stands framed (root [S-22843]), cropped to fill its frame (or whole or stretched, by Fit). A new card is 300 × 200; any size after that. From 100 wide and high the bar stands. In a smaller card,
-  or with the bar hidden, the picture has the card to its edges. Nothing is ever drawn on it, no state and no button, under the pointer neither: Pause, Rotate and Refresh are the
-  right-click menu's. A picture that is not live is dimmed ([S-21347]), and where the bar does not say why its tooltip does. Tests `StreamArrangementTests.S21345_`.
+  or with the bar hidden, the picture has the card to its edges. Nothing is ever drawn on it, no state and no button, under the pointer neither: Pause and Refresh are the
+  right-click menu's, the rotation a setting's (root [S-23694]). A picture that is not live is dimmed ([S-21347]), and where the bar does not say why its tooltip does. Tests `StreamArrangementTests.S21345_`.
 - **[S-21346]** **The title bar says what the stream is doing** (`StreamWords`):
   "Live", or with a refresh interval the picture's age; "Paused at 10:38", "Paused" with the pause; "No picture for
   4m", "No picture", "4m" with the caution's glyph; "Connecting" and a refusal over a picture that stayed end in its age. It says it only where the longest words (an age held at two figures) and the button

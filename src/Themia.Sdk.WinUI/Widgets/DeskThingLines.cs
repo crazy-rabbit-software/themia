@@ -2,6 +2,7 @@ using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 
 namespace Themia.Sdk.WinUI;
@@ -26,5 +27,5 @@ public static class DeskThingLines
     }
 
     /// <summary>The line with what it does given.</summary>
-    public static ItemMenuEntry Show(Action show) => new(Glyphs.Pin, Str.Desktop_Thing_Show.Text(), show);
+    public static ItemMenuEntry Show(Action show) => new(Glyphs.Pin, Str.Desktop_Thing_Show.Text(), show, Section: MenuSection.Act);
 }

@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "ஒலியளவு",
   "widgetsA.catalog.volume.description": "முதன்மை வெளியீட்டு நிலையும் ஒலியடக்கமும்",
-  "widgetsC.volume.defaultNotChanged": "இயல்புநிலை வெளியீடு மாற்றப்படவில்லை",
-  "widgetsC.volume.followDefault": "இயல்புநிலை வெளியீட்டைப் பின்பற்று",
   "widgetsC.volume.noDevice": "வெளியீட்டுச் சாதனம் இல்லை",
   "widgetsC.volume.notConnected": "{device} இணைக்கப்படவில்லை",
   "widgetsC.volume.settings.allow.label": "மாற்றங்களை அனுமதி",

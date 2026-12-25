@@ -145,7 +145,7 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   commands per selection from `FolderMenu.Item`, which is the SDK's one file menu rule (`FileMenu.Item`, tested; the desktop icons'
   menu is the same rule on the desktop, [S-5582]), each line's icon, words and key from the SDK's one builder (`FileMenuEntries`,
   the desktop's too: the widget only says what each command does here), drawn by `ItemMenu` ([S-1740]). Icon row: Cut, Copy,
-  Paste (a single folder, the paste target; greyed with nothing to paste), Rename (one item), Share (files only, the
+  Paste (a single folder, the paste target; greyed with nothing to paste), Rename (greyed for several, root [S-23695]), Share (files only, the
   shell's `Windows.ModernShare`), Delete. List: Open (a file's glyph, an open folder's), Open with > (one file: the apps
   `SHAssocEnumHandlers` recommends, at most 8, with their icons when the icon is an exe on disk, then Choose another app),
   Open in new window (one folder, navigate mode: Explorer), Open file location (the item in Explorer; one shortcut's target, as
@@ -161,8 +161,8 @@ by `tests/Themia.Modules.Tests`); its config and rules under the root's tags are
   path shows no key, Ctrl+Shift+C copying nothing with nothing selected), and Shift+F10 on Show more options, which opens the
   shell's full menu as in Explorer (the Menu key opens ours). Written by [S-1753] (user report 2026-10-16: the
   shortcut naming did not match Explorer's).
-- **[S-6418]** Background menu (`FolderMenu.Background`): Paste, Select all; Up (navigate mode), Refresh; New >; Open in
-  Explorer, Copy as path, Properties; Show more options. Its lone Paste stays a labelled line ([S-1741]). No View or
+- **[S-6418]** Background menu (`FolderMenu.Background`): Paste, Refresh and the widget's Settings in the bar (root [S-23693]);
+  Select all, Up (navigate mode); New >; Open in Explorer, Copy as path, Properties; Show more options (a real folder's). No View or
   Sort submenus, though Explorer has them: how a widget looks is its settings' ([S-1746]).
 - **[S-6419]** Compress to ZIP file (`ZipFiles`, `System.IO.Compression`, off the UI thread): one new ZIP beside the
   items, folders with all they hold (hidden files too; directory links not followed), named after the item the menu was
@@ -328,7 +328,7 @@ config beside Next meeting's is the module host's `DeskInfoHostTests`.
   `RecentFilesListTests.S20252_`.
 - **[S-20253]** **Remove from list** (the item menu after Open file location, and the Delete key): deletes the file's Recent
   Items shortcut as Explorer's "Remove from Recent" does; the file is never touched from here, so Cut, Rename and Delete are
-  not offered, and nothing outside the Recent Items folder is ever deleted. Opening one that is gone reads the list again.
+  greyed in the bar, and nothing outside the Recent Items folder is ever deleted. Opening one that is gone reads the list again.
   Nothing opened, or the folder unread, is the head's message base, as a folder's. A debug render and the gallery never read
   the user's list. Tests `FolderMenuTests.S20253_`.
 - **[S-2033]** A click on the card ([S-2000]) opens File Explorer at Windows' Recent items (`shell:Recent`); a click on a

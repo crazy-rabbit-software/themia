@@ -60,7 +60,7 @@ internal sealed partial class BluetoothView : Grid, IWidgetView, IWidgetOpens, I
         _host = host;
         _list = new ItemList(host)
         {
-            Menu = item => BluetoothItems.Menu(Show(item), Refresh),
+            Menu = item => BluetoothItems.Menu(Show(item)),
             // [S-16939] WR-92: a click on a device opens Windows' Bluetooth settings (the card's), so a device lights.
             CardOpens = () => Opens is not null,
             Decorate = LinkItem,

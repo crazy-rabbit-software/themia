@@ -4,7 +4,6 @@
     "one": "{count} elemento",
     "other": "{count} elementos"
   },
-  "recycleBin.open": "Abrir papelera de reciclaje",
   "recycleBin.emptyEllipsis": "Vaciar papelera de reciclaje…",
   "widgetsC.location.recycleBin": "Papelera de reciclaje"
 }

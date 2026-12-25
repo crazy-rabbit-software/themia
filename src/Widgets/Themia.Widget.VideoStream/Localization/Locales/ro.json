@@ -4,7 +4,6 @@
   "videoStream.pause": "Pune fluxul pe pauză",
   "videoStream.paused": "În pauză",
   "videoStream.resume": "Reia fluxul",
-  "videoStream.rotate": "Rotește",
   "videoStream.rotationLabel": "Rotire",
   "videoStream.setup": "Adaugă un flux",
   "widgetsA.catalog.videoStream.description": "O cameră live: MJPEG, instantaneu, MP4 sau HLS",

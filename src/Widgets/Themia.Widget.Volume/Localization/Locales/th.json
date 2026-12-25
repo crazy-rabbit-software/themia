@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "ระดับเสียง",
   "widgetsA.catalog.volume.description": "ระดับเสียงเอาต์พุตหลักและการปิดเสียง",
-  "widgetsC.volume.defaultNotChanged": "ไม่ได้เปลี่ยนเอาต์พุตเริ่มต้น",
-  "widgetsC.volume.followDefault": "ตามเอาต์พุตเริ่มต้น",
   "widgetsC.volume.noDevice": "ไม่มีอุปกรณ์เอาต์พุต",
   "widgetsC.volume.notConnected": "{device} ไม่ได้เชื่อมต่อ",
   "widgetsC.volume.settings.allow.label": "อนุญาตการเปลี่ยนแปลง",

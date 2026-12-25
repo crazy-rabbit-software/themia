@@ -247,7 +247,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
 
     /// <summary>
     /// [S-469] Pause is a state flipped while looking at the camera, so it lives on the widget, not in settings.
-    /// [S-21345] Rotate stands beside it, with the title bar's own lines first.
+    /// How the picture is turned is a setting ([S-23694]).
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
     [
@@ -255,7 +255,6 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _config.Paused
             ? new WidgetAction(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false))
             : new WidgetAction(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true)),
-        new WidgetAction(Glyphs.Rotate, VideoStreamStr.VideoStream_Rotate.Text(), Rotate),
         new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
     ];
 
@@ -279,15 +278,6 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _config.Paused = paused;
         _surface?.RequestSave();
         Reconcile();
-    }
-
-    private void Rotate()
-    {
-        _config.Rotation = VideoStreamRules.NextRotation(_config.EffectiveRotation);
-        _surface?.RequestSave();
-        _turned.Turn = _config.Rotation;
-        UpdateTarget(_box);
-        Render();
     }
 
     /// <summary>[S-465] Reconnect now, with the backoff reset.</summary>

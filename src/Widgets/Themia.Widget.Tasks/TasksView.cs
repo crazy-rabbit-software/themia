@@ -257,13 +257,13 @@ internal sealed partial class TasksView : Grid, IWidgetView, IWidgetSurfaceAware
     ]);
 
     /// <summary>
-    /// The card's menu: refresh. [S-1746] The layout and completed tasks shown or hidden are how the
+    /// The card's menu: Refresh and Rename list…, both in its bar. [S-1746] The layout and completed tasks shown or hidden are how the
     /// widget looks: they are in its settings only.
     /// </summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
         [
             .. !IsLocal && HeldFeeds.Any() ? [new WidgetAction(Glyphs.Refresh, KitFreshness.RefreshLabel(Strings.Current, Outcomes(), DateTimeOffset.Now), Refresh)] : (WidgetAction[])[],
-            .. PickerActions(),
+            .. RenameAction(),
         ];
 
     // ---- which list --------------------------------------------------------------------------------

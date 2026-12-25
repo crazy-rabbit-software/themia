@@ -104,7 +104,7 @@ public static class RssSpec
     private static int Today(IEnumerable<KitItem> items, DateTimeOffset now)
         => items.Count(i => i.When?.At is { } at && at.ToOffset(now.Offset).Date == now.Date);
 
-    /// <summary>[S-1306] A headline's menu: open, copy the link, refresh the feeds.</summary>
+    /// <summary>[S-1306] A headline's menu: open, copy the link; Refresh is the widget's, in the bar ([S-23693]).</summary>
     public static IReadOnlyList<KitAction> Actions(KitItem item)
     {
         ArgumentNullException.ThrowIfNull(item);
@@ -113,7 +113,6 @@ public static class RssSpec
         [
             new KitAction(KitActionKind.Open, Str.Common_Open.Text(), Target: item.Link),
             new KitAction(KitActionKind.CopyLink, RssStr.WidgetsC_Rss_CopyLink.Text(), Text: item.Link?.OriginalString),
-            new KitAction(KitActionKind.Refresh, Str.Common_Refresh.Text()),
         ];
     }
 }

@@ -589,7 +589,7 @@ internal static partial class DeskSelectCheck
 
                 // [S-14321] A card's menu outside edit mode, host-level (built, never shown: its popup would stand on the user's
                 // screen): the right-click puts the card in no selection ([S-12953]) and gives the desktop the keys; its lines are the
-                // widget's (no Delete, [S-12950]), then the desktop's background menu whole.
+                // widget's (no Delete, [S-12950]), then the shared ones: Edit mode, Add widget, Desktop ([S-23692]).
                 host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
                 var emptyKeys = ReferenceEquals(host.DesktopKeysSurface, surface);
                 host.DesktopKeysEnd(giveBack: false, keepActive: true);
@@ -597,17 +597,17 @@ internal static partial class DeskSelectCheck
                 host.CardMenuOpening(surface);
                 var menuAt = surface.CentreOf(notesCard);
                 var cardLines = notesCard.CardMenu(menuAt).ConvertAll(e => e.Text);
-                var deskLines = host.DesktopMenuLines(surface, menuAt).ConvertAll(e => e.Text);
+                string[] tail = [Str.Shell_Menu_EditMode.Text(), Str.Shell_Toolbar_AddWidget.Text(), Str.Shell_Card_Desktop.Text()];
                 var held = names.Where(n => running.DeskSelects(Model(Index(n)))).ToList();
                 var keysNow = ReferenceEquals(host.DesktopKeysSurface, surface);
                 var hasDelete = cardLines.Contains(Str.Common_Delete.Text());
 
                 // [S-15832] Widget settings.
                 var hasSettings = cardLines.Contains(Str.Shell_Card_WidgetSettings.Text());
-                var endsWithDesk = deskLines.Count > 0 && cardLines.Count > deskLines.Count && cardLines.Skip(cardLines.Count - deskLines.Count).SequenceEqual(deskLines);
-                var menuOk = held.Count == 0 && keysNow == emptyKeys && !hasDelete && hasSettings && endsWithDesk;
+                var endsWithShared = cardLines.TakeLast(tail.Length).SequenceEqual(tail);
+                var menuOk = held.Count == 0 && keysNow == emptyKeys && !hasDelete && hasSettings && endsWithShared;
                 report.Expect(menuOk, $"right-click notes: selected [{string.Join(",", held)}], the desktop's keys {keysNow} (an empty press: {emptyKeys}), Delete {hasDelete}, Widget settings {hasSettings}"
-                    + $", ends with the desktop's {deskLines.Count} lines {endsWithDesk}: [{string.Join(" | ", cardLines)}]");
+                    + $", ends with the shared lines {endsWithShared}: [{string.Join(" | ", cardLines)}]");
                 host.ClearDeskSelection();
 
                 // [S-13047] A move that becomes the shell's drag (off the desktop, onto a free folder) hands it its picture and its

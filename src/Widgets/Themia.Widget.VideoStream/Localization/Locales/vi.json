@@ -4,7 +4,6 @@
   "videoStream.pause": "Tạm dừng luồng",
   "videoStream.paused": "Đã tạm dừng",
   "videoStream.resume": "Tiếp tục luồng",
-  "videoStream.rotate": "Xoay",
   "videoStream.rotationLabel": "Xoay",
   "videoStream.setup": "Thêm một luồng",
   "widgetsA.catalog.videoStream.description": "Camera trực tiếp: MJPEG, ảnh chụp nhanh, MP4 hoặc HLS",

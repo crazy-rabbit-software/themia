@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "ভলিউম",
   "widgetsA.catalog.volume.description": "মূল আউটপুট লেভেল ও মিউট",
-  "widgetsC.volume.defaultNotChanged": "ডিফল্ট আউটপুট বদলানো হয়নি",
-  "widgetsC.volume.followDefault": "ডিফল্ট আউটপুট অনুসরণ করুন",
   "widgetsC.volume.noDevice": "কোনো আউটপুট ডিভাইস নেই",
   "widgetsC.volume.notConnected": "{device} সংযুক্ত নয়",
   "widgetsC.volume.settings.allow.label": "পরিবর্তনের অনুমতি দিন",

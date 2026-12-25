@@ -5,7 +5,6 @@
   "videoStream.pause": "Pozastavit stream",
   "videoStream.paused": "Pozastaveno",
   "videoStream.resume": "Pokračovat ve streamu",
-  "videoStream.rotate": "Otočit",
   "videoStream.rotationLabel": "Otočení",
   "videoStream.setup": "Přidej stream",
   "widgetsA.catalog.videoStream.description": "Živá kamera: MJPEG, snímek, MP4 nebo HLS",

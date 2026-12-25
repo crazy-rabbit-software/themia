@@ -3,7 +3,6 @@
   "recycleBin.items": {
     "other": "{count} 個の項目"
   },
-  "recycleBin.open": "ごみ箱を開く",
   "recycleBin.emptyEllipsis": "ごみ箱を空にする…",
   "widgetsC.location.recycleBin": "ごみ箱"
 }

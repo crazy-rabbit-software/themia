@@ -56,7 +56,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
 - **[S-19013]** `BluetoothDetail` Connection (shown) and Signal (left out on a new
   card: a short LE scan a refresh); the list does not offer Connection while it
   lists connected devices only ([S-3256]). (SPEC PARTS, [S-19010], [S-19011].)
-- **[S-1259]** Context menu "Refresh" enumerates now (orig. [S-09]).
+- **[S-1259]** **Refresh**, in every menu's bar (root [S-23693]), enumerates now (orig. [S-09]).
 - **[S-3252]** `ShowBattery` (default on): each **connected** device's battery, refreshed with the
   list on its interval. First the level Windows itself holds (`DEVPKEY_Bluetooth_Battery`,
   `{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2`, a byte): the paired endpoints are enumerated with

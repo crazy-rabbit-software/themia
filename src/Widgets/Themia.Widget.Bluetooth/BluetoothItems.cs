@@ -113,7 +113,6 @@ public static class BluetoothItems
         };
     }
 
-    /// <summary>[S-1259] A device's menu: [S-21767] Show as desktop icon (a device's, never the empty list's), then Refresh, the radios read again now (read-only: nothing connects or unpairs).</summary>
-    public static IReadOnlyList<Themia.App.Widgets.ItemMenuEntry> Menu(Themia.App.Widgets.ItemMenuEntry? show, Action refresh)
-        => [.. show is { } line ? [line, Themia.App.Widgets.ItemMenuEntry.Separator] : Array.Empty<Themia.App.Widgets.ItemMenuEntry>(), new Themia.App.Widgets.ItemMenuEntry(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)];
+    /// <summary>[S-1259] A device's menu: [S-21767] Show as desktop icon (a device's; the empty list has none, so the card's menu opens). Refresh, the radios read again now, is the widget's, in the bar ([S-23693]).</summary>
+    public static IReadOnlyList<Themia.App.Widgets.ItemMenuEntry> Menu(Themia.App.Widgets.ItemMenuEntry? show) => show is { } line ? [line] : [];
 }

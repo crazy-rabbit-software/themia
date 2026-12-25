@@ -68,6 +68,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- Right-click menus look alike on every widget: icons on top, always in the same places, then the few lines that are this widget's, then Edit mode, Add widget and Desktop. What a widget cannot do is greyed.
+- A right-click on an item in a widget also has the widget's Refresh and Settings.
+- The desktop's own menu is one line, Desktop, in a widget's menu, and Show more options is there for files and folders only.
+- Right-click menus no longer repeat what a click does or what is in a widget's settings, such as Open Task Manager, the mail folder or the camera's rotation.
 - A selected widget no longer shows through its settings.
 - A widget's Alignment stands on the Layout tab of its settings.
 - In edit mode, a click selects a widget and a second click opens its settings; another click closes them. They no longer open by themselves.

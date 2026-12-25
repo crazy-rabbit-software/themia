@@ -4,7 +4,6 @@
   "videoStream.pause": "Призупинити потік",
   "videoStream.paused": "Призупинено",
   "videoStream.resume": "Продовжити потік",
-  "videoStream.rotate": "Повернути",
   "videoStream.rotationLabel": "Поворот",
   "videoStream.setup": "Додати потік",
   "widgetsA.catalog.videoStream.description": "Камера наживо: MJPEG, знімок, MP4 або HLS",

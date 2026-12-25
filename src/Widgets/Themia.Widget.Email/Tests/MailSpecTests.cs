@@ -17,7 +17,7 @@ public sealed class MailSpecTests
     private static MailMessage Message(MailFolder folder = MailFolder.Inbox, bool read = false)
         => new("work", HostProviders.Microsoft, folder, "m1", "Quarterly numbers", "Dana Ruiz", "dana@example.com", At, read, "Hi all", string.Empty);
 
-    private static List<string> Labels(IReadOnlyList<KitMenuLine> lines) => [.. lines.Select(l => l.Action?.Label ?? "-")];
+    private static List<string> Labels(IReadOnlyList<KitMenuLine> lines) => [.. lines.Select(l => l.Action.Label)];
 
     [Fact]
     public void S544_a_changeable_message_offers_its_commands_in_the_kits_one_order()
@@ -25,13 +25,13 @@ public sealed class MailSpecTests
         var lines = KitMenu.Lines(MailSpec.Actions(Message(), canChange: true));
 
         Assert.Equal(
-            ["Open", "Reply", "Mark as read", "Archive", "Move to Junk", "Copy subject", "-", "Delete"],
+            ["Open", "Reply", "Mark as read", "Archive", "Move to Junk", "Copy subject", "Delete"],
             Labels(lines));
 
         // [S-7011] The kit's icon row and keys: Copy and Delete in the row, Enter, Ctrl+C and Delete shown.
         Assert.Equal([QuickCommand.Copy, QuickCommand.Delete], lines.Where(l => l.Quick is not null).Select(l => l.Quick!.Value));
         Assert.Equal(KeyChord.Plain(ChordKey.Enter), lines[0].Shortcut);
-        Assert.Equal(KeyChord.Ctrl(ChordKey.C), lines.Single(l => l.Action?.Kind == KitActionKind.CopyText).Shortcut);
+        Assert.Equal(KeyChord.Ctrl(ChordKey.C), lines.Single(l => l.Action.Kind == KitActionKind.CopyText).Shortcut);
         Assert.Equal(KeyChord.Plain(ChordKey.Delete), lines[^1].Shortcut);
     }
 
@@ -44,7 +44,7 @@ public sealed class MailSpecTests
     {
         var labels = Labels(KitMenu.Lines(MailSpec.Actions(Message(MailFolder.Junk, read: true), canChange: true)));
 
-        Assert.Equal(["Open", "Reply", "Mark as unread", "Copy subject", "-", "Delete"], labels);
+        Assert.Equal(["Open", "Reply", "Mark as unread", "Copy subject", "Delete"], labels);
     }
 
     [Fact]

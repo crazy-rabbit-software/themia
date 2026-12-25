@@ -7,6 +7,7 @@ using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -169,7 +170,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     /// <summary>[S-4402] [S-12481] The head's own, and Clear all while Windows allows reading and there is something to clear.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
         => _source.Snapshot is { Access: NotificationAccess.Allowed, Items.Count: > 0 }
-            ? [.. _frame.Actions, new WidgetAction(Glyphs.Clear, NotificationsStr.Panels_Notifications_ClearAll.Text(), ClearAll)]
+            ? [.. _frame.Actions, new WidgetAction(Glyphs.Clear, NotificationsStr.Panels_Notifications_ClearAll.Text(), ClearAll, MenuSection.Remove)]
             : _frame.Actions;
 
     public void Bind(IWidgetSurface surface) => _surface = surface;

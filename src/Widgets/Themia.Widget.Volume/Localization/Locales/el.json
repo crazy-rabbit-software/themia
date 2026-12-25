@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "Ένταση",
   "widgetsA.catalog.volume.description": "Κύρια στάθμη εξόδου και σίγαση",
-  "widgetsC.volume.defaultNotChanged": "Η προεπιλεγμένη έξοδος δεν άλλαξε",
-  "widgetsC.volume.followDefault": "Ακολούθηση της προεπιλεγμένης εξόδου",
   "widgetsC.volume.noDevice": "Χωρίς συσκευή εξόδου",
   "widgetsC.volume.notConnected": "Το {device} δεν είναι συνδεδεμένο",
   "widgetsC.volume.settings.allow.label": "Να επιτρέπονται αλλαγές",

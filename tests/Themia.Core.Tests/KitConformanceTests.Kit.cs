@@ -114,14 +114,8 @@ public sealed partial class KitConformanceTests
             .Order(StringComparer.Ordinal)
             .ToList();
 
-        Assert.Equal(ThinViewOffendersToday.Keys.Order(StringComparer.Ordinal), offending);
+        Assert.Empty(offending);
     }
-
-    /// <summary>[S-7069] The views of a kit-rows widget that still build a list part of their own, and why. Shrink only.</summary>
-    private static readonly Dictionary<string, string> ThinViewOffendersToday = new(StringComparer.Ordinal)
-    {
-        ["TasksView.Picker.cs"] = "the list picker's own menu (the lists to show), not a row's",
-    };
 
     /// <summary>
     /// [S-7063] [S-20030] One Accounts block: a widget that lets the user choose among the signed-in accounts

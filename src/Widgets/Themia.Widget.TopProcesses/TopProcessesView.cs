@@ -7,6 +7,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk;
@@ -267,7 +268,7 @@ internal sealed partial class TopProcessesView : Grid, IWidgetView, IWidgetSizeA
         }
 
         var name = _shown.First(s => members.Contains(s.Process)).Name;
-        return [new ItemMenuEntry(Glyphs.Stop, TopProcessesStr.Details_Processes_EndTask.Text(), () => End(name, members), Danger: true)];
+        return [new ItemMenuEntry(Glyphs.Stop, TopProcessesStr.Details_Processes_EndTask.Text(), () => End(name, members), Danger: true, Section: MenuSection.Remove)];
     }
 
     private void End(string name, IReadOnlyList<ProcessIdentity> members)

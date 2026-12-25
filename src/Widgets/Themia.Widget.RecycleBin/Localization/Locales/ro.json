@@ -5,7 +5,6 @@
     "few": "{count} elemente",
     "other": "{count} de elemente"
   },
-  "recycleBin.open": "Deschide Coșul de reciclare",
   "recycleBin.emptyEllipsis": "Golește Coșul de reciclare…",
   "widgetsC.location.recycleBin": "Coș de reciclare"
 }

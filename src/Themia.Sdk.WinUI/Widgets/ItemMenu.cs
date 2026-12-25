@@ -33,6 +33,7 @@ namespace Themia.App.Widgets;
 /// [S-1740] The Windows 11 icon-row command this entry is (Cut, Copy, Paste, Rename, Share,
 /// Duplicate, Refresh, Settings, Delete). <see cref="ContextMenuLayout"/> decides whether it goes to the row.
 /// </param>
+/// <param name="Section">[S-23691] Where the line stands under the bar; a menu none of whose lines says one keeps its order.</param>
 /// <param name="Shortcut">
 /// [S-1753] The key that does the same, shown beside the label as Windows writes it ("Ctrl+C",
 /// <see cref="KeyChordText"/>); shown only, never registered.
@@ -58,7 +59,8 @@ public readonly record struct ItemMenuEntry(
     KeyChord? Shortcut = null,
     string? IconFile = null,
     string? Group = null,
-    string? Detail = null)
+    string? Detail = null,
+    MenuSection? Section = null)
 {
     /// <summary>A divider between groups. Leading, trailing and doubled separators are dropped.</summary>
     public static ItemMenuEntry Separator => new(null, string.Empty, null);
@@ -70,7 +72,16 @@ public readonly record struct ItemMenuEntry(
     /// format does, its state lit as Windows' text menu lights it (<see cref="ContextMenuLayout.IsFormat"/>).
     /// </summary>
     internal MenuLine Line => IsSeparator ? MenuLine.Separator
-        : MenuLine.Entry(Children is null && (Checked is null || Quick is { } quick && ContextMenuLayout.IsFormat(quick)) ? Quick : null);
+        : MenuLine.Entry(Children is null && (Checked is null || Quick is { } quick && ContextMenuLayout.IsFormat(quick)) ? Quick : null, Section);
+}
+
+/// <summary>
+/// [S-23693] What an item's menu opens in, a widget's card: the bar commands that are the widget's whatever was right-clicked in it.
+/// </summary>
+public interface IMenuHome
+{
+    /// <summary>Its Refresh, where it has one, and its Settings: read as a menu opens.</summary>
+    IReadOnlyList<ItemMenuEntry> MenuBar { get; }
 }
 
 /// <summary>
@@ -78,8 +89,8 @@ public readonly record struct ItemMenuEntry(
 /// the empty desktop's in edit mode, and a view chip's.
 /// <para>
 /// [S-1740] Drawn the way Windows 11's File Explorer draws its menu: a <see cref="CommandBarFlyout"/>,
-/// always expanded, with the common commands as a row of icons on top and the labelled list below
-/// (a plain <see cref="MenuFlyout"/> of the same list when there is no row, [S-1741]).
+/// always expanded, with the common commands as a bar of icons on top and the labelled list below
+/// (a plain <see cref="MenuFlyout"/> of the same list when there is no bar: a submenu, Windows' own background menu, [S-1741]).
 /// Which entry goes where is <see cref="ContextMenuLayout"/>'s, tested in Core. This is the one place
 /// that builds a menu, so they all look and behave alike: shown at the pointer, the event marked
 /// handled so the card's menu does not open on top of it, and a click that throws is logged instead
@@ -101,6 +112,62 @@ public static class ItemMenu
         {
             throw new InvalidOperationException("the file icons are installed once per process");
         }
+    }
+
+#if DEBUG
+    /// <summary>Debug checks only (<c>--check menus</c>): takes a menu's entries in place of opening it.</summary>
+    internal static Action<IReadOnlyList<ItemMenuEntry>>? Reader { get; set; }
+#endif
+
+    /// <summary>[S-7011] A kit item's line as an entry: its words, its glyph, its key and its place are the kit's; <paramref name="run"/> carries it out.</summary>
+    public static ItemMenuEntry Entry(KitMenuLine line, Action run)
+    {
+        ArgumentNullException.ThrowIfNull(line);
+        ArgumentNullException.ThrowIfNull(run);
+        var action = line.Action;
+        return new ItemMenuEntry(
+            KitIcons.Glyph(action),
+            action.Label,
+            run,
+            Danger: action.Kind == KitActionKind.Delete,
+            Disabled: action.Disabled,
+            Checked: action.Kind == KitActionKind.Toggle ? action.Checked : null,
+            Quick: line.Quick,
+            Shortcut: line.Shortcut,
+            Section: line.Section);
+    }
+
+    /// <summary>
+    /// [S-23693] The entries of an item's menu with its widget's own bar commands after them (<see cref="IMenuHome"/>: Refresh,
+    /// Settings), so every menu opened in a widget has the bar, those two at its end. One the entries hold already is not added
+    /// twice; a menu outside a widget (a desktop icon's) and an empty one stay as they are.
+    /// </summary>
+    internal static IReadOnlyList<ItemMenuEntry> InWidget(DependencyObject target, IEnumerable<ItemMenuEntry> entries)
+    {
+        // A menu with Cut is a file's or a text's: Windows' own bar, which has neither.
+        List<ItemMenuEntry> list = [.. entries];
+        if (list.Count == 0 || list.Exists(e => e.Quick == QuickCommand.Cut))
+        {
+            return list;
+        }
+
+        for (var node = target; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is IMenuHome home)
+            {
+                list.AddRange(home.MenuBar.Where(own => list.TrueForAll(e => e.Quick != own.Quick)));
+                break;
+            }
+        }
+
+        return list;
+    }
+
+    /// <summary>How the entries of a menu are laid: <paramref name="laid"/> the entries, the split their bar and list.</summary>
+    internal static MenuSplit Laid(IEnumerable<ItemMenuEntry> entries, out IReadOnlyList<ItemMenuEntry> laid)
+    {
+        laid = [.. entries];
+        return ContextMenuLayout.Split([.. laid.Select(e => e.Line)]);
     }
 
     /// <summary>
@@ -258,8 +325,20 @@ public static class ItemMenu
     public static bool ShowAt(DependencyObject target, Point? at, IEnumerable<ItemMenuEntry> entries, Action? closed = null)
     {
         ArgumentNullException.ThrowIfNull(target);
+#if DEBUG
+        if (Reader is { } reader)
+        {
+            var read = InWidget(target, entries);
+            if (read.Count > 0)
+            {
+                reader(read);
+            }
 
-        if (Build(entries) is not { } menu)
+            return read.Count > 0;
+        }
+#endif
+
+        if (Build(InWidget(target, entries)) is not { } menu)
         {
             return false;
         }
@@ -355,7 +434,7 @@ public static class ItemMenu
         var button = new AppBarButton
         {
             Label = entry.Text,
-            Icon = IconFor(entry with { Glyph = entry.Glyph ?? QuickGlyph(entry.Quick) }),
+            Icon = IconFor(entry with { Glyph = QuickGlyph(entry.Quick) ?? entry.Glyph }),
             IsEnabled = !entry.Disabled,
 
             // Icons alone, as Explorer's row: the label is the tooltip and the accessible name.
@@ -417,7 +496,8 @@ public static class ItemMenu
         if (entry.Children is { } children)
         {
             // [S-1456] One level down, opened beside the line like a Windows submenu.
-            if (Build(children) is { } sub)
+            // [S-23690] The bar is the menu's, once: a submenu is a list.
+            if (Build(children.Select(e => e with { Quick = null })) is { } sub)
             {
                 sub.Placement = FlyoutPlacementMode.RightEdgeAlignedTop;
                 button.Flyout = sub;
@@ -569,8 +649,8 @@ public static class ItemMenu
         return icon;
     }
 
-    /// <summary>The icon a quick command has when its caller gave none.</summary>
-    private static string QuickGlyph(QuickCommand? quick) => quick switch
+    /// <summary>[S-23690] The one icon of a bar command, whatever its caller calls it ("Dismiss", "Remove from history"); null for one that brings its own (a heading's letter).</summary>
+    internal static string? QuickGlyph(QuickCommand? quick) => quick switch
     {
         QuickCommand.Cut => Glyphs.Cut,
         QuickCommand.Copy => Glyphs.Copy,
@@ -588,7 +668,7 @@ public static class ItemMenu
         QuickCommand.Refresh => Glyphs.Refresh,
         QuickCommand.Settings => Glyphs.Settings,
         QuickCommand.Delete => Glyphs.Delete,
-        _ => Glyphs.More,
+        _ => null,
     };
 
     private sealed class Subscription(Action dispose) : IDisposable

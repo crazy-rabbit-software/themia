@@ -114,9 +114,7 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
     }
 
     /// <inheritdoc />
-    public IReadOnlyList<WidgetAction> ContextActions => _config.DeviceId is null
-        ? _card.Actions
-        : [.. _card.Actions, new WidgetAction(Glyphs.Speakers, VolumeStr.WidgetsC_Volume_FollowDefault.Text(), () => PickDevice(null))];
+    public IReadOnlyList<WidgetAction> ContextActions => _card.Actions;
 
     private void OnSnapshot(AudioSnapshot snapshot)
     {
@@ -279,44 +277,6 @@ internal sealed partial class VolumeView : Grid, IWidgetView, IWidgetOpens, IWid
             AudioKeyKind.ToggleMute => ToggleMute(),
             _ => false,
         };
-    }
-
-    // ---- following the default ([S-1222]) ----------------------------------------------------
-
-    /// <summary>
-    /// [S-1614] A pick makes the device Windows' default and the tile keeps following the default;
-    /// when Windows refuses, the tile binds to the device and says why ([S-1616]).
-    /// </summary>
-    private async void PickDevice(AudioDevice? device)
-    {
-        if (_surface is not { IsPreview: false } surface)
-        {
-            return;
-        }
-
-        try
-        {
-            if (await _feed.PickAsync(device, _config.DeviceId, _config.DeviceName, _snapshot?.DefaultId) is not { } after || _detached)
-            {
-                return;
-            }
-
-            _config.DeviceId = after.DeviceId;
-            _config.DeviceName = after.DeviceName;
-            _overrides.Clear();
-            surface.RequestSave();
-            Lay();
-
-            if (after.Notice is { } notice)
-            {
-                // [S-1616]/[S-880] Said once, as a notice: the widget is bound now, nothing to answer.
-                Themia.App.Services.Notices.Warning(VolumeStr.WidgetsC_Volume_DefaultNotChanged.Text(), notice);
-            }
-        }
-        catch (Exception ex)
-        {
-            Themia.Core.Diagnostics.Log.Error("audio", "the volume tile could not change its device", ex);
-        }
     }
 
     public void Detach()

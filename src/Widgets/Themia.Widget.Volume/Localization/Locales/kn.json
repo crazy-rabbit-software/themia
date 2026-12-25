@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "ವಾಲ್ಯೂಮ್",
   "widgetsA.catalog.volume.description": "ಮುಖ್ಯ ಔಟ್‌ಪುಟ್ ಮಟ್ಟ ಮತ್ತು ಮ್ಯೂಟ್",
-  "widgetsC.volume.defaultNotChanged": "ಡಿಫಾಲ್ಟ್ ಔಟ್‌ಪುಟ್ ಬದಲಾಗಿಲ್ಲ",
-  "widgetsC.volume.followDefault": "ಡಿಫಾಲ್ಟ್ ಔಟ್‌ಪುಟ್ ಅನುಸರಿಸು",
   "widgetsC.volume.noDevice": "ಔಟ್‌ಪುಟ್ ಸಾಧನವಿಲ್ಲ",
   "widgetsC.volume.notConnected": "{device} ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ",
   "widgetsC.volume.settings.allow.label": "ಬದಲಾವಣೆಗಳನ್ನು ಅನುಮತಿಸು",

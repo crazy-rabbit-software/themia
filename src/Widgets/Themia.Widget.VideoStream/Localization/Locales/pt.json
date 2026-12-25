@@ -4,7 +4,6 @@
   "videoStream.pause": "Pausar transmissão",
   "videoStream.paused": "Em pausa",
   "videoStream.resume": "Retomar transmissão",
-  "videoStream.rotate": "Rodar",
   "videoStream.rotationLabel": "Rotação",
   "videoStream.setup": "Adicione uma transmissão",
   "widgetsA.catalog.videoStream.description": "Uma câmera ao vivo: MJPEG, instantâneo, MP4 ou HLS",

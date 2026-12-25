@@ -436,8 +436,24 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         }
     }
 
-    /// <summary>[S-15832] The card menu's Widget settings: <see cref="RequestSettingsFor"/> its widget.</summary>
-    public void RequestSettings(WidgetCard card) => RequestSettingsFor(card.Model);
+    /// <summary>
+    /// [S-15832] The menu's Widget settings: <see cref="RequestSettingsFor"/> its widget. [S-15833] With several selected in edit
+    /// mode the page of them all: the selection stays as it is.
+    /// </summary>
+    public void RequestSettings(WidgetCard card)
+    {
+        if (EditMode && SelectionCount > 1 && IsSelected(card))
+        {
+            SyncProperties();
+            OpenSelectionPage(focus: false);
+            return;
+        }
+
+        RequestSettingsFor(card.Model);
+    }
+
+    /// <summary>[S-23692] The card menu's Add widget: as the desktop's own line ([S-5551]).</summary>
+    public void RequestAddWidget() => _host.AddWidgetFrom(this);
 
     /// <summary>
     /// [S-15832] A widget's settings from outside edit mode (its card menu's Widget settings): edit mode on, the widget selected

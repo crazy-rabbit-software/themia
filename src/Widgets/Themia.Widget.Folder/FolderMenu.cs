@@ -21,7 +21,8 @@ public static class FolderMenu
 {
     /// <summary>
     /// [S-6416] The item menu for <paramref name="selected"/>: <see cref="FileMenu.Item"/> in the folder widget. [S-20250] In a
-    /// list whose source cannot do all of it (<paramref name="use"/>) the lines it cannot do are not there; [S-20253] Remove
+    /// list whose source cannot do all of it (<paramref name="use"/>) the lines it cannot do are not there, those of the bar
+    /// greyed in their places ([S-23695]); [S-20253] Remove
     /// from list stands after Open file location where the source offers it.
     /// </summary>
     public static IReadOnlyList<FileMenuLine> Item(IReadOnlyList<FolderEntry> selected, bool navigates, bool clipboardHasFiles, FileListUse use = FileListUse.Place | FileListUse.Edit)
@@ -30,7 +31,8 @@ public static class FolderMenu
         var lines = FileMenu.Item(
             [.. selected.Select(e => new FileMenuItem(e.Name, e.IsDirectory, CloudBadges.State(e.Attributes) != CloudState.None))],
             new FileMenuFacts(FileMenuPlace.Folder, navigates, clipboardHasFiles))
-            .Where(line => Offers(line.Command, use))
+            .Where(line => Offers(line.Command, use) || Stays(line.Command))
+            .Select(line => Offers(line.Command, use) ? line : line with { Enabled = false })
             .ToList();
 
         if (use.HasFlag(FileListUse.Remove) && lines.Count > 0)
@@ -40,6 +42,9 @@ public static class FolderMenu
 
         return lines;
     }
+
+    /// <summary>[S-23695] The bar's own that every file's menu shows, whether they can be clicked or not.</summary>
+    private static bool Stays(FileCommand command) => command is FileCommand.Cut or FileCommand.Rename or FileCommand.Delete;
 
     /// <summary>[S-20250] Whether a list of <paramref name="use"/> offers <paramref name="command"/> on its files.</summary>
     public static bool Offers(FileCommand command, FileListUse use) => command switch
@@ -51,7 +56,7 @@ public static class FolderMenu
     };
 
     /// <summary>
-    /// [S-6418] The background menu: Paste, Select all; Up (navigate mode), Refresh; New; Open in
+    /// [S-6418] The background menu: Paste and Refresh in the bar; Select all, Up (navigate mode); New; Open in
     /// Explorer, Copy as path, Properties; Show more options. No View or Sort: how the widget looks is
     /// its settings' ([S-1746]). [S-20250] A list that is no folder: Select all and Refresh.
     /// </summary>
@@ -59,14 +64,14 @@ public static class FolderMenu
     {
         if (!facts.Place)
         {
-            return [new(FileCommand.SelectAll, facts.HasItems), FileMenuLine.Separator, new(FileCommand.Refresh)];
+            return [new(FileCommand.Refresh), new(FileCommand.SelectAll, facts.HasItems)];
         }
 
         List<FileMenuLine> lines =
         [
             new(FileCommand.Paste, facts.Listed && facts.ClipboardHasFiles),
+            new(FileCommand.Refresh),
             new(FileCommand.SelectAll, facts.HasItems),
-            FileMenuLine.Separator,
         ];
 
         if (facts.CanGoUp)
@@ -74,7 +79,6 @@ public static class FolderMenu
             lines.Add(new(FileCommand.Up));
         }
 
-        lines.Add(new(FileCommand.Refresh));
         lines.Add(FileMenuLine.Separator);
         lines.Add(new(FileCommand.New, facts.Listed));
         lines.Add(FileMenuLine.Separator);

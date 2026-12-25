@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "音量",
   "widgetsA.catalog.volume.description": "主音量和靜音",
-  "widgetsC.volume.defaultNotChanged": "未變更預設輸出",
-  "widgetsC.volume.followDefault": "跟隨預設輸出",
   "widgetsC.volume.noDevice": "沒有輸出裝置",
   "widgetsC.volume.notConnected": "{device} 未連接",
   "widgetsC.volume.settings.allow.label": "允許變更",

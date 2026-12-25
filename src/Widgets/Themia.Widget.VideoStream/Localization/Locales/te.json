@@ -4,7 +4,6 @@
   "videoStream.pause": "స్ట్రీమ్‌ను పాజ్ చేయి",
   "videoStream.paused": "పాజ్ చేయబడింది",
   "videoStream.resume": "స్ట్రీమ్‌ను కొనసాగించు",
-  "videoStream.rotate": "తిప్పు",
   "videoStream.rotationLabel": "భ్రమణం",
   "videoStream.setup": "ఒక స్ట్రీమ్‌ను జోడించండి",
   "widgetsA.catalog.videoStream.description": "ప్రత్యక్ష కెమెరా: MJPEG, స్నాప్‌షాట్, MP4 లేదా HLS",
