@@ -11562,6 +11562,10 @@ switch for it ([S-1724]).
   no main window: the display pass closes a surface before it builds its replacement ([S-844]), so a
   lone display that changed id, a dead surface being rebuilt, or every panel powering off at once
   exited without a log line (the original's #87 / [EX-01]).
+- **[S-23530]** An unhandled exception's log line says where it came from. One that passes through the UI framework comes back as an error
+  number without its stack (seen: `COMException 0x8000FFFF`, a `LayoutCycleException`), so the last faults of COM and the framework are
+  noted where they are raised (`RaisedFaults`), and the line carries the number, the framework's words and, for one with no stack, the
+  place its number was last raised, or that nothing of ours raised it.
 - **[S-988]** An exception that escapes on a background thread is logged
   (`AppDomain.UnhandledException`) before the process ends, and a faulted task nobody awaited is
   logged and observed (`TaskScheduler.UnobservedTaskException`). The UI thread's own throws are logged

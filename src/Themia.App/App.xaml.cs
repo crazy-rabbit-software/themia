@@ -85,6 +85,9 @@ public partial class App : Application
 
         UnhandledException += OnUnhandledException;
 
+        // [S-23530] A fault that passes through the UI framework comes back without its stack: noted where it is raised.
+        AppDomain.CurrentDomain.FirstChanceException += (_, e) => Faults.Raised(e.Exception, static () => Environment.StackTrace);
+
         // [S-988] A throw on a background thread ends the process whatever is done here; it is put on
         // record first (the log flushes per record), so a crash is never "without a trace".
         AppDomain.CurrentDomain.UnhandledException += OnFatalException;
@@ -228,12 +231,17 @@ public partial class App : Application
         e.SetObserved();
     }
 
+    /// <summary>[S-23530] Where the last faults of the UI framework were raised, for the log line of one that comes back without its stack.</summary>
+    private static readonly RaisedFaults Faults = new();
+
     private static void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
     {
-        Log.Error(Scope, "unhandled exception on the UI thread", e.Exception);
+        // Read once: each read of the property makes the exception anew, and a later one has lost its stack.
+        var error = e.Exception;
+        Log.Error(Scope, "unhandled exception on the UI thread" + Faults.Describe(error, e.Message), error);
 
         // [S-69] A render or check says it and exits as crashed: it must not call a half-laid card drawn.
-        Shell.RenderCommands.Unhandled(e.Exception);
+        Shell.RenderCommands.Unhandled(error);
 
         // Keep the widget layer alive. A throw while painting one widget should not take the whole
         // desktop down; the error is recorded and the surface carries on.
