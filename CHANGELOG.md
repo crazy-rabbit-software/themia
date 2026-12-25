@@ -20,7 +20,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Themia Free now includes 3 views, and Settings shows how many views and widgets you use.
 - The mail, calendar and contacts servers under Add an account show the logos of the services they are for.
 - Exporting settings says what the file holds. Everything that asks "are you sure?" now asks in a Windows dialog.
-- Add a view offers seven ready-made views: Focus, My day, This PC, Weather, Music, News and stocks, and Files.
+- Add a view offers seven ready-made views: Focus, My day, This PC, Weather, Music, News and stocks, and Files. Each is shown with its real widgets, in your look and over your wallpaper.
 - Each view has a switch for placing new desktop icons on it. A view's icons are the ones you placed there.
 - Reordering views and lists shows the new order while you drag.
 - In Settings, what a card opens stands on a background of its own, and a display's settings are grouped.

@@ -598,7 +598,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection
   of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). A view shows the desktop items placed on it; its one setting,
   **Place new desktop icons** (on by default, in its card on the Views page), says whether a new item is placed there or waits in the gallery's Not on tab
-  (Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view starts empty or from a prefilled one (`ViewTemplates`, data only, [S-22971]). The kind states
+  (Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view starts empty or from a prefilled one (`ViewTemplates`, data only, [S-22971]; its tile a picture of real cards, `ViewPictures`, [S-23465]). The kind states
   `WidgetTraits.StartsTransparent` to start on no card.
 - **The selection's page** ([S-2340]..[S-2343]): selecting widgets adds their entry to the bar ("Clock",
   "2 × Clock", "3 widgets") and opens its flyout once per selection, when the pointer lets go of the widget

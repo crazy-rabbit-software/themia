@@ -11896,12 +11896,18 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   is ever deleted or hidden for being over the limit; moving, editing and deleting are never gated.
   Import is a replacement, not a create, and is not gated.
 - **[S-22971]** **A new view may start filled** (owner, 2026-12-25: "when adding a view there should be a few views that you can choose from that are
-  prefilled with ideas of how you could use themia. create a few nice premade layouts for this."). **Add a view** opens on tiles, each a small desktop with a box per widget over
+  prefilled with ideas of how you could use themia. create a few nice premade layouts for this."). **Add a view** opens on tiles, each a picture of the view ([S-23465]) over
   its name, what it is for in its tooltip: **Empty view**, then **Focus** (the clock, a focus session, a note, the tasks), **My day** (clock, date, next meeting and the day; mail and tasks), **This PC**
   (processes and drives; CPU, GPU, memory, disk and network), **Weather**, **Music**, **News and stocks** and **Files**. They are data (`ViewTemplates`: blocks at a desktop's edges, their
   widgets touching, in DIPs), laid in whole grid cells at the display's grid and scale and the user's own look. A template whose kinds a build lacks is not offered. The view is shown on this display and has the template's
   name and icon; a widget that needs an account, a feed or a place asks for it as when added by hand. The free limits count its view and its widgets
   ([S-1065]: refused whole, with the notice). Rendered as `page-*-views-add` and, whole, by `--render view <id> <out.png>`. Tests `ViewTemplatesTests.S22971_`.
+- **[S-23465]** **Add a view shows the views themselves** (owner, 2026-12-25: "the Add a view previews should not only be schematical but real previews, they should
+  also be a little bigger"). Its tiles stand two across, 16:9 (they were four, with a box per widget). A picture is the view made for a 1280 × 720 desktop, its widgets
+  real cards on their samples ([S-11850]) in the user's own look, theme and language, joined as on the desktop, over the display's wallpaper (`ViewPictures`). The page shows
+  first, each tile its glyph; then one view after another is built a card at a time at low priority in a clipped stage, drawn to a bitmap and let go: nothing of it ticks or reads
+  this PC. A page that closes stops the one under way. The bitmaps are kept while the app runs and drawn again when the look, theme, language, width or wallpaper is
+  another. The empty view keeps its glyph. Rendered as `page-*-views-add` and `-add-end`.
 - **[S-1066]** Offline grace: 7 days from the last Store "owned" on this PC, when the Store cannot be
   asked (also before its first answer, so a Pro user never starts limited). A confirmation dated
   more than 10 minutes in the future gives none.
