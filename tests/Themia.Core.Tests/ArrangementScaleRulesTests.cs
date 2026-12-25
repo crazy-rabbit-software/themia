@@ -1,11 +1,12 @@
 using Themia.Core.Geometry;
 using Themia.Core.Widgets;
 using Xunit;
+using static Themia.Core.Tests.ArrangementScaleTests;
 
 namespace Themia.Core.Tests;
 
 /// <summary>[S-20905] The icons in their columns, [S-20906] equal cards side by side, on the screens a second review was made on.</summary>
-public sealed partial class ArrangementScaleTests
+public sealed class ArrangementScaleRulesTests
 {
     /// <summary>The design's 2560 x 1440 over a taskbar, shown on: each with its taskbar.</summary>
     private static readonly (int W, int H, int Bar)[] Others =
@@ -30,7 +31,7 @@ public sealed partial class ArrangementScaleTests
         {
             var (column, row) = (i / 15, i % 15);
             var expected = new CellBox(1 + (8 * ((2 * column) + (row / most))), boxes[column * 15].Y + (9 * (row % most)), 8, 9);
-            Assert.True(expected == boxes[i], $"icon {i}: {boxes[i]}, expected {expected}");
+            Check.True(expected == boxes[i], $"icon {i}: {boxes[i]}, expected {expected}");
         }
     }
 
@@ -66,7 +67,7 @@ public sealed partial class ArrangementScaleTests
                 var others = with.Where((_, i) => i != gone).ToList();
                 for (var i = 0; i < others.Count; i++)
                 {
-                    Assert.True(i >= items.Count(x => x.Icon) - 1 || others[i] == without[i], $"run {run} {w}x{h}+{bar}: without icon {gone} another went from {others[i]} to {without[i]}");
+                    Check.True(i >= items.Count(x => x.Icon) - 1 || others[i] == without[i], $"run {run} {w}x{h}+{bar}: without icon {gone} another went from {others[i]} to {without[i]}");
                 }
             }
         }
@@ -86,7 +87,7 @@ public sealed partial class ArrangementScaleTests
                 foreach (var column in Enumerable.Range(0, items.Count).Where(i => items[i].Icon).GroupBy(i => items[i].Box.X))
                 {
                     var order = column.OrderBy(i => boxes[i].X).ThenBy(i => boxes[i].Y).ToList();
-                    Assert.True(order.SequenceEqual(column.OrderBy(i => items[i].Box.Y)), $"run {run} {w}x{h}+{bar}: {string.Join(" ", column.Select(i => boxes[i]))}");
+                    Check.True(order.SequenceEqual(column.OrderBy(i => items[i].Box.Y)), $"run {run} {w}x{h}+{bar}: {string.Join(" ", column.Select(i => boxes[i]))}");
                 }
             }
         }
@@ -129,7 +130,7 @@ public sealed partial class ArrangementScaleTests
         }
 
         // On the smallest, where nearly everything is at its least, now and then an order of three others stands against it.
-        Assert.True(unequal.Keys.All(k => k.StartsWith("480", StringComparison.Ordinal) || k.StartsWith("640", StringComparison.Ordinal) || k.StartsWith("800", StringComparison.Ordinal)) && unequal.Values.Sum() * 1000 <= seen, $"{string.Join(", ", unequal)} of {seen}; {first}");
+        Check.True(unequal.Keys.All(k => k.StartsWith("480", StringComparison.Ordinal) || k.StartsWith("640", StringComparison.Ordinal) || k.StartsWith("800", StringComparison.Ordinal)) && unequal.Values.Sum() * 1000 <= seen, $"{string.Join(", ", unequal)} of {seen}; {first}");
     }
 
     /// <summary>A desk as people lay one: icon columns or none, cards in rows and columns none to two cells apart, many of one size, some flush with an edge.</summary>

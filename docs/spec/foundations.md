@@ -1075,20 +1075,20 @@ a screen it should be tried so that the grid still aligns with all the widgets."
   columns move over; where a column fits, an icon taken out or put back moves no other. The cards share what the columns leave.
   Icons out among the cards are scaled with them, those that stand together as one block. It follows from the arrangement as stored alone, never from what was
   shown before. Icons between cards in one column stand by those cards, so moving such a card moves them. (Until 2026-12-23 an icon that did not fit took the
-  nearest free cells one by one: 45 icons came as a staircase, out of order.) Tests `ArrangementScaleTests.S20905_`.
+  nearest free cells one by one: 45 icons came as a staircase, out of order.) Tests `ArrangementScaleRulesTests.S20905_`.
 - **[S-20906]** **Two equal cards side by side are equal on every screen where both can be**: a row of them takes one size, the nearest to the scaled one the
   screen has the cells for, and where a whole row cannot, each two of it that can. It goes before an exact way back ([S-20893]). Side by side is up to four
   cells apart ([S-20892]). Only on screens of 800 x 600 and less, full to their least sizes, two may come out unequal (fewer than one pair in a thousand). Tests
-  `ArrangementScaleTests.S20906_`, `ScaledArrangementsTests.S20906_` (the ready-made views on 15 displays: none).
+  `ArrangementScaleRulesTests.S20906_`, `ScaledArrangementsDropTests.S20906_` (the ready-made views on 15 displays: none).
 - **[S-20907]** **A widget hung over an edge keeps its share over it.** The part off the screen is scaled as the rest, both ways, so a card let go half over
-  an edge does not grow, and one pulled back in stands where it was let go. Tests `ScaledArrangementsTests.S20907_`.
+  an edge does not grow, and one pulled back in stands where it was let go. Tests `ScaledDropDisplayTests.S20907_`.
 - **[S-20908]** **A card dropped among icons stands where it was let go, and the icons stay.** A card that lies over icons goes with one of them (the one its first
   corner lies on, else the nearest to it), as many cells from it on every screen, and parts no column; so nothing gives way under it. An icon nobody touched moves for a card only where that card stands over or
   under it in its column. A drop is within a cell of where it was let go in 98 of 100 without icons and with a column of ten. With three full columns, up to six on a small
   screen, about nine of ten: in the empty part of a column that went on, and under full columns on a taller display than the design's, no place of the design shows, and the card stands by the nearest icon. Tests
-  `ScaledArrangementsTests.S20907_S20908_`.
+  `ScaledDropDisplayTests.S20907_S20908_`.
 - **[S-20909]** **An arrow press always does something**: on a display that shows its view scaled it goes on until the box shown moves, or the widget is at the edge or its
-  least or greatest size (`KeyboardNudge.Until`). Tests `ScaledArrangementsTests.S20909_`.
+  least or greatest size (`KeyboardNudge.Until`). Tests `ScaledArrangementsDropTests.S20909_`.
 - **[S-20902]** **An arrangement is worked out once a change of it or of the display's metrics, and quickly.** What a display shows is kept with what
   it came from (`ScaleSolution`: each widget's box, least size and hold, both screens): a setting changed, a card drawn again or a display pass that changes
   nothing scales nothing, and a change that moved no widget is written nowhere. The solver holds its lines as a graph with one set of places

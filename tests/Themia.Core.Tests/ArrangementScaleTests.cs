@@ -9,26 +9,26 @@ namespace Themia.Core.Tests;
 /// whole cells inside the screen, what met still meets, room stays room, sizes stay at least the least, the same screen is
 /// the same boxes and growing and shrinking back changes nothing. By hand, and over a seeded sweep of arrangements and screens.
 /// </summary>
-public sealed partial class ArrangementScaleTests
+public sealed class ArrangementScaleTests
 {
     /// <summary>Screens in DIPs, a taskbar of 48 at the foot of each: from a small tablet to a 4K at 100 %, wide and upright.</summary>
-    private static readonly (int W, int H)[] Sizes =
+    internal static readonly (int W, int H)[] Sizes =
     [
         (1280, 720), (1366, 768), (1440, 900), (1536, 864), (1600, 900), (1707, 960), (1920, 1080), (1920, 1200), (2048, 1152),
         (2560, 1080), (2560, 1440), (2560, 1600), (3072, 1728), (3440, 1440), (3840, 2160), (5120, 1440), (1080, 1920), (1440, 2560),
     ];
 
-    private static ScaleScreen Screen(int w, int h, int bar = 48)
+    internal static ScaleScreen Screen(int w, int h, int bar = 48)
         => ScaleScreen.Of(new ScreenMetrics(w, h) { Allowed = new FracRect(0, 0, 1, (h - bar) / (double)h) });
 
-    private static ScaleScreen At(Random random) => Sizes[random.Next(Sizes.Length)] is var (w, h) ? Screen(w, h) : default;
+    internal static ScaleScreen At(Random random) => Sizes[random.Next(Sizes.Length)] is var (w, h) ? Screen(w, h) : default;
 
-    private static ScaleItem Card(int x, int y, int w, int h, int least = 2) => new(new CellBox(x, y, w, h), least, least);
+    internal static ScaleItem Card(int x, int y, int w, int h, int least = 2) => new(new CellBox(x, y, w, h), least, least);
 
-    private static ScaleItem Icon(int x, int y) => new(new CellBox(x, y, 8, 9), 8, 9) { Icon = true };
+    internal static ScaleItem Icon(int x, int y) => new(new CellBox(x, y, 8, 9), 8, 9) { Icon = true };
 
     /// <summary>A random desktop: a column of icons, a grid of cards with one gap, loose cards, a fence.</summary>
-    private static List<ScaleItem> Random(Random random, ScaleScreen on)
+    internal static List<ScaleItem> Random(Random random, ScaleScreen on)
     {
         var items = new List<ScaleItem>();
         var (cols, rows) = (on.Area.Cols, on.Area.Rows);
@@ -73,31 +73,31 @@ public sealed partial class ArrangementScaleTests
         return items;
     }
 
-    private static void Same(IReadOnlyList<CellBox> expected, IReadOnlyList<CellBox> actual, string what)
+    internal static void Same(IReadOnlyList<CellBox> expected, IReadOnlyList<CellBox> actual, string what)
     {
         for (var i = 0; i < expected.Count; i++)
         {
-            Assert.True(expected[i] == actual[i], $"{what}: item {i} {expected[i]} came back {actual[i]}");
+            Check.True(expected[i] == actual[i], $"{what}: item {i} {expected[i]} came back {actual[i]}");
         }
     }
 
     /// <summary>[S-20891] [S-20892] What a scaled arrangement keeps of the one it was made from, for one the screen has the cells for.</summary>
-    private static void Kept(IReadOnlyList<ScaleItem> items, IReadOnlyList<CellBox> boxes, ScaleScreen from, ScaleScreen to, string what)
+    internal static void Kept(IReadOnlyList<ScaleItem> items, IReadOnlyList<CellBox> boxes, ScaleScreen from, ScaleScreen to, string what)
     {
         for (var i = 0; i < items.Count; i++)
         {
             var (was, now) = (items[i].Box, boxes[i]);
-            Assert.True(now.X >= 0 && now.Y >= 0 && now.Right <= to.Area.Cols && now.Bottom <= to.Area.Rows, $"{what}: item {i} {was} left the screen: {now}");
-            Assert.True(now.W >= Math.Min(was.W, items[i].LeastW) && now.H >= Math.Min(was.H, items[i].LeastH), $"{what}: item {i} {was} under its least: {now}");
+            Check.True(now.X >= 0 && now.Y >= 0 && now.Right <= to.Area.Cols && now.Bottom <= to.Area.Rows, $"{what}: item {i} {was} left the screen: {now}");
+            Check.True(now.W >= Math.Min(was.W, items[i].LeastW) && now.H >= Math.Min(was.H, items[i].LeastH), $"{what}: item {i} {was} under its least: {now}");
             if (items[i].Icon)
             {
-                Assert.True((was.W, was.H) == (now.W, now.H), $"{what}: icon {i} changed its size");
+                Check.True((was.W, was.H) == (now.W, now.H), $"{what}: icon {i} changed its size");
                 continue;
             }
 
-            Assert.True(was.X != 0 || now.X == 0, $"{what}: item {i} left the left edge");
-            Assert.True(was.Right != from.Area.Cols || now.Right == to.Area.Cols, $"{what}: item {i} left the right edge");
-            Assert.True(was.Bottom != from.Area.Rows || from.Grid.Rows == to.Grid.Rows || now.Bottom == to.Area.Rows, $"{what}: item {i} left the foot");
+            Check.True(was.X != 0 || now.X == 0, $"{what}: item {i} left the left edge");
+            Check.True(was.Right != from.Area.Cols || now.Right == to.Area.Cols, $"{what}: item {i} left the right edge");
+            Check.True(was.Bottom != from.Area.Rows || from.Grid.Rows == to.Grid.Rows || now.Bottom == to.Area.Rows, $"{what}: item {i} left the foot");
         }
 
         for (var i = 0; i < items.Count; i++)
@@ -110,18 +110,18 @@ public sealed partial class ArrangementScaleTests
                 }
 
                 var (a, b, c, d) = (items[i].Box, items[j].Box, boxes[i], boxes[j]);
-                Assert.True(a.Overlaps(b) || !c.Overlaps(d), $"{what}: {i} {a} and {j} {b} came to overlap: {c} {d}");
+                Check.True(a.Overlaps(b) || !c.Overlaps(d), $"{what}: {i} {a} and {j} {b} came to overlap: {c} {d}");
                 if (items[i].Icon || items[j].Icon)
                 {
                     continue;
                 }
 
-                Assert.True(a.X != b.X || c.X == d.X, $"{what}: {i} and {j} no longer share their left line");
-                Assert.True(a.Right != b.X || c.Right == d.X, $"{what}: {i} and {j} no longer meet across: {a} {b} -> {c} {d}");
-                Assert.True(a.Bottom != b.Y || c.Bottom == d.Y, $"{what}: {i} and {j} no longer meet down: {a} {b} -> {c} {d}");
+                Check.True(a.X != b.X || c.X == d.X, $"{what}: {i} and {j} no longer share their left line");
+                Check.True(a.Right != b.X || c.Right == d.X, $"{what}: {i} and {j} no longer meet across: {a} {b} -> {c} {d}");
+                Check.True(a.Bottom != b.Y || c.Bottom == d.Y, $"{what}: {i} and {j} no longer meet down: {a} {b} -> {c} {d}");
                 var (acrossRows, acrossCols) = (a.Y < b.Bottom && b.Y < a.Bottom, a.X < b.Right && b.X < a.Right);
-                Assert.True(!(acrossRows && b.X > a.Right) || d.X > c.Right, $"{what}: the room between {i} and {j} is gone across: {a} {b} -> {c} {d}");
-                Assert.True(!(acrossCols && b.Y > a.Bottom) || d.Y > c.Bottom, $"{what}: the room between {i} and {j} is gone down: {a} {b} -> {c} {d}");
+                Check.True(!(acrossRows && b.X > a.Right) || d.X > c.Right, $"{what}: the room between {i} and {j} is gone across: {a} {b} -> {c} {d}");
+                Check.True(!(acrossCols && b.Y > a.Bottom) || d.Y > c.Bottom, $"{what}: the room between {i} and {j} is gone down: {a} {b} -> {c} {d}");
             }
         }
     }
@@ -210,8 +210,8 @@ public sealed partial class ArrangementScaleTests
                 for (var j = 0; j < items.Count; j++)
                 {
                     var (a, b, p, q) = (items[i].Box, items[j].Box, boxes[i], boxes[j]);
-                    Assert.True(a.Right != b.X || Math.Min(a.Bottom, b.Bottom) <= Math.Max(a.Y, b.Y) || (p.Right == q.X && Math.Min(p.Bottom, q.Bottom) > Math.Max(p.Y, q.Y)), $"run {run}: {a} | {b} came to {p} | {q}");
-                    Assert.True(a.Bottom != b.Y || Math.Min(a.Right, b.Right) <= Math.Max(a.X, b.X) || (p.Bottom == q.Y && Math.Min(p.Right, q.Right) > Math.Max(p.X, q.X)), $"run {run}: {a} / {b} came to {p} / {q}");
+                    Check.True(a.Right != b.X || Math.Min(a.Bottom, b.Bottom) <= Math.Max(a.Y, b.Y) || (p.Right == q.X && Math.Min(p.Bottom, q.Bottom) > Math.Max(p.Y, q.Y)), $"run {run}: {a} | {b} came to {p} | {q}");
+                    Check.True(a.Bottom != b.Y || Math.Min(a.Right, b.Right) <= Math.Max(a.X, b.X) || (p.Bottom == q.Y && Math.Min(p.Right, q.Right) > Math.Max(p.X, q.X)), $"run {run}: {a} / {b} came to {p} / {q}");
                 }
             }
         }
@@ -229,7 +229,7 @@ public sealed partial class ArrangementScaleTests
         foreach (var (w, h) in new[] { (1920, 1080), (1536, 864), (1366, 768), (1280, 720) })
         {
             var boxes = ArrangementScale.Boxes(items, Screen(2560, 1440), Screen(w, h));
-            Assert.True(boxes[18].W == boxes[19].W, $"{w} x {h}: {boxes[18].W} and {boxes[19].W} wide");
+            Check.True(boxes[18].W == boxes[19].W, $"{w} x {h}: {boxes[18].W} and {boxes[19].W} wide");
         }
     }
 
@@ -251,7 +251,7 @@ public sealed partial class ArrangementScaleTests
         List<ScaleItem> items = [.. Enumerable.Range(0, 5).Select(i => Icon(0, i * 9)), Card(10, 0, 60, 60)];
         var boxes = ArrangementScale.Boxes(items, Screen(2560, 1440), Screen(1280, 720));
         Same([.. Enumerable.Range(0, 5).Select(i => new CellBox(0, i * 9, 8, 9))], [.. boxes.Take(5)], "the column");
-        Assert.True(boxes[5].X >= 8, $"the card stands on the icons: {boxes[5]}");
+        Check.True(boxes[5].X >= 8, $"the card stands on the icons: {boxes[5]}");
     }
 
     [Fact]
@@ -260,8 +260,8 @@ public sealed partial class ArrangementScaleTests
         foreach (var to in Sizes.Select(s => Screen(s.W, s.H)))
         {
             var boxes = ArrangementScale.Boxes([Card(-10, 20, 14, 20), Card(252, 60, 30, 20)], Screen(2560, 1440), to);
-            Assert.True(boxes[0] is { X: < 0, Right: >= 4 }, $"left: {boxes[0]}");
-            Assert.True(boxes[1].Right > to.Area.Cols && boxes[1].X <= to.Area.Cols - 4, $"right: {boxes[1]} of {to.Area.Cols}");
+            Check.True(boxes[0] is { X: < 0, Right: >= 4 }, $"left: {boxes[0]}");
+            Check.True(boxes[1].Right > to.Area.Cols && boxes[1].X <= to.Area.Cols - 4, $"right: {boxes[1]} of {to.Area.Cols}");
         }
     }
 
@@ -272,7 +272,7 @@ public sealed partial class ArrangementScaleTests
         var to = Screen(320, 240);
         List<ScaleItem> items = [.. Enumerable.Range(0, 60).Select(i => Card((i % 10) * 25, (i / 10) * 23, 24, 22, 12))];
         var boxes = ArrangementScale.Boxes(items, from, to);
-        Assert.All(boxes, b => Assert.True(b.W >= 12 && b.H >= 12 && b.X >= 0 && b.Y >= 0 && b.Right <= to.Area.Cols && b.Bottom <= to.Area.Rows, $"{b}"));
+        Assert.All(boxes, b => Check.True(b.W >= 12 && b.H >= 12 && b.X >= 0 && b.Y >= 0 && b.Right <= to.Area.Cols && b.Bottom <= to.Area.Rows, $"{b}"));
     }
 
     [Fact]
@@ -313,6 +313,6 @@ public sealed partial class ArrangementScaleTests
             off.Add($"{most} cells #{n} {fw}x{fh} -> {tw}x{th} and back ({string.Join("; ", items.Select((item, i) => $"{(item.Icon ? "icon " : "")}{item.Box.X},{item.Box.Y} {item.Box.W}x{item.Box.H} -> {there[i].X},{there[i].Y} {there[i].W}x{there[i].H}"))})");
         }
 
-        Assert.True(off.Count <= 0.02 * 1500 && off.TrueForAll(o => o.StartsWith("1 ", StringComparison.Ordinal)), $"{off.Count} of 1500: {string.Join(" | ", off.OrderDescending().Take(3))}");
+        Check.True(off.Count <= 0.02 * 1500 && off.TrueForAll(o => o.StartsWith("1 ", StringComparison.Ordinal)), $"{off.Count} of 1500: {string.Join(" | ", off.OrderDescending().Take(3))}");
     }
 }

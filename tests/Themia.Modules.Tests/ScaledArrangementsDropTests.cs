@@ -4,17 +4,19 @@ using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Shell;
 using Themia.Core.Storage;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Xunit;
+using static Themia.Modules.Tests.ScaledArrangementsTests;
 
 namespace Themia.Modules.Tests;
 
 /// <summary>[S-20907] [S-20908] Where a drop on a smaller display lands, on desks as people lay them: the second review's four displays and gestures, counted.</summary>
-public sealed partial class ScaledArrangementsTests
+public sealed class ScaledArrangementsDropTests
 {
     /// <summary>What one kind of drop came to: how far off the edited widget stands, and how far the icons nobody touched and whose cells it did not land on went.</summary>
-    private sealed class Tally
+    internal sealed class Tally
     {
         private readonly SortedDictionary<int, int> _cells = [];
 
@@ -87,7 +89,7 @@ public sealed partial class ScaledArrangementsTests
     }
 
     /// <summary><paramref name="runs"/> desks, one card of each dropped by <paramref name="gesture"/> on <paramref name="there"/>.</summary>
-    private static (Tally Drop, Tally Icons, Tally Main) Drops(int seed, int runs, ScreenMetrics there, int cards, int icons, bool hung, Func<Random, CellBox, GridSpace, CellBox?> gesture)
+    internal static (Tally Drop, Tally Icons, Tally Main) Drops(int seed, int runs, ScreenMetrics there, int cards, int icons, bool hung, Func<Random, CellBox, GridSpace, CellBox?> gesture)
     {
         var random = new Random(seed);
         var (drop, still, main) = (new Tally(), new Tally(), new Tally());
@@ -125,7 +127,7 @@ public sealed partial class ScaledArrangementsTests
     }
 
     /// <summary>How many cells a drop is missed by: it is to stand where it was let go with one side of each axis, and as large as it was there, or, squeezed there before, up to what its own size makes it.</summary>
-    private static int Missed(CellBox now, CellBox dropped, CellBox stored, ScaleScreen made, ScaleScreen there)
+    internal static int Missed(CellBox now, CellBox dropped, CellBox stored, ScaleScreen made, ScaleScreen there)
     {
         return Math.Max(Axis(now.X, now.W, dropped.X, dropped.W, stored.W, made.Area.Cols, there.Area.Cols), Axis(now.Y, now.H, dropped.Y, dropped.H, stored.H, made.Area.Rows, there.Area.Rows));
 
@@ -188,17 +190,17 @@ public sealed partial class ScaledArrangementsTests
                     foreach (var (b, other) in made.Where(m => m.Key != a && (m.Value.W, m.Value.H) == (one.W, one.H)
                         && ((m.Value.Y == one.Y && m.Value.X - one.Right is >= 0 and <= 4) || (m.Value.X == one.X && m.Value.Y - one.Bottom is >= 0 and <= 4))))
                     {
-                        Assert.True((shown[a].W, shown[a].H) == (shown[b].W, shown[b].H), $"{view.Name} on {w}x{h}+{bar}: {a} {one} and {b} {other} came to {shown[a]} and {shown[b]}");
+                        Check.True((shown[a].W, shown[a].H) == (shown[b].W, shown[b].H), $"{view.Name} on {w}x{h}+{bar}: {a} {one} and {b} {other} came to {shown[a]} and {shown[b]}");
                     }
                 }
             }
         }
     }
 
-    private static CellBox? Moved(Random random, CellBox box, GridSpace area)
+    internal static CellBox? Moved(Random random, CellBox box, GridSpace area)
         => box with { X = random.Next(Math.Max(1, area.Cols - box.W)), Y = random.Next(Math.Max(1, area.Rows - box.H)) };
 
-    private static CellBox? Hung(Random random, CellBox box, GridSpace area) => random.Next(3) switch
+    internal static CellBox? Hung(Random random, CellBox box, GridSpace area) => random.Next(3) switch
     {
         0 => box with { X = -box.W / 2 },
         1 => box with { X = area.Cols - ((box.W + 1) / 2) },
@@ -206,31 +208,39 @@ public sealed partial class ScaledArrangementsTests
     };
 
     /// <summary>A hung card pulled back whole into the screen.</summary>
-    private static CellBox? Pulled(Random random, CellBox box, GridSpace area)
+    internal static CellBox? Pulled(Random random, CellBox box, GridSpace area)
         => box.X >= 0 && box.Y >= 0 && box.Right <= area.Cols && box.Bottom <= area.Rows ? null
             : box with { X = Math.Clamp(box.X, 0, Math.Max(0, area.Cols - box.W)), Y = Math.Clamp(box.Y, 0, Math.Max(0, area.Rows - box.H)) };
+}
 
-    [Theory]
-    [InlineData(1920, 1080)]
-    [InlineData(1536, 864)]
-    [InlineData(1366, 768)]
-    [InlineData(1080, 1920)]
-    public void S20907_S20908_a_drop_on_a_smaller_display_lands_within_a_cell_and_leaves_the_icons_alone(int width, int height)
+/// <summary>[S-20907] [S-20908] The drops on one display. A class a display: the classes run side by side, a class's own tests one after another.</summary>
+public abstract class ScaledDropDisplayTests(int width, int height)
+{
+    [Fact]
+    public void S20907_S20908_a_drop_on_a_smaller_display_lands_within_a_cell_and_leaves_the_icons_alone()
     {
         var said = new List<string>();
         foreach (var (name, icons, hung, least, gesture) in new (string, int, bool, double, Func<Random, CellBox, GridSpace, CellBox?>)[]
         {
-            ("anywhere", 0, false, 0.98, Moved), ("half over an edge", 0, false, 0.98, Hung), ("a hung one pulled back in", 0, true, 0.98, Pulled), ("anywhere, 10 icons", 10, false, 0.97, Moved),
+            ("anywhere", 0, false, 0.98, ScaledArrangementsDropTests.Moved), ("half over an edge", 0, false, 0.98, ScaledArrangementsDropTests.Hung), ("a hung one pulled back in", 0, true, 0.98, ScaledArrangementsDropTests.Pulled), ("anywhere, 10 icons", 10, false, 0.97, ScaledArrangementsDropTests.Moved),
 
             // Three full columns are up to six there. In the empty part of one that went on, and on a taller display under them all, there is no place
             // the design has: the card comes to stand by the icon nearest.
-            ("anywhere, 45 icons", 45, false, 0.88, Moved), ("half over an edge, 45 icons", 45, false, 0.9, Hung),
+            ("anywhere, 45 icons", 45, false, 0.88, ScaledArrangementsDropTests.Moved), ("half over an edge, 45 icons", 45, false, 0.9, ScaledArrangementsDropTests.Hung),
         })
         {
-            var (drop, still, main) = Drops(20907 + icons, 200, Screen(width, height), 8, icons, hung, gesture);
+            var (drop, still, main) = ScaledArrangementsDropTests.Drops(20907 + icons, 200, Screen(width, height), 8, icons, hung, gesture);
             said.Add($"{(drop.Within(1) >= least && still.Within(1) >= 0.995 && main.Within(0) >= 1 ? "" : "SHORT ")}{name}: {drop}; icons: {still}; stored: {main}");
         }
 
         Assert.True(!said.Exists(s => s.StartsWith("SHORT", StringComparison.Ordinal)), string.Join(Environment.NewLine, said));
     }
 }
+
+public sealed class ScaledDropFullHdTests() : ScaledDropDisplayTests(1920, 1080);
+
+public sealed class ScaledDropLaptopTests() : ScaledDropDisplayTests(1536, 864);
+
+public sealed class ScaledDropSmallLaptopTests() : ScaledDropDisplayTests(1366, 768);
+
+public sealed class ScaledDropUprightTests() : ScaledDropDisplayTests(1080, 1920);

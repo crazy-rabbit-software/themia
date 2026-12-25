@@ -3,6 +3,7 @@ using Themia.Core.Desktop;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Storage;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -17,23 +18,23 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed partial class ScaledArrangementsTests
 {
-    private static readonly WidgetId Clock = new("clock");
-    private static readonly WidgetId Notes = new("notes");
+    internal static readonly WidgetId Clock = new("clock");
+    internal static readonly WidgetId Notes = new("notes");
     private static readonly SizeDip IconCell = new(76, 86);
 
-    private static readonly ScreenMetrics Qhd = Screen(2560, 1440);
-    private static readonly ScreenMetrics Full = Screen(1920, 1080);
+    internal static readonly ScreenMetrics Qhd = Screen(2560, 1440);
+    internal static readonly ScreenMetrics Full = Screen(1920, 1080);
 
     private static readonly (int W, int H)[] Sizes =
         [(2560, 1440), (1920, 1080), (1536, 864), (1366, 768), (3440, 1440), (1080, 1920), (3840, 2160), (1920, 1200), (1280, 800), (2560, 1600)];
 
     /// <summary>A display of <paramref name="width"/> × <paramref name="height"/> DIPs, a taskbar of 48 at its foot.</summary>
-    private static ScreenMetrics Screen(double width, double height) => new(width, height) { Allowed = new FracRect(0, 0, 1, Math.Floor((height - 48) / 10) * 10 / height) };
+    internal static ScreenMetrics Screen(double width, double height) => new(width, height) { Allowed = new FracRect(0, 0, 1, Math.Floor((height - 48) / 10) * 10 / height) };
 
-    private static ScreenMetrics Screen((int W, int H) size) => Screen(size.W, size.H);
+    internal static ScreenMetrics Screen((int W, int H) size) => Screen(size.W, size.H);
 
     /// <summary>One view on one display or several, and what the host does round a change.</summary>
-    private sealed class World
+    internal sealed class World
     {
         public World(ViewState view, params ScreenMetrics[] displays)
         {
@@ -78,23 +79,23 @@ public sealed partial class ScaledArrangementsTests
         public void Refresh() => Scaled.Refresh(State, Surfaces);
     }
 
-    private static CellBox Cells(WidgetInstance widget, GridSpace grid)
+    internal static CellBox Cells(WidgetInstance widget, GridSpace grid)
     {
         var (box, whole) = GridBoxes.Cells(widget.Rect, grid);
-        Assert.True(whole, $"{widget.Id} is off the cells of {grid}: {widget.Rect}");
+        Check.True(whole, $"{widget.Id} is off the cells of {grid}: {widget.Rect}");
         return box;
     }
 
-    private static Dictionary<string, CellBox> Boxes(Arrangement arrangement) => arrangement.Widgets.ToDictionary(w => w.Id, w => Cells(w, arrangement.Grid), StringComparer.Ordinal);
+    internal static Dictionary<string, CellBox> Boxes(Arrangement arrangement) => arrangement.Widgets.ToDictionary(w => w.Id, w => Cells(w, arrangement.Grid), StringComparer.Ordinal);
 
-    private static WidgetInstance Card(WidgetId kind, string id, GridSpace grid, CellBox box)
+    internal static WidgetInstance Card(WidgetId kind, string id, GridSpace grid, CellBox box)
     {
         var widget = WidgetInstance.Create(kind, grid.Frac(box));
         widget.Id = id;
         return widget;
     }
 
-    private static WidgetInstance Icon(string name, GridSpace grid, int x, int y, ScreenMetrics screen)
+    internal static WidgetInstance Icon(string name, GridSpace grid, int x, int y, ScreenMetrics screen)
     {
         var (w, h) = DesktopGrid.IconSize(IconCell, screen);
         var icon = Card(new WidgetId("desktopItem"), "icon-" + name, grid, new CellBox(x, y, grid.Col(w), grid.Row(h)));
@@ -200,7 +201,7 @@ public sealed partial class ScaledArrangementsTests
             foreach (var widget in shown.Widgets.Where(w => !Held(world.View, w)))
             {
                 var stands = GridBoxes.Cells(FenceCells.Standing(widget, shown.Grid), shown.Grid).Box;
-                Assert.True(stands.X >= 0 && stands.Y >= 0 && stands.Right <= area.Cols && stands.Bottom <= area.Rows, $"run {run}: {mw}x{mh} to {tw}x{th}: {widget.Id} at {stands} leaves {area}");
+                Check.True(stands.X >= 0 && stands.Y >= 0 && stands.Right <= area.Cols && stands.Bottom <= area.Rows, $"run {run}: {mw}x{mh} to {tw}x{th}: {widget.Id} at {stands} leaves {area}");
             }
 
             // What the host runs after any change finds nothing to do there, and nothing is stored.
@@ -235,7 +236,7 @@ public sealed partial class ScaledArrangementsTests
 
             var now = Boxes(world.On(0));
             Assert.Equal(after, now);
-            Assert.All(now, w => Assert.True(!Untouched(w.Key, edited!) || !before.TryGetValue(w.Key, out var was) || was == w.Value, $"run {run}: {w.Key} moved with the edit of {edited}"));
+            Assert.All(now, w => Check.True(!Untouched(w.Key, edited!) || !before.TryGetValue(w.Key, out var was) || was == w.Value, $"run {run}: {w.Key} moved with the edit of {edited}"));
         }
     }
 
@@ -286,7 +287,7 @@ public sealed partial class ScaledArrangementsTests
                 Assert.Equal((grid, area), (world.View.Design.Grid, world.View.Design.Area));
                 foreach (var widget in world.View.Design.Widgets.Where(w => Untouched(w.Id, edited!)))
                 {
-                    Assert.True(widget.Rect == design[widget.Id], $"run {run}.{step}: {widget.Id} moved in the design with the edit of {edited}");
+                    Check.True(widget.Rect == design[widget.Id], $"run {run}.{step}: {widget.Id} moved in the design with the edit of {edited}");
                 }
 
                 var now = Boxes(world.On(0));
@@ -299,7 +300,7 @@ public sealed partial class ScaledArrangementsTests
                 if (left is { } dropped)
                 {
                     var shown = ScaleScreen.Of(there);
-                    var missed = Missed(now[edited!], ArrangementScale.Reached(dropped, edited!.StartsWith("icon", StringComparison.Ordinal), shown), Boxes(world.View.Design)[edited!], ScaleScreen.Of(made), shown);
+                    var missed = ScaledArrangementsDropTests.Missed(now[edited!], ArrangementScale.Reached(dropped, edited!.StartsWith("icon", StringComparison.Ordinal), shown), Boxes(world.View.Design)[edited!], ScaleScreen.Of(made), shown);
                     near[missed] = near.GetValueOrDefault(missed) + 1;
                     var stored = Boxes(world.View.Design);
                     over += stored.Count(w => Untouched(w.Key, edited!) && w.Key.StartsWith("icon", StringComparison.Ordinal) == edited!.StartsWith("icon", StringComparison.Ordinal) && w.Value.Overlaps(stored[edited!]) && !after[w.Key].Overlaps(dropped)) > 0 ? 1 : 0;
@@ -410,7 +411,7 @@ public sealed partial class ScaledArrangementsTests
             }
         }
 
-        Assert.True(off.Count * 100 <= percent * runs && off.All(cells => cells <= farthest), $"{off.Count} of {runs} came back otherwise: {string.Join(", ", off)}");
+        Check.True(off.Count * 100 <= percent * runs && off.All(cells => cells <= farthest), $"{off.Count} of {runs} came back otherwise: {string.Join(", ", off)}");
     }
 
     [Fact]
@@ -636,7 +637,7 @@ public sealed partial class ScaledArrangementsTests
             world.Refresh();
             Assert.Empty(world.Change(_ => { }));
             var shown = Boxes(world.On(0));
-            Assert.All(world.On(0).Widgets.Where(w => !Held(world.View, w)), w => Assert.True(GridBoxes.Cells(FenceCells.Standing(w, world.On(0).Grid), world.On(0).Grid).Box.Bottom <= 139, $"run {run}: {w.Id} is behind the taskbar"));
+            Assert.All(world.On(0).Widgets.Where(w => !Held(world.View, w)), w => Check.True(GridBoxes.Cells(FenceCells.Standing(w, world.On(0).Grid), world.On(0).Grid).Box.Bottom <= 139, $"run {run}: {w.Id} is behind the taskbar"));
             Assert.Equal(stored, JsonSerializer.Serialize(world.State, StateJson.AppState));
 
             // It hides, and comes back: nothing moves ([S-19100]).
@@ -770,7 +771,7 @@ public sealed partial class ScaledArrangementsTests
             world.Change(on => on.Find("a")!.Rect = on.Grid.Frac(Boxes(on)["a"] with { X = Boxes(on)["beside"].Right, Y = y }));
             Assert.Equal(new CellBox(32, 123, 12, 7), Boxes(view.Design)["beside"]);
             var stands = Boxes(view.Design)["a"];
-            Assert.True(stands.Y <= 135, $"dropped at {y}: {stands} is out of reach on the main display");
+            Check.True(stands.Y <= 135, $"dropped at {y}: {stands} is out of reach on the main display");
             Assert.Same(view.Design, world.On(1));
         }
     }
