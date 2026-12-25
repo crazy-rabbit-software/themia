@@ -31,10 +31,10 @@ public interface ILicenceMenuHost
 }
 
 /// <summary>
-/// [S-20670] One state the Licence tab shows: its lines' key, the heading over them (none where it is alone), the licence they
-/// read, and whether it is this copy's own (<paramref name="Real"/>): only then do its buttons reach the Store.
+/// [S-20670] One state of a copy and the tab that shows it: its lines' key, the tab's title, the licence they read, and whether it
+/// is this copy's own (<paramref name="Real"/>): only then do its buttons reach the Store.
 /// </summary>
-internal sealed record ProState(string Key, string? Heading, LicenseStatus Status, bool Real);
+internal sealed record ProState(string Key, string Title, LicenseStatus Status, bool Real);
 
 /// <summary>
 /// [S-3570]..[S-3574] Licence, a tab of the General page, after Karpo's settings › Karpo Pro (karpo-app,
@@ -49,34 +49,26 @@ public static partial class SettingsMenu
     private const string StoreName = "Microsoft Store";
 
     /// <summary>
-    /// [S-20670] The states the tab shows: what this copy is, and nothing else; a build without a package (a developer's, which
-    /// has no licence of its own to show) both a copy without Pro and one with it, in that order, so either can be looked at.
+    /// [S-20670] The states shown, a tab each: what this copy is, and nothing else; in a build without a package (a developer's,
+    /// which has no licence of its own to show) a copy without Pro and one with it, each as its user sees it.
     /// </summary>
     internal static IReadOnlyList<ProState> ProStates(LicenseStatus status)
     {
         ArgumentNullException.ThrowIfNull(status);
         return status.Basis != LicenseBasis.DeveloperBuild
-            ? [new ProState(Keys.Pro, null, status, Real: true)]
+            ? [new ProState(Keys.Pro, Str.Shell_License_Tab.Text(), status, Real: true)]
             :
             [
-                new ProState(Keys.Pro + "/without", Str.Shell_License_WithoutPro.Text(), new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree), Real: false),
-                new ProState(Keys.Pro + "/with", Str.Shell_License_WithPro.Text(), new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro), Real: false),
+                new ProState(Keys.Pro, Str.Shell_License_TabFree.Text(), new LicenseStatus(LicenseTier.Free, LicenseBasis.StoreFree), Real: false),
+                new ProState(Keys.Pro + "/with", Str.Shell_License_TabPro.Text(), new LicenseStatus(LicenseTier.Pro, LicenseBasis.StorePro), Real: false),
             ];
     }
 
-    /// <summary>[S-3570] [S-23620] The Licence tab's lines: its state's, or [S-20670] each state's under its heading.</summary>
-    public static SettingsSubmenu Pro(ISettingsMenuHost host)
+    /// <summary>[S-3570] [S-23620] The Licence tab, or [S-20670] a development build's two.</summary>
+    public static IReadOnlyList<SettingsSubmenu> Pro(ISettingsMenuHost host)
     {
         ArgumentNullException.ThrowIfNull(host);
-
-        var states = ProStates(host.Licence.Status);
-        return new SettingsSubmenu(Keys.Pro, Str.Shell_License_Tab.Text(), null, states is [{ Real: true } real]
-            ? StateLines(host, real)
-            :
-            [
-                new SettingsNote(Keys.Pro + "/states", Str.Shell_License_BothStates.Text()),
-                .. states.Select(s => new SettingsSubmenu(s.Key, s.Heading!, null, StateLines(host, s))),
-            ]);
+        return [.. ProStates(host.Licence.Status).Select(s => new SettingsSubmenu(s.Key, s.Title, null, StateLines(host, s)))];
     }
 
     /// <summary>[S-3570] What a copy of <paramref name="state"/> is told: what it is and why, what it holds, the Store's lines.</summary>

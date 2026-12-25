@@ -86,7 +86,7 @@ public static class SettingsPages
 
     /// <summary>
     /// [S-2315] [S-20310] General, in tabs (owner, 2026-12-22, WR-131): <b>General</b> (the app itself, then the desktop's icons and
-    /// the formats under their headings), <b>Licence</b>, <b>Data</b> (the settings file, then the
+    /// the formats under their headings), <b>Licence</b> ([S-20670] two in a development build), <b>Data</b> (the settings file, then the
     /// uninstall), <b>Versions</b> and <b>About</b>. Every section stands open on its tab. Motion is the Appearance's ([S-2316]).
     /// </summary>
     public static SettingsPage General(ISettingsMenuHost host)
@@ -106,7 +106,7 @@ public static class SettingsPages
                 .. SettingsMenu.Desktop(host),
                 SettingsMenu.Formats(host),
             ]),
-            Of(SettingsMenu.Pro(host)),
+            .. SettingsMenu.Pro(host).Select(tab => Of(tab)),
             Of(SettingsMenu.Backup(host), new SettingsSeparator(SettingsMenu.Keys.Uninstall + "/-"), SettingsMenu.Uninstall(host)),
             Of(SettingsMenu.Versions(host)),
             Of(SettingsMenu.About(host)),

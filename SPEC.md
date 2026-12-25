@@ -4527,19 +4527,19 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   flyout's panel (`ConfettiOverlay`, small rectangles in the rainbow's hues moved by the compositor), as a copy with Pro comes into sight on
   the page: the tab chosen, a link that lands there, or Pro turned on while the tab shows Free. The tab left and chosen again throws it
   again, the page drawn again does not (`ConfettiCue`). It takes no press, stays inside the panel, and goes as it ends or with the
-  flyout. None with Windows' animation effects off. A development build shows both states ([S-20670]), so it throws it too.
+  flyout. None with Windows' animation effects off. A development build's Licence (Pro) tab ([S-20670]) throws it too.
   `--render editbar --only general` poses moments of it (`-pro-confetti-<ms>`) and drives a real one: "confetti check PASS" or "FAIL".
 - **[S-23624]** **The burst is a rule** (`Confetti`, Core): 84 pieces for a seed, half from below each lower corner, all thrown within 160 ms and
   gone after 2.2 s; each slows in the air, then sinks as it turns over, never past the panel's sides or its top, and fades in the last
   third. Tests `ConfettiTests`.
-- **[S-20670]** **Both states in a development build** (owner, 2026-12-23, WR-166: "for development show the non pro tab and pro
-  tab contents as well. underneath each other"): a build without a package ([S-1064]'s developer build, so also the published
-  one he runs) has one quiet line, "Shown in development builds only: this tab without Pro and with it.", then under
-  **Without Pro** the lines of a copy the Store calls free, on sale, and under **With Pro** those of one that owns it
-  (`SettingsMenu.ProStates`, the same lines as [S-3571], [S-3572] build). Neither is this copy's own licence, which stays unrestricted:
-  Upgrade and Restore purchases look as in the Store's build but ask nothing, and a press says "The Microsoft Store isn't asked in
-  a development build." under its line. The usage is this copy's real one, which may be over the free limits. The packaged
-  build shows its real state alone.
+- **[S-20670]** **A tab for each licence in a development build** (owner, 2026-12-25: "for the themia pro / not pro preview in
+  development create two tabs (Licence (Free), Licence (Pro)) so that i can see how the page itself looks like"; before, WR-166, both
+  under each other on one): a build without a package ([S-1064]'s developer build, so also the published one he runs) has, in
+  Licence's place, **Licence (Free)**, the lines of a copy the Store calls free, on sale, and **Licence (Pro)**, those of one that
+  owns it (`SettingsMenu.ProStates`, the same lines as [S-3571], [S-3572] build), nothing added to either. Neither is this copy's own
+  licence, which stays unrestricted: Upgrade and Restore purchases look as in the Store's build but ask nothing, and a press says
+  "The Microsoft Store isn't asked in a development build." under its line. The usage is this copy's real one, which may be over the
+  free limits. The packaged build has the one tab, Licence, with its real state.
 - **[S-3571]** Under the words of Themia Free, in their card, what is used of the allowance as two gauges side by side (owner,
   2026-12-25: "two gauges (side by side) that show the number or views and number of widgets"): **Views** "2 of 3" and **Widgets**
   "12 of 20" (every view's), in the language's numbers over the system widgets' gauge, drawn in the page's own colours; one that is

@@ -789,6 +789,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   already."
 - **WR-166 In development the Pro tab shows both its contents.** 2026-12-23: "for development show the non pro tab and pro
   tab contents as well. underneath each other, so that i can debug this as well."
+  2026-12-25, instead of underneath each other: "for the themia pro / not pro preview in development create two tabs
+  (Licence (Free), Licence (Pro)) so that i can see how the page itself looks like".
   My reading, not his words: "development" is the unpackaged build he runs; the Store build shows the one real state.
 - **WR-167 An account type shows its provider's logo.** 2026-12-23: "for the microsoft account or also other account
   types add the microsoft logo"
