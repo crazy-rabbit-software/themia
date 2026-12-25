@@ -9230,6 +9230,13 @@ Outside edit mode only: there the cards are inert ([S-1751]) and edit mode clear
   foreground) and draws the selection inactive; the focus cue, a pending press, a half-typed name
   and an open rename (committed) go. Escape, a press on its own empty space ([S-814]) and edit mode
   still clear it (`AppHost.LeaveWidget`). A press in the widget makes it active again.
+- **[S-23755]** **An item is lit under the pointer only while the pointer is there** (owner, 2026-12-25: "when dragging in an item into
+  a fence it still shows as selected even when i click away from the fence. only when i hover over it is clears the selection"): the
+  selection was cleared, what stayed was the hover's light. While a card holds the pointer for its move XAML tells nothing inside it
+  that the pointer came or went, so an icon that lands where the pointer is not (its cell in a fence) never heard it leave. While
+  lit, an item now also asks every move, press and release of the surface whether the pointer is still over it
+  (`SelectionChrome.Hover`, `SelectionLook.StillOver`), and a move on it lights it again. Tests `ItemSelectionTests.S23755_`;
+  `--check desk-select` (into a fence, inside it, out, on the free desktop, several at once).
 - **[S-6627]** The look (`SelectionLook.Ink`, `SelectionChrome`): each item's mark is one chrome border
   (`SelectionChrome.Wrap`: the hairline, the family's radius 4) over the whole of it, icon and name, laid behind its
   content (a row's mark under its Row block, over the row's full width; a cell's 4 around its lead and name, [S-6713]),

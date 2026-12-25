@@ -318,6 +318,48 @@ internal static partial class DeskSelectCheck
                         && Math.Abs(box.X + box.Width - cells.Max(c => c.X + c.Width)) < 1 && Math.Abs(box.Y + box.Height - cells.Max(c => c.Y + c.Height)) < 1;
                 }
 
+                // [S-23755] What an icon draws behind itself: its highlight's mark, and the item whose hover it hears.
+                static (UIElement? Item, Microsoft.UI.Xaml.Controls.Border? Mark) MarkOf(DependencyObject at)
+                {
+                    if (at is Microsoft.UI.Xaml.Controls.Panel panel && Themia.App.Widgets.SelectionChrome.HearsForCheck(panel))
+                    {
+                        return (panel, panel.Children.OfType<Microsoft.UI.Xaml.Controls.Border>().FirstOrDefault(b => b.Child is null));
+                    }
+
+                    for (var i = 0; i < Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(at); i++)
+                    {
+                        if (MarkOf(Microsoft.UI.Xaml.Media.VisualTreeHelper.GetChild(at, i)) is { Item: not null } found)
+                        {
+                            return found;
+                        }
+                    }
+
+                    return default;
+                }
+
+                static bool Lit(WidgetCard card)
+                    => MarkOf(card).Mark is not { Background: Microsoft.UI.Xaml.Media.SolidColorBrush fill, BorderBrush: Microsoft.UI.Xaml.Media.SolidColorBrush rim } || fill.Color.A > 0 || rim.Color.A > 0;
+
+                // The pointer comes onto the icon it presses; the card then holds it for the move, so the icon hears no leave.
+                void PointerOnto(string name)
+                {
+                    if (MarkOf(surface.CardFor(items[Index(name)].Widget.Id)!).Item is { } item)
+                    {
+                        Themia.App.Widgets.SelectionChrome.EnterForCheck(item);
+                    }
+                }
+
+                // Dropped, then a click away: selected right after the drop, and nothing of it drawn after the click.
+                void ExpectClears(string step, string[] moved)
+                {
+                    var litThen = moved.Where(n => Lit(Card(n))).ToList();
+                    host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
+                    Themia.App.Widgets.SelectionChrome.PointerForCheck(empty);
+                    var litNow = icons.Where(n => Lit(Card(n))).ToList();
+                    report.Expect(litThen.Count == moved.Length && litNow.Count == 0,
+                        $"[S-23755] {step}: highlighted where dropped [{string.Join(",", litThen)}], after a click away [{string.Join(",", litNow)}]");
+                }
+
                 // [S-13046] A desktop icon's move: the whole icon where it lands as its ghost, over every card (a fence included);
                 // whole again where it landed. Drawn mid-move. [S-16460] Nothing else under the pointer (owner, 2026-11-23: "when
                 // moving a folder on the desktop under the mouse there is an additional preview of the folder or item or items that
@@ -326,6 +368,8 @@ internal static partial class DeskSelectCheck
                 async Task MoveAsync(string name, Func<WidgetCard, Point> to, string tag, Func<bool> landed, Func<WidgetCard, Point>? via = null)
                 {
                     host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
+                    PointerOnto(name);
+                    Click(name);
                     var held = surface.CardFor(items[Index(name)].Widget.Id)!;
                     var layer = (UIElement)held.Parent;
                     var press = held.TransformToVisual(layer).TransformPoint(new Point(held.ActualWidth / 2, held.ActualHeight * 0.3));
@@ -361,6 +405,7 @@ internal static partial class DeskSelectCheck
                     report.Expect(ok, $"move {name} ({tag}): ghost where it lands {ghost}, over every card {lifted}, a picture under the pointer {picture}"
                         + (via is null ? string.Empty : " (all the way)")
                         + $", handed to the shell's drag {handed}, whole after {whole}, landed {landed()}");
+                    ExpectClears($"{name} ({tag})", [name]);
                 }
 
                 // [S-11878] A free desktop item takes a move over it as a drop target (the shell's drag onto a folder or an app):
@@ -425,6 +470,7 @@ internal static partial class DeskSelectCheck
                 async Task MoveSeveralAsync(string name, string[] along, Func<WidgetCard, Point> to, string tag, Func<bool> landed, Func<WidgetCard, Point>? via = null, string? viaTag = null)
                 {
                     host.DesktopEmptyPressed(surface, empty, ctrl: false, shift: false);
+                    PointerOnto(name);
                     Click(name);
                     foreach (var other in along)
                     {
@@ -460,6 +506,7 @@ internal static partial class DeskSelectCheck
                     var ok = !picture && ghosts && whole && landed();
                     report.Expect(ok, $"move {name} with {string.Join(",", along)} ({tag}): a picture under the pointer {picture}"
                         + $", every moving icon a ghost where it lands {ghosts}, whole after {whole}, landed {landed()}");
+                    ExpectClears($"{name} with {string.Join(",", along)} ({tag})", [name, .. along]);
                 }
 
                 var freeBefore = (Model(Index("iconA")).Rect, Model(Index("iconB")).Rect);

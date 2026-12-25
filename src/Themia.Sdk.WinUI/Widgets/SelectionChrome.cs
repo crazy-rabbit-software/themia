@@ -1,6 +1,7 @@
 using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Themia.Core.Diagnostics;
 using Themia.Core.Widgets;
@@ -81,25 +82,86 @@ public static class SelectionChrome
         return new HoverHook(item, hovered);
     }
 
+    /// <summary>
+    /// [S-23755] The pointer over an item. Enter and leave alone lose it: while a card holds the pointer for its move XAML raises
+    /// neither inside it, so an icon let go where the pointer is not (a fence's cell) stayed lit until the pointer came by again.
+    /// While over it every pointer event of the surface is asked too, and a move on the item says it is over.
+    /// </summary>
     private sealed class HoverHook : IDisposable
     {
         private readonly UIElement _item;
         private readonly Action<bool> _hovered;
+        private readonly PointerEventHandler _anywhere;
+        private UIElement? _surface;
+        private bool _over;
         private bool _disposed;
 
         public HoverHook(UIElement item, Action<bool> hovered)
         {
             _item = item;
             _hovered = hovered;
-            _item.PointerEntered += OnEntered;
+            _anywhere = OnAnywhere;
+            _item.PointerEntered += OnOver;
+            _item.PointerMoved += OnOver;
             _item.PointerExited += OnGone;
             _item.PointerCaptureLost += OnGone;
             _item.PointerCanceled += OnGone;
+#if DEBUG
+            HooksForCheck.AddOrUpdate(item, this);
+#endif
         }
 
-        private void OnEntered(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs args) => _hovered(true);
+        private void OnOver(object sender, PointerRoutedEventArgs args) => Set(true);
 
-        private void OnGone(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs args) => _hovered(false);
+        private void OnGone(object sender, PointerRoutedEventArgs args) => Set(false);
+
+        private void OnAnywhere(object sender, PointerRoutedEventArgs args)
+        {
+            for (var at = args.OriginalSource as DependencyObject; at is not null; at = VisualTreeHelper.GetParent(at))
+            {
+                if (ReferenceEquals(at, _item))
+                {
+                    return;
+                }
+            }
+
+            PointerAt(args.GetCurrentPoint(_surface).Position);
+        }
+
+        /// <summary>The pointer is at <paramref name="at"/> of the surface, on something that is not the item.</summary>
+        internal void PointerAt(Point at)
+        {
+            if (!_over || _surface is not { } surface)
+            {
+                return;
+            }
+
+            // Gone from the surface it stood on (its card was closed or made anew): nothing is over it.
+            var there = ReferenceEquals(_item.XamlRoot?.Content, surface);
+            var own = there ? surface.TransformToVisual(_item).TransformPoint(at) : default;
+            if (!there || !SelectionLook.StillOver((own.X, own.Y), (_item.RenderSize.Width, _item.RenderSize.Height)))
+            {
+                Set(false);
+            }
+        }
+
+        internal void Set(bool over)
+        {
+            if (_over == over)
+            {
+                return;
+            }
+
+            _over = over;
+            _surface?.RemoveHandler(UIElement.PointerMovedEvent, _anywhere);
+            _surface?.RemoveHandler(UIElement.PointerPressedEvent, _anywhere);
+            _surface?.RemoveHandler(UIElement.PointerReleasedEvent, _anywhere);
+            _surface = over ? _item.XamlRoot?.Content : null;
+            _surface?.AddHandler(UIElement.PointerMovedEvent, _anywhere, handledEventsToo: true);
+            _surface?.AddHandler(UIElement.PointerPressedEvent, _anywhere, handledEventsToo: true);
+            _surface?.AddHandler(UIElement.PointerReleasedEvent, _anywhere, handledEventsToo: true);
+            _hovered(over);
+        }
 
         public void Dispose()
         {
@@ -109,12 +171,47 @@ public static class SelectionChrome
             }
 
             _disposed = true;
-            _item.PointerEntered -= OnEntered;
+            _item.PointerEntered -= OnOver;
+            _item.PointerMoved -= OnOver;
             _item.PointerExited -= OnGone;
             _item.PointerCaptureLost -= OnGone;
             _item.PointerCanceled -= OnGone;
+            if (_over)
+            {
+                // The one that hears it ends with the hook: nothing to tell it.
+                _over = false;
+                _surface?.RemoveHandler(UIElement.PointerMovedEvent, _anywhere);
+                _surface?.RemoveHandler(UIElement.PointerPressedEvent, _anywhere);
+                _surface?.RemoveHandler(UIElement.PointerReleasedEvent, _anywhere);
+                _surface = null;
+            }
         }
     }
+
+#if DEBUG
+    private static readonly System.Runtime.CompilerServices.ConditionalWeakTable<UIElement, HoverHook> HooksForCheck = [];
+
+    /// <summary>Debug only: whether <paramref name="item"/> hears the pointer.</summary>
+    internal static bool HearsForCheck(UIElement item) => HooksForCheck.TryGetValue(item, out _);
+
+    /// <summary>Debug only: the pointer on <paramref name="item"/>, as its enter event says it.</summary>
+    internal static void EnterForCheck(UIElement item)
+    {
+        if (HooksForCheck.TryGetValue(item, out var hook))
+        {
+            hook.Set(true);
+        }
+    }
+
+    /// <summary>Debug only: the pointer seen at <paramref name="at"/> of the surface with no leave event, as after a card let it go.</summary>
+    internal static void PointerForCheck(Point at)
+    {
+        foreach (var (_, hook) in HooksForCheck)
+        {
+            hook.PointerAt(at);
+        }
+    }
+#endif
 
     /// <summary>[S-6624] Draw <paramref name="band"/> as the desktop's rubber band: the highlight's fill under a solid border of it.</summary>
     public static void PaintBand(Border band)
