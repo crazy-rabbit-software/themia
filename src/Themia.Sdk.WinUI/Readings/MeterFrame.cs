@@ -240,8 +240,8 @@ public sealed partial class MeterFrame : Grid
     }
 
     /// <summary>[S-22631] Where the trend stands on the card, for the moment the pointer is over; null: none is drawn.</summary>
-    public GraphBox? Trend => _facts is { Bare: false, Trend: not null } && !RollUps.IsUp(_head) && _field is { } at && _trend.ActualWidth > 2 * at.Side && _message?.Visibility != Visibility.Visible
-        ? new(at.Side, at.Top, _trend.ActualWidth - (2 * at.Side), Math.Max(0, _trend.ActualHeight - at.Top - at.Bottom))
+    public GraphBox? Trend => _facts is { Bare: false, Trend: { } trend } && !RollUps.IsUp(_head) && _field is { } at && _trend.ActualWidth > 2 * at.Side && _message?.Visibility != Visibility.Visible
+        ? new(at.Side, at.Top, (_trend.ActualWidth - (2 * at.Side)) * trend.Filled, Math.Max(0, _trend.ActualHeight - at.Top - at.Bottom))
         : null;
 
     /// <summary>[S-18673] The kind's message, which stands in the body's place while it is visible (<see cref="Say"/>).</summary>

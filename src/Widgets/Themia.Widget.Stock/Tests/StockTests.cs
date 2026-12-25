@@ -106,12 +106,12 @@ public sealed class StockTests
 
     [Theory]
     [InlineData("Line")]
-    public void S17702_a_saved_graph_of_a_type_that_is_gone_is_the_bars_said_and_the_rest_is_kept(string chart)
+    public void S17702_a_saved_graph_of_a_type_that_is_gone_is_the_candles_said_and_the_rest_is_kept(string chart)
     {
         var config = (StockConfig)ConfigJson.Read("stock", $$"""{ "kind": "stock", "chart": "{{chart}}", "symbol": "MSFT" }""");
-        Assert.Equal((ChartType.Bars, "MSFT"), (config.Chart, config.Symbol));
+        Assert.Equal((ChartType.Candles, "MSFT"), (config.Chart, config.Symbol));
         Assert.Single(new StockConfig { Chart = Enum.Parse<ChartType>(chart) }.Repair());
-        Assert.Equal([ChartType.Bars, ChartType.Area, ChartType.Candles], ((IChartLooks)config).ChartTypes);
+        Assert.Equal([ChartType.Candles, ChartType.Bars, ChartType.Area], ((IChartLooks)config).ChartTypes);
         Assert.IsNotAssignableFrom<IStyled>(config);
     }
 

@@ -43,4 +43,21 @@ public sealed class MeterTrendTests
         Assert.Equal((0, 120), (candles[0].BodyLeft, candles[^1].BodyLeft + candles[^1].BodyWidth));
         Assert.All(candles, c => Assert.True(c.WickTop >= 0 && c.WickBottom <= 50 && c.BodyHeight >= 1 && c.Rises));
     }
+
+    [Fact]
+    public void S22632_periods_still_to_come_keep_their_room_and_a_wick_stands_on_whole_dips()
+    {
+        var known = Enumerable.Range(0, 3).Select(i => new Candle(i, i + 2, i - 1, i + 1)).ToList();
+        var candles = MeterTrends.Candles(known, 276, 76, ahead: 75);
+        Assert.NotEmpty(candles);
+        Assert.All(candles, c => Assert.InRange(c.BodyWidth, 1, 16));
+        Assert.True(candles[^1].BodyLeft + candles[^1].BodyWidth < 30);
+        Assert.All(MeterTrends.Candles(known, 100, 76), c => Assert.Equal(0.5, c.WickX % 1));
+
+        double[] values = [1, 2, 3];
+        Assert.True(MeterTrends.Bars(values, 276, 76, 75)[^1].X < 30);
+        Assert.Equal(276 * 2 / 77.0, MeterTrends.Line(values, 276, 76, 75)[^1].X, 6);
+        Assert.Equal(276, MeterTrends.Line(values, 276, 76)[^1].X, 6);
+        Assert.Equal(3 / 78.0, new MeterTrend(values, ColourRole.Gain) { Ahead = 75 }.Filled, 6);
+    }
 }

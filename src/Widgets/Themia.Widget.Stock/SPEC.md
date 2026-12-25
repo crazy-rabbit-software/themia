@@ -34,9 +34,9 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   only on the widgets showing that subject (`IOffersShared`). A click opens a stock's page ([S-2039]); a rate opens nothing.
   An unknown subject is repaired to a stock, logged. (Tests `StockTests.S17700_`, `StockRateMenuTests.S17700_`.)
 - **[S-17701]** *(Replaced 2026-12-23 by [S-21100]..[S-21124]: the readings' item; the widget has its own arrangement, WR-171.)*
-- **[S-17702]** **One design, and a graph type** (2026-12-25, WR-191; `IChartLooks`): **Bars**, the default as in the system widgets, **Area** and
-  **Candles**. Candles need each bar's open, high, low and close: a coin's and a rate's history has none, is not offered them, and shows bars
-  while the setting is kept for a stock. A saved graph of a type that is gone (the line) is the bars, said in the log. (Tests `S17702_`.)
+- **[S-17702]** **One design, and a graph type** (2026-12-25, WR-191; `IChartLooks`): **Candles**, the default (owner, 2026-12-25: "the stock
+  widget should have a candlestick graph, not bar chart as default"), **Bars** and **Area**. Candles need each bar's open, high, low and close: a coin's and a rate's history has none, is not offered them, and shows bars
+  while the setting is kept for a stock. A saved graph of a type that is gone (the line) is the default, said in the log. (Tests `S17702_`.)
 - **[S-17703]** *(Replaced 2026-12-23 by [S-21104] and [S-21121]: the item base's graph.)*
 - **[S-20690]** **The graph's colour is the gain's or the loss's** (WR-168, owner, 2026-12-23: "stock chart should change the graph
   color depending on win or loss"): the bars, or the area and its line, take the colour of the change in the title bar
@@ -87,7 +87,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-21101]** **The facts** (`StockFactRules`, a `MeterFacts`: a system widget's one figure). The figure is the price without its currency
   (WR-56), or with **Shares owned** what they are worth to the cent, the price then the smaller detail; a rate's is what one of the base buys. In a
   narrow title bar it is rounded ("4,186", "152k"). It is always primary; only the change and the graph have a colour. The hover holds everything
-  else: the company, the worth in its currency, the shares, the price, the move with its money and its span, the total gain, the session with
+  else: the company, the worth in its currency, the shares, the price, the move with its money and its span, the session with
   the exchange's zone, a rate the other way round. (Tests `S21101_`.)
 - **[S-21102]** *(Retired 2026-12-25, WR-191: the market's state and its setting; the session is on the hover.)*
 - **[S-21103]** **The change** in the title bar is the percentage alone, signed with a true minus, in Gain up and Critical down, secondary
@@ -96,9 +96,9 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-21104]** **The history** is the timeframe's closes, oldest first, or the pair's days ([S-22631]); fewer than two: no graph. Nothing is
   written on it. (Tests `S21104_`.)
 - **[S-21105]** *(Retired 2026-12-25, WR-191: the named facts; a larger card says nothing more.)*
-- **[S-21111]** **Buy price** (`StockConfig.BuyPrice`, a number box under **Shares owned**, offered while there are some; read, kept and
-  repaired as they are): what one share cost, in the price's own currency. It adds the **Total gain** to the hover, the sum and the
-  percentage since. (Tests `S21111_`.)
+- **[S-21111]** *(Removed 2026-12-25; owner: "you should not have a buy price for the stock widget": the buy price and the total gain.)*
+- **[S-21112]** **The graph of live prices**: a bar the service sends without its open, high or low is a flat candle, the others stay candles; a
+  trading day under way keeps the room of the bars still to come empty at its end ([S-22632]), so two bars are never two blocks. (Tests `S21112_`.)
 - **[S-21106]** **No price or rate**: the title bar has the name alone and the body says why in one quiet line; no figure, no graph
   ([S-1311]). (Test `S21106_`.)
 - **[S-21107]** **An old answer** while its refresh fails: the caution glyph and its age ("38 min ago") at the title bar's end, why on its
@@ -148,7 +148,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
 - **[S-11161]** *(Retired by [S-17701], now by [S-20090]: a stock is one item.)*
 - **[S-2778]** Its options are all on the properties menu ([S-3719]); it has no settings page: after **Shows** ([S-17700])
   what it quotes: **Symbol** (the search of [S-1307]; the line Set up opens: until a symbol is chosen the card's Set up row
-  says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]) with **Buy price** under it ([S-21111]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
+  says "Choose a symbol", [S-1862]) and **Shares owned** ([S-2776]); after a divider the time it covers: **Timeframe** (a slider with its steps, root [S-20392]: 1
   day … 10 years: the change's baseline and the graph's span), **Extended hours** (only a listed symbol over one or five
   days, [S-1308]); **Market hours** (the market's state, [S-1311]) is its part `marketState`, shown on a new card, in the
   Details card under the looks ([S-19003]; not offered for a coin). How often the markets are asked is the

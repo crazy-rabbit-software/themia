@@ -45,12 +45,17 @@ internal sealed partial class StockView : IWidgetSample
         {
             Value = quote.Value with
             {
-                Bars = [.. bars.Select((b, i) => b with { Ohlc = Periods(bars[Math.Max(0, i - 1)].Close, b.Close) })],
+                Bars = [.. bars.Select((b, i) => b with { Ohlc = Period(bars[Math.Max(0, i - 1)].Close, b.Close, i) })],
             },
         };
     }
 
-    private static Candle Periods(double open, double close) => new(open, Math.Max(open, close), Math.Min(open, close), close);
+    /// <summary>A bar's candle, its wicks a little past its body, no two alike.</summary>
+    private static Candle Period(double open, double close, int at)
+    {
+        const double Reach = 0.6;
+        return new(open, Math.Max(open, close) + (Reach * (at * 7 % 11) / 11), Math.Min(open, close) - (Reach * (at * 5 % 11) / 11), close);
+    }
 
     /// <summary>The card's own config with the sample pair ([S-2448]), and <paramref name="table"/> held as its answer.</summary>
     private void HoldRates(Fetched<RateTable> table)

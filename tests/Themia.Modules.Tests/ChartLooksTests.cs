@@ -20,7 +20,7 @@ public sealed class ChartLooksTests
     /// </remarks>
     private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
     {
-        ["stock"] = ChartType.Bars,
+        ["stock"] = ChartType.Candles,
     };
 
     /// <summary>The graph kinds; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>
@@ -53,7 +53,7 @@ public sealed class ChartLooksTests
         // The stock stands on the meters' card ([S-17702]): bars, the area and candles.
         foreach (var (kind, looks) in Graphs())
         {
-            Assert.Equal(kind == "stock" ? [ChartType.Bars, ChartType.Area, ChartType.Candles] : ChartLooks.Graphs, looks.ChartTypes);
+            Assert.Equal(kind == "stock" ? [ChartType.Candles, ChartType.Bars, ChartType.Area] : ChartLooks.Graphs, looks.ChartTypes);
         }
     }
 

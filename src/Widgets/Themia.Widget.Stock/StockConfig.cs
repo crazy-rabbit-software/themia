@@ -37,8 +37,8 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// <summary>[S-17700] What it shows: a stock (the default) or an exchange rate.</summary>
     public StockShows Shows { get; set; } = StockShows.Stock;
 
-    /// <summary>[S-17702] How its graph draws the history: bars as the system widgets', a filled line, or candles (a stock's own periods).</summary>
-    public ChartType Chart { get; set; } = ChartType.Bars;
+    /// <summary>[S-17702] How its graph draws the history: candles (a stock's own periods), bars as the system widgets', or a filled line.</summary>
+    public ChartType Chart { get; set; } = ChartType.Candles;
 
     /// <summary>Nothing is written in the graph (WR-187).</summary>
     ChartDetail IChartLooks.Detail
@@ -50,9 +50,9 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     IReadOnlyList<ChartType> IChartLooks.ChartTypes => HasPeriods ? Types : Lines;
 
     /// <summary>[S-17702] A stock's, and those of a history without periods.</summary>
-    private static readonly IReadOnlyList<ChartType> Types = [ChartType.Bars, ChartType.Area, ChartType.Candles], Lines = [ChartType.Bars, ChartType.Area];
+    private static readonly IReadOnlyList<ChartType> Types = [ChartType.Candles, ChartType.Bars, ChartType.Area], Lines = [ChartType.Bars, ChartType.Area];
 
-    ChartType IChartLooks.DefaultChart => ChartType.Bars;
+    ChartType IChartLooks.DefaultChart => HasPeriods ? ChartType.Candles : ChartType.Bars;
 
     bool IChartLooks.OffersDetail => false;
 
@@ -76,12 +76,6 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// load (<see cref="StockHolding.Normalise"/>).
     /// </summary>
     public double? SharesOwned { get; set; }
-
-    /// <summary>
-    /// [S-21111] What one share cost, in the price's own currency: with <see cref="SharesOwned"/> the hover says the gain since.
-    /// Null (the default) is not said; an unusable one is repaired to none at load, as the shares are.
-    /// </summary>
-    public double? BuyPrice { get; set; }
 
     /// <summary>[S-20660] The quotes' shared cadence; a rate's table is asked at a fixed interval ([S-5147]).</summary>
     CadenceUse? IInterests.Cadence => Shows == StockShows.ExchangeRate ? null : new(HostCadences.Markets);
@@ -124,12 +118,6 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
             problems.Add(problem);
         }
 
-        BuyPrice = StockHolding.Normalise(BuyPrice, out var cost, "a buy price");
-        if (cost is not null)
-        {
-            problems.Add(cost);
-        }
-
         if (!Enum.IsDefined(Shows))
         {
             problems.Add($"stock: shows {(int)Shows} is none; a stock");
@@ -156,6 +144,5 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         BaseCurrency = BaseCurrency,
         QuoteCurrency = QuoteCurrency,
         SharesOwned = SharesOwned,
-        BuyPrice = BuyPrice,
     });
 }

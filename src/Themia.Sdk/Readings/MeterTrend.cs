@@ -24,6 +24,12 @@ public sealed record MeterTrend(IReadOnlyList<double> Values, ColourRole Role, T
 {
     /// <summary>Each period's open, high, low and close; empty: there are none, and candles are drawn as bars.</summary>
     public IReadOnlyList<Candle> Periods { get; init; } = [];
+
+    /// <summary>[S-22632] How many periods of its span are still to come (a trading day under way): their room stays empty at the end.</summary>
+    public int Ahead { get; init; }
+
+    /// <summary>[S-22632] The part of the width its history has.</summary>
+    public double Filled => (double)Values.Count / Math.Max(1, Values.Count + Ahead);
 }
 
 /// <summary>[S-22631] Where a trend stands in its field. Pure.</summary>
@@ -33,7 +39,7 @@ public static class MeterTrends
     public const double Foot = 0.2;
 
     /// <summary>The bars: one a value where they have their room, else one a run of values, up to the last of it. The first begins at one side, the last ends at the other.</summary>
-    public static IReadOnlyList<MeterBar> Bars(IReadOnlyList<double> values, double width, double height)
+    public static IReadOnlyList<MeterBar> Bars(IReadOnlyList<double> values, double width, double height, int ahead = 0)
     {
         ArgumentNullException.ThrowIfNull(values);
         if (values.Count == 0 || width < 1 || height < 1)
@@ -41,10 +47,10 @@ public static class MeterTrends
             return [];
         }
 
-        var count = Math.Min(values.Count, Math.Max(1, (int)Math.Floor((width + MeterBars.Gap) / MeterBars.Pitch)));
+        var (cells, count) = Cells(values.Count, ahead, width);
         double[] shown = [.. Enumerable.Range(1, count).Select(i => values[(int)((long)i * values.Count / count) - 1])];
         var (low, high) = (shown.Min(), shown.Max());
-        double At(int i) => Math.Round(i * (width + MeterBars.Gap) / count);
+        double At(int i) => Math.Round(i * (width + MeterBars.Gap) / cells);
         return
         [
             .. shown.Select((v, i) =>
@@ -56,7 +62,7 @@ public static class MeterTrends
     }
 
     /// <summary>The line from side to side, its highest and lowest half a stroke inside the field.</summary>
-    public static IReadOnlyList<ChartPoint> Line(IReadOnlyList<double> values, double width, double height)
+    public static IReadOnlyList<ChartPoint> Line(IReadOnlyList<double> values, double width, double height, int ahead = 0)
     {
         ArgumentNullException.ThrowIfNull(values);
         if (values.Count < 2 || width < 1 || height < 1)
@@ -65,11 +71,11 @@ public static class MeterTrends
         }
 
         var y = Scale(values.Min(), values.Max(), height);
-        return [.. values.Select((v, i) => new ChartPoint(i * width / (values.Count - 1), y(v)))];
+        return [.. values.Select((v, i) => new ChartPoint(i * width / (values.Count - 1 + Math.Max(0, ahead)), y(v)))];
     }
 
     /// <summary>The candles: body and wick in whole DIPs, the first at one side and the last at the other.</summary>
-    public static IReadOnlyList<CandleShape> Candles(IReadOnlyList<Candle> periods, double width, double height)
+    public static IReadOnlyList<CandleShape> Candles(IReadOnlyList<Candle> periods, double width, double height, int ahead = 0)
     {
         ArgumentNullException.ThrowIfNull(periods);
         if (periods.Count == 0 || width < 1 || height < 1)
@@ -77,19 +83,27 @@ public static class MeterTrends
             return [];
         }
 
-        var count = Math.Min(periods.Count, Math.Max(1, (int)Math.Floor((width + MeterBars.Gap) / MeterBars.Pitch)));
+        var (cells, count) = Cells(periods.Count, ahead, width);
         var shown = ChartPlot.Bucket(periods, count);
         var y = Scale(shown.Min(c => c.Low), shown.Max(c => c.High), height);
-        double At(int i) => Math.Round(i * (width + MeterBars.Gap) / shown.Count);
+        double At(int i) => Math.Round(i * (width + MeterBars.Gap) / cells);
         return
         [
             .. shown.Select((c, i) =>
             {
                 var (left, wide) = (At(i), At(i + 1) - MeterBars.Gap - At(i));
                 var (top, foot) = (y(Math.Max(c.Open, c.Close)), y(Math.Min(c.Open, c.Close)));
-                return new CandleShape(left, top, wide, Math.Max(FamilyShape.Hairline, foot - top), left + (wide / 2), y(c.High), y(c.Low), c.Rises);
+                return new CandleShape(left, top, wide, Math.Max(FamilyShape.Hairline, foot - top), left + Math.Floor((wide - FamilyShape.Hairline) / 2) + (FamilyShape.Hairline / 2), y(c.High), y(c.Low), c.Rises);
             }),
         ];
+    }
+
+    /// <summary>[S-22632] The cells of the whole span, one a period where they have their room, and how many of them the <paramref name="known"/> ones fill.</summary>
+    private static (int Cells, int Filled) Cells(int known, int ahead, double width)
+    {
+        var all = known + Math.Max(0, ahead);
+        var cells = Math.Min(all, Math.Max(1, (int)Math.Floor((width + MeterBars.Gap) / MeterBars.Pitch)));
+        return (cells, Math.Clamp((int)Math.Round((double)known * cells / all), 1, known));
     }
 
     private static Func<double, double> Scale(double low, double high, double height)
