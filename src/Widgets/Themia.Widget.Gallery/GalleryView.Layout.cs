@@ -12,7 +12,9 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Bases.Picture;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Bases.Picture;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
@@ -39,6 +41,14 @@ internal sealed partial class GalleryView
     private readonly PictureView _view;
 
     private WidgetArea _area;
+
+    /// <summary>What the title bar leaves, and of it what the pictures' margins do.</summary>
+    private WidgetArea _slot, _room;
+    private CornerRadius _corners;
+    private bool _bare;
+
+    /// <summary>A message stands in the pictures' place: it has the body whole.</summary>
+    private bool _message;
     private GalleryPlan? _plan;
 
     private void BuildParts()
@@ -47,7 +57,14 @@ internal sealed partial class GalleryView
         // card is indistinguishable from a broken one, and "that folder is gone" and "Windows will
         // not let me read it" each need a different thing from the reader (the base's message, [S-18714]).
         _view.Picture.Hold(_canvas);
-        Children.Add(_view);
+
+        // [S-22842] From 100 by 100 the title bar stands over the pictures; a smaller card is the picture alone.
+        _frame.Add(_view);
+        _frame.Least(static () => new HeadItem(GalleryPlan.BarWide, GalleryPlan.BarFrom - HeadLayout.NaturalBand, Own: true));
+        _frame.BodySized = Stand;
+        _frame.Head.Searchable = false;
+        _frame.Titled(Named);
+        Children.Add(_frame);
 
         BuildCommands();
     }
@@ -56,7 +73,26 @@ internal sealed partial class GalleryView
     public void ApplySize(WidgetArea area)
     {
         _area = area;
+        Stand(_frame.Size(area));
+    }
+
+    /// <summary>The body has another slot: the pictures' frame follows whether a title bar stands over it.</summary>
+    private void Stand(WidgetArea slot)
+    {
+        _slot = slot;
+        Frame();
         Lay();
+    }
+
+    /// <summary>[S-22843] The pictures framed under the title bar, or to the card's edges and in its corners.</summary>
+    private void Frame()
+    {
+        var frame = PictureFrame.In(_area.Width, _area.Height, _area.IsMeasured ? _area.Height - _slot.Height : 0, _bare);
+        var side = _message ? 0 : frame.Side;
+        var end = _message ? 0 : frame.End;
+        _view.Margin = new Thickness(side, end, side, end);
+        _room = _slot.Deflate(frame.Side, frame.End);
+        _view.Corners(frame.Radius is { } radius ? new CornerRadius(radius) : _corners);
     }
 
     /// <summary>
@@ -72,22 +108,30 @@ internal sealed partial class GalleryView
 
         if (_scan.Status != GalleryStatus.Ok || _pictures.Count == 0)
         {
+            _message = true;
+            Frame();
             ShowMessage(_scan.Status, GalleryFormatting.StatusMessage(_scan.Status, _resolved.Problem, _config.Source, _resolved.Path));
             return;
         }
 
+        if (_message)
+        {
+            _message = false;
+            Frame();
+        }
+
         _view.Unsay();
         _canvas.Visibility = Visibility.Visible;
+        _index = Math.Clamp(_index, 0, _pictures.Count - 1);
+        UpdateHead();
 
-        if (!_area.IsMeasured)
+        if (!_room.IsMeasured)
         {
             return; // Not arranged yet; ApplySize brings us straight back.
         }
 
-        var plan = GalleryPlan.For(_area, _config, _pictures.Count);
+        var plan = GalleryPlan.For(_room, _config, _pictures.Count);
         _plan = plan;
-
-        _index = Math.Clamp(_index, 0, _pictures.Count - 1);
 
         var frames = Frames(_frames, plan.Cells.Count);
         if (plan.Cells.Count == 1)
@@ -104,14 +148,12 @@ internal sealed partial class GalleryView
                 Point(frames[i], _pictures[(from + i) % _pictures.Count]);
             }
         }
-
-        UpdateControls();
     }
 
     private PictureFill PictureFit => _config.Fit == GalleryFit.Fill ? PictureFill.Cover : PictureFill.Fit;
 
     /// <summary>
-    /// One picture filling the card: the slide, the file, the photo of the day. [S-776] With no
+    /// One picture filling the room: the slide, the file, the photo of the day. [S-776] With no
     /// backing fill, so a letterboxed picture shows the card (or the desktop on a transparent
     /// surface) beside it, and a PNG's transparent pixels show through.
     /// </summary>
@@ -217,7 +259,7 @@ internal sealed partial class GalleryView
         _frames.Clear();
 
         _canvas.Visibility = Visibility.Collapsed;
-        HideControls();
+        UpdateHead();
 
         // Nothing chosen yet says nothing: the card's Set up row is there ([S-1862]).
         if (text.Length == 0)

@@ -287,11 +287,11 @@ public static class ReadyMadeGroups
         new("weatherUv", new(0, 360, 320, 180)),
     ]);
 
-    /// <summary>[S-11341] [S-19750] Sound: the volume's thin row over the mixer's, one header (the volume's).</summary>
+    /// <summary>[S-11341] [S-19750] Sound: the volume over the mixer, each under its title bar.</summary>
     public static ReadyMadeGroup Sound { get; } = new("sound", Str.Groups_Recipe_Sound, Str.Groups_Recipe_SoundAbout, Glyphs.Volume3, AddFolderId.Media,
     [
-        new("volume", new(0, 0, 300, 30)),
-        new("mixer", new(0, 30, 300, HeadLayout.NaturalBand + 120)),
+        new("volume", new(0, 0, 300, 60)),
+        new("mixer", new(0, 60, 300, HeadLayout.NaturalBand + 120)),
     ]);
 
     /// <summary>[S-11342] Quick settings: Wi-Fi, Bluetooth, Do not disturb and Night light in a row.</summary>

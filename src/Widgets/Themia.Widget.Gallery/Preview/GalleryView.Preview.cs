@@ -13,7 +13,7 @@ internal sealed partial class GalleryView : IWidgetPreviewState
     /// <summary>Where the empty, missing and failed states say they looked: a name only, never a folder of this PC.</summary>
     private const string PreviewFolder = @"C:\Users\Robin\Pictures";
 
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "slideshow", "grid", "file", "sticker", "controls", "nofolder", "empty", "missing", "failed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "slideshow", "grid", "file", "sticker", "nofolder", "empty", "missing", "failed"];
 
     /// <summary>The state without a folder draws the card's Set up line, as the desktop does.</summary>
     WidgetConfig? IWidgetPreviewState.DrawnConfig => _drawn;
@@ -27,7 +27,7 @@ internal sealed partial class GalleryView : IWidgetPreviewState
         {
             _watch?.Dispose();
             _watch = null;
-            _config = _drawn = new GalleryConfig { Source = GallerySource.Folder };
+            _config = _drawn = new GalleryConfig { Head = _config.Head, Source = GallerySource.Folder };
             _scan = GalleryScan.Of(GalleryStatus.NoFolder);
             _pictures = [];
             Lay();
@@ -39,7 +39,7 @@ internal sealed partial class GalleryView : IWidgetPreviewState
         {
             _watch?.Dispose();
             _watch = null;
-            _config = new GalleryConfig { Source = GallerySource.Folder, Path = PreviewFolder };
+            _config = new GalleryConfig { Head = _config.Head, Source = GallerySource.Folder, Path = PreviewFolder };
             _resolved = FolderPath.Validate(PreviewFolder);
             _scan = GalleryScan.Of(state switch { "empty" => GalleryStatus.NoImages, "missing" => GalleryStatus.NotFound, _ => GalleryStatus.Failed });
             _pictures = [];
@@ -47,16 +47,13 @@ internal sealed partial class GalleryView : IWidgetPreviewState
             return;
         }
 
-        // [S-769] The buttons, as the pointer over a slideshow shows them.
-        _plate.Reveal(state == "controls");
-
         if (state == "sticker")
         {
             // [S-774] [S-775] A cut-out PNG (the app's own logo), turned and outlined.
             var logo = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "themia-logo.png");
             _watch?.Dispose();
             _watch = null;
-            _config = new GalleryConfig { Source = GallerySource.File, FilePath = logo, Rotation = -15, Outline = true, OutlineColor = StickerRules.DefaultOutlineColor, OutlineWidth = 6 };
+            _config = new GalleryConfig { Head = _config.Head, Source = GallerySource.File, FilePath = logo, Rotation = -15, Outline = true, OutlineColor = StickerRules.DefaultOutlineColor, OutlineWidth = 6 };
             _scan = new GalleryScan(GalleryStatus.Ok, [logo]);
             Select(keepPath: null, index: 0);
             _slideTimer?.Stop();
@@ -74,7 +71,7 @@ internal sealed partial class GalleryView : IWidgetPreviewState
 
         var (source, layout) = state switch
         {
-            "slideshow" or "controls" => (GallerySource.Folder, GalleryStyle.Slideshow),
+            "slideshow" => (GallerySource.Folder, GalleryStyle.Slideshow),
             "grid" => (GallerySource.Folder, GalleryStyle.Grid),
             "file" => (GallerySource.File, GalleryStyle.Slideshow),
             _ => ((GallerySource?)null, GalleryStyle.Slideshow),

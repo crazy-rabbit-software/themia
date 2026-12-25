@@ -13,15 +13,15 @@ using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.Brightness;
 using Themia.Sdk;
-using Themia.App.Services.SystemData;
 using Themia.Sdk.Bases;
 using Themia.Sdk.WinUI.Cards;
+using Themia.Sdk.WinUI.Readings;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-4440] [S-21010] The display brightness: the level's card (<see cref="BrightnessCard"/>, drawn by a <see cref="LevelCardView"/>). One
-/// slider sets what the setting says; where every screen has a slider of its own, each sets its own.
+/// [S-4440] [S-21010] The display brightness (<see cref="BrightnessCard"/>, drawn by a <see cref="LevelBar"/>): the title bar says it, the body is one
+/// thick bar that sets the screens the setting says.
 /// <para>
 /// [S-4442] It sets every display whose brightness can be set, together, or with "Only the screen it's
 /// on" the display its surface is on — one window per display, so the display is the window's. It shows
@@ -30,7 +30,7 @@ namespace Themia.App.Widgets;
 /// pointer comes by; while the thumb is held a reading never moves it.
 /// </para>
 /// </summary>
-internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetTopEdge, IWidgetInset, IWidgetGroundAware
+internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetKeys, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
 {
     /// <inheritdoc />
     public CardOpen? Opens => BrightnessModule.Opens;
@@ -38,13 +38,10 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
     /// <summary>[S-20056] The card's parts keep their own sides.</summary>
     public ContentInset Inset => ContentInset.None;
 
-    /// <inheritdoc />
-    public bool OwnsTopEdge => true;
+    /// <summary>[S-20164] The title bar's own commands.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => _card.Actions;
 
-    private readonly LevelCardView _card;
-    private readonly IWidgetHost _host;
-    private readonly WatchSlot<BatteryPower?> _power = new();
-    private IToggleSource? _night;
+    private readonly LevelBar _card;
     private readonly OpensLight _opensLight;
     private readonly PointerEventHandler _wheel;
 
@@ -58,22 +55,14 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
     private int _wheelCarry;
     private bool _grabbed;
 
-    /// <summary>The screens on the card now, by the number of their slider.</summary>
-    private IReadOnlyList<ShownScreen> _screens = [];
-
-    /// <summary>[S-1251] What a sample stands beside its made-up screens.</summary>
-    private BrightnessFacts _sample = new();
-    private WidgetArea _area;
-
-    /// <summary>[S-17184] The screen whose thumb is held and the level it was dragged to: the value follows the hand, not the display's next answer.</summary>
-    private (string Device, int Level)? _dragged;
+    /// <summary>[S-17184] The level the held bar was dragged to: the value follows the hand, not the display's next answer.</summary>
+    private int? _dragged;
     private bool _detached = true;
 
     public BrightnessView(IWidgetHost host)
     {
         _brightness = host.Brightness;
-        _host = host;
-        _card = new LevelCardView((width, height, wide, bare) => BrightnessCard.Of(width, height, wide, bare, Shown()), static () => BrightnessStr.Panels_Brightness_Label.Text()) { Absent = () => BrightnessCard.State(Shown()) };
+        _card = new LevelBar(host, static () => [BrightnessStr.Panels_Brightness_Label.Text(), BrightnessStr.Brightness_Screen.Text()]);
         _card.Moved += OnSliderChanged;
         _card.HeldChanged += OnHeld;
         Children.Add(_card);
@@ -108,24 +97,21 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         PointerEntered += OnPointerEntered;
         Strings.Changed += OnLanguage;
         _opensLight.Attach();
+        _card.Attach(_surface);
         ApplyConfig(config);
     }
 
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as BrightnessConfig ?? new BrightnessConfig();
+        _card.Use(_config.Head);
         Lay();
     }
 
-    /// <summary>[S-21012] The card lays itself out in its box; what it reads for its rows follows the size.</summary>
-    public void ApplySize(WidgetArea area)
-    {
-        _area = area;
-        Read();
-    }
+    public void ApplySize(WidgetArea area) => _card.Size(area);
 
     /// <summary>[S-20056] On its card, or transparent without padding.</summary>
-    public void ApplyGround(WidgetGround ground) => _card.Bare = ground == WidgetGround.Transparent;
+    public void ApplyGround(WidgetGround ground) => _card.Ground = ground;
 
     public void Detach()
     {
@@ -137,13 +123,13 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         _detached = true;
         RemoveHandler(PointerWheelChangedEvent, _wheel);
         _opensLight.Detach();
+        _card.Detach();
         PointerEntered -= OnPointerEntered;
         Strings.Changed -= OnLanguage;
         _look?.Dispose();
         _look = null;
         _lease?.Dispose();
         _lease = null;
-        LetGo();
     }
 
     private BrightnessSnapshot Snapshot => _lease is null ? _preview : _brightness.Snapshot;
@@ -164,96 +150,51 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         return _own;
     }
 
-    /// <summary>[S-21011] The screens it can dim now, each at the level on screen: a held one's, one being written, else what it took.</summary>
-    private IReadOnlyList<ShownScreen> Screens() => BrightnessCard.Screens(Snapshot.Displays, Own(), _config.Screens, Level);
-
-    private int Level(BrightnessDisplay display)
-        => _dragged is { } dragged && (dragged.Device == display.Device || !Split) ? dragged.Level
-            : (_lease is null ? null : _brightness.Asked(display.Device)) ?? display.Level;
-
-    /// <summary>Whether every screen on the card has a slider of its own now.</summary>
-    private bool Split => _card.Levels > 1;
+    /// <summary>[S-21010] The level on screen: the held bar's, one being written, else what the card's own screen (or the first) took; null: no screen can be dimmed.</summary>
+    private int? Level => BrightnessRules.Shown(Snapshot.Displays, Own(), _config.Screens) is not { } display ? null
+        : _dragged ?? (_lease is null ? null : _brightness.Asked(display.Device)) ?? display.Level;
 
     /// <summary>[S-4440] On a new config or reading.</summary>
     private void Lay()
+    {
+        if (!_detached)
+        {
+            _card.Show(BrightnessCard.Told(new ShownBrightness(!Snapshot.Ready, Level, _config.Screens == BrightnessScreens.ThisDisplay)));
+        }
+    }
+
+    /// <summary>[S-4442] Set the screens the setting says.</summary>
+    private void SetLevel(int level)
     {
         if (_detached)
         {
             return;
         }
 
-        _screens = Screens();
-        Read();
-        _card.Changed();
-    }
-
-    /// <summary>What the card shows now, asked for as it is laid out.</summary>
-    private ShownBrightness Shown() => new(!Snapshot.Ready, _screens, _config.Screens == BrightnessScreens.ThisDisplay, Facts());
-
-    /// <summary>[S-21012] The battery and night light as they were read last.</summary>
-    private BrightnessFacts Facts()
-        => _lease is null ? _sample : new BrightnessFacts(_power.HasValue ? _power.Value : null, _night?.Reading, DateTimeOffset.Now);
-
-    /// <summary>[S-21012] Watch the battery and night light only while a row of them can stand; let go of both else.</summary>
-    private void Read()
-    {
-        if (_lease is null || !BrightnessCard.HasRows(_area.Width, _area.Height, _screens.Count))
-        {
-            LetGo();
-            return;
-        }
-
-        if (_host.System is { } system)
-        {
-            _power.Hold(system, Sources.Battery, _ => _card.Changed());
-        }
-
-        _night ??= _host.Toggles.Acquire(QuickToggle.NightLight, _card.Changed);
-    }
-
-    private void LetGo()
-    {
-        _power.Release();
-        _night?.Dispose();
-        _night = null;
-    }
-
-    /// <summary>[S-4442] [S-21011] Set the card's one slider's screens, or, where each has its own, the screen of <paramref name="slider"/>.</summary>
-    private void SetLevel(int slider, int level)
-    {
-        if (_detached || slider >= _screens.Count)
-        {
-            return;
-        }
-
-        var (own, screens) = Split ? (_screens[slider].Device, BrightnessScreens.ThisDisplay) : (Own(), _config.Screens);
         if (_lease is null)
         {
             // A render: the made-up displays move, nothing else does.
-            var dimmed = BrightnessRules.Dimmed(_preview.Displays, own, screens);
+            var dimmed = BrightnessRules.Dimmed(_preview.Displays, Own(), _config.Screens);
             _preview = _preview with { Displays = [.. _preview.Displays.Select(d => dimmed.Contains(d) ? d with { Level = level } : d)] };
             return;
         }
 
-        _ = _brightness.Set(own, screens, level);
+        _ = _brightness.Set(Own(), _config.Screens, level);
     }
 
-    private void OnSliderChanged(int slider, double value)
+    private void OnSliderChanged(double value)
     {
         var level = (int)Math.Round(value);
-        if (_grabbed && slider < _screens.Count)
+        if (_grabbed)
         {
-            _dragged = (_screens[slider].Device, level);
+            _dragged = level;
         }
 
-        SetLevel(slider, level);
-
-        // [S-17184] The level follows the hand, not the display's next answer.
-        Lay();
+        Step(level);
     }
 
-    /// <summary>[S-21008] The thumb taken or let go; let go, the card shows what the display took.</summary>
-    private void OnHeld(int slider, bool held)
+    /// <summary>[S-21008] The bar taken or let go; let go, the card shows what the display took.</summary>
+    private void OnHeld(bool held)
     {
         _grabbed = held;
         if (!held)
@@ -281,46 +222,49 @@ internal sealed partial class BrightnessView : Grid, IWidgetView, IWidgetOpens, 
         }
     }
 
-    /// <summary>[S-4444] [S-21011] The wheel anywhere on the card moves the slider under the pointer, else the first; part-notches carried.</summary>
+    /// <summary>[S-4444] The wheel anywhere on the card moves the bar; part-notches carried.</summary>
     private void OnWheel(object sender, PointerRoutedEventArgs args)
     {
-        var point = args.GetCurrentPoint(this);
-        var slider = _card.LevelAt(point.Position.X, point.Position.Y);
-        if (_detached || slider >= _screens.Count)
+        if (_detached || Level is not { } now)
         {
             return;
         }
 
-        var (delta, carry) = BrightnessRules.Wheel(_wheelCarry, point.Properties.MouseWheelDelta);
+        var (delta, carry) = BrightnessRules.Wheel(_wheelCarry, args.GetCurrentPoint(this).Properties.MouseWheelDelta);
         _wheelCarry = carry;
         if (delta != 0)
         {
-            Step(slider, Math.Clamp(_screens[slider].Level + delta, 0, 100));
+            Step(Math.Clamp(now + delta, 0, 100));
         }
 
         args.Handled = true;
     }
 
-    private void Step(int slider, int level)
+    /// <summary>[S-17184] The level follows the hand, not the display's next answer.</summary>
+    private void Step(int level)
     {
-        SetLevel(slider, level);
+        SetLevel(level);
         Lay();
     }
 
     /// <summary>[S-4444] The arrows, Page Up/Down, Home and End, as on Windows' slider.</summary>
     public bool HandleKey(WidgetKey key)
     {
-        if (_detached || _screens.Count == 0 || BrightnessRules.Key(key, _screens[0].Level) is not { } next)
+        if (_detached || Level is not { } now || BrightnessRules.Key(key, now) is not { } next)
         {
             return false;
         }
 
-        Step(0, next);
+        Step(next);
         return true;
     }
 
     /// <summary>Only a tile with a level to move takes the keyboard.</summary>
-    public bool WantsKeys => !_detached && _screens.Count > 0;
+    public bool WantsKeys => !_detached && Level is not null;
 
-    private void OnLanguage(Locale locale) => Lay();
+    private void OnLanguage(Locale locale)
+    {
+        _card.Relabel();
+        Lay();
+    }
 }

@@ -13,14 +13,9 @@ public enum VisualizerPhase
 }
 
 /// <summary>What the card calls the sound: a track and who plays it, or that something plays and where.</summary>
-/// <param name="Title">The first line.</param>
-/// <param name="Artist">The second; empty for none.</param>
-/// <param name="Album">What may follow the second; empty for none.</param>
-public readonly record struct VisualizerWords(string Title, string Artist, string Album)
-{
-    /// <summary>The second line with the album after it, where there is one.</summary>
-    public string ArtistAndAlbum => Album.Length == 0 ? Artist : Artist.Length == 0 ? Album : $"{Artist} · {Album}";
-}
+/// <param name="Title">What the title bar is called.</param>
+/// <param name="Artist">What it says at its end; empty for none.</param>
+public readonly record struct VisualizerWords(string Title, string Artist);
 
 /// <summary>[S-21336]..[S-21338] When the visualizer is silent, and what it calls what it hears. Pure.</summary>
 public static class VisualizerSound
@@ -48,20 +43,25 @@ public static class VisualizerSound
     /// <summary>The phase <paramref name="since"/> after the last sound.</summary>
     public static VisualizerPhase Phase(TimeSpan since) => since >= QuietAfter ? VisualizerPhase.Quiet : VisualizerPhase.Sounding;
 
+    /// <summary>[S-21338] What the title bar says of <paramref name="words"/> in this phase: nothing once the card is quiet, or an old song would stand over "Nothing playing".</summary>
+    public static VisualizerWords? Said(VisualizerWords? words, VisualizerPhase phase) => phase == VisualizerPhase.Quiet ? null : words;
+
     /// <summary>
-    /// [S-21336] [S-21337] What stands beside the graph: the track that plays; without one "Playing" (<paramref name="playing"/>) and the
-    /// output it is heard on; without that nothing, and the graph has the whole card. While no sound comes
+    /// [S-21336] [S-21337] What the title bar says: the track that plays; without one "Playing" (<paramref name="playing"/>) and the
+    /// output it is heard on; without that nothing, and it says the widget's name. While no sound comes
     /// (<paramref name="sounding"/> false) a track that stopped keeps its <paramref name="before"/>: the card turns quiet next, never "Playing".
+    /// Where nobody listens (null: rolled up) only a track that plays is said, for no silence would ever take an old one away.
     /// </summary>
-    public static VisualizerWords? Words(NowPlaying now, string? output, string playing, bool sounding, VisualizerWords? before)
+    public static VisualizerWords? Words(NowPlaying now, string? output, string playing, bool? sounding, VisualizerWords? before)
     {
         if (now.State == MusicState.Playing && !string.IsNullOrWhiteSpace(now.Title))
         {
-            return new VisualizerWords(now.Title.Trim(), now.Artist?.Trim() ?? string.Empty, now.Album?.Trim() ?? string.Empty);
+            return new VisualizerWords(now.Title.Trim(), now.Artist?.Trim() ?? string.Empty);
         }
 
-        return !sounding ? before
+        return sounding is null ? null
+            : sounding is false ? before
             : string.IsNullOrWhiteSpace(output) ? null
-            : new VisualizerWords(playing, output.Trim(), string.Empty);
+            : new VisualizerWords(playing, output.Trim());
     }
 }

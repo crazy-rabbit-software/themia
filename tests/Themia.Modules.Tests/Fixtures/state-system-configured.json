@@ -464,7 +464,13 @@
           "scale": 1,
           "config": {
             "kind": "brightness",
-            "screens": "ThisDisplay"
+            "screens": "ThisDisplay",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {
@@ -518,7 +524,13 @@
             "kind": "volume",
             "deviceId": "{0.0.0.00000000}.{volume}",
             "deviceName": "Speakers",
-            "allowControl": false
+            "allowControl": false,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {
@@ -565,7 +577,13 @@
           "config": {
             "kind": "audioVisualizer",
             "style": "bars",
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         }
       ],

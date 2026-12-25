@@ -4,7 +4,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-11850] [S-3207] The visualizer's sample: a picture cannot capture the PC's sound and never shows what this PC plays, so it
-/// draws a still, made-up spectrum (the bass high, falling unevenly towards the treble) beside the renders' one track.
+/// draws a still, made-up spectrum (the bass high, falling unevenly towards the treble) under the renders' one track.
 /// </summary>
 internal sealed partial class AudioVisualizerView : IWidgetSample
 {
@@ -18,11 +18,11 @@ internal sealed partial class AudioVisualizerView : IWidgetSample
     public Task ShowSampleAsync()
     {
         var track = NowPlayingFeed.SampleTrack(DateTimeOffset.UtcNow);
-        ShowStill(new VisualizerWords(track.Title!, track.Artist!, track.Album!), VisualizerPhase.Sounding, SampleBands);
+        ShowStill(new VisualizerWords(track.Title!, track.Artist!), VisualizerPhase.Sounding, SampleBands);
         return Task.CompletedTask;
     }
 
-    /// <summary>One still moment: <paramref name="words"/> beside <paramref name="bands"/>, in <paramref name="phase"/>.</summary>
+    /// <summary>One still moment: <paramref name="words"/> over <paramref name="bands"/>, in <paramref name="phase"/>.</summary>
     private void ShowStill(VisualizerWords? words, VisualizerPhase phase, float[] bands)
     {
         ShowAvailability(available: true);

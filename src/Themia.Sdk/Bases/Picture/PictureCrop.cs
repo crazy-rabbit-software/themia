@@ -25,33 +25,3 @@ public static class PictureCrop
         return new GraphBox((width - across) / 2, -top, across, whole);
     }
 }
-
-/// <summary>[S-21341] The plate of buttons over a picture's lower corner. Pure.</summary>
-public static class PicturePlates
-{
-    /// <summary>From this width every button stands on it; in a narrower card the main one alone.</summary>
-    public const double AllFrom = 160;
-
-    /// <summary>The least side of a card a plate stands in.</summary>
-    private const double From = 30;
-
-    /// <summary>
-    /// How many of <paramref name="buttons"/> stand on the plate of a card this size: all, the main one, or none. A plate never covers more
-    /// than a third of its picture, in a strip the 16 : 9 at its start.
-    /// </summary>
-    public static int Holds(double width, double height, int buttons)
-    {
-        if (buttons <= 0 || Math.Min(width, height) < From)
-        {
-            return 0;
-        }
-
-        var picture = Math.Min(width, height * 16 / 9) * height;
-        bool Fits(int count) => count * Kit.FamilyShape.LineButton * Kit.FamilyShape.LineButton * 3 <= picture;
-        return width >= AllFrom && Fits(buttons) ? buttons : Fits(1) ? 1 : 0;
-    }
-
-    /// <summary>The plate's distance from the card's edge on an axis <paramref name="length"/> long: 8, less where the card is hardly higher than the plate.</summary>
-    public static double Off(double length)
-        => Math.Clamp(Math.Floor((length - Kit.FamilyShape.LineButton) / 2), 0, Kit.FamilySpace.S2);
-}

@@ -13,6 +13,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Bases.Picture;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -30,8 +31,8 @@ using Windows.Media.Streaming.Adaptive;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// A camera on the desktop: the widget is the picture, edge to edge under the title bar every list has ([S-21345],
-/// <see cref="HeadFrame"/>, <see cref="StreamPanel"/>), and the bar says whether that picture is live ([S-21346]). A stream that is
+/// A camera on the desktop: the widget is the picture, framed under the title bar every list has ([S-21345],
+/// <see cref="HeadFrame"/>, <see cref="StreamPanel"/>), and the bar says whether that picture is live ([S-21346]); nothing stands on the picture. A stream that is
 /// paused or gave up keeps its last picture, dimmed, with its age ([S-21347]).
 /// <para>
 /// The cost is a socket that stays open and a JPEG decoded per frame, for as long as the picture
@@ -47,10 +48,10 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetContextActions, IWidgetSizeAware, IStreamSink, IWidgetKeys, IWidgetTopEdge, IWidgetInset, IWidgetCorners, IWidgetGroundAware
 {
-    /// <summary>[S-5700] It owns its top edge: the stream runs edge to edge.</summary>
+    /// <summary>[S-5700] It owns its top edge: without a title bar the stream runs edge to edge.</summary>
     public bool OwnsTopEdge => true;
 
-    /// <summary>[S-21345] The picture ends on the card's edges on every ground; the words keep their own distances.</summary>
+    /// <summary>[S-21345] The picture and the words keep their own distances from the card's edges, on every ground.</summary>
     public ContentInset Inset => ContentInset.None;
 
     private const string Scope = "video-stream";
@@ -82,6 +83,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     private readonly StreamMarkView _mark = new();
     private readonly StackPanel _state = new() { Orientation = Orientation.Horizontal, Spacing = FamilySpace.S2, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _words = Family.Text(FamilyType.Caption, ColourRole.TextSecondary);
+    private (StreamButton Button, Locale Locale)? _made;
     private readonly Border _press = new() { Width = FamilyShape.LineButton, Height = FamilyShape.LineButton };
     private readonly TextRuler _ruler = new();
 
@@ -89,7 +91,9 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     private readonly Ticker.Slot _age = new();
     private Ticker? _ticker;
     private WidgetArea _area;
-    private WidgetGround _ground;
+    private WidgetArea _slot;
+    private CornerRadius _corners;
+    private bool _bare;
 
     /// <summary>[S-21347] When the picture on the card came, by the running clock; null: none is kept.</summary>
     private TimeSpan? _cameAt;
@@ -127,11 +131,11 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _panel.Hold(_turned);
         _panel.PictureSized += UpdateTarget;
 
-        // [S-21345] From 100 high the bar stands over the picture; a lower card has its own row.
+        // [S-21345] From 100 by 100 the bar stands over the picture; a smaller card is the picture alone.
         _frame.Add(_panel);
         _frame.Message(_message);
         _frame.Least(static () => new HeadItem(StreamArrangement.BarWide, StreamArrangement.BarFrom - HeadLayout.NaturalBand, Own: true));
-        _frame.BodySized = _ => Render();
+        _frame.BodySized = Stand;
         _frame.Titled(static () => VideoStreamStr.WidgetsA_Catalog_VideoStream_Label.Text());
         _frame.Head.Searchable = false;
         Family.Figures(_words);
@@ -165,20 +169,37 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _frame.Attach(surface);
     }
 
-    /// <summary>[S-11883] The picture runs into the card's corners.</summary>
-    public void ApplyCorners(CornerRadius corners) => CornerRadius = corners;
+    /// <summary>[S-11883] Without a title bar the picture runs into the card's corners.</summary>
+    public void ApplyCorners(CornerRadius corners)
+    {
+        _corners = corners;
+        Frame();
+    }
+
+    /// <summary>The body has another slot: the picture's frame follows whether a title bar stands over it.</summary>
+    private void Stand(WidgetArea slot)
+    {
+        _slot = slot;
+        Frame();
+        Render();
+    }
+
+    private void Frame()
+        => _panel.Stand(PictureFrame.In(_area.Width, _area.Height, _area.IsMeasured ? _area.Height - _slot.Height : 0, _bare), _corners);
 
     public void ApplyGround(WidgetGround ground)
     {
-        _ground = ground;
+        _bare = ground == WidgetGround.Transparent;
+        _frame.Ground = ground;
+        _frame.Apart = _bare;
+        Frame();
         Render();
     }
 
     public void ApplySize(WidgetArea area)
     {
         _area = area;
-        _frame.Size(area);
-        Render();
+        Stand(_frame.Size(area));
     }
 
     public void ApplyConfig(WidgetConfig config)
@@ -664,24 +685,10 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         var failed = SayWhy(state, resolved, age is not null);
         var held = StreamWords.Held(Strings.Current, state, age, DateTime.Now, every);
         var barred = bar && RenderBar(state, resolved.IsValid, failed ?? words, held, failed is not null);
-        var asked = StreamWords.Button(state, resolved.IsValid);
-        var ended = bar && failed is null && _press.Child is not null;
-        _panel.Show(
-            new StreamTold(
-                state,
-                bar || _config.Head.Place == HeadPlace.Hidden ? string.Empty : _frame.Head.Title,
-                barred ? [] : words,
-                held,
-                Aspect,
-                _config.EffectiveFit,
-                asked,
-                ended,
-                bar),
-            resolved.IsValid ? Over(state, asked) : new Dictionary<StreamButton, PlateButton>(),
-            ended || state is StreamState.Live or StreamState.Connecting ? null : Button(asked));
+        _panel.Show(state == StreamState.Live, Aspect, _config.EffectiveFit);
 
-        // A picture under the bar parts itself from it; on an empty card the hairline does.
-        _frame.Ground = failed is null ? WidgetGround.Transparent : _ground;
+        // A dimmed picture whose title bar does not say why says it to the pointer.
+        ToolTipService.SetToolTip(_panel, barred || state == StreamState.Live ? null : words[0]);
 
         // The age is said again while it grows; an open stream's never does, and a still (the sample) stands.
         _age.Set(_ticker, age is { } shown && !open && !_still && _shown is { IsShown: true } ? StreamWords.Tick(shown) : TimeSpan.Zero, Render);
@@ -718,8 +725,8 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
     }
 
     /// <summary>
-    /// [S-21346] The bar's end: the mark, the state's longest words and the button where all of it leaves the name whole, else the button or
-    /// nothing, and the picture's plate says the state (false). Rolled up there is no picture: the mark stands always, in one room for every
+    /// [S-21346] The bar's end: the state's longest words (a warning's mark before them) and the button where all of it leaves the name whole; a narrower bar
+    /// has the state's mark in their place (a paused stream's Resume button says it), then the button alone (false: the words do not stand). Rolled up there is no picture: the mark stands always, in one room for every
     /// state, with the longest words that leave the name whole. Over a message (<paramref name="failed"/>) the name stands alone.
     /// </summary>
     private bool RenderBar(StreamState state, bool usable, IReadOnlyList<string> words, string held, bool failed)
@@ -727,22 +734,38 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         var up = RollUps.IsUp(_config.Head);
         var mark = StreamWords.Mark(state);
         var name = _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong);
-        var says = up || (!failed && StreamArrangement.BarSays(_area.Width, name, StreamMarkView.Wide(mark), _ruler.Wide(held, FamilyType.Caption)));
-        var button = !up && !failed && StreamArrangement.BarHasButton(_area.Width, name) ? Button(StreamWords.Button(state, usable)) : null;
+        var warns = mark == StreamMark.Warning;
+        var says = !failed && StreamArrangement.BarSays(_area.Width, name, warns ? StreamMarkView.Wide(mark) : 0, _ruler.Wide(held, FamilyType.Caption));
+        var marked = up || says || (!failed && mark != StreamMark.Pause && StreamArrangement.BarSays(_area.Width, name, StreamMarkView.Wide(mark), 0));
+        var button = !up && !failed && StreamArrangement.BarHasButton(_area.Width, name) ? StreamWords.Button(state, usable) : StreamButton.None;
 
         // Rolled up the chevron that opens the bar has its room before the words do.
-        var said = !says ? -1 : up
+        var said = up
             ? StreamArrangement.Longest(
                 [.. words.Select(w => _ruler.Wide(w, FamilyType.Caption))],
                 FamilySpace.Within(_area.Width) - name - (2 * HeadLayout.PartGap) - FamilyShape.Icon - FamilySpace.S2 - FamilyShape.LineButton)
-            : 0;
+            : says ? 0 : -1;
 
+        // The words say it alone; only a warning keeps its mark before them.
         _mark.Show(mark, held: up);
+        _mark.Visibility = up || !says || warns ? Visibility.Visible : Visibility.Collapsed;
         _words.Text = said < 0 ? string.Empty : words[said];
         _words.Visibility = said < 0 ? Visibility.Collapsed : Visibility.Visible;
-        _press.Child = button;
-        _trail.Want(_state, says);
-        _trail.Want(_press, button is not null);
+        if (_made != (button, Strings.Current))
+        {
+            // Made once, not on every tick of an age: a press on it is never lost.
+            _made = (button, Strings.Current);
+            _press.Child = Button(button);
+        }
+
+        if (_press.Child is Border tool)
+        {
+            // [S-22487] On a transparent card the glyph ends where the picture does.
+            ToolLine.Flush(tool, _bare);
+        }
+
+        _trail.Want(_state, marked);
+        _trail.Want(_press, _press.Child is not null);
         _trail.InvalidateMeasure();
         _frame.Head.InvalidateMeasure();
         return says && !up;
@@ -762,24 +785,6 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         StreamButton.Refresh => ToolLine.Button(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
         _ => null,
     };
-
-    /// <summary>[S-21345] The buttons over the picture; a narrow card keeps the state's own.</summary>
-    private Dictionary<StreamButton, PlateButton> Over(StreamState state, StreamButton asked)
-    {
-        var over = new Dictionary<StreamButton, PlateButton>();
-        foreach (var button in StreamWords.Over(state))
-        {
-            over[button] = button switch
-            {
-                StreamButton.Play => new PlateButton(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false)),
-                StreamButton.Pause => new PlateButton(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true)),
-                StreamButton.Rotate => new PlateButton(Glyphs.Rotate, VideoStreamStr.VideoStream_Rotate.Text(), Rotate),
-                _ => new PlateButton(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
-            } with { Main = button == asked };
-        }
-
-        return over;
-    }
 
     /// <summary>[S-1110] The words again; the picture is untouched.</summary>
     private void OnLanguage(Locale locale)

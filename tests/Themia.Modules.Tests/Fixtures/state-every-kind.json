@@ -485,7 +485,13 @@
           "scale": 1,
           "config": {
             "kind": "volume",
-            "allowControl": true
+            "allowControl": true,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {
@@ -878,7 +884,13 @@
             "rotation": 0,
             "outline": false,
             "outlineColor": "#FFFFFF",
-            "outlineWidth": 6
+            "outlineWidth": 6,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {
@@ -1254,7 +1266,13 @@
           "config": {
             "kind": "audioVisualizer",
             "style": "bars",
-            "hiddenParts": []
+            "hiddenParts": [],
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {
@@ -1535,7 +1553,13 @@
           "scale": 1,
           "config": {
             "kind": "brightness",
-            "screens": "All"
+            "screens": "All",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {

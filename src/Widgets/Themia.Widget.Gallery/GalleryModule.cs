@@ -31,7 +31,7 @@ public sealed class GalleryModule : IWidgetModule
         Label = GalleryStr.Widget_Gallery_Label.Local(),
         Description = GalleryStr.WidgetsA_Catalog_Gallery_Description.Local(),
         Glyph = Glyph,
-        Sizing = _ => GalleryPlan.Sizing,
+        Sizing = c => GalleryPlan.Sizing((GalleryConfig)c),
         Traits = WidgetTraits.None,
         Add = new(AddFolderId.Media, 1, 0),
     };

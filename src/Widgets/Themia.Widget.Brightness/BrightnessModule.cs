@@ -10,12 +10,13 @@ using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Brightness;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 
 [assembly: ThemiaWidget("brightness", typeof(BrightnessModule))]
 
 namespace Themia.Widget.Brightness;
 
-/// <summary>[S-4440] [S-21010] The display brightness: a slider at every size, one a screen on a larger card, the battery and night light under them. SPEC.md beside this file.</summary>
+/// <summary>[S-4440] [S-21010] The display brightness: one bar at every size, the level in the title bar. SPEC.md beside this file.</summary>
 public sealed class BrightnessModule : IWidgetModule
 {
     /// <summary>[S-2027] What a click on the card opens ([S-2000]).</summary>
@@ -32,7 +33,7 @@ public sealed class BrightnessModule : IWidgetModule
         Label = BrightnessStr.Panels_Brightness_Label.Local(),
         Description = BrightnessStr.Panels_Brightness_Desc.Local(),
         Glyph = Glyphs.Brightness,
-        Sizing = _ => WidgetSizing.Of(300, 60),
+        Sizing = static config => LevelLayout.Natural(((BrightnessConfig)config).Head),
         Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Devices, 1, 0),
     };

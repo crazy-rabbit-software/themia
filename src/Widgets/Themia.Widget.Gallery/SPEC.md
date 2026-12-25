@@ -16,10 +16,10 @@ lines, JSON context), `GalleryConfig.cs` (with its styles, fit and settings), `G
 source through its host, on the picture base: `PictureView`, root [S-18710]) with `.Layout.cs` (the frames, each a
 `PicturePart` with a `CropBox`, the decodes through `IWidgetHost.Gallery`, the sticker) and `.Commands.cs` (the slideshow's buttons, the menu, the keys,
 opening through its launcher),
-`GalleryPlan.cs` (where the pictures stand, pure), `StickerOutline.cs`
+`GalleryPlan.cs` (where the pictures stand and the sizing, pure), `StickerOutline.cs`
 (the outline from a second decode), `GalleryMenu.cs` (its properties-menu lines: the folder through the SDK's
 `PickFolder`, the picture file through `SettingsHost.OwnPicker`), `Preview/` (Debug renders:
-`--state sample|slideshow|grid|file|sticker|controls|nofolder|empty|missing|failed`, Windows' own wallpapers),
+`--state sample|slideshow|grid|file|sticker|nofolder|empty|missing|failed`, Windows' own wallpapers),
 `Localization/Locales/` (its own `GalleryStr`, 30 languages, its style names included). Tests:
 `Tests/GalleryLayoutTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's rules is
 the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
@@ -27,10 +27,14 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
 - **[S-760]** `Source` is a closed set: `Folder` (default), `File`, `Bing`. Folder uses `Path` +
   `Recursive`; File uses `FilePath`; Bing needs no setup. The properties menu shows only the lines the
   chosen source and style use ([S-778]).
-- **[S-21342]** **One picture** (`GalleryStyle.Slideshow`, the default): the picture on show fills the card, edge to edge in its corners. A
-  card over 2.4 times as wide as high (from 30 high) has it at the start at 16 : 9 of the height and the ones that follow in one row
+- **[S-22842]** **A title bar, and nothing on a picture** (WR-195): the title bar says what the pictures are of (the folder's name, "Photo of the day", else "Gallery"; the person's own title
+  first); a slideshow of more than one picture has "3 of 24" at its end and Previous, Pause or Resume, Next, Many pictures "24 pictures". Words and buttons
+  leave before the name is cut. Under it the pictures stand framed (root [S-22843]). With the title bar hidden, or in a card under 100 either way, they have the card to its edges and
+  nothing is ever drawn on them, under the pointer neither: the buttons' commands are the right-click menu's and the keys'. Tests `GalleryLayoutTests.S22842_`.
+- **[S-21342]** **One picture** (`GalleryStyle.Slideshow`, the default): the picture on show fills its room (the card's under the title bar). A
+  room over 2.4 times as wide as high (from 30 high) has it at the start at 16 : 9 of the height and the ones that follow in one row
   beside it; one over 1.7 times as high as wide (from 30 wide) has it on top as a square and the next ones under it. They share
-  what is left evenly, as many as come nearest a square (in a column 16 : 9); a folder with too few shares the card alike. A turn moves
+  what is left evenly, as many as come nearest a square (in a column 16 : 9); a folder with too few shares the room alike. A turn moves
   all of them on by one. Every cell has a picture, none stands twice, 4 apart, inner corners 4. A new gallery of either style is 300 × 200.
 - **[S-21343]** **Many pictures** (`GalleryStyle.Grid`): as many as the card holds up to **Pictures**, or all there are. The columns
   come from the width alone (2 from 98, 3 from 166, then one about every 100) and the rows from the height alone (2 from 86, 3 from
@@ -43,9 +47,8 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   ([S-762]). The slide time shows under Style for One picture only ([S-6074]).
 - **[S-767]** The plan (`GalleryPlan.For`) is one pure rule from the card's size, the config and how many pictures there are. A picture that
   fills its cell is cropped with its kept band's middle at 40 % of its height (root [S-21340]).
-- **[S-769]** The slideshow's buttons, with more than one picture: Previous, Pause or Resume, Next on the plate over the lower end corner of the picture on show, never on one that follows it in a strip or a column
-  (root [S-21341]), only while the pointer is over the card or it has the keyboard focus, also while paused; under 160 wide Pause alone,
-  and none where the plate would cover more than a third of the picture (a click still pauses). Pause is not persisted. `--state controls` draws it.
+- **[S-769]** The slideshow's buttons, with more than one picture: Previous, Pause or Resume, Next in the title bar ([S-22842]), always in sight there, never over a picture. Space
+  pauses too ([S-811]). Pause is not persisted.
 - **[S-20885]** **A sticker's outline is a share of the sticker** (`GalleryPlan.OutlineAt`): the width set is a new card's (200 on its
   shorter side), thinner in a smaller and wider in a larger one, at least 1; a picture smaller than its card is worked out
   at up to four times its pixels, so the outline is no staircase. Tests `GalleryLayoutTests.S20885_`.
@@ -57,8 +60,7 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   shuffled folder again); the layout is the style only ([S-1746]).
 - **[S-2760]** No words on a picture (user rule, [S-666]): no title, credit or file name under or
   over any picture, at any size, in any layout or source (slideshow included), and no hover tooltip
-  naming it (the photo of the day's credit tooltip, [S-3112], is the one exception); the freed height is the picture's. No card header names it ([S-12480]; a Header
-  widget of the person's own does, [S-9600]). The picture's name stays only as its screen-reader name. (`GalleryPlan`; tests
+  naming it (the photo of the day's credit tooltip, [S-3112], is the one exception); the freed height is the picture's. The title bar names the folder, never the picture ([S-22842]). The picture's name stays only as its screen-reader name. (`GalleryPlan`; tests
   `S2760_`.) Debug renders show real pictures with
   `--render widget Gallery … --state slideshow|grid|file` (Windows' own wallpapers).
 - **[S-776]** The one main picture (slideshow, file, photo of the day) has **no backing fill**, so a
@@ -104,5 +106,5 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
 
 Needs a manual pass: the widget on a live desktop ([S-769]..[S-773], [S-776], [S-777], [S-811]: a
 folder of real photos in both styles, a picture added and removed while shown, Bing's photo of the day
-online and offline, a sticker turned and outlined, the hover bar, the keys through the lease, opening a
+online and offline, a sticker turned and outlined, the title bar's buttons, the keys through the lease, opening a
 picture and its folder, the properties menu's folder and picture pickers), never in a render or a test.

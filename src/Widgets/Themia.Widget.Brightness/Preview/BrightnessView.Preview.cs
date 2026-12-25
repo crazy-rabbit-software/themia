@@ -29,7 +29,6 @@ internal sealed partial class BrightnessView : IWidgetPreviewState
             _ => _preview,
         };
 
-        _sample = SampleFacts;
         Lay();
         return Task.CompletedTask;
     }

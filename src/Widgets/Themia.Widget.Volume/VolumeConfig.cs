@@ -1,11 +1,12 @@
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Model;
 
 /// <summary>
 /// The master level of one output device, and whether this tile is allowed to move it.
-/// [S-21013] One look: its size alone decides what stands under the slider, so there is nothing to show or hide.
+/// [S-21013] One look: the mute button and the bar at every size, so there is nothing to show or hide but the title bar.
 /// <para>
 /// Reading is the widget's job; setting is opt-out rather than opt-in, because a volume tile you
 /// cannot drag is a strange thing to put on a desktop — but a surface that sits under every other
@@ -16,8 +17,11 @@ namespace Themia.Core.Model;
 /// poll for a setting to tune.
 /// </para>
 /// </summary>
-public sealed class VolumeConfig : WidgetConfig, IAudioOutput
+public sealed class VolumeConfig : WidgetConfig, IAudioOutput, IHeaded
 {
+    /// <summary>[S-22840] What its title bar remembers: shown, at the foot or hidden, as every widget's.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>[S-1221] The output device's endpoint id, or null to follow Windows' default output.</summary>
     public string? DeviceId { get; set; }
 
@@ -29,6 +33,7 @@ public sealed class VolumeConfig : WidgetConfig, IAudioOutput
 
     public override WidgetConfig Clone() => new VolumeConfig
     {
+        Head = Head.Clone(),
         DeviceId = DeviceId,
         DeviceName = DeviceName,
         AllowControl = AllowControl,
@@ -37,13 +42,15 @@ public sealed class VolumeConfig : WidgetConfig, IAudioOutput
     /// <summary>A blank id is "follow the default", stored as null so there is one way to say it.</summary>
     public override IReadOnlyList<string> Repair()
     {
+        var notes = new List<string>();
         if (DeviceId is not null && string.IsNullOrWhiteSpace(DeviceId))
         {
             DeviceId = null;
             DeviceName = null;
-            return ["volume device id was blank; following the default output"];
+            notes.Add("volume device id was blank; following the default output");
         }
 
-        return [];
+        notes.AddRange(RollUps.Repair(this, "volume"));
+        return notes;
     }
 }

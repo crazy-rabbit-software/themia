@@ -14,12 +14,13 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-21334] [S-21335] The audio visualizer's graph in one style: its shapes placed once per layout, and a frame that only writes
-/// numbers into them (a scale and an offset per bar, the curve's and the spokes' points). No layout pass and no allocation
-/// a frame, which is what lets it run at the capture rate on the UI thread for nothing. The accent and its wash, nothing else.
+/// numbers into them (an offset per bar, the curve's and the spokes' points). No layout pass and no allocation
+/// a frame, which is what lets it run at the capture rate on the UI thread for nothing. The accent, solid, nothing else.
 /// </summary>
 internal sealed partial class SpectrumCanvas : Canvas
 {
-    private const double Stroke = FamilyShape.Stroke;
+    /// <summary>The least a mark is drawn high: silence is a line, never nothing.</summary>
+    private const double Least = FamilyShape.Stroke;
 
     private readonly AudioVisualizerStyle _style;
     private readonly Brush _accent = Family.Brush(ColourRole.Accent);
@@ -28,22 +29,23 @@ internal sealed partial class SpectrumCanvas : Canvas
     private double _height;
     private int _marks;
 
-    // Bars: a wash and the line at its level, one of each a bar.
-    private readonly List<(Rectangle Wash, ScaleTransform Scale, Rectangle Line, TranslateTransform Rise)> _bars = [];
+    // Bars: each as high as the graph with round ends, moved down past the graph's foot, which cuts it: its top stays round at every level.
+    private readonly List<(Rectangle Bar, TranslateTransform Drop)> _bars = [];
+    private readonly RectangleGeometry _foot = new();
 
-    // The wave: the washed area and the line over it, on the same control points.
-    private readonly PathFigure _areaFigure = new() { IsClosed = true, IsFilled = true };
-    private readonly PathFigure _lineFigure = new() { IsClosed = false, IsFilled = false };
-    private readonly LineSegment _rise = new();
-    private readonly LineSegment _fall = new();
-    private readonly List<BezierSegment> _areaCurve = [];
-    private readonly List<BezierSegment> _lineCurve = [];
+    // The wave: one closed shape, its upper edge there and its lower one, the same mirrored, back.
+    private readonly PathFigure _shape = new() { IsClosed = true, IsFilled = true };
+    private readonly LineSegment _turn = new();
+    private readonly List<BezierSegment> _over = [];
+    private readonly List<BezierSegment> _under = [];
     private readonly double[] _heights = new double[Spectrum.Bands];
     private readonly (double X, double Y)[] _controls = new (double X, double Y)[3 * (Spectrum.Bands - 1)];
 
     // The ring: a figure of one line a spoke.
     private readonly PathGeometry _spokes = new();
     private readonly List<LineSegment> _ends = [];
+    private Path? _drawn;
+    private double _stroke;
 
     public SpectrumCanvas(AudioVisualizerStyle style)
     {
@@ -57,25 +59,18 @@ internal sealed partial class SpectrumCanvas : Canvas
         switch (style)
         {
             case AudioVisualizerStyle.Wave:
-                Children.Add(new Path { Fill = _accent, Opacity = FamilyShape.Wash, Data = new PathGeometry { Figures = { _areaFigure } } });
-                Children.Add(Line(new PathGeometry { Figures = { _lineFigure } }));
+                Children.Add(new Path { Fill = _accent, Data = new PathGeometry { Figures = { _shape } } });
                 break;
 
             case AudioVisualizerStyle.Ring:
-                Children.Add(Line(_spokes));
+                Children.Add(_drawn = new Path { Stroke = _accent, StrokeStartLineCap = PenLineCap.Round, StrokeEndLineCap = PenLineCap.Round, Data = _spokes });
+                break;
+
+            case AudioVisualizerStyle.Bars:
+                Clip = _foot;
                 break;
         }
     }
-
-    private Path Line(Geometry data) => new()
-    {
-        Stroke = _accent,
-        StrokeThickness = Stroke,
-        StrokeLineJoin = PenLineJoin.Round,
-        StrokeStartLineCap = PenLineCap.Round,
-        StrokeEndLineCap = PenLineCap.Round,
-        Data = data,
-    };
 
     /// <summary>Place the shapes for <paramref name="face"/>'s graph and draw <paramref name="bands"/> in them (empty: silence).</summary>
     public void Lay(VisualizerFace face, ReadOnlySpan<float> bands)
@@ -92,7 +87,7 @@ internal sealed partial class SpectrumCanvas : Canvas
                 LayBars(face.Gap);
                 break;
             case AudioVisualizerStyle.Ring:
-                LayRing();
+                LayRing(face.Stroke);
                 break;
         }
 
@@ -128,31 +123,28 @@ internal sealed partial class SpectrumCanvas : Canvas
     {
         while (_bars.Count < _marks)
         {
-            var scale = new ScaleTransform();
-            var rise = new TranslateTransform();
-            var wash = new Rectangle { Fill = _accent, Opacity = FamilyShape.Wash, RenderTransform = scale, RenderTransformOrigin = new Point(0, 1) };
-            var line = new Rectangle { Fill = _accent, Height = Stroke, RenderTransform = rise };
-            Children.Add(wash);
-            Children.Add(line);
-            _bars.Add((wash, scale, line, rise));
+            var drop = new TranslateTransform();
+            var bar = new Rectangle { Fill = _accent, RenderTransform = drop };
+            Children.Add(bar);
+            _bars.Add((bar, drop));
         }
 
         while (_bars.Count > _marks)
         {
-            var (wash, _, line, _) = _bars[^1];
-            Children.Remove(wash);
-            Children.Remove(line);
+            Children.Remove(_bars[^1].Bar);
             _bars.RemoveAt(_bars.Count - 1);
         }
 
+        _foot.Rect = new Windows.Foundation.Rect(0, 0, _width, _height);
         var thickness = Math.Max(0, (_width - (gap * (_marks - 1))) / _marks);
+        var round = Math.Min(FamilyShape.Stroke, thickness / 2);
         for (var i = 0; i < _bars.Count; i++)
         {
-            var (wash, _, line, _) = _bars[i];
-            wash.Width = line.Width = thickness;
-            wash.Height = _height;
-            SetLeft(wash, i * (thickness + gap));
-            SetLeft(line, i * (thickness + gap));
+            var bar = _bars[i].Bar;
+            bar.Width = thickness;
+            bar.Height = _height + round;
+            bar.RadiusX = bar.RadiusY = round;
+            SetLeft(bar, i * (thickness + gap));
         }
     }
 
@@ -160,65 +152,58 @@ internal sealed partial class SpectrumCanvas : Canvas
     {
         for (var i = 0; i < _bars.Count; i++)
         {
-            var tall = Math.Max(Stroke, levels[i] * _height);
-            _bars[i].Scale.ScaleY = tall / _height;
-            _bars[i].Rise.Y = _height - tall;
+            _bars[i].Drop.Y = _height - Math.Max(Math.Min(Least, _height), levels[i] * _height);
         }
     }
 
     private void LayWave()
     {
         var segments = _marks - 1;
-        while (_areaCurve.Count < segments)
+        while (_over.Count < segments)
         {
-            _areaCurve.Add(new BezierSegment());
-            _lineCurve.Add(new BezierSegment());
+            _over.Add(new BezierSegment());
+            _under.Add(new BezierSegment());
         }
 
-        _areaFigure.Segments.Clear();
-        _lineFigure.Segments.Clear();
-        _areaFigure.Segments.Add(_rise);
+        _shape.Segments.Clear();
         for (var i = 0; i < segments; i++)
         {
-            _areaFigure.Segments.Add(_areaCurve[i]);
-            _lineFigure.Segments.Add(_lineCurve[i]);
+            _shape.Segments.Add(_over[i]);
         }
 
-        _areaFigure.Segments.Add(_fall);
+        _shape.Segments.Add(_turn);
+        for (var i = segments - 1; i >= 0; i--)
+        {
+            _shape.Segments.Add(_under[i]);
+        }
     }
 
     private void DrawWave(ReadOnlySpan<float> levels)
     {
-        // The line's own half is kept inside the box, so no peak is cut flat and silence is a whole line.
-        var room = Math.Max(0, _height - Stroke);
+        // Heights over the middle; the lower edge is the same under it.
+        var (half, least) = (_height / 2, Math.Min(Least, _height) / 2);
         for (var i = 0; i < _marks; i++)
         {
-            _heights[i] = (Stroke / 2) + (room * levels[i]);
+            _heights[i] = least + ((half - least) * levels[i]);
         }
 
-        VisualizerBands.Wave(_heights.AsSpan(0, _marks), _width, _height - (Stroke / 2), _controls);
-        var start = At(0, _heights[0]);
-        _areaFigure.StartPoint = At(0, 0);
-        _rise.Point = start;
-        _lineFigure.StartPoint = start;
+        VisualizerBands.Wave(_heights.AsSpan(0, _marks), _width, half, _controls);
+        _shape.StartPoint = new Point(0, half - _heights[0]);
         for (var i = 0; i < _marks - 1; i++)
         {
-            var (area, line) = (_areaCurve[i], _lineCurve[i]);
-            area.Point1 = line.Point1 = At(_controls[3 * i]);
-            area.Point2 = line.Point2 = At(_controls[(3 * i) + 1]);
-            area.Point3 = line.Point3 = At(_controls[(3 * i) + 2]);
+            var (one, two, end) = (_controls[3 * i], _controls[(3 * i) + 1], _controls[(3 * i) + 2]);
+            var (over, under) = (_over[i], _under[i]);
+            (over.Point1, over.Point2, over.Point3) = (new(one.X, half - one.Y), new(two.X, half - two.Y), new(end.X, half - end.Y));
+            var back = i == 0 ? new Point(0, half + _heights[0]) : new Point(_controls[(3 * i) - 1].X, half + _controls[(3 * i) - 1].Y);
+            (under.Point1, under.Point2, under.Point3) = (new(two.X, half + two.Y), new(one.X, half + one.Y), back);
         }
 
-        _fall.Point = At(_width, 0);
+        _turn.Point = new Point(_width, half + _heights[_marks - 1]);
     }
 
-    private Point At((double X, double Y) point) => At(point.X, point.Y);
-
-    /// <summary>A point <paramref name="up"/> over the graph's foot.</summary>
-    private Point At(double x, double up) => new(x, _height - up);
-
-    private void LayRing()
+    private void LayRing(double stroke)
     {
+        _drawn!.StrokeThickness = _stroke = stroke;
         while (_ends.Count < _marks)
         {
             var end = new LineSegment();
@@ -236,7 +221,7 @@ internal sealed partial class SpectrumCanvas : Canvas
     private void DrawRing(ReadOnlySpan<float> levels)
     {
         var centre = _width / 2;
-        var outer = Math.Max(0, centre - (Stroke / 2));
+        var outer = Math.Max(0, centre - (_stroke / 2));
         var inner = outer / 2;
         for (var i = 0; i < _marks; i++)
         {

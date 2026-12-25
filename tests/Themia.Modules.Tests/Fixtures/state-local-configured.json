@@ -284,7 +284,13 @@
             "rotation": 0,
             "outline": false,
             "outlineColor": "#FFFFFF",
-            "outlineWidth": 6
+            "outlineWidth": 6,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {
@@ -315,7 +321,13 @@
             "rotation": -12,
             "outline": true,
             "outlineColor": "#FFCC00",
-            "outlineWidth": 8
+            "outlineWidth": 8,
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            }
           }
         },
         {

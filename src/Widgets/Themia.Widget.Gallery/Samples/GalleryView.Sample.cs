@@ -35,7 +35,8 @@ internal sealed partial class GalleryView : IWidgetSample
         // and only the decoding goes through the gallery service.
         _watch?.Dispose();
         _watch = null;
-        _config = new GalleryConfig { Source = source, Style = layout, Path = folder, FilePath = paths.FirstOrDefault() ?? string.Empty, Shuffle = false };
+        _resolved = FolderPath.Validate(folder);
+        _config = new GalleryConfig { Head = _config.Head, Source = source, Style = layout, Path = folder, FilePath = paths.FirstOrDefault() ?? string.Empty, Shuffle = false };
         _scan = new GalleryScan(paths.Count == 0 ? GalleryStatus.NoImages : GalleryStatus.Ok, paths);
 
         Select(keepPath: null, index: 0);

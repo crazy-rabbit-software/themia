@@ -1,6 +1,6 @@
 # Volume
 
-The module `volume` ([S-6911]): an output device's volume: its level, its slider and its mute, and where it is large enough its outputs and what is playing. Its tags are this file's alone;
+The module `volume` ([S-6911]): an output device's volume: its level as one thick bar, and its mute. Its tags are this file's alone;
 the root `SPEC.md` holds the host's sections and what the audio widgets share: the Core Audio worker
 ([S-440], [S-1220], the host's `CoreAudio` behind `IWidgetHost.Audio`), the device choice ([S-1221],
 [S-1222], the shared `AudioDeviceLine`), previews never writing ([S-1233]), and the slider's rules, the
@@ -9,24 +9,19 @@ SDK's `VolumeRules` and `AudioRules` with their root tags ([S-1226] the keys, [S
 
 Owning files: everything in this folder: `VolumeModule.cs` (descriptor, view factory, menu lines,
 JSON context), `VolumeConfig.cs` (the device and whether it may set the level), `VolumeCard.cs` (what
-its card shows at a size, pure), `VolumeView.cs` (that card drawn by the SDK's `LevelCardView` over the shared `AudioFeed`), `VolumeMenu.cs` (its properties-menu lines), `Localization/Locales/`
+it says and how far its bar is, pure), `VolumeView.cs` (the SDK's `LevelBar` under its title bar, over the shared `AudioFeed`), `VolumeMenu.cs` (its properties-menu lines), `Localization/Locales/`
 (its own `VolumeStr`, 30 languages). Tests: its device choice beside the mixer's is the module host's
 `AudioHostTests`, its menu `Tests/VolumeMenuTests.cs`, its card `Tests/VolumeCardTests.cs`.
 
-- **[S-2730]** Its controls: a mute button (glyph by level, crossed out while muted) and the 0..100 slider. No level meter. Options
-  ([S-2734]): output device and "Allow changes". Renders `--state sample|one|quiet|zero|full|muted|fixed|unavailable|missing|pending`.
-- **[S-21013]** **The level's card** (root [S-21007], Brightness's pair; owner, 2026-12-23: a card says what its size has room for; no
-  Style any more): a new one is 300 x 60, "Volume 62 %" with the output it is of, the mute at the end, the slider under them, the slider in
-  the same place as Brightness's. Muted it says "Muted" and "Back to 62 %" and its slider stands at that level in the tertiary colour;
-  dragged, it is heard again. Without "Allow changes" a bar stands in the slider's place, there is no button and no output is pressed.
-  From 600 wide the slider and the mute stand in the left half whether or not an app plays; the right one is what plays, empty while nothing does.
-  A saved `style` is no property any more and is passed over. Tests `VolumeCardTests.S21013_`.
-- **[S-21014]** **The outputs** (only those of the audio snapshot): from two on, rows under the line from 300 x 120 (a block's from 200 x 160),
-  the one in use first with a filled ring, at most four; a press makes one Windows' default as the settings do ([S-1222]). The line says
-  no output then: the row does. Tests `VolumeCardTests.S21014_`.
-- **[S-21015]** **What is playing** (root [S-21004]): one row, "Playing", under all the outputs a card lists; where three apps or all of them fit, a row an
-  app with its icon (no lead column where no app's icon is known) and its level as a bar that is only read, under the caption "Playing now" ("7 apps playing" where not all have a row); from 600 wide in the right half. With one
-  output the line says how many play. The apps are read only by a card that has room to say them. Tests `VolumeCardTests.S21015_`.
+- **[S-2730]** Its controls: a mute button (glyph by level, crossed out while muted) and the 0..100 bar. No level meter. Options
+  ([S-2734]): output device and "Allow changes".
+- **[S-21013]** **In the system widgets' style** (WR-195, root [S-22840], Brightness's pair): the title bar says "Volume" and "62%" at its end,
+  the body is the mute and the one thick bar, which is dragged. A new one is 300 x 60; a larger one is the same one larger, with nothing more
+  on it: the output, the list of outputs and the apps that play are Windows' page's and the Mixer's. Muted the title bar says "Muted" and the bar
+  stands grey at the level it goes back to; dragged, it is heard again. Without "Allow changes" the bar is only read and there is no button.
+  With the title bar hidden the bar and its button have the card. A saved `style` is no property any more and is passed over. Tests
+  `VolumeCardTests.S21013_`.
+- [S-21014] (the outputs as rows) and [S-21015] (what is playing) retired by [S-21013]: a level's card says its level.
 - **[S-21016]** **No level** (none connected, the chosen one gone, Core Audio not answering): the message base (root [S-18670]) in place of the card, in the
   Mixer's words ("No output device", "No output"; "Dock is not connected", "Not connected"; "Sound is not available", "Not available"; `VolumeCard.State`), "Volume: " before the sentence where the card has the room. Until Core Audio first answers the figure is "--". Tests
   `VolumeCardTests.S21016_`.
