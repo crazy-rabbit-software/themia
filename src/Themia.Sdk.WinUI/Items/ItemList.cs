@@ -101,6 +101,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
     /// <summary>Delete on the item under the keyboard cursor (a drive's Eject, a dismissal); null: the key is not this list's.</summary>
     public Action<Item>? Deleted { get; set; }
 
+    /// <summary>[S-7020] Ctrl+C on the item under the keyboard cursor (its first copy); null: the key is not this list's.</summary>
+    public Action<Item>? Copied { get; set; }
+
     /// <summary>A picture only the widget draws for a lead with a key (an app's icon, a contact's photo).</summary>
     public Func<ItemLead, double, FrameworkElement?>? Lead { get; set; }
 
@@ -946,6 +949,9 @@ public sealed partial class ItemList : Panel, IStatusRoom
                 return ItemMenu.Open(_views[_cursor], menu(_items[_cursor]));
             case WidgetKey.Delete when _cursor >= 0 && Deleted is { } deleted:
                 deleted(_items[_cursor]);
+                return true;
+            case WidgetKey.Copy when _cursor >= 0 && Copied is { } copied:
+                copied(_items[_cursor]);
                 return true;
             case WidgetKey.Escape:
                 MoveCursor(-1);
