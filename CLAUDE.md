@@ -126,6 +126,8 @@ python scripts/own-desktop.py <log> <timeout s> Themia.exe --check full-screen <
 Themia.exe --check layout-cycle <out.txt> [--part known|kinds|mixed|gallery|rescue] [--scale 1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]
            # no layout goes round without end: cards at every size, state and scale, and the gallery in use; a finding names its seed [S-23861]; rescue: one put
            # there on purpose stops its widget alone [S-23862], and one in the frame itself is noticed [S-23863]
+Themia.exe --check resources <out.txt> [--part rest|edit|switch|gallery|cpu] [--covered|--away]   # memory by owner, processor time and
+           # wake-ups of two full 4K desktops, against budgets on the published build (publish.ps1 first), about a minute a part [S-23900]
 Themia.exe --check switch|startup|drop|ui-bench|clock-style|desktop-items|desktop-menu …   # the rest: --render list says each
 Themia.exe --render gallery <outDir> [--theme light|dark] [--category Id] [--edit] [--width w --height h] [--displays WxH,..] [--wallpaper <picture>] [--raster 100]
            # the widget gallery: every tab, searches, a widget clicked, several picked, a drag; the icon gallery (-icons*)

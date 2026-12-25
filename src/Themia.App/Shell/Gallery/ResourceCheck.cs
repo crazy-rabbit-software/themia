@@ -16,8 +16,8 @@ namespace Themia.App.Shell.Gallery;
 /// [S-23900]..[S-23903] Debug only: <c>Themia.exe --check resources &lt;out.txt&gt; [--part rest|edit|switch|gallery|cpu]</c>. What Themia
 /// costs while it runs in the background: a real host with a surface on each of two stand-in displays of 3840x2160, a full
 /// desktop on each, the wallpaper behind them. The memory by owner and the graphics memory, at rest and after edit mode, view
-/// switches and the gallery; the processor time and the wake-ups of every thread over a minute of nothing. Nothing is
-/// collected by force: what is measured is what the app would hold.
+/// switches and the gallery; the processor time and the wake-ups of every thread over a minute in which nobody touches it.
+/// Nothing is collected by force before a figure is judged: what is measured is what the app would hold.
 /// </summary>
 internal static class ResourceCheck
 {
@@ -25,6 +25,15 @@ internal static class ResourceCheck
     private const string LeftId = "resource-check-left";
     private const string RightId = "resource-check-right";
     private const double Mb = 1024.0 * 1024.0;
+
+    /// <summary>
+    /// [S-23903] What each part may hold in private memory (MB): at rest, and half a minute after what it does. Measured on the published
+    /// build and a tenth or so over that; a figure over its budget is a leak or a new cost to find, not a number to raise.
+    /// </summary>
+    private static readonly Dictionary<string, int> MemoryBudgets = new() { ["rest"] = 235, ["edit"] = 245, ["switch"] = 270, ["gallery"] = 300 };
+
+    /// <summary>[S-23903] The processor's budgets: milliseconds a minute and wake-ups a second (about 125 of those are the graphics driver's own).</summary>
+    private static readonly Dictionary<string, (int Ms, int Wakes)> CpuBudgets = new() { ["in sight"] = (3200, 300), ["covered by a window"] = (1300, 250), ["nobody at the PC"] = (300, 180) };
 
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
@@ -44,7 +53,10 @@ internal static class ResourceCheck
         """,
         RunAsync);
 
-    private sealed record Options(string Part, int Seconds, IReadOnlyList<string>? Widgets, int Icons, string? Wallpaper, bool Detail, string? Unseen);
+    /// <summary>Whether this is the published build: one that runs from its assemblies has them beside it.</summary>
+    private static bool Published => !File.Exists(Path.Combine(AppContext.BaseDirectory, "Themia.dll"));
+
+    private sealed record Options(string Part, int Seconds, IReadOnlyList<string>? Widgets, int Icons, string? Wallpaper, bool Detail, string? Unseen, bool Judged);
 
     private static async Task<int> RunAsync(RenderRun run)
     {
@@ -60,7 +72,8 @@ internal static class ResourceCheck
             Whole(run, "--icons", 40),
             wallpaper == "none" || !File.Exists(wallpaper) ? null : wallpaper,
             run.Has("--detail"),
-            run.Has("--covered") ? "--covered" : run.Has("--away") ? "--away" : null);
+            run.Has("--covered") ? "--covered" : run.Has("--away") ? "--away" : null,
+            Published && !run.Has("--smooth") && !run.Has("--glass") && run.Option("--widgets") is null && run.Option("--icons") is null && run.Option("--wallpaper") is null);
 
         var report = new CheckReport(Scope, run.PathArg(0));
         StandInDesktop? desk = null;
@@ -92,7 +105,11 @@ internal static class ResourceCheck
             // a timing, not a wait: what the start loads (icons, first readings) is in and let go.
             await Task.Delay(8000).ConfigureAwait(true);
             report.Say($"{left.Design.Widgets.Count} and {right.Design.Widgets.Count} widgets, wallpaper {(options.Wallpaper is null ? "none" : "on")}, {ProcessThreads.CyclesPerMs / 1000:0} MHz");
-            Say(report, "at rest", options);
+            Say(report, "at rest", options, "rest");
+            if (!options.Judged)
+            {
+                report.Say("no budget: they are the published build's, on the check's own desktop");
+            }
 
             switch (options.Part)
             {
@@ -112,7 +129,7 @@ internal static class ResourceCheck
                         await Task.Delay(1500).ConfigureAwait(true);
                     }
 
-                    await SettledAsync(report, "after edit mode, three times", options).ConfigureAwait(true);
+                    await SettledAsync(report, "after edit mode, three times", options, "edit").ConfigureAwait(true);
                     break;
                 case "switch":
                     for (var i = 1; i <= 10; i++)
@@ -121,7 +138,7 @@ internal static class ResourceCheck
                         await Task.Delay(1500).ConfigureAwait(true);
                     }
 
-                    await SettledAsync(report, "after ten view switches", options).ConfigureAwait(true);
+                    await SettledAsync(report, "after ten view switches", options, "switch").ConfigureAwait(true);
                     break;
                 case "gallery":
                     desk.Host.SetEditMode(true);
@@ -130,13 +147,12 @@ internal static class ResourceCheck
                     await Task.Delay(8000).ConfigureAwait(true);
                     Say(report, "the widget gallery open", options);
                     desk.Host.SetEditMode(false);
-                    await SettledAsync(report, "after the widget gallery", options).ConfigureAwait(true);
+                    await SettledAsync(report, "after the widget gallery", options, "gallery").ConfigureAwait(true);
                     break;
                 case "cpu":
                     desk.Host.CoveredForCheck = options.Unseen == "--covered";
                     desk.Host.AwayForCheck(options.Unseen == "--away");
-                    report.Say(options.Unseen switch { "--covered" => "covered by a window", "--away" => "nobody at the PC", _ => "in sight" });
-                    await CpuAsync(report, options).ConfigureAwait(true);
+                    await CpuAsync(report, options, options.Unseen switch { "--covered" => "covered by a window", "--away" => "nobody at the PC", _ => "in sight" }).ConfigureAwait(true);
                     break;
                 default:
                     throw run.Usage($"--part {options.Part}: rest, edit, switch, gallery or cpu");
@@ -166,15 +182,15 @@ internal static class ResourceCheck
     }
 
     /// <summary>What is held a moment after, and half a minute later: what is let go only when the app rests is let go by then.</summary>
-    private static async Task SettledAsync(CheckReport report, string what, Options options)
+    private static async Task SettledAsync(CheckReport report, string what, Options options, string budget)
     {
         await Task.Delay(3000).ConfigureAwait(true);
         Say(report, what, options);
         await Task.Delay(30_000).ConfigureAwait(true);
-        Say(report, $"{what}, 30 s later", options);
+        Say(report, $"{what}, 30 s later", options, budget);
     }
 
-    private static void Say(CheckReport report, string what, Options options)
+    private static void Say(CheckReport report, string what, Options options, string? budget = null)
     {
         using var process = Process.GetCurrentProcess();
         var shares = NativeHeaps.Read();
@@ -186,6 +202,12 @@ internal static class ResourceCheck
         if (options.Detail)
         {
             report.Say($"    largest (committed/reserved MB): {shares.Largest}");
+            report.Say("    threads: " + string.Join(", ", ProcessThreads.Between(ProcessThreads.Read(), ProcessThreads.Read()).GroupBy(w => w.Name).OrderByDescending(g => g.Count()).Take(12).Select(g => $"{g.Key} x{g.Count()}")));
+        }
+
+        if (budget is not null && options.Judged)
+        {
+            report.Expect(process.PrivateMemorySize64 <= MemoryBudgets[budget] * Mb, $"{what}: {process.PrivateMemorySize64 / Mb:0} MB of {MemoryBudgets[budget]}");
         }
     }
 
@@ -206,7 +228,7 @@ internal static class ResourceCheck
     }
 
     /// <summary>[S-23901] The processor at rest: every thread's time and wake-ups, and the frames drawn.</summary>
-    private static async Task CpuAsync(CheckReport report, Options options)
+    private static async Task CpuAsync(CheckReport report, Options options, string what)
     {
         var frames = 0;
         void OnRendered(object? sender, RenderedEventArgs args) => frames++;
@@ -223,10 +245,16 @@ internal static class ResourceCheck
         var work = ProcessThreads.Between(before, ProcessThreads.Read());
         var perMinute = 60 / seconds;
         var ms = work.Sum(w => w.Ms) * perMinute;
-        report.Say($"the processor over {seconds:0} s: {ms:0} ms a minute ({ms / 600:0.00} % of one core), {work.Sum(w => w.Wakes) / seconds:0} wake-ups a second, {work.Count(w => w.Wakes > 0)} of {work.Count} threads woke, {frames / seconds:0.0} frames a second, {(GC.GetTotalAllocatedBytes() - allocated) / Mb * perMinute:0.0} MB allocated and {(GC.CollectionCount(0) - collections) * perMinute:0.0} collections a minute");
+        report.Say($"{what}, the processor over {seconds:0} s: {ms:0} ms a minute ({ms / 600:0.00} % of one core), {work.Sum(w => w.Wakes) / seconds:0} wake-ups a second, {work.Count(w => w.Wakes > 0)} of {work.Count} threads woke, {frames / seconds:0.0} frames a second, {(GC.GetTotalAllocatedBytes() - allocated) / Mb * perMinute:0.0} MB allocated and {(GC.CollectionCount(0) - collections) * perMinute:0.0} collections a minute");
         foreach (var w in work.Where(w => w.Wakes > 0).Take(options.Detail ? 100 : 8))
         {
             report.Say($"    {w.Ms * perMinute,7:0} ms a minute, {w.Wakes / seconds,6:0.0} wake-ups a second  {w.Name}");
+        }
+
+        if (options.Judged)
+        {
+            var (time, wakes) = CpuBudgets[what];
+            report.Expect(ms <= time && work.Sum(w => w.Wakes) / seconds <= wakes, $"{what}: {ms:0} ms a minute of {time}, {work.Sum(w => w.Wakes) / seconds:0} wake-ups a second of {wakes}");
         }
 
         if (options.Detail)
