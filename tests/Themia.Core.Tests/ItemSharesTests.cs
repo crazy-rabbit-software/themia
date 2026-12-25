@@ -44,8 +44,32 @@ public sealed class ItemSharesTests
             }
         }
 
+        // On every scale of a display the boxes touch to the pixel.
+        foreach (var (style, raster) in from s in new[] { ItemStyle.Cells, ItemStyle.Columns } from r in new[] { 1, 1.25, 1.5, 1.75, 2, 2.5 } select (s, r))
+        {
+            for (var width = 100.0; width <= 800; width += 10)
+            {
+                for (var across = 2; across <= ItemShares.Fit(style, width, 12); across++)
+                {
+                    var slots = Enumerable.Range(0, across).Select(i => ItemShares.Slot(style, i, across, width, 0, raster)).ToList();
+                    Assert.All(slots.Zip(slots.Skip(1)), p => Assert.Equal(p.First.X + p.First.Width, p.Second.X, 6));
+                }
+            }
+        }
+
         Assert.Equal((2, 3), (ItemShares.Fit(ItemStyle.Cells, 200, 6), ItemShares.Fit(ItemStyle.Cells, 300, 6)));
         Assert.Equal((4, 6), (ItemShares.Fit(ItemStyle.Columns, 200, 6), ItemShares.Fit(ItemStyle.Columns, 300, 6)));
+    }
+
+    /// <summary>Before, "Surface Slim Pen 2" in a card 399 or 400 wide at 150 % was measured and arranged in turns until the layout failed.</summary>
+    [Fact]
+    public void S22716_an_item_is_measured_in_the_box_it_was_arranged_in_where_only_the_rounding_differs()
+    {
+        Assert.True(ItemShares.Settled(102, 70, 102.66666412353516, 70));
+        Assert.True(ItemShares.Settled(110, 70, 111.33333587646484, 70)); // cut by two panels, a pixel each
+        Assert.False(ItemShares.Settled(102, 70, 0, 0));
+        Assert.False(ItemShares.Settled(102, 70, 112, 70));
+        Assert.False(ItemShares.Settled(102, 70, 102, 60));
     }
 
     [Theory]

@@ -1,6 +1,7 @@
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Bases.Message;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
@@ -174,6 +175,18 @@ public static partial class MeterLayout
         private bool Solo => !f.Bare && MeterSize.Alone(f, room);
 
         public void Draw()
+        {
+            Place();
+
+            // [S-22709] WR-10: a card too small for the reason says that there is no reading, never nothing.
+            if (f.Bare && Parts.Count == 0 && room.Bar <= 0)
+            {
+                var step = Wide(MessageLayout.Unsaid, MeterStep.Caption) <= _w && MeterSteps.Line(MeterStep.Caption) <= _h ? MeterStep.Caption : MeterStep.Least;
+                Text(MessageLayout.Unsaid, step, Quiet, Math.Max(0, Math.Floor((_w - Wide(MessageLayout.Unsaid, step)) / 2)), Math.Max(0, Math.Floor((_h - MeterSteps.Line(step)) / 2)));
+            }
+        }
+
+        private void Place()
         {
             // [S-22608] A graph never has a text on it or beside it: the title bar says the figures, else nothing does. Without a reading the reason stands there.
             if (Solo)

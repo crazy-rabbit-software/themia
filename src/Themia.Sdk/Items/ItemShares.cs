@@ -82,10 +82,23 @@ public static class ItemShares
         var gap = style == ItemStyle.Columns ? ColumnGap : CellGap;
         var part = Math.Max(0, (width - (2 * inset) - ((across - 1) * gap)) / across);
         var x = inset + (at * (part + gap));
-        var left = at == 0 ? 0 : ItemSize.OnPixels(x - (gap / 2), raster);
-        var right = at == across - 1 ? width : ItemSize.OnPixels(x + part + (gap / 2), raster);
+        // One item's right edge is the next one's left, from the same sum: two sums can round to two pixels.
+        double Edge(int n) => n <= 0 ? 0 : n >= across ? width : ItemSize.OnPixels(inset + (n * (part + gap)) - (gap / 2), raster);
+        var (left, right) = (Edge(at), Edge(at + 1));
         return new ItemPlace(0, left, 0, right - left, 0) { Start = x - left, End = right - x - part };
     }
+
+    /// <summary>
+    /// [S-22716] Whether the box an item is measured in is the one it was arranged in last but for Windows' rounding: a box 102.67 wide is 153.99999
+    /// pixels at 150 %, which the measure cuts to 102 and the arrange does not. It is then measured in the arranged one. Else a name that fits only
+    /// the wider is trimmed by the one and whole in the other, each asks for the other again, and the layout fails.
+    /// A real change of the size settles in one more pass.
+    /// </summary>
+    public static bool Settled(double width, double height, double arrangedWidth, double arrangedHeight)
+        => arrangedWidth > 0 && arrangedHeight > 0 && Math.Abs(width - arrangedWidth) < RoundingMost && Math.Abs(height - arrangedHeight) < RoundingMost;
+
+    /// <summary>Over what the rounding takes: a device pixel in each of the panels round an item, 2 at 100 %; under the 10 a card is resized by.</summary>
+    private const double RoundingMost = 4;
 
     /// <summary>[S-22703] Where the parts of <paramref name="item"/> stand in a box of its list.</summary>
     /// <param name="start">What the box keeps free at its start (<see cref="ItemPlace.Start"/>).</param>

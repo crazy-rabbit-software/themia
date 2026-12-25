@@ -142,6 +142,12 @@ internal static class ItemDump
                     w.WriteBoolean("cell", true);
                 }
 
+                // [S-22702] Items that share the card's width are alike in what they draw: the outer boxes run on to the card's edge.
+                if (item is Themia.Sdk.WinUI.Items.ItemView { DrawnWidth: { } drawnWide })
+                {
+                    w.WriteNumber("dw", Math.Round(drawnWide, 2));
+                }
+
                 // [S-20606] An item on a ground of its own: on a Transparent card its edge is what lines up, not its text.
                 if (Grounded(item))
                 {
@@ -652,7 +658,7 @@ internal static class ItemDump
     }
 
     /// <summary>The items and the free ink under <paramref name="node"/>, each as it shows inside <paramref name="clip"/> (card coordinates).</summary>
-    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages)
+    private static void Walk(UIElement card, DependencyObject node, Rect clip, bool insideItem, List<(FrameworkElement, Rect, bool)> items, List<(FrameworkElement, Rect)> ink, List<(FrameworkElement, Rect)> texts, List<Rect> plots, List<Rect> pictures, List<Rect> fields, List<Rect> marks, List<Rect> cuts, List<Rect> heads, List<(FrameworkElement, Rect)> holds, List<(MessageView, Rect)> messages, bool inRow = false)
     {
         if (node is UIElement { Visibility: not Visibility.Visible } || node is UIElement { Opacity: <= 0 })
         {
@@ -669,7 +675,8 @@ internal static class ItemDump
 
             // A curve its owner laid out on the chart's parts (the forecast's, over its day columns) is no plot of its own;
             // a plot drawn off the chart (the screen-time chart's bars) is marked one.
-            if (fe is Chart { Model.Laid: false } || PlotMark.IsPlot(fe))
+            // [S-22708] Nor is the small graph in a row of a list (an adapter's): the row's rules hold it.
+            if (!inRow && (fe is Chart { Model.Laid: false } || PlotMark.IsPlot(fe)))
             {
                 plots.Add(shown.Value);
             }
@@ -709,6 +716,7 @@ internal static class ItemDump
                 cuts.Add(shown.Value);
             }
 
+            inRow |= fe is Themia.Sdk.WinUI.Items.ItemView { Arrangement: Themia.Sdk.Items.ItemStyle.ChartRows };
             if (!insideItem && ItemMark.IsItem(fe))
             {
                 var cut = shown.Value.Width < box.Width - 0.5 || shown.Value.Height < box.Height - 0.5;
@@ -734,7 +742,7 @@ internal static class ItemDump
         var n = VisualTreeHelper.GetChildrenCount(node);
         for (var i = 0; i < n; i++)
         {
-            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages);
+            Walk(card, VisualTreeHelper.GetChild(node, i), clip, insideItem, items, ink, texts, plots, pictures, fields, marks, cuts, heads, holds, messages, inRow);
         }
     }
 

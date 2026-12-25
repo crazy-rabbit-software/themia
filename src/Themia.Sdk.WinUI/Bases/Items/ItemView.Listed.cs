@@ -202,6 +202,9 @@ public sealed partial class ItemView
 
     private (double Start, double End) _sides;
 
+    /// <summary>[S-22702] How wide it draws in its box where items share the card's width: what is alike of them, as the outer boxes run on to the card's edge; null for any other.</summary>
+    public double? DrawnWidth => ItemShares.Shares(_style) ? Math.Max(0, ActualWidth - _sides.Start - _sides.End) : null;
+
     private void Relay()
     {
         _rowLay = null;
@@ -467,17 +470,21 @@ internal sealed partial class ItemRowPanel(ItemView item) : Panel
     /// <summary>The box standing in for the name while it is renamed.</summary>
     public FrameworkElement? StandIn => item.Foreign(Children);
 
+    /// <summary>[S-22716] The box it was arranged in last (<see cref="ItemShares.Settled"/>).</summary>
+    private Size _arranged;
+
     protected override Size MeasureOverride(Size availableSize)
     {
         var size = new Size(
             double.IsFinite(availableSize.Width) ? availableSize.Width : ItemLayout.NaturalWidth,
             double.IsFinite(availableSize.Height) ? availableSize.Height : ItemLayout.RowNatural(ItemDensities.Of(item.Arrangement)));
-        Lay(item.LayIn(size), arrange: false);
+        Lay(item.LayIn(ItemShares.Settled(size.Width, size.Height, _arranged.Width, _arranged.Height) ? _arranged : size), arrange: false);
         return size;
     }
 
     protected override Size ArrangeOverride(Size finalSize)
     {
+        _arranged = finalSize;
         Lay(item.LayIn(finalSize), arrange: true);
         return finalSize;
     }

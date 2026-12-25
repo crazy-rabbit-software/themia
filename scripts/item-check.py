@@ -244,7 +244,8 @@ def judge_row(items, card, found, line=None, sliver=0.0):
         if abs(d) > TOL:
             found.append(f"WR-2 {'gap' if d > 0 else 'overlap'} of {abs(d):.1f} between items{line or ''}")
             break
-    sizes = [full_w(i) for i in items]
+    # [S-22702] Items that share the card's width: what each draws is alike, the outer boxes run on to the card's edge.
+    sizes = [i['dw'] if 'dw' in i else full_w(i) for i in items]
     if max(sizes) - min(sizes) > PX:
         found.append(f"WR-6 items unlike: {min(sizes):.1f}..{max(sizes):.1f} wide{line or ''}")
     cut(items, card, found, 'row')
