@@ -332,8 +332,8 @@ public static partial class DesktopFences
     }
 
     /// <summary>
-    /// [S-20461] [S-20462] The rolled-up fence, or one open for now, the pointer at (<paramref name="x"/>, <paramref name="y"/>) is on as
-    /// it stands, and whether it is on its title bar: what a held icon there lights and, with Open on hover, opens. The topmost;
+    /// [S-20461] The rolled-up fence, or one open for now, the pointer at (<paramref name="x"/>, <paramref name="y"/>) is on as
+    /// it stands, and whether it is on its title bar: what a held icon there lights. The topmost;
     /// null for none, for one <paramref name="moving"/> carries and for one that takes no icon now.
     /// </summary>
     public static (FenceOn Fence, bool OnHead)? RolledUnder(FenceIndex fences, double x, double y, ScreenMetrics screen, IReadOnlySet<string> moving, IReadOnlySet<string>? searched = null)

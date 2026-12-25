@@ -2,6 +2,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Widget.Stock.Tests;
@@ -60,46 +61,34 @@ public sealed class StockRateTests
         Assert.Empty(Rate().Repair());
     }
 
-    private static StockFacts Facts(double[] history)
+    private static MeterFacts Facts(double[] history)
     {
         var last = new DateOnly(2026, 12, 22);
         var days = history.Select((_, i) => last.AddDays(i - history.Length + 1)).ToList();
         var rate = new PairRate("CHF", "EUR", history[^1], history.Length > 1 ? MarketQuote.PercentChange(history[^1], history[^2]) : null, history, last) { Days = days };
-        return StockFactRules.Rate(Locale.En, rate, Themia.Sdk.Samples.SampleRates.Table().Value!);
+        return StockFactRules.Rate(Locale.En, new StockConfig { Shows = StockShows.ExchangeRate }, rate);
     }
 
     [Fact]
     public void S5146_S21109_the_rate_is_what_one_of_the_base_buys_with_its_change_over_the_table_s_days()
     {
         var facts = Facts([1.05, 1.06, 1.0675]);
-        Assert.Equal(("1 CHF", "1 CHF in EUR", "CHF to EUR"), (facts.Title, facts.Heading, facts.Bar));
-        Assert.Equal((ExchangeRules.Format(1.0675), "EUR"), (facts.Figure, facts.Unit));
-        Assert.StartsWith("Rate of ", facts.State);
-
-        // [S-21108] A narrow bar says the day whole ("Dec 22"), never its number alone.
-        Assert.Equal(facts.State["Rate of ".Length..], facts.StateBrief);
-        Assert.Equal(("+1.67%", ColourRole.Gain), (facts.Change.Percent, facts.Change.Role));
-
-        // The day's own move is a named fact, never the change.
-        Assert.StartsWith("Since ", Assert.Single(facts.Facts).Name);
-        Assert.StartsWith("1 EUR = ", facts.Detail);
-        Assert.Equal(4, facts.Others.Count);
-        Assert.DoesNotContain(facts.Others, o => o.Name is "Euro" or "Swiss franc");
+        Assert.Equal(("CHF to EUR", "CHF/EUR"), (facts.Title, Assert.Single(facts.ShortTitles)));
+        Assert.Equal(ExchangeRules.Format(1.0675), facts.Figure.Value);
+        Assert.Equal(("+1.67%", ColourRole.Gain, ColourRole.Gain), (facts.Change!.Text, facts.Change.Role, facts.Trend!.Role));
+        Assert.Contains("1 CHF = 1.0675 EUR", facts.Tooltip);
     }
 
     [Fact]
     public void S21109_a_rate_that_hardly_moved_says_so_and_one_day_alone_has_no_change_and_no_graph()
     {
         var still = Facts([1.0675, 1.0680, 1.0676]);
-        Assert.Equal((ColourRole.TextSecondary, string.Empty), (still.Change.Role, still.Change.Percent));
-        Assert.StartsWith("Same as ", still.Change.Instead);
-
-        // Its short words stand by themselves too, wherever a card puts them.
-        Assert.Equal("Unchanged", still.Change.InsteadBrief);
+        Assert.Null(still.Change);
+        Assert.StartsWith("Same as ", still.Contexts[0].Text);
+        Assert.Equal(ColourRole.TextSecondary, still.Trend!.Role);
 
         var one = Facts([1.0675]);
-        Assert.Equal(StockChange.None, one.Change);
-        Assert.False(one.History.Draws);
-        Assert.Empty(one.Facts);
+        Assert.Null(one.Change);
+        Assert.Null(one.Trend);
     }
 }

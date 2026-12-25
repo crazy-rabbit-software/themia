@@ -25,7 +25,7 @@ public sealed class FenceTests
         Name = "Work",
         Items = [Desk + "a.txt", Desk + "b.txt"],
         Rules = new FenceRuleSet { Types = [FenceFileType.Images], Extensions = [".psd"], NameContains = "invoice" },
-        Head = new HeadConfig { RollUp = true, RolledUp = true, HoverPeek = false, Place = HeadPlace.Bottom },
+        Head = new HeadConfig { RollUp = true, RolledUp = true, Place = HeadPlace.Bottom },
         Scroll = 2,
         Sort = DesktopSortBy.DateModified,
         Style = ItemStyle.List,
@@ -44,7 +44,7 @@ public sealed class FenceTests
         Assert.NotSame(config.Items, copy.Items);
         Assert.NotSame(config.Rules, copy.Rules);
         Assert.Equal(config.Items, copy.Items);
-        Assert.Equal((config.Name, config.Head.RolledUp, config.Scroll, config.Sort, config.Head.RollUp, config.Head.HoverPeek, config.Head.Place), (copy.Name, copy.Head.RolledUp, copy.Scroll, copy.Sort, copy.Head.RollUp, copy.Head.HoverPeek, copy.Head.Place));
+        Assert.Equal((config.Name, config.Head.RolledUp, config.Scroll, config.Sort, config.Head.RollUp, config.Head.Place), (copy.Name, copy.Head.RolledUp, copy.Scroll, copy.Sort, copy.Head.RollUp, copy.Head.Place));
         Assert.Equal((config.Style, config.Density, config.IconLayout, config.IconSize), (copy.Style, copy.Density, copy.IconLayout, copy.IconSize));
         Assert.Equal(config.Rules.Types, copy.Rules.Types);
         Assert.Equal(config.Rules.Extensions, copy.Rules.Extensions);
@@ -64,13 +64,11 @@ public sealed class FenceTests
         Assert.Equal([FenceFileType.Images], back.Rules.Types);
         Assert.True(back.Head.RolledUp);
         Assert.Equal(2, back.Scroll);
-        Assert.False(back.Head.HoverPeek);
 
-        // A new fence: as placed, rolling up on a click, opening under the pointer, no rules.
+        // A new fence: as placed, never rolling up by itself, no rules.
         var fresh = Assert.IsType<FenceConfig>(JsonSerializer.Deserialize(JsonSerializer.Serialize<WidgetConfig>(new FenceConfig(), StateJson.WidgetConfig), StateJson.WidgetConfig));
         Assert.Null(fresh.Sort);
-        Assert.True(fresh.Head.RollUp);
-        Assert.True(fresh.Head.HoverPeek);
+        Assert.False(fresh.Head.RollUp);
         Assert.False(fresh.Rules.Any);
     }
 
@@ -365,6 +363,7 @@ public sealed class FenceTests
         home.Add(fence);
         var layout = home.Design;
         var config = (FenceConfig)fence.Config;
+        config.Head.RollUp = true;
         DesktopFences.Lay(layout, screen);
         var open = fence.Rect;
         var history = new LayoutHistory(state);

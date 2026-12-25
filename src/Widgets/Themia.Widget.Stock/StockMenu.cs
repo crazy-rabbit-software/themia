@@ -5,16 +5,14 @@ using Themia.Core.Settings;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Parts;
 using Themia.Widget.Stock;
-using Themia.Sdk.Parts;
 
 namespace Themia.App.Shell.Config;
 
 /// <summary>
 /// [S-2778] The price's options, all on its page ([S-3719]): Appearance, the symbol as a
 /// search ([S-1307], [S-3722]) and the shares owned ([S-20091]); after a divider the period, the
-/// extended hours where they apply ([S-1308]) and the closed market's line. How often the markets are
+/// extended hours where they apply ([S-1308]). How often the markets are
 /// asked is the settings' and the price just follows it ([S-3590]). It has no settings page.
 /// </summary>
 internal static class StockMenu
@@ -50,10 +48,6 @@ internal static class StockMenu
 
         lines.Add(SettingsLine.Separator);
         lines.AddRange(StockQuoteLines.Period(menu, config));
-
-        // [S-6074] [S-19003] Its part, the market's hours: only where the market closes, not a coin.
-        PartLines.Add<StockPart, StockParts>(menu, config);
-
     }
 
     /// <summary>

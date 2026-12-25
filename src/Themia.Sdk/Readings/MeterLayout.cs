@@ -26,7 +26,7 @@ public static partial class MeterLayout
         => new(width >= CardForms.Of(100) && height >= CardForms.Of(60) && Graphed(facts) ? 0 : double.PositiveInfinity, 0, Own: true);
 
     /// <summary>Whether there is anything to draw besides words; nothing read (yet) counts as it: the card keeps its form.</summary>
-    public static bool Graphed(MeterFacts? facts) => facts is null or { Bare: true } or { Plot: not null } or { Share: not null } or { Directions.Count: > 0 };
+    public static bool Graphed(MeterFacts? facts) => facts is null or { Bare: true } or { Plot: not null } or { Share: not null } or { Trend: not null } or { Directions.Count: > 0 };
 
     public static MeterFace Fit(MeterFacts facts, MeterRoom room, MeterRuler ruler)
     {
@@ -66,9 +66,41 @@ public static partial class MeterLayout
         }
 
         var figure = Said(facts.Figure, facts.Role);
+        if (facts is { Bare: false, Change: { } change })
+        {
+            MeterRun[] moved = [Quiet("  "), new(change.Text, MeterStep.Caption, facts.Stale is null ? change.Role : ColourRole.TextTertiary, AtEnd: true)];
+            MeterRun[] least = Said(facts.Figure with { Value = facts.Figure.Least ?? facts.Figure.Value, Held = facts.Figure.LeastHeld ?? facts.Figure.Held }, facts.Role);
+            IReadOnlyList<MeterRun>[] told =
+            [
+                .. facts.Detail is { } detail ? new MeterRun[][] { [new(detail.Value, MeterStep.Caption, dim, AtEnd: true), Quiet("   "), .. figure, .. moved] } : [],
+                [.. figure, .. moved],
+                [.. least, .. moved],
+                figure,
+                least,
+            ];
+            return (told, 2);
+        }
+
         return facts is { Bare: false, ShareName.Length: > 0 } ? ([[.. figure, Quiet(" " + facts.ShareName)], figure], 0)
             : facts.Figure.Brief is null ? ([figure], 0)
             : ([figure, Said(facts.Figure.Shortened, facts.Role)], 1);
+    }
+
+    /// <summary>
+    /// [S-22613] What each run of a wording gives way to beside itself, so it takes its widest at any value and nothing on the line moves when a value does:
+    /// before a figure, which stands at its unit, and after a unit.
+    /// </summary>
+    /// <param name="held">The same wording at its widest (<see cref="Widest"/>).</param>
+    public static IReadOnlyList<(double Before, double After)> Slack(IReadOnlyList<MeterRun> words, IReadOnlyList<MeterRun> held, MeterRuler ruler)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        ArgumentNullException.ThrowIfNull(held);
+        ArgumentNullException.ThrowIfNull(ruler);
+        return [.. words.Select((run, i) =>
+        {
+            var free = i < held.Count && words.Count == held.Count ? Math.Max(0, ruler(held[i].Text, held[i].Step) - ruler(run.Text, run.Step)) : 0;
+            return run.AtEnd || run.Step == MeterStep.BodyStrong ? (free, 0.0) : (0.0, free);
+        })];
     }
 
     /// <summary>
@@ -101,11 +133,17 @@ public static partial class MeterLayout
     public static MeterFacts Widest(MeterFacts facts)
     {
         ArgumentNullException.ThrowIfNull(facts);
-        return facts with { Figure = Held(facts.Figure), Directions = [.. facts.Directions.Select(d => d with { Figure = Held(d.Figure) })] };
+        return facts with
+        {
+            Figure = Held(facts.Figure),
+            Detail = facts.Detail is { } detail ? Held(detail) : null,
+            Change = facts.Change is { } change ? change with { Text = change.Held } : null,
+            Directions = [.. facts.Directions.Select(d => d with { Figure = Held(d.Figure) })],
+        };
     }
 
     /// <summary>A figure at its widest.</summary>
-    private static MeterWord Held(MeterWord word) => word with { Value = word.Held ?? FigureTemplate.Of(word.Value), Unit = word.HeldUnit ?? word.Unit };
+    private static MeterWord Held(MeterWord word) => word with { Value = word.Held ?? FigureTemplate.Of(word.Value), Least = word.LeastHeld ?? word.Least, Unit = word.HeldUnit ?? word.Unit };
 
     /// <summary>[S-22602] One card being laid: its facts on the places its size gives.</summary>
     private sealed partial class Pen(MeterFacts f, MeterRoom room, MeterSize s, MeterRuler ruler)
@@ -286,20 +324,36 @@ public static partial class MeterLayout
             Middle(Figure(f.Figure, most), top + name);
         }
 
-        /// <summary>A low card: the name at the start, the figure at the end.</summary>
+        /// <summary>A low card: the name at the start, the figure at the end; of two directions each in the room of its widest ([S-22613]).</summary>
         private void Line()
         {
             var y = Math.Max(0, Math.Floor((_h - FigureLine) / 2));
+            var held = Wide(Ends(Inner, held: true));
             var runs = Ends(Inner);
-            var named = room.Named ? Inner - Wide(Ends(Inner, held: true)) - FamilySpace.S3 : 0;
-            if (!room.Named || named < HeadForms.LeastTitle)
+            var named = room.Named ? Inner - held - FamilySpace.S3 : 0;
+            var alone = !room.Named || named < HeadForms.LeastTitle;
+            if (Ways.Count > 1 && Both(Inner))
             {
-                Text(runs, s.Side, y, FigureLine);
-                return;
+                var half = Half(Inner);
+                var x = alone ? s.Side : _w - s.Side - held;
+                foreach (var way in Ways)
+                {
+                    var most = Figure(way with { Figure = MeterLayout.Held(way.Figure) }, half, marked: true);
+                    var now = Figure(way, half, marked: true);
+                    Text([now[0]], x, y, FigureLine);
+                    Text([.. now.Skip(1)], x + Wide([.. most.Take(2)]) - Wide([.. now.Take(2)]) + Wide([now[0]]), y, FigureLine);
+                    x += Wide(most) + FamilySpace.S4;
+                }
+            }
+            else
+            {
+                Text(runs, alone ? s.Side : _w - s.Side - Wide(runs), y, FigureLine, atEnd: !alone);
             }
 
-            Text(runs, _w - s.Side - Wide(runs), y, FigureLine, atEnd: true);
-            Name(s.Side, Math.Max(0, Math.Floor((_h - MeterSteps.Line(s.NameStep)) / 2)), named);
+            if (!alone)
+            {
+                Name(s.Side, Math.Max(0, Math.Floor((_h - MeterSteps.Line(s.NameStep)) / 2)), named);
+            }
         }
 
         /// <summary>Low and wide: the name over its line at the start, the figure at the end.</summary>
@@ -324,15 +378,23 @@ public static partial class MeterLayout
             MeterDirection Way(MeterDirection way) => way with { Figure = Said(way.Figure) };
             if (Ways.Count < 2)
             {
-                return Figure(Said(f.Figure), width);
+                // [S-22630] The change beside the figure, while a name still has its room.
+                var figure = Figure(Said(f.Figure), width);
+                return f.Change is { } change && Wide(Figure(MeterLayout.Held(f.Figure), width)) + Wide("  " + change.Held, MeterStep.Caption) + FamilySpace.S3 + HeadForms.LeastTitle <= width
+                    ? [.. figure, new("  " + (held ? change.Held : change.Text), MeterStep.Caption, Dim ? ColourRole.TextTertiary : change.Role)]
+                    : figure;
             }
 
-            var half = Math.Floor((width - FamilySpace.S4) / 2);
-            double Whole(MeterDirection way) => Wide(way.Mark + " ", s.Unit) + (MeterLayout.Held(way.Figure) is var most ? Wide(most.Value, s.Figure) + Wide(most.Unit, s.Unit) : 0);
-            return Whole(Ways[0]) <= half && Whole(Ways[1]) <= half
-                ? [.. Figure(Way(Ways[0]), half, marked: true), new("    ", s.Unit, Quiet), .. Figure(Way(Ways[1]), half, marked: true)]
+            return Both(width)
+                ? [.. Figure(Way(Ways[0]), Half(width), marked: true), new("    ", s.Unit, Quiet), .. Figure(Way(Ways[1]), Half(width), marked: true)]
                 : Figure(Way(Busier), width, marked: true);
         }
+
+        private static double Half(double width) => Math.Floor((width - FamilySpace.S4) / 2);
+
+        /// <summary>Whether both directions have room in <paramref name="width"/> at their widest.</summary>
+        private bool Both(double width)
+            => Ways.All(way => Wide(way.Mark + " ", s.Unit) + (MeterLayout.Held(way.Figure) is var most ? Wide(most.Value, s.Figure) + Wide(most.Unit, s.Unit) : 0) <= Half(width));
 
         // ---- the card --------------------------------------------------------------------------------
 

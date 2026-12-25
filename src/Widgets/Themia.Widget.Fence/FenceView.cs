@@ -78,7 +78,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
     public FenceView(IWidgetHost host)
     {
         _host = host;
-        _frame = new HeadFrame(ownsTopEdge: true, held: () => _host.DesktopItems.Fences.DeskDragRunning);
+        _frame = new HeadFrame(ownsTopEdge: true);
 
         // [S-10921] The search icon searches the fence's items: the host lays the icons it finds ([S-18810]); a search
         // fence's files and a picture's items are the view's own. [S-10910] Its title is its name, renamed in place.
@@ -506,15 +506,6 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
             light.VerticalAlignment = _config.Head.Place == HeadPlace.Bottom ? VerticalAlignment.Bottom : VerticalAlignment.Top;
             light.CornerRadius = _corners;
             light.Visibility = taken ? Visibility.Visible : Visibility.Collapsed;
-        }
-    }
-
-    /// <inheritdoc />
-    public void HoverHeld(bool inside)
-    {
-        if (_attached)
-        {
-            _frame.Hover(inside);
         }
     }
 

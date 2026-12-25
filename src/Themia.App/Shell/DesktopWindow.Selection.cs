@@ -292,10 +292,10 @@ internal sealed partial class DesktopWindow
         var landed = move.Block.Step(dxFrac, dyFrac);
         if (move.HeldByIcon)
         {
-            // [S-20461] [S-20462] On or off the title bar of a rolled-up fence it lands elsewhere without another cell, and may open the fence.
+            // [S-20461] On or off the title bar of a rolled-up fence it lands elsewhere without another cell.
             var (fromX, fromY) = GridGeometry.FractionAt(new DipPoint(move.PressOnLayer.X, move.PressOnLayer.Y), metrics);
             move.Pointer = (fromX + dxFrac, fromY + dyFrac);
-            landed |= HoldOver(move.Pointer, move.Anchor.Model.Id);
+            landed |= HoldOver(move.Pointer);
         }
 
         DragProfile.Lap(DragStage.Geometry);
@@ -545,7 +545,7 @@ internal sealed partial class DesktopWindow
         ShowUnplacedDrop(false);
         ShowLocalGrid(null);
         ShowMoveBorders(null, move);
-        HoldOver(null, null);
+        HoldOver(null);
         PreviewFences([.. move.Cards.Select(c => c.Card)], null, null);
         foreach (var (moving, _) in move.Cards)
         {

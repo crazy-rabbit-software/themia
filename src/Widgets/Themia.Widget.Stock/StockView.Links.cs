@@ -5,6 +5,7 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Widgets;
@@ -32,19 +33,19 @@ internal sealed partial class StockView
 
     /// <summary>Take part on the one path a chart's moments take (from the constructor): it lives as long as the view.</summary>
     private void JoinInstants()
-        => _ = new ChartMoments(_links, LinkTopics.HoveredInstant, this, InstantUnder, () => Subject, _ => { }, OnInstant, () => _face.Graph is not null);
+        => _ = new ChartMoments(_links, LinkTopics.HoveredInstant, this, InstantUnder, () => Subject, _ => { }, OnInstant, () => _frame.Trend is not null);
 
     /// <summary>[S-11911] The pointer over the graph: the sample nearest across it, its moment.</summary>
     private DateTimeOffset? InstantUnder(PointerRoutedEventArgs args)
-        => _history.Count >= 2 && _face.Graph is { } graph && LinkInstants.IndexAt(Along(args, graph), graph.Width, _history.Count) is { } i
+        => _history.Count >= 2 && _frame.Trend is { } graph && LinkInstants.IndexAt(Along(args, graph), graph.Width, _history.Count) is { } i
             ? _history[i].At
             : null;
 
     /// <summary>How far along the graph the pointer is; time runs left to right where the card is mirrored, too.</summary>
     private double Along(PointerRoutedEventArgs args, GraphBox graph)
     {
-        var x = args.GetCurrentPoint(_face).Position.X - graph.X;
-        return _face.FlowDirection == FlowDirection.RightToLeft ? graph.Width - x : x;
+        var x = args.GetCurrentPoint(_frame).Position.X - graph.X;
+        return _frame.FlowDirection == FlowDirection.RightToLeft ? graph.Width - x : x;
     }
 
     /// <summary>Another widget of the view points at a moment of this subject, or let go of it.</summary>
@@ -61,7 +62,7 @@ internal sealed partial class StockView
     }
 
     /// <summary>[S-11912] The facts at the moment pointed at, or as they are.</summary>
-    private StockFacts AtInstant(StockFacts facts, InstantCaption caption)
+    private MeterFacts AtInstant(MeterFacts facts, InstantCaption caption)
     {
         if (_standsAt is not { } moment || LinkInstants.Nearest([.. _history.Select(h => h.At)], moment.At) is not { } index)
         {

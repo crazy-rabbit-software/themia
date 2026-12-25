@@ -1,24 +1,26 @@
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Shapes;
 using Themia.Sdk.Bases.Gauge;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Kit;
-using Windows.Foundation;
-using Path = Microsoft.UI.Xaml.Shapes.Path;
 
 namespace Themia.Sdk.WinUI.Readings;
 
-/// <summary>[S-22606] The gauge's band as <see cref="MeterArches"/> lays it: its track in its regions, and over it what is filled.</summary>
+/// <summary>
+/// [S-22606] The gauge's band as <see cref="MeterArches"/> lays it: its track in its regions, and over it what is filled. [S-22623] Its stretches are kept
+/// and written again, only where one changed: a reading a second moves one or two of them.
+/// </summary>
 internal sealed partial class MeterArchView : Canvas
 {
+    private readonly List<Stretch> _stretches = [];
     private MeterArch? _shown;
 
     public MeterArchView()
     {
         IsHitTestVisible = false;
-        FlowDirection = Microsoft.UI.Xaml.FlowDirection.LeftToRight;
+        FlowDirection = FlowDirection.LeftToRight;
     }
 
     public void Show(MeterArch arch)
@@ -28,46 +30,120 @@ internal sealed partial class MeterArchView : Canvas
             return;
         }
 
+        if (_shown?.Straight != arch.Straight)
+        {
+            Children.Clear();
+            _stretches.Clear();
+        }
+
         _shown = arch;
-        Children.Clear();
+        var at = 0;
         foreach (var stretch in MeterArches.Track(arch, FamilyShape.Stroke))
         {
-            Children.Add(Drawn(arch, stretch, stretch.Role ?? ColourRole.Track, stretch.Role is null ? 1 : GaugeLayout.SegmentTone));
+            Next(at++, arch).Show(new(arch, stretch, stretch.Role ?? ColourRole.Track, stretch.Role is null ? 1 : GaugeLayout.SegmentTone));
         }
 
         foreach (var stretch in MeterArches.Value(arch, FamilyShape.Stroke))
         {
-            Children.Add(Drawn(arch, stretch, stretch.Role ?? ColourRole.Accent, 1));
+            Next(at++, arch).Show(new(arch, stretch, stretch.Role ?? ColourRole.Accent, 1));
+        }
+
+        while (_stretches.Count > at)
+        {
+            Children.RemoveAt(_stretches.Count - 1);
+            _stretches.RemoveAt(_stretches.Count - 1);
         }
     }
 
-    private static Microsoft.UI.Xaml.FrameworkElement Drawn(MeterArch arch, MeterStretch stretch, ColourRole role, double strength)
+    private Stretch Next(int at, MeterArch arch)
     {
-        if (arch.Straight)
+        if (at == _stretches.Count)
         {
-            var (from, to) = (Math.Round(stretch.From * arch.Box.Width), Math.Round(stretch.To * arch.Box.Width));
-            var (start, end) = (stretch.RoundStart ? arch.Radius : 0, stretch.RoundEnd ? arch.Radius : 0);
-            var piece = new Border { Width = Math.Max(1, to - from), Height = arch.Box.Height, Background = Family.Brush(role), CornerRadius = new Microsoft.UI.Xaml.CornerRadius(start, end, end, start), Opacity = strength };
-            SetLeft(piece, from);
-            return piece;
+            Stretch made = arch.Straight ? new Piece() : new Bend();
+            _stretches.Add(made);
+            Children.Add(made.Element);
         }
 
-        var points = MeterArches.Line(arch, stretch.From, stretch.To);
-        var line = new PolyLineSegment();
-        foreach (var point in points.Skip(1))
+        return _stretches[at];
+    }
+
+    /// <summary>All that a stretch is drawn from.</summary>
+    private readonly record struct Look(double Width, double Height, double Stroke, double Radius, MeterStretch Of, ColourRole Role, double Strength)
+    {
+        public Look(MeterArch arch, MeterStretch of, ColourRole role, double strength)
+            : this(arch.Box.Width, arch.Box.Height, arch.Stroke, arch.Radius, of, role, strength) => Arch = arch;
+
+        public MeterArch? Arch { get; }
+
+        public bool Same(Look other) => (Width, Height, Stroke, Radius, Of, Role, Strength) == (other.Width, other.Height, other.Stroke, other.Radius, other.Of, other.Role, other.Strength);
+    }
+
+    private abstract class Stretch
+    {
+        private Look? _look;
+
+        public abstract FrameworkElement Element { get; }
+
+        public void Show(Look look)
         {
-            line.Points.Add(new Point(point.X, point.Y));
+            if (_look is { } last && last.Same(look))
+            {
+                return;
+            }
+
+            if (_look?.Strength != look.Strength)
+            {
+                Element.Opacity = look.Strength;
+            }
+
+            Draw(look, _look?.Role != look.Role ? Family.Brush(look.Role) : null);
+            _look = look;
         }
 
-        return new Path
+        /// <param name="brush">Its colour where it is another.</param>
+        protected abstract void Draw(Look look, Brush? brush);
+    }
+
+    /// <summary>A stretch of the straight bar.</summary>
+    private sealed class Piece : Stretch
+    {
+        private readonly Border _border = new();
+
+        public override FrameworkElement Element => _border;
+
+        protected override void Draw(Look look, Brush? brush)
         {
-            Data = new PathGeometry { Figures = { new PathFigure { StartPoint = new Point(points[0].X, points[0].Y), IsFilled = false, Segments = { line } } } },
-            Stroke = Family.Brush(role),
-            StrokeThickness = arch.Stroke,
-            StrokeLineJoin = PenLineJoin.Round,
-            StrokeStartLineCap = stretch.RoundStart ? PenLineCap.Round : PenLineCap.Flat,
-            StrokeEndLineCap = stretch.RoundEnd ? PenLineCap.Round : PenLineCap.Flat,
-            Opacity = strength,
-        };
+            var (from, to) = (Math.Round(look.Of.From * look.Width), Math.Round(look.Of.To * look.Width));
+            var (start, end) = (look.Of.RoundStart ? look.Radius : 0, look.Of.RoundEnd ? look.Radius : 0);
+            (_border.Width, _border.Height, _border.CornerRadius) = (Math.Max(1, to - from), look.Height, new CornerRadius(start, end, end, start));
+            SetLeft(_border, from);
+            if (brush is not null)
+            {
+                _border.Background = brush;
+            }
+        }
+    }
+
+    /// <summary>A stretch of the band round the card.</summary>
+    private sealed class Bend : Stretch
+    {
+        private readonly DrawnPath _path = new();
+
+        public Bend() => _path.Shape.StrokeLineJoin = PenLineJoin.Round;
+
+        public override FrameworkElement Element => _path.Shape;
+
+        protected override void Draw(Look look, Brush? brush)
+        {
+            _path.Show(DrawnPath.Line(MeterArches.Line(look.Arch!, look.Of.From, look.Of.To)));
+            var shape = _path.Shape;
+            shape.StrokeThickness = look.Stroke;
+            shape.StrokeStartLineCap = look.Of.RoundStart ? PenLineCap.Round : PenLineCap.Flat;
+            shape.StrokeEndLineCap = look.Of.RoundEnd ? PenLineCap.Round : PenLineCap.Flat;
+            if (brush is not null)
+            {
+                shape.Stroke = brush;
+            }
+        }
     }
 }

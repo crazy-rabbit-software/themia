@@ -18,49 +18,18 @@ using Windows.Storage.Streams;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21108] What the title bar says: the symbol with the company's logo before it and its name after it, or the pair; at the end
-/// the market's state or the rate's day, or how old the answer is while its refresh fails.
+/// [S-21108] The title bar's name: the symbol with the company's logo before it, or the pair.
 /// </summary>
 internal sealed partial class StockView
 {
     private const string LogoScope = "stocks";
 
-    /// <summary>An old answer's glyph, at the bar's end after its age.</summary>
-    private readonly FontIcon _old = OldGlyph();
     private Uri? _logo;
 
-    /// <summary>The bar's name while the user gave it none.</summary>
-    private string BarName() => _facts?.Bar ?? (_config.Shows == StockShows.ExchangeRate
-        ? StockFactRules.Pair(Core.Localization.Strings.Current, _config.EffectiveBase, _config.EffectiveQuote)
-        : Symbol());
-
-    /// <summary>The bar for the facts and the card's width.</summary>
-    private void DrawBar()
-    {
-        if (_facts is not { } facts)
-        {
-            return;
-        }
-
-        _frame.Retitle();
-        var own = _config.Head.Title.Length > 0;
-
-        // [S-21129] Without shares the body says the company, at every size.
-        _frame.Head.More = own || facts.Detail.Length == 0 ? string.Empty : facts.Name;
-        var stale = facts.Stale.Length > 0;
-        _frame.Head.PhraseFigure = !stale && facts.StateBrief.Length > 0 ? ItemFact.Of(facts.StateBrief) : HeadPhrase.NoFigure;
-        _frame.Head.Phrase = ItemFact.Of(stale ? facts.Stale : facts.State);
-        _old.Visibility = stale ? Visibility.Visible : Visibility.Collapsed;
-        _frame.Head.Overview($"{facts.Figure} {facts.Unit}".TrimEnd(), ColourRole.TextSecondary);
-        _frame.Head.InvalidateMeasure();
-    }
-
-    private static FontIcon OldGlyph()
-    {
-        var glyph = Family.Glyph(Glyphs.Warning, FamilyShape.Icon, ColourRole.Caution);
-        glyph.Visibility = Visibility.Collapsed;
-        return glyph;
-    }
+    /// <summary>[S-21108] The title bar's name while the user gave it none, then its shorter wording: the symbol, or the pair and its codes.</summary>
+    private IReadOnlyList<string> Titles() => _config.Shows == StockShows.ExchangeRate
+        ? [StockFactRules.Pair(Core.Localization.Strings.Current, _config.EffectiveBase, _config.EffectiveQuote), $"{_config.EffectiveBase}/{_config.EffectiveQuote}"]
+        : [Symbol()];
 
     /// <summary>[S-17708] The company's logo, round at 16 before the symbol, once it is in; none while it is not, and none for good where it does not come.</summary>
     private async Task ShowLogoAsync(Uri? logo)
@@ -71,7 +40,7 @@ internal sealed partial class StockView
         }
 
         _logo = logo;
-        _frame.Head.Lead = null;
+        _frame.Lead = null;
         if (logo is null)
         {
             return;
@@ -96,13 +65,12 @@ internal sealed partial class StockView
                 return; // another symbol was chosen meanwhile
             }
 
-            _frame.Head.Lead = new Ellipse
+            _frame.Lead = new Ellipse
             {
                 Width = FamilyShape.Icon,
                 Height = FamilyShape.Icon,
                 Fill = new ImageBrush { ImageSource = bitmap, Stretch = Stretch.UniformToFill },
             };
-            DrawBar();
         }
         catch (Exception ex) when (ex is COMException or ArgumentException or InvalidOperationException)
         {

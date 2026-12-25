@@ -5,6 +5,7 @@ using Themia.App.Widgets;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI.Bases.Head;
@@ -33,6 +34,7 @@ public sealed partial class MeterFrame : Grid
     private WidgetGround _ground;
     private ColourRole? _plated;
     private readonly MeterBarsView _bars = new();
+    private readonly MeterTrendView _trend = new();
     private MeterStyle _style;
     private MeterField? _field;
 
@@ -57,8 +59,10 @@ public sealed partial class MeterFrame : Grid
         // The plate is the card's ground: up to its top edge, where the bar stands too.
         ListEdge.Apply(_plate);
         ListEdge.Apply(_bars);
+        ListEdge.Apply(_trend);
         Children.Add(_plate);
         Children.Add(_bars);
+        Children.Add(_trend);
         Children.Add(_frame);
         if (opens is not null)
         {
@@ -76,7 +80,8 @@ public sealed partial class MeterFrame : Grid
         Lay(facts.Plate);
         _panel.Show(facts);
         var (words, brief) = MeterLayout.Overview(facts);
-        _frame.Head.Overview(words, brief, MeterLayout.Overview(MeterLayout.Widest(facts)).Words);
+        var held = MeterLayout.Overview(MeterLayout.Widest(facts)).Words;
+        _frame.Head.Overview(words, brief, held);
         // [S-22608] Let down, the bar says the same at its end; without a reading the body says why.
         if (facts.Bare)
         {
@@ -84,7 +89,7 @@ public sealed partial class MeterFrame : Grid
         }
         else
         {
-            _frame.Head.Answer(words, MeterLayout.Overview(MeterLayout.Widest(facts)).Words);
+            _frame.Head.Answer(words, held);
         }
 
         var graphed = MeterLayout.Graphed(_facts) != MeterLayout.Graphed(facts);
@@ -215,7 +220,52 @@ public sealed partial class MeterFrame : Grid
     }
 
     /// <summary>[S-22604] The bars under the header; of the other two styles none. A rolled-up card is its title bar alone.</summary>
-    private void Bars() => _bars.Show(RollUps.IsUp(_head) || _field is null ? null : _facts, _edgeless, _field ?? default);
+    private void Bars()
+    {
+        var shown = RollUps.IsUp(_head) || _field is null || _message?.Visibility == Visibility.Visible ? null : _facts;
+        _bars.Show(shown is { Trend: null } ? shown : null, _edgeless, _field ?? default);
+        _trend.Show(shown?.Trend, _edgeless, shown?.Stale is not null, _field ?? default);
+    }
+
+    private FrameworkElement? _message;
+
+    /// <summary>[S-22630] A mark before the name (a company's logo); null: none.</summary>
+    public FrameworkElement? Lead
+    {
+        set
+        {
+            _frame.Head.Lead = value;
+            _frame.Retitle();
+        }
+    }
+
+    /// <summary>[S-22631] Where the trend stands on the card, for the moment the pointer is over; null: none is drawn.</summary>
+    public GraphBox? Trend => _facts is { Bare: false, Trend: not null } && !RollUps.IsUp(_head) && _field is { } at && _trend.ActualWidth > 2 * at.Side && _message?.Visibility != Visibility.Visible
+        ? new(at.Side, at.Top, _trend.ActualWidth - (2 * at.Side), Math.Max(0, _trend.ActualHeight - at.Top - at.Bottom))
+        : null;
+
+    /// <summary>[S-18673] The kind's message, which stands in the body's place while it is visible (<see cref="Say"/>).</summary>
+    public void Message(FrameworkElement message)
+    {
+        _message = message ?? throw new ArgumentNullException(nameof(message));
+        message.Visibility = Visibility.Collapsed;
+        _frame.Message(message);
+    }
+
+    /// <summary>[S-18673] The message came or went: with it the bar keeps the name alone.</summary>
+    public void Say(bool message)
+    {
+        _panel.Visibility = message ? Visibility.Collapsed : Visibility.Visible;
+        if (message)
+        {
+            _facts = null;
+            _frame.Head.Answer([], []);
+            Sign();
+            _frame.Retitle();
+        }
+
+        Bars();
+    }
 
     /// <summary>[S-20968] An old reading's sign at the bar's end, as much of it as the name leaves room for.</summary>
     private void Sign()

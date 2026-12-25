@@ -25,6 +25,9 @@ public readonly record struct MeterWording(string Text, string Held)
 /// <param name="HeldUnit">The widest <paramref name="Unit"/> (" MB/s" for " KB/s"); null: the unit itself.</param>
 public sealed record MeterWord(string Value, string Unit = "", string? Brief = null, string? Least = null, string? Held = null, string? HeldUnit = null)
 {
+    /// <summary>The widest <see cref="Least"/> can become; null: it says no more than <see cref="Held"/>.</summary>
+    public string? LeastHeld { get; init; }
+
     /// <summary>With its brief unit; itself where it has none.</summary>
     public MeterWord Shortened => Brief is { } unit ? this with { Unit = unit, HeldUnit = HeldUnit is { } held && held.Length > unit.Length ? held[..unit.Length] : null } : this;
 
@@ -60,6 +63,12 @@ public sealed record MeterDirection(string Name, string Mark, double Now, MeterW
     public MeterPlot? Plot { get; init; }
 }
 
+/// <summary>[S-22630] A change beside a figure.</summary>
+/// <param name="Text">"+1.51%".</param>
+/// <param name="Held">The widest it can become.</param>
+/// <param name="Role">Its colour.</param>
+public sealed record MeterChange(string Text, string Held, ColourRole Role);
+
 /// <summary>
 /// [S-20952] Everything a system meter's card can say, plain data its kind maps what it reads onto; <see cref="MeterLayout"/> alone decides
 /// what of it a card of a size says, and where.
@@ -90,6 +99,15 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     public string Hover { get; init; } = string.Empty;
 
     public MeterPlot? Plot { get; init; }
+
+    /// <summary>[S-22630] What it did, after the figure in its own colour ("+1.51%"); null: nothing to say.</summary>
+    public MeterChange? Change { get; init; }
+
+    /// <summary>[S-22630] A smaller figure before the main one, where the title bar has room for all ("418.62", a share's price before what the holding is worth); null: none.</summary>
+    public MeterWord? Detail { get; init; }
+
+    /// <summary>[S-22631] A history that is over (a price's day), drawn in place of <see cref="Plot"/>; null: none.</summary>
+    public MeterTrend? Trend { get; init; }
 
     /// <summary>
     /// [S-22609] The regions of the share that say something (from 70 % Caution, from 90 % Critical), the rest neutral; empty: none. A region that

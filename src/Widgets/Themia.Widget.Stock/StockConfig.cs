@@ -7,7 +7,6 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
 using Themia.Widget.Stock;
-using Themia.Sdk.Parts;
 
 namespace Themia.Core.Model;
 
@@ -30,7 +29,7 @@ public enum StockShows
 /// <see cref="StockQuoteConfig"/>; the pair is an <see cref="IExchangePair"/>. Its <see cref="Shows"/> says which it asks for,
 /// waits for and offers on its page; the other's settings are kept for when it is shown again.
 /// </summary>
-public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExchangePair, IOffersShared, IChartLooks, IHeaded, IHasParts<StockPart>
+public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExchangePair, IOffersShared, IChartLooks, IHeaded
 {
     /// <summary>[S-20290] What its title bar remembers.</summary>
     public HeadConfig Head { get; set; } = new();
@@ -38,22 +37,22 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// <summary>[S-17700] What it shows: a stock (the default) or an exchange rate.</summary>
     public StockShows Shows { get; set; } = StockShows.Stock;
 
-    /// <summary>[S-21121] How its graph draws the history: the line over its wash, or candles (a stock's own periods).</summary>
-    public ChartType Chart { get; set; } = ChartType.Line;
+    /// <summary>[S-17702] How its graph draws the history: bars as the system widgets', a filled line, or candles (a stock's own periods).</summary>
+    public ChartType Chart { get; set; } = ChartType.Bars;
 
-    /// <summary>The shared chart's own grid, values and times are not drawn: what is written over it is <see cref="StockForms"/>'.</summary>
+    /// <summary>Nothing is written in the graph (WR-187).</summary>
     ChartDetail IChartLooks.Detail
     {
         get => ChartDetail.Simple;
         set { }
     }
 
-    IReadOnlyList<ChartType> IChartLooks.ChartTypes => Types;
+    IReadOnlyList<ChartType> IChartLooks.ChartTypes => HasPeriods ? Types : Lines;
 
-    /// <summary>[S-21121] The two it offers.</summary>
-    private static readonly IReadOnlyList<ChartType> Types = [ChartType.Line, ChartType.Candles];
+    /// <summary>[S-17702] A stock's, and those of a history without periods.</summary>
+    private static readonly IReadOnlyList<ChartType> Types = [ChartType.Bars, ChartType.Area, ChartType.Candles], Lines = [ChartType.Bars, ChartType.Area];
 
-    ChartType IChartLooks.DefaultChart => ChartType.Line;
+    ChartType IChartLooks.DefaultChart => ChartType.Bars;
 
     bool IChartLooks.OffersDetail => false;
 
@@ -71,17 +70,6 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     [JsonIgnore]
     public string EffectiveQuote => ExchangePairs.EffectiveQuote(this);
 
-    /// <summary>[S-19000] The parts left out; none on a new card.</summary>
-    [JsonConverter(typeof(PartsJsonConverter<StockPart>))]
-    public List<StockPart> HiddenParts { get; set; } = PartRules.Initial<StockPart, StockParts>();
-
-    /// <summary>[S-6074] [S-19002] Only where the market closes: a coin trades all week.</summary>
-    bool IHasParts<StockPart>.Offers(StockPart part) => Market != QuoteMarket.Crypto;
-
-    /// <summary>[S-11800] Whether the title bar says the market's hours: on unless switched off, on a market that closes.</summary>
-    [JsonIgnore]
-    public bool ShowsSession => PartRules.Shows(this, StockPart.MarketState);
-
     /// <summary>
     /// [S-2776] How many of the instrument the user owns: its headline is then what they are worth ([S-20091]). Null
     /// (the default) is none, the headline the price; a stored 0, negative or unusable amount is repaired to none at
@@ -90,7 +78,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     public double? SharesOwned { get; set; }
 
     /// <summary>
-    /// [S-21111] What one share cost, in the price's own currency: with <see cref="SharesOwned"/> the card can say the gain since.
+    /// [S-21111] What one share cost, in the price's own currency: with <see cref="SharesOwned"/> the hover says the gain since.
     /// Null (the default) is not said; an unusable one is repaired to none at load, as the shares are.
     /// </summary>
     public double? BuyPrice { get; set; }
@@ -120,10 +108,9 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// <summary>[S-17700] A group's page sets the subject's own settings: a stock's symbol, period and graph type, a rate's pair.</summary>
     bool IOffersShared.Offers(string key) => key == SharedSettings.ExchangePair.Key
         ? Shows == StockShows.ExchangeRate
-        : key == SharedSettings.ChartType.Key ? HasPeriods
         : key is not ("stockSymbol" or "stockTimeframe") || Shows == StockShows.Stock;
 
-    /// <summary>[S-17702] Whether its history has each period's open, high, low and close: a listed symbol's; a coin's and a rate's is always the line.</summary>
+    /// <summary>[S-17702] Whether its history has each period's open, high, low and close: a listed symbol's; a coin's and a rate's has no candles.</summary>
     [JsonIgnore]
     public bool HasPeriods => Shows == StockShows.Stock && Market != QuoteMarket.Crypto;
 
@@ -131,7 +118,6 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     public override IReadOnlyList<string> Repair()
     {
         var problems = new List<string>();
-        problems.AddRange(PartRules.Repair<StockPart, StockParts>(this, "stock"));
         SharesOwned = StockHolding.Normalise(SharesOwned, out var problem);
         if (problem is not null)
         {
@@ -151,7 +137,13 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         }
 
         problems.AddRange(ExchangePairs.Repair(this));
-        problems.AddRange(ChartLooks.Repair(this, "stock"));
+
+        // Candles are kept while a coin or a rate is shown, for when a stock is again.
+        if (!Types.Contains(Chart))
+        {
+            problems.AddRange(ChartLooks.Repair(this, "stock"));
+        }
+
         problems.AddRange(RollUps.Repair(this, "stock"));
         return problems;
     }
@@ -163,35 +155,7 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         Chart = Chart,
         BaseCurrency = BaseCurrency,
         QuoteCurrency = QuoteCurrency,
-        HiddenParts = [.. HiddenParts ?? []],
         SharesOwned = SharesOwned,
         BuyPrice = BuyPrice,
     });
-}
-
-/// <summary>[S-19000] A part of the stock's face that can be left out.</summary>
-public enum StockPart
-{
-    /// <summary>[S-11800] "Market hours", the title bar's right end: when the market opens or closes, in the user's own time ([S-21102]).</summary>
-    MarketState = 0,
-}
-
-/// <summary>[S-19001] The stock's part table: the market's hours are a detail.</summary>
-public sealed class StockParts : IPartTable<StockPart>
-{
-    private StockParts()
-    {
-    }
-
-    public static PartGroup Group(StockPart part) => part switch
-    {
-        StockPart.MarketState => PartGroup.Details,
-    };
-
-    public static string Name(StockPart part) => part switch
-    {
-        StockPart.MarketState => StockStr.Stocks_MarketHours.Text(),
-    };
-
-    public static bool StartsHidden(StockPart part) => false;
 }
