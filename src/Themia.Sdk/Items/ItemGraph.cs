@@ -58,6 +58,9 @@ public sealed record ItemGraph(
 {
     /// <summary>Nothing yet: the plot stands at its baseline (WR-10, never no graph).</summary>
     public static ItemGraph Empty { get; } = new([]);
+
+    /// <summary>[S-22705] Its columns reach its box's sides, in line with the words over or under them: a graph inside an item, clear of the card's corners.</summary>
+    public bool Flush { get; init; }
 }
 
 /// <summary>
@@ -110,7 +113,7 @@ public static class ItemGraphs
         var window = Math.Max(2, graph.Slots > 0 ? graph.Slots : graph.Values.Count);
         var peak = graph.Scale == ItemGraphScale.Peak;
         // [S-20741] A column needs a gap beside it: half as many slots as a line has points, or a tall narrow plot is one block.
-        var side = graph.Type == ChartType.Bars ? Math.Min(ColumnSide, width * ColumnSideShare) : 0;
+        var side = graph.Type == ChartType.Bars ? (graph.Flush ? 0 : Math.Min(ColumnSide, width * ColumnSideShare)) : 0;
         var inner = width - (2 * side);
         var size = MeterTiming.BucketSize(window, graph.Type == ChartType.Bars ? inner / 2 : width);
         var count = size > 1 ? MeterTiming.Slots(window, size) : window;

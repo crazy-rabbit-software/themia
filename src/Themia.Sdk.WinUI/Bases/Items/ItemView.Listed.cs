@@ -44,7 +44,12 @@ public sealed partial class ItemView
         _lead.VerticalAlignment = VerticalAlignment.Top;
         _lead.HorizontalAlignment = HorizontalAlignment.Left;
         _bar.VerticalAlignment = VerticalAlignment.Top;
-        _bar.Quiet = true;
+        _bar.Quiet = !ItemShares.Is(_style);
+        if (ItemShares.Is(_style))
+        {
+            _bar.Thick();
+        }
+
         _bar.Visibility = _action.Visibility = _end.Visibility = Visibility.Collapsed;
         _action.HorizontalAlignment = HorizontalAlignment.Stretch;
         _end.RegisterPropertyChangedCallback(TextBlock.TextProperty, (_, _) =>
@@ -97,10 +102,10 @@ public sealed partial class ItemView
         _listDraw = draw;
 
         var hidden = draw.Hidden.Contains(ItemPart.Lead);
-        if (item.Lead is { } lead && !hidden && (_icon is not null || _style == ItemStyle.Table || _lines.Lead != ItemLeadKind.None))
+        if (item.Lead is { } lead && !hidden && (_icon is not null || _style == ItemStyle.Table || ItemShares.Is(_style) || _lines.Lead != ItemLeadKind.None))
         {
             // The side its size has; a narrower item takes it down as it is laid.
-            _lead.Fit(_icon is { } cell ? cell.IconSide : _style == ItemStyle.Table ? FamilyShape.Icon : Math.Max(FamilyShape.Icon, ItemLeads.Side(_lines.Lead, density)), cell: _icon is not null);
+            _lead.Fit(_icon is { } cell ? cell.IconSide : _style == ItemStyle.Table || ItemShares.Is(_style) ? FamilyShape.Icon : Math.Max(FamilyShape.Icon, ItemLeads.Side(_lines.Lead, density)), cell: _icon is not null);
             _lead.Show(lead, draw.Stock);
         }
 
@@ -136,6 +141,13 @@ public sealed partial class ItemView
 
         _controls?.Show(controls, controls.Count > 0 ? ControlsPlace.Slot : ControlsPlace.None);
         ShowListedSlider(item);
+        ShowCourse(item);
+        if (_style == ItemStyle.Table && draw.Shape.Thick && _bar.Quiet)
+        {
+            _bar.Quiet = false;
+            _bar.Thick();
+        }
+
         ShowLeadPress(item);
 
         // A table's cells stand from the start: what fills one later (a count, a repository's state) finds it.
@@ -158,6 +170,37 @@ public sealed partial class ItemView
             Relay();
         }
     }
+
+    /// <summary>[S-22705] The item's course; null until its list type draws one.</summary>
+    private ItemGraphView? _course;
+
+    private void ShowCourse(Item item)
+    {
+        if (_style is not (ItemStyle.ChartRows or ItemStyle.ChartColumns))
+        {
+            return;
+        }
+
+        if (_course is null)
+        {
+            _course = new ItemGraphView(ItemGraphAt.Under);
+            _listed!.Children.Add(_course);
+        }
+
+        _course.Show(item.Course ?? ItemGraph.Empty);
+    }
+
+    /// <summary>[S-22702] What the item keeps free at its start and its end, as its list lays it.</summary>
+    internal void Sides(double start, double end)
+    {
+        if (_sides != (start, end))
+        {
+            _sides = (start, end);
+            Relay();
+        }
+    }
+
+    private (double Start, double End) _sides;
 
     private void Relay()
     {
@@ -229,7 +272,13 @@ public sealed partial class ItemView
         }
         else if (_style == ItemStyle.Table)
         {
-            lay = ItemRows.Table(item, ItemRoom.Table(_listDraw.Columns ?? [], _markRoom), size.Height, measure, hidden, FamilySpace.InsetAt(size.Width));
+            lay = ItemRows.Table(item, ItemRoom.Table(_listDraw.Columns ?? [], _markRoom), size.Height, measure, hidden, FamilySpace.InsetAt(size.Width), _listDraw.Shape.Thick ? ItemShares.TableBar : FamilyShape.Track);
+        }
+        else if (ItemShares.Is(_style))
+        {
+            var side = FamilySpace.InsetAt(size.Width);
+            var (start, end) = ItemShares.Shares(_style) ? _sides : (side, side);
+            lay = ItemShares.Lay(item, _style, size.Width, size.Height, start, end, measure, hidden, _listDraw.NameWidth, _markRoom);
         }
         else
         {
@@ -302,6 +351,7 @@ public sealed partial class ItemView
         Stand(_action, lay.Button is not null);
         Stand(_controls, lay.Controls is not null);
         Stand(_seek, lay.Slider is not null);
+        Stand(_course, lay.Plot is not null);
     }
 
     private static void Words(TextBlock text, ItemPiece piece)
@@ -395,7 +445,7 @@ public sealed partial class ItemView
             yield return (_pieces[(piece.At, piece.Index)], piece.Box);
         }
 
-        (FrameworkElement? Part, GraphBox? Box)[] parts = [(_lead, lay.Lead), (_bar, lay.Bar), (_action, lay.Button), (_controls, lay.Controls), (_seek, lay.Slider)];
+        (FrameworkElement? Part, GraphBox? Box)[] parts = [(_lead, lay.Lead), (_bar, lay.Bar), (_action, lay.Button), (_controls, lay.Controls), (_seek, lay.Slider), (_course, lay.Plot)];
         foreach (var (part, box) in parts)
         {
             if (part is not null && box is { } at && part.Visibility == Visibility.Visible)
@@ -408,7 +458,7 @@ public sealed partial class ItemView
     /// <summary>What stands in for the name (a rename's box): the one child that is no part of the item's.</summary>
     internal FrameworkElement? Foreign(UIElementCollection children)
         => children.OfType<FrameworkElement>().FirstOrDefault(c => !ReferenceEquals(c, _lead) && !ReferenceEquals(c, _bar) && !ReferenceEquals(c, _action)
-            && !ReferenceEquals(c, _controls) && !ReferenceEquals(c, _seek) && !_pieces.ContainsValue(c));
+            && !ReferenceEquals(c, _controls) && !ReferenceEquals(c, _seek) && !ReferenceEquals(c, _course) && !_pieces.ContainsValue(c));
 }
 
 /// <summary>[S-21594] An item's parts, each in the box <see cref="ItemRows"/> gives it.</summary>

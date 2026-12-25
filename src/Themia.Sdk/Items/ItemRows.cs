@@ -132,6 +132,9 @@ public sealed record ItemRowLay(IReadOnlyList<ItemPiece> Pieces)
 
     public GraphBox? Slider { get; init; }
 
+    /// <summary>[S-22705] Where the item's course stands.</summary>
+    public GraphBox? Plot { get; init; }
+
     /// <summary>Where its text starts, from its left edge: the design's divider starts there.</summary>
     public double TextStart { get; init; }
 
@@ -718,7 +721,7 @@ public static class ItemRows
     /// [S-21606] A table's row: each part in its column (<see cref="ItemTable.Choose"/>, or a folder's own), the name Body, a reading Body
     /// with its bar 40 wide at the column's start, every other cell Caption on the name's base line.
     /// </summary>
-    public static ItemRowLay Table(Item item, IReadOnlyList<ItemColumn> columns, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double inset = FamilySpace.Inset)
+    public static ItemRowLay Table(Item item, IReadOnlyList<ItemColumn> columns, double height, ItemMeasure measure, IReadOnlyCollection<ItemPart>? hidden = null, double inset = FamilySpace.Inset, double thick = FamilyShape.Track)
     {
         ArgumentNullException.ThrowIfNull(item);
         ArgumentNullException.ThrowIfNull(columns);
@@ -764,7 +767,7 @@ public static class ItemRows
                 case ItemPart.End:
                     if (item.Bar is not null && !column.Barless && !hidden.Contains(ItemPart.Bar))
                     {
-                        track = new GraphBox(x, Whole((height - FamilyShape.Track) / 2), Math.Min(column.Width, TableBar), FamilyShape.Track);
+                        track = new GraphBox(x, Whole((height - thick) / 2), Math.Min(column.Width, TableBar), thick);
                     }
 
                     if (EndOf(item, hidden) is { } last && EndFact(last) is { } end)
@@ -776,7 +779,7 @@ public static class ItemRows
 
                     break;
                 case ItemPart.Bar when item.Bar is not null:
-                    track = new GraphBox(x, Whole((height - FamilyShape.Track) / 2), column.Width, FamilyShape.Track);
+                    track = new GraphBox(x, Whole((height - thick) / 2), column.Width, thick);
                     break;
             }
         }

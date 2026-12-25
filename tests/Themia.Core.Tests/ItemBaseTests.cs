@@ -361,7 +361,7 @@ public sealed class ItemBaseTests
         // Owner, 2026-12-09: "this text should be centered above the progress bar"; "the progress bar should basically have the
         // width of the height, therfore square".
         var device = DeviceItems.Shape([]);
-        Assert.Equal(ItemShape.Device, device);
+        Assert.Equal(ItemShape.Device with { Thick = true }, device);
         Assert.Equal((true, false, ItemBarAt.Value), (device.AtValue, device.Under, device.BarAt));
 
         // The bar lies in the 36 band under the value's line: no height added, the same item as one without a bar; a

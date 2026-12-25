@@ -34,6 +34,24 @@ public enum ItemStyle
 
     /// <summary>[S-17470] The items stacked in one column of dense rows: the Dense density.</summary>
     DenseList = 5,
+
+    /// <summary>[S-22700] Cells side by side: the icon and the figure, the name, a thick bar of the share.</summary>
+    Cells = 6,
+
+    /// <summary>[S-22700] One line an item: icon, name, a thick bar in the middle, the figure.</summary>
+    Lines = 7,
+
+    /// <summary>[S-22700] Rows whose bar stands first, the figure large.</summary>
+    Standing = 8,
+
+    /// <summary>[S-22700] A column an item, as high as the card, the icon and the figure under it.</summary>
+    Columns = 9,
+
+    /// <summary>[S-22700] Rows with the item's course at the right.</summary>
+    ChartRows = 10,
+
+    /// <summary>[S-22700] The items' courses side by side, as high as the card, each over its name.</summary>
+    ChartColumns = 11,
 }
 
 /// <summary>
@@ -408,6 +426,9 @@ public sealed record Item(
 
     /// <summary>[S-186] It is done (a finished task): its name struck through, in the tertiary role.</summary>
     public bool Done { get; init; }
+
+    /// <summary>[S-22705] Its course, for the list types that draw one; null: none.</summary>
+    public ItemGraph? Course { get; init; }
 
     /// <summary>
     /// [S-19740] Its slider part: a track the user drags, standing where its base puts it

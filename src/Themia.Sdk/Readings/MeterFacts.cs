@@ -83,6 +83,9 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
     /// <summary>The figure's colour: primary, or what its pressure says (<see cref="MeterWarning"/>).</summary>
     public ColourRole Role { get; init; } = ColourRole.TextPrimary;
 
+    /// <summary>[S-22709] What the gauge and the bar are filled in where they have no regions of their own colours.</summary>
+    public ColourRole Fill { get; init; } = ColourRole.Accent;
+
     /// <summary>[S-20960] What the share is ("used"): said after the figure, whose line says what is free.</summary>
     public string ShareName { get; init; } = string.Empty;
 

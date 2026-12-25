@@ -20,7 +20,7 @@ public static class BatteryFaces
 
         // An icon's cell says the name and the battery, and a card as low as a small form's shows one line of them: the small forms say no more. In
         // Compact, which has no word under the battery, the next device's name would read as that word.
-        var cell = style is ItemStyle.Grid or ItemStyle.RowList;
+        var cell = style is ItemStyle.Grid or ItemStyle.RowList || (ItemShares.Is(style) && style != ItemStyle.Standing);
         var face = new ListFace
         {
             Glyph = glyph,

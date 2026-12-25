@@ -17,7 +17,7 @@ public static class RowDividers
     /// (<see cref="ItemLayout.Apart"/>), have nothing to part.
     /// </summary>
     public static bool Between(ItemStyle style, WidgetGround ground)
-        => (ItemDensities.IsRow(style) || style == ItemStyle.Table) && !ItemLayout.Apart(style, ground);
+        => (ItemDensities.IsRow(style) || style == ItemStyle.Table || ItemShares.Rows(style)) && !ItemLayout.Apart(style, ground);
 
     /// <summary>Whether the item standing in <paramref name="box"/> of <paramref name="lay"/> follows a shown row: every one but the first line's and one right under a heading or a quiet line ([S-21615]), in each column.</summary>
     public static bool Over(ItemPlace box, ItemLay lay, WidgetGround ground)

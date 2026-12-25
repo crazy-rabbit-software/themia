@@ -106,7 +106,20 @@ public sealed partial class ChartBar : Grid
     private const double QuietAccent = 0.45;
 
     /// <summary>[S-21595] A list item's bar: its accent at 45 % on the track, a warning as it is.</summary>
-    public bool Quiet { get; set; }
+    public bool Quiet
+    {
+        get => _quiet;
+        set
+        {
+            _quiet = value;
+            if (_role is { } role)
+            {
+                Role(role);
+            }
+        }
+    }
+
+    private bool _quiet;
 
     /// <summary>The fill's role, set again only when it changes.</summary>
     public void Role(ColourRole role)
@@ -126,8 +139,40 @@ public sealed partial class ChartBar : Grid
     /// <summary>[S-21774] How strong the fill is drawn: a list's bar has its accent quieter than a warning.</summary>
     public void Strength(double opacity) => _fill.Opacity = opacity;
 
+    /// <summary>[S-22704] A bar as thick as the box it is given, round where it is thin and with the family's corners where it is broad.</summary>
+    public void Thick()
+    {
+        _thick = true;
+        (Width, Height) = (double.NaN, double.NaN);
+        (HorizontalAlignment, VerticalAlignment) = (HorizontalAlignment.Stretch, VerticalAlignment.Stretch);
+        Draw();
+    }
+
+    private bool _thick;
+
+    private static CornerRadius Corners(double thick, double length)
+        => thick > FamilySpace.S3 ? new(Math.Min(FamilyShape.Radius, FamilyShape.Round(length, thick))) : Family.Round(length, thick);
+
     private void Draw()
     {
+        if (_thick)
+        {
+            var thick = _vertical ? ActualWidth : ActualHeight;
+            var (from, length) = ChartRules.Bar(_vertical ? ActualHeight : ActualWidth, _to, _from);
+            if (_vertical)
+            {
+                (_fill.Height, _offset.Y) = (length, -from);
+            }
+            else
+            {
+                (_fill.Width, _offset.X) = (length, from);
+            }
+
+            _track.CornerRadius = Corners(thick, double.MaxValue);
+            _fill.CornerRadius = Corners(thick, length);
+            return;
+        }
+
         if (_vertical)
         {
             // A column fills upwards: its share of the height, raised by what lies under it; round at any length.

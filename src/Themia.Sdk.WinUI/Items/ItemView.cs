@@ -132,7 +132,7 @@ public sealed partial class ItemView : Grid, IRuledRow
         // card's parts.
         _barAt = barAt;
         _atValue = barAt == ItemBarAt.Value && style != ItemStyle.Table && !_tile;
-        listed = _icon is not null || style is ItemStyle.Table or ItemStyle.DenseList || (listed && ItemDensities.IsRow(style));
+        listed = _icon is not null || ItemShares.Is(style) || style is ItemStyle.Table or ItemStyle.DenseList || (listed && ItemDensities.IsRow(style));
         Background = Family.Brush(ColourRole.Clear);
 
         // [S-12831] An item of its widget: the layout dump and the item check see its box.
@@ -175,7 +175,7 @@ public sealed partial class ItemView : Grid, IRuledRow
             Family.Step(words, button.Type);
         }
         // [S-16942] A row list's bar under the row stands up in its column, filling from the foot.
-        _bar = new ChartBar(vertical: _vertical && style == ItemStyle.RowList && !_atValue);
+        _bar = new ChartBar(vertical: ItemShares.Upright(style) || _vertical && style == ItemStyle.RowList && !_atValue);
 
         // [S-17730] [S-17740] A reading's number and its unit on one line, the unit at the number's size (owner, 2026-12-09: "the
         // unit should be shown in the same font size as the value itself"), at the arrangement's density; right-aligned at the
