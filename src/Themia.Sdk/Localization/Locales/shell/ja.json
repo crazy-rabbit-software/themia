@@ -210,7 +210,6 @@
   "shell.about.studio": "スイス、ザンクト・ガレンの独立系ソフトウェア スタジオ",
   "shell.about.privacy": "プライバシーポリシー",
   "shell.about.support": "サポート",
-  "shell.about.openConfig": "構成ファイルを開く",
   "shell.about.resetConfirm": "すべての設定をリセットしますか?",
   "shell.about.resetBody": "すべてのビューとウィジェットが初期のデスクトップに置き換わり、外観と基本設定は既定値に戻ります。現在の状態は {file} の隣に保存されるので、再度インポートできます。",
   "shell.about.themiaLogo": "Themia のロゴ",

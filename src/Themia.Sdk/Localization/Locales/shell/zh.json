@@ -210,7 +210,6 @@
   "shell.about.studio": "位于瑞士圣加仑的独立软件工作室",
   "shell.about.privacy": "隐私政策",
   "shell.about.support": "支持",
-  "shell.about.openConfig": "打开配置文件",
   "shell.about.resetConfirm": "要重置所有设置吗？",
   "shell.about.resetBody": "所有视图和小组件都将替换为初始桌面，外观和偏好设置恢复为默认值。当前内容会保留在 {file} 旁边，以便再次导入。",
   "shell.about.themiaLogo": "Themia 徽标",

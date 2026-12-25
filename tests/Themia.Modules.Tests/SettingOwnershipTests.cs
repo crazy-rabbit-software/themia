@@ -90,8 +90,6 @@ public sealed class SettingOwnershipTests
             // ignore: nothing is restored here.
         }
 
-        public string StatePath => "state.json";
-
         public void Export()
         {
             // ignore: nothing is written here.
@@ -100,11 +98,6 @@ public sealed class SettingOwnershipTests
         public void Import()
         {
             // ignore: nothing is read here.
-        }
-
-        public void OpenFile()
-        {
-            // ignore: nothing is opened here.
         }
 
         public void AskReset()

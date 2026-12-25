@@ -216,7 +216,6 @@
   "shell.about.studio": "İsviçre, St. Gallen'da bağımsız yazılım stüdyosu",
   "shell.about.privacy": "Gizlilik politikası",
   "shell.about.support": "Destek",
-  "shell.about.openConfig": "Yapılandırma dosyasını aç",
   "shell.about.resetConfirm": "Tüm ayarlar sıfırlansın mı?",
   "shell.about.resetBody": "Tüm görünümler ve pencere öğeleri başlangıç masaüstüyle değiştirilir; görünüm ve tercihler varsayılanlarına döner. Şu anki ayarlarınız yeniden içeri aktarılabilmesi için {file} yanında saklanır.",
   "shell.about.themiaLogo": "Themia logosu",

@@ -12,7 +12,7 @@ namespace Themia.App.Services;
 /// [S-3575]..[S-3578] What settings › Back up &amp; reset does to the settings file, the About page's flows run
 /// from the menu's lines: Windows' Save and Open dialogs (<c>Microsoft.Windows.Storage.Pickers</c>,
 /// which take a window id and work unpackaged) owned by the window of the display whose settings it is,
-/// the import's question and the reset's in Windows' dialog, the file opened through the one launcher, the reset.
+/// the import's question and the reset's in Windows' dialog, the reset.
 /// How each ended is said under its line; a dialog cancelled says nothing.
 /// </summary>
 internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
@@ -114,23 +114,6 @@ internal sealed class SettingsBackup(AppHost host, SettingsOutcomes outcomes)
         {
             Log.Error(Scope, "import failed", ex);
             outcomes.Say(row, new MenuOutcome(Str.Shell_About_ImportFailed.Text(), Failed: true));
-        }
-    }
-
-    /// <summary>[S-3578] Open the state file in whatever edits JSON here; its folder when it has not been written yet.</summary>
-    public void OpenFile()
-    {
-        var path = host.StatePath;
-        var target = File.Exists(path) ? path : Path.GetDirectoryName(path);
-        if (string.IsNullOrEmpty(target))
-        {
-            Log.Warn(Scope, "the settings file has no folder to open");
-            return;
-        }
-
-        if (ShellLauncher.Open(target) != LaunchOutcome.Opened)
-        {
-            Log.Warn(Scope, $"could not open {target}");
         }
     }
 

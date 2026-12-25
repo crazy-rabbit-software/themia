@@ -35,15 +35,11 @@ public sealed partial class SettingsMenuTests
     /// <summary>A settings file of the test's own: what was asked of it.</summary>
     private sealed class FakeBackup : IBackupMenuHost
     {
-        public string StatePath => @"C:\Users\Alex\AppData\Roaming\Themia\state.json";
-
         public List<string> Asked { get; } = [];
 
         public void Export() => Asked.Add("export");
 
         public void Import() => Asked.Add("import");
-
-        public void OpenFile() => Asked.Add("open");
 
         public void AskReset() => Asked.Add("reset");
     }
@@ -276,16 +272,16 @@ public sealed partial class SettingsMenuTests
     // ---- [S-3575] Back up & reset ------------------------------------------------------------------
 
     [Fact]
-    public void S3575_the_data_tab_holds_export_import_and_the_file_each_its_button_then_reset()
+    public void S3575_the_data_tab_holds_export_and_import_each_its_button_then_reset_and_no_config_file()
     {
         var host = new FakeHost();
         var backup = At<SettingsSubmenu>(host, SettingsMenu.Keys.Backup);
 
         Assert.Equal("Data", backup.Text);
         Assert.Equal(
-            ["backup/export", "backup/export/outcome", "-", "backup/import", "backup/import/outcome", "-", "backup/open", "-", "backup/reset", "backup/reset/outcome"],
+            ["backup/export", "backup/export/outcome", "-", "backup/import", "backup/import/outcome", "-", "backup/reset", "backup/reset/outcome"],
             KeysOf(backup));
-        (string Key, string Text, string Button)[] rows = [("backup/export", "Export settings", "Export"), ("backup/import", "Import settings", "Import"), ("backup/open", "Open config file", "Open")];
+        (string Key, string Text, string Button)[] rows = [("backup/export", "Export settings", "Export"), ("backup/import", "Import settings", "Import")];
         foreach (var (key, text, button) in rows)
         {
             var row = At<SettingsReading>(host, "backup", key);
@@ -295,8 +291,7 @@ public sealed partial class SettingsMenuTests
 
         // What an export holds, and what it does not (owner, 2026-12-25).
         Assert.Equal("Views, widgets and preferences, not accounts or notes.", At<SettingsReading>(host, "backup", "backup/export").Caption);
-        Assert.Equal(host.FakeBackup.StatePath, At<SettingsReading>(host, "backup", "backup/open").Caption);
-        Assert.Equal(["export", "import", "open"], host.FakeBackup.Asked);
+        Assert.Equal(["export", "import"], host.FakeBackup.Asked);
         Assert.Equal(0, host.Mutations);
     }
 
@@ -309,7 +304,6 @@ public sealed partial class SettingsMenuTests
         Assert.True(At<SettingsReading>(host, "backup", "backup/export").Beside!.Disabled);
         Assert.True(At<SettingsReading>(host, "backup", "backup/import").Beside!.Disabled);
         Assert.True(At<SettingsReading>(host, "backup", "backup/reset").Beside!.Disabled);
-        Assert.False(At<SettingsReading>(host, "backup", "backup/open").Beside!.Disabled);
 
         host.Outcomes.Say(SettingsMenu.Keys.BackupExport, new MenuOutcome("Saved as Themia settings.json"));
         host.Outcomes.Say(SettingsMenu.Keys.BackupImport, new MenuOutcome("This isn't a Themia settings file.", Failed: true));

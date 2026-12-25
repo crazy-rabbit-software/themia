@@ -210,7 +210,6 @@
   "shell.about.studio": "스위스 장크트갈렌의 독립 소프트웨어 스튜디오",
   "shell.about.privacy": "개인정보 처리방침",
   "shell.about.support": "지원",
-  "shell.about.openConfig": "구성 파일 열기",
   "shell.about.resetConfirm": "모든 설정을 초기화할까요?",
   "shell.about.resetBody": "모든 보기와 위젯이 처음 바탕 화면으로 바뀌고, 모양과 기본 설정이 기본값으로 돌아갑니다. 현재 설정은 {file} 옆에 보관되므로 다시 가져올 수 있습니다.",
   "shell.about.themiaLogo": "Themia 로고",

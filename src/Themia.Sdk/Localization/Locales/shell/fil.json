@@ -216,7 +216,6 @@
   "shell.about.studio": "Independiyenteng software studio sa St. Gallen, Switzerland",
   "shell.about.privacy": "Patakaran sa privacy",
   "shell.about.support": "Suporta",
-  "shell.about.openConfig": "Buksan ang config file",
   "shell.about.resetConfirm": "I-reset lahat ng setting?",
   "shell.about.resetBody": "Papalitan ng panimulang desktop ang bawat view at widget, at babalik sa default ang hitsura at mga kagustuhan. Itatago ang kasalukuyan mo sa tabi ng {file}, para ma-import ulit.",
   "shell.about.themiaLogo": "Logo ng Themia",

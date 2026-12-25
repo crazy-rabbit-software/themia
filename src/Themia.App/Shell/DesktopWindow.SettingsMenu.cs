@@ -204,13 +204,9 @@ internal sealed partial class DesktopWindow
 
         // ---- [S-3575] Data --------------------------------------------------------------------
 
-        public string StatePath => Host.StatePath;
-
         public void Export() => Host.Backup.Export(surface.WindowId);
 
         public void Import() => Host.Backup.Import(surface.WindowId);
-
-        public void OpenFile() => Host.Backup.OpenFile();
 
         public void AskReset() => Host.Backup.AskReset(surface.WindowId);
 

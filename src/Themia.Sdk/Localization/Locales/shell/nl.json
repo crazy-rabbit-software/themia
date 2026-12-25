@@ -216,7 +216,6 @@
   "shell.about.studio": "Onafhankelijke softwarestudio in St. Gallen, Zwitserland",
   "shell.about.privacy": "Privacybeleid",
   "shell.about.support": "Ondersteuning",
-  "shell.about.openConfig": "Configuratiebestand openen",
   "shell.about.resetConfirm": "Alle instellingen opnieuw instellen?",
   "shell.about.resetBody": "Elke weergave en widget wordt vervangen door het beginbureaublad, en uiterlijk en voorkeuren gaan terug naar de standaard. Wat je nu hebt, wordt bewaard naast {file}, zodat het opnieuw kan worden geïmporteerd.",
   "shell.about.themiaLogo": "Themia-logo",

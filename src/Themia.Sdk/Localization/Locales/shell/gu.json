@@ -216,7 +216,6 @@
   "shell.about.studio": "સ્વિટ્ઝર્લૅન્ડના St. Gallen માં સ્વતંત્ર સૉફ્ટવેર સ્ટુડિયો",
   "shell.about.privacy": "ગોપનીયતા નીતિ",
   "shell.about.support": "સહાય",
-  "shell.about.openConfig": "કૉન્ફિગ ફાઇલ ખોલો",
   "shell.about.resetConfirm": "બધી સેટિંગ્સ રીસેટ કરીએ?",
   "shell.about.resetBody": "દરેક વ્યૂ અને વિજેટને શરૂઆતના ડેસ્કટૉપથી બદલવામાં આવે છે, અને દેખાવ અને પસંદગીઓ તેમના ડિફૉલ્ટ પર પાછાં જાય છે. હાલનું {file} ની બાજુમાં રખાય છે, જેથી તેને ફરી આયાત કરી શકાય.",
   "shell.about.themiaLogo": "Themia લોગો",

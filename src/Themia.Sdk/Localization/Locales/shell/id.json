@@ -210,7 +210,6 @@
   "shell.about.studio": "Studio perangkat lunak independen di St. Gallen, Swiss",
   "shell.about.privacy": "Kebijakan privasi",
   "shell.about.support": "Dukungan",
-  "shell.about.openConfig": "Buka file konfigurasi",
   "shell.about.resetConfirm": "Atur ulang semua pengaturan?",
   "shell.about.resetBody": "Semua tampilan dan widget diganti dengan desktop awal, dan penampilan serta preferensi kembali ke default. Pengaturan Anda saat ini disimpan di samping {file}, sehingga dapat diimpor lagi.",
   "shell.about.themiaLogo": "Logo Themia",

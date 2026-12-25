@@ -222,7 +222,6 @@
   "shell.about.studio": "Nezávislé softwarové studio v St. Gallenu ve Švýcarsku",
   "shell.about.privacy": "Zásady ochrany osobních údajů",
   "shell.about.support": "Podpora",
-  "shell.about.openConfig": "Otevřít konfigurační soubor",
   "shell.about.resetConfirm": "Obnovit všechna nastavení?",
   "shell.about.resetBody": "Všechny pohledy a widgety se nahradí výchozí plochou a vzhled i předvolby se vrátí na výchozí hodnoty. To, co máš teď, se uloží vedle {file}, takže to půjde znovu importovat.",
   "shell.about.themiaLogo": "Logo Themia",

@@ -149,7 +149,6 @@ public static partial class SettingsMenu
         public const string Backup = "backup";
         public const string BackupExport = "backup/export";
         public const string BackupImport = "backup/import";
-        public const string BackupOpen = "backup/open";
         public const string BackupReset = "backup/reset";
         public const string Versions = "versions";
         public const string About = "about";

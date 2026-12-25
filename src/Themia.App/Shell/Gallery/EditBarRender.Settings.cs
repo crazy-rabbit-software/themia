@@ -247,8 +247,6 @@ internal static partial class EditBarRender
 
         // ---- [S-3583] a made-up settings file ------------------------------------------------------
 
-        public string StatePath => @"C:\Users\Alex\AppData\Roaming\Themia\state.json";
-
         public void Export()
         {
             // ignore: a render shows no Save dialog.
@@ -257,11 +255,6 @@ internal static partial class EditBarRender
         public void Import()
         {
             // ignore: a render shows no Open dialog; its question is drawn from a made-up file (BackupShots).
-        }
-
-        public void OpenFile()
-        {
-            // ignore: a render opens no file.
         }
 
         public void AskReset()
