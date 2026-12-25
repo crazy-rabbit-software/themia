@@ -61,7 +61,7 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   ready-made groups "Stocks" and "Exchange rates" are each that preset at a new card's size under its header.
   (Tests `S17705_`.)
 - **[S-17706]** *(Removed 2026-12-08: the kinds `exchangeRate`, `stockHistory` and `exchangeHistory`, their module projects,
-  and the price panel `PriceChart` only they drew; no load conversion: the app is unreleased. Their tags [S-11150],
+  and the price panel `PriceChart` only they drew; a widget of 1.0.1 of one of them becomes a Stock, root [S-23954]. Their tags [S-11150],
   [S-11151], [S-11155]..[S-11157], [S-11165]..[S-11167], [S-6167], [S-6168] are retired by [S-17700]..[S-17705].)*
 - **[S-17707]** **Its moments** ([S-11910], [S-11912]; `StockView.Links.cs`): where the card draws its graph the pointer
   over it is the moment of the sample nearest across it (`LinkInstants.IndexAt`: a stock's bar, a rate's day at its noon),

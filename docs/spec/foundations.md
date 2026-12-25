@@ -19,7 +19,8 @@ State, geometry, the grid, views, storage, memory, failures. How the tags work: 
   rows }` (whole cells of that grid) for every widget in drawing order ([S-19600], [S-20890]). A read binds the boxes to
   the widgets and mends, loudly: a box naming no widget of the view goes, a widget's second box goes (the
   first is kept), a widget with no box is laid at its natural size in the free spot nearest the top left, a second widget of one id
-  gets an id of its own; and the grid's rows of [S-19620]. A file of another schema is not read ([S-1050]).
+  gets an id of its own; and the grid's rows of [S-19620]. A file of another schema is not read ([S-1050]), but that of
+  the released 1.0.1, which is upgraded first ([S-23950]).
 - **[S-11893]** **One set of rules, one tolerance** (code audit 2026-11-21: six rules for "touching", four for "the same
   rect" and nine tolerances, from none to half a device pixel, so a lasso, a join and a packed icon could disagree about
   one pair of edges). Every geometry rule of Core compares by `Lattice` alone: two values are one edge (`Same`), two
@@ -531,7 +532,8 @@ busy desktop ([S-6601]), Debug, private bytes.
   detaches), asked for or not, and flushed (`StateWriter.FlushAsync`).
 - **[S-43]** Load distinguishes **absent** from **corrupt**. A missing file is a fresh profile. A
   file that is empty, unparseable, or from a newer `schemaVersion` is corrupt: defaults are returned,
-  loudly, and the original is **moved aside, never deleted**.
+  loudly, and the original is **moved aside, never deleted**. The file of Themia 1.0.1 is neither: it is upgraded
+  ([S-23950]), and kept beside the new one ([S-23951]).
 - **[S-44]** A loaded document is repaired back inside its invariants rather than rejected — dangling
   ids, duplicate ids, a config's own out-of-range values, out-of-range design values and
   off-screen geometry are all fixed, and every repair is reported. A config cannot disagree with its
@@ -737,15 +739,21 @@ greyed out … do the same for the battery widget". Owning files: `Themia.Sdk/Wi
 
 ## No backwards compatibility
 
-The app is unreleased, so the schema changes in place and no code reads an older shape. Validation of
-corrupt, hand-edited or wrong-typed data at trust boundaries stays: that is robustness, rejected or
+Themia 1.0.1 is in the Microsoft Store since 2026-12-07 and has users; what is on this branch since is not released. So what
+a release wrote is upgraded, and what none wrote changes in place. Validation of
+corrupt, hand-edited or wrong-typed data at trust boundaries is another matter: that is robustness, rejected or
 repaired to defaults and logged, never an upgrade. S-1050..S-1059.
 
-- **[S-1050]** No migration, legacy-key reader or "old shape" repair exists, and none may be added.
-  `WidgetConfig.Repair()` only clamps ranges and drops values a hand edit made unusable.
-- **[S-1051]** Only `AppState.CurrentSchemaVersion` is read. A newer state file is refused
-  (`NewerSchema`), an older one is refused as not supported (`NotState`); the file is set aside as
-  `.corrupt`, an empty desktop starts, and the user is told. The same holds for the settings import.
+- **[S-1050]** **A saved shape a released version wrote needs an upgrade step with a frozen file; an unreleased one changes in
+  place.** The one step there is reads the state file of 1.0.1 ([S-23950]). Nothing else reads an older shape: no
+  migration between unreleased schemas, no legacy-key reader, no "old shape" repair, no flag, and none may be added.
+  `WidgetConfig.Repair()` only clamps ranges and drops values a hand edit made unusable. Changing the schema, a kind or a
+  setting 1.0.1 had means `StateUpgradeTests` must still pass: the step then writes the new shape. The next release's file
+  is frozen when that release is tagged, once the shape changes after it.
+- **[S-1051]** `AppState.CurrentSchemaVersion` is read, and schema 1 through its upgrade ([S-23950]). A newer state file is
+  refused (`NewerSchema`), any other older one (2 and 3, never released) as not supported (`NotState`); the file is set aside as
+  `.corrupt`, the first-run desktop starts, and the user is told. The same holds for the settings import. Test
+  `StateUpgradeTests.S1050_`.
 - **[S-1055]** A value of a closed set (an enum) that names none of its members (a hand edit, a member renamed
   or removed) is put back, before the typed read, to what a fresh object of its type holds there (left out where
   that is none), loudly, one line each (`design.borderStyle: "wavy" names no value; using "Solid"`); the rest of
@@ -756,6 +764,42 @@ repaired to defaults and logged, never an upgrade. S-1050..S-1059.
   type cannot read (a setting whose type changed in place, a hand edit):
   `views[...].widgets[...].config.connectedOnly: 1 is no Boolean; using False` (2026-11-23, a regression: one such value
   refused the whole file). Tests `AppStateStoreTests.S1055_`.
+
+## The state file of 1.0.1 (UPGRADE)
+
+What a Store user's `state.json` becomes when Themia is updated from 1.0.1 (schema 1). Owning files: `Storage/StateUpgrade.cs` (the one
+step, pure, on the parsed JSON), `Storage/StateDocument.cs`, `Storage/AppStateStore.cs`. Tests `StateUpgradeTests` over
+`Fixtures/state-1.0.1.json`, a frozen file 1.0.1's own code wrote, with every kind it had. S-23950..S-23959.
+
+- **[S-23950]** A document of schema 1 is turned into the current schema before anything else reads it
+  (`StateUpgrade.FromRelease101`, called by `StateDocument.Parse`), so the app's own file and a settings import are read the
+  same way. Views, their names, icons and colours, the displays' views, scales and view bars, the design, the preferences, the known desktop items,
+  every widget's look and its account, note and habit list ids are kept. What was done is logged, a line a
+  widget whose kind changed. A setting nothing stands for is dropped by the load, by name, as any unknown key. What was upgraded
+  loads again without a repair. A damaged file is refused or mended as any other.
+- **[S-23951]** The old file is never lost: before the first save over it, a copy goes beside it as `state.before-upgrade-<stamp>.json`
+  (whole or not at all, `AtomicFile`). Where that fails nothing is saved over the old file, an error is logged, and the next
+  save tries again. Loading writes nothing.
+- **[S-23952]** A widget's box, fractions of the whole monitor then, is whole cells of its view's grid, counted from the corner of the visible desktop
+  ([S-19100], [S-20890]): each edge on its nearest line, so within half a cell of where it was, and shared edges stay shared. The
+  view's visible part becomes the arrangement's area. A view that showed the desktop icons chosen for it, or none, lets new ones
+  wait (`newIcons`: Unplaced); one that showed all places them.
+- **[S-23953]** 1.0.1 did not write how large the screen was; the grid is found from the boxes, which stand on its lines
+  (`StateUpgrade.GridFinder`): of the common screens at every scale, the one where the most desktop icons have an icon's size,
+  then where the most edges are on a line, then where what the visible part leaves is a taskbar (48 or 40 DIPs), then the one most of the file's views may have
+  been on, then the more common. A screen not listed is found by its lines. A wrong pick is shown scaled ([S-20891]), nothing worse.
+- **[S-23954]** **Kinds that went** become the one that shows the same: `batteryCharge` Battery, `cpuLoad` CPU, `cpuCores` CPU showing each processor, `gpuLoad` and
+  `gpuEngines` GPU, `memoryInUse` Memory, `driveActivity` Disk, `exchangeRate` and `exchangeHistory` Stock showing the exchange rate, `stockHistory`
+  Stock, `screenTimeChart` Screen time (Days, or Month for its calendar), `screenTimeDonut` Screen time apps (Split gauge), `weekPlanner` the Week,
+  `meetings` the Agenda, the Calendar's week, day, agenda and year styles the calendar of that span, the Habit tracker's heatmap
+  Habit history, `metrics` the widget of its reading (hours of sun: Daylight; nitrogen dioxide and the two indexes: Air
+  quality), the USB sticks and network drives Drive and Drives, the power buttons Power (`gpuEngines`, the drives and Power by the kinds' own merges, [S-14713]).
+  The Character and the Divider have nothing that stands for them ([S-6277], [S-6278]) and are dropped, by name.
+- **[S-23955]** **Settings under another name** keep the choice: a switch for a part of a widget (seconds, day numbers, a
+  source, a preview, a date, a path) is in or out of the hidden parts, the one account and list of Tasks are its accounts and
+  lists, the parts Music shows are those it does not hide, and a style that was renamed is the new one.
+- **[S-23956]** A rolled-up fence has its open box again and is rolled up in its title bar; every fence takes the size and layout the desktop's icons
+  had, which its own followed.
 
 ## Displays (WP2)
 

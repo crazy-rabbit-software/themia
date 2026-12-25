@@ -193,6 +193,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- Updating from 1.0.1 keeps your desktop: views, widgets, where they stand, their settings and your look. The Character and Divider widgets are no longer part of Themia; other widgets that were replaced become the new ones. Your old settings file is kept beside the new one.
 - Every click on the selected widget opens or closes its settings; a quick second click was ignored before.
 - An icon dropped into a fence no longer looks selected after a click elsewhere.
 - A click outside Add widget or Add icon closes it.

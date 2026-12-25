@@ -439,8 +439,8 @@ important mark). Tests: `TaskRulesTests`, `LocalTaskListsTests`, `TaskSyncTests`
 
 Not ported, deliberately: the pop-out window [S-39] (out of scope by user decision), the per-widget
 header hide and label [S-02, S-20] (the card's own header does this for every widget), the 600 ms delay before a completed task leaves the list [S-26] (no wall-clock timing in the
-list; it leaves at once), the one-shot `localTasks` config-bag migration [S-59] (the app is
-unreleased: no compatibility code), and the single click on a title that renames with the caret at
+list; it leaves at once), the one-shot `localTasks` config-bag migration [S-59] (no release
+of this app wrote that shape, [S-1050]), and the single click on a title that renames with the caret at
 the click point [S-50] (a click focuses the row for the keyboard; double-click or F2 renames).
 Drag-to-reorder, keyboard navigation, Tab between editors, the scroll fade and the "!" badge are
 ported in [S-781]..[S-788].

@@ -560,7 +560,7 @@ public sealed partial class DesignState
 /// </summary>
 public sealed class AppState
 {
-    /// <summary>Bumped whenever the shape changes. Only this version is read; there is no upgrade path.</summary>
+    /// <summary>Bumped whenever the shape changes. This version is read, and the released 1.0.1's through the one upgrade step (<see cref="Storage.StateUpgrade"/>, [S-1050]).</summary>
     public const int CurrentSchemaVersion = 4;
 
     public int SchemaVersion { get; set; } = CurrentSchemaVersion;
