@@ -888,6 +888,12 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   name, thick bar and mute, without a word for the state. The visualizer's title bar is the song and the artist, its body the graph alone. The gallery and
   the video stream have the optional title bar with their name, place or state and their buttons; the pictures are framed under it, and nothing is ever
   on a picture. Without the title bar the picture has the card to its edges.
+- **WR-193 How drives, batteries, Bluetooth and adapters are drawn.** 2026-12-25: "a drives widget should not show a graph at the bottom. the others
+  also not." Of the pictures: "without the item background", of one Bluetooth device "move the icon to the header so that the charge is the full
+  body". Then the choice, the first of each a new widget's: "Drives: Cells with bar, One line, bar in the middle, Standing bar first, Columns, Table",
+  "Device batteries: Columns, Standing bar first, Cells with bar, Table, One line, bar in the middle", "Bluetooth devices: Columns, Cells with bar, One
+  line, bar in the middle, Standing bar first, Table", "Top processes: As today", "Network adapters: Chart beside the name, Charts side by side",
+  "One Bluetooth device: Bar fills the card, Fills from below, Gauge".
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

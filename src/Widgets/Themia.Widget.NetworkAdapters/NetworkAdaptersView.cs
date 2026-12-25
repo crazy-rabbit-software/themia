@@ -26,8 +26,8 @@ namespace Themia.Widget.NetworkAdapters;
 
 /// <summary>
 /// [S-17472] Every counted adapter as an item (<see cref="ItemList"/>, <see cref="AdapterRows"/>) over the network reading's own hub feeds (the
-/// throughput and the local addresses), the adapters shown and their order its config's (<see cref="NetworkAdaptersRules"/>), under a List the
-/// first adapter's last minute ([S-22174]).
+/// throughput and the local addresses), the adapters shown and their order its config's (<see cref="NetworkAdaptersRules"/>), each with its last minute
+/// where its list type draws it ([S-22174]).
 /// A click opens Windows' network status page. Transparent, every adapter stands as a card of its own
 /// (<see cref="IWidgetGrounds"/>). No adapter: the message "No connection" (WR-46).
 /// </summary>
@@ -52,11 +52,11 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
     /// <summary>A render's state in place of the hub's reads: held, the throughput and the addresses.</summary>
     private (bool Held, ThroughputSample? Sample, IReadOnlyDictionary<string, string> Addresses) _held;
 
-    /// <summary>[S-22172] Who holds the first place, whose graph stands under the list.</summary>
+    /// <summary>[S-22172] Who holds the first place.</summary>
     private readonly FirstPlace _place = new();
-    private readonly ItemGraphView _plot = new(ItemGraphAt.Under);
-    private ListGraph? _graph;
-    private ISeriesWatch? _course;
+
+    /// <summary>[S-22174] The history of each adapter whose graph is drawn.</summary>
+    private readonly Dictionary<string, ISeriesWatch> _courses = new(StringComparer.Ordinal);
 
     /// <summary>The list's width, which the items' wordings follow ([S-22170], [S-22171]).</summary>
     private double _width = ItemLayout.ColumnLeast;
@@ -151,7 +151,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _attached = false;
         _throughput.Release();
         _addresses.Release();
-        DropCourse();
+        KeepCourses([]);
     }
 
     private void OnLanguage(Locale locale)
@@ -180,7 +180,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _frame.Head.Overview(rolled.Words, held: rolled.Held);
         if (adapters.Count == 0)
         {
-            DropCourse();
+            KeepCourses([]);
             _small.Show(new ListFace { Glyph = Glyphs.Network });
 
             // No titles over a message: there is no table.
@@ -190,48 +190,42 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         }
 
         var style = ((IItemList)_config).Arrangement;
-        ShowCourse(locale, adapters[0]);
+        KeepCourses(_config.Charts ? adapters.Select(a => a.Id) : []);
         _list.Fields = AdapterRows.Fields(locale);
         _list.PartTitle = ItemMenuLines.DevicePartName;
         _list.Cells = _config.Cells();
-        _list.Show([.. adapters.Select(a => AdapterRows.Of(locale, a, addresses.GetValueOrDefault(a.Id), style, _width, _config.HiddenParts))],
-            _config, AdapterRows.Parts, AdapterRows.Shape(_config.HiddenParts), stock: _host.IsPreview);
+        _list.Show([.. adapters.Select(a => AdapterRows.Of(locale, a, addresses.GetValueOrDefault(a.Id), style, _width, _config.HiddenParts) with { Course = CourseOf(a) })],
+            _config, AdapterRows.Parts, AdapterRows.Shape(_config.HiddenParts, style), stock: _host.IsPreview);
         _small.Show(AdapterFace.Of(locale, adapters, style));
     }
 
-    /// <summary>[S-22174] The first adapter's last minute under a List: its downloads, its uploads on them in the second shade.</summary>
-    private void ShowCourse(Locale locale, InterfaceRate adapter)
+    /// <summary>[S-22174] An adapter's last minute, its downloads and its uploads on them in the second shade; null while its list type draws none.</summary>
+    private ItemGraph? CourseOf(InterfaceRate adapter)
     {
         if (!_config.Charts || _host.System is not { } hub)
         {
-            DropCourse();
-            return;
+            return null;
         }
 
-        var series = new SeriesInterest(FeedKey.Create(SystemSource.Network), adapter.Id);
-        if (_course is null || _course.Interest != series)
+        if (!_courses.TryGetValue(adapter.Id, out var watch))
         {
             // The snapshot's own watch draws: the series has its point by then.
-            _course?.Dispose();
-            _course = hub.WatchSeries(series, static _ => { });
+            _courses[adapter.Id] = watch = hub.WatchSeries(new SeriesInterest(FeedKey.Create(SystemSource.Network), adapter.Id), static _ => { });
         }
 
         var slots = 60 / SystemCadence.PeriodSeconds(SystemSource.Network);
-        var (total, up) = AdapterCourse.Of(_course.History(slots));
-        _graph ??= new ListGraph(_plot);
-        var shows = NetworkAdaptersStr.NetworkAdapters_Graph_Shows.Format(locale, ("name", adapter.Name));
-        _graph.Say(shows,
-            total.Count == 0 ? string.Empty : MeterWords.Peak(locale, MeterWords.Rate(locale, total.Max()), MeterWords.RateHeld(locale)).Text,
-            new ListGraphKey(NetworkAdaptersStr.NetworkAdapters_Graph_Down.Text(locale), NetworkAdaptersStr.NetworkAdapters_Graph_Up.Text(locale), shows));
-        _plot.Show(new ItemGraph(total, up, High: Sources.NetworkChartFloor, Scale: ItemGraphScale.Peak, Slots: slots, Added: _course.Added));
-        _list.Graph = _graph;
+        var (total, up) = AdapterCourse.Of(watch.History(slots));
+        return new ItemGraph(total, up, High: Sources.NetworkChartFloor, Scale: ItemGraphScale.Peak, Slots: slots, Added: watch.Added, Type: ChartType.Bars) { Flush = true };
     }
 
-    private void DropCourse()
+    /// <summary>Let go of the history of every adapter but <paramref name="shown"/>.</summary>
+    private void KeepCourses(IEnumerable<string> shown)
     {
-        _list.Graph = null;
-        _course?.Dispose();
-        _course = null;
+        foreach (var gone in _courses.Keys.Except(shown).ToList())
+        {
+            _courses[gone].Dispose();
+            _courses.Remove(gone);
+        }
     }
 
     /// <summary>[S-11021] Windows' network status page, through the host's launcher.</summary>

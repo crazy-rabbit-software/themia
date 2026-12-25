@@ -42,6 +42,12 @@ public sealed class ListDensityKindsTests
             return (held.Natural.Height - HeadLayout.NaturalBand) / 6;
         }
 
+        // [S-19926] A density is a List's, whatever a new card is.
+        if (config is IItemListLayout list)
+        {
+            list.Style = ItemStyle.List;
+        }
+
         Assert.True(((IListDensity)config).OffersDensity, $"{kind.Id} in {density} offers no density");
         if (config is FileListConfig files)
         {
@@ -50,10 +56,9 @@ public sealed class ListDensityKindsTests
 
         var rows = Assert.IsAssignableFrom<IKitRows>(config);
 
-        // [S-19929] No rows to set: a new card stands its items, tasks and habits over an add row, habits under their columns' titles, a drive or adapter list over its
-        // graph ([S-22168]).
+        // [S-19929] No rows to set: a new card stands its items, tasks and habits over an add row, habits under their columns' titles.
         var sizing = kind.Sizing(config);
-        var beside = kind.Id.Value switch { "tasks" => 30, "habitTracker" => 50, "drives" or "networkAdapters" => ItemLayout.GraphLeast, _ => 0 };
+        var beside = kind.Id.Value switch { "tasks" => 30, "habitTracker" => 50, _ => 0 };
         return (sizing.Natural.Height - HeadLayout.NaturalBand - beside) / rows.Rows;
     }
 

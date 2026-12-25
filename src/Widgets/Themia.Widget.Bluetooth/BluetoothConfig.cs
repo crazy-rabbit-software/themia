@@ -55,11 +55,13 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
     /// <summary>[S-22134] How many devices a new card stands, a desk's worth; its size alone decides how many are seen (WR-124).</summary>
     int IKitRows.Rows => 5;
 
-    /// <summary>
-    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
-    /// <see cref="Density"/>, never a style of its own.
-    /// </summary>
-    public ItemStyle Style { get; set; } = ItemStyle.List;
+    /// <summary>[S-22712] The list types the owner chose, a new widget's first (WR-193), then the ones it had before.</summary>
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
+
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.Columns, ItemStyle.Cells, ItemStyle.Lines, ItemStyle.Standing, ItemStyle.Table, ItemStyle.List, ItemStyle.RowList, ItemStyle.Grid);
+
+    /// <summary>[S-19926] [S-22712] The kind of list; a column each on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
+    public ItemStyle Style { get; set; } = ItemStyle.Columns;
 
     /// <summary>[S-22134] A new list's density, and one's that stored none.</summary>
     private const ItemDensity StartDensity = ItemDensity.Dense;
@@ -157,11 +159,23 @@ public sealed class BluetoothConfig : WidgetConfig, IItemListLayout, IHeaded, II
     }
 }
 
-/// <summary>[S-16662] One paired Bluetooth device's widget: which device, and what its card says besides its battery.</summary>
-public sealed class BluetoothDeviceConfig : WidgetConfig, IHeaded, Themia.Sdk.Parts.IHasDetails<BluetoothDetail>
+/// <summary>[S-16662] One paired Bluetooth device's widget: which device, and how its battery is drawn.</summary>
+public sealed class BluetoothDeviceConfig : WidgetConfig, IHeaded, IMeterStyle
 {
     /// <summary>[S-21672] What its title bar remembers; the title is the device's name until the user gives it another.</summary>
     public HeadConfig Head { get; set; } = new();
+
+    /// <summary>[S-22709] A bar over the whole card, the same bar filling from below, or the gauge (WR-193).</summary>
+    public MeterStyle Style { get; set; } = MeterStyle.Bar;
+
+    IReadOnlyList<StyleOption> IStyled.Styles => Offered;
+
+    private static readonly IReadOnlyList<StyleOption> Offered =
+    [
+        MeterStyles.All.First(o => o.Value == (int)MeterStyle.Bar),
+        StyleOption.Of(MeterStyle.Rise, BluetoothStr.Bluetooth_Device_Rise.Local(), 0xE850),
+        MeterStyles.All.First(o => o.Value == (int)MeterStyle.Gauge),
+    ];
 
     /// <summary>[S-16662] The device's endpoint id; empty for the first connected one (else the first paired).</summary>
     public string Device { get; set; } = string.Empty;
@@ -172,30 +186,14 @@ public sealed class BluetoothDeviceConfig : WidgetConfig, IHeaded, Themia.Sdk.Pa
     /// </summary>
     public string DeviceName { get; set; } = string.Empty;
 
-    /// <summary>[S-21674] Whether a larger card lists the other paired devices too.</summary>
-    public bool OtherDevices { get; set; } = true;
-
-    /// <summary>[S-19013] The details left out: its connection word, its signal (a short LE scan a refresh; left out on a new card).</summary>
-    [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<BluetoothDetail>))]
-    public List<BluetoothDetail> HiddenDetails { get; set; } = Themia.Sdk.Parts.PartRules.Initial<BluetoothDetail, BluetoothDetails>();
-
-    /// <summary>[S-16662] What its card says besides its name and its battery.</summary>
-    [JsonIgnore]
-    public Themia.Widget.Bluetooth.BluetoothShows Shows => new(
-        true,
-        Themia.Sdk.Parts.PartRules.Shows(this, BluetoothDetail.Connection),
-        Themia.Sdk.Parts.PartRules.Shows(this, BluetoothDetail.Signal));
-
-    /// <summary>[S-19006] [S-20160] The stored details and the title bar repaired.</summary>
-    public override IReadOnlyList<string> Repair()
-        => [.. Themia.Sdk.Parts.PartRules.Repair<BluetoothDetail, BluetoothDetails>(this, "bluetoothDevice"), .. Themia.Sdk.Bases.Head.RollUps.Repair(this, "bluetoothDevice")];
+    /// <summary>[S-20160] The title bar repaired.</summary>
+    public override IReadOnlyList<string> Repair() => [.. Themia.Sdk.Bases.Head.RollUps.Repair(this, "bluetoothDevice")];
 
     public override WidgetConfig Clone() => new BluetoothDeviceConfig
     {
         Head = Head.Clone(),
+        Style = Style,
         Device = Device,
         DeviceName = DeviceName,
-        OtherDevices = OtherDevices,
-        HiddenDetails = [.. HiddenDetails ?? []],
     };
 }

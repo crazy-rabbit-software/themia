@@ -183,4 +183,27 @@ public sealed class AdapterRowsTests
         Assert.Equal([4.0, 4.0], total);
         Assert.Equal([1.0, double.NaN], up);
     }
+
+    [Fact]
+    public void S22713_WR193_the_graphs_come_first_and_a_new_list_has_each_beside_its_name()
+    {
+        IItemListLayout config = new NetworkAdaptersConfig();
+        Assert.Equal([ItemStyle.ChartRows, ItemStyle.ChartColumns, ItemStyle.List, ItemStyle.Table], config.Kinds.Select(k => (ItemStyle)k.Value));
+        Assert.Equal(ItemStyle.ChartRows, config.Arrangement);
+        Assert.True(new NetworkAdaptersConfig().Charts);
+        Assert.False(new NetworkAdaptersConfig { Style = ItemStyle.List }.Charts);
+    }
+
+    [Fact]
+    public void S22708_under_a_graph_an_adapter_says_both_rates_or_the_download_alone_and_idle_at_rest()
+    {
+        var rates = AdapterRows.Of(Locale.En, Wifi, Address, ItemStyle.ChartRows).Facts!;
+        Assert.Equal(2, rates.Count);
+        Assert.StartsWith(rates[1].Text, rates[0].Text, StringComparison.Ordinal);
+        Assert.Contains(MeterWords.Rate(Locale.En, Wifi.Up), rates[0].Text, StringComparison.Ordinal);
+        Assert.Equal(["Idle"], AdapterRows.Of(Locale.En, Resting, null, ItemStyle.ChartColumns).Facts!.Select(f => f.Text));
+
+        // What the table and the list leave out is no matter of the graphs' one line.
+        Assert.NotEmpty(AdapterRows.Of(Locale.En, Wifi, Address, ItemStyle.ChartRows, hidden: [ItemPart.Subtitle]).Facts!);
+    }
 }

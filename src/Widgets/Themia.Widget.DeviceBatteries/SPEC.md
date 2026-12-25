@@ -35,6 +35,8 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
 - **[S-22140]** **What it says of a device** (`DeviceBatteriesItems.Facts`): its type where one is known, its battery, and "Low", in a
   Regular item "Low, under 20%" with the user's threshold (at the threshold itself only "Low": it is not under it); not low, "Charging" where
   its source says so. A source that does not tell whether it charges says nothing.
+- **[S-22711]** **Its list types** (owner, 2026-12-25, WR-193): Columns (a new one's), Standing bar first, Cells with bar, Table and One line, then List, Horizontal
+  list and Grid as before. Root [S-22700]. Test `DeviceBatteriesTests.S22711_`.
 - **[S-22141]** Its title bar's phrase: "1 low" in the critical colour while one is, else nothing; whole or not at all, and in a narrow bar the title is
   "Batteries" (root [S-22126]). Tests `DeviceBatteriesTests.S2214x_`.
 - **[S-22142]** **In a small card** (`DeviceBatteriesItems.Face`, root [S-22124]): the first device's battery, with "Low" while it is; with the
@@ -63,7 +65,7 @@ receiver here reports no battery to Windows and is correctly not listed.
   A new list is Regular and stands three devices, 300 x 210. A click opens Bluetooth & devices, its menu that and Refresh.
 - **[S-16666]** Transparent, each device stands as a card of its own, one block from the next (root [S-20054]).
 - **[S-19971]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):
-  `DeviceBatteriesConfig` is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a
+  `DeviceBatteriesConfig` is an `IItemListLayout`. Its Layout tab: List type ([S-22711]), then a
   List's Density (Regular, the device item, on a new one) and Each item shows, a Horizontal list's and a Grid's Item style
   and Item size, a table's Columns and Column titles. In the icon cells the battery stands under the name
   (`IListIcons.ShowsValue`, root [S-19941]). No Rows: its card decides how many devices are seen, a new one stands three.

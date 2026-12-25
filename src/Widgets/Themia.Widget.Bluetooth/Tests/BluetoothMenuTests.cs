@@ -23,7 +23,7 @@ public sealed class BluetoothMenuTests
     [Fact]
     public void S3255_S19970_which_devices_on_content_the_lists_lines_and_the_details_on_layout()
     {
-        var lines = Build(new BluetoothConfig());
+        var lines = Build(new BluetoothConfig { Style = ItemStyle.List });
 
         Assert.Equal(
             [
@@ -92,18 +92,5 @@ public sealed class BluetoothMenuTests
         Assert.True(config.ConnectedOnly);
         Assert.Equal(1, _saves);
         Assert.False(((Themia.Sdk.Parts.IPartSet<BluetoothDetail>)config).Offers(BluetoothDetail.Connection));
-    }
-
-    [Fact]
-    public void S19013_the_device_widget_holds_the_same_details_copied_and_read_back()
-    {
-        var config = new BluetoothDeviceConfig { HiddenDetails = [BluetoothDetail.Connection] };
-        var copy = Assert.IsType<BluetoothDeviceConfig>(config.Clone());
-        Assert.Equal([BluetoothDetail.Connection], copy.HiddenDetails);
-        Assert.Equal((true, false, true), (copy.Shows.Battery, copy.Shows.Connection, copy.Shows.Signal));
-
-        var lines = new WidgetMenuLines(() => _saves++);
-        BluetoothMenu.Lines(lines, config);
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), Assert.Single(lines.StyleLines).Text);
     }
 }

@@ -6799,6 +6799,8 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
   and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of
   the hub for them. A share of a whole is said in percent, the amount its line.
 - **[S-22612]** **The bar** (`MeterArch.Straight`): one thick bar in its regions over all of the body. A body too low for the gauge's band has it too.
+- **[S-22709]** **The bar that fills from below** (`MeterStyle.Rise`, `MeterArch.Upright`): the bar style's box, filled from its foot. One Bluetooth device offers it
+  (WR-193), the system widgets do not. Test `ItemSharesTests.S22709_`.
 - **[S-22613]** **A value that changes moves nothing beside it** (WR-189, `MeterLayout.Slack`): each figure and each unit in the title bar has the room of its
   widest ("888", " MB/s"), the figure ending at its unit, so the marks, the other direction and the name stay where they are.
 - **[S-22620]** **Laying out never asks for itself again**: the mark over a widget is moved before the end it stands before (`KitStatus`, a
@@ -17456,11 +17458,21 @@ every list, one height a size: a larger size buys lines, never size. What stands
   cells, the cells are as low as the card: the facts leave, a figure's bar, a name's second line; then the picture is 16, then it leaves. The name and the
   figure stay. Beside, in a card narrower than its cells, the picture is 32, then 16 (a person's leaves), where the words would keep less than 96. Tests `ListItemTests.S21604_`, `RowNarrowTests.S21604_`.
   Icon only is offered where the picture says enough (people, files). A glyph stands as itself, no disc.
-- **[S-21605]** **A graph under a list** (`ItemList.Graph`, `ItemLayout.GraphRoom`): a List in one column whose items all stand whole, with 80 or more
-  left under the last; at most 170, at the card's foot, edge to edge.
-- **[S-22481]** **The key of a graph of two values** (`ListGraphKey`, given to `ListGraph.Say`): its line reads "■ Read ■ Write", an 8 square in each
-  series' own shade ([S-20103]) before its word, then the span, the peak at the right. The key stands whole beside the whole peak or the line
-  says its words without it ("Read and write, 1 hour"). A graph of one value has no key. Test `ListItemTests.S22481_`.
+- **[S-21605]** *(Retired 2026-12-25, WR-193: no list has a graph at its foot.)*
+- **[S-22481]** *(Retired 2026-12-25, WR-193: no list has a graph at its foot.)*
+- **[S-22700]** **The list types that draw what an item measures** (owner, 2026-12-25, WR-193; `ItemShares`, pure): Cells with bar, One line, Standing
+  bar first and Columns draw an item's share, Chart beside the name and Charts side by side its last minute. A kind offers those that suit it
+  (`IItemListLayout.Kinds`). No item has a ground of its own on a card.
+- **[S-22701]** **Their heights**: a cell 70, a line 30, a row with a standing bar or a graph 46; columns and side-by-side graphs are as high as the card.
+- **[S-22702]** **Side by side** (`Fit`, `Slot`): as many as keep their least (a cell or graph 82 with 12 between, a column 36 with 8 between), never more
+  places than there are items; all equally wide, the outer ones one inset from the card's edges, their boxes touching.
+- **[S-22703]** **Where the parts stand** (`Lay`). Cell: the icon and the figure on one line, the name, the bar. Line: icon, name, the bar in the middle, the figure;
+  the bars of all lines begin at one place, none under 240 wide. Standing: the bar, the icon, the name over one detail, the figure large. Column: the bar, under it
+  the icon and the number without its percent sign (the icon gives way first). A graph's row: the name over the rates, the graph at the right; its column: the graph, the name, the rates.
+  A figure changing moves neither the name nor the bar. An item without a share says why in the bar's place, a column its icon alone.
+- **[S-22704]** **Thick bars** (`ChartBar.Thick`): 10 in a cell and a device table, 12 in a line, 14 standing, a column its whole width; the accent at full strength.
+- **[S-22705]** **An item's course** (`Item.Course`): the shared item graph as bars, both directions stacked, from side to side of its box; at rest a line at its foot.
+- **[S-22706]** **A new list** is 300 wide and stands its rows, those in lines of three cells, or 100 of columns. Tests `ItemSharesTests`.
 - **[S-21606]** **A table's columns** (`ItemTable.Choose`, `ItemField`): in the kind's order of importance each stands only where its longest value and its
   title fit whole beside those before it; the first too wide ends them, so a column that stands stands in every wider table; only the name is cut, and what
   [S-21614] names, down to its title at the narrowest: a title is a fixed word and is whole. No people's initials lead: 16 cannot hold them. The room left is shared between the columns,
@@ -17504,8 +17516,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
   file until the user picks. A kind of one item size has no line for it.
 - **[S-22167]** **A device item without its subtitle** (`DeviceItems.Without`) says none of the facts a kind's own lines carry: its name, its end and its bar
   are left. Tests `ItemBaseTests.S22167_`.
-- **[S-22168]** **A new card with a graph** (`GraphRows.Under`): the kind's items and the least graph ([S-21605]) under them, a gap more where the items stand
-  apart. Tests `DrivesTests.S19972_`, `NetworkAdaptersTests.S22173_`.
+- **[S-22168]** *(Retired 2026-12-25, WR-193: no list has a graph at its foot.)*
 
 - **[S-20071]** **Every line of a list's layout has its icon** as List type, Item style and Item size have: Density is
   `Glyphs.Density`, set where the line is built (`KitMenuLines.Density`), so for every list and on the page of several. Tests

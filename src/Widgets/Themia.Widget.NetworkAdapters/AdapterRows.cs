@@ -24,8 +24,9 @@ public static class AdapterRows
     /// <summary>[S-22173] An adapter's parts: no lead (a column of one glyph is filler), no bar (a rate has no whole); the rate before the facts, as the table's columns stand.</summary>
     public static IReadOnlyList<ItemPart> Parts { get; } = [ItemPart.Title, ItemPart.End, ItemPart.Subtitle];
 
-    /// <summary>[S-22174] How the items stand: in one column at every width, as the graph stands under one only ([S-21605]) and a wider card never loses it.</summary>
-    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden) => DeviceItems.AdapterShape(hidden) with { Flow = ItemFlow.One };
+    /// <summary>[S-22174] How the items stand: a List in one column at every width, as it says more in a wider one; the graphs' rows in as many as fit.</summary>
+    public static ItemShape Shape(IReadOnlyCollection<ItemPart> hidden, ItemStyle style)
+        => DeviceItems.AdapterShape(hidden) with { Flow = ItemShares.Is(style) ? ItemFlow.Across : ItemFlow.One };
 
     /// <summary>[S-22170] Whether nothing moves over it: both directions under half a kilobyte a second.</summary>
     public static bool Idle(InterfaceRate adapter) => !(adapter.Down >= MeterWords.AtRest) && !(adapter.Up >= MeterWords.AtRest);
@@ -60,8 +61,28 @@ public static class AdapterRows
                 End = End(locale, adapter, style, width),
                 Lines = lines with { Lead = ItemLeadKind.None },
                 Cells = Cells(locale, adapter, address, speed),
+                Facts = ItemShares.Is(style) && hidden?.Contains(ItemPart.End) != true ? Rates(locale, adapter) : null,
             },
-            hidden);
+            // The rates are its reading, whatever of the address and the link is left out.
+            ItemShares.Is(style) ? null : hidden);
+    }
+
+    /// <summary>[S-22708] What an adapter with its graph says under its name: "↓ 3.4 MB/s ↑ 286 KB/s", the download alone where both have no room, "Idle" at rest.</summary>
+    public static IReadOnlyList<ItemFact> Rates(Locale locale, InterfaceRate adapter)
+    {
+        if (Idle(adapter))
+        {
+            return [new ItemFact(NetworkAdaptersStr.NetworkAdapters_Row_Idle.Text(locale))];
+        }
+
+        string Down(string rate) => Strings.Format(locale, Str.Details_Network_DownRate, ("rate", rate));
+        var held = MeterWords.RateHeld(locale);
+        var down = Down(MeterWords.Rate(locale, adapter.Down));
+        return
+        [
+            new ItemFact(down + "  " + Up(locale, MeterWords.Rate(locale, adapter.Up))) { Uncut = true, Hold = Down(held) + "  " + Up(locale, held) },
+            new ItemFact(down) { Hold = Down(held) },
+        ];
     }
 
     /// <summary>
@@ -188,7 +209,7 @@ public static class AdapterRows
 
 /// <summary>
 /// [S-22172] Which adapter stands first in a list that ranks itself: another takes the place only after it has been the busiest for
-/// <see cref="Holds"/> without a break, so the graph, which is the first one's, does not change hands with every burst.
+/// <see cref="Holds"/> without a break, so the rows do not change places with every burst.
 /// </summary>
 public sealed class FirstPlace
 {

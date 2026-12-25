@@ -14,6 +14,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - System widgets come in three styles: a bar chart, a gauge that follows the card's edges, and a progress bar, with coloured sections for high values.
 - The CPU widget can show each processor.
 - Lists have a List type: list, horizontal list, grid or table, whichever suit what they show.
+- Drives, device batteries and Bluetooth devices have new layouts with thick bars: cells, one line each, a standing bar first, or columns as high as the card.
+- Network adapters show a graph for each adapter, beside its name or side by side.
+- One Bluetooth device shows its battery as a bar over the whole card, filling from below, or as a gauge.
 - A Density setting for lists: regular, compact or dense rows.
 - Grids of items use cells like the desktop's icons, in small, medium or large, with their name or as icons only.
 - Every widget can stand on a card or be transparent. In a transparent list, each item gets a small card of its own.

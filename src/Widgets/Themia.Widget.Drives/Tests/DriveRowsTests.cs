@@ -156,7 +156,7 @@ public sealed class DriveRowsTests
         Assert.Equal((null, "95", ColourRole.Critical), (barless.Bar, barless.End!.Value, barless.End.Role));
 
         // In two columns an item is as wide as its column.
-        Assert.Equal((500, 494), (DriveRows.ItemWidth(500, DriveRows.Shape([], ItemStyle.List, graph: true)), DriveRows.ItemWidth(1000, DriveRows.Shape([], ItemStyle.ColumnList, graph: false))));
+        Assert.Equal((500, 494), (DriveRows.ItemWidth(500, DriveRows.Shape([], ItemStyle.List)), DriveRows.ItemWidth(1000, DriveRows.Shape([], ItemStyle.ColumnList))));
     }
 
     [Fact]
@@ -173,22 +173,31 @@ public sealed class DriveRowsTests
     }
 
     [Fact]
-    public void S22165_the_course_sums_the_drives_each_from_where_it_starts_a_gap_counting_nothing()
+    public void S22161_the_rates_are_read_for_this_pcs_drives_never_for_network_drives()
     {
-        SeriesPoint[] first = [new(5, 1), new(6, 2), new(double.NaN)];
-        SeriesPoint[] later = [new(10, 10), new(1, 0)];
-        Assert.Equal(new SeriesPoint[] { new(5, 1), new(16, 12), new(1, 0) }, DriveRows.Course([first, later]));
-        Assert.Empty(DriveRows.Course([]));
+        Assert.Equal([FeedKey.Create(SystemSource.DiskActivity)], new DrivesConfig().SystemWants("C:\\").Feeds);
+        Assert.Empty(new DrivesConfig { Shows = DrivesShows.NetworkDrives }.SystemWants("C:\\").Feeds);
     }
 
     [Fact]
-    public void S22161_S22165_the_rates_are_read_and_charted_for_this_pcs_drives_never_for_network_drives()
+    public void S22710_WR193_the_owners_list_types_come_first_and_a_new_list_is_the_first_of_them()
     {
-        Assert.Equal([FeedKey.Create(SystemSource.DiskActivity)], new DrivesConfig().SystemWants("C:\\").Feeds);
-        Assert.True(new DrivesConfig { Shows = DrivesShows.UsbSticks }.Charts);
-        Assert.False(new DrivesConfig { Style = ItemStyle.Table }.Charts);
-        var shares = new DrivesConfig { Shows = DrivesShows.NetworkDrives };
-        Assert.False(shares.Charts);
-        Assert.Empty(shares.SystemWants("C:\\").Feeds);
+        IItemListLayout config = new DrivesConfig();
+        Assert.Equal([ItemStyle.Cells, ItemStyle.Lines, ItemStyle.Standing, ItemStyle.Columns, ItemStyle.Table, ItemStyle.List, ItemStyle.RowList, ItemStyle.Grid], config.Kinds.Select(k => (ItemStyle)k.Value));
+        Assert.Equal(ItemStyle.Cells, config.Arrangement);
+    }
+
+    [Theory]
+    [InlineData(ItemStyle.Cells)]
+    [InlineData(ItemStyle.Lines)]
+    [InlineData(ItemStyle.Standing)]
+    [InlineData(ItemStyle.Columns)]
+    public void S22714_a_drives_figure_is_how_full_it_is_and_its_detail_what_is_free(ItemStyle style)
+    {
+        var item = DriveRows.Of(Locale.En, Games, style);
+        var end = ItemRows.EndOf(item, [])!;
+        Assert.Equal((ItemEndKind.Reading, "95", ColourRole.Critical), (end.Kind, end.Value, end.Role));
+        Assert.Contains("free", item.Facts![0].Text, StringComparison.Ordinal);
+        Assert.NotNull(item.Bar);
     }
 }

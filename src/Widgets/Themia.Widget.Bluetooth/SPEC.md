@@ -53,7 +53,7 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   **Connection** switch is not on the page. Its value is kept: with every
   paired device listed again the switch is back as it was (user request 2026-10-19: no option that
   changes nothing).
-- **[S-19013]** **Bluetooth and the Bluetooth device:** `BluetoothDetail` Connection (shown) and Signal (left out on a new
+- **[S-19013]** `BluetoothDetail` Connection (shown) and Signal (left out on a new
   card: a short LE scan a refresh); the list does not offer Connection while it
   lists connected devices only ([S-3256]). (SPEC PARTS, [S-19010], [S-19011].)
 - **[S-1259]** Context menu "Refresh" enumerates now (orig. [S-09]).
@@ -92,9 +92,10 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   the title is "Bluetooth", and rolled up the bar says the same phrase (root [S-22126]).
 - **[S-22133]** **The signal**, where it is asked for: "Weak signal" as the state at one bar or none ([S-1256]). The list never says
   the number, in no list type and no tooltip.
-- **[S-22134]** **A new list** is Dense and stands five devices: 300 x 230 with its title bar; a Grid of them 240 x 230 (three over two), a Horizontal list
-  400 x 130. A stored density stays. Tests
+- **[S-22134]** **A new list** is Columns ([S-22712]); a List is Dense and stands five devices. A stored density stays. Tests
   `BluetoothLadderTests.S2213x_`, `BluetoothRulesTests.S22131_`, `ListDensityKindsTests.S17470_`.
+- **[S-22712]** **Its list types** (owner, 2026-12-25, WR-193): Columns, Cells with bar, One line, Standing bar first and Table, then List, Horizontal list and Grid as
+  before. A device that is not connected is quiet and has no bar: "Offline" in its place, in Columns its icon alone. Root [S-22700]. Test `BluetoothLadderTests.S22712_`.
 - **[S-22135]** **In a small card** (`BluetoothItems.Face`, root [S-22124]): the first device's battery; where it tells none, "4 connected" over
   that device; with none connected its name alone, never a count of none. Tests `BluetoothLadderTests.S22135_`.
 - **[S-22136]** **Which empty list it is, said shorter** (`BluetoothItems.State`, root [S-22523]): "Loading", "No Bluetooth", "Bluetooth off" then
@@ -102,47 +103,33 @@ them, `BluetoothRulesTests`, which carried these tags with no SPEC line):
   radios again. Tests `BluetoothRulesTests.S22136_`.
 - **[S-16661]** Its Content tab after Connected only: Shown and order (one checklist, [S-16671]); the paired devices it lists are the host's last pass (`BluetoothList`, installed at start).
 - **[S-19970]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `BluetoothConfig`
-  is an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's item size (Dense on a new
+  is an `IItemListLayout`. Its Layout tab: List type ([S-22712]), then a List's item size (Dense on a new
   one, [S-22134]) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's Columns
   and Column titles, and last the Details card ([S-19013]). In the icon cells the battery stands under the name
   (`IListIcons.ShowsValue`, root [S-19941]). No Rows: every device is in the list, its card decides how many are seen.
   Tests `BluetoothLadderTests.S19970_`, `BluetoothMenuTests.S3255_`.
 - **[S-16662]** **Bluetooth device** (`bluetoothDevice`; owner, 2026-11-23: "there should be individual widgets for the
   drive, bluetooth device, usb stick, network drive"): one paired device, how full it is and whether it is connected; the device
-  named, else the first (a connected one first). Its page: the device (the first connected, or one by name), Other devices ([S-21674]),
-  Connection, Signal strength, its title bar. A click opens Bluetooth & devices ([S-2024]); Refresh on its card menu. One module project with the
+  named, else the first (a connected one first). Its page: the device (the first connected, or one by name), its style,
+  its title bar. A click opens Bluetooth & devices ([S-2024]); Refresh on its card menu. One module project with the
   list, their data and rules shared.
 - **[S-16663]** **No device keeps the device's name** (WR-10, WR-11): paired no more, the radio off, no radio or no access, the card is the
   chosen device's name over why ("Keychron K3" / "Bluetooth is turned off"), no battery drawn. The name is the one the radio gave when the device
   was chosen on its page (the config's `deviceName`, kept while the device is paired no more; `BluetoothMenu.Choose`); with no
-  device chosen it is the widget's own name. Tests `DeviceFaceTests.S16663_`.
-- **[S-21670]** **What it says of a device** (`DeviceFacts`): its name, what it is, its battery, its connection; a kind that is not known is not said. A device that is not connected says "Not connected" whatever the Connection switch says, and no battery:
-  Windows keeps the last level it saw. Why there is nothing to read is never cut: a card too small for the sentence says a shorter one that is as true
-  (`BluetoothRules.StatusShorter`: "Bluetooth is off", "Off"; while the devices are read "Reading…", never "Off"). Tests `DeviceFaceTests.S21670_`.
-- **[S-21671]** **One design; the box picks its form** (owner, 2026-12-23, WR-171; `DeviceFace`, pure; natural 300 x 60). Tests walk
-  every box from 20 to 800 on both axes: all whole, nothing over another, a larger card never says less nor smaller.
-- **[S-21672]** **A title bar with the device's name from 130 high and 100 wide** ([S-20290]'s, without a search), below that the face names it
-  itself. The Style choice (Row, Thin row, Tile) and the parts it could leave out are gone: a stored `base`, `hiddenParts` or `partOrder` is
+  device chosen it is the widget's own name. Tests `DeviceCardTests.S16663_`.
+- **[S-21670]** **What it says of a device** (`DeviceCard`, on the meters' card, root [S-22600]): its icon and name in the title bar, its battery at the right of it, red
+  when it is low ([S-3254]). A device that is not connected says "Not connected" and no battery: Windows keeps the last level it saw. One that reports none says "Connected".
+  Why there is nothing to read has a shorter wording that is as true. Tests `DeviceCardTests.S21670_`.
+- **[S-21671]** *(Retired 2026-12-25, WR-193: the card is the meters', [S-22715].)*
+- **[S-22715]** **The battery is the whole body** (owner, 2026-12-25, WR-193): a bar over the card (a new one's), the same bar filling from below (root [S-22709]), or
+  the gauge. With the title bar hidden the graph stands alone. Tests `DeviceCardTests.S22715_`.
+- **[S-21672]** **The title bar is the meters'**, with the device's name. A stored `base`, `hiddenParts`, `partOrder`, `hiddenDetails` or `otherDevices` is
   dropped on load and said in the log ([S-1050]).
-- **[S-21673]** **The forms**, each with the mark of what it is at 16 beside the name, never larger:
-  under 60 high one line (the percentage alone under 80 wide; then the mark; then the name and the connection), in Caption under 30 high;
-  under 100 wide (under 130 where it is lower than 80, too narrow for a name beside the percentage) the type, the percentage and the bar under one another, from 72 high its state in a word under them;
-  to 100 high the name and the percentage (20, from 80 high 28) on one line over the bar, under it the type and at the end the connection; from 80 high
-  a name that is not whole beside the percentage stands over it, at 20;
-  larger the percentage at 28 under the name, the bar, that line, then the other devices.
-  Under the bar how it is comes before what it is where both are not whole. A name is cut, never what the device is in its place, but on the tile of
-  110 x 100, which has no room for one: that says the type once.
-  A device without a battery says its connection in the figure's place, in Caption, and the other devices follow its last line; no bar. The room a percentage takes is always that of 100 %, so no form
-  changes with a reading; a name that is whole only without the glyph stands without it.
-- **[S-21674]** **Other devices** (a switch, on on a new card): from 200 high the other paired devices stand under the device, a rule and a label of 24
-  over them, from 600 wide on a low card beside it, in columns of 220 at least; 40 high with their connection where all stand so, else 30.
-  Order: a low battery first, then the connected by their battery, then those that report none, then those not connected. No list: none is
-  clicked, whole or not there, no scrolling.
-- **[S-21675]** **Low** (20 % and under, [S-3254]) colours the figure and the bar's filled part and says "Low" after the type; nothing else takes a
-  colour, and a device that is not connected is a state, never a warning. On a Transparent card the device's own low battery brings the plate of
-  root [S-20969] under the whole card, with the card's own corners ([S-11883]), another device's one under its figure, 4 wider at each side, whose room every figure there keeps. Tests `DeviceFaceTests.S21675_`.
-- **[S-21676]** **The signal** (its switch, off on a new card): in words only where it matters, "Weak signal" in the connection's place from one bar
-  down ([S-1256]); its strength ("−52 dBm") is a row of its own under the reading of a larger card, never in the line. Tests `DeviceFaceTests.S21670_`.
+- **[S-21673]** *(Retired 2026-12-25, WR-193: the body is the battery alone, no other text or device.)*
+- **[S-21674]** *(Retired 2026-12-25, WR-193: the body is the battery alone, no other text or device.)*
+- **[S-21675]** **Low** (20 % and under, [S-3254]) colours the figure and the filled part of the bar; nothing else takes a colour, and a device that is not connected is a
+  state, never a warning. On a Transparent card the plate of root [S-20969] comes under it. Tests `DeviceCardTests.S21670_`.
+- **[S-21676]** *(Retired 2026-12-25, WR-193: the one device's card says no signal and scans for none; the list does, [S-22133].)*
 - **[S-16664]** **Every paired device can be chosen** (WR-73, owner, 2026-12-11: "in the bluetooth device widget i am not able
   to select what device it should show. it only shows first one connected but i should be able to select my headphones for
   example."): the Device line (and the list's checklist, [S-16661]) offers the host's last pass, and the page follows the
