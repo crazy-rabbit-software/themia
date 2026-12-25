@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "কী বদলাবে",
   "shell.about.noChanges": "কিছুই না: সেটিংস একই",
-  "shell.about.goodToKnow": "জেনে রাখুন",
-  "shell.about.keptAs": "আপনার বর্তমান সেটিংস {file}-এর পাশে {backup} হিসেবে রাখা হয়েছে।",
   "shell.accounts.unavailable": "এই মুহূর্তে অ্যাকাউন্ট উপলব্ধ নয়। themia.log দেখুন।",
   "shell.accounts.none": "এখনও কোনো অ্যাকাউন্ট নেই। নিচে একটি যোগ করুন।",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "এটি Themia সেটিংস ফাইল নয়।",
   "shell.transfer.newer": "এই সেটিংস Themia-র নতুন সংস্করণ থেকে এসেছে। Themia আপডেট করুন, তারপর ইমপোর্ট করুন।",
   "shell.transfer.unrecognised": "ফাইলটি Themia সেটিংস হিসেবে পড়া যায়নি।",
-  "shell.transfer.displaysAway": {
-    "one": "ফাইলে উল্লিখিত {count}টি ডিসপ্লে সংযুক্ত নয়। এর ভিউ রাখা হয়েছে, এবং সংযুক্ত হলে ফিরে আসবে।",
-    "other": "ফাইলে উল্লিখিত {count}টি ডিসপ্লে সংযুক্ত নয়। এদের ভিউ রাখা হয়েছে, এবং সংযুক্ত হলে ফিরে আসবে।"
-  },
-  "shell.transfer.repairedOne": "ফাইলের একটি জিনিস পড়ার জন্য মেরামত করতে হয়েছে: {detail}।",
-  "shell.transfer.repaired": {
-    "one": "ফাইলের {count}টি জিনিস পড়ার জন্য মেরামত করতে হয়েছে।",
-    "other": "ফাইলের {count}টি জিনিস পড়ার জন্য মেরামত করতে হয়েছে।"
-  },
-  "shell.transfer.startupKept": "Windows-এর সঙ্গে চালু হওয়া এই PC-তে যেমন আছে তেমনই থাকবে।",
   "shell.transfer.renames": "“{old}” ভিউয়ের নাম বদলে “{new}” করে",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

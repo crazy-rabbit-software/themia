@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "ਕੀ ਬਦਲਦਾ ਹੈ",
   "shell.about.noChanges": "ਕੁਝ ਨਹੀਂ: ਸੈਟਿੰਗਾਂ ਇੱਕੋ ਜਿਹੀਆਂ ਹਨ",
-  "shell.about.goodToKnow": "ਜਾਣਨਯੋਗ",
-  "shell.about.keptAs": "ਤੁਹਾਡੀਆਂ ਮੌਜੂਦਾ ਸੈਟਿੰਗਾਂ {file} ਦੇ ਕੋਲ {backup} ਵਜੋਂ ਰੱਖੀਆਂ ਜਾਂਦੀਆਂ ਹਨ।",
   "shell.accounts.unavailable": "ਖਾਤੇ ਹੁਣੇ ਉਪਲਬਧ ਨਹੀਂ ਹਨ। themia.log ਦੇਖੋ।",
   "shell.accounts.none": "ਹਾਲੇ ਕੋਈ ਖਾਤਾ ਨਹੀਂ। ਹੇਠਾਂ ਇੱਕ ਜੋੜੋ।",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "ਇਹ Themia ਸੈਟਿੰਗਾਂ ਫ਼ਾਈਲ ਨਹੀਂ ਹੈ।",
   "shell.transfer.newer": "ਇਹ ਸੈਟਿੰਗਾਂ Themia ਦੇ ਨਵੇਂ ਸੰਸਕਰਣ ਤੋਂ ਹਨ। Themia ਅੱਪਡੇਟ ਕਰੋ, ਫਿਰ ਇਨ੍ਹਾਂ ਨੂੰ ਆਯਾਤ ਕਰੋ।",
   "shell.transfer.unrecognised": "ਫ਼ਾਈਲ ਨੂੰ Themia ਸੈਟਿੰਗਾਂ ਵਜੋਂ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ।",
-  "shell.transfer.displaysAway": {
-    "one": "ਫ਼ਾਈਲ ਵਿੱਚ ਦਰਜ {count} ਡਿਸਪਲੇ ਕਨੈਕਟ ਨਹੀਂ ਹੈ। ਇਸਦਾ ਵਿਊ ਰੱਖਿਆ ਜਾਂਦਾ ਹੈ, ਅਤੇ ਕਨੈਕਟ ਹੋਣ ਉੱਤੇ ਵਾਪਸ ਆਉਂਦਾ ਹੈ।",
-    "other": "ਫ਼ਾਈਲ ਵਿੱਚ ਦਰਜ {count} ਡਿਸਪਲੇ ਕਨੈਕਟ ਨਹੀਂ ਹਨ। ਉਨ੍ਹਾਂ ਦੇ ਵਿਊ ਰੱਖੇ ਜਾਂਦੇ ਹਨ, ਅਤੇ ਕਨੈਕਟ ਹੋਣ ਉੱਤੇ ਵਾਪਸ ਆਉਂਦੇ ਹਨ।"
-  },
-  "shell.transfer.repairedOne": "ਫ਼ਾਈਲ ਦੀ ਇੱਕ ਚੀਜ਼ ਨੂੰ ਪੜ੍ਹਨ ਲਈ ਠੀਕ ਕਰਨਾ ਪਿਆ: {detail}।",
-  "shell.transfer.repaired": {
-    "one": "ਫ਼ਾਈਲ ਦੀ {count} ਚੀਜ਼ ਨੂੰ ਪੜ੍ਹਨ ਲਈ ਠੀਕ ਕਰਨਾ ਪਿਆ।",
-    "other": "ਫ਼ਾਈਲ ਦੀਆਂ {count} ਚੀਜ਼ਾਂ ਨੂੰ ਪੜ੍ਹਨ ਲਈ ਠੀਕ ਕਰਨਾ ਪਿਆ।"
-  },
-  "shell.transfer.startupKept": "ਇਸ PC ਉੱਤੇ Windows ਨਾਲ ਸ਼ੁਰੂ ਕਰੋ ਜਿਵੇਂ ਹੈ ਉਵੇਂ ਰਹਿੰਦਾ ਹੈ।",
   "shell.transfer.renames": "ਵਿਊ “{old}” ਦਾ ਨਾਮ “{new}” ਕਰਦਾ ਹੈ",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

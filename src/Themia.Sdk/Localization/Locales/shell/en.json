@@ -266,8 +266,6 @@
   },
   "shell.about.whatChanges": "What changes",
   "shell.about.noChanges": "Nothing: the settings are the same",
-  "shell.about.goodToKnow": "Good to know",
-  "shell.about.keptAs": "The settings you have now are kept next to {file}, as {backup}.",
   "shell.accounts.unavailable": "Accounts are not available right now. See themia.log.",
   "shell.accounts.none": "No accounts yet. Add one below.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -516,16 +514,6 @@
   "shell.transfer.notState": "This isn't a Themia settings file.",
   "shell.transfer.newer": "These settings come from a newer version of Themia. Update Themia, then import them.",
   "shell.transfer.unrecognised": "The file couldn't be read as Themia settings.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} display named in the file isn't connected. Its view is kept, and comes back when it is.",
-    "other": "{count} displays named in the file aren't connected. Their views are kept, and come back when they are."
-  },
-  "shell.transfer.repairedOne": "One thing in the file had to be repaired to be read: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} thing in the file had to be repaired to be read.",
-    "other": "{count} things in the file had to be repaired to be read."
-  },
-  "shell.transfer.startupKept": "Start with Windows stays as it is on this PC.",
   "shell.transfer.renames": "Renames the view “{old}” to “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

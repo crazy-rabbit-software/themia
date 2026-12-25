@@ -226,8 +226,6 @@
   },
   "shell.about.whatChanges": "変更内容",
   "shell.about.noChanges": "変更はありません。設定は同じです",
-  "shell.about.goodToKnow": "補足",
-  "shell.about.keptAs": "現在の設定は {file} の隣に {backup} として保存されます。",
   "shell.accounts.unavailable": "現在アカウントを利用できません。themia.log を確認してください。",
   "shell.accounts.none": "まだアカウントがありません。下で追加してください。",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -462,14 +460,6 @@
   "shell.transfer.notState": "これは Themia の設定ファイルではありません。",
   "shell.transfer.newer": "この設定は新しいバージョンの Themia のものです。Themia を更新してからインポートしてください。",
   "shell.transfer.unrecognised": "ファイルを Themia の設定として読み取れませんでした。",
-  "shell.transfer.displaysAway": {
-    "other": "ファイルに含まれる {count} 台のディスプレイが接続されていません。そのビューは保持され、接続されると戻ります。"
-  },
-  "shell.transfer.repairedOne": "読み取るためにファイル内の 1 か所を修復しました: {detail}。",
-  "shell.transfer.repaired": {
-    "other": "読み取るためにファイル内の {count} か所を修復しました。"
-  },
-  "shell.transfer.startupKept": "[Windows の起動時に開始] はこの PC の設定のままです。",
   "shell.transfer.renames": "ビュー「{old}」の名前を「{new}」に変更",
   "shell.transfer.viewDetail": "「{name}」: {detail}",
   "shell.transfer.addsView": {

@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "کیا بدلے گا",
   "shell.about.noChanges": "کچھ نہیں: ترتیبات یکساں ہیں",
-  "shell.about.goodToKnow": "جاننا مفید ہے",
-  "shell.about.keptAs": "آپ کی موجودہ ترتیبات {file} کے ساتھ {backup} کے طور پر محفوظ رہتی ہیں۔",
   "shell.accounts.unavailable": "اکاؤنٹس ابھی دستیاب نہیں۔ themia.log دیکھیں۔",
   "shell.accounts.none": "ابھی کوئی اکاؤنٹ نہیں۔ نیچے ایک شامل کریں۔",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "یہ Themia ترتیبات کی فائل نہیں ہے۔",
   "shell.transfer.newer": "یہ ترتیبات Themia کے نئے ورژن کی ہیں۔ Themia اپ ڈیٹ کریں، پھر انہیں درآمد کریں۔",
   "shell.transfer.unrecognised": "فائل کو Themia ترتیبات کے طور پر پڑھا نہیں جا سکا۔",
-  "shell.transfer.displaysAway": {
-    "one": "فائل میں درج {count} ڈسپلے منسلک نہیں ہے۔ اس کا منظر محفوظ ہے، اور اس کے منسلک ہونے پر واپس آ جاتا ہے۔",
-    "other": "فائل میں درج {count} ڈسپلے منسلک نہیں ہیں۔ ان کے مناظر محفوظ ہیں، اور ان کے منسلک ہونے پر واپس آ جاتے ہیں۔"
-  },
-  "shell.transfer.repairedOne": "فائل کی ایک چیز پڑھنے کے لیے درست کرنی پڑی: {detail}۔",
-  "shell.transfer.repaired": {
-    "one": "فائل کی {count} چیز پڑھنے کے لیے درست کرنی پڑی۔",
-    "other": "فائل کی {count} چیزیں پڑھنے کے لیے درست کرنی پڑیں۔"
-  },
-  "shell.transfer.startupKept": "Windows کے ساتھ شروع کرنا اس PC پر جیسا ہے ویسا ہی رہتا ہے۔",
   "shell.transfer.renames": "منظر “{old}” کا نام بدل کر “{new}” کرتا ہے",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

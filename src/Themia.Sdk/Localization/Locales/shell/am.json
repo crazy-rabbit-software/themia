@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "የሚቀየረው",
   "shell.about.noChanges": "ምንም፦ ቅንብሮቹ ተመሳሳይ ናቸው",
-  "shell.about.goodToKnow": "ማወቅ ጥሩ ነው",
-  "shell.about.keptAs": "አሁን ያሉዎት ቅንብሮች ከ{file} አጠገብ እንደ {backup} ይቀመጣሉ።",
   "shell.accounts.unavailable": "መለያዎች አሁን አይገኙም። themia.logን ይመልከቱ።",
   "shell.accounts.none": "እስካሁን መለያዎች የሉም። ከታች አንዱን ያክሉ።",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "ይህ የThemia ቅንብሮች ፋይል አይደለም።",
   "shell.transfer.newer": "እነዚህ ቅንብሮች ከአዲስ የThemia ስሪት የመጡ ናቸው። Themiaን ያዘምኑ፣ ከዚያም ያስመጧቸው።",
   "shell.transfer.unrecognised": "ፋይሉ እንደ Themia ቅንብሮች ሊነበብ አልቻለም።",
-  "shell.transfer.displaysAway": {
-    "one": "በፋይሉ ውስጥ የተጠቀሰ {count} ማሳያ አልተገናኘም። እይታው ይቀመጣል፣ ሲገናኝም ይመለሳል።",
-    "other": "በፋይሉ ውስጥ የተጠቀሱ {count} ማሳያዎች አልተገናኙም። እይታዎቻቸው ይቀመጣሉ፣ ሲገናኙም ይመለሳሉ።"
-  },
-  "shell.transfer.repairedOne": "በፋይሉ ውስጥ ያለ አንድ ነገር ለመነበብ መጠገን ነበረበት፦ {detail}።",
-  "shell.transfer.repaired": {
-    "one": "በፋይሉ ውስጥ ያለ {count} ነገር ለመነበብ መጠገን ነበረበት።",
-    "other": "በፋይሉ ውስጥ ያሉ {count} ነገሮች ለመነበብ መጠገን ነበረባቸው።"
-  },
-  "shell.transfer.startupKept": "ከWindows ጋር ጀምር በዚህ ፒሲ ላይ እንዳለ ይቆያል።",
   "shell.transfer.renames": "እይታ «{old}»ን ወደ «{new}» ዳግም ይሰይማል",
   "shell.transfer.viewDetail": "«{name}»፦ {detail}",
   "shell.transfer.addsView": {

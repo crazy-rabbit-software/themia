@@ -6,11 +6,6 @@ using Themia.Core.Model;
 
 namespace Themia.Core.Storage;
 
-/// <summary>What an import would do, in the user's words, shown before anything is changed.</summary>
-/// <param name="Changes">One line per thing that would be different. Empty when the file matches.</param>
-/// <param name="Notes">What the user should know that is not a change: repairs, kept settings.</param>
-public sealed record ImportPreview(IReadOnlyList<string> Changes, IReadOnlyList<string> Notes);
-
 /// <summary>
 /// Exporting the whole settings document to a file and importing one back. [S-494..S-498]
 /// <para>
@@ -207,7 +202,8 @@ public static class SettingsTransfer
     }
 
     /// <summary>
-    /// [S-496] Say what an import would change, before it does.
+    /// [S-496] Say what an import would change, before it does: a line in the user's words per thing that would be
+    /// different, none when the file matches.
     /// <para>
     /// Views are matched by id, then by name: a file exported from this install keeps its ids, and
     /// one from another PC has its own, where the name is the only thing the two have in common.
@@ -215,54 +211,20 @@ public static class SettingsTransfer
     /// any difference at all — position, size, a setting — counts as a change.
     /// </para>
     /// </summary>
-    /// <param name="repairs">What reading the file had to repair, from <see cref="ParseResult.Repairs"/>.</param>
-    /// <param name="connectedDisplays">Device names of the displays attached now.</param>
-    public static ImportPreview Compare(
-        AppState current,
-        AppState incoming,
-        IReadOnlyList<string> repairs,
-        IReadOnlyCollection<string> connectedDisplays)
-        => Compare(Strings.Current, current, incoming, repairs, connectedDisplays);
+    public static IReadOnlyList<string> Compare(AppState current, AppState incoming) => Compare(Strings.Current, current, incoming);
 
     /// <summary>The same preview, worded in <paramref name="locale"/>.</summary>
-    public static ImportPreview Compare(
-        Locale locale,
-        AppState current,
-        AppState incoming,
-        IReadOnlyList<string> repairs,
-        IReadOnlyCollection<string> connectedDisplays)
+    public static IReadOnlyList<string> Compare(Locale locale, AppState current, AppState incoming)
     {
         ArgumentNullException.ThrowIfNull(current);
         ArgumentNullException.ThrowIfNull(incoming);
-        ArgumentNullException.ThrowIfNull(repairs);
-        ArgumentNullException.ThrowIfNull(connectedDisplays);
 
         var changes = new List<string>();
         CompareViews(locale, current, incoming, changes);
         CompareDesign(locale, current.Design, incoming.Design, changes);
         ComparePreferences(locale, current.Preferences, incoming.Preferences, changes);
 
-        var notes = new List<string>();
-
-        var elsewhere = incoming.MonitorViews.Keys.Count(id => !connectedDisplays.Contains(id));
-        if (elsewhere > 0)
-        {
-            notes.Add(Strings.Plural(locale, Str.Shell_Transfer_DisplaysAway, elsewhere));
-        }
-
-        if (repairs.Count > 0)
-        {
-            notes.Add(repairs.Count == 1
-                ? Strings.Format(locale, Str.Shell_Transfer_RepairedOne, ("detail", repairs[0]))
-                : Strings.Plural(locale, Str.Shell_Transfer_Repaired, repairs.Count));
-        }
-
-        if (current.Preferences.RunAtStartup != incoming.Preferences.RunAtStartup)
-        {
-            notes.Add(Strings.Get(locale, Str.Shell_Transfer_StartupKept));
-        }
-
-        return new ImportPreview(changes, notes);
+        return changes;
     }
 
     private static void CompareViews(Locale locale, AppState current, AppState incoming, List<string> changes)

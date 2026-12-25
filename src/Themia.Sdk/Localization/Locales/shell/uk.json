@@ -247,8 +247,6 @@
   },
   "shell.about.whatChanges": "Що зміниться",
   "shell.about.noChanges": "Нічого: параметри однакові",
-  "shell.about.goodToKnow": "Варто знати",
-  "shell.about.keptAs": "Поточні параметри збережено поруч із {file} як {backup}.",
   "shell.accounts.unavailable": "Облікові записи зараз недоступні. Див. themia.log.",
   "shell.accounts.none": "Ще немає облікових записів. Додай один нижче.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -492,20 +490,6 @@
   "shell.transfer.notState": "Це не файл параметрів Themia.",
   "shell.transfer.newer": "Ці параметри з новішої версії Themia. Онови Themia, а потім імпортуй їх.",
   "shell.transfer.unrecognised": "Не вдалося прочитати файл як параметри Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} дисплей, названий у файлі, не підключено. Його вигляд збережено, і він повернеться, коли дисплей підключать.",
-    "few": "{count} дисплеї, названі у файлі, не підключено. Їхні вигляди збережено, і вони повернуться, коли дисплеї підключать.",
-    "many": "{count} дисплеїв, названих у файлі, не підключено. Їхні вигляди збережено, і вони повернуться, коли дисплеї підключать.",
-    "other": "{count} дисплея, названого у файлі, не підключено. Їхні вигляди збережено, і вони повернуться, коли дисплеї підключать."
-  },
-  "shell.transfer.repairedOne": "Одну річ у файлі довелося виправити, щоб його прочитати: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} річ у файлі довелося виправити, щоб його прочитати.",
-    "few": "{count} речі у файлі довелося виправити, щоб його прочитати.",
-    "many": "{count} речей у файлі довелося виправити, щоб його прочитати.",
-    "other": "{count} речі у файлі довелося виправити, щоб його прочитати."
-  },
-  "shell.transfer.startupKept": "Запуск разом із Windows лишається як є на цьому ПК.",
   "shell.transfer.renames": "Перейменовує вигляд «{old}» на «{new}»",
   "shell.transfer.viewDetail": "«{name}»: {detail}",
   "shell.transfer.addsView": {

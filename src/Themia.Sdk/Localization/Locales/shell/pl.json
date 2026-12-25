@@ -247,8 +247,6 @@
   },
   "shell.about.whatChanges": "Co się zmieni",
   "shell.about.noChanges": "Nic: ustawienia są takie same",
-  "shell.about.goodToKnow": "Warto wiedzieć",
-  "shell.about.keptAs": "Obecne ustawienia zostaną zachowane obok {file} jako {backup}.",
   "shell.accounts.unavailable": "Konta są teraz niedostępne. Zobacz themia.log.",
   "shell.accounts.none": "Nie ma jeszcze kont. Dodaj konto poniżej.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -492,20 +490,6 @@
   "shell.transfer.notState": "To nie jest plik ustawień Themia.",
   "shell.transfer.newer": "Te ustawienia pochodzą z nowszej wersji Themia. Zaktualizuj Themia, a potem je zaimportuj.",
   "shell.transfer.unrecognised": "Nie można odczytać pliku jako ustawień Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} ekran wymieniony w pliku nie jest podłączony. Jego widok zostanie zachowany i wróci po podłączeniu.",
-    "few": "{count} ekrany wymienione w pliku nie są podłączone. Ich widoki zostaną zachowane i wrócą po podłączeniu.",
-    "many": "{count} ekranów wymienionych w pliku nie jest podłączonych. Ich widoki zostaną zachowane i wrócą po podłączeniu.",
-    "other": "{count} ekranu wymienionego w pliku nie jest podłączone. Ich widoki zostaną zachowane i wrócą po podłączeniu."
-  },
-  "shell.transfer.repairedOne": "Jedną rzecz w pliku trzeba było naprawić, aby go odczytać: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} rzecz w pliku trzeba było naprawić, aby go odczytać.",
-    "few": "{count} rzeczy w pliku trzeba było naprawić, aby go odczytać.",
-    "many": "{count} rzeczy w pliku trzeba było naprawić, aby go odczytać.",
-    "other": "{count} rzeczy w pliku trzeba było naprawić, aby go odczytać."
-  },
-  "shell.transfer.startupKept": "Uruchamianie z systemem Windows pozostaje bez zmian na tym komputerze.",
   "shell.transfer.renames": "Zmienia nazwę widoku „{old}” na „{new}”",
   "shell.transfer.viewDetail": "„{name}”: {detail}",
   "shell.transfer.addsView": {

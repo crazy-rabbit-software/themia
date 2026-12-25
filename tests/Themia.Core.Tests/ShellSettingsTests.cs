@@ -280,10 +280,10 @@ public sealed class ShellSettingsTests : IDisposable
         incoming.DisabledMonitors.Add("X");
         incoming.MonitorScales["X"] = 0.75;
 
-        var preview = SettingsTransfer.Compare(current, incoming, [], []);
+        var changes = SettingsTransfer.Compare(current, incoming);
 
-        Assert.Contains(preview.Changes, c => c.StartsWith("Pause widgets during full-screen apps", StringComparison.Ordinal));
-        Assert.Contains(preview.Changes, c => c.StartsWith("Unlock animation length", StringComparison.Ordinal));
+        Assert.Contains(changes, c => c.StartsWith("Pause widgets during full-screen apps", StringComparison.Ordinal));
+        Assert.Contains(changes, c => c.StartsWith("Unlock animation length", StringComparison.Ordinal));
 
         SettingsTransfer.Apply(current, incoming);
 

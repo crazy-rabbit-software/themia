@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "काय बदलते",
   "shell.about.noChanges": "काहीही नाही: सेटिंग्ज सारखीच आहेत",
-  "shell.about.goodToKnow": "हे लक्षात घ्या",
-  "shell.about.keptAs": "तुमची सध्याची सेटिंग्ज {file} शेजारी {backup} म्हणून ठेवली जातात.",
   "shell.accounts.unavailable": "खाती सध्या उपलब्ध नाहीत. themia.log पहा.",
   "shell.accounts.none": "अद्याप खाती नाहीत. खाली एक जोडा.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "ही Themia सेटिंग्ज फाइल नाही.",
   "shell.transfer.newer": "ही सेटिंग्ज Themia च्या नवीन आवृत्तीतील आहेत. Themia अपडेट करा, मग ती आयात करा.",
   "shell.transfer.unrecognised": "फाइल Themia सेटिंग्ज म्हणून वाचता आली नाही.",
-  "shell.transfer.displaysAway": {
-    "one": "फाइलमध्ये नमूद केलेला {count} डिस्प्ले कनेक्ट केलेला नाही. त्याचे दृश्य ठेवले जाते, आणि तो कनेक्ट झाल्यावर परत येते.",
-    "other": "फाइलमध्ये नमूद केलेले {count} डिस्प्ले कनेक्ट केलेले नाहीत. त्यांची दृश्ये ठेवली जातात, आणि ते कनेक्ट झाल्यावर परत येतात."
-  },
-  "shell.transfer.repairedOne": "वाचण्यासाठी फाइलमधील एक गोष्ट दुरुस्त करावी लागली: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "वाचण्यासाठी फाइलमधील {count} गोष्ट दुरुस्त करावी लागली.",
-    "other": "वाचण्यासाठी फाइलमधील {count} गोष्टी दुरुस्त कराव्या लागल्या."
-  },
-  "shell.transfer.startupKept": "Windows सोबत सुरू करा हे या PC वर आहे तसेच राहते.",
   "shell.transfer.renames": "“{old}” दृश्याचे नाव बदलून “{new}” करते",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "શું બદલાય છે",
   "shell.about.noChanges": "કંઈ નહીં: સેટિંગ્સ સમાન છે",
-  "shell.about.goodToKnow": "જાણવા જેવું",
-  "shell.about.keptAs": "તમારી હાલની સેટિંગ્સ {file} ની બાજુમાં, {backup} તરીકે રખાય છે.",
   "shell.accounts.unavailable": "એકાઉન્ટ્સ હમણાં ઉપલબ્ધ નથી. themia.log જુઓ.",
   "shell.accounts.none": "હજી કોઈ એકાઉન્ટ્સ નથી. નીચે એક ઉમેરો.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "આ Themia સેટિંગ્સ ફાઇલ નથી.",
   "shell.transfer.newer": "આ સેટિંગ્સ Themia ના નવા સંસ્કરણમાંથી આવે છે. Themia અપડેટ કરો, પછી તેમને આયાત કરો.",
   "shell.transfer.unrecognised": "ફાઇલ Themia સેટિંગ્સ તરીકે વાંચી શકાઈ નહીં.",
-  "shell.transfer.displaysAway": {
-    "one": "ફાઇલમાં ઉલ્લેખિત {count} ડિસ્પ્લે કનેક્ટ નથી. તેનો વ્યૂ રખાય છે, અને તે કનેક્ટ થાય ત્યારે પાછો આવે છે.",
-    "other": "ફાઇલમાં ઉલ્લેખિત {count} ડિસ્પ્લે કનેક્ટ નથી. તેમના વ્યૂ રખાય છે, અને તે કનેક્ટ થાય ત્યારે પાછા આવે છે."
-  },
-  "shell.transfer.repairedOne": "ફાઇલમાં એક વસ્તુ વાંચવા માટે સુધારવી પડી: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "ફાઇલમાં {count} વસ્તુ વાંચવા માટે સુધારવી પડી.",
-    "other": "ફાઇલમાં {count} વસ્તુઓ વાંચવા માટે સુધારવી પડી."
-  },
-  "shell.transfer.startupKept": "Windows સાથે શરૂ કરો આ PC પર જેમ છે તેમ રહે છે.",
   "shell.transfer.renames": "વ્યૂ “{old}” નું નામ બદલીને “{new}” કરે છે",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

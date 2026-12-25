@@ -226,8 +226,6 @@
   },
   "shell.about.whatChanges": "Những gì thay đổi",
   "shell.about.noChanges": "Không có gì: cài đặt giống nhau",
-  "shell.about.goodToKnow": "Cần biết",
-  "shell.about.keptAs": "Cài đặt hiện tại được giữ cạnh {file}, dưới tên {backup}.",
   "shell.accounts.unavailable": "Tài khoản hiện không khả dụng. Xem themia.log.",
   "shell.accounts.none": "Chưa có tài khoản. Hãy thêm một tài khoản bên dưới.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -462,14 +460,6 @@
   "shell.transfer.notState": "Đây không phải tệp cài đặt Themia.",
   "shell.transfer.newer": "Các cài đặt này đến từ phiên bản Themia mới hơn. Hãy cập nhật Themia rồi nhập lại.",
   "shell.transfer.unrecognised": "Không đọc được tệp dưới dạng cài đặt Themia.",
-  "shell.transfer.displaysAway": {
-    "other": "{count} màn hình có tên trong tệp chưa được kết nối. Dạng xem của chúng được giữ lại, và sẽ trở lại khi màn hình được kết nối."
-  },
-  "shell.transfer.repairedOne": "Một mục trong tệp phải được sửa để đọc được: {detail}.",
-  "shell.transfer.repaired": {
-    "other": "{count} mục trong tệp phải được sửa để đọc được."
-  },
-  "shell.transfer.startupKept": "Khởi động cùng Windows giữ nguyên như trên PC này.",
   "shell.transfer.renames": "Đổi tên dạng xem “{old}” thành “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

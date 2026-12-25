@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "O que muda",
   "shell.about.noChanges": "Nada: as configurações são as mesmas",
-  "shell.about.goodToKnow": "Bom saber",
-  "shell.about.keptAs": "As configurações atuais ficam guardadas ao lado de {file}, como {backup}.",
   "shell.accounts.unavailable": "As contas não estão disponíveis agora. Veja o themia.log.",
   "shell.accounts.none": "Ainda não há contas. Adicione uma abaixo.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Este não é um arquivo de configurações do Themia.",
   "shell.transfer.newer": "Estas configurações vêm de uma versão mais recente do Themia. Atualize o Themia e depois importe-as.",
   "shell.transfer.unrecognised": "Não foi possível ler o arquivo como configurações do Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} tela indicada no arquivo não está conectada. Sua visualização é mantida e volta quando ela estiver.",
-    "other": "{count} telas indicadas no arquivo não estão conectadas. Suas visualizações são mantidas e voltam quando estiverem."
-  },
-  "shell.transfer.repairedOne": "Uma coisa no arquivo precisou ser reparada para ser lida: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} coisa no arquivo precisou ser reparada para ser lida.",
-    "other": "{count} coisas no arquivo precisaram ser reparadas para serem lidas."
-  },
-  "shell.transfer.startupKept": "Iniciar com o Windows continua como está neste PC.",
   "shell.transfer.renames": "Renomeia a visualização “{old}” para “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

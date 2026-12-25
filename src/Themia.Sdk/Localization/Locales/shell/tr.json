@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Neler değişir",
   "shell.about.noChanges": "Hiçbir şey: ayarlar aynı",
-  "shell.about.goodToKnow": "Bilmeniz iyi olur",
-  "shell.about.keptAs": "Şu anki ayarlarınız {file} yanında {backup} olarak saklanır.",
   "shell.accounts.unavailable": "Hesaplar şu anda kullanılamıyor. themia.log dosyasına bakın.",
   "shell.accounts.none": "Henüz hesap yok. Aşağıdan bir tane ekleyin.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Bu bir Themia ayarlar dosyası değil.",
   "shell.transfer.newer": "Bu ayarlar Themia'nın daha yeni bir sürümünden geliyor. Themia'yı güncelleyin, sonra içeri aktarın.",
   "shell.transfer.unrecognised": "Dosya Themia ayarları olarak okunamadı.",
-  "shell.transfer.displaysAway": {
-    "one": "Dosyada adı geçen {count} ekran bağlı değil. Görünümü saklanır ve ekran bağlandığında geri gelir.",
-    "other": "Dosyada adı geçen {count} ekran bağlı değil. Görünümleri saklanır ve ekranlar bağlandığında geri gelir."
-  },
-  "shell.transfer.repairedOne": "Dosyadaki bir şeyin okunabilmesi için onarılması gerekti: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "Dosyadaki {count} şeyin okunabilmesi için onarılması gerekti.",
-    "other": "Dosyadaki {count} şeyin okunabilmesi için onarılması gerekti."
-  },
-  "shell.transfer.startupKept": "Windows ile başlat ayarı bu bilgisayarda olduğu gibi kalır.",
   "shell.transfer.renames": "“{old}” görünümünü “{new}” olarak yeniden adlandırır",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

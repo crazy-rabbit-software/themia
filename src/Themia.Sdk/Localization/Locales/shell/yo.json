@@ -226,8 +226,6 @@
   },
   "shell.about.whatChanges": "Ohun tó ń yípadà",
   "shell.about.noChanges": "Kò sí nǹkan: ètò kan náà ni",
-  "shell.about.goodToKnow": "Ó dára láti mọ̀",
-  "shell.about.keptAs": "A pa ètò tí o ní báyìí mọ́ lẹ́gbẹ̀ẹ́ {file}, bí {backup}.",
   "shell.accounts.unavailable": "Àwọn àkáǹtì kò sí báyìí. Wo themia.log.",
   "shell.accounts.none": "Kò sí àkáǹtì síbẹ̀. Ṣàfikún ọ̀kan nísàlẹ̀.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -462,14 +460,6 @@
   "shell.transfer.notState": "Èyí kì í ṣe fáìlì ètò Themia.",
   "shell.transfer.newer": "Àwọn ètò wọ̀nyí wá láti ẹ̀dà Themia tuntun jù. Ṣe ìmúdójúìwọ̀n Themia, lẹ́yìn náà gbé wọn wọlé.",
   "shell.transfer.unrecognised": "A kò lè ka fáìlì náà bí ètò Themia.",
-  "shell.transfer.displaysAway": {
-    "other": "Ojú-ìbòjú {count} tí a dárúkọ nínú fáìlì kò sopọ̀. A pa ìwò wọn mọ́, wọ́n á sì padà nígbà tí wọ́n bá sopọ̀."
-  },
-  "shell.transfer.repairedOne": "Nǹkan kan nínú fáìlì ní láti di títúnṣe kí a tó lè kà á: {detail}.",
-  "shell.transfer.repaired": {
-    "other": "Nǹkan {count} nínú fáìlì ní láti di títúnṣe kí a tó lè kà á."
-  },
-  "shell.transfer.startupKept": "Bẹ̀rẹ̀ pẹ̀lú Windows yóò wà bí ó ṣe wà lórí PC yìí.",
   "shell.transfer.renames": "Yí orúkọ ìwò “{old}” padà sí “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

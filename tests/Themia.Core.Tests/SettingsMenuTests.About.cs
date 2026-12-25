@@ -356,16 +356,16 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S3577_an_imports_question_says_what_changes_then_what_is_good_to_know()
+    public void S3577_an_imports_question_says_what_changes_and_nothing_after_it()
     {
         var current = AppState.CreateDefault();
         var incoming = AppState.CreateDefault();
         incoming.Views[0].Name = "Desk";
         incoming.Design.CornerRadiusPx = 4;
-        var preview = SettingsTransfer.Compare(current, incoming, [], []);
+        var changes = SettingsTransfer.Compare(current, incoming);
         var imported = 0;
 
-        var question = SettingsMenu.ImportQuestion(preview, "state.json", "state.before-import-1.json", () => imported++);
+        var question = SettingsMenu.ImportQuestion(changes, () => imported++);
 
         Assert.Equal(Str.Shell_About_ImportConfirm.Text(), question.Question);
         Assert.Equal(Str.Common_Import.Text(), question.Accept);
@@ -374,9 +374,10 @@ public sealed partial class SettingsMenuTests
         // First of all that what is there now is replaced (owner, 2026-12-25).
         Assert.Equal((Str.SettingsMenu_ImportReplaces.Text(), string.Empty), (lines[0], lines[1]));
         Assert.Equal(Str.Shell_About_WhatChanges.Text(), lines[2]);
-        Assert.All(preview.Changes, c => Assert.Contains("• " + c, lines));
-        Assert.Contains(Str.Shell_About_GoodToKnow.Text(), lines);
-        Assert.Equal("• " + Str.Shell_About_KeptAs.Format(("file", "state.json"), ("backup", "state.before-import-1.json")), lines[^1]);
+        
+        // Owner, 2026-12-25: "in settings import it should not show the good to know".
+        Assert.NotEmpty(changes);
+        Assert.Equal(changes.Select(c => "• " + c), lines[3..]);
         Assert.Equal(0, imported);
 
         question.Done();
@@ -386,10 +387,10 @@ public sealed partial class SettingsMenuTests
     [Fact]
     public void S3577_the_same_settings_change_nothing_and_a_long_list_is_cut_at_six()
     {
-        var same = SettingsMenu.ImportQuestion(new ImportPreview([], []), "state.json", "b.json", () => { });
+        var same = SettingsMenu.ImportQuestion([], () => { });
         Assert.Contains("• " + Str.Shell_About_NoChanges.Text(), same.Detail!.Split('\n'));
 
-        var many = SettingsMenu.ImportQuestion(new ImportPreview([.. Enumerable.Range(1, 15).Select(i => "change " + i)], []), "state.json", "b.json", () => { });
+        var many = SettingsMenu.ImportQuestion([.. Enumerable.Range(1, 15).Select(i => "change " + i)], () => { });
         var lines = many.Detail!.Split('\n');
         Assert.Contains("• change 6", lines);
         Assert.DoesNotContain("• change 7", lines);

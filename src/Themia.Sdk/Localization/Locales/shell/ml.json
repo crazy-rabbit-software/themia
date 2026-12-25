@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "എന്തെല്ലാം മാറും",
   "shell.about.noChanges": "ഒന്നുമില്ല: ക്രമീകരണങ്ങൾ ഒന്നുതന്നെ",
-  "shell.about.goodToKnow": "അറിഞ്ഞിരിക്കേണ്ടത്",
-  "shell.about.keptAs": "ഇപ്പോഴുള്ള ക്രമീകരണങ്ങൾ {file}-ന് അരികിൽ {backup} ആയി സൂക്ഷിക്കുന്നു.",
   "shell.accounts.unavailable": "അക്കൗണ്ടുകൾ ഇപ്പോൾ ലഭ്യമല്ല. themia.log കാണുക.",
   "shell.accounts.none": "ഇതുവരെ അക്കൗണ്ടുകളില്ല. താഴെ ഒന്ന് ചേർക്കുക.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "ഇതൊരു Themia ക്രമീകരണ ഫയലല്ല.",
   "shell.transfer.newer": "ഈ ക്രമീകരണങ്ങൾ Themia-യുടെ പുതിയ പതിപ്പിൽ നിന്നുള്ളതാണ്. Themia അപ്ഡേറ്റ് ചെയ്ത ശേഷം അവ ഇമ്പോർട്ട് ചെയ്യുക.",
   "shell.transfer.unrecognised": "ഫയൽ Themia ക്രമീകരണങ്ങളായി വായിക്കാനായില്ല.",
-  "shell.transfer.displaysAway": {
-    "one": "ഫയലിൽ പേരുള്ള {count} ഡിസ്‌പ്ലേ കണക്റ്റ് ചെയ്തിട്ടില്ല. അതിന്റെ കാഴ്ച സൂക്ഷിക്കുന്നു, അത് കണക്റ്റ് ചെയ്യുമ്പോൾ തിരികെ വരും.",
-    "other": "ഫയലിൽ പേരുള്ള {count} ഡിസ്‌പ്ലേകൾ കണക്റ്റ് ചെയ്തിട്ടില്ല. അവയുടെ കാഴ്ചകൾ സൂക്ഷിക്കുന്നു, അവ കണക്റ്റ് ചെയ്യുമ്പോൾ തിരികെ വരും."
-  },
-  "shell.transfer.repairedOne": "വായിക്കാൻ ഫയലിലെ ഒരു കാര്യം നന്നാക്കേണ്ടിവന്നു: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "വായിക്കാൻ ഫയലിലെ {count} കാര്യം നന്നാക്കേണ്ടിവന്നു.",
-    "other": "വായിക്കാൻ ഫയലിലെ {count} കാര്യങ്ങൾ നന്നാക്കേണ്ടിവന്നു."
-  },
-  "shell.transfer.startupKept": "Windows-നൊപ്പം ആരംഭിക്കുക ഈ PC-യിൽ ഇപ്പോഴുള്ളതുപോലെ തുടരും.",
   "shell.transfer.renames": "“{old}” കാഴ്ചയുടെ പേര് “{new}” എന്നാക്കുന്നു",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

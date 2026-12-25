@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Kinachobadilika",
   "shell.about.noChanges": "Hakuna: mipangilio ni ileile",
-  "shell.about.goodToKnow": "Vizuri kujua",
-  "shell.about.keptAs": "Mipangilio uliyo nayo sasa huhifadhiwa karibu na {file}, kama {backup}.",
   "shell.accounts.unavailable": "Akaunti hazipatikani sasa hivi. Angalia themia.log.",
   "shell.accounts.none": "Bado hakuna akaunti. Ongeza moja hapa chini.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Hii si faili ya mipangilio ya Themia.",
   "shell.transfer.newer": "Mipangilio hii inatoka kwenye toleo jipya zaidi la Themia. Sasisha Themia, kisha uilete.",
   "shell.transfer.unrecognised": "Faili haikuweza kusomwa kama mipangilio ya Themia.",
-  "shell.transfer.displaysAway": {
-    "one": "Onyesho {count} lililotajwa kwenye faili halijaunganishwa. Mwonekano wake huhifadhiwa, na hurudi litakapounganishwa.",
-    "other": "Maonyesho {count} yaliyotajwa kwenye faili hayajaunganishwa. Mionekano yake huhifadhiwa, na hurudi yatakapounganishwa."
-  },
-  "shell.transfer.repairedOne": "Kitu kimoja kwenye faili kililazimika kurekebishwa ili kisomwe: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "Kitu {count} kwenye faili kililazimika kurekebishwa ili kisomwe.",
-    "other": "Vitu {count} kwenye faili vililazimika kurekebishwa ili visomwe."
-  },
-  "shell.transfer.startupKept": "Anza pamoja na Windows hubaki kama ilivyo kwenye Kompyuta hii.",
   "shell.transfer.renames": "Hubadilisha jina la mwonekano “{old}” kuwa “{new}”",
   "shell.transfer.viewDetail": "“{name}”: {detail}",
   "shell.transfer.addsView": {

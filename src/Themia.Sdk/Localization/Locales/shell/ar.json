@@ -261,8 +261,6 @@
   },
   "shell.about.whatChanges": "ما الذي سيتغير",
   "shell.about.noChanges": "لا شيء: الإعدادات متطابقة",
-  "shell.about.goodToKnow": "معلومة مفيدة",
-  "shell.about.keptAs": "يُحتفظ بإعداداتك الحالية بجوار {file}، باسم {backup}.",
   "shell.accounts.unavailable": "الحسابات غير متاحة حاليًا. راجع themia.log.",
   "shell.accounts.none": "لا توجد حسابات بعد. أضف حسابًا أدناه.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -512,24 +510,6 @@
   "shell.transfer.notState": "هذا ليس ملف إعدادات Themia.",
   "shell.transfer.newer": "هذه الإعدادات من إصدار أحدث من Themia. حدّث Themia، ثم استوردها.",
   "shell.transfer.unrecognised": "تعذرت قراءة الملف كإعدادات Themia.",
-  "shell.transfer.displaysAway": {
-    "zero": "{count} شاشة مذكورة في الملف غير متصلة. يُحتفظ بمشاهدها، وتعود عند توصيلها.",
-    "one": "{count} شاشة مذكورة في الملف غير متصلة. يُحتفظ بمشهدها، ويعود عند توصيلها.",
-    "two": "{count} شاشتان مذكورتان في الملف غير متصلتين. يُحتفظ بمشهديهما، ويعودان عند توصيلهما.",
-    "few": "{count} شاشات مذكورة في الملف غير متصلة. يُحتفظ بمشاهدها، وتعود عند توصيلها.",
-    "many": "{count} شاشةً مذكورة في الملف غير متصلة. يُحتفظ بمشاهدها، وتعود عند توصيلها.",
-    "other": "{count} شاشة مذكورة في الملف غير متصلة. يُحتفظ بمشاهدها، وتعود عند توصيلها."
-  },
-  "shell.transfer.repairedOne": "لزم إصلاح شيء واحد في الملف لقراءته: {detail}.",
-  "shell.transfer.repaired": {
-    "zero": "لزم إصلاح {count} شيء في الملف لقراءته.",
-    "one": "لزم إصلاح {count} شيء في الملف لقراءته.",
-    "two": "لزم إصلاح {count} شيئين في الملف لقراءته.",
-    "few": "لزم إصلاح {count} أشياء في الملف لقراءته.",
-    "many": "لزم إصلاح {count} شيئًا في الملف لقراءته.",
-    "other": "لزم إصلاح {count} شيء في الملف لقراءته."
-  },
-  "shell.transfer.startupKept": "يبقى «البدء مع Windows» كما هو على هذا الكمبيوتر.",
   "shell.transfer.renames": "إعادة تسمية المشهد «{old}» إلى «{new}»",
   "shell.transfer.viewDetail": "«{name}»: {detail}",
   "shell.transfer.addsView": {

@@ -233,8 +233,6 @@
   },
   "shell.about.whatChanges": "Was sich ändert",
   "shell.about.noChanges": "Nichts: Die Einstellungen sind identisch",
-  "shell.about.goodToKnow": "Gut zu wissen",
-  "shell.about.keptAs": "Deine aktuellen Einstellungen werden neben {file} als {backup} aufbewahrt.",
   "shell.accounts.unavailable": "Konten sind gerade nicht verfügbar. Details stehen in themia.log.",
   "shell.accounts.none": "Noch keine Konten. Füge unten eines hinzu.",
   "shell.accounts.detail": "{address}  ·  {provider}",
@@ -472,16 +470,6 @@
   "shell.transfer.notState": "Das ist keine Themia-Einstellungsdatei.",
   "shell.transfer.newer": "Diese Einstellungen stammen aus einer neueren Version von Themia. Aktualisiere Themia und importiere sie dann.",
   "shell.transfer.unrecognised": "Die Datei konnte nicht als Themia-Einstellungen gelesen werden.",
-  "shell.transfer.displaysAway": {
-    "one": "{count} in der Datei genannter Bildschirm ist nicht angeschlossen. Seine Ansicht bleibt erhalten und kehrt zurück, sobald er angeschlossen ist.",
-    "other": "{count} in der Datei genannte Bildschirme sind nicht angeschlossen. Ihre Ansichten bleiben erhalten und kehren zurück, sobald sie angeschlossen sind."
-  },
-  "shell.transfer.repairedOne": "Eine Sache in der Datei musste repariert werden, damit sie gelesen werden konnte: {detail}.",
-  "shell.transfer.repaired": {
-    "one": "{count} Sache in der Datei musste zum Lesen repariert werden.",
-    "other": "{count} Dinge in der Datei mussten zum Lesen repariert werden."
-  },
-  "shell.transfer.startupKept": "„Mit Windows starten“ bleibt auf diesem PC unverändert.",
   "shell.transfer.renames": "Benennt die Ansicht „{old}“ in „{new}“ um",
   "shell.transfer.viewDetail": "„{name}“: {detail}",
   "shell.transfer.addsView": {
