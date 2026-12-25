@@ -33,6 +33,9 @@ public static class ItemDrag
     /// <summary>The format every drag started here carries, and the only one of a drag with no file.</summary>
     public const string Marker = "Themia.ItemDrag";
 
+    /// <summary>[S-23880] The shell's format for items that are no files; a stream given under its name reaches every OLE target as its bytes.</summary>
+    internal const string ShellIdListFormat = "Shell IDList Array";
+
     /// <summary>
     /// The offer of the drag started here that still runs, or null. The surface's drop target reads what
     /// such a drag carries from it, never from the data object: that would ask the storage items of this
@@ -201,6 +204,11 @@ public static class ItemDrag
         if (paths.Count > 0)
         {
             data.SetDataProvider(StandardDataFormats.StorageItems, request => Provide(request, paths));
+        }
+        else if (offer.ShellIdList.Length > 0)
+        {
+            // [S-23880] Beside files Windows makes this format of the storage items itself.
+            data.SetData(ShellIdListFormat, new MemoryStream(offer.ShellIdList, writable: false).AsRandomAccessStream());
         }
     }
 

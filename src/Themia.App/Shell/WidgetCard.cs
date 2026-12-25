@@ -209,6 +209,21 @@ internal interface IWidgetCardHost
     /// </summary>
     bool DragsOut(WidgetCard card) => false;
 
+    /// <summary>[S-23881] The right button drags this card's desktop icon from <paramref name="press"/> (the widget layer's DIPs); false when it cannot.</summary>
+    bool BeginRightDrag(WidgetCard card, Point press) => false;
+
+    /// <summary>[S-23881] The pointer of that drag moved.</summary>
+    void RightDragMoved()
+    {
+        // ignore: a host with no desktop starts no such drag
+    }
+
+    /// <summary>[S-23881] That drag ended: let go (<paramref name="drop"/>), or the pointer was lost.</summary>
+    void RightDragEnded(bool drop)
+    {
+        // ignore: as above
+    }
+
     /// <summary>[S-11878] The move ends without landing (it became the shell's drag): every moving card back where it started, nothing stored.</summary>
     void CancelMove(WidgetCard card)
     {
@@ -1028,6 +1043,12 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     private void OnPointerMoved(object sender, PointerRoutedEventArgs e)
     {
         var point = e.GetCurrentPoint(ParentSurface());
+        if (RightDrag(point.Position, point.Properties.IsRightButtonPressed, () => TakePointer(e)))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (!_dragging && !LockedMove(point.Position, point.Properties.IsLeftButtonPressed, () => TakePointer(e)))
         {
             return;
@@ -1140,6 +1161,14 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     private void OnPointerReleased(object sender, PointerRoutedEventArgs e)
     {
+        if (_rightDragging)
+        {
+            EndRightDrag(drop: true);
+            ReleasePointerCapture(e.Pointer);
+            e.Handled = true;
+            return;
+        }
+
         if (!_dragging)
         {
             return;
@@ -1152,6 +1181,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     private void OnPointerCaptureLost(object sender, PointerRoutedEventArgs e)
     {
+        EndRightDrag(drop: false);
+
         // Capture can be lost without a release (a display change, another window grabbing input).
         // Committing here rather than dropping the gesture avoids a widget stuck mid-drag.
         if (_dragging)
@@ -1489,7 +1520,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     private void OnLeasePointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        LeasePress(e.OriginalSource, e.GetCurrentPoint(ParentSurface()).Position, e.GetCurrentPoint(this).Properties.IsLeftButtonPressed, e.Handled);
+        var pressed = e.GetCurrentPoint(this).Properties;
+        LeasePress(e.OriginalSource, e.GetCurrentPoint(ParentSurface()).Position, pressed.IsLeftButtonPressed, pressed.IsRightButtonPressed, e.Handled);
     }
 
     // ---- IWidgetSurface ------------------------------------------------------------------------

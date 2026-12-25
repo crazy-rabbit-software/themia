@@ -53,6 +53,41 @@ internal static unsafe partial class DragDropInterop
         return query(data, &formatEtc) == SOk;
     }
 
+    /// <summary>[S-23880] The bytes of <c>Shell IDList Array</c> for shell items by name (<c>::{CLSID}</c>), as Explorer's drag of them carries; empty (logged) when the shell makes none.</summary>
+    public static byte[] ShellIdList(IReadOnlyList<string> items)
+    {
+        using var data = CreateDataObject(items, DropEffect.None);
+        return data.IsNull ? [] : GetBytes(data.Pointer, ShellIdListFormat) ?? [];
+    }
+
+    /// <summary>
+    /// [S-23883] Shortcuts to <paramref name="sources"/> (paths or shell names) in <paramref name="folder"/>: what a drop with
+    /// Ctrl+Shift held makes there, by the folder's own shell target, named by Windows. False when it made none.
+    /// </summary>
+    public static bool LinkInto(string folder, IReadOnlyList<string> sources)
+    {
+        using var data = CreateDataObject(sources, DropEffect.None);
+        if (data.IsNull)
+        {
+            return false;
+        }
+
+        using var target = FolderDropTarget(folder);
+        if (target.IsNull)
+        {
+            return false;
+        }
+
+        var keys = SurfaceDrops.KeysFor(DropEffect.Link, SurfaceDrops.KeyLeftButton);
+        if (TargetEnter(target.Pointer, data.Pointer, keys, 0, 0, DropEffect.Link) == DropEffect.None)
+        {
+            TargetLeave(target.Pointer);
+            return false;
+        }
+
+        return TargetDrop(target.Pointer, data.Pointer, keys, 0, 0, DropEffect.Link) != DropEffect.None;
+    }
+
     // ---- a folder's shell drop target ----------------------------------------------------------
 
     /// <summary>

@@ -19,7 +19,7 @@ internal sealed partial class WidgetCard
     /// [S-800] [S-2008] [S-13060] Every press in the card outside edit mode, handled ones too: it asks for the keyboard lease,
     /// and on a desktop icon it arms the move (<see cref="CardGestures.MovesLocked"/>).
     /// </summary>
-    private void LeasePress(object? source, Point atSurface, bool left, bool handled)
+    private void LeasePress(object? source, Point atSurface, bool left, bool right, bool handled)
     {
         if (_host.EditMode)
         {
@@ -40,6 +40,11 @@ internal sealed partial class WidgetCard
             leftButton: left,
             isIcon: _view is IDesktopIconView,
             typing: WidgetPress.InText(source as DependencyObject, this));
+
+        // [S-23881] The right button on a desktop icon: the same press rules, a drag of its own.
+        _rightArmed = right && !left && _view is IDesktopIconView
+            && CardGestures.MovesLocked(
+                editMode: false, _host.IsPreview, leftButton: true, isIcon: true, typing: WidgetPress.InText(source as DependencyObject, this));
         _moveStart = atSurface;
     }
 
@@ -97,6 +102,55 @@ internal sealed partial class WidgetCard
         return _dragging;
     }
 
+    // ---- the right button's drag of a desktop icon ([S-23881]) -----------------------------------
+
+    private bool _rightArmed;
+    private bool _rightDragging;
+
+    /// <summary>
+    /// [S-23881] The pointer moved with the right button pressed on a desktop icon: past the dead zone it is a drag of the
+    /// selection that ends in a menu. True while the card follows it.
+    /// </summary>
+    private bool RightDrag(Point atSurface, bool right, Func<bool> take)
+    {
+        if (_rightDragging)
+        {
+            _host.RightDragMoved();
+            return true;
+        }
+
+        _rightArmed &= right && !_host.EditMode;
+        if (!_rightArmed || !CardGestures.Travelled(atSurface.X - _moveStart.X, atSurface.Y - _moveStart.Y))
+        {
+            return false;
+        }
+
+        _rightArmed = false;
+        if (!take())
+        {
+            return false;
+        }
+
+        _rightDragging = _host.BeginRightDrag(this, _moveStart);
+        if (!_rightDragging)
+        {
+            ReleasePointerCaptures();
+            return false;
+        }
+
+        _host.RightDragMoved();
+        return true;
+    }
+
+    private void EndRightDrag(bool drop)
+    {
+        if (_rightDragging)
+        {
+            _rightDragging = false;
+            _host.RightDragEnded(drop);
+        }
+    }
+
 #if DEBUG
     // ---- debug checks ---------------------------------------------------------------------------
 
@@ -112,7 +166,7 @@ internal sealed partial class WidgetCard
             LockedPress(atSurface, left: true, modifier: false);
         }
 
-        LeasePress(source, atSurface, left: true, handled);
+        LeasePress(source, atSurface, left: true, right: false, handled);
     }
 
     /// <summary>
@@ -130,6 +184,16 @@ internal sealed partial class WidgetCard
         _ = Follow(atSurface);
         return true;
     }
+
+    /// <summary>[S-23881] A debug check's right press at <paramref name="from"/> (the surface's DIPs) and its move to <paramref name="to"/>, heard as the card hears them. True when it became a drag.</summary>
+    internal bool CheckRightDrag(Point from, Point to)
+    {
+        LeasePress(this, from, left: false, right: true, handled: false);
+        return RightDrag(to, right: true, static () => true);
+    }
+
+    /// <summary>[S-23881] That drag's release.</summary>
+    internal void CheckRightRelease() => EndRightDrag(drop: true);
 
     /// <summary>A debug check's release: the held move lands, as the card's release handler lands it.</summary>
     internal void CheckRelease()

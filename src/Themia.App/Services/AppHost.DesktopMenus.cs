@@ -31,6 +31,13 @@ internal sealed partial class AppHost
 
     public void Context(string key, int screenX, int screenY, nint owner, bool classic)
     {
+        // [S-23881] The release that ended a right-button drag is heard as a right-click too: the drag had its own menu.
+        if (_rightDragged)
+        {
+            _rightDragged = false;
+            return;
+        }
+
         FinishRename();
         GestureOn(_windows.FirstOrDefault(w => w.IsAlive && w.Hwnd == owner));
         LayoutDesk();
@@ -343,7 +350,7 @@ internal sealed partial class AppHost
 
         if (classic)
         {
-            ShowClassicDesktopMenu(surface, dip);
+            ShowClassicDesktopMenu(surface, LandingAt(surface, dip, []));
             return;
         }
 
@@ -388,13 +395,15 @@ internal sealed partial class AppHost
             return [];
         }
 
+        // [S-23884] Known now: once the menu is open it covers the place.
+        var landing = LandingAt(surface, dip, []);
         var facts = DesktopBackgroundFacts.Of(State, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DesktopUndoOffered());
         var templates = ShellNewTemplates.GetAsync() is { IsCompletedSuccessfully: true } read ? read.Result : [];
         return DesktopBackgroundEntries(
             onWidget ? DesktopBackground.OnWidget(facts) : DesktopBackground.Menu(facts),
             templates,
-            command => RunDesktopMenuCommand(surface, dip, command),
-            template => NewOnDesktop(surface, dip, desktop => HostFileOps.Instance.NewFile(desktop, template)),
+            command => RunDesktopMenuCommand(surface, dip, landing, command),
+            template => NewOnDesktop(landing, desktop => HostFileOps.Instance.NewFile(desktop, template)),
             facts.Undo);
     }
 
@@ -516,7 +525,7 @@ internal sealed partial class AppHost
     /// [S-5548] [S-5551] [S-5554] [S-5557] One line of the background menu, opened on
     /// <paramref name="surface"/> at <paramref name="dip"/>: what it brings lands there ([S-5591]).
     /// </summary>
-    private void RunDesktopMenuCommand(DesktopWindow surface, Point dip, DesktopMenuCommand command)
+    private void RunDesktopMenuCommand(DesktopWindow surface, Point dip, DesktopLandingHint hint, DesktopMenuCommand command)
     {
         var metrics = surface.Metrics;
         if (!metrics.IsUsable)
@@ -545,8 +554,6 @@ internal sealed partial class AppHost
             return;
         }
 
-        var (hintX, hintY) = Fraction(dip, metrics);
-        var hint = new DesktopLandingHint(surface.CurrentViewId, hintX, hintY, []) { Grid = surface.Surface.Grid };
         switch (command)
         {
             case DesktopMenuCommand.AutoArrangeIcons:
@@ -563,15 +570,18 @@ internal sealed partial class AppHost
                 break;
 
             case DesktopMenuCommand.Paste:
-                _ = PasteAsync(at: (surface, hint.X!.Value, hint.Y!.Value));
+                _ = hint.Fence is { } fence ? PasteAsync(fence: fence) : PasteAsync(at: (surface, hint.X!.Value, hint.Y!.Value));
                 break;
             case DesktopMenuCommand.PasteShortcut:
                 // [S-13102] The shortcuts it makes are one step: their undo recycles them.
-                ExpectLanding(hint with { Undo = DesktopFileUndoKind.Shortcut });
-                RunDesktopVerb(surface, "pastelink");
+                if (HostFileClipboard.Instance.Read() is { Paths.Count: > 0 } content)
+                {
+                    LinkOnDesktop(hint, content.Paths);
+                }
+
                 break;
             case DesktopMenuCommand.NewFolder:
-                NewOnDesktop(surface, dip, HostFileOps.Instance.NewFolder);
+                NewOnDesktop(hint, HostFileOps.Instance.NewFolder);
                 break;
             case DesktopMenuCommand.NewShortcut:
                 // Windows' own Create Shortcut wizard, which names what it makes.
@@ -599,7 +609,7 @@ internal sealed partial class AppHost
                 break;
             case DesktopMenuCommand.ShowMoreOptions:
                 // After the click's own menu has closed: the classic menu is tracked in a loop of its own.
-                if (!_dispatcher.TryEnqueue(() => ShowClassicDesktopMenu(surface, dip)))
+                if (!_dispatcher.TryEnqueue(() => ShowClassicDesktopMenu(surface, hint)))
                 {
                     Log.Warn(Scope, "could not queue the shell's background menu");
                 }
@@ -626,7 +636,7 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>One of the desktop background's own shell commands by its verb ("pastelink", "NewLink"), as its line in the classic menu.</summary>
+    /// <summary>One of the desktop background's own shell commands by its verb ("NewLink"), as its line in the classic menu.</summary>
     private static void RunDesktopVerb(DesktopWindow surface, string verb)
     {
         try
@@ -646,10 +656,9 @@ internal sealed partial class AppHost
     /// [S-5552] New › made something in the user's desktop folder (<paramref name="make"/>: its path, or
     /// null): it lands at the click and opens its rename box, as Explorer's New › does.
     /// </summary>
-    private void NewOnDesktop(DesktopWindow surface, Point dip, Func<string, string?> make)
+    private void NewOnDesktop(DesktopLandingHint landing, Func<string, string?> make)
     {
-        var metrics = surface.Metrics;
-        if (!metrics.IsUsable || DesktopFolders.Own() is not { } desktop)
+        if (DesktopFolders.Own() is not { } desktop)
         {
             return;
         }
@@ -662,8 +671,7 @@ internal sealed partial class AppHost
 
         // [S-13102] What New › made is one step of the undo log (its undo recycles it), as Explorer's Undo New.
         var undo = Directory.Exists(created) ? DesktopFileUndoKind.NewFolder : DesktopFileUndoKind.NewFile;
-        var (madeX, madeY) = Fraction(dip, metrics);
-        ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, madeX, madeY, [name], Renames: true) { Grid = surface.Surface.Grid, Undo = undo });
+        ExpectLanding(landing with { Names = [name], Renames = true, Undo = undo });
     }
 
     /// <summary>
@@ -671,7 +679,7 @@ internal sealed partial class AppHost
     /// lines, every extension's with them and nothing of Themia's. What a command there brings lands at
     /// the click, and what its New › made opens its rename box ([S-5552]).
     /// </summary>
-    private void ShowClassicDesktopMenu(DesktopWindow surface, Point dip)
+    private void ShowClassicDesktopMenu(DesktopWindow surface, DesktopLandingHint landing)
     {
         var metrics = surface.Metrics;
         if (!metrics.IsUsable)
@@ -685,8 +693,7 @@ internal sealed partial class AppHost
             var choice = ShellContextMenu.ShowForDesktop(x, y, surface.Hwnd);
             if (choice.Ran)
             {
-                var (ranX, ranY) = Fraction(dip, metrics);
-                ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, ranX, ranY, [], Renames: choice.New) { Grid = surface.Surface.Grid });
+                ExpectLanding(landing with { Renames = choice.New });
             }
         }
         catch (Exception ex)

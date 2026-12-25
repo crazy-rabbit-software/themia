@@ -156,6 +156,23 @@ public sealed class UndoLog<T>
         Push(_undo, new UndoEntry<T>(action, before, effect));
     }
 
+    /// <summary>
+    /// [S-23885] The newest step did more outside the state (the rest of its files arrived later): <paramref name="more"/> in place
+    /// of <paramref name="effect"/>, still one step back to where it began. False when that is not the newest step any more.
+    /// </summary>
+    public bool Extend(IUndoEffect effect, IUndoEffect more)
+    {
+        ArgumentNullException.ThrowIfNull(effect);
+        ArgumentNullException.ThrowIfNull(more);
+        if (_undo.Count == 0 || !ReferenceEquals(_undo[^1].Effect, effect))
+        {
+            return false;
+        }
+
+        _undo[^1] = _undo[^1] with { Effect = more };
+        return true;
+    }
+
     /// <summary>[S-5597] What the step Ctrl+Z (<paramref name="undo"/>) or Ctrl+Y would take did outside the state, or null.</summary>
     public IUndoEffect? NextEffect(bool undo) => undo ? (_undo.Count > 0 ? _undo[^1].Effect : null) : (_redo.Count > 0 ? _redo[^1].Effect : null);
 

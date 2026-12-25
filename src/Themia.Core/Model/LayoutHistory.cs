@@ -417,6 +417,9 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
 public sealed class LayoutHistory
 {
     private readonly UndoLog<StepShapes> _log;
+
+    /// <inheritdoc cref="UndoLog{T}.Extend"/>
+    public bool Extend(IUndoEffect effect, IUndoEffect more) => _log.Extend(effect, more);
     private LayoutShape _baseline;
 
     public LayoutHistory(AppState state, int capacity = UndoLog<StepShapes>.DefaultCapacity)

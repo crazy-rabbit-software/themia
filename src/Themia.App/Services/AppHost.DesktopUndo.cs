@@ -72,8 +72,25 @@ internal sealed partial class AppHost
             }
         }
 
-        return hint?.Undo is { } kind ? DesktopFileUndo.Record(kind, arrived, hint.Sources) : null;
+        if (hint?.Undo is not { } kind || DesktopFileUndo.Record(kind, arrived, hint.Sources) is not { } step)
+        {
+            return null;
+        }
+
+        // [S-23885] The rest of what one command brings, seen by a later read: still that command's one step.
+        if (_landedStep is { } first && ReferenceEquals(first.Hint, hint)
+            && new DesktopFileStep(kind, [.. first.Step.Changes, .. step.Changes]) is var whole && _writer.History?.Extend(first.Step, whole) == true)
+        {
+            _landedStep = (hint, whole);
+            return null;
+        }
+
+        _landedStep = (hint, step);
+        return step;
     }
+
+    /// <summary>[S-23885] The step the last command's files are recorded in, and what named them.</summary>
+    private (DesktopLandingHint Hint, DesktopFileStep Step)? _landedStep;
 
     /// <summary>[S-5597] A delete of <paramref name="icons"/>' files is asked for now: the record its step will carry.</summary>
     private void ExpectDesktopDelete(IReadOnlyList<DeskIcon> icons, bool permanent)

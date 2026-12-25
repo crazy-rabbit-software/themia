@@ -59,7 +59,8 @@ public sealed class DesktopLandings
     /// <summary>
     /// [S-23210] The one of <paramref name="names"/> that <paramref name="arrived"/> is a copy of by the name Windows gave it: a
     /// paste beside the file itself makes "Notes - Copy.txt", "Keep both" makes "Notes (2).txt" (the word after the dash is
-    /// Windows' own language). Null when it is none's.
+    /// Windows' own language); [S-23883] a shortcut to it makes "Notes.txt - Shortcut.lnk", or "Notes.txt.lnk" where Windows is
+    /// told to add no word. Null when it is none's.
     /// </summary>
     public static string? CopiedFrom(string arrived, IEnumerable<string> names)
     {
@@ -71,7 +72,8 @@ public sealed class DesktopLandings
         bool Follows(string stem, string extension)
             => stem.Length > 0 && arrived.StartsWith(stem, StringComparison.OrdinalIgnoreCase) && arrived.EndsWith(extension, StringComparison.OrdinalIgnoreCase)
                 && arrived.Length > stem.Length + extension.Length && arrived[stem.Length..] is var rest
-                && (rest.StartsWith(" - ", StringComparison.Ordinal) || rest.StartsWith(" (", StringComparison.Ordinal));
+                && (rest.StartsWith(" - ", StringComparison.Ordinal) || rest.StartsWith(" (", StringComparison.Ordinal)
+                    || (extension.Length == 0 && rest.Equals(".lnk", StringComparison.OrdinalIgnoreCase)));
     }
 
     /// <summary>A gesture expects arrivals: it replaces any earlier hint.</summary>

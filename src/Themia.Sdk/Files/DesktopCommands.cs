@@ -184,7 +184,11 @@ public enum DeskRename
 public sealed record DeskClipboard(IReadOnlyList<string> Paths, bool Cut);
 
 /// <summary>[S-5586] What a drag of desktop icons carries to another target: the files and folders, and the effects it allows (None: nothing for anyone else).</summary>
-public sealed record DeskDrag(IReadOnlyList<string> Paths, DropEffect Allowed);
+public sealed record DeskDrag(IReadOnlyList<string> Paths, DropEffect Allowed)
+{
+    /// <summary>[S-23880] The shell items it carries (This PC, the Recycle Bin), by their shell names, when nothing else is dragged.</summary>
+    public IReadOnlyList<string> ShellItems { get; init; } = [];
+}
 
 /// <summary>
 /// [S-5580]..[S-5587] The desktop's commands on a selection that may mix both sources of desktop icon,
@@ -429,8 +433,9 @@ public static class DesktopCommands
     /// <summary>
     /// [S-5586] What a drag of <paramref name="dragged"/> hands another target (a folder, an app, the
     /// Recycle Bin, Explorer): the desktop items that are files, folders or links, and each own icon's
-    /// path target that is there. A shell item (This PC, the Recycle Bin) is no file and is handed to
-    /// nobody; it still moves on the desktop with the rest. With an own icon's path among them the drag
+    /// path target that is there. A shell item (This PC, the Recycle Bin) is no file: beside files it is handed to
+    /// nobody and only moves on the desktop with the rest; [S-23880] dragged by themselves they are handed over as shell
+    /// items to link to, as Explorer's are. With an own icon's path among them the drag
     /// never allows a move (its target is copied or linked, never moved away); with no file at all it
     /// carries nothing and allows nothing, so everything but the desktop itself refuses it.
     /// </summary>
@@ -442,10 +447,12 @@ public static class DesktopCommands
             .OfType<string>()
             .Distinct(DesktopItemKeys.Comparer)
             .ToList();
-        var allowed = paths.Count == 0 ? DropEffect.None
+        IReadOnlyList<string> shell = paths.Count > 0 || dragged.Any(icon => icon.Kind != DeskIconKind.ShellItem) ? [] : [.. dragged.Select(icon => icon.Value)];
+        var allowed = shell.Count > 0 ? DropEffect.Link
+            : paths.Count == 0 ? DropEffect.None
             : dragged.Any(icon => icon.Own && icon.FilePath is not null) ? DropEffect.Copy | DropEffect.Link
             : DropEffect.Copy | DropEffect.Move | DropEffect.Link;
-        return new DeskDrag(paths, allowed);
+        return new DeskDrag(paths, allowed) { ShellItems = shell };
     }
 
     /// <summary>
@@ -456,6 +463,18 @@ public static class DesktopCommands
     {
         ArgumentNullException.ThrowIfNull(drag);
         return drag.Allowed == DropEffect.None ? DropEffect.Move : drag.Allowed;
+    }
+
+    /// <summary>
+    /// [S-23881] What the menu of a right-button drag offers where its icons would move (empty desktop, a fence), in Windows'
+    /// order: a copy of its files, the move of the icons (always, whatever they stand for), shortcuts to what it carries.
+    /// </summary>
+    public static IReadOnlyList<DropEffect> DropChoices(ItemDragOffer offer)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        return offer.Paths.Count > 0 ? [DropEffect.Copy, DropEffect.Move, DropEffect.Link]
+            : offer.ShellItems.Count > 0 ? [DropEffect.Move, DropEffect.Link]
+            : [DropEffect.Move];
     }
 
     /// <summary>

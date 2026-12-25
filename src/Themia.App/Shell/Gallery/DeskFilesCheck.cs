@@ -37,7 +37,7 @@ internal static partial class DeskFilesCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "desk-files",
-        "<out.txt> [--part rename|files|parity] [--displays 1|2]",
+        "<out.txt> [--part rename|files|parity|drags] [--displays 1|2]",
         """
         the desktop's file work through the real host and the shell, on a folder and a clipboard of the check's own, PASS or
         FAIL [S-23200]: every way into a rename and out of it, new, delete, copy, cut, paste and their undo, the keys
@@ -56,9 +56,9 @@ internal static partial class DeskFilesCheck
             var other => throw run.Usage($"--displays {other}: 1 or 2"),
         };
         var part = run.Option("--part");
-        if (part is not (null or "rename" or "files" or "parity"))
+        if (part is not (null or "rename" or "files" or "parity" or "drags"))
         {
-            throw run.Usage($"--part {part}: rename or files");
+            throw run.Usage($"--part {part}: rename, files, parity or drags");
         }
 
         var report = new CheckReport(Scope, outPath);
@@ -87,6 +87,14 @@ internal static partial class DeskFilesCheck
             {
                 desk = await Desk.OpenAsync(folder, twice, report).ConfigureAwait(true);
                 await ParityAsync(desk).ConfigureAwait(true);
+                desk.Dispose();
+                desk = null;
+            }
+
+            if (part is null or "drags")
+            {
+                desk = await Desk.OpenAsync(folder, twice, report).ConfigureAwait(true);
+                await DragsAsync(desk).ConfigureAwait(true);
             }
         }
         catch (Exception ex)

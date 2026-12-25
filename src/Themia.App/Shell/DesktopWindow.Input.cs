@@ -85,6 +85,13 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        // [S-23881] And a right-button drag.
+        if (args.Key == Windows.System.VirtualKey.Escape && _host.CancelRightDrag())
+        {
+            args.Handled = true;
+            return;
+        }
+
         if (!EditMode)
         {
             RouteLeaseKey(args, KeyPhase.Preview);
@@ -179,6 +186,7 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        _host.RightDragForgotten();
         _host.KeyboardPress(this, card);
     }
 
