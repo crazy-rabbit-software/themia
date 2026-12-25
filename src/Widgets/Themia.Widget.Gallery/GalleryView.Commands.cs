@@ -88,7 +88,7 @@ internal sealed partial class GalleryView
         string Of(int n) => Str.Shell_View_Position.Format(("n", LocaleFormat.Number(n, 0)), ("total", LocaleFormat.Number(count, 0)));
         var words = slides ? Of(_index + 1) : count > 1 && !_config.IsSingleSource ? GalleryStr.Gallery_Count.Plural(count) : string.Empty;
         var held = Math.Max(_ruler.Wide(words, FamilyType.Caption), slides ? _ruler.Wide(Of(count), FamilyType.Caption) : 0);
-        var name = _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong);
+        var name = HeadForms.IconRoom(_config.Head) + _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong);
         var beside = slides ? (Steps * FamilyShape.LineButton) + FamilySpace.S2 : 0;
         _count.Text = words;
         _count.MinWidth = held;

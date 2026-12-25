@@ -252,6 +252,7 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         ArgumentNullException.ThrowIfNull(config);
         var moved = config.Place != _place;
         _config = config;
+        Head.Icon = config.Icon;
         if (moved)
         {
             _place = config.Place;

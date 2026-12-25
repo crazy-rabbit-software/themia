@@ -57,7 +57,7 @@ internal sealed partial class NotesView
         if (_area is { } area)
         {
             var form = NoteForms.Fit(_config.Head, area.Width, area.Height);
-            _tools.NameGivesWayFirst = NoteForms.NameCut(area.Width, _bare, _ruler.Wide(Head.Title, FamilyType.BodyStrong));
+            _tools.NameGivesWayFirst = NoteForms.NameCut(area.Width, _bare, HeadForms.IconRoom(_config.Head) + _ruler.Wide(Head.Title, FamilyType.BodyStrong));
             _form = _hold.Holds(_config.Head, room: form == NoteForm.Page) ? NoteForm.Page : form;
         }
 
@@ -116,7 +116,7 @@ internal sealed partial class NotesView
         var unsaved = _unsaved.Length > 0;
         var phrase = _state is NoteState.Ready or NoteState.Unbound && _area is { } area && Barred && !Finding
             ? NotePhrase.Bar(area.Width, NoteReading.Open(NoteReading.Of(_editor.Text)).Count, WrittenAt, Now, unsaved,
-                words => NoteForms.Holds(area.Width, _bare, _ruler.Wide(Head.Title, FamilyType.BodyStrong), _ruler.Wide(words, FamilyType.Caption), Head.Buttons))
+                words => NoteForms.Holds(area.Width, _bare, HeadForms.IconRoom(_config.Head) + _ruler.Wide(Head.Title, FamilyType.BodyStrong), _ruler.Wide(words, FamilyType.Caption), Head.Buttons))
             : string.Empty;
         Head.Phrase = ItemFact.Of(phrase, unsaved ? ColourRole.Caution : ColourRole.TextSecondary);
 

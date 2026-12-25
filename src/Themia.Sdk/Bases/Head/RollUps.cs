@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Model;
 using Themia.Sdk.Kit;
 
@@ -63,7 +64,7 @@ public static class RollUps
         return true;
     }
 
-    /// <summary>[S-563] [S-20161] A hand-edited head made whole: a missing one a new list's, an unknown place Top, its title clean, and nothing rolled up that does not roll up.</summary>
+    /// <summary>[S-563] [S-20161] A hand-edited head made whole: a missing one a new list's, an unknown place Top, its title clean, an icon that is none cleared, and nothing rolled up that does not roll up.</summary>
     public static IEnumerable<string> Repair(IHeaded config, string kind)
     {
         ArgumentNullException.ThrowIfNull(config);
@@ -85,6 +86,13 @@ public static class RollUps
         {
             head.Title = title;
             yield return $"{kind}: its title was not a kept title";
+        }
+
+        // [S-23801] Null in a hand-edited file is no icon either.
+        if (head.Icon is not { Length: 0 } && !Glyphs.IsIcon(head.Icon))
+        {
+            head.Icon = string.Empty;
+            yield return $"{kind}: its title bar's icon was not one icon; it has none";
         }
 
         if (head.RolledUp && !Rolls(head))

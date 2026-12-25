@@ -12,6 +12,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Added
 
 - A note can go full screen, from its menu or the three dots in its title bar. Escape brings it back.
+- Fences and every widget with a title bar can have an icon before the title: pick one under Title bar icon, on the Layout tab of the widget's settings.
 - Copy and Cut in a widget's settings say so: the button shows a check with Copied or Cut for a moment.
 - In edit mode, two lines go through the centre of the screen, to line widgets up by. The heavier grid lines are counted from them.
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons, in the widget gallery with the other devices. They move, line up and go into fences as any desktop icon does.

@@ -157,7 +157,7 @@ public sealed partial class LevelBar : Grid
     private static double Gaps => HeadForms.PhraseGap + HeadForms.PhraseEnd;
 
     /// <summary>The title bar's width for its name and its level.</summary>
-    private double Room => _area.Width - (2 * HeadLayout.SideInset(_bare)) - (_head.RollUp ? FamilyShape.LineButton : 0);
+    private double Room => _area.Width - (2 * HeadLayout.SideInset(_bare)) - HeadForms.IconRoom(_head) - (_head.RollUp ? FamilyShape.LineButton : 0);
 
     private double Wide(string text) => _ruler.Wide(text, FamilyType.BodyStrong);
 

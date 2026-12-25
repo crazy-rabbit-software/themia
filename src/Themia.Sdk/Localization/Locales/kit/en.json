@@ -30,6 +30,7 @@
     "kit.headPlaceTop",
     "kit.headPlaceBottom",
     "kit.headPlaceHidden",
+    "kit.headIcon",
     "kit.headRollUpOnClick",
     "kit.headHiddenWhy"
   ],
@@ -83,6 +84,7 @@
   "kit.headPlaceTop": "Top",
   "kit.headPlaceBottom": "Bottom",
   "kit.headPlaceHidden": "Hidden",
+  "kit.headIcon": "Title bar icon",
   "kit.headRollUpOnClick": "Roll up on click",
   "kit.headHiddenWhy": "The title bar is hidden.",
   "kit.fullScreen": "Full screen",

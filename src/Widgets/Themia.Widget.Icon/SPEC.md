@@ -14,7 +14,7 @@ Tests: `Tests/IconTests.cs` (run by `tests/Themia.Modules.Tests`).
   tools, after the Header widget ([S-9600]): a decoration the person sets, as a title is.
 - **[S-15011]** **The icon** is its config's (`IconWidgetConfig.Glyph`): one character of the icon font, a Segoe Fluent
   glyph from the one icon picker; none (a new one, or Default picked) draws the star. A stored glyph that is not one
-  character of a private use area (a hand-edited file) is cleared to the default, loudly (`IconChoice.IsGlyph`). A copy
+  character of a private use area (a hand-edited file) is cleared to the default, loudly (`Glyphs.IsIcon`, the one rule of a stored icon). A copy
   keeps the pick.
 - **[S-15012]** **Its lines** are **Icon** and **Name** ([S-15013]). Icon is the one icon picker inline in its card ([S-1803], [S-9602]), searched, its
   first cell Default (the star); folded, its head shows the icon chosen ([S-14322]). A pick sets and saves at once. Its

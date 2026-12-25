@@ -182,7 +182,7 @@ public sealed partial class TimeFrameView : Grid
     /// <summary>The bar's line, and what the time takes of it at its widest.</summary>
     private (double Line, double Time) Room()
     {
-        var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) : double.PositiveInfinity;
+        var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) - HeadForms.IconRoom(_head) : double.PositiveInfinity;
         var control = _inBar ? TimeFrameLayout.ControlRoom(_shown?.BarAction) : 0;
         var time = _shown is { Figure.Length: > 0 } shown ? TimeFrameLayout.TimeRoom(Math.Max(Wide(shown.Runs), Wide(shown.Held)), _head.RollUp && control <= 0) : 0;
         return (line, time + control);
@@ -201,7 +201,7 @@ public sealed partial class TimeFrameView : Grid
             var own = _own?.Invoke() ?? _head.Title;
             var title = (string.IsNullOrWhiteSpace(own) ? _shown.Titles ?? _shown.Names : [own]).Min(n => _ruler.Wide(n, FamilyType.BodyStrong));
             var time = _shown.Figure.Length > 0 ? TimeFrameLayout.TimeRoom(Math.Max(Wide(_shown.Runs), Wide(_shown.Held)), false) : 0;
-            var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) : double.PositiveInfinity;
+            var line = _area.IsMeasured ? TimeFrameLayout.TitleRoom(_area.Width, _bare, _head.RollUp) - HeadForms.IconRoom(_head) : double.PositiveInfinity;
             _inBar = TimeFrameLayout.InBar(line, title, time, TimeFrameLayout.ControlRoom(action), _head.RollUp);
             if (_control is null || _switches != action.On is not null)
             {

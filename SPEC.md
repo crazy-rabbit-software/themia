@@ -18826,7 +18826,22 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   clicks and drops found it at the foot. Tests `RollUpsTests.S20510_`; `--check desk-select`.
 - **[S-20293]** **Its settings**, last of the kind's own on the Layout tab, once for the page of several (`ListLayoutLines.Head`, added by
   the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`): **Title bar** (Top, Bottom, Hidden; never "Header",
-  a widget's name), and **Roll up on click** (greyed while hidden: "The title bar is hidden."). Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
+  a widget's name), **Title bar icon** ([S-23800]; not for several) and **Roll up on click** (both greyed while hidden: "The title bar is hidden."). Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
+- **[S-23800]** **An icon in the title bar** (owner, 2026-12-25: "for a fence or also the widgets you should be able to set an icon as well, (it should
+  be shown in the header on the left side then)"): every kind with a title bar, a fence included, takes an icon the person picks (`HeadConfig.Icon`,
+  drawn by `HeadView.Icon`; no kind does anything for it). None on a new widget, and nothing changes until one is picked. It stands before the title, as
+  the Header widget's does: 16, the gap of 8, the title's colour; there is no setting for its size or colour. Picked, it replaces a mark the kind leads its title
+  with (a stock's logo, the weather's sky, a Bluetooth device's glyph; [S-21130]), in the title bar alone. With the bar at the foot or rolled up it stands
+  as at the top; hidden, or in a card too small for a title bar, it goes with the bar. An open search or rename box stands after it: opening one moves nothing (a search in a bar too narrow for both takes its place). It is picked under **Title
+  bar icon**, right under Title bar on the Layout tab: the one icon picker inline ([S-1803]), its first cell None, saved at once. The page of several does not
+  offer it: it is one widget's own, as its title is. A copy keeps it, and an export and an import do. Tests `HeadedConfigTests.S23800_` (every kind), `HeadGuardTests.S23800_`.
+- **[S-23801]** **A stored icon is one icon** (`Glyphs.IsIcon`): one code point of a private use area, where the icon font has its glyphs. Load repair clears anything
+  else, loudly. One rule for the title bar's, the Header's ([S-9600]) and the Icon widget's ([S-15011]). Test `HeadedConfigTests.S23801_`.
+- **[S-23802]** **The title gives way before the picked icon** (`HeadForms.HoldsIcon`): the icon's room is taken first and the bar's line is laid in the rest by its own order
+  ([S-22485]; rolled up [S-22490]), so the title is cut while its icon stands, down to two letters beside it (rolled up its first four). What stays on the line that long keeps its
+  room before the icon does: a figure in a bar with no button, a rolled-up bar's overview, a part that does not fold, the buttons of a line whose name
+  gives way first. A bar too narrow for them all has no icon. A kind that measures its title counts the icon (`HeadForms.IconRoom`). A rolled-up bar too
+  narrow for its title says the icon where it said the title's first letter. Tests `HeadFormsTests.S23802_`, `HeadGuardTests.S23802_`.
 - **[S-20294]** **The status** (problem glyph, ring) stands in the head; with it hidden, at the list's top end as in a list without one.
   In the head it is centred on the search icon in every kind, on the arrows' line (7.33 to 23.33 of a head of 30), whether the kind's view
   owns the card's top edge or lifts its head onto it. Before, a lifted head's mark (every kind but Notes) stood 4.67 lower, on the underline.

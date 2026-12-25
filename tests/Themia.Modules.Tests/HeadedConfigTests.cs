@@ -1,5 +1,6 @@
 using Themia.Modules.Tests.Modules;
 using System.Text.Json;
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
@@ -95,7 +96,7 @@ public sealed class HeadedConfigTests
             return [.. menu.StyleLines.Select(l => l.Text)];
         }
 
-        string[] head = [Str.Kit_HeadPlace.Text(), Str.Kit_HeadRollUpOnClick.Text()];
+        string[] head = [Str.Kit_HeadPlace.Text(), Str.Kit_HeadIcon.Text(), Str.Kit_HeadRollUpOnClick.Text()];
         string[] icons = [Str.Items_ItemStyle.Text(), Str.Items_ItemSize.Text()];
         Assert.Equal([Str.Kit_Density.Text(), Str.Items_Parts.Text(), .. head], Layout("contacts", "list"));
         Assert.Equal([.. icons, .. head], Layout("contacts", "grid"));
@@ -118,22 +119,69 @@ public sealed class HeadedConfigTests
         {
             var menu = new WidgetMenuLines(() => { });
             ListLayoutLines.Head(menu, (IHeaded)config);
-            Assert.All(menu.StyleLines, l => Assert.True(l.Glyph is not null && l.Shares is not null));
+            Assert.All(menu.StyleLines.Where(l => l is not SettingsIcon), l => Assert.True(l.Glyph is not null && l.Shares is not null));
             return [.. menu.StyleLines];
         }
 
-        Assert.Equal([Str.Kit_HeadPlace.Text(), Str.Kit_HeadRollUpOnClick.Text()], Lines().Select(l => l.Text));
+        Assert.Equal([Str.Kit_HeadPlace.Text(), Str.Kit_HeadIcon.Text(), Str.Kit_HeadRollUpOnClick.Text()], Lines().Select(l => l.Text));
 
         // WR-190: rolling up on, there is still nothing about the pointer.
         head.RollUp = true;
-        Assert.Equal(2, Lines().Count);
+        Assert.Equal(3, Lines().Count);
 
         // Hidden while rolled up: it stands open, the option greyed with why.
         head.RolledUp = true;
         Assert.IsType<SettingsChoice>(Lines()[0]).Options.Single(o => o.Text == Str.Kit_HeadPlaceHidden.Text()).Pick();
         Assert.Equal((HeadPlace.Hidden, false), (head.Place, head.RolledUp));
         var hidden = Lines();
-        Assert.Equal(2, hidden.Count);
+        Assert.Equal(3, hidden.Count);
         Assert.Equal((true, Str.Kit_HeadHiddenWhy.Text()), (hidden[1].Disabled, hidden[1].Why));
+        Assert.Equal((true, Str.Kit_HeadHiddenWhy.Text()), (hidden[2].Disabled, hidden[2].Why));
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S23800_every_kind_with_a_title_bar_takes_an_icon_and_starts_with_none(string kind)
+    {
+        var config = Make(kind, _ => { });
+        var head = ((IHeaded)config).Head;
+        Assert.Equal(string.Empty, head.Icon);
+
+        // As the host adds them: right after where the title stands, its first cell None, picked in place and saved at once.
+        var saves = 0;
+        var menu = new WidgetMenuLines(() => saves++);
+        HostLines.Add(menu, ModuleCatalog.Of(new WidgetId(kind)), config);
+        var lines = menu.StyleLines.ToList();
+        var line = Assert.IsType<SettingsIcon>(Assert.Single(lines, l => l.Text == Str.Kit_HeadIcon.Text()));
+        Assert.Equal(Str.Kit_HeadPlace.Text(), lines[lines.IndexOf(line) - 1].Text);
+        Assert.Equal((null, Str.Common_None.Text()), (line.Current, line.DefaultName));
+
+        // One widget's own, as its title is: the page of several offers neither.
+        Assert.Null(line.Shares);
+
+        line.Set(Glyphs.Flag);
+        Assert.Equal((Glyphs.Flag, 1), (head.Icon, saves));
+
+        // A copy and what is stored keep it (an export is what is stored).
+        var stored = JsonSerializer.Serialize(config, StateJson.WidgetConfig);
+        Assert.Equal(Glyphs.Flag, ((IHeaded)config.Clone()).Head.Icon);
+        Assert.Equal(Glyphs.Flag, Assert.IsAssignableFrom<IHeaded>(JsonSerializer.Deserialize(stored, StateJson.WidgetConfig)).Head.Icon);
+        Assert.DoesNotContain(config.Repair(), r => r.Contains("icon", StringComparison.OrdinalIgnoreCase));
+        Assert.Equal(Glyphs.Flag, head.Icon);
+
+        line.Set(null);
+        Assert.Equal(string.Empty, head.Icon);
+    }
+
+    [Theory]
+    [MemberData(nameof(Kinds))]
+    public void S23801_what_is_no_icon_is_cleared_loudly(string kind)
+    {
+        foreach (var wrong in new[] { "Work", "a", "\U0001F600", null! })
+        {
+            var config = Make(kind, h => h.Icon = wrong);
+            Assert.Contains(config.Repair(), r => r.Contains("title bar's icon", StringComparison.Ordinal));
+            Assert.Equal(string.Empty, ((IHeaded)config).Head.Icon);
+        }
     }
 }

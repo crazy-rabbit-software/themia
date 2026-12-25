@@ -50,7 +50,7 @@ public sealed class IconTests
     [InlineData("\U000F0001", true)]
     [InlineData("\U0001F600", false)]
     public void S15011_a_glyph_is_one_character_of_the_icon_font(string glyph, bool one)
-        => Assert.Equal(one, IconChoice.IsGlyph(glyph));
+        => Assert.Equal(one, Glyphs.IsIcon(glyph));
 
     [Fact]
     public void S15011_a_stored_glyph_that_is_no_icon_is_cleared_loudly_and_a_copy_keeps_the_pick()

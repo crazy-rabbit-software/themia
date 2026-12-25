@@ -592,6 +592,8 @@ internal static partial class EditBarRender
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 240, 230, true, Style: "grid", Items: FillChoice.Of("#2D6A4F", 1), ItemText: "#FFD166") }, "style-fence-appearance", "tab:appearance", null, null),
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 300, 210, true, Style: "list") }, "style-fence-list", "tab:style", null, null),
             (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 400, 130, true, Style: "rowList") }, "style-fence-horizontal", "tab:style", null, null),
+            // [S-23800] The icon before a title, its picker open under where the title bar stands.
+            (new PropsCard[] { new(new WidgetId("fence"), 140, 160, 300, 210, true, Style: "list", Config: """{"head":{"icon":"\uE821"}}""") }, "fence-title-icon", "tab:style" + TabThen + "style/w/" + Str.Kit_HeadIcon.Text(), null, null),
             ([folder[0] with { Style = "list" }], "style-folder-list", "tab:style", null, null),
             ([folder[0] with { W = 520, Style = "details" }], "style-folder-table", "tab:style", null, null),
             ([folder[0] with { Style = "grid" }], "style-folder-grid", "tab:style", null, null),

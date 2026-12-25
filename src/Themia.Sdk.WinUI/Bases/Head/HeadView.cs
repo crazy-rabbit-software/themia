@@ -263,14 +263,43 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-21130] A 16 mark before the title (a company's logo); null: none. It leaves before the title gives anything up (<see cref="HeadForms.Say"/>).</summary>
     public FrameworkElement? Lead
     {
-        get => _lead.Child as FrameworkElement;
+        get => _own;
         set
         {
-            if (!ReferenceEquals(_lead.Child, value))
+            _own = value;
+            StandLead();
+        }
+    }
+
+    private FrameworkElement? _own;
+
+    /// <summary>
+    /// [S-23800] The icon the user picked for the title bar, before the title; empty: none, the kind's own <see cref="Lead"/> stands. It outlasts the
+    /// title's letters (<see cref="HeadForms.HoldsIcon"/>), in the title's own colour.
+    /// </summary>
+    internal string Icon
+    {
+        get => _icon?.Glyph ?? string.Empty;
+        set
+        {
+            if (!string.Equals(Icon, value, StringComparison.Ordinal))
             {
-                _lead.Child = value;
-                InvalidateMeasure();
+                _icon = string.IsNullOrEmpty(value) ? null : Family.Glyph(value, FamilyShape.Icon, ColourRole.TextPrimary);
+                _marked = string.Empty;
+                StandLead();
             }
+        }
+    }
+
+    private FontIcon? _icon;
+
+    private void StandLead()
+    {
+        var lead = _icon ?? _own;
+        if (!ReferenceEquals(_lead.Child, lead))
+        {
+            _lead.Child = lead;
+            InvalidateMeasure();
         }
     }
 
@@ -901,7 +930,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     {
         var fits = (int)Math.Floor((room + HeadOverview.Gap) / (HeadOverview.Icon + HeadOverview.Gap));
         var icons = _iconOf is null ? 0 : Math.Min(Math.Max(1, fits), Told?.Number ?? 0);
-        var of = $"{icons}|{fits}|{Told?.Glyph}|{Told?.Number}|{_title.Text}";
+        var of = $"{icons}|{fits}|{Told?.Glyph}|{Icon}|{Told?.Number}|{_title.Text}";
         if (_marked == of)
         {
             return;
@@ -919,7 +948,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return;
         }
 
-        var glyph = Told?.Glyph is { Length: > 0 } told ? Family.Glyph(told, HeadOverview.Icon, ColourRole.TextSecondary) : null;
+        // [S-23802] The picked icon says which widget it is before the title's first letter does.
+        var glyph = Told?.Glyph is { Length: > 0 } told ? Family.Glyph(told, HeadOverview.Icon, ColourRole.TextSecondary)
+            : Icon is { Length: > 0 } picked ? Family.Glyph(picked, HeadOverview.Icon, ColourRole.TextPrimary) : null;
         var words = Told?.Number is > 0 and var number ? LocaleFormat.Integer(number) : glyph is null ? Initial(_title.Text) : string.Empty;
         if (words.Length == 0)
         {
@@ -1351,14 +1382,19 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _phrased.Margin = phraseAt;
         }
 
-        // [S-21130] The mark in the title's cell with the title behind it, the words behind the title; an open search shows neither. [S-23702] A rename
-        // stands in the title's box alone: the mark stays before it.
-        Shown(_lead, _leads && (_box is null || _renamed is not null));
+        // [S-21130] The mark in the title's cell with the title behind it, the words behind the title; an open search shows a picked mark alone, a rename ([S-23702]) either.
+        Shown(_lead, _leads);
         Shown(_more, _mores);
         var titleAt = new Thickness(LeadRoom, 0, 0, 0);
         if (_title.Margin != titleAt)
         {
             _title.Margin = titleAt;
+        }
+
+        // The box stands where the words would.
+        if (_box is { } box && box.Margin != titleAt)
+        {
+            box.Margin = titleAt;
         }
 
         var moreAt = new Thickness(LeadRoom + Math.Ceiling(TitleWidth()) + FamilySpace.GlyphGap, 0, 0, 0);
@@ -1465,11 +1501,13 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var search = _searchable && searches ? Cross : 0;
         var chevron = _rolled is null ? 0 : FamilyShape.LineButton;
         var trail = 0.0;
+        var icon = _icon is not null && HoldsIcon(room, phrase, search + chevron) ? HeadForms.LeadRoom : 0;
+        room -= icon;
         if (_trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } part)
         {
             if (part is LineParts parts && double.IsFinite(room))
             {
-                _folds = HeadForms.Folds(room, search, chevron, _searchable ? FamilyShape.LineButton - overhang : 0, _lead.Child is not null, parts.NameGivesWayFirst);
+                _folds = HeadForms.Folds(room, search, chevron, _searchable ? FamilyShape.LineButton - overhang : 0, _lead.Child is not null && icon <= 0, parts.NameGivesWayFirst);
                 parts.Fold(_folds.Width, NaturalTitle(), _folds.Labels, _phraseRoom);
             }
 
@@ -1481,7 +1519,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         var word = _shorter?.Invoke(_name) is { Length: > 0 } given ? given : null;
         var little = word is null ? 0 : Natural(word);
-        var marked = _lead.Child is not null;
+        var marked = _lead.Child is not null && _icon is null;
         HeadLine line;
         string? shorter;
         var roomy = true;
@@ -1498,7 +1536,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
         else
         {
-            var letters = ItemRuler.Measure.Wide(HeadForms.Letters(_name), FamilyType.BodyStrong) * Themia.Core.Widgets.ScaleFloor.Text / FamilyType.BodyStrong.FontSize;
+            var letters = LettersWide();
             var least = OverviewLeast(room - trail - (marked ? HeadForms.LeadRoom : 0));
             var said = HeadForms.Up(room, NaturalTitle(), little, trail, search, chevron, least, _box is null, marked, letters, stale ? 0 : overhang);
 
@@ -1507,6 +1545,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             (line, _worded, shorter, _leads, _mores) = (said.Line, said.Phrase, said.Short ? word : null, said.Lead, said.More);
         }
 
+        _leads |= icon > 0;
         if (_shortened != shorter)
         {
             _shortened = shorter;
@@ -1538,6 +1577,44 @@ public sealed partial class HeadView : Grid, IStatusRoom
         return line;
     }
 
+    /// <summary>[S-22493] What the title's first letters take at the smallest type.</summary>
+    private double LettersWide() => ItemRuler.Measure.Wide(HeadForms.Letters(_name), FamilyType.BodyStrong) * Themia.Core.Widgets.ScaleFloor.Text / FamilyType.BodyStrong.FontSize;
+
+    /// <summary>
+    /// [S-23802] Whether the picked icon stands in <paramref name="room"/>, beside what stays on the line as long as it does: a part of the kind's
+    /// that does not fold, the buttons of a line whose name gives way first, the overview's least of a rolled-up bar, and of one with no
+    /// <paramref name="buttons"/> at all the figure.
+    /// </summary>
+    private bool HoldsIcon(double room, double[] phrase, double buttons)
+    {
+        if (!double.IsFinite(room))
+        {
+            return true;
+        }
+
+        var stays = 0.0;
+        if (_trail.Visibility == Visibility.Visible && Trail is { Visibility: Visibility.Visible } part)
+        {
+            if (part is LineParts parts)
+            {
+                stays = parts is { NameGivesWayFirst: true, Buttons: > 0 and var count } ? (count * FamilyShape.LineButton) + HeadLayout.PartGap : 0;
+            }
+            else
+            {
+                part.Measure(new Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
+                stays = part.DesiredSize.Width + Math.Max(0, HeadLayout.PartGap - part.Margin.Left);
+            }
+        }
+
+        if (_rolled == true)
+        {
+            return HeadForms.HoldsIcon(room, NaturalTitle(), stays + OverviewLeast(0), LettersWide());
+        }
+
+        var figure = phrase.Length > 0 && buttons <= 0 && (_answer.Count > 0 || (_figured && Trail is not LineParts { Buttons: > 0 }));
+        return HeadForms.HoldsIcon(room, NaturalTitle(), stays + (figure ? HeadForms.PhraseGap + phrase[^1] : 0));
+    }
+
     /// <summary>[S-22492] The line of an open search: its box in the title's place and its cross, then what has room beside them. Too narrow a bar ends the search.</summary>
     private HeadLine SearchLine(double room, bool searches)
     {
@@ -1552,8 +1629,11 @@ public sealed partial class HeadView : Grid, IStatusRoom
             });
         }
 
+        // [S-23802] The picked icon stays where it stands while the box and its cross have their least beside it: opening a search moves nothing.
+        var icon = _icon is not null && HeadForms.Searches(room - HeadForms.LeadRoom, Cross);
+        room -= icon ? HeadForms.LeadRoom : 0;
         var (marks, chevron, parts) = HeadForms.Searching(room, Cross, _statusRoom, _rolled is null ? 0 : FamilyShape.LineButton);
-        (_phraseRoom, _folds, _worded, _leads, _mores) = (0, (parts, parts), -1, false, false);
+        (_phraseRoom, _folds, _worded, _leads, _mores) = (0, (parts, parts), -1, icon, false);
         if (_trail.Visibility == Visibility.Visible && Trail is LineParts { Visibility: Visibility.Visible } line)
         {
             line.Fold(parts, 0, parts);

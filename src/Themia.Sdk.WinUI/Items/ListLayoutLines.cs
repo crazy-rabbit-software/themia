@@ -65,8 +65,8 @@ public static class ListLayoutLines
 
     /// <summary>
     /// [S-20293] [S-20161] [S-10914] The head's lines, on the Layout tab after the kind's own (the host adds them, no kind does): where it stands (Top, Bottom, Hidden; "Title bar",
-    /// never "Header", which is a widget of its own), whether a click on it rolls the widget up (greyed with why while it is
-    /// hidden). Each is a shared setting (the page of several).
+    /// never "Header", which is a widget of its own), the icon before its title, whether a click on it rolls the widget up (greyed with why while it is
+    /// hidden). Each but the icon is a shared setting (the page of several).
     /// </summary>
     public static void Head(WidgetMenuLines menu, IHeaded config)
     {
@@ -80,6 +80,10 @@ public static class ListLayoutLines
             [(HeadPlace.Top, Str.Kit_HeadPlaceTop.Text()), (HeadPlace.Bottom, Str.Kit_HeadPlaceBottom.Text()), (HeadPlace.Hidden, Str.Kit_HeadPlaceHidden.Text())],
             head.Place,
             place => RollUps.Stand(head, place))));
+
+        // [S-23800] By where the title stands: a title of its own is renamed in the bar itself, so no line holds one. Like the title it is each widget's, never several's.
+        var icon = menu.Icon(Str.Kit_HeadIcon.Text(), head.Icon, Str.Common_None.Text(), glyph => head.Icon = glyph ?? string.Empty);
+        menu.StyleLines.Add(hidden ? icon with { Disabled = true, Why = Str.Kit_HeadHiddenWhy.Text() } : icon);
         var roll = menu.Toggle(Glyphs.ChevronUp, Str.Kit_HeadRollUpOnClick.Text(), head.RollUp && !hidden, on => RollUps.Allow(head, on));
         menu.StyleLines.Add(WidgetMenuLines.Shared(SharedSettings.HeadRollUp, hidden ? roll with { Disabled = true, Why = Str.Kit_HeadHiddenWhy.Text() } : roll));
     }

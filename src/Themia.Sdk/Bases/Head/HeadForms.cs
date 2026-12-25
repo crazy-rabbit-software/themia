@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 
@@ -116,6 +117,17 @@ public static class HeadForms
 
     /// <summary>[S-21130] What the mark before the title takes: an icon and the gap to its words.</summary>
     public const double LeadRoom = FamilyShape.Icon + FamilySpace.GlyphGap;
+
+    /// <summary>[S-23802] What the icon the user picked takes of <paramref name="head"/>'s line, 0 with none: a kind that measures its title counts it.</summary>
+    public static double IconRoom(HeadConfig? head) => string.IsNullOrEmpty(head?.Icon) ? 0 : LeadRoom;
+
+    /// <summary>
+    /// [S-23802] Whether the icon the user picked stands in <paramref name="room"/>: unlike a kind's own mark ([S-21130]) it outlasts the title's
+    /// letters, down to <paramref name="least"/> of them beside it (a shorter <paramref name="title"/> whole) and what else has to stand on the line,
+    /// <paramref name="beside"/> wide. The rest of the line is then laid in what it leaves (<see cref="LeadRoom"/>).
+    /// </summary>
+    public static bool HoldsIcon(double room, double title, double beside, double least = LeastLetters)
+        => LeadRoom + Math.Min(title, least) + beside <= room + LayoutMath.Tolerance;
 
     /// <summary>
     /// [S-22485] What stands on the line of a bar that is let down, in <paramref name="room"/> (between its insets). The one order, first to leave first:

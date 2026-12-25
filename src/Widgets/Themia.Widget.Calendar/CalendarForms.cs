@@ -87,17 +87,20 @@ public static class CalendarForms
     {
         ArgumentNullException.ThrowIfNull(config);
         var head = config.Head.Place == HeadPlace.Hidden ? 0 : HeadLayout.NaturalBand;
+
+        // [S-23802] The icon picked for the bar stands before all of it.
+        var line = width - HeadForms.IconRoom(config.Head);
         if (Boarded(config))
         {
             var bar = HeadForms.Fit(width, height, head, title * TitleShare, Need(config)) == HeadForm.Bar;
 
             // [S-22902] What the bar says at its right end stands before its buttons do.
-            var (turns, finds) = HeadButtons(width - (marked ? HeadMark : 0) - (phrase > 0 ? HeadForms.PhraseGap + HeadForms.PhraseEnd + phrase : 0), title);
+            var (turns, finds) = HeadButtons(line - (marked ? HeadMark : 0) - (phrase > 0 ? HeadForms.PhraseGap + HeadForms.PhraseEnd + phrase : 0), title);
             var lists = Lists(config) && Boards.AgendaBoard.Lists(width, height - (bar ? head : 0));
             return new CalendarShape(bar ? CalendarForm.Headed : CalendarForm.Bare, config is CalendarYearConfig ? CalendarFaceKind.Year : lists ? CalendarFaceKind.Rows : CalendarFaceKind.Board, turns, finds);
         }
 
-        var (back, find) = HeadButtons(width - (marked ? HeadMark : 0), title);
+        var (back, find) = HeadButtons(line - (marked ? HeadMark : 0), title);
         return new CalendarShape(CalendarBar.Shows(config.Head.Place, width, height, BarHeight(config)) ? CalendarForm.Headed : CalendarForm.Bare, CalendarFaceKind.Month, back, find);
     }
 

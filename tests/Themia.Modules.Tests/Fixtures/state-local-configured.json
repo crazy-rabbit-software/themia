@@ -26,7 +26,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -54,7 +55,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -82,7 +84,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -111,7 +114,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -135,7 +139,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "time": "07:30",
             "days": [
@@ -170,7 +175,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "minutes": 50,
             "doNotDisturb": false
@@ -197,7 +203,8 @@
               "place": "Bottom",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -222,7 +229,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -248,7 +256,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -285,7 +294,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -322,7 +332,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -356,7 +367,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         }

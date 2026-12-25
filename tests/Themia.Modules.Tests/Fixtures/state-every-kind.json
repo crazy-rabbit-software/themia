@@ -53,7 +53,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "spanSeconds": 3600
           }
@@ -81,7 +82,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "spanSeconds": 3600
           }
@@ -109,7 +111,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "spanSeconds": 3600,
             "scope": 0,
@@ -139,7 +142,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "spanSeconds": 3600
           }
@@ -180,7 +184,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -207,7 +212,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "spanSeconds": 3600
           }
@@ -236,7 +242,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "spanSeconds": 3600
           }
@@ -271,7 +278,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -310,7 +318,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -335,7 +344,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -360,7 +370,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "label": "",
             "format": "Auto",
@@ -388,7 +399,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "phases": [
               {
@@ -470,7 +482,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -496,7 +509,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -534,7 +548,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -559,7 +574,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "style": "side",
             "hiddenParts": [],
@@ -588,7 +604,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "locationName": "",
             "useDeviceLocation": false
@@ -618,7 +635,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -643,7 +661,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "chart": "Bars",
             "shows": "stock",
@@ -680,7 +699,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -733,7 +753,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -764,7 +785,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -858,7 +880,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -896,7 +919,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -925,7 +949,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -953,7 +978,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "spanSeconds": 3600
           }
@@ -984,7 +1010,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1014,7 +1041,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1106,7 +1134,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1133,7 +1162,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "spanSeconds": 3600
           }
@@ -1225,7 +1255,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1254,7 +1285,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1281,7 +1313,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1311,7 +1344,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1337,7 +1371,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1383,7 +1418,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "phase": "Idle",
             "bankedMs": 0,
@@ -1411,7 +1447,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "time": "07:00",
             "on": false,
@@ -1452,7 +1489,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1478,7 +1516,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "shows": "any",
             "drive": ""
@@ -1515,7 +1554,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1540,7 +1580,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "minutes": 30,
             "doNotDisturb": true
@@ -1568,7 +1609,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1593,7 +1635,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "pick": "Next",
             "chosen": "",
@@ -1642,7 +1685,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1667,7 +1711,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         },
@@ -1692,7 +1737,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "style": "bar",
             "scale": "Auto",
@@ -1722,7 +1768,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             },
             "locationName": "",
             "useDeviceLocation": false
@@ -1757,7 +1804,8 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "title": ""
+              "title": "",
+              "icon": ""
             }
           }
         }

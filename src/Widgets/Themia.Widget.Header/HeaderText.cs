@@ -34,8 +34,4 @@ public static class HeaderText
     /// <summary>[S-23700] A title as typed over the one that stands: nothing, or <paramref name="untitled"/> (the quiet word it opened with) left as it is, is none.</summary>
     public static string Typed(string? typed, string untitled)
         => Clean(typed) is var clean && string.Equals(clean, untitled, StringComparison.Ordinal) ? string.Empty : clean;
-
-    /// <summary>[S-9602] Whether <paramref name="glyph"/> is none or one Segoe Fluent glyph (one private-use character).</summary>
-    public static bool IsGlyph(string? glyph)
-        => string.IsNullOrEmpty(glyph) || (glyph.Length == 1 && glyph[0] is >= '\uE000' and <= '\uF8FF');
 }

@@ -216,7 +216,7 @@ internal sealed partial class AudioVisualizerView : Grid, IWidgetView, IWidgetSi
 
     /// <summary>[S-21333] The artist stands beside the whole name or not at all: in a narrow title bar the song goes first.</summary>
     private bool Holds(string artist)
-        => _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong) + HeadLayout.PartGap + _ruler.Wide(artist, FamilyType.Caption) <= FamilySpace.Within(_area.Width);
+        => HeadForms.IconRoom(_config.Head) + _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong) + HeadLayout.PartGap + _ruler.Wide(artist, FamilyType.Caption) <= FamilySpace.Within(_area.Width);
 
     /// <summary>[S-14265] [S-21338] The message in place of the face: no output to listen to, or silence, which says nothing on the wallpaper.</summary>
     private void SayWhy(bool quiet)
