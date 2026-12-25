@@ -1,10 +1,12 @@
 {
-  "$englishOnly": ["screentime.cfg.allWidgets", "stocks.marketOpen", "desktop.menu.properties", "common.windows", "readings.style.bar", "facts.with"],
+  "$englishOnly": ["common.copied", "common.cutDone", "screentime.cfg.allWidgets", "stocks.marketOpen", "desktop.menu.properties", "common.windows", "readings.style.bar", "facts.with"],
   "common.add": "Add",
   "common.back": "Back",
   "common.cancel": "Cancel",
   "common.clear": "Clear",
+  "common.copied": "Copied",
   "common.copy": "Copy",
+  "common.cutDone": "Cut",
   "common.default": "Default",
   "common.delete": "Delete",
   "common.deleteEmptyConfirm": "Delete \"{name}\"? This cannot be undone.",

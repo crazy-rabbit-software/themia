@@ -370,6 +370,9 @@ internal static partial class EditBarRender
     /// <summary>Between a tab chosen and a row clicked on it.</summary>
     private const char TabThen = '|';
 
+    /// <summary>[S-23426] A button of the page pressed by its tag, its done mark held for the picture.</summary>
+    private const string PressStep = "press:";
+
     private const string PeopleKind = "contacts";
 
     /// <summary>[S-20480] The kinds that show files or devices of a PC: their cards draw the sample, never this PC's.</summary>
@@ -507,6 +510,10 @@ internal static partial class EditBarRender
             // [S-23421] A selected widget under its own page: covered by it, as anything else is.
             (covered, "covered", null, null, null),
             (coveredGroup, "covered-two", null, null, null),
+
+            // [S-23426] Copy and Cut just pressed: the check on the button, the word under it.
+            (clock, "copied", PressStep + "header#copy", null, null),
+            (clock, "cut", PressStep + "header#cut", null, null),
             (under, "under-another", null, null, null),
             // [S-2378] [S-2380] The Layout tab: this widget in every look, the one held marked, what it draws under them; a
             // timer's looks, a list's arrangements, several of one kind; a kind of one look what it stands on.
@@ -883,6 +890,17 @@ internal static partial class EditBarRender
                 if (step.StartsWith("tab:", StringComparison.Ordinal))
                 {
                     page.DebugTab(step["tab:".Length..]);
+                }
+                else if (step.StartsWith(PressStep, StringComparison.Ordinal))
+                {
+                    page.UpdateLayout();
+                    DoneMark.Holds = true;
+                    if (!PressByTag.Press(page, step[PressStep.Length..]))
+                    {
+                        Console.WriteLine($"editbar: no button {step} for {path}");
+                    }
+
+                    DoneMark.Holds = false;
                 }
                 else if (step == SetupOpen ? !page.OpenSetup() : !page.DebugClick(step))
                 {

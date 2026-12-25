@@ -347,7 +347,9 @@ public sealed partial class SettingsMenuTests
         var add = At<SettingsSubmenu>(host, "accounts", "accounts/add/microsoft");
 
         Assert.Equal("WDJB-MJHT", Assert.IsType<SettingsReading>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser/code")).Value);
-        Assert.Contains(add.Lines, l => l.Key == "accounts/add/microsoft/browser/copy");
+
+        // [S-23427] Its effect is not seen anywhere: its button says it is done.
+        Assert.Equal(Str.Common_Copied.Text(), Assert.IsType<SettingsCommand>(add.Lines.Single(l => l.Key == "accounts/add/microsoft/browser/copy")).Said);
         Assert.Contains(add.Lines, l => l.Key == "accounts/add/microsoft/browser/page");
     }
 

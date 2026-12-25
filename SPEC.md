@@ -3010,6 +3010,16 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   Copy and Remove as icon buttons at its end, their words and keys the tooltip; Remove reads "Remove
   from this view" while every selected widget is a desktop item's, never for an own icon, [S-5524]), then its sections ([S-2342]). It is where a widget's
   options are: there is no widget settings page ([S-6536]).
+- **[S-23426]** **Cut and Copy say they are done** (owner, 2026-12-25: "when clicking copy / cut in the settings menu of a
+  widget there should be a little success animation that says copied or cut or similar. right now there is no feedback"): the
+  button's picture is a check in the success colour for 1.6 seconds, growing in, with "Copied" or "Cut" under it in Caption,
+  then itself again (`DoneMark`). The button keeps its size and nothing on the card moves; one word at a time stands under
+  the strip. Cut only marks the widgets for the next paste ([S-73]): they and their page stay, so its word is seen. With
+  Windows' animation effects off the check and the word stand at once, without a move.
+- **[S-23427]** The same for a settings row's button of words that copies (`SettingsCommand.Said`: Copy code of an account's
+  sign-in): the check and "Copied" in place of its picture and its words, the button as wide as it was.
+- **[S-23428]** A screen reader is told the word (the button's notification, `ActionCompleted`). Tests `SettingsMenuTests.S23427_`;
+  renders `select-<theme>-copied`, `-cut`.
 - **[S-20282]** One widget of an experimental kind ([S-20280]): the caption begins with "Experimental" ("Experimental · The files
   whose names match…"), where it cannot be cut away.
 - **[S-2341]** The **selection's entry** on the bar of the display the selection is on

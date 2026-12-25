@@ -88,7 +88,14 @@ internal static class CommandField
             ToolTipService.SetToolTip(button, value);
         }
 
-        button.Click += (_, _) => Do(row.Run);
+        button.Click += (_, _) =>
+        {
+            Do(row.Run);
+            if (row.Said is { } said)
+            {
+                DoneMark.In(button, said);
+            }
+        };
         return button;
     }
 

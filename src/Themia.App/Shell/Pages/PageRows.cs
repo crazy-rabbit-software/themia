@@ -330,6 +330,7 @@ internal static class PageRows
                 Icon = Icon(command.Glyph, command.GlyphColour),
                 Danger = command.Danger,
                 Run = command.Run,
+                Said = command.Said,
 
                 // [S-2351] Asked first, in place in its card (its kind Ask, Core's).
                 Question = command.Confirm is { } confirm ? QuestionOf(confirm) : null,
