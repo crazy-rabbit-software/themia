@@ -358,6 +358,59 @@ public class WordArrangementTests
         }
     }
 
+    [Fact]
+    public void S23701_the_title_is_typed_where_its_letters_stand_in_the_free_room_of_its_line()
+    {
+        static (WordPart Part, double X, double Width, ContentAlign Align) Of(HeaderWords words, ContentAlign align)
+        {
+            var part = HeaderArrangement.Arrange(words with { Align = align }, 300, 40, Measure).Of("title")!;
+            var (x, width, typed) = part.Typed();
+            return (part, x, width, typed);
+        }
+
+        var left = Of(new("My day"), ContentAlign.Left);
+        Assert.Equal((left.Part.X, 300 - (2 * left.Part.X), ContentAlign.Left), (left.X, left.Width, left.Align));
+
+        // In the middle as much on both sides, so its middle is the title's; at the end it grows from its end.
+        var middle = Of(new("My day"), ContentAlign.Center);
+        Assert.Equal((middle.Part.X + (middle.Part.Width / 2), ContentAlign.Center), (middle.X + (middle.Width / 2), middle.Align));
+        Assert.True(middle.Width > 270);
+        var end = Of(new("My day"), ContentAlign.Right);
+        Assert.Equal((end.Part.Right, left.X, ContentAlign.Right), (end.X + end.Width, end.X, end.Align));
+
+        // The glyph before it never moves: the middle's is typed on from its start, the end's in its own box.
+        middle = Of(new("My day", "g"), ContentAlign.Center);
+        Assert.Equal((middle.Part.X, ContentAlign.Left), (middle.X, middle.Align));
+        Assert.True(middle.Width > middle.Part.Width + 50);
+        end = Of(new("My day", "g"), ContentAlign.Right);
+        Assert.Equal((end.Part.X, end.Part.Width), (end.X, end.Width));
+    }
+
+    [Theory]
+    [InlineData(ContentAlign.Left)]
+    [InlineData(ContentAlign.Center)]
+    [InlineData(ContentAlign.Right)]
+    public void S23701_the_box_it_is_typed_in_holds_the_title_and_covers_nothing_else(ContentAlign align)
+    {
+        foreach (var header in Headers)
+        {
+            foreach (var (w, h) in from w in Enumerable.Range(2, 60) from h in Enumerable.Range(2, 25) select (w * 10.0, h * 10.0))
+            {
+                var plan = HeaderArrangement.Arrange(header with { Align = align }, w, h, Measure);
+                if (plan.Of("title") is not { } title)
+                {
+                    continue;
+                }
+
+                var (x, width, _) = title.Typed();
+                var at = $"{header.Title} {align} {w}x{h}: {x}+{width}";
+                Assert.True(x >= 0 && x + width <= w && x <= title.X && x + width >= title.Right, at);
+                Assert.True(plan.Glyph is not { } glyph || glyph.Right <= x, at);
+                Assert.True(plan.Of("fact") is not { } fact || fact.Y >= title.Bottom || fact.X >= x + width, at);
+            }
+        }
+    }
+
     // ---- the icon -------------------------------------------------------------------------------------
 
     [Theory]

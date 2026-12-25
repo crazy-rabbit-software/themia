@@ -67,6 +67,15 @@ public sealed class HeaderTests
         Assert.DoesNotContain(menu.Lines, l => l.Asks);
     }
 
+    [Theory]
+    [InlineData(" My\r\nday ", "My day")]
+    [InlineData("  ", "")]
+    [InlineData("", "")]
+    [InlineData("Title", "")]
+    [InlineData("Title page", "Title page")]
+    public void S23700_a_title_typed_over_the_one_that_stands_is_one_line_and_nothing_or_the_quiet_word_clears_it(string typed, string kept)
+        => Assert.Equal(kept, HeaderText.Typed(typed, "Title"));
+
     [Fact]
     public void S9600_it_aligns_its_block_and_starts_on_a_card_like_any_widget()
     {

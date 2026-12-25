@@ -1537,6 +1537,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <inheritdoc />
     void IWidgetSurface.RequestTextInput(bool wanted) => _host.RequestTextInput(this, wanted);
 
+    WidgetConfig? IWidgetSurface.Stored => Model.Config;
+
     bool IWidgetSurface.IsPreview => _host.IsPreview;
 
     bool IWidgetSurface.ReadsLive => _host.ReadsLive;

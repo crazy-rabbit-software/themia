@@ -95,7 +95,13 @@ public static class HeaderArrangement
         {
             var wide = Words.Align == ContentAlign.Left ? room : Math.Min(room, lines == 1 ? Measure.Wide(text, step) : Math.Ceiling(Measure(text, step, room).Width));
             var shift = Words.Align switch { ContentAlign.Center => Math.Floor((room - wide) / 2), ContentAlign.Right => room - wide, _ => 0 };
-            return new WordPart("title", text, step, Tone, X + Lead(step.FontSize) + shift, y, Math.Max(1, wide), lines * step.LineHeight) { Lines = lines, Align = Words.Align };
+            var from = X + Lead(step.FontSize);
+            return new WordPart("title", text, step, Tone, from + shift, y, Math.Max(1, wide), lines * step.LineHeight)
+            {
+                Lines = lines,
+                Align = Words.Align,
+                Free = (Lead(step.FontSize) > 0 ? from + shift : from, from + room),
+            };
         }
 
         /// <summary>The glyph before the title, in the middle of its first line.</summary>

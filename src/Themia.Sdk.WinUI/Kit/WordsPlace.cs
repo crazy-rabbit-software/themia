@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Themia.Sdk.WinUI.Cards;
 
 namespace Themia.Sdk.WinUI.Kit;
 
@@ -66,6 +67,7 @@ internal sealed class WordsPlace(FrameworkElement stand, FrameworkElement words)
         }
 
         panel.Children.Insert(panel.Children.IndexOf(words), stand);
+        (panel as PlacedPanel)?.Seat(words, stand);
         words.Visibility = Visibility.Collapsed;
         _panel = panel;
     }
@@ -76,6 +78,7 @@ internal sealed class WordsPlace(FrameworkElement stand, FrameworkElement words)
         StopWaiting();
         if (_panel is { } panel)
         {
+            (panel as PlacedPanel)?.Seat(words, null);
             panel.Children.Remove(stand);
             _panel = null;
         }

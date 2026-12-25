@@ -4,6 +4,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Windows.System;
 
 namespace Themia.Sdk.WinUI.Kit;
 
@@ -32,7 +33,8 @@ public sealed partial class InlineBox : TextBox
 
     /// <param name="words">The words the box stands in for: it takes their type, their line and, open, their place.</param>
     /// <param name="text">What the box holds when it opens.</param>
-    public InlineBox(TextBlock words, string text)
+    /// <param name="lines">[S-23702] The lines the words stand in: a box of more than one wraps inside them, as they do, and never grows taller.</param>
+    public InlineBox(TextBlock words, string text, int lines = 1)
     {
         ArgumentNullException.ThrowIfNull(words);
 
@@ -40,7 +42,6 @@ public sealed partial class InlineBox : TextBox
         _words = words;
         Text = text ?? string.Empty;
         AcceptsReturn = false;
-        TextWrapping = TextWrapping.NoWrap;
 
         // The words' type, exactly: the box's text is theirs, at their place.
         FontSize = words.FontSize;
@@ -59,7 +60,8 @@ public sealed partial class InlineBox : TextBox
         // What the platform's box adds around its text, gone: the minimums (32 tall, 64 wide), the padding, the frame;
         // its height is the words' line (WinUI's own line of Body is 19.3, inside it).
         var line = words.LineHeight > 0 ? words.LineHeight : FamilyType.LineOf(words.FontSize);
-        var fit = InlineFit.Of(line);
+        var fit = InlineFit.Of(line, lines);
+        TextWrapping = fit.Wraps ? TextWrapping.Wrap : TextWrapping.NoWrap;
         MinHeight = 0;
         MinWidth = 0;
         if (fit.Height > 0)
@@ -91,6 +93,28 @@ public sealed partial class InlineBox : TextBox
 
         // The display's scale is known once it stands in its words' place.
         Loaded += (_, _) => StandOnBaseline();
+    }
+
+    /// <summary>
+    /// [S-18802] The box that renames <paramref name="words"/>, holding <paramref name="current"/>, all of it selected: Enter or losing the keys ends it with
+    /// what it holds, Escape with null (<paramref name="ended"/>, which may hear more than one end); <paramref name="keys"/> asks the surface for them.
+    /// </summary>
+    public static InlineBox Naming(TextBlock words, string current, int most, Action<string?> ended, Action<bool>? keys, int lines = 1)
+    {
+        ArgumentNullException.ThrowIfNull(ended);
+        var box = new InlineBox(words, current, lines) { IsSpellCheckEnabled = false, MaxLength = most };
+        box.KeyDown += (_, args) =>
+        {
+            if (args.Key is VirtualKey.Enter or VirtualKey.Escape)
+            {
+                args.Handled = true;
+                ended(args.Key == VirtualKey.Enter ? box.Text : null);
+            }
+        };
+        box.GotFocus += (_, _) => keys?.Invoke(true);
+        box.LostFocus += (_, _) => ended(box.Text);
+        box.Loaded += (_, _) => box.SelectAll();
+        return box;
     }
 
     /// <summary>[S-20457] What moves the box's text onto its words' baseline: drawn moved, so its line keeps its room and never scrolls in it.</summary>

@@ -1129,25 +1129,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         CloseSearch();
         _renamed = done;
-        var box = Box(current ?? string.Empty);
-        box.MaxLength = HeadLayout.MaxTitle;
-        box.KeyDown += (_, args) =>
-        {
-            if (args.Key == VirtualKey.Enter)
-            {
-                args.Handled = true;
-                EndRename(box.Text);
-            }
-            else if (args.Key == VirtualKey.Escape)
-            {
-                args.Handled = true;
-                EndRename(null);
-            }
-        };
-        box.GotFocus += (_, _) => Keys?.Invoke(true);
-        box.LostFocus += (_, _) => EndRename(box.Text);
-        box.Loaded += (_, _) => box.SelectAll();
-        Show(box, takeKeys);
+        Show(InlineBox.Naming(_title, current ?? string.Empty, HeadLayout.MaxTitle, EndRename, on => Keys?.Invoke(on)), takeKeys);
     }
 
     /// <summary>Close the rename box: <paramref name="kept"/> the words kept, null taken back.</summary>
@@ -1369,8 +1351,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _phrased.Margin = phraseAt;
         }
 
-        // [S-21130] The mark in the title's cell with the title behind it, the words behind the title; an open box shows neither.
-        Shown(_lead, _leads && _box is null);
+        // [S-21130] The mark in the title's cell with the title behind it, the words behind the title; an open search shows neither. [S-23702] A rename
+        // stands in the title's box alone: the mark stays before it.
+        Shown(_lead, _leads && (_box is null || _renamed is not null));
         Shown(_more, _mores);
         var titleAt = new Thickness(LeadRoom, 0, 0, 0);
         if (_title.Margin != titleAt)
