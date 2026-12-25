@@ -15851,7 +15851,7 @@ against the DESKTOP section's rules; what it found missing is here.
   reports it late or not at all, so the reconcile reads it off the listing (`DesktopReconcile.Plan`).
 - **[S-23206]** **Tab** in the box takes the name and opens the next icon's, Shift+Tab the one before, in the desktop's order,
   past what cannot be renamed (`DesktopRename.Neighbour`); renames one read hears are one undo step.
-- **[S-23207]** What New › made opens its box on the icon of the view the command was given on. Every All view gets an icon of
+- **[S-23207]** What New › made opens its box on the icon of the view the command was given on. Every view that places new icons gets an icon of
   its own for it, and the box opened on the last view's, which no display may show.
 - **[S-23208]** **Themia's own file work is read at once.** The desktop is read after every operation of Themia's in its
   folder and after a delete and its undo (`HostDesktopItems`), not when Windows reports it: a folder made again under a name

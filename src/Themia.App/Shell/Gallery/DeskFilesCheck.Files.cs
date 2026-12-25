@@ -289,21 +289,24 @@ internal static partial class DeskFilesCheck
         desk.Host.SetDesktopIconLayout(default);
         await File.WriteAllTextAsync(desk.Key("Arrives.txt"), "x").ConfigureAwait(true);
         await desk.UntilAsync(() => desk.WidgetOf("Arrives.txt") is not null).ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("Arrives.txt") is not null, "All: a file that comes gets an icon by itself");
+        report.Expect(desk.WidgetOf("Arrives.txt") is not null, "Place new desktop icons: a file that comes gets an icon by itself");
         File.Delete(desk.Key("Arrives.txt"));
         await desk.UntilAsync(() => desk.WidgetOf("Arrives.txt") is null).ConfigureAwait(true);
         report.Expect(desk.WidgetOf("Arrives.txt") is null, "a file deleted elsewhere loses its icon");
-        desk.Host.SetViewDesktopIcons(desk.View.Id, ViewDesktopIcons.Chosen);
+        PlaceNew(NewDesktopIcons.Unplaced);
         await File.WriteAllTextAsync(desk.Key("Not here.txt"), "x").ConfigureAwait(true);
         await desk.UntilAsync(() => HostDesktopItems.Instance.Find(desk.Key("Not here.txt")) is not null).ConfigureAwait(true);
         await Desk.TurnsAsync().ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("Not here.txt") is null && desk.WidgetOf("Folder A") is not null, "Chosen: what was there stays, a file that comes does not");
-        desk.Host.SetViewDesktopIcons(desk.View.Id, ViewDesktopIcons.None);
+        report.Expect(desk.WidgetOf("Not here.txt") is null && desk.WidgetOf("Folder A") is not null, "new icons not placed: what was there stays, a file that comes gets none");
+        desk.Host.PlaceDesktopItems(desk.View.Id, [desk.Key("Not here.txt")]);
+        await desk.UntilAsync(() => desk.WidgetOf("Not here.txt") is not null).ConfigureAwait(true);
+        report.Expect(desk.WidgetOf("Not here.txt") is not null, "one that waits is placed by hand");
+        desk.Host.UnplaceDesktopItems(desk.View.Id, [desk.Key("Not here.txt")]);
+        PlaceNew(NewDesktopIcons.Placed);
         await Desk.TurnsAsync().ConfigureAwait(true);
-        report.Expect(desk.Free().Count == 0 && desk.Held().Contains("Zebra") && Directory.Exists(desk.Key("Folder A")), "None: no free icon, the fence keeps its own, no file touched");
-        desk.Host.SetViewDesktopIcons(desk.View.Id, ViewDesktopIcons.All);
-        await desk.UntilAsync(() => desk.WidgetOf("Folder A") is not null).ConfigureAwait(true);
-        report.Expect(desk.WidgetOf("Folder A") is not null && desk.WidgetOf("Not here.txt") is not null, "All again: every item has its icon");
+        report.Expect(desk.WidgetOf("Not here.txt") is null && File.Exists(desk.Key("Not here.txt")), "taken off it stays off, its file untouched, also once new ones are placed again");
+
+        void PlaceNew(NewDesktopIcons what) => desk.Host.Mutate(state => state.Views.First(v => v.Id == desk.View.Id).NewIcons = what);
     }
 }
 #endif
