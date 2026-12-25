@@ -106,9 +106,10 @@ public sealed class WeatherNowTests
 
     [Fact]
     public void S21191_every_box_keeps_its_parts_apart_and_one_form_whatever_the_weather()
-        => MeterWalk.OneForm(
-            _ => "#",
-            WeatherNowFacts.Of(Sky()),
-            WeatherNowFacts.Of(Sky(wet: [11, 12], cold: -20, days: [Day(0, -2, -14)])),
-            WeatherNowFacts.Of(Sky(hours: false)));
+    {
+        MeterWalk.OneForm(_ => "#", WeatherNowFacts.Of(Sky()), WeatherNowFacts.Of(Sky(wet: [11, 12], cold: -20, days: [Day(0, -2, -14)])));
+
+        // Without the hours a card with no title bar says the temperature: a form of its own, again whatever the weather.
+        MeterWalk.OneForm(_ => "#", WeatherNowFacts.Of(Sky(hours: false)), WeatherNowFacts.Of(Sky(hours: false, cold: -20, days: [Day(0, -2, -14)])));
+    }
 }

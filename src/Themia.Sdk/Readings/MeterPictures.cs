@@ -18,7 +18,10 @@ public readonly record struct MeterColumn(double Value, ColourRole Role = Colour
 /// <param name="High">What stands at the top.</param>
 public sealed record MeterColumns(IReadOnlyList<MeterColumn> Bars, double Low, double High) : MeterPicture
 {
-    /// <summary>The place of a graph that is not here yet: nothing is drawn, and the card does not turn when it comes.</summary>
+    /// <summary>[S-22951] Whether no step of it is known: there is nothing to draw.</summary>
+    public bool Empty => !Bars.Any(b => b.Quiet || double.IsFinite(b.Value));
+
+    /// <summary>The place of a graph that is not here yet: under a title bar it stays free, a card without one says the value until it comes.</summary>
     public static MeterColumns Awaited { get; } = new([], 0, 1);
 
     /// <summary>The scale of values that are never near nothing (a temperature, the air's pressure): the lowest has <see cref="Foot"/> of the height, so the bars tell them apart.</summary>
