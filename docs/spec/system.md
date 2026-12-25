@@ -546,7 +546,7 @@ action, the seven kinds that were folded into it); Bluetooth is a module of its 
   why: a changed test file's classes; a module's own Tests/ and the host tests naming its types; for shared code the
   classes naming the types `--changed` follows, the tests named after a SPEC tag on a changed line (`S1480_`), and the
   source-scanning guards; for a file that is not code the classes naming it; everything for the test projects' shared
-  code, a csproj or Directory.Build.*. `--all` both suites whole; `--filter` and `--spec` narrow. A run that finishes
+  code, a csproj or Directory.Build.*. `--all` both suites whole and the check scripts' own tests (`scripts/tests`); `--filter` and `--spec` narrow. A run that finishes
   no test for `--hang` seconds names the tests still running and ends (exit 2).
 - **[S-14344]** **Not everything every time** (CLAUDE.md, Definition of done 4): while working, the build, the tests a
   change touches and the checks and audit over the kinds it touches; before an install or a merge, both test suites and
