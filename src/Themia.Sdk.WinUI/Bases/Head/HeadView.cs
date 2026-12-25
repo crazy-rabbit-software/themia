@@ -890,9 +890,6 @@ public sealed partial class HeadView : Grid, IStatusRoom
         return _brief > 0 && _wordings > _brief ? HeadForms.Overview(left - NaturalTitle(), gaps + HeldWide(_wordings - _brief - 1), least) : least;
     }
 
-    /// <summary>[S-22494] What the rolled-up bar's overview takes of the line, its gaps with it; 0: none.</summary>
-    internal double OverviewRoom => OverviewLeast(0);
-
     /// <summary>[S-20792] The mark in <paramref name="room"/>: as many of the icons as fit, or the glyph and its number, the number, the glyph; with nothing told the title's first letter.</summary>
     private void Mark(double room)
     {
