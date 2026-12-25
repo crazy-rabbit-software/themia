@@ -3,7 +3,6 @@
   "countdown.setup": "Pilih tarikh untuk dikira detik",
   "widget.countdown.label": "Kira detik",
   "widgetsA.catalog.countdown.description": "Baki masa sehingga tarikh yang penting bagi kamu",
-  "widgetsA.countdown.ago": "{duration} yang lalu",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automatik",
   "widgetsA.countdown.format.days": "Hari sahaja",

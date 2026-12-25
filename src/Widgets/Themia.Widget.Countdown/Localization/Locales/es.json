@@ -2,7 +2,6 @@
   "countdown.setup": "Elige una fecha para la cuenta atrás",
   "widget.countdown.label": "Cuenta atrás",
   "widgetsA.catalog.countdown.description": "El tiempo que falta para una fecha que te importa",
-  "widgetsA.countdown.ago": "hace {duration}",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automático",
   "widgetsA.countdown.format.days": "Solo días",

@@ -10,9 +10,6 @@ public static class TimeWords
     /// <summary>"3d 5h", "20h 3m", "8m": the time until a moment in the app's one wording ([S-22030]), the two units that say most.</summary>
     public static string Length(Locale locale, TimeSpan span) => Formatting.Duration(locale, Whole(span), 2);
 
-    /// <summary>"3d", "20h", "8m": the largest unit alone.</summary>
-    public static string Largest(Locale locale, TimeSpan span) => Formatting.Duration(locale, Whole(span), 1);
-
     /// <summary>"in 20h 3m".</summary>
     public static string In(Locale locale, string length) => Strings.Format(locale, Str.Timers_In, ("duration", length));
 
@@ -23,10 +20,6 @@ public static class TimeWords
         1 => Strings.Get(locale, Str.Common_Tomorrow),
         _ => LocaleFormat.WeekdayName(locale, day.DayOfWeek),
     };
-
-    /// <summary>"Friday, Dec 25", "Friday, December 25".</summary>
-    public static string LongDay(Locale locale, DateOnly day, DateStyle month = DateStyle.MonthDayShort)
-        => Strings.Format(locale, Str.Timers_WeekdayDate, ("weekday", LocaleFormat.WeekdayName(locale, day.DayOfWeek)), ("date", LocaleFormat.Date(locale, day, month)));
 
     /// <summary>A weekday in two letters ("Mo"): its short name's first two.</summary>
     public static string TwoLetters(Locale locale, DayOfWeek day)

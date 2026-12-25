@@ -2,7 +2,6 @@
   "countdown.setup": "Pumili ng petsang bibilangan",
   "widget.countdown.label": "Pagbilang pababa",
   "widgetsA.catalog.countdown.description": "Natitirang oras hanggang sa isang petsang mahalaga sa iyo",
-  "widgetsA.countdown.ago": "{duration} na ang nakalipas",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Awtomatiko",
   "widgetsA.countdown.format.days": "Mga araw lang",

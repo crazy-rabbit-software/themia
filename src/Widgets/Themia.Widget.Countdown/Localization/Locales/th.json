@@ -2,7 +2,6 @@
   "countdown.setup": "เลือกวันที่ที่จะนับถอยหลัง",
   "widget.countdown.label": "นับถอยหลัง",
   "widgetsA.catalog.countdown.description": "เวลาที่เหลือจนถึงวันสำคัญของคุณ",
-  "widgetsA.countdown.ago": "{duration} ที่แล้ว",
   "widgetsA.countdown.dateTime": "{date} {time}",
   "widgetsA.countdown.format.auto": "อัตโนมัติ",
   "widgetsA.countdown.format.days": "วันเท่านั้น",

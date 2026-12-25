@@ -2,7 +2,6 @@
   "countdown.setup": "تاریخی برای شمارش معکوس انتخاب کنید",
   "widget.countdown.label": "شمارش معکوس",
   "widgetsA.catalog.countdown.description": "زمان باقی‌مانده تا یک تاریخ مهم برای شما",
-  "widgetsA.countdown.ago": "{duration} پیش",
   "widgetsA.countdown.dateTime": "{date}، {time}",
   "widgetsA.countdown.format.auto": "خودکار",
   "widgetsA.countdown.format.days": "فقط روز",

@@ -2,7 +2,6 @@
   "countdown.setup": "Scegli una data per il conto alla rovescia",
   "widget.countdown.label": "Conto alla rovescia",
   "widgetsA.catalog.countdown.description": "Il tempo che manca a una data importante per te",
-  "widgetsA.countdown.ago": "{duration} fa",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automatico",
   "widgetsA.countdown.format.days": "Solo giorni",

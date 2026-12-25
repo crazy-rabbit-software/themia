@@ -2,7 +2,6 @@
   "countdown.setup": "ಎಣಿಸಬೇಕಾದ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡು",
   "widget.countdown.label": "ಕೌಂಟ್‌ಡೌನ್",
   "widgetsA.catalog.countdown.description": "ನಿನಗೆ ಮುಖ್ಯವಾದ ದಿನಾಂಕಕ್ಕೆ ಉಳಿದ ಸಮಯ",
-  "widgetsA.countdown.ago": "{duration} ಹಿಂದೆ",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "ಸ್ವಯಂ",
   "widgetsA.countdown.format.days": "ದಿನಗಳು ಮಾತ್ರ",

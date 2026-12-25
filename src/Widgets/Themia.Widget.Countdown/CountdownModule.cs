@@ -1,5 +1,5 @@
-using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
+using System.Text.Json.Serialization;
 using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
@@ -7,9 +7,10 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Timers;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Countdown;
-using Themia.Sdk.Kit;
 
 [assembly: ThemiaWidget("countdown", typeof(CountdownModule))]
 
@@ -29,7 +30,7 @@ public sealed class CountdownModule : IWidgetModule
         Label = CountdownStr.Widget_Countdown_Label.Local(),
         Description = CountdownStr.WidgetsA_Catalog_Countdown_Description.Local(),
         Glyph = Glyphs.Countdown,
-        Sizing = static config => CountdownShown.Sizing(((CountdownConfig)config).Head),
+        Sizing = static config => TimeFrameLayout.Natural(((CountdownConfig)config).Head),
         Traits = WidgetTraits.None,
         Add = new(AddFolderId.Time, 0, 2),
     };

@@ -2,7 +2,6 @@
   "countdown.setup": "എണ്ണാൻ ഒരു തീയതി തിരഞ്ഞെടുക്കുക",
   "widget.countdown.label": "കൗണ്ട്‌ഡൗൺ",
   "widgetsA.catalog.countdown.description": "നിങ്ങൾക്ക് പ്രധാനപ്പെട്ട ഒരു തീയതി വരെയുള്ള ബാക്കി സമയം",
-  "widgetsA.countdown.ago": "{duration} മുമ്പ്",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "സ്വയമേവ",
   "widgetsA.countdown.format.days": "ദിവസങ്ങൾ മാത്രം",

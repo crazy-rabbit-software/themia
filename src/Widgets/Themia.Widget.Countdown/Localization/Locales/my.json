@@ -2,7 +2,6 @@
   "countdown.setup": "ရေတွက်မည့် ရက်စွဲ ရွေးပါ",
   "widget.countdown.label": "နောက်ပြန်ရေတွက်",
   "widgetsA.catalog.countdown.description": "သင်ဂရုစိုက်သော ရက်စွဲအထိ ကျန်ရှိချိန်",
-  "widgetsA.countdown.ago": "{duration} အကြာက",
   "widgetsA.countdown.dateTime": "{date}၊ {time}",
   "widgetsA.countdown.format.auto": "အလိုအလျောက်",
   "widgetsA.countdown.format.days": "ရက်သာ",

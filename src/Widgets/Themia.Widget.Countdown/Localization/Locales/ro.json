@@ -2,7 +2,6 @@
   "countdown.setup": "Alege o dată până la care să numere",
   "widget.countdown.label": "Numărătoare inversă",
   "widgetsA.catalog.countdown.description": "Timpul rămas până la o dată importantă pentru tine",
-  "widgetsA.countdown.ago": "acum {duration}",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automat",
   "widgetsA.countdown.format.days": "Doar zile",

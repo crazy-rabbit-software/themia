@@ -29,9 +29,6 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
 
     private readonly TimeFrameView _frame;
 
-    /// <summary>Bare: the frame's box for it already stands on the inset.</summary>
-    private readonly CardTableView _laps = new() { Scrolls = true, Bare = true };
-
     private Ticker? _ticker;
     private StopwatchConfig _config = new();
     private StopwatchState _state = StopwatchState.None;
@@ -40,8 +37,7 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
 
     public StopwatchView(IWidgetHost host)
     {
-        _frame = new TimeFrameView(host) { Table = _laps, TableLaid = List };
-        _frame.Head.Titled(() => StopwatchStr.Stopwatch_Label.Text());
+        _frame = new TimeFrameView(host);
         Children.Add(_frame);
     }
 
@@ -79,14 +75,7 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
         Render();
     }
 
-    public void ApplySize(WidgetArea area)
-    {
-        _frame.Size(area);
-        if (_ticker is not null)
-        {
-            Render();
-        }
-    }
+    public void ApplySize(WidgetArea area) => _frame.Size(area);
 
     private void OnLanguage(Locale locale)
     {
@@ -189,37 +178,7 @@ internal sealed partial class StopwatchView : Grid, IWidgetView, IWidgetSurfaceA
 
     // ---- drawing ----------------------------------------------------------------------------
 
-    private void Render()
-    {
-        var locale = Strings.Current;
-        _now = _clock();
-        var aside = StopwatchCard.Aside(locale, _state);
-        var titled = Titled;
-        Show(titled);
-
-        // Whether the title bar has room for "paused" is known once it was told: the lap's line says it where it has none.
-        if (aside.Length > 0 && titled != Titled)
-        {
-            Show(!titled);
-        }
-
-        void Show(bool said) => _frame.Show(StopwatchCard.Shown(locale, _config, _state, _now, Toggle, Lap, Reset, said), aside);
-    }
-
-    /// <summary>[S-21555] The title bar stands and says the aside.</summary>
-    private bool Titled => _config.Head.Place != HeadPlace.Hidden && _frame.Head.Head.Aside.Length > 0;
-
-    /// <summary>The moment the card shows: the table is laid out later in the pass, and reads the same one.</summary>
-    private TimeSpan _now;
-
-    private void List(TimeRowsPlan? plan)
-    {
-        if (plan is { } room)
-        {
-            var locale = Strings.Current;
-            _laps.Show(StopwatchCard.Columns(locale, room.Box.Width), StopwatchCard.Rows(locale, _state, _now, room.Box.Width));
-        }
-    }
+    private void Render() => _frame.Show(StopwatchCard.Shown(Strings.Current, _state, _clock(), Toggle, Lap, Reset));
 
     public void Detach()
     {

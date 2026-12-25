@@ -2,7 +2,6 @@
   "countdown.setup": "Вибери дату для зворотного відліку",
   "widget.countdown.label": "Зворотний відлік",
   "widgetsA.catalog.countdown.description": "Скільки лишилося до важливої для тебе дати",
-  "widgetsA.countdown.ago": "{duration} тому",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Авто",
   "widgetsA.countdown.format.days": "Лише дні",

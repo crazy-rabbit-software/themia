@@ -2,7 +2,6 @@
   "countdown.setup": "Escolha uma data para a contagem regressiva",
   "widget.countdown.label": "Contagem regressiva",
   "widgetsA.catalog.countdown.description": "O tempo que falta para uma data importante para você",
-  "widgetsA.countdown.ago": "há {duration}",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "Automático",
   "widgetsA.countdown.format.days": "Só dias",

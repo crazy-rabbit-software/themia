@@ -1,5 +1,5 @@
-using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
+using System.Text.Json.Serialization;
 using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
@@ -7,9 +7,10 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Timers;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Pomodoro;
-using Themia.Sdk.Kit;
 
 [assembly: ThemiaWidget("pomodoro", typeof(PomodoroModule))]
 
@@ -33,7 +34,7 @@ public sealed class PomodoroModule : IWidgetModule
         Description = PomodoroStr.WidgetsA_Catalog_Pomodoro_Description.Local(),
         Glyph = Glyph,
         Traits = WidgetTraits.None,
-        Sizing = c => PomodoroCard.Sizing((PomodoroConfig)c),
+        Sizing = c => TimeFrameLayout.Natural(((PomodoroConfig)c).Head),
         Add = new(AddFolderId.Time, 1, 0),
     };
 

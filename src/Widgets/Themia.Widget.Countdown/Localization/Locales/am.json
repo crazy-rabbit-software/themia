@@ -2,7 +2,6 @@
   "countdown.setup": "የሚቆጠርበትን ቀን ይምረጡ",
   "widget.countdown.label": "ቆጠራ",
   "widgetsA.catalog.countdown.description": "እስከሚያስቡት ቀን የቀረው ጊዜ",
-  "widgetsA.countdown.ago": "ከ{duration} በፊት",
   "widgetsA.countdown.dateTime": "{date}፣ {time}",
   "widgetsA.countdown.format.auto": "ራስ-ሰር",
   "widgetsA.countdown.format.days": "ቀናት ብቻ",

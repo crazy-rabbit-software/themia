@@ -1,13 +1,5 @@
 {
   "$englishOnly": [
-    "stopwatch.running",
-    "stopwatch.ready",
-    "stopwatch.aside.paused",
-    "stopwatch.total",
-    "stopwatch.time",
-    "stopwatch.average",
-    "stopwatch.fastest",
-    "stopwatch.slowest",
     "stopwatch.lapTime",
     "stopwatch.pausedLapTime",
     "stopwatch.pausedLap"
@@ -22,14 +14,6 @@
   "stopwatch.lapNumber": "Lap {n}",
   "stopwatch.noLaps": "No laps yet",
   "stopwatch.paused": "Paused",
-  "stopwatch.running": "Running",
-  "stopwatch.ready": "Ready",
-  "stopwatch.aside.paused": "paused",
-  "stopwatch.total": "Total",
-  "stopwatch.time": "Time",
-  "stopwatch.average": "Average lap",
-  "stopwatch.fastest": "fastest",
-  "stopwatch.slowest": "slowest",
   "stopwatch.lapTime": "Lap {n}, {time}",
   "stopwatch.pausedLapTime": "Paused, lap {n}, {time}",
   "stopwatch.pausedLap": "Paused, lap {n}"

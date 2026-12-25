@@ -1,5 +1,5 @@
-using System.Text.Json.Serialization;
 using Microsoft.UI.Xaml;
+using System.Text.Json.Serialization;
 using Themia.App.Shell;
 using Themia.App.Shell.Config;
 using Themia.App.Widgets;
@@ -7,9 +7,10 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Timers;
 using Themia.Sdk.WinUI;
 using Themia.Widget.FocusSession;
-using Themia.Sdk.Kit;
 
 [assembly: ThemiaWidget("focusSession", typeof(FocusSessionModule))]
 
@@ -33,7 +34,7 @@ public sealed class FocusSessionModule : IWidgetModule
         Description = FocusSessionStr.Panels_Focus_Desc.Local(),
         Glyph = Glyph,
         Traits = WidgetTraits.None,
-        Sizing = c => FocusSessionCard.Sizing((FocusSessionConfig)c),
+        Sizing = c => TimeFrameLayout.Natural(((FocusSessionConfig)c).Head),
         Add = new(AddFolderId.Time, 1, 1),
     };
 

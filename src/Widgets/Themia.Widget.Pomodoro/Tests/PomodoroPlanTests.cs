@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Themia.Widget.Pomodoro.Tests;
 
-/// <summary>[S-21560]..[S-21565] The round, the times on the clock, what comes next, the phase list, the strip, and the words for them.</summary>
+/// <summary>[S-21560]..[S-21565] The round, the times on the clock, what comes next, the bar, and the words for them.</summary>
 public sealed class PomodoroPlanTests
 {
     private static readonly DateTimeOffset Now = new(2026, 12, 23, 10, 42, 18, TimeSpan.Zero);
@@ -46,28 +46,12 @@ public sealed class PomodoroPlanTests
     }
 
     [Fact]
-    public void S21561_running_it_says_when_the_phase_and_the_cycle_end()
+    public void S21561_running_it_says_when_the_phase_ends()
     {
         var plan = Sample();
-        Assert.Equal(new TimeSpan(1, 24, 24), plan.CycleLeft);
-        Assert.Equal(Now + plan.CycleLeft, plan.CycleEnds);
-        var (ends, cycle) = (Time(Now.AddSeconds(564)), Time(Now + plan.CycleLeft));
+        var ends = Time(Now.AddSeconds(564));
         Assert.Contains(":51", ends, StringComparison.Ordinal);
-        Assert.Equal([$"Short break at {ends}", $"Break at {ends}", $"to {ends}"], PomodoroWords.Context(Locale.En, plan, TimeZoneInfo.Utc));
-        Assert.Equal([("Ends", ends), ("Next", "Short break")], PomodoroWords.Facts(Locale.En, plan, TimeZoneInfo.Utc));
-        Assert.Equal("1h 24m left in the cycle", PomodoroWords.CycleLeft(Locale.En, plan));
-        Assert.Equal($"ends {cycle}", PomodoroWords.CycleEnds(Locale.En, plan, TimeZoneInfo.Utc));
-        Assert.Equal($"Cycle ends {cycle}", PomodoroWords.CycleAlone(Locale.En, plan, TimeZoneInfo.Utc));
-    }
-
-    [Theory]
-    [InlineData(20, "1m left in the cycle")]
-    [InlineData(3000, "50m left in the cycle")]
-    [InlineData(7230, "2h left in the cycle")]
-    public void S21561_what_is_left_of_the_cycle_in_whole_minutes_never_nought(int seconds, string words)
-    {
-        var config = new PomodoroConfig { Phases = [PomodoroPhaseSpec.Of(PomodoroPhaseKind.Focus, 180)] };
-        Assert.Equal(words, PomodoroWords.CycleLeft(Locale.En, Sample(config: config, index: 0, remaining: seconds, length: 10800)));
+        Assert.Equal([$"Short break at {ends}", $"Break at {ends}", $"Until {ends.Split(' ')[0].Split('\u202F')[0]}"], PomodoroWords.Context(Locale.En, plan, TimeZoneInfo.Utc));
     }
 
     [Fact]
@@ -86,44 +70,22 @@ public sealed class PomodoroPlanTests
         var plan = Sample(running: false);
         Assert.False(plan.Ready);
         Assert.Equal(["Paused, then short break", "Paused"], PomodoroWords.Context(Locale.En, plan, TimeZoneInfo.Utc));
-        Assert.Equal([("Timer", "Paused"), ("Next", "Short break")], PomodoroWords.Facts(Locale.En, plan, TimeZoneInfo.Utc));
-        Assert.Null(plan.CycleEnds);
-        Assert.Equal(string.Empty, PomodoroWords.CycleEnds(Locale.En, plan, TimeZoneInfo.Utc));
-        Assert.Equal(PomodoroWords.CycleLeft(Locale.En, plan), PomodoroWords.CycleAlone(Locale.En, plan, TimeZoneInfo.Utc));
-        Assert.All(plan.All(), p => Assert.Null(p.Starts));
 
         // A phase not begun is ready, not paused.
         Assert.Equal(["Ready, then short break", "Ready"], PomodoroWords.Context(Locale.En, Sample(false, index: 0, remaining: 1500), TimeZoneInfo.Utc));
     }
 
     [Fact]
-    public void S21562_after_the_last_phase_comes_the_first_again_or_nothing()
+    public void S21564_after_the_last_phase_comes_the_first_again_or_nothing()
     {
         var repeats = Sample(index: 7, remaining: 60, length: 900);
-        Assert.Equal(("Next", "Focus"), PomodoroWords.Facts(Locale.En, repeats, TimeZoneInfo.Utc)[1]);
         Assert.StartsWith("Focus at ", PomodoroWords.Context(Locale.En, repeats, TimeZoneInfo.Utc)[0], StringComparison.Ordinal);
-        Assert.Empty(repeats.After());
 
         var once = Sample(config: new PomodoroConfig { Repeat = false }, index: 7, remaining: 60, length: 900);
         Assert.Null(once.Next);
-        Assert.Equal(("Next", "Done"), PomodoroWords.Facts(Locale.En, once, TimeZoneInfo.Utc)[1]);
         Assert.StartsWith("Done at ", PomodoroWords.Context(Locale.En, once, TimeZoneInfo.Utc)[0], StringComparison.Ordinal);
         Assert.Equal("Paused, last phase", PomodoroWords.Context(Locale.En, once with { Ends = null }, TimeZoneInfo.Utc)[0]);
     }
-
-    [Fact]
-    public void S21562_the_phases_ahead_start_where_the_one_before_ends()
-    {
-        var all = Sample().All();
-        Assert.Equal([PhaseStand.Done, PhaseStand.Done, PhaseStand.Now], all.Take(3).Select(p => p.Stand));
-        Assert.Equal([null, null, null, Now.AddSeconds(564), Now.AddSeconds(864)], all.Take(5).Select(p => p.Starts));
-        Assert.Equal("25m", PomodoroWords.Minutes(Locale.En, all[4]));
-        Assert.Equal(all[^1].Starts!.Value.AddMinutes(15), Sample().CycleEnds);
-    }
-
-    [Fact]
-    public void S21562_the_list_starts_after_the_next_phase()
-        => Assert.Equal([4, 5, 6, 7], Sample().After().Select(p => p.Index));
 
     [Fact]
     public void S21565_the_strip_is_the_cycle_the_current_phase_as_long_as_it_runs_now()
@@ -137,13 +99,4 @@ public sealed class PomodoroPlanTests
         Assert.Equal(strip[2].Fill * strip[2].Share * 7800, nudged[2].Fill * nudged[2].Share * 8100, 6);
     }
 
-    [Theory]
-    [InlineData(Locale.En)]
-    [InlineData(Locale.De)]
-    public void S21561_a_length_is_the_apps_one_wording_in_every_language(Locale locale)
-    {
-        var plan = PomodoroPlan.Of(new PomodoroConfig(), new PomodoroState(2, 564), 1500, null);
-        Assert.Equal(Formatting.Duration(locale, TimeSpan.FromMinutes(25)), PomodoroWords.Minutes(locale, plan.All()[2]));
-        Assert.Contains(Formatting.Duration(locale, TimeSpan.FromMinutes((long)plan.CycleLeft.TotalMinutes)), PomodoroWords.CycleLeft(locale, plan), StringComparison.Ordinal);
-    }
 }

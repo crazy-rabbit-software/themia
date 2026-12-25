@@ -2,7 +2,6 @@
   "countdown.setup": "उलटी गिनतीसाठी तारीख निवडा",
   "widget.countdown.label": "काउंटडाउन",
   "widgetsA.catalog.countdown.description": "तुमच्या एखाद्या महत्त्वाच्या तारखेपर्यंत उरलेला वेळ",
-  "widgetsA.countdown.ago": "{duration} पूर्वी",
   "widgetsA.countdown.dateTime": "{date}, {time}",
   "widgetsA.countdown.format.auto": "स्वयं",
   "widgetsA.countdown.format.days": "फक्त दिवस",
