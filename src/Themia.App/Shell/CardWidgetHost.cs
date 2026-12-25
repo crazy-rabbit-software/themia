@@ -57,6 +57,8 @@ internal sealed class CardWidgetHost(IWidgetCardHost card) : IWidgetHost
 
     public IBluetoothDevices Bluetooth => Themia.App.Services.Devices.BluetoothDeviceService.Shared;
 
+    public INetworkLinks Networks => Themia.App.Services.Devices.NetworkLinkService.Shared;
+
     public IAudioOutputs Audio => HostAudioOutputs.Instance;
 
     public IBrightness Brightness => Themia.App.Services.Brightness.HostBrightness.Instance;

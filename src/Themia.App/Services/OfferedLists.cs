@@ -7,7 +7,7 @@ namespace Themia.App.Services;
 
 /// <summary>
 /// [S-20504] The device lists the widgets' settings pages offer, each read when it is asked for: the drives, the paired Bluetooth
-/// devices, the peripherals' batteries, the sound outputs, the graphics adapters and the displays with a brightness. The host's own
+/// devices, the peripherals' batteries, the sound outputs, the graphics adapters the displays with a brightness and the networks. The host's own
 /// are <see cref="ThisPc"/>; the SDK's lists are installed once over <see cref="AppServices.Lists"/>, as the network adapters are
 /// over <see cref="AppServices.System"/>, so a debug render on the sample machine offers the sample PC's.
 /// </summary>
@@ -17,7 +17,8 @@ internal sealed record OfferedLists(
     Func<DeviceBatterySnapshot> Batteries,
     Func<Task<IReadOnlyList<AudioDevice>>> Outputs,
     Func<IReadOnlyList<GpuAdapter>> Adapters,
-    Func<BrightnessSnapshot> Displays)
+    Func<BrightnessSnapshot> Displays,
+    Func<NetworkLinksSnapshot> Networks)
 {
     /// <summary>What Windows says of this PC.</summary>
     public static OfferedLists ThisPc { get; } = new(
@@ -26,5 +27,6 @@ internal sealed record OfferedLists(
         () => DeviceBatteryService.Shared.Last,
         CoreAudio.OutputDevicesAsync,
         GpuSampler.Adapters,
-        () => BrightnessService.Snapshot);
+        () => BrightnessService.Snapshot,
+        () => NetworkLinkService.Shared.Last);
 }

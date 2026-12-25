@@ -26,7 +26,15 @@
     "widgetsC.shortcuts.icon.emojiPlaceholder",
     "widgetsC.shortcuts.icon.emojiRefused",
     "widgetsC.shortcuts.icon.label",
-    "widgetsC.shortcuts.icon.picture"
+    "widgetsC.shortcuts.icon.picture",
+    "wifiIcon.label",
+    "wifiIcon.desc",
+    "wifiIcon.setup",
+    "wifiIcon.network",
+    "adapterIcon.label",
+    "adapterIcon.desc",
+    "adapterIcon.setup",
+    "adapterIcon.adapter"
   ],
   "desktopItem.label": "Desktop icon",
   "desktopItem.nameLines": "Name lines",
@@ -65,5 +73,13 @@
   "deviceIcon.picture.pen": "Pen",
   "deviceIcon.picture.controller": "Controller",
   "deviceIcon.picture.phone": "Phone",
-  "deviceIcon.picture.watch": "Watch"
+  "deviceIcon.picture.watch": "Watch",
+  "wifiIcon.label": "Wi-Fi icon",
+  "wifiIcon.desc": "A saved Wi-Fi network as a desktop icon: open it to connect",
+  "wifiIcon.setup": "Choose the network",
+  "wifiIcon.network": "Network",
+  "adapterIcon.label": "LAN icon",
+  "adapterIcon.desc": "Ethernet, a VPN or another connection as a desktop icon with its state",
+  "adapterIcon.setup": "Choose the connection",
+  "adapterIcon.adapter": "Connection"
 }

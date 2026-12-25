@@ -42,11 +42,20 @@ public static class OwnIconRules
     {
         ArgumentNullException.ThrowIfNull(config);
         return config.Thing is { } thing
-            ? thing.Name.Length > 0 ? thing.Name : (thing.Kind == DeskThingKind.Drive ? DesktopItemStr.DriveIcon_Label : DesktopItemStr.DeviceIcon_Label).Text()
+            ? thing.Name.Length > 0 ? thing.Name : LabelOf(thing.Kind).Text()
             : config.IsLayout ? LayoutKindLabel()
             : string.IsNullOrWhiteSpace(config.Target) ? DesktopItemStr.Shortcut_Label.Text()
             : LaunchTargets.DisplayName(null, config.Target);
     }
+
+    /// <summary>What an icon that stands for a thing of <paramref name="kind"/> is called while it waits for one: its tile's name.</summary>
+    private static DesktopItemStr LabelOf(DeskThingKind kind) => kind switch
+    {
+        DeskThingKind.Drive => DesktopItemStr.DriveIcon_Label,
+        DeskThingKind.Wifi => DesktopItemStr.WifiIcon_Label,
+        DeskThingKind.Adapter => DesktopItemStr.AdapterIcon_Label,
+        _ => DesktopItemStr.DeviceIcon_Label,
+    };
 
     /// <summary>[S-9507] A typed name; the one the target gives (or nothing) clears the label, so the shortcut follows its target again. True when it changed.</summary>
     public static bool Rename(DesktopItemConfig config, string? typed)

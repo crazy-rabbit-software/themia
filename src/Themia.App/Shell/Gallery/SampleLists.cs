@@ -43,6 +43,10 @@ internal sealed class SampleLists : IDisposable
 
     private static readonly BrightnessSnapshot Displays = new(true, [new(@"\\.\DISPLAY1", BrightnessPath.BuiltIn, 70)]);
 
+    private static readonly NetworkLinksSnapshot Networks = new(NetworkLinksStatus.Ok, WifiRadio.On,
+        [new("Home", Connected: true, Bars: 4), new("Office", Connected: false), new("Cabin", Connected: false)],
+        [new("sample:wifi", "Wi-Fi", AdapterMedium.Wireless, true), new("sample:ethernet", "Ethernet", AdapterMedium.Ethernet, false)]);
+
     private readonly OfferedLists _before = AppServices.Lists;
 
     public SampleLists() => AppServices.Lists = new(
@@ -51,7 +55,8 @@ internal sealed class SampleLists : IDisposable
         static () => Batteries,
         static () => Task.FromResult(Outputs),
         static () => Adapters,
-        static () => Displays);
+        static () => Displays,
+        static () => Networks);
 
     public void Dispose() => AppServices.Lists = _before;
 }

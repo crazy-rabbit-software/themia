@@ -178,11 +178,11 @@ internal sealed partial class DesktopItemView
         {
             _cell.Icon.Reset(IconPictures.Emoji(emoji, _look.IconSide, ColourRole.OnWallpaper));
         }
-        else if (DeviceDrawn is { } device)
+        else if (Drawn is { } drawn)
         {
             // [S-21775] Its kind's picture, laid in at once where it was drawn before.
             _cell.Icon.Reset(null);
-            _cell.Icon.Show(ThingPictures.Known(device, IconPixels()));
+            _cell.Icon.Show(ThingPictures.Known(drawn, IconPixels()));
         }
         else
         {

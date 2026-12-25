@@ -103,6 +103,9 @@ public interface IWidgetHost
     /// <summary>[S-4474] The paired Bluetooth devices: the host's one pass, a connected device's battery the batteries' read.</summary>
     IBluetoothDevices Bluetooth { get; }
 
+    /// <summary>[S-23220] The saved Wi-Fi networks and the network adapters: the host's one read.</summary>
+    INetworkLinks Networks { get; }
+
     /// <summary>[S-440] [S-1220] The output devices, their levels and sessions: the host's one Core Audio worker.</summary>
     IAudioOutputs Audio { get; }
 

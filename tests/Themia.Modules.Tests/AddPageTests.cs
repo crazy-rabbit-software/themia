@@ -383,7 +383,7 @@ public sealed class AddPageTests
     {
         var itemKind = new WidgetId("desktopItem");
         var popular = Page.Sections(AddFolderId.Start).Single(s => s.Kind == AddSectionKind.Popular);
-        foreach (var preset in new[] { "drive", "device" })
+        foreach (var preset in new[] { "drive", "device", "wifi", "adapter" })
         {
             Assert.Equal([AddFolderId.Devices], Page.Homes.Single(h => h.Kind == itemKind && h.Pick.Preset == preset).Path.Select(s => s.Id));
             Assert.DoesNotContain(new AddWidgetTile(itemKind, preset), popular.Tiles);

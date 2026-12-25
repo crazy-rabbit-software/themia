@@ -590,7 +590,9 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
 - **Item selection** (files: anything selected like desktop icons) through the SDK's one rule set
   `ItemSelection` (+ `SelectionBand`) and one look `SelectionChrome` ([S-6620]..[S-6629]); never a selection of its own.
   A desktop icon is one kind, `desktopItem`, with two sources ([S-5600]): a desktop item (a key, the
-  reconcile's) or an own icon (what the Shortcut widget was). Both are in the host's one desktop selection
+  reconcile's) or an own icon (what the Shortcut widget was), which may stand for a **live thing** (`DeskThing`: a drive,
+  a Bluetooth or battery device, a saved Wi-Fi network, a network adapter; [S-21760], [S-23220]; faces in the SDK's
+  `DeskThings`, never a kind of their own; no Wi-Fi call that makes Windows ask for the location). Both are in the host's one desktop selection
   ([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at the desktop's one
   icon size, [S-5593]: a preference the host puts in force, never an icon's own) with the highlight
   behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection

@@ -67,6 +67,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _list = new ItemList(host)
         {
             Opened = _ => Open(),
+            Menu = item => Show(item) is { } line ? [line] : [],
             CanOpen = () => _surface is not { EditMode: true } && !_host.IsPreview,
         };
         _list.GroundsChanged += () => GroundsChanged?.Invoke();
@@ -82,6 +83,10 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
         _frame.Over(_list);
         Children.Add(_frame);
     }
+
+    /// <summary>[S-23223] The line that shows the adapter as a desktop icon; null for a row that is none now.</summary>
+    private Themia.App.Widgets.ItemMenuEntry? Show(Item item)
+        => NetworkAdapterRules.Find(AdapterList.Now(), item.Id) is { } adapter ? DeskThingLines.Show(_host, Themia.Sdk.Devices.DeskThings.Of(adapter)) : null;
 
     /// <inheritdoc />
     public event Action? GroundsChanged;

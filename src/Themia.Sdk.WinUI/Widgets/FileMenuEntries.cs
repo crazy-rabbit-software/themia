@@ -92,6 +92,8 @@ public static class FileMenuEntries
         FileCommand.Properties => (Glyphs.Properties, Str.Folder_Properties.Text()),
         FileCommand.IconProperties => (Glyphs.Properties, Str.Desktop_Menu_Properties.Text()),
         FileCommand.Eject => (Glyphs.Usb, Str.Drives_Eject.Text()),
+        FileCommand.Connect => (Glyphs.Wifi, Str.Desktop_Thing_Connect.Text()),
+        FileCommand.Disconnect => (Glyphs.Wifi, Str.Desktop_Thing_Disconnect.Text()),
         FileCommand.RemoveFromDesktop => (Glyphs.Delete, Str.Desktop_Thing_Remove.Text()),
         FileCommand.EditMode => (Glyphs.Edit, Str.Shell_Menu_EditMode.Text()),
         FileCommand.HideFromView => (Glyphs.Hide, Str.Desktop_HideFromView.Text()),

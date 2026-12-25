@@ -20,8 +20,8 @@ namespace Themia.Widget.DesktopItem;
 /// draws an icon. A widget of it is one of two sources (<see cref="DesktopItemConfig"/>): a desktop item
 /// (a file, folder, link or shell item of the desktop, which the host creates, rewrites and removes as
 /// the desktop changes, [S-5520]) or an own icon (a file, folder, app, web address, Windows location,
-/// Settings page or app layout the user points it at). Add widget's tile makes an own icon; two more
-/// make the icon of a drive and of a device ([S-21766]); the desktop's
+/// Settings page or app layout the user points it at). Add widget's tile makes an own icon; four more
+/// make the icon of a drive, a device, a Wi-Fi network and a network adapter ([S-21766], [S-23223]); the desktop's
 /// items a view lacks are listed beside it ([S-5523]). Its behaviour is SPEC.md beside this file.
 /// </summary>
 public sealed class DesktopItemModule : IWidgetModule
@@ -72,6 +72,10 @@ public sealed class DesktopItemModule : IWidgetModule
             // [S-21766] A drive's and a device's icon: placed, it asks which one on its page.
             Thing("drive", DeskThingKind.Drive, DesktopItemStr.DriveIcon_Label, DesktopItemStr.DriveIcon_Desc, Glyphs.Disk, 2, 6, ["disk", "usb", "stick", "network", "space", "storage"]),
             Thing("device", DeskThingKind.Bluetooth, DesktopItemStr.DeviceIcon_Label, DesktopItemStr.DeviceIcon_Desc, Glyphs.Devices, 1, 4, ["bluetooth", "headphones", "mouse", "keyboard", "controller", "battery"]),
+
+            // [S-23223] A saved Wi-Fi network's and a network adapter's.
+            Thing("wifi", DeskThingKind.Wifi, DesktopItemStr.WifiIcon_Label, DesktopItemStr.WifiIcon_Desc, Glyphs.Wifi, 1, 5, ["wifi", "wireless", "wlan", "network", "ssid", "internet", "hotspot"]),
+            Thing("adapter", DeskThingKind.Adapter, DesktopItemStr.AdapterIcon_Label, DesktopItemStr.AdapterIcon_Desc, Glyphs.Ethernet, 1, 6, ["ethernet", "lan", "vpn", "cable", "adapter", "internet"]),
         ],
     };
 
@@ -84,7 +88,7 @@ public sealed class DesktopItemModule : IWidgetModule
         Keywords = keywords,
         Add = new(AddFolderId.Devices, group, rank),
         Apply = config => ((DesktopItemConfig)config).Thing = new DeskThing { Kind = kind },
-        Holds = config => config is DesktopItemConfig { IsDesktopItem: false, Thing: { } thing } && (thing.Kind == DeskThingKind.Drive) == (kind == DeskThingKind.Drive),
+        Holds = config => config is DesktopItemConfig { IsDesktopItem: false, Thing: { } thing } && (thing.Kind == kind || (thing.IsDevice && kind == DeskThingKind.Bluetooth)),
     };
 
     /// <summary>[S-11204] [S-19951] The one cell of <paramref name="icon"/>'s look for its name lines.</summary>
@@ -97,7 +101,7 @@ public sealed class DesktopItemModule : IWidgetModule
 
     /// <summary>
     /// [S-3719] [S-9509] [S-11204] A desktop item is what the desktop says it is: its one line is how many
-    /// lines its name has. [S-21766] One that stands for a drive or a device: which, and its name. An own icon has every option on the page: what it opens, its name, its icon,
+    /// lines its name has. [S-21766] [S-23223] One that stands for a thing: which, and its name. An own icon has every option on the page: what it opens, its name, its icon,
     /// its name lines and how it opens.
     /// </summary>
     public void MenuLines(WidgetMenuLines menu, Themia.Core.Model.WidgetConfig config)

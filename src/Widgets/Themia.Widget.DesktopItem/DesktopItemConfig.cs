@@ -122,6 +122,8 @@ public sealed class DesktopItemConfig : WidgetConfig, IDesktopItemConfig, ISetup
     {
         null => DesktopItemStr.Shortcut_Setup.Text(),
         DeskThingKind.Drive => DesktopItemStr.DriveIcon_Setup.Text(),
+        DeskThingKind.Wifi => DesktopItemStr.WifiIcon_Setup.Text(),
+        DeskThingKind.Adapter => DesktopItemStr.AdapterIcon_Setup.Text(),
         _ => DesktopItemStr.DeviceIcon_Setup.Text(),
     };
 

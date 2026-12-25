@@ -27,11 +27,12 @@ public enum DeskThingState
 /// <summary>[S-21762] An icon's picture as data: a drive the shell draws (its own icon while it is there, else its kind's stock icon), a device by its kind, else a glyph.</summary>
 /// <param name="Glyph">What stands for it until its picture is in, and for good where it has none.</param>
 /// <param name="Drive">The drive the shell draws; null for a device.</param>
-/// <param name="Device">What the device is; null for a drive.</param>
-public sealed record DeskThingPicture(string Glyph, DriveEntry? Drive = null, DeviceKind? Device = null)
+/// <param name="Device">What the device is; null for any other thing.</param>
+/// <param name="Medium">[S-23224] What a network runs over; null for any other thing.</param>
+public sealed record DeskThingPicture(string Glyph, DriveEntry? Drive = null, DeviceKind? Device = null, AdapterMedium? Medium = null)
 {
     /// <summary>What makes it another picture: a drive's medium and state, never its free space, so a walk that only counted bytes loads no icon.</summary>
-    public string Key => Drive is { } d ? $"{Glyph}|{d.Root}|{d.Label}|{d.Total}|{d.Kind}|{d.Hotplug}|{d.State}" : $"{Glyph}|{Device}";
+    public string Key => Drive is { } d ? $"{Glyph}|{d.Root}|{d.Label}|{d.Total}|{d.Kind}|{d.Hotplug}|{d.State}" : $"{Glyph}|{Device}|{Medium}";
 }
 
 /// <summary>[S-21765] One wording of a thing's answer.</summary>
@@ -87,16 +88,22 @@ public sealed record DeskThingFace(
 /// gives, what opening one opens and by what it is known. Pure: the feeds are the host's, read at the cadence of the same
 /// thing's card.
 /// </summary>
-public static class DeskThings
+public static partial class DeskThings
 {
     /// <summary>[S-21763] Windows' Bluetooth and devices page: where a device is opened. Themia connects none.</summary>
     public const string DevicesPage = "ms-settings:bluetooth";
 
-    /// <summary>[S-21763] What opening <paramref name="thing"/> opens, through the launcher as any own icon's target: a drive's root, the devices page; empty while none is chosen.</summary>
+    /// <summary>[S-21763] What opening <paramref name="thing"/> opens, through the launcher as any own icon's target: a drive's root, the page of Windows its kind is on; empty while none is chosen.</summary>
     public static string Target(DeskThing thing)
     {
         ArgumentNullException.ThrowIfNull(thing);
-        return !thing.Chosen ? string.Empty : thing.Kind == DeskThingKind.Drive ? thing.Id : DevicesPage;
+        return !thing.Chosen ? string.Empty : thing.Kind switch
+        {
+            DeskThingKind.Drive => thing.Id,
+            DeskThingKind.Wifi => WifiPage,
+            DeskThingKind.Adapter => NetworkPage,
+            _ => DevicesPage,
+        };
     }
 
     /// <summary>
@@ -168,12 +175,12 @@ public static class DeskThings
 
         var name = DeviceRules.DisplayName(face.Name);
         var volume = face.Picture.Drive is { } drive ? LastVolume(drive) : (VolumeKind?)null;
-        if (name == thing.Name && volume == thing.Volume && device == thing.Device)
+        if (name == thing.Name && volume == thing.Volume && device == thing.Device && face.Picture.Medium == thing.Medium)
         {
             return false;
         }
 
-        (thing.Name, thing.Volume, thing.Device) = (name, volume, device);
+        (thing.Name, thing.Volume, thing.Device, thing.Medium) = (name, volume, device, face.Picture.Medium);
         return true;
     }
 
@@ -184,6 +191,11 @@ public static class DeskThings
     public static DeskThingPicture Remembered(DeskThing thing)
     {
         ArgumentNullException.ThrowIfNull(thing);
+        if (thing.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter)
+        {
+            return NetworkPicture(thing.Kind == DeskThingKind.Wifi ? AdapterMedium.Wireless : thing.Medium ?? AdapterMedium.Other);
+        }
+
         if (thing.Kind != DeskThingKind.Drive)
         {
             return thing.Chosen ? PictureOf(thing, thing.Device) : new(Glyphs.Devices);
@@ -454,6 +466,12 @@ public static class DeskThings
             var bracket = plain.IndexOf('(', StringComparison.Ordinal);
             return bracket < 0 ? [name, $"{plain} {letter}", $"{letter} {plain}"]
                 : bracket > 0 ? [name, plain[..bracket].TrimEnd() + brackets, letter] : [name, letter];
+        }
+
+        if (thing.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter)
+        {
+            // A network's name is the user's or the router's: no part of it is a maker's.
+            return [name];
         }
 
         var maker = Array.Find(Makers, m => name.Length > m.Length + 1 && name.StartsWith(m + " ", StringComparison.OrdinalIgnoreCase));

@@ -793,6 +793,25 @@ public sealed class DesktopCommandsTests
     }
 
     [Fact]
+    public void S23222_a_networks_icon_opens_windows_page_and_offers_what_can_be_done_now()
+    {
+        var wifi = Thing(DeskThingKind.Wifi, "Home");
+        var adapter = Thing(DeskThingKind.Adapter, "{id}");
+        Assert.Equal((DeskIconKind.OwnWifi, "Home", "ms-settings:network-wifi"), (wifi.Kind, wifi.Value, wifi.Target));
+        Assert.Equal((DeskIconKind.OwnAdapter, "ms-settings:network-status"), (adapter.Kind, adapter.Target));
+
+        List<FileCommand> Commands(DeskIcon icon, bool connect, bool disconnect)
+            => [.. Menu([icon], AllOn with { CanConnect = connect, CanDisconnect = disconnect }).Lines.Select(l => l.Command)];
+        Assert.Contains(FileCommand.Connect, Commands(wifi, true, false));
+        Assert.Contains(FileCommand.Disconnect, Commands(wifi, false, true));
+        Assert.Empty(Commands(wifi, false, false).Intersect([FileCommand.Connect, FileCommand.Disconnect]));
+        Assert.Empty(Commands(adapter, true, true).Intersect([FileCommand.Connect, FileCommand.Disconnect]));
+        Assert.All(new[] { wifi, adapter }, icon => Assert.Contains(FileCommand.RemoveFromDesktop, Commands(icon, false, false)));
+        Assert.All(new[] { wifi, adapter }, icon => Assert.DoesNotContain(FileCommand.Delete, Commands(icon, false, false)));
+        Assert.Empty(DesktopCommands.Delete([wifi, adapter]).Files);
+    }
+
+    [Fact]
     public void S21763_deleting_a_drives_and_a_devices_icon_touches_no_file()
     {
         var delete = DesktopCommands.Delete([Thing(DeskThingKind.Drive, @"E:\"), Thing(DeskThingKind.Bluetooth, "endpoint")]);

@@ -310,7 +310,8 @@ icon's checks and tooltip), `.Icon.cs`, `.Drop.cs` and `.Links.cs`, `DesktopItem
 
 ## An icon that stands for a drive or a device
 
-What it is, what it says and how it is drawn is the root's ([S-21760]..[S-21777]); here are its page and its tiles.
+What it is, what it says and how it is drawn is the root's ([S-21760]..[S-21777], a network's [S-23220]..[S-23224] with its page and tiles);
+here are the page and the tiles of a drive's and a device's.
 
 - **[S-21764]** **A drive's or a device's icon ([S-21760]) has as settings the thing, the name and, for a device, a picture**
   (seven, or Automatic: by what its list says it is), the way out where Windows does not know the type. It has no name lines of its own: its second line is the fact's. Tests

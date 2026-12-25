@@ -89,6 +89,6 @@ internal sealed partial class DesktopItemView
         }
     }
 
-    /// <summary>[S-21775] The device drawn, by what it is or the picture the user chose; null for a drive and an icon that waits.</summary>
-    private DeviceKind? DeviceDrawn => _face is { State: not DeskThingState.Waiting, Picture.Device: { } kind } ? kind : null;
+    /// <summary>[S-21775] [S-23224] The drawn picture of a device or a network; null for a drive and an icon that waits.</summary>
+    private DeskThingPicture? Drawn => _face is { State: not DeskThingState.Waiting } face && ThingPictures.IsDrawn(face.Picture) ? face.Picture : null;
 }
