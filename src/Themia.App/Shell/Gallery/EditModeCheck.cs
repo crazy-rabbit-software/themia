@@ -62,8 +62,11 @@ internal static class EditModeCheck
             var stand = desk;
             var host = desk.Host;
             var surface = desk.Add(StandInDesktop.Display(DisplayId, StandInDesktop.OffScreen(1920, 1080)));
+            state.ShowViewOn(DisplayId + "-2", state.Views[1].Id);
+            var other = desk.Add(StandInDesktop.Display(DisplayId + "-2", StandInDesktop.OffScreen(1920, 1080, left: -2000)));
             desk.UseCheckButton(static () => false);
-            desk.Show();
+            desk.Show(other);
+            desk.Show(surface);
             await stand.ReadyAsync("the surface").ConfigureAwait(true);
 
             WidgetInstance Clock(double x, double y) => WidgetInstance.Create(new WidgetId("clock"), new FracRect(x, y, 0.14, 0.16));
@@ -121,6 +124,50 @@ internal static class EditModeCheck
             report.Expect(host.Selection.Ids.Contains(b.Id) && !surface.SelectionPageOpen, "a click on another widget selects it and closes them");
             surface.ClickForCheck(Card(b));
             report.Expect(surface.SelectionPageOpen, "and again opens that one's");
+
+            // [S-23751] The galleries close on a press outside them, which does what it does elsewhere.
+            var outside = new Point(root.ActualWidth * 0.02, root.ActualHeight * 0.7);
+            foreach (var (name, open) in new (string, Action)[]
+            {
+                ("the widget gallery", surface.OpenWidgetGallery),
+                ("the icon gallery", () => surface.OpenIconGallery()),
+                ("Not on view", () => surface.OpenIconGallery(DesktopWindow.NotOnViewTab)),
+            })
+            {
+                async Task Opened()
+                {
+                    open();
+                    await stand.ReadyAsync(name).ConfigureAwait(true);
+                }
+
+                await Opened().ConfigureAwait(true);
+                surface.PressGalleryForCheck();
+                report.Expect(surface.DebugGallery is not null, $"{name}: a press on it leaves it open");
+                surface.PressEmptyForCheck(outside);
+                report.Expect(surface.DebugGallery is null, $"{name}: a click on empty desktop closes it");
+                await Opened().ConfigureAwait(true);
+                host.Select(null);
+                surface.ClickForCheck(Card(a));
+                report.Expect(surface.DebugGallery is null && !surface.SelectionPageOpen && host.Selection.Ids.Contains(a.Id), $"{name}: a click on a widget selects it and closes it");
+                await Opened().ConfigureAwait(true);
+                surface.ClickForCheck(Card(a));
+                report.Expect(surface.DebugGallery is null && surface.SelectionPageOpen, $"{name}: a click on the selected widget opens its settings in its place");
+                await Opened().ConfigureAwait(true);
+                other.PressEmptyForCheck(outside);
+                report.Expect(surface.DebugGallery is null, $"{name}: a click on the other display closes it");
+            }
+
+            // [S-23752] What is dragged to Not on view, or lassoed for it, leaves it open.
+            surface.OpenIconGallery(DesktopWindow.NotOnViewTab);
+            await stand.ReadyAsync("Not on view").ConfigureAwait(true);
+            surface.PressEmptyForCheck(outside, dx: 60);
+            report.Expect(surface.DebugGallery is not null, "Not on view: a lasso leaves it open");
+            surface.ClickForCheck(Card(c), dy: 40);
+            report.Expect(surface.DebugGallery is not null, "Not on view: a drag on the desktop leaves it open");
+            surface.PressEmptyForCheck(outside);
+            host.Select(b.Id);
+            surface.ClickForCheck(Card(b));
+            await stand.ReadyAsync("the galleries closed").ConfigureAwait(true);
 
             // Moved with its settings open.
             surface.BeginMove(Card(b));

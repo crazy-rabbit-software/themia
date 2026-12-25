@@ -459,7 +459,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   the widget gallery, [S-16728]), Add icon (the icon gallery, [S-23460]), Done. Each entry opens
   its own flyout hung from it by a beak (580 wide, at most 70 % of the work area, Windows' ground and cards,
   never the widgets' look), one at a time; the icon gallery's Not on view tab takes desktop icons moved onto it off the view
-  (`UnplacedItems.Unplace`, [S-13713]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
+  (`UnplacedItems.Unplace`, [S-13713]). A click away closes every one of them, the galleries too ([S-23751]); on Not on view only
+  a click does, never a drag ([S-23752]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
   `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`. **One setting, one level** ([S-3590]..[S-3592]): a setting
   is a widget's (its page), a view's (Views), a display's (Display) or Themia's (General, Accounts,
   Appearance), and that page alone sets it; a lower level that follows it just follows it: no copy and no

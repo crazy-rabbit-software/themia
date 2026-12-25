@@ -63,7 +63,7 @@ internal static partial class DeskSelectCheck
         with one icon's box entering first (<out>.move-several-first.png / -first-via.png / -first-in.png) [S-16461] [S-16463],
         an icon placed from the Unplaced page
         (<out>.place-icon.png) [S-13708], icons moved onto the open Unplaced icons page and dragged back off it
-        (<out>.unplace-fence.png / .unplace-free.png) [S-13713] [S-13715]; <out>.png the surface at the end;
+        (<out>.unplace-fence.png / .unplace-free.png) [S-13713] [S-23752]; <out>.png the surface at the end;
         an item moved inside the fence, one held over it and one taken out and given up, on a Card and Transparent: the others make
         room while it is held, it wears what it is over, the drop changes nothing on screen (<out>.glide-<kind>-<ground>.png /
         .reorder-... / .style-...) [S-20220] [S-20222] [S-20223]; Escape's answer to a held move [S-20221]; one let go in the
@@ -653,8 +653,8 @@ internal static partial class DeskSelectCheck
                     report.Fail("an icon placed from the page: no placement began");
                 }
 
-                // [S-13713] [S-13715] The Not on view page open in edit mode stays open beside the desktop (owner, 2026-11-21: "it
-                // should not close when i click outside of it, that way it should also be possible to move desktop icons back to it"):
+                // [S-13713] [S-23752] The Not on view page open in edit mode stays open while icons are dragged onto it (owner,
+                // 2026-11-21: "that way it should also be possible to move desktop icons back to it"):
                 // a desktop item selected and moved onto it leaves the view, the page lit and the move's picture over it while it is
                 // there, the page still open after (no page of the selection's over it); dragged off the page onto the free desktop it
                 // is placed there again. twinP out of the fence it stands in, then twinU from the free desktop (drawn mid-drop:

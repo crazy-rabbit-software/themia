@@ -157,7 +157,7 @@ internal sealed partial class DesktopWindow
         }
         else
         {
-            OpenSelectionPage(focus);
+            OpenSelectionPage(focus, asked: true);
         }
     }
 

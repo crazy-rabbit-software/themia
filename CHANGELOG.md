@@ -188,6 +188,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Fixed
 
+- A click outside Add widget or Add icon closes it.
 - On a transparent background, gauges and progress bars start right under their title.
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.
 - Switching views no longer uses a little more memory each time when a view has a folder, recent files or a small music widget.

@@ -379,6 +379,7 @@ internal sealed partial class DesktopWindow
 
         if (_host.Placing is not null)
         {
+            _pressPlaced = true;
             if (point.Properties.IsLeftButtonPressed)
             {
                 // Dropped where the click is, not where the last move put the ghost: the two differ

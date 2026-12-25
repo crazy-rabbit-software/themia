@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-2325]..[S-2327] [S-11707] [S-13715] [S-14910] The edit bar's one open flyout, as one value.</summary>
+/// <summary>[S-2325]..[S-2327] [S-11707] [S-14910] [S-23751] The edit bar's one open flyout, as one value.</summary>
 public sealed class OpenFlyoutTests
 {
     [Fact]
@@ -34,25 +34,35 @@ public sealed class OpenFlyoutTests
     }
 
     [Fact]
-    public void S13715_the_unplaced_icons_page_is_its_own_flyout_that_stays_open()
+    public void S23751_a_press_outside_closes_every_flyout_the_galleries_too()
     {
-        var unplaced = OpenFlyout.Of(SettingsPageId.DesktopItems);
+        // Owner, 2026-12-25: "the add icon and add widget popups dont close when i click away".
+        OpenFlyout[] all = [OpenFlyout.Gallery, OpenFlyout.Icons, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
+        foreach (var onWidget in new[] { false, true })
+        {
+            Assert.All(all, open => Assert.Equal(OutsidePress.Closes, open.PressedOutside(onWidget, takesIcons: false)));
+            Assert.Equal(OutsidePress.Stays, OpenFlyout.None.PressedOutside(onWidget, takesIcons: false));
+        }
 
-        Assert.Same(OpenFlyout.Unplaced, unplaced);
-        Assert.Equal(SettingsPageId.DesktopItems, unplaced.PageId);
-        Assert.True(unplaced.StaysOpen);
-        Assert.False(OpenFlyout.Of(SettingsPageId.Appearance).StaysOpen);
-        Assert.False(OpenFlyout.Selection.StaysOpen);
+        // [S-23592] A widget's click opens and closes the selection's page itself.
+        Assert.Equal(OutsidePress.Closes, OpenFlyout.Selection.PressedOutside(onWidget: false, takesIcons: false));
+        Assert.Equal(OutsidePress.Stays, OpenFlyout.Selection.PressedOutside(onWidget: true, takesIcons: false));
     }
 
     [Fact]
-    public void S23425_the_selections_entry_opens_its_page_over_the_gallery_and_every_page_and_by_itself_over_neither_of_the_two_that_stay()
+    public void S23752_not_on_view_waits_for_the_release_as_icons_are_dragged_onto_it()
     {
-        OpenFlyout[] all = [OpenFlyout.None, OpenFlyout.Selection, OpenFlyout.Gallery, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
+        Assert.Equal(OutsidePress.ClosesOnClick, OpenFlyout.Icons.PressedOutside(onWidget: true, takesIcons: true));
+        Assert.Equal(OutsidePress.ClosesOnClick, OpenFlyout.Icons.PressedOutside(onWidget: false, takesIcons: true));
+    }
+
+    [Fact]
+    public void S23425_the_selections_entry_opens_its_page_over_a_gallery_and_every_page_and_by_itself_over_no_gallery()
+    {
+        OpenFlyout[] all = [OpenFlyout.None, OpenFlyout.Selection, OpenFlyout.Gallery, OpenFlyout.Icons, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
 
         Assert.All(all, open => Assert.True(SelectionPage.MayReplace(open, asked: true)));
-        Assert.Equal(all.Where(open => open.IsGallery || open.IsIcons || open.StaysOpen), all.Where(open => !SelectionPage.MayReplace(open, asked: false)));
-        Assert.False(SelectionPage.MayReplace(OpenFlyout.Icons, asked: false));
+        Assert.Equal(all.Where(open => open.IsGallery || open.IsIcons), all.Where(open => !SelectionPage.MayReplace(open, asked: false)));
     }
 
     [Fact]

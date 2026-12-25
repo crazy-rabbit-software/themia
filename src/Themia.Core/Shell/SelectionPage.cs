@@ -115,12 +115,12 @@ public static class SelectionPage
     /// <summary>
     /// [S-23425] Whether the selection's page may take the place of <paramref name="open"/>, the bar's open flyout. Its entry
     /// pressed (<paramref name="asked"/>): always, as every other entry's page does. On its own, never over the widget or the icon gallery
-    /// ([S-14916]: widgets dropped off it land selected under it) nor over a page that stays open ([S-13715]).
+    /// ([S-14916]: widgets dropped off it land selected under it).
     /// </summary>
     public static bool MayReplace(OpenFlyout open, bool asked)
     {
         ArgumentNullException.ThrowIfNull(open);
-        return asked || !(open.IsGallery || open.IsIcons || open.StaysOpen);
+        return asked || !(open.IsGallery || open.IsIcons);
     }
 
     /// <summary>

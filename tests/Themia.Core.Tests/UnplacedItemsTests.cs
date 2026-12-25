@@ -269,16 +269,6 @@ public sealed class UnplacedItemsTests
         Assert.Equal(["a.txt"], Names(UnplacedItems.Of(home, more)));
     }
 
-    [Fact]
-    public void S13715_the_unplaced_icons_page_alone_stays_open_under_a_press_outside_it()
-    {
-        // Owner, 2026-11-21: "it should not close when i click outside of it, that way it should also be possible to move desktop
-        // icons back to it".
-        Assert.True(SettingsPages.StaysOpen(SettingsPageId.DesktopItems));
-        Assert.All(Enum.GetValues<SettingsPageId>().Where(p => p != SettingsPageId.DesktopItems), p => Assert.False(SettingsPages.StaysOpen(p)));
-        Assert.False(SettingsPages.StaysOpen(null));
-    }
-
     private sealed class OtherConfig : WidgetConfig
     {
         public override WidgetConfig Clone() => new OtherConfig();
