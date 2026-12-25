@@ -127,11 +127,11 @@ internal sealed class Backdrop
     /// <summary>
     /// [S-16563] The display's wallpaper as the desktop shows it (its fit and position, Windows' colour round it), at the
     /// display's own pixels and never blurred: what the widget gallery's well shows, read when asked (off the UI thread) and
-    /// kept by the asker alone. Null for none.
+    /// kept by the asker alone. Null for none. [S-23465] A small picture asks for one pixel in <paramref name="downscale"/>.
     /// </summary>
-    public async Task<ImageSource?> PlainAsync(CancellationToken cancel)
+    public async Task<ImageSource?> PlainAsync(CancellationToken cancel, int downscale = 1)
     {
-        var placed = await Task.Run(() => _owner.Source.PictureAsync(Display, 1, cancel), cancel).ConfigureAwait(true);
+        var placed = await Task.Run(() => _owner.Source.PictureAsync(Display, downscale, cancel), cancel).ConfigureAwait(true);
         return placed is null || cancel.IsCancellationRequested ? null : ToBitmap(placed);
     }
 

@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 using Themia.App.Widgets;
 using Themia.Core.Settings;
 using Themia.Sdk.Kit;
@@ -9,21 +10,34 @@ using Themia.Sdk.WinUI.Kit;
 
 namespace Themia.App.Shell;
 
-/// <summary>[S-22971] Things picked by their pictures (<see cref="SettingsTiles"/>): each a button, a small desktop with a card per widget over its name.</summary>
+/// <summary>
+/// [S-22971] [S-23465] Things picked by their pictures (<see cref="SettingsTiles"/>), two across: each a button, a small desktop
+/// with its real widgets (<see cref="ViewPictures"/>, its glyph until they are drawn) over its name.
+/// </summary>
 internal sealed partial class PictureTiles : Grid
 {
-    private const int Across = 4;
+    private const int Across = 2;
 
     /// <summary>A desktop's height for its width.</summary>
     private const double Tall = 9.0 / 16;
 
-    public PictureTiles(IReadOnlyList<SettingsTile> tiles)
+    private readonly List<(string Id, Action<ImageSource> Ready)> _pictures = [];
+    private readonly ViewPictures _drawn;
+    private bool _asked;
+
+    public PictureTiles(IReadOnlyList<SettingsTile> tiles, Backdrop? desk)
     {
+        ArgumentNullException.ThrowIfNull(tiles);
         (ColumnSpacing, RowSpacing) = (Fluent.Space2, Fluent.Space2);
         for (var i = 0; i < Across; i++)
         {
             ColumnDefinitions.Add(new ColumnDefinition());
         }
+
+        // The views stand here while they are drawn: laid out, never seen.
+        var stage = new Canvas { IsHitTestVisible = false, Clip = new RectangleGeometry() };
+        Children.Add(stage);
+        _drawn = new ViewPictures(stage, desk);
 
         for (var i = 0; i < tiles.Count; i++)
         {
@@ -37,17 +51,50 @@ internal sealed partial class PictureTiles : Grid
             SetRow(one, i / Across);
             Children.Add(one);
         }
+
+        SizeChanged += (_, e) => Draw(e.NewSize.Width);
+        Unloaded += (_, _) => _drawn.Stop();
     }
 
-    private static Button One(SettingsTile tile)
+    /// <summary>The pictures, asked for once the tiles have their width.</summary>
+    private void Draw(double width)
     {
-        var name = Fluent.Text(FamilyType.Caption, "TextFillColorPrimaryBrush");
+        if (_asked || width < 1)
+        {
+            return;
+        }
+
+        _asked = true;
+        _ = _drawn.ShowAsync(_pictures, (width - ((Across - 1) * ColumnSpacing)) / Across);
+    }
+
+    private Button One(SettingsTile tile)
+    {
+        var picture = new Border
+        {
+            Background = ShellBrush.Of(ShellRole.CardSecondary),
+            BorderBrush = ShellBrush.Of(ShellRole.CardStroke),
+            BorderThickness = new Thickness(FamilyShape.Hairline),
+            CornerRadius = new CornerRadius(ShellMetrics.Page.CardRadius),
+            Child = new FontIcon { Glyph = tile.Glyph, FontSize = Fluent.IconSize, Foreground = Family.Brush(ColourRole.TextSecondary) },
+        };
+        picture.SizeChanged += (_, e) => picture.Height = Math.Round(e.NewSize.Width * Tall);
+        if (tile.Picture is { } id)
+        {
+            _pictures.Add((id, image =>
+            {
+                picture.Child = null;
+                picture.Background = new ImageBrush { ImageSource = image, Stretch = Stretch.UniformToFill };
+            }));
+        }
+
+        var name = Fluent.Text(FamilyType.Body, "TextFillColorPrimaryBrush");
         name.Text = tile.Text;
         name.TextTrimming = TextTrimming.CharacterEllipsis;
         name.HorizontalAlignment = HorizontalAlignment.Center;
         var button = new Button
         {
-            Content = new StackPanel { Spacing = Fluent.Space1, Children = { new Picture(tile), name } },
+            Content = new StackPanel { Spacing = Fluent.Space1, Children = { picture, name } },
             Padding = new Thickness(Fluent.Space1),
             HorizontalAlignment = HorizontalAlignment.Stretch,
             HorizontalContentAlignment = HorizontalAlignment.Stretch,
@@ -59,71 +106,5 @@ internal sealed partial class PictureTiles : Grid
         ToolTipService.SetToolTip(button, tile.About);
         button.Click += (_, _) => RowFrame.Do(tile.Run);
         return button;
-    }
-
-    /// <summary>The small desktop, drawn for the width it is given.</summary>
-    private sealed partial class Picture : Grid
-    {
-        private readonly Canvas _desk = new();
-        private readonly SettingsTile _tile;
-
-        public Picture(SettingsTile tile)
-        {
-            _tile = tile;
-            Background = ShellBrush.Of(ShellRole.CardSecondary);
-            BorderBrush = ShellBrush.Of(ShellRole.CardStroke);
-            BorderThickness = new Thickness(FamilyShape.Hairline);
-            CornerRadius = new CornerRadius(ShellMetrics.Page.CardRadius);
-            Children.Add(_desk);
-            SizeChanged += (_, e) => Draw(Math.Floor(e.NewSize.Width));
-        }
-
-        private void Draw(double width)
-        {
-            var height = Math.Round(width * Tall);
-            if (width < 1 || Height.Equals(height))
-            {
-                return;
-            }
-
-            Height = height;
-            _desk.Children.Clear();
-            var (across, down) = (width - (2 * FamilyShape.Hairline), height - (2 * FamilyShape.Hairline));
-            if (_tile.Boxes.Count == 0)
-            {
-                Put(Icon(_tile.Glyph, Fluent.IconSize), 0, 0, across, down);
-                return;
-            }
-
-            foreach (var box in _tile.Boxes)
-            {
-                // Whole pixels, a hair apart, so a column of widgets reads as its widgets.
-                var (left, top) = (Math.Round(box.X * across), Math.Round(box.Y * down));
-                var (right, foot) = (Math.Round((box.X + box.Width) * across), Math.Round((box.Y + box.Height) * down));
-                var (w, h) = (Math.Max(1, right - left - 1), Math.Max(1, foot - top - 1));
-                Put(new Border
-                {
-                    Background = Family.Brush(ColourRole.Accent),
-                    CornerRadius = new CornerRadius(ShellMetrics.Inline.SwatchRadius),
-                }, left, top, w, h);
-            }
-        }
-
-        private static FontIcon Icon(string glyph, double size) => new()
-        {
-            Glyph = glyph,
-            FontSize = size,
-            Foreground = Family.Brush(ColourRole.TextSecondary),
-            HorizontalAlignment = HorizontalAlignment.Center,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-
-        private void Put(FrameworkElement part, double x, double y, double width, double height)
-        {
-            var held = new Grid { Width = width, Height = height, Children = { part } };
-            Canvas.SetLeft(held, x);
-            Canvas.SetTop(held, y);
-            _desk.Children.Add(held);
-        }
     }
 }

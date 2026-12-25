@@ -249,7 +249,7 @@ public sealed class ViewsMenuTests
         var tile = Assert.IsType<SettingsTiles>(Assert.Single(add.Lines)).Tiles[0];
 
         Assert.Equal((ViewsMenu.Keys.Start("empty"), Str.ViewTemplates_Empty.Text()), (tile.Key, tile.Text));
-        Assert.Empty(tile.Boxes);
+        Assert.Null(tile.Picture);
         tile.Run();
 
         Assert.Equal(["add empty"], host.Log);

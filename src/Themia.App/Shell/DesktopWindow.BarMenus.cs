@@ -84,7 +84,7 @@ internal sealed partial class DesktopWindow
             SettingsPageId.General => () => PageRows.Of(SettingsPages.General(settings)),
             SettingsPageId.Accounts => () => PageRows.Of(SettingsPages.Accounts(settings)),
             SettingsPageId.Display => () => PageRows.Of(SettingsPages.Display(display)),
-            SettingsPageId.Views => () => PageRows.Of(SettingsPages.Views(views)),
+            SettingsPageId.Views => () => PageRows.Of(SettingsPages.Views(views), desk: Backdrop),
 
             // [S-2311] Its preview: this display's wallpaper and real cards in the design as it stands; [S-2364] kept.
             _ => () => PageRows.Of(SettingsPages.Appearance(settings), KeptPreview),

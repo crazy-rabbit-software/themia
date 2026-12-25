@@ -81,22 +81,12 @@ public static class ViewsMenu
         return lines;
     }
 
-    /// <summary>[S-22971] What a new view may start as: empty, or one of the prefilled ones, each by its picture on a full-HD desktop.</summary>
+    /// <summary>[S-22971] What a new view may start as: empty, or one of the prefilled ones, each by its picture ([S-23465]).</summary>
     private static SettingsTiles New(IViewsMenuHost host) => new(Keys.New,
     [
-        new SettingsTile(Keys.Start("empty"), Str.ViewTemplates_Empty.Text(), Str.ViewTemplates_EmptyAbout.Text(), Glyphs.Add, [], () => host.Add(null)),
-        .. ViewTemplates.Offered().Select(t => new SettingsTile(Keys.Start(t.Id), t.Name.Text(), t.About.Text(), t.Glyph, Picture(t), () => host.Add(t))),
+        new SettingsTile(Keys.Start("empty"), Str.ViewTemplates_Empty.Text(), Str.ViewTemplates_EmptyAbout.Text(), Glyphs.Add, null, () => host.Add(null)),
+        .. ViewTemplates.Offered().Select(t => new SettingsTile(Keys.Start(t.Id), t.Name.Text(), t.About.Text(), t.Glyph, t.Id, () => host.Add(t))),
     ]);
-
-    private static IReadOnlyList<SettingsTileBox> Picture(ViewTemplate template)
-    {
-        var desk = new ScaleScreen(new GridSpace(144, 81), new GridSpace(144, 81));
-        return
-        [
-            .. ViewTemplates.Laid(template, desk).Select(one => new SettingsTileBox(
-                (double)one.Box.X / desk.Grid.Cols, (double)one.Box.Y / desk.Grid.Rows, (double)one.Box.W / desk.Grid.Cols, (double)one.Box.H / desk.Grid.Rows)),
-        ];
-    }
 
     /// <summary>
     /// [S-2313] One view's card: its head (mark, name, where it is shown and its widgets, Show on this display, Duplicate and
