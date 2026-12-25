@@ -38,6 +38,53 @@ internal static class TimeButtons
         return button;
     }
 
+    /// <summary>
+    /// [S-23301] The control a title bar holds at its end, running what <paramref name="press"/> runs: the family's switch, else the title bars' own button
+    /// (<see cref="ToolLine.Button"/>, as a list's tools). It keeps its place before the name does.
+    /// </summary>
+    public static FrameworkElement InBar(TimeAction action, Action press)
+    {
+        if (action.On is null)
+        {
+            var parts = new LineParts { NameGivesWayFirst = true };
+            parts.Add(LinePartKind.Button, ToolLine.Button(action.Glyph, action.Name, press));
+            return parts;
+        }
+
+        // A click beside the knob is the switch's all the same, never the bar's own.
+        var held = new Border
+        {
+            Child = Switch(action, press),
+            Height = TimeFrameLayout.SwitchHeight,
+            Margin = new Thickness(FamilySpace.S2, 0, 0, 0),
+            Background = Family.Brush(ColourRole.Clear),
+        };
+        held.Tapped += (_, e) => e.Handled = true;
+        held.DoubleTapped += (_, e) => e.Handled = true;
+        return held;
+    }
+
+    /// <summary>What <paramref name="action"/> says now, on the title bar's control made for it.</summary>
+    public static void TellInBar(FrameworkElement control, TimeAction action)
+    {
+        switch (control)
+        {
+            case Border { Child: ToggleSwitch toggle }:
+                Turn(toggle, action);
+                Name(toggle, action.Name);
+                break;
+            case LineParts parts when parts.Children[0] is Border { Child: FontIcon icon } button:
+                if (icon.Glyph != action.Glyph)
+                {
+                    icon.Glyph = action.Glyph;
+                }
+
+                ToolLine.SetEnabled(button, action.Enabled, ColourRole.TextSecondary);
+                Name(button, action.Name);
+                break;
+        }
+    }
+
     /// <summary>The family's switch, laid out as its track alone.</summary>
     private static ToggleSwitch Switch(TimeAction action, Action press)
     {
@@ -73,13 +120,7 @@ internal static class TimeButtons
         switch (element)
         {
             case ToggleSwitch toggle:
-                toggle.Tag = action.On == true;
-                toggle.IsEnabled = action.Enabled;
-                if (toggle.IsOn != (action.On == true))
-                {
-                    toggle.IsOn = action.On == true;
-                }
-
+                Turn(toggle, action);
                 break;
 
             case Button button:
@@ -94,10 +135,25 @@ internal static class TimeButtons
                 break;
         }
 
-        if (AutomationProperties.GetName(element) != action.Name)
+        Name(element, action.Name);
+    }
+
+    private static void Turn(ToggleSwitch toggle, TimeAction action)
+    {
+        toggle.Tag = action.On == true;
+        toggle.IsEnabled = action.Enabled;
+        if (toggle.IsOn != (action.On == true))
         {
-            ToolTipService.SetToolTip(element, action.Name);
-            AutomationProperties.SetName(element, action.Name);
+            toggle.IsOn = action.On == true;
+        }
+    }
+
+    private static void Name(FrameworkElement element, string name)
+    {
+        if (AutomationProperties.GetName(element) != name)
+        {
+            ToolTipService.SetToolTip(element, name);
+            AutomationProperties.SetName(element, name);
         }
     }
 

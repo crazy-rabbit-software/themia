@@ -498,6 +498,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
     }
 
+    /// <summary>
+    /// [S-23302] Whether the kind's own part stays while the widget is rolled up: one that acts on the widget itself (an alarm's switch, a session's Start),
+    /// where a list's tools act on what is not there. False: it goes with the body.
+    /// </summary>
+    public bool TrailStays { get; init; }
+
     /// <summary>[S-18800] The row's height: the kind's head band (whole grid cells), a fence's its display's title rows.</summary>
     public double Band
     {
@@ -606,7 +612,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             _rolled = value;
             _chevron.Visibility = value is null ? Visibility.Collapsed : Visibility.Visible;
             _chevron.Glyph = value == true ? Glyphs.ChevronDown : Glyphs.ChevronUp;
-            _trail.Visibility = value == true ? Visibility.Collapsed : Visibility.Visible;
+            _trail.Visibility = value == true && !TrailStays ? Visibility.Collapsed : Visibility.Visible;
             Divide();
             DrawOverview();
             InvalidateMeasure();
@@ -1310,6 +1316,9 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var free = availableSize.Width - Padding.Left - Padding.Right - LeadRoom - search - tail.Right - chevron;
         if (double.IsFinite(free))
         {
+            // [S-23302] A part that stays while the widget is rolled up has its room before the overview.
+            free -= _rolled == true && PartsStand ? _trail.DesiredSize.Width : 0;
+
             // [S-22490] A title that is gone leaves an overview in words where it is; another stands as the mark in the row's middle.
             var marks = Marks(line);
             Shown(_mark, marks);

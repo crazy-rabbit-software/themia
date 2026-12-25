@@ -50,6 +50,14 @@ public sealed class FocusSessionCardTests
     }
 
     [Fact]
+    public void S23304_start_and_end_belong_in_the_title_bar_and_nothing_of_windows_own_session_does()
+    {
+        Assert.Equal(Glyphs.Play, Shown(Idle).BarAction?.Glyph);
+        Assert.Equal(Glyphs.Stop, Shown(Running(ToggleReading.Of(true))).BarAction?.Glyph);
+        Assert.Null(Shown(Idle with { WindowsFocus = true }).BarAction);
+    }
+
+    [Fact]
     public void S21572_do_not_disturb_refused_is_a_warning_at_the_line_and_nothing_else_is()
     {
         var shown = Shown(Running(ToggleReading.Blocked(ToggleBlock.NoSwitch)));

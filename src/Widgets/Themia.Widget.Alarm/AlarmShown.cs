@@ -39,7 +39,7 @@ public static class AlarmShown
     private static DateTime Wall(DateTime utc, TimeZoneInfo zone) => TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), zone);
 
     private static TimeAction Switch(Locale locale, string name, bool on, AlarmActs acts)
-        => new(Bell, (on ? AlarmStr.Alarm_SwitchOff : AlarmStr.Alarm_SwitchOn).Format(locale, ("name", name)), acts.Toggle) { On = on };
+        => new(Bell, (on ? AlarmStr.Alarm_SwitchOff : AlarmStr.Alarm_SwitchOn).Format(locale, ("name", name)), acts.Toggle) { On = on, InBar = true };
 
     private static TimeShown Set(Locale locale, AlarmPlan plan, string name, string time, DateTime next, DateTime utc, TimeZoneInfo zone, DayOfWeek first)
     {

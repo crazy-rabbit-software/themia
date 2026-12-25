@@ -14,7 +14,7 @@ public static class FocusSessionCard
 {
     /// <summary>[S-21575] Its one button: Start or End.</summary>
     public static TimeAction Button(Locale locale, FocusSessionPlan plan, Action toggle)
-        => new(plan.Running ? Glyphs.Stop : Glyphs.Play, (plan.Running ? FocusSessionStr.Panels_Focus_End : FocusSessionStr.Panels_Focus_Start).Text(locale), toggle) { Main = true };
+        => new(plan.Running ? Glyphs.Stop : Glyphs.Play, (plan.Running ? FocusSessionStr.Panels_Focus_End : FocusSessionStr.Panels_Focus_Start).Text(locale), toggle) { Main = true, InBar = true };
 
     /// <summary>What the card shows.</summary>
     public static TimeShown Shown(Locale locale, FocusSessionPlan plan, TimeZoneInfo zone, Action toggle)
