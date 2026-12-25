@@ -66,10 +66,9 @@ public sealed record HabitCheckPlan(IReadOnlyList<GraphBox> Cells, double Side, 
             {
                 var columns = (int)Math.Ceiling((double)shown / best.Lines);
                 var (cell, line) = (wide / columns, high / best.Lines);
-                
-                // A last line with fewer stands in the middle.
-                double Start(int row) => (wide - (Math.Min(columns, shown - (row * columns)) * cell)) / 2;
-                return new([.. Enumerable.Range(0, shown).Select(i => new GraphBox(inset + Start(i / columns) + (i % columns * cell), inset + (i / columns * line), cell, line))], best.Side, best.Named);
+
+                // A last line with fewer begins under the first check (WR-210).
+                return new([.. Enumerable.Range(0, shown).Select(i => new GraphBox(inset + (i % columns * cell), inset + (i / columns * line), cell, line))], best.Side, best.Named);
             }
         }
 

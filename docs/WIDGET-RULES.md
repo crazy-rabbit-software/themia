@@ -917,6 +917,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   example)", then, choosing from the drawings: "Build these layouts. Habit tracker: 1 List, 3 Week, 4 Run, 8 Big checks; Habit history: 1 Squares, 3 A row per
   habit, 5 Dots, 7 Blocks per day; Screen time: 1 7 days, 3 Bar against usual, 4 Gauge against usual, 5 7 days and usual line, 6 30 days, 11 Days split by app;
   Screen time apps: 2 Icons and bars, 3 Columns, 5 Icon, name, time, 8 One split bar, 9 Split gauge, 11 Areas". The first of each is a new card's.
+  On seeing them built: "show different screentime apps in different colors. based on their app icon", "dont center habits in the grid if there are only 5 to
+  display", "other than that i think they look good".
 - **WR-197 The timers look like the system widgets.** 2026-12-25, the owner's picks from pictures: "Alarm: Week with day names; Countdown: Bar alone;
   Stopwatch: Lap bars, buttons above; Pomodoro: Buttons above the bar; Focus session: Button above the bar". Meaning: WR-176..WR-190 hold for the
   alarm, the countdown, the stopwatch, the pomodoro and the focus session: the title bar says the name and the time, one line with the buttons stands

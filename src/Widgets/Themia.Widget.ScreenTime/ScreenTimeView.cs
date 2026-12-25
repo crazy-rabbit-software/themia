@@ -32,6 +32,9 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
     private readonly ScreenTimeFeed _feed;
 
     private readonly MeterFrame _frame;
+
+    /// <summary>[S-22691] The apps' colours, from their icons.</summary>
+    private readonly ScreenTimeColours _colours;
     private IWidgetSurface? _surface;
     private ScreenTimeConfig _config = new();
 
@@ -45,6 +48,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
 
         // [S-11928] A day selected on the view (a calendar's click) is the day shown.
         _wiring.FollowSelectedDay(LinkTopics.SelectedDate, static () => ScreenTimePeriod.Day);
+        _colours = new ScreenTimeColours(this, Render);
         _frame = new MeterFrame(host, () => _followed is { } app ? [app] : ScreenTimeFacts.Titles);
         _frame.Picture.Marked = (element, key) =>
         {
@@ -117,7 +121,7 @@ internal sealed partial class ScreenTimeView : Grid, IWidgetView, IWidgetSurface
             return;
         }
 
-        var facts = ScreenTimeFacts.Of(_feed.Source, _config.Style, _nav.Pinned, _links.Focus);
+        var facts = ScreenTimeFacts.Of(_feed.Source, _config.Style, _nav.Pinned, _links.Focus, apps => _colours.Of(apps, _feed.Source));
         _followed = facts.Title == ScreenTimeFacts.Titles[0] ? null : facts.Title;
         _frame.Show(facts);
         _frame.Relabel();

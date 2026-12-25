@@ -13,7 +13,11 @@ namespace Themia.Widget.ScreenTime;
 
 /// <summary>[S-22651] One day of the graph: how long it was, and in the split style by which apps, the week's busiest first and the rest last.</summary>
 /// <param name="Tip">"Wed, Dec 23, 4h 50m".</param>
-public sealed record ScreenTimeGraphDay(string Key, double Seconds, string Tip, IReadOnlyList<double> Parts);
+public sealed record ScreenTimeGraphDay(string Key, double Seconds, string Tip, IReadOnlyList<double> Parts)
+{
+    /// <summary>[S-22691] What each of those apps is drawn in (<c>#RRGGBB</c>), its icon's; null while that is read. The rest has none.</summary>
+    public IReadOnlyList<string?> Colours { get; init; } = [];
+}
 
 /// <summary>
 /// [S-22651] What the screen-time card says and draws, for the card every system widget has: the chosen day's time in the title bar, and one
@@ -50,9 +54,10 @@ public static class ScreenTimeFacts
 
     /// <summary>
     /// The card of the history. <paramref name="pinned"/>: the day chosen, null for today. <paramref name="focus"/>: the app followed on the view
-    /// ([S-3310]), whose time and days these are then; one the days shown do not know, or a hidden one, follows nothing.
+    /// ([S-3310]), whose time and days these are then; one the days shown do not know, or a hidden one, follows nothing. <paramref name="colours"/>: the colours of apps, busiest first, by their keys ([S-22691]).
     /// </summary>
-    public static MeterFacts Of(IScreenTimeSource? source, ScreenTimeStyle style, string? pinned, string? focus)
+    public static MeterFacts Of(
+        IScreenTimeSource? source, ScreenTimeStyle style, string? pinned, string? focus, Func<IReadOnlyList<ScreenTimeApp>, IReadOnlyDictionary<string, string>>? colours = null)
     {
         if (source is null)
         {
@@ -92,8 +97,11 @@ public static class ScreenTimeFacts
             return facts with { Share = Math.Clamp(seconds / whole, 0, 1), Regions = usual is null ? [] : [new GaugeSegment(0, UsualAt), new GaugeSegment(UsualAt, 1, ColourRole.Caution)] };
         }
 
-        var split = style == ScreenTimeStyle.Apps && followed is null ? apps.Take(Parted).Select(a => a.App).ToList() : [];
-        List<ScreenTimeGraphDay> days = [.. window.Days.Select(d => Day(d, hidden, followed?.App, split))];
+        var split = style == ScreenTimeStyle.Apps && followed is null ? apps.Take(Parted).ToList() : [];
+        var drawn = split.Count == 0 ? null : colours?.Invoke(split);
+        List<string> keys = [.. split.Select(a => a.App)];
+        List<string?> painted = [.. keys.Select(key => drawn?.GetValueOrDefault(key))];
+        List<ScreenTimeGraphDay> days = [.. window.Days.Select(d => Day(d, hidden, followed?.App, keys) with { Colours = painted })];
         return facts with { Picture = new MeterMarks((w, h) => Draw(days, window.Hot, style == ScreenTimeStyle.Usual ? usual : null, w, h)) };
     }
 
@@ -151,7 +159,7 @@ public static class ScreenTimeFacts
         return [.. marks, .. targets];
     }
 
-    /// <summary>[S-22655] A day's apps over each other, the week's busiest at the foot, always in its own shade.</summary>
+    /// <summary>[S-22655] A day's apps over each other, the week's busiest at the foot, each in its own colour, the rest of them grey.</summary>
     private static void Stack(List<MeterMark> marks, ScreenTimeGraphDay day, (double From, double Length) slot, double high, double height)
     {
         var foot = height;
@@ -162,7 +170,8 @@ public static class ScreenTimeFacts
             var tall = foot - end - (i < parts.Count - 1 ? FamilyShape.Hairline : 0);
             if (tall >= 1)
             {
-                marks.Add(new MeterFill(new(slot.From, foot - tall, slot.Length, tall), ColourRole.Accent, MeterMarkLayout.Shade(i, parts.Count), MeterMarkLayout.Radius));
+                var rest = i == parts.Count - 1;
+                marks.Add(new MeterFill(new(slot.From, foot - tall, slot.Length, tall), rest ? ColourRole.Track : ColourRole.TextSecondary, 1, MeterMarkLayout.Radius) { Colour = rest ? null : day.Colours[i] });
             }
 
             foot = end;
