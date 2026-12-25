@@ -167,9 +167,12 @@ internal sealed partial class ThisPc(Ticker ticker) : SystemMachine
     }
 
     /// <summary>[S-1190] [S-1195] Throughput per adapter and in total; the meter's series is download (filled) and upload.</summary>
+    /// <remarks>[S-22622] Read off the UI thread: Windows walks every adapter for it, which took a third of a second at times.</remarks>
     private sealed class NetworkSource : HubSource<ThroughputSample?>
     {
-        public override ThroughputSample? Read() => NetworkThroughput.Read();
+        public override bool IsAsync => true;
+
+        public override Task<ThroughputSample?> ReadAsync(CancellationToken token) => Task.Run(NetworkThroughput.Read, token);
     }
 
     /// <summary>[S-1180] [S-1187] Charge and source from <c>GetSystemPowerStatus</c>; refreshed at once by power events ([S-2509]).</summary>

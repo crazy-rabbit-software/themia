@@ -341,16 +341,18 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var same = _answer.Count == words.Count && _answer.Zip(words, static (a, b) => a.SequenceEqual(b)).All(static s => s);
         if (!same || !rooms.SequenceEqual(_answerRooms))
         {
-            (_answer, _answerRooms, _answered) = ([.. words], rooms, null);
+            (_answer, _answerHeld, _answerRooms, _answered) = ([.. words], [.. held], rooms, null);
             InvalidateMeasure();
         }
     }
 
     private IReadOnlyList<IReadOnlyList<MeterRun>> _answer = [];
+    private IReadOnlyList<IReadOnlyList<MeterRun>> _answerHeld = [];
     private double[] _answerRooms = [];
     private IReadOnlyList<MeterRun>? _answered;
 
-    private void DrawAnswer(IReadOnlyList<MeterRun> words)
+    /// <summary>[S-22613] Every figure and unit in the room of its widest: a value that changes moves nothing beside it.</summary>
+    private void DrawAnswer(IReadOnlyList<MeterRun> words, IReadOnlyList<MeterRun> held, double room)
     {
         if (ReferenceEquals(_answered, words))
         {
@@ -359,9 +361,25 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         (_answered, _phraseDrawn) = (words, null);
         _phrase.Inlines.Clear();
-        foreach (var word in words)
+        _phrase.MinWidth = room;
+        var slack = MeterLayout.Slack(words, held, static (text, step) => ItemRuler.Measure.Wide(text, MeterSteps.Of(step)));
+        for (var i = 0; i < words.Count; i++)
         {
-            _phrase.Inlines.Add(Family.Run(MeterSteps.Of(word.Step), word.Role, word.Text));
+            Free(slack[i].Before);
+            _phrase.Inlines.Add(Family.Run(MeterSteps.Of(words[i].Step), words[i].Role, words[i].Text));
+            Free(slack[i].After);
+        }
+    }
+
+    /// <summary>Room in a line of text: a space spread to <paramref name="width"/>.</summary>
+    private void Free(double width)
+    {
+        if (width > 0)
+        {
+            const string Space = "\u00a0";
+            var run = Family.Run(FamilyType.Caption, ColourRole.TextSecondary, Space);
+            run.CharacterSpacing = (int)Math.Round((width - ItemRuler.Measure.Wide(Space, FamilyType.Caption)) * 1000 / run.FontSize);
+            _phrase.Inlines.Add(run);
         }
     }
 
@@ -384,7 +402,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
             return;
         }
 
-        _phraseDrawn = words;
+        (_phraseDrawn, _answered) = (words, null);
+        _phrase.MinWidth = 0;
         _phrase.Inlines.Clear();
         foreach (var run in words.Runs)
         {
@@ -1264,7 +1283,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             if (_answer.Count > 0)
             {
-                DrawAnswer(_answer[_worded]);
+                DrawAnswer(_answer[_worded], _answerHeld[_worded], _answerRooms[_worded]);
             }
             else
             {

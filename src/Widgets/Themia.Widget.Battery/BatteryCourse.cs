@@ -6,7 +6,7 @@ namespace Themia.Widget.Battery;
 /// <summary>[S-21442] What the charge did over the held part of the span: whole percent points, used or gained.</summary>
 public readonly record struct BatteryChange(int Percent, bool Gained);
 
-/// <summary>[S-21442] What the battery's hour behind says; its graph is <see cref="ChargeCourse"/>'s. Pure.</summary>
+/// <summary>[S-21442] What the battery's hour behind says. Pure.</summary>
 public static class BatteryCourse
 {
     /// <summary>

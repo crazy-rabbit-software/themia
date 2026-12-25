@@ -25,7 +25,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -51,7 +50,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -77,7 +75,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -103,7 +100,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600,
@@ -131,7 +127,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -158,7 +153,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -185,7 +179,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "spanSeconds": 3600
@@ -285,7 +278,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -423,7 +415,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "drive": "E:\\"
@@ -453,7 +444,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -506,7 +496,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -548,6 +537,12 @@
           "scale": 1,
           "config": {
             "kind": "music",
+            "head": {
+              "place": "Top",
+              "rollUp": false,
+              "rolledUp": false,
+              "title": ""
+            },
             "style": "side",
             "hiddenParts": [],
             "hideWhenIdle": "notPlaying"

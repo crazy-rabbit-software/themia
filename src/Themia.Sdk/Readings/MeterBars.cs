@@ -19,10 +19,7 @@ public enum MeterTone
     /// <summary>[S-22609] The part of a bar in a region that says "too much", or too little.</summary>
     Critical,
 
-    /// <summary>What is still to come (a battery's way to empty).</summary>
-    Ahead,
-
-    /// <summary>A stretch asked in vain.</summary>
+    /// <summary>Asked in vain.</summary>
     Missed,
 }
 
@@ -48,7 +45,6 @@ public static class MeterBars
     public static double Strength(MeterTone tone, bool bare) => tone switch
     {
         MeterTone.Missed => 1,
-        MeterTone.Ahead => bare ? 0.45 : 0.35,
         _ => 0.9,
     };
 
@@ -167,32 +163,20 @@ public static class MeterBars
         return bars;
     }
 
+    /// <summary>[S-22604] One update, one bar: the newest reading is the bar at the right, the next one pushes it on as it is. No bar is drawn over again.</summary>
     private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height)
     {
-        var parts = plot.Span.Means.Count;
         var bars = new List<MeterBar>();
-        if (parts < 2)
-        {
-            return bars;
-        }
-
-        var past = width * (plot.Ahead is { } way ? Math.Clamp(way.At, 0, 1) : 1);
-        var size = Math.Max(1, (int)Math.Ceiling(Pitch * parts / Math.Max(past, Pitch)));
-
-        // Whole bars on whole DIPs from side to side, the newest on now: as many as have room for the least one.
-        var slots = Slots(width, Math.Max(Pitch, past * size / parts));
-        var ahead = plot.Ahead is null ? 0 : Math.Clamp((int)Math.Round(slots * (1 - (past / width))), 0, slots);
-        var columns = plots.Select(p => p is null ? [] : Joined(p.Span, size)).ToList();
-        var most = columns.Max(c => c.Count);
-        double Value(int series, int fromNow) => fromNow < columns[series].Count ? columns[series][^(fromNow + 1)] : double.NaN;
-        double Sum(int fromNow) => Enumerable.Range(0, columns.Count).Select(i => Value(i, fromNow)).Where(double.IsFinite).DefaultIfEmpty(double.NaN).Sum();
-        var shown = Math.Min(most, slots - ahead);
+        var slots = Math.Min(Slots(width, Pitch), MeterSpanTrack.MostReadings);
+        double Value(int series, int fromNow) => plots[series]?.Span.Readings is { } read && fromNow < read.Count ? read[^(fromNow + 1)] : double.NaN;
+        double Sum(int fromNow) => Enumerable.Range(0, plots.Length).Select(i => Value(i, fromNow)).Where(double.IsFinite).DefaultIfEmpty(double.NaN).Sum();
+        var shown = Math.Min(slots, plots.Max(p => p?.Span.Readings.Count ?? 0));
         var highest = Enumerable.Range(0, shown).Select(Sum).Where(double.IsFinite).DefaultIfEmpty(0).Max();
         var top = Math.Max(plot.Top ?? highest, plot.Floor);
         double Tall(double value) => Math.Round(Math.Clamp(value / top, 0, 1) * height);
-        void Add(int slot, double from, double to, MeterTone tone)
+        void Add(int fromNow, double from, double to, MeterTone tone)
         {
-            var (x, end) = Slot(slots - ahead - 1 - slot, slots, width);
+            var (x, end) = Slot(slots - 1 - fromNow, slots, width);
             if (end > x && to > from)
             {
                 bars.Add(new(x, end - x, height - to, height - from, tone));
@@ -201,8 +185,14 @@ public static class MeterBars
 
         for (var i = shown - 1; i >= 0; i--)
         {
+            if (!double.IsFinite(Value(0, i)) && plot.Missed is { } missed && i < missed.Count && missed[^(i + 1)])
+            {
+                Add(i, 0, Least, MeterTone.Missed);
+                continue;
+            }
+
             var under = 0.0;
-            for (var series = 0; series < columns.Count; series++)
+            for (var series = 0; series < plots.Length; series++)
             {
                 if (Value(series, i) is var value && double.IsFinite(value))
                 {
@@ -228,48 +218,6 @@ public static class MeterBars
             }
         }
 
-        if (plot.Missed is { } missed && missed.Contains(true))
-        {
-            var asked = Joined(missed.Select(static m => m ? 1.0 : 0).ToList(), plot.Span.Last, size, static v => v.Max());
-            for (var i = Math.Min(shown, asked.Count) - 1; i >= 0; i--)
-            {
-                if (asked[^(i + 1)] > 0 && !double.IsFinite(Value(0, i)))
-                {
-                    Add(i, 0, Least, MeterTone.Missed);
-                }
-            }
-        }
-
-        for (var i = 1; i <= ahead; i++)
-        {
-            var tall = Math.Max(Least, Math.Round(Math.Clamp(plot.Ahead!.Now + ((plot.Ahead.End - plot.Ahead.Now) * i / ahead), 0, 1) * height));
-            Add(-i, 0, tall, MeterTone.Ahead);
-        }
-
         return bars;
-    }
-
-    /// <summary>The means joined, the newest one now's own value: the bar that moves is the reading.</summary>
-    private static List<double> Joined(MeterSpan span, int size)
-    {
-        var joined = Joined(span.Means, span.Last, size, static v => v.Average());
-        if (joined.Count > 0 && double.IsFinite(joined[^1]) && double.IsFinite(span.Now))
-        {
-            joined[^1] = span.Now;
-        }
-
-        return joined;
-    }
-
-    /// <summary>The parts joined <paramref name="size"/> by size by their absolute numbers, so a bar keeps its readings as the span moves on.</summary>
-    private static List<double> Joined(IReadOnlyList<double> parts, long last, int size, Func<IEnumerable<double>, double> join)
-    {
-        // An offset of whole joined parts keeps the numbers of a series just begun over zero.
-        var first = last - parts.Count + 1 + ((long)parts.Count * size);
-        return [.. parts.Select((value, i) => (Id: (first + i) / size, Value: value)).GroupBy(p => p.Id, p => p.Value).Select(g =>
-        {
-            double[] held = [.. g.Where(double.IsFinite)];
-            return held.Length == 0 ? double.NaN : join(held);
-        })];
     }
 }

@@ -109,8 +109,6 @@ internal sealed class SurfaceDesktopItems(IDesktopItems inner, DesktopWindow sur
     /// <summary>[S-19345] The host's fences, a fence's cells counted on <paramref name="surface"/>'s display.</summary>
     private sealed class SurfaceFences(IDesktopFences inner, DesktopWindow surface) : IDesktopFences
     {
-        public bool DeskDragRunning => inner.DeskDragRunning;
-
         public string? DesktopFolder => inner.DesktopFolder;
 
         public FenceCellsDip Cells(string fenceId) => surface.FenceCellsHere(fenceId) ?? inner.Cells(fenceId);

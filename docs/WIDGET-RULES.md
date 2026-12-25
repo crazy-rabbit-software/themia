@@ -843,7 +843,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   email and contacts have."
 - **WR-178 The chart is a bar chart in a space of its own.** 2026-12-25: first "the graph should be behind the text and it should be a bar
   chart", from edge to edge; the same day "there should not be a graph in background layout anymore. i dont like how it looks.", "the bars
-  should not have the filled background" and "the bar chart should get the same spacing as the bar layout or the gauge".
+  should not have the filled background" and "the bar chart should get the same spacing as the bar layout or the gauge". And "in
+  the bar charts one bar should represent one update. right now the newest bar is updated multiple times".
 - **WR-179 The gauge.** 2026-12-25: "there should be a gauge layout as well, same rules here." Of its shape: "change the design so that it
   uses up the whole space in all the aspect ratios? for example by making the gauge not round but go on the left edge up and then on the top
   edge and then on the right edge down again, then a little radius on the corners as well", "it should still be fat like the current gauge
@@ -863,6 +864,16 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   shown metrics from the center of the gauge again", and "when the header is hidden it should only show the graph, not additional information." Of every size: "in some of the sizes it still shows
   the text in the center of the gauge or on top of the bar / bar chart. this should not be."
 - **WR-188 The bar style.** 2026-12-25: "a bar style should also be implemented for the system widgets, with sections as well."
+- **WR-189 A changing value moves no text.** 2026-12-25: "if there are multiple metrics like read and write shown on the topright you should try
+  to keep the text from layout shifting when the values updates. maybe give the values fixed amount of space that they maximally need."
+- **WR-190 Rolling up is off until switched on, and nothing opens under the pointer.** 2026-12-25: "rollup possibility should not be enabled for
+  every widget. additionally the hover over to show functionality should be removed because it does not work properly."
+  Meaning: no new widget rolls up, a fence neither; the option stays. A rolled-up widget opens by a click, its menu or its search.
+- **WR-191 Stock and now playing look like the system widgets.** 2026-12-25: "but i really like how the new system widgets look like. now i
+  want you to apply the same style / design rules to the stock widget and to the now playing widget." and "now playing should also get a the
+  same header as the others, optionally". Meaning: WR-176..WR-189 hold for both: the title bar says the values, the graph, or the cover and the
+  progress bar, fill the body with the same margins, nothing is written on them, and a larger card says nothing more. WR-56, WR-133, WR-168 and
+  the buttons at the right of the texts stay.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

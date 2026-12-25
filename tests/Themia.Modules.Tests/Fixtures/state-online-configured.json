@@ -25,7 +25,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "latitude": 47.3667,
@@ -59,7 +58,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             }
           }
@@ -84,7 +82,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "scale": "Us",
@@ -114,7 +111,6 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
             "latitude": 52.52,
@@ -143,18 +139,14 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
-            "chart": "Line",
+            "chart": "Bars",
             "shows": "exchangeRate",
             "symbol": "",
             "market": "Listed",
             "displayName": "",
             "range": "Day",
-            "hiddenParts": [
-              "marketState"
-            ],
             "showExtendedHours": false,
             "baseCurrency": "CHF",
             "quoteCurrency": "JPY"
@@ -180,16 +172,14 @@
               "place": "Top",
               "rollUp": false,
               "rolledUp": false,
-              "hoverPeek": true,
               "title": ""
             },
-            "chart": "Line",
+            "chart": "Bars",
             "shows": "stock",
             "symbol": "bitcoin",
             "market": "Crypto",
             "displayName": "Bitcoin",
             "range": "Month",
-            "hiddenParts": [],
             "showExtendedHours": true,
             "sharesOwned": 0.25,
             "baseCurrency": "",

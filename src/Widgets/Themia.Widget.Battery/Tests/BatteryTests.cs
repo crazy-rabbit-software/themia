@@ -47,7 +47,6 @@ public sealed class BatteryTests
     public void S21446_without_an_estimate_the_charge_leads_alone_and_without_a_battery_only_why()
     {
         var facts = Facts(new BatteryPower(true, 78, false, false, null));
-        Assert.Null(facts.Plot!.Ahead);
 
         var none = Facts(new BatteryPower(false, null, true, false, null));
         Assert.True(none.Bare);
@@ -69,15 +68,6 @@ public sealed class BatteryTests
     {
         static MeterFacts At(int percent, int minutes, uint left) => Facts(new BatteryPower(true, percent, false, false, TimeSpan.FromMinutes(minutes)), Pack with { RemainingCapacity = left }, from: 1);
         MeterWalk.OneForm(text => text.Any(char.IsDigit) ? "#" : text, At(78, 221, 51_900), At(99, 1130, 66_000), At(50, 180, 33_000), At(6, 25, 4_000));
-    }
-
-    [Fact]
-    public void S21443_the_way_ahead_goes_to_empty_or_to_full_at_the_estimate_and_there_is_none_without_one()
-    {
-        Assert.Equal((0.78, 0.0), (Draining.Plot!.Ahead!.Now, Draining.Plot.Ahead.End));
-        Assert.Equal(3600 / (3600 + (221 * 60.0)), Draining.Plot.Ahead.At, 6);
-        Assert.Equal((0.64, 1.0), (Charging.Plot!.Ahead!.Now, Charging.Plot.Ahead.End));
-        Assert.Null(Facts(new BatteryPower(true, 78, false, false, null)).Plot!.Ahead);
     }
 
     [Fact]

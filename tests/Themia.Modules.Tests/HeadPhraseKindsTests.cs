@@ -30,7 +30,7 @@ public sealed class HeadPhraseKindsTests
     {
         // A kind with a new phrase stands here: its phrase opens with its count, or it is said whole unless the kind names another figure.
         Assert.Equal(["Bluetooth", "DeviceBatteries", "Email", "Notifications", "Rss", "Tasks"], Saying("Head.CountPhrase("));
-        Assert.Equal(["Calendar", "Drives", "Folder", "Meetings", "Notes", "Stock", "TopProcesses"], Saying("Head.Phrase = "));
+        Assert.Equal(["Calendar", "Drives", "Folder", "Meetings", "Notes", "TopProcesses"], Saying("Head.Phrase = "));
     }
 
     [Fact]
@@ -73,8 +73,6 @@ public sealed class HeadPhraseKindsTests
         {
             string[] phrases =
             [
-                StockStr.Stocks_Rate_Of.Format(locale, ("date", "Dec 23")),
-                StockStr.Stocks_State_Opens.Format(locale, ("time", "15:30")),
                 LocaleFormat.Relative(locale, TimeSpan.FromMinutes(-38)),
                 NotesStr.Notes_Edited.Format(locale, ("when", LocaleFormat.Relative(locale, TimeSpan.FromHours(-3)))),
             ];

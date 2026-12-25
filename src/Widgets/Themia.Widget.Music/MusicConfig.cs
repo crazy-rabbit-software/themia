@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Parts;
 using Themia.Widget.Music;
 
@@ -12,10 +13,10 @@ namespace Themia.Core.Model;
 [JsonConverter(typeof(MusicStyleJson))]
 public enum MusicStyle
 {
-    /// <summary>[S-21080] The cover at the left, the names, the time and the buttons beside it.</summary>
+    /// <summary>[S-21080] The cover at the left, the artist, the buttons and the progress bar beside it.</summary>
     Side = 0,
 
-    /// <summary>[S-21086] The cover from edge to edge over a band with the names, the time and the buttons.</summary>
+    /// <summary>[S-21086] The cover from side to side over the artist, the buttons and the progress bar.</summary>
     Cover = 1,
 }
 
@@ -102,8 +103,11 @@ public sealed class MusicParts : IPartTable<MusicPart>
 /// (<see cref="MusicStyle"/>), every part of its face shown or hidden on its own (<see cref="HiddenParts"/>, [S-19000]), and when it
 /// hides ([S-1464]).
 /// </summary>
-public sealed class MusicConfig : WidgetConfig, IStyled, IHidesWhenIdle, IDrawsItems, IHasParts<MusicPart>
+public sealed class MusicConfig : WidgetConfig, IStyled, IHidesWhenIdle, IDrawsItems, IHasParts<MusicPart>, IHeaded
 {
+    /// <summary>[S-22640] What its title bar remembers: shown, at the foot or hidden, as every widget's.</summary>
+    public HeadConfig Head { get; set; } = new();
+
     /// <summary>[S-16509] Its one item is the face's light: a fill, no text of the item layer's.</summary>
     bool IDrawsItems.DrawsItemText => false;
 
@@ -154,12 +158,14 @@ public sealed class MusicConfig : WidgetConfig, IStyled, IHidesWhenIdle, IDrawsI
         }
 
         notes.AddRange(PartRules.Repair<MusicPart, MusicParts>(this, "Music widget"));
+        notes.AddRange(RollUps.Repair(this, "music"));
         return notes;
     }
 
     public override WidgetConfig Clone() => new MusicConfig
     {
         Style = Style,
+        Head = Head.Clone(),
         HiddenParts = [.. HiddenParts ?? []],
         HideWhenIdle = HideWhenIdle,
     };

@@ -41,8 +41,7 @@ public sealed class MusicModule : IWidgetModule
         Sizing = c =>
         {
             var config = (MusicConfig)c;
-            var (width, height) = MusicLayout.Natural(config.Style, PartRules.Shown(config));
-            return WidgetSizing.Of(width, height);
+            return MusicLayout.Natural(config.Style, PartRules.Shown(config), config.Head);
         },
 
         // [S-16509] Its face is one item that lights where a click opens the player.

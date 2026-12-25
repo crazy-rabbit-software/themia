@@ -144,7 +144,7 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
     private MeterSpan Span()
     {
         var period = SystemInterests.Chart(SystemSource.Battery).Series[0].Key.PeriodSeconds;
-        var track = _track ??= new MeterSpanTrack(_config.SpanSeconds, period);
+        var track = _track ??= new MeterSpanTrack(_config.SpanSeconds, period, barSeconds: MeterTiming.ChargeBarSeconds);
         if (_held is { } held)
         {
             track.Take([.. held.Charge], held.Charge.Count);
@@ -152,7 +152,7 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
         else if (_series is { } series && series.Added != track.Added)
         {
             var missing = series.Added < track.Added ? series.Added : series.Added - track.Added;
-            track.Take([.. series.History((int)Math.Min(track.Points, missing)).Select(p => p.First)], series.Added);
+            track.Take([.. series.History((int)Math.Min(track.Wanted, missing)).Select(p => p.First)], series.Added);
         }
 
         return track.Read();

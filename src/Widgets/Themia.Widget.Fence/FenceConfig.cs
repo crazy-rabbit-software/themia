@@ -31,10 +31,10 @@ public sealed class FenceConfig : WidgetConfig, IHoldsDesktopItems, IStyled, ILi
     public FenceRuleSet Rules { get; set; } = new();
 
     /// <summary>
-    /// [S-20160] [S-20290] What its title bar remembers: where it stands, whether it is rolled up. [S-10912] A new fence rolls up
-    /// with a click on it, as Fences' own; every other list starts with that off.
+    /// [S-20160] [S-20290] What its title bar remembers: where it stands, whether it is rolled up. [S-20161] A new
+    /// fence does not roll up, as every widget (WR-190).
     /// </summary>
-    public HeadConfig Head { get; set; } = new() { RollUp = true };
+    public HeadConfig Head { get; set; } = new();
 
     /// <inheritdoc />
     public int Scroll { get; set; }

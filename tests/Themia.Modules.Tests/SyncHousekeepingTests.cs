@@ -83,11 +83,6 @@ public sealed class SyncHousekeepingTests : IDisposable
         key = SyncInterests.From(state).Key();
         stock.Range = QuoteRange.Year;
         Assert.NotEqual(key, SyncInterests.From(state).Key());
-
-        // The closed market's line is drawing only: nothing to sync changes.
-        key = SyncInterests.From(state).Key();
-        stock.HiddenParts = stock.HiddenParts.Count == 0 ? [Themia.Core.Model.StockPart.MarketState] : [];
-        Assert.Equal(key, SyncInterests.From(state).Key());
     }
 
     [Fact]

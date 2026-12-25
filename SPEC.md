@@ -1449,7 +1449,7 @@ module author's guide is docs/WIDGET-KIT.md 16.
 - **[S-6752]** **The chart look is two settings** on every graph kind (`IChartLooks` in the SDK; `ChartMenuLines`
   puts them under the Style picker as the shared settings `chartType` and `chartDetail`, [S-11750]): **Chart type**,
   one of the types the kind's data has (the histories Area or Line; the weather graphs Area, Line or Bars; the stock's
-  and the rate's history Area, Line or Candlestick; the cores' graphs Area or Line, their bars and rings none), and
+  and the rate's history Bars, Area or Candles; the cores' graphs Area or Line, their bars and rings none), and
   **Detail**, Simple or Detailed (not the cores': no room in a cell). The defaults are each kind's look until now
   (owner: "like now"): Area and Simple, but the pressure's and the wind's Line and the UV's and the rain's Bars (their
   metrics' graphs now, [S-14713]: the default is the kind's graph's, [S-14710]), so no widget changes unasked. A type the kind does not offer (a hand-edited file) is repaired to its own and a detail it
@@ -6781,9 +6781,11 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
   one margin all round (`MeterLayout.Edge`: 12, under 100 wide 8; over and under
   the graph 8 in a body under 48 high).
 - **[S-22603]** **One line** under the figure at most, only on a card without a graph.
-- **[S-22604]** **The bar chart** (`MeterBars`): the span as bars of one width, at least 6 with 2 between them, whole from side to side, the newest at
-  the right; nothing stands behind them. A share stands against 100 %, a rate against its highest in the span. It never stands behind or under a text of the
-  body, nor in the title bar.
+- **[S-22604]** **The bar chart** (`MeterBars`): one update, one bar (`MeterSpan.Readings`): a reading comes in as a bar of its own at the right and
+  pushes the others on; no bar is an average and none changes once it stands. Bars of one width, at least 6 with 2 between them, whole from side to
+  side, as many as the width has room for (300 wide: 37, so 37 seconds of a value read each second), filling up from the right; nothing stands
+  behind them. A share stands against 100 %, a rate against the highest bar shown. A battery's charge, whole percents minutes apart, has a bar a
+  minute. It never stands behind or under a text of the body, nor in the title bar.
 - **[S-22605]** **A share without a history** (a drive): bars of the field's height, as many as the share fills of the width.
 - **[S-22606]** **The gauge** (`MeterArch`, `MeterArches`): a band up the left side, along the top and down the right, round at the corners, a fifth
   of the shorter side thick (8 to 24), so it fills a card of any shape. A rate fills it up to its highest in the span. Two directions are one band, the
@@ -6799,6 +6801,21 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
   and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of
   the hub for them. A share of a whole is said in percent, the amount its line.
 - **[S-22612]** **The bar** (`MeterArch.Straight`): one thick bar in its regions over all of the body. A body too low for the gauge's band has it too.
+- **[S-22613]** **A value that changes moves nothing beside it** (WR-189, `MeterLayout.Slack`): each figure and each unit in the title bar has the room of its
+  widest ("888", " MB/s"), the figure ending at its unit, so the marks, the other direction and the name stay where they are.
+- **[S-22620]** **Laying out never asks for itself again**: the mark over a widget is moved before the end it stands before (`KitStatus`, a
+  transform), never by a margin set after a pass, and an item's gap before its controls follows by whole DIPs: rounded to the screen's
+  pixels it never settled. WinUI gives such a loop up after 250 rounds, the desktop frozen meanwhile ("Layout cycle detected").
+- **[S-22621]** **A list is drawn again only when it changed**: a refresh that brought the same people, its ring, and a resize draw nothing of
+  the contacts again; the room the mark takes is told when it changed, and a list's own items are never walked for it.
+- **[S-22622]** **The network is read off the UI thread** (`ThisPc.NetworkSource`): Windows walks every adapter for it. The points of a whole
+  hour are copied for the one kind that reads them (`MeterTold.Held`).
+- **[S-22630]** **A change after the figure** (`MeterFacts.Change`, a stock's) stands in its own colour after it, and a smaller fact before it
+  (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a narrow title bar the detail goes first, then
+  the figure is rounded, then the change goes. A lead (a logo) stands before the name. Tests `StockFactsTests.S21108_`.
+- **[S-22631]** **A history that is over** (`MeterFacts.Trend`, `MeterTrends`, drawn by `MeterTrendView`) fills a meter's bars' field, to the same margins:
+  bars (as wide as the field gives them, the last the last value), the area under its line, or candles. It is scaled from its lowest, which keeps a fifth of the
+  height, to its highest. Tests `MeterTrendTests.S22631_`.
 
 - **[S-20950]** **The span** (`MeterSpan`, `MeterSpanTrack`): a series over the config's span ([S-20965]) in 120 parts, each its mean and
   its peak, by absolute position, a part without a reading a gap; with it the average, highest (and when), lowest, what was moved (a rate's
@@ -6851,21 +6868,16 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
   (`IWidgetCorners`, [S-11883]) and sides; never
   coloured text on a bare wallpaper. Tests `MeterLayoutTests.S20969_`.
 - **[S-20965]** **Time span** (`ITimeSpan`, `MeterConfig`, `MeterMenuLines.Span`, `SharedSettings.TimeSpan`): 1, 5, 15, 30 or 60 minutes, an
-  hour by default: what the graph, the peak, the average and the amount moved are of. A stored span none of these becomes the nearest, said. Tests `MeterConfigTests.S20965_`.
-- **[S-21387]** **No answer stands at the graph's foot** (`MeterPlot.Missed`, `MeterSpan.Missed`): parts of the span asked in vain, with
-  no answer in them, are a Critical line 2 high along the foot over the gap they leave; a part nobody asked in is a gap alone, a lone
-  lost probe among answers draws nothing. With no reading in the span at all the line stands alone. Tests `MeterSpanTests.S21387_`.
+  hour by default: what the peak, the average, the amount moved and a rate's gauge are of; the bar chart shows the newest updates ([S-22604]). A stored span none of these becomes the nearest, said. Tests `MeterConfigTests.S20965_`.
+- **[S-21387]** **No answer stands at the chart's foot** (`MeterPlot.Missed`, `MeterSpan.Missed`): an update asked in vain is a Critical bar 2 high
+  at the foot; a moment nobody asked in is a gap alone. Tests `MeterSpanTests.S21387_`, `MeterLayoutTests.S21387_`.
 - **[S-21388]** **A state in the narrow form** (`MeterFacts.State`): where the figure says nothing, one word stands under it from 60 x 60
   on ("--" over "Offline"). Tests `MeterLayoutTests.S21388_`.
 - **[S-21389]** **The points themselves** (`MeterTold.Held`, `MeterPoints`): the series' points as they were read, up to the longest span,
   for what a mean over parts of the span no longer says (a ping's losses, its jitter, a silence); in a debug render a made-up state's own
   points. Tests `MeterPointsTests.S21389_`.
-- **[S-20966]** **The way ahead** (`MeterPlot.Ahead`): where a graph knows what comes (a battery's way to empty or full), the past ends at
-  now's place, a dot of radius 3 stands there, and a dashed line (4 on, 4 off, the accent at .45) runs to the plot's end. Without a past
-  the dot and the line stand alone.
-- **[S-21460]** **A battery's charge as a graph** (`ChargeCourse`): Windows says it in whole percents, so what is held of the span is drawn as straight lines
-  between eight means of it, never as stairs, a gap staying a gap; from now on a straight way to empty (charging: to full) at the estimated
-  moment, none without an estimate. The Battery widget and the battery's single facts draw the same one. Tests `ChargeCourseTests.S21460_`.
+- **[S-20966]** *(Retired 2026-12-25 by [S-22604]: a bar is an update, never a forecast.)*
+- **[S-21460]** *(Retired 2026-12-25 by [S-22604]: a battery's bars are what was read; the time left is said in words.)*
 
 ## Responsive layout (shared foundation)
 
@@ -15438,7 +15450,7 @@ module's `FenceTests`.
   a band that touches a fence and catches any of its items selects those items and leaves the fence out; a fence it
   touches with none of its items caught is selected as any card. Tests `FenceSelectionTests.S13045_`.
 - **[S-13028]** **Rolling up glides** (the owner, 2026-11-19: "rolling up a fence should be nicely animated"): rolled up or
-  let down (its chevron, a click on the title, hover peek, its search, the menu), the card of a fence or any widget with a head glides from the box it had to the
+  let down (its chevron, a click on the title, its search, the menu), the card of a fence or any widget with a head glides from the box it had to the
   new one over the shell's one glide (`CardGlide`: [S-2347]'s cubic ease-out over 250 ms), the edge its head stands on still; its icons go
   from the surface as it rolls up and stand on their cells as it lets down; a layout pass meanwhile draws the card where the
   glide stands; its joins come back when it lands (`DesktopWindow.GlideCard`). At once while Windows' animations are off.
@@ -15520,13 +15532,6 @@ module's `FenceTests`.
   not the icon's middle (the bar is lower than an icon; with no pointer the middle does). While held the icon wears the fence's
   colours ([S-20463]) and the title bar has the drop target's light; several go in together, the held one alone drawn. A
   searched or a search fence takes none. A fence open for now takes it on its title bar still. Tests `FencePreviewTests.S20461_`; `--check desk-select`.
-- **[S-20462]** **Open on hover opens for a held icon too**: the card under the pointer hears no pointer while an icon is dragged,
-  so the surface tells the fence (`IWidgetHoldsIcons.HoverHeld`, `HeadRoll.Hover`), whose hover rule ([S-20163]) does the rest: open, it
-  makes room as any open fence; the icon carried off it, it rolls up again. The fence the icon was taken from stays open, as
-  for any drag begun in it. Not in edit mode, as the hover itself. `--check desk-select`.
-- **[S-20454]** **What is carried holds nothing open** (`HeadPeek.Carried`): a widget that opened under a held icon is not kept open by the
-  drag that carries it (its button is down all the while, and the desktop says a drag runs); carried off, let go or given up with
-  Escape, it rolls up, and its card taken away mid-drag keeps nothing of it. Tests `RollUpsTests.S20454_`.
 - **[S-20463]** **On a rolled-up title bar the held item is an icon, never a row**: the bar shows its items by their icons, so the held
   one wears the fence's colours as Icon only at the fence's icon size, whatever its list type and item style (`DesktopLook.OnTitle`;
   a List, which has no icon size, the small icon), and no name. It stands under the pointer by the part it was taken
@@ -17675,7 +17680,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-17720]** **A graph's type** (owner, 2026-12-08: "there should also be different graph types for the graph versions of
   the base widget. like bar graph, candlestick, filled area and the line one."): every graphed item (the readings) draws its graph as the filled **Area** (the default, the graph until now), the **Line** alone, **Bars** (a
   column per slot) or **Candles** (`ItemGraph.Type`, one of `ChartLooks.Graphs`, on the one chart, [S-6750]). A price's
-  candles are its periods' real open, high, low and close (the Stocks widget's Line or Candles, Stock SPEC [S-17702]); a reading's are made of its
+  candles are its periods' real open, high, low and close (the Stocks widget's Bars, Area or Candles, Stock SPEC [S-17702]); a reading's are made of its
   values (`ChartPlot.Bucket`). The type is the shared chart setting `chartType` ([S-6752], [S-11750]), stored `chart`, a
   line under the Style picker while the style draws the graph (`GraphedReadingConfig.DrawsGraph`, `MeterMenuLines.Graph`;
   the config offers it only then, `IOffersShared`); no Detailed (an item's graph writes nothing on itself). It changes no
@@ -18464,17 +18469,16 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   items stand apart; a kind hands it its list and says nothing of its own. A kit list's head (Tasks, the feed) keeps its inset.
 - **[S-20160]** **Every widget with a head rolls up** (owner, 2026-12-22, WR-142: "rolling up fences should be extended to other
   widgets as well, you should have the option to make all the list kind widgets rolluppable"): the head's config
-  (`HeadConfig` on `IHeaded`) says the option (`RollUp`), whether it is rolled up (`RolledUp`), whether it opens under the pointer
-  (`HoverPeek`), where the head stands and a title of its own; never a height ([S-13012]). `RollUps` alone says what they mean
+  (`HeadConfig` on `IHeaded`) says the option (`RollUp`), whether it is rolled up (`RolledUp`), where the head stands and a title of its own; never a height ([S-13012]). `RollUps` alone says what they mean
   together: rolled up is a head shown, the option on, rolled up and not open for now. A new object per clone; a hand-edited one
   is made whole by every list's repair. Tests `RollUpsTests.S20160_`, `HeadedConfigTests.S20160_`.
-- **[S-20161]** **The option** "Roll up on click": on in a new fence, off in every other new list. Off, nothing
-  rolls the widget up (no click, chevron, menu line, or opening under the pointer) and a rolled-up one stands open, at once and when
-  loaded. Tests `RollUpsTests.S20161_`, `HeadedConfigTests.S20161_`.
+- **[S-20161]** **The option** "Roll up on click": off in every new widget, a fence too (WR-190). Off, nothing rolls the widget up (no
+  click, chevron or menu line) and a rolled-up one stands open, at once and when loaded. Tests `RollUpsTests.S20161_`, `HeadedConfigTests.S20161_`.
 - **[S-20162]** **Rolled up, the card is its head**: as high as the head on the grid, the open box kept in the arrangement and back when
   it is let down ([S-13012]; `FenceCells.Standing`, `Landed`); the body is not drawn once the glide is done ([S-13028]) and takes no
   keys. The kind's sizing is its open box's: rolling is no settings change and never goes through the refit of one.
-- **[S-20163]** **Open for now** (`HeadPeek`): the pointer over a rolled-up widget opens it while it is there ("Open on hover"), its search opens it until it closes; a rename or a drag begun in it holds it open; whichever ends, it rolls up again. Open
+- **[S-20163]** **Open for now** (`HeadPeek`): the search of a rolled-up widget opens it until it closes; a rename begun in it holds it
+  open; then it rolls up again. The pointer over it opens nothing, nor an icon held over it: "Open on hover" is gone (WR-190). Open
   for now is memory only (`HeadConfig.Peeking`): never stored, copied or an undo step; edit mode ends it. Tests
   `RollUpsTests.S20163_`, `RollUpsTests.S20164_`.
 - **[S-20164]** **The gestures, the same on every kind** (`HeadRoll`, `IWidgetSurface.RollUp`, `.Peek`): a click on the head outside its
@@ -18522,8 +18526,8 @@ calendar's six kinds and the scratchpad (`IHeaded` on the config; the other list
   (`FenceCells.Painted`). Before, the desktop fitted the box to the head's height first and drew such a card at the top of its box, while
   clicks and drops found it at the foot. Tests `RollUpsTests.S20510_`; `--check desk-select`.
 - **[S-20293]** **Its settings**, last of the kind's own on the Layout tab, once for the page of several (`ListLayoutLines.Head`, added by
-  the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`, `HeadPeek`): **Title bar** (Top, Bottom, Hidden; never "Header",
-  a widget's name), **Roll up on click** (greyed while hidden: "The title bar is hidden.") and, while that is on, **Open on hover**. Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
+  the host to every `IHeaded` kind; `SharedSettings.HeadPlacement`, `HeadRollUp`): **Title bar** (Top, Bottom, Hidden; never "Header",
+  a widget's name), and **Roll up on click** (greyed while hidden: "The title bar is hidden."). Tests `HeadedConfigTests.S20293_`, `RollUpsTests.S20293_`, `SharedSettingsTests.S11752_`, `S11753_`.
 - **[S-20294]** **The status** (problem glyph, ring) stands in the head; with it hidden, at the list's top end as in a list without one.
   In the head it is centred on the search icon in every kind, on the arrows' line (7.33 to 23.33 of a head of 30), whether the kind's view
   owns the card's top edge or lifts its head onto it. Before, a lifted head's mark (every kind but Notes) stood 4.67 lower, on the underline.

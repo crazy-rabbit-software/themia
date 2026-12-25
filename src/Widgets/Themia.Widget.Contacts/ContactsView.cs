@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
@@ -178,7 +179,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
     {
         _area = body;
         _list.Size(_area);
-        Render();
+        ShowSmall();
     }
 
     /// <summary>[S-12481] [S-18830] The head's own (Rename, Roll up) and Refresh.</summary>
@@ -339,14 +340,35 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
         _state.Hide();
         _list.Visibility = Visibility.Visible;
-        var first = _visible[0];
-        _small.Show(ContactItems.Face(_visible, _config, _card.Width, ItemRuler.Measure), side => PersonLead(first, side), first.Id);
+        ShowSmall();
+
+        // [S-22621] The same people as last time (a refresh every few minutes, its ring) are drawn already.
+        var parts = JsonSerializer.Serialize(_config, ContactsJsonContext.Default.ContactsConfig);
+        if (_drawn is { } drawn && drawn.Config == parts && drawn.Locale == locale && drawn.People.SequenceEqual(_visible))
+        {
+            return;
+        }
+
+        _drawn = (_visible, parts, locale);
         var common = ContactItems.Common.Of(_visible);
         _list.Show(
             [.. _visible.Select(person => ContactItems.Item(person, _config, common))],
             _config,
             ContactItems.Parts,
             ItemShape.Of(ContactItems.Parts, _config.HiddenParts) with { ColumnLeast = ContactItems.ColumnLeast(ItemDensities.Of(((IItemListLayout)_config).Arrangement)) });
+    }
+
+    /// <summary>[S-22621] What the list was last drawn from; null: nothing is drawn.</summary>
+    private (IReadOnlyList<Contact> People, string Config, Locale Locale)? _drawn;
+
+    /// <summary>The first person in a card too small for the list, worded by the card's width.</summary>
+    private void ShowSmall()
+    {
+        if (_visible.Count > 0)
+        {
+            var first = _visible[0];
+            _small.Show(ContactItems.Face(_visible, _config, _card.Width, ItemRuler.Measure), side => PersonLead(first, side), first.Id);
+        }
     }
 
     /// <summary>The first person's initials for the small face, <paramref name="side"/> square.</summary>
@@ -359,6 +381,7 @@ internal sealed partial class ContactsView : Grid, IWidgetView, IWidgetSurfaceAw
 
     private void Empty()
     {
+        _drawn = null;
         _small.Show(new ListFace { Glyph = Glyphs.Contact });
         _list.Show([], _config, ContactItems.Parts);
         _list.Visibility = Visibility.Collapsed;
