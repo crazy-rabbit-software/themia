@@ -130,6 +130,17 @@ public static class SelectionPage
     public static bool OpensWhenReleased(bool shows, bool open, bool placing) => shows && !open && !placing;
 
     /// <summary>
+    /// [S-23425] Whether the selection's page may take the place of <paramref name="open"/>, the bar's open flyout. Its entry
+    /// pressed (<paramref name="asked"/>): always, as every other entry's page does. On its own, never over the widget gallery
+    /// ([S-14916]: widgets dropped off it land selected under it) nor over a page that stays open ([S-13715]).
+    /// </summary>
+    public static bool MayReplace(OpenFlyout open, bool asked)
+    {
+        ArgumentNullException.ThrowIfNull(open);
+        return asked || !(open.IsGallery || open.StaysOpen);
+    }
+
+    /// <summary>
     /// [S-11754] The page's model for the selection on the display showing <paramref name="shown"/> (the layout it shows, its
     /// widgets in that layout's order: the first holder is the first there): null while nothing of it is in that view.
     /// </summary>
