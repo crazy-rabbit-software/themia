@@ -109,7 +109,7 @@ public sealed class DeskThingsTests
     }
 
     [Fact]
-    public void S21762_an_external_disk_away_fades_and_a_share_out_of_reach_does_not()
+    public void S23773_an_external_disk_away_and_a_share_out_of_reach_fade_alike()
     {
         var disk = new DriveEntry(@"F:\", VolumeKind.Fixed, DriveState.Ready, "Backup", Total: Gb, Free: Gb, Hotplug: true);
         var share = new DriveEntry(@"Z:\", VolumeKind.Network, DriveState.Ready, Total: Gb, Free: Gb, Share: @"\\nas\media");
@@ -118,9 +118,22 @@ public sealed class DeskThingsTests
         var gone = Drive(DeskThings.Of(Locale.En, share));
         Assert.Equal("Disconnected", gone.Fact);
 
-        // Windows' own picture with the red cross says it: never faded too.
-        Assert.False(gone.Faded);
+        Assert.True(gone.Faded);
         Assert.Equal(DriveStockIcon.NetworkDisconnected, DriveRules.StockIcon(gone.Picture.Drive!));
+    }
+
+    [Fact]
+    public void S23771_a_drive_is_busy_from_a_megabyte_a_second_and_a_stick_can_be_taken_out()
+    {
+        var stick = Drive(DeskThings.Of(Locale.En, Stick()), Stick());
+        Assert.Equal(Glyphs.Eject, stick.Mark);
+        Assert.Null(Drive(DeskThings.Of(Locale.En, Stick()), Stick() with { Kind = VolumeKind.Fixed }).Mark);
+
+        Assert.False(DeskThings.Working(stick, null).Busy);
+        Assert.False(DeskThings.Working(stick, new DiskRates(300_000, 300_000)).Busy);
+        Assert.True(DeskThings.Working(stick, new DiskRates(600_000, 600_000)).Busy);
+        Assert.False(DeskThings.Working(Drive(DeskThings.Of(Locale.En, Stick())), new DiskRates(9e6, 0)).Busy);
+        Assert.False(stick.SameAs(stick with { Busy = true }));
     }
 
     [Fact]

@@ -1,8 +1,11 @@
+using Themia.App.Services.SystemData;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
+using Themia.Sdk.Items;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.DesktopItem;
@@ -50,6 +53,7 @@ internal sealed partial class DesktopItemView
 
         _thingWatches.Clear();
         _watched = wanted;
+        WatchWork();
         if (wanted is not { } of || _ticker is not { } ticker)
         {
             return;
@@ -76,6 +80,72 @@ internal sealed partial class DesktopItemView
         }
     }
 
+    /// <summary>[S-23771] What every drive reads and writes, while the icon's own is there.</summary>
+    private readonly WatchSlot<DiskSnapshot> _disks = new();
+
+    /// <summary>[S-23772] What every adapter moves, while the icon's network is connected.</summary>
+    private readonly WatchSlot<ThroughputSample?> _traffic = new();
+
+    /// <summary>[S-23772] The last minute of the adapter whose traffic the tile draws, and which that is.</summary>
+    private (string Id, ISeriesWatch Watch)? _course;
+
+    /// <summary>
+    /// [S-23771] [S-23772] Read the hub's own disk and network samples while the thing is there and drawn: the ones the drives' and the adapters'
+    /// lists read, at their cadence. An icon whose thing is away, or that is on no view shown, reads none.
+    /// </summary>
+    private void WatchWork()
+    {
+        var here = _watched is not null && _face?.State == DeskThingState.Here;
+        Hold(_disks, Sources.DiskActivity, here && !_look.IsRow && _face?.Picture.Drive is { Kind: not VolumeKind.Network });
+        Hold(_traffic, Sources.Network, here && _config.Thing?.Kind is DeskThingKind.Wifi or DeskThingKind.Adapter);
+
+        var id = here && !_look.IsRow && _face?.Graphed == true && RateNow() is { } rate ? rate.Id : null;
+        if (id == _course?.Id)
+        {
+            return;
+        }
+
+        _course?.Watch.Dispose();
+
+        // The snapshot's own watch draws: the series has its point by then.
+        _course = id is not null && _host.System is { } hub ? (id, hub.WatchSeries(new SeriesInterest(FeedKey.Create(SystemSource.Network), id), static _ => { })) : null;
+    }
+
+    private void Hold<T>(WatchSlot<T> slot, SourceId<T> source, bool wanted)
+    {
+        if (!wanted)
+        {
+            slot.Release();
+        }
+        else if (_host.System is { } hub)
+        {
+            slot.Hold(hub, source, _ => OnThingChanged());
+        }
+    }
+
+    /// <summary>[S-23772] What the network's adapter moves now; a preview's a made-up one's, never this PC's.</summary>
+    private InterfaceRate? RateNow()
+    {
+        if (_heldFace is not null || !_host.ShowsThisPc)
+        {
+            return SampleRate;
+        }
+
+        return _config.Thing is { } thing && _traffic.HasValue && _traffic.Value is { } sample && DeskThings.AdapterOf(thing, _host.Networks.Last) is { } id
+            && sample.Interfaces.FirstOrDefault(i => string.Equals(i.Id, id, StringComparison.OrdinalIgnoreCase)) is { Id: not null } mine ? mine : null;
+    }
+
+    /// <summary>[S-23772] The adapter's last minute, its uploads on its downloads in the second shade, as the adapters' list draws it.</summary>
+    private ItemGraph CourseNow()
+    {
+        if (_heldFace is not null || !_host.ShowsThisPc)
+        {
+            return DeskThingTile.Course(SampleCourse, SampleCourse.Count);
+        }
+
+        return _course is { } course ? DeskThingTile.Course(course.Watch.History(DeskThingTile.GraphSlots), course.Watch.Added) : ItemGraph.Empty;
+    }
+
     /// <summary>The face now, from the feed's last record.</summary>
     private DeskThingFace? FaceNow()
     {
@@ -94,14 +164,26 @@ internal sealed partial class DesktopItemView
             DeskThingKind.Adapter => DeskThings.Adapter(locale, thing, _host.Networks.Last),
             _ => throw new InvalidOperationException($"no face for a desktop icon of a {thing.Kind}"),
         };
-        return DeskThings.Kept(face, _faceOf == (thing.Kind, thing.Id) ? _face : null);
+        face = DeskThings.Kept(face, _faceOf == (thing.Kind, thing.Id) ? _face : null);
+        return thing.Kind switch
+        {
+            DeskThingKind.Drive => DeskThings.Working(face, _disks.HasValue && _disks.Value.Activity?.Rates is { } rates ? DiskRules.RatesFor(thing.Id, rates) : null),
+            DeskThingKind.Wifi or DeskThingKind.Adapter => DeskThings.Moving(locale, face, RateNow()),
+            _ => face,
+        };
     }
 
     /// <summary>The feed read again: the icon is drawn anew only where what it draws changed.</summary>
     private void OnThingChanged()
     {
-        if (!_attached || _config.Thing is null || FaceNow() is not { } face || face.SameAs(_face))
+        if (!_attached || _config.Thing is null || FaceNow() is not { } face)
         {
+            return;
+        }
+
+        if (face.SameAs(_face))
+        {
+            ShowCourse();
             return;
         }
 
@@ -112,11 +194,37 @@ internal sealed partial class DesktopItemView
         }
 
         // The same picture: its words and its level alone, so a walk that only counted bytes never blinks the icon.
+        var picture = _face with { Words = face.Words, Tip = face.Tip };
         TakeFace();
         _name.Text = ShownName;
         LayFacts();
+        if (!face.SameAs(picture))
+        {
+            ShowTile();
+            KeepDragIcon();
+        }
+
+        ShowCourse();
         PaintHealth();
         Paint();
+    }
+
+    /// <summary>How often the traffic was drawn on this tile.</summary>
+    private int _coursesDrawn;
+
+    /// <summary>[S-23772] Draw the traffic as it is now; a drag's picture of it is kept as it begins and twice a minute, never with every sample.</summary>
+    private void ShowCourse()
+    {
+        if (_face?.Graphed != true || _tile is not { } tile)
+        {
+            return;
+        }
+
+        tile.Course(CourseNow());
+        if (++_coursesDrawn % (DeskThingTile.GraphSlots / 2) == 2)
+        {
+            KeepDragIcon();
+        }
     }
 
     /// <summary>[S-21762] The fact in its longest wording, for a screen reader; null for any other icon.</summary>
@@ -131,6 +239,8 @@ internal sealed partial class DesktopItemView
         {
             _surface?.RequestSave();
         }
+
+        WatchWork();
     }
 
     /// <summary>What its list says the device is, as the list draws it; null for any other thing.</summary>

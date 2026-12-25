@@ -30,7 +30,8 @@ public enum WifiRadio
 /// <param name="Connected">This PC is on it now.</param>
 /// <param name="Connecting">Windows is connecting to it now.</param>
 /// <param name="Bars">Its signal as Windows' own bars, 0 to 5, while connected; null where Windows gives none.</param>
-public readonly record struct WifiNetwork(string Name, bool Connected, bool Connecting = false, int? Bars = null);
+/// <param name="Adapter">[S-23772] The id of the adapter that is on it (<see cref="NetworkAdapterEntry.Id"/>), while connected.</param>
+public readonly record struct WifiNetwork(string Name, bool Connected, bool Connecting = false, int? Bars = null, string? Adapter = null);
 
 /// <summary>
 /// [S-23220] One read of this PC's networks: the saved Wi-Fi ones and the network adapters. What is in range is not in it: Windows

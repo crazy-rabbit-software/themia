@@ -15523,37 +15523,51 @@ module's `FenceTests`.
   way, with Wi-Fi off or among several it opens Windows' Wi-Fi page, an adapter Windows' network page. The menu of a Wi-Fi network has
   Connect or Disconnect, whichever can be done now, and else what a device's has ([S-21763]). A connection asked for here that does
   not come about is said in a notice; one of Windows' own attempts is not. Tests `DeskNetworksTests.S23222_`, `DesktopCommandsTests.S23222_`.
-- **[S-23224]** **A network's picture** is a drawn one, as a device's ([S-21775]): a router, a cable's plug, a SIM card, a globe for any other (a
-  VPN's). What it last ran over is remembered, so one that is gone keeps it. Tests `DeskNetworksTests.S23224_`.
+- **[S-23224]** **A network's glyph** is that of what it runs over ([S-23770]). What it last ran over is remembered, so one that is gone keeps it.
+  Tests `DeskNetworksTests.S23224_`.
 - **[S-21770]** **A thing's cell** (`DeskThingCell`, `IconFacts`) is a file icon's whose name takes one line and whose second line is
-  the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), and nothing moves when the
+  the fact; box, picture, highlight and the name's first line are the file icon's own ([S-13970]), its picture a tile ([S-23770]), and nothing moves when the
   thing goes away or comes back. The fact is drawn as the name is: `WallpaperLabel` on the wallpaper, the fence's inks in one, in
   a list row right of the name or under it. While it is renamed neither the fact nor the level is drawn: the box stands there and holds the whole name. In a view of icons
   alone the fact is on the hover plate. Tests `DeskThingCellTests.S21770_`.
 - **[S-21771]** **A desktop icon warns by weight and level, a list widget's cell by the value's colour** ([S-19941]): coloured text dies
   on a wallpaper, so a nearly full drive's and a low battery's words are semibold in the name's own ink. It has no
-  plate on the wallpaper, as no icon has. The level that warns is seen at every icon size: its whole track is in the warning's colour,
+  plate on the wallpaper, as no icon has. A row's level that warns is seen at every width: its whole track is in the warning's colour,
   faint, and its fill is never under 8 long, or a third of the track where that is less. Tests `DeskThingCellTests.S21771_`.
-- **[S-21772]** **The level** stands 2 under the words, 4 high, as wide as the picture (beside a name to 8 before the edge): a drive's
-  what is used, a battery's what is left. On the wallpaper it brings its own ground, the same in either theme (a dark bed, a light
-  hairline, the dark theme's accent, caution and critical); in a fence's cell it stands on the theme's rail. In a fence's Horizontal list it keeps 4 clear
-  of the scroll bar along the icons' foot. No value, no level.
-  Tests `DeskThingCellTests.S21770_`.
-- **[S-21773]** **Away**: the picture is faded as a cut icon's ([S-5605]), also where a drag or a rolled-up fence draws it small, the
-  words say why and there is no level; the name and the words are never faded. A share out of reach has Windows' own crossed
-  picture, at full strength.
+- **[S-21772]** **The level of a List's row** is 4 high at the row's end ([S-21774]); on no ground of Themia's it brings its own, the same in
+  either theme (a dark bed, a light hairline, the dark theme's accent, caution and critical). A cell's level is on its tile ([S-23770]).
+  No value, no level.
+- **[S-21773]** **Away**: the picture is faded as a cut icon's ([S-5605]), also where a drag draws it, the words say why and there is
+  no level; the name and the words are never faded.
 - **[S-21774]** **In a fence's List** the row is the list's: at 30 high the fact stands at its right end and the level from 360 wide,
   in taller rows the fact is a second line and the level stands from 240 wide, its accent quieter than a warning. The level arrives
   only where the words the narrower row said still stand whole beside it, so a wider row never says less (`DeskThingCell.Draw`). Tests
   `DeskThingCellTests.S21774_`.
-- **[S-21775]** **A device's picture** is one of eight drawn ones (`Assets/devices`: headphones, mouse, keyboard, pen, controller, phone,
-  watch) for what it is, not the user's model; one of no known kind has a plain device's (`device.svg`), drawn as the others, never a glyph on a plate. A picture or
-  an emoji the user gave wins. A drive has the shell's own icon.
+- **[S-21775]** **What a device is** is its glyph's kind: headphones, mouse, keyboard, pen, controller, phone, watch, else a plain device's. The
+  user can say another. A picture or an emoji the user gave stands on the tile in the glyph's place ([S-23770]).
 - **[S-21776]** **An own icon's glyph over the wallpaper** (a web address, a layout, an icon with nothing chosen, a refused target) has the
   shadow its name has ([S-6733], `WallpaperGlyph`), so a white one reads on a light wallpaper; on a fence's ground it has none ([S-21750]).
+- **[S-23770]** **A live thing's picture is a small live widget** (owner, 2026-12-25: "right now the "device icon" widget looks exactly like the
+  normal folder icon or file icon, this does not have to be the case … the only restraint … is basically that it has to have the fixed size and that
+  it needs to support the same layouts as the normal icons … you are allowed to add progress bars, graphs, other information, icons"): on a
+  card as large as a file's icon, in the theme's own ground so it reads on any wallpaper, the thing's glyph and round it the gauge's band
+  ([S-22606]) filled to its level: a drive's used space, a battery's charge, a Wi-Fi network's signal, in the colours the system widgets warn
+  in. The band is never drawn empty: a thing with no level is its glyph alone, larger. The places are pure (`DeskThingTile`), drawn by
+  `ThingTile`, which stands in the icon's slot, so selection, hover, rename, drag and fences are the one desktop icon's. The answer has its whole
+  line; the fences' Lists keep the glyph and the level apart ([S-21774]). Tests `DeskThingTileTests.S23770_`, `DeskThingCellTests.S23770_`.
+- **[S-23771]** **A mark and a light**: from the medium icon on, a drive that can be taken out has the eject mark in the band's open foot, a device that
+  charges the bolt. A drive's glyph is in the accent while 1 MB/s or more is read and written there, as the light on a drive. Tests
+  `DeskThingsTests.S23771_`.
+- **[S-23772]** **A network says what it moves**: a connected adapter's tile is its last minute, a column a slot, uploads on downloads in the second
+  shade; an adapter and a Wi-Fi network this PC is on say "↓ 3.4 MB/s", where there is room both ways, in place of "Connected", and the tip the
+  link's speed. The wording is measured at three figures, so it does not change with the rate. All of it is the hub's own network and disk
+  samples, read only while the thing is there and its icon on a view that is shown. A saved network's lock and range are not said: Windows tells
+  them only with access to the location. Tests `DeskNetworksTests.S23772_`, `DeskThingTileTests.S23772_`.
+- **[S-23773]** **A share out of reach** is faded as anything that is away. Tests `DeskThingsTests.S23773_`.
+- **[S-23774]** **A List's row draws its level** as soon as it is laid at its real width: it was kept hidden from the first, narrower measure on.
 - **[S-21777]** **A fence rolled up since Themia started** has not drawn its icons, so nothing watches their things: its title bar draws a
-  drive's stock icon and a device's picture by what the icon remembers (`DeskThings.Remembered`), never a file's glyph and never
-  crossed or faded, for nothing is known yet. Tests `DeskThingsTests.S21777_`.
+  drive's, a device's or a network's glyph by what the icon remembers (`DeskThings.Remembered`), never a file's and never faded, for nothing
+  is known yet; so does every rolled-up fence, for a tile that small is a blur. Tests `DeskThingsTests.S21777_`, `SmallIconsTests.S21777_`.
 - **[S-21778]** **A small icon is the icon the user chose**: where no card has drawn an own icon yet, its fence's title bar and marks draw
   the picture the user gave it, else the emoji, else its thing ([S-21777]) or its target's icon (`SmallIcons.Choose`). Once a card draws
   it, they draw what the card drew (`KeptIcons`), and draw it again when that picture, what it is drawn from, or the shell's icons change;

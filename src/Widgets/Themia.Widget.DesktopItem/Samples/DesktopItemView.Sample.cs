@@ -1,6 +1,7 @@
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Devices;
@@ -43,6 +44,15 @@ internal sealed partial class DesktopItemView : IWidgetSample
         // A picture is taken at once: the location's icon (the shell's, cached once fetched) is in it.
         await _iconLoad.ConfigureAwait(true);
     }
+
+    /// <summary>[S-23772] A made-up network's traffic now, and its last minute: a download that begins, ends and begins again.</summary>
+    private static readonly InterfaceRate SampleRate = new("sample-adapter", "Ethernet", 3_600_000, 250_000, 0, 0, AdapterMedium.Ethernet, LinkBitsPerSecond: 1_000_000_000);
+
+    private static readonly IReadOnlyList<SeriesPoint> SampleCourse = [.. Enumerable.Range(0, 60).Select(t =>
+    {
+        var down = 3_600_000 * Math.Max(0.04, Math.Sin(t * 0.17) * (0.8 + (0.2 * Math.Sin(t * 1.9))));
+        return new SeriesPoint(down, 40_000 + (down * 0.12));
+    })];
 
     /// <summary>Draw an own icon: a copy of the card's config (its name lines, its click) changed by <paramref name="set"/>; nothing is stored.</summary>
     private void ShowOwn(Action<DesktopItemConfig> set)

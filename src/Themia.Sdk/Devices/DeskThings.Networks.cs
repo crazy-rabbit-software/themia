@@ -100,7 +100,43 @@ public static partial class DeskThings
         }
 
         var (name, shown) = (DeviceRules.DisplayName(adapter.Name), NetworkPicture(adapter.Medium));
-        return adapter.Connected ? On(locale, name, shown, null) : NotOn(locale, name, shown, Str.Details_Disk_NotConnected);
+        return adapter.Connected ? On(locale, name, shown, null) with { Graphed = true } : NotOn(locale, name, shown, Str.Details_Disk_NotConnected);
+    }
+
+    /// <summary>[S-23772] The adapter whose traffic is <paramref name="thing"/>'s: itself, or the one that is on the Wi-Fi network; null while there is none.</summary>
+    public static string? AdapterOf(DeskThing thing, NetworkLinksSnapshot read)
+    {
+        ArgumentNullException.ThrowIfNull(thing);
+        ArgumentNullException.ThrowIfNull(read);
+        return thing.Kind switch
+        {
+            DeskThingKind.Adapter => thing.Id,
+            DeskThingKind.Wifi => read.Saved(thing.Id) is { Connected: true } on ? on.Adapter : null,
+            _ => null,
+        };
+    }
+
+    /// <summary>
+    /// [S-23772] <paramref name="face"/>, a network's this PC is on, saying what comes in and goes out through <paramref name="rate"/> in place of
+    /// "Connected", and the link's speed in its tip. The wording is measured at the widest rate of three figures, so it does not change as the rate does.
+    /// </summary>
+    public static DeskThingFace Moving(Locale locale, DeskThingFace face, InterfaceRate? rate)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        if (face.State != DeskThingState.Here || rate is not { } now)
+        {
+            return face;
+        }
+
+        const double Widest = 999 * 1024.0 * 1024;
+        static string Longer(string a, string b) => a.Length >= b.Length ? a : b;
+        var (down, up) = (NetworkDetailRules.DownRate(locale, now.Down), NetworkDetailRules.UpRate(locale, now.Up));
+        var (most, mostUp) = (Longer(NetworkDetailRules.DownRate(locale, Widest), down), Longer(NetworkDetailRules.UpRate(locale, Widest), up));
+        return face with
+        {
+            Words = [new($"{down}  {up}", $"{most}  {mostUp}") { OwnLine = true }, new(down, most)],
+            Tip = now.LinkBitsPerSecond > 0 ? [.. face.Tip, Say(locale, Str.Desktop_Thing_Tip_LinkSpeed, "speed", NetworkDetailRules.LinkSpeed(locale, now.LinkBitsPerSecond))] : face.Tip,
+        };
     }
 
     /// <summary>The face while there is no good read: nothing said before the first, why for the tip after a failed one.</summary>

@@ -39,6 +39,15 @@ public sealed class SmallIconsTests
     }
 
     [Fact]
+    public void S21777_a_things_small_icon_is_its_glyph()
+    {
+        var own = Mouse();
+        own.Thing!.Device = Themia.Sdk.Devices.DeviceKind.Mouse;
+        Assert.Equal(Themia.Sdk.Devices.DeviceItems.Glyph(Themia.Sdk.Devices.DeviceKind.Mouse), SmallIcons.Item(DesktopItemKeys.Of(own), own, new KeptIcons()).Glyph);
+        Assert.Null(SmallIcons.Item("own", new DeskIconFake { Target = @"C:\Tools\app.exe" }, new KeptIcons()).Glyph);
+    }
+
+    [Fact]
     public void S21778_a_better_picture_is_another_small_icon_and_the_same_again_is_not()
     {
         var own = Mouse();

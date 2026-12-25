@@ -42,7 +42,7 @@ internal static class DesktopRender
         (4, 0, "web"), (4, 1, "ownInactive"), (4, 2, "ownDropTarget"), (4, 3, "ownFocus"),
     ];
 
-    /// <summary>[S-21770] <c>--things</c>: icons of drives and devices in every state, beside two of files and own icons to compare.</summary>
+    /// <summary>[S-21770] <c>--things</c>: icons of drives, devices and networks in every state, beside two of files and own icons to compare.</summary>
     private static readonly (int Column, int Row, string State)[] Things =
     [
         (0, 0, "thisPc"), (0, 1, "driveSystem"), (0, 2, "driveFull"), (0, 3, "drive"),
@@ -50,6 +50,9 @@ internal static class DesktopRender
         (2, 0, "device"), (2, 1, "deviceMouse"), (2, 2, "deviceKeyboard"), (2, 3, "devicePen"),
         (3, 0, "deviceController"), (3, 1, "devicePhone"), (3, 2, "deviceWatch"), (3, 3, "deviceUnknown"),
         (4, 0, "driveSelected"), (4, 1, "deviceCharging"), (4, 2, "driveEditing"), (4, 3, "deviceWaiting"),
+        (5, 0, "wifi"), (5, 1, "wifiAway"), (5, 2, "wifiConnecting"), (5, 3, "deviceLow"),
+        (6, 0, "ethernet"), (6, 1, "ethernetAway"), (6, 2, "vpn"), (6, 3, "deviceNoReading"),
+        (7, 0, "document"), (7, 1, "driveBusy"), (7, 2, "deviceUnread"), (7, 3, "deviceAway"),
     ];
 
     public static RenderCommand Command { get; } = new(
@@ -82,7 +85,7 @@ internal static class DesktopRender
         // [S-21770] A thing's facts are measured in the box its icon has on the widget grid, whole cells, as on the desktop.
         var things = run.Has("--things");
         var box = things ? new Size(Math.Ceiling(grid.Width / 10) * 10, Math.Ceiling(grid.Height / 10) * 10) : new Size(grid.Width, grid.Height);
-        var ScreenWidth = (2 * Cell) + (5 * box.Width);
+        var ScreenWidth = (2 * Cell) + ((things ? 8 : 5) * box.Width);
         var ScreenHeight = (2 * Cell) + (4 * box.Height) + hangRoom + (things ? 0 : TipsHeight);
         var prefix = layout != DesktopIconLayout.Below
             ? $"desktop-{layout.ToString().ToLowerInvariant()}-{size.ToString().ToLowerInvariant()}"

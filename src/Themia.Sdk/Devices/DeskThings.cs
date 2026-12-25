@@ -24,14 +24,14 @@ public enum DeskThingState
     Unread = 4,
 }
 
-/// <summary>[S-21762] An icon's picture as data: a drive the shell draws (its own icon while it is there, else its kind's stock icon), a device by its kind, else a glyph.</summary>
-/// <param name="Glyph">What stands for it until its picture is in, and for good where it has none.</param>
-/// <param name="Drive">The drive the shell draws; null for a device.</param>
+/// <summary>[S-21762] An icon's picture as data: the glyph of what the thing is, and what it was read off.</summary>
+/// <param name="Glyph">What stands for it on its tile ([S-23770]).</param>
+/// <param name="Drive">The drive; null for a device.</param>
 /// <param name="Device">What the device is; null for any other thing.</param>
 /// <param name="Medium">[S-23224] What a network runs over; null for any other thing.</param>
 public sealed record DeskThingPicture(string Glyph, DriveEntry? Drive = null, DeviceKind? Device = null, AdapterMedium? Medium = null)
 {
-    /// <summary>What makes it another picture: a drive's medium and state, never its free space, so a walk that only counted bytes loads no icon.</summary>
+    /// <summary>What makes it another picture: a drive's medium and state, never its free space, so a walk that only counted bytes builds no icon.</summary>
     public string Key => Drive is { } d ? $"{Glyph}|{d.Root}|{d.Label}|{d.Total}|{d.Kind}|{d.Hotplug}|{d.State}" : $"{Glyph}|{Device}|{Medium}";
 }
 
@@ -57,10 +57,13 @@ public readonly record struct DeskThingWord(string Text, string Measure, bool Bo
 /// <param name="Words">[S-21765] Its answer ("419 GB free", "80%", "Not plugged in"), the longest wording first; empty while there is none.</param>
 /// <param name="Tip">What the tip says of it, a line each.</param>
 /// <param name="Alarm">All is not well (a drive almost full, a battery low): the answer is semibold.</param>
-/// <param name="Faded">The picture is drawn faded: the thing is away and its picture does not say so itself.</param>
+/// <param name="Faded">The picture is drawn faded: the thing is away.</param>
 /// <param name="Level">Its share, 0..1, where it has one: a drive's used space, what a battery has left.</param>
 /// <param name="LevelRole">The level's colour by the rule its card uses: the accent, Caution, Critical.</param>
 /// <param name="Dim">Its words and level are the last that could be read: drawn a text level quieter.</param>
+/// <param name="Busy">[S-23771] A drive that is being read or written now.</param>
+/// <param name="Graphed">[S-23772] Its traffic is its main picture, in place of a level.</param>
+/// <param name="Mark">[S-23771] The glyph of the one thing more to know of it: that it can be taken out, that it charges.</param>
 public sealed record DeskThingFace(
     DeskThingState State,
     string Name,
@@ -71,7 +74,10 @@ public sealed record DeskThingFace(
     bool Faded = false,
     double? Level = null,
     ColourRole LevelRole = ColourRole.Accent,
-    bool Dim = false)
+    bool Dim = false,
+    bool Busy = false,
+    bool Graphed = false,
+    string? Mark = null)
 {
     /// <summary>The answer in its longest wording, or null.</summary>
     public string? Fact => Words.Count > 0 ? Words[0].Text : null;
@@ -80,7 +86,8 @@ public sealed record DeskThingFace(
     public bool SameAs(DeskThingFace? other)
         => other is not null && State == other.State && Name == other.Name && Picture.Key == other.Picture.Key
             && Words.SequenceEqual(other.Words) && Tip.SequenceEqual(other.Tip, StringComparer.Ordinal)
-            && Alarm == other.Alarm && Faded == other.Faded && Nullable.Equals(Level, other.Level) && LevelRole == other.LevelRole && Dim == other.Dim;
+            && Alarm == other.Alarm && Faded == other.Faded && Nullable.Equals(Level, other.Level) && LevelRole == other.LevelRole && Dim == other.Dim
+            && Busy == other.Busy && Graphed == other.Graphed && Mark == other.Mark;
 }
 
 /// <summary>
@@ -205,12 +212,23 @@ public static partial class DeskThings
         return thing.Chosen ? new(DriveRules.Glyph(drive), drive) : new(Glyphs.Disk);
     }
 
+    /// <summary>[S-21764] The kinds of device the user can say a device is, in the order the icon's page offers them.</summary>
+    public static IReadOnlyList<DeviceKind> Kinds { get; } =
+        [DeviceKind.Audio, DeviceKind.Mouse, DeviceKind.Keyboard, DeviceKind.Pen, DeviceKind.Gamepad, DeviceKind.Phone, DeviceKind.Watch];
+
     // ---- the faces ---------------------------------------------------------------------------------
+
+    /// <summary>[S-23771] <paramref name="face"/>, a drive's, with what is read and written there now: busy from the least rate a drive's graph shows.</summary>
+    public static DeskThingFace Working(DeskThingFace face, DiskRates? rates)
+    {
+        ArgumentNullException.ThrowIfNull(face);
+        return face.State == DeskThingState.Here && rates is { } now && now.Total >= DiskRules.ChartFloor ? face with { Busy = true } : face;
+    }
 
     /// <summary>
     /// [S-21762] A drive's face: its picture and its name as This PC has them, its free space, the used share in its load's
     /// colour ([S-4653]), semibold from 90 %. One without figures says
-    /// why as its card and its row do ([S-4653], <see cref="DriveRules.SpaceLine"/>), a share out of reach (with Windows' own crossed picture, which is not faded). By its letter: the drive list knows no id of a
+    /// why as its card and its row do ([S-4653], <see cref="DriveRules.SpaceLine"/>), a share out of reach among them. By its letter: the drive list knows no id of a
     /// volume's own, so another stick that takes the letter is shown under it.
     /// </summary>
     /// <param name="read">Whether a walk is in; before the first nothing is said.</param>
@@ -248,7 +266,7 @@ public static partial class DeskThings
                     Strings.Format(locale, Str.Desktop_Thing_Tip_Free, ("free", free), ("total", Formatting.Bytes(locale, drive.Total))),
                     Say(locale, full ? Str.Desktop_Thing_Tip_UsedFull : Str.Desktop_Thing_Tip_Used, "percent", percent),
                 ],
-                Alarm: full, Level: used, LevelRole: DriveRules.Role(drive));
+                Alarm: full, Level: used, LevelRole: DriveRules.Role(drive), Mark: DriveRules.IsRemovable(drive) ? Glyphs.Eject : null);
         }
 
         // An empty reader and a share out of reach have no label to read: the last name stands.
@@ -382,7 +400,7 @@ public static partial class DeskThings
             : [Word(Str.Desktop_Thing_Battery), new(figure, whole)];
         var tip = Say(locale, charging ? Str.Desktop_Thing_Tip_BatteryCharging : low ? Str.Desktop_Thing_Tip_BatteryLow : Str.Desktop_Thing_Tip_Battery, "percent", figure);
         return new(DeskThingState.Here, name, picture, words, [tip, state],
-            Alarm: low && !charging, Level: percent / 100.0, LevelRole: DeviceItems.BatteryRole(percent, DeviceRules.LowBattery));
+            Alarm: low && !charging, Level: percent / 100.0, LevelRole: DeviceItems.BatteryRole(percent, DeviceRules.LowBattery), Mark: charging ? Glyphs.ChargingBolt : null);
     }
 
     /// <summary>A device whose read failed: nothing of it but why, for the tip.</summary>
@@ -412,11 +430,11 @@ public static partial class DeskThings
     private static DeskThingFace Away(Locale locale, string name, DeskThingPicture picture, string why)
         => new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Away))], [why], Faded: true);
 
-    /// <summary>A share out of reach: Windows' own picture says it, at full strength.</summary>
+    /// <summary>[S-23773] A share out of reach: faded as anything that is away, its short word another.</summary>
     private static DeskThingFace Unreachable(Locale locale, string name, DeskThingPicture picture, DriveEntry drive)
     {
         var why = DriveRules.SpaceLine(locale, drive);
-        return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why]);
+        return new(DeskThingState.Away, name, picture, [new(why), new(Strings.Get(locale, Str.Desktop_Thing_Offline))], [why], Faded: true);
     }
 
     private static DeskThingFace Says(DeskThingState state, string name, DeskThingPicture picture, string word) => new(state, name, picture, [new(word)], [word]);

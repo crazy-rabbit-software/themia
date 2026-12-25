@@ -224,7 +224,7 @@ internal sealed class NetworkLinkService : INetworkLinks
             [.. saved.Select(name =>
             {
                 var here = on.FindIndex(c => string.Equals(c.Name, name, StringComparison.Ordinal));
-                return new WifiNetwork(name, here >= 0, here < 0 && string.Equals(connecting, name, StringComparison.Ordinal), here >= 0 ? on[here].Bars : null);
+                return new WifiNetwork(name, here >= 0, here < 0 && string.Equals(connecting, name, StringComparison.Ordinal), here >= 0 ? on[here].Bars : null, here >= 0 ? on[here].Adapter.ToString("B") : null);
             })],
             NetworkAdapterWalk.Now());
     }

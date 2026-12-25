@@ -194,7 +194,7 @@ internal sealed partial class FenceView
     private IconSlot OverviewIcon(DesktopItem item, double side)
     {
         var icon = new IconSlot(side, item.Emoji is { } emoji ? IconPictures.Emoji(emoji, side, ColourRole.TextPrimary)
-            : DesktopItemKeys.IsOwn(item.Key) ? Family.Glyph(Glyphs.File, side) : null);
+            : DesktopItemKeys.IsOwn(item.Key) ? Family.Glyph(item.Glyph ?? Glyphs.File, side) : null);
         var pixels = DesktopIconPixels.For(side, XamlRoot?.RasterizationScale ?? 1.0);
         if (_host.DesktopItems.TryIcon(item, pixels, out var cached) && cached is not null)
         {

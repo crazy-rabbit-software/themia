@@ -31,6 +31,9 @@ public sealed record DesktopItem(string Key, string Name, DesktopItemKind Kind, 
     /// <summary>[S-21778] An own icon's chosen emoji, drawn where it has no picture; null for any other item.</summary>
     public string? Emoji { get; init; }
 
+    /// <summary>[S-21777] The glyph of the thing an own icon stands for, drawn where it has neither a picture nor an emoji; null for any other item.</summary>
+    public string? Glyph { get; init; }
+
     /// <summary>[S-21778] What its icon is drawn from beyond its key; another is another icon. Never shown nor logged.</summary>
     public string Look { get; init; } = string.Empty;
 

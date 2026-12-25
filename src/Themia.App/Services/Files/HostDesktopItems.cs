@@ -387,8 +387,8 @@ internal sealed class HostDesktopItems : IDesktopItems
 
     /// <summary>
     /// [S-21750] An own icon's picture where its fence draws it small (its marks, the rolled-up title bar): the one its card last drew,
-    /// else, where none drew it yet ([S-21778]), the user's picture, none for an emoji (the slot draws it), a drive's or
-    /// a device's as it is remembered ([S-21777]), the shell's icon of a local target; a network path is never looked at ([S-9504]).
+    /// else, where none drew it yet ([S-21778]), the user's picture, none for an emoji or for
+    /// a drive, a device and a network ([S-21777]; the slot draws those), the shell's icon of a local target; a network path is never looked at ([S-9504]).
     /// </summary>
     private async Task<ImageSource?> OwnPictureAsync(string key, int pixels)
     {
@@ -410,7 +410,6 @@ internal sealed class HostDesktopItems : IDesktopItems
 
         return SmallIcons.Choose(own, pictureReadable: false) switch
         {
-            SmallIconSource.Thing => await ThingPictures.GetAsync(DeskThings.Remembered(own.Thing!), pixels, LogoTheme.Dark, shell: false, HostFileIcons.Instance).ConfigureAwait(true),
             SmallIconSource.Target when LaunchTargets.Classify(own.Target) is { Kind: LaunchKind.LocalPath or LaunchKind.ShellNamespace } target && LaunchTargets.MayProbe(target)
                 => await AppIconSource.GetAsync(target.Value, pixels, LogoTheme.Dark).ConfigureAwait(true),
             _ => null,

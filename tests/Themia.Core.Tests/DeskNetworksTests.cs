@@ -29,6 +29,37 @@ public sealed class DeskNetworksTests
     }
 
     [Fact]
+    public void S23772_a_network_says_what_comes_in_and_its_wording_does_not_change_with_the_rate()
+    {
+        var face = Wifi(Read(Home));
+        InterfaceRate Rate(double down) => new("{W}", "Wi-Fi", down, 2048, 0, 0, LinkBitsPerSecond: 1_000_000_000);
+        var (slow, fast) = (DeskThings.Moving(Locale.En, face, Rate(0)), DeskThings.Moving(Locale.En, face, Rate(3.4 * 1024 * 1024)));
+
+        Assert.Equal(["↓ 3.4 MB/s  ↑ 2.0 KB/s", "↓ 3.4 MB/s"], fast.Words.Select(w => w.Text));
+        Assert.Equal(slow.Words.Select(w => w.Measure), fast.Words.Select(w => w.Measure));
+        Assert.Equal([.. face.Tip, "Link speed: 1 Gbps"], fast.Tip);
+        Assert.Equal(face.Level, fast.Level);
+
+        Assert.Same(face, DeskThings.Moving(Locale.En, face, null));
+        var away = Wifi(Read(Home with { Connected = false }));
+        Assert.Same(away, DeskThings.Moving(Locale.En, away, Rate(1)));
+    }
+
+    [Fact]
+    public void S23772_a_wifi_networks_traffic_is_that_of_the_adapter_on_it()
+    {
+        var thing = DeskThings.Of(Home);
+        Assert.Equal("{W}", DeskThings.AdapterOf(thing, Read(Home with { Adapter = "{W}" })));
+        Assert.Null(DeskThings.AdapterOf(thing, Read(Home with { Connected = false, Adapter = "{W}" })));
+        Assert.Null(DeskThings.AdapterOf(thing, Read()));
+
+        var cable = new NetworkAdapterEntry("{E}", "Ethernet", AdapterMedium.Ethernet, true);
+        Assert.Equal("{E}", DeskThings.AdapterOf(DeskThings.Of(cable), Read()));
+        Assert.True(DeskThings.Adapter(Locale.En, DeskThings.Of(cable), Read(null, WifiRadio.On, cable)).Graphed);
+        Assert.False(DeskThings.Adapter(Locale.En, DeskThings.Of(cable), Read()).Graphed);
+    }
+
+    [Fact]
     public void S23221_one_that_is_not_joined_says_why_faded_and_with_no_level()
     {
         var off = Home with { Connected = false, Bars = null };

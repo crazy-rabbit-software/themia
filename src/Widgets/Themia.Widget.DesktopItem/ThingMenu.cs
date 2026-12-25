@@ -68,7 +68,7 @@ internal static class ThingMenu
         if (thing.IsDevice)
         {
             // [S-21764] What it is, where its list does not know it: the picture alone, never the thing.
-            (DeviceKind, string)[] pictures = [(DeviceKind.Unknown, DesktopItemStr.DeviceIcon_Picture_Automatic.Text()), .. ThingPictures.Kinds.Select(k => (k, PictureName(k).Text()))];
+            (DeviceKind, string)[] pictures = [(DeviceKind.Unknown, DesktopItemStr.DeviceIcon_Picture_Automatic.Text()), .. DeskThings.Kinds.Select(k => (k, PictureName(k).Text()))];
             menu.Lines.Add(menu.Choice(Glyphs.Photo, DesktopItemStr.DeviceIcon_Picture.Text(), pictures, thing.Picture ?? DeviceKind.Unknown, kind => thing.Picture = kind == DeviceKind.Unknown ? null : kind));
         }
     }
