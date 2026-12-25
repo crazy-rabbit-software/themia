@@ -1,7 +1,6 @@
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 using Themia.Core.Geometry;
-using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Sync;
@@ -14,9 +13,8 @@ using Xunit;
 namespace Themia.Modules.Tests;
 
 /// <summary>
-/// [S-23400] Whose data a widget shows, over every module of the build (WR-220): "the datasoruces for the widgets should be linked on the
-/// bottom of the widget settings with an icon as well". What a widget says it shows is what it really asks for, so one that reads the web
-/// cannot leave its source out.
+/// [S-23849] Whose data a widget shows, over every module of the build (WR-231). What a widget says it shows is what it really asks for, so one that
+/// reads the web cannot leave its source out, and About lists it.
 /// </summary>
 public sealed partial class DataSourceTests
 {
@@ -100,7 +98,7 @@ public sealed partial class DataSourceTests
     }
 
     [Fact]
-    public void S23400_a_widget_names_the_services_it_asks_and_no_other()
+    public void S23849_a_widget_names_the_services_it_asks_and_no_other()
     {
         var wrong = Widgets()
             .Where(w => !Wanted(w.Config).SetEquals(w.Widget.Sources(w.Config)))
@@ -115,7 +113,7 @@ public sealed partial class DataSourceTests
 
     /// <summary>A new kind of thing asked of the web has to be given its source in <see cref="Wanted"/>, or be the user's own here.</summary>
     [Fact]
-    public void S23400_everything_the_sync_asks_for_is_a_services_or_the_users_own()
+    public void S23849_everything_the_sync_asks_for_is_a_services_or_the_users_own()
     {
         string[] own = ["Mail", "Calendar", "Contacts", "Tasks", "Feeds", "Services", "AccountInterval", "None"];
         string[] services = ["Weather", "Quotes", "Air", "Rain", "Hours", "AirHours", "Rates"];
@@ -126,7 +124,7 @@ public sealed partial class DataSourceTests
 
     /// <summary>A widget that asks from its card alone (a graph's hours, a picture) is caught by its code: what it reads of the host.</summary>
     [Fact]
-    public void S23400_a_module_that_reads_a_web_answer_says_whose_it_is()
+    public void S23849_a_module_that_reads_a_web_answer_says_whose_it_is()
     {
         var widgets = Path.Combine(Path.GetDirectoryName(Here())!, "..", "..", "src", "Widgets");
         var silent = new List<string>();
@@ -148,31 +146,32 @@ public sealed partial class DataSourceTests
         Assert.True(reading >= 8, $"only {reading} modules read the web");
     }
 
+    /// <summary>[S-23849] "the sources in the individual widgets should not be shown there anymore, all the sources should be listed under an own section in about."</summary>
     [Fact]
-    public void S23400_a_page_ends_on_a_link_to_each_source_and_a_licence_that_asks_for_one()
+    public void S23849_no_widgets_settings_name_a_source_or_link_to_one()
     {
         foreach (var (widget, config) in Widgets().Where(w => w.Widget.Sources(w.Config).Count > 0))
         {
             var menu = new WidgetMenuLines(() => { });
-            HostLines.Add(menu, widget, config);
-            var links = widget.Sources(config).SelectMany(s => s.Licence is { } licence
-                ? new[] { (Str.Online_Source.Format(("name", s.Name)), s.Site.Host), (licence.Name, licence.Text.Host) }
-                : [(Str.Online_Source.Format(("name", s.Name)), s.Site.Host)]).ToList();
-            var last = menu.Lines.TakeLast(links.Count).Select(l => Assert.IsType<SettingsCommand>(l)).ToList();
-            Assert.Equal(links, last.Select(l => (l.Text, l.Value!)));
-            Assert.All(last, l => Assert.NotNull(l.Glyph));
-            Assert.IsType<SettingsSeparator>(menu.Lines[^(links.Count + 1)]);
+            ModuleRegistry.Widgets.Single(m => m.Descriptor == widget).MenuLines(menu, config);
+            HostLines.Add(menu, config);
+            foreach (var source in widget.Sources(config))
+            {
+                Assert.DoesNotContain(menu.Lines.OfType<SettingsCommand>(), l => l.Text.Contains(source.Name, StringComparison.Ordinal) || l.Value == source.Site.Host);
+            }
         }
+    }
 
-        // One with no source has no such line.
-        var clock = ModuleRegistry.Widgets.Single(m => m.Descriptor.Id.Value == "clock").Descriptor;
-        var own = new WidgetMenuLines(() => { });
-        HostLines.Add(own, clock, clock.CreateDefault());
-        Assert.DoesNotContain(own.Lines, l => l.Key.StartsWith(HostLines.SourceKey, StringComparison.Ordinal));
+    /// <summary>[S-23849] What About lists is every source there is, each once, so also every one a module names.</summary>
+    [Fact]
+    public void S23849_every_source_a_module_names_is_on_abouts_list()
+    {
+        Assert.Equal(All().OrderBy(s => s.Name, StringComparer.Ordinal), DataSources.All.OrderBy(s => s.Name, StringComparer.Ordinal));
+        Assert.Equal([], Widgets().SelectMany(w => w.Widget.Sources(w.Config)).Distinct().Except(DataSources.All));
     }
 
     [Fact]
-    public void S23400_every_source_is_a_secure_address_with_a_name_of_its_own()
+    public void S23849_every_source_is_a_secure_address_with_a_name_of_its_own()
     {
         var all = All();
         Assert.Equal(all.Count, all.Select(s => s.Name).Distinct(StringComparer.Ordinal).Count());

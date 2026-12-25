@@ -198,8 +198,8 @@ public sealed record WidgetDescriptor
     public IReadOnlyList<ProviderId> Providers { get; init; } = [];
 
     /// <summary>
-    /// [S-23400] The outside services whose data the widget shows with this config: its settings end on a link to each
-    /// (<c>HostLines</c>). Every kind that shows one says so here (the conformance test); none, the rule, for what is this PC's or the
+    /// [S-23849] The outside services whose data the widget shows with this config, which About lists
+    /// (<see cref="DataSources"/>). Every kind that shows one says so here (the conformance test); none, the rule, for what is this PC's or the
     /// user's own (their accounts, feeds and streams).
     /// </summary>
     public Func<WidgetConfig, IReadOnlyList<DataSource>> Sources { get; init; } = static _ => [];

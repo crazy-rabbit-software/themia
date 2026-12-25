@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Localization;
+using Themia.Sdk;
 
 namespace Themia.Core.Settings;
 
@@ -37,7 +38,7 @@ public static partial class SettingsMenu
     /// [S-3580] The About tab, as Karpo's About Karpo (karpo-app, Karpo.Core/KarpoMenu.About.cs, docs/widgets.md §579, §630,
     /// §638): Themia's card (its mark, its name over "Version x.y.z · what it runs on", one line), Lometics GmbH's (its mark,
     /// its name over what it is), then Support and Privacy policy, each a card of its own (WR-131), what each opens a button
-    /// in its line. The weather's source is the weather widgets' to credit, never this page's (WR-131).
+    /// in its line. Last, under a heading of their own, the data sources ([S-23849]).
     /// </summary>
     public static SettingsSubmenu About(ISettingsMenuHost host)
     {
@@ -74,9 +75,39 @@ public static partial class SettingsMenu
             {
                 Beside = Opens(Keys.About + "/privacy/page", Str.Common_Open.Text(), AboutLinks.Privacy(Strings.Current)),
             },
+            new SettingsSeparator(Keys.About + "/-sources"),
+            new SettingsHeading(Keys.About + "/sources", Str.Shell_About_Sources.Text()),
         };
+        lines.AddRange(DataSources.All.SelectMany(source => Source(source, Opens)));
 
         return new SettingsSubmenu(Keys.About, Str.SettingsPages_General_About.Text(), null, lines);
+    }
+
+    /// <summary>
+    /// [S-23849] One service (owner, 2026-12-25: "all the sources should be listed under an own section in about"): its name over what
+    /// it is used for, its site beside it; what its terms ask for under it, the sentence and the licence.
+    /// </summary>
+    private static IEnumerable<SettingsLine> Source(DataSource source, Func<string, string, Uri, SettingsCommand> opens)
+    {
+        var key = Keys.About + "/source/" + source.Name;
+        var host = source.Site.Host;
+        yield return new SettingsReading(key, source.Name, source.Glyph, null)
+        {
+            Caption = source.Used.Text(),
+            Beside = opens(key + "/site", host.StartsWith("www.", StringComparison.Ordinal) ? host[4..] : host, source.Site),
+        };
+        if (source.Credit is { } credit)
+        {
+            yield return new SettingsNote(key + "/credit", string.Format(System.Globalization.CultureInfo.InvariantCulture, credit, DateTime.Today.Year));
+        }
+
+        if (source.Licence is { } licence)
+        {
+            yield return new SettingsReading(key + "/licence", Str.Shell_About_SourceLicence.Format(("name", source.Name)), Glyphs.Info, null)
+            {
+                Beside = opens(key + "/licence/text", licence.Name, licence.Text),
+            };
+        }
     }
 
     /// <summary>

@@ -24,9 +24,8 @@ public abstract class NetworkMetricModule(string key)
     : MetricModule(NetworkKinds.Of(key), NetworkFactsJsonContext.Default, AddFolderId.NetworkFacts, NetworkKinds.Rank(key))
 {
     /// <summary>
-    /// [S-14962] A fact of one adapter: its Adapter line, the network kinds' shared one. [S-2417] The public address asks a
-    /// third party (the machine's address on the internet, whatever adapter it leaves by): whom, and how often, is said on
-    /// its page.
+    /// [S-14962] A fact of one adapter: its Adapter line, the network kinds' shared one.
+    /// [S-2417] Whom the public address asks stands with every data source in About (root [S-23849]), not here.
     /// </summary>
     protected override void SourceLines(WidgetMenuLines menu, WidgetConfig config)
     {
@@ -34,11 +33,6 @@ public abstract class NetworkMetricModule(string key)
         if (config is NetworkAdapterMetricConfig held)
         {
             menu.Lines.Add(AdapterMenuLines.Adapter(menu, held, AdapterList.Now()));
-        }
-
-        if (config is NetworkMetricConfig { ShowsPublicAddress: true })
-        {
-            menu.Lines.Add(WidgetMenuLines.Note(NetworkFactsStr.Details_Settings_Network_Public_Desc.Format(("minutes", (long)NetworkDetailRules.PublicAddressLifetime.TotalMinutes))));
         }
     }
 

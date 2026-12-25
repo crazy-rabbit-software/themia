@@ -155,7 +155,6 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A fence's name, an own icon's name and a feed's address are typed in their rows. A new feed is added in a box under the list.
 - A greyed line in a widget's settings says why.
 - A reading's Chart type and span stand on its Layout tab, under the style that draws them.
-- Every weather, forecast, rain and air page ends with its source, Open-Meteo.
 - The search over icons that are not on a view is the same search box as everywhere.
 - A setting that would do nothing is hidden or greyed out. A transparent widget no longer offers a background picture, for example.
 - A stock you own shows what you hold as its main number, with the price smaller in the same item.
@@ -173,7 +172,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A widget that cannot show its data says why, and offers a button where you can do something about it.
 - The app layout editor uses the same inputs as the settings pages. Click a pane in the picture to choose it; what it opens (app, web address, file or folder) is set in the rows below.
 - In the app layout editor, Escape first closes what is open on the page, then the window. Clearing a pane keeps the kind of thing it opens.
-- A widget's settings end on where its data comes from, each source a link to its site: weather, air quality, stocks, coins, exchange rates, Bing's photo of the day and the public address.
+- About in Settings lists where data comes from, each source with a link to its site: weather, air quality, exchange rates, stocks, coins, Bing's photo of the day and the public address. Widgets' settings no longer do.
 - Row dividers is greyed, with the reason, while widgets are transparent and no list has rows that touch.
 - Stock: Shares owned is a number box with minus and plus buttons.
 - Greyed settings dim their icon as well as their words.
@@ -269,7 +268,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The Week planner. The calendar's week shows the same days.
 - The list of meetings. The calendar's day shows them; a list you placed becomes a day.
 - Daily and app limits in Screen time.
-- The link to Windows' regional settings, and the weather's source in the General settings.
+- The link to Windows' regional settings.
 - Small widgets that the larger ones now cover, such as CPU load, Memory in use and Battery charge.
 
 ## [1.0.1] - 2026-12-07

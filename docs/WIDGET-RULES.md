@@ -952,7 +952,13 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   improve on this widget if not already done so." "air quality should get a gauge layout as well, but it should not be a filled gauge, just a point that moves on it. the segments there should
   always have their color and be highlighted when the point is in the segment. same style should be for the progress bar, also get a point / slider that moves around on it." "when the data
   source is shown like open meteo it should also show a link to it." "the datasoruces for the widgets should be linked on the bottom of the widget settings with an icon as well."
+  *(The sources' links: superseded by WR-231.)*
   Meaning: each hour of the summary has its temperature on its bar; the air's place on its scale is a point (over WR-43's fill). Asked where else, he said "Only air quality".
+- **WR-231 The data sources are in About.** 2026-12-25: "the sources in the individual widgets should not be shown there anymore, all the sources
+  should be listed under an own section in about." Supersedes WR-220's links at the bottom of the widget settings and WR-131's "dont show weather
+  source in general settings".
+- **WR-232 One click switches.** 2026-12-25: "the toggle button sometimes still bugs so that i have to click it twice or similar. this should not be."
+  Meaning: every on/off control changes on every click, also on quick ones.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";
