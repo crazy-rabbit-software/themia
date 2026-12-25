@@ -72,7 +72,7 @@ internal sealed partial class AppHost
     /// <paramref name="surface"/>'s view (<see cref="LassoArea.Fill"/>: the box its kind allows, on the grid), selected; one
     /// undo step. False when the licence refuses it or the display is not measured.
     /// </summary>
-    public bool PlaceWidgetIn(DesktopWindow surface, WidgetPick kind, FracRect area)
+    public bool PlaceWidgetIn(DesktopWindow surface, WidgetPick kind, FillChoice background, FracRect area)
     {
         if (!surface.Metrics.IsUsable || !AllowCreate(1))
         {
@@ -80,6 +80,7 @@ internal sealed partial class AppHost
         }
 
         var widget = WidgetInstance.Create(kind, area);
+        widget.Background = background.Clone();
         LassoArea.Fill(widget, area, surface.Metrics, surface.ContentScaleOf(widget));
         var viewId = surface.CurrentViewId;
         Mutate(

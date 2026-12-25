@@ -448,4 +448,29 @@ public sealed class WidgetGalleryPlacementTests
 
         Assert.Equal(flip.Value, WidgetStyles.Current(landed.Config));
     }
+
+    /// <summary>
+    /// [S-23470] The gallery transparent (owner, 2026-12-25: "you should be able to show the gallery in card mode as it is now or also in
+    /// transparent mode where it shows the widgets with the transparent background and the different paddings"): every curated tab
+    /// holds its widgets on either ground, no card over another (cards that touch are a group), each at a size it takes on that ground.
+    /// </summary>
+    [Theory]
+    [InlineData(1920, 1080)]
+    [InlineData(1366, 768)]
+    public void S23470_every_tab_holds_its_widgets_on_either_ground(int width, int height)
+    {
+        var (screen, view) = Display(width, height);
+        foreach (var ground in Enum.GetValues<WidgetGround>())
+        {
+            var sizes = new GallerySizes(screen, 1, view, ground);
+            foreach (var category in WidgetGallery.Of(AddPage.Of([.. ModuleCatalog.Widgets.Select(w => w.Id)], ReadyMadeGroups.Offered())))
+            {
+                var sheet = CuratedBento.Lay(category.Id, category.Title, CuratedLayouts.Load(category.Id, sizes.TitleRows)!, sizes.Curated, sizes.TitleRows, sizes.HeadingRows);
+                for (var i = 0; i < sheet.Tiles.Count; i++)
+                {
+                    Assert.All(sheet.Tiles.Skip(i + 1), other => Assert.False(sheet.CardOf(sheet.Tiles[i]).Overlaps(sheet.CardOf(other)), $"{ground} {category.Id}: {sheet.Tiles[i].Piece.Key} over {other.Piece.Key}"));
+                }
+            }
+        }
+    }
 }

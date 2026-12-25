@@ -8,9 +8,9 @@ namespace Themia.Core.Widgets;
 /// <summary>
 /// [S-14912] [S-16551] [S-16562] What a piece of the gallery asks of the bento on a display (<paramref name="screen"/>, at the
 /// content scale new widgets get there, in a view <paramref name="viewWidth"/> cells wide), in whole cells of its grid: the
-/// gallery's view and the tests ask the one rule.
+/// gallery's view and the tests ask the one rule. [S-23470] A widget's sizing is the one it has on <paramref name="ground"/>.
 /// </summary>
-public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int viewWidth)
+public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int viewWidth, WidgetGround? ground = null)
 {
     private readonly Dictionary<string, IReadOnlyList<int>> _groupWidths = new(StringComparer.Ordinal);
 
@@ -56,7 +56,7 @@ public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int 
         if (piece.Square)
         {
             // A look whose natural box is a line (a Switch) keeps its own shape; the rest are made square.
-            var natural = SizeFit.Of(kind, piece.Style).Natural;
+            var natural = SizeFit.Of(kind, piece.Style, ground).Natural;
             var cells = piece.Least ? (minW, minH) : (nw, nh);
             var (sw, sh) = Math.Max(natural.Width, natural.Height) <= SquareLook * Math.Min(natural.Width, natural.Height)
                 ? Squared(cells, (minW, minH), (maxW, maxH))
@@ -90,7 +90,7 @@ public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int 
         return (w, h);
     }
 
-    private SizeLimits? Limits(WidgetPick kind, int? style) => SizeFit.Limits(SizeFit.Of(kind, style), screen, contentScale);
+    private SizeLimits? Limits(WidgetPick kind, int? style) => SizeFit.Limits(SizeFit.Of(kind, style, ground), screen, contentScale);
 
     /// <summary>A sizing's least and most in whole cells of this display (the least rounded up, the most down).</summary>
     private (int MinW, int MinH, int MaxW, int MaxH) Range(SizeLimits limits)
@@ -133,7 +133,7 @@ public sealed class GallerySizes(ScreenMetrics screen, double contentScale, int 
     /// <summary>[S-14912] A kind's natural cells in a style: what placing it new makes (<see cref="PlacementPayload.NewSize"/>).</summary>
     public (int W, int H) Cells(WidgetPick kind, int? style)
     {
-        var natural = SizeFit.Of(kind, style).Natural;
+        var natural = SizeFit.Of(kind, style, ground).Natural;
         var box = PlacementPayload.NewSize(kind, natural.Width, natural.Height, screen, Sizes);
         var grid = GridGeometry.GridDims(screen);
         return (grid.Col(box.W), grid.Row(box.H));

@@ -95,7 +95,7 @@ internal sealed partial class WidgetGalleryView
     {
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _editHead.Margin = new Thickness(Fluent.Space2, 0, 0, 0);
-        SetColumn(_editHead, 3);
+        SetColumn(_editHead, 4);
         _editTools.Children.Add(Tool(Glyphs.Undo, Str.WidgetGallery_EditUndo.Text(), Undo));
         _editTools.Children.Add(Tool(Glyphs.Redo, Str.WidgetGallery_EditRedo.Text(), Redo));
         _editTools.Children.Add(Worded(Str.WidgetGallery_EditAddColumn.Text(), () => Apply(CuratedEdits.AddColumn)));

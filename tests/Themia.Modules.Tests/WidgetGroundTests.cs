@@ -235,6 +235,21 @@ public sealed class WidgetGroundTests
         Assert.NotEqual(FillKind.Colour, WidgetGrounds.On(WidgetGround.Card, appWide, list.Background).Kind);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S23470_a_new_widget_shown_on_the_app_wide_ground_follows_it_and_on_the_other_stands_there_itself(bool appWideTransparent)
+    {
+        var appWide = appWideTransparent ? FillChoice.Transparent() : FillChoice.Default();
+        var follows = appWideTransparent ? WidgetGround.Transparent : WidgetGround.Card;
+        foreach (var ground in Enum.GetValues<WidgetGround>())
+        {
+            var fill = WidgetGrounds.Shown(ground, appWide, FillChoice.Default());
+            Assert.Equal(ground, WidgetGrounds.Of(appWide, fill, null));
+            Assert.Equal(ground == follows, fill.SameAs(FillChoice.Default()));
+        }
+    }
+
     [Fact]
     public void S20065_a_picture_taken_off_leaves_the_card_it_stood_on()
     {

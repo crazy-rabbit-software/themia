@@ -144,7 +144,7 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-13018] Enter's one widget into the lassoed area the gallery was opened for, at once; false: none, or it did not go.</summary>
     private bool PlaceInArea(Arrangement screen, IReadOnlyList<string> ids)
     {
-        if (_galleryArea is not { } area || ids.Count != 1 || screen.Find(ids[0]) is not { } widget || !_host.PlaceWidgetIn(this, WidgetPick.Of(widget.Config), area))
+        if (_galleryArea is not { } area || ids.Count != 1 || screen.Find(ids[0]) is not { } widget || !_host.PlaceWidgetIn(this, WidgetPick.Of(widget.Config), widget.Background, area))
         {
             return false;
         }

@@ -242,6 +242,17 @@ public static class ShellMetrics
         /// <summary>[S-16566] The least the search box is narrowed to for the short hint beside the tabs.</summary>
         public const double SearchLeast = 200;
 
+        /// <summary>[S-23470] A half of the head's switch between Cards and Transparent, across; it is <see cref="Bar.Control"/> tall, rim included.</summary>
+        public const double GroundHalf = 32;
+
+        /// <summary>[S-23470] The small card drawn on each half.</summary>
+        public const double GroundPictureWidth = 16;
+
+        public const double GroundPictureHeight = 12;
+
+        /// <summary>[S-23470] The two lines of words on that card: their share across, the second's shorter.</summary>
+        public const double GroundLineLong = 8, GroundLineShort = 5;
+
         /// <summary>[S-16721] A widget's title over its card (Caption, one line) and the room under it, DIPs: the bento counts it in whole cells.</summary>
         public const double Title = 22;
 
