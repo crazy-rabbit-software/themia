@@ -883,7 +883,7 @@ that is compile save". SPEC PARTS, [S-19000]..[S-19018].
 - **Moving a switch onto the contract:** the enum member and table arms, `HiddenParts` with the converter and its
   `Initial`, the `Offers` the old menu's guard said, the reads through `PartRules.Shows`, the menu line out and
   `PartLines.Add` in, `Repair` and `Clone`, the state fixtures' key (`"showX": false` becomes `"hiddenParts": ["x"]`), the
-  module SPEC; no reader for the old key ([S-1050]).
+  module SPEC; no reader for the old key, unless a release wrote it: then a line in `StateUpgrade` ([S-1050], [S-23955]).
 
 ## 16. One family: tokens, blocks and the guard
 
