@@ -50,7 +50,7 @@ look); the spec's are `Tests/TaskSpecTests.cs` and `Tests/TaskFreshnessTests.cs`
   has its glyph where its words have none
   (`TaskFreshness.NoList`, root [S-22523]). A message of one sentence has no full stop. Tests `TaskFreshnessTests.S22088_`.
 - **[S-6400]** Retired (2026-12-08): Tasks has no styles; its List and Compact are the list's Density ([S-602]).
-- **[S-605]** Retired (the app is unreleased: no hearth-era config is read). Nulls a hand edit leaves in
+- **[S-605]** Retired (no hearth-era config is read; the one list of 1.0.1 is, root [S-23955]). Nulls a hand edit leaves in
   a Tasks config's strings, an unknown source, layout or due filter, a text filter over 100
   characters, and a broken row order are repaired on load.
 - **[S-785]** Retired (G2, 2026-10-29): the "!" before an important task's title. Its BodyStrong

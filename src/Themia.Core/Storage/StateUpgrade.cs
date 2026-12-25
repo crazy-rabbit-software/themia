@@ -1,0 +1,591 @@
+using System.Text.Json.Nodes;
+using Themia.Core.Geometry;
+using Themia.Core.Model;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+
+namespace Themia.Core.Storage;
+
+/// <summary>
+/// [S-23950] The state file of Themia 1.0.1, the version in the Microsoft Store since 2026-12-07, turned into the shape of
+/// this build: the one upgrade step there is. 1.0.1 wrote schema 1; schemas 2 and 3 were never in a release and stay refused.
+/// It works on the parsed JSON, before anything else reads it (<see cref="StateDocument.Parse"/>), and touches no file: what
+/// it leaves is an ordinary document of <see cref="AppState.CurrentSchemaVersion"/>, which the passes after it clean,
+/// read and repair as any other. What is malformed is left as it stands for them to judge.
+/// <para>
+/// Pinned by a file 1.0.1's own code wrote (<c>tests/Themia.Modules.Tests/Fixtures/state-1.0.1.json</c>). When a released
+/// shape changes again, the next step goes after this one and gets a frozen file of its own ([S-1050]).
+/// </para>
+/// </summary>
+internal static class StateUpgrade
+{
+    /// <summary>[S-23950] The schema number Themia 1.0.1 wrote.</summary>
+    public const int Release101 = 1;
+
+    /// <summary>
+    /// [S-23950] Turn <paramref name="document"/>, if 1.0.1 wrote it, into the current schema in place. Returns what it did
+    /// that a user could notice, one line each, or null for a document of any other version, which it does not touch.
+    /// </summary>
+    public static List<string>? FromRelease101(JsonNode? document)
+    {
+        if (document is not JsonObject root || Number(root, "schemaVersion") != Release101)
+        {
+            return null;
+        }
+
+        var notes = new List<string>();
+        root["schemaVersion"] = AppState.CurrentSchemaVersion;
+        var preferences = root["preferences"] as JsonObject;
+
+        // [S-12950] Locked is what the desktop is now, outside edit mode: the setting is not one any more.
+        preferences?.Remove("lockWidgets");
+
+        var views = Objects(root["views"]).ToList();
+        foreach (var view in views)
+        {
+            UpgradeWidgets(view, preferences, notes);
+        }
+
+        var grids = GridFinder.Find(views, IconCell(preferences));
+        for (var i = 0; i < views.Count; i++)
+        {
+            Arrange(views[i], grids[i], notes);
+        }
+
+        foreach (var fallback in Objects((root["desktop"] as JsonObject)?["fallbacks"]))
+        {
+            var at = views.FindIndex(v => Text(v, "id") is { } id && id == Text(fallback, "view"));
+            if (at >= 0 && fallback["rect"] is JsonObject rect && RectOf(rect) is { } box)
+            {
+                // The cell the icon was given, as the view's box of it is: still the desktop's own while the two are equal.
+                var grid = grids[at].Grid;
+                var laid = grid.Frac(GridBoxes.Cells(FromCorner(box, grids[at].Area), grid).Box);
+                fallback["columns"] = grid.Cols;
+                fallback["rows"] = grid.Rows;
+                fallback["rect"] = new JsonObject { ["x"] = laid.X, ["y"] = laid.Y, ["w"] = laid.W, ["h"] = laid.H };
+            }
+        }
+
+        notes.Insert(0, $"a state file of Themia 1.0.1 (schema {Release101}) upgraded to schema {AppState.CurrentSchemaVersion}");
+        return notes;
+    }
+
+    // ---- The views' geometry ---------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// [S-23952] 1.0.1 kept a box on each widget, as fractions of the whole monitor; the view now has one arrangement of whole
+    /// cells, counted from the corner of the visible desktop ([S-19100], [S-20890]). Every edge goes to its nearest line, so
+    /// a box moves by less than a cell and two that shared an edge still do. A widget whose box cannot be read gets none: the
+    /// load lays it at its natural size.
+    /// </summary>
+    private static void Arrange(JsonObject view, (GridSpace Grid, FracRect? Area) on, List<string> notes)
+    {
+        var (grid, area) = on;
+        var boxes = new JsonArray();
+        foreach (var widget in Objects(view["widgets"]))
+        {
+            if (Text(widget, "id") is { } id && RectOf(widget) is { } rect)
+            {
+                var cells = GridBoxes.Cells(FromCorner(rect, area), grid).Box;
+                boxes.Add((JsonNode)new JsonObject { ["id"] = id, ["column"] = cells.X, ["row"] = cells.Y, ["columns"] = cells.W, ["rows"] = cells.H });
+            }
+
+            foreach (var key in (string[])["x", "y", "w", "h"])
+            {
+                widget.Remove(key);
+            }
+        }
+
+        var arrangement = new JsonObject { ["grid"] = Cells(grid.Cols, grid.Rows) };
+        if (area is { } visible)
+        {
+            arrangement["area"] = Cells(Math.Max(1, GridSpace.Down(visible.W * grid.Cols)), Math.Max(1, GridSpace.Down(visible.H * grid.Rows)));
+        }
+
+        arrangement["boxes"] = boxes;
+        view["arrangement"] = arrangement;
+        view.Remove("workArea");
+
+        // [S-5525] A view that showed only the desktop icons chosen for it, or none, lets new ones wait; one that showed all takes them.
+        if (Text(view, "desktopIcons") is "Chosen" or "None")
+        {
+            view["newIcons"] = "Unplaced";
+        }
+
+        view.Remove("desktopIcons");
+        notes.Add($"view '{Text(view, "name")}': its {boxes.Count} box(es) put on a grid of {grid.Cols} x {grid.Rows} cells");
+    }
+
+    private static JsonObject Cells(int columns, int rows) => new() { ["columns"] = columns, ["rows"] = rows };
+
+    /// <summary>A box counted from the visible desktop's corner, not the monitor's.</summary>
+    private static FracRect FromCorner(FracRect rect, FracRect? area) => area is { } a ? rect with { X = rect.X - a.X, Y = rect.Y - a.Y } : rect;
+
+    /// <summary>The visible part of the monitor a view was laid out on, if the file names a usable one.</summary>
+    private static FracRect? AreaOf(JsonObject view)
+        => view["workArea"] is JsonObject area && RectOf(area) is { } a && a.X >= 0 && a.Y >= 0 && a.Right <= 1.001 && a.Bottom <= 1.001 ? a : null;
+
+    private static FracRect? RectOf(JsonObject from)
+        => Number(from, "x") is { } x && Number(from, "y") is { } y && Number(from, "w") is { } w && Number(from, "h") is { } h
+            && Math.Abs(x) <= 8 && Math.Abs(y) <= 8 && w is > 0 and <= 8 && h is > 0 and <= 8
+            ? new FracRect(x, y, w, h)
+            : null;
+
+    private static SizeDip IconCell(JsonObject? preferences)
+        => DesktopCell.Grid(
+            Enum.TryParse<DesktopIconSize>(Text(preferences, "desktopIconSize"), out var size) && Enum.IsDefined(size) ? size : DesktopIconSize.Medium,
+            Enum.TryParse<DesktopIconLayout>(Text(preferences, "desktopIconLayout"), out var layout) && Enum.IsDefined(layout) ? layout : DesktopIconLayout.Below);
+
+    /// <summary>
+    /// [S-23953] Which grid each view was laid on. 1.0.1 did not write the size of the screen, and needed it for nothing but
+    /// whole cells: its grid was the screen's DIPs over ten, rounded, each way. The boxes still tell: they stand on its lines.
+    /// So every screen there commonly is gets a score: the desktop icons whose size is an icon's there, then the box edges
+    /// on its lines, then whether what the visible area leaves out is a taskbar there. A screen nobody lists is found by its
+    /// lines alone. Where two are as good the one most of the file's views may have been laid on wins, else the more common. A wrong pick
+    /// costs less than a cell a box: a view of another screen's grid is shown scaled ([S-20891]).
+    /// </summary>
+    private static class GridFinder
+    {
+        /// <summary>Monitors in physical pixels, the common ones first.</summary>
+        private static readonly (int W, int H)[] Panels =
+        [
+            (1920, 1080), (2560, 1440), (3840, 2160), (1920, 1200), (2560, 1600), (1366, 768), (2880, 1800), (3440, 1440), (2256, 1504), (2880, 1920),
+            (1600, 900), (1680, 1050), (1440, 900), (1280, 720), (1280, 800), (1280, 1024), (1360, 768), (2736, 1824), (3000, 2000), (2496, 1664),
+            (3200, 2000), (3200, 1800), (3072, 1920), (3456, 2160), (2240, 1400), (2160, 1440), (2400, 1600), (1920, 1280), (2560, 1080), (3840, 1600),
+            (3840, 1080), (5120, 1440), (5120, 2160), (5120, 2880), (3840, 2400), (6016, 3384), (7680, 4320), (1600, 1200), (1024, 768), (2048, 1152),
+        ];
+
+        private static readonly double[] Scales = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3, 3.5];
+
+        /// <summary>The taskbar's height in DIPs: Windows 11's, and 10's.</summary>
+        private static readonly double[] Taskbars = [48, 40];
+
+        private readonly record struct Screen(double W, double H)
+        {
+            public GridSpace Grid => new(Math.Max(1, (int)Math.Round(W / 10)), Math.Max(1, (int)Math.Round(H / 10)));
+        }
+
+        private readonly record struct Score(int Icons, int Edges, int Taskbar) : IComparable<Score>
+        {
+            public int CompareTo(Score other) => (Icons, Edges, Taskbar).CompareTo((other.Icons, other.Edges, other.Taskbar));
+        }
+
+        private static readonly Lazy<IReadOnlyList<Screen>> Known = new(() =>
+        [
+            .. Panels.SelectMany(p => Scales.Select(s => new Screen(p.W / s, p.H / s))).Where(s => s.W >= 640 && s.H >= 480),
+            .. Panels.SelectMany(p => Scales.Select(s => new Screen(p.H / s, p.W / s))).Where(s => s.W >= 480 && s.H >= 640),
+        ]);
+
+        public static List<(GridSpace Grid, FracRect? Area)> Find(IReadOnlyList<JsonObject> views, SizeDip icon)
+        {
+            var found = views.Select(v => (Area: AreaOf(v), Best: Best(v, icon))).ToList();
+            var tally = found.SelectMany(f => f.Best).GroupBy(g => g).ToDictionary(g => g.Key, g => g.Count());
+            var usual = tally.Count == 0 ? Arrangement.DesignGrid : tally.MaxBy(t => t.Value).Key;
+            return [.. found.Select(f => (f.Best.Count == 0 ? usual : f.Best.MaxBy(g => tally[g]), f.Area))];
+        }
+
+        /// <summary>The grids a view's boxes fit best, in the order the screens are common; none for a view that says nothing.</summary>
+        private static List<GridSpace> Best(JsonObject view, SizeDip icon)
+        {
+            var area = AreaOf(view);
+            var (across, down) = (new List<double[]>(), new List<double[]>());
+            var icons = new List<FracRect>();
+            foreach (var widget in Objects(view["widgets"]))
+            {
+                if (RectOf(widget) is not { } rect)
+                {
+                    continue;
+                }
+
+                Edges(across, rect.X, rect.Right, area?.X ?? 0, area?.Right ?? 1);
+                Edges(down, rect.Y, rect.Bottom, area?.Y ?? 0, area?.Bottom ?? 1);
+                if (Text(widget["config"] as JsonObject, "kind") == "desktopItem")
+                {
+                    icons.Add(rect);
+                }
+            }
+
+            if (across.Count + down.Count == 0 && area is null)
+            {
+                return [];
+            }
+
+            var screens = Known.Value.ToList();
+            foreach (var (w, h) in icons.Select(i => (i.W, i.H)).Distinct())
+            {
+                // An icon is a known number of cells: its fraction of the screen gives the screen, to the cell it was rounded up by.
+                screens.AddRange(from dw in (int[])[0, 1] from dh in (int[])[0, 1]
+                                 select new Screen(Math.Round((GridSpace.Up(icon.Width / 10) + dw) / w) * 10, Math.Round((GridSpace.Up(icon.Height / 10) + dh) / h) * 10));
+            }
+
+            screens.Add(new Screen(Finest(across) * 10, Finest(down) * 10));
+            var scored = screens.Where(s => GridBoxes.IsSane(s.Grid))
+                .Select(s => (s.Grid, Score: new Score(icons.Count(i => IsIcon(i, s, icon)), OnLines(across, s.Grid.Cols) + OnLines(down, s.Grid.Rows), Bar(area, s) ? 1 : 0)))
+                .ToList();
+            var best = scored.Max(s => s.Score);
+            return best == default ? [] : [.. scored.Where(s => s.Score.CompareTo(best) == 0).Select(s => s.Grid).Distinct()];
+        }
+
+        /// <summary>
+        /// The two edges of a box on one axis, each as the fractions it may stand on a line by: from the monitor's corner, or
+        /// from the visible area's, where 1.0.1 held a box against it. An edge on the monitor's or the area's own says nothing.
+        /// </summary>
+        private static void Edges(List<double[]> into, double from, double to, double start, double end)
+        {
+            foreach (var edge in (double[])[from, to])
+            {
+                if (!((double[])[0, 1, start, end]).Any(e => Math.Abs(edge - e) < 1e-9))
+                {
+                    into.Add(start > 0 ? [edge, edge - start] : [edge]);
+                }
+            }
+        }
+
+        private static int OnLines(List<double[]> edges, int lines)
+            => edges.Count(e => e.Any(at => Math.Abs((at * lines) - Math.Round(at * lines)) <= 1e-6));
+
+        /// <summary>The fewest lines, of a screen's, the most edges stand on.</summary>
+        private static int Finest(List<double[]> edges) => Enumerable.Range(64, 705).MaxBy(n => OnLines(edges, n));
+
+        private static bool IsIcon(FracRect box, Screen screen, SizeDip icon)
+        {
+            var grid = screen.Grid;
+            return Math.Abs((box.W * grid.Cols) - GridSpace.Up(icon.Width / screen.W * grid.Cols)) <= 1e-6
+                && Math.Abs((box.H * grid.Rows) - GridSpace.Up(icon.Height / screen.H * grid.Rows)) <= 1e-6;
+        }
+
+        /// <summary>Whether what <paramref name="area"/> leaves of <paramref name="screen"/> is one taskbar.</summary>
+        private static bool Bar(FracRect? area, Screen screen)
+            => area is { } a && Taskbars.Any(t => Math.Abs(((1 - a.W) * screen.W) + ((1 - a.H) * screen.H) - t) < 0.75);
+    }
+
+    // ---- The widgets -----------------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// [S-23954] [S-23955] The widgets of a view: one of a kind that went becomes the kind that shows the same thing today, and
+    /// a setting that was renamed or became another keeps what the user chose. A kind that became a choice of another by a merge the
+    /// kinds themselves declare (<see cref="KindMerges"/>) is that pass's, and a kind nothing stands for is dropped by the
+    /// load, by name ([S-1900]): the Character and the Divider.
+    /// </summary>
+    private static void UpgradeWidgets(JsonObject view, JsonObject? preferences, List<string> notes)
+    {
+        foreach (var widget in Objects(view["widgets"]))
+        {
+            if (widget["config"] is not JsonObject config || Text(config, "kind") is not { } kind)
+            {
+                continue;
+            }
+
+            if (Successor(kind, config) is { } next)
+            {
+                widget["config"] = next;
+                notes.Add($"{kind} '{Text(widget, "id")}' in view '{Text(view, "name")}' became {Text(next, "kind")}");
+                config = next;
+                kind = Text(next, "kind")!;
+            }
+
+            Settings(kind, config, widget, preferences);
+        }
+    }
+
+    private static readonly string[] Place = ["latitude", "longitude", "locationName", "useDeviceLocation"];
+    private static readonly string[] Calendars = ["accountIds", "calendars", "calendarColors", "showBirthdays"];
+    private static readonly string[] Currencies = ["baseCurrency", "quoteCurrency"];
+    private static readonly string[] Symbol = ["symbol", "market", "displayName"];
+
+    /// <summary>[S-23954] The config of the kind that stands in for one of <paramref name="kind"/>, with what carries over; null for a kind that is still there, or for another pass.</summary>
+    private static JsonObject? Successor(string kind, JsonObject from)
+    {
+        switch (kind)
+        {
+            case "batteryCharge": return To("battery", from);
+            case "cpuLoad": return To("cpu", from);
+            case "cpuCores":
+                var cores = To("cpu", from);
+                cores["processors"] = true;
+                return cores;
+            case "gpuLoad": return To("gpu", from, "adapter");
+            case "memoryInUse": return To("memory", from);
+            case "driveActivity": return To("disk", from, "drive");
+            case "exchangeRate": return Rate(from);
+            case "exchangeHistory": return Rate(from, "chart");
+            case "stockHistory": return To("stock", from, [.. Symbol, "range", "chart", "showExtendedHours"]);
+            case "metrics": return Metric(from);
+            case "weekPlanner": return To("calendarWeek", from, Calendars);
+            case "meetings": return Moved(To("calendarAgenda", from, [.. Calendars, "days"]), "days", "agendaDays");
+            case "screenTimeDonut": return With(To("screenTimeApps", from, "period"), "style", "gauge");
+            case "screenTimeChart": return With(To("screenTime", from), "style", Text(from, "style") == "calendar" ? "month" : "days");
+            case "habitTracker" when Text(from, "style") == "heatmap":
+                return With(To("habitHistory", from, "listId", "period", "customMinutes"), "style", Flag(from, "perHabit") == true ? "rows" : "squares");
+            case "calendar":
+                return Text(from, "style") switch
+                {
+                    "week" => To("calendarWeek", from, [.. Calendars, "weekFrom"]),
+                    "day" => To("calendarDay", from, Calendars),
+                    "agenda" => To("calendarAgenda", from, [.. Calendars, "agendaCount", "agendaDays"]),
+                    "year" => To("calendarYear", from, [.. Calendars, "yearNumbers"]),
+                    _ => null,
+                };
+            default: return null;
+        }
+    }
+
+    private static JsonObject Rate(JsonObject from, params string[] more) => With(To("stock", from, [.. Currencies, .. more]), "shows", "exchangeRate");
+
+    /// <summary>
+    /// [S-23954] The Metric widget drew any one reading; each has a widget of its own now. The two air indexes and nitrogen
+    /// dioxide, which has none, become Air quality, on the scale the index was of; the hours of sun become the daylight.
+    /// </summary>
+    private static JsonObject? Metric(JsonObject from)
+        => Text(from, "metric") switch
+        {
+            "cpu" => To("cpu", from),
+            "gpu" => Moved(To("gpu", from, "gpuAdapter"), "gpuAdapter", "adapter"),
+            "memory" => To("memory", from),
+            "drive" => To("disk", from, "scope", "drive"),
+            "network" => To("network", from, "adapter", "adapterName"),
+            "ping" => Text(from, "host") is { Length: > 0 } ? To("ping", from, "host") : To("ping", from),
+            "battery" => To("battery", from),
+            "temperature" => To("weatherTemperature", from, Place),
+            "feelsLike" => To("weatherFeelsLike", from, Place),
+            "precipitation" or "snowfall" or "precipitationChance" => To("weatherPrecipitation", from, Place),
+            "wind" => To("weatherWind", from, Place),
+            "humidity" => To("weatherHumidity", from, Place),
+            "pressure" => To("weatherPressure", from, Place),
+            "uv" => To("weatherUv", from, Place),
+            "cloudCover" => To("weatherCloudCover", from, Place),
+            "sunshine" => Number(from, "latitude") is null || Number(from, "longitude") is null
+                ? To("daylight", from, "useDeviceLocation")
+                : Moved(To("daylight", from, Place), "locationName", "place"),
+            "aqi" => With(To("airQuality", from, Place), "scale", "European"),
+            "usAqi" => With(To("airQuality", from, Place), "scale", "Us"),
+            "no2" => To("airQuality", from, Place),
+            "pm25" => To("airPm25", from, Place),
+            "pm10" => To("airPm10", from, Place),
+            "ozone" => To("airOzone", from, Place),
+            "pollen" => To("airPollen", from, Place),
+            "pollenAlder" => To("airAlder", from, Place),
+            "pollenBirch" => To("airBirch", from, Place),
+            "pollenGrass" => To("airGrass", from, Place),
+            "pollenMugwort" => To("airMugwort", from, Place),
+            "pollenOlive" => To("airOlive", from, Place),
+            "pollenRagweed" => To("airRagweed", from, Place),
+            "stock" => To("stock", from, Symbol),
+            "exchangeRate" => Rate(from),
+            _ => null,
+        };
+
+    /// <summary>
+    /// [S-23955] What the user chose under another name. A switch of 1.0.1 for a part of a widget is that part in the list of
+    /// the hidden ones now. A setting with nothing to become is left, for the load to drop by name.
+    /// </summary>
+    private static void Settings(string kind, JsonObject config, JsonObject widget, JsonObject? preferences)
+    {
+        switch (kind)
+        {
+            case "fence":
+                Fence(config, widget, preferences);
+                break;
+            case "tasks":
+                Tasks(config);
+                break;
+            case "music" when config["shows"] is JsonArray shows:
+                config["hiddenParts"] = List(((string[])["cover", "title", "artist", "album", "elapsed", "bar", "length", "previous", "playPause", "next"])
+                    .Where(p => !shows.Any(s => s is JsonValue v && v.TryGetValue<string>(out var name) && string.Equals(name, p, StringComparison.OrdinalIgnoreCase))));
+                config.Remove("shows");
+                break;
+            case "clock":
+                Parts(config, "hiddenParts", ("showSeconds", "seconds"));
+                break;
+            case "calendarYear":
+                Parts(config, "hiddenParts", ("yearNumbers", "dayNumbers"));
+                break;
+            case "calendar" when Text(config, "monthEvents") == "Chips":
+                config["style"] = "events";
+                config.Remove("monthEvents");
+                break;
+            case "clipboard":
+                Parts(config, "hiddenParts", ("showTimestamp", "timestamp"));
+                break;
+            case "rss":
+                Parts(config, "hiddenParts", ("showSource", "source"), ("showPreview", "preview"), ("showDate", "date"));
+                break;
+            case "mixer":
+                Parts(config, "hiddenParts", ("showIcons", "icons"));
+                break;
+            case "scratchpad":
+                Parts(config, "hiddenParts", ("showTools", "tools"));
+                break;
+            case "folder":
+                Parts(config, "hiddenParts", ("showPath", "path"), ("showDate", "date"));
+                Renamed(config, "icons", "grid");
+                break;
+            case "bluetooth":
+                Parts(config, "hiddenDetails", ("showConnection", "connection"), ("showSignal", "signal"));
+                break;
+            case "meeting":
+                Parts(config, "hiddenDetails", ("showPlace", "place"), ("showOrganizer", "organizer"));
+                break;
+            case "email":
+                Parts(config, "hiddenDetails", ("showPreview", "preview"));
+                NotChosen(config, "Note");
+                break;
+            case "notifications":
+                NotChosen(config, "Note");
+                break;
+            case "contacts":
+                NotChosen(config, "End");
+                break;
+            case "drive" or "usbStick" or "networkDrive":
+                Renamed(config, "ring", "gauge");
+                break;
+            case "airQuality":
+                Renamed(config, "number", "bar");
+                break;
+            case "quickToggle":
+                Renamed(config, "tile", "button");
+                Renamed(config, "round", "filled");
+                break;
+            case "habitTracker":
+                Renamed(config, "dots", "week");
+                Renamed(config, "checklist", "list");
+                break;
+            case "screenTime" when Text(config, "period") == "Month":
+                config["style"] = "month";
+                config.Remove("period");
+                break;
+        }
+    }
+
+    /// <summary>
+    /// [S-23956] A fence. 1.0.1 made a rolled-up one's box as low as its title and kept the open height beside it; the box is
+    /// the open one now, and rolled up is a word of its title bar's ([S-20160]). Its icons were of the desktop's size and layout,
+    /// which are the fence's own today ([S-19950]).
+    /// </summary>
+    private static void Fence(JsonObject config, JsonObject widget, JsonObject? preferences)
+    {
+        var up = Flag(config, "rolledUp") == true;
+        if (up && Number(config, "openHeight") is > 0 and var open)
+        {
+            widget["h"] = open;
+        }
+
+        config["head"] = new JsonObject { ["rollUp"] = Flag(config, "rollUpOnClick") ?? true, ["rolledUp"] = up };
+        foreach (var key in (string[])["rolledUp", "openHeight", "rollUpOnClick", "hoverPeek"])
+        {
+            config.Remove(key);
+        }
+
+        foreach (var (from, to) in ((string, string)[])[("desktopIconSize", "iconSize"), ("desktopIconLayout", "iconLayout")])
+        {
+            if (Text(preferences, from) is { } look)
+            {
+                config[to] = look;
+            }
+        }
+    }
+
+    /// <summary>[S-23955] Tasks showed one list of one account, or one of this PC's; it shows several of either now ([S-20040]).</summary>
+    private static void Tasks(JsonObject config)
+    {
+        if (Text(config, "accountId") is { Length: > 0 } account)
+        {
+            config["accountIds"] = List([account]);
+            if (Text(config, "listId") is { Length: > 0 } list)
+            {
+                config["lists"] = new JsonObject { [account] = List([list]) };
+            }
+        }
+
+        if (Text(config, "localListId") is { Length: > 0 } local)
+        {
+            config["localListIds"] = List([local]);
+        }
+
+        foreach (var key in (string[])["accountId", "listId", "localListId"])
+        {
+            config.Remove(key);
+        }
+
+        Parts(config, "hiddenParts", ("showDueDate", "dueDate"));
+    }
+
+    /// <summary>The switches of a widget's parts as the list of its hidden ones; a config with none of them keeps the new default.</summary>
+    private static void Parts(JsonObject config, string list, params (string Switch, string Part)[] parts)
+    {
+        var hidden = parts.Where(p => Flag(config, p.Switch) == false).Select(p => p.Part).ToList();
+        if (parts.Any(p => Flag(config, p.Switch) is not null))
+        {
+            config[list] = List(hidden);
+        }
+
+        foreach (var (name, _) in parts)
+        {
+            config.Remove(name);
+        }
+    }
+
+    /// <summary>1.0.1 wrote the parts a kind hides on a new card too: that list is nobody's choice, so today's default stands.</summary>
+    private static void NotChosen(JsonObject config, string part)
+    {
+        if (config["hiddenParts"] is JsonArray { Count: 1 } hidden && hidden[0] is JsonValue only && only.TryGetValue<string>(out var name)
+            && string.Equals(name, part, StringComparison.OrdinalIgnoreCase))
+        {
+            config.Remove("hiddenParts");
+        }
+    }
+
+    private static void Renamed(JsonObject config, string style, string now)
+    {
+        if (Text(config, "style") == style)
+        {
+            config["style"] = now;
+        }
+    }
+
+    // ---- The JSON --------------------------------------------------------------------------------------------------
+
+    private static JsonObject To(string kind, JsonObject from, params string[] keep)
+    {
+        var to = new JsonObject { ["kind"] = kind };
+        foreach (var key in keep)
+        {
+            if (from[key] is { } value)
+            {
+                to[key] = value.DeepClone();
+            }
+        }
+
+        return to;
+    }
+
+    private static JsonObject With(JsonObject config, string key, string value)
+    {
+        config[key] = value;
+        return config;
+    }
+
+    private static JsonObject Moved(JsonObject config, string from, string to)
+    {
+        if (config[from] is { } value)
+        {
+            config.Remove(from);
+            config[to] = value;
+        }
+
+        return config;
+    }
+
+    private static JsonArray List(IEnumerable<string> names) => new([.. names.Select(n => (JsonNode?)JsonValue.Create(n))]);
+
+    private static IEnumerable<JsonObject> Objects(JsonNode? list) => (list as JsonArray ?? []).OfType<JsonObject>();
+
+    private static string? Text(JsonObject? from, string key)
+        => from?[key] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    private static bool? Flag(JsonObject from, string key)
+        => from[key] is JsonValue value && value.TryGetValue<bool>(out var flag) ? flag : null;
+
+    private static double? Number(JsonObject from, string key)
+        => from[key] is JsonValue value && value.TryGetValue<double>(out var number) && double.IsFinite(number) ? number : null;
+}
