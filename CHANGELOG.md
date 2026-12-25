@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- The date widget has nineteen new styles, among them a desk calendar, a tear-off block, a flip board, wheels, a watch window, a stamp, the week as pills, a small month and rings for the year.
 - System widgets come in three styles: a bar chart, a gauge that follows the card's edges, and a progress bar, with coloured sections for high values.
 - The CPU widget can show each processor.
 - Themia Free now includes 3 views, and Settings shows how many views and widgets you use.

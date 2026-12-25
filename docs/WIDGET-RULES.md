@@ -929,6 +929,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   over one thick bar that fills the card. The countdown has the bar alone. The alarm's bar is its week, the days named under it; a ringing one's Snooze and Dismiss
   fill the card. The stopwatch's is a column a lap. No lists, tables or facts join in a larger card.
   WR-65..WR-68 (where the buttons and the bar stood on the old cards) are superseded by it; the buttons stay icons at the right (WR-64, WR-71).
+- **WR-203 The date comes in many styles.** 2026-12-25, the owner: "for date you can be creative and add many more as well", then picked from drawings: "Date details — Words and
+  numbers: 1 Big day, 2 Stack, 4 Cropped, 6 One line, 7 Outline, 8 Three columns · Real things: 9 Desk calendar, 10 Tear-off block, 11 Flip board, 12 Wheels, 13 Watch window,
+  14 Dot display, 15 Digital, 16 Stamp · Week month year: 17 Week pills, 18 Neighbours, 20 Small month, 23 Year ring, 24 Three rings · Page style: Keep it", and of the first ones
+  "Written, as today + Numbers, as today". Meaning: those nineteen beside Written, Page and Numbers. Cropped runs off its card on purpose.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

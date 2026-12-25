@@ -66,6 +66,96 @@ public static class DateWords
             Split(locale, day).YearFirst);
     }
 
+    private static readonly ConcurrentDictionary<Locale, string[]> WidestArt = new();
+
+    /// <summary>The texts only the drawn faces say, in the order <see cref="Art"/> takes them.</summary>
+    private static string[] ArtOf(Locale locale, DateOnly day, int inWeek)
+    {
+        var (weekday, month) = (LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Wide), LocaleFormat.MonthName(locale, day.Month, NameWidth.Wide));
+        var (weekdayCut, monthCut) = (Cut(LocaleFormat.WeekdayName(locale, day.DayOfWeek, NameWidth.Short)), Cut(LocaleFormat.MonthName(locale, day.Month, NameWidth.Short)));
+        return
+        [
+            weekdayCut,
+            monthCut,
+            DateStr.Date_YearDay.Format(locale, ("day", LocaleFormat.Integer(locale, day.DayOfYear))),
+            DateStr.Date_Long.Format(locale, ("weekday", weekday), ("date", month)),
+            DateStr.Date_Long.Format(locale, ("weekday", weekdayCut), ("date", monthCut)),
+            DateStr.Date_YearShare.Format(locale, ("year", Digits(locale, day.Year)), ("percent", LocaleFormat.Percent(locale, Math.Floor(100.0 * day.DayOfYear / (DateTime.IsLeapYear(day.Year) ? 366 : 365))))),
+            DateStr.Date_WeekShare.Format(locale, ("day", LocaleFormat.Integer(locale, inWeek)), ("days", LocaleFormat.Integer(locale, 7))),
+        ];
+    }
+
+    /// <summary>A short name without the point some languages end it in: it stands alone.</summary>
+    private static string Cut(string name) => name.TrimEnd('.');
+
+    /// <summary>[S-22982] Everything the date's drawn faces say of <paramref name="day"/>, its week from <paramref name="region"/>'s first day.</summary>
+    public static DateArtSays Art(Locale locale, DateOnly day, RegionValues region)
+    {
+        ArgumentNullException.ThrowIfNull(region);
+        var says = Says(locale, day, region);
+        var before = CalendarDays.WeekStartOffset(day.DayOfWeek, region.WeekStart);
+        var now = ArtOf(locale, day, before + 1);
+
+        // Every weekday in every month, on a day of the year of three figures where the month has one.
+        var widest = WidestArt.GetOrAdd(locale, static key =>
+        {
+            var said = Enumerable.Range(1, 12).SelectMany(m => Enumerable.Range(20, 7).Select(d => ArtOf(key, new DateOnly(2028, m, d), 4))).ToList();
+            return [.. Enumerable.Range(0, said[0].Length).Select(part => HeldTime.Widest(said.Select(texts => texts[part])))];
+        });
+        DateText At(int i) => new(now[i], widest[i]);
+        var (yesterday, tomorrow) = (day.AddDays(-1), day.AddDays(1));
+        var (monthBefore, monthAfter) = (((day.Month + 10) % 12) + 1, (day.Month % 12) + 1);
+        string Weekday(DateOnly d) => LocaleFormat.WeekdayName(locale, d.DayOfWeek, NameWidth.Wide);
+        string WeekdayCut(DateOnly d) => Cut(LocaleFormat.WeekdayName(locale, d.DayOfWeek, NameWidth.Short));
+        string Month(int m) => LocaleFormat.MonthName(locale, m, NameWidth.Wide);
+        string MonthCut(int m) => Cut(LocaleFormat.MonthName(locale, m, NameWidth.Short));
+        string Number(DateOnly d) => LocaleFormat.Integer(locale, d.Day);
+        var first = new DateOnly(day.Year, day.Month, 1);
+        return new DateArtSays(
+            says,
+            At(0),
+            At(1),
+            At(2),
+            At(3),
+            At(4),
+            At(5),
+            At(6),
+            new(says.Weekday, At(0), Weekday(yesterday), WeekdayCut(yesterday), Weekday(tomorrow), WeekdayCut(tomorrow)),
+            new(says.Day, says.Day, Number(yesterday), Number(yesterday), Number(tomorrow), Number(tomorrow)),
+            new(says.Month, At(1), Month(monthBefore), MonthCut(monthBefore), Month(monthAfter), MonthCut(monthAfter)),
+            [.. Enumerable.Range(-DateArtSays.Today, 13).Select(i => day.AddDays(i)).Select(d => new DateNear(Brief(locale, d.DayOfWeek), Number(d)))],
+            HeldTime.Widest(Enum.GetValues<DayOfWeek>().Select(d => Brief(locale, d))),
+            DateArtSays.Today - before,
+            [.. Enumerable.Range(1, DateTime.DaysInMonth(day.Year, day.Month)).Select(d => LocaleFormat.Integer(locale, d))],
+            CalendarDays.WeekStartOffset(first.DayOfWeek, region.WeekStart),
+            day,
+            DayFirst(locale),
+            name => Capitals(locale, name));
+    }
+
+    /// <summary>
+    /// [S-22984] A name in the language's capitals, without culture data: Turkish keeps its dotted i, Greek writes no accent on a capital. A script without
+    /// capitals reads as it is.
+    /// </summary>
+    internal static string Capitals(Locale locale, string name) => locale switch
+    {
+        Locale.Tr => name.Replace('i', '\u0130').ToUpperInvariant(),
+        Locale.El => string.Concat(name.Select(Unaccented)).ToUpperInvariant(),
+        _ => name.ToUpperInvariant(),
+    };
+
+    private static char Unaccented(char letter)
+        => "\u03AC\u03AD\u03AE\u03AF\u03CC\u03CD\u03CE\u0386\u0388\u0389\u038A\u038C\u038E\u038F".IndexOf(letter, StringComparison.Ordinal) is var at and >= 0
+            ? "\u03B1\u03B5\u03B7\u03B9\u03BF\u03C5\u03C9"[at % 7]
+            : letter;
+
+    /// <summary>Whether the language writes the day before the month in figures.</summary>
+    private static bool DayFirst(Locale locale)
+    {
+        var (day, _, _) = Split(locale, new(2026, 11, 28));
+        return day.IndexOf(LocaleFormat.Integer(locale, 28), StringComparison.Ordinal) < day.IndexOf(LocaleFormat.Integer(locale, 11), StringComparison.Ordinal);
+    }
+
     /// <summary>[S-10801] The whole date, the tooltip in every style: "Monday, November 17, 2026".</summary>
     public static string Full(Locale locale, DateOnly day) => LocaleFormat.Date(locale, day, DateStyle.Full);
 

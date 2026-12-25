@@ -15,7 +15,7 @@ public sealed class TimeStylesHostTests
     [InlineData("countdown", "")]
     [InlineData("alarm", "")]
     [InlineData("clock", "digital,analog,flip,word")]
-    [InlineData("date", "written,page,numbers")]
+    [InlineData("date", "written,page,numbers,bigDay,stack,cropped,line,outline,columns,deskCalendar,block,flip,wheels,watch,dots,digital,stamp,week,neighbours,month,yearRing,rings")]
     public void S6000_each_kind_offers_its_styles_in_order_the_default_first(string kindId, string names)
     {
         var kind = new WidgetId(kindId);

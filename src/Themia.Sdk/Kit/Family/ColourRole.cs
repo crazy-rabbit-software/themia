@@ -134,6 +134,20 @@ public enum ColourRole
 
     /// <summary>[S-22956] The moon's light, and while it is up. Only a graph's.</summary>
     Moon,
+    /// <summary>[S-22989] Paper in a drawn thing (a calendar's page, a watch's window): white in either theme, as the thing is.</summary>
+    Paper,
+
+    /// <summary>[S-22989] What is written on <see cref="Paper"/>.</summary>
+    PaperInk,
+
+    /// <summary>[S-22989] The quieter text on <see cref="Paper"/>.</summary>
+    PaperInkQuiet,
+
+    /// <summary>[S-22989] A calendar's red: a page's head, the day in a watch's window.</summary>
+    PaperMark,
+
+    /// <summary>[S-22989] The hairline round <see cref="Paper"/>, which keeps a page apart from a light card.</summary>
+    PaperEdge,
 }
 
 /// <summary>[S-6705] The theme resource each role is drawn with: the one table, for the parts and the guards.</summary>
@@ -179,6 +193,11 @@ public static class ColourRoles
         [ColourRole.LevelExtreme] = "ThemiaLevelExtremeBrush",
         [ColourRole.Sun] = "ThemiaSunBrush",
         [ColourRole.Moon] = "ThemiaMoonBrush",
+        [ColourRole.Paper] = "ThemiaPaperBrush",
+        [ColourRole.PaperInk] = "ThemiaPaperInkBrush",
+        [ColourRole.PaperInkQuiet] = "ThemiaPaperInkQuietBrush",
+        [ColourRole.PaperMark] = "ThemiaPaperMarkBrush",
+        [ColourRole.PaperEdge] = "ThemiaPaperEdgeBrush",
     };
 
     /// <summary>[S-6738] The card's own surface under its fill: the opaque base the card is laid on.</summary>

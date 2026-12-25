@@ -46,6 +46,18 @@ public sealed class DateModule : IWidgetModule
     {
         DateWidgetStyle.Page => new(110, 100),
         DateWidgetStyle.Numbers => new(200, 60),
+        DateWidgetStyle.BigDay => new(240, 100),
+        DateWidgetStyle.Stack => new(120, 120),
+        DateWidgetStyle.Cropped or DateWidgetStyle.Outline => new(220, 120),
+        DateWidgetStyle.Line => new(220, 50),
+        DateWidgetStyle.Columns => new(300, 100),
+        DateWidgetStyle.DeskCalendar or DateWidgetStyle.Block => new(120, 130),
+        DateWidgetStyle.Flip => new(260, 100),
+        DateWidgetStyle.Wheels => new(300, 120),
+        DateWidgetStyle.Watch or DateWidgetStyle.Stamp or DateWidgetStyle.YearRing => new(130, 130),
+        DateWidgetStyle.Dots or DateWidgetStyle.Digital => new(240, 120),
+        DateWidgetStyle.Week or DateWidgetStyle.Month or DateWidgetStyle.Rings => new(300, 130),
+        DateWidgetStyle.Neighbours => new(260, 110),
         _ => new(300, 60),
     };
 
