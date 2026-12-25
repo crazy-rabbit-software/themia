@@ -12,9 +12,10 @@ public readonly record struct WidgetAction(string Glyph, string Text, Action Inv
     /// <summary>
     /// [S-15830] The icon-row command this is: a view's line with the refresh glyph is its Refresh (read its source again
     /// now, whatever its words: "Refresh", "Refresh images", "Refresh · updated 5 min ago"), which the card menu's row
-    /// takes; every other line is null, a line of the list. Read from the glyph, so no view marks it twice.
+    /// takes; [S-23420] a line with the rename glyph is its Rename ("Rename", "Rename fence"), which the row takes too;
+    /// every other line is null, a line of the list. Read from the glyph, so no view marks it twice.
     /// </summary>
-    public QuickCommand? Quick => Glyph == Glyphs.Refresh ? QuickCommand.Refresh : null;
+    public QuickCommand? Quick => Glyph == Glyphs.Refresh ? QuickCommand.Refresh : Glyph == Glyphs.Rename ? QuickCommand.Rename : null;
 }
 
 /// <summary>
@@ -25,7 +26,7 @@ public readonly record struct WidgetAction(string Glyph, string Text, Action Inv
 /// <para>
 /// Read each time the menu opens, so the text can follow the state. The card puts these at the top
 /// of the menu's list, under the icon row ([S-1743]), and owns everything else on it; its Refresh
-/// (<see cref="WidgetAction.Quick"/>) goes to the row ([S-15830]).
+/// and its Rename (<see cref="WidgetAction.Quick"/>) go to the row ([S-15830], [S-23420]).
 /// </para>
 /// </summary>
 public interface IWidgetContextActions

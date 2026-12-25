@@ -41,6 +41,9 @@ public enum ShellCommand
     /// </summary>
     Refresh,
 
+    /// <summary>[S-23420] The widget's own Rename (its title bar's name), pulled out of its view's commands into the icon row as its Refresh is.</summary>
+    Rename,
+
     /// <summary>
     /// [S-15832] The widget's settings outside edit mode: its page, edit mode entered for it; the icon row's Settings.
     /// </summary>
@@ -67,6 +70,7 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
         ShellCommand.Paste => QuickCommand.Paste,
         ShellCommand.Delete => QuickCommand.Delete,
         ShellCommand.Refresh => QuickCommand.Refresh,
+        ShellCommand.Rename => QuickCommand.Rename,
         ShellCommand.WidgetSettings => QuickCommand.Settings,
         _ => null,
     };
@@ -83,13 +87,15 @@ public readonly record struct ShellMenuItem(ShellCommand Command, bool Enabled =
 /// <param name="SelectionCount">How many widgets the commands act on ([S-1592]); outside edit mode the one clicked.</param>
 /// <param name="CanPaste">Themia's widget clipboard holds something.</param>
 /// <param name="CanRefresh">[S-15830] The widget's view offers a Refresh now (a line with the refresh glyph among its commands).</param>
+/// <param name="CanRename">[S-23420] The widget's view offers a Rename now (a line with the rename glyph among its commands).</param>
 public readonly record struct CardMenuFacts(
     bool EditMode,
     bool CanBringToFront,
     bool CanSendToBack,
     int SelectionCount,
     bool CanPaste,
-    bool CanRefresh = false);
+    bool CanRefresh = false,
+    bool CanRename = false);
 
 /// <summary>What the empty-surface menu depends on.</summary>
 /// <param name="EditMode">Whether the desktop is in edit mode; outside it empty surface is the desktop, whose own background menu opens ([S-5548]).</param>
@@ -103,7 +109,8 @@ public static class ShellMenus
 {
     /// <summary>
     /// [S-1743] A widget card's menu in edit mode (outside it, [S-1758]). The icon row is Cut, Copy, Paste and Delete
-    /// ([S-1740]), and the widget's Refresh before Delete when one widget is selected and its view offers one ([S-15830]);
+    /// ([S-1740]), and the widget's Rename and Refresh before Delete when one widget is selected and its view offers them
+    /// ([S-23420], [S-15830]);
     /// there is no Duplicate, Copy then Paste does that. The list holds the view's own
     /// commands, the layering pair, and entering or leaving edit mode. Nothing on it changes how the
     /// widget looks: that is its page's ([S-1746], [S-6536]), so there is no Settings.
@@ -124,10 +131,7 @@ public static class ShellMenus
             new(ShellCommand.Delete),
         };
 
-        if (RefreshInRow(facts))
-        {
-            items.Add(new(ShellCommand.Refresh));
-        }
+        items.AddRange(OwnInRow(facts));
 
         items.Add(new(ShellCommand.WidgetActions));
         items.Add(ShellMenuItem.Divider);
@@ -149,17 +153,14 @@ public static class ShellMenus
     /// <para>
     /// [S-15830]..[S-15832] (owner, 2026-11-21: "add a top row for the right click menus on the widgets if it makes sense. for
     /// example for the delete button or the refresh button") The widget's own commands that are short, frequent and have a
-    /// clear picture stand in Windows' icon row: its Refresh, then Widget settings; the rest of its commands and the desktop's
-    /// menu are the list. A widget with no Refresh has one such command, a labelled line, and no row ([S-1741]).
+    /// clear picture stand in Windows' icon row: its Rename and Refresh ([S-23420]), then Widget settings; the rest of its commands and the desktop's
+    /// menu are the list. A widget with neither has one such command, a labelled line, and no row ([S-1741]).
     /// </para>
     /// </summary>
     private static List<ShellMenuItem> ForCardInUse(CardMenuFacts facts)
     {
         var items = new List<ShellMenuItem>();
-        if (RefreshInRow(facts))
-        {
-            items.Add(new(ShellCommand.Refresh));
-        }
+        items.AddRange(OwnInRow(facts));
 
         items.Add(new(ShellCommand.WidgetActions));
         items.Add(new(ShellCommand.WidgetSettings));
@@ -169,11 +170,27 @@ public static class ShellMenus
     }
 
     /// <summary>
-    /// [S-15830] [S-15833] Whether the widget's Refresh goes to the row: its view offers one, and the menu is for that widget
-    /// alone. With several selected it stays a line among the widget's own commands, since it refreshes the one clicked, not
-    /// all of them (the row holds what acts on the whole selection).
+    /// [S-15830] [S-15833] [S-23420] The widget's own commands that go to the row, its Rename and its Refresh: where its view
+    /// offers them and the menu is for that widget alone. With several selected they stay lines among the widget's own
+    /// commands, since they act on the one clicked, not on all of them (the row holds what acts on the whole selection).
     /// </summary>
-    public static bool RefreshInRow(CardMenuFacts facts) => facts.CanRefresh && facts.SelectionCount <= 1;
+    private static IEnumerable<ShellMenuItem> OwnInRow(CardMenuFacts facts)
+    {
+        if (facts.SelectionCount > 1)
+        {
+            yield break;
+        }
+
+        if (facts.CanRename)
+        {
+            yield return new(ShellCommand.Rename);
+        }
+
+        if (facts.CanRefresh)
+        {
+            yield return new(ShellCommand.Refresh);
+        }
+    }
 
     /// <summary>
     /// [S-14321] A widget's own line on the card menu outside edit mode, worded beside the desktop's: a line that reads

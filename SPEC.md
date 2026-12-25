@@ -15942,8 +15942,8 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
 - **[S-1742]** The list keeps its callers' order; separators collapse (none leading, trailing or
   doubled), including where moving commands to the row emptied a group.
 - **[S-1743]** A widget card's menu in edit mode: the row is Cut, Copy, Paste (disabled with nothing to paste)
-  and Delete, acting on the selection ([S-1592]), with one widget selected whose view offers a Refresh its Refresh before
-  Delete ([S-15830]); no Settings, since a widget's options are its
+  and Delete, acting on the selection ([S-1592]), with one widget selected its view's Rename and Refresh before
+  Delete ([S-23420], [S-15830]); no Settings, since a widget's options are its
   properties menu's beside it ([S-6536]); the list is the view's own
   commands, Bring to front / Send to back, and Edit mode, checked ([S-65]). There is no Move:
   dragging and the arrow keys move a widget. There is no
@@ -15986,7 +15986,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   where it has one; none of them stays a line too. **Refresh** is the widget's own: the
   line of its view's commands with the refresh glyph, whatever its words (`WidgetAction.Quick`: "Refresh", "Refresh
   images", a kit's "Refresh · updated 5 min ago", outside edit mode "Refresh widget", [S-14321]), pulled up into the row
-  (`ShellCommand.Refresh`, `ShellMenus.RefreshInRow`); it has no key (F5 is the desktop's). A widget whose view offers
+  (`ShellCommand.Refresh`, `ShellMenus.ForCard`); it has no key (F5 is the desktop's). A widget whose view offers
   none has no Refresh. In edit mode the row is Cut, Copy, Paste, Refresh, Delete ([S-1743]). Left as lines, and why:
   **Cut, Copy, Paste, Duplicate** of a widget outside edit mode (nowhere to paste one, [S-1758]; edit mode's row has
   them); **Edit mode** (a toggle: an icon cannot show a check, [S-1740]; it is the desktop menu's
@@ -15994,8 +15994,14 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   picture); the desktop menu's lines, its **Paste** of files included (the row is the widget's: the card menu takes the
   desktop's lines without their row command). Tests `ContextMenuTests.S15830_`; `--render menu` `card-desktop-actions`,
   `card-edit-actions`.
-- **[S-15831]** **One command is no row** ([S-1741]): outside edit mode the row needs Refresh and Widget settings both. On a
-  widget without a Refresh, Widget settings is a labelled line and the menu the list alone, never an empty row. *(Until
+- **[S-23420]** **A widget's Rename is an icon of the row** (owner, 2026-12-25: "widget rename (of the header for example)
+  context menu action should go into the toprow of context menu actions as single icon"): the line of its view's commands
+  with the rename glyph (`WidgetAction.Quick`: a title bar's "Rename", [S-20164], a fence's "Rename fence") stands in the
+  row, before Refresh ([S-1740]), its words the tooltip and the accessible name, and is no line of the list any more; in
+  and outside edit mode, for one widget only ([S-15833]). A widget with no name to change (no title bar, a hidden one, a
+  name that is not the user's word) has none. Tests `S23420_`; renders `card-desktop-rename`, `card-edit-rename`.
+- **[S-15831]** **One command is no row** ([S-1741]): outside edit mode the row needs Widget settings and one more (Refresh, Rename). On a
+  widget with neither, Widget settings is a labelled line and the menu the list alone, never an empty row. *(Until
   2026-12-25 the row held a Delete outside edit mode too, [S-12950].)* Tests `S15831_`.
 - **[S-15832]** **Widget settings** (the gear) opens the widget's options from the locked desktop, where before only
   Edit mode and a click reached them: edit mode on, the widget selected and the selection's page opened beside it

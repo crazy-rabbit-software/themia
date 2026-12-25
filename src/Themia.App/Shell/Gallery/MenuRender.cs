@@ -81,7 +81,7 @@ internal static class MenuRender
         host.Set(editMode: true, selection: 1, canPaste: true);
         await RenderAsync(root, card.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-edit.png")).ConfigureAwait(true);
 
-        // [S-15831] Outside edit mode, a widget with no Refresh: Widget settings a labelled line, no row, no Delete ([S-12950]).
+        // [S-15831] Outside edit mode, a widget with no Refresh and no Rename: Widget settings a labelled line, no row, no Delete ([S-12950]).
         host.Set(editMode: false, selection: 1, canPaste: false);
         await RenderAsync(root, card.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-desktop-one.png")).ConfigureAwait(true);
 
@@ -99,6 +99,17 @@ internal static class MenuRender
         // [S-15830] Edit mode, one widget with a Refresh: Cut, Copy, Paste, Refresh, Delete.
         host.Set(editMode: true, selection: 1, canPaste: true);
         await RenderAsync(root, withActions.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-edit-actions.png")).ConfigureAwait(true);
+        host.Set(editMode: false, selection: 1, canPaste: true);
+
+        // [S-23420] A widget with a title bar: its Rename an icon of the row, beside its Refresh.
+        var drives = WidgetInstance.Create(new WidgetId("drives"), new FracRect(0.3, 0.6, 0.2, 0.2));
+        ScratchViews.Place(view, drives);
+        var renames = new WidgetCard(host, drives) { Width = 260, Height = 200 };
+        root.Children.Add(new Canvas { Children = { renames } });
+        await RenderHarness.SettleAsync(root, "the drives card").ConfigureAwait(true);
+        await RenderAsync(root, renames.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-desktop-rename.png")).ConfigureAwait(true);
+        host.Set(editMode: true, selection: 1, canPaste: true);
+        await RenderAsync(root, renames.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-edit-rename.png")).ConfigureAwait(true);
         host.Set(editMode: false, selection: 1, canPaste: true);
 
         // [S-14321] The same widget's menu from a card in another design (Liquid glass): the menu never takes a card's

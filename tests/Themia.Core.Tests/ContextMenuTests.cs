@@ -136,8 +136,8 @@ public sealed class ContextMenuTests
         bool back = true,
         int count = 1,
         bool paste = false,
-        bool refresh = false)
-        => new(edit, front, back, count, paste, CanRefresh: refresh);
+        bool refresh = false, bool rename = false)
+        => new(edit, front, back, count, paste, CanRefresh: refresh, CanRename: rename);
 
     private static List<ShellCommand> Commands(IReadOnlyList<ShellMenuItem> items) => [.. items.Select(i => i.Command)];
 
@@ -318,6 +318,21 @@ public sealed class ContextMenuTests
         // Several selected: the row is the selection's; no Settings in edit mode, its page opens beside the selection ([S-1743]).
         Assert.Equal([ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Delete], Row(Card(edit: true, count: 2, refresh: true)));
         Assert.DoesNotContain(ShellCommand.WidgetSettings, Commands(ShellMenus.ForCard(Card(edit: true, refresh: true))));
+    }
+
+    [Fact]
+    public void S23420_a_widgets_rename_is_an_icon_of_the_row_in_and_out_of_edit_mode()
+    {
+        // Owner, 2026-12-25: "widget rename ... context menu action should go into the toprow of context menu actions as single icon."
+        Assert.Equal(
+            [ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Rename, ShellCommand.Refresh, ShellCommand.Delete],
+            Row(Card(edit: true, refresh: true, rename: true)));
+        Assert.Equal([ShellCommand.Rename, ShellCommand.WidgetSettings], Row(Card(edit: false, rename: true)));
+        Assert.Equal([ShellCommand.WidgetActions, ShellCommand.DesktopMenu], List(Card(edit: false, rename: true)));
+
+        // It names the one widget clicked: with several selected, or a widget with no name of its own, the row has none.
+        Assert.DoesNotContain(ShellCommand.Rename, Row(Card(edit: true, count: 2, rename: true)));
+        Assert.DoesNotContain(ShellCommand.Rename, Commands(ShellMenus.ForCard(Card(edit: true, refresh: true))));
     }
 
     // ---- [S-1744] empty surface --------------------------------------------------------------------

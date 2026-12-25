@@ -61,6 +61,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- Rename in a widget's right-click menu is an icon in the top row.
 - Widgets always stay where they are outside edit mode; only desktop icons can be moved, selected and deleted there. The Lock widgets setting is gone.
 - The empty part of a gauge or progress bar is plain; its sections get their colour only when the value reaches them.
 - The clock's seconds are switched on the Layout tab itself, no longer inside Details.
