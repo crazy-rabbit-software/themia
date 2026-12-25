@@ -48,12 +48,12 @@ public sealed record ItemDraw(IReadOnlyCollection<ItemPart> Hidden, ItemShape Sh
     /// <summary>[S-21596] The items' lead stays at 16 in a narrow card (<see cref="ItemLines.KeepsLead"/>).</summary>
     public bool KeepsLead { get; init; }
 
-    /// <summary>[S-21616] Where the texts of a list of events start after a time column; 0 for any other list.</summary>
-    public double EventText { get; init; }
+    /// <summary>[S-21616] A list of events: their texts start after their colour.</summary>
+    public bool OfEvents { get; init; }
 
     /// <summary>[S-21615] Where the items' texts start in an item <paramref name="width"/> wide in <paramref name="density"/>: a quiet line's and a control row's start too.</summary>
     public double TextStart(ItemDensity density, double width)
-        => EventText > 0 ? Themia.Sdk.WinUI.Schedule.EventRowView.TextStart(width, ItemSize.Optimal(ItemLayout.RowNatural(density), ItemGrid.Default())) : ItemLeads.TextStart(Led is { } led ? ItemLeads.SideAt(led, density, width, KeepsLead) : 0);
+        => OfEvents ? Themia.Sdk.Schedule.EventEntryLayout.TextStart(width) : ItemLeads.TextStart(Led is { } led ? ItemLeads.SideAt(led, density, width, KeepsLead) : 0);
 
     /// <summary>[S-21591] What leads the list's items, one class for all of them, so their texts start alike; null: each item's own.</summary>
     public ItemLeadKind? Led { get; init; }
@@ -338,7 +338,7 @@ public sealed partial class ItemView : Grid, IRuledRow
 
     /// <summary>[S-20495] Where its text starts, from its start edge: its title's column in a table, else past its lead.</summary>
     internal double TextStart => Item?.Event is not null && _event is { Visibility: Visibility.Visible }
-        ? Themia.Sdk.WinUI.Schedule.EventRowView.TextStart(ActualWidth, ActualHeight)
+        ? Themia.Sdk.Schedule.EventEntryLayout.TextStart(ActualWidth)
         : _listed is not null
         ? _rowLay?.Lay.TextStart ?? 0
         : RowDividers.TextStart(_lead.Visibility == Visibility.Visible ? ItemLayout.LeadSide(ItemDensities.Of(_style)) : 0);

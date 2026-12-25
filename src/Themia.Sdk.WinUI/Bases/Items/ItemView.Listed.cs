@@ -65,15 +65,15 @@ public sealed partial class ItemView
     }
 
     /// <summary>[S-21616] An event's row, in place of the item's own parts; null until the item is one.</summary>
-    private Themia.Sdk.WinUI.Schedule.EventRowView? _event;
+    private Themia.Sdk.WinUI.Schedule.EventEntryView? _event;
 
-    /// <summary>[S-21616] <paramref name="item"/>'s event drawn by the one event row in a List; a table's row and a cell say it by their columns and facts.</summary>
-    private bool ShowEvent(Item item, ItemDraw draw)
+    /// <summary>[S-21616] <paramref name="item"/>'s event [S-22900] drawn as every list draws one; a table's row and a cell say it by their columns and facts.</summary>
+    private bool ShowEvent(Item item)
     {
         var shows = item.Event is not null && _icon is null && _style != ItemStyle.Table;
         if (shows && _event is null)
         {
-            _event = new Themia.Sdk.WinUI.Schedule.EventRowView();
+            _event = new Themia.Sdk.WinUI.Schedule.EventEntryView();
             _event.SizeChanged += (_, _) => Rule(); // [S-20495] its text starts elsewhere in a narrow row
             Children.Add(_event);
         }
@@ -82,7 +82,7 @@ public sealed partial class ItemView
         Stand(_listed, !shows);
         if (shows)
         {
-            _event!.Show(item.Event!, draw.Shape.Action && !draw.Hidden.Contains(ItemPart.End) ? _ => Acted?.Invoke(this) : null);
+            _event!.Show(item.Event!);
             ToolTipService.SetToolTip(this, item.Tooltip.Length > 0 ? item.Tooltip : null);
         }
 
@@ -91,7 +91,7 @@ public sealed partial class ItemView
 
     private void ShowListed(Item item, ItemDraw draw)
     {
-        if (ShowEvent(item, draw))
+        if (ShowEvent(item))
         {
             return;
         }
