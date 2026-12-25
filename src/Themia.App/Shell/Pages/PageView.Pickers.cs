@@ -53,6 +53,7 @@ internal sealed partial class PageView
             // ignore: whether it is open now; the drawing says it.
             _ = _nav.ToggleCard(row.Key, inside);
             MomentField.Forget(this, row);
+            _searched.Remove(row.Key);
             // [S-2347] The card with what it opened, scrolled only as far as it takes to stand whole in sight.
             Redraw(() =>
             {

@@ -16,7 +16,7 @@ internal static class RangeSlider
     public static FrameworkElement Row(PageRow row)
     {
         var number = row.Number!;
-        var box = NumberField.TypedBox(row, ShellMetrics.Page.SlideWords);
+        var box = NumberField.EntryBox(row, ShellMetrics.Page.SlideWords);
         var track = SlideTrack.Of(row, new SlideRange(number.Min, number.Max, number.Step, number.Value), number.Format, text => box.Text = text, value => number.Commit(value));
         return Lay(row, SlideTrack.End(track, box), row.Caption);
     }

@@ -196,6 +196,13 @@ internal static class ColourField
             Tag = key + "#hex",
         };
         AutomationProperties.SetName(hex, Str.Shell_Color_Hex.Text());
+        TypedBox.Watch(hex);
+        void Says(string text)
+        {
+            hex.Text = text;
+            TypedBox.Give(hex);
+        }
+
         var said = Framed(new Border { Width = P.Control, Height = P.Control });
         var eyedropper = Plain(new Button
         {
@@ -251,7 +258,7 @@ internal static class ColourField
 
         void Mixed()
         {
-            hex.Text = Shown();
+            Says(Shown());
             Paint();
         }
 
@@ -285,7 +292,7 @@ internal static class ColourField
             if (CP.Typed(hex.Text) is not { } typed)
             {
                 // Not a colour: what holds is put back.
-                hex.Text = Shown();
+                Says(Shown());
                 return;
             }
 
@@ -294,7 +301,7 @@ internal static class ColourField
                 var (th, ts, tv) = CP.ToHsv(tr, tg, tb, spectrum.Hue);
                 spectrum.Show(th, ts, tv);
                 hue.Value = th;
-                hex.Text = typed;
+                Says(typed);
                 Paint();
                 Keep();
             }
@@ -310,7 +317,7 @@ internal static class ColourField
             else if (e.Key == VirtualKey.Escape && hex.Text != Shown())
             {
                 e.Handled = true;
-                hex.Text = Shown();
+                Says(Shown());
             }
         };
         hex.LostFocus += (_, _) => KeepTyped();

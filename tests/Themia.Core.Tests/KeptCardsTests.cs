@@ -13,14 +13,12 @@ public sealed class KeptCardsTests
         IEnumerable<string>? unfolded = null,
         Dictionary<string, string>? typed = null,
         Dictionary<string, string>? refused = null,
-        Dictionary<string, int>? answered = null,
         PageAsked? asked = null)
         => new(
             open,
             new HashSet<string>(unfolded ?? [], StringComparer.Ordinal),
             typed ?? [],
             refused ?? [],
-            answered ?? [],
             asked);
 
     [Fact]
@@ -56,25 +54,39 @@ public sealed class KeptCardsTests
     [Fact]
     public void S2361_a_row_at_any_depth_of_the_card_counts()
     {
-        // A lookup's box inside the card: what is typed there, its answers and a refused text are the card's.
+        // What is typed in the card that outlives a drawing, and a refused text, are the card's.
         string[] card = ["place", "place/city", "place/city/find"];
 
         Assert.NotEqual(KeptCards.Of(card, false, Marks()), KeptCards.Of(card, false, Marks(typed: new() { ["place/city"] = "Zur" })));
         Assert.NotEqual(
             KeptCards.Of(card, false, Marks(typed: new() { ["place/city"] = "Zur" })),
             KeptCards.Of(card, false, Marks(typed: new() { ["place/city"] = "Zuri" })));
-        Assert.NotEqual(KeptCards.Of(card, false, Marks()), KeptCards.Of(card, false, Marks(answered: new() { ["place/city"] = 1 })));
-        Assert.NotEqual(
-            KeptCards.Of(card, false, Marks(answered: new() { ["place/city"] = 1 })),
-            KeptCards.Of(card, false, Marks(answered: new() { ["place/city"] = 2 })));
         Assert.NotEqual(KeptCards.Of(card, false, Marks()), KeptCards.Of(card, false, Marks(refused: new() { ["place/city/find"] = "Too long" })));
+    }
+
+    [Fact]
+    public void S23820_a_card_open_where_it_was_stands_for_a_box_typed_in_whatever_is_typed_or_refused()
+    {
+        var drawn = KeptCards.Of(Theme, false, Marks(open: "theme", asked: new PageAsked("theme/accent", "Bl")));
+
+        Assert.True(drawn.StandsAs(KeptCards.Of(Theme, false, Marks(open: "theme", typed: new() { ["theme/blur"] = "4" }, refused: new() { ["theme/blur"] = "Too long" }, asked: new PageAsked("theme/accent", "Blue")))));
+    }
+
+    [Fact]
+    public void S23820_a_card_the_user_folded_unfolded_or_answered_is_drawn_though_a_box_in_it_was_typed_in()
+    {
+        var drawn = KeptCards.Of(Theme, false, Marks(open: "theme", unfolded: ["theme/accent"], asked: new PageAsked("theme/blur", null)));
+
+        Assert.False(drawn.StandsAs(KeptCards.Of(Theme, false, Marks(unfolded: ["theme/accent"], asked: new PageAsked("theme/blur", null)))));
+        Assert.False(drawn.StandsAs(KeptCards.Of(Theme, false, Marks(open: "theme", asked: new PageAsked("theme/blur", null)))));
+        Assert.False(drawn.StandsAs(KeptCards.Of(Theme, false, Marks(open: "theme", unfolded: ["theme/accent"]))));
     }
 
     [Fact]
     public void S2361_marks_of_other_cards_rows_are_not_this_cards()
         => Assert.Equal(
             KeptCards.Of(Theme, false, Marks()),
-            KeptCards.Of(Theme, false, Marks(typed: new() { ["place/city"] = "Zur" }, refused: new() { ["name"] = "Empty" }, answered: new() { ["place/city"] = 3 })));
+            KeptCards.Of(Theme, false, Marks(typed: new() { ["place/city"] = "Zur" }, refused: new() { ["name"] = "Empty" })));
 
     [Fact]
     public void S2361_a_card_drawn_inside_another_is_not_the_same_drawing()

@@ -2739,8 +2739,8 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-13609]** A lookup asks once typing settles (`MenuSearch.Settle`) and the latest question wins
   (`LookupAnswers`): an answer to anything typed before is dropped, so a slow answer never replaces a newer one.
 - **[S-16409]** **Only the user's words are typed**, and a question cut short is asked again (owner, 2026-11-23: *"when
-  searching for a place it can go into an infinite reload loop"*). A lookup's card draws its search box anew on every
-  answer; WinUI raises a box's words set from code later, after the page's next drawing, so the box drawn anew and the one
+  searching for a place it can go into an infinite reload loop"*). A lookup's card drew its search box anew on every
+  answer (until [S-23820]); WinUI raises a box's words set from code later, after the page's next drawing, so the box drawn anew and the one
   it replaced each said their own words: taken as typing they flipped what was typed between the two for ever, every flip
   drawing the box anew and asking again, no answer ever staying ("Searching…" reloading). What is typed changes only by
   the user's typing (`SearchBox.Typed`: the box's own user input, its Escape, a letter or Backspace typed on a result) in
@@ -2748,6 +2748,26 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   has its own question out (a lookup's newer question cancels only its own older one), and a question cut short (the page
   went, a newer one of its own) is forgotten (`LookupAnswers.Drop`), so it is asked again when the lookup is drawn rather
   than saying "Searching…" for good. Tests `SearchRulesTests.S16409_`.
+- **[S-23820]** **What is typed is the user's** (owner, 2026-12-25: *"the search for the places is bugged … sometimes it misses
+  a key or deleted entered text. seems like an update and synchronization issue"*). A page drew the card of a box anew, box
+  and all, on every letter, answer, save and unrelated change of the state, with the words it knew: the search box says a
+  letter only 150 ms after it, and any other box says nothing until it is left, so what was typed in between was gone
+  ("Winterthur" typed over late answers became "Wt"). Now one rule for every text input (`TypedWords.Held`, on a real box
+  `TypedBox`): **while a box has the keyboard and holds words not given yet (or an input method composes in it), nothing
+  writes into it, replaces it or moves its caret.** Its card stands as it is (`KeptCards`, `CardMarks.StandsAs`: open where
+  it was; a card the user folds is drawn) and is drawn with what changed meanwhile once the words are given (Enter, a pick, a
+  step), taken back (Escape) or the box is left, never under a press (`PageView.Owed`, [S-2346]). A form's field, whose
+  letters change the lines round it, stays in its row while the other rows of its card are drawn (`CardSplice`). A lookup's
+  results and status line change in place (`LookupField`), whatever is typed or answered; its box is drawn anew only with its
+  card and then with the words standing in it. A control that stands keeps its focus, caret and selection (they are put back
+  only where it was drawn anew). A text that cannot be kept stays in its box, why under the name, until it can or Escape
+  takes it back; a font's or an icon's search goes on in a picker drawn anew. Held by `--check typing` (every kind of box
+  typed into while the state changes and answers come late and out of order), tests `SearchRulesTests.S23820_`,
+  `KeptCardsTests.S23820_`.
+- **[S-23821]** The same in a widget: Enter in an add row takes the item and empties the box that stands (a new box takes keys
+  only once it is loaded, so the next item's first letters hung on how soon that was); a file being renamed keeps its box while its folder
+  changes, which is drawn once the name is given; a note is never loaded over a word being composed ([S-1348]).
+  `--check typing` too.
 - **[S-16720]** **A pick dots its row at once** (owner, 2026-11-23: *"when i click a city like Gais in the dropdown select
   once it does select it in the background but it does not show the blue selected dot. fix this."*). A lookup's answer says
   which row is in force when it comes; the page is drawn again from the answer it holds after a pick (the lookup's card drawn
@@ -3286,7 +3306,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   or closing a card, unfolding a picker in it, a tab, a sub-page and back, a lookup's typing or answer draw the same rows
   again (`PageView.Redraw`): posted after the event that asked (never inside it, [S-2346]), once however often asked, in
   the panel that stands, where every card whose marks are what it was drawn with (`KeptCards.Of`: the open card, the
-  pickers unfolded, what is typed, refused or answered, of its own rows at any depth, and whether it stands inside
+  pickers unfolded, what is typed or refused, of its own rows at any depth, and whether it stands inside
   another) stays where it is, untouched and not laid out again; only the cards it changed are built and put in (the
   Appearance page's 55 rows: one card's, not every row's). What waited for the drawing (the reveal of what opened,
   [S-2347]; the keyboard's place) follows it: a card opened by a click is now revealed (until 2026-11-20 the reveal

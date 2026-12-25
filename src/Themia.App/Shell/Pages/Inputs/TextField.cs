@@ -41,9 +41,11 @@ internal static class TextField
             return secret;
         }
 
+        // [S-23820] A text that could not be kept stays in its box, why under the name, until it can be or is taken back.
+        var typed = page.Refused.ContainsKey(row.Key) ? page.Typed.GetValueOrDefault(row.Key) ?? edit.Initial : edit.Initial;
         var box = new TextBox
         {
-            Text = edit.Initial,
+            Text = typed,
             Width = P.ControlWide,
             MinHeight = P.Control,
             PlaceholderText = edit.Placeholder,
@@ -58,7 +60,7 @@ internal static class TextField
         {
             // [S-21288] Set after the box takes returns: before, it would keep the text's first line alone.
             box.AcceptsReturn = true;
-            box.Text = edit.Initial;
+            box.Text = typed;
             box.MinHeight = 2 * P.Control;
             box.MaxHeight = 5 * P.Control;
             box.Margin = new Thickness(0, Themia.Sdk.Kit.FamilySpace.S2, 0, Themia.Sdk.Kit.FamilySpace.S2);
@@ -71,23 +73,44 @@ internal static class TextField
             return box;
         }
 
-        void Keep()
+        TypedBox.Watch(box);
+        bool Unrefuse()
         {
-            var typed = TypedText.Of(box.Text, edit.Lines).Trim();
-            if (typed == edit.Initial)
+            page.Typed.Remove(row.Key);
+            return page.Refused.Remove(row.Key);
+        }
+
+        // What is typed given: kept, or refused with why. Left: a press elsewhere may be held, so the page is drawn after it.
+        void Keep(bool left)
+        {
+            var words = TypedText.Of(box.Text, edit.Lines).Trim();
+            TypedBox.Give(box);
+            Action draw = left ? page.Owe : () => page.Redraw();
+            if (words == edit.Initial)
             {
+                if (Unrefuse())
+                {
+                    draw();
+                }
+
                 return;
             }
 
-            if (edit.Reason(typed) is { } why)
+            if (edit.Reason(words) is { } why)
             {
+                var said = page.Refused.TryGetValue(row.Key, out var before) && before == why && page.Typed.GetValueOrDefault(row.Key) == box.Text;
                 page.Refused[row.Key] = why;
-                page.Redraw();
+                page.Typed[row.Key] = box.Text;
+                if (!said)
+                {
+                    draw();
+                }
+
                 return;
             }
 
-            page.Refused.Remove(row.Key);
-            Do(() => edit.Commit(typed));
+            Unrefuse();
+            Do(() => edit.Commit(words));
         }
 
         box.KeyDown += (_, e) =>
@@ -95,17 +118,22 @@ internal static class TextField
             switch (e.Key)
             {
                 case VirtualKey.Enter when !edit.Lines:
-                    Keep();
+                    Keep(left: false);
                     e.Handled = true;
                     break;
                 case VirtualKey.Escape when TypedText.Changed(box.Text, edit.Initial, edit.Lines):
                     box.Text = edit.Initial;
-                    page.Refused.Remove(row.Key);
+                    TypedBox.Give(box);
+                    if (Unrefuse())
+                    {
+                        page.Redraw();
+                    }
+
                     e.Handled = true;
                     break;
             }
         };
-        box.LostFocus += (_, _) => Keep();
+        box.LostFocus += (_, _) => Keep(left: true);
         return box;
     }
 }

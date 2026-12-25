@@ -27,7 +27,7 @@ namespace Themia.App.Shell;
 /// row that row; Escape empties the box, and with it empty closes the Font card it stands in, as any picker.
 /// </para>
 /// </summary>
-internal sealed partial class FontPicker : Grid
+internal sealed partial class FontPicker : Grid, ISearchPicker
 {
     private const double ListHeight = ShellMetrics.Picker.FontListHeight;
 
@@ -121,8 +121,15 @@ internal sealed partial class FontPicker : Grid
     /// <summary>Put the caret in the search box.</summary>
     public void FocusSearch() => _box.FocusEnd();
 
-    /// <summary>Type into the search box, for the debug render.</summary>
-    internal void SetQuery(string text) => _box.Text = text;
+    /// <inheritdoc/>
+    public SearchBox Box => _box;
+
+    /// <inheritdoc/>
+    public void SetQuery(string text)
+    {
+        _box.Text = text;
+        Refresh();
+    }
 
     /// <summary>[S-6443] The installed fonts changed while the picker is open: list the new set, keep the query.</summary>
     public void SetOptions(IReadOnlyList<FontOption> options)
