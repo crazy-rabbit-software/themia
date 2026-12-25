@@ -100,7 +100,8 @@ lifts both limits. Packaging and the manual test plan are in [docs/STORE.md](doc
   (`--render showcase-views`), down to 120 by 120; attach a screenshot of the widget's showcase view.
 - Put logic in `Themia.Core` and test it. A bug fix comes with a regression test that fails without the fix.
 - Keep refactors and behaviour changes in separate commits.
-- The app is unreleased, so there is no migration or legacy-format code: change the schema in place.
+- Themia 1.0.1 has users. A saved shape a released version wrote needs an upgrade step (`StateUpgrade`) tested against a
+  frozen file that release wrote; a shape no release wrote is changed in place, with no migration or legacy-format code.
 
 ## Licensing of contributions
 
