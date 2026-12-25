@@ -736,6 +736,19 @@ busy desktop ([S-6601]), Debug, private bytes.
   200 pictures of 2 to 24 MP), before and after [S-6602]..[S-6605]: 642 MB private after the soak, now
   395 MB; 769 MB after the showcase rounds, now 443 MB; 539 MB with both displays empty, now 329 MB.
   Working set at the end of the rounds 873 MB, now 560 MB.
+- **[S-23900]** **What Themia costs in the background is measured and held** (owner, 2026-12-25: "what needs how much ram, what are the
+  main parts that use the ram? same for cpu"). Debug render: `--check resources <out.txt> [--part rest|edit|switch|gallery|cpu]` runs a
+  real host with a full desktop on each of two stand-in displays of 3840x2160 (some 20 widgets of the everyday kinds and 40 icons
+  each, a second view to switch to, the wallpaper) and says the private memory by owner (the .NET heap, the native heaps, whole pixel
+  buffers, the graphics driver, stacks) and the graphics memory: at rest, and at once and half a minute after edit mode three times,
+  ten view switches or the widget gallery. The parts run side by side; `--widgets a,b` measures those kinds alone.
+- **[S-23901]** Its processor part (`--part cpu [--seconds n]`) counts over a minute in which nobody touches the desktop: milliseconds
+  and wake-ups of every thread, frames drawn, bytes allocated. `--covered` and `--away` measure [S-23906] and [S-23908]. The checks'
+  own frame loop rests meanwhile (`RenderSettle.Rest`).
+- **[S-23903]** The published build is judged (a build that is compiled as it runs is not): private memory 235 MB at rest, and half a
+  minute after edit mode 245, view switches 270, the gallery 300; the processor 3200 ms a minute and 300 wake-ups a second in sight,
+  1300 and 250 covered, 300 and 180 with nobody there. A figure over its budget is a cost to find, not a number to raise. About half
+  of the memory at rest is WinUI's own (a window with nothing in it: 129 MB), and some 125 wake-ups a second are the graphics driver's.
 - **[S-23904]** **What a change leaves behind goes back to Windows once the desktop rests** (owner, 2026-12-25: "is there any
   way how we could reduce the amount of ram that is used by themia?"). The collector keeps what a burst committed for the next
   one, and on a desktop that only ticks no full collection comes: the widget gallery left 112 MB of .NET heap for 29 MB in
