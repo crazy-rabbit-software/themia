@@ -41,19 +41,13 @@ public enum BoardPaint
 public sealed record BoardFill(GraphBox Box, BoardPaint Paint, ColourRole Role = ColourRole.Clear, string? Colour = null, double Opacity = 1, double Radius = 0, CalendarEvent? Opens = null)
     : BoardPart(Box);
 
-/// <summary>[S-22910] One event of a thick bar: from 0 to 1 along it, and which of how many <paramref name="Lanes"/> it stands in where events overlap.</summary>
-public readonly record struct BarRegion(double From, double To, int Lane, int Lanes, string? Colour, double Opacity, CalendarEvent Event);
-
-/// <summary>[S-22910] The system widgets' thick bar, a day along it: a neutral ground with rounded corners, its events regions of it.</summary>
-public sealed record BoardBar(GraphBox Box, double Radius, IReadOnlyList<BarRegion> Regions) : BoardPart(Box);
-
 /// <summary>An event's Join.</summary>
 public sealed record BoardJoin(GraphBox Box, EventRow Row) : BoardPart(Box);
 
 /// <summary>The room of one day: a click chooses it, the pointer on it lights it in the other calendars.</summary>
 public sealed record BoardDay(GraphBox Box, DateOnly Day) : BoardPart(Box);
 
-/// <summary>[S-21880] What the day and the week draw from: the events loaded, their words' scope, and the ruler of the texts.</summary>
+/// <summary>[S-21880] What the day, the week and the agenda draw from: the events loaded, their words' scope, and the ruler of the texts.</summary>
 public sealed record BoardFacts(IReadOnlyList<CalendarEvent> Events, IReadOnlyList<Birthday> Birthdays, EventScope Scope, Func<string, TypeStep, double> Wide)
 {
     public DateOnly Today => Scope.Today;

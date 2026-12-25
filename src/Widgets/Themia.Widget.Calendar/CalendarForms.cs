@@ -67,6 +67,9 @@ public static class CalendarForms
     /// <summary>[S-21880] Whether the kind is drawn from boards, its own small forms among them.</summary>
     public static bool Boarded(CalendarKindConfig config) => config is CalendarDayConfig or CalendarWeekConfig or CalendarStripConfig or CalendarAgendaConfig or CalendarYearConfig;
 
+    /// <summary>[S-23340] Whether the kind is a list of events where it has the room: the agenda and the day.</summary>
+    public static bool Lists(CalendarKindConfig config) => config is CalendarAgendaConfig or CalendarDayConfig;
+
     /// <summary>What a head keeps free for the mark of a failed sync: its glyph and the family's 8 and 4.</summary>
     private const double HeadMark = FamilyShape.Icon + FamilySpace.S2 + FamilySpace.S1;
 
@@ -90,7 +93,7 @@ public static class CalendarForms
 
             // [S-22902] What the bar says at its right end stands before its buttons do.
             var (turns, finds) = HeadButtons(width - (marked ? HeadMark : 0) - (phrase > 0 ? HeadForms.PhraseGap + HeadForms.PhraseEnd + phrase : 0), title);
-            var lists = config is CalendarAgendaConfig && Boards.AgendaBoard.Lists(width, height - (bar ? head : 0));
+            var lists = Lists(config) && Boards.AgendaBoard.Lists(width, height - (bar ? head : 0));
             return new CalendarShape(bar ? CalendarForm.Headed : CalendarForm.Bare, config is CalendarYearConfig ? CalendarFaceKind.Year : lists ? CalendarFaceKind.Rows : CalendarFaceKind.Board, turns, finds);
         }
 

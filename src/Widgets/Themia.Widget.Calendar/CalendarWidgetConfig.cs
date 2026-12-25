@@ -74,17 +74,6 @@ public enum WeekStyle
     Blocks = 1,
 }
 
-/// <summary>[S-22910] The day's two looks.</summary>
-[JsonConverter(typeof(StyleJsonConverter<DayStyle>))]
-public enum DayStyle
-{
-    /// <summary>The day as one thick bar, its events regions of it.</summary>
-    Bar = 0,
-
-    /// <summary>The events down the hours, with their times, their names and Join.</summary>
-    Timeline = 1,
-}
-
 /// <summary>
 /// [S-17684] The month calendar (kind <c>calendar</c>): the month's weeks, its days' booked time as marks (a new one's) or their
 /// events as lines of their names (Events). Its week start is the regional setting's; it has no line of its own.
@@ -252,30 +241,13 @@ public sealed class CalendarStripConfig : CalendarWeekDaysConfig
 }
 
 /// <summary>
-/// [S-17686] [S-22910] [S-22912] The day calendar (kind <c>calendarDay</c>): one day, today until paged, as a thick bar or as a timeline with Join
+/// [S-17686] [S-23340] The day calendar (kind <c>calendarDay</c>): one day, today until paged, as a list of its events in time order with Join
 /// (owner, 2026-12-25: "meeting should be removed completely and its functionality should be put into the normal day widget").
 /// </summary>
-public sealed class CalendarDayConfig : CalendarKindConfig, IStyled
+public sealed class CalendarDayConfig : CalendarKindConfig
 {
-    private static readonly StyleOption[] DayStyles =
-    [
-        StyleOption.Of(DayStyle.Bar, CalendarStr.Styles_Calendar_Bar.Local(), 0xE9D9),
-        StyleOption.Of(DayStyle.Timeline, CalendarStr.Styles_Calendar_Timeline.Local(), 0xE8FD),
-    ];
-
-    /// <summary>[S-22910] The bar or the timeline.</summary>
-    public DayStyle Style { get; set; } = DayStyle.Bar;
-
     /// <summary>[S-22914] Only the events one can join online: the Meetings widget's job, now the day's.</summary>
     public bool JoinOnly { get; set; }
-
-    IReadOnlyList<StyleOption> IStyled.Styles => DayStyles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (DayStyle)value;
-    }
 
     [JsonIgnore]
     public override CalendarStyle Layout => CalendarStyle.Day;
@@ -283,7 +255,6 @@ public sealed class CalendarDayConfig : CalendarKindConfig, IStyled
     public override WidgetConfig Clone()
     {
         var copy = CopyKindTo(new CalendarDayConfig());
-        copy.Style = Style;
         copy.JoinOnly = JoinOnly;
         return copy;
     }

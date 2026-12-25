@@ -418,6 +418,9 @@ public sealed record Item(
     /// <summary>[S-21615] The quiet line under it ("45m free"), no item, out of reach of the pointer and the keys; empty for none. Drawn by a List and a Table alone.</summary>
     public string After { get; init; } = string.Empty;
 
+    /// <summary>[S-23341] The line of now over it, saying the time ("10:42 AM"): it is still to come and nothing runs; no item either. Empty for none. Drawn by a List alone.</summary>
+    public string Now { get; init; } = string.Empty;
+
     /// <summary>
     /// [S-21616] An event of the calendar and meeting lists: its row draws it in the item's box (<c>EventEntryView</c>), at the list's height, in place of the
     /// item's own texts; its name is the title and what the keys, the menu and the cells of a table read. Null for every other item.

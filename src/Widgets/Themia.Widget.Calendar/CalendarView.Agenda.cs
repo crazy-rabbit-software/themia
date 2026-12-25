@@ -80,6 +80,43 @@ internal sealed partial class CalendarView
         }
     }
 
+    /// <summary>[S-23343] The day and the next event the day's list was last taken to; null while it is not on screen.</summary>
+    private (DateOnly Day, string Next)? _dayShown;
+
+    /// <summary>[S-23340] The day's list, under its title bar or alone.</summary>
+    private void DrawDay()
+    {
+        var facts = Facts();
+        var timeline = DayTimeline.Of(facts, _anchor);
+        if (timeline.Lines.Items.Count == 0)
+        {
+            var room = MarkBoard(_area.Width, _area.Height + FamilySpace.ContentTop);
+            ShowNothing(!Ready ? Screen.Sentence : _anchor == facts.Today ? CalendarStr.Calendar_Board_Nothing.Text() : CalendarStr.WidgetsA_Calendar_NoEvents.Text(), new Thickness(0, room.Top, room.End, 0));
+            return;
+        }
+
+        ShowList(timeline.Lines);
+        var shown = (_anchor, timeline.Next < 0 ? string.Empty : timeline.Lines.Items[timeline.Next].Id);
+        if (shown != _dayShown)
+        {
+            _dayShown = shown;
+            DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, StandDay);
+        }
+    }
+
+    /// <summary>
+    /// [S-23343] Another day, or what was next is over: the list stands at its start, or where what comes next would be out of sight there, at that. The user's own
+    /// scroll stays in between.
+    /// </summary>
+    private void StandDay()
+    {
+        if (!_detached && _dayShown is { } shown && _listed is { } lines)
+        {
+            var next = lines.Items.ToList().FindIndex(i => i.Id == shown.Next);
+            _list.GoTo(next < 0 || _list.InFirstView(next) ? 0 : next);
+        }
+    }
+
     private void Jump()
     {
         if (!_detached && _agendaJump is { } day && _listed is { } lines)
@@ -143,6 +180,7 @@ internal sealed partial class CalendarView
     /// </summary>
     private void DrawFound()
     {
+        _dayShown = null;
         var (first, last) = Range();
         var found = CalendarFind.Of(Head.Query, Events, Birthdays, first, last, Today, TimeZoneInfo.Local);
         if (found.Count == 0)
@@ -227,6 +265,7 @@ internal sealed partial class CalendarView
         if (_listed is not null)
         {
             _listed = null;
+            _dayShown = null;
             _list.Show([], new ItemDraw([], EventShape));
         }
 

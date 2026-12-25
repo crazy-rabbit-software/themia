@@ -6840,7 +6840,7 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
   "Jonas Weber's birthday".
 - **[S-21865]** **A day's hours** (`DaySpan.Of`): 08 to 20 (no working day is known to the app), widened round the earliest and
   latest event of all the days one card shows, so no event is held at an edge; widened, it starts and ends on every fourth hour.
-- **[S-21866]**, **[S-21867]** *(Retired 2026-12-25: no widget draws a day on a rail; a day is the thick bar or a timeline, the Calendar's SPEC [S-22910], [S-22912].)*
+- **[S-21866]**, **[S-21867]** *(Retired 2026-12-25: no widget draws a day on a rail; a day is a list with a column of times, the Calendar's SPEC [S-23340].)*
 - **[S-21870]** **An event is said one way** (`EventRow`): start, end, length, name, place (shorter by whole parts from its end), organiser, else
   "Home calendar"; the next event (`NextMeetingRules.Pick`) strong with "in 18m", a running one "Now, 25m left"; a declined one struck and
   quiet, never next.
@@ -12605,7 +12605,7 @@ placement they will just be a collection of regular widgets like any others").
   ([S-13615]).
 - **[S-2474]** **The seeds**: **This PC** (one column of one width, network's 344: CPU, memory, disk and network, each reading with its history under its item
   (Graph below, the network's the Download widget's under it), [S-11090]; owner, 2026-11-15: "the this pc group should be one column not multiple"), **My day**
-  (the clock on top, the date, the next meeting, the day's bar and the tasks under it as one panel, [S-11409], [S-22915]) and **Weather station** ([S-11172]: the
+  (the clock on top, the date, the next event, the day and the tasks under it as one panel, [S-11409], [S-22915]) and **Weather station** ([S-11172]: the
   reading, its facts, the forecast and the rain in the next hour, stacked), each with its kinds'
   default configs. The weather, sky and money family adds its own ([S-11172]).
 - **[S-11209]** **My files** (files family): the Documents folder as a list (300 × 270) on the left;
@@ -17589,7 +17589,8 @@ every list, one height a size: a larger size buys lines, never size. What stands
   (`ItemHeading.Lead`), 16 before its words from 160 wide, and they carry none. Neither is an item: the keys pass over them, nothing lights. A turn of the wheel
   is one line, the last turn stands the last item whole at the foot, an item walked to from below comes with its heading, no heading stands alone at the
   foot, and no divider stands right under one. A heading's unit and its end stand whole or not at all, the end leaving first (`ItemHeading.Says`): a date is
-  never cut, only the words are. A Grid and a Horizontal list draw neither.
+  never cut, only the words are. A Grid and a Horizontal list draw neither. **The line of now** (`Item.Now`, 20 high, the time and a thin line in the accent; the
+  Calendar's [S-23341]) stands over its item under its heading, and is no item either.
 - **[S-21619]** **A control row** (`Item.ControlRow`: "1 more"): an item to the pointer, the keys and the light, opened as its kind opens any, but 30 tall in every
   item size, one line, across the card, its words secondary from the items' text start.
 - **[S-21616]** **An event's row** (`Item.Event`): in a List the calendar's and the meetings' one event row ([S-21872]) stands in the item's box; the list keeps the

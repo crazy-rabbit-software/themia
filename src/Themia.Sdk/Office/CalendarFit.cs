@@ -269,8 +269,8 @@ public static class CalendarFit
             WidgetKey.Up when weeks => CalendarKeyCommand.WeekBack,
             WidgetKey.Down when weeks => CalendarKeyCommand.WeekForward,
             WidgetKey.Home => CalendarKeyCommand.Today,
-            // [S-3652] The agenda's Enter is its list's: the row the cursor is on.
-            WidgetKey.Enter when layout is not (CalendarStyle.Year or CalendarStyle.Agenda) => CalendarKeyCommand.OpenFirst,
+            // [S-3652] [S-23340] The agenda's and the day's Enter is their list's: the row the cursor is on.
+            WidgetKey.Enter when layout is not (CalendarStyle.Year or CalendarStyle.Agenda or CalendarStyle.Day) => CalendarKeyCommand.OpenFirst,
             _ => CalendarKeyCommand.None,
         };
     }

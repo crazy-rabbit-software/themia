@@ -94,7 +94,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A header is as large as other title bars and grows with its card's height. An icon fills its card.
 - Volume, brightness, the mixer, the audio visualizer, the gallery and the video stream look like the system widgets: a title bar you can move or hide, one thick bar to drag with the icon of what it changes, and nothing on top of a picture or graph.
 - The calendars look like the system widgets: the title bar says the day, week or year and one short figure, and the rest is the calendar.
-- The calendar's day is a bar with the day's events, or a timeline with a Join button at each online meeting. It can show online meetings only.
+- The calendar's day is a list like the agenda, with the times in a column, free time between events, a line for the time now and a Join button at online meetings. It can show online meetings only.
 - The calendar's week shows each event with its start and name, or as blocks. You set the hours and the days it shows. The week strip is a bar chart of how booked each day is.
 - The agenda shows each event as its name over its time and place, in one size.
 - The next meeting is simpler: its name, how long until it, when and where, and Join.
@@ -232,7 +232,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The setting that shows a stock market's opening hours. They are in the tooltip.
 - The Character, Divider, CPU cores and GPU engines widgets.
 - The Week planner. The calendar's week shows the same days.
-- The list of meetings. The calendar's day shows them; a list you placed becomes a day in its timeline.
+- The list of meetings. The calendar's day shows them; a list you placed becomes a day.
 - Daily and app limits in Screen time.
 - The link to Windows' regional settings, and the weather's source in the General settings.
 - Small widgets that the larger ones now cover, such as CPU load, Memory in use and Battery charge.

@@ -10,7 +10,7 @@ namespace Themia.Sdk.WinUI.Items;
 
 /// <summary>
 /// [S-21615] The lines of a list that are no items: the heading over a group (<see cref="Item.Heading"/>) and the quiet line between two items
-/// (<see cref="Item.After"/>), one element each, made as its place comes into the card. The pointer falls through them and the keys pass over them.
+/// (<see cref="Item.After"/>), and the line of now (<see cref="Item.Now"/>), one element each, made as its place comes into the card. The pointer falls through them and the keys pass over them.
 /// </summary>
 public sealed partial class ItemList
 {
@@ -38,7 +38,7 @@ public sealed partial class ItemList
         {
             if (made.Height == line.Height && made.Says == says)
             {
-                if (heading is null)
+                if (line.Kind == ItemStackKind.Quiet)
                 {
                     made.Element.Margin = start;
                 }
@@ -49,7 +49,9 @@ public sealed partial class ItemList
             Children.Remove(made.Element);
         }
 
-        FrameworkElement element = heading is not null ? Head(heading, says, line.Height) : Quiet(item, line.Height, start);
+        FrameworkElement element = heading is not null ? Head(heading, says, line.Height)
+            : line.Kind == ItemStackKind.Now ? new Themia.Sdk.WinUI.Schedule.NowLineView(item.Now, item.Event)
+            : Quiet(item, line.Height, start);
         element.IsHitTestVisible = false;
         _lines[key] = (element, line.Height, says);
         Children.Add(element);
@@ -106,6 +108,9 @@ public sealed partial class ItemList
 
     // ---- paging, for a kind that steps through its list (the agenda's days) -------------------------
 
+    /// <summary>[S-23343] Whether the item at <paramref name="index"/> would stand whole in the card with the list at its start.</summary>
+    public bool InFirstView(int index) => _lay.Stack is not { } stack || stack.FirstFor(stack.LineOf(index), _lay.Viewport) == 0;
+
     /// <summary>[S-21617] The item at the card's top: the first the card shows from its start; -1 with none.</summary>
     public int Top => _state is not null || _lay.Boxes.Count == 0 ? -1 : _lay.Boxes[0].Index;
 
@@ -122,7 +127,7 @@ public sealed partial class ItemList
             return;
         }
 
-        _first = Math.Clamp(_lay.Stack?.TopOf(index) ?? _lay.LineOf(index), 0, _lay.LastFirst);
+        _first = Math.Clamp(_lay.Stack?.TopOf(index, _lay.Viewport) ?? _lay.LineOf(index), 0, _lay.LastFirst);
         _carry = 0;
         InvalidateArrange();
     }

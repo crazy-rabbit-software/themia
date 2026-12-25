@@ -113,15 +113,15 @@ public static class EventRowLayout
         var held = Math.Ceiling(wide(HeldName, FamilyType.BodyStrong)) + Slack;
         double Room(string text, TypeStep step) => Math.Ceiling(wide(text, step)) + Slack + FamilySpace.ColumnGap;
         var start = TextStart(Loose(times));
-        var join = start + held + FamilySpace.ColumnGap + Button(wide) + CardForms.Side(false);
+        var join = start + held + FamilySpace.ColumnGap + JoinLeast(wide) + CardForms.Side(false);
         var soon = join + Room(Strings.Format(Strings.Current, Str.Schedule_NowLeft, ("time", most)), CaptionStrong);
         var length = join + Room(most, FamilyType.Caption);
         var said = Math.Max(soon, join + Room(Str.Schedule_OverlapsShort.Text(), FamilyType.Caption));
-        var beside = Button(wide) + FamilySpace.ColumnGap + Room(most, FamilyType.Caption) + Math.Ceiling(wide(HeldPlace, FamilyType.Caption)) + Slack + 1;
+        var beside = JoinLeast(wide) + FamilySpace.ColumnGap + Room(most, FamilyType.Caption) + Math.Ceiling(wide(HeldPlace, FamilyType.Caption)) + Slack + 1;
         var place = start + Math.Ceiling(Math.Max((held + FamilySpace.ColumnGap + 1) / PlaceShare, beside / (1 - PlaceShare))) + CardForms.Side(false);
         var line = Math.Ceiling(wide(Strings.Format(Strings.Current, Str.Schedule_NowLeft, ("time", ScheduleWords.Length(Strings.Current, new TimeSpan(1, 45, 0)))), CaptionStrong))
             + Math.Ceiling(wide(ScheduleWords.Dot + HeldLine, FamilyType.Caption)) + (2 * Slack);
-        var low = start + Math.Max(held, line) + FamilySpace.ColumnGap + Button(wide) + CardForms.Side(false);
+        var low = start + Math.Max(held, line) + FamilySpace.ColumnGap + JoinLeast(wide) + CardForms.Side(false);
         var under = Math.Ceiling(wide(HeldFacts, CaptionStrong)) + Math.Ceiling(wide(ScheduleWords.Dot + HeldPlace.Split(ScheduleWords.Dot)[^1], FamilyType.Caption)) + (2 * Slack);
         return new EventRowArrivals(Math.Max(Alone(times, wide), start + under + CardForms.Side(false)), join, Math.Max(low, soon), soon, Math.Max(said, length), length, Math.Max(PlaceFrom, Math.Max(Math.Max(place, low), Math.Max(said, length))));
     }
@@ -131,7 +131,7 @@ public static class EventRowLayout
         => TextStart(times) + Math.Ceiling(wide(HeldAlone, FamilyType.BodyStrong)) + Slack + CardForms.Side(false);
 
     /// <summary>Join's width: the same in every row.</summary>
-    private static double Button(Func<string, TypeStep, double> wide)
+    public static double JoinLeast(Func<string, TypeStep, double> wide)
         => Math.Max(CardForms.Of(JoinWidth), Math.Ceiling(wide(Strings.Get(Strings.Current, Str.Schedule_Join), FamilyType.Caption)) + (2 * FamilySpace.S2));
 
     /// <summary>Join's least width and its height; a longer word makes it wider.</summary>
@@ -246,13 +246,13 @@ public static class EventRowLayout
         var low = false;
         if (over)
         {
-            var (shows, under) = Stands(row, end - Button(wide) - FamilySpace.ColumnGap - x, three, wide);
+            var (shows, under) = Stands(row, end - JoinLeast(wide) - FamilySpace.ColumnGap - x, three, wide);
 
             // A card's one event has two lines for a name that not even the whole line holds, and Join beside those.
             (over, low) = folds ? (true, under && Fits(row.Name, step, end - x, wide)) : (shows, under);
         }
 
-        var button = over ? Button(wide) : 0;
+        var button = over ? JoinLeast(wide) : 0;
         var facing = end - (low ? button + FamilySpace.ColumnGap : 0) - x;
         if (over && three && !Full(row, facing, wide) && Full(row.WithoutService, facing, wide))
         {

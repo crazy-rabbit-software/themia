@@ -12,7 +12,7 @@ Owning files: everything in this folder: `CalendarModule.cs` (descriptor, view f
 context, the six modules), `CalendarWidgetConfig.cs` (the six kinds' configs, their styles and own settings),
 `CalendarView*.cs` (one partial per style, the links, over `IWidgetHost.Office`), `AgendaSpec.cs`
 (the agenda on the kit's list), `CalendarSizing.cs` (each style's sizes and what it draws, from the
-config), `Boards/` (the day, the week, the week strip and the small agenda as data, pure), `MonthCard.cs` over `CardDraft.cs` and `YearCard.cs` (where each part of the month and the year
+config), `DayTimeline.cs` (the day's items, pure), `Boards/` (the week, the week strip and the small cards of the agenda and the day as data, pure), `MonthCard.cs` over `CardDraft.cs` and `YearCard.cs` (where each part of the month and the year
   stands in any box, pure), `MonthLines.cs`, `BookedMark.cs`, `DaySquare.cs`, `ComingRules.cs` (what they say and mark, pure), `MonthPlan.cs` (a month's weeks),
 `CalendarFind.cs` (what the head's search finds, pure),
 `CalendarMenu.cs` (its properties-menu lines: the SDK's calendar lines and the style's own), `Preview/` (Debug renders:
@@ -265,8 +265,8 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   links, the selected date published and followed). 300 × 130 new. Add places it after the Week; the gallery's Calendar & mail tab under the Month. No
   style. Tests `CalendarKindsTests.S19200_`, `CalendarSizingTests.S21820_`, `CalendarMenuTests.S19200_`, `CalendarHostTests.S19200_`.
 - **[S-19201]** *(Retired: the week has two styles, [S-22920], [S-22921].)*
-- **[S-19202]** *(Retired: the day is a bar or a timeline, [S-22910], [S-22912].)*
-- **[S-17686]** **Day** (`calendarDay`): one day, today until paged, as a bar or a timeline ([S-22910], [S-22912]), its whole days first, then by start. Test `CalendarKindsTests.S17686_`.
+- **[S-19202]** *(Retired: the day is a timeline, [S-23340].)*
+- **[S-17686]** **Day** (`calendarDay`): one day, today until paged, as a timeline ([S-23340]), its whole days first, then by start. Test `CalendarKindsTests.S17686_`.
 - **[S-17687]** **Year** (`calendarYear`): its twelve small months ([S-22930]); **Day numbers** its one line. 330 × 330 new. Test `CalendarKindsTests.S17687_`.
 - **[S-17688]** **Agenda** (`calendarAgenda`): what is coming up by day ([S-3636], [S-21898]), a kind of its own
   beside the four (no timespan); not on the gallery's Calendar & mail tab. Test `CalendarKindsTests.S17688_`.
@@ -299,7 +299,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
   alone from the card's top edge, where the head would cost it something. What a face shows at its size is its board's ([S-21880]) or its card's ([S-21820]).
   Growing a card never takes the head or a button away. Tests `CalendarFormsTests.S20820_`.
 - **[S-20821]** *(Retired 2026-12-24 by [S-21836] and [S-21890]: no calendar is a row or a column of seven small days.)*
-- **[S-20822]** *(Retired 2026-12-25 by [S-22912]: the timeline has no hour rows.)*
+- **[S-20822]** *(Retired 2026-12-25 by [S-23340]: the timeline has no hour rows.)*
 - **[S-20823]** **The head gives way by its widest title** of the year in the language, never by the month on screen, so nothing
   comes or goes as the calendar pages: the search leaves first, then back and forward, then the head. A card 200 wide has them
   all beside the longest month. Test `CalendarFormsTests.S20823_`.
@@ -316,7 +316,7 @@ should be removed"; WR-20: "calendar dots intersect the text, this should not be
 - **[S-20833]** *(Retired 2026-12-24 by [S-21836].)*
 - **[S-20834]** *(Retired 2026-12-24: the agenda's list scrolls, [S-21898].)*
 - **[S-20835]** *(Retired 2026-12-23 by [S-21821].)*
-- **[S-20836]** *(Retired 2026-12-25 by [S-22912].)*
+- **[S-20836]** *(Retired 2026-12-25 by [S-23340].)*
 - **[S-20839]** **Growing a card never takes away** an event still to come or a part, wider, taller or both. The head
   stands only where the body under it says no less than it did alone (`CalendarForms.Need`). What each card says is its board's or its card's rule. Tests `CalendarCardsTests`, `BoardTests`.
 - **[S-20930]** **The mark of a failed sync has a room of its own** beside a list without a head: the list is laid in what is left. Needs a manual pass.
@@ -341,16 +341,25 @@ the title bar says the period and one short figure at its right end, and the bod
   long until the next event, its start, its name (`AgendaBoard`); at 20 by 20 "18′", never without its unit. Test `BoardTests.S22901_`.
 - **[S-22902]** **A board's title bar** stands from 100 by 90 on (`CalendarForms.Need`); under that, or hidden, the graph has the whole card. Its figure stands before
   its buttons do: the search leaves first, then the arrows. Tests `CalendarFormsTests`.
-- **[S-22910]** **The day's bar** (`calendarDay`, style **Bar**, a new one's, 300 by 130): the system widgets' thick bar, the day from 8 to 18 along it (widened to its events),
-  every event a region of it in its calendar's colour, a line where the day stands now. Nothing is written on it; what is over is quiet. Tests `BoardTests.S22910_`.
+- **[S-22910]** *(Retired 2026-12-25: "the day Widgets Bar layout should be removed." The day has one look, [S-23340], and no Style.)*
 - **[S-22911]** Events that overlap stand in lanes beside each other (`BoardLanes`), the next one has the whole height again. Test `BoardTests.S22911_`.
-- **[S-22912]** **The day's timeline** (style **Timeline**, 300 by 340 new): the day's events down its hours, each with its start, its colour as long as its time and its name on one
-  line, whole days first, filling the card's height; from 200 wide an event with a link has Join at its right, in the accent from five minutes before its start. A card under
-  about 200 high starts with what is still to come. The line of now runs through no name and over no Join. A day with nothing says so. Tests `BoardTests.S22912_`.
-- **[S-22913]** The title bar says the day and "4 left", "Done", "Free", of another day "3 events". Test `BoardTests.S22913_`.
+- **[S-22912]** *(Retired 2026-12-25 by [S-23340]: the timeline is a list as the others are.)*
+- **[S-23340]** **The day is a list** (`DayTimeline` on the item base, `ItemList`; owner, 2026-12-25: "it does not fit the other list style widgets that well at the moment. it should
+  be more closely designed to those ones"; 300 by 330 new: six events): the agenda's rows, 50 high with the name in Body and "45m · Room 4.12" under it, on the lists' insets, with their hover,
+  selection, keys, menu, scrolling and double-click. Whole days first, then by start; a declined one is left out. The day has no style; a card stored with one keeps everything else.
+  Tests `DayTimelineTests.S23340_`, `CalendarHostTests`.
+- **[S-23341]** **Free time and now.** Half an hour or more between two events is a quiet line, "45m free". Where the day stands now is a thin line with its time over the next event; while
+  an event runs it is a mark on that event's bar instead. In a card too low for both the line gives way to the event. Tests `DayTimelineTests.S23341_`, `ItemStackTests.S23341_`.
+- **[S-23342]** **A column of times** leads each row: the start over the end, right-aligned on the bar, "11:00 AM", then "11:00", then none and the start is the second line's, as the name needs the
+  room; a whole day says "all day" there or under its name. Events that overlap have their bars in lanes beside each other ([S-22911]), and the bar of one that goes on runs through the
+  rows it covers. An event with a link has Join at its right where the name keeps its room, in the accent from five minutes before its start. Tests `DayTimelineTests.S23342_`.
+- **[S-23343]** **It opens at its start**, or at what is next where that would be out of sight there; another day, or the next event over, takes it there again. In between the
+  list stays where the user scrolled it.
+- **[S-23344]** A card with no room for a list says one event as the agenda's small cards do ([S-22901]): the next of its day.
+- **[S-22913]** The title bar says the day and "4 left", "Done", "Free", of another day "3 events" (`DayTimeline.Phrase`). Test `BoardTests.S22913_`.
 - **[S-22914]** **Only online meetings** (a switch on the day's page, off): the day is the events with a link to join, no birthdays. Test `CalendarMenuTests.S19200_S20045_S22914_`.
 - **[S-22915]** **The list of meetings is the day** (owner: "meeting should be removed completely and its functionality should be put into the normal day widget"): the kind
-  `meetings` is gone; a placed one, and After this before it (`upNext`), becomes a Day in its Timeline, its accounts and calendars kept. In the add page a search for meetings
+  `meetings` is gone; a placed one, and After this before it (`upNext`), becomes a Day, its accounts and calendars kept. In the add page a search for meetings
   finds the Day. The ready-made groups My day and Next meeting stand the Day under the next meeting. Tests `CalendarKindsTests.S22915_`, `HeadedBoxesTests.S22915_`.
 - **[S-22920]** **The week as blocks** (`calendarWeek`, style **Blocks**, 300 by 230): a column a day, its events blocks down hours all days share, their weekdays' letters under them,
   today's strong with the line of now in its column. No ground behind a day and nothing written on a block; a whole-day event fills its day, quieter. Tests `BoardTests.S22920_`.
@@ -371,8 +380,8 @@ the title bar says the period and one short figure at its right end, and the bod
   `CalendarMenuTests.S22926_`.
 - **[S-22927]** **A day of the week does not light** (owner: "the days should [not] light up when hovering over, this looks bad in this case"): neither under the pointer nor when another
   calendar's day is pointed at. It still says its events on hover, lights its day in the other calendars and is chosen by a click; an event of it lights as before.
-- **[S-21880]** **A board is data.** `DayBoard`, `WeekBoard` and `AgendaBoard` say every part (text, fill, bar, Join, a day's room) and its box in
-  whole DIPs for any room; the view draws them and decides nothing. No text stands over another, no part leaves the room. Tests `BoardTests.S22910_S22920_`.
+- **[S-21880]** **A board is data.** `WeekBoard` and `AgendaBoard` say every part (text, fill, a day's room) and its box in
+  whole DIPs for any room; the view draws them and decides nothing. No text stands over another, no part leaves the room. Tests `BoardTests.S22920_every_part_`.
 - **[S-21881]** **A wording is whole or a shorter one is said.** `BoardWords.Pick` takes the first that fits; the smallest cards end at the bare figure.
 - **[S-21882]**..**[S-21887]**, **[S-21889]**..**[S-21893]**: *(Retired 2026-12-25 by [S-22910]..[S-22923]: no headline, no rows under a picture, no free time, no names on a track.)*
 - **[S-21895]**, **[S-21896]**: *(Retired 2026-12-25 by [S-22900], [S-22901].)*

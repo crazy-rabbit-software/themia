@@ -23,8 +23,7 @@ using Themia.Widget.Calendar.Boards;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21880] The day, the week, the week strip and the agenda's small forms: pure boards (<see cref="DayBoard"/>, <see cref="WeekBoard"/>,
-/// <see cref="AgendaBoard"/>) say every part and its box, and this draws them. A part that is an event opens it, lights it in the other
+/// [S-21880] The week, the week strip and the small forms of the agenda and the day: pure boards (<see cref="WeekBoard"/>, <see cref="AgendaBoard"/>) say every part and its box, and this draws them. A part that is an event opens it, lights it in the other
 /// calendars and says all of it on hover; a day's room chooses the day.
 /// </summary>
 internal sealed partial class CalendarView
@@ -61,7 +60,7 @@ internal sealed partial class CalendarView
         var facts = Facts();
         return _config switch
         {
-            CalendarDayConfig => DayBoard.Phrase(facts, _anchor),
+            CalendarDayConfig => DayTimeline.Phrase(facts, _anchor),
             CalendarWeekConfig => WeekBoard.Phrase(WeekBoard.Of(facts, WeekDays), Range().First),
             CalendarStripConfig => WeekBoard.Booked(facts, Range().First),
             CalendarYearConfig => _anchor.Year == Today.Year ? CalendarStr.Calendar_DaysLeft.Plural(WeekOfYear.DaysLeft(Today)) : string.Empty,
@@ -125,6 +124,13 @@ internal sealed partial class CalendarView
             return;
         }
 
+        if (_config is CalendarDayConfig)
+        {
+            // [S-23344] No room for the day's list: what of it comes next.
+            Lay(AgendaBoard.Of(DayTimeline.Only(facts, _anchor), laid, tall));
+            return;
+        }
+
         var (side, end) = MeterLayout.Edge(new MeterRoom(laid, tall, 0));
         side = _bareGround ? 0 : side;
         var body = new GraphBox(side, end, Math.Max(1, laid - (2 * side)), Math.Max(1, tall - (2 * end)));
@@ -138,7 +144,6 @@ internal sealed partial class CalendarView
 
         Lay(_config switch
         {
-            CalendarDayConfig day => DayBoard.Of(facts, _anchor, day.Style, body),
             CalendarStripConfig => WeekBoard.Strip(facts, Range().First, body),
             CalendarWeekConfig week => WeekBoard.Of(facts, WeekDays, week.Style == WeekStyle.Hours, week.Hours, body),
             _ => throw new InvalidOperationException($"{_config.GetType().Name} has no board"),
@@ -228,9 +233,6 @@ internal sealed partial class CalendarView
                 box.Background = Shaded(box.Background, fill.Opacity);
                 return box;
 
-            case BoardBar bar:
-                return BarOf(bar);
-
             case BoardJoin join:
                 return ScheduleParts.Join(join.Row.Near, () => Join(join.Row));
 
@@ -256,30 +258,6 @@ internal sealed partial class CalendarView
 
     private static Brush Shaded(Brush brush, double opacity)
         => opacity >= 1 || brush is not SolidColorBrush solid ? brush : new SolidColorBrush(solid.Color) { Opacity = solid.Opacity * opacity };
-
-    /// <summary>[S-22910] The thick bar: its events cut by its round corners.</summary>
-    private Border BarOf(BoardBar bar)
-    {
-        var regions = new Canvas();
-        foreach (var region in bar.Regions)
-        {
-            var from = Math.Round(region.From * bar.Box.Width);
-            var high = bar.Box.Height / region.Lanes;
-            var top = Math.Round(region.Lane * high);
-            var one = new Border
-            {
-                Background = Shaded(EventColours.Of(region.Colour), region.Opacity),
-                Width = Math.Max(Math.Min(4, bar.Box.Width), Math.Round(region.To * bar.Box.Width) - from),
-                Height = Math.Max(1, Math.Round((region.Lane + 1) * high) - top),
-            };
-            Canvas.SetLeft(one, from);
-            Canvas.SetTop(one, top);
-            MakeOpenable(one, region.Event);
-            regions.Children.Add(one);
-        }
-
-        return new Border { Background = Family.Brush(ColourRole.Track), CornerRadius = new CornerRadius(bar.Radius), Child = regions };
-    }
 
     /// <summary>[S-21874] Join opens the meeting's link through the host, never in a preview.</summary>
     private void Join(EventRow row)

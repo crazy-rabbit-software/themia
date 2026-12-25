@@ -49,6 +49,20 @@ public class ItemStackTests
     }
 
     [Fact]
+    public void S23341_the_line_of_now_stands_over_its_item_and_leaves_a_card_that_has_no_room_for_both()
+    {
+        Item[] items = [new("a", "a"), new("b", "b") { After = "1h free" }, new("c", "c") { Now = "10:42 AM" }, new("d", "d")];
+        var lay = ItemLayout.Grouped(ItemStyle.DenseList, items, 300, 1000, WidgetGround.Card, ItemShape.Device, Grid);
+        Assert.Equal([(ItemStackKind.Quiet, 1, 80.0, 20.0), (ItemStackKind.Now, 2, 100.0, 20.0)], lay.Between.Select(l => (l.Kind, l.Index, l.Y, l.Height)));
+        Assert.Equal([0, 40, 120, 160], lay.Boxes.Select(b => b.Y));
+
+        var stack = lay.Stack!;
+        Assert.Equal(ItemStackKind.Now, stack.Lines[stack.TopOf(2, viewport: 60)].Kind);
+        Assert.Equal(stack.LineOf(2), stack.TopOf(2, viewport: 59));
+        Assert.True(ItemStack.Needed([new("c", "c") { Now = "10:42 AM" }]));
+    }
+
+    [Fact]
     public void S21615_a_heading_is_30_a_quiet_line_20_and_every_item_the_lists_one_height()
     {
         var lay = Lay(300, 1000);

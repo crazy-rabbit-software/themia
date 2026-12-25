@@ -42,6 +42,9 @@ public enum ItemStackKind
 
     /// <summary>The quiet line under the line's item (<see cref="Item.After"/>: "45m free").</summary>
     Quiet,
+
+    /// <summary>[S-23341] The line of now over the line's item (<see cref="Item.Now"/>).</summary>
+    Now,
 }
 
 /// <summary>[S-21615] A line: what it is, the first item it is of, and how many items stand on it (0 but for <see cref="ItemStackKind.Items"/>).</summary>
@@ -87,8 +90,13 @@ public sealed class ItemStack
                 Add(new ItemStackLine(ItemStackKind.Heading, i, 0), heading);
             }
 
+            if (items[i].Now.Length > 0)
+            {
+                Add(new ItemStackLine(ItemStackKind.Now, i, 0), quiet);
+            }
+
             var count = 1;
-            while (!items[i].Control && count < Math.Max(1, columns) && i + count < items.Count && items[i + count] is { Heading: null, Control: false } && items[i + count - 1].After.Length == 0)
+            while (!items[i].Control && count < Math.Max(1, columns) && i + count < items.Count && items[i + count] is { Heading: null, Control: false, Now.Length: 0 } && items[i + count - 1].After.Length == 0)
             {
                 count++;
             }
@@ -105,7 +113,7 @@ public sealed class ItemStack
     }
 
     /// <summary>Whether <paramref name="items"/> have a heading, a quiet line or a control row at all; without, a list is laid by its one pitch.</summary>
-    public static bool Needed(IReadOnlyList<Item> items) => items.Any(i => i.Heading is not null || i.After.Length > 0 || i.Control);
+    public static bool Needed(IReadOnlyList<Item> items) => items.Any(i => i.Heading is not null || i.After.Length > 0 || i.Now.Length > 0 || i.Control);
 
     public IReadOnlyList<ItemStackLine> Lines => _lines;
 
@@ -133,8 +141,22 @@ public sealed class ItemStack
     /// <summary>The line item <paramref name="index"/> stands on.</summary>
     public int LineOf(int index) => Math.Max(0, _lines.FindIndex(l => l.Kind == ItemStackKind.Items && index >= l.Index && index < l.Index + l.Count));
 
-    /// <summary>The first line that shows item <paramref name="index"/> from the top: its heading where it has one.</summary>
-    public int TopOf(int index) => LineOf(index) is var line && line > 0 && _lines[line - 1].Kind == ItemStackKind.Heading ? line - 1 : line;
+    /// <summary>
+    /// The first line that shows item <paramref name="index"/> from the top: its heading, or the line of now over it ([S-23341]), where it has one; the line of
+    /// now only where the item stands whole under it in <paramref name="viewport"/>.
+    /// </summary>
+    public int TopOf(int index, double viewport = double.PositiveInfinity)
+    {
+        var line = LineOf(index);
+        var top = line;
+        while (top > 0 && _lines[top - 1] is { Kind: ItemStackKind.Heading or ItemStackKind.Now } over && over.Index == _lines[line].Index
+            && (over.Kind == ItemStackKind.Heading || Foot(line, top - 1) <= viewport + LayoutMath.Tolerance))
+        {
+            top--;
+        }
+
+        return top;
+    }
 
     /// <summary>The first line that brings item <paramref name="index"/> into <paramref name="viewport"/> with the least scroll from <paramref name="first"/>.</summary>
     public int Reveal(int index, int first, double viewport)

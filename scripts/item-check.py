@@ -23,8 +23,7 @@ from the card's size, so nothing below is asked of it; what it shows at that siz
   list beside its picture or in one of a wide card's halves runs to what stands beside it; the items of a
   row (a strip, a week's days) start on the card's left edge (WR-4: the last one its right edge reaches is cut by it,
   fewer leave the room past the last empty); a grid's rows do both. A reading with its graph beside it ends on the graph.
-- WR-2 touching: along the axis they repeat, each item starts where the one before it ends (no gap, no overlap). Neither this nor
-  one size is asked of a day's blocks on its hours (`TIMED`), which are as high as they last.
+- WR-2 touching: along the axis they repeat, each item starts where the one before it ends (no gap, no overlap).
 - WR-1 / WR-5 nothing above the first item: the first item of a column stands on the card's top edge, or directly
   under what stands over it in the card (a tool line, a search box: the ink outside the items right over it), at most the
   family's small gap of 4 under it. A list's
@@ -69,8 +68,6 @@ import sizing
 TOL = sizing.TOL
 PX = 1.0 + TOL  # DIP: items on whole pixels at a fractional scale differ by a pixel at most
 SIZES = ['matrix', 'steps', 'range']
-# Kinds whose items are blocks on a day's hours. The dump does not say that an item stands on a time axis, so the kind's name has to.
-TIMED = {'calendarDay'}
 # The kinds whose card is a month's page, a week a line.
 MONTHS = {'calendar'}
 WEEK = 7
@@ -170,13 +167,6 @@ def lined(items, card):
     if len(rows) == len(items) or not rows or any(not near(i['x'], rows[0]['x']) or not near(i['w'], rows[0]['w']) for i in rows):
         return items
     return [i if i['t'] != 'TextBlock' else dict(i, x=rows[0]['x'], w=rows[0]['w']) for i in items]
-
-
-def judge_day(items, card, ink, found):
-    """The blocks of a day on its hours: each as high as it lasts, the free time between them, so only their sides and cut are asked."""
-    every = []
-    judge_column(items, card, ink, every)
-    found += [f for f in every if f.startswith('WR-3')]
 
 
 def weeks(items):
@@ -315,8 +305,6 @@ def judge(card, kind=None):
         over = card.get('ink', []) + [i for k, v in groups.items() if k != g for i in v]
         if kind in MONTHS and weeks(items):
             judge_month(weeks(items), card, found)
-        elif kind in TIMED:
-            judge_day(items, card, over, found)
         elif axis == 'column':
             judge_column(items, card, over, found, sliver=sliver[0], foot=footed(items, card, groups, g))
         elif axis == 'row':
@@ -456,10 +444,6 @@ def self_test():
     def row(y, h=30.0, o=30.0, w=300.0, **k):
         return dict({'t': 'RowBlock', 'g': 0, 'x': 0.0, 'y': y, 'w': w, 'h': h, 'o': o}, **k)
 
-    def day(kind):
-        blocks = [dict(row(0, h=60), t='Border'), dict(row(90), t='Border')]
-        return not [f for g in judge(card(blocks), kind) for f in g['findings']]
-
     def col(x, w=60.0, **k):
         return dict({'t': 'Border', 'g': 0, 'x': x, 'y': 0.0, 'w': w, 'h': 100.0}, **k)
 
@@ -574,9 +558,6 @@ def self_test():
             failed += 1
             print(f'FAIL {name}: {got}')
     cases += picture_cases
-    if not day('calendarDay') or day('tasks'):
-        failed += 1
-        print('FAIL a day\'s blocks on its hours')
     def month(step=39.4, x=12.0, line=26.7):
         days = [{'t': 'Border', 'g': 0, 'x': x + d * step, 'y': 52 + w * line, 'w': step, 'h': 27.3} for w in range(5) for d in range(7)]
         return [f for g in judge({'w': 300.0, 'h': 230.0, 'items': days, 'ink': []}, 'calendar') for f in g['findings']]
@@ -589,7 +570,7 @@ def self_test():
         print('FAIL a day\'s name between two rows')
     count, bad = messages.self_test()
     failed += bad
-    print(f'item-check self-test: {len(cases) + 4 + count - failed} of {len(cases) + 4 + count} passed')
+    print(f'item-check self-test: {len(cases) + 3 + count - failed} of {len(cases) + 3 + count} passed')
     sys.exit(1 if failed else 0)
 
 

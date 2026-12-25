@@ -10,7 +10,7 @@ using Xunit;
 
 namespace Themia.Widget.Calendar.Tests;
 
-/// <summary>[S-22900]..[S-22923] The boards of the day, the week, the week strip and the agenda: what they draw, and that it stands clear in every box.</summary>
+/// <summary>[S-22900]..[S-22923] The boards of the week, the week strip and the agenda: what they draw, and that it stands clear in every box.</summary>
 public sealed class BoardTests
 {
     private static readonly TimeZoneInfo Zone = TimeZoneInfo.CreateCustomTimeZone("board", TimeSpan.FromHours(1), "board", "board");
@@ -49,10 +49,6 @@ public sealed class BoardTests
 
     private static GraphBox Room(double width, double height) => new(12, 12, width, height);
 
-    private static IReadOnlyList<BoardPart> Bar(double width, double height, BoardFacts? facts = null, DateOnly? day = null) => DayBoard.Of(facts ?? Facts(), day ?? Today, DayStyle.Bar, Room(width, height));
-
-    private static IReadOnlyList<BoardPart> Timeline(double width, double height, BoardFacts? facts = null, DateOnly? day = null) => DayBoard.Of(facts ?? Facts(), day ?? Today, DayStyle.Timeline, Room(width, height));
-
     private static IReadOnlyList<BoardPart> Blocks(double width, double height, BoardFacts? facts = null) => WeekBoard.Of(facts ?? Facts(), WeekBoard.Shown(Sunday, AlarmDays.Every), names: false, DayHours.Default, Room(width, height));
 
     private static IReadOnlyList<BoardPart> Names(double width, double height, BoardFacts? facts = null, DayHours? hours = null, int days = AlarmDays.Every) => WeekBoard.Of(facts ?? Facts(), WeekBoard.Shown(Sunday, days), names: true, hours ?? DayHours.Default, Room(width, height));
@@ -70,12 +66,10 @@ public sealed class BoardTests
     ];
 
     [Theory]
-    [InlineData("bar")]
-    [InlineData("timeline")]
     [InlineData("blocks")]
     [InlineData("names")]
     [InlineData("strip")]
-    public void S22910_S22920_every_part_stands_in_its_room_on_whole_dips_and_no_text_over_another(string kind)
+    public void S22920_every_part_stands_in_its_room_on_whole_dips_and_no_text_over_another(string kind)
     {
         var failures = new List<string>();
         double[] sides = [20, 36, 60, 80, 120, 160, 180, 230, 276, 340, 440, 560, 700, 800];
@@ -85,8 +79,6 @@ public sealed class BoardTests
             {
                 var parts = kind switch
                 {
-                    "bar" => Bar(width, height, facts),
-                    "timeline" => Timeline(width, height, facts),
                     "blocks" => Blocks(width, height, facts),
                     "names" => Names(width, height, facts),
                     _ => Strip(width, height, facts),
@@ -144,24 +136,6 @@ public sealed class BoardTests
     // ---- the day ---------------------------------------------------------------------------------------------
 
     [Fact]
-    public void S22910_the_bar_is_the_whole_body_with_the_days_events_and_nothing_written()
-    {
-        foreach (var (width, height) in new[] { (60.0, 20.0), (276, 76), (900, 500) })
-        {
-            var parts = Bar(width, height);
-            var bar = Assert.Single(parts.OfType<BoardBar>());
-            Assert.Equal(Room(width, height), bar.Box);
-            Assert.Equal(["Standup", "Design review", "Lunch with Mia", "One on one", "Budget draft"], bar.Regions.Select(r => r.Event.Subject));
-            Assert.Equal(0.3, bar.Regions[1].From, 6); // 11 of 8 to 18
-            Assert.True(bar.Regions[0].Opacity < 1 && bar.Regions[1].Opacity == 1);
-            Assert.Empty(Texts(parts));
-            Assert.Single(parts.OfType<BoardFill>()); // now
-        }
-
-        Assert.Empty(Bar(276, 76, day: Today.AddDays(1)).OfType<BoardFill>());
-    }
-
-    [Fact]
     public void S22911_events_that_overlap_stand_in_lanes_and_the_next_one_has_the_whole_height_again()
     {
         Assert.Equal([(0, 2), (1, 2), (0, 2), (0, 1)], BoardLanes.Of([(0, 4), (2, 6), (4, 6), (6, 8)]));
@@ -169,48 +143,12 @@ public sealed class BoardTests
     }
 
     [Fact]
-    public void S22912_the_timeline_says_each_event_of_the_day_with_its_time_and_a_larger_one_says_no_more()
-    {
-        string[] whole = ["all day", "Mia Chen turns 32", "9:15 AM", "Standup", "11:00 AM", "Design review", "12:30 PM", "Lunch with Mia", "2:00 PM", "One on one", "4:00 PM", "Budget draft"];
-        Assert.Equal(whole.Order(), Texts(Timeline(276, 286)).Order());
-        Assert.Equal(whole.Order(), Texts(Timeline(700, 700)).Order());
-        Assert.Equal("https://meet.example.com/x", Assert.Single(Timeline(276, 286).OfType<BoardJoin>()).Row.Event!.JoinUrl);
-    }
-
-    [Fact]
-    public void S22912_a_low_timeline_starts_with_what_is_still_to_come()
-    {
-        Assert.Equal(["11:00 AM", "Design review"], Texts(Timeline(276, 36)));
-        Assert.DoesNotContain("Standup", Texts(Timeline(276, 120)));
-        Assert.Equal(["Done for today"], Texts(Timeline(276, 120, Facts(now: At(23, 19), born: false))));
-        Assert.Equal(["Nothing today"], Texts(Timeline(276, 120, Facts([], born: false))));
-        Assert.Equal(["No events"], Texts(Timeline(276, 120, Facts([], born: false), Today.AddDays(1))));
-    }
-
-    [Fact]
-    public void S22912_the_line_of_now_runs_over_no_join()
-    {
-        foreach (var hour in new[] { 9.5, 10.7, 11.2, 11.6, 13.2, 15 })
-        {
-            var facts = Facts([.. Week.Select(e => e with { JoinUrl = "https://meet.example.com/x" })], At(23, 0).AddHours(hour));
-            foreach (var height in new[] { 60.0, 120, 190, 286, 500 })
-            {
-                var parts = Timeline(276, height, facts);
-                foreach (var line in parts.OfType<BoardFill>().Where(f => f.Role == ColourRole.TextPrimary))
-                {
-                    Assert.All(parts.OfType<BoardJoin>(), j => Assert.False(Over(line.Box, j.Box), $"{hour} at {height}: {line.Box} on {j.Box}"));
-                }
-            }
-        }
-    }
-
-    [Fact]
     public void S22913_the_title_bar_says_what_is_left_of_the_day()
     {
-        Assert.Equal("4 left", DayBoard.Phrase(Facts(), Today));
-        Assert.Equal("Done", DayBoard.Phrase(Facts(now: At(23, 19)), Today));
-        Assert.Equal("Free", DayBoard.Phrase(Facts([]), Today));
-        Assert.Equal("3 events", DayBoard.Phrase(Facts(), Today.AddDays(1)));
+        Assert.Equal("4 left", DayTimeline.Phrase(Facts(), Today));
+        Assert.Equal("Done", DayTimeline.Phrase(Facts(now: At(23, 19)), Today));
+        Assert.Equal("Free", DayTimeline.Phrase(Facts([]), Today));
+        Assert.Equal("3 events", DayTimeline.Phrase(Facts(), Today.AddDays(1)));
     }
 
     // ---- the week --------------------------------------------------------------------------------------------

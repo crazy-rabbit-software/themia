@@ -33,12 +33,10 @@ public static class CalendarSizing
         return Math.Max(1, Math.Round(Math.Max(0, dips) * s, MidpointRounding.AwayFromZero)) / s;
     }
 
-    /// <summary>[S-22910] A new day: the bar a system widget's size, the timeline as high as a working day.</summary>
-    public static WidgetSizing DaySizing(CalendarDayConfig config)
-    {
-        ArgumentNullException.ThrowIfNull(config);
-        return config.Style == DayStyle.Timeline ? Card(300, 340) : Card(300, 130);
-    }
+    /// <summary>[S-23340] A new day: its title bar over six events, as wide as the agenda.</summary>
+    public const int NaturalDayRows = 6;
+
+    public static WidgetSizing DaySizing() => WidgetSizing.Of(AgendaWidth, NaturalDayRows * ItemSize.Optimal(EventEntryLayout.Tall, ItemGrid.Default()));
 
     /// <summary>[S-22920] A new week: 770 by 430 with the title bar, as blocks 300 by 230.</summary>
     public static WidgetSizing WeekSizing(CalendarWeekConfig config)
@@ -82,7 +80,7 @@ public static class CalendarSizing
     {
         CalendarAgendaConfig => AgendaSizing(),
         CalendarYearConfig year => year.DrawsNumbers ? Card(NumbersYear.Width, NumbersYear.Height) : Card(330, 330),
-        CalendarDayConfig day => DaySizing(day),
+        CalendarDayConfig => DaySizing(),
         CalendarWeekConfig week => WeekSizing(week),
         CalendarWidgetConfig { ListsEvents: true } => Card(910, MonthCard.LinesHeight),
         CalendarStripConfig => Card(300, 130),

@@ -903,12 +903,15 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   should be kept more like it is now. meeting should be removed completely and its functionality should be put into the normal day widget
   next meeting should not show the thick progress bar on the bottom other than that build as recommended". Meaning: WR-176..WR-189 hold for the
   agenda, the day, the week, the week strip, the year and the next meeting: the title bar says the period and one figure, the graph or the list
-  fills the body, nothing is written on it, a larger card says nothing more. The day is a bar or a timeline with Join, and takes the place of the
+  fills the body, nothing is written on it, a larger card says nothing more. The day is a timeline with Join, and takes the place of the
   list of meetings; the week is blocks or With names; the strip is a bar chart; the year stays its small months. The month was not part of it.
   Of the week the same day: "the week calendar got a little bit too simplistic, i would still like it to show the time and the name of the events",
   "the week should show a define day time range that you can configure / set in the settings. like from 8 to 12 in the evening", "the days should nit
   light up when hovering over, this looks bad in this case. and you should be able to set the days that are shown". Meaning: a new week has every
   event's start and name, 8 to midnight; its hours and its days are settings; its days take no hover fill, its events do.
+  Of the day the same day: "the day Widgets Bar layout should be removed.", "the day widgets timeline view should be improved, it does not fit the other
+  list style widgets that well at the moment. it should be more closely designed to those ones." Meaning: the day is one list, the agenda's rows with the
+  time before each.
 - **WR-198 The graph types.** 2026-12-25: "the graphs in general should have the options of: candlestick (only where it makes sense), bar, area, line".
 - **WR-199 The weather summary says more.** 2026-12-25: "the weather summary widget got a little bit too simple. add some more information there, you can
   also add weather icons etc."

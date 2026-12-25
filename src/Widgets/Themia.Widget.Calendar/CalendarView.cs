@@ -484,7 +484,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         if (key == WidgetKey.Escape)
         {
             // [S-3652] Escape lets the agenda's cursor go as well as the selected day.
-            var released = Layout == CalendarStyle.Agenda && _list.HandleKey(key);
+            var released = CalendarForms.Lists(_config) && _list.HandleKey(key);
             if (_selected is null)
             {
                 return released;
@@ -494,8 +494,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return true;
         }
 
-        // [S-3652] The agenda's cursor keys are its list's; paging and today stay the calendar's.
-        if (Layout == CalendarStyle.Agenda && CalendarFit.Key(key, Layout) == CalendarKeyCommand.None)
+        // [S-3652] The agenda's and the day's cursor keys are their list's; paging and today stay the calendar's.
+        if (CalendarForms.Lists(_config) && CalendarFit.Key(key, Layout) == CalendarKeyCommand.None)
         {
             return _list.HandleKey(key);
         }
@@ -635,7 +635,7 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
         var screen = Screen;
         var ready = screen.Kind == Themia.Sdk.Kit.KitScreenKind.Items;
         // The agenda and what a search found draw their rows themselves; no other style has any.
-        if (!ready || !(Finding || Layout == CalendarStyle.Agenda))
+        if (!ready || !(Finding || CalendarForms.Lists(_config)))
         {
             HideList();
         }
@@ -701,8 +701,8 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
-        // [S-21880] The day, the week and the small agenda are boards.
-        if (Boarded && !(Layout == CalendarStyle.Agenda && AgendaBoard.Lists(width, height)))
+        // [S-21880] The week, and the agenda and the day with no room for their list, are boards.
+        if (Boarded && !(CalendarForms.Lists(_config) && AgendaBoard.Lists(width, height)))
         {
             HideList();
             DrawBoard(screen, width, height);
@@ -710,7 +710,15 @@ internal sealed partial class CalendarView : Grid, IWidgetView, IWidgetSurfaceAw
             return;
         }
 
-        DrawAgenda();
+        if (_config is CalendarDayConfig)
+        {
+            DrawDay();
+        }
+        else
+        {
+            DrawAgenda();
+        }
+
         ShowNavigation(ready);
     }
 
