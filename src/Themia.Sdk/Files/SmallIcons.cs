@@ -1,5 +1,6 @@
 using Themia.Core.Files;
 using Themia.Core.Model;
+using Themia.Sdk.Devices;
 
 namespace Themia.Sdk;
 
@@ -12,7 +13,7 @@ public enum SmallIconSource
     /// <summary>The user's emoji.</summary>
     Emoji = 1,
 
-    /// <summary>What is remembered of the drive or device ([S-21777]).</summary>
+    /// <summary>The glyph of the drive, the device or the network, by what is remembered of it ([S-21777]).</summary>
     Thing = 2,
 
     /// <summary>The shell's icon of its target, where that is on this PC.</summary>
@@ -47,7 +48,7 @@ public static class SmallIcons
     {
         ArgumentNullException.ThrowIfNull(kept);
         return own is null ? new DesktopItem(key, DesktopItemKeys.FallbackName(key), DesktopItemKind.File)
-            : new DesktopItem(key, own.OwnName, DesktopItemKind.File) { Emoji = own.IconEmoji, Look = $"{Look(own)}|{kept.Stamp(key, own)}" };
+            : new DesktopItem(key, own.OwnName, DesktopItemKind.File) { Emoji = own.IconEmoji, Glyph = own.Thing is { } thing ? DeskThings.Remembered(thing).Glyph : null, Look = $"{Look(own)}|{kept.Stamp(key, own)}" };
     }
 }
 

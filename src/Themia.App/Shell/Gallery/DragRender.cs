@@ -522,7 +522,7 @@ internal static class DragRender
 
             // [S-21777] [S-21778] The rolled-up fence draws no icon of its own: its title bar has them from their configs alone.
             var rolled = (IHoldsDesktopItems)fences[^1].Config;
-            var picture = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "devices", "watch.svg").Replace(@"\", @"\\", StringComparison.Ordinal);
+            var picture = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "themia-logo.png").Replace(@"\", @"\\", StringComparison.Ordinal);
             var own = new Dictionary<string, IDesktopItemConfig>(DesktopItemKeys.Comparer);
             foreach (var (thing, chosen) in new (DeskThing? Thing, string? Chosen)[]
             {

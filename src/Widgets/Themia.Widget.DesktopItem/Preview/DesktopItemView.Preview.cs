@@ -34,7 +34,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         "hover", "selected", "selectedHover", "inactive", "focus", "editing", "editingLong", "dropTarget", "cut", "hidden",
         "web", "ownFolder", "app", "settings", "layout", "emoji", "ownTwoWords", "ownLongName", "missing", "refused", "waiting",
         "ownSelected", "ownInactive", "ownFocus", "ownEditing", "ownDropTarget",
-        "drive", "driveSystem", "driveFull", "driveShare", "driveAway", "driveSelected", "driveWaiting",
+        "drive", "driveSystem", "driveFull", "driveShare", "driveAway", "driveSelected", "driveWaiting", "driveBusy",
         "device", "deviceLow", "deviceNoReading", "deviceAway", "deviceLongName", "deviceWaiting",
         "deviceMouse", "deviceKeyboard", "devicePen", "deviceController", "devicePhone", "deviceWatch", "deviceUnknown", "deviceCharging", "driveShareAway", "driveEditing", "deviceUnread", "driveFullLongName",
         "wifi", "wifiConnecting", "wifiAway", "wifiOff", "wifiWaiting", "ethernet", "ethernetAway", "cellular", "vpn",
@@ -125,7 +125,7 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
                 ShowOwn(_ => { });
                 break;
             // ---- a drive, a device ([S-21760]) ----
-            case "drive" or "driveSelected" or "driveEditing":
+            case "drive" or "driveSelected" or "driveEditing" or "driveBusy":
                 ShowDrive(new DriveEntry(@"E:\", VolumeKind.Removable, DriveState.Ready, "Photos", "exFAT", 128_000_000_000, 41_000_000_000));
                 break;
             case "driveSystem":
@@ -240,6 +240,11 @@ internal sealed partial class DesktopItemView : IWidgetPreviewState
         _fixture.DropTarget = state is "dropTarget" or "ownDropTarget";
         _fixture.Faded = state is "cut" or "hidden";
         _hovered = state is "hover" or "selectedHover";
+        if (state == "driveBusy" && _heldFace is { } held)
+        {
+            _heldFace = held with { Busy = true };
+        }
+
         Render();
         await _iconLoad.ConfigureAwait(true);
     }

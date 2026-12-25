@@ -74,7 +74,8 @@ internal sealed partial class DesktopItemView
     {
         var seen = Seen(drawn);
         _dragIcon = seen;
-        if (_config is { Item.Length: 0 } own && seen.Drawable)
+        // [S-21777] A thing's is its glyph there: a tile drawn that small is a blur.
+        if (_config is { Item.Length: 0, Thing: null } own && seen.Drawable)
         {
             _host.DesktopItems.Drew(DesktopItemKeys.Of(own), seen);
         }
@@ -161,6 +162,7 @@ internal sealed partial class DesktopItemView
     private void BuildIcon()
     {
         _glyph = null;
+        _tile = null;
         if (!Own)
         {
             // A desktop item draws the shell's icon alone; the cached one is laid in at once (no flash of nothing).
@@ -174,15 +176,15 @@ internal sealed partial class DesktopItemView
             return;
         }
 
-        if (_config.IconEmoji is { } emoji)
+        if (_face is not null && !_look.IsRow)
+        {
+            _cell.Icon.Reset(_tile = new ThingTile(_look.IconSide));
+            ShowTile();
+            ShowCourse();
+        }
+        else if (_config.IconEmoji is { } emoji)
         {
             _cell.Icon.Reset(IconPictures.Emoji(emoji, _look.IconSide, ColourRole.OnWallpaper));
-        }
-        else if (Drawn is { } drawn)
-        {
-            // [S-21775] Its kind's picture, laid in at once where it was drawn before.
-            _cell.Icon.Reset(null);
-            _cell.Icon.Show(ThingPictures.Known(drawn, IconPixels()));
         }
         else
         {
@@ -267,7 +269,7 @@ internal sealed partial class DesktopItemView
             // only then what Windows gives the target.
             ImageSource? source = config.IconPicture is { } picture ? await IconPictures.LoadAsync(picture, pixels, AppIconSource.ThemeOf(this)).ConfigureAwait(true) : null;
 
-            if (source is null)
+            if (source is null && _face is null)
             {
                 switch (OwnIcons.Choose(config, pictureReadable: false))
                 {
@@ -280,9 +282,22 @@ internal sealed partial class DesktopItemView
                 }
             }
 
-            if (source is null && _face is { } face)
+            if (_face is not null)
             {
-                source = await ThingPictures.GetAsync(face.Picture, pixels, AppIconSource.ThemeOf(this), shell: _host.ShowsThisPc && !_fixture.On, _host.FileIcons).ConfigureAwait(true);
+                // [S-23770] The thing's tile, or in a row its glyph, is drawn already; only the user's own picture was read for it.
+                if (_cell.Icon.Answers(request) && !ReferenceEquals(source, _ownPicture))
+                {
+                    _ownPicture = source;
+                    ShowTile();
+                    KeepDragIcon();
+                }
+
+                if (_tile is null && source is not null && _cell.Icon.Answers(request))
+                {
+                    _cell.Icon.Show(source);
+                }
+
+                return;
             }
 
             if (source is null && config.IsLayout)

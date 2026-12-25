@@ -89,6 +89,9 @@ public static class Glyphs
     public static readonly string Download = From(0xE896);
     public static readonly string Upload = From(0xE898);
     public static readonly string ChargingBolt = From(0xE945);
+
+    /// <summary>[S-23771] A drive that can be taken out.</summary>
+    public static readonly string Eject = From(0xF847);
     public static readonly string Volume = From(0xE767);
     public static readonly string Gpu = From(0xF211);
     public static readonly string Contact = From(0xE77B);

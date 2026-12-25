@@ -22,49 +22,27 @@ public sealed class DeskThingCellTests
     private static readonly DeskThingWord[] Free = [new("419 GB free of 931 GB") { OwnLine = true }, new("419 GB free")];
 
     [Theory]
-    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, 60, 90, 40, 56, 52, 14, 74, 32)]
-    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below, 80, 100, 56, 72, 72, 16, 90, 48)]
-    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below, 130, 150, 104, 120, 122, 17, 138, 96)]
-    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Beside, 160, 40, 4, 20, 68, 120, 26, 32)]
-    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Beside, 200, 60, 14, 30, 136, 60, 48, 132)]
-    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Beside, 280, 110, 39, 55, 168, 108, 73, 164)]
-    public void S21770_the_answer_is_the_names_second_line_and_the_level_stands_under_it(
-        DesktopIconSize size, DesktopIconLayout layout, double width, double height, double name, double answer, double answerWidth, double levelX, double levelY, double levelWidth)
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Below, 60, 90, 40, 56, 52)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Below, 80, 100, 56, 72, 72)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Below, 130, 150, 104, 120, 122)]
+    [InlineData(DesktopIconSize.Small, DesktopIconLayout.Beside, 160, 40, 4, 20, 112)]
+    [InlineData(DesktopIconSize.Medium, DesktopIconLayout.Beside, 200, 60, 14, 30, 136)]
+    [InlineData(DesktopIconSize.Large, DesktopIconLayout.Beside, 280, 110, 39, 55, 168)]
+    public void S23770_the_answer_is_the_names_second_line_and_has_all_of_it(DesktopIconSize size, DesktopIconLayout layout, double width, double height, double name, double answer, double room)
     {
         var places = DeskThingCell.Of(Cell(size, layout), width, height, level: true);
 
-        Assert.Equal((name, answer, answerWidth), (places.Name.Y, places.Answer!.Value.Y, places.Answer.Value.Width));
-        Assert.Equal(new DipRect(levelX, levelY, levelWidth, 4), places.Level);
-    }
-
-    [Theory]
-    [InlineData(DesktopIconSize.Small, 50, 9, 43, 32)]
-    [InlineData(DesktopIconSize.Medium, 70, 11, 61, 48)]
-    [InlineData(DesktopIconSize.Large, 120, 12, 110, 96)]
-    public void S21770_icon_only_has_the_level_alone(DesktopIconSize size, double box, double x, double y, double width)
-    {
-        var places = DeskThingCell.Of(Cell(size, DesktopIconLayout.IconOnly), box, box, level: true);
-
-        Assert.Null(places.Answer);
-        Assert.Equal(new DipRect(x, y, width, 4), places.Level);
+        Assert.Equal((name, answer, room), (places.Name.Y, places.Answer!.Value.Y, places.Answer.Value.Width));
+        Assert.Null(places.Level);
     }
 
     [Fact]
-    public void S21772_the_level_is_clear_of_a_horizontal_lists_scroll_bar()
+    public void S23770_icon_only_is_the_tile_alone()
     {
-        foreach (var size in Enum.GetValues<DesktopIconSize>())
-        {
-            foreach (var layout in Enum.GetValues<DesktopIconLayout>())
-            {
-                var look = Cell(size, layout) with { Kind = ItemStyle.RowList };
-                var box = look.Cell;
-                var places = DeskThingCell.Of(look, box.Width, box.Height, level: true);
+        var places = DeskThingCell.Of(Cell(DesktopIconSize.Medium, DesktopIconLayout.IconOnly), 70, 70, level: true);
 
-                // The bar is 4 high on the foot of the box.
-                Assert.True(places.Level!.Value.Bottom <= box.Height - 4 - 4, $"{size} {layout}");
-                Assert.True(places.Answer is not { } answer || places.Level.Value.Y >= answer.Bottom || places.Level.Value.X >= answer.Right, $"{size} {layout}");
-            }
-        }
+        Assert.Null(places.Answer);
+        Assert.Null(places.Level);
     }
 
     [Theory]
@@ -156,7 +134,7 @@ public sealed class DeskThingCellTests
     }
 
     [Fact]
-    public void S21770_nothing_moves_as_the_thing_goes_away_and_the_level_never_leaves_the_box()
+    public void S21770_nothing_moves_as_the_thing_goes_away()
     {
         foreach (var size in Enum.GetValues<DesktopIconSize>())
         {
@@ -167,12 +145,7 @@ public sealed class DeskThingCellTests
                 var (here, away) = (DeskThingCell.Of(look, box.Width, box.Height, level: true), DeskThingCell.Of(look, box.Width, box.Height, level: false));
 
                 Assert.Equal(here.Name, away.Name);
-                Assert.Equal((here.Answer?.X, here.Answer?.Y), (away.Answer?.X, away.Answer?.Y));
-                Assert.Null(away.Level);
-
-                // Its bed on the wallpaper is two wider all round.
-                Assert.InRange(here.Level!.Value.Bottom + 2, 0, box.Height);
-                Assert.InRange(here.Level.Value.Right + 2, 0, box.Width);
+                Assert.Equal(here.Answer, away.Answer);
             }
         }
 

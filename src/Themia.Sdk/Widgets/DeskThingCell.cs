@@ -9,12 +9,12 @@ namespace Themia.Sdk;
 /// <summary>[S-21770] Where the parts a live thing adds to a desktop icon stand, in the icon's box, in DIPs from its top-left.</summary>
 /// <param name="Name">The name's one line.</param>
 /// <param name="Answer">The answer's line; null where the look draws none (icon only).</param>
-/// <param name="Level">The level, or null: the thing has none now, or the box no room for it.</param>
+/// <param name="Level">A List's row's level, or null: the thing has none now, the row no room for it, or a cell, whose tile has it ([S-23770]).</param>
 public readonly record struct DeskThingPlaces(DipRect Name, DipRect? Answer, DipRect? Level);
 
 /// <summary>
 /// [S-21770]..[S-21774] The cell of a desktop icon that stands for a live thing: a file icon's own, whose name takes one line,
-/// whose second name line is the thing's answer and whose level stands <see cref="DesktopCell.Gap"/> under what is over it. The
+/// whose second name line is the thing's answer; its level is on the picture (<see cref="DeskThingTile"/>), a List's row has it at its end. The
 /// box, the highlight, the picture's place and the name's first line are the file icon's and never change, and nothing moves
 /// as the thing goes away or comes back.
 /// </summary>
@@ -45,7 +45,7 @@ public static class DeskThingCell
     /// The places in a box of <paramref name="width"/> × <paramref name="height"/>. In a one-line row the name's place is all
     /// that both words share, and the answer's the same: <see cref="Share"/> parts it by the words.
     /// </summary>
-    /// <param name="level">Whether the thing has a level now.</param>
+    /// <param name="level">Whether the thing has a level now: a List's row draws it.</param>
     /// <param name="beside">Whether a List's row keeps the level's room beside its words (<see cref="Draw"/> says from where on).</param>
     public static DeskThingPlaces Of(DesktopLook look, double width, double height, bool level, bool beside = true)
     {
@@ -74,15 +74,11 @@ public static class DeskThingCell
                 level && beside ? new(right - RowLevel, under + ((line - FamilyShape.Track) / 2), RowLevel, FamilyShape.Track) : null);
         }
 
-        // [S-21772] A Horizontal list's scroll bar runs along the foot of its icons: the level keeps clear of it.
-        var lowest = height - FamilyShape.Track - (look.Kind == ItemStyle.RowList ? FamilySpace.S1 + FamilySpace.S1 : 0);
+        // [S-23770] A cell's level is on its tile, so the words have the whole line.
         switch (look.Layout)
         {
             case DesktopIconLayout.IconOnly:
-            {
-                var (left, foot) = ((width - side) / 2, ((height - side) / 2) + side + DesktopCell.Gap);
-                return new(new(left, foot, side, 0), null, level ? new(left, Math.Min(foot, lowest), side, FamilyShape.Track) : null);
-            }
+                return new(new((width - side) / 2, ((height - side) / 2) + side + DesktopCell.Gap, side, 0), null, null);
 
             case DesktopIconLayout.Beside:
             {
@@ -90,29 +86,14 @@ public static class DeskThingCell
                 var x = DesktopCell.BesideInset + side + DesktopCell.BesideGap;
                 var top = (height - (2 * line)) / 2;
                 var room = Math.Max(0, width - DesktopCell.BesideInset - x);
-                var right = width - FamilySpace.S2;
-                var foot = top + (2 * line) + DesktopCell.Gap;
-                if (foot + FamilyShape.Track + DesktopCell.BesideInset <= height)
-                {
-                    return new(new(x, top, room, line), new(x, top + line, room, line), level ? new(x, Math.Min(foot, lowest), right - x, FamilyShape.Track) : null);
-                }
-
-                // Small: no room under the words, so the level ends the answer's line.
-                var bar = FamilyShape.IconLarge;
-                return new(
-                    new(x, top, room, line),
-                    new(x, top + line, level ? right - bar - FamilySpace.S2 - x : room, line),
-                    level ? new(right - bar, top + line + ((line - FamilyShape.Track) / 2), bar, FamilyShape.Track) : null);
+                return new(new(x, top, room, line), new(x, top + line, room, line), null);
             }
 
             default:
             {
                 var room = Math.Max(0, width - (2 * DesktopCell.SideInset));
                 var top = DesktopCell.HighlightTop + DesktopCell.IconTop + side + DesktopCell.Gap;
-                return new(
-                    new(DesktopCell.SideInset, top, room, line),
-                    new(DesktopCell.SideInset, top + line, room, line),
-                    level ? new((width - side) / 2, Math.Min(top + (2 * line) + DesktopCell.Gap, lowest), side, FamilyShape.Track) : null);
+                return new(new(DesktopCell.SideInset, top, room, line), new(DesktopCell.SideInset, top + line, room, line), null);
             }
         }
     }

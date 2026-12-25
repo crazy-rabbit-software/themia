@@ -89,6 +89,19 @@ internal sealed partial class DesktopItemView
         }
     }
 
-    /// <summary>[S-21775] [S-23224] The drawn picture of a device or a network; null for a drive and an icon that waits.</summary>
-    private DeskThingPicture? Drawn => _face is { State: not DeskThingState.Waiting } face && ThingPictures.IsDrawn(face.Picture) ? face.Picture : null;
+    /// <summary>[S-23770] The tile that is the thing's picture; null for any other icon and in a List's row, whose glyph and level stand apart.</summary>
+    private ThingTile? _tile;
+
+    /// <summary>[S-21764] The picture the user gave the icon, once it is read: it stands on the tile in the glyph's place.</summary>
+    private ImageSource? _ownPicture;
+
+    /// <summary>Draw the tile as the face is now.</summary>
+    private void ShowTile()
+    {
+        if (_tile is { } tile && _face is { } face)
+        {
+            tile.Show(face, _ownPicture is { } picture ? _ => new Image { Source = picture, Stretch = Stretch.Uniform }
+                : _config.IconEmoji is { } emoji ? side => IconPictures.Emoji(emoji, side, ColourRole.TextPrimary) : null);
+        }
+    }
 }
