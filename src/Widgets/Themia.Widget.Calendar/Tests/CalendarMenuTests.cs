@@ -72,10 +72,8 @@ public sealed class CalendarMenuTests
         Assert.Empty(Build(new CalendarWidgetConfig()).StyleLines);
         Assert.Empty(Build(new CalendarWidgetConfig { Style = MonthStyle.Events }).StyleLines);
         var config = new CalendarYearConfig();
-        // [S-19003] The day numbers are its part, in the Details card.
-        var card = Assert.Single(Build(config).StyleLines);
-        Assert.Equal(Themia.Sdk.Parts.PartGroups.Name(Themia.Sdk.Parts.PartGroup.Details), card.Text);
-        var line = Assert.Single(card.Children!);
+        // [S-19003] The day numbers are its one part: the switch alone, no card round it.
+        var line = Assert.Single(Build(config).StyleLines);
         Assert.Equal(CalendarStr.Calendar_YearNumbers.Text(), line.Text);
         line.Action!();
         Assert.True(config.DrawsNumbers);

@@ -61,13 +61,13 @@ public sealed class PingLossModule() : PingMetricModule("loss");
 
 public sealed class PingAnsweredModule() : PingMetricModule("answered");
 
-public sealed class PingAverageConfig() : PingMetricConfig("average");
+public sealed class PingAverageConfig() : PingGraphConfig("average");
 
-public sealed class PingMinimumConfig() : PingMetricConfig("minimum");
+public sealed class PingMinimumConfig() : PingGraphConfig("minimum");
 
-public sealed class PingMaximumConfig() : PingMetricConfig("maximum");
+public sealed class PingMaximumConfig() : PingGraphConfig("maximum");
 
-public sealed class PingJitterConfig() : PingMetricConfig("jitter");
+public sealed class PingJitterConfig() : PingGraphConfig("jitter");
 
 public sealed class PingLossConfig() : PingMetricConfig("loss");
 

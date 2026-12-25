@@ -1433,7 +1433,7 @@ registration path: when a table becomes a descriptor member, the table is delete
     `SurfaceDrops`.
   - `SyncFreshness` (`Sync/SyncSchedule.cs`): `SyncProblem` reads `AccountError`; it moves with the
     one failure vocabulary (section 11.2, step 9) or once account errors are SDK types.
-  - The source-scanning tests (`ItemKindsTests`, `ConfirmFlyoutTests`, `ContentAlignmentTests`) scan
+  - The source-scanning tests (`ItemKindsTests`, `ConfirmDialogTests`, `ContentAlignmentTests`) scan
     `src/Themia.App/Widgets` only; none of the moved parts matched them, and the shared
     `RepoFiles` locator of section 11.2 step 1 should include `src/Themia.Sdk.WinUI` from then on.
 - **M2. Ids and the registry, with every built-in widget declared in place.** The registry
@@ -1574,7 +1574,7 @@ registration path: when a table becomes a descriptor member, the table is delete
   Debug build green throughout. Into `Themia.Sdk.WinUI` (public, namespaces kept): `ItemMenu` and
   `ItemMenuEntry` with `MenuArtIcons`; `FluentLayout` (every row kind, `ColorPickerRow`, the fill
   rows, `ListEditor`), `ColorChoice`, `RowReorder`, `SettingRow` and the settings-search metadata,
-  `PlaceSearch`; `RowFocus`, `WidgetItems.Mark`, `ConfirmFlyout`, `Notices`; `IWidgetDropTarget`
+  `PlaceSearch`; `RowFocus`, `WidgetItems.Mark`, `ConfirmDialog`, `Notices`; `IWidgetDropTarget`
   over a new `IWidgetDrag`; `LaunchOutcome`; and the new `IWidgetHost` and `IShellLauncher`
   ([S-6913]). Into `Themia.Sdk`: the item menu's line layout (`QuickCommand`, `MenuLine`,
   `MenuSplit`, `ContextMenuLayout`; Core's `ContextMenus.cs` keeps the shell's `ShellCommand`
@@ -1602,7 +1602,7 @@ registration path: when a table becomes a descriptor member, the table is delete
   the places list written out). Descriptors name their providers by `ProviderId` (`Providers`);
   search matches the ids, which normalise to the old display words, so search is unchanged; a
   conformance test checks each is registered. Tests: one `tests/Shared/RepoFiles.cs` replaces the
-  seven `FindRoot` copies; the source scans (`ItemKinds`, `ConfirmFlyout`, `ContentAlignment`,
+  seven `FindRoot` copies; the source scans (`ItemKinds`, `ConfirmDialog`, `ContentAlignment`,
   `WidgetPage`) read `RepoFiles.ViewSources()` (the app's widgets, the SDK's widget parts, every
   module); `KitConformanceTests` add no menu but `ItemMenu`'s ([S-1740]) and colours made from
   numbers only in today's list of 11 files, which may only shrink ([S-822]).
@@ -1912,9 +1912,8 @@ registration path: when a table becomes a descriptor member, the table is delete
   warnings (83.0 MB, before 82.8 MB) and its renders of the habit tracker, notes being edited, the donut
   hovered, the alarm's page, the clipboard's question, a gallery grid, the notification list and the
   focus session holding do not disturb finish in 1-14 s, identical to the JIT renders. Found and left as
-  it was: under Debug AOT only, a render of the gallery's `--state sticker` and the drawing of the
-  clipboard's `--state confirm` popup never finish, in the build from before as in this one (JIT draws
-  both); not a module question. Manual passes owed: each module's own `SPEC.md` names it (typing in two
+  it was: under Debug AOT only, a render of the gallery's `--state sticker` never
+  finishes, in the build from before as in this one (JIT draws it); not a module question. Manual passes owed: each module's own `SPEC.md` names it (typing in two
   notes widgets, habits ticked in two trackers and the data folder, real clipboard traffic, an alarm
   ringing with its notification, a focus session with do not disturb, real toasts, a tracked week of
   screen time, a folder of photos and Bing's photo, the settings pages' pickers), never in a render or a
@@ -2806,7 +2805,7 @@ one marked, a click picks it; then the widget's `StyleLines` (a list's from `Lis
 lines after them). The host draws List type, the pictures and
 Background from the config alone: a module adds no style line. A row is 48 tall (60 with a caption); a
 card opens one level inside it (a choice, a colour, a lookup, a group of lines), never a third; a line
-of text asked or an "are you sure?" opens in place in its own card, never a page of its own ([S-2351]). A
+of text asked opens in place in its own card, never a page of its own ([S-2351]); an "are you sure?" is Windows' dialog ([S-3727]). A
 widget writes lines, never a layout.
 
 *2026-12-23, WR-171: the base line (`ItemMenuLines.Base`) is superseded for every kind that is not a list; see section 20. A kind with one
@@ -2839,7 +2838,7 @@ change, so a closure may keep the value it was built with.
 | the accounts a widget reads | `AccountMenuLines.Block(…)` / `.Of(…)` / `OfficeMenuLines.CalendarAccounts` | All accounts, a switch each with its calendars or lists under it, Manage accounts (`menu.AccountsLine`: a link row to ⚙ › Accounts, [S-3745], [S-3749]) |
 | something read asynchronously (an account's calendars, its lists) | a static `MenuLoads<T>` keyed per source, `Read(key, menu, read)` | what is held now ("Looking…" note until it comes); an answer that differs outdates the menu (`WidgetMenuLines.Outdated`) and the host builds it again ([S-3746]) |
 | a list (feeds, symbols, hosts) | `menu.List(glyph, text, items, new MenuList<T>(name, emptySentence) { Rename, Extra, Add, AddLines, Max, Reorder, Glyph, IconFile })` | a level of items (each a level: Rename…, own lines, Remove greyed at `Min`), Add…; the item rows are dragged up and down to reorder, or Ctrl+Up / Down (`ItemMenuEntry.Order`, [S-3732], [S-3748]) |
-| a destructive command | `menu.Confirm(glyph, text, question, confirmWords, action, danger: true, disabled:, detail:)` | its "are you sure?" first, in place in its own card ([S-2351]): the question, `detail`, the action and Cancel; danger rows in the critical colour |
+| a destructive command | `menu.Confirm(glyph, text, question, confirmWords, action, danger: true, disabled:, detail:)` | its "are you sure?" first, in Windows' dialog ([S-3727]): the question, `detail`, the action and Cancel; danger rows in the critical colour |
 | a change, a command | `menu.Command(glyph, text, change, disabled:)` or a plain `new ItemMenuEntry(glyph, text, action)` | runs on a click (a plain command does not save) |
 | words only | `WidgetMenuLines.Note(text)` | greyed, never clickable (a data source's credit) |
 | where setup happens | `WidgetMenuLines.SetsUp(line)` around the line that sets what the widget waits for (`ISetupRule`) | the card's Set up button opens the menu at it, as a click would ([S-1862]); one per widget |

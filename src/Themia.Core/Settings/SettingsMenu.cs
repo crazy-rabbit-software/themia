@@ -61,11 +61,10 @@ public interface ISettingsMenuHost
     SettingsOutcomes Outcomes { get; }
 
     /// <summary>
-    /// [S-2351] [S-3727] Ask, after a step of its own (a preset picked over a look of one's own), in place in the card of
-    /// the line keyed <paramref name="at"/>; only the answer runs it. A line that always asks first says so itself
+    /// [S-3727] Ask in Windows' dialog, after a step of its own (a preset picked over a look of one's own); only the answer runs it. A line that always asks first says so itself
     /// (<see cref="SettingsCommand.Confirm"/>, <see cref="SettingsTool.Confirm"/>).
     /// </summary>
-    void Confirm(string at, SettingsConfirm confirm);
+    void Confirm(SettingsConfirm confirm);
 }
 
 /// <summary>

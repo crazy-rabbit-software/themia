@@ -185,26 +185,6 @@ public sealed class PageNavigationTests
     }
 
     [Fact]
-    public void S3727_a_question_asked_after_a_step_opens_the_cards_it_stands_in()
-    {
-        var nav = new PageNavigation();
-        nav.ToggleCard("views", inside: false);
-        nav.ToggleCard("views/sort", inside: true);
-
-        nav.AskAt(Page(), "views/name");
-        Assert.Equal("views", nav.Open);
-        Assert.Equal(["views/sort"], nav.Unfolded);
-        Assert.True(nav.Asks.IsOpen("views/name"));
-
-        nav.AskAt(Page(), "look/theme/dark");
-        Assert.Equal("look/theme", nav.Open);
-        Assert.Empty(nav.Unfolded);
-
-        nav.AskAt(Page(), "startup");
-        Assert.Null(nav.Open);
-    }
-
-    [Fact]
     public void S20683_a_tab_opens_with_the_card_that_starts_open_and_a_closed_one_stays_closed()
     {
         var page = new NavPage(
@@ -228,22 +208,6 @@ public sealed class PageNavigationTests
         Assert.Equal("b/1", nav.Open);
         nav.Enter(page, ["b", "b/2"]);
         Assert.Equal("b/2", nav.Open);
-    }
-
-    /// <summary>[S-20312] An import's question, asked once its file is read, stands in sight whichever tab was shown meanwhile.</summary>
-    [Fact]
-    public void S20312_a_question_asked_at_a_row_shows_the_tab_the_row_stands_on()
-    {
-        var nav = new PageNavigation();
-        nav.ChooseTab(Page(), "first");
-
-        nav.AskAt(Page(), "look/reset");
-
-        Assert.Equal("second", nav.Tab);
-        Assert.True(nav.Asks.IsOpen("look/reset"));
-
-        nav.AskAt(Page(), "views/name");
-        Assert.Equal("first", nav.Tab);
     }
 
     [Fact]

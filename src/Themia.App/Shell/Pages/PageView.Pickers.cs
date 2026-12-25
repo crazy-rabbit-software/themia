@@ -34,8 +34,7 @@ internal sealed partial class PageView
     /// [S-2308] A card that opens: its head (icon, name, what holds, a chevron) and, open, what it opens. [S-2303]
     /// <paramref name="inside"/> an opened card (Karpo's picker head in its expander, §682 <c>PanelRow.Folded</c>) it is
     /// folded until its head is clicked, its body unfolding under its line; the card's other rows stay as they are.
-    /// [S-2351] A line that asks opens what it asks in place, the same way; a card asked at (a tool's question, a
-    /// question after a step of its own) shows the question as its inner level until it is answered or closed.
+    /// [S-2351] A line that asks opens what it asks in place, the same way.
     /// </summary>
     private StackPanel Expander(PageRow row, bool inside = false)
     {
@@ -50,22 +49,9 @@ internal sealed partial class PageView
                 return;
             }
 
-            // [S-2351] A card asked at: its head closes the question, keeping nothing.
-            if (asked is not null)
-            {
-                CloseAsk();
-                return;
-            }
-
-            // [S-2303] Inside an opened card it unfolds or folds; on the page it is the one card open, and [S-2351] the section
-            // asked closes (one open at a time).
+            // [S-2303] Inside an opened card it unfolds or folds; on the page it is the one card open.
             // ignore: whether it is open now; the drawing says it.
             _ = _nav.ToggleCard(row.Key, inside);
-            if (!inside)
-            {
-                _question = null;
-            }
-
             // [S-2347] The card with what it opened, scrolled only as far as it takes to stand whole in sight.
             Redraw(() =>
             {
@@ -184,7 +170,8 @@ internal sealed partial class PageView
                 rows.Children.Add(RowOf(inner[i], levels[i], inside: true, first: i == 0 || inner[i - 1].Kind == SettingsRowKind.Break));
             }
 
-            return rows;
+            // [S-22969] On a ground of its own, a step off the row it opened under; a list opened in an opened card a step further.
+            return Ground(rows, inside);
         }
 
         FrameworkElement picker = row.Kind switch

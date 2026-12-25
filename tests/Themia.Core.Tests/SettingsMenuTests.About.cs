@@ -45,7 +45,7 @@ public sealed partial class SettingsMenuTests
 
         public void OpenFile() => Asked.Add("open");
 
-        public void Reset() => Asked.Add("reset");
+        public void AskReset() => Asked.Add("reset");
     }
 
     /// <summary>An install of the test's own: what was opened, and how often the uninstall was asked for.</summary>
@@ -154,11 +154,18 @@ public sealed partial class SettingsMenuTests
         var pro = At<SettingsSubmenu>(host, "pro");
 
         Assert.Equal(
-            ["pro/status", "pro/status/detail", "-", "pro/widgets", "pro/views", "-", "pro/upgrade", "pro/upgrade/outcome", "pro/restore", "pro/restore/outcome"],
+            ["pro/status", "pro/status/detail", "pro/usage", "-", "pro/upgrade", "pro/upgrade/outcome", "pro/restore", "pro/restore/outcome"],
             KeysOf(pro));
-        Assert.Equal(usage.Widgets + " of " + LicenseRules.FreeWidgetLimit, At<SettingsReading>(host, "pro", "pro/widgets").Value);
-        Assert.Equal(usage.Views + " of " + LicenseRules.FreeViewLimit, At<SettingsReading>(host, "pro", "pro/views").Value);
-        Assert.Equal("Widgets", At<SettingsReading>(host, "pro", "pro/widgets").Text);
+        Assert.Equal((20, 3), (LicenseRules.FreeWidgetLimit, LicenseRules.FreeViewLimit));
+        Assert.Equal(
+            [
+                new SettingsGauge("Views", usage.Views + " of 3", usage.Views / 3.0),
+                new SettingsGauge("Widgets", usage.Widgets + " of 20", usage.Widgets / 20.0),
+            ],
+            At<SettingsGauges>(host, "pro", "pro/usage").Gauges);
+
+        // Under the words, in their card.
+        Assert.Contains(SettingsRows.Cards(pro.Lines), card => card[0].Key == "pro/status" && card[^1].Key == "pro/usage");
     }
 
     [Theory]
@@ -261,6 +268,8 @@ public sealed partial class SettingsMenuTests
             row.Beside.Run();
         }
 
+        // What an export holds, and what it does not (owner, 2026-12-25).
+        Assert.Equal("Views, widgets and preferences, not accounts or notes.", At<SettingsReading>(host, "backup", "backup/export").Caption);
         Assert.Equal(host.FakeBackup.StatePath, At<SettingsReading>(host, "backup", "backup/open").Caption);
         Assert.Equal(["export", "import", "open"], host.FakeBackup.Asked);
         Assert.Equal(0, host.Mutations);
@@ -274,7 +283,7 @@ public sealed partial class SettingsMenuTests
 
         Assert.True(At<SettingsReading>(host, "backup", "backup/export").Beside!.Disabled);
         Assert.True(At<SettingsReading>(host, "backup", "backup/import").Beside!.Disabled);
-        Assert.True(At<SettingsCommand>(host, "backup", "backup/reset").Disabled);
+        Assert.True(At<SettingsReading>(host, "backup", "backup/reset").Beside!.Disabled);
         Assert.False(At<SettingsReading>(host, "backup", "backup/open").Beside!.Disabled);
 
         host.Outcomes.Say(SettingsMenu.Keys.BackupExport, new MenuOutcome("Saved as Themia settings.json"));
@@ -306,26 +315,25 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S3578_reset_is_asked_first_as_a_destructive_question_and_only_the_answer_resets()
+    public void S3578_resets_button_only_asks_and_the_question_says_what_goes_and_where_it_is_kept()
     {
         var host = new FakeHost();
-        var reset = At<SettingsCommand>(host, "backup", "backup/reset");
-        Assert.True(reset.Danger);
-        Assert.Equal("Reset all settings…", reset.Text);
+        var reset = At<SettingsReading>(host, "backup", "backup/reset");
+        Assert.Equal(("Reset all settings…", "Reset"), (reset.Text, reset.Beside!.Text));
 
-        // [S-2351] Asked in place in its card: its row asks, its own run does nothing.
-        Assert.Equal(SettingsRowKind.Ask, SettingsRows.KindOf(reset));
-        reset.Run();
-        Assert.Empty(host.FakeBackup.Asked);
-        var asked = Assert.IsType<SettingsConfirm>(reset.Confirm);
-        Assert.True(asked.Danger);
-        Assert.Equal(Str.Shell_About_ResetConfirm.Text(), asked.Question);
-        Assert.Equal("Reset", asked.Accept);
-        Assert.Contains("state.json", asked.Detail, StringComparison.Ordinal);
-        Assert.Empty(host.FakeBackup.Asked);
-
-        asked.Done();
+        // [S-2351] Nothing opens in the page: Windows' dialog asks (owner, 2026-12-25).
+        Assert.Equal(SettingsRowKind.Note, SettingsRows.KindOf(reset));
+        Assert.Null(reset.Beside.Confirm);
+        reset.Beside.Run();
         Assert.Equal(["reset"], host.FakeBackup.Asked);
+
+        var done = 0;
+        var asked = SettingsMenu.ResetQuestion("state.json", () => done++);
+        Assert.Equal((Str.Shell_About_ResetConfirm.Text(), "Reset", true), (asked.Question, asked.Accept, asked.Danger));
+        Assert.Contains("state.json", asked.Detail, StringComparison.Ordinal);
+        Assert.Equal(0, done);
+        asked.Done();
+        Assert.Equal(1, done);
     }
 
     [Fact]
@@ -344,7 +352,9 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(Str.Common_Import.Text(), question.Accept);
         Assert.False(question.Danger);
         var lines = question.Detail!.Split('\n');
-        Assert.Equal(Str.Shell_About_WhatChanges.Text(), lines[0]);
+        // First of all that what is there now is replaced (owner, 2026-12-25).
+        Assert.Equal((Str.SettingsMenu_ImportReplaces.Text(), string.Empty), (lines[0], lines[1]));
+        Assert.Equal(Str.Shell_About_WhatChanges.Text(), lines[2]);
         Assert.All(preview.Changes, c => Assert.Contains("• " + c, lines));
         Assert.Contains(Str.Shell_About_GoodToKnow.Text(), lines);
         Assert.Equal("• " + Str.Shell_About_KeptAs.Format(("file", "state.json"), ("backup", "state.before-import-1.json")), lines[^1]);
@@ -355,16 +365,16 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S3577_the_same_settings_change_nothing_and_a_long_list_is_cut_at_twelve()
+    public void S3577_the_same_settings_change_nothing_and_a_long_list_is_cut_at_six()
     {
         var same = SettingsMenu.ImportQuestion(new ImportPreview([], []), "state.json", "b.json", () => { });
         Assert.Contains("• " + Str.Shell_About_NoChanges.Text(), same.Detail!.Split('\n'));
 
         var many = SettingsMenu.ImportQuestion(new ImportPreview([.. Enumerable.Range(1, 15).Select(i => "change " + i)], []), "state.json", "b.json", () => { });
         var lines = many.Detail!.Split('\n');
-        Assert.Contains("• change 12", lines);
-        Assert.DoesNotContain("• change 13", lines);
-        Assert.Contains(Str.Shell_About_AndMore.Plural(3), lines);
+        Assert.Contains("• change 6", lines);
+        Assert.DoesNotContain("• change 7", lines);
+        Assert.Contains(Str.Shell_About_AndMore.Plural(9), lines);
     }
 
     // ---- [S-3580] About Themia ---------------------------------------------------------------------
@@ -450,7 +460,7 @@ public sealed partial class SettingsMenuTests
         {
             Strings.SetLocale(Locale.Ar);
             Assert.Equal(english, Keys([SettingsMenu.Pro(host), SettingsMenu.Backup(host), SettingsMenu.About(host)]));
-            Assert.Equal("إعادة تعيين كل الإعدادات…", At<SettingsCommand>(host, "backup", "backup/reset").Text);
+            Assert.Equal("إعادة تعيين كل الإعدادات…", At<SettingsReading>(host, "backup", "backup/reset").Text);
         }
         finally
         {

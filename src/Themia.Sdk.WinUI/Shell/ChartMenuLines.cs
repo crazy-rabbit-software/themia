@@ -12,12 +12,12 @@ namespace Themia.Sdk.WinUI;
 /// </summary>
 public static class ChartMenuLines
 {
-    /// <summary>Add the chart type's line to the page's style lines, where the kind offers two or more.</summary>
+    /// <summary>Add the chart type's line to the page's style lines, where the kind offers two or more and draws the graph now.</summary>
     public static void Add(WidgetMenuLines menu, IChartLooks looks)
     {
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(looks);
-        if (looks.ChartTypes.Count > 1)
+        if (looks.ChartTypes.Count > 1 && looks is not IGraphLook { DrawsGraph: false })
         {
             menu.StyleLines.Add(WidgetMenuLines.Shared(SharedSettings.ChartType, menu.Choice(Glyphs.ChartType, Str.Chart_Type.Text(),
                 [.. looks.ChartTypes.Select(type => (type, Label(type)))],

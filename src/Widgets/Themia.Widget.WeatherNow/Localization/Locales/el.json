@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "Σύνοψη καιρού",
-  "widgetsA.catalog.weather.description": "Οι συνθήκες εκεί που βρίσκεσαι"
+  "widgetsA.catalog.weather.description": "Οι συνθήκες εκεί που βρίσκεσαι",
+  "weatherNow.feelsLike": "Αίσθηση",
+  "weatherNow.wind": "Άνεμος",
+  "weatherNow.humidity": "Υγρασία",
+  "weatherNow.rain": "Βροχή"
 }

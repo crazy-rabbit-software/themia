@@ -134,13 +134,16 @@ public sealed partial class MeterFrame : Grid
     private HeadItem Body() => MeterLayout.Body(_area.Width, _area.Height - ListEdge.Margin.Top, _facts);
 
     private bool? _titled;
+    private ChartType _chart = ChartType.Bars;
 
     /// <summary>What the title bar remembers: before the kind shows anything, on every attach and config change.</summary>
     /// <param name="style">[S-22600] The bars, the gauge or the bar.</param>
-    public void Use(HeadConfig head, MeterStyle style)
+    /// <param name="chart">[S-22966] How its graph over time is drawn.</param>
+    public void Use(HeadConfig head, MeterStyle style, ChartType chart = ChartType.Bars)
     {
         _head = head ?? throw new ArgumentNullException(nameof(head));
         _style = style;
+        _chart = chart;
         _frame.Show(head);
         Sign();
         if (_area.IsMeasured)
@@ -229,7 +232,7 @@ public sealed partial class MeterFrame : Grid
     private void Stand(WidgetArea slot)
     {
         var bar = _area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0;
-        _panel.Stand(bar, _head.Place != HeadPlace.Hidden, _edgeless, _style);
+        _panel.Stand(bar, _head.Place != HeadPlace.Hidden, _edgeless, _style, _chart);
 
         // The area's height is the card's less the inset the frame takes back, the slot's with it.
         var room = new MeterRoom(_area.Width, _area.IsMeasured ? _area.Height - ListEdge.Margin.Top : 0, bar, _head.Place != HeadPlace.Hidden, Style: _style);
@@ -247,9 +250,9 @@ public sealed partial class MeterFrame : Grid
     private void Bars()
     {
         var shown = RollUps.IsUp(_head) || _field is null || _message?.Visibility == Visibility.Visible ? null : _facts;
-        _bars.Show(shown is { Trend: null, Picture: null } ? shown : null, _edgeless, _field ?? default);
+        _bars.Show(shown is { Trend: null, Picture: null } ? shown : null, _chart, _edgeless, _field ?? default);
         _trend.Show(shown?.Trend, _edgeless, shown?.Stale is not null, _field ?? default);
-        _picture.Show(shown is { Bare: false } ? shown.Picture as MeterMarks : null, _field ?? default);
+        _picture.Show(shown is { Bare: false } ? (shown.Picture as MeterMarks ?? (shown.Picture as MeterFramed)?.Round) : null, _field ?? default);
     }
 
     /// <summary>[S-22690] The kind's own graph: how its icons are made, and what the kind does with the things in it that can be pointed at.</summary>

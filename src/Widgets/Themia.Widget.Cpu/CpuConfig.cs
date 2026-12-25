@@ -12,6 +12,9 @@ public sealed class CpuConfig : MeterConfig, IReadsSystem
     /// <summary>[S-22610] Whether the processors are what is drawn.</summary>
     internal bool ShowsProcessors => Processors && Style == MeterStyle.Bars;
 
+    /// <summary>[S-22966] The processors side by side are no course over time.</summary>
+    protected override bool DrawsCourse => base.DrawsCourse && !Processors;
+
     /// <summary>[S-2513] The load with its history, the processor's own figures (its temperature), and each processor's load where they are shown.</summary>
     public SystemInterests SystemWants(string systemRoot)
     {

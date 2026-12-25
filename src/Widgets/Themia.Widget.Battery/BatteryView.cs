@@ -80,7 +80,7 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
     {
         _config = config as BatteryConfig ?? new BatteryConfig();
         _track = null;
-        _frame.Use(_config.Head, _config.Style);
+        _frame.Use(_config.Head, _config.Style, ChartLooks.Drawn(_config));
         Show();
     }
 

@@ -52,8 +52,8 @@ public sealed class SharedSettingsTests
         ["refresh/accounts"] = ["calendar", "calendarAgenda", "calendarDay", "calendarStrip", "calendarWeek", "calendarYear", "email", "meeting", "tasks"],
         // [S-21973] Every one-fact kind whose service sends it by the hour.
         ["metricSpan"] = ["airIndex", "airOzone", "airPm10", "airPm25", "airUv", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherUv", "weatherWind"],
-        // [S-17720] A meter's only while its style draws the graph, which no new one does; a stock's always.
-        ["chartType"] = ["stock"],
+        // [S-22966] Every kind that draws a graph.
+        ["chartType"] = ["airOzone", "airPm10", "airPm25", "battery", "batteryStatus", "batteryTime", "cpu", "disk", "diskRead", "diskWrite", "gpu", "memory", "network", "networkAdapters", "networkDownload", "networkReceived", "networkSent", "networkUpload", "ping", "pingAverage", "pingJitter", "pingMaximum", "pingMinimum", "rainNextHour", "stock", "weatherFeelsLike", "weatherGusts", "weatherHumidity", "weatherNow", "weatherPrecipitation", "weatherPressure", "weatherTemperature", "weatherWind"],
         // [S-20965] The meters on the shared card.
         ["timeSpan"] = ["battery", "cpu", "disk", "diskRead", "diskWrite", "gpu", "memory", "network", "networkDownload", "networkUpload", "ping"],
     };
@@ -121,10 +121,10 @@ public sealed class SharedSettingsTests
         foreach (var setting in SharedSettings.All)
         {
             var kinds = HeldBy(setting);
-            Assert.True(kinds.Length > 0 || setting == SharedSettings.ChartType, $"no kind of the build holds {setting}");
+            Assert.True(kinds.Length > 0, $"no kind of the build holds {setting}");
             if (Carriers.TryGetValue(setting.Key, out var expected))
             {
-                Assert.Equal(expected, kinds);
+                Assert.True(expected.SequenceEqual(kinds), $"{setting.Key}: {string.Join(", ", kinds)}");
             }
         }
 

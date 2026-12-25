@@ -289,7 +289,7 @@ public sealed class StateCopyGuardTests
         var source = ViewState.Create("Imported");
         source.Icon = "";
         source.Color = "#336699";
-        source.DesktopIcons = ViewDesktopIcons.None;
+        source.NewIcons = NewDesktopIcons.Unplaced;
         source.Design.MadeOn(GridBoxes.Of(new SizeDip(2560, 1440)));
         source.Add(VariedWidget());
         var target = ViewState.Create("Plain");

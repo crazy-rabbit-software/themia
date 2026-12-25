@@ -30,13 +30,13 @@ public sealed class PingMenuTests
     }
 
     [Fact]
-    public void S1175_the_first_level_is_the_host_and_there_is_nothing_under_style()
+    public void S1175_the_first_level_is_the_host_and_under_style_the_graphs_type()
     {
         var menu = Build(new PingConfig());
 
         var host = Host(menu);
         Assert.Equal(Str.WidgetsB_Settings_Ping_Host_Label.Text(), host.Text);
-        Assert.Empty(menu.StyleLines);
+        Assert.Equal(Str.Chart_Type.Text(), Assert.Single(menu.StyleLines).Text); // [S-22966]
     }
 
     [Fact]

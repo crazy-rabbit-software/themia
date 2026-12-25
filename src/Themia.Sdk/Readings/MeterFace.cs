@@ -42,6 +42,9 @@ public sealed record MeterArch(GraphBox Box, double Share, ColourRole? Role, dou
     /// <summary>[S-22709] A straight one that fills from its foot up.</summary>
     public bool Upright { get; init; }
 
+    /// <summary>[S-22609] Its regions are a scale of colours (the UV index), seen where nothing is filled too; else the track is neutral, only divided.</summary>
+    public bool Scale { get; init; }
+
     /// <summary>[S-22606] What the second of two directions fills after <see cref="Share"/>, in the accent's other step.</summary>
     public double Then { get; init; }
 }
@@ -57,7 +60,8 @@ public sealed record MeterFace(IReadOnlyList<MeterPart> Parts);
 /// <param name="Named">Whether the body may say the name: not where the user hid the title bar.</param>
 /// <param name="Edgeless">On a transparent card what is written reaches the edges (WR-127).</param>
 /// <param name="Style">Which of the three styles it is laid in ([S-22600]).</param>
-public readonly record struct MeterRoom(double Width, double Height, double Bar, bool Named = true, bool Edgeless = false, MeterStyle Style = MeterStyle.Bars);
+/// <param name="Chart">[S-22966] How its graph over time is drawn.</param>
+public readonly record struct MeterRoom(double Width, double Height, double Bar, bool Named = true, bool Edgeless = false, MeterStyle Style = MeterStyle.Bars, ChartType Chart = ChartType.Bars);
 
 /// <summary>How wide a text is on a step.</summary>
 public delegate double MeterRuler(string text, MeterStep step);

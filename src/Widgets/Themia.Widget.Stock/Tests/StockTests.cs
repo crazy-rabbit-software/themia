@@ -104,14 +104,14 @@ public sealed class StockTests
         Assert.Empty(config.Repair());
     }
 
-    [Theory]
-    [InlineData("Line")]
-    public void S17702_a_saved_graph_of_a_type_that_is_gone_is_the_candles_said_and_the_rest_is_kept(string chart)
+    [Fact]
+    public void S17702_its_graph_is_candles_until_another_type_is_chosen()
     {
-        var config = (StockConfig)ConfigJson.Read("stock", $$"""{ "kind": "stock", "chart": "{{chart}}", "symbol": "MSFT" }""");
-        Assert.Equal((ChartType.Candles, "MSFT"), (config.Chart, config.Symbol));
-        Assert.Single(new StockConfig { Chart = Enum.Parse<ChartType>(chart) }.Repair());
-        Assert.Equal([ChartType.Candles, ChartType.Bars, ChartType.Area], ((IChartLooks)config).ChartTypes);
+        Assert.Equal(ChartType.Candles, new StockConfig().Chart);
+        var config = (StockConfig)ConfigJson.Read("stock", """{ "kind": "stock", "chart": "Line", "symbol": "MSFT" }""");
+        Assert.Equal((ChartType.Line, "MSFT"), (config.Chart, config.Symbol));
+        Assert.Empty(config.Repair());
+        Assert.Equal([ChartType.Candles, ChartType.Bars, ChartType.Area, ChartType.Line], ((IChartLooks)config).ChartTypes);
         Assert.IsNotAssignableFrom<IStyled>(config);
     }
 
@@ -132,7 +132,7 @@ public sealed class StockTests
         Assert.Contains(ChartType.Candles, ((IChartLooks)new StockConfig()).ChartTypes);
         foreach (var config in new StockConfig[] { new() { Market = QuoteMarket.Crypto, Chart = ChartType.Candles }, new() { Shows = StockShows.ExchangeRate, Chart = ChartType.Candles } })
         {
-            Assert.Equal([ChartType.Bars, ChartType.Area], ((IChartLooks)config).ChartTypes);
+            Assert.Equal([ChartType.Bars, ChartType.Area, ChartType.Line], ((IChartLooks)config).ChartTypes);
             Assert.Equal(ChartType.Bars, ChartLooks.Effective(config));
 
             // Kept for when a stock is shown again.

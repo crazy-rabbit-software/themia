@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "天气摘要",
-  "widgetsA.catalog.weather.description": "你所在地的天气"
+  "widgetsA.catalog.weather.description": "你所在地的天气",
+  "weatherNow.feelsLike": "体感",
+  "weatherNow.wind": "风",
+  "weatherNow.humidity": "湿度",
+  "weatherNow.rain": "雨"
 }

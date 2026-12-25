@@ -255,7 +255,7 @@ internal sealed partial class NotesView
     /// [S-1500] The question beside the head's "…", which is where the delete was chosen; under the widget when the head
     /// has no "…" standing.
     /// </summary>
-    private Task<bool> AskToDeleteAsync(string title) => ConfirmFlyout.AskAsync(
+    private Task<bool> AskToDeleteAsync(string title) => ConfirmDialog.AskAsync(
         _more.XamlRoot is not null && _more.Visibility == Visibility.Visible && _more.ActualWidth > 0 ? _more : this,
         NotesStr.WidgetsC_Notes_DeleteConfirmTitle.Text(),
         Str.Common_Delete.Text(),

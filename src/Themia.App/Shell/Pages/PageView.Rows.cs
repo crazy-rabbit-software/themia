@@ -43,10 +43,14 @@ internal sealed partial class PageView
             SettingsRowKind.Steps => StepSlider.Row(row),
             SettingsRowKind.Range => RangeSlider.Row(row),
             SettingsRowKind.Text => TextField.Row(this, row),
-            SettingsRowKind.Action => CommandField.Foot(row) ? CommandField.FootButton(row) : CommandField.Row(row),
+            // [S-3727] One that asks first asks on its click.
+            SettingsRowKind.Action when row.Question is { } question => Command(row with { Run = () => Confirm(question) }),
+            SettingsRowKind.Action => Command(row),
             SettingsRowKind.Link => LinkField.Row(row),
             SettingsRowKind.Item => PartField.Row(this, row),
             SettingsRowKind.Note => NoteRow(row, first),
+            SettingsRowKind.Gauges => new Border { Padding = new Thickness(P.IconAt, Fluent.Space1, P.EndInset, Fluent.Space4), Child = row.Picker?.Invoke() },
+            SettingsRowKind.Tiles => new Border { Padding = new Thickness(P.IconAt, Fluent.Space3, P.EndInset, Fluent.Space3), Child = row.Picker?.Invoke() },
             SettingsRowKind.Heading => HeadingRow(row),
             SettingsRowKind.Radio => ChoiceField.Option(row),
             SettingsRowKind.SubPage => SubPageRow(row),
@@ -56,15 +60,10 @@ internal sealed partial class PageView
             _ => new Border(),
         };
 
-        // [S-2351] A row that does not open (an action, a sub-page's row, an item) holds what is asked at it (a question after
-        // a step of its own, one of its tools') under it, in place: its hairline, then the section.
-        if (row.Kind != SettingsRowKind.Ask && !Opens(row.Kind) && AskOf(row) is { } asked)
-        {
-            body = new StackPanel { Children = { body, Hairline(), AskSection(asked, row) } };
-        }
-
         return new Border { Child = body, Tag = row.Key + "#row", CornerRadius = new CornerRadius(P.CardRadius) };
     }
+
+    private static FrameworkElement Command(PageRow row) => CommandField.Foot(row) ? CommandField.FootButton(row) : CommandField.Row(row);
 
     /// <summary>
     /// [S-2303] [S-11755] A sub-page's row: the whole row opens it; its icon buttons stand before the chevron, their keys working while the row has the keyboard (Delete).
@@ -78,7 +77,7 @@ internal sealed partial class PageView
             {
                 if (tools.FirstOrDefault(t => t.Shortcut == e.Key && !t.Disabled) is { } keyed)
                 {
-                    UseTool(row, keyed, inside: false);
+                    UseTool(keyed);
                     e.Handled = true;
                 }
             };

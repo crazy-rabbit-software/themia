@@ -239,11 +239,11 @@ public sealed partial class ViewState : IJsonOnDeserialized
     internal StoredArrangement? StoredDesign { get => StoredArrangement.Of(Design); init => _readDesign = value; }
 
     /// <summary>
-    /// [S-5525] Which desktop items this view shows: All (the default, left out of the file), Chosen or None.
+    /// [S-5525] What this view does with an item new on the desktop: Placed (the default, left out of the file) or Unplaced.
     /// Set in the view's card on the Views page (<see cref="Desktop.DesktopViews"/> holds the rules).
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public ViewDesktopIcons DesktopIcons { get; set; }
+    public NewDesktopIcons NewIcons { get; set; }
 
     /// <summary>
     /// [S-20890] The view's stored arrangement: every one of <see cref="Widgets"/> placed, on the grid it was made on. What the
@@ -286,7 +286,7 @@ public sealed partial class ViewState : IJsonOnDeserialized
         Name = source.Name;
         Icon = source.Icon;
         Color = source.Color;
-        DesktopIcons = source.DesktopIcons;
+        NewIcons = source.NewIcons;
     }
 
     /// <summary>The widget <paramref name="id"/> of this view, its shared part, or null. Its box is the arrangement's (<see cref="Model.Arrangement.Find"/>).</summary>

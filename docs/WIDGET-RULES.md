@@ -858,7 +858,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   network bars should also be combined, not shown underneath each other. same for the network gauge".
 - **WR-185 The individual processors.** 2026-12-25: "for the cpu there should be the option to show the individual processors".
 - **WR-186 Regions.** 2026-12-25: "there should also be regions in the gauge as we already had it as well. the same for the graphs as well,
-  there the area should get the color when the value is over it, but only the part that is over it / in this defined region."
+  there the area should get the color when the value is over it, but only the part that is over it / in this defined region." Of the empty track,
+  the same day: "the segments in a gauage or progress bar for system widgets should only be shown when the value is there, not all the time.", "they
+  should not be color filled at least. i think the division should stay".
 - **WR-187 The header says the values, the body is the graph.** 2026-12-25: "when the header is shown only the graph should be shown as the
   body of the widget", "the information (like percent or up and download) should then be shown on the right side in the header", "remove the
   shown metrics from the center of the gauge again", and "when the header is hidden it should only show the graph, not additional information." Of every size: "in some of the sizes it still shows
@@ -901,6 +903,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   agenda, the day, the week, the week strip, the year and the next meeting: the title bar says the period and one figure, the graph or the list
   fills the body, nothing is written on it, a larger card says nothing more. The day is a bar or a timeline with Join, and takes the place of the
   list of meetings; the week is blocks or With names; the strip is a bar chart; the year stays its small months. The month was not part of it.
+- **WR-198 The graph types.** 2026-12-25: "the graphs in general should have the options of: candlestick (only where it makes sense), bar, area, line".
+- **WR-199 The weather summary says more.** 2026-12-25: "the weather summary widget got a little bit too simple. add some more information there, you can
+  also add weather icons etc."
 - **WR-200 The weather group looks like the system widgets.** 2026-12-25, of pictures with a pick marked for each widget: "Build your picks". The picks: weather
   summary, a bar an hour of the temperature, the hours with rain in blue, the sky, the day's high and low and the temperature in the title bar; rain, a bar a quarter of
   an hour, "Stops in 45m"; air quality, one thick bar in the scale's six coloured bands; sun, the gauge filled from sunrise to now; moon, the moons from tonight to the

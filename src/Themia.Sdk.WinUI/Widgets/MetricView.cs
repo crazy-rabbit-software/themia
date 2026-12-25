@@ -203,7 +203,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         // [S-21969] Before the first read of a source that is always there: "--", and nothing is said yet.
         var card = _card ?? MetricRules.Unread(_kind, null);
 
-        _frame.Use(_head, (_config as IMeterStyle)?.Style ?? MeterStyle.Bars);
+        _frame.Use(_head, (_config as IMeterStyle)?.Style ?? MeterStyle.Bars, ChartLooks.Drawn(_config));
         _frame.Show(FactMeter.Of(card, _config is IMetricStyle));
     }
 

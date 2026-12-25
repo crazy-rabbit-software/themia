@@ -100,6 +100,12 @@ public static class MeterPictures
         return all;
     }
 
+    /// <summary>Few wide bars stand further apart than many narrow ones.</summary>
+    private static double Gap(int count, double width) => (width / count) switch { < 12 => MeterBars.Gap, < 24 => 2 * MeterBars.Gap, _ => 3 * MeterBars.Gap };
+
+    /// <summary>Where the bar at <paramref name="index"/> of <paramref name="count"/> begins over <paramref name="width"/>.</summary>
+    public static double From(int index, int count, double width) => Math.Round(index * (width + Gap(count, width)) / count);
+
     public static IReadOnlyList<MeterPiece> Of(MeterColumns columns, double width, double height)
     {
         ArgumentNullException.ThrowIfNull(columns);
@@ -110,9 +116,8 @@ public static class MeterPictures
 
         var count = Count(columns.Bars.Count, width);
 
-        // Few wide bars stand further apart than many narrow ones.
-        var gap = (width / count) switch { < 12 => MeterBars.Gap, < 24 => 2 * MeterBars.Gap, _ => 3 * MeterBars.Gap };
-        double At(int i) => Math.Round(i * (width + gap) / count);
+        var gap = Gap(count, width);
+        double At(int i) => From(i, count, width);
         var pieces = new List<MeterPiece>(count);
         for (var i = 0; i < count; i++)
         {

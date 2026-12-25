@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "موسم کا خلاصہ",
-  "widgetsA.catalog.weather.description": "آپ کے مقام کا موسم"
+  "widgetsA.catalog.weather.description": "آپ کے مقام کا موسم",
+  "weatherNow.feelsLike": "محسوس ہوتا ہے",
+  "weatherNow.wind": "ہوا",
+  "weatherNow.humidity": "نمی",
+  "weatherNow.rain": "بارش"
 }

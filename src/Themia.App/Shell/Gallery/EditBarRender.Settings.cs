@@ -217,7 +217,10 @@ internal static partial class EditBarRender
 
         public void SetLanguage(AppLanguage language) => Mutate(s => s.Preferences.Language = language);
 
-        public void Confirm(string at, SettingsConfirm confirm) => Page?.ConfirmAt(at, PageRows.QuestionOf(confirm));
+        public void Confirm(SettingsConfirm confirm)
+        {
+            // ignore: a render shows no dialog of Windows'.
+        }
 
         public ILicenceMenuHost Licence => this;
 
@@ -261,7 +264,7 @@ internal static partial class EditBarRender
             // ignore: a render opens no file.
         }
 
-        public void Reset()
+        public void AskReset()
         {
             // ignore: a render resets nothing.
         }

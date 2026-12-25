@@ -215,7 +215,7 @@ internal sealed partial class NetworkAdaptersView : Grid, IWidgetView, IWidgetSi
 
         var slots = 60 / SystemCadence.PeriodSeconds(SystemSource.Network);
         var (total, up) = AdapterCourse.Of(watch.History(slots));
-        return new ItemGraph(total, up, High: Sources.NetworkChartFloor, Scale: ItemGraphScale.Peak, Slots: slots, Added: watch.Added, Type: ChartType.Bars) { Flush = true };
+        return new ItemGraph(total, up, High: Sources.NetworkChartFloor, Scale: ItemGraphScale.Peak, Slots: slots, Added: watch.Added, Type: ChartLooks.Drawn(_config)) { Flush = true };
     }
 
     /// <summary>Let go of the history of every adapter but <paramref name="shown"/>.</summary>

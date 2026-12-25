@@ -1,5 +1,6 @@
 using Themia.App.Shell;
 using Themia.Core.Desktop;
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Shell;
@@ -27,8 +28,8 @@ public interface IViewsMenuHost
     /// <summary>One change of the state: saved, one undo step.</summary>
     void Mutate(Action<AppState> change, bool relayout = true);
 
-    /// <summary>[S-1065] A new, empty view at the end, shown here; refused past the free limit, with a notice saying why.</summary>
-    void Add();
+    /// <summary>[S-1065] [S-22971] A new view at the end, shown here: <paramref name="filled"/>, or empty for null; refused past the free limit, with a notice saying why.</summary>
+    void Add(ViewTemplate? filled);
 
     /// <summary>[S-900] A copy of a view right after it, shown here; within the licence.</summary>
     void Duplicate(string viewId);
@@ -41,15 +42,6 @@ public interface IViewsMenuHost
 
     /// <summary>[S-2313] [S-19] Show a view on this display, as a click on its chip in the view bar does.</summary>
     void Show(string viewId);
-
-    /// <summary>[S-5529] The desktop's items as last read ([S-5510]): the lines of a Chosen view's list.</summary>
-    IReadOnlyList<DesktopItem> DesktopItems { get; }
-
-    /// <summary>[S-5528] Set which desktop icons a view shows, one undo step; set to All, what it lacks is laid in at the first free spots.</summary>
-    void SetDesktopIcons(string viewId, ViewDesktopIcons value);
-
-    /// <summary>[S-5527] Show a desktop item on a view (at its first free spot) or hide it from that view, one undo step.</summary>
-    void ShowDesktopItem(string viewId, string key, bool shown);
 }
 
 /// <summary>
@@ -57,7 +49,7 @@ public interface IViewsMenuHost
 /// <c>LayoutsRows</c>, docs/widgets.md §585, §595): under "Your views" every view in the user's order, each a card
 /// that opens (a thing): its mark in its colour, its name, where it is shown and how many widgets it holds under
 /// it, Show on this display, Duplicate and Delete at its head's end, dragged or Ctrl+Up / Down into order; opened, its
-/// Name, Icon and Colour, and its Desktop icons. Then "Add a view". Nothing here acts on "the selected view": every line is
+/// Name, Icon and Colour, and what it does with new desktop icons. Then "Add a view". Nothing here acts on "the selected view": every line is
 /// one view's. Which view a display shows is that display's (the Display page, [S-2314]); Show on this display
 /// is a command, as the view bar's chip is. Keys hold the views' ids, so a rename, a language switch or a move
 /// keeps what is open open.
@@ -84,14 +76,31 @@ public static class ViewsMenu
 
         lines.Add(new SettingsSeparator("-" + Keys.Add));
 
-        // [S-1065] An empty view at the end, shown here; past the free limit refused with a notice saying why.
-        lines.Add(new SettingsCommand(Keys.Add, Str.SettingsPages_Views_Add.Text(), Glyphs.Add, host.Add));
+        // [S-1065] [S-22971] A view at the end, shown here, empty or filled; past the free limit refused with a notice saying why.
+        lines.Add(new SettingsSubmenu(Keys.Add, Str.SettingsPages_Views_Add.Text(), Glyphs.Add, [New(host)]));
         return lines;
+    }
+
+    /// <summary>[S-22971] What a new view may start as: empty, or one of the prefilled ones, each by its picture on a full-HD desktop.</summary>
+    private static SettingsTiles New(IViewsMenuHost host) => new(Keys.New,
+    [
+        new SettingsTile(Keys.Start("empty"), Str.ViewTemplates_Empty.Text(), Str.ViewTemplates_EmptyAbout.Text(), Glyphs.Add, [], () => host.Add(null)),
+        .. ViewTemplates.Offered().Select(t => new SettingsTile(Keys.Start(t.Id), t.Name.Text(), t.About.Text(), t.Glyph, Picture(t), () => host.Add(t))),
+    ]);
+
+    private static IReadOnlyList<SettingsTileBox> Picture(ViewTemplate template)
+    {
+        var desk = new ScaleScreen(new GridSpace(144, 81), new GridSpace(144, 81));
+        return
+        [
+            .. ViewTemplates.Laid(template, desk).Select(one => new SettingsTileBox(
+                (double)one.Box.X / desk.Grid.Cols, (double)one.Box.Y / desk.Grid.Rows, (double)one.Box.W / desk.Grid.Cols, (double)one.Box.H / desk.Grid.Rows)),
+        ];
     }
 
     /// <summary>
     /// [S-2313] One view's card: its head (mark, name, where it is shown and its widgets, Show on this display, Duplicate and
-    /// Delete), and opened its Name, Icon, Colour and Desktop icons.
+    /// Delete), and opened its Name, Icon, Colour and what it does with new desktop icons.
     /// </summary>
     private static SettingsSubmenu View(IViewsMenuHost host, ViewState view, SettingsOrder order)
     {
@@ -126,8 +135,18 @@ public static class ViewsMenu
             new SettingsColour(Keys.Colour(id), Str.Shell_View_Colour.Text(), view.Color ?? string.Empty,
                 value => host.Mutate(s => ViewOps.SetColor(s, id, value), relayout: false), Str.Shell_View_ColourDefault.Text(), ColorPresets.Windows),
 
-            // [S-5529] Which desktop icons it shows, and while Chosen the list to tick them on.
-            .. DesktopIcons(host, view),
+            // [S-5529] Whether an icon new on the desktop is placed on it; off, where it waits is said under it.
+            new SettingsToggle(Keys.NewIcons(id), Str.Desktop_ViewIcons_PlaceNew.Text(), Glyphs.Apps, view.NewIcons == NewDesktopIcons.Placed,
+                on => host.Mutate(s =>
+                {
+                    if (s.FindView(id) is { } target)
+                    {
+                        target.NewIcons = on ? NewDesktopIcons.Placed : NewDesktopIcons.Unplaced;
+                    }
+                }))
+            {
+                Value = view.NewIcons == NewDesktopIcons.Placed ? null : Str.Desktop_ViewIcons_Waiting.Format(("view", view.Name)),
+            },
         ];
 
         return new SettingsSubmenu(key, view.Name, Mark(view), lines)
@@ -150,7 +169,7 @@ public static class ViewsMenu
                 // [S-900] A copy of it, shown here.
                 new SettingsTool(key + "/duplicate", Glyphs.Duplicate, Str.App_DuplicateView.Text(), SettingsToolKey.None) { Run = () => host.Duplicate(id) },
 
-                // [S-902] [S-12] Asked first with what goes with it, in place in its card ([S-2351]); greyed on the last view.
+                // [S-902] [S-12] Asked first with what goes with it in Windows' dialog ([S-3727]); greyed on the last view.
                 new SettingsTool(key + "/delete", Glyphs.Delete, Str.App_DeleteView.Text(), SettingsToolKey.Delete)
                 {
                     Confirm = new SettingsConfirm(
@@ -162,47 +181,6 @@ public static class ViewsMenu
                     Disabled = last,
                 },
             ],
-        };
-    }
-
-    /// <summary>
-    /// [S-5529] A view's Desktop icons: a choice of All, Chosen and None; while Chosen, a step in under it the searchable list
-    /// of the desktop's items ([S-2352]), each ticked while this view shows it, in <see cref="DesktopItemOrder"/>, with how many
-    /// are at its end; with nothing on the desktop, a note says so.
-    /// </summary>
-    private static IEnumerable<SettingsLine> DesktopIcons(IViewsMenuHost host, ViewState view)
-    {
-        var id = view.Id;
-        SettingsRadio Option(ViewDesktopIcons value, Str text)
-            => new(Keys.DesktopIcons(id) + "/" + value.ToString().ToLowerInvariant(), text.Text(), view.DesktopIcons == value, () => host.SetDesktopIcons(id, value));
-
-        yield return new SettingsChoice(Keys.DesktopIcons(id), Str.Desktop_ViewIcons_Label.Text(), Glyphs.Apps,
-        [
-            Option(ViewDesktopIcons.All, Str.Desktop_ViewIcons_All),
-            Option(ViewDesktopIcons.Chosen, Str.Desktop_ViewIcons_Chosen),
-            Option(ViewDesktopIcons.None, Str.Desktop_ViewIcons_None),
-        ]);
-
-        if (view.DesktopIcons != ViewDesktopIcons.Chosen)
-        {
-            yield break;
-        }
-
-        // [S-13001] The free desktop's choice alone: an item in a fence of this view is shown with its fence, never listed here.
-        var held = DesktopFences.Held(view);
-        var items = DesktopItemOrder.Sort(host.DesktopItems.Where(item => !held.Contains(item.Key)).DistinctBy(item => item.Key, DesktopItemKeys.Comparer));
-        if (items.Count == 0)
-        {
-            yield return new SettingsNote(Keys.ChosenIcons(id), Str.Desktop_ViewIcons_Empty.Text()) { Inset = true };
-            yield break;
-        }
-
-        var shown = DesktopViews.Free(view);
-        yield return new SettingsTicks(Keys.ChosenIcons(id), Str.Desktop_ViewIcons_List.Text(), Glyphs.Checklist, Str.Unplaced_Page_Search.Text(),
-            [.. items.Select(item => new SettingsToggle(Keys.ChosenIcon(id, item.Key), item.Name, null, shown.Contains(item.Key), on => host.ShowDesktopItem(id, item.Key, on)))])
-        {
-            Inset = true,
-            Value = Str.Desktop_ViewIcons_Count.Format(("shown", LocaleFormat.Integer(items.Count(item => shown.Contains(item.Key)))), ("all", LocaleFormat.Integer(items.Count))),
         };
     }
 
@@ -259,6 +237,12 @@ public static class ViewsMenu
 
         public const string Add = "views/add";
 
+        /// <summary>[S-22971] What a new view may start as, opened in Add a view.</summary>
+        public const string New = Add + "/new";
+
+        /// <summary>[S-22971] One of them, by its id.</summary>
+        public static string Start(string id) => New + "/" + id;
+
         /// <summary>[S-2313] A view's card, by its id: the same in every language and through a rename.</summary>
         public static string View(string viewId) => "view:" + viewId;
 
@@ -270,13 +254,7 @@ public static class ViewsMenu
 
         public static string Show(string viewId) => View(viewId) + "/show";
 
-        /// <summary>[S-5529] A view's Desktop icons choice.</summary>
-        public static string DesktopIcons(string viewId) => View(viewId) + "/desktop-icons";
-
-        /// <summary>[S-5529] A Chosen view's list of the desktop's items.</summary>
-        public static string ChosenIcons(string viewId) => View(viewId) + "/chosen-icons";
-
-        /// <summary>[S-5529] One item's switch in that list, by its key.</summary>
-        public static string ChosenIcon(string viewId, string itemKey) => ChosenIcons(viewId) + "/" + itemKey;
+        /// <summary>[S-5529] A view's switch for new desktop icons.</summary>
+        public static string NewIcons(string viewId) => View(viewId) + "/new-icons";
     }
 }

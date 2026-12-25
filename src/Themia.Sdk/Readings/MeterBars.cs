@@ -48,6 +48,18 @@ public static class MeterBars
         _ => 0.9,
     };
 
+    /// <summary>A tone's colour.</summary>
+    public static ColourRole RoleOf(MeterTone tone) => tone switch
+    {
+        MeterTone.Second => ColourRole.AccentSecond,
+        MeterTone.Missed or MeterTone.Critical => ColourRole.Critical,
+        MeterTone.Caution => ColourRole.Caution,
+        _ => ColourRole.Accent,
+    };
+
+    /// <summary>How many updates stand in <paramref name="width"/>, in the bars and in a line alike.</summary>
+    internal static int Updates(double width) => Math.Min(Slots(width, Pitch), MeterSpanTrack.MostReadings);
+
     /// <summary>The bars of <paramref name="facts"/> in a field <paramref name="width"/> by <paramref name="height"/>.</summary>
     public static IReadOnlyList<MeterBar> Of(MeterFacts facts, double width, double height)
     {
@@ -123,7 +135,7 @@ public static class MeterBars
     private static int Slots(double width, double pitch) => Math.Max(1, (int)Math.Floor((width + Gap) / pitch));
 
     /// <summary>The bar at <paramref name="index"/> from the left: the first begins at one side, the last ends at the other, none is cut.</summary>
-    private static (double From, double To) Slot(int index, int slots, double width)
+    internal static (double From, double To) Slot(int index, int slots, double width)
         => (Math.Round(index * (width + Gap) / slots), Math.Round((index + 1) * (width + Gap) / slots) - Gap);
 
     /// <summary>[S-22610] A bar a processor, side by side over the whole field, each up to its load now.</summary>
@@ -167,7 +179,7 @@ public static class MeterBars
     private static List<MeterBar> Bars(MeterFacts facts, MeterPlot?[] plots, MeterPlot plot, double width, double height)
     {
         var bars = new List<MeterBar>();
-        var slots = Math.Min(Slots(width, Pitch), MeterSpanTrack.MostReadings);
+        var slots = Updates(width);
         double Value(int series, int fromNow) => plots[series]?.Span.Readings is { } read && fromNow < read.Count ? read[^(fromNow + 1)] : double.NaN;
         double Sum(int fromNow) => Enumerable.Range(0, plots.Length).Select(i => Value(i, fromNow)).Where(double.IsFinite).DefaultIfEmpty(double.NaN).Sum();
         var shown = Math.Min(slots, plots.Max(p => p?.Span.Readings.Count ?? 0));

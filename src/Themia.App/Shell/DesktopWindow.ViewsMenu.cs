@@ -40,18 +40,12 @@ internal sealed partial class DesktopWindow
             }
         }
 
-        public void Add() => _ = Host.AddView(DisplayId);
+        public void Add(ViewTemplate? filled) => _ = Host.AddView(DisplayId, filled);
 
         public void Duplicate(string viewId) => Host.DuplicateView(viewId, DisplayId);
 
         public void Delete(string viewId) => Host.DeleteView(viewId);
 
         public void Reorder(string viewId, string targetId) => Host.ReorderView(viewId, targetId);
-
-        public IReadOnlyList<Themia.Sdk.DesktopItem> DesktopItems => Services.Files.HostDesktopItems.Instance.Items;
-
-        public void SetDesktopIcons(string viewId, ViewDesktopIcons value) => Host.SetViewDesktopIcons(viewId, value);
-
-        public void ShowDesktopItem(string viewId, string key, bool shown) => Host.ShowDesktopItemOn(viewId, key, shown);
     }
 }

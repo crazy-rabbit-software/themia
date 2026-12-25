@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "ਮੌਸਮ ਸਾਰ",
-  "widgetsA.catalog.weather.description": "ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ ਉੱਥੋਂ ਦੇ ਹਾਲਾਤ"
+  "widgetsA.catalog.weather.description": "ਜਿੱਥੇ ਤੁਸੀਂ ਹੋ ਉੱਥੋਂ ਦੇ ਹਾਲਾਤ",
+  "weatherNow.feelsLike": "ਮਹਿਸੂਸ ਹੁੰਦਾ ਹੈ",
+  "weatherNow.wind": "ਹਵਾ",
+  "weatherNow.humidity": "ਨਮੀ",
+  "weatherNow.rain": "ਮੀਂਹ"
 }

@@ -56,6 +56,12 @@ public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAwa
     /// <summary>Let go of what <see cref="Start"/> took; safe to call more than once.</summary>
     protected abstract void Stop();
 
+    /// <summary>[S-21191] What stands before the title (the sky); null: nothing.</summary>
+    protected FrameworkElement? Lead { set => _frame.Lead = value; }
+
+    /// <summary>[S-22967] How the icons of the kind's picture are made, by what the kind calls each.</summary>
+    protected Func<string?, double, FrameworkElement>? Icons { set => _frame.Picture.Icons = value; }
+
     /// <param name="problems">Why an old answer still stands, said under the pointer.</param>
     protected void Show(MeterFacts facts, params IReadOnlyList<string> problems)
     {
@@ -135,7 +141,7 @@ public abstract partial class MeterFrameView : Grid, IWidgetView, IWidgetSizeAwa
             throw new InvalidOperationException($"{config.GetType().Name} has no title bar (IHeaded)");
         }
 
-        _frame.Use(head, MeterStyle.Bars);
+        _frame.Use(head, MeterStyle.Bars, ChartLooks.Drawn(config));
     }
 
     private void OnLanguage(Locale locale)

@@ -1,11 +1,14 @@
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
+using Themia.Core.Geometry;
 using Themia.App.Widgets;
 using Themia.Core.Settings;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Windows.System;
 using static Themia.App.Shell.RowFrame;
@@ -55,7 +58,7 @@ internal static class PartField
 
             if (row.Tools?.FirstOrDefault(t => t.Shortcut == e.Key && !t.Disabled) is { } keyed)
             {
-                page.UseTool(row, keyed, inside: row.Inside);
+                page.UseTool(keyed);
                 e.Handled = true;
             }
         };
@@ -68,17 +71,20 @@ internal static class PartField
         return item;
     }
 
+    /// <summary>[S-22970] The list each dragged part stands in, by the part: those of one list give way to one another.</summary>
+    private static readonly ConditionalWeakTable<UIElement, SettingsOrder> Ordered = [];
+
     /// <summary>
-    /// [S-3732] [S-2310] One of a list's own dragged up or down among the list's: <paramref name="moved"/> (an item's row,
-    /// a thing's whole card) follows the pointer pressed on <paramref name="handle"/> (the row itself, a card's grip);
-    /// where it is let go, it is moved to, once, a step being its height and <paramref name="gap"/>.
+    /// [S-3732] [S-2310] [S-22970] One of a list's own dragged up or down among the list's: <paramref name="moved"/> (an item's row,
+    /// a thing's whole card) follows the pointer pressed on <paramref name="handle"/> (the row itself, a card's grip) on a
+    /// ground of its own, nothing seen through it, and the others give way as it passes them (<see cref="ReorderDrag"/>);
+    /// where it is let go, it is moved to, once. <paramref name="gap"/> is the room between two of the list.
     /// </summary>
     public static void Draggable(UIElement ground, FrameworkElement moved, UIElement handle, SettingsOrder order, double gap)
     {
+        Ordered.AddOrUpdate(moved, order);
         double? start = null;
-        var moving = false;
-        var shift = new TranslateTransform();
-        moved.RenderTransform = shift;
+        Held? held = null;
 
         handle.PointerPressed += (_, e) =>
         {
@@ -88,7 +94,6 @@ internal static class PartField
             }
 
             start = e.GetCurrentPoint(ground).Position.Y;
-            moving = false;
             handle.CapturePointer(e.Pointer);
 
             // A card's grip stands in its head's button: the press is the grip's, never the head's click.
@@ -102,42 +107,162 @@ internal static class PartField
             }
 
             var dy = e.GetCurrentPoint(ground).Position.Y - from;
-            moving |= Math.Abs(dy) > Fluent.Space1;
-            if (moving)
+            if (held is null && Math.Abs(dy) > Fluent.Space1)
             {
-                shift.Y = dy;
-                Canvas.SetZIndex(moved, 1);
+                held = Held.Take(moved, order, gap);
             }
+
+            held?.To(dy);
         };
         handle.PointerReleased += (_, e) =>
         {
-            if (start is not { } from)
+            if (start is null)
             {
                 return;
             }
 
-            start = null;
-            handle.ReleasePointerCapture(e.Pointer);
-            shift.Y = 0;
             e.Handled = true;
-            if (!moving)
+            start = null;
+            var let = held;
+            held = null;
+            handle.ReleasePointerCapture(e.Pointer);
+            if (let is null)
             {
                 return;
             }
 
-            var height = Math.Max(1, moved.ActualHeight + gap);
-            var steps = (int)Math.Round((e.GetCurrentPoint(ground).Position.Y - from) / height);
-            var to = Math.Clamp(order.Index + steps, 0, order.Count - 1);
-            if (to != order.Index)
+            if (let.Place == order.Index)
             {
-                Do(() => order.Move(order.Index, to));
+                let.PutBack();
+                return;
+            }
+
+            // The move asks for the page in the new order (a posted drawing, [S-2346]): until it stands, the list stays as it was let
+            // go, so nothing jumps back in between.
+            let.Settle();
+            Do(() => order.Move(order.Index, let.Place));
+            if (!moved.DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, let.PutBack))
+            {
+                let.PutBack();
             }
         };
         handle.PointerCaptureLost += (_, _) =>
         {
+            // Taken away mid-drag: nothing moves. (Let go, it was over before the capture was.)
             start = null;
-            shift.Y = 0;
+            held?.PutBack();
+            held = null;
         };
+    }
+
+    /// <summary>[S-22970] One part held: the list's parts as they stood when it was taken.</summary>
+    private sealed class Held
+    {
+        private readonly FrameworkElement[] _parts;
+        private readonly int _from;
+        private readonly ReorderDrag _drag;
+        private readonly Action _ground;
+
+        private Held(FrameworkElement[] parts, int from, double gap)
+        {
+            _parts = parts;
+            _from = from;
+            _drag = new ReorderDrag([.. parts.Select(p => ((double)p.ActualOffset.Y, p.ActualHeight))], from, gap);
+            _ground = Solid(parts[from]);
+            Place = from;
+            foreach (var part in parts)
+            {
+                part.RenderTransform = new TranslateTransform();
+            }
+
+            Canvas.SetZIndex(parts[from], 1);
+        }
+
+        /// <summary>The place it takes where it is held now.</summary>
+        public int Place { get; private set; }
+
+        /// <summary>The list's parts beside <paramref name="moved"/>, in their order; null where they are not all drawn (nothing to drag among).</summary>
+        public static Held? Take(FrameworkElement moved, SettingsOrder order, double gap)
+        {
+            if (VisualTreeHelper.GetParent(moved) is not Panel list)
+            {
+                return null;
+            }
+
+            // Outwards from the held one: before it the places down to the first, after it the ones up to the last.
+            var drawn = list.Children.OfType<FrameworkElement>()
+                .Select(part => (Part: part, Place: Ordered.TryGetValue(part, out var own) && own.Count == order.Count ? own.Index : -1))
+                .Where(one => one.Place >= 0)
+                .ToList();
+            var at = drawn.FindIndex(one => ReferenceEquals(one.Part, moved));
+            var first = at - order.Index;
+            if (at < 0 || first < 0 || first + order.Count > drawn.Count)
+            {
+                return null;
+            }
+
+            var parts = drawn.Skip(first).Take(order.Count).ToList();
+            return parts.Select(one => one.Place).SequenceEqual(Enumerable.Range(0, order.Count)) ? new Held([.. parts.Select(one => one.Part)], order.Index, gap) : null;
+        }
+
+        /// <summary>Held <paramref name="dy"/> from where it was taken: it follows the pointer, those it passed stand aside.</summary>
+        public void To(double dy)
+        {
+            Place = _drag.Target(dy);
+            for (var i = 0; i < _parts.Length; i++)
+            {
+                ((TranslateTransform)_parts[i].RenderTransform).Y = i == _from ? dy : _drag.Aside(i, Place);
+            }
+        }
+
+        /// <summary>Let go: the held part in the place it takes.</summary>
+        public void Settle() => ((TranslateTransform)_parts[_from].RenderTransform).Y = _drag.Settled(Place);
+
+        /// <summary>Everything where the page drew it.</summary>
+        public void PutBack()
+        {
+            foreach (var part in _parts)
+            {
+                part.RenderTransform = null;
+            }
+
+            Canvas.SetZIndex(_parts[_from], 0);
+            _ground();
+        }
+
+        /// <summary>
+        /// The held part's fill laid over the flyout's own sheet, so nothing under it shows through (a card's fill alone lets the
+        /// page through); returns what puts its own back.
+        /// </summary>
+        private static Action Solid(FrameworkElement part)
+        {
+            switch (part)
+            {
+                case Border card:
+                    var fill = card.Background;
+                    card.Background = Over(fill);
+                    return () => card.Background = fill;
+                case ContentControl { Content: Panel row }:
+                    var under = row.Background;
+                    row.Background = Over(under);
+                    return () => row.Background = under;
+                default:
+                    return () => { };
+            }
+        }
+
+        private static Brush Over(Brush? fill)
+        {
+            var sheet = ShellBrush.Of(ShellRole.Flyout);
+            if (sheet is not SolidColorBrush { Color: var below } || fill is not SolidColorBrush { Color: var above })
+            {
+                return sheet;
+            }
+
+            var shown = below;
+            (shown.R, shown.G, shown.B) = EditMarkers.Over((above.A, above.R, above.G, above.B), (below.R, below.G, below.B));
+            return new SolidColorBrush(shown);
+        }
     }
 
     /// <summary>Whether <paramref name="source"/> is inside a <typeparamref name="T"/> within <paramref name="root"/>.</summary>

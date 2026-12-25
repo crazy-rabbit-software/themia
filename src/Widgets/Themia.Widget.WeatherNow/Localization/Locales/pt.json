@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "Resumo do clima",
-  "widgetsA.catalog.weather.description": "O clima onde você está"
+  "widgetsA.catalog.weather.description": "O clima onde você está",
+  "weatherNow.feelsLike": "Sensação",
+  "weatherNow.wind": "Vento",
+  "weatherNow.humidity": "Umidade",
+  "weatherNow.rain": "Chuva"
 }

@@ -48,7 +48,7 @@ public sealed class MemoryModule : IWidgetModule
 
     /// <summary>[S-20965] The span its graph, its peak and its average are of.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
-        => MeterMenuLines.Span(menu, (MemoryConfig)config);
+        => MeterMenuLines.Add(menu, (MemoryConfig)config);
 
     public FrameworkElement CreateView(IWidgetHost host) => new MeterCard(host, new MemoryMeter());
 }

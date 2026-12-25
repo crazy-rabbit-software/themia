@@ -14,11 +14,11 @@ namespace Themia.App.Widgets;
 /// note's name being renamed; <c>selection</c>, "Coffee beans" selected and the selection's bar open where the pointer let go,
 /// and <c>context</c>, the text's menu opened there by a right-click ([S-14772]); <c>picker</c> and <c>more</c>, the head's
 /// two menus open over sample notes; <c>notsaved</c>, the head with the problem glyph ([S-1362]);
-/// <c>confirm</c>, the delete question open ([S-1500]); <c>long</c>, <c>empty</c> and <c>gone</c>, a note of many lines, of none, and one deleted; <c>code</c>, a note with code in a sentence and lines of code, and <c>codeWriting</c>, the same opened to write in; <c>writing</c>, the sample as a click on its third task leaves it, <c>clicked</c>, the same with the word after the caret marked ([S-21722]). Nothing is saved, deleted or renamed: there is no pool behind them.
+/// <c>long</c>, <c>empty</c> and <c>gone</c>, a note of many lines, of none, and one deleted; <c>code</c>, a note with code in a sentence and lines of code, and <c>codeWriting</c>, the same opened to write in; <c>writing</c>, the sample as a click on its third task leaves it, <c>clicked</c>, the same with the word after the caret marked ([S-21722]). Nothing is saved, deleted or renamed: there is no pool behind them.
 /// </summary>
 internal sealed partial class NotesView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "more", "notsaved", "confirm", "long", "text", "empty", "gone", "code", "codeWriting", "writing", "clicked"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "title", "selection", "context", "picker", "more", "notsaved", "long", "text", "empty", "gone", "code", "codeWriting", "writing", "clicked"];
 
     private const string LongNote = "# Notes from the allotment meeting on Saturday morning\n"
         + "The water is turned on again in the second week of March, and everyone checks their own tap before then.\n"
@@ -136,11 +136,6 @@ internal sealed partial class NotesView : IWidgetPreviewState
 
             case "notsaved":
                 ShowUnsaved(true);
-                break;
-
-            case "confirm":
-                // Never answered: the render closes with the question open.
-                _ = AskToDeleteAsync(SampleName);
                 break;
         }
 

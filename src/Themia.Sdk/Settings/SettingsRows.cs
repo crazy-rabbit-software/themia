@@ -39,6 +39,12 @@ public enum SettingsRowKind
     /// <summary>Words only (a reading, a note, what went wrong).</summary>
     Note,
 
+    /// <summary>[S-3571] Gauges side by side: what is used of an allowance.</summary>
+    Gauges,
+
+    /// <summary>[S-22971] Things picked by their pictures, side by side.</summary>
+    Tiles,
+
     /// <summary>A heading inside a card (a group of a sub-page).</summary>
     Heading,
 
@@ -64,9 +70,8 @@ public enum SettingsRowKind
     Expander,
 
     /// <summary>
-    /// [S-2351] One line of text or one question asked in place (Rename…, Add…, Clear history, Reset all): a card's head
-    /// with its words, what it holds and the expand chevron, whose one inner level is the field and its accept, or the
-    /// question and its answers (<see cref="AskInPlace"/>). Never a page of its own.
+    /// [S-2351] One line of text asked in place (Rename…, Add…): a card's head with its words, what it holds and the expand
+    /// chevron, whose one inner level is the field and its accept (<see cref="AskInPlace"/>). Never a page of its own.
     /// </summary>
     Ask,
 
@@ -107,10 +112,11 @@ public static class SettingsRows
             SettingsTicks => SettingsRowKind.Lookup,
 
             // [S-2351] A command asked first asks in place, in its own card.
-            SettingsCommand { Confirm: not null } => SettingsRowKind.Ask,
             SettingsCommand => SettingsRowKind.Action,
             SettingsItem => SettingsRowKind.Item,
             SettingsNote or SettingsReading => SettingsRowKind.Note,
+            SettingsGauges => SettingsRowKind.Gauges,
+            SettingsTiles => SettingsRowKind.Tiles,
             SettingsHeading => SettingsRowKind.Heading,
             SettingsRadio => SettingsRowKind.Radio,
             SettingsChoice { Filter: not null } => SettingsRowKind.Lookup,
@@ -177,7 +183,7 @@ public static class SettingsRows
                     Close();
                     headed = true;
                     break;
-                case SettingsRowKind.Note:
+                case SettingsRowKind.Note or SettingsRowKind.Gauges or SettingsRowKind.Tiles:
                     break;
                 case SettingsRowKind.Radio or SettingsRowKind.Item when last == now:
                     break;

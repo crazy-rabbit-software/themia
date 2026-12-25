@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
 
@@ -49,13 +50,26 @@ public interface IMeterStyle : IStyled
 public static class MeterStyles
 {
     public static IReadOnlyList<StyleOption> All { get; } = [StyleOption.Of(MeterStyle.Bars, Str.Chart_Type_Bars.Local(), 0xE9D9), BaseStyles.Gauge(MeterStyle.Gauge), StyleOption.Of(MeterStyle.Bar, Str.Readings_Style_Bar.Local(), 0xEC13)];
+
+    /// <summary>[S-22966] The same three of a meter with a history: the first is a graph, whose type is a choice of its own.</summary>
+    public static IReadOnlyList<StyleOption> Graphed { get; } = [StyleOption.Of(MeterStyle.Bars, Str.Chart_Graph.Local(), 0xE9D9), All[1], All[2]];
 }
 
 /// <summary>
 /// [S-20965] What the system meters' configs share: the lists' title bar, the layout ([S-22600]) and the span their chart, peak and average are of.
 /// </summary>
-public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyle
+public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyle, IGraphLook
 {
+    /// <summary>[S-22966] How the graph is drawn: bars, an area or a line.</summary>
+    public ChartType Chart { get; set; } = ChartType.Bars;
+
+    bool IGraphLook.DrawsGraph => DrawsCourse;
+
+    /// <summary>Whether its graph is a course over time now: not in a gauge or a bar.</summary>
+    protected virtual bool DrawsCourse => Style == MeterStyle.Bars;
+
+    IReadOnlyList<StyleOption> IStyled.Styles => MeterStyles.Graphed;
+
     /// <summary>[S-22600] The bars, the gauge or the bar.</summary>
     public MeterStyle Style { get; set; } = MeterStyle.Bars;
 
@@ -70,13 +84,13 @@ public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyl
         where T : MeterConfig
     {
         ArgumentNullException.ThrowIfNull(copy);
-        (copy.Head, copy.SpanSeconds, copy.Style) = (Head.Clone(), SpanSeconds, Style);
+        (copy.Head, copy.SpanSeconds, copy.Style, copy.Chart) = (Head.Clone(), SpanSeconds, Style, Chart);
         return copy;
     }
 
     public override IReadOnlyList<string> Repair()
     {
-        List<string> said = [.. RollUps.Repair(this, Kind.ToString())];
+        List<string> said = [.. RollUps.Repair(this, Kind.ToString()), .. ChartLooks.Repair(this, Kind.ToString())];
         if (!MeterTiming.SpanChoices.Contains(SpanSeconds))
         {
             var nearest = MeterTiming.NearestSpan(SpanSeconds);

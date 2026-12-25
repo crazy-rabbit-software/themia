@@ -36,7 +36,7 @@ public sealed record MeterSize(MeterForm Form, MeterStep Figure, MeterStep Unit,
     /// card too low for a graph is a line of words, unless its title bar is hidden; so is one without a title bar whose graph has nothing to draw yet.
     /// </summary>
     public static bool Alone(MeterFacts? facts, MeterRoom room)
-        => MeterLayout.Graphed(facts) && facts is not { Bare: true } && (room.Bar > 0 || (facts?.Picture is not MeterColumns { Empty: true } && (!room.Named || (facts is not { Worded: true } && !Low(room)))));
+        => MeterLayout.Graphed(facts) && facts is not { Bare: true } && (room.Bar > 0 || (facts?.Picture is not (MeterColumns { Empty: true } or MeterFramed { Graph.Empty: true }) && (!room.Named || (facts is not { Worded: true } && !Low(room)))));
 
     /// <summary>Under 60 high and wide enough for the name beside the figure.</summary>
     private static bool Low(MeterRoom room) => room.Height < CardForms.Of(60) && room.Width >= CardForms.Of(100);

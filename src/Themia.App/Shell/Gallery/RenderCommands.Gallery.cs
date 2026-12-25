@@ -51,6 +51,7 @@ internal static partial class RenderCommands
         GridRender.Command,
         SceneRender.Command,
         SceneRender.Recipe,
+        SceneRender.View,
         FamilyCheckRender.Command,
         InlineCheckRender.Command,
         ListDrawCheck.Command,

@@ -10,6 +10,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Facts;
 
@@ -185,3 +186,19 @@ internal sealed partial class NetworkMetricPart(string key) : SystemMetricPart
 [JsonSerializable(typeof(NetworkLinkSpeedConfig))]
 [JsonSerializable(typeof(NetworkPublicAddressConfig))]
 internal sealed partial class NetworkFactsJsonContext : JsonSerializerContext;
+
+/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it.</summary>
+public abstract class NetworkAdapterGraphConfig(string key) : NetworkAdapterMetricConfig(key), IGraphLook
+{
+    /// <inheritdoc />
+    public ChartType Chart { get; set; } = ChartType.Bars;
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (NetworkAdapterGraphConfig)base.Clone();
+        copy.Chart = Chart;
+        return copy;
+    }
+
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value)];
+}

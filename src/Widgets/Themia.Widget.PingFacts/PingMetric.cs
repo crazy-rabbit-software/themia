@@ -11,6 +11,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 
 namespace Themia.Widget.PingFacts;
@@ -161,3 +162,19 @@ internal sealed partial class PingMetricPart(string key) : SystemMetricPart
 [JsonSerializable(typeof(PingLossConfig))]
 [JsonSerializable(typeof(PingAnsweredConfig))]
 internal sealed partial class PingFactsJsonContext : JsonSerializerContext;
+
+/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it.</summary>
+public abstract class PingGraphConfig(string key) : PingMetricConfig(key), IGraphLook
+{
+    /// <inheritdoc />
+    public ChartType Chart { get; set; } = ChartType.Bars;
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (PingGraphConfig)base.Clone();
+        copy.Chart = Chart;
+        return copy;
+    }
+
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value)];
+}

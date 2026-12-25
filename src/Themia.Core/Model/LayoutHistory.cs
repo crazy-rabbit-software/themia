@@ -71,7 +71,7 @@ public sealed record ViewShape(string Id, string Name, string? Icon, IReadOnlyLi
     public string? Color { get; init; }
 
     /// <summary>[S-5528] Which desktop icons it shows: an undo of a switch to None brings the icons and the value back.</summary>
-    public ViewDesktopIcons DesktopIcons { get; init; }
+    public NewDesktopIcons NewIcons { get; init; }
 }
 
 /// <summary>
@@ -132,7 +132,7 @@ public sealed class LayoutShape
             views.Add(new ViewShape(view.Id, view.Name, view.Icon, widgets, new ArrangementBoxes(design.Grid, design.KnownArea, boxes))
             {
                 Color = view.Color,
-                DesktopIcons = view.DesktopIcons,
+                NewIcons = view.NewIcons,
             });
         }
 
@@ -153,7 +153,7 @@ public sealed class LayoutShape
         {
             var mine = Views[v];
             var theirs = other.Views[v];
-            if (mine.Id != theirs.Id || mine.Name != theirs.Name || mine.Icon != theirs.Icon || mine.Color != theirs.Color || mine.DesktopIcons != theirs.DesktopIcons
+            if (mine.Id != theirs.Id || mine.Name != theirs.Name || mine.Icon != theirs.Icon || mine.Color != theirs.Color || mine.NewIcons != theirs.NewIcons
                 || mine.Widgets.Count != theirs.Widgets.Count || !mine.Arrangement.SameLayout(theirs.Arrangement))
             {
                 return false;
@@ -202,7 +202,7 @@ public sealed class LayoutShape
             view.Name = shape.Name;
             view.Icon = shape.Icon;
             view.Color = shape.Color;
-            view.DesktopIcons = shape.DesktopIcons;
+            view.NewIcons = shape.NewIcons;
 
             var widgets = new List<ViewWidget>(shape.Widgets.Count);
             var byId = new Dictionary<string, ViewWidget>(StringComparer.Ordinal);
@@ -329,7 +329,7 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
 
     private static ViewShape View(ViewShape now, ViewShape from, ViewShape to)
     {
-        var same = from.Name == to.Name && from.Icon == to.Icon && from.Color == to.Color && from.DesktopIcons == to.DesktopIcons;
+        var same = from.Name == to.Name && from.Icon == to.Icon && from.Color == to.Color && from.NewIcons == to.NewIcons;
         var props = same ? now : to;
 
         // Membership: what the step added leaves, what it took comes back at its place; the order the step's where it changed it.
@@ -342,7 +342,7 @@ public sealed record StepShapes(LayoutShape Before, LayoutShape After)
             : nowW.TryGetValue(id, out var n) ? n : toW[id]).ToList();
 
         var placed = Placed(now.Arrangement, from.Arrangement, to.Arrangement, new HashSet<string>(order, StringComparer.Ordinal));
-        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, DesktopIcons = props.DesktopIcons };
+        return new ViewShape(now.Id, props.Name, props.Icon, widgets, placed) { Color = props.Color, NewIcons = props.NewIcons };
     }
 
     /// <summary>[S-19612] The arrangement put to what a step made of it: the boxes, the order and the grid the step changed, with the visible area it stated ([S-20901]), every other box as it is now.</summary>

@@ -24,8 +24,7 @@ public static class UnplacedItems
 
     /// <summary>
     /// [S-13700] The desktop's items (the user's and the public desktop, as the shell lists them) that <paramref name="view"/>
-    /// shows nowhere: no free icon of it and in no fence of it, in <see cref="DesktopItemOrder"/>. None on a view that shows no
-    /// desktop icons (<see cref="DesktopViews.Holds"/>): there is nowhere on it to place one. The same list Add widget's
+    /// shows nowhere: no free icon of it and in no fence of it, in <see cref="DesktopItemOrder"/>. The same list Add widget's
     /// "On the desktop" offers ([S-5523], <see cref="DesktopReconcile.Unplaced"/>).
     /// </summary>
     public static IReadOnlyList<DesktopItem> Of(ViewState view, IReadOnlyList<DesktopItem> listing)
@@ -73,10 +72,8 @@ public static class UnplacedItems
 
     /// <summary>
     /// [S-13713] The inverse of placing: <paramref name="keys"/> leave <paramref name="view"/>, out of its fences and their icons
-    /// off it, so the page lists them again. The files stay and other views keep theirs. The view's Desktop icons value
-    /// stays as it is, as Hide from this view and Remove from this view leave it ([S-5527], [S-5524]): an All view stays All
-    /// (All decides where a <i>new</i> item arrives, [S-5526]; an item taken off it stays off until it is placed again or the
-    /// view is set to All again), a Chosen view's chosen set loses them. Never on a None view (it shows none). Returns the keys
+    /// off it, so the page lists them again. The files stay and other views keep theirs. An item taken
+    /// off is not new ([S-5526]): it stays off until it is placed again. Returns the keys
     /// that left the view, in <paramref name="keys"/>' order.
     /// </summary>
     public static IReadOnlyList<string> Unplace(ViewState view, IReadOnlyList<string> keys)

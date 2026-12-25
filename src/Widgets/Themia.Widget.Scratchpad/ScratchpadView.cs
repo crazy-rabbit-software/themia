@@ -197,7 +197,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
             return;
         }
 
-        if (await ConfirmFlyout.AskAsync(anchor, ScratchpadStr.WidgetsC_Scratchpad_ClearConfirm.Text(), Str.Common_Clear.Text()).ConfigureAwait(true) && !_detached)
+        if (await ConfirmDialog.AskAsync(anchor, ScratchpadStr.WidgetsC_Scratchpad_ClearConfirm.Text(), Str.Common_Clear.Text()).ConfigureAwait(true) && !_detached)
         {
             ClearAll();
         }

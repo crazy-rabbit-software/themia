@@ -38,8 +38,9 @@ public static class MeterArches
         return [.. stops.Where(s => s >= from * length && s <= to * length).Distinct().Order().Select(s => At(arch, s))];
     }
 
-    /// <summary>The track in its regions, a gap of <paramref name="gap"/> between two.</summary>
-    public static IReadOnlyList<MeterStretch> Track(MeterArch arch, double gap) => [.. GaugeSegments.Track(arch.Regions, Turned(arch, gap)).Select(Of)];
+    /// <summary>[S-22609] The track, a gap of <paramref name="gap"/> between two regions; only a scale's have their colours there (WR-186).</summary>
+    public static IReadOnlyList<MeterStretch> Track(MeterArch arch, double gap)
+        => [.. GaugeSegments.Track(arch.Regions, Turned(arch, gap)).Select(Of).Select(s => arch.Scale ? s : s with { Role = null })];
 
     /// <summary>What is filled, each stretch in its region's colour, or all of it in the band's one.</summary>
     public static IReadOnlyList<MeterStretch> Value(MeterArch arch, double gap) => arch.Then > 0

@@ -83,3 +83,19 @@ public abstract class WeatherFactConfig(WeatherFactKind fact) : WeatherConfig, I
         return copy;
     }
 }
+
+/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it.</summary>
+public abstract class WeatherGraphConfig(WeatherFactKind fact) : WeatherFactConfig(fact), IGraphLook
+{
+    /// <inheritdoc />
+    public ChartType Chart { get; set; } = ChartType.Bars;
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (WeatherGraphConfig)base.Clone();
+        copy.Chart = Chart;
+        return copy;
+    }
+
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value)];
+}

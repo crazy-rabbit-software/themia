@@ -37,10 +37,10 @@ public sealed partial class DesktopLayerTests
     private static IEnumerable<string> Keys(ViewState view) => view.Widgets.Select(w => w.Config).OfType<IDesktopItemConfig>().Select(c => c.Item);
 
     [Fact]
-    public void S5520_S5526_a_new_file_lands_on_the_all_view_at_the_first_free_cell_never_on_a_chosen_one()
+    public void S5520_S5526_a_new_file_lands_at_the_first_free_cell_never_on_a_view_that_leaves_new_icons_off()
     {
         var state = TwoViews(out var home, out var work);
-        work.DesktopIcons = ViewDesktopIcons.Chosen;
+        work.NewIcons = NewDesktopIcons.Unplaced;
         var listing = new[] { File("b.txt"), File("a.txt") };
 
         var plan = DesktopReconcile.Plan(state, listing, []);

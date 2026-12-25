@@ -69,7 +69,7 @@ public sealed class StateMarks
             }
 
             var order = $"{string.Join('\u001f', view.Widgets.Select(w => w.Id))}\u001e{view.Design.Grid.Cols}x{view.Design.Grid.Rows}\u001f{string.Join('\u001f', view.Design.Widgets.Select(w => w.Id))}";
-            views.Add($"{view.Id}\u001f{view.Name}\u001f{view.Icon}\u001f{view.Color}\u001f{view.DesktopIcons}\u001e{order}");
+            views.Add($"{view.Id}\u001f{view.Name}\u001f{view.Icon}\u001f{view.Color}\u001f{view.NewIcons}\u001e{order}");
         }
 
         return new StateMarks(

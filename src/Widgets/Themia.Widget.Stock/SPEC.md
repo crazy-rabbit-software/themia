@@ -35,8 +35,8 @@ own `StockStr`; the symbol's, the period's, the pair's and the phases' words in 
   An unknown subject is repaired to a stock, logged. (Tests `StockTests.S17700_`, `StockRateMenuTests.S17700_`.)
 - **[S-17701]** *(Replaced 2026-12-23 by [S-21100]..[S-21124]: the readings' item; the widget has its own arrangement, WR-171.)*
 - **[S-17702]** **One design, and a graph type** (2026-12-25, WR-191; `IChartLooks`): **Candles**, the default (owner, 2026-12-25: "the stock
-  widget should have a candlestick graph, not bar chart as default"), **Bars** and **Area**. Candles need each bar's open, high, low and close: a coin's and a rate's history has none, is not offered them, and shows bars
-  while the setting is kept for a stock. A saved graph of a type that is gone (the line) is the default, said in the log. (Tests `S17702_`.)
+  widget should have a candlestick graph, not bar chart as default"), **Bars**, **Area** and **Line** (WR-198, root [S-22966]). Candles need each bar's open, high, low and close: a coin's and a rate's history has none, is not offered them, and shows bars
+  while the setting is kept for a stock. (Tests `S17702_`.)
 - **[S-17703]** *(Replaced 2026-12-23 by [S-21104] and [S-21121]: the item base's graph.)*
 - **[S-20690]** **The graph's colour is the gain's or the loss's** (WR-168, owner, 2026-12-23: "stock chart should change the graph
   color depending on win or loss"): the bars, or the area and its line, take the colour of the change in the title bar

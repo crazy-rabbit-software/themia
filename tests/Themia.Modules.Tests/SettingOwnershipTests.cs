@@ -67,7 +67,7 @@ public sealed class SettingOwnershipTests
 
         public SettingsOutcomes Outcomes { get; } = new();
 
-        public void Confirm(string at, SettingsConfirm confirm)
+        public void Confirm(SettingsConfirm confirm)
         {
             // ignore: nothing is run here.
         }
@@ -107,7 +107,7 @@ public sealed class SettingOwnershipTests
             // ignore: nothing is opened here.
         }
 
-        public void Reset()
+        public void AskReset()
         {
             // ignore: nothing is reset here.
         }
@@ -162,7 +162,7 @@ public sealed class SettingOwnershipTests
             // ignore: a command.
         }
 
-        public void Add()
+        public void Add(ViewTemplate? filled)
         {
             // ignore: a command.
         }
@@ -180,18 +180,6 @@ public sealed class SettingOwnershipTests
         public void Reorder(string viewId, string targetId)
         {
             // ignore: a command.
-        }
-
-        public IReadOnlyList<Themia.Sdk.DesktopItem> DesktopItems => [];
-
-        public void SetDesktopIcons(string viewId, ViewDesktopIcons value)
-        {
-            // ignore: the ownership guard only reads the lines.
-        }
-
-        public void ShowDesktopItem(string viewId, string key, bool shown)
-        {
-            // ignore: the ownership guard only reads the lines.
         }
     }
 

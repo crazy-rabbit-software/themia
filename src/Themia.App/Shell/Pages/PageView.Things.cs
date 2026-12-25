@@ -90,7 +90,7 @@ internal sealed partial class PageView
 
             if (row.Tools?.FirstOrDefault(t => t.Shortcut == e.Key && !t.Disabled) is { } keyed)
             {
-                UseTool(row, keyed, inside);
+                UseTool(keyed);
                 e.Handled = true;
             }
         };

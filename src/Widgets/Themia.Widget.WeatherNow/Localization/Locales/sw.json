@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "Muhtasari wa hali ya hewa",
-  "widgetsA.catalog.weather.description": "Hali ya hewa ulipo"
+  "widgetsA.catalog.weather.description": "Hali ya hewa ulipo",
+  "weatherNow.feelsLike": "Inahisi kama",
+  "weatherNow.wind": "Upepo",
+  "weatherNow.humidity": "Unyevu",
+  "weatherNow.rain": "Mvua"
 }

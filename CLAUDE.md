@@ -100,6 +100,7 @@ Themia.exe --render showcase-views [<statePath>]   # one view per widget kind at
 Themia.exe --render scene <scenes.json> <scene> <out.png> [--scale <n>]   # a store scene: a whole desktop of widgets
            # to one PNG of exactly screen × scale px (default 2) [S-1074]; store/capture.ps1 draws every scene of store/scenes.json
            # a scene widget may carry "selected": true; a "readyMade" entry too (all its widgets) [S-11860]
+Themia.exe --render view <id> <out.png> [--screen WxH] [--theme light|dark] [--scale <n>]   # a prefilled view, on a whole desktop [S-22971]
 Themia.exe --render recipe <id> <out.png> [--states kind=state,..] [--scale <n>] [--theme light|dark] [--edit]   # a ready-made
            # group placed, as a scene; --edit: edit mode, the placed widgets selected; no state: its "sample" preview [S-2475]
 Themia.exe --check inline <out.txt> [--kinds a,b]   # every widget's inline box (add row, rename, title, search) open over its rest
@@ -161,7 +162,7 @@ src/Themia.Core/   pure logic, no UI types, no Windows dependency. The host's ru
   Settings/ (the settings as lines: SettingsMenu*.cs, one builder per section, ViewsMenu, DisplayMenu, AccountsMenu,
   AccountForm, UninstallPlan; SettingsPages: the edit bar's five pages over them)
   Shell/ (EditBarLayout, SelectionPage, PageNavigation: where a settings page stands, its view only drawing it) Motion/ Licensing/ Net/ Sync/   Accounts/HostProviders.cs (the five account providers as modules)
-  Desktop/ (the desktop layer's rules: DesktopReconcile, DesktopViews (which items each view shows: All, Chosen, None), DesktopGrid (icons on the widget grid: their box, arrivals,
+  Desktop/ (the desktop layer's rules: DesktopReconcile, DesktopViews (which items each view shows, and what becomes of new ones there), DesktopGrid (icons on the widget grid: their box, arrivals,
   auto arrange, a drop back), DesktopSelection with DesktopPicks (the locked desktop's one selection of icons and
   cards), DesktopDragOut, DesktopSort, DesktopBackground, DesktopFences (which items stand in a fence: membership,
   routing by rules, making and removing one, laying its icons on the icon grid, the one drop cell; FenceCells, its rect on the grid), DesktopDeleteUndo and DesktopFileUndo (Explorer's undo of the desktop's file steps))
@@ -173,7 +174,7 @@ src/Themia.Sdk.WinUI/  the widget SDK, WinUI: IWidgetModule, IWidgetHost (+ IShe
                    Kit/ (KitList, the look-agnostic list shell, over an IKitLook: KitRichLook, KitTableLook, KitScheduleLook, KitCheckLook or
                    a widget's own; KitStatus, KitStatePanel, KitBinding, KitMenuLines: the kit's UI parts),
                    contracts (IWidgetView, IWidgetSurface, IWidgetKeys, IWidgetDropTarget, ...), Ticker, Fluent,
-                   ThemeBrush, ItemFill, ItemMenu, RowFocus, WidgetItems, ConfirmFlyout, RingPart,
+                   ThemeBrush, ItemFill, ItemMenu, RowFocus, WidgetItems, ConfirmDialog, RingPart,
                    UiLanguage, ScrollFade, Notices, the bases (Bases/: Items' tile, Gauge's GaugeView; Items/: the
                    item base's ItemView, ItemFace, ItemGraphFace, ItemList), the meters' non-visual plumbing
                    (Widgets/Meters: MeterSource, MeterFeed), the details' shared views (SparkBand,
@@ -442,8 +443,8 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   Add widget (it opens
   the widget gallery, [S-16728]; the Unplaced icons page is the gallery's Not on view tab, [S-16727]), Done. Each entry opens
   its own flyout hung from it by a beak (580 wide, at most 70 % of the work area, Windows' ground and cards,
-  never the widgets' look), one at a time; the gallery's Not on view tab takes desktop icons moved onto it off the view, the
-  view's All/Chosen kept (`UnplacedItems.Unplace`, [S-13713]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
+  never the widgets' look), one at a time; the gallery's Not on view tab takes desktop icons moved onto it off the view
+  (`UnplacedItems.Unplace`, [S-13713]). No trail, no Undo/Redo buttons (the keys stay). Layout rules are Core's (`EditBarLayout`, `FlyoutPlacement`), metrics
   `ShellMetrics.Bar`, `.Flyout`, `.Page`, `.Inline`. **One setting, one level** ([S-3590]..[S-3592]): a setting
   is a widget's (its page), a view's (Views), a display's (Display) or Themia's (General, Accounts,
   Appearance), and that page alone sets it; a lower level that follows it just follows it: no copy and no
@@ -464,9 +465,11 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   alone, [S-2318]): a row 48 tall (60 with a caption), at most two levels (a card and one level opened inside it; deeper is a sub-page behind a back
   head), every choice, colour, font, icon and lookup an inline picker in its card, never a popup. **No page of its own
   for one input, anywhere** ([S-2351]; owner, 2026-11-20: "this type of settings component should not exist anywhere in
-  themia settings"): a line of text asked or an "are you sure?" is a section in its own card (`SettingsRowKind.Ask`,
+  themia settings"): a line of text asked is a section in its own card (`SettingsRowKind.Ask`,
   Core's `AskInPlace`, `PageView.Asks`), its row its words, what it holds and the expand chevron; a sub-page holds many
-  lines, never one input. Every way
+  lines, never one input. **An "are you sure?" is Windows' own dialog** ([S-3727]; owner, 2026-12-25: "these kinds of confirmations should be done
+  via system modals"): a widget's through `ConfirmDialog`, a page's through a row's `Asking`/`Confirm`; never an inline section, a flyout or a `ContentDialog`.
+  A list is reordered live while dragged, the held item solid (`ReorderDrag`, [S-22970]). Every way
   into settings lands on its row (`RequestSettings(key)`, [S-3534]). The pages follow Karpo's (`karpo-app`
   origin/master): every view, display and account is a **thing**, a card that opens in place
   (`SettingsSubmenu.Card`, its `Caption`, its head's `Tools`, dragged by its grip, [S-2310]); what opens is scrolled
@@ -575,7 +578,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   decision, read and never written, [S-20220], WR-154), the items that give way glide (`CardGlide`), and the held icon wears the look of
   what it is over ([S-20222], WR-155); no hand-off and no second drag. Never write a second layout, drop rule or drag for
   fence items. On its view its items are never free icons (`DesktopViews.Free` leaves them out; `Shown` = `Free` +
-  `DesktopFences.Held`); a view's All/Chosen/None is the free desktop's alone; auto arrange, Sort by and the settle lay the
+  `DesktopFences.Held`); auto arrange, Sort by and the settle lay the
   free icons only (`DesktopFences.FreeIcons`). Rolling up is the head base's, the same on every kind with a head ([S-20160]..[S-20164], `AppHost.Roll`;
   a rolled-up widget stands by `FenceCells.Standing`, its open box kept). What is the fence's (scroll by whole rows, remove, drops of files,
   paste, new folder) is asked of `IDesktopItems.Fences`, carried out by Core's `DesktopFences` through `Mutate`;
@@ -590,9 +593,9 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   ([S-5540], keys by `DesktopItemKeys.Of`), drawn in the SDK's one cell (`DesktopCell`, at the desktop's one
   icon size, [S-5593]: a preference the host puts in force, never an icon's own) with the highlight
   behind the whole cell in its own palette (`SelectionLook.DesktopIcon`); what a command does to a selection
-  of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). Which desktop items a view shows is that view's setting,
-  **Desktop icons** (All, Chosen, None; in its card on the Views page), and its rules are Core's `DesktopViews`
-  ([S-5525]..[S-5529]): a new item arrives on every All view, never on a Chosen or None one. The kind states
+  of both is the SDK's `DesktopCommands` ([S-5580]..[S-5587]). A view shows the desktop items placed on it; its one setting,
+  **Place new desktop icons** (on by default, in its card on the Views page), says whether a new item is placed there or waits in the gallery's Not on tab
+  (Core's `DesktopViews`, [S-5525]..[S-5529]; owner, 2026-12-25). A new view starts empty or from a prefilled one (`ViewTemplates`, data only, [S-22971]). The kind states
   `WidgetTraits.StartsTransparent` to start on no card.
 - **The selection's page** ([S-2340]..[S-2343]): selecting widgets adds their entry to the bar ("Clock",
   "2 × Clock", "3 widgets") and opens its flyout once per selection, when the pointer lets go of the widget

@@ -41,10 +41,6 @@ public sealed class UnplacedItemsTests
         // Per view: another view lists what it lacks itself.
         var work = ViewState.Create("Work");
         Assert.Equal(["a.txt", "b.txt", "c.txt", "d.txt"], Names(UnplacedItems.Of(work, listing)));
-
-        // A view that shows no desktop icons has nowhere to place one: none.
-        work.DesktopIcons = ViewDesktopIcons.None;
-        Assert.Empty(UnplacedItems.Of(work, listing));
     }
 
     [Fact]
@@ -277,32 +273,21 @@ public sealed class UnplacedItemsTests
     }
 
     [Fact]
-    public void S13713_an_all_view_stays_all_and_what_was_taken_off_it_stays_off_until_placed_again()
+    public void S13713_what_was_taken_off_a_view_stays_off_until_placed_again()
     {
-        // The decision (2026-11-21): taking an icon off a view keeps its Desktop icons value, as Hide from this view and Remove
-        // from this view do ([S-5527], [S-5524]): All decides where a new item arrives, and a known item is not new.
+        // The decision (2026-11-21): new icons are placed, and a known item is not new.
         var home = ViewState.Create("Home");
         var state = new AppState { Views = [home], ActiveViewId = home.Id };
         DesktopItem[] listing = [File("a.txt"), File("b.txt")];
         DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, listing, []), Screen, (90, 100), Create);
-        Assert.Equal(ViewDesktopIcons.All, home.DesktopIcons);
         Assert.Empty(UnplacedItems.Of(home, listing));
 
         Assert.Equal([Desk + "a.txt"], UnplacedItems.Unplace(home, [Desk + "a.txt"]));
-        Assert.Equal(ViewDesktopIcons.All, home.DesktopIcons);
 
-        // The next read of the desktop does not bring it back; a new file still arrives on the All view.
+        // The next read of the desktop does not bring it back; a new file still arrives.
         DesktopItem[] more = [.. listing, File("new.txt")];
         DesktopReconcile.Apply(state, DesktopReconcile.Plan(state, more, []), Screen, (90, 100), Create);
         Assert.Equal(["a.txt"], Names(UnplacedItems.Of(home, more)));
-
-        // A Chosen view's chosen set loses it the same way; a None view shows none, so nothing leaves it.
-        home.DesktopIcons = ViewDesktopIcons.Chosen;
-        Assert.Equal([Desk + "b.txt"], UnplacedItems.Unplace(home, [Desk + "b.txt"]));
-        Assert.Equal(ViewDesktopIcons.Chosen, home.DesktopIcons);
-        Assert.Equal(["a.txt", "b.txt"], Names(UnplacedItems.Of(home, more)));
-        DesktopViews.Set(home, ViewDesktopIcons.None);
-        Assert.Empty(UnplacedItems.Unplace(home, [Desk + "new.txt"]));
     }
 
     [Fact]

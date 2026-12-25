@@ -89,9 +89,9 @@ public sealed class BatteryChemistryModule() : BatteryMetricModule("chemistry");
 
 public sealed class BatteryManufacturerModule() : BatteryMetricModule("manufacturer");
 
-public sealed class BatteryStatusConfig() : BatteryMetricConfig("status");
+public sealed class BatteryStatusConfig() : BatteryGraphConfig("status");
 
-public sealed class BatteryTimeConfig() : BatteryMetricConfig("time");
+public sealed class BatteryTimeConfig() : BatteryGraphConfig("time");
 
 public sealed class BatteryHealthConfig() : BatteryShareConfig("health");
 

@@ -9,7 +9,7 @@ namespace Themia.App.Widgets;
 /// </summary>
 internal sealed partial class ClipboardView : IWidgetPreviewState
 {
-    IReadOnlyList<string> IWidgetPreviewState.PreviewStates { get; } = ["sample", "search", "searching", "searchClosed", "confirm"];
+    IReadOnlyList<string> IWidgetPreviewState.PreviewStates { get; } = ["sample", "search", "searching", "searchClosed"];
 
     async Task IWidgetPreviewState.ShowPreviewStateAsync(string state)
     {
@@ -28,19 +28,6 @@ internal sealed partial class ClipboardView : IWidgetPreviewState
             {
                 _frame.Head.CloseSearch();
             }
-
-            return;
         }
-
-        if (state != "confirm")
-        {
-            return;
-        }
-
-        // Never answered: the render closes with the question open.
-        _ = AskToClearAsync();
-
-        // The flyout opens with an animation; the render draws it once it has settled.
-        await Task.Delay(900).ConfigureAwait(true);
     }
 }

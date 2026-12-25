@@ -677,13 +677,13 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-3541] A new, empty view at the end of the order, named "View n", shown on the display whose
-    /// View menu asked for it. Within the licence ([S-1065]); a refusal says why in a notice and
+    /// [S-3541] [S-22971] A new view at the end of the order, empty and named "View n" or one of the prefilled ones, shown on the
+    /// display whose Views page asked for it. Within the licence ([S-1065]); a refusal says why in a notice and
     /// returns null.
     /// </summary>
-    public string? AddView(string monitorId)
+    public string? AddView(string monitorId, ViewTemplate? filled)
     {
-        if (!AllowCreate(0, 1))
+        if (!AllowCreate(filled?.Count ?? 0, 1))
         {
             return null;
         }
@@ -694,7 +694,9 @@ internal sealed partial class AppHost
             // [S-20890] A new view's arrangement is of the grid of the display it is made on, where that display has settled.
             var on = _windows.FirstOrDefault(w => w.IsAlive && string.Equals(w.Monitor.Id, monitorId, StringComparison.Ordinal));
             var made = on is { Surface.Writable: true } && ScaleScreen.Of(on.OwnMetrics) is var screen && GridBoxes.IsSane(screen.Grid) ? screen : (ScaleScreen?)null;
-            var created = ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)), made?.Grid, made?.Area);
+            var created = filled is not null
+                ? ViewTemplates.View(filled, made, on?.SizesNow.Scale ?? 1)
+                : ViewState.Create(Str.App_ViewN.Format(("n", state.Views.Count + 1)), made?.Grid, made?.Area);
             state.Views.Add(created);
             id = created.Id;
             state.ShowViewOn(monitorId, created.Id);

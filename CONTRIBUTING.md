@@ -81,7 +81,7 @@ Warnings and errors are logged to `%LOCALAPPDATA%\Themia\logs\themia.log` (rotat
 Windows Application event log; secrets are redacted before anything is written.
 
 Builds you make yourself (F5, `dotnet build`, `scripts/publish.ps1`) are unpackaged developer builds
-and unrestricted. The Store build is free for up to 20 widgets and 2 views; the one-time Pro add-on
+and unrestricted. The Store build is free for up to 20 widgets and 3 views; the one-time Pro add-on
 lifts both limits. Packaging and the manual test plan are in [docs/STORE.md](docs/STORE.md).
 
 ## Pull requests

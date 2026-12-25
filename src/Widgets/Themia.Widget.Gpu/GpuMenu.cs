@@ -18,6 +18,6 @@ internal static class GpuMenu
             menu.Lines.Add(adapter);
         }
 
-        MeterMenuLines.Span(menu, config);
+        MeterMenuLines.Add(menu, config);
     }
 }

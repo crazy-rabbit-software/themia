@@ -41,7 +41,8 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
   ([S-6020]..[S-6024]).
 - **[S-6015]** `ClockConfig.DrawsSeconds`: seconds are drawn (and asked for, [S-52]) only when they
   are on, the style is not Words and the card holds them (`ClockPlan.Seconds`). They are the clock's one part (SPEC PARTS, [S-19000]:
-  `ClockPart.Seconds`, table `ClockParts`, left out on a new clock, `"hiddenParts": ["seconds"]`).
+  `ClockPart.Seconds`, table `ClockParts`, left out on a new clock, `"hiddenParts": ["seconds"]`); their switch stands on
+  the Layout tab itself, in no card of its own ([S-19003]).
 - **[S-6016]** Any style may follow any other, in any order, with seconds on or off: the view lets go of what the last style built (the flip cards and the AM/PM caption they
   carry included) before the next one is laid, and never shows its error card for a style
   change. Covered by the Debug run `Themia.exe --check clock-style <outDir>`, which hands one live

@@ -1,3 +1,4 @@
+using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
@@ -27,6 +28,7 @@ public sealed class WeatherNowTests
         var rains = (wet ?? []).ToHashSet();
         WeatherHour[] held = [.. Enumerable.Range(hour - 1, 50).Select(h => new WeatherHour(At(h))
         {
+            Code = rains.Contains(h) ? 61 : h % 24 > 12 ? 0 : 3,
             Temperature = cold + (h % 24 / 4.0),
             FeelsLike = cold,
             Precipitation = rains.Contains(h - 1) ? 1.3 : 0,
@@ -34,7 +36,7 @@ public sealed class WeatherNowTests
             Gusts = h == 17 ? gusts : 10,
         })];
         var reading = new CurrentWeather(9.4, 7.6, 80, 14, code) { WindDirection = 225, Days = days ?? [Day(0), Day(1, 12, 5)] };
-        return new NowSky(reading, hours ? new WeatherHours(held, []) : null, TemperatureUnit.Celsius, At(hour, 40), TimeZoneInfo.Utc, locale);
+        return new NowSky(reading, hours ? new WeatherHours(held, [new(At(8, 11), At(16, 38)), new(At(8, 11, 1), At(16, 39, 1))]) : null, TemperatureUnit.Celsius, At(hour, 40), TimeZoneInfo.Utc, locale);
     }
 
     [Fact]
@@ -73,13 +75,13 @@ public sealed class WeatherNowTests
     [Fact]
     public void S21191_the_bar_says_the_sky_the_day_and_the_temperature()
     {
-        var facts = WeatherNowFacts.Of(Sky());
+        var facts = WeatherNowFacts.Of(Sky(), MeterWalk.Ruler);
         Assert.Equal(("Overcast", "9", " °C", "13° 6°"), (facts.Title, facts.Figure.Value, facts.Figure.Unit, facts.Detail!.Value));
         Assert.Null(facts.Stale);
 
         // An answer kept over midnight names no wrong day.
-        Assert.Null(WeatherNowFacts.Of(Sky(days: [Day(-1)])).Detail);
-        Assert.Equal("From 9:20 AM", WeatherNowFacts.Of(Sky(), new TimeOnly(9, 20)).Stale!.Replace('\u202f', ' '));
+        Assert.Null(WeatherNowFacts.Of(Sky(days: [Day(-1)]), MeterWalk.Ruler).Detail);
+        Assert.Equal("From 9:20 AM", WeatherNowFacts.Of(Sky(), MeterWalk.Ruler, new TimeOnly(9, 20)).Stale!.Replace('\u202f', ' '));
     }
 
     [Fact]
@@ -107,9 +109,80 @@ public sealed class WeatherNowTests
     [Fact]
     public void S21191_every_box_keeps_its_parts_apart_and_one_form_whatever_the_weather()
     {
-        MeterWalk.OneForm(_ => "#", WeatherNowFacts.Of(Sky()), WeatherNowFacts.Of(Sky(wet: [11, 12], cold: -20, days: [Day(0, -2, -14)])));
+        MeterWalk.OneForm(_ => "#", WeatherNowFacts.Of(Sky(), MeterWalk.Ruler), WeatherNowFacts.Of(Sky(wet: [11, 12], cold: -20, days: [Day(0, -2, -14)]), MeterWalk.Ruler));
 
         // Without the hours a card with no title bar says the temperature: a form of its own, again whatever the weather.
-        MeterWalk.OneForm(_ => "#", WeatherNowFacts.Of(Sky(hours: false)), WeatherNowFacts.Of(Sky(hours: false, cold: -20, days: [Day(0, -2, -14)])));
+        MeterWalk.OneForm(_ => "#", WeatherNowFacts.Of(Sky(hours: false), MeterWalk.Ruler), WeatherNowFacts.Of(Sky(hours: false, cold: -20, days: [Day(0, -2, -14)]), MeterWalk.Ruler));
+    }
+
+    private static MeterFramed Card(NowSky sky) => Assert.IsType<MeterFramed>(WeatherNowRound.Of(sky, MeterWalk.Ruler));
+
+    private static string[] Words(IEnumerable<MeterMark> marks) => [.. marks.OfType<MeterName>().Select(m => m.Text.Replace('\u202f', ' '))];
+
+    [Fact]
+    public void S21195_over_the_graph_what_it_feels_like_the_rain_the_wind_and_the_humidity()
+    {
+        var round = Card(Sky()).Lay(500, 70).Round;
+        Assert.Equal(["Feels like", "8°", "5%", "14 km/h", "80%"], Words(round));
+        Assert.Equal(3, round.OfType<MeterIcon>().Count());
+
+        // What the answer does not hold is not there, never a "--"; what has no room goes from the end.
+        var bare = Sky(days: []);
+        Assert.Equal(["Feels like", "14 km/h"], WeatherNowRound.Said(bare with { Reading = bare.Reading with { Humidity = null } }).Select(s => s.Glyph is null ? s.Name : s.Value));
+        Assert.Equal(["Feels like", "8°", "5%"], Words(Card(Sky()).Lay(176, 70).Round));
+    }
+
+    [Fact]
+    public void S21195_under_the_graph_hours_with_their_sky_and_temperature_each_at_its_bar()
+    {
+        var (graph, round) = Card(Sky(wet: [16])).Lay(276, 136);
+        Assert.Equal(["9°", "10 AM", "9°", "4 PM", "11°", "10 PM", "6°", "4 AM"], Words(round.Where(m => m.Box.Y >= graph.Y + graph.Height)));
+        var icons = round.OfType<MeterIcon>().Where(m => m.Box.Y >= graph.Y + graph.Height).ToList();
+        Assert.Equal([Glyphs.Cloudy, Glyphs.Rain, Glyphs.Moon, Glyphs.Cloudy], icons.Select(m => m.Key));
+        Assert.Equal([0, 6, 12, 18], icons.Select(m => Enumerable.Range(0, 24).Single(i => MeterPictures.From(i, 24, 276) == m.Box.X)));
+
+        // An answer from before the skies were asked for says its temperatures alone.
+        var old = Sky();
+        old = old with { Reading = old.Reading with { Code = null }, Hours = old.Hours! with { Hours = [.. old.Hours.Hours.Select(h => h with { Code = null })] } };
+        Assert.DoesNotContain(Card(old).Lay(276, 100).Round, m => m is MeterIcon && m.Box.Y > 40);
+    }
+
+    [Fact]
+    public void S21195_nothing_stands_on_the_graph_and_a_low_card_is_the_graph_alone()
+    {
+        foreach (var sky in new[] { Sky(), Sky(cold: -30, days: [Day(0, -2, -14, chance: 100)]), Sky(hours: false), Sky(locale: Locale.De) })
+        {
+            foreach (var width in new[] { 14.0, 54, 90, 126, 176, 276, 436, 900 })
+            {
+                foreach (var height in new[] { 8.0, 40, 63, 64, 79, 80, 96, 136, 176, 500 })
+                {
+                    var (graph, round) = Card(sky).Lay(width, height);
+                    var at = $"{width}x{height}";
+                    Assert.True(graph.Height >= Math.Min(height, 36) && graph.Width == width, at);
+                    Assert.All(round, m => Assert.True(m.Box.X >= 0 && m.Box.X + m.Box.Width <= width && m.Box.Y >= 0 && m.Box.Y + m.Box.Height <= height, $"{at}: {m}"));
+                    Assert.All(round, m => Assert.True(m.Box.Y + m.Box.Height <= graph.Y || m.Box.Y >= graph.Y + graph.Height, $"{at}: {m} on the graph"));
+                    for (var i = 0; i < round.Count; i++)
+                    {
+                        Assert.All(round.Skip(i + 1), other => Assert.False(
+                            round[i].Box.X < other.Box.X + other.Box.Width && other.Box.X < round[i].Box.X + round[i].Box.Width && round[i].Box.Y < other.Box.Y + other.Box.Height && other.Box.Y < round[i].Box.Y + round[i].Box.Height,
+                            $"{at}: {round[i]} over {other}"));
+                    }
+                }
+            }
+        }
+
+        Assert.Empty(Card(Sky()).Lay(276, 40).Round);
+    }
+
+    [Fact]
+    public void S21195_the_graph_in_a_frame_is_drawn_as_any_other_in_the_look_chosen()
+    {
+        var facts = WeatherNowFacts.Of(Sky(), MeterWalk.Ruler);
+        var room = MeterWalk.Room(300, 200, facts: facts);
+        var bars = Assert.Single(MeterLayout.Fit(facts, room, MeterWalk.Ruler).Parts.OfType<MeterDrawn>());
+        var line = Assert.Single(MeterLayout.Fit(facts, room with { Chart = ChartType.Line }, MeterWalk.Ruler).Parts.OfType<MeterTraced>());
+        Assert.Equal(bars.Box, line.Box);
+        Assert.Equal(WeatherNowFacts.Span, bars.Pieces.Count);
+        Assert.True(bars.Box.Y > 12 && bars.Box.Height < 100);
     }
 }

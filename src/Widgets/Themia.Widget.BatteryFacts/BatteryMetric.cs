@@ -9,6 +9,7 @@ using Themia.Core.Model;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Facts;
@@ -140,3 +141,19 @@ internal sealed partial class BatteryMetricPart(string key) : SystemMetricPart
 [JsonSerializable(typeof(BatteryChemistryConfig))]
 [JsonSerializable(typeof(BatteryManufacturerConfig))]
 internal sealed partial class BatteryFactsJsonContext : JsonSerializerContext;
+
+/// <summary>[S-22966] A kind of the family with a graph over time, and so with a type of it.</summary>
+public abstract class BatteryGraphConfig(string key) : BatteryMetricConfig(key), IGraphLook
+{
+    /// <inheritdoc />
+    public ChartType Chart { get; set; } = ChartType.Bars;
+
+    public override WidgetConfig Clone()
+    {
+        var copy = (BatteryGraphConfig)base.Clone();
+        copy.Chart = Chart;
+        return copy;
+    }
+
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. ChartLooks.Repair(this, Kind.Value)];
+}

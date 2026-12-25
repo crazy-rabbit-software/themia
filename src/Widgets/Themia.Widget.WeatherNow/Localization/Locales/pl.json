@@ -1,4 +1,8 @@
 {
   "widget.weatherCurrent.label": "Podsumowanie pogody",
-  "widgetsA.catalog.weather.description": "Pogoda tam, gdzie jesteś"
+  "widgetsA.catalog.weather.description": "Pogoda tam, gdzie jesteś",
+  "weatherNow.feelsLike": "Odczuwalna",
+  "weatherNow.wind": "Wiatr",
+  "weatherNow.humidity": "Wilgotność",
+  "weatherNow.rain": "Deszcz"
 }

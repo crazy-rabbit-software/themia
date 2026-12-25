@@ -1,9 +1,15 @@
 {
+  "$englishOnly": [
+    "settingsMenu.exportHolds",
+    "settingsMenu.importReplaces"
+  ],
   "$comment": "[S-3520]..[S-3584] The edit bar's settings: its own words.",
   "settingsMenu.gameMode": "Pause during full-screen apps",
   "settingsMenu.findLanguage": "Find a language",
   "settingsMenu.exportSettings": "Export settings",
   "settingsMenu.importSettings": "Import settings",
+  "settingsMenu.exportHolds": "Views, widgets and preferences, not accounts or notes.",
+  "settingsMenu.importReplaces": "This replaces your current settings: every view and widget, the appearance and the preferences.",
   "settingsMenu.resetAll": "Reset all settings…",
   "settingsMenu.reset": "Reset",
   "settingsMenu.exported": "Saved as {file}",

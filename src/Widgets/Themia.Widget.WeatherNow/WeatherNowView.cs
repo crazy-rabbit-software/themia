@@ -6,7 +6,11 @@ using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Cards;
+using Themia.Sdk.WinUI.Kit;
 using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.WeatherNow;
 
@@ -23,6 +27,7 @@ internal sealed partial class WeatherNowView : MeterFrameView
 
     private readonly SkyFeed<WeatherInterest, CurrentWeather> _feed;
     private readonly SkyFeed<HoursInterest, WeatherHours> _hours;
+    private readonly TextRuler _ruler = new();
     private WeatherNowConfig _config = new();
 
     /// <summary>[S-11850] A sample's fixed moment; null on the desktop.</summary>
@@ -39,6 +44,7 @@ internal sealed partial class WeatherNowView : MeterFrameView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Hours, host.Weather.Show),
             () => _config.HoursInterest(_config.TickInterval),
             Render);
+        Icons = (glyph, side) => Family.Glyph(glyph ?? Glyphs.Weather, side, ColourRole.TextPrimary);
     }
 
     /// <inheritdoc />
@@ -81,11 +87,13 @@ internal sealed partial class WeatherNowView : MeterFrameView
     {
         if (_feed.Held is not { Value: { } reading } held)
         {
+            Lead = null;
             ShowNothing(_feed.Status, Refresh);
             return;
         }
 
         var sky = new NowSky(reading, _hours.Held?.Value, _feed.Want?.Unit ?? RegionFormat.Current.Temperature, _pinned ?? DateTimeOffset.Now, TimeZoneInfo.Local, Strings.Current);
-        Show(WeatherNowFacts.Of(sky, OnlineParts.Since(held)), OnlineParts.Problems(held));
+        Lead = Family.Glyph(WeatherNowRound.Sky(sky, reading.Code, sky.Now), FamilyShape.Icon, ColourRole.TextPrimary);
+        Show(WeatherNowFacts.Of(sky, (text, step) => _ruler.Wide(text, MeterSteps.Of(step)), OnlineParts.Since(held)), OnlineParts.Problems(held));
     }
 }

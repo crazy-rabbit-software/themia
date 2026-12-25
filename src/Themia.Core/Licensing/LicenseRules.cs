@@ -102,7 +102,7 @@ public readonly record struct LicenseUsage(int Widgets, int Views)
 /// pinned by tests.
 /// <para>
 /// The limits are the original's (<c>src/license.ts</c>, <c>layout.ts</c>, <c>views.ts</c>): 10 widgets
-/// and 2 views on the free tier, every widget type available. They only ever refuse to CREATE: a copy
+/// and 3 views on the free tier, every widget type available. They only ever refuse to CREATE: a copy
 /// that is over them (Pro lapsed, an import, a profile from a developer build) keeps everything it
 /// has, and moving, editing or deleting is never refused.
 /// </para>
@@ -113,7 +113,7 @@ public static class LicenseRules
     public const int FreeWidgetLimit = 20;
 
     /// <summary>Views the free tier may hold.</summary>
-    public const int FreeViewLimit = 2;
+    public const int FreeViewLimit = 3;
 
     /// <summary>
     /// [S-1066] How long a Pro confirmation carries the copy while the Store cannot be asked — the

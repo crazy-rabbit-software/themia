@@ -9,10 +9,12 @@ using Windows.Foundation;
 
 namespace Themia.Sdk.WinUI.Readings;
 
-/// <summary>[S-22604] The bars <see cref="MeterBars"/> lays, drawn in their field of the card: one shape a tone.</summary>
+/// <summary>[S-22604] The bars <see cref="MeterBars"/> lays, drawn in their field of the card: one shape a tone; [S-22966] or the area or the line in their place.</summary>
 internal sealed partial class MeterBarsView : Panel
 {
     private readonly Dictionary<MeterTone, DrawnPath> _shapes = [];
+    private readonly MeterTraceView _trace = new();
+    private ChartType _chart;
     private MeterFacts? _facts;
     private bool _bare;
     private MeterField _field;
@@ -25,19 +27,22 @@ internal sealed partial class MeterBarsView : Panel
         foreach (var tone in Enum.GetValues<MeterTone>())
         {
             var shape = new DrawnPath();
-            shape.Shape.Fill = Family.Brush(tone switch { MeterTone.Second => ColourRole.AccentSecond, MeterTone.Missed or MeterTone.Critical => ColourRole.Critical, MeterTone.Caution => ColourRole.Caution, _ => ColourRole.Accent });
+            shape.Shape.Fill = Family.Brush(MeterBars.RoleOf(tone));
             _shapes[tone] = shape;
             Children.Add(shape.Shape);
         }
+
+        Children.Add(_trace);
     }
 
+    /// <param name="chart">How a history is drawn.</param>
     /// <param name="bare">Whether no card is under it (Transparent).</param>
     /// <param name="field">Where the bars stand on the card.</param>
-    public void Show(MeterFacts? facts, bool bare, MeterField field)
+    public void Show(MeterFacts? facts, ChartType chart, bool bare, MeterField field)
     {
-        if (!ReferenceEquals(facts, _facts) || bare != _bare || field != _field)
+        if (!ReferenceEquals(facts, _facts) || chart != _chart || bare != _bare || field != _field)
         {
-            (_facts, _bare, _field, _drawn) = (facts, bare, field, default);
+            (_facts, _chart, _bare, _field, _drawn) = (facts, chart, bare, field, default);
             InvalidateArrange();
         }
     }
@@ -62,7 +67,7 @@ internal sealed partial class MeterBarsView : Panel
 
         foreach (var part in Children)
         {
-            part.Arrange(new Rect(0, 0, finalSize.Width, finalSize.Height));
+            part.Arrange(ReferenceEquals(part, _trace) ? new Rect(_field.Side, _field.Top, finalSize.Width, finalSize.Height) : new Rect(0, 0, finalSize.Width, finalSize.Height));
         }
 
         return finalSize;
@@ -70,7 +75,10 @@ internal sealed partial class MeterBarsView : Panel
 
     private void Draw(double width, double height)
     {
-        var bars = _facts is not { } facts ? [] : MeterBars.Of(facts, Math.Max(0, width - (2 * _field.Side)), Math.Max(0, height - _field.Top - _field.Bottom));
+        var (wide, high) = (Math.Max(0, width - (2 * _field.Side)), Math.Max(0, height - _field.Top - _field.Bottom));
+        var traced = _chart != ChartType.Bars && _facts is { } read && MeterTraces.Draws(read);
+        _trace.Show(traced ? MeterTraces.Of(_facts!, _chart, wide, high) : MeterTrace.None, _bare);
+        var bars = traced || _facts is not { } facts ? [] : MeterBars.Of(facts, wide, high);
         foreach (var (tone, shape) in _shapes)
         {
             var outline = new StringBuilder();

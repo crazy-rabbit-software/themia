@@ -2,6 +2,7 @@ using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Kit;
 
 namespace Themia.Core.Model;
 
@@ -9,8 +10,11 @@ namespace Themia.Core.Model;
 /// [S-11100] The weather now and in the coming hours, from open-meteo: one look for every size ([S-21190]), no Style and no Item choice; what it
 /// remembers beside its place is its title bar.
 /// </summary>
-public sealed class WeatherNowConfig : WeatherConfig, IInterests, IHeaded
+public sealed class WeatherNowConfig : WeatherConfig, IInterests, IHeaded, IGraphLook
 {
+    /// <summary>[S-22966] How its graph is drawn: bars, an area or a line.</summary>
+    public ChartType Chart { get; set; } = ChartType.Bars;
+
     /// <summary>[S-21190] Its title bar: where it stands, its title once renamed.</summary>
     public HeadConfig Head { get; set; } = new();
 
@@ -41,11 +45,11 @@ public sealed class WeatherNowConfig : WeatherConfig, IInterests, IHeaded
         => WebInput.AreCoordinates(Latitude, Longitude) ? new HoursInterest(Latitude!.Value, Longitude!.Value, interval) : null;
 
     /// <summary>[S-21190] A title bar that is missing or rolled up against its own setting is put right.</summary>
-    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. RollUps.Repair(this, "weatherNow")];
+    public override IReadOnlyList<string> Repair() => [.. base.Repair(), .. RollUps.Repair(this, "weatherNow"), .. ChartLooks.Repair(this, "weatherNow")];
 
     public override WidgetConfig Clone()
     {
-        var copy = new WeatherNowConfig { Head = Head.Clone() };
+        var copy = new WeatherNowConfig { Head = Head.Clone(), Chart = Chart };
         CopyTo(copy);
         return copy;
     }

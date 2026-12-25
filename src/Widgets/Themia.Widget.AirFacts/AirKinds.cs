@@ -103,13 +103,13 @@ public sealed class AirRagweedModule() : AirMetricModule("Ragweed");
 
 public sealed class AirIndexConfig() : AirMetricConfig("Index");
 
-public sealed class AirPm25Config() : AirMetricConfig("Pm25");
+public sealed class AirPm25Config() : AirGraphConfig("Pm25");
 
 public sealed class AirPollenConfig() : AirMetricConfig("Pollen");
 
-public sealed class AirPm10Config() : AirMetricConfig("Pm10");
+public sealed class AirPm10Config() : AirGraphConfig("Pm10");
 
-public sealed class AirOzoneConfig() : AirMetricConfig("Ozone");
+public sealed class AirOzoneConfig() : AirGraphConfig("Ozone");
 
 public sealed class AirAlderConfig() : AirMetricConfig("Alder");
 

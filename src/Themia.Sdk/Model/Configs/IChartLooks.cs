@@ -26,24 +26,39 @@ public interface IChartLooks
     bool OffersDetail { get; }
 }
 
+/// <summary>
+/// [S-22966] The graph every widget with a course over time has (WR-198): bars, an area or a line, bars on a new one. A config adds
+/// <see cref="IChartLooks.Chart"/>, its copy and its repair, and says when it draws the graph at all.
+/// </summary>
+public interface IGraphLook : IChartLooks, IOffersShared
+{
+    /// <summary>Whether the graph is what it draws now: the type is its setting only then.</summary>
+    bool DrawsGraph => true;
+
+    /// <summary>Nothing is written in the graph (WR-187).</summary>
+    ChartDetail IChartLooks.Detail
+    {
+        get => ChartDetail.Simple;
+        set { }
+    }
+
+    IReadOnlyList<ChartType> IChartLooks.ChartTypes => ChartLooks.Graphs;
+
+    ChartType IChartLooks.DefaultChart => ChartType.Bars;
+
+    bool IChartLooks.OffersDetail => false;
+
+    bool IOffersShared.Offers(string key) => key != SharedSettings.ChartType.Key || DrawsGraph;
+}
+
 /// <summary>[S-6752] The rules over <see cref="IChartLooks"/>: the type drawn and the repair of one a kind does not offer.</summary>
 public static class ChartLooks
 {
-    /// <summary>The histories' types: the line with its wash (their look until now) or alone.</summary>
-    public static IReadOnlyList<ChartType> Lines { get; } = [ChartType.Area, ChartType.Line];
+    /// <summary>[S-22966] A graph's types (WR-198), the page's order; candles come before them where there are periods with an open, a high, a low and a close.</summary>
+    public static IReadOnlyList<ChartType> Graphs { get; } = [ChartType.Bars, ChartType.Area, ChartType.Line];
 
-    /// <summary>A price's types: the histories' and the candles.</summary>
-    public static IReadOnlyList<ChartType> Prices { get; } = [ChartType.Area, ChartType.Line, ChartType.Candles];
-
-    /// <summary>The weather graphs' types: the line with its wash, the line alone, or a column per hour.</summary>
-    public static IReadOnlyList<ChartType> Hours { get; } = [ChartType.Area, ChartType.Line, ChartType.Bars];
-
-    /// <summary>
-    /// [S-17720] An item's graph's types (owner, 2026-12-08: "there should also be different graph types for the graph versions
-    /// of the base widget. like bar graph, candlestick, filled area and the line one."): the filled area (the graph until now),
-    /// the line alone, a column per slot, or candles (a price's real periods; a reading's made of its samples).
-    /// </summary>
-    public static IReadOnlyList<ChartType> Graphs { get; } = [ChartType.Area, ChartType.Line, ChartType.Bars, ChartType.Candles];
+    /// <summary>[S-22966] What <paramref name="config"/>'s graph is drawn as; bars for one that has no choice.</summary>
+    public static ChartType Drawn(WidgetConfig? config) => config is IGraphLook looks ? Effective(looks) : ChartType.Bars;
 
     /// <summary>The type drawn: the chosen one when the kind offers it, else the kind's own.</summary>
     public static ChartType Effective(IChartLooks looks)

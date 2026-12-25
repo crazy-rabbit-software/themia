@@ -182,7 +182,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
     }
 
     /// <summary>[S-1500] The widgets' one confirmation, beside the widget.</summary>
-    private Task<bool> AskToClearAsync() => ConfirmFlyout.AskAsync(
+    private Task<bool> AskToClearAsync() => ConfirmDialog.AskAsync(
         this,
         ClipboardStr.WidgetsA_Clipboard_ClearConfirm_Title.Text(),
         Str.Common_Clear.Text(),

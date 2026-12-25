@@ -1,7 +1,7 @@
 namespace Themia.Core.Settings;
 
 /// <summary>
-/// [S-2351] One line of text or one question asked **in place** (owner, 2026-11-20: "fence name setting opens a new
+/// [S-2351] One line of text asked **in place** (owner, 2026-11-20: "fence name setting opens a new
 /// subpage where i can enter the name, this should be a section not an own page. this type of settings component should
 /// not exist anywhere in themia settings"): the section a page has open, named by the key of what asked it (an asking
 /// row's, or a tool's at a card's head), and the rules it keeps. Its card opens it as its one inner level; no page of its
@@ -76,18 +76,6 @@ public sealed class AskInPlace
 
         Open = null;
         return new AskAnswer(true, text, null);
-    }
-
-    /// <summary>A question's answer (its action): it closes; true where it was the one open, so only then is anything done.</summary>
-    public bool Answer(string key)
-    {
-        if (!IsOpen(key))
-        {
-            return false;
-        }
-
-        Open = null;
-        return true;
     }
 }
 

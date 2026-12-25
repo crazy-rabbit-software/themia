@@ -42,7 +42,7 @@ public sealed class StateFileShapeTests
             Name = "Home",
             Icon = "\uE80F",
             Color = "#336699",
-            DesktopIcons = ViewDesktopIcons.Chosen,
+            NewIcons = NewDesktopIcons.Unplaced,
         };
         home.Design.MadeOn(new GridSpace(200, 100));
         home.Add(clock);

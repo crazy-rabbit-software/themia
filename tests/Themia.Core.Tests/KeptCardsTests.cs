@@ -97,21 +97,12 @@ public sealed class KeptCardsTests
         // Opening, typing in or closing the fence's name draws the fence's card alone, never the page whole.
         string[] fence = ["fence", "fence/name"];
         var closed = KeptCards.Of(fence, false, Marks());
-        var opened = KeptCards.Of(fence, false, Marks(asked: new PageAsked("fence/name", null, null)));
-        var typed = KeptCards.Of(fence, false, Marks(asked: new PageAsked("fence/name", null, "Work")));
+        var opened = KeptCards.Of(fence, false, Marks(asked: new PageAsked("fence/name", null)));
+        var typed = KeptCards.Of(fence, false, Marks(asked: new PageAsked("fence/name", "Work")));
 
         Assert.NotEqual(closed, opened);
         Assert.NotEqual(opened, typed);
-        Assert.Equal(typed, KeptCards.Of(fence, false, Marks(asked: new PageAsked("fence/name", null, "Work"))));
-        Assert.NotEqual(opened, KeptCards.Of(fence, false, Marks(asked: new PageAsked("fence/name", "Replace your look?", null))));
-        Assert.Equal(KeptCards.Of(Theme, false, Marks()), KeptCards.Of(Theme, false, Marks(asked: new PageAsked("fence/name", null, "Work"))));
-    }
-
-    [Fact]
-    public void S2351_a_tools_question_is_its_cards()
-    {
-        // A tool that asks first (a view's Delete) is keyed by the tool: its card holds the tool's key among its rows'.
-        string[] view = ["views/home", "views/home#delete"];
-        Assert.NotEqual(KeptCards.Of(view, false, Marks()), KeptCards.Of(view, false, Marks(asked: new PageAsked("views/home#delete", null, null))));
+        Assert.Equal(typed, KeptCards.Of(fence, false, Marks(asked: new PageAsked("fence/name", "Work"))));
+        Assert.Equal(KeptCards.Of(Theme, false, Marks()), KeptCards.Of(Theme, false, Marks(asked: new PageAsked("fence/name", "Work"))));
     }
 }

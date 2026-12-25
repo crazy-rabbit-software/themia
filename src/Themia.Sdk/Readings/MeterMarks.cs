@@ -38,6 +38,18 @@ public sealed record MeterTarget(GraphBox Box, string Key, string Tip) : MeterMa
 /// </summary>
 public sealed record MeterMarks(Func<double, double, IReadOnlyList<MeterMark>> Lay) : MeterPicture;
 
+/// <summary>
+/// [S-22967] A graph of bars with words and icons over and under it, never on it (WR-187): the graph is drawn as every other is, in the look the
+/// user chose, in the box <paramref name="Lay"/> leaves it. Pure.
+/// </summary>
+/// <param name="Graph">The bars.</param>
+/// <param name="Lay">For a field so wide and so high: the graph's box in it, and what stands round that.</param>
+public sealed record MeterFramed(MeterColumns Graph, Func<double, double, (GraphBox Graph, IReadOnlyList<MeterMark> Round)> Lay) : MeterPicture
+{
+    /// <summary>What stands round the graph, as marks of its own.</summary>
+    public MeterMarks Round { get; } = new((width, height) => Lay(width, height).Round);
+}
+
 /// <summary>[S-22690] The sizes every picture's marks have, so a bar, a square and a segment are alike in every widget. Pure.</summary>
 public static class MeterMarkLayout
 {

@@ -1,4 +1,4 @@
-﻿namespace Themia.Core.Model;
+namespace Themia.Core.Model;
 
 /// <summary>
 /// The operations on the list of views: duplicate, reorder, delete, and the Ctrl+number shortcut.
@@ -27,7 +27,7 @@ public static class ViewOps
         var copy = ViewState.Create($"{source.Name} (Copy)");
         copy.Icon = source.Icon;
         copy.Color = source.Color;
-        copy.DesktopIcons = source.DesktopIcons;
+        copy.NewIcons = source.NewIcons;
 
         // [S-19612] Every widget under a fresh id, then the arrangement copied whole through the old ids' new ones: its grid,
         // each box and the drawing order.

@@ -23,7 +23,7 @@ public sealed class ChartLooksTests
         ["stock"] = ChartType.Candles,
     };
 
-    /// <summary>The graph kinds; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>
+    /// <summary>[S-22966] The graph kinds: every one but those above starts as bars; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>
     private static IEnumerable<(string Kind, IChartLooks Looks)> Graphs()
         => ModuleRegistry.Widgets
             .Where(m => m is not Themia.Sdk.WinUI.MetricModule)
@@ -34,11 +34,12 @@ public sealed class ChartLooksTests
     [Fact]
     public void S6752_every_graph_kind_starts_in_its_look_until_now_and_simple()
     {
-        Assert.Equal(Before.Keys.Order(StringComparer.Ordinal), Graphs().Select(g => g.Kind).Order(StringComparer.Ordinal));
+        Assert.Superset(Before.Keys.ToHashSet(), Graphs().Select(g => g.Kind).ToHashSet());
         foreach (var (kind, looks) in Graphs())
         {
-            Assert.Equal(Before[kind], looks.Chart);
-            Assert.Equal(Before[kind], looks.DefaultChart);
+            var first = Before.GetValueOrDefault(kind, ChartType.Bars);
+            Assert.Equal(first, looks.Chart);
+            Assert.Equal(first, looks.DefaultChart);
             Assert.Contains(looks.DefaultChart, looks.ChartTypes);
             Assert.Equal(ChartDetail.Simple, looks.Detail);
             Assert.Empty(ChartLooks.Repair(looks, kind));
@@ -46,14 +47,14 @@ public sealed class ChartLooksTests
     }
 
     [Fact]
-    public void S17720_an_items_graph_offers_the_area_the_line_the_bars_and_the_candles()
+    public void S22966_every_graph_offers_the_bars_the_area_and_the_line_and_the_stock_candles()
     {
         // Owner, 2026-12-08: "there should also be different graph types for the graph versions of the base widget. like bar
         // graph, candlestick, filled area and the line one."
         // The stock stands on the meters' card ([S-17702]): bars, the area and candles.
         foreach (var (kind, looks) in Graphs())
         {
-            Assert.Equal(kind == "stock" ? [ChartType.Candles, ChartType.Bars, ChartType.Area] : ChartLooks.Graphs, looks.ChartTypes);
+            Assert.Equal(kind == "stock" ? [ChartType.Candles, ChartType.Bars, ChartType.Area, ChartType.Line] : ChartLooks.Graphs, looks.ChartTypes);
         }
     }
 

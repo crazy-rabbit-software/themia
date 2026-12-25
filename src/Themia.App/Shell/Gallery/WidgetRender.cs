@@ -298,7 +298,6 @@ internal static class WidgetRender
 
             // [S-1500] A confirmation a state opens is drawn inside this window, as a popup of
             // its own window does not render to a bitmap. Set before any view builds one.
-            ConfirmFlyout.RenderInWindow = true;
 
             // [S-2500] The render's own hub: the system widgets read through it as on the desktop.
             // [S-1931] --machine sample: they read the sample machine instead of this PC. [S-15744] So does a system kind's

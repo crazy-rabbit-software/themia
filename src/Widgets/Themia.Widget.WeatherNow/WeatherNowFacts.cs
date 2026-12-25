@@ -14,6 +14,9 @@ public sealed record NowSky(CurrentWeather Reading, WeatherHours? Hours, Tempera
     public ForecastDay? Today => Reading.Days.FirstOrDefault(d => d.Day == DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Now, Zone).DateTime));
 }
 
+/// <summary>One of the coming hours: its temperature in the card's unit, its sky, and whether rain or snow falls in it.</summary>
+public readonly record struct NowHour(DateTimeOffset At, double? Temperature, int? Code, bool Wet);
+
 /// <summary>[S-21191] [S-21192] The weather now as the meters' facts: the sky, the day's high and low and the temperature in the title bar, the coming hours as bars. Pure.</summary>
 public static class WeatherNowFacts
 {
@@ -23,10 +26,12 @@ public static class WeatherNowFacts
     /// <summary>What the title bar calls the card: the sky, in words, then in one.</summary>
     public static IReadOnlyList<string> Titles(Locale locale, int? code) => [.. new[] { WeatherReport.Describe(locale, code), WeatherWords.Brief(locale, code) }.Distinct()];
 
+    /// <param name="ruler">How wide a text is drawn: what stands round the graph is there whole or not at all.</param>
     /// <param name="stale">Since when an old reading holds; null: it is a new one.</param>
-    public static MeterFacts Of(NowSky sky, TimeOnly? stale = null)
+    public static MeterFacts Of(NowSky sky, MeterRuler ruler, TimeOnly? stale = null)
     {
         ArgumentNullException.ThrowIfNull(sky);
+        ArgumentNullException.ThrowIfNull(ruler);
         var (locale, reading) = (sky.Locale, sky.Reading);
         var titles = Titles(locale, reading.Code);
         var (number, unit) = WeatherReport.TemperatureParts(reading.Temperature, sky.Unit);
@@ -36,15 +41,22 @@ public static class WeatherNowFacts
             ShortTitles = [.. titles.Skip(1)],
             Role = stale is null ? ColourRole.TextPrimary : ColourRole.TextTertiary,
             Detail = day is null ? null : new MeterWord(day, Held: "-88° -88°"),
-            Picture = Bars(sky),
+            Picture = WeatherNowRound.Of(sky, ruler),
             Stale = stale is { } at ? AnswerSay.From(locale, at) : null,
             StaleShort = stale is { } then ? LocaleFormat.Time(locale, then) : string.Empty,
-            Tooltip = $"{titles[0]}, {number} {unit}{(day is null ? string.Empty : $"\n{day}")}",
+            Tooltip = $"{titles[0]}, {number} {unit}{(day is null ? string.Empty : $"\n{day}")}\n{string.Join('\n', WeatherNowRound.Said(sky).Select(s => $"{s.Name} {s.Value}"))}",
         };
     }
 
     /// <summary>A bar an hour from the one under way, as high as its temperature; one with rain or snow in it in the accent, a dry one neutral.</summary>
     public static MeterColumns Bars(NowSky sky)
+    {
+        ArgumentNullException.ThrowIfNull(sky);
+        return MeterColumns.Apart([.. Ahead(sky).Select(h => new MeterColumn(h.Temperature ?? double.NaN, h.Wet ? ColourRole.Accent : ColourRole.TextTertiary))]) is { Empty: false } bars ? bars : MeterColumns.Awaited;
+    }
+
+    /// <summary>The coming hours, the one under way first, as the reading says it; none where they are not held or none of them is now.</summary>
+    public static IReadOnlyList<NowHour> Ahead(NowSky sky)
     {
         ArgumentNullException.ThrowIfNull(sky);
         var held = sky.Hours?.Hours ?? [];
@@ -56,18 +68,18 @@ public static class WeatherNowFacts
 
         if (from < 0 || sky.Now - held[from].At >= TimeSpan.FromHours(1))
         {
-            return MeterColumns.Awaited;
+            return [];
         }
 
         // What fell in an hour is stamped at its end: the rain of a bar is the next hour's.
-        List<MeterColumn> bars = [];
+        List<NowHour> ahead = [];
         for (var i = from; i < Math.Min(from + Span, held.Count); i++)
         {
-            var value = (i == from ? sky.Reading.Temperature : null) ?? WeatherWords.In(sky.Unit, held[i].Temperature) ?? double.NaN;
+            var value = (i == from ? sky.Reading.Temperature : null) ?? WeatherWords.In(sky.Unit, held[i].Temperature);
             var wet = i + 1 < held.Count && WeatherWords.IsWet(held[i + 1]);
-            bars.Add(new(value, wet ? ColourRole.Accent : ColourRole.TextTertiary));
+            ahead.Add(new(held[i].At, value, i == from ? sky.Reading.Code : held[i].Code, wet));
         }
 
-        return MeterColumns.Apart(bars);
+        return ahead;
     }
 }

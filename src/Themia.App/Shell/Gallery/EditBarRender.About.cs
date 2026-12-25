@@ -58,20 +58,6 @@ internal static partial class EditBarRender
         done.Outcomes.Say(SettingsMenu.Keys.BackupImport, new MenuOutcome(Str.SettingsMenu_Imported.Format(("backup", "state.before-import-20261025-104200.json"))));
         done.Outcomes.Say(SettingsMenu.Keys.BackupReset, new MenuOutcome(Str.Shell_Transfer_NotAllowed.Text(), Failed: true));
         await SettingsShot(screen, outDir, theme, "general-backup-done", done, b).ConfigureAwait(true);
-
-        // [S-3577] The question an import asks, over a made-up file: a view renamed, one added, the look changed.
-        var asking = new RenderSettingsHost();
-        var incoming = SettingsTransfer.Read(SettingsTransfer.Serialize(asking.State), "render").State!;
-        incoming.Views[0].Name = "Desk";
-        incoming.Views[1].Remove(incoming.Views[1].Widgets[0].Id);
-        incoming.Views.Add(ViewState.Create("Evening"));
-        incoming.Design.CornerRadiusPx = 4;
-        incoming.Design.Theme = AppTheme.Light;
-        var preview = SettingsTransfer.Compare(asking.State, incoming, [], ["\\\\.\\DISPLAY1"]);
-        await SettingsShot(screen, outDir, theme, "general-backup-import", asking, b, view =>
-            asking.Confirm(SettingsMenu.Keys.BackupImport, SettingsMenu.ImportQuestion(preview, "state.json", "state.before-import-20261025-104200.json", () => { }))).ConfigureAwait(true);
-
-        await SettingsShot(screen, outDir, theme, "general-backup-reset", new RenderSettingsHost(), b, view => Click(view, SettingsMenu.Keys.BackupReset)).ConfigureAwait(true);
     }
 
     private static async Task AboutShots(Grid screen, string outDir, string theme)

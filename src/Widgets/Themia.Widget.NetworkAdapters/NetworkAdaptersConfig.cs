@@ -12,8 +12,13 @@ namespace Themia.Widget.NetworkAdapters;
 /// [S-17472] [S-17473] What one adapter list remembers: the device list's one config shape ([S-16636]: the adapters hidden and
 /// the user's order by their ids, the parts and their order) on every list's layout ([S-19925]). Every property is stored; copy each in <see cref="Clone"/>.
 /// </summary>
-public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemListLayout, IHeaded, IItemChoice
+public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemListLayout, IHeaded, IItemChoice, IGraphLook
 {
+    /// <summary>[S-22966] How each adapter's graph is drawn: bars, an area or a line.</summary>
+    public ChartType Chart { get; set; } = ChartType.Bars;
+
+    bool IGraphLook.DrawsGraph => Charts;
+
     /// <summary>[S-18649] Its tiles' widest value (WR-51): a download rate, "1023 MB/s".</summary>
     Themia.Sdk.Kit.ReadoutText? Themia.Sdk.Bases.ITileValue.TileWidest(Themia.Core.Localization.Locale locale) => Themia.Sdk.Bases.TileValues.Rate(locale);
 
@@ -77,12 +82,14 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
         var notes = new List<string>(ListLayouts.Repair(this, Kind.Value, ItemDensity.Dense));
         Hidden = ItemOrder.Repaired(Hidden, Kind.Value, "hidden", notes);
         Order = ItemOrder.Repaired(Order, Kind.Value, "order", notes);
+        notes.AddRange(ChartLooks.Repair(this, Kind.Value));
         return notes;
     }
 
     public override WidgetConfig Clone() => new NetworkAdaptersConfig
     {
         Head = Head.Clone(),
+        Chart = Chart,
         Hidden = [.. Hidden],
         Order = [.. Order],
         HiddenParts = [.. HiddenParts],

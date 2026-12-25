@@ -182,11 +182,11 @@ public static partial class SettingsMenu
             lines.Add(Provider(host, provider));
         }
 
-        foreach (var (form, text, glyph) in new[]
+        foreach (var (form, text, glyph, services) in new[]
         {
-            (host.Menu.Imap, Str.Shell_Accounts_MenuImap, Glyphs.Mail),
-            (host.Menu.CalDav, Str.Shell_Accounts_MenuCalDav, Glyphs.Calendar),
-            (host.Menu.CardDav, Str.Shell_Accounts_MenuCardDav, Glyphs.Contact),
+            (host.Menu.Imap, Str.Shell_Accounts_MenuImap, Glyphs.Mail, ServiceMarks.Mail),
+            (host.Menu.CalDav, Str.Shell_Accounts_MenuCalDav, Glyphs.Calendar, ServiceMarks.Dav),
+            (host.Menu.CardDav, Str.Shell_Accounts_MenuCardDav, Glyphs.Contact, ServiceMarks.Dav),
         })
         {
             if (!ProviderCatalog.Of(form.Provider).Offered)
@@ -199,6 +199,7 @@ public static partial class SettingsMenu
             {
                 Card = true,
                 Caption = Brings(form.Provider),
+                Services = services,
             });
         }
 

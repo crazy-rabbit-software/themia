@@ -3,6 +3,7 @@ using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -26,7 +27,7 @@ public sealed class OneDesignMetersTests
         var fixture = Fixture();
         var now = $"\"kind\": \"{kind}\",\n            \"style\": \"bars\",\n            \"";
         Assert.Contains(now, fixture.ReplaceLineEndings("\n"), StringComparison.Ordinal);
-        var old = fixture.ReplaceLineEndings("\n").Replace(now, $"\"kind\": \"{kind}\",\n            \"style\": \"{style}\",\n            \"chart\": \"Candles\",\n            \"", StringComparison.Ordinal);
+        var old = fixture.ReplaceLineEndings("\n").Replace(now, $"\"kind\": \"{kind}\",\n            \"style\": \"{style}\",\n            \"", StringComparison.Ordinal);
 
         var before = StateDocument.Parse(fixture);
         var parsed = StateDocument.Parse(old);
@@ -34,11 +35,10 @@ public sealed class OneDesignMetersTests
         // Every widget is there, the card's own settings with it.
         Assert.Equal(before.State!.Views.Sum(v => v.Widgets.Count), parsed.State!.Views.Sum(v => v.Widgets.Count));
         var config = Assert.Single(parsed.State.Views.SelectMany(v => v.Widgets), w => w.Kind.Value == kind).Config;
-        Assert.False(config is IChartLooks);
+        Assert.Equal(ChartType.Bars, Assert.IsAssignableFrom<IChartLooks>(config).Chart);
         Assert.Equal(MeterStyle.Bars, Assert.IsAssignableFrom<IMeterStyle>(config).Style);
 
         var said = parsed.Repairs.Except(before.Repairs).ToList();
-        Assert.Contains(said, r => r.Contains("dropped the unknown config key 'chart'", StringComparison.Ordinal));
         Assert.Contains(said, r => r.Contains("style", StringComparison.OrdinalIgnoreCase));
     }
 

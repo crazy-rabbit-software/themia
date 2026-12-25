@@ -87,7 +87,6 @@ internal static class FamilyCheckRender
         var window = harness.MakeWindow("Themia family check", new Grid { Children = { page } });
         UiLanguage.ApplyLanguageOnly(page);
         window.Show(width, height);
-        ConfirmFlyout.RenderInWindow = true;
         harness.UseServices(sampleMachine: false);
         var host = harness.CardHost();
 

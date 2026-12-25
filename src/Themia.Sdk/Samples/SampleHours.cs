@@ -76,6 +76,7 @@ public static class SampleHours
             var rain = summer ? SummerRain(local, d) : Rain(local, d);
             hours.Add(new WeatherHour(at)
             {
+                Code = summer ? (rain > 0 ? 95 : 0) : rain > 0 ? 61 : local.Hour is >= 13 and < 21 ? 2 : 3,
                 Temperature = Math.Round(temperature, 1),
                 FeelsLike = Math.Round(summer ? temperature + 1.8 : temperature - 2.1, 1),
                 Precipitation = rain,
