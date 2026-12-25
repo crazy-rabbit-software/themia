@@ -27,9 +27,10 @@ public sealed partial class LevelBar : Grid
     private readonly TextRuler _ruler = new();
     private readonly Body _body;
     private readonly Button _button;
+    private readonly FontIcon _icon = Family.Glyph(string.Empty, FamilyShape.Icon, ColourRole.TextPrimary);
     private readonly Func<IReadOnlyList<string>> _titles;
     private HeadConfig _head = new();
-    private LevelTold _told = new(string.Empty, [], 0);
+    private LevelTold _told = new(string.Empty, [], 0) { Glyph = string.Empty };
     private WidgetArea _area;
     private double _band;
     private bool _bare;
@@ -196,11 +197,17 @@ public sealed partial class LevelBar : Grid
         protected override void Lay(double width, double height)
         {
             var told = owner._told;
-            var face = LevelLayout.Fit(new MeterRoom(width, height + owner._band, owner._band, owner._head.Place != HeadPlace.Hidden, owner._bare), told.Button is not null);
+            var face = LevelLayout.Fit(new MeterRoom(width, height + owner._band, owner._band, owner._head.Place != HeadPlace.Hidden, owner._bare), told.Press is not null);
             owner._bar.Show(told.Share, told.Drags, $"{owner._titles()[0]} {told.Says}", told.Quiet ? ColourRole.TextTertiary : ColourRole.Accent);
             Put(owner._bar, face.Bar);
-            if (told.Button is not { } button)
+            if (told.Press is not { } press)
             {
+                if (face.Lead.Width > 0)
+                {
+                    owner._icon.Glyph = told.Glyph;
+                    Put(owner._icon, face.Lead);
+                }
+
                 return;
             }
 
@@ -210,11 +217,11 @@ public sealed partial class LevelBar : Grid
                 owner.Plate();
             }
 
-            CardParts.Look(owner._button, button.Glyph, button.Name);
-            (owner._button.Width, owner._button.Height) = (face.Button.Width, face.Button.Height);
-            var round = Math.Min(face.Button.Height / 2, FamilySpace.S2);
+            CardParts.Look(owner._button, told.Glyph, press);
+            (owner._button.Width, owner._button.Height) = (face.Lead.Width, face.Lead.Height);
+            var round = Math.Min(face.Lead.Height / 2, FamilySpace.S2);
             owner._button.CornerRadius = new CornerRadius(round);
-            Put(owner._button, face.Button);
+            Put(owner._button, face.Lead);
         }
     }
 }

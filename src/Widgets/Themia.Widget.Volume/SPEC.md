@@ -18,7 +18,7 @@ it says and how far its bar is, pure), `VolumeView.cs` (the SDK's `LevelBar` und
 - **[S-21013]** **In the system widgets' style** (WR-195, root [S-22840], Brightness's pair): the title bar says "Volume" and "62%" at its end,
   the body is the mute and the one thick bar, which is dragged. A new one is 300 x 60; a larger one is the same one larger, with nothing more
   on it: the output, the list of outputs and the apps that play are Windows' page's and the Mixer's. Muted the title bar says "Muted" and the bar
-  stands grey at the level it goes back to; dragged, it is heard again. Without "Allow changes" the bar is only read and there is no button.
+  stands grey at the level it goes back to; dragged, it is heard again. Without "Allow changes" the bar is only read and the speaker is an icon, no button ([S-22965]).
   With the title bar hidden the bar and its button have the card. A saved `style` is no property any more and is passed over. Tests
   `VolumeCardTests.S21013_`.
 - [S-21014] (the outputs as rows) and [S-21015] (what is playing) retired by [S-21013]: a level's card says its level.

@@ -6630,6 +6630,9 @@ files: `Themia.Sdk/Cards/` (the rules, pure) and `Themia.Sdk.WinUI/Cards/` (thei
   stands before it: on a plate as high as the bar and at most 44 wide where the bar is 22 high or more, else its glyph alone, and none where the bar would be shorter than 40. A silenced level's bar is grey. A larger
   card is the same one larger, nothing more is said in it. Nothing to set is the message base ([S-18670]) in place of the bar. A reading never moves a held bar. Tests `LevelLayoutTests`,
   `VolumeCardTests`, `BrightnessCardTests`.
+- **[S-22965]** **A level shows the icon of what it changes** (WR-195, `LevelTold.Glyph`): the sun before Brightness's bar, the speaker before Volume's, at every size, on the title bar's inset and centred on
+  the bar. Where pressing it does something (`LevelTold.Press`: the mute) it is the button of [S-22840], else an icon without a plate, the volume's too when changes are not allowed. New cards of
+  both have their icons and bars under each other. A plate that would leave the bar shorter than 40 gives way to the glyph alone; only where the bar would still be shorter is there none. Tests `LevelLayoutTests.S22965_`, `BrightnessCardTests`, `VolumeCardTests`.
 - [S-21007] (a level's card in five forms, `LevelCard`) retired by [S-22840].
 - **[S-21008]** **It is drawn as planned** (`CardTexts`): a view stands the texts in the plan's boxes and reads nothing.
 - **[S-21580]** **A card's small table** (`CardTable`, `CardTableView`; tests `CardTableTests`): rows 30 high with their texts in columns, 12 in at both

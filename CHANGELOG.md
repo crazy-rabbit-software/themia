@@ -54,7 +54,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A quote shows who said it in the title bar, and the quote fills the card. It no longer lists the quotes to come.
 - In a text, the first line is the title bar and the rest fills the card.
 - A header is as large as other title bars and grows with its card's height. An icon fills its card.
-- Volume, brightness, the mixer, the audio visualizer, the gallery and the video stream look like the system widgets: a title bar you can move or hide, one thick bar to drag, and nothing on top of a picture or graph.
+- Volume, brightness, the mixer, the audio visualizer, the gallery and the video stream look like the system widgets: a title bar you can move or hide, one thick bar to drag with the icon of what it changes, and nothing on top of a picture or graph.
 - The calendars look like the system widgets: the title bar says the day, week or year and one short figure, and the rest is the calendar.
 - The calendar's day is a bar with the day's events, or a timeline with a Join button at each online meeting. It can show online meetings only.
 - The calendar's week shows each day's events as blocks, or with their names. The week strip is a bar chart of how booked each day is.

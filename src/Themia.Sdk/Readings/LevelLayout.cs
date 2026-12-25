@@ -7,11 +7,11 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Sdk.Readings;
 
-/// <summary>[S-22840] Where a level's bar and its button stand in the body, in whole DIPs; an empty box is not drawn.</summary>
-/// <param name="Button">The button before the bar (a volume's mute).</param>
-/// <param name="Plated">Whether that button has a plate as high as the bar; else it is its glyph alone.</param>
+/// <summary>[S-22840] Where a level's bar and the icon before it stand in the body, in whole DIPs; an empty box is not drawn.</summary>
+/// <param name="Lead">The icon of what the bar changes, or the button that shows it (a volume's mute).</param>
+/// <param name="Plated">Whether that button has a plate as high as the bar; else it is its glyph alone, as an icon always is.</param>
 /// <param name="Bar">The thick bar.</param>
-public readonly record struct LevelFace(GraphBox Button, bool Plated, GraphBox Bar);
+public readonly record struct LevelFace(GraphBox Lead, bool Plated, GraphBox Bar);
 
 /// <summary>[S-22840] What a level's card shows now; every text is translated already.</summary>
 /// <param name="Says">How far it is ("62%"), or the word that stands for it ("Muted").</param>
@@ -24,8 +24,11 @@ public sealed record LevelTold(string Says, IReadOnlyList<string> Widest, double
     /// <summary>A level not known yet.</summary>
     public const string Unknown = "--";
 
-    /// <summary>The button before the bar; null: none.</summary>
-    public (string Glyph, string Name)? Button { get; init; }
+    /// <summary>[S-22965] The icon of what the bar changes (the sun, the speaker), before the bar.</summary>
+    public required string Glyph { get; init; }
+
+    /// <summary>What pressing that icon does (Mute), which makes it a button; null: it is only an icon.</summary>
+    public string? Press { get; init; }
 
     /// <summary>What stands in the bar's place where there is no level; null: there is one.</summary>
     public ItemListState? Absent { get; init; }
@@ -49,7 +52,7 @@ public static class LevelLayout
     public static WidgetSizing Natural(HeadConfig head) => HeadLayout.Over(WidgetSizing.Of(300, 60 - HeadLayout.NaturalBand), head);
 
     /// <summary>The body's parts in <paramref name="room"/>, from the body's own top left.</summary>
-    /// <param name="button">Whether the level has a button.</param>
+    /// <param name="button">Whether the icon before the bar is a button.</param>
     public static LevelFace Fit(MeterRoom room, bool button)
     {
         var (side, end) = MeterLayout.Edge(room);
@@ -60,9 +63,11 @@ public static class LevelLayout
             return default;
         }
 
-        var plated = bar.Height >= FamilyShape.LineButton;
-        var wide = plated ? Math.Min(WidestButton, bar.Height) : FamilyShape.Icon;
-        if (!button || bar.Width - wide - Gap < LeastBar)
+        // A plate that would leave the bar too short gives way to its glyph alone, before the icon goes.
+        var plate = Math.Min(WidestButton, bar.Height);
+        var plated = button && bar.Height >= FamilyShape.LineButton && bar.Width - plate - Gap >= LeastBar;
+        var wide = plated ? plate : FamilyShape.Icon;
+        if (bar.Width - wide - Gap < LeastBar)
         {
             return new(default, false, bar);
         }
@@ -73,8 +78,13 @@ public static class LevelLayout
             return new(bar with { Width = wide }, true, beside);
         }
 
-        // The glyph on the inset, its button reaching round it as a title bar's.
         var body = end + bar.Height + end;
+        if (!button)
+        {
+            return new(new GraphBox(side, Math.Floor((body - FamilyShape.Icon) / 2), FamilyShape.Icon, FamilyShape.Icon), false, beside);
+        }
+
+        // The glyph on the inset, its button reaching round it as a title bar's.
         var tall = Math.Min(FamilyShape.LineButton, body);
         var from = Math.Max(0, side - HeadLayout.ButtonOverhang);
         return new(new GraphBox(from, Math.Floor((body - tall) / 2), (2 * (side - from)) + FamilyShape.Icon, tall), false, beside);

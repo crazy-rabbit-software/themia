@@ -1,5 +1,6 @@
 using Themia.App.Services;
 using Themia.App.Shell;
+using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Tests;
@@ -49,7 +50,7 @@ public sealed class VolumeCardTests
         var told = VolumeCard.Told(Shown());
         Assert.Equal((Formatting.Percent(0.62), 0.62, false, true), (told.Says, told.Share, told.Quiet, told.Drags));
         Assert.Equal([Formatting.Percent(1), "Muted"], told.Widest);
-        Assert.Equal(Str.Mixer_Mute.Text(), told.Button!.Value.Name);
+        Assert.Equal(Str.Mixer_Mute.Text(), told.Press);
         Assert.Null(told.Absent);
     }
 
@@ -58,17 +59,18 @@ public sealed class VolumeCardTests
     {
         var told = VolumeCard.Told(Shown(muted: true));
         Assert.Equal(("Muted", 0.62, true, true), (told.Says, told.Share, told.Quiet, told.Drags));
-        Assert.Equal((Glyphs.Mute, Str.Mixer_Unmute.Text()), told.Button!.Value);
+        Assert.Equal((Glyphs.Mute, Str.Mixer_Unmute.Text()), (told.Glyph, told.Press!));
     }
 
     [Fact]
-    public void S21013_without_changes_the_level_is_only_read_and_has_no_button()
+    public void S21013_without_changes_the_level_is_only_read_and_its_speaker_is_no_button()
     {
         foreach (var muted in new[] { false, true })
         {
             var told = VolumeCard.Told(Shown(muted, canSet: false));
             Assert.False(told.Drags);
-            Assert.Null(told.Button);
+            Assert.Null(told.Press);
+            Assert.Equal(AudioLook.OutputGlyph(0.62, muted), told.Glyph);
         }
     }
 
@@ -77,7 +79,7 @@ public sealed class VolumeCardTests
     {
         var told = VolumeCard.Told(Shown(status: null));
         Assert.Equal(("--", 0.0, false), (told.Says, told.Share, told.Drags));
-        Assert.NotNull(told.Button);
+        Assert.Equal((Glyphs.Volume3, Str.Mixer_Mute.Text()), (told.Glyph, told.Press!));
         Assert.Null(told.Absent);
     }
 

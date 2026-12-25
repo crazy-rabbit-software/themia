@@ -887,7 +887,8 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   thick bar that is dragged, the mute beside the volume's; no outputs, apps, other screens, battery or night light on them. The mixer's rows are
   name, thick bar and mute, without a word for the state. The visualizer's title bar is the song and the artist, its body the graph alone. The gallery and
   the video stream have the optional title bar with their name, place or state and their buttons; the pictures are framed under it, and nothing is ever
-  on a picture. Without the title bar the picture has the card to its edges.
+  on a picture. Without the title bar the picture has the card to its edges. Later that day: "for the sliders, the sliders should show an icon of what
+  they change": the sun before the brightness's bar, the speaker before the volume's, whether or not it can be pressed.
 - **WR-193 How drives, batteries, Bluetooth and adapters are drawn.** 2026-12-25: "a drives widget should not show a graph at the bottom. the others
   also not." Of the pictures: "without the item background", of one Bluetooth device "move the icon to the header so that the charge is the full
   body". Then the choice, the first of each a new widget's: "Drives: Cells with bar, One line, bar in the middle, Standing bar first, Columns, Table",
