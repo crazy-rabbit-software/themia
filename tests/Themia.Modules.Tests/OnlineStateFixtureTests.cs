@@ -45,7 +45,7 @@ public sealed class OnlineStateFixtureTests
         Assert.Equal((-33.8688, 151.2093, ForecastStyle.Curve), (forecast.Latitude, forecast.Longitude, forecast.Style));
 
         var air = Assert.IsType<AirQualityConfig>(configs[2]);
-        Assert.Equal((40.7128, -74.006, AirQualityScale.Us), (air.Latitude, air.Longitude, air.Scale));
+        Assert.Equal((40.7128, -74.006, AirQualityScale.Us, MeterStyle.Gauge), (air.Latitude, air.Longitude, air.Scale, air.Style));
 
         var rain = Assert.IsType<RainNextHourConfig>(configs[3]);
         Assert.Equal((52.52, 13.405, "Berlin, Land Berlin, Germany"), (rain.Latitude, rain.Longitude, rain.LocationName));
@@ -58,18 +58,5 @@ public sealed class OnlineStateFixtureTests
         Assert.Equal((0.25, true), (stocks.SharesOwned, stocks.ShowExtendedHours));
 
         Assert.Equal(TemperatureScale.Fahrenheit, state.Preferences.Region.Temperature);
-    }
-
-    [Fact]
-    public void S21239_a_saved_gauge_loads_as_the_one_look_with_its_choices_kept_and_the_log_says_so()
-    {
-        var json = JsonNode.Parse(Fixture())!;
-        json["views"]![0]!["widgets"]![2]!["config"]!["style"] = "gauge";
-
-        var parsed = StateDocument.Parse(json.ToJsonString());
-
-        Assert.Contains("dropped the unknown config key 'style'", Assert.Single(parsed.Repairs), StringComparison.Ordinal);
-        var air = Assert.IsType<AirQualityConfig>(parsed.State!.Views[0].Widgets[2].Config);
-        Assert.Equal((AirQualityScale.Us, 40.7128), (air.Scale, air.Latitude));
     }
 }

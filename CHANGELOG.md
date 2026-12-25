@@ -17,6 +17,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Opening a Wi-Fi network's icon connects to it; its menu has Connect and Disconnect.
 - The date widget has nineteen new styles, among them a desk calendar, a tear-off block, a flip board, wheels, a watch window, a stamp, the week as pills, a small month and rings for the year.
 - System widgets come in three styles: a bar chart, a gauge that follows the card's edges, and a progress bar, with coloured sections for high values.
+- Air quality can be a gauge as well as a bar. On both a point shows where the air stands, and the level it is in lights up; UV and pollen have the point too.
 - The CPU widget can show each processor.
 - Themia Free now includes 3 views, and Settings shows how many views and widgets you use.
 - With Themia Pro, the Licence tab in Settings thanks you with confetti and shows your views and widgets as unlimited.

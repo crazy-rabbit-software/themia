@@ -547,10 +547,48 @@ public sealed class MeterLayoutTests
 
         var bar = MeterWalk.Fit(Regioned with { Share = 0.95 }, 300, 130, level: true).Parts.OfType<MeterArch>().Single();
 
-        // [S-22609] The empty track is divided and plain (owner: "they should not be color filled at least. i think the division should stay"); a scale's is its colours.
+        // [S-22609] The empty track is divided and plain (owner: "they should not be color filled at least. i think the division should stay").
         Assert.Equal([null, null, null], MeterArches.Track(bar, 2).Select(t => t.Role));
-        Assert.Equal([null, ColourRole.Caution, ColourRole.Critical], MeterArches.Track(bar with { Scale = true }, 2).Select(t => t.Role is ColourRole.Caution or ColourRole.Critical ? t.Role : null));
         Assert.Equal(3, MeterArches.Value(bar, 2).Count);
+    }
+
+    private static MeterArch Scale(double share, bool straight) => (straight
+        ? new MeterArch(new(12, 12, 276, 106), 0, null, 106, 12, []) { Straight = true }
+        : MeterLayout.Band(new(12, 12, 276, 106))) with { Share = share, Held = 1, Regions = [new(0, 0.5, ColourRole.LevelGood), new(0.5, 1, ColourRole.LevelBad)] };
+
+    /// <summary>WR-220: "it should not be a filled gauge, just a point that moves on it. the segments there should always have their color and be highlighted when the point is in the segment".</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void S23390_a_scale_is_never_filled_its_steps_keep_their_colours_and_one_is_lit(bool straight)
+    {
+        foreach (var share in new[] { -1, 0, 0.01, 0.499, 0.5, 0.7, 1, 2 })
+        {
+            var arch = Scale(share, straight);
+            Assert.Empty(MeterArches.Value(arch, 2));
+            var track = MeterArches.Track(arch, 2);
+            Assert.Equal([ColourRole.LevelGood, ColourRole.LevelBad], track.Select(s => s.Role!.Value).Distinct());
+            Assert.All(track, s => Assert.Equal(s.Role == ColourRole.LevelBad, s.Lit));
+
+            // The point stays on the scale: past it by no more than what it stands over it anywhere.
+            var point = MeterArches.Point(arch)!.Value;
+            Assert.True(point.X >= -3 && point.Y >= -3 && point.X + point.Width <= 279 && point.Y + point.Height <= 109, $"{share}: {point}");
+        }
+
+        Assert.All(MeterArches.Track(Scale(0.7, straight) with { Held = -1 }, 2), s => Assert.False(s.Lit));
+        Assert.Null(MeterArches.Point(Scale(0.7, straight) with { Held = null }));
+    }
+
+    [Fact]
+    public void S23390_nothing_lies_under_the_bars_mark_and_it_stands_on_whole_dips()
+    {
+        for (var share = 0.0; share <= 1; share += 0.01)
+        {
+            var arch = Scale(share, straight: true);
+            var point = MeterArches.Point(arch)!.Value;
+            Assert.Equal(Math.Round(point.X), point.X, 6);
+            Assert.All(MeterArches.Track(arch, 2), s => Assert.True((s.To * 276) <= point.X - 2.9 || (s.From * 276) >= point.X + point.Width + 2.9, $"{share}: {s}"));
+        }
     }
 
     /// <summary>WR-187: "when the header is hidden it should only show the graph, not additional information".</summary>

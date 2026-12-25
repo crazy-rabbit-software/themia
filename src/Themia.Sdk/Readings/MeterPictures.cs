@@ -43,11 +43,18 @@ public sealed record MeterColumns(IReadOnlyList<MeterColumn> Bars, double Low, d
     private const double Foot = 0.3;
 }
 
-/// <summary>[S-22952] A place on a scale in its regions: one thick bar, or with <paramref name="Arched"/> the gauge's band, filled up to it.</summary>
+/// <summary>
+/// [S-22952] One thick bar, or with <paramref name="Arched"/> the gauge's band: filled up to a share, or [S-23390] where there are <paramref name="Regions"/> the scale
+/// itself, every step in its colour, and a point on it.
+/// </summary>
 /// <param name="Share">How far, 0..1.</param>
 /// <param name="Regions">The scale's steps, each with its colour.</param>
 /// <param name="Role">The colour of what is filled; null: each region's own (WR-43).</param>
-public sealed record MeterLevel(double Share, IReadOnlyList<GaugeSegment> Regions, ColourRole? Role = null, bool Arched = false) : MeterPicture;
+public sealed record MeterLevel(double Share, IReadOnlyList<GaugeSegment> Regions, ColourRole? Role = null, bool Arched = false) : MeterPicture
+{
+    /// <summary>[S-23390] The step the value is in, at full strength; under 0: none (no pollen in the air).</summary>
+    public int Held { get; init; } = -1;
+}
 
 /// <summary>A stretch of a <see cref="MeterStrip"/>, 0..1, in its colour.</summary>
 /// <param name="Faint">The lighter step of its colour (twilight beside the day).</param>
@@ -81,7 +88,7 @@ public static class MeterPictures
     private const double LeastPitch = 5.5;
 
     /// <summary>The now mark's width, what it stands over the bar's edges, and what is free beside it.</summary>
-    private const double Mark = 5, Over = 3, Beside = 3;
+    internal const double Mark = 5, Over = 3, Beside = 3;
 
     /// <summary>How strong a faint stretch is beside a whole one.</summary>
     public const double Faint = 0.4;

@@ -67,6 +67,6 @@ internal sealed partial class AirQualityView : MeterFrameView
             return;
         }
 
-        Show(AirIndexFacts.Of(Strings.Current, scale, index, OnlineParts.Since(held)), OnlineParts.Problems(held));
+        Show(AirIndexFacts.Of(Strings.Current, scale, index, OnlineParts.Since(held), _config.Style == MeterStyle.Gauge), OnlineParts.Problems(held));
     }
 }

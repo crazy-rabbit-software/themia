@@ -58,11 +58,12 @@ public static class FactMeter
         _ => card.Ages && card.Awaits.HasFlag(FactAwaits.Graph) ? MeterColumns.Awaited : null,
     };
 
-    /// <summary>[S-22952] A place among steps, each in its own colour.</summary>
-    public static MeterLevel Level(FactSteps steps)
+    /// <summary>[S-23390] A place among steps, each in its own colour: a point on the bar, or on the gauge.</summary>
+    public static MeterLevel Level(FactSteps steps, bool arched = false)
     {
         ArgumentNullException.ThrowIfNull(steps);
-        return new(steps.At, steps.Regions);
+        // Pollen's first word is none in the air: the scale has no step for it.
+        return new(steps.At, steps.Regions, Arched: arched) { Held = steps.Now - (steps.Words.Count - steps.Regions.Count) };
     }
 
     /// <summary>[S-22951] The hours from now on; the course's first is the one before.</summary>

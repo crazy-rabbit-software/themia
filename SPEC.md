@@ -6829,8 +6829,8 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   has the whole card; hover says it. Why there is no reading is said in the graph's place.
 - **[S-22609]** **Regions** (`MeterFacts.Regions`): usage from 70 % Caution, from 90 % Critical; a battery's last fifth Critical, only while the
   charge is in it and it is not charging. The gauge's and the bar's empty track is divided where a region begins but is plain: a region has its colour only where the
-  value fills it (WR-186); of a chart's bar only the part inside a region has its colour. A picture that is a scale (the UV index, the air, pollen;
-  `MeterArch.Scale`) keeps its colours on the track. Tests `MeterLayoutTests`.
+  value fills it (WR-186); of a chart's bar only the part inside a region has its colour. A scale (the UV index, the air, pollen)
+  is not filled but has a point ([S-23390]). Tests `MeterLayoutTests`.
 - **[S-22966]** **Every graph is bars, an area or a line** (WR-198, `IGraphLook`, `ChartLooks.Graphs`, `MeterTraces`): the shared setting **Graph type**
   ([S-6752], `chartType`) on every system widget's graph style, the single values with a history, the weather, rain, the network adapters, the battery and the
   stock, whose bars have open and close and so have **Candles** first. It is offered only while a graph is drawn (not for the gauge, the bar, the
@@ -6873,8 +6873,11 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   Nothing there is a quiet stub, an unknown one a gap. Values that are never near nothing (a temperature, the air's pressure) stand on their own lowest, which keeps
   three tenths of the height, over at least 3 units, so the bars tell them apart and a steady day is level. One that is awaited keeps its place empty
   under a title bar; a card without one says the value until it comes, never nothing. Tests `MeterPicturesTests.S22951_`.
-- **[S-22952]** **A place on a scale** (`MeterLevel`): the thick bar of [S-22612] in the scale's bands, or the gauge's band, filled up to the value, each band in its own colour
-  (WR-43); what is ahead is faint.
+- **[S-22952]** **How far along** (`MeterLevel` without regions: the sun's day, the moon's way): the thick bar of [S-22612] or the gauge's band, filled up to the share.
+- **[S-23390]** **A place on a scale is a point** (WR-220, over WR-43 for scales; `MeterLevel` with regions, `MeterArch.Held`, `MeterArches.Point`): the air's index, the UV index and pollen fill
+  nothing. Every step of the scale always has its colour, muted, and the one the value is in, the one its word names, stands at full strength; no pollen lights none. The point
+  is a disc on the gauge's band, a ring parting it from the step under it, and on the bar a slider's mark from edge to edge with the track free round it, the one the day's bar has ([S-22953]). The
+  system widgets' gauges and bars are filled as ever ([S-22609]). Tests `MeterLayoutTests.S23390_`, `AirQualityTests.S23390_`.
 - **[S-22953]** **A day** (`MeterStrip`): one thick bar from midnight to midnight, its stretches in their colours, a mark at now that stands free of them. Tests `MeterPicturesTests.S22953_`.
 - **[S-22954]** **The moons** (`MeterMoons`): discs from tonight to the next full or new moon in equal steps of time, as large as the card lets them be, side by side, on a high card
   under each other; never two for one day, and where one has room, tonight's. Tests `MeterPicturesTests.S22954_`.
