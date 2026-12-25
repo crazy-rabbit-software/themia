@@ -158,6 +158,9 @@ public partial class App : Application
         // before the hand-off, which tells the running copy which of the two this was ([S-66]).
         Autostart.DetectLaunch(commandLine);
 
+        // [S-23863] The next start of a copy that froze waits for that one to go: it must not be handed this start.
+        AppHost.AfterFrozen(commandLine);
+
         // Themia has no tray entry and no window in the taskbar, so launching it again is the
         // gesture a user reaches for when they want at it. That has to mean "show me the copy I
         // already have" (edit mode with its settings menu open, [S-66]), not "start a second
@@ -173,6 +176,10 @@ public partial class App : Application
         // the running copy's log file; before the load, so a corrupt state file is on record.
         LogFiles.InstallFiles();
         Log.Info(Scope, Autostart.LaunchSource == LaunchSource.Autostart ? "started at sign-in" : "started by hand");
+        if (AppHost.Restarted is { } again)
+        {
+            Log.Warn(Scope, $"started again for a copy that drew no more ({again.Times} in a row)");
+        }
 
         // [S-6612] Under memory pressure, Themia's pages go before the user's apps'.
         MemoryPriority.Lower();
@@ -239,6 +246,9 @@ public partial class App : Application
         // Read once: each read of the property makes the exception anew, and a later one has lost its stack.
         var error = e.Exception;
         Log.Error(Scope, "unhandled exception on the UI thread" + Faults.Describe(error, e.Message), error);
+
+        // [S-23862] A layout that threw throws again at every pass: the part that does is taken down.
+        Shell.LayoutRescue.Ask();
 
         // [S-69] A render or check says it and exits as crashed: it must not call a half-laid card drawn.
         Shell.RenderCommands.Unhandled(error);

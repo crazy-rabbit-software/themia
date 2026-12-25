@@ -124,6 +124,9 @@ internal static partial class RenderCommands
         Console.WriteLine($"render: unhandled on the UI thread: {thrown.GetType().Name}: {thrown.Message.ReplaceLineEndings(" ").Trim()}");
     }
 
+    /// <summary>A check that made the UI thread throw <paramref name="count"/> times on purpose ([S-23862]): those are not its crash.</summary>
+    public static void Expected(int count) => _unhandled -= count;
+
     /// <summary>
     /// The application theme <paramref name="commandLine"/> (the process's) asks for, read before the resources load: its
     /// command's own reading (<see cref="RenderCommand.Theme"/>), else its <c>--theme</c>; null when it is no render command

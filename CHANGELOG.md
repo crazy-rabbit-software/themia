@@ -207,6 +207,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Themia no longer freezes for good with the widget gallery open or a widget of files shown as a grid on some screens.
 - A calendar widget no longer makes the whole desktop stop updating at some screen scales.
 - Narrowing a list of files no longer breaks it.
+- A widget that cannot be drawn shows its error instead of freezing the desktop, and Themia starts itself again if it ever stops drawing.
 - On a transparent background, gauges and progress bars start right under their title.
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.
 - Switching views no longer uses a little more memory each time when a view has a folder, recent files or a small music widget.

@@ -7022,6 +7022,16 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-23861]** **`--check layout-cycle`** lays the real cards and the real gallery until something has no end: the cards that had none, every kind and
   style over the grid, settings, states, scales and sizes dealt by a seed, and the gallery used at random widths. A cycle, a throw in a layout or a card
   nothing comes back from fails it; a cycle is named with the elements that go round.
+- **[S-23862]** **A layout that throws costs one widget, never the desktop** (`LayoutRescue`, `DesktopWindow.Rescue`). A part that goes round
+  without end, or throws while it is measured, throws again at every layout after it, for the whole display. So where Themia itself changes
+  what is laid (a pass over the cards, a slice of them, the gallery's cards, a tick) the surface is laid at once: where that throws its widgets
+  are tried one by one, the one it is shows its error card with Retry ([S-891]), and where it is none of them the open gallery closes. The
+  log says the display, its scale, where the gallery stood and the widget's kind, look and size; never a search or a widget's content.
+- **[S-23863]** **A Themia that draws no more starts again** (`FrozenRestart`, `AppHost.Frozen`). A layout without end that reaches the UI
+  framework's own frame (0x802B0014, logged and "handled") ends its drawing: the process lives, no frame comes again, on any window, whatever is
+  taken down or opened after it. That was the frozen desktop. So after an unhandled throw of the UI thread, 3 s without a frame mean that:
+  Themia saves, goes and starts again (`--restarted <process> <times>`; the new copy waits for the old one). Frozen again within 10 min it
+  starts with its widgets paused ([S-890]), and after that it ends. Both held by `--check layout-cycle --part rescue`, short of the restart itself.
 - **[S-22621]** **A list is drawn again only when it changed**: a refresh that brought the same people, its ring, and a resize draw nothing of
   the contacts again; the room the mark takes is told when it changed, and a list's own items are never walked for it.
 - **[S-22622]** **The network is read off the UI thread** (`ThisPc.NetworkSource`): Windows walks every adapter for it. The points of a whole

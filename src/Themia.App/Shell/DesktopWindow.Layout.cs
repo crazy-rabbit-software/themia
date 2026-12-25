@@ -403,6 +403,9 @@ internal sealed partial class DesktopWindow
             _sweepAfterBuild = false;
             SweepReleased();
         }
+
+        // [S-23862] Laid here, where a layout that throws costs one widget and not the frame.
+        RescueLayout();
     }
 
     /// <summary>[S-1882] The cards just taken off hold native trees only a collection releases.</summary>

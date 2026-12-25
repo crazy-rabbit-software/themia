@@ -212,6 +212,19 @@ internal sealed partial class WidgetCard
         }
     }
 
+    /// <summary>[S-23862] Its layout throws at every pass: its error card in its place, and the log says as what and how large it was being laid.</summary>
+    internal void StopForLayout(Exception error)
+    {
+        if (_view is FaultCard)
+        {
+            return;
+        }
+
+        var style = WidgetStyles.For(Model.Kind).Where(s => s.Value == WidgetStyles.Current(Model.Config)).Select(s => s.Name).FirstOrDefault();
+        Replace(Failed(error, string.Create(System.Globalization.CultureInfo.InvariantCulture,
+            $"being laid out ({(style is null ? string.Empty : style + ", ")}{Width:0.##}x{Height:0.##} at {XamlRoot?.RasterizationScale ?? 1:0.##}, content {_contentScale:0.##})")));
+    }
+
     /// <summary>[S-663] The view hears its slot; the error card has none to hear.</summary>
     private void HookViewSize()
     {

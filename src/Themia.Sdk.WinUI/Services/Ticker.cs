@@ -110,6 +110,9 @@ public sealed class Ticker : IDisposable
         return new FaultScope(this, onFault);
     }
 
+    /// <summary>[S-23862] After a pass over the subscribers: the host lays what they changed, where a layout that throws can still be caught.</summary>
+    public Action? Passed { get; set; }
+
     private Action<Exception>? _faultSink;
 
     private sealed class FaultScope : IDisposable
@@ -222,6 +225,7 @@ public sealed class Ticker : IDisposable
             }
         }
 
+        Passed?.Invoke();
         Reschedule();
     }
 

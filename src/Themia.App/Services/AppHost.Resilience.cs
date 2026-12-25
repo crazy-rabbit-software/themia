@@ -48,7 +48,8 @@ internal sealed partial class AppHost
     {
         Notices.Connect(_dispatcher, RouteNotice);
 
-        _start = new StartWatch(new BootGuard(Path.Combine(Path.GetDirectoryName(_store.Path) ?? string.Empty, BootGuard.FileName)));
+        _start = new StartWatch(new BootGuard(Path.Combine(Path.GetDirectoryName(_store.Path) ?? string.Empty, BootGuard.FileName)), paused: Restarted is { Paused: true });
+        WatchFrames();
         WidgetCard.StartPaused = SafeMode;
     }
 
