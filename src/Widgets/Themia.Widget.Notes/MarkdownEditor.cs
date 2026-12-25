@@ -1052,7 +1052,8 @@ internal sealed class MarkdownEditor
     /// <summary>The place in the note of the character under <paramref name="at"/>, a point of <see cref="Box"/>; -1 beside the text.</summary>
     private int OffsetAt(Windows.Foundation.Point at)
     {
-        var room = new Windows.Foundation.Point(at.X - Box.Padding.Left, at.Y - Box.Padding.Top);
+        // From the text's top, as the text object counts: in a scrolled note a link was looked for that far too high.
+        var room = new Windows.Foundation.Point(at.X - Box.Padding.Left, at.Y - Box.Padding.Top + (Scroller?.VerticalOffset ?? 0));
         var range = Box.Document.GetRangeFromPoint(room, PointOptions.ClientCoordinates);
         foreach (var start in new[] { range.StartPosition, range.StartPosition - 1 })
         {
