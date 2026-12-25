@@ -118,15 +118,13 @@ holds of each face) and `Faces/DialPlan.cs`. Tests: `Tests/`, and `ClockPlanTest
 - **[S-5300]**..**[S-5304]** *(Retired by [S-12805]: the clock's Date style went to its own widget again,
   `date`, [S-10800]; a stored `"style": "date"` is repaired to Digital like any unknown style, [S-6004], and a
   stored `showDate` is an unknown property, not read, [S-1050].)*
-- **[S-2028]** A click on the card ([S-2000]) opens Windows' Clock app (`CardOpen.ClockApp`, its
-  Apps-folder item); the module decides it (`ClockModule.Opens`).
+- **[S-2028]** *(Retired by [S-23300]: a click opened Windows' Clock app.)*
+- **[S-23300]** **A click on the clock does nothing** (owner, 2026-12-25: "you should not be able to click the clock to open the windows
+  clock"): it opens nothing and does not light under the pointer. Test `ClockOpenTests.S23300_`.
 - **[S-15802]** **A zone this Windows lacks keeps the face and says why** (WR-10): a clock whose chosen zone does not
   resolve (`ClockConfig.ZoneMissing`: unknown, or missing on this Windows) tells local time ([S-53]) and says so in the city's
   place, "Zone not found, local time" (`ClockFormatter.City`, `clock.zoneMissing`), with nothing after it. The Debug state `noZone` draws it.
-- **[S-15803]** **The card lights under the pointer** (WR-13): a click opens the Clock app ([S-2028]), so the card is one
-  item edge to edge (`ItemMark`, `ListEdge`), lit at hover and pressed by the item layer's row fill (`ItemLight`, as a
-  single metric's or a text widget's that opens its source) and taking the card's corners (`IWidgetCorners`); only
-  its fill changes (WR-12). The face stands in the inset inside it, as before.
+- **[S-15803]** *(Retired by [S-23300]: the card lit under the pointer as one item, for the click that opened the Clock app.)*
 - **[S-20386]** **An offset only beside a city** (WR-136): this PC's own time has no line to say it in, so Offset is offered while a zone is
   chosen (`ClockConfig.ShownSettings`), and going back to this PC's zone sets it to None (`ShowZone`). Test `ClockMenuTests.S20386_`.
 - **[S-21473]** **The clock's plan** (`ClockFace`, in the SDK, pure): each style's face for a card's width and height, every place a whole DIP. The
