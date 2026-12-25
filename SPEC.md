@@ -747,7 +747,7 @@ busy desktop ([S-6601]), Debug, private bytes.
   own frame loop rests meanwhile (`RenderSettle.Rest`).
 - **[S-23903]** The published build is judged (a build that is compiled as it runs is not): private memory 235 MB at rest, and half a
   minute after edit mode 245, view switches 270, the gallery 300; the processor 3200 ms a minute and 300 wake-ups a second in sight,
-  1300 and 250 covered, 300 and 180 with nobody there. A figure over its budget is a cost to find, not a number to raise. About half
+  1600 and 260 covered, 300 and 180 with nobody there. A figure over its budget is a cost to find, not a number to raise. About half
   of the memory at rest is WinUI's own (a window with nothing in it: 129 MB), and some 125 wake-ups a second are the graphics driver's.
 - **[S-23904]** **What a change leaves behind goes back to Windows once the desktop rests** (owner, 2026-12-25: "is there any
   way how we could reduce the amount of ram that is used by themia?"). The collector keeps what a burst committed for the next
@@ -773,8 +773,8 @@ busy desktop ([S-6601]), Debug, private bytes.
   is seen again; one that keeps a history (a graph) is read on.
 - **[S-23908]** With the session locked or the displays off nobody is there: the shared ticker rests, as for [S-928], unless a widget
   counts a time the user started; back, everything is drawn at once. Windows says both (`WM_WTSSESSION_CHANGE`,
-  `GUID_SESSION_DISPLAY_STATUS`). Native AOT, two full desktops ([S-23900]): 2560 ms of processor time a minute in sight, 910 with
-  both displays covered, 152 with nobody there.
+  `GUID_SESSION_DISPLAY_STATUS`). Native AOT, two full desktops ([S-23900]): 2600 ms of processor time a minute in sight, 1230 with
+  both displays covered, 250 with nobody there.
 - **[S-23909]** **A picture as large as a display is in memory once.** The wallpaper at a display's own pixels (the widget gallery's
   ground) is 32 MB: it is made into what the display shows where it was decoded, never in a second array, and handed to the
   graphics card as a `SoftwareBitmapSource`, never as a `WriteableBitmap`, which keeps its pixels beside it. The widget gallery
