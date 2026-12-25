@@ -342,10 +342,25 @@ public static class ShellMetrics
 
         public const double SlideWordsMost = 160;
 
-        /// <summary>[S-20124] A moment's selector: a day's cell across, an hour's and the minutes'; the two stand beside each other down to level 2.</summary>
+        /// <summary>[S-23312] The least a day's cell of the date picker is across; the seven share the room they have.</summary>
         public const double MomentDay = 32;
 
-        public const double MomentTime = 30;
+        /// <summary>[S-23312] A day's cell from top to bottom: beside a clock, and in a calendar alone.</summary>
+        public const double MomentDayTall = 36;
+
+        public const double MomentDayTallAlone = 40;
+
+        /// <summary>[S-23310] The clock dial across: its natural, and the least it is drawn at.</summary>
+        public const double MomentDial = 232;
+
+        public const double MomentDialLeast = 200;
+
+        /// <summary>[S-23310] The time over or beside the dial: its hour's and its minutes' tile, and AM and PM in a column after them.</summary>
+        public const double MomentTile = 64;
+
+        public const double MomentTileTall = 56;
+
+        public const double MomentHalf = 48;
 
         /// <summary>[S-20127] A greyed row's swatch and picture at its end, dimmed with its words.</summary>
         public const double GreyedOpacity = 0.4;

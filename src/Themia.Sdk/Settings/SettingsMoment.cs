@@ -21,8 +21,8 @@ public enum MomentParts
 /// <summary>
 /// [S-20124] A day, a time of day or both (owner, 2026-12-22: "in Countdown widget the time and date have to be entered
 /// manually without having the option of a date selector or time selector. this should not be"): a box at the row's end that
-/// says it as the user's formats write it and takes it typed, and a selector opened in the row's card, a month's days and
-/// the hours and minutes. <see cref="Set"/> gets the day and the time picked, null for a part it does not ask for (both
+/// says it as the user's formats write it and takes it typed, and a selector opened in the row's card, a calendar and
+/// a clock dial. <see cref="Set"/> gets the day and the time picked, null for a part it does not ask for (both
 /// null: cleared, where <see cref="AllowEmpty"/>).
 /// </summary>
 public sealed record SettingsMoment(string Key, string Text, string? Glyph, MomentParts Parts, DateOnly? Date, TimeOnly? Time, Action<DateOnly?, TimeOnly?> Set) : SettingsLine(Key)
@@ -77,9 +77,6 @@ public sealed record SettingsMoment(string Key, string Text, string? Glyph, Mome
 /// <summary>[S-20124] A moment's input as pure rules: what its box says, how it is typed, what a pick and a key come to.</summary>
 public static class MomentEntry
 {
-    /// <summary>The minutes the selector offers: every five; any other is typed.</summary>
-    public const int MinuteStep = 5;
-
     /// <summary>The moment in the user's formats ("24 Dec 2026", "18:30", both); null while a part it asks for is missing.</summary>
     public static string? Shown(MomentParts parts, DateOnly? date, TimeOnly? time)
     {
@@ -177,11 +174,7 @@ public static class MomentEntry
         }
     }
 
-    /// <summary>The hours the selector offers: 0 to 23, or 12 and 1 to 11 of the half <paramref name="pm"/> says.</summary>
-    public static IReadOnlyList<int> Hours(bool use24, bool pm)
-        => use24 ? [.. Enumerable.Range(0, 24)] : [.. Enumerable.Range(pm ? 12 : 0, 12)];
-
-    /// <summary>An hour as its button says it: "07", or "12" for midnight and noon and "7" on a 12-hour clock.</summary>
+    /// <summary>An hour as the dial says it: "07", or "12" for midnight and noon and "7" on a 12-hour clock.</summary>
     public static string HourText(int hour, bool use24)
         => use24 ? hour.ToString("00", CultureInfo.InvariantCulture) : (hour % 12 == 0 ? 12 : hour % 12).ToString(CultureInfo.InvariantCulture);
 

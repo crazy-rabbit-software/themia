@@ -2547,11 +2547,24 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   `SettingsMoment` (`MomentField`; `WidgetMenuLines.Date`, `.Time`, `.Moment`). Its box says it in the user's formats and
   takes it typed (focused, it holds the form that reads back, 2026-12-24 18:30, [S-3738]; Enter or leaving keeps it, Escape
   restores it, what cannot be read is refused under the name). The button in the box, the rest of the row, Alt+Down and F4
-  open the selector **in the row's card**, never a popup ([S-2317]): the month's days (`MonthPicker`: the user's first weekday,
+  open the selector **in the row's card**, never a popup ([S-2317]): the calendar (`MonthPicker`, [S-23312]: the user's first weekday,
   today in the accent's text, the day that holds on the accent, one stop of Tab; the arrows, Page Up / Down, Home and End move,
-  Enter picks) and the hours and the minutes in fives (`ClockPicker`: 24 hours, or 12 under AM and PM, as the user's clock),
-  the time beside the days where the level has the room. Both without a day: the time waits for it; a day picked stands at
+  Enter picks) and the clock dial (`ClockPicker`, [S-23310]), the dial beside the days where the level has the room. Both without a day: the time waits for it; a day picked stands at
   the time that held, else midnight. Every word is `LocaleFormat`'s (no culture data). Rules `MomentEntry`, `CalendarRules.MonthCells`.
+- **[S-23310]** **A time is picked on a clock dial, as Android's** (owner, 2026-12-25: "the time picker should be a clock like picker as in android or
+  ios"), the same wherever a time is picked: the hour and the minutes in large tiles, AM and PM after them on a 12-hour clock, and beside or under
+  them the dial (`ClockFace`; geometry `ClockDial`) that sets the tile chosen. The hours stand on one ring, on a 24-hour clock 1 to 12 outside and 13 to 00
+  inside; an hour let go goes on to the minutes, a tile goes back. A press takes the number nearest it, a drag any minute; letting go stores, once.
+  Any time is still typed in the row's box. Shut and opened again it starts at the hour. Left to right in every language. Tests `SettingsInputTests.S23310_`.
+- **[S-23311]** **The dial's keys**: the arrows one hour or minute on or back, Page Up and Page Down half a day or five minutes, each hand round by
+  itself; Enter goes from the hour to the minutes. Tests `SettingsInputTests.S23311_`.
+- **[S-23312]** **The date picker fills its card, and its title goes up** (owner, 2026-12-25: "the date picker should fill up more of the space, optionally show
+  a month or year selector as well, not only the day one"): the seven days share the room the level has (beside a dial what that leaves). A click
+  on "December 2026" shows the year's twelve months, on "2026" the decade's ten years with one before and one after; a year picked goes to its months, a month to
+  its days, and only a day is stored. The arrows at its top turn a month, a year or ten. Every level is as tall as the days, so nothing moves under
+  it. Rules `MomentCalendar`, tests `SettingsInputTests.S23312_`.
+- **[S-23313]** **A selector's cell is said anew in its content alone** (`MomentField.Dress`): a drawn button's resources cannot be written again (WinUI
+  throws), and a calendar turned says every cell anew.
 - **[S-20125]** **A free length of time is one box with its unit** (`SettingsDuration`; `WidgetMenuLines.Duration`): the number box over
   whole minutes or seconds, reading "45", "45 min" and "1h 30m" (`DurationEntry`).
 - **[S-20126]** **A path or an address** (`SettingsAsk.Browse`; `WidgetMenuLines.Path`) is the text box with its check and, where one can

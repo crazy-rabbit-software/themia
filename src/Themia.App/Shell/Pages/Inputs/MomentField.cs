@@ -79,7 +79,7 @@ internal static class MomentField
             }
 
             page.Refused.Remove(row.Key);
-            page.Typed.Remove(MonthPicker.ShownKey(row.Key));
+            Forget(page, row);
             Do(() => moment.Set(picked.Item1, picked.Item2));
             return true;
         }
@@ -141,44 +141,61 @@ internal static class MomentField
     }
 
     /// <summary>
-    /// [S-20124] What the row opens: the month's days, the hours and minutes, or both, the time beside the days where the level
-    /// has room for it, else under them.
+    /// [S-20124] What the row opens: the calendar, the clock dial, or both, the dial beside the days where the level has room for
+    /// it, else under them; the calendar fills the room it has.
     /// </summary>
     public static FrameworkElement Open(IInputPage page, PageRow row, int level)
     {
         var moment = row.Moment!;
-        var days = moment.Parts == MomentParts.Time ? null : MonthPicker.Of(page, row);
-        var clock = moment.Parts == MomentParts.Date ? null : ClockPicker.Of(row);
-        if (days is null || clock is null)
+        // What it stands in is a little narrower than the page's own measure (the flyout's and the cards' strokes): it fills that, and only plans with this.
+        var room = P.WordsRoom(level) - (4 * FamilyShape.Hairline);
+        var left = room - Fluent.Space6 - P.MomentDialLeast;
+        var beside = moment.Parts == MomentParts.Both && left >= MonthPicker.Least;
+        var days = moment.Parts == MomentParts.Time ? null : MonthPicker.Of(page, row, beside ? P.MomentDayTall : P.MomentDayTallAlone);
+        var clock = moment.Parts == MomentParts.Date ? null : ClockPicker.Of(page, row, beside ? P.MomentDialLeast : room);
+        var opened = new Grid { ColumnSpacing = Fluent.Space6, RowSpacing = I.Pad };
+        if (days is not null)
         {
-            var only = Within((FrameworkElement?)days ?? clock!, level);
-            only.HorizontalAlignment = HorizontalAlignment.Left;
-            return only;
+            opened.Children.Add(days);
         }
 
-        days.HorizontalAlignment = HorizontalAlignment.Left;
-        clock.HorizontalAlignment = HorizontalAlignment.Left;
-        var beside = MonthPicker.Width + Fluent.Space6 + ClockPicker.Width <= P.WordsRoom(level);
-        var both = new StackPanel
+        if (clock is not null)
         {
-            Orientation = beside ? Orientation.Horizontal : Orientation.Vertical,
-            Spacing = beside ? Fluent.Space6 : I.Pad,
-            HorizontalAlignment = HorizontalAlignment.Left,
-            Children = { days, clock },
-        };
-        return Within(both, level);
+            opened.Children.Add(clock);
+        }
+
+        if (beside)
+        {
+            opened.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+            opened.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            Grid.SetColumn(clock, 1);
+        }
+        else if (days is not null && clock is not null)
+        {
+            opened.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            opened.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            Grid.SetRow(clock, 1);
+        }
+
+        return Within(opened, level);
     }
 
-    /// <summary>A cell of a selector: a day, an hour, minutes; the one that holds on the accent, as Windows' calendar.</summary>
-    internal static Button Cell(double width, string tag)
+    /// <summary>What the row's selector was turned to, forgotten: opened again it starts at what holds.</summary>
+    public static void Forget(IInputPage page, PageRow row)
     {
-        var cell = Plain(new Button
-        {
-            Width = width,
-            Height = P.Control,
-            Tag = tag,
-        });
-        cell.HorizontalAlignment = HorizontalAlignment.Center;
+        page.Typed.Remove(MonthPicker.ShownKey(row.Key));
+        page.Typed.Remove(MonthPicker.LevelKey(row.Key));
+        page.Typed.Remove(ClockPicker.PartKey(row.Key));
+    }
+
+    /// <summary>A button of a selector, as large as its place where no size is given: a day, a month, an arrow.</summary>
+    internal static Button Cell(string tag, double width = double.NaN, double height = double.NaN)
+    {
+        var cell = Plain(new Button { Width = width, Height = height, Tag = tag });
+        cell.HorizontalAlignment = double.IsNaN(width) ? HorizontalAlignment.Stretch : HorizontalAlignment.Center;
+        cell.VerticalAlignment = double.IsNaN(height) ? VerticalAlignment.Stretch : VerticalAlignment.Center;
+        cell.HorizontalContentAlignment = HorizontalAlignment.Stretch;
+        cell.VerticalContentAlignment = VerticalAlignment.Stretch;
         return cell;
     }
 
@@ -193,21 +210,14 @@ internal static class MomentField
             : held ? Family.Brush(ColourRole.TextOnAccent)
             : marked ? ShellBrush.Of(ShellRole.AccentText)
             : ThemeBrush.Of(quiet ? "TextFillColorSecondaryBrush" : "TextFillColorPrimaryBrush", Colors.White);
-        cell.Content = words;
-        Brush rest = held ? Family.Brush(ColourRole.Accent) : Fluent.Clear();
-        cell.Resources["ButtonBackground"] = rest;
-        cell.Background = rest;
-        if (held)
-        {
-            cell.Resources["ButtonBackgroundPointerOver"] = rest;
-            cell.Resources["ButtonBackgroundPressed"] = rest;
-        }
-        else
-        {
-            cell.Resources["ButtonBackgroundPointerOver"] = ThemeBrush.Of("SubtleFillColorSecondaryBrush", Colors.Gray);
-            cell.Resources["ButtonBackgroundPressed"] = ThemeBrush.Of("SubtleFillColorTertiaryBrush", Colors.DimGray);
-        }
-
+        Dress(cell, words, held ? Family.Brush(ColourRole.Accent) : null);
         AutomationProperties.SetItemStatus(cell, held ? "selected" : string.Empty);
     }
+
+    /// <summary>
+    /// Words on a cell, on <paramref name="ground"/> where it has one. The ground is the content's own, over the button's: a drawn button's resources
+    /// cannot be written again (WinUI throws), and a cell is said anew each time the calendar turns.
+    /// </summary>
+    internal static void Dress(Button cell, TextBlock words, Brush? ground)
+        => cell.Content = new Border { Background = ground, CornerRadius = cell.CornerRadius, Child = words };
 }

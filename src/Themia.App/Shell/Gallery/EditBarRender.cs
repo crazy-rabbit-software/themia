@@ -618,6 +618,11 @@ internal static partial class EditBarRender
             (countdown, "vocabulary-colour", "w/Accent", null, Vocabulary),
             (countdown, "vocabulary-moment", "w/Starts", null, Vocabulary),
             (countdown, "vocabulary-time", "w/Quiet from", null, Vocabulary),
+
+            // [S-23310] [S-23312] The dial at its minutes; the calendar gone up to its months and its years, and on a level inside a card.
+            (countdown, "vocabulary-time-minutes", "w/Quiet from" + TabThen + "w/Quiet from#minute", null, Vocabulary),
+            (countdown, "countdown-date-months", "w/Date" + TabThen + "w/Date#title", null, null),
+            (countdown, "countdown-date-years", "w/Date" + TabThen + "w/Date#title" + TabThen + "w/Date#title", null, null),
             (countdown, "vocabulary-feeds", "w/Feeds", null, Vocabulary),
             (countdown, "vocabulary-confirm", "w/Clear history", null, Vocabulary),
             (countdown, "vocabulary-confirm-end", "w/Clear history", null, Vocabulary),
@@ -895,6 +900,12 @@ internal static partial class EditBarRender
             // [S-2345] "tab:<key>" chooses a tab of the page; "tab:<key>|w/<row>" a row on that tab ([S-19003]: a parts card).
             foreach (var step in click.Split(TabThen))
             {
+                // A button inside what the step before opened is there once that is drawn.
+                if (step.Contains('#', StringComparison.Ordinal))
+                {
+                    await RenderHarness.SettleAsync(canvas, System.IO.Path.GetFileName(path), looks: false).ConfigureAwait(true);
+                }
+
                 if (step.StartsWith("tab:", StringComparison.Ordinal))
                 {
                     page.DebugTab(step["tab:".Length..]);
