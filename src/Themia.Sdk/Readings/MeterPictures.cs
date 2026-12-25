@@ -44,16 +44,16 @@ public sealed record MeterColumns(IReadOnlyList<MeterColumn> Bars, double Low, d
 }
 
 /// <summary>
-/// [S-22952] One thick bar, or with <paramref name="Arched"/> the gauge's band: filled up to a share, or [S-23390] where there are <paramref name="Regions"/> the scale
-/// itself, every step in its colour, and a point on it.
+/// [S-22952] One thick bar, or with <paramref name="Arched"/> the gauge's band: filled up to a share, or [S-23390] with <see cref="Held"/> a scale
+/// that is never filled, every step in its colour, and a point on it.
 /// </summary>
 /// <param name="Share">How far, 0..1.</param>
 /// <param name="Regions">The scale's steps, each with its colour.</param>
 /// <param name="Role">The colour of what is filled; null: each region's own (WR-43).</param>
 public sealed record MeterLevel(double Share, IReadOnlyList<GaugeSegment> Regions, ColourRole? Role = null, bool Arched = false) : MeterPicture
 {
-    /// <summary>[S-23390] The step the value is in, at full strength; under 0: none (no pollen in the air).</summary>
-    public int Held { get; init; } = -1;
+    /// <summary>[S-23390] The step the value is in, at full strength, its place a point; null: it is filled up to the share.</summary>
+    public int? Held { get; init; }
 }
 
 /// <summary>A stretch of a <see cref="MeterStrip"/>, 0..1, in its colour.</summary>

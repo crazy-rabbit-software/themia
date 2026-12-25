@@ -81,10 +81,10 @@ public static partial class MeterLayout
             switch (picture)
             {
                 case MeterLevel { Arched: true } level when Arched(_w - (2 * side), _h - (2 * end)):
-                    Gauges((level.Share, level.Role), level.Regions, level.Regions.Count > 0 ? level.Held : null);
+                    Gauges((level.Share, level.Role), level.Regions, scale: true, level.Held);
                     break;
                 case MeterLevel level:
-                    Level((level.Share, level.Role), level.Regions, level.Regions.Count > 0 ? level.Held : null);
+                    Level((level.Share, level.Role), level.Regions, scale: true, level.Held);
                     break;
                 case MeterColumns columns when room.Chart != ChartType.Bars:
                     Parts.Add(new MeterTraced(box, MeterTraces.Of(columns, room.Chart, box.Width, box.Height, FamilyMotion.SmoothGraphs)));
@@ -108,12 +108,12 @@ public static partial class MeterLayout
         /// [S-22612] The bar style (WR-188: "a bar style should also be implemented for the system widgets, with sections as well"): one thick bar
         /// from side to side over all of its space, in the gauge's regions. Two directions are one bar ([S-22606]).
         /// </summary>
-        private void Level((double Share, ColourRole? Role) filled, IReadOnlyList<GaugeSegment> regions, int? held = null)
+        private void Level((double Share, ColourRole? Role) filled, IReadOnlyList<GaugeSegment> regions, bool scale = false, int? held = null)
         {
             var (side, end) = Edge(room);
             var wide = _w - (2 * side);
             var thick = _h - (2 * end);
-            Parts.Add(new MeterArch(new(side, end, wide, thick), filled.Share, filled.Role, thick, Math.Min(Math.Min(wide, thick) / 2, FamilySpace.S3), regions) { Straight = true, Upright = room.Style == MeterStyle.Rise, Then = Then, Held = held });
+            Parts.Add(new MeterArch(new(side, end, wide, thick), filled.Share, filled.Role, thick, Math.Min(Math.Min(wide, thick) / 2, FamilySpace.S3), regions) { Straight = true, Upright = room.Style == MeterStyle.Rise, Then = Then, Scale = scale, Held = held });
         }
 
         /// <summary>What the second direction fills after the first.</summary>
@@ -132,12 +132,12 @@ public static partial class MeterLayout
             return (share, f.Regions.Count == 0 || MeterBars.Regions(f, share).Count < f.Regions.Count ? f.Fill : null);
         }
 
-        private void Gauges((double Share, ColourRole? Role) filled, IReadOnlyList<GaugeSegment> regions, int? held = null)
+        private void Gauges((double Share, ColourRole? Role) filled, IReadOnlyList<GaugeSegment> regions, bool scale = false, int? held = null)
         {
             var (side, end) = Edge(room);
             var box = new GraphBox(side, end, _w - (2 * side), _h - (2 * end));
 
-            Parts.Add(Band(box) with { Share = filled.Share, Role = filled.Role, Regions = regions, Then = Then, Held = held });
+            Parts.Add(Band(box) with { Share = filled.Share, Role = filled.Role, Regions = regions, Then = Then, Scale = scale, Held = held });
         }
     }
 
