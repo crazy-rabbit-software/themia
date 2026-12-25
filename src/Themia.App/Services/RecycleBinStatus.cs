@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Microsoft.Win32;
 using Themia.Core.Diagnostics;
 using Themia.Core.Widgets;
 
@@ -73,8 +74,6 @@ internal static partial class RecycleBinStatus
         {
             Ask();
         }
-
-        ItemsStale();
     }
 
     /// <summary>Query now, or once more after the query in flight. UI thread.</summary>
@@ -229,8 +228,47 @@ internal static partial class RecycleBinStatus
             return null;
         }
 
-        return new RecycleBinState(Math.Max(0, info.Items), Math.Max(0, info.Bytes));
+        return new RecycleBinState(Math.Max(0, info.Items), Math.Max(0, info.Bytes), Allowed());
     }
+
+    /// <summary>
+    /// [S-21690] What Windows lets the bin hold on every drive that is there, from Explorer's own settings of it
+    /// (<c>BitBucket\Volume\{volume}</c>, the size its Properties set); null where they cannot be read.
+    /// </summary>
+    private static long? Allowed()
+    {
+        try
+        {
+            using var volumes = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume", writable: false);
+            if (volumes is null)
+            {
+                return null;
+            }
+
+            var bins = new List<BinAllowance>();
+            foreach (var id in volumes.GetSubKeyNames())
+            {
+                using var volume = volumes.OpenSubKey(id, writable: false);
+                bins.Add(new BinAllowance(volume?.GetValue("MaxCapacity") as int?, volume?.GetValue("NukeOnDelete") is int and not 0, IsThere(id)));
+            }
+
+            return BinAllowance.Sum(bins);
+        }
+        catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
+        {
+            Log.Warn(Scope, "how much the Recycle Bin may hold could not be read", ex);
+            return null;
+        }
+    }
+
+    /// <summary>Whether the volume is plugged in: Explorer keeps the settings of every drive it ever saw.</summary>
+    private static bool IsThere(string volume) => GetDriveType($@"\\?\Volume{volume}\") > NoRoot;
+
+    /// <summary>DRIVE_NO_ROOT_DIR: no volume by that name; 0 is unknown.</summary>
+    private const uint NoRoot = 1;
+
+    [LibraryImport("kernel32.dll", EntryPoint = "GetDriveTypeW", StringMarshalling = StringMarshalling.Utf16)]
+    private static partial uint GetDriveType(string root);
 
     private sealed class Watcher : IDisposable
     {

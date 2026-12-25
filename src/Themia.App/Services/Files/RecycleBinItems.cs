@@ -32,16 +32,16 @@ internal static unsafe partial class RecycleBinItems
 
     /// <summary>
     /// [S-5597] Every item the bin holds that its record names (logged and left out where it cannot be read); null where the bin
-    /// itself could not be listed. [S-21690] A record never changes: one in <paramref name="known"/> is not read again.
+    /// itself could not be listed.
     /// </summary>
-    public static IReadOnlyList<RecycledItem>? List(IReadOnlyDictionary<string, RecycledItem>? known = null)
+    public static IReadOnlyList<RecycledItem>? List()
     {
         var items = new List<RecycledItem>();
         try
         {
             var walked = Walk((path, _) =>
             {
-                if ((known is not null && known.TryGetValue(path, out var held) ? held : Read(path)) is { } item)
+                if (Read(path) is { } item)
                 {
                     items.Add(item);
                 }

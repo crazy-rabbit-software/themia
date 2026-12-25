@@ -3,14 +3,14 @@ using Themia.Core.Model;
 namespace Themia.Widget.Text;
 
 /// <summary>
-/// Debug renders only ([S-1917]): <c>sample</c> a headline and two lines, <c>empty</c> before any words, <c>line</c> one line, <c>word</c> one word,
-/// <c>long</c> a first line that wraps over several others, <c>alike</c> three lines with no headline.
+/// Debug renders only ([S-1917]): <c>sample</c> a title and two lines, <c>empty</c> before any words, <c>line</c> one line, <c>word</c> one word,
+/// <c>long</c> a first line that wraps over several others.
 /// </summary>
 internal sealed partial class TextElementView
 {
     private const string Three = "Back at 14:00\nLunch, then the dentist.\nAsk Sam for anything urgent.";
 
-    protected override IReadOnlyList<string> OwnPreviewStates { get; } = ["sample", "empty", "line", "word", "long", "alike"];
+    protected override IReadOnlyList<string> OwnPreviewStates { get; } = ["sample", "empty", "line", "word", "long"];
 
     /// <summary>The state's words over the card's own settings, so a render may ask for a weight with them.</summary>
     protected override Task ShowOwnPreviewStateAsync(string state)
@@ -24,7 +24,6 @@ internal sealed partial class TextElementView
             "long" => "The keys are in the drawer under the printer\nWater the plants\nClose the window in the kitchen before you go\n\nPost\nBins on Tuesday\nCall the plumber",
             _ => Three,
         };
-        shown.Headline = state != "alike" && shown.Headline;
         ApplyConfig(shown);
         return Task.CompletedTask;
     }

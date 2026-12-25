@@ -6,9 +6,11 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
+using Themia.Sdk.WinUI.Bases.Head;
 using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 using Windows.Foundation;
@@ -20,7 +22,7 @@ namespace Themia.App.Widgets;
 /// <see cref="WordPlan"/> its kind's pure rule gives for the card's box, every part at the plan's whole DIPs on the plan's step, and
 /// decides nothing of its own. The card edge to edge is its one item; what the box leaves out is the item's tooltip ([S-21281]).
 /// </summary>
-public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, IWidgetCorners, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
+public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, IWidgetCorners, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware, IWidgetSurfaceAware
 {
     private readonly Border _item = new();
     private readonly Face _face;
@@ -29,14 +31,48 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
     private WidgetConfig? _config;
     private string? _tip;
 
-    protected WordsView()
+    /// <param name="barred">[S-21282] Whether a title bar stands over the words (<see cref="Titled"/>); its place is the config's (<see cref="IHeaded"/>).</param>
+    protected WordsView(bool barred = false)
     {
         _face = new Face(this);
-        _item.Child = _face;
+        if (barred)
+        {
+            _frame = new HeadFrame(ownsTopEdge: true);
+            _frame.Head.Searchable = false;
+            _frame.Least(() => Titled is null ? NoBar : BarFrom);
+            _frame.BodySized = _ => Draw();
+            _frame.Add(_face);
+        }
+
+        _item.Child = _frame ?? (FrameworkElement)_face;
         ItemMark.Mark(_item);
         _light = new ItemLight(_item);
         Children.Add(_item);
     }
+
+    /// <summary>[S-21282] The title bar over the words; null for a face without one.</summary>
+    private readonly HeadFrame? _frame;
+    private IWidgetSurface? _surface;
+
+    /// <summary>The body a title bar needs under it (a card from 90 high and 100 wide), and one no card has: words with nothing to title.</summary>
+    private static readonly HeadItem BarFrom = new(FamilySpace.S3 * 8, WordFill.Barred - HeadLayout.NaturalBand, Own: true), NoBar = new(0, double.MaxValue / 4, Own: true);
+
+    /// <summary>[S-21282] What the title bar says; null: the words stand without one.</summary>
+    protected virtual string? Titled => null;
+
+    /// <summary>Where the bar stands beside the words now.</summary>
+    protected WordBar Beside => _frame is { Head.Visibility: Visibility.Visible } ? (_config as IHeaded)?.Head.Place == HeadPlace.Bottom ? WordBar.Under : WordBar.Over : WordBar.None;
+
+    /// <summary>The bar is not hidden by the person, but its box has no room for it.</summary>
+    protected bool GaveWay => _frame is not null && Beside == WordBar.None && Titled is not null && (_config as IHeaded)?.Head.Place != HeadPlace.Hidden;
+
+    /// <summary>[S-20164] The title bar's own lines on the card's menu.</summary>
+    protected IReadOnlyList<WidgetAction> BarActions => _frame?.Actions ?? [];
+
+    /// <summary>Rolled up to its bar: its words take no click and no key.</summary>
+    protected bool RolledUp => _frame?.TakesNoKeys ?? false;
+
+    public void Bind(IWidgetSurface surface) => _surface = surface;
 
     /// <summary>[S-21281] The rule states every inset itself, the card none.</summary>
     public ContentInset Inset => ContentInset.None;
@@ -79,6 +115,7 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
     {
         Strings.Changed -= OnLanguage;
         Strings.Changed += OnLanguage;
+        _frame?.Attach(_surface);
         OnAttach(ticker);
         ApplyConfig(config);
     }
@@ -87,13 +124,25 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
     {
         _config = config;
         OnApply(config);
+        ShowBar();
         Draw();
+    }
+
+    /// <summary>The title bar with the words' title as it is now.</summary>
+    protected void ShowBar()
+    {
+        if (_frame is { } frame && _config is IHeaded headed)
+        {
+            frame.Head.Title = Titled ?? string.Empty;
+            frame.Show(headed.Head);
+        }
     }
 
     public void Detach()
     {
         Strings.Changed -= OnLanguage;
         _light.Set(false);
+        _frame?.Detach();
         OnDetach();
     }
 
@@ -102,6 +151,8 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
         if (_config is { } config)
         {
             OnApply(config);
+            _frame?.Relabel();
+            ShowBar();
             Draw();
         }
     }
@@ -109,6 +160,7 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
     public void ApplySize(WidgetArea area)
     {
         Area = area;
+        _ = _frame?.Size(area);
         Draw();
     }
 
@@ -122,6 +174,11 @@ public abstract partial class WordsView : Grid, IWidgetView, IWidgetSizeAware, I
     public void ApplyGround(WidgetGround ground)
     {
         Bare = ground == WidgetGround.Transparent;
+        if (_frame is { } frame)
+        {
+            (frame.Ground, frame.Apart) = (ground, Bare);
+        }
+
         Draw();
     }
 

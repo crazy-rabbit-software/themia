@@ -45,6 +45,12 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Changed
 
 - Stocks and exchange rates look like the system widgets: the price and the change in the title bar, the graph below as candlesticks, bars or an area.
+- The Recycle Bin is one bar that shows how full it is, with the number of items and the size in the title bar. It no longer lists its items: a click opens the bin.
+- Clipboard and Notifications show the same rows at every size, also in a small card, and the title bar says how many there are.
+- A notification is its app's icon, its title, its message and the time. The app's name is no longer repeated, and a compact list with one line each takes the place of the table.
+- A quote shows who said it in the title bar, and the quote fills the card. It no longer lists the quotes to come.
+- In a text, the first line is the title bar and the rest fills the card.
+- A header is as large as other title bars and grows with its card's height. An icon fills its card.
 - Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
 - In a bar chart, each bar is one update.
 - System widgets are simpler: they share one text size and spacing, the title bar says the values and the rest is the graph.

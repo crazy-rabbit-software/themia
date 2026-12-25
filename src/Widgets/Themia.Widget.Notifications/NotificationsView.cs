@@ -72,7 +72,6 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
             CanOpen = () => !Inert,
             Flow = ItemFlow.One,
         };
-        kit.List.Fields = NotificationsSpec.Fields;
         kit.List.Lead = (lead, side) => lead.Key is { Length: > 0 } app ? AppIcon(app, side) : null;
         kit.List.PartTitle = part => NotificationsSpec.PartName(part, Strings.Current);
         kit.List.GroundsChanged += () => GroundsChanged?.Invoke();
@@ -84,11 +83,12 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
         _frame.Head.Searched += query => _binding.Query = query;
         _frame.Head.PickFirst = () => kit.List.Point(0);
         _frame.Titled(static () => NotificationsStr.Panels_Notifications_Label.Text());
+        _frame.Head.ShortTitle = static title => title == NotificationsStr.Panels_Notifications_Label.Text() ? NotificationsSpec.Short(Strings.Current) : null;
         _frame.GroundsChanged += () => GroundsChanged?.Invoke();
         _frame.BodySized = SizeList;
         _frame.Over(kit.List);
         _frame.Message(_binding.State);
-        _frame.SmallFace(_small, static size => !Themia.Sdk.Bases.Head.HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallFace(_small, static size => !Themia.Sdk.Bases.Head.HeadForms.IsSmallList(size.Width, size.Height));
         _binding.Drawn += ShowSmall;
         Children.Add(_frame);
 
@@ -104,7 +104,19 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     public event Action? GroundsChanged;
 
     /// <summary>[S-20054] Transparent, its items stand apart as cards of their own.</summary>
-    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+    public void ApplyGround(WidgetGround ground)
+    {
+        (_ground, _frame.Ground) = (ground, ground);
+        if (_card.IsMeasured)
+        {
+            SizeList(_frame.Size(_card));
+        }
+    }
+
+    private WidgetGround _ground = WidgetGround.Card;
+
+    /// <summary>[S-22723] The room over the first row where no bar stands on top: two lines fill a row of 40, one in 30 and three in 60 keep their own.</summary>
+    private const double TopRoom = FamilySpace.S2;
 
     /// <summary>[S-22066] The small card's words from the notifications in the list's order; before Windows answers, or where it does not let them be read, the glyph alone.</summary>
     private void ShowSmall()
@@ -149,8 +161,7 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     /// <summary>[S-22067] The list's rows, kept for their items.</summary>
     private IReadOnlyList<KitItem> Rows(IReadOnlyList<NotificationItem> items, Locale locale)
     {
-        var height = ((IItemList)_config).Arrangement == ItemStyle.Table ? double.PositiveInfinity : _height;
-        var rows = NotificationsSpec.Rows(items, _config.ByApp, _open, height, _binding.Query, locale);
+        var rows = NotificationsSpec.Rows(items, _config.ByApp, _open, _height, _binding.Query, locale);
         _rows = rows.ToDictionary(r => r.Kit.Id);
         return [.. rows.Select(r => r.Kit)];
     }
@@ -203,14 +214,20 @@ internal sealed partial class NotificationsView : Grid, IWidgetView, IWidgetSize
     public void ApplySize(WidgetArea area)
     {
         _card = area;
+
+        // [S-22722] A small card's bar says how many there are, not how to find one.
+        _frame.Head.Searchable = !area.IsMeasured || Themia.Sdk.Bases.Head.HeadForms.HasSearch(area.Width);
         SizeList(_frame.Size(area));
     }
 
     /// <summary>The list's box: by app, its height says whether each app stands with its notifications ([S-22067]).</summary>
     private void SizeList(WidgetArea area)
     {
-        _height = area.Height;
-        _binding.Size(area);
+        // [S-22723] Without the bar its first row keeps to the card's top what a row keeps to the bar.
+        var over = area.IsMeasured && _ground == WidgetGround.Card && _config.Head.Place != HeadPlace.Top && _config.Density == ItemDensity.Dense ? TopRoom : 0;
+        _binding.Arranged!.List.Margin = new Thickness(0, over, 0, 0);
+        _height = Math.Max(0, area.Height - over);
+        _binding.Size(area.IsMeasured ? area with { Height = _height } : area);
     }
 
     private void OnLanguage(Locale locale) => _frame.Relabel();

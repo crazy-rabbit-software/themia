@@ -4,21 +4,17 @@
     "text.desc",
     "text.words",
     "text.why",
-    "text.more",
     "text.weight",
     "text.semibold",
     "text.regular",
-    "text.headline",
     "text.sample"
   ],
   "text.label": "Text",
   "text.desc": "Your own words, large or small",
   "text.words": "Words",
   "text.why": "Add your words",
-  "text.more": "{count} more",
   "text.weight": "Weight",
   "text.semibold": "Semibold",
   "text.regular": "Regular",
-  "text.headline": "First line as headline",
   "text.sample": "Back at 14:00\nLunch, then the dentist."
 }

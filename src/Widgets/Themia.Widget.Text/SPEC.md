@@ -11,13 +11,12 @@ Owning files: everything in this folder.
   of is one widget again, [S-6163]; the owner's 21 Nov request for own text stands, the divider went 2026-12-17, [S-10103]).
   Both, the text and the icon, are on the add page under Notes & tools. With one kind left the project is no family (a
   family declares several kinds, [S-6901]): it is `Themia.Widget.Text`, named after its id, so a stored text keeps its id.
-- **[S-10101]** **Text** (`text`): the person's own words, drawn as [S-21282]..[S-21288] says: the first typed line leads, the
-  others stand under it, what does not fit is counted. 300 x 60 when new. Its page: Words (a box of several lines), Weight, First line as
-  headline; its size is the box's ([S-2449]).
+- **[S-10101]** **Text** (`text`): the person's own words, drawn as [S-21282]..[S-21285] says: the first typed line is the title bar, the
+  others fill the card. 300 x 130 when new. Its page: Words (a box of several lines), Weight; its title bar's place and roll-up are every title bar's (root [S-20290]).
 - **[S-16430]** **Own text stands at the left until an alignment is chosen**: its first line begins at the inset, as every other widget's
   title. Test `ElementsTests.S16430_`.
-- **[S-16431]** **Own text without words** shows its name, unavailable, and "Add your words" under it, at most a title (20) in any box; where the two do not both
-  stand, the request alone, else the name, and nothing is counted. Test `ElementsTests.S16431_`.
+- **[S-16431]** **Own text without words** shows its name in the title bar and "Add your words" in the body, unavailable, at most a title (20) in any
+  box. Tests `ElementsTests.S16431_`, `WordArrangementTests.S16431_`.
 - **[S-10102]** **The Icon widget** (`icon`, its own module, [S-15010]) is a design element too: there is one icon widget, on the icon base ([S-15003]), never a second here.
 - **[S-10103]** *(Retired 2026-12-17, owner: "remove the spacer widget", docs/WIDGET-RULES.md WR-109, the Divider taken as
   the spacer; root SPEC [S-6278]. There is no divider widget; a stored one drops on load as an unknown kind, [S-1900].)*
@@ -28,24 +27,18 @@ Owning files: everything in this folder.
 
 ## Its face
 
-- **[S-21282]** **The first typed line leads** (`TextArrangement`): line breaks are kept, and the first line stands on the step the box's height and width
-  allow (`TextArrangement.HeightCaps`, `WidthCaps`: 12, 14, 20, 28, 40, 68 or 96), a step down at a time until it stands whole in its lines: a longer text is set smaller, a larger
-  card larger. It is cut at a word only where 12 does not hold it.
-- **[S-21283]** **The lines after it stand quieter under it**: 20 under a lead from 40, else 14 or 12; each typed line on lines of its own, a blank
-  one a gap. A line is drawn whole or counted ([S-21285]), never cut, never squeezed,
-  and under 100 wide never split inside a word (`TextArrangement.Breaks`); from there only a word 12 does not hold (a link).
-- **[S-21284]** **In a low box the lines stand side by side**, the lead first and as many after it as stand whole. A first line too long for the
-  line wraps from 50 high; what is still too long is cut after a word, never inside one. Under 100 wide a word wider than
-  the box is never broken over two lines: the words before it stand, or it alone in one line with the engine's ellipsis.
-- **[S-21285]** **What does not fit is counted** ("3 more"), at the end of the last line shown or on a line of its own; from 60 wide, where
-  the first line leaves it room; else the tooltip alone says it. Every line is charged the height it
-  draws, so none with room for it is left out; the first line steps up only where the count, and as many lines as on a smaller step, keep their room: a
-  larger card may set it a step smaller, where that shows a line more, and never shows a line less.
+- **[S-21282]** **The words fill the card in one size** (owner, 2026-12-25, WR-194) (`WordFill`, the quote's too): every line on the largest step on which all of them stand
+  whole, 40, 28, 20, 14 or 12; one line alone up to 96. Line breaks are kept, a blank line is a gap. They begin at the top, and stand in the middle of a card under
+  70 high and as one line alone. A larger card never sets them smaller. Tests `WordArrangementTests.S21282_`.
+- **[S-21283]** **The first typed line is the title bar** (`TextElementView.Said`), so the body says the rest. With the bar hidden all lines are alike. From 90 high the
+  bar has its room; in a lower card the first line stands semibold over the others, on their step: 300 x 60 holds three lines. Tests `ElementsTests.S21283_`.
+- **[S-21284]** The words take the card's alignment.
+- **[S-21285]** **What 12 does not hold** ends after a whole word with an ellipsis, on whole lines, and the tooltip says all of it; nothing counts what is left out.
+  Tests `WordArrangementTests.S21285_`.
 - **[S-21286]** **The least box** says the first word, or its beginning.
-- **[S-21289]** **It begins at the top inset**, the bare room under it; in the middle of a box under 100 on either side.
-- **[S-21287]** **First line as headline** is on by default; off, every line stands on one step in one tone, one under another, or
-  all on one line where a wide low box says more of them so.
+- **[S-21289]** *(Retired by [S-21282].)*
+- **[S-21287]** *(Retired 2026-12-25 by [S-21283]: First line as headline is the title bar, shown or hidden.)*
 - **[S-21288]** **Its settings**: Words (a box of several lines: Enter starts a new one, leaving the box keeps what was typed;
-  `SettingsAsk.Lines`), Weight (Semibold, Regular), First line as headline.
+  `SettingsAsk.Lines`) and Weight (Regular when new, Semibold).
 
 Needs a manual pass: each at its min, natural and max on the live desktop (showcase views, [S-1810]).

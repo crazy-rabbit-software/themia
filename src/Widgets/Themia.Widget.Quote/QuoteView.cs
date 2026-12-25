@@ -15,7 +15,7 @@ using Themia.Widget.Quote;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// A line worth rereading, on a rotation: this view picks the quote; what stands where is <see cref="QuoteArrangement"/>'s.
+/// A line worth rereading, on a rotation: this view picks the quote; who said it stands in the title bar, the quote fills the card under it (<see cref="WordFill"/>).
 /// <para>
 /// Offline by construction: the quotes are the user's own list, seeded with a bundled set, and
 /// which one shows is a pure function of the clock, the seed and how many times the widget has been
@@ -33,7 +33,7 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
     private readonly IWidgetHost _host;
     private QuoteConfig _config = new();
     private Ticker? _ticker;
-    private QuoteWords _words = new(string.Empty, string.Empty, string.Empty, string.Empty);
+    private QuoteWords _words = new(string.Empty, string.Empty, string.Empty);
 
     /// <summary>The ticker subscription at the cadence the view needs now (<see cref="Ticker.Slot"/>).</summary>
     private readonly Ticker.Slot _tick = new();
@@ -53,6 +53,7 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
     private MessageView? _none;
 
     public QuoteView(IWidgetHost host)
+        : base(barred: true)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
 
@@ -67,13 +68,14 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
     private int Index => QuoteRotation.Select(_config.EffectiveQuotes.Count, Turn, _config.Seed, _config.Shuffle);
 
     /// <summary>[S-1990] Only a list with somewhere to go steps (and takes the keyboard on a click).</summary>
-    public bool WantsKeys => !_detached && _config.EffectiveQuotes.Count > 1;
+    public bool WantsKeys => !_detached && !RolledUp && _config.EffectiveQuotes.Count > 1;
 
     /// <summary>[S-5711] [S-21297] On the card's right-click menu: another quote, with two or more; and this one copied, with who said it.</summary>
     public IReadOnlyList<WidgetAction> ContextActions =>
     [
         .. WantsKeys ? (WidgetAction[])[new(Glyphs.Reset, QuoteStr.WidgetsC_Quote_ShowAnother.Text(), OnAnother)] : [],
         .. _words.Quote.Length > 0 ? (WidgetAction[])[new(Glyphs.Copy, QuoteStr.Quote_Copy.Text(), OnCopy)] : [],
+        .. BarActions,
     ];
 
     protected override void OnAttach(Ticker ticker)
@@ -103,7 +105,10 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
     }
 
     protected override WordPlan Arrange(double width, double height, WordMeasure measure)
-        => QuoteArrangement.Arrange(_words with { Align = Align, Bare = Bare }, width, height, measure);
+        => WordFill.Arrange(new FilledWords([_words.Quote]) { Mark = _words.Mark, Align = Align, Bare = Bare }, width, height, measure, Beside);
+
+    /// <summary>[S-21292] Who said it; a quote nobody's name stands under says what the widget is.</summary>
+    protected override string? Titled => _words.Author.Length > 0 ? _words.Author : QuoteStr.WidgetsA_Catalog_Quote_Label.Text();
 
     /// <summary>[S-21290] No quote to say: the message base says so over the whole face, in the words and the size its own ladder gives the card.</summary>
     protected override FrameworkElement? Bar(WordPlan plan)
@@ -127,10 +132,11 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
     private void Turned()
     {
         LightsUp(WantsKeys);
-        var words = QuoteText.Said(_config, Index, Turn, Now, Strings.Current);
-        if (words.Quote != _words.Quote || words.Author != _words.Author || words.Foot != _words.Foot || !words.Next.SequenceEqual(_words.Next))
+        var words = QuoteText.Said(_config, Index, Strings.Current);
+        if (words != _words)
         {
             _words = words;
+            ShowBar();
             Draw();
         }
     }
@@ -142,7 +148,7 @@ internal sealed partial class QuoteView : WordsView, IWidgetAligned, IWidgetKeys
         return by != 0 && Step(by);
     }
 
-    private void OnTapped(object sender, TappedRoutedEventArgs args) => args.Handled |= Step(1);
+    private void OnTapped(object sender, TappedRoutedEventArgs args) => args.Handled |= !args.Handled && Step(1);
 
     private bool Step(int by)
     {

@@ -93,7 +93,7 @@ public sealed class QuoteTests
             Cadence = QuoteCadence.Hourly,
             Shuffle = true,
             Seed = 42,
-            HiddenParts = [Themia.Core.Model.QuotePart.Author, Themia.Core.Model.QuotePart.Next],
+            Head = new() { Place = HeadPlace.Hidden },
             Quotes = [new QuoteItem { Text = "Measure twice.", Author = "Anyone" }],
         };
 
@@ -101,9 +101,8 @@ public sealed class QuoteTests
 
         Assert.Equal(QuoteCadence.Hourly, reloaded.Cadence);
         Assert.True(reloaded.Shuffle);
-        Assert.Equal([Themia.Core.Model.QuotePart.Author, Themia.Core.Model.QuotePart.Next], reloaded.HiddenParts);
+        Assert.Equal(HeadPlace.Hidden, reloaded.Head.Place);
         Assert.Equal(42, reloaded.Seed);
-        Assert.False(Themia.Sdk.Parts.PartRules.Shows(reloaded, Themia.Core.Model.QuotePart.Author));
         var quote = Assert.Single(reloaded.EffectiveQuotes);
         Assert.Equal("Measure twice.", quote.Text);
     }

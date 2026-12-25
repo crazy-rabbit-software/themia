@@ -878,6 +878,10 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   title bar and a button filling the rest, 3 one button with icon and name in it, 4 a title bar and a large switch, 5 icon and name over a light bar):
   "i like multiple of them, make them into different layouts then: 1, 2, 4, 5". They replace the round button and the small switch. In 1 the accent
   fills the whole card while on, which the 2026-12-23 change had taken away.
+- **WR-194 The small widgets follow the same design.** 2026-12-25, shown pictures of the Recycle Bin, Clipboard, Notifications, Quote, Text, Header and
+  Icon: "all as recommended". Meaning: the Recycle Bin is a thick bar like a drive's, without a list; Clipboard and Notifications are the same rows at every
+  size, down to a small card, and Notifications has a one-line density in place of its table; a quote's author and a text's first line are the title bar
+  and the words fill the card; a header is a title bar's text until its card is higher; an icon fills its card. The contact card was not among them.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

@@ -63,7 +63,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         _frame.Titled(static () => ClipboardStr.WidgetsA_Catalog_Clipboard_Label.Text());
         _frame.BodySized = _binding.Size;
         _frame.Over(_binding.List);
-        _frame.SmallFace(_small, static size => !HeadForms.IsList(size.Width, size.Height));
+        _frame.SmallFace(_small, static size => !HeadForms.IsSmallList(size.Width, size.Height));
         _frame.Message(_binding.State);
         Children.Add(_frame);
 
@@ -72,6 +72,9 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         {
             _frame.Head.Overview(ClipboardModule.Glyph, _binding.Last.Items.Count, static n => ClipboardStr.Clipboard_Head_Entries.Plural(n));
             var items = _binding.Last.Items;
+
+            // [S-22105] The title bar says how many there are, whatever the search finds.
+            _frame.Head.CountPhrase(items.Count > 0 ? Themia.Sdk.Items.ItemFact.Of(ClipboardStr.Clipboard_Head_Entries.Plural(items.Count)) : null);
             var lead = items.Count == 0 ? null : items[0].Lead.Value;
             _small.Show(
                 ClipboardSpec.Face(Strings.Current, items, _binding.Clock(), Themia.Sdk.Items.ItemDensities.Drawn(_config), (_config.Shows & KitShow.When) != 0, ClipboardModule.Glyph),
@@ -121,7 +124,12 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
         }
     }
 
-    public void ApplySize(WidgetArea area) => _binding.Size(_frame.Size(area));
+    public void ApplySize(WidgetArea area)
+    {
+        // [S-22722] A small card's bar says how many there are, not how to find one.
+        _frame.Head.Searchable = !area.IsMeasured || HeadForms.HasSearch(area.Width);
+        _binding.Size(_frame.Size(area));
+    }
 
     private void OnLanguage(Locale locale) => _frame.Relabel();
 
@@ -242,7 +250,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
                 return new KitRead([], [], Stated: new KitStated(ClipboardStr.WidgetsA_Clipboard_NoListener.Text(locale)));
             }
 
-            return new KitRead([.. entries.Select((entry, i) => ClipboardSpec.Item(entry, i == 0, locale, Themia.Sdk.Items.ItemDensities.Drawn(config())))], [new KitOutcome(null, FetchStatus.Ok)]);
+            return new KitRead([.. entries.Select(entry => ClipboardSpec.Item(entry, locale, Themia.Sdk.Items.ItemDensities.Drawn(config())))], [new KitOutcome(null, FetchStatus.Ok)]);
         }
 
         /// <summary>The text of the entry shown under <paramref name="id"/>, or null for one no longer held.</summary>

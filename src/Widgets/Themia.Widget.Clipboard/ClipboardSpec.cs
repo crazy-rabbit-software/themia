@@ -8,7 +8,7 @@ namespace Themia.Widget.Clipboard;
 
 /// <summary>
 /// [S-1441] [S-22105] The Clipboard widget on the kit ([S-7074]): rows of the rich look, an entry's text the name on one line
-/// or two (BodyStrong and "Ready to paste" for what is on the clipboard now), a colour's swatch as its lead ([S-22106]) and
+/// or two, a colour's swatch as its lead ([S-22106]) and
 /// when it was copied as the value, compact ("4m"). A single
 /// click copies an entry back ([S-7075]): the worst a mis-click can do. Nothing is ever opened.
 /// </summary>
@@ -35,11 +35,11 @@ public static class ClipboardSpec
 
     /// <summary>
     /// [S-1441] [S-22105] An entry as a kit item: its text's fingerprint is its id (the history holds each text once, and a
-    /// text may be far longer than an id), its preview the title, how much it is the tooltip, the first one emphasised, a
+    /// text may be far longer than an id), its preview the title, how much it is the tooltip, a
     /// colour's swatch the lead. In Regular a text of several lines has its first line as its title and the next as its
     /// preview. [S-20431] The search reads the whole copied text, not how much it is.
     /// </summary>
-    public static KitItem Item(ClipboardEntry entry, bool current, Locale locale, ItemDensity density = ItemDensity.Compact)
+    public static KitItem Item(ClipboardEntry entry, Locale locale, ItemDensity density = ItemDensity.Compact)
     {
         string[] lines = density == ItemDensity.Regular ? [.. entry.Text.Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(2)] : [];
         var (first, second) = lines.Length == 2 ? (lines[0], lines[1]) : (Said(entry.Text), null);
@@ -49,7 +49,6 @@ public static class ClipboardSpec
             Preview: second is null ? null : ClipboardFormatting.Preview(second, ClipboardLayout.PreviewLength),
             Lead: LeadKey(entry.Text) is { } key ? new KitLead(KitLeadKind.Icon, key) : KitLead.None,
             When: KitWhen.Instant(entry.CapturedAt),
-            Emphasis: current,
             Tooltip: ClipboardFormatting.Describe(entry.Text, locale),
             Search: entry.Text);
     }
@@ -73,29 +72,26 @@ public static class ClipboardSpec
         => ClipboardLayout.TryColour(text, out var colour) ? $"{ColourLead}#{colour.R:X2}{colour.G:X2}{colour.B:X2}" : null;
 
     /// <summary>
-    /// [S-22105] What an entry says on its lines: Compact its text, with "Ready to paste" behind it on the entry that is on the
-    /// clipboard now; Regular two lines of its text, those words on the last line. The time is at the end of the last line.
+    /// [S-22105] What an entry says on its lines: Compact its text on one line, Regular on two, every entry alike (the first is the
+    /// one on the clipboard now). The time is at the end of the first line.
     /// </summary>
     public static ItemLines Lines(KitItem item, ItemDensity density)
     {
         ArgumentNullException.ThrowIfNull(item);
-        var ready = item.Emphasis ? ItemFact.Of(ClipboardStr.Clipboard_ReadyToPaste.Text()) : null;
         var lead = item.Lead.Kind == KitLeadKind.None ? ItemLeadKind.None : ItemLeadKind.Mark;
         return density == ItemDensity.Compact
-            ? new ItemLines { Lead = lead, Also = ready }
+            ? new ItemLines { Lead = lead, KeepsLead = true }
             : new ItemLines
             {
                 Lead = lead,
                 Sentence = true,
                 Second = item.Preview is { Length: > 0 } next ? new ItemLine(new ItemFact(next)) : null,
-                Third = ready is null ? null : new ItemLine(ready),
-                EndLast = true,
+                EndFirst = true,
             };
     }
 
     /// <summary>
-    /// [S-22107] What the list's small forms say (root [S-22110]): there is no count worth one, so the text on the clipboard now and its age, in
-    /// Regular that it is ready to paste (a narrow Compact list has no room for the words either); the texts after it. Where no text fits, <paramref name="glyph"/>.
+    /// [S-22107] What the list's small forms say (root [S-22110]): there is no count worth one, so the text copied last and its age; the texts after it. Where no text fits, <paramref name="glyph"/>.
     /// </summary>
     public static ListFace Face(Locale locale, IReadOnlyList<KitItem> items, DateTimeOffset now, ItemDensity density, bool ages, string glyph)
     {
@@ -106,10 +102,8 @@ public static class ClipboardSpec
             {
                 End = ages && items[0].When?.At is { } at ? new ItemFact(KitText.Compact(locale, at, now)) { Hold = KitText.CompactWidest(locale) } : null,
                 EndFrom = density == ItemDensity.Compact ? ItemRows.Narrow : ItemRows.Slim,
-                Second = density != ItemDensity.Compact && items[0].Emphasis ? ItemFact.Of(ClipboardStr.Clipboard_ReadyToPaste.Text(locale)) : null,
                 Lead = items[0].Lead.Kind == KitLeadKind.None ? ItemLeadKind.None : ItemLeadKind.Mark,
                 Sentence = true,
-                Strong = items[0].Emphasis,
             },
             Others = [.. items.Skip(1).Select(i => i.Title)],
             Row = density == ItemDensity.Compact ? 30 : 60,

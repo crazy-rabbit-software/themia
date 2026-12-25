@@ -53,6 +53,13 @@ public sealed class WidgetStylesTests
             }
 
             Assert.Same(styled.Styles, styles);
+            if (styled is Themia.Sdk.Items.IItemListLayout && styles.Count == 1)
+            {
+                // [S-22063] A list of one kind offers no choice of it.
+                Assert.False(WidgetStyles.Offers(kind));
+                continue;
+            }
+
             Assert.True(styles.Count >= 2, $"{kind}: a style choice needs two styles");
 
             // The default config has the first style; values and names are unique; every glyph is a Fluent icon.

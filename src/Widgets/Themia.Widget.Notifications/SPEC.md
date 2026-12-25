@@ -30,13 +30,13 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   let them be read), whatever a search finds. A new card is 30 taller with it; a stored one keeps its box and
   shows a part less.
 - **[S-20437]** **Its search** finds a notification whose title, app or text holds every word typed, the whole text
-  however much of it is drawn (`KitItem.Search`, root [S-20452]), whether the app's name is shown or not. Tests `NotificationsTests.S20437_`.
+  however much of it is drawn (`KitItem.Search`, root [S-20452]), the app's name with them. Tests `NotificationsTests.S20437_`.
 - **[S-19995]** *(Retired by [S-22063]: List and Table.)*
 - **[S-19996]** **A List's density** (WR-114): `NotificationsConfig.Density`, Dense on a new list (40 tall, the app's icon 16),
   Regular 60, Compact 30 on one line; a value that is no density is repaired to Dense, a config stored before it gets
   Dense. Tests `NotificationsTests.S16970_`, `S22063_S19996_`.
 - **[S-19997]** **The Layout tab** (every list's lines, `ListLayoutLines.Add`, root [S-19927]): under List type a List's
-  **Density** and **Each item shows**, a Table's **Columns** and **Column titles**. Tests
+  **Density** and **Each item shows**. Tests
   `NotificationsTests.S16970_S19997_`.
 - **[S-20545]** *(Retired by [S-22063]: no Grid.)*
 - **[S-20546]** *(Retired by [S-22063]: no cell, so no tooltip of its own.)*
@@ -51,19 +51,15 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   Dismiss), Escape lets go. In edit mode nothing is opened or cleared. Access Windows has not given (Denied:
   Open settings; Unspecified: Allow; [S-22068]) and an unsupported Windows are the kit's state inside the list's first item ([S-7076], root
   [S-16959]: Open settings or Allow at its end); before Windows answers, its loading state there.
-- **[S-22060]** **What a notification says on its lines** (the scheme of 2026-12-23, root [S-21591]..[S-21607]; `NotificationsSpec.Item`,
-  `ItemLines`). Compact: its title, its message behind it (cut where it must), its age, its app before the age as in Dense. Dense: the title with "Contoso
-  Chat · 3m" at the end (the app from where a title of 32 letters stands whole beside it, whole or not at all, root [S-21612]), the message under it. Regular: the same, the message on up to two lines. The app is named once: not beside a
-  title that is its name; its box in Each item shows leaves it out (shown on a new list). A table has a column for each. Tests
-  `NotificationsTests.S22060_`.
-- **[S-22061]** **In a card of 760 and more** (root [S-21601]) the title stands in a column of its own over its app, the message beside it, the age
-  right. Tests `NotificationsTests.S22061_`.
+- **[S-22060]** **What a notification says on its lines** (owner, 2026-12-25, WR-194), the same in every card from 110 x 100 (root [S-22720]; `NotificationsSpec.Item`, `ItemLines`): its app's icon, its title,
+  its message, its age at the end of the title's line (root [S-22721]). Compact on one line, the message behind the title; Dense on two; Regular the message on up to two. Its app is its icon
+  and its tooltip, in words only in an app's heading ([S-22067]). Tests `NotificationsTests.S22060_`.
+- **[S-22061]** *(Retired 2026-12-25 by [S-22060]: a wide card says the same on the same lines.)*
 - **[S-22062]** **The app's icon leads, or nothing does** (root [S-21591]): an app Windows has no icon for gives no picture, and a list
-  of such apps alone has no column of bells. It stays, 16 wide, down to a card of 160, where no app is named beside the age, so a mail and a chat are told
-  apart; not under an app's heading, which names it. In the sample a glyph for each app stands in for the icon no preview reads. Tests
-  `NotificationsTests.S22062_`.
-- **[S-22063]** **List and Table** (`NotificationsConfig.Kinds`): a cell of a Grid says who it is from and not what it says, so there is no
-  Grid; a stored one draws the List in its item size and stays in the file until the user picks (root [S-21607]). In a table a title longer than 60 is cut before the message leaves (it stands from 96), so at 300 wide title, message and time stand beside any title. Tests
+  of such apps alone has no column of bells. It is 16 wide at every width, in Regular 32 where the row is wide enough and gone where it is not, so a mail and a chat are told
+  apart. In the sample a glyph for each app stands in for the icon no preview reads. Tests `NotificationsTests.S22062_`.
+- **[S-22063]** **List alone** (`NotificationsConfig.Kinds`), its density the one choice (owner, 2026-12-25, WR-194): Compact is what a table was for, a line a notification. A cell of a Grid says who it is from
+  and not what it says, a table's columns cut both. A stored Grid or Table draws the List in its item size and stays in the file until the user picks (root [S-21607]). Tests
   `NotificationsTests.S22063_`.
 - **[S-22064]** **A new card** is the item base's (`ItemLayout.Sizing`): the title bar and five notifications in the item size it holds, 300 by 230 in Dense,
   180 in Compact, 330 in Regular. Tests `NotificationsTests.S22064_`.
@@ -77,6 +73,8 @@ as the items' leads), `Preview/` (Debug renders: `--state sample|search|searchin
   a control row "1 more" (30 high, root [S-21619]), which opens the rest in place (a click, Enter; open until the widget is loaded again). In a List lower than 70 an app
   (the foot may cut 20 of the last) each app is one item, its icon, its name, how many and its newest's title and message, and opens the same way. A search folds nothing and its headings count what it found. Under
   a heading no notification names its app (`NotificationsSpec.Rows`). Tests `NotificationsTests.S22067_`.
+- **[S-22723]** **Without a title bar on top the first item stands 8 from the card's edge** in Dense, as far as the last is from its foot; the other densities have that room in
+  their rows. A transparent list begins at its edge.
 - **[S-22068]** **Where Windows does not let the list be read** the card says what is missing at every size, never "Nothing" (which reads as no
   notifications) nor "Failed" (`NotificationsSpec.Stated`, root [S-22523]): access off "No access", "Denied", "Off"; not asked yet "No access",
   "Allow"; a Windows without the list "Not supported". Access off or not asked yet is set up, not a failure: the quiet set-up message with its button

@@ -4,7 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Widget.Quote;
-using Themia.Sdk.Parts;
+using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Model;
 
@@ -40,7 +40,7 @@ public sealed class QuoteItem
 /// with no network and keeps working on a laptop in a tunnel.
 /// </para>
 /// </summary>
-public sealed class QuoteConfig : WidgetConfig, IShownSettings<QuoteSetting>, IContentAligned, ISetupRule, IHasParts<QuotePart>
+public sealed class QuoteConfig : WidgetConfig, IShownSettings<QuoteSetting>, IContentAligned, ISetupRule, IHeaded
 {
     /// <summary>[S-6906] It waits for setup while this holds.</summary>
     public bool NeedsSetup(FeatureSet signedIn) => EffectiveQuotes.Count == 0;
@@ -78,12 +78,8 @@ public sealed class QuoteConfig : WidgetConfig, IShownSettings<QuoteSetting>, IC
         : Shuffle ? [QuoteSetting.Shuffle, QuoteSetting.Reshuffle, QuoteSetting.Cadence]
         : [QuoteSetting.Shuffle, QuoteSetting.Cadence];
 
-    /// <summary>[S-19000] The parts left out.</summary>
-    [JsonConverter(typeof(PartsJsonConverter<QuotePart>))]
-    public List<QuotePart> HiddenParts { get; set; } = [];
-
-    /// <summary>[S-19002] With one quote or none nothing comes next.</summary>
-    public bool Offers(QuotePart part) => part != QuotePart.Next || EffectiveQuotes.Count > 1;
+    /// <summary>[S-20160] What its title bar remembers: it says who said the quote ([S-21292]), so hidden, the quote stands alone.</summary>
+    public HeadConfig Head { get; set; } = new();
 
     /// <summary>
     /// The quotes that are actually showable: blank rows in the editor are not quotes, and a list
@@ -114,7 +110,7 @@ public sealed class QuoteConfig : WidgetConfig, IShownSettings<QuoteSetting>, IC
     [JsonIgnore]
     public TimeSpan TickInterval => QuoteRotation.TickInterval(Cadence);
 
-    public override IReadOnlyList<string> Repair() => [.. PartRules.Repair<QuotePart, QuoteParts>(this, "quote")];
+    public override IReadOnlyList<string> Repair() => [.. RollUps.Repair(this, "quote")];
 
     public override WidgetConfig Clone()
     {
@@ -124,7 +120,7 @@ public sealed class QuoteConfig : WidgetConfig, IShownSettings<QuoteSetting>, IC
             Cadence = Cadence,
             Shuffle = Shuffle,
             Seed = Seed,
-            HiddenParts = [.. HiddenParts ?? []],
+            Head = Head.Clone(),
         };
 
         copy.Quotes.Clear();
@@ -136,33 +132,4 @@ public sealed class QuoteConfig : WidgetConfig, IShownSettings<QuoteSetting>, IC
 
         return copy;
     }
-}
-
-/// <summary>[S-19000] A part of the quote's face that can be left out.</summary>
-public enum QuotePart
-{
-    /// <summary>Who said it, under the quote.</summary>
-    Author = 0,
-
-    /// <summary>[S-21294] On a large card, the quotes that come next; without them it says when the quote turns.</summary>
-    Next = 1,
-}
-
-/// <summary>[S-19001] The quote's part table: who said it and what comes next are details.</summary>
-public sealed class QuoteParts : IPartTable<QuotePart>
-{
-    private QuoteParts()
-    {
-    }
-
-    public static PartGroup Group(QuotePart part) => part switch
-    {
-        QuotePart.Author or QuotePart.Next => PartGroup.Details,
-    };
-
-    public static string Name(QuotePart part) => part switch
-    {
-        QuotePart.Author => QuoteStr.WidgetsC_Quote_Settings_ShowAuthor_Label.Text(),
-        QuotePart.Next => QuoteStr.Quote_Next.Text(),
-    };
 }

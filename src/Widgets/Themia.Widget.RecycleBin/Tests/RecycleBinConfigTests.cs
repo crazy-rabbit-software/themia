@@ -43,10 +43,10 @@ public sealed class RecycleBinConfigTests
     }
 
     [Fact]
-    public void S21694_a_new_card_is_300_by_60()
+    public void S21694_a_new_card_is_the_meters()
     {
         var sizing = ModuleCatalog.Of(new WidgetId("recycleBin")).SizingOf();
-        Assert.Equal((300d, 60d), (sizing.Natural.Width, sizing.Natural.Height));
+        Assert.Equal((300d, 130d), (sizing.Natural.Width, sizing.Natural.Height));
         Assert.Empty(sizing.Problems());
     }
 }

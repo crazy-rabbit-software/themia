@@ -6,6 +6,7 @@ using Themia.App.Widgets;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Quote;
 using Themia.Sdk.Kit;
@@ -31,7 +32,7 @@ public sealed class QuoteModule : IWidgetModule
         Description = QuoteStr.WidgetsA_Catalog_Quote_Description.Local(),
         Glyph = Glyphs.Quote,
 
-        Sizing = _ => WidgetSizing.Of(300, 130),
+        Sizing = config => HeadLayout.Over(WidgetSizing.Of(300, 130 - HeadLayout.NaturalBand), ((QuoteConfig)config).Head),
         Traits = WidgetTraits.HasItems,
         Add = new(AddFolderId.Notes, 1, 2),
     };

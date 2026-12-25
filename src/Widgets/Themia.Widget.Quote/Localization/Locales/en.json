@@ -1,14 +1,8 @@
 {
   "$englishOnly": [
     "widgetsC.quote.menu.author",
-    "quote.next",
     "quote.copy",
-    "quote.none",
-    "quote.day",
-    "quote.at",
-    "quote.click",
-    "quote.midnight",
-    "quote.hour"
+    "quote.none"
   ],
   "widgetsA.catalog.quote.label": "Quote",
   "widgetsA.catalog.quote.description": "A line worth rereading",
@@ -21,17 +15,10 @@
   "widgetsC.quote.settings.add.title": "Add a quote",
   "widgetsC.quote.settings.textPlaceholder": "Something worth rereading",
   "widgetsC.quote.settings.authorPlaceholder": "Who said it",
-  "widgetsC.quote.settings.showAuthor.label": "Show author",
   "widgetsC.quote.settings.reshuffle.label": "Reshuffle",
   "widgetsC.quote.settings.cadence.manual": "On click only",
   "widgetsC.quote.settings.cadence.hourly": "Every hour",
   "widgetsC.quote.settings.cadence.daily": "Every day",
-  "quote.next": "What comes next",
   "quote.copy": "Copy quote",
-  "quote.none": "No quote",
-  "quote.day": "{when}, {author}",
-  "quote.at": "At {time}",
-  "quote.click": "Next",
-  "quote.midnight": "Next one at midnight",
-  "quote.hour": "Next one at {time}"
+  "quote.none": "No quote"
 }

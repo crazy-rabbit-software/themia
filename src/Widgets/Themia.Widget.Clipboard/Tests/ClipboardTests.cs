@@ -71,7 +71,7 @@ public sealed class ClipboardTests
     {
         var now = new DateTimeOffset(2026, 11, 12, 10, 42, 0, TimeSpan.Zero);
         string[] texts = ["Room 4.12", "Uferweg 12\n8008 Zürich\nSwitzerland", "Please find the signed contract attached."];
-        KitItem[] items = [.. texts.Select((text, i) => ClipboardSpec.Item(new ClipboardEntry(text, now), i == 0, Locale.En))];
+        KitItem[] items = [.. texts.Select(text => ClipboardSpec.Item(new ClipboardEntry(text, now), Locale.En))];
 
         Assert.Equal([ClipboardSpec.Id(texts[1])], KitSearch.Found(items, "zürich uferweg").Select(i => i.Id));
         Assert.Equal([ClipboardSpec.Id(texts[2])], KitSearch.Found(items, "CONTRACT").Select(i => i.Id));
@@ -83,14 +83,14 @@ public sealed class ClipboardTests
     {
         // Failed first: a word past the row's 120 characters found nothing, and "characters" found every entry.
         var text = string.Concat(Enumerable.Repeat("lorem ipsum ", 80)) + "signature";
-        var items = KitItems.Clean([ClipboardSpec.Item(new ClipboardEntry(text, DateTimeOffset.UnixEpoch), current: true, Locale.En)]);
+        var items = KitItems.Clean([ClipboardSpec.Item(new ClipboardEntry(text, DateTimeOffset.UnixEpoch), Locale.En)]);
         Assert.Contains("characters", items[0].Tooltip, StringComparison.Ordinal);
         Assert.Single(KitSearch.Found(items, "signature"));
         Assert.Empty(KitSearch.Found(items, "characters"));
     }
 
-    private static KitItem Entry(string text, bool current = false, ItemDensity density = ItemDensity.Compact)
-        => ClipboardSpec.Item(new ClipboardEntry(text, DateTimeOffset.UnixEpoch), current, Locale.En, density);
+    private static KitItem Entry(string text, ItemDensity density = ItemDensity.Compact)
+        => ClipboardSpec.Item(new ClipboardEntry(text, DateTimeOffset.UnixEpoch), Locale.En, density);
 
     [Fact]
     public void S22105_a_copied_text_keeps_one_column_at_every_width()
@@ -112,17 +112,21 @@ public sealed class ClipboardTests
         var two = Entry(Address, density: ItemDensity.Regular);
         Assert.Equal(("Uferweg 12", "8008 Zürich"), (two.Title, two.Preview));
         var lines = ClipboardSpec.Lines(two, ItemDensity.Regular);
-        Assert.Equal((true, true, "8008 Zürich", null), (lines.Sentence, lines.EndLast, lines.Second!.Left[0].Text, lines.Third));
+        Assert.Equal((true, true, "8008 Zürich", null), (lines.Sentence, lines.EndFirst, lines.Second!.Left[0].Text, lines.Third));
         Assert.Null(ClipboardSpec.Lines(Entry("One line", density: ItemDensity.Regular), ItemDensity.Regular).Second);
     }
 
     [Fact]
-    public void S22105_only_the_entry_on_the_clipboard_now_says_it_is_ready_to_paste()
+    public void S22105_the_entry_on_the_clipboard_now_looks_like_every_other_and_says_no_more()
     {
-        Assert.Equal("Ready to paste", ClipboardSpec.Lines(Entry("a", current: true), ItemDensity.Compact).Also?.Text);
-        Assert.Equal("Ready to paste", ClipboardSpec.Lines(Entry("a", current: true), ItemDensity.Regular).Third?.Left[0].Text);
-        Assert.Null(ClipboardSpec.Lines(Entry("a"), ItemDensity.Compact).Also);
-        Assert.Null(ClipboardSpec.Lines(Entry("a"), ItemDensity.Regular).Third);
+        foreach (var density in new[] { ItemDensity.Compact, ItemDensity.Regular })
+        {
+            var lines = ClipboardSpec.Lines(Entry("a", density: density), density);
+            Assert.Equal((null, null, null), (lines.Also, lines.Second, lines.Third));
+        }
+
+        var face = ClipboardSpec.Face(Locale.En, [Entry("a")], DateTimeOffset.UnixEpoch, ItemDensity.Regular, ages: true, "x");
+        Assert.Equal((false, null), (face.First!.Strong, face.First.Second));
     }
 
     [Fact]
@@ -137,18 +141,17 @@ public sealed class ClipboardTests
     public void S22107_the_small_forms_say_the_text_on_the_clipboard_now_and_no_count()
     {
         var now = DateTimeOffset.UnixEpoch.AddMinutes(2);
-        var face = ClipboardSpec.Face(Locale.En, [Entry("Meet at ten", current: true), Entry("older")], now, ItemDensity.Regular, ages: true, "x");
-        Assert.Null(ClipboardSpec.Face(Locale.En, [Entry("Meet at ten", current: true)], now, ItemDensity.Compact, ages: true, "x").First!.Second);
+        var face = ClipboardSpec.Face(Locale.En, [Entry("Meet at ten"), Entry("older")], now, ItemDensity.Regular, ages: true, "x");
         Assert.Null(face.Answer);
-        Assert.Equal(("Meet at ten", "2m", "Ready to paste", true), (face.First!.Name, face.First.End!.Text, face.First.Second!.Text, face.First.Strong));
+        Assert.Equal(("Meet at ten", "2m"), (face.First!.Name, face.First.End!.Text));
         Assert.Equal(("older", "x"), (Assert.Single(face.Others), face.Glyph));
         Assert.Null(ClipboardSpec.Face(Locale.En, [], now, ItemDensity.Compact, ages: true, "x").First);
     }
 
     [Fact]
-    public void S22106_only_a_colour_has_a_lead_also_when_it_is_the_current_one()
+    public void S22106_only_a_colour_has_a_lead()
     {
-        Assert.Equal((KitLeadKind.Icon, "colour:#60CDFF"), (Entry("#60cdff", current: true).Lead.Kind, Entry("#60cdff", current: true).Lead.Value));
+        Assert.Equal((KitLeadKind.Icon, "colour:#60CDFF"), (Entry("#60cdff").Lead.Kind, Entry("#60cdff").Lead.Value));
         Assert.Equal(ItemLeadKind.Mark, ClipboardSpec.Lines(Entry("#60cdff"), ItemDensity.Compact).Lead);
         foreach (var text in new[] { "https://themia.app", "123", "hello", "two\nlines" })
         {
