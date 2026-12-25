@@ -69,13 +69,14 @@ public static partial class MeterLayout
         var figure = Said(facts.Figure, facts.Role);
         if (facts is { Bare: false, Change: { } change })
         {
-            MeterRun[] moved = [Quiet("  "), new(change.Text, MeterStep.Caption, facts.Stale is null ? change.Role : ColourRole.TextTertiary, AtEnd: true)];
+            // [S-23960] The change after the name, the figure with its unit at the bar's end.
+            MeterRun[] moved = [new(change.Text, MeterStep.Caption, facts.Stale is null ? change.Role : ColourRole.TextTertiary, AfterName: true), Quiet("   ")];
             MeterRun[] least = Said(facts.Figure with { Value = facts.Figure.Least ?? facts.Figure.Value, Held = facts.Figure.LeastHeld ?? facts.Figure.Held }, facts.Role);
             IReadOnlyList<MeterRun>[] told =
             [
-                .. facts.Detail is { } detail ? new MeterRun[][] { [new(detail.Value, MeterStep.Caption, dim, AtEnd: true), Quiet("   "), .. figure, .. moved] } : [],
-                [.. figure, .. moved],
-                [.. least, .. moved],
+                .. facts.Detail is { } detail ? new MeterRun[][] { [.. moved, new(detail.Value, MeterStep.Caption, dim, AtEnd: true), Quiet("   "), .. figure] } : [],
+                [.. moved, .. figure],
+                [.. moved, .. least],
                 figure,
                 least,
             ];
@@ -92,6 +93,16 @@ public static partial class MeterLayout
         return facts is { Bare: false, ShareName.Length: > 0 } ? ([[.. figure, Quiet(" " + facts.ShareName)], figure], 0)
             : facts.Figure.Brief is null ? ([figure], 0)
             : ([figure, Said(facts.Figure.Shortened, facts.Role)], 1);
+    }
+
+    /// <summary>
+    /// [S-23960] A wording in its two places: what stands after the name (null: nothing), and what stands at the bar's end. The blank between them
+    /// is counted in the wording's room and drawn in neither: the bar's own gaps stand there.
+    /// </summary>
+    public static (MeterRun? AfterName, IReadOnlyList<MeterRun> AtEnd) Placed(IReadOnlyList<MeterRun> words)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        return words is [{ AfterName: true } first, var gap, ..] && string.IsNullOrWhiteSpace(gap.Text) ? (first, [.. words.Skip(2)]) : (null, words);
     }
 
     /// <summary>
@@ -263,6 +274,12 @@ public static partial class MeterLayout
             var said = Taken(word) <= width ? word : Taken(word.Shortened) <= width ? word.Shortened : word with { Unit = string.Empty, HeldUnit = string.Empty };
             var step = s.Figure;
 
+            // [S-23965] A price is rounded before its currency goes.
+            if (f.Lasts && Taken(word) > width && word.Least is { } rounded && word with { Value = rounded, Held = word.LeastHeld } is var brief && Taken(brief) <= width)
+            {
+                said = brief;
+            }
+
             // [S-22950] An answer in words ("Stops in 45m") says its least one ("45m") before it goes small.
             if (said.Unit.Length == 0 && said.Least is { } least && (word.Unit.Length > 0 || (f is { Picture: not null, Worded: false } && Taken(word) > width)))
             {
@@ -374,9 +391,21 @@ public static partial class MeterLayout
 
             if (!alone)
             {
-                Name(s.Side, Math.Max(0, Math.Floor((_h - MeterSteps.Line(s.NameStep)) / 2)), named);
+                var top = Math.Max(0, Math.Floor((_h - MeterSteps.Line(s.NameStep)) / 2));
+
+                // [S-22630] The change after a name that is whole, as in the title bar, on its baseline.
+                if (f.Change is { } change && s.Name > 0 && Wide(f.Title, s.NameStep) + Wide(Gap + change.Held, MeterStep.Caption) <= named)
+                {
+                    Text([new(f.Title, s.NameStep, ColourRole.TextPrimary), new(Gap + change.Text, MeterStep.Caption, Dim ? ColourRole.TextTertiary : change.Role)], s.Side, top, MeterSteps.Line(s.NameStep));
+                }
+                else
+                {
+                    Name(s.Side, top, named);
+                }
             }
         }
+
+        private const string Gap = "  ";
 
         /// <summary>Low and wide: the name over its line at the start, the figure at the end.</summary>
         private void InARow()
@@ -400,11 +429,7 @@ public static partial class MeterLayout
             MeterDirection Way(MeterDirection way) => way with { Figure = Said(way.Figure) };
             if (Ways.Count < 2)
             {
-                // [S-22630] The change beside the figure, while a name still has its room.
-                var figure = Figure(Said(f.Figure), width);
-                return f.Change is { } change && Wide(Figure(MeterLayout.Held(f.Figure), width)) + Wide("  " + change.Held, MeterStep.Caption) + FamilySpace.S3 + HeadForms.LeastTitle <= width
-                    ? [.. figure, new("  " + (held ? change.Held : change.Text), MeterStep.Caption, Dim ? ColourRole.TextTertiary : change.Role)]
-                    : figure;
+                return Figure(Said(f.Figure), width);
             }
 
             return Both(width)

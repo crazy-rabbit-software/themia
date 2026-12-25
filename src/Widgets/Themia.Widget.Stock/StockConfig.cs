@@ -77,20 +77,29 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
     /// </summary>
     public double? SharesOwned { get; set; }
 
+    /// <summary>[S-23961] The published currency its figures are shown in; empty (the default): the one it is quoted in.</summary>
+    public string Currency { get; set; } = string.Empty;
+
+    /// <summary>[S-23964] Whether it needs the rates table: a rate, and a stock shown in a chosen currency.</summary>
+    [JsonIgnore]
+    public bool WantsRates => Shows == StockShows.ExchangeRate || (Currency.Length > 0 && !string.IsNullOrWhiteSpace(Symbol));
+
     /// <summary>[S-20660] The quotes' shared cadence; a rate's table is asked at a fixed interval ([S-5147]).</summary>
     CadenceUse? IInterests.Cadence => Shows == StockShows.ExchangeRate ? null : new(HostCadences.Markets);
 
-    /// <summary>[S-17700] [S-2608] What the sync keeps fresh for it: the quote of a stock, the one rates table for a rate.</summary>
+    /// <summary>[S-17700] [S-2608] What the sync keeps fresh for it: the quote of a stock, the one rates table for a rate and for a chosen currency ([S-23964]).</summary>
     void IInterests.AddInterests(InterestsBuilder interests)
     {
         ArgumentNullException.ThrowIfNull(interests);
-        if (Shows == StockShows.ExchangeRate)
+        if (WantsRates)
         {
             interests.Of<RatesInterest>().Add(new RatesInterest(OnlineCadence.Rates));
-            return;
         }
 
-        AddInterests(interests);
+        if (Shows == StockShows.Stock)
+        {
+            AddInterests(interests);
+        }
     }
 
     /// <summary>[S-17700] A stock waits for its symbol; a rate needs no setup ([S-5140]).</summary>
@@ -125,6 +134,12 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         }
 
         problems.AddRange(ExchangePairs.Repair(this));
+        var currency = Currency;
+        Currency = ExchangeRules.Normalise(currency) ?? string.Empty;
+        if (Currency.Length == 0 && !string.IsNullOrEmpty(currency))
+        {
+            problems.Add($"stock: currency '{(currency.Length <= 8 ? currency : currency[..8])}' is not a published one; its own");
+        }
 
         // Candles are kept while a coin or a rate is shown, for when a stock is again.
         if (!Types.Contains(Chart))
@@ -144,5 +159,6 @@ public sealed class StockConfig : StockQuoteConfig, IInterests, ISetupRule, IExc
         BaseCurrency = BaseCurrency,
         QuoteCurrency = QuoteCurrency,
         SharesOwned = SharesOwned,
+        Currency = Currency,
     });
 }

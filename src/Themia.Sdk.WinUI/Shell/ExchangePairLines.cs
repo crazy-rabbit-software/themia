@@ -28,12 +28,14 @@ public static class ExchangePairLines
     }
 
     /// <summary>
-    /// [S-5148] One side of the pair: what an empty code means (the region's currency, the default
+    /// [S-5148] One currency, a side of the pair or any other setting's: what an empty code means (the region's currency, the default
     /// quote, naming it) first whatever is typed, then the published codes that start with what is
     /// typed; the one that holds has the dot and picking it stores nothing.
     /// </summary>
-    private static SettingsLine Currency(WidgetMenuLines menu, string glyph, string text, string unset, string current, Action<string> set)
+    public static SettingsLine Currency(WidgetMenuLines menu, string glyph, string text, string unset, string current, Action<string> set)
     {
+        ArgumentNullException.ThrowIfNull(menu);
+        ArgumentNullException.ThrowIfNull(current);
         SettingsLine Pick(string code, string words) => WidgetMenuLines.Found(words, string.Equals(code, current, StringComparison.Ordinal), () =>
         {
             if (!string.Equals(code, current, StringComparison.Ordinal))

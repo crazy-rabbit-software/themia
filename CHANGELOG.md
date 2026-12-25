@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- Stocks can be shown in another currency: pick one under Currency in the widget's settings. The price is converted at today's rate, the graph stays as it is.
 - A note can go full screen, from its menu or the three dots in its title bar. Escape brings it back.
 - Fences and every widget with a title bar can have an icon before the title: pick one under Title bar icon, on the Layout tab of the widget's settings.
 - Copy and Cut in a widget's settings say so: the button shows a check with Copied or Cut for a moment.
@@ -74,6 +75,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- Stocks and exchange rates show the change right after the name, and the price with its currency at the right.
 - Refresh on one widget now refreshes all widgets on all screens, those with a warning first.
 - Themia uses less memory: after the widget gallery, edit mode or another view it gives back what it no longer needs.
 - Themia uses less of the processor. Widgets covered by a window are not redrawn until you see them again, and with the PC locked or the screen off they rest.

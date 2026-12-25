@@ -56,6 +56,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-21130] The words after the title, in the title's own cell.</summary>
     private readonly TextBlock _more = Family.Text(FamilyType.Body, ColourRole.TextSecondary);
 
+    /// <summary>[S-23960] The part of the answer that stands after the title, in the title's own cell; the rest stands at the bar's end.</summary>
+    private readonly TextBlock _after = Family.Text(FamilyType.Caption);
+
+    /// <summary>What <see cref="_after"/> says now; null: nothing.</summary>
+    private MeterRun? _afterSaid;
+
+    /// <summary>[S-23960] Of each of the overview's wordings, what stands after the title.</summary>
+    private readonly List<MeterRun?> _overviewAfter = [];
+
     /// <summary>Everything between the title and the search icon: the overview or the kind's parts, then the chevron.</summary>
     private readonly StackPanel _tail = new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
 
@@ -140,6 +149,12 @@ public sealed partial class HeadView : Grid, IStatusRoom
         _more.TextTrimming = TextTrimming.None;
         _more.Visibility = Visibility.Collapsed;
         Children.Add(_more);
+        _after.VerticalAlignment = VerticalAlignment.Center;
+        _after.HorizontalAlignment = HorizontalAlignment.Left;
+        _after.TextTrimming = TextTrimming.None;
+        _after.Visibility = Visibility.Collapsed;
+        Family.Figures(_after);
+        Children.Add(_after);
 
         _chevron.Width = FamilyShape.LineButton;
         _chevron.VerticalAlignment = VerticalAlignment.Center;
@@ -359,7 +374,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>
     /// [S-22608] A reading's answer in the phrase's place, in words of their own steps ("31%", "↓ 3.4 MB/s   ↑ 0.2 MB/s"): <paramref name="words"/> its
     /// wordings, fullest first, chosen by <paramref name="held"/>, the same at the widest they can become, so the one that stands never follows
-    /// the value. None: no answer.
+    /// the value. None: no answer. [S-23960] A run that is <see cref="MeterRun.AfterName"/> stands right after the title.
     /// </summary>
     public void Answer(IReadOnlyList<IReadOnlyList<MeterRun>> words, IReadOnlyList<IReadOnlyList<MeterRun>> held)
     {
@@ -375,6 +390,22 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
     }
 
+    /// <summary>[S-23965] Whether the <see cref="Answer"/> is the last thing on the line: the title leaves before it.</summary>
+    public bool AnswerLasts
+    {
+        get => _lasts;
+        set
+        {
+            if (_lasts != value)
+            {
+                _lasts = value;
+                InvalidateMeasure();
+            }
+        }
+    }
+
+    private bool _lasts;
+
     private IReadOnlyList<IReadOnlyList<MeterRun>> _answer = [];
     private IReadOnlyList<IReadOnlyList<MeterRun>> _answerHeld = [];
     private double[] _answerRooms = [];
@@ -389,6 +420,11 @@ public sealed partial class HeadView : Grid, IStatusRoom
         }
 
         (_answered, _phraseDrawn) = (words, null);
+
+        // [S-23960] What stands after the title takes its room there, not here.
+        var (atEnd, heldEnd) = (MeterLayout.Placed(words).AtEnd, MeterLayout.Placed(held).AtEnd);
+        room -= held.Take(held.Count - heldEnd.Count).Sum(static r => ItemRuler.Measure.Wide(r.Text, MeterSteps.Of(r.Step)));
+        (words, held) = (atEnd, heldEnd);
         if (_phrase.MinWidth != room)
         {
             _phrase.MinWidth = room;
@@ -452,6 +488,32 @@ public sealed partial class HeadView : Grid, IStatusRoom
     }
 
     private const string Space = "\u00a0";
+
+    /// <summary>[S-23960] What stands after the title now, its gap the one of a mark; a wording with one stands only beside a title that is whole.</summary>
+    private void DrawAfter(MeterRun? said)
+    {
+        Shown(_after, said is not null);
+        if (said is not { } run)
+        {
+            _afterSaid = null;
+            return;
+        }
+
+        if (_afterSaid != run || !ReferenceEquals(_afterType, FamilyLook.Type))
+        {
+            (_afterSaid, _afterType) = (run, FamilyLook.Type);
+            _after.Inlines.Clear();
+            _after.Inlines.Add(Family.Run(MeterSteps.Of(run.Step), run.Role, run.Text));
+        }
+
+        var at = new Thickness(LeadRoom + Math.Ceiling(TitleWidth()) + FamilySpace.GlyphGap, 0, 0, 0);
+        if (_after.Margin != at)
+        {
+            _after.Margin = at;
+        }
+    }
+
+    private object? _afterType;
 
     /// <summary>The answer's runs as they stand, with what each says and the room a space is spread to; none while a phrase stands in their place.</summary>
     private readonly List<(Microsoft.UI.Xaml.Documents.Run Run, MeterRun Said, double Room)> _runs = [];
@@ -758,13 +820,15 @@ public sealed partial class HeadView : Grid, IStatusRoom
                     var text = Family.Text(FamilyType.Caption);
                     Family.Figures(text);
                     text.VerticalAlignment = VerticalAlignment.Center;
-                    foreach (var word in wording)
+                    var (after, atEnd) = MeterLayout.Placed(wording);
+                    foreach (var word in atEnd)
                     {
                         text.Inlines.Add(Family.Run(MeterSteps.Of(word.Step), word.Role, word.Text));
                     }
 
                     _overview.Children.Add(text);
-                    _overviewRoles.Add([.. wording.Select(r => r.Role)]);
+                    _overviewRoles.Add([.. atEnd.Select(r => r.Role)]);
+                    _overviewAfter.Add(after);
                 }
 
                 (_wordings, _brief) = (words.Count, brief);
@@ -803,13 +867,14 @@ public sealed partial class HeadView : Grid, IStatusRoom
         (_drawn, _icons, _wordings) = (of, icons, 0);
         _overview.Children.Clear();
         _overviewRoles.Clear();
+        _overviewAfter.Clear();
         ToolTipService.SetToolTip(_overview, null);
         InvalidateMeasure();
         return true;
     }
 
     /// <summary>[S-22490] Whether the mark stands in place of a title that is gone: the overview's icons, its glyph and number, or the title's first letter.</summary>
-    private bool Marks(HeadLine line) => !line.Title && (Told is not null || _iconOf is not null || _overview.Children.Count == 0 || !line.Overview);
+    private bool Marks(HeadLine line) => !line.Title && _worded < 0 && (Told is not null || _iconOf is not null || _overview.Children.Count == 0 || !line.Overview);
 
     /// <summary>
     /// [S-20165] The overview fitted to the <paramref name="room"/> it shares with the title: whole icons, or the whole number. [S-22490] Beside a title that
@@ -1313,7 +1378,8 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var line = Line(availableSize.Width, overhang);
         var search = _search.Visibility == Visibility.Visible ? FamilyShape.LineButton - overhang : 0;
         var chevron = _chevron.Visibility == Visibility.Visible ? FamilyShape.LineButton : 0;
-        var endsInButton = _rolled is not null || Trail is LineParts { EndsInButton: true };
+        // A chevron that has left ends nothing: the figure then ends on the inset.
+        var endsInButton = _rolled == true || chevron > 0 || Trail is LineParts { EndsInButton: true };
 
         // [S-20295] Without the search icon the last part ends the row, a button's glyph on the inset as the icon's would be.
         // A status that is not drawn (a bar that gave something up) takes no room.
@@ -1357,7 +1423,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
 
         // [S-22485] The wording the line has room for (Line). The parts bring a gap of their own to what stands before them: it counts towards the
         // phrase's 8, never on top of it.
-        var phrased = _worded >= 0 && line.Title;
+        var phrased = _worded >= 0;
         if (phrased)
         {
             if (_answer.Count > 0)
@@ -1370,13 +1436,18 @@ public sealed partial class HeadView : Grid, IStatusRoom
             }
         }
 
+        // [S-23960] Rolled up the overview's, else the answer's.
+        DrawAfter(!line.Title ? null
+            : phrased && _answer.Count > 0 ? MeterLayout.Placed(_answer[_worded]).AfterName
+            : _overview.Visibility == Visibility.Visible && _overviewAfter.Count > 0 && Enumerable.Range(0, _overviewAfter.Count).FirstOrDefault(i => _overview.Children[i].Visibility == Visibility.Visible, -1) is >= 0 and var stands ? _overviewAfter[stands]
+            : null);
         Shown(_phrased, phrased);
         var plate = phrased && _answer.Count == 0 ? HeadPhrase.Plate(_wording[_worded], _ground) : null;
         var side = plate is null ? 0 : HeadForms.PlateSide;
         _phrased.Background = plate is { } under ? Family.Brush(under) : null;
         _phrased.Padding = new Thickness(side, 0, side, 0);
         var follows = PartsStand || chevron > 0 || search > 0 || status > 0;
-        var phraseAt = new Thickness(HeadForms.PhraseGap - side, 0, follows ? HeadForms.PhraseEnd - PartsGap - side : 0, 0);
+        var phraseAt = new Thickness(line.Title ? HeadForms.PhraseGap - side : 0, 0, follows ? HeadForms.PhraseEnd - PartsGap - side : 0, 0);
         if (_phrased.Margin != phraseAt)
         {
             _phrased.Margin = phraseAt;
@@ -1426,6 +1497,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         if (_title.Visibility == Visibility.Visible)
         {
             OntoBaseline(_phrase, _phrased);
+            OntoBaseline(_after, _after);
             if (Trail is Panel { Visibility: Visibility.Visible } parts && _trail.Visibility == Visibility.Visible)
             {
                 foreach (var part in parts.Children)
@@ -1528,7 +1600,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
             var more = _box is null && Trail is not LineParts { Whole: false } ? ItemRuler.Measure.Wide(_more.Text, FamilyType.Body) : 0;
             var beside = PartsStand ? trail - (phrase.Length > 0 ? PartsGap : 0) : 0;
             var said = HeadForms.Say(room, NaturalTitle(), little, beside, search, chevron, phrase, _answer.Count > 0 || (_figured && Trail is not LineParts { Buttons: > 0 }), marked, more,
-                Trail is LineParts { ButtonLeft: true }, Trail is LineParts { NameGivesWayFirst: true, ButtonLeft: true });
+                Trail is LineParts { ButtonLeft: true }, Trail is LineParts { NameGivesWayFirst: true, ButtonLeft: true }, _lasts && _answer.Count > 0);
             (line, _worded, shorter, _leads, _mores) = (said.Line, said.Phrase, said.Short ? word : null, said.Lead, said.More);
 
             // The status comes and goes: beside a phrase it is drawn only where the whole line stands with its room to spare.
