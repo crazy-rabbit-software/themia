@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "习惯",
   "widgetsB.habits.addHabit": "添加习惯",
   "widgetsB.habits.bestRun": "最佳记录：{units}",
-  "widgetsB.habits.doneOfLast": "最近 {units}中完成了 {done} 次",
   "widgetsB.habits.markDone": "标记为{when}已完成",
   "widgetsB.habits.markNotDone": "标记为{when}未完成",
   "widgetsB.habits.noBest": "还没有最佳记录",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}，{when}未完成",
   "widgetsB.habits.untitled": "未命名习惯",
   "widgetsB.settings.habits.dataFolder.desc": "习惯列表保存在此电脑的 habits.json 中",
-  "widgetsB.settings.habits.dataFolder.label": "数据文件夹",
-  "widgetsB.settings.habits.streaks.label": "显示连续记录"
+  "widgetsB.settings.habits.dataFolder.label": "数据文件夹"
 }

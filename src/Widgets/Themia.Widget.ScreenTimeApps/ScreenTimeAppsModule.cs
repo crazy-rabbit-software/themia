@@ -9,7 +9,6 @@ using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
-using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ScreenTimeApps;
@@ -20,7 +19,7 @@ namespace Themia.Widget.ScreenTimeApps;
 
 /// <summary>
 /// [S-7400] [S-3350] Screen time's apps, a widget of its own (owner, 2026-12-12, WR-85: the style says how screen time is
-/// shown, never what; the app list "an own widget"): the period's apps busiest first as row items beside the Screen time
+/// shown, never what; the app list "an own widget"): the period's apps busiest first beside the Screen time
 /// reading, as Top processes stands beside CPU. SPEC.md beside this file.
 /// </summary>
 public sealed class ScreenTimeAppsModule : IWidgetModule
@@ -47,11 +46,11 @@ public sealed class ScreenTimeAppsModule : IWidgetModule
         Add = new(AddFolderId.System, 1, 4),
     };
 
-    /// <summary>[S-11510] [S-21162] A new one's ten items under the title bar; what they say depends on the card, so its size on nothing chosen.</summary>
+    /// <summary>[S-22660] A new one's size: ten apps under the title bar, the same in every style, so another style moves nothing on the desktop.</summary>
     internal static WidgetSizing Sizing(ScreenTimeAppsConfig config)
-        => HeadLayout.Over(WidgetSizing.Of(300, ScreenTimeAppsConfig.NaturalItems * ScreenTimeAppsArrangement.RowHeight(ItemDensity.Compact)), config.Head);
+        => HeadLayout.Over(WidgetSizing.Of(300, 300), config.Head);
 
-    /// <summary>[S-3356] The page: the period and the shared hidden apps ([S-3323]) on Content, how dense its items are on Layout.</summary>
+    /// <summary>[S-3356] The page: the period and the shared hidden apps ([S-3323]) on Content.</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);

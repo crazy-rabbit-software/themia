@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "অভ্যাস",
   "widgetsB.habits.addHabit": "একটি অভ্যাস যোগ করুন",
   "widgetsB.habits.bestRun": "সেরা ধারা: {units}",
-  "widgetsB.habits.doneOfLast": "গত {units}-এর মধ্যে {done} সম্পন্ন",
   "widgetsB.habits.markDone": "{when} সম্পন্ন হিসেবে চিহ্নিত করুন",
   "widgetsB.habits.markNotDone": "{when} অসম্পন্ন হিসেবে চিহ্নিত করুন",
   "widgetsB.habits.noBest": "এখনও কোনো সেরা ধারা নেই",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} সম্পন্ন হয়নি",
   "widgetsB.habits.untitled": "শিরোনামহীন অভ্যাস",
   "widgetsB.settings.habits.dataFolder.desc": "অভ্যাসের তালিকাগুলো এই PC-তে habits.json-এ রাখা হয়",
-  "widgetsB.settings.habits.dataFolder.label": "ডেটা ফোল্ডার",
-  "widgetsB.settings.habits.streaks.label": "ধারা দেখান"
+  "widgetsB.settings.habits.dataFolder.label": "ডেটা ফোল্ডার"
 }

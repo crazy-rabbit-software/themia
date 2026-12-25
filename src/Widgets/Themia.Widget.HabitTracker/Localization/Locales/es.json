@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Hábitos",
   "widgetsB.habits.addHabit": "Agregar un hábito",
   "widgetsB.habits.bestRun": "Mejor racha: {units}",
-  "widgetsB.habits.doneOfLast": "Hecho {done} de los últimos {units}",
   "widgetsB.habits.markDone": "Marcar como hecho {when}",
   "widgetsB.habits.markNotDone": "Marcar como no hecho {when}",
   "widgetsB.habits.noBest": "Aún no hay mejor racha",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, no hecho {when}",
   "widgetsB.habits.untitled": "Hábito sin nombre",
   "widgetsB.settings.habits.dataFolder.desc": "Las listas de hábitos se guardan en este PC en habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Carpeta de datos",
-  "widgetsB.settings.habits.streaks.label": "Mostrar rachas"
+  "widgetsB.settings.habits.dataFolder.label": "Carpeta de datos"
 }

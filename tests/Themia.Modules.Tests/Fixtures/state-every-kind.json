@@ -913,8 +913,7 @@
             "listId": "",
             "period": "Daily",
             "customMinutes": 30,
-            "hiddenParts": [],
-            "density": "Compact",
+            "style": "list",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -1322,7 +1321,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "period": "Week",
+            "style": "days",
             "head": {
               "place": "Top",
               "rollUp": false,

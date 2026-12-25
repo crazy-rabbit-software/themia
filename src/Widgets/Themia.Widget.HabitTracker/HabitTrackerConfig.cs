@@ -17,6 +17,23 @@ public enum HabitsSetting
     Interval,
 }
 
+/// <summary>[S-22680] How the habit tracker draws its habits. Stored by name.</summary>
+[JsonConverter(typeof(StyleJsonConverter<HabitTrackerStyle>))]
+public enum HabitTrackerStyle
+{
+    /// <summary>A row a habit: its check and its name.</summary>
+    List = 0,
+
+    /// <summary>The list with each habit's last seven periods.</summary>
+    Week = 1,
+
+    /// <summary>The list with each habit's run.</summary>
+    Run = 2,
+
+    /// <summary>One large check a habit, side by side.</summary>
+    Checks = 3,
+}
+
 /// <summary>
 /// [S-1420] Which habit list a Habits widget shows, and how.
 /// <para>
@@ -26,7 +43,7 @@ public enum HabitsSetting
 /// copying a widget copies the pointer, never a second diverging copy of the history.
 /// </para>
 /// </summary>
-public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IHasParts<HabitTrackerPart>, IKitRows, IListLayout, IListDensity, IHeaded
+public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSetting>, IStyled, IKitRows, IHeaded
 {
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
@@ -48,30 +65,38 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
     /// <summary>[S-1422] The custom window, in minutes (1–1440). Read through <see cref="Cadence"/>, which clamps.</summary>
     public int CustomMinutes { get; set; } = HabitCadence.DefaultCustomMinutes;
 
-    /// <summary>[S-19000] The parts left out: the run, the history dots or both (WR-85: what was the checklist).</summary>
-    [JsonConverter(typeof(PartsJsonConverter<HabitTrackerPart>))]
-    public List<HabitTrackerPart> HiddenParts { get; set; } = [];
+    /// <summary>[S-22680] How the habits are drawn.</summary>
+    public HabitTrackerStyle Style { get; set; }
+
+    IReadOnlyList<StyleOption> IStyled.Styles => HabitStyles;
+
+    int IStyled.StyleValue
+    {
+        get => (int)Style;
+        set => Style = (HabitTrackerStyle)value;
+    }
+
+    private static readonly IReadOnlyList<StyleOption> HabitStyles =
+    [
+        StyleOption.Of(HabitTrackerStyle.List, Str.Items_Style_List.Local(), 0xEA37),
+        StyleOption.Of(HabitTrackerStyle.Week, HabitTrackerStr.HabitTracker_StyleWeek.Local(), 0xE787),
+        StyleOption.Of(HabitTrackerStyle.Run, HabitTrackerStr.HabitTracker_StyleRun.Local(), 0xE8FD),
+        StyleOption.Of(HabitTrackerStyle.Checks, HabitTrackerStr.HabitTracker_StyleChecks.Local(), 0xE73E),
+    ];
 
     /// <summary>[S-20015] The habits a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
     public const int NaturalItems = HabitListPlan.Natural;
 
     int IKitRows.Rows => NaturalItems;
 
-    /// <summary>The lines a row has are its density's: no setting of their own.</summary>
+    /// <summary>A row is a habit's name: one line, no setting.</summary>
     int IKitRows.Lines
     {
-        get => ItemDensities.Lines(Density);
-        set => Density = ItemDensities.WithLines(Density, value);
+        get => 1;
+        set => ArgumentOutOfRangeException.ThrowIfNotEqual(value, 1);
     }
 
     bool IKitRows.OffersLines => false;
-
-    /// <summary>[S-21953] The rows' height, every list's one setting: 30 with the name (a new card's), 40 with the best run or the month under it, 60 with both.</summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Compact;
-
-    /// <summary>[S-21953] [S-21607] A habit has two item sizes: its name, and its name over one line.</summary>
-    [JsonIgnore]
-    public IReadOnlyList<ItemDensity> Densities => [ItemDensity.Compact, ItemDensity.Dense];
 
     [JsonIgnore]
     public HabitCadence Cadence => new(Enum.IsDefined(Period) ? Period : HabitPeriod.Daily, CustomMinutes);
@@ -85,15 +110,13 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
         ListId = ListId,
         Period = Period,
         CustomMinutes = CustomMinutes,
-        HiddenParts = [.. HiddenParts ?? []],
-        Density = Density,
+        Style = Style,
         Head = Head.Clone(),
     };
 
     public override IReadOnlyList<string> Repair()
     {
         var repairs = new List<string>();
-        repairs.AddRange(PartRules.Repair<HabitTrackerPart, HabitTrackerParts>(this, "habit tracker"));
         repairs.AddRange(Themia.Sdk.Bases.Head.RollUps.Repair(this, "habit tracker"));
 
         if (!Enum.IsDefined(Period))
@@ -108,36 +131,6 @@ public sealed class HabitTrackerConfig : WidgetConfig, IShownSettings<HabitsSett
             CustomMinutes = Cadence.Minutes;
         }
 
-        repairs.AddRange(ListLayouts.Repair(this, "habit tracker", ItemDensity.Compact));
         return repairs;
     }
-}
-
-/// <summary>[S-19000] A part of the habit tracker's rows that can be left out (WR-85: both out is the current period only).</summary>
-public enum HabitTrackerPart
-{
-    /// <summary>The current run as each row's value.</summary>
-    Streak = 0,
-
-    /// <summary>[S-1426] The history dots at each row's end.</summary>
-    History = 1,
-}
-
-/// <summary>[S-19001] The habit tracker's part table: the run and the history are details of each habit.</summary>
-public sealed class HabitTrackerParts : IPartTable<HabitTrackerPart>
-{
-    private HabitTrackerParts()
-    {
-    }
-
-    public static PartGroup Group(HabitTrackerPart part) => part switch
-    {
-        HabitTrackerPart.Streak or HabitTrackerPart.History => PartGroup.Details,
-    };
-
-    public static string Name(HabitTrackerPart part) => part switch
-    {
-        HabitTrackerPart.Streak => HabitTrackerStr.WidgetsB_Settings_Habits_Streaks_Label.Text(),
-        HabitTrackerPart.History => HabitTrackerStr.HabitTracker_Parts_History.Text(),
-    };
 }

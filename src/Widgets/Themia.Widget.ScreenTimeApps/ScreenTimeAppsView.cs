@@ -6,24 +6,30 @@ using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Geometry;
 using Themia.Core.Links;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases;
+using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.Bases.Message;
+using Themia.Sdk.Cards;
+using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Items;
 using Themia.Sdk.WinUI.Kit;
-using Glyphs = Themia.App.Shell.Glyphs;
+using Themia.Sdk.WinUI.Readings;
 
 namespace Themia.Widget.ScreenTimeApps;
 
 /// <summary>
-/// [S-3350] The apps of the day (or the week, or the month), busiest first: the words are <see cref="ScreenTimeAppsShown"/>'s, what
-/// stands where <see cref="ScreenTimeAppsArrangement"/>'s, the apps the shared list's items (<see cref="ScreenTimeAppsItems"/>) under its title bar. An item is hovered or selected for
-/// every screen-time widget on the view: Screen time follows the same app ([S-3353]), and a click picks it.
+/// [S-3350] [S-22660] The apps of the day (or the week, or the month), busiest first: as a graph on the system widgets' card
+/// (<see cref="MeterFrame"/>, drawn by <see cref="ScreenTimeAppsFacts"/>), or, in the list style, as the shared list under its title bar. An app
+/// is hovered or picked for every screen-time widget on the view: Screen time follows the same one ([S-3353]).
 /// <para>
 /// The history is the app's one tracker ([S-458]); the widget has no timer of its own.
 /// </para>
@@ -39,95 +45,92 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
     /// <summary>[S-450] The tracker, followed as every screen-time widget follows it.</summary>
     private readonly ScreenTimeFeed _feed;
 
+    /// <summary>The graph styles' card, and the list style's.</summary>
+    private readonly MeterFrame _graph;
     private readonly HeadFrame _frame = new();
-    private readonly ScreenTimeBarTrail _trail;
-    private readonly FaceRuler _ruler = new();
-    private readonly ScreenTimeFaceView _still = new();
     private readonly ItemList _list;
+    private readonly TextRuler _ruler = new();
 
-    /// <summary>The apps of a card too small for the list.</summary>
-    private readonly Canvas _small = new();
-    private IReadOnlyList<ScreenTimeAppsRow> _drawn = [];
-    private readonly Grid _content = new();
-
-    /// <summary>Each item drawn and its app, for the links' one look; and the ones already hooked for the pointer.</summary>
-    private readonly Dictionary<FrameworkElement, string> _rows = [];
+    /// <summary>Each app drawn and its key, for the links' one look; and the ones already hooked for the pointer.</summary>
+    private readonly Dictionary<FrameworkElement, string> _drawn = [];
     private readonly ConditionalWeakTable<FrameworkElement, object> _hooked = [];
 
     private IWidgetSurface? _surface;
     private ScreenTimeAppsConfig _config = new();
-    private ScreenTimeAppsShown _shown = ScreenTimeAppsShown.Off(ScreenTimePeriod.Week);
-    private ScreenTimeAppsFace _face = ScreenTimeAppsFace.Empty;
-    private WidgetArea _card;
-    private WidgetArea _body;
+    private ScreenTimeAppsFacts _facts = new([], 0, ["--"], "--");
+    private WidgetArea _area;
     private WidgetGround _ground;
-    private IReadOnlyList<DipRect> _grounds = [];
 
     public ScreenTimeAppsView(IWidgetHost host)
     {
-        // The app picked elsewhere has its days under the list, so its links draw it all again.
-        _wiring = new ScreenTimeWiring(host, Render, Render, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
+        // The apps that are not the one pointed at step back in the graph, so the links draw it again.
+        _wiring = new ScreenTimeWiring(host, Render, Light, LinkTopics.HoveredApp, LinkTopics.SelectedApp);
         (_links, _nav, _feed) = (_wiring.Links, _wiring.Nav, _wiring.Feed);
 
         // [S-11928] A day selected on the view (a calendar's click) is the day a Day period shows.
         _wiring.FollowSelectedDay(LinkTopics.SelectedDate, () => _config.Period);
 
+        _graph = new MeterFrame(host, static () => ScreenTimeAppsFacts.Titles);
+        _graph.Picture.Icons = ScreenTimeLook.Icon;
+        _graph.Picture.Marked = (element, key) => Hook(key, element);
+        _graph.Picture.Unmarked = element => _drawn.Remove(element);
+
         _list = new ItemList(host)
         {
+            Arrangement = ItemDensities.Style(ItemDensity.Compact),
             Opened = item => Pick(item.Id),
             Menu = item => ScreenTimeLook.Menu(item.Id, () => _feed.Source),
-            Lead = (lead, side) => lead.Key is { Length: > 0 } path ? ScreenTimeFaceView.Icon(path, side) : null,
+            Lead = (lead, side) => lead.Key is { Length: > 0 } path ? ScreenTimeLook.Icon(path, side) : null,
             PartTitle = Themia.Sdk.Items.ItemParts.Name,
-            Titles = true,
             Decorate = (item, row) => Hook(item.Id, row),
-            Redrawing = _rows.Clear,
+            Redrawing = _drawn.Clear,
             CursorMoved = item => Point(item?.Id, pointer: false),
-            HorizontalAlignment = HorizontalAlignment.Left,
-            VerticalAlignment = VerticalAlignment.Top,
         };
-        _list.GroundsChanged += Ground;
+        _frame.Head.Searchable = false;
+        _frame.Titled(() => ScreenTimeAppsFacts.Titles[_area.Width is > 0 and < ShortUnder ? 1 : 0]);
 
-        // The space beside the items takes taps, so a click there lets the selection go ([S-3302]).
-        _content.Background = Family.Brush(ColourRole.Clear);
-        _content.Tapped += (_, _) =>
+        // A card too small for one app of the list says the whole time.
+        _frame.Headline = () => _facts.Reasons.Count > 0 ? null
+            : new Item("total", ScreenTimeAppsFacts.Titles[1], new ItemLead(Glyphs.Apps), End: ItemEnd.Length(Strings.Current, TimeSpan.FromSeconds(_facts.Total)));
+        _frame.Over(_list);
+        _frame.BodySized = _list.Size;
+        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
+        _list.GroundsChanged += () => GroundsChanged?.Invoke();
+
+        // The space beside the apps takes taps, so a click there lets the selection go ([S-3302]).
+        Background = Family.Brush(ColourRole.Clear);
+        Tapped += (_, _) =>
         {
             if (_links.ClearSelection())
             {
-                Render();
+                Light();
             }
         };
-        _content.Children.Add(_still);
-        _content.Children.Add(_small);
-        _content.Children.Add(_list);
-
-        _trail = new ScreenTimeBarTrail(_nav);
-        _frame.Head.Searchable = false;
-        _frame.Head.Trail = _trail.Parts;
-        _frame.Titled(static () => ScreenTimeAppsStr.ScreenTimeApps_Label.Text());
-        _frame.Least(static () => ScreenTimeAppsArrangement.Least, host);
-        _frame.Add(_content);
-        _frame.BodySized = Lay;
-        _frame.GroundsChanged += () => GroundsChanged?.Invoke();
-        Children.Add(_frame);
+        Children.Add(_graph);
     }
 
-    /// <summary>[S-454] The head's own, and back to today while a past day is pinned.</summary>
-    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, .. _nav.ContextActions];
+    /// <summary>Under this width the list's title bar has the short name.</summary>
+    private const double ShortUnder = 200;
 
-    /// <summary>[S-21168] Transparent, each item keeps its inset inside its own card.</summary>
+    /// <summary>[S-22667] The style is the shared list, and the card wide enough for a name; a narrower one has the bars.</summary>
+    private bool Listed => _config.Style == ScreenTimeAppsStyle.List && (!_area.IsMeasured || _area.Width >= CardForms.Narrow);
+
+    /// <summary>[S-454] The title bar's own, and back to today while a past day is shown.</summary>
+    public IReadOnlyList<WidgetAction> ContextActions => [.. Listed ? _frame.Actions : _graph.Actions, .. _nav.ContextActions];
+
+    /// <summary>[S-20056] Its body keeps the card's box and stands in from it itself.</summary>
     public ContentInset Inset => ContentInset.None;
 
-    /// <summary>[S-21168] Transparent, the items' cards.</summary>
-    public IReadOnlyList<DipRect>? Grounds => _frame.Grounds(_ground == WidgetGround.Transparent ? _grounds : null);
+    /// <summary>[S-20054] Transparent, the list's items' cards.</summary>
+    public IReadOnlyList<DipRect>? Grounds => Listed ? _frame.Grounds(_list.ViewGrounds) : null;
 
     public event Action? GroundsChanged;
 
     public void ApplyGround(WidgetGround ground)
     {
         _ground = ground;
+        _graph.Ground = ground;
         _frame.Ground = ground;
-        _frame.Apart = ground == WidgetGround.Transparent;
-        Lay(_body);
         GroundsChanged?.Invoke();
     }
 
@@ -135,35 +138,95 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
 
     public void Attach(Ticker ticker, WidgetConfig config)
     {
-        _config = config as ScreenTimeAppsConfig ?? new ScreenTimeAppsConfig();
-        _frame.Attach(_surface);
-        _frame.Show(_config.Head);
         _wiring.Attach(_surface);
-        Render();
+        ApplyConfig(config);
+        (Listed ? (Action<IWidgetSurface?>)_frame.Attach : _graph.Attach)(_surface);
+        _attached = true;
     }
+
+    private bool _attached;
 
     public void ApplyConfig(WidgetConfig config)
     {
+        var listed = Listed;
         _config = config as ScreenTimeAppsConfig ?? new ScreenTimeAppsConfig();
-        _frame.Show(_config.Head);
+        Stand(listed);
+        ApplySize(_area);
         Render();
+    }
+
+    /// <summary>The style's card, its title bar as the config has it; <paramref name="listed"/>: the one there was.</summary>
+    private void Stand(bool listed)
+    {
+        if (listed != Listed || Children.Count == 0)
+        {
+            Swap();
+        }
+
+        if (Listed)
+        {
+            _frame.Show(_config.Head);
+        }
+        else
+        {
+            _graph.Use(_config.Head, MeterStyle.Bars);
+        }
+    }
+
+    /// <summary>The other of the two cards in this one's place: one is there at a time, and it alone hears its title bar's gestures.</summary>
+    private void Swap()
+    {
+        Children.Clear();
+        _drawn.Clear();
+        Children.Add(Listed ? _frame : _graph);
+        if (_attached)
+        {
+            if (Listed)
+            {
+                _graph.Detach();
+                _frame.Attach(_surface);
+            }
+            else
+            {
+                _frame.Detach();
+                _graph.Attach(_surface);
+            }
+        }
+
+        GroundsChanged?.Invoke();
     }
 
     public void ApplySize(WidgetArea area)
     {
-        _card = area;
-        Lay(_frame.Size(area));
+        var listed = Listed;
+        _area = area;
+        if (listed != Listed)
+        {
+            Stand(listed);
+            Render();
+        }
+
+        if (Listed)
+        {
+            _frame.Retitle();
+            _list.Size(_frame.Size(area));
+        }
+        else
+        {
+            _graph.Size(area);
+        }
     }
 
     public void Detach()
     {
+        _attached = false;
         _frame.Detach();
+        _graph.Detach();
         _wiring.Detach();
-        _rows.Clear();
-        _drawn = [];
+        _drawn.Clear();
     }
 
-    /// <summary>[S-3351] Every app of the period, as many as the card shows; why there are none where there are none.</summary>
+    /// <summary>[S-3350] The period's apps; why there are none where there are none.</summary>
     private void Render()
     {
         if (_wiring.Detached)
@@ -171,123 +234,64 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
             return;
         }
 
-        // The words changed too, perhaps: the wiring draws again for them.
-        _frame.Retitle();
-        _trail.Retext();
-        _shown = _feed.Source is { } source
-            ? ScreenTimeAppsShown.Of(source, _config.Period, _nav.Pinned, _links.Picked)
-            : ScreenTimeAppsShown.Off(_config.Period);
-        ShowOverview([.. _shown.Apps.Take(ScreenTimeAppsConfig.OverviewItems)]);
-        Lay(_body);
-    }
-
-    /// <summary>[S-20414] Rolled up, the head shows the icons of the apps the most time went to.</summary>
-    private void ShowOverview(IReadOnlyList<ScreenTimeAppShown> apps)
-        => _frame.Head.Overview([.. apps.Select(a => a.Path ?? a.Key)], (i, side) => ScreenTimeFaceView.Icon(apps[i].Path, side));
-
-    /// <summary>The list in the slot beside the title bar.</summary>
-    private void Lay(WidgetArea body)
-    {
-        _body = body;
-        if (!body.IsMeasured)
+        _facts = ScreenTimeAppsFacts.Of(_feed.Source, _config.Period, _nav.Pinned);
+        if (Listed)
         {
-            return;
-        }
+            _frame.Retitle();
+            var bare = _facts.Reasons.Count > 0;
+            MeterRun[] Said(string time) => [new(time, MeterStep.BodyStrong, ColourRole.TextPrimary)];
+            _frame.Head.Answer(bare ? [] : [Said(_facts.Figure.Value)], bare ? [] : [Said(_facts.Longest)]);
 
-        var (words, steps) = ScreenTimeAppsArrangement.Bar(_shown, _card.Width, _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong), _ruler.Wide);
-        _trail.Show(words, false, null, null, steps);
-
-        // The slot begins one inset under the card's top edge, which the frame takes back.
-        _face = ScreenTimeAppsArrangement.Arrange(
-            _shown, body.Width, body.Height + FamilySpace.Inset, body.Height < _card.Height, _ground == WidgetGround.Transparent, _config.Density, _card.Grid(), _ruler.Wide);
-        _still.Show(_face.Still);
-        Small(_face.Rows);
-
-        _list.Visibility = _face.List is null ? Visibility.Collapsed : Visibility.Visible;
-        if (_face.List is { } list)
-        {
-            _list.Margin = new Thickness(list.Box.X, list.Box.Y, 0, 0);
-            (_list.Width, _list.Height) = (list.Box.Width, list.Box.Height);
-            _list.Ground = _face.Cards.Any(c => c.Y <= list.Box.Y) ? WidgetGround.Card : _ground;
-            _list.Arrangement = list.Style;
-            _list.Fields = ScreenTimeAppsItems.Fields(_shown);
-            _list.Size(_card with { Width = list.Box.Width, Height = Math.Max(0, list.Box.Height - FamilySpace.Inset) });
-            _list.Show(ScreenTimeAppsItems.Of(_shown, list), new ItemDraw([], ScreenTimeAppsItems.Shape(list.Style)), ScreenTimeAppsItems.Parts);
+            // [S-20414] Rolled up, the head shows the icons of the apps the most time went to.
+            IReadOnlyList<ScreenTimeAppsApp> top = [.. _facts.Apps.Take(ScreenTimeAppsConfig.OverviewItems)];
+            _frame.Head.Overview([.. top.Select(a => a.Path ?? a.Key)], (i, side) => ScreenTimeLook.Icon(top[i].Path, side));
+            if (bare)
+            {
+                _list.ShowState(new ItemListState(StatusKind.Empty, _facts.Reasons[0]));
+            }
+            else
+            {
+                _list.Show(ScreenTimeAppsItems.Of(_facts), new ItemDraw([], ScreenTimeAppsItems.Shape), ScreenTimeAppsItems.Parts);
+            }
         }
 
         Light();
-        Ground();
     }
 
-    /// <summary>[S-21168] Transparent, the items' cards and those beside them.</summary>
-    private void Ground()
+    /// <summary>[S-3353] An app drawn, lit by the links, the pointer on it the view's hover.</summary>
+    private void Hook(string key, FrameworkElement part)
     {
-        IReadOnlyList<DipRect> grounds = [.. _face.Cards, .. _face.List is null ? [] : _list.ViewGrounds ?? []];
-        if (_ground == WidgetGround.Transparent && !grounds.SequenceEqual(_grounds))
+        _drawn[part] = key;
+        if (!_hooked.TryGetValue(part, out _))
         {
-            _grounds = grounds;
-            GroundsChanged?.Invoke();
-        }
-    }
-
-    /// <summary>The apps of a small card, left as they are where nothing in them changed: the pointer stays on them.</summary>
-    private void Small(IReadOnlyList<ScreenTimeAppsRow> rows)
-    {
-        if (rows.Count == 0 && _drawn.Count == 0)
-        {
-            return;
-        }
-
-        if (rows.Count == _drawn.Count && rows.Zip(_drawn).All(p => p.First.Key == p.Second.Key && p.First.Box == p.Second.Box && p.First.Face.Same(p.Second.Face)))
-        {
-            return;
-        }
-
-        foreach (var row in _small.Children.OfType<FrameworkElement>())
-        {
-            PointerPreview.Forget(row);
-            _rows.Remove(row);
-        }
-
-        _drawn = rows;
-        _small.Children.Clear();
-        foreach (var (key, box, face) in rows)
-        {
-            Small(key, box, face);
-        }
-    }
-
-    /// <summary>[S-21166] An app of a card too small for the list, pointed at and picked as an item is.</summary>
-    private void Small(string key, DipRect box, ScreenTimeFace face)
-    {
-        var row = new ScreenTimeItemRow(key) { Width = box.Width, Height = box.Height };
-        row.Show(face, follows: false, 0);
-        Canvas.SetLeft(row, box.X);
-        Canvas.SetTop(row, box.Y);
-        row.Tapped += (_, args) =>
-        {
-            args.Handled = true;
-            Pick(key);
-        };
-        row.RightTapped += (_, args) => ItemMenu.Show(row, args, ScreenTimeLook.Menu(key, () => _feed.Source));
-        PointerPreview.Register(row, _ => LinkLook.Row(row, LinkLight.Pointed));
-        _small.Children.Add(row);
-        Hook(key, row);
-    }
-
-    /// <summary>[S-3353] An item drawn: its app, lit by the links, the pointer on it the view's hover.</summary>
-    private void Hook(string key, FrameworkElement row)
-    {
-        _rows[row] = key;
-        if (!_hooked.TryGetValue(row, out _))
-        {
-            _hooked.Add(row, row);
-            row.PointerEntered += (_, _) => Point(_rows.GetValueOrDefault(row), pointer: true);
-            row.PointerExited += (_, _) => Point(null, pointer: true);
-            row.PointerCanceled += (_, _) => Point(null, pointer: true);
+            _hooked.Add(part, part);
+            part.PointerEntered += (_, _) => Point(_drawn.GetValueOrDefault(part), pointer: true);
+            part.PointerExited += (_, _) => Point(null, pointer: true);
+            part.PointerCanceled += (_, _) => Point(null, pointer: true);
+            if (!Listed)
+            {
+                part.Tapped += (_, args) =>
+                {
+                    if (_drawn.TryGetValue(part, out var app))
+                    {
+                        args.Handled = true;
+                        Pick(app);
+                    }
+                };
+                part.RightTapped += (_, args) =>
+                {
+                    if (_drawn.TryGetValue(part, out var app))
+                    {
+                        ItemMenu.Show(part, args, ScreenTimeLook.Menu(app, () => _feed.Source));
+                    }
+                };
+            }
         }
 
-        Light(row, key);
+        if (Listed)
+        {
+            LinkLook.Row(part, LinkEmphasis.Light(key, _links.Pointed, _links.Picked));
+        }
     }
 
     private void Point(string? key, bool pointer)
@@ -298,38 +302,47 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
         }
     }
 
-    /// <summary>A click or Enter picks the app, whose days then stand under the list; again lets it go.</summary>
+    /// <summary>A click or Enter picks the app, whose days Screen time then shows; again lets it go.</summary>
     private void Pick(string key)
     {
         _links.Toggle(key);
-        Render();
+        Light();
     }
 
-    /// <summary>[S-3353] [S-11901] Light the item pointed at and the item picked (the links' one look).</summary>
+    /// <summary>[S-3353] [S-11901] [S-11902] The list lights the item pointed at and the one picked; in a graph the others step back.</summary>
     private void Light()
     {
-        foreach (var (row, key) in _rows)
+        if (_wiring.Detached)
         {
-            Light(row, key);
+            return;
+        }
+
+        if (!Listed)
+        {
+            _graph.Show(_facts.Card(_config.Style, _links.Pointed, _links.Picked, (text, step) => _ruler.Wide(text, MeterSteps.Of(step))));
+            return;
+        }
+
+        foreach (var (row, key) in _drawn)
+        {
+            LinkLook.Row(row, LinkEmphasis.Light(key, _links.Pointed, _links.Picked));
         }
     }
-
-    private void Light(FrameworkElement row, string key) => LinkLook.Row(row, LinkEmphasis.Light(key, _links.Pointed, _links.Picked));
 
     // ---- keys ([S-3307], [S-1989]) -------------------------------------------------------------
 
     private bool Steps => ScreenTimeRules.ClampPeriod(_config.Period) == ScreenTimePeriod.Day;
 
-    /// <summary>[S-1989] The list, or the days to step, take the keyboard on a click.</summary>
-    public bool WantsKeys => !_wiring.Detached && (_shown.Apps.Count > 0 || Steps);
+    /// <summary>[S-1989] The apps, or the days to step, take the keyboard on a click.</summary>
+    public bool WantsKeys => !_wiring.Detached && (_facts.Apps.Count > 0 || Steps);
 
     /// <summary>
-    /// [S-3307] [S-1989] The keys move the cursor down the items, which lights the app in every screen-time widget on the view and
-    /// brings its item into the card; Enter picks it; Left/Right step the day (a day period); Escape lets the cursor go.
+    /// [S-3307] [S-1989] The keys move the cursor over the apps, which lights the app in every screen-time widget on the view; Enter picks it;
+    /// Left/Right step the day (a day period); Escape lets the cursor go.
     /// </summary>
     public bool HandleKey(WidgetKey key)
     {
-        if (_wiring.Detached || _frame.TakesNoKeys)
+        if (_wiring.Detached || RollUps.IsUp(_config.Head))
         {
             return false;
         }
@@ -339,17 +352,18 @@ internal sealed partial class ScreenTimeAppsView : Grid, IWidgetView, IWidgetSur
             return Steps && _nav.StepKey(key == WidgetKey.Right);
         }
 
-        if (_face.List is not null)
+        if (Listed)
         {
             return _list.HandleKey(key);
         }
 
-        if (!_links.HandleKey(key, [.. _face.Rows.Select(r => r.Key)], app => _rows.FirstOrDefault(r => r.Value == app).Key, _feed.Source))
+        List<string> shown = [.. _graph.Picture.Targets.Select(t => t.Key)];
+        if (!_links.HandleKey(key, shown, app => _graph.Picture.Targets.FirstOrDefault(t => t.Key == app).Element, _feed.Source))
         {
             return false;
         }
 
-        Render();
+        Light();
         return true;
     }
 }

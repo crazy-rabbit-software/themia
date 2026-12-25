@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Àwọn ìṣesí",
   "widgetsB.habits.addHabit": "Ṣàfikún ìṣesí",
   "widgetsB.habits.bestRun": "Ọ̀wọ́ tó dára jùlọ: {units}",
-  "widgetsB.habits.doneOfLast": "Ti ṣe {done} nínú {units} tó kọjá",
   "widgetsB.habits.markDone": "Sàmì sí bí ti ṣe {when}",
   "widgetsB.habits.markNotDone": "Sàmì sí bí kò ṣe {when}",
   "widgetsB.habits.noBest": "Kò sí ọ̀wọ́ tó dára jùlọ síbẹ̀",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, kò ṣe {when}",
   "widgetsB.habits.untitled": "Ìṣesí aláìlórúkọ",
   "widgetsB.settings.habits.dataFolder.desc": "A ń pa àwọn àtòjọ ìṣesí mọ́ sórí PC yìí nínú habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Fódà dátà",
-  "widgetsB.settings.habits.streaks.label": "Fi àwọn ọ̀wọ́ hàn"
+  "widgetsB.settings.habits.dataFolder.label": "Fódà dátà"
 }

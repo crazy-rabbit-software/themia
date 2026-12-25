@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Thói quen",
   "widgetsB.habits.addHabit": "Thêm thói quen",
   "widgetsB.habits.bestRun": "Chuỗi tốt nhất: {units}",
-  "widgetsB.habits.doneOfLast": "Đã xong {done} trong {units} gần nhất",
   "widgetsB.habits.markDone": "Đánh dấu đã xong {when}",
   "widgetsB.habits.markNotDone": "Đánh dấu chưa xong {when}",
   "widgetsB.habits.noBest": "Chưa có chuỗi tốt nhất",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, chưa xong {when}",
   "widgetsB.habits.untitled": "Thói quen không tên",
   "widgetsB.settings.habits.dataFolder.desc": "Danh sách thói quen được lưu trên PC này trong habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Thư mục dữ liệu",
-  "widgetsB.settings.habits.streaks.label": "Hiện chuỗi"
+  "widgetsB.settings.habits.dataFolder.label": "Thư mục dữ liệu"
 }

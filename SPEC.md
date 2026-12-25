@@ -5489,14 +5489,11 @@ went are marked.
   hovering does (the rest dim, the headline names it); the Menu key opens its Hide menu (not on
   Other); Left / Right step the day as the header arrows do, Day period only and never past today;
   Escape lets the app go. Hiding is never a bare key: it has no undo.
-- **[S-453]** An app's share of the shown total is a whole percent (`ScreenTimeLook.Percent`); a window's average per day is its sum
-  over its length, so idle days count (`ScreenTimeRules.DailyAverage`). Which card says them is each widget's ([S-11501], [S-21164]).
-- **[S-454]** Day navigation in the widget's title bar (`ScreenTimeDayNav`, `ScreenTimeBarTrail`): the day ("Today", "Yesterday",
-  "Mon 26 Oct"), then two 24 buttons, back and forward, each off where there is nowhere to go (forward on today, back on the oldest
-  day); Left and Right step it too, and on a card too narrow for the buttons they alone do; back to today is the card menu's
+- **[S-453]** A switch is counted for a real change of the app in front while recording; the first app of a session is a start, not a switch. *(An app's share and a window's average retired 2026-12-25, WR-210.)*
+- **[S-454]** Day navigation (`ScreenTimeDayNav`): Left and Right step the day, a click on a day's bar shows it ([S-22652]), no title bar has buttons for it (WR-210); back to today is the card menu's
   "Back to today" while a past day is pinned. Today plus
   89 days back. A pinned date stays that date across midnight, and returning to
-  today unpins. A window says "7 days" or "30 days" and has no steps. Reading a day includes the
+  today unpins. A window has no steps. Reading a day includes the
   interval still open, unless paused or older than a suspend leaves it; a range has one entry per
   calendar day, oldest first, gap days as zeros, clamped to retention. Executable paths are kept per
   app so past days have icons; at start, apps in the history with no path or name are filled from
@@ -5541,10 +5538,8 @@ by the list.
 Screen time is two widgets on the one tracker, `screenTime` and `screenTimeApps`, each a module of its own with its own
 `SPEC.md`; side by side on a view they light the same app together. What every view holds alike (the tracker, the day, the links) is made and joined once
 (`ScreenTimeWiring`). What they share stays here: the SDK's `Widgets/{ScreenTimeRules, ScreenTimeRules.Compare,
-ScreenTimePreferences,ScreenTimeDay}.cs`, `Widgets/{ScreenTimeFace,ScreenTimeBars}.cs` (a card laid out as placed parts, and the
-days as bars), `Model/Configs/ScreenTimeSettings.cs` (the period), Themia.Sdk.WinUI's `Widgets/ScreenTimeShared.cs`
-(data, links, the share's words and the one way to hide an app, `ScreenTimeLook`, the day navigation), `Widgets/ScreenTimeFaceView.cs`
-(the drawing of a face, an item, the title bar's end), `Widgets/ScreenTimeSample.cs` (the previews' fixture) and
+ScreenTimePreferences,ScreenTimeDay}.cs`, `Model/Configs/ScreenTimeSettings.cs` (the period), Themia.Sdk.WinUI's `Widgets/ScreenTimeShared.cs`
+(data, links, the share's words and the one way to hide an app, `ScreenTimeLook`, the day navigation, an app's icon), `Samples/ScreenTimeSample.cs` (the previews' fixture) and
 `Shell/ScreenTimeMenuLines.cs` (the menus' shared lines), the `IScreenTimeSource` contract; Core's
 `Widgets/ScreenTimeTracker.cs` and `Storage/ScreenTimeStore.cs`; the host's `Services/ScreenTimeService.cs`.
 Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, the module host's
@@ -5554,18 +5549,10 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   weeks something was recorded; with fewer than two of those, the average of every finished recorded day in the four weeks before today but the day
   itself; none at all on a first day. Today is not finished and never counts. An app's usual time counts a recorded day without it as
   none. Hidden apps never count. Tests `ScreenTimeRulesTests.S21140_`.
-- **[S-21141]** **The days before** (`ScreenTimeRules.Before`): the sum of as many days before those shown (the week before, the 30 days
-  before); nothing where none of them has a record. Tests `ScreenTimeRulesTests.S21141_`.
+- **[S-21141]** *(Retired 2026-12-25, WR-210: nothing is set against the days before.)*
 - **[S-21142]** **The days shown for a day** (`ScreenTimeRules.Window`) are the last seven while they hold it, else the seven that end
   with it. Tests `ScreenTimeRulesTests.S21142_`.
-- **[S-21143]** **The days as bars** (`ScreenTimeBars`), one drawing for both widgets: the first and last bar flush with the chart's sides,
-  each 0.68 of its place (0.7 of a month's) and never wider than 28; the chosen day, or a window's last, in the full accent, the others at 0.45; the highest value fills
-  the height. A day's usual is a 2 high mark across its bar alone; a window's average a dashed
-  hairline across all. The mark has its word where a line that says the usual stands and has the room: the same mark leads that line ("Usually 4h 44m"), a legend that
-  never meets a bar; where none fits the mark still stands. The weekdays under the bars whole from 32 a place, their two letters from 19, else the first and the last,
-  judged by the widest two that follow each other in the week, never by the day shown; a month its two dates.
-  Over a chart of seven every day has its time over its bar in one form, or none has, by the box alone: whole ("4h 44m") where "23h 59m" has the room over each,
-  else short, whole hours or under an hour the minutes ("5h", "44m"), where "24h" and "59m" have it. A date the least chart has no room for is its weekday. Tests `ScreenTimeRulesTests.S21143_`, `ScreenTimeArrangementTests`.
+- **[S-21143]** *(Retired 2026-12-25, WR-210: the days are Screen time's own bars, [S-22652].)*
 - **[S-3320]** Two kinds read the one tracker ([S-450], [S-458]) without a timer of their own: `screenTime` judges an amount (the day against
   what is usual, its days) and `screenTimeApps` splits it by app ([S-7400]). *(The chart and donut kinds of the split, `screenTimeChart` and
   `screenTimeDonut`, are no longer read, [S-17411].)*
@@ -5597,7 +5584,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   day period's today turns over at midnight while nothing accrues). Idle, locked or with Themia in
   front, the history stands still and nothing redraws. A lock, an unlock, the preferences, the
   history loaded and the icons filled in still tell them at once.
-- **[S-3325]** A screen-time card that would draw what it draws already draws nothing (`ScreenTimeFaceView.Show`), and an app's item is kept while the app is
+- **[S-3325]** A screen-time card that would draw what it draws already draws nothing (the frame compares what it is told), and an app's item is kept while the app is
   listed, so a tick of the tracker changes only the words that changed.
 
 - **[S-3330]** *(Retired 2026-12-23 with the styles that drew it: a day's bars are its week's, [S-21142].)*
@@ -5622,8 +5609,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
   else the largest. No asset (or one that will not decode, logged) leaves the icon to [S-3960]'s path.
   The theme is in the cache key of a packaged icon only; the screen-time, mixer and process rows ask
   again when their theme changes.
-- **[S-3351]** A list of apps that does not scroll (`screenTime`'s app column, [S-21148]) names as many as it has lines; when apps are left over its
-  last line is "6 more apps" and their time, so the lines add up to the total (`ScreenTimeRules.ListNamed`). `screenTimeApps` scrolls and has no such line.
+- **[S-3351]** *(Retired 2026-12-25 with Screen time's app column, WR-210.)*
 - **[S-2272]** *(Retired 2026-12-11: the stacked bars, the ring and the list's dots it coloured are gone; an app is its icon,
   [S-3350].)* **One palette: the apps of a period are a ramp of the accent by rank**
   (`ScreenTimeRules.Ramp`, `Tones`, `ToneOf`, `ScreenTimeTone`): the app with the most time among what
@@ -5642,7 +5628,7 @@ Tests `ScreenTimeRulesTests`, `ScreenTimeStoreTests`, `LocalStoreFixtureTests`, 
 
 Owner's decision 2026-11-12 (Widget sizing (SIZE), [S-2438]): the last of the lists' and the office's
 kinds state their sizes and show what their config says at every size. Screen time is its day and its apps (`screenTime`, [S-11500]; `screenTimeApps`, [S-7400]; each in its
-module's `SPEC.md`), the habit tracker one ([S-20015], [S-11531]; its grid of weeks the habit history's, [S-21941]), the calendar one
+module's `SPEC.md`), the habit tracker one ([S-20015], [S-22680]; its grid of weeks the habit history's, [S-21171]), the calendar one
 with five styles, each its own sizes ([S-11540], [S-11542]..[S-11547]). Tests: each module's, `OfficeRecipesTests` (the groups).
 
 - **[S-11520]** **Screen time**, a ready-made group (`ReadyMadeGroups.ScreenTime`, home System): `screenTime` (300 × 130) over
@@ -7933,22 +7919,11 @@ Ports the original `widgets/others/habit-tracker/SPEC.md`.
   same step as the streak.
 - [S-1425], [S-1427], [S-1428], [S-1982], [S-1429], [S-6408], [S-6409], [S-6410], [S-1430]: moved with the Habit tracker widget into its module's `SPEC.md` (`src/Widgets/Themia.Widget.HabitTracker/`); its styles are retired there (WR-85), the heatmap is the Habit history's (`src/Widgets/Themia.Widget.HabitHistory/`, [S-19220]..[S-19227]).
 - **[S-1426]** History dots: oldest left, the current period right, from the same step as the streak; each dot's tooltip names its period in
-  the cadence's units ("Week of Monday 28 Sep 2026", "14:00, …", "September 2026"). How they look and how many stand is the tracker's ([S-21951] in its module).
+  the cadence's units ("Week of Monday 28 Sep 2026", "14:00, …", "September 2026"). How they look is the widget's ([S-22681], [S-21173]).
 - **[S-21930]** **The log read once** (`HabitRecord`): which habit was done how many periods ago, back to 53 weeks of seven; since when anything was logged;
-  each habit's run and best run; the share done of the last thirty periods of every habit. Periods before the first tick are no data: a list twelve days old says
-  "in 12 days". The share is compared with the thirty periods before only where the log reaches back over all of them: the same whole per cent is "as in the 30 before", any
-  other is said. A figure alone in a small card is as large as its widest wording ("5/5", "100%") stands whole there, on Body or Caption and nothing between them, never under the least type
-  (`HabitFigure`). Tests `HabitRecordTests.S21930_`.
-- **[S-21931]** **The least done habit first**: by the days done in the last thirty, two alike in the list's order. A habit's year is its share of 365 days, 52 weeks or 12
-  months, or of those since the first tick; an hour's or an interval's year is not said. Tests `HabitRecordTests.S21931_`.
-- **[S-21932]** **Five shades of the share done** (`HabitShades`): none, under half, under three quarters, under all, all. None is a square with a
-  hairline in the tertiary role and nothing in it, told apart from any ground, a wallpaper too; the others are the accent, whole for all and each below it
-  weaker by the root of the family's one accent step (`FamilyShape.SecondShade`): 0.30, 0.45, 0.67, 1. Tests `HabitRecordTests.S21932_`.
-- **[S-21933]** **The figure's one ladder in a small card** (`HabitLines`, both habit widgets): "Habits 3/5 today", "Habits 59% in 30 days". As the card narrows the
-  span leaves first, then the subject, the figure never; once the subject stands it stands in every larger box. Under 100 wide the three stand over each other in the
-  middle, in a card too low for that on one Caption line; from 100 wide the line begins at the inset, 30 high, the span on a line of its own under it until it fits beside
-  the figure. A title bar that names the kind takes the subject's place. Each way is measured at its widest wording, so nothing comes or goes with a number. Tests
-  `HabitRecordTests.S21933_`.
+  each habit's run and best run; the share done of the last thirty periods of every habit. Periods before the first tick are no data: a list twelve days old has its share over
+  twelve. Tests `HabitRecordTests.S21930_`.
+- **[S-21931]**, **[S-21932]**, **[S-21933]** *(Retired 2026-12-25, WR-210: no widget says the least done, a year's share or a figure in its body.)*
 - Not ported: original S-10 compact header default (no compact header mode here), S-12 equal-slice
   rows (Fluent fixed rows, S-213), S-13 drag reorder (above), S-21 legacy migration (no backwards
   compatibility).
@@ -12397,7 +12372,7 @@ model), `Model/QuickSet.cs` (`SetShared`); App `Shell/Pages/SelectionRows.cs`,
   (`IHoldsAdapter`: Network, Network history and the network facts but the public address, [S-14960]); the
   output device (`IAudioOutput`: Volume, Mixer); the currency pair (`IExchangePair`); the stock
   symbol and its timeframe (`StockQuoteConfig`, two settings); the screen-time period
-  (`IScreenTimePeriod`: Screen time and Screen time apps); the history span (`ISpansHistory`: the
+  (`IScreenTimePeriod`: Screen time apps); the history span (`ISpansHistory`: the
   eight history atoms and the cores); a list's
   density (`IListDensity`, [S-17330]); no list has Rows to share ([S-20070]); when the music atoms hide (`IHidesWhenIdle`: the track, the cover, the progress). Not
   shared: the units and formats, which the widgets follow ([S-3590]); how often a source is asked is shared by every widget

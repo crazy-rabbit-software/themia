@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Звички",
   "widgetsB.habits.addHabit": "Додати звичку",
   "widgetsB.habits.bestRun": "Найкраща серія: {units}",
-  "widgetsB.habits.doneOfLast": "Виконано {done} за останні {units}",
   "widgetsB.habits.markDone": "Позначити як виконане {when}",
   "widgetsB.habits.markNotDone": "Позначити як невиконане {when}",
   "widgetsB.habits.noBest": "Ще немає найкращої серії",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, не виконано {when}",
   "widgetsB.habits.untitled": "Звичка без назви",
   "widgetsB.settings.habits.dataFolder.desc": "Списки звичок зберігаються на цьому ПК у habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Папка даних",
-  "widgetsB.settings.habits.streaks.label": "Показувати серії"
+  "widgetsB.settings.habits.dataFolder.label": "Папка даних"
 }

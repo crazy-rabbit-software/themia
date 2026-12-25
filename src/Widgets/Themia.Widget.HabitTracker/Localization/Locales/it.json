@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Abitudini",
   "widgetsB.habits.addHabit": "Aggiungi un’abitudine",
   "widgetsB.habits.bestRun": "Serie migliore: {units}",
-  "widgetsB.habits.doneOfLast": "Fatto {done} degli ultimi {units}",
   "widgetsB.habits.markDone": "Segna come fatto {when}",
   "widgetsB.habits.markNotDone": "Segna come non fatto {when}",
   "widgetsB.habits.noBest": "Nessuna serie migliore ancora",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, non fatto {when}",
   "widgetsB.habits.untitled": "Abitudine senza nome",
   "widgetsB.settings.habits.dataFolder.desc": "Gli elenchi delle abitudini sono salvati su questo PC in habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Cartella dei dati",
-  "widgetsB.settings.habits.streaks.label": "Mostra serie"
+  "widgetsB.settings.habits.dataFolder.label": "Cartella dei dati"
 }

@@ -1,16 +1,18 @@
+using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Habits;
+using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
-using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.Bases;
-using Themia.Sdk.WinUI.Bases.Head;
+using Themia.Sdk.Readings;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Sdk.WinUI.Cards;
 using Themia.Sdk.WinUI.Kit;
 using Themia.Widget.HabitHistory;
@@ -18,22 +20,28 @@ using Themia.Widget.HabitHistory;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-19221] [S-21940] How regular a habit list has been: its title bar with the share of the last thirty periods, and under it the weeks as
-/// squares, one grid for the list or one per habit as the style says (<see cref="HabitHistoryCard"/>, arranged by <see cref="HabitHistoryLayout"/>).
+/// [S-21170] How regular a habit list has been, on the system widgets' card (<see cref="MeterFrame"/>): the share of the last thirty
+/// periods in its title bar, and one graph of the periods in the style (<see cref="HabitHistoryFacts"/>).
 /// <para>
 /// The habits are the device-wide pool's (<see cref="IWidgetHost.Habits"/>), the habit tracker's too: this widget points at
 /// a list and draws what the pool holds, its one write the current period's tick through the pool's write path.
 /// </para>
+/// <para>
+/// [S-19225] [S-11924] A square, a dot or a column is its day (<see cref="HabitPeriods.Day"/>, under a daily cadence): the pointer on one publishes
+/// it (<see cref="LinkTopics.HoveredDate"/>), and while a day is pointed at, here or elsewhere on the view, the others step back.
+/// </para>
 /// </summary>
-internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetGroundAware, IWidgetContextActions
+internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetSizeAware, IWidgetGroundAware, IWidgetContextActions, IWidgetInset
 {
     private readonly IWidgetHost _host;
-    private readonly HeadFrame _frame = new();
-    private readonly HabitHistoryCard _card;
+    private readonly MeterFrame _frame;
     private readonly TextRuler _ruler = new();
+    private readonly WidgetLinks _links = new();
 
-    /// <summary>[S-21940] The title bar's figure, whole or not there.</summary>
-    private readonly TextBlock _figure = HabitWriting.Block(FamilyType.Caption);
+    /// <summary>Each thing of the graph that can be pointed at, and what it is.</summary>
+    private readonly Dictionary<FrameworkElement, string> _targets = [];
+    private readonly ConditionalWeakTable<FrameworkElement, object> _hooked = [];
+    private DateOnly? _pointed;
 
     /// <summary>[S-19227] Why there is no grid: no pool, no list, no habit.</summary>
     private readonly KitStatePanel _state;
@@ -49,7 +57,6 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     private IHabitLists? _pool;
     private HabitHistoryConfig _config = new();
     private HabitList? _habitList;
-    private WidgetArea _area;
 
     /// <summary>The period every square is drawn against, read from the clock once per render.</summary>
     private HabitBucket _current;
@@ -60,16 +67,12 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     public HabitHistoryView(IWidgetHost host)
     {
         _host = host;
-        _figure.VerticalAlignment = VerticalAlignment.Center;
-        _card = new HabitHistoryCard { Band = () => _frame.Head.Visibility == Visibility.Visible ? _frame.Head.Height : 0 };
-        _frame.Head.Searchable = false;
-        _frame.Titled(static () => HabitHistoryStr.HabitHistory_Label.Text());
-        _frame.Head.Trail = _figure;
-        _frame.Add(_card);
+        _frame = new MeterFrame(host, static () => HabitHistoryFacts.Titles);
+        _frame.Picture.Marked = Mark;
+        _frame.Picture.Unmarked = element => _targets.Remove(element);
         _state = new KitStatePanel(host) { Visibility = Visibility.Collapsed };
         _frame.Message(_state);
-        _frame.Least(static () => HabitHistoryLayout.Need);
-        _frame.BodySized = _ => _card.Refit();
+        _links.Follow(LinkTopics.HoveredDate, day => Point(day?.Date));
         Children.Add(_frame);
     }
 
@@ -77,11 +80,10 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     public IReadOnlyList<WidgetAction> ContextActions => _frame.Actions;
 
     /// <inheritdoc />
-    public void ApplyGround(WidgetGround ground)
-    {
-        _frame.Ground = ground;
-        _card.Bare = ground == WidgetGround.Transparent;
-    }
+    public void ApplyGround(WidgetGround ground) => _frame.Ground = ground;
+
+    /// <summary>[S-20056] The body keeps the card's box and stands in from it itself.</summary>
+    public ContentInset Inset => ContentInset.None;
 
     /// <inheritdoc />
     public void Bind(IWidgetSurface surface) => _surface = surface;
@@ -106,8 +108,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
     {
         _config = config as HabitHistoryConfig ?? new HabitHistoryConfig();
         ResolveList();
-        _frame.Show(_config.Head);
-        _frame.Size(_area);
+        _frame.Use(_config.Head, MeterStyle.Bars);
 
         if (_tick.Set(_ticker, _config.TickInterval, OnTick))
         {
@@ -117,13 +118,7 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         Render();
     }
 
-    public void ApplySize(WidgetArea area)
-    {
-        _area = area;
-        _frame.Size(area);
-        _card.Refit();
-        Say();
-    }
+    public void ApplySize(WidgetArea area) => _frame.Size(area);
 
     /// <summary>Another language, or another first day of the week.</summary>
     private void OnLanguage(Locale locale)
@@ -205,22 +200,31 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         _current = Bucket(_clock());
         if (Habits.Count == 0)
         {
-            // [S-19227] The habit widgets' one sentence in the message base, in place of the grid.
-            _card.Facts = null;
-            _card.Clear();
+            // [S-19227] The habit widgets' one sentence in the message base, in place of the graph.
+            _record = null;
             HabitStates.Show(_state, _pool, _habitList, _config.ListId);
-        }
-        else
-        {
-            _state.Hide();
-            var record = HabitRecord.Of(Habits, _current, _config.Cadence, TimeZoneInfo.Local);
-            _card.Facts = new HabitHistoryFacts(record, _config.Cadence, _config.Style, FirstDay(RegionFormat.Current.WeekStart), MarkDay, ForgetDay, Writable ? Toggle : null);
+            _frame.Say(true);
+            return;
         }
 
-        Say();
+        _state.Hide();
+        _frame.Say(false);
+        _record = HabitRecord.Of(Habits, _current, _config.Cadence, TimeZoneInfo.Local);
+        Draw();
     }
 
-    /// <summary>[S-21941] The weekday on the first row: the region's.</summary>
+    private HabitRecord? _record;
+
+    private void Draw()
+    {
+        if (_record is { } record)
+        {
+            _frame.Show(new HabitHistoryFacts(record, _config.Cadence, FirstDay(RegionFormat.Current.WeekStart), Writable, _pointed)
+                .Card(_config.Style, (text, step) => _ruler.Wide(text, MeterSteps.Of(step))));
+        }
+    }
+
+    /// <summary>[S-21171] The weekday on the first row: the region's.</summary>
     private static DayOfWeek FirstDay(WeekStartDay start) => start switch
     {
         WeekStartDay.Monday => DayOfWeek.Monday,
@@ -228,26 +232,41 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
         WeekStartDay.Saturday => DayOfWeek.Saturday,
     };
 
-    /// <summary>[S-21940] The title bar's figure: the longest way of saying it that stands whole beside the whole title; none beside that says nothing. Rolled up they are the bar's overview ([S-21940]).</summary>
-    private void Say()
+    private void Mark(FrameworkElement element, string key)
     {
-        FactValue? said = null;
-        IReadOnlyList<FactValue> rolled = [], held = [];
-        if (_card.Facts is { } facts && _area.IsMeasured)
+        _targets[element] = key;
+        if (_hooked.TryGetValue(element, out _))
         {
-            var room = _area.Width - (2 * FamilySpace.Inset) - _ruler.Wide(_frame.Head.Title, FamilyType.BodyStrong) - FamilySpace.ColumnGap;
-            FactValue[] ways = [HabitHistoryWords.Compared(Strings.Current, facts.Record, facts.Cadence), HabitHistoryWords.Phrase(Strings.Current, facts.Record, facts.Cadence), FactValue.Plain(HabitHistoryWords.Percent(Strings.Current, facts.Record.Percent()))];
-            var slack = HabitWriting.Slack(_ruler, HabitHistoryWords.Percent(Strings.Current, facts.Record.Percent()), HabitHistoryWords.Percent(Strings.Current, 100), FamilyType.Caption);
-            rolled = ways;
-            held = [HabitHistoryWords.Compared(Strings.Current, facts.Record, facts.Cadence, whole: true), HabitHistoryWords.Phrase(Strings.Current, facts.Record, facts.Cadence, whole: true), FactValue.Plain(HabitHistoryWords.Percent(Strings.Current, 100))];
-            said = ways.FirstOrDefault(way => HabitWriting.Wide(_ruler, way, FamilyType.Caption) + slack <= room);
+            return;
         }
 
-        _frame.Head.Overview([.. rolled.Select(HabitFigure.Runs)], held: [.. held.Select(HabitFigure.Runs)]);
-        _figure.Visibility = said is null ? Visibility.Collapsed : Visibility.Visible;
-        if (said is not null)
+        _hooked.Add(element, element);
+        element.PointerEntered += (_, _) => Publish(HabitHistoryFacts.DayOf(_targets.GetValueOrDefault(element)));
+        element.PointerExited += (_, _) => Publish(null);
+        element.PointerCanceled += (_, _) => Publish(null);
+        element.Tapped += (_, args) =>
         {
-            HabitWriting.Write(_figure, said, FamilyType.Caption);
+            if (HabitHistoryFacts.TickOf(_targets.GetValueOrDefault(element)) is { } habit)
+            {
+                args.Handled = true;
+                Toggle(habit);
+            }
+        };
+    }
+
+    /// <summary>[S-11924] The day under this widget's own pointer, told to the view.</summary>
+    private void Publish(DateOnly? day)
+    {
+        _links.Set(LinkTopics.HoveredDate, day is { } date ? new DateLink(date) : null);
+        Point(day ?? _links.Get(LinkTopics.HoveredDate)?.Date);
+    }
+
+    private void Point(DateOnly? day)
+    {
+        if (day != _pointed)
+        {
+            _pointed = day;
+            Draw();
         }
     }
 
@@ -278,7 +297,6 @@ internal sealed partial class HabitHistoryView : Grid, IWidgetView, IWidgetSurfa
 
         Strings.Changed -= OnLanguage;
         _tick.Dispose();
-        _card.Detach();
         _frame.Detach();
         _state.Detach();
         _ticker = null;

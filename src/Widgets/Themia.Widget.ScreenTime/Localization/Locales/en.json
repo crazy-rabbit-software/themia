@@ -1,7 +1,19 @@
 {
   "$englishOnly": [
-    "screenTime.desc"
+    "screenTime.desc",
+    "screenTime.short",
+    "screenTime.styleDays",
+    "screenTime.styleBar",
+    "screenTime.styleUsual",
+    "screenTime.styleMonth",
+    "screenTime.styleApps"
   ],
-  "screenTime.desc": "Your screen time over a day, a week or a month",
-  "screenTime.label": "Screen time"
+  "screenTime.desc": "How long you used the PC today, beside your other days",
+  "screenTime.label": "Screen time",
+  "screenTime.short": "Screen",
+  "screenTime.styleDays": "7 days",
+  "screenTime.styleBar": "Bar",
+  "screenTime.styleUsual": "7 days and usual",
+  "screenTime.styleMonth": "30 days",
+  "screenTime.styleApps": "Days split by app"
 }

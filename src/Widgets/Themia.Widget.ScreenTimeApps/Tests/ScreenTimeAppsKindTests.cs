@@ -4,7 +4,6 @@ using Themia.Core.Model;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Items;
 using Themia.Widget.Cpu;
 using Themia.Widget.ScreenTime;
 using Themia.Widget.TopProcesses;
@@ -21,11 +20,11 @@ public sealed class ScreenTimeAppsKindTests
     private static WidgetDescriptor Apps => new ScreenTimeAppsModule().Descriptor;
 
     [Fact]
-    public void S7400_the_app_list_is_its_own_kind_with_items_and_no_style()
+    public void S7400_the_app_list_is_its_own_kind_with_items_and_styles()
     {
         Assert.Equal(new WidgetId("screenTimeApps"), Apps.Id);
         Assert.Equal(WidgetTraits.HasItems, Apps.Traits);
-        Assert.IsNotAssignableFrom<IStyled>(new ScreenTimeAppsConfig());
+        Assert.Equal(6, ((IStyled)new ScreenTimeAppsConfig()).Styles.Count);
 
         // It lights and picks the app pointed at for the view's other widgets, and follows them and the day picked.
         Assert.Equal([LinkTopicId.HoveredApp, LinkTopicId.SelectedApp], Apps.Links.Publishes);
@@ -49,28 +48,15 @@ public sealed class ScreenTimeAppsKindTests
     [Fact]
     public void S7400_every_setting_is_stored_read_back_and_kept_by_clone()
     {
-        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Month, Density = ItemDensity.Regular };
+        var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Month, Style = ScreenTimeAppsStyle.Gauge };
         var json = JsonSerializer.Serialize<WidgetConfig>(config, StateJson.WidgetConfig);
         var back = Assert.IsType<ScreenTimeAppsConfig>(JsonSerializer.Deserialize(json, StateJson.WidgetConfig));
         var copy = (ScreenTimeAppsConfig)back.Clone();
-        Assert.Equal((ScreenTimePeriod.Month, ItemDensity.Regular, new WidgetId("screenTimeApps")), (copy.Period, copy.Density, back.Kind));
+        Assert.Equal((ScreenTimePeriod.Month, ScreenTimeAppsStyle.Gauge, new WidgetId("screenTimeApps")), (copy.Period, copy.Style, back.Kind));
         var node = System.Text.Json.Nodes.JsonNode.Parse(json)!;
-        Assert.Null(node["style"]);
+        Assert.Null(node["density"]);
         Assert.Null(node["lines"]);
         Assert.Null(node["rows"]);
         Assert.Null(node["hiddenParts"]);
-    }
-
-    [Fact]
-    public void S21163_an_unknown_density_is_repaired_and_a_dense_one_kept_but_drawn_compact()
-    {
-        var unknown = new ScreenTimeAppsConfig { Density = (ItemDensity)9 };
-        Assert.Single(unknown.Repair());
-        Assert.Equal(ItemDensity.Compact, unknown.Density);
-
-        var dense = new ScreenTimeAppsConfig { Density = ItemDensity.Dense };
-        Assert.Empty(dense.Repair());
-        Assert.Equal(ItemDensity.Dense, dense.Density);
-        Assert.Equal(30, ScreenTimeAppsArrangement.RowHeight(dense.Density));
     }
 }

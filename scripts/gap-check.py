@@ -110,11 +110,15 @@ TRANSPORT_RIGHT = {'music'}
 # along the card's foot, icon and name in the middle of the room over it. The lamp has to reach the foot's inset. [S-22804]
 LAMP_AT_FOOT = {('quickToggle', 'bar')}
 
+# WR-210 (owner, 2026-12-25: "7 Blocks per day"): a day's blocks stand on the card's foot, the room over them is what was not
+# done. They have to reach the foot's inset. [S-21174]
+FROM_FOOT = LAMP_AT_FOOT | {('habitHistory', 'blocks')}
+
 # [S-6754] The graph kinds: drawn on the one chart, their plot edge to edge in every state.
 GRAPH = re.compile(r'(History|Graph)$')
 GRAPHS = set()
 # A kind whose name reads as a graph's but whose face is items, judged as any card's: the habit history is a grid of
-# squares of one fixed size ([S-21941]), never a plot.
+# squares of one fixed size ([S-21171]), never a plot.
 NOT_GRAPHS = {'habitHistory'}
 EDGE = 0.5  # DIP: layout rounding
 PROBLEM = 'E7BA'  # the warning triangle
@@ -372,7 +376,7 @@ def placed(kind, layout, measured, w, h, plot, style=''):
     if laid:
         first = min(top, min(i['y'] - d for i, d in laid)), min(foot, min(h - i['y'] - i['h'] - d for i, d in laid))
         last = min(left, min(i['x'] - d for i, d in laid)), min(right, min(w - i['x'] - i['w'] - d for i, d in laid))
-    lit_foot = (kind, style) in LAMP_AT_FOOT and foot <= sizing.inset_at(h) + TOLERANCE
+    lit_foot = (kind, style) in FROM_FOOT and foot <= sizing.inset_at(h) + TOLERANCE
     if first[0] > sizing.inset_at(h) + TOLERANCE and not lit_foot and not (plot and foot <= EDGE) and not alike(top, foot, h) and not alike(*first, h) \
             and abs(first[0] - (LINE - (h - first[1]))) > TOLERANCE:
         found.append(f'content neither from the top nor in the middle {top:.1f}/{foot:.1f}')
@@ -760,6 +764,9 @@ def self_test():
         ('a quick setting over its light bar', card(400, 400, 162, 12, 12, 12), ['quickToggle@bar'], False),
         ('a light bar off the foot', card(400, 400, 162, 60, 12, 12), ['quickToggle@bar'], True),
         ('content at the foot in another style', card(400, 400, 162, 12, 12, 12), ['quickToggle@button'], True),
+        # [S-21174] A day's blocks on the foot, on that style alone, and only where they stand there.
+        ('blocks from the foot', card(60, 60, 17.3, 7.3, 8, 8), ['habitHistory@blocks'], False),
+        ('blocks off the foot', card(400, 400, 162, 60, 12, 12), ['habitHistory@blocks'], True),
         ('a power button\'s face, no item, at the top of a taller card', card(330, 130, 7.3, 106.7, 14, 265.3), ['power'], False),
         # [S-16514] A face that is its picture edge to edge (now playing's cover alone, a placeholder fill with its glyph in
         # the middle); a picture inside the card waives nothing.

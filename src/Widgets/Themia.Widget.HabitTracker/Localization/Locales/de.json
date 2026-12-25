@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Gewohnheiten",
   "widgetsB.habits.addHabit": "Neue Gewohnheit",
   "widgetsB.habits.bestRun": "Beste Serie: {units}",
-  "widgetsB.habits.doneOfLast": "Erledigt an {done} der letzten {units}",
   "widgetsB.habits.markDone": "Für {when} als erledigt markieren",
   "widgetsB.habits.markNotDone": "Für {when} als nicht erledigt markieren",
   "widgetsB.habits.noBest": "Noch keine beste Serie",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} nicht erledigt",
   "widgetsB.habits.untitled": "Unbenannte Gewohnheit",
   "widgetsB.settings.habits.dataFolder.desc": "Die Gewohnheitslisten liegen auf diesem PC in habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Datenordner",
-  "widgetsB.settings.habits.streaks.label": "Serien anzeigen"
+  "widgetsB.settings.habits.dataFolder.label": "Datenordner"
 }

@@ -11,7 +11,7 @@ namespace Themia.App.Widgets;
 /// through the render's one board ([S-3300]), so every card on the page shows the link.
 /// <c>packaged</c> lists the packaged (Store) apps running on this machine by their real executables,
 /// so their icons go through the one icon path ([S-3960]) as a tracked app's do. <c>12m</c>, <c>23h59m</c> and <c>168h</c> use every
-/// day that long (the last whole days, so a week of 168 hours): a card drawn by the longest words ([S-21144]) looks alike in all.
+/// day that long (the last whole days, so a week of 168 hours): a card drawn by the longest words ([S-22651]) looks alike in all.
 /// </summary>
 public sealed class SampleScreenTime : IScreenTimeSource
 {

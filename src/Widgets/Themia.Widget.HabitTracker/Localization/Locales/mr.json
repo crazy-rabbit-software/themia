@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "सवयी",
   "widgetsB.habits.addHabit": "सवय जोडा",
   "widgetsB.habits.bestRun": "सर्वोत्तम सलगता: {units}",
-  "widgetsB.habits.doneOfLast": "मागील {units} पैकी {done} पूर्ण",
   "widgetsB.habits.markDone": "{when} पूर्ण म्हणून चिन्हांकित करा",
   "widgetsB.habits.markNotDone": "{when} अपूर्ण म्हणून चिन्हांकित करा",
   "widgetsB.habits.noBest": "अद्याप सर्वोत्तम सलगता नाही",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} पूर्ण नाही",
   "widgetsB.habits.untitled": "शीर्षकहीन सवय",
   "widgetsB.settings.habits.dataFolder.desc": "सवयींच्या याद्या या PC वर habits.json मध्ये ठेवल्या जातात",
-  "widgetsB.settings.habits.dataFolder.label": "डेटा फोल्डर",
-  "widgetsB.settings.habits.streaks.label": "सलगता दाखवा"
+  "widgetsB.settings.habits.dataFolder.label": "डेटा फोल्डर"
 }

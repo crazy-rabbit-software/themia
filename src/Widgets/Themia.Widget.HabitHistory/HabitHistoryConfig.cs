@@ -6,27 +6,35 @@ using Themia.Core.Widgets;
 
 namespace Themia.Widget.HabitHistory;
 
-/// <summary>[S-21943] How the history shows its habits. Stored by name.</summary>
+/// <summary>[S-21170] How the history shows its habits. Stored by name.</summary>
 [JsonConverter(typeof(StyleJsonConverter<HabitHistoryStyle>))]
 public enum HabitHistoryStyle
 {
-    /// <summary>One grid for the list, a day the shade of the share done.</summary>
-    Together = 0,
+    /// <summary>The weeks as columns of squares, a day the shade of the share done.</summary>
+    Squares = 0,
 
-    /// <summary>A grid for each habit under its name.</summary>
-    PerHabit = 1,
+    /// <summary>A row for each habit, its last days as cells.</summary>
+    Rows = 1,
+
+    /// <summary>The weeks as dots, the larger the more was done.</summary>
+    Dots = 2,
+
+    /// <summary>A column a day, a block for each habit done.</summary>
+    Blocks = 3,
 }
 
 /// <summary>
-/// [S-19220] Which habit list a habit history shows, in which cadence, and as one grid or a grid per habit. The habits
+/// [S-19220] Which habit list a habit history shows, in which cadence, and in which style. The habits
 /// themselves are the device-wide pool's (<c>habits.json</c>), the habit tracker's too: this config only points into it.
 /// </summary>
 public sealed class HabitHistoryConfig : WidgetConfig, IStyled, IHeaded
 {
     private static readonly IReadOnlyList<StyleOption> HistoryStyles =
     [
-        StyleOption.Of(HabitHistoryStyle.Together, HabitHistoryStr.HabitHistory_StyleTogether.Local(), 0xE80A),
-        StyleOption.Of(HabitHistoryStyle.PerHabit, HabitHistoryStr.HabitHistory_StylePerHabit.Local(), 0xE8FD),
+        StyleOption.Of(HabitHistoryStyle.Squares, HabitHistoryStr.HabitHistory_StyleSquares.Local(), 0xE80A),
+        StyleOption.Of(HabitHistoryStyle.Rows, HabitHistoryStr.HabitHistory_StyleRows.Local(), 0xE8FD),
+        StyleOption.Of(HabitHistoryStyle.Dots, HabitHistoryStr.HabitHistory_StyleDots.Local(), 0xF0E2),
+        StyleOption.Of(HabitHistoryStyle.Blocks, HabitHistoryStr.HabitHistory_StyleBlocks.Local(), 0xE9D2),
     ];
 
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
@@ -44,8 +52,8 @@ public sealed class HabitHistoryConfig : WidgetConfig, IStyled, IHeaded
     /// <summary>[S-1422] The custom window, in minutes (1–1440). Read through <see cref="Cadence"/>, which clamps.</summary>
     public int CustomMinutes { get; set; } = HabitCadence.DefaultCustomMinutes;
 
-    /// <summary>[S-21943] The style: one grid for the list, or one per habit.</summary>
-    public HabitHistoryStyle Style { get; set; } = HabitHistoryStyle.Together;
+    /// <summary>[S-21170] How the days are drawn.</summary>
+    public HabitHistoryStyle Style { get; set; }
 
     IReadOnlyList<StyleOption> IStyled.Styles => HistoryStyles;
 

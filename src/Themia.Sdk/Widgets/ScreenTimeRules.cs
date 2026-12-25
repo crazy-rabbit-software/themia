@@ -19,7 +19,7 @@ public enum ScreenTimeDayKind
 /// </summary>
 public static partial class ScreenTimeRules
 {
-    /// <summary>[S-21144] A day used to its last minute, "23h 59m": the longest a day's words get.</summary>
+    /// <summary>[S-22651] A day used to its last minute, "23h 59m": the longest a day's words get.</summary>
     public const long FullDay = (24 * 3600) - 60;
 
     /// <summary>
@@ -38,22 +38,6 @@ public static partial class ScreenTimeRules
         => seconds > 0
             ? Formatting.Duration(TimeSpan.FromSeconds(Math.Min(seconds, int.MaxValue)))
             : Str.WidgetsB_Units_Minutes.Format(("minutes", 0));
-
-    /// <summary>[S-21143] The same shorter: whole hours, rounded, and under an hour the minutes: "5h", "44m".</summary>
-    public static string ShortLength(double seconds)
-        => Length(seconds < 3600 ? seconds : Math.Round(seconds / 3600, MidpointRounding.AwayFromZero) * 3600);
-
-    /// <summary>
-    /// [S-3351] How many apps a list of <paramref name="rows"/> rows names: all of them when they fit,
-    /// else all but the last row, which is "Other" — so the rows always add up to the total. [S-20798] One row alone names the
-    /// busiest app: "Other" with the whole time says nothing.
-    /// </summary>
-    public static int ListNamed(int rows, int appCount)
-    {
-        var apps = Math.Max(0, appCount);
-        var shown = Math.Max(0, rows);
-        return apps <= shown ? apps : Math.Max(Math.Min(1, shown), shown - 1);
-    }
 
     /// <summary>[S-3321] An unknown period from a hand-edited file reads as a day.</summary>
     public static ScreenTimePeriod ClampPeriod(ScreenTimePeriod period)
@@ -139,15 +123,6 @@ public static partial class ScreenTimeRules
         return [.. byApp.Values.OrderByDescending(app => app.Seconds).ThenBy(app => app.App, StringComparer.Ordinal)];
     }
 
-    /// <summary>
-    /// [S-453] Per-day average over a window: the total divided by the window's length, so idle days
-    /// count as zero and the per-app averages add up to the window's.
-    /// </summary>
-    public static double DailyAverage(double seconds, int days) => days > 0 && seconds > 0 ? seconds / days : 0;
-
-    /// <summary>[S-453] An app's share of the shown total, 0..1; 0 when there is no total.</summary>
-    public static double Share(long seconds, long total) => total > 0 && seconds > 0 ? Math.Min(1, (double)seconds / total) : 0;
-
     /// <summary>[S-454] What a pinned day is relative to today. A null pin follows today.</summary>
     public static ScreenTimeDayKind Describe(string? pinned, LocalDay today)
     {
@@ -199,17 +174,6 @@ public static partial class ScreenTimeRules
         ScreenTimeDayKind.Date when LocalDay.TryParse(pinned, out var day) => LocaleFormat.Date(locale, day.Date, DateStyle.WeekdayMonthDayShort),
         _ => Strings.Get(locale, Str.Common_Today),
     };
-
-    /// <summary>
-    /// [S-21144] The words a day period can stand under at their widest: a part measured by these keeps its place, and the day's steps
-    /// stay under the pointer, whichever day is shown.
-    /// </summary>
-    public static IReadOnlyList<string> HeldDays()
-        => [Str.Common_Today.Text(), Str.Common_Yesterday.Text(), HeldTime.Date(Strings.Current, DateStyle.WeekdayMonthDayShort)];
-
-    /// <summary>[S-21144] The same for the smallest cards, which say "Today" or the weekday alone.</summary>
-    public static IReadOnlyList<string> HeldWeekdays()
-        => [Str.Common_Today.Text(), .. Enum.GetValues<DayOfWeek>().Select(d => CalendarText.WeekdayShort(d))];
 
     /// <summary>[S-454] What a window period is called (the page's choice).</summary>
     /// [S-1115] The day count is a placeholder, so it is written in the language's own digits.

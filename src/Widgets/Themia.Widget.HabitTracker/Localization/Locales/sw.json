@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Mazoea",
   "widgetsB.habits.addHabit": "Ongeza zoea",
   "widgetsB.habits.bestRun": "Mfululizo bora: {units}",
-  "widgetsB.habits.doneOfLast": "Imefanyika {done} kati ya {units} zilizopita",
   "widgetsB.habits.markDone": "Weka alama kuwa imefanyika {when}",
   "widgetsB.habits.markNotDone": "Weka alama kuwa haijafanyika {when}",
   "widgetsB.habits.noBest": "Bado hakuna mfululizo bora",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, haijafanyika {when}",
   "widgetsB.habits.untitled": "Zoea lisilo na jina",
   "widgetsB.settings.habits.dataFolder.desc": "Orodha za mazoea zinahifadhiwa kwenye PC hii katika habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folda ya data",
-  "widgetsB.settings.habits.streaks.label": "Onyesha mfululizo"
+  "widgetsB.settings.habits.dataFolder.label": "Folda ya data"
 }

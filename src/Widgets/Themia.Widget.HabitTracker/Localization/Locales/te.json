@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "అలవాట్లు",
   "widgetsB.habits.addHabit": "అలవాటును జోడించు",
   "widgetsB.habits.bestRun": "ఉత్తమ వరుస: {units}",
-  "widgetsB.habits.doneOfLast": "గత {units}లో {done} పూర్తయ్యాయి",
   "widgetsB.habits.markDone": "{when} పూర్తయినట్లు గుర్తించు",
   "widgetsB.habits.markNotDone": "{when} పూర్తి కానట్లు గుర్తించు",
   "widgetsB.habits.noBest": "ఇంకా ఉత్తమ వరుస లేదు",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} పూర్తి కాలేదు",
   "widgetsB.habits.untitled": "పేరులేని అలవాటు",
   "widgetsB.settings.habits.dataFolder.desc": "అలవాట్ల జాబితాలు ఈ PCలో habits.jsonలో ఉంచబడతాయి",
-  "widgetsB.settings.habits.dataFolder.label": "డేటా ఫోల్డర్",
-  "widgetsB.settings.habits.streaks.label": "వరుసలను చూపించు"
+  "widgetsB.settings.habits.dataFolder.label": "డేటా ఫోల్డర్"
 }

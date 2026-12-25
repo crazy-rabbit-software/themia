@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "習慣",
   "widgetsB.habits.addHabit": "習慣を追加",
   "widgetsB.habits.bestRun": "最長記録: {units}",
-  "widgetsB.habits.doneOfLast": "直近 {units}のうち {done} 回完了",
   "widgetsB.habits.markDone": "{when}の完了にする",
   "widgetsB.habits.markNotDone": "{when}の未完了にする",
   "widgetsB.habits.noBest": "まだ最長記録はありません",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}、{when}は未完了",
   "widgetsB.habits.untitled": "無題の習慣",
   "widgetsB.settings.habits.dataFolder.desc": "習慣リストはこの PC の habits.json に保存されています",
-  "widgetsB.settings.habits.dataFolder.label": "データ フォルダー",
-  "widgetsB.settings.habits.streaks.label": "連続記録を表示"
+  "widgetsB.settings.habits.dataFolder.label": "データ フォルダー"
 }

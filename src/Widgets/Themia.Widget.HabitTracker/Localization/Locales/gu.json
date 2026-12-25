@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "આદતો",
   "widgetsB.habits.addHabit": "આદત ઉમેરો",
   "widgetsB.habits.bestRun": "શ્રેષ્ઠ સિલસિલો: {units}",
-  "widgetsB.habits.doneOfLast": "છેલ્લા {units} માંથી {done} પૂર્ણ",
   "widgetsB.habits.markDone": "{when} પૂર્ણ તરીકે ચિહ્નિત કરો",
   "widgetsB.habits.markNotDone": "{when} અપૂર્ણ તરીકે ચિહ્નિત કરો",
   "widgetsB.habits.noBest": "હજી કોઈ શ્રેષ્ઠ સિલસિલો નથી",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} પૂર્ણ નથી",
   "widgetsB.habits.untitled": "શીર્ષક વિનાની આદત",
   "widgetsB.settings.habits.dataFolder.desc": "ટેવોની યાદીઓ આ PC પર habits.json માં રાખવામાં આવે છે",
-  "widgetsB.settings.habits.dataFolder.label": "ડેટા ફોલ્ડર",
-  "widgetsB.settings.habits.streaks.label": "સિલસિલા બતાવો"
+  "widgetsB.settings.habits.dataFolder.label": "ડેટા ફોલ્ડર"
 }

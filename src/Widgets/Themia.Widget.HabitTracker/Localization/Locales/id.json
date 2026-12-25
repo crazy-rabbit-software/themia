@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Kebiasaan",
   "widgetsB.habits.addHabit": "Tambah kebiasaan",
   "widgetsB.habits.bestRun": "Rentetan terbaik: {units}",
-  "widgetsB.habits.doneOfLast": "Selesai {done} dari {units} terakhir",
   "widgetsB.habits.markDone": "Tandai selesai {when}",
   "widgetsB.habits.markNotDone": "Tandai belum selesai {when}",
   "widgetsB.habits.noBest": "Belum ada rentetan terbaik",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, belum selesai {when}",
   "widgetsB.habits.untitled": "Kebiasaan tanpa judul",
   "widgetsB.settings.habits.dataFolder.desc": "Daftar kebiasaan disimpan di PC ini dalam habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folder data",
-  "widgetsB.settings.habits.streaks.label": "Tampilkan rentetan"
+  "widgetsB.settings.habits.dataFolder.label": "Folder data"
 }

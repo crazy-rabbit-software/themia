@@ -1,10 +1,14 @@
 {
-  "$englishOnly": ["habitTracker.parts.history", "habitTracker.figure", "habitTracker.word", "habitTracker.left", "habitTracker.last", "habitTracker.run", "habitTracker.best", "habitTracker.year", "habitTracker.runBest", "habitTracker.bestNow"],
+  "$englishOnly": [
+    "habitTracker.runBest",
+    "habitTracker.styleWeek",
+    "habitTracker.styleRun",
+    "habitTracker.styleChecks"
+  ],
   "widgetsA.catalog.habits.description": "Daily check-offs and streaks",
   "widgetsA.catalog.habits.label": "Habits",
   "widgetsB.habits.addHabit": "Add a habit",
   "widgetsB.habits.bestRun": "Best {units}",
-  "widgetsB.habits.doneOfLast": "{done} of {units}",
   "widgetsB.habits.markDone": "Mark as done {when}",
   "widgetsB.habits.markNotDone": "Mark as not done {when}",
   "widgetsB.habits.noBest": "No best run yet",
@@ -13,15 +17,8 @@
   "widgetsB.habits.untitled": "Untitled habit",
   "widgetsB.settings.habits.dataFolder.desc": "The habit lists are kept on this PC in habits.json",
   "widgetsB.settings.habits.dataFolder.label": "Data folder",
-  "widgetsB.settings.habits.streaks.label": "Show streaks",
-  "habitTracker.parts.history": "History",
-  "habitTracker.figure": "{count} {when}",
-  "habitTracker.word": "Habits {count}",
-  "habitTracker.left": "Left: {names}",
-  "habitTracker.last": "Last {units}",
-  "habitTracker.run": "Run",
-  "habitTracker.best": "Best",
-  "habitTracker.year": "Year",
   "habitTracker.runBest": "{units}, the best run so far",
-  "habitTracker.bestNow": "The best so far"
+  "habitTracker.styleWeek": "Week",
+  "habitTracker.styleRun": "Run",
+  "habitTracker.styleChecks": "Big checks"
 }

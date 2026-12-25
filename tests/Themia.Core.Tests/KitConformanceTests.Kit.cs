@@ -120,7 +120,6 @@ public sealed partial class KitConformanceTests
     /// <summary>[S-7069] The views of a kit-rows widget that still build a list part of their own, and why. Shrink only.</summary>
     private static readonly Dictionary<string, string> ThinViewOffendersToday = new(StringComparer.Ordinal)
     {
-        ["ScreenTimeAppsView.cs"] = "the menu of the app a card too small for the list shows, which is no row of it",
         ["TasksView.Picker.cs"] = "the list picker's own menu (the lists to show), not a row's",
     };
 

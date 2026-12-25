@@ -28,7 +28,7 @@ public sealed class KitRichLook : IKitLook
     /// <summary>The lead's side: 16, or a picture's 32 ([S-6704]).</summary>
     public double LeadSize { get; init; } = FamilyShape.Icon;
 
-    /// <summary>[S-11510] The lead grows to a picture's 32 on rows of two lines or more (an app's icon beside its figures).</summary>
+    /// <summary>The lead grows to a picture's 32 on rows of two lines or more (an app's icon beside its figures).</summary>
     public bool LargeOnTwoLines { get; init; }
 
     /// <summary>

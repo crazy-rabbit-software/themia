@@ -4,7 +4,6 @@
   "widgetsA.catalog.habits.label": "Návyky",
   "widgetsB.habits.addHabit": "Přidat návyk",
   "widgetsB.habits.bestRun": "Nejdelší série: {units}",
-  "widgetsB.habits.doneOfLast": "Splněno {done} z posledních {units}",
   "widgetsB.habits.markDone": "Označit jako splněné {when}",
   "widgetsB.habits.markNotDone": "Označit jako nesplněné {when}",
   "widgetsB.habits.noBest": "Zatím žádná nejdelší série",
@@ -12,6 +11,5 @@
   "widgetsB.habits.stateNotDone": "{name}, nesplněno {when}",
   "widgetsB.habits.untitled": "Návyk bez názvu",
   "widgetsB.settings.habits.dataFolder.desc": "Seznamy návyků se ukládají v tomto počítači do habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Složka dat",
-  "widgetsB.settings.habits.streaks.label": "Zobrazit série"
+  "widgetsB.settings.habits.dataFolder.label": "Složka dat"
 }

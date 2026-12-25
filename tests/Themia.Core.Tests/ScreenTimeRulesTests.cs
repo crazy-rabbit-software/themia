@@ -38,21 +38,10 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(4, ScreenTimeRules.Top(apps, 99).Count);
     }
 
-    [Theory]
-    [InlineData(12, 12, 12)]  // room for all: all named, no "Other"
-    [InlineData(10, 12, 9)]   // ten rows for twelve apps: nine named, the tenth is "Other"
-    [InlineData(1, 12, 1)]    // [S-20798] one row: the busiest app, never "Other" alone
-    [InlineData(0, 12, 0)]
-    [InlineData(4, 2, 2)]
-    public void S3351_a_short_list_leaves_its_last_row_to_other(int rows, int apps, int named)
-    {
-        Assert.Equal(named, ScreenTimeRules.ListNamed(rows, apps));
-    }
-
     // ---- [S-455] hidden apps ----------------------------------------------------------------------
 
     [Fact]
-    public void S455_hiding_an_app_rebases_the_total_and_the_shares()
+    public void S455_hiding_an_app_rebases_the_total()
     {
         var apps = new[] { App("code", 100), App("chrome", 60), App("explorer", 20) };
         var shown = ScreenTimeRules.Visible(apps, new HashSet<string> { "explorer" });
@@ -60,8 +49,6 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(180, ScreenTimeRules.Sum(apps));
         Assert.Equal(160, ScreenTimeRules.Sum(shown));
         Assert.Equal(0, ScreenTimeRules.Sum([App("x", -5)]));
-
-        Assert.Equal(100.0 / 160, ScreenTimeRules.Share(100, ScreenTimeRules.Sum(shown)), 6);
     }
 
     // ---- [S-3321] period -----------------------------------------------------------
@@ -117,29 +104,6 @@ public sealed class ScreenTimeRulesTests
 
         Assert.Equal("C:/code.exe", apps.Single().Path);
         Assert.Equal(30, apps.Single().Seconds);
-    }
-
-    // ---- [S-453] averages, shares, switches -------------------------------------------------------
-
-    [Fact]
-    public void S453_the_average_divides_by_the_window_length()
-    {
-        Assert.Equal(3600, ScreenTimeRules.DailyAverage(7 * 3600, 7));
-        Assert.Equal(3600.0 / 7, ScreenTimeRules.DailyAverage(3600, 7), 6);
-        Assert.Equal(0, ScreenTimeRules.DailyAverage(3600, 0));
-        Assert.Equal(0, ScreenTimeRules.DailyAverage(-60, 7));
-
-        var perApp = new[] { 4800.0, 2400, 300 }.Sum(s => ScreenTimeRules.DailyAverage(s, 3));
-        Assert.Equal(ScreenTimeRules.DailyAverage(7500, 3), perApp, 6);
-    }
-
-    [Fact]
-    public void S453_share_is_clamped_and_zero_without_a_total()
-    {
-        Assert.Equal(0.5, ScreenTimeRules.Share(3600, 7200));
-        Assert.Equal(1, ScreenTimeRules.Share(9000, 7200));
-        Assert.Equal(0, ScreenTimeRules.Share(3600, 0));
-        Assert.Equal(0, ScreenTimeRules.Share(-60, 7200));
     }
 
     // ---- [S-3322] [S-455] the hidden apps -------------------------------------------------------------
@@ -298,15 +262,6 @@ public sealed class ScreenTimeRulesTests
         Assert.Equal(30 * 60, ScreenTimeRules.Usual(Days(20, 40, 200, 5), Wednesday.AddDays(-1), None));
     }
 
-    [Fact]
-    public void S21141_the_week_before_is_the_seven_days_before_those_shown_or_nothing()
-    {
-        Assert.Equal(7 * 10 * 60, ScreenTimeRules.Before(Days([.. Enumerable.Repeat(10, 7), .. Enumerable.Repeat(99, 7)]), 7, None));
-        Assert.Equal(20 * 60, ScreenTimeRules.Before(Days([10, 10, .. Enumerable.Repeat(99, 7)]), 7, None));
-        Assert.Null(ScreenTimeRules.Before(Days([.. Enumerable.Repeat(99, 7)]), 7, None));
-        Assert.Null(ScreenTimeRules.Before(Days([-1, -1, .. Enumerable.Repeat(99, 7)]), 7, None));
-    }
-
     [Theory]
     [InlineData(0, 6, 29)]
     [InlineData(2, 4, 29)]
@@ -318,15 +273,4 @@ public sealed class ScreenTimeRulesTests
         var window = ScreenTimeRules.Window(Days([.. Enumerable.Range(0, 30)]), 7, back);
         Assert.Equal((7, hot, lastMinutes * 60L), (window.Days.Count, window.Hot, window.Days[^1].TotalSeconds));
     }
-
-    [Theory]
-    [InlineData(0, "0m")]
-    [InlineData(20, "<1m")]
-    [InlineData(44 * 60, "44m")]
-    [InlineData(3599, "59m")]
-    [InlineData(3600, "1h")]
-    [InlineData((4 * 3600) + (29 * 60), "4h")]
-    [InlineData((4 * 3600) + (30 * 60), "5h")]
-    [InlineData(86340, "24h")]
-    public void S21143_a_short_time_is_whole_hours_or_minutes(double seconds, string expected) => Assert.Equal(expected, ScreenTimeRules.ShortLength(seconds));
 }

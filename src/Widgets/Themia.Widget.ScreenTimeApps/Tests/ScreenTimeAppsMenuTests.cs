@@ -60,7 +60,7 @@ public sealed class ScreenTimeAppsMenuTests
         => lines.SelectMany(l => l.Children is { } under ? [l, .. All(under)] : (IEnumerable<SettingsLine>)[l]);
 
     [Fact]
-    public void S3356_content_is_the_period_then_the_shared_lines_layout_the_density()
+    public void S3356_content_is_the_period_then_the_shared_lines()
     {
         var lines = Build(new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Week }, new Tracker(new ScreenTimePreferences()));
 
@@ -74,10 +74,7 @@ public sealed class ScreenTimeAppsMenuTests
             ],
             lines.Lines.Select(l => l.IsSeparator ? "|" : l.Text));
 
-        // [S-21163] How dense its items are, without the Dense the other lists have.
-        var density = Assert.Single(lines.StyleLines);
-        Assert.Equal(Str.Kit_Density.Text(), density.Text);
-        Assert.Equal([Str.Kit_DensityCompact.Text(), Str.Kit_DensityRegular.Text()], density.Children!.Select(l => l.Text));
+        Assert.Empty(lines.StyleLines);
     }
 
     [Fact]
@@ -109,14 +106,6 @@ public sealed class ScreenTimeAppsMenuTests
         var config = new ScreenTimeAppsConfig { Period = ScreenTimePeriod.Day };
         var lines = Build(config, null);
         Assert.DoesNotContain(All(lines.Lines.Concat(lines.StyleLines)), l => l.Text == Str.Kit_Rows.Text() || l.Text == Str.Kit_Lines.Text());
-    }
-
-    [Fact]
-    public void S21163_the_density_is_set_and_saved_once()
-    {
-        var config = new ScreenTimeAppsConfig();
-        Line(Assert.Single(Build(config, null).StyleLines).Children!, Str.Kit_DensityRegular.Text()).Action!();
-        Assert.Equal((Themia.Sdk.Items.ItemDensity.Regular, 1), (config.Density, _saves));
     }
 
     /// <summary>The hidden apps' one card: its ticked lines.</summary>

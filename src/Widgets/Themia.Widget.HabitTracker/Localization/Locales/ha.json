@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Ɗabi'u",
   "widgetsB.habits.addHabit": "Ƙara ɗabi'a",
   "widgetsB.habits.bestRun": "Mafi kyawun jeri: {units}",
-  "widgetsB.habits.doneOfLast": "An yi {done} cikin {units} na ƙarshe",
   "widgetsB.habits.markDone": "Yi alama an yi {when}",
   "widgetsB.habits.markNotDone": "Yi alama ba a yi ba {when}",
   "widgetsB.habits.noBest": "Babu mafi kyawun jeri tukuna",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, ba a yi ba {when}",
   "widgetsB.habits.untitled": "Ɗabi'a mara suna",
   "widgetsB.settings.habits.dataFolder.desc": "Ana ajiye jerin ɗabi'u a wannan PC a cikin habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Fayil ɗin bayanai",
-  "widgetsB.settings.habits.streaks.label": "Nuna jerin nasarori"
+  "widgetsB.settings.habits.dataFolder.label": "Fayil ɗin bayanai"
 }

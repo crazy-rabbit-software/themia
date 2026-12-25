@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Nawyki",
   "widgetsB.habits.addHabit": "Dodaj nawyk",
   "widgetsB.habits.bestRun": "Najlepsza seria: {units}",
-  "widgetsB.habits.doneOfLast": "Zrobione {done} z ostatnich {units}",
   "widgetsB.habits.markDone": "Oznacz jako zrobione {when}",
   "widgetsB.habits.markNotDone": "Oznacz jako niezrobione {when}",
   "widgetsB.habits.noBest": "Jeszcze bez najlepszej serii",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, niezrobione {when}",
   "widgetsB.habits.untitled": "Nawyk bez nazwy",
   "widgetsB.settings.habits.dataFolder.desc": "Listy nawyków są przechowywane na tym komputerze w pliku habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folder danych",
-  "widgetsB.settings.habits.streaks.label": "Pokaż serie"
+  "widgetsB.settings.habits.dataFolder.label": "Folder danych"
 }

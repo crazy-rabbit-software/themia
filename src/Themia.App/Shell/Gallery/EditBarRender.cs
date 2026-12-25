@@ -451,7 +451,7 @@ internal static partial class EditBarRender
         // [S-19003] The parts' cards open: Now playing's controls and content on its Layout tab, the clock's details.
         PropsCard[] music = [new(new WidgetId("music"), 140, 160, 360, 120, true)];
 
-        // [S-11531] The habit tracker, a kind of one look (WR-85): its parts first on its Layout tab; the habit history's page.
+        // [S-22680] The habit tracker's styles; the habit history's page.
         PropsCard[] habits = [new(new WidgetId("habitTracker"), 140, 160, 300, 230, true)];
         PropsCard[] habitHistory = [new(new WidgetId("habitHistory"), 140, 160, 300, 200, true)];
 
@@ -545,7 +545,7 @@ internal static partial class EditBarRender
             (music, "parts-music-controls-end", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Controls), null, null),
             (music, "parts-music-content-end", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Content), null, null),
             (clock, "parts-clock-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
-            (habits, "parts-habittracker-details", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
+            (habits, "habittracker-style", "tab:style", null, null),
             (habitHistory, "habithistory", null, null, null),
             (meeting, "details-meeting", "tab:style" + TabThen + "style/w/" + PartGroups.Name(PartGroup.Details), null, null),
             // [S-20116] Mail's Each item shows, the preview under the subject; [S-22042] a Table's Columns, the preview one of them.

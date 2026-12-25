@@ -49,7 +49,7 @@
             "listId": "list-weekly",
             "period": "Weekly",
             "customMinutes": 30,
-            "style": "perHabit",
+            "style": "rows",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -77,11 +77,7 @@
             "listId": "list-morning",
             "period": "Custom",
             "customMinutes": 90,
-            "hiddenParts": [
-              "streak",
-              "history"
-            ],
-            "density": "Compact",
+            "style": "week",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -196,7 +192,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "period": "Month",
+            "style": "month",
             "head": {
               "place": "Bottom",
               "rollUp": false,
@@ -221,7 +217,7 @@
           "scale": 1,
           "config": {
             "kind": "screenTime",
-            "period": "Week",
+            "style": "days",
             "head": {
               "place": "Top",
               "rollUp": false,
@@ -247,7 +243,7 @@
           "config": {
             "kind": "screenTimeApps",
             "period": "Month",
-            "density": "Regular",
+            "style": "areas",
             "head": {
               "place": "Top",
               "rollUp": false,
