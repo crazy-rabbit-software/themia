@@ -41,7 +41,6 @@ public sealed class OwnIconHostTests
                 FileMenuLine.Separator,
                 new FileMenuLine(FileCommand.CreateFence),
                 new FileMenuLine(FileCommand.EditMode, Checked: false),
-                new FileMenuLine(FileCommand.LockWidgets, Checked: false),
             ],
             menu.Lines);
         Assert.Empty(menu.Classic);

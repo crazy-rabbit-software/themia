@@ -403,7 +403,7 @@ internal static class SceneRender
         if (edit is not null)
         {
             // [S-2460] [S-14310] Several selected: the selection's frame round them, as the desktop draws it, and no marks of their own.
-            RenderFrame.Round(markers, drawn, selected, editing: true, job.Scale, hosts);
+            RenderFrame.Round(markers, drawn, selected, job.Scale, hosts);
             canvas.Children.Add(markers.Halos);
             canvas.Children.Add(markers.Inks);
         }

@@ -145,7 +145,6 @@
     "one": "Delete {count} widget",
     "other": "Delete {count} widgets"
   },
-  "shell.card.deleteWidget": "Delete widget",
   "shell.card.refreshWidget": "Refresh widget",
   "shell.card.widgetSettings": "Widget settings",
   "shell.key.ctrl": "Ctrl",

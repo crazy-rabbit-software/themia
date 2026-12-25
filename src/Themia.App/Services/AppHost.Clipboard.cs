@@ -60,7 +60,7 @@ internal sealed partial class AppHost
             return;
         }
 
-        var removal = DesktopDelete.Of([.. Selection.Ids.Select(id => new DeskDeleting(id, null))], editMode: true, State.Preferences.LockWidgets);
+        var removal = DesktopDelete.Of([.. Selection.Ids.Select(id => new DeskDeleting(id, null))], editMode: true);
         RemoveWidgets(removal.Widgets);
         Select(null);
     }

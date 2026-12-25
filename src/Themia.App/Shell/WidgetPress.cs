@@ -41,45 +41,12 @@ internal static class WidgetPress
         return (null, PressTarget.Control);
     }
 
-    /// <summary>
-    /// [S-13060] What a press at <paramref name="source"/> met first on its way up to <paramref name="card"/>, for the card's
-    /// move: a part marked so (<see cref="PressParts"/>: a seek bar's track and thumb), a slider's thumb, a text box (at rest
-    /// when the press itself gave it the focus, <paramref name="focusedByPress"/>; typed in otherwise), a slider's track, a
-    /// button or a toggle (a widget that is one button too), an item (a row, a tile); else the ground.
-    /// </summary>
-    public static PressPart Part(DependencyObject? source, DependencyObject card, DependencyObject? focusedByPress)
+    /// <summary>[S-13060] Whether a press at <paramref name="source"/>, inside <paramref name="card"/>, is in a text box (an icon's rename box): a drag there selects its text.</summary>
+    public static bool InText(DependencyObject? source, DependencyObject card)
     {
         for (var element = source; element is not null && !ReferenceEquals(element, card); element = VisualTreeHelper.GetParent(element))
         {
-            if (element is UIElement ui && PressParts.Marked(ui, out var marked))
-            {
-                return marked;
-            }
-
-            switch (element)
-            {
-                case Thumb:
-                    return PressPart.Thumb;
-                case TextBox or PasswordBox or RichEditBox:
-                    return Within(focusedByPress, element) ? PressPart.Text : PressPart.Typing;
-                case RangeBase and not ProgressBar:
-                    return PressPart.Track;
-                case ButtonBase or ToggleSwitch or Widgets.IWidgetButton:
-                    return PressPart.Control;
-                case FrameworkElement item when WidgetItems.IsItem(item) || Widgets.ItemMark.IsItem(item):
-                    return PressPart.Item;
-            }
-        }
-
-        return PressPart.Ground;
-    }
-
-    /// <summary>Whether <paramref name="node"/> is <paramref name="ancestor"/> or inside it.</summary>
-    private static bool Within(DependencyObject? node, DependencyObject ancestor)
-    {
-        for (var at = node; at is not null; at = VisualTreeHelper.GetParent(at))
-        {
-            if (ReferenceEquals(at, ancestor))
+            if (element is TextBox)
             {
                 return true;
             }

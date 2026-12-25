@@ -57,23 +57,11 @@ internal interface IWidgetCardHost
 
     void RequestEditMode(bool enabled);
 
-    /// <summary>[S-12950] Whether Lock widgets is on (the card menu's line is checked while it is).</summary>
-    bool WidgetsLocked => false;
-
     /// <summary>[S-20081] A card safe mode paused was started: safe mode may be over.</summary>
     void OnPausedCardStarted()
     {
         // ignore: a debug render has no safe mode to end
     }
-
-    /// <summary>[S-12951] The card menu's Lock widgets line: the one setting on or off.</summary>
-    void RequestLockWidgets(bool on)
-    {
-        // ignore: a debug render's cards have no setting to flip
-    }
-
-    /// <summary>[S-12950] Whether Lock widgets keeps this card where it is on the locked desktop (<see cref="Core.Desktop.WidgetLock.Pins"/>).</summary>
-    bool Pins(WidgetCard card) => false;
 
     bool IsSelected(WidgetCard card);
 
@@ -111,12 +99,6 @@ internal interface IWidgetCardHost
     /// otherwise.
     /// </summary>
     void KeyboardPress(WidgetCard card);
-
-    /// <summary>
-    /// [S-11879] A Ctrl or Shift press on this card outside edit mode: it goes into the desktop's one selection by the
-    /// icons' rules (Ctrl toggles, Shift adds the range). Returns whether the selection took it (a preview host never does).
-    /// </summary>
-    bool DeskPick(WidgetCard card, bool ctrl, bool shift) => false;
 
     /// <summary>[S-1251] True for a debug render's host: its cards are previews and must not act on the machine.</summary>
     bool IsPreview => false;
@@ -174,14 +156,7 @@ internal interface IWidgetCardHost
     int SelectionCount => 1;
 
     /// <summary>
-    /// [S-15833] Outside edit mode: how many things the card menu acts on, for its row: the desktop's one selection's count
-    /// (icons and cards) when it holds the card, else 1 (a card Lock widgets holds is in none, [S-12953]).
-    /// </summary>
-    int DeskSelectionCount(WidgetCard card) => SelectionCount;
-
-    /// <summary>
-    /// [S-15832] The card menu's Widget settings (outside edit mode): edit mode entered and the card's page opened, or with
-    /// the card one of several selected on the desktop the page of several.
+    /// [S-15832] The card menu's Widget settings (outside edit mode): edit mode entered and the card's page opened.
     /// </summary>
     void RequestSettings(WidgetCard card)
     {
@@ -196,9 +171,6 @@ internal interface IWidgetCardHost
     /// desktop's own menus open (the surface's menu anchor, at the pointer). False where there is no surface (a render).
     /// </summary>
     bool OpenCardMenu(WidgetCard card, Point? at) => false;
-
-    /// <summary>[S-14321] Outside edit mode: how the card menu's Delete line reads (what Del does to the desktop's one selection); None: no line.</summary>
-    (Themia.Core.Desktop.DeleteWords Words, int Count) DeskDeleteLine(WidgetCard card) => (Themia.Core.Desktop.DeleteWords.None, 0);
 
     /// <summary>[S-14321] Outside edit mode: the desktop's background menu's lines, for a card menu at <paramref name="at"/> (surface DIPs).</summary>
     IReadOnlyList<ItemMenuEntry> DesktopLines(WidgetCard card, Point at) => [];
@@ -274,7 +246,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <summary>[S-2000] The last press reached the card unhandled, outside edit mode: its tap may open.</summary>
     private bool _openArmed;
 
-    /// <summary>[S-2008] A left press on the locked desktop that may become the card's move, and where it was (the surface's DIPs).</summary>
+    /// <summary>[S-2008] A left press on a desktop icon outside edit mode that may become its move, and where it was (the surface's DIPs).</summary>
     private bool _moveArmed;
     private Point _moveStart;
 
@@ -451,7 +423,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         HookViewSize();
 
         PointerPressed += OnPointerPressed;
-        AddHandler(PointerMovedEvent, new PointerEventHandler(OnPointerMoved), handledEventsToo: HearsHandledMoves);
+        AddHandler(PointerMovedEvent, new PointerEventHandler(OnPointerMoved), handledEventsToo: true);
         PointerReleased += OnPointerReleased;
         PointerCaptureLost += OnPointerCaptureLost;
         RightTapped += OnRightTapped;
@@ -460,7 +432,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         // [S-800] Handled presses too: a click on a row's button or a list item is still a click in
         // this widget, and the controls inside mark their presses handled.
         AddHandler(PointerPressedEvent, new PointerEventHandler(OnLeasePointerPressed), handledEventsToo: true);
-        GettingFocus += OnGettingFocus;
     }
 
     /// <summary>The placement this card shows: its box on the layout the display shows; its widget (id, config, look) shared.</summary>
@@ -743,10 +714,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         var editing = _host.EditMode;
         var selected = _host.IsSelected(this);
 
-        // [S-11877] On the locked desktop a selected card shows its four corners alone, in the accent: light,
-        // no handles, no grips. [S-11881] A locked move shows the corners of the moving cards and of the ones
-        // near where they land. [S-11889] A desktop icon too, round its grid box, over its highlight, but only in edit mode and in a move:
-        // selected on the locked desktop it shows its highlight alone. [S-14310] One of a selection's frame of several shows
+        // [S-11881] A move outside edit mode shows the corners of the moving icons and of the widgets near where they land.
+        // [S-11889] A selected icon shows its highlight alone there, its corners in edit mode and in a move. A picked card of the
+        // widget gallery shows its four corners alone, in the accent: no handles, no grips. [S-14310] One of a selection's frame of several shows
         // none and its grips take no press: the frame marks and resizes the block.
         _markersShown = SelectionRules.MarksShown(editing, selected, editing ? null : _moveMarks, icon: _view is IDesktopIconView, framed: _host.FramedWith(this));
         _markers.Visibility = editing && _markersShown ? Visibility.Visible : Visibility.Collapsed;
@@ -1332,10 +1302,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             EditMode: _host.EditMode,
             CanBringToFront: cards?.CanBringToFront(Model.Id) == true,
             CanSendToBack: cards?.CanSendToBack(Model.Id) == true,
-            // [S-15833] Outside edit mode what the menu acts on is the desktop's one selection, not edit mode's.
-            SelectionCount: _host.EditMode ? _host.SelectionCount : _host.DeskSelectionCount(this),
+            // Outside edit mode the menu acts on the widget clicked: no selection holds it ([S-12953]).
+            SelectionCount: _host.EditMode ? _host.SelectionCount : 1,
             CanPaste: _host.CanPaste,
-            WidgetsLocked: _host.WidgetsLocked,
             CanRefresh: refresh.Invoke is not null);
 
         // [S-14321] Beside the desktop's lines the widget's Refresh says it is the widget's.
@@ -1361,22 +1330,13 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
                     continue;
 
                 case ShellCommand.WidgetSettings:
-                    // [S-15832] Its page, edit mode entered for it; Alt+Enter on a focused card does the same (Windows' Properties).
-                    entries.Add(new ItemMenuEntry(Glyphs.Settings, Str.Shell_Card_WidgetSettings.Text(), () => _host.RequestSettings(this),
-                        Quick: item.Quick, Shortcut: KeyChord.Alt(ChordKey.Enter)));
-                    continue;
-
-                case ShellCommand.DeleteOnDesktop:
-                    if (DeskDeleteEntry() is { } delete)
-                    {
-                        entries.Add(delete);
-                    }
-
+                    // [S-15832] Its page, edit mode entered for it.
+                    entries.Add(new ItemMenuEntry(Glyphs.Settings, Str.Shell_Card_WidgetSettings.Text(), () => _host.RequestSettings(this), Quick: item.Quick));
                     continue;
 
                 case ShellCommand.DesktopMenu:
                     // [S-14321] The desktop's background menu whole, as a right-click on empty desktop opens it. [S-15831] Its lines
-                    // stay the list: the row is the widget's, so the desktop's Paste (of files) is not pulled up beside its Delete.
+                    // stay the list: the row is the widget's, so the desktop's Paste (of files) is not pulled up beside its Refresh.
                     entries.AddRange(_host.DesktopLines(this, at).Select(line => line with { Quick = null }));
                     continue;
             }
@@ -1385,24 +1345,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         }
 
         return entries;
-    }
-
-    /// <summary>
-    /// [S-14320] [S-14321] The Delete line outside edit mode: what Del does to the desktop's one selection, worded by what it
-    /// does ("Delete widget", "Delete 3 widgets", or Explorer's "Delete" while a file goes to the shell's delete), its key
-    /// right-aligned; none while it would do nothing.
-    /// </summary>
-    private ItemMenuEntry? DeskDeleteEntry()
-    {
-        var (words, count) = _host.DeskDeleteLine(this);
-        var text = words switch
-        {
-            Themia.Core.Desktop.DeleteWords.Delete => Str.Common_Delete.Text(),
-            Themia.Core.Desktop.DeleteWords.OneWidget => Str.Shell_Card_DeleteWidget.Text(),
-            Themia.Core.Desktop.DeleteWords.Widgets => Str.Shell_Card_DeleteMany.Plural(count),
-            _ => null,
-        };
-        return text is null ? null : new(Glyphs.Delete, text, () => _host.RequestDelete(this), Danger: true, Quick: QuickCommand.Delete, Shortcut: KeyChord.Plain(ChordKey.Delete));
     }
 
     /// <summary>One of the card's own commands, worded and wired.</summary>
@@ -1424,8 +1366,6 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             ShellCommand.SendToBack => new(Glyphs.MoveDown, Str.Shell_Card_SendToBack.Text(), () => _host.RequestZOrder(this, front: false), Disabled: disabled),
             // [S-65] One line, Edit mode, checked while on (Windows' View toggles); a click flips it.
             ShellCommand.ToggleEditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), () => _host.RequestEditMode(!_host.EditMode), Checked: _host.EditMode),
-            // [S-12951] Lock widgets under it, checked while on; a click flips the one setting.
-            ShellCommand.ToggleLockWidgets => new(Glyphs.Lock, Str.Shell_Menu_LockWidgets.Text(), () => _host.RequestLockWidgets(item.Checked != true), Checked: item.Checked),
             _ => ItemMenuEntry.Separator,
         };
     }
@@ -1510,16 +1450,7 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
     private void OnLeasePointerPressed(object sender, PointerRoutedEventArgs e)
     {
-        if (LeasePress(
-            e.OriginalSource,
-            e.GetCurrentPoint(ParentSurface()).Position,
-            e.GetCurrentPoint(this).Properties.IsLeftButtonPressed,
-            ctrl: (e.KeyModifiers & Windows.System.VirtualKeyModifiers.Control) != 0,
-            shift: (e.KeyModifiers & Windows.System.VirtualKeyModifiers.Shift) != 0,
-            handled: e.Handled))
-        {
-            e.Handled = true;
-        }
+        LeasePress(e.OriginalSource, e.GetCurrentPoint(ParentSurface()).Position, e.GetCurrentPoint(this).Properties.IsLeftButtonPressed, e.Handled);
     }
 
     // ---- IWidgetSurface ------------------------------------------------------------------------

@@ -428,9 +428,8 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     public void RequestSettings(WidgetCard card) => RequestSettingsFor(card.Model);
 
     /// <summary>
-    /// [S-15832] A widget's settings from the locked desktop (its card menu's Widget settings, Alt+Enter on its focused card):
-    /// edit mode on, the widget selected (with the several the desktop's selection holds here when it is one of them) and the
-    /// selection's page opened beside it, as the Set up button opens it ([S-1862]).
+    /// [S-15832] A widget's settings from outside edit mode (its card menu's Widget settings): edit mode on, the widget selected
+    /// and the selection's page opened beside it, as the Set up button opens it ([S-1862]).
     /// </summary>
     public void RequestSettingsFor(WidgetInstance widget)
     {
@@ -444,36 +443,16 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         OpenSelectionPage(focus: false);
     }
 
-    /// <summary>
-    /// [S-1592] Delete the selection (the right-clicked card is in it): in edit mode its own; [S-14320] outside it the desktop's
-    /// one selection, as Del there does.
-    /// </summary>
+    /// <summary>[S-1592] Edit mode's Delete: the selection (the right-clicked card is in it).</summary>
     public void RequestDelete(WidgetCard card)
     {
         if (EditMode)
         {
             _host.DeleteSelected();
         }
-        else
-        {
-            _host.DeleteSelection(permanent: false);
-        }
     }
 
     public void RequestEditMode(bool enabled) => _host.SetEditMode(enabled);
-
-    /// <summary>[S-12950] Lock widgets, as the state holds it.</summary>
-    public bool WidgetsLocked => _host.State.Preferences.LockWidgets;
-
-    /// <summary>[S-12951] The menus' Lock widgets line.</summary>
-    public void RequestLockWidgets(bool on) => _host.SetLockWidgets(on);
-
-    /// <summary>[S-12950] Whether Lock widgets keeps <paramref name="card"/> where it is.</summary>
-    public bool Pins(WidgetCard card)
-    {
-        ArgumentNullException.ThrowIfNull(card);
-        return Core.Desktop.WidgetLock.Pins(Layout, card.Model.Id, WidgetsLocked, EditMode);
-    }
 
     /// <inheritdoc />
     public Arrangement? LayoutForCards => _closed ? null : Layout;
@@ -481,13 +460,10 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     /// <summary>A widget edited its own config. Persist it, but do not re-lay-out: see [S-128].</summary>
     public void RequestSaveConfig() => _host.SaveSoon();
 
-    /// <summary>[S-11877] In edit mode its selection's; on the locked desktop the desktop's one selection (icons and cards).</summary>
+    /// <summary>[S-11877] In edit mode its selection's; outside it the desktop's one selection, of icons alone.</summary>
     public bool IsSelected(WidgetCard card) => EditMode ? _host.Selection.Contains(card.Model.Id) : _host.DeskSelects(card.Model);
 
     public int SelectionCount => _host.Selection.Count;
-
-    /// <summary>[S-15833] The desktop's one selection's count (icons and cards) when it holds the card, else 1: what the card menu acts on outside edit mode.</summary>
-    public int DeskSelectionCount(WidgetCard card) => _host.DeskSelects(card.Model) ? _host.DeskSelectedCount : 1;
 
     /// <summary>[S-5524] The selection's Delete (the card alone when it is not selected) on desktop items only takes them off this view.</summary>
     public bool DeleteRemovesFromView(WidgetCard card)

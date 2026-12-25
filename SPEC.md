@@ -2710,7 +2710,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   bar** ([S-3544]). Then under **All displays** what they share ([S-3545]). Every line names its display
   (`display:<id>/scale`); the host's writes take the display (`SetScale(displayId, …)`, `Show(displayId, …)`).
 - **[S-2315]** The **General** tab ([S-20310]): first the app's own rows, Start with Windows, the Language (a lookup), Pause
-  during full-screen apps and Lock widgets ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); under
+  during full-screen apps ([S-3525]; no Quit Themia, [S-3532]; there is no Snap to grid, [S-06]); under
   **Desktop icons** the desktop's icon size and layout; under **Formats** the regional formats ([S-2319]). Motion is the
   Appearance's ([S-2316]).
 - **[S-2317]** **Karpo's components, one to one** (`karpo-app` `Karpo.Dock/SettingsPanel.Layout.cs` `PanelMetrics`,
@@ -2817,7 +2817,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   one repair line, [S-1050].)* Tests `EditBarLayoutTests.S2320_`, `SettingsMenuTests.S2330_`,
   `EdgeOverhangTests.S2330_`, `AppStateStoreTests.S2330_`.
 - **[S-11959]** *(Retired 2026-11-21, owner: "keep widgets from overlapping should not be a selectable option anymore".
-  Widgets may overlap, as they did by default: every move (a drag in edit mode or on the locked desktop, the arrow keys)
+  Widgets may overlap, as they did by default: every move (a drag in edit mode, an icon's on the locked desktop, the arrow keys)
   and a block's resize ([S-2465]) goes where the pointer or the key takes it, over any widget; nothing keeps widgets
   apart. Gone whole: the setting (`Design.WidgetCollisions`; a state file that still holds `widgetCollisions`, in the
   design or the preferences, loads with it dropped, one repair line, [S-1050]), the bar's toggle ([S-2330]) and the rule
@@ -2990,7 +2990,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   have an icon or none has ([S-20469]). `SettingsMenuTests.S2374_` holds every page
   of the edit bar, `WidgetMenuRulesTests.S2374_` every widget kind's page; what still breaks a rule is a shrink-only
   allowance (a line kept now fails too), the rules' own exceptions a list with why. Mended with them: "Back up and
-  reset", a place's line "Place", About's privacy policy its own shield (Lock widgets wears the lock), the air quality's
+  reset", a place's line "Place", About's privacy policy its own shield, the air quality's
   data credit a note.
 - **[S-2340]** The **selection's page** (`SelectionRows`, after Karpo's widget page §529): a header card
   80 tall (a 48 tile with the kind's glyph, the widget's name in Title over a Caption line: its kind
@@ -3150,7 +3150,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   bar's entries and the pages' heads clicked through their automation peers): edit mode in and out, a change of the
   state, one and three widgets selected and cleared, the selection's page closed and opened by its entry and its tabs,
   every page of the bar opened and closed, a view's card on Views and a section of Appearance expanded and collapsed,
-  Lock widgets on General and a setting on Appearance switched, the add page opened, closed and its subjects switched,
+  game mode on General and a setting on Appearance switched, the add page opened, closed and its subjects switched,
   a card's menu opened; and what a whole state document of 77 KB costs written (as the store writes it) and read back.
   Per step, over the step and `--frames` rendered frames after it (24): the UI thread's milliseconds of the step with its
   layout (median, 95th percentile), its CPU time (`QueryThreadCycleTime`, the idle frames' own taken off), the frames longer than 20 ms
@@ -3696,7 +3696,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   to the pick with Ctrl or Shift), Ctrl+A the sheet's every piece, a press on empty room or Escape lets go; a click (a press
   let go where it was) picks and does nothing more ([S-16722]). A ready-made
   group is picked **whole**: by any one of its
-  widgets, all of them, and let go the same way. Marked as the locked desktop marks a selection: one card its four corners,
+  widgets, all of them, and let go the same way. Marked by corners alone: one card its four corners,
   several the frame's corners round them and none of their own ([S-14310]).
 - **[S-14915]** *(Retired: the panel of what is picked on the gallery's right is gone; a piece's words and styles stand
   round it in focus, [S-16404].)*
@@ -4145,7 +4145,7 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   read from Windows each time the menu opens and the stored value until then; a click asks Windows and
   the tick shows what it reached), with under it, as notes, what holds against it ([S-935]: switched
   off in Windows, a policy, a change that did not take, the raw error under that advice only);
-  the **Language** ([S-3536]); **Pause during full-screen apps** and **Lock widgets** ([S-12950]); under its own heading **Desktop icons**: the desktop's one view setting, the one its
+  the **Language** ([S-3536]); **Pause during full-screen apps**; under its own heading **Desktop icons**: the desktop's one view setting, the one its
   background menu's View › sets too ([S-5593]): **Desktop icon size** (a choice: Large icons,
   Medium icons, Small icons) and under it **Desktop icon layout** (a choice: Text below icons, Text beside icons,
   Icons only, [S-13970]); no Show desktop icons, Auto arrange or Align toggle (the icons always show and
@@ -4183,9 +4183,9 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   display's) is written into its rows in place, so the open level, a slider and the focus stay
   where they are; what Windows reports (start with Windows, the desktop icons, game mode holding the
   widgets) updates it the same way. A language switch writes its words in the new language and keeps
-  what is open open: the lines' keys do not change. A change of its own that lays no card out again (Lock widgets, a
+  what is open open: the lines' keys do not change. A change of its own that lays no card out again (a
   format, how often a source is asked, a view's colour, the view a new display shows) is written into its rows too: the pages'
-  hosts draw the open page again after it (until 2026-11-20 General's Lock widgets switch stood as it was after a click,
+  hosts draw the open page again after it (until 2026-11-20 a General switch stood as it was after a click,
   seen by `--check ui-bench`: no drawing).
 - **[S-3532]** *(Retired 2026-11-15, the owner: "dont show quit themia"; Karpo's Quit Karpo goes too.)* No page
   has a line that quits and the pages' host has no Quit (`SettingsMenuTests.S3532_`): Themia ends with Windows'
@@ -6356,7 +6356,7 @@ module, still names a least, a most or a range from before 2026-12-23, only its 
 - **[S-11873]** **A block keeps its spacing while it moves** (owner, 2026-11-15: "when moving a group around freely the
   spacing of the widgets inside the group changes slightly when moving"). Each card's cell was rounded on its own from
   the drag's fractional offset, and rounding to even put 4.5 px on 4 and 7.5 px on 8, so cards moved by the same
-  amount came out a pixel apart. A block (a selection, a mixed selection of icons and cards on the locked
+  amount came out a pixel apart. A block (a selection, a selection of icons on the locked
   desktop, [S-11879]) is snapped as a block ([S-06]): one offset for every card, whole cells (`BlockGeometry.Move`,
   [S-11892]), so every card stays on the grid's lines; every edge rounds half up (`GridGeometry.WholeDip`,
   `DevicePixel`, the grid's `LineDip` and `CrispLine` alike), so each line is one whole device pixel and two cards that
@@ -9420,7 +9420,7 @@ there: Themia never takes a key from the app the user is typing in.
 | Edit mode | Menu key / Shift+F10 | The selection's menu, or the surface's ([S-1974]) |
 | Edit mode | F6 / Shift+F6 | Widgets → toolbar → view bar → notices ([S-1975]) |
 | Edit mode | Delete | Delete the selection, undoable ([S-1592], [S-885]) |
-| The desktop's keys | Delete / Shift+Delete | The selected files to the shell's delete; the selected own icons and, Lock widgets off, widget cards removed, undoable ([S-5545], [S-14320]) |
+| The desktop's keys | Delete / Shift+Delete | The selected files to the shell's delete; the selected own icons removed, undoable; never a widget card ([S-5545], [S-14320]) |
 | Edit mode | Ctrl+C / X / V / D | Copy, cut, paste, duplicate ([S-70]) |
 | Edit mode | Ctrl+A | Select all on the display under the pointer ([S-1582]) |
 | Edit mode, the desktop's keys | Ctrl+Z / Ctrl+Y, Ctrl+Shift+Z | Undo / redo ([S-885]; a desktop delete's items back from the Recycle Bin, [S-5597]) |
@@ -12111,40 +12111,23 @@ Tests: `MultiSelectPlacementTests`, `WidgetClipboardTests`, `WidgetTransferTests
   **lands**, and while it is dragged it is drawn there, on the grid ([S-11891]). A card's own grip resizes that card
   alone and narrows the selection to it ([S-2451]); the selection's frame resizes them all as one block ([S-2460]); a
   member of a selection of several has no grip of its own ([S-14310]).
-- **[S-11879]** **A mixed block on the locked desktop** (owner, 2026-11-15: "the widgets in the desktop should also
-  be selected with the lasso, and also moved with everything as well then"): outside edit mode a press on any selected
-  widget, icon or card, moves **every selected widget of that display's view** as one block
+- **[S-11879]** **Several icons move as one block** (owner, 2026-11-15; for icons alone since 2026-12-25, [S-12950]): outside
+  edit mode a press on a selected desktop icon moves **every selected icon of that display's view** as one block
   (`DesktopPicks.Moving` over the desktop's one selection, [S-11877]); an unselected one moves alone and the selection
-  stays. The block moves as [S-1584] says: one translation, its corner snapped
-  to the grid, kept in reach, by whole cells ([S-11873], [S-11892]), handed to another display's view where it is let go
-  there ([S-1591]), one undo step. **Picked by hand** (owner, 2026-11-19: "in non edit mode when the dashboard is not
-  locked i should be able to select multiple widgets and move them around together"): besides the band, a left press
-  with **Ctrl** (toggle) or **Shift** (the range) on any widget card puts it in the one selection as a desktop icon's
-  press does (`DesktopPicks.PicksOnPress`, `AppHost.DeskPick`); that press is not the widget's (no open, no row, no
-  move), and the desktop takes the keys from it as from a press on an icon or on empty desktop ([S-5550], [S-14320]:
-  Delete, Escape, the arrows and the Menu key reach what it picked; before 2026-11-20 the press ended the desktop's hold on
-  the keys and nothing had them); a plain press stays the widget's,
-  and so does any press in a text being typed in, whose Shift+click extends the text's selection (issue 217).
-  With Lock widgets on no widget card is picked at all, icons alone ([S-12953]).
-  Before, a card reached the selection by the band alone, and the band and the move died on the first press after
-  another app ([S-13017]). Tests `DesktopGridTests.S11879_`.
-- **[S-11885]** *(Retired 2026-11-17 with the groups, [S-2450]: the locked desktop moves and selects exactly what is
-  pressed or selected, `DesktopPicks.Selected`, `.Moving`, `.Selects`. Test
-  `DesktopGridTests.S11877_a_locked_move_or_lasso_takes_what_it_touches_and_never_a_neighbour_it_only_touches`.)*
-- **[S-11877]** **One selection, one lasso** on the locked desktop: the desktop's band ([S-5544]) on empty desktop
-  selects widgets and desktop icons together, by the one overlap rule (`DesktopBand.Hits`, the band touching the box);
-  Ctrl toggles, Shift adds ([S-6625]); Escape or a press on empty desktop clears both (`ClearDeskSelection`). The
-  host's desktop selection is the one model (`DesktopSelection`; a card under its card key, [S-5540]); a card asks
-  it (`DesktopWindow.IsSelected` outside edit mode, `AppHost.DeskSelects`) and draws its **four corners in the accent,
-  no handles, no grips, no edge bars** (`WidgetCard.ApplySelection`: the corners' ink alone on the locked desktop);
-  two or more cards selected on a display draw none of their own, the selection's frame's four corners go round them
-  instead ([S-14310]); an
-  icon draws its own selection look ([S-6627]) alone, no corners ([S-11889]). Delete, Cut, Copy, Enter and F2 keep their meaning per kind: on the
-  icons the file commands ([S-5545]); on cards Delete (and Shift+Delete) removes them while Lock widgets is off, one undoable
-  step ([S-14320]), and Cut, Copy, Enter and F2 do nothing outside edit mode. *(Until 2026-11-20 Delete did nothing on
-  cards either: "deleting widgets with delete does not work in non edit mode without the lock enabled".)* Edit mode keeps its own selection
-  (`WidgetSelection`, [S-2451]), started empty. Tests `DesktopGridTests.S11877_`; `--render drag` draws it
-  (`drag-lasso-*`; several cards: `drag-group-*`).
+  stays. The block moves as [S-1584] says: one translation, its corner snapped to the grid, kept in reach, by whole cells
+  ([S-11873], [S-11892]), handed to another display's view where it is let go there ([S-1591]), one undo step. Widgets are
+  moved, picked and moved together in edit mode. *(Until 2026-12-25 widget cards were picked by Ctrl or Shift and moved with
+  the icons here too.)* Tests `DesktopGridTests.S12954_`.
+- **[S-11885]** *(Retired 2026-11-17 with the groups, [S-2450]: the locked desktop moves and selects exactly the
+  icons pressed or selected, `DesktopPicks.Selected`, `.Moving`, `.Selects`.)*
+- **[S-11877]** **One selection, one lasso** on the locked desktop, of **desktop icons alone** ([S-12950]): the desktop's
+  band ([S-5544]) on empty desktop selects the icons it touches, by the one overlap rule (`DesktopBand.Hits`); Ctrl
+  toggles, Shift adds ([S-6625]); Escape or a press on empty desktop clears it (`ClearDeskSelection`). The host's desktop
+  selection is the one model (`DesktopSelection`, [S-5540]); a widget card has no key in it (`DesktopPicks.KeyOf`), so no
+  gesture reaches one. An icon draws its own selection look ([S-6627]) alone, no corners ([S-11889]); Delete, Cut, Copy,
+  Enter and F2 are the icons' file commands ([S-5545]). Edit mode keeps its own selection (`WidgetSelection`, [S-2451]),
+  started empty. *(Until 2026-12-25 it held widget cards too, each with four accent corners.)* Tests
+  `DesktopGridTests.S12954_`; `--render drag` draws it (`drag-lasso-*`).
 - **[S-1585]** A ghost of several widgets shows **every widget's outline** at its offset in the
   block. An outline too small for the icon and name shows the frame alone.
 - **[S-1586]** A payload lands with its bounding box centred on the pointer (a paste),
@@ -12234,23 +12217,19 @@ makes a composition one thing. Several widgets selected together are arranged an
   selected the individual widgets corners in the group should not be highlighted / show up ."). **Edit mode**, two or
   more selected on a display: the members draw no marks of their own (no brackets, no edge bars, no halos) and their
   own grips take no press; the selection's frame alone marks and resizes the block ([S-2460]). Their lifted move area
-  stays ([S-1597]), so the block moves from any member. Every card not selected keeps its neutral marks. **The locked
-  desktop**, two or more cards selected on a display: none draws its corners; the frame goes round them as **four
-  accent corners alone**, a locked selected card's look ([S-11877]) on the block's box: no hairline, no edge bars, no
-  grips (`SelectionFrame.Show(…, cornersOnly)`, the one frame). It goes round that display's selected **cards** only:
-  a selected icon keeps its highlight alone and is never in it ([S-11889]). **A locked move** of them: the moving
-  members show no marks of their own and the frame's corners go with the block where it lands; the neighbours' fading
-  marks are unchanged ([S-11881]). One selected is unchanged in every mode: its own marks. "Several" is counted by one
+  stays ([S-1597]), so the block moves from any member. Every card not selected keeps its neutral marks. **The widget
+  gallery**, two or more picked: none draws its corners; the frame goes round them as **four accent corners alone**
+  (no hairline, no edge bars, no grips, `SelectionFrame.Show(…, cornersOnly)`, the one frame, [S-14914]). On the locked
+  desktop no widget is selected, so there is no frame ([S-12950]; until 2026-12-25 it had one), and an icon keeps its
+  highlight alone ([S-11889]). One selected is unchanged in every mode: its own marks. "Several" is counted by one
   rule, the frame's (`SelectionRules.Framed`: of the cards drawn on the display, the selected ones, in edit mode
-  every one and on the locked desktop the cards; two or more, else none; none while a widget is placed), and a card's
+  every one and in the gallery the cards; two or more, else none; none while a widget is placed), and a card's
   marks follow it (`SelectionRules.MarksShown(…, framed)`); the surface marks again every card that joins or leaves the
   frame (`DesktopWindow.SyncFrame`, after every selection change, move step and layout), so a card alone selected loses
   its marks as a second is added and gets them back as one goes. Tests `GroupMarksTests.S14310_`; renders
   `--render editbar --only marks` (`marks-*-multi`, `-block*`) and `--only select` (`select-*-two`, `-many`, `-touching`),
-  `--render drag` (`drag-group-*`: three cards and two icons selected on the locked desktop; `drag-groupmove-*`: two
-  selected cards moved); `--check desk-select` checks it through a real host and surface (the locked desktop: Ctrl+A,
-  one card, a second added, an icon beside, a locked move and its cancel, one taken out; edit mode: two, one taken out,
-  one added, narrowed). Not live-verified: a real pointer on a member's edge or corner inside the frame (its move area
+  `--check desk-select` checks it through a real host and surface (edit mode: two, one taken out, one added, narrowed).
+  Not live-verified: a real pointer on a member's edge or corner inside the frame (its move area
   takes the press), the corners on a move driven by real input.
 - **[S-2459]** *(Retired 2026-11-17 with the groups, [S-2450].)*
 - **[S-2454]** *(Retired 2026-11-17: Group and Ungroup are gone, [S-2450].)*
@@ -12272,8 +12251,8 @@ makes a composition one thing. Several widgets selected together are arranged an
   neighbour's marks they are one line). The members show no marks and no grips of their own ([S-14310]): the frame is
   the block's one mark and its grips its one resize; they stand over every card's lifted grips ([S-1597]). An axis
   no member may resize (every member fixed on it, desktop icons) has no grip there (`BlockResize.Free`). The frame goes
-  with the block while it moves, follows a resize, and is not drawn while a widget is placed. On the locked desktop
-  the same frame is the block's four corners alone ([S-14310]). Dragging a grip
+  with the block while it moves, follows a resize, and is not drawn while a widget is placed. In the widget gallery
+  the same frame is the picks' four corners alone ([S-14310]). Dragging a grip
   **scales the whole block about the opposite edge or corner**: every member's rect, positions and sizes alike, then
   settled (`BlockResize.Resize`, Core):
   each axis the handle moves is laid on its own; the members' distinct edges, measured in whole cells from the
@@ -14848,7 +14827,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   next one checked there (Sort by's, built after View's) cleared it; the group is set first now.
   Render: `--render menu`, `desk-live-view-1.png` and `desk-live-sortby.png` (each submenu opened in place).
 - **[S-5546]** **Moving icons on the desktop** is the widgets' move ([S-2008], [S-11879]): an icon pressed and moved
-  moves with the selection it is in, cards included, snapped to the widget grid, the local grid round where it lands
+  moves with the selected icons it is among, snapped to the widget grid, the local grid round where it lands
   ([S-11874]); nothing is pushed aside and icons may overlap widgets, as widgets may. Only when the move becomes the
   shell's drag ([S-11878]) and is let go back over empty desktop of any display, or over one of the dragged icons
   themselves, does the surface move them (`DesktopCommands.MovesIcons`, asked before every other route, [S-1020];
@@ -14914,7 +14893,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   pictures, [S-1754], keys right-aligned, [S-1753]), opened as its own popup window at the pointer and kept
   inside the display's work area by the framework ([S-1748], [S-1500]), always through the surface's menu anchor
   (`DesktopWindow.OpenMenuAt`), a widget card's menu too ([S-14321]). What an icon's menu holds is
-  [S-5582]; a widget card's outside edit mode is the widget's lines, Delete and then this whole menu ([S-14321]). **Empty
+  [S-5582]; a widget card's outside edit mode is the widget's lines and then this whole menu ([S-14321]). **Empty
   desktop's menu** (`DesktopBackground.Menu`, tested; worded by `AppHost.DesktopMenuLines`, the one builder for it and a
   card's): **View ›** ([S-5557]), **Sort by ›**
   and **Refresh** ([S-5554]); then **Paste** and **Paste shortcut** while the clipboard holds files (Paste is
@@ -15093,23 +15072,17 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   shell's own delete as [S-5545] says (its prompt; Shift for good; a shell item is no file and is
   never deleted). The selected own icons' widgets are removed in one undoable step, with the undo
   notice offered as edit mode's delete offers it ([S-881]): no prompt, and nothing of their targets is
-  touched; the selected widget cards go in the same step while Lock widgets is off ([S-14320]). A selection of both
-  does both. The menu's Delete ([S-5582]) and a card menu's ([S-14321]) are this same delete.
-- **[S-14320]** **Delete removes widgets outside edit mode** (owner, 2026-11-20: "deleting widgets with delete does not
-  work in non edit mode without the lock enabled"). On the desktop's keys, **Delete** and **Shift+Delete** (and the card
-  menu's Delete line, [S-14321]) act on the desktop's one selection ([S-11877]) by one table, `DesktopDelete.Of` (Core,
-  tested), given edit mode and Lock widgets: the desktop items' files go to the shell's own delete as [S-5545] says; the own
-  icons' widgets ([S-5583]) and, **while Lock widgets is off**, the selected widget cards are taken off the desktop in **one
-  undoable step** of the one history (`AppHost.RemoveWidgets`, the path edit mode's Delete takes too: the undo notice,
-  [S-881]; Ctrl+Z on the desktop or in edit mode puts them back where they were, with their config; a fence's items stay
-  where it showed them, [S-13009]). Shift changes nothing for widgets (they have no Recycle Bin; the step is the way back).
-  **With Lock widgets on** no card is removed (a locked card is in no selection anyway, [S-12953]): the icons alone, as
-  before. A mixed selection deletes its icons as before and removes its cards; its files' step is the shell's own, seen
-  when they are gone ([S-5597]), so it is a second step. Removing a card never touches a file, and deleting a file never
-  removes a card. A card picked by hand (Ctrl/Shift+press, [S-11879]) gives the desktop the keys, so Delete reaches it;
-  before, it reached nothing. In edit mode Delete is [S-5524]'s (every selected widget off the view, no file touched).
-  Tests `DesktopDeleteTests.S14320_`; `--check desk-select` (host-level: Ctrl+press clock and notes, Ctrl+click an own
-  icon, Delete and Shift+Delete, then Ctrl+Z; `--locked`: the icon alone).
+  touched. A selection of both does both. The menu's Delete ([S-5582]) is this same delete.
+- **[S-14320]** **What Delete removes** is one table, `DesktopDelete.Of` (Core, tested), given edit mode. **Outside edit
+  mode**, on the desktop's keys and an icon's menu, it acts on the desktop's one selection, icons alone ([S-12950]): the
+  desktop items' files go to the shell's own delete as [S-5545] says; the own icons' widgets ([S-5583]) are taken off the
+  desktop in **one undoable step** of the one history (`AppHost.RemoveWidgets`, the path edit mode's Delete takes too: the
+  undo notice, [S-881]). Shift changes nothing for an own icon (it has no Recycle Bin; the step is the way back). The
+  files' step is the shell's own, seen when they are gone ([S-5597]), so a mixed delete is two steps. **No other widget is
+  ever removed there**: it is in no selection, and the table drops it if one were handed in. In edit mode Delete is
+  [S-5524]'s (every selected widget off the view, no file touched; a fence's items stay where it showed them, [S-13009]).
+  *(From 2026-11-20 to 2026-12-25 Delete removed selected cards outside edit mode too, while Lock widgets was off.)*
+  Tests `DesktopDeleteTests.S14320_`, `S12950_`; `--check desk-select` (host-level).
 - **[S-5597]** **Ctrl+Z puts a deleted item back** (owner, 2026-11-16: "when i deleted a folder from the desktop
   for example it should be possible to bring it back with ctrl z"), as Explorer's own Undo Delete: a delete of
   desktop items that sends them to the Recycle Bin (Delete, the menu's Delete; not Shift+Delete, which deletes for
@@ -15210,8 +15183,8 @@ module's `FenceTests`.
   host's rules read and rewrite it without knowing the module, as they do `IDesktopItemConfig`. A fence asks the host through
   `IDesktopItems.Fences` (`IDesktopFences`: roll up, scroll, its cells, rename, remove, drops of files, paste, a new folder),
   never edits its own items. It is a normal widget otherwise: it moves (by its title bar, [S-10904], its icons with it,
-  [S-13042]), stands on the grid, is drawn in Liquid glass and the design's looks, is selected with icons and cards
-  ([S-11877]), stays where it is with Lock widgets ([S-12950]), and is copied, cut and deleted in edit mode as any widget. It
+  [S-13042]), stands on the grid, is drawn in Liquid glass and the design's looks, is moved, selected,
+  copied, cut and deleted in edit mode alone, as any widget ([S-12950]; its icons are the desktop's everywhere). It
   is drawn at scale 1 whatever the display's or its own scale, as a desktop icon is (`WidgetScale.For`): its body is icon
   cells.
 - **[S-13001]** **One place per view**: a fence lives on one view; on that view each item it holds is a desktop icon of
@@ -15436,10 +15409,8 @@ module's `FenceTests`.
   under the pointer over empty desktop, cards and a fence alike. It goes when the drag leaves the surface, drops or ends;
   over another app's window the system's picture shows as before. A drag with no picture keeps XAML's. Pure wiring:
   **needs a live check** (icons dragged off the desktop and back over a fence, on two displays).
-- **[S-13027]** *(Widened by [S-13045]: any icon, by any gesture, lets go of every fence.)* **The band takes a fence's items, not the fence** (the owner, 2026-11-19: "a fence should not be selected
-  by the lasso if you also select the items of the fence, then only the items should be selected and take presedence"):
-  a band that touches a fence and catches any of its items selects those items and leaves the fence out; a fence it
-  touches with none of its items caught is selected as any card. Tests `FenceSelectionTests.S13045_`.
+- **[S-13027]** *(Retired 2026-12-25 with [S-13045]: a fence is a widget, in no selection outside edit mode, so a band
+  takes the icons it touches and nothing else, [S-12950].)*
 - **[S-13028]** **Rolling up glides** (the owner, 2026-11-19: "rolling up a fence should be nicely animated"): rolled up or
   let down (its chevron, a click on the title, its search, the menu), the card of a fence or any widget with a head glides from the box it had to the
   new one over the shell's one glide (`CardGlide`: [S-2347]'s cubic ease-out over 250 ms), the edge its head stands on still; its icons go
@@ -15618,18 +15589,8 @@ module's `FenceTests`.
   load gives each held item its icon (`DesktopFences.Repair`, `DesktopFences.NewIcon`), once (a second load finds them),
   and the fence lays them on its cells when its display is known. Tests `DesktopFencesTests.S13002_S13044_`,
   `FenceTests.S10920_S13044_`.
-- **[S-13045]** **Icons before a fence, whatever the gesture** (the owner, 2026-11-19: "when selecting icons it should always
-  take presedence over the fence selection, as soon as there is one icon selected the fence should not be selected
-  anymore."): the desktop's one selection ([S-5540], [S-11877]) never holds a fence together with a desktop icon (free, in
-  any fence, an own icon). After every gesture (a click, Ctrl+click, a Shift range, the band, Ctrl+A, the arrows and
-  Space, type-to-find, a right press, a relayout) a selection that holds an icon lets go of every fence, whichever fence
-  the icons are in or out of; a fence is selected only while no icon is: a click on it, the band over fences and cards
-  alone, Ctrl+A on a desktop with no icon. Other cards stay with the icons ([S-12954]). A Ctrl+click on a fence while
-  icons are selected changes nothing; a band drawn back off the icons gives back the fence it still touches. One place:
-  `DesktopSelection` (the layout's boxes say which are fences, `DesktopBox.Fence`; `ItemSelection.Deselect` lets go of
-  them), so no gesture has a rule of its own. With Lock widgets on a fence is in no selection at all ([S-12953]). Tests
-  `FenceSelectionTests.S13045_` (every gesture); `--check desk-select` (host-level: Ctrl+press the fence, then an icon,
-  the fence again, a Shift range, Ctrl+A, the band).
+- **[S-13045]** *(Retired 2026-12-25: icons before a fence, whatever the gesture, needed a rule while the desktop's
+  selection could hold a fence; it holds icons alone now, [S-12950], [S-11877].)*
 - **[S-13046]** **An icon's move: the whole icon where it lands** (the owner, 2026-11-19: "when dragging a desktop icon
   into the fence it only show the icons corners as the ghost preview. it should show the whole icon as the ghost preview.
   it should also still show the icon that is dragged with the mouse as well, not only in the fence"; amended 2026-11-23 by
@@ -15673,8 +15634,8 @@ module's `FenceTests`.
   and out again, and off the desktop onto an app's window.
 - **[S-13048]** **Several icons moved: the held icon alone in the move's picture** (the owner, 2026-11-20: "when i move
   around multiple desktop icons there is an additional preview with the count showing over the mouse. this should not
-  be. remove that."): the picture a move held by a desktop icon composes ([S-13046]: edit mode or locked, Lock widgets on
-  or off, on the free desktop, into, inside and out of a fence) is the icon that was grabbed alone, whole, see-through at
+  be. remove that."): the picture a move held by a desktop icon composes ([S-13046]: edit mode or not,
+  on the free desktop, into, inside and out of a fence) is the icon that was grabbed alone, whole, see-through at
   `SelectionLook.DragOpacity`, held where it was grabbed, whatever the number of icons moving: never the other moving
   icons stacked behind it and never their number in a badge (`DragGhost.OfMove`, the SDK's Files/: Explorer's picture of
   one item, [S-5564], [S-5565], composed by `DesktopWindow.DeskDragPicture` from the held icon's `DragIcon`). On the
@@ -16008,28 +15969,25 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   Duplicate: Copy then Paste already does it ([S-1589]), and one command is enough. It opens where the right-click was
   (the Menu key and Shift+F10: at the selected card) through the surface's menu anchor, as every desktop menu ([S-14321]).
 - **[S-1758]** Outside edit mode the card menu is for using the widget, not arranging it: the widget's icon row
-  (Refresh, Widget settings, Delete, [S-15830]..[S-15833]), the view's other commands (Pause, which folder, [S-1746]),
-  then the desktop's whole background menu ([S-14321]). No Cut, Copy or Paste of widgets and no layering: with nowhere to
-  paste a widget outside edit mode they did nothing the user could see (user report 2026-10-17: "I right click and cut a
-  widget, nothing happens"). *(Until 2026-11-20 it was the view's own commands, Edit mode and Lock widgets alone, and no
-  Delete; until 2026-11-21 it had no icon row and no Widget settings, its Edit mode the only way to the widget's options.)* Item menus inside
-  a widget (a file's Explorer commands, [S-6416]) are the widget's own and unchanged; empty surface stays click-through
-  ([S-1744]). `ShellMenus.ForCard`; tests `S1758_`, `S14321_`.
+  (Refresh, Widget settings, [S-15830]..[S-15832]), the view's other commands (Pause, which folder, [S-1746]), then the
+  desktop's whole background menu ([S-14321]). No Delete (a widget is held there, [S-12950]), no Cut, Copy or Paste of
+  widgets and no layering: with nowhere to paste a widget outside edit mode they did nothing the user could see (user
+  report 2026-10-17: "I right click and cut a widget, nothing happens"). *(Until 2026-11-20 it was the view's own
+  commands and Edit mode alone; until 2026-11-21 it had no icon row and no Widget settings, its Edit mode the only way
+  to the widget's options.)* Item menus inside a widget (a file's Explorer commands, [S-6416]) are the widget's own and
+  unchanged; empty surface stays click-through ([S-1744]). `ShellMenus.ForCard`; tests `S1758_`, `S14321_`.
 - **[S-14321]** **A widget's menu is the widget's and the desktop's** (owner, 2026-11-20: "the right click menu that
   appears when over a widget should be extended and look (in terms of style) the same as the one on the desktop"; asked
   what "extended" holds, the owner picked "Widget + desktop menu"). Outside edit mode a right-click on a widget card (the
   Menu key on a focused card on the desktop's keys) opens: the widget's own commands as today, its plain Refresh worded
   **Refresh widget** beside the desktop's Refresh (`ShellMenus.WidgetLine`; a kit's "Refresh · updated …" keeps its
-  words); **Delete widget** / **Delete N widgets** (Explorer's **Delete** while a desktop file is in the selection), its
-  key right-aligned, only while Lock widgets is off: what Delete does on the desktop's one selection ([S-14320],
-  `DesktopDelete.Words`), in the icon row since 2026-11-21 ([S-15831]); then the desktop's background menu exactly as
+  words); then the desktop's background menu exactly as
   [S-5548] gives it (`DesktopBackground.Menu` through `AppHost.DesktopMenuLines`, the one builder: View ›, Sort by ›,
   Refresh, Paste and Paste shortcut when the desktop's would show them, Undo …, New ›, Display settings, Personalise,
-  Open in Terminal, Edit mode, Lock widgets, Add widget, Show more options = the desktop background's classic menu,
-  Shift+F10 the same from the keys), so a right-click on a widget never loses the desktop's menu; Edit mode, Lock widgets
-  and Add widget are that menu's, once (`ShellCommand.DesktopMenu`, `.DeleteOnDesktop`). What its lines bring lands at the
-  click ([S-5591]). The right-click puts the card in the desktop's one selection as a right-click on an icon does (a
-  selection that holds it is kept; a card Lock widgets holds is in none, [S-12953]) and gives the desktop the keys as a
+  Open in Terminal, Edit mode, Add widget, Show more options = the desktop background's classic menu,
+  Shift+F10 the same from the keys), so a right-click on a widget never loses the desktop's menu; Edit mode
+  and Add widget are that menu's, once (`ShellCommand.DesktopMenu`). What its lines bring lands at the
+  click ([S-5591]). The right-click selects nothing ([S-12950]) and gives the desktop the keys as a
   right-click on empty desktop does ([S-5550]). **One path, one look**: every card menu, in and outside edit mode (edit
   mode's content as [S-1743]), opens as the desktop's menus do, through the surface's menu anchor at the pointer
   (`DesktopWindow.OpenCardMenu`, `OpenMenuAt`), never on the card. Why they looked different: a flyout takes its theme
@@ -16037,41 +15995,36 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   an anchor beside it pixel for pixel alike, on another element in another theme not), and the card's right press, unlike
   the desktop's, left the keys and the foreground with no one when the widget takes no keys (a press on a card ends the
   desktop's hold of them), so its menu opened over a surface in the background while the desktop's opened over the
-  foreground one. Tests `ContextMenuTests.S14321_`, `DesktopDeleteTests.S14321_`; `--render menu` (`card-desktop-actions`,
-  `-3`, `-locked`, `-withfile`, `-glass`, beside `desk-background`). Live pass still needed: the real right-click on a
+  foreground one. Tests `ContextMenuTests.S14321_`; `--render menu` (`card-desktop-actions`,
+  `-glass`, beside `desk-background`). Live pass still needed: the real right-click on a
   widget on the desktop, its look against the background menu's, the keys in it.
 - **[S-15830]** **A widget's menu has Windows' icon row** (owner, 2026-11-21: "add a top row for the right click menus on
   the widgets if it makes sense. for example for the delete button or the refresh button"). The widget-level commands
   that are short, frequent and have a clear picture stand in the row ([S-1740]), in its order **Refresh**, **Widget
-  settings**, **Delete**, each with its name as tooltip and accessible name and its key where it has one ("Widget
-  settings (Alt+Enter)", "Delete widget (Del)"); none of them stays a line too. **Refresh** is the widget's own: the
+  settings** (outside edit mode; **Delete** is edit mode's), each with its name as tooltip and accessible name and its key
+  where it has one; none of them stays a line too. **Refresh** is the widget's own: the
   line of its view's commands with the refresh glyph, whatever its words (`WidgetAction.Quick`: "Refresh", "Refresh
   images", a kit's "Refresh · updated 5 min ago", outside edit mode "Refresh widget", [S-14321]), pulled up into the row
   (`ShellCommand.Refresh`, `ShellMenus.RefreshInRow`); it has no key (F5 is the desktop's). A widget whose view offers
   none has no Refresh. In edit mode the row is Cut, Copy, Paste, Refresh, Delete ([S-1743]). Left as lines, and why:
   **Cut, Copy, Paste, Duplicate** of a widget outside edit mode (nowhere to paste one, [S-1758]; edit mode's row has
-  them); **Lock widgets** and **Edit mode** (toggles: an icon cannot show a check, [S-1740]; they are the desktop menu's
-  lines); the view's other commands (Pause, Eject, Clear history, which folder: the widget's own words, no common
+  them); **Edit mode** (a toggle: an icon cannot show a check, [S-1740]; it is the desktop menu's
+  line); the view's other commands (Pause, Eject, Clear history, which folder: the widget's own words, no common
   picture); the desktop menu's lines, its **Paste** of files included (the row is the widget's: the card menu takes the
   desktop's lines without their row command). Tests `ContextMenuTests.S15830_`; `--render menu` `card-desktop-actions`,
   `card-edit-actions`.
-- **[S-15831]** The row's **Delete** is the card menu's Delete outside edit mode ([S-14320], [S-14321]: "Delete widget",
-  "Delete N widgets", Explorer's "Delete" with a desktop file in the selection), what Del does: the same request, the same
-  undo step, the shell's own prompt for files. With Lock widgets on there is none; then a row needs Refresh and Widget
-  settings both, and **one command left is no row** ([S-1741]): Widget settings is a labelled line and the menu the list
-  alone, never an empty row. Tests `S15831_`; `--render menu` `card-desktop-locked`, `card-desktop-locked-actions`.
-- **[S-15832]** **Widget settings** (the gear) opens the widget's options from the locked desktop, where before only Edit
-  mode and a click reached them: edit mode on, the widget selected and the selection's page opened beside it
-  ([S-2340], as the Set up button opens it, [S-1862]); with the widget one of several the desktop's selection holds on its
-  display, all of those, on the page of several ([S-11754]) (`DesktopWindow.RequestSettingsFor`,
-  `AppHost.ShowWidgetSettings`). Alt+Enter on a focused card does the same, as Windows' Properties (an own icon's Alt+Enter
-  opens its page, [S-5582]). Not in edit mode's menu: a right-click there selects and the page opens by itself
-  ([S-2343]).
-- **[S-15833]** **Several selected, the row holds what acts on all of them**: Widget settings (the page of several) and
-  Delete N widgets; the clicked widget's Refresh is its own, so it stays a line among its commands. Outside edit mode
-  "several" is the desktop's one selection (icons and cards, `DeskSelectionCount`), in edit mode edit mode's ([S-1592]).
-  Tests `S15833_`; `--render menu` `card-desktop-3`. The keys in the row are the command bar flyout's own: the arrows move
-  along the row and down into the list, Enter runs, Escape closes, as in every menu with a row ([S-1740]).
+- **[S-15831]** **One command is no row** ([S-1741]): outside edit mode the row needs Refresh and Widget settings both. On a
+  widget without a Refresh, Widget settings is a labelled line and the menu the list alone, never an empty row. *(Until
+  2026-12-25 the row held a Delete outside edit mode too, [S-12950].)* Tests `S15831_`.
+- **[S-15832]** **Widget settings** (the gear) opens the widget's options from the locked desktop, where before only
+  Edit mode and a click reached them: edit mode on, the widget selected and the selection's page opened beside it
+  ([S-2340], as the Set up button opens it, [S-1862]) (`DesktopWindow.RequestSettingsFor`,
+  `AppHost.ShowWidgetSettings`). An own icon's Alt+Enter opens its page ([S-5582]). Not in edit mode's menu: a
+  right-click there selects and the page opens by itself ([S-2343]).
+- **[S-15833]** **Several selected** is edit mode's alone ([S-1592], [S-12950]): its row holds what acts on all of them,
+  the clicked widget's own Refresh a line among its commands. Tests `S15833_`. The keys in the row are the command bar
+  flyout's own: the arrows move along the row and down into the list, Enter runs, Escape closes, as in every menu with a row
+  ([S-1740]).
 - **[S-1744]** In edit mode a right-click on **empty surface** (not a card, the toolbar or the view
   bar) opens the surface menu, a list with no icon row (Paste is its one row command, and one is
   none, [S-1741]), an action menu that holds no setting ([S-3590]): **Add widget** (opens the add page under the bar, [S-11707], whose tile then
@@ -16118,7 +16071,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   round right to left. The view drop-down's New view / Duplicate use the same pictures.
 - **[S-12952]** **One leading column** (owner, 2026-11-17: "there is one column too much on the left side in the
   context menu"): every Themia menu has one leading slot, as Windows 11's desktop menu. A line shows its icon there; a
-  toggle (Edit mode, Lock widgets) shows the check in that same slot while on and nothing while off (its own glyph is
+  toggle (Edit mode) shows the check in that same slot while on and nothing while off (its own glyph is
   not drawn, as Explorer's View › Auto arrange icons); the chosen line of a set (View › sizes, Sort by) shows the dot
   (`MenuMarks.Slot`). `ItemMenu` builds plain items only: never a `ToggleMenuFlyoutItem`, `RadioMenuFlyoutItem` or
   `AppBarToggleButton`, each of which makes WinUI reserve a check column beside the icons. The view bar's select menu
@@ -16351,97 +16304,58 @@ card: its items open, each by its own click ([S-2005]).
 
 - **[S-2007]** *(Retired 2026-11-15 by [S-2008]: dragging a locked widget no longer turns edit mode on;
   `WidgetCard.UnlockByDrag`, `RequestUnlockByDrag` and the page opened at the unlocking drag's end are gone.)*
-- **[S-2008]** **A locked widget moves without edit mode** (owner, 2026-11-15: "when dragging widgets it goes into
-  full edit mode, i dont want that, it should not actually go into edit mode but show the grid slightly around
-  where i drag the widget to"): outside edit mode a left press on a widget that reaches the card (any kind, a
-  desktop icon included, [S-11878]; Ctrl or Shift may be held, they shaped the selection) and moves past the
-  drag threshold ([S-1745]) **moves the card** (`CardGestures.MovesLocked`, `WidgetCard.LockedMove`): from where
-  it was pressed, with the whole selection when the card is in it ([S-11879]), snapped to the grid and kept in
-  reach as an edit-mode move is ([S-1584], [S-06], [S-6608]), handed to another display's view where the pointer
-  lets go there ([S-1591]), one undo step. **Edit mode stays off**: no bar, no page, no handles, no full grid; the
-  local grid shows round where the block lands ([S-11874]). The click that would have opened the widget ([S-2000])
-  is dropped once the press moves; a press that does not move stays the widget's own click. A view that drags its
-  own content says so (`IWidgetOwnsDrags`: the folder, the scratchpad, the habit tracker) and its card never moves
-  by a drag; a slider's thumb keeps its drag, and every other part under the press gives its drag to the card, on the
-  first press ([S-13060]: a list row, a button, a slider's track, a text box at rest). **A widget that is one
-  button from edge to edge** (`IWidgetButton`: a quick setting's tile, a power button) takes every press itself, so
-  its card arms the move where handled presses are heard too (every press is, [S-13060]); when the move starts, the
-  card first releases the pointer from the button (and every element between it and the card: a held capture makes
-  the card's own capture fail, and the release would end as the button's click, a toggle flipped by a drag; found
-  live 2026-11-14), then takes it. Edit mode itself stays (the Edit mode line, the hotkey) for resizing, settings and adding. Not in a debug
-  render's preview. Tests `DesktopGridTests.S2008_` (the regression: the locked press starts no edit-mode press,
-  only the move).
-- **[S-12950]** **Lock widgets** (owner, 2026-11-17: "you should be able to lock the desktop in which case you should
-  only be able to move the desktop icons but not any other widgets"): a Themia-level setting, off by default
-  (`AppPreferences.LockWidgets`, stored as `preferences.lockWidgets`; a file without it loads off; an import brings it
-  and says so). While on, outside edit mode a widget pressed and dragged **does not move** (`CardGestures.MovesLocked`
-  with `pinned`, `WidgetLock.Pins`): the press stays the widget's own click or gesture, and the widget is not selected
-  either ([S-12953]). Desktop icons move, drag out, lasso and select as before. **A mixed selection's move carries its icons only**; its widgets stay put
-  (`DesktopPicks.Moving` over `WidgetLock.Movable`). **Groups are units** ([S-11885]): a group holding any widget stays
-  whole, its icons with it; a group of icons alone moves. Edit mode moves everything: editing is explicit. There are
-  no keyboard nudges outside edit mode, so none to hold. Its one place is General › Desktop icons (a toggle under the
-  icon size, [S-3590]); the menus' line ([S-12951]) is a command that flips it. Tests `DesktopGridTests.S12950_` (the
-  regression: a locked widget's drag moved it), `SettingsMenuTests.S12950_`, `ShellSettingsTests.S12950_`.
-- **[S-12951]** **The Lock widgets line** stands right under **Edit mode** on the desktop's background menu
-  ([S-5548]), a desktop icon's menu ([S-5582]) and a widget card's menu (in edit mode its own, [S-1743]; outside it the
-  background menu's, which the card menu holds whole, [S-1758], [S-14321]), checked while
-  on; a click flips the setting (`ShellMenus.LockLine`, `DesktopMenuCommand.LockWidgets`, `FileCommand.LockWidgets`).
-  Not on edit mode's empty-surface menu, an action menu that holds no setting ([S-1744], [S-3590]). Tests
-  `ContextMenuTests.S12951_`, `DesktopCommandsTests`.
+- **[S-2008]** **A desktop icon moves without edit mode** (owner, 2026-11-15: "when dragging widgets it goes into full
+  edit mode, i dont want that, it should not actually go into edit mode but show the grid slightly around where i drag
+  the widget to"; for icons alone since 2026-12-25, [S-12950]): outside edit mode a left press on a desktop icon (Ctrl
+  or Shift may be held, they shaped the selection) that moves past the drag threshold ([S-1745]) **moves it**
+  (`CardGestures.MovesLocked`, `WidgetCard.LockedMove`): from where it was pressed, with the whole selection when it is
+  in it ([S-11879]), snapped to the grid and kept in reach as an edit-mode move is ([S-1584], [S-06], [S-6608]), handed
+  to another display's view where the pointer lets go there ([S-1591]), one undo step. **Edit mode stays off**: no bar,
+  no page, no handles, no full grid; the local grid shows round where the block lands ([S-11874]). A press that does not
+  move stays the icon's own click. Every other widget is moved, resized, set and added in edit mode (the Edit mode line,
+  the hotkey). Not in a debug render's preview. Tests `DesktopGridTests.S2008_` (the regression: the locked press starts
+  no edit-mode press, only the move).
+- **[S-12950]** **Widgets are locked outside edit mode** (owner, 2026-12-25: "locking widgets should not be a separate
+  thing anymore. the widgets should always be locked when not in edit mode. (except for the icon widgets)"): outside
+  edit mode only desktop icons (the `desktopItem` kind, both sources, [S-5600]; the icons in a fence too) are moved,
+  selected or deleted. Every other widget, a fence's card included, stays where it is: a press on it is its own click or
+  gesture whatever part it lands on, a drag from it moves nothing, and no gesture selects it. Edit mode holds nothing.
+  **One rule** (`WidgetLock`, Core): `IsIcon` says which widgets are the desktop's, `Holds(editMode, isIcon)` is asked
+  by the press (`CardGestures.MovesLocked`), the selection's keys (`DesktopPicks.KeyOf`) and Delete
+  (`DesktopDelete.Of`). It is no setting: there is no toggle, menu line or preference; a state file that still holds
+  `preferences.lockWidgets` loads with the key dropped, one repair line ([S-1050]). *(From 2026-11-17 to 2026-12-25 Lock
+  widgets was a setting, off by default, with a line in three menus.)* Tests `DesktopGridTests.S12950_`,
+  `FirstDragTests.S12950_`, `DesktopDeleteTests.S12950_`, `ContextMenuTests.S12950_`, `SettingsMenuTests.S12950_`,
+  `ShellSettingsTests.S12950_`; `--check first-drag` (every kind).
+- **[S-12951]** *(Retired 2026-12-25: the menus' Lock widgets line, gone with the setting, [S-12950].)*
 - **[S-12953]** **Locked widgets are not selected** (owner, 2026-11-19: "when the widgets are locked you should also not
-  be able to select them except for the desktop icons of course"): while Lock widgets is on, outside edit mode, a widget
-  card is **not in the desktop's one selection** ([S-11877]): no click, Ctrl/Shift+click ([S-11879]), band, Ctrl+A,
-  arrow or type-to-find reaches it, it draws no selection, and no move carries it (`DesktopPicks.KeyOf` gives it no
-  key, `DesktopPicks.PicksOnPress` refuses its press, `WidgetLock.Selectable`). A Ctrl/Shift press on it stays the
-  widget's own press. **Desktop icons stay the desktop's**, as Windows' own: free icons (both sources, [S-5600]) and
-  the items inside a fence ([S-13011]) are selected, opened, dragged and lassoed as ever. Decision: a fence is a widget
-  card here (its card is not selected or moved), its items are icons; a band over a locked desktop catches icons only.
-  Turning the lock on lets go of every card the selection held at once (the next layout drops keyless widgets,
-  `AppHost.SetLockWidgets`); icons stay selected. Edit mode keeps its own selection and selects everything. A widget
-  that is one button (`IWidgetButton`) arms its locked move through `CardGestures.MovesLocked` as every card does, so a
-  locked button never moves either (it armed itself before). Tests `DesktopGridTests.S12953_`.
-- **[S-12954]** **Several widgets outside edit mode; locked, icons by every gesture** (owner, 2026-11-19: "selecting
-  mutliple widgets in non edit mode is not possible anymore. only in locked mode it should not be possible." and "the
-  desktop icons should also be selectable in locked mode. make sure of that"): with Lock widgets **off**, outside edit
-  mode, widget cards and desktop icons are selected together in the one selection: Ctrl+click on cards and icons
-  ([S-11879]), Shift+click (the range in the desktop's order), the band over cards and icons ([S-5544]), Ctrl+A; the
-  selection moves as one block by any of its cards or icons. With Lock widgets **on**, cards are left out ([S-12953])
-  and the desktop icons (free, in a fence, both sources) keep **every** gesture: click, Ctrl+click, Shift+click, the
-  band, Ctrl+A, the arrows, type-to-find, and a drag of the selection carries them. A click on one icon of a selection
-  selects it alone on the release ([S-6621]), also while the icons are laid out again between the press and the release
-  (every repaint of the desk does; before, that relayout dropped the waiting press, so such a click kept the whole
-  selection, locked or not). Through the app's own wiring with real input: `--check desk-select <out.txt> --live
-  [--locked]` (Debug; a real host and surface, every gesture above, PASS or FAIL). Tests `DesktopGridTests.S12954_`,
-  `ItemSelectionTests.S6621_a_redraw_`.
-- **[S-13060]** **The first press moves, whatever is under it** (owner, 2026-11-19: "sometimes when i hover over a widget an
-  try to drag it it does not work on the first try. it feels like that this could be because it selects the underlying item
-  in the list. this should not happen. you should make tests for this and fix all of those and similar issues."): with Lock
-  widgets off, outside edit mode, a left press anywhere on a widget moved past the drag threshold moves the widget
-  ([S-2008]) on that first press, whatever part is under the pointer (`PressPart`, read by `WidgetPress.Part` from the
-  element pressed up to the card): a list row or tile (`ItemMark`, `WidgetItems`), a button or a toggle (`ButtonBase`,
-  `IWidgetButton`), a slider's or the seek bar's track, a chart, a text box at rest (the press itself focused it), the
-  card's ground; the first press after another app had the foreground too (the lease's foreground waits for the release,
-  [S-13017]). The card arms its move where every press is heard, handled ones too (`CardGestures.MovesLocked` with the
-  part, `PressGesture.CardMayMove`), and hears the moves a part handles; past the threshold it takes the pointer from the
-  part (a button forgets its press and never clicks) and takes back a focus the press gave (a button's, a text box's).
-  **Not the card's**: a slider's thumb and a toggle switch's knob (a thumb), a text being typed in (focused before the
-  press: a drag selects), ground or an item that took the press for a drag of its own (a fence's body and items,
-  [S-13003]), a view that drags its own content (`IWidgetOwnsDrags`), Lock widgets ([S-12950]). **One threshold**
-  (`PressGesture.DragThreshold`, 3 DIPs on either axis; `CardGestures.DragThreshold` is it) for the card and every part
-  that waits for its release. A press let go without moving is the part's click as ever; **a press that becomes a drag
-  never also selects, focuses, opens or toggles** what it pressed: a row is focused on the tap, never the press (the
-  details' lists, the removable drives); a button clicks on its release, which the drag takes; a slider's or the seek
-  bar's track never acts on the press but waits (`TrackPress`): a click jumps to where it was pressed, on the release
-  (`SliderTrack.ValueAt`, where WinUI's slider puts it), a drag is the card's move, and one the card did not take (Lock
-  widgets, a preview) follows the pointer as a track always did (`TrackSlider`, the family's one slider, now playing's seek slider too).
-  Before, the card armed its move only on a press no part took (or a widget that is one button) and heard only the moves
-  no part took: a press on a button of any other widget (the stopwatch's, the music's, a list's tool line, the notes'), on
-  a slider's track (which also set the volume), on a text box or on the seek bar never moved it. Tests
-  `FirstDragTests.S13060_`; `--check first-drag <out.txt> [--locked] [--kinds a,b]` (Debug) presses every kind's row,
-  button, track, thumb, text box, chart and empty spot through the card's own press, move and release on a real host and
-  surface, PASS or FAIL per kind and spot (posted mouse messages reach no XAML event: WinUI reads pointer messages; what a
-  part does with a press is read from its type, as WinUI's controls route it). Real input: **not confirmed on a live
-  desktop**.
+  be able to select them except for the desktop icons of course"): outside edit mode a widget card is **not in the
+  desktop's one selection** ([S-11877]): no click, Ctrl/Shift+click, band, Ctrl+A, arrow or type-to-find reaches it, it
+  draws no selection, and no move carries it (`DesktopPicks.KeyOf` gives it no key). A fence is a widget here, its items are
+  icons ([S-13011]); a band catches icons only. Edit mode keeps its own selection and selects everything. Tests
+  `DesktopGridTests.S12954_`.
+- **[S-12954]** **Icons are selected by every gesture** (owner, 2026-11-19: "the desktop icons should also be selectable in
+  locked mode. make sure of that"): outside edit mode the desktop icons (free, in a fence, both sources) have click,
+  Ctrl+click, Shift+click (the range in the desktop's order), the band, Ctrl+A, the arrows and type-to-find, and a drag of
+  the selection carries them. A click on one icon of a selection selects it alone on the release ([S-6621]), also while the
+  icons are laid out again between the press and the release (every repaint of the desk does; before, that relayout
+  dropped the waiting press, so such a click kept the whole selection). Through the app's own wiring: `--check desk-select
+  <out.txt>`, with real input `--live` (Debug; a real host and surface, every gesture above, PASS or FAIL). Tests
+  `DesktopGridTests.S12954_`, `ItemSelectionTests.S6621_a_redraw_`.
+- **[S-13060]** **The first press moves an icon; a widget's press is its own** (owner, 2026-11-19: "sometimes when i hover
+  over a widget an try to drag it it does not work on the first try"; for icons alone since 2026-12-25, [S-12950]): outside
+  edit mode a left press on a desktop icon moved past the drag threshold moves it ([S-2008]) on that first press, also the
+  first one after another app had the foreground (the lease's foreground waits for the release, [S-13017]); a press in its
+  open rename box is the text's (`CardGestures.MovesLocked`). On any other widget no press moves the card, whatever part
+  it lands on. **One threshold** (`PressGesture.DragThreshold`, 3 DIPs on either axis; `CardGestures.DragThreshold` is it)
+  for the card and every part that waits for its release. A row is focused on the tap, never the press (the details'
+  lists, the removable drives); a slider's or the seek bar's track does not act on the press (`TrackPress`): a click jumps
+  to where it was pressed, on the release (`SliderTrack.ValueAt`, where WinUI's slider puts it), and a drag follows the
+  pointer from the threshold on (`TrackSlider`, the family's one slider, now playing's seek slider too). *(Until
+  2026-12-25 a drag from any part of a widget moved the widget.)* Tests `FirstDragTests.S13060_`; `--check first-drag
+  <out.txt> [--kinds a,b]` (Debug) presses every kind's row, button, track, thumb, text box, chart and empty spot through
+  the card's own press, move and release on a real host and surface: an icon moves, every other widget stays, PASS or FAIL
+  per kind and spot (posted mouse messages reach no XAML event). Real input: **not confirmed on a live desktop**.
 - **[S-11874]** **The local grid** (`LocalGrid`, Core; `LocalGridOverlay`): while a block moves on the locked
   desktop the grid's lines are drawn **only round the box it lands in**, their strength falling with their place
   round it ([S-11886]: a rectangle grown evenly out of the box) to nothing at `LocalGrid.RadiusCells` (6 cells) past it, on
@@ -16473,7 +16387,7 @@ card: its items open, each by its own click ([S-2005]).
   to one another, [S-2457]); the local grid and the border marks ([S-11874], [S-11881]) change with them, or when the
   hand-off preview comes or goes. The drop: one store of the rects, one join pass, one undo step. `--check drag-bench <out.txt>` (Debug)
   times each stage (`DragProfile`) over a 120-frame pointer path on a real surface of 21 widgets (joined rows, icons),
-  locked and edit mode, solid and Liquid glass. Tests `DragPipelineTests.S11890_`.
+  an icon on the locked desktop and widgets in edit mode, solid and Liquid glass. Tests `DragPipelineTests.S11890_`.
 - **[S-11891]** **The dragged cards stick to the grid** (owner, 2026-11-19: "now the items dont stick to the grid
   anymore when moving in the preview. they should always stick to the grid"; replaces the same day's glue to the
   pointer): while dragged a block is drawn at the one translation it lands at, the snapped move ([S-1584]: on the grid
@@ -16481,28 +16395,24 @@ card: its items open, each by its own click ([S-2005]).
   [S-11959] retired), stepping cell by cell; the local grid lights that
   box ([S-11874]; in edit mode the box alone over the whole grid), and the drop leaves it there. Tests
   `DragPipelineTests.S11891_`.
-- **[S-11881]** **A locked move shows the borders** (owner, 2026-11-15: "when moving the widgets around in non edit
-  mode it should show the borders too"): while a block moves on the locked desktop the moving cards show their
-  corner marks (edit mode's look, [S-31b], on the surface's marker plates; several selected cards moving show none of
-  their own, the selection's frame's four corners go with them, [S-14310]), and every other card near where it lands
+- **[S-11881]** **A move outside edit mode shows the borders** (owner, 2026-11-15: "when moving the widgets around in non edit
+  mode it should show the borders too"): while icons move on the locked desktop they show their
+  corner marks (edit mode's look, [S-31b], on the surface's marker plates), and every other card near where it lands
   shows its own at the local grid's strength where it comes nearest the target (`LocalGrid.Borders`: `Strength` at
   the point of its box nearest the target's centre, 1 where it touches it; past the fade none), so the neighbours'
   marks fade as the grid does (`WidgetCard.ShowMoveMarks`, `DesktopWindow.ShowMoveBorders`). Gone as the block
-  lands or the move becomes the shell's drag. A desktop icon draws them too ([S-11889]). Tests
-  `DesktopGridTests.S11881_`; `--render drag` draws it (`drag-move-*`: the clock moving, a card touching it at full
-  strength, one below it fainter, one past the fade without marks; `drag-groupmove-*`: a clock and a date moving, the
-  frame's corners round them).
+  lands or the move becomes the shell's drag. Tests
+  `DesktopGridTests.S11881_`; `--render drag` draws it (`drag-move-*`: an icon moving, the cards near where
+  it lands by their distance; `drag-groupmove-*`: several icons moving).
 - **[S-11889]** **Desktop icons show the corners where placing is going on** (owner, 2026-11-15: "the desktop
   icons should also show the corners"; 2026-11-16: "when highlighting a folder it should not show the corners"): an
   icon draws the same corner marks as a widget round its grid box (its cell, [S-11875]) and over its highlight in
   edit mode (selected and as a neighbour, [S-31b]) and in a locked move, moving and near where the block lands,
   fading with the local grid ([S-11881]); **hovered, selected or highlighted on the locked desktop it shows its
-  highlight alone** ([S-6627]), never the corners a selected card shows there ([S-11877]). One rule
+  highlight alone** ([S-6627]). One rule
   (`SelectionRules.MarksShown(editing, selected, moveAlpha, icon, framed)`: edit mode, a move's strength, or selected
   and not an icon; never one of a selection's frame of several, [S-14310], which an icon is only in edit mode). Tests
-  `GroupMarksTests.S11889_`; `--render drag` draws it (`drag-lasso-*`: the two selected icons in their highlight alone,
-  the selected card with its corners; `drag-group-*`: the icons outside the cards' frame; `drag-move-*`: an icon below
-  the landing, fainter).
+  `GroupMarksTests.S11889_`; `--render drag` draws it (`drag-lasso-*`: the selected icons in their highlight alone).
 - **[S-11878]** **When an icon's move leaves the desktop** (`DesktopDragOut.Starts`, Core): a move held by a desktop
   icon becomes the shell's drag of the selection ([S-5549]: XAML's item drag, from the icon, with the press still
   down) only when what it carries gives another target something (`DesktopCommands.Drag`'s files) and the pointer is

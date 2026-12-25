@@ -90,24 +90,6 @@ public static class DesktopItemKeys
     public static bool IsOwnId(string? itemId)
         => itemId is { Length: > 0 and <= 64 } && itemId.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_');
 
-    /// <summary>
-    /// [S-11877] The prefix of the selection key of a widget that is no desktop icon: the desktop's one
-    /// selection holds every widget on the locked desktop, a card under this key. An asterisk is in no
-    /// path and no shell name, and the word differs from <see cref="OwnPrefix"/>'s.
-    /// </summary>
-    public const string WidgetPrefix = "*widget:";
-
-    /// <summary>[S-11877] The selection key of the widget (not a desktop icon) with <paramref name="widgetId"/>.</summary>
-    public static string Widget(string widgetId)
-    {
-        ArgumentNullException.ThrowIfNull(widgetId);
-        return WidgetPrefix + widgetId;
-    }
-
-    /// <summary>[S-11877] The widget id a card's selection key names, or null for an icon's key.</summary>
-    public static string? WidgetOf(string? key)
-        => key is not null && key.StartsWith(WidgetPrefix, StringComparison.Ordinal) ? key[WidgetPrefix.Length..] : null;
-
     /// <summary>The key a config is selected under: a desktop item's own key, else its own icon's.</summary>
     public static string Of(Themia.Core.Model.IDesktopItemConfig config)
     {

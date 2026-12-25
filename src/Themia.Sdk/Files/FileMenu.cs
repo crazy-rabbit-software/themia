@@ -66,9 +66,6 @@ public enum FileCommand
     /// <summary>[S-65] "Edit mode" (unchecked here): edit mode on, from a desktop icon's menu.</summary>
     EditMode,
 
-    /// <summary>[S-12951] "Lock widgets" from a desktop icon's menu, checked while on ([S-12950]).</summary>
-    LockWidgets,
-
     /// <summary>[S-5527] "Hide from this view": desktop items' icons off the view they stand on; the files stay.</summary>
     HideFromView,
 

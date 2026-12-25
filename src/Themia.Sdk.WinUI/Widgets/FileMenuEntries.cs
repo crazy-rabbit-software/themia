@@ -58,7 +58,7 @@ public static class FileMenuEntries
             text,
             submenu ? null : () => target.Run(command),
             Danger: command == FileCommand.Delete,
-            // [S-65] [S-12951] Edit mode and Lock widgets are toggle lines, as Windows' View toggles: the line says its state.
+            // [S-65] Edit mode is a toggle line, as Windows' View toggles: the line says its state.
             Checked: line.Checked,
             Disabled: !line.Enabled,
             Children: submenu ? target.Children(command) : null,
@@ -94,7 +94,6 @@ public static class FileMenuEntries
         FileCommand.Eject => (Glyphs.Usb, Str.Drives_Eject.Text()),
         FileCommand.RemoveFromDesktop => (Glyphs.Delete, Str.Desktop_Thing_Remove.Text()),
         FileCommand.EditMode => (Glyphs.Edit, Str.Shell_Menu_EditMode.Text()),
-        FileCommand.LockWidgets => (Glyphs.Lock, Str.Shell_Menu_LockWidgets.Text()),
         FileCommand.HideFromView => (Glyphs.Hide, Str.Desktop_HideFromView.Text()),
         FileCommand.CreateFence => (Glyphs.Group, Str.Desktop_Fence_FromSelection.Text()),
         FileCommand.ShowMoreOptions => (Glyphs.OpenExternal, Str.WidgetsB_Folder_MoreOptions.Text()),

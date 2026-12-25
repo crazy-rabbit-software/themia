@@ -143,10 +143,10 @@ internal static partial class UiBench
 
             Click(root, "page:" + SettingsPageId.Appearance);
 
-            // A setting changed on a page that lays no card out again: Lock widgets on General, on and off ([S-3531]: the page shows it).
+            // A setting changed on a page that lays no card out again: pause during full-screen apps on General, on and off ([S-3531]: the page shows it).
             Click(root, "page:" + SettingsPageId.General);
             await probe.Settle().ConfigureAwait(true);
-            await probe.Pair("General: toggle Lock widgets", "General: toggle it back", () => Toggle(root, SettingsMenu.Keys.LockWidgets), () => Toggle(root, SettingsMenu.Keys.LockWidgets), repeat, Say).ConfigureAwait(true);
+            await probe.Pair("General: toggle a setting", "General: toggle it back", () => Toggle(root, SettingsMenu.Keys.GameMode), () => Toggle(root, SettingsMenu.Keys.GameMode), repeat, Say).ConfigureAwait(true);
             Click(root, "page:" + SettingsPageId.General);
             await probe.Settle().ConfigureAwait(true);
 

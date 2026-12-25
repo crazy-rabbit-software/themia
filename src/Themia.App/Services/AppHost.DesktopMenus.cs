@@ -43,7 +43,7 @@ internal sealed partial class AppHost
     private DeskMenuFacts DeskFacts(IReadOnlyList<DeskIcon> icons)
     {
         var bin = HostRecycleBin.Instance;
-        return new DeskMenuFacts(RecycleBinState.CanEmpty(bin.Current, bin.Emptying), HostAppLayouts.Instance.CanEdit, HostFileClipboard.Instance.HasFiles, State.Preferences.LockWidgets,
+        return new DeskMenuFacts(RecycleBinState.CanEmpty(bin.Current, bin.Emptying), HostAppLayouts.Instance.CanEdit, HostFileClipboard.Instance.HasFiles,
             CanEject: icons is [{ Kind: DeskIconKind.OwnDrive } drive] && DeskThings.CanEject(drive.Value, AppServices.Drives.Drives));
     }
 
@@ -199,9 +199,6 @@ internal sealed partial class AppHost
             case FileCommand.EditMode:
                 SetEditMode(true);
                 break;
-            case FileCommand.LockWidgets:
-                SetLockWidgets(!State.Preferences.LockWidgets);
-                break;
             case FileCommand.HideFromView:
                 HideDesktopIcons(icons);
                 break;
@@ -237,20 +234,14 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-5545] [S-5582] Alt+Enter and the menu's Properties: with an own icon focused, that icon's page; [S-15832] with a
-    /// widget card focused, its settings (its page, or the page of several); else the shell's Properties of the selected
-    /// desktop items.
+    /// [S-5545] [S-5582] Alt+Enter and the menu's Properties: with an own icon focused, that icon's page; else the
+    /// shell's Properties of the selected desktop items.
     /// </summary>
     private void ShowSelectionProperties()
     {
         if (DeskIconOf(_desk.Focus) is { Own: true } own)
         {
             ShowIconProperties(own.Key);
-        }
-        else if (DeskIconOf(_desk.Focus) is null && DeskPlace(_desk.Focus) is { } card)
-        {
-            // [S-15832] A widget card focused: its settings, as its menu's Widget settings.
-            card.Surface.RequestSettingsFor(card.Widget);
         }
         else if (DeskIcons(_desk.Selected).Where(icon => !icon.Own).Select(icon => icon.Value).ToList() is { Count: > 0 } items)
         {
@@ -399,58 +390,31 @@ internal sealed partial class AppHost
     }
 
     /// <summary>
-    /// [S-14321] A widget card's menu opens outside edit mode on <paramref name="surface"/>: the card joins the desktop's one
-    /// selection as a right-click on an icon does (a selection that holds it is kept, [S-5540]; a card Lock widgets holds is
-    /// in none, [S-12953]), and the desktop takes the keys as a right-click on empty desktop does ([S-5550]). So the menu opens
-    /// on the foreground surface, as the desktop's own menus do, and the keys reach it; before, a card whose view takes no
-    /// keys left the surface in the background (its press ends the desktop's hold of the keys), and its menu opened on an
-    /// inactive window, unlike the desktop's.
+    /// [S-14321] A widget card's menu opens outside edit mode on <paramref name="surface"/>: the desktop takes the keys as a
+    /// right-click on empty desktop does ([S-5550]), so the menu opens on the foreground surface, as the desktop's own menus
+    /// do, and the keys reach it; before, a card whose view takes no keys left the surface in the background (its press ends
+    /// the desktop's hold of the keys), and its menu opened on an inactive window, unlike the desktop's. The card is in no
+    /// selection ([S-12953]): the icons' stays as it is.
     /// </summary>
-    public void CardMenuOpening(DesktopWindow surface, WidgetInstance widget)
+    public void CardMenuOpening(DesktopWindow surface)
     {
         FinishRename();
         _landings.ClearOpen();
         GestureOn(surface);
         LayoutDesk();
-        if (DeskKey(widget) is { } key)
-        {
-            _desk.Context(key);
-        }
-
         DesktopTakeKeys(surface);
         _deskActive = true;
         RepaintDesk();
     }
 
-    /// <summary>[S-15833] How many things (icons and cards) the desktop's one selection holds now: the card menu's row is for one widget or for all of them.</summary>
-    public int DeskSelectedCount => _desk.Selected.Count;
-
     /// <summary>
-    /// [S-15832] A widget's settings from the locked desktop (the card menu's Widget settings, Alt+Enter on a focused card):
-    /// edit mode on, and the widget selected (its page opens as a new selection's does, [S-2343]); with the widget one of
-    /// several the desktop's selection holds on <paramref name="surface"/>, all of those (the page of several, [S-11754]).
+    /// [S-15832] A widget's settings from outside edit mode (the card menu's Widget settings): edit mode on, and the widget
+    /// selected (its page opens as a new selection's does, [S-2343]).
     /// </summary>
     public void ShowWidgetSettings(DesktopWindow surface, WidgetInstance widget)
     {
-        LayoutDesk();
-        var picked = _desk.Selected
-            .Select(DeskPlace)
-            .OfType<(DesktopWindow Surface, WidgetInstance Widget)>()
-            .Where(place => ReferenceEquals(place.Surface, surface))
-            .Select(place => place.Widget.Id)
-            .Distinct(StringComparer.Ordinal)
-            .ToList();
-        List<string> ids = picked.Contains(widget.Id, StringComparer.Ordinal) ? picked : [widget.Id];
-
         SetEditMode(true);
-        SelectMany(surface.CurrentViewId, ids);
-    }
-
-    /// <summary>[S-14321] How the card menu's Delete line reads outside edit mode: what Del would do to the desktop's one selection now.</summary>
-    public (DeleteWords Words, int Count) DeskDeleteLine()
-    {
-        var removal = DeskRemovalNow();
-        return (DesktopDelete.Words(removal), removal.Widgets.Count);
+        SelectMany(surface.CurrentViewId, [widget.Id]);
     }
 
     /// <summary>
@@ -515,8 +479,6 @@ internal sealed partial class AppHost
                 DesktopMenuCommand.OpenInTerminal => new(Glyphs.Terminal, Str.Desktop_Menu_OpenInTerminal.Text(), Run, IconFile: ShellFileOps.TerminalAppItem),
                 // [S-65] Edit mode, a toggle line as Windows' View toggles: unchecked, the desktop being locked.
                 DesktopMenuCommand.EditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), Run, Checked: false),
-                // [S-12951] Lock widgets, checked while on.
-                DesktopMenuCommand.LockWidgets => new(Glyphs.Lock, Str.Shell_Menu_LockWidgets.Text(), Run, Checked: line.Checked),
                 DesktopMenuCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), Run),
                 DesktopMenuCommand.ShowMoreOptions => new(Glyphs.OpenExternal, Str.WidgetsB_Folder_MoreOptions.Text(), Run, Shortcut: KeyChord.Shift(ChordKey.F10)),
 
@@ -622,9 +584,6 @@ internal sealed partial class AppHost
                 break;
             case DesktopMenuCommand.EditMode:
                 SetEditMode(true);
-                break;
-            case DesktopMenuCommand.LockWidgets:
-                SetLockWidgets(!State.Preferences.LockWidgets);
                 break;
             case DesktopMenuCommand.AddWidget:
                 // [S-5551] Edit mode on, then the add page under that display's bar ([S-11707]).
@@ -738,22 +697,6 @@ internal sealed partial class AppHost
         // [S-5540] The menu stands at the focused icon where the user is: its box and its surface on the display of the last gesture.
         if (_desk.Selected.Count > 0 && _desk.PlaceOf(_desk.Focus) is { } box)
         {
-            // [S-14321] A widget card focused: its own menu at it (the widget's lines, Delete, the desktop's menu); Shift+F10 the
-            // desktop's classic menu, which is its Show more options.
-            if (DeskIconOf(box.Key) is null && DeskPlace(box.Key) is { } held && held.Surface.CardFor(held.Widget.Id) is { } card)
-            {
-                if (classic)
-                {
-                    DesktopBackgroundMenu(held.Surface, held.Surface.CentreOf(card), classic: true);
-                }
-                else if (!held.Surface.OpenCardMenu(card, null))
-                {
-                    Log.Warn(Scope, "a widget's menu did not open from the keys");
-                }
-
-                return;
-            }
-
             var on = DeskPlace(box.Key)?.Surface ?? surface;
             ShowDeskMenu((int)box.CenterX, (int)box.CenterY, on.Hwnd, classic);
             return;

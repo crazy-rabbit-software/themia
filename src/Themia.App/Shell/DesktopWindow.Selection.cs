@@ -19,7 +19,7 @@ namespace Themia.App.Shell;
 /// [S-1580]..[S-1586], [S-1591] Multi-select on this display: the rubber band, Ctrl+A, and dragging
 /// the whole selection as one block — clamped and snapped together, and handed to another display
 /// together. [S-2008] [S-11879] The same move on the locked desktop, where the selection is the desktop's
-/// one (icons and cards, <see cref="Themia.Core.Desktop.DesktopPicks"/>) and the local grid shows where
+/// one (icons alone, <see cref="Themia.Core.Desktop.DesktopPicks"/>) and the local grid shows where
 /// the block lands ([S-11874]).
 /// </summary>
 internal sealed partial class DesktopWindow
@@ -93,10 +93,7 @@ internal sealed partial class DesktopWindow
     /// </summary>
     internal bool Draws(string widgetId) => CardFor(widgetId) is not { } card || (card.Visibility == Visibility.Visible && card.IsShown(EditMode));
 
-    /// <summary>
-    /// [S-11877] The desktop's one selection changed: every card on the locked desktop draws whether it is in it;
-    /// [S-14310] several cards selected here, the frame's corners round them instead of theirs.
-    /// </summary>
+    /// <summary>[S-11877] The desktop's one selection changed: every icon draws whether it is in it.</summary>
     internal void RepaintDeskSelection()
     {
         if (_closed || EditMode)
@@ -108,8 +105,6 @@ internal sealed partial class DesktopWindow
         {
             card.ApplySelection();
         }
-
-        SyncFrame();
     }
 
     /// <summary>The ids of the cards on this surface that are collapsed, so draw nothing.</summary>
@@ -124,8 +119,8 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-1584] A move starts on <paramref name="card"/>: it moves, and so does every other selected
     /// widget on this display. A card outside the selection moves alone (pressing it
-    /// selected it alone). [S-11879] On the locked desktop the selection is the desktop's one: a held card
-    /// in it carries every selected icon and card of this display's view.
+    /// selected it alone). [S-11879] Outside edit mode an icon alone starts one ([S-12950]), and
+    /// carries every selected icon of this display's view when it is selected.
     /// </summary>
     public void BeginMove(WidgetCard card)
     {

@@ -181,7 +181,7 @@ public sealed class ContextMenuTests
         var list = split.List.Where(i => i >= 0).Select(i => items[i].Command).ToList();
 
         Assert.Equal(
-            [ShellCommand.WidgetActions, ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.ToggleEditMode, ShellCommand.ToggleLockWidgets],
+            [ShellCommand.WidgetActions, ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.ToggleEditMode],
             list);
     }
 
@@ -196,8 +196,8 @@ public sealed class ContextMenuTests
     [Fact]
     public void S1758_outside_edit_mode_the_card_menu_has_no_editing_commands()
     {
-        // User report 2026-10-17: Cut and Copy on a widget outside edit mode did nothing visible. [S-14321] Its Delete is the
-        // desktop's (DeleteOnDesktop), not edit mode's.
+        // User report 2026-10-17: Cut and Copy on a widget outside edit mode did nothing visible. [S-12950] No Delete either:
+        // the widget is held outside edit mode.
         foreach (var paste in new[] { false, true })
         {
             var items = ShellMenus.ForCard(Card(edit: false, paste: paste, count: 3));
@@ -206,41 +206,39 @@ public sealed class ContextMenuTests
     }
 
     [Fact]
-    public void S14321_outside_edit_mode_the_card_menu_is_the_widgets_lines_delete_then_the_desktop_menu()
+    public void S14321_outside_edit_mode_the_card_menu_is_the_widgets_lines_then_the_desktop_menu()
     {
         // Owner, 2026-11-20, asked what "extended" holds: "Widget + desktop menu".
         var items = ShellMenus.ForCard(Card(edit: false));
 
-        // [S-15832] Widget settings and [S-15831] Delete stand among the widget's own lines (the row takes them, below).
+        // [S-15832] Widget settings stands among the widget's own lines (the row takes it beside a Refresh, below).
         Assert.Equal(
-            [ShellCommand.WidgetActions, ShellCommand.WidgetSettings, ShellCommand.DeleteOnDesktop, ShellCommand.Separator, ShellCommand.DesktopMenu],
+            [ShellCommand.WidgetActions, ShellCommand.WidgetSettings, ShellCommand.Separator, ShellCommand.DesktopMenu],
             Commands(items));
     }
 
     [Fact]
-    public void S14321_with_lock_widgets_on_the_card_menu_has_no_delete()
-    {
-        var items = ShellMenus.ForCard(Card(edit: false) with { WidgetsLocked = true });
-
-        Assert.Equal([ShellCommand.WidgetActions, ShellCommand.WidgetSettings, ShellCommand.Separator, ShellCommand.DesktopMenu], Commands(items));
-    }
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void S14321_edit_mode_lock_widgets_and_add_widget_appear_once_the_desktop_menus(bool locked)
+    public void S14321_edit_mode_and_add_widget_appear_once_the_desktop_menus()
     {
         // The card's own part holds none of them; the desktop's background menu, which follows whole, holds each once.
-        var card = ShellMenus.ForCard(Card(edit: false) with { WidgetsLocked = locked });
-        Assert.DoesNotContain(card, i => i.Command is ShellCommand.ToggleEditMode or ShellCommand.ToggleLockWidgets or ShellCommand.AddWidget);
+        var card = ShellMenus.ForCard(Card(edit: false));
+        Assert.DoesNotContain(card, i => i.Command is ShellCommand.ToggleEditMode or ShellCommand.AddWidget);
 
-        var desktop = Desktop.DesktopBackground.Menu(new(ClipboardHasFiles: true, HasTerminal: true, WidgetsLocked: locked));
-        foreach (var command in new[] { Desktop.DesktopMenuCommand.EditMode, Desktop.DesktopMenuCommand.LockWidgets, Desktop.DesktopMenuCommand.AddWidget })
+        var desktop = Desktop.DesktopBackground.Menu(new(ClipboardHasFiles: true, HasTerminal: true));
+        foreach (var command in new[] { Desktop.DesktopMenuCommand.EditMode, Desktop.DesktopMenuCommand.AddWidget })
         {
             Assert.Single(desktop, l => l.Command == command);
         }
 
         Assert.Single(card, i => i.Command == ShellCommand.DesktopMenu);
+    }
+
+    [Fact]
+    public void S12950_no_menu_has_a_lock_widgets_line()
+    {
+        Assert.DoesNotContain(Enum.GetNames<ShellCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
+        Assert.DoesNotContain(Enum.GetNames<Desktop.DesktopMenuCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
+        Assert.DoesNotContain(Enum.GetNames<Themia.Core.Widgets.FileCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -277,13 +275,13 @@ public sealed class ContextMenuTests
     }
 
     [Fact]
-    public void S15830_a_widget_that_refreshes_has_refresh_settings_and_delete_in_its_row()
+    public void S15830_a_widget_that_refreshes_has_refresh_and_settings_in_its_row()
     {
         // Owner, 2026-11-21: "add a top row for the right click menus on the widgets ... for example for the delete button or
         // the refresh button".
         var facts = Card(edit: false, refresh: true);
 
-        Assert.Equal([ShellCommand.Refresh, ShellCommand.WidgetSettings, ShellCommand.DeleteOnDesktop], Row(facts));
+        Assert.Equal([ShellCommand.Refresh, ShellCommand.WidgetSettings], Row(facts));
 
         // Each once: none of them stays a line too; the view's other commands and the desktop's menu are the list.
         Assert.Equal([ShellCommand.WidgetActions, ShellCommand.DesktopMenu], List(facts));
@@ -295,7 +293,6 @@ public sealed class ContextMenuTests
         var items = ShellMenus.ForCard(Card(edit: false, refresh: true));
         Assert.Equal(QuickCommand.Refresh, items.Single(i => i.Command == ShellCommand.Refresh).Quick);
         Assert.Equal(QuickCommand.Settings, items.Single(i => i.Command == ShellCommand.WidgetSettings).Quick);
-        Assert.Equal(QuickCommand.Delete, items.Single(i => i.Command == ShellCommand.DeleteOnDesktop).Quick);
 
         // Refresh before Settings before Delete, whatever order a caller lists them in.
         var split = ContextMenuLayout.Split([Q(QuickCommand.Delete), Q(QuickCommand.Refresh), Q(QuickCommand.Settings)]);
@@ -303,34 +300,12 @@ public sealed class ContextMenuTests
     }
 
     [Fact]
-    public void S15831_a_widget_without_refresh_has_settings_and_delete_in_its_row()
+    public void S15831_a_widget_without_refresh_has_no_row_its_settings_a_labelled_line()
     {
-        Assert.Equal([ShellCommand.WidgetSettings, ShellCommand.DeleteOnDesktop], Row(Card(edit: false)));
-        Assert.DoesNotContain(ShellCommand.Refresh, Commands(ShellMenus.ForCard(Card(edit: false))));
-    }
-
-    [Fact]
-    public void S15831_with_lock_widgets_on_the_row_loses_delete_and_one_command_left_is_no_row()
-    {
-        // Refresh and Settings are still two: a row.
-        Assert.Equal([ShellCommand.Refresh, ShellCommand.WidgetSettings], Row(Card(edit: false, refresh: true) with { WidgetsLocked = true }));
-
-        // Settings alone is a labelled line ([S-1741]): no row, never an empty one.
-        var locked = Card(edit: false) with { WidgetsLocked = true };
-        Assert.Empty(Row(locked));
-        Assert.Contains(ShellCommand.WidgetSettings, List(locked));
-    }
-
-    [Fact]
-    public void S15833_several_selected_the_row_holds_what_acts_on_all_and_refresh_stays_a_line()
-    {
-        // Settings is the page of several, Delete deletes them all; the clicked widget's Refresh is its own, a line among its commands.
-        var many = Card(edit: false, count: 3, refresh: true);
-
-        Assert.Equal([ShellCommand.WidgetSettings, ShellCommand.DeleteOnDesktop], Row(many));
-        Assert.DoesNotContain(ShellCommand.Refresh, Commands(ShellMenus.ForCard(many)));
-        Assert.False(ShellMenus.RefreshInRow(many));
-        Assert.True(ShellMenus.RefreshInRow(Card(edit: false, refresh: true)));
+        // One command is no row ([S-1741]), never an empty one.
+        var facts = Card(edit: false);
+        Assert.Empty(Row(facts));
+        Assert.Equal([ShellCommand.WidgetActions, ShellCommand.WidgetSettings, ShellCommand.DesktopMenu], List(facts));
     }
 
     [Fact]
@@ -406,30 +381,6 @@ public sealed class ContextMenuTests
     [InlineData(double.NaN, 0, true)]
     public void S1745_travel_past_three_dips_on_either_axis_is_a_drag(double dx, double dy, bool travelled)
         => Assert.Equal(travelled, CardGestures.Travelled(dx, dy));
-
-    // ---- [S-12951] Lock widgets ----------------------------------------------------------------------
-
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public void S12951_lock_widgets_stands_under_edit_mode_on_the_card_menus_checked_while_on(bool locked)
-    {
-        // Edit mode's card menu holds its own line; [S-14321] outside edit mode the card menu holds the desktop's whole, and its line.
-        var items = ShellMenus.ForCard(Card(edit: true) with { WidgetsLocked = locked });
-        var commands = Commands(items);
-        var at = commands.IndexOf(ShellCommand.ToggleLockWidgets);
-        Assert.Equal(ShellCommand.ToggleEditMode, commands[at - 1]);
-        Assert.Equal(locked, items[at].Checked);
-        Assert.Null(items[at].Quick);
-        Assert.Contains(ShellCommand.DesktopMenu, Commands(ShellMenus.ForCard(Card(edit: false) with { WidgetsLocked = locked })));
-
-        // The desktop's background menu ([S-5548]) and a desktop icon's ([S-5582]): the same line under Edit mode.
-        var background = Desktop.DesktopBackground.Menu(new(ClipboardHasFiles: false, HasTerminal: false, WidgetsLocked: locked));
-        var line = background.Single(l => l.Command == Desktop.DesktopMenuCommand.LockWidgets);
-        Assert.Equal(locked, line.Checked);
-        Assert.Equal(Desktop.DesktopMenuCommand.EditMode, background[background.ToList().IndexOf(line) - 1].Command);
-        Assert.False(Desktop.DesktopBackgroundFacts.Of(Model.AppState.CreateDefault(), false, false).WidgetsLocked);
-    }
 
     // ---- [S-12952] one leading column ------------------------------------------------------------------
 

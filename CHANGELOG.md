@@ -58,6 +58,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- Widgets always stay where they are outside edit mode; only desktop icons can be moved, selected and deleted there. The Lock widgets setting is gone.
 - The empty part of a gauge or progress bar is plain; its sections get their colour only when the value reaches them.
 - The clock's seconds are switched on the Layout tab itself, no longer inside Details.
 - Stocks and exchange rates look like the system widgets: the price and the change in the title bar, the graph below as candlesticks, bars, an area or a line.

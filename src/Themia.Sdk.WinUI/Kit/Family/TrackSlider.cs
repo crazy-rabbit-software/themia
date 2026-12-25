@@ -10,13 +10,11 @@ namespace Themia.Sdk.WinUI.Kit;
 /// <summary>
 /// [S-13060] The family's slider (<see cref="ControlsBlock.RailSlider"/>): a press on its track, outside the thumb, does
 /// not set the value on the press, as WinUI's slider does (its <c>SliderContainer</c> handler jumps the thumb there and
-/// captures the pointer), so a press that becomes the card's move never also set the volume on its way. The press waits
-/// (<see cref="TrackPress"/>): let go without moving, the value jumps to where it was pressed, on the release, where
-/// WinUI would have put it (<see cref="SliderTrack.ValueAt"/>); moved past the threshold, the card takes it; still held
-/// after that (Lock widgets, a preview: nothing took it), the track follows the pointer as ever. The thumb is the slider's
-/// own drag. Our handlers stand on the template's container before the slider's own (they are added first), and mark the
-/// track's press handled so the slider's own never runs for it; the container holds the pointer for the release, and
-/// gives it up when the card takes it for the move.
+/// captures the pointer). The press waits (<see cref="TrackPress"/>): let go without moving, the value jumps to where it was
+/// pressed, on the release, where WinUI would have put it (<see cref="SliderTrack.ValueAt"/>); moved past the threshold, the
+/// track follows the pointer. The thumb is the slider's own drag. Our handlers stand on the template's container before the
+/// slider's own (they are added first), and mark the track's press handled so the slider's own never runs for it; the
+/// container holds the pointer for the release.
 /// </summary>
 public sealed partial class TrackSlider : Slider
 {
@@ -70,7 +68,7 @@ public sealed partial class TrackSlider : Slider
         _press.Press(point.Position.X, point.Position.Y);
         e.Handled = true;
 
-        // ignore: without the capture the release still comes here when nothing moved; a move is the card's either way
+        // ignore: without the capture the release still comes here while the pointer is over the track
         _ = _container.CapturePointer(e.Pointer);
     }
 
@@ -112,7 +110,7 @@ public sealed partial class TrackSlider : Slider
         e.Handled = true;
     }
 
-    /// <summary>The card took the pointer for its move (or the window went): the press does nothing.</summary>
+    /// <summary>The window went: the press does nothing.</summary>
     private void OnTrackLost(object sender, PointerRoutedEventArgs e) => _press.Lost();
 
     private double ValueAt(FrameworkElement track, double x, double y)

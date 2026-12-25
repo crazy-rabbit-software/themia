@@ -45,13 +45,13 @@ internal sealed partial class DesktopWindow
 
     /// <summary>
     /// [S-2460] [S-14310] The cards the selection's frame goes round on this display now, in the view's order
-    /// (<see cref="SelectionRules.Framed{T}"/>): of the cards drawn here, the selected ones (edit mode: its selection's,
-    /// every widget; the locked desktop: the desktop's one selection's cards, never an icon); none when fewer than two are,
-    /// nor while a widget is placed.
+    /// (<see cref="SelectionRules.Framed{T}"/>): of the cards drawn here, the selected ones; none when fewer than two are, nor
+    /// while a widget is placed, nor outside edit mode, where icons alone are selected and their highlight is their mark
+    /// ([S-11889]).
     /// </summary>
     private List<WidgetCard> FrameMembers()
     {
-        if (_closed || !Metrics.IsUsable || _host.Placing is not null)
+        if (_closed || !EditMode || !Metrics.IsUsable || _host.Placing is not null)
         {
             return [];
         }
@@ -61,11 +61,10 @@ internal sealed partial class DesktopWindow
             return session.Cards.ConvertAll(c => c.Card);
         }
 
-        var editing = EditMode;
-        var ofThisView = !editing || string.Equals(_host.Selection.ViewId, ViewForThisMonitor(_host.State).Id, StringComparison.Ordinal);
+        var ofThisView = string.Equals(_host.Selection.ViewId, ViewForThisMonitor(_host.State).Id, StringComparison.Ordinal);
         return SelectionRules.Framed(
-            editing,
-            _cards.Where(c => c.Visibility == Visibility.Visible && c.IsShown(editing))
+            editing: true,
+            _cards.Where(c => c.Visibility == Visibility.Visible && c.IsShown(editMode: true))
                 .Select(c => (c, ofThisView && IsSelected(c), c.View is IDesktopIconView)));
     }
 
@@ -74,8 +73,8 @@ internal sealed partial class DesktopWindow
 
     /// <summary>
     /// [S-2460] The frame round the selection as it stands now: round two or more selected cards of this display
-    /// (<see cref="FrameMembers"/>), where they are drawn (a move's or a resize's step included); in edit mode its hairline,
-    /// markers and grips, [S-14310] on the locked desktop its four corners alone. A card that joins or leaves the frame
+    /// (<see cref="FrameMembers"/>), where they are drawn (a move's or a resize's step included): its hairline, markers and
+    /// grips. A card that joins or leaves the frame
     /// draws its own marks again, so a card alone selected loses them as a second is added and gets them back as one goes.
     /// </summary>
     private void SyncFrame()
@@ -106,9 +105,8 @@ internal sealed partial class DesktopWindow
         }
 
         var box = GridGeometry.PaintedCell(BlockGeometry.Bounds([.. cards.Select(c => c.LiveRect)]), Metrics, RasterScale);
-        var editing = EditMode;
-        var (width, height) = editing ? BlockResize.Free([.. cards.Select(c => c.Limits)], cards.Count) : (false, false);
-        _markerLayer.Frame.Show(box, RasterScale, width, height, cornersOnly: !editing);
+        var (width, height) = BlockResize.Free([.. cards.Select(c => c.Limits)], cards.Count);
+        _markerLayer.Frame.Show(box, RasterScale, width, height, cornersOnly: false);
     }
 
     /// <summary>[S-2460] A grip of the frame pressed: the selection's resize as a block starts.</summary>

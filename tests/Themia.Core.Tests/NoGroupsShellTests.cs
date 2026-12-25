@@ -27,7 +27,7 @@ public sealed class NoGroupsShellTests
         Assert.DoesNotContain(Enum.GetNames<ShellCommand>(), n => n.Contains("Group", StringComparison.Ordinal));
         Assert.Equal(
             [ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Delete, ShellCommand.WidgetActions, ShellCommand.Separator,
-             ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.Separator, ShellCommand.ToggleEditMode, ShellCommand.ToggleLockWidgets],
+             ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.Separator, ShellCommand.ToggleEditMode],
             ShellMenus.ForCard(facts).Select(i => i.Command));
     }
 

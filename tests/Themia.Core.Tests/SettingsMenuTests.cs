@@ -220,7 +220,7 @@ public sealed partial class SettingsMenuTests
 
         var host = new FakeHost { Startup = new AutostartStatus(AutostartState.Off, AutostartProblem.Failed, "0x80070005") };
         var keys = SettingsMenu.General(host).Select(l => l.Key).ToArray();
-        Assert.Equal(["startup", "startup/advice", "startup/detail", "language/display", "gameMode", "lockWidgets"], keys);
+        Assert.Equal(["startup", "startup/advice", "startup/detail", "language/display", "gameMode"], keys);
         Assert.Equal(["desktopIconSize", "desktopIconLayout"], SettingsMenu.Desktop(host).Select(l => l.Key));
     }
 
@@ -270,19 +270,14 @@ public sealed partial class SettingsMenuTests
     }
 
     [Fact]
-    public void S12950_lock_widgets_is_one_toggle_on_general_off_by_default()
+    public void S12950_no_page_holds_a_lock_widgets_setting()
     {
+        // Owner, 2026-12-25: "locking widgets should not be a separate thing anymore."
         var host = new FakeHost();
-        var line = At<SettingsToggle>(host, SettingsMenu.Keys.LockWidgets);
-
-        Assert.False(line.On);
-        Assert.Equal(Str.Shell_Menu_LockWidgets.Text(), line.Text);
-
-        line.Set(true);
-
-        Assert.True(host.State.Preferences.LockWidgets);
-        Assert.True(At<SettingsToggle>(host, SettingsMenu.Keys.LockWidgets).On);
+        Assert.DoesNotContain(SettingsMenu.General(host), l => l.Key.Contains("lock", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(typeof(AppPreferences).GetProperties(), p => p.Name.Contains("Lock", StringComparison.Ordinal));
     }
+
     [Fact]
     public void S3525_game_mode_says_paused_now_while_it_holds_the_widgets()
     {

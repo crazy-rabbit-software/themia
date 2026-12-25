@@ -45,7 +45,7 @@ public sealed partial class SettingsMenuTests
         Assert.Equal(["General", "Themia Pro", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
         Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.DesktopHeading, SettingsMenu.Keys.Formats], page.Tabs[0].Sections);
         Assert.Equal(
-            ["startup", "language/display", "gameMode", "lockWidgets", "desktopIconSize", "desktopIconLayout", "language/clock", "language/weekStart", "language/temperature"],
+            ["startup", "language/display", "gameMode", "desktopIconSize", "desktopIconLayout", "language/clock", "language/weekStart", "language/temperature"],
             On(SettingsMenu.Keys.General).Select(l => l.Key));
         Assert.Equal([SettingsMenu.Keys.Backup], page.Tabs[2].Sections);
 

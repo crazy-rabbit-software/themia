@@ -2207,7 +2207,6 @@
     "gameModeSuspend": false,
     "desktopIconSize": "Medium",
     "desktopIconLayout": "Below",
-    "lockWidgets": false,
     "region": {
       "clock": "System",
       "weekStart": "System",

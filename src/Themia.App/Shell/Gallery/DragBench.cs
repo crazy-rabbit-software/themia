@@ -19,8 +19,8 @@ namespace Themia.App.Shell.Gallery;
 /// showing 21 widgets: three rows of touching cards (joined, [S-2240]), six cards alone and five desktop icons. Each
 /// run drives a synthetic pointer path of <c>--frames</c> frames (120) with <c>--events</c> pointer moves a frame (4,
 /// a fast mouse at 120 Hz) through <see cref="DesktopWindow.BeginMove"/>, <see cref="DesktopWindow.PreviewMove"/> and
-/// <see cref="DesktopWindow.CommitMove"/>, the surface's own path, then undoes it; runs: the locked desktop and edit
-/// mode, solid and Liquid glass. Printed per run: the milliseconds per frame
+/// <see cref="DesktopWindow.CommitMove"/>, the surface's own path, then undoes it; runs: a desktop icon outside edit
+/// mode ([S-12950]) and a joined row with an icon in edit mode, solid and Liquid glass. Printed per run: the milliseconds per frame
 /// each stage took (<see cref="DragProfile"/>), the frame's whole time (median, 95th percentile, worst) with the
 /// synchronous layout pass, and the drop.
 /// </summary>
@@ -34,8 +34,8 @@ internal static class DragBench
         "drag-bench",
         "<out.txt> [--frames n] [--events n]",
         """
-        what each stage of a move's pointer step costs on a real surface of 21 widgets, locked and edit mode, solid and
-        Liquid glass: milliseconds per frame by stage, the frame's median, 95th percentile and worst, the drop [S-11890]
+        what each stage of a move's pointer step costs on a real surface of 21 widgets, an icon outside edit mode and a row in
+        edit mode, solid and Liquid glass: milliseconds per frame by stage, the frame's median, 95th percentile and worst, the drop [S-11890]
         --frames n   the pointer path's frames (120)
         --events n   pointer moves a frame (4: a fast mouse at 120 Hz)
         """,
@@ -88,8 +88,8 @@ internal static class DragBench
                     host.SetEditMode(edit);
                     await stand.ReadyAsync($"{(edit ? "edit" : "locked")} {(glass ? "glass" : "solid")}", looks: false).ConfigureAwait(true);
 
-                    // Locked: a card of a joined row, alone (the press selected nothing). Edit: a joined row and an icon.
-                    var held = surface.CardFor(rows[0][1])!;
+                    // Locked: a desktop icon alone (nothing is selected; the one kind that moves there). Edit: a joined row and an icon.
+                    var held = surface.CardFor(edit ? rows[0][1] : icons[0])!;
                     if (edit)
                     {
                         host.SelectMany(view.Id, [.. rows[0], icons[0]]);

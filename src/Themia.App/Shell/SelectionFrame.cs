@@ -73,7 +73,7 @@ internal sealed partial class SelectionFrame
     /// <summary>Whether the frame is drawn now.</summary>
     public bool Shown { get; private set; }
 
-    /// <summary>[S-14310] Whether it is drawn as its four corners alone (the locked desktop).</summary>
+    /// <summary>[S-14310] Whether it is drawn as its four corners alone (the widget gallery's pick).</summary>
     public bool CornersOnly { get; private set; }
 
     /// <summary>The box it was last drawn round, in the surface's DIPs.</summary>
@@ -91,7 +91,7 @@ internal sealed partial class SelectionFrame
     /// <summary>
     /// [S-2460] Draw the frame round <paramref name="box"/> (the surface's DIPs, on device pixels: the members' cells'
     /// own edges) at <paramref name="scale"/>, its grips on the axes the block may resize. [S-14310] With
-    /// <paramref name="cornersOnly"/> (the locked desktop) its four corners alone: no hairline, no edge bars, no grip.
+    /// <paramref name="cornersOnly"/> (the widget gallery's pick) its four corners alone: no hairline, no edge bars, no grip.
     /// </summary>
     public void Show(DipRect box, double scale, bool freeWidth, bool freeHeight, bool cornersOnly)
     {
