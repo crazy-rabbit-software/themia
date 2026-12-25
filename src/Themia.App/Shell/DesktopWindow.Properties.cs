@@ -10,9 +10,8 @@ namespace Themia.App.Shell;
 
 /// <summary>
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's entry on this display's edit bar and its page:
-/// selecting widgets adds their entry and opens its flyout, once per selection (closed by the
-/// user it stays closed; a click on the widget again opens it again). While the pointer holds a widget (a
-/// press, a drag, a resize) nothing opens; the page opens when the pointer lets go.
+/// selecting widgets adds their entry and opens nothing; [S-23590] a click on the widget selected already opens its page, the
+/// next one closes it, as the entry does. A move or a resize neither opens nor closes it: it steps aside with the bar and is back after.
 /// </summary>
 internal sealed partial class DesktopWindow
 {
@@ -22,8 +21,8 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-3701] What the selection on this display offers, as last read.</summary>
     private QuickSetOffer _selectionOffer = QuickSetOffer.None;
 
-    /// <summary>[S-2343] The selection whose flyout has opened on its own once: the same selection does not open it again.</summary>
-    private string? _selectionShown;
+    /// <summary>[S-2343] The selection the open page is about; another selection closes it. Null while none is open.</summary>
+    private string? _pageSelection;
 
     /// <summary>[S-3719] [S-3746] The lines built for the page as it was last drawn: one that is still reading asks for the page again.</summary>
     private readonly List<WidgetMenuLines> _pageLines = [];
@@ -131,46 +130,26 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-2343] The selection on this display as it is now: its entry on the bar; a new selection opens its
-    /// flyout (once: closed, it stays closed for that selection); none closes it.
+    /// [S-2343] The selection on this display as it is now: its entry on the bar; the page open for
+    /// another selection closes, as it does for none.
     /// </summary>
     private void SyncProperties()
     {
         _selectionModel = EditMode ? _host.SelectionModelFor(_host.State.FindView(CurrentViewId) is { } shown ? _host.ShownArrangement(shown, Surface) : null) : null;
         _selectionOffer = _selectionModel?.Offer ?? QuickSetOffer.None;
-        if (!_selectionOffer.Shows)
+        if (_open.IsSelection && !SelectionPage.Stands(_pageSelection, SelectionKey(), _selectionOffer.Shows))
         {
-            _selectionShown = null;
-            if (_open.IsSelection)
-            {
-                CloseFlyout(focusEntry: false);
-            }
-
-            ShowEditBar();
-            return;
-        }
-
-        var key = string.Join(",", _host.Selection.Ids.Order(StringComparer.Ordinal));
-        (_selectionShown, var opens) = SelectionPage.Flyout(_selectionShown, key, _host.Placing is not null, _propertiesHeld);
-        if (opens)
-        {
-            OpenSelectionPage(focus: false);
+            CloseFlyout(focusEntry: false);
         }
 
         ShowEditBar();
     }
 
-    /// <summary>[S-2343] A widget selected again by a command (not the pointer): its flyout opened again.</summary>
-    private void ReopenSelectionPage()
-    {
-        if (SelectionPage.OpensWhenReleased(_selectionOffer.Shows, _open.IsSelection, _host.Placing is not null) && !_propertiesHeld)
-        {
-            OpenSelectionPage(focus: false);
-        }
-    }
+    /// <summary>The selection as one word, the same for the same widgets in any order.</summary>
+    private string SelectionKey() => string.Join(",", _host.Selection.Ids.Order(StringComparer.Ordinal));
 
-    /// <summary>[S-2343] The selection's entry: its flyout opened, or closed again.</summary>
-    private void ToggleSelectionPage()
+    /// <summary>[S-2343] The selection's entry, [S-23590] or a click on the one widget selected: its page opened, or closed again.</summary>
+    private void ToggleSelectionPage(bool focus)
     {
         if (_open.IsSelection)
         {
@@ -178,38 +157,22 @@ internal sealed partial class DesktopWindow
         }
         else
         {
-            OpenSelectionPage(focus: true);
+            OpenSelectionPage(focus);
         }
     }
 
-    /// <summary>[S-2343] [S-3710] The pointer holds a widget (a press, a move, a resize): nothing opens until it lets go.</summary>
-    private bool _propertiesHeld;
-
-    private void HoldProperties(bool held) => _propertiesHeld = held;
-
     /// <summary>
-    /// [S-2343] The pointer let go of a widget (a click, the end of a move or of a resize): in edit mode
-    /// the selection's page opens, for a new selection and for one whose page was closed alike.
+    /// The pointer let go of a widget (a click, the end of a move or of a resize): the entry and an open page as the selection is now.
     /// </summary>
     public void PressEnded(WidgetCard card)
     {
-        HoldProperties(false);
+        // [S-23581] However the gesture ended (its card may be gone), nothing is held here any more.
+        if (_move is null && _sizing is null && _blockResize is null)
+        {
+            _host.HoldWidgets(false);
+        }
+
         SyncProperties();
-        if (SelectionPage.OpensWhenReleased(_selectionOffer.Shows, _open.IsSelection, _host.Placing is not null))
-        {
-            OpenSelectionPage(focus: false);
-        }
-
         PlaceFlyout();
-    }
-
-    /// <summary>[S-2343] The widget under the pointer starts to move or to change its size: the selection's page, if open, goes until the pointer lets go.</summary>
-    private void ClearForDrag()
-    {
-        HoldProperties(true);
-        if (_open.IsSelection)
-        {
-            CloseFlyout(focusEntry: false);
-        }
     }
 }

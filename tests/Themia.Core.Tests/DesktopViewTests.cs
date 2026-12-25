@@ -117,53 +117,14 @@ public sealed class DesktopViewTests
 
     // ---- [S-2343] the selection's page and a drag ---------------------------------------------------
 
-    [Fact]
-    public void S2343_a_new_selection_opens_its_page_once()
-    {
-        var (shown, opens) = SelectionPage.Flyout(null, "a|", placing: false, held: false);
-        Assert.True(opens);
-        Assert.Equal("a|", shown);
-
-        // The same selection again (a state change, the page closed by the user): nothing opens.
-        Assert.False(SelectionPage.Flyout(shown, "a|", placing: false, held: false).Opens);
-        Assert.True(SelectionPage.Flyout(shown, "a,b|", placing: false, held: false).Opens);
-    }
-
-    [Fact]
-    public void S2343_a_selection_made_by_a_drag_opens_its_page_when_the_drag_ends_never_over_it()
-    {
-        // Regression (seen live 2026-11-14): a widget selected by a drag had its page opened at once, over
-        // the widget still being dragged.
-        var (shown, opens) = SelectionPage.Flyout(null, "clock|", placing: false, held: true);
-        Assert.False(opens);
-
-        // Changed 2026-11-14 (owner): the selection stays new while held, so the drag's end opens its page.
-        Assert.Null(shown);
-        Assert.True(SelectionPage.Flyout(shown, "clock|", placing: false, held: false).Opens);
-    }
-
-    [Fact]
-    public void S2343_a_held_selection_keeps_what_was_shown_before_it()
-    {
-        var (shown, _) = SelectionPage.Flyout(null, "a|", placing: false, held: false);
-
-        // Another widget pressed and dragged: nothing opens and "a" stays the one last shown.
-        var (still, opens) = SelectionPage.Flyout(shown, "b|", placing: false, held: true);
-        Assert.False(opens);
-        Assert.Equal("a|", still);
-    }
-
     [Theory]
-    [InlineData(true, false, false, true)]   // a click on a widget, or a drag ended: its page opens
-    [InlineData(true, true, false, false)]   // already open: stays as it is
-    [InlineData(false, false, false, false)] // nothing selected that has a page
-    [InlineData(true, false, true, false)]   // a ghost being placed
-    public void S2343_letting_go_of_a_widget_opens_its_page_even_one_the_user_closed(bool shows, bool open, bool placing, bool opens)
-        => Assert.Equal(opens, SelectionPage.OpensWhenReleased(shows, open, placing));
-
-    [Fact]
-    public void S2343_nothing_opens_while_a_ghost_is_being_placed()
-        => Assert.False(SelectionPage.Flyout(null, "a|", placing: true, held: false).Opens);
+    [InlineData("a", "a", true, true)]    // a move, a resize, a change of the widget: its page stands
+    [InlineData("a", "b", true, false)]   // another widget selected: closed, and nothing opens for it
+    [InlineData("a", "a,b", true, false)] // one more selected
+    [InlineData("a", "", false, false)]   // nothing selected here any more
+    [InlineData(null, "a", true, false)]
+    public void S2343_an_open_page_stands_for_the_selection_it_was_opened_for_alone(string? openedFor, string selection, bool shows, bool stands)
+        => Assert.Equal(stands, SelectionPage.Stands(openedFor, selection, shows));
 
     // ---- [S-5610] the tip ---------------------------------------------------------------------------
 

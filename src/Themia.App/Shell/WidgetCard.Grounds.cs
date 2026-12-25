@@ -141,7 +141,7 @@ internal sealed partial class WidgetCard : IGroundCorners
             _grounds.Children.Add(ground);
         }
 
-        _grounds.Visibility = !_hidden || _host.EditMode ? Visibility.Visible : Visibility.Collapsed;
+        _grounds.Visibility = !_hidden || _host.EditMode || _editLook ? Visibility.Visible : Visibility.Collapsed;
         PlaceGroundFrost();
     }
 

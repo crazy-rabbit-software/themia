@@ -14,7 +14,7 @@ internal sealed partial class DesktopWindow
     private EditBarCommands BarCommands() => new(
         Add: ToggleWidgetGallery,
         Page: TogglePage,
-        Selection: ToggleSelectionPage,
+        Selection: () => ToggleSelectionPage(focus: true),
         IntoFlyout: FocusFlyout,
         Done: () => _host.SetEditMode(false));
 
@@ -63,7 +63,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
-        if (!_closed && _editBar.Built)
+        // [S-23584] The bar edit mode left behind fades as it stood.
+        if (!_closed && !_leaving && _editBar.Built)
         {
             _editBar.Show(BarState());
         }

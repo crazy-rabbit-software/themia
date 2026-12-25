@@ -141,6 +141,8 @@ internal sealed partial class DesktopWindow
     {
         if (editing)
         {
+            BeginEntering();
+
             // [S-3593] The bar's buttons and its add menu are built as edit mode starts.
             if (!_editBar.Built)
             {
@@ -153,13 +155,10 @@ internal sealed partial class DesktopWindow
         else
         {
             // [S-3521] Done, or edit mode left any other way, closes the edit bar's open menu;
-            // [S-3593] and what the edit-mode menus drew goes with them.
+            // [S-3593] and what the edit-mode menus drew goes with them, [S-23584] once the bar they hang from is gone.
+            BeginLeaving();
             ReleaseEditMenus();
         }
-
-        _editBar.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
-
-        _gridOverlay.Visibility = editing ? Visibility.Visible : Visibility.Collapsed;
 
         foreach (var card in _cards)
         {
@@ -180,7 +179,13 @@ internal sealed partial class DesktopWindow
         ApplyInteractivity();
 
         // [S-907] The bar gains its grip in edit mode, or appears faded where the user hid it.
-        RefreshViewBar();
+        // [S-23585] It glides clear of the edit bar, or fades with it.
+        if (editing)
+        {
+            _editBar.Visibility = Visibility.Visible;
+        }
+
+        ViewBarFollows();
         PlaceFlyout();
 
         if (editing)
@@ -193,6 +198,9 @@ internal sealed partial class DesktopWindow
 
             DrawGridOverlay();
         }
+
+        // [S-23580] Everything is in place: it comes or goes from here.
+        SyncChrome();
     }
 
     /// <summary>
@@ -366,6 +374,9 @@ internal sealed partial class DesktopWindow
         {
             DrawGridOverlay();
         }
+
+        // [S-23580] A card built while edit mode comes, goes or stands aside is drawn as the rest are.
+        DrawChrome(_chrome);
 
         // [S-1001] Last, once every card is in place: an armed pass (startup, a view change) plays its intro.
         SwitchProfile.Lap("chrome");
@@ -548,14 +559,12 @@ internal sealed partial class DesktopWindow
         var metrics = Metrics;
         if (!metrics.IsUsable || !EditMode)
         {
-            _gridOverlay.Visibility = Visibility.Collapsed;
             return;
         }
 
         AtLayoutCorner(_gridOverlay, metrics);
         // [S-23423] The centre of this display's own visible desktop, whatever another display showing the view reserves.
         _gridOverlay.Draw(metrics.Local(), RasterScale, OwnMetrics.Local());
-        _gridOverlay.Visibility = Visibility.Visible;
     }
 
     /// <summary>
@@ -572,8 +581,8 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
-    /// [S-11874] The local grid round <paramref name="target"/> while a block moves, or faded out with null. [S-11891]
-    /// In edit mode, whose whole grid is drawn, only the target's box lit.
+    /// [S-11874] The local grid round <paramref name="target"/> while a block moves or is resized, on the locked desktop and in edit
+    /// mode alike ([S-23581]: its whole grid is away then), or faded out with null.
     /// </summary>
-    private void ShowLocalGrid(FracRect? target) => _localGrid.Show(target, Metrics.Local(), RasterScale, lines: !EditMode);
+    private void ShowLocalGrid(FracRect? target) => _localGrid.Show(target, Metrics.Local(), RasterScale);
 }

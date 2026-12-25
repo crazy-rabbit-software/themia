@@ -106,8 +106,12 @@ internal sealed partial class DesktopWindow
 
         _galleryArea = null;
 
-        _galleryLayer.Children.Remove(gallery);
-        gallery.Dispose();
+        // [S-23584] With edit mode it fades with the bar it hangs from.
+        AfterLeaving(() =>
+        {
+            _galleryLayer.Children.Remove(gallery);
+            gallery.Dispose();
+        });
         _widgetGallery = null;
         Become(OpenFlyout.None);
     }
@@ -210,7 +214,7 @@ internal sealed partial class DesktopWindow
         }
         else
         {
-            surface.ReopenSelectionPage();
+            surface.OpenSelectionPage(focus: false);
         }
     }
 

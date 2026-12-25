@@ -40,6 +40,14 @@ internal sealed partial class SnapGridOverlay : Grid
         Children.Add(_centre);
     }
 
+    /// <summary>[S-23580] How strongly the grid's own lines and the two centre lines are drawn, each 0 to 1 of its strength.</summary>
+    public void SetStrength(double grid, double centre)
+    {
+        _minor.Opacity = MinorOpacity * grid;
+        _major.Opacity = MajorOpacity * grid;
+        _centre.Opacity = CentreOpacity * centre;
+    }
+
     /// <summary>
     /// Draw the grid of <paramref name="metrics"/> (DIPs) at <paramref name="scale"/> physical pixels
     /// per DIP. Lines sit where the snap rounds to (every <see cref="GridGeometry.CellDip"/> from the layout's corner) on

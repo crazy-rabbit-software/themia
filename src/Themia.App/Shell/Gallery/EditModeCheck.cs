@@ -1,0 +1,212 @@
+#if DEBUG
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Themia.App.Services;
+using Themia.App.Shell.Motion;
+using Themia.Core.Diagnostics;
+using Themia.Core.Geometry;
+using Themia.Core.Model;
+using Themia.Core.Shell;
+using Themia.Core.Widgets;
+using Themia.Sdk;
+using Windows.Foundation;
+
+namespace Themia.App.Shell.Gallery;
+
+/// <summary>
+/// [S-23580]..[S-23592] Debug only: <c>Themia.exe --check editmode &lt;outDir&gt;</c>. A real host and surface off-screen: edit mode
+/// entered and left, drawn at steps of its change; a widget, two widgets moved, one resized, two resized, one being placed,
+/// each with what stays on the screen; and the clicks that open and close a widget's settings. A PNG each and
+/// <c>editmode.txt</c> (PASS or FAIL).
+/// </summary>
+internal static class EditModeCheck
+{
+    private const string Scope = "editmode-check";
+    private const string DisplayId = "editmode-check";
+
+    public static RenderCommand Command { get; } = new(
+        RenderVerb.Check,
+        "editmode",
+        "<outDir> [--theme light|dark]",
+        """
+        edit mode through a real host and surface: coming and going at steps of its change, what a move, a resize and a placement
+        leave on the screen, and the clicks that open and close a widget's settings, PASS or FAIL [S-23580] [S-23590]
+        """,
+        run => RunAsync(run.PathArg(0), run.Option("--theme") is "light"));
+
+    private static async Task<int> RunAsync(string outDir, bool light)
+    {
+        Directory.CreateDirectory(outDir);
+        var tag = light ? "light" : "dark";
+        var report = new CheckReport(Scope, Path.Combine(outDir, $"editmode-{tag}.txt"));
+        Log.AddSink(static record =>
+        {
+            if (record.Level >= LogLevel.Warn)
+            {
+                Console.WriteLine(LogFormat.Record(record));
+            }
+        });
+
+        StandInDesktop? desk = null;
+        try
+        {
+            var state = AppState.CreateDefault();
+            var view = state.Views[0];
+            view.RemoveAll(_ => true);
+            state.Design.Theme = light ? AppTheme.Light : AppTheme.Dark;
+            DesignApplier.Apply(state.Design);
+            state.ShowViewOn(DisplayId, view.Id);
+
+            desk = StandInDesktop.Create(Scope, state);
+            var stand = desk;
+            var host = desk.Host;
+            var surface = desk.Add(StandInDesktop.Display(DisplayId, StandInDesktop.OffScreen(1920, 1080)));
+            desk.UseCheckButton(static () => false);
+            desk.Show();
+            await stand.ReadyAsync("the surface").ConfigureAwait(true);
+
+            WidgetInstance Clock(double x, double y) => WidgetInstance.Create(new WidgetId("clock"), new FracRect(x, y, 0.14, 0.16));
+            var (a, b, c) = (Clock(0.12, 0.3), Clock(0.42, 0.3), Clock(0.72, 0.55));
+            host.Mutate(s => { foreach (var it in new[] { a, b, c }) { ScratchViews.Place(s.Views[0], it); } }, undo: null);
+            await stand.ReadyAsync("the widgets").ConfigureAwait(true);
+            WidgetCard Card(WidgetInstance it) => surface.CardFor(it.Id) ?? throw new InvalidOperationException("a widget has no card");
+
+            var root = (Panel)surface.DebugRoot;
+            root.Background = Wall(light);
+            async Task Shot(string name) => await RenderHarness.SaveAsync(root, Path.Combine(outDir, $"{name}-{tag}.png"), Scope).ConfigureAwait(true);
+            async Task Rest(string name)
+            {
+                await stand.ReadyAsync(name).ConfigureAwait(true);
+                await Shot(name).ConfigureAwait(true);
+            }
+
+            async Task Steps(string name)
+            {
+                if (!SystemMotion.AnimationsEnabled)
+                {
+                    report.Say($"     {name}: Windows' animations are off here: at once");
+                    return;
+                }
+
+                report.Expect(surface.ChromeForCheck.Runs, $"{name}: on its way");
+                foreach (var ms in new[] { 0, 40, 80, 130 })
+                {
+                    surface.ChromeAtForCheck(ms);
+                    await Shot($"{name}-{ms:000}").ConfigureAwait(true);
+                }
+
+                surface.FinishChromeForCheck();
+            }
+
+            EditChromeLook Look() => surface.ChromeForCheck.Look;
+            var held = EditChrome.Wanted(editing: true, holds: true);
+
+            // Coming, a click on its way, and what stands.
+            host.SetEditMode(true);
+            await Steps("enter").ConfigureAwait(true);
+            await Rest("edit").ConfigureAwait(true);
+            report.Expect(Look() == EditChromeLook.Whole, "edit mode stands whole");
+
+            // The clicks.
+            surface.ClickForCheck(Card(a));
+            report.Expect(host.Selection.Ids.Contains(a.Id) && !surface.SelectionPageOpen, "the first click selects and opens nothing");
+            await Rest("selected").ConfigureAwait(true);
+            surface.ClickForCheck(Card(a));
+            report.Expect(surface.SelectionPageOpen, "a click on it again opens its settings");
+            surface.ClickForCheck(Card(a));
+            report.Expect(surface.SelectionPageOpen, "the double-click's second click leaves them open");
+            await Rest("settings").ConfigureAwait(true);
+            surface.ClickForCheck(Card(b));
+            report.Expect(host.Selection.Ids.Contains(b.Id) && !surface.SelectionPageOpen, "a click on another widget selects it and closes them");
+            surface.ClickForCheck(Card(b));
+            report.Expect(surface.SelectionPageOpen, "and again opens that one's");
+
+            // Moved with its settings open.
+            surface.BeginMove(Card(b));
+            surface.PreviewMove(Card(b), 0, 0.15);
+            await Steps("move").ConfigureAwait(true);
+            await Rest("moving").ConfigureAwait(true);
+            report.Expect(Look() == held, "a move leaves the centre lines and its own marks");
+            surface.CommitMove(Card(b));
+            surface.PressEnded(Card(b));
+            await Steps("dropped").ConfigureAwait(true);
+            await Rest("moved").ConfigureAwait(true);
+            report.Expect(Look() == EditChromeLook.Whole && surface.SelectionPageOpen, "dropped: everything is back, its settings still open");
+
+            // Given up.
+            surface.BeginMove(Card(b));
+            surface.PreviewMove(Card(b), 0.1, 0);
+            surface.CancelMove(Card(b));
+            surface.PressEnded(Card(b));
+            await stand.ReadyAsync("given up").ConfigureAwait(true);
+            report.Expect(Look() == EditChromeLook.Whole, "given up: everything is back");
+
+            // One resized.
+            surface.HoldGripForCheck(Card(b), ResizeHandle.BottomRight, 90, 60);
+            await Rest("resizing").ConfigureAwait(true);
+            report.Expect(Look() == held, "a resize leaves the same");
+            surface.OnGeometryCommitted(Card(b));
+            surface.PressEnded(Card(b));
+            await stand.ReadyAsync("resized").ConfigureAwait(true);
+            report.Expect(Look() == EditChromeLook.Whole, "resized: everything is back");
+
+            // Two at once.
+            host.SelectMany(host.State.Views[0].Id, [a.Id, b.Id]);
+            await Rest("two").ConfigureAwait(true);
+            surface.BeginMove(Card(a));
+            surface.PreviewMove(Card(a), 0.05, 0.05);
+            await Rest("moving-two").ConfigureAwait(true);
+            surface.CancelMove(Card(a));
+            surface.PressEnded(Card(a));
+            await stand.ReadyAsync("two given up").ConfigureAwait(true);
+            surface.ClickForCheck(Card(a));
+            report.Expect(host.Selection.Count == 1 && !surface.SelectionPageOpen, "a click on one of several narrows to it alone");
+
+            // One placed.
+            host.BeginPlacement(new WidgetPick(new WidgetId("clock")));
+            var at = new Point(root.ActualWidth * 0.3, root.ActualHeight * 0.7);
+            _ = surface.MovePlacementForCheck(at); // ignore: read once it is worked out
+            await Rest("placing").ConfigureAwait(true);
+            report.Expect(Look() == held, "a placement leaves the same");
+            host.CancelPlacement();
+            await stand.ReadyAsync("placement given up").ConfigureAwait(true);
+            report.Expect(Look() == EditChromeLook.Whole, "placement given up: everything is back");
+
+            // Left with settings open, turned round half way, left for good.
+            surface.ClickForCheck(Card(a));
+            surface.ClickForCheck(Card(a));
+            host.SetEditMode(false);
+            if (SystemMotion.AnimationsEnabled)
+            {
+                surface.ChromeAtForCheck(60);
+                var half = Look();
+                await Shot("leave-settings").ConfigureAwait(true);
+                host.SetEditMode(true);
+                report.Expect(Look() == half && half.Bar is > 0 and < 1, "entered again half way: it goes on from there");
+                await stand.ReadyAsync("entered again").ConfigureAwait(true);
+                report.Expect(Look() == EditChromeLook.Whole, "and stands whole");
+                host.SetEditMode(false);
+            }
+
+            await Steps("leave").ConfigureAwait(true);
+            await Rest("left").ConfigureAwait(true);
+            report.Expect(Look() == EditChromeLook.None, "left: nothing of it is drawn");
+        }
+        catch (Exception ex)
+        {
+            report.Crash(ex);
+        }
+        finally
+        {
+            desk?.Dispose();
+        }
+
+        return await report.FinishAsync().ConfigureAwait(true);
+    }
+
+    /// <summary>A stand-in wallpaper: a render fixture, not a design colour.</summary>
+    private static SolidColorBrush Wall(bool light)
+        => new(light ? Windows.UI.Color.FromArgb(255, 196, 212, 226) : Windows.UI.Color.FromArgb(255, 38, 58, 88));
+}
+#endif

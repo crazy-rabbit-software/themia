@@ -104,30 +104,13 @@ public sealed record SelectionModel(SelectionKind Kind, QuickSetOffer Offer, IRe
 public static class SelectionPage
 {
     /// <summary>
-    /// [S-2343] What a selection that has its entry on the bar does to its flyout: it opens it once, when
-    /// the selection is new (<paramref name="selection"/>, its key, is not <paramref name="shown"/>, the
-    /// one the flyout was last opened for), and never while a ghost is being placed. While a widget is
-    /// held by the pointer (<paramref name="held"/>: a press, a drag, a resize, the drag that unlocks the
-    /// desktop, [S-2007]) nothing opens over the widget that is still moving, and the selection stays
-    /// new: the gesture's end opens its page (<see cref="OpensWhenReleased"/>).
-    /// Returns the key now shown and whether the flyout opens.
+    /// [S-2343] Whether the open page stands: it is about the selection it was opened for (<paramref name="openedFor"/>) and never follows to
+    /// another (owner, 2026-12-25: a click selects, a second one opens the settings), nor stands with nothing selected here
+    /// (<paramref name="shows"/>). Nothing opens it but the entry, a click on the widget selected already
+    /// (<see cref="SettingsClicks"/>), Enter and the commands that ask for it.
     /// </summary>
-    public static (string? Shown, bool Opens) Flyout(string? shown, string selection, bool placing, bool held)
-    {
-        ArgumentNullException.ThrowIfNull(selection);
-        return held
-            ? (shown, false)
-            : (selection, !string.Equals(shown, selection, StringComparison.Ordinal) && !placing);
-    }
-
-    /// <summary>
-    /// [S-2343] A pointer gesture on a widget ended (a click on it, a drag or a resize of it, the drag
-    /// that unlocked the desktop): the selection's page is open afterwards. Whether it has to be opened
-    /// now: the selection has a page (<paramref name="shows"/>), it is not open already, and no ghost is
-    /// being placed. This is the one opening that does not ask whether the selection is new: a click on
-    /// a widget whose page the user closed opens it again.
-    /// </summary>
-    public static bool OpensWhenReleased(bool shows, bool open, bool placing) => shows && !open && !placing;
+    public static bool Stands(string? openedFor, string selection, bool shows)
+        => shows && string.Equals(openedFor, selection, StringComparison.Ordinal);
 
     /// <summary>
     /// [S-23425] Whether the selection's page may take the place of <paramref name="open"/>, the bar's open flyout. Its entry

@@ -234,6 +234,11 @@ internal sealed partial class DesktopWindow
         // [S-1017] A show in flight ends (its overlay and tiles go) before the cards do.
         _show?.Stop();
 
+        // [S-23580] Edit mode's look on its way stops with the surface, and what was still fading is let go.
+        CompositionTarget.Rendering -= OnChromeFrame;
+        _chromeRun = null;
+        TakeAwayLeft();
+
         // [S-13028] A card gliding stops with the surface.
         StopGlides();
 

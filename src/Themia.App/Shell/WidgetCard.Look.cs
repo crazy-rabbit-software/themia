@@ -60,7 +60,7 @@ internal sealed partial class WidgetCard
         }
 
         var grain = LookTokens.Number("grain")!.Clamp(tokens.Grain);
-        var shows = grain > 0 && fill.Painted && (!_hidden || _host.EditMode);
+        var shows = grain > 0 && fill.Painted && (!_hidden || _host.EditMode || _editLook);
         _grain.Visibility = shows ? Visibility.Visible : Visibility.Collapsed;
         if (shows)
         {

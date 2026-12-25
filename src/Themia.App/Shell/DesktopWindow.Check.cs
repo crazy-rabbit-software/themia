@@ -46,6 +46,28 @@ internal sealed partial class DesktopWindow
         OnGeometryCommitted(card);
     }
 
+    /// <summary>[S-23581] A grip's drag of <paramref name="dxDip"/>, <paramref name="dyDip"/> on <paramref name="card"/> held there; <see cref="OnGeometryCommitted"/> lands it.</summary>
+    internal void HoldGripForCheck(WidgetCard card, ResizeHandle handle, double dxDip, double dyDip)
+    {
+        var metrics = Metrics;
+        card.PreviewResize(card.GripTo(card.LiveRect, handle, dxDip / metrics.Width, dyDip / metrics.Height, metrics));
+        OnGeometryPreview(card);
+    }
+
+    /// <summary>[S-23590] A click on <paramref name="card"/>: the press and the release of the card's own steps, without the pointer.</summary>
+    internal void ClickForCheck(WidgetCard card)
+    {
+        var narrow = !RequestPress(card, onHandle: false);
+        BeginMove(card);
+        CommitMove(card);
+        if (narrow)
+        {
+            RequestClick(card);
+        }
+
+        PressEnded(card);
+    }
+
     /// <summary>
     /// [S-2460] The selection's frame held by <paramref name="handle"/> at <paramref name="from"/> and let go at
     /// <paramref name="to"/> (the root's DIPs), as its press, drag and release do. False where no frame stands (fewer than two).

@@ -199,7 +199,7 @@ internal sealed partial class WidgetCard
         {
             Canvas.SetLeft(plate, Canvas.GetLeft(this));
             Canvas.SetTop(plate, Canvas.GetTop(this));
-            plate.Opacity = Opacity * MoveMarksAlpha;
+            plate.Opacity = Opacity * MoveMarksAlpha * _marksStrength;
             plate.Visibility = shown;
         }
 
@@ -362,13 +362,63 @@ internal sealed partial class WidgetCard
             part.Grip.SetCursorShape(CursorFor(part.Handle, w, h));
 
             // [S-11877] Outside edit mode a selected card shows its four corners alone.
-            var inked = IsCorner(part.Handle) || (resizes && _host.EditMode) ? Visibility.Visible : Visibility.Collapsed;
+            var inked = IsCorner(part.Handle) || (resizes && (_host.EditMode || _editLook) && !_cornersAlone) ? Visibility.Visible : Visibility.Collapsed;
             foreach (var bar in part.Inks.Concat(part.Halos))
             {
                 bar.Visibility = inked;
             }
         }
     }
+
+    /// <summary>[S-23581] The card is moved: its four corners alone, as an icon's move shows; its handles come back as it lands.</summary>
+    public void ShowCornersAlone(bool alone)
+    {
+        if (_cornersAlone != alone)
+        {
+            _cornersAlone = alone;
+            ApplyResizable();
+        }
+    }
+
+    private bool _cornersAlone;
+
+    /// <summary>
+    /// [S-23580] How strongly edit mode's look is drawn on this card, 0 to 1: <paramref name="marks"/> its own marks (away while a gesture holds other
+    /// widgets), <paramref name="editing"/> edit mode itself, which alone draws a card that hides itself ([S-873]).
+    /// </summary>
+    public void SetEditStrength(double editing, double marks)
+    {
+        if (_editStrength.Equals(editing) && _marksStrength.Equals(marks))
+        {
+            return;
+        }
+
+        (_editStrength, _marksStrength) = (editing, marks);
+        ShowMoveOpacity();
+        FollowPlates();
+    }
+
+    private double _editStrength = 1;
+    private double _marksStrength = 1;
+
+    /// <summary>[S-23584] Edit mode has ended and its look fades: what the card draws of it stays as it stood, out of reach, until told it is gone.</summary>
+    public void HoldEditLook(bool hold)
+    {
+        if (_editLook == hold)
+        {
+            return;
+        }
+
+        _editLook = hold;
+        if (!hold)
+        {
+            ApplySelection();
+            ApplyHidden();
+            ShowMoveOpacity();
+        }
+    }
+
+    private bool _editLook;
 
     /// <summary>[S-31b] A grip's cursor for the axes it resizes ([S-2460]: the selection's frame's too).</summary>
     internal static InputSystemCursorShape CursorFor(ResizeHandle handle, bool width, bool height)

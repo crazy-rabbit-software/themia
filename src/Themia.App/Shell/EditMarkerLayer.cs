@@ -45,6 +45,9 @@ internal sealed class EditMarkerLayer
     /// </summary>
     public Canvas Overhangs { get; } = UiLanguage.KeepLeftToRight(new Canvas());
 
+    /// <summary>[S-23580] How strongly every mark is drawn, 0 to 1: edit mode coming or going.</summary>
+    public void SetStrength(double marks) => Halos.Opacity = Inks.Opacity = marks;
+
     /// <summary>Draw <paramref name="card"/>'s markers here, as it joins the surface.</summary>
     public void Add(WidgetCard card)
     {

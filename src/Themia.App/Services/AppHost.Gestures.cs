@@ -26,6 +26,27 @@ internal sealed partial class AppHost
         return changed;
     }
 
+    /// <summary>[S-23581] Whether the pointer moves or resizes widgets now, on any display.</summary>
+    public bool HoldsWidgets { get; private set; }
+
+    /// <summary>[S-23581] A move or a resize really began, or the pointer let go: every display's bar and grid step aside or come back.</summary>
+    public void HoldWidgets(bool holds)
+    {
+        if (HoldsWidgets == holds)
+        {
+            return;
+        }
+
+        HoldsWidgets = holds;
+        foreach (var window in _windows.ToList())
+        {
+            window.SyncChrome();
+        }
+    }
+
+    /// <summary>[S-23581] The placement aimed now lands where the pointer lets go (dragged off a display's gallery), not on a click.</summary>
+    public bool DragsPlacement => _windows.Exists(w => w.DragsPlacement);
+
     /// <summary>[S-1593] Released without moving after a press that kept the selection: narrow to the widget.</summary>
     public void ClickSelect(string widgetId)
     {

@@ -21,6 +21,7 @@ internal static partial class RenderCommands
         ShowcaseCommand.Command,
         DisplaysCheck.Command,
         FullScreenCheck.Command,
+        EditModeCheck.Command,
         ScaledRender.Command,
 
         // the real-host checks and the benches
