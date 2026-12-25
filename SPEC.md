@@ -657,7 +657,7 @@ Owning files: `Themia.Core/Widgets/WidgetLiveness.cs`, `Themia.Core/Widgets/Fold
   wave reaches them ([S-23510]), and each joins the wave as it comes: at its own moment, or at once where that has passed. The whole view
   used to be built, laid out and drawn in one go before anything was seen. The old view's cards still go before the first new one is built
   ([S-1882]); the release sweep waits for the last. Another layout pass meanwhile goes on with what is left; a move or a resize has the
-  rest built at once. The surface's first layout, a resume and a language change build whole. Measured ([S-23500], Debug, 60 cards,
+  rest built at once. The loop is `FrameBuild`, the galleries' too ([S-23864]). The surface's first layout, a resume and a language change build whole. Measured ([S-23500], Debug, 60 cards,
   Scale 500 ms, median of 12): first frame 646 to 71 ms, every card 646 to 482 ms, at rest 1166 to 760 ms.
 - **[S-1884]** Debug builds keep a weak census of every card and attached view (`LiveCensus`) for the
   switch check: after a collection, a card of a view no display shows that is still alive is a leak.
@@ -3893,9 +3893,20 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   (`WidgetGallery.Scroll`, `MaxScroll`): the **wheel** over the well by 8 rows a notch, **Page Up/Down** by a page (the
   view less a step), **Home** and **End** to its top and its foot, and the well's **scroll bar** (there while it scrolls)
   by its thumb. It moves by whole cells, so a card stands on the desktop's cells wherever it is scrolled to; a card that
-  runs under the well's rim is cut by it. Every piece of the sheet is built when it is shown: scrolling moves cards and
-  builds none. Built afresh each time the gallery opens ([S-1109]), laid again only when the display's size, scale or work
-  area changed.
+  runs under the well's rim is cut by it. Every piece of the sheet is built when it is shown, over the next frames ([S-23864]):
+  scrolling moves cards and builds none. Laid again only when the display's size, scale or work area changed.
+- **[S-23864]** **Add widget and Add icon answer the press with the next frame** (owner, 2026-12-25: *"when i click add widget or add
+  icon it takes a long time to load"*). The window, its tabs and the titles are drawn first; every frame after that builds as many cards
+  as 10 ms hold, at least one, those in sight first, by the view switch's own loop (`FrameBuild`, [S-23502]); each is laid as it is built
+  and fades in with its sample, never a stand-in for it. A tab and a search the same. The icon gallery draws every icon's box at once and
+  their pictures the same way, from what the drives, devices and networks were last read to be: it waits for no list and follows them as
+  they come. A drag off the gallery has the rest built first. `--check gallery <out.txt> --times` says the times, first opening and later,
+  and every tab. Native AOT, 3840x2160, off-screen: Add widget to its first frame 191 ms, now 45; opened again 125, now 10; the UI
+  thread held 172, now 40; everything in sight after 250 ms the first time. The heaviest single cards (Calendar, up to 87 ms) still hold it longer than a slice.
+- **[S-23865]** **A gallery that was open opens again as it was built**: closed, its window is out of the layout and draws nothing; opened again
+  it stands on its first tab, nothing picked or searched. A tab already seen is kept too, at most 60 cards of tabs not shown, the one
+  shown longest ago going first; never Quick settings, whose toggles read this PC. All of it goes two minutes after closing, when edit mode
+  ends, and when the look, the language, the formats or the display changed. Held by `--check gallery <out.txt> --times`.
 - **[S-14914]** **Picking** is edit mode's (`WidgetSelection`, `SelectionRules`, [S-1580]..[S-1593]): a press picks the piece
   alone or keeps a pick that holds it, Ctrl or Shift+press toggles one, a band from empty room picks what it touches (added
   to the pick with Ctrl or Shift), Ctrl+A the sheet's every piece, a press on empty room or Escape lets go; a click (a press

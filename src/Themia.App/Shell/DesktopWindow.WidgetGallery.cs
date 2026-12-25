@@ -71,7 +71,7 @@ internal sealed partial class DesktopWindow
 
     /// <summary>
     /// [S-14910] [S-14912] The gallery's window on this display: every whole widget the add tree offers, by its subjects,
-    /// built afresh each time it opens ([S-1109]).
+    /// as it was built when it opens again soon ([S-23865]).
     /// </summary>
     internal void OpenWidgetGallery()
     {
@@ -93,9 +93,18 @@ internal sealed partial class DesktopWindow
         CloseFlyout(focusEntry: false);
         CloseWidgetGallery();
         _galleryArea = null;
-        var gallery = new WidgetGalleryView(commands, Backdrop, _host.State.Design, page);
+        if (_restingGalleries.Remove(which.IsIcons, out var gallery))
+        {
+            gallery.Wake();
+        }
+        else
+        {
+            gallery = new WidgetGalleryView(commands, Backdrop, _host.State.Design, page) { Laid = RescueLayout };
+            _galleryLayer.Children.Add(gallery);
+        }
+
+        _galleryRest?.Stop();
         _widgetGallery = gallery;
-        _galleryLayer.Children.Add(gallery);
         Become(which);
         PlaceWidgetGallery();
         Log.Info(Scope, $"{(which.IsIcons ? "icon" : "widget")} gallery open on {_monitor.GdiName}: {gallery.Categories.Count} categories");
@@ -111,14 +120,56 @@ internal sealed partial class DesktopWindow
 
         _galleryArea = null;
 
+        _widgetGallery = null;
+
         // [S-23584] With edit mode it fades with the bar it hangs from.
         AfterLeaving(() =>
         {
-            _galleryLayer.Children.Remove(gallery);
-            gallery.Dispose();
+            var icons = gallery.ForIcons;
+            if (_closed || !EditMode || _restingGalleries.ContainsKey(icons) || _widgetGallery is { } open && open.ForIcons == icons)
+            {
+                LetGo(gallery);
+                return;
+            }
+
+            gallery.Rest();
+            _restingGalleries[icons] = gallery;
+            _galleryRest ??= new(_root.DispatcherQueue, DropRestingGalleries);
+            _galleryRest.Start(GalleryKept);
         });
-        _widgetGallery = null;
         Become(OpenFlyout.None);
+    }
+
+    /// <summary>[S-23865] How long a closed gallery is kept for the next opening, while edit mode lasts.</summary>
+    private static readonly TimeSpan GalleryKept = TimeSpan.FromMinutes(2);
+
+    /// <summary>[S-23865] The galleries closed and kept: the icons' (true) and the widgets'.</summary>
+    private readonly Dictionary<bool, WidgetGalleryView> _restingGalleries = [];
+
+    private Services.HeldTimer? _galleryRest;
+
+    /// <summary>[S-23865] No closed gallery is kept any longer: nobody came back, edit mode ended, the look or the language they were built in changed, or the surface goes.</summary>
+    private void DropRestingGalleries()
+    {
+        _galleryRest?.Stop();
+        if (_restingGalleries.Count == 0)
+        {
+            return;
+        }
+
+        foreach (var gallery in _restingGalleries.Values)
+        {
+            LetGo(gallery);
+        }
+
+        _restingGalleries.Clear();
+        SweepReleased();
+    }
+
+    private void LetGo(WidgetGalleryView gallery)
+    {
+        _galleryLayer.Children.Remove(gallery);
+        gallery.Dispose();
     }
 
     /// <summary>[S-16400] Flush under the bar, as the add page hangs, its cards on this display's grid.</summary>
@@ -297,6 +348,15 @@ internal sealed partial class DesktopWindow
 
     /// <summary>Debug only: the edit bar's foot on this display (DIPs), for the gallery's check ([S-16400]).</summary>
     internal double BarBottomForCheck => EditBarRect(WorkArea) is var bar ? bar.Y + bar.Height : 0;
+
+    /// <summary>Debug only: the open gallery closed as Escape closes it.</summary>
+    internal void CloseWidgetGalleryForCheck() => CloseWidgetGallery();
+
+    /// <summary>Debug only: the closed galleries let go now, as they are some time after closing.</summary>
+    internal void DropRestingGalleriesForCheck() => DropRestingGalleries();
+
+    /// <summary>Debug only: how many closed galleries are kept.</summary>
+    internal int RestingGalleriesForCheck => _restingGalleries.Count;
 
     /// <summary>Debug only: a drag off the gallery begun as its pointer begins one, for the gallery's check.</summary>
     internal void BeginGalleryDragForCheck(Arrangement screen, IReadOnlyList<string> ids, Point at) => BeginGalleryDrag(screen, ids, at, held: true);

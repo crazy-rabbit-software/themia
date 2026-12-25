@@ -284,6 +284,7 @@ internal sealed partial class DesktopWindow
         }
 
         TakeAwayLeft();
+        DropRestingGalleries();
         _editBar.Release();
         _editBar.Visibility = Visibility.Collapsed;
         _gridOverlay.Visibility = Visibility.Collapsed;

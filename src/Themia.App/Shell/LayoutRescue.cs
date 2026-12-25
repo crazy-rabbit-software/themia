@@ -67,24 +67,22 @@ internal static class LayoutRescue
     /// <summary>[S-23863] See whether a frame still comes: asking for one brings it within a few ms, unless the framework's drawing has ended.</summary>
     private static void WatchFrames(DispatcherQueue queue)
     {
-        var timer = queue.CreateTimer();
+        Services.HeldTimer? timer = null;
+        void OnFrame(object? sender, object args) => Stop();
         void Stop()
         {
-            timer.Stop();
+            timer?.Stop();
             CompositionTarget.Rendering -= OnFrame;
         }
 
-        void OnFrame(object? sender, object args) => Stop();
-        CompositionTarget.Rendering += OnFrame;
-        timer.Interval = NoFrame;
-        timer.IsRepeating = false;
-        timer.Tick += (_, _) =>
+        timer = new(queue, () =>
         {
             Stop();
             Log.Error(Scope, $"no frame is drawn any more ({NoFrame.TotalSeconds:0} s)");
             Frozen?.Invoke();
-        };
-        timer.Start();
+        });
+        CompositionTarget.Rendering += OnFrame;
+        timer.Start(NoFrame);
     }
 
     /// <summary>Lay <paramref name="root"/> now; what it throws, or null.</summary>

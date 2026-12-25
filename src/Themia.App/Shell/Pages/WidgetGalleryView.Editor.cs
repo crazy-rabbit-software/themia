@@ -162,7 +162,7 @@ internal sealed partial class WidgetGalleryView
         _search.Opacity = _editOn ? 0.4 : 1;
         if (_base is { } now)
         {
-            Present(now, Lay(now));
+            Present(now);
         }
 
         SyncEditHead();
@@ -634,7 +634,7 @@ internal sealed partial class WidgetGalleryView
                 }
                 else
                 {
-                    Present(shown, Lay(shown));
+                    Present(shown);
                 }
             });
         return _gesture;
@@ -702,7 +702,7 @@ internal sealed partial class WidgetGalleryView
             _editWidth.Visibility = Visibility.Collapsed;
             if (_base is { } shown)
             {
-                Present(shown, Lay(shown));
+                Present(shown);
             }
 
             _ = gesture;
@@ -773,7 +773,7 @@ internal sealed partial class WidgetGalleryView
         RedoSteps.Clear();
         Unsaved.Add(shown.Id);
         EditedLayouts[shown.Id] = after;
-        Present(shown, Lay(shown));
+        Present(shown);
         SyncEditHead();
     }
 
@@ -806,7 +806,7 @@ internal sealed partial class WidgetGalleryView
         }
         else
         {
-            Present(_base, Lay(_base));
+            Present(_base);
         }
 
         SyncEditHead();

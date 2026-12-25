@@ -64,6 +64,7 @@ internal sealed partial class DesktopWindow
             Log.Error(Scope, $"it is the gallery itself{GallerySaid()}: closed");
             _galleryDragging = _galleryIcons = false;
             CloseWidgetGallery();
+            DropRestingGalleries();
             if (gallery.Parent is not null)
             {
                 gallery.Visibility = Visibility.Collapsed;

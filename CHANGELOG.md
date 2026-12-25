@@ -192,6 +192,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - An item held over a rolled-up fence's title bar is shown as an icon under the pointer, so the title stays readable.
 - Drag a desktop icon with the right mouse button and Themia asks what to do where you let go: copy, move or create shortcuts, also in a fence.
 - This PC and the Recycle Bin can be dragged from the desktop into a folder or another program.
+- Add widget and Add icon open at once, and at once again the next time.
 
 ### Fixed
 
