@@ -49,6 +49,14 @@ internal static unsafe partial class Win32
     [LibraryImport("dwmapi.dll")]
     internal static partial int DwmGetWindowAttribute(nint hWnd, int attribute, out uint value, int size);
 
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool GetLayeredWindowAttributes(nint hWnd, out uint colourKey, out byte alpha, out uint flags);
+
+    [LibraryImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static partial bool SetLayeredWindowAttributes(nint hWnd, uint colourKey, byte alpha, uint flags);
+
     // ---- window enumeration and inspection -----------------------------------------------------
 
     /// <summary>The window at the top of the z-order among a given one's siblings.</summary>

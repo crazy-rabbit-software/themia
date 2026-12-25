@@ -747,6 +747,21 @@ busy desktop ([S-6601]), Debug, private bytes.
   start. The network adapters are walked every tenth reading or when Windows says one changed, the bytes read every second.
   Native AOT, the widget alone on a 4K desktop: the network 1179 ms of processor time a minute, now 314; the graphics card
   39 MB allocated a minute, now 13.
+- **[S-23906]** **What nobody can see is not drawn** (owner, 2026-12-25: "think of this software as running in the background, so
+  it is essential that it is optimized in that regard"). While an app's window (maximised or full screen) covers a display's whole
+  work area, its widgets skip every draw that comes more often than once a minute (`Sight`, through `Ticker.CatchFaults`), and
+  each draws once, with what is true by then, as soon as the display is in sight. Nothing is taken down and histories go on;
+  the visualizer gets a frame a second. A translucent window, an overlay, one that does not say how opaque it is and Themia's own
+  hide nothing; nor is anything skipped in edit mode, with the desktop raised, or for a widget that counts a time the user
+  started ([S-23641]). Nothing polls for it: a draw asks, the windows are read when they change and at most every 5 s
+  (`ZOrderPolicy.HiddenBy`), so a cover may be noticed 5 s late and its going at the next draw. Game mode ([S-23640]) stays the
+  user's own switch and takes the widgets down as well.
+- **[S-23907]** A source whose every watch is out of sight is read every 10 s (`SystemCadence.IdleSeconds`), and at once when one
+  is seen again; one that keeps a history (a graph) is read on.
+- **[S-23908]** With the session locked or the displays off nobody is there: the shared ticker rests, as for [S-928], unless a widget
+  counts a time the user started; back, everything is drawn at once. Windows says both (`WM_WTSSESSION_CHANGE`,
+  `GUID_SESSION_DISPLAY_STATUS`). Native AOT, two full desktops ([S-23900]): 2560 ms of processor time a minute in sight, 910 with
+  both displays covered, 152 with nobody there.
 - **[S-23909]** **A picture as large as a display is in memory once.** The wallpaper at a display's own pixels (the widget gallery's
   ground) is 32 MB: it is made into what the display shows where it was decoded, never in a second array, and handed to the
   graphics card as a `SoftwareBitmapSource`, never as a `WriteableBitmap`, which keeps its pixels beside it. The widget gallery

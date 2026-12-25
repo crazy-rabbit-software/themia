@@ -309,6 +309,27 @@ public static class ZOrderPolicy
         return -1;
     }
 
+    /// <summary>
+    /// [S-23906] The window that hides a surface's widgets, by its position in <paramref name="above"/>, or -1: an app's, maximised or full
+    /// screen, over the whole work area, where every widget is. One that lets something through (a translucent terminal), an overlay, a
+    /// window of this app or the raised desktop hides nothing.
+    /// </summary>
+    /// <param name="workArea">The display without its bars, in physical pixels.</param>
+    /// <param name="above">Every window above the surface.</param>
+    public static int HiddenBy(DeviceRect workArea, ReadOnlySpan<AboveWindow> above)
+    {
+        for (var i = 0; i < above.Length; i++)
+        {
+            var window = above[i];
+            if (window.OnScreen && !window.Own && !window.DesktopLayer && !window.SeeThrough && Covers(window.Rect, workArea))
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
     private static bool CoversAll(AboveWindow window, DeviceRect display)
         => window.OnScreen && !window.Own && !window.MaximizedWithCaption && Covers(window.Rect, display);
 
@@ -329,6 +350,9 @@ public readonly record struct AboveWindow(DeviceRect Rect, bool OnScreen, bool O
 {
     /// <summary>[S-20086] <c>Progman</c> or a <c>WorkerW</c>.</summary>
     public bool DesktopLayer { get; init; }
+
+    /// <summary>[S-23906] What lies under it may show through it.</summary>
+    public bool SeeThrough { get; init; }
 }
 
 /// <summary>[S-33g] What becomes of a z-order move asked of a surface.</summary>

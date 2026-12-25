@@ -19,6 +19,15 @@ internal static partial class SessionNotifications
     /// <summary>Whether a session change message is the unlock, the one change that replays the intro.</summary>
     public static bool IsUnlock(uint msg, nint wParam) => msg == WmWtsSessionChange && (int)wParam == SessionUnlock;
 
+    /// <summary><c>WTS_SESSION_LOCK</c>.</summary>
+    public const int SessionLock = 0x7;
+
+    /// <summary>
+    /// [S-23908] Whether a session change says the session is locked; null for a message that is none. Every other change (unlocked,
+    /// connected, logged on) counts as in use: widgets resting on a desktop in sight would be worse than some work for nobody.
+    /// </summary>
+    public static bool? Locked(uint msg, nint wParam) => msg == WmWtsSessionChange ? (int)wParam == SessionLock : null;
+
     [LibraryImport("wtsapi32.dll", EntryPoint = "WTSRegisterSessionNotification", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool Register(nint hwnd, uint flags);

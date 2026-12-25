@@ -94,7 +94,7 @@ internal sealed partial class WidgetCard
 
         try
         {
-            using var faults = _host.Ticker.CatchFaults(OnTickFault);
+            using var faults = _host.Ticker.CatchFaults(OnTickFault, ViewSight);
 
             if (_view is IWidgetSurfaceAware aware)
             {
@@ -161,6 +161,9 @@ internal sealed partial class WidgetCard
         }
     }
 
+    /// <summary>[S-23906] Whether the view can be seen, for its ticks and readings; none for one that counts a time the user started ([S-23641]), whose end is heard, and for a card on no surface.</summary>
+    private Themia.Core.Shell.Sight? ViewSight => _host.IsPreview || _view is IWidgetKeepsTime ? null : _host.Sight;
+
     private void ApplyViewConfig()
     {
         // [S-1881] A parked view hears nothing; it is built afresh with the config once it runs.
@@ -171,7 +174,7 @@ internal sealed partial class WidgetCard
 
         try
         {
-            using var faults = _host.Ticker.CatchFaults(OnTickFault);
+            using var faults = _host.Ticker.CatchFaults(OnTickFault, ViewSight);
             widgetView.ApplyConfig(ViewConfig);
         }
         catch (Exception ex)

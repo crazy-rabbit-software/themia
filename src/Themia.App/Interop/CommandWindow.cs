@@ -70,6 +70,8 @@ internal sealed unsafe class CommandWindow : IDisposable
 
     /// <summary>[S-1389] The shell's Recycle Bin notifications to this window; null when the shell refused them.</summary>
     private RecycleBinNotifications? _recycleBin;
+
+    private DisplayPower? _displayPower;
     private bool _disposed;
 
     /// <summary>[S-65] Raised on Ctrl+Alt+W: edit mode on or off.</summary>
@@ -138,6 +140,12 @@ internal sealed unsafe class CommandWindow : IDisposable
 
     /// <summary>[S-1011] The session was unlocked (only that change: not lock, logon or a remote connect). On the UI thread.</summary>
     public event Action? SessionUnlocked;
+
+    /// <summary>[S-23908] The session was locked (true), or is in use again. On the UI thread, before <see cref="SessionUnlocked"/>.</summary>
+    public event Action<bool>? LockChanged;
+
+    /// <summary>[S-23908] A display went on (or dimmed), or the last went off (false). Told once at the start. On the UI thread.</summary>
+    public event Action<bool>? DisplaysLit;
 
     /// <summary>
     /// Hand the request to a copy that is already running and report that we should stand down.
@@ -268,6 +276,9 @@ internal sealed unsafe class CommandWindow : IDisposable
             Log.Warn(Scope, $"could not listen for the session unlock (win32 {Marshal.GetLastWin32Error()}); the unlock animation will not play");
         }
 
+        // [S-23908] Whether a display is on: with none the widgets rest.
+        _displayPower = DisplayPower.Register(_hwnd);
+
         // [S-1389] Logged by Register when the shell refuses: the bin is then asked only when a widget shows it.
         _recycleBin = RecycleBinNotifications.Register(_hwnd);
 
@@ -343,6 +354,16 @@ internal sealed unsafe class CommandWindow : IDisposable
                 {
                     self.DesktopChanged?.Invoke(wParam, lParam);
                     return 0;
+                }
+
+                if (SessionNotifications.Locked(msg, wParam) is { } locked)
+                {
+                    self.LockChanged?.Invoke(locked);
+                }
+
+                if (DisplayPower.Lit(msg, wParam, lParam) is { } lit)
+                {
+                    self.DisplaysLit?.Invoke(lit);
                 }
 
                 if (SessionNotifications.IsUnlock(msg, wParam))
@@ -435,6 +456,8 @@ internal sealed unsafe class CommandWindow : IDisposable
 
         _recycleBin?.Dispose();
         _recycleBin = null;
+        _displayPower?.Dispose();
+        _displayPower = null;
 
         if (_hwnd != 0)
         {

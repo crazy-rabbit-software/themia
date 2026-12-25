@@ -103,6 +103,9 @@ internal interface IWidgetCardHost
     /// </summary>
     void KeyboardPress(WidgetCard card);
 
+    /// <summary>[S-23906] Whether the surface the card is on can be seen; null for a host that is no surface.</summary>
+    Themia.Core.Shell.Sight? Sight => null;
+
     /// <summary>[S-1251] True for a debug render's host: its cards are previews and must not act on the machine.</summary>
     bool IsPreview => false;
 

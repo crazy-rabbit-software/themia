@@ -29,7 +29,7 @@ internal static class ResourceCheck
     public static RenderCommand Command { get; } = new(
         RenderVerb.Check,
         "resources",
-        "<out.txt> [--part rest|edit|switch|gallery|cpu] [--seconds n] [--widgets a,b|none] [--icons n] [--wallpaper <picture>|none] [--glass] [--smooth] [--detail]",
+        "<out.txt> [--part rest|edit|switch|gallery|cpu] [--seconds n] [--widgets a,b|none] [--icons n] [--wallpaper <picture>|none] [--glass] [--smooth] [--covered|--away] [--detail]",
         """
         what Themia costs in the background, on two stand-in displays of 3840x2160 with a full desktop each: memory by owner and
         graphics memory, processor time and wake-ups by thread; PASS or FAIL against its budgets [S-23900]
@@ -39,11 +39,12 @@ internal static class ResourceCheck
         --icons n              how many desktop icons a display has (40)
         --wallpaper <picture>  the picture behind the cards (Windows' own); none: no frost
         --glass                Liquid glass cards; --smooth: Smooth graphs on; no budget with either
+        --covered              a window over both displays; --away: the session locked
         --detail               every thread that worked, and the largest allocations
         """,
         RunAsync);
 
-    private sealed record Options(string Part, int Seconds, IReadOnlyList<string>? Widgets, int Icons, string? Wallpaper, bool Detail);
+    private sealed record Options(string Part, int Seconds, IReadOnlyList<string>? Widgets, int Icons, string? Wallpaper, bool Detail, string? Unseen);
 
     private static async Task<int> RunAsync(RenderRun run)
     {
@@ -58,7 +59,8 @@ internal static class ResourceCheck
             run.Option("--widgets") is not { } named ? null : named == "none" ? [] : named.Split(','),
             Whole(run, "--icons", 40),
             wallpaper == "none" || !File.Exists(wallpaper) ? null : wallpaper,
-            run.Has("--detail"));
+            run.Has("--detail"),
+            run.Has("--covered") ? "--covered" : run.Has("--away") ? "--away" : null);
 
         var report = new CheckReport(Scope, run.PathArg(0));
         StandInDesktop? desk = null;
@@ -131,6 +133,9 @@ internal static class ResourceCheck
                     await SettledAsync(report, "after the widget gallery", options).ConfigureAwait(true);
                     break;
                 case "cpu":
+                    desk.Host.CoveredForCheck = options.Unseen == "--covered";
+                    desk.Host.AwayForCheck(options.Unseen == "--away");
+                    report.Say(options.Unseen switch { "--covered" => "covered by a window", "--away" => "nobody at the PC", _ => "in sight" });
                     await CpuAsync(report, options).ConfigureAwait(true);
                     break;
                 default:
