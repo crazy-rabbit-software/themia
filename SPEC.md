@@ -2582,10 +2582,17 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20391]** *(Retired 2026-12-23, the one card of [S-21960]: no chart type is left; the span is a line of the widget's own, [S-21973].)* **A single metric's graph is set where every graph's is** (WR-130): Chart type and the span stand on the Layout
   tab under the style that draws them, no more among the content's lines. Test `MetricFitTests.S14703_`.
 - **[S-20392]** **A graph's span is a slider with its steps** ([S-20122]), shortest first: a single metric's hours, the ping statistics' window (10 to 300 probes) and a stock's Timeframe (1 day to 10 years).
-- **[S-20393]** **Weather data is credited on every page that shows it** (Open-Meteo's licence, CC BY 4.0): one note, the last
-  line of the Content tab, from one place (`WeatherPlaceRows.Credit`, naming the config's `DataSource`): Weather now, the forecast, air quality, and every single
-  weather, air and rain metric (`MetricMenuLines.Add`, for a `WeatherConfig`). The air's readings name the Copernicus service (CAMS)
-  before Open-Meteo. Test `MetricFitTests.S20393_`.
+- **[S-20393]** *(Replaced 2026-12-25 by [S-23400]: every widget's sources, each a link.)*
+- **[S-23400]** **A widget's settings end on its sources** (owner, 2026-12-25, WR-220: "the datasoruces for the widgets should be linked on the bottom of
+  the widget settings with an icon as well"; "when the data source is shown like open meteo it should also show a link to it"): the last lines
+  of the Content tab, one a source, a link icon and "Source: Open-Meteo", each opening the service's site in the browser through the one launcher
+  (`HostLines.Add`, the same on every kind; drawn as an action with nothing else to say, [S-2318]; its tooltip is the address). Where the source's
+  terms ask for the licence to be linked too, that is the line under it (Open-Meteo: CC BY 4.0). A widget says its sources in one place, its
+  descriptor (`WidgetDescriptor.Sources`, from its config; a metric's `MetricKind.Sources`), out of the one list of every service (`DataSources`):
+  the weather's and the rain's Open-Meteo; the air's the Copernicus service (CAMS), then Open-Meteo; a stock's Yahoo Finance, a coin's
+  CoinGecko, an exchange rate's the European Central Bank; the photo of the day's Bing; the public address's ipify. What is the user's own (accounts,
+  feeds, streams, a host pinged) is no source. A source is named nowhere else on a page. Tests `DataSourceTests.S23400_`: what a kind says is what it asks for, and a module that reads the web
+  without saying whose it is fails.
 - **[S-20394]** **A coordinate is a number in its range** ([S-20123]; `SkyPlaceRows`): latitude 90 and longitude 180 either side
   of 0, to four decimals, on a slider or typed; a number past the end is the end, no number is not kept ([S-171]). They are
   asked only while there is a place: one of the two alone is none. Test `SunMenuTests.S3107_`.
@@ -6877,7 +6884,7 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-23390]** **A place on a scale is a point** (WR-220, over WR-43 for scales; `MeterLevel` with regions, `MeterArch.Held`, `MeterArches.Point`): the air's index, the UV index and pollen fill
   nothing. Every step of the scale always has its colour, muted, and the one the value is in, the one its word names, stands at full strength; no pollen lights none. The point
   is a disc on the gauge's band, a ring parting it from the step under it, and on the bar a slider's mark from edge to edge with the track free round it, the one the day's bar has ([S-22953]). The
-  system widgets' gauges and bars are filled as ever ([S-22609]). Tests `MeterLayoutTests.S23390_`, `AirQualityTests.S23390_`.
+  system widgets' gauges and bars are filled as ever ([S-22609]). Tests `MeterLayoutTests.S23390_`, `AirQualityTests.S23391_`.
 - **[S-22953]** **A day** (`MeterStrip`): one thick bar from midnight to midnight, its stretches in their colours, a mark at now that stands free of them. Tests `MeterPicturesTests.S22953_`.
 - **[S-22954]** **The moons** (`MeterMoons`): discs from tonight to the next full or new moon in equal steps of time, as large as the card lets them be, side by side, on a high card
   under each other; never two for one day, and where one has room, tonight's. Tests `MeterPicturesTests.S22954_`.
@@ -16935,7 +16942,7 @@ Strings in `Locales/language-region` and `Locales/widget-prefs`. Tests `WidgetPr
 - **[S-20660]** **Refresh, on the widgets' pages** (owner, 2026-12-23, WR-161: "Updates tab in General settings should be removed, these
   settings should go into the widgets but should be marked as global settings somewhere"): the Content tab of every widget
   whose data has a cadence has one line **Refresh** (`RefreshLine`, a slider of steps, [S-20122]), after the widget's own lines
-  in a card of its own, before the source's credit where there is one. Which widgets is not a list: each config that
+  in a card of its own, before the sources ([S-23400]). Which widgets is not a list: each config that
   asks for data names its cadence (`IInterests.Cadence`, a required member), the host adds the line (`HostLines`), and
   `RefreshLineTests.S20660_` changes every cadence under every kind and preset and holds the name against what the sync
   then asks for. No line: exchange rates (every 3 hours, [S-5147]), contacts ([S-3782]), tasks kept on this PC alone. Air

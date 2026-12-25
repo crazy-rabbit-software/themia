@@ -20,6 +20,5 @@ internal static class WeatherForecastMenu
 
         menu.Lines.Add(SettingsLine.Separator);
         menu.Lines.AddRange(WeatherPlaceRows.Lines(menu, config));
-        menu.Lines.AddRange(WeatherPlaceRows.Credit(config));
     }
 }

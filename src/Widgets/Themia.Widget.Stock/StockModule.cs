@@ -70,9 +70,14 @@ public sealed class StockModule : IWidgetModule
         Traits = WidgetTraits.None,
         Sizing = c => Sizing((StockConfig)c),
         Links = LinkUse.Of([LinkTopicId.HoveredInstant], [LinkTopicId.HoveredInstant]), // [S-17707] its graph's moments
+        Sources = c => Sources((StockConfig)c),
         Add = new(AddFolderId.Markets, 0, 0),
         Presets = Presets,
     };
+
+    /// <summary>[S-23400] Whose data it shows: the central bank's rates, a listed symbol's prices or a coin's.</summary>
+    private static IReadOnlyList<DataSource> Sources(StockConfig config)
+        => [config.Shows == StockShows.ExchangeRate ? DataSources.EuropeanCentralBank : config.Market == QuoteMarket.Crypto ? DataSources.CoinGecko : DataSources.YahooFinance];
 
     /// <summary>[S-21100] A new card, a system widget's.</summary>
     internal static WidgetSizing Sizing(StockConfig config)

@@ -294,7 +294,7 @@ public sealed class SettingOwnershipTests
             {
                 var config = module.Descriptor.CreateDefault();
                 module.MenuLines(menu, config);
-                HostLines.Add(menu, config);
+                HostLines.Add(menu, module.Descriptor, config);
             }
             catch (InvalidOperationException) when (NeedsTheHost.Contains(kind))
             {

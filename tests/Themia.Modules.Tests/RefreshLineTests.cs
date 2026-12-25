@@ -86,7 +86,7 @@ public sealed class RefreshLineTests
         foreach (var (name, config) in Widgets())
         {
             var menu = new WidgetMenuLines(() => { });
-            HostLines.Add(menu, config);
+            HostLines.Add(menu, ModuleRegistry.Widgets.Single(m => m.Descriptor.ConfigType == config.GetType()).Descriptor, config);
             var lines = menu.Lines.Concat(menu.StyleLines).OfType<SettingsSteps>().ToList();
             if ((config as IInterests)?.Cadence is not { } use)
             {

@@ -25,7 +25,7 @@ public sealed class WeatherForecastMenuTests
 
         // [S-14410] How many days is the card's: no line sets it.
         Assert.Equal(
-            ["-", Str.Shell_Place_UseDevice.Text(), Str.Shell_Place_Location.Text(), "-", Str.Online_Source.Format(("name", "Open-Meteo"))],
+            ["-", Str.Shell_Place_UseDevice.Text(), Str.Shell_Place_Location.Text()],
             lines.Lines.Select(l => l.IsSeparator ? "-" : l.Text));
         foreach (var style in Enum.GetValues<ForecastStyle>())
         {

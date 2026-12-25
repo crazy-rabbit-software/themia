@@ -10,7 +10,7 @@ namespace Themia.Sdk.WinUI;
 
 /// <summary>
 /// [S-21973] The lines every single-metric widget's page has besides its source's: the hours its graph covers, for the weather's and the
-/// air's facts with an hour graph, on the Layout tab; a weather metric's page ends on its data's credit ([S-20393]).
+/// air's facts with an hour graph, on the Layout tab.
 /// </summary>
 public static class MetricMenuLines
 {
@@ -26,11 +26,6 @@ public static class MetricMenuLines
         if (config is IMetricSpan span && Span(menu, span) is { } line)
         {
             menu.StyleLines.Add(line);
-        }
-
-        if (config is WeatherConfig weather)
-        {
-            menu.Lines.AddRange(WeatherPlaceRows.Credit(weather));
         }
     }
 

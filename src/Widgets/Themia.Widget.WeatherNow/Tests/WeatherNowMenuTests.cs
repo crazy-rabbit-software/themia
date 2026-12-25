@@ -36,9 +36,7 @@ public sealed class WeatherNowMenuTests
             {
                 Assert.NotNull(location.Search);
                 Assert.Equal(Str.Shell_Place_Location.Text(), location.Text);
-            },
-            divider => Assert.True(divider.IsSeparator),
-            credit => Assert.Equal(Str.Online_Source.Format(("name", "Open-Meteo")), credit.Text)); // root [S-20393]
+            });
     }
 
     [Fact]

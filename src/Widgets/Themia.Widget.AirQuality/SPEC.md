@@ -33,7 +33,7 @@ the SDK's: `Themia.Sdk/Widgets/AirQualityRules.cs` (bands, tones and roles, UV, 
   (`AirQualityRules.Pollen`).
 - **[S-5108]** Its options are all on the properties menu ([S-3719]); it has no settings page: Appearance ([S-3723]), the title bar
   ([S-22961]), then behind a divider each Location (the weather family's search, [S-3722]) and Index (Auto / European / US, [S-20384]
-  a plain choice), and last the credit of its data (root [S-20393]): the Copernicus service (CAMS) and Open-Meteo.
+  a plain choice).
 - **[S-21230]** **What the coming hours say** (`AirOutlook` in the SDK, pure: one rule for every widget that says it; tests `AirOutlookTests` in Core). Fine air (the first two bands) holds until the first hour in a
   worse band, a dip to a better one ends nothing; any other air holds until the first hour in a better one, a worse one ends
   nothing. What follows is brief only where it is over within six, the hours show its end, and nothing worse comes

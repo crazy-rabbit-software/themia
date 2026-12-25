@@ -43,6 +43,9 @@ public sealed class WidgetMenuRulesTests
         {
             SettingsSeparator => new RuleRow(string.Empty, RuleKind.Separator),
             SettingsNote => Row(RuleKind.Note),
+
+            // [S-23400] A credit, no setting: a service's own name over the page's foot, every one with the link's icon.
+            SettingsCommand credit when credit.Key.StartsWith(HostLines.SourceKey, StringComparison.Ordinal) => Row(RuleKind.Note),
             SettingsSlider or SettingsSteps or SettingsDuration => Row(RuleKind.Number),
             SettingsMoment or SettingsColour or SettingsFill or SettingsIcon or SettingsAsk => Row(RuleKind.Value),
             SettingsSearch => Row(RuleKind.Value),
@@ -78,7 +81,7 @@ public sealed class WidgetMenuRulesTests
             var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
             var config = module.Descriptor.CreateDefault();
             module.MenuLines(menu, config);
-            HostLines.Add(menu, config);
+            HostLines.Add(menu, module.Descriptor, config);
 
             var rows = menu.StyleLines.Concat(menu.Lines).Select(RowOf).ToList();
             found.AddRange(MenuRules.Check(rows).Select(o => o with { Path = kind + " › " + o.Path }));

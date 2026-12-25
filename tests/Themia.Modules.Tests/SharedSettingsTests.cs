@@ -217,7 +217,7 @@ public sealed class SharedSettingsTests
             var config = module.Descriptor.CreateDefault();
             var menu = new WidgetMenuLines(() => { }) { OpenSetting = _ => { } };
             module.MenuLines(menu, config);
-            HostLines.Add(menu, config);
+            HostLines.Add(menu, module.Descriptor, config);
 
             var marked = menu.StyleLines.Concat(menu.Lines).Select(l => l.Shares).OfType<string>().ToHashSet(StringComparer.Ordinal);
             foreach (var setting in SharedSettings.All.Where(s => s.Holds(config)))

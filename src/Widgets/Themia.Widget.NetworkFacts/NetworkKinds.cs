@@ -33,7 +33,7 @@ internal static class NetworkKinds
         new("networkLinkSpeed", "linkSpeed", Glyphs.Signal, FactClass.Live, Str.Details_Network_LinkSpeed.Local(), NetworkFactsStr.NetworkFacts_NetworkLinkSpeed_Label.Local(), NetworkFactsStr.NetworkFacts_NetworkLinkSpeed_Desc.Local(),
             ["link speed", "connection speed", "mbps", "gbps", "wifi", "ethernet"], () => new NetworkLinkSpeedConfig()),
         new("networkPublicAddress", "publicAddress", Glyphs.Globe, FactClass.Live, Str.Details_Network_PublicAddress.Local(), NetworkFactsStr.NetworkFacts_NetworkPublicAddress_Label.Local(), NetworkFactsStr.NetworkFacts_NetworkPublicAddress_Desc.Local(),
-            ["public ip", "public address", "external ip", "wan"], () => new NetworkPublicAddressConfig()),
+            ["public ip", "public address", "external ip", "wan"], () => new NetworkPublicAddressConfig()) { Sources = [DataSources.Ipify] },
     ], MetricOpens.Network);
 
     /// <summary>The kind showing the metric <paramref name="key"/>.</summary>

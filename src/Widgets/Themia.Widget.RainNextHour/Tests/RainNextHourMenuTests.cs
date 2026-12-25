@@ -27,9 +27,7 @@ public sealed class RainNextHourMenuTests
         Assert.Equal(Str.Chart_Type.Text(), Assert.Single(lines.StyleLines).Text); // [S-22966]
         Assert.Collection(lines.Lines,
             use => Assert.Equal(Str.Shell_Place_UseDevice.Text(), use.Text),
-            location => Assert.Equal(Str.Shell_Place_Location.Text(), location.Text),
-            divider => Assert.True(divider.IsSeparator),
-            credit => Assert.Equal(Str.Online_Source.Format(("name", "Open-Meteo")), credit.Text)); // root [S-20393]
+            location => Assert.Equal(Str.Shell_Place_Location.Text(), location.Text));
     }
 
     [Fact]

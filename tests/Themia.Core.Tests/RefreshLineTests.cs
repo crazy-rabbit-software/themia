@@ -58,7 +58,7 @@ public sealed class RefreshLineTests
     }
 
     [Fact]
-    public void S20660_the_line_is_a_card_of_its_own_before_a_sources_credit()
+    public void S20660_the_line_is_a_card_of_its_own_after_the_widgets_own()
     {
         static List<SettingsLine> With(params SettingsLine[] own)
         {
@@ -73,9 +73,7 @@ public sealed class RefreshLineTests
 
         Assert.Equal(["refresh"], Keys(With()));
         Assert.Equal(["place", "-", "refresh"], Keys(With(place)));
-        Assert.Equal(["place", "-", "refresh", "-", "note"], Keys(With(place, SettingsLine.Separator, note)));
-
-        // A note that belongs to the line before it keeps its place.
+        Assert.Equal(["place", "-", "refresh"], Keys(With(place, SettingsLine.Separator)));
         Assert.Equal(["place", "note", "-", "refresh"], Keys(With(place, note)));
     }
 }

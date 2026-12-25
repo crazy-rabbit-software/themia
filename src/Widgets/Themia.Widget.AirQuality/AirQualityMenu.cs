@@ -10,7 +10,7 @@ namespace Themia.App.Shell.Config;
 /// <summary>
 /// [S-5108] The air quality widget's options, all on its page ([S-3719]): Appearance
 /// ([S-3723]), the location's search ([S-3722]) with the location-name switch after it, and the
-/// index ([S-20384]), and last the credit of its data (root [S-20393]). It has no settings page.
+/// index ([S-20384]). It has no settings page.
 /// </summary>
 internal static class AirQualityMenu
 {
@@ -32,6 +32,5 @@ internal static class AirQualityMenu
         ];
 
         menu.Lines.Add(menu.Choice(AirQualityModule.Glyph, AirQualityStr.Online_Air_Settings_Index_Label.Text(), scales, config.Scale, value => config.Scale = value));
-        menu.Lines.AddRange(WeatherPlaceRows.Credit(config));
     }
 }

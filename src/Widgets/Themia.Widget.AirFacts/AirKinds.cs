@@ -63,8 +63,9 @@ internal static class AirKinds
     /// (its <c>measure</c>; the index and NO₂, which has no metric, the index's), and the UV, whose hours are the weather's ([S-22407]).
     /// </summary>
     private static IReadOnlyList<MetricKind> Graphed(IReadOnlyList<MetricKind> kinds)
-        => [.. kinds.Select(kind => kind.Key == "Uv" ? kind with { Hours = MetricHours.Weather } : !AirFactRules.HasHours(Enum.Parse<AirFactKind>(kind.Key)) ? kind : kind with
+        => [.. kinds.Select(kind => kind.Key == "Uv" ? kind with { Hours = MetricHours.Weather, Sources = DataSources.Weather } : !AirFactRules.HasHours(Enum.Parse<AirFactKind>(kind.Key)) ? kind with { Sources = DataSources.Air } : kind with
         {
+            Sources = DataSources.Air,
             Hours = MetricHours.Air,
             Merges = [kind.Key == "Index" ? new MergeFrom("airQualityGraph") : new MergeFrom("airQualityGraph") { When = ("measure", kind.Key) }],
         })];

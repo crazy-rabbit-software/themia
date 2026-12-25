@@ -23,10 +23,6 @@ public sealed class AirUvConfig() : AirMetricConfig("Uv")
     [JsonIgnore]
     public override bool ReadsWeather => true;
 
-    /// <summary>[S-20393] The weather's credit: nothing of it is the air's.</summary>
-    [JsonIgnore]
-    public override string DataSource => "Open-Meteo";
-
     /// <summary>[S-20660] The weather's shared cadence, whole.</summary>
     protected override CadenceUse Use => new(HostCadences.Weather);
 

@@ -34,6 +34,9 @@ public sealed record MetricKind(
     /// </summary>
     public MetricOpen? Opens { get; init; }
 
+    /// <summary>[S-23400] The outside services its reading comes from; none by default.</summary>
+    public IReadOnlyList<DataSource> Sources { get; init; } = [];
+
     /// <summary>[S-21970] Whether it has the style Gauge: a share of a whole that does not change (a drive's space, a battery's health), nothing else; its config says so.</summary>
     public bool Gauge => typeof(IMetricStyle).IsAssignableFrom(ConfigType);
 

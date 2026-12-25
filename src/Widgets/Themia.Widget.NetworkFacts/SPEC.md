@@ -17,7 +17,7 @@ Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/Netwo
   are the Network project's Download and Upload widgets now, whole widgets on the item base (the Network widget's SPEC,
   [S-1194]; owner, 2026-12-08: "there should be separate widgets as well for upload, download").)*
 - **[S-2417]** The public address asks `api.ipify.org` through the host's one lookup only for the public address's own card,
-  a widget the user adds for it; its page says whom it asks and how often ([S-3719]): the note, then Appearance.
+  a widget the user adds for it; its page says whom it asks and how often ([S-3719]): the note, and the service itself linked at the bottom (root [S-23400]).
 - **[S-22320]** **What the cards say** (`NetworkCards`, pure, from the hub's one sample): "Reading…" before the first read; a chosen
   adapter that is gone has no reading and says so ("Ethernet is not connected"), never another adapter's.
 - **[S-22321]** **Data received and sent**: the amount since Themia started, of it what the last hour moved ("4.1 GB in the last hour", "4.1 GB in 1h", the

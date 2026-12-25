@@ -99,7 +99,6 @@ public sealed class AirUvTests
         var weather = new WeatherUvConfig { Latitude = 47.37, Longitude = 8.54 };
         Assert.Equal(Themia.Core.Sync.WeatherInterests.For(weather), Themia.Core.Sync.WeatherInterests.For(config));
         Assert.Equal(weather.HoursInterest(TimeSpan.FromHours(1)), config.WeatherHours(TimeSpan.FromHours(1)));
-        Assert.Equal(weather.DataSource, config.DataSource);
         Assert.Null(config.HoursInterest(TimeSpan.FromHours(1)));
         Assert.Null(new AirUvConfig().WeatherHours(TimeSpan.FromHours(1)));
         Assert.Equal(48, Assert.IsType<AirUvConfig>(new AirUvConfig { Span = 48 }.Clone()).Span);
