@@ -13,7 +13,7 @@ public sealed class DriveAnswerTests
 
     private static readonly DriveEntry System = new("C:\\", VolumeKind.Fixed, DriveState.Ready, "System", "NTFS", 931 * Gb, 419 * Gb);
 
-    private static DriveAnswer Of(DriveEntry? drive, params DriveEntry[] drives) => DriveAnswer.Of(Locale.En, OneDriveKinds.Drive, drive, drives);
+    private static DriveAnswer Of(DriveEntry? drive) => DriveAnswer.Of(Locale.En, OneDriveKinds.Drive, drive);
 
     private static DriveEntry Used(string root, int percent, VolumeKind kind = VolumeKind.Fixed, DriveState state = DriveState.Ready)
         => new(root, kind, state, "Data", "NTFS", 100 * Gb, (ulong)(100 - percent) * Gb);
@@ -21,10 +21,9 @@ public sealed class DriveAnswerTests
     [Fact]
     public void S21450_it_leads_with_what_is_free_and_says_of_how_much()
     {
-        var c = Of(System, System);
+        var c = Of(System);
         Assert.Equal(("System (C:)", "C:"), (c.Title, c.ShortTitle));
         Assert.Equal(("419 GB free", "419 GB", "45%", "of 931 GB", "512 GB used"), (c.Lead, c.Free, c.Share, c.Whole, c.Taken));
-        Assert.Equal(["45% free", "free"], c.Under);
         Assert.Equal(0.55, c.Used);
         Assert.Empty(c.Why);
     }
@@ -48,26 +47,6 @@ public sealed class DriveAnswerTests
         => Assert.Equal(role, Of(Used("D:\\", percent)).Warning);
 
     [Fact]
-    public void S21451_the_other_fixed_drives_fullest_first_never_itself()
-    {
-        var c = Of(
-            System,
-            System,
-            Used("D:\\", 41),
-            Used("E:\\", 47, VolumeKind.Removable),
-            Used("F:\\", 95),
-            Used("G:\\", 41),
-            Used("Y:\\", 80, state: DriveState.Pending),
-            Used("Z:\\", 60, VolumeKind.Network));
-
-        Assert.Equal(["F:", "D:", "G:"], c.Others.Select(o => o.Letter));
-        Assert.Equal(("Data (F:)", "5.0 GB", 0.95, (ColourRole?)ColourRole.Critical), (c.Others[0].Name, c.Others[0].Free, c.Others[0].Used, c.Others[0].Warning));
-        Assert.Null(c.Others[1].Warning);
-        Assert.Empty(Of(System, System).Others);
-        Assert.Empty(Of(System with { Root = "c:\\" }, System).Others);
-    }
-
-    [Fact]
     public void S21452_a_drive_without_figures_says_why_and_no_figure()
     {
         foreach (var (drive, title, why) in new (DriveEntry?, string, string[])[]
@@ -78,12 +57,11 @@ public sealed class DriveAnswerTests
             (null, "Drive", ["Not connected"]),
         })
         {
-            var answer = Of(drive, System, Used("D:\\", 41));
+            var answer = Of(drive);
             Assert.Equal((title, "--", "--", (double?)null, (ColourRole?)null), (answer.Title, answer.Lead, answer.Share, answer.Used, answer.Warning));
             Assert.Equal(why, answer.Why);
-            Assert.Empty(answer.Others);
         }
 
-        Assert.Equal(["Nothing plugged in"], DriveAnswer.Of(Locale.En, OneDriveKinds.UsbStick, null, [System]).Why);
+        Assert.Equal(["Nothing plugged in"], DriveAnswer.Of(Locale.En, OneDriveKinds.UsbStick, null).Why);
     }
 }

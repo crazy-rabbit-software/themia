@@ -7,6 +7,8 @@ namespace Themia.Core.SystemData;
 /// </summary>
 public enum SystemSource
 {
+    /// <summary>[S-22610] Each logical processor's load now; before the load it stands beside.</summary>
+    CpuCores,
     Cpu,
     Memory,
     Performance,

@@ -12,6 +12,8 @@ hour behind says), `BatteryFacts.cs` (all of it as the card's facts), `BatteryVi
 `Localization/Locales/` (its own `BatteryStr`). Tests: `Tests/BatteryTests.cs`, `Tests/BatteryOpenTests.cs`, `Tests/BatteryAnswerTests.cs`,
 `Tests/BatteryCutTests.cs`.
 
+- Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-21440]** **The time it has** (`BatteryAnswer`): on battery Windows' own estimate, else the pack's (its drain over what is left);
   charging the pack's time to full. An estimate that is not positive or past two days is noise and none. Without one no time is said
   and nothing is made up. Its standings: not read yet, not answered, no battery, no charge said, on battery, charging, fully charged,

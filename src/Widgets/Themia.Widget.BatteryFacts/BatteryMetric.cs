@@ -53,7 +53,7 @@ public abstract class BatteryShareConfig(string key) : BatteryMetricConfig(key),
 {
     /// <inheritdoc />
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public MetricStyle Style { get; set; }
+    public MeterStyle Style { get; set; }
 
     public override WidgetConfig Clone()
     {

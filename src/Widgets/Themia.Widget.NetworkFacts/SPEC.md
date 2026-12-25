@@ -7,6 +7,8 @@ Owning files: everything in this folder: `NetworkKinds.cs`, `NetworkMetric.cs` (
 hub's addresses, public address and throughput, the JSON context), `NetworkCards.cs` (what each kind says on the card), `Localization/Locales/` (its own `NetworkFactsStr`).
 Tests: `Tests/NetworkMetricTests.cs`, `Tests/NetworkCardsTests.cs`, `Tests/NetworkAdapterTests.cs` (the Adapter setting over every kind that holds it).
 
+- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself. The rows, causes
+  and pictures named below are not drawn.
 - **[S-11020]** *(Retired by [S-14640]: no card of picked facts.)*
 - **[S-14640]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `networkLocalAddress` "Local address", `networkReceived` "Data received", `networkSent` "Data sent", `networkLinkSpeed` "Link speed", `networkPublicAddress` "Public address", the family **Network facts** under System
   (`AddFolderId.NetworkFacts`). The addresses are read before the throughput on a tick ([S-2501]), so the throughput's read

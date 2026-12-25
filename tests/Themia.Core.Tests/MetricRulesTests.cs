@@ -29,7 +29,7 @@ public sealed class MetricRulesTests
 
         protected override MetricKind Metric => _kind ??= new MetricKind("share", "share", "", FactClass.Live, default, default, default, [], () => new Share());
 
-        public MetricStyle Style { get; set; }
+        public MeterStyle Style { get; set; }
 
         public MetricKind OwnKind => Metric;
 
@@ -44,8 +44,8 @@ public sealed class MetricRulesTests
         Assert.False(typeof(IStyled).IsAssignableFrom(typeof(Probe)));
         Assert.False(new Probe(FactClass.Live).OwnKind.Gauge);
         Assert.True(new Share().OwnKind.Gauge);
-        Assert.Equal(["card", "gauge"], ((IStyled)new Share()).Styles.Select(s => s.Name));
-        Assert.True(MetricRules.IsGauge(new Share { Style = MetricStyle.Gauge }));
+        Assert.Equal(["bars", "gauge", "bar"], ((IStyled)new Share()).Styles.Select(s => s.Name));
+        Assert.True(MetricRules.IsGauge(new Share { Style = MeterStyle.Gauge }));
         Assert.False(MetricRules.IsGauge(new Share()));
     }
 
@@ -55,7 +55,7 @@ public sealed class MetricRulesTests
         Assert.Equal((300, 60), Natural(new Probe(FactClass.Live)));
         Assert.Equal((300, 30), Natural(new Probe(FactClass.Moment)));
         Assert.Equal((300, 30), Natural(new Probe(FactClass.Constant)));
-        Assert.Equal((160, 130), Natural(new Share { Style = MetricStyle.Gauge }));
+        Assert.Equal((160, 130), Natural(new Share { Style = MeterStyle.Gauge }));
 
         static (double, double) Natural(WidgetConfig config) => (MetricRules.SizingOf(config).Natural.Width, MetricRules.SizingOf(config).Natural.Height);
     }

@@ -14,6 +14,8 @@ and the line under the load, pure), `GpuMenu.cs` (its properties menu: the adapt
 (its own `GpuStr`, its new words English until translated). There is no view of its own: `MeterCard` over `GpuMeter`. Tests: `Tests/` (run by `tests/Themia.Modules.Tests`).
 
 - One design, no styles: root [S-21400]. No view of the engines and none of the cores ([S-17471]).
+- Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-21390]** **Its facts** (`GpuFacts.Rows`), rows in the order a larger card adds them: Memory (used of total, with its track),
   Temperature, Shared memory (with its track; "Shared" where the row is narrow), Fan. A fact the driver does not report has no
   row, never "--"; a fan at 0 is a reading. An integrated adapter has no memory of its own: the system memory it uses is its

@@ -14,6 +14,8 @@ of its own: `MeterCard` over `NetworkMeter`. Tests: `Tests/NetworkTests.cs`, `Te
 The owner, 2026-12-08: "there should be separate widgets as well for upload, download, read and write, and the combined ones that are
 read/write and up/download."
 
+- Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-1193]** **Network says download and upload each for itself**, never their sum ([S-20954]): its rate, its peak in the span on a graph
   of its own scale, what it moved in the span and since Themia started, and by connection. No card names one
   connection for the sum of several; the one that carries all of it (a tunnel over it does not count) stands under the name in a low row ("Network", "Wi-Fi"), whose graph shows

@@ -15,6 +15,8 @@ own `PingStr`, its new words English until translated). There is no view of its 
 host's `PingHostTests`.
 
 - One design, no styles: root [S-21400].
+- Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-21380]** **The word** (`PingPaces.Of`): over the average of the last minute's answers, as it is written in whole
   milliseconds: to 30 Quick, to 80 Fine, to 150 Slow, above it Very slow; none without an answer in that minute. Tests
   `PingHourTests.S21380_`.

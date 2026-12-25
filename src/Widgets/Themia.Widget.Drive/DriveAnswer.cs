@@ -4,12 +4,8 @@ using Themia.Sdk.Kit;
 
 namespace Themia.Widget.Drive;
 
-/// <summary>[S-21451] Another drive's room: its name, its letter for a narrow row, the share used and what is free.</summary>
-public sealed record OtherDrive(string Name, string Letter, double Used, string Free, ColourRole? Warning);
-
 /// <summary>
-/// [S-21450] One drive's answer to "is it getting full?": what is free, of how much, what is used, and the free room of the PC's other fixed
-/// drives. A drive without figures says why (<see cref="Why"/>) and nothing else. Pure.
+/// [S-21450] One drive's answer to "is it getting full?": what is free, of how much, what is used. A drive without figures says why (<see cref="Why"/>) and nothing else. Pure.
 /// </summary>
 public sealed record DriveAnswer
 {
@@ -31,8 +27,8 @@ public sealed record DriveAnswer
     /// <summary>"419 GB free".</summary>
     public string Lead { get; init; } = "--";
 
-    /// <summary>Under the short lead "419 GB": "45% free", then "free" alone.</summary>
-    public IReadOnlyList<string> Under { get; init; } = [];
+    /// <summary>"931 GB".</summary>
+    public string Total { get; init; } = string.Empty;
 
     /// <summary>"of 931 GB".</summary>
     public string Whole { get; init; } = string.Empty;
@@ -49,9 +45,6 @@ public sealed record DriveAnswer
     /// </summary>
     public ColourRole? Warning { get; init; }
 
-    /// <summary>[S-21451] The other fixed drives, the fullest first; none on a PC with one drive, or for a drive without figures.</summary>
-    public IReadOnlyList<OtherDrive> Others { get; init; } = [];
-
     /// <summary>[S-21450] Before the host's first walk: the drive the widget names by its letter (none named: the widget's own name), and that it is read.</summary>
     public static DriveAnswer Reading(Locale locale, OneDriveKind kind, string root)
     {
@@ -61,11 +54,9 @@ public sealed record DriveAnswer
     }
 
     /// <summary>The answer for <paramref name="drive"/>; null: none of the widget's kind is there.</summary>
-    /// <param name="drives">Every drive of the host's walk.</param>
-    public static DriveAnswer Of(Locale locale, OneDriveKind kind, DriveEntry? drive, IReadOnlyList<DriveEntry> drives)
+    public static DriveAnswer Of(Locale locale, OneDriveKind kind, DriveEntry? drive)
     {
         ArgumentNullException.ThrowIfNull(kind);
-        ArgumentNullException.ThrowIfNull(drives);
         if (drive is null)
         {
             var name = kind.Label.Text(locale);
@@ -96,26 +87,12 @@ public sealed record DriveAnswer
             Share = percent,
             Free = free,
             Lead = DriveStr.Drive_Lead_Free.Format(locale, ("space", free)),
-            Under = [DriveStr.Drive_Under_Free.Format(locale, ("percent", percent)), DriveStr.Drive_Under_FreeAlone.Text(locale)],
+            Total = Space(locale, drive.Total),
             Whole = DriveStr.Drive_Context_Of.Format(locale, ("space", Space(locale, drive.Total))),
             Taken = DriveStr.Drive_Context_Used.Format(locale, ("space", Space(locale, drive.Used))),
             Warning = WarningOf(drive),
-            Others = OthersOf(locale, drive, drives),
         };
     }
-
-    /// <summary>
-    /// [S-21451] The fixed drives of the walk that can be read, without <paramref name="drive"/> itself, the fullest first (alike: by letter). A
-    /// stick, a card, a disc and a network share come and go or are not this PC's room.
-    /// </summary>
-    private static IReadOnlyList<OtherDrive> OthersOf(Locale locale, DriveEntry drive, IReadOnlyList<DriveEntry> drives) =>
-    [
-        .. drives
-            .Where(d => d is { Kind: VolumeKind.Fixed, Known: true } && !string.Equals(d.Root, drive.Root, StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(d => d.UsedFraction)
-            .ThenBy(d => d.Root, StringComparer.OrdinalIgnoreCase)
-            .Select(d => new OtherDrive(DriveRules.Title(locale, d), d.Letter, MeterPressures.AsRead(d.UsedFraction ?? 0), Space(locale, d.Free), WarningOf(d))),
-    ];
 
     private static ColourRole? WarningOf(DriveEntry drive) => DriveRules.Pressure(drive) == MeterPressure.Normal ? null : DriveRules.Role(drive);
 

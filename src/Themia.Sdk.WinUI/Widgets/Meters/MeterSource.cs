@@ -157,9 +157,6 @@ public abstract class MeterSource
     /// <summary>[S-20964] Its name, then its shorter wordings.</summary>
     public virtual IReadOnlyList<string> Titles => [ReadingTitle];
 
-    /// <summary>[S-20964] What its programs are ranked by; null: it lists none.</summary>
-    public virtual ProcessSort? UsedBy => null;
-
     /// <summary>[S-20964] What was read, as facts. The feed adds the figure's colour, and the title, legend and tooltip where they are left out.</summary>
     public virtual MeterFacts Say(MeterTold told)
     {

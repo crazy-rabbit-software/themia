@@ -41,13 +41,6 @@ public static class MeterWords
         return Strings.Format(locale, Str.Readings_Of, ("used", used), ("total", total));
     }
 
-    /// <summary>"Average 30%, 52 °C".</summary>
-    public static MeterWording And(Locale locale, MeterWording first, MeterWording second)
-    {
-        string Both(string a, string b) => Strings.Format(locale, Str.Readings_And, ("first", a), ("second", b));
-        return new(Both(first.Text, second.Text), Both(first.Held, second.Held), first.Span || second.Span);
-    }
-
     /// <summary>[S-20957] A rate as a card's figure: its unit's first letter where the unit has no room, and in the least card the whole in MB/s ("0.3" beside "3.4").</summary>
     public static MeterWord RateFigure(Locale locale, double bytesPerSecond)
     {
@@ -105,18 +98,14 @@ public static class MeterWords
             : Math.Max(1, (int)Math.Round(span.Filled.TotalMinutes));
     }
 
-    /// <summary>"Last hour", "Last 15m"; filling after a start "Last 12m".</summary>
-    public static string Legend(Locale locale, MeterSpan span) => Said(locale, span, Str.Readings_LegendHour, Str.Readings_LegendMinute, Str.Readings_LegendMinutes);
-
     /// <summary>
-    /// <paramref name="what"/> over the span, longest first: "Peak 74% in the last hour", "Peak 74% in 1h", and "Peak 74%" for a card whose legend
-    /// says the span (<see cref="MeterWording.Timeless"/>); a peak stands so beside its graph too (<see cref="MeterWording.OfGraph"/>).
+    /// <paramref name="what"/> over the span, longest first: "Peak 74% in the last hour", "Peak 74% in 1h".
     /// </summary>
     /// <param name="brief">What is said in the least room, the span with it: "11.3 GB" for "11.3 GB read", so "11.3 GB in 1h"; null: nothing shorter says it.</param>
     public static IReadOnlyList<MeterWording> During(Locale locale, MeterSpan span, MeterWording what, MeterWording? brief = null)
     {
         string Over(string text) => Said(locale, span, Str.Readings_DuringHour, Str.Readings_DuringMinute, Str.Readings_DuringMinutes, text);
-        return [new(Over(what.Text), Over(what.Held), Span: true), In(locale, span, what), .. brief is { } least ? new[] { In(locale, span, least) } : [], what with { Timeless = true }];
+        return [new(Over(what.Text), Over(what.Held)), In(locale, span, what), .. brief is { } least ? new[] { In(locale, span, least) } : []];
     }
 
     /// <summary><paramref name="what"/> with the span in its shortest words: "11.3 GB in 1h", "Peak 74% in 12m".</summary>
@@ -124,41 +113,18 @@ public static class MeterWords
     {
         var time = Length(locale, TimeSpan.FromMinutes(Minutes(span)));
         string Said(string text) => Strings.Format(locale, Str.Readings_DuringShort, ("what", text), ("time", time));
-        return new(Said(what.Text), Said(what.Held), Span: true);
+        return new(Said(what.Text), Said(what.Held));
     }
 
     /// <summary>"Peak 74%", held at the widest <paramref name="held"/> it can be.</summary>
-    public static MeterWording Peak(Locale locale, string value, string held) => new(Strings.Format(locale, Str.Readings_Peak, ("value", value)), Strings.Format(locale, Str.Readings_Peak, ("value", held))) { OfGraph = true };
+    public static MeterWording Peak(Locale locale, string value, string held) => new(Strings.Format(locale, Str.Readings_Peak, ("value", value)), Strings.Format(locale, Str.Readings_Peak, ("value", held)));
 
     /// <summary>"Average 30%".</summary>
     public static MeterWording Average(Locale locale, string value, string held) => new(Strings.Format(locale, Str.Readings_Average, ("value", value)), Strings.Format(locale, Str.Readings_Average, ("value", held)));
 
-    /// <summary>The legend's end: <paramref name="peak"/> with when it was ("Peak 74% at 10:10", "Peak 74% now"), then alone.</summary>
-    public static IReadOnlyList<MeterWording> LegendEnds(Locale locale, MeterSpan span, MeterWording peak, DateTimeOffset now)
-        => [When(locale, span, peak, now), peak];
-
-    /// <summary>"Peak at 9:47", where the figure stands elsewhere.</summary>
-    public static MeterWording PeakAt(Locale locale, MeterSpan span, DateTimeOffset now) => When(locale, span, Strings.Get(locale, Str.Readings_PeakAlone), now);
-
-    /// <summary>Held at a time of four digits, so neither a peak that is now nor one after ten changes the form.</summary>
-    private static MeterWording When(Locale locale, MeterSpan span, MeterWording what, DateTimeOffset now)
-    {
-        ArgumentNullException.ThrowIfNull(span);
-        string At(string text, TimeOnly time) => Strings.Format(locale, Str.Readings_At, ("what", text), ("time", LocaleFormat.Time(locale, time)));
-        return new(
-            span.PeakIsNow ? Strings.Format(locale, Str.Readings_Now, ("what", what.Text)) : At(what.Text, TimeOnly.FromDateTime((now - span.PeakAgo).LocalDateTime)),
-            FigureTemplate.Of(At(what.Held, new TimeOnly(22, 58))));
-    }
-
-    /// <summary>"Down, peak 8.9 MB/s" over the span, the peak alone, and the direction alone.</summary>
-    public static IReadOnlyList<MeterWording> Direction(Locale locale, MeterSpan span, string name, string peak, string held)
-        => span is { HasReadings: true }
-            ? [.. During(locale, span, new MeterWording(Strings.Format(locale, Str.Readings_DirectionPeak, ("name", name), ("value", peak)), Strings.Format(locale, Str.Readings_DirectionPeak, ("name", name), ("value", held))) { OfGraph = true }), name]
-            : [name];
-
-    /// <summary>The row "Average": the legend over the graph says of what.</summary>
-    /// <param name="held">The widest the value can become; null: its digits at their widest.</param>
-    public static MeterRow AverageRow(Locale locale, string value, string? held = null) => MeterRow.Of(Strings.Get(locale, Str.Readings_AverageRow), value) with { Held = held };
+    /// <summary>"Down, peak 8.9 MB/s in the last hour": what a direction did, said on hover.</summary>
+    public static string Direction(Locale locale, MeterSpan span, string name, string peak)
+        => span is { HasReadings: true } ? During(locale, span, Strings.Format(locale, Str.Readings_DirectionPeak, ("name", name), ("value", peak)))[0].Text : name;
 
     /// <summary>"Quiet for 3m", "Quiet"; none while it is not at rest.</summary>
     public static IReadOnlyList<MeterWording> Quiet(Locale locale, MeterSpan span)

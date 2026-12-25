@@ -18,6 +18,9 @@ public static class Sources
     public static readonly SourceId<PerformanceSnapshot> Performance = new(SystemSource.Performance);
     public static readonly SourceId<CpuFigures> Processor = new(SystemSource.Processor);
 
+    /// <summary>[S-22610] Each logical processor's load, 0..1, in processor order, not a number where it is not known; read on the UI thread, as every snapshot.</summary>
+    public static readonly SourceId<IReadOnlyList<double>> CpuCores = new(SystemSource.CpuCores);
+
     public static readonly SourceId<IReadOnlyList<ProcessSample>?> Processes = new(SystemSource.Processes);
     public static readonly SourceId<DiskSnapshot> DiskActivity = new(SystemSource.DiskActivity);
     public static readonly SourceId<IReadOnlyDictionary<string, string>> LocalAddresses = new(SystemSource.LocalAddresses);

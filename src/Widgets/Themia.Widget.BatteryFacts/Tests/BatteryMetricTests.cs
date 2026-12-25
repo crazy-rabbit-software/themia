@@ -60,7 +60,7 @@ public sealed class BatteryMetricTests
         foreach (var kind in BatteryKinds.All)
         {
             var wants = SystemInterests.For(kind.Create(), @"C:\");
-            Assert.Equal(kind.Key is "time" or "status" or "rate" ? 1 : 0, wants.Series.Count);
+            Assert.Equal(kind.Key is "time" or "status" ? 1 : 0, wants.Series.Count);
             Assert.Equal(wants.Series.Count > 0, Card(kind.Key, Draining, Pack, Hour()).Graph is not null);
         }
     }

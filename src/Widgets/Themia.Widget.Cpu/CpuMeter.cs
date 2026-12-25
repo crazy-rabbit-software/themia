@@ -17,6 +17,9 @@ namespace Themia.App.Widgets.Meters;
 internal sealed class CpuMeter : MeterSource
 {
     private IFeedWatch<CpuFigures>? _figures;
+    private IFeedWatch<IReadOnlyList<double>>? _cores;
+    private ISystemFeeds? _hub;
+    private bool _processors;
 
     /// <summary>[S-11912] At a moment pointed at on a history of its subject, the reading shows its value then.</summary>
     public override LinkTopic<InstantLink>? Instant => LinkTopics.HoveredInstant;
@@ -32,16 +35,14 @@ internal sealed class CpuMeter : MeterSource
 
     public override IReadOnlyList<Themia.Sdk.Bases.Gauge.GaugeSegment> Sections => MeterPressures.Sections(PressureScale.Usage);
 
-    /// <summary>[S-20964] What uses the processor most.</summary>
-    public override ProcessSort? UsedBy => ProcessSort.Cpu;
-
     public override MeterFacts Say(MeterTold told)
     {
-        return Say(told.Locale, told.Reading, told.Span, _figures is { HasValue: true, Value: { } read } ? read : null, told.Programs, told.Now);
+        return Say(told.Locale, told.Reading, told.Span, _figures is { HasValue: true, Value: { } read } ? read : null)
+            with { Cores = _cores is { HasValue: true, Value: { } cores } ? cores : [] };
     }
 
     /// <summary>[S-1140] The facts of a load, what its span did and the processor's figures.</summary>
-    internal static MeterFacts Say(Locale locale, MeterReading reading, MeterSpan span, CpuFigures? figures, IReadOnlyList<MeterRow> programs, DateTimeOffset now)
+    internal static MeterFacts Say(Locale locale, MeterReading reading, MeterSpan span, CpuFigures? figures)
     {
         ArgumentNullException.ThrowIfNull(span);
         var most = Formatting.Percent(locale, 1);
@@ -49,9 +50,6 @@ internal sealed class CpuMeter : MeterSource
         var facts = new MeterFacts(CpuStr.WidgetsA_Catalog_Cpu_Label.Text(locale), MeterWords.ShareFigure(locale, reading.Fraction ?? 0))
         {
             Share = reading.Fraction,
-            Rows = [.. Rows(locale, figures, warm)],
-            Programs = programs,
-            ProgramsTitles = [Strings.Get(locale, Str.Readings_UsingMost)],
         };
         if (!span.HasReadings)
         {
@@ -62,34 +60,10 @@ internal sealed class CpuMeter : MeterSource
         var peak = MeterWords.Peak(locale, Formatting.Percent(locale, span.Highest), most);
         return facts with
         {
-            Contexts = warm is null ? [average] : [MeterWords.And(locale, average, warm), average],
-            Rows = [.. facts.Rows.Select((r, i) => i == 0 && warm is not null ? r with { Line = MeterWords.During(locale, span, average) } : r)],
-            Asides = MeterWords.During(locale, span, peak),
-            LegendEnds = MeterWords.LegendEnds(locale, span, peak, now),
+            Contexts = [warm is null ? average : warm],
+            Hover = MeterWords.During(locale, span, peak)[0].Text,
             Plot = new MeterPlot(span, 1),
         };
-    }
-
-    private static IEnumerable<MeterRow> Rows(Locale locale, CpuFigures? figures, string? warm)
-    {
-        if (warm is not null)
-        {
-            yield return MeterRow.Of(CpuStr.Styles_Cpu_Temperature.Text(locale), warm);
-        }
-
-        if (figures?.Mhz is { } mhz && mhz > 0)
-        {
-            var speed = CpuDetailRules.Gigahertz(locale, mhz);
-            yield return MeterRow.Of(
-                CpuStr.Styles_Cpu_SpeedNow.Text(locale),
-                figures.BaseMhz is { } normal && normal > 0 ? CpuStr.Styles_Cpu_SpeedOfBase.Format(locale, ("speed", speed), ("base", LocaleFormat.Number(locale, normal / 1000, 1))) : speed,
-                CpuStr.Styles_Cpu_Speed.Text(locale));
-        }
-
-        if (figures?.Uptime is { } up)
-        {
-            yield return MeterRow.Of(CpuStr.Styles_Cpu_RunningFor.Text(locale), Formatting.Duration(locale, up, 2), CpuStr.Styles_Cpu_Running.Text(locale));
-        }
     }
 
     public override void Watch(ISystemFeeds hub, IMeterFeed host)
@@ -97,11 +71,35 @@ internal sealed class CpuMeter : MeterSource
         ArgumentNullException.ThrowIfNull(hub);
         _figures?.Dispose();
         _figures = hub.Watch(Sources.Processor, _ => { });
+        _hub = hub;
+        WatchCores();
+    }
+
+    /// <summary>[S-22610] The processors are read only while they are what the card draws.</summary>
+    public override void ApplyConfig(WidgetConfig config, IMeterFeed host)
+    {
+        _processors = config is CpuConfig { ShowsProcessors: true };
+        WatchCores();
+    }
+
+    private void WatchCores()
+    {
+        if (!_processors)
+        {
+            _cores?.Dispose();
+            _cores = null;
+        }
+        else if (_hub is { } hub)
+        {
+            _cores ??= hub.Watch(Sources.CpuCores, _ => { });
+        }
     }
 
     public override void Unwatch()
     {
         _figures?.Dispose();
         _figures = null;
+        _cores?.Dispose();
+        (_cores, _hub) = (null, null);
     }
 }

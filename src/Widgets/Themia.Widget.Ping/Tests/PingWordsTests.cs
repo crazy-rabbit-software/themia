@@ -36,7 +36,7 @@ public sealed class PingWordsTests
 
     /// <summary>A text without its figures, its unit's size, its pace and its time.</summary>
     private static string Blank(string text)
-        => Regex.Replace(Regex.Replace(text.Replace('\u202f', ' '), "Very slow|Quick|Fine|Slow(?!est)|very slow|quick|fine|slow(?!est)", "pace"), @"now$|at \d+:\d+( [AP]M)?|(\d+[hm] ?)+|[\d.,]+s?(?=\W|$)|(?<= )m?s\b", "#");
+        => Regex.Replace(Regex.Replace(text.Replace('\u202f', ' '), "Very slow|Quick|Fine|Slow(?!est)|very slow|quick|fine|slow(?!est)", "pace"), @"now$|at \d+:\d+( [AP]M)?|(\d+[hm] ?)+|[\d.,]+s?(?=\W|$)|(?<= )m?s\b|^m?s$", "#");
 
     /// <summary>A host that answers in <paramref name="ms"/>, <paramref name="lost"/> of them lost after the first, silent for <paramref name="silent"/> probes.</summary>
     private static MeterFacts Card(double ms, int lost = 0, int silent = 0)
@@ -75,29 +75,25 @@ public sealed class PingWordsTests
     public void S21386_a_card_of_a_size_is_one_form_however_long_the_silence() => MeterWalk.OneForm(Blank, Card(12, silent: 14), Card(12, silent: 140), Card(888, silent: 700));
 
     [Fact]
-    public void S21386_a_larger_card_says_all_a_smaller_one_does()
+    public void S21386_every_card_says_the_latency_or_that_there_is_none()
     {
-        (string, string[]) slowest = ("the slowest answer", ["Slowest"]), span = ("the span", ["ast hour"]);
-        MeterWalk.NeverLess(Card(12) with { LegendStart = "Last hour" }, ("the latency", ["12"]), ("its unit", [" ms"]), ("the word", ["Quick"]), ("the losses", ["none lost"]), slowest, span);
-        MeterWalk.NeverLess(Card(12, lost: 88) with { LegendStart = "Last hour" }, ("the latency", ["12"]), ("its unit", [" ms"]), ("the word", ["quick"]), ("the losses", ["88 lost"]), slowest, span);
-        MeterWalk.NeverLess(Card(12, silent: 36) with { LegendStart = "Last hour" }, ("the state", ["--", "Offline"]), ("its word", ["Offline", "No answer"]), ("how long", ["or 3m"]), slowest, span);
+        MeterWalk.Keeps(Card(12), ("the latency", ["12"]));
+        MeterWalk.Keeps(Card(12, silent: 36), ("the state", ["--"]));
     }
 
     [Fact]
-    public void S21382_a_good_line_says_its_word_and_that_nothing_was_lost()
+    public void S21382_a_good_line_says_how_quick_it_is()
     {
         var hour = Read(Answers(20, 12));
-        Assert.Equal(["Quick, none lost", "Quick"], Said(PingWords.Context(Locale.En, hour)));
+        Assert.Equal(["Quick"], Said(PingWords.Context(Locale.En, hour)));
         Assert.Equal("Very slow", Said(PingWords.Context(Locale.En, Read(Answers(20, 400)))).Last());
     }
 
     [Fact]
-    public void S21382_with_losses_the_loss_is_said_first()
+    public void S21382_with_losses_the_loss_is_said_in_its_place()
     {
         var hour = Read([Lost, Lost, Lost, .. Answers(12, 60)]);
-        Assert.Equal(["3 lost, pace fine", "3 lost"], Said(PingWords.Context(Locale.En, hour)));
-        Assert.Equal(["3 lost"], Said(Card(60, lost: 3).SmallContexts));
-        Assert.Empty(Card(60).SmallContexts);
+        Assert.Equal(["3 lost"], Said(PingWords.Context(Locale.En, hour)));
     }
 
     [Fact]
@@ -120,49 +116,31 @@ public sealed class PingWordsTests
     }
 
     [Fact]
-    public void S21384_the_rows_in_their_order_and_only_what_is_known()
-    {
-        static IEnumerable<(string, string)> Rows(PingHour hour) => PingWords.Rows(Locale.En, hour).Select(r => (r.Fact.Name, r.Fact.Values.Single().Text));
-        Assert.Equal([("Average", "11 ms"), ("Fastest", "10 ms"), ("Varies by", "1.3 ms"), ("Answered", "3 of 4")], Rows(Read(Answers(1, 10)[0], new SeriesPoint(11.3), Lost, new SeriesPoint(12.6))));
-        Assert.Equal([("Answered", "0 of 1")], Rows(Read([Lost])));
-        Assert.Empty(Rows(Read()));
-    }
-
-    [Fact]
     public void S21383_S21386_an_answer_is_the_card_with_its_slowest()
     {
         SeriesPoint[] newest = [new(38.3), .. Answers(12, 12)];
         var facts = PingMeter.Say(Locale.En, "Ping (1.1.1.1)", new MeterReading(0.02, "12 ms", true, Value: 12), Span(newest), Read(newest), [], Now);
         Assert.Equal(("Ping (1.1.1.1)", "12", " ms", ColourRole.TextPrimary), (facts.Title, facts.Figure.Value, facts.Figure.Unit, facts.Role));
         Assert.Equal(["Ping"], facts.ShortTitles);
-        Assert.Null(facts.Lead);
-        Assert.Equal("Quick, none lost", facts.Contexts[0].Text);
-        Assert.Null(facts.LegendContexts);
-        Assert.Equal(["Slowest 38 ms in the last hour", "Slowest 38 ms in 1h", "Slowest 38 ms"], Said(facts.Asides));
-        Assert.True(facts.Asides[^1].OfGraph);
-        Assert.Equal([$"Slowest 38 ms at {LocaleFormat.Time(Locale.En, new TimeOnly(10, 33)).Replace('\u202f', ' ')}", "Slowest 38 ms"], Said(facts.LegendEnds));
+        Assert.Equal("Quick", facts.Contexts[0].Text);
+        Assert.Equal("Slowest 38 ms in the last hour", facts.Hover);
         Assert.Null(facts.Share);
         Assert.Null(facts.Plot!.Top);
-        Assert.False(facts.TwoRowsEarly);
     }
 
     [Fact]
-    public void S21386_no_answer_is_a_state_of_its_own_with_its_graph_and_rows()
+    public void S21386_no_answer_is_a_state_of_its_own_with_its_graph()
     {
         SeriesPoint[] newest = [.. Enumerable.Repeat(Lost, 36)];
         var facts = PingMeter.Say(Locale.En, "Ping (1.1.1.1)", new MeterReading(0, "--", false, Value: 0), Span(newest), Read([.. Answers(100, 12), .. newest]), Span(newest).Missed(newest, 720), Now);
-        Assert.Equal(("--", "Offline", ColourRole.Critical, false), (facts.Figure.Value, facts.Lead!.Single().Value, facts.Role, facts.Bare));
-        Assert.Equal(["No answer for 3m", "For 3m"], Said(facts.Contexts));
-        Assert.Null(facts.LegendContexts);
-        Assert.Contains(facts.Rows, r => r.Fact.Values.Single().Text == "100 of 136");
-        Assert.Equal("Offline", facts.State);
+        Assert.Equal(("--", ColourRole.Critical, false), (facts.Figure.Value, facts.Role, facts.Bare));
+        Assert.Equal(["No answer for 3m", "For 3m", "Offline"], Said(facts.Contexts));
         Assert.Equal(6, facts.Plot!.Missed!.Count(m => m));
 
         // Never an answer: the foot's line alone, no slowest.
         var never = PingMeter.Say(Locale.En, "Ping (1.1.1.1)", new MeterReading(0, "--", false, Value: 0), MeterSpan.Empty, Read(newest), [true], Now);
         Assert.NotNull(never.Plot);
-        Assert.Empty(never.Asides);
-        Assert.Empty(never.LegendEnds);
+        Assert.Empty(never.Hover);
     }
 
     /// <summary>The feed goes on showing the last reading of a source that stopped ([S-20968]); a host that does not answer is no such source.</summary>
@@ -181,7 +159,7 @@ public sealed class PingWordsTests
     [Fact]
     public void S21386_before_the_first_probe_is_back_it_reads()
     {
-        var facts = new PingMeter().SayMissing(new(MeterReading.Unavailable("x"), [], [], Now));
+        var facts = new PingMeter().SayMissing(new(MeterReading.Unavailable("x"), [], Now));
         Assert.True(facts.Bare);
         Assert.Equal(["Reading…"], Said(facts.Contexts));
     }

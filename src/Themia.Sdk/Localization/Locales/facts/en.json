@@ -46,7 +46,6 @@
     "facts.reading",
     "facts.since",
     "facts.span.automatic",
-    "facts.style.card",
     "facts.until"
   ],
   "facts.highest": "Highest {value}",
@@ -116,6 +115,5 @@
   "facts.reading": "Reading…",
   "facts.since": "since {time}",
   "facts.span.automatic": "Automatic",
-  "facts.style.card": "Card",
   "facts.until": "until {time}"
 }

@@ -9,12 +9,9 @@
     "drives.first",
     "drives.shows",
     "drive.lead.free",
-    "drive.under.free",
-    "drive.under.freeAlone",
     "drive.context.of",
-    "drive.context.used",
-    "drive.others.title",
-    "drive.others.short"
+    "drive.used.alone",
+    "drive.context.used"
   ],
   "drives.drive.desc": "One drive's space and file system, mapped drives too",
   "drives.drive.label": "Drive",
@@ -27,10 +24,7 @@
   "drives.first": "The first one there",
   "drives.shows": "Shows",
   "drive.lead.free": "{space} free",
-  "drive.under.free": "{percent} free",
-  "drive.under.freeAlone": "free",
   "drive.context.of": "of {space}",
-  "drive.context.used": "{space} used",
-  "drive.others.title": "Free on other drives",
-  "drive.others.short": "Free elsewhere"
+  "drive.used.alone": "used",
+  "drive.context.used": "{space} used"
 }

@@ -59,13 +59,9 @@ public sealed class BatteryAnswerTests
     {
         var words = Say(On(78, TimeSpan.FromMinutes(221)));
         Assert.Equal(("3h 41m left", "3|41"), (words.Lead.Text, string.Join('|', words.Lead.Figures)));
-        Assert.Equal("3h 41m", words.Short!.Text);
-        Assert.Equal(["left, 78%", "78%", "left"], words.Under);
         Assert.Equal("78%", words.Share);
         Assert.Equal(["Lasts until 14:23", "Until 14:23"], words.Context);
-        Assert.Equal(["78%, until 14:23", "78%"], words.Beside);
         Assert.Equal(["3h 41m left", "3h 41m"], words.Small);
-        Assert.Equal("Empty", words.End);
     }
 
     [Fact]
@@ -73,11 +69,8 @@ public sealed class BatteryAnswerTests
     {
         var words = Say(new BatteryPower(true, 64, true, true, null), Filling);
         Assert.Equal("1h 2m to full", words.Lead.Text);
-        Assert.Equal(["to full, 64%", "64%", "to full"], words.Under);
         Assert.Equal(["Full at 11:44", "Full 11:44"], words.Context);
-        Assert.Equal(["64%, full 11:44", "64%"], words.Beside);
         Assert.Equal(["Full in 1h 2m", "1h 2m"], words.Small);
-        Assert.Equal("Full", words.End);
     }
 
     [Fact]
@@ -94,11 +87,8 @@ public sealed class BatteryAnswerTests
             var words = Say(power);
             Assert.Equal($"{power.Percent}%", words.Lead.Text);
             Assert.Equal(string.Empty, words.Share);
-            Assert.Null(words.Short);
-            Assert.Empty(words.Under);
             Assert.Equal(state, words.Context[0]);
             Assert.Equal(state, words.Small[0]);
-            Assert.Equal(string.Empty, words.End);
         }
     }
 
@@ -146,7 +136,6 @@ public sealed class BatteryAnswerTests
         Assert.Equal("Lasts until 10:41", Say(On(90, new TimeSpan(23, 59, 0))).Context[0]);
         var day = Say(On(90, TimeSpan.FromDays(1)));
         Assert.All(day.Context, c => Assert.Empty(c));
-        Assert.Equal(["90%", "90%"], day.Beside);
         Assert.Equal(("24h left", "24h left"), (day.Lead.Text, day.Small[0]));
     }
 

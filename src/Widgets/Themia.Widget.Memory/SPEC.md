@@ -8,6 +8,8 @@ Owning files: everything in this folder: `MemoryModule.cs` (descriptor, sizing, 
 `MemoryMeter.cs` (its reading as the card's facts, `MemoryMeter.Say`, pure), `Localization/Locales/` (its own `MemoryStr`). It has no view of
 its own: `MeterCard` over `MemoryMeter`. Tests: `Tests/MemoryTests.cs`.
 
+- Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-1130]** Memory: percent used, from `GlobalMemoryStatusEx` (total less available). It leads with what is free ("15 GB free") and says the
   share in use once, at the end; a card too small for that sentence leads with the share. Under it "of 32 GB" and the span's peak
   ("Highest in the last hour", "Highest now" while the peak is now); then what is committed of the limit with its bar, what holds the most by program

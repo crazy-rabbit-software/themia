@@ -116,8 +116,7 @@ internal sealed partial class DiskSource(IWidgetHost widgetHost, DiskRole role) 
         var snapshot = _snapshots is { HasValue: true } watch ? watch.Value : null;
         return DiskCard.Of(told.Locale, role, new DiskShown(Letter, DiskCard.Label(told.Locale, Letter, snapshot), now, told.Spans[0], told.Spans[^1])
         {
-            Others = DiskCard.Others(told.Locale, Letter, snapshot),
             Reason = told.Reading.Reason,
-        }, told.Now);
+        });
     }
 }

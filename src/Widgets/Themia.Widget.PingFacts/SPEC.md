@@ -7,6 +7,8 @@ Owning files: everything in this folder: `PingKinds.cs`, `PingMetric.cs` (module
 host's prober, the JSON context), `PingWindow.cs` (the window's statistics), `PingCards.cs` (what each kind says on the card),
 `Localization/Locales/` (its own `PingFactsStr`). Tests: `Tests/PingMetricTests.cs`, `Tests/PingCardsTests.cs`.
 
+- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself. The rows, causes
+  and pictures named below are not drawn.
 - **[S-11023]** *(Retired by [S-14650]: no card of picked statistics.)*
 - **[S-14650]** **A widget a statistic** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `pingAverage` "Average ping", `pingMinimum` "Fastest ping", `pingMaximum` "Slowest ping", `pingJitter` "Ping jitter", `pingLoss` "Packet loss", `pingAnswered` "Pings answered", the family **Ping facts** under System
   (`AddFolderId.PingFacts`). Each is its statistic over the window ([S-2428]); each probe back is a new reading. Its options: Host, Statistics cover (the window). Refresh probes now.

@@ -58,7 +58,7 @@ public sealed class DiskSideTests
 
         var config = kind.CreateDefault();
         Assert.IsAssignableFrom<IDiskScope>(config);
-        Assert.IsNotAssignableFrom<IStyled>(config);
+        Assert.IsAssignableFrom<IMeterStyle>(config);
         Assert.Equal(CardOpen.TaskManager, new DiskSource(null!, DiskRole.Read).Opens(config));
     }
 }

@@ -7,6 +7,8 @@ Owning files: everything in this folder: `CpuKinds.cs` (the kinds as data: id, k
 name and description on the add page, search words, the removed card's row), `CpuMetric.cs` (the module and config
 bases, the part over the hub's feeds, the JSON context), `CpuCards.cs` (what each card says, pure), `Preview/` (the debug renders' states), `Localization/Locales/` (its own `CpuFactsStr`). Tests: `Tests/CpuMetricTests.cs`, `Tests/CpuCardsTests.cs`.
 
+- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself. The rows, causes
+  and pictures named below are not drawn.
 - **[S-11012]** *(Retired by [S-14610]: no card of picked facts.)*
 - **[S-14610]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `cpuSpeed` "CPU speed", `cpuBaseSpeed` "CPU base speed", `cpuCoreCount` "CPU core count", `cpuLogical` "Logical processors", `cpuProcesses` "Processes", `cpuThreads` "Threads", `cpuHandles` "Handles", `cpuUptime` "Up time", `cpuTemperature` "CPU temperature", in the old card's order, the family **CPU
   facts** under System (`AddFolderId.CpuFacts`). Each reads the hub's counts and processor feeds (in the hub's read

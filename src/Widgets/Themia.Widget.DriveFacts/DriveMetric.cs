@@ -83,7 +83,7 @@ public abstract class DriveShareConfig(string key) : DriveMetricConfig(key), IMe
 {
     /// <inheritdoc />
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
-    public MetricStyle Style { get; set; }
+    public MeterStyle Style { get; set; }
 
     public override WidgetConfig Clone()
     {
@@ -117,7 +117,7 @@ internal sealed partial class DriveMetricView : MetricView, IWidgetSurfaceAware
     private IReadOnlyList<DriveEntry>? _previewDrives;
 
     public DriveMetricView(IWidgetHost host, MetricKind kind)
-        : base(host, kind)
+        : base(host, kind, meter: true)
     {
         _host = host;
         _config = (DriveMetricConfig)kind.Create();

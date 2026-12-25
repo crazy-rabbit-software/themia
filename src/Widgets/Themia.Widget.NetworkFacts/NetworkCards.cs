@@ -123,7 +123,7 @@ internal static class NetworkCards
 
         // [S-20956] In the meters' own words, "4.1 GB in the last hour", "4.1 GB in 1h".
         FactWords Recent(string amount) => new(Ways(amount)) { Held = [.. amounts.Select(a => new FactWords(Ways(a)))] };
-        string[] Ways(string amount) => [.. MeterWords.During(locale, span!, amount).Where(w => w.Span).Select(w => w.Text)];
+        string[] Ways(string amount) => [.. MeterWords.During(locale, span!, amount).Select(w => w.Text)];
         string[] Since(TimeSpan running) =>
         [
             NetworkFactsStr.NetworkFacts_Card_SinceStart.Text(locale), NetworkFactsStr.NetworkFacts_Card_SinceStartShort.Text(locale),

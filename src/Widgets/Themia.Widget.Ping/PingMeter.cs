@@ -95,14 +95,13 @@ internal sealed partial class PingMeter : MeterSource
         var facts = new MeterFacts(title, silent ? new MeterWord("--") : Written(reading.Primary))
         {
             ShortTitles = Brief(locale),
-            Rows = PingWords.Rows(locale, hour),
         };
 
         // Beside "--" the line says what it is before for how long.
         var offline = PingStr.Ping_Offline.Text(locale);
         facts = silent
-            ? facts with { Role = ColourRole.Critical, State = offline, Lead = [new MeterWord(offline)], Contexts = PingWords.Silent(locale, hour), SmallContexts = [PingWords.Silent(locale, hour)[0], offline] }
-            : facts with { Contexts = PingWords.Context(locale, hour), SmallContexts = PingWords.Loss(locale, hour) is { } lost ? [lost] : [] };
+            ? facts with { Role = ColourRole.Critical, Contexts = [.. PingWords.Silent(locale, hour), offline] }
+            : facts with { Contexts = PingWords.Context(locale, hour) };
         if (span.HasReadings || missed.Contains(true))
         {
             facts = facts with { Plot = new MeterPlot(span) { Floor = 1, Missed = missed } };
@@ -116,8 +115,7 @@ internal sealed partial class PingMeter : MeterSource
         var slowest = PingWords.Slowest(locale, span.Highest);
         return facts with
         {
-            Asides = MeterWords.During(locale, span, slowest),
-            LegendEnds = MeterWords.LegendEnds(locale, span, slowest, now),
+            Hover = MeterWords.During(locale, span, slowest)[0].Text,
         };
     }
 

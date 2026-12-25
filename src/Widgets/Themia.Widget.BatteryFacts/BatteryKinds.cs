@@ -58,7 +58,7 @@ internal static class BatteryKinds
     public static MetricKind Of(string key) => All.Single(k => k.Key == key);
 
     /// <summary>[S-22283] Whether the kind's card draws the charge over its hour and the way ahead: the ones about how the battery runs.</summary>
-    public static bool Charted(string key) => key is "time" or "status" or "rate";
+    public static bool Charted(string key) => key is "time" or "status";
 
     /// <summary>Its place in the family's order: its add-page rank.</summary>
     public static int Rank(string key) => All.ToList().FindIndex(k => k.Key == key);

@@ -80,7 +80,7 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
     {
         _config = config as BatteryConfig ?? new BatteryConfig();
         _track = null;
-        _frame.Use(_config.Head);
+        _frame.Use(_config.Head, _config.Style);
         Show();
     }
 
@@ -137,7 +137,7 @@ internal sealed partial class BatteryView : Grid, IWidgetView, IWidgetOpens, IWi
         }
 
         var answer = BatteryAnswer.Of(read, power, pack);
-        _frame.Show(BatteryFacts.Of(Strings.Current, answer, new BatteryWords(Strings.Current, answer, now, TimeZoneInfo.Local), pack, Span()));
+        _frame.Show(BatteryFacts.Of(Strings.Current, answer, new BatteryWords(Strings.Current, answer, now, TimeZoneInfo.Local), Span()));
     }
 
     /// <summary>What the charge did over the config's span, only the readings come in since the last time folded.</summary>

@@ -837,6 +837,32 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   click does the thing's main action": "this is what i meant. they should also be selectable in the same way.
   placeable in fences as well, not resizable etc. behaviour like a desktop without opening a file or folder. but
   showing data about a drive and open it for example."
+- **WR-176 One text size at one size.** 2026-12-25, of the system widgets: "for the same size the texts in all the widgets should be
+  the same size as well." And: "the spacing should be the same".
+- **WR-177 The system widgets' headings are the lists'.** 2026-12-25: "headings should also be the same ones that the other widgets like
+  email and contacts have."
+- **WR-178 The chart is a bar chart in a space of its own.** 2026-12-25: first "the graph should be behind the text and it should be a bar
+  chart", from edge to edge; the same day "there should not be a graph in background layout anymore. i dont like how it looks.", "the bars
+  should not have the filled background" and "the bar chart should get the same spacing as the bar layout or the gauge".
+- **WR-179 The gauge.** 2026-12-25: "there should be a gauge layout as well, same rules here." Of its shape: "change the design so that it
+  uses up the whole space in all the aspect ratios? for example by making the gauge not round but go on the left edge up and then on the top
+  edge and then on the right edge down again, then a little radius on the corners as well", "it should still be fat like the current gauge
+  and should still have proper spacing on the sides." And "the gauge does not have the correct padding in all sizes."
+- **WR-180 Bigger is not more.** 2026-12-25: "there should not be more and more information when shown bigger. visually it should look filled
+  but we do that by having the gauge or also having the graph that fills the remaining space."
+- **WR-181 System widgets are simple.** 2026-12-25: "the system widgets should also be designed in a simple way. show minimal information as
+  well. no bloat."
+- **WR-182 The graph never goes over the header.** 2026-12-25: "the graph when showing behind the text should not clip / go over to the header."
+- **WR-184 Two directions are one.** 2026-12-25: "network up and down should be combined in the gauge view, now two different gauges", "the
+  network bars should also be combined, not shown underneath each other. same for the network gauge".
+- **WR-185 The individual processors.** 2026-12-25: "for the cpu there should be the option to show the individual processors".
+- **WR-186 Regions.** 2026-12-25: "there should also be regions in the gauge as we already had it as well. the same for the graphs as well,
+  there the area should get the color when the value is over it, but only the part that is over it / in this defined region."
+- **WR-187 The header says the values, the body is the graph.** 2026-12-25: "when the header is shown only the graph should be shown as the
+  body of the widget", "the information (like percent or up and download) should then be shown on the right side in the header", "remove the
+  shown metrics from the center of the gauge again", and "when the header is hidden it should only show the graph, not additional information." Of every size: "in some of the sizes it still shows
+  the text in the center of the gauge or on top of the bar / bar chart. this should not be."
+- **WR-188 The bar style.** 2026-12-25: "a bar style should also be implemented for the system widgets, with sections as well."
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

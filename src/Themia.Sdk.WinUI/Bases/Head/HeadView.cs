@@ -327,6 +327,44 @@ public sealed partial class HeadView : Grid, IStatusRoom
     /// <summary>[S-22485] How many buttons the bar has where all of them have their room: the kind's own, the search and the chevron. A phrase stands only beside every one.</summary>
     public int Buttons => (Trail is LineParts parts ? parts.Buttons : 0) + (_searchable ? 1 : 0) + (_rolled is null ? 0 : 1);
 
+    /// <summary>
+    /// [S-22608] A reading's answer in the phrase's place, in words of their own steps ("31%", "↓ 3.4 MB/s   ↑ 0.2 MB/s"): <paramref name="words"/> its
+    /// wordings, fullest first, chosen by <paramref name="held"/>, the same at the widest they can become, so the one that stands never follows
+    /// the value. None: no answer.
+    /// </summary>
+    public void Answer(IReadOnlyList<IReadOnlyList<MeterRun>> words, IReadOnlyList<IReadOnlyList<MeterRun>> held)
+    {
+        ArgumentNullException.ThrowIfNull(words);
+        ArgumentNullException.ThrowIfNull(held);
+        double Wide(IReadOnlyList<MeterRun> runs) => runs.Sum(r => ItemRuler.Measure.Wide(r.Text, MeterSteps.Of(r.Step)));
+        double[] rooms = [.. words.Zip(held, (now, most) => Math.Max(Wide(now), Wide(most)))];
+        var same = _answer.Count == words.Count && _answer.Zip(words, static (a, b) => a.SequenceEqual(b)).All(static s => s);
+        if (!same || !rooms.SequenceEqual(_answerRooms))
+        {
+            (_answer, _answerRooms, _answered) = ([.. words], rooms, null);
+            InvalidateMeasure();
+        }
+    }
+
+    private IReadOnlyList<IReadOnlyList<MeterRun>> _answer = [];
+    private double[] _answerRooms = [];
+    private IReadOnlyList<MeterRun>? _answered;
+
+    private void DrawAnswer(IReadOnlyList<MeterRun> words)
+    {
+        if (ReferenceEquals(_answered, words))
+        {
+            return;
+        }
+
+        (_answered, _phraseDrawn) = (words, null);
+        _phrase.Inlines.Clear();
+        foreach (var word in words)
+        {
+            _phrase.Inlines.Add(Family.Run(MeterSteps.Of(word.Step), word.Role, word.Text));
+        }
+    }
+
     /// <summary>The phrase's wordings, fullest first, whether the last is a figure, and which stands now (-1: none).</summary>
     private IReadOnlyList<ItemFact> _wording = [];
     private bool _figured;
@@ -1224,11 +1262,18 @@ public sealed partial class HeadView : Grid, IStatusRoom
         var phrased = _worded >= 0 && line.Title;
         if (phrased)
         {
-            DrawPhrase(_wording[_worded]);
+            if (_answer.Count > 0)
+            {
+                DrawAnswer(_answer[_worded]);
+            }
+            else
+            {
+                DrawPhrase(_wording[_worded]);
+            }
         }
 
         Shown(_phrased, phrased);
-        var plate = phrased ? HeadPhrase.Plate(_wording[_worded], _ground) : null;
+        var plate = phrased && _answer.Count == 0 ? HeadPhrase.Plate(_wording[_worded], _ground) : null;
         var side = plate is null ? 0 : HeadForms.PlateSide;
         _phrased.Background = plate is { } under ? Family.Brush(under) : null;
         _phrased.Padding = new Thickness(side, 0, side, 0);
@@ -1338,7 +1383,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
     private HeadLine Line(double width, double overhang)
     {
         // [S-22485] The phrase leaves before a button does; the kind's other parts leave before it.
-        double[] phrase = !_mute && _box is null && _rolled != true ? [.. _wording.Select(w => ItemRuler.Measure.Of(w, FamilyType.Caption) + (Buttons == 0 && !PartsStand && HeadPhrase.Plate(w, _ground) is not null ? HeadForms.PlateSide : 0))] : [];
+        double[] phrase = _mute || _box is not null || _rolled == true ? [] : _answer.Count > 0 ? _answerRooms : [.. _wording.Select(w => ItemRuler.Measure.Of(w, FamilyType.Caption) + (Buttons == 0 && !PartsStand && HeadPhrase.Plate(w, _ground) is not null ? HeadForms.PlateSide : 0))];
         _phraseRoom = phrase.Length > 0 ? HeadForms.PhraseGap + phrase[0] : 0;
         var stale = _statusRoom > 0 && _box is null && KitStatus.Stale(this);
         var room = double.IsFinite(width) ? HeadForms.Beside(width - Padding.Left - Padding.Right, stale ? _statusRoom : 0) : double.PositiveInfinity;
@@ -1376,7 +1421,7 @@ public sealed partial class HeadView : Grid, IStatusRoom
         {
             var more = _box is null && Trail is not LineParts { Whole: false } ? ItemRuler.Measure.Wide(_more.Text, FamilyType.Body) : 0;
             var beside = PartsStand ? trail - (phrase.Length > 0 ? PartsGap : 0) : 0;
-            var said = HeadForms.Say(room, NaturalTitle(), little, beside, search, chevron, phrase, _figured && Trail is not LineParts { Buttons: > 0 }, marked, more,
+            var said = HeadForms.Say(room, NaturalTitle(), little, beside, search, chevron, phrase, _answer.Count > 0 || (_figured && Trail is not LineParts { Buttons: > 0 }), marked, more,
                 Trail is LineParts { ButtonLeft: true }, Trail is LineParts { NameGivesWayFirst: true, ButtonLeft: true });
             (line, _worded, shorter, _leads, _mores) = (said.Line, said.Phrase, said.Short ? word : null, said.Lead, said.More);
 

@@ -385,8 +385,6 @@ internal static class BatteryFactRules
                     Note = Left,
                     Context = Said(Charged, Until),
                     Rows = Rows("energy", "charge", "health", "cycles"),
-                    Graph = Course,
-                    Awaits = Awaits,
                 };
                 return rate < 0 ? card : card with { Names = [T(BatteryFactsStr.BatteryFacts_Name_Charging)], Tags = [T(BatteryFactsStr.BatteryFacts_Tag_Charge)] };
             }
@@ -398,8 +396,6 @@ internal static class BatteryFactRules
                     Note = T(BatteryFactsStr.BatteryFacts_Said_PluggedIn),
                     Context = Said(Charged),
                     Rows = Rows("energy", "charge", "health", "cycles"),
-                    Graph = Graph,
-                    Awaits = Awaits,
                 }
                 : Missing();
         }

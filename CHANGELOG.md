@@ -11,6 +11,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- System widgets come in three styles: a bar chart, a gauge that follows the card's edges, and a progress bar, with coloured sections for high values.
+- The CPU widget can show each processor.
 - Lists have a List type: list, horizontal list, grid or table, whichever suit what they show.
 - A Density setting for lists: regular, compact or dense rows.
 - Grids of items use cells like the desktop's icons, in small, medium or large, with their name or as icons only.
@@ -42,6 +44,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- System widgets are simpler: they share one text size and spacing, the title bar says the values and the rest is the graph.
 - The Appearance page has tabs: Theme, Cards, Items, Text and Motion, with the live preview above them.
 - Microsoft and Google accounts show their own logo.
 - What a setting opens is indented the same everywhere, and the names of a choice's options line up.
