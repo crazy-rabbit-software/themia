@@ -157,7 +157,8 @@ Sections, grouped by area (file order below; search for the heading).
   the whole grid and every other widget's marks go, on every display, and the local grid ([S-11874]) stands round what is
   held, with the centre lines. A moved widget shows its four corners, no edge bars; several moved, their frame's four corners
   ([S-14310]). A resize keeps the marks of what is resized, whose grip is held. The same while something is placed (from the add page, a
-  paste, or dragged off the gallery), the local grid round where it would land. On the drop, on Escape or when it is given up everything comes back, the flyout as
+  paste, or dragged off the gallery), the local grid round where it would land; the line "Click to place" stands in the bar's room only
+  where a click places it, not under a drag. On the drop, on Escape or when it is given up everything comes back, the flyout as
   it stood. A nudge with the arrow keys hides nothing. The gallery with its Not on view tab open stays while icons are moved:
   they are dropped on it ([S-13713]). `--check editmode <outDir>` draws each and checks it.
 - **[S-23582]** **It comes and goes softly**: every part moves from what is drawn to where it belongs on the shell's one

@@ -25,9 +25,9 @@ using P = Themia.Sdk.Kit.ShellMetrics.Page;
 namespace Themia.App.Shell;
 
 /// <summary>[S-14916] What the gallery asks of its surface.</summary>
-/// <param name="Drag">Widgets of the screen shown (<c>screen</c>, the one layout of a view of new widgets on their cells) picked up at a point of the surface (DIPs): the placement starts.</param>
+/// <param name="Drag">Widgets of the screen shown (<c>screen</c>, the one layout of a view of new widgets on their cells) picked up at a point of the surface (DIPs), held by the pointer's button or (<c>false</c>) placed by Enter: the placement starts.</param>
 /// <param name="TakeKeys">[S-16557] The keyboard taken out of the search box back to the surface (a press on the cards): the arrows, Enter and Escape are the gallery's again.</param>
-internal sealed record WidgetGalleryCommands(Action<Arrangement, IReadOnlyList<string>, Point> Drag, Action TakeKeys)
+internal sealed record WidgetGalleryCommands(Action<Arrangement, IReadOnlyList<string>, Point, bool> Drag, Action TakeKeys)
 {
     /// <summary>[S-13018] Enter's pick put where the gallery was opened for (a lassoed area) at once; false: it is placed as a drag is.</summary>
     public Func<Arrangement, IReadOnlyList<string>, bool>? PlaceHere { get; init; }
@@ -1445,7 +1445,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         var last = _screen.Find(ids[^1])!.Rect;
         var at = new Point((last.X + (last.W / 2)) * _metrics.Width, (last.Y + (last.H / 2)) * _metrics.Height);
         var screen = _screen;
-        if (!DispatcherQueue.TryEnqueue(() => _commands.Drag(screen, ids, at)))
+        if (!DispatcherQueue.TryEnqueue(() => _commands.Drag(screen, ids, at, false)))
         {
             Log.Warn(Scope, "placing the gallery's pick could not be started");
         }
@@ -1726,7 +1726,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             e.Handled = true;
 
             // [S-2346] The placement starts after the pointer's own event, never inside it.
-            if (!DispatcherQueue.TryEnqueue(() => _commands.Drag(screen, ids, press.At)))
+            if (!DispatcherQueue.TryEnqueue(() => _commands.Drag(screen, ids, press.At, true)))
             {
                 Log.Warn(Scope, "the drag off the widget gallery could not be started");
             }

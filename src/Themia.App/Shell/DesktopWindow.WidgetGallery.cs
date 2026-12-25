@@ -28,6 +28,9 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-14916] A placement the gallery's drag began: it lands where the pointer lets go, and the gallery stays for it.</summary>
     private bool _galleryDragging;
 
+    /// <summary>[S-23581] The pointer's button holds the widgets dragged off the gallery (not placed by Enter).</summary>
+    private bool _galleryHeld;
+
     /// <summary>[S-16408] What the gallery's last drag placed: when it lands (on any display) the gallery closes for its settings.</summary>
     private PlacementPayload? _galleryPayload;
 
@@ -151,8 +154,9 @@ internal sealed partial class DesktopWindow
     /// <summary>
     /// [S-14916] Widgets dragged off the gallery: the placement of new widgets laid as they stood starts at once, held where
     /// the pointer held them, and lands where it lets go; the gallery steps aside meanwhile, its picked cards following the ghost.
+    /// <paramref name="held"/> false: placed by Enter, no button down, so a click lands it and the hint says so.
     /// </summary>
-    private void BeginGalleryDrag(Arrangement screen, IReadOnlyList<string> ids, Point at)
+    private void BeginGalleryDrag(Arrangement screen, IReadOnlyList<string> ids, Point at, bool held)
     {
         if (_closed || _widgetGallery is not { } gallery || _host.Placing is not null)
         {
@@ -175,6 +179,7 @@ internal sealed partial class DesktopWindow
         }
 
         _galleryDragging = true;
+        _galleryHeld = held;
         _galleryPayload = payload;
         gallery.BeginFollow(payload.RootIds);
         _host.BeginPlacement(payload);
@@ -291,7 +296,7 @@ internal sealed partial class DesktopWindow
     internal double BarBottomForCheck => EditBarRect(WorkArea) is var bar ? bar.Y + bar.Height : 0;
 
     /// <summary>Debug only: a drag off the gallery begun as its pointer begins one, for the gallery's check.</summary>
-    internal void BeginGalleryDragForCheck(Arrangement screen, IReadOnlyList<string> ids, Point at) => BeginGalleryDrag(screen, ids, at);
+    internal void BeginGalleryDragForCheck(Arrangement screen, IReadOnlyList<string> ids, Point at) => BeginGalleryDrag(screen, ids, at, held: true);
 
     /// <summary>Debug only: the pointer moved while placing, as the surface's own move hands it on.</summary>
     internal IReadOnlyList<GhostOutline> MovePlacementForCheck(Point at)
