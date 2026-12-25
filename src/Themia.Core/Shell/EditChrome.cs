@@ -74,36 +74,3 @@ public static class EditChrome
     /// <summary>[S-23583] How far above its place the bar is drawn at strength <paramref name="bar"/>: past the top edge at 0 (<paramref name="reach"/>, its height and its gap), in place at 1.</summary>
     public static double Lift(double bar, double reach) => -(1 - Math.Clamp(bar, 0, 1)) * reach;
 }
-
-/// <summary>
-/// [S-23590]..[S-23592] A click on a widget and its settings (owner, 2026-12-25: "only when i click the widget a second time when i have it
-/// already open it should open its settings. when i click again it should close the settings again"): the click that selects a widget
-/// does nothing to them; one on the widget selected alone flips them. The second click of a double-click never undoes the flip of
-/// its first, so a double-click on a selected widget opens (or closes) once, and one on a widget not selected selects and opens it.
-/// </summary>
-public sealed class SettingsClicks
-{
-    private (string Widget, long At)? _flipped;
-
-    /// <summary>
-    /// A click on <paramref name="widget"/> at <paramref name="atMs"/>; <paramref name="selectedAlone"/>: it was the one selected widget
-    /// before the press. True: its settings open where they are closed and close where they are open.
-    /// </summary>
-    public bool Flips(string widget, bool selectedAlone, long atMs, long doubleClickMs)
-    {
-        ArgumentNullException.ThrowIfNull(widget);
-        if (!selectedAlone)
-        {
-            _flipped = null;
-            return false;
-        }
-
-        if (_flipped is { } last && string.Equals(last.Widget, widget, StringComparison.Ordinal) && atMs - last.At <= doubleClickMs)
-        {
-            return false;
-        }
-
-        _flipped = (widget, atMs);
-        return true;
-    }
-}

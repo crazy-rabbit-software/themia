@@ -3320,12 +3320,19 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   pointer let go of a widget.)* Tests `DesktopViewTests.S2343_`.
 - **[S-23590]** **A second click opens a widget's settings, the next one closes them** (owner, 2026-12-25: "only when i
   click the widget a second time when i have it already open it should open its settings. when i click again it should
-  close the settings again, it should basically toggle it"), and so on (`SettingsClicks`, Core). A click is a press let go
-  without a move, on the widget selected alone; one on a widget of several selected narrows to it ([S-1593]) and opens nothing;
-  one with Ctrl or Shift, or on a grip, never does. Tests `EditChromeTests.S23590_`; `--check editmode`.
-- **[S-23591]** **A double-click counts once**: the second click within Windows' double-click time of one that opened or closed
-  the settings does nothing. So a double-click on a selected widget opens them (or closes them) and they stay so; on a widget
-  not selected its first click selects and its second opens. Tests `EditChromeTests.S23591_`.
+  close the settings again, it should basically toggle it"), and so on (`WidgetSelection.FlipsSettings`). A click is a press let go
+  without a move ([S-23754]), on the widget selected alone; one on a widget of several selected narrows to it ([S-1593]) and opens nothing;
+  one with Ctrl or Shift never does. Tests `EditChromeTests.S23590_`; `--check editmode`.
+- **[S-23591]** *(Retired 2026-12-25 by [S-23753]: a second click within Windows' double-click time of one that opened or closed the
+  settings did nothing.)*
+- **[S-23753]** **Every click flips them** (owner, 2026-12-25: "for the toggle of the settings for an individual widget i have to
+  click twice for it to toggle. fix"), however soon after the last: the rule before, that a double-click counts once, swallowed
+  the click that was to close what had just opened. A double-click on a widget not selected selects it and opens its settings; on the
+  selected one it opens and closes them. Tests `EditChromeTests.S23590_S23753_`; `--check editmode`.
+- **[S-23754]** **A click with an unsteady hand is a click**: in edit mode a press becomes a move or a resize at half a grid cell (5 DIPs,
+  `CardGestures.MovesInEdit`), the first distance at which anything lands elsewhere. From 3 DIPs on ([S-1745]) it was a move that moved
+  nothing, and the click was lost. A press on a grip or an edge of the selected widget let go where it went down is a click on the
+  widget too. Tests `EditChromeTests.S23754_`; `--check editmode`.
 - **[S-23592]** A press on a selected widget does not close its open settings as a press elsewhere does ([S-2327]): the click it
   becomes does, or would open them again at once. The marks' lift plate, on which a selected widget takes its presses
   ([S-1597]), counts as the widget.
@@ -16285,7 +16292,7 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   [S-3534]); and Edit mode, checked ([S-65]). Snap is not here: it is the bar's alone ([S-3516]). Outside edit
   mode empty surface is click-through; while placing, the right-click cancels the placement and opens
   nothing.
-- **[S-1745]** In edit mode a press on a card that travels 3 DIPs or more (`CardGestures.Travelled`)
+- **[S-1745]** In edit mode a press on a card that travels half a grid cell or more (`CardGestures.MovesInEdit`, [S-23754])
   is a drag; less is a click, which selects ([S-1580]). A click no longer follows an open settings
   window to the widget's page (retired 2026-10-19 with the widget pages, [S-6536]): the properties
   menu stands beside the selection instead.

@@ -390,7 +390,7 @@ internal sealed partial class DesktopWindow
         }
 
         _outsidePress = null;
-        if (OpenNotOnPage is not null && !CardGestures.Travelled(at.X - from.X, at.Y - from.Y))
+        if (OpenNotOnPage is not null && !CardGestures.MovesInEdit(at.X - from.X, at.Y - from.Y))
         {
             CloseFlyout(focusEntry: false);
         }

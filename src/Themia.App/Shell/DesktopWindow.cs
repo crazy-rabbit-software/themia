@@ -514,19 +514,11 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     public void RequestClick(WidgetCard card)
     {
         // [S-1593] One of several is narrowed to; [S-23590] the one selected already has its settings opened, or closed.
-        var alone = _host.Selection.Count == 1;
-        _host.ClickSelect(card.Model.Id);
-        if (_settingsClicks.Flips(card.Model.Id, alone, Environment.TickCount64, _mouse.DoubleClickTime))
+        if (_host.ClickSelect(card.Model.Id))
         {
             ToggleSelectionPage(focus: false);
         }
     }
-
-    /// <summary>[S-23591] Which click on a selected widget opens or closes its settings.</summary>
-    private readonly SettingsClicks _settingsClicks = new();
-
-    /// <summary>[S-23591] Windows' double-click time.</summary>
-    private readonly Windows.UI.ViewManagement.UISettings _mouse = new();
 
     public void RequestCopy(WidgetCard card) => _host.CopySelected();
 

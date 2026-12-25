@@ -1028,8 +1028,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         _activeHandle = handle;
 
         // [S-1593] A press on a widget already in a multi-selection keeps the selection, so the drag
-        // that may follow carries all of it. A resize is about this one widget only.
-        _narrowOnRelease = !_host.RequestPress(this, onHandle: _activeHandle is not null) && _activeHandle is null;
+        // that may follow carries all of it. A resize is about this one widget only. [S-23754] A press on a grip let go
+        // where it went down is a click on the widget, as one on the card is.
+        _narrowOnRelease = !_host.RequestPress(this, onHandle: _activeHandle is not null);
 
         Focus(FocusState.Pointer);
         _dragStartRect = LiveRect;
@@ -1082,7 +1083,8 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             return false;
         }
 
-        _moved |= CardGestures.Travelled(now.X - _dragStartPoint.X, now.Y - _dragStartPoint.Y);
+        var (dx, dy) = (now.X - _dragStartPoint.X, now.Y - _dragStartPoint.Y);
+        _moved |= _host.EditMode ? CardGestures.MovesInEdit(dx, dy) : CardGestures.Travelled(dx, dy);
 
         // [S-19102] The pointer's travel as a change of place in the layout, through the one door.
         var (fromX, fromY) = GridGeometry.FractionAt(new DipPoint(_dragStartPoint.X, _dragStartPoint.Y), metrics);
@@ -1213,13 +1215,13 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         if (resizing)
         {
             _host.OnGeometryCommitted(this);
-            _host.PressEnded(this);
-            return;
+        }
+        else
+        {
+            _host.CommitMove(this);
         }
 
-        _host.CommitMove(this);
-
-        // [S-1593] A click, not a drag, on a card of a multi-selection selects just that card.
+        // [S-1593] A click, not a drag, on a card of a multi-selection selects just that card; [S-23590] on the one selected flips its settings.
         if (narrow)
         {
             _host.RequestClick(this);

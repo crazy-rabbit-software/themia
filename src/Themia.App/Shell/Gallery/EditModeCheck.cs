@@ -117,8 +117,23 @@ internal static class EditModeCheck
             await Rest("selected").ConfigureAwait(true);
             surface.ClickForCheck(Card(a));
             report.Expect(surface.SelectionPageOpen, "a click on it again opens its settings");
+            var flips = new List<bool>();
+            for (var click = 0; click < 5; click++)
+            {
+                surface.ClickForCheck(Card(a));
+                flips.Add(surface.SelectionPageOpen);
+            }
+
+            report.Expect(flips.SequenceEqual([false, true, false, true, false]) && host.Selection.Ids.Contains(a.Id), $"[S-23753] five more clicks at once, each closes or opens them (open: {string.Join(", ", flips)})");
+            surface.ClickForCheck(Card(a), dx: 4, dy: 3);
+            report.Expect(surface.SelectionPageOpen, "[S-23754] a click with an unsteady hand opens them");
+            surface.ClickForCheck(Card(a), handle: ResizeHandle.Right);
+            report.Expect(!surface.SelectionPageOpen, "[S-23754] a click on its edge closes them");
+            var before = Card(a).LiveRect;
+            surface.ClickForCheck(Card(a), dy: 20);
+            report.Expect(!surface.SelectionPageOpen && Card(a).LiveRect != before, "a move opens nothing");
             surface.ClickForCheck(Card(a));
-            report.Expect(surface.SelectionPageOpen, "the double-click's second click leaves them open");
+            report.Expect(surface.SelectionPageOpen, "and the click after it does");
             await Rest("settings").ConfigureAwait(true);
             surface.ClickForCheck(Card(b));
             report.Expect(host.Selection.Ids.Contains(b.Id) && !surface.SelectionPageOpen, "a click on another widget selects it and closes them");

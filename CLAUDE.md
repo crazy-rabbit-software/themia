@@ -629,7 +629,7 @@ bar's pages ([S-2300]); there is no settings window ([S-3585]) and a widget has 
   `WidgetTraits.StartsTransparent` to start on no card.
 - **The selection's page** ([S-2340]..[S-2343]): selecting widgets adds their entry to the bar ("Clock",
   "2 × Clock", "3 widgets") and opens nothing; a click on the widget selected already opens its flyout, the next one closes it
-  (`SettingsClicks`, [S-23590]; a double-click counts once, [S-23591]), as the entry does: a header card (the kind's tile, the
+  (`WidgetSelection.FlipsSettings`, [S-23590]; every click, however quick, [S-23753]), as the entry does: a header card (the kind's tile, the
   name, Cut / Copy / Remove), then three tabs ([S-2345], [S-19920], `SelectionPage.Tabs`, the one tab component
   `PageTabButton`; `SelectionTab.Settings` and `.Style` in code): **Content** (What it shows), **Layout** ("Background", Card or Transparent,
   first on every page, [S-20051], [S-20067]; then a list config's, `IListLayout`, dropdown "List type" where it offers two kinds or more, any other styled kind's looks as pictures;
