@@ -22,6 +22,12 @@ public sealed class ItemDragOffer
     /// <summary>The effects the drag is started with.</summary>
     public DropEffect Effects { get; }
 
+    /// <summary>[S-23880] The shell items offered in place of files (This PC, the Recycle Bin), by their shell names; empty beside files.</summary>
+    public IReadOnlyList<string> ShellItems { get; init; } = [];
+
+    /// <summary>[S-23880] <see cref="ShellItems"/> as the shell writes them on a data object (<c>Shell IDList Array</c>); empty for none.</summary>
+    public byte[] ShellIdList { get; init; } = [];
+
     /// <summary>
     /// Which of <paramref name="paths"/> a drag offers as files and folders: full file-system paths (a
     /// drive's or a share's), each once, in their order. A shell name (<c>::{CLSID}</c>, This PC, the

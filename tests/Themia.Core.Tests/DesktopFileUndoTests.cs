@@ -152,6 +152,22 @@ public sealed class DesktopFileUndoTests
     }
 
     [Fact]
+    public void S23885_files_of_one_command_seen_one_after_the_other_are_one_step()
+    {
+        var state = new AppState { Views = [ViewState.Create("Home")] };
+        var history = new LayoutHistory(state);
+        var first = DesktopFileUndo.Record(DesktopFileUndoKind.Copy, [Desk + "a.txt"], [Docs + "a.txt"])!;
+        var whole = DesktopFileUndo.Record(DesktopFileUndoKind.Copy, [Desk + "a.txt", Desk + "b.txt"], [Docs + "a.txt", Docs + "b.txt"])!;
+        Assert.True(history.Commit(state, UndoAction.DesktopFiles, first));
+
+        Assert.True(history.Extend(first, whole));
+        Assert.Same(whole, history.NextUndoEffect);
+
+        Assert.True(history.Commit(state, UndoAction.DesktopFiles, DesktopFileUndo.Renamed([(Desk + "old.txt", Desk + "new.txt")])));
+        Assert.False(history.Extend(whole, first));
+    }
+
+    [Fact]
     public void S13103_the_background_menu_offers_undo_for_the_desktops_own_file_steps_only()
     {
         var rename = DesktopFileUndo.Renamed([(Desk + "old.txt", Desk + "new.txt")])!;

@@ -15041,7 +15041,7 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   desktop's menu** (`DesktopBackground.Menu`, tested; worded by `AppHost.DesktopMenuLines`, the one builder for it and a
   card's): **View ›** ([S-5557]), **Sort by ›**
   and **Refresh** ([S-5554]); then **Paste** and **Paste shortcut** while the clipboard holds files (Paste is
-  Ctrl+V's own paste, [S-5545]; Paste shortcut the shell's own `pastelink` on the desktop root's menu) and
+  Ctrl+V's own paste, [S-5545]; Paste shortcut [S-23883]) and
   **New ›**: Folder, Shortcut (Windows' Create Shortcut wizard, the shell's `NewLink`), then the shell's New
   file types (`ShellNewTemplates`, the folder widget's, [S-1331]; made through `IShellFileOps`); then
   **Display settings** and **Personalise** (Windows Settings' pages) and, where Windows Terminal's `wt.exe`
@@ -15260,9 +15260,9 @@ Owning files: `Themia.Core/Desktop/*` (`DeskDragImage` among them), `Themia.Core
   (a folder, an app, the Recycle Bin, Explorer) the dragged desktop items that are files, folders or
   links (a `.lnk` as the link file itself) and each own icon's path target that is there, as full paths
   (`ItemDragOffer.StoragePaths`: a drive's or a share's, each once). **A shell item** (This PC, the
-  Recycle Bin, any `::{CLSID}` key) is no file: it moves on the desktop with the rest and is offered to
+  Recycle Bin, any `::{CLSID}` key) is no file: beside files it moves on the desktop with the rest and is offered to
   no other target (a storage item cannot stand for it, and a second, hand-built `Shell IDList Array`
-  beside the one Windows makes for the storage items was not risked). It allows copy, move and link while
+  beside the one Windows makes for the storage items was not risked); by itself it is handed over as [S-23880] says. It allows copy, move and link while
   only desktop items give it files; **never a move when an own icon's path is among them** (copy or
   link: its target is never moved away); and with no file at all it carries nothing and allows nothing,
   so everything but the desktop refuses it (it is then started with a move alone, which only the
@@ -15930,10 +15930,9 @@ against the DESKTOP section's rules; what it found missing is here.
   at the click, F2 with Explorer's rules, type-to-find, the arrows, Enter, Alt+Enter, Ctrl+A, F5, the Menu key and
   Shift+F10, and live sync through the shell's change notifications were Explorer's already ([S-5540]..[S-5597]). Fixed:
   Ctrl+Shift+N ([S-13101]), Explorer's undo of the desktop's own file operations beyond a delete ([S-13102]), the menu's
-  Undo line ([S-13103]), Ctrl+Shift+C ([S-13104]). Left, with why: a right-drag of Themia's own icons (the drag XAML
-  starts from an island is a left press's, [S-5549]: the shell's Move here / Copy here / Create shortcuts here menu shows
-  for drags from other programs only); a drag of a shell item (This PC, the Recycle Bin) to another program ([S-5586]);
-  Paste shortcut into a fence (the desktop's own Paste shortcut lands at its click). Different by the owner's word: a move
+  Undo line ([S-13103]), Ctrl+Shift+C ([S-13104]). A right-drag of Themia's own icons ([S-23881]), a drag of a
+  shell item ([S-23880]) and Paste shortcut into a fence ([S-23884]) came later. Left, with why: a right-drag of Themia's
+  own icons into another program's window ([S-23881]). Different by the owner's word: a move
   of icons on the desktop shows no picture under the pointer, the icons themselves moving, where Explorer drags a picture of
   them, several stacked with their count ([S-13048], [S-16460]); a shortcut's icon has no arrow, where Explorer's has
   the shell's (owner, 2026-12-17, WR-104, [S-5512]).
@@ -16026,6 +16025,30 @@ when i drag an email etc. it needs to feature match what windows offers natively
 
 Tests `DesktopParityRulesTests`, `--check desk-files --part parity`, `--check drop`. Needs a manual pass: real drags from a
 browser, both Outlooks and Explorer (the right button's menu too), and the shut-down dialog itself, asked for but never opened.
+
+- **[S-23880]** **This PC and the Recycle Bin dragged into another program or onto a folder** are handed over as Explorer hands
+  them, a shell item to link to (`DeskDrag.ShellItems`; the bytes of the shell's own data object under its format's name,
+  `ItemDrag.ShellIdListFormat`), while only shell items are dragged; beside files the files alone go ([S-5586]).
+- **[S-23881]** **The right button drags the desktop's icons** (`AppHost.RightDrag.cs`), as on Explorer's desktop: the selection the
+  icon is in, else that icon alone, which is then selected. The icons stay where they are, the held one's picture follows the
+  pointer, and nothing happens until it is let go. On empty desktop of any display or over a fence a menu asks: **Copy here**,
+  **Move here**, **Create shortcuts here**, **Cancel** (`DesktopCommands.DropChoices`: no copy or shortcut of what is no file); each is
+  one undo step and lands there. On a folder, a program or the Recycle Bin Windows' own menu for that target opens. Escape, or
+  letting go off the desktop, gives it up. The card holds the pointer itself, so the drag ends at the desktop's edge: whether the drag
+  XAML starts from a right press reaches another program as a right-button drag is not known, and one taken for a left drag would move
+  files unasked. A right-drag of empty desktop still draws a fence ([S-13007]).
+- **[S-23882]** **An icon of the desktop dropped on another icon** (a folder, a program, the Recycle Bin) is taken by it:
+  Themia's own drag comes with no data object of a source, for which `WidgetDrag` refused every folder. A right-button drag from
+  another program opens Windows' own menu, over the desktop too (the shell's target remembers the button).
+- **[S-23883]** **Shortcuts are made by the folder's own target** (`DragDropInterop.LinkInto`: a drop with Ctrl+Shift), named by Windows,
+  for Create shortcuts here and Paste shortcut; the arrivals are known by the file's name in theirs (`DesktopLandings.CopiedFrom`).
+- **[S-23884]** **What a menu opened on a fence brings lands in the fence**: Paste, Paste shortcut, New › and the classic menu's
+  commands (`AppHost.LandingAt`, asked as the menu opens: open, it covers the place).
+- **[S-23885]** **One command's files are one undo step** though the desktop is read between two of them (`UndoLog.Extend`): Ctrl+Z
+  after a paste of several took only the last ones away.
+
+Tests `S23880_`..`S23885_`, `--check desk-files --part drags`, `--check drop`. Needs a manual pass: the right button's drag with a real
+mouse, over two displays too, and This PC dragged into Explorer.
 - **[S-13103]** **The background menu's Undo line**, as Explorer's ("Undo Delete", "Undo Rename", "Undo Copy", "Undo
   Move", "Undo New folder", "Undo New", "Undo Shortcut"; Ctrl+Z beside it), after Paste shortcut, while Ctrl+Z would take
   back one of the desktop's file steps ([S-5597], [S-13102]); an arrangement's step (a move of icons) gets no line, as

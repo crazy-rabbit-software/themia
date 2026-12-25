@@ -146,7 +146,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
             RunForegroundAfterPress();
 
             // [S-13026] A drag that ended where no leave reached this surface (cancelled away from it) leaves no picture.
-            if (_dragImageOf is not null && Themia.Sdk.WinUI.ItemDrag.Running is null)
+            if (_dragImageOf is not null && _host.RunningOffer is null)
             {
                 HideDragPicture();
             }

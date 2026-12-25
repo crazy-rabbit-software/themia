@@ -571,6 +571,30 @@ internal sealed partial class DesktopWindow
     }
 
     /// <summary>
+    /// [S-23881] The right button drags the desktop icon <paramref name="card"/> from <paramref name="press"/> (the widget
+    /// layer's DIPs): the icons stay where they are, the held one's picture under the pointer, since the drop may copy or link
+    /// as well as move. False when nothing can be dragged.
+    /// </summary>
+    public bool BeginRightDrag(WidgetCard card, Point press)
+    {
+        ArgumentNullException.ThrowIfNull(card);
+        if (_closed || EditMode || card.Model.Config is not Themia.Core.Model.IDesktopItemConfig icon)
+        {
+            return false;
+        }
+
+        var at = _widgetLayer.TransformToVisual(_root).TransformPoint(press);
+        HandedMove = (ToScreen(at), DeskDragPicture(card, 1, at));
+        return _host.BeginRightDrag(Themia.Sdk.DesktopItemKeys.Of(icon), this);
+    }
+
+    /// <inheritdoc cref="IWidgetCardHost.RightDragMoved"/>
+    public void RightDragMoved() => _host.RightDragMoved();
+
+    /// <inheritdoc cref="IWidgetCardHost.RightDragEnded"/>
+    public void RightDragEnded(bool drop) => _host.EndRightDrag(drop);
+
+    /// <summary>
     /// [S-1584]/[S-1591] The move ended. Over another display showing another view, the widgets go
     /// there ([S-76]); otherwise every moved card keeps the rect it was dragged to.
     /// </summary>

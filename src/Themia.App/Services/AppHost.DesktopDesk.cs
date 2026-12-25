@@ -247,9 +247,9 @@ internal sealed partial class AppHost : IDesktopDesk
         return DesktopPicks.Moving(layout, _desk, heldId, DeskKey);
     }
 
-    /// <summary>[S-11878] Whether a move of <paramref name="widgets"/> gives another target anything: a desktop item's file, an own icon's path target.</summary>
+    /// <summary>[S-11878] Whether a move of <paramref name="widgets"/> gives another target anything: a desktop item's file, an own icon's path target, [S-23880] a shell item by itself.</summary>
     public bool DeskCarriesFiles(IEnumerable<WidgetInstance> widgets)
-        => DesktopCommands.Drag([.. widgets.Select(w => w.Config).OfType<IDesktopItemConfig>().Select(c => DeskIcon.Of(c, PathExists))]).Paths.Count > 0;
+        => DesktopCommands.Drag([.. widgets.Select(w => w.Config).OfType<IDesktopItemConfig>().Select(c => DeskIcon.Of(c, PathExists))]).Allowed != DropEffect.None;
 
     /// <summary>
     /// [S-11878] Whether the physical screen point <paramref name="at"/> is on Themia's desktop: inside a
@@ -732,10 +732,9 @@ internal sealed partial class AppHost : IDesktopDesk
                     outcome = await HostFileOps.Instance.CopyAsync(content.Paths, destination).ConfigureAwait(true);
                 }
 
-                if (outcome != FileOpOutcome.Done && ReferenceEquals(_landings.Pending, hint))
+                if (outcome != FileOpOutcome.Done && hint is not null)
                 {
-                    // [S-23210] Cancelled or refused: a later file of a like name is not this paste's.
-                    _landings.Clear();
+                    ForgetLanding(hint);
                 }
             }
             else if (content.VirtualFiles > 0)
@@ -1119,7 +1118,11 @@ internal sealed partial class AppHost : IDesktopDesk
             keys.Select(k => DeskPlace(k)?.Widget.Id).OfType<string>(),
             StringComparer.Ordinal);
         var drag = DesktopCommands.Drag(DeskIcons(keys));
-        var offer = new ItemDragOffer(drag.Paths, DesktopCommands.DragEffects(drag));
+        var offer = new ItemDragOffer(drag.Paths, DesktopCommands.DragEffects(drag))
+        {
+            ShellItems = drag.ShellItems,
+            ShellIdList = drag.ShellItems.Count > 0 ? DragDropInterop.ShellIdList(drag.ShellItems) : [],
+        };
 
         // [S-13047] Where the move it came from was pressed (its cards are back where they started): the icon held where it was grabbed.
         var pressed = source?.HandedMove is { } handed ? handed.Press : Win32.GetCursorPos(out var pointer) ? pointer : (Win32.Point?)null;
@@ -1443,12 +1446,25 @@ internal sealed partial class AppHost : IDesktopDesk
 
     public void ExpectDeskDrop(DesktopWindow surface, Point dip, IReadOnlyList<string> names)
     {
-        var metrics = surface.Metrics;
-        if (metrics.IsUsable)
+        if (surface.Metrics.IsUsable)
         {
-            var (x, y) = Fraction(dip, metrics);
-            ExpectLanding(new DesktopLandingHint(surface.CurrentViewId, x, y, names) { Grid = surface.Surface.Grid });
+            ExpectLanding(LandingAt(surface, dip, names));
         }
+    }
+
+    /// <summary>
+    /// [S-5591] [S-23884] Where what a gesture at <paramref name="dip"/> of <paramref name="surface"/> brings lands: in the
+    /// fence there, else on the free desktop at that point.
+    /// </summary>
+    private static DesktopLandingHint LandingAt(DesktopWindow surface, Point dip, IReadOnlyList<string> names)
+    {
+        if (surface.FenceUnder(dip) is { } fence)
+        {
+            return new DesktopLandingHint(surface.CurrentViewId, null, null, names, Fence: fence);
+        }
+
+        var (x, y) = Fraction(dip, surface.Metrics);
+        return new DesktopLandingHint(surface.CurrentViewId, x, y, names) { Grid = surface.Surface.Grid };
     }
 
     /// <summary>[S-5591] The names a drop brings: its files' and its virtual files'.</summary>

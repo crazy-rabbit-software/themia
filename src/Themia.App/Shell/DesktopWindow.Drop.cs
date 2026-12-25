@@ -111,15 +111,13 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
                 return;
             }
 
-            var allowed = (DropEffect)(uint)e.AllowedOperations;
-            var keys = OwnKeys(e.Modifiers);
-            var effect = _drag is null ? Enter(0, keys, at.X, at.Y, allowed) : Over(keys, at.X, at.Y, allowed);
+            // [S-13026] The drag's picture is the surface's own here, under the pointer wherever it is (a fence's ghosts beside it).
+            var (effect, pictured) = OwnDragOver(OwnKeys(e.Modifiers), at, (DropEffect)(uint)e.AllowedOperations, ItemDrag.RunningPicture);
             e.AcceptedOperation = (Windows.ApplicationModel.DataTransfer.DataPackageOperation)(uint)effect;
 
             // [S-5546] Icons that only move on the desktop show their picture and nothing else, as Explorer's.
-            var moves = _drag is { } drag && Resolve(drag).Moves;
-            // [S-13026] The drag's picture is the surface's own here, under the pointer wherever it is (a fence's ghosts beside it).
-            e.DragUIOverride.IsContentVisible = !ShowDragPicture(ItemDrag.RunningPicture, ToContent(at.X, at.Y));
+            var moves = OwnDragMoves;
+            e.DragUIOverride.IsContentVisible = !pictured;
             e.DragUIOverride.IsGlyphVisible = !moves;
             e.DragUIOverride.IsCaptionVisible = !moves && _drag?.Place is not null;
             if (!moves && _drag?.Place is { } place)
@@ -145,8 +143,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
                 return;
             }
 
-            HideDragPicture();
-            var effect = Drop(0, OwnKeys(e.Modifiers), at.X, at.Y, (DropEffect)(uint)e.AllowedOperations);
+            var effect = OwnDrop(OwnKeys(e.Modifiers), at, (DropEffect)(uint)e.AllowedOperations);
             e.AcceptedOperation = (Windows.ApplicationModel.DataTransfer.DataPackageOperation)(uint)effect;
             e.Handled = true;
         }
@@ -158,12 +155,71 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
 
     private void OnOwnDragLeave(object sender, DragEventArgs e)
     {
+        if (ItemDrag.Running is not null)
+        {
+            OwnDragLeave();
+        }
+        else
+        {
+            HideDragPicture();
+        }
+    }
+
+    /// <summary>
+    /// [S-5549] [S-23881] A drag of our own is at <paramref name="at"/> of this surface, whoever tells it (XAML's drag, or the
+    /// card a right-button drag holds): what it would do here, and whether its picture is drawn under the pointer.
+    /// </summary>
+    internal (DropEffect Effect, bool Pictured) OwnDragOver(uint keys, Win32.Point at, DropEffect allowed, DragPicture? picture)
+    {
+        var effect = _drag is null ? Enter(0, keys, at.X, at.Y, allowed) : Over(keys, at.X, at.Y, allowed);
+        return (effect, ShowDragPicture(picture, ToContent(at.X, at.Y)));
+    }
+
+    /// <summary>Whether the drag of our own over this surface only moves its icons where it is ([S-5546]).</summary>
+    internal bool OwnDragMoves => _drag is { } drag && Resolve(drag).Moves;
+
+    internal DropEffect OwnDrop(uint keys, Win32.Point at, DropEffect allowed)
+    {
         HideDragPicture();
-        if (ItemDrag.Running is not null && _drag is { Data: 0 })
+        return Drop(0, keys, at.X, at.Y, allowed);
+    }
+
+    /// <summary>
+    /// [S-23881] The icons of the drag of our own over this surface land where it is, as asked while they still did
+    /// (<see cref="OwnDragMoves"/>): not asked again, since the open menu now covers the place.
+    /// </summary>
+    internal void OwnDragLand()
+    {
+        if (_drag is not { } drag)
+        {
+            return;
+        }
+
+        try
+        {
+            // ignore: the effect; no source waits for it
+            _ = MoveDeskItems(drag, ToContent(drag.ScreenX, drag.ScreenY));
+        }
+        finally
+        {
+            EndDrag();
+        }
+    }
+
+    internal void OwnDragLeave()
+    {
+        HideDragPicture();
+        if (_drag is { Data: 0 })
         {
             Leave();
         }
     }
+
+    /// <summary>[S-23884] The fence that takes what arrives at <paramref name="at"/> (the root's DIPs), or null for the free desktop.</summary>
+    internal string? FenceUnder(Point at)
+        => DropHitAt(at).Card is { } card && _host.FencesOf(Layout).FenceAt(card.Model.Id) is { } fence && fence.Fence.Source != Themia.Sdk.FenceSource.Search
+            ? fence.Widget.Id
+            : null;
 
     /// <summary>Revoke the drop target before the window goes; a drag in flight is left first.</summary>
     private void DetachDropTarget()
@@ -183,7 +239,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
         EndDrag();
 
         // A drag a view of ours started is read from its offer, never from its data object ([S-1022]).
-        _drag = new WidgetDrag(data, keys, screenX, screenY, allowed, ItemDrag.Running);
+        _drag = new WidgetDrag(data, keys, screenX, screenY, allowed, _host.RunningOffer);
         var effect = Hover(_drag);
 
         if (!_dropHelper.IsNull && data != 0)
@@ -224,8 +280,9 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
 
     public DropEffect Drop(nint data, uint keys, int screenX, int screenY, DropEffect allowed)
     {
-        var drag = _drag ?? new WidgetDrag(data, keys, screenX, screenY, allowed, ItemDrag.Running);
+        var drag = _drag ?? new WidgetDrag(data, keys, screenX, screenY, allowed, _host.RunningOffer);
         _drag = drag;
+
         drag.Update(keys, screenX, screenY, allowed);
 
         var effect = DropEffect.None;
@@ -476,7 +533,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
     }
 
     /// <summary>A physical screen point in the root's DIPs.</summary>
-    private Point ToContent(int screenX, int screenY)
+    internal Point ToContent(int screenX, int screenY)
     {
         var origin = ScreenOrigin();
         var scale = RasterScale;
@@ -484,7 +541,7 @@ internal sealed partial class DesktopWindow : DragDropInterop.IOleDropHandler
     }
 
     /// <summary>[S-13047] A point in the root's DIPs as a physical screen point: <see cref="ToContent"/> the other way.</summary>
-    private Win32.Point ToScreen(Point dip)
+    internal Win32.Point ToScreen(Point dip)
     {
         var origin = ScreenOrigin();
         var scale = RasterScale;

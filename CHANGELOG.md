@@ -182,6 +182,8 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Long paths in the settings show the file or folder name, with the full path as a tooltip.
 - Colour settings have an icon like the settings around them.
 - An item held over a rolled-up fence's title bar is shown as an icon under the pointer, so the title stays readable.
+- Drag a desktop icon with the right mouse button and Themia asks what to do where you let go: copy, move or create shortcuts, also in a fence.
+- This PC and the Recycle Bin can be dragged from the desktop into a folder or another program.
 
 ### Fixed
 
@@ -193,6 +195,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - A full-screen app is noticed when it starts, ends, is minimised or leaves full screen, without another click. A maximized window does not count as one.
 - A running Pomodoro goes on and rings while its screen is paused.
 - Use my location answers at once: it says that it is finding your location, looks again when you switch it on after it found nothing, and works on several selected widgets that differ.
+- A desktop icon dropped on a folder, a program or the Recycle Bin on the desktop goes there.
+- What you paste or create from a fence's menu lands in that fence.
+- Ctrl+Z after pasting several files takes all of them back.
 - Renaming an icon on the desktop works when the same view is shown on two screens: the name box no longer closes by itself.
 - A click elsewhere while renaming keeps the new name instead of dropping it.
 - The name box opens every time after New folder.

@@ -192,6 +192,21 @@ internal static partial class DropCheck
         report.Say($"own drag on the surface: content {own.Content}; paths: {string.Join(" | ", own.Paths)}; shell items read: {own.ReadShellItems().Count}");
         report.Say($"own drag forwarded hover into dst (forced copy): {own.ForwardOver(destination, DropEffect.Copy)}");
 
+        // [S-23880] A shell item by itself: the shell's own format on the package, and a folder that links to it.
+        const string ThisPc = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}";
+        var shell = new ItemDragOffer([], DropEffect.Link) { ShellItems = [ThisPc], ShellIdList = DragDropInterop.ShellIdList([ThisPc]) };
+        var shellPackage = new Windows.ApplicationModel.DataTransfer.DataPackage();
+        Themia.Sdk.WinUI.ItemDrag.Offer(shellPackage, shell);
+        // The package's own view reads this format as storage items; an OLE target gets the bytes.
+        var offered = shellPackage.GetView().AvailableFormats.Contains(Themia.Sdk.WinUI.ItemDrag.ShellIdListFormat) && shell.ShellIdList.Length > 0;
+        report.Say($"own drag of This PC: offered as the shell's item {offered} ({shell.ShellIdList.Length} bytes)", offered ? 0 : 1);
+        using var pc = new Themia.App.Widgets.WidgetDrag(0, SurfaceDrops.KeyLeftButton, -31900, -31900, DropEffect.Link, shell);
+        var over = pc.ForwardOver(destination, DropEffect.None);
+        report.Say($"own drag of This PC over a folder: {over}", over == DropEffect.Link ? 0 : 1);
+        var linked = pc.ForwardDrop(destination, DropEffect.None);
+        var link = Directory.GetFiles(destination, "*.lnk");
+        report.Say($"dropped there: {linked}, {string.Join(", ", link.Select(System.IO.Path.GetFileName))}", link.Length == 1 ? 0 : 1);
+
         using var nothing = new Themia.App.Widgets.WidgetDrag(oleData, SurfaceDrops.KeyLeftButton, -31900, -31900, DropEffect.Move, new ItemDragOffer([], DropEffect.Move));
         report.Say($"own drag with no file on the surface: content {nothing.Content}; forwarded hover: {nothing.ForwardOver(destination, DropEffect.None)}");
     }

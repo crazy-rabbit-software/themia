@@ -35,6 +35,9 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
 
     /// <summary>Whether the drag is one of our own views', and then the shell's data object for its paths once a forward asked for it (null ref: none, or it could not be made).</summary>
     private readonly bool _own;
+
+    /// <summary>[S-23880] What a shell target is handed of a drag of our own: its files, or the shell items it carries in place of any.</summary>
+    private readonly IReadOnlyList<string> _ownItems = [];
     private ComPtr _ownData;
     private bool _ownDataAsked;
 
@@ -53,6 +56,7 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
         if (own is not null)
         {
             _own = true;
+            _ownItems = own.Paths.Count > 0 ? own.Paths : own.ShellItems;
             Paths = own.Paths;
             VirtualFileNames = [];
             Urls = [];
@@ -94,10 +98,10 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
                 return _data.Pointer;
             }
 
-            if (!_ownDataAsked && !_data.IsNull && Paths.Count > 0)
+            if (!_ownDataAsked && _ownItems.Count > 0)
             {
                 _ownDataAsked = true;
-                _ownData = DragDropInterop.CreateDataObject(Paths, DropEffect.None);
+                _ownData = DragDropInterop.CreateDataObject(_ownItems, DropEffect.None);
             }
 
             return _ownData.Pointer;
@@ -175,7 +179,7 @@ internal sealed class WidgetDrag : IWidgetDrag, IDisposable
         var keys = SurfaceDrops.KeysFor(forced, Keys);
         var allowed = forced == DropEffect.None ? Allowed : Allowed & forced;
 
-        if (allowed == DropEffect.None || _data.IsNull || Carried == 0)
+        if (allowed == DropEffect.None || Carried == 0)
         {
             EndForward();
             return DropEffect.None;

@@ -635,14 +635,32 @@ public sealed class DesktopCommandsTests
     }
 
     [Fact]
-    public void S5586_a_drag_of_shell_items_alone_carries_nothing_and_starts_as_a_move()
+    public void S23880_a_drag_of_shell_items_alone_hands_them_over_to_link_to()
     {
         var drag = DesktopCommands.Drag([Shell(ThisPcItem), Shell(DesktopCommands.RecycleBinItem)]);
 
         Assert.Empty(drag.Paths);
-        Assert.Equal(DropEffect.None, drag.Allowed);
-        Assert.Equal(DropEffect.Move, DesktopCommands.DragEffects(drag));
+        Assert.Equal([ThisPcItem, DesktopCommands.RecycleBinItem], drag.ShellItems);
+        Assert.Equal(DropEffect.Link, DesktopCommands.DragEffects(drag));
+        Assert.Empty(DesktopCommands.Drag([Item("a.txt"), Shell(ThisPcItem)]).ShellItems);
+        Assert.Equal(DropEffect.None, DesktopCommands.Drag([Shell(ThisPcItem), Waiting()]).Allowed);
     }
+
+    [Fact]
+    public void S23881_the_right_buttons_menu_offers_what_the_drag_can_do()
+    {
+        Assert.Equal([DropEffect.Copy, DropEffect.Move, DropEffect.Link], DesktopCommands.DropChoices(new ItemDragOffer([Desk + "a.txt"], DropEffect.Copy | DropEffect.Link)));
+        Assert.Equal([DropEffect.Move, DropEffect.Link], DesktopCommands.DropChoices(new ItemDragOffer([], DropEffect.Link) { ShellItems = [ThisPcItem] }));
+        Assert.Equal([DropEffect.Move], DesktopCommands.DropChoices(new ItemDragOffer([], DropEffect.Move)));
+    }
+
+    [Theory]
+    [InlineData("Notes.txt - Shortcut.lnk", "Notes.txt")]
+    [InlineData("Notes.txt - Verknüpfung (2).lnk", "Notes.txt")]
+    [InlineData("Notes.txt.lnk", "Notes.txt")]
+    [InlineData("Other.lnk", null)]
+    public void S23883_a_shortcut_is_known_by_the_file_it_is_to(string arrived, string? of)
+        => Assert.Equal(of, Themia.Core.Desktop.DesktopLandings.CopiedFrom(arrived, ["Notes.txt"]));
 
     [Fact]
     public void S5586_with_an_own_icons_path_among_them_the_drag_never_allows_a_move()
