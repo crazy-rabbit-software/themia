@@ -28,7 +28,7 @@ SOURCES = {
     # Tests.
     'tests/Themia.Core.Tests/KitPlannerTests.cs': 'namespace Themia.Core.Tests;\npublic sealed class KitPlannerTests { [Fact] public void S7000_plans() => KitPlanner.Plan(); }\n',
     'tests/Themia.Core.Tests/DesktopGridTests.cs': 'namespace Themia.Core.Tests;\npublic sealed class DesktopGridTests { [Fact] public void S11875_lays() => DesktopGrid.Lay(); }\n',
-    'tests/Themia.Core.Tests/SpecTests.cs': 'namespace Themia.Core.Tests;\npublic sealed class SpecTests { [Fact] public void Reads() => File.ReadAllText("SPEC.md"); }\n',
+    'tests/Themia.Core.Tests/SpecTests.cs': 'namespace Themia.Core.Tests;\npublic sealed class SpecTests { [Fact] public void Reads() => Repo.Specs(); }\n',
     'tests/Themia.Modules.Tests/FamilyGuardTests.cs': 'namespace Themia.Modules.Tests;\npublic sealed class FamilyGuardTests { [Fact] public void Scans() => RepoFiles.CSharp(""); }\n',
     'tests/Themia.Modules.Tests/ClockHostTests.cs': 'namespace Themia.Modules.Tests;\npublic sealed class ClockHostTests { [Fact] public void Hosts() => new ClockView(); }\n',
 }
@@ -103,7 +103,7 @@ class Kinds(unittest.TestCase):
             self.assertEqual(changes.ALL, kinds(path)[0], path)
 
     def test_S14342_docs_tests_and_other_scripts_draw_nothing(self):
-        self.assertEqual(set(), kinds('SPEC.md', 'CLAUDE.md', 'docs/STORE.md', 'tests/Themia.Core.Tests/KitPlannerTests.cs',
+        self.assertEqual(set(), kinds('SPEC.md', 'docs/spec/desktop.md', 'CLAUDE.md', 'docs/STORE.md', 'tests/Themia.Core.Tests/KitPlannerTests.cs',
                                       'scripts/changes.py', 'store/scenes.json')[0])
 
     def test_S14342_a_deleted_file_is_followed_by_the_types_it_had(self):
@@ -134,8 +134,8 @@ class Tests(unittest.TestCase):
         self.assertIn('Themia.Widget.Clock.Tests.ClockTests', picked['modules'])
 
     def test_S14342_a_file_that_is_not_code_runs_the_classes_naming_it(self):
-        picked, _ = tests('SPEC.md')
-        self.assertEqual({'Themia.Core.Tests.SpecTests'}, picked['core'])
+        for path in ('docs/spec/desktop.md', 'src/Widgets/Themia.Widget.Clock/SPEC.md'):
+            self.assertIn('Themia.Core.Tests.SpecTests', tests(path)[0]['core'], path)
 
     def test_S14342_a_tool_of_its_own_runs_nothing(self):
         picked, why = tests('tools/TestRunner/TestRunner.csproj', 'tools/TestRunner/Program.cs')

@@ -1,6 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
-  "sync.updated": "التحديث {time}",
   "sync.stateUpdated": "{state} · التحديث {time}",
   "sync.pending": {
     "zero": "{count} تغيير بانتظار المزامنة",

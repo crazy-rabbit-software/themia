@@ -90,12 +90,6 @@ public readonly record struct NotePick(string? Id, string Title, bool Shown, str
 /// </summary>
 public static class NoteMenus
 {
-    /// <summary>
-    /// The most a menu's icon row holds before the command bar folds the rest into its list on its own (twelve did: Task list
-    /// and Quote fell into the list, Task list still lit as a row command): the selection's bar's nine.
-    /// </summary>
-    public const int RowMost = 9;
-
     /// <summary>The formats in the selection menu's row: the marks first (as Windows' Bold, Italic), then a paragraph's kinds.</summary>
     public static IReadOnlyList<NoteCommand> Formats { get; } =
     [

@@ -46,9 +46,6 @@ internal sealed class CardWidgetHost(IWidgetCardHost card) : IWidgetHost
 
     public Themia.App.Services.Mail.IMailSource? Mail => Themia.App.Services.AppServices.Mail;
 
-    /// <summary>[S-9925] The host's one service sync; a preview card replays the providers' recorded answers ([S-9929]).</summary>
-    public IServiceSources Services => Themia.App.Services.Kit.HostServiceSources.For(card);
-
     public ISystemFeeds? System => card.Samples is { } samples ? samples.System : AppServices.System;
 
     public IDrives Drives => card.Samples is { } samples ? samples.Drives : AppServices.Drives;

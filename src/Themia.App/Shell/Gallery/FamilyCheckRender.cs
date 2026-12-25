@@ -138,7 +138,6 @@ internal static class FamilyCheckRender
     {
         var cards = new List<WidgetCard>();
         var walked = 0;
-        host.FixtureState = state;
         try
         {
             var labels = WidgetRender.Place(page, host, kind, style, tiers, cards);

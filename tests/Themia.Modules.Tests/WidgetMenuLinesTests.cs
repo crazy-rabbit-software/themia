@@ -182,36 +182,29 @@ public sealed class WidgetMenuLinesTests
     }
 
     [Fact]
-    public void S3724_a_fill_keeps_its_opacity_on_a_swatch_and_steps_it_on_its_colour()
+    public void S3724_a_fill_keeps_its_opacity_on_a_swatch()
     {
         var set = new List<FillChoice>();
         var colour = Lines().Fill("Accent fill", FillChoice.Of("#102030", 0.5), set.Add).Colour!;
 
         Assert.True(colour.IsFill);
-        Assert.True(colour.HasOpacity);
         Assert.Equal(0.5, colour.Opacity);
 
         colour.Choose("#405060");
         Assert.True(FillChoice.Of("#405060", 0.5).SameAs(set[^1]));
 
-        colour.ChooseOpacity(0.8);
-        Assert.True(FillChoice.Of("#102030", 0.8).SameAs(set[^1]));
-
-        colour.ChooseOpacity(0.5);
-        Assert.Equal(2, set.Count);
-        Assert.Equal(2, _saves);
+        Assert.Single(set);
+        Assert.Equal(1, _saves);
     }
 
     [Fact]
-    public void S3724_a_fill_offers_default_and_transparent_and_no_opacity_without_a_colour()
+    public void S3724_a_fill_offers_default_and_transparent()
     {
         var set = new List<FillChoice>();
         var colour = Lines().Fill("Accent fill", FillChoice.Transparent(), set.Add).Colour!;
 
         Assert.True(colour.TransparentHolds);
-        Assert.False(colour.HasOpacity);
         colour.ChooseTransparent();
-        colour.ChooseOpacity(0.3);
         Assert.Empty(set);
 
         colour.ChooseDefault();
@@ -275,21 +268,6 @@ public sealed class WidgetMenuLinesTests
         Assert.True(box.Commit(-3));
         Assert.Equal([40, 600, 5], set);
         Assert.Equal(3, _saves);
-    }
-
-    [Theory]
-    [InlineData("1,5", true, 1.5)]
-    [InlineData(" 2.25 ", true, 2.25)]
-    [InlineData("2.3", true, 2.25)]
-    [InlineData("0.1", false, 0)]
-    [InlineData("NaN", false, 0)]
-    public void S3726_a_typed_number_reads_a_comma_as_a_point_and_rounds_to_a_step(string typed, bool ok, double expected)
-    {
-        Assert.Equal(ok, WidgetMenuLines.ParseNumber(typed, 0.5, 10.0, 0.25, out var value));
-        if (ok)
-        {
-            Assert.Equal(expected, value);
-        }
     }
 
     [Fact]
@@ -388,37 +366,6 @@ public sealed class WidgetMenuLinesTests
     [Fact]
     public void S3731_a_slider_without_a_positive_step_is_refused_where_it_is_built()
         => Assert.Throws<ArgumentOutOfRangeException>(() => Lines().Slider(null, "Volume", 1, 0, 10, 0, v => v.ToString(), _ => { }));
-
-    [Fact]
-    public void S3731_a_fills_opacity_is_a_slider_that_previews_the_colour_and_stores_once()
-    {
-        var set = new List<FillChoice>();
-        var previews = new List<FillChoice?>();
-        var colour = MenuColour.OfFill(FillChoice.Of("#102030", 0.5), set.Add, new FillChoiceOptions { DefaultLabel = "Default" }, previews.Add);
-        var slider = colour.OpacitySlider(v => v.ToString())!;
-
-        Assert.Equal(0.5, slider.Value);
-        Assert.Equal((MenuColour.OpacityMin, MenuColour.OpacityMax), (slider.Min, slider.Max));
-
-        slider.Preview(0.32);
-        Assert.True(FillChoice.Of("#102030", 0.3).SameAs(previews[^1]));
-        Assert.Empty(set);
-
-        slider.Commit(0.32);
-        Assert.True(FillChoice.Of("#102030", 0.3).SameAs(Assert.Single(set)));
-        Assert.Null(previews[^1]);
-    }
-
-    [Fact]
-    public void S3731_a_colour_has_no_opacity_slider_and_a_fill_without_a_colour_stores_none()
-    {
-        Assert.Null(Lines().Colour("Ink", "#102030", _ => { }).Colour!.OpacitySlider(v => v.ToString()));
-
-        var set = new List<FillChoice>();
-        var slider = Lines().Fill("Fill", FillChoice.Default(), set.Add).Colour!.OpacitySlider(v => v.ToString())!;
-        slider.Commit(0.4);
-        Assert.Empty(set);
-    }
 
     // ---- confirm and note ---------------------------------------------------------------------
 

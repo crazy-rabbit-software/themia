@@ -103,23 +103,6 @@ public class SkyWidgetsTests
     // [S-3106] When a rise or set falls
     // -----------------------------------------------------------------------------------------
 
-    [Fact]
-    public void S3106_today_is_the_time_alone_and_another_day_carries_its_weekday()
-    {
-        var noon = new DateTimeOffset(DateTime.Today.AddHours(12));
-
-        var today = SkyText.EventTime(Locale.En, noon.AddHours(1), noon);
-        var tomorrow = SkyText.EventTime(Locale.En, noon.AddDays(1), noon);
-
-        Assert.Equal(LocaleFormat.Time(Locale.En, TimeOnly.FromDateTime(noon.AddHours(1).DateTime)), today);
-        Assert.StartsWith(LocaleFormat.WeekdayName(Locale.En, noon.AddDays(1).DayOfWeek, NameWidth.Short) + " ", tomorrow);
-        Assert.EndsWith(LocaleFormat.Time(Locale.En, TimeOnly.FromDateTime(noon.DateTime)), tomorrow);
-    }
-
-    [Fact]
-    public void S3106_no_event_is_an_em_dash()
-        => Assert.Equal("—", SkyText.EventTime(Locale.En, null, DateTimeOffset.Now));
-
     private static WidgetConfig RoundTrip(WidgetConfig config)
     {
         var json = JsonSerializer.Serialize(config, StateJson.WidgetConfig);

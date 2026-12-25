@@ -53,9 +53,6 @@ internal sealed class LicenseService : IDisposable
     /// <summary>The current tier and why. Read on the UI thread.</summary>
     public LicenseStatus Status { get; private set; }
 
-    /// <summary>Whether a Store is there to ask (the copy is packaged).</summary>
-    public bool HasStore => _packaged;
-
     /// <summary>Whether the Pro add-on can be bought: packaged, and its Store id is a real one.</summary>
     public bool CanPurchase => _packaged && LicenseRules.IsStoreId(StoreIds.ProAddOn);
 

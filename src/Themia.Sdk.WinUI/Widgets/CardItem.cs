@@ -39,14 +39,14 @@ public static class CardItem
         return Holds(view, args.GetCurrentPoint(view).Position);
     }
 
-    /// <summary>The list shown under <paramref name="node"/>; none under a face with a graph, which reaches the card's foot.</summary>
+    /// <summary>The list shown under <paramref name="node"/>.</summary>
     private static ItemList? Find(DependencyObject node)
     {
         for (var i = 0; i < VisualTreeHelper.GetChildrenCount(node); i++)
         {
             var found = VisualTreeHelper.GetChild(node, i) switch
             {
-                UIElement { Visibility: Visibility.Collapsed } or ItemGraphFace => null,
+                UIElement { Visibility: Visibility.Collapsed } => null,
                 ItemList list => list,
                 DependencyObject child and (Panel or Border) => Find(child),
                 _ => null,

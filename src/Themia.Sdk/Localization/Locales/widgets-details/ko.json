@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "완전 충전 용량",
   "details.battery.designCapacity": "설계 용량",
   "details.battery.cycles": "충전 횟수",
-  "details.battery.chargeRate": "충전 속도",
   "details.battery.dischargeRate": "방전 속도",
   "details.battery.voltage": "전압",
   "details.battery.temperature": "온도",

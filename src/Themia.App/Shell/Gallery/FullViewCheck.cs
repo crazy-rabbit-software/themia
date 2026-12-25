@@ -98,7 +98,7 @@ internal static class FullViewCheck
     {
         DesignApplier.Apply(design);
         WidgetGrounds.Apply(design.Background);
-        var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = design, FixtureState = state };
+        var host = new NoticeRender.RenderCardHost(harness.Ticker) { Design = design };
         var made = new List<WidgetCard>();
         var labels = WidgetRender.Place(page, host, new WidgetId(kind), null, [new CheckedSize(state, width, height)], made);
         var card = made[0];

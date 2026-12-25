@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows belum memberikan akses ke radio",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth dimatikan",
   "widgetsA.bluetooth.unknownDevice": "Perangkat tidak dikenal",
-  "widgetsA.catalog.bluetooth.description": "Perangkat yang dipasangkan dan baterainya",
-  "widget.battery.label": "Baterai"
+  "widgetsA.catalog.bluetooth.description": "Perangkat yang dipasangkan dan baterainya"
 }

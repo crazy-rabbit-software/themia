@@ -410,9 +410,6 @@ public sealed partial class RowBlock : Grid, IInked, IRuledRow
         MinHeight = _face is null ? FamilyShape.RowHeight(_lines) : 0;
     }
 
-    /// <inheritdoc />
-    public bool IsRow => true;
-
     /// <summary>
     /// [S-12807] [S-14200] The room inside its text over its first ink and under its last: its first line's and its last
     /// line's as they are drawn (<see cref="InkMeter"/>; unmeasured, the family's model, <see cref="LineInk.Row"/>), or its

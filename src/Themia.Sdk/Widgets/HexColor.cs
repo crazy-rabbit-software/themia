@@ -12,9 +12,6 @@ namespace Themia.Core.Widgets;
 /// </summary>
 public static class HexColor
 {
-    /// <summary>Whether this string names a colour at all. Empty is valid and means "not overridden".</summary>
-    public static bool IsOverridden(string? value) => TryParse(value, out _, out _, out _);
-
     /// <summary>
     /// Parse <c>#RRGGBB</c> or <c>#RGB</c>, with or without the hash. Returns false for empty, which
     /// is the "use the theme" case, and for anything malformed — a stored colour is user input by

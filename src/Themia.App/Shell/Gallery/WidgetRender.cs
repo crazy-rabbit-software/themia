@@ -305,8 +305,7 @@ internal static class WidgetRender
             harness.UseServices(sampleMachine: string.Equals(RenderCommandLine.Option(args, "--machine"), "sample", StringComparison.OrdinalIgnoreCase)
                 || (state == RenderArguments.PlainState && WidgetConfig.CreateDefault(kind) is Themia.Core.SystemData.IReadsSystem));
 
-            // [S-9929] A kit service widget's preview states are its provider's recordings.
-            var host = harness.CardHost(state);
+            var host = harness.CardHost();
 
             // [S-11601] The cards are drawn at the boxes their configs take: the page and window follow.
             var cards = new List<WidgetCard>();

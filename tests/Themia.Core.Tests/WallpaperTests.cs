@@ -204,8 +204,8 @@ public sealed class WallpaperTests
         var a = Noise(37, 23, seed: 4);
         var b = (byte[])a.Clone();
 
-        BoxBlur.Apply(a, 37, 23, BoxBlur.BackdropRadius, BoxBlur.BackdropPasses);
-        BoxBlur.Apply(b, 37, 23, BoxBlur.BackdropRadius, BoxBlur.BackdropPasses);
+        BoxBlur.Apply(a, 37, 23, 3, BoxBlur.BackdropPasses);
+        BoxBlur.Apply(b, 37, 23, 3, BoxBlur.BackdropPasses);
 
         Assert.Equal(a, b);
     }

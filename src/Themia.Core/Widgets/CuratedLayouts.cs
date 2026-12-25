@@ -152,30 +152,6 @@ public static class CuratedLayouts
         }
     }
 
-    /// <summary>
-    /// [S-17222] <paramref name="layout"/> with every widget's place and size as <paramref name="fit"/> lays it (titles
-    /// <paramref name="title"/> rows tall): a place it has kept (held inside its column), one it lacks the first free spot,
-    /// exactly where the gallery draws it. Converted so once, the shipped files of 2026-11-24 (packed in reading order until
-    /// then) took the places the packer gave them on a 1920 by 1080 display: the same picture, every place written down.
-    /// </summary>
-    public static CuratedLayout Positioned(CuratedLayout layout, CuratedFit fit, int title)
-    {
-        ArgumentNullException.ThrowIfNull(layout);
-        ArgumentNullException.ThrowIfNull(fit);
-        title = layout.Titles ? Math.Max(0, title) : 0;
-        return layout with
-        {
-            Columns = [.. layout.Columns.Select(c => c with
-            {
-                Sections = [.. c.Sections.Select(s =>
-                {
-                    var cards = CuratedBento.Places(s.Widgets, c.Width, title, fit, out _, repairClashes: false);
-                    return s with { Widgets = [.. s.Widgets.Select((w, i) => w with { X = cards[i].X, Y = cards[i].Y, W = cards[i].W, H = cards[i].H })] };
-                })],
-            })],
-        };
-    }
-
     /// <summary>[S-16746] Why the build cannot show <paramref name="widget"/> (no such kind, preset or style); null when it can.</summary>
     public static string? Problem(CuratedWidget widget)
     {

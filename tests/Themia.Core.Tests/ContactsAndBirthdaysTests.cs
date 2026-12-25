@@ -70,7 +70,6 @@ public sealed class ContactsAndBirthdaysTests
         Assert.Equal("Lena Fischer (37)", BirthdayRules.Label(b, new DateOnly(2027, 1, 2)));
         Assert.Null(BirthdayRules.AgeOn(b with { Year = 1604 }, new DateOnly(2027, 1, 2)));
         Assert.Equal("Lena Fischer", BirthdayRules.Label(b with { Year = null }, new DateOnly(2027, 1, 2)));
-        Assert.Equal("Lena", BirthdayRules.FirstName("  Lena Fischer "));
     }
 
     [Theory]

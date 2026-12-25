@@ -367,7 +367,6 @@ public sealed class ItemBaseTests
         // The bar lies in the 36 band under the value's line: no height added, the same item as one without a bar; a
         // compact row its family row.
         Assert.Equal(12 + 36 + 12, ItemLayout.ListNatural(device));
-        Assert.Equal(36, ItemLayout.ValueBand);
         Assert.Equal(ItemLayout.ListNatural(DeviceItems.Shape([ItemPart.Bar])), ItemLayout.ListNatural(device));
         Assert.Equal((0.0, 60.0), ItemLayout.Size(ItemStyle.List, device, ItemCells.Base, Grid));
         Assert.Equal(30, ItemLayout.Size(ItemStyle.ColumnList, device, ItemCells.Base, Grid).Height);
@@ -386,39 +385,22 @@ public sealed class ItemBaseTests
         Assert.Equal(ItemBarAt.Under, ItemShape.Of([ItemPart.Title, ItemPart.End, ItemPart.Bar], [], action: true).BarAt);
     }
 
-    [Theory]
-    [InlineData(300)]
-    [InlineData(437)]
-    public void S17730_an_items_value_is_one_line_over_a_bar_as_wide_as_the_block_is_tall(double width)
+    [Fact]
+    public void S17730_an_items_value_is_one_line_over_a_bar_as_wide_as_the_block_is_tall()
     {
         // Owner, 2026-12-09: "16 MB/s <- this text should be centered above the progress bar"; "one line but with the progress
         // bar should basically have the width of the height, therfore square"; "and when no bar is shown it should just align
         // to the right. additionally the unit should be shown in the same font size as the value itself."
-        var bar = ItemLayout.EndPlace(width, bar: true);
-        var none = ItemLayout.EndPlace(width, bar: false);
-
-        // The block ends one inset from the item's right edge with a bar or without (WR-21), as at its left.
-        Assert.Equal(bar.ValueRight, none.ValueRight);
-        Assert.Equal(width - 12, bar.ValueRight);
-        Assert.Null(none.BarLeft);
-
-        // The value's line, the gap and the track are the 36 band; [S-18680] the bar is 60 wide (WR-55), ending on the inset.
+        // The value's line, the gap and the track are the 36 band; [S-18680] the bar is 60 wide (WR-55).
         Assert.Equal(36, ItemLayout.ValueType.LineHeight + ItemLayout.BarGap(ItemDensity.Regular) + FamilyShape.Track);
-        Assert.Equal(ItemLayout.ValueBand, ItemLayout.BlockSide(ItemDensity.Regular));
-        Assert.Equal((width - 12 - 60, 60.0), (bar.BarLeft!.Value, bar.BarWidth));
-        Assert.Equal(bar.ValueRight, bar.BarLeft.Value + bar.BarWidth);
+        Assert.Equal(36, ItemLayout.BlockSide(ItemDensity.Regular));
 
         // [S-17740] A dense or compact row's block is its own line, gap and track, square too: Compact the Body's 20, 4, 4.
         Assert.Equal(24, ItemLayout.BlockSide(ItemDensity.Dense));
-        Assert.Equal(48, ItemLayout.EndPlace(width, bar: true, ItemDensity.Compact).BarWidth);
         foreach (var density in new[] { ItemDensity.Regular, ItemDensity.Dense, ItemDensity.Compact })
         {
             Assert.Equal(ItemLayout.ValueTypeOf(density).LineHeight + ItemLayout.BarGap(density) + FamilyShape.Track, ItemLayout.BlockSide(density));
         }
-
-        // The unit stands after its number at the number's size.
-        Assert.Equal(ItemLayout.ValueType.FontSize, ItemLayout.UnitType.FontSize);
-        Assert.Equal(ItemLayout.ValueType.LineHeight, ItemLayout.UnitType.LineHeight);
     }
 
     [Fact]

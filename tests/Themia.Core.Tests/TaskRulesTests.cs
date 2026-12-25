@@ -268,7 +268,6 @@ public sealed class TaskRulesTests
         IReadOnlyList<TaskItem> tasks = [Task("a", null), Task("b", null, done: true), Task("c", null)];
         Assert.Equal(["a", "c"], TaskRules.Visible(tasks, new TaskFilter(false), Monday, NewYork).Select(t => t.Id));
         Assert.Same(tasks, TaskRules.Visible(tasks, new TaskFilter(true), Monday, NewYork));
-        Assert.Equal(2, TaskRules.OpenCount(tasks));
     }
 
     // ---- [S-610] new tasks at the top --------------------------------------------------------------

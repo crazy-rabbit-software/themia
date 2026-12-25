@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows не надала доступ до радіомодулів",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth вимкнено",
   "widgetsA.bluetooth.unknownDevice": "Невідомий пристрій",
-  "widgetsA.catalog.bluetooth.description": "Спарені пристрої та їхній заряд",
-  "widget.battery.label": "Акумулятор"
+  "widgetsA.catalog.bluetooth.description": "Спарені пристрої та їхній заряд"
 }

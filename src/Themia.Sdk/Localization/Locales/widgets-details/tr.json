@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Tam şarj kapasitesi",
   "details.battery.designCapacity": "Tasarım kapasitesi",
   "details.battery.cycles": "Döngü sayısı",
-  "details.battery.chargeRate": "Şarj hızı",
   "details.battery.dischargeRate": "Deşarj hızı",
   "details.battery.voltage": "Gerilim",
   "details.battery.temperature": "Sıcaklık",

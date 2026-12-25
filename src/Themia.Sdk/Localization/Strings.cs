@@ -8,7 +8,7 @@ namespace Themia.Core.Localization;
 /// [S-1100..S-1104] The app's text, in the current language.
 /// <code>
 /// Str.Common_Save.Text()                                        // "Save" / "Speichern"
-/// Str.Common_DeleteEmptyConfirm.Format(("name", list.Name))    // named parameters
+/// Str.BarMenus_View_DeleteQuestion.Format(("name", list.Name))    // named parameters
 /// Str.Shortcut_AppCount.Plural(apps.Count)                      // plural-safe, fills {count}
 /// </code>
 /// <para>

@@ -50,16 +50,6 @@ public class AudioVisualizerTests
     public void S21336_a_clone_keeps_whether_it_says_what_plays()
         => Assert.Equal([VisualizerPart.Playing], ((AudioVisualizerConfig)new AudioVisualizerConfig { HiddenParts = [VisualizerPart.Playing] }.Clone()).HiddenParts);
 
-    [Fact]
-    public void S21333_its_title_bar_is_copied_and_repaired()
-    {
-        var config = new AudioVisualizerConfig { Head = new HeadConfig { Place = (HeadPlace)9, Title = "Desk" } };
-        Assert.Single(config.Repair());
-        var copy = (AudioVisualizerConfig)config.Clone();
-        Assert.Equal((HeadPlace.Top, "Desk"), (copy.Head.Place, copy.Head.Title));
-        Assert.NotSame(config.Head, copy.Head);
-    }
-
     // ---- the graph -----------------------------------------------------------------------------------
 
     [Fact]

@@ -16,8 +16,6 @@ internal static unsafe partial class WlanNative
     public const uint ServiceNotActive = 1062;
 
     public const uint ClientVersion = 2;
-    public const uint SourceNone = 0;
-
     /// <summary>WLAN_NOTIFICATION_SOURCE_ACM: connections begun, made, failed and ended, and the saved profiles.</summary>
     public const uint SourceAcm = 0x8;
 

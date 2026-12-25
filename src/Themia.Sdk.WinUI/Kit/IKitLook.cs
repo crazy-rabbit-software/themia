@@ -11,7 +11,7 @@ namespace Themia.Sdk.WinUI.Kit;
 /// [S-7060] How a kit list draws its items: one item as the family's Row block ([S-6711]). The list is the shell around
 /// the rows and knows no look: it lays them (a scroll of whole rows at their one fixed size, or the check layout),
 /// wraps each in the item that takes the pointer, the menu, the keys and the focus ring, and says what is on screen.
-/// The kit's own looks are <see cref="KitRichLook"/> (the rich, two-line and one-line rows), <see cref="KitTableLook"/>
+/// The kit's own looks are <see cref="KitRichLook"/> (the rich, two-line and one-line rows)
 /// and <see cref="KitCheckLook"/>, one per <see cref="KitRowLook"/>
 /// (<see cref="KitLooks.For"/>); a widget whose rows carry a part of their own (a level's slider, a drive's bar) hands
 /// its list a look of its own.
@@ -43,9 +43,6 @@ public interface IKitLook
     void Toggled(FrameworkElement check, KitItem item, bool done)
     {
     }
-
-    /// <summary>[S-7034] Fill the column titles over the rows (a table's); false where the look has none.</summary>
-    bool Titles(Grid titles, KitDraw draw) => false;
 }
 
 /// <summary>
@@ -138,7 +135,6 @@ public static class KitLooks
         ArgumentNullException.ThrowIfNull(spec);
         return spec.Look switch
         {
-            KitRowLook.Table => new KitTableLook(),
             KitRowLook.Check => new KitCheckLook(),
             _ => new KitRichLook(),
         };

@@ -152,15 +152,6 @@ public class ColorFormatsTests
     // -----------------------------------------------------------------------------------------
 
     [Fact]
-    public void A_light_swatch_asks_for_dark_text_and_a_dark_one_for_light()
-    {
-        Assert.True(ColorFormats.WantsDarkText(new RgbColor(255, 255, 255)));
-        Assert.True(ColorFormats.WantsDarkText(new RgbColor(231, 229, 228)));   // Stone
-        Assert.False(ColorFormats.WantsDarkText(new RgbColor(0, 0, 0)));
-        Assert.False(ColorFormats.WantsDarkText(new RgbColor(15, 23, 42)));     // Ink
-    }
-
-    [Fact]
     public void Luminance_runs_from_black_to_white()
     {
         Assert.Equal(0, ColorFormats.RelativeLuminance(new RgbColor(0, 0, 0)), 6);

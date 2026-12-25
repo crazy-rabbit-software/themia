@@ -94,7 +94,7 @@ public sealed class EmailConfig : WidgetConfig, IItemListLayout, IHeaded, IKitCo
 
     KitShow IKitConfig.Shows => KitShow.When | KitShow.Subtitle;
 
-    KitChoices IKitConfig.Choices => new(KitShow.When | KitShow.Subtitle, []) { Rows = new KitRowsChoice(((IKitRows)this).Rows, 1) };
+    KitChoices IKitConfig.Choices => new(KitShow.When | KitShow.Subtitle) { Rows = new KitRowsChoice(((IKitRows)this).Rows, 1) };
 
     /// <summary>
     /// [S-541] The accounts to merge into the list, by id. Empty means every mail account Themia is

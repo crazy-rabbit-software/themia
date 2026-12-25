@@ -12,19 +12,18 @@ namespace Themia.App.Widgets;
 /// walk of its tree (<see cref="Of"/>, a <see cref="PartBox"/>): where its ink starts and ends inside its box over and under
 /// (a family text's room over its first ink and under its last, a row's <see cref="IInked"/>, a panel's part that reaches
 /// furthest up and down as it stands in it), before and after across ([S-14301]: a text's side bearings, a column's least
-/// either side, a row's ends), the smallest text and glyph it draws (the legibility floor, <see cref="ScaleFloor"/>) and
-/// how much wider its cut lines would ask to stand whole ([S-14791], <see cref="CutLine"/>). A text and a glyph are
+/// either side, a row's ends) and the smallest text and glyph it draws (the
+/// legibility floor, <see cref="ScaleFloor"/>). A text and a glyph are
 /// measured as they are drawn (<see cref="InkMeter"/>: a text's letters over its capitals and its descenders, a glyph's
 /// room in its em box); the family's model of capitals on the baseline (<see cref="LineInk.Of(TypeStep)"/>) stands only
 /// where nothing is measured (no meter) and for pure sizing. A chart, a bar, anything else inks its whole box; a horizontal
-/// slider its thumb, a toggle switch its track. The same walk hands a floor to every block whose pieces give way
-/// (<see cref="Keep"/>, <see cref="IFacePieces"/>).
+/// slider its thumb, a toggle switch its track.
 /// </summary>
 public static class Ink
 {
     /// <summary>
     /// What <paramref name="element"/> draws as it was last measured (its margin included): its box, its ink's room over,
-    /// under and either side, its smallest text and glyph, its cut lines' whole width. [S-12813] A placeholder ("--") as it
+    /// under and either side, its smallest text and glyph. [S-12813] A placeholder ("--") as it
     /// is drawn, as any text. Collapsed: nothing.
     /// </summary>
     public static PartBox Of(UIElement element)
@@ -33,33 +32,17 @@ public static class Ink
         return Walk(element).Box(element);
     }
 
-    /// <summary>[S-12833] Hand <paramref name="floor"/> to every block under <paramref name="element"/> whose pieces give way (shown or not).</summary>
-    public static void Keep(UIElement element, double floor)
-    {
-        ArgumentNullException.ThrowIfNull(element);
-        if (element is IFacePieces pieces)
-        {
-            pieces.Keep(floor);
-            return;
-        }
-
-        foreach (var child in Inside(element))
-        {
-            Keep(child, floor);
-        }
-    }
-
-    /// <summary>What a node draws, as the walk reads it: its ink's room over, under and either side, its smallest text and glyph, its cut lines' more.</summary>
-    private readonly record struct Read(LineInk Line, double Left, double Right, double Text, double Glyph, double Uncut)
+    /// <summary>What a node draws, as the walk reads it: its ink's room over, under and either side, its smallest text and glyph.</summary>
+    private readonly record struct Read(LineInk Line, double Left, double Right, double Text, double Glyph)
     {
         public (double Left, double Right) Across => (Left, Right);
 
-        public static Read Nothing => new(LineInk.None, 0, 0, double.PositiveInfinity, double.PositiveInfinity, 0);
+        public static Read Nothing => new(LineInk.None, 0, 0, double.PositiveInfinity, double.PositiveInfinity);
 
         public PartBox Box(UIElement element)
             => element.Visibility != Visibility.Visible
                 ? new PartBox(0, 0)
-                : new PartBox(element.DesiredSize.Width, element.DesiredSize.Height, Line, Left, Right, Uncut: Uncut, Text: Text, Glyph: Glyph);
+                : new PartBox(element.DesiredSize.Width, element.DesiredSize.Height, Line, Left, Right, Text: Text, Glyph: Glyph);
     }
 
     /// <summary>The children the walk reads under a node: a panel's, a border's, a content control's content, a viewbox's child.</summary>
@@ -81,14 +64,13 @@ public static class Ink
         }
 
         var kids = new Dictionary<UIElement, Read>();
-        double text = double.PositiveInfinity, glyph = double.PositiveInfinity, uncut = 0;
+        double text = double.PositiveInfinity, glyph = double.PositiveInfinity;
         foreach (var child in Inside(node))
         {
             var read = Walk(child);
             kids[child] = read;
             text = Math.Min(text, read.Text);
             glyph = Math.Min(glyph, read.Glyph);
-            uncut += read.Uncut;
         }
 
         Read Kid(UIElement child) => kids.TryGetValue(child, out var read) ? read : Read.Nothing;
@@ -112,15 +94,6 @@ public static class Ink
                 break;
         }
 
-        // [S-14791] A cut line's whole width over what it asks; a panel adds its parts' (side by side, the most it can be),
-        // a border its child's; nothing else holds one.
-        uncut = node switch
-        {
-            CutLine cut => Math.Max(0, cut.Whole - cut.DesiredSize.Width),
-            Panel or Border => uncut,
-            _ => 0,
-        };
-
         var margin = node is FrameworkElement fe ? fe.Margin : default;
         var line = node switch
         {
@@ -131,27 +104,23 @@ public static class Ink
             FontIcon icon => Glyph(icon),
             Border border when border.Child is { } child => Add(Kid(child).Line, border.Padding.Top + border.BorderThickness.Top, border.Padding.Bottom + border.BorderThickness.Bottom),
             StackPanel { Orientation: Orientation.Vertical } stack => Add(Stacked(stack.Children, Kid), stack.Padding.Top, stack.Padding.Bottom),
-            SpreadStack { Orientation: Orientation.Vertical } spread => Stacked(spread.Children, Kid),
             Panel panel => Beside(panel, Kid),
             _ => LineInk.None,
         };
 
         var (left, right) = node switch
         {
-            // [S-17153] A tile's planned words: their box's width is drawn (one scale whatever they say); the glyph alone its own.
-            IInkedBox { OwnAcross: true } and Panel { Children.Count: > 0 } box => Kid(box.Children[0]).Across,
             IInked => (0.0, 0.0),
             TextBlock block => TextAcross(block),
             Border { Child: { } child } border => Pad(Kid(child).Across, border.Padding.Left + border.BorderThickness.Left, border.Padding.Right + border.BorderThickness.Right),
             StackPanel { Orientation: Orientation.Vertical } stack => Pad(Column(stack.Children, stack.DesiredSize.Width - stack.Margin.Left - stack.Margin.Right - stack.Padding.Left - stack.Padding.Right, Kid), stack.Padding.Left, stack.Padding.Right),
-            SpreadStack { Orientation: Orientation.Vertical } spread => Column(spread.Children, spread.DesiredSize.Width - spread.Margin.Left - spread.Margin.Right, Kid),
             StackPanel { Orientation: Orientation.Horizontal } row => Pad(Row(row.Children, Kid), row.Padding.Left, row.Padding.Right),
             FontIcon icon => GlyphAcross(icon),
             Grid grid => Pad(Columns(grid, Kid), grid.Padding.Left, grid.Padding.Right),
             _ => (0.0, 0.0),
         };
 
-        return new Read(Add(line, margin.Top, margin.Bottom), Math.Max(0, left + margin.Left), Math.Max(0, right + margin.Right), text, glyph, uncut);
+        return new Read(Add(line, margin.Top, margin.Bottom), Math.Max(0, left + margin.Left), Math.Max(0, right + margin.Right), text, glyph);
     }
 
     /// <summary>A vertical stack: its first shown part's room over and its last's under.</summary>
@@ -272,26 +241,6 @@ public static class Ink
     }
 
     private static LineInk Add(LineInk ink, double over, double under) => new(ink.Over + over, ink.Under + under);
-
-    /// <summary>
-    /// [S-14301] Stand <paramref name="text"/>'s first ink, not its advance, where its box starts (WR-3): its margin at the
-    /// start reaches back over the room its first letter leaves there, as the meter measures it (a block scaled 2.5 times
-    /// grew a title's "D" to 4.7 past the start inset). The start does not move when the text is cut at its end.
-    /// Unmeasured (no meter, no text): no room.
-    /// </summary>
-    public static void InkStart(TextBlock text)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        var room = string.IsNullOrEmpty(text.Text) || !(text.FontSize > 0) ? null
-            : InkMeter.Room(new InkText(text.Text, FontOf(text.FontFamily), text.FontSize, text.FontWeight.Weight, 0, Tracking: text.CharacterSpacing));
-        var rtl = text.FlowDirection == FlowDirection.RightToLeft;
-        var start = room is { } r && double.IsFinite(r.Start(rtl)) ? Math.Max(0, r.Start(rtl)) : 0;
-        var margin = rtl ? text.Margin with { Right = -start } : text.Margin with { Left = -start };
-        if (text.Margin != margin)
-        {
-            text.Margin = margin;
-        }
-    }
 
     private static (double Left, double Right) Pad((double Left, double Right) room, double left, double right) => (room.Left + left, room.Right + right);
 

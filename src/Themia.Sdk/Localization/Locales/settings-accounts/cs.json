@@ -5,7 +5,5 @@
   "settingsAccounts.connectedTo": "Připojeno k {host}.",
   "settingsAccounts.noServer": "Themia nezná server pro {domain}. Nastav ho ručně.",
   "settingsAccounts.davAddress": "Zadej webovou adresu serveru, například https://cloud.example.com.",
-  "settingsAccounts.code": "Kód",
-  "settingsAccounts.pasteToken": "Nejdřív vlož token.",
   "settingsAccounts.enterAddress": "Zadej e-mailovou adresu a její heslo."
 }

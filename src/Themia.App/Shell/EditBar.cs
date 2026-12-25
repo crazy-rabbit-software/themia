@@ -314,11 +314,6 @@ internal sealed partial class EditBar : Grid
         return width;
     }
 
-    /// <summary>Add widget's width and its start from the bar's, for the render to hang the add menu under it.</summary>
-    internal double AddWidth => _add?.Width ?? 0;
-
-    internal double AddOffset => _add is null ? 0 : Canvas.GetLeft(_add);
-
     /// <summary>[S-2325] Where an entry is, in <paramref name="layer"/>'s coordinates (null for the selection's page): null before it is laid out.</summary>
     public Themia.Core.Geometry.DipRect? EntryBox(SettingsPageId? page, UIElement layer)
     {
@@ -349,23 +344,6 @@ internal sealed partial class EditBar : Grid
     {
         var entry = page is { } id ? _pages.GetValueOrDefault(id) : _selection;
         entry?.Focus(FocusState.Keyboard);
-    }
-
-    /// <summary>[S-11708] The keyboard back on Add (the gallery closed from the keyboard).</summary>
-    public void FocusAdd() => _add?.Focus(FocusState.Keyboard);
-
-    /// <summary>[S-2327] Whether <paramref name="node"/> is on the bar: a press there toggles or swaps a flyout, never closes it first.</summary>
-    public bool IsOnBar(DependencyObject node)
-    {
-        for (var at = node; at is not null; at = VisualTreeHelper.GetParent(at))
-        {
-            if (ReferenceEquals(at, this))
-            {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     /// <summary>[S-2327] Left and Right walk the bar; Down goes into the open flyout.</summary>
@@ -458,7 +436,6 @@ internal sealed partial class EditBar : Grid
             {
                 ClearValue(BackgroundProperty);
             }
-
         }
 
         /// <summary>A command's content: its 16 glyph, 8, its words in Body.</summary>

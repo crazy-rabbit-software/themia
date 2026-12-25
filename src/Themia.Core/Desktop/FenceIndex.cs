@@ -87,9 +87,6 @@ public sealed class FenceIndex
     /// <summary>[S-13001] The fence of the view that holds <paramref name="key"/> (the first in the view's order), or null.</summary>
     public FenceOn? Holding(string key) => _holding.TryGetValue(key, out var fence) ? fence : null;
 
-    /// <summary>Whether <paramref name="key"/> has an icon on the view.</summary>
-    public bool HasIcon(string key) => _icons.ContainsKey(key);
-
     /// <summary>
     /// [S-13041] [S-13047] The fence the widget <paramref name="widgetId"/> stands for to the desktop's own icons: that fence
     /// itself, or the fence that holds that icon; null for any other widget.

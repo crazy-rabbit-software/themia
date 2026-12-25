@@ -207,13 +207,6 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
     {
         get
         {
-#if DEBUG
-            // [S-20898] A stand-in display of a check at the scale it stands in for.
-            if (_scaleForCheck is { } standIn)
-            {
-                return standIn;
-            }
-#endif
             var scale = _root.XamlRoot?.RasterizationScale ?? 0;
             return scale > 0 ? scale : 1.0;
         }

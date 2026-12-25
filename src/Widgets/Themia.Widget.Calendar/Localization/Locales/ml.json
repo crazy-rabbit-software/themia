@@ -9,7 +9,6 @@
   "styles.calendar.week": "ആഴ്ച",
   "styles.calendar.year": "വർഷം",
   "widgetsA.calendar.allDayOn": "ദിവസം മുഴുവൻ · {date}",
-  "widgetsA.calendar.birthday": "ജന്മദിനം",
   "widgetsA.calendar.noEvents": "ഇവന്റുകളില്ല",
   "widgetsA.calendar.previous": "മുമ്പത്തേത്",
   "widgetsA.calendar.settings.agendaRange.days": {

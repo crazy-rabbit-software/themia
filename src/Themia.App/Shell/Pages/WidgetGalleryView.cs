@@ -633,7 +633,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     internal bool AllTabsShown => _tabScroll is { } scroll && scroll.ScrollableWidth <= 0.5;
 
 #if DEBUG
-    /// <summary>[S-16566] Whether every tab fits the line without the Debug build's own buttons in it (Review, Edit), for a check.</summary>
+    /// <summary>[S-16566] Whether every tab fits the line without the Debug build's own buttons in it (Edit), for a check.</summary>
     internal bool TabsFitAsShipped { get; private set; }
 #endif
 
@@ -686,9 +686,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _base = _categories[_at];
         _scroll = 0;
         _scrollX = 0;
-#if DEBUG
-        EndReviewing();
-#endif
         Present(_base, Lay(_base));
     }
 
@@ -839,9 +836,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _base = WidgetGallery.Find(_page, _categories, _search.Text) ?? _categories[Math.Clamp(_at, 0, _categories.Count - 1)];
         _scroll = 0;
         _scrollX = 0;
-#if DEBUG
-        EndReviewing();
-#endif
         Present(_base, Lay(_base));
     }
 
@@ -1390,11 +1384,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
 #if DEBUG
-        if (ReviewKey(key) is { } reviewed)
-        {
-            return reviewed;
-        }
-
         if (EditKey(key, ctrl) is { } edited)
         {
             return edited;
@@ -1608,9 +1597,6 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
 
         _cards.Clear();
-#if DEBUG
-        DropReviewCard();
-#endif
         LeaveIcons();
         _samples.Dispose();
         _ticker.Dispose();

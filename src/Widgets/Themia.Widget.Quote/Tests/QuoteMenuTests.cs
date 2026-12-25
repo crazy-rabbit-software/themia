@@ -119,13 +119,6 @@ public sealed class QuoteMenuTests
     }
 
     [Fact]
-    public void S11306_it_has_no_lines_setting()
-    {
-        Assert.Null(typeof(QuoteConfig).GetProperty("Lines"));
-        Assert.Empty(Build(Two()).StyleLines);
-    }
-
-    [Fact]
     public void S1502_a_cadence_picked_is_stored_once()
     {
         var config = Two();

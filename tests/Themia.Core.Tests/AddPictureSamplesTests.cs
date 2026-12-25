@@ -165,9 +165,5 @@ public sealed partial class AddPictureSamplesTests
         Assert.Contains("ISystemFeeds? System => card.Samples is { } samples ? samples.System : AppServices.System;", card, StringComparison.Ordinal);
         Assert.Contains("IGalleries? Gallery => card.Samples is { } samples ? samples.Gallery : AppServices.Gallery;", card, StringComparison.Ordinal);
         Assert.Contains("CopyText(string text) => !card.IsPreview && ", card, StringComparison.Ordinal);
-
-        // A preview card never reads the user's accounts: the recordings in Debug, a sync with none otherwise.
-        var services = File.ReadAllText(Path.Combine(App, "Services", "Kit", "HostServiceSources.cs"));
-        Assert.Matches(@"if \(card\.IsPreview\)\s*\{\s*#if DEBUG\s*return Shell\.Gallery\.FixtureServices\.For\(card\);\s*#else\s*return new Detached\(card\.Ticker\);\s*#endif\s*\}", services);
     }
 }

@@ -229,14 +229,6 @@ public class SampleDayTests
         });
     }
 
-    [Fact]
-    public void S2056_no_source_paints_a_sample_picture_in_code()
-    {
-        var painters = RepoFiles.Sources("src").Where(f => File.ReadAllText(f).Contains("LandscapePainter", StringComparison.Ordinal));
-
-        Assert.Empty(painters.Select(RepoFiles.Relative));
-    }
-
     [Theory]
     [InlineData(1600, 900, 1280, 800, 1423, 800)]
     [InlineData(1600, 900, 100, 400, 712, 400)]
@@ -326,18 +318,6 @@ public class SampleDayTests
         {
             Directory.Delete(path!, recursive: true);
         }
-    }
-
-    [Fact]
-    public void S2055_the_week_planners_errands_are_the_lists_due_by_today_overdue_first()
-    {
-        var due = SampleTasks.DueByToday;
-
-        Assert.InRange(SampleTasks.Errands.Count, 8, 12);
-        Assert.Equal(-2, due[0].DueInDays);
-        Assert.All(due, t => Assert.True(t.DueInDays <= 0));
-        Assert.Equal(SampleTasks.Errands.Count(t => t.DueInDays <= 0), due.Count);
-        Assert.Contains(due, t => t.Title.Contains(SampleCast.Mia.First, StringComparison.Ordinal));
     }
 
     [Fact]

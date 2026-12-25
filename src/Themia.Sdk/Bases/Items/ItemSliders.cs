@@ -49,12 +49,6 @@ public static class ItemSliders
     public static bool DrawsBar(ItemStyle style, bool slider) => ItemLayout.DrawsBar(style) && !(slider && Shows(style));
 
     /// <summary>
-    /// [S-19741] The row item's middle with a slider: the title's line (Body) over the slider's band, 42, centred down the 60 row
-    /// as every part of an item whose bar lies at its value (9 over and under it).
-    /// </summary>
-    public static double RowStack => FamilyType.Body.LineHeight + Band;
-
-    /// <summary>
     /// [S-19742] The thin row's name and slider in <paramref name="room"/> (what the lead, the value block and their gaps leave):
     /// the slider <see cref="Share"/> of it, never under <see cref="Least"/>; the name what is left after <see cref="Gap"/>.
     /// </summary>
@@ -84,10 +78,4 @@ public static class ItemSliders
         var slider = Math.Min(room, Math.Max(Least, room - name - Gap));
         return (Math.Max(0, room - slider - Gap), slider);
     }
-
-    /// <summary>
-    /// [S-19791] The thin row's middle that holds a name <paramref name="name"/> wide whole beside the slider's least
-    /// (<see cref="NameFirst"/>).
-    /// </summary>
-    public static double NameFirstMiddle(double name) => (double.IsFinite(name) ? Math.Max(0, name) : 0) + Gap + Least;
 }

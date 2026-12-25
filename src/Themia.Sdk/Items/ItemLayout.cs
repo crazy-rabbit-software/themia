@@ -64,9 +64,6 @@ public readonly record struct ItemShape(bool Lead, bool Subtitle, bool End, bool
     public static ItemShape Device { get; } = new(true, true, true, true, false, Reading: true, BarAt: ItemBarAt.Value);
 }
 
-/// <summary>[S-17600] [S-17730] An item's end across its row: the value block's right edge (WR-21) and the left edge and width of the bar under the value (null: no bar).</summary>
-public readonly record struct ItemEndPlace(double ValueRight, double? BarLeft, double BarWidth);
-
 /// <summary>[S-18648] An item's action button: its height, its words' type step and its padding either side.</summary>
 public readonly record struct ItemButton(double Height, TypeStep Type, double Padding);
 
@@ -195,12 +192,6 @@ public static class ItemLayout
     }
 
     /// <summary>
-    /// [S-17730] A List item's unit, after its number on its line (owner, 2026-12-09: "the unit should be shown in the same font
-    /// size as the value itself"): the value's size, regular, in the secondary role.
-    /// </summary>
-    public static TypeStep UnitType => FamilyType.Regular(ValueType);
-
-    /// <summary>
     /// [S-17730] [S-17740] The value's line in <paramref name="density"/>, the same block in every arrangement: Regular (a List
     /// item, a grid's card, a row list's column) <see cref="ValueType"/>'s 16 on 24; Compact (a Column list row, a table row)
     /// the Body's 14 on 20; Dense the Caption's 12 on 16; semibold, its unit at the same size (<see cref="FamilyType.Regular"/>).
@@ -220,11 +211,6 @@ public static class ItemLayout
 
     /// <summary>[S-17730] What stands between a value's line and the bar under it: Regular 8; a Dense or Compact row 4.</summary>
     public static double BarGap(ItemDensity density) => density == ItemDensity.Regular ? FamilySpace.S2 : FamilySpace.S1;
-
-    /// <summary>
-    /// [S-17730] A List item's content band: the lead's 36, and the value block's (its line of 24, 8, the bar's 4).
-    /// </summary>
-    public static double ValueBand => BlockSide(ItemDensity.Regular);
 
     /// <summary>
     /// [S-17730] [S-17740] The value block's side in <paramref name="density"/>, the width of the bar under a value (owner,
@@ -249,22 +235,6 @@ public static class ItemLayout
     /// after it; a value block whose widest is stated with its lead (<see cref="ReadoutText.Lead"/>) counts it.
     /// </summary>
     public const double ArrowRoom = FamilyShape.Icon + FamilySpace.GlyphGap;
-
-    /// <summary>
-    /// [S-17600] Where an item's end stands across a row <paramref name="width"/> wide (WR-21, owner, 2026-12-08: "the base of
-    /// the disk widget should try to display the value of the metric on the same position all the time so that they nicely
-    /// right align"): the value block's right edge one inset from the item's right edge in every item, with a bar or without
-    /// one. [S-17730] [S-18680] A <paramref name="bar"/> lies under the value, <see cref="BlockWide"/> wide, its right end on
-    /// that edge; the value's line ends on that edge too, with a bar or without (WR-55: "Right edge"), and a line wider than
-    /// its bar grows to the left, the bar where it is.
-    /// </summary>
-    public static ItemEndPlace EndPlace(double width, bool bar, ItemDensity density = ItemDensity.Regular)
-    {
-        width = double.IsFinite(width) ? Math.Max(0, width) : 0;
-        var right = Math.Max(0, width - FamilySpace.Inset);
-        var side = BlockWide(density);
-        return new ItemEndPlace(right, bar ? Math.Max(0, right - side) : null, side);
-    }
 
     /// <summary>
     /// [S-16631] The List item's line of parts: the lead's (36) where it leads or ends with a reading (the number over its unit

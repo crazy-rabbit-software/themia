@@ -219,16 +219,6 @@ public class GalleryLayoutTests
     // ---- the config --------------------------------------------------------------------------------------
 
     [Fact]
-    public void S22842_its_title_bar_is_copied_and_repaired()
-    {
-        var config = new GalleryConfig { Head = new HeadConfig { Place = (HeadPlace)9, Title = "Holiday" } };
-        Assert.Single(config.Repair());
-        var copy = (GalleryConfig)config.Clone();
-        Assert.Equal((HeadPlace.Top, "Holiday"), (copy.Head.Place, copy.Head.Title));
-        Assert.NotSame(config.Head, copy.Head);
-    }
-
-    [Fact]
     public void S760_clone_carries_the_source_settings()
     {
         var config = new GalleryConfig

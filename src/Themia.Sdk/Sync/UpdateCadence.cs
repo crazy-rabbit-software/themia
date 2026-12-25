@@ -6,7 +6,7 @@ namespace Themia.Core.Sync;
 
 /// <summary>
 /// [S-3780] The host's own cadences: the kinds of online source it asks
-/// itself. A provider module with a kit service adds its own row ([S-6910]).
+/// itself. A provider module may add its own row ([S-6910]).
 /// </summary>
 public static class HostCadences
 {

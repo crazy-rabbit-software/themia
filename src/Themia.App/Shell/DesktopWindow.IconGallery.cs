@@ -215,9 +215,6 @@ internal sealed partial class DesktopWindow
     /// <summary>A check's hand: these desktop items dragged off the page, as a press past the dead zone on them does.</summary>
     internal void DebugIconDrag(IReadOnlyList<string> keys) => NotOnCommands().Drag(keys);
 
-    /// <summary>A check's hand: these icons of This PC dragged off it.</summary>
-    internal void DebugThingDrag(IReadOnlyList<string> keys) => ThisPcCommands().Drag(keys);
-
     /// <summary>A check's hand: these icons of This PC placed as Enter places them.</summary>
     internal void DebugThingPlace(IReadOnlyList<string> keys) => ThisPcCommands().Place(keys);
 

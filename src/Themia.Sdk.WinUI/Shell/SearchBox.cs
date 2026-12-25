@@ -337,9 +337,6 @@ public sealed partial class SearchBox : Grid, IStatusRoom
         set => AutomationProperties.SetName(_suggest, value);
     }
 
-    /// <summary>WinUI's box, for a search that lists suggestions of its own (the layout editor's apps).</summary>
-    public AutoSuggestBox Suggest => _suggest;
-
     /// <summary>How many results stand under the box now; null: WinUI's own keys (a suggestion list).</summary>
     public Func<int>? Count { get; set; }
 

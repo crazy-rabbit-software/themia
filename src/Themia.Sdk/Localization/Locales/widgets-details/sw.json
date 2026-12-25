@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Uwezo wa chaji kamili",
   "details.battery.designCapacity": "Uwezo wa muundo",
   "details.battery.cycles": "Idadi ya mizunguko",
-  "details.battery.chargeRate": "Kiwango cha kuchaji",
   "details.battery.dischargeRate": "Kiwango cha kutoa chaji",
   "details.battery.voltage": "Volteji",
   "details.battery.temperature": "Halijoto",

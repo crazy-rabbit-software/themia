@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "Kapacita plného nabití",
   "details.battery.designCapacity": "Projektovaná kapacita",
   "details.battery.cycles": "Počet cyklů",
-  "details.battery.chargeRate": "Rychlost nabíjení",
   "details.battery.dischargeRate": "Rychlost vybíjení",
   "details.battery.voltage": "Napětí",
   "details.battery.temperature": "Teplota",

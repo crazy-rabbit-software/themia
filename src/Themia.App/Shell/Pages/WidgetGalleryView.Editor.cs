@@ -121,7 +121,6 @@ internal sealed partial class WidgetGalleryView
         _editLayer.Children.Add(_editPick);
         _editLayer.Children.Add(_editOver);
         _stage.Children.Insert(_stage.Children.IndexOf(_input) + 1, _editLayer);
-        BuildReview();
         SyncEditHead();
     }
 
@@ -144,7 +143,6 @@ internal sealed partial class WidgetGalleryView
         SyncGrid();
         if (_editOn)
         {
-            EndReviewing();
             if (Searching)
             {
                 Search(string.Empty);
@@ -183,7 +181,6 @@ internal sealed partial class WidgetGalleryView
     /// <summary>[S-16745] The editor's chrome for the sheet shown, scrolled as it stands; none while not editing.</summary>
     private void PlaceEditor()
     {
-        PlaceReview();
         _editChrome.Children.Clear();
         _editDrop.Visibility = Visibility.Collapsed;
         var on = Editing && _laid is not null && _base is not null && CuratedOf(_base) is not null;

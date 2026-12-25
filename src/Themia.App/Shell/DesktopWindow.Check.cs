@@ -7,44 +7,18 @@ namespace Themia.App.Shell;
 
 /// <summary>
 /// [S-20898] Debug only: the user's gestures that arrive with a pointer or a key event (a grip's resize, the selection's
-/// frame, the arrow keys) entered at the step the event hands on, for the checks (<c>--check displays</c>), and the
-/// display's scale a stand-in renders at.
+/// frame, the arrow keys) entered at the step the event hands on, for the checks (<c>--check displays</c>).
 /// </summary>
 internal sealed partial class DesktopWindow
 {
-    /// <summary>[S-20898] The scale a stand-in display is laid out at in place of its window's own (null: the window's).</summary>
-    private double? _scaleForCheck;
-
     /// <summary>[S-23644] How many widgets stand on this surface.</summary>
     internal int CardCountForCheck => _cards.Count;
-
-    /// <summary>
-    /// [S-20898] A stand-in display at <paramref name="scale"/> (null: the scale its window renders at): its metrics, cards and
-    /// chrome follow as on a display whose scale changed, after the display pass has put the window back over its monitor
-    /// (the check settles the host after it, as the pass does). The window itself keeps rendering at its own scale.
-    /// </summary>
-    internal void SetScaleForCheck(double? scale)
-    {
-        _scaleForCheck = scale;
-        ForgetMetrics();
-        ApplyHitRegion();
-        Relayout();
-    }
 
     /// <summary>[S-20221] Whether a move is held now.</summary>
     internal bool DebugMoving => _move is not null;
 
     /// <summary>[S-20461] The rolled-up fence lit as a drop target now, by its id.</summary>
     internal string? DebugLit => _lit;
-
-    /// <summary>[S-2445] A grip's drag of <paramref name="dxDip"/>, <paramref name="dyDip"/> on <paramref name="card"/>, let go: the pointer's steps.</summary>
-    internal void GripForCheck(WidgetCard card, ResizeHandle handle, double dxDip, double dyDip)
-    {
-        var metrics = Metrics;
-        card.PreviewResize(card.GripTo(card.LiveRect, handle, dxDip / metrics.Width, dyDip / metrics.Height, metrics));
-        OnGeometryPreview(card);
-        OnGeometryCommitted(card);
-    }
 
     /// <summary>[S-23581] A grip's drag of <paramref name="dxDip"/>, <paramref name="dyDip"/> on <paramref name="card"/> held there; <see cref="OnGeometryCommitted"/> lands it.</summary>
     internal void HoldGripForCheck(WidgetCard card, ResizeHandle handle, double dxDip, double dyDip)
@@ -89,21 +63,6 @@ internal sealed partial class DesktopWindow
         {
             PressForBarMenu(gallery, new Point(0, 0));
         }
-    }
-
-    /// <summary>
-    /// [S-2460] The selection's frame held by <paramref name="handle"/> at <paramref name="from"/> and let go at
-    /// <paramref name="to"/> (the root's DIPs), as its press, drag and release do. False where no frame stands (fewer than two).
-    /// </summary>
-    internal bool BlockResizeForCheck(ResizeHandle handle, Point from, Point to)
-    {
-        if (!HoldBlockForCheck(handle, from, to))
-        {
-            return false;
-        }
-
-        EndBlockResize();
-        return true;
     }
 
     /// <summary>[S-2460] The frame's drag held at <paramref name="to"/>; <see cref="LetBlockGoForCheck"/> lands it.</summary>

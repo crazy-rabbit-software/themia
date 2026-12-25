@@ -4,8 +4,8 @@ namespace Themia.Sdk.Kit;
 
 /// <summary>
 /// [S-7010] What an item action does: a closed set. There is no kind for a view, sort, column or
-/// "show" switch, so a kit menu cannot change how a widget looks ([S-1746]); and a kit service is
-/// read-only: a change the user wants made there is an <see cref="OpenTo"/> to the service's own page.
+/// "show" switch, so a kit menu cannot change how a widget looks ([S-1746]); and a change
+/// Themia does not make itself is an <see cref="OpenTo"/> to the service's own page.
 /// The host's account widgets (mail, tasks) keep the writes their own sources make
 /// (<see cref="Change"/>, <see cref="Toggle"/>, <see cref="Rename"/>, <see cref="Delete"/>, [S-7013]).
 /// </summary>
@@ -19,8 +19,7 @@ public enum KitActionKind
 
     /// <summary>
     /// [S-7013] A change the widget's own account source makes to the item (mark read, archive): the
-    /// host's account widgets only, carried out by the view's handler by <see cref="KitAction.Id"/>;
-    /// never a kit service's.
+    /// host's account widgets only, carried out by the view's handler by <see cref="KitAction.Id"/>.
     /// </summary>
     Change,
 

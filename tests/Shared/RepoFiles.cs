@@ -30,6 +30,26 @@ internal static class RepoFiles
         => Directory.EnumerateDirectories(At("src", "Widgets"), "Themia.Widget.*")
             .Where(d => File.Exists(Path.Combine(d, Path.GetFileName(d) + ".csproj")));
 
+    /// <summary>Every file that holds rules: the areas' (<c>docs/spec</c>, its list of retired numbers aside) and each module's own.</summary>
+    public static IEnumerable<string> Specs()
+        => Directory.EnumerateFiles(At("docs", "spec"), "*.md").Where(f => f != RetiredTagsFile)
+            .Concat(Directory.EnumerateFiles(Src, "SPEC.md", new EnumerationOptions { RecurseSubdirectories = true, MaxRecursionDepth = 2 }));
+
+    private static string RetiredTagsFile => At("docs", "spec", "RETIRED.md");
+
+    /// <summary>The numbers of the rules that no longer hold (<c>docs/spec/RETIRED.md</c>): "7, 10-12" in its fenced block.</summary>
+    public static IReadOnlySet<int> RetiredTags()
+    {
+        var tags = new HashSet<int>();
+        foreach (var run in File.ReadAllText(RetiredTagsFile).Split("```")[1].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            var ends = run.Split('-').Select(n => int.Parse(n, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+            tags.UnionWith(Enumerable.Range(ends[0], ends[^1] - ends[0] + 1));
+        }
+
+        return tags;
+    }
+
     /// <summary>The C# sources under <paramref name="folder"/>, build output and a module's own <c>Tests/</c> left out.</summary>
     public static IEnumerable<string> CSharp(string folder)
         => Directory.EnumerateFiles(folder, "*.cs", SearchOption.AllDirectories)

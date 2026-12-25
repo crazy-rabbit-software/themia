@@ -281,18 +281,12 @@ public sealed class ItemBasesTests
     }
 
     [Fact]
-    public void S18680_a_rows_value_block_is_five_insets_wide_its_bar_and_value_ending_on_the_items_inset()
+    public void S18680_a_rows_value_block_is_five_insets_wide()
     {
         // WR-55 (owner, 2026-12-10): "could we increase the width of the text area and the progress bar?"; "B: 60 wide".
         Assert.Equal(60, ItemLayout.BlockWide(ItemDensity.Regular));
         Assert.Equal(48, ItemLayout.BlockWide(ItemDensity.Compact));
         Assert.Equal(36, ItemLayout.BlockWide(ItemDensity.Dense));
-
-        // "it should not move the progress bar though": the bar's place is the item's width alone, never the value's.
-        var place = ItemLayout.EndPlace(300, bar: true);
-        Assert.Equal((300 - 12 - 60, 60.0), (place.BarLeft!.Value, place.BarWidth));
-        Assert.Equal(place.ValueRight, place.BarLeft.Value + place.BarWidth);
-        Assert.Equal(place.ValueRight, ItemLayout.EndPlace(300, bar: false).ValueRight);
 
         // The block's height stays the square's 36: a row is 60 tall as before.
         Assert.Equal(36, ItemLayout.BlockSide(ItemDensity.Regular));

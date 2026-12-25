@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows heeft geen toegang tot de radio's verleend",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth is uitgeschakeld",
   "widgetsA.bluetooth.unknownDevice": "Onbekend apparaat",
-  "widgetsA.catalog.bluetooth.description": "Gekoppelde apparaten en hun batterij",
-  "widget.battery.label": "Batterij"
+  "widgetsA.catalog.bluetooth.description": "Gekoppelde apparaten en hun batterij"
 }

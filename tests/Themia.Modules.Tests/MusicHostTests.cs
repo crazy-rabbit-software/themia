@@ -22,11 +22,4 @@ public sealed class MusicHostTests
     [Fact]
     public void S1464_defaults_never_hide()
         => Assert.Equal(MusicHideWhenIdle.Never, new MusicConfig().HideWhenIdle);
-
-    [Fact]
-    public void S3200_music_no_longer_has_a_spectrum_switch()
-    {
-        var json = JsonSerializer.Serialize<WidgetConfig>(new MusicConfig(), StateJson.WidgetConfig);
-        Assert.DoesNotContain("spectrum", json, StringComparison.OrdinalIgnoreCase);
-    }
 }

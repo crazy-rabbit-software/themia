@@ -35,16 +35,6 @@ public sealed class VolumeCardTests
         => Assert.IsType<VolumeConfig>(ConfigJson.Read("volume", json));
 
     [Fact]
-    public void S21013_its_title_bar_is_copied_and_repaired()
-    {
-        var config = new VolumeConfig { Head = new HeadConfig { Place = (HeadPlace)9, Title = "Desk" } };
-        Assert.Single(config.Repair());
-        var copy = Assert.IsType<VolumeConfig>(config.Clone());
-        Assert.Equal((HeadPlace.Top, "Desk"), (copy.Head.Place, copy.Head.Title));
-        Assert.NotSame(config.Head, copy.Head);
-    }
-
-    [Fact]
     public void S21013_the_title_bar_says_the_level_and_the_room_of_all_it_can_say_is_held()
     {
         var told = VolumeCard.Told(Shown());

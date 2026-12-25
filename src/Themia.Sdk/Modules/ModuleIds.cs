@@ -73,7 +73,7 @@ public readonly record struct ProviderId
     public override string ToString() => Value ?? string.Empty;
 }
 
-/// <summary>A feature an account may offer a widget (<c>mail</c>, <c>calendar</c>, a kit service's provider id).</summary>
+/// <summary>A feature an account may offer a widget (<c>mail</c>, <c>calendar</c>, a provider's own id).</summary>
 [JsonConverter(typeof(FeatureIdJsonConverter))]
 public readonly record struct FeatureId
 {

@@ -121,16 +121,6 @@ public sealed class AccountFormTests
     }
 
     [Fact]
-    public void S3555_a_token_form_needs_the_token()
-    {
-        var form = new AccountForm(AccountFormKind.Token, HostProviders.Microsoft);
-        Assert.Equal(Str.SettingsAccounts_PasteToken.Text(), form.Problem);
-
-        form.SetPassword(MadeUp());
-        Assert.Null(form.Problem);
-    }
-
-    [Fact]
     public void S3555_a_try_begins_only_on_a_whole_form_and_greys_it_while_it_is_out()
     {
         var form = Imap();
@@ -227,7 +217,6 @@ public sealed class AccountFormTests
         state.Imap.SetAddress("anna@gmail.com");
         state.Imap.SetPassword(MadeUp());
         state.CalDav.SetAddress("anna@fastmail.com");
-        state.Token(HostProviders.Microsoft).SetPassword(MadeUp());
         state.Say("accounts/add/microsoft", new AccountStatus("Waiting", Busy: true));
         var changes = 0;
         state.Changed += () => changes++;
@@ -252,7 +241,6 @@ public sealed class AccountFormTests
         Assert.Same(state.CalDav, state.FormFor(HostProviders.CalDav));
         Assert.Same(state.CardDav, state.FormFor(HostProviders.CardDav));
         Assert.Null(state.FormFor(HostProviders.Microsoft));
-        Assert.Same(state.Token(HostProviders.Google), state.Token(HostProviders.Google));
     }
 
     [Fact]

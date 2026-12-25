@@ -47,14 +47,6 @@ public static class WeatherWords
             new AnswerRun(" " + WeatherReport.Degrees(day.Low), ColourRole.TextSecondary, false));
     }
 
-    /// <summary>The same as a fact's value, after <paramref name="said"/> where it is given ("Overcast  13° 6°").</summary>
-    public static FactValue HighLowFact(ForecastDay day, string said = "")
-    {
-        ArgumentNullException.ThrowIfNull(day);
-        var lead = string.IsNullOrEmpty(said) ? string.Empty : said + "\u2002";
-        return new([new FactPiece(lead + WeatherReport.Degrees(day.High), false), new FactPiece(" " + WeatherReport.Degrees(day.Low), true)]);
-    }
-
     /// <summary>The widest a temperature is written: a sentence, a line and a figure keep its room, so a card has one form in every season.</summary>
     public static string Coldest => WeatherReport.Degrees(-88);
 
@@ -79,13 +71,6 @@ public static class WeatherWords
         }
 
         return text;
-    }
-
-    /// <summary><paramref name="text"/> with the room of the widest hour held for <paramref name="said"/> (<see cref="LocaleFormat.HourSaid"/>).</summary>
-    public static AnswerText AtAnyHour(Locale locale, AnswerText text, string said)
-    {
-        ArgumentNullException.ThrowIfNull(text);
-        return text.HoldingFor(said, HeldTime.HourSaid(locale));
     }
 
     /// <summary>"Today", "Tomorrow", then the weekday; from the seventh day on "Wed, Dec 30".</summary>

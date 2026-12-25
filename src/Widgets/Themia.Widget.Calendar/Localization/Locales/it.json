@@ -9,7 +9,6 @@
   "styles.calendar.week": "Settimana",
   "styles.calendar.year": "Anno",
   "widgetsA.calendar.allDayOn": "Tutto il giorno · {date}",
-  "widgetsA.calendar.birthday": "Compleanno",
   "widgetsA.calendar.noEvents": "Nessun evento",
   "widgetsA.calendar.previous": "Precedente",
   "widgetsA.calendar.settings.agendaRange.days": {

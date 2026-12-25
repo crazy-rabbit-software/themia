@@ -9,7 +9,6 @@
   "styles.calendar.week": "Тиждень",
   "styles.calendar.year": "Рік",
   "widgetsA.calendar.allDayOn": "Увесь день · {date}",
-  "widgetsA.calendar.birthday": "День народження",
   "widgetsA.calendar.noEvents": "Немає подій",
   "widgetsA.calendar.previous": "Назад",
   "widgetsA.calendar.settings.agendaRange.days": {

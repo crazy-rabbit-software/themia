@@ -121,34 +121,6 @@ public sealed partial class SettingsMenuTests
 
     // ---- [S-3524] the first level ----------------------------------------------------------------
 
-    /// <summary>
-    /// [S-3532] Retired (owner, 2026-11-15: "dont show quit themia"; Karpo loses its Quit Karpo too): no page has a
-    /// line that quits, and the pages' host has no way to quit for one to call.
-    /// </summary>
-    [Fact]
-    public void S3532_no_page_shows_quit_themia()
-    {
-        var host = new FakeHost();
-        var lines = SettingsPages.Lines(SettingsPages.General(host)).ToList();
-
-        Assert.DoesNotContain(lines, l => l.Key == "quit" || l is SettingsCommand { Text: "Quit Themia" });
-        Assert.Null(typeof(ISettingsMenuHost).GetMethod("Quit"));
-    }
-
-    [Fact]
-    public void S3584_nothing_on_the_menu_opens_the_settings_window()
-    {
-        static IEnumerable<SettingsLine> All(IReadOnlyList<SettingsLine> lines) => lines.SelectMany(l => l switch
-        {
-            SettingsSubmenu s => [l, .. All(s.Lines)],
-            SettingsChoice c => [l, .. c.Options],
-            _ => (IEnumerable<SettingsLine>)[l],
-        });
-
-        Assert.DoesNotContain(All(Root(new FakeHost())), l => l.Key == "allSettings");
-        Assert.DoesNotContain(typeof(ISettingsMenuHost).GetMethods(), m => m.Name == "ShowAllSettings");
-    }
-
     [Fact]
     public void S3531_the_keys_are_the_same_in_every_language_so_a_switch_keeps_what_is_open()
     {

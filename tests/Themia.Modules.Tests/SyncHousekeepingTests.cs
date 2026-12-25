@@ -104,38 +104,6 @@ public sealed class SyncHousekeepingTests : IDisposable
 
     // ---- [S-2664] the calendar's stored copies -------------------------------------------------
 
-    [Fact]
-    public void S2664_problems_fold_per_account_stamped_with_the_oldest_stored_copy()
-    {
-        var older = new DateTimeOffset(2026, 10, 11, 9, 0, 0, TimeSpan.Zero);
-        var newer = older.AddHours(1);
-
-        var folded = SyncFreshness.Fold(
-        [
-            ("work", FetchStatus.Offline, newer),
-            ("home", FetchStatus.Offline, null),
-            ("work", FetchStatus.Offline, older),
-            ("work", FetchStatus.Offline, null),
-            ("home", FetchStatus.Offline, newer),
-            ("work", FetchStatus.Unreachable, null),
-        ]);
-
-        Assert.Equal(
-            [("work", FetchStatus.Offline, (DateTimeOffset?)older), ("home", FetchStatus.Offline, newer), ("work", FetchStatus.Unreachable, null)],
-            folded);
-    }
-
-    [Fact]
-    public void S2664_a_stored_calendar_says_when_it_is_from_and_one_with_nothing_stored_says_only_why()
-    {
-        var at = new DateTimeOffset(2026, 10, 11, 10, 42, 0, TimeSpan.Zero);
-        var now = at.AddMinutes(30);
-        var problem = OfficeProblems.Message(FetchStatus.Offline, SyncSubject.Calendar, Locale.En);
-
-        Assert.Equal($"{problem} · updated {LocaleFormat.Time(Locale.En, at.DateTime)}", SyncFreshness.Stamp(Locale.En, problem, at, now));
-        Assert.Equal(problem, SyncFreshness.Stamp(Locale.En, problem, null, now));
-    }
-
     // ---- [S-2665] [S-2666] the start-up sweep --------------------------------------------------
 
     [Fact]

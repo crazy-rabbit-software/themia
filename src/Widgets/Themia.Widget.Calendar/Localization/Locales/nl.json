@@ -9,7 +9,6 @@
   "styles.calendar.week": "Week",
   "styles.calendar.year": "Jaar",
   "widgetsA.calendar.allDayOn": "Hele dag · {date}",
-  "widgetsA.calendar.birthday": "Verjaardag",
   "widgetsA.calendar.noEvents": "Geen afspraken",
   "widgetsA.calendar.previous": "Vorige",
   "widgetsA.calendar.settings.agendaRange.days": {

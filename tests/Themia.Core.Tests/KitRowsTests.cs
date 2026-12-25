@@ -107,17 +107,6 @@ public sealed class KitRowsTests
         Assert.Equal(3, KitSizing.ClampLines(9, KitSizing.MaxLines));
     }
 
-    [Fact]
-    public void S11401_a_table_with_rows_has_its_titles_by_choice_and_its_own_widths()
-    {
-        var table = new KitSpec(KitRowLook.Table, KitShow.All, () => "Untitled", () => "Empty");
-        var choices = new KitChoices(KitShow.All, [KitColumn.Title, KitColumn.When]) { Rows = new KitRowsChoice(5, 1, ColumnTitles: true) };
-        Assert.True(KitPlanner.Plan(new WidgetArea(400, 40), table, choices).ColumnHeader);
-        Assert.False(KitPlanner.Plan(new WidgetArea(400, 900), table, choices with { Rows = new KitRowsChoice(5, 1) }).ColumnHeader);
-
-        Assert.Equal(new Themia.Sdk.SizeDip(420, 30 + (5 * 30)), KitSizing.Sizing(choices.Rows, false, 420).Natural);
-    }
-
     [Theory]
     [InlineData(ItemDensity.Compact, 30)]
     [InlineData(ItemDensity.Dense, 40)]

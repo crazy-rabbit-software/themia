@@ -98,10 +98,6 @@ public sealed class PomodoroConfigTests
     }
 
     [Fact]
-    public void S8117_the_pomodoro_holds_no_size_setting()
-        => Assert.Null(typeof(PomodoroConfig).GetProperty("Size"));
-
-    [Fact]
     public void S8112_a_copy_holds_its_own_phases()
     {
         var config = new PomodoroConfig { Repeat = false, Head = new HeadConfig { Place = HeadPlace.Bottom } };

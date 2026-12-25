@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows chưa cấp quyền truy cập sóng vô tuyến",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth đang tắt",
   "widgetsA.bluetooth.unknownDevice": "Thiết bị không xác định",
-  "widgetsA.catalog.bluetooth.description": "Thiết bị đã ghép nối và pin của chúng",
-  "widget.battery.label": "Pin"
+  "widgetsA.catalog.bluetooth.description": "Thiết bị đã ghép nối và pin của chúng"
 }

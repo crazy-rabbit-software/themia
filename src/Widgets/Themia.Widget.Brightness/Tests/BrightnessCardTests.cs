@@ -26,16 +26,6 @@ public sealed class BrightnessCardTests
         => Assert.IsType<BrightnessConfig>(ConfigJson.Read("brightness", json));
 
     [Fact]
-    public void S21010_its_title_bar_is_copied_and_repaired()
-    {
-        var config = new BrightnessConfig { Head = new HeadConfig { Place = (HeadPlace)9, Title = "Desk" } };
-        Assert.Single(config.Repair());
-        var copy = Assert.IsType<BrightnessConfig>(config.Clone());
-        Assert.Equal((HeadPlace.Top, "Desk"), (copy.Head.Place, copy.Head.Title));
-        Assert.NotSame(config.Head, copy.Head);
-    }
-
-    [Fact]
     public void S21010_the_title_bar_says_the_level_and_the_sun_stands_before_the_bar()
     {
         var told = BrightnessCard.Told(new ShownBrightness(false, 70, false));

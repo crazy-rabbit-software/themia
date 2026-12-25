@@ -228,7 +228,7 @@ public sealed class SettingOwnershipTests
         // The card's own rows ([S-3735], [S-3739]): Style, Header and the Appearance foot.
         words.UnionWith(
         [
-            Str.Styles_Label.Text(), Str.App_ConfigHeaderLabel.Text(), Str.Group_Title_Label.Text(),
+            Str.Styles_Label.Text(),
             Str.Widget_Align_Label.Text(), Str.Shell_Items_Background.Text(), Str.Shell_Items_TextShort.Text(), Str.Shell_Fill_Image.Text(),
             Str.Widget_Scale_Label.Text(), Str.Settings_Section_Appearance.Text(),
         ]);

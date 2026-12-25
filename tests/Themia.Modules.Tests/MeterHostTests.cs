@@ -24,7 +24,7 @@ public sealed class MeterHostTests
         var cpu = (CpuConfig)ConfigJson.Read("Cpu", """{ "kind": "cpu", "intervalSeconds": 300 }""");
 
         Assert.Empty(cpu.Repair());
-        Assert.Null(typeof(ReadingConfig).GetProperty("IntervalSeconds"));
+        Assert.Null(typeof(CpuConfig).GetProperty("IntervalSeconds"));
     }
 
     [Fact]

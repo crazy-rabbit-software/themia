@@ -19,6 +19,5 @@
   "widgetsA.bluetooth.status.permissionDenied": "Windows ไม่ได้ให้สิทธิ์เข้าถึงสัญญาณวิทยุ",
   "widgetsA.bluetooth.status.radioOff": "Bluetooth ปิดอยู่",
   "widgetsA.bluetooth.unknownDevice": "อุปกรณ์ที่ไม่รู้จัก",
-  "widgetsA.catalog.bluetooth.description": "อุปกรณ์ที่จับคู่และแบตเตอรี่",
-  "widget.battery.label": "แบตเตอรี่"
+  "widgetsA.catalog.bluetooth.description": "อุปกรณ์ที่จับคู่และแบตเตอรี่"
 }

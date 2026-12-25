@@ -51,7 +51,6 @@
   "details.battery.fullCapacity": "ሙሉ የኃይል አቅም",
   "details.battery.designCapacity": "የዲዛይን አቅም",
   "details.battery.cycles": "የዑደት ብዛት",
-  "details.battery.chargeRate": "የመሙላት ፍጥነት",
   "details.battery.dischargeRate": "የመሟጠጥ ፍጥነት",
   "details.battery.voltage": "ቮልቴጅ",
   "details.battery.temperature": "የሙቀት መጠን",

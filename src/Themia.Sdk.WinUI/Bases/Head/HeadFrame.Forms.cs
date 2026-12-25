@@ -251,9 +251,6 @@ public sealed partial class HeadFrame
         Children.Add(_face);
     }
 
-    /// <summary>[S-20793] What the kind's own <see cref="Headline"/> says is another, with no overview told again.</summary>
-    public void HeadlineChanged() => DrawHeadline();
-
     /// <summary>The headline as the kind has it now; nothing while the card shows more than it.</summary>
     private void DrawHeadline()
     {

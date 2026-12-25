@@ -18,9 +18,6 @@ public sealed partial class ItemView
 {
     private ItemControlsPanel? _controls;
 
-    /// <summary>The controls it draws (the item's, as many as its place holds), or null where its item has none.</summary>
-    public ItemControlsPanel? ControlsPart => _controls;
-
     private void ShowControls(Item item, ItemDraw draw)
     {
         var stated = draw.Shape.Controls > 0 ? draw.Shape.Controls : item.Controls.Count;

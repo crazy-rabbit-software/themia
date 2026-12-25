@@ -231,30 +231,6 @@ internal sealed partial class IconPageView : Grid, IDisposable
     /// <summary>[S-13713] Whether the page is lit as a drop target now (a check's question).</summary>
     internal bool DropShown => _dropMark.Visibility == Visibility.Visible;
 
-    /// <summary>A render's hand: a band drawn from <paramref name="from"/> to <paramref name="to"/> (fractions of the icons' area) and held there.</summary>
-    internal void DebugBand((double X, double Y) from, (double X, double Y) to)
-    {
-        var size = _icons.Area;
-        _emptyPress = (new BandGesture(from.X * size.Width, from.Y * size.Height), BandMode.Replace);
-        Band(new Windows.Foundation.Point(to.X * size.Width, to.Y * size.Height));
-    }
-
-    /// <summary>
-    /// A render's hand: the picture a desktop move of the icon <paramref name="key"/> shows under the pointer
-    /// (<see cref="Themia.Core.Files.DragGhost.OfMove"/>, as the desktop composes it), held at its middle; null when that icon is not drawn.
-    /// </summary>
-    internal Themia.Core.Files.DragPicture? DebugMovePicture(string key)
-    {
-        if (!_cells.TryGetValue(key, out var cell) || cell.View is not IDesktopIconView icon || icon.DragIcon is not { } picture
-            || icon.DragIconBox is not { ActualWidth: > 0 } box)
-        {
-            return null;
-        }
-
-        var side = box.ActualWidth;
-        return Themia.Core.Files.DragGhost.OfMove(picture, 1, side, side / 2, side / 2, XamlRoot?.RasterizationScale ?? 1.0);
-    }
-
     /// <summary>A render's hand: these items selected as Ctrl+clicks select them.</summary>
     internal void DebugSelect(IReadOnlyList<string> keys)
     {
