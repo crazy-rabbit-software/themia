@@ -406,6 +406,11 @@ internal sealed partial class DesktopWindow
 
         // [S-23862] Laid here, where a layout that throws costs one widget and not the frame.
         RescueLayout();
+
+        if ((cards.Release.Count > 0 || cards.Slots.Any(s => s.Existing is null)) && _root.DispatcherQueue is { } queue)
+        {
+            ReleaseSweep.WhenAtRest(queue);
+        }
     }
 
     /// <summary>[S-1882] The cards just taken off hold native trees only a collection releases.</summary>
