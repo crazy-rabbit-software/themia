@@ -80,7 +80,8 @@ public sealed partial class MeterFrame : Grid
         Lay(facts.Plate);
         _panel.Show(facts);
         var (words, brief) = MeterLayout.Overview(facts);
-        _frame.Head.Overview(words, brief, MeterLayout.Overview(MeterLayout.Widest(facts)).Words);
+        var held = MeterLayout.Overview(MeterLayout.Widest(facts)).Words;
+        _frame.Head.Overview(words, brief, held);
         // [S-22608] Let down, the bar says the same at its end; without a reading the body says why.
         if (facts.Bare)
         {
@@ -88,7 +89,7 @@ public sealed partial class MeterFrame : Grid
         }
         else
         {
-            _frame.Head.Answer(words, MeterLayout.Overview(MeterLayout.Widest(facts)).Words);
+            _frame.Head.Answer(words, held);
         }
 
         var graphed = MeterLayout.Graphed(_facts) != MeterLayout.Graphed(facts);

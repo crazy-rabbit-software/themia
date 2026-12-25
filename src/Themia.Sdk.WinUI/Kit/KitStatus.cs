@@ -280,6 +280,12 @@ public sealed partial class KitStatus : StackPanel
             {
                 return status;
             }
+
+            // [S-22623] Its status stands in the widget: past the view every other widget of the desktop was searched too.
+            if (node is IWidgetView)
+            {
+                return null;
+            }
         }
 
         return null;

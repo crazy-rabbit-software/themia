@@ -26,8 +26,12 @@ internal sealed partial class MeterPanel : PlacedPanel
 
     public void Show(MeterFacts facts)
     {
+        if (facts.Tooltip != (_facts?.Tooltip ?? string.Empty))
+        {
+            ToolTipService.SetToolTip(this, facts.Tooltip.Length > 0 ? facts.Tooltip : null);
+        }
+
         _facts = facts;
-        ToolTipService.SetToolTip(this, facts.Tooltip.Length > 0 ? facts.Tooltip : null);
         Again();
     }
 
