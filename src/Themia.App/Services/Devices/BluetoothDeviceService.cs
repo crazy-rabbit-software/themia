@@ -88,6 +88,12 @@ internal sealed class BluetoothDeviceService : IBluetoothDevices
 
     public void Refresh()
     {
+        // [S-23824] Once in the Refresh of every widget.
+        if (!Themia.Core.Sync.RefreshRound.Asks(this))
+        {
+            return;
+        }
+
         if (_watchers.Count == 0)
         {
             return;

@@ -255,7 +255,7 @@ internal sealed partial class VideoStreamView : Grid, IWidgetView, IWidgetSurfac
         _config.Paused
             ? new WidgetAction(Glyphs.Play, VideoStreamStr.VideoStream_Resume.Text(), () => SetPaused(false))
             : new WidgetAction(Glyphs.Pause, VideoStreamStr.VideoStream_Pause.Text(), () => SetPaused(true)),
-        new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow),
+        new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), RefreshNow) { Alone = true },
     ];
 
     /// <summary>[S-1991] Only a tile with a stream to pause takes the keyboard on a click.</summary>

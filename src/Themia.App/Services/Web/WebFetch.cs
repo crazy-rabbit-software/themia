@@ -38,6 +38,11 @@ internal static class WebFetch
 {
     private const string Scope = "web";
 
+#if DEBUG
+    /// <summary>[S-23824] Debug checks: answers every text request in the network's place (<c>--check refresh</c>); null: the network.</summary>
+    internal static Func<Uri, Task<WebResponse>>? DebugAnswer { get; set; }
+#endif
+
     /// <summary>
     /// [S-960] [S-967] The web's policy over the one send: the clients for everything on the internet (every
     /// connection through the guard, the local network only for the host of an address the user typed, [S-3840]),
@@ -73,6 +78,12 @@ internal static class WebFetch
     /// </param>
     public static async Task<WebResponse> GetAsync(Uri uri, string accept, CancellationToken token, NetReach reach = NetReach.Internet, LocalGrant? grant = null)
     {
+#if DEBUG
+        if (DebugAnswer is { } stand)
+        {
+            return await stand(uri).ConfigureAwait(false);
+        }
+#endif
         var (status, body, detail, retryAt) = await FetchAsync(uri, accept, reach, grant, null, token).ConfigureAwait(false);
 
         // UTF-8 with replacement, not with an exception: a feed declaring one encoding and serving

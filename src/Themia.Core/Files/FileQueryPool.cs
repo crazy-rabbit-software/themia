@@ -103,6 +103,12 @@ public sealed class FileQueryPool(Func<FileQuery, IFileQueryWatch?, Action<FileQ
 
         public void Refresh()
         {
+            // [S-23824] Once in the Refresh of every widget.
+            if (!Themia.Core.Sync.RefreshRound.Asks(this))
+            {
+                return;
+            }
+
             if (Busy)
             {
                 _again = true;

@@ -21,6 +21,9 @@ public readonly record struct WidgetAction(string Glyph, string Text, Action Inv
         : Glyph == Glyphs.Copy && Section != MenuSection.Copy ? QuickCommand.Copy
         : Glyph == Glyphs.Paste ? QuickCommand.Paste
         : null;
+
+    /// <summary>[S-23824] A Refresh that breaks off what the widget plays (a camera's picture): run where it is asked for, never with the others'.</summary>
+    public bool Alone { get; init; }
 }
 
 /// <summary>

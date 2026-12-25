@@ -42,6 +42,9 @@ public interface IWidgetSurface
     /// </summary>
     void RequestTextInput(bool wanted);
 
+    /// <summary>[S-23824] The user asked for a Refresh in the widget's own menu: the host refreshes every widget shown, this one too.</summary>
+    void RequestRefresh();
+
     /// <summary>
     /// [S-1251] True when the card is a preview (a debug render) rather than a widget on the
     /// desktop. A view whose buttons act on the machine — the power tile — must be inert there.

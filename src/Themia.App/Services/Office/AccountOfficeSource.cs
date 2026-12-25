@@ -93,8 +93,7 @@ internal sealed partial class AccountOfficeSource : IOfficeSource, IDisposable
         // a widget redrawing on every change cannot turn a refusal into a request loop.
         if (force)
         {
-            _engine.Entries.Force(item, DateTimeOffset.UtcNow);
-            await _engine.RunAsync(item).WaitAsync(cancellation).ConfigureAwait(true);
+            await AskAsync(item, force: true, cancellation).ConfigureAwait(true);
         }
         else if (item.Span is null && item.IsDue(DateTimeOffset.UtcNow))
         {
@@ -171,14 +170,20 @@ internal sealed partial class AccountOfficeSource : IOfficeSource, IDisposable
         return new Synced<IReadOnlyList<Contact>>(people, book.Schedule.Status, book.Schedule.Detail, book.At);
     }
 
-    /// <summary>A widget's own ask: the user's Refresh goes now; otherwise only when the entry is due (a failure's back-off holds).</summary>
+    /// <summary>
+    /// A widget's own ask: the user's Refresh goes now, or waits for the run that is out; not past a provider's "slow down" nor,
+    /// in the Refresh of every widget, where it answered seconds ago ([S-23824]). Otherwise only when the entry is due (a failure's
+    /// back-off holds).
+    /// </summary>
     private Task AskAsync(OfficeEntry entry, bool force, CancellationToken cancellation)
     {
+        var now = DateTimeOffset.UtcNow;
         if (force)
         {
-            _engine.Entries.Force(entry, DateTimeOffset.UtcNow);
+            _engine.Entries.Force(entry, now);
         }
-        else if (!entry.IsDue(DateTimeOffset.UtcNow))
+
+        if (!entry.IsDue(now) && !(force && entry.Schedule.Busy))
         {
             return Task.CompletedTask;
         }

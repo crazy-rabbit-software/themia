@@ -166,16 +166,23 @@ public sealed class SyncEntries<TEntry>(string scope)
     public IReadOnlyList<TEntry> Due(DateTimeOffset now, Func<TEntry, bool>? usable = null)
         => [.. _entries.Values.Where(e => e.Wanted && e.IsDue(now) && (usable?.Invoke(e) ?? true))];
 
-    /// <summary>The user's Refresh: it goes now, past freshness and back-off (not past a provider's "slow down"); asked while a run is out, one more follows.</summary>
-    public void Force(TEntry entry, DateTimeOffset now)
+    /// <summary>The user's Refresh: it goes now, past freshness and back-off (not past a provider's "slow down"); asked while a run is out, one more follows. [S-23824] False, and nothing changes, where the round of a Refresh has asked it or it answered seconds ago.</summary>
+    public bool Force(TEntry entry, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(entry);
+        if (!RefreshRound.Asks(entry, now))
+        {
+            return false;
+        }
+
         entry.Schedule.Force(now);
         entry.Asked = true;
         if (entry.Schedule.Busy)
         {
             entry.Again = true;
         }
+
+        return true;
     }
 
     /// <summary>[S-2609] The network is back: every wait that was only about the network ends.</summary>
@@ -367,7 +374,8 @@ public sealed class SyncEngine<TEntry> : IDisposable
         }
 
         var now = Now;
-        foreach (var entry in Entries.All.ToArray())
+        // [S-23824] Those in trouble first.
+        foreach (var entry in Entries.All.OrderByDescending(e => e.Schedule.Failures > 0).ToArray())
         {
             if (!entry.Wanted || entry.Schedule.Busy || !(_usable?.Invoke(entry) ?? true))
             {
@@ -400,7 +408,7 @@ public sealed class SyncEngine<TEntry> : IDisposable
             Entries.Force(entry, now);
         }
 
-        Poll();
+        RefreshRound.Then(this, Poll);
     }
 
     /// <summary>[S-2609] The network is back: every wait only about the network ends, and what is due runs.</summary>

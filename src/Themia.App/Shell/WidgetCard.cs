@@ -77,6 +77,9 @@ internal interface IWidgetCardHost
 
     void RequestCut(WidgetCard card);
 
+    /// <summary>[S-23824] The user's Refresh on this card: every widget shown reads its sources again. A render's card has only its own.</summary>
+    void RequestRefresh(WidgetCard card) => card.OwnRefresh(asked: true)?.Invoke();
+
     void RequestPaste();
 
     /// <summary>The layout these cards are drawn from, so a card can ask where it sits in the paint order.</summary>
@@ -1417,17 +1420,17 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     private IReadOnlyList<WidgetAction> OwnActions => _running && _view is IWidgetContextActions { ContextActions: { } own } ? own : [];
 
     /// <summary>[S-23692] The widget's Refresh or Rename in the bar, its own words the tooltip; greyed where it has none ([S-15830], [S-23420]).</summary>
-    private static ItemMenuEntry OwnInBar(IReadOnlyList<WidgetAction> actions, ShellMenuItem item)
+    private ItemMenuEntry OwnInBar(IReadOnlyList<WidgetAction> actions, ShellMenuItem item)
     {
         var action = actions.FirstOrDefault(a => a.Quick == item.Quick);
         var text = item.Enabled ? action.Text : (item.Command == ShellCommand.Rename ? Str.Common_Rename : Str.Common_Refresh).Text();
-        return new ItemMenuEntry(null, text, action.Invoke ?? (static () => { }), Disabled: !item.Enabled, Quick: item.Quick);
+        return new ItemMenuEntry(null, text, item.Command == ShellCommand.Refresh ? RequestRefresh : action.Invoke ?? (static () => { }), Disabled: !item.Enabled, Quick: item.Quick);
     }
 
     /// <summary>[S-23693] What the menu of an item in this widget has at its bar's end: the widget's Refresh, where it has one, and its settings.</summary>
     IReadOnlyList<ItemMenuEntry> IMenuHome.MenuBar =>
     [
-        .. OwnActions.Where(a => a.Quick == QuickCommand.Refresh).Take(1).Select(a => new ItemMenuEntry(null, a.Text, a.Invoke, Quick: a.Quick)),
+        .. OwnActions.Where(a => a.Quick == QuickCommand.Refresh).Take(1).Select(a => new ItemMenuEntry(null, a.Text, RequestRefresh, Quick: a.Quick)),
         CardEntry(new ShellMenuItem(ShellCommand.WidgetSettings), 1),
     ];
 
@@ -1507,6 +1510,13 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
 
         try
         {
+            // [S-23824] F5 (and Ctrl+R) in a widget that has a Refresh is the menu's.
+            if (key == WidgetKey.Refresh && OwnRefresh(asked: true) is not null)
+            {
+                RequestRefresh();
+                return true;
+            }
+
             return keys.HandleKey(key);
         }
         catch (Exception ex)

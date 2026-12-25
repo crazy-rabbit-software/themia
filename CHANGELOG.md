@@ -74,6 +74,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
+- Refresh on one widget now refreshes all widgets on all screens, those with a warning first.
 - Right-click menus look alike on every widget: icons on top, always in the same places, then the few lines that are this widget's, then Edit mode, Add widget and Desktop. What a widget cannot do is greyed.
 - A right-click on an item in a widget also has the widget's Refresh and Settings.
 - The desktop's own menu is one line, Desktop, in a widget's menu, and Show more options is there for files and folders only.

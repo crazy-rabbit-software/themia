@@ -58,6 +58,12 @@ internal static class RecentItems
     /// <summary>Read again (single-flight). Never throws.</summary>
     public static void Refresh()
     {
+        // [S-23824] Once in the Refresh of every widget.
+        if (!Themia.Core.Sync.RefreshRound.Asks(typeof(RecentItems)))
+        {
+            return;
+        }
+
         if (_reading)
         {
             _again = true;

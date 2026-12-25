@@ -16262,8 +16262,8 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
 - **[S-23690]** **Every menu has a top bar, and every bar one order** (owner, 2026-12-25: "the widgets at the moment dont
   have a nice similar right click context menu. they all look somewhat different in structure. first of all, all should
   have a topbar, and then there should also be the similar actions in the similar places in the topbar as well"). The slots,
-  as data (`QuickCommand`): Cut, Copy, Paste, a text's formats, Rename, Share, Duplicate, Delete, then the two that are the
-  widget's whatever was right-clicked in it, **Refresh** and **Settings**, the gear always last. One command alone is a bar
+  as data (`QuickCommand`): Cut, Copy, Paste, a text's formats, Rename, Share, Duplicate, Delete, then the two that are
+  there whatever was right-clicked in the widget, **Refresh** (of every widget, [S-23824]) and **Settings**, the gear always last. One command alone is a bar
   too. A slot has one icon (`ItemMenu.QuickGlyph`) whatever its caller calls it ("Dismiss" is Delete's), the caller's words
   its tooltip and accessible name. The one exception is Windows' own: the empty desktop's menu ([S-5548]), the two small menus of a drawn
   rectangle ([S-13007], [S-13018]) and every submenu are lists. Tests `S23690_`.
@@ -16341,10 +16341,20 @@ Tests: `ContextMenuTests`, `MenuShortcutAndArtTests`, `DesktopDeleteTests`.
   foreground one. `--render menu` (`card-desktop-actions`,
   `-glass`, beside `desk-background`). Live pass still needed: the real right-click on a
   widget on the desktop, its look against the background menu's, the keys in it.
-- **[S-15830]** **Refresh** in the bar is the widget's own (owner, 2026-11-21: "add a top row for the right click menus on
-  the widgets if it makes sense. for example for the delete button or the refresh button"): the line of its view's commands
-  with the refresh glyph, whatever its words (`WidgetAction.Quick`: "Refresh", a kit's "Refresh · updated 5 min ago", the
-  tooltip); greyed for a widget with nothing to refresh. It has no key (F5 is the desktop's).
+- **[S-15830]** **Refresh** in the bar (owner, 2026-11-21: "add a top row for the right click menus on
+  the widgets if it makes sense. for example for the delete button or the refresh button") stands on every widget whose view has a
+  command with the refresh glyph, whatever its words (`WidgetAction.Quick`: "Refresh", a kit's "Refresh · updated 5 min ago", the
+  tooltip); greyed for a widget with nothing to refresh. What it refreshes is every widget ([S-23824]). F5 and Ctrl+R in a widget that
+  has the keys do the same; on the desktop they are the desktop's.
+- **[S-23824]** **One Refresh, every widget** (owner, 2026-12-25: "when manually refreshing one widget it should refresh the data of all widgets
+  actually, especially if they have the exclamation mark already"; it overrules the widget's own of [S-15830] and [S-23690]). `AppHost.RefreshWidgets`
+  runs the Refresh of every widget shown on every display, the one asked on first, as one round (`RefreshRound`, Core); Windows' location is
+  asked again where it gave none. In a round a source is asked once however many widgets read it; a synced one that answered in the
+  last 10 seconds is left, unless it failed; the syncs start when every widget has asked, those in trouble first, their back-off
+  over; a service that said "slow down" keeps its wait. A widget knows of no other: a source asks `RefreshRound.Asks` before it reads. A
+  camera's Refresh breaks off its picture, so it runs only where it is asked for (`WidgetAction.Alone`). Each widget shows the ring in its corner until its
+  sources have answered (`WidgetCard.ShowRefreshing`; a list's or a calendar's own status shows its own). Retry on a message stays that widget's.
+  Tests `SyncEngineTests.S23824_`, `--check refresh`.
 - **[S-23420]** **A widget's Rename is an icon of the bar** (owner, 2026-12-25: "widget rename (of the header for example)
   context menu action should go into the toprow of context menu actions as single icon"): the line of its view's commands
   with the rename glyph (`WidgetAction.Quick`: a title bar's "Rename", [S-20164], a fence's "Rename fence", a task list's "Rename list…"),
