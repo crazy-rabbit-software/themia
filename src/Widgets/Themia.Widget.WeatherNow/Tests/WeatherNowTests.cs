@@ -174,13 +174,15 @@ public sealed class WeatherNowTests
         Assert.Equal((0, 0, WeatherNowFacts.Span), At(30));
     }
 
-    [Fact]
-    public void S23380_a_line_goes_through_the_middle_of_the_columns_under_its_temperatures()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void S23380_a_line_goes_through_the_middle_of_the_columns_under_its_temperatures(bool smooth)
     {
         foreach (var chart in new[] { ChartType.Line, ChartType.Area })
         {
             var (bars, box, round) = Card(Sky()).Lay(chart, 276, 136);
-            var line = MeterTraces.Of(bars, chart, box.Width, box.Height).Lines.SelectMany(l => l.Points).ToList();
+            var line = MeterTraces.Of(bars, chart, box.Width, box.Height, smooth).Lines.SelectMany(l => l.Points).ToList();
             foreach (var name in round.OfType<MeterName>().Where(m => m.Centred && m.Text.EndsWith('°')))
             {
                 var middle = name.Box.X + (name.Box.Width / 2);
