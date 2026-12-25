@@ -777,6 +777,54 @@ internal static class WidgetGalleryRender
             Expect(host.State.Views[0].Widgets.Count == widgets && !gallery.Following && ReferenceEquals(surface.DebugGallery, gallery) && !surface.SelectionPageOpen,
                 "given up: nothing placed, the gallery back as it stood");
 
+            // [S-23426] Copy (twice) and Cut on the page say so in place, the button its size, the page and the widget staying;
+            // then the button is itself again.
+            async Task DoneMarks(string id)
+            {
+                _ = PressByTag.Press(surface.DebugRoot, "selection");
+                await stand.ReadyAsync("gallery check: the settings open for Copy and Cut").ConfigureAwait(true);
+                foreach (var (tag, presses) in new[] { ("header#copy", 2), ("header#cut", 1) })
+                {
+                    var button = PressByTag.Find(surface.DebugRoot, tag);
+                    var (own, width) = (button?.Content, button?.ActualWidth);
+                    var pressed = true;
+                    for (var i = 0; i < presses; i++)
+                    {
+                        pressed &= PressByTag.Press(surface.DebugRoot, tag);
+                    }
+
+                    button?.UpdateLayout();
+                    var said = button is not null && !ReferenceEquals(button.Content, own) && button.ActualWidth == width;
+                    await Task.Delay(TimeSpan.FromSeconds(3)).ConfigureAwait(true);
+                    Expect(pressed && said && ReferenceEquals(button!.Content, own) && surface.SelectionPageOpen && host.Selection.Contains(id),
+                        $"[S-23426] {tag} pressed {presses} time(s): the check on the button at its width ({width}), the page and the widget there, then its own picture again");
+                }
+            }
+
+            // [S-23425] A selected widget's entry, and every page's, opens its page at once while the gallery is open.
+            foreach (var kind in new[] { "fence", "clock", "header" })
+            {
+                var chosen = WidgetInstance.Create(new WidgetId(kind), new FracRect(0.1, 0.5, 0.2, 0.2));
+                host.Mutate(state => ScratchViews.Place(state.Views[0], chosen));
+                host.Select(chosen.Id);
+                foreach (var tag in Core.Settings.SettingsPages.Entries.Select(p => "page:" + p).Prepend("selection"))
+                {
+                    _ = Open();
+                    await stand.ReadyAsync("gallery check: open for the bar's entries").ConfigureAwait(true);
+                    var quiet = !surface.BarMenuOpenOtherThanGallery;
+                    var pressed = PressByTag.Press(surface.DebugRoot, tag);
+                    await stand.ReadyAsync("gallery check: a bar entry pressed").ConfigureAwait(true);
+                    Expect(quiet && pressed && surface.DebugGallery is null && surface.OpenPageForCheck == tag,
+                        $"[S-23425] {kind} selected, the gallery open: {tag} pressed on the bar opens that page at once, the gallery closed (open: {surface.OpenPageForCheck ?? "nothing"})");
+                }
+
+                await DoneMarks(chosen.Id).ConfigureAwait(true);
+                host.Mutate(state => state.Views[0].RemoveAll(w => w.Id == chosen.Id));
+            }
+
+            gallery = Open();
+            await stand.ReadyAsync("gallery check: open again after the bar's entries").ConfigureAwait(true);
+
             // [S-16726] A toggle in another style (Quick settings' Round section), picked and dragged out, lands in that style.
             gallery.ShowCategory(AddFolderId.QuickSettings);
             var styledTile = gallery.Sheet!.Tiles.First(t => t.Piece.Style is not null);

@@ -42,6 +42,15 @@ public sealed class OpenFlyoutTests
     }
 
     [Fact]
+    public void S23425_the_selections_entry_opens_its_page_over_the_gallery_and_every_page_and_by_itself_over_neither_of_the_two_that_stay()
+    {
+        OpenFlyout[] all = [OpenFlyout.None, OpenFlyout.Selection, OpenFlyout.Gallery, OpenFlyout.Adding(), .. Enum.GetValues<SettingsPageId>().Select(OpenFlyout.Of)];
+
+        Assert.All(all, open => Assert.True(SelectionPage.MayReplace(open, asked: true)));
+        Assert.Equal([OpenFlyout.Gallery, OpenFlyout.Unplaced], all.Where(open => !SelectionPage.MayReplace(open, asked: false)));
+    }
+
+    [Fact]
     public void S13018_the_add_page_carries_the_area_it_places_into()
     {
         var area = new FracRect(0.1, 0.2, 0.3, 0.4);

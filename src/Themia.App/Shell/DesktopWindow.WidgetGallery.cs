@@ -47,7 +47,10 @@ internal sealed partial class DesktopWindow
     internal bool BarMenuOpenOtherThanGallery => _flyout is not null;
 
     /// <summary>Debug only: the selection's page is open here (after a drop off the gallery, [S-16408]).</summary>
-    internal bool SelectionPageOpen => _open.IsSelection && _flyout is not null;
+    internal bool SelectionPageOpen => OpenPageForCheck == "selection";
+
+    /// <summary>Debug only: the tag of the bar's entry whose page is open here; null for none ([S-23425]).</summary>
+    internal string? OpenPageForCheck => _flyout is null ? null : _open.IsSelection ? "selection" : "page:" + _open.PageId;
 #endif
 
     /// <summary>[S-14910] [S-16728] The bar's Add widget: the gallery opened, or closed again.</summary>

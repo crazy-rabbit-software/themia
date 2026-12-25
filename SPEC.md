@@ -3018,8 +3018,13 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   Windows' animation effects off the check and the word stand at once, without a move.
 - **[S-23427]** The same for a settings row's button of words that copies (`SettingsCommand.Said`: Copy code of an account's
   sign-in): the check and "Copied" in place of its picture and its words, the button as wide as it was.
-- **[S-23428]** A screen reader is told the word (the button's notification, `ActionCompleted`). Tests `SettingsMenuTests.S23427_`;
-  renders `select-<theme>-copied`, `-cut`.
+- **[S-23428]** A screen reader is told the word (the button's notification, `ActionCompleted`). Test `SettingsMenuTests.S3553_a_device_code_…`;
+  `--check gallery` presses both; renders `select-<theme>-copied`, `-cut`.
+- **[S-23425]** **A bar entry opens its page from the widget gallery at once** (owner, 2026-12-25: "when i am in add widget menu i
+  cannot click directly to the Fence menu of a selected fence"): the selection's entry and every page's close the gallery and
+  open their page in one click. By itself the selection's page never takes the gallery's place ([S-14916]) nor that of a page
+  that stays open ([S-13715]) (`SelectionPage.MayReplace`). Test `OpenFlyoutTests.S23425_`; `--check gallery` presses every
+  entry with a fence, a clock and a header selected.
 - **[S-20282]** One widget of an experimental kind ([S-20280]): the caption begins with "Experimental" ("Experimental · The files
   whose names match…"), where it cannot be cut away.
 - **[S-2341]** The **selection's entry** on the bar of the display the selection is on

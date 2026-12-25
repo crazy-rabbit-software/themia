@@ -162,6 +162,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 ### Fixed
 
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.
+- With Add widget open, a click on the selected widget's name in the bar opens its settings at once.
 - Use my location answers at once: it says that it is finding your location, looks again when you switch it on after it found nothing, and works on several selected widgets that differ.
 - Renaming an icon on the desktop works when the same view is shown on two screens: the name box no longer closes by itself.
 - A click elsewhere while renaming keeps the new name instead of dropping it.

@@ -197,15 +197,9 @@ internal sealed partial class DesktopWindow
 
     private void OpenSelectionPageNow(bool focus)
     {
-        // [S-14916] Widgets placed off the gallery land selected under it: the gallery stays, their page does not open over it.
-        if (_closed || !EditMode || _host.Placing is not null || !_selectionOffer.Shows || _widgetGallery is not null)
-        {
-            return;
-        }
-
-        // [S-13715] The Unplaced icons page stays while the desktop is used beside it: a selection made there opens its page from
-        // its entry (focus: the bar's entry asked), never on its own over the page.
-        if (!focus && !_open.IsSelection && _open.StaysOpen)
+        // [S-23425] The bar's entry asked (focus): its page opens whatever is open. On its own it never takes the gallery's
+        // place ([S-14916]) nor that of a page that stays ([S-13715]).
+        if (_closed || !EditMode || _host.Placing is not null || !_selectionOffer.Shows || !SelectionPage.MayReplace(_open, asked: focus))
         {
             return;
         }
