@@ -48,7 +48,7 @@ public abstract class MemoryMetricConfig(string key) : MetricConfig, IReadsSyste
 
 /// <summary>
 /// [S-2408] [S-14630] Memory available, committed, cached, the pools and the page file, one fact a card, from the hub's
-/// performance feed. [S-22252] The last hour and the programs are held only while the card's box may show them.
+/// performance feed. [S-22252] The last hour is held only while the card's box may show them.
 /// </summary>
 internal sealed partial class MemoryMetricPart(string key) : SystemMetricPart
 {
@@ -58,7 +58,6 @@ internal sealed partial class MemoryMetricPart(string key) : SystemMetricPart
 
     // The feed says what is used; the card what is left.
     private readonly FactSeries _available = new(static point => 1 - point.First);
-    private readonly FactPrograms _programs = new(ProcessSort.Memory);
     private ISystemMetricHost? _host;
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
@@ -66,25 +65,19 @@ internal sealed partial class MemoryMetricPart(string key) : SystemMetricPart
         _host = host;
         _figures.Hold(hub, Sources.Performance, _ => Show());
         _available.Hold(hub, Used, key == "available" && host.Reach.Graph, Show);
-        _programs.Hold(hub, key is "available" or "committed" && host.Reach.Causes, Show);
         Show();
     }
 
     private void Show()
     {
         // Before the first read the figures are none: "Reading…".
-        _host?.Present(MemoryCards.Of(Strings.Current, key, _figures.HasValue ? _figures.Value : default, _available.Span, Users(_programs.Read())));
+        _host?.Present(MemoryCards.Of(Strings.Current, key, _figures.HasValue ? _figures.Value : default, _available.Span));
     }
-
-    private static FactCauses? Users(IReadOnlyList<FactProgram> programs)
-        => FactPrograms.Causes(MemoryFactsStr.MemoryFacts_UsingMost.Text(), programs, sample => Formatting.Bytes(sample.Memory)) is not { } causes ? null
-            : causes with { Rows = [.. causes.Rows.Select(row => row with { Held = Formatting.Bytes(MemoryCards.Pooled) })] };
 
     public override void Detach()
     {
         _figures.Release();
         _available.Release();
-        _programs.Release();
         _host = null;
     }
 }

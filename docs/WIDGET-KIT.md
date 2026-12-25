@@ -3614,23 +3614,23 @@ and moon) gives one record, `FactCard` (SPEC METRICS, [S-21960]..[S-21979]). `Fa
 layout, no drawing and no light of its own. No glyph before the name at any size: the first line names the fact and its
 subject ("Free on System (C:)"). The forms by box, the type and the title bar are the meters' card's (SPEC [S-22602]).
 
+- **The record holds what is read**: a field that neither the card nor the pointer's words say does not belong in it.
 - **Three classes** (`FactClass`), each with its natural size (`FactSizes.Natural`). **Live**, a reading that moves: 300 x 60.
   **Moment**, fixed for the day (a time, a date, a single pollen): 300 x 30. **Constant**, what nobody waits to see change (a
   core count, a maker): 300 x 30, never a picture, graph or colour.
 - **The one line** is the first there is of: the card's own (`Says`), the level's word, the note, the limit ("of 931 GB"), the
   first piece of the context. A word the figure holds already ("Fair 25") is not said again.
-- **Pictures are records** (`FactPictures.cs`): `FactSteps`, `FactTrack` and `FactCycle` are the card's graph, a `FactRail` its
-  gauge; `FactScale`, `FactTicks` and `FactProbes` are data no card draws today. A picture none of these is becomes a record
-  first, and `FactMeter` says how it is drawn.
-- **One graph at most, of the fact itself**: its history (`FactHistory`) or its forecast (`FactCourse`). A graph of another
-  reading (`Other`), partner rows and causes are not drawn (WR-181).
+- **Pictures are records** (`FactPictures.cs`): `FactSteps`, `FactTrack` and `FactCycle` are the card's graph. A picture
+  none of these is becomes a record first, and `FactMeter` says how it is drawn. A share of a whole is `FactCard.Share`, the gauge's.
+- **One graph at most, of the fact itself**: its history (`FactHistory`) or its forecast (`FactCourse`). A record has no
+  other reading's graph, no partner rows and no causes: no card draws them (WR-181).
 - **Levels come from one table**, `FactLevels`: every judging word, where it begins, its colour past the level, and why, for the
   whole app. A kind that is not in it says no such word and stands a fact there instead. The level is taken from the number as
   written, so word and figure agree. A long official name has a short one beside it.
 - **Reach** (`FactReach.Card`) says what a card asks its feeds for, the same at every size: its line and its own graph. The view
   holds those feeds and no others.
 - **Values are handed over as values**, and the card words them: `FactCard.Stale`, `FactFigure.Of` and `.Percent`,
-  `FactLine.Of`, `FactSay.In`, `.Since`, `.Until`. Names, tags, notes and context are finished texts in every wording
+  `FactSay.In`, `.Until`. Names, tags, notes and context are finished texts in every wording
   (`FactWords`). Write the tags first: without them a long name has nothing to give way to on a narrow card.
 - **Widest values** (`Held`, `FactHolds.With`): give a live figure and phrase the room of the widest it can get, so nothing
   moves while the value does.

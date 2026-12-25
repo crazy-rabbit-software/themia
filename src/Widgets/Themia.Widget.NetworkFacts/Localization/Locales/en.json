@@ -25,10 +25,6 @@
     "networkFacts.card.inLength",
     "networkFacts.card.sinceStart",
     "networkFacts.card.sinceStartShort",
-    "networkFacts.card.rowDownload",
-    "networkFacts.card.rowUpload",
-    "networkFacts.card.rowHour",
-    "networkFacts.card.rowHourShort",
     "networkFacts.card.localShort",
     "networkFacts.card.publicShort",
     "networkFacts.card.receivedShort",
@@ -38,8 +34,6 @@
     "networkFacts.card.tagReceived",
     "networkFacts.card.tagSent",
     "networkFacts.card.tagLink",
-    "networkFacts.card.rowLength",
-    "networkFacts.card.rowLengthShort",
     "networkFacts.card.idle"
   ],
   "details.settings.network.public.desc": "Asks api.ipify.org, at most every {minutes} minutes",
@@ -68,10 +62,6 @@
   "networkFacts.card.inLength": "in {length}",
   "networkFacts.card.sinceStart": "since Themia started",
   "networkFacts.card.sinceStartShort": "since start",
-  "networkFacts.card.rowDownload": "Download now",
-  "networkFacts.card.rowUpload": "Upload now",
-  "networkFacts.card.rowHour": "In the last hour",
-  "networkFacts.card.rowHourShort": "Last hour",
   "networkFacts.card.localShort": "Local IP",
   "networkFacts.card.publicShort": "Public IP",
   "networkFacts.card.receivedShort": "Received",
@@ -81,7 +71,5 @@
   "networkFacts.card.tagReceived": "In",
   "networkFacts.card.tagSent": "Out",
   "networkFacts.card.tagLink": "Link",
-  "networkFacts.card.rowLength": "In the last {length}",
-  "networkFacts.card.rowLengthShort": "Last {length}",
   "networkFacts.card.idle": "idle"
 }

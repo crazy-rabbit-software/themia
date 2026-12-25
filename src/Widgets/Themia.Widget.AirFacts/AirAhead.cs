@@ -3,9 +3,6 @@ using Themia.Core.Widgets;
 
 namespace Themia.Widget.AirFacts;
 
-/// <summary>[S-22404] A day's highest and lowest in the hours still to come.</summary>
-public readonly record struct AirSpan(DateOnly Day, HourValue High, HourValue Low);
-
 /// <summary>[S-22404] [S-22405] What the coming hours say of one reading: the readings in, times and values out, every time in the zone's clock. Pure.</summary>
 public static class AirAhead
 {
@@ -31,13 +28,6 @@ public static class AirAhead
         }
 
         return points.Count < 2 ? [] : points;
-    }
-
-    /// <summary>Each day of <paramref name="points"/> with its first highest and first lowest hour; the one under way is no hour to come.</summary>
-    public static IReadOnlyList<AirSpan> Days(IReadOnlyList<HourValue> points)
-    {
-        ArgumentNullException.ThrowIfNull(points);
-        return [.. points.Skip(1).GroupBy(p => On(p.At)).Select(d => new AirSpan(d.Key, HourCourse.Highest(d)!.Value, HourCourse.Lowest(d)!.Value))];
     }
 
     /// <summary>

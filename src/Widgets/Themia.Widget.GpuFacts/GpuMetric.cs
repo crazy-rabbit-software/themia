@@ -76,14 +76,11 @@ public abstract class GpuMetricConfig(string key) : MetricConfig, IReadsSystem, 
 internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
 {
     private readonly WatchSlot<GpuSnapshot> _gpu = new();
-    private readonly FactSeries _load = new();
-    private ISystemFeeds? _hub;
     private GpuMetricConfig? _config;
     private ISystemMetricHost? _host;
 
     public override void Watch(ISystemFeeds hub, WidgetConfig config, ISystemMetricHost host)
     {
-        _hub = hub;
         _host = host;
         _config = config as GpuMetricConfig;
 
@@ -94,7 +91,7 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
 
     private void Show()
     {
-        if (_host is not { } host || _hub is not { } hub)
+        if (_host is not { } host)
         {
             return;
         }
@@ -115,16 +112,13 @@ internal sealed partial class GpuMetricPart(string key) : SystemMetricPart
         // [S-2431] An adapter that is gone (a removed eGPU) shows the first one rather than nothing.
         var adapter = _config?.Adapter ?? 0;
         var shown = adapter < snapshot.Details.Count ? adapter : 0;
-        _load.Hold(hub, GpuInterests.Of(shown).Series[0], GpuCards.Loads(key) && host.Reach.Other, Show);
-        host.Present(GpuCards.Of(Strings.Current, key, snapshot.Details[shown], several: snapshot.Details.Count > 1, _load.Span));
+        host.Present(GpuCards.Of(Strings.Current, key, snapshot.Details[shown], several: snapshot.Details.Count > 1));
     }
 
     public override void Detach()
     {
         _gpu.Release();
-        _load.Release();
         _host = null;
-        _hub = null;
     }
 }
 

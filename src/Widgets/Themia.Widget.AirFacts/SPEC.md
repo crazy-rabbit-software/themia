@@ -15,29 +15,25 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`, `Tests/AirUvTests.c
 - **[S-22401]** **Each kind is one record** (`AirRecord`), pure: the answers, the clock and the scale in, the card's record ([S-21961]) out. The
   index, the UV, the pollutants and all pollen are live (300 x 60), a single pollen a moment (300 x 30).
 - **[S-22402]** **A step says its number, its word is the line** (WR-201: "25" over "Fair", "12/m³" over "Moderate"), its graph the bands with the value
-  filled in ([S-22952]); past a level the figure takes the colour. The least box says a pollutant's number as the larger ones do (7.7, never 8); under its name, where the unit has
-  no room beside the number, the unit stands on the line under it. The index without its hours draws its bands where its course would be.
+  filled in ([S-22952]); past a level the figure takes the colour. The index draws its bands with and without its hours.
 - **[S-22403]** The index's first context is how long its band holds and what follows, by the air card's own rule ([S-21230], `AirOutlook`)
   and in its words: "until Friday evening", "then moderate"; with no change "through Saturday" as far as the hours reach, "all week" only over seven
   days of them. Its name says that it is the air's in every box with a name, and which scale the number is on where there is room: "Air quality,
   EU index", "EU air", "Air". Never "EU index" alone, which says neither.
 - **[S-22404]** **What comes** (`AirAhead`, over the SDK's `HourCourse`): a pollutant's note is its highest hour ahead ("19 on Friday", "75 at
-  1 PM"), else how low it goes; where that is the last hour held it says "rising" or "falling" and no value ([S-22360]); none where it stays the same as written. Rows: the index's highest hour ("46 on Friday, 7 PM", the air card's
-  words), then each of the next three days' highest; a pollutant's rest of today first, never the hour the note already names. Steady air, every coming day written as now, has none of them. The graph is the
-  hours ahead from the reading on, on a scale fixed by kind and widened in whole steps; a hairline stands where the third band begins (over it the
-  line is in caution) or at the guide. The hours are asked for by a box that has a context ([S-21971]), once a place, the air card's own answer.
+  1 PM"), else how low it goes; where that is the last hour held it says "rising" or "falling" and no value ([S-22360]); none where it stays the same as written. A pollutant's graph is the
+  hours ahead from the reading on, on a scale fixed by kind and widened in whole steps. The hours are asked for by a box that has a context ([S-21971]), once a place, the air card's own answer.
 - **[S-22405]** **A pollutant is held against the WHO's guide** ([S-21968]: PM2.5 15, PM10 45, ozone 100 µg/m³) **over the guide's own time**: the
   mean of the next 24 hours, for ozone the highest mean of 8 hours in a row within them, three quarters of the hours there. It is a comparison and
   has no colour. Over it, the note says from which day it is under it again. With too few hours the card names the guide and judges nothing.
 - **[S-22406]** Every number, hour and day is the app's formatter's; each phrase is a whole translatable pattern (`AirWords`). A full hour is said
   as the weather says it: "7 PM", "noon", "midnight".
-- **[S-22407]** **The UV is the weather family's fact** (`weatherUv`, that module's S-22369): the weather's reading, hours and days at the place, one answer
+- **[S-22407]** **The UV is the weather family's fact** (`weatherUv`, that module's S-22369): the weather's reading and hours at the place, one answer
   with every weather card there, said in the same words and drawn alike in every box. One widget project never references another, so its record
   (`AirUvRecord`) is its own; `AirUvTests` lays both cards out in every box and is red where one of them changes alone.
-- **[S-22408]** **A pollen** has the scale None, Low, Moderate, High, where its next level begins ("moderate from 10", "high from 50") and the worst
-  other one; all pollen names the worst and the next. Under one grain is None and says its number like every step ("0/m³" over "None"), nothing filled.
+- **[S-22408]** **A pollen** has the scale None, Low, Moderate, High, where its next level begins ("moderate from 10", "high from 50"); all pollen names the worst and the next. Under one grain is None and says its number like every step ("0/m³" over "None"), nothing filled.
   Every edge is read off the one rule ([S-5106]).
-- **[S-22411]** **A thing has one name and is said once.** A band of the index is called the same in every box and row, by the table's short word where it
+- **[S-22411]** **A thing has one name and is said once.** A band of the index is called the same in every box, by the table's short word where it
   has two ("Risky", never "Unhealthy for sensitive groups" in one box and "Risky" in the next). No pollen in the air is "None" and no sentence that
   says it again. A pollen inside a sentence is written as one ("only grass", "Birch, then grass"; German keeps its capital).
 - **[S-22410]** **Each live figure and dated phrase holds the room of its widest value** ([S-21976]): three digits, every step's word, the widest

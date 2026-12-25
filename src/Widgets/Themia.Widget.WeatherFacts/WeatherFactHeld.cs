@@ -35,35 +35,19 @@ internal static partial class WeatherFactHeld
     /// <summary>The widest clock time.</summary>
     public static string Time(Locale locale) => HeldTime.Clock(locale);
 
-    /// <summary>The widest a day's sky is said in a row: a week's days stand together or not at all.</summary>
-    public static string Sky(Locale locale)
-        => HeldTime.Widest(Enumerable.Range(0, 100).Where(code => WeatherReport.Look(code) != WeatherLook.Unknown).Select(code => WeatherWords.Brief(locale, code)));
-
-    /// <summary>The widest a day's rain is said in a row at its shortest: an amount, or a chance alone.</summary>
-    public static string Rain(Locale locale)
-        => HeldTime.Widest([WeatherReport.Precipitation(locale, 8.8), WeatherReport.Precipitation(locale, 188), WeatherReport.Chance(locale, 100)]);
-
     public static string Keep(string time) => string.Concat(time.Select(c => char.IsDigit(c) ? (char)(Kept + (int)char.GetNumericValue(c)) : c));
 
     /// <summary><paramref name="card"/> with the room of <paramref name="wides"/>, the same record written wide. A room it has already stays.</summary>
     public static FactCard Hold(FactCard card, IReadOnlyList<FactCard> wides, string number)
     {
-        IReadOnlyList<FactFigure> Figures(Func<FactCard, IReadOnlyList<FactFigure>> of) => FiguresOf(of(card), [.. wides.Select(of)], number);
         IReadOnlyList<FactWords> Words(Func<FactCard, IReadOnlyList<FactWords>> of) => WordsOf(of(card), [.. wides.Select(of)], number);
         return card with
         {
-            Figures = Figures(c => c.Figures),
-            ShortFigures = Figures(c => c.ShortFigures),
-            Dot = Figures(c => c.Dot is { } dot ? [dot] : []).FirstOrDefault(),
+            Figures = FiguresOf(card.Figures, [.. wides.Select(c => c.Figures)], number),
             Note = Words(c => c.Note is { } note ? [note] : []).FirstOrDefault(),
             Says = Words(c => c.Says is { } says ? [says] : []).FirstOrDefault(),
             Context = Words(c => c.Context),
-            Line = card.Line is null ? null : Words(c => c.Line ?? []),
-            Rows = [.. card.Rows.Select((row, i) => row with { Held = row.Held ?? Row(i) })],
         };
-
-        // A row's name leaves room for the shortest wording of its value: the widest that one can be.
-        string? Row(int i) => wides.Where(w => i < w.Rows.Count && w.Rows[i].Row.Values.Count > 0).Select(w => Wide(w.Rows[i].Row.Values[^1].Text, number)).MaxBy(t => t.Length);
     }
 
     private static IReadOnlyList<FactFigure> FiguresOf(IReadOnlyList<FactFigure> figures, IReadOnlyList<IReadOnlyList<FactFigure>> wides, string number)

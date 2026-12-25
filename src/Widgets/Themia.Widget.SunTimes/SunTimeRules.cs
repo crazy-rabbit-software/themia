@@ -28,8 +28,7 @@ public enum SunTimeKind
 public static class SunTimeRules
 {
     /// <summary>What <paramref name="kind"/> says at <paramref name="now"/> at the place, on <paramref name="zone"/>'s clock.</summary>
-    /// <param name="year">Whether the card has the room of the year's curve (only daylight has one).</param>
-    public static FactCard Card(SunTimeKind kind, DateTimeOffset now, double latitude, double longitude, TimeZoneInfo zone, bool year = false)
+    public static FactCard Card(SunTimeKind kind, DateTimeOffset now, double latitude, double longitude, TimeZoneInfo zone)
     {
         var days = SunDays.Of(now, zone, latitude, longitude);
         return kind switch
@@ -39,7 +38,7 @@ public static class SunTimeRules
             SunTimeKind.Noon => SunCards.Of(SunMoment.Noon, days, [SunTimesStr.WidgetsC_SunMoon_SolarNoon.Text()], [SunTimesStr.WidgetsC_SunMoon_SolarNoon.Text(), Str.FactsSky_Noon.Text()]),
             SunTimeKind.Dawn => SunCards.Of(SunMoment.Dawn, days, [SunTimesStr.WidgetsC_SunMoon_Dawn.Text()]),
             SunTimeKind.Dusk => SunCards.Of(SunMoment.Dusk, days, [SunTimesStr.WidgetsC_SunMoon_Dusk.Text()]),
-            _ => SunCards.Daylight(days, [SunTimesStr.WidgetUi_Daylight.Text()], [SunTimesStr.WidgetUi_Daylight.Text(), SunTimesStr.SunTimes_Tag_Light.Text(), SunTimesStr.SunTimes_Tag_Day.Text()], year),
+            _ => SunCards.Daylight(days, [SunTimesStr.WidgetUi_Daylight.Text()], [SunTimesStr.WidgetUi_Daylight.Text(), SunTimesStr.SunTimes_Tag_Light.Text(), SunTimesStr.SunTimes_Tag_Day.Text()]),
         };
     }
 }

@@ -37,8 +37,8 @@ public static class FactMeter
             Worded = picture is not null,
             Role = card.Stale is null ? card.Level?.Colour ?? ColourRole.TextPrimary : ColourRole.TextTertiary,
             Contexts = Line(card),
-            Plot = card.Graph is FactHistory { Other: false } history ? history.Plot : null,
-            Share = share && (card.Picture ?? card.SmallPicture) is FactRail rail && double.IsFinite(rail.To) ? rail.To : null,
+            Plot = (card.Graph as FactHistory)?.Plot,
+            Share = share && card.Share is { } part && double.IsFinite(part) ? part : null,
             Level = share,
             Stale = card.From,
             StaleShort = card.Stale is { } at ? LocaleFormat.Time(Strings.Current, at) : string.Empty,
@@ -49,13 +49,13 @@ public static class FactMeter
     /// [S-22958] The graph of a fact of the sky (WR-181: a graph only of the fact itself): where it stands on its scale, its place in the day or
     /// the month, else its coming hours; null: it has none, or a history the meters draw themselves.
     /// </summary>
-    private static MeterPicture? Picture(FactCard card) => (card.SmallPicture ?? card.Picture, card.Graph) switch
+    private static MeterPicture? Picture(FactCard card) => (card.Picture, card.Graph) switch
     {
         (FactSteps steps, _) => Level(steps),
         (FactTrack track, _) => new MeterStrip([.. track.Stretches.Select(s => new MeterSpell(s.From, s.To, s.Role, s.Faint))], track.Now is > 0 ? track.Now : null),
         (FactCycle cycle, _) => new MeterLevel(cycle.Over, [], ColourRole.Moon),
-        (_, FactCourse { Other: false } course) => Columns(course),
-        _ => card.Ages && card.Awaits.HasFlag(FactAwaits.Graph) ? MeterColumns.Awaited : null,
+        (_, FactCourse course) => Columns(course),
+        _ => card.Ages && card.AwaitsGraph ? MeterColumns.Awaited : null,
     };
 
     /// <summary>[S-22952] A place among steps, each in its own colour: the bar filled up to it.</summary>
@@ -66,10 +66,11 @@ public static class FactMeter
     }
 
     /// <summary>[S-23390] A place among steps as a point on the bar, or <paramref name="arched"/> on the gauge: the air quality's alone.</summary>
-    public static MeterLevel Point(FactSteps steps, bool arched)
+    /// <param name="step">The step it stands in, which is lit.</param>
+    public static MeterLevel Point(FactSteps steps, int step, bool arched)
     {
         ArgumentNullException.ThrowIfNull(steps);
-        return new(steps.At, steps.Regions, Arched: arched) { Held = steps.Now };
+        return new(steps.At, steps.Regions, Arched: arched) { Held = step };
     }
 
     /// <summary>[S-22951] The hours from now on; the course's first is the one before.</summary>
@@ -91,7 +92,7 @@ public static class FactMeter
     {
         var said = card.Level?.Said is { } word && !word.Ways.Any(card.Figures[0].Says) ? word : null;
         var limit = Figure(card).Limited ? null : card.Limit;
-        return (card.Says ?? said ?? card.Note ?? limit ?? (card.Line ?? card.Context).FirstOrDefault()) is { } line ? [.. Worded(line)] : [];
+        return (card.Says ?? said ?? card.Note ?? limit ?? card.Line ?? card.Context.FirstOrDefault()) is { } line ? [.. Worded(line)] : [];
     }
 
     private static IEnumerable<MeterWording> Worded(FactWords words) => words.Ways.Select((way, i) =>
@@ -101,10 +102,17 @@ public static class FactMeter
         return new MeterWording(text, FigureTemplate.Of(held));
     });
 
+    /// <summary>Whether <paramref name="share"/> is a number with its percent sign behind it, which stands for the amount beside it; a language that writes the sign first keeps the amount.</summary>
+    public static bool Leads(FactFigure share)
+    {
+        ArgumentNullException.ThrowIfNull(share);
+        return share.Parts is [{ Unit: "%" or " %" }];
+    }
+
     /// <summary>The card's figure; an amount of a whole ("419 of 931 GB") as its share, or without the whole, which the line then says.</summary>
     private static FactFigure Figure(FactCard card)
         => card.Figures[0] is { Limited: true } whole 
-            ? card.Figures.FirstOrDefault(f => !f.Limited && f.Parts is [{ Unit: "%" or " %" }]) ?? card.Figures.FirstOrDefault(f => !f.Limited && f.Parts[0].Number == whole.Parts[0].Number && f.Parts[^1].Unit.Length > 0) ?? whole
+            ? card.Figures.FirstOrDefault(f => !f.Limited && Leads(f)) ?? card.Figures.FirstOrDefault(f => !f.Limited && f.Parts[0].Number == whole.Parts[0].Number && f.Parts[^1].Unit.Length > 0) ?? whole
             : card.Figures[0];
 
     /// <summary>The figure with its unit; one of several numbers ("3h 41m") is all figure. Its small form stands where the whole has no room.</summary>
@@ -112,9 +120,8 @@ public static class FactMeter
     {
         var figure = Figure(card);
         var held = figure.Held.Append(figure).MaxBy(static f => f.Text.Length)!;
-        var least = card.ShortFigures.LastOrDefault()?.Text;
         return figure.Parts is [var only]
-            ? new(only.Number, only.Unit, Least: least, Held: FigureTemplate.Of(held.Parts[0].Number), HeldUnit: held.Parts is [var most] && most.Unit.Length > only.Unit.Length ? most.Unit : null)
-            : new(figure.Text, Least: least, Held: FigureTemplate.Of(held.Text));
+            ? new(only.Number, only.Unit, Least: card.ShortFigure, Held: FigureTemplate.Of(held.Parts[0].Number), HeldUnit: held.Parts is [var most] && most.Unit.Length > only.Unit.Length ? most.Unit : null)
+            : new(figure.Text, Least: card.ShortFigure, Held: FigureTemplate.Of(held.Text));
     }
 }

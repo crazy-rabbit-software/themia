@@ -72,9 +72,6 @@ public static class AirWords
     public static IReadOnlyList<string> WidestHours
         => [HeldTime.HourSaid(Strings.Current), HeldTime.Widest([AirFactsStr.AirFacts_Say_Midnight.Text(), AirFactsStr.AirFacts_Say_Noon.Text()])];
 
-    /// <summary>A coming day by name, as a row's: "Tomorrow", "Friday".</summary>
-    public static string Day(DateOnly day, DateOnly today) => day.DayNumber - today.DayNumber == 1 ? Str.Common_Tomorrow.Text() : Weekday(day, NameWidth.Wide);
-
     /// <summary>"Fri".</summary>
     public static string Weekday(DateOnly day, NameWidth width = NameWidth.Short) => LocaleFormat.WeekdayName(Strings.Current, day.DayOfWeek, width);
 
@@ -194,21 +191,6 @@ public static class AirWords
         => day.DayNumber - today.DayNumber == 1
             ? [AirFactsStr.AirFacts_Say_BackTomorrow.Text()]
             : Distinct([AirFactsStr.AirFacts_Say_Back.Format(("day", Weekday(day, NameWidth.Wide))), AirFactsStr.AirFacts_Say_Back.Format(("day", Weekday(day)))]);
-
-    /// <summary>[S-22404] The highest index ahead and when: "46 on Friday, 7 PM", "46, Fri 7 PM", "46, Fri".</summary>
-    public static IReadOnlyList<string> Highest(string index, DateTimeOffset at, DateOnly today)
-    {
-        var day = AirAhead.On(at);
-        var (brief, time) = (Weekday(day), Time(Strings.Current, at));
-        string Short() => AirFactsStr.AirFacts_Say_HighestShort.Format(("index", index), ("day", brief), ("time", time));
-        string Least() => AirFactsStr.AirFacts_Say_HighestLeast.Format(("index", index), ("day", brief));
-        return (day.DayNumber - today.DayNumber) switch
-        {
-            0 => [AirFactsStr.AirFacts_Say_HighestToday.Format(("index", index), ("time", time)), AirFactsStr.AirFacts_Say_HighestTime.Format(("index", index), ("time", time))],
-            1 => [AirFactsStr.AirFacts_Say_HighestTomorrow.Format(("index", index), ("time", time)), Short(), Least()],
-            _ => [AirFactsStr.AirFacts_Say_HighestDay.Format(("index", index), ("day", Weekday(day, NameWidth.Wide)), ("time", time)), Short(), Least()],
-        };
-    }
 
     public static IReadOnlyList<string> Distinct(IEnumerable<string> wordings) => [.. wordings.Distinct(StringComparer.Ordinal)];
 }

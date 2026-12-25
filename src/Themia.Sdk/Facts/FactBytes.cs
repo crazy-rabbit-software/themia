@@ -1,12 +1,11 @@
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
-using Themia.Sdk.Cards;
 
 namespace Themia.Sdk.Facts;
 
 /// <summary>
-/// [S-22240] A part of a whole in bytes as a one-fact card says it, so the figure, its short form, its limit, the rest and a partner row
-/// never disagree. Beside its whole the part is in the whole's unit ("2.2 of 8 GB"), a small one with two decimals ("0.04 of 1.8 TB"), so
+/// [S-22240] A part of a whole in bytes as a one-fact card says it, so the figure, its short form, its limit and the rest never
+/// disagree. Beside its whole the part is in the whole's unit ("2.2 of 8 GB"), a small one with two decimals ("0.04 of 1.8 TB"), so
 /// the pair's form never follows its digits; alone it has its own ("38 GB"). Pure.
 /// </summary>
 public static class FactBytes
@@ -47,10 +46,6 @@ public static class FactBytes
     /// <summary>"of 8 GB".</summary>
     public static FactWords Limit(Locale locale, double whole)
         => new(Strings.Format(locale, Str.Readings_Of, ("used", string.Empty), ("total", Whole(locale, whole))).Trim()) { AsIs = true };
-
-    /// <summary>The partner row "GPU memory, 2.2 of 8 GB".</summary>
-    public static FactLine Line(Locale locale, string name, double part, double whole, params IReadOnlyList<string> shorter)
-        => new(new FactRow(name, FactValue.Of(Of(locale, part, whole), Part(locale, part, whole))) { Shorter = shorter });
 
     /// <summary>The bytes in one of the unit <paramref name="whole"/> is said in.</summary>
     private static double Unit(double whole)

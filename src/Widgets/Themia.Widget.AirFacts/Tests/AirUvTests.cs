@@ -70,22 +70,17 @@ public sealed class AirUvTests
 
     [Theory]
     [MemberData(nameof(All))]
-    public void S22407_its_graph_and_its_rows_are_the_weather_s(string state)
+    public void S22407_its_graph_is_the_weather_s(string state)
     {
         var (own, weather) = (Uv(state).Card()!, Weathers(state));
-        Assert.Equal(Rows(weather), Rows(own));
-        Assert.Equal(weather.Awaits, own.Awaits);
+        Assert.Equal(weather.AwaitsGraph, own.AwaitsGraph);
         var (a, b) = (weather.Graph as FactCourse, own.Graph as FactCourse);
         Assert.Equal(a is null, b is null);
         if (a is not null)
         {
-            Assert.Equal((a.Low, a.High, a.Limit, a.Now), (b!.Low, b.High, b.Limit, b.Now));
+            Assert.Equal((a.Low, a.High), (b!.Low, b.High));
             Assert.Equal(a.Values, b.Values);
-            Assert.Equal(a.Peaks, b.Peaks);
-            Assert.Equal((a.Longer as FactCourse)?.Values, (b.Longer as FactCourse)?.Values);
         }
-
-        static IEnumerable<string> Rows(FactCard card) => card.Rows.Select(r => $"{r.Row.Name}: {string.Join(" | ", r.Row.Values.Select(v => v.Text))}");
     }
 
     [Fact]

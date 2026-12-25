@@ -2,14 +2,13 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Time;
 using Themia.Core.Widgets;
-using Themia.Sdk.Cards;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
 
 namespace Themia.Widget.AirFacts;
 
 /// <summary>
-/// [S-22407] The UV index on the one card. It is the weather family's fact (<c>weatherUv</c>), so it is that one's reading, hours and days, and says
+/// [S-22407] The UV index on the one card. It is the weather family's fact (<c>weatherUv</c>), so it is that one's reading and hours, and says
 /// them in the same words: the two cards beside each other are one card twice in every box, which <c>AirUvTests</c> holds. Pure.
 /// </summary>
 /// <param name="Reading">The weather answer.</param>
@@ -29,9 +28,6 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
 
     /// <summary>From here the index asks for sun cream, from there for shade (WHO).</summary>
     private const double Cream = 3, Shade = 8;
-
-    /// <summary>The rows of days to come: a week with today.</summary>
-    private const int Ahead = 6;
 
     /// <summary>The widest index a phrase holds the room of ([S-22410]).</summary>
     private const double Widest = 88;
@@ -55,7 +51,6 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
         }
 
         var level = FactLevels.Uv(Said, now);
-        var words = FactLevels.UvWords(Said);
         var clocked = Hours?.Hours.Select(h => h with { At = At(h.At) }).ToList() ?? [];
 
         // The day's highest is known only from hours that hold the day.
@@ -68,24 +63,15 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
             : today.Count == 0 && days is [{ UvMax: { } max }, ..] && Whole(max) > Whole(now)
                 ? new FactWords(AirFactsStr.AirFacts_Uv_UpToday.Format(("value", Number(max)))) { Held = [AirFactsStr.AirFacts_Uv_UpToday.Format(("value", Number(Widest)))] }
             : null;
-        List<FactLine> rows = [.. days.Skip(1).Take(Ahead).Where(d => d.UvMax is not null).Select(DayRow)];
-        if (top is { } peaked)
-        {
-            rows.Insert(0, new FactLine(new FactRow(AirFactsStr.AirFacts_Uv_HighestToday.Text(), [FactValue.Plain(ValueAt(Number(peaked.Value), AirWords.Time(Said, peaked.At)))])
-                { Shorter = [AirFactsStr.AirFacts_Row_HighestShort.Text()] }) { Held = HeldTime.Widest(AirWords.WidestHours.Select(wide => ValueAt(Number(Widest), wide))) });
-        }
-
-        return new FactCard(FactClass.Live, AirWords.Names(AirFactKind.Uv, default), [FactFigure.Of(Number(now)) with { Held = [FactFigure.Of(Number(Widest))] }])
+        return new FactCard(AirWords.Names(AirFactKind.Uv, default), [FactFigure.Of(Number(now)) with { Held = [FactFigure.Of(Number(Widest))] }])
         {
             Tags = AirWords.Tags(AirFactKind.Uv, default),
-            Dot = FactFigure.Of(Number(now)) with { Held = [FactFigure.Of(Number(Widest))] },
             Level = level,
             Says = FactLevels.With(level.Said!, peak),
-            SmallPicture = FactSegments.Uv(Said, now),
+            Picture = FactSegments.Uv(now),
             Context = peak is null ? [Dark(now) ?? Care(now, today)] : [Dark(now) ?? Care(now, today), peak],
-            Rows = rows,
-            Graph = Course(clocked, now, new FactLimit(Cream, words[(int)UvLevel.Moderate], Warns: true)),
-            Awaits = Hours is null ? FactAwaits.Graph : FactAwaits.None,
+            Graph = Course(clocked, now),
+            AwaitsGraph = Hours is null,
             Ages = true,
             Stale = Stale,
         };
@@ -133,51 +119,24 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
 
     private static string ValueAt(string value, string time) => AirFactsStr.AirFacts_Say_PeakAt.Format(("value", value), ("time", time));
 
-    private static FactLine DayRow(ForecastDay day, int at)
-    {
-        var (date, today) = (day.Day, day.Day.AddDays(-1 - at));
-        var most = Number(day.UvMax!.Value);
-        return new FactLine(new FactRow(WeatherWords.Day(Said, date, today),
-            [.. AirWords.Distinct([AirFactsStr.AirFacts_Uv_Level.Format(("level", FactLevels.Uv(Said, day.UvMax.Value).Word!), ("value", most)), AirFactsStr.AirFacts_Say_Up.Format(("value", most))]).Select(FactValue.Plain)])
-        {
-            Shorter = [WeatherWords.Day(Said, date, today, NameWidth.Short)],
-        })
-        {
-            Held = AirFactsStr.AirFacts_Say_Up.Format(("value", Number(Widest))),
-            HeldNames = [at == 0 ? WeatherWords.Day(Said, date, today) : HeldTime.Weekday(Said), HeldTime.Weekday(Said, NameWidth.Short)],
-        };
-    }
-
     // ---- the graph -----------------------------------------------------------------------------------------
 
     /// <summary>[S-21973] The hours ahead on a scale of 0 to 8, widened by fours; now the figure on the card, but for an old one, which is not now's.</summary>
-    private FactCourse? Course(IReadOnlyList<WeatherHour> hours, double now, FactLimit limit)
+    private FactCourse? Course(IReadOnlyList<WeatherHour> hours, double now)
     {
-        FactCourse? Of(int span)
+        var values = FactHours.Of(hours, h => h.At, h => h.Uv, Now, Span);
+        if (values.Count < 3)
         {
-            var (values, words) = FactHours.Of(Said, hours, h => h.At, h => h.Uv, Now, span);
-            if (values.Count < 3)
-            {
-                return null;
-            }
-
-            if (Stale is null)
-            {
-                values = [values[0], now, .. values.Skip(2)];
-            }
-
-            var (low, high) = FactCourse.Scale(values, 0, 8, 4);
-            var peak = Enumerable.Range(1, values.Count - 1).Where(i => double.IsFinite(values[i])).DefaultIfEmpty(1).MaxBy(i => values[i]);
-            return new FactCourse(values, low, high)
-            {
-                Now = AnswerSay.Now(Said),
-                Hours = words,
-                Limit = limit,
-                Peaks = peak > 1 ? [new FactPeak(peak, Number(values[peak]))] : [],
-            };
+            return null;
         }
 
-        return Of(Span);
+        if (Stale is null)
+        {
+            values = [values[0], now, .. values.Skip(2)];
+        }
+
+        var (low, high) = FactCourse.Scale(values, 0, 8, 4);
+        return new FactCourse(values, low, high);
     }
 
     private static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero);

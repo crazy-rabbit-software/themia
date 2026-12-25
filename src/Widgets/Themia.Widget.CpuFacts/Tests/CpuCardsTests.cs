@@ -31,14 +31,7 @@ public sealed class CpuCardsTests
 
     public static TheoryData<string> Keys() => ["temperature", "speed", "uptime", "baseSpeed", "cores", "logical", "processes", "threads", "handles"];
 
-    private static MeterSpan Load()
-    {
-        var track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, 1);
-        track.Take([.. Enumerable.Range(0, 3600).Select(i => 0.3 + (0.2 * Math.Sin(i / 200.0)))], 3600);
-        return track.Read();
-    }
-
-    private static CpuRead Read(CpuFigures figures, bool all = true) => new(figures, Now, all ? Load() : null, all ? Programs : []);
+    private static CpuRead Read(CpuFigures figures, bool all = true) => new(figures, Now, all ? Programs : []);
 
     [Theory]
     [MemberData(nameof(Keys))]
@@ -77,7 +70,7 @@ public sealed class CpuCardsTests
     public void S21975_the_natural_card_names_its_fact_and_says_its_figure(string key)
     {
         var card = CpuCards.Of(key, Read(Figures));
-        var (width, height) = FactSizes.Natural(card.Class);
+        var (width, height) = FactSizes.Natural(CpuKinds.Of(key).Class);
         var facts = FactMeter.Of(card);
         Assert.Contains(facts.Title, card.Names);
         Assert.Contains(MeterWalk.Told(facts, width, height), t => t.Contains(facts.Figure.Value, StringComparison.Ordinal));
@@ -113,9 +106,7 @@ public sealed class CpuCardsTests
             Assert.Equal(CpuDetailRules.Gigahertz(locale, 4870), Figure("speed"));
             Assert.Equal(Formatting.Duration(locale, Figures.Uptime!.Value, 2), Figure("uptime"));
             Assert.Equal(LocaleFormat.Integer(locale, 148_320), Figure("handles"));
-            var temperature = CpuCards.Of("temperature", Read(Figures));
-            Assert.Contains(temperature.Rows, r => r.Row.Values.Any(v => v.Text == Formatting.Percent(locale, 0.34)));
-            Assert.Contains(Formatting.Percent(locale, 0.12), temperature.Causes!.Rows[0].Row.Values[0].Text, StringComparison.Ordinal);
+            Assert.Contains(Formatting.Percent(locale, 0.34), string.Concat(CpuCards.Of("speed", Read(Figures)).Context.SelectMany(w => w.Ways)), StringComparison.Ordinal);
         }
         finally
         {
@@ -133,9 +124,9 @@ public sealed class CpuCardsTests
         Assert.Equal("since " + LocaleFormat.Date(Locale.En, old, DateStyle.MonthDayShort), Note(TimeSpan.FromDays(23)));
     }
 
-    /// <summary>[S-21975] A moment on the card always says what it is of, and a rail that would be empty or full is none.</summary>
+    /// <summary>[S-21975] A moment on the card always says what it is of.</summary>
     [Fact]
-    public void S21975_a_restart_is_never_a_bare_moment_and_its_rail_only_within_the_week()
+    public void S21975_a_restart_is_never_a_bare_moment()
     {
         foreach (var up in new[] { new TimeSpan(3, 4, 12, 0), TimeSpan.FromDays(23) })
         {
@@ -143,11 +134,6 @@ public sealed class CpuCardsTests
             var bare = card.Context[0].Ways[2]["since ".Length..];
             Assert.DoesNotContain(bare, MeterWalk.Told(FactMeter.Of(card), 300, 60));
         }
-
-        FactPicture? Rail(TimeSpan up) => CpuCards.Of("uptime", Read(Figures with { Uptime = up })).Picture;
-        Assert.Null(Rail(TimeSpan.FromMinutes(4)));
-        Assert.NotNull(Rail(TimeSpan.FromDays(3)));
-        Assert.Null(Rail(TimeSpan.FromDays(7)));
     }
 
     [Fact]
@@ -157,18 +143,6 @@ public sealed class CpuCardsTests
         Assert.Equal("3d 0h", Figure(new TimeSpan(3, 0, 12, 0)));
         Assert.Equal("2h 5m", Figure(new TimeSpan(2, 5, 0)));
         Assert.Equal("12m", Figure(new TimeSpan(0, 12, 5)));
-    }
-
-    /// <summary>[S-21975] A count without its reason is only a number: from 160x60 on, and on the small tile, each says one more thing.</summary>
-    [Theory]
-    [InlineData("baseSpeed")]
-    [InlineData("processes")]
-    [InlineData("threads")]
-    [InlineData("handles")]
-    public void S21975_a_count_says_what_it_belongs_to_on_a_small_card(string key)
-    {
-        var card = CpuCards.Of(key, Read(Figures));
-        Assert.NotEmpty(card.Tile ?? card.Context);
     }
 
     [Fact]

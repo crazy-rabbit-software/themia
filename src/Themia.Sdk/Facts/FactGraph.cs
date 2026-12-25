@@ -1,46 +1,18 @@
 using Themia.Core.Widgets;
-using Themia.Sdk.Kit;
 using Themia.Sdk.Readings;
 
 namespace Themia.Sdk.Facts;
 
-/// <summary>[S-21967] The one graph a card may have.</summary>
-public abstract record FactGraph
-{
-    /// <summary>It says something else than the fact (the load under a temperature, a day's place in the year): only on a card from 200 high, after everything else.</summary>
-    public bool Other { get; init; }
+/// <summary>[S-21967] The one graph a card may have, of the fact itself.</summary>
+public abstract record FactGraph;
 
-    /// <summary>The same over a longer time, for a graph on a card from 560 wide.</summary>
-    public FactGraph? Longer { get; init; }
-}
-
-/// <summary>[S-21967] What was read: the meters' own graph, a line over it that says what it is and its highest.</summary>
+/// <summary>[S-21967] What was read: the meters' own graph.</summary>
 /// <param name="Plot">The readings and what the plot's top stands for.</param>
-/// <param name="Label">What the line is and how long ("CPU load, last hour").</param>
-/// <param name="Peak">Its highest in words ("Peak 74 %"); null: not said.</param>
-public sealed record FactHistory(MeterPlot Plot, string Label, FactWords? Peak = null) : FactGraph
+public sealed record FactHistory(MeterPlot Plot) : FactGraph
 {
-    /// <summary>What the line is without how long ("CPU load"), for a card too narrow for the whole label.</summary>
-    public string? Brief { get; init; }
-
-    /// <summary>The kind's own figure as a dashed hairline, on the plot's scale; null: none. The plot then states its top.</summary>
-    public double? Mark { get; init; }
-
-    /// <summary>Whether the peak in words is where the plot has its highest, so its dot stands there.</summary>
-    public bool Marked { get; init; } = true;
+    /// <summary><paramref name="span"/> up to <paramref name="top"/> (null: its own highest). Null: nothing read yet, no graph.</summary>
+    public static FactHistory? Of(MeterSpan? span, double? top) => span is { HasReadings: true } ? new(new MeterPlot(span, top)) : null;
 }
-
-/// <summary>
-/// A word on a curve's axis: at a point (a part of one too). <paramref name="Hour"/>: its hour of the day; the axis then keeps every second,
-/// third, ... of them, as many as have their room. Null: a day or a month, with its tick, its word after it.
-/// </summary>
-public readonly record struct FactHour(double At, string Label, int? Hour = null);
-
-/// <summary>A figure written at a point of the curve, over it or under it.</summary>
-public readonly record struct FactPeak(int At, string Label, bool Under = false, bool Partner = false);
-
-/// <summary>A limit across a curve, with its word; <paramref name="Warns"/>: the line over it is in caution.</summary>
-public readonly record struct FactLimit(double At, string Label, bool Warns = false);
 
 /// <summary>
 /// [S-21967] What is expected: the weather group's hour graph. The first value is the one before now, so the line comes in from the card's
@@ -48,18 +20,6 @@ public readonly record struct FactLimit(double At, string Label, bool Warns = fa
 /// </summary>
 public sealed record FactCourse(IReadOnlyList<double> Values, double Low, double High) : FactGraph
 {
-    /// <summary>What now is called at the axis' start.</summary>
-    public required string Now { get; init; }
-
-    public IReadOnlyList<FactHour> Hours { get; init; } = [];
-
-    public IReadOnlyList<FactPeak> Peaks { get; init; } = [];
-
-    public FactLimit? Limit { get; init; }
-
-    /// <summary>A second line on the same scale (the air under what it feels like), dashed.</summary>
-    public IReadOnlyList<double> Partner { get; init; } = [];
-
     /// <summary>[S-22958] Its values are never near nothing (a temperature, the air's pressure): bars of it stand on its own lowest, not on the scale's foot.</summary>
     public bool Floats { get; init; }
 
@@ -87,18 +47,14 @@ public sealed record FactCourse(IReadOnlyList<double> Values, double Low, double
     }
 }
 
-/// <summary>[S-21967] A service's hours as a course's values and its axis' words. Pure.</summary>
+/// <summary>[S-21967] A service's hours as a course's values. Pure.</summary>
 public static class FactHours
 {
-    /// <summary>The span from which the axis names the days, not the hours.</summary>
-    public const int Days = 49;
-
     /// <summary>
-    /// The hour before the one under way at <paramref name="now"/>, that one, and the <paramref name="span"/> after it, with the words under
-    /// them: the hours, or from <see cref="Days"/> on the midnights by their weekday. Fewer than three hours: nothing to draw.
+    /// The hour before the one under way at <paramref name="now"/>, that one, and the <paramref name="span"/> after it. Fewer than three hours:
+    /// nothing to draw.
     /// </summary>
-    public static (IReadOnlyList<double> Values, IReadOnlyList<FactHour> Hours) Of<THour>(
-        Core.Localization.Locale locale, IReadOnlyList<THour> hours, Func<THour, DateTimeOffset> at, Func<THour, double?> value, DateTimeOffset now, int span)
+    public static IReadOnlyList<double> Of<THour>(IReadOnlyList<THour> hours, Func<THour, DateTimeOffset> at, Func<THour, double?> value, DateTimeOffset now, int span)
     {
         ArgumentNullException.ThrowIfNull(hours);
         ArgumentNullException.ThrowIfNull(at);
@@ -111,32 +67,10 @@ public static class FactHours
 
         if (current < 0 || hours.Count - current < 2)
         {
-            return ([], []);
+            return [];
         }
 
         var shown = hours.Skip(current).Take(span + 1).ToList();
-        var values = new List<double> { (current > 0 ? value(hours[current - 1]) : null) ?? value(shown[0]) ?? double.NaN };
-        values.AddRange(shown.Select(h => value(h) ?? double.NaN));
-        var words = new List<FactHour>();
-        for (var i = 1; i < shown.Count; i++)
-        {
-            var time = at(shown[i]);
-            if (time.Hour == 0)
-            {
-                words.Add(new FactHour(i + 1, Core.Localization.LocaleFormat.WeekdayName(locale, time.DayOfWeek, Core.Localization.NameWidth.Short), span >= Days ? null : 0));
-            }
-            else if (span < Days)
-            {
-                words.Add(new FactHour(i + 1, Label(locale, time.Hour), time.Hour));
-            }
-        }
-
-        return (values, words);
+        return [(current > 0 ? value(hours[current - 1]) : null) ?? value(shown[0]) ?? double.NaN, .. shown.Select(h => value(h) ?? double.NaN)];
     }
-
-    /// <summary>"3 PM", "15": a full hour as an axis writes it, on the user's clock. [S-21878] LocaleFormat.Hour takes this place when it lands.</summary>
-    public static string Label(Core.Localization.Locale locale, int hour)
-        => Core.Localization.RegionFormat.Uses24Hour(locale)
-            ? Core.Localization.LocaleFormat.Digits(locale, hour.ToString("00", System.Globalization.CultureInfo.InvariantCulture))
-            : Core.Localization.LocaleFormat.Integer(locale, hour % 12 == 0 ? 12 : hour % 12) + " " + (hour < 12 ? Core.Localization.LocaleFormat.Am(locale) : Core.Localization.LocaleFormat.Pm(locale));
 }

@@ -129,7 +129,7 @@ internal sealed partial class PingMetricPart(string key) : SystemMetricPart
         Show();
     }
 
-    /// <summary>[S-22340] The statistic over the newest probes the window holds, and the hour behind it where the box shows that.</summary>
+    /// <summary>[S-22340] The statistic over the newest probes the window holds.</summary>
     private void Show()
     {
         if (_host is not { } host || _watch is not { } watch || _config is not { } config)
@@ -137,7 +137,7 @@ internal sealed partial class PingMetricPart(string key) : SystemMetricPart
             return;
         }
 
-        var points = watch.History(PingCards.Wanted(key, config.EffectiveWindow, host.Reach));
+        var points = watch.History(config.EffectiveWindow);
         host.Present(PingCards.Of(Strings.Current, key, new PingRead(config.EffectiveHost, config.EffectiveWindow, points, watch.Added)));
     }
 

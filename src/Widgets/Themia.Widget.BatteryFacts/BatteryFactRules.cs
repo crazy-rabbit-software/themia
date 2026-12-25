@@ -36,8 +36,8 @@ internal sealed record BatteryRead(DateTimeOffset Now, TimeZoneInfo Zone)
 /// </summary>
 internal static class BatteryFactRules
 {
-    /// <summary>[S-22284] The temperature's scale: under any battery at rest, over any that still runs.</summary>
-    public const double Coldest = 10, Hottest = 65;
+    /// <summary>[S-22284] Over any battery that still runs, in °C: the widest it is written.</summary>
+    private const double Hottest = 65;
 
     /// <summary>[S-22283] An estimate past two days is noise, not a time (as the pack's own, <see cref="BatteryDetailRules"/>).</summary>
     private static readonly TimeSpan Longest = TimeSpan.FromHours(48);
@@ -59,7 +59,7 @@ internal static class BatteryFactRules
         private BatteryPower _power;
 
         /// <summary>The record without a reading: <paramref name="reasons"/> why.</summary>
-        public FactCard Off(params IReadOnlyList<FactWords> reasons) => FactCard.Unread(kind.Class, Names, Tags, reasons);
+        public FactCard Off(params IReadOnlyList<FactWords> reasons) => FactCard.Unread(Names, Tags, reasons);
 
         public FactCard Card(BatteryPower power)
         {
@@ -112,7 +112,7 @@ internal static class BatteryFactRules
             _ => [T(BatteryFactsStr.BatteryFacts_Name_Battery)],
         };
 
-        private FactCard Of(params IReadOnlyList<FactFigure> figures) => new(kind.Class, Names, figures) { Tags = Tags };
+        private FactCard Of(params IReadOnlyList<FactFigure> figures) => new(Names, figures) { Tags = Tags };
 
         // ---- what the battery does ------------------------------------------------------------------------
 
@@ -152,8 +152,6 @@ internal static class BatteryFactRules
 
         /// <summary>A figure in a unit, whole: what a small card says of one with a decimal.</summary>
         private string Whole(Str unit, double value) => Strings.Format(locale, unit, ("value", LocaleFormat.Number(locale, value, 0)));
-
-        private FactFigure Bare(double value) => FactFigure.Of(LocaleFormat.Number(locale, value, 0));
 
         /// <summary>"66.5 of 70.0 Wh": what it holds of what it held new, both with the whole's decimals.</summary>
         private (string Part, string Whole)? Kept => Measured is { FullCapacity: { } full, DesignCapacity: { } design }
@@ -231,90 +229,14 @@ internal static class BatteryFactRules
             return said;
         }
 
-        // ---- partner facts ----------------------------------------------------------------------------------
-
-        private IReadOnlyList<FactLine> Rows(params ReadOnlySpan<string> facts)
-        {
-            var rows = new List<FactLine>(facts.Length);
-            foreach (var fact in facts)
-            {
-                if (Row(fact) is { } row)
-                {
-                    rows.Add(row);
-                }
-            }
-
-            return rows;
-        }
-
-        private FactLine? Row(string fact)
-        {
-            FactLine? Line(BatteryFactsStr name, string? value, string? most, params ReadOnlySpan<BatteryFactsStr> shorter)
-            {
-                if (value is null)
-                {
-                    return null;
-                }
-
-                var names = new List<string>(shorter.Length);
-                foreach (var way in shorter)
-                {
-                    names.Add(T(way));
-                }
-
-                return FactLine.Of(T(name), value, names) with { Held = most };
-            }
-
-            return fact switch
-            {
-                "power" => Measured?.Rate is { } rate and not 0
-                    ? rate > 0
-                        ? Line(BatteryFactsStr.BatteryFacts_Row_Taken, Watts(rate), MostWatts, BatteryFactsStr.BatteryFacts_Row_TakenShort)
-                        : Line(BatteryFactsStr.BatteryFacts_Row_Drawn, Watts(rate), MostWatts, BatteryFactsStr.BatteryFacts_Row_DrawnShort)
-                    : null,
-                "energy" => Line(BatteryFactsStr.BatteryFacts_Row_Energy, Measured?.RemainingCapacity is { } left ? WattHours(left) : null, Measured?.FullCapacity is { } whole ? WattHours(whole) : null, BatteryFactsStr.BatteryFacts_Row_EnergyShort),
-                "charge" => Line(BatteryFactsStr.BatteryFacts_Row_Charge, Percent, All),
-                "health" => Line(BatteryFactsStr.BatteryFacts_Tag_Health, HealthText, All),
-                "full" => Line(BatteryFactsStr.BatteryFacts_Row_Full, Measured?.FullCapacity is { } full ? WattHours(full) : null, null, BatteryFactsStr.BatteryFacts_Row_FullShort),
-                "new" => Line(BatteryFactsStr.BatteryFacts_Row_New, Measured?.DesignCapacity is { } design ? WattHours(design) : null, null, BatteryFactsStr.BatteryFacts_Row_NewShort),
-                "cycles" => Line(BatteryFactsStr.BatteryFacts_Row_Cycles, read.Pack?.Cycles is { } cycles ? LocaleFormat.Integer(locale, cycles) : null, null, BatteryFactsStr.BatteryFacts_Row_CyclesShort),
-                "temperature" => Line(BatteryFactsStr.BatteryFacts_Name_Temperature, read.Pack?.TemperatureCelsius is { } celsius ? CpuDetailRules.Celsius(locale, celsius) : null, CpuDetailRules.Celsius(locale, Hottest), BatteryFactsStr.BatteryFacts_Name_TemperatureShort),
-                "type" => Line(BatteryFactsStr.BatteryFacts_Row_Type, read.Pack?.Chemistry, null),
-                "maker" => Line(BatteryFactsStr.BatteryFacts_Row_Maker, read.Pack?.Manufacturer, null),
-                _ => throw new ArgumentOutOfRangeException(nameof(fact), fact, "no partner fact"),
-            };
-        }
-
         /// <summary>The kind's fact is not in what the pack says; before the pack has answered it is still being read.</summary>
         private FactCard Missing(FactWords? why = null)
             => read.PackSaid ? Off([why ?? T(BatteryFactsStr.BatteryFacts_Off_NotReported), .. Said(Charged)]) : Off(Strings.Get(locale, Str.Facts_Reading));
 
         // ---- the graph --------------------------------------------------------------------------------------
 
-        /// <summary>
-        /// [S-22283] The charge's hour behind, with the moment it is empty or full where there is an estimate.
-        /// Null before the hour's first reading.
-        /// </summary>
-        private FactHistory? Graph => Course is { } course && Ahead is { } ahead
-            ? course with { Peak = Phrase(Clock(ahead), MostClock(ahead), t => T(_power.Charging ? BatteryFactsStr.BatteryFacts_Graph_FullAt : BatteryFactsStr.BatteryFacts_Graph_EmptyAt, "time", t)) }
-            : Course;
-
-        /// <summary>The graph without its end in words, for a card whose lines say when that is.</summary>
-        private FactHistory? Course
-        {
-            get
-            {
-                if (read.Hour is not { HasReadings: true } hour || _power.Percent is null)
-                {
-                    return null;
-                }
-
-                return new FactHistory(new MeterPlot(hour, 1), FactHistories.Label(locale, T(BatteryFactsStr.BatteryFacts_Row_Charge), hour)) { Marked = false };
-            }
-        }
-
-        /// <summary>[S-21977] The hour is asked for only where a card has room for it; without a charge there never is one.</summary>
-        private FactAwaits Awaits => _power.Percent is null ? FactAwaits.None : FactAwaits.Graph;
+        /// <summary>[S-22283] The charge's hour behind; null before its first reading.</summary>
+        private FactHistory? Graph => _power.Percent is null ? null : FactHistory.Of(read.Hour, 1);
 
         // ---- the kinds --------------------------------------------------------------------------------------
 
@@ -322,22 +244,17 @@ internal static class BatteryFactRules
         {
             if (Ahead is { } ahead)
             {
-                var most = MostAhead;
-                var card = Of(Figure(Formatting.Duration(locale, ahead), Formatting.Duration(locale, most)));
+                var card = Of(Figure(Formatting.Duration(locale, ahead), Formatting.Duration(locale, MostAhead)));
                 return card with
                 {
                     Names = _power.Charging ? [T(BatteryFactsStr.BatteryFacts_Name_FullIn), Strings.Get(locale, Str.Details_Battery_FullIn)] : card.Names,
 
                     // Under an hour the figure is as short as they are; whole hours are said without the minutes ("1h", not "1:00h").
-                    ShortFigures = ahead >= TimeSpan.FromHours(1) ? [Figure(ahead.Minutes == 0 ? ShortSpan.One(locale, ahead) : ShortSpan.Two(locale, ahead), ShortSpan.Two(locale, most))] : [],
-                    Dot = FactFigure.Read(ShortSpan.One(locale, ahead)),
+                    ShortFigure = ahead < TimeSpan.FromHours(1) ? null : ahead.Minutes == 0 ? ShortSpan.One(locale, ahead) : ShortSpan.Two(locale, ahead),
                     Note = _power.Charging ? Phrase(Clock(ahead), MostClock(ahead), t => T(BatteryFactsStr.BatteryFacts_Said_At, "time", t)) : Until,
                     Level = Level,
                     Context = Said(Charged, Power),
-                    Stack = Said(Charged, Until, Power),
-                    Rows = Rows("power", "energy", "health"),
-                    Graph = Course,
-                    Awaits = Awaits,
+                    Graph = Graph,
                 };
             }
 
@@ -348,7 +265,7 @@ internal static class BatteryFactRules
             }
 
             // Plugged in there is no time left to say, and never a "--": what it does is the answer.
-            return Doing() with { Names = [T(BatteryFactsStr.BatteryFacts_Name_Battery)], Rows = Rows("power", "energy", "health"), Graph = Graph, Awaits = Awaits };
+            return Doing() with { Names = [T(BatteryFactsStr.BatteryFacts_Name_Battery)], Graph = Graph };
         }
 
         /// <summary>What the battery does, as a word with the charge beside it; a card too small for both says the charge.</summary>
@@ -360,10 +277,8 @@ internal static class BatteryFactRules
             FactFigure Beside(string share) => FactFigure.Of(word, " " + share);
             return Of(Percent is { } beside ? Beside(beside) with { Held = [Beside(All)] } : FactFigure.Of(word)) with
             {
-                Kind = FigureKind.Text,
-                ShortFigures = Percent is { } percent ? [Figure(percent, All)] : [],
-                Dot = _power.Percent is { } charge ? Bare(charge) : null,
-                Glyph = Glyphs.Battery,
+                ShortFigure = Percent,
+
                 // At 100% the figure has said that it is full.
                 Note = Left ?? (_power is { OnMains: true, Charging: false } && !Full ? new FactWords(T(BatteryFactsStr.BatteryFacts_Said_NotCharging)) : null),
                 Level = Level,
@@ -371,20 +286,17 @@ internal static class BatteryFactRules
             };
         }
 
-        private FactCard Status() => Doing() with { Rows = Rows("power", "energy", "health"), Graph = Graph, Awaits = Awaits };
+        private FactCard Status() => Doing() with { Graph = Graph };
 
         private FactCard Rate()
         {
             if (Measured?.Rate is { } rate and not 0)
             {
-                var watts = Math.Abs((long)rate) / 1000.0;
                 var card = Of(Figure(Watts(rate), MostWatts)) with
                 {
-                    ShortFigures = [Figure(Whole(Str.Details_Units_Watts, watts), Whole(Str.Details_Units_Watts, 88))],
-                    Dot = Bare(watts) with { Held = [Bare(88)] },
+                    ShortFigure = Whole(Str.Details_Units_Watts, Math.Abs((long)rate) / 1000.0),
                     Note = Left,
                     Context = Said(Charged, Until),
-                    Rows = Rows("energy", "charge", "health", "cycles"),
                 };
                 return rate < 0 ? card : card with { Names = [T(BatteryFactsStr.BatteryFacts_Name_Charging)], Tags = [T(BatteryFactsStr.BatteryFacts_Tag_Charge)] };
             }
@@ -395,7 +307,6 @@ internal static class BatteryFactRules
                 {
                     Note = T(BatteryFactsStr.BatteryFacts_Said_PluggedIn),
                     Context = Said(Charged),
-                    Rows = Rows("energy", "charge", "health", "cycles"),
                 }
                 : Missing();
         }
@@ -407,23 +318,12 @@ internal static class BatteryFactRules
                 return Missing(new FactWords(T(BatteryFactsStr.BatteryFacts_Off_NoSensor), T(BatteryFactsStr.BatteryFacts_Off_NoSensorShort)));
             }
 
-            string Degrees(double value) => LocaleFormat.Number(locale, value, 0);
             var level = FactLevels.BatteryTemperature(locale, celsius);
-            var scale = new FactScale(
-                Coldest,
-                Hottest,
-                celsius,
-                CpuDetailRules.Celsius(locale, Coldest),
-                new FactStop(FactLevels.BatteryWarm, T(BatteryFactsStr.BatteryFacts_Scale_Warm, "value", Degrees(FactLevels.BatteryWarm))),
-                new FactStop(FactLevels.BatteryHot, T(BatteryFactsStr.BatteryFacts_Scale_Hot, "value", Degrees(FactLevels.BatteryHot))));
             return Of(Figure(CpuDetailRules.Celsius(locale, celsius), CpuDetailRules.Celsius(locale, Hottest))) with
             {
                 Note = level.Word!,
                 Level = level,
-                SmallPicture = scale,
-                Picture = scale,
                 Context = Said(Power, Charged),
-                Rows = Rows("power", "health", "cycles"),
             };
         }
 
@@ -434,20 +334,12 @@ internal static class BatteryFactRules
                 return Missing();
             }
 
-            // The capacity it still has is a label under the large rail, so a small card says it in a wording that holds there too.
             var whenFull = Measured?.FullCapacity is { } full ? T(BatteryFactsStr.BatteryFacts_Said_WhenFull, "capacity", WattHours(full)) : null;
-            var level = FactLevels.Health(locale, share);
             return Of(Figure(text, All)) with
             {
-                Level = level,
-
-                // Beside a figure the two capacities have no room; the count has.
-                Tile = Said(level.Said, CyclesSaid),
-                SmallPicture = new FactRail(share),
-                Picture = new FactRail(share, whenFull is null ? null : (FactWords)whenFull, NewSaid),
+                Level = FactLevels.Health(locale, share),
+                Share = share,
                 Context = Said(Kept is { } kept && whenFull is not null ? new FactWords(PartOf(kept), whenFull) : null, CyclesSaid),
-                ContextTall = Said(CyclesSaid),
-                Rows = Rows("full", "new", "cycles", "temperature"),
             };
         }
 
@@ -461,12 +353,10 @@ internal static class BatteryFactRules
             var alone = FactFigure.Read(WattHours(full));
             var card = Of(alone) with
             {
-                ShortFigures = [FactFigure.Read(Whole(Str.Details_Units_WattHours, full / 1000.0))],
-                Dot = Bare(full / 1000.0),
+                ShortFigure = Whole(Str.Details_Units_WattHours, full / 1000.0),
                 Context = Said(CyclesSaid),
-                Rows = Rows("cycles", "energy"),
             };
-            if (Kept is not { } kept || Share is not { } share || HealthText is not { } health || Measured?.DesignCapacity is not { } design)
+            if (Kept is not { } kept || HealthText is not { } health)
             {
                 return card;
             }
@@ -476,10 +366,7 @@ internal static class BatteryFactRules
             {
                 Figures = [FigureOf(kept), alone],
                 Limit = new FactWords(T(BatteryFactsStr.BatteryFacts_Said_Of, "whole", kept.Whole)) { AsIs = true },
-                SmallPicture = new FactRail(share),
-                Picture = new FactRail(share, ofNew, design > full ? (FactWords)T(BatteryFactsStr.BatteryFacts_Said_Lost, "capacity", WattHours(design - full)) : null),
                 Context = Said(ofNew, CyclesSaid),
-                ContextTall = Said(CyclesSaid),
             };
         }
 
@@ -489,7 +376,6 @@ internal static class BatteryFactRules
             {
                 Note = HealthSaid,
                 Context = Said(Holds(BatteryFactsStr.BatteryFacts_Said_Holds)),
-                Rows = Rows("health", "temperature"),
             };
 
         /// <summary>"holds 66.5 of 70.0 Wh", then what it holds alone.</summary>
@@ -502,14 +388,12 @@ internal static class BatteryFactRules
             ? Missing()
             : Of(FactFigure.Read(WattHours(design))) with
             {
-                ShortFigures = [FactFigure.Read(Whole(Str.Details_Units_WattHours, design / 1000.0))],
-                Dot = Bare(design / 1000.0),
+                ShortFigure = Whole(Str.Details_Units_WattHours, design / 1000.0),
                 Context = Said(
                     Measured?.FullCapacity is { } full
                         ? new FactWords(T(BatteryFactsStr.BatteryFacts_Said_NowHolds, "capacity", WattHours(full)), T(BatteryFactsStr.BatteryFacts_Said_Now, "capacity", WattHours(full)))
                         : null,
                     HealthSaid),
-                Rows = Rows("full", "health", "cycles"),
             };
 
         private FactCard Voltage()
@@ -519,21 +403,14 @@ internal static class BatteryFactRules
                 return Missing();
             }
 
-            var volts = millivolts / 1000.0;
             return Of(Figure(BatteryDetailRules.Volts(locale, millivolts), BatteryDetailRules.Volts(locale, 10_000))) with
             {
-                ShortFigures =
-                [
-                    FactFigure.Read(Strings.Format(locale, Str.Details_Units_Volts, ("value", LocaleFormat.Number(locale, volts, 1)))),
-                    FactFigure.Read(Whole(Str.Details_Units_Volts, volts)),
-                ],
-                Dot = Bare(volts),
+                ShortFigure = Whole(Str.Details_Units_Volts, millivolts / 1000.0),
                 Context = Said(
                     Percent is { } percent
                         ? Phrase(percent, All, p => T(BatteryFactsStr.BatteryFacts_Said_AtCharge, "percent", p), p => T(BatteryFactsStr.BatteryFacts_Said_AtPercent, "percent", p))
                         : null,
                     Power),
-                Rows = Rows("charge", "power", "temperature"),
             };
         }
 
@@ -541,24 +418,18 @@ internal static class BatteryFactRules
             ? Missing()
             : Of(FactFigure.Of(type)) with
             {
-                Kind = FigureKind.Text,
-                Glyph = Glyphs.Battery,
                 Context = Said(
                     read.Pack?.Manufacturer is { } maker
                         ? new FactWords(T(BatteryFactsStr.BatteryFacts_Said_MadeBy, "maker", maker), T(BatteryFactsStr.BatteryFacts_Said_By, "maker", maker))
                         : null,
                     NewSaid),
-                Rows = Rows("maker", "new", "cycles"),
             };
 
         private FactCard Maker() => read.Pack?.Manufacturer is not { } maker
             ? Missing()
             : Of(FactFigure.Of(maker)) with
             {
-                Kind = FigureKind.Text,
-                Glyph = Glyphs.Battery,
                 Context = Said(read.Pack?.Chemistry is { } type ? new FactWords(type) { AsIs = true } : null, NewSaid),
-                Rows = Rows("type", "new", "cycles"),
             };
     }
 }

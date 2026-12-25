@@ -7,8 +7,7 @@ Owning files: everything in this folder: `DriveKinds.cs`, `DriveFactRules.cs` (w
 the JSON context), `Samples/` (the sample PC's drives), `Preview/` (Debug renders: `--state local|filling|full|stick|network|disconnected|nomedia|missing|waiting`),
 `Localization/Locales/` (its own `DriveFactsStr`). Tests: `Tests/DriveMetricTests.cs`.
 
-- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself. The rows, causes
-  and pictures named below are not drawn.
+- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself.
 - **[S-11026]** *(Retired by [S-14670]: no card of picked facts.)*
 - **[S-14670]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `driveUsed` "Drive used", `driveFree` "Drive free", `driveCapacity` "Drive capacity", `driveFileSystem` "File system", `driveType` "Drive type", the family **Drive facts** under Devices & power
   (`AddFolderId.DriveFacts`). Each draws its fact of its drive (a Header widget over a group names the drive, [S-12481]); a
@@ -18,14 +17,13 @@ the JSON context), `Samples/` (the sample PC's drives), `Preview/` (Debug render
   item's ([S-14705]): one fill, never two over each other. A click on the card, Enter and the card menu's first line ("Open
   in File Explorer") open its drive (the system drive while none is chosen), as the Drive widget's ([S-2032], [S-14706],
   `MetricOpens.Drive`).
-- **[S-22300]** **What each says** is one record (`DriveFactRules.Of`) of the drive and the walk's others. Used and free are said of the whole ("419 of 931 GB");
-  a card too small for that leads with the share ("45%"), never with bytes alone, and says the bytes of the whole under it where a line is free. It stands under the drive's own name ("Free on System (C:)", then "Free on C:"), which on one line has the room before the other half; a drive without a name of
-  its own has its letter alone. The rail's ends say the share and the other half. Test `DriveMetricTests.S22300_`.
+- **[S-22300]** **What each says** is one record (`DriveFactRules.Of`) of the drive. Used and free are said of the whole ("419 of 931 GB");
+  a card too small for that leads with the share ("45%"), never with bytes alone, and says the bytes of the whole under it where a line is free. It stands under the drive's own name ("Free on System (C:)", then "Free on C:"), and a drive without a name of
+  its own has its letter alone. The pointer's words have the other half. A language that writes the percent sign first ("%45") keeps the amount as the figure, with no line under it. Test `DriveMetricTests.S22300_`.
 - **[S-22301]** Every amount on a card is said the one way of [S-22240]: beside the whole in the drive's unit ("0.04 of 1.8 TB"), alone in its own ("38 GB"). Test `DriveMetricTests.S22301_`.
 - **[S-22302]** From 70% used the figure and the bars take caution, from 90% critical, with "filling up" and "nearly full" ([S-21968], [S-4653]). Test `DriveMetricTests.S22302_`.
-- **[S-22303]** **Free (or used) on other drives**: a tall card lists the PC's other fixed disks, the fullest first, then by letter; sticks and shares are not listed.
-  Test `DriveMetricTests.S22303_`.
-- **[S-22304]** Size, file system and kind say their partner facts; the kind is Explorer's word, on a small card its short one ("Local", "USB"). A file system and a drive's own name keep their writing at the start of a line ("exFAT"). Before the
+- **[S-22303]** *(Retired 2026-12-25: the other drives are in no record, for no card lists them, [S-21966].)*
+- **[S-22304]** Size, file system and kind say their partner facts; the kind is Explorer's word. A file system and a drive's own name keep their writing at the start of a line ("exFAT"). Before the
   first walk every kind says "Reading…", a drive without a file system "Not reported". Test `DriveMetricTests.S22304_`.
 - **[S-22305]** Every kind is held to the shared check of the card's plan ([S-21974]) in every state, in English and German, and keeps the room of the whole
   drive in every amount and of 100% in every share ([S-21976]). Tests `DriveMetricTests.S22305_`.

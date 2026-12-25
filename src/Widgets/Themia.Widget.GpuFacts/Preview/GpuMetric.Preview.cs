@@ -3,7 +3,6 @@ using Themia.Core.Localization;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
-using Themia.Sdk.Readings;
 
 namespace Themia.Widget.GpuFacts;
 
@@ -20,8 +19,8 @@ internal sealed partial class GpuMetricPart
         new("reading", () => GpuCards.Unread(Strings.Current, key, Strings.Get(Strings.Current, Str.Facts_Reading))),
         new("notReported", () => Read(Sample with { Load = null, DedicatedUsed = null, SharedUsed = null, Sensors = default })),
         new("integrated", () => Read(Sample with { Name = "Intel(R) Iris(R) Xe Graphics", DedicatedUsed = null, DedicatedTotal = 0, SharedUsed = 3 * Gb, Sensors = default })),
-        new("several", () => GpuCards.Of(Strings.Current, key, Sample, several: true, Hour(3600))),
-        .. GpuCards.Loads(key) ? (IReadOnlyList<PreviewRead>)[new("starting", () => GpuCards.Of(Strings.Current, key, Sample, load: Hour(3)))] : [],
+        new("several", () => GpuCards.Of(Strings.Current, key, Sample, several: true)),
+        .. key is "temperature" or "fan" or "clock" ? (IReadOnlyList<PreviewRead>)[new("starting", () => Read(Sample))] : [],
         .. key switch
         {
             "dedicated" => (IReadOnlyList<PreviewRead>)
@@ -40,13 +39,5 @@ internal sealed partial class GpuMetricPart
         },
     ];
 
-    private FactCard Read(GpuDetail detail) => GpuCards.Of(Strings.Current, key, detail, load: Hour(3600));
-
-    /// <summary>The load after <paramref name="seconds"/>: slow waves.</summary>
-    private static MeterSpan Hour(int seconds)
-    {
-        var track = new MeterSpanTrack(MeterTiming.MaxSpanSeconds, 1);
-        track.Take([.. Enumerable.Range(1 - seconds, seconds).Select(t => 0.24 - (0.1 * Math.Cos(t / 300.0)))], seconds);
-        return track.Read();
-    }
+    private FactCard Read(GpuDetail detail) => GpuCards.Of(Strings.Current, key, detail);
 }

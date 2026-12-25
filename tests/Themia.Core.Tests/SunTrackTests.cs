@@ -1,43 +1,26 @@
 using Themia.Core.Astronomy;
-using Themia.Core.Localization;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>[S-22440] The day's track: what is light on the line from midnight to midnight, now, the own moment and the words.</summary>
+/// <summary>[S-22440] The day's track: what is light on the line from midnight to midnight, and now.</summary>
 public sealed class SunTrackTests
 {
-    private static readonly TimeOnly Now = new(10, 42), Rise = new(8, 11), Set = new(16, 38), Dawn = new(7, 35), Dusk = new(17, 14), Noon = new(12, 24);
+    private static readonly TimeOnly Now = new(10, 42), Rise = new(8, 11), Set = new(16, 38), Dawn = new(7, 35), Dusk = new(17, 14);
 
     private static double Share(int hour, int minute = 0) => ((hour * 60) + minute) / 1440.0;
-
-    private static FactTrack Winter((TimeOnly, string)? own = null) => SunTrack.Of(Locale.En, Now, new SunHours(Rise, Set), new SunHours(Dawn, Dusk), Noon, own);
 
     [Fact]
     public void S22440_twilight_lies_under_daylight_and_now_is_the_one_dot()
     {
-        var track = Winter((Set, "Sunset"));
+        var track = SunTrack.Of(Now, new SunHours(Rise, Set), new SunHours(Dawn, Dusk));
 
         Assert.Equal(
             [new FactStretch(Share(7, 35), Share(17, 14), ColourRole.Sun, Faint: true), new FactStretch(Share(8, 11), Share(16, 38), ColourRole.Sun)],
             track.Stretches);
         Assert.Equal(Share(10, 42), track.Now);
-        Assert.Equal(new FactStop(Share(16, 38), "Sunset"), track.Own);
-    }
-
-    [Fact]
-    public void S22440_the_own_moment_is_named_once_and_the_rest_the_more_telling_first()
-    {
-        Assert.Equal(["Sunrise", "Midnight", "Midnight", "Noon"], Winter((Set, "Sunset")).Labels.Select(l => l.Label));
-        Assert.Equal(["Sunrise", "Sunset", "Midnight", "Midnight"], Winter((Noon, "Solar noon")).Labels.Select(l => l.Label));
-        Assert.Equal(["Sunrise", "Sunset", "Midnight", "Midnight", "Noon"], Winter((Dusk, "Dusk")).Labels.Select(l => l.Label));
-
-        // A length has no moment of its own: no mark, only names.
-        var length = Winter();
-        Assert.Null(length.Own);
-        Assert.Equal(["Rise", "Set", "Midnight", "Midnight", "Noon"], length.Labels.Select(l => l.Label));
     }
 
     [Theory]
@@ -49,28 +32,26 @@ public sealed class SunTrackTests
         var noon = new DateTimeOffset(2026, light ? 6 : 12, 21, 12, 0, 0, TimeSpan.Zero);
         var sun = SunHours.Of(SolarPosition.TimesFor(noon, 78.2, 15.6), TimeZoneInfo.Utc);
         var twilight = SunHours.Of(SolarPosition.CivilTwilightFor(noon, 78.2, 15.6), TimeZoneInfo.Utc);
-        var track = SunTrack.Of(Locale.En, Now, sun, twilight, Noon);
+        var track = SunTrack.Of(Now, sun, twilight);
 
         Assert.True(sun.From is null && sun.To is null);
         Assert.Equal(light, sun.Always);
         Assert.Equal(
             light ? [new FactStretch(0, 1, ColourRole.Sun, Faint: true), new FactStretch(0, 1, ColourRole.Sun)] : Array.Empty<FactStretch>(),
             track.Stretches);
-        Assert.Null(track.Own);
-        Assert.Equal(["Midnight", "Midnight", "Noon"], track.Labels.Select(l => l.Label));
     }
 
     [Fact]
     public void S22440_a_polar_night_with_twilight_shows_the_twilight_alone()
         => Assert.Equal(
             [new FactStretch(Share(10), Share(13), ColourRole.Sun, Faint: true)],
-            SunTrack.Of(Locale.En, Now, default, new SunHours(new TimeOnly(10, 0), new TimeOnly(13, 0))).Stretches);
+            SunTrack.Of(Now, default, new SunHours(new TimeOnly(10, 0), new TimeOnly(13, 0))).Stretches);
 
     [Fact]
     public void S22440_a_day_with_one_end_only_reaches_midnight()
     {
-        Assert.Equal([new FactStretch(Share(2), 1, ColourRole.Sun)], SunTrack.Of(Locale.En, Now, new SunHours(new TimeOnly(2, 0), null)).Stretches);
-        Assert.Equal([new FactStretch(0, Share(23), ColourRole.Sun)], SunTrack.Of(Locale.En, Now, new SunHours(null, new TimeOnly(23, 0))).Stretches);
+        Assert.Equal([new FactStretch(Share(2), 1, ColourRole.Sun)], SunTrack.Of(Now, new SunHours(new TimeOnly(2, 0), null)).Stretches);
+        Assert.Equal([new FactStretch(0, Share(23), ColourRole.Sun)], SunTrack.Of(Now, new SunHours(null, new TimeOnly(23, 0))).Stretches);
     }
 
     [Fact]
@@ -79,7 +60,7 @@ public sealed class SunTrackTests
         // A far north June, and a place read on another zone's clock.
         foreach (var (rise, set) in new[] { (new TimeOnly(2, 50), new TimeOnly(0, 20)), (new TimeOnly(16, 0), new TimeOnly(4, 30)) })
         {
-            var track = SunTrack.Of(Locale.En, Now, new SunHours(rise, set));
+            var track = SunTrack.Of(Now, new SunHours(rise, set));
             Assert.Equal(
                 [new FactStretch(0, Share(set.Hour, set.Minute), ColourRole.Sun), new FactStretch(Share(rise.Hour, rise.Minute), 1, ColourRole.Sun)],
                 track.Stretches);
@@ -93,13 +74,5 @@ public sealed class SunTrackTests
         var (here, there) = (SunHours.Of(times, TimeZoneInfo.Utc), SunHours.Of(times, TimeZoneInfo.CreateCustomTimeZone("+10", TimeSpan.FromHours(10), null, null)));
         Assert.Equal(here.From!.Value.AddHours(10), there.From!.Value);
         Assert.True(here.From < here.To && there.From > there.To);
-    }
-
-    [Fact]
-    public void S22440_the_words_hold_no_time_so_a_12_and_a_24_hour_clock_draw_the_same()
-    {
-        var german = SunTrack.Of(Locale.De, Now, new SunHours(Rise, Set), new SunHours(Dawn, Dusk), Noon);
-        Assert.All(german.Labels, l => Assert.DoesNotContain(l.Label, char.IsDigit));
-        Assert.Equal(Winter().Labels.Select(l => l.At), german.Labels.Select(l => l.At));
     }
 }

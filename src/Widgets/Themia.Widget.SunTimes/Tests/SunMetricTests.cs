@@ -35,13 +35,13 @@ public sealed class SunMetricTests
         => Assert.All(new[] { SunTimeKind.Sunrise, SunTimeKind.Sunset }, k => Assert.Equal("light all day", Assert.Single(SunTimeRules.Card(k, Noon, 78.2, 15.6, Zone).Off!).Ways[0]));
 
     [Fact]
-    public void S22445_every_time_holds_in_every_box_and_only_daylight_has_a_year()
+    public void S22445_every_time_holds_in_every_box_and_none_has_a_graph_beside_its_picture()
     {
         foreach (var kind in Enum.GetValues<SunTimeKind>())
         {
-            var card = SunTimeRules.Card(kind, Noon, 47.37, 8.54, Zone, year: true);
+            var card = SunTimeRules.Card(kind, Noon, 47.37, 8.54, Zone);
             MeterWalk.Holds(card);
-            Assert.Equal(kind == SunTimeKind.Daylight, card.Graph is not null);
+            Assert.Equal((true, true), (card.Picture is not null, card.Graph is null));
         }
     }
 

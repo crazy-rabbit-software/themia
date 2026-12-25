@@ -17,23 +17,23 @@ public sealed class FactSegmentsTests
         for (var tenth = 0; tenth <= 5200; tenth++)
         {
             var value = tenth / 10.0;
-            var uv = FactSegments.Uv(En, value);
-            Assert.Equal(FactLevels.Uv(En, value).Word, uv.Words[uv.Now]);
+            Assert.Equal(FactLevels.UvWords(En).ToList().IndexOf(FactLevels.Uv(En, value).Word!), Lit(FactSegments.Uv(value)));
             foreach (var scale in new[] { AirQualityScale.European, AirQualityScale.Us })
             {
-                var air = FactSegments.Air(En, scale, value);
-                Assert.Equal(FactLevels.Air(En, scale, value).Word, air.Words[air.Now]);
+                Assert.Equal(FactLevels.AirWords(En, scale).ToList().IndexOf(FactLevels.Air(En, scale, value).Word!), Lit(FactSegments.Air(scale, value), edgeIsTheLower: true));
             }
 
             foreach (var type in Enum.GetValues<PollenType>())
             {
-                var pollen = FactSegments.Pollen(En, type, value);
-                Assert.Equal(FactLevels.Pollen(En, type, value).Word, pollen.Words[pollen.Now]);
-                Assert.Equal(value < 1, pollen.Quiet);
+                Assert.Equal(Math.Max((int)AirQualityRules.Level(type, value) - 1, 0), Lit(FactSegments.Pollen(type, value)));
             }
         }
 
-        Assert.Equal((5, 6, 6, 4), (FactSegments.Uv(En, 0).Words.Count, FactSegments.Air(En, AirQualityScale.European, 0).Words.Count,
-            FactSegments.Air(En, AirQualityScale.Us, 0).Words.Count, FactSegments.Pollen(En, PollenType.Grass, 0).Words.Count));
+        Assert.Equal((5, 6, 6, 3), (FactSegments.Uv(0).Regions.Count, FactSegments.Air(AirQualityScale.European, 0).Regions.Count,
+            FactSegments.Air(AirQualityScale.Us, 0).Regions.Count, FactSegments.Pollen(PollenType.Grass, 0).Regions.Count));
     }
+
+    /// <summary>The step the value stands in. An edge is the step's that begins there, but the air's, whose boundary is in the better band ([S-5104]).</summary>
+    private static int Lit(FactSteps steps, bool edgeIsTheLower = false)
+        => Math.Max(steps.Regions.ToList().FindLastIndex(r => edgeIsTheLower ? r.From < steps.At - 1e-9 : r.From <= steps.At + 1e-9), 0);
 }

@@ -137,7 +137,7 @@ public sealed class MeterPicturesTests
     [Fact]
     public void S22958_a_course_fills_its_card_but_for_shares_and_next_to_nothing()
     {
-        static FactCourse Course(double most) => new([.. Enumerable.Range(0, 24).Select(i => most * i / 23)], 0, 100) { Now = "Now" };
+        static FactCourse Course(double most) => new([.. Enumerable.Range(0, 24).Select(i => most * i / 23)], 0, 100);
         Assert.Equal((60, 25, 100), (FactMeter.Columns(Course(60)).High, FactMeter.Columns(Course(3)).High, FactMeter.Columns(Course(60) with { Share = true }).High));
     }
 }

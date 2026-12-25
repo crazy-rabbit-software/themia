@@ -19,7 +19,6 @@
     "memoryFacts.noPageFile",
     "memoryFacts.freed",
     "memoryFacts.freedShort",
-    "memoryFacts.used",
     "memoryFacts.free",
     "memoryFacts.onDisk",
     "memoryFacts.onDiskShort",
@@ -33,15 +32,13 @@
     "memoryFacts.tag.pagedPool",
     "memoryFacts.tag.nonPagedPool",
     "memoryFacts.tag.pageFile",
-    "memoryFacts.usingMost",
     "memoryFacts.reusable",
     "memoryFacts.noPageFileShort",
     "memoryFacts.promised",
     "memoryFacts.promisedShort",
     "memoryFacts.staysInMemoryShort",
     "memoryFacts.low",
-    "memoryFacts.full",
-    "memoryFacts.ofMemory"
+    "memoryFacts.full"
   ],
   "memoryFacts.memoryAvailable.label": "Memory available",
   "memoryFacts.memoryAvailable.desc": "How much memory is free to use",
@@ -62,7 +59,6 @@
   "memoryFacts.noPageFile": "Windows keeps no page file",
   "memoryFacts.freed": "freed when a program needs it",
   "memoryFacts.freedShort": "freed when needed",
-  "memoryFacts.used": "{percent} used",
   "memoryFacts.free": "{amount} free",
   "memoryFacts.onDisk": "memory moved to disk",
   "memoryFacts.onDiskShort": "on disk",
@@ -76,13 +72,11 @@
   "memoryFacts.tag.pagedPool": "Paged",
   "memoryFacts.tag.nonPagedPool": "Non-paged",
   "memoryFacts.tag.pageFile": "Page",
-  "memoryFacts.usingMost": "Using the most memory",
   "memoryFacts.reusable": "reusable",
   "memoryFacts.noPageFileShort": "no page file",
   "memoryFacts.promised": "promised to programs",
   "memoryFacts.promisedShort": "for programs",
   "memoryFacts.staysInMemoryShort": "in memory",
   "memoryFacts.low": "Low",
-  "memoryFacts.full": "Full",
-  "memoryFacts.ofMemory": "{percent} of memory"
+  "memoryFacts.full": "Full"
 }

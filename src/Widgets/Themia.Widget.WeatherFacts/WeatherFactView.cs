@@ -119,6 +119,6 @@ internal sealed partial class WeatherFactView : MetricView
     }
 
     private FactCard Unread(FetchStatus status)
-        => FactCard.Unread(Kind.Class, WeatherFactCards.Names(_fact, Strings.Current), WeatherFactCards.Tags(_fact, Strings.Current),
+        => FactCard.Unread(WeatherFactCards.Names(_fact, Strings.Current), WeatherFactCards.Tags(_fact, Strings.Current),
             OnlineParts.Caption(status) is { Length: > 0 } why ? [why] : []) with { Where = _config.PlaceLabel };
 }

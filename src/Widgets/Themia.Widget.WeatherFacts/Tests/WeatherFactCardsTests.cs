@@ -99,8 +99,6 @@ public sealed class WeatherFactCardsTests
 
     private static IReadOnlyList<string> Said(FactCard card) => [.. card.Context.Select(w => Plain(w.Ways[0]))];
 
-    private static IReadOnlyList<string> Rows(FactCard card) => [.. card.Rows.Select(r => Plain($"{r.Row.Name}: {r.Row.Values[0].Text}"))];
-
     private static string Figure(FactCard card) => Plain(card.Figures[0].Text);
 
     // ---- each kind on the sample day -----------------------------------------------------------------------------------
@@ -109,30 +107,25 @@ public sealed class WeatherFactCardsTests
     public void S22362_the_temperature_says_how_it_feels_the_sky_and_where_it_goes()
     {
         var card = Full(WeatherFactKind.Temperature);
-        Assert.Equal(("9 °C", "9°", "Feels 8°"), (Figure(card), card.Dot!.Text, Longest(card.Note)));
+        Assert.Equal(("9 °C", "9°", "Feels 8°"), (Figure(card), card.ShortFigure, Longest(card.Note)));
         Assert.Equal(["overcast", "up to 13° at 3 PM"], Said(card));
-        Assert.Equal(["Tonight: Down to 5° at 6 AM", "Tomorrow: Overcast 12° 5°", "Friday: Mainly clear 13° 4°"], Rows(card).Take(3));
         var course = Assert.IsType<FactCourse>(card.Graph);
         Assert.Equal((0d, 20d, 9.4), (course.Low, course.High, course.Values[1]));
-        Assert.Equal(["13°", "5°"], course.Peaks.Select(p => p.Label));
     }
 
     [Fact]
-    public void S22362_past_the_high_it_says_the_low_and_the_night_is_no_row_of_the_same()
+    public void S22362_past_the_high_it_says_the_low()
     {
         var card = Card(WeatherFactKind.Temperature, Sky(Reading with { Temperature = 12 }, Hours(), Now.AddHours(7)));
         Assert.Equal(["overcast", "down to 5° by 6 AM"], Said(card));
-        Assert.DoesNotContain(Rows(card), r => r.StartsWith("Tonight", StringComparison.Ordinal));
     }
 
     [Fact]
-    public void S22362_what_it_feels_like_says_the_air_and_the_facts_that_make_it()
+    public void S22362_what_it_feels_like_says_the_air()
     {
         var card = Full(WeatherFactKind.FeelsLike);
         Assert.Equal(("8 °C", "Air 9°"), (Figure(card), Longest(card.Note)));
         Assert.Equal(["up to 11° at 3 PM"], Said(card));
-        Assert.Equal(["Tonight: Down to 3° at 6 AM", "Wind: 14 km/h", "Humidity: 84%", "Tomorrow: Up to 10° at 3 PM"], Rows(card));
-        Assert.Equal(["Feels 11°", "Air 13°"], ((FactCourse)card.Graph!).Peaks.Select(p => p.Label));
     }
 
     [Fact]
@@ -141,7 +134,6 @@ public sealed class WeatherFactCardsTests
         var card = Full(WeatherFactKind.Humidity);
         Assert.Equal(("84%", "Dew point 7°"), (Figure(card), Longest(card.Note)));
         Assert.Equal(["down to 76% by 2 PM"], Said(card));
-        Assert.Equal(["Tonight: Up to 94% at 5 AM", "Tomorrow: 78% to 94%"], Rows(card));
     }
 
     [Theory]
@@ -161,12 +153,9 @@ public sealed class WeatherFactCardsTests
     public void S22363_the_high_and_low_say_now_and_how_tomorrow_differs()
     {
         var card = Full(WeatherFactKind.Today);
-        Assert.Equal((FigureKind.Pair, "13° 6°", "Now 9°"), (card.Kind, Figure(card), Longest(card.Note)));
+        Assert.Equal(("13° 6°", "Now 9°"), (Figure(card), Longest(card.Note)));
         Assert.Equal(["tomorrow 1° colder, 12° 5°"], Said(card));
         Assert.Equal(["tomorrow 1° colder, 12° 5°", "tomorrow 12° 5°", "Thu 12° 5°"], card.Context[0].Ways);
-        Assert.Equal(6, card.Rows.Count);
-        Assert.Equal((0d, 1d), (card.Rows.Min(r => r.Range!.From), card.Rows.Max(r => r.Range!.To)));
-        Assert.Equal([null, null, null, null, "85%", null], card.Rows.Select(r => r.Range!.Chance));
         Assert.Null(card.Graph);
 
         var same = Reading with { Days = [Reading.Days[0], Reading.Days[1] with { High = 13.2 }] };
@@ -174,16 +163,14 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
-    public void S22364_the_wind_says_its_strength_where_from_and_when_it_is_strongest()
+    public void S22364_the_wind_says_its_strength_and_where_from()
     {
         var card = Full(WeatherFactKind.Wind);
         Assert.Equal(("14 km/h", "Light"), (Figure(card), card.Level!.Word));
 
         // Where it comes from is no part of a small figure: the next larger card has no room to say it.
-        Assert.Empty(card.ShortFigures);
+        Assert.Null(card.ShortFigure);
         Assert.Equal(["from the southwest", "gusts 29"], Said(card));
-        Assert.Equal(["Strongest: 20 km/h at 3 PM", "Turning: West by noon", "Tomorrow: Up to 15 km/h"], Rows(card).Take(3));
-        Assert.Equal(["Wind 20", "Gusts 41"], ((FactCourse)card.Graph!).Peaks.Select(p => p.Label));
     }
 
     [Fact]
@@ -202,7 +189,6 @@ public sealed class WeatherFactCardsTests
         var card = Full(WeatherFactKind.Gusts);
         Assert.Equal(("29 km/h", "up to 41 at 3 PM"), (Figure(card), Longest(card.Note)));
         Assert.Equal(["twice the wind of 14 km/h"], Said(card));
-        Assert.Equal(["Calmer: 17 km/h by 9 AM", "Direction: Southwest", "Tomorrow: Up to 29 km/h"], Rows(card));
         Assert.Equal(["three times the wind of 10 km/h"], Said(Card(WeatherFactKind.Gusts, Sky(Reading with { WindKilometresPerHour = 10 }))));
         Assert.Equal(["wind 25 km/h"], Said(Card(WeatherFactKind.Gusts, Sky(Reading with { WindKilometresPerHour = 25 }))));
         Assert.Equal("Wind SW", Longest(Card(WeatherFactKind.Gusts, Sky()).Note));
@@ -212,14 +198,12 @@ public sealed class WeatherFactCardsTests
     public void S22366_the_pressure_says_which_way_it_goes_and_to_where()
     {
         var card = Full(WeatherFactKind.Pressure);
-        Assert.Equal(("1012 hPa", "1012 ↓", "↓", "Low 1008"), (Figure(card), card.ShortFigures[0].Text, card.Dot!.Text, Longest(card.Note)));
+        Assert.Equal(("1012 hPa", "1012 ↓", "Low 1008"), (Figure(card), card.ShortFigure, Longest(card.Note)));
         Assert.Equal(["falling until midnight, then rising"], Said(card));
-        Assert.Equal(["In 3 hours: −1 hPa", "Tomorrow: Rising to 1015 hPa"], Rows(card));
-        Assert.Equal((1000d, 1020d, "Normal 1013"), (((FactCourse)card.Graph!).Low, ((FactCourse)card.Graph!).High, ((FactCourse)card.Graph!).Limit!.Value.Label));
+        Assert.Equal((1000d, 1020d), (((FactCourse)card.Graph!).Low, ((FactCourse)card.Graph!).High));
 
         var steady = Card(WeatherFactKind.Pressure, Sky(hours: Hours(change: (_, h) => h with { Pressure = 1012 })));
-        Assert.Equal(("=", "Steady"), (steady.Dot!.Text, Longest(steady.Note)));
-        Assert.Equal(["Tomorrow: Steady at 1012 hPa"], Rows(steady));
+        Assert.Equal(("1012 =", "Steady"), (steady.ShortFigure, Longest(steady.Note)));
         Assert.Equal(["normal is 1013"], Said(Card(WeatherFactKind.Pressure, Sky())));
     }
 
@@ -229,9 +213,8 @@ public sealed class WeatherFactCardsTests
         var card = Full(WeatherFactKind.Precipitation);
         Assert.Equal(("Rain today", "75%", "Light"), (card.Names[0], Figure(card), card.Level!.Word));
         Assert.Equal(["11 AM to 1 PM", "2.6 mm"], Said(card));
-        Assert.Equal(["After that: Dry until Monday", "Tomorrow: 0.2 mm, 25% chance", "Friday: 8%"], Rows(card).Take(3));
         var course = Assert.IsType<FactCourse>(card.Graph);
-        Assert.Equal((50d, "75%"), (course.Likely, course.Peaks[0].Label));
+        Assert.Equal(50d, course.Likely);
 
         // The hour stamped noon is the one from eleven: a bar after now.
         Assert.Equal((15d, 75d, 75d, 15d), (course.Values[1], course.Values[2], course.Values[3], course.Values[4]));
@@ -269,18 +252,16 @@ public sealed class WeatherFactCardsTests
     {
         var card = Card(WeatherFactKind.Precipitation, Sky(hours: Hours(count: 5)));
         Assert.Equal("from 11 AM", Said(card)[0]);
-        Assert.DoesNotContain(Rows(card), r => r.StartsWith("After that", StringComparison.Ordinal));
     }
 
     [Fact]
     public void S22368_the_uv_index_is_its_number_with_its_word_in_the_line_and_its_step()
     {
         var card = Full(WeatherFactKind.Uv);
-        Assert.Equal((FigureKind.Number, "1"), (card.Kind, Figure(card)));
+        Assert.Equal("1", Figure(card));
         Assert.Equal("Low", card.Level!.Word);
-        Assert.Equal(0, Assert.IsType<FactSteps>(card.SmallPicture).Now);
+        Assert.Equal(1 / 12.0, Assert.IsType<FactSteps>(card.Picture).At, 6);
         Assert.Equal(["no protection needed", "up to 2 at 1 PM"], Said(card));
-        Assert.Equal(["Highest today: 2 at 1 PM", "Tomorrow: Low, up to 2", "Friday: Moderate, up to 3"], Rows(card).Take(3));
         Assert.Equal(["no protection needed", "up to 2 today"], Said(Card(WeatherFactKind.Uv, Sky())));
     }
 
@@ -310,7 +291,6 @@ public sealed class WeatherFactCardsTests
         Assert.Equal(["overcast until Friday, then mainly clear"], Said(card));
         Assert.Null(card.Note);
         Assert.Null(card.Graph);
-        Assert.Equal(6, card.Rows.Count(r => r.Lead is FactGlyphLead));
 
         IReadOnlyList<ForecastDay> Alike(int count) => [.. Enumerable.Range(0, count).Select(i => Day(i, 3, 1, 2, 0, 0, 0, 0))];
         Assert.Equal(["overcast all week"], Said(Card(WeatherFactKind.CloudCover, Sky(Reading with { Days = Alike(7) }))));
@@ -331,7 +311,7 @@ public sealed class WeatherFactCardsTests
         MeterWalk.Holds(Card(fact, Sky()));
         MeterWalk.Holds(Card(fact, Sky(storm, Hours())));
         MeterWalk.Holds(Card(fact, Sky(hours: Hours()) with { Stale = new TimeOnly(8, 12) }));
-        MeterWalk.Holds(FactCard.Unread(FactClass.Live, WeatherFactCards.Names(fact, Locale.En), WeatherFactCards.Tags(fact, Locale.En), "No connection"));
+        MeterWalk.Holds(FactCard.Unread(WeatherFactCards.Names(fact, Locale.En), WeatherFactCards.Tags(fact, Locale.En), "No connection"));
     }
 
     [Theory]
@@ -344,7 +324,6 @@ public sealed class WeatherFactCardsTests
         // One hour held: no turn is known, no graph is drawn.
         var one = Card(fact, Sky(hours: Hours(count: 3)));
         Assert.DoesNotContain(Said(one), w => w.Contains("up to", StringComparison.Ordinal) && !w.Contains("today", StringComparison.Ordinal));
-        Assert.DoesNotContain(Rows(one), r => r.StartsWith("Tonight", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -359,27 +338,17 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
-    public void S22361_a_week_has_no_hole_where_the_sentence_says_a_day_s_words()
-    {
-        foreach (var fact in new[] { WeatherFactKind.Temperature, WeatherFactKind.Wind, WeatherFactKind.Precipitation, WeatherFactKind.Uv, WeatherFactKind.CloudCover })
-        {
-            var days = Full(fact).Rows.Where(r => r.Row.Name is "Tomorrow" or "Friday" or "Saturday" or "Sunday" or "Monday" or "Tuesday").ToList();
-            Assert.Equal(6, days.Count);
-        }
-    }
-
-    [Fact]
     public void S22361_a_card_keeps_its_graph_s_place_until_the_hours_are_here()
     {
         foreach (var fact in Kinds)
         {
             var (before, after) = (Card(fact, Sky()), Full(fact));
-            Assert.Equal(after.Graph is null ? FactAwaits.None : FactAwaits.Graph, before.Awaits);
-            Assert.Equal(FactAwaits.None, after.Awaits);
-            Assert.Equal(FactAwaits.None, Card(fact, Sky() with { Day = WeatherFactRules.TakesDay(fact) ? 2 : 0, Hours = Hours() }).Awaits);
+            Assert.Equal(after.Graph is not null, before.AwaitsGraph);
+            Assert.False(after.AwaitsGraph);
+            Assert.False(Card(fact, Sky() with { Day = WeatherFactRules.TakesDay(fact) ? 2 : 0, Hours = Hours() }).AwaitsGraph);
         }
 
-        Assert.Equal(FactAwaits.None, Card(WeatherFactKind.Uv, Sky() with { Day = 2 }).Awaits);
+        Assert.False(Card(WeatherFactKind.Uv, Sky() with { Day = 2 }).AwaitsGraph);
     }
 
     [Fact]
@@ -387,7 +356,6 @@ public sealed class WeatherFactCardsTests
     {
         var card = Card(WeatherFactKind.Today, Sky(now: Now.AddDays(1)) with { ReadAt = Now });
         Assert.Equal("12° 5°", Figure(card));
-        Assert.Equal("Tomorrow", card.Rows[0].Row.Name);
     }
 
     [Fact]
@@ -417,7 +385,6 @@ public sealed class WeatherFactCardsTests
             Assert.EndsWith(", Friday", card.Names[0], StringComparison.Ordinal);
             Assert.Null(card.Note);
             Assert.Null(card.Graph);
-            Assert.All(card.Rows.Take(1), r => Assert.Equal("Saturday", r.Row.Name));
             MeterWalk.Holds(card);
             Assert.Null(WeatherFactCards.Of(fact, Sky() with { Day = 9 }));
         }
@@ -470,13 +437,12 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
-    public void S22372_a_day_ahead_is_that_day_s_time_and_those_after_it()
+    public void S22372_a_day_ahead_is_that_day_s_time()
     {
         var later = Reading with { Days = [.. Reading.Days.Select((d, i) => d with { Sunset = new TimeOnly(16, 38 + i) })] };
         var card = Card(WeatherFactKind.Sunset, Sky(later) with { Day = 2, Spot = (47.37, 8.54) });
         Assert.Equal(("Sunset, Friday", "4:40 PM"), (card.Names[0], Figure(card)));
         Assert.Null(card.Note);
-        Assert.Equal("Saturday: 4:41 PM", Rows(card)[0]);
 
         MeterWalk.Holds(card);
     }
@@ -563,32 +529,10 @@ public sealed class WeatherFactCardsTests
     }
 
     [Fact]
-    public void S22373_a_week_s_days_stand_together_or_not_at_all()
-    {
-        foreach (var fact in new[] { WeatherFactKind.CloudCover, WeatherFactKind.Precipitation })
-        {
-            var rows = Full(fact).Rows.Where(r => r.HeldNames.Count > 0).ToList();
-            Assert.Single(rows.Select(r => r.Held).Distinct());
-            Assert.All(rows, r => Assert.True(HeroFit.Ems(r.Held!) >= HeroFit.Ems(r.Row.Values[^1].Text) - 1e-9, $"{fact}: {r.Row.Values[^1].Text} is wider than {r.Held}"));
-        }
-    }
-
-    [Fact]
     public void S22373_a_day_ahead_s_time_has_the_room_of_the_clock_s_widest()
     {
         CurrentWeather Sets(TimeOnly at) => Reading with { Days = [.. Reading.Days.Select(d => d with { Sunset = at })] };
         string Timed(string text) => Regex.Replace(Plain(text), @"\d+:\d\d [AP]M|\d+:\d\d", "@");
         MeterWalk.Same(Card(WeatherFactKind.Sunset, Sky(Sets(new TimeOnly(16, 38))) with { Day = 2 }), Card(WeatherFactKind.Sunset, Sky(Sets(new TimeOnly(22, 48))) with { Day = 2 }), Timed);
-    }
-
-    [Fact]
-    public void S22373_a_name_with_a_day_in_it_has_the_room_of_the_widest_day()
-    {
-        // The day after tomorrow of a Wednesday is a Friday, of a Monday a Wednesday.
-        WeatherFactSky From(int later) => Sky(Reading with { Days = [.. Reading.Days.Select(d => d with { Day = d.Day.AddDays(later) })] }, now: Now.AddDays(later)) with { Day = 2 };
-        foreach (var fact in new[] { WeatherFactKind.Today, WeatherFactKind.Wind, WeatherFactKind.Precipitation, WeatherFactKind.Uv })
-        {
-            Assert.All([Card(fact, From(0)), Card(fact, From(5))], card => Assert.Equal([HeldTime.Weekday(Locale.En), HeldTime.Weekday(Locale.En, NameWidth.Short)], card.Rows[0].HeldNames));
-        }
     }
 }

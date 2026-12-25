@@ -68,25 +68,6 @@ public sealed record WeatherFactSky(CurrentWeather Reading, WeatherHours? Hours,
         return hours.Count >= 20 ? hours : [];
     }
 
-    /// <summary>The figures of tomorrow's hours; none where not nearly all of them are held.</summary>
-    public IReadOnlyList<HourValue> Tomorrow(Func<WeatherHour, double?> value)
-    {
-        var tomorrow = Today.AddDays(1);
-        List<HourValue> hours = [.. Ahead(value).Where(h => DateOnly.FromDateTime(h.At.DateTime) == tomorrow && double.IsFinite(h.Value))];
-        return hours.Count >= 20 ? hours : [];
-    }
-
-    /// <summary>The figures of the coming night, or of the one under way: 6 PM to 8 AM; none where not nearly all of them are held.</summary>
-    public IReadOnlyList<HourValue> Night(Func<WeatherHour, double?> value)
-    {
-        const int Dusk = 18, Dawn = 8;
-        var today = Today.ToDateTime(TimeOnly.MinValue);
-        var early = Local.Hour < Dawn;
-        var (from, to) = early ? (Local, today.AddHours(Dawn)) : (today.AddHours(Dusk), today.AddHours(24 + Dawn));
-        List<HourValue> hours = [.. Ahead(value).Where(h => h.At.DateTime >= from && h.At.DateTime <= to && double.IsFinite(h.Value))];
-        return hours.Count > 0 && hours[^1].At.DateTime >= to.AddHours(-2) ? hours : [];
-    }
-
     /// <summary>A temperature of the hours (°C) in the reading's scale.</summary>
     public double? Degrees(double? celsius) => WeatherWords.In(Unit, celsius);
 

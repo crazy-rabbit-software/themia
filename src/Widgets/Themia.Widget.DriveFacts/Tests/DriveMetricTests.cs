@@ -8,6 +8,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Tests;
 using Xunit;
@@ -30,7 +31,7 @@ public sealed class DriveMetricTests
         NoDisc = new("F:\\", VolumeKind.Optical, DriveState.NoMedia),
         Lost = new("Z:\\", VolumeKind.Network, DriveState.Disconnected, Share: @"\\nas\media");
 
-    private static FactCard Card(DriveEntry drive, string key) => DriveFactRules.Of(Locale.En, DriveKinds.Of(key), drive, [C, D, E, G]);
+    private static FactCard Card(DriveEntry drive, string key) => DriveFactRules.Of(Locale.En, DriveKinds.Of(key), drive);
 
     private static string Said(IEnumerable<FactWords> words) => string.Join(" · ", words.Select(w => w.Ways[0]));
 
@@ -58,11 +59,10 @@ public sealed class DriveMetricTests
         var free = Card(C, "free");
         Assert.Equal(["Free on System (C:)", "Free on C:"], free.Names);
         Assert.Equal(["419 of 931 GB", "45%"], free.Figures.Select(f => f.Text));
-        Assert.Equal(("419 of 931 GB", "45"), (free.Limit!.Ways[0], free.Dot!.Text));
-        Assert.Equal(("45% free", "512 GB used"), (((FactRail)free.Picture!).Left!.Ways[0], ((FactRail)free.Picture!).Right!.Ways[0]));
+        Assert.Equal(("419 of 931 GB", "512 GB used · NTFS"), (free.Limit!.Ways[0], Said(free.Context)));
 
         var used = Card(C, "used");
-        Assert.Equal(("512 of 931 GB", 0.55), (used.Figures[0].Text, Math.Round(((FactRail)used.Picture!).To, 2)));
+        Assert.Equal(("512 of 931 GB", 0.55), (used.Figures[0].Text, Math.Round(used.Share!.Value, 2)));
 
         // A name every drive of its kind has is not worth the room.
         Assert.Equal(["Free on G:"], Card(G, "free").Names);
@@ -73,13 +73,13 @@ public sealed class DriveMetricTests
     public void S22301_every_amount_is_in_the_drives_unit_unless_it_would_read_as_nothing()
     {
         Assert.Equal(["1.1 of 1.8 TB", "59%"], Card(D, "free").Figures.Select(f => f.Text));
-        Assert.Equal("763 GB used", ((FactRail)Card(D with { Free = 1100 * Gb }, "free").Picture!).Right!.Ways[0]);
+        Assert.Equal("763 GB used", Card(D with { Free = 1100 * Gb }, "free").Context[0].Ways[0]);
 
         // 38 GB free of 1.8 TB: beside the whole in its unit, alone in its own.
         var low = Card(D with { Free = 38 * Gb }, "free");
         Assert.Equal(["0.04 of 1.8 TB", "2%"], low.Figures.Select(f => f.Text));
-        Assert.Equal("Free 38 GB", string.Join(' ', Card(D with { Free = 38 * Gb }, "capacity").Rows.Select(r => $"{r.Row.Name} {r.Row.Values[0].Text}").Take(1)));
-        Assert.Equal("1.8 TB used", ((FactRail)low.Picture!).Right!.Ways[0]);
+        Assert.Equal("38 GB free", Card(D with { Free = 38 * Gb }, "capacity").Context[0].Ways[0]);
+        Assert.Equal("1.8 TB used", low.Context[0].Ways[0]);
         Assert.Equal("0 of 1.8 TB", Card(D with { Free = 0 }, "free").Figures[0].Text);
     }
 
@@ -89,16 +89,6 @@ public sealed class DriveMetricTests
         Assert.Null(Card(C, "free").Level);
         Assert.Equal(ColourRole.Caution, Card(C with { Free = 205 * Gb }, "used").Level!.Colour);
         Assert.Equal(ColourRole.Critical, Card(C with { Free = 38 * Gb }, "free").Level!.Colour);
-    }
-
-    [Fact]
-    public void S22303_the_other_disks_come_fullest_first_without_sticks()
-    {
-        var others = Card(C, "free").Causes!;
-        Assert.Equal("Free on other drives", others.Title);
-        Assert.Equal(["Local Disk (G:)", "Data (D:)"], others.Rows.Select(r => r.Row.Name));
-        Assert.Equal("1.1 of 1.8 TB", string.Concat(others.Rows[1].Row.Values.Select(v => v.Text)));
-        Assert.Null(DriveFactRules.Of(Locale.En, DriveKinds.Of("free"), C, [C, E]).Causes);
     }
 
     [Fact]
@@ -120,9 +110,17 @@ public sealed class DriveMetricTests
         Assert.Equal(("931 GB", "419 GB free · System · NTFS"), (Card(C, "capacity").Figures[0].Text, Said(Card(C, "capacity").Context)));
         Assert.Equal(("NTFS", "System · Local Disk"), (Card(C, "fileSystem").Figures[0].Text, Said(Card(C, "fileSystem").Context)));
         Assert.Equal(("Local Disk", "System · NTFS"), (Card(C, "type").Figures[0].Text, Said(Card(C, "type").Context)));
-        Assert.Equal("Local", Card(C, "type").Figures[1].Text);
         Assert.Equal("Not reported", Card(C with { FileSystem = string.Empty }, "fileSystem").Off!.Single().Ways[0]);
         Assert.Equal(Strings.Get(Locale.En, Str.Facts_Reading), DriveFactRules.Waiting(Locale.En, DriveKinds.Of("free"), "C:").Off!.Single().Ways[0]);
+    }
+
+    /// <summary>[S-22301] A language that writes the percent sign first keeps the amount of the whole, which says the rest of it too: no line under it.</summary>
+    [Fact]
+    public void S22301_an_amount_that_stays_the_figure_has_no_line_of_the_rest()
+    {
+        var turkish = FactMeter.Of(DriveFactRules.Of(Locale.Tr, DriveKinds.Of("free"), C));
+        Assert.Empty(turkish.Contexts);
+        Assert.Equal("419 of 931 GB", FactMeter.Of(Card(C, "free")).Contexts[0].Text);
     }
 
     [Theory]
@@ -141,7 +139,7 @@ public sealed class DriveMetricTests
                 Strings.SetLocale(locale);
                 foreach (var drive in new[] { C with { Label = "Windows" }, Share, D with { Free = 100 * Gb } }.Concat([D, E, G, Gone, NoDisc, Lost, C with { Label = "Backups of the whole studio 2019 to 2026" }, .. kind.Gauge ? [D with { Free = 0 }] : Array.Empty<DriveEntry>()]))
                 {
-                    var card = DriveFactRules.Of(locale, kind, drive, [C, D, E, G]);
+                    var card = DriveFactRules.Of(locale, kind, drive);
                     MeterWalk.Sweep(card, least: key == "type" ? 129 : 40);
                 }
             }

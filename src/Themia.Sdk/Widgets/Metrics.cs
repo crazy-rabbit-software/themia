@@ -142,17 +142,14 @@ public static class MetricRules
             return Unread(kind, null, name);
         }
 
-        return new FactCard(kind.Class, Names(kind, name), [FactFigure.Read(value)])
-        {
-            Kind = char.IsDigit(value.TrimStart('-', '−', '+').FirstOrDefault()) ? FigureKind.Number : FigureKind.Text,
-        };
+        return new FactCard(Names(kind, name), [FactFigure.Read(value)]);
     }
 
     /// <summary>[S-21969] The card of <paramref name="kind"/> without a reading, <paramref name="why"/> its one context.</summary>
     public static FactCard Unread(MetricKind kind, string? why, string? name = null)
     {
         ArgumentNullException.ThrowIfNull(kind);
-        return FactCard.Unread(kind.Class, Names(kind, name), [], why is { Length: > 0 } ? [(FactWords)why] : []);
+        return FactCard.Unread(Names(kind, name), [], why is { Length: > 0 } ? [(FactWords)why] : []);
     }
 
     /// <summary>The kind's names, the one that says its subject first ("CPU speed", "Speed"); a read's own alone.</summary>
