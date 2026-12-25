@@ -54,15 +54,20 @@ public sealed class PingWordsTests
     [Fact]
     public void S21383_seconds_never_stand_without_their_unit()
     {
+        static string Joined(IEnumerable<MeterRun> runs) => string.Concat(runs.Select(r => r.Text)).Replace('\u202f', ' ');
         static double Ruler(string text, MeterStep step) => text.Length * (step == MeterStep.Least ? 4.5 : step <= MeterStep.CaptionStrong ? 6 : 8);
-        for (var width = 20; width <= 100; width += 10)
+
+        // Every wording of the title bar, and the line of a card too low for one.
+        foreach (var words in MeterLayout.Overview(Card(1240)).Words)
         {
-            for (var height = 20; height <= 200; height += 10)
-            {
-                string Drawn(double ms) => string.Join(" | ", MeterLayout.Fit(Card(ms), new MeterRoom(width, height, 0, true), Ruler).Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text)))).Replace('\u202f', ' ');
-                Assert.Matches(@"1\.2 ?s\b|1\.2 \| s\b", Drawn(1240));
-                Assert.DoesNotMatch(@"12 ?s\b", Drawn(12));
-            }
+            Assert.Matches(@"1\.2 ?s\b", Joined(words));
+        }
+
+        for (var width = 100; width <= 400; width += 10)
+        {
+            string Drawn(double ms) => string.Join(" | ", MeterLayout.Fit(Card(ms), new MeterRoom(width, 50, 0, true), Ruler).Parts.OfType<MeterText>().Select(t => Joined(t.Runs)));
+            Assert.Matches(@"1\.2 ?s\b", Drawn(1240));
+            Assert.DoesNotMatch(@"12 ?s\b", Drawn(12));
         }
 
         Assert.Equal(["1.2s", null, null], new[] { 1240, 888, double.NaN }.Select(ms => new PingMeter().Figure(ms).Least));
