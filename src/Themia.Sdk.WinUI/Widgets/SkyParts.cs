@@ -54,7 +54,7 @@ public sealed class SkyMoonDisc
 
         _size = size;
         Root.Width = Root.Height = size;
-        _dark.Width = _dark.Height = _rim.Width = _rim.Height = size - FamilyShape.Hairline;
+        _dark.Width = _dark.Height = _rim.Width = _rim.Height = Math.Max(0, size - FamilyShape.Hairline);
         Rebuild();
     }
 

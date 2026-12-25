@@ -7015,6 +7015,13 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22620]** **Laying out never asks for itself again**: the mark over a widget is moved before the end it stands before (`KitStatus`, a
   transform), never by a margin set after a pass, and an item's gap before its controls follows by whole DIPs: rounded to the screen's
   pixels it never settled. WinUI gives such a loop up after 250 rounds, the desktop frozen meanwhile ("Layout cycle detected").
+- **[S-23860]** **One box for the measure and the arrange** (`LaidRoom`). Windows measures a panel in whole pixels and arranges it up to a pixel a panel
+  larger. A panel that decides by both what it shows writes one answer in each, every write asks for another pass, and Windows gives the window up
+  ("Layout cycle detected"), at every layout from then on. So a panel that measures its parts in its arrange measures them before in the box the last
+  arrange gave for the same question; what it asks of its parent follows the question alone. Tests `LaidRoomTests.S23860_`, one a guard over every such panel.
+- **[S-23861]** **`--check layout-cycle`** lays the real cards and the real gallery until something has no end: the cards that had none, every kind and
+  style over the grid, settings, states, scales and sizes dealt by a seed, and the gallery used at random widths. A cycle, a throw in a layout or a card
+  nothing comes back from fails it; a cycle is named with the elements that go round.
 - **[S-22621]** **A list is drawn again only when it changed**: a refresh that brought the same people, its ring, and a resize draw nothing of
   the contacts again; the room the mark takes is told when it changed, and a list's own items are never walked for it.
 - **[S-22622]** **The network is read off the UI thread** (`ThisPc.NetworkSource`): Windows walks every adapter for it. The points of a whole

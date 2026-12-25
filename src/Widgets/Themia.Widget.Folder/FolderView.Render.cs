@@ -687,7 +687,13 @@ internal partial class FolderView
 
         // [S-17332] [S-16976] The file's icon slot (loaded and primed below) in its lead.
         var view = new ItemView(_widgetHost, details ? ItemStyle.Table : ItemDensities.Style(density), listed: true) { Divided = index >= (plan?.Lanes ?? 1) };
-        view.Lead.Own = (_, _) => new Grid { Children = { icon } };
+        // One slot for the row's life: asked for again at another side, a new ground for it threw, the slot still being the old one's.
+        var ground = new Grid { Children = { icon } };
+        view.Lead.Own = (_, side) =>
+        {
+            icon.Side = side;
+            return ground;
+        };
         var facts = details ? null : FactsOf(entry, now);
         if (facts is null)
         {

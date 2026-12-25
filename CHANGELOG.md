@@ -204,6 +204,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - With Use my location, widgets no longer show a warning while your location or the first weather is still loading. If location is turned off in Windows, the widget says so and opens the setting.
 - Typing in a search or a settings box no longer loses letters or puts the old text back while the widget updates in the background.
 - A folder shown as a grid no longer freezes Themia at some sizes.
+- Themia no longer freezes for good with the widget gallery open or a widget of files shown as a grid on some screens.
+- A calendar widget no longer makes the whole desktop stop updating at some screen scales.
+- Narrowing a list of files no longer breaks it.
 - On a transparent background, gauges and progress bars start right under their title.
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.
 - Switching views no longer uses a little more memory each time when a view has a folder, recent files or a small music widget.

@@ -72,6 +72,21 @@ public sealed class ItemSharesTests
         Assert.False(ItemShares.Settled(102, 70, 102, 60));
     }
 
+    /// <summary>An item out of its list's box is measured in none: a bar less than nothing high threw in the layout.</summary>
+    [Theory]
+    [MemberData(nameof(Styles))]
+    public void S22703_in_no_room_at_all_no_part_is_less_than_nothing(ItemStyle style)
+    {
+        foreach (var width in new[] { 0.0, 3, 20, 60, 300 })
+        {
+            for (var height = 0.0; height <= 60; height++)
+            {
+                var lay = Lay(Device("Keychron K3", 46), style, width, height);
+                Assert.All(lay.Pieces.Select(p => p.Box).Concat(new[] { lay.Lead, lay.Bar, lay.Plot }.OfType<GraphBox>()), b => Assert.True(b.Width >= 0 && b.Height >= 0, $"{style} {width}x{height}: {b}"));
+            }
+        }
+    }
+
     [Theory]
     [MemberData(nameof(Styles))]
     public void S22703_no_part_lies_over_another_or_leaves_the_item(ItemStyle style)

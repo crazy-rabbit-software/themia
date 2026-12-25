@@ -286,6 +286,7 @@ public sealed partial class ItemLeadSlot : Grid
             own.HorizontalAlignment = HorizontalAlignment.Center;
             own.VerticalAlignment = VerticalAlignment.Center;
             _own = own;
+            ScaleOf(own);
             Children.Add(own);
             _glyph.Visibility = Visibility.Collapsed;
         }
