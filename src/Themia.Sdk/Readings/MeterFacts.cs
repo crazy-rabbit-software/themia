@@ -63,7 +63,7 @@ public sealed record MeterDirection(string Name, string Mark, double Now, MeterW
     public MeterPlot? Plot { get; init; }
 }
 
-/// <summary>[S-22630] A change beside a figure.</summary>
+/// <summary>[S-22630] A change, after the name.</summary>
 /// <param name="Text">"+1.51%".</param>
 /// <param name="Held">The widest it can become.</param>
 /// <param name="Role">Its colour.</param>
@@ -103,8 +103,11 @@ public sealed record MeterFacts(string Title, MeterWord Figure)
 
     public MeterPlot? Plot { get; init; }
 
-    /// <summary>[S-22630] What it did, after the figure in its own colour ("+1.51%"); null: nothing to say.</summary>
+    /// <summary>[S-22630] What it did, after the name in its own colour ("+1.51%"), the figure at the bar's end; null: nothing to say.</summary>
     public MeterChange? Change { get; init; }
+
+    /// <summary>[S-23965] Whether the title bar's figure is the last to go: before it the age of an old reading, the chevron and the name leave (a price).</summary>
+    public bool Lasts { get; init; }
 
     /// <summary>[S-22630] A smaller figure before the main one, where the title bar has room for all ("418.62", a share's price before what the holding is worth; [S-22724] "37 items" before a size; the day's "13° 6°"); null: none.</summary>
     public MeterWord? Detail { get; init; }

@@ -37,6 +37,10 @@ internal sealed partial class StockView : IWidgetSample
         var sample = (StockConfig)_config.Clone();
         sample.Symbol = "MSFT";
         _config = sample;
+        if (_config.WantsRates)
+        {
+            _rates.Preview(SampleRates.Table(), FetchStatus.Ok);
+        }
 
         // Each bar opens where the last one closed, so the sample has candles too.
         var quote = SampleQuote.Quote(rising);
@@ -58,11 +62,11 @@ internal sealed partial class StockView : IWidgetSample
     }
 
     /// <summary>The card's own config with the sample pair ([S-2448]), and <paramref name="table"/> held as its answer.</summary>
-    private void HoldRates(Fetched<RateTable> table)
+    private void HoldRates(Fetched<RateTable> table, string basis = "CHF", string quote = "EUR")
     {
         var sample = (StockConfig)_config.Clone();
-        sample.BaseCurrency = "CHF";
-        sample.QuoteCurrency = "EUR";
+        sample.BaseCurrency = basis;
+        sample.QuoteCurrency = quote;
         _config = sample;
         _rates.Preview(table, FetchStatus.Ok);
     }

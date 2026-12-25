@@ -10,7 +10,7 @@ namespace Themia.Core.Widgets;
 
 /// <summary>
 /// [S-21101] What the card says of a quote, a rates table or neither, as a system meter's facts ([S-22630]): the price, or what the shares are
-/// worth, and the change in the title bar, the history the graph. All else is on the hover. Rules, no size and no colour of its own.
+/// worth, in its currency, and the change in the title bar, the history the graph. All else is on the hover. Rules, no size and no colour of its own.
 /// </summary>
 public static class StockFactRules
 {
@@ -23,31 +23,47 @@ public static class StockFactRules
 
     /// <summary>
     /// [S-21101] A quote's facts: <paramref name="name"/> its symbol (a coin's name), <paramref name="config"/> the shares owned, the span and
-    /// the graph's type, <paramref name="now"/> in the user's own zone, <paramref name="stale"/> its age while a refresh fails (else empty).
+    /// the graph's type, <paramref name="now"/> in the user's own zone, <paramref name="stale"/> its age while a refresh fails (else empty),
+    /// <paramref name="rates"/> today's rates for a chosen currency ([S-23961]; null: none are in).
     /// </summary>
-    public static MeterFacts Stock(Locale locale, StockConfig config, string name, TickerQuote quote, DateTimeOffset now, TimeZoneInfo zone, string stale = "")
+    public static MeterFacts Stock(Locale locale, StockConfig config, string name, TickerQuote quote, DateTimeOffset now, TimeZoneInfo zone, string stale = "", RateTable? rates = null)
     {
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(quote);
         ArgumentNullException.ThrowIfNull(zone);
         var worth = StockHolding.Worth(config.SharesOwned, quote.Price, quote.Currency.Trim());
-        var price = MarketQuote.Price(locale, quote.Price, quote.PriceHint);
+        var shown = StockCurrency.Of(config.Currency, quote.Currency, rates);
+        var (figure, price) = Said(locale, config.SharesOwned, quote.Price, quote, shown);
         var percent = Percent(locale, quote.ChangePercent, 2);
         var role = RoleOf(quote.ChangePercent, 2);
         var span = Span(locale, config.Range, config.Market == QuoteMarket.Crypto, LastTrade(quote), now, zone).Long;
-        return new MeterFacts(name, Figure(worth is { } sum ? StockHolding.Sum(locale, sum with { Currency = string.Empty }) : price, Short(locale, worth?.Value ?? quote.Price)))
+        return new MeterFacts(name, Figure(figure, Short(locale, shown.In(worth?.Value ?? quote.Price)), shown.Unit))
         {
-            Detail = worth is null ? null : new MeterWord(price),
+            Detail = price.Length == 0 ? null : new MeterWord(price),
             Change = percent.Length == 0 ? null : new MeterChange(percent, Percent(locale, -88.88, 2), role),
             Contexts = percent.Length == 0 ? [] : [$"{percent} {span}".TrimEnd(), percent],
+            Lasts = true,
             Trend = Trend(config, quote, role),
             Stale = stale.Length > 0 ? stale : null,
-            Tooltip = Tooltip(locale, config, name, quote, worth, span, now, zone),
+            Tooltip = Tooltip(locale, config, name, quote, worth, shown, span, now, zone),
         };
     }
 
-    /// <summary>A figure and its rounded wording, each held at the widest of its count of digits.</summary>
-    private static MeterWord Figure(string whole, string least) => new(whole, Least: least) { LeastHeld = FigureTemplate.Of(least) };
+    /// <summary>
+    /// [S-23961] [S-23962] What the title bar's figure is at <paramref name="price"/>, today's or a moment's, in the currency shown: the price, or what
+    /// the shares are worth and one share's price beside it (else empty). No currency in either: the figure's unit says it for both.
+    /// </summary>
+    public static (string Figure, string Price) Said(Locale locale, double? owned, double? price, TickerQuote quote, StockCurrency shown)
+    {
+        ArgumentNullException.ThrowIfNull(quote);
+        var one = MarketQuote.Price(locale, shown.In(price), shown.Hint(quote.PriceHint));
+        return StockHolding.Worth(owned, price, string.Empty) is { } sum
+            ? (StockHolding.Sum(locale, sum with { Value = shown.In(sum.Value)!.Value }), one)
+            : (one, string.Empty);
+    }
+
+    /// <summary>A figure and its rounded wording, each held at the widest of its count of digits, and its currency after both.</summary>
+    private static MeterWord Figure(string whole, string least, string unit) => new(whole, unit, Least: least) { LeastHeld = FigureTemplate.Of(least) };
 
     /// <summary>[S-21103] What the holding, or one share without one, moved over the span: signed, and nothing while the change is unknown.</summary>
     public static string Moved(Locale locale, double? owned, TickerQuote quote)
@@ -190,8 +206,8 @@ public static class StockFactRules
         return $"{Strings.Get(locale, before ? Str.Stocks_PreMarket : Str.Stocks_AfterHours)} {MarketQuote.Price(locale, print.Price, quote.PriceHint)}";
     }
 
-    /// <summary>[S-1309] [S-2777] [S-21105] The hover: everything the card leaves out, the session named with the exchange's zone.</summary>
-    private static string Tooltip(Locale locale, StockConfig config, string name, TickerQuote quote, Money? worth, string span, DateTimeOffset now, TimeZoneInfo zone)
+    /// <summary>[S-1309] [S-2777] [S-21105] The hover: everything the card leaves out, the session named with the exchange's zone; [S-23962] all of it in the stock's own currency, then the rate of the one shown.</summary>
+    private static string Tooltip(Locale locale, StockConfig config, string name, TickerQuote quote, Money? worth, StockCurrency shown, string span, DateTimeOffset now, TimeZoneInfo zone)
     {
         var price = $"{MarketQuote.Price(locale, quote.Price, quote.PriceHint)} {quote.Currency.Trim()}".TrimEnd();
         var phase = MarketQuote.Phase(quote.Sessions, now);
@@ -208,7 +224,9 @@ public static class StockFactRules
             price,
             Moved(locale, config.SharesOwned, quote),
             $"{Percent(locale, quote.ChangePercent, 2)} {(quote.ChangePercent is null ? string.Empty : span)}".Trim(),
-            outside);
+            outside,
+            shown.Day is not null ? StockStr.Stocks_Rate_Inverse.Format(locale, ("code", quote.Currency.Trim()), ("rate", ExchangeRules.Format(locale, shown.Rate)), ("quote", shown.Code)) : string.Empty,
+            shown.Day is { } fixedOn ? StockStr.Online_Rates_FixTooltip.Format(locale, ("date", LocaleFormat.Date(locale, fixedOn, DateStyle.Long))) : string.Empty);
         var label = MarketQuote.PhaseLabel(locale, phase);
         return label.Length == 0 ? said : $"{said} · {StockStr.WidgetsC_Stocks_PhaseTooltip.Format(locale, ("phase", label), ("zone", ExchangeTime.ZoneNote(locale, quote.ZoneName)))}";
     }
@@ -232,11 +250,12 @@ public static class StockFactRules
         var change = whole is null ? string.Empty
             : still ? StockStr.Stocks_Rate_Same.Format(locale, ("ago", LocaleFormat.Relative(locale, RelativeUnit.Day, -DayCount(rate))))
             : $"{percent} {StockStr.Stocks_Span_In.Format(locale, ("period", Days(locale, rate)))}";
-        return new MeterFacts(Pair(locale, basis, quote), Figure(figure, LocaleFormat.Number(locale, rate.Rate, rate.Rate < 10 ? 3 : rate.Rate < 100 ? 2 : 1)))
+        return new MeterFacts(Pair(locale, basis, quote), Figure(figure, LocaleFormat.Number(locale, rate.Rate, rate.Rate < 10 ? 3 : rate.Rate < 100 ? 2 : 1), " " + quote))
         {
             ShortTitles = [$"{basis}/{quote}"],
             Change = percent.Length == 0 ? null : new MeterChange(percent, Percent(locale, -8.88, 2), role),
             Contexts = change.Length == 0 ? [] : [change],
+            Lasts = true,
             Trend = rate.History.Count > 1 ? new MeterTrend(rate.History, role, Look(config)) : null,
             Stale = stale.Length > 0 ? stale : null,
             Tooltip = Join(

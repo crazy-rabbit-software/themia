@@ -97,6 +97,8 @@ public sealed partial class MeterFrame : Grid
             _frame.Head.Answer(words, held);
         }
 
+        _frame.Head.AnswerLasts = facts.Lasts;
+
         // [S-22955] What the bar asks for follows the facts: a reading that says itself in words on a low card has none there.
         var asked = Body();
         _facts = facts;
@@ -309,7 +311,12 @@ public sealed partial class MeterFrame : Grid
         }
     }
 
-    private (string Title, bool Words) Signed(string from) => MeterStale.Bar(_head.Title.Length > 0 ? [_head.Title] : _titles(), from, Room, Wide);
+    private (string Title, bool Words) Signed(string from) => MeterStale.Bar(_head.Title.Length > 0 ? [_head.Title] : _titles(), from, Room - Kept, Wide);
+
+    /// <summary>[S-23965] What an old reading's age leaves a figure that is the last to go: its least wording at its widest, and its gaps.</summary>
+    private double Kept => _facts is { Lasts: true, Bare: false } facts && !RollUps.IsUp(_head)
+        ? HeadForms.PhraseGap + HeadForms.PhraseEnd + MeterLayout.Overview(MeterLayout.Widest(facts)).Words[^1].Sum(r => Wide(r.Text, r.Step))
+        : 0;
 
     /// <summary>The bar's line without the chevron.</summary>
     private double Room => _area.Width - (2 * HeadLayout.SideInset(_edgeless)) - HeadForms.IconRoom(_head) - (_head.RollUp ? FamilyShape.LineButton : 0) - (_sign is null && _button is { Visibility: Visibility.Visible } ? FamilyShape.LineButton : 0);

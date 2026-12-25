@@ -33,6 +33,7 @@ public sealed class StockMenuTests
                 StockStr.Stocks_Shows.Text(),
                 Str.Stocks_Tab_Symbols.Text(),
                 StockStr.WidgetsC_Stocks_Settings_Holding_Label.Text(),
+                Str.Online_Rates_Settings_Quote_Label.Text(),
                 string.Empty,
                 Str.Stocks_Timeframe.Text(),
                 Str.Stocks_ExtendedHours.Text(),

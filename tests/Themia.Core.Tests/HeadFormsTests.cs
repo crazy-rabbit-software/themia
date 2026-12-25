@@ -192,4 +192,26 @@ public sealed class HeadFormsTests
         Assert.Equal(0, HeadForms.IconRoom(null));
         Assert.Equal(HeadForms.LeadRoom, HeadForms.IconRoom(new HeadConfig { Icon = Glyphs.Flag }));
     }
+
+    /// <summary>A price of 60 and a name of 40, a chevron of 24: narrower, the change goes, the chevron, the name, never the price.</summary>
+    [Fact]
+    public void S23965_a_figure_that_lasts_is_the_last_on_the_bar_and_what_left_stays_gone()
+    {
+        double[] phrase = [110, 60];
+        HeadSaid Said(double room, bool lasts = true) => HeadForms.Say(room, 40, 0, 0, 0, 24, phrase, figure: true, lead: true, lasts: lasts);
+        var before = (Phrase: 0, Chevron: true, Title: true, Lead: true);
+        for (var room = 300.0; room >= 60; room--)
+        {
+            var said = Said(room);
+            Assert.True(said.Phrase >= 0, $"no figure at {room}");
+            Assert.True(said.Phrase >= before.Phrase && (before.Chevron || !said.Line.Chevron) && (before.Title || !said.Line.Title) && (before.Lead || !said.Lead), $"back at {room}");
+            before = (said.Phrase, said.Line.Chevron, said.Line.Title, said.Lead);
+        }
+
+        Assert.False(before.Title);
+
+        // Too narrow for the figure itself: the name, as every bar; and any other figure leaves before the name does.
+        Assert.Equal((-1, true), (Said(59).Phrase, Said(59).Line.Title));
+        Assert.Equal((-1, true), (Said(70, lasts: false).Phrase, Said(70, lasts: false).Line.Title));
+    }
 }

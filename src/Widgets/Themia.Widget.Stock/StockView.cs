@@ -45,7 +45,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
 
     private readonly SkyFeed<QuoteInterest, TickerQuote> _quote;
 
-    /// <summary>[S-11171] The rates table every pair reads.</summary>
+    /// <summary>[S-11171] The rates table every pair reads, and a stock shown in a chosen currency ([S-23964]).</summary>
     private readonly SkyFeed<RatesInterest, RateTable> _rates;
 
     private StockConfig _config = new();
@@ -60,7 +60,7 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
             Render);
         _rates = new(
             () => SkyFeeds.Rates(host.Rates),
-            () => _config.Shows == StockShows.ExchangeRate ? new RatesInterest(OnlineCadence.Rates) : null,
+            () => _config.WantsRates ? new RatesInterest(OnlineCadence.Rates) : null,
             Render);
         _frame = new MeterFrame(host, Titles, this);
         _frame.Message(_fault);
@@ -216,15 +216,14 @@ internal sealed partial class StockView : Grid, IWidgetView, IWidgetOpens, IWidg
         var problems = OnlineParts.Problems(held);
         _ = ShowLogoAsync(_host.IsPreview ? null : quote.Logo);
         var owned = _config.SharesOwned;
+        var rates = _rates.Held?.Value;
+        var shown = StockCurrency.Of(_config.Currency, quote.Currency, rates);
         _history = [.. quote.Bars.Select(b =>
         {
-            var then = MarketQuote.Price(b.Close, quote.PriceHint);
-            var at = DateTimeOffset.FromUnixTimeSeconds(b.Time);
-            return StockHolding.Worth(owned, b.Close, quote.Currency) is { } sum
-                ? (at, StockHolding.Sum(locale, sum with { Currency = string.Empty }), then)
-                : (at, then, string.Empty);
+            var (value, price) = StockFactRules.Said(locale, owned, b.Close, quote, shown);
+            return (DateTimeOffset.FromUnixTimeSeconds(b.Time), value, price);
         })];
-        Show(AtInstant(StockFactRules.Stock(locale, _config, name, quote, Now, TimeZoneInfo.Local, Age(held, problems)), InstantCaption.DayAndTime), problems);
+        Show(AtInstant(StockFactRules.Stock(locale, _config, name, quote, Now, TimeZoneInfo.Local, Age(held, problems), rates), InstantCaption.DayAndTime), problems);
     }
 
     /// <summary>

@@ -7106,9 +7106,11 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22958]** **The one-fact widgets of the sky** (`FactMeter`) are on the same card as the system's ([S-22611]): the weather, the air, the sun's and the moon's times. The graph is only of
   the fact itself: its bands, its place in the day or the month, or its coming hours; one without any (cloud cover, high and low) is words at every size. The hours fill the
   card, scaled to their highest; a share of a whole stands on the whole, and next to nothing never fills more than its part of a quarter of the kind's scale. Tests `MeterPicturesTests.S22958_`.
-- **[S-22630]** **A change after the figure** (`MeterFacts.Change`, a stock's) stands in its own colour after it, and a smaller fact before it
-  (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a narrow title bar the detail goes first, then
-  the figure is rounded, then the change goes. A lead (a logo) stands before the name. Tests `StockFactsTests.S21108_`.
+- **[S-22630]** **A change after the name** (`MeterFacts.Change`, a stock's; `MeterRun.AfterName`) stands in its own colour 8 after the name, and the figure with
+  its unit at the bar's end, a smaller fact before it (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a
+  narrow title bar the detail goes first, then the figure is rounded, then the change goes; the figure keeps its unit. Rolled up it is the same. A lead (a
+  logo) stands before the name. **[S-23965]** A figure that `Lasts` (a price) is the last on the bar: the age beside an old reading's mark, the chevron and the
+  name leave before it, where every other reading's leaves before the name (`HeadForms.Say`). Tests `HeadFormsTests.S23965_`. Tests `StockFactsTests.S21108_`.
 - **[S-22724]** **A second quiet fact, and one button** (the Recycle Bin's "37 items" and Empty): without a change `Detail` stands before the figure and leaves the title bar first; a kind's one
   button (`MeterFrame.Button`) stands at the bar's end, and an old reading's sign takes its place. Tests `BinFactsTests.S21692_`.
 - **[S-22631]** **A history that is over** (`MeterFacts.Trend`, `MeterTrends`, drawn by `MeterTrendView`) fills a meter's bars' field, to the same margins:
@@ -17982,7 +17984,7 @@ every list, one height a size: a larger size buys lines, never size. What stands
 - **[S-18681]** **The stock tile shows its price without the currency** (WR-56, owner, 2026-12-10, shown the tile cutting
   "418.62 USD" under [S-18649]: "Price without currency"): a kind whose widest tile value states no unit
   (`TileValues.Price`) draws the number alone in its tiles, the unit in the value's tooltip; the row and the thin row keep
-  the unit. Tests `ItemBasesTests.S18649_S18681_`.
+  the unit. (The stock's title bar says it with its currency since 2026-12-25, Stock SPEC [S-23960].) Tests `ItemBasesTests.S18649_S18681_`.
 - **[S-17740]** **One value block in every arrangement** (WR-21, WR-11; owner, 2026-12-09: "the unit should be shown in the
   same font size as the value itself"; 2026-11-19: "they should reuse the same base"): a reading at an item's end is the value
   block of [S-17730] in the List, the Row list, the Column list, the Dense list, the Grid and the Table alike: its number, a
