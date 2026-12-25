@@ -21,4 +21,7 @@ internal static class BoxSides
 
     /// <summary>The same by a state's name: the same phase at every run.</summary>
     public static int[] Of(string state) => Of(state.Sum(c => c));
+
+    /// <summary>These sides with a rule's own turns over 300 and the cell before each.</summary>
+    public static int[] Turning(this int[] sides, params int[] turns) => [.. sides.Union(turns).Union(turns.Select(t => t - Cell)).Order()];
 }

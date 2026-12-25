@@ -14,31 +14,34 @@ public class WordArrangementTests
 {
     private static WordBox Measure(string words, TypeStep step, double width) => SegoeRuler.Measure(words, step, width);
 
-    private static readonly int[] Sides = [.. Enumerable.Range(2, 79).Select(i => i * 10)];
+    /// <summary>Every cell to 300, over it every fourth to 800 (<see cref="BoxSides"/>): the walk of one text skips three of four large sides, another text stands on them.</summary>
+    private static readonly int[] Sides = BoxSides.Of(0);
 
-    /// <summary>Every box: its plan sound by itself, and against the one a cell narrower and the one a cell lower.</summary>
+    /// <summary>The boxes of <see cref="BoxSides"/>: a plan sound by itself, and against the next narrower and the next lower one walked.</summary>
     private static void Walk(string what, Func<double, double, WordPlan> plan, Action<string, WordPlan, WordPlan>? larger = null, bool centred = false)
     {
-        var plans = new Dictionary<(int, int), WordPlan>();
-        foreach (var w in Sides)
+        var sides = BoxSides.Of(what);
+        // The column a side narrower; under y, this one.
+        var column = new WordPlan[sides.Length];
+        for (var x = 0; x < sides.Length; x++)
         {
-            foreach (var h in Sides)
+            for (var y = 0; y < sides.Length; y++)
             {
-                var here = plans[(w, h)] = plan(w, h);
+                var (w, h) = (sides[x], sides[y]);
+                var here = plan(w, h);
                 var at = $"{what} {w}x{h}";
                 Sound(at, here, w, h, centred);
-                if (larger is not null)
+                if (x > 0)
                 {
-                    if (plans.TryGetValue((w - 10, h), out var narrower))
-                    {
-                        larger($"{at} from {w - 10}x{h}", narrower, here);
-                    }
-
-                    if (plans.TryGetValue((w, h - 10), out var lower))
-                    {
-                        larger($"{at} from {w}x{h - 10}", lower, here);
-                    }
+                    larger?.Invoke($"{at} from {sides[x - 1]}x{h}", column[y], here);
                 }
+
+                if (y > 0)
+                {
+                    larger?.Invoke($"{at} from {w}x{sides[y - 1]}", column[y - 1], here);
+                }
+
+                column[y] = here;
             }
         }
     }
@@ -52,11 +55,11 @@ public class WordArrangementTests
 
     private static void Sound(string at, WordPlan plan, double w, double h, bool centred)
     {
-        Assert.True(plan.Parts.Count > 0 || plan.Glyph is not null, $"{at}: nothing");
+        Check.True(plan.Parts.Count > 0 || plan.Glyph is not null, $"{at}: nothing");
         var boxes = plan.Parts.Select(p => (p.X, p.Y, p.Right, p.Bottom, p.Role)).ToList();
         if (plan.Glyph is { } glyph)
         {
-            Assert.True(centred || FamilyShape.Icons.Contains(glyph.Size), $"{at}: a glyph of {glyph.Size}");
+            Check.True(centred || FamilyShape.Icons.Contains(glyph.Size), $"{at}: a glyph of {glyph.Size}");
             boxes.Add((glyph.X, glyph.Y, glyph.Right, glyph.Bottom, "glyph"));
         }
 
@@ -64,17 +67,17 @@ public class WordArrangementTests
         {
             Assert.Contains(part.Step.FontSize, FamilyType.Sizes);
             Assert.Equal(FamilyType.LineOf(part.Step.FontSize), part.Step.LineHeight);
-            Assert.True(part.Text.Length > 0, $"{at}: an empty {part.Role}");
+            Check.True(part.Text.Length > 0, $"{at}: an empty {part.Role}");
 
             // The texts as drawn: whole in their lines, or a first word wider than the box.
             var drawn = Measure(part.Text, part.Step, part.Width + 0.01);
-            Assert.True(part.ByInk || drawn.Lines <= part.Lines || (part.Role is "words" or "title" or "fact" or "name" && Wider(part)), $"{at}: {part.Role} \"{part.Text}\" is cut in {part.Width}");
+            Check.True(part.ByInk || drawn.Lines <= part.Lines || (part.Role is "words" or "title" or "fact" or "name" && Wider(part)), $"{at}: {part.Role} \"{part.Text}\" is cut in {part.Width}");
         }
 
         foreach (var (x, y, right, bottom, role) in boxes)
         {
-            Assert.True(x == Math.Round(x) && y == Math.Round(y), $"{at}: {role} stands at {x},{y}");
-            Assert.True(x >= 0 && right <= w + 0.01 && y >= 0 && bottom <= h + 0.01, $"{at}: {role} {x},{y} to {right},{bottom} leaves the box");
+            Check.True(x == Math.Round(x) && y == Math.Round(y), $"{at}: {role} stands at {x},{y}");
+            Check.True(x >= 0 && right <= w + 0.01 && y >= 0 && bottom <= h + 0.01, $"{at}: {role} {x},{y} to {right},{bottom} leaves the box");
         }
 
         for (var i = 0; i < boxes.Count; i++)
@@ -83,7 +86,7 @@ public class WordArrangementTests
             {
                 var (a, b) = (boxes[i], boxes[j]);
 
-                Assert.False(a.X < b.Right && b.X < a.Right && a.Y < b.Bottom && b.Y < a.Bottom, $"{at}: {a.Role} over {b.Role}");
+                Check.False(a.X < b.Right && b.X < a.Right && a.Y < b.Bottom && b.Y < a.Bottom, $"{at}: {a.Role} over {b.Role}");
             }
         }
 
@@ -133,7 +136,7 @@ public class WordArrangementTests
         foreach (var words in Filled)
         {
             Walk(words.Lines[0], (w, h) => WordFill.Arrange(words, w, h, Measure), (at, small, large) =>
-                Assert.True(small.LeftOut || small.Of("mark") is not null || (!large.LeftOut && large.Parts[0].Step.FontSize >= small.Parts[0].Step.FontSize), $"{at}: {large.Parts[0].Step.FontSize}, was {small.Parts[0].Step.FontSize}"));
+                Check.True(small.LeftOut || small.Of("mark") is not null || (!large.LeftOut && large.Parts[0].Step.FontSize >= small.Parts[0].Step.FontSize), $"{at}: {large.Parts[0].Step.FontSize}, was {small.Parts[0].Step.FontSize}"));
         }
     }
 
@@ -146,7 +149,7 @@ public class WordArrangementTests
             {
                 var plan = WordFill.Arrange(words, w, h, Measure);
                 Assert.Single(plan.Parts.Select(p => p.Step.FontSize).Distinct());
-                Assert.True(plan.LeftOut || plan.Parts.Select(p => p.Text).SequenceEqual(words.Lines.Where(l => l.Length > 0)), $"{w}x{h}: said otherwise");
+                Check.True(plan.LeftOut || plan.Parts.Select(p => p.Text).SequenceEqual(words.Lines.Where(l => l.Length > 0)), $"{w}x{h}: said otherwise");
                 return plan;
             });
         }
@@ -225,8 +228,8 @@ public class WordArrangementTests
             Walk(header.Title, (w, h) => HeaderArrangement.Arrange(header, w, h, Measure), (at, small, large) =>
             {
                 var cut = small.Of("title") is { } was && Measure(was.Text, was.Step, was.Width) is { Broken: true } or { Lines: > 1 };
-                Assert.True(cut || Facts(large) > Facts(small) || (large.Of("title")?.Step.FontSize ?? 0) >= (small.Of("title")?.Step.FontSize ?? 0), $"{at}: {large.Of("title")?.Step.FontSize}, was {small.Of("title")?.Step.FontSize}");
-                Assert.True(Facts(large) >= Facts(small), $"{at}: {Facts(large)} facts, was {Facts(small)}");
+                Check.True(cut || Facts(large) > Facts(small) || (large.Of("title")?.Step.FontSize ?? 0) >= (small.Of("title")?.Step.FontSize ?? 0), $"{at}: {large.Of("title")?.Step.FontSize}, was {small.Of("title")?.Step.FontSize}");
+                Check.True(Facts(large) >= Facts(small), $"{at}: {Facts(large)} facts, was {Facts(small)}");
             });
         }
     }
@@ -239,7 +242,7 @@ public class WordArrangementTests
             BoxWalk.Contain(header.Title, (w, h) =>
             {
                 var plan = HeaderArrangement.Arrange(header, w, h, Measure);
-                Assert.True(plan.Glyph is not null || plan.Of("title") is not null, $"{header.Title} {w}x{h}: blank");
+                Check.True(plan.Glyph is not null || plan.Of("title") is not null, $"{header.Title} {w}x{h}: blank");
                 return [.. Words(plan, "title", header.Title), .. plan.All("fact").SelectMany(f => f.Text.Split(" · ")).Where(f => f == header.Place), .. Words(plan, "fact", header.Caption)];
             });
         }
@@ -296,8 +299,8 @@ public class WordArrangementTests
                     bool Whole(HeaderWords words) => HeaderArrangement.Arrange(words, w, h, Measure).Of("title") is { } part && part.Text == title && WordRules.Stands(part, Measure);
                     if (Whole(new(title)))
                     {
-                        Assert.True(Whole(new(title, "", "Zürich")), $"{title} {w}x{h}: cut beside a place");
-                        Assert.True(Whole(new(title, "", "", "Next three days")), $"{title} {w}x{h}: cut beside a caption");
+                        Check.True(Whole(new(title, "", "Zürich")), $"{title} {w}x{h}: cut beside a place");
+                        Check.True(Whole(new(title, "", "", "Next three days")), $"{title} {w}x{h}: cut beside a caption");
                     }
                 }
             }
@@ -313,7 +316,7 @@ public class WordArrangementTests
             {
                 foreach (var h in Sides)
                 {
-                    Assert.True(HeaderArrangement.Arrange(header, w, h, Measure).Glyph is not null == w >= HeaderArrangement.Glyphed, $"{header.Title} {w}x{h}");
+                    Check.True(HeaderArrangement.Arrange(header, w, h, Measure).Glyph is not null == w >= HeaderArrangement.Glyphed, $"{header.Title} {w}x{h}");
                 }
             }
         }
@@ -421,12 +424,12 @@ public class WordArrangementTests
     public void S21310_a_larger_box_never_draws_the_glyph_nor_its_name_smaller(string name)
         => Walk($"icon '{name}'", (w, h) => IconArrangement.Arrange("g", name, w, h, Measure), (at, small, large) =>
         {
-            Assert.True(large.Glyph!.Size >= small.Glyph!.Size, $"{at}: {large.Glyph.Size}, was {small.Glyph.Size}");
+            Check.True(large.Glyph!.Size >= small.Glyph!.Size, $"{at}: {large.Glyph.Size}, was {small.Glyph.Size}");
             if (small.Of("name") is { } was)
             {
                 bool Whole(WordPart part) => Measure(name, part.Step, double.PositiveInfinity).Width <= part.Width;
                 var now = large.Of("name");
-                Assert.True(now is not null && (Whole(now) || !Whole(was)), $"{at}: its name went or is cut");
+                Check.True(now is not null && (Whole(now) || !Whole(was)), $"{at}: its name went or is cut");
                 Assert.Equal(12, now!.Step.FontSize);
             }
         }, centred: true);
@@ -437,7 +440,7 @@ public class WordArrangementTests
         {
             var plan = IconArrangement.Arrange("g", "Home", w, h, Measure);
             var least = WordRules.Sides(w)[^1];
-            Assert.True(plan.Of("name") is not { } name || (plan.Glyph!.X >= least && name.X + SegoeRuler.Wide(name.Text, name.Step) <= w - least + 1), $"{w}x{h}: {plan.Glyph!.X}");
+            Check.True(plan.Of("name") is not { } name || (plan.Glyph!.X >= least && name.X + SegoeRuler.Wide(name.Text, name.Step) <= w - least + 1), $"{w}x{h}: {plan.Glyph!.X}");
             return plan;
         }, centred: true);
 
@@ -454,7 +457,7 @@ public class WordArrangementTests
             {
                 if (plan.Glyph is { } glyph)
                 {
-                    Assert.True(glyph.X >= 2 && glyph.Y >= 2 && glyph.Right <= (w / scale) - 1.5 && glyph.Bottom <= (h / scale) - 1.5, $"{w}x{h} at {scale}: {glyph}");
+                    Check.True(glyph.X >= 2 && glyph.Y >= 2 && glyph.Right <= (w / scale) - 1.5 && glyph.Bottom <= (h / scale) - 1.5, $"{w}x{h} at {scale}: {glyph}");
                 }
             }
         }
@@ -494,7 +497,7 @@ public class WordArrangementTests
         var room = 0.0;
         foreach (var w in Sides)
         {
-            Assert.True(w - (2 * WordRules.Sides(w)[^1]) > room, $"{w}");
+            Check.True(w - (2 * WordRules.Sides(w)[^1]) > room, $"{w}");
             room = w - (2 * WordRules.Sides(w)[^1]);
         }
     }
