@@ -1,4 +1,3 @@
-using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using Themia.Core.Model;
 using Themia.Core.Storage;
@@ -17,17 +16,14 @@ namespace Themia.Modules.Tests;
 /// </summary>
 public sealed class GraphMergeTests
 {
-    private static string Fixture([CallerFilePath] string here = "")
-        => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-every-kind.json"));
-
-    /// <summary>The every-kind fixture with widget <c>w00</c> given <paramref name="config"/>.</summary>
+    /// <summary>The every-kind state with widget <c>w00</c> given <paramref name="config"/>.</summary>
     private static ParseResult Load(string config)
     {
-        var root = JsonNode.Parse(Fixture())!.AsObject();
+        var root = JsonNode.Parse(EveryKind.Json)!.AsObject();
         var widgets = root["views"]![0]!["widgets"]!.AsArray();
         var widget = widgets.Single(w => (string?)w!["id"] == "w00")!;
         var box = root["views"]![0]!["arrangement"]!["boxes"]!.AsArray().Single(b => (string?)b!["id"] == "w00")!;
-        // [S-20890] Cells of the fixture's grid of 1000 x 1000: a quarter across, half down.
+        // [S-20890] Cells of its grid of 1000 x 1000: a quarter across, half down.
         box["column"] = 250;
         box["row"] = 500;
         widget["config"] = JsonNode.Parse(config);

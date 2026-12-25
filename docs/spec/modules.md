@@ -9,7 +9,7 @@ Every widget is a module: an id, a descriptor and a view factory, found at build
 `Themia.Modules.Generator/*`, `Themia.App/Widgets/Modules/*`, `src/Widgets/Directory.Build.*`,
 `src/Providers/Directory.Build.*`, `scripts/new-module.ps1`. Tests: `ModuleIdsTests`,
 `ModuleRegistryGeneratorTests`, `WidgetRegistryTests`, `LocaleModuleTests`, and in
-`tests/Themia.Modules.Tests` `ModuleConformanceTests`, `StateFixtureTests`, `UnknownWidgetTests`.
+`tests/Themia.Modules.Tests` `ModuleConformanceTests`, `EveryKindTests`, `UnknownWidgetTests`.
 Module sections live in `src/Widgets/*/SPEC.md` and `src/Providers/*/SPEC.md` ([S-6912]).
 
 - **[S-6900]** A module id (widget, provider, feature, cadence) is camelCase: a lowercase ASCII
@@ -237,15 +237,8 @@ The shared parts a list widget is built from, and the rules they keep (design an
   on the first item, End on the last ([S-812]); Page Up/Down jump ten; Enter opens, Space toggles,
   Ctrl+C runs the first copy, F2 renames, Delete deletes, the Menu key opens the menu, Escape lets go
   ([S-813]); Alt+Shift+Up / Down move the focused item a place, never past an end ([S-3802]).
-- **[S-7030]** `KitSpec`: a kit widget's shape (its row look, the optional fields it offers
-  (`KitShow`: lead, subtitle, preview, when), its time, its overflow, its column cap, its untitled
-  sentence); the user's own fields are bounded by it.
-- **[S-7032]** The message looks (Mail's, [S-556], as the kit's): `TwoLine` rows are the sender (the
-  name, BodyStrong while unread), the time as the value, the subject with the account's badge after
-  it ("Quarterly numbers · Work") on the second line, the preview on the third; the lead the
-  message's glyph, secondary. `Line` holds the same row to one line (a compact style:
-  `KitChoices.OneLine`). An item's tone colours its time (Caution, Critical) and its lead; the accent
-  never colours a text, and no bar marks a row. Times are re-labelled without rebuilding a row.
+- **[S-7030]** `KitSpec`: a kit widget's shape (the optional fields it offers, `KitShow`: lead, subtitle, preview, when; its
+  time; how its items stand in columns; its untitled and empty sentences).
 - **[S-2280]** An item in no group (`KitItem.Group` null) has no heading over it: its rows start at the list's top.
 - **[S-7037]** The `Check` look (Tasks' ladder, [S-780]..[S-784], as the kit's, `KitChecks`): a Row
   block per item, its lead the item's check (`KitLead.Check`: a 16 ring of stroke 2, secondary or
@@ -268,9 +261,6 @@ The shared parts a list widget is built from, and the rules they keep (design an
   under it (the held show is drawn when they let go); a box whose item has gone goes with it. The
   widget carries every change out (`Renamed`, `Added`, `Reordered`) and asks its surface for the
   keyboard while a box is open (`TextInput`, [S-808]).
-- **[S-7033]** Retired (G2, 2026-10-29): the inline actions a `Line` row showed under the pointer on
-  a Huge-wide tile. A row is the Row block, a control is not one of its rungs ([S-666]); the menu
-  and the keys carry every action.
 - **[S-7040]** `KitScreens.Decide`: the one state machine. A widget that reads accounts: none at all
   is the card's Set up; its accounts all gone, all needing a sign-in, or all refused, each its
   sentence with the Accounts link. Then items held: the list, one header line per failed source
@@ -339,9 +329,6 @@ The shared parts a list widget is built from, and the rules they keep (design an
   (`IWidgetHost.Launcher`, which classifies it again on the literal string it hands the shell), never
   a process of the widget's own; a preview opens nothing. Nothing in the source starts a process but
   the launcher and a short list of host files with their reasons (`KitConformanceTests`).
-- **[S-7065]** One open gesture (decided, Q1/Q2): in every list of items a click focuses a row and a
-  double-click or Enter opens it: the kit's list (Mail, the calendar's agenda, [S-3652]), Recent files and Notifications. The card makes a
-  widget inert in edit mode ([S-1751]); the kit's list and Recent files check no edit mode of their own.
 - The kit's conformance checks over source (`KitConformanceTests`), each from an explicit list of
   today's offenders that may only shrink:
   - **[S-7066]** The kit's parts name no colour at all.
@@ -362,25 +349,16 @@ The shared parts a list widget is built from, and the rules they keep (design an
   battery), cut to 24 characters, an empty one none; the ticker never rewrites it. `KitIcon` names
   a peripheral by kind for a row's lead (headphones, mouse, keyboard, phone, controller, pen, watch,
   any other device).
-- **[S-7073]** *(Every width since [S-11580]: the time no longer gives way either.)* A spec whose value is a reading (`KitSpec.Readings`) keeps it at every width: it is
-  the item's point, where a time gives way below a column of 180; the title ellipsises first.
-- **[S-7074]** **One list shell, many looks** (owner, 2026-11-21, audit phase 8: "the widgets have too much variance in
-  themselves. they should reuse more of the same components."). `KitList` is the shell every kit list stands in and
-  knows no look: it lays the rows (a scroll of whole rows at their one fixed size, pages, or the check layout), wraps
-  each in the item that takes the pointer, the menu, the keys and the focus ring, and says what is on screen. A look
-  (`IKitLook`) draws one item as the family's Row block: the kit's own are `KitRichLook` (rich, two-line, one-line) and
-  `KitCheckLook`, one per `KitRowLook` (`KitLooks.For`); a widget whose rows carry something of their own hands its
-  list a look: the rich look with its own lead (a file's, an app's icon, a colour's swatch, a drive's picture), a part
-  in the meter's place (a drive's used bar) or a touch of the row's roles; the check look with a part at the row's end
-  (a habit's history dots); or a look of its own (the mixer's slider and mute). A new reading of a list laid for the
-  same plan and holding as many rows rewrites each row in place where the look can (`IKitLook.Update`: the same item,
-  led the same), so a part under the pointer or an icon already drawn survives a refresh. In one column the rows stand
-  under their groups' headings where the items name them (`KitGroup.Heading`, the look's `Heading`: a notification's
-  app with its icon, [S-4402]), each heading one of the rows that tile the list, at their size; the viewport never ends
-  in a heading.
-- **[S-7075]** A list whose rows do one light thing runs it on a single click too (`KitSpec.ClickRuns`: a clipboard
-  entry copied back, [S-1444]; a meeting opened in its calendar, [S-1268]); every other list focuses on the click.
-  The primary action of an item with neither an Open nor a Rename is its first copy.
+- **[S-7074]** **One list** (owner, 2026-11-21, audit phase 8: "the widgets have too much variance in themselves. they should
+  reuse more of the same components."). A list widget's items are the item base's, drawn by its one `ItemList` through `ItemKit`
+  ([S-16958]). A **check list** alone (Tasks, the habit tracker), whose rows are ticked, renamed, dragged and added to in place,
+  stands in `KitList`: it lays the rows of the plan (`KitChecks.Plan`), wraps each in the item that takes the pointer, the menu,
+  the keys and the focus ring, and puts the add row under them. A look (`IKitLook`) draws one row: `KitCheckLook`, the item
+  base's row led by the check, or the habit tracker's own with its days at the end. The viewport never ends in a heading.
+- **[S-7075]** One open gesture: a click or Enter runs an item's primary action in every list on the item base (a mail or a
+  headline opened, a clipboard entry copied back, [S-1444]); in a check list a click focuses the row and a double-click or Enter
+  runs it, for its first click is the tick's or a drag's. The primary action of an item with neither an Open nor a Rename is its
+  first copy. The card makes a widget inert in edit mode ([S-1751]); a list checks no edit mode of its own.
 - **[S-7076]** A state only the widget's own source knows is said in the kit's one state, as the message ([S-18670]) (`KitRead.Stated`,
   `KitStated`): an address its rules refuse, access Windows has not given, a radio that is off, a history whose
   listener never started; a problem (the warning) or a plain state (the widget's glyph), with its one way out where it
