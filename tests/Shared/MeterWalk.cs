@@ -50,6 +50,42 @@ internal static class MeterWalk
     /// <summary>[S-22611] A single value's card on the meters' card: in every box its parts stand apart inside it.</summary>
     public static void Holds(Themia.Sdk.Facts.FactCard card) => Holds(FactMeter.Of(card));
 
+    /// <summary>The widths and heights at which a card takes another form, and one DIP before.</summary>
+    private static readonly double[] Turns = [20, 30, 39, 40, 49, 50, 59, 60, 69, 70, 87, 88, 99, 100, 129, 130, 159, 160, 199, 200, 259, 260, 299, 300, 399, 400, 559, 560, 599, 600, 800];
+
+    /// <summary>
+    /// [S-21974] The same at the forms' turns alone, for a sweep over many states of a kind. From <paramref name="least"/> wide: a word
+    /// or a long figure has no shorter form and is cut in a narrower card.
+    /// </summary>
+    public static void Sweep(Themia.Sdk.Facts.FactCard card, double least = 40, bool gauge = false)
+    {
+        var facts = FactMeter.Of(card, share: gauge);
+        foreach (var (width, height, hidden) in AtTurns(least))
+        {
+            Fit(facts, width, height, hidden, gauge);
+        }
+    }
+
+    /// <summary>[S-21976] Two states of one single value have one form at every turn, their texts alike once <paramref name="plain"/> took what is live out of them.</summary>
+    public static void Same(Themia.Sdk.Facts.FactCard one, Themia.Sdk.Facts.FactCard other, Func<string, string> plain, double least = 40)
+    {
+        var (first, second) = (FactMeter.Of(one), FactMeter.Of(other));
+        foreach (var (width, height, hidden) in AtTurns(least))
+        {
+            var (a, b) = (Form(Fit(first, width, height, hidden), plain), Form(Fit(second, width, height, hidden), plain));
+            Assert.True(a == b, $"{width}x{height}{(hidden ? " no bar" : string.Empty)}: {a} <> {b}");
+        }
+    }
+
+    private static IEnumerable<(double Width, double Height, bool Hidden)> AtTurns(double least)
+        => from hidden in new[] { false, true } from width in Turns.Where(w => w >= least) from height in Turns select (width, height, hidden);
+
+    private static string Form(MeterFace face, Func<string, string> blank) => string.Join(" | ", face.Parts.Select(p => p switch
+    {
+        MeterText t => $"{t.Box.Y} {string.Concat(t.Runs.Select(r => $"{r.Step}:{blank(r.Text)}"))}",
+        _ => $"{p.GetType().Name} {p.Box}",
+    }));
+
     /// <summary>In every box the parts stand apart inside it; under 40 wide a figure like "1012" has no shorter form and is cut there.</summary>
     public static void Holds(MeterFacts facts)
     {
@@ -80,15 +116,9 @@ internal static class MeterWalk
     /// <summary>The states of one card have one form in every box: the same parts on the same lines, their texts alike once <paramref name="blank"/> took what is live out of them.</summary>
     public static void OneForm(Func<string, string> blank, params MeterFacts[] states)
     {
-        string Form(MeterFace face) => string.Join(" | ", face.Parts.Select(p => p switch
-        {
-            MeterText t => $"{t.Box.Y} {string.Concat(t.Runs.Select(r => $"{r.Step}:{blank(r.Text)}"))}",
-                _ => $"{p.GetType().Name} {p.Box}",
-        }));
-
         foreach (var (width, height, hidden, gauge) in Boxes())
         {
-            var forms = states.Select(s => Form(Fit(s, width, height, hidden, gauge))).Distinct().ToList();
+            var forms = states.Select(s => Form(Fit(s, width, height, hidden, gauge), blank)).Distinct().ToList();
             Assert.True(forms.Count == 1, $"{width}x{height}{(gauge ? " gauge" : string.Empty)}: {string.Join(" <> ", forms)}");
         }
     }

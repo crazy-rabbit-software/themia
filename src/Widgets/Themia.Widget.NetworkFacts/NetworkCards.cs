@@ -95,7 +95,7 @@ internal static class NetworkCards
             rows.Add(Now(locale, down, rate));
         }
 
-        rows.Add(FactLine.Of((down ? NetworkFactsStr.NetworkFacts_Card_SentShort : NetworkFactsStr.NetworkFacts_Card_ReceivedShort).Text(locale), MeterWords.Amount(locale, down ? sample.SessionUp : sample.SessionDown)) with { Keeps = true, Held = amounts[1] });
+        rows.Add(FactLine.Of((down ? NetworkFactsStr.NetworkFacts_Card_SentShort : NetworkFactsStr.NetworkFacts_Card_ReceivedShort).Text(locale), MeterWords.Amount(locale, down ? sample.SessionUp : sample.SessionDown)) with { Held = amounts[1] });
         var graph = FactHistories.Of(span, Strings.Get(locale, down ? Str.Details_Network_Download : Str.Details_Network_Upload), top: null, r => MeterWords.Rate(locale, r));
         FactWords since = new(Since(read.Running)) { Held = [new FactWords(Since(TimeSpan.FromDays(88)))] };
         FactWords[] whole = NetworkAdapterRules.Normalise(read.Adapter) is not null && sample.Interfaces is [{ Name: { Length: > 0 } name }] ? [since, Adapter(name)] : [since];
@@ -107,7 +107,6 @@ internal static class NetworkCards
             Tags = [Tag(locale, key)],
             Dot = Whole(locale, total / Giga),
             Note = note,
-            NoteInContext = false,
             Context = whole,
             ContextTall = sample.Interfaces.Count == 0 ? small : [.. whole, note],
             Line = small,
@@ -142,7 +141,7 @@ internal static class NetworkCards
 
         // Each direction has the whole link, so the busier one says how full it is.
         var busier = Math.Max(top.Down, top.Up);
-        var rows = new List<FactLine> { Now(locale, down: true, MeterWords.Rate(locale, top.Down)), Now(locale, down: false, MeterWords.Rate(locale, top.Up)) with { Keeps = true } };
+        var rows = new List<FactLine> { Now(locale, down: true, MeterWords.Rate(locale, top.Down)), Now(locale, down: false, MeterWords.Rate(locale, top.Up)) };
         if (read.Addresses.TryGetValue(top.Id, out var address))
         {
             rows.Add(FactLine.Of(NetworkFactsStr.NetworkFacts_NetworkLocalAddress_Label.Text(locale), address, NetworkFactsStr.NetworkFacts_Card_LocalShort.Text(locale)));
@@ -207,7 +206,6 @@ internal static class NetworkCards
     {
         Tags = [Tag(locale, key)],
         Kind = FigureKind.Text,
-        Address = true,
         ShortFigures = address.Split(':') is { Length: > 3 } parts ? [FactFigure.Of($"{parts[0]}:…:{parts[^1]}"), FactFigure.Of($"…:{parts[^1]}")] : [],
         Glyph = NetworkKinds.Of(key).Glyph,
     };

@@ -76,7 +76,7 @@ public sealed record MetricHours(int Automatic, IReadOnlyList<int> Choices)
 
 /// <summary>
 /// [S-21960] The single-metric widget's rules around its card: its styles, its natural size, a stored span, and a value as the plainest
-/// record. What stands on the card is the family's record (<see cref="FactCard"/>) laid by the one plan (<see cref="FactCardPlan"/>).
+/// record. What stands on the card is the family's record (<see cref="FactCard"/>) on the meters' card (<see cref="Themia.Sdk.Readings.FactMeter"/>).
 /// </summary>
 public static class MetricRules
 {
@@ -95,7 +95,7 @@ public static class MetricRules
             throw new ArgumentException($"{config.GetType().Name} is not a single metric", nameof(config));
         }
 
-        var (width, height) = IsGauge(config) ? FactCardPlan.NaturalGauge : metric.Kind.Natural ?? FactCardPlan.Natural(metric.Kind.Class);
+        var (width, height) = IsGauge(config) ? FactSizes.Gauge : metric.Kind.Natural ?? FactSizes.Natural(metric.Kind.Class);
         return WidgetSizing.Of(width, height);
     }
 

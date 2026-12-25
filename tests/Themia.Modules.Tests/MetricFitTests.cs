@@ -4,6 +4,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Settings;
 using Themia.Core.Storage;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
@@ -162,8 +163,8 @@ public sealed class MetricFitTests
     {
         foreach (var kind in Metrics().Select(m => m.Kind))
         {
-            FactPlans.Hold(MetricRules.Plain(kind, kind.Class == FactClass.Constant ? "Local Disk" : "1,024.5 MB/s"), kind.Gauge, turns: true);
-            FactPlans.Hold(MetricRules.Unread(kind, "No connection"), turns: true);
+            MeterWalk.Sweep(MetricRules.Plain(kind, kind.Class == FactClass.Constant ? "Local Disk" : "1,024.5 MB/s"), least: 49);
+            MeterWalk.Sweep(MetricRules.Unread(kind, "No connection"));
         }
     }
 

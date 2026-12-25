@@ -30,9 +30,8 @@ over the hub's GPU feed, the menu's adapter line, the JSON context), `Localizati
 - **[S-22243]** **Without a reading** it is "--" and why: "Reading…" before the first, "No graphics adapter" ("No adapter" on a tile), "Not reported" and the adapter's name. An
   integrated adapter's GPU memory is "None of its own, it uses the PC's memory"; its shared memory is "GPU memory, shared", "this GPU has none of its
   own". Tests `GpuCardsTests.S22243_`, `GpuMetricTests.S22243_`.
-- **[S-22244]** **The load's last hour** stands under the temperature, the fan and the clock on a card from 200 high: "GPU load, last hour" (after a start
-  "last 12m"), "Peak 74%", to 100 %. The series is held only while the box may show it (`FactReach.Other`); the head and the
-  picture keep their place until it comes (`FactCard.Awaits`). Test `GpuCardsTests.S22244_`.
+- **[S-22244]** **The load's last hour** is in the record of the temperature, the fan and the clock: "GPU load, last hour" (after a start
+  "last 12m"), "Peak 74%", to 100 %. The meters' card draws no graph of another reading, so it is not asked for (`FactReach.Card`, [S-21971]). Test `GpuCardsTests.S22244_`.
 - **[S-22245]** **Every record holds in every box** ([S-21974]) and every figure is the app's formatter's. Tests `GpuCardsTests.S22245_`.
 - **[S-22247]** **No card follows the width of its values** ([S-22246]): held at 100 %, 100 °C, 8,888 RPM, 8,888 MHz (the memory's clock 88,888) and the widest
   part of its memory. "Off" is another state, not a value. Test `GpuCardsTests.S22247_`.

@@ -447,7 +447,6 @@ internal static class BatteryFactRules
                 Picture = new FactRail(share, whenFull is null ? null : (FactWords)whenFull, NewSaid),
                 Context = Said(Kept is { } kept && whenFull is not null ? new FactWords(PartOf(kept), whenFull) : null, CyclesSaid),
                 ContextTall = Said(CyclesSaid),
-                GaugeNames = [T(BatteryFactsStr.BatteryFacts_Name_Health), T(BatteryFactsStr.BatteryFacts_Tag_Health)],
                 Rows = Rows("full", "new", "cycles", "temperature"),
             };
         }

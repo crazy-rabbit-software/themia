@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Themia.App.Services.SystemData;
 using Themia.Core.Localization;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
@@ -97,7 +98,7 @@ public sealed class MemoryCardsTests
     {
         var card = MemoryCards.Of(Locale.En, key, default);
         Assert.Equal(("--", "Reading…"), (card.Figures[0].Text, card.Off!.Single().ToString()));
-        FactPlans.Hold(card);
+        MeterWalk.Sweep(card);
     }
 
     [Fact]
@@ -109,7 +110,7 @@ public sealed class MemoryCardsTests
         Assert.Equal(MemoryKinds.Of("pageFile").Glyph, card.Glyph);
         Assert.Equal(["Windows keeps no page file"], Said(card.Context));
         Assert.Null(card.Picture);
-        FactPlans.Hold(card);
+        MeterWalk.Sweep(card);
         Assert.Equal("Windows keeps no page file|no page file", Said(Card("committed", none).Context)[^1]);
         Assert.Equal(["In use: 17 of 32 GB"], Rows(Card("committed", none)));
 
@@ -124,15 +125,9 @@ public sealed class MemoryCardsTests
     [InlineData("committed", FactAwaits.Causes)]
     [InlineData("cached", FactAwaits.None)]
     [InlineData("pagedPool", FactAwaits.None)]
-    public void S22252_the_head_and_the_picture_stay_when_the_hour_and_the_programs_come(string key, FactAwaits awaits)
+    public void S22252_a_card_says_what_is_still_to_come(string key, FactAwaits awaits)
     {
-        var (waiting, read) = (Card(key), Card(key, available: Hour(), users: Users(5)));
-        Assert.Equal(awaits, waiting.Awaits);
-        foreach (var (width, height) in new[] { (300.0, 200.0), (400.0, 300.0), (600.0, 300.0), (160.0, 260.0) })
-        {
-            var rest = FactPlans.Of(read, width, height).Parts.Where(p => p.Spot is not (FactSpot.Graph or FactSpot.Causes or FactSpot.Rows)).Select(p => (p.Spot, p.Box));
-            Assert.Equal(rest, FactPlans.Of(waiting, width, height).Parts.Where(p => p.Spot != FactSpot.Rows).Select(p => (p.Spot, p.Box)));
-        }
+        Assert.Equal(awaits, Card(key).Awaits);
     }
 
     [Fact]
@@ -159,8 +154,8 @@ public sealed class MemoryCardsTests
     [MemberData(nameof(Keys))]
     public void S22253_every_record_holds_in_every_box(string key)
     {
-        FactPlans.Hold(Card(key, available: Hour(), users: Users()));
-        FactPlans.Hold(Card(key, Read(freeGb: 0.4, commitGb: 1420, limitGb: 1536, totalGb: 1024), Hour(60), Users(2)));
+        MeterWalk.Sweep(Card(key, available: Hour(), users: Users()));
+        MeterWalk.Sweep(Card(key, Read(freeGb: 0.4, commitGb: 1420, limitGb: 1536, totalGb: 1024), Hour(60), Users(2)));
     }
 
     [Theory]
@@ -175,7 +170,8 @@ public sealed class MemoryCardsTests
                 Pagefile = new PagefileUsage((ulong)(4.5 * Gb), (ulong)(file * Gb)),
             }
             : default;
-        FactPlans.Same(Card(key, At(9.9, 0.5, 0.2, 8, 0.1), Hour()), Card(key, At(31.4, 25, 31, 1000, 4.4), Hour()), Plain);
+        // Both in gigabytes: a figure in another unit than its whole says the whole on a line of its own.
+        MeterWalk.Same(Card(key, At(9.9, 1.5, 1.2, 8, 1.1), Hour()), Card(key, At(31.4, 25, 31, 1000, 4.4), Hour()), Plain);
     }
 
     [Fact]

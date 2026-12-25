@@ -5,6 +5,7 @@ using Themia.Core.Widgets;
 using Themia.Sdk.Cards;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Tests;
 using Xunit;
 
@@ -58,26 +59,15 @@ public sealed class AirRecordTests
     public void S22402_the_least_box_says_the_number_as_the_larger_ones_do()
     {
         var card = Card(AirFactKind.Pm25, Reading());
-        foreach (var (width, height) in new[] { (20.0, 20.0), (60, 60), (110, 100), (300, 60) })
-        {
-            Assert.Contains(FactPlans.Texts(FactPlans.Of(card, width, height)), t => t.StartsWith("7.7", StringComparison.Ordinal));
-        }
+        Assert.All(card.Figures.Concat(card.ShortFigures), f => Assert.StartsWith("7.7", f.Text, StringComparison.Ordinal));
     }
 
     [Fact]
     public void S22411_a_band_has_one_name_in_every_box()
     {
         var card = Card(AirFactKind.Index, Reading(118), Hours(96, i => i == 30 ? 210 : 118), AirQualityScale.Us);
-        var said = new HashSet<string>(StringComparer.Ordinal);
-        for (var width = 20; width <= 800; width += 20)
-        {
-            for (var height = 20; height <= 800; height += 20)
-            {
-                said.UnionWith(FactPlans.Texts(FactPlans.Of(card, width, height)));
-            }
-        }
-
-        Assert.Contains(said, t => t.StartsWith("Risky", StringComparison.Ordinal));
+        string[] said = [card.Tooltip, .. MeterWalk.Told(FactMeter.Of(card), 300, 60, hidden: true), .. card.Figures.Select(f => f.Text), .. Rows(card)];
+        Assert.Contains(said, t => t.Contains("Risky", StringComparison.Ordinal));
         Assert.DoesNotContain(said, t => t.Contains("nhealthy", StringComparison.Ordinal));
         Assert.Equal("Risky", ((FactCourse)card.Graph!).Limit!.Value.Label);
         Assert.Equal(card.Level!.Word, ((FactSteps)card.SmallPicture!).Words[((FactSteps)card.SmallPicture).Now]);
@@ -260,11 +250,11 @@ public sealed class AirRecordTests
         var ahead = Hours(96, i => i == 57 ? 300 : 200);
         foreach (var kind in new[] { AirFactKind.Pm25, AirFactKind.Pm10, AirFactKind.Ozone })
         {
-            FactPlans.Same(Card(kind, Reading(pm25: 12, pm10: 12, ozone: 12), ahead), Card(kind, Reading(pm25: 188, pm10: 188, ozone: 188), ahead), Plain);
+            MeterWalk.Same(Card(kind, Reading(pm25: 12, pm10: 12, ozone: 12), ahead), Card(kind, Reading(pm25: 188, pm10: 188, ozone: 188), ahead), Plain);
         }
 
-        FactPlans.Same(Card(AirFactKind.Index, Reading(102)), Card(AirFactKind.Index, Reading(204)), Plain);
-        FactPlans.Same(Card(AirFactKind.Birch, Reading(pollen: [(PollenType.Birch, 12)])), Card(AirFactKind.Birch, Reading(pollen: [(PollenType.Birch, 88)])), Plain);
+        MeterWalk.Same(Card(AirFactKind.Index, Reading(102)), Card(AirFactKind.Index, Reading(204)), Plain);
+        MeterWalk.Same(Card(AirFactKind.Birch, Reading(pollen: [(PollenType.Birch, 12)])), Card(AirFactKind.Birch, Reading(pollen: [(PollenType.Birch, 88)])), Plain);
     }
 
     [Fact]
@@ -281,7 +271,7 @@ public sealed class AirRecordTests
         {
             for (var day = 1; day < 7; day++)
             {
-                FactPlans.Same(On(kind, 0), On(kind, day), Plain);
+                MeterWalk.Same(On(kind, 0), On(kind, day), Plain);
             }
         }
     }

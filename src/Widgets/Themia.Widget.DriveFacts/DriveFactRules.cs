@@ -173,8 +173,6 @@ internal static class DriveFactRules
                 ContextTall = Said(Format, Word is { } word ? (FactWords)word : null),
                 Rows = Rows(free ? UsedRow : FreeRow, FormatRow),
                 Causes = Others(free),
-                GaugeNames = Tags,
-                Marks = free ? [.1, .3] : [.7, .9],
             };
         }
 
@@ -204,7 +202,6 @@ internal static class DriveFactRules
                 BarRole = DriveRules.Role(other),
             })
             {
-                Keeps = true,
                 Held = HeldTime.Widest([FactBytes.Of(locale, other.Total, other.Total), FactBytes.Of(locale, FactBytes.WidestAlone(other.Total), other.Total)]),
             };
         }

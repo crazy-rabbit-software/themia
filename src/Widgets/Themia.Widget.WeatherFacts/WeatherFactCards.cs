@@ -50,16 +50,7 @@ public static class WeatherFactCards
         var awaits = sky.Day == 0 && sky.Hours is null && WeatherFactRules.HasHours(fact) ? FactAwaits.Graph : FactAwaits.None;
 
         // The sun keeps its times: an old answer's are as true as a new one's.
-        return card with { Awaits = awaits, Ages = !sun, Stale = sun ? null : sky.Stale, Where = sky.Place, HeldNames = sky.Day > 0 ? HeldNames(card, sky) : [] };
-    }
-
-    /// <summary>[S-22373] A day ahead's names, each with the widest day it can have in the day's place.</summary>
-    private static IReadOnlyList<string> HeldNames(FactCard card, WeatherFactSky sky)
-    {
-        var (from, day) = (sky.Days[0].Day, sky.Shown!.Day);
-        var (whole, brief) = (WeatherWords.Day(sky.Locale, day, from), WeatherWords.Day(sky.Locale, day, from, NameWidth.Short));
-        var room = DayRoom(sky, day);
-        return [.. card.Names.Select(n => n.Contains(whole, StringComparison.Ordinal) ? n.Replace(whole, room[0], StringComparison.Ordinal) : n.Replace(brief, room[1], StringComparison.Ordinal))];
+        return card with { Awaits = awaits, Ages = !sun, Stale = sun ? null : sky.Stale, Where = sky.Place };
     }
 
     /// <summary>The widest a day as far ahead as <paramref name="day"/> is named, whole and short: a weekday, or past them a date.</summary>
@@ -479,7 +470,6 @@ public static class WeatherFactCards
                         Shorter = [WeatherWords.Day(sky.Locale, d.Day, sky.Days[0].Day, NameWidth.Short)],
                     })
                 {
-                    Keeps = true,
                     Held = WeatherFactHeld.Sky(sky.Locale),
                     HeldNames = DayRoom(sky, d.Day),
                     Lead = new FactGlyphLead(WeatherGlyph.Of(WeatherReport.Look(d.Code))),
@@ -696,7 +686,7 @@ public static class WeatherFactCards
 
     private static IReadOnlyList<FactLine> DaysAfter(WeatherFactSky sky, int day, Func<WeatherFactSky, ForecastDay, IReadOnlyList<FactValue>> values)
         => [.. sky.Days.Skip(day + 1).Take(Shown).Select(d => (Day: d, Values: values(sky, d))).Where(d => d.Values.Count > 0).Select(d => new FactLine(
-            new FactRow(WeatherWords.Day(sky.Locale, d.Day.Day, sky.Days[0].Day), d.Values) { Shorter = [WeatherWords.Day(sky.Locale, d.Day.Day, sky.Days[0].Day, NameWidth.Short)] }) { Keeps = true, HeldNames = DayRoom(sky, d.Day.Day) })];
+            new FactRow(WeatherWords.Day(sky.Locale, d.Day.Day, sky.Days[0].Day), d.Values) { Shorter = [WeatherWords.Day(sky.Locale, d.Day.Day, sky.Days[0].Day, NameWidth.Short)] }) { HeldNames = DayRoom(sky, d.Day.Day) })];
 
     private static IReadOnlyList<FactValue> DayWords(WeatherFactSky sky, ForecastDay day)
         => day is not { High: not null, Low: not null } ? []

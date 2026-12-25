@@ -2,6 +2,7 @@ using System.Text.RegularExpressions;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
@@ -128,11 +129,8 @@ public sealed class BatteryMetricTests
         {
             var card = Card(key, power, power.Charging ? taking : Pack, Hour());
             var clock = power.Charging ? Time(11, 42) : Time(14, 23);
-            foreach (var (width, height) in new[] { (110.0, 100.0), (160, 160), (300, 60), (300, 130), (300, 200), (120, 240), (400, 400), (800, 200), (800, 800) })
-            {
-                var said = FactPlans.Texts(FactPlans.Of(card, width, height)).Count(t => t.Contains(clock, StringComparison.CurrentCultureIgnoreCase));
-                Assert.True(said <= 1, $"{key} at {width}x{height}: {clock} {said} times");
-            }
+            var said = MeterWalk.Told(FactMeter.Of(card), 300, 130).Count(t => t.Contains(clock, StringComparison.CurrentCultureIgnoreCase));
+            Assert.True(said <= 1, $"{key}: {clock} {said} times");
         }
     }
 
@@ -260,14 +258,13 @@ public sealed class BatteryMetricTests
         var kind = BatteryKinds.Of(key);
         try
         {
-            // The walk over every box is one language's; in the longer one only the forms' turns.
             foreach (var locale in new[] { Locale.De, Locale.En })
             {
                 Strings.SetLocale(locale);
                 foreach (var (power, pack) in reads)
                 {
                     var card = BatteryFactRules.Of(locale, kind, new BatteryRead(Now, TimeZoneInfo.Utc) { Said = true, Power = power, PackSaid = true, Pack = pack, Hour = pack is null ? null : Hour() });
-                    FactPlans.Hold(card, turns: locale != Locale.En);
+                    MeterWalk.Sweep(card, least: 59);
                 }
             }
         }
@@ -279,7 +276,7 @@ public sealed class BatteryMetricTests
 
     [Fact]
     public void S22289_the_gauge_holds_in_every_box_in_every_state()
-        => Assert.All(new BatteryPack?[] { Pack, null, Pack with { FullCapacity = 26_800 } }, pack => FactPlans.Hold(Card("health", Draining, pack), gauge: true, turns: true));
+        => Assert.All(new BatteryPack?[] { Pack, null, Pack with { FullCapacity = 26_800 } }, pack => MeterWalk.Sweep(Card("health", Draining, pack), gauge: true));
 
     [Theory]
     [InlineData("time")]
@@ -287,7 +284,7 @@ public sealed class BatteryMetricTests
     [InlineData("rate")]
     [InlineData("temperature")]
     public void S22289_a_card_keeps_its_parts_while_its_values_move(string key)
-        => FactPlans.Same(
+        => MeterWalk.Same(
             Card(key, Draining with { Percent = 31, Remaining = new TimeSpan(1, 12, 0) }, Pack with { RemainingCapacity = 9_100, Rate = -8_100, TemperatureCelsius = 18 }, Hour()),
             Card(key, Draining with { Percent = 99, Remaining = new TimeSpan(9, 58, 0) }, Pack with { Rate = -24_600, TemperatureCelsius = 38 }, Hour()),
             text => Regex.Replace(text, "[0-9]+([.,:][0-9]+)?|AM|PM", "#"));

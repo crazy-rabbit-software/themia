@@ -334,7 +334,7 @@ public static class ReadyMadeGroups
     ]) { Starter = 5 };
 
     /// <summary>[S-21960] A single metric's height in a group: the one line, a fact that does not move and one that does alike.</summary>
-    private static double Row => FactCardPlan.Natural(FactClass.Moment).Height;
+    private static double Row => FactSizes.Natural(FactClass.Moment).Height;
 
     /// <summary>[S-14607] Single metrics stacked from <paramref name="top"/>, <paramref name="width"/> wide, one thin row each, touching.</summary>
     private static IEnumerable<ReadyMadeWidget> Metrics(double top, double width, params string[] kinds)

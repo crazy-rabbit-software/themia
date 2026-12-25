@@ -146,7 +146,7 @@ public static class MoonTimeRules
         return new FactCard(FactClass.Moment, names, [FactHeld.Time(sky.Clock(at))])
         {
             Tags = tags,
-            Dot = FactHeld.Short(until) with { StandIn = true },
+            Dot = FactHeld.Short(until),
             Note = reason,
             Context = [.. when, .. means],
             Line = [.. when, reason],
@@ -215,7 +215,7 @@ public static class MoonTimeRules
             1 => [Said(Str.Common_Tomorrow.Text(), date), FactValue.Plain(Str.Common_Tomorrow.Text())],
             _ => [Said(whole, In(days)), FactValue.Plain(whole)],
         };
-        return new FactLine(new FactRow(Name(full), values) { Shorter = [Word(full)] }) { Lead = new FactMoonLead(full ? 0.5 : 0, sky.Southern), Keeps = true, Held = FactHeld.Date(DateStyle.WeekdayMonthDayShort) };
+        return new FactLine(new FactRow(Name(full), values) { Shorter = [Word(full)] }) { Lead = new FactMoonLead(full ? 0.5 : 0, sky.Southern), Held = FactHeld.Date(DateStyle.WeekdayMonthDayShort) };
 
         static FactValue Said(string day, string more) => FactValue.Plain(MoonTimesStr.MoonTimes_Dated.Format(("day", day), ("date", more)));
     }
@@ -252,8 +252,8 @@ public static class MoonTimeRules
             Tags = [Name(full), Word(full)],
 
             // The days to go stand in for the date: one moment in two notations.
-            ShortFigures = days == 0 ? [] : [FactFigure.Read(Days(days)) with { StandIn = true }],
-            Dot = FactFigure.Read(Days(days)) with { StandIn = true },
+            ShortFigures = days == 0 ? [] : [FactFigure.Read(Days(days))],
+            Dot = FactFigure.Read(Days(days)),
             Note = note.FirstOrDefault(),
             Context = means,
             Line = days == 0 ? means : note,
@@ -286,7 +286,6 @@ public static class MoonTimeRules
                 Held = MoonTimesStr.MoonTimes_Tonight_From.Format(("time", FactHeld.Time())),
 
                 // The context says from when; until when is the row's own.
-                Keeps = true,
             });
         }
         else if (sky.Coming.Next is { } next)

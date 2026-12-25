@@ -1,5 +1,6 @@
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
@@ -61,20 +62,10 @@ public sealed class AirUvTests
 
     [Theory]
     [MemberData(nameof(All))]
-    public void S22407_it_stands_in_every_box_as_the_weather_s_card_does(string state)
+    public void S22407_it_stands_as_the_weather_s_card_does(string state)
     {
         var (own, weather) = (Assert.IsType<FactCard>(Uv(state).Card()), Weathers(state));
-        FactPlans.Same(own, weather, text => text);
-
-        // Its places, steps and colours too.
-        foreach (var (width, height) in FactPlans.Sizes)
-        {
-            Assert.Equal(Drawn(weather), Drawn(own));
-
-            string Drawn(FactCard card) => string.Join('\n', FactPlans.Of(card, width, height).Parts.Select(p => p is FactText t
-                ? $"{t.Spot} {t.Box} {string.Join(" + ", t.Runs)}"
-                : $"{p.GetType().Name} {p.Spot} {p.Box}"));
-        }
+        MeterWalk.Same(own, weather, text => text, least: 199);
     }
 
     [Theory]

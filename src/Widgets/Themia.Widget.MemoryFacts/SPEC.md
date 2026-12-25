@@ -25,9 +25,9 @@ Tests: `Tests/MemoryCardsTests.cs`, `Tests/MemoryMetricTests.cs`.
   Available and committed are Tight from 70 % used, Nearly full from 90 (short: "Low" for what is available, "Full" for what is committed); the others have no level. Tests `MemoryCardsTests.S22250_`.
 - **[S-22251]** **States**: "Reading…" before the first read; "Not reported" for a limit or page files Windows did not say; without a page file its figure is
   "None" (its glyph in the least box), "Windows keeps no page file" where that fits whole, no rail. Tests `MemoryCardsTests.S22251_`.
-- **[S-22252]** **The available memory's last hour**, to all there is, names its lowest ("Lowest 14 GB"). The programs that use the most memory stand after the
-  rows of what is available and of what is committed, each with its icon. Both are read only while the box may show them (`FactReach`); the head and the picture keep their place
-  until they come (`FactCard.Awaits`). Tests `MemoryCardsTests.S22252_`.
+- **[S-22252]** **The available memory's last hour**, to all there is, names its lowest ("Lowest 14 GB"). The programs that use the most memory are in the
+  record of what is available and of what is committed, each with its icon; the meters' card draws none, so they are not asked for (`FactReach.Card`, [S-21971]). The hour's place is kept
+  until it comes (`FactCard.Awaits`). Tests `MemoryCardsTests.S22252_`.
 - **[S-22253]** **Every record holds in every box** ([S-21974]) and every figure is the app's formatter's. Tests `MemoryCardsTests.S22253_`.
 - **[S-22254]** **No card follows the width of its values** ([S-22246]): held at the widest part of its whole, at all of it, a pool and a program at 1,000 MB.
   Test `MemoryCardsTests.S22254_`.

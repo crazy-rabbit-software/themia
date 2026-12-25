@@ -143,7 +143,6 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
             Shorter = [WeatherWords.Day(Said, date, today, NameWidth.Short)],
         })
         {
-            Keeps = true,
             Held = AirFactsStr.AirFacts_Say_Up.Format(("value", Number(Widest))),
             HeldNames = [at == 0 ? WeatherWords.Day(Said, date, today) : HeldTime.Weekday(Said), HeldTime.Weekday(Said, NameWidth.Short)],
         };
