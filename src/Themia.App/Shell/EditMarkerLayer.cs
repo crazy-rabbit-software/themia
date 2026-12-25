@@ -49,13 +49,7 @@ internal sealed class EditMarkerLayer
     public void Add(WidgetCard card)
     {
         ArgumentNullException.ThrowIfNull(card);
-        if (card.MarkerHalos.Parent is null)
-        {
-            Halos.Children.Add(card.MarkerHalos);
-            Inks.Children.Add(card.MarkerInks);
-            Lifts.Children.Add(card.MarkerLift);
-        }
-
+        card.MarkOn(this);
         if (card.OverhangPlate.Parent is null)
         {
             Overhangs.Children.Add(card.OverhangPlate);
@@ -63,5 +57,13 @@ internal sealed class EditMarkerLayer
 
         // [S-1597] A card selected before it joined the layer lifts its grips now.
         card.ApplySelection();
+    }
+
+    /// <summary>[S-23501] The plates of <paramref name="card"/>'s marks, as they are built.</summary>
+    internal void Hold(WidgetCard card)
+    {
+        Halos.Children.Add(card.MarkerHalos);
+        Inks.Children.Add(card.MarkerInks);
+        Lifts.Children.Add(card.MarkerLift);
     }
 }

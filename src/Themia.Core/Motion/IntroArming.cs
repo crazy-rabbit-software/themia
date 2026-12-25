@@ -15,6 +15,9 @@ public sealed class IntroArming
     private bool _startupPending = true;
     private string? _shownViewId;
 
+    /// <summary>The view the last pass laid out; null before the first.</summary>
+    public string? ShownViewId => _shownViewId;
+
     /// <summary>
     /// The intro a layout pass of <paramref name="viewId"/> plays, or null for a silent pass. Called
     /// once per pass that actually laid cards out (the surface is loaded and has a usable size), so

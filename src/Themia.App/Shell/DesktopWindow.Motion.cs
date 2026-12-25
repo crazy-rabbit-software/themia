@@ -1,9 +1,12 @@
 using Microsoft.UI.Xaml;
 using Themia.App.Shell.Motion;
+using Themia.Core.Desktop;
 using Themia.Core.Diagnostics;
+using Themia.Core.Geometry;
 using Themia.Core.Model;
 using Themia.Core.Motion;
 using Themia.Core.Widgets;
+using Themia.Sdk;
 
 namespace Themia.App.Shell;
 
@@ -20,21 +23,23 @@ internal sealed partial class DesktopWindow
     private MotionShow? _show;
 
     /// <summary>
-    /// [S-1001] Called at the end of every layout pass. Spends the arm only on a pass the user can see
+    /// [S-1001] Which intro this layout pass plays, asked as it starts. Spends the arm only on a pass the user can see
     /// — the surface is loaded and has a size — so the startup intro is not played to nobody.
     /// </summary>
-    private void PlayArmedIntro(Arrangement layout)
+    private IntroMode? ArmedIntro(ViewState view, out int wasIndex)
     {
-        if (_closed || _suspended || !_root.IsLoaded || !Metrics.IsUsable)
+        wasIndex = -1;
+        if (!_root.IsLoaded || !Metrics.IsUsable)
         {
-            return;
+            return null;
         }
 
-        if (_arming.OnLayout(layout.View.Id) is { } mode)
-        {
-            Play(mode, layout);
-        }
+        wasIndex = ViewIndex(_arming.ShownViewId);
+        return _arming.OnLayout(view.Id);
     }
+
+    /// <summary>The place of view <paramref name="viewId"/> in the view bar; -1 for none.</summary>
+    private int ViewIndex(string? viewId) => _host.State.Views.FindIndex(v => string.Equals(v.Id, viewId, StringComparison.Ordinal));
 
     /// <summary>
     /// [S-1011]/[S-1014] Replay <paramref name="mode"/>'s intro on the cards already here — the settings
@@ -54,7 +59,15 @@ internal sealed partial class DesktopWindow
             return false;
         }
 
-        return Play(mode, Layout);
+        var layout = Layout;
+        var plan = PlanIntro(layout, IntroWave.From(mode, -1, -1, _root.FlowDirection == FlowDirection.RightToLeft));
+        if (!Play(mode, plan))
+        {
+            return false;
+        }
+
+        JoinShow(plan, _cards, last: _toBuild is null);
+        return true;
     }
 
     /// <summary>
@@ -71,7 +84,7 @@ internal sealed partial class DesktopWindow
         }
     }
 
-    private bool Play(IntroMode mode, Arrangement layout)
+    private bool Play(IntroMode mode, IntroPlan plan)
     {
         var style = IntroMotion.StyleFor(Design, mode);
         if (!IntroMotion.Plays(style, SystemMotion.AnimationsEnabled))
@@ -85,22 +98,14 @@ internal sealed partial class DesktopWindow
         try
         {
             _show = MotionShow.Start(
-                new MotionStage(_widgetLayer, Metrics.Display.Width, Metrics.Display.Height, Actors(layout),
+                new MotionStage(_widgetLayer, Metrics.Display.Width, Metrics.Display.Height, plan.Parts,
                     DesignLook.CornerRadius(Design.CornerRadiusPx)),
                 mode,
                 style,
                 IntroMotion.MsFor(Design, mode),
                 MountOverlay,
                 OnShowEnded);
-            if (_show is { Over: true })
-            {
-                // Ended before it was handed over (nothing to play): nothing runs.
-                _show = null;
-            }
-            else if (_show is not null)
-            {
-                _arming.ShowStarted();
-            }
+            _arming.ShowStarted();
         }
         catch (Exception ex)
         {
@@ -114,21 +119,62 @@ internal sealed partial class DesktopWindow
         return true;
     }
 
-    /// <summary>
-    /// [S-1002] The cards, in the layout's drawing order — the cascade's order.
-    /// </summary>
-    private List<MotionActor> Actors(Arrangement layout)
+    /// <summary>[S-23510] The widgets of a layout as an intro meets them, by id, each at its place in the wave.</summary>
+    private sealed record IntroPlan(IReadOnlyList<MotionPart> Parts, IReadOnlyDictionary<string, int> Index)
     {
-        var actors = new List<MotionActor>(_cards.Count);
-        foreach (var model in layout.Widgets)
+        public double StartOf(WidgetInstance model) => Index.TryGetValue(model.Id, out var at) ? Parts[at].Wave.Start : 0;
+    }
+
+    /// <summary>[S-1002] [S-23510] The wave over the layout's widgets that draw something, before any card of it is built.</summary>
+    private IntroPlan PlanIntro(Arrangement layout, WaveFrom from)
+    {
+        var screen = Metrics;
+        var scale = RasterScale;
+        var hidden = HiddenByFences(layout);
+        var shown = layout.Widgets.Where(w => !hidden.Contains(w.Id)).ToList();
+        var index = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var widget in shown)
         {
-            if (_cards.Find(c => ReferenceEquals(c.Model, model)) is { Visibility: Visibility.Visible } card)
-            {
-                actors.Add(new MotionActor(card, model.Rect));
-            }
+            index.TryAdd(widget.Id, index.Count);
         }
 
-        return actors;
+        var members = _host.FencesOf(layout).Members;
+        DipRect[] cells = [.. shown.Select(w => GridGeometry.PaintedCell(FenceCells.Painted(w.Rect, null, w.Config, screen, ContentScale(w)), screen, scale))];
+        var wave = IntroWave.Of(
+            cells,
+            [.. shown.Select(w => CardJoins.Joins(ModuleCatalog.Of(w.Kind).Traits, WidgetGrounds.Of(Design.Background, w) == WidgetGround.Card))],
+            [.. shown.Select(w => members.TryGetValue(w.Id, out var held) && index.TryGetValue(held.Fence.Widget.Id, out var fence) ? fence : -1)],
+            screen.Display.Width,
+            screen.Display.Height,
+            scale,
+            from);
+        return new IntroPlan([.. shown.Select((w, i) => new MotionPart(w.Rect, cells[i], wave[i]))], index);
+    }
+
+    /// <summary>
+    /// [S-23502] <paramref name="cards"/>, built and placed, take their places in the show that plays, if one does;
+    /// <paramref name="last"/> when no card of the view is still to come. Cosmetic: a failure leaves every card at rest.
+    /// </summary>
+    private void JoinShow(IntroPlan plan, IEnumerable<WidgetCard> cards, bool last)
+    {
+        if (_show is not { } show)
+        {
+            return;
+        }
+
+        try
+        {
+            show.Add([.. cards.Where(c => c.Visibility == Visibility.Visible && plan.Index.ContainsKey(c.Model.Id)).Select(c => (c, plan.Index[c.Model.Id]))]);
+            if (last)
+            {
+                show.Complete();
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, $"cards could not join the {show.Mode} intro on {_monitor.GdiName}", ex);
+            show.Stop();
+        }
     }
 
     /// <summary>[S-1005] The overlay goes under the widgets: they crash into the black, not behind it.</summary>

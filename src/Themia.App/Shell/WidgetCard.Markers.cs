@@ -25,8 +25,38 @@ namespace Themia.App.Shell;
 /// </summary>
 internal sealed partial class WidgetCard
 {
-    /// <summary>The eight grips, one <see cref="ResizeHandleDot"/> each, over everything the card paints.</summary>
-    private readonly Canvas _markers;
+    /// <summary>
+    /// The eight grips, one <see cref="ResizeHandleDot"/> each, over everything the card paints. [S-23501] Built with the plates when the
+    /// card first shows marks (edit mode, an icon's move): outside edit mode no card pays for some thirty parts nobody sees, which was a
+    /// sixth of a view switch.
+    /// </summary>
+    private Canvas? _markers;
+
+    /// <summary>[S-23501] The surface's plates the marks join as they are built; null on a card that stands on none.</summary>
+    private EditMarkerLayer? _marksOn;
+
+    /// <summary>The surface's marks this card's stand on, now or as they are built.</summary>
+    internal void MarkOn(EditMarkerLayer layer)
+    {
+        _marksOn = layer;
+        if (_markers is not null && MarkerHalos.Parent is null)
+        {
+            layer.Hold(this);
+        }
+    }
+
+    /// <summary>[S-23501] The marks, built the first time they are asked for.</summary>
+    private Canvas Markers()
+    {
+        if (_markers is null)
+        {
+            _markers = UiLanguage.KeepLeftToRight(BuildMarkers());
+            Children.Add(_markers);
+            _marksOn?.Hold(this);
+        }
+
+        return _markers;
+    }
 
     /// <summary>The halos of the eight markers, in the card's own coordinates, placed where the card stands.</summary>
     internal Canvas MarkerHalos { get; } = new() { IsHitTestVisible = false };
@@ -137,6 +167,10 @@ internal sealed partial class WidgetCard
         SizeChanged += (_, _) => LayoutMarkers();
         Loaded += (_, _) => WatchScale(XamlRoot);
         Unloaded += (_, _) => WatchScale(null);
+        if (IsLoaded)
+        {
+            WatchScale(XamlRoot);
+        }
 
         // The plates stand where the card stands and show when its grips do.
         RegisterPropertyChangedCallback(Canvas.LeftProperty, (_, _) => FollowPlates());
@@ -154,6 +188,11 @@ internal sealed partial class WidgetCard
     /// </summary>
     private void FollowPlates()
     {
+        if (_markers is null)
+        {
+            return;
+        }
+
         var drawn = Visibility == Visibility.Visible;
         var shown = drawn && _markersShown ? Visibility.Visible : Visibility.Collapsed;
         foreach (var plate in new[] { MarkerHalos, MarkerInks })
@@ -176,7 +215,7 @@ internal sealed partial class WidgetCard
     private void Lift(bool up)
     {
         up &= MarkerLift.Parent is not null;
-        if (up == _lifted)
+        if (up == _lifted || _markers is null)
         {
             return;
         }

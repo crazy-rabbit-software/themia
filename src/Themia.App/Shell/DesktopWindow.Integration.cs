@@ -41,6 +41,7 @@ internal sealed partial class DesktopWindow
         // [S-802] A lease on a widget that is about to go away ends with it.
         _host.KeyboardEndOn(this);
 
+        DropBuild();
         foreach (var card in _cards)
         {
             card.Detach();

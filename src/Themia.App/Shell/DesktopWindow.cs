@@ -512,6 +512,7 @@ internal sealed partial class DesktopWindow : IWidgetCardHost
         => !_root.IsLoaded ? "its root not loaded"
             : !Metrics.IsUsable ? "no usable size"
             : _arming.StartupPending ? "its first layout pass not run"
+            : _toBuild is not null ? "its view's cards still being built"
             : _show is not null ? $"its {_show.Mode} intro playing"
             : _glides.Count > 0 ? $"{_glides.Count} card(s) gliding"
             : null;

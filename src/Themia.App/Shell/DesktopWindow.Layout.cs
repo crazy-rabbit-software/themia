@@ -259,6 +259,8 @@ internal sealed partial class DesktopWindow
             return;
         }
 
+        SwitchProfile.Lap("before the pass");
+
         // [S-1017] A show from an earlier pass ends at rest before this one touches its cards.
         EndRunningIntro();
 
@@ -270,6 +272,11 @@ internal sealed partial class DesktopWindow
         // would restart each widget's tick subscription and flash the whole surface. [S-1882] The
         // cards that go are released before any new one is built, so a view switch never holds the
         // old view and the new one at once.
+        // [S-23502] A change of the view shown builds its cards in slices, in the order its wave reaches them, so the press is
+        // answered by the next frame; so does a pass that comes before the last slice.
+        var intro = ArmedIntro(view, out var wasIndex);
+        var inSlices = intro == Themia.Core.Motion.IntroMode.Transition || (_toBuild is not null && intro is null && _move is null && _blockResize is null);
+        DropBuild();
         var cards = WidgetLiveness.Reconcile(_cards, c => c.Model, wanted);
 
         foreach (var stale in cards.Release)
@@ -282,13 +289,10 @@ internal sealed partial class DesktopWindow
             _widgetLayer.Children.Remove(stale);
         }
 
-        // [S-1882] The cards just taken off hold native trees only a collection releases.
-        if (cards.Release.Count > 0 && _root.DispatcherQueue is { } queue)
-        {
-            ReleaseSweep.Request(queue);
-        }
+        SwitchProfile.Lap("old cards released");
 
         var kept = new List<WidgetCard>(cards.Slots.Count);
+        var toBuild = new List<WidgetInstance>();
 
         foreach (var (model, existing) in cards.Slots)
         {
@@ -313,10 +317,13 @@ internal sealed partial class DesktopWindow
                 continue;
             }
 
-            var card = new WidgetCard(this, model);
-            _widgetLayer.Children.Add(card);
-            _markerLayer.Add(card);
-            kept.Add(card);
+            if (inSlices)
+            {
+                toBuild.Add(model);
+                continue;
+            }
+
+            kept.Add(BuildCard(model));
         }
 
         _cards.Clear();
@@ -328,23 +335,17 @@ internal sealed partial class DesktopWindow
         var fenced = HiddenByFences(layout);
         foreach (var card in _cards)
         {
-            card.Visibility = fenced.Contains(card.Model.Id) ? Visibility.Collapsed : Visibility.Visible;
+            StandCard(card, fenced);
         }
 
-        foreach (var card in _cards)
-        {
-            // [S-2363] Edit mode's look paints the selection too (ApplyEditMode runs ApplySelection): once.
-            card.ApplyEditMode(EditMode);
-            card.ApplyContentScale(ContentScale(card.Model));
-
-            // [S-1972] A card a run of held arrows is moving stays where the run put it until the run lands.
-            PositionCard(card, Standing(card));
-        }
+        SwitchProfile.Lap("cards placed");
 
         // [S-20220] A change drawn while icons are held: the move stands as it did, over what the state is now.
         RestandMove();
         StandNudged();
         JoinCards();
+
+        SwitchProfile.Lap("cards joined");
 
         // [S-11890] The local grid's lines for this screen, drawn now so the first move draws nothing.
         var screen = Metrics;
@@ -355,6 +356,7 @@ internal sealed partial class DesktopWindow
         Log.Debug(Scope, $"relayout {_monitor.GdiName}: view='{view.Name}' widgets={wanted.Count} " +
             $"layout={Metrics.Width:0}x{Metrics.Height:0} scale={RasterScale:0.00} edit={EditMode}");
 
+        SwitchProfile.Lap("local grid");
         ApplyChromeInsets();
         RefreshViewBar();
         PlaceFlyout();
@@ -366,7 +368,62 @@ internal sealed partial class DesktopWindow
         }
 
         // [S-1001] Last, once every card is in place: an armed pass (startup, a view change) plays its intro.
-        PlayArmedIntro(layout);
+        SwitchProfile.Lap("chrome");
+        var plan = intro is not null || toBuild.Count > 0
+            ? PlanIntro(layout, Themia.Core.Motion.IntroWave.From(intro ?? Themia.Core.Motion.IntroMode.Startup, wasIndex, ViewIndex(view.Id), _root.FlowDirection == FlowDirection.RightToLeft))
+            : null;
+        if (plan is not null)
+        {
+            if (intro is { } mode)
+            {
+                Play(mode, plan);
+            }
+
+            JoinShow(plan, _cards, last: toBuild.Count == 0);
+        }
+
+        SwitchProfile.Lap("intro started");
+        if (plan is not null && toBuild.Count > 0)
+        {
+            BuildInSlices(layout, plan, toBuild, sweep: cards.Release.Count > 0);
+        }
+        else if (cards.Release.Count > 0 || _sweepAfterBuild)
+        {
+            _sweepAfterBuild = false;
+            SweepReleased();
+        }
+    }
+
+    /// <summary>[S-1882] The cards just taken off hold native trees only a collection releases.</summary>
+    private void SweepReleased()
+    {
+        if (_root.DispatcherQueue is { } queue)
+        {
+            ReleaseSweep.Request(queue);
+        }
+    }
+
+    /// <summary>A card for <paramref name="model"/>, on the surface with its marks.</summary>
+    private WidgetCard BuildCard(WidgetInstance model)
+    {
+        var card = new WidgetCard(this, model);
+        _widgetLayer.Children.Add(card);
+        _markerLayer.Add(card);
+        SwitchProfile.Lap("built " + model.Kind);
+        return card;
+    }
+
+    /// <summary>A card as the state has it now: shown or in a fence's <paramref name="fenced"/> part, its edit look, its size and its place.</summary>
+    private void StandCard(WidgetCard card, HashSet<string> fenced)
+    {
+        card.Visibility = fenced.Contains(card.Model.Id) ? Visibility.Collapsed : Visibility.Visible;
+
+        // [S-2363] Edit mode's look paints the selection too (ApplyEditMode runs ApplySelection): once.
+        card.ApplyEditMode(EditMode);
+        card.ApplyContentScale(ContentScale(card.Model));
+
+        // [S-1972] A card a run of held arrows is moving stays where the run put it until the run lands.
+        PositionCard(card, Standing(card));
     }
 
     /// <summary>

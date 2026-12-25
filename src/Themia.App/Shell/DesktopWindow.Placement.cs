@@ -258,6 +258,7 @@ internal sealed partial class DesktopWindow
 
         Strings.Changed -= OnLanguageChanged;
 
+        DropBuild();
         foreach (var card in _cards)
         {
             card.Detach();
