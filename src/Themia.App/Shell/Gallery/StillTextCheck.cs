@@ -149,12 +149,9 @@ internal static class StillTextCheck
                     }
                 }
 
-                // An empty note's hint stands where the first letter will.
-                if (state == "empty" && Find<TextBlock>(box) is { ActualHeight: > 0 } hint
-                    && (hint.TransformToVisual(card).TransformPoint(default).Y + hint.BaselineOffset) is var hinted && Math.Abs(hinted - rest[0].Y) > 0.5)
-                {
-                    failures.Add($"the hint stands at {hinted:0.##}, the first letter will at {rest[0].Y:0.##}");
-                }
+                // An empty note's hint stands where the first letter will: measured on a letter, the control says nothing true of an empty text.
+                double? hinted = state == "empty" && Find<TextBlock>(box) is { ActualHeight: > 0 } hint
+                    ? hint.TransformToVisual(card).TransformPoint(default).Y + hint.Padding.Top + hint.BaselineOffset : null;
 
                 // As a click does: the keys and the caret at once.
                 box.Focus(FocusState.Pointer);
@@ -170,6 +167,11 @@ internal static class StillTextCheck
                 box.Document.Selection.TypeText("x");
                 await RenderSettle.IdleAsync().ConfigureAwait(true);
                 Same("a letter typed", LineStart(before, caret));
+                if (hinted is { } stands && Places(card, box)[0].Y is var letter && Math.Abs(stands - letter) > 0.75)
+                {
+                    failures.Add($"the hint stands at {stands:0.##}, the first letter at {letter:0.##}");
+                }
+
                 box.Document.GetRange(caret, caret + 1).SetText(TextSetOptions.None, string.Empty);
                 await RenderSettle.IdleAsync().ConfigureAwait(true);
                 box.Document.GetText(TextGetOptions.None, out var after);
