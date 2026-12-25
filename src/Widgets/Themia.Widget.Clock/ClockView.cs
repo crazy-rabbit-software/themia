@@ -16,17 +16,10 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// The clock ([S-6011]): what <see cref="ClockFace"/> plans for its card, drawn ([S-21473]): lines of text (<see cref="FacePanel"/>), the dial
 /// (<see cref="DialView"/>) and the leaves (<see cref="FlipCard"/>). It chooses nothing itself. It ticks on the shared <see cref="Ticker"/> as often
-/// as its plan draws a change ([S-52]) and stops when it leaves the tree.
+/// as its plan draws a change ([S-52]) and stops when it leaves the tree. A click on it does nothing ([S-23300]).
 /// </summary>
-public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetAligned, IWidgetCorners, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
+public sealed partial class ClockView : UserControl, IWidgetView, IWidgetSizeAware, IWidgetAligned, IWidgetInset, IWidgetTopEdge, IWidgetGroundAware
 {
-    /// <summary>
-    /// [S-15803] The card's one item, edge to edge: a click opens Windows' Clock app ([S-2028]), so it lights under the
-    /// pointer and pressed (WR-13, <see cref="ItemLight"/>).
-    /// </summary>
-    private readonly Border _item = new();
-
-    private readonly ItemLight _light;
     private readonly FacePanel _face = new();
     private readonly DialView _dial = new();
     private readonly List<FlipCard> _leaves = [];
@@ -46,15 +39,9 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
 
     public ClockView()
     {
-        ItemMark.Mark(_item);
-        _light = new ItemLight(_item);
-        _item.Child = _face;
-        Content = _item;
+        Content = _face;
         Unloaded += (_, _) => Detach();
     }
-
-    /// <inheritdoc />
-    public CardOpen? Opens => ClockModule.Opens;
 
     /// <summary>[S-20058] The face is given the card's whole box and its plan keeps the room it needs, none on a Transparent ground.</summary>
     public ContentInset Inset => ContentInset.None;
@@ -69,14 +56,12 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
     {
         _ticker = ticker;
         Strings.Changed += OnLanguage;
-        _light.Set(Opens is not null);
         ApplyConfig(config);
     }
 
     public void Detach()
     {
         Strings.Changed -= OnLanguage;
-        _light.Set(false);
         _tick.Dispose();
     }
 
@@ -115,9 +100,6 @@ public sealed partial class ClockView : UserControl, IWidgetView, IWidgetOpens, 
         _bare = ground == WidgetGround.Transparent;
         Refresh();
     }
-
-    /// <summary>[S-11883] The hover fill reaches the card's edges: it takes the card's corners.</summary>
-    public void ApplyCorners(CornerRadius corners) => _item.CornerRadius = corners;
 
     /// <summary>Draw, and be woken as often as what is drawn changes: every second only while seconds are drawn ([S-52]).</summary>
     private void Refresh()
