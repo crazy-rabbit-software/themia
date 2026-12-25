@@ -3018,9 +3018,9 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
   name and glyph ([S-11754]).
 - **[S-2342]** Its sections (`SelectionPage.Sections`): **What it shows** (the widget's own lines, [S-3719]; for one
   widget); **Style** (first what the widget stands on, [S-20067], then the looks to choose and what the look held draws,
-  [S-2378]); **Header** (the one widget's title as a text box, the kind's name its
+  [S-2378], and Alignment, [S-23430]); **Header** (the one widget's title as a text box, the kind's name its
   hint, [S-3704]; where the header stands, an inline picker; not where a widget selected can never have
-  a header, [S-3711]); **Appearance** (Alignment ([S-6584]), Background, Item background, Item text
+  a header, [S-3711]); **Appearance** (Background, Item background, Item text
   ([S-6566], [S-6571], [S-6574]), the background image ([S-6593]), Scale ([S-6531])). Several selected:
   the count in the header card and the shared sections only ([S-3702]), For all of them among them
   ([S-11754]); a mixed value of the card's own rows says Mixed ([S-2376]).
@@ -4728,7 +4728,7 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   grows; every answer is a row, the rows past the rectangle's a scroll away, and there is no Show
   all (N) and no room kept under few answers.)*
 - **[S-3723]** The card's own rows are the **Appearance** level, for every widget and for several
-  selected, reached from the pinned foot ([S-3739]): Alignment; then, behind a rule, the colours
+  selected, reached from the pinned foot ([S-3739]; Alignment is on the Layout tab, [S-23430]): the colours
   (Background, Item background, Item text) and the background image; then, behind another, Scale, a
   slider ([S-3731], [S-6531]); each where it applies ([S-3718]). Header is not in it (user request
   2026-10-19): it is a row of the menu's own ([S-3735]). Its colours are the menu's one colour
@@ -4940,11 +4940,16 @@ rules in Core `Model/QuickSet.cs` and `Shell/SelectionPage.cs`
   the line under it together), the fact rows beside or under it keep their places; the gauge; the
   rate and the price; the countdown's lines, ring and cards; the quote's mark, lines and author; the
   moon's readout (the moon, its lit share and the phase's name under them) over or beside its rows.
-- **[S-6584]** The properties panel's **Alignment** row, first in Appearance: a level of Left, Centre
+- **[S-6584]** The selection page's **Alignment** row, on the Layout tab ([S-23430]): a choice of Left, Centre
   and Right (Segoe AlignLeft, AlignCenter, AlignRight), the current one ticked, none for a
   mixed selection. A pick sets every selected widget that aligns in its style (`QuickSet.SetAlign`;
   the others keep theirs) in one `Mutate`, one undo step. Where none does (a kind with nothing to
   align, or one that aligns only in another style), the line is not there ([S-3718]).
+- **[S-23430]** **Alignment stands on the Layout tab** (owner, 2026-12-25: "generally alignment settings should be moved to
+  layout tab and not be in appearance tab"), for every widget that has one and for several selected, never on Appearance:
+  where the content stands is layout, how it is coloured is appearance. The tab's order is `SelectionPage.LayoutLines`:
+  Background ([S-20067]), the looks, Alignment, then what the look held draws; Alignment is under the looks because the look
+  decides whether there is one ([S-20064]). Test over every kind in every style: `ContentAlignmentTests.S23430_`.
 - **[S-6585]** Load validation drops an alignment outside the set, or one on a kind that never
   aligns, and says so; one on a style that does not align is kept for the style that does.
 - **[S-6586]** Debug: `--render widget <Kind> <out.png> --align left|center|right` draws the cards with
@@ -10431,7 +10436,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   opacity in its fill, so Card gives them back; without one Card is Default, the app-wide card. Renders `select-<theme>-ground-*`.
   Tests `WidgetGroundTests.S20051_`, `EditBarLayoutTests.S2378_`.
 - **[S-20067]** **Background comes first** (owner, 2026-12-22, WR-140: *"the background setting should the the first."*): on the
-  Layout tab it stands before List type, the looks' pictures and the kind's own layout lines, on every widget's page and on
+  Layout tab it stands before List type, the looks' pictures, Alignment and the kind's own layout lines, on every widget's page and on
   the page of several (`SelectionRows.Of`). Render `select-<theme>-style-contacts-list`.
 - **[S-20052]** **A card under the Transparent style**: Card, and Default picked as a card's colour, are stored as `FillKind.Card`
   where the app-wide fill is Transparent (`WidgetGrounds.CardFill`): Themia's own card then, the app-wide one as soon as that is
@@ -10445,7 +10450,7 @@ card is re-created, no tick restarts. Pure rules live in Core (`DesignLook`, `De
   be shown / greyed out depending on what makes sense"*). One rule: a line whose deciding setting stands on another tab or card is
   greyed and says why ([S-2375]); one whose deciding setting stands above it in the same card is left out. The Appearance tab's
   lines and whether each works are `SelectionPage.AppearanceLines`. On a Transparent widget Background image is greyed, and
-  Background colour too, except on a list whose items stand apart ([S-20054]): there it colours the items' cards. Alignment, Item
+  Background colour too, except on a list whose items stand apart ([S-20054]): there it colours the items' cards. Item
   background, Item text and Scale work on either ground. Several that differ: a line works while it reaches one of them, shows
   the value of those it reaches and sets those alone. A line greyed while it was open is shut. Renders `ground-stock-card`,
   `ground-stock-transparent`, `ground-list-transparent`, `ground-mixed`. Test, over every kind in every style:

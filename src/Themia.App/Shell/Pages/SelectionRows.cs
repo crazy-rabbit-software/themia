@@ -61,7 +61,7 @@ internal sealed record CardPreview(FillChoice? Background = null, FillChoice? It
 /// [S-2340]..[S-2343] [S-11754] [S-11755] The selection's page as rows, after Karpo's widget page
 /// (karpo-app, docs/widgets.md §529): the header card (the kind's glyph on a tile, the widget's name over
 /// its kind, Cut / Copy / Remove); then What it shows (the widget's own lines), Style ([S-2378]: every look pictured, what
-/// the look held draws under them) and Appearance (alignment, background, item background, item text, background image, scale). Several
+/// the look held draws and, for one block of content, Alignment under them) and Appearance (background, item background, item text, background image, scale). Several
 /// selected: their count, For all of them (each setting two or more share, once) and what else they share
 /// ([S-3702]), never a widget one by one ([S-11755]). [S-2345] Style and Appearance tabs of their own after the rest's Settings. It is where a
 /// widget's options are: there is no widget settings page ([S-6536]).
@@ -92,12 +92,7 @@ internal static class SelectionRows
             {
                 SelectionSection.Shows => PageRows.Of(own, "w"),
                 SelectionSection.Shared => Shared(model, commands),
-                // [S-20051] [S-20067] What the widget stands on is every page's, the first line, before its looks and their lines.
-                SelectionSection.Style =>
-                [
-                    PageRows.Of(SelectionPage.Ground(offer, ground => commands.SetGround?.Invoke(ground))),
-                    .. offer.HasLooks ? Style(offer, commands, widget) : PageRows.Of(widget?.StyleLines ?? [], "style/w"),
-                ],
+                SelectionSection.Style => [.. SelectionPage.LayoutLines(offer).SelectMany(line => Layout(line, offer, commands, widget))],
                 _ => Appearance(offer, commands),
             };
 
@@ -185,22 +180,28 @@ internal static class SelectionRows
         return rows;
     }
 
+    /// <summary>[S-23430] The Layout tab's rows, line by line as <see cref="SelectionPage.LayoutLines"/> orders them.</summary>
+    private static List<PageRow> Layout(LayoutLine line, QuickSetOffer offer, SelectionCommands commands, WidgetMenuLines? widget) => line switch
+    {
+        LayoutLine.Ground => [PageRows.Of(SelectionPage.Ground(offer, ground => commands.SetGround?.Invoke(ground)))],
+        LayoutLine.Looks => Looks(offer, commands),
+        LayoutLine.Align => [PageRows.Of(SelectionPage.Align(offer, to => commands.SetAlign?.Invoke(to)))],
+
+        // [S-3735] Under the looks what the one held draws, as under the Style picker before.
+        LayoutLine.Own => PageRows.Of(widget?.StyleLines ?? [], "style/w"),
+        _ => throw new ArgumentOutOfRangeException(nameof(line), line, "not a line of the Layout tab"),
+    };
+
     /// <summary>
-    /// [S-2378] [S-2379] [S-2380] Style: every look as a picture of the widget in it (<see cref="StyleGallery"/>), its option
-    /// row picking it as the Style picker did (<see cref="SelectionCommands.SetStyle"/>); under them what the look held draws ([S-3719]).
+    /// [S-2378] [S-2379] [S-2380] The looks: every look as a picture of the widget in it (<see cref="StyleGallery"/>), its option
+    /// row picking it as the Style picker did (<see cref="SelectionCommands.SetStyle"/>).
     /// [S-19926] A list widget's looks are its kinds of list: the dropdown "List type" in place of the pictures.
     /// </summary>
-    private static List<PageRow> Style(QuickSetOffer offer, SelectionCommands commands, WidgetMenuLines? widget)
+    private static List<PageRow> Looks(QuickSetOffer offer, SelectionCommands commands)
     {
         if (offer.IsList)
         {
-            List<SettingsLine> lines = [.. widget?.StyleLines ?? []];
-            if (SelectionPage.ListType(offer, commands.SetStyle) is { } type)
-            {
-                lines.Insert(0, type);
-            }
-
-            return PageRows.Of(lines, "style/w");
+            return SelectionPage.ListType(offer, commands.SetStyle) is { } type ? PageRows.Of([type], "style/w") : [];
         }
 
         var subject = commands.Subject?.Invoke();
@@ -229,8 +230,8 @@ internal static class SelectionRows
             }
         }
 
-        var rows = new List<PageRow>
-        {
+        return
+        [
             new("style/looks", SettingsRowKind.Preview)
             {
                 Text = Str.Styles_Label.Text(),
@@ -240,15 +241,7 @@ internal static class SelectionRows
                 // [S-2361] What the pictures draw: a look's widget changed (another setting of it) draws them again.
                 PickerKey = string.Join('\u001f', looks.Select(l => System.Text.Json.JsonSerializer.Serialize(l.Widget, Themia.Core.Storage.StateJson.WidgetInstance))),
             },
-        };
-
-        // [S-3735] Under the looks what the one held draws, as under the Style picker before.
-        if (widget is { StyleLines.Count: > 0 })
-        {
-            rows.AddRange(PageRows.Of(widget.StyleLines, "style/w"));
-        }
-
-        return rows;
+        ];
     }
 
     /// <summary>
@@ -261,7 +254,6 @@ internal static class SelectionRows
         {
             var row = l.Line switch
             {
-                AppearanceLine.Align => PageRows.Of(SelectionPage.Align(offer, to => commands.SetAlign?.Invoke(to))),
                 AppearanceLine.Background => BackgroundRow(offer, commands),
                 AppearanceLine.Items => ItemsRow(offer, commands),
                 AppearanceLine.ItemText => ItemTextRow(offer, commands),

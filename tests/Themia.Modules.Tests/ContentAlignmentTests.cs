@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Themia.Core.Geometry;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Storage;
 using Themia.Core.Widgets;
 using Themia.Modules.Tests.Modules;
@@ -171,6 +172,40 @@ public sealed partial class ContentAlignmentTests
     {
         var (state, view, selection) = Selected(Widget(new WidgetId("tasks")));
         Assert.False(QuickSet.For(state, selection, view.Id).CanAlign);
+    }
+
+    /// <summary>
+    /// [S-23430] Owner, 2026-12-25: "generally alignment settings should be moved to layout tab and not be in appearance tab":
+    /// for every kind in every style, Alignment stands on the Layout tab where the widget aligns and nowhere else.
+    /// </summary>
+    [Fact]
+    public void S23430_every_widget_that_aligns_has_its_alignment_on_the_layout_tab_and_never_on_appearance()
+    {
+        Assert.DoesNotContain(Enum.GetNames<AppearanceLine>(), n => n.Contains("Align", StringComparison.Ordinal));
+        Assert.Equal(SelectionTab.Style, SelectionPage.TabOf(SelectionSection.Style));
+
+        var aligning = new HashSet<WidgetId>();
+        foreach (var kind in ModuleCatalog.Widgets.Select(w => w.Id))
+        {
+            foreach (var style in WidgetStyles.For(kind).Select(s => (int?)s.Value).DefaultIfEmpty(null))
+            {
+                var widget = Widget(kind, style);
+                var (state, view, selection) = Selected(widget);
+                var lines = SelectionPage.LayoutLines(QuickSet.For(state, selection, view.Id));
+
+                Assert.Equal(LayoutLine.Ground, lines[0]);
+                Assert.True(lines.Contains(LayoutLine.Align) == ContentAlignment.Applies(widget), $"{kind} {style}");
+                if (lines.Contains(LayoutLine.Align))
+                {
+                    _ = aligning.Add(kind);
+
+                    // Under the looks, which decide whether there is one.
+                    Assert.True(lines.ToList().IndexOf(LayoutLine.Looks) < lines.ToList().IndexOf(LayoutLine.Align));
+                }
+            }
+        }
+
+        Assert.Equal(ContentAlignment.All, aligning.Order());
     }
 
     [Fact]

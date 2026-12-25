@@ -19,16 +19,13 @@ public enum SelectionSection
     /// <summary>[S-11751] For all of them: every setting two or more of the widgets share, once.</summary>
     Shared,
 
-    /// <summary>Appearance: alignment, background, item background, item text, background image, scale.</summary>
+    /// <summary>Appearance: background, item background, item text, background image, scale.</summary>
     Appearance,
 }
 
 /// <summary>[S-3723] The lines the Appearance tab can hold, in order (<see cref="SelectionPage.AppearanceLines"/>).</summary>
 public enum AppearanceLine
 {
-    /// <summary>[S-6584] Alignment.</summary>
-    Align,
-
     /// <summary>[S-6566] The card's colour and its opacity.</summary>
     Background,
 
@@ -43,6 +40,22 @@ public enum AppearanceLine
 
     /// <summary>[S-6531] Scale.</summary>
     Scale,
+}
+
+/// <summary>[S-23430] What the Layout tab can hold, in order (<see cref="SelectionPage.LayoutLines"/>).</summary>
+public enum LayoutLine
+{
+    /// <summary>[S-20051] Background: what the widget stands on.</summary>
+    Ground,
+
+    /// <summary>[S-2378] Every look as a picture; [S-19926] a list's its kinds of list in a dropdown.</summary>
+    Looks,
+
+    /// <summary>[S-6584] Alignment.</summary>
+    Align,
+
+    /// <summary>[S-3735] What the look held draws: the widget's own lines.</summary>
+    Own,
 }
 
 /// <summary>
@@ -311,18 +324,37 @@ public static class SelectionPage
         };
 
     /// <summary>
+    /// [S-23430] What the Layout tab holds for <paramref name="offer"/>, in order: Background first ([S-20067]), the looks to
+    /// choose, Alignment where the widget's content is one block to place (never on the Appearance tab), then what the look
+    /// held draws. Alignment stands under the looks since the look decides whether there is one ([S-20064]).
+    /// </summary>
+    public static IReadOnlyList<LayoutLine> LayoutLines(QuickSetOffer offer)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        var lines = new List<LayoutLine> { LayoutLine.Ground };
+        if (offer.HasLooks)
+        {
+            lines.Add(LayoutLine.Looks);
+        }
+
+        if (offer.CanAlign)
+        {
+            lines.Add(LayoutLine.Align);
+        }
+
+        lines.Add(LayoutLine.Own);
+        return lines;
+    }
+
+    /// <summary>
     /// [S-20064] The lines of the Appearance tab for <paramref name="offer"/>, in order, each with whether it reaches a selected
-    /// widget as it is now. A line of something the widgets do not have (items, an alignment, a scale) is not there; one whose
+    /// widget as it is now. A line of something the widgets do not have (items, a scale) is not there; one whose
     /// deciding setting, Background, stands on the Layout tab is there and greyed.
     /// </summary>
     public static IReadOnlyList<(AppearanceLine Line, bool Works)> AppearanceLines(QuickSetOffer offer)
     {
         ArgumentNullException.ThrowIfNull(offer);
         var lines = new List<(AppearanceLine, bool)>();
-        if (offer.CanAlign)
-        {
-            lines.Add((AppearanceLine.Align, true));
-        }
 
         // The colour paints a card, the widget's own or its items'; the picture is drawn on its own alone.
         lines.Add((AppearanceLine.Background, offer.PaintsCard));
