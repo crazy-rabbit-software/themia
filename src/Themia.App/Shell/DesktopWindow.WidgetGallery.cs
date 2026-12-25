@@ -79,6 +79,9 @@ internal sealed partial class DesktopWindow
         {
             OpenGallery(OpenFlyout.Gallery, new WidgetGalleryCommands(BeginGalleryDrag, () => _ = _root.Focus(FocusState.Programmatic)) { PlaceHere = PlaceInArea },
                 AddPage.Of([.. ModuleCatalog.Widgets.Select(d => d.Id)], ReadyMadeGroups.Offered()));
+
+            // [S-23862] Laid here, where a layout that throws costs the gallery and not the frame.
+            RescueLayout();
         }
     }
 

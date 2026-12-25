@@ -123,8 +123,9 @@ Themia.exe --check family <out.json> [--theme light|dark] [--kinds a,b]   # the 
 Themia.exe --check switch <rounds> <out.txt> --times   # how long a view switch takes, press to first frame to rest, and what each stage costs [S-23500]
 python scripts/own-desktop.py <log> <timeout s> Themia.exe --check full-screen <out.txt>   # the pause during full-screen apps: a real host, two
            # stand-in displays, another process's windows going full screen over them, PASS or FAIL [S-23644]
-Themia.exe --check layout-cycle <out.txt> [--part known|kinds|mixed|gallery|rescue] [--scale 1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]
-           # no layout goes round without end: cards at every size, state and scale, and the gallery in use; a finding names its seed [S-23861]; rescue: one put
+Themia.exe --check layout-cycle <out.txt> [--part known|kinds|mixed|gallery|switch|rescue] [--scale 1.5] [--seconds n] [--seed n] [--kinds a,b] [--shard i/n]
+           # no layout goes round without end: cards at every size, state and scale, and the gallery in use; a finding names its seed [S-23861];
+           # switch: from Add widget to Add icon and back, on a real surface too [S-23950]; rescue: one put
            # there on purpose stops its widget alone [S-23862], and one in the frame itself is noticed [S-23863]
 Themia.exe --check resources <out.txt> [--part rest|edit|switch|gallery|cpu] [--covered|--away]   # memory by owner, processor time and
            # wake-ups of two full 4K desktops, against budgets on the published build (publish.ps1 first), about a minute a part [S-23900]
