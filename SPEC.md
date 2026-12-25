@@ -742,6 +742,11 @@ busy desktop ([S-6601]), Debug, private bytes.
   use. Six seconds after the last card built or let go, or after edit mode was left (`ReleaseSweep.WhenAtRest`, never in edit
   mode), one full collection, the finalizers, and one that compacts and gives back, off the UI thread. Native AOT, two full
   desktops of 3840x2160 ([S-23900]): at rest 244 MB private, now 214; half a minute after the gallery 358 MB, now 278.
+- **[S-23905]** **A reading makes nothing it already has.** The graphics counters' instance names (some 1500 a second, a name an
+  engine and process) are made once and compared in place; a counter is its adapter's by the whole `luid_…` token, never by its
+  start. The network adapters are walked every tenth reading or when Windows says one changed, the bytes read every second.
+  Native AOT, the widget alone on a 4K desktop: the network 1179 ms of processor time a minute, now 314; the graphics card
+  39 MB allocated a minute, now 13.
 - **[S-6611]** The GC's gen0 budget is 4 MB (`GCgen0size`, compiled into the Native AOT binary as a
   runtime option, `Themia.App.csproj`), so its ceiling is 6 MB instead of about 15 MB: the managed heap
   holds a few MB of live objects, and the default budget kept 15 to 25 MB committed for garbage not yet

@@ -33,6 +33,12 @@ internal sealed partial class PdhQuery : IDisposable
     private readonly string _scope;
     private bool _collected;
 
+    /// <summary>
+    /// [S-23905] The instance names read so far. A wildcard counter has the same thousand names (every process on every GPU engine)
+    /// second after second; one string each, kept, instead of a thousand made and dropped at every read.
+    /// </summary>
+    private readonly HashSet<string> _names = new(StringComparer.Ordinal);
+
     private PdhQuery(QueryHandle handle, string scope)
     {
         _handle = handle;
@@ -172,11 +178,25 @@ internal sealed partial class PdhQuery : IDisposable
                 }
 
                 var items = (Item*)buffer;
+                if (_names.Count > Math.Max(256, count * 4))
+                {
+                    // Mostly names of processes that ended.
+                    _names.Clear();
+                }
+
+                var known = _names.GetAlternateLookup<ReadOnlySpan<char>>();
                 for (var i = 0; i < count; i++)
                 {
                     if (items[i].Status <= LastGoodStatus && items[i].Name is not null)
                     {
-                        each(new string(items[i].Name), items[i].Value);
+                        var name = MemoryMarshal.CreateReadOnlySpanFromNullTerminated(items[i].Name);
+                        if (!known.TryGetValue(name, out var kept))
+                        {
+                            kept = name.ToString();
+                            _names.Add(kept);
+                        }
+
+                        each(kept, items[i].Value);
                     }
                 }
 

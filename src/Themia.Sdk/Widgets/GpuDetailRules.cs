@@ -62,7 +62,7 @@ public static class GpuDetailRules
 
         foreach (var (instance, value) in instances)
         {
-            if (value >= 0 && string.Equals(GpuRules.LuidOf(instance), luid, StringComparison.OrdinalIgnoreCase))
+            if (value >= 0 && GpuRules.IsOf(instance, luid))
             {
                 total = (total ?? 0) + (ulong)value;
             }
