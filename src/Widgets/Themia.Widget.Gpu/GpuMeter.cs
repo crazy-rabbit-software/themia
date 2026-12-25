@@ -64,11 +64,11 @@ internal sealed partial class GpuMeter : MeterSource
     public override MeterFacts Say(MeterTold told)
     {
         ArgumentNullException.ThrowIfNull(told);
-        return Say(told.Locale, ReadingTitle, told.Reading, told.Span, Detail(), told.Now);
+        return Say(told.Locale, ReadingTitle, told.Reading, told.Span, Detail());
     }
 
     /// <summary>[S-21392] The facts of a load, what its span did, and the adapter's memory and sensors.</summary>
-    internal static MeterFacts Say(Locale locale, string title, MeterReading reading, MeterSpan span, GpuDetail? detail, DateTimeOffset now)
+    internal static MeterFacts Say(Locale locale, string title, MeterReading reading, MeterSpan span, GpuDetail? detail)
     {
         ArgumentNullException.ThrowIfNull(span);
         var most = Formatting.Percent(locale, 1);
@@ -78,8 +78,6 @@ internal sealed partial class GpuMeter : MeterSource
             ShortTitles = Brief(locale, title),
             Share = reading.Fraction,
             Contexts = GpuFacts.Context(locale, detail, average),
-            Rows = GpuFacts.Rows(locale, detail, span),
-            TwoRowsEarly = true,
         };
         if (average is null)
         {
@@ -89,8 +87,7 @@ internal sealed partial class GpuMeter : MeterSource
         var peak = MeterWords.Peak(locale, Formatting.Percent(locale, span.Highest), most);
         return facts with
         {
-            Asides = MeterWords.During(locale, span, peak),
-            LegendEnds = MeterWords.LegendEnds(locale, span, peak, now),
+            Hover = MeterWords.During(locale, span, peak)[0].Text,
             Plot = new MeterPlot(span, 1),
         };
     }

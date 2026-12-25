@@ -14,7 +14,7 @@ using Themia.Sdk.WinUI.Kit;
 namespace Themia.Sdk.WinUI.Readings;
 
 /// <summary>
-/// [S-20958] The card of every system meter: the lists' title bar (<see cref="HeadFrame"/>) over the body <see cref="MeterLayout"/> lays, from
+/// [S-20958] The card of every system meter: the lists' title bar (<see cref="HeadFrame"/>) over the body <see cref="MeterLayout"/> lays, the bars under it ([S-22604]), from
 /// the facts it is shown. A kind read through a <c>MeterFeed</c> uses <see cref="MeterCard"/>, which holds one; any other holds it itself.
 /// </summary>
 public sealed partial class MeterFrame : Grid
@@ -32,6 +32,12 @@ public sealed partial class MeterFrame : Grid
     private MeterFacts? _facts;
     private WidgetGround _ground;
     private ColourRole? _plated;
+    private readonly MeterBarsView _bars = new();
+    private MeterStyle _style;
+    private MeterField? _field;
+
+    /// <summary>[S-22608] Whether the body is the graph alone.</summary>
+    private bool _alone;
     private readonly Border _plate = new() { IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
     /// <param name="host">The widget's host.</param>
@@ -40,28 +46,25 @@ public sealed partial class MeterFrame : Grid
     public MeterFrame(IWidgetHost host, Func<IReadOnlyList<string>> titles, IWidgetOpens? opens = null)
     {
         _titles = titles ?? throw new ArgumentNullException(nameof(titles));
-        _panel.ProgramsChanged += () => ProgramsChanged?.Invoke();
         _frame.Head.Searchable = false;
         _frame.Titled(Title);
-        _frame.Least(static () => MeterLayout.Body, host);
+
+        // [S-22601] The area begins one inset under the card's top edge.
+        _frame.Least(() => MeterLayout.Body(_area.Width, _area.Height - ListEdge.Margin.Top, _facts), host);
         _frame.BodySized = Stand;
         _frame.Add(_panel);
 
         // The plate is the card's ground: up to its top edge, where the bar stands too.
         ListEdge.Apply(_plate);
+        ListEdge.Apply(_bars);
         Children.Add(_plate);
+        Children.Add(_bars);
         Children.Add(_frame);
         if (opens is not null)
         {
             _light = new OpensLight(opens as FrameworkElement ?? this, () => _surface?.EditMode != true && opens.Opens is not null);
         }
     }
-
-    /// <summary>How many programs the card lists now: they are read only while one stands.</summary>
-    public int Programs => _panel.Programs;
-
-    /// <summary>The programs came in or went.</summary>
-    public event Action? ProgramsChanged;
 
     /// <summary>[S-20164] The title bar's own commands for the card's menu.</summary>
     public IReadOnlyList<WidgetAction> Actions => _frame.Actions;
@@ -74,25 +77,49 @@ public sealed partial class MeterFrame : Grid
         _panel.Show(facts);
         var (words, brief) = MeterLayout.Overview(facts);
         _frame.Head.Overview(words, brief, MeterLayout.Overview(MeterLayout.Widest(facts)).Words);
-        _facts = facts;
-        if (RollUps.IsUp(_head) || facts.Stale != _sign?.From)
+        // [S-22608] Let down, the bar says the same at its end; without a reading the body says why.
+        if (facts.Bare)
         {
+            _frame.Head.Answer([], []);
+        }
+        else
+        {
+            _frame.Head.Answer(words, MeterLayout.Overview(MeterLayout.Widest(facts)).Words);
+        }
+
+        var graphed = MeterLayout.Graphed(_facts) != MeterLayout.Graphed(facts);
+        _facts = facts;
+        Bars();
+        if (RollUps.IsUp(_head) || _titled is null || facts.Stale != _sign?.From || facts.Bare != _titled)
+        {
+            _titled = facts.Bare;
             _frame.Retitle();
+        }
+
+        if (_area.IsMeasured && (graphed || MeterSize.Alone(_facts, new MeterRoom(_area.Width, _area.Height, 0, _head.Place != HeadPlace.Hidden)) != _alone))
+        {
+            Stand(_frame.Size(_area));
         }
 
         Sign();
     }
 
+    private bool? _titled;
+
     /// <summary>What the title bar remembers: before the kind shows anything, on every attach and config change.</summary>
-    public void Use(HeadConfig head)
+    /// <param name="style">[S-22600] The bars, the gauge or the bar.</param>
+    public void Use(HeadConfig head, MeterStyle style)
     {
         _head = head ?? throw new ArgumentNullException(nameof(head));
+        _style = style;
         _frame.Show(head);
         Sign();
         if (_area.IsMeasured)
         {
             Stand(_frame.Size(_area));
         }
+
+        Bars();
     }
 
     public void Size(WidgetArea area)
@@ -113,10 +140,13 @@ public sealed partial class MeterFrame : Grid
         }
     }
 
-    /// <summary>[S-20969] The plate fills the card, so it takes the card's corners ([S-11883]): what the view was told, handed on.</summary>
+    /// <summary>[S-20969] [S-22604] The plate fills the card, so it takes the card's corners ([S-11883]): what the view was told, handed on.</summary>
     public CornerRadius Corners
     {
-        set => _plate.CornerRadius = value;
+        set
+        {
+            _plate.CornerRadius = value;
+        }
     }
 
     /// <summary>[S-20969] A figure that warns on a transparent card brings its own plate; on it everything stands as on a card.</summary>
@@ -147,6 +177,8 @@ public sealed partial class MeterFrame : Grid
             Sign();
             Stand(_frame.Size(_area));
         }
+
+        Bars();
     }
 
     public void Attach(IWidgetSurface? surface)
@@ -166,7 +198,24 @@ public sealed partial class MeterFrame : Grid
     public void Relabel() => _frame.Relabel();
 
     private void Stand(WidgetArea slot)
-        => _panel.Stand(_area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0, _head.Place != HeadPlace.Hidden, _edgeless);
+    {
+        var bar = _area.IsMeasured ? Math.Max(0, _area.Height - slot.Height) : 0;
+        _panel.Stand(bar, _head.Place != HeadPlace.Hidden, _edgeless, _style);
+
+        // The area's height is the card's less the inset the frame takes back, the slot's with it.
+        var room = new MeterRoom(_area.Width, _area.IsMeasured ? _area.Height - ListEdge.Margin.Top : 0, bar, _head.Place != HeadPlace.Hidden, Style: _style);
+        var size = MeterSize.Of(room, _alone = MeterSize.Alone(_facts, room));
+
+        var (side, edge) = MeterLayout.Edge(room);
+        side = _edgeless ? 0 : side;
+
+        // The bars never go into the header, at the card's top or at its foot.
+        _field = _style != MeterStyle.Bars || size.Graph is not { } top ? default(MeterField?) : _head.Place == HeadPlace.Bottom ? new(top, bar + edge, side) : new(bar + top, edge, side);
+        Bars();
+    }
+
+    /// <summary>[S-22604] The bars under the header; of the other two styles none. A rolled-up card is its title bar alone.</summary>
+    private void Bars() => _bars.Show(RollUps.IsUp(_head) || _field is null ? null : _facts, _edgeless, _field ?? default);
 
     /// <summary>[S-20968] An old reading's sign at the bar's end, as much of it as the name leaves room for.</summary>
     private void Sign()
@@ -199,6 +248,11 @@ public sealed partial class MeterFrame : Grid
         if (_area.IsMeasured && _facts?.Stale is { } from)
         {
             return Signed(from).Title;
+        }
+
+        if (_area.IsMeasured && _facts is { Bare: false } said)
+        {
+            return MeterLayout.RolledTitle(titles, said, Room, HeadForms.PhraseGap + HeadForms.PhraseEnd, Wide, stays: true);
         }
 
         var room = _area.IsMeasured ? Room : double.PositiveInfinity;

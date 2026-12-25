@@ -26,7 +26,6 @@ public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidget
     {
         _feed = new MeterFeed(host, this, source, this, lights: false);
         _frame = new MeterFrame(host, () => source.Titles, this);
-        _frame.ProgramsChanged += () => _feed.ReadsPrograms(_frame.Programs > 0);
         Children.Add(_frame);
     }
 
@@ -58,7 +57,6 @@ public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidget
         Use(config);
         _feed.Attach(config);
         _frame.Relabel();
-        _feed.ReadsPrograms(_frame.Programs > 0);
     }
 
     public void ApplyConfig(WidgetConfig config)
@@ -81,7 +79,7 @@ public sealed partial class MeterCard : Grid, IWidgetView, IWidgetOpens, IWidget
     {
         if (config is IHeaded { Head: { } head })
         {
-            _frame.Use(head);
+            _frame.Use(head, (config as IMeterStyle)?.Style ?? MeterStyle.Bars);
         }
     }
 

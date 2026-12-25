@@ -5701,7 +5701,6 @@ removed, [S-1863]). Sizing rules live in Core with tests in
   an unknown script 1 em, a combining mark 0), the widest over its weights and optical sizes, so a
   readout's width is judged by its glyphs ([S-6702]).
 
-
 Known and left: sparklines grow in from the right for their first minute by design (`SparkSlots`);
 the scrolling lists (feed, folder) show a partial last row at
 the bottom edge as any scrolling list does.
@@ -6768,25 +6767,50 @@ What every widget about the user's time says and draws alike (WR-170, WR-171). O
 
 ### The system meters' card (METERCARD)
 
-What CPU, GPU, memory, the disk trio, the network trio, ping, battery and drive share (WR-170..WR-173): one design per kind, no style; the
-box decides the form. Pure `Themia.Sdk/Readings/`, drawing `Themia.Sdk.WinUI/Readings/`; tests `MeterSpanTests`, `MeterLayoutTests`. A kind
-moves onto it with its own change; until then it is on the item base ([S-17190]).
+What CPU, GPU, memory, the disk trio, the network trio, ping, battery and drive share (WR-176..WR-188): one card, three styles, and with them
+the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `Themia.Sdk.WinUI/Readings/`; tests `MeterSpanTests`,
+`MeterLayoutTests`.
+
+- **[S-22600]** **Three styles** (`MeterStyle`, `IMeterStyle`): Bars, Gauge and Bar, the same three for every meter and for the one-fact widgets
+  that are a share of a whole (`IMetricStyle`: battery health, a drive's used and free space).
+- **[S-22601]** **The title bar** has the form of Mail's and Contacts', rolls up and hides as theirs, and stands on every card from 100 wide and 60
+  high on, since it is where the values are said. A lower card says name and figure in one line, without a graph; so does a fact with nothing to draw
+  on any card, over at most one line more. Beside the figure stands the longest name that is whole.
+- **[S-22602]** **The size alone decides** (`MeterSize`): the type steps, the places, the sides. A kind only says the words, so two kinds in boxes of
+  one size are the same card. Only a word or an address wider than its card goes down a step; it is never cut. The chart, the gauge and the bar keep
+  one margin all round (`MeterLayout.Edge`: 12, under 100 wide 8; over and under
+  the graph 8 in a body under 48 high).
+- **[S-22603]** **One line** under the figure at most, only on a card without a graph.
+- **[S-22604]** **The bar chart** (`MeterBars`): the span as bars of one width, at least 6 with 2 between them, whole from side to side, the newest at
+  the right; nothing stands behind them. A share stands against 100 %, a rate against its highest in the span. It never stands behind or under a text of the
+  body, nor in the title bar.
+- **[S-22605]** **A share without a history** (a drive): bars of the field's height, as many as the share fills of the width.
+- **[S-22606]** **The gauge** (`MeterArch`, `MeterArches`): a band up the left side, along the top and down the right, round at the corners, a fifth
+  of the shorter side thick (8 to 24), so it fills a card of any shape. A rate fills it up to its highest in the span. Two directions are one band, the
+  second going on where the first ends, against the most both moved together (`MeterLayout.Combined`); so in the bar.
+- **[S-22607]** **A larger card says no more** (WR-180), its graph is larger. The span's peak and what else is known are on hover.
+- **[S-22608]** **No body holds both a text and a graph**, at any size, in any style (WR-187). The title bar says the figures at its right end
+  (`MeterLayout.Overview`), in the longest wording that is whole beside the name. Hidden by the user, or under 100 wide, nothing is said and the graph
+  has the whole card; hover says it. Why there is no reading is said in the graph's place.
+- **[S-22609]** **Regions** (`MeterFacts.Regions`): usage from 70 % Caution, from 90 % Critical; a battery's last fifth Critical, only while the
+  charge is in it and it is not charging. The gauge and the bar show them on their track; of a chart's bar only the part inside a region has its colour.
+- **[S-22610]** **The processors** (`CpuConfig.Processors`, `SystemSource.CpuCores`): in the Bars style the CPU can show each logical processor instead
+  of the hour: a bar each with its load now. Read only while a card shows them.
+- **[S-22611]** **One-fact system widgets** (`FactMeter` over `FactCard`, WR-181): a family of the processor, graphics, memory, battery, drives, network
+  and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of
+  the hub for them. A share of a whole is said in percent, the amount its line.
+- **[S-22612]** **The bar** (`MeterArch.Straight`): one thick bar in its regions over all of the body. A body too low for the gauge's band has it too.
 
 - **[S-20950]** **The span** (`MeterSpan`, `MeterSpanTrack`): a series over the config's span ([S-20965]) in 120 parts, each its mean and
   its peak, by absolute position, a part without a reading a gap; with it the average, highest (and when), lowest, what was moved (a rate's
   sum over time), how long it has been at rest and how much of the span is filled. A reading is folded once, as it comes in.
-- **[S-20951]** **The graph** (`MeterPlot`, `MeterPlots`, `MeterPlotView`): a line of the means, its last point the live value, over a wash
-  up to the peaks, 2 of air at the top and foot; parts are joined until a line point is 4 wide and a wash point 2; a single reading
-  is 4 wide in both, so the first one is a column and no cap on a thin one. A share stands against
-  100 %, a rate against its own peak. Always the accent, no axis; over it, where 72 are free, the span and the peak in words, and a dot on it (none
-  where no peak is said). The wash is strong enough to stand on a frosted card, stronger without one (`MeterPlots.WashOf`).
+- **[S-20951]** *(Retired 2026-12-25 by [S-22604], WR-176..WR-188.)*
 - **[S-20952]** **Facts, not layout** (`MeterFacts`): a kind maps what it read onto a figure, what it means, its peak, its rows, its programs.
   A text has wordings from long to short and is drawn whole in the longest that fits at its widest value (`MeterWording.Held`), so a changing
   figure never changes the wording. A shorter one that would say less in a larger card is a last resort (`MeterWording.LastResort`: "Memory 28%"): it never
   makes room for another fact. So is a live figure (`MeterWord.Held`, `HeldUnit`: a rate "888 MB/s", a share three digits) and a row's value (`MeterRow.Held`): what a
   card says, where and on which step never follows the value; what is said while nothing goes on ("Quiet for 3m", `MeterFacts.Instead`) stands in the context's place. Only a program's, drive's or connection's name may end in an ellipsis.
-- **[S-20953]** **Its rows are the cards' rows** ([S-21003]) with a shorter name where the long one does not fit (`FactRow.Shorter`), and a program's own icon.
-  A program is said shorter only by a name of its own ("Windows Explorer", "Explorer"); any other is cut.
+- **[S-20953]** *(Retired 2026-12-25 by [S-22611], WR-176..WR-188.)*
 - **[S-20954]** **Two directions are never added up** (`MeterDirection`): each has its figure, its meaning, its rows, its graph and its scale.
   A mark keeps 4 from its figure: the figure's unit goes first. The second's line and dot are a step of the accent of their own
   (`ColourRole.AccentSecond`: the accent itself in dark theme, its first lighter shade in light), opaque like the first's, so both are seen
@@ -6801,37 +6825,12 @@ moves onto it with its own change; until then it is on the item base ([S-17190])
   (`Formatting`, `LocaleFormat`), never worded here.
 - **[S-20957]** **Numbers**: a rate has three digits at most (under 10 with one decimal, 1000 KB/s is "1.0 MB/s"); an amount moved keeps one
   decimal from a gigabyte on. Under half a kilobyte a second is nothing: written "0 MB/s" and at rest (`MeterWords.AtRest`).
-- **[S-20958]** **The card** (`MeterFrame`, `MeterPanel`): the lists' title bar ([S-20290]), without search, over the body one rule lays
-  (`MeterLayout.Fit`), every part on the family's steps and on whole DIPs. The bar stands from 100 wide and 90 high; under that the name
-  stands in the body. Hidden by the user, the name is said nowhere. On a transparent card what is written reaches the edges (WR-127).
-- **[S-20959]** **The ladder.** Natural 300 x 130. A name is never shortened and a unit never dropped by a larger figure or a part that
-  comes later. Under 60 wide the figure alone (at 9 where three digits at 12 would reach the edge: 20 wide), its name over it, no graph; under 50 high a line; under 100 wide the name over the figure, a
-  share's track only from 120 high; under 90 high a row. A larger card never has a smaller figure nor fewer rows,
-  two kinds made to stand side by side take one form in one box (`MeterFacts.Twin`),
-  and a box that holds another never says less than it: not the name, the figure, the context, the peak and its time, the span, a row nor the graph.
-  Where the whole name has no room beside the figure of a low row, what stands in its brackets goes under the rest of it ("Ping" over "1.1.1.1").
-  Rows are added, never one for another. In a line a level without a graph has its bar where another has its graph. A long name pushes out neither the
-  reason nor, from 70 high, the amount: it is said smaller, over them, or shorter. A bar under words keeps 8 from them.
-  A name that ends in its own short one ("photographs (P:)", "P:") is cut before that end, down to three letters, before the short one stands
-  alone; so in the title bar and rolled up (`MeterNames`). Where the small forms' second words hold a figure of their own (`MeterFacts.SmallKeeps`: a
-  time left, the room free) that figure stays in every form with room for both figures: the share's name goes first, then letters of the
-  name, and where the kind says so the name (`MeterFacts.NameGives`). More room never says fewer letters of a name: from 50 high it stays over
-  the figures, the bar beside them from 280 wide, until it is whole in the row with that bar.
-- **[S-20960]** **The card's form**: the lead at 28 with its share at the end, one line of what it means and its peak, then as the room
-  under them grows: the graph from 28, its legend from 72, a row from 92, two from 112, more from 200, the programs last. Rolled up, the bar says
-  the figure in the longest wording that is whole beside the title, of two directions at least the first; its brief unit ("3.4 M")
-  stands only where the whole one has no room even without the chevron, and a shorter name stands where the figure has no room beside the
-  longer one (`MeterLayout.RolledTitle`, held at the figure's widest, as its wording is, `MeterLayout.Widest`; "Ping" for "Ping (1.1.1.1)", which the open bar cuts). A part of the line leaves it only for a row that stands and says it: each row states the line that
-  goes with it and those before it (`MeterRow.Line`). A share beside what is free says whose it is in every box and in the rolled-up bar ("52% used",
-  `MeterFacts.ShareName`): after it, or under it; where that has no room one of the two is not said. Alone it needs no name ("RAM 52%").
-- **[S-20961]** **Flat cards**: with less than 28 under the headline the graph stands beside it from 190 wide.
-- **[S-20962]** **Wide cards**: from 560 the headline and rows in a column of 276 beside the graph, or from 300 high two columns over it.
-- **[S-20963]** **The ladder of two directions** (`MeterLayout.Pair.cs`): side by side with a hairline between them, one under the other in a
-  card from 300 high whose half has no room for all a direction can say, both always on the same step, in the same wording and with the same rows;
-  an amount stands only where the legend says its span, and the peak's time joins the legend where both have room;
-  where one alone fits, the busier. In a row the room between the name and the rates holds one graph of both, each in its shade and up to its own
-  peak: the first stands on the middle line, the second hangs from it, so neither hides the other; under
-  the name stands what carries them (`MeterFacts.Contexts`) where the graph keeps 40 beside it. The second's graph is the accent's other step ([S-20954]) and from 100 wide a dot before each label wears its graph's shade.
+- **[S-20958]** *(Retired 2026-12-25 by [S-22602], WR-176..WR-188.)*
+- **[S-20959]** *(Retired 2026-12-25 by [S-22607], WR-176..WR-188.)*
+- **[S-20960]** *(Retired 2026-12-25 by [S-22608], WR-176..WR-188.)*
+- **[S-20961]** *(Retired 2026-12-25 by [S-22604], WR-176..WR-188.)*
+- **[S-20962]** *(Retired 2026-12-25 by [S-22604], WR-176..WR-188.)*
+- **[S-20963]** *(Retired 2026-12-25 by [S-22606], WR-176..WR-188.)*
 - **[S-20967]** **A card without a reading says why once** (`MeterFacts.Bare`): the reason in its longest whole wording in the figure's place, at 14 in a card, 12 under
   its name in a smaller one, beside it in a line; the "--" stands only where no wording is whole, so no size is blank.
 - **[S-20964]** **A kind writes its source and its config** (`MeterCard` over `MeterFeed`; a kind of another source holds a `MeterFrame`, which lights the card where a click opens something, [S-15745]): `MeterSource.Say` maps the reading, the spans
@@ -13328,7 +13327,6 @@ the quote and the scratchpad are modules of their own, each with its SPEC.md and
   window, as a windowed popup cannot be drawn to a bitmap; a live pass checks it on a small tile at
   a display edge.
 
-
 ## Device and location (DEVICE-AND-LOCATION)
 
 `Themia.App/Services/CoreAudio.Default.cs`, `Widgets/{AudioFeed,VolumeView,MixerView}.cs`;
@@ -15796,7 +15794,6 @@ for example"). Its tags stay reserved:
 - **[S-15537]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the repeater engine and the forecast composed of parts are gone, the weather forecast is one widget again, [S-6163].)* The parts' shelf stands on the desktop's grid.
 - **[S-15540]** *(Retired 2026-11-22: the owner reset the widget to its pre-19-Nov form: "before 19th. but the single metric widgets stay"; the repeater engine and the forecast composed of parts are gone, the weather forecast is one widget again, [S-6163].)* The forecast's looks are repeaters.
 
-
 ## Windows' desktop parity (PARITY)
 
 The owner, 2026-11-19: "make sure that this is deeply integrated into windows and how the desktop natively works.
@@ -17763,7 +17760,6 @@ every list, one height a size: a larger size buys lines, never size. What stands
 
 Device items (the device family, on the item base):
 
-
 The owner, 2026-11-23: "in terms of design, the devices like the bluetooth devices or drives or network drives or usb
 sticks all have a very different design although they are actually very similar (usb drives, network drives, and drives
 can actually share almost 100% of their design). i want you to create a base design that all of those widgets can use. it
@@ -17905,7 +17901,6 @@ widget's individuality, WR-16 retired; this shared design is the device family's
   too. fix this."). Liquid glass's sheen and lens and a broken border's
   dashes are not drawn on the grounds (their fill and border are). Needs a manual pass: a Transparent list on the live desktop, frosted
   and in Liquid glass.
-
 
 #### The item bases (BASES)
 

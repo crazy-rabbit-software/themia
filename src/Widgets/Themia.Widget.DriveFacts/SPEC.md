@@ -7,6 +7,8 @@ Owning files: everything in this folder: `DriveKinds.cs`, `DriveFactRules.cs` (w
 the JSON context), `Samples/` (the sample PC's drives), `Preview/` (Debug renders: `--state local|filling|full|stick|network|disconnected|nomedia|missing|waiting`),
 `Localization/Locales/` (its own `DriveFactsStr`). Tests: `Tests/DriveMetricTests.cs`.
 
+- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself. The rows, causes
+  and pictures named below are not drawn.
 - **[S-11026]** *(Retired by [S-14670]: no card of picked facts.)*
 - **[S-14670]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `driveUsed` "Drive used", `driveFree` "Drive free", `driveCapacity` "Drive capacity", `driveFileSystem` "File system", `driveType` "Drive type", the family **Drive facts** under Devices & power
   (`AddFolderId.DriveFacts`). Each draws its fact of its drive (a Header widget over a group names the drive, [S-12481]); a

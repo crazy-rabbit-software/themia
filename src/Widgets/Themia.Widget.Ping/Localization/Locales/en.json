@@ -9,17 +9,12 @@
     "ping.pace.slowAfter",
     "ping.pace.verySlowAfter",
     "ping.noneLost",
-    "ping.paceNoneLost",
     "ping.lost",
-    "ping.lostPace",
     "ping.offline",
     "ping.noAnswer",
     "ping.noAnswerFor",
     "ping.silentFor",
-    "ping.slowest",
-    "ping.facts.fastest",
-    "ping.facts.variesBy",
-    "ping.facts.answered"
+    "ping.slowest"
   ],
   "widget.ping.label": "Ping",
   "widgetsA.catalog.ping.description": "Round-trip time to a host",
@@ -32,15 +27,10 @@
   "ping.pace.slowAfter": "slow",
   "ping.pace.verySlowAfter": "very slow",
   "ping.noneLost": "None lost",
-  "ping.paceNoneLost": "{pace}, none lost",
   "ping.lost": "{count} lost",
-  "ping.lostPace": "{lost}, pace {pace}",
   "ping.offline": "Offline",
   "ping.noAnswer": "No answer",
   "ping.noAnswerFor": "No answer for {time}",
   "ping.silentFor": "For {time}",
-  "ping.slowest": "Slowest {time}",
-  "ping.facts.fastest": "Fastest",
-  "ping.facts.variesBy": "Varies by",
-  "ping.facts.answered": "Answered"
+  "ping.slowest": "Slowest {time}"
 }

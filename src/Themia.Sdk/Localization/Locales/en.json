@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["screentime.cfg.allWidgets", "stocks.marketOpen", "desktop.menu.properties", "common.windows"],
+  "$englishOnly": ["screentime.cfg.allWidgets", "stocks.marketOpen", "desktop.menu.properties", "common.windows", "readings.style.bar"],
   "common.add": "Add",
   "common.back": "Back",
   "common.cancel": "Cancel",
@@ -230,5 +230,6 @@
   "shortcut.editLayoutMenu": "Edit layout…",
   "recycleBin.emptyEllipsis": "Empty Recycle Bin…",
   "widgetsC.shortcuts.menu.openLayout": "Open layout",
-  "desktop.menu.properties": "Properties…"
+  "desktop.menu.properties": "Properties…",
+  "readings.style.bar": "Progress bar"
 }

@@ -9,31 +9,6 @@ using Themia.Sdk.Facts;
 namespace Themia.Core.Widgets;
 
 /// <summary>
-/// [S-21970] A single metric's style: the one card, whose size says how much stands on it (<see cref="FactCardPlan"/>), or the gauge, for
-/// the three shares of a fixed whole (<see cref="MetricKind.Gauge"/>). The item bases and the graphs it could be drawn in are the card's
-/// own forms now ([S-21972], <see cref="MetricStyles"/>).
-/// </summary>
-[JsonConverter(typeof(StyleJsonConverter<MetricStyle, MetricStyles>))]
-public enum MetricStyle
-{
-    Card,
-    Gauge,
-}
-
-/// <summary>[S-21972] The styles a single metric had: each is the card, in the box it was saved with.</summary>
-public sealed class MetricStyles : IRetiredStyles<MetricStyle>
-{
-    public static IReadOnlyDictionary<string, MetricStyle> Retired { get; } = new Dictionary<string, MetricStyle>(StringComparer.OrdinalIgnoreCase)
-    {
-        ["thinRow"] = MetricStyle.Card,
-        ["row"] = MetricStyle.Card,
-        ["tile"] = MetricStyle.Card,
-        ["graphBehind"] = MetricStyle.Card,
-        ["graphBelow"] = MetricStyle.Card,
-    };
-}
-
-/// <summary>
 /// [S-14706] What a click on a single metric opens (owner, 2026-11-20: "they should open the datasource when clicked /
 /// page that shows that metric"), declared on its kind (<see cref="MetricKind.Opens"/>): the target for a card's config
 /// (null: nothing now, a place not set) and the card menu's line that opens it ("Open Task Manager", "Open on MSN Weather").
@@ -74,20 +49,8 @@ public interface IMetric
     MetricKind Kind { get; }
 }
 
-/// <summary>[S-21970] A single metric with a choice of two styles, the card and the gauge: a share of a fixed whole. Every other one has no style.</summary>
-public interface IMetricStyle : IMetric, IStyled
-{
-    /// <summary>The style it draws in; the card by default.</summary>
-    MetricStyle Style { get; set; }
-
-    IReadOnlyList<StyleOption> IStyled.Styles => MetricRules.Styles;
-
-    int IStyled.StyleValue
-    {
-        get => (int)Style;
-        set => Style = (MetricStyle)value;
-    }
-}
+/// <summary>[S-21970] A single metric that is a share of a fixed whole: it has the meters' three styles ([S-22600]). Every other one has none.</summary>
+public interface IMetricStyle : IMetric, IMeterStyle;
 
 /// <summary>[S-21973] A single metric whose graph covers hours: how many is a setting (<see cref="MetricKind.Hours"/>).</summary>
 public interface IMetricSpan : IMetric
@@ -121,12 +84,8 @@ public static class MetricRules
     /// <summary>[S-14602] What stands where a value would, without a reading.</summary>
     public const string Default = FactCard.None;
 
-    /// <summary>[S-21970] The styles of a share of a fixed whole: the card and the gauge. One instance ([S-6001]).</summary>
-    public static IReadOnlyList<StyleOption> Styles { get; } =
-        [StyleOption.Of(MetricStyle.Card, Str.Facts_Style_Card.Local(), 0xEA37), BaseStyles.Gauge(MetricStyle.Gauge)];
-
     /// <summary>Whether <paramref name="config"/> draws as the gauge.</summary>
-    public static bool IsGauge(WidgetConfig? config) => config is IMetricStyle { Style: MetricStyle.Gauge };
+    public static bool IsGauge(WidgetConfig? config) => config is IMetricStyle { Style: MeterStyle.Gauge };
 
     /// <summary>[S-21960] The natural size: by the fact's class; the gauge has its own.</summary>
     public static WidgetSizing SizingOf(WidgetConfig config)

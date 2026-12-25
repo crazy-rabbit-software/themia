@@ -131,8 +131,8 @@ public static class ReadyMadeGroups
         new("cpu", new(0, 0, 344, 120)),
         new("memory", new(0, 120, 344, 120)),
         new("disk", new(0, 240, 344, 120)),
-        new("network", new(0, 360, 344, 60)),
-        new("networkDownload", new(0, 420, 344, 120)),
+        new("network", new(0, 360, 344, 120)),
+        new("networkDownload", new(0, 480, 344, 120)),
     ]) { Starter = 2 };
 
     /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting and the tasks under them.</summary>

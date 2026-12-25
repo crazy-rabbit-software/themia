@@ -14,6 +14,8 @@ facts, `MeterFacts`), `DiskMenu.cs` (the drive, the SDK's `DiskMenuLines`), `Loc
 module has no view: the card is the system meters' (`MeterCard`). Tests: its config under the host's disk rules is the module
 host's `DiskHostTests`.
 
+- Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-1166]** The card's "Open C: in Explorer" opens the drive through `ShellLauncher`; all drives
   offers no such command.
 - **[S-1168]** Its options are on the properties menu ([S-3719], user request 2026-10-19), no settings page: Drive (system

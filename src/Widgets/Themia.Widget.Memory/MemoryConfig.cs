@@ -7,11 +7,7 @@ namespace Themia.Core.Model;
 public sealed class MemoryConfig : MeterConfig, IReadsSystem
 {
     /// <summary>[S-2513] Memory in use with its history, and Windows' own counts (committed, cached).</summary>
-    public SystemInterests SystemWants(string systemRoot)
-    {
-        var used = SystemInterests.Chart(SystemSource.Memory);
-        return used with { Feeds = [.. used.Feeds, FeedKey.Create(SystemSource.Performance)] };
-    }
+    public SystemInterests SystemWants(string systemRoot) => SystemInterests.Chart(SystemSource.Memory);
 
     public override WidgetConfig Clone() => With(new MemoryConfig());
 }

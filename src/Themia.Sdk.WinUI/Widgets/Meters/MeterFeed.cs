@@ -167,8 +167,6 @@ public sealed class MeterFeed : IMeterFeed
         _watch?.Dispose();
         _watch = null;
         _series = null;
-        _programs?.Dispose();
-        _programs = null;
         _tracks = null;
         Source.Unwatch();
     }
@@ -208,8 +206,6 @@ public sealed class MeterFeed : IMeterFeed
     // ---- [S-20964] the reading as facts --------------------------------------------------------------
 
     private MeterSpanTrack[]? _tracks;
-    private IFeedWatch<IReadOnlyList<ProcessSample>?>? _programs;
-    private bool _naming;
 
     /// <summary>[S-22452] The moment the hub's readings are of; the clock's only before there is a hub, when nothing is read.</summary>
     private DateTimeOffset Now => _host.System?.Now ?? DateTimeOffset.Now;
@@ -228,7 +224,7 @@ public sealed class MeterFeed : IMeterFeed
         var old = MeterStale.Of(reading, _read, spans[0]);
         var missing = reading;
         reading = old ?? reading;
-        var told = new MeterTold(reading, spans, Source.UsedBy is { } by && reading.Available ? Programs(by) : [], Now)
+        var told = new MeterTold(reading, spans, Now)
         {
             Held = MeterPoints.Of(_watch, _standIn, MeterTiming.Points(MeterTiming.MaxSpanSeconds, (int)Period.TotalSeconds), _tracks is { Length: > 0 } tracks ? tracks[0].Added : 0),
         };
@@ -237,8 +233,8 @@ public sealed class MeterFeed : IMeterFeed
         facts = facts with
         {
             ShortTitles = facts.ShortTitles.Count > 0 ? facts.ShortTitles : [.. titles.Skip(1)],
+            Regions = facts.Regions.Count > 0 ? facts.Regions : Source.Sections,
             Role = facts.Role == ColourRole.TextPrimary ? MeterWarning.Figure(Source.PressureOf(reading), reading.Available) : facts.Role,
-            LegendStart = facts.LegendStart.Length > 0 ? facts.LegendStart : MeterWords.Legend(told.Locale, told.Span),
             Tooltip = facts.Tooltip.Length > 0 ? facts.Tooltip : Tooltip(facts),
         };
         if (old is not null)
@@ -270,16 +266,10 @@ public sealed class MeterFeed : IMeterFeed
         return facts with
         {
             Figure = Source.Figure(Source.SpanValue(_pointed, 0)),
-            Lead = null,
-            ShortLead = null,
-            FigureAtEnd = false,
+            ShareName = string.Empty,
             Role = ColourRole.TextPrimary,
-            SmallContexts = [caption],
             Contexts = [caption],
-            BesideContexts = null,
-            LegendContexts = null,
-            Rows = [.. facts.Rows.Select(r => r with { Line = null })],
-            Asides = [],
+            Hover = string.Empty,
         };
     }
 
@@ -288,8 +278,8 @@ public sealed class MeterFeed : IMeterFeed
     {
         static string Said(IEnumerable<MeterWord> words) => string.Concat(words.Select(w => w.Value + w.Unit));
         return facts.Directions.Count > 0
-            ? ReadingTexts.Values([facts.Title, .. facts.Directions.Select(d => $"{(d.Contexts.Count > 0 ? d.Contexts[0].Text : d.Name)}: {Said([d.Figure])}")])
-            : ReadingTexts.Values([facts.Title, Said(facts.Lead ?? [facts.Figure]), facts.Contexts.Select(c => c.Text).FirstOrDefault(), facts.Asides.Select(c => c.Text).FirstOrDefault()]);
+            ? ReadingTexts.Values([facts.Title, .. facts.Directions.Select(d => $"{(d.Hover.Length > 0 ? d.Hover : d.Name)}: {Said([d.Figure])}")])
+            : ReadingTexts.Values([facts.Title, Said([facts.Figure]), facts.Contexts.Select(c => c.Text).FirstOrDefault(), facts.Hover]);
     }
 
     /// <summary>[S-20950] What each series did over the config's span, only the points come in since the last time folded.</summary>
@@ -326,72 +316,6 @@ public sealed class MeterFeed : IMeterFeed
 
                 _tracks[i].Take(values, added ?? values.Length);
             }
-        }
-    }
-
-    /// <summary>[S-20964] The card's programs came in or went: what uses the thing most is read, on the process list's own cadence, only while a row stands.</summary>
-    public void ReadsPrograms(bool drawn)
-    {
-        var wanted = drawn && !_detached && Source.UsedBy is not null;
-        if (wanted == (_programs is not null))
-        {
-            return;
-        }
-
-        _programs?.Dispose();
-        _programs = wanted ? _host.System?.Watch(Sources.Processes, _ => Again()) : null;
-        Again();
-    }
-
-    /// <summary>What uses the thing most, by the name and the icon each program gives itself.</summary>
-    private IReadOnlyList<MeterRow> Programs(ProcessSort by)
-    {
-        var samples = _programs is { HasValue: true, Value: { } read } ? read : null;
-#if DEBUG
-        if (_made is { } share && samples is { Count: > 0 } && samples.Sum(s => s.Cpu) is > 0 and var sum)
-        {
-            // The programs of a made-up load add up to most of it.
-            samples = [.. samples.Select(s => s with { Cpu = s.Cpu * share * 0.95 / sum })];
-        }
-#endif
-        var paths = new List<string>();
-        var rows = MeterPrograms.Rows(Strings.Current, samples, by, s =>
-        {
-            if (ProcessApps.PathOf(s) is not { } path)
-            {
-                return default;
-            }
-
-            paths.Add(path);
-            return (path, ProcessApps.NameOf(path));
-        });
-        if (!_naming && paths.Count > 0)
-        {
-            _ = NameAsync(paths);
-        }
-
-        return rows;
-    }
-
-    /// <summary>Learn what the programs call themselves, then show the rows with it.</summary>
-    private async Task NameAsync(IReadOnlyList<string> paths)
-    {
-        _naming = true;
-        try
-        {
-            if (await ProcessApps.LearnAsync(paths).ConfigureAwait(true))
-            {
-                Again();
-            }
-        }
-        catch (Exception ex)
-        {
-            // Nobody awaits it: said here, the rows keep the programs' image names.
-            Log.Error(Scope, "showing the programs' names failed", ex);
-        }
-        finally
-        {
-            _naming = false;
         }
     }
 

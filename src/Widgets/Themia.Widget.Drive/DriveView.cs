@@ -15,7 +15,7 @@ using Themia.Widget.Drive;
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21454] One drive on the meters' card (<see cref="MeterFrame"/>): what is free, its track, and what is free on the PC's other drives,
+/// [S-21454] One drive on the meters' card (<see cref="MeterFrame"/>): what is free and how much of it is used,
 /// mapped by <see cref="DriveFacts"/>. The drives come from the host's one walk (<see cref="IDrives"/>), never read here.
 /// </summary>
 internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidgetSizeAware, IWidgetSurfaceAware, IWidgetContextActions, IWidgetInset, IWidgetCorners, IWidgetGroundAware
@@ -73,7 +73,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
     public void ApplyConfig(WidgetConfig config)
     {
         _config = config as DriveConfig ?? new DriveConfig();
-        _frame.Use(_config.Head);
+        _frame.Use(_config.Head, _config.Style);
         Show();
     }
 
@@ -95,7 +95,7 @@ internal sealed partial class DriveView : Grid, IWidgetView, IWidgetOpens, IWidg
         var drives = _held ?? service.Drives;
         _drive = _held is { } held ? held[0] : DriveKindRules.Pick(Kind.Group, drives, _config.Drive, SystemDrive.Root);
         LinkDrive();
-        Say(DriveAnswer.Of(locale, Kind, _drive, drives));
+        Say(DriveAnswer.Of(locale, Kind, _drive));
     }
 
     private void Say(DriveAnswer answer)

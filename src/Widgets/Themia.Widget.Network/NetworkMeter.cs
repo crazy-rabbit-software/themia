@@ -29,7 +29,6 @@ internal enum NetworkRole
 /// </summary>
 internal sealed class NetworkMeter(NetworkRole role) : MeterSource
 {
-    private IFeedWatch<ThroughputSample?>? _samples;
     private string? _adapter;
     private string? _adapterName;
 
@@ -99,142 +98,58 @@ internal sealed class NetworkMeter(NetworkRole role) : MeterSource
 
     public override MeterFacts Say(MeterTold told)
     {
-        var sample = _samples is { HasValue: true, Value: { } all } ? NetworkAdapterRules.Narrow(all, _adapter) : null;
-        var facts = Say(told.Locale, role, Titles[0], told.Reading, told.Spans, sample, told.Now);
-        if (role == NetworkRole.Both)
-        {
-            return facts;
-        }
-
-        // [S-1194] Download and Upload stand side by side: one box, one form.
-        var other = role == NetworkRole.Upload ? NetworkRole.Download : NetworkRole.Upload;
-        var names = new NetworkMeter(other) { _adapter = _adapter, _adapterName = _adapterName }.Titles;
-        return facts with { ShortTitles = [.. Titles.Skip(1)], Twin = Say(told.Locale, other, names[0], told.Reading, told.Spans, sample, told.Now) with { ShortTitles = [.. names.Skip(1)] } };
+        var facts = Say(told.Locale, role, Titles[0], told.Reading, told.Spans);
+        return role == NetworkRole.Both ? facts : facts with { ShortTitles = [.. Titles.Skip(1)] };
     }
 
     /// <summary>[S-1193] [S-1194] The facts of a throughput: both directions, or the one the kind is about.</summary>
-    internal static MeterFacts Say(Locale locale, NetworkRole role, string title, MeterReading reading, IReadOnlyList<MeterSpan> spans, ThroughputSample? sample, DateTimeOffset now)
+    internal static MeterFacts Say(Locale locale, NetworkRole role, string title, MeterReading reading, IReadOnlyList<MeterSpan> spans)
     {
         ArgumentNullException.ThrowIfNull(spans);
-        InterfaceRate[] busy = [.. (sample?.Interfaces ?? []).OrderByDescending(i => i.Total).ThenByDescending(i => i.SessionDown + i.SessionUp)];
-        var carrier = busy.Length > 0 ? busy[0] : (InterfaceRate?)null;
         if (role != NetworkRole.Both)
         {
-            return One(locale, new Way(locale, role == NetworkRole.Upload, reading, sample), title, reading, spans[0], carrier, now);
+            return One(locale, new Way(locale, role == NetworkRole.Upload, reading), title, reading, spans[0]);
         }
 
-        InterfaceRate[] others = [.. busy.Where(i => i.Total >= MeterWords.AtRest || i.SessionDown + i.SessionUp > 0)];
         return new MeterFacts(title, MeterWord.Of(MeterWords.Rate(locale, reading.Value ?? 0)))
         {
-            Directions = [Side(locale, new Way(locale, false, reading, sample), spans[0], others, now), Side(locale, new Way(locale, true, reading, sample), spans[1], others, now)],
-            OthersTitle = NetworkStr.Styles_Network_ByConnection.Text(locale),
-
-            // The one connection that carries all of it, where the title does not name it; of several none is said for the sum. A tunnel (an
-            // adapter of no medium of its own) goes over another, so it does not count beside one that has a medium.
-            Contexts = (others.Any(i => i.Medium != AdapterMedium.Other) ? [.. others.Where(i => i.Medium != AdapterMedium.Other)] : others) is [{ Name: { Length: > 0 } name }] && !title.EndsWith($"({name})", StringComparison.Ordinal) ? [name] : [],
+            Directions = [Side(locale, new Way(locale, false, reading), spans[0]), Side(locale, new Way(locale, true, reading), spans[1])],
         };
     }
 
     /// <summary>One direction's words and numbers.</summary>
-    private readonly record struct Way(Locale Locale, bool Up, MeterReading Reading, ThroughputSample? Sample)
+    private readonly record struct Way(Locale Locale, bool Up, MeterReading Reading)
     {
         public double Rate => (Up ? Reading.Second : Reading.Value) ?? double.NaN;
 
         public string Name => (Up ? NetworkStr.Styles_Network_Up : NetworkStr.Styles_Network_Down).Text(Locale);
-
-        public string Verb => (Up ? NetworkStr.Styles_Network_SentAlone : NetworkStr.Styles_Network_ReceivedAlone).Text(Locale);
-
-        public MeterWording Moved(double bytes) => new(Amount(MeterWords.Amount(Locale, bytes)), Amount(MeterWords.AmountHeld(Locale)));
-
-        private string Amount(string size) => (Up ? NetworkStr.Styles_Network_Sent : NetworkStr.Styles_Network_Received).Format(Locale, ("size", size));
-
-        public double? Session => Sample is { } s ? Math.Max(0, Up ? s.SessionUp : s.SessionDown) : null;
-
-        public MeterRow? Since => Session is { } bytes
-            ? MeterRow.Of(NetworkStr.Styles_Network_Since.Text(Locale), MeterWords.Amount(Locale, bytes), NetworkStr.Styles_Network_SinceShort.Text(Locale)) with { Held = MeterWords.AmountHeld(Locale) }
-            : null;
     }
 
-    private static MeterDirection Side(Locale locale, Way way, MeterSpan span, IReadOnlyList<InterfaceRate> others, DateTimeOffset now)
+    private static MeterDirection Side(Locale locale, Way way, MeterSpan span)
     {
-        List<MeterRow> rows = [];
-        if (span.HasReadings)
-        {
-            rows.Add(MeterRow.Of(way.Verb, MeterWords.Amount(locale, span.Moved)) with { Held = MeterWords.AmountHeld(locale) });
-            rows.Add(MeterWords.AverageRow(locale, MeterWords.Rate(locale, span.Average), MeterWords.RateHeld(locale)));
-        }
-
-        if (way.Since is { } since)
-        {
-            rows.Add(since);
-        }
-
         return new MeterDirection(way.Name, way.Up ? "↑" : "↓", way.Rate, double.IsFinite(way.Rate) ? MeterWords.RateFigure(locale, way.Rate) : new MeterWord("--"))
         {
-            Contexts = MeterWords.Direction(locale, span, way.Name, MeterWords.Rate(locale, span.Highest), MeterWords.RateHeld(locale)),
-            Rows = rows,
-            Others = [.. others.Select(i => MeterRow.Thing(i.Name, MeterWords.Rate(locale, way.Up ? i.Up : i.Down)))],
+            Hover = MeterWords.Direction(locale, span, way.Name, MeterWords.Rate(locale, span.Highest)),
             Plot = span.HasReadings ? new MeterPlot(span) { Floor = Sources.NetworkChartFloor } : null,
-            PeakAt = span.HasReadings ? MeterWords.PeakAt(locale, span, now) : string.Empty,
         };
     }
 
-    private static MeterFacts One(Locale locale, Way way, string title, MeterReading reading, MeterSpan span, InterfaceRate? carrier, DateTimeOffset now)
+    private static MeterFacts One(Locale locale, Way way, string title, MeterReading reading, MeterSpan span)
     {
-        var other = new Way(locale, !way.Up, reading, way.Sample);
-        List<MeterRow> rows = [];
-        if (span.HasReadings)
-        {
-            rows.Add(MeterWords.AverageRow(locale, MeterWords.Rate(locale, span.Average), MeterWords.RateHeld(locale)));
-        }
-
-        if (double.IsFinite(other.Rate))
-        {
-            rows.Add(MeterRow.Of(Strings.Format(locale, Str.Readings_Now, ("what", Strings.Get(locale, other.Up ? Str.Details_Network_Upload : Str.Details_Network_Download))), MeterWords.Rate(locale, other.Rate), other.Name) with { Held = MeterWords.RateHeld(locale) });
-        }
-
-        if (way.Since is { } since)
-        {
-            rows.Add(since);
-        }
-
-        if (carrier is { } c)
-        {
-            MeterWording value = c.Name;
-            rows.Add(MeterRow.Of(
-                NetworkStr.Styles_Network_Connection.Text(locale),
-                c.LinkBitsPerSecond > 0 ? MeterWords.And(locale, value, NetworkDetailRules.LinkSpeed(locale, c.LinkBitsPerSecond)).Text : c.Name,
-                NetworkStr.Styles_Network_Over.Text(locale)));
-        }
-
-        var facts = new MeterFacts(title, double.IsFinite(way.Rate) ? MeterWords.RateFigure(locale, way.Rate) : new MeterWord("--")) { Rows = rows };
+        var facts = new MeterFacts(title, double.IsFinite(way.Rate) ? MeterWords.RateFigure(locale, way.Rate) : new MeterWord("--"));
         if (!span.HasReadings)
         {
             return facts;
         }
 
         var peak = MeterWords.Peak(locale, MeterWords.Rate(locale, span.Highest), MeterWords.RateHeld(locale));
-        var moved = MeterWords.During(locale, span, way.Moved(span.Moved), new MeterWording(MeterWords.Amount(locale, span.Moved), MeterWords.AmountHeld(locale)));
+        var moved = MeterWords.During(locale, span, new MeterWording(MeterWords.Amount(locale, span.Moved), MeterWords.AmountHeld(locale)));
         return facts with
         {
             Contexts = moved,
             Instead = MeterWords.Quiet(locale, span),
-            Asides = MeterWords.During(locale, span, peak),
-            LegendEnds = MeterWords.LegendEnds(locale, span, peak, now),
+            Hover = MeterWords.During(locale, span, peak)[0].Text,
             Plot = new MeterPlot(span) { Floor = Sources.NetworkChartFloor },
         };
-    }
-
-    public override void Watch(ISystemFeeds hub, IMeterFeed host)
-    {
-        ArgumentNullException.ThrowIfNull(hub);
-        _samples?.Dispose();
-        _samples = hub.Watch(Sources.Network, _ => { });
-    }
-
-    public override void Unwatch()
-    {
-        _samples?.Dispose();
-        _samples = null;
     }
 }

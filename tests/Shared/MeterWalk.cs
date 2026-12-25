@@ -1,26 +1,69 @@
+using Themia.Core.Model;
+using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Core.Tests;
 
-/// <summary>A meter kind's facts laid at every box from 20 x 20 to 800 x 800, by what is drawn there ([S-20958], [S-20959]).</summary>
+/// <summary>A meter kind's facts laid at every box from 20 x 20 to 800 x 800, in both layouts, by what is drawn there ([S-20958], [S-22602]).</summary>
 internal static class MeterWalk
 {
     /// <summary>About as wide as Segoe UI writes: narrow letters, wide ones, figures all alike.</summary>
-    private static double Ruler(string text, MeterStep step)
+    public static double Ruler(string text, MeterStep step)
     {
         var size = step switch { MeterStep.Least => 9, MeterStep.Caption or MeterStep.CaptionStrong => 12, MeterStep.Body or MeterStep.BodyStrong => 14, MeterStep.Title => 20, _ => 28 };
         return Math.Ceiling(text.Sum(c => " .,:il()/".Contains(c, StringComparison.Ordinal) ? 0.27 : "MWm%".Contains(c, StringComparison.Ordinal) ? 0.85 : 0.54) * size);
     }
 
-    public static MeterFace Fit(MeterFacts facts, double width, double height, bool hidden = false)
+    public static MeterRoom Room(double width, double height, bool hidden = false, bool gauge = false)
+        => new(width, height, !hidden && double.IsFinite(MeterLayout.Body(width, height).Width) ? HeadLayout.NaturalBand : 0, !hidden, Style: gauge ? MeterStyle.Gauge : MeterStyle.Bars);
+
+    /// <summary>The face in a box: every part inside the card, on whole DIPs, none on another, no text cut but a name.</summary>
+    public static MeterFace Fit(MeterFacts facts, double width, double height, bool hidden = false, bool gauge = false, bool level = false)
     {
-        var bar = !hidden && width >= MeterLayout.Body.Width && height - HeadLayout.NaturalBand >= MeterLayout.Body.Height ? HeadLayout.NaturalBand : 0;
-        var face = MeterLayout.Fit(facts, new MeterRoom(width, height, bar, !hidden), Ruler);
-        Assert.All(face.Parts, p => Assert.True(p.Box.X >= 0 && p.Box.X + p.Box.Width <= width + 1 && p.Box.Y + p.Box.Height <= height - bar + 1, $"{width}x{height}: {p}"));
+        var room = Room(width, height, hidden, gauge);
+        room = level ? room with { Style = MeterStyle.Bar } : room;
+        var face = MeterLayout.Fit(facts, room, Ruler);
+        var tall = height - room.Bar;
+        for (var i = 0; i < face.Parts.Count; i++)
+        {
+            var (part, box) = (face.Parts[i], face.Parts[i].Box);
+            string Where() => $"{facts.Title} {width}x{height}{(gauge ? " gauge" : string.Empty)}{(hidden ? " no bar" : string.Empty)}: {Said(part)} {box}";
+            Assert.True(box.X >= 0 && box.Y >= 0 && box.X + box.Width <= width && box.Y + box.Height <= tall, $"past the card: {Where()}");
+            Assert.True(box.X == Math.Floor(box.X) && box.Y == Math.Floor(box.Y), $"no whole DIPs: {Where()}");
+            if (part is not MeterArch && face.Parts.OfType<MeterArch>().LastOrDefault(a => !a.Straight) is { } band)
+            {
+                Assert.True(box.X >= band.Box.X + band.Stroke && box.X + box.Width <= band.Box.X + band.Box.Width - band.Stroke && box.Y >= band.Box.Y + band.Stroke, $"on the gauge: {Where()}");
+            }
+
+            foreach (var other in face.Parts.Skip(i + 1).Where(p => part is not MeterArch { Straight: false } && p is not MeterArch { Straight: false }))
+            {
+                var o = other.Box;
+                Assert.False(box.X < o.X + o.Width && o.X < box.X + box.Width && box.Y < o.Y + o.Height && o.Y < box.Y + box.Height, $"on {Said(other)} {o}: {Where()}");
+            }
+        }
+
         return face;
     }
+
+    /// <summary>[S-22608] All a card says in a box: its body's texts and, under a title bar, the answer at the bar's end.</summary>
+    public static IReadOnlyList<string> Told(MeterFacts facts, double width, double height, bool hidden = false, bool gauge = false)
+        => [.. Fit(facts, width, height, hidden, gauge).Parts.Select(Said), .. Room(width, height, hidden, gauge).Bar > 0 ? [string.Concat(MeterLayout.Overview(facts).Words[0].Select(r => r.Text))] : Array.Empty<string>()];
+
+    public static string Said(MeterPart part) => part switch
+    {
+        MeterText t => string.Concat(t.Runs.Select(r => r.Text)),
+        _ => part.GetType().Name,
+    };
+
+    /// <summary>Every box of a card, both layouts, the title bar shown and hidden.</summary>
+    public static IEnumerable<(double Width, double Height, bool Hidden, bool Gauge)> Boxes(int step = 10)
+        => from gauge in new[] { false, true }
+           from hidden in new[] { false, true }
+           from width in Enumerable.Range(0, (780 / step) + 1)
+           from height in Enumerable.Range(0, (780 / step) + 1)
+           select (20.0 + (width * step), 20.0 + (height * step), hidden, gauge);
 
     /// <summary>The states of one card have one form in every box: the same parts on the same lines, their texts alike once <paramref name="blank"/> took what is live out of them.</summary>
     public static void OneForm(Func<string, string> blank, params MeterFacts[] states)
@@ -28,52 +71,23 @@ internal static class MeterWalk
         string Form(MeterFace face) => string.Join(" | ", face.Parts.Select(p => p switch
         {
             MeterText t => $"{t.Box.Y} {string.Concat(t.Runs.Select(r => $"{r.Step}:{blank(r.Text)}"))}",
-            MeterLines l => $"{l.Box} {string.Join(", ", l.Rows.Select(r => r.Fact.Name))}",
-            _ => $"{p.GetType().Name} {p.Box}",
+                _ => $"{p.GetType().Name} {p.Box}",
         }));
 
-        for (var width = 20.0; width <= 800; width += 10)
+        foreach (var (width, height, hidden, gauge) in Boxes())
         {
-            for (var height = 20.0; height <= 800; height += 10)
-            {
-                var forms = states.Select(s => Form(Fit(s, width, height))).Distinct().ToList();
-                Assert.True(forms.Count == 1, $"{width}x{height}: {string.Join(" <> ", forms)}");
-            }
+            var forms = states.Select(s => Form(Fit(s, width, height, hidden, gauge))).Distinct().ToList();
+            Assert.True(forms.Count == 1, $"{width}x{height}{(gauge ? " gauge" : string.Empty)}: {string.Join(" <> ", forms)}");
         }
     }
 
-    /// <summary>A box that holds another says all of <paramref name="things"/> the smaller one says, each thing by any of its ways, and keeps its rows and its graph.</summary>
-    public static void NeverLess(MeterFacts facts, params (string Thing, string[] Ways)[] things)
+    /// <summary>[S-20959] In every box from 100 x 50 on, <paramref name="always"/> is said; not where the user hid the title bar, whose card is its graph alone.</summary>
+    public static void Keeps(MeterFacts facts, params (string Thing, string[] Ways)[] always)
     {
-        HashSet<string> Says(double width, double height, bool hidden)
+        foreach (var (width, height, hidden, gauge) in Boxes().Where(b => b is { Width: >= 100, Height: >= 50 } && (facts.Bare || !b.Hidden)))
         {
-            var face = Fit(facts, width, height, hidden);
-            var rows = face.Parts.OfType<MeterLines>().SelectMany(l => l.Rows).ToList();
-            var said = string.Join(" | ", face.Parts.OfType<MeterText>().Select(t => string.Concat(t.Runs.Select(r => r.Text))).Concat(rows.Select(r => $"{r.Fact.Name} {string.Concat(r.Fact.Values.Select(v => v.Text))}")));
-            return
-            [
-                .. things.Where(t => t.Ways.Any(way => said.Contains(way, StringComparison.Ordinal))).Select(t => t.Thing),
-                .. rows.Select(r => $"the row {r.Fact.Values[0].Text}"),
-                .. face.Parts.Any(p => p is MeterGraph) || (facts.Share is not null && face.Parts.Any(p => p is MeterTrack)) ? ["the graph or the track"] : Array.Empty<string>(),
-            ];
+            var said = string.Join(" | ", Told(facts, width, height, hidden, gauge));
+            Assert.All(always, a => Assert.True(a.Ways.Any(way => said.Contains(way, StringComparison.Ordinal)), $"{width}x{height}{(gauge ? " gauge" : string.Empty)} without {a.Thing}: {said}"));
         }
-
-        var less = new List<(string Lost, string At)>();
-        foreach (var hidden in new[] { false, true })
-        {
-            for (var width = 20.0; width < 800; width += 10)
-            {
-                for (var height = 20.0; height < 800; height += 10)
-                {
-                    var here = Says(width, height, hidden);
-                    foreach (var (dw, dh) in new[] { (10, 0), (0, 10) })
-                    {
-                        less.AddRange(here.Except(Says(width + dw, height + dh, hidden)).Select(lost => ($"{(hidden ? "no bar, " : string.Empty)}{(dw > 0 ? "wider" : "taller")} loses {lost}", $"{width}x{height}")));
-                    }
-                }
-            }
-        }
-
-        Assert.True(less.Count == 0, string.Join("; ", less.GroupBy(l => l.Lost).Select(g => $"{g.Key} ({g.Count()}) at {string.Join(" ", g.Select(l => l.At).Take(12))}")));
     }
 }

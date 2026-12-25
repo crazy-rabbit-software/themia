@@ -7,6 +7,8 @@ Owning files: everything in this folder: `GpuKinds.cs`, `GpuCards.cs` (what each
 over the hub's GPU feed, the menu's adapter line, the JSON context), `Localization/Locales/` (its own
 `GpuFactsStr`). Tests: `Tests/GpuCardsTests.cs`, `Tests/GpuMetricTests.cs`.
 
+- Drawn on the system meters' card ([S-22611], owner 2026-12-25): the name, the figure, one line, a graph only of the fact itself. The rows, causes
+  and pictures named below are not drawn.
 - **[S-11016]** *(Retired by [S-14620]: no card of picked facts.)*
 - **[S-14620]** **A widget a fact** (owner, 2026-11-20: "split all the other widgets that are alike to the weather and air facts into individual metrics too. use the same base component for all of them. you should also have the option to show trendlines as well or just the trend with arrows."): `gpuDedicatedMemory` "GPU memory", `gpuSharedMemory` "GPU shared memory", `gpuTemperature` "GPU temperature", `gpuFan` "GPU fan", `gpuClock` "GPU clock", `gpuMemoryClock` "GPU memory clock", the family **GPU facts** under System
   (`AddFolderId.GpuFacts`). Each reads the hub's GPU feed (one query a due tick for every GPU widget) and says its fact of

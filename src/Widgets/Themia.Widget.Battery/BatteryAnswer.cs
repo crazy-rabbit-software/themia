@@ -104,9 +104,6 @@ public sealed class BatteryWords(Locale locale, BatteryAnswer answer, DateTimeOf
         : answer.Percent is { } percent ? Charge(percent)
         : new("--", "--");
 
-    /// <summary>The lead in a narrow card: "3h 41m", its word under it (<see cref="Under"/>); null where it has no shorter one.</summary>
-    public BatteryLead? Short => answer.Ahead is { } ahead ? Sentence(ahead, whole: false) : null;
-
     /// <summary>
     /// The same sentences at the widest they can become (two digits of hours and of minutes, a whole charge), which the card is laid by: its form
     /// never follows the time left.
@@ -118,11 +115,6 @@ public sealed class BatteryWords(Locale locale, BatteryAnswer answer, DateTimeOf
         TimeZoneInfo.Utc,
         cycle);
 
-    /// <summary>What stands under the short lead: "left, 78%", "to full, 64%", the charge alone where that has no room, then without the charge; empty without an estimate.</summary>
-    public IReadOnlyList<string> Under => answer is { Ahead: not null, Percent: { } percent }
-        ? [(Charging ? BatteryStr.Battery_Under_ToFull : BatteryStr.Battery_Under_Left).Format(locale, ("percent", LocaleFormat.Percent(locale, percent))), LocaleFormat.Percent(locale, percent), (Charging ? BatteryStr.Battery_Under_ToFullAlone : BatteryStr.Battery_Under_LeftAlone).Text(locale)]
-        : [];
-
     /// <summary>The charge at the end of the lead's line, where the lead is a time; else empty: never the same figure twice.</summary>
     public string Share => answer is { Ahead: not null, Percent: { } percent } ? LocaleFormat.Percent(locale, percent) : string.Empty;
 
@@ -132,20 +124,11 @@ public sealed class BatteryWords(Locale locale, BatteryAnswer answer, DateTimeOf
             ? [Say(BatteryStr.Battery_Context_FullAt, "time", Clock), Say(BatteryStr.Battery_Context_Full, "time", Clock)]
             : [Say(BatteryStr.Battery_Context_LastsUntil, "time", Clock), Say(BatteryStr.Battery_Context_Until, "time", Clock)];
 
-    /// <summary>The line under the lead where its graph stands beside it and the charge has no place of its own: "78%, until 14:23", "64%, full 11:44".</summary>
-    public IReadOnlyList<string> Beside => answer is not { Ahead: not null, Percent: { } percent } ? Context
-        : Charging
-            ? [Both(BatteryStr.Battery_Beside_Full, percent), LocaleFormat.Percent(locale, percent)]
-            : [Both(BatteryStr.Battery_Beside_Until, percent), LocaleFormat.Percent(locale, percent)];
-
     /// <summary>What stands beside the name where the charge is the figure (the small forms): the time left, in the least room without its words, else the state.</summary>
     public IReadOnlyList<string> Small => answer.Ahead is not { } ahead ? State
         : Charging
             ? [Say(BatteryStr.Battery_Small_FullIn, "time", Length(ahead).Text), Length(ahead).Text]
             : [Sentence(ahead, whole: true).Text, Length(ahead).Text];
-
-    /// <summary>What the far end of the way ahead is: "Empty", "Full"; empty where no way is known.</summary>
-    public string End => answer.Ahead is null ? string.Empty : (Charging ? BatteryStr.Battery_End_Full : BatteryStr.Battery_End_Empty).Text(locale);
 
     /// <summary>The app's one wording of a time ("3h 41m", <see cref="Formatting.Duration(Locale, TimeSpan)"/>), at least a minute; its figures are its digits.</summary>
     public BatteryLead Length(TimeSpan span)
@@ -206,7 +189,4 @@ public sealed class BatteryWords(Locale locale, BatteryAnswer answer, DateTimeOf
 
     private string Say(BatteryStr sentence, string name, string value) => value.Length == 0 ? string.Empty : sentence.Format(locale, (name, value));
 
-    /// <summary>The charge and the clock at the end; the charge alone where no clock is said.</summary>
-    private string Both(BatteryStr sentence, int percent)
-        => Clock is { Length: > 0 } clock ? sentence.Format(locale, ("percent", LocaleFormat.Percent(locale, percent)), ("time", clock)) : LocaleFormat.Percent(locale, percent);
 }

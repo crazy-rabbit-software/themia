@@ -13,8 +13,6 @@ namespace Themia.Widget.Cpu.Tests;
 /// <summary>[S-1140] The CPU reading's facts, its size and what it reads.</summary>
 public sealed class CpuTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 12, 23, 10, 40, 0, TimeZoneInfo.Local.GetUtcOffset(new DateTime(2026, 12, 23)));
-
     private static MeterSpan Hour(params double[] values)
     {
         var track = new MeterSpanTrack(3600, 1);
@@ -26,36 +24,41 @@ public sealed class CpuTests
     private static readonly CpuFigures Figures = new(Mhz: 3410, BaseMhz: 2200, Uptime: new TimeSpan(2, 5, 0, 0), Temperature: new CpuTemperature(52, CpuTemperatureSource.ThermalZone));
 
     [Fact]
-    public void S1140_the_facts_are_the_load_how_busy_the_hour_was_and_how_warm_it_runs()
+    public void S1140_the_facts_are_the_load_and_how_warm_it_runs()
     {
-        var facts = CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), Hour(0.2, 0.4), Figures, [], Now);
+        var facts = CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), Hour(0.2, 0.4), Figures);
         Assert.Equal(("CPU", "31", "%", 0.31), (facts.Title, facts.Figure.Value, facts.Figure.Unit, facts.Share));
-        Assert.Equal(["Average 30%, 52 °C", "Average 30%"], facts.Contexts.Select(c => c.Text));
-        Assert.Equal("Average 30% in the last hour", facts.Rows[0].Line![0].Text);
-        Assert.Equal(["Peak 40% in the last hour", "Peak 40% in 1h", "Peak 40%"], facts.Asides.Select(c => c.Text));
-        Assert.Equal(
-            [("Temperature", "52 °C"), ("Speed now", "3.41 GHz, base 2.2"), ("Running for", "2d 5h")],
-            facts.Rows.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
+        Assert.Equal("52 °C", Assert.Single(facts.Contexts).Text);
+        Assert.Equal("Peak 40% in the last hour", facts.Hover);
     }
 
     [Fact]
     public void S1140_what_is_not_read_is_not_said()
     {
-        var facts = CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), MeterSpan.Empty, new CpuFigures(), [], Now);
+        var facts = CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), MeterSpan.Empty, new CpuFigures());
         Assert.Empty(facts.Contexts);
-        Assert.Empty(facts.Rows);
         Assert.Null(facts.Plot);
-        Assert.Equal(["Average 30%"], CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), Hour(0.3), null, [], Now).Contexts.Select(c => c.Text));
+        Assert.Equal(["Average 30%"], CpuMeter.Say(Locale.En, new MeterReading(0.31, "31%", true), Hour(0.3), null).Contexts.Select(c => c.Text));
     }
 
     [Fact]
-    public void S1140_it_is_one_design_under_a_title_bar_and_reads_the_processors_figures()
+    public void S1140_it_is_one_card_under_a_title_bar_and_reads_the_processors_figures()
     {
         var sizing = ModuleCatalog.Of(new WidgetId("cpu")).Sizing(new CpuConfig());
         Assert.Empty(sizing.Problems());
         Assert.Equal((300d, 130d), (sizing.Natural.Width, sizing.Natural.Height));
-        Assert.False(WidgetStyles.Offers(new WidgetId("cpu")));
+        Assert.True(WidgetStyles.Offers(new WidgetId("cpu")));
         Assert.Contains(FeedKey.Create(SystemSource.Processor), SystemInterests.For(new CpuConfig(), @"C:\").Feeds);
         Assert.DoesNotContain(FeedKey.Create(SystemSource.Processes), SystemInterests.For(new CpuConfig(), @"C:\").Feeds);
+    }
+
+    [Fact]
+    public void S22610_the_processors_are_read_only_where_the_bars_show_them()
+    {
+        static bool Reads(CpuConfig config) => SystemInterests.For(config, @"C:\\").Feeds.Contains(FeedKey.Create(SystemSource.CpuCores));
+        Assert.False(Reads(new CpuConfig()));
+        Assert.True(Reads(new CpuConfig { Processors = true }));
+        Assert.True(Reads((CpuConfig)new CpuConfig { Processors = true }.Clone()));
+        Assert.False(Reads(new CpuConfig { Processors = true, Style = MeterStyle.Gauge }));
     }
 }

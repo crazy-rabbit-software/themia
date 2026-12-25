@@ -4,6 +4,7 @@ using Themia.App.Widgets.Meters;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.SystemData;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Readings;
@@ -30,52 +31,23 @@ public sealed class NetworkTests
         return track.Read();
     }
 
-    private static readonly ThroughputSample Sample = new(
-        3.4 * Mb,
-        286 * 1024,
-        [new("lan", "Ethernet", 0, 0, 0, 0), new("wifi", "Wi-Fi", 3.4 * Mb, 286 * 1024, 7L << 30, 638L << 20, LinkBitsPerSecond: 1_200_000_000)],
-        7L << 30,
-        638L << 20);
-
     private static MeterFacts Say(NetworkRole role, MeterReading reading, params MeterSpan[] spans)
-        => NetworkMeter.Say(Locale.En, role, "Title", reading, spans, Sample, DateTimeOffset.Now);
+        => NetworkMeter.Say(Locale.En, role, "Title", reading, spans);
 
     [Fact]
-    public void S1193_network_says_each_direction_for_itself_with_its_own_peak_and_the_same_rows()
+    public void S1193_network_says_each_direction_for_itself_with_its_own_peak()
     {
         var facts = Say(NetworkRole.Both, Reading(3.4 * Mb, 286 * 1024), Hour(2 * Mb), Hour(100 * 1024));
         Assert.Equal([("Down", "↓", "3.4", " MB/s"), ("Up", "↑", "286", " KB/s")], facts.Directions.Select(d => (d.Name, d.Mark, d.Figure.Value, d.Figure.Unit)));
-        Assert.Equal(["Down, peak 2.0 MB/s in the last hour", "Up, peak 100 KB/s in the last hour"], facts.Directions.Select(d => d.Contexts[0].Text));
-        Assert.Equal(["Received", "Average", "Since Themia started"], facts.Directions[0].Rows.Select(r => r.Fact.Name));
-        Assert.Equal(["7.0 GB", "2.0 MB/s", "7.0 GB"], facts.Directions[0].Rows.Select(r => r.Fact.Values[0].Text));
-        Assert.Equal(["352 MB", "100 KB/s", "638 MB"], facts.Directions[1].Rows.Select(r => r.Fact.Values[0].Text));
-        Assert.Empty(facts.SmallContexts);
-
-        // The connection that carries all of it is said under the name; one the title names is not, nor one of several.
-        Assert.Equal("Wi-Fi", Assert.Single(facts.Contexts).Text);
-        Assert.Empty(NetworkMeter.Say(Locale.En, NetworkRole.Both, "Network (Wi-Fi)", Reading(Mb, Mb), [Hour(Mb), Hour(Mb)], Sample, DateTimeOffset.Now).Contexts);
-        var two = Sample with { Interfaces = [.. Sample.Interfaces.Select(i => i with { SessionDown = 1 })] };
-        Assert.Empty(NetworkMeter.Say(Locale.En, NetworkRole.Both, "Network", Reading(Mb, Mb), [Hour(Mb), Hour(Mb)], two, DateTimeOffset.Now).Contexts);
-
-        // A tunnel over the one connection takes nothing from its name; two connections do.
-        InterfaceRate[] tunnelled = [new("wifi", "Wi-Fi", Mb, Mb, 1, 1, AdapterMedium.Wireless), new("vpn", "Work VPN", Mb, Mb, 1, 1)];
-        string[] Under(params InterfaceRate[] all) => [.. NetworkMeter.Say(Locale.En, NetworkRole.Both, "Network", Reading(Mb, Mb), [Hour(Mb), Hour(Mb)], Sample with { Interfaces = all }, DateTimeOffset.Now).Contexts.Select(c => c.Text)];
-        Assert.Equal(["Wi-Fi"], Under(tunnelled));
-        Assert.Empty(Under([.. tunnelled, new("lan", "Ethernet", Mb, Mb, 1, 1, AdapterMedium.Ethernet)]));
-
-        // [S-1193] A connection nothing went over is not listed.
-        Assert.Equal([("Wi-Fi", "286 KB/s")], facts.Directions[1].Others.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
+        Assert.Equal(["Down, peak 2.0 MB/s in the last hour", "Up, peak 100 KB/s in the last hour"], facts.Directions.Select(d => d.Hover));
     }
 
     [Fact]
-    public void S1194_one_direction_says_what_it_moved_and_the_other_as_a_row()
+    public void S1194_one_direction_says_what_it_moved()
     {
         var facts = Say(NetworkRole.Upload, Reading(3.4 * Mb, 286 * 1024), Hour(100 * 1024));
         Assert.Equal(("286", " KB/s"), (facts.Figure.Value, facts.Figure.Unit));
-        Assert.Equal(["352 MB sent in the last hour", "352 MB sent in 1h", "352 MB in 1h", "352 MB sent"], facts.Contexts.Select(c => c.Text));
-        Assert.Equal(
-            [("Average", "100 KB/s"), ("Download now", "3.4 MB/s"), ("Since Themia started", "638 MB"), ("Connection", "Wi-Fi, 1.2 Gbps")],
-            facts.Rows.Select(r => (r.Fact.Name, r.Fact.Values[0].Text)));
+        Assert.Equal(["352 MB in the last hour", "352 MB in 1h"], facts.Contexts.Select(c => c.Text));
 
         var track = new MeterSpanTrack(3600, 1, MeterWords.AtRest);
         track.Take([.. Enumerable.Repeat(5e6, 200), .. Enumerable.Repeat(100.0, 200)], 400);
@@ -86,19 +58,12 @@ public sealed class NetworkTests
     [Fact]
     public void S1194_download_and_upload_take_one_form_in_one_box()
     {
-        static double Wide(string text, MeterStep step) => text.Sum(c => c is 'i' or 'l' or '.' or ' ' or ',' ? 3.4 : char.IsDigit(c) ? 6.5 : char.IsUpper(c) ? 7.8 : 6.2) * MeterSteps.Of(step).FontSize / 12;
         MeterFacts One(NetworkRole role) => Say(role, Reading(3.4 * Mb, 286 * 1024), Hour(2 * Mb)) with { Title = role == NetworkRole.Upload ? "Upload" : "Download", ShortTitles = [role == NetworkRole.Upload ? "Up" : "Down"] };
-        var (down, up) = (One(NetworkRole.Download), One(NetworkRole.Upload));
-        var pair = new[] { down with { Twin = up }, up with { Twin = down } };
         static string Form(MeterFace face) => string.Join(" ", face.Parts.Select(p => p is MeterText t ? $"{t.Runs[0].Step}@{t.Box.Y}" : $"{p.GetType().Name} {p.Box}"));
-        for (var w = 20.0; w <= 800; w += 10)
+        var (down, up) = (One(NetworkRole.Download), One(NetworkRole.Upload));
+        foreach (var (width, height, hidden, gauge) in MeterWalk.Boxes())
         {
-            for (var h = 20.0; h <= 600; h += 10)
-            {
-                var room = new MeterRoom(w, h, w >= 100 && h >= 90 ? 32 : 0);
-                var forms = pair.Select(f => Form(MeterLayout.Fit(f, room, Wide))).ToList();
-                Assert.True(forms[0] == forms[1], $"{w}x{h}: {forms[0]} <> {forms[1]}");
-            }
+            Assert.Equal(Form(MeterWalk.Fit(down, width, height, hidden, gauge)), Form(MeterWalk.Fit(up, width, height, hidden, gauge)));
         }
     }
 
@@ -134,7 +99,7 @@ public sealed class NetworkTests
         {
             var kind = ModuleCatalog.Of(new WidgetId(id));
             Assert.Equal(AddFolderId.System, kind.Add.Shelf);
-            Assert.False(WidgetStyles.Offers(kind.Id));
+            Assert.True(WidgetStyles.Offers(kind.Id));
             var config = Assert.IsAssignableFrom<NetworkReadingConfig>(kind.CreateDefault());
             var natural = kind.Sizing(config).Natural;
             Assert.Equal((300d, 130d), (natural.Width, natural.Height));

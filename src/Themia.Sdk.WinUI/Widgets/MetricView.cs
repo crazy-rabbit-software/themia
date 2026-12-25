@@ -10,10 +10,12 @@ using Themia.Sdk;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Facts;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Sdk.WinUI.Bases.Message;
 using Themia.Sdk.WinUI.Facts;
 using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Readings;
 
 namespace Themia.App.Widgets;
 
@@ -36,6 +38,10 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     private readonly ItemLight _light;
     private readonly FactPanel _panel = new();
 
+    /// <summary>[S-22611] A system family's card: the meters' own, in place of the panel; null: the panel's.</summary>
+    private readonly MeterFrame? _meter;
+    private readonly HeadConfig _head = new();
+
     /// <summary>[S-21978] The ground a figure that warns brings on a transparent card, under everything.</summary>
     private readonly Border _plate = new() { CornerRadius = new CornerRadius(ShellMetrics.OverlayRadius), IsHitTestVisible = false, Visibility = Visibility.Collapsed };
 
@@ -52,14 +58,26 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
 
     /// <param name="host">The card's host: the launcher a click opens through.</param>
     /// <param name="kind">The kind: its class, its names, its style and what it opens.</param>
-    protected MetricView(IWidgetHost host, MetricKind kind)
+    /// <param name="meter">[S-22611] Whether it is a system fact, on the meters' card.</param>
+    protected MetricView(IWidgetHost host, MetricKind kind, bool meter = false)
     {
         _host = host ?? throw new ArgumentNullException(nameof(host));
         _kind = kind ?? throw new ArgumentNullException(nameof(kind));
+        if (meter)
+        {
+            _meter = new MeterFrame(host, () => Titles, this);
+        }
+
         _item.Child = _panel;
         _light = new ItemLight(_item);
         Children.Add(_plate);
         Children.Add(_item);
+        if (_meter is not null)
+        {
+            _item.Visibility = Visibility.Collapsed;
+            Children.Add(_meter);
+        }
+
         Children.Add(_fault);
     }
 
@@ -67,7 +85,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     public ContentInset Inset => ContentInset.None;
 
     /// <summary>[S-5700] The card's top edge is the view's: the plan is laid in the whole box.</summary>
-    public bool OwnsTopEdge => true;
+    public bool OwnsTopEdge => _meter is null;
 
     /// <summary>[S-21971] What a card this large may show at most; nothing before its size is known.</summary>
     protected FactReach Reach { get; private set; }
@@ -76,7 +94,9 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     /// [S-14705] The metric's one item, the card edge to edge: what a family lights as a whole (a drive's card while its
     /// drive is pointed at elsewhere on the view, [S-11903]), so one fill lights it, never two over each other.
     /// </summary>
-    protected FrameworkElement Item => _item;
+    protected FrameworkElement Item => _meter is { } frame ? frame : _item;
+
+    private IReadOnlyList<string> Titles => _card is { } card ? [.. FactMeter.Names(card)] : [_kind.Label.Text()];
 
     /// <summary>The kind it is.</summary>
     protected MetricKind Kind => _kind;
@@ -102,6 +122,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         Strings.Changed += OnLanguage;
         _config = config;
         _attached = true;
+        _meter?.Attach(null);
         Draw();
         OnAttach(ticker, config);
     }
@@ -119,6 +140,7 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
         Strings.Changed -= OnLanguage;
         _attached = false;
         _light.Set(false);
+        _meter?.Detach();
         OnDetach();
     }
 
@@ -130,7 +152,10 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
             return;
         }
 
-        var reach = FactReach.Of(_kind.Class, area.Width, area.Height);
+        _meter?.Size(area);
+        
+            // A system fact says one line and its own graph, so it asks nothing else of the hub (WR-181).
+            var reach = _meter is null ? FactReach.Of(_kind.Class, area.Width, area.Height) : new FactReach(Context: true, Rows: false, Causes: false, Graph: true, Other: false, Wide: false);
         if (reach != Reach)
         {
             Reach = reach;
@@ -149,7 +174,14 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     }
 
     /// <summary>[S-11883] The hover fill reaches the card's edges: it takes the card's corners.</summary>
-    public void ApplyCorners(CornerRadius corners) => _item.CornerRadius = corners;
+    public void ApplyCorners(CornerRadius corners)
+    {
+        _item.CornerRadius = corners;
+        if (_meter is { } frame)
+        {
+            frame.Corners = corners;
+        }
+    }
 
     /// <summary>[S-14707] Enter opens the source while the card has the keyboard; nothing else is the metric's.</summary>
     public bool HandleKey(WidgetKey key) => key == WidgetKey.Enter && Open();
@@ -219,6 +251,14 @@ public abstract partial class MetricView : Grid, IWidgetView, IWidgetOpens, IWid
     {
         // [S-21969] Before the first read of a source that is always there: "--", and nothing is said yet.
         var card = _card ?? MetricRules.Unread(_kind, null);
+
+        if (_meter is { } frame)
+        {
+            frame.Ground = _ground;
+            frame.Use(_head, (_config as IMeterStyle)?.Style ?? MeterStyle.Bars);
+            frame.Show(FactMeter.Of(card, _config is IMetricStyle));
+            return;
+        }
 
         // On its plate everything stands as on a card.
         var bare = _ground == WidgetGround.Transparent;

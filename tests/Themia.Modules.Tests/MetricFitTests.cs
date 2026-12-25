@@ -140,7 +140,7 @@ public sealed class MetricFitTests
             var gauge = module.Kind.Id is "driveFree" or "driveUsed" or "batteryHealth";
             var styled = module.Descriptor.CreateDefault() as IStyled;
             Assert.Equal((module.Kind.Id, gauge, gauge), (module.Kind.Id, module.Kind.Gauge, styled is not null));
-            Assert.Equal(gauge ? ["card", "gauge"] : [], styled?.Styles.Select(s => s.Name) ?? []);
+            Assert.Equal(gauge ? ["bars", "gauge", "bar"] : [], styled?.Styles.Select(s => s.Name) ?? []);
         }
     }
 
@@ -183,11 +183,11 @@ public sealed class MetricFitTests
         => File.ReadAllText(Path.Combine(Path.GetDirectoryName(here)!, "Fixtures", "state-every-kind.json"));
 
     [Theory]
-    [InlineData("thinRow", "card")]
-    [InlineData("row", "card")]
-    [InlineData("tile", "card")]
-    [InlineData("graphBehind", "card")]
-    [InlineData("graphBelow", "card")]
+    [InlineData("thinRow", "bars")]
+    [InlineData("row", "bars")]
+    [InlineData("tile", "bars")]
+    [InlineData("graphBehind", "bars")]
+    [InlineData("graphBelow", "bars")]
     [InlineData("gauge", "gauge")]
     public void S21972_a_drive_s_free_space_saved_in_a_style_it_had_is_the_card_and_as_the_gauge_stays_one(string saved, string style)
     {
@@ -198,7 +198,7 @@ public sealed class MetricFitTests
 
         var config = Assert.Single(result.State!.Views[0].Widgets, w => w.Id == "w00").Config;
         Assert.Equal(style, ((IStyled)config).Styles.Single(s => s.Value == ((IStyled)config).StyleValue).Name);
-        Assert.Equal(saved == style ? 0 : 1, result.Repairs.Count(r => r.Contains("driveFree style retired; card", StringComparison.Ordinal)));
+        Assert.Equal(saved != style, result.Repairs.Any(r => r.Contains("driveFree", StringComparison.Ordinal)));
     }
 
     [Fact]

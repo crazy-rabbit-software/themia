@@ -8,6 +8,9 @@ Owning files: everything in this folder: `CpuModule.cs` (descriptor, sizing, JSO
 `CpuMeter.cs` (its reading as the card's facts, `CpuMeter.Say`, pure), `Localization/Locales/` (its own `CpuStr`). It has no view of its own:
 `MeterCard` over `CpuMeter`. Tests: `Tests/CpuTests.cs`.
 
+- Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all. **Show each
+  processor** is its setting in the Bars style ([S-22610]).
 - **[S-1140]** CPU: percent of all cores (`GetSystemTimes` delta, shared per tick [S-643]). It leads with the load; under it how busy the
   span was and how warm the processor runs ("Average 30%, 52 °C"), at the end its peak; then what uses it most, by program ([S-20964]),
   and its facts: the temperature, the speed now beside the base speed, how long the PC has been running ("2d 5h", [S-22030]). What Windows does

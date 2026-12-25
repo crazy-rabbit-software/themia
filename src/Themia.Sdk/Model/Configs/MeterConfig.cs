@@ -1,4 +1,7 @@
+using System.Text.Json.Serialization;
+using Themia.Core.Localization;
 using Themia.Core.Widgets;
+using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
 
 namespace Themia.Core.Model;
@@ -10,12 +13,49 @@ public interface ITimeSpan
     int SpanSeconds { get; set; }
 }
 
-/// <summary>
-/// [S-20965] What the system meters' configs share: the lists' title bar and the span their graph, peak and average are of. No style: the
-/// card's size decides its form.
-/// </summary>
-public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan
+/// <summary>[S-22600] How a system meter shows its reading (WR-178, WR-179): a bar chart behind the text, the gauge, or one bar.</summary>
+[JsonConverter(typeof(StyleJsonConverter<MeterStyle>))]
+public enum MeterStyle
 {
+    /// <summary>[S-22604] The bars over the whole card, the text on them.</summary>
+    Bars,
+
+    /// <summary>[S-22606] A band along three edges, the figure in its middle.</summary>
+    Gauge,
+
+    /// <summary>[S-22612] One thick bar in its regions, the figure over it.</summary>
+    Bar,
+}
+
+/// <summary>[S-22600] A system meter: its layout is a choice of three, the same three for every kind.</summary>
+public interface IMeterStyle : IStyled
+{
+    /// <summary>The layout; the bars by default.</summary>
+    MeterStyle Style { get; set; }
+
+    IReadOnlyList<StyleOption> IStyled.Styles => MeterStyles.All;
+
+    int IStyled.StyleValue
+    {
+        get => (int)Style;
+        set => Style = (MeterStyle)value;
+    }
+}
+
+/// <summary>[S-22600] The three layouts' names and glyphs. One instance ([S-6001]).</summary>
+public static class MeterStyles
+{
+    public static IReadOnlyList<StyleOption> All { get; } = [StyleOption.Of(MeterStyle.Bars, Str.Chart_Type_Bars.Local(), 0xE9D9), BaseStyles.Gauge(MeterStyle.Gauge), StyleOption.Of(MeterStyle.Bar, Str.Readings_Style_Bar.Local(), 0xE9EC)];
+}
+
+/// <summary>
+/// [S-20965] What the system meters' configs share: the lists' title bar, the layout ([S-22600]) and the span their chart, peak and average are of.
+/// </summary>
+public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan, IMeterStyle
+{
+    /// <summary>[S-22600] The bars, the gauge or the bar.</summary>
+    public MeterStyle Style { get; set; } = MeterStyle.Bars;
+
     /// <summary>[S-20290] What its title bar remembers.</summary>
     public HeadConfig Head { get; set; } = new();
 
@@ -27,7 +67,7 @@ public abstract class MeterConfig : WidgetConfig, IHeaded, ITimeSpan
         where T : MeterConfig
     {
         ArgumentNullException.ThrowIfNull(copy);
-        (copy.Head, copy.SpanSeconds) = (Head.Clone(), SpanSeconds);
+        (copy.Head, copy.SpanSeconds, copy.Style) = (Head.Clone(), SpanSeconds, Style);
         return copy;
     }
 

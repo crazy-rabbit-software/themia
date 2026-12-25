@@ -176,6 +176,7 @@ public sealed class SamplePcTests
         SystemSource.Processes => [.. SamplePc.Readings(Sources.Processes)[^1]!.SelectMany(p => new[] { p.Cpu, p.Memory })],
         SystemSource.Performance => [(double)SamplePc.Readings(Sources.Performance)[^1].Figures!.Value.CommitTotal],
         SystemSource.Processor => [SamplePc.Readings(Sources.Processor)[^1].Mhz!.Value],
+        SystemSource.CpuCores => [.. SamplePc.Readings(Sources.CpuCores)[^1]],
         SystemSource.BatteryPack => [(double)SamplePc.Readings(Sources.BatteryPack)[^1]!.Value.RemainingCapacity!.Value],
         SystemSource.LocalAddresses => [SamplePc.Readings(Sources.LocalAddresses)[^1].Count],
         SystemSource.PublicAddress => [(double)SamplePc.Readings(Sources.PublicAddress)[^1].State],

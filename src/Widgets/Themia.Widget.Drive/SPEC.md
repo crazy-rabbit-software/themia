@@ -15,6 +15,8 @@ other drives), `DriveFacts.cs` (it as the card's facts), `DriveView.cs` (the car
 `Tests/DriveTests.cs`, `Tests/DriveAnswerTests.cs`, `Tests/DriveCutTests.cs`, `Tests/DriveShowsTests.cs` (run by `tests/Themia.Modules.Tests`); its config under the root's drive rule is
 the module host's `DriveHostTests`.
 
+- Drawn on the system meters' card in its three styles ([S-22600]..[S-22612], owner 2026-12-25): name and figure, the graph, one line at most. Where a line
+  below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-4674]** Its options are on the properties menu ([S-3719], user request 2026-10-19), no settings
   page: Appearance, then behind a divider Drive — the system drive (by name), every drive the walk lists (shares
   included, never waited for), and a chosen drive that is gone as "not connected". The card menu has Open

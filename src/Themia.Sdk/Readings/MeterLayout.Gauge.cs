@@ -1,0 +1,123 @@
+using Themia.Core.Widgets;
+using Themia.Core.Model;
+using Themia.Sdk.Cards;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
+
+namespace Themia.Sdk.Readings;
+
+/// <summary>
+/// [S-22606] The gauge layout (WR-179, WR-187: "making the gauge not round but go on the left edge up and then on the top edge and then on the
+/// right edge down again, then a little radius on the corners as well"): a band along three edges of the space it has, so it fills a card of any
+/// shape. Nothing stands in it: the title bar says the values.
+/// </summary>
+public static partial class MeterLayout
+{
+    /// <summary>[S-22606] [S-22612] Whether the space inside the margins has room for the band; a smaller one has the bar in its place.</summary>
+    private static bool Arched(double width, double height) => width >= FamilySpace.S4 && height >= FamilySpace.S4;
+
+    /// <summary>[S-22602] What the chart, the gauge and the bar keep to the card's edges and to what is over them, alike (WR-178, WR-179).</summary>
+    /// <returns>
+    /// One inset all round, the title's own from 100 wide on, 8 on a narrower card. Only a body under 48 high keeps 8 over and under the graph, so
+    /// there is a graph; under 24 a third of it.
+    /// </returns>
+    public static (double Side, double End) Edge(MeterRoom room)
+    {
+        var body = Math.Max(0, room.Height - room.Bar);
+        var side = room.Width < CardForms.Of(100) ? FamilySpace.S2 : FamilySpace.Inset;
+        return (Math.Min(side, Math.Floor(room.Width / 3)), Math.Min(body < 4 * FamilySpace.Inset ? FamilySpace.S2 : side, Math.Floor(body / 3)));
+    }
+
+    private sealed partial class Pen
+    {
+        /// <summary>The body's graph in its style; the bar chart is <see cref="MeterBars"/>'s, which the view draws.</summary>
+        private void Styled()
+        {
+            if (room.Style == MeterStyle.Bars)
+            {
+                return;
+            }
+
+            var (side, end) = Edge(room);
+            if (room.Style == MeterStyle.Gauge && Arched(_w - (2 * side), _h - (2 * end)))
+            {
+                Gauges();
+                return;
+            }
+
+            Level();
+        }
+
+        /// <summary>
+        /// [S-22612] The bar style (WR-188: "a bar style should also be implemented for the system widgets, with sections as well"): one thick bar
+        /// from side to side over all of its space, in the gauge's regions. Two directions are one bar ([S-22606]).
+        /// </summary>
+        private void Level()
+        {
+            var (side, end) = Edge(room);
+            var wide = _w - (2 * side);
+            var thick = _h - (2 * end);
+            var (share, role) = Filled();
+            Parts.Add(new MeterArch(new(side, end, wide, thick), share, role, thick, Math.Min(thick / 2, FamilySpace.S3), Ways.Count > 1 ? [] : f.Regions) { Straight = true, Then = Then });
+        }
+
+        /// <summary>What the second direction fills after the first.</summary>
+        private double Then => Ways.Count > 1 ? Combined(f).Second : 0;
+
+        /// <summary>How far one reading fills its gauge or bar, and in which colour; null: each region's own.</summary>
+        private (double Share, ColourRole? Role) Filled()
+        {
+            if (Ways.Count > 1)
+            {
+                return (Combined(f).First, ColourRole.Accent);
+            }
+
+            // A low region the share is not in stays on the track, the value over it plain.
+            var share = ShareOf(f);
+            return (share, f.Regions.Count == 0 || MeterBars.Regions(f, share).Count < f.Regions.Count ? ColourRole.Accent : null);
+        }
+
+        private void Gauges()
+        {
+            var (side, end) = Edge(room);
+            var box = new GraphBox(side, end, _w - (2 * side), _h - (2 * end));
+
+            // "it should still be fat like the current gauge and should still have proper spacing on the sides."
+            var stroke = Math.Min(Math.Clamp(Math.Round(Math.Min(box.Width, box.Height) * 0.2), FamilySpace.S2, FamilySpace.S4 + FamilySpace.S2), Math.Floor(Math.Min(box.Width, box.Height) / 3));
+            var radius = Math.Min(FamilySpace.S3 + (stroke / 2), Math.Min(box.Width, box.Height) / 3);
+            var (share, role) = Filled();
+            Parts.Add(new MeterArch(box, share, role, stroke, radius, Ways.Count > 1 ? [] : f.Regions) { Then = Then });
+        }
+    }
+
+    /// <summary>[S-22606] What a gauge, or the level at a low card's foot, is filled to; of two directions both together.</summary>
+    internal static double ShareOf(MeterFacts facts) => facts switch
+    {
+        { Bare: true } => 0,
+        { Directions.Count: > 1 } => Combined(facts) is var both ? both.First + both.Second : 0,
+        _ => facts.Share ?? OfPeak(facts.Plot, facts.Plot?.Span.Now ?? double.NaN),
+    };
+
+    /// <summary>
+    /// [S-22606] Two directions in one gauge, bar or level (WR-184: "the network bars should also be combined, not shown underneath each other. same
+    /// for the network gauge"): the second goes on where the first ends, on the graph's scale, whose top is the most both moved together in the span.
+    /// </summary>
+    internal static (double First, double Second) Combined(MeterFacts facts)
+    {
+        ArgumentNullException.ThrowIfNull(facts);
+        if (facts is not { Bare: false, Directions: [{ Plot: { } one } down, { Plot: { } other } up, ..] })
+        {
+            return default;
+        }
+
+        static double Known(double value) => double.IsFinite(value) ? Math.Max(0, value) : 0;
+        var (first, second) = (Known(down.Now), Known(up.Now));
+        var most = one.Span.Means.Zip(other.Span.Means, (a, b) => Known(a) + Known(b)).DefaultIfEmpty(0).Max();
+        var top = Math.Max(Math.Max(most, first + second), Math.Max(one.Floor, 1e-9));
+        return (first / top, second / top);
+    }
+
+    /// <summary>[S-22606] A rate has no whole: its gauge is full at the span's own peak.</summary>
+    private static double OfPeak(MeterPlot? plot, double now)
+        => plot is { Span.HasReadings: true } && double.IsFinite(now) ? Math.Clamp(now / Math.Max(plot.Top ?? plot.Span.Highest, plot.Floor), 0, 1) : 0;
+}

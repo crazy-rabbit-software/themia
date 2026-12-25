@@ -116,6 +116,7 @@ public static class SamplePc
         SystemSource.Memory => Memory(),
         SystemSource.Performance => new List<PerformanceSnapshot> { Performance() },
         SystemSource.Processor => new List<CpuFigures> { Processor() },
+        SystemSource.CpuCores => new List<IReadOnlyList<double>> { CoreSeries(1)[^1].Select(l => l ?? double.NaN).ToList() },
         SystemSource.Processes => new List<IReadOnlyList<ProcessSample>?> { Processes() },
         SystemSource.DiskActivity => Disk(),
         SystemSource.LocalAddresses => new List<IReadOnlyDictionary<string, string>> { new Dictionary<string, string> { [WifiId] = LocalAddress, [VpnId] = VpnAddress, [SwitchId] = SwitchAddress } },
