@@ -1,6 +1,5 @@
 {
   "online.rain.label": "తదుపరి గంటలో వర్షం",
   "online.rain.desc": "వర్షం ఎప్పుడు మొదలవుతుంది లేదా ఆగుతుంది, {minutes} నిమిషాల దశలలో",
-  "online.rain.outdated": "తదుపరి గంటకు సూచన లేదు",
-  "online.rain.chance": "{percent} అవకాశం"
+  "online.rain.outdated": "తదుపరి గంటకు సూచన లేదు"
 }

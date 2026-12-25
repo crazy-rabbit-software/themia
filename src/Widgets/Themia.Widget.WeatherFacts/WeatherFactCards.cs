@@ -134,12 +134,13 @@ public static class WeatherFactCards
             Note = sky.Reading.FeelsLike is { } feels ? (FactWords)Say(WeatherFacts_Say_Feels, sky, ("temperature", WeatherReport.Degrees(feels))) : null,
             Context = Pieces(Sky(sky.Locale, sky.Reading.Code), ahead.Words ?? today),
             Line = ahead.Words is { } one ? [one] : null,
+            Says = ahead.Words ?? today,
             Rows =
             [
                 .. Night(sky, now, h => sky.Degrees(h.Temperature), low: true, ahead.To, Degrees),
                 .. DaysAfter(sky, 0, DayWords),
             ],
-            Graph = Graph(sky, now, h => sky.Degrees(h.Temperature), Range(sky.Unit), Degrees, low: true),
+            Graph = Graph(sky, now, h => sky.Degrees(h.Temperature), Range(sky.Unit), Degrees, low: true, floats: true),
         };
     }
 
@@ -188,6 +189,7 @@ public static class WeatherFactCards
             Note = sky.Reading.Temperature is { } air ? (FactWords)Say(WeatherFacts_Say_Air, sky, ("temperature", WeatherReport.Degrees(air))) : null,
             Context = Pieces(ahead.Words ?? Apart(sky, now)),
             Line = ahead.Words is { } one ? [one] : null,
+            Says = ahead.Words,
             Rows =
             [
                 .. Night(sky, now, Feels, low: true, ahead.To, Degrees),
@@ -197,7 +199,7 @@ public static class WeatherFactCards
                     ? Row(Strings.Get(sky.Locale, Str.Common_Tomorrow), [Capital(UpAt(sky, WeatherReport.Degrees(high.Value), high.At)), Capital(UpTo(sky, WeatherReport.Degrees(high.Value)))])
                     : [],
             ],
-            Graph = Graph(sky, now, Feels, Range(sky.Unit), Degrees, partner: (h => sky.Degrees(h.Temperature), sky.Reading.Temperature),
+            Graph = Graph(sky, now, Feels, Range(sky.Unit), Degrees, floats: true, partner: (h => sky.Degrees(h.Temperature), sky.Reading.Temperature),
                 labels: (v => Say(WeatherFacts_Say_Feels, sky, ("temperature", v)), v => Say(WeatherFacts_Say_Air, sky, ("temperature", v))), under: true),
         };
     }
@@ -222,6 +224,7 @@ public static class WeatherFactCards
                 : null,
             Context = Pieces(ahead.Words ?? same),
             Line = (ahead.Words ?? same) is { } one ? [one] : null,
+            Says = ahead.Words ?? same,
             Rows =
             [
                 .. Night(sky, now, h => h.Humidity, low: false, ahead.To, Percent),
@@ -229,7 +232,7 @@ public static class WeatherFactCards
                     ? Row(Strings.Get(sky.Locale, Str.Common_Tomorrow), [Say(WeatherFacts_Say_Between, sky, ("low", Percent(low.Value)), ("high", Percent(high.Value)))])
                     : [],
             ],
-            Graph = Graph(sky, now, h => h.Humidity, (0, 100, 50), Percent),
+            Graph = Graph(sky, now, h => h.Humidity, (0, 100, 50), Percent, share: true),
         };
     }
 
@@ -279,8 +282,8 @@ public static class WeatherFactCards
         var soon = sky.Soon(h => h.Gusts);
         var top = HourCourse.Highest(soon) is { } most && Whole(most.Value) > Whole(now) ? most : (HourValue?)null;
         var foot = HourCourse.Lowest(soon.Where(h => top is not { } peak || h.At > peak.At)) is { } least && Whole(least.Value) < Whole(now) ? least : (HourValue?)null;
-        FactWords? note = top is { } high ? new FactWords(UpAt(sky, Number(high.Value), high.At), ValueAt(sky, Number(high.Value), high.At))
-            : foot is { } low ? new FactWords(DownBy(sky, Number(low.Value), low.At), ValueBy(sky, Number(low.Value), low.At))
+        FactWords? note = top is { } high ? new FactWords(UpAt(sky, Number(high.Value), high.At), ValueAt(sky, Number(high.Value), high.At), UpTo(sky, Number(high.Value)))
+            : foot is { } low ? new FactWords(DownBy(sky, Number(low.Value), low.At), ValueBy(sky, Number(low.Value), low.At), DownTo(sky, Number(low.Value)))
             : from.Length > 0 ? new FactWords(Say(WeatherFacts_Say_WindOf, sky, ("speed", from))) : null;
         var next = HourCourse.Highest(sky.Tomorrow(h => h.Gusts));
         return Card(sky, WeatherFactKind.Gusts, FactFigure.Read(WeatherReport.Wind(now))) with
@@ -408,7 +411,7 @@ public static class WeatherFactCards
                     : [],
                 .. tomorrow.Count > 0 ? TomorrowWeight(sky, tomorrow) : [],
             ],
-            Graph = Graph(sky, now, h => h.Pressure, (1000, 1020, 10), Number, low: next is not { Rises: true }, high: next is { Rises: true },
+            Graph = Graph(sky, now, h => h.Pressure, (1000, 1020, 10), Number, floats: true, low: next is not { Rises: true }, high: next is { Rises: true },
                 limit: new FactLimit(Normal, Say(WeatherFacts_Say_Normal, sky, ("pressure", Number(Normal))))),
         };
     }
@@ -423,12 +426,11 @@ public static class WeatherFactCards
 
         var locale = sky.Locale;
         var level = FactLevels.Uv(locale, now);
-        var card = Card(sky, WeatherFactKind.Uv, FactFigure.Of(level.Word!, " " + Number(now)) with { Held = [.. FactLevels.UvWords(locale).Select(w => FactFigure.Of(w, " 88"))] }) with
+        var card = Card(sky, WeatherFactKind.Uv, FactFigure.Of(Number(now)) with { Held = [FactFigure.Of("88")] }) with
         {
-            Kind = FigureKind.Text,
-            ShortFigures = [FactFigure.Of(level.Word!) with { Held = [.. FactLevels.UvWords(locale).Select(w => FactFigure.Of(w))] }],
             Dot = FactFigure.Of(Number(now)),
-            Level = new FactLevel(null, level.Colour),
+            Level = level,
+            Says = level.Said,
             SmallPicture = FactSegments.Uv(locale, now),
             Rows = DaysAfter(sky, sky.Day, DayUv),
         };
@@ -446,6 +448,7 @@ public static class WeatherFactCards
             : null;
         return card with
         {
+            Says = FactLevels.With(level.Said!, peak),
             Context = Pieces(Dark(sky, now) ?? Care(sky, now, hours), peak),
             Rows =
             [
@@ -532,8 +535,8 @@ public static class WeatherFactCards
         var said = write(turn.To.Value);
         var at = turn.To.At;
         return (turn.Rises && !by
-            ? new FactWords(UpAt(sky, said, at), ValueAt(sky, said, at))
-            : new FactWords(turn.Rises ? Say(WeatherFacts_Say_UpBy, sky, ("value", said), ("time", sky.Hour(at, near: true))) : DownBy(sky, said, at), ValueBy(sky, said, at)), at);
+            ? new FactWords(UpAt(sky, said, at), ValueAt(sky, said, at), UpTo(sky, said))
+            : new FactWords(turn.Rises ? Say(WeatherFacts_Say_UpBy, sky, ("value", said), ("time", sky.Hour(at, near: true))) : DownBy(sky, said, at), ValueBy(sky, said, at), turn.Rises ? UpTo(sky, said) : DownTo(sky, said)), at);
     }
 
     /// <summary>"Tomorrow 1° colder, 12° 5°"; the difference is between the two highs as they are written.</summary>
@@ -827,10 +830,11 @@ public static class WeatherFactCards
         bool under = false,
         bool high = true,
         bool low = false,
-        FactLimit? limit = null)
+        FactLimit? limit = null,
+        bool floats = false,
+        bool share = false)
     {
-        var course = Course(sky.Span.Card);
-        return course is null || sky.Span.Wide == sky.Span.Card ? course : course with { Longer = Course(sky.Span.Wide) };
+        return Course(sky.Span);
 
         FactCourse? Course(int span)
         {
@@ -860,7 +864,7 @@ public static class WeatherFactCards
                 Mark(other, highest: true, !under, true, labels?.Other);
             }
 
-            return new FactCourse(values, floor, top) { Now = AnswerSay.Now(sky.Locale), Hours = words, Peaks = peaks, Partner = other, Limit = limit };
+            return new FactCourse(values, floor, top) { Now = AnswerSay.Now(sky.Locale), Hours = words, Peaks = peaks, Partner = other, Limit = limit, Floats = floats, Share = share };
 
             void Mark(IReadOnlyList<double> line, bool highest, bool below, bool dashed, Func<string, string>? label)
             {
@@ -888,8 +892,7 @@ public static class WeatherFactCards
     /// <summary>[S-22367] The chance of rain an hour, each bar at the hour it is for (the service stamps its end); null: fewer than two are held.</summary>
     private static FactCourse? Chances(WeatherFactSky sky)
     {
-        var course = Course(sky.Span.Card);
-        return course is null || sky.Span.Wide == sky.Span.Card ? course : course with { Longer = Course(sky.Span.Wide) };
+        return Course(sky.Span);
 
         FactCourse? Course(int span)
         {
@@ -905,6 +908,7 @@ public static class WeatherFactCards
                 Now = AnswerSay.Now(sky.Locale),
                 Hours = words,
                 Likely = WeatherWords.WetHourChance,
+                Share = true,
                 Peaks = top.At > 0 ? [new FactPeak(top.At, WeatherReport.Chance(sky.Locale, top.Value))] : [],
             };
         }
@@ -972,6 +976,8 @@ public static class WeatherFactCards
     private static string ValueBy(WeatherFactSky sky, string value, DateTimeOffset at) => Say(WeatherFacts_Say_ValueBy, sky, ("value", value), ("time", sky.Hour(at, near: true)));
 
     private static string UpTo(WeatherFactSky sky, string value) => Say(WeatherFacts_Say_UpTo, sky, ("value", value));
+
+    private static string DownTo(WeatherFactSky sky, string value) => Say(WeatherFacts_Say_DownTo, sky, ("value", value));
 
     private static string Say(WeatherFactsStr words, WeatherFactSky sky, params ReadOnlySpan<StringArg> args) => words.Format(sky.Locale, args);
 

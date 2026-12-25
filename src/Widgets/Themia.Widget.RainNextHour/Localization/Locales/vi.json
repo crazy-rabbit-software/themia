@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Mưa trong giờ tới",
   "online.rain.desc": "Khi nào mưa bắt đầu hoặc tạnh, theo từng {minutes} phút",
-  "online.rain.outdated": "Không có dự báo cho giờ tới",
-  "online.rain.chance": "Khả năng {percent}"
+  "online.rain.outdated": "Không có dự báo cho giờ tới"
 }

@@ -8,7 +8,7 @@ namespace Themia.App.Widgets;
 
 /// <summary>
 /// [S-11850] [S-2052] The nowcast's sample: the sample day's shower from eleven, built through the SDK's parser, so it is exactly what a reply
-/// would have become, and the sample's days after it. Nothing is fetched or saved.
+/// would have become. Nothing is fetched or saved.
 /// </summary>
 internal sealed partial class RainNextHourView : IWidgetSample
 {
@@ -20,9 +20,9 @@ internal sealed partial class RainNextHourView : IWidgetSample
 
     /// <summary>
     /// A nowcast of <paramref name="amounts"/> (a quarter hour each from the one under way) at the sample place and moment, kept through a failed
-    /// refresh when <paramref name="stale"/>; <paramref name="days"/>: the days beside it, the sample's by default.
+    /// refresh when <paramref name="stale"/>.
     /// </summary>
-    internal void ShowNowcast(IReadOnlyList<double> amounts, bool stale = false, double chance = 75, IReadOnlyList<ForecastDay>? days = null)
+    internal void ShowNowcast(IReadOnlyList<double> amounts, bool stale = false, double chance = 75)
     {
         // A quarter-hour grid around the sample moment: the quarter under way first, then the ones after it.
         var now = SampleDay.Now;
@@ -36,8 +36,6 @@ internal sealed partial class RainNextHourView : IWidgetSample
 
         _config = new RainNextHourConfig { Latitude = SamplePlace.Latitude, Longitude = SamplePlace.Longitude, LocationName = SamplePlace.LocationName };
         _pinned = now;
-        var reading = SampleWeather.Reading();
-        _days.Preview(new Fetched<CurrentWeather>(FetchStatus.Ok, reading with { Days = days ?? reading.Days }, null, SampleDay.MinutesAgo(4)), FetchStatus.Ok);
 
         // [S-7042] stale: the answer on screen, and the last refresh failed.
         var nowcast = new Fetched<RainNowcast>(FetchStatus.Ok, RainWire.Parse(json).Value, null, SampleDay.MinutesAgo(6));

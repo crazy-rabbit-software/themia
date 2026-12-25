@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "Riepilogo meteo",
-  "widgetsA.catalog.weather.description": "Il meteo dove ti trovi",
-  "widgetsC.weather.feelsShort": "Percepita {temperature}"
+  "widgetsA.catalog.weather.description": "Il meteo dove ti trovi"
 }

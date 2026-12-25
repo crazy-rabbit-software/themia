@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "สรุปสภาพอากาศ",
-  "widgetsA.catalog.weather.description": "สภาพอากาศในที่ที่คุณอยู่",
-  "widgetsC.weather.feelsShort": "รู้สึก {temperature}"
+  "widgetsA.catalog.weather.description": "สภาพอากาศในที่ที่คุณอยู่"
 }

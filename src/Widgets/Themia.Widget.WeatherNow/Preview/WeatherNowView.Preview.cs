@@ -45,7 +45,7 @@ internal sealed partial class WeatherNowView : IWidgetPreviewState
                 break;
 
             case "noHours":
-                // [S-21194] The second answer is not there: the day speaks, the rows move up.
+                // [S-21192] The second answer is not there: no bars, the title bar says the rest.
                 _pinned = SampleDay.Now;
                 _hours.Preview(null, FetchStatus.Loading);
                 _feed.Preview(SamplePlaceReading(), FetchStatus.Ok);

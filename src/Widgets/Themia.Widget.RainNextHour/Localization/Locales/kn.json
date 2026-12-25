@@ -1,6 +1,5 @@
 {
   "online.rain.label": "ಮುಂದಿನ ಗಂಟೆಯ ಮಳೆ",
   "online.rain.desc": "ಮಳೆ ಯಾವಾಗ ಶುರುವಾಗುತ್ತದೆ ಅಥವಾ ನಿಲ್ಲುತ್ತದೆ, {minutes} ನಿಮಿಷದ ಹಂತಗಳಲ್ಲಿ",
-  "online.rain.outdated": "ಮುಂದಿನ ಗಂಟೆಗೆ ಮುನ್ಸೂಚನೆ ಇಲ್ಲ",
-  "online.rain.chance": "{percent} ಸಾಧ್ಯತೆ"
+  "online.rain.outdated": "ಮುಂದಿನ ಗಂಟೆಗೆ ಮುನ್ಸೂಚನೆ ಇಲ್ಲ"
 }

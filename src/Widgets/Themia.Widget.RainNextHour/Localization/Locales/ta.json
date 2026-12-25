@@ -1,6 +1,5 @@
 {
   "online.rain.label": "அடுத்த மணிநேர மழை",
   "online.rain.desc": "மழை எப்போது தொடங்கும் அல்லது நிற்கும், {minutes}-நிமிடப் படிகளில்",
-  "online.rain.outdated": "அடுத்த மணிநேரத்துக்கு முன்னறிவிப்பு இல்லை",
-  "online.rain.chance": "{percent} வாய்ப்பு"
+  "online.rain.outdated": "அடுத்த மணிநேரத்துக்கு முன்னறிவிப்பு இல்லை"
 }

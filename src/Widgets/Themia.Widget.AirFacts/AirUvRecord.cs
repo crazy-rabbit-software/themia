@@ -22,7 +22,7 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
     public DateTimeOffset ReadAt { get; init; } = Now;
 
     /// <summary>The hours the graph covers, on a card under 560 wide and from there; the setting's ([S-21973]).</summary>
-    public (int Card, int Wide) Span { get; init; } = (MetricHours.Weather.Automatic, MetricHours.Weather.Wide);
+    public int Span { get; init; } = MetricHours.Weather.Automatic;
 
     /// <summary>Since when an old reading holds; null: it is a new one.</summary>
     public TimeOnly? Stale { get; init; }
@@ -75,13 +75,12 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
                 { Shorter = [AirFactsStr.AirFacts_Row_HighestShort.Text()] }) { Held = HeldTime.Widest(AirWords.WidestHours.Select(wide => ValueAt(Number(Widest), wide))) });
         }
 
-        return new FactCard(FactClass.Live, AirWords.Names(AirFactKind.Uv, default), [FactFigure.Of(level.Word!, " " + Number(now)) with { Held = [.. words.Select(w => FactFigure.Of(w, " " + Number(Widest)))] }])
+        return new FactCard(FactClass.Live, AirWords.Names(AirFactKind.Uv, default), [FactFigure.Of(Number(now)) with { Held = [FactFigure.Of(Number(Widest))] }])
         {
             Tags = AirWords.Tags(AirFactKind.Uv, default),
-            Kind = FigureKind.Text,
-            ShortFigures = [FactFigure.Of(level.Word!) with { Held = [.. words.Select(w => FactFigure.Of(w))] }],
             Dot = FactFigure.Of(Number(now)) with { Held = [FactFigure.Of(Number(Widest))] },
-            Level = new FactLevel(null, level.Colour),
+            Level = level,
+            Says = FactLevels.With(level.Said!, peak),
             SmallPicture = FactSegments.Uv(Said, now),
             Context = peak is null ? [Dark(now) ?? Care(now, today)] : [Dark(now) ?? Care(now, today), peak],
             Rows = rows,
@@ -179,7 +178,7 @@ public sealed record AirUvRecord(CurrentWeather Reading, WeatherHours? Hours, Da
             };
         }
 
-        return Of(Span.Card) is not { } course ? null : Span.Wide == Span.Card ? course : course with { Longer = Of(Span.Wide) };
+        return Of(Span);
     }
 
     private static double Whole(double value) => Math.Round(value, MidpointRounding.AwayFromZero);

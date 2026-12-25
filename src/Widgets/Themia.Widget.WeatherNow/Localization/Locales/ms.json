@@ -1,6 +1,5 @@
 {
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "widget.weatherCurrent.label": "Ringkasan cuaca",
-  "widgetsA.catalog.weather.description": "Keadaan di tempat kamu",
-  "widgetsC.weather.feelsShort": "Terasa {temperature}"
+  "widgetsA.catalog.weather.description": "Keadaan di tempat kamu"
 }

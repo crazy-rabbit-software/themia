@@ -14,9 +14,8 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`, `Tests/AirUvTests.c
   index at the same place (`AirInterests`, [S-5101]), but the UV, which reads the weather's ([S-22407]).
 - **[S-22401]** **Each kind is one record** (`AirRecord`), pure: the answers, the clock and the scale in, the card's record ([S-21961]) out. The
   index, the UV, the pollutants and all pollen are live (300 x 60), a single pollen a moment (300 x 30).
-- **[S-22402]** **A step says its word and its number** ("Fair 25", "Low 1", "Moderate 12/m³"), its segments ([S-22400]) under it; past a level the
-  figure and the segment take the colour together. A box too narrow for both keeps the number large and says the word under it, so no larger box
-  loses what a smaller one says. The least box says a pollutant's number as the larger ones do (7.7, never 8); under its name, where the unit has
+- **[S-22402]** **A step says its number, its word is the line** (WR-201: "25" over "Fair", "12/m³" over "Moderate"), its graph the bands with the value
+  filled in ([S-22952]); past a level the figure takes the colour. The least box says a pollutant's number as the larger ones do (7.7, never 8); under its name, where the unit has
   no room beside the number, the unit stands on the line under it. The index without its hours draws its bands where its course would be.
 - **[S-22403]** The index's first context is how long its band holds and what follows, by the air card's own rule ([S-21230], `AirOutlook`)
   and in its words: "until Friday evening", "then moderate"; with no change "through Saturday" as far as the hours reach, "all week" only over seven
@@ -36,7 +35,7 @@ Tests: `Tests/AirMetricTests.cs`, `Tests/AirRecordTests.cs`, `Tests/AirUvTests.c
   with every weather card there, said in the same words and drawn alike in every box. One widget project never references another, so its record
   (`AirUvRecord`) is its own; `AirUvTests` lays both cards out in every box and is red where one of them changes alone.
 - **[S-22408]** **A pollen** has the scale None, Low, Moderate, High, where its next level begins ("moderate from 10", "high from 50") and the worst
-  other one; all pollen names the worst and the next. Under one grain is None and says its number like every step ("None 0/m³"), its segment grey.
+  other one; all pollen names the worst and the next. Under one grain is None and says its number like every step ("0/m³" over "None"), nothing filled.
   Every edge is read off the one rule ([S-5106]).
 - **[S-22411]** **A thing has one name and is said once.** A band of the index is called the same in every box and row, by the table's short word where it
   has two ("Risky", never "Unhealthy for sensitive groups" in one box and "Risky" in the next). No pollen in the air is "None" and no sentence that

@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "Зведення погоди",
-  "widgetsA.catalog.weather.description": "Погода там, де ти",
-  "widgetsC.weather.feelsShort": "Відчувається {temperature}"
+  "widgetsA.catalog.weather.description": "Погода там, де ти"
 }

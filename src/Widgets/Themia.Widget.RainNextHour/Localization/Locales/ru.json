@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Дождь в ближайший час",
   "online.rain.desc": "Когда дождь начнётся или закончится, с шагом {minutes} минут",
-  "online.rain.outdated": "Нет прогноза на ближайший час",
-  "online.rain.chance": "Вероятность {percent}"
+  "online.rain.outdated": "Нет прогноза на ближайший час"
 }

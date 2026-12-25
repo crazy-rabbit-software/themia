@@ -1,6 +1,5 @@
 {
   "online.rain.label": "未來一小時降雨",
   "online.rain.desc": "降雨何時開始或停止，每 {minutes} 分鐘一格",
-  "online.rain.outdated": "沒有未來一小時的預報",
-  "online.rain.chance": "降雨機率 {percent}"
+  "online.rain.outdated": "沒有未來一小時的預報"
 }

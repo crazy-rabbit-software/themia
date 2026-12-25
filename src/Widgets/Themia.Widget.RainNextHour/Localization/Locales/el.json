@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Βροχή την επόμενη ώρα",
   "online.rain.desc": "Πότε αρχίζει ή σταματά η βροχή, σε βήματα των {minutes} λεπτών",
-  "online.rain.outdated": "Δεν υπάρχει πρόγνωση για την επόμενη ώρα",
-  "online.rain.chance": "Πιθανότητα {percent}"
+  "online.rain.outdated": "Δεν υπάρχει πρόγνωση για την επόμενη ώρα"
 }

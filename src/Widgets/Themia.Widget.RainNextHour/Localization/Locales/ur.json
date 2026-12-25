@@ -1,6 +1,5 @@
 {
   "online.rain.label": "اگلے گھنٹے میں بارش",
   "online.rain.desc": "بارش کب شروع یا بند ہوگی، {minutes} منٹ کے وقفوں میں",
-  "online.rain.outdated": "اگلے گھنٹے کی پیش گوئی نہیں",
-  "online.rain.chance": "{percent} امکان"
+  "online.rain.outdated": "اگلے گھنٹے کی پیش گوئی نہیں"
 }

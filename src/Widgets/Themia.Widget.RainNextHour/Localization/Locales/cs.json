@@ -2,6 +2,5 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "online.rain.label": "Déšť v příští hodině",
   "online.rain.desc": "Kdy déšť začne nebo skončí, po {minutes}minutových krocích",
-  "online.rain.outdated": "Žádná předpověď na příští hodinu",
-  "online.rain.chance": "Pravděpodobnost {percent}"
+  "online.rain.outdated": "Žádná předpověď na příští hodinu"
 }

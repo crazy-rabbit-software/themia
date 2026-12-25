@@ -1,6 +1,5 @@
 {
   "online.rain.label": "1시간 내 비",
   "online.rain.desc": "비가 시작하거나 그치는 시각, {minutes}분 단위",
-  "online.rain.outdated": "앞으로 1시간 예보 없음",
-  "online.rain.chance": "강수 확률 {percent}"
+  "online.rain.outdated": "앞으로 1시간 예보 없음"
 }

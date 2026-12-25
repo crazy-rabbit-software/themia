@@ -2,6 +2,5 @@
   "$comment": "Machine-written translations: every string in this file needs native review.",
   "online.rain.label": "Hujan sejam akan datang",
   "online.rain.desc": "Bila hujan bermula atau berhenti, dalam langkah {minutes} minit",
-  "online.rain.outdated": "Tiada ramalan untuk sejam akan datang",
-  "online.rain.chance": "Peluang {percent}"
+  "online.rain.outdated": "Tiada ramalan untuk sejam akan datang"
 }

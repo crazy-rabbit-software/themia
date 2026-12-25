@@ -1,6 +1,5 @@
 {
   "online.rain.label": "આગલા કલાકમાં વરસાદ",
   "online.rain.desc": "વરસાદ ક્યારે શરૂ થાય કે બંધ થાય, {minutes}-મિનિટનાં પગલાંમાં",
-  "online.rain.outdated": "આગલા કલાક માટે કોઈ આગાહી નથી",
-  "online.rain.chance": "{percent} શક્યતા"
+  "online.rain.outdated": "આગલા કલાક માટે કોઈ આગાહી નથી"
 }

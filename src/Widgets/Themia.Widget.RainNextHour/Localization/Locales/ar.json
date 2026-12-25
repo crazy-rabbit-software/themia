@@ -1,6 +1,5 @@
 {
   "online.rain.label": "المطر خلال الساعة القادمة",
   "online.rain.desc": "متى يبدأ المطر أو يتوقف، بخطوات من {minutes} دقيقة",
-  "online.rain.outdated": "لا توقعات للساعة القادمة",
-  "online.rain.chance": "احتمال {percent}"
+  "online.rain.outdated": "لا توقعات للساعة القادمة"
 }

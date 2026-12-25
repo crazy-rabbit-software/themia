@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "Resumo do clima",
-  "widgetsA.catalog.weather.description": "O clima onde você está",
-  "widgetsC.weather.feelsShort": "Sensação {temperature}"
+  "widgetsA.catalog.weather.description": "O clima onde você está"
 }

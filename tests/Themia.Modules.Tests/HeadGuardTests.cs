@@ -70,7 +70,7 @@ public partial class HeadGuardTests
     private static partial System.Text.RegularExpressions.Regex HeadField();
 
     /// <summary>A kind on a frame of the SDK's that holds the head for it and leaves a message to the kind: the timers', the meters'.</summary>
-    [System.Text.RegularExpressions.GeneratedRegex(@"\b(TimeFrameView|MeterFrame)\s+_?\w+\s*(=|;)|\bnew (TimeFrameView|MeterFrame)\b")]
+    [System.Text.RegularExpressions.GeneratedRegex(@"\b(TimeFrameView|MeterFrame)\s+_?\w+\s*(=|;)|\bnew (TimeFrameView|MeterFrame)\b|:\s*MeterFrameView\b")]
     private static partial System.Text.RegularExpressions.Regex SharedFrame();
 
     /// <summary>A kind that is one answer: its view is the answers', head, message and all.</summary>
@@ -111,8 +111,8 @@ public partial class HeadGuardTests
         Holds("a frame of its own", Headed, "Bluetooth", "Calendar", "Clipboard", "Contacts", "DeviceBatteries", "Drives", "Email", "Fence", "Folder", "HabitHistory", "HabitTracker", "Meeting", "Mixer", "NetworkAdapters", "Notes", "Notifications", "Rss", "Scratchpad", "ScreenTime", "ScreenTimeApps", "Tasks", "TopProcesses");
 
         // And those whose head a shared view holds: a kind that leaves its frame for one of these moves down here, never out.
-        Holds("the timers' or the meters' frame", SharedFrame().IsMatch, "Alarm", "Battery", "Countdown", "Drive", "FocusSession", "Pomodoro", "Stopwatch");
-        Holds("the answers' view", Answers().IsMatch, "AirQuality", "Moon", "RainNextHour", "Sun", "WeatherForecast", "WeatherNow");
+        Holds("the timers' or the meters' frame", SharedFrame().IsMatch, "AirQuality", "Alarm", "Battery", "Countdown", "Drive", "FocusSession", "Moon", "Pomodoro", "RainNextHour", "Stopwatch", "Sun", "WeatherNow");
+        Holds("the answers' view", Answers().IsMatch, "WeatherForecast");
     }
 
     private static void Holds(string what, Func<string, bool> found, params string[] kinds)

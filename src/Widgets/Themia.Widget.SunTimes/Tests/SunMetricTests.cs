@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Themia.Core.Model;
 using Themia.Core.Storage;
+using Themia.Core.Tests;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Facts;
@@ -39,7 +40,7 @@ public sealed class SunMetricTests
         foreach (var kind in Enum.GetValues<SunTimeKind>())
         {
             var card = SunTimeRules.Card(kind, Noon, 47.37, 8.54, Zone, year: true);
-            FactPlans.Hold(card);
+            MeterWalk.Holds(card);
             Assert.Equal(kind == SunTimeKind.Daylight, card.Graph is not null);
         }
     }

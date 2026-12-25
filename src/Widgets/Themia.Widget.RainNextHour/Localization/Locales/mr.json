@@ -1,6 +1,5 @@
 {
   "online.rain.label": "पुढच्या तासात पाऊस",
   "online.rain.desc": "पाऊस कधी सुरू किंवा थांबेल, {minutes} मिनिटांच्या टप्प्यांत",
-  "online.rain.outdated": "पुढच्या तासाचा अंदाज नाही",
-  "online.rain.chance": "{percent} शक्यता"
+  "online.rain.outdated": "पुढच्या तासाचा अंदाज नाही"
 }

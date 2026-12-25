@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Ploaie în ora următoare",
   "online.rain.desc": "Când începe sau se oprește ploaia, în pași de {minutes} minute",
-  "online.rain.outdated": "Nicio prognoză pentru ora următoare",
-  "online.rain.chance": "Șanse {percent}"
+  "online.rain.outdated": "Nicio prognoză pentru ora următoare"
 }

@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "Hava durumu özeti",
-  "widgetsA.catalog.weather.description": "Bulunduğunuz yerdeki hava koşulları",
-  "widgetsC.weather.feelsShort": "Hissedilen {temperature}"
+  "widgetsA.catalog.weather.description": "Bulunduğunuz yerdeki hava koşulları"
 }

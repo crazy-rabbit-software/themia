@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Themia.Core.Tests;
 using Themia.Sdk.Facts;
 using Themia.Sdk.WinUI;
 using Themia.Tests;
@@ -67,7 +68,7 @@ public sealed class MoonMetricTests
     public void S22451_a_phase_is_a_date_counted_in_days_never_hours()
     {
         var eve = Card(MoonTimeKind.NextFull, Eve);
-        Assert.Equal(["Thu, Dec 24", "Dec 24"], eve.Figures.Select(f => f.Text));
+        Assert.Equal(["Dec 24"], eve.Figures.Select(f => f.Text));
         Assert.Equal("tomorrow", eve.Note!.Ways[0]);
         Assert.StartsWith("up tonight from ", Say(eve.Context), StringComparison.Ordinal);
 
@@ -153,7 +154,7 @@ public sealed class MoonMetricTests
             {
                 foreach (var latitude in new[] { -33.9, 78.2 })
                 {
-                    FactPlans.Hold(Card(kind, At(12, day, (day * 5) % 24, 41), latitude), turns: true);
+                    MeterWalk.Holds(Card(kind, At(12, day, (day * 5) % 24, 41), latitude));
                 }
             }
         }
@@ -164,8 +165,8 @@ public sealed class MoonMetricTests
     [InlineData(23, 22)]
     [InlineData(24, 12)]
     [InlineData(30, 10)]
-    public void S22451_every_preview_state_says_no_less_in_a_larger_box(int day, int hour)
-        => Assert.All(Enum.GetValues<MoonTimeKind>(), kind => FactPlans.Hold(Card(kind, At(12, day, hour)), turns: day != 23));
+    public void S22451_every_preview_state_keeps_its_parts_apart_in_every_box(int day, int hour)
+        => Assert.All(Enum.GetValues<MoonTimeKind>(), kind => MeterWalk.Holds(Card(kind, At(12, day, hour))));
 
     [Fact]
     public void S22450_a_moon_that_does_not_rise_or_set_near_the_pole_is_no_reading_with_its_reason()

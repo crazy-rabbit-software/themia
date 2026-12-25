@@ -20,8 +20,8 @@ namespace Themia.Widget.AirFacts;
 /// <param name="Zone">The clock the times are said in.</param>
 public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours, AirQualityScale Scale, DateTimeOffset Now, TimeZoneInfo Zone)
 {
-    /// <summary>The hours a graph covers, on a card under 560 wide and from there; the setting's ([S-21973]).</summary>
-    public (int Span, int Wide) Spans { get; init; } = (MetricHours.Air.Automatic, MetricHours.Air.Wide);
+    /// <summary>The hours the graph covers, the setting's ([S-21973]).</summary>
+    public int Span { get; init; } = MetricHours.Air.Automatic;
 
     /// <summary>The rows of days to come.</summary>
     private const int Ahead = 3;
@@ -62,17 +62,13 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
         => new(Class(Kind), AirWords.Names(Kind, Scale), figures) { Tags = AirWords.Tags(Kind, Scale), Kind = figure, Ages = true };
 
     /// <summary>
-    /// [S-22402] A step and its number: the word is the figure and the number stands beside it ("Fair 25"); in a box too narrow for both the
-    /// number stays, and the word is said under it where a line is free. No larger box loses the number a smaller one says.
+    /// [S-22402] A step and its number: the number is the figure, the word the line under it.
     /// </summary>
     private FactCard Stepped(FactLevel level, FactSteps steps, string number, string unit)
     {
-        // [S-22410] Its room is every step's word with a number of three digits.
-        FactFigure Whole(string word, string count) => FactFigure.Of(word + " " + count, unit);
-        return Plain(FigureKind.Text, Whole(level.Word!, number) with { Held = [.. level.Held.Select(h => Whole(h.Ways[0], Widest))] }) with
+        // [S-22410] Its room is a number of three digits.
+        return Plain(FigureKind.Number, FactFigure.Of(number, unit) with { Held = [FactFigure.Of(Widest, unit)] }) with
         {
-            ShortFigures = [FactFigure.Of(number, unit) with { Held = [FactFigure.Of(Widest, unit)] }],
-            // Without a unit the short figure is the least one already: said twice, the plan keeps it for the dot alone.
             Dot = unit.Length > 0 ? FactFigure.Of(number) with { Held = [FactFigure.Of(Widest)] } : null,
             Level = level,
             SmallPicture = steps,
@@ -352,7 +348,6 @@ public sealed record AirRecord(AirFactKind Kind, AirReading Air, AirHours? Hours
             };
         }
 
-        return points.Count == 0 || Of(Spans.Span) is not { } course ? null
-            : Spans.Wide == Spans.Span ? course : course with { Longer = Of(Spans.Wide) };
+        return points.Count == 0 ? null : Of(Span);
     }
 }

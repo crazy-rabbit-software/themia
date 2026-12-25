@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Pluie dans l’heure",
   "online.rain.desc": "Quand la pluie commence ou s’arrête, par pas de {minutes} minutes",
-  "online.rain.outdated": "Pas de prévision pour l’heure qui vient",
-  "online.rain.chance": "{percent} de risque"
+  "online.rain.outdated": "Pas de prévision pour l’heure qui vient"
 }

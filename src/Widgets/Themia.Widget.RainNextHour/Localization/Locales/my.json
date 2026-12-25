@@ -1,6 +1,5 @@
 {
   "online.rain.label": "နောက်တစ်နာရီ မိုး",
   "online.rain.desc": "မိုးစ သို့မဟုတ် ရပ်ချိန်၊ {minutes} မိနစ် အဆင့်များဖြင့်",
-  "online.rain.outdated": "နောက်တစ်နာရီအတွက် ခန့်မှန်းချက် မရှိပါ",
-  "online.rain.chance": "ဖြစ်နိုင်ခြေ {percent}"
+  "online.rain.outdated": "နောက်တစ်နာရီအတွက် ခန့်မှန်းချက် မရှိပါ"
 }

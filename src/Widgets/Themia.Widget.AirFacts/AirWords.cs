@@ -195,7 +195,7 @@ public static class AirWords
             ? [AirFactsStr.AirFacts_Say_BackTomorrow.Text()]
             : Distinct([AirFactsStr.AirFacts_Say_Back.Format(("day", Weekday(day, NameWidth.Wide))), AirFactsStr.AirFacts_Say_Back.Format(("day", Weekday(day)))]);
 
-    /// <summary>[S-21234] The highest index ahead and when, as the air card says it: "46 on Friday, 7 PM", "46, Fri 7 PM", "46, Fri".</summary>
+    /// <summary>[S-22404] The highest index ahead and when: "46 on Friday, 7 PM", "46, Fri 7 PM", "46, Fri".</summary>
     public static IReadOnlyList<string> Highest(string index, DateTimeOffset at, DateOnly today)
     {
         var day = AirAhead.On(at);

@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Regen in der nächsten Stunde",
   "online.rain.desc": "Wann Regen beginnt oder endet, in {minutes}-Minuten-Schritten",
-  "online.rain.outdated": "Keine Vorhersage für die nächste Stunde",
-  "online.rain.chance": "{percent} Wahrscheinlichkeit"
+  "online.rain.outdated": "Keine Vorhersage für die nächste Stunde"
 }

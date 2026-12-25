@@ -1,5 +1,4 @@
 {
   "widget.weatherCurrent.label": "Podsumowanie pogody",
-  "widgetsA.catalog.weather.description": "Pogoda tam, gdzie jesteś",
-  "widgetsC.weather.feelsShort": "Odczuwalna {temperature}"
+  "widgetsA.catalog.weather.description": "Pogoda tam, gdzie jesteś"
 }

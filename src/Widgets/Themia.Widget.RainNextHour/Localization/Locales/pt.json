@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Chuva na próxima hora",
   "online.rain.desc": "Quando a chuva começa ou para, em passos de {minutes} minutos",
-  "online.rain.outdated": "Sem previsão para a próxima hora",
-  "online.rain.chance": "{percent} de probabilidade"
+  "online.rain.outdated": "Sem previsão para a próxima hora"
 }

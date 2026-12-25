@@ -1,6 +1,5 @@
 {
   "online.rain.label": "അടുത്ത മണിക്കൂറിലെ മഴ",
   "online.rain.desc": "മഴ തുടങ്ങുകയോ നിൽക്കുകയോ ചെയ്യുന്നത്, {minutes} മിനിറ്റ് ഇടവേളകളിൽ",
-  "online.rain.outdated": "അടുത്ത മണിക്കൂറിന് പ്രവചനമില്ല",
-  "online.rain.chance": "{percent} സാധ്യത"
+  "online.rain.outdated": "അടുത്ത മണിക്കൂറിന് പ്രവചനമില്ല"
 }

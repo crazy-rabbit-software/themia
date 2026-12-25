@@ -1,6 +1,5 @@
 {
   "online.rain.label": "Deszcz w ciągu godziny",
   "online.rain.desc": "Kiedy deszcz zacznie się lub skończy, co {minutes} minut",
-  "online.rain.outdated": "Brak prognozy na najbliższą godzinę",
-  "online.rain.chance": "Szansa {percent}"
+  "online.rain.outdated": "Brak prognozy na najbliższą godzinę"
 }

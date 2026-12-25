@@ -14,7 +14,7 @@ namespace Themia.Core.Tests;
 public sealed class OnlineFamilyTests
 {
     [Fact]
-    public void S5101_each_kind_asks_its_own_source_and_the_rain_alone_the_weather_too()
+    public void S5101_each_kind_asks_its_own_source_and_nothing_else()
     {
         var view = ViewState.Create("Online");
         view.Add(WidgetInstance.Create(new Sdk.WidgetId("airQuality"), new Geometry.FracRect(0, 0, 0.2, 0.2)));
@@ -37,10 +37,8 @@ public sealed class OnlineFamilyTests
         state.Views.Add(view);
         var interests = SyncInterests.From(state);
 
-        // [S-21202] What follows the rain and the next wet days are the weather's days, at the rain's own place.
-        Assert.Equal((47.37, 8.54), (Assert.Single(interests.Weather).Latitude, Assert.Single(interests.Weather).Longitude));
-        view.Remove(view.Widgets[1].Id);
-        Assert.Empty(SyncInterests.From(state).Weather);
+        // [S-21202] The rain's card is the next two hours alone: it asks for no days.
+        Assert.Empty(interests.Weather);
         Assert.Single(interests.Air);
         Assert.Single(interests.Rain);
         Assert.Equal(new RatesInterest(OnlineCadence.Rates), interests.Rates);

@@ -6,19 +6,17 @@ using Themia.Core.Model;
 using Themia.Core.Sync;
 using Themia.Core.Widgets;
 using Themia.Sdk;
-using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
-using Themia.Sdk.WinUI.Kit;
+using Themia.Sdk.WinUI.Readings;
 using Themia.Widget.WeatherNow;
 
 namespace Themia.App.Widgets;
 
 /// <summary>
-/// [S-21190] What it is like out, and what is coming, on the answer frame (<see cref="AnswerView"/>): the reading and the coming days from one
-/// answer, the coming hours from the weather graphs' (<see cref="WeatherNowSheet"/> says it, <see cref="WeatherNowHours"/> lays the graph). A card
-/// whose hours are not held stands without its graph and names the day instead.
+/// [S-21190] What it is like out, and the coming hours, on the system widgets' card (<see cref="MeterFrameView"/>): the reading from one answer, the
+/// hours from the weather graphs' (<see cref="WeatherNowFacts"/>). A card whose hours are not held keeps their place.
 /// </summary>
-internal sealed partial class WeatherNowView : AnswerView
+internal sealed partial class WeatherNowView : MeterFrameView
 {
     /// <summary>How often it reads the clock again: a wet hour begins, "now" moves on.</summary>
     private static readonly TimeSpan Often = TimeSpan.FromMinutes(5);
@@ -26,13 +24,12 @@ internal sealed partial class WeatherNowView : AnswerView
     private readonly SkyFeed<WeatherInterest, CurrentWeather> _feed;
     private readonly SkyFeed<HoursInterest, WeatherHours> _hours;
     private WeatherNowConfig _config = new();
-    private NowSky? _sky;
 
     /// <summary>[S-11850] A sample's fixed moment; null on the desktop.</summary>
     private DateTimeOffset? _pinned;
 
     public WeatherNowView(IWidgetHost host)
-        : base(host, () => WeatherNowStr.WeatherNow_Title.Text())
+        : base(host)
     {
         _feed = new(
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Reading, host.Weather.Show),
@@ -42,8 +39,6 @@ internal sealed partial class WeatherNowView : AnswerView
             () => new(h => host.Weather.Updated += h, h => host.Weather.Updated -= h, host.Weather.Key, host.Weather.Hours, host.Weather.Show),
             () => _config.HoursInterest(_config.TickInterval),
             Render);
-        Face.Picture = Sky;
-        Face.Graph = Draw;
     }
 
     /// <inheritdoc />
@@ -79,52 +74,18 @@ internal sealed partial class WeatherNowView : AnswerView
         _feed.Refresh();
     }
 
+    /// <summary>[S-11101] The sky in words; without a reading the subject.</summary>
+    protected override IReadOnlyList<string> Titles => _feed?.Held?.Value is { } reading ? WeatherNowFacts.Titles(Strings.Current, reading.Code) : [WeatherNowStr.WeatherNow_Title.Text()];
+
     private void Render()
     {
         if (_feed.Held is not { Value: { } reading } held)
         {
-            _sky = null;
             ShowNothing(_feed.Status, Refresh);
             return;
         }
 
-        var locale = Strings.Current;
-        _sky = new NowSky(reading, _hours.Held?.Value, _feed.Want?.Unit ?? RegionFormat.Current.Temperature, _pinned ?? DateTimeOffset.Now, TimeZoneInfo.Local, locale);
-        var stale = OnlineParts.Problems(held).Count > 0 ? AnswerSay.From(locale, TimeOnly.FromDateTime(held.At.LocalDateTime)) : null;
-        var sheet = WeatherNowSheet.Of(_sky, stale);
-        Show(sheet, WeatherNowSheet.Tooltip(sheet));
+        var sky = new NowSky(reading, _hours.Held?.Value, _feed.Want?.Unit ?? RegionFormat.Current.Temperature, _pinned ?? DateTimeOffset.Now, TimeZoneInfo.Local, Strings.Current);
+        Show(WeatherNowFacts.Of(sky, OnlineParts.Since(held)), OnlineParts.Problems(held));
     }
-
-    private FrameworkElement Sky(double size)
-    {
-        var night = _sky is { } sky && WeatherGlyph.IsNight(sky.Day(0), TimeOnly.FromDateTime(sky.Local));
-        return Family.Glyph(WeatherGlyph.Of(WeatherReport.Look(_sky?.Reading.Code), night), size, ColourRole.TextPrimary);
-    }
-
-    /// <summary>[S-21194] The hours: the temperature quiet, only water in the accent.</summary>
-    private void Draw(AnswerGraph graph)
-    {
-        if (_sky is not { } sky)
-        {
-            return;
-        }
-
-        var plot = WeatherNowHours.Of(sky, graph.Width, graph.Foot, graph.Tall, words => graph.Wide(words));
-        graph.Wash(plot.Line, ColourRole.TextSecondary, Faint);
-        foreach (var bar in plot.Rain)
-        {
-            graph.Bar(bar.Left, bar.Width, bar.Height, ColourRole.Accent);
-        }
-
-        graph.Line(plot.Line, ColourRole.TextSecondary);
-        foreach (var figure in plot.Figures)
-        {
-            graph.Words(figure.Words, figure.X, figure.Top, ColourRole.TextPrimary);
-        }
-
-        graph.Axis(plot.Labels);
-    }
-
-    /// <summary>The wash under the temperature, of the family's: it is no amount, only the ground of the line.</summary>
-    private const double Faint = 0.375;
 }
