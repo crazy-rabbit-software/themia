@@ -71,7 +71,7 @@ public sealed class CalendarHostTests
     }
 
     [Fact]
-    public void S22910_S22921_a_saved_week_has_names_and_a_day_saved_as_a_list_is_its_bar()
+    public void S22921_S23340_a_saved_week_has_names_and_a_day_saved_with_a_style_stays()
     {
         var parsed = StateDocument.Parse(StateWith(Week, """{"kind":"calendarWeek","weekFrom":"today"}""").ToJsonString());
         Assert.Equal((WeekStyle.Hours, WeekFirstDay.Today), (ConfigOf<CalendarWeekConfig>(parsed, Week).Style, ConfigOf<CalendarWeekConfig>(parsed, Week).WeekFrom));

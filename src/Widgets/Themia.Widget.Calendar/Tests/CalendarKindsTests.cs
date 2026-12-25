@@ -85,7 +85,7 @@ public sealed class CalendarKindsTests
     }
 
     [Fact]
-    public void S22910_S22921_the_week_has_names_or_is_blocks_and_the_day_is_a_bar_or_a_timeline()
+    public void S22921_S23340_the_week_has_names_or_is_blocks_and_the_day_has_no_style()
     {
         var module = new CalendarWeekModule().Descriptor;
         Assert.Equal((WeekStyle.Hours, new DayHours(8, 24)), (new CalendarWeekConfig().Style, new CalendarWeekConfig().Hours));
