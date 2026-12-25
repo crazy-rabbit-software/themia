@@ -253,7 +253,7 @@ internal sealed partial class AppHost
             DesktopZOrder.Start(_dispatcher);
         }
 
-        Ticker.SetPaused(false);
+        Ticker.SetPaused(_away && !_windows.Exists(static w => w.KeepsTime));
     }
 
     /// <summary>
@@ -275,7 +275,7 @@ internal sealed partial class AppHost
             DesktopZOrder.Stop();
         }
 
-        Ticker.SetPaused(!_windows.Exists(static w => w.KeepsTime));
+        SyncTicker();
     }
 
     /// <summary>

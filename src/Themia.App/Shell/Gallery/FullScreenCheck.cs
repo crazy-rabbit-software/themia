@@ -58,14 +58,14 @@ internal static partial class FullScreenCheck
         {
             var state = AppState.CreateDefault();
             state.Views[0].RemoveAll(_ => true);
-            var second = ViewState.Create("Right");
-            state.Views.Add(second);
+            var rightView = ViewState.Create("Right");
+            state.Views.Add(rightView);
             var pomodoro = WidgetInstance.Create(new WidgetId("pomodoro"), new FracRect(0.05, 0.05, 0.2, 0.2));
             ScratchViews.Place(state.Views[0], pomodoro);
             ScratchViews.Place(state.Views[0], WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.5, 0.2, 0.2)));
-            ScratchViews.Place(second, WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.5, 0.2, 0.2)));
+            ScratchViews.Place(rightView, WidgetInstance.Create(new WidgetId("clock"), new FracRect(0.5, 0.5, 0.2, 0.2)));
             state.ShowViewOn(LeftId, state.Views[0].Id);
-            state.ShowViewOn(RightId, second.Id);
+            state.ShowViewOn(RightId, rightView.Id);
 
             var leftBounds = StandInDesktop.OffScreen(1600, 900);
             var rightBounds = StandInDesktop.OffScreen(1280, 720, left: 1600);
@@ -205,6 +205,58 @@ internal static partial class FullScreenCheck
             other.Kill();
             await Expect(false, false, "all back").ConfigureAwait(true);
             report.Expect(left.CardCountForCheck == 2 && right.CardCountForCheck == 1, "every widget is there again");
+
+            // [S-23906] The switch off: what covers the widgets keeps them from being drawn, and nothing else does.
+            host.SetGameModeSuspend(false);
+            other.Dispose();
+            other = Other.Start(outPath);
+            var work = left.Monitor.WorkArea;
+            var drawn = 0;
+            using var sighted = host.Ticker.CatchFaults(static _ => { }, left.Sight);
+            using var second = host.Ticker.Subscribe(TimeSpan.FromSeconds(1), () => drawn++);
+
+            async Task Sees(bool seen, string what)
+            {
+                var watch = Stopwatch.StartNew();
+                while ((left.Sight.Look() != seen || !right.Sight.Look()) && watch.Elapsed < TimeSpan.FromSeconds(7))
+                {
+                    await Task.Delay(50).ConfigureAwait(true);
+                }
+
+                var after = watch.ElapsedMilliseconds;
+                await Task.Delay(Quiet).ConfigureAwait(true);
+                var from = drawn;
+                await Task.Delay(TimeSpan.FromSeconds(1.2)).ConfigureAwait(true);
+                report.Expect(left.Sight.Look() == seen && right.Sight.Look() && drawn > from == seen, $"{what}: the left display {(left.Sight.Seen ? "in sight" : "covered")}, {drawn - from} draws in 1.2 s (after {after} ms)");
+            }
+
+            await Sees(true, "nothing over the widgets").ConfigureAwait(true);
+            await other.DoAsync($"maximised d {Rect(work)}").ConfigureAwait(true);
+            await Sees(false, "a maximised window").ConfigureAwait(true);
+            await other.DoAsync($"move d {Rect(Inner(leftBounds))}").ConfigureAwait(true);
+            await Sees(true, "made smaller where it stands").ConfigureAwait(true);
+            await other.DoAsync($"move d {Rect(work)}").ConfigureAwait(true);
+            await Sees(false, "made as large again").ConfigureAwait(true);
+            await other.DoAsync("minimise d").ConfigureAwait(true);
+            await Sees(true, "minimised").ConfigureAwait(true);
+            await other.DoAsync("close d").ConfigureAwait(true);
+            await other.DoAsync($"overlay e {Rect(leftBounds)}").ConfigureAwait(true);
+            await Sees(true, "an overlay one sees through").ConfigureAwait(true);
+            await other.DoAsync("close e").ConfigureAwait(true);
+            await other.DoAsync($"layered f {Rect(work)} 255").ConfigureAwait(true);
+            await Sees(false, "a layered window that is opaque, as a browser's is").ConfigureAwait(true);
+            await other.DoAsync("close f").ConfigureAwait(true);
+            await other.DoAsync($"layered g {Rect(work)} 200").ConfigureAwait(true);
+            await Sees(true, "a translucent window").ConfigureAwait(true);
+            await other.DoAsync("close g").ConfigureAwait(true);
+
+            // [S-23908] Nobody at the PC, and back.
+            host.AwayForCheck(true);
+            var atRest = drawn;
+            await Task.Delay(TimeSpan.FromSeconds(2.2)).ConfigureAwait(true);
+            report.Expect(drawn == atRest && !left.Sight.Look(), $"locked: {drawn - atRest} draws in 2.2 s");
+            host.AwayForCheck(false);
+            report.Expect(drawn > atRest, "unlocked: drawn at once");
         }
         catch (Exception ex)
         {
@@ -350,6 +402,15 @@ internal static partial class FullScreenCheck
                     break;
                 case "overlay":
                     Win32.ShowWindow(Create(name, "ThemiaCheckApp", Win32.WsPopup, Win32.WsExTransparent | WsExLayered | Win32.WsExTopmost, at), Win32.SwShowNoActivate);
+                    break;
+                case "layered":
+                    var layered = Create(name, "ThemiaCheckApp", Win32.WsPopup, WsExLayered, at);
+                    if (!Win32.SetLayeredWindowAttributes(layered, 0, (byte)at[4], 2))
+                    {
+                        throw new InvalidOperationException($"SetLayeredWindowAttributes failed (win32 {Marshal.GetLastWin32Error()})");
+                    }
+
+                    Front(layered);
                     break;
                 case "desktop":
                     Front(Create(name, "WorkerW", Win32.WsPopup, 0, at));

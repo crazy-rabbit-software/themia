@@ -608,13 +608,39 @@ internal static unsafe partial class AudioLoopback
 }
 
 /// <summary>[S-6913] The capture a widget asks for (<see cref="Themia.Sdk.WinUI.IWidgetHost.Loopback"/>): the app's one <see cref="AudioLoopback"/>.</summary>
-internal sealed class HostAudioCapture : Themia.Sdk.WinUI.IAudioCapture
+/// <param name="sight">[S-23906] Whether the card that asks can be seen; null: it always can.</param>
+internal sealed class HostAudioCapture(Themia.Core.Shell.Sight? sight) : Themia.Sdk.WinUI.IAudioCapture
 {
-    public static HostAudioCapture Instance { get; } = new();
+    /// <summary>
+    /// [S-23906] While nobody sees the card one frame in this many is delivered, about one a second: enough for it to know that something
+    /// still sounds, and each asks whether it is in sight again.
+    /// </summary>
+    private const int UnseenKeeps = 30;
 
-    private HostAudioCapture()
+    public IDisposable Subscribe(Action<AudioFrame> onFrame, Action<bool> onAvailability)
     {
-    }
+        if (sight is not { } card || Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread() is not { } queue)
+        {
+            return AudioLoopback.Subscribe(onFrame, onAvailability);
+        }
 
-    public IDisposable Subscribe(Action<AudioFrame> onFrame, Action<bool> onAvailability) => AudioLoopback.Subscribe(onFrame, onAvailability);
+        // On the capture thread, which a sight is not for: what it said last is read there, and it is asked on the UI thread.
+        var frames = 0;
+        return AudioLoopback.Subscribe(
+            frame =>
+            {
+                var asks = ++frames % UnseenKeeps == 0;
+                if (asks)
+                {
+                    // ignore: refused only as the app ends.
+                    _ = queue.TryEnqueue(() => card.Look());
+                }
+
+                if (asks || card.Seen)
+                {
+                    onFrame(frame);
+                }
+            },
+            onAvailability);
+    }
 }

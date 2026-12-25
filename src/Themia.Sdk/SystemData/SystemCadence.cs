@@ -27,6 +27,13 @@ public static class SystemCadence
     /// </summary>
     public const int BatteryPackSeconds = 5;
 
+    /// <summary>
+    /// [S-23907] A source without a history (the process list, the addresses, the battery pack) that only widgets nobody can see now
+    /// ask for: one in a view no display shows, or under a window that covers it. Read this seldom, its last answer is there when
+    /// the widget is seen again, and the first tick after that reads it afresh.
+    /// </summary>
+    public const int IdleSeconds = 10;
+
     /// <summary>The hub's wake, as a span.</summary>
     public static TimeSpan Tick { get; } = TimeSpan.FromSeconds(TickSeconds);
 
@@ -42,11 +49,13 @@ public static class SystemCadence
     /// Whether a source last read in period <paramref name="lastPeriod"/> is due at
     /// <paramref name="now"/>: its own period index moved on ([S-26]). <paramref name="period"/> is the
     /// index to remember once it has been read. A clock that went backwards (a correction) is due
-    /// too, so a source never waits out the jump.
+    /// too, so a source never waits out the jump. <paramref name="idle"/>: nobody sees what it says ([S-23907]); its periods
+    /// are others than the usual ones, so it is due at once when that ends.
     /// </summary>
-    public static bool IsDue(long lastPeriod, DateTimeOffset now, SystemSource source, out long period)
+    public static bool IsDue(long lastPeriod, DateTimeOffset now, SystemSource source, out long period, bool idle = false)
     {
-        period = TickSchedule.PeriodIndex(now, TimeSpan.FromSeconds(PeriodSeconds(source)));
+        var seconds = PeriodSeconds(source);
+        period = TickSchedule.PeriodIndex(now, TimeSpan.FromSeconds(idle ? Math.Max(seconds, IdleSeconds) : seconds));
         return period != lastPeriod;
     }
 }

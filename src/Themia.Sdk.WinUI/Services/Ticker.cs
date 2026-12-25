@@ -1,5 +1,6 @@
 using Microsoft.UI.Dispatching;
 using Themia.Core.Diagnostics;
+using Themia.Core.Shell;
 using Themia.Core.Time;
 
 namespace Themia.App.Services;
@@ -66,7 +67,9 @@ public sealed class Ticker : IDisposable
         ArgumentNullException.ThrowIfNull(onTick);
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        var subscription = new Subscription(this, TickSchedule.Normalise(interval), onTick, _faultSink);
+        // [S-23906] Once a minute is no work worth leaving out, and a clock uncovered between two minutes must be right at once.
+        var every = TickSchedule.Normalise(interval);
+        var subscription = new Subscription(this, every, onTick, _faultSink, every < TimeSpan.FromMinutes(1) ? _sight : null);
         _subscriptions.Add(subscription);
         subscription.Fire();
         Reschedule();
@@ -83,7 +86,7 @@ public sealed class Ticker : IDisposable
         ArgumentNullException.ThrowIfNull(onTick);
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        var subscription = new Subscription(this, TickSchedule.Normalise(interval), onTick, null);
+        var subscription = new Subscription(this, TickSchedule.Normalise(interval), onTick, null, null);
         _subscriptions.Add(subscription);
         subscription.Fire();
         Reschedule();
@@ -97,6 +100,9 @@ public sealed class Ticker : IDisposable
     /// </summary>
     public Action<Exception>? CurrentFaultSink => _faultSink;
 
+    /// <summary>[S-23906] Whether the card whose Attach or ApplyConfig is running can be seen; the hub keeps it per watch as it does <see cref="CurrentFaultSink"/>.</summary>
+    public Sight? CurrentSight => _sight;
+
     /// <summary>
     /// [S-891] Route tick failures of the subscriptions made while the result is held to
     /// <paramref name="onFault"/>, as well as to the log. A widget card holds one around its view's
@@ -104,28 +110,34 @@ public sealed class Ticker : IDisposable
     /// replaced by its error card instead of failing silently every second. UI thread only (the
     /// ticker is); scopes nest.
     /// </summary>
-    public IDisposable CatchFaults(Action<Exception> onFault)
+    /// <param name="onFault">Told of a tick that threw.</param>
+    /// <param name="sight">[S-23906] Whether the card can be seen: its ticks of less than a minute wait while it cannot. Null: it ticks on unseen.</param>
+    public IDisposable CatchFaults(Action<Exception> onFault, Sight? sight = null)
     {
         ArgumentNullException.ThrowIfNull(onFault);
-        return new FaultScope(this, onFault);
+        return new FaultScope(this, onFault, sight);
     }
 
     /// <summary>[S-23862] After a pass over the subscribers: the host lays what they changed, where a layout that throws can still be caught.</summary>
     public Action? Passed { get; set; }
 
     private Action<Exception>? _faultSink;
+    private Sight? _sight;
 
     private sealed class FaultScope : IDisposable
     {
         private readonly Ticker _owner;
         private readonly Action<Exception>? _previous;
+        private readonly Sight? _previousSight;
         private bool _disposed;
 
-        public FaultScope(Ticker owner, Action<Exception> sink)
+        public FaultScope(Ticker owner, Action<Exception> sink, Sight? sight)
         {
             _owner = owner;
             _previous = owner._faultSink;
+            _previousSight = owner._sight;
             owner._faultSink = sink;
+            owner._sight = sight;
         }
 
         public void Dispose()
@@ -134,6 +146,7 @@ public sealed class Ticker : IDisposable
             {
                 _disposed = true;
                 _owner._faultSink = _previous;
+                _owner._sight = _previousSight;
             }
         }
     }
@@ -221,7 +234,7 @@ public sealed class Ticker : IDisposable
             // A minute subscriber sharing a one-second timer must still only run on the minute.
             if (subscription.ShouldFire(now))
             {
-                subscription.Fire();
+                subscription.Tick();
             }
         }
 
@@ -291,7 +304,7 @@ public sealed class Ticker : IDisposable
         }
     }
 
-    private sealed class Subscription(Ticker owner, TimeSpan interval, Action onTick, Action<Exception>? onFault) : IDisposable
+    private sealed class Subscription(Ticker owner, TimeSpan interval, Action onTick, Action<Exception>? onFault, Sight? sight) : IDisposable
     {
         private long _lastPeriod = -1;
         private bool _disposed;
@@ -308,6 +321,15 @@ public sealed class Ticker : IDisposable
 
             _lastPeriod = period;
             return true;
+        }
+
+        /// <summary>A tick's own: left out while nobody sees the card ([S-23906]).</summary>
+        public void Tick()
+        {
+            if (!_disposed && sight?.Misses(this, Fire) != true)
+            {
+                Fire();
+            }
         }
 
         public void Fire()
@@ -354,6 +376,7 @@ public sealed class Ticker : IDisposable
             }
 
             _disposed = true;
+            sight?.Forget(this);
             owner.Remove(this);
         }
     }

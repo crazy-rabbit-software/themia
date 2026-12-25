@@ -1,4 +1,5 @@
 using Themia.Core.Diagnostics;
+using Themia.Core.Shell;
 using Themia.Core.SystemData;
 using Themia.Sdk;
 
@@ -25,6 +26,9 @@ internal sealed partial class SystemHub
         /// source with a past ([S-1932]), the history up to it.
         /// </summary>
         protected abstract void Begin(Series series);
+
+        /// <summary>[S-23907] Whether a read of every second is for anybody: a history grows with it, or a widget that can be seen shows it.</summary>
+        public abstract bool Wanted { get; }
 
         /// <summary>Read once; <paramref name="point"/> when the answer adds a point to every series' history.</summary>
         public abstract void Read(bool point);
@@ -92,6 +96,8 @@ internal sealed partial class SystemHub
         public T Value { get; private set; } = default!;
 
         public List<FeedWatch<T>> Watches { get; } = [];
+
+        public override bool Wanted => Series.Count > 0 || Watches.Exists(static w => w.Seen);
 
         protected override void Begin(Series series)
         {
@@ -328,10 +334,12 @@ internal sealed class FeedWatch<T> : IFeedWatch<T>
     private readonly SystemHub.Feed<T> _feed;
     private readonly Action<T> _onSample;
     private readonly Action<Exception>? _faults;
+    private readonly Sight? _sight;
     private bool _disposed;
 
-    internal FeedWatch(SystemHub hub, SystemHub.Feed<T> feed, Action<T> onSample, Action<Exception>? faults)
+    internal FeedWatch(SystemHub hub, SystemHub.Feed<T> feed, Action<T> onSample, Action<Exception>? faults, Sight? sight)
     {
+        _sight = sight;
         _hub = hub;
         _feed = feed;
         _onSample = onSample;
@@ -346,6 +354,9 @@ internal sealed class FeedWatch<T> : IFeedWatch<T>
     /// <summary>The newest snapshot; meaningful only when <see cref="HasValue"/>.</summary>
     public T Value => _feed.Value;
 
+    /// <summary>[S-23906] Whether the widget that shows it can be seen.</summary>
+    internal bool Seen => _sight?.Look() != false;
+
     /// <summary>[S-2510] Read now (a Refresh command).</summary>
     public void Refresh()
     {
@@ -357,7 +368,7 @@ internal sealed class FeedWatch<T> : IFeedWatch<T>
 
     internal void Notify(T value)
     {
-        if (_disposed)
+        if (_disposed || _sight?.Misses(this, () => Notify(_feed.Value)) == true)
         {
             return;
         }
@@ -380,6 +391,7 @@ internal sealed class FeedWatch<T> : IFeedWatch<T>
         }
 
         _disposed = true;
+        _sight?.Forget(this);
         _feed.Watches.Remove(this);
         _hub.Leave(_feed);
     }
@@ -393,10 +405,12 @@ internal sealed class SeriesWatch : ISeriesWatch
     private readonly SystemHub.Series _series;
     private readonly Action<SeriesUpdate> _onUpdate;
     private readonly Action<Exception>? _faults;
+    private readonly Sight? _sight;
     private bool _disposed;
 
-    internal SeriesWatch(SystemHub hub, SystemHub.Feed feed, SystemHub.Series series, Action<SeriesUpdate> onUpdate, Action<Exception>? faults)
+    internal SeriesWatch(SystemHub hub, SystemHub.Feed feed, SystemHub.Series series, Action<SeriesUpdate> onUpdate, Action<Exception>? faults, Sight? sight)
     {
+        _sight = sight;
         _hub = hub;
         _feed = feed;
         _series = series;
@@ -429,7 +443,8 @@ internal sealed class SeriesWatch : ISeriesWatch
 
     internal void Notify(SeriesUpdate update)
     {
-        if (_disposed)
+        // [S-23906] What it missed is in the history: the newest reading is all it is told, once.
+        if (_disposed || _sight?.Misses(this, () => Notify(new SeriesUpdate(_series.Latest ?? update.Reading, null))) == true)
         {
             return;
         }
@@ -452,6 +467,7 @@ internal sealed class SeriesWatch : ISeriesWatch
         }
 
         _disposed = true;
+        _sight?.Forget(this);
         _series.Watches.Remove(this);
         _feed.Release(_series);
         _hub.Leave(_feed);

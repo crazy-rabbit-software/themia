@@ -165,7 +165,7 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
             throw new InvalidOperationException($"{key} does not read {typeof(T).Name}");
         }
 
-        var watch = new FeedWatch<T>(this, feed, onSample, _ticker.CurrentFaultSink);
+        var watch = new FeedWatch<T>(this, feed, onSample, _ticker.CurrentFaultSink, _ticker.CurrentSight);
         feed.Watches.Add(watch);
         return watch;
     }
@@ -185,7 +185,7 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
 
         var feed = Join(series.Key);
         var held = feed.SeriesFor(series.Instance ?? string.Empty);
-        var watch = new SeriesWatch(this, feed, held, onUpdate, _ticker.CurrentFaultSink);
+        var watch = new SeriesWatch(this, feed, held, onUpdate, _ticker.CurrentFaultSink, _ticker.CurrentSight);
         held.Watches.Add(watch);
         return watch;
     }
@@ -315,6 +315,15 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
         }
     }
 
+    /// <summary>[S-23907] A widget came into sight again: what was read seldom meanwhile is read now, not at the next second.</summary>
+    public void SeenAgain()
+    {
+        if (_tick is not null)
+        {
+            OnTick();
+        }
+    }
+
     private void OnTick()
     {
         // A subscription made from inside a tick ticks at once; the outer pass already covers it.
@@ -355,7 +364,7 @@ internal sealed partial class SystemHub : ISystemFeeds, IDisposable
     {
         foreach (var feed in _order.ToArray())
         {
-            if (!feed.Closed && SystemCadence.IsDue(feed.LastPeriod, now, feed.Key.Source, out var period))
+            if (!feed.Closed && SystemCadence.IsDue(feed.LastPeriod, now, feed.Key.Source, out var period, idle: !feed.Wanted))
             {
                 feed.LastPeriod = period;
                 feed.Read(point: true);

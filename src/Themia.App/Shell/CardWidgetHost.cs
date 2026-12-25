@@ -65,7 +65,8 @@ internal sealed class CardWidgetHost(IWidgetCardHost card) : IWidgetHost
 
     public IMediaSessions Media => HostMediaSessions.Instance;
 
-    public IAudioCapture Loopback => HostAudioCapture.Instance;
+    /// <summary>[S-23906] The app's one capture, its frames thinned out while the card cannot be seen.</summary>
+    public IAudioCapture Loopback { get; } = new HostAudioCapture(card.IsPreview ? null : card.Sight);
 
     public IClipboardHistory? ClipboardHistory => AppServices.Clipboard;
 

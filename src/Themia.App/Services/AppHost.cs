@@ -308,6 +308,7 @@ internal sealed partial class AppHost : IDisposable
         // [S-927] Before the first surface is built, so an autostart under a running game holds the
         // surfaces hidden instead of flashing every widget up and straight back down.
         StartGameMode();
+        StartSight();
 
         // [S-459] Screen time is recorded whether or not a screen-time widget is on the desktop, so
         // the history is there the day one is added. Only the app starts it — never a debug render.
@@ -469,6 +470,7 @@ internal sealed partial class AppHost : IDisposable
         StopPlacementKeys();
         Notices.Disconnect();
         StopGameMode();
+        StopSight();
         _command.DisplaysChanged -= DesktopZOrder.Refresh;
         _command.SessionUnlocked -= DesktopZOrder.Refresh;
         _command.Resumed -= DesktopZOrder.Refresh;

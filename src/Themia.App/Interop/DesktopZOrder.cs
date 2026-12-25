@@ -295,6 +295,7 @@ internal static unsafe class DesktopZOrder
         if (_started)
         {
             Check();
+            Checked?.Invoke();
         }
     }
 
@@ -601,6 +602,37 @@ internal static unsafe class DesktopZOrder
         return at < 0 ? 0 : handles[at];
     }
 
+    /// <summary>[S-23906] The window that hides the widgets of the surface <paramref name="hwnd"/>, all over <paramref name="workArea"/>, or 0.</summary>
+    public static nint HiddenBy(nint hwnd, Win32.Rect workArea)
+    {
+        var (above, handles) = Above(hwnd);
+        var at = ZOrderPolicy.HiddenBy(DeviceRect.FromEdges(workArea.Left, workArea.Top, workArea.Right, workArea.Bottom), CollectionsMarshal.AsSpan(above));
+        return at < 0 ? 0 : handles[at];
+    }
+
+    /// <summary>[S-23906] Whether <paramref name="app"/>, found to hide a surface, still does: asked several times a second, so of it alone.</summary>
+    public static bool StillHides(nint app, Win32.Rect workArea)
+        => !_pinnedTopmost && Win32.IsWindowVisible(app) && !Win32.IsIconic(app) && Win32.GetWindowRect(app, out var rect)
+            && rect.Left <= workArea.Left && rect.Top <= workArea.Top && rect.Right >= workArea.Right && rect.Bottom >= workArea.Bottom
+            && !IsSeeThrough(app, (uint)Win32.GetWindowLongPtr(app, Win32.GwlExStyle)) && !ShellSignals.IsCloaked(app);
+
+    /// <summary>
+    /// [S-23906] Whether what lies under a window may show through it. A layered one says how opaque it is (Chrome's says wholly); one
+    /// that says nothing, or that composes itself with no surface of its own (a translucent terminal), may: its widgets go on.
+    /// </summary>
+    private static bool IsSeeThrough(nint hwnd, uint exStyle)
+        => (exStyle & WsExLayered) != 0
+            ? !Win32.GetLayeredWindowAttributes(hwnd, out _, out var alpha, out var flags) || flags != LwaAlpha || alpha != byte.MaxValue
+            : (exStyle & WsExNoRedirectionBitmap) != 0;
+
+    private const uint LwaAlpha = 0x2;
+
+    private const uint WsExLayered = 0x0008_0000;
+    private const uint WsExNoRedirectionBitmap = 0x0020_0000;
+
+    /// <summary>[S-23906] The windows on screen changed (the one in front, the raised desktop, one closed) and the surfaces' places are checked. UI thread.</summary>
+    public static event Action? Checked;
+
     /// <summary>Every window above a surface, nearest first, with its handle.</summary>
     private static (List<AboveWindow> Windows, List<nint> Handles) Above(nint hwnd)
     {
@@ -627,6 +659,7 @@ internal static unsafe class DesktopZOrder
                     MaximizedWithCaption: Win32.IsZoomed(next) && (style & Win32.WsCaption) == Win32.WsCaption)
                 {
                     DesktopLayer = ShellSignals.IsDesktopLayerWindow(next),
+                    SeeThrough = IsSeeThrough(next, ex),
                 });
                 handles.Add(next);
             }

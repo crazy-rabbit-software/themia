@@ -20,6 +20,12 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-23641] Whether a widget here counts time the user started, so it runs on while the surface is paused.</summary>
     public bool KeepsTime => _cards.Exists(static card => card.KeepsTime);
 
+    /// <summary>[S-23906] Whether this surface's widgets can be seen; its cards draw nothing by the second while they cannot.</summary>
+    public Sight Sight => field ??= new Sight(() => _host.InSight(this));
+
+    /// <summary>[S-23906] What the host found over the surface.</summary>
+    internal Services.SurfaceCover Cover { get; set; }
+
     /// <summary>
     /// [S-928] Take every widget down and hide the window, <paramref name="why"/> for the log ([S-20083]).
     /// <para>
