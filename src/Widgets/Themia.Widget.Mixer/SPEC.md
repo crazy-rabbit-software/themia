@@ -20,16 +20,16 @@ lines), `Preview/` (Debug renders: `sample`, `one`, `three`, `six`, `long`, `ico
 - **[S-19760]** **A list of the lists' items** (the session lead's design, told the owner 2026-12-09), drawn as the mixer always was
   ([S-2771]): every app is one item (`MixerItems`) in an `ItemList`: the app's icon as the lead, its name, its slider ([S-19740]) and its mute
   as the item's one control at its end; no value. Its sizing is the list's (`MixerLayout.Sizing`: the rows keep their size, [S-14810]).
-- **[S-21022]** **Each item shows** Compact (30 high, the default: icon, name, slider, mute on one line) or Regular (60: the name and what
-  the app is doing over the slider), the lists' own words (`ItemDensity`; no Dense: two lines and a slider do not stand in 40). It takes the
+- **[S-21022]** **Each item shows** Compact (30 high, the default: icon, name, slider, mute on one line) or Regular (60: the name
+  over the slider), the lists' own words (`ItemDensity`; no Dense: two lines and a slider do not stand in 40). It takes the
   Style picker's place and is stored as that was (`"style": "thin"|"row"`), so a saved mixer keeps its look. A new one stands five apps,
   300 x 180 with its title bar. Tests `MixerItemsTests.S21022_`.
-- **[S-21021]** **What an app is doing**: Playing, Silent or Muted, in the list item's own column ([S-21618]): on a Compact row from 380 wide, on a
-  Regular one at the slider's end from 260 wide always, narrower only when it is not simply playing. A second column comes where each still says
-  it (two from 760, three from 1140), so a wider card never says less; the apps run down the first column, then on in the next ([S-21602]), while all of them stand in the card; where some are a scroll away they run
+- **[S-21021]** **What an app is doing is drawn, not written** (WR-195, root [S-22841]): an app that is heard (playing and not muted) has its name in the primary
+  text and its bar in the accent; a silent one its name in the secondary; a muted one a grey bar at the level it goes back to and the crossed speaker. An app at 0 % plays
+  (playing is what its session does, not its level) and is drawn as a muted one. A second column comes where each bar keeps its length
+  (two from 760, three from 1140); the apps run down the first column, then on in the next ([S-21602]), while all of them stand in the card; where some are a scroll away they run
   across (`MixerItems.Flow`), so the first of the order are the ones in sight and a higher card never drops an app that a lower one showed. A name that does not fit, in either form, goes without "Microsoft " first. Where no app shown has an icon (App
-  icons off too) there is no lead column. An app that is heard (playing and not muted) has its name in the primary text, any other in
-  the secondary; muted, its slider stands quiet at the level it goes back to. An app at 0 % plays (playing is what its session does, not its level) and is drawn as a muted one. The title bar says how many are heard, "3 playing", in words from the width a 30 high card has them beside the name, under it the number alone ([S-22485]).
+  icons off too) there is no lead column. The title bar says how many are heard, "3 playing", in words from the width a 30 high card has them beside the name, under it the number alone ([S-22485]).
   A card under 100 high keeps to the apps that are heard (to all when none is), as Compact lines, as many as stand whole; one under 150 wide
   draws Compact lines too, whatever was chosen. Tests `MixerItemsTests.S21021_`.
 - **[S-21023]** **The apps that are heard come first**, then what plays at 0 %, then the muted, then the silent, each by name, the system sounds last (`MixerLayout.Ordered`), so a

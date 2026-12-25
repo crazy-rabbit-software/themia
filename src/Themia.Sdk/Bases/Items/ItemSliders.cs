@@ -21,6 +21,9 @@ public static class ItemSliders
     /// <summary>[S-19741] The slider's band: as tall as its thumb (<see cref="ControlsRules.SliderThumb"/>, 22), the rail on its middle.</summary>
     public const double Band = ControlsRules.SliderThumb;
 
+    /// <summary>[S-22841] How thick a list item's slider is drawn: the readings' one thick bar (<c>SeekBar</c>), as tall as the glyphs on its line.</summary>
+    public const double Bar = FamilyShape.Icon;
+
     /// <summary>
     /// [S-19742] The slider's share of the room the thin row's name and slider stand in (the mixer's rule since [S-449]): three
     /// fifths, the name the rest, so every row's slider starts at one place.

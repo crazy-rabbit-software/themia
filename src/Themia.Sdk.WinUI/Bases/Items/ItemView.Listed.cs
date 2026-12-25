@@ -301,7 +301,7 @@ public sealed partial class ItemView
         Stand(_bar, lay.Bar is not null);
         Stand(_action, lay.Button is not null);
         Stand(_controls, lay.Controls is not null);
-        Stand(_slider, lay.Slider is not null);
+        Stand(_seek, lay.Slider is not null);
     }
 
     private static void Words(TextBlock text, ItemPiece piece)
@@ -395,7 +395,7 @@ public sealed partial class ItemView
             yield return (_pieces[(piece.At, piece.Index)], piece.Box);
         }
 
-        (FrameworkElement? Part, GraphBox? Box)[] parts = [(_lead, lay.Lead), (_bar, lay.Bar), (_action, lay.Button), (_controls, lay.Controls), (_slider, lay.Slider)];
+        (FrameworkElement? Part, GraphBox? Box)[] parts = [(_lead, lay.Lead), (_bar, lay.Bar), (_action, lay.Button), (_controls, lay.Controls), (_seek, lay.Slider)];
         foreach (var (part, box) in parts)
         {
             if (part is not null && box is { } at && part.Visibility == Visibility.Visible)
@@ -408,7 +408,7 @@ public sealed partial class ItemView
     /// <summary>What stands in for the name (a rename's box): the one child that is no part of the item's.</summary>
     internal FrameworkElement? Foreign(UIElementCollection children)
         => children.OfType<FrameworkElement>().FirstOrDefault(c => !ReferenceEquals(c, _lead) && !ReferenceEquals(c, _bar) && !ReferenceEquals(c, _action)
-            && !ReferenceEquals(c, _controls) && !ReferenceEquals(c, _slider) && !_pieces.ContainsValue(c));
+            && !ReferenceEquals(c, _controls) && !ReferenceEquals(c, _seek) && !_pieces.ContainsValue(c));
 }
 
 /// <summary>[S-21594] An item's parts, each in the box <see cref="ItemRows"/> gives it.</summary>

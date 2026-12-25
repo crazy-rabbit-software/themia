@@ -321,8 +321,8 @@ internal sealed partial class MixerView : Grid, IWidgetView, IWidgetOpens, IWidg
         var wide = _area.Width / Columns(_area);
         Item Row(MixerRow row, bool dimmed)
         {
-            var item = MixerItems.Item(row, dimmed, pictures, MixerItems.Says(row, density == ItemDensity.Regular, wide), () => OnMute(row.Key), v => OnLevel(row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(row.Key, h));
-            return item with { Title = MixerItems.Title(item.Title, wide, pictures, _ruler.Wide, density == ItemDensity.Regular, item.End?.Value) };
+            var item = MixerItems.Item(row, dimmed, pictures, () => OnMute(row.Key), v => OnLevel(row.Key, MixerRules.ClampLevel(v / 100)), h => OnHeld(row.Key, h));
+            return item with { Title = MixerItems.Title(item.Title, wide, pictures, _ruler.Wide, density == ItemDensity.Regular) };
         }
 
         _list.Show([.. shown.Values.Select(s => Row(s.Row, s.Dimmed))], MixerItems.Draw(pictures, MixerItems.Flow(_list.Arrangement, shown.Count, _area.Width, _area.Height, _ground)));

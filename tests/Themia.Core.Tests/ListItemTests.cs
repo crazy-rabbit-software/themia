@@ -547,15 +547,15 @@ public sealed class ListItemTests
     [InlineData(1140, 3)]
     public void S21600_a_kind_whose_item_needs_more_states_its_columns_least(double width, int columns)
     {
-        Assert.Equal(columns, ItemLayout.Columns(width, least: ItemRows.StateFrom));
-        Assert.Equal(columns, ItemLayout.Lay(ItemStyle.DenseList, 20, width, 100, WidgetGround.Card, ItemShape.Device with { ColumnLeast = ItemRows.StateFrom }, ItemCells.Base, Grid).Columns);
+        Assert.Equal(columns, ItemLayout.Columns(width, least: ItemRows.SliderColumn));
+        Assert.Equal(columns, ItemLayout.Lay(ItemStyle.DenseList, 20, width, 100, WidgetGround.Card, ItemShape.Device with { ColumnLeast = ItemRows.SliderColumn }, ItemCells.Base, Grid).Columns);
         Assert.Equal(300, ItemShape.Device.ColumnLeast);
         Assert.Equal(300, default(ItemShape).ColumnLeast);
 
-        // The word for a slider's state never leaves as the card grows.
-        for (var card = ItemRows.StateFrom; card <= 1600; card += 10)
+        // Each column has room for a slider's whole row.
+        for (var card = ItemRows.SliderColumn; card <= 1600; card += 10)
         {
-            Assert.True(card / ItemLayout.Columns(card, least: ItemRows.StateFrom) >= ItemRows.StateFrom);
+            Assert.True(card / ItemLayout.Columns(card, least: ItemRows.SliderColumn) >= ItemRows.SliderColumn);
         }
     }
 
@@ -1656,26 +1656,20 @@ public sealed class ListItemTests
             var laid = apps.Select(a => Of(a, width)).ToList();
             Assert.All(laid, l => Assert.NotNull(l.Controls));
 
-            // The widest name, 139 at most in Caption, has 40 % of the row from 350 on.
-            Assert.Equal(width < 350, laid.All(l => l.Slider is null));
-            Assert.Equal(width < 350, laid.All(l => l.Bar is not null));
+            // The widest name, 139 at most in Caption, has 40 % of the row at the most: a kind says it shorter before that.
+            Assert.Equal(width < 260, laid.All(l => l.Slider is null));
+            Assert.Equal(width < 260, laid.All(l => l.Bar is not null));
             Assert.Single(laid.Select(l => l.Slider).Distinct());
-            Assert.Equal(width >= 380 ? 2 : 0, laid.Count(l => l[ItemPieceAt.End] is not null));
+            Assert.All(laid, l => Assert.Null(l[ItemPieceAt.End]));
             foreach (var lay in laid)
             {
                 var name = lay[ItemPieceAt.Name]!;
-                Assert.True(name.Box.Width <= (width < 350 ? width : width * 0.4));
+                Assert.True(name.Box.Width <= (width < 260 ? width : width * 0.4));
                 Assert.InRange(name.Box.Y + name.Box.Height, 0, 30);
                 if (lay.Slider is { } slider)
                 {
                     Assert.True(slider.X >= name.Box.X + name.Box.Width + 12);
                     Assert.Equal(lay.Controls!.Value.X - 12, slider.X + slider.Width);
-                }
-
-                if (lay[ItemPieceAt.End] is { } state)
-                {
-                    Assert.Equal((name.Box.X + name.Box.Width + 12, 48.0), (state.Box.X, state.Box.Width));
-                    Assert.Equal(state.Box.X + 48 + 12, lay.Slider!.Value.X);
                 }
             }
         }

@@ -19,8 +19,8 @@ public sealed class MixerItemsTests
 {
     private static readonly MixerRow Spotify = new("s", "Spotify", @"C:\Spotify.exe", 0.62, false, true, false, 1);
 
-    private static Item Of(MixerRow row, bool dimmed = false, bool icons = true, bool says = false, Action? mute = null)
-        => MixerItems.Item(row, dimmed, icons, says, mute ?? (() => { }), _ => { }, _ => { });
+    private static Item Of(MixerRow row, bool dimmed = false, bool icons = true, Action? mute = null)
+        => MixerItems.Item(row, dimmed, icons, mute ?? (() => { }), _ => { }, _ => { });
 
     [Fact]
     public void S21022_compact_rows_by_default_or_regular_ones_their_rows_the_lists_heights()
@@ -168,19 +168,17 @@ public sealed class MixerItemsTests
         Assert.Equal(density, config.Density);
     }
 
-    [Theory]
-    [InlineData(false, 300, false, true)]
-    [InlineData(true, 260, false, true)]
-    [InlineData(true, 200, false, false)]
-    [InlineData(true, 200, true, true)]
-    public void S21021_an_item_says_what_its_app_does_where_there_is_room(bool regular, double width, bool silent, bool says)
-        => Assert.Equal(says, MixerItems.Says(Spotify with { Active = !silent }, regular, width));
-
     [Fact]
-    public void S21021_the_word_is_the_items_end_and_an_app_that_is_heard_is_primary()
+    public void S21021_no_row_says_what_its_app_does_its_name_and_its_bar_show_it()
     {
-        Assert.Equal((Str.WidgetsB_Mixer_Detail_Playing.Text(), false), (Of(Spotify, says: true).End!.Value, Of(Spotify, says: true).Muted));
-        Assert.Equal((Str.WidgetsB_Mixer_Detail_Silent.Text(), true), (Of(Spotify with { Active = false }, says: true).End!.Value, Of(Spotify with { Active = false }).Muted));
+        Assert.False(MixerItems.Shape.End);
+        foreach (var row in new[] { Spotify, Spotify with { Active = false }, Spotify with { Muted = true } })
+        {
+            Assert.Null(Of(row).End);
+        }
+
+        Assert.Equal((false, ColourRole.Accent), (Of(Spotify).Muted, Of(Spotify).Slider!.Role));
+        Assert.True(Of(Spotify with { Active = false }).Muted);
     }
 
     private static MixerSmallPlan Small(double width, double height, int heard = 3, bool pictures = true) => MixerCard.Small(width, height, PlacedParts.Wide, "Mixer", heard, pictures);
@@ -248,8 +246,8 @@ public sealed class MixerItemsTests
     [Fact]
     public void S21021_an_app_at_0_percent_plays_and_is_drawn_as_muted()
     {
-        var item = Of(Spotify with { Level = 0 }, says: true);
-        Assert.Equal((true, ColourRole.TextTertiary, "Playing"), (item.Muted, item.Slider!.Role, item.End!.Value));
+        var item = Of(Spotify with { Level = 0 });
+        Assert.Equal((true, ColourRole.TextTertiary), (item.Muted, item.Slider!.Role));
         Assert.Equal(["Spotify", "Edge"], PlayingApps.Heard([Spotify with { Name = "Edge", Level = 0 }, Spotify]).Select(r => r.Name));
     }
 
@@ -310,7 +308,7 @@ public sealed class MixerItemsTests
     }
 
     [Fact]
-    public void S21021_a_column_still_has_room_for_the_word_so_a_wider_card_never_says_less()
+    public void S21021_a_second_column_stands_only_where_each_bar_has_its_length()
     {
         Assert.Equal([1, 1, 2, 3], new[] { 600.0, 759, 760, 1140 }.Select(w => ItemLayout.Columns(w, least: MixerItems.Shape.ColumnLeast)));
         Assert.Equal((ItemLeadKind.Picture, true), (Of(Spotify).Lines!.Lead, Of(Spotify).Lines!.KeepsLead));
@@ -398,10 +396,9 @@ public sealed class MixerItemsTests
         Assert.Equal(["Edge", "Teams"], new[] { "Microsoft Edge", "Microsoft Teams" }.Select(n => MixerItems.Title(n, 150, true, Wide)));
         Assert.Equal("Discord", MixerItems.Title("Discord", 110, true, Wide));
 
-        // A Regular item: the line over the slider, which the word at its end shares.
+        // A Regular item: the line over the slider.
         Assert.Equal("Edge", MixerItems.Title("Microsoft Edge", 150, false, Wide, regular: true));
         Assert.Equal("Microsoft Edge", MixerItems.Title("Microsoft Edge", 180, false, Wide, regular: true));
-        Assert.Equal("Edge", MixerItems.Title("Microsoft Edge", 180, false, Wide, regular: true, says: "Muted"));
         Assert.Equal("Edge", MixerItems.Title("Microsoft Edge", 180, true, Wide, regular: true));
     }
 
