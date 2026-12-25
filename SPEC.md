@@ -11808,42 +11808,59 @@ FullscreenWatch,DesktopIcons,DesktopFolderView,ShellClicks}.cs`; host in `Servic
 `Settings/SettingsMenu.General.cs`.
 
 - **[S-920]** Game mode (the settings menu's "Pause during full-screen apps", [S-3525], off by default, original
-  `game_mode.rs`/`gameMode.ts`): the widgets are suspended while `SHQueryUserNotificationState`
-  reports an exclusive Direct3D app, a full-screen window (`QUNS_BUSY`: borderless games, full-screen
-  video) or presentation settings, and resumed when it no longer does. One pure decision
-  (`GameMode.Decide(enabled, state, foreground, suspended)`) from a fresh query on every check. The
-  line says "Paused now" at its end while it holds the widgets.
+  `game_mode.rs`/`gameMode.ts`): **a display's widgets are paused while a full-screen app covers that display** (a game, exclusive
+  or borderless, a video, a slide show), or while presentation settings are on, and resumed when neither holds. One pure decision
+  (`GameMode.AppOver`, `GameMode.Paused`) from a fresh read of every window on screen on every check. The line says "Paused now" at
+  its end while a display is paused.
+- **[S-23640]** **Judged by the windows, display by display** (owner, 2026-12-25: "pause during full screen apps toggle does not
+  work properly"). It was Windows' one answer about the window in front (`QUNS_BUSY`), for every display at once: a video on one
+  display took the widgets off the other, a click on the other display brought all of them back under the video still playing, and
+  the answer, asked at the very event the shell itself was still working on, had no second event when it came late. Now the
+  windows are walked from the top (`FullScreenApps.Read`): the first app window that reaches every edge of a display covers it,
+  whether it is in front or not and whatever ordinary window lies over it. No full-screen app: a window minimised, hidden or cloaked
+  (another virtual desktop's), one of this process's, the shell's (Start, Search, Task View, Alt+Tab, the lock screen; File Explorer's
+  own windows are apps), a click-through, tool or never-active overlay, and a **maximised window with a title bar** even where it
+  covers the whole display (no taskbar there, or one that hides itself). Tests `DesktopIntegrationTests.S23640_`, `S920_`.
 - **[S-921]** Switching it off resumes at once; off, no hook, window or check exists at all.
-- **[S-922]** Never suspended while a window of this process has the foreground: an edit-mode surface
-  spans its monitor and Windows calls that "busy".
-- **[S-923]** Fail open: a failed query or an unknown state never suspends.
-- **[S-924]** Hold, don't churn: Start/Search/taskbar in front, no foreground window, or the lock
-  screen keep whatever is in effect, so opening Start over a game does not rebuild every widget.
-- **[S-925]** Presentation settings suspend whatever is in front.
-- **[S-926]** Otherwise only an application in front counts; the desktop in front (Show Desktop over
-  a game) resumes.
-- **[S-927]** Event-driven, no polling (the original polled every 2 s): a hidden top-level window
-  hears the shell hook (`HSHELL_WINDOWACTIVATED`/`RUDEAPPACTIVATED`/`MONITORCHANGED`/`WINDOWDESTROYED`,
-  which is how a window going full-screen in place is heard) and `WM_DISPLAYCHANGE`, plus an
-  out-of-context `EVENT_SYSTEM_FOREGROUND` hook. Each event only queues one coalesced low-priority
-  check. The first check runs synchronously before the first surface is built, so an autostart under
+- **[S-922]** Themia's own windows never pause anything: an edit-mode surface spans its display.
+- **[S-923]** Fail open: windows that could not be read, or an unknown state, pause nothing.
+- **[S-924]** Start, Search, the taskbar, Alt+Tab or a window opened over a game change nothing: the game still covers the display, so
+  opening Start over it does not rebuild every widget.
+- **[S-925]** Presentation settings (`SHQueryUserNotificationState`, asked for that alone) pause every display, whatever is on it; the
+  lock screen hides the answer, so what held before holds (`GameMode.Presenting`).
+- **[S-926]** The desktop raised over a full-screen app (Show Desktop) resumes: the walk ends at a desktop window that covers the display.
+- **[S-927]** Event-driven, no polling (the original polled every 2 s): out-of-context WinEvents for the foreground, windows minimised and
+  restored, a window shown over a display, the top-level z-order, and cloaking; a hidden top-level window hears the shell hook
+  (`HSHELL_WINDOWCREATED`/`WINDOWDESTROYED`/`WINDOWACTIVATED`/`RUDEAPPACTIVATED`/`MONITORCHANGED`); the host adds the end of a display
+  pass, the session unlocked and the PC resumed. Each event only queues one coalesced low-priority
+  check. A surface is judged before it is first shown, so an autostart under
   a running game never flashes the widgets.
-- **[S-928]** Suspending = leave edit mode, then every surface detaches all its widgets (each widget
+- **[S-23642]** **Full screen where it stands is heard of the window itself**: `EVENT_OBJECT_LOCATIONCHANGE` on the threads of the window in
+  front, the topmost app on each display and the full-screen apps (`FullscreenWatch.Follow`), and only a move that covers a display, or
+  of a window that did, asks for a check; dragging any other window asks for none. The same threads tell of a full-screen app's end
+  (`EVENT_OBJECT_DESTROY`, `HIDE`: closed or crashed while another window has the foreground).
+- **[S-928]** Pausing = leave edit mode, then the surface of that display detaches its widgets (each widget
   already stops its timers, samplers, feeds and watchers on detach, and the shared services go idle
-  with their last subscriber), leaves the z-order controller and hides; the controller's hooks come
-  out (it catches up on resume, [S-34a]) and the shared ticker pauses. A surface the display pass
-  builds while suspended starts suspended. Screen time keeps recording on purpose ([S-459]: the game
-  is what it counts).
-- **[S-929]** Resuming re-tracks and shows each surface, rebuilds its widgets from the state (each
-  fires at once, so nothing shows pre-game data), unpauses the ticker and requests a display pass for
+  with their last subscriber), leaves the z-order controller and hides. With every display paused the controller's hooks come
+  out (it catches up on resume, [S-34a]) and the shared ticker rests. A surface the display pass
+  builds under a full-screen app starts paused. Screen time keeps recording on purpose ([S-459]: the game
+  is what it counts), and alarms ring ([S-4623], a service of their own).
+- **[S-23641]** **A timer the user has running runs on** (`IWidgetKeepsTime`): the pomodoro counts in its view ([S-150]), so a pause used to
+  end it without a sound, back at its first phase afterwards. While it runs its card alone stays attached on the hidden surface, its phases still ring, and the
+  ticker does not rest. The stopwatch, a focus session and an alarm keep their time outside their view and need nothing.
+- **[S-929]** Resuming re-tracks and shows the surface, rebuilds its widgets from the state (each
+  fires at once, so nothing shows pre-game data), wakes the ticker and requests a display pass for
   any mode or monitor change the game made.
-- **[S-20082]** One surface that throws while it is suspended or resumed is logged and the others follow: a resume cut
-  short left the rest hidden with nothing suspended any more, so nothing brought them back, not even switching off.
+- **[S-23644]** `python scripts/own-desktop.py <log> 180 Themia.exe --check full-screen <out.txt>` drives all of it on a desktop of its own: a real
+  host, two stand-in displays and another process's windows that go full screen, leave it, minimise, close and crash; it refuses to run
+  on the user's desktop. What it cannot show: a real exclusive Direct3D game, the shell's own windows, real virtual desktops.
+- **[S-20082]** One surface that throws while it is paused or resumed is logged and the others follow: a resume cut
+  short left the rest hidden for good, not even switching off brought them back.
 - **[S-20083]** **Every pause names itself in the log** (the owner, 2026-12-22: "pause during full screen apps is off
   but sometimes themia pauses regardless"): `PauseLog` (Core `Shell/PauseLog.cs`), scope `pause`, writes one line when a
   reason begins ("pause began: <reason>: <what was judged>") and one when it ends ("pause ended: …"), however often it
-  is reported in between: `FullScreen` (the shell's answer, the kind of window in front, its class and its process's file
-  name, never its title), `SafeMode` ([S-890]), `Cloaked` ([S-34], per surface, with DWM's reason) and `DisplayGone`
+  is reported in between: `FullScreen` (per display: the covering window's size and whether it is always on top, or presentation settings;
+  never its title, class or program, which are private), `SafeMode` ([S-890]), `Cloaked` ([S-34], per surface, with DWM's reason) and `DisplayGone`
   ([S-844], per display) and `StoodDown` ([S-20088], per surface). Warnings, because the installed build records nothing lower ([S-981]). With the switch off
   `FullScreen` cannot begin ([S-921]). Test `DesktopIntegrationTests.S20083_`.
 - **[S-20084]** The shared ticker says when it woke 5 s or more after it was due (`TickSchedule.Late`, scope `ticker`):

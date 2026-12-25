@@ -47,6 +47,9 @@ internal static unsafe class ShellSignals
         "Windows.UI.Composition.DesktopWindowContentBridge",
     ];
 
+    /// <summary>File Explorer's own windows, apps although they run in the shell's process.</summary>
+    private static readonly string[] FileExplorerClasses = ["CabinetWClass"];
+
     /// <summary>Classes that are the shell rather than an application, for the "is anything up?" sweep.</summary>
     private static readonly string[] NonAppClasses =
         [.. DesktopClasses, .. ShellSurfaceClasses];
@@ -247,6 +250,26 @@ internal static unsafe class ShellSignals
 
     /// <summary>[S-11878] Whether <paramref name="hwnd"/> is one of the shell's desktop windows (<c>Progman</c>, a <c>WorkerW</c>): the desktop, not an app on it.</summary>
     internal static bool IsDesktopLayer(nint hwnd) => IsClass(hwnd, DesktopLayerClasses);
+
+    /// <summary>[S-23640] The shell's process: the desktop window's, or 0 while Explorer is down.</summary>
+    internal static uint ShellProcess()
+    {
+        uint process = 0;
+        if (DesktopWindow() is var desktop and not 0)
+        {
+            // ignore: the thread is not wanted; a desktop window gone since leaves 0.
+            _ = Win32.GetWindowThreadProcessId(desktop, out process);
+        }
+
+        return process;
+    }
+
+    /// <summary>
+    /// [S-23640] Whether a window is the shell's and no app's: Start, Search, the lock screen, the taskbar, and whatever else
+    /// Explorer's process puts over a display (Task View, Alt+Tab), but a File Explorer window, which can be full screen (F11).
+    /// </summary>
+    internal static bool IsShellWindow(nint hwnd, uint process, uint shell)
+        => IsClass(hwnd, ShellSurfaceClasses) || (shell != 0 && process == shell && !IsClass(hwnd, FileExplorerClasses));
 
     /// <summary>[S-20083] A window for the log: its class and its process's file name, never its title (private text).</summary>
     internal static string Describe(nint hwnd)

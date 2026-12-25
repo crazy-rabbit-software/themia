@@ -219,6 +219,7 @@ internal sealed partial class DesktopWindow
         }
 
         _closed = true;
+        EndPause("its surface is closed");
 
         // [S-5544] A band this surface holds the pointer for ends with it, on every display.
         EndBand(null);

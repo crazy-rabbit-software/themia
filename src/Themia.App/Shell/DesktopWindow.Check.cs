@@ -15,6 +15,9 @@ internal sealed partial class DesktopWindow
     /// <summary>[S-20898] The scale a stand-in display is laid out at in place of its window's own (null: the window's).</summary>
     private double? _scaleForCheck;
 
+    /// <summary>[S-23644] How many widgets stand on this surface.</summary>
+    internal int CardCountForCheck => _cards.Count;
+
     /// <summary>
     /// [S-20898] A stand-in display at <paramref name="scale"/> (null: the scale its window renders at): its metrics, cards and
     /// chrome follow as on a display whose scale changed, after the display pass has put the window back over its monitor

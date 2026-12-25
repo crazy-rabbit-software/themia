@@ -1,3 +1,4 @@
+using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Shell;
@@ -11,98 +12,124 @@ namespace Themia.Core.Tests;
 /// </summary>
 public sealed class DesktopIntegrationTests
 {
-    private const UserNotificationState Busy = UserNotificationState.Busy;
-    private const UserNotificationState D3D = UserNotificationState.RunningD3DFullScreen;
-    private const UserNotificationState Free = UserNotificationState.AcceptsNotifications;
+    /// <summary>Two displays side by side, the second of another size.</summary>
+    private static readonly DeviceRect Left = new(0, 0, 2560, 1440), Right = new(2560, 0, 1920, 1080);
+
+    private static readonly DeviceRect LeftWork = Left with { Height = 1392 };
+
+    /// <summary>The desktop window, over every display and under everything at rest.</summary>
+    private static readonly ScreenWindow Desktop = new(new DeviceRect(0, 0, 4480, 1440)) { DesktopLayer = true };
+
+    /// <summary>An app covering a display: a game (exclusive or borderless), a browser's video, a slide show.</summary>
+    private static ScreenWindow Full(DeviceRect display) => new(display);
+
+    private static bool Covered(DeviceRect display, params ScreenWindow[] topDown) => GameMode.AppOver(display, topDown) >= 0;
 
     // ---- Game mode -------------------------------------------------------------------------
 
-    [Theory]
-    [InlineData(UserNotificationState.Busy)]
-    [InlineData(UserNotificationState.RunningD3DFullScreen)]
-    [InlineData(UserNotificationState.PresentationMode)]
-    public void S920_a_full_screen_application_suspends(UserNotificationState state)
-        => Assert.True(GameMode.Decide(enabled: true, state, ForegroundKind.Application, suspended: false));
-
-    [Theory]
-    [InlineData(UserNotificationState.AcceptsNotifications)]
-    [InlineData(UserNotificationState.QuietTime)]
-    [InlineData(UserNotificationState.App)]
-    public void S920_anything_else_resumes(UserNotificationState state)
-        => Assert.False(GameMode.Decide(enabled: true, state, ForegroundKind.Application, suspended: true));
-
     [Fact]
-    public void S921_off_never_suspends_and_resumes_at_once()
+    public void S920_a_full_screen_app_pauses_the_display_it_covers()
     {
-        Assert.False(GameMode.Decide(enabled: false, D3D, ForegroundKind.Application, suspended: false));
-        Assert.False(GameMode.Decide(enabled: false, D3D, ForegroundKind.Application, suspended: true));
-    }
+        Assert.True(Covered(Left, Full(Left), Desktop));
+        Assert.Equal(1, GameMode.AppOver(Left, [new ScreenWindow(new DeviceRect(10, 10, 400, 300)), Full(Left), Desktop]));
 
-    [Theory]
-    [InlineData(UserNotificationState.Busy)]
-    [InlineData(UserNotificationState.PresentationMode)]
-    public void S922_own_window_in_front_never_suspends(UserNotificationState state)
-    {
-        // An edit-mode surface spans its monitor and Windows calls that "busy".
-        Assert.False(GameMode.Decide(enabled: true, state, ForegroundKind.OwnWindow, suspended: false));
-        Assert.False(GameMode.Decide(enabled: true, state, ForegroundKind.OwnWindow, suspended: true));
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void S923_unknown_state_fails_open(bool suspended)
-        => Assert.False(GameMode.Decide(enabled: true, UserNotificationState.Unknown, ForegroundKind.Application, suspended));
-
-    [Theory]
-    [InlineData(ForegroundKind.ShellSurface, true)]
-    [InlineData(ForegroundKind.ShellSurface, false)]
-    [InlineData(ForegroundKind.None, true)]
-    [InlineData(ForegroundKind.None, false)]
-    public void S924_start_over_a_game_or_a_switch_in_flight_holds(ForegroundKind foreground, bool suspended)
-    {
-        Assert.Equal(suspended, GameMode.Decide(enabled: true, Free, foreground, suspended));
-        Assert.Equal(suspended, GameMode.Decide(enabled: true, Busy, foreground, suspended));
-    }
-
-    [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void S924_the_lock_screen_holds(bool suspended)
-        => Assert.Equal(suspended, GameMode.Decide(enabled: true, UserNotificationState.NotPresent, ForegroundKind.Application, suspended));
-
-    [Fact]
-    public void S925_presentation_settings_suspend_whatever_is_in_front()
-        => Assert.True(GameMode.Decide(enabled: true, UserNotificationState.PresentationMode, ForegroundKind.Desktop, suspended: false));
-
-    [Fact]
-    public void S926_the_desktop_in_front_resumes_even_if_windows_says_busy()
-    {
-        // Show Desktop over a game is the user asking to see the widgets.
-        Assert.False(GameMode.Decide(enabled: true, Busy, ForegroundKind.Desktop, suspended: true));
-        Assert.False(GameMode.Decide(enabled: true, D3D, ForegroundKind.Desktop, suspended: true));
+        // A few pixels past the edges, as some borderless games go.
+        Assert.True(Covered(Left, new ScreenWindow(new DeviceRect(-1, -1, 2562, 1442)), Desktop));
     }
 
     [Fact]
-    public void S926_a_game_session_round_trip()
+    public void S23640_a_video_on_one_display_leaves_the_widgets_on_the_other_running()
     {
-        var suspended = false;
+        // It was one answer for every display: a film on the right one took the widgets off the left one.
+        ScreenWindow[] windows = [Full(Right), Desktop];
+        Assert.True(Covered(Right, windows));
+        Assert.False(Covered(Left, windows));
+    }
 
-        // The game starts and takes the screen.
-        suspended = GameMode.Decide(true, D3D, ForegroundKind.Application, suspended);
-        Assert.True(suspended);
+    [Fact]
+    public void S23640_working_on_another_display_does_not_end_the_pause_under_the_video()
+    {
+        // The regression: judged by the window in front, a click on the left display's editor brought every widget back
+        // under the film still playing on the right one.
+        ScreenWindow[] windows = [new(LeftWork), Full(Right), Desktop];
+        Assert.True(Covered(Right, windows));
+        Assert.False(Covered(Left, windows));
 
-        // The Start menu opens over it: no churn.
-        suspended = GameMode.Decide(true, Free, ForegroundKind.ShellSurface, suspended);
-        Assert.True(suspended);
+        // One of Themia's own surfaces clicked on the left display: the same.
+        Assert.True(Covered(Right, [new ScreenWindow(Left) { Own = true }, Full(Right), Desktop]));
+    }
 
-        // Back in the game.
-        suspended = GameMode.Decide(true, D3D, ForegroundKind.Application, suspended);
-        Assert.True(suspended);
+    [Fact]
+    public void S23640_one_window_over_every_display_pauses_them_all()
+    {
+        ScreenWindow[] windows = [Full(new DeviceRect(0, 0, 4480, 1440)), Desktop];
+        Assert.True(Covered(Left, windows));
+        Assert.True(Covered(Right, windows));
+    }
 
-        // The game quits; the browser behind it is in front.
-        suspended = GameMode.Decide(true, Free, ForegroundKind.Application, suspended);
-        Assert.False(suspended);
+    [Fact]
+    public void S920_a_maximised_window_or_an_ordinary_one_pauses_nothing()
+    {
+        Assert.False(Covered(Left, new ScreenWindow(LeftWork), Desktop));
+
+        // Where no taskbar holds a strip, a maximised window covers the whole display.
+        Assert.False(Covered(Left, Full(Left) with { MaximizedWithCaption = true }, Desktop));
+    }
+
+    [Fact]
+    public void S920_a_minimised_or_cloaked_app_covers_nothing()
+        => Assert.False(Covered(Left, Full(Left) with { Hidden = true }, Desktop));
+
+    [Fact]
+    public void S920_the_desktop_the_shell_and_an_overlay_are_no_apps()
+    {
+        Assert.False(Covered(Left, Desktop));
+        Assert.False(Covered(Left, Full(Left) with { Shell = true }, Desktop));
+        Assert.False(Covered(Left, Full(Left) with { Overlay = true }, Desktop));
+    }
+
+    [Fact]
+    public void S922_themias_own_surface_over_its_display_pauses_nothing()
+        => Assert.False(Covered(Left, Full(Left) with { Own = true }, Desktop));
+
+    [Fact]
+    public void S924_start_alt_tab_and_windows_over_a_game_keep_the_pause()
+    {
+        Assert.True(Covered(Left, Full(Left) with { Shell = true }, Full(Left), Desktop));
+        Assert.True(Covered(Left, new ScreenWindow(LeftWork), Full(Left), Desktop));
+    }
+
+    [Fact]
+    public void S926_show_desktop_over_a_game_ends_the_pause()
+        => Assert.False(Covered(Left, Desktop, Full(Left)));
+
+    [Fact]
+    public void S921_S925_the_switch_decides_first_and_presentation_settings_pause_every_display()
+    {
+        Assert.False(GameMode.Paused(enabled: false, presenting: true, covered: true));
+        Assert.True(GameMode.Paused(enabled: true, presenting: false, covered: true));
+        Assert.True(GameMode.Paused(enabled: true, presenting: true, covered: false));
+        Assert.False(GameMode.Paused(enabled: true, presenting: false, covered: false));
+    }
+
+    [Theory]
+    [InlineData(UserNotificationState.PresentationMode, false, true)]
+    [InlineData(UserNotificationState.Busy, true, false)]
+    [InlineData(UserNotificationState.RunningD3DFullScreen, true, false)]
+    [InlineData(UserNotificationState.AcceptsNotifications, true, false)]
+    [InlineData(UserNotificationState.Unknown, true, false)]
+    [InlineData(UserNotificationState.NotPresent, true, true)]
+    [InlineData(UserNotificationState.NotPresent, false, false)]
+    public void S923_S925_presenting_is_the_presentation_settings_alone_and_the_lock_screen_holds_it(UserNotificationState state, bool before, bool presenting)
+        => Assert.Equal(presenting, GameMode.Presenting(state, before));
+
+    [Fact]
+    public void S23642_the_window_on_top_of_each_display_is_the_one_listened_to()
+    {
+        ScreenWindow[] windows = [Full(Left) with { Shell = true }, new(new DeviceRect(100, 100, 800, 600)), new(LeftWork), new(new DeviceRect(2600, 50, 500, 500)), Desktop];
+        Assert.Equal(1, GameMode.FrontApp(Left, windows));
+        Assert.Equal(3, GameMode.FrontApp(Right, windows));
+        Assert.Equal(-1, GameMode.FrontApp(Right, [Desktop, windows[3]]));
     }
 
     [Theory]

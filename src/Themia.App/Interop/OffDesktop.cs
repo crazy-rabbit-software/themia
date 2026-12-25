@@ -59,6 +59,17 @@ internal static unsafe class OffDesktop
         }
     }
 
+#if DEBUG
+    /// <summary>[S-23644] This process's windows are left as they are made: a check's stand-in for another program, on a desktop of its own alone.</summary>
+    public static void Leave()
+    {
+        if (_hook != 0 && Win32.UnhookWinEvent(_hook))
+        {
+            _hook = 0;
+        }
+    }
+
+#endif
     [UnmanagedCallersOnly]
     private static void OnShown(nint hook, uint eventId, nint hwnd, int objectId, int childId, uint thread, uint time)
     {
