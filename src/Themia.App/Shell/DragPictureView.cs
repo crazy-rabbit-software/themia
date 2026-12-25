@@ -20,33 +20,36 @@ namespace Themia.App.Shell;
 /// showing the drag preview"); the surface's copy is there wherever the drag is on Themia's desktop, the fence's ghosts
 /// beside it. Over another app's window the system's picture shows as before.
 /// </summary>
-internal sealed partial class DesktopWindow
+/// <param name="layer">The surface's layer over every other.</param>
+internal sealed class DragPictureView(Canvas layer)
 {
-    /// <summary>[S-13026] The drag's picture on the ghost layer, made on the first drag that has one.</summary>
-    private Image? _dragImage;
+    private const string Scope = "surface";
 
-    /// <summary>[S-13026] The picture <see cref="_dragImage"/> shows now (its pixels are copied once per drag).</summary>
-    private DragPicture? _dragImageOf;
+    /// <summary>[S-13026] The drag's picture on the ghost layer, made on the first drag that has one.</summary>
+    private Image? _image;
+
+    /// <summary>[S-13026] The picture <see cref="_image"/> shows now (its pixels are copied once per drag).</summary>
+    private DragPicture? _of;
 
     /// <summary>
     /// [S-13026] Show the running drag's picture with its hot spot on <paramref name="pointer"/> (the root's DIPs). False when
     /// there is none to show (a drag from outside, a picture that could not be made): XAML's own picture stays then.
     /// </summary>
-    private bool ShowDragPicture(DragPicture? picture, Point pointer)
+    public bool Show(DragPicture? picture, Point pointer)
     {
         if (picture is not { Drawable: true })
         {
-            HideDragPicture();
+            Hide();
             return false;
         }
 
         try
         {
-            var image = _dragImage ??= MakeDragImage();
-            if (!ReferenceEquals(_dragImageOf, picture))
+            var image = _image ??= MakeDragImage();
+            if (!ReferenceEquals(_of, picture))
             {
                 Draw(image, picture);
-                _dragImageOf = picture;
+                _of = picture;
             }
 
             var (hotX, hotY) = picture.Anchor;
@@ -58,23 +61,23 @@ internal sealed partial class DesktopWindow
         catch (Exception ex)
         {
             Log.Warn(Scope, "the drag's picture could not be drawn on the surface; XAML's own shows instead", ex);
-            HideDragPicture();
+            Hide();
             return false;
         }
     }
 
     /// <summary>[S-13026] [S-13046] Whether the drag's picture shows on this surface now (a check's question).</summary>
-    internal bool ShowsDragPicture => _dragImage is { Visibility: Visibility.Visible };
+    public bool Shows => _image is { Visibility: Visibility.Visible };
 
     /// <summary>[S-13026] The drag left this surface or ended: its picture goes.</summary>
-    private void HideDragPicture()
+    public void Hide()
     {
-        if (_dragImage is { } image)
+        if (_image is { } image)
         {
             image.Visibility = Visibility.Collapsed;
         }
 
-        _dragImageOf = null;
+        _of = null;
     }
 
     /// <summary>[S-13026] <paramref name="image"/> shows <paramref name="picture"/>: its pixels one to one on the display it was composed for.</summary>
@@ -95,7 +98,7 @@ internal sealed partial class DesktopWindow
         // Never hit-testable: the drop is found under it. [S-13713] Over every layer, the bar's flyouts too, as the system's
         // drag picture is over every window: a desktop icon moved onto the Unplaced icons page stays under the pointer there.
         var image = new Image { IsHitTestVisible = false, Stretch = Stretch.Fill, Visibility = Visibility.Collapsed };
-        _pictureLayer.Children.Add(image);
+        layer.Children.Add(image);
         return image;
     }
 }

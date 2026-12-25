@@ -21,44 +21,49 @@ namespace Themia.App.Shell;
 /// ([S-13046]). Their host is a preview's over the desktop's own listing (<see cref="IconPreviewHost"/>): they act on nothing.
 /// Made as the placement first shows them, moved with the pointer, let go when the placement ends.
 /// </summary>
-internal sealed partial class DesktopWindow
+/// <param name="layer">The surface's ghost layer.</param>
+/// <param name="ticker">The host's ticker.</param>
+/// <param name="things">What a live icon reads.</param>
+internal sealed class IconGhosts(Canvas layer, Ticker ticker, Func<Services.Devices.ThingFeeds> things)
 {
+    private const string Scope = "surface";
+
     /// <summary>[S-13708] The icon views of the placement shown now, by the config each draws (one per placed icon).</summary>
-    private readonly Dictionary<WidgetConfig, IconGhost> _iconGhosts = new(ReferenceEqualityComparer.Instance);
+    private readonly Dictionary<WidgetConfig, IconGhost> _ghosts = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>[S-13708] The placed icons whose view could not be made (logged once): placed without their picture.</summary>
-    private readonly HashSet<WidgetConfig> _iconGhostsFailed = new(ReferenceEqualityComparer.Instance);
+    private readonly HashSet<WidgetConfig> _failed = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>[S-13708] The icons' views and their marks on the ghost layer, made with the first icon placed here.</summary>
-    private (Canvas Views, IconMarks Marks, IconPreviewHost Host)? _iconGhostLayer;
+    private (Canvas Views, IconMarks Marks, IconPreviewHost Host)? _plates;
 
     /// <summary>One placed icon's view in the box it lands in.</summary>
     private sealed record IconGhost(Grid Root, FrameworkElement View);
 
     /// <summary>
     /// [S-13708] The desktop icons among a placement's outlines drawn where they land; the rest of the outlines are the
-    /// ghost's frames (<see cref="ShowGhosts"/>). Views are kept from one pointer move to the next: only their boxes move.
+    /// ghost's frames (<see cref="DesktopWindow.ShowGhosts"/>). Views are kept from one pointer move to the next: only their boxes move.
     /// </summary>
-    private void ShowIconGhosts(IReadOnlyList<GhostOutline> icons, ScreenMetrics metrics)
+    public void Show(IReadOnlyList<GhostOutline> icons, ScreenMetrics metrics, double raster)
     {
-        if (icons.Count == 0 && _iconGhosts.Count == 0)
+        if (icons.Count == 0 && _ghosts.Count == 0)
         {
             return;
         }
 
-        var (views, marks, host) = IconGhostLayer();
+        var (views, marks, host) = Plates();
         var shown = new HashSet<WidgetConfig>(ReferenceEqualityComparer.Instance);
         var boxes = new List<(DipRect Box, bool Selected)>(icons.Count);
         foreach (var outline in icons)
         {
-            if (outline.Config is not { } config || _iconGhostsFailed.Contains(config)
-                || (_iconGhosts.TryGetValue(config, out var ghost) ? ghost : MakeIconGhost(outline.Kind, config, views, host)) is not { } made)
+            if (outline.Config is not { } config || _failed.Contains(config)
+                || (_ghosts.TryGetValue(config, out var ghost) ? ghost : Make(outline.Kind, config, views, host)) is not { } made)
             {
                 continue;
             }
 
             // On the device pixels a card lands on ([S-11873]).
-            var box = GridGeometry.PaintedCell(outline.Rect, metrics, RasterScale);
+            var box = GridGeometry.PaintedCell(outline.Rect, metrics, raster);
             Canvas.SetLeft(made.Root, box.X);
             Canvas.SetTop(made.Root, box.Y);
             made.Root.Width = Math.Max(0, box.Width);
@@ -70,7 +75,7 @@ internal sealed partial class DesktopWindow
             boxes.Add((box, false));
         }
 
-        foreach (var (config, ghost) in _iconGhosts)
+        foreach (var (config, ghost) in _ghosts)
         {
             if (!shown.Contains(config))
             {
@@ -78,11 +83,11 @@ internal sealed partial class DesktopWindow
             }
         }
 
-        marks.Draw(boxes, RasterScale);
+        marks.Draw(boxes, raster);
     }
 
     /// <summary>[S-13708] The icon's view as the desktop makes it, attached to its config; null (logged) when it cannot be drawn.</summary>
-    private IconGhost? MakeIconGhost(WidgetId kind, WidgetConfig config, Canvas views, IconPreviewHost host)
+    private IconGhost? Make(WidgetId kind, WidgetConfig config, Canvas views, IconPreviewHost host)
     {
         FrameworkElement view;
         try
@@ -90,13 +95,13 @@ internal sealed partial class DesktopWindow
             view = ModuleHost.CreateView(kind, host);
             if (view is IWidgetView widget)
             {
-                widget.Attach(Ticker, config);
+                widget.Attach(ticker, config);
             }
         }
         catch (Exception ex)
         {
             Log.Error(Scope, "a desktop icon being placed could not be drawn as on the desktop; it is placed without its picture", ex);
-            _iconGhostsFailed.Add(config);
+            _failed.Add(config);
             return null;
         }
 
@@ -106,14 +111,14 @@ internal sealed partial class DesktopWindow
         root.Children.Add(view);
         views.Children.Add(root);
         var ghost = new IconGhost(root, view);
-        _iconGhosts[config] = ghost;
+        _ghosts[config] = ghost;
         return ghost;
     }
 
     /// <summary>[S-13708] The ghost layer's plates for placed icons: their views, then the marks' halos and bars, each at the landing's strength.</summary>
-    private (Canvas Views, IconMarks Marks, IconPreviewHost Host) IconGhostLayer()
+    private (Canvas Views, IconMarks Marks, IconPreviewHost Host) Plates()
     {
-        if (_iconGhostLayer is { } made)
+        if (_plates is { } made)
         {
             return made;
         }
@@ -125,34 +130,34 @@ internal sealed partial class DesktopWindow
         UiLanguage.KeepLeftToRight(marks.Inks);
         marks.Halos.Opacity = SelectionLook.Landing;
         marks.Inks.Opacity = SelectionLook.Landing;
-        _ghostLayer.Children.Add(views);
-        _ghostLayer.Children.Add(marks.Halos);
-        _ghostLayer.Children.Add(marks.Inks);
-        var host = new IconPreviewHost(new CardWidgetHost(new PreviewCardHost(Ticker)), HostDesktopItems.Instance, _host.Things);
-        _iconGhostLayer = (views, marks, host);
-        return _iconGhostLayer.Value;
+        layer.Children.Add(views);
+        layer.Children.Add(marks.Halos);
+        layer.Children.Add(marks.Inks);
+        var host = new IconPreviewHost(new CardWidgetHost(new PreviewCardHost(ticker)), HostDesktopItems.Instance, things());
+        _plates = (views, marks, host);
+        return _plates.Value;
     }
 
     /// <summary>[S-13708] The placement left this display for now: its icons go with the frames.</summary>
-    private void HideIconGhosts()
+    public void Hide()
     {
-        if (_iconGhostLayer is not { } layer)
+        if (_plates is not { } made)
         {
             return;
         }
 
-        foreach (var ghost in _iconGhosts.Values)
+        foreach (var ghost in _ghosts.Values)
         {
             ghost.Root.Visibility = Visibility.Collapsed;
         }
 
-        layer.Marks.Draw([], RasterScale);
+        made.Marks.Draw([], 1);
     }
 
     /// <summary>[S-13708] The placement is over (placed, given up, or the surface closing): its icons let go of the desktop and go.</summary>
-    private void DropIconGhosts()
+    public void Drop()
     {
-        foreach (var ghost in _iconGhosts.Values)
+        foreach (var ghost in _ghosts.Values)
         {
             try
             {
@@ -166,11 +171,11 @@ internal sealed partial class DesktopWindow
             (ghost.Root.Parent as Panel)?.Children.Remove(ghost.Root);
         }
 
-        _iconGhosts.Clear();
-        _iconGhostsFailed.Clear();
-        _iconGhostLayer?.Marks.Draw([], RasterScale);
+        _ghosts.Clear();
+        _failed.Clear();
+        _plates?.Marks.Draw([], 1);
     }
 
     /// <summary>[S-13708] How many placed icons this display draws as the desktop does now (a check's question).</summary>
-    internal int IconGhostsShown => _iconGhosts.Values.Count(g => g.Root.Visibility == Visibility.Visible);
+    public int Shown => _ghosts.Values.Count(g => g.Root.Visibility == Visibility.Visible);
 }

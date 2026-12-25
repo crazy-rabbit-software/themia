@@ -16,15 +16,20 @@ namespace Themia.App.Services;
 /// step is the undo log's own ([S-885]), its files its <see cref="DesktopDeleteStep"/>; the rules are Core's
 /// (<see cref="DesktopDeleteUndo"/>), the bin the host's (<see cref="RecycleBinItems"/>).
 /// </summary>
-internal sealed partial class AppHost
+/// <param name="state">The state as it is now.</param>
+/// <param name="history">The one undo log; null before the desktop is up.</param>
+/// <param name="owner">The window the shell's prompts stand over.</param>
+internal sealed class DesktopUndo(Func<AppState> state, Func<LayoutHistory?> history, Func<nint> owner)
 {
+    private const string Scope = "host";
+
     /// <summary>How many reads of the desktop a delete's record or an undo's wait outlives without its items showing up.</summary>
-    private const int DesktopUndoReads = 3;
+    private const int Reads = 3;
 
     private const string RestoreNoticeKey = "desktop-restore";
 
     /// <summary>[S-5597] A delete asked for and not yet seen in a read of the desktop, and how many reads it has left.</summary>
-    private (DesktopDeleteStep Step, int Reads)? _pendingDelete;
+    private (DesktopDeleteStep Step, int Left)? _pendingDelete;
 
     /// <summary>[S-5597] The keys an undo is putting back from the bin, not listed yet; null while none.</summary>
     private HashSet<string>? _restoring;
@@ -35,25 +40,34 @@ internal sealed partial class AppHost
     private List<string>? _survivors;
 
     /// <summary>[S-5597] The undo's or redo's file side declined the step (the shell's delete was cancelled): no notice of a step.</summary>
-    private bool _effectRefused;
+    public bool Refused { get; set; }
 
     /// <summary>[S-13102] The renames handed to the shell and not yet heard in a read of the desktop ([S-23206]: Tab may leave several): old and new key, and how many reads each has left.</summary>
-    private readonly List<(string Old, string New, int Reads)> _pendingRenames = [];
+    private readonly List<(string Old, string New, int Left)> _pendingRenames = [];
+
+    /// <summary>[S-13102] Renames handed to the shell now: one step of the undo log once a read of the desktop hears them.</summary>
+    public void ExpectRenames(IEnumerable<(string Old, string New)> pairs) => _pendingRenames.AddRange(pairs.Select(p => (p.Old, p.New, Reads)));
+
+    /// <summary>[S-13102] The shell did not rename an item to <paramref name="renamed"/>: nothing to hear.</summary>
+    public void ForgetRename(string renamed) => _pendingRenames.RemoveAll(r => DesktopItemKeys.Comparer.Equals(r.New, renamed));
+
+    /// <summary>[S-5597] The keys an undo is putting back now, without counting a read; null while none.</summary>
+    public IReadOnlySet<string>? Waiting => _restoring;
 
     /// <summary>
     /// [S-13102] The step of the desktop's own file operation that this read of the desktop shows done: the rename waiting,
     /// when <paramref name="plan"/> hears it; else the arrivals a paste, a drop or New › Folder brought (their landing
     /// <paramref name="spots"/> name the command), copied, moved or made. Null when the read shows none.
     /// </summary>
-    private DesktopFileStep? FileStepOf(DesktopPlan plan, IReadOnlyList<DesktopLandingSpot?> spots)
+    public DesktopFileStep? FileStepOf(DesktopPlan plan, IReadOnlyList<DesktopLandingSpot?> spots)
     {
-        bool Heard((string Old, string New, int Reads) rename)
+        bool Heard((string Old, string New, int Left) rename)
             => plan.Renames.Any(r => DesktopItemKeys.Comparer.Equals(r.Old, rename.Old) && string.Equals(r.New, rename.New, StringComparison.Ordinal));
         var heard = _pendingRenames.FindAll(Heard);
-        _pendingRenames.RemoveAll(r => heard.Contains(r) || r.Reads <= 1);
+        _pendingRenames.RemoveAll(r => heard.Contains(r) || r.Left <= 1);
         for (var i = 0; i < _pendingRenames.Count; i++)
         {
-            _pendingRenames[i] = _pendingRenames[i] with { Reads = _pendingRenames[i].Reads - 1 };
+            _pendingRenames[i] = _pendingRenames[i] with { Left = _pendingRenames[i].Left - 1 };
         }
 
         if (heard.Count > 0)
@@ -79,7 +93,7 @@ internal sealed partial class AppHost
 
         // [S-23885] The rest of what one command brings, seen by a later read: still that command's one step.
         if (_landedStep is { } first && ReferenceEquals(first.Hint, hint)
-            && new DesktopFileStep(kind, [.. first.Step.Changes, .. step.Changes]) is var whole && _writer.History?.Extend(first.Step, whole) == true)
+            && new DesktopFileStep(kind, [.. first.Step.Changes, .. step.Changes]) is var whole && history()?.Extend(first.Step, whole) == true)
         {
             _landedStep = (hint, whole);
             return null;
@@ -93,12 +107,12 @@ internal sealed partial class AppHost
     private (DesktopLandingHint Hint, DesktopFileStep Step)? _landedStep;
 
     /// <summary>[S-5597] A delete of <paramref name="icons"/>' files is asked for now: the record its step will carry.</summary>
-    private void ExpectDesktopDelete(IReadOnlyList<DeskIcon> icons, bool permanent)
+    public void ExpectDelete(IReadOnlyList<DeskIcon> icons, bool permanent)
     {
         _pendingDelete = permanent
             ? null
             : DesktopDeleteUndo.Record([.. icons.Where(i => i.Kind == DeskIconKind.Item).Select(i => new DeletedDesktopItem(i.Key, i.Value))], DateTimeOffset.UtcNow) is { } step
-                ? (step, DesktopUndoReads)
+                ? (step, Reads)
                 : null;
     }
 
@@ -106,14 +120,14 @@ internal sealed partial class AppHost
     /// [S-5597] The part of the waiting delete that <paramref name="plan"/> sees gone: the record of the step that takes
     /// their icons away, or null (it is no step of the user's then).
     /// </summary>
-    private DesktopDeleteStep? DeletedBy(DesktopPlan plan)
+    public DesktopDeleteStep? DeletedBy(DesktopPlan plan)
     {
         if (_pendingDelete is not { } pending)
         {
             return null;
         }
 
-        var gone = State.Views.SelectMany(v => v.Widgets)
+        var gone = state().Views.SelectMany(v => v.Widgets)
             .Where(w => plan.Gone.Contains(w.Id))
             .Select(w => (w.Config as IDesktopItemConfig)?.Item)
             .OfType<string>()
@@ -121,7 +135,7 @@ internal sealed partial class AppHost
         var deleted = pending.Step.Items.Where(i => gone.Contains(i.Key)).ToList();
         if (deleted.Count == 0)
         {
-            _pendingDelete = pending.Reads > 1 ? (pending.Step, pending.Reads - 1) : null;
+            _pendingDelete = pending.Left > 1 ? (pending.Step, pending.Left - 1) : null;
             return null;
         }
 
@@ -131,7 +145,7 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-5597] The keys still being put back for this read of the desktop; those it lists have come.</summary>
-    private HashSet<string>? Restoring(IReadOnlyList<DesktopItem> listing)
+    public HashSet<string>? Restoring(IReadOnlyList<DesktopItem> listing)
     {
         if (_restoring is not { } waiting)
         {
@@ -154,7 +168,7 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-5597] [S-13102] A step's file side, before its layout comes back. False declines the step.</summary>
-    private bool RunUndoEffect(IUndoEffect effect, bool undo)
+    public bool Run(IUndoEffect effect, bool undo)
     {
         if (effect is DesktopFileStep files)
         {
@@ -164,7 +178,7 @@ internal sealed partial class AppHost
         if (effect is OwnIconNameStep name)
         {
             // [S-5584] The icon gone meanwhile: the step's layout is all there is to take back.
-            _ = name.Apply(State, undo);
+            _ = name.Apply(state(), undo);
             return true;
         }
 
@@ -195,7 +209,7 @@ internal sealed partial class AppHost
         var left = plan.Skipped.Count;
         foreach (var (item, from) in plan.Restore)
         {
-            if (RecycleBinItems.Restore(from.Id, DeskOwner) == RecycleBinRestore.Done)
+            if (RecycleBinItems.Restore(from.Id, owner()) == RecycleBinRestore.Done)
             {
                 putting.Add(item.Key);
             }
@@ -210,7 +224,7 @@ internal sealed partial class AppHost
         {
             HostDesktopItems.Instance.Refresh();
             (_restoring ??= new HashSet<string>(DesktopItemKeys.Comparer)).UnionWith(putting);
-            _restoringReads = DesktopUndoReads;
+            _restoringReads = Reads;
         }
 
         if (left > 0)
@@ -238,10 +252,10 @@ internal sealed partial class AppHost
         }
 
         step.DeletedAt = DateTimeOffset.UtcNow;
-        if (!ShellContextMenu.InvokeVerb([.. there.Select(i => i.Path)], "delete", DeskOwner))
+        if (!ShellContextMenu.InvokeVerb([.. there.Select(i => i.Path)], "delete", owner()))
         {
             Log.Warn(Scope, "the shell did not delete the desktop items again; the redo is not taken");
-            _effectRefused = true;
+            Refused = true;
             return false;
         }
 
@@ -250,7 +264,7 @@ internal sealed partial class AppHost
         if (survivors.Count == there.Count)
         {
             Log.Info(Scope, "the desktop items were not deleted again (the prompt was cancelled); the redo is not taken");
-            _effectRefused = true;
+            Refused = true;
             return false;
         }
 
@@ -259,7 +273,7 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-5597] A redo's survivors known no more: the reconcile after the step gives them their icons back.</summary>
-    private void ForgetSurvivors()
+    public void ForgetSurvivors()
     {
         if (_survivors is not { } survivors)
         {
@@ -268,7 +282,7 @@ internal sealed partial class AppHost
 
         _survivors = null;
         var gone = survivors.ToHashSet(DesktopItemKeys.Comparer);
-        State.Desktop.Known = [.. State.Desktop.Known.Where(key => !gone.Contains(key))];
+        state().Desktop.Known = [.. state().Desktop.Known.Where(key => !gone.Contains(key))];
     }
 
     private static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
@@ -286,7 +300,7 @@ internal sealed partial class AppHost
         if (plan.Expected.Count > 0)
         {
             (_restoring ??= new HashSet<string>(DesktopItemKeys.Comparer)).UnionWith(plan.Expected);
-            _restoringReads = DesktopUndoReads;
+            _restoringReads = Reads;
         }
 
         foreach (var action in plan.Actions)
@@ -349,6 +363,6 @@ internal sealed partial class AppHost
     }
 
     /// <summary>[S-13103] What the background menu's Undo line names now: the step Ctrl+Z would take back, while it is one of the desktop's file steps.</summary>
-    private DesktopUndoName? DesktopUndoOffered()
-        => _history is { } history ? DesktopFileUndo.Offered(history.NextUndo, history.NextUndoEffect) : null;
+    public DesktopUndoName? Offered()
+        => history() is { } log ? DesktopFileUndo.Offered(log.NextUndo, log.NextUndoEffect) : null;
 }
