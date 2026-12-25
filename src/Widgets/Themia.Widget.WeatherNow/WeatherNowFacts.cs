@@ -14,7 +14,7 @@ public sealed record NowSky(CurrentWeather Reading, WeatherHours? Hours, Tempera
     public ForecastDay? Today => Reading.Days.FirstOrDefault(d => d.Day == DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(Now, Zone).DateTime));
 }
 
-/// <summary>One of the coming hours: its temperature in the card's unit, its sky, and whether rain or snow falls in it.</summary>
+/// <summary>One of the coming hours: its temperature in the card's unit, its sky (what falls where something does), and whether rain or snow falls in it.</summary>
 public readonly record struct NowHour(DateTimeOffset At, double? Temperature, int? Code, bool Wet);
 
 /// <summary>[S-21191] [S-21192] The weather now as the meters' facts: the sky, the day's high and low and the temperature in the title bar, the coming hours as bars. Pure.</summary>
@@ -48,11 +48,11 @@ public static class WeatherNowFacts
         };
     }
 
-    /// <summary>A bar an hour from the one under way, as high as its temperature; one with rain or snow in it in the accent, a dry one neutral.</summary>
-    public static MeterColumns Bars(NowSky sky)
+    /// <summary>A bar for each of <paramref name="hours"/>, as high as its temperature; one with rain or snow in it in the accent, a dry one neutral.</summary>
+    public static MeterColumns Bars(IReadOnlyList<NowHour> hours)
     {
-        ArgumentNullException.ThrowIfNull(sky);
-        return MeterColumns.Apart([.. Ahead(sky).Select(h => new MeterColumn(h.Temperature ?? double.NaN, h.Wet ? ColourRole.Accent : ColourRole.TextTertiary))]) is { Empty: false } bars ? bars : MeterColumns.Awaited;
+        ArgumentNullException.ThrowIfNull(hours);
+        return MeterColumns.Apart([.. hours.Select(h => new MeterColumn(h.Temperature ?? double.NaN, h.Wet ? ColourRole.Accent : ColourRole.TextTertiary))]) is { Empty: false } bars ? bars : MeterColumns.Awaited;
     }
 
     /// <summary>The coming hours, the one under way first, as the reading says it; none where they are not held or none of them is now.</summary>
@@ -77,9 +77,14 @@ public static class WeatherNowFacts
         {
             var value = (i == from ? sky.Reading.Temperature : null) ?? WeatherWords.In(sky.Unit, held[i].Temperature);
             var wet = i + 1 < held.Count && WeatherWords.IsWet(held[i + 1]);
-            ahead.Add(new(held[i].At, value, i == from ? sky.Reading.Code : held[i].Code, wet));
+            var code = i == from ? sky.Reading.Code : held[i].Code;
+
+            // [S-23381] The sky is a moment's, the rain an hour's: a wet hour shows what falls in it, never a dry cloud over a blue bar.
+            ahead.Add(new(held[i].At, value, wet && !Falls(code) && Falls(held[i + 1].Code) ? held[i + 1].Code : code, wet));
         }
 
         return ahead;
     }
+
+    private static bool Falls(int? code) => WeatherReport.Look(code) is WeatherLook.Drizzle or WeatherLook.Rain or WeatherLook.Snow or WeatherLook.Thunderstorm;
 }

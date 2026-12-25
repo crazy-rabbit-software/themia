@@ -193,7 +193,7 @@ public sealed partial class MeterMarksView : Panel
                 Family.Step(text, MeterSteps.Of(words.Step));
                 text.Foreground = Family.Brush(words.Role);
                 text.Text = words.Text;
-                text.TextAlignment = words.AtEnd ? TextAlignment.Right : TextAlignment.Left;
+                text.TextAlignment = words.Centred ? TextAlignment.Center : words.AtEnd ? TextAlignment.Right : TextAlignment.Left;
                 return true;
             default:
                 return false;

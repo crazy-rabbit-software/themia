@@ -937,6 +937,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   numbers: 1 Big day, 2 Stack, 4 Cropped, 6 One line, 7 Outline, 8 Three columns · Real things: 9 Desk calendar, 10 Tear-off block, 11 Flip board, 12 Wheels, 13 Watch window,
   14 Dot display, 15 Digital, 16 Stamp · Week month year: 17 Week pills, 18 Neighbours, 20 Small month, 23 Year ring, 24 Three rings · Page style: Keep it", and of the first ones
   "Written, as today + Numbers, as today". Meaning: those nineteen beside Written, Page and Numbers. Cropped runs off its card on purpose.
+- **WR-220 The weather summary's hours, the air's point, the sources' links.** 2026-12-25: "for the weather summary widget, the temperature graph on the bottom is not really usable, try to
+  improve on this widget if not already done so." "air quality should get a gauge layout as well, but it should not be a filled gauge, just a point that moves on it. the segments there should
+  always have their color and be highlighted when the point is in the segment. same style should be for the progress bar, also get a point / slider that moves around on it." "when the data
+  source is shown like open meteo it should also show a link to it." "the datasoruces for the widgets should be linked on the bottom of the widget settings with an icon as well."
+  Meaning: each hour of the summary has its temperature on its bar; a place on a scale of levels is a point (over WR-43's fill, for scales alone).
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

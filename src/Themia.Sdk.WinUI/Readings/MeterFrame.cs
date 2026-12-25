@@ -252,7 +252,7 @@ public sealed partial class MeterFrame : Grid
         var shown = RollUps.IsUp(_head) || _field is null || _message?.Visibility == Visibility.Visible ? null : _facts;
         _bars.Show(shown is { Trend: null, Picture: null } ? shown : null, _chart, _edgeless, _field ?? default);
         _trend.Show(shown?.Trend, _edgeless, shown?.Stale is not null, _field ?? default);
-        _picture.Show(shown is { Bare: false } ? (shown.Picture as MeterMarks ?? (shown.Picture as MeterFramed)?.Round) : null, _field ?? default);
+        _picture.Show(shown is { Bare: false } ? (shown.Picture as MeterMarks ?? (shown.Picture as MeterFramed)?.Round(_chart)) : null, _field ?? default);
     }
 
     /// <summary>[S-22690] The kind's own graph: how its icons are made, and what the kind does with the things in it that can be pointed at.</summary>

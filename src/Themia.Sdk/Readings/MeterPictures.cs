@@ -106,6 +106,9 @@ public static class MeterPictures
     /// <summary>Where the bar at <paramref name="index"/> of <paramref name="count"/> begins over <paramref name="width"/>.</summary>
     public static double From(int index, int count, double width) => Math.Round(index * (width + Gap(count, width)) / count);
 
+    /// <summary>Where that bar ends.</summary>
+    public static double Until(int index, int count, double width) => Math.Max(From(index, count, width) + 1, From(index + 1, count, width) - Gap(count, width));
+
     public static IReadOnlyList<MeterPiece> Of(MeterColumns columns, double width, double height)
     {
         ArgumentNullException.ThrowIfNull(columns);
