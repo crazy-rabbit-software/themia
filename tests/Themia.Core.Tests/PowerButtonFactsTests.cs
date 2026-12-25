@@ -75,7 +75,6 @@ public sealed class PowerButtonFactsTests
         var failed = Card(PowerAction.Lock, PowerLook.Failed);
         Assert.Equal([("Could not lock", 0), ("Lock", 1), ("Failed", 3)], failed.Names.Ways.Select(w => (w.Text, w.Rank)));
         Assert.Equal(["Access denied", "Denied"], failed.Facts.Words.Select(w => w.Text));
-        Assert.False(failed.WordFirst);
 
         // A tile says the reason in a few words, the wider card the whole of it.
         foreach (var (failure, code, words) in new[]

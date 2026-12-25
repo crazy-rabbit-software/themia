@@ -25,6 +25,9 @@ public static class PressLayout
     /// <summary>Between a mark and its name on a low card under a tile's width; 2 where the name has no room otherwise.</summary>
     private const double LowGap = 6, LeastGap = 2;
 
+    /// <summary>The height from which a name has room under its mark.</summary>
+    private static double Named => LowHead + FamilySpace.S1 + PressMeasures.Caption + (2 * Edge);
+
     /// <summary>The room under a line for its first row: the row and 4 over the foot.</summary>
     private const double RowRoom = FamilySpace.S1;
 
@@ -40,7 +43,7 @@ public static class PressLayout
         ArgumentNullException.ThrowIfNull(m);
 
         // Whether the name has room under the mark; armed, the running line is there too.
-        var over = height >= (card.Runs ? CardForms.Head : LowHead + FamilySpace.S1 + PressMeasures.Caption + (2 * Edge));
+        var over = height >= (card.Runs ? CardForms.Head : Named);
         var plan = !over ? Low(card, width, height, m)
             : width < TileEnd ? width < CardForms.Narrow ? Small(card, width, height, m) : Tile(card, width, height, m)
             : height < CardForms.Head ? PressPlan.Most([Low(card, width, height, m), Tile(card, width, height, m)])!
@@ -55,7 +58,9 @@ public static class PressLayout
         => CardForms.For(width, height, BlockReach.Tile) is CardForm.Head or CardForm.Halves && Fit(1, width >= CardForms.Wide, height) > 0;
 
     /// <summary>
-    /// [S-21067] A mark and the name on one line: a card too low to have them one over the other, from a tile's width on under 60. From 100 wide at the left inset, under it one object in the middle.
+    /// [S-21067] A mark and the name on one line: a card too low to have them one over the other, from a tile's width on under 60. From 100 wide at the left inset.
+    /// [S-23971] Under 100 wide the glyph alone in the middle, whatever the name: a row of small buttons is a row of icons. Only an armed one as high as
+    /// a button that shows its name asks its question beside the glyph.
     /// </summary>
     private static PressPlan Low(PressCard card, double width, double height, PressMeasures m)
     {
@@ -84,22 +89,14 @@ public static class PressLayout
             };
         }
 
-        PressPlan? Word(PressName way)
-        {
-            var (x, room) = left ? (m.Inset, width - m.Inset - end) : (0, width - (2 * Edge));
-            return !card.WordFirst || width < 40 || way.Tail is not null || !m.Fits(way.Text, PressStep.Caption, room) ? null
-                : new PressPlan { Rank = way.Rank, Name = new PressText(way.Text, PressStep.Caption, new GraphBox(x, y, left ? room : width, PressMeasures.Caption), Centred: !left) };
-        }
-
-        var ways = card.Names.BriefFirst.ToList();
+        List<PressName> ways = left || height >= Named ? [.. card.Names.BriefFirst] : [];
         double[] gaps = [line ? FamilySpace.S2 : LowGap, LeastGap];
         var beside = ways.SelectMany(w => gaps.Select(g => Beside(w, g, PressStep.Caption)));
-        var words = ways.Select(Word);
         var body = line && height >= CardForms.Row
             ? card.Names.Ways.Select(w => InLine(w, card.Facts, m.Inset + mark + FamilySpace.S2, width - (2 * m.Inset) - mark - FamilySpace.S2, FamilySpace.S4, height, m) is { } said ? said with { Mark = Mark(m.Inset) } : null)
             : [];
-        return PressPlan.Most([.. body, .. !left && height < CardForms.Row ? words.Concat(beside) : beside.Concat(words)])
-            ?? (width < CardForms.Head ? null : ways.Select(w => Beside(w, LeastGap, PressStep.Least)).FirstOrDefault(p => p is not null))
+        return PressPlan.Most([.. body, .. beside])
+            ?? (left ? ways.Select(w => Beside(w, LeastGap, PressStep.Least)).FirstOrDefault(p => p is not null) : null)
             ?? new PressPlan
             {
                 // [S-21065] Armed, a bare glyph leaves the running line under it free.
