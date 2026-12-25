@@ -44,7 +44,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Changed
 
-- Stocks and exchange rates look like the system widgets: the price and the change in the title bar, the graph below as bars, an area or candlesticks.
+- Stocks and exchange rates look like the system widgets: the price and the change in the title bar, the graph below as candlesticks, bars or an area.
 - Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
 - In a bar chart, each bar is one update.
 - System widgets are simpler: they share one text size and spacing, the title bar says the values and the rest is the graph.

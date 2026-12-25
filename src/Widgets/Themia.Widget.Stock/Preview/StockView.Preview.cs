@@ -27,7 +27,7 @@ internal sealed partial class StockView : IWidgetPreviewState
         {
             case "held":
                 var quote = SampleConfig(rising: true);
-                (_config.SharesOwned, _config.BuyPrice) = (10, 356);
+                _config.SharesOwned = 10;
                 DrawnConfig = _config;
                 _quote.Preview(quote, FetchStatus.Ok);
                 break;

@@ -84,7 +84,7 @@ internal sealed partial class MeterTrendView : Panel
         switch (trend.Look)
         {
             case TrendLook.Area:
-                var points = MeterTrends.Line(trend.Values, width, height);
+                var points = MeterTrends.Line(trend.Values, width, height, trend.Ahead);
                 (_line.Stroke, _line.Opacity) = (brush, _dim ? strength : 1);
                 (_wash.Fill, _wash.Opacity) = (brush, MeterPlots.WashOf(_bare) * (_dim ? strength : 1));
                 _line.Data = Outline(points, null);
@@ -92,7 +92,7 @@ internal sealed partial class MeterTrendView : Panel
                 break;
             case TrendLook.Candles when trend.Periods.Count > 0:
                 var (up, down) = (new GeometryGroup { FillRule = FillRule.Nonzero }, new GeometryGroup { FillRule = FillRule.Nonzero });
-                foreach (var candle in MeterTrends.Candles(trend.Periods, width, height))
+                foreach (var candle in MeterTrends.Candles(trend.Periods, width, height, trend.Ahead))
                 {
                     var into = (candle.Rises ? up : down).Children;
                     into.Add(Box(candle.BodyLeft, candle.BodyTop, candle.BodyWidth, candle.BodyHeight));
@@ -103,7 +103,7 @@ internal sealed partial class MeterTrendView : Panel
                 break;
             default:
                 var bars = new GeometryGroup { FillRule = FillRule.Nonzero };
-                foreach (var bar in MeterTrends.Bars(trend.Values, width, height))
+                foreach (var bar in MeterTrends.Bars(trend.Values, width, height, trend.Ahead))
                 {
                     bars.Children.Add(Box(bar.X, bar.Top, bar.Width, bar.Bottom - bar.Top));
                 }

@@ -1,7 +1,5 @@
 {
   "$englishOnly": [
-    "stocks.buyPrice",
-    "stocks.fact.totalGain",
     "stocks.preset.stock.desc",
     "stocks.rate.inverse",
     "stocks.rate.pair",
@@ -16,8 +14,6 @@
   ],
   "online.rates.desc": "Reference rates from the European Central Bank",
   "online.rates.fixTooltip": "Reference rates of {date} from the European Central Bank",
-  "stocks.buyPrice": "Buy price",
-  "stocks.fact.totalGain": "Total gain",
   "stocks.preset.stock.desc": "A stock's or a coin's price and its history",
   "stocks.rate.inverse": "1 {code} = {rate} {quote}",
   "stocks.rate.pair": "{code} to {quote}",

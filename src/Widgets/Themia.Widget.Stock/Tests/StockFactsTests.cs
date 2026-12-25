@@ -119,7 +119,8 @@ public sealed class StockFactsTests
         var whole = quote with { Bars = [.. quote.Bars.Select(b => b with { Ohlc = new Candle(b.Close, b.Close + 1, b.Close - 1, b.Close) })] };
         var trend = Of(whole, config).Trend!;
         Assert.Equal((TrendLook.Candles, 4, 5), (trend.Look, trend.Periods.Count, trend.Values.Count));
-        Assert.Equal((TrendLook.Bars, 0), (Of(whole).Trend!.Look, Of(whole).Trend!.Periods.Count));
+        var bars = Of(whole, new StockConfig { Symbol = "MSFT", Chart = ChartType.Bars }).Trend!;
+        Assert.Equal((TrendLook.Bars, 0), (bars.Look, bars.Periods.Count));
         Assert.Equal(TrendLook.Area, Of(whole, new StockConfig { Chart = ChartType.Area }).Trend!.Look);
     }
 
@@ -134,23 +135,29 @@ public sealed class StockFactsTests
         Assert.Equal("\u2212" + LocaleFormat.Percent(locale, 0.8, 2), StockFactRules.Percent(locale, -0.8, 2));
     }
 
+    /// <summary>One bar without its open, high and low turned the whole graph into bars.</summary>
     [Fact]
-    public void S21111_the_gain_since_the_shares_were_bought_is_on_the_hover()
+    public void S21112_a_bar_without_its_prices_is_a_flat_candle_among_the_others()
     {
-        Assert.Contains("Total gain +626.20 · +17.59%", Of(Quote(-1.51), new StockConfig { SharesOwned = 10, BuyPrice = 356 }).Tooltip);
-
-        // One without the other says nothing.
-        Assert.DoesNotContain("Total gain", Of(Quote(), new StockConfig { BuyPrice = 356 }).Tooltip);
-        Assert.DoesNotContain("Total gain", Of(Quote(), new StockConfig { SharesOwned = 10 }).Tooltip);
+        var quote = Quote();
+        var mixed = quote with { Bars = [.. quote.Bars.Select((b, i) => i == 2 ? b : b with { Ohlc = new Candle(b.Close, b.Close + 1, b.Close - 1, b.Close) })] };
+        var trend = Of(mixed, new StockConfig { Symbol = "MSFT" }).Trend!;
+        Assert.Equal((TrendLook.Candles, 4), (trend.Look, trend.Periods.Count));
+        Assert.Equal(Candle.Point(quote.Bars[2].Close), trend.Periods[1]);
     }
 
+    /// <summary>Two bars into the day, each was as wide as half the card.</summary>
     [Fact]
-    public void S21111_a_stored_buy_price_is_kept_by_a_copy_and_an_unusable_one_is_none_said()
+    public void S21112_a_day_under_way_leaves_the_room_of_its_bars_to_come()
     {
-        Assert.Equal(356, ((StockConfig)new StockConfig { BuyPrice = 356 }.Clone()).BuyPrice);
-        var bad = new StockConfig { SharesOwned = 10, BuyPrice = -3 };
-        Assert.Single(bad.Repair());
-        Assert.Equal((10, null), (bad.SharesOwned, bad.BuyPrice));
+        var start = At(21, 9);
+        QuoteBar Bar(int i) => new(start + (i * 300), 400 + i, new Candle(400, 402, 399, 400 + i));
+        var day = Quote() with { Bars = [.. Enumerable.Range(0, 3).Select(Bar)], Sessions = new TradingSessions(null, new SessionWindow(start, start + (78 * 300)), null) };
+        var config = new StockConfig { Symbol = "MSFT", Range = QuoteRange.Day };
+        Assert.Equal(75, Of(day, config).Trend!.Ahead);
+        Assert.Equal(0, Of(day with { Bars = [.. Enumerable.Range(0, 78).Select(Bar)] }, config).Trend!.Ahead);
+        Assert.Equal(0, Of(day, new StockConfig { Symbol = "MSFT", Range = QuoteRange.FiveDays }).Trend!.Ahead);
+        Assert.Equal(0, Of(day with { Sessions = TradingSessions.None }, config).Trend!.Ahead);
     }
 
     [Fact]

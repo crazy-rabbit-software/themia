@@ -49,19 +49,6 @@ public sealed class StockMenuTests
         Assert.DoesNotContain(Str.Stocks_ExtendedHours.Text(), texts);
     }
 
-    [Fact]
-    public void S21111_the_buy_price_is_asked_under_the_shares_while_there_are_some()
-    {
-        var label = StockStr.Stocks_BuyPrice.Text();
-        Assert.DoesNotContain(Build(new StockConfig { Symbol = "MSFT" }).Lines, l => l.Text == label);
-
-        var config = new StockConfig { Symbol = "MSFT", SharesOwned = 10 };
-        var line = Assert.IsType<SettingsSlider>(Build(config).Lines[3]);
-        Assert.Equal(label, line.Text);
-        Themia.Sdk.WinUI.Typed.Ask(line).Done("356.5");
-        Assert.Equal(356.5, config.BuyPrice);
-    }
-
     [Theory]
     [InlineData(QuoteRange.Month)]
     [InlineData(QuoteRange.Year)]

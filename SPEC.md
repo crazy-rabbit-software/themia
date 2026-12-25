@@ -6819,6 +6819,8 @@ the one-fact system widgets ([S-22611]). Pure `Themia.Sdk/Readings/`, drawing `T
 - **[S-22631]** **A history that is over** (`MeterFacts.Trend`, `MeterTrends`, drawn by `MeterTrendView`) fills a meter's bars' field, to the same margins:
   bars (as wide as the field gives them, the last the last value), the area under its line, or candles. It is scaled from its lowest, which keeps a fifth of the
   height, to its highest. Tests `MeterTrendTests.S22631_`.
+- **[S-22632]** **A span not over yet** (`MeterTrend.Ahead`): the periods still to come keep their room, empty, at the end, and the moment under the
+  pointer is read over what is drawn; a candle's wick stands on whole DIPs. Test `MeterTrendTests.S22632_`.
 
 - **[S-20950]** **The span** (`MeterSpan`, `MeterSpanTrack`): a series over the config's span ([S-20965]) in 120 parts, each its mean and
   its peak, by absolute position, a part without a reading a gap; with it the average, highest (and when), lowest, what was moved (a rate's

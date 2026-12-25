@@ -125,8 +125,27 @@ public static class StockFactRules
         var look = Look(config);
         return new MeterTrend([.. bars.Select(b => b.Close)], role, look)
         {
-            Periods = look == TrendLook.Candles && traded.All(b => b.Ohlc is { IsFinite: true }) ? [.. traded.Select(b => b.Ohlc!.Value)] : [],
+            // [S-21112] A bar the service left without its prices is a flat candle: it never takes the others' away.
+            Periods = look == TrendLook.Candles && traded.Any(b => b.Ohlc is { IsFinite: true })
+                ? [.. traded.Select(b => b.Ohlc is { IsFinite: true } whole ? whole : Candle.Point(b.Close))]
+                : [],
+            Ahead = config.Range == QuoteRange.Day ? Ahead(traded, quote, config.WantsPrePost) : 0,
         };
+    }
+
+    /// <summary>[S-21112] How many bars of the trading day under way are still to come; 0 after it, and where its hours are unknown.</summary>
+    private static int Ahead(IReadOnlyList<QuoteBar> traded, TickerQuote quote, bool extended)
+    {
+        if (quote.Sessions.Regular is not { } regular || traded.Count < 2)
+        {
+            return 0;
+        }
+
+        var end = extended && quote.Sessions.Post is { } post ? post.End : regular.End;
+        var start = extended && quote.Sessions.Pre is { } pre ? pre.Start : regular.Start;
+        var last = traded[^1].Time;
+        var step = traded.Skip(1).Zip(traded, (later, earlier) => later.Time - earlier.Time).Where(gap => gap > 0).DefaultIfEmpty(0).Min();
+        return step <= 0 || last < start || last >= end ? 0 : (int)Math.Clamp(((end - last) / step) - 1, 0, 1000);
     }
 
     private static TrendLook Look(StockConfig config) => ChartLooks.Effective(config) switch
@@ -188,17 +207,10 @@ public static class StockFactRules
             price,
             Moved(locale, config.SharesOwned, quote),
             $"{Percent(locale, quote.ChangePercent, 2)} {(quote.ChangePercent is null ? string.Empty : span)}".Trim(),
-            Gain(locale, config, quote),
             outside);
         var label = MarketQuote.PhaseLabel(locale, phase);
         return label.Length == 0 ? said : $"{said} · {StockStr.WidgetsC_Stocks_PhaseTooltip.Format(locale, ("phase", label), ("zone", ExchangeTime.ZoneNote(locale, quote.ZoneName)))}";
     }
-
-    /// <summary>[S-21111] What the holding gained since it was bought: "Total gain +626.20 · +17.59%"; empty without both.</summary>
-    private static string Gain(Locale locale, StockConfig config, TickerQuote quote)
-        => StockHolding.Gain(config.SharesOwned, quote.Price, config.BuyPrice, quote.Currency) is { } gain
-            ? $"{StockStr.Stocks_Fact_TotalGain.Text(locale)} {Signed(locale, gain.Sum.Value, StockHolding.MoneyDecimals)} · {Percent(locale, gain.Percent, 2)}"
-            : string.Empty;
 
     // ---- an exchange rate -------------------------------------------------------------------------------
 
