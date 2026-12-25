@@ -28,7 +28,7 @@ public sealed class ForecastPlanTests
     private static readonly ForecastWidths Widths = ForecastWidths.Of(Week, Measure);
 
     private static AnswerBox Box(double width, double height, bool bare = false)
-        => new(width, height, AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? 30 : 0, bare);
+        => new(width, height, CardWalk.Bar(width, height), bare);
 
     private static ForecastPlan At(ForecastStyle style, double width, double height, bool bare = false, bool old = false)
         => ForecastPlan.Of(style, Box(width, height, bare), Week.Days.Count, Widths, bare ? 10 : 0, old);
@@ -150,7 +150,7 @@ public sealed class ForecastPlanTests
     {
         foreach (var (width, height) in from w in Enumerable.Range(2, 79) from h in Enumerable.Range(2, 60) select (w * 10, h * 10))
         {
-            foreach (var bar in AnswerPlan.FormOf(width, height) == AnswerForm.Panel ? new[] { 30, 0 } : [0])
+            foreach (var bar in CardWalk.Bar(width, height) > 0 ? new[] { 30, 0 } : [0])
             {
                 var at = $"{style} {width}x{height} bar {bar}";
                 var plan = ForecastPlan.Of(style, new AnswerBox(width, height, bar), Week.Days.Count, Widths, old: true);
@@ -195,9 +195,11 @@ public sealed class ForecastPlanTests
     }
 
     [Fact]
-    public void S21210_the_two_sides_of_a_line_are_one_size()
+    public void S21211_today_alone_stands_inside_its_card_and_a_bigger_card_never_says_less()
     {
-        CardWalk.Level(ForecastSheet.Small(Week, null));
+        var sheet = ForecastSheet.Small(Week, null);
+        CardWalk.Check(sheet);
+        CardWalk.KeepsSaying(sheet, [WeatherReport.Degrees(Week.Days[0].High)]);
     }
 
     [Fact]

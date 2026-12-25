@@ -89,9 +89,8 @@ public sealed class ForecastSayTests
     {
         var sheet = ForecastSheet.Small(Week("rddddrd"), null);
         var both = WeatherWords.HighLow(Week("r").Days[0]).Words;
-        Assert.Equal((both, "Today", both), (sheet.Tag[0].Words, sheet.PairName[0].Words, sheet.PairValue[0].Words));
-        Assert.Equal(["Light rain, 80%", "Rain, 80%"], sheet.Answer.Select(t => t.Words));
-        Assert.Equal("Rain", sheet.AnswerElse[^1].Words);
+        Assert.Equal(("Today", both), (sheet.Name[0].Words, sheet.Reading[0].Words));
+        Assert.Equal(["Light rain, 80%", "Rain, 80%", "Rain"], sheet.Answer.Select(t => t.Words));
         Assert.Equal("Dry tomorrow to Sunday", sheet.Line[0].Words);
         Assert.Equal(["Overcast"], ForecastSheet.Small(Week("d"), null).Answer.Select(t => t.Words));
     }

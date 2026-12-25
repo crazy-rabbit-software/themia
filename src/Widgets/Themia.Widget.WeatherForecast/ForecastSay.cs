@@ -196,7 +196,7 @@ public static class ForecastSay
         => [.. new[] { Day(week, day), Day(week, day, NameWidth.Short) }.Select(say).Distinct(StringComparer.Ordinal)];
 }
 
-/// <summary>[S-21210] [S-21211] What the title bar says, and the forecast's sheet of today alone for the answer frame. Pure.</summary>
+/// <summary>[S-21210] [S-21211] What the title bar says, and the forecast's sheet of today alone. Pure.</summary>
 public static class ForecastSheet
 {
     /// <summary>[S-21210] The sentence as the title bar says it at its end, longest first; quiet, as a list's phrase is.</summary>
@@ -207,26 +207,13 @@ public static class ForecastSheet
     public static AnswerSheet Small(ForecastWeek week, string? stale)
     {
         ArgumentNullException.ThrowIfNull(week);
-        var (day, old) = (week.Days[0], stale is not null);
-        var name = WeatherWords.Day(week.Locale, day.Day, week.Today, NameWidth.Short);
-        var both = WeatherWords.HighLow(day);
-        var now = Texts(week, ForecastSay.Now(week));
-        var next = Texts(week, ForecastSay.Answer(week));
+        var day = week.Days[0];
         return new AnswerSheet
         {
-            Tag = [both, WeatherReport.Degrees(day.High)],
-            PairName = [name],
-            PairValue = [both],
-            Stack = [AnswerLine.Pictured, AnswerLine.Caption(name), new AnswerLine([both, WeatherReport.Degrees(day.High)], AnswerType.CaptionStrong).Aged(old)],
-            TwoLines = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Strong(both).Aged(old)],
-            Tile = [AnswerLine.Caption(name) with { Picture = true }, AnswerLine.Title(both).Aged(old), AnswerLine.Caption(now) with { Role = ColourRole.TextPrimary }, AnswerLine.Caption(next)],
-
-            // Its chance outranks the line beside it: the bare sky is the last resort.
-            Answer = [.. now.Take(Math.Max(1, now.Count - 1))],
-            AnswerElse = now,
-            Line = next,
-            Figure = WeatherWords.HeldHighLow(day),
-            FigureLine = name,
+            Name = [WeatherWords.Day(week.Locale, day.Day, week.Today, NameWidth.Short)],
+            Reading = [WeatherWords.HeldHighLow(day), WeatherReport.Degrees(day.High)],
+            Answer = Texts(week, ForecastSay.Now(week)),
+            Line = Texts(week, ForecastSay.Answer(week)),
             Picture = true,
             Stale = stale,
         };
