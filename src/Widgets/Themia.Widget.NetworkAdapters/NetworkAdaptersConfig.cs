@@ -34,22 +34,22 @@ public sealed class NetworkAdaptersConfig : WidgetConfig, IReadsSystem, IItemLis
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    /// <summary>[S-19929] How many adapters a new card stands, a List's over the graph ([S-22174]); its size alone decides how many are seen (WR-124).</summary>
+    /// <summary>[S-19929] How many adapters a new card stands; its size alone decides how many are seen (WR-124).</summary>
     int IKitRows.Rows => ItemLayout.DefaultRows;
 
-    /// <summary>[S-22173] A List or a Table: two rates and an address do not fit an icon's cell, and an adapter has no picture.</summary>
+    /// <summary>
+    /// [S-22713] Each adapter's graph beside its name or side by side with the others' (WR-193), and what there was before: a List and a Table, as two
+    /// rates and an address do not fit an icon's cell ([S-22173]).
+    /// </summary>
     IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
 
-    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.List, ItemStyle.Table);
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.ChartRows, ItemStyle.ChartColumns, ItemStyle.List, ItemStyle.Table);
 
-    /// <summary>[S-22174] A List has the first adapter's graph under it.</summary>
-    internal bool Charts => ((IListLayout)this).ListKind == ItemStyle.List;
+    /// <summary>[S-22174] Whether each adapter has its graph.</summary>
+    internal bool Charts => ((IItemListLayout)this).Kind is ItemStyle.ChartRows or ItemStyle.ChartColumns;
 
-    /// <summary>
-    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): List or Table, List first. How compact a List is is
-    /// <see cref="Density"/>, never a style of its own.
-    /// </summary>
-    public ItemStyle Style { get; set; } = ItemStyle.List;
+    /// <summary>[S-19926] [S-22713] The kind of list; the graph beside the name on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
+    public ItemStyle Style { get; set; } = ItemStyle.ChartRows;
 
     /// <summary>[S-19903] [S-22170] A List's density (WR-114): Dense on a new list, the rate and the address with the link and the upload.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Dense;

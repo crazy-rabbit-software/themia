@@ -129,11 +129,27 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         }
     }
 
+    /// <summary>Watch the rates where the config wants them and the host has a hub (none before it has started).</summary>
+    private void ReadRates()
+    {
+        if (_attached && _config.Shows != Themia.Core.Model.DrivesShows.NetworkDrives && _host.System is { } hub)
+        {
+            _rates.Hold(hub, Sources.DiskActivity, _ => Show());
+        }
+        else
+        {
+            _rates.Release();
+        }
+    }
+
+    private DiskRates? RatesOf(DriveEntry drive)
+        => _rates.HasValue && _rates.Value.Activity?.Rates is { } rates ? DiskRules.RatesFor(drive.Root, rates) : null;
+
     /// <summary>[S-22187] Whether the items of a list of <paramref name="drives"/> have room for more beside their space.</summary>
     private bool Roomy(IReadOnlyList<DriveEntry> drives)
     {
         var style = ((IItemList)_config).Arrangement;
-        return DriveRows.Roomy(Strings.Current, drives, style, DriveRows.ItemWidth(_width, DriveRows.Shape(_config.HiddenParts, style, _config.Charts)), ItemRuler.Measure, _config.HiddenParts);
+        return DriveRows.Roomy(Strings.Current, drives, style, DriveRows.ItemWidth(_width, DriveRows.Shape(_config.HiddenParts, style)), ItemRuler.Measure, _config.HiddenParts);
     }
 
     /// <summary>The drives the config shows, in its order; none before the first walk.</summary>
@@ -149,7 +165,6 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         _watch = null;
         _attached = false;
         _rates.Release();
-        DropCourse();
         _links.Leave();
     }
 
@@ -179,21 +194,19 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
 
         // No titles over a message: there is no table.
         _list.Fields = drives.Count > 0 ? DriveRows.Fields(locale, _config.Shows != DrivesShows.NetworkDrives) : [];
-        var shape = DriveRows.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement, _config.Charts);
+        var shape = DriveRows.Shape(_config.HiddenParts, ((IItemList)_config).Arrangement);
         var stock = _held is not null || _host.IsPreview;
         if (drives.Count > 0)
         {
             _list.Cells = _config.Cells();
             var style = ((IItemList)_config).Arrangement;
             _small.Show(DriveFace.Of(locale, drives, style, Kind.Glyph));
-            ShowCourse(locale, drives);
             _roomy = Roomy(drives);
             _list.Show([.. drives.Select(d => DriveRows.Of(locale, d, style, RatesOf(d), _config.HiddenParts, _roomy))], _config, DriveRows.Parts, shape, stock);
         }
         else
         {
             _small.Show(new ListFace { Glyph = Kind.Glyph });
-            DropCourse();
 
             // [S-16657] WR-46: nothing to show ("Nothing plugged in", "No network drive", "No drive to show"): the message base.
             _list.ShowState(Kind.Nothing(locale));

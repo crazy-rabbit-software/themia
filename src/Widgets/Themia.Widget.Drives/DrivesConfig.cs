@@ -52,20 +52,19 @@ public sealed class DrivesConfig : WidgetConfig, IReadsSystem, IItemListLayout, 
     [System.Text.Json.Serialization.JsonConverter(typeof(Themia.Sdk.Parts.PartsJsonConverter<Themia.Sdk.Items.ItemPart>))]
     public List<ItemPart> PartOrder { get; set; } = [];
 
-    /// <summary>[S-19929] [S-22165] How many drives a new card stands: two over the graph, or three where there is none; its size alone decides how many are seen (WR-124).</summary>
-    int IKitRows.Rows => Charts ? 2 : ItemLayout.DefaultRows;
+    /// <summary>[S-19929] How many drives a new card stands; its size alone decides how many are seen (WR-124).</summary>
+    int IKitRows.Rows => ItemLayout.DefaultRows;
 
-    /// <summary>[S-22165] A List of this PC's drives has the graph under it; Windows counts no reads and writes of a network drive.</summary>
-    internal bool Charts => Shows != DrivesShows.NetworkDrives && ((IListLayout)this).ListKind == ItemStyle.List;
+    /// <summary>[S-22710] The list types the owner chose, a new widget's first (WR-193), then the ones it had before.</summary>
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
+
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.Cells, ItemStyle.Lines, ItemStyle.Standing, ItemStyle.Columns, ItemStyle.Table, ItemStyle.List, ItemStyle.RowList, ItemStyle.Grid);
 
     /// <summary>[S-22161] What the drives read and write now (not of network drives, which Windows does not count).</summary>
     public SystemInterests SystemWants(string systemRoot) => Shows == DrivesShows.NetworkDrives ? SystemInterests.None : SystemInterests.Read(SystemSource.DiskActivity);
 
-    /// <summary>
-    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
-    /// <see cref="Density"/>, never a style of its own.
-    /// </summary>
-    public ItemStyle Style { get; set; } = ItemStyle.List;
+    /// <summary>[S-19926] [S-22710] The kind of list; cells with a bar on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
+    public ItemStyle Style { get; set; } = ItemStyle.Cells;
 
     /// <summary>[S-19903] A List's density (WR-114): Regular on a new list, the device item it always drew.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Regular;

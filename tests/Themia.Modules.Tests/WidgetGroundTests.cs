@@ -4,6 +4,8 @@ using Themia.Core.Settings;
 using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
+using Themia.Sdk.Items;
+using Themia.Sdk.Kit;
 using Xunit;
 
 namespace Themia.Modules.Tests;
@@ -154,9 +156,10 @@ public sealed class WidgetGroundTests
                 var (card, bare) = (kind.SizingOn(WidgetGround.Card, config), kind.SizingOn(WidgetGround.Transparent, config));
                 Assert.Equal(kind.Sizing(config), card);
 
-                // A table's rows and the forecast's curve are one on either ground; every other kind of list has blocks between.
+                // A table's rows, columns as high as the card, one line of cells and the forecast's curve are one on either ground; every other kind of list has blocks between.
                 var apart = kind.TransparentSizing is not null
-                    && WidgetStyles.For(kind.Id).Single(s => s.Value == style).Name is not ("table" or "curve");
+                    && WidgetStyles.For(kind.Id).Single(s => s.Value == style).Name is not ("table" or "columns" or "chartColumns" or "curve")
+                    && !(((config as IItemList)?.Arrangement ?? ItemStyle.List) == ItemStyle.Cells && ((IKitRows)config).Rows <= ItemLayout.GridColumns);
                 Assert.True(apart ? bare.Natural != card.Natural || bare.Max != card.Max : bare == card, $"{kind.Id} {style}");
             }
         }

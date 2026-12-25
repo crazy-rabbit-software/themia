@@ -204,7 +204,7 @@ public static class ReadyMadeGroups
     [
         new("network", new(0, 0, 500, 60)),
         .. Metrics(60, 500, "networkLocalAddress", "networkReceived", "networkSent", "networkLinkSpeed"),
-        new("networkAdapters", new(0, 60 + (4 * Row), 500, HeadLayout.NaturalBand + 120)),
+        new("networkAdapters", new(0, 60 + (4 * Row), 500, HeadLayout.NaturalBand + 150)),
     ]) { Title = Str.Groups_Recipe_Network };
 
     /// <summary>[S-11090] [S-14713] Ping: the latency, and its average with what stands behind it.</summary>

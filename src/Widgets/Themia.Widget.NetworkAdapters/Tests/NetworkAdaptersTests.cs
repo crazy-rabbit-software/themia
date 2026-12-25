@@ -90,7 +90,7 @@ public sealed class NetworkAdaptersTests
     public void S17473_its_page_lists_the_adapters_windows_has_each_ticked_until_unticked()
     {
         var saves = 0;
-        var config = new NetworkAdaptersConfig();
+        var config = new NetworkAdaptersConfig { Style = ItemStyle.List };
         var menu = new WidgetMenuLines(() => saves++);
         NetworkAdaptersModule.Lines(menu, config, [new("{E}", "Ethernet", AdapterMedium.Ethernet, false), new("{W}", "Wi-Fi", AdapterMedium.Wireless, true)]);
 
@@ -127,12 +127,11 @@ public sealed class NetworkAdaptersTests
     }
 
     [Fact]
-    public void S22173_S22174_a_new_card_stands_three_adapters_over_the_graph_and_it_offers_a_list_and_a_table()
+    public void S22173_a_new_card_stands_three_adapters_and_a_kind_of_list_it_has_not_draws_the_list()
     {
-        Assert.Equal([(int)ItemStyle.List, (int)ItemStyle.Table], ((IStyled)new NetworkAdaptersConfig()).Styles.Select(s => s.Value));
         var natural = Kind.SizingOf().Natural;
-        Assert.Equal((300.0, HeadLayout.NaturalBand + 120 + 80), (natural.Width, natural.Height));
-        Assert.Equal(HeadLayout.NaturalBand + 120 + 30 + 80, Kind.SizingOn(WidgetGround.Transparent, new NetworkAdaptersConfig()).Natural.Height);
+        Assert.Equal((300.0, HeadLayout.NaturalBand + (3 * ItemSize.Optimal(46, ItemGrid.Default()))), (natural.Width, natural.Height));
+        Assert.Equal(HeadLayout.NaturalBand + 120, Kind.SizingOf(new NetworkAdaptersConfig { Style = ItemStyle.List }).Natural.Height);
 
         // A stored Grid or Horizontal list stays in the file and draws the List.
         foreach (var stored in new[] { ItemStyle.Grid, ItemStyle.RowList })
@@ -140,7 +139,7 @@ public sealed class NetworkAdaptersTests
             var config = new NetworkAdaptersConfig { Style = stored };
             Assert.Empty(config.Repair());
             Assert.Equal(stored, config.Style);
-            Assert.Equal(natural, Kind.SizingOf(config).Natural);
+            Assert.Equal(HeadLayout.NaturalBand + 120, Kind.SizingOf(config).Natural.Height);
             Assert.Equal(ItemStyle.DenseList, ((IItemList)config).Arrangement);
         }
     }

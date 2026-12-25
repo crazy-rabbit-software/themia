@@ -11,6 +11,7 @@ using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Items;
+using Themia.Sdk.Readings;
 using Themia.Sdk.WinUI;
 using Themia.Widget.Bluetooth;
 
@@ -69,7 +70,7 @@ public sealed class BluetoothDeviceModule : IWidgetModule
         Label = BluetoothStr.Bluetooth_Device_Label.Local(),
         Description = BluetoothStr.Bluetooth_Device_Desc.Local(),
         Glyph = Glyphs.Bluetooth,
-        Sizing = static _ => WidgetSizing.Of(300, 60),
+        Sizing = static c => HeadLayout.Over(MeterLayout.Natural, ((BluetoothDeviceConfig)c).Head),
         Traits = WidgetTraits.HasItems,
         Links = LinkUse.Of([LinkTopicId.HoveredDevice], [LinkTopicId.HoveredDevice]),
         Add = new(AddFolderId.Devices, 1, 1),

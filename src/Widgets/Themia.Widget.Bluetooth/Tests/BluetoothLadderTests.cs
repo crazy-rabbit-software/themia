@@ -17,15 +17,19 @@ namespace Themia.Widget.Bluetooth.Tests;
 public class BluetoothLadderTests
 {
     [Fact]
-    public void S22134_a_new_card_stands_five_dense_devices_and_takes_every_cell_from_one()
+    public void S22134_a_list_stands_five_dense_devices_and_takes_every_cell_from_one()
     {
         var kind = Themia.Sdk.ModuleCatalog.Of(new Themia.Sdk.WidgetId("bluetooth"));
-        var sizing = kind.Sizing(new BluetoothConfig());
+        var sizing = kind.Sizing(new BluetoothConfig { Style = ItemStyle.List });
 
         Assert.Equal((300d, HeadLayout.NaturalBand + (5 * 40)), (sizing.Natural.Width, sizing.Natural.Height));
 
         // [S-14500] One item at least, every cell taller too; [S-20059] Transparent, a block between two.
-        Assert.Equal(HeadLayout.NaturalBand + (5 * 40) + (4 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig()).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (5 * 40) + (4 * 10), kind.SizingOn(WidgetGround.Transparent, new BluetoothConfig { Style = ItemStyle.List }).Natural.Height);
+
+        // [S-22712] A new card is its columns; cells are three across.
+        Assert.Equal((300d, HeadLayout.NaturalBand + 100), Natural(new BluetoothConfig()));
+        Assert.Equal((300d, HeadLayout.NaturalBand + (2 * ItemSize.Optimal(70, ItemGrid.Default()))), Natural(new BluetoothConfig { Style = ItemStyle.Cells }));
 
         // [S-19900] [S-19940] A Grid and a Horizontal list stand the same five devices in the desktop icon cells the view draws: three over two, and five in a row.
         Assert.Equal((240d, HeadLayout.NaturalBand + (2 * 100)), Natural(new BluetoothConfig { Style = ItemStyle.Grid }));
@@ -163,5 +167,13 @@ public class BluetoothLadderTests
 
         Assert.Equal(-62, merged.SignalDbm);
         Assert.Equal(70, merged.BatteryPercent);
+    }
+
+    [Fact]
+    public void S22712_WR193_the_owners_list_types_come_first_and_a_new_list_is_columns()
+    {
+        IItemListLayout config = new BluetoothConfig();
+        Assert.Equal([ItemStyle.Columns, ItemStyle.Cells, ItemStyle.Lines, ItemStyle.Standing, ItemStyle.Table, ItemStyle.List, ItemStyle.RowList, ItemStyle.Grid], config.Kinds.Select(k => (ItemStyle)k.Value));
+        Assert.Equal(ItemStyle.Columns, config.Arrangement);
     }
 }

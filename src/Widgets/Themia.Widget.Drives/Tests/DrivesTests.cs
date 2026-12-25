@@ -71,16 +71,16 @@ public sealed class DrivesTests
     }
 
     [Fact]
-    public void S19972_S22165_a_new_card_stands_two_drives_over_the_graph_three_without_and_transparent_a_block_between()
+    public void S19972_a_new_card_stands_a_line_of_cells_a_list_three_drives_and_transparent_a_block_between()
     {
         var kind = ModuleCatalog.Of(new WidgetId("drives"));
-        foreach (var (shows, height) in new[] { (DrivesShows.Local, 200), (DrivesShows.UsbSticks, 200), (DrivesShows.NetworkDrives, 180) })
+        foreach (var shows in Enum.GetValues<DrivesShows>())
         {
-            var sizing = kind.SizingOf(new DrivesConfig { Shows = shows });
-            Assert.Equal((300.0, HeadLayout.NaturalBand + height), (sizing.Natural.Width, sizing.Natural.Height));
+            Assert.Equal((300.0, HeadLayout.NaturalBand + ItemSize.Optimal(70, ItemGrid.Default())), (kind.SizingOf(new DrivesConfig { Shows = shows }).Natural.Width, kind.SizingOf(new DrivesConfig { Shows = shows }).Natural.Height));
+            Assert.Equal(HeadLayout.NaturalBand + 180, kind.SizingOf(new DrivesConfig { Shows = shows, Style = ItemStyle.List }).Natural.Height);
         }
 
-        Assert.Equal(HeadLayout.NaturalBand + 220, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Shows = DrivesShows.UsbSticks }).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 200, kind.SizingOn(WidgetGround.Transparent, new DrivesConfig { Style = ItemStyle.List }).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })

@@ -23,11 +23,13 @@ public sealed class DeviceBatteriesConfig : WidgetConfig, IItemListLayout, IHead
     /// <summary>[S-19929] How many devices a new card stands; its size alone decides how many are seen (WR-124).</summary>
     int IKitRows.Rows => ItemLayout.DefaultRows;
 
-    /// <summary>
-    /// [S-19926] The kind of list (owner, 2026-12-22, WR-117, WR-122): all four, List first. How compact a List is is
-    /// <see cref="Density"/>, never a style of its own.
-    /// </summary>
-    public ItemStyle Style { get; set; } = ItemStyle.List;
+    /// <summary>[S-22711] The list types the owner chose, a new widget's first (WR-193), then the ones it had before.</summary>
+    IReadOnlyList<StyleOption> IItemListLayout.Kinds => KindsOffered;
+
+    private static readonly IReadOnlyList<StyleOption> KindsOffered = ItemStyles.Of(ItemStyle.Columns, ItemStyle.Standing, ItemStyle.Cells, ItemStyle.Table, ItemStyle.Lines, ItemStyle.List, ItemStyle.RowList, ItemStyle.Grid);
+
+    /// <summary>[S-19926] [S-22711] The kind of list; a column each on a new one. How compact a List is is <see cref="Density"/>, never a style of its own.</summary>
+    public ItemStyle Style { get; set; } = ItemStyle.Columns;
 
     /// <summary>[S-19903] A List's density (WR-114): Regular on a new list, the device item it always drew.</summary>
     public ItemDensity Density { get; set; } = ItemDensity.Regular;

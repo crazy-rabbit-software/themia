@@ -44,12 +44,9 @@ public sealed class NetworkAdaptersModule : IWidgetModule
         Add = new(AddFolderId.System, 1, 3),
     };
 
-    /// <summary>[S-20412] [S-22174] The adapters under the head, a List's over the graph.</summary>
+    /// <summary>[S-20412] The adapters under the head.</summary>
     private static WidgetSizing Sizing(NetworkAdaptersConfig config, WidgetGround ground = WidgetGround.Card)
-    {
-        var items = DeviceItems.AdapterSizing(config, config.Cells(), ground);
-        return HeadLayout.Over(config.Charts ? GraphRows.Under(items, ground) : items, config.Head);
-    }
+        => HeadLayout.Over(DeviceItems.AdapterSizing(config, config.Cells(), ground), config.Head);
 
     /// <summary>
     /// [S-17473] Its options, all on its page ([S-3719]): the adapters Windows has, shown and in order; on the

@@ -9,9 +9,9 @@ alone; the root `SPEC.md` holds the device family's ([S-16630]..[S-16640]) and t
 [S-4657]), the drives coming from the host's one walk (`IWidgetHost.Drives`, [S-4655]), Eject the host's launcher's
 ([S-4661]).
 
-Owning files: everything in this folder: `DriveRows.cs` (a drive as an item, the phrase, the graph's course), `DrivesRules.cs` (what a list shows as data, `DriveListKind`, its presets and
+Owning files: everything in this folder: `DriveRows.cs` (a drive as an item, the phrase), `DrivesRules.cs` (what a list shows as data, `DriveListKind`, its presets and
 merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its page, the JSON context), `DrivesConfig.cs`
-(the one config, `DrivesConfig`, with what it lists), `DrivesView.cs` (an `ItemList` over the walk), `DrivesView.Course.cs` (the rates and the graph), `DriveItemMenu.cs`, `Preview/`
+(the one config, `DrivesConfig`, with what it lists), `DrivesView.cs` (an `ItemList` over the walk), `DriveItemMenu.cs`, `Preview/`
 (Debug renders: `--state sample|devices|full|none`), `Localization/Locales/` (its own `DrivesStr`). Tests: `Tests/DriveRowsTests.cs`, `Tests/DrivesTests.cs`, `Tests/DrivesShowsTests.cs`.
 
 - **[S-16650]** Three lists, one shape, each choice data (`DriveListKinds`): **Drives** (the PC's own disks and discs:
@@ -30,10 +30,9 @@ merges, and which drives a list shows), `DrivesModule.cs` (the descriptor, its p
 - **[S-16656]** A placed Removable drives widget becomes the USB sticks' list in place (`MergeFrom`; discs,
   which it also showed, are the Drives list's now). Tests `DrivesTests.S16656_`.
 - **[S-19972]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]): `DrivesConfig` is
-  an `IItemListLayout`. Its Layout tab: List type (List, Horizontal list, Grid, Table), then a List's Density (Regular on a new one, [S-22160]) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's
+  an `IItemListLayout`. Its Layout tab: List type ([S-22710]), then a List's Density (Regular on a new one, [S-22160]) and Each item shows, a Horizontal list's and a Grid's Item style and Item size, a table's
   Columns and Column titles. In the icon cells the used share stands under the name (`IListIcons.ShowsValue`, root
-  [S-19941]); its bar is drawn in a Large one. No Rows: its card decides how many drives are seen, a new one stands two over the graph
-  ([S-22165]), three where there is none. Tests
+  [S-19941]); its bar is drawn in a Large one. No Rows: its card decides how many drives are seen, a new one stands three. Tests
   `DrivesTests.S19972_`, `DrivesShowsTests.S16655_`.
 - **[S-17423]** **One kind, what it lists a setting** (owner, 2026-12-08: "By subject, shape as style"): the three lists
   were one kind each (`drives`, `usbSticks`, `networkDrives`); they are the one kind `drives` whose config says what it
@@ -64,8 +63,7 @@ mapped share disconnected, a Transparent list with a frosted design and Liquid g
   picture, its name, how full it is in the load's colour. Compact: name, "92 GB free" | "95%". Dense: name | "95%" / "92 GB free of
   1.8 TB" | bar. Regular: name | "95% full" / bar / "92 GB free of 1.8 TB" | what it does now ([S-22161]); the word "full" stands at
   Regular alone. A space line too long for its room is the free space alone; how full it is stands at every width, by its bar or its figure. Every figure keeps the room of its widest, so no part comes or
-  goes as the drive fills. A list with its graph is one column at every width, so a wider card never loses
-  the graph; without one (network drives) a Compact list splits into columns from 760, where each still says what is free (`DriveRows.Shape`). A disc says "Disc, 4.4 GB" (narrow "4.4 GB") and never warns. A drive
+  goes as the drive fills. A Compact list splits into columns from 760, where each still says what is free (`DriveRows.Shape`). A disc says "Disc, 4.4 GB" (narrow "4.4 GB") and never warns. A drive
   without figures says what it is ("Network Drive") and why at the end ("Not connected", "Connecting…"), no bar and no figure; one that is
   away has its name in the secondary role. Tests `DriveRowsTests.S22160_`, `DriveFaceTests.S22160_`.
 - **[S-22161]** **What it does now**: "Reading 3.4 MB/s" or "Writing 3.1 MB/s", the larger of the two, from 0.1 MB/s on, at Regular and in
@@ -78,10 +76,11 @@ mapped share disconnected, a Transparent list with a frosted design and Liquid g
 - **[S-22164]** **The title bar's phrase**: how many of the drives shown are 90 % full or more ("1 almost full", in the critical colour), nothing for none;
   in a narrow bar "1 full", never the number alone, which reads as one drive. Tests
   `DriveRowsTests.S22164_`.
-- **[S-22165]** **The graph** under a List of this PC's drives or the USB sticks (root [S-21605]): the last minute of all drives shown
-  together, their reads and their writes on them in the second shade, the key "Read, Write, last minute" (narrower "Disk, last minute") and the peak of both together. A drive's
-  history starts when a list first shows it. A new card is 300 x 240: two drives and the least graph. Tests `DriveRowsTests.S22165_`,
-  `DrivesTests.S19972_`.
+- **[S-22165]** *(Retired 2026-12-25, WR-193: a drive list has no graph.)*
+- **[S-22710]** **Its list types** (owner, 2026-12-25, WR-193): Cells with bar, One line, Standing bar first, Columns and Table, then List, Horizontal list and
+  Grid as before; a new one is Cells with bar.
+- **[S-22714]** **What a drive says in them**: the figure is how full the drive is, the detail what is free ("92 GB free"); a bar is red as the figure is.
+  Root [S-22700]. Tests `DriveRowsTests.S22710_`, `S22714_`.
 - **[S-22166]** **In a card too small for its title bar and items** (`DriveFace`; the shared small forms, [S-22110]): the first drive's reading, its name
   or its letter, "95%", its bar and at Regular "full"; a larger card never says less of it ([S-22111]); one without figures is named with the reason. Tests `DriveFaceTests.S22166_`.
 - **[S-22187]** **A wider item never says less of its space** (`DriveRows.Roomy`): what a Regular item's drive does now, and the bar beside a Dense item's space, wait

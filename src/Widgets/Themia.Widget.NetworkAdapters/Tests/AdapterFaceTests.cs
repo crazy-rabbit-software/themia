@@ -47,7 +47,7 @@ public sealed class AdapterFaceTests
                 Item Item(double width) => AdapterRows.Of(locale, adapter, Address, style, width);
                 var word = MeterWord.Of(MeterWords.Rate(locale, adapter.Down));
                 var session = NetworkAdaptersStr.NetworkAdapters_Row_Session.Format(locale, ("moved", string.Empty)).Trim();
-                ListWalk.Contain($"{adapter} {locale} {style}", AdapterFace.Of(locale, [adapter, wifi], style), Item, style, AdapterRows.Shape([]), [adapter.Name],
+                ListWalk.Contain($"{adapter} {locale} {style}", AdapterFace.Of(locale, [adapter, wifi], style), Item, style, AdapterRows.Shape([], style), [adapter.Name],
                     new("its download", AdapterRows.Idle(adapter) ? [NetworkAdaptersStr.NetworkAdapters_Row_Idle.Text(locale), "0"] : [word.Value]),
                     new("its upload", MeterWords.Rate(locale, adapter.Up)),
                     new("its address", Address),

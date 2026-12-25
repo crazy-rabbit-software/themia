@@ -6,7 +6,7 @@ tags are this file's alone; the root `SPEC.md` holds the item base ([S-16940]..[
 [S-2419] the local address).
 
 Owning files: everything in this folder: `NetworkAdaptersModule.cs` (descriptor, its page, the JSON context),
-`NetworkAdaptersConfig.cs` (the one config), `AdapterRows.cs` (an adapter as an item, the first place, the graph's course),
+`NetworkAdaptersConfig.cs` (the one config), `AdapterRows.cs` (an adapter as an item, the first place, a graph's course),
 `NetworkAdaptersRules.cs` (which adapters it shows), `NetworkAdaptersView.cs` (an `ItemList` over the hub's feeds), `Preview/`
 (Debug renders: `--state sample|idle|none`), `Localization/Locales/` (its own `NetworkAdaptersStr`).
 Tests: `Tests/AdapterRowsTests.cs`, `Tests/NetworkAdaptersTests.cs`.
@@ -22,7 +22,7 @@ Tests: `Tests/AdapterRowsTests.cs`, `Tests/NetworkAdaptersTests.cs`.
   and gone is not shown, a new one is shown. Ids empty or twice are dropped, loudly. Tests
   `NetworkAdaptersTests.S17473_`.
 - **[S-19973]** **On the shared list layout** (owner, 2026-12-22, WR-122, WR-124; root [S-19925]..[S-19929]):
-  `NetworkAdaptersConfig` is an `IItemListLayout`. Its Layout tab: List type (List, Table: [S-22173]), then a List's Density (Dense on
+  `NetworkAdaptersConfig` is an `IItemListLayout`. Its Layout tab: List type ([S-22713]), then a List's Density (Dense on
   a new one) and Each item shows, a table's Columns and Column titles. No Rows: its card decides how many adapters are seen, a new one
   stands three. Tests `NetworkAdaptersTests.S17473_`, `.S22173_`.
 
@@ -37,15 +37,18 @@ Needs a manual pass: a machine with Wi-Fi, Ethernet and a VPN adapter; a Transpa
 - **[S-22171]** "2% in use" is the busier direction over the link's speed, from 1 % on. The session is "↓ 2.8 GB ↑ 318 MB", in an item 400 wide
   and more with "this session" after it: the width's rule, never a text's. Tests `AdapterRowsTests.S22171_`.
 - **[S-22172]** **The order**: the user's first, then by what moves over them, the busiest first, the idle ones last by name. Another adapter
-  takes the first place only after it has been the busiest for 5 s without a break (`FirstPlace`), so the graph does not change hands
+  takes the first place only after it has been the busiest for 5 s without a break (`FirstPlace`), so the rows do not change places
   with every burst; one that is gone gives it up at once. Tests `AdapterRowsTests.S22172_`.
 - **[S-22173]** **List and Table** (two rates and an address do not fit an icon's cell, and an adapter has no picture): a stored Grid or
   Horizontal list draws the List and stays in the file. The table's columns, in the order they matter: Adapter, Download, Upload, Local
   address, Link speed, Received, Sent; the two rates keep the width of the widest one and are empty at rest, so no column moves. Tests `AdapterRowsTests.S22173_`,
   `NetworkAdaptersTests.S22173_`.
-- **[S-22174]** **The graph** under a List (root [S-21605]): the first adapter's own last minute, its downloads and its uploads on them in the
-  second shade, the key "↓, ↑, Wi-Fi, last minute" (narrower "Wi-Fi, last minute") and the peak of both together. A new card is 300 x 240: three adapters and the least graph. The list is one column at every width (`AdapterRows.Shape`), so a wider card never loses the graph. Tests
-  `AdapterRowsTests.S22174_`, `NetworkAdaptersTests.S22173_`.
+- **[S-22174]** **Each adapter's graph** (owner, 2026-12-25, WR-193; before, the first one's stood under the list): its last minute as bars, its downloads and its uploads
+  on them in the second shade, over the scale of its own peak. `NetworkAdaptersView.CourseOf` holds the history of the adapters shown and lets go of the others.
+  Test `AdapterRowsTests.S22174_`.
+- **[S-22713]** **Its list types**: Chart beside the name (a new one's), Charts side by side, then List and Table as before. Root [S-22700]. Test `AdapterRowsTests.S22713_`.
+- **[S-22708]** **What an adapter says with its graph**: "↓ 3.4 MB/s  ↑ 286 KB/s", the download alone where both have no room, "Idle" at rest; the address and the link
+  are the List's and the Table's. Test `AdapterRowsTests.S22708_`.
 - **[S-22175]** **In a card too small for its title bar and items** (`AdapterFace`; the shared small forms, [S-22110]): the first adapter's name and
   download; "Idle" at rest; a larger card never says less of it ([S-22111]). Tests `AdapterFaceTests.S22175_`.
 - **[S-22176]** **An address stands whole or not at all**: the start of one names a network and no PC. A long one (IPv6) stands by its two ends

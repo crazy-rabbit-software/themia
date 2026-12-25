@@ -16,7 +16,9 @@ namespace Themia.Core.Tests;
 public sealed class HeadedBoxesTests
 {
     /// <summary>Headed kinds whose body fills any height (a page, a month, a grid of icons, a chart, a price, a level, a drive: its links are its items, its card a meter): they have no row to cut.</summary>
-    private static readonly string[] Fluid = ["calendarWeek", "calendar", "calendarYear", "calendarStrip", "calendarDay", "scratchpad", "notes", "fence", "screenTime", "drive/drive", "drive/usbStick", "drive/networkDrive", "stock/stock", "stock/exchangeRate", "text", "quote", "recycleBin", "volume", "brightness"];
+    private static readonly string[] Fluid = ["calendarWeek", "calendar", "calendarYear", "calendarStrip", "calendarDay", "scratchpad", "notes", "fence", "screenTime", "drive/drive", "drive/usbStick", "drive/networkDrive", "stock/stock", "stock/exchangeRate", "text", "quote", "recycleBin", "volume", "brightness",
+        // [S-22700] Columns and cells of drives and batteries: as high as the card, or a line of three.
+        "bluetooth", "bluetoothDevice", "deviceBatteries", "drives/drives", "drives/usbSticks", "drives/networkDrives"];
 
     /// <summary>Kinds with an add row under their rows, a row tall.</summary>
     private static readonly string[] WithAddRow = ["tasks", "habitTracker"];

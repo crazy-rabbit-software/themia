@@ -232,7 +232,7 @@ public sealed class DeviceBatteriesTests
     public void S10006_S19971_the_menu_is_the_threshold_the_charging_switch_and_the_devices_its_layout_every_lists()
     {
         var saves = 0;
-        var config = new DeviceBatteriesConfig();
+        var config = new DeviceBatteriesConfig { Style = ItemStyle.List };
         var menu = new WidgetMenuLines(() => saves++);
         DeviceBatteriesMenu.Lines(menu, config, () => DeviceBatterySnapshot.Loading, DeviceBatteryList.Watch);
 
@@ -253,11 +253,12 @@ public sealed class DeviceBatteriesTests
     }
 
     [Fact]
-    public void S19971_S16665_a_new_card_stands_three_device_items_and_takes_every_cell_from_one()
+    public void S19971_S16665_a_list_stands_three_device_items_and_takes_every_cell_from_one()
     {
         var kind = ModuleCatalog.Of(new WidgetId("deviceBatteries"));
-        Assert.Equal(HeadLayout.NaturalBand + (3 * 60), kind.SizingOf().Natural.Height);
-        Assert.Equal(HeadLayout.NaturalBand + (3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new DeviceBatteriesConfig()).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + 100, kind.SizingOf().Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (3 * 60), kind.SizingOf(new DeviceBatteriesConfig { Style = ItemStyle.List }).Natural.Height);
+        Assert.Equal(HeadLayout.NaturalBand + (3 * 60) + (2 * 10), kind.SizingOn(WidgetGround.Transparent, new DeviceBatteriesConfig { Style = ItemStyle.List }).Natural.Height);
 
         // [S-19900] [S-19940] A Grid and a Horizontal list are sized by the desktop icon cells the view draws.
         foreach (var style in new[] { ItemStyle.Grid, ItemStyle.RowList })
@@ -289,5 +290,13 @@ public sealed class DeviceBatteriesTests
         var broken = new DeviceBatteriesConfig { Density = (ItemDensity)9 };
         Assert.Single(broken.Repair());
         Assert.Equal(ItemDensity.Regular, broken.Density);
+    }
+
+    [Fact]
+    public void S22711_WR193_the_owners_list_types_come_first_and_a_new_list_is_columns()
+    {
+        IItemListLayout config = new DeviceBatteriesConfig();
+        Assert.Equal([ItemStyle.Columns, ItemStyle.Standing, ItemStyle.Cells, ItemStyle.Table, ItemStyle.Lines, ItemStyle.List, ItemStyle.RowList, ItemStyle.Grid], config.Kinds.Select(k => (ItemStyle)k.Value));
+        Assert.Equal(ItemStyle.Columns, config.Arrangement);
     }
 }

@@ -1,5 +1,5 @@
 {
-  "$englishOnly": ["networkAdapters.row.idle", "networkAdapters.row.link", "networkAdapters.row.inUse", "networkAdapters.row.session", "networkAdapters.col.adapter", "networkAdapters.col.received", "networkAdapters.col.sent", "networkAdapters.graph.shows", "networkAdapters.graph.down", "networkAdapters.graph.up", "networkAdapters.label", "networkAdapters.desc"],
+  "$englishOnly": ["networkAdapters.row.idle", "networkAdapters.row.link", "networkAdapters.row.inUse", "networkAdapters.row.session", "networkAdapters.col.adapter", "networkAdapters.col.received", "networkAdapters.col.sent", "networkAdapters.label", "networkAdapters.desc"],
   "networkAdapters.row.idle": "Idle",
   "networkAdapters.row.link": "{speed} link",
   "networkAdapters.row.inUse": "{percent} in use",
@@ -7,9 +7,6 @@
   "networkAdapters.col.adapter": "Adapter",
   "networkAdapters.col.received": "Received",
   "networkAdapters.col.sent": "Sent",
-  "networkAdapters.graph.shows": "{name}, last minute",
-  "networkAdapters.graph.down": "↓",
-  "networkAdapters.graph.up": "↑",
   "networkAdapters.label": "Network adapters",
   "networkAdapters.desc": "Each adapter's rate, address and link speed"
 }
