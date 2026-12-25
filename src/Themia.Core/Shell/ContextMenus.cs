@@ -231,6 +231,14 @@ public static class CardGestures
     public static bool Travelled(double dx, double dy) => Widgets.PressGesture.Travelled(dx, dy);
 
     /// <summary>
+    /// [S-23754] Whether a press in edit mode has become a move or a resize: half a grid cell on either axis, the first distance at
+    /// which anything lands elsewhere ([S-06]). Under it nothing moves, so it is a click however unsteady the hand; at
+    /// <see cref="DragThreshold"/> such a click selected and opened nothing.
+    /// </summary>
+    public static bool MovesInEdit(double dx, double dy)
+        => Math.Abs(dx) >= Geometry.GridGeometry.CellDip / 2 || Math.Abs(dy) >= Geometry.GridGeometry.CellDip / 2;
+
+    /// <summary>
     /// [S-1751] Whether the widget's own content (header and view) takes pointer input. In edit mode
     /// it does not: a press, right-click or hover is the card's (select, drag, the card menu), never
     /// a row's, a button's or an item menu's.

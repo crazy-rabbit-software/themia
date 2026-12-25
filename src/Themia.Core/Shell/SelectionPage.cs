@@ -107,7 +107,7 @@ public static class SelectionPage
     /// [S-2343] Whether the open page stands: it is about the selection it was opened for (<paramref name="openedFor"/>) and never follows to
     /// another (owner, 2026-12-25: a click selects, a second one opens the settings), nor stands with nothing selected here
     /// (<paramref name="shows"/>). Nothing opens it but the entry, a click on the widget selected already
-    /// (<see cref="SettingsClicks"/>), Enter and the commands that ask for it.
+    /// (<see cref="WidgetSelection.FlipsSettings"/>), Enter and the commands that ask for it.
     /// </summary>
     public static bool Stands(string? openedFor, string selection, bool shows)
         => shows && string.Equals(openedFor, selection, StringComparison.Ordinal);

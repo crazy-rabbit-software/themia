@@ -1,4 +1,5 @@
 using Themia.Core.Geometry;
+using Themia.Core.Model;
 using Themia.Core.Shell;
 using Xunit;
 
@@ -80,27 +81,40 @@ public sealed class EditChromeTests
     }
 
     [Fact]
-    public void S23590_the_first_click_selects_and_each_one_after_flips_the_settings()
+    public void S23590_S23753_the_first_click_selects_and_every_one_after_flips_the_settings_however_quick()
     {
-        var clicks = new SettingsClicks();
-        Assert.False(clicks.Flips("clock", selectedAlone: false, atMs: 0, doubleClickMs: 500));
-        Assert.True(clicks.Flips("clock", selectedAlone: true, atMs: 2_000, doubleClickMs: 500));
-        Assert.True(clicks.Flips("clock", selectedAlone: true, atMs: 4_000, doubleClickMs: 500));
+        var view = ViewState.Create("view");
+        var (selection, open) = (new WidgetSelection(), false);
+
+        // A click as the card and the surface go through it: what the press selects closes another widget's settings.
+        bool Click(string id)
+        {
+            var kept = !selection.Press(view, id);
+            open &= kept;
+            if (kept)
+            {
+                open ^= selection.FlipsSettings(view, id);
+                selection.Click(view, id);
+            }
+
+            return open;
+        }
+
+        // Owner, 2026-12-25: "i have to click twice for it to toggle": the click soon after one that flipped them did nothing.
+        Assert.Equal([false, true, false, true, false, true], Enumerable.Range(0, 6).Select(_ => Click("clock")));
+
+        // Another widget starts over, and one of several is narrowed to first.
+        Assert.Equal([false, true], [Click("notes"), Click("notes")]);
+        selection.Replace(view.Id, ["clock", "notes"]);
+        open = false;
+        Assert.Equal([false, true], [Click("clock"), Click("clock")]);
     }
 
-    [Fact]
-    public void S23591_a_double_click_flips_once()
-    {
-        var clicks = new SettingsClicks();
-
-        // On a selected widget: its second click does not undo the first; a click after the double-click's time does.
-        Assert.True(clicks.Flips("clock", selectedAlone: true, atMs: 1_000, doubleClickMs: 500));
-        Assert.False(clicks.Flips("clock", selectedAlone: true, atMs: 1_200, doubleClickMs: 500));
-        Assert.True(clicks.Flips("clock", selectedAlone: true, atMs: 1_600, doubleClickMs: 500));
-
-        // On another one: selected by the first click, opened by the second, a third changes nothing.
-        Assert.False(clicks.Flips("notes", selectedAlone: false, atMs: 1_700, doubleClickMs: 500));
-        Assert.True(clicks.Flips("notes", selectedAlone: true, atMs: 1_800, doubleClickMs: 500));
-        Assert.False(clicks.Flips("notes", selectedAlone: true, atMs: 1_900, doubleClickMs: 500));
-    }
+    [Theory]
+    [InlineData(0, 0, false)]
+    [InlineData(4.9, -4.9, false)]
+    [InlineData(5, 0, true)]
+    [InlineData(0, -5, true)]
+    public void S23754_a_press_in_edit_mode_is_a_move_from_half_a_cell_on(double dx, double dy, bool moves)
+        => Assert.Equal(moves, CardGestures.MovesInEdit(dx, dy));
 }

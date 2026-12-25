@@ -124,6 +124,12 @@ public sealed class WidgetSelection
     }
 
     /// <summary>
+    /// [S-23590] [S-23753] Whether a click on <paramref name="id"/> flips its settings (open where they are closed, closed where they
+    /// are open): it is the one widget selected, whenever the last click was. Asked before the press selects.
+    /// </summary>
+    public bool FlipsSettings(ViewState view, string id) => Keeps(view, id) && Count == 1;
+
+    /// <summary>
     /// [S-1593] A click (released without moving) on a widget whose press kept the selection: the selection
     /// narrows to that widget. Returns whether anything changed.
     /// </summary>

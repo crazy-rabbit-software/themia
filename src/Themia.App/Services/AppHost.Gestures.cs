@@ -58,12 +58,17 @@ internal sealed partial class AppHost
     public bool DragsPlacement => _windows.Exists(w => w.DragsPlacement);
 
     /// <summary>[S-1593] Released without moving after a press that kept the selection: narrow to the widget.</summary>
-    public void ClickSelect(string widgetId)
+    /// <returns>[S-23590] Whether the click opens or closes the widget's settings: it was the one selected already.</returns>
+    public bool ClickSelect(string widgetId)
     {
-        if (Find(widgetId) is var (view, _))
+        if (Find(widgetId) is not var (view, _))
         {
-            ChangeSelection(Selection.Click(view, widgetId));
+            return false;
         }
+
+        var flips = Selection.FlipsSettings(view, widgetId);
+        ChangeSelection(Selection.Click(view, widgetId));
+        return flips;
     }
 
     /// <summary>[S-1583] Escape: nothing selected. False when nothing was selected.</summary>
