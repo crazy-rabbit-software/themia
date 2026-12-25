@@ -17,7 +17,7 @@ public enum LicenseTier
     Unrestricted = 2,
 }
 
-/// <summary>Why the tier is what it is — what settings › Themia Pro explains. [S-1064]</summary>
+/// <summary>Why the tier is what it is — what settings › Licence explains. [S-1064]</summary>
 public enum LicenseBasis
 {
     /// <summary>Run without package identity (F5, a loose publish folder). The Store is never asked.</summary>
@@ -225,7 +225,7 @@ public static class LicenseRules
         => productStoreId is { Length: 12 } id && id.All(c => c is (>= '0' and <= '9') or (>= 'A' and <= 'Z'));
 }
 
-/// <summary>How a Store purchase ended, as settings › Themia Pro reports it. [S-3572]</summary>
+/// <summary>How a Store purchase ended, as settings › Licence reports it. [S-3572]</summary>
 public enum PurchaseOutcome
 {
     Purchased,
@@ -284,7 +284,7 @@ public enum LicenseCacheState
 }
 
 /// <summary>
-/// [S-3570] settings › Themia Pro's words, kept here so every state has one and the tests can see it.
+/// [S-3570] settings › Licence's words, kept here so every state has one and the tests can see it.
 /// Each takes the language explicitly; the overloads without one use <see cref="Strings.Current"/>.
 /// </summary>
 public static class LicenseText
@@ -304,7 +304,7 @@ public static class LicenseText
     public static string Detail(Locale locale, LicenseStatus status) => status.Basis switch
     {
         LicenseBasis.DeveloperBuild => Strings.Get(locale, Str.Shell_License_DeveloperDetail),
-        LicenseBasis.StorePro => Strings.Get(locale, Str.Shell_License_ProDetail),
+        LicenseBasis.StorePro => Thanks(locale),
         LicenseBasis.OfflineGrace => status.GraceUntil is { } until
             ? Strings.Format(locale, Str.Shell_License_GraceUntil, ("date", LocaleFormat.Date(locale, until.ToLocalTime().DateTime, DateStyle.Medium)))
             : Strings.Get(locale, Str.Shell_License_GraceOpen),
@@ -314,6 +314,11 @@ public static class LicenseText
         _ => Strings.Format(locale, Str.Shell_License_FreeDetail,
             ("widgets", LicenseRules.FreeWidgetLimit), ("views", LicenseRules.FreeViewLimit)),
     };
+
+    /// <summary>[S-23622] The thank-you a copy with Pro says over its gauges.</summary>
+    public static string Thanks() => Thanks(Strings.Current);
+
+    public static string Thanks(Locale locale) => Strings.Get(locale, Str.Shell_License_ProDetail);
 
     public static string Purchase(PurchaseOutcome outcome) => Purchase(Strings.Current, outcome);
 
@@ -328,7 +333,7 @@ public static class LicenseText
         _ => Str.Shell_License_StoreMissing,
     });
 
-    /// <summary>Why a create was refused, for the notice and settings › Themia Pro, which it opens ([S-3573]).</summary>
+    /// <summary>Why a create was refused, for the notice and settings › Licence, which it opens ([S-3573]).</summary>
     public static string Refusal(LicenseUsage usage, int addWidgets, int addViews) => Refusal(Strings.Current, usage, addWidgets, addViews);
 
     public static string Refusal(Locale locale, LicenseUsage usage, int addWidgets, int addViews)

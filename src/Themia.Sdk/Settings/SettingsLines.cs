@@ -132,7 +132,11 @@ public sealed record SettingsTile(string Key, string Text, string About, string 
 public sealed record SettingsTiles(string Key, IReadOnlyList<SettingsTile> Tiles) : SettingsLine(Key);
 
 /// <summary>[S-3571] One gauge of <see cref="SettingsGauges"/>: what it counts, how much of it ("2 of 3"), and how far that fills it (0..1, more is full).</summary>
-public sealed record SettingsGauge(string Text, string Value, double Share);
+public sealed record SettingsGauge(string Text, string Value, double Share)
+{
+    /// <summary>[S-23621] There is no limit to count towards: full, its fill the moving rainbow.</summary>
+    public bool Unlimited { get; init; }
+}
 
 /// <summary>[S-3571] What is used of an allowance as gauges side by side, the system widgets' own shape; nothing on them is pressed.</summary>
 public sealed record SettingsGauges(string Key, IReadOnlyList<SettingsGauge> Gauges) : SettingsLine(Key);

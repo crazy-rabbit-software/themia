@@ -48,7 +48,7 @@ public interface ISettingsMenuHost
     /// <summary>[S-3550] The accounts and what is done with them; null where there is no account service (a failed start).</summary>
     IAccountsMenuHost? Accounts { get; }
 
-    /// <summary>[S-3570] The licence and the Store: the Themia Pro tab.</summary>
+    /// <summary>[S-3570] The licence and the Store: the Licence tab.</summary>
     ILicenceMenuHost Licence { get; }
 
     /// <summary>[S-3575] The settings file: the Data tab.</summary>
@@ -57,7 +57,7 @@ public interface ISettingsMenuHost
     /// <summary>[S-3580] The app itself: the About tab.</summary>
     IAboutMenuHost About { get; }
 
-    /// <summary>[S-3572] [S-3576] How what the lines of the Themia Pro and Data tabs started went, under each.</summary>
+    /// <summary>[S-3572] [S-3576] How what the lines of the Licence and Data tabs started went, under each.</summary>
     SettingsOutcomes Outcomes { get; }
 
     /// <summary>

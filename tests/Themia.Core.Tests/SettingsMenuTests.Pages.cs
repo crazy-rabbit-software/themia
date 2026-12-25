@@ -42,7 +42,7 @@ public sealed partial class SettingsMenuTests
         var page = SettingsPages.General(new FakeHost());
         IEnumerable<SettingsLine> On(string tab) => page.Sections.Where(s => page.Tabs.Single(t => t.Key == tab).Sections.Contains(s.Key)).SelectMany(s => s.Lines);
 
-        Assert.Equal(["General", "Themia Pro", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
+        Assert.Equal(["General", "Licence", "Data", "Versions", "About"], page.Tabs.Select(t => t.Title));
         Assert.Equal([SettingsMenu.Keys.General, SettingsMenu.Keys.DesktopHeading, SettingsMenu.Keys.Formats], page.Tabs[0].Sections);
         Assert.Equal(
             ["startup", "language/display", "gameMode", "desktopIconSize", "desktopIconLayout", "language/clock", "language/weekStart", "language/temperature"],

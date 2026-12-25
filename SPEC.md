@@ -2591,7 +2591,7 @@ cards), `Settings/NumberEntry.cs`, `Shell/EditBarLayout.cs`, `Shell/SelectionPag
 - **[S-20646]** **A greyed section stands open with every line greyed** (`SettingsPages.Sectioned`), each saying its own reason, else the
   section's.
 - **[S-20310]** **The General page is five tabs** (owner, 2026-12-22, WR-131: "the general settings should get tabs as well and
-  expand the individual sections more then"): **General** ([S-2315]), **Themia Pro** ([S-3570]), **Data**
+  expand the individual sections more then"): **General** ([S-2315]), **Licence** ([S-3570], [S-23620]), **Data**
   (the settings file, [S-3575], then Uninstall Themia, [S-3582]), **Versions** ([S-20314]) and **About** ([S-3580]). A tab of one
   subject shows its rows directly; the General and Data tabs head their groups; nothing is folded away but the versions
   before this one. The strip fits the flyout's 580.
@@ -4203,7 +4203,7 @@ mechanism), `Shell/DesktopWindow.SettingsMenu.cs`, `Services/AppHost.SettingsMen
   ([S-1744]: the General, Views and Display pages on that display); starting Themia again by hand
   ([S-66]: the General page at its top on the main display); a widget's way to its accounts ([S-3558]:
   the Accounts page, or Add account while there is none), a widget's Manage accounts link ([S-3749]) and a
-  refusal's See plans ([S-3573]: Themia Pro). Nothing opens a settings window:
+  refusal's See plans ([S-3573]: Licence). Nothing opens a settings window:
   there is none ([S-3585]). `DesktopWindow.RequestSettings(key)` opens the page that holds the row
   `key` at it (`SettingsPages.PathTo`), as clicks would; `OpenPage(page, path)` opens any page.
 - **[S-3536]** The localisation choices, on the General tab ([S-2315]; the settings window's Language & region page,
@@ -4495,7 +4495,7 @@ every field without the keyboard leaving it; a
 widget's Manage accounts, "Open Accounts settings" and Set up opening ⚙ › Accounts on that display
 from outside edit mode; two displays with ⚙ open.
 
-### The edit bar's Themia Pro, Data and About (SETTINGS-ABOUT)
+### The edit bar's Licence, Data and About (SETTINGS-ABOUT)
 
 The settings window's last pages, License and About, moved into ⚙ (user request 2026-10-25, step 4
 of the move of [S-3520]), after Karpo's ⚙ › Karpo Pro, Back up and reset and About Karpo
@@ -4508,12 +4508,30 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
 (`RequestSettings`, this display's window as the dialogs' owner), `Shell/Menu/MenuPictures.cs`,
 `Shell/Gallery/EditBarRender.About.cs`. Tests `SettingsMenuTests` (`S357x_`, `S358x_`).
 
-- **[S-3570]** **Themia Pro**, a tab of the General page ([S-20310]), named so in every language: what this
+- **[S-3570]** **Licence** ([S-23620]), a tab of the General page ([S-20310]): what this
   copy is and why, for every basis the Store's build can have ([S-1064]: Checking, Themia Free, Themia Pro,
   the offline grace with its date, the Store unreachable), as a reading with its glyph (the
   certificate on the free tier, Themia's mark otherwise) and a note with the why (`LicenseText`).
-  On the free tier, the allowance ([S-3571]); then,
+  Then what it holds, as gauges ([S-3571], [S-23621]); then,
   under a divider, the Store's lines ([S-3572]).
+- **[S-23620]** **The tab is called "Licence"**, for everybody, Free or Pro (owner, 2026-12-25: "the Themia Pro tab (lets rename it into
+  licence)"). The product keeps its name, Themia Pro: the status row, Upgrade's row, the Store's words. Tests `SettingsMenuTests.S23620_`.
+- **[S-23621]** **With Pro the gauges stay, of no limit** (owner, 2026-12-25: "it should still show the gauges but with unlimited widgets, (the
+  gauge contents should be animated as a rainbow or something)"): the two gauges of [S-3571] in the same place, each its count and
+  "Unlimited" ("12 · Unlimited"), full, its fill a rainbow of seven soft hues of one lightness (`ShellColours.Rainbow`, the same in both
+  themes) that passes along it once in 14 s without a seam (`SettingsGauge.Unlimited`, `UsageGauges`). It moves only while the tab stands
+  open; with Windows' animation effects off, and in a render, it stands still. Tests `SettingsMenuTests.S23621_`.
+- **[S-23622]** **The thank-you** (owner, 2026-12-25: "there should be a thank you note"): under "Themia Pro", over the gauges: "Thank you for
+  supporting Themia. You help us keep making it better." In the offline grace it follows what the grace says. Tests `S23622_`.
+- **[S-23623]** **Confetti as the tab opens with Pro** (owner, 2026-12-25: "confetti as animation when clicking into it"): one burst over the
+  flyout's panel (`ConfettiOverlay`, small rectangles in the rainbow's hues moved by the compositor), as a copy with Pro comes into sight on
+  the page: the tab chosen, a link that lands there, or Pro turned on while the tab shows Free. The tab left and chosen again throws it
+  again, the page drawn again does not (`ConfettiCue`). It takes no press, stays inside the panel, and goes as it ends or with the
+  flyout. None with Windows' animation effects off. A development build shows both states ([S-20670]), so it throws it too.
+  `--render editbar --only general` poses moments of it (`-pro-confetti-<ms>`) and drives a real one: "confetti check PASS" or "FAIL".
+- **[S-23624]** **The burst is a rule** (`Confetti`, Core): 84 pieces for a seed, half from below each lower corner, all thrown within 160 ms and
+  gone after 2.2 s; each slows in the air, then sinks as it turns over, never past the panel's sides or its top, and fades in the last
+  third. Tests `ConfettiTests`.
 - **[S-20670]** **Both states in a development build** (owner, 2026-12-23, WR-166: "for development show the non pro tab and pro
   tab contents as well. underneath each other"): a build without a package ([S-1064]'s developer build, so also the published
   one he runs) has one quiet line, "Shown in development builds only: this tab without Pro and with it.", then under
@@ -4525,7 +4543,7 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
 - **[S-3571]** Under the words of Themia Free, in their card, what is used of the allowance as two gauges side by side (owner,
   2026-12-25: "two gauges (side by side) that show the number or views and number of widgets"): **Views** "2 of 3" and **Widgets**
   "12 of 20" (every view's), in the language's numbers over the system widgets' gauge, drawn in the page's own colours; one that is
-  full is in the caution colour (`SettingsGauges`, `UsageGauges`). Pro has none.
+  full is in the caution colour (`SettingsGauges`, `UsageGauges`). With Pro they are of no limit ([S-23621]).
 - **[S-3572]** Where Pro is not had, **Upgrade** with the Store's price once it has said it
   ("Upgrade · CHF 19.00"; asked the first time ⚙ opens, again later while it has not answered), a button at the end of a
   row that says "Themia Pro"; greyed, the row saying "not on sale yet", while the add-on's id is the placeholder
@@ -4536,10 +4554,10 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   line with a ring; then how it ended (`LicenseText.Purchase`, in the critical colour where it
   failed; Restore: what this copy is now). The menu stays open at that level throughout.
 - **[S-3573]** A refusal that opened the menu (the free-limit notice's **See plans**, [S-1065]):
-  edit mode, ⚙ open at Themia Pro on the display the notice was clicked on, and on top, while the
+  edit mode, ⚙ open at Licence on the display the notice was clicked on, and on top, while the
   free limits apply, "Free limit reached" with the warning glyph and the refusal under it. It is
   said until the last settings menu closes, then never again.
-- **[S-3574]** *(Retired 2026-12-22: Themia Pro is a tab, [S-20310], and has no line that says the tier at its end; its status
+- **[S-3574]** *(Retired 2026-12-22: the licence is a tab, [S-20310], and has no line that says the tier at its end; its status
   row says it, [S-3570].)*
 - **[S-3575]** The **Data** tab's first section ([S-20310]), the settings file: **Export settings** ([S-494]), **Import
   settings** ([S-495]..[S-498]) and **Open config file** with the file's path under it ([S-3578]), each a card with its button
@@ -4550,7 +4568,7 @@ under a line); App `Services/Licensing/LicenceMenu.cs`, `Services/SettingsBackup
   (Export, Import, Reset) are greyed. ⚙ stays open at the Data tab, and how it went stands under
   the line: "Saved as <file>", "Settings imported. The ones you had are kept as <backup>", what was
   refused (in the critical colour); a cancelled dialog says nothing. What stands under the lines of
-  Themia Pro and Data is one for the app (`SettingsOutcomes`, every display's ⚙ says the
+  Licence and Data is one for the app (`SettingsOutcomes`, every display's ⚙ says the
   same) and goes when the last settings menu closes, but what is still out, which says so again
   when ⚙ opens.
 - **[S-3577]** An import's file, once read ([S-495]), is asked about in Windows' own dialog over the page's window before anything changes
@@ -11892,7 +11910,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
 - **[S-1065]** Free tier: every widget type, at most **20 widgets** (all views) and **3 views** (owner, 2026-12-25: "views should be raised to 3 for free users"; the
   original allowed 10 widgets; raised so the first-run seed, [S-893], leaves room to add). Gates at every create: placement start and landing, paste (net of a cut's original;
   a selection pastes whole or not at all), duplicate and new view. A newly seen display creates nothing ([S-1705]), so it needs no gate. A refusal creates nothing and says why in a notice ([S-881]) whose "See plans"
-  opens ⚙ › Themia Pro on that display, which says it once on top ([S-3573]). Nothing
+  opens ⚙ › Licence on that display, which says it once on top ([S-3573]). Nothing
   is ever deleted or hidden for being over the limit; moving, editing and deleting are never gated.
   Import is a replacement, not a create, and is not gated.
 - **[S-22971]** **A new view may start filled** (owner, 2026-12-25: "when adding a view there should be a few views that you can choose from that are
@@ -11913,7 +11931,7 @@ installer). Release steps and the manual sideload test: `docs/STORE.md`.
   more than 10 minutes in the future gives none.
 - **[S-1067]** Add-on ownership: an active licence whose SKU id is `<productId>/<sku>`. A product id
   that is not 12 upper-case letters/digits (the placeholder) is never owned and is not offered.
-- **[S-1068]** *(Retired by [S-3570]..[S-3574]: the License page is ⚙ › Themia Pro; its
+- **[S-1068]** *(Retired by [S-3570]..[S-3574]: the License page is ⚙ › Licence; its
   `--settings-png License --license …` render is `--render editbar`'s `-pro-*` pictures, [S-3583].)*
 - **[S-1069]** The grace record is `%LOCALAPPDATA%\Themia\license.dat`, `themia-license:v1:<unix
   seconds>` sealed with DPAPI (current user), written atomically on "owned", deleted on "not owned",

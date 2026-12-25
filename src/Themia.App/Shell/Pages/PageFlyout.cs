@@ -85,6 +85,7 @@ internal sealed partial class PageFlyout : Grid
             }
         }), handledEventsToo: true);
         page.BringIntoView += Reveal;
+        page.Celebrated += Celebrate;
 
         // [S-2347] The user's own scrolling takes over from a glide.
         _scroll.AddHandler(PointerWheelChangedEvent, new PointerEventHandler((_, _) => UserScrolls()), handledEventsToo: true);
@@ -94,7 +95,65 @@ internal sealed partial class PageFlyout : Grid
             StopGlide();
             _pending = null;
             _scroll.LayoutUpdated -= OnSettled;
+            EndConfetti();
         };
+    }
+
+    /// <summary>[S-23623] The confetti falling over the panel; null while none does.</summary>
+    private ConfettiOverlay? _confetti;
+
+    /// <summary>[S-23623] Whether confetti is falling now.</summary>
+    internal bool Celebrating => _confetti is not null;
+
+    /// <summary>
+    /// [S-23623] One burst of confetti over the panel, once the page it is for is laid out and hung at its height; none
+    /// while Windows' animation effects are off. It goes as it ends or with the flyout.
+    /// </summary>
+    private void Celebrate()
+    {
+        if (Glides && !DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, StartConfetti))
+        {
+            Core.Diagnostics.Log.Debug("pages", "no confetti: the dispatcher is shutting down");
+        }
+    }
+
+    private void StartConfetti()
+    {
+        try
+        {
+            if (!IsLoaded)
+            {
+                return;
+            }
+
+            UpdateLayout();
+            ShowConfetti().Play(EndConfetti);
+        }
+        catch (Exception ex)
+        {
+            // A dispatcher callback, and only a flourish: the page is whole without it.
+            EndConfetti();
+            Core.Diagnostics.Log.Error("pages", "the confetti could not be thrown", ex);
+        }
+    }
+
+    /// <summary>[S-23623] A burst's pieces over the panel (never the beak), in the place of the one before; still until played or posed.</summary>
+    internal ConfettiOverlay ShowConfetti()
+    {
+        EndConfetti();
+        _confetti = new ConfettiOverlay(_spot.Width, _spot.Height) { Margin = new Thickness(0, F.BeakHeight, 0, 0) };
+        Children.Add(_confetti);
+        return _confetti;
+    }
+
+    private void EndConfetti()
+    {
+        if (_confetti is { } confetti)
+        {
+            _confetti = null;
+            confetti.Stop();
+            Children.Remove(confetti);
+        }
     }
 
     /// <summary>[S-2347] The opened item waiting for the page and the flyout to settle at their new sizes.</summary>
@@ -189,7 +248,7 @@ internal sealed partial class PageFlyout : Grid
         }
     }
 
-    /// <summary>[S-2347] Whether the page glides (Windows' animation effects on); a render's flyout jumps.</summary>
+    /// <summary>[S-2347] [S-23621] Whether the page moves: glides, its rainbow, its confetti (Windows' animation effects on); a render's stands still.</summary>
     public bool Glides { get; init; } = Motion.SystemMotion.AnimationsEnabled;
 
     private Microsoft.UI.Dispatching.DispatcherQueueTimer NewGlide()

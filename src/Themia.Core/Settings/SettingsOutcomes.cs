@@ -8,7 +8,7 @@ namespace Themia.Core.Settings;
 public sealed record MenuOutcome(string Text, bool Busy = false, bool Failed = false);
 
 /// <summary>
-/// [S-3572] [S-3576] What stands under the lines of the Themia Pro and Data tabs, by the
+/// [S-3572] [S-3576] What stands under the lines of the Licence and Data tabs, by the
 /// line's key: one for the app, so every display's menu says the same. Kept while a settings menu
 /// is open; emptied when the last one closes (<see cref="Clear"/>), so the settings opened again says nothing
 /// of what was done before, as Karpo's does.

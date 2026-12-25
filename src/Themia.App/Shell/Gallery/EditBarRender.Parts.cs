@@ -123,9 +123,9 @@ internal static partial class EditBarRender
     /// [S-2325] A page's flyout on <paramref name="canvas"/>, hung from the entry of <paramref name="page"/>
     /// (null: the selection's) on <paramref name="bar"/>, inside <paramref name="area"/>, as the surface hangs it.
     /// </summary>
-    internal static PageFlyout HangFlyout(Canvas canvas, PageView view, EditBar bar, DipRect barRect, SettingsPageId? page, DipRect area)
+    internal static PageFlyout HangFlyout(Canvas canvas, PageView view, EditBar bar, DipRect barRect, SettingsPageId? page, DipRect area, bool moves = false)
     {
-        var flyout = new PageFlyout(view);
+        var flyout = new PageFlyout(view) { Glides = moves };
         canvas.Children.Add(flyout);
         canvas.UpdateLayout();
         var entry = bar.EntryBox(page, canvas) ?? barRect;

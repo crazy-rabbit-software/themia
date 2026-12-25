@@ -108,6 +108,9 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>[S-2361] What <see cref="Picker"/> builds, as a key (a font picker over the font it holds).</summary>
     public string? PickerKey { get; init; }
 
+    /// <summary>[S-23623] It shows a copy with Pro: confetti falls as it comes into sight.</summary>
+    public bool Celebrates { get; init; }
+
     /// <summary>A lookup that asks (a place): its box, its answers.</summary>
     public SettingsSearch? Search { get; init; }
 

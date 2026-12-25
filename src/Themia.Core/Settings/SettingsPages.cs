@@ -86,7 +86,7 @@ public static class SettingsPages
 
     /// <summary>
     /// [S-2315] [S-20310] General, in tabs (owner, 2026-12-22, WR-131): <b>General</b> (the app itself, then the desktop's icons and
-    /// the formats under their headings), <b>Themia Pro</b>, <b>Data</b> (the settings file, then the
+    /// the formats under their headings), <b>Licence</b>, <b>Data</b> (the settings file, then the
     /// uninstall), <b>Versions</b> and <b>About</b>. Every section stands open on its tab. Motion is the Appearance's ([S-2316]).
     /// </summary>
     public static SettingsPage General(ISettingsMenuHost host)

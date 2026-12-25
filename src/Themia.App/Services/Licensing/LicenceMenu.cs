@@ -6,7 +6,7 @@ using Themia.Core.Settings;
 namespace Themia.App.Services.Licensing;
 
 /// <summary>
-/// [S-3570]..[S-3573] What settings › Themia Pro does, over the one licence service: the License page's
+/// [S-3570]..[S-3573] What settings › Licence does, over the one licence service: the License page's
 /// flows, run from the menu's lines, the same on every display. The price is asked of the Store the
 /// first time a settings menu opens (once known, kept); the refusal that opened the menu is said
 /// until the last menu closes; the purchase and the asking again say how they went under their lines.
