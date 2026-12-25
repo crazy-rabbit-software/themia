@@ -612,6 +612,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
         {
             _fontScope.ClearValue(ContentPresenter.FontFamilyProperty);
         }
+
+        // [S-23545] What a view draws with values, not with the design's brushes.
+        (_view as IWidgetLookAware)?.ApplyLook(DesignApplier.ContentFont);
     }
 
     /// <summary>[S-6563] What this card's background paints: its own choice (or one previewed, [S-3731]), or the app-wide one for Default.
