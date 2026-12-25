@@ -309,7 +309,7 @@ internal sealed partial class DesktopWindow
     private bool _ghostGrid;
 
     /// <summary>[S-23581] A placement here lands where the pointer lets go (dragged off the gallery or its Not on view tab), not on a click.</summary>
-    internal bool DragsPlacement => _galleryDragging || _unplacedDrag;
+    internal bool DragsPlacement => (_galleryDragging && _galleryHeld) || _unplacedDrag;
 
 #if DEBUG
     /// <summary>Debug renders: the change under way drawn <paramref name="ms"/> in and held there; <see cref="FinishChromeForCheck"/> ends it.</summary>
