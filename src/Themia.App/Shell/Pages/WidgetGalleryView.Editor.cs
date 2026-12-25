@@ -1,4 +1,4 @@
-#if DEBUG
+#if GALLERY_EDITOR
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -24,7 +24,7 @@ namespace Themia.App.Shell;
 
 /// <summary>
 /// [S-16745] The owner's editor of the gallery's tabs (owner, 2026-11-23: "for the widget gallery i want to have an editor ...
-/// this should only be for me to be able to edit the widget gallery"; asked where: "In the gallery"), in Debug builds alone:
+/// this should only be for me to be able to edit the widget gallery"; asked where: "In the gallery"), in Debug builds and the owner's own alone ([S-24000]):
 /// this file is compiled only there, so the Store's app has no trace of it. "Edit gallery" in the head turns it on for the
 /// tab shown: every column its outline and its tools (its width in blocks set exactly, a section added, the column removed),
 /// its right edge dragged to make it whole blocks wider or narrower ([S-17163]), every section its title box and its tools (up, down, a widget added from every
