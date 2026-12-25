@@ -1,11 +1,12 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using Themia.App.Interop;
+using Themia.Core.Shell;
 
 namespace Themia.App.Shell;
 
 /// <summary>
-/// Desktop integration on the surface's side: being suspended while a full-screen app has the screen
+/// Desktop integration on the surface's side: being paused while a full-screen app covers its display
 /// ([S-928]), and cleaning up after a click the way a click on an ordinary window would ([S-938]).
 /// </summary>
 internal sealed partial class DesktopWindow
@@ -16,8 +17,11 @@ internal sealed partial class DesktopWindow
     /// <summary>Whether game mode currently holds this surface hidden.</summary>
     public bool IsSuspended => _suspended;
 
+    /// <summary>[S-23641] Whether a widget here counts time the user started, so it runs on while the surface is paused.</summary>
+    public bool KeepsTime => _cards.Exists(static card => card.KeepsTime);
+
     /// <summary>
-    /// [S-928] Take every widget down and hide the window.
+    /// [S-928] Take every widget down and hide the window, <paramref name="why"/> for the log ([S-20083]).
     /// <para>
     /// Detaching, not just hiding, is what makes the suspension complete: every widget unsubscribes
     /// from its ticker, its sampler, its network feed and its watcher on detach, so nothing a widget
@@ -25,8 +29,11 @@ internal sealed partial class DesktopWindow
     /// A hidden window is also not composited. The window itself stays, so resuming costs no window
     /// creation and keeps the surface's place in the display plan.
     /// </para>
+    /// <para>
+    /// [S-23641] A timer the user has running alone stays, unseen, or the pause would end it without a sound.
+    /// </para>
     /// </summary>
-    public void Suspend()
+    public void Suspend(string why)
     {
         if (_closed || _suspended)
         {
@@ -34,6 +41,7 @@ internal sealed partial class DesktopWindow
         }
 
         _suspended = true;
+        PauseLog.Shared.Began(PauseReason.FullScreen, $"{_monitor.GdiName}: {why}", _monitor.GdiName);
 
         // [S-1017] A show in flight ends with every card at rest before the cards go.
         _show?.Stop();
@@ -42,13 +50,12 @@ internal sealed partial class DesktopWindow
         _host.KeyboardEndOn(this);
 
         DropBuild();
-        foreach (var card in _cards)
+        foreach (var card in _cards.Where(static card => !card.KeepsTime).ToList())
         {
             card.Detach();
             _widgetLayer.Children.Remove(card);
+            _cards.Remove(card);
         }
-
-        _cards.Clear();
 
         // Out of the z-order controller's hands while hidden: its cloak repair shows any cloaked
         // surface it manages, and a full-screen game is exactly what cloaks windows.
@@ -60,18 +67,28 @@ internal sealed partial class DesktopWindow
     /// [S-929] Show the window again and rebuild its widgets from the state. Each widget subscribes
     /// afresh and fires at once, so nothing shows what it knew before the game.
     /// </summary>
-    public void Resume()
+    public void Resume(string why)
     {
         if (_closed || !_suspended)
         {
             return;
         }
 
-        _suspended = false;
+        EndPause(why);
         DesktopZOrder.Track(_hwnd);
 
         // Shows without activation, reconciles the z-order and lays the cards out from the state.
         ShowSurface();
+    }
+
+    /// <summary>[S-20083] The pause is over, or its surface closes under it: said once in the log.</summary>
+    private void EndPause(string why)
+    {
+        if (_suspended)
+        {
+            _suspended = false;
+            PauseLog.Shared.Ended(PauseReason.FullScreen, $"{_monitor.GdiName}: {why}", _monitor.GdiName);
+        }
     }
 
     /// <summary>

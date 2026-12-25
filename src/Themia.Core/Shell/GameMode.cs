@@ -1,8 +1,10 @@
+using Themia.Core.Geometry;
+
 namespace Themia.Core.Shell;
 
 /// <summary>
-/// What Windows says about the user's attention: its <c>QUERY_USER_NOTIFICATION_STATE</c>, the same
-/// signal it uses to hold back its own notifications. The numbers are the Win32 values, so the
+/// What Windows says about the user's attention: its <c>QUERY_USER_NOTIFICATION_STATE</c>, asked for its
+/// presentation settings alone ([S-925]). The numbers are the Win32 values, so the
 /// interop layer casts straight into this.
 /// </summary>
 public enum UserNotificationState
@@ -32,85 +34,110 @@ public enum UserNotificationState
     App = 7,
 }
 
-/// <summary>Who owns the foreground, as far as game mode cares.</summary>
-public enum ForegroundKind
+/// <summary>[S-23640] One top-level window on screen, as game mode judges it.</summary>
+/// <param name="Rect">Where it is, in physical pixels.</param>
+public readonly record struct ScreenWindow(DeviceRect Rect)
 {
-    /// <summary>No foreground window at all — mid-switch, or the secure desktop is up.</summary>
-    None = 0,
+    /// <summary>Minimised, hidden, or cloaked (another virtual desktop's window, a suspended Store app): nobody sees it.</summary>
+    public bool Hidden { get; init; }
 
-    /// <summary>An ordinary application, which may or may not be full-screen.</summary>
-    Application = 1,
+    /// <summary>A window of this process: a surface (edit mode's spans its display), its flyouts, an editor.</summary>
+    public bool Own { get; init; }
 
-    /// <summary>A window of this process: a widget surface in edit mode, or the layout editor.</summary>
-    OwnWindow = 2,
+    /// <summary>The shell's own: Start, Search, Task View, Alt+Tab, the taskbar, the lock screen.</summary>
+    public bool Shell { get; init; }
 
-    /// <summary>The desktop itself (<c>Progman</c>, <c>WorkerW</c>, the icon view).</summary>
-    Desktop = 3,
+    /// <summary>The desktop itself (<c>Progman</c>, a <c>WorkerW</c>): raised over the apps by Show Desktop.</summary>
+    public bool DesktopLayer { get; init; }
 
-    /// <summary>A transient shell surface: Start, Search, Task View, the taskbar.</summary>
-    ShellSurface = 4,
+    /// <summary>A click-through, tool or never-active window: an overlay drawn over a display (a recorder's, a game bar's), no app.</summary>
+    public bool Overlay { get; init; }
+
+    /// <summary>Maximised with a title bar: it covers a display only where no taskbar holds a strip there, and is no full-screen app.</summary>
+    public bool MaximizedWithCaption { get; init; }
+
+    /// <summary>Whether it is an app's window the user sees.</summary>
+    public bool IsApp => !Hidden && !Own && !Shell && !DesktopLayer && !Overlay;
 }
 
 /// <summary>
-/// [S-920] Game mode's decision: should the widgets be suspended right now?
+/// [S-920] Game mode's decision, for one display: are its widgets paused right now?
 /// <para>
-/// A pure function of the shell's answer, who has the foreground and what is in effect now, kept out
-/// of the Win32 that gathers those signals so every rule can be tested. Every trigger — a foreground
-/// change, a window going full-screen in place, a display change, the switch being flipped — routes
-/// through <see cref="Decide"/>, so two triggers can never leave the desktop in two different states.
+/// [S-23640] Judged from the windows themselves, display by display: a full-screen app covers this display, so nobody
+/// can see its widgets. It was the shell's one answer about the window in front (<c>QUNS_BUSY</c>), for every display
+/// at once: a video on one display took the widgets off the other, and a click on the other display brought all of
+/// them back under the video. Pure, kept out of the Win32 that reads the windows, so every rule can be tested.
 /// </para>
 /// </summary>
 public static class GameMode
 {
-    /// <param name="enabled">The user's "pause widgets during full-screen apps" switch.</param>
-    /// <param name="state">What <c>SHQueryUserNotificationState</c> answered just now.</param>
-    /// <param name="foreground">Who owns the foreground just now.</param>
-    /// <param name="suspended">Whether the widgets are suspended now.</param>
-    /// <returns>Whether the widgets should be suspended.</returns>
-    public static bool Decide(bool enabled, UserNotificationState state, ForegroundKind foreground, bool suspended)
+    /// <param name="enabled">The user's "Pause during full-screen apps" switch. [S-921] Off means off, at once.</param>
+    /// <param name="presenting">[S-925] Windows' presentation settings are on: a promise about every display.</param>
+    /// <param name="covered">A full-screen app covers this display (<see cref="AppOver"/>).</param>
+    public static bool Paused(bool enabled, bool presenting, bool covered) => enabled && (presenting || covered);
+
+    /// <summary>
+    /// The full-screen app over <paramref name="display"/>, by its position in <paramref name="topDown"/>, or -1. It need
+    /// not be in front: a video on this display goes on covering it while the user works on another, and a window over the
+    /// video does not bring the widgets into sight ([S-924]). [S-926] The desktop raised over it (Show Desktop) does.
+    /// </summary>
+    /// <param name="topDown">The windows, the top one first.</param>
+    public static int AppOver(DeviceRect display, ReadOnlySpan<ScreenWindow> topDown)
     {
-        // [S-921] Off means off, at once: flipping the switch while a game runs brings the widgets back.
-        if (!enabled)
+        for (var i = 0; i < topDown.Length; i++)
         {
-            return false;
+            var window = topDown[i];
+            if (IsDesktopOver(window, display))
+            {
+                return -1;
+            }
+
+            if (window.IsApp && !window.MaximizedWithCaption && ZOrderPolicy.Covers(window.Rect, display))
+            {
+                return i;
+            }
         }
 
-        // [S-922] Never suspend under the user's own hand. A widget surface in edit mode spans its
-        // whole monitor and takes the foreground, which Windows reports as a full-screen app — the
-        // widgets would hide themselves the moment the user started arranging them.
-        if (foreground == ForegroundKind.OwnWindow)
-        {
-            return false;
-        }
-
-        // [S-923] Fail open. A shell that cannot be asked must never leave the desktop stuck empty.
-        if (state == UserNotificationState.Unknown)
-        {
-            return false;
-        }
-
-        // [S-924] Hold through the moments that say nothing about the game: Start, Search or the
-        // taskbar opened over it, the lock screen, a foreground switch in flight. Resuming there
-        // would rebuild every widget only to tear them down again a second later when the game
-        // takes the screen back — the churn game mode exists to avoid.
-        if (foreground is ForegroundKind.ShellSurface or ForegroundKind.None
-            || state == UserNotificationState.NotPresent)
-        {
-            return suspended;
-        }
-
-        // [S-925] Presentation settings are a promise about the whole machine, whatever is in front.
-        if (state == UserNotificationState.PresentationMode)
-        {
-            return true;
-        }
-
-        // [S-926] Otherwise only an application that has the screen counts: exclusive Direct3D, or
-        // any window covering its monitor (borderless games, full-screen video). The desktop is never
-        // "full-screen", and Show Desktop over a game is the user asking to see the widgets.
-        return foreground == ForegroundKind.Application
-            && state is UserNotificationState.Busy or UserNotificationState.RunningD3DFullScreen;
+        return -1;
     }
+
+    /// <summary>
+    /// [S-23642] The topmost app window on <paramref name="display"/>, or -1: the one that could become full screen where it
+    /// stands without coming to the front, so it is listened to beside the window in front.
+    /// </summary>
+    public static int FrontApp(DeviceRect display, ReadOnlySpan<ScreenWindow> topDown)
+    {
+        for (var i = 0; i < topDown.Length; i++)
+        {
+            if (IsDesktopOver(topDown[i], display))
+            {
+                return -1;
+            }
+
+            var rect = topDown[i].Rect;
+            if (topDown[i].IsApp && rect.X < display.Right && rect.Right > display.X && rect.Y < display.Bottom && rect.Bottom > display.Y)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+    private static bool IsDesktopOver(ScreenWindow window, DeviceRect display)
+        => window.DesktopLayer && !window.Hidden && ZOrderPolicy.Covers(window.Rect, display);
+
+    /// <summary>
+    /// [S-925] Whether presentation settings are on, from the shell's fresh answer. The lock screen and a screen saver
+    /// (<see cref="UserNotificationState.NotPresent"/>) hide the answer, so what held before holds; [S-923] an unread or
+    /// unknown one is no.
+    /// </summary>
+    public static bool Presenting(UserNotificationState state, bool before) => state switch
+    {
+        UserNotificationState.PresentationMode => true,
+        UserNotificationState.NotPresent => before,
+        _ => false,
+    };
 
     /// <summary>
     /// Map a raw <c>QUERY_USER_NOTIFICATION_STATE</c> into the closed set, so a value a future Windows

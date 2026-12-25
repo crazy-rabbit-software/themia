@@ -27,6 +27,8 @@ from the tests that pinned them under those numbers, which are the root's geomet
   is never persisted. The same widget on two monitors is two independent timers, which is also why only
   a running instance can sound the cue. What persists is the config: the phases, Repeat and
   the sound ([S-8112]), in the state file as every widget's config does.
+  While it runs it stays attached where a full-screen app pauses its display (`IWidgetKeepsTime`, [S-23641]), so its phases
+  go on and ring. Checked by `--check full-screen` ([S-23644]).
 - **[S-151]** At zero the next phase of the cycle loads in full, still running. One second remaining is
   the last second, not a spare one.
 - **[S-152]** The cue sounds on the flip alone and announces the phase being *entered*: ascending

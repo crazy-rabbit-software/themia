@@ -455,6 +455,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// <summary>The widget's own view, so the surface can ask what it takes (a drop, keys).</summary>
     public FrameworkElement View => _view;
 
+    /// <summary>[S-23641] Whether its widget counts time the user started, so it runs on while its display is paused.</summary>
+    public bool KeepsTime => _running && _view is IWidgetKeepsTime { KeepsTime: true };
+
     /// <summary>The rect the card is currently showing, which during a drag leads the persisted model.</summary>
     public FracRect LiveRect { get; private set; }
 

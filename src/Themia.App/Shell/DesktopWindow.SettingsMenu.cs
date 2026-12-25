@@ -124,7 +124,7 @@ internal sealed partial class DesktopWindow
         return link.Setting == OwnedSetting.Accounts && RequestAccounts();
     }
 
-    private void OnSuspendedForSettings(bool suspended) => SyncBarMenu();
+    private void OnSuspendedForSettings() => SyncBarMenu();
 
     /// <summary>
     /// [S-3524] What this display's settings menu reads and writes: the app's state and what Windows

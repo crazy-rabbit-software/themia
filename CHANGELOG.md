@@ -168,6 +168,9 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 - Night light no longer says "Blocked by Windows" on newer versions of Windows 11.
 - With Add widget open, a click on the selected widget's name in the bar opens its settings at once.
+- Pause during full-screen apps works for each screen on its own: a video or game pauses the widgets of the screen it covers, those on your other screens go on, and clicking on another screen no longer brings back the ones behind the video.
+- A full-screen app is noticed when it starts, ends, is minimised or leaves full screen, without another click. A maximized window does not count as one.
+- A running Pomodoro goes on and rings while its screen is paused.
 - Use my location answers at once: it says that it is finding your location, looks again when you switch it on after it found nothing, and works on several selected widgets that differ.
 - Renaming an icon on the desktop works when the same view is shown on two screens: the name box no longer closes by itself.
 - A click elsewhere while renaming keeps the new name instead of dropping it.

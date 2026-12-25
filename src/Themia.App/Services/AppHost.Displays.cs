@@ -33,8 +33,12 @@ internal sealed partial class AppHost
     internal void AdoptSurfaceForCheck(DesktopWindow window)
     {
         _windows.Add(window);
+        _standIns = true;
         ForgetMetrics();
     }
+
+    /// <summary>[S-23644] The surfaces are a check's: a display pass would close them for this PC's own displays, over the user's screen.</summary>
+    private bool _standIns;
 
     /// <summary>Debug checks only: the one undo history starts from the state as it is, without the desk ([S-884]): a check's undo steps it.</summary>
     internal void StartHistoryForCheck() => _writer.StartHistory();
@@ -164,6 +168,12 @@ internal sealed partial class AppHost
     private void RunQueuedDisplayPass()
     {
         _displayPassQueued = false;
+#if DEBUG
+        if (_standIns)
+        {
+            return;
+        }
+#endif
         if (!_disposed)
         {
             ReconcileDisplays();
@@ -288,6 +298,9 @@ internal sealed partial class AppHost
             window.EnsurePlacement();
             window.DisplaysPassed();
         }
+
+        // [S-928] Displays of other bounds, or others altogether: what covers each is judged again.
+        CheckGameMode();
 
         // [S-20080] A surface this pass closed no longer holds the start open.
         NoteSurfaces();

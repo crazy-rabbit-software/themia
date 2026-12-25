@@ -15,7 +15,7 @@ namespace Themia.App.Widgets;
 /// <summary>
 /// [S-21566] The Pomodoro on the timers' one frame: <see cref="PomodoroCard"/> says what it reads, <see cref="TimeFrameView"/> where it stands,
 /// </summary>
-internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware
+internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAware, IWidgetKeys, IWidgetSizeAware, IWidgetContextActions, IWidgetInset, IWidgetGroundAware, IWidgetKeepsTime
 {
     /// <summary>The frame keeps the insets itself: its title bar reaches the card's edges.</summary>
     public ContentInset Inset => ContentInset.None;
@@ -53,6 +53,9 @@ internal sealed partial class PomodoroView : Grid, IWidgetView, IWidgetSurfaceAw
         ApplyPhases();
         Load(PomodoroCycle.Fresh(_config));
     }
+
+    /// <summary>[S-23641] The countdown lives in this view ([S-150]): while it runs, a paused display keeps it.</summary>
+    public bool KeepsTime => _running;
 
     public void Bind(IWidgetSurface surface)
     {

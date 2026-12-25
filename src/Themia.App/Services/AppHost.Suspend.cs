@@ -2,21 +2,27 @@ using Microsoft.UI.Dispatching;
 using Themia.App.Interop;
 using Themia.App.Shell;
 using Themia.Core.Diagnostics;
+using Themia.Core.Geometry;
 using Themia.Core.Shell;
 using Themia.Core.Storage;
 
 namespace Themia.App.Services;
 
 /// <summary>
-/// [S-920..S-929] Game mode: while a full-screen game, video or presentation has the screen, the
-/// widgets are suspended — every surface hidden, every widget detached, the shared ticker paused —
-/// and when it is gone they come back, rebuilt from the state.
+/// [S-920..S-929] Game mode: while a full-screen game, video or presentation covers a display, that display's
+/// widgets are paused — its surface hidden, every widget detached — and when it is gone they come back, rebuilt
+/// from the state. With every display paused the shared ticker and the z-order controller rest too.
+/// <para>
+/// [S-23640] Each display by itself: widgets the user can still see beside a full-screen app go on running, and a
+/// click on another display changes nothing under the app.
+/// </para>
 /// <para>
 /// The point is resource conservation as much as getting out of the way: a desktop nobody can see
 /// should cost nothing. Detaching is what guarantees that, because every widget already stops its
 /// own timers, samplers and network feeds on detach; the shared services they used go idle with
-/// their last subscriber. What is deliberately <b>not</b> suspended is screen time ([S-459]): it is a
-/// recorder, not a display, and the game is exactly the time it exists to count.
+/// their last subscriber. What is deliberately <b>not</b> paused: screen time ([S-459]; it is a
+/// recorder, and the game is exactly the time it exists to count), the alarms ([S-4623], a service of their own) and
+/// a timer the user has running ([S-23641]).
 /// </para>
 /// </summary>
 internal sealed partial class AppHost
@@ -24,17 +30,20 @@ internal sealed partial class AppHost
     /// <summary>The event source, alive only while the switch is on.</summary>
     private FullscreenWatch? _fullscreenWatch;
 
-    /// <summary>Whether the widgets are suspended right now.</summary>
-    private bool _suspended;
+    /// <summary>[S-925] Windows' presentation settings, as last read.</summary>
+    private bool _presenting;
+
+    /// <summary>Every display is paused: the z-order controller rests.</summary>
+    private bool _allPaused;
 
     /// <summary>A check is already queued, so the next event need not queue another.</summary>
     private bool _gameModeCheckQueued;
 
-    /// <summary>Whether game mode has the widgets suspended right now — the settings menu's "Paused now".</summary>
-    public bool Suspended => _suspended;
+    /// <summary>Whether game mode holds a display's widgets right now — the General page's "Paused now".</summary>
+    public bool Suspended => _windows.Exists(static w => w.IsSuspended);
 
-    /// <summary>Raised on the UI thread when the widgets are suspended or resumed.</summary>
-    public event Action<bool>? SuspendedChanged;
+    /// <summary>Raised on the UI thread when a display's widgets are paused or resumed.</summary>
+    public event Action? SuspendedChanged;
 
     /// <summary>[S-921] Flip the game-mode switch. Applies at once: off while a game runs brings the widgets back.</summary>
     public void SetGameModeSuspend(bool enabled)
@@ -47,6 +56,10 @@ internal sealed partial class AppHost
     {
         // An import or a reset can change the switch too, and it arrives as a state change.
         StateChanged += OnGameModeState;
+
+        // What no window event tells of: windows can have come and gone behind the lock screen or in sleep.
+        _command.SessionUnlocked += RequestGameModeCheck;
+        _command.Resumed += RequestGameModeCheck;
         SyncGameModeWatch();
     }
 
@@ -55,6 +68,8 @@ internal sealed partial class AppHost
     private void StopGameMode()
     {
         StateChanged -= OnGameModeState;
+        _command.SessionUnlocked -= RequestGameModeCheck;
+        _command.Resumed -= RequestGameModeCheck;
         _fullscreenWatch?.Dispose();
         _fullscreenWatch = null;
     }
@@ -84,7 +99,7 @@ internal sealed partial class AppHost
 
             watch.Changed += RequestGameModeCheck;
             _fullscreenWatch = watch;
-            Log.Info(Scope, "game mode on: widgets pause while a full-screen app has the screen");
+            Log.Info(Scope, "game mode on: the widgets of a display pause while a full-screen app covers it");
         }
         else
         {
@@ -98,12 +113,12 @@ internal sealed partial class AppHost
 
     /// <summary>
     /// Something may have changed: check once, soon. Coalesced, not timed — one alt-tab produces a
-    /// foreground event and a shell notification, and the first queues a check at low priority behind
+    /// foreground event, z-order events and a shell notification, and the first queues a check at low priority behind
     /// the rest of the burst. Each check reads everything fresh, so a later event queues the next.
     /// </summary>
     private void RequestGameModeCheck()
     {
-        if (_disposed || _gameModeCheckQueued)
+        if (_disposed || _fullscreenWatch is null || _gameModeCheckQueued)
         {
             return;
         }
@@ -125,104 +140,169 @@ internal sealed partial class AppHost
         }
     }
 
-    /// <summary>[S-920] The one decision, from a fresh read of the shell, and the one place it is applied.</summary>
+    /// <summary>[S-920] The one decision for every display, from one fresh read of the windows, and the one place it is applied.</summary>
     private void CheckGameMode()
     {
-        var enabled = _fullscreenWatch is not null;
-        var attention = enabled ? UserNotification.Query() : UserNotificationState.Unknown;
-        var foreground = enabled ? UserNotification.Foreground() : ForegroundKind.None;
-        var next = GameMode.Decide(enabled, attention, foreground, _suspended);
+        var pauses = PausesNow(_windows);
+        var pausing = new List<(DesktopWindow Window, string Why)>();
+        var resuming = new List<DesktopWindow>();
+        for (var i = 0; i < pauses.Length; i++)
+        {
+            var window = _windows[i];
+            if (pauses[i] is { } why && !window.IsSuspended)
+            {
+                pausing.Add((window, why));
+            }
+            else if (pauses[i] is null && window.IsSuspended)
+            {
+                resuming.Add(window);
+            }
+        }
 
-        if (next == _suspended)
+        if (pausing.Count > 0)
+        {
+            // Edit mode on a hidden surface would hold a lease and a placement nobody can see.
+            SetEditMode(false);
+        }
+
+        if (resuming.Count > 0)
+        {
+            // [S-929] Awake before the first widget attaches.
+            WakeShared();
+        }
+
+        foreach (var (window, why) in pausing)
+        {
+            Step(window, () => window.Suspend(why), "pause");
+        }
+
+        var over = _fullscreenWatch is null ? "the switch is off" : "nothing full screen covers it any more";
+        foreach (var window in resuming)
+        {
+            Step(window, () => window.Resume(over), "resume");
+        }
+
+        RestShared();
+        if (pausing.Count == 0 && resuming.Count == 0)
         {
             return;
         }
 
-        // [S-20083] What was judged, once per pause: the shell's answer, and whose window was in front.
-        if (next)
+        NoteSurfaces();
+        if (pausing.Count > 0)
         {
-            PauseLog.Shared.Began(PauseReason.FullScreen, $"{attention}, {foreground}, {UserNotification.DescribeForeground()}");
-            SuspendWidgets();
+            // [S-3411] The cards have let go: decoded pictures nobody shows are memory a game wants.
+            _gallery.Trim();
         }
-        else
+
+        if (resuming.Count > 0)
         {
-            PauseLog.Shared.Ended(PauseReason.FullScreen, enabled ? $"{attention}, {foreground}, {UserNotification.DescribeForeground()}" : "the switch is off");
-            ResumeWidgets();
+            // [S-929] An exclusive full-screen game changes the display mode and back; a monitor may have been
+            // plugged in or out meanwhile. The display pass is idempotent, so asking costs nothing.
+            RequestDisplayPass();
         }
 
         try
         {
-            SuspendedChanged?.Invoke(next);
+            SuspendedChanged?.Invoke();
         }
         catch (Exception ex)
         {
-            Log.Error(Scope, "a suspend subscriber threw", ex);
+            Log.Error(Scope, "a subscriber to the pause threw", ex);
         }
     }
 
-    /// <summary>[S-928] Hide every surface with its widgets detached, and stop every wake-up the shell itself owns.</summary>
-    private void SuspendWidgets()
+    /// <summary>Why each of <paramref name="windows"/> is to be paused now, or null; for the log too ([S-20083]), so never a title, a class or a program.</summary>
+    private string?[] PausesNow(IReadOnlyList<DesktopWindow> windows)
     {
-        _suspended = true;
+        var why = new string?[windows.Count];
+        if (_fullscreenWatch is not { } watch)
+        {
+            _presenting = false;
+            return why;
+        }
 
-        // Edit mode on a hidden surface would hold a lease and a placement nobody can see.
-        SetEditMode(false);
+        _presenting = GameMode.Presenting(UserNotification.Query(), _presenting);
+        var displays = windows.Select(static w => w.Monitor.Bounds)
+            .Select(static b => DeviceRect.FromEdges(b.Left, b.Top, b.Right, b.Bottom)).ToArray();
+        var seen = FullScreenApps.Read(displays);
+        for (var i = 0; i < why.Length; i++)
+        {
+            var app = seen[i].App;
+            if (GameMode.Paused(enabled: true, _presenting, covered: app != 0))
+            {
+                why[i] = app != 0 ? FullScreenApps.Describe(app) : "Windows' presentation settings are on";
+            }
+        }
 
-        ForEachSurface(window => window.Suspend(), "suspend");
-        NoteSurfaces();
+        // The whole desktop's surfaces are asked for in every check but a new surface's ([S-928]), which the pass's own check follows.
+        if (ReferenceEquals(windows, _windows))
+        {
+            watch.Follow(displays, seen);
+        }
 
-        // The z-order controller's hooks wake it on every z-order change on the desktop, a game's
-        // included; with no surface visible it has nothing to look after. Start catches up on resume.
-        DesktopZOrder.Stop();
-        Ticker.SetPaused(true);
-
-        // [S-3411] The cards have let go: decoded pictures nobody shows are memory a game wants.
-        _gallery.Trim();
+        return why;
     }
 
-    /// <summary>[S-929] Bring everything back, then catch up on display changes the game made while it had the screen.</summary>
-    private void ResumeWidgets()
+    /// <summary>[S-929] The shared parts run again before a surface comes back.</summary>
+    private void WakeShared()
     {
-        _suspended = false;
+        if (_allPaused)
+        {
+            _allPaused = false;
+            DesktopZOrder.Start(_dispatcher);
+        }
 
-        DesktopZOrder.Start(_dispatcher);
         Ticker.SetPaused(false);
+    }
 
-        ForEachSurface(window => window.Resume(), "resume");
+    /// <summary>
+    /// [S-928] With no surface in sight the shared parts rest: the z-order controller, whose hooks wake it on every z-order
+    /// change on the desktop, a game's included (it catches up on its next start), and the ticker, unless a timer runs on ([S-23641]).
+    /// </summary>
+    private void RestShared()
+    {
+        var all = _windows.Count > 0 && _windows.TrueForAll(static w => w.IsSuspended);
+        if (!all)
+        {
+            WakeShared();
+            return;
+        }
 
-        // An exclusive full-screen game changes the display mode and back; a monitor may have been
-        // plugged in or out meanwhile. The display pass is idempotent, so asking costs nothing.
-        RequestDisplayPass();
+        if (!_allPaused)
+        {
+            _allPaused = true;
+            DesktopZOrder.Stop();
+        }
+
+        Ticker.SetPaused(!_windows.Exists(static w => w.KeepsTime));
     }
 
     /// <summary>
     /// [S-20082] One surface that throws must not keep the others from following: a resume cut short left them hidden for
-    /// good, with nothing suspended any more and so nothing to resume, whatever the switch said.
+    /// good, whatever the switch said.
     /// </summary>
-    private void ForEachSurface(Action<DesktopWindow> step, string what)
+    private static void Step(DesktopWindow window, Action step, string what)
     {
-        foreach (var window in _windows)
+        try
         {
-            try
-            {
-                step(window);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(Scope, $"could not {what} the surface for {window.Monitor.GdiName}", ex);
-            }
+            step();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(Scope, $"could not {what} the surface for {window.Monitor.GdiName}", ex);
         }
     }
 
     /// <summary>
-    /// [S-928] A surface the display pass has just built: shown, unless game mode is holding the
-    /// desktop — then it starts suspended, so a monitor connected mid-game stays dark too.
+    /// [S-928] A surface the display pass has just built: shown, unless a full-screen app covers its display —
+    /// then it starts paused, so a start or a monitor connected under a game never flashes the widgets.
     /// </summary>
     private void ShowOrHold(DesktopWindow window)
     {
-        if (_suspended)
+        if (PausesNow([window])[0] is { } why)
         {
-            window.Suspend();
+            window.Suspend(why);
         }
         else
         {
