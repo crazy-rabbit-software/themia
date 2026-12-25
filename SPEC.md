@@ -3920,7 +3920,7 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   else "Drag to add" (`widgetGallery.hintShort`), else none, the whole sentence then the search box's tooltip. With no room
   even for the tabs alone (1024 by 768) the hint is gone and the tabs scroll across, the chosen one scrolled into sight. On a 1920 by 1080 display every tab is in
   sight; the hint never stands while a tab is out of sight, and never over a tab (`--check gallery`, every display). To keep
-  the short hint the search box may narrow, never under 200 (`WidgetGallery.Head`).
+  the short hint, or with none all the tabs, in sight the search box may narrow, never under 200 (`WidgetGallery.Head`).
 - **[S-16563]** **The desktop's own background** (owner: *"the widget gallery should have the same background as the desktop
   has. (the image)"*): the well shows the display's wallpaper as the desktop shows it, its fit and position and Windows'
   colour round it, at the display's own pixels and not blurred or dimmed (`Backdrop.PlainAsync`, read off the UI thread over
@@ -4020,6 +4020,16 @@ actions dont interweave with the toggle buttons."* The focus ([S-16404], [S-1655
   `IconOffersTests.S23462_`.
 - **[S-23463]** **No icon in Add widget**: the kind of desktop icons is in no category, search or layout of the widget gallery
   (`WidgetDescriptor.IsDesktopIcon`, `ModuleCatalog.Picks`); fences are widgets and stay. Test `AddPageTests.S23463_`.
+- **[S-23470]** **Cards or Transparent** (owner, 2026-12-25: *"you should be able to show the gallery in card mode as it is now or also in
+  transparent mode where it shows the widgets with the transparent background and the different paddings."*): a switch of two halves in
+  the widget gallery's head, before the search, each a small picture with its name as tooltip. Transparent shows every widget as it is on
+  the desktop with a transparent background ([S-20050]): no card, that ground's own paddings and sizing ([S-20059]), a list's items
+  on cards of their own ([S-20054]), on the well's wallpaper. The tab or search, and where it is scrolled to, stay. A widget added
+  stands on the ground it was shown on, dragged, by Enter or into a lassoed area; where that is what Appearance's background
+  gives anyway its fill stays Default and goes on following it (`WidgetGrounds.Shown`). The switch starts on what the
+  app-wide look says and keeps its place while the app runs; it is not saved. Not in the icon gallery. The search box makes the
+  room (narrowed to 200 at the least, with no hint too, `WidgetGallery.Head`), so the tabs stay in sight. Tests
+  `WidgetGroundTests.S23470_`, `WidgetGalleryPlacementTests.S23470_`; `--render gallery` (`-transparent`), `--check gallery`.
 - **[S-16730]** **The Not on view page has no title of its own** (owner, 2026-11-23, via the coordinator: the page showed its
   name twice, the tab's and its own): the tab says "Not on <view>" ([S-16727]); the page in the well starts with its search box
   or its icons. Its icons' area is still named so for a screen reader ([S-13711]).

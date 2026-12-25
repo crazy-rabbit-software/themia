@@ -92,6 +92,13 @@ public static class WidgetGrounds
     }
 
     /// <summary>
+    /// [S-23470] The fill of a new widget shown on <paramref name="ground"/>: <paramref name="own"/> as it is where that stands so
+    /// already, so the widget goes on following the app-wide look; else put there (<see cref="On"/>).
+    /// </summary>
+    public static FillChoice Shown(WidgetGround ground, FillChoice appWide, FillChoice own)
+        => Of(appWide, own, null) == ground ? own.Clone() : On(ground, appWide, own);
+
+    /// <summary>
     /// [S-20052] A fill picked for a widget's card: Default is the app-wide card, and Themia's own
     /// (<see cref="FillKind.Card"/>) where the app-wide look is Transparent, so picking it never takes the card away.
     /// </summary>

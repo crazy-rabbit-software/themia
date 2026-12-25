@@ -15,6 +15,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - In edit mode, two lines go through the centre of the screen, to line widgets up by.
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons, in the widget gallery with the other devices. They move, line up and go into fences as any desktop icon does.
 - Add icon, beside Add widget at the top of the screen in edit mode: it shows the drives, Bluetooth devices, saved Wi-Fi networks and network adapters of this PC as desktop icons, ready to be dragged onto the desktop. What is on the view already has a check.
+- The widget gallery can show every widget on a card or transparent. A widget added from it looks as it did there.
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons. They move, line up and go into fences as any desktop icon does.
 - Opening a Wi-Fi network's icon connects to it; its menu has Connect and Disconnect.
 - The date widget has nineteen new styles, among them a desk calendar, a tear-off block, a flip board, wheels, a watch window, a stamp, the week as pills, a small month and rings for the year.

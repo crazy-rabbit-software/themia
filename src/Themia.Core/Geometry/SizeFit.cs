@@ -148,18 +148,18 @@ public static class SizeFit
         return ModuleCatalog.Of(widget.Kind).SizingOn(WidgetGrounds.Of(WidgetGrounds.AppWide, widget), widget.Config);
     }
 
-    /// <summary>[S-2444] The sizing of <paramref name="config"/> on a new widget: its kind's, on what the app-wide look stands it on ([S-20059]).</summary>
-    public static WidgetSizing Of(WidgetConfig config)
+    /// <summary>[S-2444] The sizing of <paramref name="config"/> on a new widget: its kind's, on <paramref name="ground"/>, or on what the app-wide look stands it on ([S-20059]).</summary>
+    public static WidgetSizing Of(WidgetConfig config, WidgetGround? ground = null)
     {
         ArgumentNullException.ThrowIfNull(config);
-        return ModuleCatalog.Of(config.Kind).SizingOn(WidgetGrounds.Of(WidgetGrounds.AppWide, FillChoice.Default(), null), config);
+        return ModuleCatalog.Of(config.Kind).SizingOn(ground ?? WidgetGrounds.Of(WidgetGrounds.AppWide, FillChoice.Default(), null), config);
     }
 
     /// <summary>
     /// [S-2448] The sizing a new widget of <paramref name="kind"/> has in <paramref name="style"/> (its
     /// default config, that style): what the renders and the showcase draw a kind at. [S-16683] A preset's: its new config's.
     /// </summary>
-    public static WidgetSizing Of(WidgetPick kind, int? style = null)
+    public static WidgetSizing Of(WidgetPick kind, int? style = null, WidgetGround? ground = null)
     {
         var config = kind.CreateConfig();
         if (style is { } chosen && config is IStyled styled)
@@ -167,7 +167,7 @@ public static class SizeFit
             styled.StyleValue = chosen;
         }
 
-        return Of(config);
+        return Of(config, ground);
     }
 
     /// <summary>

@@ -267,6 +267,21 @@ internal static class WidgetGalleryRender
                 }
             }
 
+            // [S-23470] The same tabs transparent.
+            var groundBefore = WidgetGalleryView.Ground;
+            gallery.ShowOn(WidgetGround.Transparent);
+            for (var i = 0; i < gallery.Categories.Count; i++)
+            {
+                var shown = gallery.Categories[i];
+                if ((category is null || shown.Id == category) && (!brief || few.Contains(shown.Id)))
+                {
+                    gallery.Show(i);
+                    await Shot($"{i:00}-{shown.Id}-transparent").ConfigureAwait(true);
+                }
+            }
+
+            gallery.ShowOn(groundBefore);
+
             // [S-16402] [S-16557] A search: its first finds as a bento, no tab chosen.
             foreach (var query in brief ? new[] { "weather" } : new[] { "weather", "clock", "e" })
             {
@@ -418,7 +433,8 @@ internal static class WidgetGalleryRender
             Expect(gallery.AllTabsShown || gallery.HintShown == GalleryHint.None, $"{at}: [S-16566] the hint never takes the tabs' room: shown only while every tab is in sight");
             if (metrics.Width >= 1920 - 0.5)
             {
-                Expect(gallery.AllTabsShown, $"{at}: [S-16566] every tab in sight on a full-size display");
+                // The Debug build's Review and Edit buttons take some of the line: judged without them, as users have it.
+                Expect(gallery.TabsFitAsShipped, $"{at}: [S-16566] every tab in sight on a full-size display");
             }
             if (run.Has("--wallpaper"))
             {
@@ -720,6 +736,18 @@ internal static class WidgetGalleryRender
             gallery = surface.DebugGallery!;
             Expect(!gallery.ForIcons && gallery.Screen.Widgets.Count > 0 && !surface.OverNotOnPage(new Point(0, 0)), "[S-23460] Add widget: the cards back");
 
+            // [S-23470] Transparent: every widget shown so, on the cells of its place, none over another.
+            gallery.ShowCategory(AddFolderId.Time);
+            var carded = gallery.Screen.Widgets.Count;
+            gallery.ShowOn(WidgetGround.Transparent);
+            await stand.ReadyAsync("the gallery transparent").ConfigureAwait(true);
+            Expect(gallery.Screen.Widgets.Count == carded && gallery.Screen.Widgets.All(w => WidgetGrounds.Of(host.State.Design.Background, w) == WidgetGround.Transparent),
+                $"[S-23470] Transparent: the same {carded} widgets, each transparent");
+            gallery.ShowOn(WidgetGround.Card);
+            await stand.ReadyAsync("the gallery on cards again").ConfigureAwait(true);
+            Expect(gallery.Screen.Widgets.All(w => WidgetGrounds.Of(host.State.Design.Background, w) == WidgetGround.Card && w.Background.SameAs(FillChoice.Default())),
+                "[S-23470] Cards: each widget on the card new widgets get, following Appearance");
+
             // [S-16407] [S-16408] Enter places the pick: the placement session starts.
             gallery.ShowCategory(AddFolderId.Time);
             gallery.Pick([gallery.Screen.Widgets[0].Id]);
@@ -797,6 +825,18 @@ internal static class WidgetGalleryRender
             await stand.ReadyAsync("gallery check: open again").ConfigureAwait(true);
             gallery.ShowCategory(AddFolderId.Time);
             await DragAndDrop("three", [.. gallery.Screen.Widgets.Take(3).Select(w => w.Id)], 3.3, 2.7).ConfigureAwait(true);
+
+            // [S-23470] Added from Transparent, a widget is transparent; the gallery opened again is still so.
+            gallery = Open();
+            gallery.ShowOn(WidgetGround.Transparent);
+            gallery.ShowCategory(AddFolderId.Time);
+            await stand.ReadyAsync("gallery check: transparent, to drag").ConfigureAwait(true);
+            var bare = await DragAndDrop("a transparent one", [gallery.Screen.Widgets[0].Id], 9.2, 7.3).ConfigureAwait(true);
+            gallery = Open();
+            await stand.ReadyAsync("gallery check: transparent again").ConfigureAwait(true);
+            Expect(bare.Count == 1 && WidgetGrounds.Of(host.State.Design.Background, bare[0]) == WidgetGround.Transparent && WidgetGalleryView.Ground == WidgetGround.Transparent,
+                "[S-23470] a widget dragged off Transparent lands transparent, and the gallery opens transparent again");
+            gallery.ShowOn(WidgetGround.Card);
 
             // Given up: Escape's path, nothing placed, the gallery back.
             gallery = Open();

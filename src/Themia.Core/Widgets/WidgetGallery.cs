@@ -1497,7 +1497,7 @@ public static class WidgetGallery
     /// wide, and the hint (its whole sentence <paramref name="hintLong"/> or its short one <paramref name="hintShort"/> wide), each
     /// <paramref name="gap"/> after what stands before it, share what is left: the whole hint where the search keeps its width,
     /// else the short one; else the short one with the search narrowed, never under <paramref name="searchLeast"/>; else no
-    /// hint and the search at its width (the tabs scroll when even with the search alone they do not fit).
+    /// hint, the search narrowed the same way for the tabs (they scroll when even so they do not fit).
     /// </summary>
     public static (GalleryHint Hint, double Search) Head(double line, double tabs, double search, double searchLeast, double hintLong, double hintShort, double gap)
     {
@@ -1512,7 +1512,12 @@ public static class WidgetGallery
             return (GalleryHint.Short, search);
         }
 
-        return Room(hintShort) >= searchLeast ? (GalleryHint.Short, Math.Floor(Room(hintShort))) : (GalleryHint.None, search);
+        if (Room(hintShort) >= searchLeast)
+        {
+            return (GalleryHint.Short, Math.Floor(Room(hintShort)));
+        }
+
+        return (GalleryHint.None, Math.Min(search, Math.Max(searchLeast, Math.Floor(line - tabs - gap))));
     }
 
     /// <summary>[S-16408] After a placement off the gallery: landed, the settings of what landed; given up, the gallery back.</summary>

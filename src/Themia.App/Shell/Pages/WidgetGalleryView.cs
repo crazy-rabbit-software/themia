@@ -291,11 +291,18 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         _head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        _head.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        // [S-23470] Cards or Transparent, before the search; no matter of the icons'.
+        _groundSwitch = new GroundSwitch(ShowOn) { Margin = new Thickness(G.Pad, 0, 0, 0), Visibility = ForIcons ? Visibility.Collapsed : Visibility.Visible };
+        _groundSwitch.Show(Ground);
         SetColumn(_hint, 1);
-        SetColumn(_search, 2);
+        SetColumn(_groundSwitch, 2);
+        SetColumn(_search, 3);
         _tabs.SizeChanged += (_, _) => ShareHead();
         _head.Children.Add(tabScroll);
         _head.Children.Add(_hint);
+        _head.Children.Add(_groundSwitch);
         _head.Children.Add(_search);
         UiLanguage.ApplyFlow(_head);
 
@@ -531,6 +538,33 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
         }
     }
 
+    // ---- [S-23470] cards or transparent ---------------------------------------------------------------------------------
+
+    /// <summary>What the switch was last put on, in either display's gallery, while the app runs; null: what the app-wide look says.</summary>
+    private static WidgetGround? _groundPicked;
+
+    private readonly GroundSwitch _groundSwitch;
+
+    /// <summary>[S-23470] What the widgets shown stand on, and a widget added stands on.</summary>
+    internal static WidgetGround Ground => _groundPicked ?? WidgetGrounds.Of(WidgetGrounds.AppWide, FillChoice.Default(), null);
+
+    /// <summary>[S-23470] Show the widgets on <paramref name="ground"/>, the tab or search staying where it is scrolled to.</summary>
+    internal void ShowOn(WidgetGround ground)
+    {
+        if (_disposed || ground == Ground)
+        {
+            return;
+        }
+
+        _groundPicked = ground;
+        _groundSwitch.Show(ground);
+        _sizes = null;
+        if (_base is { } shown && _metrics.IsUsable)
+        {
+            Present(shown, Lay(shown));
+        }
+    }
+
     /// <summary>[S-16566] The head's line, DIPs across.</summary>
     private double _line;
 
@@ -567,10 +601,10 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
             tabs = Math.Ceiling(_tabs.DesiredSize.Width);
         }
 
+        var line = _line - (ForIcons ? 0 : (2 * G.GroundHalf) + (2 * FamilyShape.Hairline) + G.Pad);
 #if DEBUG
-        var line = _line - EditorRoom();
-#else
-        var line = _line;
+        TabsFitAsShipped = tabs + G.Pad + G.SearchLeast <= line;
+        line -= EditorRoom();
 #endif
         (HintShown, var search) = WidgetGallery.Head(line, tabs, Math.Min(G.Search, line / 4), G.SearchLeast, Wide(whole), Wide(brief), G.Pad);
         var text = HintShown == GalleryHint.Long ? whole : brief;
@@ -598,6 +632,11 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-16566] Whether every tab is in sight (the line does not scroll), for a check.</summary>
     internal bool AllTabsShown => _tabScroll is { } scroll && scroll.ScrollableWidth <= 0.5;
 
+#if DEBUG
+    /// <summary>[S-16566] Whether every tab fits the line without the Debug build's own buttons in it (Review, Edit), for a check.</summary>
+    internal bool TabsFitAsShipped { get; private set; }
+#endif
+
     /// <summary>[S-16558] Where the window's beak points, surface DIPs across: the gallery's button's middle.</summary>
     internal double Tip { get; private set; }
 
@@ -617,7 +656,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
     /// <summary>[S-14912] [S-16403] What a piece asks of the bento on this display (<see cref="GallerySizes"/>), made again when the display or the view changes.</summary>
     private GallerySizes? _sizes;
 
-    private GallerySizes Sizes => _sizes ??= new GallerySizes(_metrics, _contentScale, _view.W);
+    private GallerySizes Sizes => _sizes ??= new GallerySizes(_metrics, _contentScale, _view.W, Ground);
 
     private PieceSize Size(GalleryPiece piece) => Sizes.Of(piece);
 
@@ -913,6 +952,7 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                     var box = new CellBox(room.X + (int)Math.Round(laid[i].X * cols), room.Y + (int)Math.Round(laid[i].Y * rows),
                         Math.Max(1, (int)Math.Round(laid[i].W * cols)), Math.Max(1, (int)Math.Round(laid[i].H * rows)));
                     members[i].Rect = RectOf(box);
+                    members[i].Background = WidgetGrounds.Shown(Ground, WidgetGrounds.AppWide, members[i].Background);
                     _placed[members[i].Id] = (t, box);
                     view.View.Add(members[i]);
                     made.Add(members[i]);
@@ -938,6 +978,9 @@ internal sealed partial class WidgetGalleryView : Grid, IDisposable
                 {
                     WidgetStyles.Set(widget.Config, style);
                 }
+
+                // [S-23470] On a card or on nothing, as the switch says: its sizing is that ground's, and placed it stays so.
+                widget.Background = WidgetGrounds.Shown(Ground, WidgetGrounds.AppWide, widget.Background);
 
                 // Its box, held to what its sizing takes on this display: what placing it then keeps.
                 var held = Held(widget, room);
