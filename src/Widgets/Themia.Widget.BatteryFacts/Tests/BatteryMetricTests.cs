@@ -100,7 +100,7 @@ public sealed class BatteryMetricTests
     }
 
     [Fact]
-    public void S22283_the_time_left_says_until_when_and_the_way_to_empty()
+    public void S22283_the_time_left_says_until_when_over_the_charges_hour()
     {
         var card = Card("time", Draining, Pack, Hour());
 
@@ -111,7 +111,7 @@ public sealed class BatteryMetricTests
         Assert.Null(card.Level);
 
         var graph = Assert.IsType<FactHistory>(card.Graph);
-        Assert.Equal((60.0 / (60 + 221), 0.78, 0.0), (graph.Plot.Ahead!.At, graph.Plot.Ahead.Now, graph.Plot.Ahead.End));
+        Assert.Equal(1, graph.Plot.Top);
 
         // Before the hour is read its graph keeps its place; without a charge there is none to wait for.
         Assert.Equal(FactAwaits.Graph, Card("time", Draining, Pack).Awaits);
@@ -145,7 +145,7 @@ public sealed class BatteryMetricTests
         Assert.Equal(("Battery full in", "1h", "1h"), (card.Names[0], card.Figures[0].Text, Assert.Single(card.ShortFigures).Text));
         Assert.Equal($"at {Time(11, 42)}", card.Note!.Ways[0]);
         Assert.Equal("40% charged · taking 39.9 W", Said(card.Context));
-        Assert.Equal(1, Assert.IsType<FactHistory>(card.Graph).Plot.Ahead!.End);
+        Assert.IsType<FactHistory>(card.Graph);
         Assert.Null(card.Level);
     }
 
@@ -154,7 +154,6 @@ public sealed class BatteryMetricTests
     {
         var full = Card("time", new BatteryPower(true, 100, true, false, null), Pack with { Rate = 0 }, Hour());
         Assert.Equal(("Battery", "Plugged in 100%", null), (full.Names[0], full.Figures[0].Text, full.Note));
-        Assert.Null(Assert.IsType<FactHistory>(full.Graph).Plot.Ahead);
         Assert.Equal("Charge, last hour", full.Graph is FactHistory hour ? hour.Label : null);
 
         var held = Card("time", new BatteryPower(true, 80, true, false, null), Pack with { Rate = 0 });

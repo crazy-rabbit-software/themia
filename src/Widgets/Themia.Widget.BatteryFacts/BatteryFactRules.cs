@@ -292,7 +292,7 @@ internal static class BatteryFactRules
         // ---- the graph --------------------------------------------------------------------------------------
 
         /// <summary>
-        /// [S-22283] The charge's hour behind and, where there is an estimate, the straight way to empty or to full: time runs evenly over both.
+        /// [S-22283] The charge's hour behind, with the moment it is empty or full where there is an estimate.
         /// Null before the hour's first reading.
         /// </summary>
         private FactHistory? Graph => Course is { } course && Ahead is { } ahead
@@ -304,12 +304,12 @@ internal static class BatteryFactRules
         {
             get
             {
-                if (read.Hour is not { HasReadings: true } hour || ChargeCourse.Plot(_power.Percent / 100.0, Ahead, _power.Charging, hour) is not { } plot)
+                if (read.Hour is not { HasReadings: true } hour || _power.Percent is null)
                 {
                     return null;
                 }
 
-                return new FactHistory(plot, FactHistories.Label(locale, T(BatteryFactsStr.BatteryFacts_Row_Charge), hour)) { Marked = false };
+                return new FactHistory(new MeterPlot(hour, 1), FactHistories.Label(locale, T(BatteryFactsStr.BatteryFacts_Row_Charge), hour)) { Marked = false };
             }
         }
 

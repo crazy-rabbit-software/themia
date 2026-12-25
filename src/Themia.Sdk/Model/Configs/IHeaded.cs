@@ -38,24 +38,21 @@ public sealed class HeadConfig
     /// <summary>[S-20290] Where it stands.</summary>
     public HeadPlace Place { get; set; }
 
-    /// <summary>[S-20161] The option: a click on the title rolls the widget up. Off (a new list), nothing rolls it up and it stands open.</summary>
+    /// <summary>[S-20161] The option: a click on the title rolls the widget up. Off (every new widget), nothing rolls it up and it stands open.</summary>
     public bool RollUp { get; set; }
 
     /// <summary>[S-13012] It is rolled up: its head alone shows, on every layout of its view.</summary>
     public bool RolledUp { get; set; }
 
-    /// <summary>[S-10913] Rolled up, it opens while the pointer is over it.</summary>
-    public bool HoverPeek { get; set; } = true;
-
     /// <summary>[S-20300] The title as the user renamed it, of a kind with no name of its own; empty: the kind's own word ([S-18802]).</summary>
     public string Title { get; set; } = string.Empty;
 
     /// <summary>
-    /// [S-20163] Rolled up and open for now (the pointer over it, its search open). Never stored and never copied: a widget the
+    /// [S-20163] Rolled up and open for now (its search open). Never stored and never copied: a widget the
     /// app was closed on, or whose view was left, while it stood open for now is rolled up.
     /// </summary>
     [JsonIgnore]
     public bool Peeking { get; set; }
 
-    public HeadConfig Clone() => new() { Place = Place, RollUp = RollUp, RolledUp = RolledUp, HoverPeek = HoverPeek, Title = Title };
+    public HeadConfig Clone() => new() { Place = Place, RollUp = RollUp, RolledUp = RolledUp, Title = Title };
 }

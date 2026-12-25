@@ -44,7 +44,7 @@ public sealed class PingWordsTests
         SeriesPoint[] points = [.. Answers(1, ms), .. Enumerable.Repeat(Lost, lost), .. Answers(719 - lost - silent, ms), .. Enumerable.Repeat(Lost, silent)];
         SeriesPoint[] hour = [.. points.TakeLast(720)];
         var reading = silent > 0 ? new MeterReading(0, "--", false, Value: 0) : new MeterReading(0.1, Formatting.Latency(Locale.En, ms), true, Value: ms);
-        return PingMeter.Say(Locale.En, "Ping (1.1.1.1)", reading, Span(hour), Read(points), Span(hour).Missed(hour, 720), Now);
+        return PingMeter.Say(Locale.En, "Ping (1.1.1.1)", reading, Span(hour), Read(points), Span(hour).Missed(hour), Now);
     }
 
     [Fact]
@@ -137,10 +137,10 @@ public sealed class PingWordsTests
     public void S21386_no_answer_is_a_state_of_its_own_with_its_graph()
     {
         SeriesPoint[] newest = [.. Enumerable.Repeat(Lost, 36)];
-        var facts = PingMeter.Say(Locale.En, "Ping (1.1.1.1)", new MeterReading(0, "--", false, Value: 0), Span(newest), Read([.. Answers(100, 12), .. newest]), Span(newest).Missed(newest, 720), Now);
+        var facts = PingMeter.Say(Locale.En, "Ping (1.1.1.1)", new MeterReading(0, "--", false, Value: 0), Span(newest), Read([.. Answers(100, 12), .. newest]), Span(newest).Missed(newest), Now);
         Assert.Equal(("--", ColourRole.Critical, false), (facts.Figure.Value, facts.Role, facts.Bare));
         Assert.Equal(["No answer for 3m", "For 3m", "Offline"], Said(facts.Contexts));
-        Assert.Equal(6, facts.Plot!.Missed!.Count(m => m));
+        Assert.Equal(36, facts.Plot!.Missed!.Count(m => m));
 
         // Never an answer: the foot's line alone, no slowest.
         var never = PingMeter.Say(Locale.En, "Ping (1.1.1.1)", new MeterReading(0, "--", false, Value: 0), MeterSpan.Empty, Read(newest), [true], Now);

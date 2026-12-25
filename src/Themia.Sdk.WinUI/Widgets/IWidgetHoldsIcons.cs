@@ -11,7 +11,4 @@ public interface IWidgetHoldsIcons
 
     /// <summary>[S-20461] Lit as a drop target, or no more: an icon held on its title bar, rolled up, is let go into it.</summary>
     void PreviewTaken(bool taken);
-
-    /// <summary>[S-20462] An icon a move carries is over the rolled-up widget, or no more: it opens as for the pointer alone, where it does.</summary>
-    void HoverHeld(bool inside);
 }

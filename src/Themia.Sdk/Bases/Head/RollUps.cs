@@ -96,40 +96,19 @@ public static class RollUps
 }
 
 /// <summary>
-/// [S-20163] When a rolled-up widget stands open for now, as a state: its search is open, or the pointer is over it and it
-/// opens on that; and once open it stays while something holds it (its rename box, a drag from it). Each step says what to
-/// ask the host, or nothing. One card's own: another display's card of the same widget neither opens nor closes it.
+/// [S-20163] When a rolled-up widget stands open for now, as a state: while its search is open, and on while a rename begun in it has
+/// the title. Never by the pointer over it (WR-190). Each step says what to ask the host, or nothing. One card's own: another
+/// display's card of the same widget neither opens nor closes it.
 /// </summary>
 public sealed class HeadPeek
 {
     /// <summary>Whether this card holds the widget open now.</summary>
     public bool Open { get; private set; }
 
-    /// <summary>Whether the pointer is over the widget (its icons drawn over the card count).</summary>
-    public bool Inside { get; set; }
-
-    /// <summary>
-    /// [S-20454] It opened under something carried to it (a desktop icon), so the drag that carries it, whose button is down all the
-    /// while, is no drag begun in it and does not hold it open once it is carried off.
-    /// </summary>
-    public bool Carried { get; private set; }
-
-    /// <summary>[S-20454] Something carried came over the widget. One already open (a drag begun in it, back over it) stays held by that drag.</summary>
-    public void CarriedOver()
-    {
-        Inside = true;
-        Carried |= !Open;
-    }
-
-    /// <summary>[S-20454] It was carried off, let go or given up, and the step on that taken: a drag is one begun here again.</summary>
-    public void CarriedOff() => Carried = false;
-
     /// <summary>What to ask the host now: true to open the widget for now, false to end that, null for nothing.</summary>
-    /// <param name="held">Its own box holds it open (a rename).</param>
-    /// <param name="dragging">A drag is under way: it holds the widget it began in.</param>
-    public bool? Step(bool rolledUp, bool hoverPeek, bool searching, bool held, bool dragging = false)
+    public bool? Step(bool rolledUp, bool searching, bool renaming)
     {
-        var open = rolledUp && (searching || (Inside && hoverPeek) || (Open && (held || (dragging && !Carried))));
+        var open = rolledUp && (searching || (Open && renaming));
         if (open == Open)
         {
             return null;
@@ -139,11 +118,8 @@ public sealed class HeadPeek
         return open;
     }
 
-    /// <summary>The host ended it (rolled up again, let down for good, edit mode).</summary>
+    /// <summary>The host ended it (rolled up again, let down for good, edit mode), or the widget left its card.</summary>
     public void Ended() => Open = false;
-
-    /// <summary>The widget left its card: nothing of the pointer or of what it carried is kept.</summary>
-    public void Left() => (Open, Inside, Carried) = (false, false, false);
 }
 
 /// <summary>

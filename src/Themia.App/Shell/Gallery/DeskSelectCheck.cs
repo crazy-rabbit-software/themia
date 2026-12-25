@@ -67,8 +67,8 @@ internal static partial class DeskSelectCheck
         an item moved inside the fence, one held over it and one taken out and given up, on a Card and Transparent: the others make
         room while it is held, it wears what it is over, the drop changes nothing on screen (<out>.glide-<kind>-<ground>.png /
         .reorder-... / .style-...) [S-20220] [S-20222] [S-20223]; Escape's answer to a held move [S-20221]; one let go in the
-        empty room under the items [S-20460]; one held on the title bar of the fence rolled up, with Open on hover off and on
-        and with the bar at the bottom (<out>.rolled-... / -hover / -bottom.png) [S-20461] [S-20462] [S-20463]
+        empty room under the items [S-20460]; one held on the title bar of the fence rolled up
+        at the top and at the bottom (<out>.rolled-... / -bottom.png) [S-20461] [S-20463]
         --locked     Lock widgets on: the selection holds icons only [S-12953]
         --twice      a second display left of it, the user's twin on its view too [S-5540]
         --glass      Liquid glass

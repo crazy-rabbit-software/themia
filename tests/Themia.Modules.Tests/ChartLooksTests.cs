@@ -20,7 +20,7 @@ public sealed class ChartLooksTests
     /// </remarks>
     private static readonly Dictionary<string, ChartType> Before = new(StringComparer.Ordinal)
     {
-        ["stock"] = ChartType.Line,
+        ["stock"] = ChartType.Bars,
     };
 
     /// <summary>The graph kinds; a single metric's graph is its trend's, its look checked with the metrics (<c>MetricFitTests</c>).</summary>
@@ -50,10 +50,10 @@ public sealed class ChartLooksTests
     {
         // Owner, 2026-12-08: "there should also be different graph types for the graph versions of the base widget. like bar
         // graph, candlestick, filled area and the line one."
-        // The stock left the item base ([S-17702]): its line and its candles.
+        // The stock stands on the meters' card ([S-17702]): bars, the area and candles.
         foreach (var (kind, looks) in Graphs())
         {
-            Assert.Equal(kind == "stock" ? [ChartType.Line, ChartType.Candles] : ChartLooks.Graphs, looks.ChartTypes);
+            Assert.Equal(kind == "stock" ? [ChartType.Bars, ChartType.Area, ChartType.Candles] : ChartLooks.Graphs, looks.ChartTypes);
         }
     }
 

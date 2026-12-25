@@ -86,7 +86,7 @@ internal sealed partial class PingMeter : MeterSource
     }
 
     /// <summary>[S-21386] The facts of the newest answer or of none, what its span did and what the probes say.</summary>
-    /// <param name="missed">The parts of the span asked in vain ([S-21387]).</param>
+    /// <param name="missed">The readings asked in vain ([S-21387]).</param>
     internal static MeterFacts Say(Locale locale, string title, MeterReading reading, MeterSpan span, PingHour hour, IReadOnlyList<bool> missed, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(span);
@@ -125,10 +125,10 @@ internal sealed partial class PingMeter : MeterSource
     /// <summary>[S-21381] The facts over every probe held: a mean over parts of the span no longer says the losses, the jitter and a silence.</summary>
     private MeterFacts Answered(MeterTold told)
     {
-        var (points, added) = told.Held;
+        var points = told.Held.Points;
         var period = SystemCadence.PeriodSeconds(SystemSource.Ping);
         var hour = PingHour.Read(points, MeterTiming.Points(told.Span.Seconds, period), TimeSpan.FromSeconds(period));
-        return Say(told.Locale, ReadingTitle, told.Reading, told.Span, hour, told.Span.Missed(points, added), told.Now);
+        return Say(told.Locale, ReadingTitle, told.Reading, told.Span, hour, told.Span.Missed(points), told.Now);
     }
 
     /// <summary>

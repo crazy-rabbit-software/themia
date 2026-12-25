@@ -14,7 +14,12 @@ public sealed record MeterTold(MeterReading Reading, IReadOnlyList<MeterSpan> Sp
     public MeterSpan Span => Spans.Count > 0 ? Spans[0] : MeterSpan.Empty;
 
     /// <summary>[S-21389] The first series' points themselves, up to the longest span.</summary>
-    public MeterPoints Held { get; init; } = MeterPoints.None;
+    public MeterPoints Held => _held ??= Points();
+
+    /// <summary>Where <see cref="Held"/> comes from: read only by the kind that asks for it, an hour of points being thousands.</summary>
+    public Func<MeterPoints> Points { get; init; } = static () => MeterPoints.None;
+
+    private MeterPoints? _held;
 
     /// <summary>The language the words are in.</summary>
     public Locale Locale { get; } = Strings.Current;

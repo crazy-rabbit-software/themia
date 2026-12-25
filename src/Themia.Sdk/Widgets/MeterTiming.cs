@@ -21,6 +21,9 @@ public static class MeterTiming
     /// <summary>The longest span offered; every series' history holds this much ([S-2504]).</summary>
     public const int MaxSpanSeconds = 3600;
 
+    /// <summary>[S-22604] A battery's charge comes in whole percents, minutes apart: its chart has a bar a minute.</summary>
+    public const int ChargeBarSeconds = 60;
+
     /// <summary>
     /// The narrowest slot one point gets on a chart, in DIPs. Under it neighbouring points land on
     /// the same pixel column and the line is noise, not history.

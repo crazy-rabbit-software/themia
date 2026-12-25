@@ -3,6 +3,7 @@ using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
+using Themia.Sdk.Readings;
 using Xunit;
 
 namespace Themia.Widget.Stock.Tests;
@@ -33,20 +34,19 @@ public sealed class StockFactsTests
         return new TickerQuote("MSFT", "Microsoft", price, change, "USD", 2, bars, sessions ?? TradingSessions.None);
     }
 
-    private static StockFacts Of(TickerQuote quote, StockConfig? config = null, DateTimeOffset? now = null)
+    private static MeterFacts Of(TickerQuote quote, StockConfig? config = null, DateTimeOffset? now = null)
         => StockFactRules.Stock(En, config ?? new StockConfig { Symbol = "MSFT" }, "MSFT", quote, now ?? Now, Zone);
 
     [Fact]
     public void S21101_a_price_is_the_headline_and_with_shares_their_worth_is_the_price_smaller_beside()
     {
         var price = Of(Quote());
-        Assert.Equal(("MSFT", "Microsoft", "418.62", "USD", string.Empty), (price.Title, price.Name, price.Figure, price.Unit, price.Detail));
-        Assert.Equal(ColourRole.TextPrimary, price.FigureRole);
+        Assert.Equal(("MSFT", "418.62", null), (price.Title, price.Figure.Value, price.Detail));
+        Assert.Equal(ColourRole.TextPrimary, price.Role);
 
-        // WR-133: never two rows that say the same: the worth leads, the price is a detail.
+        // WR-133: the worth leads, one share's price smaller beside it.
         var held = Of(Quote(), new StockConfig { Symbol = "MSFT", SharesOwned = 10 });
-        Assert.Equal(("4,186.20", "10 × 418.62"), (held.Figure, held.Detail));
-        Assert.Equal(ColourRole.TextPrimary, held.FigureRole);
+        Assert.Equal(("4,186.20", "4,186", "418.62"), (held.Figure.Value, held.Figure.Least, held.Detail!.Value));
     }
 
     [Fact]
@@ -55,7 +55,8 @@ public sealed class StockFactsTests
         var listed = MarketQuote.Listed(QuoteRange.Day, "GBp", 2, 412.34, null, null, [])!;
         var quote = new TickerQuote("VOD.L", "Vodafone", listed.Price, listed.ChangePercent, listed.Currency, listed.PriceHint, listed.Bars, TradingSessions.None);
         var held = StockFactRules.Stock(En, new StockConfig { Symbol = "VOD.L", SharesOwned = 1000 }, "VOD.L", quote, Now, Zone);
-        Assert.Equal(("4,123.40", "GBP", "1,000 × 4.1234"), (held.Figure, held.Unit, held.Detail));
+        Assert.Equal(("4,123.40", "4.1234"), (held.Figure.Value, held.Detail!.Value));
+        Assert.Contains("4,123.40 GBP", held.Tooltip);
     }
 
     [Theory]
@@ -68,28 +69,28 @@ public sealed class StockFactsTests
     {
         // WR-168: the graph takes the change's own colour.
         var facts = Of(Quote(change));
-        Assert.Equal((text, role, role), (facts.Change.Percent, facts.Change.Role, facts.Trend));
+        Assert.Equal((text, role, role), (facts.Change!.Text, facts.Change.Role, facts.Trend!.Role));
     }
 
     [Fact]
     public void S21103_the_money_is_the_holding_s_or_one_share_s_and_none_without_a_change()
     {
-        Assert.Equal("+6.23", Of(Quote()).Change.Money);
-        Assert.Equal("+62.27", Of(Quote(), new StockConfig { SharesOwned = 10 }).Change.Money);
-        Assert.Equal(StockChange.None, Of(Quote(change: null)).Change);
-        Assert.Equal("--", Of(Quote(change: null)).Tight);
-        Assert.Equal(StockChange.None, Of(Quote(double.NaN)).Change);
+        Assert.Contains("+6.23", Of(Quote()).Tooltip);
+        Assert.Contains("+62.27", Of(Quote(), new StockConfig { SharesOwned = 10 }).Tooltip);
+        Assert.Null(Of(Quote(change: null)).Change);
+        Assert.Null(Of(Quote(double.NaN)).Change);
     }
 
     [Theory]
-    [InlineData(21, "today", "today")]
-    [InlineData(22, "yesterday", "yesterday")]
-    [InlineData(24, "Monday", "Mon")]
-    [InlineData(29, "Dec 21", "Dec 21")]
-    public void S21103_a_day_is_named_by_its_last_trade(int today, string span, string brief)
+    [InlineData(21, "today")]
+    [InlineData(22, "yesterday")]
+    [InlineData(24, "Monday")]
+    [InlineData(29, "Dec 21")]
+    public void S21103_a_day_is_named_by_its_last_trade(int today, string span)
     {
         var facts = Of(Quote(), now: Now.AddDays(today - 22));
-        Assert.Equal((span, brief), (facts.Change.Span, facts.Change.Brief));
+        Assert.Equal($"+1.51% {span}", facts.Contexts[0].Text);
+        Assert.Contains($"+1.51% {span}", facts.Tooltip);
     }
 
     [Fact]
@@ -101,103 +102,25 @@ public sealed class StockFactsTests
     }
 
     [Fact]
-    public void S21102_the_market_s_state_is_said_from_the_hours_the_source_sends_and_never_guessed()
-    {
-        string State(TickerQuote quote, DateTimeOffset now, StockConfig? config = null) => StockFactRules.State(En, config ?? new StockConfig(), quote, now, Zone);
-        var today = Quote(sessions: Hours(22));
-        Assert.Equal("Opens 3:30 PM", State(today, Now));
-        Assert.Equal("Closes 10:00 PM", State(today, Now.AddHours(6)));
-        Assert.Equal("Closed", State(today, Now.AddHours(12)));
-
-        // Tomorrow's opening is not today's: closed. No hours sent: nothing at all.
-        Assert.Equal("Closed", State(Quote(sessions: Hours(23)), Now));
-        Assert.Equal(string.Empty, State(Quote(), Now));
-
-        // Switched off, and a coin, which never closes.
-        Assert.Equal(string.Empty, State(today, Now, new StockConfig { HiddenParts = [StockPart.MarketState] }));
-        Assert.Equal(string.Empty, State(today, Now, new StockConfig { Market = QuoteMarket.Crypto }));
-    }
-
-    [Fact]
-    public void S21104_what_the_change_counts_from_is_known_only_where_the_source_puts_it_in_front()
-    {
-        var anchored = Of(Quote()).History;
-        Assert.Equal((412.4, new StockFact("Previous close", "412.40")), (anchored.Base, anchored.BaseFact));
-        Assert.Equal(5, anchored.Values.Count);
-
-        // Its bars alone: the first bar is no previous close.
-        var bare = Of(Quote(anchored: false)).History;
-        Assert.Null(bare.Base);
-        Assert.Null(bare.BaseFact);
-
-        // A longer span counts from its first bar.
-        Assert.Equal("3 months ago", Of(Quote(anchored: false), new StockConfig { Range = QuoteRange.ThreeMonths }).History.BaseFact!.Name);
-    }
-
-    [Fact]
-    public void S21104_the_highest_and_the_lowest_are_the_day_s_own_with_their_time()
-    {
-        var history = Of(Quote()).History;
-        Assert.Equal((421.3, 3, "High 421.30", "High 421.30 at 7:00 PM"), (history.High!.Value, history.High.Index, history.High.Text, history.High.Timed));
-        Assert.Equal((410.5, 2, "Low 410.50"), (history.Low!.Value, history.Low.Index, history.Low.Text));
-
-        // Under what the shares are worth the highest says it is one share's; the lowest beside it need not.
-        var held = Of(Quote(), new StockConfig { SharesOwned = 10 }).History;
-        Assert.Equal(("High 421.30 per share", "Low 410.50"), (held.High!.Text, held.Low!.Text));
-
-        // Nothing moved: no highest and no lowest.
-        var flat = Quote() with { Bars = [new(At(21, 16), 5), new(At(21, 17), 5)] };
-        Assert.Null(Of(flat).History.High);
-        Assert.True(Of(flat).History.Draws);
-    }
-
-    [Fact]
     public void S21104_no_bar_or_one_draws_no_graph()
     {
-        Assert.False(Of(Quote() with { Bars = [] }).History.Draws);
-        Assert.False(Of(Quote() with { Bars = [new(At(21, 16), 5)] }).History.Draws);
+        Assert.Null(Of(Quote() with { Bars = [] }).Trend);
+        Assert.Null(Of(Quote() with { Bars = [new(At(21, 16), 5)] }).Trend);
     }
 
     [Fact]
     public void S21104_candles_are_drawn_from_whole_periods_only_and_reach_their_highest()
     {
         var config = new StockConfig { Symbol = "MSFT", Chart = ChartType.Candles };
-        Assert.Null(Of(Quote(), config).History.Periods);
+        Assert.Empty(Of(Quote(), config).Trend!.Periods);
 
+        // The close the service puts in front of the bars is no trade of the span.
         var quote = Quote();
         var whole = quote with { Bars = [.. quote.Bars.Select(b => b with { Ohlc = new Candle(b.Close, b.Close + 1, b.Close - 1, b.Close) })] };
-        var history = Of(whole, config).History;
-        Assert.Equal((4, 422.3), (history.Periods!.Count, history.High!.Value));
-        Assert.Null(Of(whole).History.Periods);
-    }
-
-    [Theory]
-    [InlineData(3)]
-    [InlineData(5)]
-    public void S21104_the_times_stand_on_full_hours_never_more_than_asked(int most)
-    {
-        var times = Enumerable.Range(0, 79).Select(i => new DateTime(2026, 12, 21, 15, 30, 0).AddMinutes(5 * i)).ToList();
-        var ticks = StockFactRules.Ticks(En, QuoteRange.Day, times, 1, most);
-        Assert.InRange(ticks.Count, 2, most);
-        Assert.All(ticks, t => Assert.Contains(t.Text, Enumerable.Range(0, 24).Select(h => LocaleFormat.Hour(En, h))));
-        Assert.All(ticks, t => Assert.Equal(0, times[(int)t.At - 1].Minute));
-        Assert.Empty(StockFactRules.Ticks(En, QuoteRange.Day, [], 0, most));
-    }
-
-    [Fact]
-    public void S21105_the_named_facts_are_the_ones_the_source_has()
-    {
-        StockFact[] both =
-        [
-            new("Trading hours", "3:30 PM to 10:00 PM") { Brief = "Hours", BriefValue = "3:30 PM–10:00 PM", Held = "10:48 AM–10:48 AM" },
-            new("Last trade", "yesterday 9:55 PM") { Brief = "Traded", Held = "yesterday 10:48 AM" },
-        ];
-        Assert.Equal(both, Of(Quote(sessions: Hours(22))).Facts);
-        Assert.Equal(["Last trade"], Of(Quote()).Facts.Select(f => f.Name));
-
-        // A year's bars are days, not trades; a coin has no hours and always trades.
-        Assert.Empty(Of(Quote(), new StockConfig { Range = QuoteRange.Year }).Facts);
-        Assert.Empty(Of(Quote(sessions: Hours(22)), new StockConfig { Market = QuoteMarket.Crypto }).Facts);
+        var trend = Of(whole, config).Trend!;
+        Assert.Equal((TrendLook.Candles, 4, 5), (trend.Look, trend.Periods.Count, trend.Values.Count));
+        Assert.Equal((TrendLook.Bars, 0), (Of(whole).Trend!.Look, Of(whole).Trend!.Periods.Count));
+        Assert.Equal(TrendLook.Area, Of(whole, new StockConfig { Chart = ChartType.Area }).Trend!.Look);
     }
 
     [Theory]
@@ -209,22 +132,16 @@ public sealed class StockFactsTests
         Assert.Equal(percent, StockFactRules.Percent(locale, 1.51, 2));
         Assert.Equal("+" + LocaleFormat.Percent(locale, 1.51, 2), StockFactRules.Percent(locale, 1.51, 2));
         Assert.Equal("\u2212" + LocaleFormat.Percent(locale, 0.8, 2), StockFactRules.Percent(locale, -0.8, 2));
-        var facts = StockFactRules.Stock(locale, new StockConfig { Range = QuoteRange.SixMonths }, "MSFT", Quote(anchored: false), Now, Zone);
-        Assert.Equal(LocaleFormat.Relative(locale, RelativeUnit.Month, -6), facts.History.BaseFact!.Name);
-        var day = StockFactRules.Stock(locale, new StockConfig(), "MSFT", Quote(), Now, Zone);
-        Assert.Contains(day.Facts, f => f.Value.EndsWith(LocaleFormat.Time(locale, new TimeOnly(21, 55)), StringComparison.Ordinal));
     }
 
     [Fact]
-    public void S21111_the_gain_since_the_shares_were_bought_comes_first_in_its_own_colour()
+    public void S21111_the_gain_since_the_shares_were_bought_is_on_the_hover()
     {
-        var up = Of(Quote(-1.51), new StockConfig { SharesOwned = 10, BuyPrice = 356 }).Facts;
-        Assert.Equal([new StockFact("Total gain", "+626.20 · +17.59%", ColourRole.Gain) { Brief = "Gain", BriefValue = "+626.20", Held = "−88,888.88" }, new StockFact("Bought at", "356.00")], up.Take(2));
-        Assert.Equal(ColourRole.Critical, Of(Quote(), new StockConfig { SharesOwned = 10, BuyPrice = 500 }).Facts[0].Role);
+        Assert.Contains("Total gain +626.20 · +17.59%", Of(Quote(-1.51), new StockConfig { SharesOwned = 10, BuyPrice = 356 }).Tooltip);
 
         // One without the other says nothing.
-        Assert.DoesNotContain(Of(Quote(), new StockConfig { BuyPrice = 356 }).Facts, f => f.Name == "Total gain");
-        Assert.DoesNotContain(Of(Quote(), new StockConfig { SharesOwned = 10 }).Facts, f => f.Name == "Total gain");
+        Assert.DoesNotContain("Total gain", Of(Quote(), new StockConfig { BuyPrice = 356 }).Tooltip);
+        Assert.DoesNotContain("Total gain", Of(Quote(), new StockConfig { SharesOwned = 10 }).Tooltip);
     }
 
     [Fact]
@@ -239,41 +156,18 @@ public sealed class StockFactsTests
     [Fact]
     public void S21106_without_a_price_the_name_and_why_stand_and_no_graph()
     {
-        var facts = StockFactRules.Nothing(Locale.En, "MSFT", "MSFT", "MSFT", "Microsoft", "No network");
-        Assert.Equal(("--", ColourRole.TextTertiary, "No network"), (facts.Figure, facts.FigureRole, facts.Change.Instead));
-        Assert.False(facts.History.Draws);
+        var facts = StockFactRules.Nothing(["MSFT"], "No network");
+        Assert.Equal(("--", ColourRole.TextTertiary, true, "No network"), (facts.Figure.Value, facts.Role, facts.Bare, facts.Contexts[0].Text));
+        Assert.Null(facts.Trend);
         Assert.Equal("MSFT · No network", facts.Tooltip);
-    }
-
-    [Fact]
-    public void S20093_the_print_outside_the_hours_takes_the_state_s_place_with_extended_hours_on()
-    {
-        var sessions = new TradingSessions(null, new SessionWindow(At(22, 15, 30), At(22, 22)), new SessionWindow(At(22, 22), At(23, 2)));
-        var quote = Quote(sessions: sessions) with { Bars = [new(At(22, 20), 410), new(At(22, 21, 55), 418.62), new(At(22, 22, 30), 419.1)] };
-        var late = Now.AddHours(12);
-        Assert.Equal("After hours 419.10", StockFactRules.State(En, new StockConfig { ShowExtendedHours = true }, quote, late, Zone));
-        Assert.Equal("Closed", StockFactRules.State(En, new StockConfig(), quote, late, Zone));
-        Assert.Contains("After hours 419.10 USD", Of(quote, new StockConfig { ShowExtendedHours = true }, late).Tooltip);
     }
 
     [Fact]
     public void S21110_a_moment_pointed_at_is_the_headline_then_and_the_moment_in_the_change_s_place()
     {
         var then = StockFactRules.At(Of(Quote(-1.5), new StockConfig { SharesOwned = 10 }), "4,120.00", "412.00", "14:35");
-        Assert.Equal(("4,120.00", "14:35", "412.00", ColourRole.Critical), (then.Figure, then.Change.Instead, then.Detail, then.Trend));
-    }
-
-    [Theory]
-    [InlineData(0.987, "88,888.88")]
-    [InlineData(418.62, "88,888.88")]
-    [InlineData(9999.0, "88,888.88")]
-    [InlineData(12_345.6, "888,888.88")]
-    public void S21125_every_worth_under_100_000_is_held_at_one_width_a_longer_at_its_own(double price, string held)
-    {
-        var facts = Of(Quote(price: price), new StockConfig { SharesOwned = 10 });
-        Assert.Equal(held, facts.FigureHeld);
-        Assert.Equal("10 × 88,888.88", facts.DetailHeld);
-        Assert.Equal("88,888", facts.ShortHeld);
+        Assert.Equal(("4,120.00", "14:35", "412.00", ColourRole.Critical), (then.Figure.Value, then.Change!.Text, then.Detail!.Value, then.Trend!.Role));
+        Assert.Equal(ColourRole.TextSecondary, then.Change.Role);
     }
 
     [Theory]
@@ -289,6 +183,30 @@ public sealed class StockFactsTests
     {
         // No glyph leads it any more: the graph and the change take the direction's colour, the figure none.
         var facts = Of(Quote(-1.57));
-        Assert.Equal((ColourRole.Critical, ColourRole.TextPrimary), (facts.Trend, facts.FigureRole));
+        Assert.Equal((ColourRole.Critical, ColourRole.TextPrimary), (facts.Trend!.Role, facts.Role));
+    }
+
+    [Fact]
+    public void S20093_the_print_outside_the_hours_is_on_the_hover_with_extended_hours_on()
+    {
+        var sessions = new TradingSessions(null, new SessionWindow(At(22, 15, 30), At(22, 22)), new SessionWindow(At(22, 22), At(23, 2)));
+        var quote = Quote(sessions: sessions) with { Bars = [new(At(22, 20), 410), new(At(22, 21, 55), 418.62), new(At(22, 22, 30), 419.1)] };
+        Assert.Contains("After hours 419.10 USD", Of(quote, new StockConfig { ShowExtendedHours = true }, Now.AddHours(12)).Tooltip);
+        Assert.DoesNotContain("After hours 419.10", Of(quote, new StockConfig(), Now.AddHours(12)).Tooltip);
+    }
+
+    [Fact]
+    public void S21108_the_title_bar_says_price_worth_and_change_then_less_and_no_text_moves_with_the_value()
+    {
+        static string[] Said(MeterFacts facts) => [.. MeterLayout.Overview(facts).Words.Select(w => string.Concat(w.Select(r => r.Text)).Trim())];
+        var owned = new StockConfig { SharesOwned = 10 };
+        Assert.Equal(["418.62   4,186.20  +1.51%", "4,186.20  +1.51%", "4,186  +1.51%", "4,186.20", "4,186"], Said(Of(Quote(), owned)));
+
+        // The widest of every wording is the same for another price and change of as many digits.
+        Assert.Equal(Said(MeterLayout.Widest(Of(Quote(), owned))), Said(MeterLayout.Widest(Of(Quote(-0.2, price: 401.11), owned))));
+
+        // An old answer is dimmed, its gain too.
+        var old = StockFactRules.Stock(En, new StockConfig(), "MSFT", Quote(), Now, Zone, "38 min ago");
+        Assert.DoesNotContain(MeterLayout.Overview(old).Words.SelectMany(w => w), r => r.Role == ColourRole.Gain);
     }
 }

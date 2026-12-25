@@ -226,7 +226,7 @@ public sealed class MeterFeed : IMeterFeed
         reading = old ?? reading;
         var told = new MeterTold(reading, spans, Now)
         {
-            Held = MeterPoints.Of(_watch, _standIn, MeterTiming.Points(MeterTiming.MaxSpanSeconds, (int)Period.TotalSeconds), _tracks is { Length: > 0 } tracks ? tracks[0].Added : 0),
+            Points = () => MeterPoints.Of(_watch, _standIn, MeterTiming.Points(MeterTiming.MaxSpanSeconds, (int)Period.TotalSeconds), _tracks is { Length: > 0 } tracks ? tracks[0].Added : 0),
         };
         var facts = reading.Available ? Source.Say(told) : Source.SayMissing(told with { Reading = missing with { Reason = MeterStale.Sentence(missing.Reason) } });
         var titles = Source.Titles;
@@ -294,12 +294,12 @@ public sealed class MeterFeed : IMeterFeed
 
         if (_standIn is { } still)
         {
-            Take(still(_tracks[0].Points), null);
+            Take(still(_tracks[0].Wanted), null);
         }
         else if (watch is not null && watch.Added != _tracks[0].Added)
         {
             var missing = watch.Added < _tracks[0].Added ? watch.Added : watch.Added - _tracks[0].Added;
-            Take(watch.History((int)Math.Min(_tracks[0].Points, missing)), watch.Added);
+            Take(watch.History((int)Math.Min(_tracks[0].Wanted, missing)), watch.Added);
         }
 
         return [.. _tracks.Select(t => t.Read())];

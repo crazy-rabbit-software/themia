@@ -48,8 +48,8 @@ public sealed class MeterPointsTests
         track.Take(taken, taken.Length);
         var span = track.Read();
         var held = MeterPoints.Of(null, most => [.. made.TakeLast(most)], 720, track.Added);
-        var missed = span.Missed(held.Points, held.Added);
-        Assert.Equal(36 / span.PartReadings, missed.Count(m => m));
+        var missed = span.Missed(held.Points);
+        Assert.Equal(36, missed.Count(m => m));
         Assert.True(missed[^1]);
     }
 

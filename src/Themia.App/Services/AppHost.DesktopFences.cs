@@ -110,15 +110,6 @@ internal sealed partial class AppHost : IDesktopFences
         => FencesOf(surface.Layout) is { HasFences: true } fences
             ? DesktopFences.RolledUnder(fences, pointer.X, pointer.Y, surface.Metrics, new HashSet<string>(StringComparer.Ordinal), SearchedFences) : null;
 
-    /// <summary>
-    /// [S-20462] The fence on <paramref name="surface"/>, rolled up or open for now, an icon held at <paramref name="pointer"/> is over,
-    /// by its id: the one Open on hover opens. Null too for the one the held icon was taken from: a drag begun in it holds it open.
-    /// </summary>
-    internal string? RolledFenceUnder(DesktopWindow surface, (double X, double Y) pointer, string? held)
-        => RolledUnder(surface, pointer) is { Fence: var on }
-            && !(held is not null && FencesOf(surface.Layout).Members.TryGetValue(held, out var home) && string.Equals(home.Fence.Widget.Id, on.Widget.Id, StringComparison.Ordinal))
-            ? on.Widget.Id : null;
-
     /// <summary>[S-20222] What an icon held over <paramref name="fence"/> is drawn in: the fence's look on what its items stand on, [S-20463] <paramref name="onTitle"/> of it rolled up the icon alone; over none the desktop's.</summary>
     internal HeldIconLook HeldLook(FenceOn? fence, bool onTitle)
         => fence is { } on
