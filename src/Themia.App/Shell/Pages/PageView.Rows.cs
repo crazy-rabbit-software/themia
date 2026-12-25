@@ -226,10 +226,20 @@ internal sealed partial class PageView
         var named = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(P.IconAt, 0, Fluent.Space3, 0), Children = { name, caption } };
 
         var tools = new StackPanel { Orientation = Orientation.Horizontal, Spacing = Fluent.Space1, VerticalAlignment = VerticalAlignment.Center };
+        var marks = new Canvas();
         foreach (var tool in header.Tools)
         {
             var run = tool.Run;
-            tools.Children.Add(IconButton("header", tool, () => Do(run)));
+            Button? button = null;
+            button = IconButton("header", tool, () =>
+            {
+                Do(run);
+                if (tool.Said is { } said)
+                {
+                    DoneMark.Under(button!, marks, said);
+                }
+            });
+            tools.Children.Add(button);
         }
 
         var grid = new Grid
@@ -242,11 +252,12 @@ internal sealed partial class PageView
                 new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) },
                 new ColumnDefinition { Width = GridLength.Auto },
             },
-            Children = { tile, named, tools },
+            Children = { tile, named, tools, marks },
         };
         tile.VerticalAlignment = VerticalAlignment.Center;
         Grid.SetColumn(named, 1);
         Grid.SetColumn(tools, 2);
+        Grid.SetColumn(marks, 2);
         return new Border
         {
             Child = grid,

@@ -267,7 +267,7 @@ public static partial class SettingsMenu
         if (status is { Code: { } code })
         {
             lines.Add(new SettingsReading(row + "/code", Str.SettingsAccounts_Code.Text(), null, code));
-            lines.Add(new SettingsCommand(row + "/copy", Str.SignIn_CopyCode.Text(), Glyphs.Copy, () => host.Copy(code)));
+            lines.Add(new SettingsCommand(row + "/copy", Str.SignIn_CopyCode.Text(), Glyphs.Copy, () => host.Copy(code)) { Said = Str.Common_Copied.Text() });
             if (status.Page is { } page)
             {
                 lines.Add(new SettingsCommand(row + "/page", Str.SignIn_OpenPage.Text(), Glyphs.Link, () => host.Open(page)));

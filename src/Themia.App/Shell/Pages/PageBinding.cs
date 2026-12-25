@@ -142,6 +142,7 @@ internal sealed class PageBinding
         Field(row.Toggle is not null);
         Field(row.Holds);
         Field(row.Run is not null);
+        Field(row.Said);
         Field(row.Disabled);
         Field(row.Danger);
         Field(row.Busy);

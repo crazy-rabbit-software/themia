@@ -115,20 +115,23 @@ internal static class SelectionRows
     {
         var offer = model.Offer;
         string Verb(Str one, Str many) => offer.Count > 1 ? many.Plural(offer.Count) : one.Text();
-        PageTool Tool(string key, string glyphOf, string words, KeyChord chord, Action? run) => new(
+        PageTool Tool(string key, string glyphOf, string words, KeyChord chord, Action? run, string? said = null) => new(
             key,
             glyphOf,
             Str.Shell_Menu_LabelWithShortcut.Format(("label", words), ("shortcut", KeyChordText.Format(chord))),
             null,
             run ?? (() => { }),
-            run is null);
+            run is null)
+        {
+            Said = said,
+        };
 
         List<PageTool> tools = [];
 
         if (commands.Cut is not null || commands.Copy is not null || commands.Delete is not null)
         {
-            tools.Add(Tool("cut", Glyphs.Cut, Verb(Str.CtxMenu_Cut, Str.Shell_Card_CutMany), KeyChord.Ctrl(ChordKey.X), commands.Cut));
-            tools.Add(Tool("copy", Glyphs.Copy, Verb(Str.CtxMenu_Copy, Str.Shell_Card_CopyMany), KeyChord.Ctrl(ChordKey.C), commands.Copy));
+            tools.Add(Tool("cut", Glyphs.Cut, Verb(Str.CtxMenu_Cut, Str.Shell_Card_CutMany), KeyChord.Ctrl(ChordKey.X), commands.Cut, Str.Common_CutDone.Text()));
+            tools.Add(Tool("copy", Glyphs.Copy, Verb(Str.CtxMenu_Copy, Str.Shell_Card_CopyMany), KeyChord.Ctrl(ChordKey.C), commands.Copy, Str.Common_Copied.Text()));
 
             // [S-5524] Desktop items' widgets leave this view only: the files stay on the desktop.
             tools.Add(Tool("remove", Glyphs.Delete, offer.RemovesFromView ? Str.Desktop_Delete_FromView.Text() : Verb(Str.Common_Delete, Str.Shell_Card_DeleteMany), KeyChord.Plain(ChordKey.Delete), commands.Delete));

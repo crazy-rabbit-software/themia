@@ -64,6 +64,9 @@ internal sealed record PageRow(string Key, SettingsRowKind Kind)
     /// <summary>What a click does (an action, a link, a radio's pick).</summary>
     public Action? Run { get; init; }
 
+    /// <summary>[S-23427] The word its button says for a moment once run (<see cref="DoneMark"/>); null: none.</summary>
+    public string? Said { get; init; }
+
     public bool Disabled { get; init; }
 
     /// <summary>Destroys something: in the critical colour.</summary>
@@ -205,7 +208,11 @@ internal sealed record PageQuestion(string Question, string Accept, Action Done,
 /// [S-2302] An icon button at a thing's head or an item's end (Duplicate, Delete, Sign out), its key while the row has the
 /// keyboard; [S-2351] one that asks first opens its <see cref="Question"/> in place in its card (keyed by its own key).
 /// </summary>
-internal sealed record PageTool(string Key, string Glyph, string Name, Windows.System.VirtualKey? Shortcut, Action Run, bool Disabled = false, PageQuestion? Question = null);
+internal sealed record PageTool(string Key, string Glyph, string Name, Windows.System.VirtualKey? Shortcut, Action Run, bool Disabled = false, PageQuestion? Question = null)
+{
+    /// <summary>[S-23426] The word the button says for a moment once it is done ("Copied", <see cref="DoneMark"/>); null: none.</summary>
+    public string? Said { get; init; }
+}
 
 /// <summary>[S-2301] A section of a page as drawn: its heading over its rows.</summary>
 internal sealed record PageSection(string Key, string? Heading, IReadOnlyList<PageRow> Rows);

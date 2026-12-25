@@ -11,6 +11,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 
 ### Added
 
+- Copy and Cut in a widget's settings say so: the button shows a check with Copied or Cut for a moment.
 - In edit mode, two lines go through the centre of the screen, to line widgets up by.
 - Drives, network shares, Bluetooth devices, saved Wi-Fi networks and network connections as desktop icons, in the widget gallery with the other devices. They move, line up and go into fences as any desktop icon does.
 - Opening a Wi-Fi network's icon connects to it; its menu has Connect and Disconnect.

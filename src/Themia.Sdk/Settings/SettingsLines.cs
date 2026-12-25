@@ -401,6 +401,9 @@ public sealed record SettingsCommand(string Key, string Text, string? Glyph, Act
     /// </summary>
     public SettingsConfirm? Confirm { get; init; }
 
+    /// <summary>[S-23427] The word its button says for a moment once it has done it ("Copied"); null for one whose effect is seen.</summary>
+    public string? Said { get; init; }
+
     /// <summary>
     /// [S-3727] A command asked first in Windows' dialog: only <paramref name="confirm"/>'s answer does it; its own
     /// <see cref="Run"/> does nothing (refusing beats destroying something unasked).
