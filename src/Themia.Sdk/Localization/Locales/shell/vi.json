@@ -122,7 +122,6 @@
   "shell.card.deleteMany": {
     "other": "Xóa {count} tiện ích"
   },
-  "shell.card.refreshWidget": "Làm mới tiện ích",
   "shell.card.widgetSettings": "Cài đặt tiện ích",
   "shell.key.ctrl": "Ctrl",
   "shell.key.alt": "Alt",

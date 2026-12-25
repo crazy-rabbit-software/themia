@@ -52,7 +52,7 @@ internal sealed partial class DeviceBatteriesView : Grid, IWidgetView, IWidgetSu
         {
             Opened = _ => OpenSettings(),
             CanOpen = () => _surface is not { EditMode: true } && !_host.IsPreview,
-            Menu = item => DeviceBatteriesItems.Menu(OpenSettings, Show(item), Refresh),
+            Menu = item => DeviceBatteriesItems.Menu(OpenSettings, Show(item)),
             Decorate = LinkItem,
             Redrawing = ForgetItems,
         };

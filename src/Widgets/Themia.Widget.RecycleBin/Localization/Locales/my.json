@@ -3,7 +3,6 @@
   "recycleBin.items": {
     "other": "{count} ခု"
   },
-  "recycleBin.open": "Recycle Bin ဖွင့်ရန်",
   "recycleBin.emptyEllipsis": "Recycle Bin ရှင်းရန်…",
   "widgetsC.location.recycleBin": "Recycle Bin"
 }

@@ -48,7 +48,7 @@ own `DeviceBatteriesStr`, English only for now). Tests: `Tests/DeviceBatteriesTe
   charging is left out.
 - **[S-10005]** A click focuses a row; double-click or Enter opens Windows' Bluetooth & devices page
   (`ms-settings:bluetooth`, through the host's launcher; a preview opens nothing). A row's menu: Open
-  Bluetooth & devices, Refresh. The card's Refresh reads Windows again now; the kit status's ring ([S-12481])
+  Bluetooth & devices, Show as desktop icon. Refresh, in the bar (root [S-23693]), reads Windows again now; the kit status's ring ([S-12481])
   turns while a read is out.
 - **[S-10006]** Its options are on the properties menu ([S-3719]) after Appearance: **Low battery
   at** (the five thresholds, [S-20382]), **Show charging devices** (a switch), the devices shown ([S-17623]), and the Layout tab's ([S-19971]). Nothing else: how

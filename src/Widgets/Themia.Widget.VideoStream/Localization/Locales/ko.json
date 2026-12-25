@@ -4,7 +4,6 @@
   "videoStream.pause": "스트림 일시 중지",
   "videoStream.paused": "일시 중지됨",
   "videoStream.resume": "스트림 다시 시작",
-  "videoStream.rotate": "회전",
   "videoStream.rotationLabel": "회전",
   "videoStream.setup": "스트림 추가",
   "widgetsA.catalog.videoStream.description": "실시간 카메라: MJPEG, 스냅샷, MP4 또는 HLS",

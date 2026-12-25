@@ -223,10 +223,9 @@ public sealed partial class HeadFrame : Grid, IHoldsMessage
         }
     }
 
-    /// <summary>[S-20164] The head's own lines for the card's menu: Rename (of a title that is the user's word), Roll up or Unroll; none while it is hidden.</summary>
+    /// <summary>[S-20164] The head's own lines for the card's menu: Rename, of a title that is the user's word; none while it is hidden. Rolling up is the title bar's own, its click and its chevron ([S-20162]): no line.</summary>
     public IReadOnlyList<WidgetAction> Actions
-        => _config.Place == HeadPlace.Hidden ? []
-            : [.. _byDefault is null ? (WidgetAction[])[] : [new WidgetAction(Glyphs.Rename, Str.Common_Rename.Text(), Rename)], .. _roll.Actions];
+        => _config.Place == HeadPlace.Hidden || _byDefault is null ? [] : [new WidgetAction(Glyphs.Rename, Str.Common_Rename.Text(), Rename)];
 
     // ---- the view's life ------------------------------------------------------------------------------
 

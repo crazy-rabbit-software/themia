@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "Ses düzeyi",
   "widgetsA.catalog.volume.description": "Ana çıkış düzeyi ve sessiz",
-  "widgetsC.volume.defaultNotChanged": "Varsayılan çıkış değiştirilmedi",
-  "widgetsC.volume.followDefault": "Varsayılan çıkışı izle",
   "widgetsC.volume.noDevice": "Çıkış cihazı yok",
   "widgetsC.volume.notConnected": "{device} bağlı değil",
   "widgetsC.volume.settings.allow.label": "Değişikliklere izin ver",

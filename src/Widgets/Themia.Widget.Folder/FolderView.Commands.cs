@@ -701,7 +701,7 @@ internal partial class FolderView
                     actions.Add(new(Glyphs.Home, FolderStr.WidgetsB_Folder_HomeTip.Text(), GoHome));
                 }
 
-                actions.Add(new(Glyphs.OpenExternal, Str.Folder_OpenInExplorer.Text(), () => _widgetHost.FileOps.Open(CurrentPath)));
+                actions.Add(new(Glyphs.FolderOpen, Str.Folder_OpenInExplorer.Text(), () => _widgetHost.FileOps.Open(CurrentPath), MenuSection.Open));
             }
 
             actions.AddRange(_frame.Actions);

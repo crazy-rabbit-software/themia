@@ -154,23 +154,13 @@ public sealed class ItemKit
             return [];
         }
 
-        return [.. KitMenu.Lines(_actions(kit)).Select(line => line.Action is not { } action
-            ? ItemMenuEntry.Separator
-            : new ItemMenuEntry(
-                KitIcons.Glyph(action),
-                action.Label,
-                () =>
-                {
-                    if (!_detached && action.Runnable)
-                    {
-                        _run(kit, action);
-                    }
-                },
-                Danger: action.Kind == KitActionKind.Delete,
-                Disabled: action.Disabled,
-                Checked: action.Kind == KitActionKind.Toggle ? action.Checked : null,
-                Quick: line.Quick,
-                Shortcut: line.Shortcut))];
+        return [.. KitMenu.Lines(_actions(kit)).Select(line => ItemMenu.Entry(line, () =>
+        {
+            if (!_detached && line.Action.Runnable)
+            {
+                _run(kit, line.Action);
+            }
+        }))];
     }
 
     /// <summary>

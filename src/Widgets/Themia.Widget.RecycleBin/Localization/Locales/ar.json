@@ -8,7 +8,6 @@
     "many": "{count} عنصرًا",
     "other": "{count} عنصر"
   },
-  "recycleBin.open": "فتح سلة المحذوفات",
   "recycleBin.emptyEllipsis": "إفراغ سلة المحذوفات…",
   "widgetsC.location.recycleBin": "سلة المحذوفات"
 }

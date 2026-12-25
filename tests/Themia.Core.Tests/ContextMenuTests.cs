@@ -35,11 +35,17 @@ public sealed class ContextMenuTests
     }
 
     [Fact]
-    public void S1740_settings_sits_between_duplicate_and_delete()
+    public void S23690_every_bar_has_one_order_delete_before_the_widgets_refresh_and_settings_last()
     {
-        var split = ContextMenuLayout.Split([Q(QuickCommand.Delete), Q(QuickCommand.Settings), Q(QuickCommand.Duplicate), Q(QuickCommand.Rename), Q(QuickCommand.Paste)]);
+        QuickCommand[] order =
+        [
+            QuickCommand.Cut, QuickCommand.Copy, QuickCommand.Paste, QuickCommand.Rename, QuickCommand.Share, QuickCommand.Duplicate,
+            QuickCommand.Delete, QuickCommand.Refresh, QuickCommand.Settings,
+        ];
+        var listed = order.Reverse().ToList();
+        var split = ContextMenuLayout.Split([.. listed.Select(Q)]);
 
-        Assert.Equal([4, 3, 2, 1, 0], split.Row);
+        Assert.Equal(order, split.Row.Select(i => listed[i]));
         Assert.Empty(split.List);
     }
 
@@ -78,15 +84,42 @@ public sealed class ContextMenuTests
         }
     }
 
-    // ---- [S-1741] no lone icon ---------------------------------------------------------------------
+    // ---- [S-23690] a bar in every menu -------------------------------------------------------------
 
+    /// <summary>[S-23690] Regression (owner, 2026-12-25: "all should have a topbar"): one bar command alone was a labelled line, so half the widgets had no bar.</summary>
     [Fact]
-    public void S1741_one_quick_command_alone_stays_labelled_in_the_list()
+    public void S23690_one_bar_command_alone_is_a_bar()
     {
         var split = ContextMenuLayout.Split([E, Q(QuickCommand.Delete)]);
 
-        Assert.Empty(split.Row);
-        Assert.Equal([0, 1], split.List);
+        Assert.Equal([1], split.Row);
+        Assert.Equal([0], split.List);
+    }
+
+    // ---- [S-23691] the groups under the bar --------------------------------------------------------
+
+    private static MenuLine In(MenuSection section) => MenuLine.Entry(section: section);
+
+    [Fact]
+    public void S23691_lines_stand_by_section_whatever_order_they_came_in_a_divider_between_the_blocks()
+    {
+        var split = ContextMenuLayout.Split(
+        [
+            In(MenuSection.Themia), In(MenuSection.Remove), In(MenuSection.Copy), Q(QuickCommand.Settings), In(MenuSection.Act),
+            In(MenuSection.Arrange), In(MenuSection.Open), In(MenuSection.Act),
+        ]);
+
+        const int Bar = MenuSplit.SeparatorIndex;
+        Assert.Equal([3], split.Row);
+        Assert.Equal([6, 4, 7, 2, Bar, 1, Bar, 5, Bar, 0], split.List);
+    }
+
+    [Fact]
+    public void S23691_a_line_that_says_no_section_beside_ones_that_do_acts_and_dividers_are_the_rules_own()
+    {
+        var split = ContextMenuLayout.Split([In(MenuSection.Themia), Sep, E, Sep, In(MenuSection.Open)]);
+
+        Assert.Equal([4, 2, MenuSplit.SeparatorIndex, 0], split.List);
     }
 
     [Fact]
@@ -141,17 +174,49 @@ public sealed class ContextMenuTests
 
     private static List<ShellCommand> Commands(IReadOnlyList<ShellMenuItem> items) => [.. items.Select(i => i.Command)];
 
-    [Fact]
-    public void S1743_the_card_row_is_cut_copy_paste_delete()
-    {
-        var items = ShellMenus.ForCard(Card());
-        var split = ContextMenuLayout.Split([.. items.Select(i => i.Line)]);
+    private static readonly ShellCommand[] InUse = [ShellCommand.Rename, ShellCommand.Refresh, ShellCommand.WidgetSettings];
 
-        // No Duplicate: Copy then Paste does that, one way to do it. No Settings: the widget's
-        // options are on its page beside it ([S-6536]).
-        Assert.Equal(
-            [ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Delete],
-            split.Row.Select(i => items[i].Command));
+    private static readonly ShellCommand[] InEditMode =
+    [
+        ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Rename, ShellCommand.Delete, ShellCommand.Refresh, ShellCommand.WidgetSettings,
+    ];
+
+    /// <summary>[S-23692] Every widget's bar has the same icons in the same places, whatever it can do; what it cannot is greyed.</summary>
+    [Theory]
+    [InlineData(false, false, 1)]
+    [InlineData(true, false, 1)]
+    [InlineData(false, true, 1)]
+    [InlineData(true, true, 1)]
+    [InlineData(true, true, 3)]
+    public void S23692_a_cards_bar_is_the_same_on_every_widget_and_greys_what_it_has_not(bool rename, bool refresh, int count)
+    {
+        foreach (var edit in new[] { false, true })
+        {
+            var facts = Card(edit: edit, rename: rename, refresh: refresh, count: count);
+            Assert.Equal(edit ? InEditMode : InUse, Row(facts));
+
+            // [S-15833] One widget's each: greyed with several selected.
+            var items = ShellMenus.ForCard(facts);
+            Assert.Equal(rename && count == 1, items.Single(i => i.Command == ShellCommand.Rename).Enabled);
+            Assert.Equal(refresh && count == 1, items.Single(i => i.Command == ShellCommand.Refresh).Enabled);
+            Assert.True(items.Single(i => i.Command == ShellCommand.WidgetSettings).Enabled);
+        }
+    }
+
+    [Fact]
+    public void S23692_the_shared_lines_are_the_same_and_last()
+    {
+        Assert.Equal([ShellCommand.WidgetActions, ShellCommand.ToggleEditMode, ShellCommand.AddWidget, ShellCommand.DesktopMenu], List(Card(edit: false)));
+        Assert.Equal([ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.ToggleEditMode, ShellCommand.AddWidget], List(Card(edit: true)));
+    }
+
+    [Fact]
+    public void S23692_the_desktop_submenu_leaves_out_what_the_card_has_and_windows_classic_menu()
+    {
+        var facts = new Desktop.DesktopBackgroundFacts(ClipboardHasFiles: true, HasTerminal: true);
+        var gone = Desktop.DesktopBackground.Menu(facts).Select(l => l.Command).Except(Desktop.DesktopBackground.OnWidget(facts).Select(l => l.Command));
+
+        Assert.Equal([Desktop.DesktopMenuCommand.EditMode, Desktop.DesktopMenuCommand.AddWidget, Desktop.DesktopMenuCommand.ShowMoreOptions], gone);
     }
 
     [Fact]
@@ -173,24 +238,12 @@ public sealed class ContextMenuTests
         Assert.True(many.Single(i => i.Command == ShellCommand.SendToBack).Enabled);
     }
 
-    [Fact]
-    public void S1743_the_list_keeps_view_actions_layering_and_edit_mode()
-    {
-        var items = ShellMenus.ForCard(Card());
-        var split = ContextMenuLayout.Split([.. items.Select(i => i.Line)]);
-        var list = split.List.Where(i => i >= 0).Select(i => items[i].Command).ToList();
-
-        Assert.Equal(
-            [ShellCommand.WidgetActions, ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.ToggleEditMode],
-            list);
-    }
-
     // ---- [S-1758] the card menu outside edit mode -------------------------------------------------
 
     private static readonly ShellCommand[] Editing =
     [
         ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Delete,
-        ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.AddWidget, ShellCommand.SelectAll,
+        ShellCommand.BringToFront, ShellCommand.SendToBack, ShellCommand.SelectAll,
     ];
 
     [Fact]
@@ -206,49 +259,11 @@ public sealed class ContextMenuTests
     }
 
     [Fact]
-    public void S14321_outside_edit_mode_the_card_menu_is_the_widgets_lines_then_the_desktop_menu()
-    {
-        // Owner, 2026-11-20, asked what "extended" holds: "Widget + desktop menu".
-        var items = ShellMenus.ForCard(Card(edit: false));
-
-        // [S-15832] Widget settings stands among the widget's own lines (the row takes it beside a Refresh, below).
-        Assert.Equal(
-            [ShellCommand.WidgetActions, ShellCommand.WidgetSettings, ShellCommand.Separator, ShellCommand.DesktopMenu],
-            Commands(items));
-    }
-
-    [Fact]
-    public void S14321_edit_mode_and_add_widget_appear_once_the_desktop_menus()
-    {
-        // The card's own part holds none of them; the desktop's background menu, which follows whole, holds each once.
-        var card = ShellMenus.ForCard(Card(edit: false));
-        Assert.DoesNotContain(card, i => i.Command is ShellCommand.ToggleEditMode or ShellCommand.AddWidget);
-
-        var desktop = Desktop.DesktopBackground.Menu(new(ClipboardHasFiles: true, HasTerminal: true));
-        foreach (var command in new[] { Desktop.DesktopMenuCommand.EditMode, Desktop.DesktopMenuCommand.AddWidget })
-        {
-            Assert.Single(desktop, l => l.Command == command);
-        }
-
-        Assert.Single(card, i => i.Command == ShellCommand.DesktopMenu);
-    }
-
-    [Fact]
     public void S12950_no_menu_has_a_lock_widgets_line()
     {
         Assert.DoesNotContain(Enum.GetNames<ShellCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
         Assert.DoesNotContain(Enum.GetNames<Desktop.DesktopMenuCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
         Assert.DoesNotContain(Enum.GetNames<Themia.Core.Widgets.FileCommand>(), n => n.Contains("Lock", StringComparison.Ordinal));
-    }
-
-    [Fact]
-    public void S14321_a_widgets_own_refresh_says_it_is_the_widgets_beside_the_desktops()
-    {
-        Assert.Equal("Refresh widget", ShellMenus.WidgetLine("Refresh", "Refresh", "Refresh widget"));
-
-        // Any other line keeps its words; a kit's line with the age already differs.
-        Assert.Equal("Open C: in Explorer", ShellMenus.WidgetLine("Open C: in Explorer", "Refresh", "Refresh widget"));
-        Assert.Equal("Refresh · updated 5 min ago", ShellMenus.WidgetLine("Refresh · updated 5 min ago", "Refresh", "Refresh widget"));
     }
 
     [Fact]
@@ -260,7 +275,7 @@ public sealed class ContextMenuTests
         Assert.Contains(items, i => i.Command == ShellCommand.BringToFront);
     }
 
-    // ---- [S-15830]..[S-15833] the widget's icon row -------------------------------------------------
+    // ---- the menu as laid -----------------------------------------------------------------------
 
     private static List<ShellCommand> Row(CardMenuFacts facts)
     {
@@ -274,67 +289,6 @@ public sealed class ContextMenuTests
         return [.. ContextMenuLayout.Split([.. items.Select(i => i.Line)]).List.Where(i => i >= 0).Select(i => items[i].Command)];
     }
 
-    [Fact]
-    public void S15830_a_widget_that_refreshes_has_refresh_and_settings_in_its_row()
-    {
-        // Owner, 2026-11-21: "add a top row for the right click menus on the widgets ... for example for the delete button or
-        // the refresh button".
-        var facts = Card(edit: false, refresh: true);
-
-        Assert.Equal([ShellCommand.Refresh, ShellCommand.WidgetSettings], Row(facts));
-
-        // Each once: none of them stays a line too; the view's other commands and the desktop's menu are the list.
-        Assert.Equal([ShellCommand.WidgetActions, ShellCommand.DesktopMenu], List(facts));
-    }
-
-    [Fact]
-    public void S15830_the_rows_commands_are_the_row_commands_windows_names_in_its_order()
-    {
-        var items = ShellMenus.ForCard(Card(edit: false, refresh: true));
-        Assert.Equal(QuickCommand.Refresh, items.Single(i => i.Command == ShellCommand.Refresh).Quick);
-        Assert.Equal(QuickCommand.Settings, items.Single(i => i.Command == ShellCommand.WidgetSettings).Quick);
-
-        // Refresh before Settings before Delete, whatever order a caller lists them in.
-        var split = ContextMenuLayout.Split([Q(QuickCommand.Delete), Q(QuickCommand.Refresh), Q(QuickCommand.Settings)]);
-        Assert.Equal([1, 2, 0], split.Row);
-    }
-
-    [Fact]
-    public void S15831_a_widget_without_refresh_has_no_row_its_settings_a_labelled_line()
-    {
-        // One command is no row ([S-1741]), never an empty one.
-        var facts = Card(edit: false);
-        Assert.Empty(Row(facts));
-        Assert.Equal([ShellCommand.WidgetActions, ShellCommand.WidgetSettings, ShellCommand.DesktopMenu], List(facts));
-    }
-
-    [Fact]
-    public void S15830_in_edit_mode_the_widgets_refresh_joins_cut_copy_paste_and_delete_for_one_widget()
-    {
-        Assert.Equal(
-            [ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Refresh, ShellCommand.Delete],
-            Row(Card(edit: true, refresh: true)));
-
-        // Several selected: the row is the selection's; no Settings in edit mode, its page opens beside the selection ([S-1743]).
-        Assert.Equal([ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Delete], Row(Card(edit: true, count: 2, refresh: true)));
-        Assert.DoesNotContain(ShellCommand.WidgetSettings, Commands(ShellMenus.ForCard(Card(edit: true, refresh: true))));
-    }
-
-    [Fact]
-    public void S23420_a_widgets_rename_is_an_icon_of_the_row_in_and_out_of_edit_mode()
-    {
-        // Owner, 2026-12-25: "widget rename ... context menu action should go into the toprow of context menu actions as single icon."
-        Assert.Equal(
-            [ShellCommand.Cut, ShellCommand.Copy, ShellCommand.Paste, ShellCommand.Rename, ShellCommand.Refresh, ShellCommand.Delete],
-            Row(Card(edit: true, refresh: true, rename: true)));
-        Assert.Equal([ShellCommand.Rename, ShellCommand.WidgetSettings], Row(Card(edit: false, rename: true)));
-        Assert.Equal([ShellCommand.WidgetActions, ShellCommand.DesktopMenu], List(Card(edit: false, rename: true)));
-
-        // It names the one widget clicked: with several selected, or a widget with no name of its own, the row has none.
-        Assert.DoesNotContain(ShellCommand.Rename, Row(Card(edit: true, count: 2, rename: true)));
-        Assert.DoesNotContain(ShellCommand.Rename, Commands(ShellMenus.ForCard(Card(edit: true, refresh: true))));
-    }
-
     // ---- [S-1744] empty surface --------------------------------------------------------------------
 
     [Fact]
@@ -346,17 +300,17 @@ public sealed class ContextMenuTests
     }
 
     [Fact]
-    public void S1744_empty_surface_offers_add_paste_select_all_then_the_bars_menus_and_done()
+    public void S1744_empty_surface_offers_add_select_all_then_the_bars_menus_and_done_under_paste_and_settings()
     {
         var items = ShellMenus.ForSurface(new(EditMode: true, Placing: false, CanPaste: false, HasWidgets: false));
         var split = ContextMenuLayout.Split([.. items.Select(i => i.Line)]);
 
-        // A list alone, as Windows' desktop menu: Paste is the one icon-row command, and one is no row.
-        Assert.Empty(split.Row);
+        // [S-23690] Paste and Settings are the bar's, as on a widget's menu.
+        Assert.Equal([ShellCommand.Paste, ShellCommand.Settings], split.Row.Select(i => items[i].Command));
         Assert.Equal(
             [
-                ShellCommand.AddWidget, ShellCommand.Paste, ShellCommand.SelectAll,
-                ShellCommand.Display, ShellCommand.View, ShellCommand.Settings, ShellCommand.ToggleEditMode,
+                ShellCommand.AddWidget, ShellCommand.SelectAll,
+                ShellCommand.Display, ShellCommand.View, ShellCommand.ToggleEditMode,
             ],
             split.List.Where(i => i >= 0).Select(i => items[i].Command));
         Assert.Equal(2, items.Count(i => i.IsSeparator));

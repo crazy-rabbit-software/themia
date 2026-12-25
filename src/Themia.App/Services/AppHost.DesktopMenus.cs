@@ -378,10 +378,10 @@ internal sealed partial class AppHost
     /// <summary>
     /// [S-5548] [S-14321] The background menu's lines (<see cref="DesktopBackground.Menu"/>, worded by
     /// <see cref="DesktopBackgroundEntries"/>) for a menu at <paramref name="dip"/> on <paramref name="surface"/>: empty
-    /// desktop's own, and the second half of a widget card's outside edit mode, the one builder for both. What a command
-    /// brings lands there ([S-5591]).
+    /// desktop's own, or with <paramref name="onWidget"/> what a widget card's Desktop submenu holds of it
+    /// (<see cref="DesktopBackground.OnWidget"/>, [S-23692]). What a command brings lands there ([S-5591]).
     /// </summary>
-    internal List<ItemMenuEntry> DesktopMenuLines(DesktopWindow surface, Point dip)
+    internal List<ItemMenuEntry> DesktopMenuLines(DesktopWindow surface, Point dip, bool onWidget = false)
     {
         if (!DeskMenuAt(surface, dip))
         {
@@ -391,7 +391,7 @@ internal sealed partial class AppHost
         var facts = DesktopBackgroundFacts.Of(State, HostFileClipboard.Instance.HasFiles, ShellFileOps.TerminalPath() is not null, DesktopUndoOffered());
         var templates = ShellNewTemplates.GetAsync() is { IsCompletedSuccessfully: true } read ? read.Result : [];
         return DesktopBackgroundEntries(
-            DesktopBackground.Menu(facts),
+            onWidget ? DesktopBackground.OnWidget(facts) : DesktopBackground.Menu(facts),
             templates,
             command => RunDesktopMenuCommand(surface, dip, command),
             template => NewOnDesktop(surface, dip, desktop => HostFileOps.Instance.NewFile(desktop, template)),
@@ -478,7 +478,7 @@ internal sealed partial class AppHost
                 DesktopMenuCommand.SortByItemType => new(null, Str.Desktop_Menu_Sort_Type.Text(), Run, Checked: line.Chosen, Group: SortGroup),
                 DesktopMenuCommand.SortByDateModified => new(null, Str.Desktop_Menu_Sort_Date.Text(), Run, Checked: line.Chosen, Group: SortGroup),
                 DesktopMenuCommand.Refresh => new(Glyphs.Refresh, Str.Desktop_Menu_Refresh.Text(), Run),
-                DesktopMenuCommand.Paste => new(Glyphs.Paste, Str.CtxMenu_Paste.Text(), Run, Quick: QuickCommand.Paste, Shortcut: KeyChord.Ctrl(ChordKey.V)),
+                DesktopMenuCommand.Paste => new(Glyphs.Paste, Str.CtxMenu_Paste.Text(), Run, Shortcut: KeyChord.Ctrl(ChordKey.V)),
                 DesktopMenuCommand.PasteShortcut => new(Glyphs.PasteShortcut, Str.Desktop_Menu_PasteShortcut.Text(), Run),
                 DesktopMenuCommand.NewFolder => new(Glyphs.NewFolder, Str.CtxMenu_Folder.Text(), Run),
                 DesktopMenuCommand.NewShortcut => new(Glyphs.Link, Str.Desktop_Menu_NewShortcut.Text(), Run),
@@ -595,13 +595,7 @@ internal sealed partial class AppHost
                 SetEditMode(true);
                 break;
             case DesktopMenuCommand.AddWidget:
-                // [S-5551] Edit mode on, then the add page under that display's bar ([S-11707]).
-                SetEditMode(true);
-                if (!_dispatcher.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, surface.OpenWidgetGallery))
-                {
-                    Log.Warn(Scope, "could not queue Add widget from the desktop's menu; edit mode is on, the bar's Add widget opens it");
-                }
-
+                AddWidgetFrom(surface);
                 break;
             case DesktopMenuCommand.ShowMoreOptions:
                 // After the click's own menu has closed: the classic menu is tracked in a loop of its own.
@@ -611,6 +605,16 @@ internal sealed partial class AppHost
                 }
 
                 break;
+        }
+    }
+
+    /// <summary>[S-5551] Add widget from a menu outside edit mode: edit mode on, then the widget gallery on that display ([S-14910]).</summary>
+    public void AddWidgetFrom(DesktopWindow surface)
+    {
+        SetEditMode(true);
+        if (!_dispatcher.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, surface.OpenWidgetGallery))
+        {
+            Log.Warn(Scope, "could not queue Add widget from a menu; edit mode is on, the bar's Widget gallery opens it");
         }
     }
 

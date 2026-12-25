@@ -4,7 +4,6 @@
     "one": "{count} ንጥል",
     "other": "{count} ንጥሎች"
   },
-  "recycleBin.open": "ሪሳይክል ቢንን ክፈት",
   "recycleBin.emptyEllipsis": "ሪሳይክል ቢንን ባዶ አድርግ…",
   "widgetsC.location.recycleBin": "የሪሳይክል ቢን"
 }

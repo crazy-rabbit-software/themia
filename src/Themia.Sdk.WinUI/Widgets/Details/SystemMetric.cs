@@ -73,7 +73,7 @@ public sealed partial class SystemMetricView : MetricView, ISystemMetricHost
     }
 
     /// <inheritdoc />
-    protected override IReadOnlyList<WidgetAction> OwnActions
+    public override IReadOnlyList<WidgetAction> ContextActions
         => _part.Refresh is { } refresh ? [new WidgetAction(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh)] : [];
 
     /// <inheritdoc />

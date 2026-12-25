@@ -9,6 +9,7 @@ using Themia.App.Shell;
 using Themia.Core.Diagnostics;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Bases.Head;
@@ -221,7 +222,7 @@ internal sealed partial class ScratchpadView : Grid, IWidgetView, IWidgetSizeAwa
 
             if (_config.Strokes.Count > 0)
             {
-                actions.Add(new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this)));
+                actions.Add(new(Glyphs.Delete, ScratchpadStr.WidgetsC_Scratchpad_ClearDrawing.Text(), () => _ = AskToClearAsync(this), MenuSection.Remove));
             }
 
             return actions;

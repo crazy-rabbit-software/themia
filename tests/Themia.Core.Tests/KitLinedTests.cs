@@ -90,6 +90,6 @@ public sealed class KitLinedTests
             new(KitActionKind.Delete, "Delete", Id: "delete"),
         ]);
 
-        Assert.Equal(["Open", "Reply", "Mark as read", "Archive", "Copy subject", "-", "Delete"], lines.Select(l => l.Action?.Label ?? "-"));
+        Assert.Equal(["Open", "Reply", "Mark as read", "Archive", "Copy subject", "Delete"], lines.Select(l => l.Action.Label));
     }
 }

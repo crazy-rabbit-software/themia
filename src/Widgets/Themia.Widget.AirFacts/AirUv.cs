@@ -66,7 +66,7 @@ internal sealed partial class AirUvView : MetricView
     }
 
     /// <summary>[S-730] Refresh: the network now.</summary>
-    protected override IReadOnlyList<WidgetAction> OwnActions =>
+    public override IReadOnlyList<WidgetAction> ContextActions =>
         _config.HasLocation ? [new WidgetAction(Glyphs.Refresh, OnlineParts.RefreshLabel(_feed.Held), Refresh)] : [];
 
     private void Refresh()

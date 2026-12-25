@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "వాల్యూమ్",
   "widgetsA.catalog.volume.description": "మాస్టర్ అవుట్‌పుట్ స్థాయి మరియు మ్యూట్",
-  "widgetsC.volume.defaultNotChanged": "డిఫాల్ట్ అవుట్‌పుట్ మార్చబడలేదు",
-  "widgetsC.volume.followDefault": "డిఫాల్ట్ అవుట్‌పుట్‌ను అనుసరించు",
   "widgetsC.volume.noDevice": "అవుట్‌పుట్ పరికరం లేదు",
   "widgetsC.volume.notConnected": "{device} కనెక్ట్ చేయబడలేదు",
   "widgetsC.volume.settings.allow.label": "మార్పులను అనుమతించు",

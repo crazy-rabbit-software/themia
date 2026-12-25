@@ -4,7 +4,6 @@
     "one": "{count}টি আইটেম",
     "other": "{count}টি আইটেম"
   },
-  "recycleBin.open": "রিসাইকেল বিন খুলুন",
   "recycleBin.emptyEllipsis": "রিসাইকেল বিন খালি করুন…",
   "widgetsC.location.recycleBin": "রিসাইকেল বিন"
 }

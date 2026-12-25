@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "Lautstärke",
   "widgetsA.catalog.volume.description": "Hauptlautstärke und Stummschaltung",
-  "widgetsC.volume.defaultNotChanged": "Standardausgabe nicht geändert",
-  "widgetsC.volume.followDefault": "Standardausgabe folgen",
   "widgetsC.volume.noDevice": "Kein Ausgabegerät",
   "widgetsC.volume.notConnected": "{device} ist nicht verbunden",
   "widgetsC.volume.settings.allow.label": "Änderungen zulassen",

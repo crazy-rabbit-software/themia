@@ -2,6 +2,7 @@
   "$englishOnly": [
     "shell.license.tab",
     "shell.license.unlimited",
+    "shell.card.desktop",
     "shell.license.nothingAsked",
     "shell.license.tabPro",
     "shell.license.tabFree",
@@ -148,7 +149,7 @@
     "one": "Delete {count} widget",
     "other": "Delete {count} widgets"
   },
-  "shell.card.refreshWidget": "Refresh widget",
+  "shell.card.desktop": "Desktop",
   "shell.card.widgetSettings": "Widget settings",
   "shell.key.ctrl": "Ctrl",
   "shell.key.alt": "Alt",

@@ -9,7 +9,6 @@
     "one": "{count} item",
     "other": "{count} items"
   },
-  "recycleBin.open": "Open Recycle Bin",
   "recycleBin.emptyEllipsis": "Empty Recycle Bin…",
   "widgetsC.location.recycleBin": "Recycle Bin",
   "recycleBin.counting": "Counting…",

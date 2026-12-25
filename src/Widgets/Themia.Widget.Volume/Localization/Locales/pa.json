@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "ਆਵਾਜ਼",
   "widgetsA.catalog.volume.description": "ਮਾਸਟਰ ਆਉਟਪੁੱਟ ਪੱਧਰ ਅਤੇ ਮਿਊਟ",
-  "widgetsC.volume.defaultNotChanged": "ਡਿਫ਼ੌਲਟ ਆਉਟਪੁੱਟ ਨਹੀਂ ਬਦਲਿਆ",
-  "widgetsC.volume.followDefault": "ਡਿਫ਼ੌਲਟ ਆਉਟਪੁੱਟ ਦੀ ਪਾਲਣਾ ਕਰੋ",
   "widgetsC.volume.noDevice": "ਕੋਈ ਆਉਟਪੁੱਟ ਡਿਵਾਈਸ ਨਹੀਂ",
   "widgetsC.volume.notConnected": "{device} ਕਨੈਕਟ ਨਹੀਂ ਹੈ",
   "widgetsC.volume.settings.allow.label": "ਤਬਦੀਲੀਆਂ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ",

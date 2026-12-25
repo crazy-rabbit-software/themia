@@ -48,11 +48,6 @@ internal sealed class HeadRoll
     /// <summary>The body went or came back (a list whose items stand on cards of their own tells its grounds again).</summary>
     public event Action? BodyChanged;
 
-    /// <summary>[S-20164] The card menu's line: Roll up or Unroll, while the option is on.</summary>
-    public IReadOnlyList<WidgetAction> Actions => Acts && _config is { } config && RollUps.Rolls(config)
-        ? [new(config.RolledUp ? Glyphs.ChevronDown : Glyphs.ChevronUp, (config.RolledUp ? Str.Kit_HeadUnroll : Str.Kit_HeadRollUp).Text(), FromMenu)]
-        : [];
-
     /// <summary>Whether gestures act: on the desktop, outside edit mode, never in a preview.</summary>
     private bool Acts => _surface is { EditMode: false, IsPreview: false, WidgetId: not null };
 
@@ -148,16 +143,6 @@ internal sealed class HeadRoll
 
         _before = null;
         Roll(before);
-    }
-
-    /// <summary>[S-20164] The menu's Roll up ends a search first: a rolled-up widget has nothing found to show.</summary>
-    private void FromMenu()
-    {
-        _head.CloseSearch();
-        if (_config is { } config)
-        {
-            Roll(!config.RolledUp);
-        }
     }
 
     private void Roll(bool up) => _surface?.RollUp(up);

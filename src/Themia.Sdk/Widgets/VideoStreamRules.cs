@@ -63,15 +63,6 @@ public static class VideoStreamRules
         return delay > RetryMax ? RetryMax : delay;
     }
 
-    /// <summary>[S-468] The next rotation in the 0 → 90 → 180 → 270 → 0 cycle.</summary>
-    public static StreamRotation NextRotation(StreamRotation current) => current switch
-    {
-        StreamRotation.None => StreamRotation.Quarter,
-        StreamRotation.Quarter => StreamRotation.Half,
-        StreamRotation.Half => StreamRotation.ThreeQuarter,
-        _ => StreamRotation.None,
-    };
-
     /// <summary>Whether a rotation turns the picture on its side, so it must be fitted against the opposite axes.</summary>
     public static bool IsSideways(StreamRotation rotation)
         => rotation is StreamRotation.Quarter or StreamRotation.ThreeQuarter;

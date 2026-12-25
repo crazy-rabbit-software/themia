@@ -1,6 +1,7 @@
 using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
+using Themia.Core.Shell;
 using Themia.Sdk.Items;
 using Themia.Sdk.Devices;
 using Themia.Sdk.Kit;
@@ -92,12 +93,10 @@ public static class DeviceBatteriesItems
         };
     }
 
-    /// <summary>[S-10005] A device's menu: Windows' Bluetooth &amp; devices page, [S-21767] Show as desktop icon (a device's), and Refresh.</summary>
-    public static IReadOnlyList<ItemMenuEntry> Menu(Action open, ItemMenuEntry? show, Action refresh) =>
+    /// <summary>[S-10005] A device's menu: Windows' Bluetooth &amp; devices page and [S-21767] Show as desktop icon (a device's). Refresh is the widget's, in the bar ([S-23693]).</summary>
+    public static IReadOnlyList<ItemMenuEntry> Menu(Action open, ItemMenuEntry? show) =>
     [
-        new ItemMenuEntry(Glyphs.Open, DeviceBatteriesStr.DeviceBatteries_OpenSettings.Text(), open),
+        new ItemMenuEntry(Glyphs.Open, DeviceBatteriesStr.DeviceBatteries_OpenSettings.Text(), open, Section: MenuSection.Open),
         .. show is { } line ? [line] : Array.Empty<ItemMenuEntry>(),
-        ItemMenuEntry.Separator,
-        new ItemMenuEntry(Glyphs.Refresh, Str.Common_Refresh.Text(), refresh),
     ];
 }

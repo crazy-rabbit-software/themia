@@ -4,7 +4,6 @@
   "videoStream.pause": "stream ခဏရပ်ရန်",
   "videoStream.paused": "ခဏရပ်ထား",
   "videoStream.resume": "stream ဆက်ဖွင့်ရန်",
-  "videoStream.rotate": "လှည့်ရန်",
   "videoStream.rotationLabel": "လှည့်ခြင်း",
   "videoStream.setup": "stream ထည့်ရန်",
   "widgetsA.catalog.videoStream.description": "တိုက်ရိုက် ကင်မရာ: MJPEG၊ snapshot၊ MP4 သို့မဟုတ် HLS",

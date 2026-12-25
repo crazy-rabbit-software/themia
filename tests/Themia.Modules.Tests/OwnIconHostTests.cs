@@ -33,6 +33,8 @@ public sealed class OwnIconHostTests
         Assert.Equal(DesktopItemKeys.Own(config.ItemId), icon.Key);
         Assert.Equal(
             [
+                new FileMenuLine(FileCommand.Cut, Enabled: false),
+                new FileMenuLine(FileCommand.Copy, Enabled: false),
                 new FileMenuLine(FileCommand.Rename),
                 new FileMenuLine(FileCommand.Delete),
                 new FileMenuLine(FileCommand.OpenLayout),
@@ -46,12 +48,12 @@ public sealed class OwnIconHostTests
         Assert.Empty(menu.Classic);
 
         // The editor is off while it cannot be opened; a layout with no assigned pane opens nothing.
-        Assert.False(DesktopCommands.Menu([icon], new DeskMenuFacts(false, CanEditLayout: false, false), _ => false).Lines[3].Enabled);
+        Assert.False(DesktopCommands.Menu([icon], new DeskMenuFacts(false, CanEditLayout: false, false), _ => false).Lines[5].Enabled);
         var empty = new DesktopItemConfig();
         empty.MakeLayout();
         var emptyMenu = DesktopCommands.Menu([DeskIcon.Of(empty, _ => false)], new DeskMenuFacts(false, CanEditLayout: true, false), _ => false);
-        Assert.Equal(new FileMenuLine(FileCommand.OpenLayout, Enabled: false), emptyMenu.Lines[2]);
-        Assert.Equal(new FileMenuLine(FileCommand.EditLayout), emptyMenu.Lines[3]);
+        Assert.Equal(new FileMenuLine(FileCommand.OpenLayout, Enabled: false), emptyMenu.Lines[4]);
+        Assert.Equal(new FileMenuLine(FileCommand.EditLayout), emptyMenu.Lines[5]);
     }
 
     [Fact]

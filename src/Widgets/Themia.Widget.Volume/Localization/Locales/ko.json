@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "볼륨",
   "widgetsA.catalog.volume.description": "마스터 출력 수준 및 음소거",
-  "widgetsC.volume.defaultNotChanged": "기본 출력이 변경되지 않았습니다",
-  "widgetsC.volume.followDefault": "기본 출력 따르기",
   "widgetsC.volume.noDevice": "출력 장치 없음",
   "widgetsC.volume.notConnected": "{device}이(가) 연결되어 있지 않습니다",
   "widgetsC.volume.settings.allow.label": "변경 허용",

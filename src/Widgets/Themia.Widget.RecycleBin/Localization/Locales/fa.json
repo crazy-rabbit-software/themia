@@ -4,7 +4,6 @@
     "one": "{count} مورد",
     "other": "{count} مورد"
   },
-  "recycleBin.open": "باز کردن سطل بازیافت",
   "recycleBin.emptyEllipsis": "خالی کردن سطل بازیافت…",
   "widgetsC.location.recycleBin": "سطل بازیافت"
 }

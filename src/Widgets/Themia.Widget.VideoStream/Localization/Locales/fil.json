@@ -4,7 +4,6 @@
   "videoStream.pause": "I-pause ang stream",
   "videoStream.paused": "Naka-pause",
   "videoStream.resume": "Ituloy ang stream",
-  "videoStream.rotate": "I-rotate",
   "videoStream.rotationLabel": "Pag-ikot",
   "videoStream.setup": "Magdagdag ng stream",
   "widgetsA.catalog.videoStream.description": "Isang live na camera: MJPEG, snapshot, MP4 o HLS",

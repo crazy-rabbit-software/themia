@@ -704,17 +704,7 @@ public sealed partial class KitList : Grid, IStatusRoom
             return [];
         }
 
-        return KitMenu.Lines(_actions(item)).Select(line => line.Action is not { } action
-            ? ItemMenuEntry.Separator
-            : new ItemMenuEntry(
-                KitIcons.Glyph(action),
-                action.Label,
-                () => Run(item, action),
-                Danger: action.Kind == KitActionKind.Delete,
-                Disabled: action.Disabled,
-                Checked: action.Kind == KitActionKind.Toggle ? action.Checked : null,
-                Quick: line.Quick,
-                Shortcut: line.Shortcut));
+        return KitMenu.Lines(_actions(item)).Select(line => ItemMenu.Entry(line, () => Run(item, line.Action)));
     }
 
     /// <summary>

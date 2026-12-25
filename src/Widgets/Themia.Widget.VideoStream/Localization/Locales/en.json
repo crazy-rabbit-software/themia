@@ -19,7 +19,6 @@
   "videoStream.reconnecting": "Reconnecting",
   "videoStream.refused": "Stream refused the connection",
   "videoStream.resume": "Resume stream",
-  "videoStream.rotate": "Rotate",
   "videoStream.rotationLabel": "Rotation",
   "videoStream.setup": "Add a stream",
   "videoStream.unavailable": "Stream unavailable",

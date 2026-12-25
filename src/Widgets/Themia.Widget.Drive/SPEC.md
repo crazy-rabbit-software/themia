@@ -19,8 +19,8 @@ the module host's `DriveHostTests`.
   below speaks of rows, programs, a peak or a second figure on the card, that is said on hover or not at all.
 - **[S-4674]** Its options are on the properties menu ([S-3719], user request 2026-10-19), no settings
   page: Appearance, then behind a divider Drive — the system drive (by name), every drive the walk lists (shares
-  included, never waited for), and a chosen drive that is gone as "not connected". The card menu has Open
-  in Explorer, Eject for a removable drive, and Refresh.
+  included, never waited for), and a chosen drive that is gone as "not connected". The card menu has Eject
+  for a removable drive, Show as desktop icon, and Refresh; a click opens the drive.
 - **[S-16646]** **USB stick and Network drive** (owner, 2026-11-23: "there should be individual widgets for the drive,
   bluetooth device, usb stick, network drive"): one view, one config (`DriveConfig`: what it shows, the drive)
   and what it shows as data (`OneDriveKind`): the Drive any drive (the system drive by default), the USB stick a removable

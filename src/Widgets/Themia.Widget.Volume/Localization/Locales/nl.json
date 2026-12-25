@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "Volume",
   "widgetsA.catalog.volume.description": "Hoofdvolume en dempen",
-  "widgetsC.volume.defaultNotChanged": "Standaarduitvoer niet gewijzigd",
-  "widgetsC.volume.followDefault": "Standaarduitvoer volgen",
   "widgetsC.volume.noDevice": "Geen uitvoerapparaat",
   "widgetsC.volume.notConnected": "{device} is niet verbonden",
   "widgetsC.volume.settings.allow.label": "Wijzigingen toestaan",

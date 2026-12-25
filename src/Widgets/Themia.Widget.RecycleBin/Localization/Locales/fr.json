@@ -4,7 +4,6 @@
     "one": "{count} élément",
     "other": "{count} éléments"
   },
-  "recycleBin.open": "Ouvrir la Corbeille",
   "recycleBin.emptyEllipsis": "Vider la Corbeille…",
   "widgetsC.location.recycleBin": "Corbeille"
 }

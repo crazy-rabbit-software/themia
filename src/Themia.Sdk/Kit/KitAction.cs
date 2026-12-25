@@ -38,9 +38,6 @@ public enum KitActionKind
 
     /// <summary>Delete; only for items of its own or a change it queued.</summary>
     Delete,
-
-    /// <summary>The widget's sources now, past their freshness and back-off.</summary>
-    Refresh,
 }
 
 /// <summary>
@@ -73,32 +70,24 @@ public sealed record KitAction(
     };
 }
 
-/// <summary>One line of a kit item's menu: an action, or a separator between groups.</summary>
-/// <param name="Quick">[S-1740] The icon-row command the line is, when it is one.</param>
+/// <summary>One line of a kit item's menu.</summary>
+/// <param name="Section">[S-23691] Where the line stands under the bar.</param>
+/// <param name="Quick">[S-1740] The bar command the line is, when it is one.</param>
 /// <param name="Shortcut">[S-1753] The key that does the same under the lease ([S-7020]), shown beside the label.</param>
-public sealed record KitMenuLine(KitAction? Action, QuickCommand? Quick = null, KeyChord? Shortcut = null)
-{
-    public static KitMenuLine Separator { get; } = new(Action: null);
-
-    public bool IsSeparator => Action is null;
-}
+public sealed record KitMenuLine(KitAction Action, MenuSection Section, QuickCommand? Quick = null, KeyChord? Shortcut = null);
 
 /// <summary>
-/// [S-7011] An item's actions as its menu: one order for every kit widget. The item's own group
-/// (Open, a check, the "&lt;verb&gt; on &lt;Service&gt;" lines and the changes in the spec's order, the copies), then
-/// Rename, then Delete, then Refresh, each group after a separator (an empty group, and with it its
-/// separator, is left out). The first copy is the icon row's Copy, Rename and Delete are theirs
-/// ([S-1740]; the row shows only with two or more, [S-1741]). A line whose key the list takes says
-/// it ([S-1753]): Enter on Open, Ctrl+C on the first copy, F2, Delete. Nothing else builds a kit item menu.
+/// [S-7011] An item's actions as its menu: one order for every kit widget ([S-23691]). Open, a check and the "&lt;verb&gt; on
+/// &lt;Service&gt;" lines, then the changes in the spec's order, then the copies. The first copy, Rename and Delete are the
+/// bar's ([S-23690]); the widget's Refresh and Settings are put beside them by the menu's builder. A line whose key the list
+/// takes says it ([S-1753]): Enter on Open, Ctrl+C on the first copy, F2, Delete. Nothing else builds a kit item menu.
 /// </summary>
 public static class KitMenu
 {
-    private static readonly KitActionKind[][] Groups =
+    private static readonly KitActionKind[] Order =
     [
-        [KitActionKind.Open, KitActionKind.Toggle, KitActionKind.OpenTo, KitActionKind.Change, KitActionKind.CopyLink, KitActionKind.CopyText],
-        [KitActionKind.Rename],
-        [KitActionKind.Delete],
-        [KitActionKind.Refresh],
+        KitActionKind.Open, KitActionKind.Toggle, KitActionKind.OpenTo, KitActionKind.Change,
+        KitActionKind.CopyLink, KitActionKind.CopyText, KitActionKind.Rename, KitActionKind.Delete,
     ];
 
     public static IReadOnlyList<KitMenuLine> Lines(IReadOnlyList<KitAction> actions)
@@ -107,52 +96,42 @@ public static class KitMenu
 
         var lines = new List<KitMenuLine>();
         var copied = false;
-
-        foreach (var group in Groups)
+        foreach (var action in Order.SelectMany(kind => actions.Where(a => a.Kind == kind && IsFirstOfItsKind(actions, a))))
         {
-            var members = group
-                .SelectMany(kind => actions.Where(a => a.Kind == kind && IsFirstOfItsKind(actions, a)))
-                .ToList();
-
-            if (members.Count == 0)
+            var copies = action.Kind is KitActionKind.CopyLink or KitActionKind.CopyText;
+            QuickCommand? quick = action.Kind switch
             {
-                continue;
-            }
+                KitActionKind.Rename => QuickCommand.Rename,
+                KitActionKind.Delete => QuickCommand.Delete,
+                _ => copies && !copied ? QuickCommand.Copy : null,
+            };
 
-            if (lines.Count > 0)
+            KeyChord? key = action.Kind switch
             {
-                lines.Add(KitMenuLine.Separator);
-            }
+                KitActionKind.Open => KeyChord.Plain(ChordKey.Enter),
+                KitActionKind.Rename => KeyChord.Plain(ChordKey.F2),
+                KitActionKind.Delete => KeyChord.Plain(ChordKey.Delete),
+                _ => copies && !copied ? KeyChord.Ctrl(ChordKey.C) : null,
+            };
 
-            foreach (var action in members)
-            {
-                QuickCommand? quick = action.Kind switch
-                {
-                    KitActionKind.CopyLink or KitActionKind.CopyText when !copied => QuickCommand.Copy,
-                    KitActionKind.Rename => QuickCommand.Rename,
-                    KitActionKind.Delete => QuickCommand.Delete,
-                    _ => null,
-                };
-
-                KeyChord? key = action.Kind switch
-                {
-                    KitActionKind.Open => KeyChord.Plain(ChordKey.Enter),
-                    KitActionKind.CopyLink or KitActionKind.CopyText when !copied => KeyChord.Ctrl(ChordKey.C),
-                    KitActionKind.Rename => KeyChord.Plain(ChordKey.F2),
-                    KitActionKind.Delete => KeyChord.Plain(ChordKey.Delete),
-                    _ => null,
-                };
-
-                copied |= action.Kind is KitActionKind.CopyLink or KitActionKind.CopyText;
-                lines.Add(new KitMenuLine(action with { Disabled = !action.Runnable }, quick, key));
-            }
+            copied |= copies;
+            lines.Add(new KitMenuLine(action with { Disabled = !action.Runnable }, SectionOf(action.Kind), quick, key));
         }
 
         return lines;
     }
 
+    /// <summary>[S-23691] The check ("Mark as done") stands with Open: it is what the item is for.</summary>
+    private static MenuSection SectionOf(KitActionKind kind) => kind switch
+    {
+        KitActionKind.Open or KitActionKind.OpenTo or KitActionKind.Toggle => MenuSection.Open,
+        KitActionKind.CopyLink or KitActionKind.CopyText => MenuSection.Copy,
+        KitActionKind.Delete => MenuSection.Remove,
+        _ => MenuSection.Act,
+    };
+
     /// <summary>
-    /// [S-7011] An item has one Open, one check, one Rename, one Delete and one Refresh; only the web
+    /// [S-7011] An item has one Open, one check, one Rename and one Delete; only the web
     /// pages, the changes and the copies may be several. A repeat of a single kind is left out.
     /// </summary>
     private static bool IsFirstOfItsKind(IReadOnlyList<KitAction> actions, KitAction action)

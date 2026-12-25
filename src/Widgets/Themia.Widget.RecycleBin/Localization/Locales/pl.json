@@ -6,7 +6,6 @@
     "many": "{count} elementów",
     "other": "{count} elementu"
   },
-  "recycleBin.open": "Otwórz Kosz",
   "recycleBin.emptyEllipsis": "Opróżnij Kosz…",
   "widgetsC.location.recycleBin": "Kosz"
 }

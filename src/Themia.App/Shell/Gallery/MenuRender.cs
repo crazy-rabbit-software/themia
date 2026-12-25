@@ -70,7 +70,7 @@ internal static class MenuRender
         ScratchViews.Place(view, clock);
         ScratchViews.Place(view, notes);
 
-        // [S-14321] The desktop's background menu as the card menu outside edit mode holds it: built by the desktop's own builder.
+        // [S-23692] The desktop's background menu as the card menu's Desktop submenu holds it: built by the desktop's own builder.
         var templates = await Themia.App.Services.Files.ShellNewTemplates.GetAsync().ConfigureAwait(true);
         var host = new MenuRenderHost(harness.Ticker, view, templates);
         var card = new WidgetCard(host, clock) { Width = 200, Height = 160 };
@@ -81,12 +81,12 @@ internal static class MenuRender
         host.Set(editMode: true, selection: 1, canPaste: true);
         await RenderAsync(root, card.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-edit.png")).ConfigureAwait(true);
 
-        // [S-15831] Outside edit mode, a widget with no Refresh and no Rename: Widget settings a labelled line, no row, no Delete ([S-12950]).
+        // [S-23692] Outside edit mode, a widget with no Refresh and no Rename: both greyed in their places, no Delete ([S-12950]).
         host.Set(editMode: false, selection: 1, canPaste: false);
         await RenderAsync(root, card.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-desktop-one.png")).ConfigureAwait(true);
 
-        // [S-1758] [S-14321] Outside edit mode: the view's own commands ("Refresh widget" beside the desktop's Refresh),
-        // then the desktop's menu (owner, 2026-11-20: "Widget + desktop menu").
+        // [S-1758] [S-14321] Outside edit mode: the view's own commands, then the shared lines; the desktop's
+        // own menu is the Desktop submenu ([S-23692]).
         host.Set(editMode: false, selection: 1, canPaste: true);
 
         var drive = WidgetInstance.Create(new WidgetId("drive"), new FracRect(0.3, 0.6, 0.2, 0.2));
@@ -96,7 +96,7 @@ internal static class MenuRender
         await RenderHarness.SettleAsync(root, "the drive card").ConfigureAwait(true);
         await RenderAsync(root, withActions.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-desktop-actions.png")).ConfigureAwait(true);
 
-        // [S-15830] Edit mode, one widget with a Refresh: Cut, Copy, Paste, Refresh, Delete.
+        // [S-15830] Edit mode, one widget with a Refresh: Cut, Copy, Paste, Rename (greyed), Delete, Refresh, Settings.
         host.Set(editMode: true, selection: 1, canPaste: true);
         await RenderAsync(root, withActions.CardMenu(menuAt), System.IO.Path.Combine(outDir, "card-edit-actions.png")).ConfigureAwait(true);
         host.Set(editMode: false, selection: 1, canPaste: true);
@@ -154,7 +154,7 @@ internal static class MenuRender
         ];
         await RenderAsync(root, item, System.IO.Path.Combine(outDir, "item.png")).ConfigureAwait(true);
 
-        // [S-1741] One quick command alone stays labelled in the list.
+        // [S-23690] One bar command alone is a bar too.
         List<ItemMenuEntry> lone =
         [
             new(Glyphs.Open, "Open", noop),
@@ -273,8 +273,8 @@ internal static class MenuRender
             }
         }
 
-        // [S-5593] [S-5596] The menu as a right-click on the live desktop opens it (no files on the
-        // clipboard: no icon row, so one MenuFlyout whose View, Sort by and New are sub items), each sub
+        // [S-5593] [S-5596] The menu as a right-click on the live desktop opens it (Windows'
+        // own has no bar, so one MenuFlyout whose View, Sort by and New are sub items), each sub
         // item opened in its place: the dot of the icon size and of the sort, and New's own icons.
         var live = AppHost.DesktopBackgroundEntries(
             DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: false, HasTerminal: true, DesktopIconSize.Medium, DesktopSortBy.ItemType)),
@@ -291,7 +291,7 @@ internal static class MenuRender
     }
 
     /// <summary>Open the menu inside the window, draw the popup's content, close it.</summary>
-    private static async Task RenderAsync(Grid root, IEnumerable<ItemMenuEntry> entries, string path)
+    internal static async Task RenderAsync(Grid root, IEnumerable<ItemMenuEntry> entries, string path)
     {
         if (ItemMenu.Build(entries) is not { } menu)
         {
@@ -331,7 +331,8 @@ internal static class MenuRender
 
         for (var i = 0; i < popups.Count; i++)
         {
-            if (popups[i].Child is not UIElement content)
+            // A menu that is its bar alone has an empty list popup beside it: nothing to draw.
+            if (popups[i].Child is not UIElement { ActualSize: { X: >= 1, Y: >= 1 } } content)
             {
                 continue;
             }
@@ -362,7 +363,7 @@ internal static class MenuRender
         /// <summary>[S-14321] The desktop's background menu, by the desktop's own builder: files on the clipboard, Windows Terminal there.</summary>
         public IReadOnlyList<ItemMenuEntry> DesktopLines(WidgetCard card, Point at)
             => _editMode ? [] : AppHost.DesktopBackgroundEntries(
-                DesktopBackground.Menu(new DesktopBackgroundFacts(ClipboardHasFiles: true, HasTerminal: true)),
+                DesktopBackground.OnWidget(new DesktopBackgroundFacts(ClipboardHasFiles: true, HasTerminal: true)),
                 templates,
                 static _ => { },
                 static _ => { });

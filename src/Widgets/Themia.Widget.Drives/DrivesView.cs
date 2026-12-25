@@ -64,7 +64,7 @@ internal sealed partial class DrivesView : Grid, IWidgetView, IWidgetSizeAware, 
         {
             Opened = Open,
             CanOpen = () => _surface is not { EditMode: true } && !_host.IsPreview,
-            Menu = item => DriveItemMenu.Of(DriveOf(item), () => Open(item), () => Eject(item), () => Show(item), _host.Drives.Refresh),
+            Menu = item => DriveItemMenu.Of(DriveOf(item), () => Open(item), () => Eject(item), () => Show(item)),
             Deleted = item => _ = Eject(item),
             Decorate = LinkItem,
             Redrawing = ForgetItems,

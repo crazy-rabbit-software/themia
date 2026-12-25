@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "والیوم",
   "widgetsA.catalog.volume.description": "ماسٹر آؤٹ پٹ لیول اور خاموش",
-  "widgetsC.volume.defaultNotChanged": "ڈیفالٹ آؤٹ پٹ تبدیل نہیں ہوا",
-  "widgetsC.volume.followDefault": "ڈیفالٹ آؤٹ پٹ کی پیروی کریں",
   "widgetsC.volume.noDevice": "کوئی آؤٹ پٹ آلہ نہیں",
   "widgetsC.volume.notConnected": "{device} منسلک نہیں ہے",
   "widgetsC.volume.settings.allow.label": "تبدیلیوں کی اجازت دیں",

@@ -4,7 +4,6 @@
     "one": "{count} item",
     "other": "{count} items"
   },
-  "recycleBin.open": "Prullenbak openen",
   "recycleBin.emptyEllipsis": "Prullenbak leegmaken…",
   "widgetsC.location.recycleBin": "Prullenbak"
 }

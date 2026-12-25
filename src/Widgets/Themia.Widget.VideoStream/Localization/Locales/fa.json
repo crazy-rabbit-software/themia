@@ -4,7 +4,6 @@
   "videoStream.pause": "توقف پخش",
   "videoStream.paused": "متوقف",
   "videoStream.resume": "ادامه پخش",
-  "videoStream.rotate": "چرخاندن",
   "videoStream.rotationLabel": "چرخش",
   "videoStream.setup": "یک جریان اضافه کنید",
   "widgetsA.catalog.videoStream.description": "دوربین زنده: MJPEG، عکس لحظه‌ای، MP4 یا HLS",

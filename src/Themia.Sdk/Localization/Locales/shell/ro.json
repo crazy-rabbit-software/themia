@@ -128,7 +128,6 @@
     "few": "Șterge {count} widgeturi",
     "other": "Șterge {count} de widgeturi"
   },
-  "shell.card.refreshWidget": "Reîmprospătează widgetul",
   "shell.card.widgetSettings": "Setările widgetului",
   "shell.key.ctrl": "Ctrl",
   "shell.key.alt": "Alt",

@@ -4,7 +4,6 @@
   "videoStream.pause": "Mettre le flux en pause",
   "videoStream.paused": "En pause",
   "videoStream.resume": "Reprendre le flux",
-  "videoStream.rotate": "Pivoter",
   "videoStream.rotationLabel": "Rotation",
   "videoStream.setup": "Ajoutez un flux",
   "widgetsA.catalog.videoStream.description": "Une caméra en direct : MJPEG, instantané, MP4 ou HLS",

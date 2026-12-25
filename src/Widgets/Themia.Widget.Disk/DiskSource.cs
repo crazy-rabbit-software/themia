@@ -4,6 +4,7 @@ using Themia.App.Shell;
 using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.SystemData;
 using Themia.Core.Widgets;
 using Themia.Sdk;
@@ -57,7 +58,7 @@ internal sealed partial class DiskSource(IWidgetHost widgetHost, DiskRole role) 
         }
 
         var root = _root;
-        return [new WidgetAction(Glyphs.Folder, Str.WidgetsB_Disk_OpenInExplorer.Format(("drive", letter)), () => widgetHost.Launcher.Open(root))];
+        return [new WidgetAction(Glyphs.Folder, Str.WidgetsB_Disk_OpenInExplorer.Format(("drive", letter)), () => widgetHost.Launcher.Open(root), MenuSection.Open)];
     }
 
     // ---- what is read -------------------------------------------------------------------------------

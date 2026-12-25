@@ -8,6 +8,7 @@ using Themia.Core.Diagnostics;
 using Themia.Core.Geometry;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk;
 using Themia.Sdk.Bases.Head;
@@ -306,7 +307,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
 
     // ---- the card's menu ([S-10911]) ---------------------------------------------------------------
 
-    /// <summary>[S-10911] The fence's own commands on its card's menu: Paste and New folder into it, Rename, Roll up, Remove fence.</summary>
+    /// <summary>[S-10911] The fence's own commands on its card's menu: Paste into it and Rename (the bar's), New folder in it, Remove fence.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
     {
         get
@@ -324,7 +325,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                     new(Glyphs.Refresh, Str.Common_Refresh.Text(), () => SearchIfNeeded(again: true)),
                     .. Renaming,
                     .. _frame.Actions,
-                    new(Glyphs.Delete, FenceStr.Fence_Remove.Text(), () => _ = RemoveAsync(id)),
+                    new(Glyphs.Delete, FenceStr.Fence_Remove.Text(), () => _ = RemoveAsync(id), MenuSection.Remove),
                 ];
             }
 
@@ -334,7 +335,7 @@ internal sealed partial class FenceView : Grid, IWidgetView, IWidgetKeys, IWidge
                 new(Glyphs.NewFolder, Str.Shell_Files_NewFolder.Text(), () => Fences.NewFolder(id)),
                 .. Renaming,
                 .. _frame.Actions,
-                new(Glyphs.Delete, FenceStr.Fence_Remove.Text(), () => _ = RemoveAsync(id)),
+                new(Glyphs.Delete, FenceStr.Fence_Remove.Text(), () => _ = RemoveAsync(id), MenuSection.Remove),
             ];
         }
     }

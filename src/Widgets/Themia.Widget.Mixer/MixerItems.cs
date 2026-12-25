@@ -3,6 +3,7 @@ using Themia.App.Shell;
 using Themia.App.Widgets;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases;
 using Themia.Sdk.Cards;
@@ -116,8 +117,8 @@ public static class MixerItems
         ArgumentNullException.ThrowIfNull(row);
         return
         [
-            new ItemMenuEntry(row.Muted ? Glyphs.Volume3 : Glyphs.Mute, (row.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text(), mute),
-            new ItemMenuEntry(Glyphs.Reset, Str.Mixer_Reset.Format(("percent", LocaleFormat.Percent(Strings.Current, 100))), reset),
+            new ItemMenuEntry(row.Muted ? Glyphs.Volume3 : Glyphs.Mute, (row.Muted ? Str.Mixer_Unmute : Str.Mixer_Mute).Text(), mute, Section: MenuSection.Act),
+            new ItemMenuEntry(Glyphs.Reset, Str.Mixer_Reset.Format(("percent", LocaleFormat.Percent(Strings.Current, 100))), reset, Section: MenuSection.Act),
         ];
     }
 }

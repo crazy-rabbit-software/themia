@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "Sauti",
   "widgetsA.catalog.volume.description": "Kiwango kikuu cha sauti na kunyamazisha",
-  "widgetsC.volume.defaultNotChanged": "Towe chaguomsingi halijabadilishwa",
-  "widgetsC.volume.followDefault": "Fuata towe chaguomsingi",
   "widgetsC.volume.noDevice": "Hakuna kifaa cha kutoa sauti",
   "widgetsC.volume.notConnected": "{device} hakijaunganishwa",
   "widgetsC.volume.settings.allow.label": "Ruhusu mabadiliko",

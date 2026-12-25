@@ -125,7 +125,6 @@
     "one": "{count} ዊጀት ሰርዝ",
     "other": "{count} ዊጀቶችን ሰርዝ"
   },
-  "shell.card.refreshWidget": "ዊጀት አድስ",
   "shell.card.widgetSettings": "የዊጀት ቅንብሮች",
   "shell.key.ctrl": "Ctrl",
   "shell.key.alt": "Alt",

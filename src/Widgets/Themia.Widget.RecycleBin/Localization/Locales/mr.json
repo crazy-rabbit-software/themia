@@ -4,7 +4,6 @@
     "one": "{count} आयटम",
     "other": "{count} आयटम"
   },
-  "recycleBin.open": "रीसायकल बिन उघडा",
   "recycleBin.emptyEllipsis": "रीसायकल बिन रिकामे करा…",
   "widgetsC.location.recycleBin": "रीसायकल बिन"
 }

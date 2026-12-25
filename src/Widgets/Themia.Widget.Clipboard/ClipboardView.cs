@@ -4,6 +4,7 @@ using Themia.App.Services;
 using Themia.App.Shell;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
 using Themia.Sdk.Kit;
@@ -86,7 +87,7 @@ internal sealed partial class ClipboardView : Grid, IWidgetView, IWidgetSurfaceA
 
     /// <summary>[S-1500] [S-12481] The head's own, and Clear history while there is something to clear.</summary>
     public IReadOnlyList<WidgetAction> ContextActions
-        => _attached && _source.Count > 0 ? [.. _frame.Actions, new WidgetAction(Glyphs.Delete, ClipboardStr.Clipboard_ClearHistory.Text(), () => _ = ConfirmClearAsync())] : _frame.Actions;
+        => _attached && _source.Count > 0 ? [.. _frame.Actions, new WidgetAction(Glyphs.Delete, ClipboardStr.Clipboard_ClearHistory.Text(), () => _ = ConfirmClearAsync(), MenuSection.Remove)] : _frame.Actions;
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 

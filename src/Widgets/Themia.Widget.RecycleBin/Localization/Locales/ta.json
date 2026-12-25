@@ -4,7 +4,6 @@
     "one": "{count} உருப்படி",
     "other": "{count} உருப்படிகள்"
   },
-  "recycleBin.open": "மறுசுழற்சி தொட்டியைத் திற",
   "recycleBin.emptyEllipsis": "மறுசுழற்சி தொட்டியைக் காலியாக்கு…",
   "widgetsC.location.recycleBin": "மறுசுழற்சி தொட்டி"
 }

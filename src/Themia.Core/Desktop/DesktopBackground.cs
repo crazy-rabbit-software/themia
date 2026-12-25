@@ -220,6 +220,14 @@ public static class DesktopBackground
         return lines;
     }
 
+    /// <summary>
+    /// [S-23692] The background menu as the Desktop submenu of a widget's menu holds it: without Edit mode and Add widget, which
+    /// that menu has itself, and without Show more options, which is Windows' classic menu of a file, a folder or the empty
+    /// desktop, never a widget's.
+    /// </summary>
+    public static IReadOnlyList<DesktopMenuEntry> OnWidget(DesktopBackgroundFacts facts)
+        => [.. Menu(facts).Where(line => line.Command is not (DesktopMenuCommand.EditMode or DesktopMenuCommand.AddWidget or DesktopMenuCommand.ShowMoreOptions))];
+
     /// <summary>[S-5554] The criterion a Sort by line sorts by; null for any other command.</summary>
     public static DesktopSortBy? SortOf(DesktopMenuCommand command) => command switch
     {

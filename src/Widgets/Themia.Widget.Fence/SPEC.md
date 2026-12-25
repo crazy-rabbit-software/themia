@@ -84,8 +84,8 @@ desktop's own icons, laid by the host on the cells of its body; the view draws i
   the stored order untouched); emptied, every icon is back on its own cell. A searched fence takes no drop
   (`DesktopFences.DropCell`'s `searched`): what it shows is not its order. A search fence's files and a picture's items are
   searched in the view. Tests `FenceTests.S18810_`.
-- **[S-10911]** **The card's menu** (its context actions, [S-1746]): Paste and New folder into the fence ([S-13005]),
-  Rename fence, Roll up or Unroll (while the option is on), Remove fence. Remove fence never deletes a file: a fence with items asks first, beside
+- **[S-10911]** **The card's menu** (its context actions, [S-1746]): Paste into the fence and Rename fence in the bar,
+  New folder in it ([S-13005]), Remove fence. Remove fence never deletes a file: a fence with items asks first, beside
   its title bar, "Put the 3 items back on the desktop?" with Put back (the default) and Cancel; Put back removes it and
   its items stay where it showed them ([S-13009]), one undo step that brings it back with them. An empty fence goes at once.
 - **[S-10912]** **A click on the title rolls it up**, as Fences' roll-up ([S-13012]): the fence shrinks to its title bar, gliding ([S-13028]);

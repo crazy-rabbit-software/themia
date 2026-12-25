@@ -4,7 +4,6 @@
   "videoStream.pause": "സ്ട്രീം താൽക്കാലികമായി നിർത്തുക",
   "videoStream.paused": "താൽക്കാലികമായി നിർത്തി",
   "videoStream.resume": "സ്ട്രീം തുടരുക",
-  "videoStream.rotate": "തിരിക്കുക",
   "videoStream.rotationLabel": "തിരിക്കൽ",
   "videoStream.setup": "ഒരു സ്ട്രീം ചേർക്കുക",
   "widgetsA.catalog.videoStream.description": "ഒരു തത്സമയ ക്യാമറ: MJPEG, ഒരു സ്നാപ്പ്‌ഷോട്ട്, MP4 അല്ലെങ്കിൽ HLS",

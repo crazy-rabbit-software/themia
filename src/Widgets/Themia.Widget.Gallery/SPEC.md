@@ -54,9 +54,9 @@ the module host's `GalleryHostTests` and `GalleryPersistenceTests`.
   at up to four times its pixels, so the outline is no staircase. Tests `GalleryLayoutTests.S20885_`.
 - **[S-770]** The slideshow's own timer runs only while it is a folder slideshow with more than one
   picture and not paused.
-- **[S-771]** Double-click a picture opens it; right-click a picture: Open, Show in Explorer,
-  Pause / Resume, Refresh images (no layout switch, [S-1746]).
-- **[S-773]** The card's menu adds Pause / Resume and Refresh images (re-reads now and deals a
+- **[S-771]** Double-click a picture opens it; right-click a picture: the card's menu with that
+  picture's Open and Open file location first (root [S-23693]; no layout switch, [S-1746]).
+- **[S-773]** The card's menu adds the slideshow's Previous, Pause / Resume and Next, and Refresh (re-reads now and deals a
   shuffled folder again); the layout is the style only ([S-1746]).
 - **[S-2760]** No words on a picture (user rule, [S-666]): no title, credit or file name under or
   over any picture, at any size, in any layout or source (slideshow included), and no hover tooltip

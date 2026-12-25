@@ -4,7 +4,6 @@
     "one": "{count} item",
     "other": "{count} itens"
   },
-  "recycleBin.open": "Abrir Lixeira",
   "recycleBin.emptyEllipsis": "Esvaziar Lixeira…",
   "widgetsC.location.recycleBin": "Lixeira"
 }

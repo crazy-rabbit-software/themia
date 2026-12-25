@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "Volumen",
   "widgetsA.catalog.volume.description": "Volumen principal y silencio",
-  "widgetsC.volume.defaultNotChanged": "No se cambió la salida predeterminada",
-  "widgetsC.volume.followDefault": "Seguir la salida predeterminada",
   "widgetsC.volume.noDevice": "No hay dispositivo de salida",
   "widgetsC.volume.notConnected": "{device} no está conectado",
   "widgetsC.volume.settings.allow.label": "Permitir cambios",

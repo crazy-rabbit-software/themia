@@ -70,7 +70,6 @@ public static class KitIcons
             KitActionKind.Toggle => KitIcon.Check,
             KitActionKind.Rename => KitIcon.Rename,
             KitActionKind.Delete => KitIcon.Delete,
-            KitActionKind.Refresh => KitIcon.Refresh,
             _ => throw new ArgumentOutOfRangeException(nameof(action), action.Kind, null),
         });
     }

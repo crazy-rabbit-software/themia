@@ -3,7 +3,6 @@
   "recycleBin.items": {
     "other": "{count} item"
   },
-  "recycleBin.open": "Buka Recycle Bin",
   "recycleBin.emptyEllipsis": "Kosongkan Recycle Bin…",
   "widgetsC.location.recycleBin": "Tempat Sampah"
 }

@@ -1,8 +1,6 @@
 {
   "widget.volume.label": "વૉલ્યુમ",
   "widgetsA.catalog.volume.description": "મુખ્ય આઉટપુટ સ્તર અને મ્યૂટ",
-  "widgetsC.volume.defaultNotChanged": "ડિફૉલ્ટ આઉટપુટ બદલાયું નથી",
-  "widgetsC.volume.followDefault": "ડિફૉલ્ટ આઉટપુટને અનુસરો",
   "widgetsC.volume.noDevice": "કોઈ આઉટપુટ ઉપકરણ નથી",
   "widgetsC.volume.notConnected": "{device} કનેક્ટ નથી",
   "widgetsC.volume.settings.allow.label": "ફેરફારોની મંજૂરી આપો",

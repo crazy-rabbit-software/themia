@@ -6,6 +6,7 @@ using Themia.App.Shell;
 using Themia.Core.Links;
 using Themia.Core.Localization;
 using Themia.Core.Model;
+using Themia.Core.Shell;
 using Themia.Core.Widgets;
 using Themia.Sdk.Kit;
 using Themia.Sdk.WinUI;
@@ -263,7 +264,7 @@ public static class ScreenTimeLook
 
     /// <summary>[S-3322] An app's menu: hide it from every screen-time widget.</summary>
     public static IReadOnlyList<ItemMenuEntry> Menu(string app, Func<IScreenTimeSource?> source)
-        => [new ItemMenuEntry(Glyphs.Hide, Str.Screentime_HideApp.Text(), () => Hide(source(), app))];
+        => [new ItemMenuEntry(Glyphs.Hide, Str.Screentime_HideApp.Text(), () => Hide(source(), app), Section: MenuSection.Remove)];
 }
 
 /// <summary>

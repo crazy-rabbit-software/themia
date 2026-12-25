@@ -156,11 +156,17 @@ internal interface IWidgetCardHost
     int SelectionCount => 1;
 
     /// <summary>
-    /// [S-15832] The card menu's Widget settings (outside edit mode): edit mode entered and the card's page opened.
+    /// [S-15832] The menu's Widget settings: edit mode entered where it is off, and the page of the card, or of the selection it is in, opened.
     /// </summary>
     void RequestSettings(WidgetCard card)
     {
         // ignore: a debug render's cards have no page to open
+    }
+
+    /// <summary>[S-23692] The card menu's Add widget: edit mode entered where it is off, and the widget gallery opened on this display.</summary>
+    void RequestAddWidget()
+    {
+        // ignore: a debug render has no gallery to open
     }
 
     /// <summary>[S-5524] Whether this card's Delete takes desktop items' widgets off the view only ("Remove from this view").</summary>
@@ -172,7 +178,7 @@ internal interface IWidgetCardHost
     /// </summary>
     bool OpenCardMenu(WidgetCard card, Point? at) => false;
 
-    /// <summary>[S-14321] Outside edit mode: the desktop's background menu's lines, for a card menu at <paramref name="at"/> (surface DIPs).</summary>
+    /// <summary>[S-23692] Outside edit mode: what the card menu's Desktop submenu holds (<see cref="Themia.Core.Desktop.DesktopBackground.OnWidget"/>), for a menu at <paramref name="at"/> (surface DIPs).</summary>
     IReadOnlyList<ItemMenuEntry> DesktopLines(WidgetCard card, Point at) => [];
 
     /// <summary>
@@ -234,7 +240,7 @@ internal interface IWidgetCardHost
 /// One widget on the desktop: the Fluent card chrome, the drag and resize affordances, and the
 /// right-click menu. The widget's own view is dropped inside and knows nothing about input.
 /// </summary>
-internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwner, IGridCellHost
+internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwner, IGridCellHost, IMenuHome
 {
     private const string Scope = "card";
 
@@ -1312,12 +1318,9 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
     /// </summary>
     internal List<ItemMenuEntry> CardMenu(Point at)
     {
-        // The view's own commands — pause a camera, refresh a page — read fresh each time so their text can follow the state
+        // The view's own commands (pause a camera, clear a history), read fresh each time so their text can follow the state
         // they toggle. [S-1746] None of them changes how the widget looks: that is its settings' job.
-        IReadOnlyList<WidgetAction> actions = _running && _view is IWidgetContextActions { ContextActions: { } own } ? own : [];
-        var refresh = actions.FirstOrDefault(action => action.Quick == QuickCommand.Refresh);
-        var rename = actions.FirstOrDefault(action => action.Quick == QuickCommand.Rename);
-
+        var actions = OwnActions;
         var cards = _host.LayoutForCards;
         var facts = new CardMenuFacts(
             EditMode: _host.EditMode,
@@ -1326,54 +1329,59 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             // Outside edit mode the menu acts on the widget clicked: no selection holds it ([S-12953]).
             SelectionCount: _host.EditMode ? _host.SelectionCount : 1,
             CanPaste: _host.CanPaste,
-            CanRefresh: refresh.Invoke is not null,
-            CanRename: rename.Invoke is not null);
-
-        // [S-14321] Beside the desktop's lines the widget's Refresh says it is the widget's.
-        string Words(WidgetAction action)
-            => facts.EditMode ? action.Text : ShellMenus.WidgetLine(action.Text, Str.Desktop_Menu_Refresh.Text(), Str.Shell_Card_RefreshWidget.Text());
+            CanRefresh: actions.Any(action => action.Quick == QuickCommand.Refresh),
+            CanRename: actions.Any(action => action.Quick == QuickCommand.Rename));
 
         var entries = new List<ItemMenuEntry>();
-        var inRow = new HashSet<WidgetAction>();
         foreach (var item in ShellMenus.ForCard(facts))
         {
             switch (item.Command)
             {
-                case ShellCommand.Refresh:
-                    // [S-15830] The widget's Refresh in the icon row, its words the tooltip; no key does it (F5 is the desktop's).
-                    entries.Add(new ItemMenuEntry(refresh.Glyph, Words(refresh), refresh.Invoke, Quick: item.Quick));
-                    _ = inRow.Add(refresh);
-                    continue;
-
-                case ShellCommand.Rename:
-                    // [S-23420] The widget's Rename in the icon row, its words ("Rename", "Rename fence") the tooltip and its name.
-                    entries.Add(new ItemMenuEntry(rename.Glyph, rename.Text, rename.Invoke, Quick: item.Quick));
-                    _ = inRow.Add(rename);
-                    continue;
+                case ShellCommand.Refresh or ShellCommand.Rename:
+                    entries.Add(OwnInBar(actions, item));
+                    break;
 
                 case ShellCommand.WidgetActions:
                     entries.AddRange(actions
-                        .Where(action => !inRow.Contains(action))
-                        .Select(action => new ItemMenuEntry(action.Glyph, Words(action), action.Invoke)));
-                    continue;
-
-                case ShellCommand.WidgetSettings:
-                    // [S-15832] Its page, edit mode entered for it.
-                    entries.Add(new ItemMenuEntry(Glyphs.Settings, Str.Shell_Card_WidgetSettings.Text(), () => _host.RequestSettings(this), Quick: item.Quick));
-                    continue;
+                        .Where(action => action.Quick is not (QuickCommand.Refresh or QuickCommand.Rename))
+                        .Select(action => new ItemMenuEntry(
+                            action.Glyph, action.Text, action.Invoke, Danger: action.Section == MenuSection.Remove, Quick: action.Quick, Section: action.Section)));
+                    break;
 
                 case ShellCommand.DesktopMenu:
-                    // [S-14321] The desktop's background menu whole, as a right-click on empty desktop opens it. [S-15831] Its lines
-                    // stay the list: the row is the widget's, so the desktop's Paste (of files) is not pulled up beside its Refresh.
-                    entries.AddRange(_host.DesktopLines(this, at).Select(line => line with { Quick = null }));
-                    continue;
-            }
+                    if (_host.DesktopLines(this, at) is { Count: > 0 } desktop)
+                    {
+                        entries.Add(new ItemMenuEntry(Glyphs.Display, Str.Shell_Card_Desktop.Text(), null, Children: desktop, Section: item.Section));
+                    }
 
-            entries.Add(CardEntry(item, facts.SelectionCount));
+                    break;
+
+                default:
+                    entries.Add(CardEntry(item, facts.SelectionCount));
+                    break;
+            }
         }
 
         return entries;
     }
+
+    /// <summary>The view's own commands now; none while it is not running (its Set up shows).</summary>
+    private IReadOnlyList<WidgetAction> OwnActions => _running && _view is IWidgetContextActions { ContextActions: { } own } ? own : [];
+
+    /// <summary>[S-23692] The widget's Refresh or Rename in the bar, its own words the tooltip; greyed where it has none ([S-15830], [S-23420]).</summary>
+    private static ItemMenuEntry OwnInBar(IReadOnlyList<WidgetAction> actions, ShellMenuItem item)
+    {
+        var action = actions.FirstOrDefault(a => a.Quick == item.Quick);
+        var text = item.Enabled ? action.Text : (item.Command == ShellCommand.Rename ? Str.Common_Rename : Str.Common_Refresh).Text();
+        return new ItemMenuEntry(null, text, action.Invoke ?? (static () => { }), Disabled: !item.Enabled, Quick: item.Quick);
+    }
+
+    /// <summary>[S-23693] What the menu of an item in this widget has at its bar's end: the widget's Refresh, where it has one, and its settings.</summary>
+    IReadOnlyList<ItemMenuEntry> IMenuHome.MenuBar =>
+    [
+        .. OwnActions.Where(a => a.Quick == QuickCommand.Refresh).Take(1).Select(a => new ItemMenuEntry(null, a.Text, a.Invoke, Quick: a.Quick)),
+        CardEntry(new ShellMenuItem(ShellCommand.WidgetSettings), 1),
+    ];
 
     /// <summary>One of the card's own commands, worded and wired.</summary>
     private ItemMenuEntry CardEntry(ShellMenuItem item, int count)
@@ -1390,10 +1398,13 @@ internal sealed partial class WidgetCard : Grid, IWidgetSurface, IItemPaletteOwn
             ShellCommand.Copy => new(Glyphs.Copy, Verb(Str.CtxMenu_Copy, Str.Shell_Card_CopyMany), () => _host.RequestCopy(this), Quick: item.Quick, Shortcut: KeyChord.Ctrl(ChordKey.C)),
             ShellCommand.Paste => new(Glyphs.Paste, Str.CtxMenu_Paste.Text(), _host.RequestPaste, Disabled: disabled, Quick: item.Quick, Shortcut: KeyChord.Ctrl(ChordKey.V)),
             ShellCommand.Delete => new(Glyphs.Delete, _host.DeleteRemovesFromView(this) ? Str.Desktop_Delete_FromView.Text() : Verb(Str.Common_Delete, Str.Shell_Card_DeleteMany), () => _host.RequestDelete(this), Danger: true, Quick: item.Quick, Shortcut: KeyChord.Plain(ChordKey.Delete)),
-            ShellCommand.BringToFront => new(Glyphs.MoveUp, Str.Shell_Card_BringToFront.Text(), () => _host.RequestZOrder(this, front: true), Disabled: disabled),
-            ShellCommand.SendToBack => new(Glyphs.MoveDown, Str.Shell_Card_SendToBack.Text(), () => _host.RequestZOrder(this, front: false), Disabled: disabled),
+            ShellCommand.BringToFront => new(Glyphs.MoveUp, Str.Shell_Card_BringToFront.Text(), () => _host.RequestZOrder(this, front: true), Disabled: disabled, Section: item.Section),
+            ShellCommand.SendToBack => new(Glyphs.MoveDown, Str.Shell_Card_SendToBack.Text(), () => _host.RequestZOrder(this, front: false), Disabled: disabled, Section: item.Section),
+            // [S-15832] Its page, edit mode entered for it.
+            ShellCommand.WidgetSettings => new(Glyphs.Settings, Str.Shell_Card_WidgetSettings.Text(), () => _host.RequestSettings(this), Quick: item.Quick),
+            ShellCommand.AddWidget => new(Glyphs.Apps, Str.Shell_Toolbar_AddWidget.Text(), _host.RequestAddWidget, Section: item.Section),
             // [S-65] One line, Edit mode, checked while on (Windows' View toggles); a click flips it.
-            ShellCommand.ToggleEditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), () => _host.RequestEditMode(!_host.EditMode), Checked: _host.EditMode),
+            ShellCommand.ToggleEditMode => new(Glyphs.Edit, Str.Shell_Menu_EditMode.Text(), () => _host.RequestEditMode(!_host.EditMode), Checked: _host.EditMode, Section: item.Section),
             _ => ItemMenuEntry.Separator,
         };
     }

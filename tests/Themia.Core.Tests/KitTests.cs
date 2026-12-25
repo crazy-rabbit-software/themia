@@ -113,19 +113,20 @@ public sealed class KitTests
 
     private static readonly KitAction Open = new(KitActionKind.Open, "Open", Target: new Uri("https://news.example/a"));
     private static readonly KitAction CopyLink = new(KitActionKind.CopyLink, "Copy link", Text: "https://news.example/a");
-    private static readonly KitAction Refresh = new(KitActionKind.Refresh, "Refresh");
 
     [Fact]
-    public void S7011_a_feed_items_menu_is_open_and_copy_then_refresh()
+    public void S7011_a_feed_items_menu_is_open_and_copy()
     {
-        var lines = KitMenu.Lines([Refresh, CopyLink, Open]);
+        // [S-23693] Refresh is the widget's: the menu's builder puts it in the bar, no item lists it.
+        var lines = KitMenu.Lines([CopyLink, Open]);
 
-        Assert.Equal(["Open", "Copy link", "-", "Refresh"], lines.Select(l => l.IsSeparator ? "-" : l.Action!.Label));
-        Assert.All(lines.Where(l => !l.IsSeparator), l => Assert.False(l.Action!.Disabled));
+        Assert.Equal(["Open", "Copy link"], lines.Select(l => l.Action.Label));
+        Assert.All(lines, l => Assert.False(l.Action.Disabled));
+        Assert.DoesNotContain("Refresh", Enum.GetNames<KitActionKind>());
     }
 
     [Fact]
-    public void S7011_groups_come_in_one_order_and_empty_ones_leave_no_separator()
+    public void S7011_groups_come_in_one_order()
     {
         var lines = KitMenu.Lines(
         [
@@ -134,20 +135,20 @@ public sealed class KitTests
             new(KitActionKind.CopyText, "Copy number", Text: "#12"),
             new(KitActionKind.Rename, "Rename"),
             Open,
-            Refresh,
             new(KitActionKind.OpenTo, "Merge on the site", Target: new Uri("https://news.example/m")),
         ]);
 
+        Assert.Equal(["Open", "Review on the site", "Merge on the site", "Copy number", "Rename", "Delete"], lines.Select(l => l.Action.Label));
         Assert.Equal(
-            ["Open", "Review on the site", "Merge on the site", "Copy number", "-", "Rename", "-", "Delete", "-", "Refresh"],
-            lines.Select(l => l.IsSeparator ? "-" : l.Action!.Label));
+            [MenuSection.Open, MenuSection.Open, MenuSection.Open, MenuSection.Copy, MenuSection.Act, MenuSection.Remove],
+            lines.Select(l => l.Section));
     }
 
     [Fact]
     public void S7011_the_first_copy_rename_and_delete_are_the_icon_rows()
     {
         var lines = KitMenu.Lines([Open, CopyLink, new(KitActionKind.CopyText, "Copy title", Text: "t"), new(KitActionKind.Rename, "Rename"), new(KitActionKind.Delete, "Delete")]);
-        var quick = lines.Where(l => !l.IsSeparator).ToDictionary(l => l.Action!.Label, l => l.Quick);
+        var quick = lines.ToDictionary(l => l.Action.Label, l => l.Quick);
 
         Assert.Null(quick["Open"]);
         Assert.Equal(QuickCommand.Copy, quick["Copy link"]);
@@ -160,28 +161,26 @@ public sealed class KitTests
     [Fact]
     public void S7011_a_line_with_a_key_shows_it()
     {
-        var lines = KitMenu.Lines([Open, CopyLink, new(KitActionKind.CopyText, "Copy title", Text: "t"), new(KitActionKind.Rename, "Rename"), new(KitActionKind.Delete, "Delete"), Refresh]);
-        var keys = lines.Where(l => !l.IsSeparator).ToDictionary(l => l.Action!.Label, l => l.Shortcut);
+        var lines = KitMenu.Lines([Open, CopyLink, new(KitActionKind.CopyText, "Copy title", Text: "t"), new(KitActionKind.Rename, "Rename"), new(KitActionKind.Delete, "Delete")]);
+        var keys = lines.ToDictionary(l => l.Action.Label, l => l.Shortcut);
 
         Assert.Equal(KeyChord.Plain(ChordKey.Enter), keys["Open"]);
         Assert.Equal(KeyChord.Ctrl(ChordKey.C), keys["Copy link"]);
         Assert.Null(keys["Copy title"]);
         Assert.Equal(KeyChord.Plain(ChordKey.F2), keys["Rename"]);
         Assert.Equal(KeyChord.Plain(ChordKey.Delete), keys["Delete"]);
-        Assert.Null(keys["Refresh"]);
     }
 
     [Fact]
     public void S7011_an_item_without_a_link_shows_its_open_and_copy_disabled_and_has_no_primary()
     {
-        KitAction[] actions = [Open with { Target = null }, CopyLink with { Text = string.Empty }, Refresh];
+        KitAction[] actions = [Open with { Target = null }, CopyLink with { Text = string.Empty }];
         var lines = KitMenu.Lines(actions);
 
-        Assert.True(lines[0].Action!.Disabled);
-        Assert.True(lines[1].Action!.Disabled);
-        Assert.False(lines[3].Action!.Disabled);
+        Assert.True(lines[0].Action.Disabled);
+        Assert.True(lines[1].Action.Disabled);
         Assert.Null(KitMenu.Primary(actions));
-        Assert.Same(Open, KitMenu.Primary([Open, Refresh]));
+        Assert.Same(Open, KitMenu.Primary([Open, CopyLink]));
     }
 
     [Fact]

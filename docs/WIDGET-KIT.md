@@ -596,7 +596,6 @@ public enum KitActionKind
     Toggle,      // a local state flip owned by the widget (a task's tick); never a service write
     Rename,      // F2; only for a widget with local items (Tasks, a local list)
     Delete,      // Delete; danger; only for local items or a queued change the widget owns
-    Refresh,     // the widget's sources now
 }
 
 public sealed record KitAction(
@@ -620,7 +619,7 @@ App's `KitMenu.Entries` turns those into `ItemMenuEntry`s. Nothing else builds a
 | Toggle | first group, a check line | no (toggles never go to the row) | Space | Space, the lead's own click |
 | Rename | edit group | `QuickCommand.Rename` | F2 | F2 |
 | Delete | last group | `QuickCommand.Delete`, danger | Delete | Delete |
-| Refresh | last line, "Refresh" or "Refresh · updated 4 min ago" | no | none | none |
+| Refresh | the widget's, never an item's: in the bar of every menu of the widget, put there by `ItemMenu` ([S-23693]) | yes | none | none |
 
 Menus never change how a widget looks ([S-1746]): there is no `KitActionKind` for a view, sort,
 column or "show" switch, so a spec cannot express one. The Menu key and Shift+F10 open the
@@ -1116,7 +1115,7 @@ internal sealed partial class GitHubReviewsView : Grid, IWidgetView,
 `KitBinding` subscribes to the source in `Attach`, unsubscribes in `Detach`, re-renders on
 `Strings.Changed` and on its source's `Updated` for its own keys only, asks the shared ticker for
 a one-minute tick only while the list shows ages, shows the sources' state on `KitStatus`
-([S-12481]), and builds the card actions (Refresh with its age, plus any spec card actions such as Mail's folder, [S-1758]).
+([S-12481]), and builds the card actions (Refresh with its age, plus any spec card actions such as Mail's Write email, [S-1758]).
 
 ### 6.5 `ServiceSync` and `ServiceClient` (the service source)
 
@@ -1346,7 +1345,7 @@ For every kit widget, before calling it done (outputs outside `artifacts/`, e.g.
 - The same at `--state` `items`, `many`, `loading`, `empty`, `stale`, `signin`, `ratelimited`, `hovered`, `focused`.
 - Each style (`--style`) when the kind has styles; `--header left` and `--header hidden` once.
 - `--render editbar` with the widget selected and its submenus open, in both themes and in `de`.
-- `--render menu` showing the item menu (icon row present only with two or more row commands, [S-1741]).
+- `--render menu` showing the item menu (a bar in every one, [S-23690]).
 - The showcase views (`--render showcase-views`) on the live desktop: a manual pass, said so.
 
 Look at every PNG against this rubric; a "no" is a defect:

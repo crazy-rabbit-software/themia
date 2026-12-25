@@ -263,6 +263,7 @@ public static class DesktopCommands
         else if (selection.All(icon => !icon.Own))
         {
             classic = [.. selection.Select(icon => icon.Value)];
+            lines.AddRange(Bar(selection, rename: false, delete: false));
             lines.Add(new(FileCommand.Open));
             if (selection.Count == 1 && DesktopItemKeys.Comparer.Equals(selection[0].Value, RecycleBinItem))
             {
@@ -273,7 +274,7 @@ public static class DesktopCommands
         }
         else if (selection is [{ Thing: true } thing])
         {
-            lines.Add(new(FileCommand.Rename));
+            lines.AddRange(Bar(selection, rename: true, delete: false));
             lines.Add(new(FileCommand.Open));
             if (thing.Kind == DeskIconKind.OwnDrive && facts.CanEject)
             {
@@ -292,8 +293,7 @@ public static class DesktopCommands
         else if (selection.Count == 1)
         {
             var icon = selection[0];
-            lines.Add(new(FileCommand.Rename));
-            lines.Add(new(FileCommand.Delete));
+            lines.AddRange(Bar(selection, rename: true, delete: true));
             lines.Add(new(icon.Kind == DeskIconKind.OwnLayout ? FileCommand.OpenLayout : FileCommand.Open, icon.Opens));
             switch (icon.Kind)
             {
@@ -324,16 +324,20 @@ public static class DesktopCommands
         }
         else
         {
+            // Several of the desktop's own with a drive or a device among them: their Delete is the Remove from desktop line. Files
+            // and own icons together are never deleted in one go.
+            var removes = selection.All(icon => icon.Own) && selection.Any(icon => icon.Thing);
+            lines.AddRange(Bar(selection, rename: false, delete: !removes && selection.All(icon => icon.Own)));
             lines.Add(new(FileCommand.Open, selection.Any(icon => icon.Opens)));
             if (selection.All(icon => icon.PathText is not null))
             {
                 lines.Add(new(FileCommand.CopyPath));
             }
 
-            if (selection.All(icon => icon.Own))
+            if (removes)
             {
                 lines.Add(FileMenuLine.Separator);
-                lines.Add(new(selection.Any(icon => icon.Thing) ? FileCommand.RemoveFromDesktop : FileCommand.Delete));
+                lines.Add(new(FileCommand.RemoveFromDesktop));
             }
         }
 
@@ -357,6 +361,18 @@ public static class DesktopCommands
 
         return new DeskMenu(lines, classic);
     }
+
+    /// <summary>
+    /// [S-23695] The bar of an icon that is no file, or of a selection with one: a file's Cut, Copy, Rename and Delete in a file's
+    /// places, greyed where not every icon is something it can act on (This PC is cut, copied, renamed and deleted by nobody).
+    /// </summary>
+    private static IEnumerable<FileMenuLine> Bar(IReadOnlyList<DeskIcon> selection, bool rename, bool delete) =>
+    [
+        new(FileCommand.Cut, Clipboard(selection, cut: true).Paths.Count == selection.Count),
+        new(FileCommand.Copy, Clipboard(selection, cut: false).Paths.Count == selection.Count),
+        new(FileCommand.Rename, rename),
+        new(FileCommand.Delete, delete),
+    ];
 
     /// <summary>A desktop item key's file name: its last part (a drive root, which no desktop item is, keeps the whole).</summary>
     private static string FileName(string key)

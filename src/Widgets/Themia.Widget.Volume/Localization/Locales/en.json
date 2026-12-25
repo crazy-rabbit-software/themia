@@ -11,8 +11,6 @@
   "volume.sound": "Sound",
   "widget.volume.label": "Volume",
   "widgetsA.catalog.volume.description": "Master output level and mute",
-  "widgetsC.volume.defaultNotChanged": "Default output not changed",
-  "widgetsC.volume.followDefault": "Follow the default output",
   "widgetsC.volume.noDevice": "No output device",
   "widgetsC.volume.notConnected": "{device} is not connected",
   "widgetsC.volume.settings.allow.label": "Allow changes",

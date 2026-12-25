@@ -84,7 +84,6 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         Children.Add(_frame);
         _status.Place(this);
         Tapped += OnTapped;
-        RightTapped += OnRightTapped;
         // [S-2045] The card lights where a click on it acts (WR-92): with a person and no tile on it.
         _opensLight = new OpensLight(this, () => Opens && _surface?.EditMode != true);
     }
@@ -99,7 +98,8 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
     /// <summary>[S-20055] What it keeps at its sides it leaves out itself on a transparent card: nothing for the card to take back.</summary>
     public ContentInset Inset => ContentInset.None;
 
-    public IReadOnlyList<WidgetAction> ContextActions => [.. _frame.Actions, new(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
+    public IReadOnlyList<WidgetAction> ContextActions =>
+        [.. _frame.Actions, .. _shown is { } person ? ContactMenu.Of(person, _host) : [], new(Glyphs.Refresh, Str.Common_Refresh.Text(), Refresh)];
 
     public void Bind(IWidgetSurface surface) => _surface = surface;
 
@@ -377,14 +377,6 @@ internal sealed partial class ContactView : Grid, IWidgetView, IWidgetSurfaceAwa
         {
             args.Handled = true;
             _host.Launcher.OpenContactLink(link.Kind, link.Value);
-        }
-    }
-
-    private void OnRightTapped(object sender, RightTappedRoutedEventArgs args)
-    {
-        if (_shown is { } person)
-        {
-            ItemMenu.Show(this, args, ContactMenu.Of(person, _host, Refresh));
         }
     }
 }

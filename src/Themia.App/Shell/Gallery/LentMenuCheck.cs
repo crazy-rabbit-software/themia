@@ -75,7 +75,7 @@ internal static class LentMenuCheck
             }
 
             var square = new Border { Width = 40, Height = 40, Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent) };
-            page.Children.Add(square);
+            card.Children.Add(square); // in the widget, as every element a row's menu is lent to: the menu's bar is its card's [S-23693]
             await RenderHarness.SettleAsync(page, Scope).ConfigureAwait(true);
             var id = list.Items[0].Id;
 
@@ -88,7 +88,7 @@ internal static class LentMenuCheck
 
             // ---- the one the square's right click shows ----
             var lent = list.Lend(square, id);
-            var shown = lent is KitList.LentMenu menu ? menu.Entries().Where(e => e.Action is not null).Select(e => e.Text).ToList() : [];
+            var shown = lent is KitList.LentMenu menu ? ItemMenu.InWidget(square, menu.Entries()).Where(e => e.Action is not null).Select(e => e.Text).ToList() : [];
             report.Expect(shown.Order(StringComparer.Ordinal).SequenceEqual(atRow.Order(StringComparer.Ordinal)), $"lent, a right click has the same ({string.Join(", ", shown)})");
             lent.Dispose();
             report.Expect(lent is KitList.LentMenu { Lent: false } off && !off.Entries().Any(), "disposed, it is taken off");

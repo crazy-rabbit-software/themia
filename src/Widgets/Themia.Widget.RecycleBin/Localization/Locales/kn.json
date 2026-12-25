@@ -4,7 +4,6 @@
     "one": "{count} ಐಟಂ",
     "other": "{count} ಐಟಂಗಳು"
   },
-  "recycleBin.open": "ಮರುಬಳಕೆ ಬುಟ್ಟಿ ತೆರೆ",
   "recycleBin.emptyEllipsis": "ಮರುಬಳಕೆ ಬುಟ್ಟಿ ಖಾಲಿ ಮಾಡು…",
   "widgetsC.location.recycleBin": "ಮರುಬಳಕೆ ಬುಟ್ಟಿ"
 }
