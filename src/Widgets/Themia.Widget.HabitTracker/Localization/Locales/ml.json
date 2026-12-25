@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "ശീലങ്ങൾ",
   "widgetsB.habits.addHabit": "ഒരു ശീലം ചേർക്കുക",
   "widgetsB.habits.bestRun": "മികച്ച തുടർച്ച: {units}",
-  "widgetsB.habits.doneOfLast": "കഴിഞ്ഞ {units}-ൽ {done} ചെയ്തു",
   "widgetsB.habits.markDone": "{when} ചെയ്തതായി അടയാളപ്പെടുത്തുക",
   "widgetsB.habits.markNotDone": "{when} ചെയ്തില്ലെന്ന് അടയാളപ്പെടുത്തുക",
   "widgetsB.habits.noBest": "ഇതുവരെ മികച്ച തുടർച്ചയില്ല",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} ചെയ്തില്ല",
   "widgetsB.habits.untitled": "പേരില്ലാത്ത ശീലം",
   "widgetsB.settings.habits.dataFolder.desc": "ശീല ലിസ്റ്റുകൾ ഈ PC-യിൽ habits.json-ൽ സൂക്ഷിക്കുന്നു",
-  "widgetsB.settings.habits.dataFolder.label": "ഡാറ്റ ഫോൾഡർ",
-  "widgetsB.settings.habits.streaks.label": "തുടർച്ചകൾ കാണിക്കുക"
+  "widgetsB.settings.habits.dataFolder.label": "ഡാറ്റ ഫോൾഡർ"
 }

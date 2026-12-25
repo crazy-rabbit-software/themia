@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "பழக்கங்கள்",
   "widgetsB.habits.addHabit": "பழக்கத்தைச் சேர்",
   "widgetsB.habits.bestRun": "சிறந்த தொடர்ச்சி: {units}",
-  "widgetsB.habits.doneOfLast": "கடந்த {units} இல் {done} முடிந்தது",
   "widgetsB.habits.markDone": "{when} முடிந்ததாகக் குறி",
   "widgetsB.habits.markNotDone": "{when} முடியாததாகக் குறி",
   "widgetsB.habits.noBest": "இன்னும் சிறந்த தொடர்ச்சி இல்லை",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} முடியவில்லை",
   "widgetsB.habits.untitled": "தலைப்பில்லாத பழக்கம்",
   "widgetsB.settings.habits.dataFolder.desc": "பழக்கப் பட்டியல்கள் இந்த PC-யில் habits.json இல் வைக்கப்படுகின்றன",
-  "widgetsB.settings.habits.dataFolder.label": "தரவுக் கோப்புறை",
-  "widgetsB.settings.habits.streaks.label": "தொடர்ச்சிகளைக் காட்டு"
+  "widgetsB.settings.habits.dataFolder.label": "தரவுக் கோப்புறை"
 }

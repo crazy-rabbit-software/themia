@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Gewoonten",
   "widgetsB.habits.addHabit": "Een gewoonte toevoegen",
   "widgetsB.habits.bestRun": "Beste reeks: {units}",
-  "widgetsB.habits.doneOfLast": "{done} van de laatste {units} gedaan",
   "widgetsB.habits.markDone": "Markeren als gedaan {when}",
   "widgetsB.habits.markNotDone": "Markeren als niet gedaan {when}",
   "widgetsB.habits.noBest": "Nog geen beste reeks",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, niet gedaan {when}",
   "widgetsB.habits.untitled": "Naamloze gewoonte",
   "widgetsB.settings.habits.dataFolder.desc": "De gewoontelijsten staan op deze pc in habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Gegevensmap",
-  "widgetsB.settings.habits.streaks.label": "Reeksen weergeven"
+  "widgetsB.settings.habits.dataFolder.label": "Gegevensmap"
 }

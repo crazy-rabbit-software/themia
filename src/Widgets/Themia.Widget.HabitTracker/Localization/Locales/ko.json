@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "습관",
   "widgetsB.habits.addHabit": "습관 추가",
   "widgetsB.habits.bestRun": "최고 연속 기록: {units}",
-  "widgetsB.habits.doneOfLast": "최근 {units} 중 {done}회 완료",
   "widgetsB.habits.markDone": "{when} 완료로 표시",
   "widgetsB.habits.markNotDone": "{when} 완료 안 함으로 표시",
   "widgetsB.habits.noBest": "아직 최고 기록 없음",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} 완료 안 함",
   "widgetsB.habits.untitled": "제목 없는 습관",
   "widgetsB.settings.habits.dataFolder.desc": "습관 목록은 이 PC의 habits.json에 저장됩니다",
-  "widgetsB.settings.habits.dataFolder.label": "데이터 폴더",
-  "widgetsB.settings.habits.streaks.label": "연속 기록 표시"
+  "widgetsB.settings.habits.dataFolder.label": "데이터 폴더"
 }

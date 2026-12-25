@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "आदतें",
   "widgetsB.habits.addHabit": "आदत जोड़ें",
   "widgetsB.habits.bestRun": "सर्वश्रेष्ठ सिलसिला: {units}",
-  "widgetsB.habits.doneOfLast": "पिछले {units} में से {done} पूरे",
   "widgetsB.habits.markDone": "{when} पूरा चिह्नित करें",
   "widgetsB.habits.markNotDone": "{when} अधूरा चिह्नित करें",
   "widgetsB.habits.noBest": "अभी कोई सर्वश्रेष्ठ सिलसिला नहीं",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, {when} पूरा नहीं",
   "widgetsB.habits.untitled": "बिना शीर्षक आदत",
   "widgetsB.settings.habits.dataFolder.desc": "आदतों की सूचियाँ इस PC पर habits.json में रखी जाती हैं",
-  "widgetsB.settings.habits.dataFolder.label": "डेटा फ़ोल्डर",
-  "widgetsB.settings.habits.streaks.label": "सिलसिले दिखाएँ"
+  "widgetsB.settings.habits.dataFolder.label": "डेटा फ़ोल्डर"
 }

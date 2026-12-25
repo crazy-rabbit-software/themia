@@ -1,15 +1,13 @@
 using Themia.Core.Habits;
 using Themia.Core.Localization;
 using Themia.Core.Widgets;
-using Themia.Sdk.Cards;
 using Themia.Sdk.Kit;
-using Themia.Sdk.Readings;
 
 namespace Themia.Widget.HabitTracker;
 
 /// <summary>
 /// [S-1420] [S-7074] The habits on the kit's check look ([S-7037]), as Tasks: a habit's check as the lead (the one
-/// pointer target that ticks it, [S-1421]), its name, and what its row says beside it (<c>HabitLook</c>: the dots, the run, the best run, [S-21951]); renamed in place, dragged to a
+/// pointer target that ticks it, [S-1421]), its name, and in two styles its week or its run at the row's end (<c>HabitLook</c>, [S-22681]); renamed in place, dragged to a
 /// new place, the add row under the list ([S-1425], [S-3850]).
 /// </summary>
 public static class HabitSpec
@@ -63,59 +61,11 @@ public static class HabitSpec
             : HabitTrackerStr.WidgetsB_Habits_BestRun.Format(locale, ("units", HabitPeriods.Units(locale, cadence.Period, record.Bests[index])));
     }
 
-    /// <summary>[S-21954] The second line of a higher row: the best run, or that the run is it.</summary>
-    public static string BestLine(HabitRecord record, int index, HabitCadence cadence, Locale locale)
+    /// <summary>[S-22680] "3/5": how many are done now; <paramref name="most"/>: with every habit done, as wide as it can become.</summary>
+    public static string Count(HabitRecord record, Locale locale, bool most = false)
     {
         ArgumentNullException.ThrowIfNull(record);
-        return record.Runs[index] > 0 && record.Runs[index] >= record.Bests[index] ? HabitTrackerStr.HabitTracker_BestNow.Text(locale) : Best(record, index, cadence, locale);
-    }
-
-    /// <summary>[S-21951] "28 of 30 days", of the periods there is data for.</summary>
-    public static string Month(HabitRecord record, int index, HabitCadence cadence, Locale locale)
-    {
-        ArgumentNullException.ThrowIfNull(record);
-        var held = record.Held(HabitRecord.Window);
-        return HabitTrackerStr.WidgetsB_Habits_DoneOfLast.Format(locale, ("done", LocaleFormat.Integer(locale, record.DoneIn(index, held))), ("units", HabitPeriods.Units(locale, cadence.Period, held)));
-    }
-
-    /// <summary>[S-21950] "3/5 today": the one answer, the same at every size.</summary>
-    public static FactValue Figure(HabitRecord record, HabitCadence cadence, Locale locale)
-    {
-        ArgumentNullException.ThrowIfNull(record);
-        var count = HabitWords.Count(locale, record.DoneAt(0), record.Habits.Count);
-        return FactValue.Of(Counted(count, cadence, locale), count);
-    }
-
-    /// <summary>[S-21933] The figure as a card without a title bar says it: "3/5", "Habits 3/5", "Habits 3/5 today"; <paramref name="most"/>: with every habit done, as wide as it can become.</summary>
-    public static FactValue Say(HabitSays says, HabitRecord record, HabitCadence cadence, Locale locale, bool most = false)
-    {
-        ArgumentNullException.ThrowIfNull(record);
-        var count = HabitWords.Count(locale, most ? record.Habits.Count : record.DoneAt(0), record.Habits.Count);
-        return says switch
-        {
-            HabitSays.Figure => FactValue.Of(count, count),
-            HabitSays.Named => FactValue.Of(HabitTrackerStr.HabitTracker_Word.Format(locale, ("count", count)), count),
-            HabitSays.Phrase => FactValue.Of(HabitTrackerStr.HabitTracker_Word.Format(locale, ("count", Counted(count, cadence, locale))), count),
-        };
-    }
-
-    /// <summary>[S-20439] What the rolled-up title bar says, the longest way first: "3/5 today", "3/5"; <paramref name="most"/>: as wide as it can become.</summary>
-    public static IReadOnlyList<IReadOnlyList<MeterRun>> Rolled(HabitRecord record, HabitCadence cadence, Locale locale, bool most = false)
-    {
-        ArgumentNullException.ThrowIfNull(record);
-        var count = HabitWords.Count(locale, most ? record.Habits.Count : record.DoneAt(0), record.Habits.Count);
-        return [HabitFigure.Runs(FactValue.Of(Counted(count, cadence, locale), count)), HabitFigure.Runs(FactValue.Plain(count))];
-    }
-
-    private static string Counted(string count, HabitCadence cadence, Locale locale)
-        => HabitTrackerStr.HabitTracker_Figure.Format(locale, ("count", count), ("when", HabitPeriods.CurrentNoun(locale, cadence.Period)));
-
-    /// <summary>[S-21950] "Left: Stretch, Walk 8000 steps"; empty with none left.</summary>
-    public static string Left(HabitRecord record, Locale locale)
-    {
-        ArgumentNullException.ThrowIfNull(record);
-        var names = Enumerable.Range(0, record.Habits.Count).Where(h => !record.Done(h, 0)).Select(h => Name(record.Habits[h], locale)).ToList();
-        return names.Count == 0 ? string.Empty : HabitTrackerStr.HabitTracker_Left.Format(locale, ("names", string.Join(", ", names)));
+        return HabitWords.Count(locale, most ? record.Habits.Count : record.DoneAt(0), record.Habits.Count);
     }
 
     /// <summary>[S-1425] A habit's menu: tick or untick it this period, Rename (F2), Delete (Delete); none where the list cannot be written.</summary>

@@ -6,7 +6,7 @@ namespace Themia.Core.Widgets;
 /// <param name="Hot">The chosen day's place in <paramref name="Days"/>.</param>
 public sealed record ScreenTimeWindow(IReadOnlyList<ScreenTimeDay> Days, int Hot);
 
-/// <summary>What a day or a window is set against: what is usual for it, what came before it.</summary>
+/// <summary>What a day is set against: what is usual for it.</summary>
 public static partial class ScreenTimeRules
 {
     /// <summary>[S-21140] The same weekday this many weeks back is what is usual for a day.</summary>
@@ -64,16 +64,5 @@ public static partial class ScreenTimeRules
         var end = past < length ? range.Count : Math.Max(0, range.Count - past);
         var days = range.Take(end).TakeLast(Math.Max(0, length)).ToList();
         return new ScreenTimeWindow(days, days.Count - 1 - (past < length ? Math.Min(past, Math.Max(0, days.Count - 1)) : 0));
-    }
-
-    /// <summary>
-    /// [S-21141] The seconds of the <paramref name="length"/> days before the last <paramref name="length"/> of
-    /// <paramref name="range"/> (the week before, the 30 days before); null where none of them has a record.
-    /// </summary>
-    public static long? Before(IReadOnlyList<ScreenTimeDay> range, int length, IReadOnlySet<string> hidden, string? app = null)
-    {
-        ArgumentNullException.ThrowIfNull(range);
-        var before = range.Take(Math.Max(0, range.Count - length)).TakeLast(Math.Max(0, length)).Where(Recorded).ToList();
-        return before.Count > 0 ? before.Sum(d => Seconds(d, hidden, app)) : null;
     }
 }

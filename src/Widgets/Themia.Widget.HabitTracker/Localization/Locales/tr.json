@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Alışkanlıklar",
   "widgetsB.habits.addHabit": "Alışkanlık ekle",
   "widgetsB.habits.bestRun": "En iyi seri: {units}",
-  "widgetsB.habits.doneOfLast": "Son {units} içinde {done} kez yapıldı",
   "widgetsB.habits.markDone": "Yapıldı olarak işaretle: {when}",
   "widgetsB.habits.markNotDone": "Yapılmadı olarak işaretle: {when}",
   "widgetsB.habits.noBest": "Henüz en iyi seri yok",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, yapılmadı: {when}",
   "widgetsB.habits.untitled": "Adsız alışkanlık",
   "widgetsB.settings.habits.dataFolder.desc": "Alışkanlık listeleri bu bilgisayarda habits.json dosyasında tutulur",
-  "widgetsB.settings.habits.dataFolder.label": "Veri klasörü",
-  "widgetsB.settings.habits.streaks.label": "Serileri göster"
+  "widgetsB.settings.habits.dataFolder.label": "Veri klasörü"
 }

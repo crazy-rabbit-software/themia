@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "عادات",
   "widgetsB.habits.addHabit": "عادت شامل کریں",
   "widgetsB.habits.bestRun": "بہترین تسلسل: {units}",
-  "widgetsB.habits.doneOfLast": "پچھلے {units} میں سے {done} ہوئے",
   "widgetsB.habits.markDone": "{when} ہو گیا کے بطور نشان زد کریں",
   "widgetsB.habits.markNotDone": "{when} نہیں ہوا کے بطور نشان زد کریں",
   "widgetsB.habits.noBest": "ابھی کوئی بہترین تسلسل نہیں",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}، {when} نہیں ہوا",
   "widgetsB.habits.untitled": "بلا عنوان عادت",
   "widgetsB.settings.habits.dataFolder.desc": "عادتوں کی فہرستیں اس PC پر habits.json میں رکھی جاتی ہیں",
-  "widgetsB.settings.habits.dataFolder.label": "ڈیٹا فولڈر",
-  "widgetsB.settings.habits.streaks.label": "تسلسل دکھائیں"
+  "widgetsB.settings.habits.dataFolder.label": "ڈیٹا فولڈر"
 }

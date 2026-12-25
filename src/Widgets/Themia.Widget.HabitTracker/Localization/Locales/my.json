@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "အလေ့အထများ",
   "widgetsB.habits.addHabit": "အလေ့အထ ထည့်ရန်",
   "widgetsB.habits.bestRun": "အကောင်းဆုံး ဆက်တိုက်: {units}",
-  "widgetsB.habits.doneOfLast": "နောက်ဆုံး {units} အနက် {done} ပြီးပြီ",
   "widgetsB.habits.markDone": "{when} ပြီးကြောင်း မှတ်ရန်",
   "widgetsB.habits.markNotDone": "{when} မပြီးကြောင်း မှတ်ရန်",
   "widgetsB.habits.noBest": "အကောင်းဆုံး ဆက်တိုက် မရှိသေးပါ",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}၊ {when} မပြီးသေး",
   "widgetsB.habits.untitled": "အမည်မဲ့ အလေ့အထ",
   "widgetsB.settings.habits.dataFolder.desc": "အလေ့အထ စာရင်းများကို ဤ PC ပေါ်ရှိ habits.json တွင် ထားသည်",
-  "widgetsB.settings.habits.dataFolder.label": "ဒေတာ ဖိုဒါ",
-  "widgetsB.settings.habits.streaks.label": "ဆက်တိုက်ရက်များ ပြရန်"
+  "widgetsB.settings.habits.dataFolder.label": "ဒေတာ ဖိုဒါ"
 }

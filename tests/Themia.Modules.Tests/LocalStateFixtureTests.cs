@@ -46,10 +46,10 @@ public sealed class LocalStateFixtureTests
         var notes = Assert.IsType<NotesConfig>(configs[0]);
         Assert.Equal("1a2b3c4d5e6f708192a3b4c5d6e7f809", notes.NoteId);
         var weekly = Assert.IsType<Themia.Widget.HabitHistory.HabitHistoryConfig>(configs[1]);
-        Assert.Equal(("list-weekly", HabitPeriod.Weekly, Themia.Widget.HabitHistory.HabitHistoryStyle.PerHabit), (weekly.ListId, weekly.Period, weekly.Style));
+        Assert.Equal(("list-weekly", HabitPeriod.Weekly, Themia.Widget.HabitHistory.HabitHistoryStyle.Rows), (weekly.ListId, weekly.Period, weekly.Style));
         var custom = Assert.IsType<HabitTrackerConfig>(configs[2]);
         Assert.Equal(("list-morning", HabitPeriod.Custom, 90), (custom.ListId, custom.Period, custom.CustomMinutes));
-        Assert.Equal([Themia.Core.Model.HabitTrackerPart.Streak, Themia.Core.Model.HabitTrackerPart.History], custom.HiddenParts);
+        Assert.Equal(HabitTrackerStyle.Week, custom.Style);
         var clipboard = Assert.IsType<ClipboardConfig>(configs[3]);
         Assert.Equal((120, false), (clipboard.Capacity, Themia.Sdk.Parts.PartRules.Shows(clipboard, Themia.Core.Model.ClipboardPart.Timestamp)));
         var alarm = Assert.IsType<AlarmConfig>(configs[4]);
@@ -58,11 +58,11 @@ public sealed class LocalStateFixtureTests
         var focus = Assert.IsType<FocusSessionConfig>(configs[5]);
         Assert.Equal((50, false), (focus.Minutes, focus.DoNotDisturb));
         var chart = Assert.IsType<ScreenTimeConfig>(configs[6]);
-        Assert.Equal((ScreenTimePeriod.Month, Themia.Core.Model.HeadPlace.Bottom), (chart.Period, chart.Head.Place));
+        Assert.Equal((ScreenTimeStyle.Month, Themia.Core.Model.HeadPlace.Bottom), (chart.Style, chart.Head.Place));
         var week = Assert.IsType<ScreenTimeConfig>(configs[7]);
-        Assert.Equal(ScreenTimePeriod.Week, week.Period);
+        Assert.Equal(ScreenTimeStyle.Days, week.Style);
         var apps = Assert.IsType<Themia.Widget.ScreenTimeApps.ScreenTimeAppsConfig>(configs[8]);
-        Assert.Equal((ScreenTimePeriod.Month, Themia.Sdk.Items.ItemDensity.Regular), (apps.Period, apps.Density));
+        Assert.Equal((ScreenTimePeriod.Month, Themia.Widget.ScreenTimeApps.ScreenTimeAppsStyle.Areas), (apps.Period, apps.Style));
         var folder = Assert.IsType<GalleryConfig>(configs[9]);
         Assert.Equal((GallerySource.Folder, @"D:\Pictures\Holidays", true, GalleryStyle.Grid, GalleryFit.Fit, false, 30, 12),
             (folder.Source, folder.Path, folder.Recursive, folder.Style, folder.Fit, folder.Shuffle, folder.SlideshowSeconds, folder.MaxImages));

@@ -17,7 +17,7 @@ using Themia.Widget.HabitHistory;
 namespace Themia.Widget.HabitHistory;
 
 /// <summary>
-/// [S-19220] How regular a habit list has been, its weeks as a grid, beside the habit tracker that ticks them (WR-85: what was the tracker's
+/// [S-19220] How regular a habit list has been, its days as a graph, beside the habit tracker that ticks them (WR-85: what was the tracker's
 /// heatmap style showed something else, so it is a widget of its own). SPEC.md beside this file.
 /// </summary>
 public sealed class HabitHistoryModule : IWidgetModule
@@ -36,8 +36,8 @@ public sealed class HabitHistoryModule : IWidgetModule
         Label = HabitHistoryStr.HabitHistory_Label.Local(),
         Description = HabitHistoryStr.HabitHistory_Desc.Local(),
         Glyph = Glyph,
-        Sizing = c => Themia.Sdk.Bases.Head.HeadLayout.Over(HabitHistoryLayout.Sizing(((HabitHistoryConfig)c).Style == HabitHistoryStyle.PerHabit), ((HabitHistoryConfig)c).Head),
-        Traits = WidgetTraits.HasItems,
+        Sizing = static c => Themia.Sdk.Bases.Head.HeadLayout.Over(Themia.Sdk.Readings.MeterLayout.Natural, ((HabitHistoryConfig)c).Head),
+        Traits = WidgetTraits.None,
         Links = LinkUse.Of([LinkTopicId.HoveredDate], [LinkTopicId.HoveredDate]),
 
         // [S-6907] Beside the habit tracker in Notes & tools.

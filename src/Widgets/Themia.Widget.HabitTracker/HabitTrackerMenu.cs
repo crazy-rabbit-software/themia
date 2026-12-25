@@ -14,8 +14,7 @@ using Themia.Sdk.Parts;
 namespace Themia.App.Shell.Config;
 
 /// <summary>
-/// [S-1429] The Habits widget's options, all on its page ([S-3719]): on the Layout tab the rows' density and its parts (the run and the history dots,
-/// [S-11531]); then Appearance ([S-3723]), and in groups apart which
+/// [S-1429] The Habits widget's options, all on its page ([S-3719]): its style ([S-22680]) as every kind's, then in groups apart which
 /// list it shows (and the lists themselves, the habit widgets' one <see cref="HabitMenuLines"/>), how often its boxes
 /// clear, and the data folder where the lists have a file. It has no settings page.
 /// <para>
@@ -34,12 +33,6 @@ internal static class HabitTrackerMenu
         ArgumentNullException.ThrowIfNull(menu);
         ArgumentNullException.ThrowIfNull(config);
         ArgumentNullException.ThrowIfNull(openFolder);
-
-        // [S-20015] The Layout tab: every list's lines (root [S-19927]): the rows' density ([S-21953]).
-        ListLayoutLines.Add(menu, config);
-
-        // [S-19003] [S-11531] Its parts, the run and the history dots, in the Details card.
-        PartLines.Add<HabitTrackerPart, HabitTrackerParts>(menu, config);
 
         menu.Lines.Add(HabitMenuLines.Lists(menu, config.ListId, id => config.ListId = id, pool));
 

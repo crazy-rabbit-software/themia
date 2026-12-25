@@ -225,11 +225,25 @@ public sealed class ScreenTimeLinks
 /// </summary>
 public static class ScreenTimeLook
 {
-    /// <summary>[S-453] An app's share of the shown total as a percent ("34%").</summary>
-    public static string Percent(long seconds, long total) => Percent(Strings.Current, seconds, total);
+    /// <summary>[S-2272] An app's icon <paramref name="side"/> square over the program glyph, which stands until the icon is extracted, or for good without one.</summary>
+    public static FrameworkElement Icon(string? path, double side)
+    {
+        var fallback = Family.Glyph(Glyphs.Program, side, ColourRole.TextSecondary);
+        if (path is not { Length: > 0 })
+        {
+            return fallback;
+        }
 
-    public static string Percent(Locale locale, long seconds, long total)
-        => LocaleFormat.Percent(locale, Math.Round(ScreenTimeRules.Share(seconds, total) * 100));
+        var holder = new Grid { Width = side, Height = side };
+        var icon = new AppIconLead(fallback, () => holder, () => (int)Math.Ceiling(side * Math.Max(1, holder.XamlRoot?.RasterizationScale ?? 2)));
+        icon.Image.Width = side;
+        icon.Image.Height = side;
+        holder.Children.Add(fallback);
+        holder.Children.Add(icon.Image);
+        holder.ActualThemeChanged += (_, _) => icon.ThemeChanged();
+        icon.Show(path);
+        return holder;
+    }
 
     /// <summary>
     /// [S-455] [S-3322] Hide an app from every screen-time widget. Its time is still recorded; the
@@ -304,8 +318,8 @@ public sealed class ScreenTimeFeed(Action changed, ScreenTimeDayNav nav)
 }
 
 /// <summary>
-/// [S-454] [S-21145] The day a screen-time widget shows: its own, stepped by its title bar's two buttons
-/// (<see cref="ScreenTimeBarTrail"/>), the Left and Right keys and a day selected on the view; back to today is the card
+/// [S-454] The day a screen-time widget shows: its own, a click on its bar
+/// in Screen time, the Left and Right keys and a day selected on the view; back to today is the card
 /// menu's (<see cref="ContextActions"/>) too.
 /// </summary>
 /// <param name="moved">Called after the pinned day changed, to redraw.</param>

@@ -1,27 +1,54 @@
 using System.Text.Json.Serialization;
+using Themia.Core.Localization;
 using Themia.Core.Model;
 using Themia.Core.Widgets;
 using Themia.Sdk.Bases.Head;
-using Themia.Sdk.Items;
-using Themia.Sdk.Kit;
 
 namespace Themia.Widget.ScreenTimeApps;
 
+/// <summary>[S-22660] How the apps are drawn. Stored by name.</summary>
+[JsonConverter(typeof(StyleJsonConverter<ScreenTimeAppsStyle>))]
+public enum ScreenTimeAppsStyle
+{
+    /// <summary>An app a row: its icon, its bar and its time.</summary>
+    Bars = 0,
+
+    /// <summary>The apps' bars upright over their icons.</summary>
+    Columns = 1,
+
+    /// <summary>The list: icon, name and time.</summary>
+    List = 2,
+
+    /// <summary>One thick bar split by app, the icons under it.</summary>
+    Split = 3,
+
+    /// <summary>The gauge split by app.</summary>
+    Gauge = 4,
+
+    /// <summary>An area an app.</summary>
+    Areas = 5,
+}
+
 /// <summary>
-/// [S-7400] [S-3350] The screen-time apps widget: its period, how dense its items are and its title bar; its card decides how many are
-/// seen and what each says ([S-21162]). Like every screen-time config it holds no usage and no hidden apps: the history and the preferences every
+/// [S-7400] [S-3350] The screen-time apps widget: its period, its style and its title bar.
+/// Like every screen-time config it holds no usage and no hidden apps: the history and the preferences every
 /// screen-time widget shares live in their own file on this machine ([S-459], [S-3322]). Every property is stored; copy each
 /// in <see cref="Clone"/>.
 /// </summary>
-public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKitRows, IListLayout, IHeaded
+public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IStyled, IHeaded
 {
-    /// <summary>[S-21162] The Compact items a new card stands; its size alone decides how many are seen (root [S-19929]).</summary>
-    public const int NaturalItems = 10;
+    private static readonly IReadOnlyList<StyleOption> AppStyles =
+    [
+        StyleOption.Of(ScreenTimeAppsStyle.Bars, ScreenTimeAppsStr.ScreenTimeApps_StyleBars.Local(), 0xE8FD),
+        StyleOption.Of(ScreenTimeAppsStyle.Columns, ScreenTimeAppsStr.ScreenTimeApps_StyleColumns.Local(), 0xE9D2),
+        StyleOption.Of(ScreenTimeAppsStyle.List, Str.Items_Style_List.Local(), 0xEA37),
+        StyleOption.Of(ScreenTimeAppsStyle.Split, ScreenTimeAppsStr.ScreenTimeApps_StyleSplit.Local(), 0xE9D9),
+        StyleOption.Of(ScreenTimeAppsStyle.Gauge, ScreenTimeAppsStr.ScreenTimeApps_StyleGauge.Local(), 0xEC4A),
+        StyleOption.Of(ScreenTimeAppsStyle.Areas, ScreenTimeAppsStr.ScreenTimeApps_StyleAreas.Local(), 0xF0E2),
+    ];
 
-    /// <summary>[S-20414] The apps whose icons the rolled-up title bar shows.</summary>
+    /// <summary>[S-20414] The apps whose icons the list's rolled-up title bar shows.</summary>
     public const int OverviewItems = 5;
-
-    int IKitRows.Rows => NaturalItems;
 
     /// <summary>[S-20160] [S-20290] What its head remembers: where it stands, whether and how it rolls up.</summary>
     public HeadConfig Head { get; set; } = new();
@@ -29,34 +56,23 @@ public sealed class ScreenTimeAppsConfig : WidgetConfig, IScreenTimePeriod, IKit
     /// <summary>[S-3321] Day, Week (a new one's) or Month.</summary>
     public ScreenTimePeriod Period { get; set; } = ScreenTimePeriod.Week;
 
-    /// <summary>[S-21163] Compact (a new one's) or Regular; the list has no Dense, a stored one is drawn Compact.</summary>
-    public ItemDensity Density { get; set; } = ItemDensity.Compact;
+    /// <summary>[S-22660] How it is drawn.</summary>
+    public ScreenTimeAppsStyle Style { get; set; }
 
-    /// <summary>[S-3350] What an item says follows the card's width: no lines to choose.</summary>
-    [JsonIgnore]
-    bool IKitRows.OffersLines => false;
+    IReadOnlyList<StyleOption> IStyled.Styles => AppStyles;
 
-    [JsonIgnore]
-    public int Lines
+    int IStyled.StyleValue
     {
-        get => 1;
-        set
-        {
-            // ignore: an item's height is its density's; the page offers no lines.
-        }
+        get => (int)Style;
+        set => Style = (ScreenTimeAppsStyle)value;
     }
 
     public override WidgetConfig Clone() => new ScreenTimeAppsConfig
     {
         Head = Head.Clone(),
         Period = Period,
-        Density = Density,
+        Style = Style,
     };
 
-    public override IReadOnlyList<string> Repair()
-    {
-        var known = Enum.IsDefined(Density);
-        Density = known ? Density : ItemDensity.Compact;
-        return [.. known ? (string[])[] : ["screen-time apps: unknown density, drawn Compact"], .. RollUps.Repair(this, "screen-time apps")];
-    }
+    public override IReadOnlyList<string> Repair() => [.. RollUps.Repair(this, "screen-time apps")];
 }

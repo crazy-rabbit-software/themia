@@ -906,6 +906,11 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   next full or new one. Meaning: WR-176..WR-190 hold for all five.
 - **WR-201 One look for every single value.** 2026-12-25, the same "Build your picks": the weather's, the air's, the sun's and the moon's single values have the system's card. The
   title bar says the value and the body is the graph of that one value; one without a graph is words; a small card is name, figure and one line.
+- **WR-210 The habit and screen time widgets are styles of one widget each.** 2026-12-25: "we have a widget that can have many layouts, so i want you
+  to propose a few different layouts for the same widget / content so that the user can choose what he likes most. (how we do it for the cpu widget for
+  example)", then, choosing from the drawings: "Build these layouts. Habit tracker: 1 List, 3 Week, 4 Run, 8 Big checks; Habit history: 1 Squares, 3 A row per
+  habit, 5 Dots, 7 Blocks per day; Screen time: 1 7 days, 3 Bar against usual, 4 Gauge against usual, 5 7 days and usual line, 6 30 days, 11 Days split by app;
+  Screen time apps: 2 Icons and bars, 3 Columns, 5 Icon, name, time, 8 One split bar, 9 Split gauge, 11 Areas". The first of each is a new card's.
 - **WR-16** *(Retired 2026-11-22.)* Atoms on one universal spacing, asked for the now playing group alone ("for now
   just for the now playing group"). The owner reset it: "actually they should not all have a shared base. i think it
   makes more sense for them to keep their individuality. basically reset them to what they were a few days ago";

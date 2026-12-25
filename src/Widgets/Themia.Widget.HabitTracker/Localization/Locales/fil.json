@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Mga gawi",
   "widgetsB.habits.addHabit": "Magdagdag ng gawi",
   "widgetsB.habits.bestRun": "Pinakamahabang sunod-sunod: {units}",
-  "widgetsB.habits.doneOfLast": "Natapos {done} sa huling {units}",
   "widgetsB.habits.markDone": "Markahan bilang tapos {when}",
   "widgetsB.habits.markNotDone": "Markahan bilang hindi tapos {when}",
   "widgetsB.habits.noBest": "Wala pang pinakamahabang sunod-sunod",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, hindi tapos {when}",
   "widgetsB.habits.untitled": "Walang pamagat na gawi",
   "widgetsB.settings.habits.dataFolder.desc": "Nakatago ang mga listahan ng gawi sa PC na ito sa habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Folder ng data",
-  "widgetsB.settings.habits.streaks.label": "Ipakita ang mga streak"
+  "widgetsB.settings.habits.dataFolder.label": "Folder ng data"
 }

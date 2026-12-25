@@ -10,14 +10,14 @@ using Themia.Sdk;
 using Themia.Sdk.WinUI;
 using Themia.Widget.ScreenTime;
 using Themia.Sdk.Bases.Head;
+using Themia.Sdk.Readings;
 
 [assembly: ThemiaWidget("screenTime", typeof(ScreenTimeModule))]
 
 namespace Themia.Widget.ScreenTime;
 
 /// <summary>
-/// [S-11500] Screen time: how long the day was and whether that is usual for such a day, its week as bars, and as the card
-/// grows its apps and its month. One design ([S-21150]). Its apps as a list are a widget of their own, <c>screenTimeApps</c>.
+/// [S-11500] Screen time: how long the day was, and one graph of it in six styles ([S-22650]). Its apps as a list are a widget of their own, <c>screenTimeApps</c>.
 /// SPEC.md beside this file.
 /// </summary>
 public sealed class ScreenTimeModule : IWidgetModule
@@ -44,11 +44,11 @@ public sealed class ScreenTimeModule : IWidgetModule
         Add = new(AddFolderId.System, 0, 10),
     };
 
-    /// <summary>[S-21145] A new one's size, under its title bar.</summary>
+    /// <summary>[S-22650] A new one's size, every system widget's.</summary>
     internal static WidgetSizing Sizing(ScreenTimeConfig config)
-        => HeadLayout.Over(WidgetSizing.Of(ScreenTimeArrangement.Natural.Width, ScreenTimeArrangement.Natural.Height - HeadLayout.NaturalBand), config.Head);
+        => HeadLayout.Over(MeterLayout.Natural, config.Head);
 
-    /// <summary>[S-11502] The page: the period, then the shared hidden apps ([S-3323]).</summary>
+    /// <summary>[S-11502] The page: the shared hidden apps ([S-3323]).</summary>
     public void MenuLines(WidgetMenuLines menu, WidgetConfig config)
     {
         ArgumentNullException.ThrowIfNull(menu);

@@ -63,6 +63,10 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - Weather summary, rain, air quality, sun and moon look like the system widgets: the title bar says it, the rest is one large graph.
 - Single values of the weather, the air, the sun and the moon share the look of the system's single values, with a graph of the value on larger cards.
 - Now playing has the same title bar as other widgets, with the song and its time, and a large progress bar you can drag. The title bar can be hidden.
+- Screen time has six styles: 7 days, a bar or a gauge against your usual day, 7 days with your usual as a line, 30 days, and days split by app. Click a day to see its time.
+- Screen time apps has six styles: icons and bars, columns, a list, a split bar, a split gauge and areas.
+- Habit tracker has four styles: a list, a list with the last week, a list with each habit's run, and big checks.
+- Habit history has four styles: squares, a row per habit, dots, and blocks per day.
 - In a bar chart, each bar is one update.
 - System widgets are simpler: they share one text size and spacing, the title bar says the values and the rest is the graph.
 - The Appearance page has tabs: Theme, Cards, Items, Text and Motion, with the live preview above them.

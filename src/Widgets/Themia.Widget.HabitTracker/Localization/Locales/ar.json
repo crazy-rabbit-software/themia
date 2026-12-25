@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "العادات",
   "widgetsB.habits.addHabit": "إضافة عادة",
   "widgetsB.habits.bestRun": "أفضل سلسلة: {units}",
-  "widgetsB.habits.doneOfLast": "أُنجزت {done} من آخر {units}",
   "widgetsB.habits.markDone": "وضع علامة كمنجزة {when}",
   "widgetsB.habits.markNotDone": "وضع علامة كغير منجزة {when}",
   "widgetsB.habits.noBest": "لا أفضل سلسلة بعد",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}، غير منجزة {when}",
   "widgetsB.habits.untitled": "عادة بلا عنوان",
   "widgetsB.settings.habits.dataFolder.desc": "تُحفظ قوائم العادات على هذا الكمبيوتر في habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "مجلد البيانات",
-  "widgetsB.settings.habits.streaks.label": "إظهار السلاسل المتتالية"
+  "widgetsB.settings.habits.dataFolder.label": "مجلد البيانات"
 }

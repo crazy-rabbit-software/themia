@@ -3,7 +3,6 @@
   "widgetsA.catalog.habits.label": "Συνήθειες",
   "widgetsB.habits.addHabit": "Προσθήκη συνήθειας",
   "widgetsB.habits.bestRun": "Καλύτερο σερί: {units}",
-  "widgetsB.habits.doneOfLast": "Έγινε {done} από τις τελευταίες {units}",
   "widgetsB.habits.markDone": "Σήμανση ως έγινε {when}",
   "widgetsB.habits.markNotDone": "Σήμανση ως δεν έγινε {when}",
   "widgetsB.habits.noBest": "Δεν υπάρχει ακόμα ρεκόρ",
@@ -11,6 +10,5 @@
   "widgetsB.habits.stateNotDone": "{name}, δεν έγινε {when}",
   "widgetsB.habits.untitled": "Συνήθεια χωρίς τίτλο",
   "widgetsB.settings.habits.dataFolder.desc": "Οι λίστες συνηθειών φυλάσσονται σε αυτόν τον υπολογιστή στο habits.json",
-  "widgetsB.settings.habits.dataFolder.label": "Φάκελος δεδομένων",
-  "widgetsB.settings.habits.streaks.label": "Εμφάνιση σερί"
+  "widgetsB.settings.habits.dataFolder.label": "Φάκελος δεδομένων"
 }
