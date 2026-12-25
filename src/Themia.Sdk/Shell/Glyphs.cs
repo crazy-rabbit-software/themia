@@ -426,7 +426,7 @@ public static class Glyphs
     /// <summary>[S-5320] The week planner (Segoe "MultiSelect": rows to tick, beside the calendars' pages).</summary>
     public static readonly string WeekPlanner = From(0xE762);
 
-    /// <summary>[S-4820] Next meeting and its Join button (Segoe "VideoChat").</summary>
+    /// <summary>[S-4820] Next event and its Join button (Segoe "VideoChat").</summary>
     public static readonly string Meeting = From(0xE8AA);
 
     /// <summary>[S-4860] The Recycle Bin (Segoe "Delete", the bin Windows draws).</summary>

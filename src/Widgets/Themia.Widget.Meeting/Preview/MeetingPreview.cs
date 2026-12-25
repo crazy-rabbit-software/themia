@@ -14,13 +14,13 @@ namespace Themia.Widget.Meeting;
 /// Debug renders only ([S-1917], [S-2711], [S-2054]): <c>sample</c> (<see cref="ShowSampleAsync"/>); <c>soon</c> three minutes before the design
 /// review, Join in the accent; <c>running</c> it under way (11:20); <c>tomorrow</c> the evening, the next one another
 /// day's; <c>far</c> an hour and forty minutes before it; <c>later</c> the next one days away; <c>long</c> a title of many words, <c>untitled</c> none,
-/// <c>overlap</c> a second meeting that begins while it runs; <c>none</c> a calendar with nothing coming; <c>nolink</c> the sample with no join link anywhere, so no Join ([S-2592]); <c>bare</c> the
-/// review with neither link, place nor organiser; <c>stale</c> a sync that failed over what is held; <c>loading</c> the first answer still out;
+/// <c>overlap</c> a second meeting that begins while it runs; <c>none</c> a calendar with nothing coming; <c>nolink</c> the sample with no join link anywhere, so no Join ([S-2592]); <c>nonotes</c>, <c>noplace</c> and <c>longnotes</c> it without either and with many;
+/// <c>allday</c> only whole days coming; <c>bare</c> the review with neither link, place, organiser nor notes; <c>stale</c> a sync that failed over what is held; <c>loading</c> the first answer still out;
 /// <c>failed</c> no answer and nothing held.
 /// </summary>
 internal sealed partial class MeetingView : IWidgetPreviewState
 {
-    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "soon", "running", "far", "tomorrow", "later", "long", "untitled", "overlap", "none", "nolink", "bare", "stale", "loading", "failed"];
+    public IReadOnlyList<string> PreviewStates { get; } = ["sample", "soon", "running", "far", "tomorrow", "later", "long", "untitled", "overlap", "none", "nolink", "nonotes", "noplace", "allday", "longnotes", "bare", "stale", "loading", "failed"];
 
     public async Task ShowPreviewStateAsync(string state)
     {
@@ -63,9 +63,23 @@ internal sealed partial class MeetingView : IWidgetPreviewState
                 _feed.Events = [.. _feed.Events.Select(e => e with { JoinUrl = null })];
                 Render();
                 return;
+            case "nonotes":
+                await ShowNextAsync(static e => e with { Notes = null }).ConfigureAwait(true);
+                return;
+            case "noplace":
+                await ShowNextAsync(static e => e with { Location = null }).ConfigureAwait(true);
+                return;
+            case "longnotes":
+                await ShowNextAsync(static e => e with { Notes = string.Join('\n', Enumerable.Repeat(SampleSchedule.NextMeetingNotes, 4)) }).ConfigureAwait(true);
+                return;
+            case "allday":
+                await ShowCalendarAsync(SampleDay.Now, empty: false).ConfigureAwait(true);
+                _feed.Events = [.. _feed.Events.Where(static e => e.AllDay)];
+                Render();
+                return;
             case "bare":
                 await ShowCalendarAsync(SampleDay.Now, empty: false).ConfigureAwait(true);
-                _feed.Events = [.. _feed.Events.Select(e => e with { JoinUrl = null, Location = null, Organizer = null })];
+                _feed.Events = [.. _feed.Events.Select(e => e with { JoinUrl = null, Location = null, Organizer = null, Notes = null })];
                 Render();
                 return;
             case "stale":

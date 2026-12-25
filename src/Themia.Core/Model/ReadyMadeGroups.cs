@@ -135,7 +135,7 @@ public static class ReadyMadeGroups
         new("networkDownload", new(0, 480, 344, 120)),
     ]) { Starter = 2 };
 
-    /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next meeting, the day and the tasks under them.</summary>
+    /// <summary>[S-2474] My day: the clock on top, the date joined under it ([S-12805]), the next event, the day and the tasks under them.</summary>
     public static ReadyMadeGroup MyDay { get; } = new("myDay", Str.Groups_Recipe_MyDay, Str.Groups_Recipe_MyDayAbout, Glyphs.Calendar, AddFolderId.CalendarMail,
     [
         // The clock as tall as its face at the column's width (a taller one stood room over and under it).
@@ -312,11 +312,11 @@ public static class ReadyMadeGroups
         new("power/shutdown", new(300, 0, 100, 100)),
     ]);
 
-    /// <summary>[S-11409] The next meeting over the day with its Join buttons.</summary>
+    /// <summary>[S-11409] The next event over the day with its Join buttons.</summary>
     public static ReadyMadeGroup NextMeetings { get; } = new("nextMeetings", Str.Groups_Recipe_NextMeeting, Str.Groups_Recipe_NextMeetingAbout, Glyphs.Meeting, AddFolderId.CalendarMail,
     [
-        new("meeting", new(0, 0, 320, HeadLayout.NaturalBand + 60)),
-        new("calendarDay", new(0, 90, 320, 230)),
+        new("meeting", new(0, 0, 320, HeadLayout.NaturalBand + 120)),
+        new("calendarDay", new(0, 150, 320, 230)),
     ]);
 
     /// <summary>[S-11409] The inbox beside the task list.</summary>

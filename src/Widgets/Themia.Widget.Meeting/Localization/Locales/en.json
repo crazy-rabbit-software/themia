@@ -7,15 +7,21 @@
     "meetings.which",
     "meetings.which.next",
     "meetings.which.gone",
-    "meeting.left"
+    "meeting.left",
+    "meeting.detail.organizer",
+    "meeting.detail.notes",
+    "meeting.picked"
   ],
   "nextMeeting.showPlace": "Place",
   "meeting.none": "Nothing coming up",
-  "upNext.setup.sentence": "Add an account to show your meetings",
-  "meetings.single.label": "Next meeting",
-  "meetings.single.desc": "Your next meeting, or one you pick, with Join for online meetings",
-  "meetings.which": "Meeting shown",
-  "meetings.which.next": "The next meeting",
-  "meetings.which.gone": "A meeting that is over",
-  "meeting.left": "{time} left"
+  "upNext.setup.sentence": "Add an account to show your next event",
+  "meetings.single.label": "Next event",
+  "meetings.single.desc": "Your next event, or one you pick: when, where, with whom, its notes and Join",
+  "meetings.which": "Event shown",
+  "meetings.which.next": "The next event",
+  "meetings.which.gone": "An event that is over",
+  "meeting.left": "{time} left",
+  "meeting.detail.organizer": "Organizer",
+  "meeting.detail.notes": "Notes",
+  "meeting.picked": "Event"
 }

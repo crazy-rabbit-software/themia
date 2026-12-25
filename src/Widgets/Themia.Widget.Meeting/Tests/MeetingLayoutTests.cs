@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Themia.Widget.Meeting.Tests;
 
-/// <summary>[S-22941] Where the Next meeting's parts stand in every body.</summary>
+/// <summary>[S-22941] Where the next event's parts stand in every body.</summary>
 public sealed class MeetingLayoutTests
 {
     private const double Join = 47;
@@ -52,14 +52,45 @@ public sealed class MeetingLayoutTests
     }
 
     [Fact]
-    public void S22941_the_title_bar_says_the_name_and_the_time_until_it_the_body_neither()
+    public void S23353_the_body_says_the_name_then_where_and_who_then_the_notes()
     {
-        Assert.Equal([MeetingSlot.Time, MeetingSlot.Place, MeetingSlot.Join], Fit(States[0], 300, 90, bar: true).Select(s => s.Slot));
+        Assert.Equal([MeetingSlot.Name, MeetingSlot.Place, MeetingSlot.Join], Fit(States[0], 300, 90, bar: true).Select(s => s.Slot));
+        var natural = Fit(States[0], 300, 150, bar: true);
+        Assert.Equal([MeetingSlot.Name, MeetingSlot.Place, MeetingSlot.Join, MeetingSlot.Notes], natural.Select(s => s.Slot));
+        Assert.Equal("Room 4.12 · Ana Silva", natural[1].Text);
+        Assert.Equal(3, natural[3].Lines);
+
+        // Without a title bar the time until it and when it is lead.
         Assert.Equal([MeetingSlot.Name, MeetingSlot.Until, MeetingSlot.Time, MeetingSlot.Place, MeetingSlot.Join], Fit(States[0], 300, 90).Select(s => s.Slot));
         Assert.Equal([MeetingSlot.Name, MeetingSlot.Until, MeetingSlot.Place, MeetingSlot.Join], Fit(States[0], 300, 60).Select(s => s.Slot));
 
-        // A larger card says no more, at the same text sizes.
-        Assert.Equal(Fit(States[0], 300, 90).Select(s => (s.Slot, s.Step)), Fit(States[0], 900, 400).Select(s => (s.Slot, s.Step)));
+        // A larger card has more lines of the notes, at the same text sizes.
+        var large = Fit(States[0], 900, 400, bar: true);
+        Assert.Equal(natural.Select(s => (s.Slot, s.Step)), large.Select(s => (s.Slot, s.Step)));
+        Assert.True(large[3].Lines > 3);
+    }
+
+    [Fact]
+    public void S23353_what_an_event_lacks_leaves_no_hole()
+    {
+        MeetingSays Says(Func<Themia.Core.Office.CalendarEvent, Themia.Core.Office.CalendarEvent> change) => MeetingWordsTests.Of(change(MeetingWordsTests.Review), 10.7);
+        Assert.Equal([MeetingSlot.Name, MeetingSlot.Who, MeetingSlot.Join, MeetingSlot.Notes], Fit(Says(e => e with { Location = null }), 300, 150, bar: true).Select(s => s.Slot));
+        Assert.Equal([MeetingSlot.Name, MeetingSlot.Notes], Fit(Says(e => e with { Location = null, Organizer = null, JoinUrl = null }), 300, 150, bar: true).Select(s => s.Slot));
+        Assert.Equal([MeetingSlot.Name], Fit(Says(e => e with { Location = null, Organizer = null, JoinUrl = null, Notes = null }), 300, 150, bar: true).Select(s => s.Slot));
+
+        // Too long for one line, where and who have one each; a long name a second one.
+        var spots = Fit(Says(e => e with { Subject = "Design review of the new onboarding, second round", Location = "Conference centre, north wing, room 4.12" }), 300, 200, bar: true);
+        Assert.Equal((2, MeetingSlot.Place, MeetingSlot.Who), (spots[0].Lines, spots[1].Slot, spots[2].Slot));
+
+        // Beside the texts there is no room for Join: it stands under them.
+        var narrow = Fit(States[0], 120, 240, bar: true);
+        var (join, place) = (narrow.Single(s => s.Slot == MeetingSlot.Join), narrow.Single(s => s.Slot == MeetingSlot.Place));
+        Assert.True(join.Box.Y >= place.Box.Y + place.Box.Height);
+
+        // Narrower without a title bar: how long until it and the whole name, on as many lines as it takes.
+        var slim = Fit(States[0], 60, 160);
+        Assert.Equal([MeetingSlot.Until, MeetingSlot.Name], slim.Select(s => s.Slot));
+        Assert.True(slim[1].Lines > 1);
     }
 
     [Fact]

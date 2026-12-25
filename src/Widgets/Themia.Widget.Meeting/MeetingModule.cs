@@ -24,7 +24,7 @@ using Themia.Widget.Meeting;
 namespace Themia.Widget.Meeting;
 
 /// <summary>
-/// [S-16960] The Meeting: one meeting on a card of its own, the next one or one picked, with Join. A placed Next meeting
+/// [S-16960] Next event: one event on a card of its own, the next one or one picked, with Join. A placed Next meeting
 /// becomes it in place ([S-16964]). SPEC.md beside this file.
 /// </summary>
 public sealed class MeetingModule : IWidgetModule
@@ -36,7 +36,7 @@ public sealed class MeetingModule : IWidgetModule
         ConfigType = typeof(MeetingConfig),
         CreateDefault = () => new MeetingConfig(),
         Json = MeetingJsonContext.Default,
-        Keywords = ["meeting", "next meeting", "join", "teams", "zoom", "google meet", "webex", "event", "calendar", "upcoming"],
+        Keywords = ["meeting", "next meeting", "next event", "appointment", "join", "teams", "zoom", "google meet", "webex", "event", "calendar", "upcoming"],
         Providers = [HostProviders.Microsoft, HostProviders.Google, HostProviders.CalDav],
         Label = MeetingStr.Meetings_Single_Label.Local(),
         Description = MeetingStr.Meetings_Single_Desc.Local(),
@@ -96,8 +96,8 @@ internal static class MeetingMenu
         var now = DateTimeOffset.Now;
         var zone = TimeZoneInfo.Local;
         var options = new List<(string Value, string Text)> { (string.Empty, MeetingStr.Meetings_Which_Next.Text()) };
-        options.AddRange(MeetingItems.Upcoming(MeetingsSeen.Last, now).Take(20)
-            .Select(m => (MeetingItems.Id(m), $"{(string.IsNullOrWhiteSpace(m.Subject) ? Str.Calendar_NoTitle.Text() : m.Subject)} · {NextMeetingRules.Start(locale, m, now, zone)}")));
+        options.AddRange(MeetingItems.Upcoming(MeetingsSeen.Last, now, zone).Take(20)
+            .Select(m => (MeetingItems.Id(m), $"{(string.IsNullOrWhiteSpace(m.Subject) ? Str.Calendar_NoTitle.Text() : m.Subject)} · {MeetingItems.When(locale, m, now, zone)}")));
         var held = config.Pick == MeetingPick.Chosen ? config.Chosen : string.Empty;
         if (!options.Any(o => o.Value == held))
         {

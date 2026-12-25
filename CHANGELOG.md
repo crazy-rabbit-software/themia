@@ -97,7 +97,7 @@ app uses. What is not released yet stands under Unreleased; a release moves it u
 - The calendar's day is a list like the agenda, with the times in a column, free time between events, a line for the time now and a Join button at online meetings. It can show online meetings only.
 - The calendar's week shows each event with its start and name, or as blocks. You set the hours and the days it shows. The week strip is a bar chart of how booked each day is.
 - The agenda shows each event as its name over its time and place, in one size.
-- The next meeting is simpler: its name, how long until it, when and where, and Join.
+- Next meeting is now Next event. Its title bar says when it is and how long until then; the card shows its name, place, organizer and notes, with Join. Events that last all day count too.
 - Forecast says when it stays dry at the right of its title bar, and the rest of the card is the days alone.
 - Weather summary, rain, air quality, sun and moon look like the system widgets: the title bar says it, the rest is one large graph.
 - Single values of the weather, the air, the sun and the moon share the look of the system's single values, with a graph of the value on larger cards.

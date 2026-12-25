@@ -912,6 +912,9 @@ pass/fail per kind × rule. A widget change is done only when that audit passes.
   Of the day the same day: "the day Widgets Bar layout should be removed.", "the day widgets timeline view should be improved, it does not fit the other
   list style widgets that well at the moment. it should be more closely designed to those ones." Meaning: the day is one list, the agenda's rows with the
   time before each.
+  Of the next meeting the same day: "next meeting should be called next event and its layout should be improved to show notes and stuff in the body as well
+  and not just the time. the time should be moved to the header." Meaning: the title bar says when, the body its name, where, who, the notes and Join; a larger
+  card has more lines of the notes.
 - **WR-198 The graph types.** 2026-12-25: "the graphs in general should have the options of: candlestick (only where it makes sense), bar, area, line".
 - **WR-199 The weather summary says more.** 2026-12-25: "the weather summary widget got a little bit too simple. add some more information there, you can
   also add weather icons etc."
