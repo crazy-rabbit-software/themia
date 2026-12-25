@@ -6791,8 +6791,8 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
   stock, whose bars have open and close and so have **Candles** first. It is offered only while a graph is drawn (not for the gauge, the bar, the
   processors side by side). The area and the line have the bars' place and scale, a point an update; a gap stays a gap; two directions are stacked in an
   area and cross as lines; only what stands in a region has its colour; an hour ahead keeps its bar's colour. Tests `MeterTracesTests`, `ChartLooksTests`.
-- **[S-22967]** **A graph in a frame** (`MeterFramed`): words and icons in lines of their own over and under a graph, never on it (WR-187); the graph is
-  drawn as every other is, in the type chosen, in the box that is left. Tests `WeatherNowTests.S22967_`, `S21195_`.
+- **[S-22967]** **A graph in a frame** (`MeterFramed`): words and icons round a graph, in lines of their own or free over its bars, never on what is drawn (WR-187); the kind says
+  for a field and a graph type which steps there is room for, the graph's box and what stands round it, and the graph is drawn as every other is. Tests `WeatherNowTests.S21195_`, `S23380_`.
 - The processors, a bar each in place of the hour, are the CPU's own setting (its `SPEC.md`).
 - **[S-22611]** **One-fact system widgets** (`FactMeter` over `FactCard`, WR-181): a family of the processor, graphics, memory, battery, drives, network
   and ping stands on this card with its name, its figure and one line, and a graph only of the fact itself. No rows, no causes, nothing asked of

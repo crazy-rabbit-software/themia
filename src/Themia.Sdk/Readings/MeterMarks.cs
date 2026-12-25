@@ -1,3 +1,4 @@
+using Themia.Core.Model;
 using Themia.Sdk.Items;
 using Themia.Sdk.Kit;
 
@@ -25,7 +26,11 @@ public sealed record MeterBand(MeterArch Arch, double From, double To, ColourRol
 public sealed record MeterIcon(GraphBox Box, string? Key) : MeterMark(Box);
 
 /// <summary>A name beside a row of the picture, on one line, never on what is drawn (WR-187).</summary>
-public sealed record MeterName(GraphBox Box, string Text, MeterStep Step, ColourRole Role = ColourRole.TextPrimary, bool AtEnd = false) : MeterMark(Box);
+public sealed record MeterName(GraphBox Box, string Text, MeterStep Step, ColourRole Role = ColourRole.TextPrimary, bool AtEnd = false) : MeterMark(Box)
+{
+    /// <summary>[S-23380] Over or under the middle of what it names, a column of a graph.</summary>
+    public bool Centred { get; init; }
+}
 
 /// <summary>
 /// Where the pointer finds one of the picture's things: nothing is drawn, so a thin bar can be hit anywhere in its column, and what is
@@ -47,16 +52,32 @@ public sealed record MeterTarget(GraphBox Box, string Key, string Tip) : MeterMa
 public sealed record MeterMarks(Func<double, double, IReadOnlyList<MeterMark>> Lay) : MeterPicture;
 
 /// <summary>
-/// [S-22967] A graph of bars with words and icons over and under it, never on it (WR-187): the graph is drawn as every other is, in the look the
-/// user chose, in the box <paramref name="Lay"/> leaves it. Pure.
+/// [S-22967] A graph of steps of time with words and icons round it, never on what is drawn (WR-187): the graph is drawn as every other is, in the
+/// look the user chose, in the box <paramref name="Lay"/> leaves it. Pure.
 /// </summary>
-/// <param name="Graph">The bars.</param>
-/// <param name="Lay">For a field so wide and so high: the graph's box in it, and what stands round that.</param>
-public sealed record MeterFramed(MeterColumns Graph, Func<double, double, (GraphBox Graph, IReadOnlyList<MeterMark> Round)> Lay) : MeterPicture
+/// <param name="Empty">Whether no step of it is known yet.</param>
+/// <param name="Lay">For a graph drawn so, in a field so wide and so high: what is drawn, where in it, and what stands round that.</param>
+public sealed record MeterFramed(bool Empty, Func<ChartType, double, double, MeterFramedLaid> Lay) : MeterPicture
 {
-    /// <summary>What stands round the graph, as marks of its own.</summary>
-    public MeterMarks Round { get; } = new((width, height) => Lay(width, height).Round);
+    private readonly Dictionary<ChartType, MeterMarks> _rounds = [];
+
+    /// <summary>What stands round the graph, as marks of its own; the same ones for the same look, so nothing is laid again for it.</summary>
+    public MeterMarks Round(ChartType chart)
+    {
+        if (!_rounds.TryGetValue(chart, out var round))
+        {
+            _rounds[chart] = round = new((width, height) => Lay(chart, width, height).Round);
+        }
+
+        return round;
+    }
 }
+
+/// <summary>[S-22967] A framed graph in one field.</summary>
+/// <param name="Graph">The steps there is room for.</param>
+/// <param name="Box">Where they are drawn.</param>
+/// <param name="Round">What stands round them.</param>
+public sealed record MeterFramedLaid(MeterColumns Graph, GraphBox Box, IReadOnlyList<MeterMark> Round);
 
 /// <summary>[S-22690] The sizes every picture's marks have, so a bar, a square and a segment are alike in every widget. Pure.</summary>
 public static class MeterMarkLayout

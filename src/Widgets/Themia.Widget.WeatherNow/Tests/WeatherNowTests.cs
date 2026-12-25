@@ -88,7 +88,7 @@ public sealed class WeatherNowTests
     public void S21192_a_bar_an_hour_from_the_one_under_way_the_wet_ones_in_the_accent()
     {
         // What fell in an hour is stamped at its end: rain from 12 to 14 are the bars of 12 and 13.
-        var bars = WeatherNowFacts.Bars(Sky(wet: [12, 13]));
+        var bars = WeatherNowFacts.Bars(WeatherNowFacts.Ahead(Sky(wet: [12, 13])));
         Assert.Equal(WeatherNowFacts.Span, bars.Bars.Count);
         Assert.Equal([2, 3], Enumerable.Range(0, bars.Bars.Count).Where(i => bars.Bars[i].Role == ColourRole.Accent));
         Assert.All(bars.Bars, b => Assert.InRange(b.Value, bars.Low, bars.High));
@@ -100,10 +100,10 @@ public sealed class WeatherNowTests
     [Fact]
     public void S21192_hours_that_are_missing_or_over_draw_nothing()
     {
-        Assert.Same(MeterColumns.Awaited, WeatherNowFacts.Bars(Sky(hours: false)));
+        Assert.Same(MeterColumns.Awaited, WeatherNowFacts.Bars(WeatherNowFacts.Ahead(Sky(hours: false))));
         var old = Sky();
-        Assert.Same(MeterColumns.Awaited, WeatherNowFacts.Bars(old with { Now = old.Now.AddDays(3) }));
-        Assert.Same(MeterColumns.Awaited, WeatherNowFacts.Bars(old with { Now = old.Now.AddDays(-1) }));
+        Assert.Same(MeterColumns.Awaited, WeatherNowFacts.Bars(WeatherNowFacts.Ahead(old with { Now = old.Now.AddDays(3) })));
+        Assert.Same(MeterColumns.Awaited, WeatherNowFacts.Bars(WeatherNowFacts.Ahead(old with { Now = old.Now.AddDays(-1) })));
     }
 
     [Fact]
@@ -122,29 +122,83 @@ public sealed class WeatherNowTests
     [Fact]
     public void S21195_over_the_graph_what_it_feels_like_the_rain_the_wind_and_the_humidity()
     {
-        var round = Card(Sky()).Lay(500, 70).Round;
+        var round = Card(Sky()).Lay(ChartType.Bars, 500, 50).Round;
         Assert.Equal(["Feels like", "8°", "5%", "14 km/h", "80%"], Words(round));
         Assert.Equal(3, round.OfType<MeterIcon>().Count());
 
         // What the answer does not hold is not there, never a "--"; what has no room goes from the end.
         var bare = Sky(days: []);
         Assert.Equal(["Feels like", "14 km/h"], WeatherNowRound.Said(bare with { Reading = bare.Reading with { Humidity = null } }).Select(s => s.Glyph is null ? s.Name : s.Value));
-        Assert.Equal(["Feels like", "8°", "5%"], Words(Card(Sky()).Lay(176, 70).Round));
+        Assert.Equal(["Feels like", "8°", "5%"], Words(Card(Sky()).Lay(ChartType.Bars, 176, 50).Round));
     }
 
     [Fact]
-    public void S21195_under_the_graph_hours_with_their_sky_and_temperature_each_at_its_bar()
+    public void S23380_every_column_says_its_temperature_its_sky_and_its_time()
     {
-        var (graph, round) = Card(Sky(wet: [16])).Lay(276, 136);
-        Assert.Equal(["9°", "10 AM", "9°", "4 PM", "11°", "10 PM", "6°", "4 AM"], Words(round.Where(m => m.Box.Y >= graph.Y + graph.Height)));
-        var icons = round.OfType<MeterIcon>().Where(m => m.Box.Y >= graph.Y + graph.Height).ToList();
-        Assert.Equal([Glyphs.Cloudy, Glyphs.Rain, Glyphs.Moon, Glyphs.Cloudy], icons.Select(m => m.Key));
-        Assert.Equal([0, 6, 12, 18], icons.Select(m => Enumerable.Range(0, 24).Single(i => MeterPictures.From(i, 24, 276) == m.Box.X)));
+        var (bars, box, round) = Card(Sky(wet: [16])).Lay(ChartType.Bars, 276, 136);
+        Assert.Equal(["9°", "Now", "9°", "2 PM", "10°", "6 PM", "11°", "10 PM", "6°", "2 AM", "7°", "6 AM"], Words(round.Where(m => m.Box.Y >= box.Y - 40)));
+        Assert.Equal([9.4, 8.5, 9.5, 10.5, 5.5, 6.5], bars.Bars.Select(b => b.Value));
 
-        // An answer from before the skies were asked for says its temperatures alone.
+        // The column of 2 PM stands for four hours: the rain of 4 PM is its colour and its sky.
+        Assert.Equal([1], Enumerable.Range(0, bars.Bars.Count).Where(i => bars.Bars[i].Role == ColourRole.Accent));
+        Assert.Equal([Glyphs.Cloudy, Glyphs.Rain, Glyphs.Moon, Glyphs.Moon, Glyphs.Cloudy, Glyphs.Cloudy], round.OfType<MeterIcon>().Where(m => m.Box.Y > box.Y + box.Height).Select(m => m.Key));
+
+        // Each temperature stands on its own bar, over its middle, and the time under it.
+        var pieces = MeterPictures.Of(bars, box.Width, box.Height);
+        var degrees = round.OfType<MeterName>().Where(m => m.Text.EndsWith('°') && m.Centred).ToList();
+        Assert.Equal(pieces.Select(p => (p.Box.X, p.Box.Width, box.Y + p.Box.Y)), degrees.Select(d => (d.Box.X, d.Box.Width, d.Box.Y + d.Box.Height)));
+
+        // An answer from before the skies were asked for says no sky.
         var old = Sky();
         old = old with { Reading = old.Reading with { Code = null }, Hours = old.Hours! with { Hours = [.. old.Hours.Hours.Select(h => h with { Code = null })] } };
-        Assert.DoesNotContain(Card(old).Lay(276, 100).Round, m => m is MeterIcon && m.Box.Y > 40);
+        Assert.DoesNotContain(Card(old).Lay(ChartType.Bars, 276, 136).Round, m => m is MeterIcon && m.Box.Y > 40);
+    }
+
+    [Theory]
+    [InlineData(1100, 24)]
+    [InlineData(560, 12)]
+    [InlineData(276, 6)]
+    [InlineData(176, 4)]
+    [InlineData(90, 2)]
+    public void S23380_a_wider_card_has_more_of_the_same_day_and_a_narrow_one_fewer(double width, int columns)
+        => Assert.Equal(columns, Card(Sky()).Lay(ChartType.Bars, width, 136).Graph.Bars.Count);
+
+    [Fact]
+    public void S23380_a_low_card_loses_the_line_then_the_skies_then_its_words()
+    {
+        (int Icons, int Names, int Bars) At(double height) => Card(Sky()).Lay(ChartType.Bars, 276, height) is var laid
+            ? (laid.Round.OfType<MeterIcon>().Count(), laid.Round.OfType<MeterName>().Count(n => n.Centred), laid.Graph.Bars.Count) : default;
+        Assert.Equal((8, 12, 6), At(136));
+        Assert.Equal((6, 12, 6), At(90));
+        Assert.Equal((0, 12, 6), At(64));
+        Assert.Equal((0, 0, WeatherNowFacts.Span), At(30));
+    }
+
+    [Fact]
+    public void S23380_a_line_goes_through_the_middle_of_the_columns_under_its_temperatures()
+    {
+        foreach (var chart in new[] { ChartType.Line, ChartType.Area })
+        {
+            var (bars, box, round) = Card(Sky()).Lay(chart, 276, 136);
+            var line = MeterTraces.Of(bars, chart, box.Width, box.Height).Lines.SelectMany(l => l.Points).ToList();
+            foreach (var name in round.OfType<MeterName>().Where(m => m.Centred && m.Text.EndsWith('°')))
+            {
+                var middle = name.Box.X + (name.Box.Width / 2);
+                Assert.All(line.Where(p => Math.Abs(box.X + p.X - middle) <= 10), p => Assert.True(box.Y + p.Y >= name.Box.Y + name.Box.Height - 2, $"{name.Text} at {name.Box} on {p}"));
+            }
+        }
+    }
+
+    [Fact]
+    public void S23381_a_wet_hour_shows_what_falls_in_it()
+    {
+        // The rain of the hour under way: its stamp's sky, though the reading is a dry cloud.
+        var now = WeatherNowFacts.Ahead(Sky(wet: [11]))[0];
+        Assert.False(now.Wet);
+        var sky = Sky(wet: [10, 11]);
+        now = WeatherNowFacts.Ahead(sky)[0];
+        Assert.Equal((true, 61), (now.Wet, now.Code));
+        Assert.Equal(3, sky.Reading.Code);
     }
 
     [Fact]
@@ -156,22 +210,25 @@ public sealed class WeatherNowTests
             {
                 foreach (var height in new[] { 8.0, 40, 63, 64, 79, 80, 96, 136, 176, 500 })
                 {
-                    var (graph, round) = Card(sky).Lay(width, height);
-                    var at = $"{width}x{height}";
-                    Assert.True(graph.Height >= Math.Min(height, 36) && graph.Width == width, at);
-                    Assert.All(round, m => Assert.True(m.Box.X >= 0 && m.Box.X + m.Box.Width <= width && m.Box.Y >= 0 && m.Box.Y + m.Box.Height <= height, $"{at}: {m}"));
-                    Assert.All(round, m => Assert.True(m.Box.Y + m.Box.Height <= graph.Y || m.Box.Y >= graph.Y + graph.Height, $"{at}: {m} on the graph"));
-                    for (var i = 0; i < round.Count; i++)
+                    foreach (var chart in ChartLooks.Graphs)
                     {
-                        Assert.All(round.Skip(i + 1), other => Assert.False(
-                            round[i].Box.X < other.Box.X + other.Box.Width && other.Box.X < round[i].Box.X + round[i].Box.Width && round[i].Box.Y < other.Box.Y + other.Box.Height && other.Box.Y < round[i].Box.Y + round[i].Box.Height,
-                            $"{at}: {round[i]} over {other}"));
+                        var (_, graph, round) = Card(sky).Lay(chart, width, height);
+                        var at = $"{width}x{height} {chart}";
+                        Assert.True(graph.Height >= Math.Min(height, 20) && graph.Width > 0, at);
+                        Assert.All(round, m => Assert.True(m.Box.X >= 0 && m.Box.X + m.Box.Width <= width && m.Box.Y >= 0 && m.Box.Y + m.Box.Height <= height, $"{at}: {m}"));
+                        Assert.All(round.Where(m => m is not MeterName { Centred: true }), m => Assert.True(m.Box.Y + m.Box.Height <= graph.Y || m.Box.Y >= graph.Y + graph.Height, $"{at}: {m} on the graph"));
+                        for (var i = 0; i < round.Count; i++)
+                        {
+                            Assert.All(round.Skip(i + 1), other => Assert.False(
+                                round[i].Box.X < other.Box.X + other.Box.Width && other.Box.X < round[i].Box.X + round[i].Box.Width && round[i].Box.Y < other.Box.Y + other.Box.Height && other.Box.Y < round[i].Box.Y + round[i].Box.Height,
+                                $"{at}: {round[i]} over {other}"));
+                        }
                     }
                 }
             }
         }
 
-        Assert.Empty(Card(Sky()).Lay(276, 40).Round);
+        Assert.Empty(Card(Sky()).Lay(ChartType.Bars, 276, 40).Round);
     }
 
     [Fact]
@@ -181,8 +238,8 @@ public sealed class WeatherNowTests
         var room = MeterWalk.Room(300, 200, facts: facts);
         var bars = Assert.Single(MeterLayout.Fit(facts, room, MeterWalk.Ruler).Parts.OfType<MeterDrawn>());
         var line = Assert.Single(MeterLayout.Fit(facts, room with { Chart = ChartType.Line }, MeterWalk.Ruler).Parts.OfType<MeterTraced>());
-        Assert.Equal(bars.Box, line.Box);
-        Assert.Equal(WeatherNowFacts.Span, bars.Pieces.Count);
+        Assert.Equal((bars.Box.Y, bars.Box.Height), (line.Box.Y, line.Box.Height));
+        Assert.Equal(6, bars.Pieces.Count);
         Assert.True(bars.Box.Y > 12 && bars.Box.Height < 100);
     }
 }
