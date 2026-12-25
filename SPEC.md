@@ -7122,8 +7122,9 @@ the one-fact widgets ([S-22611], [S-22958]) and the weather group's own ([S-2295
 - **[S-22630]** **A change after the name** (`MeterFacts.Change`, a stock's; `MeterRun.AfterName`) stands in its own colour 8 after the name, and the figure with
   its unit at the bar's end, a smaller fact before it (`Detail`, one share's price before the worth); all in the room of their widest ([S-22613]). In a
   narrow title bar the detail goes first, then the figure is rounded, then the change goes; the figure keeps its unit. Rolled up it is the same. A lead (a
-  logo) stands before the name. **[S-23965]** A figure that `Lasts` (a price) is the last on the bar: the age beside an old reading's mark, the chevron and the
-  name leave before it, where every other reading's leaves before the name (`HeadForms.Say`). Tests `HeadFormsTests.S23965_`. Tests `StockFactsTests.S21108_`.
+  logo) stands before the name. Tests `StockFactsTests.S21108_`.
+- **[S-23965]** **A price is the last on the bar** (`MeterFacts.Lasts`): the age beside an old reading's mark, the chevron and the
+  name leave before it, where every other reading's leaves before the name (`HeadForms.Say`). Tests `HeadFormsTests.S23965_`.
 - **[S-22724]** **A second quiet fact, and one button** (the Recycle Bin's "37 items" and Empty): without a change `Detail` stands before the figure and leaves the title bar first; a kind's one
   button (`MeterFrame.Button`) stands at the bar's end, and an old reading's sign takes its place. Tests `BinFactsTests.S21692_`.
 - **[S-22631]** **A history that is over** (`MeterFacts.Trend`, `MeterTrends`, drawn by `MeterTrendView`) fills a meter's bars' field, to the same margins:
