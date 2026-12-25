@@ -78,6 +78,13 @@ public static class GridGeometry
         return (minor, minor + Math.Max(1, minor / 2));
     }
 
+    /// <summary>[S-23424] How wide a centre line is in physical pixels: a step over the major line, as that is over the minor.</summary>
+    public static int CentreWidthPx(double scale)
+    {
+        var (minor, major) = LineWidthsPx(scale);
+        return major + Math.Max(1, minor / 2);
+    }
+
     /// <summary>
     /// [S-08] [S-19621] The floor as a fraction of the given screen: the whole cells that hold <see cref="MinWidgetDip"/>
     /// (two), exactly those lines apart on every screen.
@@ -717,5 +724,17 @@ public static class GridGeometry
     {
         var grid = GridDims(screen);
         return PixelAt(across ? grid.X(line) : grid.Y(line), across, screen, rasterScale);
+    }
+
+    /// <summary>
+    /// [S-23423] Where the centre line of <paramref name="screen"/> is painted on one axis (<see cref="PixelAt"/>): the middle
+    /// of the whole cells its visible desktop holds (<see cref="ScreenMetrics.GridArea"/>), the only ground a widget stands
+    /// on. As many cells lie before it as after it, so a widget with as many free cells on either side has its middle on it:
+    /// on a grid line where that number is even, through the middle of a cell where it is odd.
+    /// </summary>
+    public static double CentrePixel(bool across, ScreenMetrics screen, double rasterScale)
+    {
+        var area = screen.GridArea;
+        return PixelAt(across ? area.X + (area.W / 2) : area.Y + (area.H / 2), across, screen, rasterScale);
     }
 }

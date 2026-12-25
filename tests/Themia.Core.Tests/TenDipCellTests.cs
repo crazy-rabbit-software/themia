@@ -217,4 +217,46 @@ public sealed class TenDipCellTests
             Assert.Equal(Math.Floor((10 * c * scale) + 0.5) / scale, GridGeometry.LinePixel(c, true, screen, scale), 9);
         }
     }
+
+    /// <summary>[S-23423] The displays above with no taskbar, one at the foot and one at the left (48 DIPs), on odd and even counts of cells.</summary>
+    [Theory]
+    [MemberData(nameof(Displays))]
+    public void S23423_a_widget_with_equal_room_on_both_sides_has_its_middle_on_the_centre_line(double w, double h, double scale)
+    {
+        var bar = 48 * scale;
+        foreach (var work in new DeviceRect[] { new(0, 0, w, h), new(0, 0, w, h - bar), new(bar, 0, w - bar, h) })
+        {
+            var screen = Display(w, h, scale, work);
+            var grid = GridGeometry.GridDims(screen);
+            var area = screen.GridArea;
+            foreach (var across in new[] { true, false })
+            {
+                var cells = (int)Math.Round((across ? area.W : area.H) * grid.Lines(across));
+                var line = (across ? screen.Origin.X : screen.Origin.Y) + GridGeometry.CentrePixel(across, screen, scale);
+
+                // As many cells before the line as after it: the visible desktop's middle, less than half a cell of its strip off.
+                var visible = across ? work.X + (work.Width / 2) : work.Y + (work.Height / 2);
+                Assert.InRange((visible / scale) - line, -1 / scale, (GridGeometry.CellDip / 2) + (1 / scale));
+
+                // Every widget that can stand in the middle (its cells odd or even as the desktop's are) has its middle there.
+                for (var size = cells % 2 == 0 ? 2 : 1; size <= cells; size += 2)
+                {
+                    var at = (cells - size) / 2;
+                    var box = across ? new CellBox(at, 0, size, 2) : new CellBox(0, at, 2, size);
+                    var card = GridGeometry.PaintedCell(grid.Frac(box), screen, scale);
+                    var middle = across ? card.X + (card.Width / 2) : card.Y + (card.Height / 2);
+                    Assert.InRange((middle - line) * scale, -1, 1);
+                }
+            }
+        }
+    }
+
+    [Theory]
+    [InlineData(1.0)]
+    [InlineData(1.25)]
+    [InlineData(1.5)]
+    [InlineData(2.0)]
+    [InlineData(3.0)]
+    public void S23424_a_centre_line_is_wider_than_the_grids_own(double scale)
+        => Assert.True(GridGeometry.CentreWidthPx(scale) > GridGeometry.LineWidthsPx(scale).Major);
 }
